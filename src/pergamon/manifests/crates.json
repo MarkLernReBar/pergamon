@@ -1,0 +1,133 @@
+{
+  "id": "crates",
+  "name": "crates.io",
+  "description": "Search Rust crates and retrieve crate metadata.",
+  "homepage": "https://crates.io",
+  "license": "crates.io terms; crate licenses vary",
+  "attribution": "crates.io",
+  "base_url": "https://crates.io/api/v1",
+  "allowed_hosts": [
+    "crates.io"
+  ],
+  "capabilities": [
+    {
+      "id": "crates.search",
+      "summary": "Search Rust crates.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 1
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          }
+        },
+        "required": [
+          "query"
+        ]
+      },
+      "request": {
+        "method": "GET",
+        "path": "/crates",
+        "query": {
+          "q": "{query}",
+          "per_page": "{limit}",
+          "page": "{page}"
+        }
+      },
+      "response": {
+        "data": {
+          "crates": {
+            "$path": "crates"
+          },
+          "count": {
+            "$path": "meta.total"
+          }
+        },
+        "total_path": "meta.total"
+      },
+      "primitive": {
+        "kind": "entity",
+        "items_path": "crates",
+        "id": {
+          "$path": "id"
+        },
+        "title": {
+          "$path": "name"
+        },
+        "fields": {
+          "name": {
+            "$path": "name"
+          },
+          "entity_type": "crate",
+          "url": {
+            "$path": "homepage"
+          },
+          "summary": {
+            "$path": "description"
+          }
+        }
+      }
+    },
+    {
+      "id": "crates.get",
+      "summary": "Get one Rust crate by name.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "crate": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "crate"
+        ]
+      },
+      "request": {
+        "method": "GET",
+        "path": "/crates/{crate}"
+      },
+      "response": {
+        "data": {
+          "crate": {
+            "$path": "crate"
+          }
+        }
+      },
+      "primitive": {
+        "kind": "entity",
+        "items_path": "crate",
+        "id": {
+          "$path": "id"
+        },
+        "title": {
+          "$path": "name"
+        },
+        "fields": {
+          "name": {
+            "$path": "name"
+          },
+          "entity_type": "crate",
+          "url": {
+            "$path": "homepage"
+          },
+          "summary": {
+            "$path": "description"
+          }
+        }
+      }
+    }
+  ],
+  "cache_ttl_seconds": 3600
+}

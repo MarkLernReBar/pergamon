@@ -1,0 +1,148 @@
+{
+  "id": "spaceflightnews",
+  "name": "Spaceflight News API",
+  "description": "Search spaceflight news articles, blogs, and reports.",
+  "homepage": "https://www.spaceflightnewsapi.net",
+  "license": "Spaceflight News API terms; article rights remain with publishers",
+  "attribution": "The Space Devs",
+  "base_url": "https://api.spaceflightnewsapi.net/v4",
+  "allowed_hosts": [
+    "api.spaceflightnewsapi.net"
+  ],
+  "capabilities": [
+    {
+      "id": "articles.search",
+      "summary": "Search spaceflight news articles.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 1
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0
+          }
+        },
+        "required": [
+          "query"
+        ]
+      },
+      "request": {
+        "method": "GET",
+        "path": "/articles/",
+        "query": {
+          "search": "{query}",
+          "limit": "{limit}",
+          "offset": "{offset}"
+        }
+      },
+      "response": {
+        "data": {
+          "articles": {
+            "$path": "results"
+          },
+          "count": {
+            "$path": "count"
+          }
+        },
+        "total_path": "count"
+      },
+      "primitive": {
+        "kind": "document",
+        "items_path": "results",
+        "id": {
+          "$path": "id"
+        },
+        "title": {
+          "$path": "title"
+        },
+        "fields": {
+          "document_type": "news_article",
+          "summary": {
+            "$path": "summary"
+          },
+          "url": {
+            "$path": "url"
+          },
+          "published_at": {
+            "$path": "published_at"
+          }
+        }
+      }
+    },
+    {
+      "id": "blogs.search",
+      "summary": "Search spaceflight blog posts.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 1
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20
+          }
+        },
+        "required": [
+          "query"
+        ]
+      },
+      "request": {
+        "method": "GET",
+        "path": "/blogs/",
+        "query": {
+          "search": "{query}",
+          "limit": "{limit}"
+        }
+      },
+      "response": {
+        "data": {
+          "articles": {
+            "$path": "results"
+          },
+          "count": {
+            "$path": "count"
+          }
+        },
+        "total_path": "count"
+      },
+      "primitive": {
+        "kind": "document",
+        "items_path": "results",
+        "id": {
+          "$path": "id"
+        },
+        "title": {
+          "$path": "title"
+        },
+        "fields": {
+          "document_type": "blog_post",
+          "summary": {
+            "$path": "summary"
+          },
+          "url": {
+            "$path": "url"
+          },
+          "published_at": {
+            "$path": "published_at"
+          }
+        }
+      }
+    }
+  ],
+  "cache_ttl_seconds": 900,
+  "timeout_seconds": 30
+}

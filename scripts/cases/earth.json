@@ -1,0 +1,75 @@
+[
+  {
+    "provider": "photon",
+    "capability": "places.search",
+    "options": { "query": "Heidelberg", "limit": 3 }
+  },
+  {
+    "provider": "photon",
+    "capability": "places.reverse",
+    "options": { "latitude": 52.5219, "longitude": 13.4132, "limit": 1 }
+  },
+  {
+    "provider": "zippopotam",
+    "capability": "postal.lookup",
+    "options": { "country": "us", "postal_code": "90210" }
+  },
+  {
+    "provider": "zippopotam",
+    "capability": "city.postal_codes",
+    "options": { "country": "us", "state": "ma", "city": "belmont" }
+  },
+  {
+    "provider": "eonet",
+    "capability": "events.list",
+    "options": { "category": "volcanoes", "status": "open", "days": 60, "limit": 3 }
+  },
+  {
+    "provider": "eonet",
+    "capability": "categories.list",
+    "options": {}
+  },
+  {
+    "provider": "noaa-coops",
+    "capability": "stations.list",
+    "options": {
+      "station_type": "waterlevels",
+      "latitude": 37.8063,
+      "longitude": -122.4659,
+      "radius_km": 60,
+      "limit": 5
+    }
+  },
+  {
+    "provider": "noaa-coops",
+    "capability": "water_level.observations",
+    "options": {
+      "station": "9414290",
+      "product": "water_level",
+      "datum": "MLLW",
+      "units": "metric",
+      "time_zone": "gmt",
+      "limit": 24
+    }
+  },
+  {
+    "provider": "usgs-water",
+    "capability": "sites.nearby",
+    "options": {
+      "latitude": 38.95,
+      "longitude": -77.13,
+      "radius_km": 20,
+      "site_type_code": "ST",
+      "limit": 5
+    }
+  },
+  {
+    "provider": "usgs-water",
+    "capability": "readings.latest",
+    "options": {
+      "monitoring_location_id": "USGS-01646500",
+      "parameter_code": "00060",
+      "limit": 2
+    }
+  }
+]

@@ -1,0 +1,72 @@
+{
+  "id": "rubygems",
+  "name": "RubyGems",
+  "description": "Search Ruby gems and retrieve package metadata.",
+  "homepage": "https://rubygems.org",
+  "license": "RubyGems terms; gem licenses vary",
+  "attribution": "RubyGems",
+  "base_url": "https://rubygems.org/api/v1",
+  "allowed_hosts": [
+    "rubygems.org"
+  ],
+  "capabilities": [
+    {
+      "id": "gems.search",
+      "summary": "Search Ruby gems.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "query"
+        ]
+      },
+      "request": {
+        "method": "GET",
+        "path": "/search.json",
+        "query": {
+          "query": "{query}"
+        }
+      },
+      "response": {
+        "data": {
+          "gems": {
+            "$path": "$"
+          },
+          "count": {
+            "$length": {
+              "$path": "$"
+            }
+          }
+        }
+      },
+      "primitive": {
+        "kind": "entity",
+        "items_path": "$",
+        "id": {
+          "$path": "name"
+        },
+        "title": {
+          "$path": "name"
+        },
+        "fields": {
+          "name": {
+            "$path": "name"
+          },
+          "entity_type": "ruby_gem",
+          "url": {
+            "$path": "project_uri"
+          },
+          "summary": {
+            "$path": "info"
+          }
+        }
+      }
+    }
+  ],
+  "cache_ttl_seconds": 3600
+}

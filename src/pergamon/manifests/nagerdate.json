@@ -1,0 +1,125 @@
+{
+  "id": "nagerdate",
+  "name": "Nager.Date Public Holidays",
+  "description": "List public holidays and available countries from Nager.Date.",
+  "homepage": "https://date.nager.at",
+  "license": "Nager.Date API terms",
+  "attribution": "Nager.Date",
+  "base_url": "https://date.nager.at/api/v3",
+  "allowed_hosts": [
+    "date.nager.at"
+  ],
+  "capabilities": [
+    {
+      "id": "holidays.list",
+      "summary": "List public holidays for a year and country.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "year": {
+            "type": "integer",
+            "minimum": 1900,
+            "maximum": 2100
+          },
+          "country": {
+            "type": "string",
+            "pattern": "^[A-Za-z]{2}$"
+          }
+        },
+        "required": [
+          "year",
+          "country"
+        ]
+      },
+      "request": {
+        "method": "GET",
+        "path": "/PublicHolidays/{year}/{country}"
+      },
+      "response": {
+        "data": {
+          "holidays": {
+            "$path": "$"
+          },
+          "count": {
+            "$length": {
+              "$path": "$"
+            }
+          }
+        }
+      },
+      "primitive": {
+        "kind": "event",
+        "items_path": "$",
+        "id": {
+          "$concat": [
+            {
+              "$path": "date"
+            },
+            "-",
+            {
+              "$path": "localName"
+            }
+          ]
+        },
+        "title": {
+          "$path": "localName"
+        },
+        "fields": {
+          "name": {
+            "$path": "localName"
+          },
+          "start_at": {
+            "$path": "date"
+          },
+          "location": {
+            "$path": "countryCode"
+          },
+          "labels": {
+            "$path": "types"
+          }
+        }
+      }
+    },
+    {
+      "id": "countries.list",
+      "summary": "List countries supported by Nager.Date.",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      },
+      "request": {
+        "method": "GET",
+        "path": "/AvailableCountries"
+      },
+      "response": {
+        "data": {
+          "countries": {
+            "$path": "$"
+          },
+          "count": {
+            "$length": {
+              "$path": "$"
+            }
+          }
+        }
+      },
+      "primitive": {
+        "kind": "entity",
+        "items_path": "$",
+        "id": {
+          "$path": "countryCode"
+        },
+        "title": {
+          "$path": "name"
+        },
+        "fields": {
+          "name": {
+            "$path": "name"
+          },
+          "entity_type": "country"
+        }
+      }
+    }
+  ]
+}

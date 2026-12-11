@@ -1,0 +1,1024 @@
+from __future__ import annotations
+
+import asyncio
+import json
+import os
+import socket
+import subprocess
+import sys
+import time
+from collections.abc import Awaitable, Callable
+from dataclasses import dataclass, field
+from pathlib import Path
+
+import httpx
+from mcp import ClientSession, StdioServerParameters
+from mcp.client.stdio import stdio_client
+from pydantic import JsonValue, TypeAdapter
+
+from pergamon.app import create_app
+from pergamon.config import Settings
+from pergamon.contracts import ExecuteRequest
+from pergamon.primitives import PRIMITIVE_ADAPTER
+
+AUTH_CASES = {
+    ("courtlistener", "opinions.search"): {
+        "env": "PERGAMON_COURTLISTENER_TOKEN",
+        "options": {"query": "privacy"},
+    },
+    ("openstates", "bills.search"): {
+        "env": "PERGAMON_OPENSTATES_API_KEY",
+        "options": {"jurisdiction": "ca", "query": "housing"},
+    },
+    ("nps", "parks.search"): {
+        "env": "PERGAMON_NPS_API_KEY",
+        "options": {"query": "yellowstone", "limit": 2},
+        "demo": "DEMO_KEY",
+    },
+    ("nps", "alerts.list"): {
+        "env": "PERGAMON_NPS_API_KEY",
+        "options": {"limit": 2},
+        "demo": "DEMO_KEY",
+    },
+    ("regulations", "documents.search"): {
+        "env": "PERGAMON_REGULATIONS_API_KEY",
+        "options": {"query": "broadband", "limit": 5},
+        "demo": "DEMO_KEY",
+    },
+}
+
+Resolver = Callable[["LiveContext"], Awaitable[dict[str, JsonValue]]]
+
+
+@dataclass(frozen=True)
+class Case:
+    provider: str
+    capability: str
+    options: dict[str, JsonValue] = field(default_factory=dict)
+    resolve: Resolver | None = None
+
+
+class LiveFailure(RuntimeError):
+    pass
+
+
+class RateLimited(LiveFailure):
+    """The gateway already applied its retry policy. Do not multiply it here."""
+
+
+def save_case(path: Path, receipt: dict[str, JsonValue]) -> None:
+    with path.open("a", encoding="utf-8") as stream:
+        stream.write(json.dumps(receipt, ensure_ascii=False) + "\n")
+
+
+def get_path(value: JsonValue, path: str) -> JsonValue | None:
+    current: JsonValue | None = value
+    for part in path.split("."):
+        if isinstance(current, dict):
+            current = current.get(part)
+        elif isinstance(current, list) and part.isdigit():
+            index = int(part)
+            current = current[index] if 0 <= index < len(current) else None
+        else:
+            return None
+    return current
+
+
+def require_path(value: JsonValue, path: str) -> JsonValue:
+    result = get_path(value, path)
+    if result is None:
+        raise LiveFailure(f"Missing path {path} in {str(value)[:200]}")
+    return result
+
+
+class LiveContext:
+    def __init__(self, client: httpx.AsyncClient) -> None:
+        self.client = client
+        self.cache: dict[str, JsonValue] = {}
+        self.calls = 0
+        self.rate_limits: dict[str, str] = {}
+        self.sizes: dict[str, tuple[int, int]] = {}
+
+    async def call(
+        self,
+        provider: str,
+        capability: str,
+        options: dict[str, JsonValue],
+    ) -> JsonValue:
+        key = json.dumps(
+            {"provider": provider, "capability": capability, "options": options},
+            sort_keys=True,
+            separators=(",", ":"),
+        )
+        if key in self.cache:
+            return self.cache[key]
+        if provider in self.rate_limits:
+            raise RateLimited(f"Skipped after {provider} HTTP 429. {self.rate_limits[provider]}")
+        payload = {
+            "provider": provider,
+            "capability": capability,
+            "options": options,
+            "cache_ttl_seconds": 300,
+        }
+        response = await self.client.post("/v1/scrape", json=payload)
+        self.calls += 1
+        if response.status_code == 429:
+            delay = response.headers.get("retry-after", "unspecified")
+            self.rate_limits[provider] = f"Retry-After {delay}"
+            raise RateLimited(f"{provider}/{capability} HTTP 429. {self.rate_limits[provider]}")
+        try:
+            body = response.json()
+        except json.JSONDecodeError as exc:
+            raise LiveFailure(
+                f"{provider}/{capability}: non-JSON HTTP {response.status_code}"
+            ) from exc
+        if response.status_code != 200 or body.get("success") is not True:
+            raise LiveFailure(
+                f"{provider}/{capability}: HTTP {response.status_code} {body.get('error')}"
+            )
+        data = body.get("data")
+        if data is None or data == {} or data == []:
+            raise LiveFailure(f"{provider}/{capability}: empty data")
+        provenance = body.get("provenance")
+        if not isinstance(provenance, dict):
+            raise LiveFailure(f"{provider}/{capability}: missing provenance")
+        if not provenance.get("source_urls") and capability != "feeds.list":
+            raise LiveFailure(f"{provider}/{capability}: no source URLs")
+        upstream_status = provenance.get("upstream_status")
+        if not isinstance(upstream_status, int) or not 200 <= upstream_status < 300:
+            raise LiveFailure(f"{provider}/{capability}: upstream status {upstream_status}")
+        primitives = body.get("primitives")
+        if not isinstance(primitives, list) or not primitives:
+            raise LiveFailure(f"{provider}/{capability}: no primitives")
+        for primitive in primitives:
+            PRIMITIVE_ADAPTER.validate_python(primitive)
+        # This process has a new in-memory cache. Compare both interfaces on the same
+        # actual upstream response, including the identity and order of every displayed row.
+        if provenance["cache_hit"] or any("api_key=" in url for url in provenance["source_urls"]):
+            raise LiveFailure(f"{provider}/{capability}: stale or unsafe provenance")
+        prepared = await self.client.post(
+            "/v1/plan", json={"task": f"{provider}:{capability}", "inputs": options}
+        )
+        prepared.raise_for_status()
+        proposed = prepared.json()["calls"]
+        assert len(proposed) == 1, prepared.json()["candidates"]
+        assert proposed[0]["provider"] == provider and proposed[0]["capability"] == capability
+        assert proposed[0]["options"] == options
+        compact = await self.client.post("/v1/records", json={"calls": proposed, "limit": 3})
+        compact.raise_for_status()
+        summary = compact.json()
+        source = summary["sources"][0]
+        if source["status"] != "ok" or summary["status"] != "complete":
+            raise LiveFailure(f"{provider}/{capability}: compact view {source.get('error')}")
+        assert source["provenance"]["cache_hit"] is True
+        assert source["provenance"]["source_urls"] == provenance["source_urls"]
+        assert source["provenance"]["fetched_at"] == provenance["fetched_at"]
+        assert source["page_records"] == len(primitives)
+        assert summary["record_count"] == min(3, len(primitives))
+        assert [(r["id"],r["kind"],r["title"]) for r in source["records"]] == [
+            (r["id"],r["kind"],r["title"]) for r in primitives[:3]]
+        assert all("attributes" not in r["facts"] for r in source["records"])
+        if len(primitives)>3:
+            assert source["next_call"]["start"] == 3
+        self.sizes[key] = (len(response.content), len(compact.content))
+        self.cache[key] = body
+        return body
+
+    async def first(
+        self, provider: str, capability: str, options: dict[str, JsonValue], path: str
+    ) -> JsonValue:
+        body = await self.call(provider, capability, options)
+        return require_path(body, path)
+
+
+async def resolve_crossref_work(ctx: LiveContext) -> dict[str, JsonValue]:
+    doi = await ctx.first(
+        "crossref",
+        "works.search",
+        {"query": "retrieval augmented generation", "limit": 1},
+        "data.items.0.DOI",
+    )
+    return {"doi": str(doi)}
+
+
+async def resolve_hn_item(ctx: LiveContext) -> dict[str, JsonValue]:
+    item_id = await ctx.first(
+        "hackernews", "feed.list", {"feed": "top", "limit": 1}, "data.items.0.id"
+    )
+    return {"id": int(item_id)}
+
+
+async def resolve_hn_user(ctx: LiveContext) -> dict[str, JsonValue]:
+    username = await ctx.first(
+        "hackernews", "feed.list", {"feed": "top", "limit": 1}, "data.items.0.by"
+    )
+    return {"username": str(username)}
+
+
+async def resolve_pubmed_get(ctx: LiveContext) -> dict[str, JsonValue]:
+    pmid = await ctx.first(
+        "pubmed", "articles.search", {"query": "asthma", "limit": 1}, "data.ids.0"
+    )
+    return {"pmid": str(pmid)}
+
+
+async def resolve_europepmc_get(ctx: LiveContext) -> dict[str, JsonValue]:
+    source = await ctx.first(
+        "europepmc", "articles.search", {"query": "asthma", "limit": 1}, "data.records.0.source"
+    )
+    external_id = await ctx.first(
+        "europepmc", "articles.search", {"query": "asthma", "limit": 1}, "data.records.0.id"
+    )
+    return {"source": str(source), "id": str(external_id)}
+
+
+async def resolve_arxiv_get(ctx: LiveContext) -> dict[str, JsonValue]:
+    arxiv_id = await ctx.first(
+        "arxiv",
+        "papers.search",
+        {"query": "all:electron", "limit": 1},
+        "data.entries.0.id",
+    )
+    return {"id": str(arxiv_id)}
+
+
+async def resolve_clinical_get(ctx: LiveContext) -> dict[str, JsonValue]:
+    nct_id = await ctx.first(
+        "clinicaltrials",
+        "studies.search",
+        {"query": "asthma", "limit": 1},
+        "data.studies.0.protocolSection.identificationModule.nctId",
+    )
+    return {"nct_id": str(nct_id)}
+
+
+async def resolve_federal_document(ctx: LiveContext) -> dict[str, JsonValue]:
+    number = await ctx.first(
+        "federalregister",
+        "documents.search",
+        {"query": "broadband", "limit": 1},
+        "data.documents.0.document_number",
+    )
+    return {"document_number": str(number)}
+
+
+async def resolve_usaspending_award(ctx: LiveContext) -> dict[str, JsonValue]:
+    award_id = await ctx.first(
+        "usaspending",
+        "awards.search",
+        {"query": "broadband", "limit": 1},
+        "data.awards.0.generated_internal_id",
+    )
+    return {"award_id": str(award_id)}
+
+
+async def resolve_npi_get(ctx: LiveContext) -> dict[str, JsonValue]:
+    number = await ctx.first(
+        "npi",
+        "providers.search",
+        {"last_name": "Smith", "state": "CA", "limit": 1},
+        "data.results.0.number",
+    )
+    return {"number": str(number)}
+
+
+async def resolve_gleif_get(ctx: LiveContext) -> dict[str, JsonValue]:
+    lei = await ctx.first(
+        "gleif",
+        "lei-records.search",
+        {"query": "Apple", "limit": 1},
+        "data.records.0.attributes.lei",
+    )
+    return {"lei": str(lei)}
+
+
+async def resolve_greenhouse_get(ctx: LiveContext) -> dict[str, JsonValue]:
+    job_id = await ctx.first("greenhouse", "jobs.list", {"board_token": "stripe"}, "data.jobs.0.id")
+    return {"board_token": "stripe", "job_id": int(job_id)}
+
+
+async def resolve_lever_get(ctx: LiveContext) -> dict[str, JsonValue]:
+    posting_id = await ctx.first(
+        "lever", "postings.list", {"site": "leverdemo", "limit": 1}, "data.postings.0.id"
+    )
+    return {"site": "leverdemo", "posting_id": str(posting_id)}
+
+
+async def resolve_smartrecruiters_get(ctx: LiveContext) -> dict[str, JsonValue]:
+    posting_id = await ctx.first(
+        "smartrecruiters",
+        "postings.list",
+        {"company": "smartrecruiters", "limit": 1},
+        "data.postings.0.id",
+    )
+    return {"company": "smartrecruiters", "posting_id": str(posting_id)}
+
+
+async def resolve_workable_get(ctx: LiveContext) -> dict[str, JsonValue]:
+    shortcode = await ctx.first(
+        "workable", "jobs.list", {"account": "busright"}, "data.jobs.0.shortcode"
+    )
+    return {"account": "busright", "shortcode": str(shortcode)}
+
+
+async def resolve_workday_get(ctx: LiveContext) -> dict[str, JsonValue]:
+    path = await ctx.first(
+        "workday",
+        "jobs.search",
+        {
+            "tenant": "nvidia",
+            "wd": 5,
+            "site": "NVIDIAExternalCareerSite",
+            "search_text": "engineer",
+            "limit": 2,
+        },
+        "data.jobs.0.externalPath",
+    )
+    return {"tenant": "nvidia", "wd": 5, "site": "NVIDIAExternalCareerSite", "path": str(path)}
+
+
+async def resolve_bamboohr_get(ctx: LiveContext) -> dict[str, JsonValue]:
+    job_id = await ctx.first("bamboohr", "jobs.list", {"company": "zendesk"}, "data.jobs.0.id")
+    return {"company": "zendesk", "id": str(job_id)}
+
+
+async def resolve_pinpoint_get(ctx: LiveContext) -> dict[str, JsonValue]:
+    job_id = await ctx.first("pinpoint", "jobs.list", {"tenant": "portnox"}, "data.jobs.0.id")
+    return {"tenant": "portnox", "id": str(job_id)}
+
+
+async def resolve_wordpress_post(ctx: LiveContext) -> dict[str, JsonValue]:
+    post_id = await ctx.first(
+        "wordpress", "posts.search", {"site": "a4m", "per_page": 1}, "data.posts.0.id"
+    )
+    return {"site": "a4m", "id": int(post_id)}
+
+
+async def resolve_wordpress_page(ctx: LiveContext) -> dict[str, JsonValue]:
+    page_id = await ctx.first(
+        "wordpress", "pages.search", {"site": "a4m", "per_page": 1}, "data.pages.0.id"
+    )
+    return {"site": "a4m", "id": int(page_id)}
+
+
+async def resolve_wikipedia_page(ctx: LiveContext) -> dict[str, JsonValue]:
+    title = await ctx.first(
+        "wikipedia", "pages.search", {"query": "Ada Lovelace", "limit": 1}, "data.pages.0.title"
+    )
+    return {"title": str(title)}
+
+
+async def resolve_wikidata_entity(ctx: LiveContext) -> dict[str, JsonValue]:
+    entity_id = await ctx.first(
+        "wikidata", "entities.search", {"query": "Ada Lovelace", "limit": 1}, "data.entities.0.id"
+    )
+    return {"id": str(entity_id)}
+
+
+async def resolve_ckan_package(ctx: LiveContext) -> dict[str, JsonValue]:
+    package_id = await ctx.first(
+        "ckan",
+        "packages.search",
+        {"site": "sanjose", "query": "permits", "rows": 1},
+        "data.packages.0.id",
+    )
+    return {"site": "sanjose", "id": str(package_id)}
+
+
+async def resolve_ckan_datastore(ctx: LiveContext) -> dict[str, JsonValue]:
+    body = await ctx.call(
+        "ckan", "packages.search", {"site": "sanjose", "query": "permits", "rows": 100}
+    )
+    packages = get_path(body, "data.packages")
+    if isinstance(packages, list):
+        for package in packages:
+            if not isinstance(package, dict):
+                continue
+            resources = package.get("resources")
+            if not isinstance(resources, list):
+                continue
+            for resource in resources:
+                if isinstance(resource, dict) and resource.get("datastore_active"):
+                    return {"site": "sanjose", "resource_id": str(resource["id"]), "limit": 2}
+    async with httpx.AsyncClient(timeout=30) as client:
+        response = await client.get(
+            "https://data.sanjoseca.gov/api/3/action/package_search",
+            params={"q": "*:*", "rows": 100},
+        )
+        payload = response.json()
+    for package in payload.get("result", {}).get("results", []):
+        for resource in package.get("resources", []):
+            if resource.get("datastore_active"):
+                return {"site": "sanjose", "resource_id": str(resource["id"]), "limit": 2}
+    raise LiveFailure("No CKAN DataStore resource found")
+
+
+async def resolve_gbif_species(ctx: LiveContext) -> dict[str, JsonValue]:
+    key = await ctx.first(
+        "gbif", "species.search", {"query": "Quercus", "limit": 1}, "data.results.0.key"
+    )
+    return {"key": int(key)}
+
+
+async def resolve_gbif_occurrence(ctx: LiveContext) -> dict[str, JsonValue]:
+    key = await ctx.first(
+        "gbif", "occurrences.search", {"taxon_key": 2435099, "limit": 1}, "data.results.0.key"
+    )
+    return {"key": int(key)}
+
+
+async def resolve_datacite_get(ctx: LiveContext) -> dict[str, JsonValue]:
+    doi = await ctx.first(
+        "datacite", "dois.search", {"query": "climate", "page_size": 1}, "data.records.0.id"
+    )
+    return {"doi": str(doi)}
+
+
+async def resolve_zenodo_get(ctx: LiveContext) -> dict[str, JsonValue]:
+    record_id = await ctx.first(
+        "zenodo", "records.search", {"query": "climate", "size": 1}, "data.records.0.id"
+    )
+    return {"id": int(record_id)}
+
+
+async def resolve_uniprot_get(ctx: LiveContext) -> dict[str, JsonValue]:
+    accession = await ctx.first(
+        "uniprot",
+        "proteins.search",
+        {"query": "gene:BRCA2", "size": 1},
+        "data.results.0.primaryAccession",
+    )
+    return {"accession": str(accession)}
+
+
+async def resolve_chembl_get(ctx: LiveContext) -> dict[str, JsonValue]:
+    chembl_id = await ctx.first(
+        "chembl",
+        "molecules.search",
+        {"query": "aspirin", "limit": 1},
+        "data.molecules.0.molecule_chembl_id",
+    )
+    return {"chembl_id": str(chembl_id)}
+
+
+async def resolve_brewery_get(ctx: LiveContext) -> dict[str, JsonValue]:
+    brewery_id = await ctx.first(
+        "openbrewerydb",
+        "breweries.search",
+        {"query": "ale", "limit": 1},
+        "data.breweries.0.id",
+    )
+    return {"id": str(brewery_id)}
+
+
+async def resolve_devto_get(ctx: LiveContext) -> dict[str, JsonValue]:
+    article_id = await ctx.first(
+        "devto", "articles.search", {"tag": "python", "limit": 1}, "data.articles.0.id"
+    )
+    return {"id": int(article_id)}
+
+
+async def resolve_inaturalist_observations(ctx: LiveContext) -> dict[str, JsonValue]:
+    taxon_id = await ctx.first(
+        "inaturalist", "taxa.search", {"query": "Quercus", "limit": 1}, "data.taxa.0.id"
+    )
+    return {"taxon_id": int(taxon_id), "limit": 2}
+
+
+async def resolve_oai_record(ctx: LiveContext) -> dict[str, JsonValue]:
+    return {"site": "oapen", "identifier": "oai:library.oapen.org:20.500.12657/60401"}
+
+
+def expansion_cases() -> list[Case]:
+    model = TypeAdapter(list[ExecuteRequest])
+    return [
+        Case(call.provider, call.capability, call.options)
+        for file in sorted(Path(__file__).with_name("cases").glob("*.json"))
+        for call in model.validate_json(file.read_bytes())
+    ]
+
+
+def cases() -> list[Case]:
+    return [
+        *expansion_cases(),
+        Case("crossref", "works.search", {"query": "retrieval augmented generation", "limit": 2}),
+        Case("crossref", "works.get", resolve=resolve_crossref_work),
+        Case("crossref", "journals.get", {"issn": "0028-0836"}),
+        Case("hackernews", "feed.list", {"feed": "top", "limit": 2}),
+        Case("hackernews", "items.get", resolve=resolve_hn_item),
+        Case("hackernews", "users.get", resolve=resolve_hn_user),
+        Case("hackernews", "search", {"query": "python", "limit": 2}),
+        Case("pubmed", "articles.search", {"query": "asthma", "limit": 2}),
+        Case("pubmed", "articles.get", resolve=resolve_pubmed_get),
+        Case("europepmc", "articles.search", {"query": "asthma", "limit": 2}),
+        Case("europepmc", "articles.get", resolve=resolve_europepmc_get),
+        Case("arxiv", "papers.search", {"query": "all:electron", "limit": 2}),
+        Case("arxiv", "papers.get", resolve=resolve_arxiv_get),
+        Case("clinicaltrials", "studies.search", {"query": "asthma", "limit": 2}),
+        Case("clinicaltrials", "studies.get", resolve=resolve_clinical_get),
+        Case("openfda", "drug.labels.search", {"search": "aspirin", "limit": 1}),
+        Case("openfda", "recalls.search", {"category": "drug", "search": "aspirin", "limit": 1}),
+        Case("federalregister", "documents.search", {"query": "broadband", "limit": 2}),
+        Case("federalregister", "documents.get", resolve=resolve_federal_document),
+        Case("federalregister", "agencies.list", {}),
+        Case("usaspending", "awards.search", {"query": "broadband", "limit": 2}),
+        Case("usaspending", "awards.get", resolve=resolve_usaspending_award),
+        Case("npi", "providers.search", {"last_name": "Smith", "state": "CA", "limit": 2}),
+        Case("npi", "providers.get", resolve=resolve_npi_get),
+        Case("sec", "companies.get", {"identifier": "AAPL"}),
+        Case("sec", "filings.search", {"identifier": "AAPL", "form": "10-K", "limit": 2}),
+        Case(
+            "worldbank",
+            "indicators.series",
+            {"country": "US", "indicator": "SP.POP.TOTL", "per_page": 2},
+        ),
+        Case("worldbank", "countries.list", {"per_page": 2}),
+        Case("worldbank", "indicators.list", {"per_page": 2}),
+        Case("gleif", "lei-records.search", {"query": "Apple", "limit": 2}),
+        Case("gleif", "lei-records.get", resolve=resolve_gleif_get),
+        Case("greenhouse", "jobs.list", {"board_token": "stripe"}),
+        Case("greenhouse", "jobs.get", resolve=resolve_greenhouse_get),
+        Case("lever", "postings.list", {"site": "leverdemo", "limit": 2}),
+        Case("lever", "postings.get", resolve=resolve_lever_get),
+        Case("ashby", "board.get", {"board_name": "ashby"}),
+        Case("smartrecruiters", "postings.list", {"company": "smartrecruiters", "limit": 2}),
+        Case("smartrecruiters", "postings.get", resolve=resolve_smartrecruiters_get),
+        Case("workable", "jobs.list", {"account": "busright"}),
+        Case("workable", "jobs.get", resolve=resolve_workable_get),
+        Case(
+            "workday",
+            "jobs.search",
+            {
+                "tenant": "nvidia",
+                "wd": 5,
+                "site": "NVIDIAExternalCareerSite",
+                "search_text": "engineer",
+                "limit": 2,
+            },
+        ),
+        Case("workday", "jobs.get", resolve=resolve_workday_get),
+        Case("breezy", "jobs.list", {"company": "matroid"}),
+        Case("pinpoint", "jobs.list", {"tenant": "portnox"}),
+        Case("pinpoint", "jobs.get", resolve=resolve_pinpoint_get),
+        Case("bamboohr", "jobs.list", {"company": "zendesk"}),
+        Case("bamboohr", "jobs.get", resolve=resolve_bamboohr_get),
+        Case("wordpress", "posts.search", {"site": "a4m", "per_page": 2}),
+        Case("wordpress", "posts.get", resolve=resolve_wordpress_post),
+        Case("wordpress", "pages.search", {"site": "a4m", "per_page": 2}),
+        Case("wordpress", "pages.get", resolve=resolve_wordpress_page),
+        Case("wordpress", "terms.list", {"site": "a4m", "taxonomy": "categories", "per_page": 2}),
+        Case("wikipedia", "pages.search", {"query": "Ada Lovelace", "limit": 2}),
+        Case("wikipedia", "pages.get", resolve=resolve_wikipedia_page),
+        Case("wikidata", "entities.search", {"query": "Ada Lovelace", "limit": 2}),
+        Case("wikidata", "entities.get", resolve=resolve_wikidata_entity),
+        Case(
+            "socrata", "records.query", {"site": "chicago", "dataset_id": "ydr8-5enu", "limit": 2}
+        ),
+        Case("socrata", "datasets.search", {"site": "chicago", "query": "permits", "limit": 2}),
+        Case("ckan", "packages.search", {"site": "sanjose", "query": "permits", "rows": 2}),
+        Case("ckan", "packages.get", resolve=resolve_ckan_package),
+        Case("ckan", "datastore.search", resolve=resolve_ckan_datastore),
+        Case("openfoodfacts", "products.get", {"barcode": "3017620422003"}),
+        Case("openfoodfacts", "products.search", {"query": "nutella", "page_size": 2}),
+        Case("gbif", "species.search", {"query": "Quercus", "limit": 2}),
+        Case("gbif", "species.get", resolve=resolve_gbif_species),
+        Case("gbif", "occurrences.search", {"taxon_key": 2435099, "limit": 2}),
+        Case("gbif", "occurrences.get", resolve=resolve_gbif_occurrence),
+        Case(
+            "openmeteo",
+            "forecast.get",
+            {"latitude": 39.7392, "longitude": -104.9847, "forecast_days": 1},
+        ),
+        Case("openmeteo", "geocoding.search", {"name": "Denver", "count": 2}),
+        Case(
+            "opentopodata",
+            "elevation.get",
+            {"dataset": "srtm90m", "locations": [[39.7392, -104.9847]]},
+        ),
+        Case("datacite", "dois.search", {"query": "climate", "page_size": 2}),
+        Case("datacite", "dois.get", resolve=resolve_datacite_get),
+        Case("zenodo", "records.search", {"query": "climate", "size": 2}),
+        Case("zenodo", "records.get", resolve=resolve_zenodo_get),
+        Case("uniprot", "proteins.search", {"query": "gene:BRCA2", "size": 2}),
+        Case("uniprot", "proteins.get", resolve=resolve_uniprot_get),
+        Case("alphafold", "predictions.get", {"qualifier": "P21359"}),
+        Case("chembl", "molecules.search", {"query": "aspirin", "limit": 2}),
+        Case("chembl", "molecules.get", resolve=resolve_chembl_get),
+        Case("pubchem", "compounds.search", {"name": "aspirin", "limit": 2}),
+        Case("pubchem", "compounds.get", {"cid": 2244}),
+        Case("openbrewerydb", "breweries.search", {"query": "ale", "limit": 2}),
+        Case("openbrewerydb", "breweries.get", resolve=resolve_brewery_get),
+        Case("pokeapi", "pokemon.get", {"name": "pikachu"}),
+        Case("pokeapi", "types.get", {"name": "electric"}),
+        Case("datamuse", "words.meanings", {"word": "ocean", "limit": 2}),
+        Case("datamuse", "words.rhymes", {"word": "ocean", "limit": 2}),
+        Case("datamuse", "words.suggestions", {"prefix": "oce", "limit": 2}),
+        Case("dictionaryapi", "entries.get", {"word": "hello"}),
+        Case("nobelprize", "laureates.search", {"name": "curie", "limit": 2}),
+        Case("nobelprize", "prizes.search", {"year": 2020, "limit": 2}),
+        Case("spaceflightnews", "articles.search", {"query": "space", "limit": 2}),
+        Case("spaceflightnews", "blogs.search", {"query": "space", "limit": 2}),
+        Case("launchlibrary", "launches.upcoming", {"limit": 2}),
+        Case("launchlibrary", "events.upcoming", {"limit": 2}),
+        Case("wheretheiss", "satellites.get", {"id": 25544}),
+        Case("wheretheiss", "positions.list", {"id": 25544, "timestamps": [int(time.time())]}),
+        Case("gutendex", "books.search", {"query": "dickens"}),
+        Case("openverse", "audio.search", {"query": "birds", "page_size": 2}),
+        Case("stackexchange", "questions.search", {"limit": 2}),
+        Case("github", "repos.get", {"owner": "python", "repo": "cpython"}),
+        Case("github", "users.get", {"username": "torvalds"}),
+        Case("npmjs", "packages.get", {"package": "react"}),
+        Case("npmjs", "packages.search", {"query": "react", "limit": 2}),
+        Case("pypi", "packages.get", {"project": "requests"}),
+        Case("crates", "crates.search", {"query": "serde", "limit": 2}),
+        Case("crates", "crates.get", {"crate": "serde"}),
+        Case("maven", "artifacts.search", {"query": "guava", "limit": 2}),
+        Case("nuget", "packages.search", {"query": "newtonsoft", "limit": 2}),
+        Case("packagist", "packages.search", {"query": "monolog", "limit": 2}),
+        Case("rubygems", "gems.search", {"query": "rails"}),
+        Case("nasaimages", "media.search", {"query": "apollo"}),
+        Case(
+            "usgs",
+            "earthquakes.search",
+            {"start_time": "2024-01-01", "end_time": "2024-01-02", "limit": 2},
+        ),
+        Case("nws", "alerts.active", {}),
+        Case("nagerdate", "holidays.list", {"year": 2026, "country": "US"}),
+        Case("nagerdate", "countries.list", {}),
+        Case("orcid", "people.get", {"orcid": "0000-0002-1825-0097"}),
+        Case("dockerhub", "repositories.search", {"query": "nginx", "limit": 2}),
+        Case("dockerhub", "tags.list", {"namespace": "library", "repository": "nginx", "limit": 2}),
+        Case("endoflife", "products.get", {"product": "python"}),
+        Case("osv", "vulnerabilities.get", {"id": "CVE-2021-44228"}),
+        Case(
+            "osv",
+            "vulnerabilities.query",
+            {"package": "jinja2", "ecosystem": "PyPI", "version": "3.1.2"},
+        ),
+        Case("cisa", "kev.list", {}),
+        Case("firstepss", "scores.get", {"cve": "CVE-2021-44228"}),
+        Case("devto", "articles.search", {"tag": "python", "limit": 2}),
+        Case("devto", "articles.get", resolve=resolve_devto_get),
+        Case("inaturalist", "taxa.search", {"query": "Quercus", "limit": 2}),
+        Case("inaturalist", "observations.search", resolve=resolve_inaturalist_observations),
+        Case("harvarddataverse", "datasets.search", {"query": "climate", "limit": 2}),
+        Case("feeds", "feeds.list", {}),
+        Case("feeds", "feed.read", {"feed": "mit-news", "limit": 2}),
+        Case("feeds", "feed.read", {"feed": "nhpr", "limit": 2}),
+        Case("feeds", "feed.read", {"feed": "bank-of-canada", "limit": 2}),
+        Case("oai", "repository.identify", {"site": "oapen"}),
+        Case("oai", "records.list", {"site": "oapen", "limit": 2}),
+        Case("oai", "records.get", resolve=resolve_oai_record),
+        Case("arcgis", "catalog.search", {"query": "wildfire", "limit": 2}),
+        Case(
+            "arcgis",
+            "layers.query",
+            {
+                "service_url": "https://services9.arcgis.com/RHVPKKiFTONKtxq3/arcgis/rest/services/USA_Wildfires_v1/FeatureServer",
+                "layer_id": 0,
+                "limit": 2,
+            },
+        ),
+    ]
+
+
+async def _expected_keyless_capabilities(
+    excluded: set[tuple[str, str]],
+) -> set[tuple[str, str]]:
+    app = create_app(Settings())
+    try:
+        return {
+            (adapter.provider_id, capability.id)
+            for adapter in app.state.registry.all()
+            for capability in adapter.descriptor.capabilities
+            if (adapter.provider_id, capability.id) not in excluded
+        }
+    finally:
+        await app.state.http.close()
+        await app.state.cache.close()
+
+
+def _free_port() -> int:
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+        sock.bind(("127.0.0.1", 0))
+        return int(sock.getsockname()[1])
+
+
+async def _wait_for_health(client: httpx.AsyncClient, url: str) -> None:
+    for _ in range(120):
+        try:
+            response = await client.get(url)
+            if response.status_code == 200:
+                return
+        except httpx.HTTPError:
+            pass
+        await asyncio.sleep(0.25)
+    raise RuntimeError("Server did not become healthy")
+
+
+async def run() -> int:
+    if not Settings().contact_email:
+        raise SystemExit("Set PERGAMON_CONTACT_EMAIL for the SEC checks.")
+    auth_blocked: dict[tuple[str, str], str] = {}
+    extra_cases: list[Case] = []
+    auth_env: dict[str, str] = {}
+    for (provider, capability), spec in AUTH_CASES.items():
+        env_name = str(spec["env"])
+        options = dict(spec["options"])
+        credential = os.environ.get(env_name) or spec.get("demo")
+        if credential:
+            auth_env[env_name] = str(credential)
+            extra_cases.append(Case(provider, capability, options))
+        else:
+            auth_blocked[(provider, capability)] = env_name
+    live_cases = cases() + extra_cases
+    covered = {(case.provider, case.capability) for case in live_cases}
+    expected = await _expected_keyless_capabilities(set(auth_blocked))
+    missing = sorted(expected - covered)
+    extra = sorted(covered - expected)
+    if missing or extra:
+        print("CASE COVERAGE ERROR", {"missing": missing, "extra": extra})
+        return 2
+
+    port = _free_port()
+    log_dir = Path(".live")
+    log_dir.mkdir(exist_ok=True)  # noqa: ASYNC240
+    log_file = (log_dir / "uvicorn.log").open("w")  # noqa: ASYNC240
+    env = os.environ.copy()
+    env.update(
+        {
+            "PERGAMON_REDIS_URL": "",
+            "PERGAMON_REQUEST_TIMEOUT_SECONDS": "60",
+            "PERGAMON_MAX_RESPONSE_BYTES": "10000000",
+            "PERGAMON_MIN_HOST_INTERVAL_SECONDS": "0.11",
+            "PERGAMON_DEFAULT_CACHE_TTL_SECONDS": "300",
+            **auth_env,
+        }
+    )
+    process = subprocess.Popen(  # noqa: ASYNC220
+        [
+            sys.executable,
+            "-m",
+            "uvicorn",
+            "pergamon.app:create_app",
+            "--factory",
+            "--host",
+            "127.0.0.1",
+            "--port",
+            str(port),
+        ],
+        env=env,
+        stdout=log_file,
+        stderr=subprocess.STDOUT,
+    )
+    checkpoint = log_dir / f"cases-{time.time_ns()}.jsonl"
+    print(f"Per-case results: {checkpoint}", flush=True)
+    results: list[dict[str, JsonValue]] = []
+    failures: list[str] = []
+    try:
+        async with httpx.AsyncClient(base_url=f"http://127.0.0.1:{port}", timeout=300) as client:
+            await _wait_for_health(client, "/healthz")
+            ctx = LiveContext(client)
+            for index, case in enumerate(live_cases, start=1):
+                options = case.options
+                if case.resolve is not None:
+                    try:
+                        options = await case.resolve(ctx)
+                    except Exception as exc:
+                        message = f"{case.provider}/{case.capability}: resolver failed: {exc}"
+                        print(f"FAIL {index:3}/{len(live_cases)} {message}")
+                        failures.append(message)
+                        results.append(
+                            {
+                                "provider": case.provider,
+                                "capability": case.capability,
+                                "status": "resolver_failed",
+                                "error": str(exc),
+                            }
+                        )
+                        await asyncio.to_thread(save_case, checkpoint, results[-1])
+                        continue
+                attempts = 0
+                start = time.monotonic()
+                while True:
+                    attempts += 1
+                    try:
+                        body = await ctx.call(case.provider, case.capability, options)
+                        elapsed = round((time.monotonic() - start) * 1000)
+                        primitives = body.get("primitives") if isinstance(body, dict) else []
+                        kinds = sorted(
+                            {str(item.get("kind")) for item in primitives if isinstance(item, dict)}
+                        )
+                        full_bytes, compact_bytes = ctx.sizes[json.dumps(
+                            {"provider": case.provider, "capability": case.capability,
+                             "options": options}, sort_keys=True, separators=(",", ":"))]
+                        results.append(
+                            {
+                                "provider": case.provider,
+                                "capability": case.capability,
+                                "status": "passed",
+                                "plan_and_compact": True,
+                                "first_record_id": primitives[0]["id"],
+                                "raw_bytes": full_bytes,
+                                "first_three_bytes": compact_bytes,
+                                "attempts": attempts,
+                                "latency_ms": elapsed,
+                                "primitives": len(primitives),
+                                "kinds": kinds,
+                                "source_urls": body["provenance"]["source_urls"],
+                            }
+                        )
+                        print(
+                            f"PASS {index:3}/{len(live_cases)} {case.provider:18} "
+                            f"{case.capability:28} {elapsed:6}ms primitives={len(primitives)}"
+                        )
+                        break
+                    except Exception as exc:
+                        if isinstance(exc, (AssertionError, RateLimited)) or attempts >= 3:
+                            elapsed = round((time.monotonic() - start) * 1000)
+                            message = f"{case.provider}/{case.capability}: {exc}"
+                            print(f"FAIL {index:3}/{len(live_cases)} {message}")
+                            failures.append(message)
+                            results.append(
+                                {
+                                    "provider": case.provider,
+                                    "capability": case.capability,
+                                    "status": "failed",
+                                    "attempts": attempts,
+                                    "latency_ms": elapsed,
+                                    "error": str(exc),
+                                }
+                            )
+                            break
+                        await asyncio.sleep(attempts)
+                await asyncio.to_thread(save_case, checkpoint, results[-1])
+
+            # Real cache behavior through the live server.
+            probe_options = {"query": f"cache-probe-{time.time_ns()}", "limit": 1}
+            first = await client.post(
+                "/v1/scrape",
+                json={
+                    "provider": "crossref",
+                    "capability": "works.search",
+                    "options": probe_options,
+                },
+            )
+            second = await client.post(
+                "/v1/scrape",
+                json={
+                    "provider": "crossref",
+                    "capability": "works.search",
+                    "options": probe_options,
+                },
+            )
+            first_body = first.json()
+            second_body = second.json()
+            assert first_body["provenance"]["cache_hit"] is False
+            assert second_body["provenance"]["cache_hit"] is True
+            assert first_body["data"] == second_body["data"]
+            results.append(
+                {
+                    "provider": "crossref",
+                    "capability": "cache.probe",
+                    "status": "passed",
+                    "first_cache_hit": False,
+                    "second_cache_hit": True,
+                }
+            )
+
+            # Real batch behavior through the live server.
+            batch = await client.post(
+                "/v1/batch",
+                json={
+                    "calls": [
+                        {
+                            "provider": "crossref",
+                            "capability": "works.search",
+                            "options": {"query": "batch-probe", "limit": 1},
+                        },
+                        {
+                            "provider": "openbrewerydb",
+                            "capability": "breweries.search",
+                            "options": {"query": "ale", "limit": 1},
+                        },
+                        {
+                            "provider": "not-a-provider",
+                            "capability": "x",
+                            "options": {},
+                        },
+                    ]
+                },
+            )
+            batch_body = batch.json()
+            assert [item["index"] for item in batch_body["items"]] == [0, 1, 2]
+            assert batch_body["items"][0]["success"] is True
+            assert batch_body["items"][1]["success"] is True
+            assert batch_body["items"][2]["error"]["code"] == "provider_not_found"
+            results.append(
+                {
+                    "provider": "gateway",
+                    "capability": "batch.probe",
+                    "status": "passed",
+                    "successes": 2,
+                    "expected_errors": 1,
+                }
+            )
+
+            # Auth boundary: real calls, no credentials configured.
+            for (provider, capability), env_name in auth_blocked.items():
+                options = dict(AUTH_CASES[(provider, capability)]["options"])
+                response = await client.post(
+                    "/v1/scrape",
+                    json={"provider": provider, "capability": capability, "options": options},
+                )
+                body = response.json()
+                assert response.status_code == 503
+                assert body["error"]["code"] == "provider_not_configured"
+                assert env_name in body["error"]["message"]
+                results.append(
+                    {
+                        "provider": provider,
+                        "capability": capability,
+                        "status": "auth_blocked",
+                        "required_env": env_name,
+                    }
+                )
+    finally:
+        process.terminate()
+        try:
+            process.wait(timeout=10)
+        except subprocess.TimeoutExpired:
+            process.kill()
+        log_file.close()
+
+    # Real MCP stdio process, not an in-process mock.
+    mcp_result: dict[str, JsonValue] = {}
+    async with stdio_client(
+        StdioServerParameters(command=sys.executable, args=["-m", "pergamon.mcp_server"])
+    ) as (read, write):
+        async with ClientSession(read, write) as session:
+            await session.initialize()
+            tools = await session.list_tools()
+            tool_names = sorted(tool.name for tool in tools.tools)
+            discovery = await session.call_tool("discover", {"query": "crossref", "limit": 3})
+            discovery_payload = json.loads(discovery.content[0].text)
+            batch = await session.call_tool(
+                "execute_batch",
+                {
+                    "calls": [
+                        {
+                            "provider": "crossref",
+                            "capability": "works.search",
+                            "options": {"query": "mcp-probe", "limit": 1},
+                        },
+                        {
+                            "provider": "openbrewerydb",
+                            "capability": "breweries.search",
+                            "options": {"query": "ale", "limit": 1},
+                        },
+                    ]
+                },
+            )
+            batch_payload = json.loads(batch.content[0].text)
+            assert len(tool_names) == 13 and {"plan", "research", "read_records"} <= set(tool_names)
+            assert discovery_payload["providers"]
+            assert all(item["success"] for item in batch_payload["items"])
+            mcp_result = {
+                "tools": tool_names,
+                "discovery_providers": [
+                    provider["id"] for provider in discovery_payload["providers"]
+                ],
+                "batch_successes": len(batch_payload["items"]),
+            }
+    results.append({"provider": "mcp", "capability": "stdio", "status": "passed", **mcp_result})
+
+    output = {
+        "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "server": f"http://127.0.0.1:{port}",
+        "keyless_cases": len(live_cases),
+        "passed": sum(1 for item in results if item["status"] == "passed"),
+        "failed": len(failures),
+        "auth_blocked": len(auth_blocked),
+        "mcp": mcp_result,
+        "results": results,
+    }
+    Path("docs/live-verification.json").write_text(  # noqa: ASYNC240
+        json.dumps(output, indent=2, ensure_ascii=False) + "\n"
+    )
+    print(
+        json.dumps(
+            {
+                "keyless_cases": len(live_cases),
+                "passed": output["passed"],
+                "failed": output["failed"],
+                "auth_blocked": output["auth_blocked"],
+                "mcp_tools": len(mcp_result.get("tools", [])),
+            },
+            indent=2,
+        )
+    )
+    return 1 if failures else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(asyncio.run(run()))

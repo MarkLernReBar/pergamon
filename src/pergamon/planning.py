@@ -1,0 +1,207 @@
+"""Local discovery, identifier resolution and validation. No outbound requests."""
+
+from __future__ import annotations
+
+import re
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, Field, JsonValue, ValidationError
+
+from pergamon.errors import PergamonError, ProviderNotConfigured
+from pergamon.registry import ProviderRegistry
+from pergamon.research import (
+    Limit,
+    Query,
+    RecordCall,
+    ResearchRequest,
+    canonical_doi,
+    plan,
+    validate_call,
+)
+
+
+class PlanRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    task: Query
+    inputs: dict[str, JsonValue] = Field(default_factory=dict)
+    candidates: Limit = Field(default=1, description="Ranked alternatives for a text task")
+
+
+class Candidate(BaseModel):
+    provider: str
+    capability: str
+    summary: str
+    status: Literal["ready", "needs_input", "unavailable"]
+    required: list[str] = Field(default_factory=list)
+    accepted: list[str] = Field(default_factory=list)
+    problems: list[str] = Field(default_factory=list)
+
+
+class TaskPlan(BaseModel):
+    route: Literal["identifier", "discovery", "unmatched"]
+    candidates: list[Candidate]
+    calls: list[RecordCall]
+    guidance: str
+
+
+# Match the entire input. URLs are recognized locally, never fetched or forwarded.
+_IDENTIFIERS = (
+    (
+        r"(?:pmid:\s*|https://pubmed\.ncbi\.nlm\.nih\.gov/)(\d{1,9})/?",
+        "pubmed",
+        "articles.get",
+        "pmid",
+    ),
+    (
+        r"(?:https://clinicaltrials\.gov/study/)?(NCT\d{8})/?",
+        "clinicaltrials",
+        "studies.get",
+        "nct_id",
+    ),
+    (
+        r"(?:orcid:\s*|https://orcid\.org/)?(\d{4}-\d{4}-\d{4}-\d{3}[0-9X])/?",
+        "orcid",
+        "people.get",
+        "orcid",
+    ),
+    (
+        r"(?:wikidata:\s*|https://www\.wikidata\.org/wiki/)?(Q[1-9]\d*)/?",
+        "wikidata",
+        "entities.get",
+        "id",
+    ),
+    (
+        r"(?:lei:\s*|https://search\.gleif\.org/#/record/)?([A-Z0-9]{18}\d{2})/?",
+        "gleif",
+        "lei-records.get",
+        "lei",
+    ),
+    (r"siren:\s*(\d{9})", "fr-recherche-entreprises", "companies.get", "siren"),
+    (r"orgnr:\s*(\d{9})", "brreg-enhetsregisteret", "companies.get", "organisation_number"),
+    (r"ein:\s*(\d{2}-?\d{7})", "propublica-nonprofits", "organizations.get", "ein"),
+    (r"(?:ror:\s*|https://ror\.org/)(0[a-z0-9]{8})/?", "ror", "organizations.get", "ror_id"),
+    (r"(?:https://openlibrary\.org/works/)?(OL\d{1,12}W)/?", "openlibrary", "works.get", "work_id"),
+    (r"(?:https://openalex\.org/)?(W\d{1,15})/?", "openalex", "works.get", "id"),
+    (r"cik:\s*(\d{1,10})", "sec", "companies.get", "identifier"),
+)
+
+
+def _reference(task: str) -> list[RecordCall]:
+    if doi := canonical_doi(task):
+        return plan(ResearchRequest(topic="papers", query=doi)).calls
+    for regex, provider, cap, field in _IDENTIFIERS:
+        if found := re.fullmatch(regex, task, re.I | re.ASCII):
+            value = found[1].lower() if field == "ror_id" else found[1].upper()
+            if field == "ein":
+                value = value.replace("-", "")
+            return [RecordCall(provider=provider, capability=cap, options={field: value})]
+    if repo := re.fullmatch(r"https://github\.com/([\w-]+)/([\w.-]+)/?", task, re.ASCII | re.I):
+        if repo[2] not in {".", ".."}:
+            return [
+                RecordCall(
+                    provider="github",
+                    capability="repos.get",
+                    options={"owner": repo[1], "repo": repo[2]},
+                )
+            ]
+    board = re.fullmatch(
+        r"https://(?:job-)?boards\.greenhouse\.io/([a-z0-9-]+)(?:/jobs/(\d+))?/?", task
+    )
+    if board:
+        options: dict[str, JsonValue] = {"board_token": board[1]}
+        if board[2]:
+            options["job_id"] = int(board[2])
+        return [
+            RecordCall(
+                provider="greenhouse",
+                capability="jobs.get" if board[2] else "jobs.list",
+                options=options,
+            )
+        ]
+    return []
+
+
+def _check(registry: ProviderRegistry, call: RecordCall) -> Candidate:
+    _, cap = registry.capability(call.provider, call.capability)
+    candidate = Candidate(
+        provider=call.provider, capability=call.capability, summary=cap.summary, status="ready"
+    )
+    try:
+        validate_call(registry, call)
+    except ProviderNotConfigured as exc:
+        candidate.status = "unavailable"
+        candidate.problems.append(exc.message)
+    except ValidationError as exc:
+        candidate.status = "needs_input"
+        for error in exc.errors():
+            path = ".".join(map(str, error["loc"]))
+            if error["type"] == "missing":
+                candidate.required.append(path)
+            else:
+                candidate.problems.append(f"{path or 'options'}: {error['msg']}")
+    except PergamonError as exc:
+        candidate.status = "needs_input"
+        candidate.problems.append(f"{exc.message}: {exc.details}")
+    if candidate.status != "ready":
+        candidate.accepted = sorted(cap.input_model.model_fields)
+    return candidate
+
+
+def prepare(registry: ProviderRegistry, request: PlanRequest) -> TaskPlan:
+    task = request.task
+    proposed = _reference(task)
+    direct = bool(proposed)
+    if not direct and not re.search(r"://|^\d+$", task):
+        # Before truncation, prefer compatible operations within the same source.
+        # Explicit identifiers are never redirected to a different operation.
+        limit = request.candidates
+        if request.inputs and ":" not in task:
+            limit = sum(len(a.descriptor.capabilities) for a in registry.all())
+        matches = registry.search_capabilities(task, limit=limit)
+        exact = [
+            m
+            for m in matches
+            if task.lower() in {f"{m.provider}:{m.capability}", f"{m.provider}.{m.capability}"}
+        ]
+        proposed = [
+            RecordCall(provider=m.provider, capability=m.capability, options=request.inputs)
+            for m in (exact if ":" in task else exact or matches)
+        ]
+        if request.inputs and not exact:
+            for i in range(min(len(proposed), request.candidates)):
+                call = proposed[i]
+                if _check(registry, call).status == "ready":
+                    continue
+                for j in range(i + 1, len(proposed)):
+                    other = proposed[j]
+                    if (
+                        other.provider == call.provider
+                        and _check(registry, other).status == "ready"
+                    ):
+                        proposed[i], proposed[j] = other, call
+                        break
+            proposed = proposed[: request.candidates]
+    if not proposed:
+        return TaskPlan(
+            route="unmatched",
+            candidates=[],
+            calls=[],
+            guidance=("No match. Describe the data needed or use provider:capability."),
+        )
+    checked = [_check(registry, call) for call in proposed]
+    if direct and request.inputs:
+        for candidate in checked:
+            candidate.status = "needs_input"
+            candidate.problems.append("Omit inputs for a fixed identifier or URL.")
+    calls = [call for call, c in zip(proposed, checked, strict=True) if c.status == "ready"]
+    return TaskPlan(
+        route="identifier" if direct else "discovery",
+        candidates=checked,
+        calls=calls,
+        guidance=(
+            "Review the sources, then pass selected calls to read_records. "
+            "Ready means locally validated, not fetched."
+        )
+        if calls
+        else "Resolve the missing inputs or configuration, then plan again.",
+    )

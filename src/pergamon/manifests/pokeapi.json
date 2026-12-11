@@ -1,0 +1,104 @@
+{
+  "id": "pokeapi",
+  "name": "PokéAPI",
+  "description": "Read Pokémon, types, and ability records from the open Pokéapi.",
+  "homepage": "https://pokeapi.co",
+  "license": "PokéAPI terms; sprites and game content have separate rights",
+  "attribution": "PokéAPI",
+  "base_url": "https://pokeapi.co/api/v2",
+  "allowed_hosts": [
+    "pokeapi.co"
+  ],
+  "capabilities": [
+    {
+      "id": "pokemon.get",
+      "summary": "Get one Pokémon by name or id.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "request": {
+        "method": "GET",
+        "path": "/pokemon/{name}"
+      },
+      "response": {
+        "data": {
+          "pokemon": {
+            "$path": "$"
+          }
+        }
+      },
+      "primitive": {
+        "kind": "entity",
+        "items_path": "$",
+        "id": {
+          "$path": "id"
+        },
+        "title": {
+          "$path": "name"
+        },
+        "fields": {
+          "name": {
+            "$path": "name"
+          },
+          "entity_type": "pokemon",
+          "url": {
+            "$path": "sprites.front_default"
+          }
+        }
+      }
+    },
+    {
+      "id": "types.get",
+      "summary": "Get one Pokémon type by name.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "request": {
+        "method": "GET",
+        "path": "/type/{name}"
+      },
+      "response": {
+        "data": {
+          "type": {
+            "$path": "$"
+          }
+        }
+      },
+      "primitive": {
+        "kind": "entity",
+        "items_path": "$",
+        "id": {
+          "$path": "id"
+        },
+        "title": {
+          "$path": "name"
+        },
+        "fields": {
+          "name": {
+            "$path": "name"
+          },
+          "entity_type": "pokemon_type"
+        }
+      }
+    }
+  ],
+  "cache_ttl_seconds": 86400
+}

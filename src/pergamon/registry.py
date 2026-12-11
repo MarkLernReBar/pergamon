@@ -1,0 +1,316 @@
+from __future__ import annotations
+
+from collections.abc import Iterable
+
+from pergamon.contracts import (
+    CapabilityDescriptor,
+    CapabilityMatch,
+    ProviderDetail,
+    ProviderSummary,
+)
+from pergamon.errors import CapabilityNotFound, ProviderNotConfigured, ProviderNotFound
+from pergamon.providers.base import SourceAdapter
+from pergamon.ranking import (
+    CAPABILITY_WEIGHTS,
+    PROVIDER_WEIGHTS,
+    Document,
+    LexicalIndex,
+    build_document,
+    has_subject_terms,
+    normalize,
+    query_terms,
+)
+
+# An exact identifier or display-name hit outranks any lexical score.
+_DIRECT_MATCH_SCORE = float("inf")
+
+
+def _key(text: str) -> str:
+    """Separator-insensitive key: ``hacker news`` and ``hackernews`` agree."""
+    return normalize(text).replace(" ", "")
+
+
+class ProviderRegistry:
+    def __init__(self, adapters: Iterable[SourceAdapter]) -> None:
+        self._adapters: dict[str, SourceAdapter] = {}
+        for adapter in adapters:
+            if adapter.provider_id in self._adapters:
+                raise ValueError(f"Duplicate provider id: {adapter.provider_id}")
+            if adapter.descriptor.id != adapter.provider_id:
+                raise ValueError(f"Provider descriptor mismatch: {adapter.provider_id}")
+            self._adapters[adapter.provider_id] = adapter
+        self._provider_index_cache: LexicalIndex | None = None
+        self._capability_index_cache: LexicalIndex | None = None
+        self._capability_keys: dict[str, tuple[str, str]] = {
+            f"{adapter.provider_id}:{capability.id}": (adapter.provider_id, capability.id)
+            for adapter in self.all()
+            for capability in adapter.descriptor.capabilities
+        }
+
+    def all(self) -> list[SourceAdapter]:
+        return [self._adapters[key] for key in sorted(self._adapters)]
+
+    def get(self, provider_id: str) -> SourceAdapter:
+        try:
+            return self._adapters[provider_id]
+        except KeyError as exc:
+            raise ProviderNotFound(f"Unknown provider: {provider_id}") from exc
+
+    def summaries(self) -> list[ProviderSummary]:
+        return [
+            ProviderSummary(
+                id=adapter.descriptor.id,
+                name=adapter.descriptor.name,
+                description=adapter.descriptor.description,
+                homepage=adapter.descriptor.homepage,
+                license=adapter.descriptor.license,
+                attribution=adapter.descriptor.attribution,
+                capabilities=[capability.id for capability in adapter.descriptor.capabilities],
+            )
+            for adapter in self.all()
+        ]
+
+    def detail(self, provider_id: str) -> ProviderDetail:
+        adapter = self.get(provider_id)
+        summary = next(item for item in self.summaries() if item.id == provider_id)
+        return ProviderDetail(
+            **summary.model_dump(),
+            capability_schemas=[
+                self._capability_match(adapter, cap).as_schema()
+                for cap in adapter.descriptor.capabilities
+            ],
+        )
+
+    def search(self, query: str, *, limit: int = 20) -> list[ProviderSummary]:
+        """Rank providers for a task description, identifier or name.
+
+        Empty queries keep the historical behaviour of listing every provider
+        in name order; an exact provider (or capability) identifier always wins
+        over lexical relevance.
+        """
+        summaries = self.summaries()
+        if not _key(query):
+            return sorted(summaries, key=lambda summary: summary.name.casefold())[:limit]
+
+        scores = dict(self._providers_index.rank(query))
+        direct = self._direct_provider_ids(query)
+        ordered: list[tuple[float, str, ProviderSummary]] = []
+        for summary in summaries:
+            if summary.id in direct:
+                ordered.append((_DIRECT_MATCH_SCORE, summary.id, summary))
+            elif summary.id in scores:
+                ordered.append((scores[summary.id], summary.id, summary))
+        if not ordered and not has_subject_terms(query):
+            # A query that only says what to do ("search", "get me data") carries
+            # no subject to rank; keep the legacy literal scan so those queries
+            # still list what they can see.
+            return self._legacy_search(query, limit)
+        ordered.sort(key=lambda item: (-item[0], item[2].name.casefold()))
+        return [summary for _, _, summary in ordered[:limit]]
+
+    def search_capabilities(self, query: str, *, limit: int = 20) -> list[CapabilityMatch]:
+        """Rank capabilities for a task description or identifier."""
+        if not _key(query):
+            listed: list[CapabilityMatch] = []
+            for adapter in self.all():
+                for capability in adapter.descriptor.capabilities:
+                    if len(listed) >= limit:
+                        return listed
+                    listed.append(self._capability_match(adapter, capability))
+            return listed
+
+        scores = dict(self._capability_index.rank(query))
+        direct = self._direct_capability_keys(query)
+        ordered: list[tuple[float, str]] = [
+            (_DIRECT_MATCH_SCORE if key in direct else score, key) for key, score in scores.items()
+        ]
+        ordered.extend((_DIRECT_MATCH_SCORE, key) for key in direct if key not in scores)
+        if not ordered:
+            if not has_subject_terms(query):
+                return self._legacy_search_capabilities(query, limit)
+            return []
+        # Prefer an explicitly named source. For tied scores search before asking for an ID.
+        words = set(normalize(query).split())
+
+        def priority(item: tuple[float, str]) -> tuple[float, bool, str]:
+            score, key = item
+            provider, capability = self._capability_keys[key]
+            if provider in words:
+                score *= 1.25
+            return -score, capability.endswith(".get"), key
+
+        ordered.sort(key=priority)
+        ranked: list[CapabilityMatch] = []
+        for _, key in ordered[:limit]:
+            provider_id, capability_id = self._capability_keys[key]
+            adapter = self.get(provider_id)
+            ranked.append(self._capability_match(adapter, adapter.capability(capability_id)))
+        return ranked
+
+    # -- ranking helpers ---------------------------------------------------
+
+    @property
+    def _providers_index(self) -> LexicalIndex:
+        if self._provider_index_cache is None:
+            self._provider_index_cache = LexicalIndex(self._provider_documents())
+        return self._provider_index_cache
+
+    @property
+    def _capability_index(self) -> LexicalIndex:
+        if self._capability_index_cache is None:
+            self._capability_index_cache = LexicalIndex(self._capability_documents())
+        return self._capability_index_cache
+
+    def _provider_documents(self) -> list[Document]:
+        documents: list[Document] = []
+        for adapter in self.all():
+            descriptor = adapter.descriptor
+            documents.append(
+                build_document(
+                    adapter.provider_id,
+                    [
+                        (PROVIDER_WEIGHTS["id"], [descriptor.id]),
+                        (PROVIDER_WEIGHTS["name"], [descriptor.name]),
+                        (PROVIDER_WEIGHTS["description"], [descriptor.description]),
+                        (
+                            PROVIDER_WEIGHTS["capability_id"],
+                            [capability.id for capability in descriptor.capabilities],
+                        ),
+                        (
+                            PROVIDER_WEIGHTS["capability_summary"],
+                            [capability.summary for capability in descriptor.capabilities],
+                        ),
+                    ],
+                )
+            )
+        return documents
+
+    def _capability_documents(self) -> list[Document]:
+        documents: list[Document] = []
+        for adapter in self.all():
+            descriptor = adapter.descriptor
+            for capability in descriptor.capabilities:
+                key = f"{adapter.provider_id}:{capability.id}"
+                documents.append(
+                    build_document(
+                        key,
+                        [
+                            (CAPABILITY_WEIGHTS["provider_id"], [descriptor.id]),
+                            (CAPABILITY_WEIGHTS["provider_name"], [descriptor.name]),
+                            (CAPABILITY_WEIGHTS["description"], [descriptor.description]),
+                            (CAPABILITY_WEIGHTS["capability_id"], [capability.id]),
+                            (CAPABILITY_WEIGHTS["capability_summary"], [capability.summary]),
+                        ],
+                    )
+                )
+        return documents
+
+    def _direct_provider_ids(self, query: str) -> set[str]:
+        """Providers whose identifier, name or capability id matches exactly."""
+        needle = _key(query)
+        if not needle:
+            return set()
+        direct: set[str] = set()
+        for adapter in self.all():
+            descriptor = adapter.descriptor
+            if needle in {_key(descriptor.id), _key(descriptor.name)}:
+                direct.add(adapter.provider_id)
+            for capability in descriptor.capabilities:
+                # Only namespaced capability ids ("works.search") are
+                # distinctive enough to identify a provider on their own.
+                if "." not in capability.id:
+                    continue
+                if needle in {
+                    _key(capability.id),
+                    _key(f"{descriptor.id}.{capability.id}"),
+                }:
+                    direct.add(adapter.provider_id)
+        return direct
+
+    def _direct_capability_keys(self, query: str) -> list[str]:
+        needle = _key(query)
+        if not needle:
+            return []
+        # A bare common word ("search") is not an identifier; requiring either
+        # several tokens or an explicit separator keeps identifier lookups
+        # exact without hijacking ordinary wording.
+        identifier_like = len(query_terms(query).concepts) > 1 or any(
+            separator in query for separator in (".", "-", "_")
+        )
+        if not identifier_like:
+            return []
+        direct: list[str] = []
+        for key, (provider, capability) in self._capability_keys.items():
+            if needle in {_key(capability), _key(key), _key(f"{provider}.{capability}")}:
+                direct.append(key)
+        return direct
+
+    def _capability_match(
+        self, adapter: SourceAdapter, capability: CapabilityDescriptor
+    ) -> CapabilityMatch:
+        missing = None
+        try:
+            adapter.check_configuration()
+        except ProviderNotConfigured as exc:
+            missing = exc.message
+        schema = capability.input_model.model_json_schema()
+        for field, aliases in adapter.configured_options().items():
+            if field in schema["properties"]:
+                schema["properties"][field]["enum"] = aliases
+        return CapabilityMatch(
+            provider=adapter.provider_id,
+            configuration_error=missing,
+            capability=capability.id,
+            summary=capability.summary,
+            input_schema=schema,
+        )
+
+    def _legacy_search(self, query: str, limit: int) -> list[ProviderSummary]:
+        needle = query.casefold().strip()
+        scored: list[tuple[int, ProviderSummary]] = []
+        for summary in self.summaries():
+            haystacks = [
+                summary.id.casefold(),
+                summary.name.casefold(),
+                summary.description.casefold(),
+            ]
+            capability_ids = [capability.casefold() for capability in summary.capabilities]
+            if haystacks[0].startswith(needle) or haystacks[1].startswith(needle):
+                score = 0
+            elif any(needle in value for value in haystacks):
+                score = 1
+            elif any(needle in capability for capability in capability_ids):
+                score = 2
+            else:
+                continue
+            scored.append((score, summary))
+        scored.sort(key=lambda item: (item[0], item[1].name.casefold()))
+        return [summary for _, summary in scored[:limit]]
+
+    def _legacy_search_capabilities(self, query: str, limit: int) -> list[CapabilityMatch]:
+        needle = query.casefold().strip()
+        matches: list[CapabilityMatch] = []
+        for adapter in self.all():
+            for capability in adapter.descriptor.capabilities:
+                if needle and not (
+                    needle in capability.id.casefold()
+                    or needle in capability.summary.casefold()
+                    or needle in adapter.descriptor.name.casefold()
+                    or needle in adapter.provider_id.casefold()
+                ):
+                    continue
+                if len(matches) >= limit:
+                    return matches
+                matches.append(self._capability_match(adapter, capability))
+        return matches
+
+    def capability(
+        self, provider_id: str, capability_id: str
+    ) -> tuple[SourceAdapter, CapabilityDescriptor]:
+        adapter = self.get(provider_id)
+        try:
+            return adapter, adapter.capability(capability_id)
+        except KeyError as exc:
+            raise CapabilityNotFound(
+                f"Unknown capability for {provider_id}: {capability_id}"
+            ) from exc

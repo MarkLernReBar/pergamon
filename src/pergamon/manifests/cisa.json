@@ -1,0 +1,62 @@
+{
+  "id": "cisa",
+  "name": "CISA Known Exploited Vulnerabilities",
+  "description": "Read CISA's Known Exploited Vulnerabilities catalog.",
+  "homepage": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+  "license": "U.S. Government public data; CISA terms apply",
+  "attribution": "Cybersecurity and Infrastructure Security Agency",
+  "base_url": "https://www.cisa.gov",
+  "allowed_hosts": [
+    "www.cisa.gov"
+  ],
+  "capabilities": [
+    {
+      "id": "kev.list",
+      "summary": "List known exploited vulnerabilities.",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      },
+      "request": {
+        "method": "GET",
+        "path": "/sites/default/files/feeds/known_exploited_vulnerabilities.json"
+      },
+      "response": {
+        "data": {
+          "vulnerabilities": {
+            "$path": "vulnerabilities"
+          },
+          "count": {
+            "$path": "count"
+          }
+        },
+        "total_path": "count"
+      },
+      "primitive": {
+        "kind": "entity",
+        "items_path": "vulnerabilities",
+        "id": {
+          "$path": "cveID"
+        },
+        "title": {
+          "$path": "vulnerabilityName"
+        },
+        "fields": {
+          "name": {
+            "$path": "vulnerabilityName"
+          },
+          "entity_type": "known_exploited_vulnerability",
+          "summary": {
+            "$path": "shortDescription"
+          },
+          "labels": {
+            "$list": {
+              "$path": "vendorProject"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

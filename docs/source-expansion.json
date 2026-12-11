@@ -1,0 +1,836 @@
+{
+  "generated_at": "2026-12-11T23:05:45.679536+00:00",
+  "providers": 30,
+  "capabilities": 59,
+  "passed": 59,
+  "failed": 0,
+  "empty_bank": "empty",
+  "results": [
+    {
+      "provider": "fr-recherche-entreprises",
+      "capability": "companies.search",
+      "status": "passed",
+      "plan_and_compact": true,
+      "primitives": 3,
+      "first_record_id": "fr-recherche-entreprises:180089047",
+      "first_title": "INSTITUT NATIONAL DE RECHERCHE EN INFORMATIQUE ET EN AUTOMATIQUE (INRIA)",
+      "source_urls": [
+        "https://recherche-entreprises.api.gouv.fr/search?q=inria&page=1&per_page=3"
+      ],
+      "raw_bytes": 4449,
+      "first_three_bytes": 3031
+    },
+    {
+      "provider": "fr-recherche-entreprises",
+      "capability": "companies.get",
+      "status": "passed",
+      "plan_and_compact": true,
+      "primitives": 1,
+      "first_record_id": "fr-recherche-entreprises:180089047",
+      "first_title": "INSTITUT NATIONAL DE RECHERCHE EN INFORMATIQUE ET EN AUTOMATIQUE (INRIA)",
+      "source_urls": [
+        "https://recherche-entreprises.api.gouv.fr/search?q=180089047&page=1&per_page=25"
+      ],
+      "raw_bytes": 1936,
+      "first_three_bytes": 1306
+    },
+    {
+      "provider": "brreg-enhetsregisteret",
+      "capability": "companies.search",
+      "status": "passed",
+      "plan_and_compact": true,
+      "primitives": 3,
+      "first_record_id": "brreg-enhetsregisteret:923609016",
+      "first_title": "EQUINOR ASA",
+      "source_urls": [
+        "https://data.brreg.no/enhetsregisteret/api/enheter?navn=equinor&size=3&page=0"
+      ],
+      "raw_bytes": 4394,
+      "first_three_bytes": 3052
+    },
+    {
+      "provider": "brreg-enhetsregisteret",
+      "capability": "companies.get",
+      "status": "passed",
+      "plan_and_compact": true,
+      "primitives": 1,
+      "first_record_id": "brreg-enhetsregisteret:923609016",
+      "first_title": "EQUINOR ASA",
+      "source_urls": [
+        "https://data.brreg.no/enhetsregisteret/api/enheter/923609016"
+      ],
+      "raw_bytes": 1654,
+      "first_three_bytes": 1170
+    },
+    {
+      "provider": "propublica-nonprofits",
+      "capability": "organizations.search",
+      "status": "passed",
+      "plan_and_compact": true,
+      "primitives": 25,
+      "first_record_id": "propublica-nonprofits:131684331",
+      "first_title": "Ford Foundation",
+      "source_urls": [
+        "https://projects.propublica.org/nonprofits/api/v2/search.json?q=ford+foundation&page=0&state%5Bid%5D=NY"
+      ],
+      "raw_bytes": 24633,
+      "first_three_bytes": 2358
+    },
+    {
+      "provider": "propublica-nonprofits",
+      "capability": "organizations.get",
+      "status": "passed",
+      "plan_and_compact": true,
+      "primitives": 1,
+      "first_record_id": "propublica-nonprofits:131684331",
+      "first_title": "Ford Foundation",
+      "source_urls": [
+        "https://projects.propublica.org/nonprofits/api/v2/organizations/131684331.json"
+      ],
+      "raw_bytes": 4536,
+      "first_three_bytes": 1081
+    },
+    {
+      "provider": "ror",
+      "capability": "organizations.search",
+      "status": "passed",
+      "plan_and_compact": true,
+      "primitives": 20,
+      "first_record_id": "ror:052gg0110",
+      "first_title": "University of Oxford",
+      "source_urls": [
+        "https://api.ror.org/v2/organizations?query=university+of+oxford&page=1&filter=country.country_code%3AGB"
+      ],
+      "raw_bytes": 19417,
+      "first_three_bytes": 2292
+    },
+    {
+      "provider": "ror",
+      "capability": "organizations.get",
+      "status": "passed",
+      "plan_and_compact": true,
+      "primitives": 1,
+      "first_record_id": "ror:052gg0110",
+      "first_title": "University of Oxford",
+      "source_urls": [
+        "https://api.ror.org/v2/organizations/052gg0110"
+      ],
+      "raw_bytes": 1290,
+      "first_three_bytes": 877
+    },
+    {
+      "provider": "openlibrary",
+      "capability": "books.search",
+      "status": "passed",
+      "plan_and_compact": true,
+      "primitives": 2,
+      "first_record_id": "openlibrary:OL15207636W",
+      "first_title": "Conversations with Octavia Butler",
+      "source_urls": [
+        "https://openlibrary.org/search.json?q=octavia+butler&limit=2&page=1&fields=key%2Ctitle%2Cauthor_name%2Cfirst_publish_year%2Cedition_count%2Csubject"
+      ],
+      "raw_bytes": 2733,
+      "first_three_bytes": 2040
+    },
+    {
+      "provider": "openlibrary",
+      "capability": "works.get",
+      "status": "passed",
+      "plan_and_compact": true,
+      "primitives": 1,
+      "first_record_id": "openlibrary:OL35623W",
+      "first_title": "Parable of the Sower",
+      "source_urls": [
+        "https://openlibrary.org/works/OL35623W.json"
+      ],
+      "raw_bytes": 1914,
+      "first_three_bytes": 990
+    },
+    {
+      "provider": "internetarchive",
+      "capability": "items.search",
+      "status": "passed",
+      "plan_and_compact": true,
+      "primitives": 2,
+      "first_record_id": "internetarchive:5jrwjdvdq4feymargtscpijqdu6fqh3bsie9gwfo",
+      "first_title": "#5 Ella Fitzgerald - Jazz Singer",
+      "source_urls": [
+        "https://archive.org/advancedsearch.php?q=title%3A%28%22jazz%22%29+AND+mediatype%3A%28audio%29&fl=identifier%2Ctitle%2Ccreator%2Cdate%2Cmediatype%2Csubject%2Ccollection&rows=2&page=1&output=json"
+      ],
+      "raw_bytes": 2780,
+      "first_three_bytes": 2308
+    },
+    {
+      "provider": "internetarchive",
+      "capability": "items.get",
+      "status": "passed",
+      "plan_and_compact": true,
+      "primitives": 1,
+      "first_record_id": "internetarchive:LSC112018",
+      "first_title": "Lone Star College Montgomery Jazz Ensemble Concert",
+      "source_urls": [
+        "https://archive.org/metadata/LSC112018"
+      ],
+      "raw_bytes": 1489,
+      "first_three_bytes": 966
+    },
+    {
+      "provider": "loc",
+      "capability": "items.search",
+      "status": "passed",
+      "plan_and_compact": true,
+      "primitives": 2,
+      "first_record_id": "loc:2023871300",
+      "first_title": "Jazz on the screen : a jazz and blues filmography",
+      "source_urls": [
+        "https://www.loc.gov/books/?q=jazz&fo=json&at=results%2Cpagination&c=2&sp=1"
+      ],
+      "raw_bytes": 2261,
+      "first_three_bytes": 2020
+    },
+    {
+      "provider": "loc",
+      "capability": "items.get",
+      "status": "passed",
+      "plan_and_compact": true,
+      "primitives": 1,
+      "first_record_id": "loc:2023871300",
+      "first_title": "Jazz on the screen : a jazz and blues filmography",
+      "source_urls": [
+        "https://www.loc.gov/item/2023871300/?fo=json&at=item%2Cresources%2Cid"
+      ],
+      "raw_bytes": 1923,
+      "first_three_bytes": 1067
+    },
+    {
+      "provider": "artic",
+      "capability": "artworks.search",
+      "status": "passed",
+      "plan_and_compact": true,
+      "primitives": 2,
+      "first_record_id": "artic:16568",
+      "first_title": "Water Lilies",
+      "source_urls": [
+        "https://api.artic.edu/api/v1/artworks/search?q=monet+water+lilies&limit=2&page=1&fields=id%2Ctitle%2Cdate_display%2Cartist_title%2Cartist_display%2Cdepartment_title%2Cclassification_title%2Cmedium_display%2Cplace_of_origin%2Cis_public_domain"
+      ],
+      "raw_bytes": 2433,
+      "first_three_bytes": 1847
+    },
+    {
+      "provider": "artic",
+      "capability": "artworks.get",
+      "status": "passed",
+      "plan_and_compact": true,
+      "primitives": 1,
+      "first_record_id": "artic:16568",
+      "first_title": "Water Lilies",
+      "source_urls": [
+        "https://api.artic.edu/api/v1/artworks/16568?fields=id%2Ctitle%2Cdate_display%2Cartist_title%2Cartist_display%2Cdepartment_title%2Cclassification_title%2Cmedium_display%2Cplace_of_origin%2Cis_public_domain"
+      ],
+      "raw_bytes": 1427,
+      "first_three_bytes": 1022
+    },
+    {
+      "provider": "clevelandart",
+      "capability": "artworks.search",
+      "status": "passed",
+      "plan_and_compact": true,
+      "primitives": 2,
+      "first_record_id": "clevelandart:1958.39",
+      "first_title": "The Red Kerchief",
+      "source_urls": [
+        "https://openaccess-api.clevelandart.org/api/artworks/?q=monet&limit=2&skip=0"
+      ],
+      "raw_bytes": 2750,
+      "first_three_bytes": 1836
+    },
+    {
+      "provider": "clevelandart",
+      "capability": "artworks.get",
+      "status": "passed",
+      "plan_and_compact": true,
+      "primitives": 1,
+      "first_record_id": "clevelandart:1958.39",
+      "first_title": "The Red Kerchief",
+      "source_urls": [
+        "https://openaccess-api.clevelandart.org/api/artworks/1958.39"
+      ],
+      "raw_bytes": 1501,
+      "first_three_bytes": 961
+    },
+    {
+      "provider": "photon",
+      "capability": "places.search",
+      "status": "passed",
+      "plan_and_compact": true,
+      "primitives": 3,
+      "first_record_id": "photon:osm/relation/62487",
+      "first_title": "Heidelberg",
+      "source_urls": [
+        "https://photon.komoot.io/api/?q=Heidelberg&limit=3"
+      ],
+      "raw_bytes": 3921,
+      "first_three_bytes": 1901
+    },
+    {
+      "provider": "photon",
+      "capability": "places.reverse",
+      "status": "passed",
+      "plan_and_compact": true,
+      "primitives": 1,
+      "first_record_id": "photon:osm/way/346206374",
+      "first_title": "Alexanderplatz",
+      "source_urls": [
+        "https://photon.komoot.io/reverse?lat=52.5219&lon=13.4132&limit=1"
+      ],
+      "raw_bytes": 1620,
+      "first_three_bytes": 1064
+    },
+    {
+      "provider": "zippopotam",
+      "capability": "postal.lookup",
+      "status": "passed",
+      "plan_and_compact": true,
+      "primitives": 1,
+      "first_record_id": "zippopotam:US:90210",
+      "first_title": "Beverly Hills, California, 90210, US",
+      "source_urls": [
+        "https://api.zippopotam.us/us/90210"
+      ],
+      "raw_bytes": 1273,
+      "first_three_bytes": 1012
+    },
+    {
+      "provider": "zippopotam",
+      "capability": "city.postal_codes",
+      "status": "passed",
+      "plan_and_compact": true,
+      "primitives": 2,
+      "first_record_id": "zippopotam:US:02178",
+      "first_title": "Belmont, Massachusetts, 02178, US",
+      "source_urls": [
+        "https://api.zippopotam.us/us/ma/belmont"
+      ],
+      "raw_bytes": 2079,
+      "first_three_bytes": 1441
+    },
+    {
+      "provider": "eonet",
+      "capability": "events.list",
+      "status": "passed",
+      "plan_and_compact": true,
+      "primitives": 3,
+      "first_record_id": "eonet:EONET_27010",
+      "first_title": "Karangtang Volcano, Indonesia",
+      "source_urls": [
+        "https://eonet.gsfc.nasa.gov/api/v3/events?status=open&limit=3&category=volcanoes&days=60"
+      ],
+      "raw_bytes": 4220,
+      "first_three_bytes": 1477
+    },
+    {
+      "provider": "eonet",
+      "capability": "categories.list",
+      "status": "passed",
+      "plan_and_compact": true,
+      "primitives": 13,
+      "first_record_id": "eonet:category:drought",
+      "first_title": "Drought",
+      "source_urls": [
+        "https://eonet.gsfc.nasa.gov/api/v3/categories"
+      ],
+      "raw_bytes": 9154,
+      "first_three_bytes": 2179
+    },
+    {
+      "provider": "noaa-coops",
+      "capability": "stations.list",
+      "status": "passed",
+      "plan_and_compact": true,
+      "primitives": 5,
+      "first_record_id": "noaa-coops:9414290",
+      "first_title": "San Francisco",
+      "source_urls": [
+        "https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations.json?type=waterlevels"
+      ],
+      "raw_bytes": 4850,
+      "first_three_bytes": 2311
+    },
+    {
+      "provider": "noaa-coops",
+      "capability": "water_level.observations",
+      "status": "passed",
+      "plan_and_compact": true,
+      "primitives": 24,
+      "first_record_id": "noaa-coops:water_level:9414290:2026-12-10 00:00",
+      "first_title": "San Francisco water_level at 2026-12-10 00:00",
+      "source_urls": [
+        "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?product=water_level&application=pergamon&station=9414290&begin_date=20261210&end_date=20261211&units=metric&time_zone=gmt&format=json&datum=MLLW"
+      ],
+      "raw_bytes": 17801,
+      "first_three_bytes": 2191
+    },
+    {
+      "provider": "usgs-water",
+      "capability": "sites.nearby",
+      "status": "passed",
+      "plan_and_compact": true,
+      "primitives": 5,
+      "first_record_id": "usgs-water:USEPA-385353076573301",
+      "first_title": "DC90S001",
+      "source_urls": [
+        "https://api.waterdata.usgs.gov/ogcapi/v1/collections/monitoring-locations/items?bbox=-77.361019%2C38.769126%2C-76.898981%2C39.130874&limit=5&f=json&site_type_code=ST"
+      ],
+      "raw_bytes": 7287,
+      "first_three_bytes": 2532
+    },
+    {
+      "provider": "usgs-water",
+      "capability": "readings.latest",
+      "status": "passed",
+      "plan_and_compact": true,
+      "primitives": 1,
+      "first_record_id": "usgs-water:66a4e3fb8abe42fcb0942b5c0fe98f68",
+      "first_title": "USGS-01646500 00060 at 2026-12-11T22:50:00+00:00",
+      "source_urls": [
+        "https://api.waterdata.usgs.gov/ogcapi/v1/collections/latest-continuous/items?monitoring_location_id=USGS-01646500&limit=2&f=json&parameter_code=00060"
+      ],
+      "raw_bytes": 1857,
+      "first_three_bytes": 1070
+    },
+    {
+      "provider": "fdic-banks",
+      "capability": "institutions.search",
+      "status": "passed",
+      "plan_and_compact": true,
+      "primitives": 1,
+      "first_record_id": "fdic-banks:11063",
+      "first_title": "First-Citizens Bank & Trust Company",
+      "source_urls": [
+        "https://api.fdic.gov/banks/institutions?filters=STALP%3A%22NC%22+AND+ACTIVE%3A1&fields=CERT%2CNAME%2CCITY%2CSTALP%2CSTNAME%2CASSET%2CACTIVE%2CWEBADDR%2CNAMEHCR%2CRSSDHCR%2CBKCLASS&limit=2&offset=0&format=json&sort_by=ASSET&sort_order=DESC&search=NAME%3A%22First+Citizens%22"
+      ],
+      "raw_bytes": 2034,
+      "first_three_bytes": 1521
+    },
+    {
+      "provider": "fdic-banks",
+      "capability": "institutions.get",
+      "status": "passed",
+      "plan_and_compact": true,
+      "primitives": 1,
+      "first_record_id": "fdic-banks:3510",
+      "first_title": "Bank of America, National Association",
+      "source_urls": [
+        "https://api.fdic.gov/banks/institutions?filters=CERT%3A3510&fields=CERT%2CNAME%2CCITY%2CSTALP%2CSTNAME%2CASSET%2CACTIVE%2CWEBADDR%2CNAMEHCR%2CRSSDHCR%2CBKCLASS&limit=1&format=json"
+      ],
+      "raw_bytes": 1881,
+      "first_three_bytes": 1278
+    },
+    {
+      "provider": "fdic-banks",
+      "capability": "financials.get",
+      "status": "passed",
+      "plan_and_compact": true,
+      "primitives": 5,
+      "first_record_id": "fdic-banks:3510:2024-03-31:total_assets",
+      "first_title": "FDIC total assets CERT 3510 2024-03-31",
+      "source_urls": [
+        "https://api.fdic.gov/banks/financials?filters=CERT%3A3510+AND+REPDTE%3A20240331&fields=CERT%2CREPDTE%2CASSET%2CDEP%2CNETINC%2CLNLSNET%2CEQ&limit=1&format=json"
+      ],
+      "raw_bytes": 3247,
+      "first_three_bytes": 2112
+    },
+    {
+      "provider": "fdic-banks",
+      "capability": "locations.search",
+      "status": "passed",
+      "plan_and_compact": true,
+      "primitives": 2,
+      "first_record_id": "fdic-banks:location:3510:10056",
+      "first_title": "Bank of America, National Association",
+      "source_urls": [
+        "https://api.fdic.gov/banks/locations?filters=CERT%3A3510&fields=CERT%2CNAME%2CCITY%2CSTALP%2CZIP%2CADDRESS%2CCOUNTY&limit=2&offset=0&format=json"
+      ],
+      "raw_bytes": 2109,
+      "first_three_bytes": 1848
+    },
+    {
+      "provider": "cfpb-complaints",
+      "capability": "complaints.search",
+      "status": "passed",
+      "plan_and_compact": true,
+      "primitives": 2,
+      "first_record_id": "cfpb-complaints:8255543",
+      "first_title": "CFPB complaint 8255543 against FIFTH THIRD FINANCIAL CORPORATION",
+      "source_urls": [
+        "https://www.consumerfinance.gov/data-research/consumer-complaints/search/api/v1/?date_received_min=2024-01-01&date_received_max=2024-01-31&company=FIFTH+THIRD+FINANCIAL+CORPORATION&product=Mortgage&size=2&frm=0&sort=created_date_desc&no_aggs=true"
+      ],
+      "raw_bytes": 4347,
+      "first_three_bytes": 2534
+    },
+    {
+      "provider": "cfpb-complaints",
+      "capability": "complaints.aggregate",
+      "status": "passed",
+      "plan_and_compact": true,
+      "primitives": 9,
+      "first_record_id": "cfpb-complaints:b74e1f4b1862e8ef91bb",
+      "first_title": "Checking or savings account",
+      "source_urls": [
+        "https://www.consumerfinance.gov/data-research/consumer-complaints/search/api/v1/?date_received_min=2024-01-01&date_received_max=2024-03-31&company=FIFTH+THIRD+FINANCIAL+CORPORATION&size=0&no_aggs=false"
+      ],
+      "raw_bytes": 7464,
+      "first_three_bytes": 3141
+    },
+    {
+      "provider": "treasury-fiscaldata",
+      "capability": "debt_to_penny.series",
+      "status": "passed",
+      "plan_and_compact": true,
+      "primitives": 3,
+      "first_record_id": "treasury-fiscaldata:debt_to_penny:2024-01-02",
+      "first_title": "U.S. total public debt outstanding 2024-01-02",
+      "source_urls": [
+        "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v2/accounting/od/debt_to_penny?fields=record_date%2Cdebt_held_public_amt%2Cintragov_hold_amt%2Ctot_pub_debt_out_amt&filter=record_date%3Agte%3A2024-01-02%2Crecord_date%3Alte%3A2024-01-05&sort=record_date&page%5Bsize%5D=3&page%5Bnumber%5D=1"
+      ],
+      "raw_bytes": 3104,
+      "first_three_bytes": 2320
+    },
+    {
+      "provider": "treasury-fiscaldata",
+      "capability": "avg_interest_rates.series",
+      "status": "passed",
+      "plan_and_compact": true,
+      "primitives": 2,
+      "first_record_id": "treasury-fiscaldata:avg_interest_rates:2024-01-31:Treasury Bills",
+      "first_title": "Average interest rate, Treasury Bills (2024-01-31)",
+      "source_urls": [
+        "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v2/accounting/od/avg_interest_rates?fields=record_date%2Csecurity_type_desc%2Csecurity_desc%2Cavg_interest_rate_amt&filter=record_date%3Agte%3A2024-01-01%2Crecord_date%3Alte%3A2024-01-31&sort=record_date&page%5Bsize%5D=2&page%5Bnumber%5D=1"
+      ],
+      "raw_bytes": 2351,
+      "first_three_bytes": 2164
+    },
+    {
+      "provider": "treasury-fiscaldata",
+      "capability": "rates_of_exchange.series",
+      "status": "passed",
+      "plan_and_compact": true,
+      "primitives": 1,
+      "first_record_id": "treasury-fiscaldata:rates_of_exchange:2024-03-31:Canada-Dollar",
+      "first_title": "Treasury reporting rate of exchange Canada-Dollar 2024-03-31",
+      "source_urls": [
+        "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/od/rates_of_exchange?fields=record_date%2Ceffective_date%2Ccountry%2Ccurrency%2Ccountry_currency_desc%2Cexchange_rate&filter=record_date%3Agte%3A2024-03-31%2Crecord_date%3Alte%3A2024-03-31%2Ccountry%3Aeq%3ACanada&sort=record_date&page%5Bsize%5D=2&page%5Bnumber%5D=1"
+      ],
+      "raw_bytes": 1778,
+      "first_three_bytes": 1484
+    },
+    {
+      "provider": "frankfurter",
+      "capability": "rates.range",
+      "status": "passed",
+      "plan_and_compact": true,
+      "primitives": 8,
+      "first_record_id": "frankfurter:USD:EUR:2024-01-02",
+      "first_title": "USD/EUR reference rate 2024-01-02",
+      "source_urls": [
+        "https://api.frankfurter.dev/v1/2024-01-02..2024-01-05?base=USD&symbols=EUR%2CGBP"
+      ],
+      "raw_bytes": 4168,
+      "first_three_bytes": 1982
+    },
+    {
+      "provider": "frankfurter",
+      "capability": "rates.latest",
+      "status": "passed",
+      "plan_and_compact": true,
+      "primitives": 2,
+      "first_record_id": "frankfurter:USD:EUR:2026-12-11",
+      "first_title": "USD/EUR reference rate 2026-12-11",
+      "source_urls": [
+        "https://api.frankfurter.dev/v1/latest?base=USD&symbols=EUR%2CJPY"
+      ],
+      "raw_bytes": 1493,
+      "first_three_bytes": 1299
+    },
+    {
+      "provider": "frankfurter",
+      "capability": "currencies.list",
+      "status": "passed",
+      "plan_and_compact": true,
+      "primitives": 30,
+      "first_record_id": "frankfurter:currency:AUD",
+      "first_title": "AUD — Australian Dollar",
+      "source_urls": [
+        "https://api.frankfurter.dev/v1/currencies"
+      ],
+      "raw_bytes": 10878,
+      "first_three_bytes": 1589
+    },
+    {
+      "provider": "bls",
+      "capability": "series.observations",
+      "status": "passed",
+      "plan_and_compact": true,
+      "primitives": 24,
+      "first_record_id": "bls:LNS14000000:2024:M12",
+      "first_title": "BLS LNS14000000 December 2024",
+      "source_urls": [
+        "https://api.bls.gov/publicAPI/v1/timeseries/data/"
+      ],
+      "raw_bytes": 12442,
+      "first_three_bytes": 2080
+    },
+    {
+      "provider": "jobicy",
+      "capability": "jobs.search",
+      "status": "passed",
+      "plan_and_compact": true,
+      "primitives": 3,
+      "first_record_id": "jobicy:168527",
+      "first_title": "Senior Software Engineer, Internal Tools & AI Automation",
+      "source_urls": [
+        "https://jobicy.com/api/v2/remote-jobs?count=3&tag=python"
+      ],
+      "raw_bytes": 24054,
+      "first_three_bytes": 3830
+    },
+    {
+      "provider": "remoteok",
+      "capability": "jobs.search",
+      "status": "passed",
+      "plan_and_compact": true,
+      "primitives": 3,
+      "first_record_id": "remoteok:1138829",
+      "first_title": "Technical Support Engineer Contract",
+      "source_urls": [
+        "https://remoteok.com/api?tags=python"
+      ],
+      "raw_bytes": 26444,
+      "first_three_bytes": 3202
+    },
+    {
+      "provider": "contracts-finder",
+      "capability": "notices.search",
+      "status": "passed",
+      "plan_and_compact": true,
+      "primitives": 3,
+      "first_record_id": "contracts-finder:C4N124672639",
+      "first_title": "Specialist Engineering Surveying Equipment",
+      "source_urls": [
+        "https://www.contractsfinder.service.gov.uk/api/rest/2/search_notices/json"
+      ],
+      "raw_bytes": 7498,
+      "first_three_bytes": 3459
+    },
+    {
+      "provider": "ted",
+      "capability": "notices.search",
+      "status": "passed",
+      "plan_and_compact": true,
+      "primitives": 3,
+      "first_record_id": "ted:831829-2026",
+      "first_title": "Planungsleistungen Heizung - Lüftung - Sanitär (HLS)",
+      "source_urls": [
+        "https://api.ted.europa.eu/v3/notices/search"
+      ],
+      "raw_bytes": 3997,
+      "first_three_bytes": 2508
+    },
+    {
+      "provider": "worldbank-procurement",
+      "capability": "notices.search",
+      "status": "passed",
+      "plan_and_compact": true,
+      "primitives": 3,
+      "first_record_id": "worldbank-procurement:OP00486827",
+      "first_title": "Dynamics 365 Customer Service Professional software",
+      "source_urls": [
+        "https://search.worldbank.org/api/v2/procnotices?format=json&qterm=software&rows=3&os=0"
+      ],
+      "raw_bytes": 7266,
+      "first_three_bytes": 3855
+    },
+    {
+      "provider": "huggingface",
+      "capability": "models.search",
+      "status": "passed",
+      "plan_and_compact": true,
+      "primitives": 2,
+      "first_record_id": "huggingface:models:openai/whisper-large-v3",
+      "first_title": "openai/whisper-large-v3",
+      "source_urls": [
+        "https://huggingface.co/api/models?search=whisper&limit=2"
+      ],
+      "raw_bytes": 4971,
+      "first_three_bytes": 1527
+    },
+    {
+      "provider": "huggingface",
+      "capability": "datasets.search",
+      "status": "passed",
+      "plan_and_compact": true,
+      "primitives": 2,
+      "first_record_id": "huggingface:datasets:chenjoya/Live-WhisperX-526K",
+      "first_title": "chenjoya/Live-WhisperX-526K",
+      "source_urls": [
+        "https://huggingface.co/api/datasets?search=whisper&limit=2"
+      ],
+      "raw_bytes": 4653,
+      "first_three_bytes": 2374
+    },
+    {
+      "provider": "huggingface",
+      "capability": "spaces.search",
+      "status": "passed",
+      "plan_and_compact": true,
+      "primitives": 2,
+      "first_record_id": "huggingface:spaces:openai/whisper",
+      "first_title": "openai/whisper",
+      "source_urls": [
+        "https://huggingface.co/api/spaces?search=whisper&limit=2"
+      ],
+      "raw_bytes": 1645,
+      "first_three_bytes": 1310
+    },
+    {
+      "provider": "openalex",
+      "capability": "works.search",
+      "status": "passed",
+      "plan_and_compact": true,
+      "primitives": 2,
+      "first_record_id": "openalex:W4392553889",
+      "first_title": "Graph neural networks",
+      "source_urls": [
+        "https://api.openalex.org/works?search=graph+neural+networks&per-page=2&page=1"
+      ],
+      "raw_bytes": 2513,
+      "first_three_bytes": 2190
+    },
+    {
+      "provider": "openalex",
+      "capability": "works.get",
+      "status": "passed",
+      "plan_and_compact": true,
+      "primitives": 1,
+      "first_record_id": "openalex:W4392553889",
+      "first_title": "Graph neural networks",
+      "source_urls": [
+        "https://api.openalex.org/works/doi:10.1038/s43586-024-00294-7"
+      ],
+      "raw_bytes": 1388,
+      "first_three_bytes": 1127
+    },
+    {
+      "provider": "nasa-ntrs",
+      "capability": "citations.search",
+      "status": "passed",
+      "plan_and_compact": true,
+      "primitives": 2,
+      "first_record_id": "nasa-ntrs:20230014843",
+      "first_title": "RF Metrology of Lunar Highlands Regolith Simulant NU-LHT-2M",
+      "source_urls": [
+        "https://ntrs.nasa.gov/api/citations/search"
+      ],
+      "raw_bytes": 7825,
+      "first_three_bytes": 2716
+    },
+    {
+      "provider": "nasa-ntrs",
+      "capability": "citations.get",
+      "status": "passed",
+      "plan_and_compact": true,
+      "primitives": 1,
+      "first_record_id": "nasa-ntrs:20230014843",
+      "first_title": "RF Metrology of Lunar Highlands Regolith Simulant NU-LHT-2M",
+      "source_urls": [
+        "https://ntrs.nasa.gov/api/citations/20230014843"
+      ],
+      "raw_bytes": 4130,
+      "first_three_bytes": 1406
+    },
+    {
+      "provider": "doaj",
+      "capability": "articles.search",
+      "status": "passed",
+      "plan_and_compact": true,
+      "primitives": 2,
+      "first_record_id": "doaj:000c69c573c74bd7b773ebe21f4a01eb",
+      "first_title": "A multi-branch network for cooperative spectrum sensing via attention-based and CNN feature fusion",
+      "source_urls": [
+        "https://doaj.org/api/v4/search/articles/graph%20neural%20networks?pageSize=2&page=1"
+      ],
+      "raw_bytes": 9981,
+      "first_three_bytes": 3018
+    },
+    {
+      "provider": "doaj",
+      "capability": "articles.get",
+      "status": "passed",
+      "plan_and_compact": true,
+      "primitives": 1,
+      "first_record_id": "doaj:000c69c573c74bd7b773ebe21f4a01eb",
+      "first_title": "A multi-branch network for cooperative spectrum sensing via attention-based and CNN feature fusion",
+      "source_urls": [
+        "https://doaj.org/api/v4/articles/000c69c573c74bd7b773ebe21f4a01eb"
+      ],
+      "raw_bytes": 5275,
+      "first_three_bytes": 1554
+    },
+    {
+      "provider": "hal",
+      "capability": "publications.search",
+      "status": "passed",
+      "plan_and_compact": true,
+      "primitives": 2,
+      "first_record_id": "hal:4642650",
+      "first_title": "Graph Neural Network, ChebNet, Graph Convolutional Network, and Graph Autoencoder: Tutorial and Survey",
+      "source_urls": [
+        "https://api.archives-ouvertes.fr/search/?q=graph+neural+networks&rows=2&start=0&fl=docid%2Ctitle_s%2CauthFullName_s%2CdoiId_s%2Curi_s%2CproducedDateY_i%2CdocType_s%2Clanguage_s%2CjournalTitle_s%2Cabstract_s&wt=json"
+      ],
+      "raw_bytes": 5580,
+      "first_three_bytes": 2792
+    },
+    {
+      "provider": "hal",
+      "capability": "publications.get",
+      "status": "passed",
+      "plan_and_compact": true,
+      "primitives": 1,
+      "first_record_id": "hal:4642650",
+      "first_title": "Graph Neural Network, ChebNet, Graph Convolutional Network, and Graph Autoencoder: Tutorial and Survey",
+      "source_urls": [
+        "https://api.archives-ouvertes.fr/search/?q=docid%3A4642650&rows=1&fl=docid%2Ctitle_s%2CauthFullName_s%2CdoiId_s%2Curi_s%2CproducedDateY_i%2CdocType_s%2Clanguage_s%2CjournalTitle_s%2Cabstract_s&wt=json"
+      ],
+      "raw_bytes": 2546,
+      "first_three_bytes": 1485
+    },
+    {
+      "provider": "openreview",
+      "capability": "notes.search",
+      "status": "passed",
+      "plan_and_compact": true,
+      "primitives": 2,
+      "first_record_id": "openreview:pQW5IdO4hQ",
+      "first_title": "Materials for the Moon: Developing Physically Based Lunar Regolith Assets to Support Space Training and Simulation",
+      "source_urls": [
+        "https://api2.openreview.net/notes/search?term=lunar+regolith&type=terms&source=forum&limit=2&offset=0"
+      ],
+      "raw_bytes": 6594,
+      "first_three_bytes": 2726
+    },
+    {
+      "provider": "openreview",
+      "capability": "venues.get",
+      "status": "passed",
+      "plan_and_compact": true,
+      "primitives": 1,
+      "first_record_id": "openreview:ICLR.cc",
+      "first_title": "ICLR.cc",
+      "source_urls": [
+        "https://api2.openreview.net/groups?id=ICLR.cc"
+      ],
+      "raw_bytes": 991,
+      "first_three_bytes": 811
+    }
+  ]
+}

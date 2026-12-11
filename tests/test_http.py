@@ -1,0 +1,85 @@
+from __future__ import annotations
+
+import httpx
+import pytest
+
+from pergamon.errors import UnsafeUpstreamURL, UpstreamError, UpstreamResponseTooLarge
+from pergamon.http import HttpGateway, ensure_allowed_url
+
+
+def test_url_allowlist_rejects_scheme_host_and_private_targets() -> None:
+    with pytest.raises(UnsafeUpstreamURL):
+        ensure_allowed_url("http://api.crossref.org/works", ("api.crossref.org",))
+    with pytest.raises(UnsafeUpstreamURL):
+        ensure_allowed_url("https://example.com/works", ("api.crossref.org",))
+    with pytest.raises(UnsafeUpstreamURL):
+        ensure_allowed_url("https://user:pass@api.crossref.org/works", ("api.crossref.org",))
+
+
+async def test_http_retries_transient_get_failures(settings) -> None:
+    calls = 0
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        nonlocal calls
+        calls += 1
+        if calls == 1:
+            return httpx.Response(503)
+        return httpx.Response(200, json={"ok": True})
+
+    http = HttpGateway(settings, transport=httpx.MockTransport(handler), resolve_dns=False)
+    result = await http.get("https://api.crossref.org/works", allowed_hosts=("api.crossref.org",))
+    await http.close()
+
+    assert result.status_code == 200
+    assert result.json() == {"ok": True}
+    assert calls == 2
+
+
+async def test_http_enforces_response_size_limit(settings) -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, content=b"x" * 200_000)
+
+    settings.max_response_bytes = 100_000
+    http = HttpGateway(settings, transport=httpx.MockTransport(handler), resolve_dns=False)
+    with pytest.raises(UpstreamResponseTooLarge):
+        await http.get("https://api.crossref.org/works", allowed_hosts=("api.crossref.org",))
+    await http.close()
+
+
+async def test_http_surfaces_network_failure_as_upstream_error(settings) -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        raise httpx.ConnectError("no route", request=request)
+
+    http = HttpGateway(settings, transport=httpx.MockTransport(handler), resolve_dns=False)
+    with pytest.raises(UpstreamError):
+        await http.get("https://api.crossref.org/works", allowed_hosts=("api.crossref.org",))
+    await http.close()
+
+
+async def test_http_does_not_advertise_brotli_without_decoder(settings) -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        assert "br" not in request.headers.get("accept-encoding", "")
+        return httpx.Response(200, json={"ok": True})
+
+    http = HttpGateway(settings, transport=httpx.MockTransport(handler), resolve_dns=False)
+    result = await http.get("https://api.crossref.org/works", allowed_hosts=("api.crossref.org",))
+    await http.close()
+    assert result.json() == {"ok": True}
+
+
+async def test_http_does_not_retry_long_rate_limit_windows(settings) -> None:
+    calls = 0
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        nonlocal calls
+        calls += 1
+        return httpx.Response(429, headers={"Retry-After": "335"})
+
+    http = HttpGateway(settings, transport=httpx.MockTransport(handler), resolve_dns=False)
+    result = await http.get(
+        "https://api.crossref.org/works",
+        allowed_hosts=("api.crossref.org",),
+    )
+    await http.close()
+    assert result.status_code == 429
+    assert calls == 1

@@ -1,0 +1,83 @@
+{
+  "id": "stackexchange",
+  "name": "Stack Exchange",
+  "description": "Read public Stack Overflow questions and answers.",
+  "homepage": "https://stackexchange.com",
+  "license": "CC BY-SA; Stack Exchange API terms",
+  "attribution": "Stack Exchange contributors",
+  "base_url": "https://api.stackexchange.com/2.3",
+  "allowed_hosts": [
+    "api.stackexchange.com"
+  ],
+  "capabilities": [
+    {
+      "id": "questions.search",
+      "summary": "List recent Stack Overflow questions.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          }
+        },
+        "required": []
+      },
+      "request": {
+        "method": "GET",
+        "path": "/questions",
+        "query": {
+          "order": "desc",
+          "sort": "activity",
+          "site": "stackoverflow",
+          "pagesize": "{limit}",
+          "page": "{page}"
+        }
+      },
+      "response": {
+        "data": {
+          "questions": {
+            "$path": "items"
+          },
+          "count": {
+            "$length": {
+              "$path": "items"
+            }
+          }
+        }
+      },
+      "primitive": {
+        "kind": "discussion",
+        "items_path": "items",
+        "id": {
+          "$path": "question_id"
+        },
+        "title": {
+          "$path": "title"
+        },
+        "fields": {
+          "author": {
+            "$path": "owner.display_name"
+          },
+          "score": {
+            "$path": "score"
+          },
+          "comment_count": {
+            "$path": "answer_count"
+          },
+          "url": {
+            "$path": "link"
+          }
+        }
+      }
+    }
+  ],
+  "cache_ttl_seconds": 300
+}

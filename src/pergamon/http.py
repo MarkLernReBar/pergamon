@@ -1,0 +1,339 @@
+from __future__ import annotations
+
+import asyncio
+import ipaddress
+import json
+import random
+import socket
+import time
+from collections.abc import AsyncIterator, Mapping
+from contextlib import asynccontextmanager
+from dataclasses import dataclass
+from datetime import UTC, datetime
+from email.utils import parsedate_to_datetime
+from typing import cast
+from urllib.parse import urljoin, urlsplit
+
+import httpx
+from pydantic import JsonValue
+
+from pergamon.config import Settings
+from pergamon.errors import (
+    UnsafeUpstreamURL,
+    UpstreamError,
+    UpstreamRateLimited,
+    UpstreamResponseTooLarge,
+)
+
+_TRANSIENT_STATUSES = {429, 500, 502, 503, 504}
+_REDIRECT_STATUSES = {301, 302, 303, 307, 308}
+
+
+@dataclass(frozen=True, slots=True)
+class HttpResult:
+    url: str
+    status_code: int
+    headers: Mapping[str, str]
+    content: bytes
+    encoding: str
+
+    @property
+    def text(self) -> str:
+        return self.content.decode(self.encoding or "utf-8", errors="replace")
+
+    def json(self) -> JsonValue:
+        try:
+            return cast(JsonValue, json.loads(self.text))
+        except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+            raise UpstreamError(
+                "Upstream returned invalid JSON",
+                upstream_status=self.status_code,
+            ) from exc
+
+    def source_url(self, credential: str | None = None) -> str:
+        """Preserve the query for attribution, excluding upstream authentication."""
+        if credential is None:
+            return self.url
+        return str(httpx.URL(self.url).copy_remove_param(credential))
+
+    def header(self, name: str) -> str | None:
+        return self.headers.get(name.lower())
+
+
+def _host_matches(host: str, pattern: str) -> bool:
+    host = host.lower().rstrip(".")
+    pattern = pattern.lower().rstrip(".")
+    if pattern.startswith("*."):
+        suffix = pattern[1:]
+        return host.endswith(suffix) and host != suffix[1:]
+    return host == pattern
+
+
+def ensure_allowed_url(url: str, allowed_hosts: tuple[str, ...]) -> str:
+    parsed = urlsplit(url)
+    if parsed.scheme != "https":
+        raise UnsafeUpstreamURL("Only HTTPS upstream URLs are allowed")
+    if parsed.username or parsed.password:
+        raise UnsafeUpstreamURL("Credentials in upstream URLs are not allowed")
+    if parsed.port not in (None, 443):
+        raise UnsafeUpstreamURL("Only the default HTTPS port is allowed")
+    host = parsed.hostname
+    if not host:
+        raise UnsafeUpstreamURL("Upstream URL has no host")
+    if not any(_host_matches(host, pattern) for pattern in allowed_hosts):
+        raise UnsafeUpstreamURL(f"Upstream host is not allow-listed: {host}")
+    return url
+
+
+class HostLimiter:
+    def __init__(self, *, concurrency: int, min_interval_seconds: float) -> None:
+        self._concurrency = concurrency
+        self._min_interval_seconds = min_interval_seconds
+        self._semaphores: dict[str, asyncio.Semaphore] = {}
+        self._locks: dict[str, asyncio.Lock] = {}
+        self._next_request_at: dict[str, float] = {}
+
+    @asynccontextmanager
+    async def slot(self, host: str) -> AsyncIterator[None]:
+        semaphore = self._semaphores.setdefault(host, asyncio.Semaphore(self._concurrency))
+        lock = self._locks.setdefault(host, asyncio.Lock())
+        async with semaphore:
+            async with lock:
+                now = asyncio.get_running_loop().time()
+                wait_seconds = max(0.0, self._next_request_at.get(host, now) - now)
+                if wait_seconds:
+                    await asyncio.sleep(wait_seconds)
+                now = asyncio.get_running_loop().time()
+                self._next_request_at[host] = (
+                    max(now, self._next_request_at.get(host, now)) + self._min_interval_seconds
+                )
+            yield
+
+
+class HttpGateway:
+    def __init__(
+        self,
+        settings: Settings,
+        *,
+        transport: httpx.AsyncBaseTransport | None = None,
+        resolve_dns: bool = True,
+    ) -> None:
+        self._settings = settings
+        self._resolve_dns = resolve_dns
+        self._dns_cache: dict[str, float] = {}
+        self._limiter = HostLimiter(
+            concurrency=settings.max_concurrency_per_host,
+            min_interval_seconds=settings.min_host_interval_seconds,
+        )
+        self._client = httpx.AsyncClient(
+            timeout=httpx.Timeout(settings.request_timeout_seconds),
+            follow_redirects=False,
+            transport=transport,
+            headers={
+                "User-Agent": settings.user_agent_header,
+            },
+        )
+
+    async def close(self) -> None:
+        await self._client.aclose()
+
+    async def _check_dns(self, host: str) -> None:
+        if not self._resolve_dns:
+            return
+        now = time.monotonic()
+        if self._dns_cache.get(host, 0) > now:
+            return
+        try:
+            infos = await asyncio.get_running_loop().getaddrinfo(host, 443, type=socket.SOCK_STREAM)
+        except socket.gaierror as exc:
+            raise UpstreamError(f"Could not resolve upstream host: {host}") from exc
+        addresses = {info[4][0] for info in infos}
+        if not addresses:
+            raise UpstreamError(f"Upstream host resolved no addresses: {host}")
+        for address in addresses:
+            ip = ipaddress.ip_address(address)
+            if not ip.is_global:
+                raise UnsafeUpstreamURL(f"Upstream host resolves to a non-public address: {host}")
+        self._dns_cache[host] = now + 300
+
+    async def _request_once(
+        self,
+        method: str,
+        url: str,
+        *,
+        params: Mapping[str, str | int | float | bool | None] | None,
+        headers: Mapping[str, str] | None,
+        json_body: JsonValue | None,
+        allowed_hosts: tuple[str, ...],
+        timeout_seconds: float | None = None,
+    ) -> HttpResult:
+        ensure_allowed_url(url, allowed_hosts)
+        host = urlsplit(url).hostname or ""
+        await self._check_dns(host)
+        request_headers = dict(headers or {})
+        if host in {"www.sec.gov", "data.sec.gov"}:
+            request_headers.update(self._settings.contact_headers)
+        request = self._client.build_request(
+            method,
+            url,
+            params=params,
+            headers=request_headers,
+            json=json_body,
+        )
+        if timeout_seconds is not None:
+            request.extensions["timeout"] = httpx.Timeout(timeout_seconds).as_dict()
+        async with self._limiter.slot(host):
+            response = await self._client.send(request, stream=True)
+            try:
+                content_length = response.headers.get("content-length")
+                if content_length and int(content_length) > self._settings.max_response_bytes:
+                    raise UpstreamResponseTooLarge("Upstream response exceeds the size limit")
+                chunks: list[bytes] = []
+                size = 0
+                async for chunk in response.aiter_bytes():
+                    size += len(chunk)
+                    if size > self._settings.max_response_bytes:
+                        raise UpstreamResponseTooLarge("Upstream response exceeds the size limit")
+                    chunks.append(chunk)
+                content = b"".join(chunks)
+                return HttpResult(
+                    url=str(response.url),
+                    status_code=response.status_code,
+                    headers={key.lower(): value for key, value in response.headers.items()},
+                    content=content,
+                    encoding=response.charset_encoding or "utf-8",
+                )
+            finally:
+                await response.aclose()
+
+    async def request(
+        self,
+        method: str,
+        url: str,
+        *,
+        allowed_hosts: tuple[str, ...],
+        params: Mapping[str, str | int | float | bool | None] | None = None,
+        headers: Mapping[str, str] | None = None,
+        json_body: JsonValue | None = None,
+        max_redirects: int = 3,
+        timeout_seconds: float | None = None,
+    ) -> HttpResult:
+        current_method = method.upper()
+        current_url = url
+        current_body = json_body
+        attempts = 4 if current_method in {"GET", "HEAD"} else 1
+
+        for redirect_index in range(max_redirects + 1):
+            result: HttpResult | None = None
+            for attempt in range(attempts):
+                try:
+                    result = await self._request_once(
+                        current_method,
+                        current_url,
+                        params=params if redirect_index == 0 else None,
+                        headers=headers,
+                        json_body=current_body,
+                        allowed_hosts=allowed_hosts,
+                        timeout_seconds=timeout_seconds,
+                    )
+                except (httpx.TimeoutException, httpx.NetworkError) as exc:
+                    if attempt + 1 >= attempts:
+                        raise UpstreamError("Upstream request failed") from exc
+                    await asyncio.sleep(self._retry_delay(attempt, None))
+                    continue
+                if result.status_code not in _TRANSIENT_STATUSES or attempt + 1 >= attempts:
+                    break
+                if result.status_code == 429:
+                    retry_after = result.header("retry-after")
+                    if retry_after and retry_after.isdigit() and int(retry_after) > 30:
+                        break
+                await asyncio.sleep(self._retry_delay(attempt, result.header("retry-after")))
+            if result is None:
+                raise UpstreamError("Upstream request failed")
+
+            if result.status_code not in _REDIRECT_STATUSES:
+                return result
+            location = result.header("location")
+            if not location:
+                return result
+            if redirect_index >= max_redirects:
+                raise UpstreamError("Too many upstream redirects")
+            current_url = urljoin(current_url, location)
+            ensure_allowed_url(current_url, allowed_hosts)
+            if result.status_code == 303 or (
+                result.status_code in {301, 302} and current_method == "POST"
+            ):
+                current_method = "GET"
+                current_body = None
+                attempts = 4
+
+        raise UpstreamError("Upstream request failed")
+
+    @staticmethod
+    def _retry_delay(attempt: int, retry_after: str | None) -> float:
+        if retry_after:
+            try:
+                return min(float(retry_after), 10.0)
+            except ValueError:
+                try:
+                    retry_at = parsedate_to_datetime(retry_after)
+                    delay = (retry_at - datetime.now(UTC)).total_seconds()
+                    return float(min(max(delay, 0.0), 10.0))
+                except (TypeError, ValueError):
+                    pass
+        return float(min(0.5 * (2**attempt), 2.0) + random.uniform(0, 0.1))
+
+    async def get(
+        self,
+        url: str,
+        *,
+        allowed_hosts: tuple[str, ...],
+        params: Mapping[str, str | int | float | bool | None] | None = None,
+        headers: Mapping[str, str] | None = None,
+        timeout_seconds: float | None = None,
+    ) -> HttpResult:
+        return await self.request(
+            "GET",
+            url,
+            allowed_hosts=allowed_hosts,
+            params=params,
+            headers=headers,
+            timeout_seconds=timeout_seconds,
+        )
+
+    async def post_json(
+        self,
+        url: str,
+        *,
+        allowed_hosts: tuple[str, ...],
+        json_body: JsonValue,
+        params: Mapping[str, str | int | float | bool | None] | None = None,
+        headers: Mapping[str, str] | None = None,
+        timeout_seconds: float | None = None,
+    ) -> HttpResult:
+        return await self.request(
+            "POST",
+            url,
+            allowed_hosts=allowed_hosts,
+            params=params,
+            headers=headers,
+            json_body=json_body,
+            timeout_seconds=timeout_seconds,
+        )
+
+
+def ensure_success(result: HttpResult, *, provider: str) -> None:
+    if 200 <= result.status_code < 300:
+        return
+    if result.status_code == 429:
+        retry_after = result.header("retry-after")
+        retry_seconds = int(retry_after) if retry_after and retry_after.isdigit() else None
+        raise UpstreamRateLimited(
+            f"{provider} rate-limited the request",
+            retry_after=retry_seconds,
+            upstream_status=result.status_code,
+        )
+    raise UpstreamError(
+        f"{provider} returned HTTP {result.status_code}",
+        upstream_status=result.status_code,
+    )

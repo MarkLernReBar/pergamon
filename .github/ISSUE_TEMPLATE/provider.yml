@@ -1,0 +1,65 @@
+name: New provider
+description: Propose a public data source for Pergamon
+title: "[provider] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this form for a source that is public or has a free credential.
+        Read [CONTRIBUTING.md](https://github.com/MarkLernReBar/pergamon/blob/main/CONTRIBUTING.md)
+        before you open a pull request. Paid, paywalled, CAPTCHA and proxy-rotation sources are out of scope.
+  - type: input
+    id: source
+    attributes:
+      label: Source name
+      description: The organisation and the dataset or API you want to add.
+    validations:
+      required: true
+  - type: input
+    id: docs
+    attributes:
+      label: API or documentation URL
+      description: A public page that documents the endpoints.
+    validations:
+      required: true
+  - type: textarea
+    id: questions
+    attributes:
+      label: What should it answer
+      description: The tasks or questions a user would bring to this source, and the capabilities you propose.
+    validations:
+      required: true
+  - type: input
+    id: license
+    attributes:
+      label: License and attribution
+      description: Link to the terms of use and quote the attribution the source asks for.
+    validations:
+      required: true
+  - type: dropdown
+    id: access
+    attributes:
+      label: Access
+      options:
+        - No key needed
+        - Free key needed
+        - Free account needed
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: Example request and response
+      description: One real request URL and a trimmed response. Remove keys and personal data first.
+      render: json
+    validations:
+      required: true
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: Checks
+      options:
+        - label: The source is public or takes a free credential, with no paywall, CAPTCHA bypass or proxy rotation.
+          required: true
+        - label: The examples above contain no credential and no personal data.
+          required: true

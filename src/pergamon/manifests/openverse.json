@@ -1,0 +1,81 @@
+{
+  "id": "openverse",
+  "name": "Openverse",
+  "description": "Search openly licensed audio and images from Openverse.",
+  "homepage": "https://openverse.org",
+  "license": "Per-item CC licenses; Openverse API terms",
+  "attribution": "Openverse / WordPress Foundation",
+  "base_url": "https://api.openverse.org/v1",
+  "allowed_hosts": [
+    "api.openverse.org"
+  ],
+  "capabilities": [
+    {
+      "id": "audio.search",
+      "summary": "Search openly licensed audio.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 1
+          },
+          "page_size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 20
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          }
+        },
+        "required": [
+          "query"
+        ]
+      },
+      "request": {
+        "method": "GET",
+        "path": "/audio/",
+        "query": {
+          "q": "{query}",
+          "page_size": "{page_size}",
+          "page": "{page}"
+        }
+      },
+      "response": {
+        "data": {
+          "results": {
+            "$path": "results"
+          },
+          "count": {
+            "$path": "result_count"
+          }
+        },
+        "total_path": "result_count"
+      },
+      "primitive": {
+        "kind": "entity",
+        "items_path": "results",
+        "id": {
+          "$path": "id"
+        },
+        "title": {
+          "$path": "title"
+        },
+        "fields": {
+          "name": {
+            "$path": "title"
+          },
+          "entity_type": "open_audio",
+          "url": {
+            "$path": "url"
+          }
+        }
+      }
+    }
+  ],
+  "cache_ttl_seconds": 3600
+}

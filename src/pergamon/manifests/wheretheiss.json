@@ -1,0 +1,119 @@
+{
+  "id": "wheretheiss",
+  "name": "Where the ISS at?",
+  "description": "Read current and historical ISS positions and TLE data.",
+  "homepage": "https://wheretheiss.at",
+  "license": "Where the ISS at? API terms",
+  "attribution": "wheretheiss.at",
+  "base_url": "https://api.wheretheiss.at/v1",
+  "allowed_hosts": [
+    "api.wheretheiss.at"
+  ],
+  "capabilities": [
+    {
+      "id": "satellites.get",
+      "summary": "Get a satellite's current position.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 25544
+          }
+        },
+        "required": []
+      },
+      "request": {
+        "method": "GET",
+        "path": "/satellites/{id}"
+      },
+      "response": {
+        "data": {
+          "satellite": {
+            "$path": "$"
+          }
+        }
+      },
+      "primitive": {
+        "kind": "observation",
+        "items_path": "$",
+        "id": {
+          "$path": "id"
+        },
+        "title": {
+          "$path": "name"
+        },
+        "fields": {
+          "metric": "satellite_position",
+          "value": {
+            "$path": "$"
+          },
+          "observed_at": {
+            "$path": "timestamp"
+          }
+        }
+      }
+    },
+    {
+      "id": "positions.list",
+      "summary": "Get satellite positions at timestamps.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 25544
+          },
+          "timestamps": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "minItems": 1,
+            "maxItems": 10
+          }
+        },
+        "required": [
+          "timestamps"
+        ]
+      },
+      "request": {
+        "method": "GET",
+        "path": "/satellites/{id}/positions",
+        "query": {
+          "timestamps": "{timestamps}"
+        }
+      },
+      "response": {
+        "data": {
+          "positions": {
+            "$path": "$"
+          }
+        }
+      },
+      "primitive": {
+        "kind": "observation",
+        "items_path": "$",
+        "id": {
+          "$path": "timestamp"
+        },
+        "title": {
+          "$path": "name"
+        },
+        "fields": {
+          "metric": "satellite_position",
+          "value": {
+            "$path": "$"
+          },
+          "observed_at": {
+            "$path": "timestamp"
+          }
+        }
+      }
+    }
+  ],
+  "cache_ttl_seconds": 30,
+  "timeout_seconds": 45
+}

@@ -1,0 +1,134 @@
+{
+  "id": "osv",
+  "name": "OSV.dev",
+  "description": "Read open-source vulnerability records and query by package.",
+  "homepage": "https://osv.dev",
+  "license": "OSV.dev data and API terms",
+  "attribution": "OSV.dev",
+  "base_url": "https://api.osv.dev/v1",
+  "allowed_hosts": [
+    "api.osv.dev"
+  ],
+  "capabilities": [
+    {
+      "id": "vulnerabilities.get",
+      "summary": "Get one OSV vulnerability by id.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "request": {
+        "method": "GET",
+        "path": "/vulns/{id}"
+      },
+      "response": {
+        "data": {
+          "vulnerability": {
+            "$path": "$"
+          }
+        }
+      },
+      "primitive": {
+        "kind": "entity",
+        "items_path": "$",
+        "id": {
+          "$path": "id"
+        },
+        "title": {
+          "$path": "summary"
+        },
+        "fields": {
+          "name": {
+            "$path": "id"
+          },
+          "entity_type": "vulnerability",
+          "summary": {
+            "$path": "details"
+          },
+          "labels": {
+            "$path": "aliases"
+          }
+        }
+      }
+    },
+    {
+      "id": "vulnerabilities.query",
+      "summary": "Query OSV vulnerabilities by package and version.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "package": {
+            "type": "string",
+            "minLength": 1
+          },
+          "ecosystem": {
+            "type": "string",
+            "minLength": 1
+          },
+          "version": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "package",
+          "ecosystem",
+          "version"
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "path": "/query",
+        "body": {
+          "package": {
+            "name": "{package}",
+            "ecosystem": "{ecosystem}"
+          },
+          "version": "{version}"
+        }
+      },
+      "response": {
+        "data": {
+          "vulnerabilities": {
+            "$path": "vulns"
+          },
+          "count": {
+            "$length": {
+              "$path": "vulns"
+            }
+          }
+        }
+      },
+      "primitive": {
+        "kind": "entity",
+        "items_path": "vulns",
+        "id": {
+          "$path": "id"
+        },
+        "title": {
+          "$path": "summary"
+        },
+        "fields": {
+          "name": {
+            "$path": "id"
+          },
+          "entity_type": "vulnerability",
+          "summary": {
+            "$path": "details"
+          },
+          "labels": {
+            "$path": "aliases"
+          }
+        }
+      }
+    }
+  ]
+}

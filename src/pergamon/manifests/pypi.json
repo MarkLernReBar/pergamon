@@ -1,0 +1,69 @@
+{
+  "id": "pypi",
+  "name": "PyPI",
+  "description": "Read Python package metadata from the Python Package Index.",
+  "homepage": "https://pypi.org",
+  "license": "PyPI terms; package licenses vary",
+  "attribution": "Python Package Index",
+  "base_url": "https://pypi.org/pypi",
+  "allowed_hosts": [
+    "pypi.org"
+  ],
+  "capabilities": [
+    {
+      "id": "packages.get",
+      "summary": "Get one PyPI package by project name.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "project"
+        ]
+      },
+      "request": {
+        "method": "GET",
+        "path": "/{project}/json"
+      },
+      "response": {
+        "data": {
+          "package": {
+            "$path": "$"
+          }
+        }
+      },
+      "primitive": {
+        "kind": "entity",
+        "items_path": "$",
+        "id": {
+          "$path": "info.name"
+        },
+        "title": {
+          "$path": "info.name"
+        },
+        "fields": {
+          "name": {
+            "$path": "info.name"
+          },
+          "entity_type": "pypi_package",
+          "url": {
+            "$path": "info.home_page"
+          },
+          "summary": {
+            "$path": "info.summary"
+          },
+          "labels": {
+            "$list": {
+              "$path": "info.keywords"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "cache_ttl_seconds": 3600
+}

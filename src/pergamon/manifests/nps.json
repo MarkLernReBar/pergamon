@@ -1,0 +1,154 @@
+{
+  "id": "nps",
+  "name": "National Park Service",
+  "description": "Search U.S. national parks, alerts, and visitor resources.",
+  "homepage": "https://www.nps.gov",
+  "license": "U.S. Government public data; NPS API terms apply",
+  "attribution": "National Park Service",
+  "base_url": "https://developer.nps.gov/api/v1",
+  "allowed_hosts": [
+    "developer.nps.gov"
+  ],
+  "capabilities": [
+    {
+      "id": "parks.search",
+      "summary": "Search national parks.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 1
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 20
+          },
+          "start": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0
+          }
+        },
+        "required": [
+          "query"
+        ]
+      },
+      "request": {
+        "method": "GET",
+        "path": "/parks",
+        "query": {
+          "q": "{query}",
+          "limit": "{limit}",
+          "start": "{start}"
+        }
+      },
+      "response": {
+        "data": {
+          "parks": {
+            "$path": "data"
+          },
+          "count": {
+            "$path": "total"
+          }
+        },
+        "total_path": "total"
+      },
+      "primitive": {
+        "kind": "place",
+        "items_path": "data",
+        "id": {
+          "$path": "parkCode"
+        },
+        "title": {
+          "$path": "fullName"
+        },
+        "fields": {
+          "name": {
+            "$path": "fullName"
+          },
+          "place_type": "national_park",
+          "url": {
+            "$path": "url"
+          },
+          "summary": {
+            "$path": "description"
+          },
+          "labels": {
+            "$list": {
+              "$path": "states"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "alerts.list",
+      "summary": "List park alerts.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "park_code": {
+            "type": "string",
+            "minLength": 1
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 20
+          }
+        },
+        "required": []
+      },
+      "request": {
+        "method": "GET",
+        "path": "/alerts",
+        "query": {
+          "parkCode": "{park_code}",
+          "limit": "{limit}"
+        }
+      },
+      "response": {
+        "data": {
+          "alerts": {
+            "$path": "data"
+          },
+          "count": {
+            "$path": "total"
+          }
+        },
+        "total_path": "total"
+      },
+      "primitive": {
+        "kind": "event",
+        "items_path": "data",
+        "id": {
+          "$path": "id"
+        },
+        "title": {
+          "$path": "title"
+        },
+        "fields": {
+          "name": {
+            "$path": "title"
+          },
+          "location": {
+            "$path": "parkCode"
+          },
+          "summary": {
+            "$path": "description"
+          }
+        }
+      }
+    }
+  ],
+  "auth": {
+    "env": "PERGAMON_NPS_API_KEY",
+    "in": "query",
+    "name": "api_key",
+    "required": true
+  }
+}

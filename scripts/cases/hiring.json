@@ -1,0 +1,27 @@
+[
+  {
+    "provider": "jobicy",
+    "capability": "jobs.search",
+    "options": {"tag": "python", "count": 3}
+  },
+  {
+    "provider": "remoteok",
+    "capability": "jobs.search",
+    "options": {"tag": "python", "limit": 3}
+  },
+  {
+    "provider": "contracts-finder",
+    "capability": "notices.search",
+    "options": {"keyword": "software", "status": "Open", "size": 3}
+  },
+  {
+    "provider": "ted",
+    "capability": "notices.search",
+    "options": {"keywords": "software", "published_after": "2026-12-01", "limit": 3}
+  },
+  {
+    "provider": "worldbank-procurement",
+    "capability": "notices.search",
+    "options": {"query": "software", "rows": 3}
+  }
+]

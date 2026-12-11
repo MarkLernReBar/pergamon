@@ -1,0 +1,138 @@
+{
+  "id": "launchlibrary",
+  "name": "Launch Library 2",
+  "description": "Read upcoming and previous rocket launches and spaceflight events.",
+  "homepage": "https://thespacedevs.com",
+  "license": "The Space Devs API terms",
+  "attribution": "The Space Devs",
+  "base_url": "https://ll.thespacedevs.com/2.2.0",
+  "allowed_hosts": [
+    "ll.thespacedevs.com"
+  ],
+  "capabilities": [
+    {
+      "id": "launches.upcoming",
+      "summary": "List upcoming launches.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0
+          }
+        },
+        "required": []
+      },
+      "request": {
+        "method": "GET",
+        "path": "/launch/upcoming/",
+        "query": {
+          "limit": "{limit}",
+          "offset": "{offset}"
+        }
+      },
+      "response": {
+        "data": {
+          "launches": {
+            "$path": "results"
+          },
+          "count": {
+            "$path": "count"
+          }
+        },
+        "total_path": "count"
+      },
+      "primitive": {
+        "kind": "event",
+        "items_path": "results",
+        "id": {
+          "$path": "id"
+        },
+        "title": {
+          "$path": "name"
+        },
+        "fields": {
+          "name": {
+            "$path": "name"
+          },
+          "start_at": {
+            "$path": "net"
+          },
+          "end_at": {
+            "$path": "window_end"
+          },
+          "location": {
+            "$path": "pad.location.name"
+          },
+          "organizer": {
+            "$path": "launch_service_provider.name"
+          }
+        }
+      }
+    },
+    {
+      "id": "events.upcoming",
+      "summary": "List upcoming spaceflight events.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20
+          }
+        },
+        "required": []
+      },
+      "request": {
+        "method": "GET",
+        "path": "/event/upcoming/",
+        "query": {
+          "limit": "{limit}"
+        }
+      },
+      "response": {
+        "data": {
+          "events": {
+            "$path": "results"
+          },
+          "count": {
+            "$path": "count"
+          }
+        },
+        "total_path": "count"
+      },
+      "primitive": {
+        "kind": "event",
+        "items_path": "results",
+        "id": {
+          "$path": "id"
+        },
+        "title": {
+          "$path": "name"
+        },
+        "fields": {
+          "name": {
+            "$path": "name"
+          },
+          "start_at": {
+            "$path": "date"
+          },
+          "location": {
+            "$path": "location"
+          }
+        }
+      }
+    }
+  ],
+  "cache_ttl_seconds": 300,
+  "timeout_seconds": 30
+}

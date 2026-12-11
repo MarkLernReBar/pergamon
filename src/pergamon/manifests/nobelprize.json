@@ -1,0 +1,140 @@
+{
+  "id": "nobelprize",
+  "name": "Nobel Prize Archive",
+  "description": "Search Nobel Prizes and laureate biographies.",
+  "homepage": "https://www.nobelprize.org",
+  "license": "Nobel Prize API terms",
+  "attribution": "Nobel Prize Outreach",
+  "base_url": "https://api.nobelprize.org/2.1",
+  "allowed_hosts": [
+    "api.nobelprize.org"
+  ],
+  "capabilities": [
+    {
+      "id": "laureates.search",
+      "summary": "Search Nobel laureates by name or birth country.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0
+          }
+        },
+        "required": []
+      },
+      "request": {
+        "method": "GET",
+        "path": "/laureates",
+        "query": {
+          "name": "{name}",
+          "limit": "{limit}",
+          "offset": "{offset}"
+        }
+      },
+      "response": {
+        "data": {
+          "laureates": {
+            "$path": "laureates"
+          },
+          "count": {
+            "$path": "meta.count"
+          }
+        },
+        "total_path": "meta.count"
+      },
+      "primitive": {
+        "kind": "person",
+        "items_path": "laureates",
+        "id": {
+          "$path": "id"
+        },
+        "title": {
+          "$path": "knownName.en"
+        },
+        "fields": {
+          "name": {
+            "$path": "knownName.en"
+          },
+          "given_name": {
+            "$path": "givenName.en"
+          },
+          "family_name": {
+            "$path": "familyName.en"
+          }
+        }
+      }
+    },
+    {
+      "id": "prizes.search",
+      "summary": "Search Nobel Prizes by year and category.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "year": {
+            "type": "integer",
+            "minimum": 1900,
+            "maximum": 2100
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20
+          }
+        },
+        "required": []
+      },
+      "request": {
+        "method": "GET",
+        "path": "/nobelPrizes",
+        "query": {
+          "nobelPrizeYear": "{year}",
+          "limit": "{limit}"
+        }
+      },
+      "response": {
+        "data": {
+          "prizes": {
+            "$path": "nobelPrizes"
+          },
+          "count": {
+            "$path": "meta.count"
+          }
+        },
+        "total_path": "meta.count"
+      },
+      "primitive": {
+        "kind": "entity",
+        "items_path": "nobelPrizes",
+        "id": {
+          "$path": "id"
+        },
+        "title": {
+          "$path": "category.en"
+        },
+        "fields": {
+          "name": {
+            "$path": "category.en"
+          },
+          "entity_type": "nobel_prize",
+          "url": {
+            "$path": "url"
+          }
+        }
+      }
+    }
+  ],
+  "cache_ttl_seconds": 86400
+}

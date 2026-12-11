@@ -1,0 +1,58 @@
+{
+  "id": "dictionaryapi",
+  "name": "Free Dictionary API",
+  "description": "Look up English word definitions, phonetics, and usage examples.",
+  "homepage": "https://dictionaryapi.dev",
+  "license": "Dictionary API terms; source dictionary rights vary",
+  "attribution": "Free Dictionary API",
+  "base_url": "https://api.dictionaryapi.dev/api/v2",
+  "allowed_hosts": [
+    "api.dictionaryapi.dev"
+  ],
+  "capabilities": [
+    {
+      "id": "entries.get",
+      "summary": "Get dictionary entries for an English word.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "word": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "word"
+        ]
+      },
+      "request": {
+        "method": "GET",
+        "path": "/entries/en/{word}"
+      },
+      "response": {
+        "data": {
+          "entries": {
+            "$path": "$"
+          }
+        }
+      },
+      "primitive": {
+        "kind": "entity",
+        "items_path": "$",
+        "id": {
+          "$path": "word"
+        },
+        "title": {
+          "$path": "word"
+        },
+        "fields": {
+          "name": {
+            "$path": "word"
+          },
+          "entity_type": "dictionary_entry"
+        }
+      }
+    }
+  ],
+  "cache_ttl_seconds": 86400
+}

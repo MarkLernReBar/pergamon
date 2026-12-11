@@ -1,0 +1,274 @@
+{
+  "id": "huggingface",
+  "name": "Hugging Face Hub",
+  "description": "Search public AI models, machine learning datasets and interactive Spaces by repository name.",
+  "homepage": "https://huggingface.co",
+  "license": "Hub terms apply. Check the repository license and gating before reuse.",
+  "attribution": "Hugging Face Hub and repository authors",
+  "base_url": "https://huggingface.co/api",
+  "allowed_hosts": [
+    "huggingface.co"
+  ],
+  "capabilities": [
+    {
+      "id": "models.search",
+      "summary": "Search AI models and pretrained model repositories on Hugging Face.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 10
+          }
+        },
+        "required": [
+          "query"
+        ]
+      },
+      "request": {
+        "path": "/models",
+        "query": {
+          "search": "{query}",
+          "limit": "{limit}"
+        }
+      },
+      "response": {
+        "data": {
+          "models": {
+            "$path": "$"
+          },
+          "count": {
+            "$length": {
+              "$path": "$"
+            }
+          }
+        }
+      },
+      "primitive": {
+        "kind": "entity",
+        "id": {
+          "$concat": [
+            "huggingface:models:",
+            {
+              "$path": "id"
+            }
+          ]
+        },
+        "title": {
+          "$path": "id"
+        },
+        "fields": {
+          "name": {
+            "$path": "id"
+          },
+          "identifiers": {
+            "huggingface": {
+              "$path": "id"
+            }
+          },
+          "url": {
+            "$concat": [
+              "https://huggingface.co/",
+              "",
+              {
+                "$path": "id"
+              }
+            ]
+          },
+          "labels": {
+            "$path": "tags"
+          },
+          "published_at": {
+            "$path": "createdAt"
+          },
+          "entity_type": "model",
+          "summary": {
+            "$path": "pipeline_tag"
+          }
+        }
+      }
+    },
+    {
+      "id": "datasets.search",
+      "summary": "Search machine learning datasets on Hugging Face.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 10
+          }
+        },
+        "required": [
+          "query"
+        ]
+      },
+      "request": {
+        "path": "/datasets",
+        "query": {
+          "search": "{query}",
+          "limit": "{limit}"
+        }
+      },
+      "response": {
+        "data": {
+          "datasets": {
+            "$path": "$"
+          },
+          "count": {
+            "$length": {
+              "$path": "$"
+            }
+          }
+        }
+      },
+      "primitive": {
+        "kind": "dataset",
+        "id": {
+          "$concat": [
+            "huggingface:datasets:",
+            {
+              "$path": "id"
+            }
+          ]
+        },
+        "title": {
+          "$path": "id"
+        },
+        "fields": {
+          "name": {
+            "$path": "id"
+          },
+          "identifiers": {
+            "huggingface": {
+              "$path": "id"
+            }
+          },
+          "url": {
+            "$concat": [
+              "https://huggingface.co/",
+              "datasets/",
+              {
+                "$path": "id"
+              }
+            ]
+          },
+          "labels": {
+            "$path": "tags"
+          },
+          "published_at": {
+            "$path": "createdAt"
+          },
+          "description": {
+            "$path": "description"
+          },
+          "publisher": {
+            "$path": "author"
+          },
+          "updated_at": {
+            "$path": "lastModified"
+          }
+        }
+      }
+    },
+    {
+      "id": "spaces.search",
+      "summary": "Search Spaces with interactive ML demos on Hugging Face.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 10
+          }
+        },
+        "required": [
+          "query"
+        ]
+      },
+      "request": {
+        "path": "/spaces",
+        "query": {
+          "search": "{query}",
+          "limit": "{limit}"
+        }
+      },
+      "response": {
+        "data": {
+          "spaces": {
+            "$path": "$"
+          },
+          "count": {
+            "$length": {
+              "$path": "$"
+            }
+          }
+        }
+      },
+      "primitive": {
+        "kind": "entity",
+        "id": {
+          "$concat": [
+            "huggingface:spaces:",
+            {
+              "$path": "id"
+            }
+          ]
+        },
+        "title": {
+          "$path": "id"
+        },
+        "fields": {
+          "name": {
+            "$path": "id"
+          },
+          "identifiers": {
+            "huggingface": {
+              "$path": "id"
+            }
+          },
+          "url": {
+            "$concat": [
+              "https://huggingface.co/",
+              "spaces/",
+              {
+                "$path": "id"
+              }
+            ]
+          },
+          "labels": {
+            "$path": "tags"
+          },
+          "published_at": {
+            "$path": "createdAt"
+          },
+          "entity_type": "space",
+          "summary": {
+            "$path": "sdk"
+          }
+        }
+      }
+    }
+  ]
+}

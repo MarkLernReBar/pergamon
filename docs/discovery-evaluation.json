@@ -1,0 +1,731 @@
+{
+  "baseline_file": "docs/discovery-baseline.json",
+  "supported": 52,
+  "baseline_supported": 22,
+  "unsupported": 1,
+  "baseline_top3": 1,
+  "top1": 49,
+  "top3": 52,
+  "abstained": 1,
+  "questions": [
+    {
+      "query": "Who received government contracts for broadband?",
+      "expected": [
+        "usaspending/awards.search"
+      ],
+      "baseline": null,
+      "baseline_tested": true,
+      "results": [
+        "contracts-finder/notices.search",
+        "usaspending/awards.search",
+        "usaspending/awards.get"
+      ],
+      "rank": 2
+    },
+    {
+      "query": "Find public company filings by stock ticker",
+      "expected": [
+        "sec/companies.get",
+        "sec/filings.search"
+      ],
+      "baseline": null,
+      "baseline_tested": true,
+      "results": [
+        "sec/companies.get",
+        "sec/filings.search",
+        "brreg-enhetsregisteret/companies.search"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Which clinical trials are recruiting?",
+      "expected": [
+        "clinicaltrials/studies.search"
+      ],
+      "baseline": null,
+      "baseline_tested": true,
+      "results": [
+        "clinicaltrials/studies.search",
+        "clinicaltrials/studies.get",
+        "workday/jobs.search"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Find papers published about climate change",
+      "expected": [
+        "crossref/works.search",
+        "arxiv/papers.search"
+      ],
+      "baseline": null,
+      "baseline_tested": true,
+      "results": [
+        "arxiv/papers.search",
+        "arxiv/papers.get",
+        "frankfurter/rates.latest"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "I need an organization's legal entity identifier",
+      "expected": [
+        "gleif/lei-records.search"
+      ],
+      "baseline": null,
+      "baseline_tested": true,
+      "results": [
+        "gleif/lei-records.search",
+        "gleif/lei-records.get",
+        "wikidata/entities.search"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Find US healthcare providers by last name",
+      "expected": [
+        "npi/providers.search"
+      ],
+      "baseline": null,
+      "baseline_tested": true,
+      "results": [
+        "npi/providers.search",
+        "npi/providers.get"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Weather forecast for coordinates",
+      "expected": [
+        "openmeteo/forecast.get"
+      ],
+      "baseline": 1,
+      "baseline_tested": true,
+      "results": [
+        "openmeteo/forecast.get",
+        "openmeteo/geocoding.search"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Which jobs are open on a Greenhouse board?",
+      "expected": [
+        "greenhouse/jobs.list"
+      ],
+      "baseline": null,
+      "baseline_tested": true,
+      "results": [
+        "greenhouse/jobs.list",
+        "greenhouse/jobs.get",
+        "workable/jobs.list"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Find upcoming rocket launches",
+      "expected": [
+        "launchlibrary/launches.upcoming"
+      ],
+      "baseline": null,
+      "baseline_tested": true,
+      "results": [
+        "launchlibrary/launches.upcoming",
+        "launchlibrary/events.upcoming"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Check if a drug has been recalled",
+      "expected": [
+        "openfda/recalls.search"
+      ],
+      "baseline": null,
+      "baseline_tested": true,
+      "results": [
+        "openfda/recalls.search",
+        "openfda/drug.labels.search"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Lookup DOI metadata for a paper",
+      "expected": [
+        "crossref/works.get",
+        "datacite/dois.get"
+      ],
+      "baseline": null,
+      "baseline_tested": true,
+      "results": [
+        "crossref/works.get",
+        "crossref/works.search",
+        "crossref/journals.get"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Search for public datasets",
+      "expected": [
+        "socrata/datasets.search",
+        "harvarddataverse/datasets.search",
+        "ckan/packages.search"
+      ],
+      "baseline": null,
+      "baseline_tested": true,
+      "results": [
+        "huggingface/datasets.search",
+        "arcgis/catalog.search",
+        "socrata/datasets.search"
+      ],
+      "rank": 3
+    },
+    {
+      "query": "What is the elevation of these locations?",
+      "expected": [
+        "opentopodata/elevation.get"
+      ],
+      "baseline": null,
+      "baseline_tested": true,
+      "results": [
+        "opentopodata/elevation.get",
+        "fdic-banks/locations.search",
+        "npi/providers.search"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Which countries have holiday calendars?",
+      "expected": [
+        "nagerdate/countries.list"
+      ],
+      "baseline": null,
+      "baseline_tested": true,
+      "results": [
+        "nagerdate/holidays.list",
+        "nagerdate/countries.list"
+      ],
+      "rank": 2
+    },
+    {
+      "query": "Find federal regulations about housing",
+      "expected": [
+        "federalregister/documents.search",
+        "regulations/documents.search"
+      ],
+      "baseline": null,
+      "baseline_tested": true,
+      "results": [
+        "regulations/documents.search",
+        "federalregister/agencies.list",
+        "federalregister/documents.search"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Look up a PyPI package",
+      "expected": [
+        "pypi/packages.get"
+      ],
+      "baseline": null,
+      "baseline_tested": true,
+      "results": [
+        "pypi/packages.get"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Fetch a GitHub repository",
+      "expected": [
+        "github/repos.get"
+      ],
+      "baseline": null,
+      "baseline_tested": true,
+      "results": [
+        "github/repos.get",
+        "github/users.get",
+        "oai/repository.identify"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Read news from an RSS feed",
+      "expected": [
+        "feeds/feed.read"
+      ],
+      "baseline": null,
+      "baseline_tested": true,
+      "results": [
+        "feeds/feed.read",
+        "feeds/feeds.list",
+        "hackernews/feed.list"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Show population indicators by country",
+      "expected": [
+        "worldbank/indicators.series"
+      ],
+      "baseline": null,
+      "baseline_tested": true,
+      "results": [
+        "worldbank/indicators.series",
+        "worldbank/indicators.list",
+        "worldbank/countries.list"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Find earthquakes by date",
+      "expected": [
+        "usgs/earthquakes.search"
+      ],
+      "baseline": null,
+      "baseline_tested": true,
+      "results": [
+        "usgs/earthquakes.search",
+        "usgs-water/readings.latest",
+        "usgs-water/sites.nearby"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Look up the nutrition of a food product by barcode",
+      "expected": [
+        "openfoodfacts/products.get"
+      ],
+      "baseline": null,
+      "baseline_tested": true,
+      "results": [
+        "openfoodfacts/products.get",
+        "openfoodfacts/products.search",
+        "endoflife/products.get"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Search for books by author",
+      "expected": [
+        "gutendex/books.search"
+      ],
+      "baseline": null,
+      "baseline_tested": true,
+      "results": [
+        "gutendex/books.search",
+        "orcid/people.get",
+        "openlibrary/books.search"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Which city is at a specific latitude and longitude?",
+      "expected": [
+        "photon/places.reverse"
+      ],
+      "baseline": null,
+      "baseline_tested": true,
+      "results": [
+        "photon/places.reverse",
+        "openmeteo/geocoding.search",
+        "photon/places.search"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Book a flight to Lisbon",
+      "expected": [
+        "none"
+      ],
+      "baseline": null,
+      "baseline_tested": true,
+      "results": [],
+      "rank": null
+    },
+    {
+      "query": "Look up a US ZIP code",
+      "expected": [
+        "zippopotam/postal.lookup"
+      ],
+      "baseline": null,
+      "baseline_tested": false,
+      "results": [
+        "zippopotam/postal.lookup",
+        "zippopotam/city.postal_codes"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Find a business in the French SIREN register",
+      "expected": [
+        "fr-recherche-entreprises/companies.search"
+      ],
+      "baseline": null,
+      "baseline_tested": false,
+      "results": [
+        "fr-recherche-entreprises/companies.search",
+        "fr-recherche-entreprises/companies.get",
+        "brreg-enhetsregisteret/companies.search"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Search the Norwegian business register by company name",
+      "expected": [
+        "brreg-enhetsregisteret/companies.search"
+      ],
+      "baseline": null,
+      "baseline_tested": false,
+      "results": [
+        "brreg-enhetsregisteret/companies.search",
+        "brreg-enhetsregisteret/companies.get",
+        "fr-recherche-entreprises/companies.search"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Look up a US nonprofit by EIN",
+      "expected": [
+        "propublica-nonprofits/organizations.get"
+      ],
+      "baseline": null,
+      "baseline_tested": false,
+      "results": [
+        "propublica-nonprofits/organizations.get",
+        "propublica-nonprofits/organizations.search"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Find a research university in the ROR registry",
+      "expected": [
+        "ror/organizations.search"
+      ],
+      "baseline": null,
+      "baseline_tested": false,
+      "results": [
+        "ror/organizations.search",
+        "ror/organizations.get"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Find a US bank by name",
+      "expected": [
+        "fdic-banks/institutions.search"
+      ],
+      "baseline": null,
+      "baseline_tested": false,
+      "results": [
+        "fdic-banks/institutions.search",
+        "fdic-banks/locations.search",
+        "fdic-banks/financials.get"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Which companies have mortgage complaints?",
+      "expected": [
+        "cfpb-complaints/complaints.search",
+        "cfpb-complaints/complaints.aggregate"
+      ],
+      "baseline": null,
+      "baseline_tested": false,
+      "results": [
+        "cfpb-complaints/complaints.aggregate",
+        "cfpb-complaints/complaints.search",
+        "brreg-enhetsregisteret/companies.search"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Get total US federal debt by date",
+      "expected": [
+        "treasury-fiscaldata/debt_to_penny.series"
+      ],
+      "baseline": null,
+      "baseline_tested": false,
+      "results": [
+        "treasury-fiscaldata/debt_to_penny.series",
+        "usaspending/awards.search"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Latest exchange rates for currencies",
+      "expected": [
+        "frankfurter/rates.latest"
+      ],
+      "baseline": null,
+      "baseline_tested": false,
+      "results": [
+        "frankfurter/rates.latest",
+        "frankfurter/currencies.list",
+        "frankfurter/rates.range"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Get a BLS time series",
+      "expected": [
+        "bls/series.observations"
+      ],
+      "baseline": null,
+      "baseline_tested": false,
+      "results": [
+        "bls/series.observations",
+        "worldbank/indicators.series"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Remote jobs with a Python tag",
+      "expected": [
+        "jobicy/jobs.search",
+        "remoteok/jobs.search"
+      ],
+      "baseline": null,
+      "baseline_tested": false,
+      "results": [
+        "remoteok/jobs.search",
+        "jobicy/jobs.search",
+        "workday/jobs.search"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Search Remote OK for recent postings",
+      "expected": [
+        "remoteok/jobs.search"
+      ],
+      "baseline": null,
+      "baseline_tested": false,
+      "results": [
+        "remoteok/jobs.search",
+        "jobicy/jobs.search"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Look for UK public contracts",
+      "expected": [
+        "contracts-finder/notices.search"
+      ],
+      "baseline": null,
+      "baseline_tested": false,
+      "results": [
+        "contracts-finder/notices.search"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Search EU procurement tenders",
+      "expected": [
+        "ted/notices.search"
+      ],
+      "baseline": null,
+      "baseline_tested": false,
+      "results": [
+        "ted/notices.search"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Find World Bank procurement opportunities",
+      "expected": [
+        "worldbank-procurement/notices.search"
+      ],
+      "baseline": null,
+      "baseline_tested": false,
+      "results": [
+        "worldbank-procurement/notices.search",
+        "worldbank/countries.list",
+        "worldbank/indicators.list"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Look for books in Open Library",
+      "expected": [
+        "openlibrary/books.search"
+      ],
+      "baseline": null,
+      "baseline_tested": false,
+      "results": [
+        "openlibrary/books.search",
+        "openlibrary/works.get",
+        "loc/items.search"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Find old audio recordings in the Internet Archive",
+      "expected": [
+        "internetarchive/items.search"
+      ],
+      "baseline": null,
+      "baseline_tested": false,
+      "results": [
+        "internetarchive/items.search",
+        "internetarchive/items.get",
+        "hal/publications.get"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Search Library of Congress manuscripts",
+      "expected": [
+        "loc/items.search"
+      ],
+      "baseline": null,
+      "baseline_tested": false,
+      "results": [
+        "loc/items.search",
+        "loc/items.get"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Look for paintings in the Art Institute of Chicago",
+      "expected": [
+        "artic/artworks.search"
+      ],
+      "baseline": null,
+      "baseline_tested": false,
+      "results": [
+        "artic/artworks.search",
+        "artic/artworks.get"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Search the Cleveland Museum of Art",
+      "expected": [
+        "clevelandart/artworks.search"
+      ],
+      "baseline": null,
+      "baseline_tested": false,
+      "results": [
+        "clevelandart/artworks.search",
+        "clevelandart/artworks.get"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "NASA natural disaster events",
+      "expected": [
+        "eonet/events.list"
+      ],
+      "baseline": null,
+      "baseline_tested": false,
+      "results": [
+        "eonet/events.list",
+        "eonet/categories.list",
+        "launchlibrary/events.upcoming"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Find coastal water level stations",
+      "expected": [
+        "noaa-coops/stations.list"
+      ],
+      "baseline": null,
+      "baseline_tested": false,
+      "results": [
+        "noaa-coops/stations.list",
+        "noaa-coops/water_level.observations"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Find nearby USGS stream gauges",
+      "expected": [
+        "usgs-water/sites.nearby"
+      ],
+      "baseline": null,
+      "baseline_tested": false,
+      "results": [
+        "usgs-water/sites.nearby"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Search OpenAlex scholarly works",
+      "expected": [
+        "openalex/works.search"
+      ],
+      "baseline": null,
+      "baseline_tested": false,
+      "results": [
+        "openalex/works.search",
+        "openalex/works.get",
+        "crossref/works.search"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Find technical reports from NASA",
+      "expected": [
+        "nasa-ntrs/citations.search"
+      ],
+      "baseline": null,
+      "baseline_tested": false,
+      "results": [
+        "nasa-ntrs/citations.search",
+        "nasa-ntrs/citations.get",
+        "spaceflightnews/articles.search"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Find articles in open access journals",
+      "expected": [
+        "doaj/articles.search"
+      ],
+      "baseline": null,
+      "baseline_tested": false,
+      "results": [
+        "doaj/articles.search",
+        "doaj/articles.get",
+        "crossref/journals.get"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Look for publications in the HAL repository",
+      "expected": [
+        "hal/publications.search"
+      ],
+      "baseline": null,
+      "baseline_tested": false,
+      "results": [
+        "hal/publications.search",
+        "hal/publications.get"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Find peer review discussions on OpenReview",
+      "expected": [
+        "openreview/notes.search"
+      ],
+      "baseline": null,
+      "baseline_tested": false,
+      "results": [
+        "openreview/notes.search",
+        "openreview/venues.get"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Find pretrained language models",
+      "expected": [
+        "huggingface/models.search"
+      ],
+      "baseline": null,
+      "baseline_tested": false,
+      "results": [
+        "huggingface/models.search"
+      ],
+      "rank": 1
+    }
+  ]
+}

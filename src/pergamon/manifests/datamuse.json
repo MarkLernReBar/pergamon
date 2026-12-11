@@ -1,0 +1,189 @@
+{
+  "id": "datamuse",
+  "name": "Datamuse",
+  "description": "Find words by meaning, sound, spelling, synonyms, and rhymes.",
+  "homepage": "https://www.datamuse.com/api/",
+  "license": "Datamuse API terms",
+  "attribution": "Datamuse",
+  "base_url": "https://api.datamuse.com",
+  "allowed_hosts": [
+    "api.datamuse.com"
+  ],
+  "capabilities": [
+    {
+      "id": "words.meanings",
+      "summary": "Find words with a similar meaning.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "word": {
+            "type": "string",
+            "minLength": 1
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20
+          }
+        },
+        "required": [
+          "word"
+        ]
+      },
+      "request": {
+        "method": "GET",
+        "path": "/words",
+        "query": {
+          "ml": "{word}",
+          "max": "{limit}"
+        }
+      },
+      "response": {
+        "data": {
+          "words": {
+            "$path": "$"
+          },
+          "count": {
+            "$length": {
+              "$path": "$"
+            }
+          }
+        }
+      },
+      "primitive": {
+        "kind": "entity",
+        "items_path": "$",
+        "id": {
+          "$path": "word"
+        },
+        "title": {
+          "$path": "word"
+        },
+        "fields": {
+          "name": {
+            "$path": "word"
+          },
+          "entity_type": "word"
+        }
+      }
+    },
+    {
+      "id": "words.rhymes",
+      "summary": "Find rhyming words.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "word": {
+            "type": "string",
+            "minLength": 1
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20
+          }
+        },
+        "required": [
+          "word"
+        ]
+      },
+      "request": {
+        "method": "GET",
+        "path": "/words",
+        "query": {
+          "rel_rhy": "{word}",
+          "max": "{limit}"
+        }
+      },
+      "response": {
+        "data": {
+          "words": {
+            "$path": "$"
+          },
+          "count": {
+            "$length": {
+              "$path": "$"
+            }
+          }
+        }
+      },
+      "primitive": {
+        "kind": "entity",
+        "items_path": "$",
+        "id": {
+          "$path": "word"
+        },
+        "title": {
+          "$path": "word"
+        },
+        "fields": {
+          "name": {
+            "$path": "word"
+          },
+          "entity_type": "word"
+        }
+      }
+    },
+    {
+      "id": "words.suggestions",
+      "summary": "Autocomplete a word prefix.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "prefix": {
+            "type": "string",
+            "minLength": 1
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20
+          }
+        },
+        "required": [
+          "prefix"
+        ]
+      },
+      "request": {
+        "method": "GET",
+        "path": "/sug",
+        "query": {
+          "s": "{prefix}",
+          "max": "{limit}"
+        }
+      },
+      "response": {
+        "data": {
+          "suggestions": {
+            "$path": "$"
+          },
+          "count": {
+            "$length": {
+              "$path": "$"
+            }
+          }
+        }
+      },
+      "primitive": {
+        "kind": "entity",
+        "items_path": "$",
+        "id": {
+          "$path": "word"
+        },
+        "title": {
+          "$path": "word"
+        },
+        "fields": {
+          "name": {
+            "$path": "word"
+          },
+          "entity_type": "word"
+        }
+      }
+    }
+  ],
+  "cache_ttl_seconds": 86400
+}

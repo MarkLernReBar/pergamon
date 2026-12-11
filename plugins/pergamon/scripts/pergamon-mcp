@@ -1,0 +1,66 @@
+#!/bin/sh
+# Pergamon MCP stdio launcher.
+#
+# Starts `pergamon mcp` without depending on the directory the client launched
+# from, and without reading a pyproject.toml that belongs to somebody else.
+#
+# Resolution order (first match wins):
+#   1. PERGAMON_MCP_ENV     venv prefix that already has pergamon installed
+#   2. PERGAMON_MCP_PYTHON  interpreter that can `import pergamon`
+#   3. ${CLAUDE_PLUGIN_DATA}/pergamon-venv
+#                           Claude Code per-plugin data dir; survives updates
+#   4. <plugin root>/.venv  installer default when CLAUDE_PLUGIN_DATA is unset
+#   5. nearest ancestor checkout whose pyproject.toml names pergamon
+#                           `uv run --project <checkout> pergamon mcp`
+#
+# Anything unresolved fails here with the installer command rather than
+# silently starting against the caller's environment.
+set -eu
+
+here=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)
+plugin_root=$(CDPATH= cd -- "$here/.." && pwd -P)
+cd "$plugin_root"
+unset PYTHONPATH
+
+die() {
+  printf 'pergamon-mcp: %s\n' "$*" >&2
+  exit 1
+}
+
+if [ -n "${PERGAMON_MCP_ENV:-}" ]; then
+  [ -x "$PERGAMON_MCP_ENV/bin/pergamon" ] ||
+    die "PERGAMON_MCP_ENV=$PERGAMON_MCP_ENV has no bin/pergamon; create it with: $plugin_root/scripts/install-mcp-env.sh --target $PERGAMON_MCP_ENV"
+  exec "$PERGAMON_MCP_ENV/bin/pergamon" mcp
+fi
+
+if [ -n "${PERGAMON_MCP_PYTHON:-}" ]; then
+  [ -x "$PERGAMON_MCP_PYTHON" ] ||
+    die "PERGAMON_MCP_PYTHON=$PERGAMON_MCP_PYTHON is not an executable interpreter"
+  exec "$PERGAMON_MCP_PYTHON" -m pergamon mcp
+fi
+
+if [ -n "${CLAUDE_PLUGIN_DATA:-}" ] && [ -x "$CLAUDE_PLUGIN_DATA/pergamon-venv/bin/pergamon" ]; then
+  exec "$CLAUDE_PLUGIN_DATA/pergamon-venv/bin/pergamon" mcp
+fi
+
+if [ -x "$plugin_root/.venv/bin/pergamon" ]; then
+  exec "$plugin_root/.venv/bin/pergamon" mcp
+fi
+
+# This plugin ships inside the Pergamon source checkout. Walk up to the
+# checkout root instead of trusting the caller's working directory.
+dir=$plugin_root
+while [ "$dir" != "/" ]; do
+  if [ -f "$dir/pyproject.toml" ] &&
+    grep -qE '^name[[:space:]]*=[[:space:]]*"pergamon"[[:space:]]*$' "$dir/pyproject.toml"; then
+    command -v uv >/dev/null 2>&1 ||
+      die "found a Pergamon checkout at $dir but uv is not on PATH; run $plugin_root/scripts/install-mcp-env.sh once"
+    cd "$dir"
+    exec uv run --project "$dir" --frozen pergamon mcp
+  fi
+  dir=$(dirname -- "$dir")
+done
+
+die "no Pergamon runtime found. Install one once, then restart the client:
+  $plugin_root/scripts/install-mcp-env.sh
+or point PERGAMON_MCP_ENV at a venv that has pergamon installed."

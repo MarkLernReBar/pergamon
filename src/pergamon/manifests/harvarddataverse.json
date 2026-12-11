@@ -1,0 +1,86 @@
+{
+  "id": "harvarddataverse",
+  "name": "Harvard Dataverse",
+  "description": "Search Harvard Dataverse research datasets.",
+  "homepage": "https://dataverse.harvard.edu",
+  "license": "Dataverse terms; dataset licenses vary",
+  "attribution": "Harvard Dataverse",
+  "base_url": "https://dataverse.harvard.edu",
+  "allowed_hosts": [
+    "dataverse.harvard.edu"
+  ],
+  "capabilities": [
+    {
+      "id": "datasets.search",
+      "summary": "Search Harvard Dataverse datasets.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 1
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20
+          },
+          "start": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0
+          }
+        },
+        "required": [
+          "query"
+        ]
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/search",
+        "query": {
+          "q": "{query}",
+          "type": "dataset",
+          "per_page": "{limit}",
+          "start": "{start}"
+        }
+      },
+      "response": {
+        "data": {
+          "datasets": {
+            "$path": "data.items"
+          },
+          "count": {
+            "$path": "data.total_count"
+          }
+        },
+        "total_path": "data.total_count"
+      },
+      "primitive": {
+        "kind": "dataset",
+        "items_path": "data.items",
+        "id": {
+          "$path": "global_id"
+        },
+        "title": {
+          "$path": "name"
+        },
+        "fields": {
+          "name": {
+            "$path": "name"
+          },
+          "description": {
+            "$path": "description"
+          },
+          "url": {
+            "$path": "url"
+          },
+          "publisher": {
+            "$path": "publisher"
+          }
+        }
+      }
+    }
+  ]
+}

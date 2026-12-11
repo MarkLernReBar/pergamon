@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Pergamon — Public data for AI agents</title>
+    <meta
+      name="description"
+      content="Explore 106 public data providers. Copy a working CLI, MCP or HTTP example and run your own open-source gateway."
+    />
+    <meta property="og:title" content="Pergamon — Public data for AI agents" />
+    <meta
+      property="og:description"
+      content="A self-hosted, open-source alternative to Firecrawl Alexandria. Explore sources, inspect inputs and copy requests."
+    />
+    <meta
+      property="og:image"
+      content="https://marklernrebar.github.io/pergamon/assets/social.jpg"
+    />
+    <meta property="og:url" content="https://marklernrebar.github.io/pergamon/" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#0d2060" />
+    <link rel="icon" href="assets/mark.svg" />
+    <link rel="preload" as="font" href="assets/newsreader.woff2" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="assets/site.css" />
+    <script src="assets/app.js" defer></script>
+  </head>
+  <body>
+    <a class="skip" href="#sources">Skip to sources</a>
+    <header>
+      <nav class="wrap" aria-label="Main">
+        <a class="brand" href="./"
+          ><img width="33" height="33" src="assets/mark.svg" alt="" />Pergamon</a
+        >
+        <a class="nav-secondary" href="#sources">Sources</a>
+        <a class="nav-secondary" href="#start">Quick start</a>
+        <a href="https://github.com/MarkLernReBar/pergamon/blob/main/docs/reference.md">Docs ↗</a>
+        <a class="git" href="https://github.com/MarkLernReBar/pergamon">GitHub ↗</a>
+      </nav>
+      <div class="hero">
+        <img
+          class="scene"
+          src="assets/library.webp"
+          width="1536"
+          height="1024"
+          alt=""
+          fetchpriority="high"
+        />
+        <div class="wrap">
+          <p class="overline"><span></span> Open source &nbsp; / &nbsp; Apache 2.0</p>
+          <h1>Public data your<br />agent can cite<span>.</span></h1>
+          <p class="intro">
+            A self-hosted alternative to Firecrawl Alexandria. Query 106 public data providers
+            through MCP, HTTP or the CLI and trace results back to the source.
+          </p>
+          <div class="actions">
+            <a class="primary" href="#start">Get started <span aria-hidden="true">↓</span></a>
+            <a href="#sources">Explore sources <span aria-hidden="true">↓</span></a>
+          </div>
+        </div>
+      </div>
+    </header>
+    <main>
+      <section class="wrap" id="sources" aria-labelledby="heading">
+        <div class="line">
+          <h2 id="heading">Source explorer</h2>
+          <p id="tally" role="status">106 providers · 200 operations</p>
+        </div>
+        <div id="explorer" hidden>
+          <div class="filters">
+            <label class="query">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="10" cy="10" r="7" />
+                <path d="m15 15 6 6" />
+              </svg>
+              <input
+                type="search"
+                id="query"
+                placeholder="Search sources, operations or inputs"
+                aria-label="Search sources, operations or inputs"
+              />
+            </label>
+            <select id="category" aria-label="Filter by category">
+              <option value="">All categories</option>
+            </select>
+            <label class="check"><input id="keyless" type="checkbox" /> No key or email</label>
+          </div>
+          <div class="directory" id="results">
+            <div class="providers" id="list" role="group" aria-label="Choose a provider"></div>
+            <select id="mobile" aria-label="Choose a provider"></select>
+            <article id="detail" aria-labelledby="provider">
+              <div class="line">
+                <h3 id="provider"></h3>
+                <a id="website" rel="noreferrer">Source website ↗</a>
+              </div>
+              <p id="access"></p>
+              <label class="label" for="operations">Operation</label>
+              <select id="operations"></select>
+              <p id="summary"></p>
+              <dl id="fields"></dl>
+              <div class="terminal">
+                <div class="bar">
+                  <div id="modes" role="group" aria-label="Request format">
+                    <button type="button" aria-pressed="true">CLI</button>
+                    <button type="button" aria-pressed="false">MCP</button>
+                    <button type="button" aria-pressed="false">HTTP</button>
+                  </div>
+                  <button type="button" data-copy="sample" aria-live="polite">Copy</button>
+                </div>
+                <pre><code id="sample"></code></pre>
+              </div>
+              <p class="note" id="hint"></p>
+              <details>
+                <summary>Source terms and attribution</summary>
+                <p id="terms"></p>
+              </details>
+            </article>
+          </div>
+          <div id="empty" hidden>
+            <h3>No matching sources</h3>
+            <p>Try an identifier like DOI, a topic like weather or a provider name.</p>
+            <button type="button" id="reset">Clear filters</button>
+          </div>
+        </div>
+        <p id="fallback">
+          See the
+          <a href="https://github.com/MarkLernReBar/pergamon/blob/main/docs/providers.md"
+            >complete provider reference ↗</a
+          >
+          on GitHub.
+        </p>
+        <p class="note">
+          Examples run on your machine. No query leaves this page. Public services have quotas, and
+          individual records can change or expire.
+        </p>
+      </section>
+      <section id="start" aria-labelledby="run">
+        <div class="wrap split">
+          <div>
+            <p class="overline"><span></span> Quick start &nbsp; / &nbsp; No API key</p>
+            <h2 id="run">One paper.<br />Three indexes.</h2>
+            <p>
+              How many papers do three matching citations represent? Look up a DOI with
+              <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a> and Git.
+              Pergamon groups matching IDs while preserving each source’s evidence.
+            </p>
+            <a class="arrow" href="https://github.com/MarkLernReBar/pergamon/blob/main/docs/mcp.md"
+              >Connect your agent via MCP ↗</a
+            >
+          </div>
+          <div>
+            <div class="terminal">
+              <div class="bar">
+                <span>Terminal</span
+                ><button type="button" data-copy="quick" aria-live="polite">Copy</button>
+              </div>
+              <pre><code id="quick">git clone https://github.com/MarkLernReBar/pergamon.git
+cd pergamon
+uv run --frozen pergamon research papers 10.1038/nature12373 --limit 2</code></pre>
+            </div>
+            <div class="receipt">
+              <p class="label">Recorded result &nbsp; / &nbsp; 11 Dec 2026</p>
+              <h3>
+                <a href="https://doi.org/10.1038/nature12373"
+                  >Nanometre-scale thermometry in a living cell</a
+                >
+              </h3>
+              <p>Crossref · PubMed · Europe PMC</p>
+              <a href="https://github.com/MarkLernReBar/pergamon/blob/main/docs/agent-journeys.json"
+                >Inspect the source records ↗</a
+              >
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer class="wrap">
+      <strong>Pergamon</strong>
+      <a href="llms.txt">llms.txt</a>
+      <a href="openapi.json">OpenAPI</a>
+      <a href="https://github.com/MarkLernReBar/pergamon/blob/main/CONTRIBUTING.md">Contribute ↗</a>
+      <a href="https://github.com/MarkLernReBar/pergamon/blob/main/LICENSE">Apache 2.0 ↗</a>
+    </footer>
+  </body>
+</html>

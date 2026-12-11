@@ -1,0 +1,128 @@
+{
+  "id": "github",
+  "name": "GitHub",
+  "description": "Read public repositories and users from GitHub.",
+  "homepage": "https://github.com",
+  "license": "GitHub terms; repository licenses vary",
+  "attribution": "GitHub",
+  "base_url": "https://api.github.com",
+  "allowed_hosts": [
+    "api.github.com"
+  ],
+  "capabilities": [
+    {
+      "id": "repos.get",
+      "summary": "Get one public repository.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "owner": {
+            "type": "string",
+            "minLength": 1
+          },
+          "repo": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "owner",
+          "repo"
+        ]
+      },
+      "request": {
+        "method": "GET",
+        "path": "/repos/{owner}/{repo}"
+      },
+      "response": {
+        "data": {
+          "repository": {
+            "$path": "$"
+          }
+        }
+      },
+      "primitive": {
+        "kind": "entity",
+        "items_path": "$",
+        "id": {
+          "$path": "id"
+        },
+        "title": {
+          "$path": "full_name"
+        },
+        "fields": {
+          "name": {
+            "$path": "name"
+          },
+          "entity_type": "repository",
+          "url": {
+            "$path": "html_url"
+          },
+          "summary": {
+            "$path": "description"
+          },
+          "labels": {
+            "$path": "topics"
+          }
+        }
+      }
+    },
+    {
+      "id": "users.get",
+      "summary": "Get one public GitHub user.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "username"
+        ]
+      },
+      "request": {
+        "method": "GET",
+        "path": "/users/{username}"
+      },
+      "response": {
+        "data": {
+          "user": {
+            "$path": "$"
+          }
+        }
+      },
+      "primitive": {
+        "kind": "entity",
+        "items_path": "$",
+        "id": {
+          "$path": "id"
+        },
+        "title": {
+          "$path": "login"
+        },
+        "fields": {
+          "name": {
+            "$path": "login"
+          },
+          "entity_type": "github_user",
+          "url": {
+            "$path": "html_url"
+          },
+          "summary": {
+            "$path": "bio"
+          }
+        }
+      }
+    }
+  ],
+  "auth": {
+    "env": "PERGAMON_GITHUB_TOKEN",
+    "in": "header",
+    "name": "Authorization",
+    "prefix": "Bearer ",
+    "required": false
+  },
+  "cache_ttl_seconds": 300
+}

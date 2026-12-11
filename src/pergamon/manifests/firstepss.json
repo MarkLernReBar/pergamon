@@ -1,0 +1,73 @@
+{
+  "id": "firstepss",
+  "name": "FIRST EPSS",
+  "description": "Read Exploit Prediction Scoring System scores for CVEs.",
+  "homepage": "https://www.first.org/epss",
+  "license": "FIRST EPSS terms",
+  "attribution": "FIRST.org",
+  "base_url": "https://api.first.org",
+  "allowed_hosts": [
+    "api.first.org"
+  ],
+  "capabilities": [
+    {
+      "id": "scores.get",
+      "summary": "Get EPSS scores for a CVE.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "cve": {
+            "type": "string",
+            "pattern": "^CVE-\\d{4}-\\d{4,}$"
+          }
+        },
+        "required": [
+          "cve"
+        ]
+      },
+      "request": {
+        "method": "GET",
+        "path": "/data/v1/epss",
+        "query": {
+          "cve": "{cve}"
+        }
+      },
+      "response": {
+        "data": {
+          "scores": {
+            "$path": "data"
+          },
+          "count": {
+            "$length": {
+              "$path": "data"
+            }
+          }
+        }
+      },
+      "primitive": {
+        "kind": "observation",
+        "items_path": "data",
+        "id": {
+          "$path": "cve"
+        },
+        "title": {
+          "$path": "cve"
+        },
+        "fields": {
+          "metric": "epss",
+          "value": {
+            "$path": "epss"
+          },
+          "observed_at": {
+            "$path": "date"
+          },
+          "dimensions": {
+            "percentile": {
+              "$path": "percentile"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

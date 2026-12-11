@@ -1,0 +1,138 @@
+{
+  "id": "openbrewerydb",
+  "name": "Open Brewery DB",
+  "description": "Search and retrieve breweries by name, city, state, and type.",
+  "homepage": "https://www.openbrewerydb.org",
+  "license": "Open Brewery DB terms; verify redistribution rights",
+  "attribution": "Open Brewery DB",
+  "base_url": "https://api.openbrewerydb.org/v1",
+  "allowed_hosts": [
+    "api.openbrewerydb.org"
+  ],
+  "capabilities": [
+    {
+      "id": "breweries.search",
+      "summary": "Search breweries by name.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 1
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 20
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          }
+        },
+        "required": [
+          "query"
+        ]
+      },
+      "request": {
+        "method": "GET",
+        "path": "/breweries/search",
+        "query": {
+          "query": "{query}",
+          "per_page": "{limit}",
+          "page": "{page}"
+        }
+      },
+      "response": {
+        "data": {
+          "breweries": {
+            "$path": "$"
+          },
+          "count": {
+            "$length": {
+              "$path": "$"
+            }
+          }
+        }
+      },
+      "primitive": {
+        "kind": "organization",
+        "items_path": "$",
+        "id": {
+          "$path": "id"
+        },
+        "title": {
+          "$path": "name"
+        },
+        "fields": {
+          "name": {
+            "$path": "name"
+          },
+          "description": {
+            "$path": "brewery_type"
+          },
+          "website": {
+            "$path": "website_url"
+          },
+          "location": {
+            "$path": "city"
+          }
+        }
+      }
+    },
+    {
+      "id": "breweries.get",
+      "summary": "Get one brewery by id.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "request": {
+        "method": "GET",
+        "path": "/breweries/{id}"
+      },
+      "response": {
+        "data": {
+          "brewery": {
+            "$path": "$"
+          }
+        }
+      },
+      "primitive": {
+        "kind": "organization",
+        "items_path": "$",
+        "id": {
+          "$path": "id"
+        },
+        "title": {
+          "$path": "name"
+        },
+        "fields": {
+          "name": {
+            "$path": "name"
+          },
+          "description": {
+            "$path": "brewery_type"
+          },
+          "website": {
+            "$path": "website_url"
+          },
+          "location": {
+            "$path": "city"
+          }
+        }
+      }
+    }
+  ],
+  "cache_ttl_seconds": 3600
+}

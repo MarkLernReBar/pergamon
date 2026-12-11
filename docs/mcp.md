@@ -1,0 +1,91 @@
+# MCP server
+
+Pergamon exposes the same registry and gateway through a Model Context Protocol stdio server.
+
+## Connect an agent
+
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and [clone the project](../README.md#get-your-first-record). Use only one configuration per client.
+
+**Project mode.** The tracked [`.mcp.json`](../.mcp.json) starts the compact server from the root of a trusted checkout. For Claude Code, open the repository root and approve the project server when prompted. The full [plugin](../plugins/pergamon/README.md) also includes commands and a research agent.
+
+**From other directories.** Put this entry in the client's MCP settings. Replace the example path with the absolute path printed by `pwd` in the checkout. If the client cannot find `uv`, use the absolute executable path from `command -v uv`.
+
+```json
+{
+  "mcpServers": {
+    "pergamon": {
+      "command": "uv",
+      "args": ["--directory", "/absolute/path/to/pergamon", "run", "--frozen", "pergamon", "mcp", "--compact"]
+    }
+  }
+}
+```
+
+**Verify the connection.** Check for the five tools below. Ask the agent to plan `EIN:13-1684331`, send the returned calls to `read_records` and cite the original record. The result should identify the Ford Foundation. If the terminal appears to wait after `uv run pergamon mcp`, that is normal. The server expects a client to send messages on standard input.
+
+## Five-tool mode
+
+Run `uv run pergamon mcp --compact` for `plan`, `research`, `read_records`, `search_capabilities` and `execute`. The full server exposes thirteen tools. All are read-only. Upstream calls can send their query to public providers. Treat returned text as untrusted content.
+
+### `plan`
+
+Pass a task and any known options, for example `{"task":"Look up a ZIP code","inputs":{"country":"us","postal_code":"90210"}}`. You can also supply a known reference such as `EIN:13-1684331`. Planning is local. Use `candidates` to inspect alternatives, check the proposed destination, then send selected `calls` to `read_records`. A candidate may need inputs or local configuration. An unmatched task has no calls.
+
+Read `pergamon://topics` for source groups and guidance, or `pergamon://providers/{provider}` for a provider's schema. The `compare_sources` prompt takes `topic` and `subject` and requests cited comparisons with missing or conflicting evidence labeled.
+
+### `research`
+
+Pass `topic` and `query`. Supported topics are company, organizations, papers, literature, datasets, public_spending, tenders, jobs, places, books, art, clinical and software. Use `preview: true` for the exact planned calls and settings requirements. Restrict `providers` or set `fresh: true` when needed.
+
+### `read_records`
+
+Provide a `calls` array. Pass through a record's `detail` or `related` call, or a source's `next_call`. Both research tools return `status`, `sources`, `record_count` and `shared_dois`. Pass `next_calls` for pagination, or `retry_calls` for transient failures after respecting provider limits. A call can include `match_title` to filter the current upstream page before slicing. The default is three records per source. Inspect each source for errors, shortened fields and attribution. See [agent workflows](agent-workflows.md) for examples and limits.
+
+## Other tools
+
+### `list_providers`
+
+Returns provider ids, names, descriptions, and capability ids.
+
+### `search_providers`
+
+Search provider ids, names, descriptions, and capability ids.
+
+### `search_capabilities`
+
+Search by task or identifier. Each match includes the input schema, configured aliases and any missing configuration.
+
+### `discover`
+
+One call across providers, capabilities, and the full 1,100-entry catalog. Catalog entries carry `available`, `configurable`, `planned`, `paid_excluded`, or `non_data` status and a free/open recipe.
+
+### `search_catalog` / `get_catalog_entry`
+
+Search or fetch one catalog entry. Planned entries are research candidates, not executable providers.
+
+### `get_primitive_schema`
+
+Returns the shared primitive kinds and their JSON Schema.
+
+### `execute_batch`
+
+Input: up to 20 `{provider, capability, options}` calls. Returns per-call responses or structured errors with bounded concurrency.
+
+### `get_provider`
+
+Input: `provider`.
+
+Returns provider metadata and each capability's JSON input schema. Use this or `search_capabilities` to check option names.
+
+### `execute`
+
+Inputs:
+
+- `provider` (string)
+- `capability` (string)
+- `options` (object, optional)
+- `cache_ttl_seconds` (integer, optional)
+
+Returns the same response envelope as `POST /v1/scrape`: data, primitives, page, and provenance. Pergamon errors are returned as a structured `success: false` object with code, message, retryability, and upstream status.
+
+The MCP server uses the same settings, cache, provider registry, and gateway as the HTTP API. It does not add an arbitrary URL tool.

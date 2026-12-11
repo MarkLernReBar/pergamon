@@ -1,0 +1,77 @@
+{
+  "id": "gutendex",
+  "name": "Gutendex (Project Gutenberg)",
+  "description": "Search Project Gutenberg public-domain books and download links.",
+  "homepage": "https://gutendex.com",
+  "license": "Project Gutenberg public-domain terms; verify per-book rights",
+  "attribution": "Project Gutenberg / Gutendex",
+  "base_url": "https://gutendex.com",
+  "allowed_hosts": [
+    "gutendex.com"
+  ],
+  "capabilities": [
+    {
+      "id": "books.search",
+      "summary": "Search Project Gutenberg books.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 1
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          }
+        },
+        "required": [
+          "query"
+        ]
+      },
+      "request": {
+        "method": "GET",
+        "path": "/books",
+        "query": {
+          "search": "{query}",
+          "page": "{page}"
+        }
+      },
+      "response": {
+        "data": {
+          "books": {
+            "$path": "results"
+          },
+          "count": {
+            "$path": "count"
+          }
+        },
+        "total_path": "count"
+      },
+      "primitive": {
+        "kind": "document",
+        "items_path": "results",
+        "id": {
+          "$path": "id"
+        },
+        "title": {
+          "$path": "title"
+        },
+        "fields": {
+          "document_type": "book",
+          "authors": {
+            "$map": {
+              "items": {
+                "$path": "authors"
+              },
+              "field": "name"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "cache_ttl_seconds": 86400,
+  "timeout_seconds": 60
+}

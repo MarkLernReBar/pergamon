@@ -1,0 +1,80 @@
+{
+  "id": "nws",
+  "name": "National Weather Service",
+  "description": "Read active U.S. weather alerts from api.weather.gov.",
+  "homepage": "https://www.weather.gov",
+  "license": "U.S. Government public data; NWS terms apply",
+  "attribution": "NOAA / National Weather Service",
+  "base_url": "https://api.weather.gov",
+  "allowed_hosts": [
+    "api.weather.gov"
+  ],
+  "capabilities": [
+    {
+      "id": "alerts.active",
+      "summary": "List active weather alerts by area or event.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "area": {
+            "type": "string",
+            "pattern": "^[A-Za-z]{2}$"
+          },
+          "event": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": []
+      },
+      "request": {
+        "method": "GET",
+        "path": "/alerts/active",
+        "query": {
+          "area": "{area}",
+          "event": "{event}"
+        }
+      },
+      "response": {
+        "data": {
+          "alerts": {
+            "$path": "features"
+          },
+          "count": {
+            "$length": {
+              "$path": "features"
+            }
+          }
+        }
+      },
+      "primitive": {
+        "kind": "event",
+        "items_path": "features",
+        "id": {
+          "$path": "properties.id"
+        },
+        "title": {
+          "$path": "properties.headline"
+        },
+        "fields": {
+          "name": {
+            "$path": "properties.event"
+          },
+          "start_at": {
+            "$path": "properties.onset"
+          },
+          "end_at": {
+            "$path": "properties.ends"
+          },
+          "location": {
+            "$path": "properties.areaDesc"
+          },
+          "organizer": {
+            "$path": "properties.senderName"
+          }
+        }
+      }
+    }
+  ],
+  "cache_ttl_seconds": 60
+}

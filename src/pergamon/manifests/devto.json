@@ -1,0 +1,147 @@
+{
+  "id": "devto",
+  "name": "DEV Community",
+  "description": "Read public DEV Community articles and comments.",
+  "homepage": "https://dev.to",
+  "license": "DEV Community terms; author content licenses vary",
+  "attribution": "DEV Community / Forem",
+  "base_url": "https://dev.to/api",
+  "allowed_hosts": [
+    "dev.to"
+  ],
+  "capabilities": [
+    {
+      "id": "articles.search",
+      "summary": "List public DEV articles.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "tag": {
+            "type": "string",
+            "minLength": 1
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          }
+        },
+        "required": []
+      },
+      "request": {
+        "method": "GET",
+        "path": "/articles",
+        "query": {
+          "per_page": "{limit}",
+          "page": "{page}",
+          "tag": "{tag}"
+        }
+      },
+      "response": {
+        "data": {
+          "articles": {
+            "$path": "$"
+          },
+          "count": {
+            "$length": {
+              "$path": "$"
+            }
+          }
+        }
+      },
+      "primitive": {
+        "kind": "discussion",
+        "items_path": "$",
+        "id": {
+          "$path": "id"
+        },
+        "title": {
+          "$path": "title"
+        },
+        "fields": {
+          "author": {
+            "$path": "user.name"
+          },
+          "url": {
+            "$path": "url"
+          },
+          "score": {
+            "$path": "positive_reactions_count"
+          },
+          "comment_count": {
+            "$path": "comments_count"
+          },
+          "published_at": {
+            "$path": "published_at"
+          },
+          "summary": {
+            "$path": "description"
+          }
+        }
+      }
+    },
+    {
+      "id": "articles.get",
+      "summary": "Get one DEV article by id.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "request": {
+        "method": "GET",
+        "path": "/articles/{id}"
+      },
+      "response": {
+        "data": {
+          "article": {
+            "$path": "$"
+          }
+        }
+      },
+      "primitive": {
+        "kind": "discussion",
+        "items_path": "$",
+        "id": {
+          "$path": "id"
+        },
+        "title": {
+          "$path": "title"
+        },
+        "fields": {
+          "author": {
+            "$path": "user.name"
+          },
+          "url": {
+            "$path": "url"
+          },
+          "score": {
+            "$path": "positive_reactions_count"
+          },
+          "comment_count": {
+            "$path": "comments_count"
+          },
+          "published_at": {
+            "$path": "published_at"
+          },
+          "summary": {
+            "$path": "description"
+          }
+        }
+      }
+    }
+  ]
+}

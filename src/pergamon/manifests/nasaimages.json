@@ -1,0 +1,90 @@
+{
+  "id": "nasaimages",
+  "name": "NASA Image and Video Library",
+  "description": "Search NASA mission images, video, and audio.",
+  "homepage": "https://images.nasa.gov",
+  "license": "NASA media usage guidelines; third-party content may differ",
+  "attribution": "NASA",
+  "base_url": "https://images-api.nasa.gov",
+  "allowed_hosts": [
+    "images-api.nasa.gov"
+  ],
+  "capabilities": [
+    {
+      "id": "media.search",
+      "summary": "Search NASA media assets.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 1
+          },
+          "media_type": {
+            "type": "string",
+            "enum": [
+              "image",
+              "video",
+              "audio"
+            ],
+            "default": "image"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          }
+        },
+        "required": [
+          "query"
+        ]
+      },
+      "request": {
+        "method": "GET",
+        "path": "/search",
+        "query": {
+          "q": "{query}",
+          "media_type": "{media_type}",
+          "page": "{page}"
+        }
+      },
+      "response": {
+        "data": {
+          "items": {
+            "$path": "collection.items"
+          },
+          "total": {
+            "$path": "collection.metadata.total_hits"
+          }
+        },
+        "total_path": "collection.metadata.total_hits"
+      },
+      "primitive": {
+        "kind": "document",
+        "items_path": "collection.items",
+        "id": {
+          "$path": "data.0.nasa_id"
+        },
+        "title": {
+          "$path": "data.0.title"
+        },
+        "fields": {
+          "document_type": {
+            "$path": "data.0.media_type"
+          },
+          "summary": {
+            "$path": "data.0.description"
+          },
+          "url": {
+            "$path": "href"
+          },
+          "published_at": {
+            "$path": "data.0.date_created"
+          }
+        }
+      }
+    }
+  ],
+  "cache_ttl_seconds": 86400,
+  "timeout_seconds": 30
+}

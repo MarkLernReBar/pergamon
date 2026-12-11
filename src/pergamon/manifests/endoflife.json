@@ -1,0 +1,67 @@
+{
+  "id": "endoflife",
+  "name": "endoflife.date",
+  "description": "Read product release and end-of-life schedules.",
+  "homepage": "https://endoflife.date",
+  "license": "endoflife.date data and API terms",
+  "attribution": "endoflife.date",
+  "base_url": "https://endoflife.date/api",
+  "allowed_hosts": [
+    "endoflife.date"
+  ],
+  "capabilities": [
+    {
+      "id": "products.get",
+      "summary": "Get release cycles for a product.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "product": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          }
+        },
+        "required": [
+          "product"
+        ]
+      },
+      "request": {
+        "method": "GET",
+        "path": "/{product}.json"
+      },
+      "response": {
+        "data": {
+          "releases": {
+            "$path": "$"
+          },
+          "count": {
+            "$length": {
+              "$path": "$"
+            }
+          }
+        }
+      },
+      "primitive": {
+        "kind": "entity",
+        "items_path": "$",
+        "id": {
+          "$path": "cycle"
+        },
+        "title": {
+          "$path": "cycle"
+        },
+        "fields": {
+          "name": {
+            "$path": "cycle"
+          },
+          "entity_type": "product_release",
+          "labels": {
+            "$list": {
+              "$path": "latest"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

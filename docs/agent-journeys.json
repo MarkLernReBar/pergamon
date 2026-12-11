@@ -1,0 +1,236 @@
+{
+  "started": "2026-12-11T22:56:51.405903+00:00",
+  "company": [
+    {
+      "provider": "gleif",
+      "id": "gleif:HWUPKR0MPOU8FGXBT394",
+      "title": "Apple Inc.",
+      "url": "https://api.gleif.org/api/v1/lei-records/HWUPKR0MPOU8FGXBT394",
+      "source_urls": [
+        "https://api.gleif.org/api/v1/lei-records?filter%5Bentity.legalName%5D=Apple+Inc.&page%5Bsize%5D=2&page%5Bnumber%5D=1"
+      ],
+      "records": 2
+    },
+    {
+      "provider": "wikidata",
+      "id": "wikidata:Q312",
+      "title": "Apple Inc.",
+      "url": "http://www.wikidata.org/entity/Q312",
+      "source_urls": [
+        "https://www.wikidata.org/w/api.php?action=wbsearchentities&continue=0&search=Apple+Inc.&language=en&format=json&limit=2"
+      ],
+      "records": 2
+    },
+    {
+      "provider": "usaspending",
+      "id": "usaspending:HC102808F2652",
+      "title": "Award HC102808F2652",
+      "url": "https://www.usaspending.gov/award/CONT_AWD_HC102808F2652_9700_GS35F0086T_4730",
+      "source_urls": [
+        "https://api.usaspending.gov/api/v2/search/spending_by_award/"
+      ],
+      "records": 2
+    }
+  ],
+  "papers": [
+    {
+      "provider": "crossref",
+      "id": "crossref:10.1038/nature12373",
+      "title": "Nanometre-scale thermometry in a living cell",
+      "url": "https://doi.org/10.1038/nature12373",
+      "source_urls": [
+        "https://api.crossref.org/works/10.1038%2Fnature12373"
+      ],
+      "records": 1
+    },
+    {
+      "provider": "pubmed",
+      "id": "pubmed:23903748",
+      "title": "Nanometre-scale thermometry in a living cell.",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/23903748/",
+      "source_urls": [
+        "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=10.1038%2Fnature12373&retmode=json&retmax=2&retstart=0",
+        "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pubmed&id=23903748&retmode=json"
+      ],
+      "records": 1
+    },
+    {
+      "provider": "europepmc",
+      "id": "europepmc:MED:23903748",
+      "title": "Nanometre-scale thermometry in a living cell.",
+      "url": "https://europepmc.org/article/MED/23903748",
+      "source_urls": [
+        "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=10.1038%2Fnature12373&format=json&resultType=core&pageSize=2&cursorMark=%2A"
+      ],
+      "records": 1
+    }
+  ],
+  "public_spending": [
+    {
+      "provider": "usaspending",
+      "id": "usaspending:NNG07HW20C",
+      "title": "Award NNG07HW20C",
+      "url": "https://www.usaspending.gov/award/CONT_AWD_NNG07HW20C_8000_-NONE-_-NONE-",
+      "source_urls": [
+        "https://api.usaspending.gov/api/v2/search/spending_by_award/"
+      ],
+      "records": 2
+    },
+    {
+      "provider": "federalregister",
+      "id": "federalregister:2026-16503",
+      "title": "Empowering Broadband Consumers Through Transparency",
+      "url": "https://www.federalregister.gov/documents/2026/08/13/2026-16503/empowering-broadband-consumers-through-transparency",
+      "source_urls": [
+        "https://www.federalregister.gov/api/v1/documents.json?conditions%5Bterm%5D=broadband&per_page=2&page=1&order=relevance"
+      ],
+      "records": 2
+    }
+  ],
+  "clinical": [
+    {
+      "provider": "clinicaltrials",
+      "id": "clinicaltrials:NCT03441815",
+      "title": "XC8 Safety, Tolerability and Pharmacokinetics in Healthy Volunteers",
+      "url": "https://clinicaltrials.gov/study/NCT03441815",
+      "source_urls": [
+        "https://clinicaltrials.gov/api/v2/studies?query.term=asthma&pageSize=2&countTotal=true"
+      ],
+      "records": 2
+    },
+    {
+      "provider": "pubmed",
+      "id": "pubmed:43171042",
+      "title": "Genetic and Clinical Spectrum of Inborn Errors of Immunity in the Pakistani Population: A Systematic Review.",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43171042/",
+      "source_urls": [
+        "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=asthma&retmode=json&retmax=2&retstart=0",
+        "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pubmed&id=43171042%2C43171003&retmode=json"
+      ],
+      "records": 2
+    }
+  ],
+  "software": [
+    {
+      "provider": "npmjs",
+      "id": "@smithy/eventstream-serde-node",
+      "title": "@smithy/eventstream-serde-node",
+      "url": "https://www.npmjs.com/package/@smithy/eventstream-serde-node",
+      "source_urls": [
+        "https://registry.npmjs.org/-/v1/search?text=serde&size=2&from=0"
+      ],
+      "records": 2
+    },
+    {
+      "provider": "crates",
+      "id": "serde",
+      "title": "serde",
+      "url": "https://serde.rs",
+      "source_urls": [
+        "https://crates.io/api/v1/crates?q=serde&per_page=2&page=1"
+      ],
+      "records": 2
+    },
+    {
+      "provider": "nuget",
+      "id": "Serde",
+      "title": "Serde",
+      "url": "https://commentout.com/serde-dn",
+      "source_urls": [
+        "https://azuresearch-usnc.nuget.org/query?q=serde&take=2&skip=0&prerelease=false"
+      ],
+      "records": 2
+    },
+    {
+      "provider": "maven",
+      "id": "io.axual.serde:axual-serde",
+      "title": "io.axual.serde:axual-serde",
+      "url": null,
+      "source_urls": [
+        "https://central.sonatype.com/solrsearch/select?q=serde&rows=2&wt=json"
+      ],
+      "records": 2
+    }
+  ],
+  "datasets": [
+    {
+      "provider": "harvarddataverse",
+      "id": "doi:10.7910/DVN/DUWBBU",
+      "title": "Climatic characterization of the sites in Argentina (Córdoba y Santiago del Estero)",
+      "url": "https://doi.org/10.7910/DVN/DUWBBU",
+      "source_urls": [
+        "https://dataverse.harvard.edu/api/search?q=climate&type=dataset&per_page=2&start=0"
+      ],
+      "records": 2
+    },
+    {
+      "provider": "zenodo",
+      "id": "zenodo:23077368",
+      "title": "Monthly water storage levels, Victoria",
+      "url": "https://zenodo.org/records/23077368",
+      "source_urls": [
+        "https://zenodo.org/api/records?q=climate&size=2&page=1"
+      ],
+      "records": 2
+    },
+    {
+      "provider": "datacite",
+      "id": "datacite:10.5281/zenodo.25107764",
+      "title": "climclusterpy",
+      "url": "https://zenodo.org/doi/10.5281/zenodo.25107764",
+      "source_urls": [
+        "https://api.datacite.org/dois?query=climate&page%5Bsize%5D=2&page%5Bnumber%5D=1"
+      ],
+      "records": 2
+    }
+  ],
+  "identity": {
+    "wikidata": "https://www.wikidata.org/wiki/Q312",
+    "lei": "HWUPKR0MPOU8FGXBT394",
+    "cik": "0000320193",
+    "document": "https://www.sec.gov/Archives/edgar/data/320193/000032019326000026/aapl-20260926.htm",
+    "filed_at": "2026-11-03T00:00:00Z",
+    "http": 200,
+    "distinct_filings": 4
+  },
+  "recipient": {
+    "legal_name": "MICROSOFT CORPORATION",
+    "award": "https://www.usaspending.gov/award/CONT_AWD_HC102822F0982_9700_HC102817D0001_9700",
+    "uei": "FMVPEWNJGLM1",
+    "registry": "https://api.gleif.org/api/v1/lei-records/INR2EJN1ERAN0W5ZP974"
+  },
+  "jobs": {
+    "board": "stripe",
+    "total": 731,
+    "raw_bytes": 1275880,
+    "first_three_bytes": 2262,
+    "detail": "https://stripe.com/jobs/search?gh_jid=8138044",
+    "job_id": "greenhouse:8138044",
+    "next_page_ids": [
+      "greenhouse:8215824",
+      "greenhouse:8077887",
+      "greenhouse:8441541"
+    ],
+    "mixed_batch": [
+      "ok",
+      "ok",
+      "error"
+    ]
+  },
+  "empty": "empty",
+  "compact_mcp": {
+    "tools": [
+      "plan",
+      "search_capabilities",
+      "execute",
+      "research",
+      "read_records"
+    ],
+    "resolved": "crossref:10.1093/hesc/9780198807506.003.0005",
+    "link": "https://doi.org/10.1093/hesc/9780198807506.003.0005",
+    "next_id": "crossref:10.1093/hesc/9780198807506.003.0007"
+  },
+  "cli_doi": "10.1038/nature12373",
+  "cli_error_exit": 1,
+  "finished": "2026-12-11T22:56:59.488652+00:00"
+}

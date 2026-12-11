@@ -1,0 +1,84 @@
+{
+  "id": "usgs",
+  "name": "USGS Earthquake Catalog",
+  "description": "Search the USGS earthquake catalog in GeoJSON format.",
+  "homepage": "https://earthquake.usgs.gov",
+  "license": "U.S. Government public data; USGS terms apply",
+  "attribution": "U.S. Geological Survey",
+  "base_url": "https://earthquake.usgs.gov",
+  "allowed_hosts": [
+    "earthquake.usgs.gov"
+  ],
+  "capabilities": [
+    {
+      "id": "earthquakes.search",
+      "summary": "Search earthquakes by time and magnitude.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "start_time": {
+            "type": "string",
+            "minLength": 4
+          },
+          "end_time": {
+            "type": "string",
+            "minLength": 4
+          },
+          "min_magnitude": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20
+          }
+        },
+        "required": []
+      },
+      "request": {
+        "method": "GET",
+        "path": "/fdsnws/event/1/query",
+        "query": {
+          "format": "geojson",
+          "starttime": "{start_time}",
+          "endtime": "{end_time}",
+          "minmagnitude": "{min_magnitude}",
+          "limit": "{limit}"
+        }
+      },
+      "response": {
+        "data": {
+          "earthquakes": {
+            "$path": "features"
+          },
+          "count": {
+            "$path": "metadata.count"
+          }
+        },
+        "total_path": "metadata.count"
+      },
+      "primitive": {
+        "kind": "event",
+        "items_path": "features",
+        "id": {
+          "$path": "id"
+        },
+        "title": {
+          "$path": "properties.title"
+        },
+        "fields": {
+          "name": {
+            "$path": "properties.place"
+          },
+          "location": {
+            "$path": "properties.place"
+          }
+        }
+      }
+    }
+  ],
+  "cache_ttl_seconds": 300
+}

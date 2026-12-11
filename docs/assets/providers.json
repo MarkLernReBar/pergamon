@@ -1,0 +1,3868 @@
+[
+  {
+    "id": "alphafold",
+    "name": "AlphaFold Protein Structure Database",
+    "category": "Science & health",
+    "website": "https://alphafold.ebi.ac.uk",
+    "license": "CC BY 4.0",
+    "credit": "AlphaFold DB / EMBL-EBI and Google DeepMind",
+    "operations": [
+      {
+        "id": "predictions.get",
+        "summary": "Get AlphaFold predictions by UniProt/model qualifier.",
+        "required": [
+          "qualifier"
+        ],
+        "optional": [],
+        "example": {
+          "qualifier": "P21359"
+        }
+      }
+    ]
+  },
+  {
+    "id": "arcgis",
+    "name": "ArcGIS public GIS layers",
+    "category": "Places & nature",
+    "website": "https://www.arcgis.com",
+    "license": "Dataset-specific licenses; ArcGIS terms apply",
+    "credit": "ArcGIS publisher",
+    "operations": [
+      {
+        "id": "layers.query",
+        "summary": "Query a public ArcGIS FeatureServer or MapServer layer.",
+        "required": [
+          "service_url"
+        ],
+        "optional": [
+          "layer_id",
+          "where",
+          "out_fields",
+          "limit",
+          "offset",
+          "return_geometry"
+        ],
+        "example": {
+          "service_url": "https://services9.arcgis.com/RHVPKKiFTONKtxq3/arcgis/rest/services/USA_Wildfires_v1/FeatureServer",
+          "layer_id": 0,
+          "limit": 2
+        }
+      },
+      {
+        "id": "catalog.search",
+        "summary": "Search ArcGIS Online public datasets.",
+        "required": [
+          "query"
+        ],
+        "optional": [
+          "limit",
+          "start"
+        ],
+        "example": {
+          "query": "wildfire",
+          "limit": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "artic",
+    "name": "Art Institute of Chicago",
+    "category": "Culture",
+    "website": "https://api.artic.edu/docs/",
+    "license": "CC0 1.0 for collection data; artwork descriptions CC BY 4.0",
+    "credit": "Art Institute of Chicago",
+    "operations": [
+      {
+        "id": "artworks.search",
+        "summary": "Search Art Institute of Chicago artworks by free text.",
+        "required": [
+          "query"
+        ],
+        "optional": [
+          "limit",
+          "page"
+        ],
+        "example": {
+          "query": "monet water lilies",
+          "limit": 2
+        }
+      },
+      {
+        "id": "artworks.get",
+        "summary": "Read one Art Institute of Chicago artwork by numeric id.",
+        "required": [
+          "artwork_id"
+        ],
+        "optional": [],
+        "example": {
+          "artwork_id": 16568
+        }
+      }
+    ]
+  },
+  {
+    "id": "arxiv",
+    "name": "arXiv",
+    "category": "Research",
+    "website": "https://arxiv.org",
+    "license": "CC0 metadata; full-text licenses vary",
+    "credit": "arXiv",
+    "operations": [
+      {
+        "id": "papers.search",
+        "summary": "Search arXiv papers through the public Atom API.",
+        "required": [
+          "query"
+        ],
+        "optional": [
+          "limit",
+          "start",
+          "sort_by",
+          "sort_order"
+        ],
+        "example": {
+          "query": "all:electron",
+          "limit": 2
+        }
+      },
+      {
+        "id": "papers.get",
+        "summary": "Get one arXiv paper by identifier.",
+        "required": [
+          "id"
+        ],
+        "optional": [],
+        "example": {
+          "id": "cond-mat/0011267"
+        }
+      }
+    ]
+  },
+  {
+    "id": "ashby",
+    "name": "Ashby job boards",
+    "category": "Jobs",
+    "website": "https://www.ashbyhq.com",
+    "license": "Public job-board data; employer content terms apply",
+    "credit": "Ashby / hiring employer",
+    "operations": [
+      {
+        "id": "board.get",
+        "summary": "Get all public jobs for an Ashby board.",
+        "required": [
+          "board_name"
+        ],
+        "optional": [],
+        "example": {
+          "board_name": "ashby"
+        }
+      }
+    ]
+  },
+  {
+    "id": "bamboohr",
+    "name": "BambooHR job boards",
+    "category": "Jobs",
+    "website": "https://www.bamboohr.com",
+    "license": "Public job-board data; employer content terms apply",
+    "credit": "BambooHR / hiring employer",
+    "operations": [
+      {
+        "id": "jobs.list",
+        "summary": "List jobs on a BambooHR board.",
+        "required": [
+          "company"
+        ],
+        "optional": [],
+        "example": {
+          "company": "zendesk"
+        }
+      },
+      {
+        "id": "jobs.get",
+        "summary": "Get one BambooHR job by id.",
+        "required": [
+          "company",
+          "id"
+        ],
+        "optional": [],
+        "example": {
+          "company": "zendesk",
+          "id": "15"
+        }
+      }
+    ]
+  },
+  {
+    "id": "breezy",
+    "name": "Breezy HR job boards",
+    "category": "Jobs",
+    "website": "https://breezy.hr",
+    "license": "Public job-board data; employer content terms apply",
+    "credit": "Breezy HR / hiring employer",
+    "operations": [
+      {
+        "id": "jobs.list",
+        "summary": "List jobs on a Breezy HR board.",
+        "required": [
+          "company"
+        ],
+        "optional": [],
+        "example": {
+          "company": "matroid"
+        }
+      }
+    ]
+  },
+  {
+    "id": "brreg-enhetsregisteret",
+    "name": "Brønnøysund Register Centre (Norway)",
+    "category": "Business",
+    "website": "https://www.brreg.no",
+    "license": "Norwegian Licence for Open Government Data (NLOD)",
+    "credit": "Brønnøysund Register Centre (Brønnøysundregistrene)",
+    "operations": [
+      {
+        "id": "companies.search",
+        "summary": "Search Norwegian registered entities by name.",
+        "required": [
+          "name"
+        ],
+        "optional": [
+          "limit",
+          "page"
+        ],
+        "example": {
+          "name": "equinor",
+          "limit": 3,
+          "page": 0
+        }
+      },
+      {
+        "id": "companies.get",
+        "summary": "Get one Norwegian entity by 9-digit organisasjonsnummer.",
+        "required": [
+          "organisation_number"
+        ],
+        "optional": [],
+        "example": {
+          "organisation_number": "923609016"
+        }
+      }
+    ]
+  },
+  {
+    "id": "cfpb-complaints",
+    "name": "CFPB Consumer Complaint Database",
+    "category": "Finance",
+    "website": "https://www.consumerfinance.gov/data-research/consumer-complaints/",
+    "license": "CC0 public domain (CFPB Consumer Complaint Database); no complaint narratives are returned",
+    "credit": "Consumer Financial Protection Bureau",
+    "operations": [
+      {
+        "id": "complaints.search",
+        "summary": "Search complaint metadata by company, product, state, and date range.",
+        "required": [
+          "received_from",
+          "received_to"
+        ],
+        "optional": [
+          "company",
+          "product",
+          "state",
+          "sort",
+          "size",
+          "offset"
+        ],
+        "example": {
+          "company": "FIFTH THIRD FINANCIAL CORPORATION",
+          "product": "Mortgage",
+          "received_from": "2024-01-01",
+          "received_to": "2024-01-31",
+          "size": 2
+        }
+      },
+      {
+        "id": "complaints.aggregate",
+        "summary": "Count complaints by product, company, issue, state, or response.",
+        "required": [
+          "dimension",
+          "received_from",
+          "received_to"
+        ],
+        "optional": [
+          "company",
+          "product",
+          "state"
+        ],
+        "example": {
+          "dimension": "product",
+          "company": "FIFTH THIRD FINANCIAL CORPORATION",
+          "received_from": "2024-01-01",
+          "received_to": "2024-03-31"
+        }
+      }
+    ]
+  },
+  {
+    "id": "chembl",
+    "name": "ChEMBL",
+    "category": "Science & health",
+    "website": "https://www.ebi.ac.uk/chembl",
+    "license": "CC BY-SA 3.0",
+    "credit": "ChEMBL / EMBL-EBI",
+    "operations": [
+      {
+        "id": "molecules.search",
+        "summary": "Search ChEMBL molecules.",
+        "required": [
+          "query"
+        ],
+        "optional": [
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "query": "aspirin",
+          "limit": 2
+        }
+      },
+      {
+        "id": "molecules.get",
+        "summary": "Get one ChEMBL molecule by ChEMBL id.",
+        "required": [
+          "chembl_id"
+        ],
+        "optional": [],
+        "example": {
+          "chembl_id": "CHEMBL6329"
+        }
+      }
+    ]
+  },
+  {
+    "id": "cisa",
+    "name": "CISA Known Exploited Vulnerabilities",
+    "category": "Technology",
+    "website": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+    "license": "U.S. Government public data; CISA terms apply",
+    "credit": "Cybersecurity and Infrastructure Security Agency",
+    "operations": [
+      {
+        "id": "kev.list",
+        "summary": "List known exploited vulnerabilities.",
+        "required": [],
+        "optional": [],
+        "example": {}
+      }
+    ]
+  },
+  {
+    "id": "ckan",
+    "name": "CKAN open-data portals",
+    "category": "Web & data",
+    "website": "https://ckan.org",
+    "license": "Dataset-specific licenses; CKAN portal terms apply",
+    "credit": "CKAN portal publisher",
+    "operations": [
+      {
+        "id": "packages.search",
+        "summary": "Search a CKAN package catalog.",
+        "required": [
+          "site"
+        ],
+        "optional": [
+          "query",
+          "rows",
+          "start"
+        ],
+        "example": {
+          "site": "sanjose",
+          "query": "permits",
+          "rows": 2
+        }
+      },
+      {
+        "id": "packages.get",
+        "summary": "Get one CKAN package by id or name.",
+        "required": [
+          "site",
+          "id"
+        ],
+        "optional": [],
+        "example": {
+          "site": "sanjose",
+          "id": "fd9ceb0c-75e0-402e-9fe3-3f6e04f2c23f"
+        }
+      },
+      {
+        "id": "datastore.search",
+        "summary": "Query a CKAN DataStore resource.",
+        "required": [
+          "site",
+          "resource_id"
+        ],
+        "optional": [
+          "query",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "site": "sanjose",
+          "resource_id": "761b7ae8-3be1-4ad6-923d-c7af6404a904",
+          "limit": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "clevelandart",
+    "name": "Cleveland Museum of Art",
+    "category": "Culture",
+    "website": "https://openaccess-api.clevelandart.org/",
+    "license": "CC0 1.0 dataset; per-record share_license_status marks image rights",
+    "credit": "Cleveland Museum of Art",
+    "operations": [
+      {
+        "id": "artworks.search",
+        "summary": "Search Cleveland Museum of Art artworks by free text.",
+        "required": [
+          "query"
+        ],
+        "optional": [
+          "limit",
+          "page"
+        ],
+        "example": {
+          "query": "monet",
+          "limit": 2
+        }
+      },
+      {
+        "id": "artworks.get",
+        "summary": "Read one Cleveland artwork by numeric id or accession number.",
+        "required": [
+          "artwork_id"
+        ],
+        "optional": [],
+        "example": {
+          "artwork_id": "1958.39"
+        }
+      }
+    ]
+  },
+  {
+    "id": "clinicaltrials",
+    "name": "ClinicalTrials.gov",
+    "category": "Science & health",
+    "website": "https://clinicaltrials.gov",
+    "license": "U.S. Government public registry; terms apply",
+    "credit": "ClinicalTrials.gov / U.S. National Library of Medicine",
+    "operations": [
+      {
+        "id": "studies.search",
+        "summary": "Search studies with token pagination.",
+        "required": [
+          "query"
+        ],
+        "optional": [
+          "limit",
+          "page_token"
+        ],
+        "example": {
+          "query": "asthma",
+          "limit": 2
+        }
+      },
+      {
+        "id": "studies.get",
+        "summary": "Get one full study record by NCT id.",
+        "required": [
+          "nct_id"
+        ],
+        "optional": [],
+        "example": {
+          "nct_id": "NCT03441815"
+        }
+      }
+    ]
+  },
+  {
+    "id": "courtlistener",
+    "name": "CourtListener",
+    "category": "Government",
+    "website": "https://www.courtlistener.com",
+    "license": "CourtListener terms; court records are public",
+    "credit": "Free Law Project / CourtListener",
+    "setting": "PERGAMON_COURTLISTENER_TOKEN",
+    "operations": [
+      {
+        "id": "opinions.search",
+        "summary": "Search court opinions.",
+        "required": [
+          "query"
+        ],
+        "optional": [
+          "page"
+        ],
+        "example": {
+          "query": "privacy"
+        }
+      }
+    ]
+  },
+  {
+    "id": "crates",
+    "name": "crates.io",
+    "category": "Technology",
+    "website": "https://crates.io",
+    "license": "crates.io terms; crate licenses vary",
+    "credit": "crates.io",
+    "operations": [
+      {
+        "id": "crates.search",
+        "summary": "Search Rust crates.",
+        "required": [
+          "query"
+        ],
+        "optional": [
+          "limit",
+          "page"
+        ],
+        "example": {
+          "query": "serde",
+          "limit": 2
+        }
+      },
+      {
+        "id": "crates.get",
+        "summary": "Get one Rust crate by name.",
+        "required": [
+          "crate"
+        ],
+        "optional": [],
+        "example": {
+          "crate": "serde"
+        }
+      }
+    ]
+  },
+  {
+    "id": "crossref",
+    "name": "Crossref",
+    "category": "Research",
+    "website": "https://www.crossref.org",
+    "license": "CC0 metadata; individual content licenses vary",
+    "credit": "Crossref",
+    "operations": [
+      {
+        "id": "works.search",
+        "summary": "Search Crossref works by free text with offset pagination.",
+        "required": [
+          "query"
+        ],
+        "optional": [
+          "limit",
+          "offset",
+          "filter",
+          "sort",
+          "order"
+        ],
+        "example": {
+          "query": "retrieval augmented generation",
+          "limit": 2
+        }
+      },
+      {
+        "id": "works.get",
+        "summary": "Retrieve one Crossref work by DOI.",
+        "required": [
+          "doi"
+        ],
+        "optional": [],
+        "example": {
+          "doi": "10.1038/nature12373"
+        }
+      },
+      {
+        "id": "journals.get",
+        "summary": "Retrieve journal metadata and DOI counts by ISSN.",
+        "required": [
+          "issn"
+        ],
+        "optional": [],
+        "example": {
+          "issn": "0028-0836"
+        }
+      }
+    ]
+  },
+  {
+    "id": "datacite",
+    "name": "DataCite",
+    "category": "Research",
+    "website": "https://datacite.org",
+    "license": "DataCite terms; DOI metadata is generally factual",
+    "credit": "DataCite",
+    "operations": [
+      {
+        "id": "dois.search",
+        "summary": "Search DataCite DOIs.",
+        "required": [
+          "query"
+        ],
+        "optional": [
+          "page_size",
+          "page"
+        ],
+        "example": {
+          "query": "climate",
+          "page_size": 2
+        }
+      },
+      {
+        "id": "dois.get",
+        "summary": "Get one DataCite DOI record.",
+        "required": [
+          "doi"
+        ],
+        "optional": [],
+        "example": {
+          "doi": "10.5281/zenodo.25107763"
+        }
+      }
+    ]
+  },
+  {
+    "id": "datamuse",
+    "name": "Datamuse",
+    "category": "Culture",
+    "website": "https://www.datamuse.com/api/",
+    "license": "Datamuse API terms",
+    "credit": "Datamuse",
+    "operations": [
+      {
+        "id": "words.meanings",
+        "summary": "Find words with a similar meaning.",
+        "required": [
+          "word"
+        ],
+        "optional": [
+          "limit"
+        ],
+        "example": {
+          "word": "ocean",
+          "limit": 2
+        }
+      },
+      {
+        "id": "words.rhymes",
+        "summary": "Find rhyming words.",
+        "required": [
+          "word"
+        ],
+        "optional": [
+          "limit"
+        ],
+        "example": {
+          "word": "ocean",
+          "limit": 2
+        }
+      },
+      {
+        "id": "words.suggestions",
+        "summary": "Autocomplete a word prefix.",
+        "required": [
+          "prefix"
+        ],
+        "optional": [
+          "limit"
+        ],
+        "example": {
+          "prefix": "oce",
+          "limit": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "devto",
+    "name": "DEV Community",
+    "category": "Web & data",
+    "website": "https://dev.to",
+    "license": "DEV Community terms; author content licenses vary",
+    "credit": "DEV Community / Forem",
+    "operations": [
+      {
+        "id": "articles.search",
+        "summary": "List public DEV articles.",
+        "required": [],
+        "optional": [
+          "tag",
+          "limit",
+          "page"
+        ],
+        "example": {
+          "tag": "python",
+          "limit": 2
+        }
+      },
+      {
+        "id": "articles.get",
+        "summary": "Get one DEV article by id.",
+        "required": [
+          "id"
+        ],
+        "optional": [],
+        "example": {
+          "id": 5242159
+        }
+      }
+    ]
+  },
+  {
+    "id": "doaj",
+    "name": "DOAJ",
+    "category": "Research",
+    "website": "https://doaj.org",
+    "license": "Article metadata CC0 1.0; DOAJ site content CC BY-SA 4.0",
+    "credit": "Directory of Open Access Journals",
+    "operations": [
+      {
+        "id": "articles.search",
+        "summary": "Keyword search over DOAJ articles with page-based paging.",
+        "required": [
+          "query"
+        ],
+        "optional": [
+          "limit",
+          "page"
+        ],
+        "example": {
+          "query": "graph neural networks",
+          "limit": 2
+        }
+      },
+      {
+        "id": "articles.get",
+        "summary": "Fetch one DOAJ article by its 32-character id.",
+        "required": [
+          "id"
+        ],
+        "optional": [],
+        "example": {
+          "id": "000c69c573c74bd7b773ebe21f4a01eb"
+        }
+      }
+    ]
+  },
+  {
+    "id": "dockerhub",
+    "name": "Docker Hub",
+    "category": "Technology",
+    "website": "https://hub.docker.com",
+    "license": "Docker Hub terms; image licenses vary",
+    "credit": "Docker Hub",
+    "operations": [
+      {
+        "id": "repositories.search",
+        "summary": "Search Docker Hub repositories.",
+        "required": [
+          "query"
+        ],
+        "optional": [
+          "limit",
+          "page"
+        ],
+        "example": {
+          "query": "nginx",
+          "limit": 2
+        }
+      },
+      {
+        "id": "tags.list",
+        "summary": "List tags for a Docker Hub repository.",
+        "required": [
+          "namespace",
+          "repository"
+        ],
+        "optional": [
+          "limit"
+        ],
+        "example": {
+          "namespace": "library",
+          "repository": "nginx",
+          "limit": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "endoflife",
+    "name": "endoflife.date",
+    "category": "Technology",
+    "website": "https://endoflife.date",
+    "license": "endoflife.date data and API terms",
+    "credit": "endoflife.date",
+    "operations": [
+      {
+        "id": "products.get",
+        "summary": "Get release cycles for a product.",
+        "required": [
+          "product"
+        ],
+        "optional": [],
+        "example": {
+          "product": "python"
+        }
+      }
+    ]
+  },
+  {
+    "id": "europepmc",
+    "name": "Europe PMC",
+    "category": "Research",
+    "website": "https://europepmc.org",
+    "license": "Europe PMC terms; article licenses vary",
+    "credit": "Europe PMC / EMBL-EBI",
+    "operations": [
+      {
+        "id": "articles.search",
+        "summary": "Search Europe PMC with cursor pagination.",
+        "required": [
+          "query"
+        ],
+        "optional": [
+          "limit",
+          "cursor"
+        ],
+        "example": {
+          "query": "asthma",
+          "limit": 2
+        }
+      },
+      {
+        "id": "articles.get",
+        "summary": "Get one Europe PMC record by source and external id.",
+        "required": [
+          "id"
+        ],
+        "optional": [
+          "source"
+        ],
+        "example": {
+          "source": "MED",
+          "id": "23903748"
+        }
+      }
+    ]
+  },
+  {
+    "id": "fdic-banks",
+    "name": "FDIC BankFind Suite",
+    "category": "Finance",
+    "website": "https://banks.data.fdic.gov",
+    "license": "FDIC public data via the BankFind Suite API; no registration or key required",
+    "credit": "Federal Deposit Insurance Corporation (FDIC)",
+    "operations": [
+      {
+        "id": "institutions.search",
+        "summary": "Find FDIC-insured institutions by name, state, and active status.",
+        "required": [],
+        "optional": [
+          "name",
+          "state",
+          "active",
+          "sort_by",
+          "sort_order",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "name": "First Citizens",
+          "state": "NC",
+          "limit": 2
+        }
+      },
+      {
+        "id": "institutions.get",
+        "summary": "Get one institution by FDIC certificate number.",
+        "required": [
+          "cert"
+        ],
+        "optional": [],
+        "example": {
+          "cert": 3510
+        }
+      },
+      {
+        "id": "financials.get",
+        "summary": "Get reported balance-sheet items for a certificate and report date.",
+        "required": [
+          "cert",
+          "report_date"
+        ],
+        "optional": [],
+        "example": {
+          "cert": 3510,
+          "report_date": "2024-03-31"
+        }
+      },
+      {
+        "id": "locations.search",
+        "summary": "List branch offices reported for a certificate number.",
+        "required": [
+          "cert"
+        ],
+        "optional": [
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "cert": 3510,
+          "limit": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "federalregister",
+    "name": "Federal Register",
+    "category": "Government",
+    "website": "https://www.federalregister.gov",
+    "license": "U.S. Government public data; Federal Register terms apply",
+    "credit": "Office of the Federal Register / NARA",
+    "operations": [
+      {
+        "id": "documents.search",
+        "summary": "Search Federal Register documents.",
+        "required": [
+          "query"
+        ],
+        "optional": [
+          "limit",
+          "page",
+          "order",
+          "published_after",
+          "published_before"
+        ],
+        "example": {
+          "query": "broadband",
+          "limit": 2
+        }
+      },
+      {
+        "id": "documents.get",
+        "summary": "Get one Federal Register document by document number.",
+        "required": [
+          "document_number"
+        ],
+        "optional": [],
+        "example": {
+          "document_number": "2026-16503"
+        }
+      },
+      {
+        "id": "agencies.list",
+        "summary": "List Federal Register agencies.",
+        "required": [],
+        "optional": [],
+        "example": {}
+      }
+    ]
+  },
+  {
+    "id": "firstepss",
+    "name": "FIRST EPSS",
+    "category": "Technology",
+    "website": "https://www.first.org/epss",
+    "license": "FIRST EPSS terms",
+    "credit": "FIRST.org",
+    "operations": [
+      {
+        "id": "scores.get",
+        "summary": "Get EPSS scores for a CVE.",
+        "required": [
+          "cve"
+        ],
+        "optional": [],
+        "example": {
+          "cve": "CVE-2021-44228"
+        }
+      }
+    ]
+  },
+  {
+    "id": "frankfurter",
+    "name": "Frankfurter exchange rates",
+    "category": "Finance",
+    "website": "https://frankfurter.dev",
+    "license": "Frankfurter is open source (MIT); rates come from official central-bank sources published on frankfurter.dev/providers",
+    "credit": "Frankfurter (frankfurter.dev); ECB and other official sources",
+    "operations": [
+      {
+        "id": "rates.range",
+        "summary": "Daily reference rates for a bounded date range and currency set.",
+        "required": [
+          "start_date",
+          "end_date"
+        ],
+        "optional": [
+          "base",
+          "symbols"
+        ],
+        "example": {
+          "start_date": "2024-01-02",
+          "end_date": "2024-01-05",
+          "symbols": [
+            "EUR",
+            "GBP"
+          ]
+        }
+      },
+      {
+        "id": "rates.latest",
+        "summary": "Latest published reference rates for a base currency.",
+        "required": [],
+        "optional": [
+          "base",
+          "symbols"
+        ],
+        "example": {
+          "symbols": [
+            "EUR",
+            "JPY"
+          ]
+        }
+      },
+      {
+        "id": "currencies.list",
+        "summary": "List currencies supported by Frankfurter.",
+        "required": [],
+        "optional": [],
+        "example": {}
+      }
+    ]
+  },
+  {
+    "id": "dictionaryapi",
+    "name": "Free Dictionary API",
+    "category": "Culture",
+    "website": "https://dictionaryapi.dev",
+    "license": "Dictionary API terms; source dictionary rights vary",
+    "credit": "Free Dictionary API",
+    "operations": [
+      {
+        "id": "entries.get",
+        "summary": "Get dictionary entries for an English word.",
+        "required": [
+          "word"
+        ],
+        "optional": [],
+        "example": {
+          "word": "hello"
+        }
+      }
+    ]
+  },
+  {
+    "id": "gbif",
+    "name": "GBIF",
+    "category": "Science & health",
+    "website": "https://www.gbif.org",
+    "license": "GBIF terms; dataset licenses vary",
+    "credit": "Global Biodiversity Information Facility",
+    "operations": [
+      {
+        "id": "species.search",
+        "summary": "Search GBIF species by name.",
+        "required": [
+          "query"
+        ],
+        "optional": [
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "query": "Quercus",
+          "limit": 2
+        }
+      },
+      {
+        "id": "species.get",
+        "summary": "Get one GBIF species by key.",
+        "required": [
+          "key"
+        ],
+        "optional": [],
+        "example": {
+          "key": 335094696
+        }
+      },
+      {
+        "id": "occurrences.search",
+        "summary": "Search GBIF occurrence records.",
+        "required": [],
+        "optional": [
+          "taxon_key",
+          "country",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "taxon_key": 2435099,
+          "limit": 2
+        }
+      },
+      {
+        "id": "occurrences.get",
+        "summary": "Get one GBIF occurrence by key.",
+        "required": [
+          "key"
+        ],
+        "optional": [],
+        "example": {
+          "key": 5938145577
+        }
+      }
+    ]
+  },
+  {
+    "id": "github",
+    "name": "GitHub",
+    "category": "Technology",
+    "website": "https://github.com",
+    "license": "GitHub terms; repository licenses vary",
+    "credit": "GitHub",
+    "operations": [
+      {
+        "id": "repos.get",
+        "summary": "Get one public repository.",
+        "required": [
+          "owner",
+          "repo"
+        ],
+        "optional": [],
+        "example": {
+          "owner": "python",
+          "repo": "cpython"
+        }
+      },
+      {
+        "id": "users.get",
+        "summary": "Get one public GitHub user.",
+        "required": [
+          "username"
+        ],
+        "optional": [],
+        "example": {
+          "username": "torvalds"
+        }
+      }
+    ]
+  },
+  {
+    "id": "gleif",
+    "name": "GLEIF Legal Entities",
+    "category": "Business",
+    "website": "https://www.gleif.org",
+    "license": "GLEIF terms; LEI data is public",
+    "credit": "Global Legal Entity Identifier Foundation",
+    "operations": [
+      {
+        "id": "lei-records.search",
+        "summary": "Search LEI records by legal name or full text.",
+        "required": [
+          "query"
+        ],
+        "optional": [
+          "field",
+          "limit",
+          "page"
+        ],
+        "example": {
+          "query": "Apple",
+          "limit": 2
+        }
+      },
+      {
+        "id": "lei-records.get",
+        "summary": "Get one LEI record by 20-character LEI.",
+        "required": [
+          "lei"
+        ],
+        "optional": [],
+        "example": {
+          "lei": "254900YFHJQF7IGH6V15"
+        }
+      }
+    ]
+  },
+  {
+    "id": "greenhouse",
+    "name": "Greenhouse job boards",
+    "category": "Jobs",
+    "website": "https://www.greenhouse.com",
+    "license": "Public job-board data; employer content terms apply",
+    "credit": "Greenhouse / hiring employer",
+    "operations": [
+      {
+        "id": "jobs.list",
+        "summary": "List all jobs on a Greenhouse board.",
+        "required": [
+          "board_token"
+        ],
+        "optional": [
+          "include_content"
+        ],
+        "example": {
+          "board_token": "stripe"
+        }
+      },
+      {
+        "id": "jobs.get",
+        "summary": "Get one Greenhouse job by board token and job id.",
+        "required": [
+          "board_token",
+          "job_id"
+        ],
+        "optional": [
+          "include_content"
+        ],
+        "example": {
+          "board_token": "stripe",
+          "job_id": 8138044
+        }
+      }
+    ]
+  },
+  {
+    "id": "gutendex",
+    "name": "Gutendex (Project Gutenberg)",
+    "category": "Culture",
+    "website": "https://gutendex.com",
+    "license": "Project Gutenberg public-domain terms; verify per-book rights",
+    "credit": "Project Gutenberg / Gutendex",
+    "operations": [
+      {
+        "id": "books.search",
+        "summary": "Search Project Gutenberg books.",
+        "required": [
+          "query"
+        ],
+        "optional": [
+          "page"
+        ],
+        "example": {
+          "query": "dickens"
+        }
+      }
+    ]
+  },
+  {
+    "id": "hackernews",
+    "name": "Hacker News",
+    "category": "Web & data",
+    "website": "https://news.ycombinator.com",
+    "license": "Public API access; content rights remain with authors",
+    "credit": "Hacker News / Y Combinator",
+    "operations": [
+      {
+        "id": "feed.list",
+        "summary": "List and hydrate stories from a public HN feed.",
+        "required": [],
+        "optional": [
+          "feed",
+          "limit"
+        ],
+        "example": {
+          "feed": "top",
+          "limit": 2
+        }
+      },
+      {
+        "id": "items.get",
+        "summary": "Get one HN item by id.",
+        "required": [
+          "id"
+        ],
+        "optional": [],
+        "example": {
+          "id": 50857431
+        }
+      },
+      {
+        "id": "users.get",
+        "summary": "Get one public HN user by username.",
+        "required": [
+          "username"
+        ],
+        "optional": [],
+        "example": {
+          "username": "sfkgtbor"
+        }
+      },
+      {
+        "id": "search",
+        "summary": "Search HN stories and comments through Algolia.",
+        "required": [
+          "query"
+        ],
+        "optional": [
+          "tags",
+          "limit",
+          "page",
+          "min_points"
+        ],
+        "example": {
+          "query": "python",
+          "limit": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "hal",
+    "name": "HAL Open Archive",
+    "category": "Research",
+    "website": "https://hal.science",
+    "license": "HAL metadata CC0 1.0; deposit full text keeps its own licence",
+    "credit": "HAL (CCSD)",
+    "operations": [
+      {
+        "id": "publications.search",
+        "summary": "Keyword search over HAL deposits with page-based paging.",
+        "required": [
+          "query"
+        ],
+        "optional": [
+          "limit",
+          "page",
+          "sort"
+        ],
+        "example": {
+          "query": "graph neural networks",
+          "limit": 2
+        }
+      },
+      {
+        "id": "publications.get",
+        "summary": "Fetch one HAL record by docid.",
+        "required": [
+          "id"
+        ],
+        "optional": [],
+        "example": {
+          "id": "4642650"
+        }
+      }
+    ]
+  },
+  {
+    "id": "harvarddataverse",
+    "name": "Harvard Dataverse",
+    "category": "Research",
+    "website": "https://dataverse.harvard.edu",
+    "license": "Dataverse terms; dataset licenses vary",
+    "credit": "Harvard Dataverse",
+    "operations": [
+      {
+        "id": "datasets.search",
+        "summary": "Search Harvard Dataverse datasets.",
+        "required": [
+          "query"
+        ],
+        "optional": [
+          "limit",
+          "start"
+        ],
+        "example": {
+          "query": "climate",
+          "limit": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "huggingface",
+    "name": "Hugging Face Hub",
+    "category": "Technology",
+    "website": "https://huggingface.co",
+    "license": "Hub terms apply. Check the repository license and gating before reuse.",
+    "credit": "Hugging Face Hub and repository authors",
+    "operations": [
+      {
+        "id": "models.search",
+        "summary": "Search AI models and pretrained model repositories on Hugging Face.",
+        "required": [
+          "query"
+        ],
+        "optional": [
+          "limit"
+        ],
+        "example": {
+          "query": "whisper",
+          "limit": 2
+        }
+      },
+      {
+        "id": "datasets.search",
+        "summary": "Search machine learning datasets on Hugging Face.",
+        "required": [
+          "query"
+        ],
+        "optional": [
+          "limit"
+        ],
+        "example": {
+          "query": "whisper",
+          "limit": 2
+        }
+      },
+      {
+        "id": "spaces.search",
+        "summary": "Search Spaces with interactive ML demos on Hugging Face.",
+        "required": [
+          "query"
+        ],
+        "optional": [
+          "limit"
+        ],
+        "example": {
+          "query": "whisper",
+          "limit": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "inaturalist",
+    "name": "iNaturalist",
+    "category": "Science & health",
+    "website": "https://www.inaturalist.org",
+    "license": "iNaturalist terms; observation and media licenses vary",
+    "credit": "iNaturalist",
+    "operations": [
+      {
+        "id": "taxa.search",
+        "summary": "Search taxa by scientific or common name.",
+        "required": [
+          "query"
+        ],
+        "optional": [
+          "limit"
+        ],
+        "example": {
+          "query": "Quercus",
+          "limit": 2
+        }
+      },
+      {
+        "id": "observations.search",
+        "summary": "Search wildlife observations by taxon.",
+        "required": [
+          "taxon_id"
+        ],
+        "optional": [
+          "limit"
+        ],
+        "example": {
+          "taxon_id": 47851,
+          "limit": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "internetarchive",
+    "name": "Internet Archive",
+    "category": "Culture",
+    "website": "https://archive.org",
+    "license": "Internet Archive item metadata; Internet Archive asserts no new rights, per-item licenses and access status vary",
+    "credit": "Internet Archive",
+    "operations": [
+      {
+        "id": "items.search",
+        "summary": "Search public Internet Archive item metadata (Lucene query syntax).",
+        "required": [
+          "query"
+        ],
+        "optional": [
+          "limit",
+          "page"
+        ],
+        "example": {
+          "query": "title:(\"jazz\") AND mediatype:(audio)",
+          "limit": 2
+        }
+      },
+      {
+        "id": "items.get",
+        "summary": "Read metadata for one Internet Archive item by identifier.",
+        "required": [
+          "identifier"
+        ],
+        "optional": [],
+        "example": {
+          "identifier": "LSC112018"
+        }
+      }
+    ]
+  },
+  {
+    "id": "jobicy",
+    "name": "Jobicy remote jobs",
+    "category": "Jobs",
+    "website": "https://jobicy.com",
+    "license": "Jobicy API public feed; credit Jobicy with a direct link to the source",
+    "credit": "Jobicy",
+    "operations": [
+      {
+        "id": "jobs.search",
+        "summary": "Search remote job listings by tag, geo, and industry.",
+        "required": [],
+        "optional": [
+          "tag",
+          "geo",
+          "industry",
+          "count",
+          "cursor"
+        ],
+        "example": {
+          "tag": "python",
+          "count": 3
+        }
+      }
+    ]
+  },
+  {
+    "id": "launchlibrary",
+    "name": "Launch Library 2",
+    "category": "Web & data",
+    "website": "https://thespacedevs.com",
+    "license": "The Space Devs API terms",
+    "credit": "The Space Devs",
+    "operations": [
+      {
+        "id": "launches.upcoming",
+        "summary": "List upcoming launches.",
+        "required": [],
+        "optional": [
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "limit": 2
+        }
+      },
+      {
+        "id": "events.upcoming",
+        "summary": "List upcoming spaceflight events.",
+        "required": [],
+        "optional": [
+          "limit"
+        ],
+        "example": {
+          "limit": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "lever",
+    "name": "Lever job boards",
+    "category": "Jobs",
+    "website": "https://www.lever.co",
+    "license": "Public job-board data; employer content terms apply",
+    "credit": "Lever / hiring employer",
+    "operations": [
+      {
+        "id": "postings.list",
+        "summary": "List and filter public Lever postings.",
+        "required": [
+          "site"
+        ],
+        "optional": [
+          "limit",
+          "skip",
+          "team"
+        ],
+        "example": {
+          "site": "leverdemo",
+          "limit": 2
+        }
+      },
+      {
+        "id": "postings.get",
+        "summary": "Get one Lever posting by id.",
+        "required": [
+          "site",
+          "posting_id"
+        ],
+        "optional": [],
+        "example": {
+          "site": "leverdemo",
+          "posting_id": "ad208490-4052-4f91-a57e-433f2d1e484b"
+        }
+      }
+    ]
+  },
+  {
+    "id": "loc",
+    "name": "Library of Congress",
+    "category": "Culture",
+    "website": "https://www.loc.gov",
+    "license": "Library of Congress metadata; most loc.gov content is a U.S. Government work in the public domain, individual items may carry third-party rights",
+    "credit": "Library of Congress",
+    "operations": [
+      {
+        "id": "items.search",
+        "summary": "Search one LoC division (books, manuscripts, maps, notated-music, photos).",
+        "required": [
+          "query"
+        ],
+        "optional": [
+          "limit",
+          "page",
+          "collection"
+        ],
+        "example": {
+          "query": "jazz",
+          "collection": "books",
+          "limit": 2
+        }
+      },
+      {
+        "id": "items.get",
+        "summary": "Read one loc.gov item record by item id (for example 2023871300).",
+        "required": [
+          "item_id"
+        ],
+        "optional": [],
+        "example": {
+          "item_id": "2023871300"
+        }
+      }
+    ]
+  },
+  {
+    "id": "maven",
+    "name": "Maven Central",
+    "category": "Technology",
+    "website": "https://central.sonatype.com",
+    "license": "Maven Central terms; artifact licenses vary",
+    "credit": "Maven Central / Sonatype",
+    "operations": [
+      {
+        "id": "artifacts.search",
+        "summary": "Search Maven Central artifacts.",
+        "required": [
+          "query"
+        ],
+        "optional": [
+          "limit"
+        ],
+        "example": {
+          "query": "guava",
+          "limit": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "nagerdate",
+    "name": "Nager.Date Public Holidays",
+    "category": "Places & nature",
+    "website": "https://date.nager.at",
+    "license": "Nager.Date API terms",
+    "credit": "Nager.Date",
+    "operations": [
+      {
+        "id": "holidays.list",
+        "summary": "List public holidays for a year and country.",
+        "required": [
+          "year",
+          "country"
+        ],
+        "optional": [],
+        "example": {
+          "year": 2026,
+          "country": "US"
+        }
+      },
+      {
+        "id": "countries.list",
+        "summary": "List countries supported by Nager.Date.",
+        "required": [],
+        "optional": [],
+        "example": {}
+      }
+    ]
+  },
+  {
+    "id": "eonet",
+    "name": "NASA EONET",
+    "category": "Places & nature",
+    "website": "https://eonet.gsfc.nasa.gov",
+    "license": "NASA Earth Observatory public data; NASA data are not copyrighted",
+    "credit": "NASA Earth Observatory Natural Event Tracker",
+    "operations": [
+      {
+        "id": "events.list",
+        "summary": "List natural events filtered by category, status, days, and bbox.",
+        "required": [],
+        "optional": [
+          "category",
+          "status",
+          "days",
+          "bbox",
+          "limit"
+        ],
+        "example": {
+          "category": "volcanoes",
+          "status": "open",
+          "days": 60,
+          "limit": 3
+        }
+      },
+      {
+        "id": "categories.list",
+        "summary": "List the natural event categories EONET tracks.",
+        "required": [],
+        "optional": [],
+        "example": {}
+      }
+    ]
+  },
+  {
+    "id": "nasaimages",
+    "name": "NASA Image and Video Library",
+    "category": "Culture",
+    "website": "https://images.nasa.gov",
+    "license": "NASA media usage guidelines; third-party content may differ",
+    "credit": "NASA",
+    "operations": [
+      {
+        "id": "media.search",
+        "summary": "Search NASA media assets.",
+        "required": [
+          "query"
+        ],
+        "optional": [
+          "media_type",
+          "page"
+        ],
+        "example": {
+          "query": "apollo"
+        }
+      }
+    ]
+  },
+  {
+    "id": "nasa-ntrs",
+    "name": "NASA NTRS",
+    "category": "Research",
+    "website": "https://ntrs.nasa.gov",
+    "license": "NASA public domain; some records include third-party material",
+    "credit": "NASA Scientific and Technical Information Program",
+    "operations": [
+      {
+        "id": "citations.search",
+        "summary": "Keyword search over NTRS citations with page-based paging.",
+        "required": [
+          "query"
+        ],
+        "optional": [
+          "limit",
+          "page"
+        ],
+        "example": {
+          "query": "lunar regolith",
+          "limit": 2
+        }
+      },
+      {
+        "id": "citations.get",
+        "summary": "Fetch one NTRS citation by numeric id.",
+        "required": [
+          "id"
+        ],
+        "optional": [],
+        "example": {
+          "id": "20230014843"
+        }
+      }
+    ]
+  },
+  {
+    "id": "nps",
+    "name": "National Park Service",
+    "category": "Places & nature",
+    "website": "https://www.nps.gov",
+    "license": "U.S. Government public data; NPS API terms apply",
+    "credit": "National Park Service",
+    "setting": "PERGAMON_NPS_API_KEY",
+    "operations": [
+      {
+        "id": "parks.search",
+        "summary": "Search national parks.",
+        "required": [
+          "query"
+        ],
+        "optional": [
+          "limit",
+          "start"
+        ],
+        "example": {
+          "query": "yellowstone",
+          "limit": 2
+        }
+      },
+      {
+        "id": "alerts.list",
+        "summary": "List park alerts.",
+        "required": [],
+        "optional": [
+          "park_code",
+          "limit"
+        ],
+        "example": {
+          "limit": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "nws",
+    "name": "National Weather Service",
+    "category": "Places & nature",
+    "website": "https://www.weather.gov",
+    "license": "U.S. Government public data; NWS terms apply",
+    "credit": "NOAA / National Weather Service",
+    "operations": [
+      {
+        "id": "alerts.active",
+        "summary": "List active weather alerts by area or event.",
+        "required": [],
+        "optional": [
+          "area",
+          "event"
+        ],
+        "example": {}
+      }
+    ]
+  },
+  {
+    "id": "noaa-coops",
+    "name": "NOAA CO-OPS",
+    "category": "Places & nature",
+    "website": "https://tidesandcurrents.noaa.gov",
+    "license": "U.S. Government public domain data; NOAA CO-OPS terms apply",
+    "credit": "NOAA Center for Operational Oceanographic Products and Services",
+    "operations": [
+      {
+        "id": "stations.list",
+        "summary": "Find coastal water level and tide stations by distance or name.",
+        "required": [],
+        "optional": [
+          "station_type",
+          "latitude",
+          "longitude",
+          "radius_km",
+          "name_contains",
+          "limit"
+        ],
+        "example": {
+          "station_type": "waterlevels",
+          "latitude": 37.8063,
+          "longitude": -122.4659,
+          "radius_km": 60,
+          "limit": 5
+        }
+      },
+      {
+        "id": "water_level.observations",
+        "summary": "Read recent station observations (water level, temperature, wind).",
+        "required": [
+          "station"
+        ],
+        "optional": [
+          "product",
+          "datum",
+          "units",
+          "time_zone",
+          "begin_date",
+          "end_date",
+          "limit"
+        ],
+        "example": {
+          "station": "9414290",
+          "product": "water_level",
+          "datum": "MLLW",
+          "units": "metric",
+          "time_zone": "gmt",
+          "limit": 24
+        }
+      }
+    ]
+  },
+  {
+    "id": "nobelprize",
+    "name": "Nobel Prize Archive",
+    "category": "Research",
+    "website": "https://www.nobelprize.org",
+    "license": "Nobel Prize API terms",
+    "credit": "Nobel Prize Outreach",
+    "operations": [
+      {
+        "id": "laureates.search",
+        "summary": "Search Nobel laureates by name or birth country.",
+        "required": [],
+        "optional": [
+          "name",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "name": "curie",
+          "limit": 2
+        }
+      },
+      {
+        "id": "prizes.search",
+        "summary": "Search Nobel Prizes by year and category.",
+        "required": [],
+        "optional": [
+          "year",
+          "limit"
+        ],
+        "example": {
+          "year": 2020,
+          "limit": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "npi",
+    "name": "NPI Registry",
+    "category": "Science & health",
+    "website": "https://npiregistry.cms.hhs.gov",
+    "license": "U.S. Government public data; NPPES terms apply",
+    "credit": "Centers for Medicare & Medicaid Services",
+    "operations": [
+      {
+        "id": "providers.search",
+        "summary": "Search NPI provider records by name, organization, or location.",
+        "required": [],
+        "optional": [
+          "first_name",
+          "last_name",
+          "organization_name",
+          "taxonomy_description",
+          "city",
+          "state",
+          "postal_code",
+          "limit",
+          "skip"
+        ],
+        "example": {
+          "last_name": "Smith",
+          "state": "CA",
+          "limit": 2
+        }
+      },
+      {
+        "id": "providers.get",
+        "summary": "Get one NPI provider record by 10-digit NPI.",
+        "required": [
+          "number"
+        ],
+        "optional": [],
+        "example": {
+          "number": "1104130236"
+        }
+      }
+    ]
+  },
+  {
+    "id": "npmjs",
+    "name": "npm",
+    "category": "Technology",
+    "website": "https://www.npmjs.com",
+    "license": "npm terms; package licenses vary",
+    "credit": "npm",
+    "operations": [
+      {
+        "id": "packages.get",
+        "summary": "Get one npm package by name.",
+        "required": [
+          "package"
+        ],
+        "optional": [],
+        "example": {
+          "package": "react"
+        }
+      },
+      {
+        "id": "packages.search",
+        "summary": "Search npm packages.",
+        "required": [
+          "query"
+        ],
+        "optional": [
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "query": "react",
+          "limit": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "nuget",
+    "name": "NuGet",
+    "category": "Technology",
+    "website": "https://www.nuget.org",
+    "license": "NuGet terms; package licenses vary",
+    "credit": "NuGet",
+    "operations": [
+      {
+        "id": "packages.search",
+        "summary": "Search NuGet packages.",
+        "required": [
+          "query"
+        ],
+        "optional": [
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "query": "newtonsoft",
+          "limit": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "oai",
+    "name": "OAI-PMH repositories",
+    "category": "Web & data",
+    "website": "https://www.openarchives.org/pmh/",
+    "license": "Repository and record-level licenses vary",
+    "credit": "OAI-PMH repository publisher",
+    "operations": [
+      {
+        "id": "repository.identify",
+        "summary": "Identify a configured OAI-PMH repository.",
+        "required": [
+          "site"
+        ],
+        "optional": [],
+        "example": {
+          "site": "oapen"
+        }
+      },
+      {
+        "id": "records.list",
+        "summary": "List records from a configured OAI-PMH repository.",
+        "required": [
+          "site"
+        ],
+        "optional": [
+          "limit",
+          "metadata_prefix",
+          "set_spec",
+          "from_date",
+          "until_date",
+          "resumption_token"
+        ],
+        "example": {
+          "site": "oapen",
+          "limit": 2
+        }
+      },
+      {
+        "id": "records.get",
+        "summary": "Get one OAI-PMH record by identifier.",
+        "required": [
+          "site",
+          "identifier"
+        ],
+        "optional": [
+          "metadata_prefix"
+        ],
+        "example": {
+          "site": "oapen",
+          "identifier": "oai:library.oapen.org:20.500.12657/60401"
+        }
+      }
+    ]
+  },
+  {
+    "id": "openbrewerydb",
+    "name": "Open Brewery DB",
+    "category": "Business",
+    "website": "https://www.openbrewerydb.org",
+    "license": "Open Brewery DB terms; verify redistribution rights",
+    "credit": "Open Brewery DB",
+    "operations": [
+      {
+        "id": "breweries.search",
+        "summary": "Search breweries by name.",
+        "required": [
+          "query"
+        ],
+        "optional": [
+          "limit",
+          "page"
+        ],
+        "example": {
+          "query": "ale",
+          "limit": 2
+        }
+      },
+      {
+        "id": "breweries.get",
+        "summary": "Get one brewery by id.",
+        "required": [
+          "id"
+        ],
+        "optional": [],
+        "example": {
+          "id": "13f19f47-cac4-44df-b4f3-728e4dcde6c5"
+        }
+      }
+    ]
+  },
+  {
+    "id": "openfoodfacts",
+    "name": "Open Food Facts",
+    "category": "Science & health",
+    "website": "https://world.openfoodfacts.org",
+    "license": "Open Database License (ODbL); product images and data have separate rights",
+    "credit": "Open Food Facts contributors",
+    "operations": [
+      {
+        "id": "products.get",
+        "summary": "Get one product by barcode.",
+        "required": [
+          "barcode"
+        ],
+        "optional": [],
+        "example": {
+          "barcode": "3017620422003"
+        }
+      },
+      {
+        "id": "products.search",
+        "summary": "Search products by text.",
+        "required": [
+          "query"
+        ],
+        "optional": [
+          "page",
+          "page_size"
+        ],
+        "example": {
+          "query": "nutella",
+          "page_size": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "openlibrary",
+    "name": "Open Library",
+    "category": "Culture",
+    "website": "https://openlibrary.org",
+    "license": "Internet Archive Open Library metadata; Internet Archive asserts no new rights, per-edition availability and rights vary",
+    "credit": "Open Library (Internet Archive)",
+    "operations": [
+      {
+        "id": "books.search",
+        "summary": "Search Open Library works by free text.",
+        "required": [
+          "query"
+        ],
+        "optional": [
+          "limit",
+          "page"
+        ],
+        "example": {
+          "query": "octavia butler",
+          "limit": 2
+        }
+      },
+      {
+        "id": "works.get",
+        "summary": "Read one Open Library work by work id (for example OL35623W).",
+        "required": [
+          "work_id"
+        ],
+        "optional": [],
+        "example": {
+          "work_id": "OL35623W"
+        }
+      }
+    ]
+  },
+  {
+    "id": "openstates",
+    "name": "Open States",
+    "category": "Government",
+    "website": "https://openstates.org",
+    "license": "Open States terms; source legislature terms vary",
+    "credit": "Open States",
+    "setting": "PERGAMON_OPENSTATES_API_KEY",
+    "operations": [
+      {
+        "id": "bills.search",
+        "summary": "Search state bills by jurisdiction and text.",
+        "required": [
+          "jurisdiction",
+          "query"
+        ],
+        "optional": [
+          "limit"
+        ],
+        "example": {
+          "jurisdiction": "ca",
+          "query": "housing"
+        }
+      }
+    ]
+  },
+  {
+    "id": "opentopodata",
+    "name": "Open Topo Data",
+    "category": "Places & nature",
+    "website": "https://www.opentopodata.org",
+    "license": "Open Topo Data terms; DEM dataset licenses vary",
+    "credit": "Open Topo Data",
+    "operations": [
+      {
+        "id": "elevation.get",
+        "summary": "Get elevations for one or more coordinates.",
+        "required": [
+          "locations"
+        ],
+        "optional": [
+          "dataset"
+        ],
+        "example": {
+          "dataset": "srtm90m",
+          "locations": [
+            [
+              39.7392,
+              -104.9847
+            ]
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "openmeteo",
+    "name": "Open-Meteo",
+    "category": "Places & nature",
+    "website": "https://open-meteo.com",
+    "license": "Open-Meteo terms; underlying weather data licenses vary",
+    "credit": "Open-Meteo",
+    "operations": [
+      {
+        "id": "forecast.get",
+        "summary": "Get a weather forecast for coordinates.",
+        "required": [
+          "latitude",
+          "longitude"
+        ],
+        "optional": [
+          "hourly",
+          "daily",
+          "current",
+          "temperature_unit",
+          "forecast_days",
+          "timezone"
+        ],
+        "example": {
+          "latitude": 39.7392,
+          "longitude": -104.9847,
+          "forecast_days": 1
+        }
+      },
+      {
+        "id": "geocoding.search",
+        "summary": "Search Open-Meteo geocoding places.",
+        "required": [
+          "name"
+        ],
+        "optional": [
+          "count",
+          "language"
+        ],
+        "example": {
+          "name": "Denver",
+          "count": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "openalex",
+    "name": "OpenAlex",
+    "category": "Research",
+    "website": "https://openalex.org",
+    "license": "CC0 1.0 metadata; linked full text keeps its own licence",
+    "credit": "OpenAlex (OurResearch)",
+    "operations": [
+      {
+        "id": "works.search",
+        "summary": "Search works by keyword with page-based paging.",
+        "required": [
+          "query"
+        ],
+        "optional": [
+          "limit",
+          "page",
+          "filter"
+        ],
+        "example": {
+          "query": "graph neural networks",
+          "limit": 2
+        }
+      },
+      {
+        "id": "works.get",
+        "summary": "Fetch one work by DOI or OpenAlex work id.",
+        "required": [
+          "id"
+        ],
+        "optional": [],
+        "example": {
+          "id": "10.1038/s43586-024-00294-7"
+        }
+      }
+    ]
+  },
+  {
+    "id": "openfda",
+    "name": "openFDA",
+    "category": "Science & health",
+    "website": "https://open.fda.gov",
+    "license": "U.S. Government public data; openFDA terms apply",
+    "credit": "U.S. Food and Drug Administration / openFDA",
+    "operations": [
+      {
+        "id": "drug.labels.search",
+        "summary": "Search openFDA structured product labeling records.",
+        "required": [
+          "search"
+        ],
+        "optional": [
+          "limit",
+          "skip"
+        ],
+        "example": {
+          "search": "aspirin",
+          "limit": 1
+        }
+      },
+      {
+        "id": "recalls.search",
+        "summary": "Search food, drug, or device enforcement reports.",
+        "required": [
+          "category"
+        ],
+        "optional": [
+          "search",
+          "limit",
+          "skip"
+        ],
+        "example": {
+          "category": "drug",
+          "search": "aspirin",
+          "limit": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "openreview",
+    "name": "OpenReview",
+    "category": "Research",
+    "website": "https://openreview.net",
+    "license": "OpenReview public API; each note carries its own licence",
+    "credit": "OpenReview",
+    "operations": [
+      {
+        "id": "notes.search",
+        "summary": "Keyword search over public OpenReview notes with page-based paging.",
+        "required": [
+          "term"
+        ],
+        "optional": [
+          "limit",
+          "page",
+          "source",
+          "type"
+        ],
+        "example": {
+          "term": "lunar regolith",
+          "limit": 2
+        }
+      },
+      {
+        "id": "venues.get",
+        "summary": "Fetch one OpenReview venue group by group id.",
+        "required": [
+          "id"
+        ],
+        "optional": [],
+        "example": {
+          "id": "ICLR.cc"
+        }
+      }
+    ]
+  },
+  {
+    "id": "openverse",
+    "name": "Openverse",
+    "category": "Culture",
+    "website": "https://openverse.org",
+    "license": "Per-item CC licenses; Openverse API terms",
+    "credit": "Openverse / WordPress Foundation",
+    "operations": [
+      {
+        "id": "audio.search",
+        "summary": "Search openly licensed audio.",
+        "required": [
+          "query"
+        ],
+        "optional": [
+          "page_size",
+          "page"
+        ],
+        "example": {
+          "query": "birds",
+          "page_size": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "orcid",
+    "name": "ORCID",
+    "category": "Research",
+    "website": "https://orcid.org",
+    "license": "ORCID public data terms; record-level visibility applies",
+    "credit": "ORCID",
+    "operations": [
+      {
+        "id": "people.get",
+        "summary": "Get one public ORCID record.",
+        "required": [
+          "orcid"
+        ],
+        "optional": [],
+        "example": {
+          "orcid": "0000-0002-1825-0097"
+        }
+      }
+    ]
+  },
+  {
+    "id": "osv",
+    "name": "OSV.dev",
+    "category": "Technology",
+    "website": "https://osv.dev",
+    "license": "OSV.dev data and API terms",
+    "credit": "OSV.dev",
+    "operations": [
+      {
+        "id": "vulnerabilities.get",
+        "summary": "Get one OSV vulnerability by id.",
+        "required": [
+          "id"
+        ],
+        "optional": [],
+        "example": {
+          "id": "CVE-2021-44228"
+        }
+      },
+      {
+        "id": "vulnerabilities.query",
+        "summary": "Query OSV vulnerabilities by package and version.",
+        "required": [
+          "package",
+          "ecosystem",
+          "version"
+        ],
+        "optional": [],
+        "example": {
+          "package": "jinja2",
+          "ecosystem": "PyPI",
+          "version": "3.1.2"
+        }
+      }
+    ]
+  },
+  {
+    "id": "packagist",
+    "name": "Packagist",
+    "category": "Technology",
+    "website": "https://packagist.org",
+    "license": "Packagist terms; package licenses vary",
+    "credit": "Packagist",
+    "operations": [
+      {
+        "id": "packages.search",
+        "summary": "Search Packagist packages.",
+        "required": [
+          "query"
+        ],
+        "optional": [
+          "limit"
+        ],
+        "example": {
+          "query": "monolog",
+          "limit": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "photon",
+    "name": "Photon (OpenStreetMap)",
+    "category": "Places & nature",
+    "website": "https://photon.komoot.io",
+    "license": "OpenStreetMap ODbL data; Photon public API fair-use terms",
+    "credit": "OpenStreetMap contributors / komoot Photon",
+    "operations": [
+      {
+        "id": "places.search",
+        "summary": "Search OpenStreetMap places by free-text query.",
+        "required": [
+          "query"
+        ],
+        "optional": [
+          "limit",
+          "language",
+          "latitude",
+          "longitude"
+        ],
+        "example": {
+          "query": "Heidelberg",
+          "limit": 3
+        }
+      },
+      {
+        "id": "places.reverse",
+        "summary": "Reverse geocode latitude and longitude to a city or address.",
+        "required": [
+          "latitude",
+          "longitude"
+        ],
+        "optional": [
+          "limit",
+          "language"
+        ],
+        "example": {
+          "latitude": 52.5219,
+          "longitude": 13.4132,
+          "limit": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "pinpoint",
+    "name": "Pinpoint job boards",
+    "category": "Jobs",
+    "website": "https://www.pinpointhq.com",
+    "license": "Public job-board data; employer content terms apply",
+    "credit": "Pinpoint / hiring employer",
+    "operations": [
+      {
+        "id": "jobs.list",
+        "summary": "List jobs on a Pinpoint careers site.",
+        "required": [
+          "tenant"
+        ],
+        "optional": [],
+        "example": {
+          "tenant": "portnox"
+        }
+      },
+      {
+        "id": "jobs.get",
+        "summary": "Get one Pinpoint job by id.",
+        "required": [
+          "tenant",
+          "id"
+        ],
+        "optional": [],
+        "example": {
+          "tenant": "portnox",
+          "id": "550709"
+        }
+      }
+    ]
+  },
+  {
+    "id": "pokeapi",
+    "name": "PokéAPI",
+    "category": "Culture",
+    "website": "https://pokeapi.co",
+    "license": "PokéAPI terms; sprites and game content have separate rights",
+    "credit": "PokéAPI",
+    "operations": [
+      {
+        "id": "pokemon.get",
+        "summary": "Get one Pokémon by name or id.",
+        "required": [
+          "name"
+        ],
+        "optional": [],
+        "example": {
+          "name": "pikachu"
+        }
+      },
+      {
+        "id": "types.get",
+        "summary": "Get one Pokémon type by name.",
+        "required": [
+          "name"
+        ],
+        "optional": [],
+        "example": {
+          "name": "electric"
+        }
+      }
+    ]
+  },
+  {
+    "id": "propublica-nonprofits",
+    "name": "ProPublica Nonprofit Explorer",
+    "category": "Business",
+    "website": "https://projects.propublica.org/nonprofits/",
+    "license": "IRS Exempt Organizations public files (U.S. public data) served under ProPublica Nonprofit Explorer API terms",
+    "credit": "ProPublica Nonprofit Explorer",
+    "operations": [
+      {
+        "id": "organizations.search",
+        "summary": "Search U.S. tax-exempt organizations by name.",
+        "required": [
+          "query"
+        ],
+        "optional": [
+          "page",
+          "state"
+        ],
+        "example": {
+          "query": "ford foundation",
+          "page": 0,
+          "state": "NY"
+        }
+      },
+      {
+        "id": "organizations.get",
+        "summary": "Get one U.S. tax-exempt organization by EIN.",
+        "required": [
+          "ein"
+        ],
+        "optional": [],
+        "example": {
+          "ein": "131684331"
+        }
+      }
+    ]
+  },
+  {
+    "id": "pubchem",
+    "name": "PubChem",
+    "category": "Science & health",
+    "website": "https://pubchem.ncbi.nlm.nih.gov",
+    "license": "NCBI data use policies; source annotations vary",
+    "credit": "PubChem / U.S. National Library of Medicine",
+    "operations": [
+      {
+        "id": "compounds.search",
+        "summary": "Find PubChem compounds by name and return properties.",
+        "required": [
+          "name"
+        ],
+        "optional": [
+          "limit"
+        ],
+        "example": {
+          "name": "aspirin",
+          "limit": 2
+        }
+      },
+      {
+        "id": "compounds.get",
+        "summary": "Get computed properties for one PubChem CID.",
+        "required": [
+          "cid"
+        ],
+        "optional": [],
+        "example": {
+          "cid": 2244
+        }
+      }
+    ]
+  },
+  {
+    "id": "pubmed",
+    "name": "PubMed and PMC",
+    "category": "Research",
+    "website": "https://pubmed.ncbi.nlm.nih.gov",
+    "license": "NCBI data use policies; article licenses vary",
+    "credit": "U.S. National Library of Medicine",
+    "operations": [
+      {
+        "id": "articles.search",
+        "summary": "Search PubMed and hydrate document summaries.",
+        "required": [
+          "query"
+        ],
+        "optional": [
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "query": "asthma",
+          "limit": 2
+        }
+      },
+      {
+        "id": "articles.get",
+        "summary": "Get one PubMed summary and abstract by PMID.",
+        "required": [
+          "pmid"
+        ],
+        "optional": [],
+        "example": {
+          "pmid": "23903748"
+        }
+      }
+    ]
+  },
+  {
+    "id": "pypi",
+    "name": "PyPI",
+    "category": "Technology",
+    "website": "https://pypi.org",
+    "license": "PyPI terms; package licenses vary",
+    "credit": "Python Package Index",
+    "operations": [
+      {
+        "id": "packages.get",
+        "summary": "Get one PyPI package by project name.",
+        "required": [
+          "project"
+        ],
+        "optional": [],
+        "example": {
+          "project": "requests"
+        }
+      }
+    ]
+  },
+  {
+    "id": "fr-recherche-entreprises",
+    "name": "Recherche d'entreprises (France)",
+    "category": "Business",
+    "website": "https://recherche-entreprises.api.gouv.fr",
+    "license": "Underlying INSEE SIRENE and INPI RNE data under Licence Ouverte 2.0 (Etalab); public API operated by DINUM",
+    "credit": "Annuaire des Entreprises (DINUM)",
+    "operations": [
+      {
+        "id": "companies.search",
+        "summary": "Search French companies by name, SIREN, or address.",
+        "required": [
+          "query"
+        ],
+        "optional": [
+          "limit",
+          "page"
+        ],
+        "example": {
+          "query": "inria",
+          "limit": 3,
+          "page": 1
+        }
+      },
+      {
+        "id": "companies.get",
+        "summary": "Get one French company by 9-digit SIREN.",
+        "required": [
+          "siren"
+        ],
+        "optional": [],
+        "example": {
+          "siren": "180089047"
+        }
+      }
+    ]
+  },
+  {
+    "id": "regulations",
+    "name": "Regulations.gov",
+    "category": "Government",
+    "website": "https://www.regulations.gov",
+    "license": "U.S. Government public data; Regulations.gov terms apply",
+    "credit": "Regulations.gov",
+    "setting": "PERGAMON_REGULATIONS_API_KEY",
+    "operations": [
+      {
+        "id": "documents.search",
+        "summary": "Search regulatory documents.",
+        "required": [
+          "query"
+        ],
+        "optional": [
+          "limit",
+          "page"
+        ],
+        "example": {
+          "query": "broadband",
+          "limit": 5
+        }
+      }
+    ]
+  },
+  {
+    "id": "remoteok",
+    "name": "Remote OK jobs",
+    "category": "Jobs",
+    "website": "https://remoteok.com",
+    "license": "Remote OK API terms: link back to the posting and credit Remote OK as source",
+    "credit": "Remote OK",
+    "operations": [
+      {
+        "id": "jobs.search",
+        "summary": "List Remote OK postings for one tag, or the recent feed.",
+        "required": [],
+        "optional": [
+          "tag",
+          "limit"
+        ],
+        "example": {
+          "tag": "python",
+          "limit": 3
+        }
+      }
+    ]
+  },
+  {
+    "id": "ror",
+    "name": "Research Organization Registry (ROR)",
+    "category": "Business",
+    "website": "https://ror.org",
+    "license": "CC0 1.0",
+    "credit": "Research Organization Registry (ROR)",
+    "operations": [
+      {
+        "id": "organizations.search",
+        "summary": "Search research organizations by name or keyword.",
+        "required": [
+          "query"
+        ],
+        "optional": [
+          "page",
+          "country_code"
+        ],
+        "example": {
+          "query": "university of oxford",
+          "page": 1,
+          "country_code": "GB"
+        }
+      },
+      {
+        "id": "organizations.get",
+        "summary": "Get one research organization by ROR ID.",
+        "required": [
+          "ror_id"
+        ],
+        "optional": [],
+        "example": {
+          "ror_id": "052gg0110"
+        }
+      }
+    ]
+  },
+  {
+    "id": "feeds",
+    "name": "RSS and Atom feeds",
+    "category": "Web & data",
+    "website": "https://www.rssboard.org/rss-specification",
+    "license": "Feed content terms apply",
+    "credit": "Feed publisher",
+    "operations": [
+      {
+        "id": "feeds.list",
+        "summary": "List configured feed aliases.",
+        "required": [],
+        "optional": [],
+        "example": {}
+      },
+      {
+        "id": "feed.read",
+        "summary": "Read one configured feed.",
+        "required": [
+          "feed"
+        ],
+        "optional": [
+          "limit"
+        ],
+        "example": {
+          "feed": "mit-news",
+          "limit": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "rubygems",
+    "name": "RubyGems",
+    "category": "Technology",
+    "website": "https://rubygems.org",
+    "license": "RubyGems terms; gem licenses vary",
+    "credit": "RubyGems",
+    "operations": [
+      {
+        "id": "gems.search",
+        "summary": "Search Ruby gems.",
+        "required": [
+          "query"
+        ],
+        "optional": [],
+        "example": {
+          "query": "rails"
+        }
+      }
+    ]
+  },
+  {
+    "id": "sec",
+    "name": "SEC EDGAR",
+    "category": "Business",
+    "website": "https://www.sec.gov/edgar",
+    "license": "U.S. Government public records; SEC fair-access terms apply",
+    "credit": "U.S. Securities and Exchange Commission",
+    "setting": "PERGAMON_CONTACT_EMAIL",
+    "operations": [
+      {
+        "id": "companies.get",
+        "summary": "Get SEC company submissions by ticker or CIK.",
+        "required": [
+          "identifier"
+        ],
+        "optional": [],
+        "example": {
+          "identifier": "AAPL"
+        }
+      },
+      {
+        "id": "filings.search",
+        "summary": "List recent SEC filings by ticker or CIK with the exact primary document URL; newest first, offset paging over the recent submissions block only.",
+        "required": [
+          "identifier"
+        ],
+        "optional": [
+          "form",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "identifier": "AAPL",
+          "form": "10-K",
+          "limit": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "smartrecruiters",
+    "name": "SmartRecruiters",
+    "category": "Jobs",
+    "website": "https://www.smartrecruiters.com",
+    "license": "Public job-board data; employer content terms apply",
+    "credit": "SmartRecruiters / hiring employer",
+    "operations": [
+      {
+        "id": "postings.list",
+        "summary": "List public SmartRecruiters postings.",
+        "required": [
+          "company"
+        ],
+        "optional": [
+          "query",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "company": "smartrecruiters",
+          "limit": 2
+        }
+      },
+      {
+        "id": "postings.get",
+        "summary": "Get one SmartRecruiters posting.",
+        "required": [
+          "company",
+          "posting_id"
+        ],
+        "optional": [],
+        "example": {
+          "company": "smartrecruiters",
+          "posting_id": "744000164793960"
+        }
+      }
+    ]
+  },
+  {
+    "id": "socrata",
+    "name": "Socrata open-data portals",
+    "category": "Web & data",
+    "website": "https://dev.socrata.com",
+    "license": "Dataset-specific licenses; Socrata API terms apply",
+    "credit": "Socrata portal publisher",
+    "operations": [
+      {
+        "id": "records.query",
+        "summary": "Query a Socrata dataset with SoQL.",
+        "required": [
+          "site",
+          "dataset_id"
+        ],
+        "optional": [
+          "select",
+          "where",
+          "order",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "site": "chicago",
+          "dataset_id": "ydr8-5enu",
+          "limit": 2
+        }
+      },
+      {
+        "id": "datasets.search",
+        "summary": "Search a Socrata portal catalog.",
+        "required": [
+          "site"
+        ],
+        "optional": [
+          "query",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "site": "chicago",
+          "query": "permits",
+          "limit": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "spaceflightnews",
+    "name": "Spaceflight News API",
+    "category": "Web & data",
+    "website": "https://www.spaceflightnewsapi.net",
+    "license": "Spaceflight News API terms; article rights remain with publishers",
+    "credit": "The Space Devs",
+    "operations": [
+      {
+        "id": "articles.search",
+        "summary": "Search spaceflight news articles.",
+        "required": [
+          "query"
+        ],
+        "optional": [
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "query": "space",
+          "limit": 2
+        }
+      },
+      {
+        "id": "blogs.search",
+        "summary": "Search spaceflight blog posts.",
+        "required": [
+          "query"
+        ],
+        "optional": [
+          "limit"
+        ],
+        "example": {
+          "query": "space",
+          "limit": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "stackexchange",
+    "name": "Stack Exchange",
+    "category": "Technology",
+    "website": "https://stackexchange.com",
+    "license": "CC BY-SA; Stack Exchange API terms",
+    "credit": "Stack Exchange contributors",
+    "operations": [
+      {
+        "id": "questions.search",
+        "summary": "List recent Stack Overflow questions.",
+        "required": [],
+        "optional": [
+          "limit",
+          "page"
+        ],
+        "example": {
+          "limit": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "ted",
+    "name": "Tenders Electronic Daily (TED)",
+    "category": "Government",
+    "website": "https://ted.europa.eu",
+    "license": "TED notice data reuse permitted with attribution (EU Decision 2011/833/EU)",
+    "credit": "Tenders Electronic Daily, Publications Office of the European Union",
+    "operations": [
+      {
+        "id": "notices.search",
+        "summary": "Full-text search of EU procurement notices, with date and CPV bounds.",
+        "required": [
+          "keywords"
+        ],
+        "optional": [
+          "published_after",
+          "cpv",
+          "limit",
+          "page"
+        ],
+        "example": {
+          "keywords": "software",
+          "published_after": "2026-12-01",
+          "limit": 3
+        }
+      }
+    ]
+  },
+  {
+    "id": "bls",
+    "name": "U.S. Bureau of Labor Statistics",
+    "category": "Finance",
+    "website": "https://www.bls.gov/developers/",
+    "license": "U.S. federal government public data, in the public domain; BLS asks for attribution of the Bureau of Labor Statistics as the source",
+    "credit": "U.S. Bureau of Labor Statistics",
+    "operations": [
+      {
+        "id": "series.observations",
+        "summary": "Fetch observations for up to 10 BLS series over up to 10 years.",
+        "required": [
+          "series_ids",
+          "start_year",
+          "end_year"
+        ],
+        "optional": [],
+        "example": {
+          "series_ids": [
+            "LNS14000000",
+            "CUUR0000SA0"
+          ],
+          "start_year": 2024,
+          "end_year": 2024
+        }
+      }
+    ]
+  },
+  {
+    "id": "treasury-fiscaldata",
+    "name": "U.S. Treasury Fiscal Data",
+    "category": "Finance",
+    "website": "https://fiscaldata.treasury.gov",
+    "license": "U.S. Department of the Treasury open data: free to copy, adapt, and redistribute for commercial or non-commercial use without restriction",
+    "credit": "Bureau of the Fiscal Service, U.S. Department of the Treasury",
+    "operations": [
+      {
+        "id": "debt_to_penny.series",
+        "summary": "Daily total public debt outstanding over a bounded date range.",
+        "required": [
+          "start_date",
+          "end_date"
+        ],
+        "optional": [
+          "page_size",
+          "page_number",
+          "sort"
+        ],
+        "example": {
+          "start_date": "2024-01-02",
+          "end_date": "2024-01-05",
+          "page_size": 3
+        }
+      },
+      {
+        "id": "avg_interest_rates.series",
+        "summary": "Average interest rates by Treasury security type and month.",
+        "required": [
+          "start_date",
+          "end_date"
+        ],
+        "optional": [
+          "page_size",
+          "page_number"
+        ],
+        "example": {
+          "start_date": "2024-01-01",
+          "end_date": "2024-01-31",
+          "page_size": 2
+        }
+      },
+      {
+        "id": "rates_of_exchange.series",
+        "summary": "Quarterly Treasury reporting rates of exchange by country.",
+        "required": [
+          "start_date",
+          "end_date"
+        ],
+        "optional": [
+          "page_size",
+          "page_number",
+          "country",
+          "currency"
+        ],
+        "example": {
+          "start_date": "2024-03-31",
+          "end_date": "2024-03-31",
+          "country": "Canada",
+          "page_size": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "contracts-finder",
+    "name": "UK Contracts Finder",
+    "category": "Government",
+    "website": "https://www.contractsfinder.service.gov.uk",
+    "license": "UK public sector information; notice text under Open Government Licence",
+    "credit": "Contracts Finder (UK Cabinet Office)",
+    "operations": [
+      {
+        "id": "notices.search",
+        "summary": "Search UK contract opportunities by keyword, notice type, and status.",
+        "required": [],
+        "optional": [
+          "keyword",
+          "notice_type",
+          "status",
+          "size"
+        ],
+        "example": {
+          "keyword": "software",
+          "status": "Open",
+          "size": 3
+        }
+      }
+    ]
+  },
+  {
+    "id": "uniprot",
+    "name": "UniProt",
+    "category": "Science & health",
+    "website": "https://www.uniprot.org",
+    "license": "CC BY 4.0",
+    "credit": "UniProt Consortium",
+    "operations": [
+      {
+        "id": "proteins.search",
+        "summary": "Search UniProtKB entries.",
+        "required": [
+          "query"
+        ],
+        "optional": [
+          "size"
+        ],
+        "example": {
+          "query": "gene:BRCA2",
+          "size": 2
+        }
+      },
+      {
+        "id": "proteins.get",
+        "summary": "Get one UniProtKB entry by accession.",
+        "required": [
+          "accession"
+        ],
+        "optional": [],
+        "example": {
+          "accession": "A0A803T7B8"
+        }
+      }
+    ]
+  },
+  {
+    "id": "usaspending",
+    "name": "USAspending",
+    "category": "Government",
+    "website": "https://www.usaspending.gov",
+    "license": "U.S. Government public data; USAspending terms apply",
+    "credit": "USAspending.gov / U.S. Department of the Treasury",
+    "operations": [
+      {
+        "id": "awards.search",
+        "summary": "Search federal awards by keyword and optional date range.",
+        "required": [
+          "query"
+        ],
+        "optional": [
+          "limit",
+          "page",
+          "start_date",
+          "end_date",
+          "award_type_codes"
+        ],
+        "example": {
+          "query": "broadband",
+          "limit": 2
+        }
+      },
+      {
+        "id": "awards.get",
+        "summary": "Get one federal award by generated award id.",
+        "required": [
+          "award_id"
+        ],
+        "optional": [],
+        "example": {
+          "award_id": "CONT_AWD_NNG07HW20C_8000_-NONE-_-NONE-"
+        }
+      }
+    ]
+  },
+  {
+    "id": "usgs",
+    "name": "USGS Earthquake Catalog",
+    "category": "Places & nature",
+    "website": "https://earthquake.usgs.gov",
+    "license": "U.S. Government public data; USGS terms apply",
+    "credit": "U.S. Geological Survey",
+    "operations": [
+      {
+        "id": "earthquakes.search",
+        "summary": "Search earthquakes by time and magnitude.",
+        "required": [],
+        "optional": [
+          "start_time",
+          "end_time",
+          "min_magnitude",
+          "limit"
+        ],
+        "example": {
+          "start_time": "2024-01-01",
+          "end_time": "2024-01-02",
+          "limit": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "usgs-water",
+    "name": "USGS Water Data",
+    "category": "Places & nature",
+    "website": "https://waterdata.usgs.gov",
+    "license": "U.S. Government public domain data; USGS terms apply",
+    "credit": "U.S. Geological Survey",
+    "operations": [
+      {
+        "id": "sites.nearby",
+        "summary": "List USGS monitoring locations within a radius of coordinates.",
+        "required": [
+          "latitude",
+          "longitude"
+        ],
+        "optional": [
+          "radius_km",
+          "site_type_code",
+          "limit"
+        ],
+        "example": {
+          "latitude": 38.95,
+          "longitude": -77.13,
+          "radius_km": 20,
+          "site_type_code": "ST",
+          "limit": 5
+        }
+      },
+      {
+        "id": "readings.latest",
+        "summary": "Read the latest continuous values for a monitoring location.",
+        "required": [
+          "monitoring_location_id"
+        ],
+        "optional": [
+          "parameter_code",
+          "limit"
+        ],
+        "example": {
+          "monitoring_location_id": "USGS-01646500",
+          "parameter_code": "00060",
+          "limit": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "wheretheiss",
+    "name": "Where the ISS at?",
+    "category": "Web & data",
+    "website": "https://wheretheiss.at",
+    "license": "Where the ISS at? API terms",
+    "credit": "wheretheiss.at",
+    "operations": [
+      {
+        "id": "satellites.get",
+        "summary": "Get a satellite's current position.",
+        "required": [],
+        "optional": [
+          "id"
+        ],
+        "example": {
+          "id": 25544
+        }
+      },
+      {
+        "id": "positions.list",
+        "summary": "Get satellite positions at timestamps.",
+        "required": [
+          "timestamps"
+        ],
+        "optional": [
+          "id"
+        ],
+        "example": {
+          "id": 25544,
+          "timestamps": [
+            1797031716
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "wikidata",
+    "name": "Wikidata",
+    "category": "Culture",
+    "website": "https://www.wikidata.org",
+    "license": "CC0 structured data",
+    "credit": "Wikidata contributors",
+    "operations": [
+      {
+        "id": "entities.search",
+        "summary": "Search Wikidata entities by label or alias.",
+        "required": [
+          "query"
+        ],
+        "optional": [
+          "offset",
+          "limit",
+          "language"
+        ],
+        "example": {
+          "query": "Ada Lovelace",
+          "limit": 2
+        }
+      },
+      {
+        "id": "entities.get",
+        "summary": "Get one Wikidata entity by Q id.",
+        "required": [
+          "id"
+        ],
+        "optional": [
+          "language"
+        ],
+        "example": {
+          "id": "Q7259"
+        }
+      }
+    ]
+  },
+  {
+    "id": "wikipedia",
+    "name": "Wikipedia",
+    "category": "Culture",
+    "website": "https://www.wikipedia.org",
+    "license": "CC BY-SA; media licenses vary by file",
+    "credit": "Wikipedia contributors",
+    "operations": [
+      {
+        "id": "pages.search",
+        "summary": "Search Wikipedia pages and return extracts.",
+        "required": [
+          "query"
+        ],
+        "optional": [
+          "limit",
+          "offset",
+          "language"
+        ],
+        "example": {
+          "query": "Ada Lovelace",
+          "limit": 2
+        }
+      },
+      {
+        "id": "pages.get",
+        "summary": "Get one Wikipedia page by title.",
+        "required": [
+          "title"
+        ],
+        "optional": [
+          "summary_only",
+          "language"
+        ],
+        "example": {
+          "title": "Ada Lovelace"
+        }
+      }
+    ]
+  },
+  {
+    "id": "wordpress",
+    "name": "WordPress sites",
+    "category": "Web & data",
+    "website": "https://developer.wordpress.org/rest-api/",
+    "license": "Site content terms apply; adapter is open source",
+    "credit": "WordPress site authors",
+    "operations": [
+      {
+        "id": "posts.search",
+        "summary": "Search or list posts on a configured WordPress site.",
+        "required": [
+          "site"
+        ],
+        "optional": [
+          "query",
+          "page",
+          "per_page",
+          "category_id",
+          "tag_id"
+        ],
+        "example": {
+          "site": "a4m",
+          "per_page": 2
+        }
+      },
+      {
+        "id": "posts.get",
+        "summary": "Get one WordPress post by id.",
+        "required": [
+          "site",
+          "id"
+        ],
+        "optional": [],
+        "example": {
+          "site": "a4m",
+          "id": 20565
+        }
+      },
+      {
+        "id": "pages.get",
+        "summary": "Get one WordPress page by id.",
+        "required": [
+          "site",
+          "id"
+        ],
+        "optional": [],
+        "example": {
+          "site": "a4m",
+          "id": 1137
+        }
+      },
+      {
+        "id": "pages.search",
+        "summary": "Search or list pages on a configured WordPress site.",
+        "required": [
+          "site"
+        ],
+        "optional": [
+          "query",
+          "page",
+          "per_page",
+          "category_id",
+          "tag_id"
+        ],
+        "example": {
+          "site": "a4m",
+          "per_page": 2
+        }
+      },
+      {
+        "id": "terms.list",
+        "summary": "List WordPress categories or tags.",
+        "required": [
+          "site"
+        ],
+        "optional": [
+          "taxonomy",
+          "search",
+          "page",
+          "per_page"
+        ],
+        "example": {
+          "site": "a4m",
+          "taxonomy": "categories",
+          "per_page": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "workable",
+    "name": "Workable job boards",
+    "category": "Jobs",
+    "website": "https://www.workable.com",
+    "license": "Public job-board data; employer content terms apply",
+    "credit": "Workable / hiring employer",
+    "operations": [
+      {
+        "id": "jobs.list",
+        "summary": "List jobs on a Workable account.",
+        "required": [
+          "account"
+        ],
+        "optional": [],
+        "example": {
+          "account": "busright"
+        }
+      },
+      {
+        "id": "jobs.get",
+        "summary": "Get one Workable job by shortcode.",
+        "required": [
+          "account",
+          "shortcode"
+        ],
+        "optional": [],
+        "example": {
+          "account": "busright",
+          "shortcode": "2BF80B7E27"
+        }
+      }
+    ]
+  },
+  {
+    "id": "workday",
+    "name": "Workday career sites",
+    "category": "Jobs",
+    "website": "https://www.workday.com",
+    "license": "Public job-board data; employer content terms apply",
+    "credit": "Workday / hiring employer",
+    "operations": [
+      {
+        "id": "jobs.search",
+        "summary": "Search a Workday career site.",
+        "required": [
+          "tenant",
+          "wd",
+          "site"
+        ],
+        "optional": [
+          "search_text",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "tenant": "nvidia",
+          "wd": 5,
+          "site": "NVIDIAExternalCareerSite",
+          "search_text": "engineer",
+          "limit": 2
+        }
+      },
+      {
+        "id": "jobs.get",
+        "summary": "Get one Workday job by its public job path.",
+        "required": [
+          "tenant",
+          "wd",
+          "site",
+          "path"
+        ],
+        "optional": [],
+        "example": {
+          "tenant": "nvidia",
+          "wd": 5,
+          "site": "NVIDIAExternalCareerSite",
+          "path": "/job/US-CA-Santa-Clara/Senior-Software-Engineer--Agentic-Engineering_JR2018162"
+        }
+      }
+    ]
+  },
+  {
+    "id": "worldbank",
+    "name": "World Bank Data",
+    "category": "Finance",
+    "website": "https://data.worldbank.org",
+    "license": "CC BY 4.0 for World Development Indicators unless noted",
+    "credit": "The World Bank",
+    "operations": [
+      {
+        "id": "indicators.series",
+        "summary": "Get one country/indicator time series.",
+        "required": [
+          "indicator"
+        ],
+        "optional": [
+          "country",
+          "per_page",
+          "page"
+        ],
+        "example": {
+          "country": "US",
+          "indicator": "SP.POP.TOTL",
+          "per_page": 2
+        }
+      },
+      {
+        "id": "countries.list",
+        "summary": "List countries and regions.",
+        "required": [],
+        "optional": [
+          "per_page",
+          "page"
+        ],
+        "example": {
+          "per_page": 2
+        }
+      },
+      {
+        "id": "indicators.list",
+        "summary": "List World Bank indicators.",
+        "required": [],
+        "optional": [
+          "per_page",
+          "page"
+        ],
+        "example": {
+          "per_page": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "worldbank-procurement",
+    "name": "World Bank procurement notices",
+    "category": "Government",
+    "website": "https://projects.worldbank.org/en/projects-operations/procurement",
+    "license": "World Bank open data; attribution to the World Bank required",
+    "credit": "World Bank Group",
+    "operations": [
+      {
+        "id": "notices.search",
+        "summary": "Search World Bank procurement notices by keyword.",
+        "required": [
+          "query"
+        ],
+        "optional": [
+          "rows",
+          "offset"
+        ],
+        "example": {
+          "query": "software",
+          "rows": 3
+        }
+      }
+    ]
+  },
+  {
+    "id": "zenodo",
+    "name": "Zenodo",
+    "category": "Research",
+    "website": "https://zenodo.org",
+    "license": "Record-specific licenses; Zenodo terms apply",
+    "credit": "Zenodo / CERN",
+    "operations": [
+      {
+        "id": "records.search",
+        "summary": "Search Zenodo records.",
+        "required": [
+          "query"
+        ],
+        "optional": [
+          "size",
+          "page"
+        ],
+        "example": {
+          "query": "climate",
+          "size": 2
+        }
+      },
+      {
+        "id": "records.get",
+        "summary": "Get one Zenodo record by id.",
+        "required": [
+          "id"
+        ],
+        "optional": [],
+        "example": {
+          "id": 23077368
+        }
+      }
+    ]
+  },
+  {
+    "id": "zippopotam",
+    "name": "Zippopotam.us",
+    "category": "Places & nature",
+    "website": "https://www.zippopotam.us",
+    "license": "Postal data adapted from GeoNames (CC BY 4.0); Zippopotam.us free API",
+    "credit": "Zippopotam.us / GeoNames",
+    "operations": [
+      {
+        "id": "postal.lookup",
+        "summary": "Look up places by ZIP code or postal code and country.",
+        "required": [
+          "country",
+          "postal_code"
+        ],
+        "optional": [],
+        "example": {
+          "country": "us",
+          "postal_code": "90210"
+        }
+      },
+      {
+        "id": "city.postal_codes",
+        "summary": "List postal codes for a city within a country and state.",
+        "required": [
+          "country",
+          "state",
+          "city"
+        ],
+        "optional": [],
+        "example": {
+          "country": "us",
+          "state": "ma",
+          "city": "belmont"
+        }
+      }
+    ]
+  }
+]

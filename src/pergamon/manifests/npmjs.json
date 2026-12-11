@@ -1,0 +1,139 @@
+{
+  "id": "npmjs",
+  "name": "npm",
+  "description": "Search the npm package registry and retrieve package metadata.",
+  "homepage": "https://www.npmjs.com",
+  "license": "npm terms; package licenses vary",
+  "attribution": "npm",
+  "base_url": "https://registry.npmjs.org",
+  "allowed_hosts": [
+    "registry.npmjs.org"
+  ],
+  "capabilities": [
+    {
+      "id": "packages.get",
+      "summary": "Get one npm package by name.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "package": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "package"
+        ]
+      },
+      "request": {
+        "method": "GET",
+        "path": "/{package}/latest"
+      },
+      "response": {
+        "data": {
+          "package": {
+            "$path": "$"
+          }
+        }
+      },
+      "primitive": {
+        "kind": "entity",
+        "items_path": "$",
+        "id": {
+          "$path": "name"
+        },
+        "title": {
+          "$path": "name"
+        },
+        "fields": {
+          "name": {
+            "$path": "name"
+          },
+          "entity_type": "npm_package",
+          "url": {
+            "$path": "homepage"
+          },
+          "summary": {
+            "$path": "description"
+          },
+          "labels": {
+            "$path": "keywords"
+          }
+        }
+      }
+    },
+    {
+      "id": "packages.search",
+      "summary": "Search npm packages.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 1
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0
+          }
+        },
+        "required": [
+          "query"
+        ]
+      },
+      "request": {
+        "method": "GET",
+        "path": "/-/v1/search",
+        "query": {
+          "text": "{query}",
+          "size": "{limit}",
+          "from": "{offset}"
+        }
+      },
+      "response": {
+        "data": {
+          "packages": {
+            "$path": "objects"
+          },
+          "count": {
+            "$path": "total"
+          }
+        },
+        "total_path": "total"
+      },
+      "primitive": {
+        "kind": "entity",
+        "items_path": "objects",
+        "id": {
+          "$path": "package.name"
+        },
+        "title": {
+          "$path": "package.name"
+        },
+        "fields": {
+          "name": {
+            "$path": "package.name"
+          },
+          "entity_type": "npm_package",
+          "url": {
+            "$path": "package.links.npm"
+          },
+          "summary": {
+            "$path": "package.description"
+          },
+          "labels": {
+            "$path": "package.keywords"
+          }
+        }
+      }
+    }
+  ],
+  "cache_ttl_seconds": 3600
+}

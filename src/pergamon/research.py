@@ -1,0 +1,606 @@
+"""Task-level searches and compact evidence over the same registered adapters as /scrape."""
+
+from __future__ import annotations
+
+import asyncio
+import logging
+import re
+import time
+from collections import defaultdict
+from typing import Annotated, Literal, NamedTuple
+
+from pydantic import BaseModel, ConfigDict, Field, JsonValue, StringConstraints, ValidationError
+
+from pergamon.contracts import ErrorDetail, ExecuteRequest, ExecuteResponse, Page, SourceProvenance
+from pergamon.errors import InvalidOptions, PergamonError
+from pergamon.gateway import Gateway
+from pergamon.primitives import Place, Primitive, PrimitiveKind
+from pergamon.registry import ProviderRegistry
+
+logger = logging.getLogger(__name__)
+
+Topic = Literal[
+    "company",
+    "papers",
+    "datasets",
+    "public_spending",
+    "clinical",
+    "software",
+    "organizations",
+    "places",
+    "jobs",
+    "tenders",
+    "books",
+    "art",
+    "literature",
+]
+Query = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=300)]
+Limit = Annotated[int, Field(ge=1, le=20)]
+
+
+class ResearchRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    topic: Topic
+    query: Query
+    limit: Limit = Field(default=3, description="Maximum records per source")
+    providers: list[str] | None = Field(default=None, min_length=1)
+    preview: bool = Field(default=False, description="Show exact calls without contacting sources")
+    fresh: bool = Field(default=False, description="Bypass cache reads and writes")
+
+
+class RecordCall(ExecuteRequest):
+    model_config = ConfigDict(extra="forbid")
+    require_doi: str | None = Field(default=None, min_length=1, max_length=300)
+    match_title: Query | None = Field(
+        default=None, description="Case-insensitive substring on this provider page before slicing"
+    )
+    start: int = Field(default=0, ge=0, description="Index within the matching provider page")
+
+
+class RecordsRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    calls: list[RecordCall] = Field(min_length=1, max_length=20)
+    limit: Limit = Field(default=3, description="Maximum records per call")
+    preview: bool = False
+
+
+class Record(BaseModel):
+    id: str
+    kind: PrimitiveKind
+    title: str
+    url: str | None = None
+    identifiers: dict[str, str] = Field(default_factory=dict)
+    facts: dict[str, JsonValue]
+    shortened: list[str] = Field(default_factory=list)
+    detail: ExecuteRequest | None = None
+    related: list[ExecuteRequest] = Field(default_factory=list)
+
+
+class SourceResult(BaseModel):
+    call: RecordCall
+    status: Literal["ready", "ok", "empty", "error"]
+    error: ErrorDetail | None = None
+    provenance: SourceProvenance | None = None
+    elapsed_ms: int | None = None
+    page: Page | None = None
+    page_records: int | None = None
+    matched_records: int | None = None
+    limitations: str | None = None
+    excluded: int = 0
+    scope: Literal["recent_submissions"] | None = None
+    records: list[Record] = Field(default_factory=list)
+    next_call: RecordCall | None = None
+
+
+class Evidence(BaseModel):
+    status: Literal["preview", "complete", "partial", "empty", "failed"]
+    sources: list[SourceResult]
+    record_count: int
+    # Index by canonical DOI, retaining each source's own title, fields and attribution.
+    shared_dois: dict[str, list[str]]
+    next_calls: list[RecordCall] = Field(default_factory=list)
+    retry_calls: list[RecordCall] = Field(default_factory=list)
+    guidance: str | None = None
+
+
+class Search(NamedTuple):
+    provider: str
+    capability: str
+    size: str | None = "limit"
+    term: str = "query"
+
+
+SEARCHES: dict[Topic, tuple[Search, ...]] = {
+    "organizations": (
+        Search("fr-recherche-entreprises", "companies.search"),
+        Search("brreg-enhetsregisteret", "companies.search", term="name"),
+        Search("propublica-nonprofits", "organizations.search", None),
+        Search("ror", "organizations.search", None),
+    ),
+    "places": (
+        Search("photon", "places.search"),
+        Search("openmeteo", "geocoding.search", "count", "name"),
+    ),
+    "jobs": (
+        Search("jobicy", "jobs.search", "count", "tag"),
+        Search("remoteok", "jobs.search", term="tag"),
+    ),
+    "tenders": (
+        Search("contracts-finder", "notices.search", "size", "keyword"),
+        Search("ted", "notices.search", term="keywords"),
+        Search("worldbank-procurement", "notices.search", "rows"),
+    ),
+    "books": (
+        Search("openlibrary", "books.search"),
+        Search("loc", "items.search"),
+        Search("internetarchive", "items.search"),
+    ),
+    "art": (
+        Search("artic", "artworks.search"),
+        Search("clevelandart", "artworks.search"),
+    ),
+    "literature": (
+        Search("openalex", "works.search"),
+        Search("doaj", "articles.search"),
+        Search("hal", "publications.search"),
+        Search("nasa-ntrs", "citations.search"),
+        Search("openreview", "notes.search", term="term"),
+    ),
+    "company": (
+        Search("gleif", "lei-records.search"),
+        Search("wikidata", "entities.search"),
+        Search("usaspending", "awards.search"),
+    ),
+    "papers": (
+        Search("crossref", "works.search"),
+        Search("pubmed", "articles.search"),
+        Search("europepmc", "articles.search"),
+    ),
+    "datasets": (
+        Search("harvarddataverse", "datasets.search"),
+        Search("zenodo", "records.search", "size"),
+        Search("datacite", "dois.search", "page_size"),
+    ),
+    "public_spending": (
+        Search("usaspending", "awards.search"),
+        Search("federalregister", "documents.search"),
+    ),
+    "clinical": (Search("clinicaltrials", "studies.search"), Search("pubmed", "articles.search")),
+    "software": (
+        Search("npmjs", "packages.search"),
+        Search("crates", "crates.search"),
+        Search("nuget", "packages.search"),
+        Search("maven", "artifacts.search"),
+    ),
+}
+
+GUIDANCE: dict[Topic, str] = {
+    "organizations": "Compare legal names and jurisdiction. Follow detail by SIREN, Norwegian "
+    "organization number, EIN or ROR ID. A name match alone cannot establish identity.",
+    "places": "Check country and region before following a forecast for the returned coordinates.",
+    "jobs": "Use a single tag. Credit Jobicy and Remote OK and link to each original posting. "
+    "A page of recent listings does not cover all openings.",
+    "tenders": "Check eligibility, deadlines and award status in each notice. UK results cover "
+    "top hits only. Do not count awarded or expired notices as open opportunities.",
+    "books": "Distinguish editions, works and archival items. Check rights on each item.",
+    "art": "Credit the museum. Check each object's image rights separately.",
+    "literature": "Review papers, technical reports and discussions separately. Compare DOIs. "
+    "Use the papers topic for exact DOI lookup.",
+    "company": "Treat names and awards as candidates. Compare legal IDs and addresses. "
+    "Open the Wikidata detail, then follow related calls by LEI or CIK. "
+    "SEC requires a ticker or CIK and PERGAMON_CONTACT_EMAIL.",
+    "datasets": "Repositories may also return publications or other resources. Check each kind.",
+    "public_spending": "Treat federal notices and contract awards as distinct records.",
+    "clinical": "Trial registrations and publications are separate types of evidence.",
+}
+
+
+def canonical_doi(text: str) -> str | None:
+    match = re.fullmatch(
+        r"(?:(?:https?://(?:dx\.)?doi\.org/)|doi:\s*)?(10\.\d{4,9}/\S+)", text.strip(), re.I
+    )
+    return match[1].casefold() if match else None
+
+
+def plan(request: ResearchRequest) -> RecordsRequest:
+    searches = SEARCHES[request.topic]
+    by_id = {s.provider: s for s in searches}
+    selected = request.providers or list(by_id)
+    if len(set(selected)) != len(selected) or not set(selected) <= by_id.keys():
+        raise InvalidOptions(
+            "Select distinct providers for this topic", details={"choices": list(by_id)}
+        )
+    doi = canonical_doi(request.query) if request.topic == "papers" else None
+    calls = [
+        RecordCall(
+            provider=s.provider,
+            capability="works.get" if doi and s.provider == "crossref" else s.capability,
+            require_doi=doi,
+            options={"doi": doi}
+            if doi and s.provider == "crossref"
+            else {
+                s.term: request.query.casefold() if s.term == "tag" else (doi or request.query),
+                **({s.size: request.limit} if s.size else {}),
+                **({"field": "entity.legalName"} if s.provider == "gleif" else {}),
+            },
+            cache_ttl_seconds=0 if request.fresh else None,
+        )
+        for s in (by_id[key] for key in selected)
+    ]
+    return RecordsRequest(calls=calls, limit=request.limit, preview=request.preview)
+
+
+# Only follow published identifiers. Names, title similarities and search ranks are not IDs.
+_DETAILS = {
+    ("fr-recherche-entreprises", "companies.search"): ("companies.get", "siren", "siren"),
+    ("brreg-enhetsregisteret", "companies.search"): (
+        "companies.get",
+        "organisation_number",
+        "organisation_number",
+    ),
+    ("propublica-nonprofits", "organizations.search"): ("organizations.get", "ein", "ein"),
+    ("ror", "organizations.search"): ("organizations.get", "ror", "ror_id"),
+    ("fdic-banks", "institutions.search"): ("institutions.get", "fdic_cert", "cert"),
+    ("openlibrary", "books.search"): ("works.get", "openlibrary_work", "work_id"),
+    ("loc", "items.search"): ("items.get", "loc_item", "item_id"),
+    ("internetarchive", "items.search"): ("items.get", "internet_archive", "identifier"),
+    ("artic", "artworks.search"): ("artworks.get", "artic_artwork", "artwork_id"),
+    ("clevelandart", "artworks.search"): ("artworks.get", "cleveland_accession", "artwork_id"),
+    ("openalex", "works.search"): ("works.get", "source_id", "id"),
+    ("doaj", "articles.search"): ("articles.get", "source_id", "id"),
+    ("hal", "publications.search"): ("publications.get", "source_id", "id"),
+    ("nasa-ntrs", "citations.search"): ("citations.get", "source_id", "id"),
+    ("crossref", "works.search"): ("works.get", "doi", "doi"),
+    ("pubmed", "articles.search"): ("articles.get", "pmid", "pmid"),
+    ("gleif", "lei-records.search"): ("lei-records.get", "lei", "lei"),
+    ("wikidata", "entities.search"): ("entities.get", "wikidata", "id"),
+    ("usaspending", "awards.search"): ("awards.get", "generated_internal_id", "award_id"),
+    ("clinicaltrials", "studies.search"): ("studies.get", "nct", "nct_id"),
+    ("datacite", "dois.search"): ("dois.get", "doi", "doi"),
+}
+
+
+def _detail(call: RecordCall, item: Primitive) -> ExecuteRequest | None:
+    if call.provider == "greenhouse" and call.capability == "jobs.list":
+        job_id = item.attributes.get("id")
+        if isinstance(job_id, int):
+            return ExecuteRequest(
+                provider="greenhouse",
+                capability="jobs.get",
+                options={
+                    "board_token": call.options["board_token"],
+                    "job_id": job_id,
+                    "include_content": True,
+                },
+            )
+    if call.provider == "europepmc" and call.capability == "articles.search":
+        source, external_id = item.attributes.get("source"), item.attributes.get("id")
+        if isinstance(source, str) and isinstance(external_id, str):
+            return ExecuteRequest(
+                provider="europepmc",
+                capability="articles.get",
+                options={"id": external_id, "source": source},
+            )
+    mapping = _DETAILS.get((call.provider, call.capability))
+    if mapping:
+        capability, key, option = mapping
+        value = item.identifiers.get(key)
+        if value and key == "ein":
+            value = value.replace("-", "")
+        if value:
+            return ExecuteRequest(
+                provider=call.provider, capability=capability, options={option: value}
+            )
+    return None
+
+
+def _related(item: Primitive) -> list[ExecuteRequest]:
+    if item.provider == "eonet" and (category := item.identifiers.get("category")):
+        return [
+            ExecuteRequest(
+                provider="eonet",
+                capability="events.list",
+                options={"category": category, "limit": 3},
+            )
+        ]
+    if isinstance(item, Place) and item.provider in {
+        "photon",
+        "openmeteo",
+        "zippopotam",
+        "noaa-coops",
+        "usgs-water",
+    }:
+        if (
+            station := item.identifiers.get("coops_station")
+        ) and item.place_type == "coops_waterlevels_station":
+            return [
+                ExecuteRequest(
+                    provider="noaa-coops",
+                    capability="water_level.observations",
+                    options={"station": station},
+                )
+            ]
+        if site := item.identifiers.get("usgs_site"):
+            return [
+                ExecuteRequest(
+                    provider="usgs-water",
+                    capability="readings.latest",
+                    options={"monitoring_location_id": site},
+                )
+            ]
+        if item.latitude is not None and item.longitude is not None:
+            return [
+                ExecuteRequest(
+                    provider="openmeteo",
+                    capability="forecast.get",
+                    options={"latitude": item.latitude, "longitude": item.longitude},
+                )
+            ]
+    if (
+        item.provider == "fdic-banks"
+        and item.kind == "organization"
+        and (cert := item.identifiers.get("fdic_cert"))
+    ):
+        return [
+            ExecuteRequest(
+                provider="fdic-banks",
+                capability="locations.search",
+                options={"cert": cert, "limit": 3},
+            )
+        ]
+    if item.provider != "wikidata":
+        return []
+    calls = []
+    if lei := item.identifiers.get("lei"):
+        calls.append(
+            ExecuteRequest(provider="gleif", capability="lei-records.get", options={"lei": lei})
+        )
+    if cik := item.identifiers.get("cik"):
+        calls.append(
+            ExecuteRequest(
+                provider="sec", capability="filings.search", options={"identifier": cik, "limit": 3}
+            )
+        )
+    return calls
+
+
+# Promote only named, decision-relevant fields. Keep arbitrary upstream attributes out.
+_SOURCE_FACTS = {
+    "contracts-finder": ("buyer", "deadline", "status", "region"),
+    "ted": ("buyer", "buyer_country", "deadline", "publication_number"),
+    "worldbank-procurement": ("project", "reference", "country", "deadline", "status"),
+    "clevelandart": ("technique", "license_status"),
+    "loc": ("access_restricted",),
+    "openalex": ("cited_by_count",),
+    "noaa-coops": ("distance_km",),
+    **{
+        p: ("status", "legal_form", "registration_date")
+        for p in (
+            "fr-recherche-entreprises",
+            "brreg-enhetsregisteret",
+            "propublica-nonprofits",
+            "ror",
+        )
+    },
+}
+
+
+def _compact(call: RecordCall, item: Primitive) -> Record:
+    shortened: list[str] = []
+
+    def clip(name: str, value: JsonValue) -> JsonValue:
+        if isinstance(value, str) and len(value) > 360:
+            shortened.append(name)
+            return value[:359] + "…"
+        if isinstance(value, list):
+            if len(value) > 5:
+                shortened.append(name)
+            return [clip(name, v) for v in value[:5]]
+        if isinstance(value, dict):
+            return {k: clip(name, v) for k, v in value.items()}
+        return value
+
+    values = item.model_dump(
+        mode="json",
+        exclude_none=True,
+        exclude_defaults=True,
+        exclude={"attributes", "id", "kind", "provider", "title", "identifiers", "url"},
+    )
+    facts = {
+        k: clip(k, v)
+        for k, v in values.items()
+        if v != item.title and (k == "summary" or v != values.get("summary"))
+    }
+    for key in _SOURCE_FACTS.get(item.provider, ()):
+        if (value := item.attributes.get(key)) is not None:
+            facts[key] = clip(key, value)
+    return Record(
+        id=item.id,
+        kind=item.kind,
+        title=item.title,
+        url=item.url,
+        identifiers=item.identifiers,
+        facts=facts,
+        shortened=list(dict.fromkeys(shortened)),
+        detail=_detail(call, item),
+        related=_related(item),
+    )
+
+
+def _next(
+    registry: ProviderRegistry, call: RecordCall, response: ExecuteResponse, end: int, matches: int
+) -> RecordCall | None:
+    if end < matches:
+        return call.model_copy(update={"start": end})
+    cursor = response.page.next_cursor if response.page else None
+    if not cursor or not response.primitives:
+        return None
+    _, cap = registry.capability(call.provider, call.capability)
+    fields = cap.input_model.model_fields
+    candidates = [
+        k
+        for k in (
+            "page_token",
+            "cursor",
+            "offset",
+            "page",
+            "page_number",
+            "skip",
+            "start",
+            "resumption_token",
+        )
+        if k in fields
+    ]
+    if len(candidates) != 1:
+        return None
+    key = candidates[0]
+    options = {**call.options, key: cursor}
+    try:
+        validated = cap.input_model.model_validate(options)
+    except ValidationError:
+        return None
+    if validated == cap.input_model.model_validate(call.options):
+        return None
+    return call.model_copy(
+        update={"options": validated.model_dump(mode="json", exclude_unset=True), "start": 0}
+    )
+
+
+def _shared_dois(sources: list[SourceResult]) -> dict[str, list[str]]:
+    groups: dict[str, dict[str, str]] = defaultdict(dict)
+    for source in sources:
+        for record in source.records:
+            doi = canonical_doi(record.identifiers.get("doi", ""))
+            if doi:
+                groups[doi][source.call.provider] = record.id
+    return {k: list(v.values()) for k, v in groups.items() if len(v) > 1}
+
+
+def validate_call(registry: ProviderRegistry, call: RecordCall) -> None:
+    adapter, cap = registry.capability(call.provider, call.capability)
+    adapter.check_configuration()
+    # A misspelled filter must not silently broaden a search.
+    unknown = sorted(call.options.keys() - cap.input_model.model_fields.keys())
+    if unknown:
+        raise InvalidOptions(
+            "Unknown capability options",
+            details={
+                "unknown": list[JsonValue](unknown),
+                "allowed": list[JsonValue](sorted(cap.input_model.model_fields)),
+            },
+        )
+    cap.input_model.model_validate(call.options)
+    for field, aliases in adapter.configured_options().items():
+        if field in call.options and call.options[field] not in aliases:
+            raise InvalidOptions(
+                f"Unknown configured {field}", details={"choices": list[JsonValue](aliases)}
+            )
+
+
+class Research:
+    def __init__(self, registry: ProviderRegistry, gateway: Gateway, timeout: float):
+        self.registry = registry
+        self.gateway = gateway
+        self.timeout = timeout
+
+    async def search(self, request: ResearchRequest, request_id: str) -> Evidence:
+        result = await self.read(plan(request), request_id)
+        result.guidance = GUIDANCE.get(request.topic)
+        return result
+
+    async def _one(
+        self, call: RecordCall, request: RecordsRequest, request_id: str
+    ) -> SourceResult:
+        start = time.monotonic()
+        try:
+            validate_call(self.registry, call)
+            if request.preview:
+                return SourceResult(call=call, status="ready")
+            async with asyncio.timeout(self.timeout):
+                response = await self.gateway.execute_coalesced(call, request_id=request_id)
+            matches = response.primitives
+            if call.match_title:
+                needle = call.match_title.casefold()
+                matches = [item for item in matches if needle in item.title.casefold()]
+            page = matches[call.start : call.start + request.limit]
+            records = [
+                _compact(call, item)
+                for item in page
+                if not call.require_doi
+                or canonical_doi(item.identifiers.get("doi", "")) == call.require_doi.casefold()
+            ]
+            limits = response.data.get("limitations") if isinstance(response.data, dict) else None
+            return SourceResult(
+                limitations=limits if isinstance(limits, str) else None,
+                call=call,
+                status="ok" if records else "empty",
+                records=records,
+                provenance=response.provenance,
+                page=response.page,
+                page_records=len(response.primitives),
+                matched_records=len(matches) if call.match_title else None,
+                excluded=len(page) - len(records),
+                scope="recent_submissions"
+                if (call.provider, call.capability) == ("sec", "filings.search")
+                else None,
+                elapsed_ms=round((time.monotonic() - start) * 1000),
+                next_call=_next(
+                    self.registry, call, response, call.start + len(page), len(matches)
+                ),
+            )
+        except ValidationError as exc:
+            error = ErrorDetail(
+                code="invalid_options",
+                message="Check capability options",
+                details=[{"location": list(e["loc"]), "message": e["msg"]} for e in exc.errors()],
+            )
+        except PergamonError as exc:
+            error = ErrorDetail(
+                code=exc.code,
+                message=exc.message,
+                retryable=exc.retryable,
+                details=exc.details,
+                upstream_status=exc.upstream_status,
+            )
+        except TimeoutError:
+            error = ErrorDetail(
+                code="deadline_exceeded", message="Source deadline exceeded", retryable=True
+            )
+        except Exception:
+            logger.exception(
+                "Failed record call %s %s/%s", request_id, call.provider, call.capability
+            )
+            error = ErrorDetail(code="internal_error", message="Unexpected source failure")
+        return SourceResult(
+            call=call,
+            status="error",
+            error=error,
+            elapsed_ms=round((time.monotonic() - start) * 1000),
+        )
+
+    async def read(self, request: RecordsRequest, request_id: str) -> Evidence:
+        sources = list(
+            await asyncio.gather(
+                *(
+                    self._one(call, request, f"{request_id}:{index}")
+                    for index, call in enumerate(request.calls)
+                )
+            )
+        )
+        count = sum(len(s.records) for s in sources)
+        errors = sum(s.status == "error" for s in sources)
+        status: Literal["preview", "complete", "partial", "empty", "failed"]
+        if request.preview:
+            status = "preview" if not errors else "failed"
+        elif errors:
+            status = "partial" if count else "failed"
+        else:
+            status = "complete" if count else "empty"
+        return Evidence(
+            status=status,
+            sources=sources,
+            record_count=count,
+            shared_dois=_shared_dois(sources),
+            next_calls=[s.next_call for s in sources if s.next_call],
+            retry_calls=[s.call for s in sources if s.error and s.error.retryable],
+        )

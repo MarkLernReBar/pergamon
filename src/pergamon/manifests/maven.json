@@ -1,0 +1,78 @@
+{
+  "id": "maven",
+  "name": "Maven Central",
+  "description": "Search Maven Central Java/JVM artifacts.",
+  "homepage": "https://central.sonatype.com",
+  "license": "Maven Central terms; artifact licenses vary",
+  "attribution": "Maven Central / Sonatype",
+  "base_url": "https://central.sonatype.com",
+  "allowed_hosts": [
+    "central.sonatype.com"
+  ],
+  "capabilities": [
+    {
+      "id": "artifacts.search",
+      "summary": "Search Maven Central artifacts.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 1
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20
+          }
+        },
+        "required": [
+          "query"
+        ]
+      },
+      "request": {
+        "method": "GET",
+        "path": "/solrsearch/select",
+        "query": {
+          "q": "{query}",
+          "rows": "{limit}",
+          "wt": "json"
+        }
+      },
+      "response": {
+        "data": {
+          "artifacts": {
+            "$path": "response.docs"
+          },
+          "count": {
+            "$path": "response.numFound"
+          }
+        },
+        "total_path": "response.numFound"
+      },
+      "primitive": {
+        "kind": "entity",
+        "items_path": "response.docs",
+        "id": {
+          "$path": "id"
+        },
+        "title": {
+          "$path": "id"
+        },
+        "fields": {
+          "name": {
+            "$path": "a"
+          },
+          "entity_type": "maven_artifact",
+          "labels": {
+            "$list": {
+              "$path": "g"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "cache_ttl_seconds": 3600
+}

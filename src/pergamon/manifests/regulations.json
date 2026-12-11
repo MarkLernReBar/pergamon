@@ -1,0 +1,88 @@
+{
+  "id": "regulations",
+  "name": "Regulations.gov",
+  "description": "Search U.S. federal regulatory dockets and documents.",
+  "homepage": "https://www.regulations.gov",
+  "license": "U.S. Government public data; Regulations.gov terms apply",
+  "attribution": "Regulations.gov",
+  "base_url": "https://api.regulations.gov/v4",
+  "allowed_hosts": [
+    "api.regulations.gov"
+  ],
+  "capabilities": [
+    {
+      "id": "documents.search",
+      "summary": "Search regulatory documents.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 1
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          }
+        },
+        "required": [
+          "query"
+        ]
+      },
+      "request": {
+        "method": "GET",
+        "path": "/documents",
+        "query": {
+          "filter[searchTerm]": "{query}",
+          "page[size]": "{limit}",
+          "page[number]": "{page}"
+        }
+      },
+      "response": {
+        "data": {
+          "documents": {
+            "$path": "data"
+          },
+          "count": {
+            "$path": "meta.totalElements"
+          }
+        },
+        "total_path": "meta.totalElements"
+      },
+      "primitive": {
+        "kind": "document",
+        "items_path": "data",
+        "id": {
+          "$path": "id"
+        },
+        "title": {
+          "$path": "attributes.title"
+        },
+        "fields": {
+          "document_type": {
+            "$path": "attributes.documentType"
+          },
+          "summary": {
+            "$path": "attributes.summary"
+          },
+          "published_at": {
+            "$path": "attributes.postedDate"
+          }
+        }
+      }
+    }
+  ],
+  "auth": {
+    "env": "PERGAMON_REGULATIONS_API_KEY",
+    "in": "query",
+    "name": "api_key",
+    "required": true
+  }
+}

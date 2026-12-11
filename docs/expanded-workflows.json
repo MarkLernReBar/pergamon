@@ -1,0 +1,308 @@
+{
+  "started": "2026-12-11T22:56:46.978791+00:00",
+  "mcp": {
+    "temperature": {
+      "\u00b0C": 20.3,
+      "\u00b0F": 68.6
+    },
+    "topics": [
+      "organizations",
+      "places",
+      "jobs",
+      "tenders",
+      "books",
+      "art",
+      "literature",
+      "company",
+      "papers",
+      "datasets",
+      "public_spending",
+      "clinical",
+      "software"
+    ],
+    "templates": [
+      "pergamon://providers/{provider}"
+    ],
+    "prompts": [
+      "compare_sources"
+    ],
+    "tools": [
+      "plan",
+      "search_capabilities",
+      "execute",
+      "research",
+      "read_records"
+    ],
+    "missing": [
+      "country",
+      "postal_code"
+    ],
+    "place": "Beverly Hills, California, 90210, US",
+    "forecast": {
+      "time": "2026-12-11T14:45",
+      "interval": 900,
+      "temperature_2m": 20.3
+    },
+    "sources": [
+      [
+        "https://api.zippopotam.us/us/90210"
+      ],
+      [
+        "https://api.open-meteo.com/v1/forecast?latitude=34.0901&longitude=-118.4065&forecast_days=7&timezone=auto&current=temperature_2m"
+      ]
+    ]
+  },
+  "cli": {
+    "title": "Ford Foundation",
+    "ein": "13-1684331",
+    "url": "https://projects.propublica.org/nonprofits/organizations/131684331",
+    "artwork": {
+      "title": "Water Lilies",
+      "url": "https://www.artic.edu/artworks/16568",
+      "id": "artic:16568",
+      "artist": [
+        "Claude Monet (French, 1840\u20131926)"
+      ]
+    }
+  },
+  "organizations": [
+    {
+      "provider": "fr-recherche-entreprises",
+      "title": "PARIS (ETS PARIS)",
+      "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/397836388",
+      "id": "fr-recherche-entreprises:397836388",
+      "upstream": [
+        "https://recherche-entreprises.api.gouv.fr/search?q=Paris&page=1&per_page=2"
+      ],
+      "reopened": "fr-recherche-entreprises:397836388"
+    },
+    {
+      "provider": "brreg-enhetsregisteret",
+      "title": "PARIS AS",
+      "url": "https://data.brreg.no/enhetsregisteret/oppslag/enheter/937600607",
+      "id": "brreg-enhetsregisteret:937600607",
+      "upstream": [
+        "https://data.brreg.no/enhetsregisteret/api/enheter?navn=Paris&size=2&page=0"
+      ],
+      "reopened": "brreg-enhetsregisteret:937600607"
+    },
+    {
+      "provider": "propublica-nonprofits",
+      "title": "Citysquare Paris",
+      "url": "https://projects.propublica.org/nonprofits/organizations/994180579",
+      "id": "propublica-nonprofits:994180579",
+      "upstream": [
+        "https://projects.propublica.org/nonprofits/api/v2/search.json?q=Paris&page=0"
+      ],
+      "reopened": "propublica-nonprofits:994180579"
+    },
+    {
+      "provider": "ror",
+      "title": "New York University Paris",
+      "url": "https://ror.org/05mq03431",
+      "id": "ror:05mq03431",
+      "upstream": [
+        "https://api.ror.org/v2/organizations?query=Paris&page=1"
+      ],
+      "reopened": "ror:05mq03431"
+    }
+  ],
+  "places": [
+    {
+      "provider": "photon",
+      "title": "Heidelberg",
+      "url": "https://www.openstreetmap.org/relation/62487",
+      "id": "photon:osm/relation/62487",
+      "upstream": [
+        "https://photon.komoot.io/api/?q=Heidelberg&limit=2"
+      ]
+    },
+    {
+      "provider": "openmeteo",
+      "title": "Heidelberg",
+      "url": "https://www.geonames.org/2907911/",
+      "id": "openmeteo:2907911",
+      "upstream": [
+        "https://geocoding-api.open-meteo.com/v1/search?name=Heidelberg&count=2&language=en&format=json"
+      ]
+    }
+  ],
+  "jobs": [
+    {
+      "provider": "jobicy",
+      "title": "Senior Software Engineer, Internal Tools & AI Automation",
+      "url": "https://jobicy.com/jobs/168527-senior-software-engineer-internal-tools-ai-automation",
+      "id": "jobicy:168527",
+      "upstream": [
+        "https://jobicy.com/api/v2/remote-jobs?count=2&tag=python"
+      ]
+    },
+    {
+      "provider": "remoteok",
+      "title": "Technical Support Engineer Contract",
+      "url": "https://remoteOK.com/remote-jobs/remote-technical-support-engineer-contract-certifyos-1138829",
+      "id": "remoteok:1138829",
+      "upstream": [
+        "https://remoteok.com/api?tags=python"
+      ]
+    }
+  ],
+  "tenders": [
+    {
+      "provider": "contracts-finder",
+      "title": "CA9891 - Corporate Software & Related Products and Services",
+      "url": "https://www.contractsfinder.service.gov.uk/Notice/5e231c83-8b41-4391-a4f0-dc0295d92d0c",
+      "id": "contracts-finder:5e231c83-8b41-4391-a4f0-dc0295d92d0c",
+      "upstream": [
+        "https://www.contractsfinder.service.gov.uk/api/rest/2/search_notices/json"
+      ]
+    },
+    {
+      "provider": "ted",
+      "title": "Belgium-Brussels: \u2018Marsur training and demonstration in support of EU Navfor Med Sophia\u2019",
+      "url": "https://ted.europa.eu/en/notice/434980-2016/xml",
+      "id": "ted:434980-2016",
+      "upstream": [
+        "https://api.ted.europa.eu/v3/notices/search"
+      ]
+    },
+    {
+      "provider": "worldbank-procurement",
+      "title": "Dynamics 365 Customer Service Professional software",
+      "url": "https://projects.worldbank.org/en/projects-operations/procurement-detail/OP00486827",
+      "id": "worldbank-procurement:OP00486827",
+      "upstream": [
+        "https://search.worldbank.org/api/v2/procnotices?format=json&qterm=software&rows=2&os=0"
+      ]
+    }
+  ],
+  "books": [
+    {
+      "provider": "openlibrary",
+      "title": "Jazz",
+      "url": "https://openlibrary.org/works/OL50563W",
+      "id": "openlibrary:OL50563W",
+      "upstream": [
+        "https://openlibrary.org/search.json?q=jazz&limit=2&page=1&fields=key%2Ctitle%2Cauthor_name%2Cfirst_publish_year%2Cedition_count%2Csubject"
+      ],
+      "reopened": "openlibrary:OL50563W"
+    },
+    {
+      "provider": "loc",
+      "title": "Jazz on the screen : a jazz and blues filmography",
+      "url": "https://www.loc.gov/item/2023871300/",
+      "id": "loc:2023871300",
+      "upstream": [
+        "https://www.loc.gov/books/?q=jazz&fo=json&at=results%2Cpagination&c=2&sp=1"
+      ],
+      "reopened": "loc:2023871300"
+    },
+    {
+      "provider": "internetarchive",
+      "title": "#5 Ella Fitzgerald - Jazz Singer",
+      "url": "https://archive.org/details/5jrwjdvdq4feymargtscpijqdu6fqh3bsie9gwfo",
+      "id": "internetarchive:5jrwjdvdq4feymargtscpijqdu6fqh3bsie9gwfo",
+      "upstream": [
+        "https://archive.org/advancedsearch.php?q=jazz&fl=identifier%2Ctitle%2Ccreator%2Cdate%2Cmediatype%2Csubject%2Ccollection&rows=2&page=1&output=json"
+      ],
+      "reopened": "internetarchive:5jrwjdvdq4feymargtscpijqdu6fqh3bsie9gwfo"
+    }
+  ],
+  "art": [
+    {
+      "provider": "artic",
+      "title": "Water Lilies",
+      "url": "https://www.artic.edu/artworks/16568",
+      "id": "artic:16568",
+      "upstream": [
+        "https://api.artic.edu/api/v1/artworks/search?q=Monet&limit=2&page=1&fields=id%2Ctitle%2Cdate_display%2Cartist_title%2Cartist_display%2Cdepartment_title%2Cclassification_title%2Cmedium_display%2Cplace_of_origin%2Cis_public_domain"
+      ],
+      "reopened": "artic:16568"
+    },
+    {
+      "provider": "clevelandart",
+      "title": "The Red Kerchief",
+      "url": "https://clevelandart.org/art/1958.39",
+      "id": "clevelandart:1958.39",
+      "upstream": [
+        "https://openaccess-api.clevelandart.org/api/artworks/?q=Monet&limit=2&skip=0"
+      ],
+      "reopened": "clevelandart:1958.39"
+    }
+  ],
+  "literature": [
+    {
+      "provider": "openalex",
+      "title": "Machine Learning",
+      "url": "https://doi.org/10.1007/978-981-15-1967-3",
+      "id": "openalex:W4232533539",
+      "upstream": [
+        "https://api.openalex.org/works?search=machine+learning&per-page=2&page=1"
+      ],
+      "reopened": "openalex:W4232533539"
+    },
+    {
+      "provider": "doaj",
+      "title": "A feature selection and scoring scheme for dimensionality reduction in a machine learning task",
+      "url": "https://doaj.org/article/000122f776cb4f27b0f575971a4bed38",
+      "id": "doaj:000122f776cb4f27b0f575971a4bed38",
+      "upstream": [
+        "https://doaj.org/api/v4/search/articles/machine%20learning?pageSize=2&page=1"
+      ],
+      "reopened": "doaj:000122f776cb4f27b0f575971a4bed38"
+    },
+    {
+      "provider": "hal",
+      "title": "Advancing Cybersecurity through Machine Learning: Bridging Gaps, Overcoming Challenges, and Enhancing Protection",
+      "url": "https://hal.science/hal-04987097v1",
+      "id": "hal:4987097",
+      "upstream": [
+        "https://api.archives-ouvertes.fr/search/?q=machine+learning&rows=2&start=0&fl=docid%2Ctitle_s%2CauthFullName_s%2CdoiId_s%2Curi_s%2CproducedDateY_i%2CdocType_s%2Clanguage_s%2CjournalTitle_s%2Cabstract_s&wt=json"
+      ],
+      "reopened": "hal:4987097"
+    },
+    {
+      "provider": "nasa-ntrs",
+      "title": "Assuring and Securing Machine Learning",
+      "url": "https://ntrs.nasa.gov/citations/20240002910",
+      "id": "nasa-ntrs:20240002910",
+      "upstream": [
+        "https://ntrs.nasa.gov/api/citations/search"
+      ],
+      "reopened": "nasa-ntrs:20240002910"
+    },
+    {
+      "provider": "openreview",
+      "title": "Beneficial and harmful explanatory machine learning",
+      "url": "https://openreview.net/forum?id=WxsP4TS8xq",
+      "id": "openreview:WxsP4TS8xq",
+      "upstream": [
+        "https://api2.openreview.net/notes/search?term=machine+learning&type=terms&source=forum&limit=2&offset=0"
+      ]
+    }
+  ],
+  "title_filter": {
+    "board": "https://boards.greenhouse.io/stripe",
+    "total": 731,
+    "matching": 166,
+    "first_six": [
+      "greenhouse:8144196",
+      "greenhouse:8430938",
+      "greenhouse:8239006",
+      "greenhouse:8311069",
+      "greenhouse:8274893",
+      "greenhouse:8465328"
+    ],
+    "raw_bytes": 1275880,
+    "compact_bytes": 2284
+  },
+  "elevation": {
+    "id": "opentopodata:39.7392:-104.9847:srtm90m",
+    "elevation": 1630.0,
+    "sources": [
+      "https://api.opentopodata.org/v1/srtm90m?locations=39.7392%2C-104.9847"
+    ],
+    "plan_and_compact": true
+  },
+  "finished": "2026-12-11T22:56:59.533623+00:00"
+}

@@ -1,0 +1,42 @@
+[
+  {
+    "provider": "fr-recherche-entreprises",
+    "capability": "companies.search",
+    "options": {"query": "inria", "limit": 3, "page": 1}
+  },
+  {
+    "provider": "fr-recherche-entreprises",
+    "capability": "companies.get",
+    "options": {"siren": "180089047"}
+  },
+  {
+    "provider": "brreg-enhetsregisteret",
+    "capability": "companies.search",
+    "options": {"name": "equinor", "limit": 3, "page": 0}
+  },
+  {
+    "provider": "brreg-enhetsregisteret",
+    "capability": "companies.get",
+    "options": {"organisation_number": "923609016"}
+  },
+  {
+    "provider": "propublica-nonprofits",
+    "capability": "organizations.search",
+    "options": {"query": "ford foundation", "page": 0, "state": "NY"}
+  },
+  {
+    "provider": "propublica-nonprofits",
+    "capability": "organizations.get",
+    "options": {"ein": "131684331"}
+  },
+  {
+    "provider": "ror",
+    "capability": "organizations.search",
+    "options": {"query": "university of oxford", "page": 1, "country_code": "GB"}
+  },
+  {
+    "provider": "ror",
+    "capability": "organizations.get",
+    "options": {"ror_id": "052gg0110"}
+  }
+]

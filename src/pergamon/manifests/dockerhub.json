@@ -1,0 +1,141 @@
+{
+  "id": "dockerhub",
+  "name": "Docker Hub",
+  "description": "Search Docker Hub repositories and list image tags.",
+  "homepage": "https://hub.docker.com",
+  "license": "Docker Hub terms; image licenses vary",
+  "attribution": "Docker Hub",
+  "base_url": "https://hub.docker.com/v2",
+  "allowed_hosts": [
+    "hub.docker.com"
+  ],
+  "capabilities": [
+    {
+      "id": "repositories.search",
+      "summary": "Search Docker Hub repositories.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 1
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          }
+        },
+        "required": [
+          "query"
+        ]
+      },
+      "request": {
+        "method": "GET",
+        "path": "/search/repositories/",
+        "query": {
+          "query": "{query}",
+          "page_size": "{limit}",
+          "page": "{page}"
+        }
+      },
+      "response": {
+        "data": {
+          "repositories": {
+            "$path": "results"
+          },
+          "count": {
+            "$path": "count"
+          }
+        },
+        "total_path": "count"
+      },
+      "primitive": {
+        "kind": "entity",
+        "items_path": "results",
+        "id": {
+          "$path": "repo_name"
+        },
+        "title": {
+          "$path": "repo_name"
+        },
+        "fields": {
+          "name": {
+            "$path": "repo_name"
+          },
+          "entity_type": "container_repository",
+          "summary": {
+            "$path": "short_description"
+          }
+        }
+      }
+    },
+    {
+      "id": "tags.list",
+      "summary": "List tags for a Docker Hub repository.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "namespace": {
+            "type": "string",
+            "minLength": 1
+          },
+          "repository": {
+            "type": "string",
+            "minLength": 1
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20
+          }
+        },
+        "required": [
+          "namespace",
+          "repository"
+        ]
+      },
+      "request": {
+        "method": "GET",
+        "path": "/repositories/{namespace}/{repository}/tags",
+        "query": {
+          "page_size": "{limit}"
+        }
+      },
+      "response": {
+        "data": {
+          "tags": {
+            "$path": "results"
+          },
+          "count": {
+            "$path": "count"
+          }
+        },
+        "total_path": "count"
+      },
+      "primitive": {
+        "kind": "entity",
+        "items_path": "results",
+        "id": {
+          "$path": "id"
+        },
+        "title": {
+          "$path": "name"
+        },
+        "fields": {
+          "name": {
+            "$path": "name"
+          },
+          "entity_type": "container_tag"
+        }
+      }
+    }
+  ]
+}

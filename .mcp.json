@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "pergamon": {
+      "command": "uv",
+      "args": ["run", "--frozen", "pergamon", "mcp", "--compact"]
+    }
+  }
+}

@@ -1,0 +1,202 @@
+[
+  {
+    "query": "Who received government contracts for broadband?",
+    "expected": [
+      "usaspending/awards.search"
+    ],
+    "actual": [],
+    "rank": null
+  },
+  {
+    "query": "Find public company filings by stock ticker",
+    "expected": [
+      "sec/companies.get",
+      "sec/filings.search"
+    ],
+    "actual": [],
+    "rank": null
+  },
+  {
+    "query": "Which clinical trials are recruiting?",
+    "expected": [
+      "clinicaltrials/studies.search"
+    ],
+    "actual": [],
+    "rank": null
+  },
+  {
+    "query": "Find papers published about climate change",
+    "expected": [
+      "crossref/works.search",
+      "arxiv/papers.search"
+    ],
+    "actual": [],
+    "rank": null
+  },
+  {
+    "query": "I need an organization's legal entity identifier",
+    "expected": [
+      "gleif/lei-records.search"
+    ],
+    "actual": [],
+    "rank": null
+  },
+  {
+    "query": "Find US healthcare providers by last name",
+    "expected": [
+      "npi/providers.search"
+    ],
+    "actual": [],
+    "rank": null
+  },
+  {
+    "query": "Weather forecast for coordinates",
+    "expected": [
+      "openmeteo/forecast.get"
+    ],
+    "actual": [
+      "openmeteo/forecast.get"
+    ],
+    "rank": 1
+  },
+  {
+    "query": "Which jobs are open on a Greenhouse board?",
+    "expected": [
+      "greenhouse/jobs.list"
+    ],
+    "actual": [],
+    "rank": null
+  },
+  {
+    "query": "Find upcoming rocket launches",
+    "expected": [
+      "launchlibrary/launches.upcoming"
+    ],
+    "actual": [],
+    "rank": null
+  },
+  {
+    "query": "Check if a drug has been recalled",
+    "expected": [
+      "openfda/recalls.search"
+    ],
+    "actual": [],
+    "rank": null
+  },
+  {
+    "query": "Lookup DOI metadata for a paper",
+    "expected": [
+      "crossref/works.get",
+      "datacite/dois.get"
+    ],
+    "actual": [],
+    "rank": null
+  },
+  {
+    "query": "Search for public datasets",
+    "expected": [
+      "socrata/datasets.search",
+      "harvarddataverse/datasets.search",
+      "ckan/packages.search"
+    ],
+    "actual": [],
+    "rank": null
+  },
+  {
+    "query": "What is the elevation of these locations?",
+    "expected": [
+      "opentopodata/elevation.get"
+    ],
+    "actual": [],
+    "rank": null
+  },
+  {
+    "query": "Which countries have holiday calendars?",
+    "expected": [
+      "nagerdate/countries.list"
+    ],
+    "actual": [],
+    "rank": null
+  },
+  {
+    "query": "Find federal regulations about housing",
+    "expected": [
+      "federalregister/documents.search",
+      "regulations/documents.search"
+    ],
+    "actual": [],
+    "rank": null
+  },
+  {
+    "query": "Look up a PyPI package",
+    "expected": [
+      "pypi/packages.get"
+    ],
+    "actual": [],
+    "rank": null
+  },
+  {
+    "query": "Fetch a GitHub repository",
+    "expected": [
+      "github/repos.get"
+    ],
+    "actual": [],
+    "rank": null
+  },
+  {
+    "query": "Read news from an RSS feed",
+    "expected": [
+      "feeds/feed.read"
+    ],
+    "actual": [],
+    "rank": null
+  },
+  {
+    "query": "Show population indicators by country",
+    "expected": [
+      "worldbank/indicators.series"
+    ],
+    "actual": [],
+    "rank": null
+  },
+  {
+    "query": "Find earthquakes by date",
+    "expected": [
+      "usgs/earthquakes.search"
+    ],
+    "actual": [],
+    "rank": null
+  },
+  {
+    "query": "Look up the nutrition of a food product by barcode",
+    "expected": [
+      "openfoodfacts/products.get"
+    ],
+    "actual": [],
+    "rank": null
+  },
+  {
+    "query": "Search for books by author",
+    "expected": [
+      "gutendex/books.search"
+    ],
+    "actual": [],
+    "rank": null
+  },
+  {
+    "query": "Which city is at a specific latitude and longitude?",
+    "expected": [
+      "none"
+    ],
+    "actual": [],
+    "rank": null
+  },
+  {
+    "query": "Book a flight to Lisbon",
+    "expected": [
+      "none"
+    ],
+    "actual": [],
+    "rank": null
+  }
+]

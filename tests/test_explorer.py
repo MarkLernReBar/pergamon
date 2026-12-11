@@ -1,0 +1,122 @@
+"""Check the generated examples against the registry and the actual records API."""
+
+from __future__ import annotations
+
+import importlib
+import json
+from pathlib import Path
+from types import ModuleType
+from typing import get_args, get_origin
+
+import httpx
+import pytest
+
+from pergamon.app import create_app
+from pergamon.config import Settings
+from pergamon.http import HttpGateway
+from pergamon.manifest import load_manifests
+from pergamon.providers.factory import build_adapters
+from pergamon.registry import ProviderRegistry
+from pergamon.research import Evidence, RecordCall, RecordsRequest
+
+ROOT = Path(__file__).resolve().parents[1]
+ARTIFACT = ROOT / "docs/assets/providers.json"
+
+
+@pytest.fixture
+def exporter(monkeypatch: pytest.MonkeyPatch) -> ModuleType:
+    monkeypatch.syspath_prepend(str(ROOT / "scripts"))
+    return importlib.import_module("export_explorer")
+
+
+async def test_explorer_covers_every_registered_capability(exporter: ModuleType) -> None:
+    settings = Settings.model_construct()
+    http = HttpGateway(settings)
+    try:
+        registry = ProviderRegistry(build_adapters(settings, http))
+        registered = {
+            (adapter.provider_id, capability.id)
+            for adapter in registry.all()
+            for capability in adapter.descriptor.capabilities
+        }
+    finally:
+        await http.close()
+
+    sources = await exporter.directory()
+    examples = [(s.id, op.id) for s in sources for op in s.operations]
+    assert len(registered) == len(examples) == 200
+    assert len({provider for provider, _ in registered}) == len(sources) == 106
+    assert set(examples) == registered
+    for source in sources:
+        for op in source.operations:
+            assert set(op.required) <= set(op.example) <= set(op.required + op.optional)
+
+
+@pytest.mark.parametrize("personal", [False, True])
+async def test_published_directory_is_reproducible(
+    exporter: ModuleType, monkeypatch: pytest.MonkeyPatch, tmp_path: Path, personal: bool
+) -> None:
+    if personal:
+        for name, field in Settings.model_fields.items():
+            key = f"PERGAMON_{name.upper()}"
+            if get_origin(field.annotation) is dict:
+                monkeypatch.setenv(key, json.dumps({"private": "https://personal.invalid"}))
+            elif field.annotation is str or str in get_args(field.annotation):
+                monkeypatch.setenv(key, "private-setting")
+        (tmp_path / ".env").write_text(
+            "PERGAMON_CONTACT_EMAIL=private@example.org\n"
+            'PERGAMON_WORDPRESS_SITES={"private":"https://personal.invalid"}\n'
+        )
+        monkeypatch.chdir(tmp_path)
+    sources = await exporter.directory()
+    fresh = [source.model_dump(mode="json", exclude_none=True) for source in sources]
+    assert fresh == json.loads(ARTIFACT.read_text()), "Explorer is stale. Run make catalog."
+    assert "personal.invalid" not in json.dumps(fresh)
+
+
+def _refuse_network(request: httpx.Request) -> httpx.Response:
+    raise AssertionError(f"A preview must not contact {request.url}")
+
+
+@pytest.mark.parametrize("configured", [False, True])
+async def test_preview_enforces_published_requirements(
+    exporter: ModuleType, monkeypatch: pytest.MonkeyPatch, configured: bool
+) -> None:
+    sources = await exporter.directory()
+    required = {m.id: m.auth.env for m in load_manifests() if m.auth and m.auth.required}
+    required["sec"] = "PERGAMON_CONTACT_EMAIL"
+    assert {s.id: s.setting for s in sources if s.setting} == required
+    for key in required.values():
+        if configured:
+            monkeypatch.setenv(key, "test-value")
+        else:
+            monkeypatch.delenv(key, raising=False)
+    settings = Settings.model_construct(contact_email="test@example.org" if configured else None)
+    app = create_app(
+        settings, http_transport=httpx.MockTransport(_refuse_network), resolve_dns=False
+    )
+    examples = [
+        RecordCall(provider=s.id, capability=op.id, options=op.example)
+        for s in sources
+        for op in s.operations
+    ]
+    assert len(examples) == 200
+    async with httpx.AsyncClient(
+        transport=httpx.ASGITransport(app=app), base_url="http://testserver"
+    ) as client:
+        for start in range(0, len(examples), 20):
+            request = RecordsRequest(calls=examples[start : start + 20], preview=True)
+            response = await client.post("/v1/records", json=request.model_dump(mode="json"))
+            assert response.status_code == 200, response.text
+            result = Evidence.model_validate(response.json())
+            rejected = False
+            for call, source in zip(request.calls, result.sources, strict=True):
+                assert source.call == call
+                if not configured and call.provider in required:
+                    assert source.status == "error"
+                    assert source.error and source.error.code == "provider_not_configured"
+                    assert required[call.provider] in source.error.message
+                    rejected = True
+                else:
+                    assert source.status == "ready", source
+            assert result.status == ("failed" if rejected else "preview")

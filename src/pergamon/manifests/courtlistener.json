@@ -1,0 +1,85 @@
+{
+  "id": "courtlistener",
+  "name": "CourtListener",
+  "description": "Search U.S. court opinions and dockets from CourtListener.",
+  "homepage": "https://www.courtlistener.com",
+  "license": "CourtListener terms; court records are public",
+  "attribution": "Free Law Project / CourtListener",
+  "base_url": "https://www.courtlistener.com/api/rest/v4",
+  "allowed_hosts": [
+    "www.courtlistener.com"
+  ],
+  "capabilities": [
+    {
+      "id": "opinions.search",
+      "summary": "Search court opinions.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 1
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          }
+        },
+        "required": [
+          "query"
+        ]
+      },
+      "request": {
+        "method": "GET",
+        "path": "/search/",
+        "query": {
+          "q": "{query}",
+          "type": "o",
+          "page": "{page}"
+        }
+      },
+      "response": {
+        "data": {
+          "opinions": {
+            "$path": "results"
+          },
+          "count": {
+            "$path": "count"
+          }
+        },
+        "total_path": "count"
+      },
+      "primitive": {
+        "kind": "document",
+        "items_path": "results",
+        "id": {
+          "$path": "id"
+        },
+        "title": {
+          "$path": "caseName"
+        },
+        "fields": {
+          "document_type": "court_opinion",
+          "url": {
+            "$path": "absolute_url"
+          },
+          "summary": {
+            "$path": "snippet"
+          },
+          "published_at": {
+            "$path": "dateFiled"
+          }
+        }
+      }
+    }
+  ],
+  "auth": {
+    "env": "PERGAMON_COURTLISTENER_TOKEN",
+    "in": "header",
+    "name": "Authorization",
+    "prefix": "Token ",
+    "required": true
+  },
+  "cache_ttl_seconds": 900
+}

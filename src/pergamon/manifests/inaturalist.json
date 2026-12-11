@@ -1,0 +1,146 @@
+{
+  "id": "inaturalist",
+  "name": "iNaturalist",
+  "description": "Search iNaturalist taxa and wildlife observations.",
+  "homepage": "https://www.inaturalist.org",
+  "license": "iNaturalist terms; observation and media licenses vary",
+  "attribution": "iNaturalist",
+  "base_url": "https://api.inaturalist.org/v1",
+  "allowed_hosts": [
+    "api.inaturalist.org"
+  ],
+  "capabilities": [
+    {
+      "id": "taxa.search",
+      "summary": "Search taxa by scientific or common name.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 1
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20
+          }
+        },
+        "required": [
+          "query"
+        ]
+      },
+      "request": {
+        "method": "GET",
+        "path": "/taxa",
+        "query": {
+          "q": "{query}",
+          "per_page": "{limit}"
+        }
+      },
+      "response": {
+        "data": {
+          "taxa": {
+            "$path": "results"
+          },
+          "count": {
+            "$path": "total_results"
+          }
+        },
+        "total_path": "total_results"
+      },
+      "primitive": {
+        "kind": "taxon",
+        "items_path": "results",
+        "id": {
+          "$path": "id"
+        },
+        "title": {
+          "$path": "name"
+        },
+        "fields": {
+          "scientific_name": {
+            "$path": "name"
+          },
+          "rank": {
+            "$path": "rank"
+          },
+          "labels": {
+            "$list": {
+              "$path": "preferred_common_name"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "observations.search",
+      "summary": "Search wildlife observations by taxon.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "taxon_id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20
+          }
+        },
+        "required": [
+          "taxon_id"
+        ]
+      },
+      "request": {
+        "method": "GET",
+        "path": "/observations",
+        "query": {
+          "taxon_id": "{taxon_id}",
+          "per_page": "{limit}"
+        }
+      },
+      "response": {
+        "data": {
+          "observations": {
+            "$path": "results"
+          },
+          "count": {
+            "$path": "total_results"
+          }
+        },
+        "total_path": "total_results"
+      },
+      "primitive": {
+        "kind": "observation",
+        "items_path": "results",
+        "id": {
+          "$path": "id"
+        },
+        "title": {
+          "$path": "species_guess"
+        },
+        "fields": {
+          "metric": "inaturalist_observation",
+          "value": {
+            "$path": "quality_grade"
+          },
+          "observed_at": {
+            "$path": "observed_on"
+          },
+          "dimensions": {
+            "place": {
+              "$path": "place_guess"
+            },
+            "taxon_id": {
+              "$path": "taxon.id"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+[
+  {"provider": "openlibrary", "capability": "books.search", "options": {"query": "octavia butler", "limit": 2}},
+  {"provider": "openlibrary", "capability": "works.get", "options": {"work_id": "OL35623W"}},
+  {"provider": "internetarchive", "capability": "items.search", "options": {"query": "title:(\"jazz\") AND mediatype:(audio)", "limit": 2}},
+  {"provider": "internetarchive", "capability": "items.get", "options": {"identifier": "LSC112018"}},
+  {"provider": "loc", "capability": "items.search", "options": {"query": "jazz", "collection": "books", "limit": 2}},
+  {"provider": "loc", "capability": "items.get", "options": {"item_id": "2023871300"}},
+  {"provider": "artic", "capability": "artworks.search", "options": {"query": "monet water lilies", "limit": 2}},
+  {"provider": "artic", "capability": "artworks.get", "options": {"artwork_id": 16568}},
+  {"provider": "clevelandart", "capability": "artworks.search", "options": {"query": "monet", "limit": 2}},
+  {"provider": "clevelandart", "capability": "artworks.get", "options": {"artwork_id": "1958.39"}}
+]

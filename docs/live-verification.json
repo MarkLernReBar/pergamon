@@ -1,0 +1,3653 @@
+{
+  "generated_at": "2026-12-11T22:56:08Z",
+  "server": "http://127.0.0.1:57010",
+  "keyless_cases": 200,
+  "passed": 200,
+  "failed": 3,
+  "auth_blocked": 2,
+  "mcp": {
+    "tools": [
+      "discover",
+      "execute",
+      "execute_batch",
+      "get_catalog_entry",
+      "get_primitive_schema",
+      "get_provider",
+      "list_providers",
+      "plan",
+      "read_records",
+      "research",
+      "search_capabilities",
+      "search_catalog",
+      "search_providers"
+    ],
+    "discovery_providers": [
+      "crossref"
+    ],
+    "batch_successes": 2
+  },
+  "results": [
+    {
+      "provider": "fr-recherche-entreprises",
+      "capability": "companies.search",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "fr-recherche-entreprises:180089047",
+      "raw_bytes": 4449,
+      "first_three_bytes": 2818,
+      "attempts": 1,
+      "latency_ms": 502,
+      "primitives": 3,
+      "kinds": [
+        "organization"
+      ],
+      "source_urls": [
+        "https://recherche-entreprises.api.gouv.fr/search?q=inria&page=1&per_page=3"
+      ]
+    },
+    {
+      "provider": "fr-recherche-entreprises",
+      "capability": "companies.get",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "fr-recherche-entreprises:180089047",
+      "raw_bytes": 1936,
+      "first_three_bytes": 1235,
+      "attempts": 1,
+      "latency_ms": 118,
+      "primitives": 1,
+      "kinds": [
+        "organization"
+      ],
+      "source_urls": [
+        "https://recherche-entreprises.api.gouv.fr/search?q=180089047&page=1&per_page=25"
+      ]
+    },
+    {
+      "provider": "brreg-enhetsregisteret",
+      "capability": "companies.search",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "brreg-enhetsregisteret:923609016",
+      "raw_bytes": 4394,
+      "first_three_bytes": 2784,
+      "attempts": 1,
+      "latency_ms": 524,
+      "primitives": 3,
+      "kinds": [
+        "organization"
+      ],
+      "source_urls": [
+        "https://data.brreg.no/enhetsregisteret/api/enheter?navn=equinor&size=3&page=0"
+      ]
+    },
+    {
+      "provider": "brreg-enhetsregisteret",
+      "capability": "companies.get",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "brreg-enhetsregisteret:923609016",
+      "raw_bytes": 1654,
+      "first_three_bytes": 1080,
+      "attempts": 1,
+      "latency_ms": 132,
+      "primitives": 1,
+      "kinds": [
+        "organization"
+      ],
+      "source_urls": [
+        "https://data.brreg.no/enhetsregisteret/api/enheter/923609016"
+      ]
+    },
+    {
+      "provider": "propublica-nonprofits",
+      "capability": "organizations.search",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "propublica-nonprofits:131684331",
+      "raw_bytes": 24633,
+      "first_three_bytes": 2358,
+      "attempts": 1,
+      "latency_ms": 103,
+      "primitives": 25,
+      "kinds": [
+        "organization"
+      ],
+      "source_urls": [
+        "https://projects.propublica.org/nonprofits/api/v2/search.json?q=ford+foundation&page=0&state%5Bid%5D=NY"
+      ]
+    },
+    {
+      "provider": "propublica-nonprofits",
+      "capability": "organizations.get",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "propublica-nonprofits:131684331",
+      "raw_bytes": 4536,
+      "first_three_bytes": 1081,
+      "attempts": 1,
+      "latency_ms": 71,
+      "primitives": 1,
+      "kinds": [
+        "organization"
+      ],
+      "source_urls": [
+        "https://projects.propublica.org/nonprofits/api/v2/organizations/131684331.json"
+      ]
+    },
+    {
+      "provider": "ror",
+      "capability": "organizations.search",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "ror:052gg0110",
+      "raw_bytes": 19417,
+      "first_three_bytes": 2238,
+      "attempts": 1,
+      "latency_ms": 501,
+      "primitives": 20,
+      "kinds": [
+        "organization"
+      ],
+      "source_urls": [
+        "https://api.ror.org/v2/organizations?query=university+of+oxford&page=1&filter=country.country_code%3AGB"
+      ]
+    },
+    {
+      "provider": "ror",
+      "capability": "organizations.get",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "ror:052gg0110",
+      "raw_bytes": 1290,
+      "first_three_bytes": 859,
+      "attempts": 1,
+      "latency_ms": 142,
+      "primitives": 1,
+      "kinds": [
+        "organization"
+      ],
+      "source_urls": [
+        "https://api.ror.org/v2/organizations/052gg0110"
+      ]
+    },
+    {
+      "provider": "openlibrary",
+      "capability": "books.search",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "openlibrary:OL15207636W",
+      "raw_bytes": 2733,
+      "first_three_bytes": 2040,
+      "attempts": 1,
+      "latency_ms": 338,
+      "primitives": 2,
+      "kinds": [
+        "publication"
+      ],
+      "source_urls": [
+        "https://openlibrary.org/search.json?q=octavia+butler&limit=2&page=1&fields=key%2Ctitle%2Cauthor_name%2Cfirst_publish_year%2Cedition_count%2Csubject"
+      ]
+    },
+    {
+      "provider": "openlibrary",
+      "capability": "works.get",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "openlibrary:OL35623W",
+      "raw_bytes": 1914,
+      "first_three_bytes": 990,
+      "attempts": 1,
+      "latency_ms": 122,
+      "primitives": 1,
+      "kinds": [
+        "publication"
+      ],
+      "source_urls": [
+        "https://openlibrary.org/works/OL35623W.json"
+      ]
+    },
+    {
+      "provider": "internetarchive",
+      "capability": "items.search",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "internetarchive:5jrwjdvdq4feymargtscpijqdu6fqh3bsie9gwfo",
+      "raw_bytes": 2780,
+      "first_three_bytes": 2308,
+      "attempts": 1,
+      "latency_ms": 373,
+      "primitives": 2,
+      "kinds": [
+        "document"
+      ],
+      "source_urls": [
+        "https://archive.org/advancedsearch.php?q=title%3A%28%22jazz%22%29+AND+mediatype%3A%28audio%29&fl=identifier%2Ctitle%2Ccreator%2Cdate%2Cmediatype%2Csubject%2Ccollection&rows=2&page=1&output=json"
+      ]
+    },
+    {
+      "provider": "internetarchive",
+      "capability": "items.get",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "internetarchive:LSC112018",
+      "raw_bytes": 1489,
+      "first_three_bytes": 966,
+      "attempts": 1,
+      "latency_ms": 147,
+      "primitives": 1,
+      "kinds": [
+        "document"
+      ],
+      "source_urls": [
+        "https://archive.org/metadata/LSC112018"
+      ]
+    },
+    {
+      "provider": "loc",
+      "capability": "items.search",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "loc:2023871300",
+      "raw_bytes": 2261,
+      "first_three_bytes": 1968,
+      "attempts": 1,
+      "latency_ms": 146,
+      "primitives": 2,
+      "kinds": [
+        "document"
+      ],
+      "source_urls": [
+        "https://www.loc.gov/books/?q=jazz&fo=json&at=results%2Cpagination&c=2&sp=1"
+      ]
+    },
+    {
+      "provider": "loc",
+      "capability": "items.get",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "loc:2023871300",
+      "raw_bytes": 1923,
+      "first_three_bytes": 1067,
+      "attempts": 1,
+      "latency_ms": 4138,
+      "primitives": 1,
+      "kinds": [
+        "document"
+      ],
+      "source_urls": [
+        "https://www.loc.gov/item/2023871300/?fo=json&at=item%2Cresources%2Cid"
+      ]
+    },
+    {
+      "provider": "artic",
+      "capability": "artworks.search",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "artic:16568",
+      "raw_bytes": 2433,
+      "first_three_bytes": 1847,
+      "attempts": 1,
+      "latency_ms": 255,
+      "primitives": 2,
+      "kinds": [
+        "document"
+      ],
+      "source_urls": [
+        "https://api.artic.edu/api/v1/artworks/search?q=monet+water+lilies&limit=2&page=1&fields=id%2Ctitle%2Cdate_display%2Cartist_title%2Cartist_display%2Cdepartment_title%2Cclassification_title%2Cmedium_display%2Cplace_of_origin%2Cis_public_domain"
+      ]
+    },
+    {
+      "provider": "artic",
+      "capability": "artworks.get",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "artic:16568",
+      "raw_bytes": 1427,
+      "first_three_bytes": 1022,
+      "attempts": 1,
+      "latency_ms": 62,
+      "primitives": 1,
+      "kinds": [
+        "document"
+      ],
+      "source_urls": [
+        "https://api.artic.edu/api/v1/artworks/16568?fields=id%2Ctitle%2Cdate_display%2Cartist_title%2Cartist_display%2Cdepartment_title%2Cclassification_title%2Cmedium_display%2Cplace_of_origin%2Cis_public_domain"
+      ]
+    },
+    {
+      "provider": "clevelandart",
+      "capability": "artworks.search",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "clevelandart:1958.39",
+      "raw_bytes": 2750,
+      "first_three_bytes": 1734,
+      "attempts": 1,
+      "latency_ms": 179,
+      "primitives": 2,
+      "kinds": [
+        "document"
+      ],
+      "source_urls": [
+        "https://openaccess-api.clevelandart.org/api/artworks/?q=monet&limit=2&skip=0"
+      ]
+    },
+    {
+      "provider": "clevelandart",
+      "capability": "artworks.get",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "clevelandart:1958.39",
+      "raw_bytes": 1501,
+      "first_three_bytes": 910,
+      "attempts": 1,
+      "latency_ms": 60,
+      "primitives": 1,
+      "kinds": [
+        "document"
+      ],
+      "source_urls": [
+        "https://openaccess-api.clevelandart.org/api/artworks/1958.39"
+      ]
+    },
+    {
+      "provider": "photon",
+      "capability": "places.search",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "photon:osm/relation/62487",
+      "raw_bytes": 3921,
+      "first_three_bytes": 1901,
+      "attempts": 1,
+      "latency_ms": 459,
+      "primitives": 3,
+      "kinds": [
+        "place"
+      ],
+      "source_urls": [
+        "https://photon.komoot.io/api/?q=Heidelberg&limit=3"
+      ]
+    },
+    {
+      "provider": "photon",
+      "capability": "places.reverse",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "photon:osm/way/346206374",
+      "raw_bytes": 1620,
+      "first_three_bytes": 1064,
+      "attempts": 1,
+      "latency_ms": 113,
+      "primitives": 1,
+      "kinds": [
+        "place"
+      ],
+      "source_urls": [
+        "https://photon.komoot.io/reverse?lat=52.5219&lon=13.4132&limit=1"
+      ]
+    },
+    {
+      "provider": "zippopotam",
+      "capability": "postal.lookup",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "zippopotam:US:90210",
+      "raw_bytes": 1273,
+      "first_three_bytes": 1012,
+      "attempts": 1,
+      "latency_ms": 188,
+      "primitives": 1,
+      "kinds": [
+        "place"
+      ],
+      "source_urls": [
+        "https://api.zippopotam.us/us/90210"
+      ]
+    },
+    {
+      "provider": "zippopotam",
+      "capability": "city.postal_codes",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "zippopotam:US:02178",
+      "raw_bytes": 2079,
+      "first_three_bytes": 1441,
+      "attempts": 1,
+      "latency_ms": 87,
+      "primitives": 2,
+      "kinds": [
+        "place"
+      ],
+      "source_urls": [
+        "https://api.zippopotam.us/us/ma/belmont"
+      ]
+    },
+    {
+      "provider": "eonet",
+      "capability": "events.list",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "eonet:EONET_27010",
+      "raw_bytes": 4220,
+      "first_three_bytes": 1477,
+      "attempts": 1,
+      "latency_ms": 229,
+      "primitives": 3,
+      "kinds": [
+        "event"
+      ],
+      "source_urls": [
+        "https://eonet.gsfc.nasa.gov/api/v3/events?status=open&limit=3&category=volcanoes&days=60"
+      ]
+    },
+    {
+      "provider": "eonet",
+      "capability": "categories.list",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "eonet:eonet:b820f268317bd32f99cc",
+      "raw_bytes": 6854,
+      "first_three_bytes": 768,
+      "attempts": 1,
+      "latency_ms": 3041,
+      "primitives": 1,
+      "kinds": [
+        "entity"
+      ],
+      "source_urls": [
+        "https://eonet.gsfc.nasa.gov/api/v3/categories"
+      ]
+    },
+    {
+      "provider": "noaa-coops",
+      "capability": "stations.list",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "noaa-coops:9414290",
+      "raw_bytes": 4850,
+      "first_three_bytes": 2255,
+      "attempts": 1,
+      "latency_ms": 138,
+      "primitives": 5,
+      "kinds": [
+        "place"
+      ],
+      "source_urls": [
+        "https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations.json?type=waterlevels"
+      ]
+    },
+    {
+      "provider": "noaa-coops",
+      "capability": "water_level.observations",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "noaa-coops:water_level:9414290:2026-12-10 00:00",
+      "raw_bytes": 17801,
+      "first_three_bytes": 2191,
+      "attempts": 1,
+      "latency_ms": 42,
+      "primitives": 24,
+      "kinds": [
+        "observation"
+      ],
+      "source_urls": [
+        "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?product=water_level&application=pergamon&station=9414290&begin_date=20261210&end_date=20261211&units=metric&time_zone=gmt&format=json&datum=MLLW"
+      ]
+    },
+    {
+      "provider": "usgs-water",
+      "capability": "sites.nearby",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "usgs-water:USEPA-385353076573301",
+      "raw_bytes": 7287,
+      "first_three_bytes": 2532,
+      "attempts": 1,
+      "latency_ms": 392,
+      "primitives": 5,
+      "kinds": [
+        "place"
+      ],
+      "source_urls": [
+        "https://api.waterdata.usgs.gov/ogcapi/v1/collections/monitoring-locations/items?bbox=-77.361019%2C38.769126%2C-76.898981%2C39.130874&limit=5&f=json&site_type_code=ST"
+      ]
+    },
+    {
+      "provider": "usgs-water",
+      "capability": "readings.latest",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "usgs-water:66a4e3fb8abe42fcb0942b5c0fe98f68",
+      "raw_bytes": 1857,
+      "first_three_bytes": 1070,
+      "attempts": 1,
+      "latency_ms": 234,
+      "primitives": 1,
+      "kinds": [
+        "observation"
+      ],
+      "source_urls": [
+        "https://api.waterdata.usgs.gov/ogcapi/v1/collections/latest-continuous/items?monitoring_location_id=USGS-01646500&limit=2&f=json&parameter_code=00060"
+      ]
+    },
+    {
+      "provider": "fdic-banks",
+      "capability": "institutions.search",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "fdic-banks:11063",
+      "raw_bytes": 2034,
+      "first_three_bytes": 1521,
+      "attempts": 1,
+      "latency_ms": 612,
+      "primitives": 1,
+      "kinds": [
+        "organization"
+      ],
+      "source_urls": [
+        "https://api.fdic.gov/banks/institutions?filters=STALP%3A%22NC%22+AND+ACTIVE%3A1&fields=CERT%2CNAME%2CCITY%2CSTALP%2CSTNAME%2CASSET%2CACTIVE%2CWEBADDR%2CNAMEHCR%2CRSSDHCR%2CBKCLASS&limit=2&offset=0&format=json&sort_by=ASSET&sort_order=DESC&search=NAME%3A%22First+Citizens%22"
+      ]
+    },
+    {
+      "provider": "fdic-banks",
+      "capability": "institutions.get",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "fdic-banks:3510",
+      "raw_bytes": 1881,
+      "first_three_bytes": 1278,
+      "attempts": 1,
+      "latency_ms": 121,
+      "primitives": 1,
+      "kinds": [
+        "organization"
+      ],
+      "source_urls": [
+        "https://api.fdic.gov/banks/institutions?filters=CERT%3A3510&fields=CERT%2CNAME%2CCITY%2CSTALP%2CSTNAME%2CASSET%2CACTIVE%2CWEBADDR%2CNAMEHCR%2CRSSDHCR%2CBKCLASS&limit=1&format=json"
+      ]
+    },
+    {
+      "provider": "fdic-banks",
+      "capability": "financials.get",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "fdic-banks:3510:2024-03-31:assets",
+      "raw_bytes": 1514,
+      "first_three_bytes": 1211,
+      "attempts": 1,
+      "latency_ms": 134,
+      "primitives": 1,
+      "kinds": [
+        "observation"
+      ],
+      "source_urls": [
+        "https://api.fdic.gov/banks/financials?filters=CERT%3A3510+AND+REPDTE%3A20240331&fields=CERT%2CREPDTE%2CASSET%2CDEP%2CNETINC%2CLNLSNET%2CEQ&limit=1&format=json"
+      ]
+    },
+    {
+      "provider": "fdic-banks",
+      "capability": "locations.search",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "fdic-banks:fdic-banks:3e2b06eb61a9c051f3a8",
+      "raw_bytes": 1683,
+      "first_three_bytes": 1204,
+      "attempts": 1,
+      "latency_ms": 119,
+      "primitives": 1,
+      "kinds": [
+        "entity"
+      ],
+      "source_urls": [
+        "https://api.fdic.gov/banks/locations?filters=CERT%3A3510&fields=CERT%2CNAME%2CCITY%2CSTALP%2CZIP%2CADDRESS%2CCOUNTY&limit=2&offset=0&format=json"
+      ]
+    },
+    {
+      "provider": "cfpb-complaints",
+      "capability": "complaints.search",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "cfpb-complaints:8255543",
+      "raw_bytes": 4347,
+      "first_three_bytes": 2534,
+      "attempts": 1,
+      "latency_ms": 93,
+      "primitives": 2,
+      "kinds": [
+        "document"
+      ],
+      "source_urls": [
+        "https://www.consumerfinance.gov/data-research/consumer-complaints/search/api/v1/?date_received_min=2024-01-01&date_received_max=2024-01-31&company=FIFTH+THIRD+FINANCIAL+CORPORATION&product=Mortgage&size=2&frm=0&sort=created_date_desc&no_aggs=true"
+      ]
+    },
+    {
+      "provider": "cfpb-complaints",
+      "capability": "complaints.aggregate",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "cfpb-complaints:cfpb-complaints:38b154dc53c31642283b",
+      "raw_bytes": 2195,
+      "first_three_bytes": 1129,
+      "attempts": 1,
+      "latency_ms": 93,
+      "primitives": 1,
+      "kinds": [
+        "entity"
+      ],
+      "source_urls": [
+        "https://www.consumerfinance.gov/data-research/consumer-complaints/search/api/v1/?date_received_min=2024-01-01&date_received_max=2024-03-31&company=FIFTH+THIRD+FINANCIAL+CORPORATION&size=0&no_aggs=false"
+      ]
+    },
+    {
+      "provider": "treasury-fiscaldata",
+      "capability": "debt_to_penny.series",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "treasury-fiscaldata:debt_to_penny:2024-01-02",
+      "raw_bytes": 3104,
+      "first_three_bytes": 2320,
+      "attempts": 1,
+      "latency_ms": 355,
+      "primitives": 3,
+      "kinds": [
+        "observation"
+      ],
+      "source_urls": [
+        "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v2/accounting/od/debt_to_penny?fields=record_date%2Cdebt_held_public_amt%2Cintragov_hold_amt%2Ctot_pub_debt_out_amt&filter=record_date%3Agte%3A2024-01-02%2Crecord_date%3Alte%3A2024-01-05&sort=record_date&page%5Bsize%5D=3&page%5Bnumber%5D=1"
+      ]
+    },
+    {
+      "provider": "treasury-fiscaldata",
+      "capability": "avg_interest_rates.series",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "treasury-fiscaldata:avg_interest_rates:2024-01-31:Treasury Bills",
+      "raw_bytes": 2351,
+      "first_three_bytes": 2164,
+      "attempts": 1,
+      "latency_ms": 286,
+      "primitives": 2,
+      "kinds": [
+        "observation"
+      ],
+      "source_urls": [
+        "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v2/accounting/od/avg_interest_rates?fields=record_date%2Csecurity_type_desc%2Csecurity_desc%2Cavg_interest_rate_amt&filter=record_date%3Agte%3A2024-01-01%2Crecord_date%3Alte%3A2024-01-31&sort=record_date&page%5Bsize%5D=2&page%5Bnumber%5D=1"
+      ]
+    },
+    {
+      "provider": "treasury-fiscaldata",
+      "capability": "rates_of_exchange.series",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "treasury-fiscaldata:rates_of_exchange:2024-03-31:Canada-Dollar",
+      "raw_bytes": 1778,
+      "first_three_bytes": 1484,
+      "attempts": 1,
+      "latency_ms": 275,
+      "primitives": 1,
+      "kinds": [
+        "observation"
+      ],
+      "source_urls": [
+        "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/od/rates_of_exchange?fields=record_date%2Ceffective_date%2Ccountry%2Ccurrency%2Ccountry_currency_desc%2Cexchange_rate&filter=record_date%3Agte%3A2024-03-31%2Crecord_date%3Alte%3A2024-03-31%2Ccountry%3Aeq%3ACanada&sort=record_date&page%5Bsize%5D=2&page%5Bnumber%5D=1"
+      ]
+    },
+    {
+      "provider": "frankfurter",
+      "capability": "rates.range",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "frankfurter:USD:EUR:2024-01-02",
+      "raw_bytes": 4168,
+      "first_three_bytes": 1982,
+      "attempts": 1,
+      "latency_ms": 167,
+      "primitives": 8,
+      "kinds": [
+        "observation"
+      ],
+      "source_urls": [
+        "https://api.frankfurter.dev/v1/2024-01-02..2024-01-05?base=USD&symbols=EUR%2CGBP"
+      ]
+    },
+    {
+      "provider": "frankfurter",
+      "capability": "rates.latest",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "frankfurter:USD:EUR:2026-12-11",
+      "raw_bytes": 1493,
+      "first_three_bytes": 1299,
+      "attempts": 1,
+      "latency_ms": 35,
+      "primitives": 2,
+      "kinds": [
+        "observation"
+      ],
+      "source_urls": [
+        "https://api.frankfurter.dev/v1/latest?base=USD&symbols=EUR%2CJPY"
+      ]
+    },
+    {
+      "provider": "frankfurter",
+      "capability": "currencies.list",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "frankfurter:frankfurter:9b0fbd9f6dee1531b2c3",
+      "raw_bytes": 2292,
+      "first_three_bytes": 864,
+      "attempts": 1,
+      "latency_ms": 111,
+      "primitives": 1,
+      "kinds": [
+        "entity"
+      ],
+      "source_urls": [
+        "https://api.frankfurter.dev/v1/currencies"
+      ]
+    },
+    {
+      "provider": "bls",
+      "capability": "series.observations",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "bls:LNS14000000:2024:M12",
+      "raw_bytes": 12442,
+      "first_three_bytes": 2080,
+      "attempts": 1,
+      "latency_ms": 249,
+      "primitives": 24,
+      "kinds": [
+        "observation"
+      ],
+      "source_urls": [
+        "https://api.bls.gov/publicAPI/v1/timeseries/data/"
+      ]
+    },
+    {
+      "provider": "jobicy",
+      "capability": "jobs.search",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "jobicy:168527",
+      "raw_bytes": 23996,
+      "first_three_bytes": 3749,
+      "attempts": 1,
+      "latency_ms": 245,
+      "primitives": 3,
+      "kinds": [
+        "job_posting"
+      ],
+      "source_urls": [
+        "https://jobicy.com/api/v2/remote-jobs?count=3&tag=python"
+      ]
+    },
+    {
+      "provider": "remoteok",
+      "capability": "jobs.search",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "remoteok:1138829",
+      "raw_bytes": 25886,
+      "first_three_bytes": 2992,
+      "attempts": 1,
+      "latency_ms": 505,
+      "primitives": 3,
+      "kinds": [
+        "job_posting"
+      ],
+      "source_urls": [
+        "https://remoteok.com/api?tags=python"
+      ]
+    },
+    {
+      "provider": "contracts-finder",
+      "capability": "notices.search",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "contracts-finder:C4N124672639",
+      "raw_bytes": 7498,
+      "first_three_bytes": 3025,
+      "attempts": 1,
+      "latency_ms": 1972,
+      "primitives": 3,
+      "kinds": [
+        "document"
+      ],
+      "source_urls": [
+        "https://www.contractsfinder.service.gov.uk/api/rest/2/search_notices/json"
+      ]
+    },
+    {
+      "provider": "ted",
+      "capability": "notices.search",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "ted:831829-2026",
+      "raw_bytes": 3997,
+      "first_three_bytes": 2165,
+      "attempts": 1,
+      "latency_ms": 461,
+      "primitives": 3,
+      "kinds": [
+        "document"
+      ],
+      "source_urls": [
+        "https://api.ted.europa.eu/v3/notices/search"
+      ]
+    },
+    {
+      "provider": "worldbank-procurement",
+      "capability": "notices.search",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "worldbank-procurement:OP00486827",
+      "raw_bytes": 7266,
+      "first_three_bytes": 3269,
+      "attempts": 1,
+      "latency_ms": 169,
+      "primitives": 3,
+      "kinds": [
+        "document"
+      ],
+      "source_urls": [
+        "https://search.worldbank.org/api/v2/procnotices?format=json&qterm=software&rows=3&os=0"
+      ]
+    },
+    {
+      "provider": "huggingface",
+      "capability": "models.search",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "huggingface:models:openai/whisper-large-v3",
+      "raw_bytes": 4971,
+      "first_three_bytes": 1527,
+      "attempts": 1,
+      "latency_ms": 95,
+      "primitives": 2,
+      "kinds": [
+        "entity"
+      ],
+      "source_urls": [
+        "https://huggingface.co/api/models?search=whisper&limit=2"
+      ]
+    },
+    {
+      "provider": "huggingface",
+      "capability": "datasets.search",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "huggingface:datasets:chenjoya/Live-WhisperX-526K",
+      "raw_bytes": 4653,
+      "first_three_bytes": 2374,
+      "attempts": 1,
+      "latency_ms": 77,
+      "primitives": 2,
+      "kinds": [
+        "dataset"
+      ],
+      "source_urls": [
+        "https://huggingface.co/api/datasets?search=whisper&limit=2"
+      ]
+    },
+    {
+      "provider": "huggingface",
+      "capability": "spaces.search",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "huggingface:spaces:openai/whisper",
+      "raw_bytes": 1645,
+      "first_three_bytes": 1310,
+      "attempts": 1,
+      "latency_ms": 194,
+      "primitives": 2,
+      "kinds": [
+        "entity"
+      ],
+      "source_urls": [
+        "https://huggingface.co/api/spaces?search=whisper&limit=2"
+      ]
+    },
+    {
+      "provider": "openalex",
+      "capability": "works.search",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "openalex:W4392553889",
+      "raw_bytes": 2513,
+      "first_three_bytes": 2146,
+      "attempts": 1,
+      "latency_ms": 573,
+      "primitives": 2,
+      "kinds": [
+        "publication"
+      ],
+      "source_urls": [
+        "https://api.openalex.org/works?search=graph+neural+networks&per-page=2&page=1"
+      ]
+    },
+    {
+      "provider": "openalex",
+      "capability": "works.get",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "openalex:W4392553889",
+      "raw_bytes": 1388,
+      "first_three_bytes": 1106,
+      "attempts": 1,
+      "latency_ms": 117,
+      "primitives": 1,
+      "kinds": [
+        "publication"
+      ],
+      "source_urls": [
+        "https://api.openalex.org/works/doi:10.1038/s43586-024-00294-7"
+      ]
+    },
+    {
+      "provider": "nasa-ntrs",
+      "capability": "citations.search",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "nasa-ntrs:20230014843",
+      "raw_bytes": 7825,
+      "first_three_bytes": 2716,
+      "attempts": 1,
+      "latency_ms": 638,
+      "primitives": 2,
+      "kinds": [
+        "publication"
+      ],
+      "source_urls": [
+        "https://ntrs.nasa.gov/api/citations/search"
+      ]
+    },
+    {
+      "provider": "nasa-ntrs",
+      "capability": "citations.get",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "nasa-ntrs:20230014843",
+      "raw_bytes": 4130,
+      "first_three_bytes": 1406,
+      "attempts": 1,
+      "latency_ms": 164,
+      "primitives": 1,
+      "kinds": [
+        "publication"
+      ],
+      "source_urls": [
+        "https://ntrs.nasa.gov/api/citations/20230014843"
+      ]
+    },
+    {
+      "provider": "doaj",
+      "capability": "articles.search",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "doaj:000c69c573c74bd7b773ebe21f4a01eb",
+      "raw_bytes": 9981,
+      "first_three_bytes": 3018,
+      "attempts": 1,
+      "latency_ms": 194,
+      "primitives": 2,
+      "kinds": [
+        "publication"
+      ],
+      "source_urls": [
+        "https://doaj.org/api/v4/search/articles/graph%20neural%20networks?pageSize=2&page=1"
+      ]
+    },
+    {
+      "provider": "doaj",
+      "capability": "articles.get",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "doaj:000c69c573c74bd7b773ebe21f4a01eb",
+      "raw_bytes": 5275,
+      "first_three_bytes": 1554,
+      "attempts": 1,
+      "latency_ms": 131,
+      "primitives": 1,
+      "kinds": [
+        "publication"
+      ],
+      "source_urls": [
+        "https://doaj.org/api/v4/articles/000c69c573c74bd7b773ebe21f4a01eb"
+      ]
+    },
+    {
+      "provider": "hal",
+      "capability": "publications.search",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "hal:4642650",
+      "raw_bytes": 5880,
+      "first_three_bytes": 2913,
+      "attempts": 1,
+      "latency_ms": 481,
+      "primitives": 2,
+      "kinds": [
+        "publication"
+      ],
+      "source_urls": [
+        "https://api.archives-ouvertes.fr/search/?q=graph+neural+networks&rows=2&start=0&fl=docid%2Ctitle_s%2CauthFullName_s%2CdoiId_s%2Curi_s%2CproducedDateY_i%2CdocType_s%2Clanguage_s%2CjournalTitle_s%2Cabstract_s&wt=json"
+      ]
+    },
+    {
+      "provider": "hal",
+      "capability": "publications.get",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "hal:4642650",
+      "raw_bytes": 2546,
+      "first_three_bytes": 1485,
+      "attempts": 1,
+      "latency_ms": 238,
+      "primitives": 1,
+      "kinds": [
+        "publication"
+      ],
+      "source_urls": [
+        "https://api.archives-ouvertes.fr/search/?q=docid%3A4642650&rows=1&fl=docid%2Ctitle_s%2CauthFullName_s%2CdoiId_s%2Curi_s%2CproducedDateY_i%2CdocType_s%2Clanguage_s%2CjournalTitle_s%2Cabstract_s&wt=json"
+      ]
+    },
+    {
+      "provider": "openreview",
+      "capability": "notes.search",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "openreview:pQW5IdO4hQ",
+      "raw_bytes": 6594,
+      "first_three_bytes": 2726,
+      "attempts": 1,
+      "latency_ms": 130,
+      "primitives": 2,
+      "kinds": [
+        "publication"
+      ],
+      "source_urls": [
+        "https://api2.openreview.net/notes/search?term=lunar+regolith&type=terms&source=forum&limit=2&offset=0"
+      ]
+    },
+    {
+      "provider": "openreview",
+      "capability": "venues.get",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "openreview:ICLR.cc",
+      "raw_bytes": 991,
+      "first_three_bytes": 811,
+      "attempts": 1,
+      "latency_ms": 72,
+      "primitives": 1,
+      "kinds": [
+        "organization"
+      ],
+      "source_urls": [
+        "https://api2.openreview.net/groups?id=ICLR.cc"
+      ]
+    },
+    {
+      "provider": "crossref",
+      "capability": "works.search",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "crossref:10.5040/9781350865778",
+      "raw_bytes": 18532,
+      "first_three_bytes": 1835,
+      "attempts": 1,
+      "latency_ms": 212,
+      "primitives": 2,
+      "kinds": [
+        "publication"
+      ],
+      "source_urls": [
+        "https://api.crossref.org/works?query=retrieval+augmented+generation&rows=2&offset=0"
+      ]
+    },
+    {
+      "provider": "crossref",
+      "capability": "works.get",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "crossref:10.5040/9781350865778",
+      "raw_bytes": 3080,
+      "first_three_bytes": 877,
+      "attempts": 1,
+      "latency_ms": 65,
+      "primitives": 1,
+      "kinds": [
+        "publication"
+      ],
+      "source_urls": [
+        "https://api.crossref.org/works/10.5040%2F9781350865778"
+      ]
+    },
+    {
+      "provider": "crossref",
+      "capability": "journals.get",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "crossref:0028-0836",
+      "raw_bytes": 12324,
+      "first_three_bytes": 798,
+      "attempts": 1,
+      "latency_ms": 189,
+      "primitives": 1,
+      "kinds": [
+        "organization"
+      ],
+      "source_urls": [
+        "https://api.crossref.org/journals/00280836"
+      ]
+    },
+    {
+      "provider": "hackernews",
+      "capability": "feed.list",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "hackernews:50857431",
+      "raw_bytes": 5324,
+      "first_three_bytes": 1321,
+      "attempts": 1,
+      "latency_ms": 361,
+      "primitives": 2,
+      "kinds": [
+        "discussion"
+      ],
+      "source_urls": [
+        "https://hacker-news.firebaseio.com/v0/topstories.json"
+      ]
+    },
+    {
+      "provider": "hackernews",
+      "capability": "items.get",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "hackernews:50857431",
+      "raw_bytes": 3839,
+      "first_three_bytes": 922,
+      "attempts": 1,
+      "latency_ms": 94,
+      "primitives": 1,
+      "kinds": [
+        "discussion"
+      ],
+      "source_urls": [
+        "https://hacker-news.firebaseio.com/v0/item/50857431.json"
+      ]
+    },
+    {
+      "provider": "hackernews",
+      "capability": "users.get",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "hackernews:sfkgtbor",
+      "raw_bytes": 1102,
+      "first_three_bytes": 775,
+      "attempts": 1,
+      "latency_ms": 116,
+      "primitives": 1,
+      "kinds": [
+        "person"
+      ],
+      "source_urls": [
+        "https://hacker-news.firebaseio.com/v0/user/sfkgtbor.json"
+      ]
+    },
+    {
+      "provider": "hackernews",
+      "capability": "search",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "hackernews:45751400",
+      "raw_bytes": 8423,
+      "first_three_bytes": 1441,
+      "attempts": 1,
+      "latency_ms": 265,
+      "primitives": 2,
+      "kinds": [
+        "discussion"
+      ],
+      "source_urls": [
+        "https://hn.algolia.com/api/v1/search?query=python&tags=story&hitsPerPage=2&page=0"
+      ]
+    },
+    {
+      "provider": "pubmed",
+      "capability": "articles.search",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "pubmed:43171042",
+      "raw_bytes": 9751,
+      "first_three_bytes": 2281,
+      "attempts": 1,
+      "latency_ms": 296,
+      "primitives": 2,
+      "kinds": [
+        "publication"
+      ],
+      "source_urls": [
+        "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=asthma&retmode=json&retmax=2&retstart=0",
+        "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pubmed&id=43171042%2C43171003&retmode=json"
+      ]
+    },
+    {
+      "provider": "pubmed",
+      "capability": "articles.get",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "pubmed:43171042",
+      "raw_bytes": 18220,
+      "first_three_bytes": 1622,
+      "attempts": 1,
+      "latency_ms": 302,
+      "primitives": 1,
+      "kinds": [
+        "publication"
+      ],
+      "source_urls": [
+        "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pubmed&id=43171042&retmode=json",
+        "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=43171042&rettype=abstract&retmode=text"
+      ]
+    },
+    {
+      "provider": "europepmc",
+      "capability": "articles.search",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "europepmc:MED:42964482",
+      "raw_bytes": 33032,
+      "first_three_bytes": 2913,
+      "attempts": 1,
+      "latency_ms": 8516,
+      "primitives": 2,
+      "kinds": [
+        "publication"
+      ],
+      "source_urls": [
+        "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=asthma&format=json&resultType=core&pageSize=2&cursorMark=%2A"
+      ]
+    },
+    {
+      "provider": "europepmc",
+      "capability": "articles.get",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "europepmc:MED:42964482",
+      "raw_bytes": 15887,
+      "first_three_bytes": 1559,
+      "attempts": 1,
+      "latency_ms": 12630,
+      "primitives": 1,
+      "kinds": [
+        "publication"
+      ],
+      "source_urls": [
+        "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID%3A42964482+AND+SRC%3AMED&format=json&resultType=core&pageSize=1&cursorMark=%2A"
+      ]
+    },
+    {
+      "provider": "arxiv",
+      "capability": "papers.search",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "arxiv:http://arxiv.org/abs/cond-mat/0011267v1",
+      "raw_bytes": 10461,
+      "first_three_bytes": 2681,
+      "attempts": 1,
+      "latency_ms": 180,
+      "primitives": 2,
+      "kinds": [
+        "publication"
+      ],
+      "source_urls": [
+        "https://export.arxiv.org/api/query?start=0&max_results=2&sortBy=relevance&sortOrder=descending&search_query=all%3Aelectron"
+      ]
+    },
+    {
+      "provider": "arxiv",
+      "capability": "papers.get",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "arxiv:http://arxiv.org/abs/cond-mat/0011267v1",
+      "raw_bytes": 6127,
+      "first_three_bytes": 1562,
+      "attempts": 1,
+      "latency_ms": 108,
+      "primitives": 1,
+      "kinds": [
+        "publication"
+      ],
+      "source_urls": [
+        "https://export.arxiv.org/api/query?start=0&max_results=1&sortBy=relevance&sortOrder=descending&id_list=cond-mat%2F0011267"
+      ]
+    },
+    {
+      "provider": "clinicaltrials",
+      "capability": "studies.search",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "clinicaltrials:NCT03441815",
+      "raw_bytes": 37770,
+      "first_three_bytes": 2703,
+      "attempts": 1,
+      "latency_ms": 112,
+      "primitives": 2,
+      "kinds": [
+        "study"
+      ],
+      "source_urls": [
+        "https://clinicaltrials.gov/api/v2/studies?query.term=asthma&pageSize=2&countTotal=true"
+      ]
+    },
+    {
+      "provider": "clinicaltrials",
+      "capability": "studies.get",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "clinicaltrials:NCT03441815",
+      "raw_bytes": 26295,
+      "first_three_bytes": 1427,
+      "attempts": 1,
+      "latency_ms": 99,
+      "primitives": 1,
+      "kinds": [
+        "study"
+      ],
+      "source_urls": [
+        "https://clinicaltrials.gov/api/v2/studies/NCT03441815"
+      ]
+    },
+    {
+      "provider": "openfda",
+      "capability": "drug.labels.search",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "openfda:8c45ef1f-f708-485b-bc20-60aa87ce6289",
+      "raw_bytes": 260200,
+      "first_three_bytes": 1163,
+      "attempts": 1,
+      "latency_ms": 572,
+      "primitives": 1,
+      "kinds": [
+        "entity"
+      ],
+      "source_urls": [
+        "https://api.fda.gov/drug/label.json?limit=1&skip=0&search=aspirin"
+      ]
+    },
+    {
+      "provider": "openfda",
+      "capability": "recalls.search",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "openfda:Defective container: products are packaged in pouches which may not have been fully sealed",
+      "raw_bytes": 4022,
+      "first_three_bytes": 1696,
+      "attempts": 1,
+      "latency_ms": 189,
+      "primitives": 1,
+      "kinds": [
+        "entity"
+      ],
+      "source_urls": [
+        "https://api.fda.gov/drug/enforcement.json?limit=1&skip=0&search=aspirin"
+      ]
+    },
+    {
+      "provider": "federalregister",
+      "capability": "documents.search",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "federalregister:2026-16503",
+      "raw_bytes": 11553,
+      "first_three_bytes": 2631,
+      "attempts": 1,
+      "latency_ms": 137,
+      "primitives": 2,
+      "kinds": [
+        "document"
+      ],
+      "source_urls": [
+        "https://www.federalregister.gov/api/v1/documents.json?conditions%5Bterm%5D=broadband&per_page=2&page=1&order=relevance"
+      ]
+    },
+    {
+      "provider": "federalregister",
+      "capability": "documents.get",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "federalregister:2026-16503",
+      "raw_bytes": 8807,
+      "first_three_bytes": 1541,
+      "attempts": 1,
+      "latency_ms": 54,
+      "primitives": 1,
+      "kinds": [
+        "document"
+      ],
+      "source_urls": [
+        "https://www.federalregister.gov/api/v1/documents/2026-16503.json"
+      ]
+    },
+    {
+      "provider": "federalregister",
+      "capability": "agencies.list",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "federalregister:557",
+      "raw_bytes": 2033611,
+      "first_three_bytes": 2735,
+      "attempts": 1,
+      "latency_ms": 299,
+      "primitives": 474,
+      "kinds": [
+        "organization"
+      ],
+      "source_urls": [
+        "https://www.federalregister.gov/api/v1/agencies.json?per_page=1000"
+      ]
+    },
+    {
+      "provider": "usaspending",
+      "capability": "awards.search",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "usaspending:NNG07HW20C",
+      "raw_bytes": 3212,
+      "first_three_bytes": 2178,
+      "attempts": 1,
+      "latency_ms": 220,
+      "primitives": 2,
+      "kinds": [
+        "award"
+      ],
+      "source_urls": [
+        "https://api.usaspending.gov/api/v2/search/spending_by_award/"
+      ]
+    },
+    {
+      "provider": "usaspending",
+      "capability": "awards.get",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "usaspending:NNG07HW20C",
+      "raw_bytes": 16565,
+      "first_three_bytes": 1281,
+      "attempts": 1,
+      "latency_ms": 185,
+      "primitives": 1,
+      "kinds": [
+        "award"
+      ],
+      "source_urls": [
+        "https://api.usaspending.gov/api/v2/awards/CONT_AWD_NNG07HW20C_8000_-NONE-_-NONE-/"
+      ]
+    },
+    {
+      "provider": "npi",
+      "capability": "providers.search",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "npi:1104130236",
+      "raw_bytes": 7555,
+      "first_three_bytes": 1346,
+      "attempts": 1,
+      "latency_ms": 120,
+      "primitives": 2,
+      "kinds": [
+        "person"
+      ],
+      "source_urls": [
+        "https://npiregistry.cms.hhs.gov/api/?version=2.1&limit=2&skip=0&last_name=Smith&state=CA"
+      ]
+    },
+    {
+      "provider": "npi",
+      "capability": "providers.get",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "npi:1104130236",
+      "raw_bytes": 4728,
+      "first_three_bytes": 997,
+      "attempts": 1,
+      "latency_ms": 117,
+      "primitives": 1,
+      "kinds": [
+        "person"
+      ],
+      "source_urls": [
+        "https://npiregistry.cms.hhs.gov/api/?version=2.1&number=1104130236"
+      ]
+    },
+    {
+      "provider": "sec",
+      "capability": "companies.get",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "sec:0000320193",
+      "raw_bytes": 328692,
+      "first_three_bytes": 908,
+      "attempts": 1,
+      "latency_ms": 380,
+      "primitives": 1,
+      "kinds": [
+        "organization"
+      ],
+      "source_urls": [
+        "https://www.sec.gov/files/company_tickers.json",
+        "https://data.sec.gov/submissions/CIK0000320193.json"
+      ]
+    },
+    {
+      "provider": "sec",
+      "capability": "filings.search",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "sec:0000320193:0000320193-26-000026",
+      "raw_bytes": 4901,
+      "first_three_bytes": 2740,
+      "attempts": 1,
+      "latency_ms": 136,
+      "primitives": 2,
+      "kinds": [
+        "filing"
+      ],
+      "source_urls": [
+        "https://www.sec.gov/files/company_tickers.json",
+        "https://data.sec.gov/submissions/CIK0000320193.json"
+      ]
+    },
+    {
+      "provider": "worldbank",
+      "capability": "indicators.series",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "worldbank:indicator:US:2025",
+      "raw_bytes": 2224,
+      "first_three_bytes": 1576,
+      "attempts": 1,
+      "latency_ms": 179,
+      "primitives": 2,
+      "kinds": [
+        "observation"
+      ],
+      "source_urls": [
+        "https://api.worldbank.org/v2/country/US/indicator/SP.POP.TOTL?format=json&per_page=2&page=1"
+      ]
+    },
+    {
+      "provider": "worldbank",
+      "capability": "countries.list",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "worldbank:ABW",
+      "raw_bytes": 2413,
+      "first_three_bytes": 1168,
+      "attempts": 1,
+      "latency_ms": 70,
+      "primitives": 2,
+      "kinds": [
+        "entity"
+      ],
+      "source_urls": [
+        "https://api.worldbank.org/v2/country?format=json&per_page=2&page=1"
+      ]
+    },
+    {
+      "provider": "worldbank",
+      "capability": "indicators.list",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "worldbank:1.0.HCount.1.90usd",
+      "raw_bytes": 3044,
+      "first_three_bytes": 1563,
+      "attempts": 1,
+      "latency_ms": 106,
+      "primitives": 2,
+      "kinds": [
+        "entity"
+      ],
+      "source_urls": [
+        "https://api.worldbank.org/v2/indicator?format=json&per_page=2&page=1"
+      ]
+    },
+    {
+      "provider": "gleif",
+      "capability": "lei-records.search",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "gleif:254900YFHJQF7IGH6V15",
+      "raw_bytes": 11361,
+      "first_three_bytes": 2095,
+      "attempts": 1,
+      "latency_ms": 546,
+      "primitives": 2,
+      "kinds": [
+        "organization"
+      ],
+      "source_urls": [
+        "https://api.gleif.org/api/v1/lei-records?filter%5Bfulltext%5D=Apple&page%5Bsize%5D=2&page%5Bnumber%5D=1"
+      ]
+    },
+    {
+      "provider": "gleif",
+      "capability": "lei-records.get",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "gleif:254900YFHJQF7IGH6V15",
+      "raw_bytes": 5795,
+      "first_three_bytes": 1073,
+      "attempts": 1,
+      "latency_ms": 168,
+      "primitives": 1,
+      "kinds": [
+        "organization"
+      ],
+      "source_urls": [
+        "https://api.gleif.org/api/v1/lei-records/254900YFHJQF7IGH6V15"
+      ]
+    },
+    {
+      "provider": "greenhouse",
+      "capability": "jobs.list",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "greenhouse:8138044",
+      "raw_bytes": 1275880,
+      "first_three_bytes": 2262,
+      "attempts": 1,
+      "latency_ms": 237,
+      "primitives": 731,
+      "kinds": [
+        "job_posting"
+      ],
+      "source_urls": [
+        "https://boards-api.greenhouse.io/v1/boards/stripe/jobs?content=false"
+      ]
+    },
+    {
+      "provider": "greenhouse",
+      "capability": "jobs.get",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "greenhouse:8138044",
+      "raw_bytes": 15082,
+      "first_three_bytes": 1343,
+      "attempts": 1,
+      "latency_ms": 105,
+      "primitives": 1,
+      "kinds": [
+        "job_posting"
+      ],
+      "source_urls": [
+        "https://boards-api.greenhouse.io/v1/boards/stripe/jobs/8138044?content=false"
+      ]
+    },
+    {
+      "provider": "lever",
+      "capability": "postings.list",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "lever:ad208490-4052-4f91-a57e-433f2d1e484b",
+      "raw_bytes": 42200,
+      "first_three_bytes": 2056,
+      "attempts": 1,
+      "latency_ms": 429,
+      "primitives": 2,
+      "kinds": [
+        "job_posting"
+      ],
+      "source_urls": [
+        "https://api.lever.co/v0/postings/leverdemo?mode=json&limit=2&skip=0"
+      ]
+    },
+    {
+      "provider": "lever",
+      "capability": "postings.get",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "lever:ad208490-4052-4f91-a57e-433f2d1e484b",
+      "raw_bytes": 27513,
+      "first_three_bytes": 1462,
+      "attempts": 1,
+      "latency_ms": 109,
+      "primitives": 1,
+      "kinds": [
+        "job_posting"
+      ],
+      "source_urls": [
+        "https://api.lever.co/v0/postings/leverdemo/ad208490-4052-4f91-a57e-433f2d1e484b"
+      ]
+    },
+    {
+      "provider": "ashby",
+      "capability": "board.get",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "ashby:7458d4e9-da2e-47bd-98cb-adfda43d42b2",
+      "raw_bytes": 6674530,
+      "first_three_bytes": 3092,
+      "attempts": 1,
+      "latency_ms": 381,
+      "primitives": 65,
+      "kinds": [
+        "job_posting"
+      ],
+      "source_urls": [
+        "https://api.ashbyhq.com/posting-api/job-board/ashby"
+      ]
+    },
+    {
+      "provider": "smartrecruiters",
+      "capability": "postings.list",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "smartrecruiters:744000164793960",
+      "raw_bytes": 8607,
+      "first_three_bytes": 1230,
+      "attempts": 1,
+      "latency_ms": 309,
+      "primitives": 2,
+      "kinds": [
+        "job_posting"
+      ],
+      "source_urls": [
+        "https://api.smartrecruiters.com/v1/companies/smartrecruiters/postings?limit=2&offset=0"
+      ]
+    },
+    {
+      "provider": "smartrecruiters",
+      "capability": "postings.get",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "smartrecruiters:744000164793960",
+      "raw_bytes": 17533,
+      "first_three_bytes": 1482,
+      "attempts": 1,
+      "latency_ms": 247,
+      "primitives": 1,
+      "kinds": [
+        "job_posting"
+      ],
+      "source_urls": [
+        "https://api.smartrecruiters.com/v1/companies/smartrecruiters/postings/744000164793960"
+      ]
+    },
+    {
+      "provider": "workable",
+      "capability": "jobs.list",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "workable:2BF80B7E27",
+      "raw_bytes": 156796,
+      "first_three_bytes": 2795,
+      "attempts": 1,
+      "latency_ms": 208,
+      "primitives": 11,
+      "kinds": [
+        "job_posting"
+      ],
+      "source_urls": [
+        "https://apply.workable.com/api/v1/widget/accounts/busright?details=true"
+      ]
+    },
+    {
+      "provider": "workable",
+      "capability": "jobs.get",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "workable:2BF80B7E27",
+      "raw_bytes": 15362,
+      "first_three_bytes": 1275,
+      "attempts": 1,
+      "latency_ms": 112,
+      "primitives": 1,
+      "kinds": [
+        "job_posting"
+      ],
+      "source_urls": [
+        "https://apply.workable.com/api/v1/widget/accounts/busright?details=true"
+      ]
+    },
+    {
+      "provider": "workday",
+      "capability": "jobs.search",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "workday:/job/US-CA-Santa-Clara/Senior-Software-Engineer--Agentic-Engineering_JR2018162",
+      "raw_bytes": 2453,
+      "first_three_bytes": 1587,
+      "attempts": 1,
+      "latency_ms": 1317,
+      "primitives": 2,
+      "kinds": [
+        "job_posting"
+      ],
+      "source_urls": [
+        "https://nvidia.wd5.myworkdayjobs.com/wday/cxs/nvidia/NVIDIAExternalCareerSite/jobs"
+      ]
+    },
+    {
+      "provider": "workday",
+      "capability": "jobs.get",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "workday:JR2018162",
+      "raw_bytes": 21187,
+      "first_three_bytes": 1564,
+      "attempts": 1,
+      "latency_ms": 1011,
+      "primitives": 1,
+      "kinds": [
+        "job_posting"
+      ],
+      "source_urls": [
+        "https://nvidia.wd5.myworkdayjobs.com/wday/cxs/nvidia/NVIDIAExternalCareerSite/job/US-CA-Santa-Clara/Senior-Software-Engineer--Agentic-Engineering_JR2018162"
+      ]
+    },
+    {
+      "provider": "breezy",
+      "capability": "jobs.list",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "breezy:b3f446f3a096",
+      "raw_bytes": 41319,
+      "first_three_bytes": 1900,
+      "attempts": 1,
+      "latency_ms": 104,
+      "primitives": 12,
+      "kinds": [
+        "job_posting"
+      ],
+      "source_urls": [
+        "https://matroid.breezy.hr/json"
+      ]
+    },
+    {
+      "provider": "pinpoint",
+      "capability": "jobs.list",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "pinpoint:550709",
+      "raw_bytes": 91336,
+      "first_three_bytes": 2880,
+      "attempts": 1,
+      "latency_ms": 529,
+      "primitives": 8,
+      "kinds": [
+        "job_posting"
+      ],
+      "source_urls": [
+        "https://portnox.pinpointhq.com/postings.json"
+      ]
+    },
+    {
+      "provider": "pinpoint",
+      "capability": "jobs.get",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "pinpoint:550709",
+      "raw_bytes": 14918,
+      "first_three_bytes": 1280,
+      "attempts": 1,
+      "latency_ms": 190,
+      "primitives": 1,
+      "kinds": [
+        "job_posting"
+      ],
+      "source_urls": [
+        "https://portnox.pinpointhq.com/postings.json"
+      ]
+    },
+    {
+      "provider": "bamboohr",
+      "capability": "jobs.list",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "bamboohr:15",
+      "raw_bytes": 4594,
+      "first_three_bytes": 1369,
+      "attempts": 1,
+      "latency_ms": 643,
+      "primitives": 4,
+      "kinds": [
+        "job_posting"
+      ],
+      "source_urls": [
+        "https://zendesk.bamboohr.com/careers/list"
+      ]
+    },
+    {
+      "provider": "bamboohr",
+      "capability": "jobs.get",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "bamboohr:IT Security Engineer",
+      "raw_bytes": 14978,
+      "first_three_bytes": 1280,
+      "attempts": 1,
+      "latency_ms": 437,
+      "primitives": 1,
+      "kinds": [
+        "job_posting"
+      ],
+      "source_urls": [
+        "https://zendesk.bamboohr.com/careers/15/detail"
+      ]
+    },
+    {
+      "provider": "wordpress",
+      "capability": "posts.search",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "wordpress:20565",
+      "raw_bytes": 54007,
+      "first_three_bytes": 3089,
+      "attempts": 1,
+      "latency_ms": 265,
+      "primitives": 2,
+      "kinds": [
+        "document"
+      ],
+      "source_urls": [
+        "https://blog.a4m.com/wp-json/wp/v2/posts?page=1&per_page=2"
+      ]
+    },
+    {
+      "provider": "wordpress",
+      "capability": "posts.get",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "wordpress:20565",
+      "raw_bytes": 22288,
+      "first_three_bytes": 1652,
+      "attempts": 1,
+      "latency_ms": 126,
+      "primitives": 1,
+      "kinds": [
+        "document"
+      ],
+      "source_urls": [
+        "https://blog.a4m.com/wp-json/wp/v2/posts/20565"
+      ]
+    },
+    {
+      "provider": "wordpress",
+      "capability": "pages.search",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "wordpress:1137",
+      "raw_bytes": 24481,
+      "first_three_bytes": 1596,
+      "attempts": 1,
+      "latency_ms": 131,
+      "primitives": 1,
+      "kinds": [
+        "document"
+      ],
+      "source_urls": [
+        "https://blog.a4m.com/wp-json/wp/v2/pages?page=1&per_page=2"
+      ]
+    },
+    {
+      "provider": "wordpress",
+      "capability": "pages.get",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "wordpress:1137",
+      "raw_bytes": 24403,
+      "first_three_bytes": 1558,
+      "attempts": 1,
+      "latency_ms": 119,
+      "primitives": 1,
+      "kinds": [
+        "document"
+      ],
+      "source_urls": [
+        "https://blog.a4m.com/wp-json/wp/v2/pages/1137"
+      ]
+    },
+    {
+      "provider": "wordpress",
+      "capability": "terms.list",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "wordpress:categories:13",
+      "raw_bytes": 3703,
+      "first_three_bytes": 1419,
+      "attempts": 1,
+      "latency_ms": 132,
+      "primitives": 2,
+      "kinds": [
+        "entity"
+      ],
+      "source_urls": [
+        "https://blog.a4m.com/wp-json/wp/v2/categories?page=1&per_page=2"
+      ]
+    },
+    {
+      "provider": "wikipedia",
+      "capability": "pages.search",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "wikipedia:974",
+      "raw_bytes": 18784,
+      "first_three_bytes": 2267,
+      "attempts": 1,
+      "latency_ms": 225,
+      "primitives": 2,
+      "kinds": [
+        "document"
+      ],
+      "source_urls": [
+        "https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=Ada+Lovelace&gsrlimit=2&gsroffset=0&prop=extracts%7Cinfo&exintro=1&explaintext=1&inprop=url&format=json&formatversion=2"
+      ]
+    },
+    {
+      "provider": "wikipedia",
+      "capability": "pages.get",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "wikipedia:974",
+      "raw_bytes": 14507,
+      "first_three_bytes": 1282,
+      "attempts": 1,
+      "latency_ms": 72,
+      "primitives": 1,
+      "kinds": [
+        "document"
+      ],
+      "source_urls": [
+        "https://en.wikipedia.org/w/api.php?action=query&titles=Ada+Lovelace&prop=extracts%7Cinfo&explaintext=1&inprop=url&redirects=1&format=json&formatversion=2&exintro=1"
+      ]
+    },
+    {
+      "provider": "wikidata",
+      "capability": "entities.search",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "wikidata:Q7259",
+      "raw_bytes": 3015,
+      "first_three_bytes": 1617,
+      "attempts": 1,
+      "latency_ms": 230,
+      "primitives": 2,
+      "kinds": [
+        "entity"
+      ],
+      "source_urls": [
+        "https://www.wikidata.org/w/api.php?action=wbsearchentities&continue=0&search=Ada+Lovelace&language=en&format=json&limit=2"
+      ]
+    },
+    {
+      "provider": "wikidata",
+      "capability": "entities.get",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "wikidata:Q7259",
+      "raw_bytes": 279814,
+      "first_three_bytes": 824,
+      "attempts": 1,
+      "latency_ms": 186,
+      "primitives": 1,
+      "kinds": [
+        "entity"
+      ],
+      "source_urls": [
+        "https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q7259&format=json&languages=en"
+      ]
+    },
+    {
+      "provider": "socrata",
+      "capability": "records.query",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "socrata:2521709",
+      "raw_bytes": 8358,
+      "first_three_bytes": 1267,
+      "attempts": 1,
+      "latency_ms": 343,
+      "primitives": 2,
+      "kinds": [
+        "entity"
+      ],
+      "source_urls": [
+        "https://data.cityofchicago.org/resource/ydr8-5enu.json?%24limit=2&%24offset=0"
+      ]
+    },
+    {
+      "provider": "socrata",
+      "capability": "datasets.search",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "socrata:ydr8-5enu",
+      "raw_bytes": 63550,
+      "first_three_bytes": 2307,
+      "attempts": 1,
+      "latency_ms": 89,
+      "primitives": 2,
+      "kinds": [
+        "dataset"
+      ],
+      "source_urls": [
+        "https://data.cityofchicago.org/api/catalog/v1?limit=2&offset=0&q=permits"
+      ]
+    },
+    {
+      "provider": "ckan",
+      "capability": "packages.search",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "ckan:fd9ceb0c-75e0-402e-9fe3-3f6e04f2c23f",
+      "raw_bytes": 11832,
+      "first_three_bytes": 2010,
+      "attempts": 1,
+      "latency_ms": 168,
+      "primitives": 2,
+      "kinds": [
+        "dataset"
+      ],
+      "source_urls": [
+        "https://data.sanjoseca.gov/api/3/action/package_search?q=permits&rows=2&start=0"
+      ]
+    },
+    {
+      "provider": "ckan",
+      "capability": "packages.get",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "ckan:fd9ceb0c-75e0-402e-9fe3-3f6e04f2c23f",
+      "raw_bytes": 6097,
+      "first_three_bytes": 1184,
+      "attempts": 1,
+      "latency_ms": 129,
+      "primitives": 1,
+      "kinds": [
+        "dataset"
+      ],
+      "source_urls": [
+        "https://data.sanjoseca.gov/api/3/action/package_show?id=fd9ceb0c-75e0-402e-9fe3-3f6e04f2c23f"
+      ]
+    },
+    {
+      "provider": "ckan",
+      "capability": "datastore.search",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "ckan:1",
+      "raw_bytes": 3027,
+      "first_three_bytes": 1381,
+      "attempts": 1,
+      "latency_ms": 117,
+      "primitives": 2,
+      "kinds": [
+        "entity"
+      ],
+      "source_urls": [
+        "https://data.sanjoseca.gov/api/3/action/datastore_search?resource_id=761b7ae8-3be1-4ad6-923d-c7af6404a904&limit=2&offset=0"
+      ]
+    },
+    {
+      "provider": "openfoodfacts",
+      "capability": "products.get",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "openfoodfacts:3017620422003",
+      "raw_bytes": 324201,
+      "first_three_bytes": 832,
+      "attempts": 1,
+      "latency_ms": 504,
+      "primitives": 1,
+      "kinds": [
+        "product"
+      ],
+      "source_urls": [
+        "https://world.openfoodfacts.org/api/v2/product/3017620422003.json"
+      ]
+    },
+    {
+      "provider": "openfoodfacts",
+      "capability": "products.search",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "openfoodfacts:80177173",
+      "raw_bytes": 621752,
+      "first_three_bytes": 1430,
+      "attempts": 1,
+      "latency_ms": 4597,
+      "primitives": 2,
+      "kinds": [
+        "product"
+      ],
+      "source_urls": [
+        "https://world.openfoodfacts.org/cgi/search.pl?search_terms=nutella&search_simple=1&action=process&json=1&page=1&page_size=2"
+      ]
+    },
+    {
+      "provider": "gbif",
+      "capability": "species.search",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "gbif:335094696",
+      "raw_bytes": 5130,
+      "first_three_bytes": 1020,
+      "attempts": 1,
+      "latency_ms": 425,
+      "primitives": 2,
+      "kinds": [
+        "taxon"
+      ],
+      "source_urls": [
+        "https://api.gbif.org/v1/species/search?q=Quercus&limit=2&offset=0"
+      ]
+    },
+    {
+      "provider": "gbif",
+      "capability": "species.get",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "gbif:335094696",
+      "raw_bytes": 2312,
+      "first_three_bytes": 752,
+      "attempts": 1,
+      "latency_ms": 119,
+      "primitives": 1,
+      "kinds": [
+        "taxon"
+      ],
+      "source_urls": [
+        "https://api.gbif.org/v1/species/335094696"
+      ]
+    },
+    {
+      "provider": "gbif",
+      "capability": "occurrences.search",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "gbif:5938145577",
+      "raw_bytes": 32118,
+      "first_three_bytes": 1600,
+      "attempts": 1,
+      "latency_ms": 318,
+      "primitives": 2,
+      "kinds": [
+        "observation"
+      ],
+      "source_urls": [
+        "https://api.gbif.org/v1/occurrence/search?limit=2&offset=0&taxon_key=2435099"
+      ]
+    },
+    {
+      "provider": "gbif",
+      "capability": "occurrences.get",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "gbif:5938145577",
+      "raw_bytes": 16309,
+      "first_three_bytes": 911,
+      "attempts": 1,
+      "latency_ms": 158,
+      "primitives": 1,
+      "kinds": [
+        "observation"
+      ],
+      "source_urls": [
+        "https://api.gbif.org/v1/occurrence/5938145577"
+      ]
+    },
+    {
+      "provider": "openmeteo",
+      "capability": "forecast.get",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "openmeteo:39.746895:-104.987076:2026-12-11T15:45",
+      "raw_bytes": 1670,
+      "first_three_bytes": 1087,
+      "attempts": 1,
+      "latency_ms": 121,
+      "primitives": 1,
+      "kinds": [
+        "observation"
+      ],
+      "source_urls": [
+        "https://api.open-meteo.com/v1/forecast?latitude=39.7392&longitude=-104.9847&forecast_days=1&timezone=auto&current=temperature_2m"
+      ]
+    },
+    {
+      "provider": "openmeteo",
+      "capability": "geocoding.search",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "openmeteo:5419384",
+      "raw_bytes": 3370,
+      "first_three_bytes": 1286,
+      "attempts": 1,
+      "latency_ms": 501,
+      "primitives": 2,
+      "kinds": [
+        "place"
+      ],
+      "source_urls": [
+        "https://geocoding-api.open-meteo.com/v1/search?name=Denver&count=2&language=en&format=json"
+      ]
+    },
+    {
+      "provider": "opentopodata",
+      "capability": "elevation.get",
+      "status": "failed",
+      "attempts": 3,
+      "latency_ms": 3362,
+      "error": "opentopodata/elevation.get: stale or unsafe provenance"
+    },
+    {
+      "provider": "datacite",
+      "capability": "dois.search",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "datacite:10.5281/zenodo.25107763",
+      "raw_bytes": 11322,
+      "first_three_bytes": 1765,
+      "attempts": 1,
+      "latency_ms": 560,
+      "primitives": 2,
+      "kinds": [
+        "publication"
+      ],
+      "source_urls": [
+        "https://api.datacite.org/dois?query=climate&page%5Bsize%5D=2&page%5Bnumber%5D=1"
+      ]
+    },
+    {
+      "provider": "datacite",
+      "capability": "dois.get",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "datacite:10.5281/zenodo.25107763",
+      "raw_bytes": 12782,
+      "first_three_bytes": 908,
+      "attempts": 1,
+      "latency_ms": 117,
+      "primitives": 1,
+      "kinds": [
+        "publication"
+      ],
+      "source_urls": [
+        "https://api.datacite.org/dois/10.5281%2Fzenodo.25107763"
+      ]
+    },
+    {
+      "provider": "zenodo",
+      "capability": "records.search",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "zenodo:23077368",
+      "raw_bytes": 37042,
+      "first_three_bytes": 3435,
+      "attempts": 1,
+      "latency_ms": 1053,
+      "primitives": 2,
+      "kinds": [
+        "dataset"
+      ],
+      "source_urls": [
+        "https://zenodo.org/api/records?q=climate&size=2&page=1"
+      ]
+    },
+    {
+      "provider": "zenodo",
+      "capability": "records.get",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "zenodo:23077368",
+      "raw_bytes": 18825,
+      "first_three_bytes": 1830,
+      "attempts": 1,
+      "latency_ms": 212,
+      "primitives": 1,
+      "kinds": [
+        "dataset"
+      ],
+      "source_urls": [
+        "https://zenodo.org/api/records/23077368"
+      ]
+    },
+    {
+      "provider": "uniprot",
+      "capability": "proteins.search",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "uniprot:P51587",
+      "raw_bytes": 580154,
+      "first_three_bytes": 1162,
+      "attempts": 1,
+      "latency_ms": 682,
+      "primitives": 2,
+      "kinds": [
+        "entity"
+      ],
+      "source_urls": [
+        "https://rest.uniprot.org/uniprotkb/search?query=gene%3ABRCA2&format=json&size=2"
+      ]
+    },
+    {
+      "provider": "uniprot",
+      "capability": "proteins.get",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "uniprot:A0A803T7B8",
+      "raw_bytes": 36310,
+      "first_three_bytes": 809,
+      "attempts": 1,
+      "latency_ms": 142,
+      "primitives": 1,
+      "kinds": [
+        "entity"
+      ],
+      "source_urls": [
+        "https://rest.uniprot.org/uniprotkb/A0A803T7B8?format=json"
+      ]
+    },
+    {
+      "provider": "alphafold",
+      "capability": "predictions.get",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "alphafold:AF-P21359-5-F1",
+      "raw_bytes": 21424,
+      "first_three_bytes": 1585,
+      "attempts": 1,
+      "latency_ms": 2156,
+      "primitives": 3,
+      "kinds": [
+        "entity"
+      ],
+      "source_urls": [
+        "https://alphafold.ebi.ac.uk/api/prediction/P21359"
+      ]
+    },
+    {
+      "provider": "chembl",
+      "capability": "molecules.search",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "chembl:CHEMBL6329",
+      "raw_bytes": 15514,
+      "first_three_bytes": 1294,
+      "attempts": 1,
+      "latency_ms": 916,
+      "primitives": 2,
+      "kinds": [
+        "compound"
+      ],
+      "source_urls": [
+        "https://www.ebi.ac.uk/chembl/api/data/molecule.json?search=aspirin&limit=2&offset=0"
+      ]
+    },
+    {
+      "provider": "chembl",
+      "capability": "molecules.get",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "chembl:CHEMBL6329",
+      "raw_bytes": 7809,
+      "first_three_bytes": 759,
+      "attempts": 1,
+      "latency_ms": 350,
+      "primitives": 1,
+      "kinds": [
+        "compound"
+      ],
+      "source_urls": [
+        "https://www.ebi.ac.uk/chembl/api/data/molecule/CHEMBL6329.json"
+      ]
+    },
+    {
+      "provider": "pubchem",
+      "capability": "compounds.search",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "pubchem:2244",
+      "raw_bytes": 1143,
+      "first_three_bytes": 845,
+      "attempts": 1,
+      "latency_ms": 318,
+      "primitives": 1,
+      "kinds": [
+        "compound"
+      ],
+      "source_urls": [
+        "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/aspirin/property/MolecularFormula,MolecularWeight,IUPACName,CanonicalSMILES/JSON"
+      ]
+    },
+    {
+      "provider": "pubchem",
+      "capability": "compounds.get",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "pubchem:2244",
+      "raw_bytes": 1136,
+      "first_three_bytes": 822,
+      "attempts": 1,
+      "latency_ms": 185,
+      "primitives": 1,
+      "kinds": [
+        "compound"
+      ],
+      "source_urls": [
+        "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/2244/property/MolecularFormula,MolecularWeight,IUPACName,CanonicalSMILES/JSON"
+      ]
+    },
+    {
+      "provider": "openbrewerydb",
+      "capability": "breweries.search",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "13f19f47-cac4-44df-b4f3-728e4dcde6c5",
+      "raw_bytes": 2108,
+      "first_three_bytes": 1071,
+      "attempts": 1,
+      "latency_ms": 508,
+      "primitives": 2,
+      "kinds": [
+        "organization"
+      ],
+      "source_urls": [
+        "https://api.openbrewerydb.org/v1/breweries/search?query=ale&per_page=2&page=1"
+      ]
+    },
+    {
+      "provider": "openbrewerydb",
+      "capability": "breweries.get",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "13f19f47-cac4-44df-b4f3-728e4dcde6c5",
+      "raw_bytes": 1287,
+      "first_three_bytes": 858,
+      "attempts": 1,
+      "latency_ms": 79,
+      "primitives": 1,
+      "kinds": [
+        "organization"
+      ],
+      "source_urls": [
+        "https://api.openbrewerydb.org/v1/breweries/13f19f47-cac4-44df-b4f3-728e4dcde6c5"
+      ]
+    },
+    {
+      "provider": "pokeapi",
+      "capability": "pokemon.get",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "25",
+      "raw_bytes": 351518,
+      "first_three_bytes": 769,
+      "attempts": 1,
+      "latency_ms": 194,
+      "primitives": 1,
+      "kinds": [
+        "entity"
+      ],
+      "source_urls": [
+        "https://pokeapi.co/api/v2/pokemon/pikachu"
+      ]
+    },
+    {
+      "provider": "pokeapi",
+      "capability": "types.get",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "13",
+      "raw_bytes": 21423,
+      "first_three_bytes": 684,
+      "attempts": 1,
+      "latency_ms": 34,
+      "primitives": 1,
+      "kinds": [
+        "entity"
+      ],
+      "source_urls": [
+        "https://pokeapi.co/api/v2/type/electric"
+      ]
+    },
+    {
+      "provider": "datamuse",
+      "capability": "words.meanings",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "sea",
+      "raw_bytes": 949,
+      "first_three_bytes": 779,
+      "attempts": 1,
+      "latency_ms": 142,
+      "primitives": 2,
+      "kinds": [
+        "entity"
+      ],
+      "source_urls": [
+        "https://api.datamuse.com/words?ml=ocean&max=2"
+      ]
+    },
+    {
+      "provider": "datamuse",
+      "capability": "words.rhymes",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "notion",
+      "raw_bytes": 936,
+      "first_three_bytes": 786,
+      "attempts": 1,
+      "latency_ms": 48,
+      "primitives": 2,
+      "kinds": [
+        "entity"
+      ],
+      "source_urls": [
+        "https://api.datamuse.com/words?rel_rhy=ocean&max=2"
+      ]
+    },
+    {
+      "provider": "datamuse",
+      "capability": "words.suggestions",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "oceanic",
+      "raw_bytes": 892,
+      "first_three_bytes": 777,
+      "attempts": 1,
+      "latency_ms": 114,
+      "primitives": 2,
+      "kinds": [
+        "entity"
+      ],
+      "source_urls": [
+        "https://api.datamuse.com/sug?s=oce&max=2"
+      ]
+    },
+    {
+      "provider": "dictionaryapi",
+      "capability": "entries.get",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "hello",
+      "raw_bytes": 2675,
+      "first_three_bytes": 708,
+      "attempts": 1,
+      "latency_ms": 239,
+      "primitives": 1,
+      "kinds": [
+        "entity"
+      ],
+      "source_urls": [
+        "https://api.dictionaryapi.dev/api/v2/entries/en/hello"
+      ]
+    },
+    {
+      "provider": "nobelprize",
+      "capability": "laureates.search",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "194",
+      "raw_bytes": 10517,
+      "first_three_bytes": 892,
+      "attempts": 1,
+      "latency_ms": 209,
+      "primitives": 2,
+      "kinds": [
+        "person"
+      ],
+      "source_urls": [
+        "https://api.nobelprize.org/2.1/laureates?name=curie&limit=2&offset=0"
+      ]
+    },
+    {
+      "provider": "nobelprize",
+      "capability": "prizes.search",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "nobelprize:Chemistry",
+      "raw_bytes": 3534,
+      "first_three_bytes": 890,
+      "attempts": 1,
+      "latency_ms": 60,
+      "primitives": 2,
+      "kinds": [
+        "entity"
+      ],
+      "source_urls": [
+        "https://api.nobelprize.org/2.1/nobelPrizes?nobelPrizeYear=2020&limit=2"
+      ]
+    },
+    {
+      "provider": "spaceflightnews",
+      "capability": "articles.search",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "41414",
+      "raw_bytes": 3702,
+      "first_three_bytes": 2035,
+      "attempts": 1,
+      "latency_ms": 2129,
+      "primitives": 2,
+      "kinds": [
+        "document"
+      ],
+      "source_urls": [
+        "https://api.spaceflightnewsapi.net/v4/articles/?search=space&limit=2&offset=0"
+      ]
+    },
+    {
+      "provider": "spaceflightnews",
+      "capability": "blogs.search",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "2647",
+      "raw_bytes": 3526,
+      "first_three_bytes": 1944,
+      "attempts": 1,
+      "latency_ms": 14447,
+      "primitives": 2,
+      "kinds": [
+        "document"
+      ],
+      "source_urls": [
+        "https://api.spaceflightnewsapi.net/v4/blogs/?search=space&limit=2"
+      ]
+    },
+    {
+      "provider": "launchlibrary",
+      "capability": "launches.upcoming",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "4fa7ff46-0475-41a1-ab4b-3eeea7386f54",
+      "raw_bytes": 7836,
+      "first_three_bytes": 1243,
+      "attempts": 1,
+      "latency_ms": 305,
+      "primitives": 2,
+      "kinds": [
+        "event"
+      ],
+      "source_urls": [
+        "https://ll.thespacedevs.com/2.2.0/launch/upcoming/?limit=2&offset=0"
+      ]
+    },
+    {
+      "provider": "launchlibrary",
+      "capability": "events.upcoming",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "384",
+      "raw_bytes": 17923,
+      "first_three_bytes": 900,
+      "attempts": 1,
+      "latency_ms": 1163,
+      "primitives": 2,
+      "kinds": [
+        "event"
+      ],
+      "source_urls": [
+        "https://ll.thespacedevs.com/2.2.0/event/upcoming/?limit=2"
+      ]
+    },
+    {
+      "provider": "wheretheiss",
+      "capability": "satellites.get",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "25544",
+      "raw_bytes": 1316,
+      "first_three_bytes": 1027,
+      "attempts": 1,
+      "latency_ms": 6678,
+      "primitives": 1,
+      "kinds": [
+        "observation"
+      ],
+      "source_urls": [
+        "https://api.wheretheiss.at/v1/satellites/25544"
+      ]
+    },
+    {
+      "provider": "wheretheiss",
+      "capability": "positions.list",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "1797029534",
+      "raw_bytes": 1357,
+      "first_three_bytes": 1091,
+      "attempts": 1,
+      "latency_ms": 88,
+      "primitives": 1,
+      "kinds": [
+        "observation"
+      ],
+      "source_urls": [
+        "https://api.wheretheiss.at/v1/satellites/25544/positions?timestamps=1797029534"
+      ]
+    },
+    {
+      "provider": "gutendex",
+      "capability": "books.search",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "98",
+      "raw_bytes": 56795,
+      "first_three_bytes": 1344,
+      "attempts": 1,
+      "latency_ms": 50833,
+      "primitives": 32,
+      "kinds": [
+        "document"
+      ],
+      "source_urls": [
+        "https://gutendex.com/books/?search=dickens&page=1"
+      ]
+    },
+    {
+      "provider": "openverse",
+      "capability": "audio.search",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "0e2335ff-d7fe-41d2-976b-4f3207392955",
+      "raw_bytes": 5282,
+      "first_three_bytes": 1087,
+      "attempts": 1,
+      "latency_ms": 162,
+      "primitives": 2,
+      "kinds": [
+        "entity"
+      ],
+      "source_urls": [
+        "https://api.openverse.org/v1/audio/?q=birds&page_size=2&page=1"
+      ]
+    },
+    {
+      "provider": "stackexchange",
+      "capability": "questions.search",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "64800010",
+      "raw_bytes": 3108,
+      "first_three_bytes": 1446,
+      "attempts": 1,
+      "latency_ms": 212,
+      "primitives": 2,
+      "kinds": [
+        "discussion"
+      ],
+      "source_urls": [
+        "https://api.stackexchange.com/2.3/questions?order=desc&sort=activity&site=stackoverflow&pagesize=2&page=1"
+      ]
+    },
+    {
+      "provider": "github",
+      "capability": "repos.get",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "81598961",
+      "raw_bytes": 6683,
+      "first_three_bytes": 791,
+      "attempts": 1,
+      "latency_ms": 245,
+      "primitives": 1,
+      "kinds": [
+        "entity"
+      ],
+      "source_urls": [
+        "https://api.github.com/repos/python/cpython"
+      ]
+    },
+    {
+      "provider": "github",
+      "capability": "users.get",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "1024025",
+      "raw_bytes": 1859,
+      "first_three_bytes": 700,
+      "attempts": 1,
+      "latency_ms": 107,
+      "primitives": 1,
+      "kinds": [
+        "entity"
+      ],
+      "source_urls": [
+        "https://api.github.com/users/torvalds"
+      ]
+    },
+    {
+      "provider": "npmjs",
+      "capability": "packages.get",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "react",
+      "raw_bytes": 2829,
+      "first_three_bytes": 768,
+      "attempts": 1,
+      "latency_ms": 65,
+      "primitives": 1,
+      "kinds": [
+        "entity"
+      ],
+      "source_urls": [
+        "https://registry.npmjs.org/react/latest"
+      ]
+    },
+    {
+      "provider": "npmjs",
+      "capability": "packages.search",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "react",
+      "raw_bytes": 2904,
+      "first_three_bytes": 1082,
+      "attempts": 1,
+      "latency_ms": 483,
+      "primitives": 2,
+      "kinds": [
+        "entity"
+      ],
+      "source_urls": [
+        "https://registry.npmjs.org/-/v1/search?text=react&size=2&from=0"
+      ]
+    },
+    {
+      "provider": "pypi",
+      "capability": "packages.get",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "requests",
+      "raw_bytes": 193614,
+      "first_three_bytes": 709,
+      "attempts": 1,
+      "latency_ms": 151,
+      "primitives": 1,
+      "kinds": [
+        "entity"
+      ],
+      "source_urls": [
+        "https://pypi.org/pypi/requests/json"
+      ]
+    },
+    {
+      "provider": "crates",
+      "capability": "crates.search",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "serde",
+      "raw_bytes": 3074,
+      "first_three_bytes": 1087,
+      "attempts": 1,
+      "latency_ms": 284,
+      "primitives": 2,
+      "kinds": [
+        "entity"
+      ],
+      "source_urls": [
+        "https://crates.io/api/v1/crates?q=serde&per_page=2&page=1"
+      ]
+    },
+    {
+      "provider": "crates",
+      "capability": "crates.get",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "serde",
+      "raw_bytes": 3694,
+      "first_three_bytes": 736,
+      "attempts": 1,
+      "latency_ms": 101,
+      "primitives": 1,
+      "kinds": [
+        "entity"
+      ],
+      "source_urls": [
+        "https://crates.io/api/v1/crates/serde"
+      ]
+    },
+    {
+      "provider": "maven",
+      "capability": "artifacts.search",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "eu.ciechanowiec:com.google.guava",
+      "raw_bytes": 1523,
+      "first_three_bytes": 1121,
+      "attempts": 1,
+      "latency_ms": 229,
+      "primitives": 2,
+      "kinds": [
+        "entity"
+      ],
+      "source_urls": [
+        "https://central.sonatype.com/solrsearch/select?q=guava&rows=2&wt=json"
+      ]
+    },
+    {
+      "provider": "nuget",
+      "capability": "packages.search",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "Newtonsoft.Json",
+      "raw_bytes": 9608,
+      "first_three_bytes": 1169,
+      "attempts": 1,
+      "latency_ms": 204,
+      "primitives": 2,
+      "kinds": [
+        "entity"
+      ],
+      "source_urls": [
+        "https://azuresearch-usnc.nuget.org/query?q=newtonsoft&take=2&skip=0&prerelease=false"
+      ]
+    },
+    {
+      "provider": "packagist",
+      "capability": "packages.search",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "monolog/monolog",
+      "raw_bytes": 1649,
+      "first_three_bytes": 1144,
+      "attempts": 1,
+      "latency_ms": 310,
+      "primitives": 2,
+      "kinds": [
+        "entity"
+      ],
+      "source_urls": [
+        "https://packagist.org/search.json?q=monolog&per_page=2"
+      ]
+    },
+    {
+      "provider": "rubygems",
+      "capability": "gems.search",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "rails",
+      "raw_bytes": 36892,
+      "first_three_bytes": 1653,
+      "attempts": 1,
+      "latency_ms": 104,
+      "primitives": 30,
+      "kinds": [
+        "entity"
+      ],
+      "source_urls": [
+        "https://rubygems.org/api/v1/search.json?query=rails"
+      ]
+    },
+    {
+      "provider": "nasaimages",
+      "capability": "media.search",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "APOLLO 50th_FULL COLOR_300DPI",
+      "raw_bytes": 241731,
+      "first_three_bytes": 2155,
+      "attempts": 1,
+      "latency_ms": 814,
+      "primitives": 100,
+      "kinds": [
+        "document"
+      ],
+      "source_urls": [
+        "https://images-api.nasa.gov/search?q=apollo&media_type=image&page=1"
+      ]
+    },
+    {
+      "provider": "usgs",
+      "capability": "earthquakes.search",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "ci40453703",
+      "raw_bytes": 2567,
+      "first_three_bytes": 1085,
+      "attempts": 1,
+      "latency_ms": 252,
+      "primitives": 2,
+      "kinds": [
+        "event"
+      ],
+      "source_urls": [
+        "https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&starttime=2024-01-01&endtime=2024-01-02&limit=2"
+      ]
+    },
+    {
+      "provider": "nws",
+      "capability": "alerts.active",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "urn:oid:2.49.0.1.840.0-KEEPALIVE-46593",
+      "raw_bytes": 1819123,
+      "first_three_bytes": 1781,
+      "attempts": 1,
+      "latency_ms": 467,
+      "primitives": 555,
+      "kinds": [
+        "event"
+      ],
+      "source_urls": [
+        "https://api.weather.gov/alerts/active"
+      ]
+    },
+    {
+      "provider": "nagerdate",
+      "capability": "holidays.list",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "2026-01-01-New Year's Day",
+      "raw_bytes": 9721,
+      "first_three_bytes": 1408,
+      "attempts": 1,
+      "latency_ms": 112,
+      "primitives": 17,
+      "kinds": [
+        "event"
+      ],
+      "source_urls": [
+        "https://date.nager.at/api/v3/PublicHolidays/2026/US"
+      ]
+    },
+    {
+      "provider": "nagerdate",
+      "capability": "countries.list",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "AD",
+      "raw_bytes": 54441,
+      "first_three_bytes": 1069,
+      "attempts": 1,
+      "latency_ms": 90,
+      "primitives": 204,
+      "kinds": [
+        "entity"
+      ],
+      "source_urls": [
+        "https://date.nager.at/api/v3/AvailableCountries"
+      ]
+    },
+    {
+      "provider": "orcid",
+      "capability": "people.get",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "0000-0002-1825-0097",
+      "raw_bytes": 23941,
+      "first_three_bytes": 1146,
+      "attempts": 1,
+      "latency_ms": 116,
+      "primitives": 1,
+      "kinds": [
+        "person"
+      ],
+      "source_urls": [
+        "https://pub.orcid.org/v3.0/0000-0002-1825-0097/record"
+      ]
+    },
+    {
+      "provider": "dockerhub",
+      "capability": "repositories.search",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "nginx",
+      "raw_bytes": 1427,
+      "first_three_bytes": 1015,
+      "attempts": 1,
+      "latency_ms": 276,
+      "primitives": 2,
+      "kinds": [
+        "entity"
+      ],
+      "source_urls": [
+        "https://hub.docker.com/v2/search/repositories/?query=nginx&page_size=2&page=1"
+      ]
+    },
+    {
+      "provider": "dockerhub",
+      "capability": "tags.list",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "987274600",
+      "raw_bytes": 11992,
+      "first_three_bytes": 902,
+      "attempts": 1,
+      "latency_ms": 113,
+      "primitives": 2,
+      "kinds": [
+        "entity"
+      ],
+      "source_urls": [
+        "https://hub.docker.com/v2/repositories/library/nginx/tags?page_size=2"
+      ]
+    },
+    {
+      "provider": "endoflife",
+      "capability": "products.get",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "3.15",
+      "raw_bytes": 9371,
+      "first_three_bytes": 1194,
+      "attempts": 1,
+      "latency_ms": 96,
+      "primitives": 23,
+      "kinds": [
+        "entity"
+      ],
+      "source_urls": [
+        "https://endoflife.date/api/python.json"
+      ]
+    },
+    {
+      "provider": "osv",
+      "capability": "vulnerabilities.get",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "CVE-2021-44228",
+      "raw_bytes": 62938,
+      "first_three_bytes": 1098,
+      "attempts": 1,
+      "latency_ms": 280,
+      "primitives": 1,
+      "kinds": [
+        "entity"
+      ],
+      "source_urls": [
+        "https://api.osv.dev/v1/vulns/CVE-2021-44228"
+      ]
+    },
+    {
+      "provider": "osv",
+      "capability": "vulnerabilities.query",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "GHSA-cpwx-vrp4-4pq7",
+      "raw_bytes": 37751,
+      "first_three_bytes": 2867,
+      "attempts": 1,
+      "latency_ms": 154,
+      "primitives": 10,
+      "kinds": [
+        "entity"
+      ],
+      "source_urls": [
+        "https://api.osv.dev/v1/query"
+      ]
+    },
+    {
+      "provider": "cisa",
+      "capability": "kev.list",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "CVE-2026-140097",
+      "raw_bytes": 2561777,
+      "first_three_bytes": 2362,
+      "attempts": 1,
+      "latency_ms": 243,
+      "primitives": 1826,
+      "kinds": [
+        "entity"
+      ],
+      "source_urls": [
+        "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json"
+      ]
+    },
+    {
+      "provider": "firstepss",
+      "capability": "scores.get",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "CVE-2021-44228",
+      "raw_bytes": 820,
+      "first_three_bytes": 772,
+      "attempts": 1,
+      "latency_ms": 100,
+      "primitives": 1,
+      "kinds": [
+        "observation"
+      ],
+      "source_urls": [
+        "https://api.first.org/data/v1/epss?cve=CVE-2021-44228"
+      ]
+    },
+    {
+      "provider": "devto",
+      "capability": "articles.search",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "5242733",
+      "raw_bytes": 6012,
+      "first_three_bytes": 1588,
+      "attempts": 1,
+      "latency_ms": 108,
+      "primitives": 2,
+      "kinds": [
+        "discussion"
+      ],
+      "source_urls": [
+        "https://dev.to/api/articles?per_page=2&page=1&tag=python"
+      ]
+    },
+    {
+      "provider": "devto",
+      "capability": "articles.get",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "5242159",
+      "raw_bytes": 20859,
+      "first_three_bytes": 1109,
+      "attempts": 1,
+      "latency_ms": 85,
+      "primitives": 1,
+      "kinds": [
+        "discussion"
+      ],
+      "source_urls": [
+        "https://dev.to/api/articles/5242159"
+      ]
+    },
+    {
+      "provider": "inaturalist",
+      "capability": "taxa.search",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "47851",
+      "raw_bytes": 3276,
+      "first_three_bytes": 883,
+      "attempts": 1,
+      "latency_ms": 348,
+      "primitives": 2,
+      "kinds": [
+        "taxon"
+      ],
+      "source_urls": [
+        "https://api.inaturalist.org/v1/taxa?q=Quercus&per_page=2"
+      ]
+    },
+    {
+      "provider": "inaturalist",
+      "capability": "observations.search",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "419760367",
+      "raw_bytes": 41042,
+      "first_three_bytes": 1155,
+      "attempts": 1,
+      "latency_ms": 190,
+      "primitives": 2,
+      "kinds": [
+        "observation"
+      ],
+      "source_urls": [
+        "https://api.inaturalist.org/v1/observations?taxon_id=47851&per_page=2"
+      ]
+    },
+    {
+      "provider": "harvarddataverse",
+      "capability": "datasets.search",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "doi:10.7910/DVN/DUWBBU",
+      "raw_bytes": 7614,
+      "first_three_bytes": 1817,
+      "attempts": 1,
+      "latency_ms": 270,
+      "primitives": 2,
+      "kinds": [
+        "dataset"
+      ],
+      "source_urls": [
+        "https://dataverse.harvard.edu/api/search?q=climate&type=dataset&per_page=2&start=0"
+      ]
+    },
+    {
+      "provider": "feeds",
+      "capability": "feeds.list",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "feeds:feeds:e8136e9e1f124255e167",
+      "raw_bytes": 1030,
+      "first_three_bytes": 635,
+      "attempts": 1,
+      "latency_ms": 5,
+      "primitives": 1,
+      "kinds": [
+        "entity"
+      ],
+      "source_urls": []
+    },
+    {
+      "provider": "feeds",
+      "capability": "feed.read",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "feeds:mit-news:https://news.mit.edu/2026/olivier-de-weck-named-head-department-aeronautics-astronautics-1211",
+      "raw_bytes": 3392,
+      "first_three_bytes": 1552,
+      "attempts": 1,
+      "latency_ms": 154,
+      "primitives": 2,
+      "kinds": [
+        "document"
+      ],
+      "source_urls": [
+        "https://news.mit.edu/rss/feed"
+      ]
+    },
+    {
+      "provider": "feeds",
+      "capability": "feed.read",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "feeds:nhpr:https://www.nhpr.org/health/2026-12-11/flu-deaths-respiratory-infection-nh-newhampshire",
+      "raw_bytes": 3144,
+      "first_three_bytes": 1457,
+      "attempts": 1,
+      "latency_ms": 159,
+      "primitives": 2,
+      "kinds": [
+        "document"
+      ],
+      "source_urls": [
+        "https://www.nhpr.org/latest-from-nhpr-rss.rss"
+      ]
+    },
+    {
+      "provider": "feeds",
+      "capability": "feed.read",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "feeds:bank-of-canada:https://www.bankofcanada.ca/2026/12/fad-press-release-2026-12-09/",
+      "raw_bytes": 3770,
+      "first_three_bytes": 1754,
+      "attempts": 1,
+      "latency_ms": 236,
+      "primitives": 2,
+      "kinds": [
+        "document"
+      ],
+      "source_urls": [
+        "https://www.bankofcanada.ca/content_type/press-releases/feed/"
+      ]
+    },
+    {
+      "provider": "oai",
+      "capability": "repository.identify",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "oai:oai:07939948ed40f7acbc7e",
+      "raw_bytes": 1245,
+      "first_three_bytes": 741,
+      "attempts": 1,
+      "latency_ms": 342,
+      "primitives": 1,
+      "kinds": [
+        "entity"
+      ],
+      "source_urls": [
+        "https://library.oapen.org/oai/request?verb=Identify"
+      ]
+    },
+    {
+      "provider": "oai",
+      "capability": "records.list",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "oai:oapen:['oai:library.oapen.org:20.500.12657/60401', 'ONIX_20221222_9788855186469_63', '2704-5919', 'https://library.oapen.org/handle/20.500.12657/60401', 'https://books.fupress.com/doi/capitoli/978-88-5518-646-9_13']",
+      "raw_bytes": 13092,
+      "first_three_bytes": 2527,
+      "attempts": 1,
+      "latency_ms": 620,
+      "primitives": 2,
+      "kinds": [
+        "document"
+      ],
+      "source_urls": [
+        "https://library.oapen.org/oai/request?verb=ListRecords&metadataPrefix=oai_dc"
+      ]
+    },
+    {
+      "provider": "oai",
+      "capability": "records.get",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "oai:oapen:['oai:library.oapen.org:20.500.12657/60401', 'ONIX_20221222_9788855186469_63', '2704-5919', 'https://library.oapen.org/handle/20.500.12657/60401', 'https://books.fupress.com/doi/capitoli/978-88-5518-646-9_13']",
+      "raw_bytes": 8100,
+      "first_three_bytes": 1622,
+      "attempts": 1,
+      "latency_ms": 128,
+      "primitives": 1,
+      "kinds": [
+        "document"
+      ],
+      "source_urls": [
+        "https://library.oapen.org/oai/request?verb=GetRecord&identifier=oai%3Alibrary.oapen.org%3A20.500.12657%2F60401&metadataPrefix=oai_dc"
+      ]
+    },
+    {
+      "provider": "arcgis",
+      "capability": "catalog.search",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "arcgis:d957997ccee7408287a963600a77f61f",
+      "raw_bytes": 78417,
+      "first_three_bytes": 2376,
+      "attempts": 1,
+      "latency_ms": 180,
+      "primitives": 2,
+      "kinds": [
+        "dataset"
+      ],
+      "source_urls": [
+        "https://www.arcgis.com/sharing/rest/search?q=wildfire&f=json&num=2&start=1"
+      ]
+    },
+    {
+      "provider": "arcgis",
+      "capability": "layers.query",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "arcgis:2331",
+      "raw_bytes": 5142,
+      "first_three_bytes": 1597,
+      "attempts": 1,
+      "latency_ms": 60836,
+      "primitives": 2,
+      "kinds": [
+        "entity"
+      ],
+      "source_urls": [
+        "https://services9.arcgis.com/RHVPKKiFTONKtxq3/arcgis/rest/services/USA_Wildfires_v1/FeatureServer/0/query?where=1%3D1&outFields=%2A&resultRecordCount=2&resultOffset=0&returnGeometry=false&f=geojson"
+      ]
+    },
+    {
+      "provider": "nps",
+      "capability": "parks.search",
+      "status": "failed",
+      "attempts": 1,
+      "latency_ms": 419,
+      "error": "nps/parks.search HTTP 429. Retry-After 3836"
+    },
+    {
+      "provider": "nps",
+      "capability": "alerts.list",
+      "status": "failed",
+      "attempts": 1,
+      "latency_ms": 0,
+      "error": "Skipped after nps HTTP 429. Retry-After 3836"
+    },
+    {
+      "provider": "regulations",
+      "capability": "documents.search",
+      "status": "passed",
+      "plan_and_compact": true,
+      "first_record_id": "EPA-HQ-OW-2023-0378-0125",
+      "raw_bytes": 4801,
+      "first_three_bytes": 1617,
+      "attempts": 1,
+      "latency_ms": 564,
+      "primitives": 5,
+      "kinds": [
+        "document"
+      ],
+      "source_urls": [
+        "https://api.regulations.gov/v4/documents?filter%5BsearchTerm%5D=broadband&page%5Bsize%5D=5&page%5Bnumber%5D=1"
+      ]
+    },
+    {
+      "provider": "crossref",
+      "capability": "cache.probe",
+      "status": "passed",
+      "first_cache_hit": false,
+      "second_cache_hit": true
+    },
+    {
+      "provider": "gateway",
+      "capability": "batch.probe",
+      "status": "passed",
+      "successes": 2,
+      "expected_errors": 1
+    },
+    {
+      "provider": "courtlistener",
+      "capability": "opinions.search",
+      "status": "auth_blocked",
+      "required_env": "PERGAMON_COURTLISTENER_TOKEN"
+    },
+    {
+      "provider": "openstates",
+      "capability": "bills.search",
+      "status": "auth_blocked",
+      "required_env": "PERGAMON_OPENSTATES_API_KEY"
+    },
+    {
+      "provider": "mcp",
+      "capability": "stdio",
+      "status": "passed",
+      "tools": [
+        "discover",
+        "execute",
+        "execute_batch",
+        "get_catalog_entry",
+        "get_primitive_schema",
+        "get_provider",
+        "list_providers",
+        "plan",
+        "read_records",
+        "research",
+        "search_capabilities",
+        "search_catalog",
+        "search_providers"
+      ],
+      "discovery_providers": [
+        "crossref"
+      ],
+      "batch_successes": 2
+    }
+  ]
+}

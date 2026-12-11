@@ -1,0 +1,68 @@
+{
+  "id": "orcid",
+  "name": "ORCID",
+  "description": "Read public ORCID researcher records.",
+  "homepage": "https://orcid.org",
+  "license": "ORCID public data terms; record-level visibility applies",
+  "attribution": "ORCID",
+  "base_url": "https://pub.orcid.org/v3.0",
+  "allowed_hosts": [
+    "pub.orcid.org"
+  ],
+  "capabilities": [
+    {
+      "id": "people.get",
+      "summary": "Get one public ORCID record.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "orcid": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{4}-[0-9]{4}-[0-9]{3}[0-9X]$"
+          }
+        },
+        "required": [
+          "orcid"
+        ]
+      },
+      "request": {
+        "method": "GET",
+        "path": "/{orcid}/record",
+        "headers": {
+          "Accept": "application/json"
+        }
+      },
+      "response": {
+        "data": {
+          "record": {
+            "$path": "$"
+          }
+        }
+      },
+      "primitive": {
+        "kind": "person",
+        "items_path": "$",
+        "id": {
+          "$path": "orcid-identifier.path"
+        },
+        "title": {
+          "$path": "person.name.given-names.value"
+        },
+        "fields": {
+          "name": {
+            "$path": "person.name.given-names.value"
+          },
+          "family_name": {
+            "$path": "person.name.family-name.value"
+          },
+          "url": {
+            "$path": "orcid-identifier.uri"
+          },
+          "summary": {
+            "$path": "person.biography.content"
+          }
+        }
+      }
+    }
+  ]
+}

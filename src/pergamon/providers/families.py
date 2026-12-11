@@ -1,0 +1,620 @@
+from __future__ import annotations
+
+import re
+from typing import cast
+from urllib.parse import urlsplit
+from xml.etree.ElementTree import Element, ParseError
+
+from defusedxml import ElementTree as SafeElementTree
+from defusedxml.common import DefusedXmlException
+from pydantic import BaseModel, Field, JsonValue
+
+from pergamon.config import Settings
+from pergamon.contracts import AdapterResult, CapabilityDescriptor, Page, ProviderDescriptor
+from pergamon.errors import InvalidOptions, ResourceNotFound, UpstreamError
+from pergamon.http import HttpGateway, ensure_allowed_url, ensure_success
+from pergamon.primitive_utils import as_dict
+from pergamon.primitive_utils import as_list as optional_list
+from pergamon.primitives import Dataset, Document, Entity, Place
+from pergamon.providers.base import EmptyOptions, SourceAdapter
+from pergamon.providers.utils import as_list, as_object
+
+
+class ArcGISQueryOptions(BaseModel):
+    service_url: str = Field(min_length=12, max_length=500)
+    layer_id: int = Field(default=0, ge=0, le=100)
+    where: str = Field(default="1=1", min_length=1, max_length=2_000)
+    out_fields: str = Field(default="*", min_length=1, max_length=2_000)
+    limit: int = Field(default=100, ge=1, le=2_000)
+    offset: int = Field(default=0, ge=0, le=1_000_000)
+    return_geometry: bool = False
+
+
+class ArcGISSearchOptions(BaseModel):
+    query: str = Field(min_length=1, max_length=300)
+    limit: int = Field(default=20, ge=1, le=100)
+    start: int = Field(default=1, ge=1, le=1_000)
+
+
+class FeedReadOptions(BaseModel):
+    feed: str = Field(pattern=r"^[a-z0-9-]+$", max_length=120)
+    limit: int = Field(default=20, ge=1, le=100)
+
+
+class OAIRecordsOptions(BaseModel):
+    site: str = Field(pattern=r"^[a-z0-9-]+$", max_length=120)
+    limit: int = Field(default=20, ge=1, le=100)
+    metadata_prefix: str = Field(default="oai_dc", pattern=r"^[a-z0-9_-]+$")
+    set_spec: str | None = Field(default=None, max_length=200)
+    from_date: str | None = Field(default=None, pattern=r"^\d{4}-\d{2}-\d{2}$")
+    until_date: str | None = Field(default=None, pattern=r"^\d{4}-\d{2}-\d{2}$")
+    resumption_token: str | None = Field(default=None, max_length=500)
+
+
+class OAIRecordOptions(BaseModel):
+    site: str = Field(pattern=r"^[a-z0-9-]+$", max_length=120)
+    identifier: str = Field(min_length=3, max_length=300)
+    metadata_prefix: str = Field(default="oai_dc", pattern=r"^[a-z0-9_-]+$")
+
+
+class OAISiteOptions(BaseModel):
+    site: str = Field(pattern=r"^[a-z0-9-]+$", max_length=120)
+
+
+class ArcGISAdapter(SourceAdapter):
+    provider_id = "arcgis"
+
+    def __init__(self, http: HttpGateway) -> None:
+        self._http = http
+        super().__init__()
+
+    def primitive_capabilities(self) -> set[str]:
+        return {"layers.query", "catalog.search"}
+
+    def describe(self) -> ProviderDescriptor:
+        return ProviderDescriptor(
+            id=self.provider_id,
+            name="ArcGIS public GIS layers",
+            description=(
+                "Query public ArcGIS FeatureServer/MapServer layers and search ArcGIS Online."
+            ),
+            homepage="https://www.arcgis.com",
+            license="Dataset-specific licenses; ArcGIS terms apply",
+            attribution="ArcGIS publisher",
+            capabilities=(
+                CapabilityDescriptor(
+                    id="layers.query",
+                    summary="Query a public ArcGIS FeatureServer or MapServer layer.",
+                    input_model=ArcGISQueryOptions,
+                ),
+                CapabilityDescriptor(
+                    id="catalog.search",
+                    summary="Search ArcGIS Online public datasets.",
+                    input_model=ArcGISSearchOptions,
+                ),
+            ),
+        )
+
+    async def execute(
+        self, capability_id: str, options: BaseModel, *, request_id: str
+    ) -> AdapterResult:
+        if capability_id == "layers.query":
+            return await self._query(cast(ArcGISQueryOptions, options))
+        if capability_id == "catalog.search":
+            return await self._catalog(cast(ArcGISSearchOptions, options))
+        raise UpstreamError(f"Unsupported capability: {capability_id}")
+
+    async def _query(self, options: ArcGISQueryOptions) -> AdapterResult:
+        parsed = urlsplit(options.service_url)
+        host = parsed.hostname or ""
+        if parsed.scheme != "https" or not host.endswith(".arcgis.com"):
+            raise InvalidOptions("ArcGIS service_url must be an https *.arcgis.com URL")
+        if parsed.query or parsed.fragment:
+            raise InvalidOptions("ArcGIS service_url must not include query or fragment")
+        path = parsed.path.rstrip("/")
+        if ".." in path:
+            raise InvalidOptions("ArcGIS service_url path is invalid")
+        if path.endswith("/query"):
+            url = options.service_url
+        elif re.search(r"/(?:FeatureServer|MapServer)/\d+$", path):
+            url = f"{options.service_url.rstrip('/')}/query"
+        else:
+            url = f"{options.service_url.rstrip('/')}/{options.layer_id}/query"
+        ensure_allowed_url(url, ("*.arcgis.com",))
+        result = await self._http.get(
+            url,
+            allowed_hosts=("*.arcgis.com",),
+            params={
+                "where": options.where,
+                "outFields": options.out_fields,
+                "resultRecordCount": options.limit,
+                "resultOffset": options.offset,
+                "returnGeometry": str(options.return_geometry).lower(),
+                "f": "geojson",
+            },
+        )
+        ensure_success(result, provider=self.provider_id)
+        payload = as_object(result.json(), context="ArcGIS query")
+        features = as_list(payload.get("features"), context="ArcGIS features")
+        primitives = [self._feature_primitive(feature) for feature in features]
+        return AdapterResult(
+            data={
+                "type": "FeatureCollection",
+                "features": features,
+                "count": len(features),
+            },
+            source_urls=[result.url],
+            primitives=primitives,
+            page=Page(
+                next_cursor=str(options.offset + options.limit)
+                if len(features) == options.limit
+                else None,
+                total=None,
+            ),
+            attribution="ArcGIS publisher",
+        )
+
+    @staticmethod
+    def _feature_primitive(feature: JsonValue) -> Entity | Place:
+        record = as_dict(feature) or {}
+        properties = as_dict(record.get("properties")) or {}
+        geometry = as_dict(record.get("geometry")) or {}
+        feature_id = record.get("id") or properties.get("OBJECTID") or properties.get("objectid")
+        title = (
+            properties.get("IncidentName")
+            or properties.get("NAME")
+            or properties.get("Name")
+            or properties.get("name")
+            or properties.get("title")
+        )
+        if not title:
+            title = next(
+                (
+                    value
+                    for value in properties.values()
+                    if isinstance(value, str) and value.strip()
+                ),
+                str(feature_id or "ArcGIS feature"),
+            )
+        coordinates = optional_list(geometry.get("coordinates")) or []
+        if (
+            geometry.get("type") == "Point"
+            and len(coordinates) >= 2
+            and isinstance(coordinates[0], (int, float))
+            and isinstance(coordinates[1], (int, float))
+        ):
+            return Place(
+                id=f"arcgis:{feature_id or title}",
+                provider="arcgis",
+                title=str(title),
+                name=str(title),
+                latitude=float(coordinates[1]),
+                longitude=float(coordinates[0]),
+                place_type="arcgis_feature",
+                attributes=dict(properties),
+            )
+        return Entity(
+            id=f"arcgis:{feature_id or title}",
+            provider="arcgis",
+            title=str(title),
+            name=str(title),
+            entity_type="arcgis_feature",
+            attributes=dict(properties),
+        )
+
+    @staticmethod
+    def _dataset_primitive(dataset: dict[str, JsonValue]) -> Dataset:
+        title = str(dataset.get("title") or "ArcGIS dataset")
+        tags = optional_list(dataset.get("tags")) or []
+        return Dataset(
+            id=f"arcgis:{dataset.get('id') or title}",
+            provider="arcgis",
+            title=title,
+            name=title,
+            description=str(dataset.get("snippet")) if dataset.get("snippet") else None,
+            url=str(dataset.get("url")) if dataset.get("url") else None,
+            publisher=str(dataset.get("owner")) if dataset.get("owner") else None,
+            labels=[str(tag) for tag in tags if isinstance(tag, str)],
+            attributes=dict(dataset),
+        )
+
+    async def _catalog(self, options: ArcGISSearchOptions) -> AdapterResult:
+        result = await self._http.get(
+            "https://www.arcgis.com/sharing/rest/search",
+            allowed_hosts=("www.arcgis.com",),
+            params={
+                "q": options.query,
+                "f": "json",
+                "num": options.limit,
+                "start": options.start,
+            },
+        )
+        ensure_success(result, provider=self.provider_id)
+        payload = as_object(result.json(), context="ArcGIS catalog")
+        results = as_list(payload.get("results"), context="ArcGIS catalog results")
+        total = payload.get("total")
+        primitives = [self._dataset_primitive(item) for item in results if isinstance(item, dict)]
+        return AdapterResult(
+            data={
+                "datasets": results,
+                "count": len(results),
+                "total": total if isinstance(total, int) else None,
+            },
+            source_urls=[result.url],
+            primitives=primitives,
+            page=Page(
+                next_cursor=str(options.start + options.limit)
+                if len(results) == options.limit
+                else None,
+                total=total if isinstance(total, int) else None,
+            ),
+            attribution="ArcGIS publisher",
+        )
+
+
+class FeedAdapter(SourceAdapter):
+    provider_id = "feeds"
+
+    def __init__(self, settings: Settings, http: HttpGateway) -> None:
+        self._settings = settings
+        self._http = http
+        super().__init__()
+
+    def primitive_capabilities(self) -> set[str]:
+        return {"feed.read"}
+
+    def configured_options(self) -> dict[str, list[str]]:
+        return {"feed": sorted(self._settings.feed_sites)}
+
+    def describe(self) -> ProviderDescriptor:
+        return ProviderDescriptor(
+            id=self.provider_id,
+            name="RSS and Atom feeds",
+            description="Read configured RSS 1.0/2.0 and Atom feeds as normalized documents.",
+            homepage="https://www.rssboard.org/rss-specification",
+            license="Feed content terms apply",
+            attribution="Feed publisher",
+            capabilities=(
+                CapabilityDescriptor(
+                    id="feeds.list",
+                    summary="List configured feed aliases.",
+                    input_model=EmptyOptions,
+                ),
+                CapabilityDescriptor(
+                    id="feed.read",
+                    summary="Read one configured feed.",
+                    input_model=FeedReadOptions,
+                ),
+            ),
+        )
+
+    async def execute(
+        self, capability_id: str, options: BaseModel, *, request_id: str
+    ) -> AdapterResult:
+        if capability_id == "feeds.list":
+            return AdapterResult(
+                data={
+                    "feeds": [
+                        {"alias": alias, "url": url}
+                        for alias, url in sorted(self._settings.feed_sites.items())
+                    ]
+                },
+                source_urls=[],
+                attribution="Feed publisher",
+            )
+        if capability_id != "feed.read":
+            raise UpstreamError(f"Unsupported capability: {capability_id}")
+        feed = cast(FeedReadOptions, options)
+        url = self._settings.feed_sites.get(feed.feed)
+        if not url:
+            raise InvalidOptions(f"Unknown configured feed: {feed.feed}")
+        host = urlsplit(url).hostname
+        if not host:
+            raise InvalidOptions(f"Invalid configured feed URL: {feed.feed}")
+        result = await self._http.get(url, allowed_hosts=(host,))
+        ensure_success(result, provider=self.provider_id)
+        entries = self._parse(result.content, feed.feed)
+        limited = entries[: feed.limit]
+        return AdapterResult(
+            data={"feed": feed.feed, "entries": limited, "count": len(limited)},
+            source_urls=[result.url],
+            page=Page(next_cursor=None, total=len(entries)),
+            primitives=[self._document(entry, feed.feed) for entry in limited],
+            attribution=f"Feed: {feed.feed}",
+        )
+
+    def _parse(self, content: bytes, feed: str) -> list[dict[str, JsonValue]]:
+        try:
+            root = SafeElementTree.fromstring(content)
+        except (ParseError, ValueError, DefusedXmlException) as exc:
+            raise UpstreamError(f"Feed returned invalid XML: {feed}") from exc
+        entries: list[dict[str, JsonValue]] = []
+        rss_items = [
+            element
+            for element in root.iter()
+            if element.tag.rsplit("}", 1)[-1] == "item"
+        ]
+        if rss_items:
+            for item in rss_items:
+                entries.append(
+                    {
+                        "id": self._child_text(item, "guid")
+                        or self._child_text(item, "link"),
+                        "title": self._child_text(item, "title") or "Untitled",
+                        "url": self._child_text(item, "link"),
+                        "summary": self._child_text(item, "description"),
+                        "published_at": self._child_text(item, "pubDate"),
+                        "author": self._child_text(item, "author"),
+                    }
+                )
+            return entries
+        atom_ns = "{http://www.w3.org/2005/Atom}"
+        for entry in root.findall(f"{atom_ns}entry"):
+            link = entry.find(f"{atom_ns}link")
+            entries.append(
+                {
+                    "id": self._text(entry, f"{atom_ns}id")
+                    or (link.attrib.get("href") if link is not None else None),
+                    "title": self._text(entry, f"{atom_ns}title") or "Untitled",
+                    "url": link.attrib.get("href") if link is not None else None,
+                    "summary": self._text(entry, f"{atom_ns}summary")
+                    or self._text(entry, f"{atom_ns}content"),
+                    "published_at": self._text(entry, f"{atom_ns}published")
+                    or self._text(entry, f"{atom_ns}updated"),
+                    "author": self._text(entry, f"{atom_ns}author/{atom_ns}name"),
+                }
+            )
+        return entries
+
+    @staticmethod
+    def _child_text(element: Element, local_name: str) -> str | None:
+        for child in element:
+            if child.tag.rsplit("}", 1)[-1] == local_name:
+                value = child.text
+                return value.strip() if isinstance(value, str) and value.strip() else None
+        return None
+
+    @staticmethod
+    def _text(element: Element, path: str) -> str | None:
+        value = element.findtext(path)
+        return value.strip() if isinstance(value, str) and value.strip() else None
+
+    @staticmethod
+    def _document(entry: dict[str, JsonValue], feed: str) -> Document:
+        title = str(entry.get("title") or "Untitled")
+        return Document(
+            id=f"feeds:{feed}:{entry.get('id') or title}",
+            provider="feeds",
+            title=title,
+            summary=str(entry.get("summary")) if entry.get("summary") else None,
+            url=str(entry.get("url")) if entry.get("url") else None,
+            document_type="feed_entry",
+            authors=[str(entry["author"])] if entry.get("author") else [],
+            published_at=None,
+            attributes=entry,
+        )
+
+
+class OAIAdapter(SourceAdapter):
+    provider_id = "oai"
+
+    def __init__(self, settings: Settings, http: HttpGateway) -> None:
+        self._settings = settings
+        self._http = http
+        super().__init__()
+
+    def primitive_capabilities(self) -> set[str]:
+        return {"records.list", "records.get"}
+
+    def configured_options(self) -> dict[str, list[str]]:
+        return {"site": sorted(self._settings.oai_sites)}
+
+    def describe(self) -> ProviderDescriptor:
+        return ProviderDescriptor(
+            id=self.provider_id,
+            name="OAI-PMH repositories",
+            description="Harvest configured OAI-PMH repositories as normalized documents.",
+            homepage="https://www.openarchives.org/pmh/",
+            license="Repository and record-level licenses vary",
+            attribution="OAI-PMH repository publisher",
+            capabilities=(
+                CapabilityDescriptor(
+                    id="repository.identify",
+                    summary="Identify a configured OAI-PMH repository.",
+                    input_model=OAISiteOptions,
+                ),
+                CapabilityDescriptor(
+                    id="records.list",
+                    summary="List records from a configured OAI-PMH repository.",
+                    input_model=OAIRecordsOptions,
+                ),
+                CapabilityDescriptor(
+                    id="records.get",
+                    summary="Get one OAI-PMH record by identifier.",
+                    input_model=OAIRecordOptions,
+                ),
+            ),
+        )
+
+    async def execute(
+        self, capability_id: str, options: BaseModel, *, request_id: str
+    ) -> AdapterResult:
+        if capability_id == "repository.identify":
+            site = cast(OAISiteOptions, options)
+            return await self._identify(site)
+        if capability_id == "records.list":
+            return await self._list(cast(OAIRecordsOptions, options))
+        if capability_id == "records.get":
+            return await self._get(cast(OAIRecordOptions, options))
+        raise UpstreamError(f"Unsupported capability: {capability_id}")
+
+    def _site(self, site: str) -> tuple[str, tuple[str, ...]]:
+        base = self._settings.oai_sites.get(site)
+        if not base:
+            raise InvalidOptions(f"Unknown configured OAI-PMH site: {site}")
+        host = urlsplit(base).hostname
+        if not host:
+            raise InvalidOptions(f"Invalid configured OAI-PMH URL: {site}")
+        return base, (host,)
+
+    async def _request(self, site: str, params: dict[str, str]) -> tuple[Element, str]:
+        base, hosts = self._site(site)
+        result = await self._http.get(base, allowed_hosts=hosts, params=params)
+        ensure_success(result, provider=self.provider_id)
+        try:
+            root = SafeElementTree.fromstring(result.content)
+        except (ParseError, ValueError, DefusedXmlException) as exc:
+            raise UpstreamError("OAI-PMH returned invalid XML") from exc
+        error = root.find("{http://www.openarchives.org/OAI/2.0/}error")
+        if error is not None:
+            raise UpstreamError(f"OAI-PMH error: {error.attrib.get('code')}")
+        return root, result.url
+
+    async def _identify(self, options: OAISiteOptions) -> AdapterResult:
+        root, url = await self._request(options.site, {"verb": "Identify"})
+        identify = root.find("{http://www.openarchives.org/OAI/2.0/}Identify")
+        data: dict[str, JsonValue] = {}
+        if identify is not None:
+            for child in identify:
+                tag = child.tag.rsplit("}", 1)[-1]
+                data[tag] = child.text
+        return AdapterResult(
+            data={"repository": data},
+            source_urls=[url],
+            attribution=f"OAI-PMH site: {options.site}",
+        )
+
+    async def _list(self, options: OAIRecordsOptions) -> AdapterResult:
+        params = {
+            "verb": "ListRecords",
+            "metadataPrefix": options.metadata_prefix,
+        }
+        if options.set_spec:
+            params["set"] = options.set_spec
+        if options.from_date:
+            params["from"] = options.from_date
+        if options.until_date:
+            params["until"] = options.until_date
+        if options.resumption_token:
+            params["resumptionToken"] = options.resumption_token
+        root, url = await self._request(options.site, params)
+        records = [
+            self._record_to_dict(record)
+            for record in root.findall(
+                ".//{http://www.openarchives.org/OAI/2.0/}ListRecords/"
+                "{http://www.openarchives.org/OAI/2.0/}record"
+            )
+        ]
+        token = root.findtext(".//{http://www.openarchives.org/OAI/2.0/}resumptionToken")
+        limited = records[: options.limit]
+        return AdapterResult(
+            data={
+                "site": options.site,
+                "records": limited,
+                "count": len(limited),
+                "total": len(records),
+            },
+            source_urls=[url],
+            page=Page(next_cursor=token or None, total=len(records)),
+            primitives=[self._document(record, options.site) for record in limited],
+            attribution=f"OAI-PMH site: {options.site}",
+        )
+
+    async def _get(self, options: OAIRecordOptions) -> AdapterResult:
+        root, url = await self._request(
+            options.site,
+            {
+                "verb": "GetRecord",
+                "identifier": options.identifier,
+                "metadataPrefix": options.metadata_prefix,
+            },
+        )
+        record = root.find(
+            ".//{http://www.openarchives.org/OAI/2.0/}GetRecord/"
+            "{http://www.openarchives.org/OAI/2.0/}record"
+        )
+        if record is None:
+            raise ResourceNotFound(f"OAI-PMH record not found: {options.identifier}")
+        data = self._record_to_dict(record)
+        return AdapterResult(
+            data={"record": data},
+            source_urls=[url],
+            primitives=[self._document(data, options.site)],
+            attribution=f"OAI-PMH site: {options.site}",
+        )
+
+    @staticmethod
+    def _record_to_dict(record: Element) -> dict[str, JsonValue]:
+        ns = {
+            "oai": "http://www.openarchives.org/OAI/2.0/",
+            "dc": "http://purl.org/dc/elements/1.1/",
+        }
+        header = record.find("oai:header", ns)
+        metadata = record.find("oai:metadata", ns)
+        identifier = (
+            header.findtext("oai:identifier", default="", namespaces=ns)
+            if header is not None
+            else ""
+        )
+        datestamp = (
+            header.findtext("oai:datestamp", default="", namespaces=ns)
+            if header is not None
+            else ""
+        )
+        dc = None
+        if metadata is not None:
+            dc = metadata.find("{http://www.openarchives.org/OAI/2.0/oai_dc/}dc")
+            if dc is None:
+                dc = next(iter(metadata), None)
+        values: dict[str, JsonValue] = {
+            "identifier": identifier,
+            "datestamp": datestamp,
+        }
+        if dc is not None:
+            for child in dc:
+                tag = child.tag.rsplit("}", 1)[-1]
+                text = child.text.strip() if child.text and child.text.strip() else None
+                if not text:
+                    continue
+                existing = values.get(tag)
+                if existing is None:
+                    values[tag] = text
+                elif isinstance(existing, list):
+                    existing.append(text)
+                else:
+                    values[tag] = [existing, text]
+        return values
+
+    @staticmethod
+    def _document(record: dict[str, JsonValue], site: str) -> Document:
+        title = record.get("title")
+        title_text = (
+            title if isinstance(title, str) else str(record.get("identifier") or "OAI record")
+        )
+        creators = record.get("creator")
+        authors = (
+            [creators]
+            if isinstance(creators, str)
+            else creators
+            if isinstance(creators, list)
+            else []
+        )
+        identifiers: dict[str, str] = {}
+        identifier = record.get("identifier")
+        if isinstance(identifier, str):
+            identifiers["oai"] = identifier
+        dc_identifier = record.get("identifier")
+        url = None
+        if isinstance(dc_identifier, str) and dc_identifier.startswith("http"):
+            url = dc_identifier
+        return Document(
+            id=f"oai:{site}:{identifier or title_text}",
+            provider="oai",
+            title=title_text,
+            summary=str(record.get("description")) if record.get("description") else None,
+            url=url,
+            identifiers=identifiers,
+            document_type="oai_record",
+            authors=[str(author) for author in authors],
+            attributes=record,
+        )

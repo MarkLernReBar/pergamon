@@ -1,0 +1,26 @@
+[
+  {
+    "provider": "huggingface",
+    "capability": "models.search",
+    "options": {
+      "query": "whisper",
+      "limit": 2
+    }
+  },
+  {
+    "provider": "huggingface",
+    "capability": "datasets.search",
+    "options": {
+      "query": "whisper",
+      "limit": 2
+    }
+  },
+  {
+    "provider": "huggingface",
+    "capability": "spaces.search",
+    "options": {
+      "query": "whisper",
+      "limit": 2
+    }
+  }
+]

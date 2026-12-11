@@ -1,0 +1,57 @@
+name: Bug report
+description: Report a failed call, a wrong record or an unexpected error
+title: "[bug] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Include the command you ran and the output you saw. Remove credentials and personal data first.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: The provider and capability, and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: Command or request
+      description: The exact call, for example a pergamon call or a POST to the HTTP API.
+      placeholder: uv run --frozen pergamon call crossref works.search --options '{"query":"example","limit":2}'
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Output
+      description: Paste the error envelope with its request id, or the response fields that are wrong. Trim large payloads.
+    validations:
+      required: true
+  - type: dropdown
+    id: repeatable
+    attributes:
+      label: How often does it happen
+      options:
+        - Every time
+        - Sometimes
+        - Once
+    validations:
+      required: true
+  - type: textarea
+    id: setup
+    attributes:
+      label: Your setup
+      description: Output of uv --version, uv run python -V and git rev-parse --short HEAD, plus your operating system.
+      render: shell
+    validations:
+      required: true
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: Checks
+      options:
+        - label: I removed credentials and personal data from the command and the output.
+          required: true
+        - label: I checked the original record URL when a record looks wrong.

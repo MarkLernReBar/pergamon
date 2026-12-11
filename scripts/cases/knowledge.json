@@ -1,0 +1,52 @@
+[
+  {
+    "provider": "openalex",
+    "capability": "works.search",
+    "options": { "query": "graph neural networks", "limit": 2 }
+  },
+  {
+    "provider": "openalex",
+    "capability": "works.get",
+    "options": { "id": "10.1038/s43586-024-00294-7" }
+  },
+  {
+    "provider": "nasa-ntrs",
+    "capability": "citations.search",
+    "options": { "query": "lunar regolith", "limit": 2 }
+  },
+  {
+    "provider": "nasa-ntrs",
+    "capability": "citations.get",
+    "options": { "id": "20230014843" }
+  },
+  {
+    "provider": "doaj",
+    "capability": "articles.search",
+    "options": { "query": "graph neural networks", "limit": 2 }
+  },
+  {
+    "provider": "doaj",
+    "capability": "articles.get",
+    "options": { "id": "000c69c573c74bd7b773ebe21f4a01eb" }
+  },
+  {
+    "provider": "hal",
+    "capability": "publications.search",
+    "options": { "query": "graph neural networks", "limit": 2 }
+  },
+  {
+    "provider": "hal",
+    "capability": "publications.get",
+    "options": { "id": "4642650" }
+  },
+  {
+    "provider": "openreview",
+    "capability": "notes.search",
+    "options": { "term": "lunar regolith", "limit": 2 }
+  },
+  {
+    "provider": "openreview",
+    "capability": "venues.get",
+    "options": { "id": "ICLR.cc" }
+  }
+]

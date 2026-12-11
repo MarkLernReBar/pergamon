@@ -1,0 +1,36 @@
+{
+  "cold_unique_requests": {
+    "requests": 50,
+    "p50_ms": 3.545,
+    "p95_ms": 3.987,
+    "mean_ms": 3.692
+  },
+  "warm_cache_hits": {
+    "requests": 100,
+    "p50_ms": 0.869,
+    "p95_ms": 1.116,
+    "mean_ms": 0.908
+  },
+  "singleflight": {
+    "concurrent_requests": 25,
+    "upstream_calls": 1,
+    "elapsed_ms": 13.419
+  },
+  "discovery": {
+    "requests": 100,
+    "p50_ms": 1.869,
+    "p95_ms": 2.633,
+    "mean_ms": 1.978
+  },
+  "catalog": {
+    "requests": 100,
+    "p50_ms": 1.152,
+    "p95_ms": 1.246,
+    "mean_ms": 1.167
+  },
+  "batch": {
+    "calls": 20,
+    "elapsed_ms": 13.934,
+    "all_succeeded": true
+  }
+}

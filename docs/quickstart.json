@@ -1,0 +1,74 @@
+{
+  "status": "complete",
+  "record_count": 2,
+  "shared_dois": {
+    "10.1038/nature12373": [
+      "crossref:10.1038/nature12373",
+      "pubmed:23903748"
+    ]
+  },
+  "sources": [
+    {
+      "call": {
+        "provider": "crossref",
+        "capability": "works.get",
+        "options": {
+          "doi": "10.1038/nature12373"
+        },
+        "require_doi": "10.1038/nature12373",
+        "start": 0
+      },
+      "status": "ok",
+      "provenance": {
+        "source_urls": [
+          "https://api.crossref.org/works/10.1038%2Fnature12373"
+        ],
+        "fetched_at": "2026-12-11T23:42:00.093386Z",
+        "upstream_status": 200,
+        "license": "CC0 metadata; individual content licenses vary",
+        "attribution": "Crossref",
+        "cache_hit": false,
+        "parser_version": "1"
+      },
+      "records": [
+        {
+          "id": "crossref:10.1038/nature12373",
+          "title": "Nanometre-scale thermometry in a living cell",
+          "url": "https://doi.org/10.1038/nature12373"
+        }
+      ]
+    },
+    {
+      "call": {
+        "provider": "pubmed",
+        "capability": "articles.search",
+        "options": {
+          "query": "10.1038/nature12373",
+          "limit": 2
+        },
+        "require_doi": "10.1038/nature12373",
+        "start": 0
+      },
+      "status": "ok",
+      "provenance": {
+        "source_urls": [
+          "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=10.1038%2Fnature12373&retmode=json&retmax=2&retstart=0",
+          "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pubmed&id=23903748&retmode=json"
+        ],
+        "fetched_at": "2026-12-11T23:42:00.232360Z",
+        "upstream_status": 200,
+        "license": "NCBI data use policies; article licenses vary",
+        "attribution": "U.S. National Library of Medicine",
+        "cache_hit": false,
+        "parser_version": "1"
+      },
+      "records": [
+        {
+          "id": "pubmed:23903748",
+          "title": "Nanometre-scale thermometry in a living cell.",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/23903748/"
+        }
+      ]
+    }
+  ]
+}

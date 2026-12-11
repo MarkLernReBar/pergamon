@@ -138,9 +138,9 @@
         <div class="wrap split">
           <div>
             <p class="overline"><span></span> Quick start &nbsp; / &nbsp; No API key</p>
-            <h2 id="run">One paper.<br />Three indexes.</h2>
+            <h2 id="run">One paper.<br />Two indexes.</h2>
             <p>
-              How many papers do three matching citations represent? Look up a DOI with
+              How many papers do two matching citations represent? Look up a DOI with
               <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a> and Git.
               Pergamon groups matching IDs while preserving each source’s evidence.
             </p>
@@ -156,7 +156,7 @@
               </div>
               <pre><code id="quick">git clone https://github.com/MarkLernReBar/pergamon.git
 cd pergamon
-uv run --frozen pergamon research papers 10.1038/nature12373 --limit 2</code></pre>
+uv run --frozen pergamon research papers 10.1038/nature12373 --provider crossref --provider pubmed --limit 2</code></pre>
             </div>
             <div class="receipt">
               <p class="label">Recorded result &nbsp; / &nbsp; 11 Dec 2026</p>
@@ -165,8 +165,8 @@ uv run --frozen pergamon research papers 10.1038/nature12373 --limit 2</code></p
                   >Nanometre-scale thermometry in a living cell</a
                 >
               </h3>
-              <p>Crossref · PubMed · Europe PMC</p>
-              <a href="https://github.com/MarkLernReBar/pergamon/blob/main/docs/agent-journeys.json"
+              <p>Crossref · PubMed</p>
+              <a href="https://github.com/MarkLernReBar/pergamon/blob/main/docs/quickstart.json"
                 >Inspect the source records ↗</a
               >
             </div>

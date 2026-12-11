@@ -11,30 +11,29 @@
 
 ## Get your first record
 
-With [uv](https://docs.astral.sh/uv/getting-started/installation/) and Git installed, try a research question that trips up agents. **Do three search results mean three different papers?** This example needs no API key.
+With [uv](https://docs.astral.sh/uv/getting-started/installation/) and Git installed, try a research question that trips up agents. **Do two search results mean two different papers?** This example needs no API key.
 
 ```sh
 git clone https://github.com/MarkLernReBar/pergamon.git
 cd pergamon
-uv run --frozen pergamon research papers 10.1038/nature12373 --limit 2
+uv run --frozen pergamon research papers 10.1038/nature12373 --provider crossref --provider pubmed --limit 2
 ```
 
-[Crossref](https://doi.org/10.1038/nature12373), [PubMed](https://pubmed.ncbi.nlm.nih.gov/23903748/) and [Europe PMC](https://europepmc.org/article/MED/23903748) each returned *Nanometre-scale thermometry in a living cell*. The [recorded run](docs/agent-journeys.json) found **one paper in three indexes**. Here are two fields from the response.
+[Crossref](https://doi.org/10.1038/nature12373) and [PubMed](https://pubmed.ncbi.nlm.nih.gov/23903748/) each returned *Nanometre-scale thermometry in a living cell*. The [recorded run](docs/quickstart.json) found **one paper in two indexes**. Here are two fields from the response.
 
 ```json
 {
-  "record_count": 3,
+  "record_count": 2,
   "shared_dois": {
     "10.1038/nature12373": [
       "crossref:10.1038/nature12373",
-      "pubmed:23903748",
-      "europepmc:MED:23903748"
+      "pubmed:23903748"
     ]
   }
 }
 ```
 
-Open `sources` for each index’s records, URLs, retrieval time and attribution. Check the status of each source before drawing a conclusion. An upstream outage can leave a comparison incomplete.
+Open `sources` for each index’s records, URLs, retrieval time and attribution. Check the status of each source before drawing a conclusion. Remove the two `--provider` flags to include [Europe PMC in the comparison](docs/agent-journeys.json). If a source times out, Pergamon keeps the other records and returns `retry_calls` for retryable failures.
 
 ## Start with a question
 

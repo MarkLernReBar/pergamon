@@ -16,6 +16,7 @@ let providers, source, operation;
 function saveSelection() {
   const url = new URL(location.href);
   url.search = new URLSearchParams({ provider: source.id, operation: operation.id, format: mode });
+  url.hash = "sources";
   history.replaceState(null, "", url);
 }
 
@@ -182,6 +183,8 @@ async function load() {
   byId("explorer").hidden = false;
   filter(true);
   byId("fallback").hidden = true;
+  // The initial fragment scroll can happen before the directory expands above it.
+  if (location.hash === "#start") byId("start").scrollIntoView();
   query.addEventListener("input", () => filter());
   category.addEventListener("change", () => filter());
   keyless.addEventListener("change", () => filter());

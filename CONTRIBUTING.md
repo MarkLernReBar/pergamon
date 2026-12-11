@@ -40,6 +40,8 @@ Useful commands while you work.
 - `uv run --frozen pergamon call <provider> <capability> --options '{"query":"example"}'` makes one real upstream request.
 - `uv run --frozen pergamon serve` starts the local API at http://127.0.0.1:8000/docs.
 
+For explorer changes, run `python -m http.server 8747 --bind 127.0.0.1` in a clean checkout, then open [the browser test](http://127.0.0.1:8747/tests/explorer.html). It checks mobile layout, deep links, filters and agreement between CLI, MCP and HTTP examples without calling providers.
+
 ## Add a provider
 
 The full steps live in [docs/adding-a-provider.md](docs/adding-a-provider.md). The short version follows.

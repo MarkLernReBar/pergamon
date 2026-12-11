@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Pergamon explorer browser test</title>
+<h1 id="status">Checking the explorer…</h1>
+<iframe title="Explorer under test" width="390" height="844"></iframe>
+<script type="module">
+  const status = document.getElementById("status");
+  const page = document.querySelector("iframe");
+  const check = (ok, reason) => {
+    if (!ok) throw new Error(reason);
+  };
+
+  // Start with an empty directory, then let the real registry expand above the target.
+  async function verify() {
+    const loaded = new Promise(resolve => page.addEventListener("load", resolve, {once: true}));
+    page.src = "../docs/index.html#start";
+    await loaded;
+    const win = page.contentWindow;
+    const doc = page.contentDocument;
+    const byId = id => doc.getElementById(id);
+    if (byId("explorer").hidden) {
+      await new Promise(resolve => {
+        const observer = new MutationObserver(() => {
+          observer.disconnect();
+          resolve();
+        });
+        observer.observe(byId("explorer"), {attributes: true, attributeFilter: ["hidden"]});
+      });
+    }
+    await doc.fonts.ready;
+    await new Promise(resolve => win.requestAnimationFrame(() => win.requestAnimationFrame(resolve)));
+    const box = byId("quick").getBoundingClientRect();
+    check(box.top >= 0 && box.bottom < win.innerHeight, "Direct link missed the quick start");
+    check(doc.body.scrollWidth <= win.innerWidth, "Mobile page overflows");
+    const query = byId("query");
+    query.value = "filings";
+    query.dispatchEvent(new Event("input"));
+    check(byId("operations").value === "filings.search", "Expected SEC filings");
+    check(byId("access").textContent.includes("PERGAMON_CONTACT_EMAIL"), "Missing SEC setup");
+    check(win.location.hash === "#sources", "Shared URL still points at quick start");
+    byId("keyless").click();
+    check(!byId("empty").hidden && byId("results").hidden, "Stale result for empty search");
+    byId("reset").click();
+    check(!byId("results").hidden && !query.value, "Reset did not restore sources");
+    byId("mobile").value = "crossref";
+    byId("mobile").dispatchEvent(new Event("change"));
+    byId("operations").value = "works.get";
+    byId("operations").dispatchEvent(new Event("change"));
+    const [cli, mcp, http] = byId("modes").children;
+    mcp.click();
+    const [call] = JSON.parse(byId("sample").textContent).calls;
+    check(call.provider === "crossref" && call.capability === "works.get", "Wrong MCP call");
+    http.click();
+    check(byId("sample").textContent.includes(JSON.stringify({calls:[call]})), "HTTP drift");
+    cli.click();
+    check(byId("sample").textContent.includes(JSON.stringify(call)), "CLI drift");
+    status.textContent = "PASS · Quick start, filters, access, shared links and request formats";
+  }
+
+  try {
+    await Promise.race([
+      verify(),
+      new Promise((_, reject) => setTimeout(() => reject(new Error("Page did not load")), 10000))
+    ]);
+  } catch (error) {
+    status.textContent = "FAIL · " + error.message;
+    throw error;
+  }
+</script>
+</html>

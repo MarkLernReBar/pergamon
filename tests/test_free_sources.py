@@ -78,15 +78,17 @@ def _key(provider, capability, options):
 
 def test_live_receipts_cover_published_examples():
     data = json.loads((ROOT / "docs/assets/providers.json").read_text())
-    hosts = set(
-        json.loads((ROOT / "plugins/pergamon/.claude-plugin/plugin.json").read_text())["network"][
-            "hosts"
-        ]
-    )
+    plugin = ROOT / "plugins/pergamon"
+    manifest = json.loads((plugin / ".claude-plugin/plugin.json").read_text())
+    declared = manifest["network"]["hosts"]
+    assert len(declared) <= 256 and declared == sorted(set(declared))
+    published = (plugin / "publisher-hosts.txt").read_text().splitlines()
     locations = {p.id: p.host for p in publishers()}
     assert len(locations) == len(set(locations.values())) == 1267
+    assert published == sorted(locations.values())
     proofs = {}
     for group in ("publishers", "specialty", "alternatives"):
+        hosts = set(published if group == "publishers" else declared)
         proofs[group] = set()
         for row in map(json.loads, (ROOT / f"docs/{group}-checks.jsonl").read_text().splitlines()):
             host = urlsplit(row["url"]).hostname

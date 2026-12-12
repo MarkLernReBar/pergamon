@@ -209,5 +209,8 @@ if __name__ == "__main__":
         )
         + "\n"
     )
+    (ROOT / "plugins/pergamon/publisher-hosts.txt").write_text(
+        "".join(host + "\n" for host in sorted(p.host for p in publishers()))
+    )
     count = sum(len(p.operations) for p in providers)
     print(f"Exported {len(providers)} providers and {count} operations")

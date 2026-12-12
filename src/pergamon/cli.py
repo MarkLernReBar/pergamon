@@ -13,9 +13,10 @@ from pydantic import JsonValue, ValidationError
 
 from pergamon.cache import build_cache
 from pergamon.config import Settings
-from pergamon.contracts import ExecuteRequest
+from pergamon.contracts import ErrorDetail, ExecuteRequest
 from pergamon.errors import PergamonError
 from pergamon.gateway import Gateway
+from pergamon.guides import get_skill, list_skills
 from pergamon.http import HttpGateway
 from pergamon.planning import PlanRequest, TaskPlan, prepare
 from pergamon.providers.factory import build_adapters
@@ -37,7 +38,10 @@ def _parser() -> argparse.ArgumentParser:
     serve.add_argument("--host", default="127.0.0.1")
     serve.add_argument("--port", type=int, default=8000)
 
-    subparsers.add_parser("providers", help="List registered providers")
+    guides = subparsers.add_parser("skills", help="List offline skills or read one by name")
+    guides.add_argument("name", nargs="?", help="Full skill name, e.g. pergamon-company")
+    providers = subparsers.add_parser("providers", help="List registered providers")
+    providers.add_argument("--count", action="store_true", help="Show exact totals only")
     mcp = subparsers.add_parser("mcp", help="Run the MCP stdio server")
     mcp.add_argument("--compact", action="store_true", help="Expose only five core tools")
     search = subparsers.add_parser("search", help="Find tools by task with input schemas")
@@ -63,7 +67,9 @@ def _parser() -> argparse.ArgumentParser:
         epilog="Pipe one result with pergamon research art Monet --provider artic --limit 1 "
         "| pergamon records - --follow detail. Use --record ID for several matches.",
     )
-    records.add_argument("calls", help="JSON call, array or plan, file path, or - for stdin")
+    records.add_argument(
+        "calls", help="JSON call, array, records request or plan, file path, or - for stdin"
+    )
     records.add_argument(
         "--follow",
         choices=["detail", "related", "next", "retry"],
@@ -74,6 +80,8 @@ def _parser() -> argparse.ArgumentParser:
     for command in (research, records):
         command.add_argument("--limit", type=int, default=3, help="Records per source")
         command.add_argument("--preview", action="store_true", help="Validate without network")
+
+    records.set_defaults(limit=None)
 
     capabilities = subparsers.add_parser("capabilities", help="List provider capabilities")
     capabilities.add_argument("provider")
@@ -143,7 +151,7 @@ async def _call(args: argparse.Namespace) -> int:
                 }
             )
         if args.command in ("research", "records"):
-            service = Research(registry, gateway, settings.request_timeout_seconds)
+            service = Research(registry, gateway, settings.timeout_for)
             if args.command == "research":
                 result = await service.search(
                     ResearchRequest(
@@ -182,11 +190,15 @@ async def _call(args: argparse.Namespace) -> int:
                     if not prepared.calls:
                         raise ValueError(prepared.guidance)
                     raw = prepared.calls
-                request = RecordsRequest(
-                    calls=raw if isinstance(raw, list) else [raw],
-                    limit=args.limit,
-                    preview=args.preview,
-                )
+                if isinstance(raw, dict) and "calls" in raw:
+                    payload = raw
+                else:
+                    payload = {"calls": raw if isinstance(raw, list) else [raw]}
+                if args.limit is not None:
+                    payload["limit"] = args.limit
+                if args.preview:
+                    payload["preview"] = True
+                request = RecordsRequest.model_validate(payload)
                 if getattr(args, "match_title", None):
                     request.calls = [
                         RecordCall.model_validate(
@@ -219,6 +231,17 @@ async def _call(args: argparse.Namespace) -> int:
 
 def main(argv: Sequence[str] | None = None) -> int:
     args = _parser().parse_args(argv)
+    if args.command == "skills":
+        if not args.name:
+            for skill in list_skills():
+                print(f"{skill.name}\t{skill.description}")
+            return 0
+        try:
+            print(get_skill(args.name).instructions)
+        except PergamonError as exc:
+            print(exc.message, file=sys.stderr)
+            return 1
+        return 0
     if args.command == "serve":
         uvicorn.run(
             "pergamon.app:create_app",
@@ -238,6 +261,14 @@ def main(argv: Sequence[str] | None = None) -> int:
         http = HttpGateway(settings)
         try:
             registry = ProviderRegistry(build_adapters(settings, http))
+            if args.count:
+                sources = registry.summaries()
+                print(json.dumps({
+                    "providers": len(sources),
+                    "capabilities": sum(len(s.capabilities) for s in sources),
+                    "publisher_catalogs": sum(s.id.startswith("portal-") for s in sources),
+                }))
+                return 0
             for summary in registry.summaries():
                 print(f"{summary.id}\t{summary.name}\t{', '.join(summary.capabilities)}")
             return 0
@@ -257,17 +288,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         try:
             return asyncio.run(_call(args))
         except PergamonError as exc:
-            print(
-                json.dumps(
-                    {
-                        "code": exc.code,
-                        "message": exc.message,
-                        "details": exc.details,
-                        "retryable": exc.retryable,
-                    }
-                ),
-                file=sys.stderr,
-            )
+            error = ErrorDetail.from_exception(exc)
+            print(error.model_dump_json(exclude_none=True), file=sys.stderr)
             return 1
         except (ValidationError, ValueError) as exc:
             print(json.dumps({"code": "invalid_request", "message": str(exc)}), file=sys.stderr)

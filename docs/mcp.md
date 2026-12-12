@@ -2,6 +2,10 @@
 
 Pergamon exposes the same registry and gateway through a Model Context Protocol stdio server.
 
+## Read a guide
+
+Read `pergamon://skills` for the local directory, then use a returned resource URI such as `pergamon://skills/pergamon-company`. Both modes include [all 16 guides](skills.md). In clients without MCP resources, run `uv run --frozen pergamon skills pergamon-company` in the checkout. Check [live results and failure handling](reliability.md) before automating retries.
+
 ## Connect an agent
 
 Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and [clone the project](../README.md#get-your-first-record). Use only one configuration per client.

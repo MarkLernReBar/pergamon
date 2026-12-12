@@ -895,6 +895,21 @@ dialog {
   border: 0;
   border-radius: 14px;
 }
+@media (max-width: 450px) {
+  dialog {
+    padding: 16px;
+  }
+  #clients {
+    gap: 0;
+  }
+  #clients button {
+    padding-inline: 4px;
+  }
+  dialog .bar {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+}
 dialog::backdrop {
   background: #08143db3;
 }

@@ -3,14 +3,22 @@ from __future__ import annotations
 from collections.abc import Iterable
 from functools import cached_property
 
+from pydantic import BaseModel, JsonValue
+
 from pergamon.alternatives import alternative_name, requested_alternative
 from pergamon.contracts import (
     CapabilityDescriptor,
     CapabilityMatch,
+    ExecuteRequest,
     ProviderDetail,
     ProviderSummary,
 )
-from pergamon.errors import CapabilityNotFound, ProviderNotConfigured, ProviderNotFound
+from pergamon.errors import (
+    CapabilityNotFound,
+    InvalidOptions,
+    ProviderNotConfigured,
+    ProviderNotFound,
+)
 from pergamon.providers.base import SourceAdapter
 from pergamon.ranking import (
     CAPABILITY_WEIGHTS,
@@ -63,6 +71,27 @@ class ProviderRegistry:
                 self._operation_names.setdefault(normalized, set()).add(key)
                 if "." in cap:
                     self._provider_names.setdefault(normalized, set()).add(pid)
+
+    def validate(self, call: ExecuteRequest) -> tuple[SourceAdapter, BaseModel]:
+        adapter, cap = self.capability(call.provider, call.capability)
+        adapter.check_configuration()
+        # A misspelled filter must not silently broaden a search.
+        unknown = sorted(call.options.keys() - cap.input_model.model_fields.keys())
+        if unknown:
+            raise InvalidOptions(
+                "Unknown capability options",
+                details={
+                    "unknown": list[JsonValue](unknown),
+                    "allowed": list[JsonValue](sorted(cap.input_model.model_fields)),
+                },
+            )
+        options = cap.input_model.model_validate(call.options)
+        for field, aliases in adapter.configured_options().items():
+            if field in call.options and call.options[field] not in aliases:
+                raise InvalidOptions(
+                    f"Unknown configured {field}", details={"choices": list[JsonValue](aliases)}
+                )
+        return adapter, options
 
     def exact_capability(self, task: str) -> tuple[str, str] | None:
         return self._capability_keys.get(task.lower())
@@ -135,15 +164,15 @@ class ProviderRegistry:
         return [summary for _, _, summary in ordered[:limit]]
 
     def search_capabilities(self, query: str, *, limit: int = 20) -> list[CapabilityMatch]:
-        """Rank capabilities for a task description or identifier."""
+        return [
+            self._capability_match(*self.capability(provider, capability))
+            for provider, capability in self.rank_capabilities(query, limit=limit)
+        ]
+
+    def rank_capabilities(self, query: str, *, limit: int) -> list[tuple[str, str]]:
+        """Rank identifiers without serializing every candidate's option schema."""
         if not _key(query):
-            listed: list[CapabilityMatch] = []
-            for adapter in self.all():
-                for capability in adapter.descriptor.capabilities:
-                    if len(listed) >= limit:
-                        return listed
-                    listed.append(self._capability_match(adapter, capability))
-            return listed
+            return list(self._capability_keys.values())[:limit]
 
         scores = dict(self._rank(query, operations=True))
         direct = self._direct_capability_keys(query)
@@ -172,12 +201,7 @@ class ProviderRegistry:
             return -score, capability.endswith(".get"), key
 
         ordered.sort(key=priority)
-        ranked: list[CapabilityMatch] = []
-        for _, key in ordered[:limit]:
-            provider_id, capability_id = self._capability_keys[key]
-            adapter = self.get(provider_id)
-            ranked.append(self._capability_match(adapter, adapter.capability(capability_id)))
-        return ranked
+        return [self._capability_keys[key] for _, key in ordered[:limit]]
 
     # -- ranking helpers ---------------------------------------------------
 
@@ -217,6 +241,11 @@ class ProviderRegistry:
         # The indexes have different document frequencies. Interleave by position,
         # so hundreds of same-schema hits can't crowd out specialized sources.
         both = [(key, 1 / (2 * i + 1)) for i, (key, _) in enumerate(ranked)]
+        # City and state share "New York". Expand the municipal name only.
+        place = normalize(query)
+        if "new york city" in place or "city of new york" in place:
+            words.add("nyc")
+            query = place.replace("new york city", "nyc").replace("city of new york", "nyc")
         for i, (pid, _) in enumerate(self._portal_index.rank(query)):
             score = 1 / (2 * i + 2)
             # Prefer the named portal when all of its distinguishing terms are present.
@@ -322,6 +351,17 @@ class ProviderRegistry:
             return []
         return sorted(self._operation_names.get(needle, set()))
 
+    @staticmethod
+    def input_schema(
+        adapter: SourceAdapter, capability: CapabilityDescriptor
+    ) -> dict[str, JsonValue]:
+        schema = capability.input_model.model_json_schema()
+        schema["additionalProperties"] = False
+        for field, aliases in adapter.configured_options().items():
+            if field in schema.get("properties", {}):
+                schema["properties"][field]["enum"] = aliases
+        return schema
+
     def _capability_match(
         self, adapter: SourceAdapter, capability: CapabilityDescriptor
     ) -> CapabilityMatch:
@@ -330,16 +370,12 @@ class ProviderRegistry:
             adapter.check_configuration()
         except ProviderNotConfigured as exc:
             missing = exc.message
-        schema = capability.input_model.model_json_schema()
-        for field, aliases in adapter.configured_options().items():
-            if field in schema["properties"]:
-                schema["properties"][field]["enum"] = aliases
         return CapabilityMatch(
             provider=adapter.provider_id,
             configuration_error=missing,
             capability=capability.id,
             summary=capability.summary,
-            input_schema=schema,
+            input_schema=self.input_schema(adapter, capability),
         )
 
     def _legacy_search(self, query: str, limit: int) -> list[ProviderSummary]:
@@ -364,9 +400,9 @@ class ProviderRegistry:
         scored.sort(key=lambda item: (item[0], item[1].name.casefold()))
         return [summary for _, summary in scored[:limit]]
 
-    def _legacy_search_capabilities(self, query: str, limit: int) -> list[CapabilityMatch]:
+    def _legacy_search_capabilities(self, query: str, limit: int) -> list[tuple[str, str]]:
         needle = query.casefold().strip()
-        matches: list[CapabilityMatch] = []
+        matches: list[tuple[str, str]] = []
         for adapter in self.all():
             for capability in adapter.descriptor.capabilities:
                 if needle and not (
@@ -378,7 +414,7 @@ class ProviderRegistry:
                     continue
                 if len(matches) >= limit:
                     return matches
-                matches.append(self._capability_match(adapter, capability))
+                matches.append((adapter.provider_id, capability.id))
         return matches
 
     def capability(

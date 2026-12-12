@@ -311,6 +311,20 @@
             "title": "Capability",
             "type": "string"
           },
+          "input_schema": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/JsonValue"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Input Schema"
+          },
           "problems": {
             "items": {
               "type": "string"
@@ -1336,6 +1350,18 @@
           "message": {
             "title": "Message",
             "type": "string"
+          },
+          "retry_after_seconds": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retry After Seconds"
           },
           "retryable": {
             "default": false,
@@ -3574,6 +3600,58 @@
         "title": "ResearchRequest",
         "type": "object"
       },
+      "Skill": {
+        "additionalProperties": false,
+        "properties": {
+          "description": {
+            "maxLength": 1024,
+            "minLength": 1,
+            "title": "Description",
+            "type": "string"
+          },
+          "instructions": {
+            "minLength": 1,
+            "title": "Instructions",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 64,
+            "pattern": "^pergamon(-[a-z0-9]+)*$",
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "description",
+          "instructions"
+        ],
+        "title": "Skill",
+        "type": "object"
+      },
+      "SkillSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "description": {
+            "maxLength": 1024,
+            "minLength": 1,
+            "title": "Description",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 64,
+            "pattern": "^pergamon(-[a-z0-9]+)*$",
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "description"
+        ],
+        "title": "SkillSummary",
+        "type": "object"
+      },
       "SourceProvenance": {
         "properties": {
           "attribution": {
@@ -4150,7 +4228,7 @@
   "info": {
     "description": "The open-source data library you can run yourself.",
     "title": "Pergamon",
-    "version": "0.2.0"
+    "version": "0.3.0"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -4919,6 +4997,75 @@
         "summary": "Discover",
         "tags": [
           "catalog"
+        ]
+      }
+    },
+    "/v1/skills": {
+      "get": {
+        "description": "Find an offline research guide by its purpose.",
+        "operationId": "skills_v1_skills_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SkillSummary"
+                  },
+                  "title": "Response Skills V1 Skills Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Skills",
+        "tags": [
+          "skills"
+        ]
+      }
+    },
+    "/v1/skills/{name}": {
+      "get": {
+        "description": "Read one installed guide, including examples and interpretation rules.",
+        "operationId": "skill_v1_skills__name__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "title": "Name",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Skill"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Skill",
+        "tags": [
+          "skills"
         ]
       }
     }

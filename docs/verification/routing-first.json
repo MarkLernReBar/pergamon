@@ -1,0 +1,2738 @@
+{
+  "field": [
+    {
+      "query": "Which US securities firms register under a name containing 'Meridian'?",
+      "expected": [
+        "finra-brokercheck/companies.search"
+      ],
+      "ops": [
+        "finra-brokercheck/companies.search",
+        "brreg-enhetsregisteret/companies.search",
+        "brreg-enhetsregisteret/companies.get",
+        "finland-prh/companies.search",
+        "fr-recherche-entreprises/companies.search"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Find the legal-entity identifier record for Deutsche Bank.",
+      "expected": [
+        "gleif/lei-records.search"
+      ],
+      "ops": [
+        "gleif/lei-records.search",
+        "gleif/lei-records.get",
+        "oai/records.get",
+        "fdic-banks/institutions.search",
+        "wikidata/entities.search"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Search US tax-exempt organizations for 'Habitat for Humanity'.",
+      "expected": [
+        "propublica-nonprofits/organizations.search"
+      ],
+      "ops": [
+        "propublica-nonprofits/organizations.search",
+        "propublica-nonprofits/organizations.get"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Is EU VAT number PL5260001246 valid for cross-border invoicing?",
+      "expected": [
+        "eu-vies/companies.vat_check"
+      ],
+      "ops": [
+        "eu-vies/companies.vat_check"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Look up Fiskars in the Finnish business register.",
+      "expected": [
+        "finland-prh/companies.search"
+      ],
+      "ops": [
+        "finland-prh/companies.search",
+        "business-licenses/businesses.search",
+        "brreg-enhetsregisteret/companies.search",
+        "brreg-enhetsregisteret/companies.get",
+        "finra-brokercheck/companies.search"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Which Brazilian company is registered under CNPJ 60746948000112?",
+      "expected": [
+        "brasilapi/companies.get"
+      ],
+      "ops": [
+        "brasilapi/companies.get",
+        "brreg-enhetsregisteret/companies.search",
+        "brreg-enhetsregisteret/companies.get"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Which FDIC-insured banks are headquartered in Vermont?",
+      "expected": [
+        "fdic-banks/institutions.search"
+      ],
+      "ops": [
+        "fdic-banks/institutions.search",
+        "fdic-banks/locations.search",
+        "fdic-banks/financials.get",
+        "fdic-banks/institutions.get"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Which UK charity is registered as GB-CHC-220949?",
+      "expected": [
+        "uk-findthatcharity/organizations.get"
+      ],
+      "ops": [
+        "uk-findthatcharity/organizations.get"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Which forms has Microsoft filed with the SEC recently?",
+      "expected": [
+        "sec/filings.search"
+      ],
+      "ops": [
+        "sec/filings.search",
+        "sec/companies.get",
+        "kraken/crypto.ticker",
+        "finland-prh/companies.search",
+        "fr-recherche-entreprises/companies.search"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "What is Microsoft's CIK number at the SEC?",
+      "expected": [
+        "sec/companies.get"
+      ],
+      "ops": [
+        "sec/filings.search",
+        "sec/companies.get",
+        "kraken/crypto.ticker"
+      ],
+      "rank": 2
+    },
+    {
+      "query": "Is there a research organization named 'imec' in the research registry?",
+      "expected": [
+        "ror/organizations.search"
+      ],
+      "ops": [
+        "ror/organizations.search",
+        "ror/organizations.get",
+        "npi/providers.search"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Check the municipal business registers for a bakery called Blue Door Bakery.",
+      "expected": [
+        "business-licenses/businesses.search"
+      ],
+      "ops": [
+        "business-licenses/businesses.search",
+        "brreg-enhetsregisteret/companies.search",
+        "brreg-enhetsregisteret/companies.get",
+        "eu-vies/companies.vat_check"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Who holds the Canadian numbering block that covers 819-555?",
+      "expected": [
+        "cnac/prefixes.get"
+      ],
+      "ops": [
+        "cnac/prefixes.get"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Find craft breweries named 'Tree House'.",
+      "expected": [
+        "openbrewerydb/breweries.search"
+      ],
+      "ops": [
+        "openbrewerydb/breweries.search",
+        "openbrewerydb/breweries.get",
+        "uk-land-registry/house_prices.search",
+        "canada-openparliament/votes.list",
+        "uk-parliament/members.search"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Look up Kongsberg Gruppen in the Norwegian company register.",
+      "expected": [
+        "brreg-enhetsregisteret/companies.search"
+      ],
+      "ops": [
+        "brreg-enhetsregisteret/companies.search",
+        "brreg-enhetsregisteret/companies.get",
+        "finland-prh/companies.search",
+        "finra-brokercheck/companies.search",
+        "fr-recherche-entreprises/companies.search"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Search the French company register for 'Fromagerie Gillot'.",
+      "expected": [
+        "fr-recherche-entreprises/companies.search"
+      ],
+      "ops": [
+        "fr-recherche-entreprises/companies.search",
+        "fr-recherche-entreprises/companies.get",
+        "brreg-enhetsregisteret/companies.search",
+        "brreg-enhetsregisteret/companies.get",
+        "finland-prh/companies.search"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Any new proposed rules about truck emissions in the Federal Register this month?",
+      "expected": [
+        "federalregister/documents.search"
+      ],
+      "ops": [
+        "regulations/documents.search",
+        "business-licenses/businesses.search"
+      ],
+      "rank": null
+    },
+    {
+      "query": "What proposed rules about data privacy are open for comment right now?",
+      "expected": [
+        "regulations/documents.search"
+      ],
+      "ops": [
+        "regulations/documents.search",
+        "portal-acikveri-canakkale-bel-tr/datasets.search",
+        "portal-acikveri-gaziantep-bel-tr/datasets.search",
+        "portal-acikveri-kadikoy-bel-tr/datasets.search",
+        "portal-acikveri-konya-bel-tr/datasets.search"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "List current UK contract opportunities for bridge repair work.",
+      "expected": [
+        "contracts-finder/notices.search"
+      ],
+      "ops": [
+        "contracts-finder/notices.search"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Which EU tenders for translation services were published recently?",
+      "expected": [
+        "ted/notices.search"
+      ],
+      "ops": [
+        "ted/notices.search",
+        "eu-vies/companies.vat_check"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Search World Bank procurement notices for water supply contracts.",
+      "expected": [
+        "worldbank-procurement/notices.search"
+      ],
+      "ops": [
+        "worldbank-procurement/notices.search",
+        "contracts-finder/notices.search",
+        "ted/notices.search"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "How much federal money went to awards matching 'wildfire' last fiscal year?",
+      "expected": [
+        "usaspending/awards.search"
+      ],
+      "ops": [
+        "usaspending/awards.search",
+        "usaspending/awards.get",
+        "nih-reporter/projects.search"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Which federal grants for rural broadband were awarded since January?",
+      "expected": [
+        "usaspending/awards.search"
+      ],
+      "ops": [
+        "usaspending/awards.search",
+        "usaspending/awards.get",
+        "nih-reporter/projects.search"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Find datasets about bike lanes on New York City's open data portal.",
+      "expected": [
+        "portal-data-cityofnewyork-us/datasets.search"
+      ],
+      "ops": [
+        "portal-data-ny-gov/datasets.search",
+        "portal-data-yorkopendata-org/datasets.search",
+        "socrata/datasets.search",
+        "portal-dataset-jogjakota-go-id/datasets.search",
+        "eurostat/macro.dataset"
+      ],
+      "rank": null
+    },
+    {
+      "query": "Search Texas open data for groundwater well datasets.",
+      "expected": [
+        "portal-data-texas-gov/datasets.search"
+      ],
+      "ops": [
+        "portal-data-texas-gov/datasets.search",
+        "socrata/datasets.search",
+        "portal-opendata-cityofmesquite-com/datasets.search",
+        "harvarddataverse/datasets.search",
+        "portal-data-capitol-texas-gov/datasets.search"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "What air quality datasets does the city of Paris publish?",
+      "expected": [
+        "portal-opendata-paris-fr/datasets.search"
+      ],
+      "ops": [
+        "portal-dashboard-paris/datasets.search",
+        "portal-opendata-paris-fr/datasets.search",
+        "zippopotam/city.postal_codes",
+        "photon/places.reverse",
+        "portal-data-delaware-gov/datasets.search"
+      ],
+      "rank": 2
+    },
+    {
+      "query": "Look for parking datasets on the Melbourne council data portal.",
+      "expected": [
+        "portal-data-melbourne-vic-gov-au/datasets.search"
+      ],
+      "ops": [
+        "portal-data-melbourne-vic-gov-au/datasets.search",
+        "socrata/datasets.search",
+        "portal-data-theparks-nsw-gov-au/datasets.search",
+        "socrata/records.query",
+        "ckan/packages.search"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Search the Calgary open data portal for library datasets.",
+      "expected": [
+        "portal-data-calgary-ca/datasets.search"
+      ],
+      "ops": [
+        "portal-data-calgary-ca/datasets.search",
+        "socrata/datasets.search",
+        "harvarddataverse/datasets.search",
+        "portal-data-library-tu-ac-th/datasets.search",
+        "huggingface/datasets.search"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Find Washington State datasets about wildfire risk.",
+      "expected": [
+        "portal-data-wa-gov/datasets.search"
+      ],
+      "ops": [
+        "portal-data-wa-gov/datasets.search",
+        "business-licenses/businesses.search"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Which editions of Pride and Prejudice can I read free on Project Gutenberg?",
+      "expected": [
+        "gutendex/books.search"
+      ],
+      "ops": [
+        "gutendex/books.search",
+        "openlibrary/books.search"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Find the library catalog work record for 'One Hundred Years of Solitude'.",
+      "expected": [
+        "openlibrary/books.search"
+      ],
+      "ops": [
+        "openlibrary/works.get",
+        "portal-diw-dataset-diw-go-th/datasets.search",
+        "openlibrary/books.search",
+        "portal-data-npafc-org/datasets.search",
+        "loc/items.get"
+      ],
+      "rank": 3
+    },
+    {
+      "query": "Does the Art Institute of Chicago hold 'American Gothic'?",
+      "expected": [
+        "artic/artworks.search"
+      ],
+      "ops": [
+        "artic/artworks.search",
+        "artic/artworks.get"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Does the Cleveland Museum of Art have any works by Caravaggio?",
+      "expected": [
+        "clevelandart/artworks.search"
+      ],
+      "ops": [
+        "clevelandart/artworks.search",
+        "clevelandart/artworks.get"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "What's the music database ID for the band Nirvana?",
+      "expected": [
+        "musicbrainz/artists.search"
+      ],
+      "ops": [
+        "nasa-ntrs/citations.get",
+        "usaspending/awards.get"
+      ],
+      "rank": null
+    },
+    {
+      "query": "Find Daft Punk tracks on the streaming catalog.",
+      "expected": [
+        "deezer/tracks.search"
+      ],
+      "ops": [
+        "radio-browser/stations.search",
+        "portal-dataset-pustakadata-id/datasets.search",
+        "portal-datasets-wri-org/datasets.search",
+        "portal-diw-dataset-diw-go-th/datasets.search",
+        "portal-algoforge-geoinfo-uni-bonn-de/datasets.search"
+      ],
+      "rank": null
+    },
+    {
+      "query": "Search podcast titles about marine biology.",
+      "expected": [
+        "itunes/media.search"
+      ],
+      "ops": [
+        "itunes/media.search",
+        "openverse/audio.search"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "What network airs the TV show Severance?",
+      "expected": [
+        "tvmaze/shows.search"
+      ],
+      "ops": [
+        "tvmaze/shows.search",
+        "citybikes/networks.search"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Find NASA photos of the James Webb telescope.",
+      "expected": [
+        "nasaimages/media.search"
+      ],
+      "ops": [
+        "nasaimages/media.search",
+        "loc/items.search"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Find freely licensed recordings of whale song.",
+      "expected": [
+        "openverse/audio.search"
+      ],
+      "ops": [
+        "business-licenses/businesses.search",
+        "openverse/audio.search"
+      ],
+      "rank": 2
+    },
+    {
+      "query": "List internet radio stations that play only reggae.",
+      "expected": [
+        "radio-browser/stations.search"
+      ],
+      "ops": [
+        "radio-browser/stations.search"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Search the Library of Congress collections for Mathew Brady civil war photographs.",
+      "expected": [
+        "loc/items.search"
+      ],
+      "ops": [
+        "loc/items.search",
+        "loc/items.get"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Is there a public archive copy of the 1951 film 'Duck and Cover'?",
+      "expected": [
+        "internetarchive/items.search"
+      ],
+      "ops": [
+        "internetarchive/items.search",
+        "internetarchive/items.get",
+        "hal/publications.get",
+        "hal/publications.search",
+        "nobelprize/laureates.search"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Look up the Wikidata item for the Eiffel Tower.",
+      "expected": [
+        "wikidata/entities.search"
+      ],
+      "ops": [
+        "wikidata/entities.search",
+        "wikidata/entities.get",
+        "gleif/lei-records.search",
+        "gleif/lei-records.get",
+        "brreg-enhetsregisteret/companies.search"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "How many views did the Wikipedia article about Black Friday get last month?",
+      "expected": [
+        "wikimedia-pageviews/articles.pageviews"
+      ],
+      "ops": [
+        "wikimedia-pageviews/articles.top",
+        "wikipedia/pages.search",
+        "wikipedia/pages.get",
+        "wikimedia-pageviews/articles.pageviews",
+        "doaj/articles.search"
+      ],
+      "rank": 4
+    },
+    {
+      "query": "Get the encyclopedia summary for 'Antikythera mechanism'.",
+      "expected": [
+        "wikipedia/pages.search",
+        "wikipedia/pages.get"
+      ],
+      "ops": [
+        "wikipedia/pages.get",
+        "wikipedia/pages.search",
+        "wordpress/pages.get",
+        "pubmed/articles.get",
+        "wordpress/pages.search"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Get the creature details for Snorlax.",
+      "expected": [
+        "pokeapi/pokemon.get"
+      ],
+      "ops": [
+        "nhtsa/vehicles.decode_vin",
+        "bamboohr/jobs.get",
+        "fr-recherche-entreprises/companies.get",
+        "workable/jobs.get",
+        "bamboohr/jobs.list"
+      ],
+      "rank": null
+    },
+    {
+      "query": "List major league baseball teams and their divisions for the 2023 season.",
+      "expected": [
+        "mlb-stats/teams.search"
+      ],
+      "ops": [
+        "mlb-stats/teams.search"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "What's the hockey team abbreviation for the Seattle Kraken?",
+      "expected": [
+        "nhl/teams.search"
+      ],
+      "ops": [
+        "nhl/teams.search"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Show Formula 1 driver standings for the 2021 season.",
+      "expected": [
+        "jolpica-f1/drivers.standings"
+      ],
+      "ops": [
+        "jolpica-f1/drivers.standings"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Which soccer matches were played on the latest Bundesliga matchday?",
+      "expected": [
+        "openliga/matches.matchday"
+      ],
+      "ops": [
+        "openliga/matches.matchday"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Get the chess profile of Magnus Carlsen.",
+      "expected": [
+        "chess/players.get"
+      ],
+      "ops": [
+        "chess/players.get",
+        "orcid/people.get"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "What ingredients are listed for barcode 3017620422003?",
+      "expected": [
+        "openfoodfacts/products.get"
+      ],
+      "ops": [
+        "openfoodfacts/products.get",
+        "openfoodfacts/products.search",
+        "openbeautyfacts/products.get",
+        "endoflife/products.get",
+        "cfpb-complaints/complaints.aggregate"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Which brand makes the cosmetic product with barcode 3600542517434?",
+      "expected": [
+        "openbeautyfacts/products.get"
+      ],
+      "ops": [
+        "openbeautyfacts/products.get",
+        "openfoodfacts/products.get",
+        "openfoodfacts/products.search",
+        "endoflife/products.get"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Are there any recalls on Graco car seats this year?",
+      "expected": [
+        "cpsc/recalls.search"
+      ],
+      "ops": [
+        "nhtsa/recalls.by_vehicle",
+        "openfda/recalls.search",
+        "cpsc/recalls.search"
+      ],
+      "rank": 3
+    },
+    {
+      "query": "Any safety recalls for the 2019 Toyota RAV4?",
+      "expected": [
+        "nhtsa/recalls.by_vehicle"
+      ],
+      "ops": [
+        "nhtsa/recalls.by_vehicle",
+        "cpsc/recalls.search",
+        "nhtsa/vehicles.decode_vin",
+        "openfda/recalls.search"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "What make and model is VIN 1HGCM82633A004352?",
+      "expected": [
+        "nhtsa/vehicles.decode_vin"
+      ],
+      "ops": [
+        "nhtsa/vehicles.decode_vin",
+        "nhtsa/recalls.by_vehicle"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "What do recent shopper price scans say Nutella costs in France?",
+      "expected": [
+        "open-prices/prices.search"
+      ],
+      "ops": [],
+      "rank": null
+    },
+    {
+      "query": "What was euro-area food inflation in 2023?",
+      "expected": [
+        "eurostat/cost_of_living.index"
+      ],
+      "ops": [
+        "eurostat/cost_of_living.index",
+        "musicbrainz/artists.search",
+        "nws/alerts.active",
+        "eurostat/macro.dataset"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Show France's unemployment rate over time.",
+      "expected": [
+        "worldbank/indicators.series"
+      ],
+      "ops": [
+        "bls/series.observations"
+      ],
+      "rank": null
+    },
+    {
+      "query": "Pull the last ten years of the US civilian unemployment rate.",
+      "expected": [
+        "bls/series.observations"
+      ],
+      "ops": [
+        "bls/series.observations"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "What's the euro-dollar reference rate right now?",
+      "expected": [
+        "frankfurter/rates.latest"
+      ],
+      "ops": [
+        "frankfurter/rates.latest",
+        "frankfurter/rates.range",
+        "treasury-fiscaldata/avg_interest_rates.series",
+        "treasury-fiscaldata/rates_of_exchange.series",
+        "frankfurter/currencies.list"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "How much did Germany export in passenger cars in 2022?",
+      "expected": [
+        "comtrade/trade.preview"
+      ],
+      "ops": [],
+      "rank": null
+    },
+    {
+      "query": "What was the total US public debt at the end of 2024?",
+      "expected": [
+        "treasury-fiscaldata/debt_to_penny.series"
+      ],
+      "ops": [
+        "treasury-fiscaldata/debt_to_penny.series"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "What's the total crypto market cap and bitcoin dominance today?",
+      "expected": [
+        "coinpaprika/crypto.global"
+      ],
+      "ops": [
+        "coinpaprika/crypto.global"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "What's the price of one bitcoin in dollars right now?",
+      "expected": [
+        "coingecko/crypto.price",
+        "kraken/crypto.ticker",
+        "coinbase-exchange/crypto.spot"
+      ],
+      "ops": [
+        "coingecko/crypto.price",
+        "coinpaprika/crypto.global"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Search consumer complaint records about credit reporting in Texas.",
+      "expected": [
+        "cfpb-complaints/complaints.search"
+      ],
+      "ops": [
+        "cfpb-complaints/complaints.search",
+        "cfpb-complaints/complaints.aggregate"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Which complaint categories come up most often for auto loans?",
+      "expected": [
+        "cfpb-complaints/complaints.aggregate"
+      ],
+      "ops": [
+        "cfpb-complaints/complaints.aggregate",
+        "cfpb-complaints/complaints.search",
+        "eonet/categories.list",
+        "eonet/events.list",
+        "eurostat/cost_of_living.index"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "How much did homes in the Leeds postcode LS6 2QL sell for?",
+      "expected": [
+        "uk-land-registry/house_prices.search"
+      ],
+      "ops": [
+        "uk-land-registry/house_prices.search"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "List current openings on the Greenhouse board 'databricks'.",
+      "expected": [
+        "greenhouse/jobs.list"
+      ],
+      "ops": [
+        "greenhouse/jobs.list",
+        "greenhouse/jobs.get",
+        "lever/postings.list",
+        "lever/postings.get",
+        "workable/jobs.list"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Find remote job listings tagged 'react'.",
+      "expected": [
+        "remoteok/jobs.search"
+      ],
+      "ops": [
+        "jobicy/jobs.search",
+        "remoteok/jobs.search",
+        "pinpoint/jobs.list",
+        "bamboohr/jobs.list",
+        "greenhouse/jobs.list"
+      ],
+      "rank": 2
+    },
+    {
+      "query": "Search remote design jobs on the remote job board.",
+      "expected": [
+        "jobicy/jobs.search"
+      ],
+      "ops": [
+        "lever/postings.get",
+        "remoteok/jobs.search",
+        "lever/postings.list",
+        "workday/jobs.search",
+        "jobicy/jobs.search"
+      ],
+      "rank": 5
+    },
+    {
+      "query": "Search the Workday careers site 'vmware' for data engineer roles.",
+      "expected": [
+        "workday/jobs.search"
+      ],
+      "ops": [
+        "workday/jobs.search",
+        "workday/jobs.get",
+        "pinpoint/jobs.list",
+        "lever/postings.get",
+        "pinpoint/jobs.get"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Who are the French members of the European Parliament?",
+      "expected": [
+        "eu-parliament/meps.search"
+      ],
+      "ops": [
+        "eu-parliament/meps.search",
+        "scotland-parliament/members.search",
+        "uk-parliament/members.search",
+        "uk-parliament/members.get",
+        "eu-vies/companies.vat_check"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Who is the UK MP for Sheffield Central?",
+      "expected": [
+        "uk-parliament/members.search"
+      ],
+      "ops": [
+        "contracts-finder/notices.search",
+        "maven/artifacts.search",
+        "uk-land-registry/house_prices.search",
+        "uk-parliament/members.search",
+        "uk-findthatcharity/organizations.get"
+      ],
+      "rank": 4
+    },
+    {
+      "query": "Which MSPs represent Glasgow?",
+      "expected": [
+        "scotland-parliament/members.search"
+      ],
+      "ops": [
+        "scotland-parliament/members.search"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "List the current members of the Irish Dail.",
+      "expected": [
+        "ireland-oireachtas/members.list"
+      ],
+      "ops": [
+        "ireland-oireachtas/members.list",
+        "scotland-parliament/members.search",
+        "ireland-oireachtas/divisions.list"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "What bills are before the Irish parliament right now?",
+      "expected": [
+        "ireland-oireachtas/legislation.list"
+      ],
+      "ops": [
+        "ireland-oireachtas/legislation.list",
+        "ireland-oireachtas/divisions.list",
+        "ireland-oireachtas/members.list"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Show the latest Dail voting results.",
+      "expected": [
+        "ireland-oireachtas/divisions.list"
+      ],
+      "ops": [
+        "ireland-oireachtas/divisions.list",
+        "ireland-oireachtas/members.list"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "List members of the Canadian House of Commons with their parties.",
+      "expected": [
+        "canada-openparliament/politicians.list"
+      ],
+      "ops": [
+        "canada-openparliament/politicians.list",
+        "uk-parliament/members.search",
+        "canada-openparliament/votes.list",
+        "uk-parliament/members.get"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Which federal deputies named 'Silva' sit in Brazil's chamber?",
+      "expected": [
+        "brazil-camara/deputies.search"
+      ],
+      "ops": [
+        "brazil-camara/deputies.search"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Which days are public holidays in Japan in 2026?",
+      "expected": [
+        "nagerdate/holidays.list"
+      ],
+      "ops": [
+        "nagerdate/holidays.list",
+        "nagerdate/countries.list",
+        "eonet/events.list",
+        "wikimedia-pageviews/articles.top",
+        "bls/series.observations"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Find bills in the California legislature about accessory dwelling units.",
+      "expected": [
+        "openstates/bills.search"
+      ],
+      "ops": [
+        "openstates/bills.search",
+        "brazil-camara/deputies.search",
+        "ireland-oireachtas/legislation.list",
+        "ireland-oireachtas/divisions.list",
+        "ireland-oireachtas/members.list"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Search court opinions mentioning 'right to repair'.",
+      "expected": [
+        "courtlistener/opinions.search"
+      ],
+      "ops": [
+        "courtlistener/opinions.search"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Search arXiv for recent papers on lattice QCD.",
+      "expected": [
+        "arxiv/papers.search"
+      ],
+      "ops": [
+        "arxiv/papers.search",
+        "arxiv/papers.get"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Fetch the arXiv paper with identifier 1706.03762.",
+      "expected": [
+        "arxiv/papers.get"
+      ],
+      "ops": [
+        "arxiv/papers.get",
+        "arxiv/papers.search"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Pull the citation metadata for DOI 10.1145/3442188.3445922.",
+      "expected": [
+        "crossref/works.get"
+      ],
+      "ops": [
+        "opencitations/citations.list",
+        "crossref/journals.get",
+        "crossref/works.get",
+        "crossref/works.search",
+        "datacite/dois.get"
+      ],
+      "rank": 3
+    },
+    {
+      "query": "Which papers cite DOI 10.1103/PhysRevLett.116.061102?",
+      "expected": [
+        "opencitations/citations.list"
+      ],
+      "ops": [
+        "opencitations/citations.list",
+        "crossref/works.get",
+        "crossref/works.search",
+        "openalex/works.get",
+        "openalex/works.search"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Get the reference record for the DataCite DOI 10.48550/arXiv.1706.03762.",
+      "expected": [
+        "datacite/dois.get"
+      ],
+      "ops": [
+        "datacite/dois.get",
+        "datacite/dois.search"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Get the public researcher profile with ORCID 0000-0002-1825-0097.",
+      "expected": [
+        "orcid/people.get"
+      ],
+      "ops": [
+        "orcid/people.get"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "What's the latest published metadata for the Python package 'requests'?",
+      "expected": [
+        "pypi/packages.get"
+      ],
+      "ops": [
+        "pypi/packages.get",
+        "business-licenses/businesses.search"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Get the npm package details for 'left-pad'.",
+      "expected": [
+        "npmjs/packages.get"
+      ],
+      "ops": [
+        "npmjs/packages.get",
+        "npmjs/packages.search"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Search npm for packages that generate fake data.",
+      "expected": [
+        "npmjs/packages.search"
+      ],
+      "ops": [
+        "npmjs/packages.search",
+        "npmjs/packages.get",
+        "ckan/packages.search",
+        "ckan/packages.get",
+        "uk-land-registry/house_prices.search"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "What's the newest version of the Rust crate 'serde'?",
+      "expected": [
+        "crates/crates.get"
+      ],
+      "ops": [
+        "crates/crates.search",
+        "crates/crates.get"
+      ],
+      "rank": 2
+    },
+    {
+      "query": "Search RubyGems for test framework gems named 'rspec'.",
+      "expected": [
+        "rubygems/gems.search"
+      ],
+      "ops": [
+        "rubygems/gems.search"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Find the 'guava' artifact on the Java package index.",
+      "expected": [
+        "maven/artifacts.search"
+      ],
+      "ops": [
+        "maven/artifacts.search",
+        "pypi/packages.get",
+        "npmjs/packages.search",
+        "nuget/packages.search",
+        "npmjs/packages.get"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Search the PHP package registry for 'symfony/http-foundation'.",
+      "expected": [
+        "packagist/packages.search"
+      ],
+      "ops": [
+        "packagist/packages.search",
+        "npmjs/packages.search",
+        "nuget/packages.search",
+        "npmjs/packages.get",
+        "npi/providers.search"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Search the .NET package gallery for 'Newtonsoft.Json'.",
+      "expected": [
+        "nuget/packages.search"
+      ],
+      "ops": [
+        "nuget/packages.search"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "List container image repositories named 'nginx'.",
+      "expected": [
+        "dockerhub/repositories.search"
+      ],
+      "ops": [
+        "dockerhub/repositories.search",
+        "dockerhub/tags.list",
+        "oai/repository.identify",
+        "nasaimages/media.search",
+        "oai/records.list"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Get the repository details for 'psf/requests' on the code hosting site.",
+      "expected": [
+        "github/repos.get"
+      ],
+      "ops": [],
+      "rank": null
+    },
+    {
+      "query": "When does Python 3.9 stop getting security fixes?",
+      "expected": [
+        "endoflife/products.get"
+      ],
+      "ops": [],
+      "rank": null
+    },
+    {
+      "query": "Search the model hub for text-to-image models.",
+      "expected": [
+        "huggingface/models.search"
+      ],
+      "ops": [
+        "huggingface/models.search",
+        "dockerhub/repositories.search",
+        "dockerhub/tags.list",
+        "huggingface/datasets.search",
+        "huggingface/spaces.search"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Find recent Stack Overflow questions tagged 'pandas'.",
+      "expected": [
+        "stackexchange/questions.search"
+      ],
+      "ops": [
+        "stackexchange/questions.search"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Search Hacker News discussions about the EU AI Act.",
+      "expected": [
+        "hackernews/search"
+      ],
+      "ops": [
+        "hackernews/search",
+        "hackernews/feed.list",
+        "hackernews/items.get",
+        "hackernews/users.get",
+        "openreview/notes.search"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Find recent community blog articles about TypeScript.",
+      "expected": [
+        "devto/articles.search"
+      ],
+      "ops": [
+        "spaceflightnews/blogs.search",
+        "devto/articles.search",
+        "devto/articles.get",
+        "lemmy/posts.search",
+        "spaceflightnews/articles.search"
+      ],
+      "rank": 2
+    },
+    {
+      "query": "What's the daily traffic rank of wikipedia.org?",
+      "expected": [
+        "tranco/domains.ranks"
+      ],
+      "ops": [
+        "tranco/domains.ranks",
+        "wikimedia-pageviews/articles.pageviews",
+        "treasury-fiscaldata/debt_to_penny.series"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "What's the mountain weather forecast for coordinates 45.92, 6.87 this weekend?",
+      "expected": [
+        "openmeteo/forecast.get"
+      ],
+      "ops": [
+        "openmeteo/forecast.get",
+        "openmeteo/geocoding.search",
+        "nws/alerts.active",
+        "opentopodata/elevation.get"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "How high above sea level is the point at 39.74, -104.99?",
+      "expected": [
+        "opentopodata/elevation.get"
+      ],
+      "ops": [
+        "noaa-coops/water_level.observations",
+        "noaa-coops/stations.list",
+        "defillama/defi.chain",
+        "jolpica-f1/drivers.standings",
+        "tfl/bikepoints.search"
+      ],
+      "rank": null
+    },
+    {
+      "query": "Which earthquakes above magnitude 5 struck in the past week?",
+      "expected": [
+        "usgs/earthquakes.search"
+      ],
+      "ops": [
+        "usgs/earthquakes.search",
+        "usgs-water/readings.latest",
+        "usgs-water/sites.nearby"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Search for national parks in Utah.",
+      "expected": [
+        "nps/parks.search"
+      ],
+      "ops": [
+        "nps/parks.search",
+        "nps/alerts.list",
+        "nws/alerts.active"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Are there any active alerts for Yellowstone National Park?",
+      "expected": [
+        "nps/alerts.list"
+      ],
+      "ops": [
+        "nws/alerts.active",
+        "nps/alerts.list",
+        "nps/parks.search"
+      ],
+      "rank": 2
+    },
+    {
+      "query": "Any severe thunderstorm warnings active right now in Oklahoma?",
+      "expected": [
+        "nws/alerts.active"
+      ],
+      "ops": [
+        "nws/alerts.active",
+        "fdic-banks/institutions.search"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Which city is at latitude 48.85, longitude 2.29?",
+      "expected": [
+        "photon/places.reverse"
+      ],
+      "ops": [
+        "photon/places.reverse",
+        "openmeteo/geocoding.search",
+        "photon/places.search",
+        "openmeteo/forecast.get"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Find the coordinates of the city of Heidelberg.",
+      "expected": [
+        "photon/places.search",
+        "openmeteo/geocoding.search"
+      ],
+      "ops": [
+        "openmeteo/geocoding.search",
+        "photon/places.reverse",
+        "photon/places.search",
+        "openmeteo/forecast.get",
+        "zippopotam/city.postal_codes"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Where are the trains on the MBTA Red Line right now?",
+      "expected": [
+        "mbta/vehicles.by_route"
+      ],
+      "ops": [
+        "mbta/vehicles.by_route",
+        "tfl/lines.status",
+        "tfl/bikepoints.search"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Which bike-share networks operate in Portugal?",
+      "expected": [
+        "citybikes/networks.search"
+      ],
+      "ops": [
+        "citybikes/networks.search",
+        "tfl/lines.status"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Which tide gauge stations are closest to Point Reyes?",
+      "expected": [
+        "noaa-coops/stations.list"
+      ],
+      "ops": [
+        "noaa-coops/stations.list",
+        "noaa-coops/water_level.observations"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Read the latest water level from NOAA station 8410140.",
+      "expected": [
+        "noaa-coops/water_level.observations"
+      ],
+      "ops": [
+        "noaa-coops/water_level.observations",
+        "noaa-coops/stations.list",
+        "usgs-water/readings.latest"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Get the current aviation weather report for Chicago O'Hare.",
+      "expected": [
+        "aviationweather/metar.current"
+      ],
+      "ops": [
+        "aviationweather/metar.current"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Which aircraft are overhead in downtown Los Angeles right now?",
+      "expected": [
+        "adsb-lol/aircraft.nearby"
+      ],
+      "ops": [
+        "business-licenses/businesses.search"
+      ],
+      "rank": null
+    },
+    {
+      "query": "Where is the International Space Station at this moment?",
+      "expected": [
+        "wheretheiss/satellites.get",
+        "wheretheiss/positions.list"
+      ],
+      "ops": [
+        "wheretheiss/satellites.get",
+        "wheretheiss/positions.list",
+        "noaa-coops/stations.list",
+        "radio-browser/stations.search",
+        "aviationweather/metar.current"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "What rocket launches are scheduled in the next two weeks?",
+      "expected": [
+        "launchlibrary/launches.upcoming"
+      ],
+      "ops": [
+        "launchlibrary/launches.upcoming",
+        "launchlibrary/events.upcoming"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "What natural events like wildfires is the earth observatory tracking now?",
+      "expected": [
+        "eonet/events.list"
+      ],
+      "ops": [
+        "eonet/events.list",
+        "eonet/categories.list"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Which town does the Canadian postal code M5V 2T6 belong to?",
+      "expected": [
+        "zippopotam/postal.lookup"
+      ],
+      "ops": [
+        "zippopotam/city.postal_codes",
+        "zippopotam/postal.lookup"
+      ],
+      "rank": 2
+    },
+    {
+      "query": "Find USGS stream gauges within 10 kilometers of 38.9, -77.0.",
+      "expected": [
+        "usgs-water/sites.nearby"
+      ],
+      "ops": [],
+      "rank": null
+    },
+    {
+      "query": "Read the latest streamflow readings for gauge 01646500.",
+      "expected": [
+        "usgs-water/readings.latest"
+      ],
+      "ops": [
+        "usgs-water/readings.latest"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Find Swiss rail stations named 'Interlaken'.",
+      "expected": [
+        "swiss-transport/locations.search"
+      ],
+      "ops": [
+        "swiss-transport/locations.search",
+        "noaa-coops/stations.list",
+        "radio-browser/stations.search"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Is the Victoria line running normally?",
+      "expected": [
+        "tfl/lines.status"
+      ],
+      "ops": [
+        "tfl/lines.status",
+        "tfl/bikepoints.search"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Where are the nearest cycle hire docking points to Waterloo station?",
+      "expected": [
+        "tfl/bikepoints.search"
+      ],
+      "ops": [
+        "tfl/bikepoints.search",
+        "tfl/lines.status"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Find open-access journal articles on agroecology.",
+      "expected": [
+        "doaj/articles.search"
+      ],
+      "ops": [
+        "doaj/articles.search",
+        "doaj/articles.get",
+        "plos/articles.search",
+        "crossref/journals.get",
+        "europepmc/articles.search"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "List preprints posted to the biology preprint servers in the past week.",
+      "expected": [
+        "biorxiv/preprints.list"
+      ],
+      "ops": [
+        "biorxiv/preprints.list",
+        "arxiv/papers.search",
+        "arxiv/papers.get"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Search the research repository for glacier mass balance datasets.",
+      "expected": [
+        "zenodo/records.search"
+      ],
+      "ops": [
+        "openaire/research.search",
+        "portal-educationtocareer-data-mass-gov/datasets.search",
+        "harvarddataverse/datasets.search",
+        "portal-dare-uol-de/datasets.search",
+        "huggingface/datasets.search"
+      ],
+      "rank": null
+    },
+    {
+      "query": "Search open-access publisher articles about coral bleaching.",
+      "expected": [
+        "plos/articles.search"
+      ],
+      "ops": [
+        "doaj/articles.search",
+        "doaj/articles.get",
+        "europepmc/articles.search",
+        "europepmc/articles.get",
+        "devto/articles.search"
+      ],
+      "rank": null
+    },
+    {
+      "query": "Which NIH-funded projects studied soil carbon in fiscal year 2023?",
+      "expected": [
+        "nih-reporter/projects.search"
+      ],
+      "ops": [
+        "nih-reporter/projects.search"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Search the NASA technical report server for heat shield reports.",
+      "expected": [
+        "nasa-ntrs/citations.search"
+      ],
+      "ops": [
+        "nasa-ntrs/citations.search",
+        "nasa-ntrs/citations.get"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Search the energy department's R&D records for perovskite solar cells.",
+      "expected": [
+        "osti/records.search"
+      ],
+      "ops": [
+        "osti/records.search"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Search the peer-review forum for submissions about chain-of-thought reasoning.",
+      "expected": [
+        "openreview/notes.search"
+      ],
+      "ops": [
+        "openreview/notes.search"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Search scholarly works for 'attention is all you need'.",
+      "expected": [
+        "openalex/works.search",
+        "crossref/works.search"
+      ],
+      "ops": [
+        "crossref/works.search",
+        "openalex/works.search",
+        "crossref/works.get",
+        "openalex/works.get",
+        "openlibrary/works.get"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Find the chemistry record for benzoic acid and its computed properties.",
+      "expected": [
+        "pubchem/compounds.search"
+      ],
+      "ops": [
+        "pubchem/compounds.get",
+        "pubchem/compounds.search",
+        "uk-land-registry/house_prices.search"
+      ],
+      "rank": 2
+    },
+    {
+      "query": "Search citizen-science wildlife observations of the monarch butterfly.",
+      "expected": [
+        "inaturalist/observations.search"
+      ],
+      "ops": [
+        "inaturalist/observations.search",
+        "bls/series.observations",
+        "noaa-coops/water_level.observations",
+        "inaturalist/taxa.search",
+        "gbif/occurrences.search"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Look up the species record for Quercus robur in the biodiversity database.",
+      "expected": [
+        "gbif/species.search"
+      ],
+      "ops": [
+        "gbif/species.search",
+        "gbif/species.get",
+        "gbif/occurrences.search",
+        "gbif/occurrences.get"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Find recent news articles worldwide about the Mekong delta drought.",
+      "expected": [
+        "gdelt/news.search"
+      ],
+      "ops": [
+        "gdelt/news.search",
+        "spaceflightnews/articles.search",
+        "devto/articles.search",
+        "doaj/articles.search",
+        "europepmc/articles.search"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "How has news coverage volume for 'chip export controls' trended this month?",
+      "expected": [
+        "gdelt/news.volume"
+      ],
+      "ops": [
+        "gdelt/news.volume",
+        "gdelt/news.search"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Check the securities regulator newsroom headlines for recent enforcement actions.",
+      "expected": [
+        "public-news/news.search"
+      ],
+      "ops": [
+        "public-news/news.search"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "How much is a round-trip flight from Boston to Denver next Friday?",
+      "expected": [
+        "none"
+      ],
+      "ops": [
+        "mbta/vehicles.by_route"
+      ],
+      "rank": null
+    },
+    {
+      "query": "How did the Lakers do in their basketball game last night?",
+      "expected": [
+        "none"
+      ],
+      "ops": [],
+      "rank": null
+    },
+    {
+      "query": "What are tonight's showtimes for the new Dune movie at my local cinema?",
+      "expected": [
+        "none"
+      ],
+      "ops": [
+        "business-licenses/businesses.search",
+        "itunes/media.search"
+      ],
+      "rank": null
+    },
+    {
+      "query": "Who registered the domain 'example-news.com'?",
+      "expected": [
+        "none"
+      ],
+      "ops": [],
+      "rank": null
+    },
+    {
+      "query": "What's my 2016 Honda Civic worth if I sell it today?",
+      "expected": [
+        "none"
+      ],
+      "ops": [
+        "bls/series.observations",
+        "treasury-fiscaldata/avg_interest_rates.series",
+        "treasury-fiscaldata/debt_to_penny.series",
+        "treasury-fiscaldata/rates_of_exchange.series",
+        "business-licenses/businesses.search"
+      ],
+      "rank": null
+    },
+    {
+      "query": "Find patents for foldable phone hinges.",
+      "expected": [
+        "none"
+      ],
+      "ops": [
+        "cnac/prefixes.get"
+      ],
+      "rank": null
+    },
+    {
+      "query": "Where can I track my package with tracking number 1Z999AA10123456784?",
+      "expected": [
+        "none"
+      ],
+      "ops": [
+        "deezer/tracks.search",
+        "eonet/categories.list",
+        "canada-openparliament/politicians.list",
+        "canada-openparliament/votes.list",
+        "eonet/events.list"
+      ],
+      "rank": null
+    },
+    {
+      "query": "Which hotels near the conference center have rooms available next month?",
+      "expected": [
+        "none"
+      ],
+      "ops": [],
+      "rank": null
+    },
+    {
+      "query": "How do people rate the new ramen place on Fifth Avenue?",
+      "expected": [
+        "none"
+      ],
+      "ops": [],
+      "rank": null
+    },
+    {
+      "query": "Reserve a campsite in Yellowstone for next July.",
+      "expected": [
+        "none"
+      ],
+      "ops": [],
+      "rank": null
+    },
+    {
+      "query": "What's the traffic like on Interstate 95 near Philadelphia right now?",
+      "expected": [
+        "none"
+      ],
+      "ops": [
+        "adsb-lol/aircraft.nearby",
+        "usgs-water/readings.latest",
+        "usgs-water/sites.nearby",
+        "bls/series.observations",
+        "treasury-fiscaldata/avg_interest_rates.series"
+      ],
+      "rank": null
+    }
+  ],
+  "blind": {
+    "supported": 63,
+    "top1": 53,
+    "top3": 62,
+    "unsupported": 10,
+    "abstained": 6,
+    "questions": [
+      {
+        "query": "What's the weather forecast for Lisbon this weekend?",
+        "expected": [
+          "openmeteo/forecast.get"
+        ],
+        "results": [
+          "openmeteo/forecast.get",
+          "openmeteo/geocoding.search",
+          "aviationweather/metar.current"
+        ],
+        "rank": 1,
+        "correct": true
+      },
+      {
+        "query": "I need the latitude and longitude of the town of Interlaken in Switzerland for a mapping project.",
+        "expected": [
+          "openmeteo/geocoding.search"
+        ],
+        "results": [
+          "photon/places.reverse",
+          "openmeteo/geocoding.search",
+          "openmeteo/forecast.get"
+        ],
+        "rank": 2,
+        "correct": true
+      },
+      {
+        "query": "Are there any active weather alerts for the state of Florida right now?",
+        "expected": [
+          "nws/alerts.active"
+        ],
+        "results": [
+          "nws/alerts.active",
+          "fdic-banks/institutions.search",
+          "nps/alerts.list"
+        ],
+        "rank": 1,
+        "correct": true
+      },
+      {
+        "query": "METAR for EGLL right now.",
+        "expected": [
+          "aviationweather/metar.current"
+        ],
+        "results": [
+          "aviationweather/metar.current"
+        ],
+        "rank": 1,
+        "correct": true
+      },
+      {
+        "query": "Which earthquakes of magnitude 6 or stronger happened around the world in the last thirty days?",
+        "expected": [
+          "usgs/earthquakes.search"
+        ],
+        "results": [
+          "usgs/earthquakes.search",
+          "usgs-water/readings.latest",
+          "usgs-water/sites.nearby"
+        ],
+        "rank": 1,
+        "correct": true
+      },
+      {
+        "query": "Find coastal tide and water level stations close to Charleston, South Carolina.",
+        "expected": [
+          "noaa-coops/stations.list"
+        ],
+        "results": [
+          "noaa-coops/stations.list",
+          "noaa-coops/water_level.observations"
+        ],
+        "rank": 1,
+        "correct": true
+      },
+      {
+        "query": "We're sampling a creek next week; which USGS monitoring sites are within ten kilometers of latitude 40.4, longitude -105.0?",
+        "expected": [
+          "usgs-water/sites.nearby"
+        ],
+        "results": [
+          "usgs-water/sites.nearby",
+          "usgs-water/readings.latest"
+        ],
+        "rank": 1,
+        "correct": true
+      },
+      {
+        "query": "What aircraft are flying overhead right now near coordinates 37.77, -122.42?",
+        "expected": [
+          "adsb-lol/aircraft.nearby"
+        ],
+        "results": [
+          "adsb-lol/aircraft.nearby",
+          "usgs-water/sites.nearby"
+        ],
+        "rank": 1,
+        "correct": true
+      },
+      {
+        "query": "Show me the wildfires and other natural events NASA has tracked over the past week.",
+        "expected": [
+          "eonet/events.list"
+        ],
+        "results": [
+          "eonet/events.list",
+          "eonet/categories.list"
+        ],
+        "rank": 1,
+        "correct": true
+      },
+      {
+        "query": "How is the London Underground running at the moment?",
+        "expected": [
+          "tfl/lines.status"
+        ],
+        "results": [
+          "tfl/bikepoints.search",
+          "tfl/lines.status"
+        ],
+        "rank": 2,
+        "correct": true
+      },
+      {
+        "query": "What are the coordinates of Zurich's main railway station?",
+        "expected": [
+          "swiss-transport/locations.search"
+        ],
+        "results": [
+          "swiss-transport/locations.search",
+          "noaa-coops/stations.list",
+          "radio-browser/stations.search"
+        ],
+        "rank": 1,
+        "correct": true
+      },
+      {
+        "query": "Which place does the ZIP code 90210 belong to?",
+        "expected": [
+          "zippopotam/postal.lookup"
+        ],
+        "results": [
+          "zippopotam/postal.lookup",
+          "zippopotam/city.postal_codes"
+        ],
+        "rank": 1,
+        "correct": true
+      },
+      {
+        "query": "Search ArcGIS Online for public datasets about floodplains.",
+        "expected": [
+          "arcgis/catalog.search"
+        ],
+        "results": [
+          "arcgis/catalog.search",
+          "portal-data-ha-or-th/datasets.search",
+          "arcgis/layers.query"
+        ],
+        "rank": 1,
+        "correct": true
+      },
+      {
+        "query": "Show me Apple's most recent SEC filings.",
+        "expected": [
+          "sec/filings.search"
+        ],
+        "results": [
+          "sec/filings.search",
+          "sec/companies.get"
+        ],
+        "rank": 1,
+        "correct": true
+      },
+      {
+        "query": "Search the Norwegian business register for companies called Norsk Hydro.",
+        "expected": [
+          "brreg-enhetsregisteret/companies.search"
+        ],
+        "results": [
+          "brreg-enhetsregisteret/companies.search",
+          "brreg-enhetsregisteret/companies.get",
+          "finland-prh/companies.search"
+        ],
+        "rank": 1,
+        "correct": true
+      },
+      {
+        "query": "Search the French company registry for businesses named Danone.",
+        "expected": [
+          "fr-recherche-entreprises/companies.search"
+        ],
+        "results": [
+          "fr-recherche-entreprises/companies.search",
+          "fr-recherche-entreprises/companies.get",
+          "brreg-enhetsregisteret/companies.search"
+        ],
+        "rank": 1,
+        "correct": true
+      },
+      {
+        "query": "I have a Brazilian company's 14-digit CNPJ; fetch its registration details.",
+        "expected": [
+          "brasilapi/companies.get"
+        ],
+        "results": [
+          "brasilapi/companies.get",
+          "fr-recherche-entreprises/companies.get"
+        ],
+        "rank": 1,
+        "correct": true
+      },
+      {
+        "query": "Can you check whether this EU VAT number is still valid?",
+        "expected": [
+          "eu-vies/companies.vat_check"
+        ],
+        "results": [
+          "eu-vies/companies.vat_check"
+        ],
+        "rank": 1,
+        "correct": true
+      },
+      {
+        "query": "Find Finnish companies registered under the name Supercell.",
+        "expected": [
+          "finland-prh/companies.search"
+        ],
+        "results": [
+          "finland-prh/companies.search",
+          "brreg-enhetsregisteret/companies.search",
+          "brreg-enhetsregisteret/companies.get"
+        ],
+        "rank": 1,
+        "correct": true
+      },
+      {
+        "query": "What is today's exchange rate from euros to US dollars?",
+        "expected": [
+          "frankfurter/rates.latest"
+        ],
+        "results": [
+          "treasury-fiscaldata/rates_of_exchange.series",
+          "frankfurter/rates.latest",
+          "frankfurter/rates.range"
+        ],
+        "rank": 2,
+        "correct": true
+      },
+      {
+        "query": "Pull the World Bank time series for GDP per capita in Brazil.",
+        "expected": [
+          "worldbank/indicators.series"
+        ],
+        "results": [
+          "worldbank/indicators.series",
+          "worldbank/indicators.list",
+          "worldbank/countries.list"
+        ],
+        "rank": 1,
+        "correct": true
+      },
+      {
+        "query": "How high was consumer inflation in Germany in 2023 according to Eurostat?",
+        "expected": [
+          "eurostat/cost_of_living.index"
+        ],
+        "results": [
+          "eurostat/cost_of_living.index",
+          "eurostat/macro.dataset"
+        ],
+        "rank": 1,
+        "correct": true
+      },
+      {
+        "query": "Search World Bank procurement notices for contracts about rural roads.",
+        "expected": [
+          "worldbank-procurement/notices.search"
+        ],
+        "results": [
+          "worldbank-procurement/notices.search",
+          "contracts-finder/notices.search",
+          "ted/notices.search"
+        ],
+        "rank": 1,
+        "correct": true
+      },
+      {
+        "query": "Search arXiv for recent papers about retrieval augmented generation.",
+        "expected": [
+          "arxiv/papers.search"
+        ],
+        "results": [
+          "arxiv/papers.search",
+          "arxiv/papers.get"
+        ],
+        "rank": 1,
+        "correct": true
+      },
+      {
+        "query": "Search Crossref for works about climate adaptation.",
+        "expected": [
+          "crossref/works.search"
+        ],
+        "results": [
+          "crossref/works.search",
+          "crossref/works.get",
+          "crossref/journals.get"
+        ],
+        "rank": 1,
+        "correct": true
+      },
+      {
+        "query": "I'm writing a literature review and need the peer-reviewed life sciences papers about honeybee navigation that are indexed in the biomedical literature databases.",
+        "expected": [
+          "pubmed/articles.search",
+          "europepmc/articles.search"
+        ],
+        "results": [
+          "plos/articles.search"
+        ],
+        "rank": null,
+        "correct": false
+      },
+      {
+        "query": "Search OpenAlex for research works about urban heat islands.",
+        "expected": [
+          "openalex/works.search"
+        ],
+        "results": [
+          "openalex/works.search",
+          "openalex/works.get",
+          "crossref/works.search"
+        ],
+        "rank": 1,
+        "correct": true
+      },
+      {
+        "query": "Search DataCite for DOIs mentioning coral reef restoration.",
+        "expected": [
+          "datacite/dois.search"
+        ],
+        "results": [
+          "datacite/dois.search",
+          "datacite/dois.get"
+        ],
+        "rank": 1,
+        "correct": true
+      },
+      {
+        "query": "Find Zenodo records about wildfire mapping.",
+        "expected": [
+          "zenodo/records.search"
+        ],
+        "results": [
+          "zenodo/records.search",
+          "zenodo/records.get",
+          "oai/records.list"
+        ],
+        "rank": 1,
+        "correct": true
+      },
+      {
+        "query": "Look for public research projects about study replication on the Open Science Framework.",
+        "expected": [
+          "osf/projects.search"
+        ],
+        "results": [
+          "osf/projects.search",
+          "nih-reporter/projects.search"
+        ],
+        "rank": 1,
+        "correct": true
+      },
+      {
+        "query": "Search NASA's technical reports server for reports about scramjets.",
+        "expected": [
+          "nasa-ntrs/citations.search"
+        ],
+        "results": [
+          "nasa-ntrs/citations.search",
+          "nasa-ntrs/citations.get"
+        ],
+        "rank": 1,
+        "correct": true
+      },
+      {
+        "query": "Find Harvard Dataverse datasets about voter turnout.",
+        "expected": [
+          "harvarddataverse/datasets.search"
+        ],
+        "results": [
+          "harvarddataverse/datasets.search",
+          "portal-data-mel-cgiar-org/datasets.search",
+          "portal-dataverse-adp-fdv-uni-lj-si/datasets.search"
+        ],
+        "rank": 1,
+        "correct": true
+      },
+      {
+        "query": "Search UniProt for the green fluorescent protein.",
+        "expected": [
+          "uniprot/proteins.search"
+        ],
+        "results": [
+          "uniprot/proteins.search",
+          "uniprot/proteins.get",
+          "alphafold/predictions.get"
+        ],
+        "rank": 1,
+        "correct": true
+      },
+      {
+        "query": "Show me the AlphaFold predicted structure for the protein with UniProt accession P69905.",
+        "expected": [
+          "alphafold/predictions.get"
+        ],
+        "results": [
+          "alphafold/predictions.get",
+          "uniprot/proteins.get",
+          "uniprot/proteins.search"
+        ],
+        "rank": 1,
+        "correct": true
+      },
+      {
+        "query": "Look up the red fox in GBIF and get its species key.",
+        "expected": [
+          "gbif/species.search"
+        ],
+        "results": [
+          "gbif/species.get",
+          "gbif/occurrences.get",
+          "gbif/species.search"
+        ],
+        "rank": 3,
+        "correct": true
+      },
+      {
+        "query": "Search iNaturalist for the axolotl taxon.",
+        "expected": [
+          "inaturalist/taxa.search"
+        ],
+        "results": [
+          "inaturalist/observations.search",
+          "inaturalist/taxa.search",
+          "gbif/species.search"
+        ],
+        "rank": 2,
+        "correct": true
+      },
+      {
+        "query": "Find recent iNaturalist observations of sea otters.",
+        "expected": [
+          "inaturalist/taxa.search",
+          "inaturalist/observations.search"
+        ],
+        "results": [
+          "inaturalist/observations.search",
+          "inaturalist/taxa.search",
+          "noaa-coops/water_level.observations"
+        ],
+        "rank": 1,
+        "correct": true
+      },
+      {
+        "query": "What are the ingredients of the product with barcode 3017620422003?",
+        "expected": [
+          "openfoodfacts/products.get"
+        ],
+        "results": [
+          "openfoodfacts/products.get",
+          "openfoodfacts/products.search",
+          "openbeautyfacts/products.get"
+        ],
+        "rank": 1,
+        "correct": true
+      },
+      {
+        "query": "Search the Art Institute of Chicago collection for paintings of cats.",
+        "expected": [
+          "artic/artworks.search"
+        ],
+        "results": [
+          "artic/artworks.search",
+          "artic/artworks.get"
+        ],
+        "rank": 1,
+        "correct": true
+      },
+      {
+        "query": "Find books by Jane Austen on Project Gutenberg.",
+        "expected": [
+          "gutendex/books.search"
+        ],
+        "results": [
+          "gutendex/books.search",
+          "openlibrary/books.search"
+        ],
+        "rank": 1,
+        "correct": true
+      },
+      {
+        "query": "Search Open Library for works by Ursula K. Le Guin.",
+        "expected": [
+          "openlibrary/books.search"
+        ],
+        "results": [
+          "openlibrary/works.get",
+          "openlibrary/books.search"
+        ],
+        "rank": 2,
+        "correct": true
+      },
+      {
+        "query": "Search the Internet Archive for old radio broadcasts.",
+        "expected": [
+          "internetarchive/items.search"
+        ],
+        "results": [
+          "radio-browser/stations.search",
+          "internetarchive/items.search",
+          "internetarchive/items.get"
+        ],
+        "rank": 2,
+        "correct": true
+      },
+      {
+        "query": "Look up the band Radiohead in MusicBrainz.",
+        "expected": [
+          "musicbrainz/artists.search"
+        ],
+        "results": [
+          "musicbrainz/artists.search"
+        ],
+        "rank": 1,
+        "correct": true
+      },
+      {
+        "query": "Search Wikipedia for articles about black holes.",
+        "expected": [
+          "wikipedia/pages.search"
+        ],
+        "results": [
+          "wikipedia/pages.search",
+          "wikipedia/pages.get",
+          "wikimedia-pageviews/articles.pageviews"
+        ],
+        "rank": 1,
+        "correct": true
+      },
+      {
+        "query": "Find the Wikidata entity for Ada Lovelace.",
+        "expected": [
+          "wikidata/entities.search"
+        ],
+        "results": [
+          "wikidata/entities.search",
+          "wikidata/entities.get",
+          "gleif/lei-records.search"
+        ],
+        "rank": 1,
+        "correct": true
+      },
+      {
+        "query": "What rhymes with 'moon'?",
+        "expected": [
+          "datamuse/words.rhymes"
+        ],
+        "results": [
+          "datamuse/words.rhymes",
+          "datamuse/words.meanings",
+          "datamuse/words.suggestions"
+        ],
+        "rank": 1,
+        "correct": true
+      },
+      {
+        "query": "Look up the definition of the word 'serendipity'.",
+        "expected": [
+          "dictionaryapi/entries.get"
+        ],
+        "results": [
+          "dictionaryapi/entries.get",
+          "datamuse/words.meanings",
+          "datamuse/words.rhymes"
+        ],
+        "rank": 1,
+        "correct": true
+      },
+      {
+        "query": "List the open jobs on a company's Greenhouse job board.",
+        "expected": [
+          "greenhouse/jobs.list"
+        ],
+        "results": [
+          "greenhouse/jobs.list",
+          "greenhouse/jobs.get",
+          "lever/postings.get"
+        ],
+        "rank": 1,
+        "correct": true
+      },
+      {
+        "query": "Show open roles on a company's Lever job board.",
+        "expected": [
+          "lever/postings.list"
+        ],
+        "results": [
+          "lever/postings.get",
+          "lever/postings.list",
+          "greenhouse/jobs.list"
+        ],
+        "rank": 2,
+        "correct": true
+      },
+      {
+        "query": "Pull all public jobs from an Ashby hiring board.",
+        "expected": [
+          "ashby/board.get"
+        ],
+        "results": [
+          "ashby/board.get",
+          "lever/postings.get",
+          "lever/postings.list"
+        ],
+        "rank": 1,
+        "correct": true
+      },
+      {
+        "query": "Get the npm package details for 'left-pad'.",
+        "expected": [
+          "npmjs/packages.get"
+        ],
+        "results": [
+          "npmjs/packages.get",
+          "npmjs/packages.search"
+        ],
+        "rank": 1,
+        "correct": true
+      },
+      {
+        "query": "Show the PyPI project information for 'requests'.",
+        "expected": [
+          "pypi/packages.get"
+        ],
+        "results": [
+          "pypi/packages.get"
+        ],
+        "rank": 1,
+        "correct": true
+      },
+      {
+        "query": "Search crates.io for Rust crates about async runtimes.",
+        "expected": [
+          "crates/crates.search"
+        ],
+        "results": [
+          "crates/crates.search",
+          "crates/crates.get"
+        ],
+        "rank": 1,
+        "correct": true
+      },
+      {
+        "query": "Search Docker Hub for PostgreSQL images.",
+        "expected": [
+          "dockerhub/repositories.search"
+        ],
+        "results": [
+          "dockerhub/repositories.search",
+          "dockerhub/tags.list"
+        ],
+        "rank": 1,
+        "correct": true
+      },
+      {
+        "query": "Get details for the GitHub repository 'torvalds/linux'.",
+        "expected": [
+          "github/repos.get"
+        ],
+        "results": [
+          "github/repos.get",
+          "github/users.get",
+          "dockerhub/repositories.search"
+        ],
+        "rank": 1,
+        "correct": true
+      },
+      {
+        "query": "Search Hacker News for discussions about WebAssembly.",
+        "expected": [
+          "hackernews/search"
+        ],
+        "results": [
+          "hackernews/search",
+          "hackernews/feed.list",
+          "hackernews/items.get"
+        ],
+        "rank": 1,
+        "correct": true
+      },
+      {
+        "query": "What's currently on the Hacker News front page?",
+        "expected": [
+          "hackernews/feed.list"
+        ],
+        "results": [
+          "hackernews/feed.list",
+          "hackernews/search",
+          "hackernews/items.get"
+        ],
+        "rank": 1,
+        "correct": true
+      },
+      {
+        "query": "Search worldwide news coverage for recent articles about semiconductor export controls.",
+        "expected": [
+          "gdelt/news.search"
+        ],
+        "results": [
+          "gdelt/news.search",
+          "gdelt/news.volume"
+        ],
+        "rank": 1,
+        "correct": true
+      },
+      {
+        "query": "Show me a timeline of how much news coverage climate change has been getting over time.",
+        "expected": [
+          "gdelt/news.volume"
+        ],
+        "results": [
+          "gdelt/news.volume",
+          "gdelt/news.search"
+        ],
+        "rank": 1,
+        "correct": true
+      },
+      {
+        "query": "Search for breweries named 'Tree House'.",
+        "expected": [
+          "openbrewerydb/breweries.search"
+        ],
+        "results": [
+          "openbrewerydb/breweries.search",
+          "openbrewerydb/breweries.get",
+          "uk-land-registry/house_prices.search"
+        ],
+        "rank": 1,
+        "correct": true
+      },
+      {
+        "query": "Check whether the domain 'mailinator.com' is a disposable email domain.",
+        "expected": [
+          "disposable-domains/domains.check"
+        ],
+        "results": [
+          "disposable-domains/domains.check"
+        ],
+        "rank": 1,
+        "correct": true
+      },
+      {
+        "query": "Search Analyze Boston for datasets about 311 requests.",
+        "expected": [
+          "portal-data-boston-gov/datasets.search"
+        ],
+        "results": [
+          "portal-data-boston-gov/datasets.search",
+          "socrata/datasets.search",
+          "harvarddataverse/datasets.search"
+        ],
+        "rank": 1,
+        "correct": true
+      },
+      {
+        "query": "Read some public data rows from a dataset in the ACT Government open data portal.",
+        "expected": [
+          "portal-www-data-act-gov-au/records.query"
+        ],
+        "results": [
+          "socrata/datasets.search",
+          "portal-www-data-act-gov-au/records.query",
+          "eurostat/macro.dataset"
+        ],
+        "rank": 2,
+        "correct": true
+      },
+      {
+        "query": "Draft a warm birthday invitation for my neighbour's garden party.",
+        "expected": [
+          "none"
+        ],
+        "results": [],
+        "rank": null,
+        "correct": true
+      },
+      {
+        "query": "Design a logo for my new coffee shop.",
+        "expected": [
+          "none"
+        ],
+        "results": [],
+        "rank": null,
+        "correct": true
+      },
+      {
+        "query": "My laptop has been running slowly lately; help me speed it up.",
+        "expected": [
+          "none"
+        ],
+        "results": [],
+        "rank": null,
+        "correct": true
+      },
+      {
+        "query": "Translate this rental contract into Spanish for me.",
+        "expected": [
+          "none"
+        ],
+        "results": [
+          "contracts-finder/notices.search",
+          "usaspending/awards.search",
+          "usaspending/awards.get"
+        ],
+        "rank": null,
+        "correct": false
+      },
+      {
+        "query": "Book me a hotel room in Rome for next weekend.",
+        "expected": [
+          "none"
+        ],
+        "results": [],
+        "rank": null,
+        "correct": true
+      },
+      {
+        "query": "Write a cover letter for my marketing job application.",
+        "expected": [
+          "none"
+        ],
+        "results": [
+          "coinpaprika/crypto.global",
+          "workday/jobs.search",
+          "workday/jobs.get"
+        ],
+        "rank": null,
+        "correct": false
+      },
+      {
+        "query": "The kitchen faucet is dripping; how do I fix it myself?",
+        "expected": [
+          "none"
+        ],
+        "results": [],
+        "rank": null,
+        "correct": true
+      },
+      {
+        "query": "Set up a weekly reminder so I don't forget to water my plants.",
+        "expected": [
+          "none"
+        ],
+        "results": [
+          "frankfurter/rates.range",
+          "nhtsa/vehicles.decode_vin",
+          "gbif/species.search"
+        ],
+        "rank": null,
+        "correct": false
+      },
+      {
+        "query": "Remove the background from this photo of my dog.",
+        "expected": [
+          "none"
+        ],
+        "results": [
+          "nasaimages/media.search",
+          "itunes/media.search"
+        ],
+        "rank": null,
+        "correct": false
+      },
+      {
+        "query": "Help me split a dinner bill and tip fairly among five friends.",
+        "expected": [
+          "none"
+        ],
+        "results": [],
+        "rank": null,
+        "correct": true
+      }
+    ]
+  }
+}

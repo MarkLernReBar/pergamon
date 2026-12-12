@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import asyncio
+import json
 import logging
 import re
 import time
 from collections import defaultdict
+from collections.abc import Callable
 from typing import Annotated, Literal, NamedTuple
 
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, StringConstraints, ValidationError
@@ -186,7 +188,8 @@ GUIDANCE: dict[Topic, str] = {
     "art": "Credit the museum. Check each object's image rights separately.",
     "literature": "Review papers, technical reports and discussions separately. Compare DOIs. "
     "Use the papers topic for exact DOI lookup.",
-    "company": "Treat names and awards as candidates. Compare legal IDs and addresses. "
+    "company": "An empty related list only means no follow-up calls were generated. "
+    "Treat names and awards as candidates. Compare legal IDs and addresses. "
     "Open the Wikidata detail, then follow related calls by LEI or CIK. "
     "SEC requires a ticker or CIK and PERGAMON_CONTACT_EMAIL.",
     "datasets": "Repositories may also return publications or other resources. Check each kind.",
@@ -200,6 +203,15 @@ def canonical_doi(text: str) -> str | None:
         r"(?:(?:https?://(?:dx\.)?doi\.org/)|doi:\s*)?(10\.\d{4,9}/\S+)", text.strip(), re.I
     )
     return match[1].casefold() if match else None
+
+
+def _search_term(search: Search, query: str, doi: str | None) -> str:
+    if search.term == "tag":
+        return query.casefold()
+    if doi and search.provider == "europepmc":
+        # Exact-field lookup avoids ranking unrelated papers that cite the DOI.
+        return "DOI:" + json.dumps(doi, ensure_ascii=False)
+    return doi or query
 
 
 def plan(request: ResearchRequest) -> RecordsRequest:
@@ -219,7 +231,8 @@ def plan(request: ResearchRequest) -> RecordsRequest:
             options={"doi": doi}
             if doi and s.provider == "crossref"
             else {
-                s.term: request.query.casefold() if s.term == "tag" else (doi or request.query),
+                s.term: _search_term(s, request.query, doi),
+                **({"result_type": "lite"} if doi and s.provider == "europepmc" else {}),
                 **({s.size: request.limit} if s.size else {}),
                 **({"field": "entity.legalName"} if s.provider == "gleif" else {}),
             },
@@ -232,6 +245,8 @@ def plan(request: ResearchRequest) -> RecordsRequest:
 
 # Only follow published identifiers. Names, title similarities and search ranks are not IDs.
 _DETAILS = {
+    ("feeds", "feeds.list"): ("feed.read", "alias", "feed"),
+    ("oai", "repository.identify"): ("records.list", "site", "site"),
     ("fr-recherche-entreprises", "companies.search"): ("companies.get", "siren", "siren"),
     ("brreg-enhetsregisteret", "companies.search"): (
         "companies.get",
@@ -372,6 +387,7 @@ def _related(item: Primitive) -> list[ExecuteRequest]:
 
 # Promote only named, decision-relevant fields. Keep arbitrary upstream attributes out.
 _SOURCE_FACTS = {
+    "oai": ("protocolVersion", "granularity", "earliestDatestamp", "deletedRecord"),
     "openrouter": ("context_length", "prompt_price", "completion_price"),
     "itunes": ("artist", "album", "released_at"),
     "jolpica-f1": ("points", "position", "team"),
@@ -496,28 +512,13 @@ def _shared_dois(sources: list[SourceResult]) -> dict[str, list[str]]:
 
 
 def validate_call(registry: ProviderRegistry, call: RecordCall) -> None:
-    adapter, cap = registry.capability(call.provider, call.capability)
-    adapter.check_configuration()
-    # A misspelled filter must not silently broaden a search.
-    unknown = sorted(call.options.keys() - cap.input_model.model_fields.keys())
-    if unknown:
-        raise InvalidOptions(
-            "Unknown capability options",
-            details={
-                "unknown": list[JsonValue](unknown),
-                "allowed": list[JsonValue](sorted(cap.input_model.model_fields)),
-            },
-        )
-    cap.input_model.model_validate(call.options)
-    for field, aliases in adapter.configured_options().items():
-        if field in call.options and call.options[field] not in aliases:
-            raise InvalidOptions(
-                f"Unknown configured {field}", details={"choices": list[JsonValue](aliases)}
-            )
+    registry.validate(call)
 
 
 class Research:
-    def __init__(self, registry: ProviderRegistry, gateway: Gateway, timeout: float):
+    def __init__(
+        self, registry: ProviderRegistry, gateway: Gateway, timeout: float | Callable[[str], float]
+    ) -> None:
         self.registry = registry
         self.gateway = gateway
         self.timeout = timeout
@@ -532,23 +533,28 @@ class Research:
     ) -> SourceResult:
         start = time.monotonic()
         try:
-            validate_call(self.registry, call)
             if request.preview:
+                validate_call(self.registry, call)
                 return SourceResult(call=call, status="ready")
-            async with asyncio.timeout(self.timeout):
+            timeout = self.timeout(call.provider) if callable(self.timeout) else self.timeout
+            async with asyncio.timeout(timeout):
                 response = await self.gateway.execute_coalesced(call, request_id=request_id)
             matches = response.primitives
             if call.match_title:
                 needle = call.match_title.casefold()
                 matches = [item for item in matches if needle in item.title.casefold()]
+            before_doi = len(matches)
+            if call.require_doi:
+                expected = canonical_doi(call.require_doi) or call.require_doi.casefold()
+                matches = [
+                    item for item in matches
+                    if canonical_doi(item.identifiers.get("doi", "")) == expected
+                ]
             page = matches[call.start : call.start + request.limit]
-            records = [
-                _compact(call, item)
-                for item in page
-                if not call.require_doi
-                or canonical_doi(item.identifiers.get("doi", "")) == call.require_doi.casefold()
-            ]
+            records = [_compact(call, item) for item in page]
             limits = response.data.get("limitations") if isinstance(response.data, dict) else None
+            if call.provider == "gleif" and not limits:
+                limits = "Registry matches do not establish branch coverage or an employee roster."
             return SourceResult(
                 limitations=limits if isinstance(limits, str) else None,
                 call=call,
@@ -557,8 +563,8 @@ class Research:
                 provenance=response.provenance,
                 page=response.page,
                 page_records=len(response.primitives),
-                matched_records=len(matches) if call.match_title else None,
-                excluded=len(page) - len(records),
+                matched_records=len(matches) if call.match_title or call.require_doi else None,
+                excluded=before_doi - len(matches),
                 scope="recent_submissions"
                 if (call.provider, call.capability) == ("sec", "filings.search")
                 else None,
@@ -574,13 +580,7 @@ class Research:
                 details=[{"location": list(e["loc"]), "message": e["msg"]} for e in exc.errors()],
             )
         except PergamonError as exc:
-            error = ErrorDetail(
-                code=exc.code,
-                message=exc.message,
-                retryable=exc.retryable,
-                details=exc.details,
-                upstream_status=exc.upstream_status,
-            )
+            error = ErrorDetail.from_exception(exc)
         except TimeoutError:
             error = ErrorDetail(
                 code="deadline_exceeded", message="Source deadline exceeded", retryable=True

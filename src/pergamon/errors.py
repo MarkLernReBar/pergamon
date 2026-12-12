@@ -59,6 +59,12 @@ class UpstreamError(PergamonError):
     retryable = True
 
 
+class UpstreamRejected(UpstreamError):
+    """The publisher rejected the request. Repeating the same input cannot fix it."""
+
+    retryable = False
+
+
 class UpstreamRateLimited(UpstreamError):
     status_code = 429
     code = "upstream_rate_limited"

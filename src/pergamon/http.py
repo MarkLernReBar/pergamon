@@ -3,6 +3,7 @@ from __future__ import annotations
 import asyncio
 import ipaddress
 import json
+import math
 import random
 import socket
 import time
@@ -22,11 +23,17 @@ from pergamon.errors import (
     UnsafeUpstreamURL,
     UpstreamError,
     UpstreamRateLimited,
+    UpstreamRejected,
     UpstreamResponseTooLarge,
 )
 
 _TRANSIENT_STATUSES = {429, 500, 502, 503, 504}
 _REDIRECT_STATUSES = {301, 302, 303, 307, 308}
+# Explicit Retry-After waits at or below this are slept out before one retry;
+# longer cooldowns return promptly and put the host on an in-gateway cooldown.
+_LONG_COOLDOWN_SECONDS = 30.0
+# Retry slightly after the stated cooldown so a marginal clock never reattempts early.
+_COOLDOWN_SAFETY_SECONDS = 0.1
 
 
 @dataclass(frozen=True, slots=True)
@@ -121,6 +128,7 @@ class HttpGateway:
         self._settings = settings
         self._resolve_dns = resolve_dns
         self._dns_cache: dict[str, float] = {}
+        self._cooldown_until: dict[str, float] = {}
         self._limiter = HostLimiter(
             concurrency=settings.max_concurrency_per_host,
             min_interval_seconds=settings.min_host_interval_seconds,
@@ -156,6 +164,16 @@ class HttpGateway:
                 raise UnsafeUpstreamURL(f"Upstream host resolves to a non-public address: {host}")
         self._dns_cache[host] = now + 300
 
+    def _cooldown_remaining(self, host: str) -> float:
+        until = self._cooldown_until.get(host)
+        if until is None:
+            return 0.0
+        return max(0.0, until - asyncio.get_running_loop().time())
+
+    def _record_cooldown(self, host: str, seconds: float) -> None:
+        deadline = asyncio.get_running_loop().time() + seconds
+        self._cooldown_until[host] = max(self._cooldown_until.get(host, 0.0), deadline)
+
     async def _request_once(
         self,
         method: str,
@@ -183,8 +201,19 @@ class HttpGateway:
         if timeout_seconds is not None:
             request.extensions["timeout"] = httpx.Timeout(timeout_seconds).as_dict()
         async with self._limiter.slot(host):
+            # Another caller may have received a cooldown while we waited for this slot.
+            remaining = self._cooldown_remaining(host)
+            if remaining:
+                raise UpstreamRateLimited(
+                    f"Upstream host is inside an explicit Retry-After cooldown: {host}",
+                    retry_after=math.ceil(remaining),
+                )
             response = await self._client.send(request, stream=True)
             try:
+                if response.status_code in {429, 503}:
+                    wait = self._retry_after_seconds(response.headers.get("retry-after", ""))
+                    if wait is not None:
+                        self._record_cooldown(host, wait)
                 content_length = response.headers.get("content-length")
                 if content_length and int(content_length) > self._settings.max_response_bytes:
                     raise UpstreamResponseTooLarge("Upstream response exceeds the size limit")
@@ -237,19 +266,26 @@ class HttpGateway:
                         timeout_seconds=timeout_seconds,
                     )
                 except (
-                    httpx.TimeoutException, httpx.NetworkError, httpx.RemoteProtocolError
+                    httpx.TimeoutException,
+                    httpx.NetworkError,
+                    httpx.RemoteProtocolError,
                 ) as exc:
                     if attempt + 1 >= attempts:
                         raise UpstreamError("Upstream request failed") from exc
-                    await asyncio.sleep(self._retry_delay(attempt, None))
+                    await asyncio.sleep(self._retry_delay(attempt))
                     continue
                 if result.status_code not in _TRANSIENT_STATUSES or attempt + 1 >= attempts:
                     break
-                if result.status_code == 429:
-                    retry_after = result.header("retry-after")
-                    if retry_after and retry_after.isdigit() and int(retry_after) > 30:
-                        break
-                await asyncio.sleep(self._retry_delay(attempt, result.header("retry-after")))
+                wait_seconds: float | None = None
+                retry_after = result.header("retry-after")
+                if result.status_code in {429, 503} and retry_after:
+                    wait_seconds = self._retry_after_seconds(retry_after)
+                if wait_seconds is None:
+                    await asyncio.sleep(self._retry_delay(attempt))
+                    continue
+                if wait_seconds > _LONG_COOLDOWN_SECONDS:
+                    break
+                await asyncio.sleep(wait_seconds + _COOLDOWN_SAFETY_SECONDS)
             if result is None:
                 raise UpstreamError("Upstream request failed")
 
@@ -272,17 +308,23 @@ class HttpGateway:
         raise UpstreamError("Upstream request failed")
 
     @staticmethod
-    def _retry_delay(attempt: int, retry_after: str | None) -> float:
-        if retry_after:
-            try:
-                return min(float(retry_after), 10.0)
-            except ValueError:
-                try:
-                    retry_at = parsedate_to_datetime(retry_after)
-                    delay = (retry_at - datetime.now(UTC)).total_seconds()
-                    return float(min(max(delay, 0.0), 10.0))
-                except (TypeError, ValueError):
-                    pass
+    def _retry_after_seconds(retry_after: str) -> float | None:
+        """Valid Retry-After wait in whole seconds (integer or HTTP date), else None."""
+        value = retry_after.strip()
+        if value.isascii() and value.isdigit():
+            seconds = float(value)
+            return seconds if math.isfinite(seconds) else None
+        try:
+            retry_at = parsedate_to_datetime(value)
+        except (TypeError, ValueError, OverflowError):
+            return None
+        if retry_at.tzinfo is None:
+            retry_at = retry_at.replace(tzinfo=UTC)
+        return max((retry_at - datetime.now(UTC)).total_seconds(), 0.0)
+
+    @staticmethod
+    def _retry_delay(attempt: int) -> float:
+        """Exponential fallback for transient failures without a valid Retry-After."""
         return float(min(0.5 * (2**attempt), 2.0) + random.uniform(0, 0.1))
 
     async def get(
@@ -327,15 +369,21 @@ class HttpGateway:
 def ensure_success(result: HttpResult, *, provider: str) -> None:
     if 200 <= result.status_code < 300:
         return
+    wait = HttpGateway._retry_after_seconds(result.header("retry-after") or "")
+    retry_seconds = math.ceil(wait) if wait is not None else None
     if result.status_code == 429:
-        retry_after = result.header("retry-after")
-        retry_seconds = int(retry_after) if retry_after and retry_after.isdigit() else None
         raise UpstreamRateLimited(
             f"{provider} rate-limited the request",
             retry_after=retry_seconds,
             upstream_status=result.status_code,
         )
-    raise UpstreamError(
+    error = (
+        UpstreamRejected
+        if 400 <= result.status_code < 500 and result.status_code not in (408, 425)
+        else UpstreamError
+    )
+    raise error(
         f"{provider} returned HTTP {result.status_code}",
         upstream_status=result.status_code,
+        headers={"Retry-After": str(retry_seconds)} if retry_seconds is not None else None,
     )

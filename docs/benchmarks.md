@@ -1,5 +1,9 @@
 # Benchmarks
 
+The [live benchmark](reliability.md#load-and-payload-size) starts a real server, checks answers from five publishers, runs a concurrent cold request and measures a minute of cache traffic. [Download the measurements](live-benchmark.json).
+
+## Earlier isolated measurements
+
 `scripts/benchmark.py` measures the gateway with a mocked upstream so the numbers isolate Pergamon's overhead rather than internet variance.
 
 ```bash

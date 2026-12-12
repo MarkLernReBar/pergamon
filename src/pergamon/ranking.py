@@ -33,7 +33,10 @@ Scoring
     "list", "get") are kept out of coverage altogether: they can break a tie
     between two capabilities, but a request whose subject the collection knows
     nothing about ("search patents about batteries") returns nothing rather than
-    every source that happens to begin with "Find".
+    every source that happens to begin with "Find".  Abstention is shaped by
+    two further rules. Numbers and opaque identifiers are values, and a request mostly
+    outside the collection's vocabulary is not answered by the one word that
+    happens to appear somewhere.
 
 Everything here is pure, synchronous and deterministic: no network, no model,
 no dependencies outside the standard library.  Identifier resolution (an exact
@@ -139,12 +142,22 @@ _NO_STEM = frozenset(
     """.split()
 )
 
+# Tokens that are values, not topics.  A pure number is a year, coordinate,
+# count or version, and an opaque mixed letter-digit run is an identifier
+# (a tracking number, an accession): both name a specific record rather than a
+# subject the collection could know something about.
+_IDENTIFIER_RE = re.compile(r"^(?=.*[a-z])(?=.*\d)[a-z0-9]{8,}$")
+
 # Multi-word intents, matched against the normalised token sequence before
 # single-token aliasing.  Each value is ``(literal intent, *synonyms)``: the
 # first entry is what the request actually means, the rest is the registry's
 # own wording for it and is weighted slightly lower.  An empty value means the
 # phrase is a proper name carried by the source itself and adds no vocabulary.
 PHRASES: dict[tuple[str, ...], tuple[str, ...]] = {
+    ("sea", "level"): ("elevation", "altitude", "terrain"),
+    ("federal", "register"): ("federalregister",),
+    ("security", "fixes"): ("eol", "endoflife"),
+    ("code", "hosting"): ("github", "repository", "repos"),
     ("end", "of", "life"): ("endoflife", "eol", "lifecycle", "release"),
     ("end", "oflife"): ("endoflife", "eol", "lifecycle"),
     ("public", "holiday"): ("holiday",),
@@ -198,7 +211,10 @@ ALIASES: dict[str, tuple[str, ...]] = {
     "abstract": ("abstract", "summary", "article"),
     "archive": ("record", "harvest"),
     "article": ("article", "paper"),
+    "access": ("access", "open", "openly", "public"),
+    "publisher": ("publisher", "publish", "journal"),
     "author": ("author", "orcid", "researcher"),
+    "library": ("library", "book", "catalog"),
     "bibliography": ("paper", "citation", "doi"),
     "book": ("book", "gutenberg", "publicdomain"),
     "books": ("book", "gutenberg", "publicdomain"),
@@ -227,11 +243,13 @@ ALIASES: dict[str, tuple[str, ...]] = {
     "dataset": ("dataset", "datasets", "data"),
     "datasets": ("dataset", "datasets", "data"),
     "dataverse": ("dataverse", "harvarddataverse"),
+    "zenodo": ("zenodo", "record", "repository"),
     "harvest": ("harvest", "oai", "records"),
     "metadata": ("metadata", "record"),
     "record": ("record", "records"),
     "records": ("records", "record"),
-    "repository": ("repository", "repositories", "oai"),
+    "unemployment": ("unemployment", "indicator", "economy"),
+    "repository": ("repository", "repositories", "repos", "github"),
     "research": ("research", "scholarly"),
     # Biomedical and life sciences.
     "amino": ("protein", "sequence"),
@@ -272,6 +290,11 @@ ALIASES: dict[str, tuple[str, ...]] = {
     "pmc": ("pmc", "europepmc", "fulltext"),
     "nct": ("nct", "clinicaltrials", "study"),
     "barcode": ("barcode", "product", "openfoodfacts"),
+    "cost": ("cost", "price", "pricing"),
+    "price": ("price", "product", "retail"),
+    "pricing": ("pricing", "price"),
+    "shopper": ("shopper", "retail", "price"),
+    "scan": ("scan", "product", "price"),
     "nutrition": ("nutrition", "product", "openfoodfacts"),
     "nutriscore": ("nutriscore", "nutrition", "openfoodfacts"),
     "ingredient": ("ingredient", "product", "openfoodfacts"),
@@ -279,9 +302,10 @@ ALIASES: dict[str, tuple[str, ...]] = {
     "grocery": ("product", "food", "openfoodfacts"),
     "vegetarian": ("product", "food", "openfoodfacts"),
     "food": ("food", "product", "openfoodfacts", "recall"),
-    "recall": ("recall", "enforcement", "openfda"),
-    "recalls": ("recall", "enforcement", "openfda"),
+    "recall": ("recall", "enforcement", "openfda", "cpsc"),
+    "recalls": ("recall", "enforcement", "openfda", "cpsc"),
     "listeria": ("recall", "food", "enforcement"),
+    "cpsc": ("cpsc", "recall", "product", "safety"),
     "label": ("label", "drug", "openfda"),
     "labels": ("label", "drug", "openfda"),
     "ibuprofen": ("drug", "label", "openfda"),
@@ -442,10 +466,11 @@ ALIASES: dict[str, tuple[str, ...]] = {
     "legislative": ("legislation", "bill", "openstates"),
     "opinion": ("opinion", "opinions", "courtlistener"),
     "opinions": ("opinion", "opinions", "courtlistener"),
+    "mp": ("mp", "mps", "member", "parliament"),
     "regulation": ("regulation", "regulatory", "dockets", "regulations"),
     "regulations": ("regulation", "regulatory", "dockets", "regulations"),
     "regulatory": ("regulation", "regulatory", "dockets", "regulations"),
-    "rules": ("rule", "regulatory"),
+    "rules": ("rule", "regulatory", "federalregister"),
     "statute": ("legislation", "bill", "openstates"),
     "statutes": ("legislation", "bill", "openstates"),
     "subsidy": ("award", "usaspending"),
@@ -480,10 +505,17 @@ ALIASES: dict[str, tuple[str, ...]] = {
     "alert": ("alert", "alerts", "weather"),
     "alerts": ("alert", "alerts", "weather"),
     "altitude": ("elevation", "terrain", "opentopodata"),
+    "aircraft": ("aircraft", "plane", "aviation"),
+    "plane": ("plane", "aircraft", "aviation"),
+    "overhead": ("overhead", "nearby", "altitude"),
     "climate": ("weather", "forecast", "openmeteo"),
     "coordinate": ("coordinate", "elevation", "geocoding"),
     "coordinates": ("coordinate", "elevation", "geocoding"),
     "elevation": ("elevation", "terrain", "opentopodata"),
+    "export": ("export", "trade", "comtrade"),
+    "import": ("import", "trade", "comtrade"),
+    "trade": ("trade", "comtrade", "flow"),
+    "car": ("car", "vehicle", "automotive"),
     "forecast": ("forecast", "weather", "openmeteo"),
     "forecasts": ("forecast", "weather", "openmeteo"),
     "geo": ("geocoding", "gis", "coordinate"),
@@ -492,6 +524,9 @@ ALIASES: dict[str, tuple[str, ...]] = {
     "gis": ("gis", "arcgis", "layer"),
     "latitude": ("coordinate", "geocoding"),
     "longitude": ("coordinate", "geocoding"),
+    "gauge": ("gauge", "monitor", "water", "usgs"),
+    "stream": ("stream", "water", "river", "monitor"),
+    "kilometer": ("kilometer", "kilometre", "radius"),
     "map": ("gis", "layer", "arcgis"),
     "maps": ("gis", "layer", "arcgis"),
     "rain": ("forecast", "weather"),
@@ -502,6 +537,13 @@ ALIASES: dict[str, tuple[str, ...]] = {
     "topo": ("elevation", "terrain", "opentopodata"),
     "topography": ("elevation", "terrain", "opentopodata"),
     "weather": ("weather", "forecast", "openmeteo", "nws"),
+    "warning": ("warning", "alert", "advisory"),
+    "storm": ("storm", "thunderstorm", "weather"),
+    "thunderstorm": ("thunderstorm", "storm", "weather"),
+    "home": ("home", "house", "housing", "property"),
+    "house": ("house", "home", "housing", "property"),
+    "housing": ("housing", "house", "home", "property"),
+    "sell": ("sell", "sold", "sale", "transaction"),
     "wind": ("forecast", "weather"),
     "feature": ("feature", "layer", "arcgis"),
     "layer": ("layer", "arcgis", "gis"),
@@ -538,6 +580,15 @@ ALIASES: dict[str, tuple[str, ...]] = {
     "licensed": ("licensed", "openverse"),
     "cats": ("image", "openverse"),
     "encyclopedia": ("wikipedia", "page", "extract"),
+    "view": ("view", "pageview", "pageviews"),
+    "music": ("music", "song", "track", "artist"),
+    "song": ("song", "track", "music", "audio"),
+    "track": ("track", "music", "song", "audio"),
+    "band": ("band", "artist", "music"),
+    "artist": ("artist", "music", "band"),
+    "album": ("album", "music", "track"),
+    "streaming": ("streaming", "music", "radio", "song"),
+    "recording": ("recording", "record", "audio", "media"),
     "wiki": ("wikipedia", "wikidata", "page"),
     "wikipedia": ("wikipedia", "page", "extract"),
     "wikidata": ("wikidata", "entity"),
@@ -592,6 +643,7 @@ ALIASES: dict[str, tuple[str, ...]] = {
     # Games, prizes and misc.
     "pokemon": ("pokemon", "pokeapi"),
     "pokedex": ("pokemon", "pokeapi"),
+    "creature": ("creature", "pokemon"),
     "gaming": ("pokemon", "game"),
     "nobel": ("nobel", "prize", "laureates"),
     "prize": ("prize", "prizes", "nobel"),
@@ -774,7 +826,14 @@ def query_terms(query: str) -> QueryTerms:
             continue
         token = raw[index]
         index += 1
-        if token in STOPWORDS:
+        # Values, not subjects: single-letter possessive fragments, pure numbers
+        # and opaque identifiers cannot name anything the collection is about.
+        if (
+            token in STOPWORDS
+            or len(token) == 1
+            or token.isdigit()
+            or _IDENTIFIER_RE.fullmatch(token)
+        ):
             continue
         surface = stem(token)
         is_verb = token in REQUEST_VERBS or surface in REQUEST_VERBS
@@ -850,18 +909,59 @@ class LexicalIndex:
         # A topic after “about” is the subject of a search, not a provider type.
         # Keep it when the preceding phrase has no known subject of its own.
         normalized = normalize(query)
+        # Only retrieval is supported. Don't turn a request to edit, schedule
+        # or author something into a search for an incidental noun.
+        if re.search(
+            r"^(?:please )?(?:translate|rewrite|draft|compose|write|illustrate|draw|"
+            r"remove the background|(?:set|create|schedule)(?: up)? .*reminder)\b",
+            normalized,
+        ):
+            return []
+        # A package shipment, cinema screening or used-car valuation needs a
+        # different source than developer packages, media metadata or VIN decoding.
+        if re.search(
+            r"\b(?:tracking number|(?:track|trace) (?:my |a )?(?:package|parcel)|"
+            r"showtimes?|(?:car|vehicle) worth|worth if i sell|used car (?:value|valuation))\b",
+            normalized,
+        ):
+            return []
+        if re.search(r"^(?:find|search|look up)(?: for)? (?:a |the )?patents?\b", normalized):
+            return []
         if re.search(r"\b(?:book|reserve) (?:an? |the )?(?:flight|hotel|ticket)\b", normalized):
             return []
-        if re.search(r"^(?:send|write|compose) (?:an? |the )?(?:email|message)\b", normalized):
+        if re.search(r"^send (?:an? |the )?(?:email|message)\b", normalized):
             return []
         head, _, tail = normalized.partition(" about ")
+        qualifiers: list[Concept] = []
         if tail and any(not c.weak and self._known_terms(c) for c in query_terms(head).concepts):
             query = head
+            # Topic words after "about" that the collection does know ("... in
+            # the Federal Register") survive as weak qualifiers: they cannot
+            # establish coverage on their own, but they separate sources that
+            # both match the request's subject.
+            qualifiers = [
+                c for c in query_terms(tail).concepts if not c.weak and self._known_terms(c)
+            ]
         concepts: list[tuple[Concept, list[tuple[str, bool]], float]] = []
+        unknown_subjects = 0
         for concept in query_terms(query).concepts:
             terms = self._known_terms(concept)
             if terms:
                 concepts.append((concept, terms, concept_idf(concept, terms)))
+            elif not concept.weak:
+                unknown_subjects += 1
+        concepts.extend(
+            (Concept(c.literal, c.synonyms, weak=True), terms, concept_idf(c, terms))
+            for c in qualifiers
+            if (terms := self._known_terms(c))
+        )
+        # A request that is mostly outside the collection's vocabulary ("a
+        # round-trip flight from Boston to Denver") is not confidently answered
+        # by the one word that happens to appear somewhere.
+        if unknown_subjects >= 4 and (
+            sum(1 for concept, _, _ in concepts if not concept.weak) * 2 < unknown_subjects
+        ):
+            return []
         if not concepts:
             return []
 

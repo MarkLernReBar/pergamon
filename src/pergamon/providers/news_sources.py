@@ -10,8 +10,6 @@ an official public RSS/Atom endpoint are excluded.
 from __future__ import annotations
 
 from collections.abc import Mapping
-from datetime import datetime
-from email.utils import parsedate_to_datetime
 from typing import Literal, cast
 from urllib.parse import urlsplit
 
@@ -21,10 +19,10 @@ from pergamon.config import Settings
 from pergamon.contracts import AdapterResult, CapabilityDescriptor, Page, ProviderDescriptor
 from pergamon.errors import UpstreamError
 from pergamon.http import HttpGateway, ensure_success
-from pergamon.primitive_utils import parse_datetime, primitive_id, text_value
+from pergamon.primitive_utils import primitive_id, text_value
 from pergamon.primitives import Document
 from pergamon.providers.base import SourceAdapter
-from pergamon.providers.families import FeedAdapter
+from pergamon.providers.families import FeedAdapter, feed_timestamp
 
 LICENSE = "Publisher copyright; headlines, short summaries and links only"
 _SUMMARY_LIMIT = 512
@@ -256,7 +254,7 @@ class PublicNewsAdapter(SourceAdapter):
             url=item["url"] or None,
             document_type="news_headline",
             authors=[item["author"]] if item["author"] else [],
-            published_at=_published(item["published_at"]),
+            published_at=feed_timestamp(item["published_at"]),
             attributes={"source": alias, "published_at": item["published_at"]},
         )
 
@@ -269,13 +267,3 @@ def _matches(entry: Mapping[str, JsonValue], query: str | None) -> bool:
         text_value(entry.get(field)) or "" for field in ("title", "summary", "author")
     ).lower()
     return needle in haystack
-
-
-def _published(value: str) -> datetime | None:
-    """Parse RFC 2822 or ISO feed dates, returning ``None`` when unparseable."""
-    if not value:
-        return None
-    try:
-        return parsedate_to_datetime(value)
-    except (TypeError, ValueError):
-        return parse_datetime(value)

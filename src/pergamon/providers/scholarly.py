@@ -33,6 +33,9 @@ class PubMedGetOptions(BaseModel):
 
 
 class EuropePMCSearchOptions(BaseModel):
+    result_type: Literal["core", "lite"] = Field(
+        default="core", description="Use lite for citation metadata, core for abstracts."
+    )
     query: str = Field(min_length=1, max_length=500)
     limit: int = Field(default=20, ge=1, le=100)
     cursor: str = Field(default="*", max_length=200)
@@ -176,8 +179,9 @@ class PubMedAdapter(SourceAdapter):
 class EuropePMCAdapter(SourceAdapter):
     provider_id = "europepmc"
 
-    def __init__(self, http: HttpGateway) -> None:
+    def __init__(self, http: HttpGateway, *, timeout_seconds: float | None = None) -> None:
         self._http = http
+        self._timeout_seconds = timeout_seconds
         super().__init__()
 
     def describe(self) -> ProviderDescriptor:
@@ -211,14 +215,17 @@ class EuropePMCAdapter(SourceAdapter):
             return await self._get(cast(EuropePMCGetOptions, options))
         raise UpstreamError(f"Unsupported capability: {capability_id}")
 
-    async def _query(self, query: str, limit: int, cursor: str) -> AdapterResult:
+    async def _query(
+        self, query: str, limit: int, cursor: str, result_type: Literal["core", "lite"] = "core"
+    ) -> AdapterResult:
         result = await self._http.get(
             "https://www.ebi.ac.uk/europepmc/webservices/rest/search",
             allowed_hosts=("www.ebi.ac.uk",),
+            timeout_seconds=self._timeout_seconds,
             params={
                 "query": query,
                 "format": "json",
-                "resultType": "core",
+                "resultType": result_type,
                 "pageSize": limit,
                 "cursorMark": cursor,
             },
@@ -240,7 +247,7 @@ class EuropePMCAdapter(SourceAdapter):
         )
 
     async def _search(self, options: EuropePMCSearchOptions) -> AdapterResult:
-        return await self._query(options.query, options.limit, options.cursor)
+        return await self._query(options.query, options.limit, options.cursor, options.result_type)
 
     async def _get(self, options: EuropePMCGetOptions) -> AdapterResult:
         result = await self._query(

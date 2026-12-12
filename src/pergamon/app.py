@@ -34,6 +34,7 @@ from pergamon.contracts import (
 )
 from pergamon.errors import PergamonError
 from pergamon.gateway import Gateway
+from pergamon.guides import Skill, SkillSummary, get_skill, list_skills
 from pergamon.http import HttpGateway
 from pergamon.planning import PlanRequest, TaskPlan, prepare
 from pergamon.primitive_mappers import build_primitive_mappers
@@ -123,13 +124,7 @@ def create_app(
     async def pergamon_error_handler(request: Request, exc: PergamonError) -> JSONResponse:
         request_id = getattr(request.state, "request_id", str(uuid.uuid4()))
         body = ErrorResponse(
-            error=ErrorDetail(
-                code=exc.code,
-                message=exc.message,
-                retryable=exc.retryable,
-                upstream_status=exc.upstream_status,
-                details=exc.details,
-            ),
+            error=ErrorDetail.from_exception(exc),
             request_id=request_id,
         )
         return JSONResponse(
@@ -218,7 +213,7 @@ def create_app(
             catalog=catalog.search(query=q or None, limit=bounded).entries,
         )
 
-    research = Research(registry, gateway, settings.request_timeout_seconds)
+    research = Research(registry, gateway, settings.timeout_for)
 
     @app.post("/v1/plan", tags=["research"], response_model_exclude_none=True)
     async def plan_task(request: PlanRequest) -> TaskPlan:
@@ -284,6 +279,16 @@ def create_app(
     @app.get("/v1/catalog/{slug}", tags=["catalog"])
     async def get_catalog_entry(slug: str) -> dict[str, JsonValue]:
         return catalog.get(slug).model_dump(mode="json")
+
+    @app.get("/v1/skills", tags=["skills"])
+    async def skills() -> list[SkillSummary]:
+        """Find an offline research guide by its purpose."""
+        return list_skills()
+
+    @app.get("/v1/skills/{name}", tags=["skills"])
+    async def skill(name: str) -> Skill:
+        """Read one installed guide, including examples and interpretation rules."""
+        return get_skill(name)
 
     @app.get("/v1/primitives", tags=["primitives"])
     async def primitive_schemas() -> dict[str, JsonValue]:

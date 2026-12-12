@@ -1,0 +1,294 @@
+[
+  {
+    "query": "What's the weather forecast for Lisbon this weekend?",
+    "expected": ["openmeteo/forecast.get"]
+  },
+  {
+    "query": "I need the latitude and longitude of the town of Interlaken in Switzerland for a mapping project.",
+    "expected": ["openmeteo/geocoding.search"]
+  },
+  {
+    "query": "Are there any active weather alerts for the state of Florida right now?",
+    "expected": ["nws/alerts.active"]
+  },
+  {
+    "query": "METAR for EGLL right now.",
+    "expected": ["aviationweather/metar.current"]
+  },
+  {
+    "query": "Which earthquakes of magnitude 6 or stronger happened around the world in the last thirty days?",
+    "expected": ["usgs/earthquakes.search"]
+  },
+  {
+    "query": "Find coastal tide and water level stations close to Charleston, South Carolina.",
+    "expected": ["noaa-coops/stations.list"]
+  },
+  {
+    "query": "We're sampling a creek next week; which USGS monitoring sites are within ten kilometers of latitude 40.4, longitude -105.0?",
+    "expected": ["usgs-water/sites.nearby"]
+  },
+  {
+    "query": "What aircraft are flying overhead right now near coordinates 37.77, -122.42?",
+    "expected": ["adsb-lol/aircraft.nearby"]
+  },
+  {
+    "query": "Show me the wildfires and other natural events NASA has tracked over the past week.",
+    "expected": ["eonet/events.list"]
+  },
+  {
+    "query": "How is the London Underground running at the moment?",
+    "expected": ["tfl/lines.status"]
+  },
+  {
+    "query": "What are the coordinates of Zurich's main railway station?",
+    "expected": ["swiss-transport/locations.search"]
+  },
+  {
+    "query": "Which place does the ZIP code 90210 belong to?",
+    "expected": ["zippopotam/postal.lookup"]
+  },
+  {
+    "query": "Search ArcGIS Online for public datasets about floodplains.",
+    "expected": ["arcgis/catalog.search"]
+  },
+  {
+    "query": "Show me Apple's most recent SEC filings.",
+    "expected": ["sec/filings.search"]
+  },
+  {
+    "query": "Search the Norwegian business register for companies called Norsk Hydro.",
+    "expected": ["brreg-enhetsregisteret/companies.search"]
+  },
+  {
+    "query": "Search the French company registry for businesses named Danone.",
+    "expected": ["fr-recherche-entreprises/companies.search"]
+  },
+  {
+    "query": "I have a Brazilian company's 14-digit CNPJ; fetch its registration details.",
+    "expected": ["brasilapi/companies.get"]
+  },
+  {
+    "query": "Can you check whether this EU VAT number is still valid?",
+    "expected": ["eu-vies/companies.vat_check"]
+  },
+  {
+    "query": "Find Finnish companies registered under the name Supercell.",
+    "expected": ["finland-prh/companies.search"]
+  },
+  {
+    "query": "What is today's exchange rate from euros to US dollars?",
+    "expected": ["frankfurter/rates.latest"]
+  },
+  {
+    "query": "Pull the World Bank time series for GDP per capita in Brazil.",
+    "expected": ["worldbank/indicators.series"]
+  },
+  {
+    "query": "How high was consumer inflation in Germany in 2023 according to Eurostat?",
+    "expected": ["eurostat/cost_of_living.index"]
+  },
+  {
+    "query": "Search World Bank procurement notices for contracts about rural roads.",
+    "expected": ["worldbank-procurement/notices.search"]
+  },
+  {
+    "query": "Search arXiv for recent papers about retrieval augmented generation.",
+    "expected": ["arxiv/papers.search"]
+  },
+  {
+    "query": "Search Crossref for works about climate adaptation.",
+    "expected": ["crossref/works.search"]
+  },
+  {
+    "query": "I'm writing a literature review and need the peer-reviewed life sciences papers about honeybee navigation that are indexed in the biomedical literature databases.",
+    "expected": ["pubmed/articles.search", "europepmc/articles.search"]
+  },
+  {
+    "query": "Search OpenAlex for research works about urban heat islands.",
+    "expected": ["openalex/works.search"]
+  },
+  {
+    "query": "Search DataCite for DOIs mentioning coral reef restoration.",
+    "expected": ["datacite/dois.search"]
+  },
+  {
+    "query": "Find Zenodo records about wildfire mapping.",
+    "expected": ["zenodo/records.search"]
+  },
+  {
+    "query": "Look for public research projects about study replication on the Open Science Framework.",
+    "expected": ["osf/projects.search"]
+  },
+  {
+    "query": "Search NASA's technical reports server for reports about scramjets.",
+    "expected": ["nasa-ntrs/citations.search"]
+  },
+  {
+    "query": "Find Harvard Dataverse datasets about voter turnout.",
+    "expected": ["harvarddataverse/datasets.search"]
+  },
+  {
+    "query": "Search UniProt for the green fluorescent protein.",
+    "expected": ["uniprot/proteins.search"]
+  },
+  {
+    "query": "Show me the AlphaFold predicted structure for the protein with UniProt accession P69905.",
+    "expected": ["alphafold/predictions.get"]
+  },
+  {
+    "query": "Look up the red fox in GBIF and get its species key.",
+    "expected": ["gbif/species.search"]
+  },
+  {
+    "query": "Search iNaturalist for the axolotl taxon.",
+    "expected": ["inaturalist/taxa.search"]
+  },
+  {
+    "query": "Find recent iNaturalist observations of sea otters.",
+    "expected": ["inaturalist/taxa.search", "inaturalist/observations.search"]
+  },
+  {
+    "query": "What are the ingredients of the product with barcode 3017620422003?",
+    "expected": ["openfoodfacts/products.get"]
+  },
+  {
+    "query": "Search the Art Institute of Chicago collection for paintings of cats.",
+    "expected": ["artic/artworks.search"]
+  },
+  {
+    "query": "Find books by Jane Austen on Project Gutenberg.",
+    "expected": ["gutendex/books.search"]
+  },
+  {
+    "query": "Search Open Library for works by Ursula K. Le Guin.",
+    "expected": ["openlibrary/books.search"]
+  },
+  {
+    "query": "Search the Internet Archive for old radio broadcasts.",
+    "expected": ["internetarchive/items.search"]
+  },
+  {
+    "query": "Look up the band Radiohead in MusicBrainz.",
+    "expected": ["musicbrainz/artists.search"]
+  },
+  {
+    "query": "Search Wikipedia for articles about black holes.",
+    "expected": ["wikipedia/pages.search"]
+  },
+  {
+    "query": "Find the Wikidata entity for Ada Lovelace.",
+    "expected": ["wikidata/entities.search"]
+  },
+  {
+    "query": "What rhymes with 'moon'?",
+    "expected": ["datamuse/words.rhymes"]
+  },
+  {
+    "query": "Look up the definition of the word 'serendipity'.",
+    "expected": ["dictionaryapi/entries.get"]
+  },
+  {
+    "query": "List the open jobs on a company's Greenhouse job board.",
+    "expected": ["greenhouse/jobs.list"]
+  },
+  {
+    "query": "Show open roles on a company's Lever job board.",
+    "expected": ["lever/postings.list"]
+  },
+  {
+    "query": "Pull all public jobs from an Ashby hiring board.",
+    "expected": ["ashby/board.get"]
+  },
+  {
+    "query": "Get the npm package details for 'left-pad'.",
+    "expected": ["npmjs/packages.get"]
+  },
+  {
+    "query": "Show the PyPI project information for 'requests'.",
+    "expected": ["pypi/packages.get"]
+  },
+  {
+    "query": "Search crates.io for Rust crates about async runtimes.",
+    "expected": ["crates/crates.search"]
+  },
+  {
+    "query": "Search Docker Hub for PostgreSQL images.",
+    "expected": ["dockerhub/repositories.search"]
+  },
+  {
+    "query": "Get details for the GitHub repository 'torvalds/linux'.",
+    "expected": ["github/repos.get"]
+  },
+  {
+    "query": "Search Hacker News for discussions about WebAssembly.",
+    "expected": ["hackernews/search"]
+  },
+  {
+    "query": "What's currently on the Hacker News front page?",
+    "expected": ["hackernews/feed.list"]
+  },
+  {
+    "query": "Search worldwide news coverage for recent articles about semiconductor export controls.",
+    "expected": ["gdelt/news.search"]
+  },
+  {
+    "query": "Show me a timeline of how much news coverage climate change has been getting over time.",
+    "expected": ["gdelt/news.volume"]
+  },
+  {
+    "query": "Search for breweries named 'Tree House'.",
+    "expected": ["openbrewerydb/breweries.search"]
+  },
+  {
+    "query": "Check whether the domain 'mailinator.com' is a disposable email domain.",
+    "expected": ["disposable-domains/domains.check"]
+  },
+  {
+    "query": "Search Analyze Boston for datasets about 311 requests.",
+    "expected": ["portal-data-boston-gov/datasets.search"]
+  },
+  {
+    "query": "Read some public data rows from a dataset in the ACT Government open data portal.",
+    "expected": ["portal-www-data-act-gov-au/records.query"]
+  },
+  {
+    "query": "Draft a warm birthday invitation for my neighbour's garden party.",
+    "expected": ["none"]
+  },
+  {
+    "query": "Design a logo for my new coffee shop.",
+    "expected": ["none"]
+  },
+  {
+    "query": "My laptop has been running slowly lately; help me speed it up.",
+    "expected": ["none"]
+  },
+  {
+    "query": "Translate this rental contract into Spanish for me.",
+    "expected": ["none"]
+  },
+  {
+    "query": "Book me a hotel room in Rome for next weekend.",
+    "expected": ["none"]
+  },
+  {
+    "query": "Write a cover letter for my marketing job application.",
+    "expected": ["none"]
+  },
+  {
+    "query": "The kitchen faucet is dripping; how do I fix it myself?",
+    "expected": ["none"]
+  },
+  {
+    "query": "Set up a weekly reminder so I don't forget to water my plants.",
+    "expected": ["none"]
+  },
+  {
+    "query": "Remove the background from this photo of my dog.",
+    "expected": ["none"]
+  },
+  {
+    "query": "Help me split a dinner bill and tip fairly among five friends.",
+    "expected": ["none"]
+  }
+]

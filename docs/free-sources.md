@@ -2,6 +2,8 @@
 
 [Compare services](https://marklernrebar.github.io/pergamon/#alternatives) · [Browse sources](https://marklernrebar.github.io/pergamon/#sources) · [Machine-readable matches](assets/alternatives.json)
 
+See the [repeat checks](reliability.md) for subsequent recoveries and outages.
+
 Use the name of a service you know. The local planner shows a free operation, an example, the part of the job it covers and what you would still be missing. No credentials for the named service are involved.
 
 ```sh

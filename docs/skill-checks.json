@@ -1,0 +1,253 @@
+{
+  "started": "2026-12-12T16:16:45.264967+00:00",
+  "checks": [
+    {
+      "name": "pergamon-alternatives",
+      "exit": 0,
+      "status": "complete",
+      "records": 3,
+      "sources": [
+        {
+          "provider": "gleif",
+          "status": "ok",
+          "http": 200,
+          "error": null,
+          "fetched": "2026-12-12T16:16:46.233581Z",
+          "first_id": "gleif:INR2EJN1ERAN0W5ZP974"
+        }
+      ]
+    },
+    {
+      "name": "pergamon-bank",
+      "exit": 0,
+      "status": "complete",
+      "records": 1,
+      "sources": [
+        {
+          "provider": "fdic-banks",
+          "status": "ok",
+          "http": 200,
+          "error": null,
+          "fetched": "2026-12-12T16:16:47.062387Z",
+          "first_id": "fdic-banks:11063"
+        }
+      ]
+    },
+    {
+      "name": "pergamon-collections",
+      "exit": 0,
+      "status": "complete",
+      "records": 3,
+      "sources": [
+        {
+          "provider": "artic",
+          "status": "ok",
+          "http": 200,
+          "error": null,
+          "fetched": "2026-12-12T16:16:47.658449Z",
+          "first_id": "artic:16568"
+        }
+      ]
+    },
+    {
+      "name": "pergamon-company",
+      "exit": 0,
+      "status": "complete",
+      "records": 3,
+      "sources": [
+        {
+          "provider": "gleif",
+          "status": "ok",
+          "http": 200,
+          "error": null,
+          "fetched": "2026-12-12T16:16:48.481219Z",
+          "first_id": "gleif:INR2EJN1ERAN0W5ZP974"
+        }
+      ]
+    },
+    {
+      "name": "pergamon-economic-series",
+      "exit": 0,
+      "status": "complete",
+      "records": 3,
+      "sources": [
+        {
+          "provider": "frankfurter",
+          "status": "ok",
+          "http": 200,
+          "error": null,
+          "fetched": "2026-12-12T16:16:48.861865Z",
+          "first_id": "frankfurter:EUR:USD:2024-01-02"
+        }
+      ]
+    },
+    {
+      "name": "pergamon-hiring",
+      "exit": 0,
+      "status": "complete",
+      "records": 3,
+      "sources": [
+        {
+          "provider": "greenhouse",
+          "status": "ok",
+          "http": 200,
+          "error": null,
+          "fetched": "2026-12-12T16:16:49.248632Z",
+          "first_id": "greenhouse:8332467"
+        }
+      ]
+    },
+    {
+      "name": "pergamon-local-business",
+      "exit": 0,
+      "status": "complete",
+      "records": 3,
+      "sources": [
+        {
+          "provider": "business-licenses",
+          "status": "ok",
+          "http": 200,
+          "error": null,
+          "fetched": "2026-12-12T16:16:49.788624Z",
+          "first_id": "business-licenses:chicago:2398560"
+        }
+      ]
+    },
+    {
+      "name": "pergamon-local-weather",
+      "exit": 0,
+      "status": "complete",
+      "records": 1,
+      "sources": [
+        {
+          "provider": "zippopotam",
+          "status": "ok",
+          "http": 200,
+          "error": null,
+          "fetched": "2026-12-12T16:16:50.119661Z",
+          "first_id": "zippopotam:US:90210"
+        }
+      ]
+    },
+    {
+      "name": "pergamon-news",
+      "exit": 0,
+      "status": "complete",
+      "records": 3,
+      "sources": [
+        {
+          "provider": "public-news",
+          "status": "ok",
+          "http": 200,
+          "error": null,
+          "fetched": "2026-12-12T16:16:50.451337Z",
+          "first_id": "public-news:federalreserve:https://www.federalreserve.gov/newsevents/pressreleases/enforcement20261211a.htm"
+        }
+      ]
+    },
+    {
+      "name": "pergamon-nonprofit",
+      "exit": 0,
+      "status": "complete",
+      "records": 1,
+      "sources": [
+        {
+          "provider": "propublica-nonprofits",
+          "status": "ok",
+          "http": 200,
+          "error": null,
+          "fetched": "2026-12-12T16:16:50.912405Z",
+          "first_id": "propublica-nonprofits:131684331"
+        }
+      ]
+    },
+    {
+      "name": "pergamon-open-data",
+      "exit": 0,
+      "status": "complete",
+      "records": 3,
+      "sources": [
+        {
+          "provider": "portal-data-cityofnewyork-us",
+          "status": "ok",
+          "http": 200,
+          "error": null,
+          "fetched": "2026-12-12T16:16:51.694946Z",
+          "first_id": "portal-data-cityofnewyork-us:693u-uax6"
+        }
+      ]
+    },
+    {
+      "name": "pergamon-paper",
+      "exit": 0,
+      "status": "complete",
+      "records": 2,
+      "sources": [
+        {
+          "provider": "crossref",
+          "status": "ok",
+          "http": 200,
+          "error": null,
+          "fetched": "2026-12-12T16:16:52.068455Z",
+          "first_id": "crossref:10.1038/nature12373"
+        },
+        {
+          "provider": "pubmed",
+          "status": "ok",
+          "http": 200,
+          "error": null,
+          "fetched": "2026-12-12T16:16:52.345525Z",
+          "first_id": "pubmed:23903748"
+        }
+      ]
+    },
+    {
+      "name": "pergamon-procurement",
+      "exit": 0,
+      "status": "complete",
+      "records": 6,
+      "sources": [
+        {
+          "provider": "contracts-finder",
+          "status": "ok",
+          "http": 200,
+          "error": null,
+          "fetched": "2026-12-12T16:16:55.856256Z",
+          "first_id": "contracts-finder:5e231c83-8b41-4391-a4f0-dc0295d92d0c"
+        },
+        {
+          "provider": "ted",
+          "status": "ok",
+          "http": 200,
+          "error": null,
+          "fetched": "2026-12-12T16:16:53.095928Z",
+          "first_id": "ted:434980-2016"
+        },
+        {
+          "provider": "worldbank-procurement",
+          "status": "ok",
+          "http": 200,
+          "error": null,
+          "fetched": "2026-12-12T16:16:52.790798Z",
+          "first_id": "worldbank-procurement:OP00487075"
+        }
+      ]
+    },
+    {
+      "name": "pergamon-public-spending",
+      "exit": 0,
+      "status": "complete",
+      "records": 3,
+      "sources": [
+        {
+          "provider": "usaspending",
+          "status": "ok",
+          "http": 200,
+          "error": null,
+          "fetched": "2026-12-12T16:16:56.615023Z",
+          "first_id": "usaspending:NNG07HW20C"
+        }
+      ]
+    }
+  ]
+}

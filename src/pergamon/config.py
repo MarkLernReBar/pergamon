@@ -16,7 +16,7 @@ class Settings(BaseSettings):
 
     env: Literal["development", "production"] = "development"
     log_level: str = "INFO"
-    user_agent: str = "Pergamon/0.2"
+    user_agent: str = "Pergamon/0.3"
     contact_email: str | None = None
 
     request_timeout_seconds: float = Field(default=20.0, gt=0, le=120)
@@ -62,6 +62,12 @@ class Settings(BaseSettings):
     )
 
     enable_docs: bool = True
+
+    def timeout_for(self, provider: str) -> float:
+        # Some exact Europe PMC lookups take over 25s. An operator-set timeout wins.
+        if provider == "europepmc" and "request_timeout_seconds" not in self.model_fields_set:
+            return 35.0
+        return self.request_timeout_seconds
 
     @property
     def user_agent_header(self) -> str:

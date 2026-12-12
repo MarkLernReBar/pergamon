@@ -129,7 +129,14 @@
     check(byId("setup").textContent.includes("research papers"), "Missing CLI example");
     clients[2].click();
     check(byId("setup").textContent.endsWith(" serve"), "Missing HTTP server command");
-    byId("connect").close();
+    clients[3].click();
+    check(byId("setup").textContent === "npx skills add MarkLernReBar/pergamon" &&
+      byId("guide").href.endsWith("docs/skills.md"), "Skill installation drift");
+    page.width = 320;
+    await new Promise(resolve => win.requestAnimationFrame(resolve));
+    const dialog = byId("connect");
+    check(dialog.scrollWidth <= dialog.clientWidth, "Skills dialog overflow");
+    dialog.close();
     for (const width of [320, 855]) {
       page.width = width;
       await new Promise(resolve => win.requestAnimationFrame(resolve));

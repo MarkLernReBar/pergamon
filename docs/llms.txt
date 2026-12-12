@@ -4,6 +4,8 @@
 
 ## Use the gateway
 
+- [Skills](https://raw.githubusercontent.com/MarkLernReBar/pergamon/main/docs/skills.md) — choose a workflow via `pergamon://skills` or `pergamon skills`. Read one guide before querying.
+- [Verification](https://raw.githubusercontent.com/MarkLernReBar/pergamon/main/docs/reliability.md) — task outcomes, known failures and tests to reproduce them.
 - [Quick start](https://github.com/MarkLernReBar/pergamon#get-your-first-record) — install with Git and uv.
 - [MCP](https://raw.githubusercontent.com/MarkLernReBar/pergamon/main/docs/mcp.md) — start the stdio server from the checkout with `uv run --frozen pergamon mcp --compact`.
 - [Task directory](https://marklernrebar.github.io/pergamon/assets/tasks.json) — task names and matching provider IDs. Use the operation directory to check inputs before calling a provider.

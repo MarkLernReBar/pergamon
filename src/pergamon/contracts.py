@@ -6,6 +6,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, JsonValue
 
 from pergamon.catalog import CatalogEntry
+from pergamon.errors import PergamonError
 from pergamon.primitives import Primitive
 
 
@@ -112,6 +113,19 @@ class ErrorDetail(BaseModel):
     retryable: bool = False
     upstream_status: int | None = None
     details: JsonValue | None = None
+    retry_after_seconds: int | None = Field(default=None, ge=0)
+
+    @classmethod
+    def from_exception(cls, error: PergamonError) -> ErrorDetail:
+        wait = error.headers.get("Retry-After")
+        return cls(
+            code=error.code,
+            message=error.message,
+            retryable=error.retryable,
+            upstream_status=error.upstream_status,
+            details=error.details,
+            retry_after_seconds=int(wait) if wait and wait.isdecimal() else None,
+        )
 
 
 class BatchExecuteRequest(BaseModel):

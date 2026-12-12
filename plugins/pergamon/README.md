@@ -9,6 +9,7 @@ Use `plan` for an identifier or a public task. The server also exposes the `perg
 
 ## Contents
 
+- `skills/` includes the [16 workflow guides](../../docs/skills.md) also served at `pergamon://skills`.
 - `.mcp.json` — declares the `pergamon` MCP stdio server as
   `${CLAUDE_PLUGIN_ROOT}/scripts/pergamon-mcp`, so the server is resolved from the plugin directory
   rather than from the directory the client happens to be in.

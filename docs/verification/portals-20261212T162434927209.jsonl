@@ -1,0 +1,4 @@
+{"provider": "portal-data-fid-move-de", "capability": "datasets.search", "options": {"limit": 2}, "fetched_at": "2026-12-12T16:24:36.072681+00:00", "http": 200, "records": 2, "url": "https://data.fid-move.de/api/3/action/package_search?rows=2&start=0&q=", "first_id_sha256": "3aad71f6cb8598cd420bb46ec0b0960189bcbfdfb6b3633359ce0d7c70b5120a"}
+{"provider": "portal-dani-kolrada-gov-ua", "capability": "datasets.search", "options": {"limit": 2}, "failure": "LiveFailure portal-dani-kolrada-gov-ua/datasets.search: HTTP 502 {'code': 'upstream_error', 'message': 'portal-dani-kolrada-gov-ua returned HTTP 502', 'retryable': True, 'upstream_status': 502, 'details': None, 'retry_after_seconds': 60}"}
+{"provider": "portal-datasets-up-edu-pe", "capability": "datasets.search", "options": {"limit": 2}, "failure": "TimeoutError "}
+{"provider": "portal-data-brin-go-id", "capability": "datasets.search", "options": {"limit": 2}, "failure": "TimeoutError "}

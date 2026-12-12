@@ -82,7 +82,7 @@ def build_adapters(settings: Settings, http: HttpGateway) -> list[SourceAdapter]
         DataCiteAdapter(http),
         ClinicalTrialsAdapter(http),
         CrossrefAdapter(http),
-        EuropePMCAdapter(http),
+        EuropePMCAdapter(http, timeout_seconds=settings.timeout_for("europepmc")),
         FederalRegisterAdapter(http),
         FeedAdapter(settings, http),
         GBIFAdapter(http),

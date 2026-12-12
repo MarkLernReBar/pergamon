@@ -7,7 +7,7 @@
 
 **Pergamon is a self-hosted, open-source gateway to public data for AI agents.** Give your agent five tools to find a source, check a request, read records and follow the evidence. Run the same queries from a terminal or over HTTP.
 
-**[Browse by task ↗](https://marklernrebar.github.io/pergamon/#tasks)** &nbsp; · &nbsp; [All 1,431 providers](https://marklernrebar.github.io/pergamon/#sources) &nbsp; · &nbsp; [Quick start](#get-your-first-record) &nbsp; · &nbsp; [Connect an agent](#connect-an-agent) &nbsp; · &nbsp; [API reference](docs/reference.md) &nbsp; · &nbsp; [Contribute](CONTRIBUTING.md)
+**[Browse by task ↗](https://marklernrebar.github.io/pergamon/#tasks)** &nbsp; · &nbsp; [All 1,431 providers](https://marklernrebar.github.io/pergamon/#sources) &nbsp; · &nbsp; [Quick start](#get-your-first-record) &nbsp; · &nbsp; [Connect an agent](#connect-an-agent) &nbsp; · &nbsp; [16 agent skills](docs/skills.md) &nbsp; · &nbsp; [API reference](docs/reference.md) &nbsp; · &nbsp; [Contribute](CONTRIBUTING.md)
 
 ## Get your first record
 
@@ -55,6 +55,14 @@ Agents can reuse a returned `detail`, `related` or `next_call` without guessing 
 
 ## Connect an agent
 
+Give your agent a [task-specific skill](docs/skills.md) for company verification, hiring, public spending, research papers, weather and more. With Node.js and Git installed, choose the guides you want.
+
+```sh
+npx skills add MarkLernReBar/pergamon
+```
+
+Skills guide the research. Connect the MCP server or install the CLI to fetch records. The CLI includes all 16 guides offline. Run `uv run --frozen pergamon skills pergamon-company` in a checkout to read one.
+
 Open the checkout in a client that supports project [`.mcp.json`](.mcp.json) and enable Pergamon. For another working directory, use the [MCP setup guide](docs/mcp.md). Try this prompt.
 
 > Find the Ford Foundation by EIN 13-1684331. Show the planned source, read the record and cite its URL. Keep any conflicting identifiers visible.
@@ -81,7 +89,9 @@ The [registry](docs/providers.md) contains **1,431 providers and 1,865 operation
 uv run --frozen pergamon plan 'alternative to Apollo' --inputs '{"query":"Microsoft Corporation","limit":3}'
 ```
 
-The December 12 expansion verified **1,665 new operations** against live upstreams. Across the [previous full run](docs/live-verification.md), [elevation check](docs/expanded-workflows.json), [park checks](docs/parks-checks.json) and [new sources](docs/free-sources.md), 1,863 of 1,865 operations have returned live records. CourtListener and OpenStates still need credentials. Public endpoints and quotas can change. The [research inventory](research/README.md) is tracked separately.
+The December 12 expansion verified **1,665 new operations** against live upstreams. Across the [previous full run](docs/live-verification.md), [elevation check](docs/expanded-workflows.json), [park checks](docs/parks-checks.json) and [new sources](docs/free-sources.md), 1,862 operations have returned external records and one lists locally configured feeds. CourtListener and OpenStates still need credentials. Public endpoints and quotas can change. The [research inventory](research/README.md) is tracked separately.
+
+[Read the reliability report](docs/reliability.md) for the repeat publisher checks, intermittent failures, real MCP answers and sustained cache load. The [skill examples](docs/skill-checks.json) cover 14 different workflows.
 
 [Previous expansion](docs/source-expansion.json) · [Discovery evaluation](docs/discovery-evaluation.json) · [Cache benchmarks](docs/benchmarks.md) · [Configuration](docs/reference.md#configuration) · [Agent index](docs/llms.txt)
 

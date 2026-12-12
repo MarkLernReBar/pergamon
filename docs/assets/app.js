@@ -194,6 +194,11 @@ const github = "https://github.com/MarkLernReBar/pergamon";
 const docs = github + "/blob/main/docs/";
 const launch = ["--from", "git+" + github, "pergamon"];
 const connection = {
+  Skills: {
+    command: "npx skills add MarkLernReBar/pergamon",
+    text: "Use Node.js to choose from 16 skills. Connect the MCP server or run the CLI for live data. Try asking your agent to verify a company’s legal name and registry ID.",
+    guide: "skills.md",
+  },
   MCP: {
     command: JSON.stringify(
       {

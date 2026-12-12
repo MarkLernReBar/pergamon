@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import re
+from datetime import datetime
+from email.utils import parsedate_to_datetime
 from typing import cast
 from urllib.parse import urlsplit
 from xml.etree.ElementTree import Element, ParseError
@@ -13,9 +15,9 @@ from pergamon.config import Settings
 from pergamon.contracts import AdapterResult, CapabilityDescriptor, Page, ProviderDescriptor
 from pergamon.errors import InvalidOptions, ResourceNotFound, UpstreamError
 from pergamon.http import HttpGateway, ensure_allowed_url, ensure_success
-from pergamon.primitive_utils import as_dict
+from pergamon.primitive_utils import as_dict, parse_datetime
 from pergamon.primitive_utils import as_list as optional_list
-from pergamon.primitives import Dataset, Document, Entity, Place
+from pergamon.primitives import Dataset, Distribution, Document, Entity, Place
 from pergamon.providers.base import EmptyOptions, SourceAdapter
 from pergamon.providers.utils import as_list, as_object
 
@@ -252,6 +254,16 @@ class ArcGISAdapter(SourceAdapter):
         )
 
 
+def feed_timestamp(value: str) -> datetime | None:
+    """Parse RFC 2822 or ISO feed dates, returning ``None`` when unparseable."""
+    if not value:
+        return None
+    try:
+        return parsedate_to_datetime(value)
+    except (TypeError, ValueError, OverflowError):
+        return parse_datetime(value)
+
+
 class FeedAdapter(SourceAdapter):
     provider_id = "feeds"
 
@@ -261,7 +273,7 @@ class FeedAdapter(SourceAdapter):
         super().__init__()
 
     def primitive_capabilities(self) -> set[str]:
-        return {"feed.read"}
+        return {"feeds.list", "feed.read"}
 
     def configured_options(self) -> dict[str, list[str]]:
         return {"feed": sorted(self._settings.feed_sites)}
@@ -292,14 +304,14 @@ class FeedAdapter(SourceAdapter):
         self, capability_id: str, options: BaseModel, *, request_id: str
     ) -> AdapterResult:
         if capability_id == "feeds.list":
+            feeds = [
+                {"alias": alias, "url": url}
+                for alias, url in sorted(self._settings.feed_sites.items())
+            ]
             return AdapterResult(
-                data={
-                    "feeds": [
-                        {"alias": alias, "url": url}
-                        for alias, url in sorted(self._settings.feed_sites.items())
-                    ]
-                },
+                data={"feeds": feeds},
                 source_urls=[],
+                primitives=[self._dataset(feed) for feed in feeds],
                 attribution="Feed publisher",
             )
         if capability_id != "feed.read":
@@ -323,6 +335,22 @@ class FeedAdapter(SourceAdapter):
             attribution=f"Feed: {feed.feed}",
         )
 
+    @staticmethod
+    def _dataset(feed: dict[str, str]) -> Dataset:
+        alias = feed["alias"]
+        url = feed["url"]
+        return Dataset(
+            id=f"feeds:{alias}",
+            provider="feeds",
+            title=alias,
+            name=alias,
+            description="Configured RSS or Atom feed. Follow detail to read the latest entries.",
+            url=url,
+            distributions=[Distribution(url=url, title=alias)],
+            identifiers={"alias": alias},
+            attributes=dict(feed),
+        )
+
     def _parse(self, content: bytes, feed: str) -> list[dict[str, JsonValue]]:
         try:
             root = SafeElementTree.fromstring(content)
@@ -343,7 +371,8 @@ class FeedAdapter(SourceAdapter):
                         "title": self._child_text(item, "title") or "Untitled",
                         "url": self._child_text(item, "link"),
                         "summary": self._child_text(item, "description"),
-                        "published_at": self._child_text(item, "pubDate"),
+                        "published_at": self._child_text(item, "pubDate")
+                        or self._child_text(item, "date"),
                         "author": self._child_text(item, "author"),
                     }
                 )
@@ -390,7 +419,7 @@ class FeedAdapter(SourceAdapter):
             url=str(entry.get("url")) if entry.get("url") else None,
             document_type="feed_entry",
             authors=[str(entry["author"])] if entry.get("author") else [],
-            published_at=None,
+            published_at=feed_timestamp(str(entry.get("published_at") or "")),
             attributes=entry,
         )
 
@@ -404,7 +433,7 @@ class OAIAdapter(SourceAdapter):
         super().__init__()
 
     def primitive_capabilities(self) -> set[str]:
-        return {"records.list", "records.get"}
+        return {"repository.identify", "records.list", "records.get"}
 
     def configured_options(self) -> dict[str, list[str]]:
         return {"site": sorted(self._settings.oai_sites)}
@@ -481,7 +510,29 @@ class OAIAdapter(SourceAdapter):
         return AdapterResult(
             data={"repository": data},
             source_urls=[url],
+            primitives=[self._repository(options.site, data, url)],
             attribution=f"OAI-PMH site: {options.site}",
+        )
+
+    @staticmethod
+    def _repository(site: str, data: dict[str, JsonValue], request_url: str) -> Dataset:
+        name_value = data.get("repositoryName")
+        if not isinstance(name_value, str) or not name_value.strip():
+            raise UpstreamError("OAI Identify returned no repository name")
+        name = name_value.strip()
+        base_value = data.get("baseURL")
+        base_url = base_value if isinstance(base_value, str) and base_value.strip() else request_url
+        description_value = data.get("description")
+        description = description_value if isinstance(description_value, str) else None
+        return Dataset(
+            id=f"oai:{site}",
+            provider="oai",
+            title=name,
+            name=name,
+            description=description,
+            url=base_url,
+            identifiers={"site": site},
+            attributes=dict(data),
         )
 
     async def _list(self, options: OAIRecordsOptions) -> AdapterResult:

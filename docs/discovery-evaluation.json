@@ -242,7 +242,7 @@
       "results": [
         "github/repos.get",
         "github/users.get",
-        "oai/repository.identify"
+        "dockerhub/repositories.search"
       ],
       "rank": 1
     },
@@ -552,7 +552,7 @@
       "results": [
         "openlibrary/books.search",
         "openlibrary/works.get",
-        "loc/items.search"
+        "gutendex/books.search"
       ],
       "rank": 1
     },
@@ -566,7 +566,7 @@
       "results": [
         "internetarchive/items.search",
         "internetarchive/items.get",
-        "hal/publications.get"
+        "openverse/audio.search"
       ],
       "rank": 1
     },
@@ -644,7 +644,9 @@
       "baseline": null,
       "baseline_tested": false,
       "results": [
-        "usgs-water/sites.nearby"
+        "usgs-water/sites.nearby",
+        "usgs-water/readings.latest",
+        "noaa-coops/water_level.observations"
       ],
       "rank": 1
     },

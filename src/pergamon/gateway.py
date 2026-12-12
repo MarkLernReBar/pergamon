@@ -46,10 +46,8 @@ class Gateway:
         self._singleflight = SingleFlight()
 
     async def execute(self, request: ExecuteRequest, *, request_id: str) -> ExecuteResponse:
-        adapter, capability = self._registry.capability(request.provider, request.capability)
-        adapter.check_configuration()
         try:
-            options = capability.input_model.model_validate(request.options)
+            adapter, options = self._registry.validate(request)
         except ValidationError as exc:
             raise InvalidOptions(
                 "Invalid capability options",
@@ -71,8 +69,11 @@ class Gateway:
             cached = await self._cache.get(cache_key)
             if cached is not None:
                 response = ExecuteResponse.model_validate(cached)
-                response.provenance.cache_hit = True
-                return response
+                age = (datetime.now(UTC) - response.provenance.fetched_at).total_seconds()
+                # Other callers may have populated this key with a longer lifetime.
+                if request.cache_ttl_seconds is None or 0 <= age < ttl:
+                    response.provenance.cache_hit = True
+                    return response
 
         result: AdapterResult = await adapter.execute(
             request.capability,
@@ -147,13 +148,7 @@ class Gateway:
                     return BatchItem(
                         index=index,
                         success=False,
-                        error=ErrorDetail(
-                            code=exc.code,
-                            message=exc.message,
-                            retryable=exc.retryable,
-                            upstream_status=exc.upstream_status,
-                            details=exc.details,
-                        ),
+                        error=ErrorDetail.from_exception(exc),
                     )
 
         items = await asyncio.gather(
@@ -189,7 +184,7 @@ class Gateway:
     @staticmethod
     def _cache_key(provider: str, capability: str, options: object) -> str:
         payload = json.dumps(
-            {"version": 3, "provider": provider, "capability": capability, "options": options},
+            {"version": 4, "provider": provider, "capability": capability, "options": options},
             sort_keys=True,
             separators=(",", ":"),
             default=str,

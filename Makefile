@@ -20,6 +20,7 @@ serve:
 catalog:
 	uv run python scripts/export_catalog.py
 	uv run python scripts/export_explorer.py
+	uv run python scripts/export_skills.py
 
 live-verify:
 	uv run python scripts/live_verify.py

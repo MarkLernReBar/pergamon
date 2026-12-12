@@ -36,6 +36,7 @@ class Candidate(BaseModel):
     required: list[str] = Field(default_factory=list)
     accepted: list[str] = Field(default_factory=list)
     problems: list[str] = Field(default_factory=list)
+    input_schema: dict[str, JsonValue] | None = None
 
 
 class TaskPlan(BaseModel):
@@ -97,6 +98,20 @@ def _reference(task: str) -> list[RecordCall]:
             if field == "ein":
                 value = value.replace("-", "")
             return [RecordCall(provider=provider, capability=cap, options={field: value})]
+    if artwork := re.fullmatch(
+        r"(?:(?:artic|art institute of chicago)\s*:?\s*(?:artwork\s*)?"
+        r"(?:(?:object|id|number)\s*)?#?|https://www\.artic\.edu/artworks/)"
+        r"(\d{1,10})(?:/[a-zA-Z0-9-]*)?",
+        task,
+        re.I | re.ASCII,
+    ):
+        return [
+            RecordCall(
+                provider="artic",
+                capability="artworks.get",
+                options={"artwork_id": int(artwork[1])},
+            )
+        ]
     if repo := re.fullmatch(r"https://github\.com/([\w-]+)/([\w.-]+)/?", task, re.ASCII | re.I):
         if repo[2] not in {".", ".."}:
             return [
@@ -124,7 +139,7 @@ def _reference(task: str) -> list[RecordCall]:
 
 
 def _check(registry: ProviderRegistry, call: RecordCall) -> Candidate:
-    _, cap = registry.capability(call.provider, call.capability)
+    adapter, cap = registry.capability(call.provider, call.capability)
     candidate = Candidate(
         provider=call.provider, capability=call.capability, summary=cap.summary, status="ready"
     )
@@ -146,6 +161,7 @@ def _check(registry: ProviderRegistry, call: RecordCall) -> Candidate:
         candidate.problems.append(f"{exc.message}: {exc.details}")
     if candidate.status != "ready":
         candidate.accepted = sorted(cap.input_model.model_fields)
+        candidate.input_schema = registry.input_schema(adapter, cap)
     return candidate
 
 
@@ -177,14 +193,10 @@ def prepare(registry: ProviderRegistry, request: PlanRequest) -> TaskPlan:
         limit = request.candidates
         if request.inputs and ":" not in task:
             limit = sum(len(a.descriptor.capabilities) for a in registry.all())
-        matches = registry.search_capabilities(task, limit=limit)
-        exact = [
-            m
-            for m in matches
-            if task.lower() in {f"{m.provider}:{m.capability}", f"{m.provider}.{m.capability}"}
-        ]
+        matches = registry.rank_capabilities(task, limit=limit)
+        exact = [m for m in matches if task.lower() in {f"{m[0]}:{m[1]}", f"{m[0]}.{m[1]}"}]
         proposed = [
-            RecordCall(provider=m.provider, capability=m.capability, options=request.inputs)
+            RecordCall(provider=m[0], capability=m[1], options=request.inputs)
             for m in (exact if ":" in task else exact or matches)
         ]
         if request.inputs and not exact:

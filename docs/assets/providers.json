@@ -12438,6 +12438,7 @@
           "query"
         ],
         "optional": [
+          "result_type",
           "limit",
           "cursor"
         ],

@@ -1,11 +1,11 @@
 ---
 name: pergamon-provider-builder
-description: Use when adding a new data provider to Pergamon — qualifying a public source, writing the contract-first Pydantic input model and SourceAdapter, registering it in the factory, testing against MockTransport, running one live smoke test, regenerating the catalog, and handling upstream licensing. Works from the research catalog or any public source.
+description: Use when adding a new data provider to Pergamon — qualifying a public source, writing the contract-first Pydantic input model and SourceAdapter, registering it in the factory, testing against MockTransport, checking real records and follow-ups, regenerating the catalog, and handling upstream licensing. Works from the research catalog or any public source.
 ---
 
 # Building a Pergamon provider
 
-Follow the seven steps in order. Each step produces a concrete artifact; the full canonical text
+Follow the eight steps in order. Each step produces a concrete artifact; the full canonical text
 is `docs/adding-a-provider.md` in the repo — this skill is the operational path through it.
 
 ## 1. Qualify the source
@@ -15,7 +15,7 @@ A provider belongs only if it is a public/keyless source or a legitimate free cr
 - Reject: paid APIs, CAPTCHA gates, paywalled-only routes, login-required anti-bot pages, and
   anything requiring proxy rotation or browser impersonation.
 - Record the upstream terms and license before writing code. "Public" is not a license.
-- If the candidate comes from `research/data/provider_endpoint_plan.json`, respect its `access`
+- If the planned candidate comes from `research/data/provider_endpoint_plan.json`, respect its `access`
   field: `skip_paid` and `skip_non_data` entries are out. `include_free_or_public` and
   `include_free_registration` are the only candidates, and `include_free_registration` still
   needs a legitimate free credential path.
@@ -91,17 +91,19 @@ options)` helper — same model the gateway uses. Follow an existing file's shap
 the thematic file (`scholarly.py`, `government.py`, `jobs.py`, `cms.py`, `opendata.py`,
 `lifescience.py`, `registries.py`) unless the provider merits its own module.
 
-## 7. One live smoke test
+## 7. Verify the answer with real records
 
-Run a single bounded request through `POST /v1/scrape` (or `uv run pergamon call provider
-capability --options '{...}'`). Confirm the response envelope and provenance shape. Record the
-result in the commit or PR. Do not turn a flaky public endpoint into a retry loop; one pass is
-the verification.
+Give each operation a live case in `scripts/live_verify.py` or its registered case group.
+Check at least one specific published field and identifier against the source, alongside
+the URL and attribution. Compare the result of `POST /v1/scrape` with `/v1/records`.
+Exercise a second page or a returned detail where supported. Verify an honest absence
+separately. Keep a dated receipt and report blocked or failed calls. Respect Retry-After.
 
 ## 8. Regenerate the catalog and commit
 
 ```bash
 uv run python scripts/export_catalog.py
+uv run python scripts/export_explorer.py
 ```
 
 This rewrites `docs/providers.md` and `docs/openapi.json` from the live registry. Commit both

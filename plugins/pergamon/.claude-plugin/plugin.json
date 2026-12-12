@@ -1,7 +1,7 @@
 {
   "name": "pergamon",
   "description": "Pergamon self-hosted public/open data gateway: MCP server, provider catalog, and capability execution commands for Claude and Cursor.",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "author": {
     "name": "RebarHQ"
   },

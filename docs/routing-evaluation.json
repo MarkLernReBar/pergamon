@@ -74,9 +74,7 @@
           "brasilapi/companies.get"
         ],
         "results": [
-          "brasilapi/companies.get",
-          "brreg-enhetsregisteret/companies.search",
-          "brreg-enhetsregisteret/companies.get"
+          "brasilapi/companies.get"
         ],
         "rank": 1,
         "correct": true
@@ -876,7 +874,7 @@
         "results": [
           "jobicy/jobs.search",
           "remoteok/jobs.search",
-          "pinpoint/jobs.list"
+          "employer-pages/jobs.list"
         ],
         "rank": 2,
         "correct": true

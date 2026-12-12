@@ -7,7 +7,7 @@
 
 **Pergamon is a self-hosted, open-source gateway to public data for AI agents.** Give your agent five tools to find a source, check a request, read records and follow the evidence. Run the same queries from a terminal or over HTTP.
 
-**[Browse by task ↗](https://marklernrebar.github.io/pergamon/#tasks)** &nbsp; · &nbsp; [All 1,431 providers](https://marklernrebar.github.io/pergamon/#sources) &nbsp; · &nbsp; [Quick start](#get-your-first-record) &nbsp; · &nbsp; [Connect an agent](#connect-an-agent) &nbsp; · &nbsp; [16 agent skills](docs/skills.md) &nbsp; · &nbsp; [API reference](docs/reference.md) &nbsp; · &nbsp; [Contribute](CONTRIBUTING.md)
+**[Browse by task ↗](https://marklernrebar.github.io/pergamon/#tasks)** &nbsp; · &nbsp; [All 1,432 providers](https://marklernrebar.github.io/pergamon/#sources) &nbsp; · &nbsp; [Quick start](#get-your-first-record) &nbsp; · &nbsp; [Connect an agent](#connect-an-agent) &nbsp; · &nbsp; [16 agent skills](docs/skills.md) &nbsp; · &nbsp; [API reference](docs/reference.md) &nbsp; · &nbsp; [Contribute](CONTRIBUTING.md)
 
 ## Get your first record
 
@@ -81,7 +81,7 @@ Run Pergamon on your own infrastructure without signing up, buying credits or pr
 
 ## Coverage and verification
 
-The [registry](docs/providers.md) contains **1,431 providers and 1,865 operations**. That includes **164 specialist providers** and **1,267 public data catalogs**. Every catalog offers dataset search. **331** also support direct row queries.
+The [registry](docs/providers.md) contains **1,432 providers and 1,866 operations**. That includes **165 specialist providers** and **1,267 public data catalogs**. Every catalog offers dataset search. **331** also support direct row queries.
 
 [Find a free alternative](https://marklernrebar.github.io/pergamon/#alternatives) to a service you know. See the exact request, what it can establish and where coverage stops. [Read the examples and live checks](docs/free-sources.md).
 

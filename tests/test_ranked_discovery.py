@@ -420,7 +420,7 @@ def test_punctuation_and_whitespace_are_ignored(registry: ProviderRegistry) -> N
 
 def test_empty_query_lists_every_provider_in_name_order(registry: ProviderRegistry) -> None:
     everything = registry.search("", limit=2000)
-    assert len(everything) == 1431
+    assert len(everything) == 1432
     assert {summary.id for summary in everything} == {
         adapter.provider_id for adapter in registry.all()
     }
@@ -439,7 +439,7 @@ def test_empty_capability_query_lists_capabilities_in_registry_order(
         for capability in adapter.descriptor.capabilities
     ]
     assert [(match.provider, match.capability) for match in listed] == expected
-    assert len(listed) == 1865
+    assert len(listed) == 1866
     assert [
         (match.provider, match.capability) for match in registry.search_capabilities("", limit=3)
     ] == expected[:3]

@@ -50,7 +50,7 @@ GROUPS = {
     "Government": "brazil-camara canada-openparliament eu-parliament ireland-oireachtas scotland-parliament uk-parliament cpsc nhtsa "
     "courtlistener federalregister openstates regulations usaspending "
     "contracts-finder ted worldbank-procurement",
-    "Jobs": "ashby bamboohr breezy greenhouse jobicy lever pinpoint remoteok smartrecruiters "
+    "Jobs": "employer-pages ashby bamboohr breezy greenhouse jobicy lever pinpoint remoteok smartrecruiters "
     "workable workday",
     "Research": "biorxiv nih-reporter openaire opencitations osf osti plos "
     "arxiv crossref datacite doaj europepmc hal harvarddataverse nasa-ntrs "

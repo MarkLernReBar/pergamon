@@ -47,6 +47,7 @@ Generated from the live provider registry. Do not edit by hand.
 | **Disposable Email Domains** (`disposable-domains`) | `domains.check` | CC0 — Disposable Email Domains contributors |
 | **DOAJ** (`doaj`) | `articles.search`, `articles.get` | Article metadata CC0 1.0; DOAJ site content CC BY-SA 4.0 — Directory of Open Access Journals |
 | **Docker Hub** (`dockerhub`) | `repositories.search`, `tags.list` | Docker Hub terms; image licenses vary — Docker Hub |
+| **Employer careers pages** (`employer-pages`) | `jobs.list` | Employer website terms. Link to the original posting. — Employer careers page |
 | **endoflife.date** (`endoflife`) | `products.get` | endoflife.date data and API terms — endoflife.date |
 | **NASA EONET** (`eonet`) | `events.list`, `categories.list` | NASA Earth Observatory public data; NASA data are not copyrighted — NASA Earth Observatory Natural Event Tracker |
 | **European Parliament (MEPs)** (`eu-parliament`) | `meps.search` | CC BY 4.0 — © European Union (European Parliament open data portal) |

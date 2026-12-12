@@ -23,6 +23,7 @@ from pergamon.providers import (
     transit_sources,
 )
 from pergamon.providers.base import SourceAdapter
+from pergamon.providers.careers import CareerPages
 from pergamon.providers.cms import WikidataAdapter, WikipediaAdapter, WordPressAdapter
 from pergamon.providers.crossref import CrossrefAdapter
 from pergamon.providers.families import ArcGISAdapter, FeedAdapter, OAIAdapter
@@ -77,6 +78,7 @@ def build_adapters(settings: Settings, http: HttpGateway) -> list[SourceAdapter]
         AshbyAdapter(http),
         BambooHRAdapter(http),
         BreezyAdapter(http),
+        CareerPages(http),
         ChEMBLAdapter(http),
         CKANAdapter(settings, http),
         DataCiteAdapter(http),

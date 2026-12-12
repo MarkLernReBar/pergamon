@@ -12174,6 +12174,27 @@
     ]
   },
   {
+    "id": "employer-pages",
+    "name": "Employer careers pages",
+    "category": "Jobs",
+    "website": "https://www.myguyhvac.com/employment/",
+    "license": "Employer website terms. Link to the original posting.",
+    "credit": "Employer careers page",
+    "operations": [
+      {
+        "id": "jobs.list",
+        "summary": "Read publicly listed job titles and original application links by employer alias.",
+        "required": [
+          "employer"
+        ],
+        "optional": [],
+        "example": {
+          "employer": "my-guy-hvac"
+        }
+      }
+    ]
+  },
+  {
     "id": "portal-datainsights-encinitasca-gov",
     "name": "Encinitas Data & Insights",
     "category": "Web & data",

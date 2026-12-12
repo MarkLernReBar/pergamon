@@ -1,0 +1,58 @@
+import httpx
+import pytest
+from pydantic import ValidationError
+
+from pergamon.errors import UpstreamError
+from pergamon.http import HttpGateway
+from pergamon.providers.careers import CareerOptions, CareerPages
+
+HEAD = "<title>My Guy HVAC, Inc., Chicago IL 60646</title>6134 N Milwaukee Ave"
+OPEN = "<p>Currently open positions</p><h3>Senior Installer</h3>"
+LINK = '<a href="/employment/application/?p=Senior+Installer">Apply</a>'
+
+
+async def capture(settings, html):
+    calls = []
+
+    def fetch(request):
+        calls.append(str(request.url))
+        return httpx.Response(200, text=html)
+
+    gateway = HttpGateway(settings, transport=httpx.MockTransport(fetch), resolve_dns=False)
+    try:
+        result = await CareerPages(gateway).execute(
+            "jobs.list", CareerOptions(employer="my-guy-hvac"), request_id="test"
+        )
+        assert calls == ["https://www.myguyhvac.com/employment/"]
+        return result
+    finally:
+        await gateway.close()
+
+
+async def test_only_employer_published_job_metadata(settings):
+    result = await capture(settings, HEAD + OPEN + LINK + LINK)
+    (job,) = result.primitives
+    assert job.title == "Senior Installer" and job.posted_at is None
+    assert job.url.endswith("application/?p=Senior+Installer")
+    assert job.organization == result.attribution
+    assert (await capture(settings, HEAD + "No current openings")).primitives == []
+
+
+@pytest.mark.parametrize(
+    "html",
+    [
+        HEAD + OPEN + LINK.replace('href="/', 'href="https://unrelated.invalid/'),
+        HEAD + OPEN + LINK.replace("Senior+Installer", "Different"),
+        HEAD + OPEN + "No current openings" + LINK,
+        HEAD + "Invalid response",
+        OPEN + LINK,
+    ],
+)
+async def test_layout_drift_or_wrong_identity_is_not_an_empty_board(settings, html):
+    with pytest.raises(UpstreamError):
+        await capture(settings, html)
+
+
+def test_no_user_controlled_origin():
+    with pytest.raises(ValidationError):
+        CareerOptions(employer="https://unrelated.invalid/")

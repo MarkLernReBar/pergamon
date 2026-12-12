@@ -1,7 +1,7 @@
 [
   {"id":"filings","title":"Read company filings","terms":"company corporate financial statements annual reports SEC 10-K 10-Q ticker CIK","providers":["sec"],"operation":"filings.search"},
   {"id":"papers","title":"Find research papers","terms":"academic journals scientific scholarly articles citations DOI PMID","providers":["crossref","pubmed","openalex","arxiv","europepmc","doaj","hal","nasa-ntrs"]},
-  {"id":"openings","title":"Explore job openings","terms":"hiring careers vacancies employer company recruiting job boards","providers":["greenhouse","lever","ashby","workday","smartrecruiters","workable","bamboohr","breezy","pinpoint"]},
+  {"id":"openings","title":"Explore job openings","terms":"hiring careers vacancies employer company recruiting job boards","providers":["greenhouse","employer-pages","lever","ashby","workday","smartrecruiters","workable","bamboohr","breezy","pinpoint"]},
   {"id":"contracts","title":"Find public contracts","terms":"government tenders procurement notices bids opportunities","providers":["ted","contracts-finder","worldbank-procurement"]},
   {"id":"companies","title":"Verify a business","terms":"company companies registries corporation legal entity identity registration lookup LEI SIREN","providers":["gleif","fr-recherche-entreprises","brreg-enhetsregisteret"]},
   {"id":"weather","title":"Check the weather","terms":"forecast temperature alerts storms","providers":["openmeteo","nws"]},

@@ -22,6 +22,7 @@ from pergamon.intents import (
     legislation,
     locations,
     organizations,
+    repositories,
     software_media,
 )
 from pergamon.places import PlaceRoute
@@ -184,6 +185,8 @@ def interpret(question: str) -> Route | None:
             r"\b(?:ICAO|METAR|aviation|airport|aerodrome|bar\s?code|GitHub)\b", clean, re.I
         ):
             return coded
+    if literature := repositories.interpret(clean):
+        return literature
     if catalog := civic.catalog(clean):
         return catalog
     if domestic := registration.interpret(clean):
@@ -235,6 +238,7 @@ def _ground(registry: ProviderRegistry, text: str, route: Route) -> Route:
                 BankQuery,
                 civic.CatalogRoute,
                 exact_codes.CodeQuery,
+                repositories.RepositoryQuery,
                 papers.PaperRoute,
                 operators.OperatorRoute,
                 registration.DomesticRegister,

@@ -23,6 +23,7 @@ from pergamon.intents.civic import CatalogRoute
 from pergamon.intents.contractors import LicenseCohort
 from pergamon.intents.environment import EnvironmentRoute
 from pergamon.intents.legislation import ChamberFilter
+from pergamon.intents.repositories import RepositoryQuery
 from pergamon.planning import PlanRequest
 from pergamon.questions import AskRequest, Coverage, Report, Row
 from pergamon.research import RecordCall, Research
@@ -120,6 +121,11 @@ async def _lookup(run: Run, route: Route) -> list[Row]:
     records = _select(run, route, [p for group in groups for p in group])
     if not records:
         return []
+    if isinstance(route, RepositoryQuery):
+        run.note(
+            "The publisher ranks these search hits. Some terms may occur only in the full text. "
+            "Check the cited record before treating a result as evidence for a claim."
+        )
     if (looked_up := exact.readback(run, records)) is not None:
         return looked_up
     if any(s.next_call for s in report.sources):

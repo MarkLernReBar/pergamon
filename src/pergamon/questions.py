@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from itertools import chain
 from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field, JsonValue, StringConstraints, model_validator
@@ -79,4 +80,31 @@ class Report(BaseModel, extra="forbid"):
             raise ValueError("Duplicate row identity")
         if self.status in ("clarify", "unsupported", "preview") and self.sources:
             raise ValueError("An offline response cannot contain live sources")
+        self._verify_fields()
         return self
+
+    def _verify_fields(self) -> None:
+        records = {
+            (i, r.id): r.model_dump(mode="json", exclude_none=True)
+            for i, source in enumerate(self.sources)
+            if source.status == "ok"
+            and source.provenance
+            and source.provenance.source_urls
+            and 200 <= source.provenance.upstream_status < 300
+            for r in source.records
+        }
+        for row in self.rows:
+            for cell in chain(row.fields.values(), *row.conflicts.values()):
+                record = records.get((cell.source, cell.record_id))
+                if (
+                    record is None
+                    or not cell.path.startswith(("facts.", "identifiers."))
+                    and cell.path not in {"id", "kind", "title", "url", "identifiers"}
+                ):
+                    raise ValueError("Missing record or unsupported reference")
+                group, _, path = cell.path.partition(".")
+                value = record.get(group)
+                if path:
+                    value = value.get(path) if isinstance(value, dict) else None
+                if value is None or type(value) is not type(cell.value) or value != cell.value:
+                    raise ValueError("Returned value disagrees with the cited record")

@@ -1,0 +1,159 @@
+"""Reproducible research tables, field lineage and conservative snapshot comparison."""
+
+from __future__ import annotations
+
+import csv
+import hashlib
+import io
+import json
+from collections.abc import Iterable
+
+from pydantic import JsonValue
+
+from pergamon.errors import InvalidOptions
+from pergamon.questions import AskRequest, Changes, Fact, Report, Row, Snapshot
+from pergamon.research import Record, SourceResult
+
+
+def record_row(index: int, record: Record) -> Row:
+    fields: dict[str, Fact] = {}
+    data = record.model_dump(mode="json", exclude_none=True)
+    for key in ("id", "title", "url", "kind", "identifiers"):
+        if key in data and data[key] != {}:
+            fields[key] = Fact(value=data[key], source=index, record_id=record.id, path=key)
+    for name, value in record.facts.items():
+        if value is not None:
+            key = name if name not in fields else "facts." + name
+            fields[key] = Fact(value=value, source=index, record_id=record.id, path="facts." + name)
+    return Row(key=record.id, fields=fields)
+
+
+def _digest(value: object) -> str:
+    raw = json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    return hashlib.sha256(raw.encode()).hexdigest()
+
+
+def query_digest(request: AskRequest) -> str:
+    return _digest(request.model_dump(mode="json", exclude={"previous", "preview", "fresh"}))
+
+
+def check_previous(request: AskRequest) -> None:
+    if request.previous and request.previous.query_hash != query_digest(request):
+        raise InvalidOptions("Refresh requires the original question and result limits.")
+
+
+def _fingerprint(row: Row) -> str:
+    def stable(cell: Fact) -> object:
+        return cell.record_id, cell.path, cell.value, cell.confidence
+
+    return _digest(
+        {
+            "fields": {name: stable(v) for name, v in row.fields.items()},
+            "gaps": row.gaps,
+            "conflicts": {
+                name: [stable(v) for v in items] for name, items in row.conflicts.items()
+            },
+        }
+    )
+
+
+def difference(before: Snapshot, after: Snapshot) -> Changes:
+    if before.query_hash != after.query_hash:
+        raise InvalidOptions("Cannot compare snapshots of different research questions.")
+    old, new = before.entries, after.entries
+    shared = new.keys() & old.keys()
+    changed = sorted(key for key in shared if old[key] != new[key])
+    missing = sorted(old.keys() - new.keys())
+    return Changes(
+        added=sorted(new.keys() - old.keys()),
+        changed=changed,
+        removed=missing if after.exhaustive else [],
+        unobserved=[] if after.exhaustive else missing,
+        unchanged=len(shared) - len(changed),
+    )
+
+
+def finish(report: Report, request: AskRequest) -> Report:
+    if report.status in ("complete", "partial", "empty", "failed"):
+        current = Snapshot(
+            query_hash=query_digest(request),
+            entries={row.key: _fingerprint(row) for row in report.rows},
+            exhaustive=report.coverage.exhaustive and report.status in ("complete", "empty"),
+        )
+        if request.previous:
+            report.changes = difference(request.previous, current)
+        # A failed read never replaces a known-good baseline.
+        if report.status != "failed":
+            report.snapshot = current
+    return Report.model_validate(report.model_dump())
+
+
+def _csv_text(value: JsonValue) -> str:
+    if value is None:
+        return ""
+    if isinstance(value, str):
+        return "'" + value if value.lstrip().startswith(("=", "+", "-", "@")) else value
+    return json.dumps(value, ensure_ascii=False, separators=(",", ":"))
+
+
+def _citation(source: SourceResult, cell: Fact) -> dict[str, JsonValue]:
+    p = source.provenance
+    if p is None:
+        raise ValueError("A published fact must have a source")
+    return {
+        "provider": source.call.provider,
+        "capability": source.call.capability,
+        "record_id": cell.record_id,
+        "path": cell.path,
+        "confidence": cell.confidence,
+        "source_urls": list[JsonValue](p.source_urls),
+        "fetched_at": p.fetched_at.isoformat(),
+        "attribution": p.attribution,
+        "license": p.license,
+    }
+
+
+def csv_lines(report: Report) -> Iterable[str]:
+    """Emit a stable union of columns. Preserve qualifications and source links per row."""
+    if not report.rows:
+        raise InvalidOptions("No research rows to export. Inspect the JSON result for details.")
+    columns = sorted({k for row in report.rows for k in row.fields})
+    stream = io.StringIO(newline="")
+    writer = csv.writer(stream)
+
+    def line(cells: Iterable[str]) -> str:
+        stream.seek(0)
+        stream.truncate(0)
+        writer.writerow(cells)
+        return stream.getvalue()
+
+    yield line(
+        [
+            "row_key",
+            *[_csv_text(c) for c in columns],
+            "research_status",
+            "scope",
+            "limitations",
+            "missing_evidence",
+            "conflicting_evidence",
+            "field_sources",
+        ]
+    )
+    for row in report.rows:
+        refs = {name: _citation(report.sources[f.source], f) for name, f in row.fields.items()}
+        conflicts = {
+            key: [{"value": f.value, **_citation(report.sources[f.source], f)} for f in cells]
+            for key, cells in row.conflicts.items()
+        }
+        yield line(
+            [
+                _csv_text(row.key),
+                *[_csv_text(row.fields[c].value) if c in row.fields else "" for c in columns],
+                report.status,
+                _csv_text(report.coverage.scope),
+                json.dumps(report.coverage.limitations, ensure_ascii=False),
+                json.dumps(row.gaps, ensure_ascii=False),
+                json.dumps(conflicts, ensure_ascii=False),
+                json.dumps(refs, ensure_ascii=False, separators=(",", ":")),
+            ]
+        )

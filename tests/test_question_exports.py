@@ -1,0 +1,112 @@
+import csv
+import io
+import json
+
+import httpx
+import pytest
+from fastapi.testclient import TestClient
+from pydantic import ValidationError
+
+from pergamon.app import create_app
+from pergamon.cli import main
+from pergamon.mcp_server import create_server
+from pergamon.questions import Report
+from pergamon.tables import difference
+
+Q = "What charity has EIN 13-1684331?"
+
+
+@pytest.fixture
+def published(settings):
+    records = ["First published name"]
+
+    def upstream(request: httpx.Request) -> httpx.Response:
+        if records[-1] is None:
+            return httpx.Response(404)
+        return httpx.Response(
+            200,
+            json={
+                "organization": {
+                    "ein": 131684331,
+                    "name": records[-1],
+                    "city": "New York",
+                    "state": "NY",
+                }
+            },
+        )
+
+    settings.enable_ask = True
+    with TestClient(
+        create_app(settings, http_transport=httpx.MockTransport(upstream), resolve_dns=False)
+    ) as api:
+        yield api, records
+
+
+def test_replay_uses_a_new_fetch_and_compares_content(published):
+    api, records = published
+    original = api.post("/v1/ask", json={"question": Q}).json()
+    again = {**original["recipe"], "previous": original["snapshot"]}
+    stable = api.post("/v1/ask", json=again).json()
+    assert stable["changes"]["unchanged"] == 1
+    assert not stable["sources"][0]["provenance"]["cache_hit"]
+    records.append("Renamed Foundation")
+    changed = api.post("/v1/ask", json=again).json()
+    assert changed["changes"]["changed"] == [original["rows"][0]["key"]]
+    assert changed["rows"][0]["fields"]["title"]["value"] == "Renamed Foundation"
+    assert api.post("/v1/ask", json={**again, "limit": 2}).status_code == 422
+    records.append(None)
+    failure = api.post("/v1/ask", json=again).json()
+    assert failure["status"] == "failed" and "snapshot" not in failure
+    assert not failure["changes"]["removed"]
+    assert failure["changes"]["unobserved"] == [original["rows"][0]["key"]]
+
+
+def test_export_rejects_changed_citation(published):
+    api, _ = published
+    report = api.post("/v1/ask", json={"question": Q}).json()
+    report["rows"][0]["fields"]["title"]["value"] = "Different Foundation"
+    with pytest.raises(ValidationError, match="disagrees"):
+        Report.model_validate(report)
+
+
+def test_csv_protects_spreadsheet_and_retains_qualification(published):
+    api, records = published
+    records.append("=1+1")
+    response = api.post("/v1/ask.csv", json={"question": Q})
+    assert response.headers["X-Pergamon-Status"] == "complete"
+    assert response.headers["content-type"].startswith("text/csv")
+    (row,) = list(csv.DictReader(io.StringIO(response.text)))
+    assert row["title"] == "'=1+1"
+    ref = json.loads(row["field_sources"])["title"]
+    assert ref["record_id"] == row["row_key"] and ref["fetched_at"]
+    assert ref["source_urls"][0].endswith("131684331.json")
+    empty = api.post("/v1/ask.csv", json={"question": Q, "preview": True})
+    assert empty.json()["status"] == "preview"
+
+
+def test_only_exhaustive_reads_can_report_removal(published):
+    api, _ = published
+    snapshot = Report.model_validate(api.post("/v1/ask", json={"question": Q}).json()).snapshot
+    empty = snapshot.model_copy(update={"entries": {}, "exhaustive": False})
+    assert difference(snapshot, empty).unobserved == list(snapshot.entries)
+    assert difference(snapshot, empty.model_copy(update={"exhaustive": True})).removed == list(
+        snapshot.entries
+    )
+
+
+def test_cli_preview_and_budget_validation(capsys):
+    assert main(["ask", Q, "--preview"]) == 0
+    plan = json.loads(capsys.readouterr().out)
+    assert plan["status"] == "preview" and not plan["sources"]
+    assert main(["ask", Q, "--max-calls", "0"]) == 2
+    assert "max_calls" in capsys.readouterr().err
+
+
+async def test_mcp_question_opt_in(settings):
+    settings.enable_ask = True
+    server = create_server(settings, compact=True)
+    tools = {x.name: x for x in await server.list_tools()}
+    assert len(tools) == 6 and tools["ask"].annotations.readOnlyHint
+    result = await server.call_tool("ask", {"question": Q, "preview": True})
+    assert result[1]["status"] == "preview"
+    assert result[1]["calls"][0]["options"] == {"ein": "131684331"}

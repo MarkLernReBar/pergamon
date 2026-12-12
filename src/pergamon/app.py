@@ -9,7 +9,7 @@ import httpx
 from fastapi import FastAPI, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.gzip import GZipMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import JsonValue
 from starlette.middleware.base import RequestResponseEndpoint
 
@@ -45,6 +45,7 @@ from pergamon.providers.factory import build_adapters
 from pergamon.questions import AskRequest, Report
 from pergamon.registry import ProviderRegistry
 from pergamon.research import Evidence, RecordsRequest, Research, ResearchRequest
+from pergamon.tables import csv_lines
 
 logger = logging.getLogger("pergamon")
 
@@ -222,6 +223,21 @@ def create_app(
         async def ask_question(request: AskRequest, http_request: Request) -> Report:
             """Answer a public question. Preview to inspect intended calls offline."""
             return await ask(research, request, http_request.state.request_id)
+
+        @app.post(
+            "/v1/ask.csv", tags=["research"], response_class=StreamingResponse,
+            responses={200: {"content": {"text/csv": {}}}},
+        )
+        async def ask_csv(request: AskRequest, http_request: Request) -> Response:
+            """Return a cited CSV. Non-data responses retain their structured JSON status."""
+            report = await ask(research, request, http_request.state.request_id)
+            if not report.rows:
+                return JSONResponse(report.model_dump(mode="json", exclude_none=True))
+            return StreamingResponse(
+                csv_lines(report), media_type="text/csv",
+                headers={"Content-Disposition":"attachment; filename=pergamon.csv",
+                         "X-Pergamon-Status": report.status},
+            )
 
     @app.post("/v1/plan", tags=["research"], response_model_exclude_none=True)
     async def plan_task(request: PlanRequest) -> TaskPlan:

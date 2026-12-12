@@ -10,6 +10,7 @@ from mcp.server.fastmcp import FastMCP
 from mcp.types import ToolAnnotations
 from pydantic import JsonValue, ValidationError
 
+from pergamon.answer import ask as run_question
 from pergamon.cache import CacheStore, build_cache
 from pergamon.catalog import Catalog, CatalogStatus
 from pergamon.config import Settings
@@ -27,6 +28,7 @@ from pergamon.http import HttpGateway
 from pergamon.planning import PlanRequest, TaskPlan, prepare
 from pergamon.primitives import primitive_catalog
 from pergamon.providers.factory import build_adapters
+from pergamon.questions import AskRequest, Question, Snapshot
 from pergamon.registry import ProviderRegistry
 from pergamon.research import (
     GUIDANCE,
@@ -126,7 +128,10 @@ def build_mcp_server(
     async def plan_task(
         task: Query, inputs: dict[str, JsonValue] | None = None, candidates: Limit = 1
     ) -> TaskPlan:
-        return prepare(registry, PlanRequest(task=task, inputs=inputs or {}, candidates=candidates))
+        from pergamon.intent import plan_question
+
+        planner = plan_question if settings.enable_ask else prepare
+        return planner(registry, PlanRequest(task=task, inputs=inputs or {}, candidates=candidates))
 
     @server.tool(
         name="list_providers",
@@ -269,6 +274,29 @@ def build_mcp_server(
 
     service = Research(registry, gateway, settings.timeout_for)
 
+    if settings.enable_ask:
+        @server.tool(
+            name="ask", annotations=read,
+            description=(
+                "Research a public question. Use preview for an offline plan. Read rows with "
+                "source-linked fields, coverage and gaps. Pass the same question, limits and "
+                "previous snapshot to refresh. Never infer a negative from an unknown."
+            ),
+        )
+        async def ask(
+            question: Question, preview: bool = False, fresh: bool = False,
+            limit: int = 10, max_calls: int = 20, previous: Snapshot | None = None,
+        ) -> dict[str, JsonValue]:
+            try:
+                q = AskRequest(question=question, preview=preview, fresh=fresh, limit=limit,
+                               max_calls=max_calls, previous=previous)
+                answer = await run_question(service, q, str(uuid.uuid4()))
+                return answer.model_dump(mode="json", exclude_none=True)
+            except PergamonError as exc:
+                return _error(exc)
+            except ValidationError as exc:
+                return _validation_error(exc)
+
     @server.tool(
         name="research",
         annotations=read,
@@ -388,9 +416,10 @@ def create_server(settings: Settings | None = None, *, compact: bool = False) ->
     )
 
 
-def main(*, compact: bool = False) -> None:
+def main(*, compact: bool = False, enable_ask: bool = False) -> None:
     logging.getLogger("httpx").setLevel(logging.WARNING)
-    create_server(compact=compact).run(transport="stdio")
+    settings = Settings(enable_ask=True) if enable_ask else Settings()
+    create_server(settings, compact=compact).run(transport="stdio")
 
 
 if __name__ == "__main__":

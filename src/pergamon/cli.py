@@ -11,6 +11,7 @@ from typing import get_args
 import uvicorn
 from pydantic import JsonValue, ValidationError
 
+from pergamon.answer import ask
 from pergamon.cache import build_cache
 from pergamon.config import Settings
 from pergamon.contracts import ErrorDetail, ExecuteRequest
@@ -20,8 +21,10 @@ from pergamon.guides import get_skill, list_skills
 from pergamon.http import HttpGateway
 from pergamon.planning import PlanRequest, TaskPlan, prepare
 from pergamon.providers.factory import build_adapters
+from pergamon.questions import AskRequest, Report
 from pergamon.registry import ProviderRegistry
 from pergamon.research import Evidence, RecordCall, RecordsRequest, Research, ResearchRequest, Topic
+from pergamon.tables import csv_lines
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -55,6 +58,18 @@ def _parser() -> argparse.ArgumentParser:
     planner.add_argument("task")
     planner.add_argument("--inputs", default="{}", help="JSON object of known capability options")
     planner.add_argument("--candidates", type=int, default=1, help="Text alternatives to inspect")
+    for interface in (serve, planner, mcp):
+        interface.add_argument("--ask", action="store_true", help="Enable question workflows")
+    question = subparsers.add_parser("ask", help="Research a public question with cited answers")
+    question.add_argument("question")
+    question.add_argument("--limit", type=int, default=10, help="Rows per result window")
+    question.add_argument("--max-calls", type=int, default=20, help="Logical source-call budget")
+    question.add_argument("--fresh", action="store_true", help="Bypass result cache")
+    refresh = subparsers.add_parser("refresh", help="Re-run a saved question and compare rows")
+    refresh.add_argument("report", help="Prior JSON report file or - for stdin")
+    for interface in (question, refresh):
+        interface.add_argument("--preview", action="store_true", help="Plan offline")
+        interface.add_argument("--format", choices=["json", "csv"], default="json")
     research = subparsers.add_parser("research", help="Search a subject across cited sources")
     research.add_argument("topic", choices=get_args(Topic))
     research.add_argument("query")
@@ -126,8 +141,40 @@ async def _call(args: argparse.Namespace) -> int:
     try:
         registry = ProviderRegistry(build_adapters(settings, http))
         gateway = Gateway(settings=settings, registry=registry, http=http, cache=cache)
+        if args.command in ("ask", "refresh"):
+            if args.command == "refresh":
+                try:
+                    raw_report = (
+                        sys.stdin.read() if args.report == "-" else
+                        await asyncio.to_thread(Path(args.report).read_text, encoding="utf-8")
+                    )
+                except OSError as exc:
+                    raise ValueError("Provide a saved JSON report or - for stdin") from exc
+                prior = Report.model_validate_json(raw_report)
+                if not prior.snapshot:
+                    raise ValueError("Refresh needs a prior result with a snapshot")
+                question = prior.recipe.model_copy(update={
+                    "fresh": True, "previous": prior.snapshot, "preview": args.preview,
+                })
+            else:
+                question = AskRequest(
+                    question=args.question, limit=args.limit, max_calls=args.max_calls,
+                    preview=args.preview, fresh=args.fresh,
+                )
+            report = await ask(Research(registry, gateway, settings.timeout_for), question, "cli")
+            if args.format == "csv" and report.rows:
+                sys.stdout.writelines(csv_lines(report))
+            else:
+                print(report.model_dump_json(indent=2, exclude_none=True),
+                      file=sys.stderr if args.format == "csv" else sys.stdout)
+            return {
+                "complete":0,"preview":0,"partial":3,"failed":1,"empty":4,
+                "clarify":2,"unsupported":2,
+            }[report.status]
         if args.command == "plan":
-            prepared = prepare(
+            from pergamon.intent import plan_question
+            planner = plan_question if args.ask or settings.enable_ask else prepare
+            prepared = planner(
                 registry,
                 PlanRequest(
                     task=args.task, inputs=json.loads(args.inputs), candidates=args.candidates
@@ -243,9 +290,11 @@ def main(argv: Sequence[str] | None = None) -> int:
             return 1
         return 0
     if args.command == "serve":
+        from pergamon.app import create_app
+
         uvicorn.run(
-            "pergamon.app:create_app",
-            factory=True,
+            create_app(Settings(enable_ask=True)) if args.ask else "pergamon.app:create_app",
+            factory=not args.ask,
             host=args.host,
             port=args.port,
             log_level=Settings().log_level.lower(),
@@ -254,7 +303,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.command == "mcp":
         from pergamon.mcp_server import main as mcp_main
 
-        mcp_main(compact=args.compact)
+        mcp_main(compact=args.compact, enable_ask=args.ask)
         return 0
     if args.command == "providers":
         settings = Settings()
@@ -284,7 +333,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             return 0
         finally:
             asyncio.run(http.close())
-    if args.command in ("call", "research", "search", "records", "plan"):
+    if args.command in ("call", "research", "search", "records", "plan", "ask", "refresh"):
         try:
             return asyncio.run(_call(args))
         except PergamonError as exc:

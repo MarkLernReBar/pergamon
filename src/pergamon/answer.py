@@ -2,11 +2,120 @@
 
 from __future__ import annotations
 
+import re
+import unicodedata
+
 from pergamon.intent import decide
+from pergamon.intents import Route
 from pergamon.planning import PlanRequest
-from pergamon.questions import AskRequest, Coverage, Report
-from pergamon.research import RecordsRequest, Research
-from pergamon.tables import check_previous, finish, record_row
+from pergamon.questions import AskRequest, Coverage, Report, Row
+from pergamon.research import RecordCall, Research
+from pergamon.run import Pick, Run
+from pergamon.tables import check_previous, finish
+
+
+def normalized(text: str) -> str:
+    return " ".join(re.findall(r"\w+", unicodedata.normalize("NFKC", text).casefold()))
+
+
+def _name(pick: Pick) -> set[str]:
+    return {
+        normalized(item)
+        for item in [
+            pick.record.title,
+            pick.record.facts.get("name"),
+            pick.record.facts.get("legal_name"),
+        ]
+        if isinstance(item, str)
+    }
+
+
+def _select(run: Run, route: Route, records: list[Pick]) -> list[Pick]:
+    if not records:
+        return []
+    distinct: dict[str, Pick] = {}
+    for item in records:
+        if item.record.id in distinct and item.record != distinct[item.record.id].record:
+            run.note(
+                "A record ID had different source values. Inspect both versions.", incomplete=True
+            )
+        distinct.setdefault(item.record.id, item)
+    selected = list(distinct.values())
+    if route.subject:
+        target = normalized(route.subject)
+        exact = [p for p in selected if target in _name(p)]
+        if exact:
+            if route.unique:
+                selected = exact
+            else:
+                selected = exact + [p for p in selected if p not in exact]
+    if route.unique and len(selected) > 1:
+        run.note("Several candidates remain. Supply a jurisdiction or record ID.", incomplete=True)
+    return selected
+
+
+def _follow(pick: Pick, kind: str) -> RecordCall | None:
+    record = pick.record
+    link = (
+        record.detail
+        if kind in ("detail", "dataset")
+        else (record.related[0] if record.related else None)
+    )
+    return RecordCall.model_validate(link.model_dump()) if link else None
+
+
+async def _lookup(run: Run, route: Route) -> list[Row]:
+    report = run.report
+    size = min(route.limit or run.request.limit, run.request.limit)
+    if len(report.calls) == 1:
+        groups = [await run.read(report.calls[0], size)]
+    else:
+        groups = await run.read_many(report.calls, size)
+    if not any(groups) and route.alternatives:
+        for substitute in route.alternatives:
+            alternate = await run.read(substitute, size)
+            if alternate:
+                run.note(
+                    "The primary lookup had no usable records. "
+                    f"Results came from {substitute.provider}."
+                )
+                groups = [alternate]
+                break
+    if any(groups) and not all(groups):
+        run.note("Some requested sources returned no records.", incomplete=True)
+    records = _select(run, route, [p for group in groups for p in group])
+    if not records:
+        return []
+    if any(s.next_call for s in report.sources):
+        run.note("Results cover a bounded page. Use the last next_call to continue.")
+    if route.unique and len(records) > 1:
+        candidates = [item.row() for item in records]
+        for row in candidates:
+            for f in row.fields.values():
+                f.confidence = "candidate"
+        return candidates
+    if route.kind in ("detail", "dataset", "related", "weather"):
+        first = records[0]
+        if route.kind == "weather" and first.record.kind == "observation":
+            return [first.row()]
+        link = _follow(first, route.kind)
+        if link is None:
+            run.note("The selected result did not provide a usable follow-up.", incomplete=True)
+            return [first.row()]
+        if route.kind == "weather":
+            if re.search(r"\bfahrenheit\b|°F\b", run.request.question, re.I):
+                link.options["temperature_unit"] = "fahrenheit"
+            elif re.search(r"\bcelsius\b|°C\b", run.request.question, re.I):
+                link.options["temperature_unit"] = "celsius"
+            run.note("Weather is reported for the provider grid near the selected place.")
+        children = await run.read(link, size)
+        if not children:
+            run.note("The follow-up returned no usable record.", incomplete=True)
+            return [first.row()]
+        if route.kind == "detail":
+            return [p.row() for p in children]
+        return [first.row(), *[p.row() for p in children if p.record.id != first.record.id]]
+    return [p.row() for p in records]
 
 
 async def ask(service: Research, request: AskRequest, request_id: str) -> Report:
@@ -23,18 +132,12 @@ async def ask(service: Research, request: AskRequest, request_id: str) -> Report
         calls=plan.calls,
         alternatives=route.alternatives if route else [],
     )
-    if not plan.calls:
+    if not plan.calls or route is None:
         report.status = "unsupported" if plan.route == "unmatched" else "clarify"
         return report
     if request.preview:
         return report
-    calls = plan.calls[: request.max_calls]
-    if request.fresh or request.previous:
-        calls = [c.model_copy(update={"cache_ttl_seconds": 0}) for c in calls]
-    result = await service.read(
-        RecordsRequest(calls=calls, limit=min(request.limit, 20)), request_id
-    )
-    report.sources = result.sources
-    report.rows = [record_row(i, r) for i, s in enumerate(result.sources) for r in s.records]
-    report.status = result.status
+    run = Run(service, request, report, request_id)
+    rows = await _lookup(run, route)
+    run.conclude(rows)
     return finish(report, request)

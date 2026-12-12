@@ -1,0 +1,118 @@
+"""One question, one bounded call budget and one ordered set of receipts."""
+
+from __future__ import annotations
+
+from typing import NamedTuple
+
+from pergamon.questions import AskRequest, Fact, Report, Row
+from pergamon.research import Record, RecordCall, RecordsRequest, Research
+from pergamon.tables import record_row
+
+
+class Pick(NamedTuple):
+    source: int
+    record: Record
+
+    def row(self) -> Row:
+        return record_row(self.source, self.record)
+
+    def fact(self, path: str) -> Fact:
+        group, _, key = path.partition(".")
+        data = self.record.model_dump(mode="json")
+        value = data[group][key] if key else data[group]
+        if value is None:
+            raise ValueError("Missing value for " + path)
+        return Fact(value=value, source=self.source, record_id=self.record.id, path=path)
+
+
+class Run:
+    def __init__(self, service: Research, request: AskRequest, report: Report, request_id: str):
+        self.service = service
+        self.request = request
+        self.report = report
+        self.request_id = request_id
+        self.incomplete = False
+
+    @property
+    def remaining(self) -> int:
+        return self.request.max_calls - len(self.report.sources)
+
+    def note(self, message: str, *, incomplete: bool = False) -> None:
+        if message not in self.report.coverage.limitations:
+            self.report.coverage.limitations.append(message)
+        self.incomplete |= incomplete
+
+    async def read_many(self, calls: list[RecordCall], size: int) -> list[list[Pick]]:
+        scheduled = calls[: self.remaining]
+        if len(scheduled) < len(calls):
+            self.note("Call budget reached before every step ran.", incomplete=True)
+        if not scheduled:
+            return []
+        if self.request.fresh or self.request.previous:
+            scheduled = [c.model_copy(update={"cache_ttl_seconds": 0}) for c in scheduled]
+        response = await self.service.read(
+            RecordsRequest(calls=scheduled, limit=min(size, 20)),
+            f"{self.request_id}:{len(self.report.sources)}",
+        )
+        result: list[list[Pick]] = []
+        for source in response.sources:
+            index = len(self.report.sources)
+            self.report.sources.append(source)
+            if source.limitations:
+                self.note(source.limitations)
+            # Every record presented as a fact must have external provenance.
+            if source.records and (not source.provenance or not source.provenance.source_urls):
+                self.note("A directory entry without a publisher fetch is only a reference.")
+                result.append([])
+            else:
+                result.append([Pick(index, r) for r in source.records])
+        return result
+
+    async def read(self, call: RecordCall, size: int = 10) -> list[Pick]:
+        """Follow adapter-generated continuation links only, stopping at the requested window."""
+        found: list[Pick] = []
+        seen: set[str] = set()
+        while len(found) < size:
+            key = call.model_dump_json()
+            if key in seen:
+                self.note("Publisher repeated a page cursor.", incomplete=True)
+                break
+            seen.add(key)
+            chunk = await self.read_many([call], size - len(found))
+            if not chunk or not chunk[0]:
+                break
+            found.extend(chunk[0])
+            source = self.report.sources[chunk[0][0].source]
+            if source.next_call is None:
+                break
+            call = source.next_call
+        return found
+
+    def conclude(self, rows: list[Row]) -> None:
+        report = self.report
+        report.rows = rows
+        if rows:
+            if self.incomplete or any(r.gaps or r.conflicts for r in rows):
+                report.status = "partial"
+            else:
+                report.status = "complete"
+        elif self.incomplete or any(s.status == "error" for s in report.sources):
+            report.status = "failed"
+        else:
+            report.status = "empty"
+        errors = [s for s in report.sources if s.error]
+        for source in errors:
+            if source.error:
+                self.note(f"{source.call.provider} · {source.error.code} · {source.error.message}")
+        if not rows:
+            report.guidance = (
+                "No supported records returned. Review source errors and any retry delays."
+                if report.status == "failed"
+                else "No matching records in the checked scope. This cannot establish absence."
+            )
+        elif report.status == "partial":
+            report.guidance = "Use the cited fields only. Review missing evidence and conflicts."
+        else:
+            report.guidance = (
+                "Cite the selected records with their source URLs and retrieval times."
+            )

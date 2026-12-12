@@ -46,3 +46,73 @@ def test_plain_question_previews_the_same_lookup_it_executes(settings):
         assert source["records"][0]["id"] == title["record_id"]
         assert source["provenance"]["source_urls"][0] == str(seen[0])
         assert api.post("/v1/ask", json={**body, "provider": "other"}).status_code == 422
+
+
+def test_bounded_recovery_keeps_failed_source_and_uses_actual_substitute(settings, monkeypatch):
+    from pergamon.intents import Route, call
+
+    def interpret(_: str):
+        return Route(
+            calls=[call("datacite", "dois.get", doi="10.1038/nature12373")],
+            alternatives=[call("crossref", "works.get", doi="10.1038/nature12373")],
+        )
+
+    def respond(request: httpx.Request):
+        if request.url.host == "api.datacite.org":
+            return httpx.Response(404)
+        return httpx.Response(
+            200,
+            json={
+                "message": {
+                    "DOI": "10.1038/nature12373",
+                    "title": ["Nanometre-scale thermometry in a living cell"],
+                }
+            },
+        )
+
+    monkeypatch.setattr("pergamon.intent.interpret", interpret)
+    settings.enable_ask = True
+    with TestClient(
+        create_app(settings, http_transport=httpx.MockTransport(respond), resolve_dns=False)
+    ) as api:
+        body = {"question": "Look up the title for DOI 10.1038/nature12373."}
+        limited = api.post("/v1/ask", json={**body, "max_calls": 1}).json()
+        assert limited["status"] == "failed" and len(limited["sources"]) == 1
+        result = api.post("/v1/ask", json=body).json()
+        assert result["status"] == "complete"
+        assert result["sources"][0]["error"]["code"] == "not_found"
+        assert result["rows"][0]["fields"]["title"]["source"] == 1
+        assert result["coverage"]["limitations"]
+
+
+def test_pagination_is_bounded_and_keeps_citations(settings, monkeypatch):
+    from pergamon.intents import Route, call
+
+    def interpret(_: str):
+        return Route(
+            calls=[
+                call("socrata", "records.query", site="chicago", dataset_id="r5kz-chrr", limit=2)
+            ]
+        )
+
+    offsets = []
+
+    def respond(request: httpx.Request):
+        start = int(request.url.params["$offset"])
+        offsets.append(start)
+        return httpx.Response(
+            200, json=[{"id": str(i), "name": f"Test {i}"} for i in range(start, start + 2)]
+        )
+
+    monkeypatch.setattr("pergamon.intent.interpret", interpret)
+    settings.enable_ask = True
+    with TestClient(
+        create_app(settings, http_transport=httpx.MockTransport(respond), resolve_dns=False)
+    ) as api:
+        body = {"question": "Show some open data records", "limit": 5}
+        partial = api.post("/v1/ask", json={**body, "max_calls": 1}).json()
+        assert partial["status"] == "partial" and len(partial["rows"]) == 2
+        result = api.post("/v1/ask", json=body).json()
+        assert result["status"] == "complete"
+        assert len(result["rows"]) == 5 and offsets == [0, 2, 4]
+        assert [r["fields"]["id"]["source"] for r in result["rows"]] == [0, 0, 1, 1, 2]

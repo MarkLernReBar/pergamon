@@ -1,0 +1,392 @@
+"""Add federal prime-contract corroboration to the Chicago operator workflow.
+
+Federal awards are an addition to a confirmed municipal award and a listed role,
+never a replacement: the City of Chicago evidence keeps its own fields, and a
+federal award is linked only when the award's own recipient record corroborates
+the legal name, street, city and ZIP, never on a name similarity.
+"""
+
+from __future__ import annotations
+
+import re
+from collections import Counter
+from collections.abc import Sequence
+from typing import NamedTuple, Protocol
+
+from pergamon.intents import call
+from pergamon.questions import Fact, Investigation, Link, Row
+from pergamon.resolution import EntityInput, Resolution, compare
+from pergamon.run import Pick, Run
+
+# USAspending: prime contracts only, one bounded federal fiscal-year window.
+AWARD_TYPES = ("A", "B", "C", "D")
+START = "2008-10-01"
+LOCATION = {"country": "USA", "state": "IL", "city": "CHICAGO"}
+PAGE = 20  # Run caps one read at 20 rows. One page per token, never a cursor.
+MAX_QUERIES = 3
+MAX_DETAILS = 3
+
+GAP = (
+    "No federal prime award corroborated. USAspending checks Chicago recipients, "
+    "contract award types A-D and awards from fiscal year 2008 onward only."
+)
+_LEGAL = frozenset(
+    {
+        "c",
+        "co",
+        "company",
+        "corp",
+        "corporation",
+        "dba",
+        "inc",
+        "incorporated",
+        "l",
+        "lc",
+        "limited",
+        "llc",
+        "llp",
+        "lp",
+        "ltd",
+        "pc",
+        "plc",
+        "pllc",
+    }
+)
+_GENERIC = frozenset(
+    {
+        # Measured on USAspending: these tokens return an over-full first page of
+        # unrelated Chicago recipients, so they cannot carry a bounded query.
+        "air",
+        "building",
+        "chicago",
+        "commercial",
+        "construction",
+        "contracting",
+        "contractors",
+        "control",
+        "electric",
+        "energy",
+        "engineering",
+        "equipment",
+        "residential",
+        "service",
+        "services",
+        "supply",
+        "systems",
+    }
+)
+_CONNECTORS = frozenset({"and", "at", "by", "for", "in", "of", "on", "the"})
+_SUFFIXES = frozenset(
+    {
+        "AVE",
+        "AVENUE",
+        "BLVD",
+        "BOULEVARD",
+        "CIR",
+        "CIRCLE",
+        "CT",
+        "COURT",
+        "DR",
+        "DRIVE",
+        "HIGHWAY",
+        "HWY",
+        "LANE",
+        "LN",
+        "PARKWAY",
+        "PKWY",
+        "PL",
+        "PLACE",
+        "RD",
+        "ROAD",
+        "ST",
+        "STREET",
+        "TER",
+        "TERRACE",
+        "WAY",
+    }
+)
+# A tail after the street suffix that is a floor or unit value, never a name.
+_UNIT = re.compile(r"\d{1,4}(?:ST|ND|RD|TH)?")
+
+
+class Confirmed(Protocol):
+    """A license operator with its row, as produced by the contractors route."""
+
+    @property
+    def license(self) -> Pick: ...
+
+    @property
+    def row(self) -> Row: ...
+
+
+class Query(NamedTuple):
+    token: str
+    operators: list[int]
+
+
+class Candidate(NamedTuple):
+    award_id: str
+    record: Pick
+
+
+def requested(question: str) -> bool:
+    """Route to federal evidence only when the question names public contracts."""
+    q = question.casefold()
+    return bool(
+        re.search(r"\b(?:federal|public|government)\b", q)
+        and re.search(r"\b(?:contracts?|awards?|procurement)\b", q)
+    )
+
+
+def _value(pick: Pick, name: str) -> str:
+    value = pick.record.facts.get(name)
+    return value.strip() if isinstance(value, str) else ""
+
+
+def _tokens(name: str) -> list[str]:
+    """Trade-name tokens in order, without the legal form."""
+    tokens = [
+        token
+        for token in re.findall(r"[A-Z0-9]+", name.upper())
+        if token.lower() not in _CONNECTORS
+    ]
+    while len(tokens) > 1 and tokens[-1].lower() in _LEGAL:
+        tokens.pop()
+    return tokens
+
+
+def _core(name: str) -> tuple[str, ...]:
+    """Order-free trade-name core. Candidate selection only, never an identity."""
+    return tuple(sorted(_tokens(name)))
+
+
+def _street(address: str) -> str:
+    """Drop a Chicago floor and unit tail written after the street suffix.
+
+    The City writes ``2344 W HUBBARD ST 1 1`` where the federal recipient record
+    writes ``2344 W HUBBARD ST``. The floor and unit are not the street line.
+    """
+    tokens = address.split()
+    suffixes = [i for i, t in enumerate(tokens) if t.upper().strip(".,") in _SUFFIXES]
+    if not suffixes:
+        return address
+    last = suffixes[-1]
+    tail = tokens[last + 1 :]
+    if tail and len(tail) <= 3 and all(_UNIT.fullmatch(t.upper()) for t in tail):
+        return " ".join(tokens[: last + 1])
+    return address
+
+
+def _operator(op: Confirmed) -> EntityInput:
+    street = _street(_value(op.license, "address"))
+    city, state, postal = [_value(op.license, k) for k in ("city", "state", "zip_code")]
+    return EntityInput(
+        name=_value(op.license, "legal_name"),
+        address=f"{street}, {city}, {state} {postal}",
+    )
+
+
+def _recipient(award: Pick) -> EntityInput | None:
+    name, location = _value(award, "recipient_name"), _value(award, "recipient_location")
+    if not name or not location:
+        return None
+    return EntityInput(name=name, address=location)
+
+
+def _fact(pick: Pick, path: str) -> Fact | None:
+    try:
+        return pick.fact(path)
+    except ValueError:
+        return None
+
+
+def _link(row: Row, key: str, result: Resolution, other: dict[str, Fact]) -> None:
+    row.fields.update(other)
+    row.links[key] = Link(
+        status=result.status,
+        reason=result.reason,
+        fields=[
+            k for k in ("legal_name", "address", "city", "state", "zip_code") if k in row.fields
+        ]
+        + list(other),
+    )
+
+
+def _queries(names: list[str]) -> list[Query]:
+    """Greedy set cover over tokens shared by several operator names."""
+    tokens = [set(_tokens(name)) for name in names]
+    pool = Counter(token for group in tokens for token in group)
+    available = sorted(
+        token
+        for token, count in pool.items()
+        if count >= 2 and len(token) >= 3 and token not in _GENERIC
+    )
+    chosen: list[Query] = []
+    uncovered = set(range(len(tokens)))
+    while available and len(chosen) < MAX_QUERIES:
+        gain, _, token = max(
+            (sum(token in tokens[i] for i in uncovered), pool[token], token) for token in available
+        )
+        if gain < 2:
+            break
+        available.remove(token)
+        chosen.append(Query(token, sorted(i for i in uncovered if token in tokens[i])))
+        uncovered = {i for i in uncovered if token not in tokens[i]}
+    return chosen
+
+
+async def _page(run: Run, ops: list[Confirmed], query: Query) -> dict[int, list[Candidate]]:
+    """One bounded recipient page, then an exact trade-name prefilter.
+
+    A prefiltered name is a candidate for a detail lookup, not an identity.
+    """
+    search = call(
+        "usaspending",
+        "awards.search",
+        recipient_search_text=[query.token],
+        locations=[dict(LOCATION)],
+        award_type_codes=list(AWARD_TYPES),
+        start_date=START,
+        sort="Award Amount",
+        order="asc",
+        limit=PAGE,
+    )
+    pages = await run.read_many([search], PAGE)
+    if not pages:
+        return {}
+    if run.report.sources[-1].next_call is not None:
+        run.note(
+            "A federal recipient search returned more rows than the first page. "
+            "Only the first page of each query was examined.",
+            incomplete=True,
+        )
+    wanted = {_core(_value(ops[i].license, "legal_name")): i for i in query.operators}
+    found: dict[int, list[Candidate]] = {}
+    for pick in pages[0]:
+        key = _core(_value(pick, "recipient_name"))
+        award_id = pick.record.identifiers.get("generated_internal_id")
+        if key not in wanted or not award_id:
+            continue
+        bucket = found.setdefault(wanted[key], [])
+        if all(candidate.award_id != award_id for candidate in bucket):
+            bucket.append(Candidate(award_id, pick))
+    return found
+
+
+async def _award(run: Run, op: Confirmed, candidate: Candidate) -> bool:
+    """Corroborate one operator against one award record; cite it only on a match."""
+    awards = await run.read(call("usaspending", "awards.get", award_id=candidate.award_id), 1)
+    if not awards:
+        return False
+    record = awards[0]
+    recipient = _recipient(record)
+    if recipient is None:
+        op.row.gaps["federal_award"] = (
+            "Federal award detail has no recipient street address. " + GAP
+        )
+        return False
+    decision = compare(_operator(op), recipient)
+    if decision.status != "match":
+        basis = (
+            "Federal recipient rejected. "
+            if decision.status == "different"
+            else ("Unconfirmed federal recipient. ")
+        )
+        op.row.gaps["federal_award"] = basis + decision.reason
+        return False
+    proof = {
+        name: cell
+        for name, path in (
+            ("federal_recipient_name", "facts.recipient_name"),
+            ("federal_recipient_location", "facts.recipient_location"),
+            ("federal_recipient_uei", "identifiers.recipient_uei"),
+            ("federal_award_start", "facts.start_date"),
+            ("federal_award_end", "facts.end_date"),
+        )
+        if (cell := _fact(record, path)) is not None
+    }
+    _link(op.row, "federal_award", decision, proof)
+    identifier = _fact(record, "identifiers.award_id") or _fact(
+        record, "identifiers.generated_internal_id"
+    )
+    if identifier is not None:
+        op.row.fields["federal_award"] = identifier.model_copy(
+            update={"confidence": "corroborated"}
+        )
+    else:
+        op.row.fields["federal_award"] = record.fact("title")
+    op.row.gaps.pop("federal_award", None)
+    return True
+
+
+async def federal(run: Run, ops: Sequence[Confirmed]) -> None:
+    """Corroborate one federal award per operator, bounded by calls and by evidence."""
+    eligible = [op for op in ops if not op.row.conflicts]
+    step = Investigation(
+        universe=(
+            "USAspending prime contract awards to Chicago recipients from fiscal year 2008, "
+            "matched to each operator by legal name, street, city and ZIP on the award record"
+        ),
+        considered=len(eligible),
+        checked=0,
+        verified=0,
+    )
+    run.report.coverage.investigations["federal_awards"] = step
+    run.note(
+        "A federal award is additional corroboration, not a substitute for the City of "
+        "Chicago contract records. One award per operator is reported; it is not claimed "
+        "to be the largest, latest or most representative award."
+    )
+    for op in eligible:
+        op.row.gaps["federal_award"] = GAP
+    queries = _queries([_value(op.license, "legal_name") for op in eligible])
+    if not queries:
+        run.note(
+            "No trade-name word is shared by two or more operators, so no federal "
+            "recipient search ran.",
+            incomplete=True,
+        )
+        return
+    if not run.remaining:
+        run.note("Call budget reached before the federal award search ran.", incomplete=True)
+        return
+    screened: set[str] = set()
+    details = 0
+    examined = 0
+    for query in queries:
+        if not run.remaining:
+            run.note("Call budget reached before every federal search ran.", incomplete=True)
+            break
+        found = await _page(run, eligible, query)
+        source = run.report.sources[-1]
+        examined += len(source.records)
+        if source.status == "error":
+            continue
+        screened.update(_value(eligible[i].license, "account_number") for i in query.operators)
+        for i, candidates in found.items():
+            op = eligible[i]
+            for candidate in candidates:
+                if details >= MAX_DETAILS:
+                    run.note(
+                        "Federal award detail lookups stopped at the bound; remaining "
+                        "recipients were not corroborated.",
+                        incomplete=True,
+                    )
+                    break
+                if not run.remaining:
+                    run.note(
+                        "Call budget reached before every federal award detail lookup ran.",
+                        incomplete=True,
+                    )
+                    break
+                details += 1
+                if await _award(run, op, candidate):
+                    step.verified += 1
+                    break
+    step.checked = len(screened)
+    run.note(
+        f"Federal search volume: {len(queries)} bounded token queries, {examined} recipient "
+        f"rows examined, {details} award detail lookups. Sub-awards, grants and recipients "
+        "outside Chicago were not checked. This is not complete federal coverage.",
+        incomplete=True,
+    )

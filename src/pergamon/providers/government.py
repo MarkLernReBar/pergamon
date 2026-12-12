@@ -332,8 +332,20 @@ class FederalRegisterAdapter(SourceAdapter):
         )
 
 
+class RecipientLocation(BaseModel):
+    """One USAspending recipient_locations filter entry."""
+
+    country: str = Field(default="USA", pattern=r"^[A-Z]{2,3}$")
+    state: str | None = Field(default=None, pattern=r"^[A-Z]{2}$")
+    city: str | None = Field(default=None, min_length=1, max_length=100)
+
+
 class USAspendingSearchOptions(BaseModel):
-    query: str = Field(min_length=1, max_length=500)
+    query: str | None = Field(default=None, min_length=1, max_length=500)
+    # Each entry is matched as a phrase by USAspending; separate entries are ORed
+    # by token, so several names in one request are not a name-level search.
+    recipient_search_text: list[str] | None = Field(default=None, min_length=1, max_length=10)
+    locations: list[RecipientLocation] | None = Field(default=None, min_length=1, max_length=5)
     limit: int = Field(default=20, ge=1, le=100)
     page: int = Field(default=1, ge=1, le=1_000)
     start_date: date | None = None
@@ -343,6 +355,24 @@ class USAspendingSearchOptions(BaseModel):
         min_length=1,
         max_length=30,
     )
+    sort: Literal["Award Amount", "Award ID", "Start Date", "End Date"] = "Award Amount"
+    order: Literal["asc", "desc"] = "desc"
+
+    @field_validator("recipient_search_text")
+    @classmethod
+    def _usable_recipient_text(cls, values: list[str] | None) -> list[str] | None:
+        if values is None:
+            return None
+        cleaned = [value.strip() for value in values]
+        if any(not value or len(value) > 100 for value in cleaned):
+            raise ValueError("Each recipient search text must be 1 to 100 characters")
+        return cleaned
+
+    @model_validator(mode="after")
+    def _one_search_criterion(self) -> Self:
+        if not self.query and not self.recipient_search_text:
+            raise ValueError("Provide a keyword query or recipient_search_text")
+        return self
 
 
 class USAspendingAwardOptions(BaseModel):
@@ -367,7 +397,10 @@ class USAspendingAdapter(SourceAdapter):
             capabilities=(
                 CapabilityDescriptor(
                     id="awards.search",
-                    summary="Search federal awards by keyword and optional date range.",
+                    summary=(
+                        "Search federal awards by keyword or recipient text, with optional "
+                        "recipient location and date filters."
+                    ),
                     input_model=USAspendingSearchOptions,
                 ),
                 CapabilityDescriptor(
@@ -390,9 +423,17 @@ class USAspendingAdapter(SourceAdapter):
     async def _search(self, options: USAspendingSearchOptions) -> AdapterResult:
         award_type_codes: list[JsonValue] = list(options.award_type_codes)
         filters: dict[str, JsonValue] = {
-            "keywords": [options.query],
             "award_type_codes": award_type_codes,
         }
+        if options.query:
+            filters["keywords"] = [options.query]
+        if options.recipient_search_text:
+            filters["recipient_search_text"] = list(options.recipient_search_text)
+        if options.locations:
+            filters["recipient_locations"] = [
+                location.model_dump(mode="json", exclude_none=True)
+                for location in options.locations
+            ]
         if options.start_date or options.end_date:
             filters["time_period"] = [
                 {
@@ -409,11 +450,13 @@ class USAspendingAdapter(SourceAdapter):
                 "Awarding Agency",
                 "Start Date",
                 "End Date",
+                # Needed before an award detail can be followed by its own id.
+                "generated_internal_id",
             ],
             "page": options.page,
             "limit": options.limit,
-            "sort": "Award Amount",
-            "order": "desc",
+            "sort": options.sort,
+            "order": options.order,
         }
         result = await self._http.post_json(
             "https://api.usaspending.gov/api/v2/search/spending_by_award/",

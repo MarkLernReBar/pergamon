@@ -7,6 +7,7 @@ from collections import defaultdict
 from datetime import date
 from typing import NamedTuple
 
+from pergamon.federal import federal, requested
 from pergamon.intents import call
 from pergamon.intents.contractors import (
     ACTIVITIES,
@@ -26,6 +27,8 @@ from pergamon.run import Pick, Run
 VENDOR = ("vendor_id", "vendor_name", "address_1", "city", "state", "zip")
 ORDER = ("purchase_order_contract_number", "approval_date", "contract_type")
 EMPLOYER = ("organization", "business_street", "business_city", "business_postal_code")
+# One call is held back from award detail lookups for the employer page checks.
+EMPLOYER_RESERVE = 1
 
 
 class Operator(NamedTuple):
@@ -229,11 +232,20 @@ async def _contracts(run: Run, ops: list[Operator]) -> None:
                 if re.match(prefix.replace("%", ".*"), _value(p, "vendor_name").upper())
             ]
             confirmed = [p for p in possible if compare(company, _vendor(p)).status == "match"]
-            if len(confirmed) == 1 and await _award(
-                run, op, confirmed[0], _value(confirmed[0], "vendor_id")
-            ):
-                step.verified += 1
-                del op.row.gaps["government_contract"]
+            if len(confirmed) == 1:
+                if run.remaining <= EMPLOYER_RESERVE:
+                    # Hiring is checked after this step; keep a call for it.
+                    op.row.gaps["government_contract"] = (
+                        "Municipal award lookup skipped to keep call budget for employer pages."
+                    )
+                    run.note(
+                        "Kept call budget for employer pages before every municipal award "
+                        "lookup ran.",
+                        incomplete=True,
+                    )
+                elif await _award(run, op, confirmed[0], _value(confirmed[0], "vendor_id")):
+                    step.verified += 1
+                    del op.row.gaps["government_contract"]
             elif len(possible) == 1 and not confirmed:
                 p = possible[0]
                 result = compare(company, _vendor(p))
@@ -304,4 +316,8 @@ async def contractors(run: Run, route: LicenseCohort) -> list[Row]:
         await _contracts(run, ops)
     if re.search(r"\b(hiring|jobs?|careers?|openings?|vacanc(?:y|ies)|recruiting)\b", q, re.I):
         await _jobs(run, ops)
+    # Federal evidence is added after the municipal award and hiring checks, so it can
+    # only spend the call budget those checks left. It never replaces either one.
+    if requested(q) and route.local_only:
+        await federal(run, ops)
     return [op.row for op in ops]

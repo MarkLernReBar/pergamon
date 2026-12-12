@@ -472,7 +472,7 @@ def _place_query(question: str) -> tuple[str, str | None, bool] | None:
     if where_is:
         return _finish(where_is.group(1))
     match = re.match(
-        r"(?is)^(?:where(?:'s| is| are)|locate|find|map of|what are the coordinates of|"
+        r"(?is)^(?:where(?:'s| is| are)|locate|map of|what are the coordinates of|"
         r"what are the coordinates for|what is the latitude and longitude of|"
         r"what are the latitude and longitude of|what is the latitude and longitude for|"
         r"what(?:'s| is) the location of|what is the country of|what is the address (?:of|for)|"
@@ -699,6 +699,13 @@ def _postal_route(question: str, *, kind: Literal["lookup", "weather"] = "lookup
         )
     if resolved not in _COUNTRY_NAMES:
         return Route(unsupported="Postal-code lookup is not available for that country.")
+    if resolved == "CA" and re.fullmatch(r"[a-z]\d[a-z](?:\s*\d[a-z]\d)?", value, re.I):
+        prefix = value[:3].upper()
+        return Route(
+            calls=[call("zippopotam", "postal.lookup", country="CA", postal_code=prefix)],
+            kind=kind,
+            scope=f"Canadian postal area {prefix}. Locality for the prefix only.",
+        )
     if resolved not in _ZIPPO:
         name = _country_name(resolved)
         options: dict[str, JsonValue] = {"query": f"{value}, {name}"}

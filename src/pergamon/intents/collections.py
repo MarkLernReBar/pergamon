@@ -53,7 +53,7 @@ _IA_ITEM_RE = re.compile(
 )
 _ART_ID_RE = re.compile(
     r"\b(?:accession|object|object number|object id|catalog(?:ue)? number|"
-    r"artwork(?: id| number)?|inventory number|work)\s*(?:number|no\.?|id|#)?\s*[:#]?\s*"
+    r"artwork(?: id| number)?|inventory number|work)\b\s*(?:number|no\.?|id|#)?\s*[:#]?\s*"
     r"([A-Za-z0-9][A-Za-z0-9._-]{0,39})\b",
     re.I,
 )
@@ -843,7 +843,7 @@ def _art_identifier(text: str) -> str | None:
     }
     for match in _ART_ID_RE.finditer(text):
         value = match[1].rstrip(".,;:?!")
-        if value.casefold() not in stop:
+        if value.casefold() not in stop and any(c.isdecimal() for c in value):
             return value
     if _ARTIC_NAMED_RE.search(text) or _CLEVELAND_NAMED_RE.search(text):
         found = re.search(r"\b(\d{4}\.\d{1,6}[A-Za-z0-9.-]*)\b", text)
@@ -879,6 +879,11 @@ def _museum_selection(text: str) -> tuple[list[str], bool]:
 
 
 def _doi_route(text: str, doi: str) -> Route:
+    if re.search(r"\b(cites?|citing|cited (?:by|this|the)|citations? (?:for|to|of))\b", text, re.I):
+        return Route(
+            calls=[call("opencitations", "citations.list", doi=doi)],
+            scope="Works citing this DOI in OpenCitations",
+        )
     explicit = re.search(
         r"\b(?:crossref|pubmed|openalex|datacite|zenodo|dryad|figshare|osf|dataverse)\b",
         text,
@@ -1665,6 +1670,17 @@ def interpret(question: str) -> Route | None:
         route = _art_route(text, _limit(text))
         if route:
             return _identifier_route(text, route)
+    if re.search(r"\b(?:project gutenberg|gutendex)\b", text, re.I):
+        query = re.sub(
+            r"\b(?:on|in|from|at)?\s*(?:project gutenberg|gutendex)\b", "", text, flags=re.I
+        )
+        query = re.sub(r"(?i)^.*?\bbooks?\s+(?:by|about|titled|named)\s+", "", query)
+        query = query.strip(" .'\"?!")
+        if not query or re.fullmatch(r"(?i)(find|search|list|show)(?: me)?(?: books?)?", query):
+            return Route(clarify="Which author or book?")
+        return Route(
+            calls=[call("gutendex", "books.search", query=query)], scope="Project Gutenberg books"
+        )
     domain = _domain(text)
     if domain is None:
         return None

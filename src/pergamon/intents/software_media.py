@@ -166,7 +166,7 @@ _NAME_STOP = frozenset(
     "support supports work works make makes get gets manage manages implement implements "
     "parse parses allow allows enable enables include includes exist exists recommended "
     "designed intended built used run runs name names link url uri list lists show shows "
-    "search find recommend browse".split()
+    "search find recommend browse about related".split()
 )
 
 

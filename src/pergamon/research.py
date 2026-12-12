@@ -255,6 +255,7 @@ _DETAILS = {
     ),
     ("propublica-nonprofits", "organizations.search"): ("organizations.get", "ein", "ein"),
     ("ror", "organizations.search"): ("organizations.get", "ror", "ror_id"),
+    ("uk-findthatcharity", "organizations.search"): ("organizations.get", "orgid", "orgid"),
     ("fdic-banks", "institutions.search"): ("institutions.get", "fdic_cert", "cert"),
     ("openlibrary", "books.search"): ("works.get", "openlibrary_work", "work_id"),
     ("loc", "items.search"): ("items.get", "loc_item", "item_id"),

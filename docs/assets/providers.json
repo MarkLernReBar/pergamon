@@ -7079,7 +7079,8 @@
         ],
         "optional": [
           "limit",
-          "page"
+          "page",
+          "sort"
         ],
         "example": {
           "query": "serde",
@@ -12978,6 +12979,20 @@
         "optional": [],
         "example": {
           "orgid": "GB-CHC-202918"
+        }
+      },
+      {
+        "id": "organizations.search",
+        "summary": "Search by UK charity name for possible England and Wales registrations.",
+        "required": [
+          "query"
+        ],
+        "optional": [
+          "limit"
+        ],
+        "example": {
+          "query": "Oxfam",
+          "limit": 3
         }
       }
     ]
@@ -37110,16 +37125,19 @@
     "operations": [
       {
         "id": "awards.search",
-        "summary": "Search federal awards by keyword and optional date range.",
-        "required": [
-          "query"
-        ],
+        "summary": "Search federal awards by keyword or recipient text, with optional recipient location and date filters.",
+        "required": [],
         "optional": [
+          "query",
+          "recipient_search_text",
+          "locations",
           "limit",
           "page",
           "start_date",
           "end_date",
-          "award_type_codes"
+          "award_type_codes",
+          "sort",
+          "order"
         ],
         "example": {
           "query": "broadband",
@@ -38603,6 +38621,7 @@
         ],
         "optional": [
           "country",
+          "year",
           "per_page",
           "page"
         ],

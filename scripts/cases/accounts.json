@@ -36,5 +36,13 @@
   "options": {
    "orgid": "GB-CHC-202918"
   }
+ },
+ {
+  "provider": "uk-findthatcharity",
+  "capability": "organizations.search",
+  "options": {
+   "query": "Oxfam",
+   "limit": 3
+  }
  }
 ]

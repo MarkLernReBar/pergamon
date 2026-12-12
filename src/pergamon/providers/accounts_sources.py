@@ -12,6 +12,7 @@ excluded.
 from __future__ import annotations
 
 import json
+import re
 from typing import cast
 
 from pydantic import BaseModel, Field, JsonValue
@@ -22,7 +23,7 @@ from pergamon.http import HttpGateway, ensure_success
 from pergamon.primitive_utils import primitive_id, string_value
 from pergamon.primitives import Organization, Primitive
 from pergamon.providers.base import SourceAdapter
-from pergamon.providers.utils import as_object, optional_int
+from pergamon.providers.utils import as_list, as_object, optional_int
 
 
 def _obj(value: JsonValue | None) -> dict[str, JsonValue]:
@@ -586,6 +587,11 @@ FINDTHATCHARITY_HOSTS = ("findthatcharity.uk",)
 FINDTHATCHARITY_URL = "https://findthatcharity.uk/orgid/{orgid}.json"
 
 
+class CharitySearchOptions(BaseModel, extra="forbid", str_strip_whitespace=True):
+    query: str = Field(min_length=2, max_length=200)
+    limit: int = Field(default=5, ge=1, le=20)
+
+
 class FindThatCharityOptions(BaseModel, extra="forbid"):
     orgid: str = Field(
         pattern=r"^GB-CHC-[0-9]{5,7}$",
@@ -595,6 +601,7 @@ class FindThatCharityOptions(BaseModel, extra="forbid"):
 
 def _findthatcharity_record(row: dict[str, JsonValue], orgid: str) -> dict[str, JsonValue]:
     charity_number = string_value(row.get("charityNumber"))
+    active = row.get("active")
     return _record(
         record_id=orgid,
         name=string_value(row.get("name")) or orgid,
@@ -602,7 +609,7 @@ def _findthatcharity_record(row: dict[str, JsonValue], orgid: str) -> dict[str, 
         jurisdiction="GB",
         registration_date=_text(row, "dateRegistered"),
         legal_form=_text(row, "organisationTypePrimary"),
-        status="active" if row.get("active") is True else "removed",
+        status=("active" if active else "removed") if isinstance(active, bool) else None,
         website=_text(row, "url"),
         record_url=f"https://findthatcharity.uk/orgid/{orgid}",
         identifiers={
@@ -620,15 +627,15 @@ class FindThatCharityAdapter(SourceAdapter):
         super().__init__()
 
     def primitive_capabilities(self) -> set[str]:
-        return {"organizations.get"}
+        return {"organizations.get", "organizations.search"}
 
     def describe(self) -> ProviderDescriptor:
         return ProviderDescriptor(
             id=self.provider_id,
             name="findthatcharity.uk (UK charities)",
             description=(
-                "Read one UK charity by its Charity Commission orgid (GB-CHC-...): registration "
-                "status, linked company number, latest income and spending."
+                "Find registered charities in England and Wales by name, then read the "
+                "registration date, status and linked company number by Charity Commission ID."
             ),
             homepage="https://findthatcharity.uk",
             license=(
@@ -642,12 +649,19 @@ class FindThatCharityAdapter(SourceAdapter):
                     summary="Get one UK charity by orgid such as GB-CHC-202918.",
                     input_model=FindThatCharityOptions,
                 ),
+                CapabilityDescriptor(
+                    id="organizations.search",
+                    summary="Search by UK charity name for possible England and Wales registrations.",
+                    input_model=CharitySearchOptions,
+                ),
             ),
         )
 
     async def execute(
         self, capability_id: str, options: BaseModel, *, request_id: str
     ) -> AdapterResult:
+        if capability_id == "organizations.search":
+            return await self._search(cast(CharitySearchOptions, options))
         if capability_id != "organizations.get":
             raise UpstreamError(f"Unsupported capability: {capability_id}")
         orgid = cast(FindThatCharityOptions, options).orgid
@@ -660,6 +674,54 @@ class FindThatCharityAdapter(SourceAdapter):
         payload = as_object(result.json(), context="findthatcharity response")
         record = _findthatcharity_record(payload, orgid)
         return _single(record, result.url, self.provider_id)
+
+    async def _search(self, options: CharitySearchOptions) -> AdapterResult:
+        query = {"query": options.query, "limit": options.limit, "type": "registered-charity"}
+        result = await self._http.get(
+            "https://findthatcharity.uk/reconcile",
+            allowed_hosts=FINDTHATCHARITY_HOSTS,
+            params={"queries": json.dumps({"q0": query}, separators=(",", ":"))},
+        )
+        ensure_success(result, provider=self.provider_id)
+        body = as_object(result.json(), context="findthatcharity reconciliation")
+        group = as_object(body.get("q0"), context="findthatcharity query result")
+        records = []
+        seen = set()
+        for item in as_list(group.get("result"), context="findthatcharity candidates"):
+            match = as_object(item, context="charity candidate")
+            orgid = string_value(match.get("id"))
+            name = string_value(match.get("name"))
+            if not orgid or not name:
+                raise UpstreamError("Charity search returned a candidate without a name or ID")
+            if orgid in seen or not re.fullmatch(r"GB-CHC-[0-9]{5,7}", orgid):
+                continue
+            seen.add(orgid)
+            number = orgid.removeprefix("GB-CHC-")
+            records.append(
+                _record(
+                    record_id=orgid,
+                    name=name.removesuffix(f" ({orgid})").strip(),
+                    registration_number=number,
+                    jurisdiction="GB",
+                    identifiers={"charity_number": number, "orgid": orgid},
+                    record_url=f"https://findthatcharity.uk/orgid/{orgid}",
+                )
+            )
+            if len(records) == options.limit:
+                break
+        return AdapterResult(
+            data={
+                "query": options.query,
+                "records": records,
+                "count": len(records),
+                "limitations": (
+                    "These are name suggestions in England and Wales. Verify the exact "
+                    "name, number and status on the registration before linking a charity."
+                ),
+            },
+            source_urls=[result.url],
+            primitives=[_organization(self.provider_id, r) for r in records],
+        )
 
 
 def build_adapters(http: HttpGateway) -> list[SourceAdapter]:

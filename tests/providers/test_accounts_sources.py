@@ -377,3 +377,47 @@ async def test_vies_failure_cannot_be_reported_as_invalid_vat(settings):
             settings,
             lambda _: httpx.Response(200, json={"userError": "MS_UNAVAILABLE"}),
         )
+
+
+async def test_charity_candidates_only_include_eligible_ids_without_implying_status(settings):
+    import json
+
+    def respond(request):
+        queries = json.loads(request.url.params["queries"])
+        assert queries == {"q0": {"query": "Local Aid", "limit": 5, "type": "registered-charity"}}
+        assert request.url.host == "findthatcharity.uk" and request.url.path == "/reconcile"
+        match = {"id": "GB-CHC-123456", "name": "Local Aid (GB-CHC-123456)", "match": True}
+        return httpx.Response(
+            200,
+            json={
+                "q0": {
+                    "result": [
+                        match,
+                        {**match, "id": "GB-COH-123456"},
+                        match,
+                    ]
+                }
+            },
+        )
+
+    result = await _run(
+        FindThatCharityAdapter, "organizations.search", {"query": "Local Aid"}, settings, respond
+    )
+    assert result.data["count"] == 1
+    assert result.primitives[0].title == "Local Aid"
+    assert result.primitives[0].identifiers["charity_number"] == "123456"
+    assert "status" not in result.primitives[0].attributes
+    assert "suggestions" in result.data["limitations"]
+
+
+async def test_invalid_charity_response_is_not_empty_success(settings):
+    from pergamon.errors import UpstreamError
+
+    with pytest.raises(UpstreamError):
+        await _run(
+            FindThatCharityAdapter,
+            "organizations.search",
+            {"query": "ABC"},
+            settings,
+            lambda request: httpx.Response(200, json={"message": "unavailable"}),
+        )

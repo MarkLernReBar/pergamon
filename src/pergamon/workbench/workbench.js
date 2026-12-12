@@ -1008,7 +1008,7 @@
           { code: "invalid_report" },
         );
       }
-      if (mode === "refresh" && baseline && report.status === "failed") {
+      if (mode === "refresh" && baseline && !reportSnapshot(report)) {
         state.busy = false;
         state.refreshFailure = report;
         refs.loadingPanel.hidden = true;
@@ -1036,7 +1036,7 @@
       renderReport(report);
 
       const rows = reportRows(report).length;
-      if (mode === "preview") {
+      if (mode === "preview" && report.status === "preview") {
         const calls = Array.isArray(report.calls) ? report.calls.length : 0;
         announce(
           `Preview ready. ${calls} ${plural(calls, "call", "calls")} planned. No publisher was contacted.`,
@@ -1056,7 +1056,7 @@
         }
       } else {
         announce(
-          `Investigation complete. ${rows} ${plural(rows, "row", "rows")} returned.`,
+          `${STATUS_META[report.status].label}. ${rows} ${plural(rows, "row", "rows")} returned.`,
         );
       }
       focusResult();
@@ -1232,6 +1232,7 @@
     document.body.classList.remove("is-loading");
     document.body.classList.add("view-result");
     refs.resultKicker.textContent = saved ? "Saved investigation" : "Investigation";
+    refs.resultTitle.classList.toggle("long-question", report.question.length > 100);
     refs.resultTitle.textContent =
       typeof report.question === "string" && report.question.trim()
         ? report.question
@@ -1441,7 +1442,7 @@
       make(
         "p",
         "change-note",
-        "The previous result remains on the page, with its snapshot and citations. The refresh did not return usable evidence.",
+        "The previous result and citations remain on the page. The refresh did not produce a new snapshot.",
       ),
     );
     if (typeof report.guidance === "string" && report.guidance.trim()) {

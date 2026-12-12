@@ -9,6 +9,7 @@ import os
 import time
 from collections.abc import Iterator
 from contextlib import contextmanager
+from importlib.resources import files
 from threading import Thread
 
 import httpx
@@ -37,6 +38,10 @@ EIN_PAYLOAD = {
         "state": "NY",
     }
 }
+
+
+def test_client_distribution_declares_inline_types():
+    assert files("pergamon").joinpath("py.typed").is_file()
 
 
 class Upstream:

@@ -196,6 +196,8 @@ def test_local_keyword_requires_published_labels_and_a_budget(settings, conflict
     if conflict or budget < 5:
         assert report.status == "empty" and not report.rows
         assert calls.count("opendata.paris.fr") == 1
+        reason = "No unique local label" if conflict else "Too few calls remain"
+        assert any(reason in note for note in report.coverage.limitations)
     else:
         assert report.status == "complete" and report.rows[0].fields["title"].source == 4
         assert report.sources[4].call.options["query"] == "jardins"

@@ -26,6 +26,10 @@ from pergamon.run import Run
             {"socrata", "usaspending", "employer-pages"},
         ),
         ("Find active commercial HVAC contractors in Chicago", {"socrata"}),
+        (
+            "Find datasets about gardens in Paris",
+            {"portal-opendata-paris-fr", "wikidata"},
+        ),
         ("What is the current temperature?", set()),
     ],
 )

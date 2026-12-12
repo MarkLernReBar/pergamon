@@ -197,6 +197,8 @@ def _providers(route: Route, question: str) -> list[str]:
     primary = route.calls[0].provider
     if isinstance(route, LicenseCohort):
         providers.update(followup_providers(route, question))
+    elif isinstance(route, CatalogRoute) and datasets.label_language(route):
+        providers.add("wikidata")
     elif isinstance(route, EnvironmentRoute) and route.station_search:
         providers.add(route.station_search.provider)
     elif route.kind == "weather" and primary != "nws":

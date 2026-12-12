@@ -31,6 +31,13 @@ _LANGUAGES = {
 }
 
 
+def label_language(route: CatalogRoute) -> str | None:
+    """Catalog searches can ask Wikidata for a local label after an empty page."""
+    if not route.calls or route.calls[0].capability == "records.query":
+        return None
+    return _LANGUAGES.get(route.country)
+
+
 def _text(value: str) -> str:
     value = unicodedata.normalize("NFKC", value).casefold()
     return " ".join(re.findall(r"\w+", value))
@@ -60,7 +67,10 @@ async def _local_term(run: Run, phrase: str, language: str) -> str | None:
         for p in candidates
         if _text(p.record.title) == _text(phrase)
     }
-    if not ids or len(ids) + 1 > run.remaining:
+    if not ids:
+        return None
+    if len(ids) + 1 > run.remaining:
+        run.note("Too few calls remain to compare every label and retry the catalog.")
         return None
     requests = [
         call("wikidata", "entities.get", id=key, language=language)
@@ -80,9 +90,11 @@ async def _local_term(run: Run, phrase: str, language: str) -> str | None:
         if label != key and re.fullmatch(r"[\w '’\-]{2,100}", label):
             labels.setdefault(label, key)
     if len(labels) != 1:
+        run.note("No unique local label could be verified. Supply the publisher's search term.")
         return None
     value, key = next(iter(labels.items()))
     if _text(value) == _text(phrase):
+        run.note("The local label repeats the original term. No second search was needed.")
         return None
     run.note(
         f"Retried the catalog with the {language} label {value!r} from Wikidata {key}. "
@@ -102,8 +114,10 @@ async def _retry_search(run: Run, route: CatalogRoute, size: int) -> tuple[list[
     ):
         return [], ""
     alternate = None
-    if language := _LANGUAGES.get(route.country):
-        if run.remaining >= 3 and re.fullmatch(r"[\w '’\-]{2,100}", original):
+    if language := label_language(route):
+        if run.remaining < 3:
+            run.note("Too few calls remain to check a local label and retry the catalog.")
+        elif re.fullmatch(r"[\w '’\-]{2,100}", original):
             alternate = await _local_term(run, original, language)
     elif len(original.split()) > 1:
         # A plural head noun can find relevant catalog titles missed by phrase search.

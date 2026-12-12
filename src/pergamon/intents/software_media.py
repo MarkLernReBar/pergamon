@@ -127,6 +127,10 @@ _TOPICAL = re.compile(
 )
 _NAME_FRAMES = (
     re.compile(
+        rf"\b(?:pypi|npm|crates\.io)\b.{{0,30}}?\b(?:for|about|of)\s+(?:the\s+)?"
+        rf"(?P<name>{_NAME})\s+project\b", re.I
+    ),
+    re.compile(
         rf"\b(?:packages?|libraries|library|modules?|crates?|gems?|dependencies?|artifacts?|"
         rf"sdks?|frameworks?|plugins?|addons?)\s+(?:called\s+|named\s+|titled\s+)?"
         rf"(?:the\s+)?(?P<name>{_NAME})",
@@ -367,7 +371,7 @@ def _package_context(question: str) -> bool:
     registry = _REGISTRY.search(question)
     scoped = _SCOPED.search(question)
     return bool(
-        (registry and (noun or metadata))
+        (registry and (noun or metadata or re.search(r"\bproject\b", question, re.I)))
         or (noun and (metadata or _INSTALL.search(question) or _DISCOVERY.search(question)))
         or (ecosystems and noun and metadata)
         or (scoped and metadata)

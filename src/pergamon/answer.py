@@ -5,7 +5,17 @@ from __future__ import annotations
 import re
 import unicodedata
 
-from pergamon import banks, datasets, forecast, operators, packages, papers, places, registration
+from pergamon import (
+    banks,
+    datasets,
+    exact,
+    forecast,
+    operators,
+    packages,
+    papers,
+    places,
+    registration,
+)
 from pergamon.contractors import contractors
 from pergamon.intent import decide
 from pergamon.intents import Route, entertainment, holdings, organizations, software_media
@@ -110,6 +120,8 @@ async def _lookup(run: Run, route: Route) -> list[Row]:
     records = _select(run, route, [p for group in groups for p in group])
     if not records:
         return []
+    if (looked_up := exact.readback(run, records)) is not None:
+        return looked_up
     if any(s.next_call for s in report.sources):
         run.note("Results cover a bounded page. Use the last next_call to continue.")
     ambiguous = route.unique or (

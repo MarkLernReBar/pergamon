@@ -138,6 +138,20 @@
           },
           "summary": {
             "$path": "description"
+          },
+          "attributes": {
+            "max_version": {
+              "$path": "max_version"
+            },
+            "max_stable_version": {
+              "$path": "max_stable_version"
+            },
+            "downloads": {
+              "$path": "downloads"
+            },
+            "updated_at": {
+              "$path": "updated_at"
+            }
           }
         }
       }

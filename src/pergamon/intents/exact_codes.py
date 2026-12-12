@@ -30,7 +30,7 @@ _BARCODE_NOUN = re.compile(
     re.I,
 )
 # An identifier is a standalone run of digits, not part of a longer token or decimal.
-_BARCODE = re.compile(r"(?<![\w.])(\d{8,14})(?![\w.])")
+_BARCODE = re.compile(r"(?<![\w.])([0-9]{8,14})(?!\w|\.\d)")
 _BARE_BARCODE = re.compile(r"\d{12,14}[?.]?")
 # Barcodes already reserved by other identifier systems, and personal numbers.
 _OTHER_IDENTIFIER = re.compile(
@@ -184,6 +184,10 @@ def _barcode(text: str) -> CodeQuery | None:
     code = codes.pop()
     food = bool(_FOOD.search(text))
     cosmetic = bool(_COSMETIC.search(text))
+    if not cosmetic and re.search(
+        r"\b(?:ingredients?|vegetarian|vegan|gluten.free)\b", text, re.I
+    ):
+        food = True
     if food == cosmetic:
         return CodeQuery(clarify="Which catalog holds this barcode, food products or cosmetics?")
     if food:
@@ -233,7 +237,7 @@ def _repository(text: str) -> CodeQuery | None:
     # repository vocabulary or a request the module must decline explicitly.
     if not (named or (pairs and (metadata or unserved or private))):
         return None
-    if private:
+    if private or re.search(r"\bprivate\b", text, re.I):
         return CodeQuery(
             unsupported="Only public repository metadata is read. Private repository "
             "access would require authentication, which this service does not use."
@@ -251,8 +255,7 @@ def _repository(text: str) -> CodeQuery | None:
             )
         if _GITHUB.search(text) or _REPOSITORY_WORD.search(text):
             return CodeQuery(
-                clarify="Provide the exact owner and repository as owner/repository; "
-                "names are not searched or guessed."
+                clarify="Provide the exact owner and repository as owner/repository."
             )
         return None
     distinct = sorted(set(pairs))

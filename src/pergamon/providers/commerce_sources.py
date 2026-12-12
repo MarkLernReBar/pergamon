@@ -251,6 +251,7 @@ class OpenBeautyFactsAdapter(SourceAdapter):
 def _beauty_record(product: dict[str, JsonValue], barcode: str) -> dict[str, JsonValue]:
     return {
         "barcode": _text(product, "code") or barcode,
+        "ingredients_text": _text(product, "ingredients_text_en", "ingredients_text"),
         "name": _text(product, "product_name", "product_name_en", "generic_name"),
         "brand": _text(product, "brands"),
         "brand_owner": _text(product, "brand_owner"),

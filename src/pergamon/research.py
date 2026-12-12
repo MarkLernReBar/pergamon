@@ -393,6 +393,22 @@ _SOURCE_FACTS = {
     ),
     "oai": ("protocolVersion", "granularity", "earliestDatestamp", "deletedRecord"),
     "openrouter": ("context_length", "prompt_price", "completion_price"),
+    "github": (
+        "stargazers_count", "forks_count", "open_issues_count", "language", "default_branch",
+        "archived", "license_spdx", "created_at", "pushed_at",
+    ),
+    "npmjs": ("version", "license", "maintainer_handles"),
+    "pypi": ("version", "license_expression", "requires_python"),
+    "crates": ("max_version", "max_stable_version", "downloads", "updated_at"),
+    "openfoodfacts": (
+        "ingredients_text", "ingredients_analysis_tags", "labels_tags", "lang", "allergens_tags",
+        "nutrition_data_per", "serving_size", "nutriments",
+    ),
+    "openbeautyfacts": ("ingredients_text", "quantity", "categories"),
+    "aviationweather": (
+        "temperature_c", "dewpoint_c", "wind_speed_kt", "wind_direction_deg", "visibility",
+        "altimeter_hpa", "latitude", "longitude",
+    ),
     "itunes": ("artist", "album", "released_at"),
     "jolpica-f1": ("points", "position", "team"),
     "contracts-finder": ("buyer", "deadline", "status", "region"),
@@ -487,6 +503,33 @@ def _compact(call: RecordCall, item: Primitive, columns: tuple[str, ...] = ()) -
                 facts[key] = clip(key, item.attributes[key])
     for key in (*_SOURCE_FACTS.get(item.provider, ()), *columns):
         if (value := item.attributes.get(key)) is not None:
+            if item.provider == "openfoodfacts" and key == "nutriments":
+                if not isinstance(value, dict):
+                    continue
+                value = {
+                    name: amount
+                    for name, amount in value.items()
+                    if name.endswith(("_100g", "_unit", "_serving"))
+                    and name.split("_", 1)[0]
+                    in {
+                        "energy-kcal",
+                        "fat",
+                        "proteins",
+                        "salt",
+                        "sugars",
+                        "carbohydrates",
+                        "fiber",
+                    }
+                }
+            if item.provider == "npmjs" and key == "maintainer_handles":
+                if not isinstance(value, list):
+                    continue
+                names: list[JsonValue] = [
+                    v for v in value if isinstance(v, str) and re.fullmatch(r"[\w.-]+", v)
+                ]
+                if len(names) != len(value):
+                    shortened.append(key)
+                value = names
             if item.provider == "wikipedia" and key == "extract" and isinstance(value, str):
                 if passage := _passage(value, str(call.options.get("query", ""))):
                     facts[key] = passage

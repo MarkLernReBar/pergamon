@@ -63,6 +63,35 @@
           },
           "labels": {
             "$path": "topics"
+          },
+          "attributes": {
+            "stargazers_count": {
+              "$path": "stargazers_count"
+            },
+            "forks_count": {
+              "$path": "forks_count"
+            },
+            "open_issues_count": {
+              "$path": "open_issues_count"
+            },
+            "language": {
+              "$path": "language"
+            },
+            "default_branch": {
+              "$path": "default_branch"
+            },
+            "archived": {
+              "$path": "archived"
+            },
+            "license_spdx": {
+              "$path": "license.spdx_id"
+            },
+            "created_at": {
+              "$path": "created_at"
+            },
+            "pushed_at": {
+              "$path": "pushed_at"
+            }
           }
         }
       }

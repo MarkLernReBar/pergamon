@@ -241,6 +241,8 @@ def _resolve_response_template(
     if set(template) == {"$map"}:
         spec = as_dict(template["$map"]) or {}
         items_value = _resolve_response_template(spec.get("items"), payload, context=context)
+        if items_value is None and spec.get("optional") is True:
+            return None
         items = as_list(items_value)
         if items is None:
             raise PrimitiveMappingError(f"{context}: $map items is not an array")

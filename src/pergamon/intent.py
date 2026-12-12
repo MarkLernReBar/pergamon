@@ -15,6 +15,7 @@ from pergamon.intents import (
     contractors,
     entertainment,
     environment,
+    exact_codes,
     finance,
     holdings,
     jobs,
@@ -178,6 +179,11 @@ def interpret(question: str) -> Route | None:
                 calls=[call("wikidata", "entities.search", query=subject, limit=10)],
                 scope="Matching Wikidata catalog entries",
             )
+    if coded := exact_codes.interpret(clean):
+        if coded.calls or coded.unsupported or re.search(
+            r"\b(?:ICAO|METAR|aviation|airport|aerodrome|bar\s?code|GitHub)\b", clean, re.I
+        ):
+            return coded
     if catalog := civic.catalog(clean):
         return catalog
     if domestic := registration.interpret(clean):
@@ -228,6 +234,7 @@ def _ground(registry: ProviderRegistry, text: str, route: Route) -> Route:
             (
                 BankQuery,
                 civic.CatalogRoute,
+                exact_codes.CodeQuery,
                 papers.PaperRoute,
                 operators.OperatorRoute,
                 registration.DomesticRegister,

@@ -58,6 +58,23 @@
           },
           "labels": {
             "$path": "keywords"
+          },
+          "attributes": {
+            "version": {
+              "$path": "version"
+            },
+            "license": {
+              "$path": "license"
+            },
+            "maintainer_handles": {
+              "$map": {
+                "items": {
+                  "$path": "maintainers"
+                },
+                "field": "name",
+                "optional": true
+              }
+            }
           }
         }
       }

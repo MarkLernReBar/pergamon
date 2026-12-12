@@ -60,6 +60,17 @@
             "$list": {
               "$path": "info.keywords"
             }
+          },
+          "attributes": {
+            "version": {
+              "$path": "info.version"
+            },
+            "requires_python": {
+              "$path": "info.requires_python"
+            },
+            "license_expression": {
+              "$path": "info.license_expression"
+            }
           }
         }
       }

@@ -190,6 +190,9 @@ class Gateway:
                 in {
                     "fdic-banks",
                     "openmeteo",
+                    "openbeautyfacts",
+                    "github",
+                    "pypi",
                     "worldbank",
                     "usgs-water",
                     "gleif",

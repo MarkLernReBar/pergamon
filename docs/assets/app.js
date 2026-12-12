@@ -605,7 +605,7 @@ async function load() {
   window.addEventListener("popstate", readSelection);
   byId("fallback").hidden = true;
   // The task cards load after the browser's first fragment scroll.
-  if (["#sources", "#start", "#tasks"].includes(location.hash))
+  if (["#sources", "#start", "#tasks", "#alternatives"].includes(location.hash))
     byId(location.hash.slice(1)).scrollIntoView();
   query.addEventListener("input", () => filter());
   category.addEventListener("change", () => filter());

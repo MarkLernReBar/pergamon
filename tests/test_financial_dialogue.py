@@ -532,3 +532,37 @@ async def test_a_prefix_alone_cannot_establish_a_bank():
     bank = institution(7701, "Acme Industries Bank", "Pine City", "MN")
     rows = await collect(FakeRun([[bank]]), route("Acme"))
     assert rows[0].fields["name"].confidence == "candidate"
+
+
+async def test_confirmed_charter_points_to_the_issuer_not_the_fdic_office():
+    bank = institution(
+        9901, "Coast Bank", "Seattle", "WA", state_name="Washington", bank_class="NM"
+    )
+    bank.record.facts.update(website="https://www.coast.bank", CHRTAGNT="STATE")
+    roster = Pick(
+        2,
+        Record(
+            id="us-bank-charters:wa:coast-bank",
+            kind="organization",
+            title="Coast Bank",
+            facts={
+                "headquarters": "Seattle, WA",
+                "jurisdiction": "Washington",
+                "website": "https://coast.bank",
+            },
+        ),
+    )
+    rows = await collect(
+        FakeRun([[bank], [bank], [roster]]), route("Coast Bank", wants_charter=True)
+    )
+    result = rows[0]
+    assert result.links["charter"].status == "match" and not result.gaps
+    assert result.fields["chartering_state"].source == 2
+    assert result.fields["headquarters_state"].source == 0
+    assert result.fields["chartering_state"].value == "Washington"
+    roster.record.facts["website"] = "https://unrelated.bank"
+    rows = await collect(
+        FakeRun([[bank], [bank], [roster]]), route("Coast Bank", wants_charter=True)
+    )
+    assert not rows[0].links and "chartering_state" in rows[0].gaps
+    assert rows[0].fields["chartering_state"].confidence == "candidate"

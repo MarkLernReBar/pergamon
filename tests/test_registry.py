@@ -8,7 +8,7 @@ async def test_registry_has_unique_providers_and_valid_capability_schemas(settin
     try:
         registry = app.state.registry
         providers = registry.all()
-        assert len(providers) == 1432
+        assert len(providers) == 1433
         assert len({adapter.provider_id for adapter in providers}) == len(providers)
         for adapter in providers:
             capability_ids = [capability.id for capability in adapter.descriptor.capabilities]

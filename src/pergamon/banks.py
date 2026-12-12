@@ -17,7 +17,7 @@ from urllib.parse import urlsplit
 from pydantic import JsonValue
 
 from pergamon.intents import Route, call
-from pergamon.questions import Fact, Row
+from pergamon.questions import Fact, Link, Row
 from pergamon.run import Pick, Run
 
 STATE_TEXT = (
@@ -401,6 +401,8 @@ def _institution_row(
     }
     if pick.record.facts.get("headquarters"):
         fields["headquarters"] = _fact(pick, "facts.headquarters", confidence)
+    if pick.record.facts.get("jurisdiction"):
+        fields["headquarters_state"] = _fact(pick, "facts.jurisdiction", confidence)
     if pick.record.facts.get("website"):
         fields["website"] = _fact(pick, "facts.website", confidence)
     charter_gaps: dict[str, str] = {}
@@ -532,6 +534,60 @@ def _branch_row(pick: Pick) -> Row:
     return Row(key=pick.record.id, fields=fields)
 
 
+async def _verify_charter(run: Run, institution: Pick, row: Row) -> None:
+    """Use the office state to choose a roster. Only the issuing register can confirm it."""
+    facts = institution.record.facts
+    city, state = _headquarters(facts)
+    if not city or state not in {"WA", "ND"} or facts.get("CHRTAGNT") != "STATE":
+        return
+    matches = await run.read(
+        call(
+            "us-bank-charters",
+            "institutions.search",
+            state=state,
+            name=institution.record.title,
+            limit=2,
+        ),
+        2,
+    )
+    if len(matches) != 1:
+        run.note("No unique charter roster record matched this name.", incomplete=True)
+        return
+    roster = matches[0]
+    registered = roster.record.facts
+    website = registered.get("website")
+    if not isinstance(website, str):
+        run.note("The charter roster has no website to verify the bank.", incomplete=True)
+        return
+    roster_host = urlsplit(website).hostname
+    if not (
+        normalized(roster.record.title) == normalized(institution.record.title)
+        and _headquarters(registered) == (city, state)
+        and registered.get("jurisdiction") == facts.get("jurisdiction")
+        and roster_host
+        and _has_website(institution, roster_host.removeprefix("www."))
+    ):
+        run.note("The state roster and federal record do not agree on the bank.", incomplete=True)
+        return
+    row.fields["chartering_state"] = roster.fact("facts.jurisdiction")
+    row.fields["register_name"] = roster.fact("title")
+    row.fields["register_website"] = roster.fact("facts.website")
+    row.fields["register_headquarters"] = roster.fact("facts.headquarters")
+    row.links["charter"] = Link(
+        status="match",
+        reason="The regulator and FDIC agree on bank name, headquarters and website.",
+        fields=[
+            "name",
+            "headquarters",
+            "website",
+            "register_name",
+            "register_headquarters",
+            "register_website",
+        ],
+    )
+    row.gaps.pop("chartering_state", None)
+
+
 async def collect(run: Run, route: Route) -> list[Row]:
     """Resolve one named bank and return rows cited from the publisher's records."""
     if not isinstance(route, BankQuery):
@@ -576,6 +632,7 @@ async def collect(run: Run, route: Route) -> list[Row]:
         return []
     identity = _institution_row(institution, route)
     if route.wants_charter and "chartering_state" in identity.fields:
+        await _verify_charter(run, institution, identity)
         fact = identity.fields["chartering_state"]
         if fact.confidence == "candidate":
             run.note(

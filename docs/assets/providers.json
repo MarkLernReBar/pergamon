@@ -12983,7 +12983,7 @@
       },
       {
         "id": "organizations.search",
-        "summary": "Search by UK charity name for possible England and Wales registrations.",
+        "summary": "Find England and Wales registrations by UK charity name.",
         "required": [
           "query"
         ],
@@ -34318,6 +34318,32 @@
           "offset"
         ],
         "example": {
+          "limit": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "us-bank-charters",
+    "name": "State Bank Charters (WA, ND)",
+    "category": "Finance",
+    "website": "https://dfi.wa.gov/banks/who-we-regulate/commercial",
+    "license": "State regulator public directory. Check the regulator's licence and terms before redistribution.",
+    "credit": "Washington State Department of Financial Institutions; North Dakota Department of Financial Institutions",
+    "operations": [
+      {
+        "id": "institutions.search",
+        "summary": "Find banks chartered in Washington or North Dakota by exact name, with head office, published website, and issuing-state roster.",
+        "required": [
+          "state",
+          "name"
+        ],
+        "optional": [
+          "limit"
+        ],
+        "example": {
+          "state": "WA",
+          "name": "Washington Trust Bank",
           "limit": 2
         }
       }

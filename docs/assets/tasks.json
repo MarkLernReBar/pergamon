@@ -10,7 +10,7 @@
   {"id":"organizations","title":"Look up a nonprofit","terms":"EIN IRS tax charity foundation organization non-profit","providers":["propublica-nonprofits"]},
   {"id":"locations","title":"Locate an address","terms":"places address city coordinates","providers":["zippopotam","photon"]},
   {"id":"datasets","title":"Find research datasets","terms":"open data DOI scientific repositories","providers":["zenodo","datacite","harvarddataverse"]},
-  {"id":"banks","title":"Check a bank’s finances","terms":"institutions deposits branches locations financials","providers":["fdic-banks"]},
+  {"id":"banks","title":"Check a bank’s finances","terms":"institutions deposits branches locations financials chartering authority state bank regulator","providers":["fdic-banks","us-bank-charters"]},
   {"id":"trials","title":"Find clinical trials","terms":"clinical studies medicine health trials recruitment","providers":["clinicaltrials"]},
   {"id":"art","title":"Explore museum art","terms":"artworks paintings collection artist Monet","providers":["artic","clevelandart"]},
   {"id":"spending","title":"Trace federal spending","terms":"government contracts grants awards procurement recipients obligations","providers":["usaspending"]},

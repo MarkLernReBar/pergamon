@@ -1,0 +1,29 @@
+[
+  {
+    "provider": "us-bank-charters",
+    "capability": "institutions.search",
+    "options": {
+      "state": "WA",
+      "name": "Washington Trust Bank",
+      "limit": 2
+    }
+  },
+  {
+    "provider": "us-bank-charters",
+    "capability": "institutions.search",
+    "options": {
+      "state": "WA",
+      "name": "WaFd Bank",
+      "limit": 2
+    }
+  },
+  {
+    "provider": "us-bank-charters",
+    "capability": "institutions.search",
+    "options": {
+      "state": "ND",
+      "name": "Bell Bank",
+      "limit": 2
+    }
+  }
+]

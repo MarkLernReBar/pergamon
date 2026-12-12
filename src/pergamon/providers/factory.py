@@ -7,6 +7,7 @@ from pergamon.providers import (
     accounts_sources,
     audience_sources,
     business_sources,
+    charters,
     civic_sources,
     commerce_sources,
     culture_sources,
@@ -127,6 +128,7 @@ def build_adapters(settings: Settings, http: HttpGateway) -> list[SourceAdapter]
     adapters.extend(entertainment_sources.build_adapters(http))
     adapters.extend(earth_sources.build_adapters(http))
     adapters.extend(finance_sources.build_adapters(http))
+    adapters.extend(charters.build_adapters(http))
     adapters.extend(business_sources.build_adapters(http))
     adapters.extend(hiring_sources.build_adapters(http))
     adapters.extend(culture_sources.build_adapters(http))

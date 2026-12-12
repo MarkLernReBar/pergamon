@@ -1,6 +1,6 @@
 ---
 name: pergamon
-description: Use Pergamon, the self-hosted public/open data gateway, to search and fetch records from 1,434 built-in providers (Crossref, PubMed, arXiv, SEC, USAspending, World Bank, job boards, Socrata, CKAN, GBIF, Open-Meteo, UniProt, and more) over HTTP or MCP. Covers provider discovery, capability schemas, execution, provenance handling, error retry rules, and the hard limits on unsafe or paid sources.
+description: Use Pergamon, the self-hosted public/open data gateway, to search and fetch records from 1,435 built-in providers (Crossref, PubMed, arXiv, SEC, USAspending, World Bank, job boards, Socrata, CKAN, GBIF, Open-Meteo, UniProt, and more) over HTTP or MCP. Covers provider discovery, capability schemas, execution, provenance handling, error retry rules, and the hard limits on unsafe or paid sources.
 ---
 
 # Pergamon

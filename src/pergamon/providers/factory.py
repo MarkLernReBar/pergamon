@@ -70,6 +70,7 @@ from pergamon.providers.opendata import (
 from pergamon.providers.portals import PortalAdapter, publishers
 from pergamon.providers.registries import GLEIFAdapter, WorldBankAdapter
 from pergamon.providers.scholarly import ArxivAdapter, EuropePMCAdapter, PubMedAdapter
+from pergamon.providers.uk_charities import OpenCharitiesAdapter
 
 
 def build_adapters(settings: Settings, http: HttpGateway) -> list[SourceAdapter]:
@@ -96,6 +97,7 @@ def build_adapters(settings: Settings, http: HttpGateway) -> list[SourceAdapter]
         HackerNewsAdapter(http),
         LeverAdapter(http),
         NPIAdapter(http),
+        OpenCharitiesAdapter(http),
         OpenFDAAdapter(settings, http),
         OpenFoodFactsAdapter(http),
         OAIAdapter(settings, http),

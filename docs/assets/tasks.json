@@ -52,7 +52,7 @@
   {"id":"breweries","title":"Find breweries","terms":"local brewery beer taproom","providers":["openbrewerydb"]},
   {"id":"games","title":"Explore game data","terms":"types game encyclopedia pokedex","providers":["pokeapi"]},
   {"id":"local-business","title":"Find licensed businesses","terms":"business licenses company industry prospecting establishment register city chicago seattle austin calgary colorado washington delaware new york los angeles","providers":["business-licenses"]},
-  {"id":"registry","title":"Check business registrations","terms":"Brazil Finland CNPJ PRH VAT Europe broker dealers charities","providers":["brasilapi","finland-prh","eu-vies","finra-brokercheck","uk-findthatcharity"]},
+  {"id":"registry","title":"Check business registrations","terms":"Brazil Finland CNPJ PRH VAT Europe broker dealers UK charities England Wales Scotland Northern Ireland","providers":["brasilapi","finland-prh","eu-vies","finra-brokercheck","uk-findthatcharity","opencharities"]},
   {"id":"prefix","title":"Look up a phone prefix","terms":"Canadian area codes central office carrier","providers":["cnac"]},
   {"id":"legislatures","title":"Explore parliaments","terms":"elected officials MP MEP divisions voting bills legislation","providers":["uk-parliament","brazil-camara","canada-openparliament","eu-parliament","ireland-oireachtas","scotland-parliament"]},
   {"id":"safety","title":"Check product recalls","terms":"cars vehicles consumer products recalls VIN","providers":["cpsc","nhtsa"]},

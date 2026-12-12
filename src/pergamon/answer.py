@@ -217,7 +217,7 @@ async def ask(service: Research, request: AskRequest, request_id: str) -> Report
         rows = await datasets.collect(run, route)
     elif isinstance(route, LicenseCohort):
         rows = await contractors(run, route)
-    elif isinstance(route, registration.DomesticRegister):
+    elif isinstance(route, (registration.DomesticRegister, registration.CharityByNumber)):
         rows = await registration.collect(run, route)
     elif isinstance(route, operators.OperatorRoute):
         rows = await operators.collect(run, route)

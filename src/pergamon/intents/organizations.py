@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING
 
 from pydantic import JsonValue
 
+from pergamon import registration
 from pergamon.intents import Route, call
 
 if TYPE_CHECKING:
@@ -220,7 +221,6 @@ _UK_CHARITY = re.compile(
     r"\b(?:Charity\s+Commission|registered\s+charity|charity\s+number|GB-CHC|findthatcharity)\b",
     re.I,
 )
-_SCOTLAND_NI = re.compile(r"\b(?:Scotland|Scottish|Northern\s+Ireland)\b", re.I)
 _US_MARKER = re.compile(
     r"\b(?:United\s+States|(?-i:USA|U\.S\.A?\.?|US)|America|American|IRS|ProPublica|"
     r"Nonprofit\s+Explorer)\b",
@@ -386,7 +386,6 @@ _UK_CHARITY_NUMBER = re.compile(
     r"\b(\d{5,7})\s+(?:registered\s+charity|charity\s+number|charity\s+commission)\b",
     re.I,
 )
-_SCOTTISH_NI_CHARITY = re.compile(r"\b(?:SC\d{6}|NIC\d{6})\b", re.I)
 _UK_COMPANY_NUMBER = re.compile(
     r"\b(?:Companies\s+House|UK\s+company\s+(?:number|registration)|British\s+company\s+"
     r"(?:number|registration))\b",
@@ -1035,25 +1034,13 @@ def _identifier_route(text: str) -> Route | None:
             "brasilapi", "companies.get", "Brazilian company registration by CNPJ",
             cnpj=cnpj_context.group(1),
         )
-    if _SCOTTISH_NI_CHARITY.search(text) and re.search(
-        r"\bcharit(?:y|ies|able)\b", text, re.I
-    ):
-        return Route(
-            unsupported="The Scottish and Northern Ireland charity registers are not "
-            "available; this route covers England and Wales."
-        )
-    uk_charity = _UK_CHARITY_ID.search(text)
-    if uk_charity:
-        return _get(
-            "uk-findthatcharity", "organizations.get",
-            "England and Wales charity registration", orgid=f"GB-CHC-{uk_charity.group(1)}",
-        )
+    if regional := registration.regional_charity(text):
+        return regional
+    if uk_charity := _UK_CHARITY_ID.search(text):
+        return registration.by_number(text, "ew", uk_charity.group(1))
     for found in _UK_CHARITY_NUMBER.finditer(text):
         value = next(group for group in found.groups() if group)
-        return _get(
-            "uk-findthatcharity", "organizations.get",
-            "England and Wales charity registration", orgid=f"GB-CHC-{value}",
-        )
+        return registration.by_number(text, "ew", value)
     vat = _VAT_LABEL.search(text)
     if not vat and _VAT_REQUEST.search(text):
         vat = _VAT_TOKEN.search(text)
@@ -1138,11 +1125,6 @@ def _local(region: str, name: str, limit: int | None, unique: bool) -> Route:
 
 
 def _uk_charity_clarify(text: str) -> Route:
-    if _SCOTLAND_NI.search(text):
-        return Route(
-            unsupported="The Scottish and Northern Ireland charity registers are not "
-            "available; this route covers England and Wales."
-        )
     return Route(clarify="Provide the England and Wales registered charity number (5-7 digits).")
 
 

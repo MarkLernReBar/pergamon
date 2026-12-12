@@ -77,7 +77,13 @@ def test_identifier_records(question, provider, capability, options) -> None:
     for key, value in options.items():
         assert call.options[key] == value
     assert route.kind == "lookup"
-    assert route.alternatives == []
+    if provider == "uk-findthatcharity":
+        (alternative,) = route.alternatives
+        assert alternative.provider == "opencharities"
+        assert alternative.capability == "organizations.get"
+        assert alternative.options == {"orgid": "ew/" + options["orgid"].removeprefix("GB-CHC-")}
+    else:
+        assert route.alternatives == []
 
 
 def test_identifier_wins_over_extra_fields() -> None:
@@ -144,7 +150,7 @@ def test_legal_name_searches_preserve_jurisdiction() -> None:
     assert route.subject == "Acme"
 
 
-def test_us_nonprofit_and_uk_charity_forms() -> None:
+def test_us_nonprofit_and_uk_charity_forms(registry) -> None:
     for question in (
         "Ford Foundation, NY",
         "Ford Foundation (New York)",
@@ -162,8 +168,16 @@ def test_us_nonprofit_and_uk_charity_forms() -> None:
 
     assert "charity number" in (route_for("UK charity named Oxfam").clarify or "")
     assert "US nonprofit" in (route_for("charity named Oxfam").clarify or "")
-    assert "Scottish" in (route_for("Scottish charity SC039042").unsupported or "")
-    assert "Scottish" in (route_for("Scottish charity named Oxfam").unsupported or "")
+    for query, capability, inputs in (
+        ("Scottish charity SC039042", "organizations.get", {"orgid": "sc/SC039042"}),
+        ("Scottish charity named Oxfam", "organizations.search",
+         {"country": "sc", "query": "Oxfam"}),
+        ("Northern Ireland charity NIC101848", "organizations.get", {"orgid": "ni/101848"}),
+    ):
+        route, call = one_call(query)
+        assert_valid(registry, route)
+        assert call.provider == "opencharities"
+        assert (call.capability, call.options) == (capability, inputs)
     assert "US IRS" in (route_for("Canadian nonprofit Acme").unsupported or "")
     assert "Companies House" in (
         route_for("UK Companies House number 12345678").unsupported or ""

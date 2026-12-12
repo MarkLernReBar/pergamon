@@ -7,7 +7,9 @@ import unicodedata
 from typing import Literal
 
 from pergamon.intents import Route, call
+from pergamon.providers.uk_charities import REGISTERS, Register
 from pergamon.questions import Link, Row
+from pergamon.research import RecordCall
 from pergamon.run import Pick, Run
 
 # Identify a public name even when qualifiers or requested fields come first.
@@ -30,6 +32,9 @@ _CONTEXT = {
     "england",
     "wales",
     "register",
+    "scotland",
+    "scottish",
+    "northern ireland",
     "united kingdom",
 }
 
@@ -37,6 +42,12 @@ _CONTEXT = {
 class DomesticRegister(Route):
     country: Literal["BR", "GB"]
     name: str
+    question: str
+    registry_region: Register | None = None
+
+
+class CharityByNumber(Route):
+    number: str
     question: str
 
 
@@ -67,7 +78,53 @@ def _subject(text: str, brazil: bool) -> str | None:
     return names[0] if len(names) == 1 else None
 
 
-def interpret(text: str) -> DomesticRegister | None:
+def by_number(
+    question: str, register: Register, number: str, *, prefer_directory: bool = True
+) -> CharityByNumber:
+    direct = call("opencharities", "organizations.get", orgid=f"{register}/{number}")
+    primary = register == "ew" and prefer_directory
+    return CharityByNumber(
+        calls=[call("uk-findthatcharity", "organizations.get", orgid="GB-CHC-" + number)]
+        if primary
+        else [direct],
+        alternatives=[direct] if primary else [],
+        number=number,
+        question=question,
+        scope=f"{REGISTERS[register]} charity registration",
+    )
+
+
+def regional_charity(text: str) -> Route | None:
+    if not re.search(r"\bcharit(?:y|ies|able)\b", text, re.I):
+        return None
+    sc = re.search(r"\b(?:Scotland|Scottish|SC\d{6})\b", text, re.I)
+    ni = re.search(r"\b(?:Northern\s+Ireland|NIC\d{6})\b", text, re.I)
+    if not sc and not ni:
+        return None
+    if sc and ni or re.search(r"\b(?:GB-CHC|England|Wales)\b", text, re.I):
+        return Route(clarify="Specify one charity register and its name or number.")
+    register: Register = "sc" if sc else "ni"
+    numbers = re.findall(r"\b(?:SC|NIC)?\d{5,7}\b", text, re.I)
+    if len(numbers) == 1 and re.fullmatch(r"(?:SC|NIC)?\d{6}", numbers[0], re.I):
+        number = numbers[0][-6:]
+        return by_number(text, register, "SC" + number if sc else number)
+    name = _subject(text, False)
+    if numbers or not name:
+        return Route(clarify=f"Give a charity name or number in {REGISTERS[register]}.")
+    return DomesticRegister(
+        country="GB",
+        registry_region=register,
+        name=name,
+        question=text,
+        kind="company",
+        calls=[call("opencharities", "organizations.search", query=name, country=register)],
+        scope=f"{REGISTERS[register]} charity registration checked by name and number",
+    )
+
+
+def interpret(text: str) -> Route | None:
+    if regional := regional_charity(text):
+        return regional
     brazil = bool(re.search(r"\b(?:CNPJ|CNAE)\b", text, re.I))
     if brazil:
         if re.search(r"(?:\d[. /-]*){14}", text):
@@ -97,8 +154,10 @@ def interpret(text: str) -> DomesticRegister | None:
                 )
     else:
         lookup = call("uk-findthatcharity", "organizations.search", query=name, limit=10)
+        alternatives.append(call("opencharities", "organizations.search", query=name, country="ew"))
     return DomesticRegister(
         country="BR" if brazil else "GB",
+        registry_region=None if brazil else "ew",
         name=name,
         question=text,
         kind="company",
@@ -144,34 +203,98 @@ def _unconfirmed(run: Run, candidates: list[Pick], reason: str) -> list[Row]:
     return rows
 
 
-async def collect(run: Run, route: DomesticRegister) -> list[Row]:
-    brazil = route.country == "BR"
-    field = "cnpj" if brazil else "charity_number"
+async def _charity_lookup(
+    run: Run, primary: RecordCall, alternatives: list[RecordCall], size: int
+) -> list[Pick]:
+    records = await run.read(primary, size)
+    if records or not alternatives or not run.remaining:
+        return records
+    error = run.report.sources[-1].error
+    if not error or not error.retryable:
+        return records
+    run.note(
+        "Find that Charity was unavailable. Checking the same England and Wales register "
+        "via OpenCharities. These are two views of one register."
+    )
+    return await run.read(alternatives[0], size)
+
+
+def _charity_row(route: CharityByNumber, pick: Pick) -> Row:
+    row = pick.row()
+    if re.search(r"\baddress\b", route.question, re.I):
+        row.gaps["address"] = "This registration lookup excludes contact details."
+    for phrase, path, present in (
+        (r"company (?:registration )?number", "company_number", pick.record.identifiers),
+        (r"legal (?:form|structure)", "legal_form", pick.record.facts),
+        (r"when|date|registration began", "registration_date", pick.record.facts),
+        (r"status|active|still registered", "status", pick.record.facts),
+    ):
+        if re.search(rf"\b(?:{phrase})\b", route.question, re.I) and not present.get(path):
+            row.gaps[path] = "The register did not return this field."
+    return row
+
+
+async def _detail(run: Run, route: CharityByNumber) -> list[Pick]:
+    return await _charity_lookup(run, route.calls[0], route.alternatives, 1)
+
+
+async def collect(run: Run, route: DomesticRegister | CharityByNumber) -> list[Row]:
+    if isinstance(route, CharityByNumber):
+        details = await _detail(run, route)
+        if not details:
+            return []
+        if details[0].record.identifiers.get("charity_number") != route.number:
+            run.note("The register did not confirm the requested number.", incomplete=True)
+            return []
+        return [_charity_row(route, details[0])]
+
+    field = "cnpj" if route.country == "BR" else "charity_number"
     by_id: dict[str, Pick] = {}
-    for search in route.calls + route.alternatives:
-        for r in await run.read(search, 10):
+    variants: list[Pick] = []
+    searches = route.calls if route.registry_region else route.calls + route.alternatives
+    for search in searches:
+        if route.registry_region:
+            hits = await _charity_lookup(run, search, route.alternatives, 10)
+        else:
+            hits = await run.read(search, 10)
+        for r in hits:
             if field in r.record.identifiers and _match_name(route, r.record.title):
                 by_id[r.record.identifiers[field]] = r
+            elif route.registry_region and _key(r.record.title) in {
+                _key(route.name) + "ltd",
+                _key(route.name) + "limited",
+            }:
+                variants.append(r)
         if by_id:
             break
+    if not by_id and variants:
+        return _unconfirmed(
+            run, variants, "The legal suffix differs. Supply the exact registered name or number."
+        )
     if not by_id:
         run.note("No exact registered name with a usable number. Supply the registry ID.")
         return []
     if len(by_id) != 1:
         return _unconfirmed(run, list(by_id.values()), "Several registrations require review.")
     number, candidate = next(iter(by_id.items()))
-    lookup = (
-        call("brasilapi", "companies.get", cnpj=number)
-        if brazil
-        else call("uk-findthatcharity", "organizations.get", orgid="GB-CHC-" + number)
-    )
-    detail = await run.read(lookup, 1)
+    charity = None
+    if route.registry_region:
+        charity = by_number(
+            route.question,
+            route.registry_region,
+            number,
+            prefer_directory=run.report.sources[candidate.source].call.provider
+            == "uk-findthatcharity",
+        )
+        detail = await _detail(run, charity)
+    else:
+        detail = await run.read(call("brasilapi", "companies.get", cnpj=number), 1)
     if not detail or not (
         detail[0].record.identifiers.get(field) == number
         and _key(detail[0].record.title) == _key(candidate.record.title)
     ):
         return _unconfirmed(run, [candidate], "Name and number could not both be confirmed.")
-    row = detail[0].row()
+    row = _charity_row(charity, detail[0]) if charity else detail[0].row()
     row.fields["directory_name"] = candidate.fact("title")
     row.fields["directory_number"] = candidate.fact(f"identifiers.{field}")
     row.links["registration"] = Link(

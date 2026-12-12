@@ -109,6 +109,7 @@ Generated from the live provider registry. Do not edit by hand.
 | **OpenAlex** (`openalex`) | `works.search`, `works.get` | CC0 1.0 metadata; linked full text keeps its own licence — OpenAlex (OurResearch) |
 | **Open Beauty Facts** (`openbeautyfacts`) | `products.get` | ODbL (Open Beauty Facts) — Open Beauty Facts contributors |
 | **Open Brewery DB** (`openbrewerydb`) | `breweries.search`, `breweries.get` | Open Brewery DB terms; verify redistribution rights — Open Brewery DB |
+| **OpenCharities** (`opencharities`) | `organizations.search`, `organizations.get` | Check the relevant regulator's terms before republishing register data. — OpenCharities. Registers of the Charity Commission for England and Wales, the Scottish Charity Regulator and the Charity Commission for Northern Ireland. |
 | **OpenCitations COCI** (`opencitations`) | `citations.list` | CC0 1.0 (OpenCitations data) — OpenCitations - OpenCitations COCI dataset |
 | **openFDA** (`openfda`) | `drug.labels.search`, `recalls.search` | U.S. Government public data; openFDA terms apply — U.S. Food and Drug Administration / openFDA |
 | **Open Food Facts** (`openfoodfacts`) | `products.get`, `products.search` | Open Database License (ODbL); product images and data have separate rights — Open Food Facts contributors |

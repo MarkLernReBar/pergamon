@@ -106,6 +106,7 @@ async def main() -> None:
         batches = {
             "accounts",
             "audience",
+            "charities",
             "charters",
             "civic",
             "commerce",

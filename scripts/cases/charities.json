@@ -1,0 +1,12 @@
+[
+  {
+    "provider": "opencharities",
+    "capability": "organizations.search",
+    "options": {"country": "sc", "query": "wildlife trust"}
+  },
+  {
+    "provider": "opencharities",
+    "capability": "organizations.get",
+    "options": {"orgid": "ni/101848"}
+  }
+]

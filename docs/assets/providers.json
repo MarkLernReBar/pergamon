@@ -26188,6 +26188,42 @@
     ]
   },
   {
+    "id": "opencharities",
+    "name": "OpenCharities",
+    "category": "Business",
+    "website": "https://opencharities.uk",
+    "license": "Check the relevant regulator's terms before republishing register data.",
+    "credit": "OpenCharities. Registers of the Charity Commission for England and Wales, the Scottish Charity Regulator and the Charity Commission for Northern Ireland.",
+    "operations": [
+      {
+        "id": "organizations.search",
+        "summary": "Search a UK charity register by name. Up to 25 results per page.",
+        "required": [
+          "country",
+          "query"
+        ],
+        "optional": [
+          "page"
+        ],
+        "example": {
+          "country": "sc",
+          "query": "wildlife trust"
+        }
+      },
+      {
+        "id": "organizations.get",
+        "summary": "Read a charity registration by register and charity number.",
+        "required": [
+          "orgid"
+        ],
+        "optional": [],
+        "example": {
+          "orgid": "ni/101848"
+        }
+      }
+    ]
+  },
+  {
     "id": "opencitations",
     "name": "OpenCitations COCI",
     "category": "Research",

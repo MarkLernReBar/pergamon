@@ -137,3 +137,14 @@ class Run:
             report.guidance = (
                 "Cite the selected records with their source URLs and retrieval times."
             )
+        if len(report.calls) != len(report.sources):
+            report.guidance += (
+                f" The plan has {len(report.calls)} starting calls. "
+                f"The run used {len(report.sources)} of {self.request.max_calls} logical calls. "
+                "See sources for every result."
+            )
+        if report.status == "partial" and report.coverage.exhaustive:
+            report.guidance += (
+                " The base register is complete within scope. Follow-up evidence has gaps. "
+                "A missing row on a partial refresh stays unobserved."
+            )

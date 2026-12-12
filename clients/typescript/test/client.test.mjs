@@ -857,3 +857,16 @@ test("exportCsv keeps the abort and timeout semantics of ask", async () => {
     },
   );
 });
+
+test("partial coverage identifies unchecked keys without silently discarding or duplicating them", () => {
+  const input = completeReport();
+  const group = input.coverage.investigations.organizations;
+  group.considered = 4;
+  group.unchecked_keys = ["org-17", "org-18"];
+  const saved = parseReport(input);
+  assert.deepEqual(saved.coverage.investigations.organizations.unchecked_keys, group.unchecked_keys);
+  for (const ids of [["org-17"], ["org-17", "org-17"]]) {
+    group.unchecked_keys = ids;
+    assert.throws(() => parseReport(input), /inconsistent unchecked keys/);
+  }
+});

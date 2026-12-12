@@ -274,6 +274,9 @@ async def _contracts(run: Run, ops: list[Operator], reserve: int) -> set[str]:
                     for cell in cited.values():
                         cell.confidence = "candidate"
                     _link(op, "candidate_vendor", result, cited)
+    step.unchecked_keys = [
+        op.row.key for op in ops if _value(op.license, "account_number") not in checked
+    ]
     return checked
 
 
@@ -347,6 +350,7 @@ async def _office_license(run: Run, op: Operator, site: CareerSite, day: date) -
 
 
 async def _jobs(run: Run, ops: list[Operator], day: date) -> None:
+    visited: set[str] = set()
     step = Investigation(
         universe="Reviewed employer careers pages with matching business details",
         considered=len(ops),
@@ -372,6 +376,7 @@ async def _jobs(run: Run, ops: list[Operator], day: date) -> None:
             roles = await run.read(call("employer-pages", "jobs.list", employer=key), 20)
             if len(run.report.sources) > before and run.report.sources[-1].status != "error":
                 step.checked += 1
+                visited.add(op.row.key)
             for p in roles:
                 name, street, city, postal = [_value(p, k) for k in EMPLOYER]
                 employer = EntityInput(name=name, address=f"{street}, {city}, {postal}")
@@ -413,6 +418,7 @@ async def _jobs(run: Run, ops: list[Operator], day: date) -> None:
                 )
                 op.row.fields["posting_url" + suffix] = p.fact("url")
             break
+    step.unchecked_keys = [op.row.key for op in ops if op.row.key not in visited]
 
 
 async def contractors(run: Run, route: LicenseCohort) -> list[Row]:
@@ -439,10 +445,14 @@ async def contractors(run: Run, route: LicenseCohort) -> list[Row]:
                 row.fields["government_contract"] = row.fields["federal_award"]
                 row.links["government_contract"] = row.links["federal_award"]
                 row.gaps["municipal_award"] = row.gaps.pop("government_contract")
+        covered = municipal | checked
         steps["government_contract"] = Investigation(
             universe="Distinct operators with a dated municipal or federal award",
             considered=len(ops),
-            checked=len(municipal | checked),
+            checked=len(covered),
+            unchecked_keys=[
+                op.row.key for op in ops if _value(op.license, "account_number") not in covered
+            ],
             verified=sum("government_contract" in op.row.fields for op in ops),
         )
     return [op.row for op in ops]

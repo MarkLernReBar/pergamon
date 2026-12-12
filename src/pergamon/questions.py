@@ -18,7 +18,9 @@ RowKey = Annotated[str, StringConstraints(min_length=1, max_length=1000)]
 class Snapshot(BaseModel, extra="forbid"):
     query_hash: Digest
     entries: dict[RowKey, Digest] = Field(max_length=1000)
-    exhaustive: bool
+    exhaustive: bool = Field(
+        description="True only if a missing comparison row can be treated as removed."
+    )
 
 
 class AskRequest(BaseModel, extra="forbid"):
@@ -97,17 +99,29 @@ class Investigation(BaseModel, extra="forbid"):
     considered: int = Field(ge=0)
     checked: int = Field(ge=0)
     verified: int = Field(ge=0)
+    unchecked_keys: list[RowKey] | None = Field(
+        default=None, description="Row keys without a successful check in this investigation."
+    )
 
     @model_validator(mode="after")
     def check_counts(self) -> Investigation:
         if not self.verified <= self.checked <= self.considered:
             raise ValueError("Impossible research step counts")
+        if self.unchecked_keys is not None and (
+            len(self.unchecked_keys) != self.considered - self.checked
+            or len(set(self.unchecked_keys)) != len(self.unchecked_keys)
+        ):
+            raise ValueError("Unchecked keys must uniquely account for unchecked rows")
         return self
 
 
 class Coverage(BaseModel, extra="forbid"):
     scope: str
-    exhaustive: bool = False
+    exhaustive: bool = Field(
+        default=False,
+        description="Whether the base result covers the stated scope. Check each investigation "
+        "separately for follow-up coverage.",
+    )
     total: int | None = None
     limitations: list[str] = Field(default_factory=list)
     investigations: dict[str, Investigation] = Field(default_factory=dict)
@@ -118,9 +132,14 @@ class Report(BaseModel, extra="forbid"):
     question: str
     guidance: str
     recipe: AskRequest
-    calls: list[RecordCall] = Field(default_factory=list)
+    calls: list[RecordCall] = Field(
+        default_factory=list, description="Starting plan only. Count sources for actual calls."
+    )
     alternatives: list[RecordCall] = Field(default_factory=list)
-    sources: list[SourceResult] = Field(default_factory=list)
+    sources: list[SourceResult] = Field(
+        default_factory=list,
+        description="One entry per logical call, including failures, retries and cache hits.",
+    )
     rows: list[Row] = Field(default_factory=list)
     coverage: Coverage
     snapshot: Snapshot | None = None

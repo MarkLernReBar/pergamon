@@ -309,3 +309,34 @@ async def test_a_larger_explicit_budget_screens_every_named_firm():
     assert len(_texts(fake)) == 5
     assert run.report.coverage.investigations["federal_awards"].checked == 5
     assert any("5 recipient searches" in text for text in run.report.coverage.limitations)
+
+
+async def test_recent_corroborated_example_is_preferred_and_unchecked_rows_are_named():
+    name = "ZEPHYR MECHANICAL LLC"
+    street = "100 W TEST ST"
+    location = street + ", CHICAGO, IL 60612"
+    company = _op("1", name, street)
+    uncovered = _op("2", "PERSON NAME", "200 W TEST ST")
+    old = _search_row("A-1", name, location)
+    old.facts["start_date"] = "2011-03-01"
+    recent = _search_row("A-2", name, location)
+    recent.facts["start_date"] = "2022-05-01"
+    details = _award_row("A-2", "P2", "YSN7VWAC89M1", name, location)
+    details.facts.update({
+        "amount": 0,
+        "currency": "USD",
+        "awarding_agency": "City Research",
+        "start_date": "2022-05-01",
+        "end_date": "2022-07-01",
+    })
+    details.url = "https://www.usaspending.gov/award/A-2"
+    fake = Fake({"ZEPHYR MECHANICAL": [old, recent]}, {"A-2": details})
+    run = _run(fake, max_calls=2)
+    assert await federal(run, [company, uncovered]) == {"1"}
+    assert fake.calls[1].options == {"award_id": "A-2"}
+    assert company.row.fields["federal_award_amount"].value == 0
+    assert company.row.fields["federal_award_currency"].value == "USD"
+    assert company.row.fields["federal_award_url"].value == details.url
+    assert company.row.fields["federal_award"].value == "P2"
+    step = run.report.coverage.investigations["federal_awards"]
+    assert step.unchecked_keys == [uncovered.row.key]

@@ -871,6 +871,7 @@
         "properties": {
           "exhaustive": {
             "default": false,
+            "description": "Whether the base result covers the stated scope. Check each investigation separately for follow-up coverage.",
             "title": "Exhaustive",
             "type": "boolean"
           },
@@ -2140,6 +2141,23 @@
             "minimum": 0.0,
             "title": "Considered",
             "type": "integer"
+          },
+          "unchecked_keys": {
+            "anyOf": [
+              {
+                "items": {
+                  "maxLength": 1000,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Row keys without a successful check in this investigation.",
+            "title": "Unchecked Keys"
           },
           "universe": {
             "minLength": 1,
@@ -3764,6 +3782,7 @@
             "type": "array"
           },
           "calls": {
+            "description": "Starting plan only. Count sources for actual calls.",
             "items": {
               "$ref": "#/components/schemas/RecordCall"
             },
@@ -3812,6 +3831,7 @@
             ]
           },
           "sources": {
+            "description": "One entry per logical call, including failures, retries and cache hits.",
             "items": {
               "$ref": "#/components/schemas/SourceResult"
             },
@@ -3853,6 +3873,7 @@
             "type": "array"
           },
           "calls": {
+            "description": "Starting plan only. Count sources for actual calls.",
             "items": {
               "$ref": "#/components/schemas/RecordCall"
             },
@@ -3901,6 +3922,7 @@
             ]
           },
           "sources": {
+            "description": "One entry per logical call, including failures, retries and cache hits.",
             "items": {
               "$ref": "#/components/schemas/SourceResult"
             },
@@ -4169,6 +4191,7 @@
             "type": "object"
           },
           "exhaustive": {
+            "description": "True only if a missing comparison row can be treated as removed.",
             "title": "Exhaustive",
             "type": "boolean"
           },

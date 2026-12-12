@@ -117,6 +117,13 @@ def test_verified_order_and_distinct_operators_with_same_trade_name(survey):
     assert b["fields"]["candidate_vendor_name"]["confidence"] == "candidate"
     assert "hiring" in a["gaps"] and "hiring" in b["gaps"]
     assert report["coverage"]["investigations"]["hiring"]["checked"] == 0
+    assert report["coverage"]["investigations"]["hiring"]["unchecked_keys"] == [a["key"], b["key"]]
+    # Five city calls plus one federal search. Both count against the budget.
+    assert len(report["sources"]) == 6
+    assert report["sources"][-1]["call"]["provider"] == "usaspending"
+    assert "2 starting calls" in report["guidance"]
+    assert "6 of 20 logical calls" in report["guidance"]
+    assert "unobserved" in report["guidance"] and not report["snapshot"]["exhaustive"]
     response = api.post("/v1/ask.csv", json={"question": TASK})
     first, second = list(csv.DictReader(io.StringIO(response.text)))
     assert json.loads(first["identity_links"])["government_contract"]["status"] == "match"

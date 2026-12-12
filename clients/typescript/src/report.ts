@@ -252,6 +252,15 @@ function parseInvestigation(value: unknown, path: string): Investigation {
       `Invalid response at ${path}: verified (${investigation.verified}) must not exceed checked (${investigation.checked}) or considered (${investigation.considered})`,
     );
   }
+  if (source["unchecked_keys"] != null) {
+    const keys = listAt(source["unchecked_keys"], `${path}.unchecked_keys`, (item, itemPath) =>
+      stringAt(item, itemPath, { min: 1 }),
+    );
+    if (keys.length !== investigation.considered - investigation.checked || new Set(keys).size !== keys.length) {
+      throw new PergamonResponseError(`Invalid response at ${path}: inconsistent unchecked keys`);
+    }
+    investigation.unchecked_keys = keys;
+  }
   return investigation;
 }
 

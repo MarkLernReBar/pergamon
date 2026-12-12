@@ -412,6 +412,14 @@ def _corroborate(op: Confirmed, award_id: str, record: Pick) -> bool:
         if (cell := _fact(record, path)) is not None
     }
     _link(op.row, "federal_award", decision, proof)
+    for key, path in (
+        ("federal_award_url", "url"),
+        ("federal_awarding_agency", "facts.awarding_agency"),
+        ("federal_award_amount", "facts.amount"),
+        ("federal_award_currency", "facts.currency"),
+    ):
+        if detail := _fact(record, path):
+            op.row.fields[key] = detail
     identifier = _fact(record, "identifiers.award_id") or _fact(
         record, "identifiers.generated_internal_id"
     )
@@ -452,7 +460,11 @@ async def _harvest(
         op = ops[i]
         if "federal_award" in op.row.fields:
             continue
-        for candidate in candidates:
+        # The search is a bounded page ordered by amount. Prefer a recent example
+        # within that page, and still check the actual recipient on its detail record.
+        for candidate in sorted(
+            candidates, key=lambda c: _value(c.record, "start_date"), reverse=True
+        ):
             recipient_name = _value(candidate.record, "recipient_name")
             rejection = _rejected(op, recipient_name) if recipient_name else None
             if rejection is not None:
@@ -505,7 +517,8 @@ async def federal(run: Run, ops: Sequence[Confirmed]) -> set[str]:
     run.report.coverage.investigations["federal_awards"] = step
     run.note(
         "Showing at most one confirmed federal award per operator. "
-        "It can be historical and may concern a different line of work."
+        "Recent start dates are prioritized within each page examined. "
+        "The example can be historical and may concern a different line of work."
     )
     for op in eligible:
         op.row.gaps["federal_award"] = GAP
@@ -569,6 +582,9 @@ async def federal(run: Run, ops: Sequence[Confirmed]) -> set[str]:
         screened.update(_value(eligible[i].license, "account_number") for i in indices)
         details = await _harvest(run, eligible, step, found, details, cache)
     step.checked = len(screened)
+    step.unchecked_keys = [
+        op.row.key for op in eligible if _value(op.license, "account_number") not in screened
+    ]
     for op in eligible:
         if (
             _value(op.license, "account_number") not in screened

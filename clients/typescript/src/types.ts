@@ -88,6 +88,8 @@ export interface Investigation {
   considered: number;
   checked: number;
   verified: number;
+  /** Stable row keys missing a successful check, when published. */
+  unchecked_keys?: string[];
 }
 
 export interface Coverage {
@@ -171,6 +173,7 @@ export interface Report {
   guidance: string;
   /** The normalized request, reused by `refresh`. */
   recipe: AskRequest;
+  /** Initial plan. Count sources for the actual number of logical calls. */
   calls: RecordCall[];
   alternatives: RecordCall[];
   sources: SourceResult[];

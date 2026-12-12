@@ -101,3 +101,31 @@ async def test_truncated_catalog_response_retries_like_other_network_errors(sett
         assert attempts == 2 and result.json() == {"results": []}
     finally:
         await http.close()
+
+
+async def test_musicbrainz_limits_parallel_starts_and_identifies_project(settings) -> None:
+    import asyncio
+
+    starts: list[float] = []
+    settings.min_host_interval_seconds = 0
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.host == "musicbrainz.org":
+            starts.append(asyncio.get_running_loop().time())
+            assert "github.com/MarkLernReBar/pergamon" in request.headers["user-agent"]
+        else:
+            assert request.headers["user-agent"] == settings.user_agent_header
+        return httpx.Response(200, json={})
+
+    http = HttpGateway(settings, transport=httpx.MockTransport(handler), resolve_dns=False)
+    try:
+        await asyncio.gather(
+            *(
+                http.get(f"https://{host}/", allowed_hosts=(host,))
+                for host in ("musicbrainz.org", "api.crossref.org", "musicbrainz.org")
+            )
+        )
+    finally:
+        await http.close()
+    assert len(starts) == 2
+    assert starts[1] - starts[0] >= 1.0

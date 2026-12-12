@@ -34,6 +34,8 @@ _REDIRECT_STATUSES = {301, 302, 303, 307, 308}
 _LONG_COOLDOWN_SECONDS = 30.0
 # Retry slightly after the stated cooldown so a marginal clock never reattempts early.
 _COOLDOWN_SAFETY_SECONDS = 0.1
+# https://musicbrainz.org/doc/MusicBrainz_API/Rate_Limiting
+_PUBLISHER_INTERVALS = {"musicbrainz.org": 1.0 + _COOLDOWN_SAFETY_SECONDS}
 
 
 @dataclass(frozen=True, slots=True)
@@ -111,8 +113,9 @@ class HostLimiter:
                 if wait_seconds:
                     await asyncio.sleep(wait_seconds)
                 now = asyncio.get_running_loop().time()
+                interval = max(self._min_interval_seconds, _PUBLISHER_INTERVALS.get(host, 0))
                 self._next_request_at[host] = (
-                    max(now, self._next_request_at.get(host, now)) + self._min_interval_seconds
+                    max(now, self._next_request_at.get(host, now)) + interval
                 )
             yield
 
@@ -191,6 +194,10 @@ class HttpGateway:
         request_headers = dict(headers or {})
         if host in {"www.sec.gov", "data.sec.gov"}:
             request_headers.update(self._settings.contact_headers)
+        if host == "musicbrainz.org":
+            request_headers["User-Agent"] = (
+                f"{self._settings.user_agent_header} (https://github.com/MarkLernReBar/pergamon)"
+            )
         request = self._client.build_request(
             method,
             url,

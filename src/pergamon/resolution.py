@@ -41,7 +41,7 @@ from __future__ import annotations
 
 import re
 import unicodedata
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -52,6 +52,7 @@ Status = Literal["match", "different", "unresolved"]
 _NameRelation = Literal[
     "equal",
     "one_sided_form",
+    "form_overlap",
     "form_conflict",
     "core_conflict",
     "unknown",
@@ -214,7 +215,11 @@ _INITIAL_FORMS: tuple[tuple[tuple[str, ...], str], ...] = (
 @dataclass(frozen=True)
 class _Name:
     core: str
-    form: str | None
+    forms: tuple[str, ...]
+
+    @property
+    def form(self) -> str | None:
+        return self.forms[0] if self.forms else None
 
 
 def _strip_alias(tokens: list[str]) -> list[str]:
@@ -264,35 +269,46 @@ def _compact_initials(tokens: list[str]) -> list[str]:
 def _parse_name(raw: str) -> _Name:
     tokens = _fold(raw, ampersand_as_and=True).split()
     if not tokens:
-        return _Name("", None)
+        return _Name("", ())
     if len(tokens) > 1 and tokens[0] == "the":
         tokens = tokens[1:]
     tokens = _strip_alias(tokens)
     tokens = _compact_letter_runs(tokens)
     tokens = _compact_initials(tokens)
 
-    for phrase, form in _LEGAL_MULTI:
-        length = len(phrase)
-        if len(tokens) >= length and tuple(tokens[-length:]) == phrase:
-            return _Name(" ".join(tokens[:-length]), form)
-
-    last = tokens[-1]
-    if last in _LEGAL_SINGLE:
-        return _Name(" ".join(tokens[:-1]), _LEGAL_SINGLE[last])
-    return _Name(" ".join(tokens), None)
+    forms: list[str] = []
+    while tokens:
+        matched = False
+        for phrase, form in _LEGAL_MULTI:
+            length = len(phrase)
+            if len(tokens) >= length and tuple(tokens[-length:]) == phrase:
+                forms.append(form)
+                tokens = tokens[:-length]
+                matched = True
+                break
+        if matched:
+            continue
+        if tokens[-1] in _LEGAL_SINGLE:
+            forms.append(_LEGAL_SINGLE[tokens[-1]])
+            tokens = tokens[:-1]
+            continue
+        break
+    return _Name(" ".join(tokens), tuple(forms))
 
 
 def _name_relation(left: _Name, right: _Name) -> _NameRelation:
     if not left.core or not right.core:
         return "unknown"
     if left.core != right.core:
-        if left.form is not None and right.form is not None:
+        if left.forms and right.forms:
             return "core_conflict"
         return "unknown"
-    if left.form == right.form:
+    if set(left.forms) == set(right.forms):
         return "equal"
-    if left.form is None or right.form is None:
+    if not left.forms or not right.forms:
         return "one_sided_form"
+    if set(left.forms) & set(right.forms):
+        return "form_overlap"
     return "form_conflict"
 
 
@@ -552,6 +568,8 @@ _STREET_TYPES: dict[str, str] = {
     "avenida": "avenue",
     "alameda": "avenue",
     "rua": "street",
+    "rue": "street",
+    "chemin": "road",
     "travessa": "street",
     "rodovia": "highway",
     "estrada": "road",
@@ -596,6 +614,8 @@ _UNIT_MARKERS: dict[str, str] = {
 _DIRECTION_CODES = frozenset({"n", "s", "e", "w", "ne", "nw", "se", "sw"})
 _STREET_TYPE_WORDS = frozenset(_STREET_TYPES.values())
 _PLACE_ABBREVIATIONS: dict[str, str] = {"mt": "mount", "ft": "fort"}
+_BLOCK_MARKERS = frozenset({"quadra", "lote", "bloco", "setor", "km", "lot", "block", "sector"})
+
 _HOUSE_NUMBER_WORDS: dict[str, str] = {
     "one": "1",
     "two": "2",
@@ -734,7 +754,8 @@ def _looks_like_city(tokens: list[str]) -> bool:
 def _prepare_address(raw: str) -> str:
     prepared = unicodedata.normalize("NFKC", raw)
     prepared = prepared.replace("#", " unit ")
-    return re.sub(r"\b(\d{5})-(\d{4})\b", r"\1\2", prepared)
+    prepared = re.sub(r"\b(\d{5})-(\d{4})\b", r"\1\2", prepared)
+    return re.sub(r"\b(\d{5})-(\d{3})\b", r"\1\2", prepared)
 
 
 def _remove_tail(parts: list[list[str]], amount: int) -> list[list[str]]:
@@ -756,11 +777,37 @@ def _pop_country(parts: list[list[str]]) -> tuple[str | None, list[list[str]]]:
     return None, parts
 
 
-def _starts_with_number(tokens: list[str]) -> bool:
+def _has_house_number(tokens: list[str]) -> bool:
     if not tokens:
         return False
     first = _HOUSE_NUMBER_WORDS.get(tokens[0], tokens[0])
-    return any(character.isdigit() for character in first)
+    if any(character.isdigit() for character in first):
+        return True
+    for index in range(min(3, len(tokens) - 1)):
+        if tokens[index] in _BLOCK_MARKERS and any(
+            character.isdigit() for character in tokens[index + 1]
+        ):
+            return True
+    return False
+
+
+def _starts_with_number(tokens: list[str]) -> bool:
+    return _has_house_number(tokens)
+
+
+def _reorder_house_number(tokens: list[str]) -> list[str]:
+    """Move a trailing house number to the front for street-name-first formats."""
+
+    if _has_house_number(tokens) or _is_po_box(tokens):
+        return tokens
+    for index in range(1, len(tokens)):
+        token = tokens[index]
+        if not token.isdigit() or len(token) > 5:
+            continue
+        if tokens[index - 1] in {"road", "highway", "route", "interstate"}:
+            continue
+        return [token, *tokens[:index], *tokens[index + 1 :]]
+    return tokens
 
 
 def _reorder_numeric_street_part(parts: list[list[str]]) -> list[list[str]]:
@@ -883,6 +930,12 @@ def _parse_address(raw: str | None) -> _Address | None:
 
     country, parts = _pop_country(parts)
     postal, parts = _pop_postal(parts)
+    if postal is None and len(parts) >= 2 and len(parts[-1]) >= 2:
+        last = parts[-1]
+        remainder = last[1:]
+        if _is_postal(last[0]) and _looks_like_city(remainder):
+            postal = last[0].upper() if not last[0].isdigit() else last[0]
+            parts[-1] = remainder
     region, parts = _pop_region(parts, country)
 
     city: str | None = None
@@ -898,10 +951,12 @@ def _parse_address(raw: str | None) -> _Address | None:
         street_parts = _reorder_numeric_street_part(street_parts)
         street_tokens = " ".join(" ".join(part) for part in street_parts).split()
         street_tokens, unit = _split_unit(street_tokens)
+        street_tokens = _reorder_house_number(street_tokens)
         street_tokens = _canonical_street_tokens(street_tokens)
         street = " ".join(street_tokens)
     elif len(parts) == 1:
         tokens, unit = _split_unit(parts[0])
+        tokens = _reorder_house_number(tokens)
         tokens = _canonical_street_tokens(tokens)
         suffix = _last_street_type(tokens)
         if suffix is not None:
@@ -925,7 +980,7 @@ def _parse_address(raw: str | None) -> _Address | None:
         street = ""
 
     street_tokens = street.split()
-    has_number = bool(street_tokens) and any(ch.isdigit() for ch in street_tokens[0])
+    has_number = _has_house_number(street_tokens)
     has_street_name = len(street_tokens) >= 2
     has_locality = bool(city or region or postal)
     has_full = (
@@ -934,6 +989,8 @@ def _parse_address(raw: str | None) -> _Address | None:
         and has_locality
         and not _is_po_box(street_tokens)
     )
+    if country is not None and region is not None and _region_country(region) != country:
+        has_full = False
     return _Address(
         street=street,
         unit=unit,
@@ -943,6 +1000,33 @@ def _parse_address(raw: str | None) -> _Address | None:
         country=country,
         has_full=has_full,
     )
+
+
+def _with_jurisdiction_locality(
+    address: _Address | None, jurisdiction: _Jurisdiction, other: _Address | None
+) -> _Address | None:
+    """Use a record's jurisdiction when its street line omits the locality."""
+
+    if address is None or address.has_full:
+        return address
+    if not address.street or address.city or address.region or address.postal:
+        return address
+    street_tokens = address.street.split()
+    if len(street_tokens) < 2 or _is_po_box(street_tokens) or not _has_house_number(street_tokens):
+        return address
+    city: str | None = None
+    region: str | None = None
+    if other is not None and other.city:
+        if not _contains_phrase(jurisdiction.text.split(), tuple(other.city.split())):
+            return address
+        city = other.city
+        if other.region and other.region in jurisdiction.keys:
+            region = other.region
+    elif other is not None and other.region and other.region in jurisdiction.keys:
+        region = other.region
+    if city is None and region is None:
+        return address
+    return replace(address, city=city, region=region, has_full=True)
 
 
 def _postal_compatible(left: str, right: str) -> bool:
@@ -1208,27 +1292,34 @@ def _parse_jurisdiction(raw: str | None) -> _Jurisdiction:
         if token in _JURISDICTION_COUNTRY_CODES:
             keys.add(f"country:{token}")
 
+    brazil_context = "country:br" in keys
+
+    for phrase, code in _BR_STATE_PHRASES:
+        if _contains_phrase(tokens, phrase):
+            keys.add(f"state_br:{code}")
+    for token in tokens:
+        if token in _BR_STATE_CODES and (brazil_context or token in _BR_UNIQUE_CODES):
+            keys.add(f"state_br:{token}")
+
     for phrase, code in _US_STATE_PHRASES:
         if _contains_phrase(tokens, phrase):
             keys.add(f"state:{code}")
     for token in tokens:
         if token in _US_STATE_CODES:
-            keys.add(f"state:{token}")
+            if brazil_context and token in _BR_STATE_CODES:
+                keys.add(f"state_br:{token}")
+            else:
+                keys.add(f"state:{token}")
 
     for phrase, code in _CA_PROVINCE_PHRASES:
         if _contains_phrase(tokens, phrase):
             keys.add(f"province:{code}")
     for token in tokens:
         if token in _CA_PROVINCE_CODES:
-            keys.add(f"province:{token}")
-
-    if "country:br" in keys:
-        for phrase, code in _BR_STATE_PHRASES:
-            if _contains_phrase(tokens, phrase):
-                keys.add(f"state_br:{code}")
-        for token in tokens:
-            if token in _BR_STATE_CODES:
+            if brazil_context and token in _BR_STATE_CODES:
                 keys.add(f"state_br:{token}")
+            else:
+                keys.add(f"province:{token}")
 
     return _Jurisdiction(keys=frozenset(keys), text=text)
 
@@ -1338,7 +1429,7 @@ def compare(left: EntityInput, right: EntityInput) -> Resolution:
 
     if agreements:
         authorities = ", ".join(agreements)
-        if relation in {"equal", "one_sided_form"}:
+        if relation in {"equal", "one_sided_form", "form_overlap"}:
             return _match(
                 f"authoritative identifier agreement ({authorities}) and a compatible "
                 "normalized legal name"
@@ -1365,10 +1456,14 @@ def compare(left: EntityInput, right: EntityInput) -> Resolution:
             "establish a compatible legal identity"
         )
 
-    if relation == "form_conflict":
-        forms = sorted(
-            form for form in (left_profile.name.form, right_profile.name.form) if form is not None
+    if relation == "form_overlap":
+        return _unresolved(
+            "legal forms overlap but are not identical; a common authoritative identifier "
+            "is required"
         )
+
+    if relation == "form_conflict":
+        forms = sorted(set(left_profile.name.forms) | set(right_profile.name.forms))
         return _different("materially different legal forms: " + " vs ".join(forms))
 
     if relation == "core_conflict":
@@ -1377,7 +1472,13 @@ def compare(left: EntityInput, right: EntityInput) -> Resolution:
         )
 
     if relation == "equal":
-        address_relation = _address_relation(left_profile.address, right_profile.address)
+        left_address = _with_jurisdiction_locality(
+            left_profile.address, left_profile.jurisdiction, right_profile.address
+        )
+        right_address = _with_jurisdiction_locality(
+            right_profile.address, right_profile.jurisdiction, left_profile.address
+        )
+        address_relation = _address_relation(left_address, right_address)
         if address_relation == "insufficient":
             return _unresolved(
                 "same normalized name but no corroborating full street address with a common "

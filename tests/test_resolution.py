@@ -67,7 +67,7 @@ def test_compare_returns_typed_non_empty_result():
         ("J.P. Morgan Chase & Co.", "JP Morgan Chase and Company"),
         ("A.B.C. Company", "ABC Co"),
         ("J P Morgan Inc", "JP Morgan Inc"),
-        ("U.S. Bank", "US Bank"),
+        ("U.S. Bank Inc", "US Bank Inc"),
         ("Acme Widgets LLC d/b/a Widget World", "Acme Widgets LLC"),
         ("Acme Widgets LLC doing business as Widget World", "Acme Widgets L.L.C."),
         ("Acme Widgets LLC aka Widget World", "Acme Widgets LLC"),
@@ -151,6 +151,22 @@ def test_legal_name_spelling_variants_match(left_name: str, right_name: str):
             "Rue Martre, 41, Clichy, 92110",
             "41 Rue Martre, Clichy 92110",
         ),
+        (
+            "Rue Martre 41, Clichy 92110",
+            "41 Rue Martre, Clichy 92110",
+        ),
+        (
+            "41 Rue Martre, 92110 Clichy",
+            "41 Rue Martre, Clichy 92110",
+        ),
+        (
+            "Avenida Paulista 1578, Sao Paulo, SP 01310-200",
+            "1578 Avenida Paulista, Sao Paulo, SP 01310-200",
+        ),
+        (
+            "SBS Quadra 1 Bloco A, Brasilia, DF 70073-901",
+            "SBS Quadra 1 Bloco A, Brasília, DF 70073-901",
+        ),
     ],
 )
 def test_address_spelling_variants_match(left_address: str, right_address: str):
@@ -168,6 +184,10 @@ def test_address_spelling_variants_match(left_address: str, right_address: str):
         ("123 Main St, Springfield, IL 62704", "123 Main St, Chicago, IL 62704"),
         ("123 Main St, Springfield, IL 62704", "123 Main St, Springfield, IN 62704"),
         ("123 Main St, Springfield, IL 62704", "123 Main St, Springfield, IL 62705"),
+        (
+            "123 Main St, Springfield, IL 62704, Canada",
+            "123 Main St, Springfield, IL 62704",
+        ),
         (
             "123 Main St, Springfield, IL 62704-1234",
             "123 Main St, Springfield, IL 62704-5678",
@@ -246,7 +266,7 @@ def test_authority_labels_are_normalized_within_the_authority(
     assert result.status == "match", result.reason
 
 
-def test_siren_and_cnpj_checksums_accept_published_formats():
+def test_siren_and_cnpj_normalization_accepts_published_formats():
     siren = compare_pair(
         {
             "name": "L'Oreal S.A.",
@@ -432,6 +452,32 @@ def test_invalid_checksums_are_not_authoritative():
     assert result.status == "match", result.reason
 
 
+def test_shape_invalid_identifiers_are_not_authoritative():
+    result = compare_pair(
+        {
+            "name": "Acme Widgets LLC",
+            "address": ADDRESS,
+            "identifiers": {
+                "siren": "63201210",
+                "cnpj": "0000000000019",
+                "uei": "I00000000000",
+                "lei": "LEI123",
+            },
+        },
+        {
+            "name": "Acme Widgets LLC",
+            "address": ADDRESS,
+            "identifiers": {
+                "siren": "6320121022",
+                "cnpj": "000000000001911",
+                "uei": "O00000000000",
+                "lei": "LEI456",
+            },
+        },
+    )
+    assert result.status == "match", result.reason
+
+
 def test_all_zero_ein_is_not_authoritative():
     result = compare_pair(
         {
@@ -514,6 +560,42 @@ def test_duplicate_authority_keys_make_the_record_ambiguous():
     assert "lei" in result.reason
 
 
+def test_compound_legal_suffix_with_common_identifier_matches():
+    result = compare_pair(
+        {
+            "name": "Acme Co",
+            "address": "1 A St, Springfield, IL 62704",
+            "identifiers": {"ein": "12-3456789"},
+        },
+        {
+            "name": "Acme Company Inc",
+            "address": "2 B St, Chicago, IL 60601",
+            "identifiers": {"ein": "123456789"},
+        },
+    )
+    assert result.status == "match", result.reason
+
+
+def test_overlapping_legal_suffixes_without_identifier_are_unresolved():
+    result = compare_pair(
+        {"name": "Acme Co", "address": ADDRESS},
+        {"name": "Acme Company Inc", "address": ADDRESS},
+    )
+    assert result.status == "unresolved", result.reason
+
+
+def test_city_locality_without_state_matches_full_state_address():
+    result = compare_pair(
+        {"name": "Acme Widgets LLC", "address": "123 Main St, Springfield"},
+        {
+            "name": "Acme Widgets LLC",
+            "address": "123 Main St, Springfield, IL 62704",
+            "jurisdiction": "IL",
+        },
+    )
+    assert result.status == "match", result.reason
+
+
 @pytest.mark.parametrize(
     ("left_name", "right_name"),
     [
@@ -576,6 +658,30 @@ def test_exact_name_without_legal_form_and_full_address_matches():
     assert result.status == "match", result.reason
 
 
+def test_jurisdiction_locality_supplies_missing_street_locality():
+    result = compare_pair(
+        {
+            "name": "Acme Widgets LLC",
+            "address": "123 Main St",
+            "jurisdiction": "Springfield, IL",
+        },
+        {"name": "Acme Widgets LLC", "address": "123 Main St, Springfield, IL"},
+    )
+    assert result.status == "match", result.reason
+
+
+def test_jurisdiction_locality_must_agree_with_other_locality():
+    result = compare_pair(
+        {
+            "name": "Acme Widgets LLC",
+            "address": "123 Main St",
+            "jurisdiction": "Springfield, IL",
+        },
+        {"name": "Acme Widgets LLC", "address": "123 Main St, Chicago, IL"},
+    )
+    assert result.status == "unresolved", result.reason
+
+
 def test_different_establishments_are_unresolved():
     result = compare_pair(
         {"name": "Acme Widgets LLC", "address": "123 Main St, Springfield, IL 62704"},
@@ -616,6 +722,8 @@ def test_empty_names_without_identifier_are_unresolved():
         ("US-IL", "Illinois, USA"),
         ("Illinois", "USA"),
         ("Springfield", "Springfield"),
+        ("SP", "Sao Paulo"),
+        ("Parana, Brazil", "PR, Brazil"),
         (None, None),
         (None, "IL"),
     ],
@@ -638,6 +746,7 @@ def test_compatible_jurisdictions_do_not_block_a_match(
         ("CA", "Canada"),
         ("USA", "Canada"),
         ("Springfield", "Chicago"),
+        ("PA", "Para"),
     ],
 )
 def test_conflicting_jurisdictions_block_a_name_and_address_match(

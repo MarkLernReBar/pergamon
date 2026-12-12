@@ -8,7 +8,7 @@ import unicodedata
 from pergamon import banks, operators, papers, places
 from pergamon.contractors import contractors
 from pergamon.intent import decide
-from pergamon.intents import Route, holdings, software_media
+from pergamon.intents import Route, holdings, organizations, software_media
 from pergamon.intents.contractors import LicenseCohort
 from pergamon.intents.environment import EnvironmentRoute
 from pergamon.intents.legislation import ChamberFilter
@@ -185,6 +185,8 @@ async def ask(service: Research, request: AskRequest, request_id: str) -> Report
         rows = await contractors(run, route)
     elif isinstance(route, operators.OperatorRoute):
         rows = await operators.collect(run, route)
+    elif isinstance(route, organizations.OrganizationRoute):
+        rows = await organizations.collect(run, route)
     elif isinstance(route, holdings.HoldingsRoute):
         rows = await holdings.collect(run, route)
     elif isinstance(route, software_media.PackageRoute) and route.selection:

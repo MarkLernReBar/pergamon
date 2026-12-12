@@ -173,7 +173,7 @@ def test_maven_search_declares_coordinate_selection_and_publisher(
     assert route.selection == "coordinate"
     assert route.vendor == "Google"
     assert route.subject == "gson"
-    assert route.calls[0].options == {"query": "a:gson AND g:*google*"}
+    assert route.calls[0].options == {"query": "a:gson"}
 
 
 def test_topic_discovery_and_bare_nouns_do_not_request_a_candidate() -> None:

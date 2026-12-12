@@ -500,10 +500,8 @@ def _package_route(question: str, suggestion: str | None = None) -> Route | None
         elif search:
             if ecosystem == "java" and ":" not in normalized:
                 query = f"a:{normalized}"
-                if vendor:
-                    token = re.sub(r"[^a-z0-9._-]", "", vendor.casefold())
-                    if token:
-                        query += f" AND g:*{token}*"
+                # A group constraint switches Central to version hits. Resolve
+                # the vendor against the published group on each artifact instead.
                 options["query"] = query
             else:
                 options["query"] = normalized

@@ -236,7 +236,13 @@ def create_app(
 
         @app.post(
             "/v1/ask.csv", tags=["research"], response_class=StreamingResponse,
-            responses={200: {"content": {"text/csv": {}}}},
+            responses={
+                200: {
+                    "model": Report,
+                    "description": "CSV when rows exist. Otherwise a JSON report with the status.",
+                    "content": {"text/csv": {"schema": {"type": "string"}}},
+                },
+            },
         )
         async def ask_csv(request: AskRequest, http_request: Request) -> Response:
             """Return a cited CSV. Non-data responses retain their structured JSON status."""
@@ -247,7 +253,7 @@ def create_app(
 
         @app.post(
             "/v1/ask/export", tags=["research"], response_class=StreamingResponse,
-            responses={200: {"content": {"text/csv": {}}}},
+            responses={200: {"content": {"text/csv": {"schema": {"type": "string"}}}}},
         )
         def export_report(report: Report) -> Response:
             """Export the supplied evidence exactly as captured, without querying publishers."""

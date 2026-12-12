@@ -9,7 +9,7 @@ from pergamon.config import Settings
 
 
 async def main() -> None:
-    app = create_app(Settings())
+    app = create_app(Settings.model_construct(enable_ask=False))
     try:
         registry = app.state.registry
         lines = [
@@ -36,6 +36,17 @@ async def main() -> None:
     finally:
         await app.state.http.close()
         await app.state.cache.close()
+
+    questions = create_app(Settings.model_construct(enable_ask=True))
+    try:
+        await asyncio.to_thread(
+            Path("docs/ask-openapi.json").write_text,
+            json.dumps(questions.openapi(), indent=2, sort_keys=True) + "\n",
+        )
+        print("Wrote the opt-in API schema to docs/ask-openapi.json")
+    finally:
+        await questions.state.http.close()
+        await questions.state.cache.close()
 
 
 if __name__ == "__main__":

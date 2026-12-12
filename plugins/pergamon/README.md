@@ -109,6 +109,10 @@ or set `CLAUDE_PLUGIN_DATA` in the environment to exercise the installed-runtime
 - The launcher works from the plugin directory or its own checkout. Export required
   `PERGAMON_*` settings to the server process. It ignores an unrelated project's `.env`.
 
-The authoritative provider list is generated into `docs/providers.md` (106 providers). `GET /v1/primitives` exposes the shared primitive schema, and `GET /v1/catalog` exposes all 1,100 research entries with explicit status. The wider research
+The authoritative provider list is generated into `docs/providers.md` (1,431 providers). `GET /v1/primitives` exposes the shared primitive schema, and `GET /v1/catalog` exposes all 1,100 research entries with explicit status. The wider research
 catalog in `research/data/provider_endpoint_plan.json` (1,100 entries) contains
 planned, not implemented, sources.
+
+## Free alternatives and publisher catalogs
+
+Use `plan` with `alternative to Apollo` or another service name. Check `alternative.fit`, `value` and `missing`. Adjacent evidence cannot establish the original claim. Validate the user’s own inputs before calling `read_records`. A publisher catalog provides metadata. Follow a returned `detail` to read actual rows where supported. [Examples and coverage](https://github.com/MarkLernReBar/pergamon/blob/main/docs/free-sources.md).

@@ -1,6 +1,6 @@
 ---
 name: pergamon
-description: Use Pergamon, the self-hosted public/open data gateway, to search and fetch records from 106 built-in providers (Crossref, PubMed, arXiv, SEC, USAspending, World Bank, job boards, Socrata, CKAN, GBIF, Open-Meteo, UniProt, and more) over HTTP or MCP. Covers provider discovery, capability schemas, execution, provenance handling, error retry rules, and the hard limits on unsafe or paid sources.
+description: Use Pergamon, the self-hosted public/open data gateway, to search and fetch records from 1,431 built-in providers (Crossref, PubMed, arXiv, SEC, USAspending, World Bank, job boards, Socrata, CKAN, GBIF, Open-Meteo, UniProt, and more) over HTTP or MCP. Covers provider discovery, capability schemas, execution, provenance handling, error retry rules, and the hard limits on unsafe or paid sources.
 ---
 
 # Pergamon
@@ -186,3 +186,7 @@ a declarative manifest may be enough; otherwise use a hand-written adapter.
 - No paid, CAPTCHA-gated, paywalled, or anti-bot-protected sources. `skip_paid` entries in the
   research catalog stay excluded.
 - Respect each provider's terms: provenance `license`/`attribution` are not decoration.
+
+## Free alternatives and publisher catalogs
+
+Use `plan` with `alternative to Apollo` or another service name. Check `alternative.fit`, `value` and `missing`. Adjacent evidence cannot establish the original claim. Validate the user’s own inputs before calling `read_records`. A publisher catalog provides metadata. Follow a returned `detail` to read actual rows where supported. [Examples and coverage](https://github.com/MarkLernReBar/pergamon/blob/main/docs/free-sources.md).

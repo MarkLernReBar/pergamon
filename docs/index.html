@@ -6,12 +6,12 @@
     <title>Pergamon — Public data for AI agents</title>
     <meta
       name="description"
-      content="Explore 106 public data providers. Copy a working CLI, MCP or HTTP example and run your own open-source gateway."
+      content="Explore 1,431 public data providers. Copy a working CLI, MCP or HTTP example and run your own open-source gateway."
     />
     <meta property="og:title" content="Pergamon — Public data for AI agents" />
     <meta
       property="og:description"
-      content="Give your agent access to 106 public data providers through one open-source gateway. Browse tasks, try an example or connect via MCP."
+      content="Give your agent access to 1,431 public data providers through one open-source gateway. Browse tasks, try an example or connect via MCP."
     />
     <meta
       property="og:image"
@@ -58,8 +58,7 @@
           <p class="overline"><span></span> Open source &nbsp; / &nbsp; Apache 2.0</p>
           <h1>Public data your<br />agent can cite<span>.</span></h1>
           <p class="intro">
-            Query 106 public data providers through one open-source gateway. Get structured records
-            with citations.
+            Search 164 specialized providers and 1,267 public data catalogs through one open-source gateway. Get records with citations.
           </p>
           <div class="actions">
             <a class="primary" href="#tasks">Explore tools <span aria-hidden="true">↓</span></a>
@@ -100,14 +99,26 @@
             <span id="range" role="status"></span>
             <button type="button" id="next" aria-label="Next tasks">→</button>
           </div>
-          <a class="arrow" href="#sources" data-all>Browse all 106 providers →</a>
+          <a class="arrow" href="#sources" data-all>Browse all 1,431 providers →</a>
+        </div>
+        <div id="alternatives" hidden>
+          <div class="alt-head">
+            <label for="service">Find a free alternative</label>
+            <select id="service"><option value="">Choose a service, e.g. Apollo</option></select>
+          </div>
+          <div id="comparison" hidden aria-live="polite">
+            <strong id="match"></strong>
+            <p id="use-case"></p>
+            <p id="limits"></p>
+            <a id="try-match" class="arrow" href="#sources">Open example →</a>
+          </div>
         </div>
         <p id="tasks-fallback">
           See the
           <a href="https://github.com/MarkLernReBar/pergamon/blob/main/docs/providers.md"
             >provider directory ↗</a
           >
-          for all 200 operations.
+          for all 1,865 operations.
         </p>
       </section>
       <section id="start" aria-labelledby="run">
@@ -163,7 +174,7 @@ uv run --frozen pergamon research papers 10.1038/nature12373 --provider crossref
       <section class="wrap" id="sources" aria-labelledby="heading">
         <div class="line">
           <h2 id="heading" tabindex="-1">Source explorer</h2>
-          <p id="tally" role="status">106 providers · 200 operations</p>
+          <p id="tally" role="status">1,431 providers · 1,865 operations</p>
         </div>
         <p id="scope" hidden>
           <a href="#tasks">← Back to tasks</a

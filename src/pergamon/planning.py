@@ -7,6 +7,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, ValidationError
 
+from pergamon.alternatives import Alternative, alternative_name, requested_alternative
 from pergamon.errors import PergamonError, ProviderNotConfigured
 from pergamon.registry import ProviderRegistry
 from pergamon.research import (
@@ -38,7 +39,8 @@ class Candidate(BaseModel):
 
 
 class TaskPlan(BaseModel):
-    route: Literal["identifier", "discovery", "unmatched"]
+    route: Literal["identifier", "discovery", "unmatched", "alternative"]
+    alternative: Alternative | None = None
     candidates: list[Candidate]
     calls: list[RecordCall]
     guidance: str
@@ -149,9 +151,27 @@ def _check(registry: ProviderRegistry, call: RecordCall) -> Candidate:
 
 def prepare(registry: ProviderRegistry, request: PlanRequest) -> TaskPlan:
     task = request.task
+    if alt := requested_alternative(task):
+        call = RecordCall(provider=alt.provider, capability=alt.capability, options=request.inputs)
+        try:
+            candidate = _check(registry, call)
+        except PergamonError as exc:
+            return TaskPlan(route="unmatched", calls=[], candidates=[], guidance=exc.message)
+        return TaskPlan(
+            route="alternative",
+            alternative=alt,
+            candidates=[candidate],
+            calls=[call] if candidate.status == "ready" and alt.fit != "gap" else [],
+            guidance=f"{alt.value} {alt.missing} Review the example separately. "
+            "Only your own inputs are used in calls.",
+        )
     proposed = _reference(task)
     direct = bool(proposed)
-    if not direct and not re.search(r"://|^\d+$", task):
+    if exact_id := registry.exact_capability(task):
+        proposed = [
+            RecordCall(provider=exact_id[0], capability=exact_id[1], options=request.inputs)
+        ]
+    elif not direct and not alternative_name(task) and not re.search(r"://|^\d+$", task):
         # Before truncation, prefer compatible operations within the same source.
         # Explicit identifiers are never redirected to a different operation.
         limit = request.candidates

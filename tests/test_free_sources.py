@@ -1,0 +1,201 @@
+from __future__ import annotations
+
+import json
+from collections import Counter
+from pathlib import Path
+from urllib.parse import urlsplit
+
+import httpx
+import pytest
+from fastapi.testclient import TestClient
+from pydantic import ValidationError
+
+from pergamon.alternatives import alternative, routes
+from pergamon.app import create_app
+from pergamon.catalog import Catalog
+from pergamon.errors import UpstreamError
+from pergamon.http import HttpGateway
+from pergamon.planning import PlanRequest, prepare
+from pergamon.providers.portals import CatalogQuery, PortalAdapter, Publisher, publishers
+from pergamon.providers.signals_sources import Domain, Prefix
+from pergamon.research import validate_call
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def test_paid_inventory_has_live_examples_and_explicit_limits(settings):
+    with TestClient(create_app(settings)) as client:
+        registry = client.app.state.registry
+        paid = Catalog.load().search(status="paid_excluded", limit=500).entries
+        assert len(paid) == 103 and len({e.category for e in paid}) == 12
+        assert Counter(e.alternative.fit for e in paid) == {"partial": 74, "adjacent": 29}
+        for entry in paid:
+            assert entry.provider_id is None
+            assert entry.alternative == alternative(entry.name)
+        published = json.loads((ROOT / "docs/assets/alternatives.json").read_text())
+        names = set()
+        for group, row in zip(routes(), published, strict=True):
+            labels = row.pop("names")
+            assert row == group.model_dump(mode="json")
+            for slug, name in zip(group.slugs, labels, strict=True):
+                assert slug not in names
+                names.add(slug)
+                assert alternative(name) == group
+                plan = prepare(
+                    registry, PlanRequest(task=f"alternative to {slug}", inputs=group.example)
+                )
+                assert plan.route == "alternative" and plan.alternative == group
+                assert group.value and group.missing in plan.guidance
+                (call,) = plan.calls
+                assert call.provider == group.provider and call.capability == group.capability
+                assert call.options == group.example
+                validate_call(registry, call)
+        assert len(names) == 106
+
+
+def test_alternative_does_not_silently_run_an_example(settings):
+    with TestClient(create_app(settings)) as client:
+        for name in ("Apollo alternative", "Free alternative to Apollo"):
+            result = client.post("/v1/plan", json={"task": name}).json()
+            assert result["route"] == "alternative" and not result["calls"]
+            assert result["candidates"][0]["required"] == ["query"]
+            assert "employee" in result["alternative"]["missing"]
+        result = client.post("/v1/plan", json={"task": "alternative to Unknown service"}).json()
+        assert result["route"] == "unmatched" and not result["calls"]
+        result = client.post(
+            "/v1/plan",
+            json={
+                "task": "alternative to Hunter",
+                "inputs": {"domain": "not-a-mailbox@example.org"},
+            },
+        ).json()
+        assert not result["calls"] and result["candidates"][0]["problems"]
+
+
+def _key(provider, capability, options):
+    return provider, capability, json.dumps(options, sort_keys=True)
+
+
+def test_live_receipts_cover_published_examples():
+    data = json.loads((ROOT / "docs/assets/providers.json").read_text())
+    hosts = set(
+        json.loads((ROOT / "plugins/pergamon/.claude-plugin/plugin.json").read_text())["network"][
+            "hosts"
+        ]
+    )
+    locations = {p.id: p.host for p in publishers()}
+    assert len(locations) == len(set(locations.values())) == 1267
+    proofs = {}
+    for group in ("publishers", "specialty", "alternatives"):
+        proofs[group] = set()
+        for row in map(json.loads, (ROOT / f"docs/{group}-checks.jsonl").read_text().splitlines()):
+            host = urlsplit(row["url"]).hostname
+            assert host in hosts and row["http"] == 200 and row["records"] > 0
+            assert len(row["first_id_sha256"]) == 64 and row["fetched_at"]
+            if group == "publishers":
+                assert host == locations[row["provider"]]
+            proofs[group].add(_key(row["provider"], row["capability"], row["options"]))
+    portal_examples = {
+        _key(p["id"], op["id"], op["example"])
+        for p in data
+        if p["id"] in locations
+        for op in p["operations"]
+    }
+    assert portal_examples == proofs["publishers"]
+    assert proofs["alternatives"] == {_key(r.provider, r.capability, r.example) for r in routes()}
+    assert len({k[:2] for k in proofs["specialty"]}) == 67
+    for fname in (
+        "accounts",
+        "civic",
+        "markets",
+        "commerce",
+        "transit",
+        "audience",
+        "entertainment",
+        "news",
+        "science",
+        "signals",
+        "licenses",
+    ):
+        for item in json.loads((ROOT / f"scripts/cases/{fname}.json").read_text()):
+            assert _key(**item) in proofs["specialty"]
+
+
+def test_publisher_roundtrip_and_off_origin_rejection(settings):
+    def respond(req):
+        assert req.url.host == "data.cityofnewyork.us"
+        if req.url.path == "/api/catalog/v1":
+            assert (
+                req.url.params["domains"] == req.url.host and req.url.params["only"] == "datasets"
+            )
+            host = req.url.host if req.url.params["q"] == "parking" else "elsewhere.invalid"
+            return httpx.Response(
+                200,
+                json={
+                    "resultSetSize": 1,
+                    "results": [
+                        {
+                            "resource": {
+                                "id": "693u-uax6",
+                                "name": "Parking Meters Locations and Status",
+                            },
+                            "permalink": f"https://{host}/d/693u-uax6",
+                        }
+                    ],
+                },
+            )
+        assert req.url.path == "/resource/693u-uax6.json"
+        return httpx.Response(200, json=[{"meter": 1, "active": False}])
+
+    app = create_app(settings, http_transport=httpx.MockTransport(respond), resolve_dns=False)
+    with TestClient(app) as api:
+
+        def search(q):
+            plan = api.post(
+                "/v1/plan",
+                json={
+                    "task": "portal-data-cityofnewyork-us:datasets.search",
+                    "inputs": {"query": q},
+                },
+            ).json()
+            return api.post("/v1/records", json={"calls": plan["calls"]}).json()
+
+        first = search("parking")
+        follow = first["sources"][0]["records"][0]["detail"]
+        assert follow["options"]["dataset_id"] == "693u-uax6"
+        second = api.post("/v1/records", json={"calls": [follow]}).json()
+        assert second["sources"][0]["records"][0]["facts"]["columns"] == {
+            "meter": 1,
+            "active": False,
+        }
+        wrong = search("unscoped")
+        assert wrong["status"] == "failed" and wrong["record_count"] == 0
+
+
+@pytest.mark.parametrize("platform", ["ckan", "opendatasoft", "socrata", "dataverse"])
+async def test_malformed_response_never_becomes_an_empty_or_successful_catalog(settings, platform):
+    http = HttpGateway(
+        settings,
+        transport=httpx.MockTransport(
+            lambda req: httpx.Response(200, json={"error": "bad response"})
+        ),
+        resolve_dns=False,
+    )
+    try:
+        a = PortalAdapter(
+            http,
+            Publisher(base="https://example.org", platform=platform, name="Test", country="US"),
+        )
+        with pytest.raises(UpstreamError):
+            await a.execute("datasets.search", CatalogQuery(), request_id="unit")
+    finally:
+        await http.close()
+
+
+def test_phone_and_domain_inputs_never_accept_full_contacts():
+    assert Domain(domain="EXAMPLE.org").domain == "example.org"
+    for domain in ("name@example.org", "https://example.org", "example.org/file"):
+        with pytest.raises(ValidationError):
+            Domain(domain=domain)
+    with pytest.raises(ValidationError):
+        Prefix(area_code="416", exchange="2011234")

@@ -852,6 +852,8 @@ class LexicalIndex:
         normalized = normalize(query)
         if re.search(r"\b(?:book|reserve) (?:an? |the )?(?:flight|hotel|ticket)\b", normalized):
             return []
+        if re.search(r"^(?:send|write|compose) (?:an? |the )?(?:email|message)\b", normalized):
+            return []
         head, _, tail = normalized.partition(" about ")
         if tail and any(not c.weak and self._known_terms(c) for c in query_terms(head).concepts):
             query = head

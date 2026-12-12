@@ -1,0 +1,44 @@
+[
+  {
+    "provider": "open-prices",
+    "capability": "prices.search",
+    "options": {
+      "country": "FR",
+      "page_size": 5
+    }
+  },
+  {
+    "provider": "openbeautyfacts",
+    "capability": "products.get",
+    "options": {
+      "barcode": "6006174009010"
+    }
+  },
+  {
+    "provider": "cpsc",
+    "capability": "recalls.search",
+    "options": {
+      "start_date": "2025-06-01",
+      "end_date": "2025-06-15"
+    }
+  },
+  {
+    "provider": "uk-land-registry",
+    "capability": "house_prices.search",
+    "options": {
+      "postcode": "NG1 5FS",
+      "limit": 5
+    }
+  },
+  {
+    "provider": "eurostat",
+    "capability": "cost_of_living.index",
+    "options": {
+      "countries": [
+        "DE",
+        "FR"
+      ],
+      "year": 2024
+    }
+  }
+]

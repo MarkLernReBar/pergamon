@@ -10,11 +10,19 @@ const list = byId("list");
 const modes = byId("modes");
 let mode = "CLI";
 let providers, source, operation;
+const alternatives = new Map();
+let selectedAlternative;
+
+function matchedRoute() {
+  const route = alternatives.get(selectedAlternative);
+  return route?.provider === source.id && route.capability === operation.id ? route : null;
+}
 
 // Only the selected public operation goes into a shareable URL, never the search text.
 function saveSelection() {
   const url = new URL(location.href);
   url.search = new URLSearchParams({ provider: source.id, operation: operation.id, format: mode });
+  if (matchedRoute()) url.searchParams.set("alternative", selectedAlternative);
   if (activeTask) url.searchParams.set("task", activeTask.id);
   url.hash = "sources";
   history.replaceState(null, "", url);
@@ -25,7 +33,7 @@ function shellQuote(value) {
 }
 
 function showRequest() {
-  const call = { provider: source.id, capability: operation.id, options: operation.example };
+  const call = { provider: source.id, capability: operation.id, options: matchedRoute()?.example || operation.example };
   const body = { calls: [call] };
   const sample = byId("sample");
   const hint = byId("hint");
@@ -50,7 +58,8 @@ function showRequest() {
 function selectOperation(id) {
   operation = source.operations.find((op) => op.id === id) || source.operations[0];
   operations.value = operation.id;
-  byId("summary").textContent = operation.summary;
+  const route = matchedRoute();
+  byId("summary").textContent = route ? route.value + " " + route.missing : operation.summary;
   const fields = byId("fields");
   fields.replaceChildren();
   for (const kind of ["required", "optional"]) {
@@ -112,10 +121,10 @@ function filter(initial) {
   const count = visible.length;
   const total = visible.reduce((sum, item) => sum + item.operations.length, 0);
   byId("tally").textContent =
-    count +
+    count.toLocaleString("en-US") +
     (count === 1 ? " provider" : " providers") +
     " · " +
-    total +
+    total.toLocaleString("en-US") +
     (total === 1 ? " operation" : " operations");
   byId("empty").hidden = count !== 0;
   byId("results").hidden = count === 0;
@@ -492,6 +501,9 @@ function mountTasks(groups) {
 
 function readSelection() {
   const params = new URLSearchParams(location.search);
+  selectedAlternative = params.get("alternative");
+  byId("service").value = selectedAlternative || "";
+  showComparison();
   mode = ["CLI", "MCP", "HTTP"].includes(params.get("format")) ? params.get("format") : "CLI";
   activeTask = tasks.find((task) => task.id === params.get("task"));
   byId("heading").textContent = activeTask?.title || "Source explorer";
@@ -510,6 +522,47 @@ function openSources(url) {
   byId("sources").scrollIntoView();
 }
 
+function showComparison() {
+  const select = byId("service");
+  const route = alternatives.get(select.value);
+  byId("comparison").hidden = !route;
+  if (!route) return;
+  const source = providers.find((p) => p.id === route.provider);
+  const fit = route.fit === "partial" ? "Partial match" : "Related data";
+  byId("match").textContent = source.name + " · " + fit;
+  byId("use-case").textContent = route.value;
+  byId("limits").textContent = route.missing;
+  const url = new URL(location.href);
+  url.search = new URLSearchParams({
+    provider: route.provider, operation: route.capability, alternative: select.value, format: mode,
+  });
+  url.hash = "sources";
+  byId("try-match").href = url;
+}
+
+async function loadAlternatives() {
+  const response = await fetch("assets/alternatives.json");
+  if (!response.ok) throw new Error("Alternatives unavailable");
+  const rows = [];
+  for (const route of await response.json()) {
+    route.slugs.forEach((slug, i) => {
+      alternatives.set(slug, route);
+      rows.push(new Option(route.names[i], slug));
+    });
+  }
+  const select = byId("service");
+  select.append(...rows.sort((a, b) => a.text.localeCompare(b.text)));
+  select.addEventListener("change", showComparison);
+  byId("try-match").addEventListener("click", (event) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    const url = new URL(event.currentTarget.href);
+    url.searchParams.set("format", mode);
+    openSources(url);
+  });
+  byId("alternatives").hidden = false;
+}
+
 async function load() {
   const response = await fetch("assets/providers.json");
   if (!response.ok) throw new Error("Source index unavailable");
@@ -523,6 +576,14 @@ async function load() {
     mountTasks(await response.json());
   } catch (error) {
     byId("tasks-fallback").prepend("Task list unavailable. ");
+    console.error(error);
+  }
+  try {
+    await loadAlternatives();
+  } catch (error) {
+    byId("alternatives").hidden = false;
+    byId("service").disabled = true;
+    byId("alternatives").prepend("Free alternative examples could not load. ");
     console.error(error);
   }
   byId("explorer").hidden = false;

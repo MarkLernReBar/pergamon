@@ -261,6 +261,12 @@ _DETAILS = {
 
 
 def _detail(call: RecordCall, item: Primitive) -> ExecuteRequest | None:
+    if call.provider.startswith("portal-") and (key := item.identifiers.get("row_dataset")):
+        return ExecuteRequest(
+            provider=call.provider,
+            capability="records.query",
+            options={"dataset_id": key, "limit": 3},
+        )
     if call.provider == "greenhouse" and call.capability == "jobs.list":
         job_id = item.attributes.get("id")
         if isinstance(job_id, int):
@@ -366,6 +372,9 @@ def _related(item: Primitive) -> list[ExecuteRequest]:
 
 # Promote only named, decision-relevant fields. Keep arbitrary upstream attributes out.
 _SOURCE_FACTS = {
+    "openrouter": ("context_length", "prompt_price", "completion_price"),
+    "itunes": ("artist", "album", "released_at"),
+    "jolpica-f1": ("points", "position", "team"),
     "contracts-finder": ("buyer", "deadline", "status", "region"),
     "ted": ("buyer", "buyer_country", "deadline", "publication_number"),
     "worldbank-procurement": ("project", "reference", "country", "deadline", "status"),
@@ -376,6 +385,12 @@ _SOURCE_FACTS = {
     **{
         p: ("status", "legal_form", "registration_date")
         for p in (
+            "brasilapi",
+            "business-licenses",
+            "eu-vies",
+            "finland-prh",
+            "finra-brokercheck",
+            "uk-findthatcharity",
             "fr-recherche-entreprises",
             "brreg-enhetsregisteret",
             "propublica-nonprofits",
@@ -411,6 +426,10 @@ def _compact(call: RecordCall, item: Primitive) -> Record:
         for k, v in values.items()
         if v != item.title and (k == "summary" or v != values.get("summary"))
     }
+    if item.provider.startswith("portal-"):
+        for key in ("license", "columns"):
+            if key in item.attributes:
+                facts[key] = clip(key, item.attributes[key])
     for key in _SOURCE_FACTS.get(item.provider, ()):
         if (value := item.attributes.get(key)) is not None:
             facts[key] = clip(key, value)

@@ -105,6 +105,7 @@ def build_mcp_server(
         description=(
             "Prepare calls locally. Supply a task with inputs (exact capability options), a DOI, "
             "PMID, NCT, LEI, CIK, ORCID, Wikidata ID, GitHub repo or Greenhouse URL. "
+            "Ask for 'alternative to Apollo' to inspect free substitutes, limits and examples. "
             "Inspect missing inputs and configuration. Pass selected calls to read_records."
         ),
     )

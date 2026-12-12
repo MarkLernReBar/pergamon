@@ -20,6 +20,7 @@ from pergamon.app import create_app
 from pergamon.config import Settings
 from pergamon.contracts import ExecuteRequest
 from pergamon.primitives import PRIMITIVE_ADAPTER
+from pergamon.providers.portals import publishers
 
 AUTH_CASES = {
     ("courtlistener", "opinions.search"): {
@@ -489,18 +490,29 @@ async def resolve_oai_record(ctx: LiveContext) -> dict[str, JsonValue]:
     return {"site": "oapen", "identifier": "oai:library.oapen.org:20.500.12657/60401"}
 
 
-def expansion_cases() -> list[Case]:
+def expansion_cases(batches: set[str] | None = None) -> list[Case]:
     model = TypeAdapter(list[ExecuteRequest])
     return [
         Case(call.provider, call.capability, call.options)
         for file in sorted(Path(__file__).with_name("cases").glob("*.json"))
+        if batches is None or file.stem in batches
         for call in model.validate_json(file.read_bytes())
     ]
+
+
+def portal_cases() -> list[Case]:
+    tests = []
+    for pub in publishers():
+        tests.append(Case(pub.id, "datasets.search", {"limit": 2}))
+        if pub.sample:
+            tests.append(Case(pub.id, "records.query", {"dataset_id": pub.sample, "limit": 2}))
+    return tests
 
 
 def cases() -> list[Case]:
     return [
         *expansion_cases(),
+        *portal_cases(),
         Case("crossref", "works.search", {"query": "retrieval augmented generation", "limit": 2}),
         Case("crossref", "works.get", resolve=resolve_crossref_work),
         Case("crossref", "journals.get", {"issn": "0028-0836"}),

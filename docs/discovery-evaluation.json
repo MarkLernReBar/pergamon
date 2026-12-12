@@ -1,11 +1,11 @@
 {
   "baseline_file": "docs/discovery-baseline.json",
-  "supported": 52,
+  "supported": 65,
   "baseline_supported": 22,
   "unsupported": 1,
   "baseline_top3": 1,
-  "top1": 49,
-  "top3": 52,
+  "top1": 62,
+  "top3": 65,
   "abstained": 1,
   "questions": [
     {
@@ -33,7 +33,7 @@
       "results": [
         "sec/companies.get",
         "sec/filings.search",
-        "brreg-enhetsregisteret/companies.search"
+        "kraken/crypto.ticker"
       ],
       "rank": 1
     },
@@ -142,7 +142,8 @@
       "baseline_tested": true,
       "results": [
         "openfda/recalls.search",
-        "openfda/drug.labels.search"
+        "openfda/drug.labels.search",
+        "cpsc/recalls.search"
       ],
       "rank": 1
     },
@@ -171,11 +172,11 @@
       "baseline": null,
       "baseline_tested": true,
       "results": [
-        "huggingface/datasets.search",
-        "arcgis/catalog.search",
-        "socrata/datasets.search"
+        "socrata/datasets.search",
+        "portal-data-ha-or-th/datasets.search",
+        "huggingface/datasets.search"
       ],
-      "rank": 3
+      "rank": 1
     },
     {
       "query": "What is the elevation of these locations?",
@@ -187,7 +188,7 @@
       "results": [
         "opentopodata/elevation.get",
         "fdic-banks/locations.search",
-        "npi/providers.search"
+        "swiss-transport/locations.search"
       ],
       "rank": 1
     },
@@ -267,11 +268,11 @@
       "baseline": null,
       "baseline_tested": true,
       "results": [
+        "eurostat/cost_of_living.index",
         "worldbank/indicators.series",
-        "worldbank/indicators.list",
-        "worldbank/countries.list"
+        "worldbank/indicators.list"
       ],
-      "rank": 1
+      "rank": 2
     },
     {
       "query": "Find earthquakes by date",
@@ -297,7 +298,7 @@
       "results": [
         "openfoodfacts/products.get",
         "openfoodfacts/products.search",
-        "endoflife/products.get"
+        "openbeautyfacts/products.get"
       ],
       "rank": 1
     },
@@ -310,8 +311,8 @@
       "baseline_tested": true,
       "results": [
         "gutendex/books.search",
-        "orcid/people.get",
-        "openlibrary/books.search"
+        "openlibrary/books.search",
+        "osti/records.search"
       ],
       "rank": 1
     },
@@ -362,7 +363,7 @@
       "results": [
         "fr-recherche-entreprises/companies.search",
         "fr-recherche-entreprises/companies.get",
-        "brreg-enhetsregisteret/companies.search"
+        "business-licenses/businesses.search"
       ],
       "rank": 1
     },
@@ -376,7 +377,7 @@
       "results": [
         "brreg-enhetsregisteret/companies.search",
         "brreg-enhetsregisteret/companies.get",
-        "fr-recherche-entreprises/companies.search"
+        "finland-prh/companies.search"
       ],
       "rank": 1
     },
@@ -685,7 +686,7 @@
       "results": [
         "doaj/articles.search",
         "doaj/articles.get",
-        "crossref/journals.get"
+        "plos/articles.search"
       ],
       "rank": 1
     },
@@ -710,8 +711,7 @@
       "baseline": null,
       "baseline_tested": false,
       "results": [
-        "openreview/notes.search",
-        "openreview/venues.get"
+        "openreview/notes.search"
       ],
       "rank": 1
     },
@@ -723,7 +723,175 @@
       "baseline": null,
       "baseline_tested": false,
       "results": [
-        "huggingface/models.search"
+        "huggingface/models.search",
+        "openrouter/models.list"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "What is a free alternative to Apollo?",
+      "expected": [
+        "gleif/lei-records.search"
+      ],
+      "baseline": null,
+      "baseline_tested": false,
+      "results": [
+        "gleif/lei-records.search"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "City business license search",
+      "expected": [
+        "business-licenses/businesses.search"
+      ],
+      "baseline": null,
+      "baseline_tested": false,
+      "results": [
+        "business-licenses/businesses.search",
+        "citybikes/networks.search"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Find public datasets in New York",
+      "expected": [
+        "portal-data-ny-gov/datasets.search"
+      ],
+      "baseline": null,
+      "baseline_tested": false,
+      "results": [
+        "portal-data-ny-gov/datasets.search",
+        "portal-data-yorkopendata-org/datasets.search",
+        "business-licenses/businesses.search"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Compare domain popularity ranks",
+      "expected": [
+        "tranco/domains.ranks"
+      ],
+      "baseline": null,
+      "baseline_tested": false,
+      "results": [
+        "tranco/domains.ranks"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Canadian phone prefix",
+      "expected": [
+        "cnac/prefixes.get"
+      ],
+      "baseline": null,
+      "baseline_tested": false,
+      "results": [
+        "cnac/prefixes.get"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "UK Parliament members",
+      "expected": [
+        "uk-parliament/members.search"
+      ],
+      "baseline": null,
+      "baseline_tested": false,
+      "results": [
+        "uk-parliament/members.search",
+        "uk-parliament/members.get",
+        "scotland-parliament/members.search"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Look up Brazilian CNPJ",
+      "expected": [
+        "brasilapi/companies.get"
+      ],
+      "baseline": null,
+      "baseline_tested": false,
+      "results": [
+        "brasilapi/companies.get"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Compare crypto prices",
+      "expected": [
+        "coingecko/crypto.price",
+        "coinbase-exchange/crypto.spot"
+      ],
+      "baseline": null,
+      "baseline_tested": false,
+      "results": [
+        "coingecko/crypto.price",
+        "coinbase-exchange/crypto.spot",
+        "kraken/crypto.ticker"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Check disposable mail domains",
+      "expected": [
+        "disposable-domains/domains.check"
+      ],
+      "baseline": null,
+      "baseline_tested": false,
+      "results": [
+        "disposable-domains/domains.check"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Movie and podcast search",
+      "expected": [
+        "itunes/media.search"
+      ],
+      "baseline": null,
+      "baseline_tested": false,
+      "results": [
+        "itunes/media.search",
+        "openverse/audio.search"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Find an OSTI research record",
+      "expected": [
+        "osti/records.search"
+      ],
+      "baseline": null,
+      "baseline_tested": false,
+      "results": [
+        "osti/records.search",
+        "zenodo/records.search",
+        "zenodo/records.get"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "VIN decode",
+      "expected": [
+        "nhtsa/vehicles.decode_vin"
+      ],
+      "baseline": null,
+      "baseline_tested": false,
+      "results": [
+        "nhtsa/vehicles.decode_vin"
+      ],
+      "rank": 1
+    },
+    {
+      "query": "Public newsroom headlines",
+      "expected": [
+        "public-news/news.search"
+      ],
+      "baseline": null,
+      "baseline_tested": false,
+      "results": [
+        "public-news/news.search"
       ],
       "rank": 1
     }

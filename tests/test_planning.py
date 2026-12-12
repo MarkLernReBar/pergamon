@@ -252,9 +252,7 @@ def test_cli_selects_exact_followup_and_rejects_ambiguous_results(tmp_path, caps
     assert main([*args, "retry"]) == 2
 
 
-def test_registry_live_cases_cover_every_capability_once_except_configured_feeds(
-    monkeypatch, local
-):
+def test_registry_live_cases_cover_every_capability_and_configured_alias(monkeypatch, local):
     from pathlib import Path
 
     monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "scripts"))
@@ -264,7 +262,20 @@ def test_registry_live_cases_cover_every_capability_once_except_configured_feeds
     expected = {(a.provider_id, c.id) for a in registry.all() for c in a.descriptor.capabilities}
     all_cases = [(c.provider, c.capability) for c in cases()] + list(AUTH_CASES)
     assert set(all_cases) == expected
-    assert {c for c in all_cases if all_cases.count(c) > 1} == {("feeds", "feed.read")}
+    assert {c for c in all_cases if all_cases.count(c) > 1} == {
+        ("feeds", "feed.read"),
+        ("business-licenses", "businesses.search"),
+        ("public-news", "news.search"),
+    }
+    for provider, capability, field in [
+        ("public-news", "news.search", "source"),
+        ("business-licenses", "businesses.search", "site"),
+    ]:
+        _, cap = registry.capability(provider, capability)
+        options = cap.input_model.model_json_schema()["properties"][field]["enum"]
+        assert set(options) == {
+            c.options[field] for c in expansion_cases() if c.provider == provider
+        }
     for case in expansion_cases():
         assert case.capability in registry.get(case.provider).primitive_capabilities()
         plan = local.post(

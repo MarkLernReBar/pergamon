@@ -91,7 +91,20 @@
     check(!win.location.href.includes("PubMed"), "Search text leaked into URL");
     check(!byId("scope").hidden && byId("category").hidden, "Task filter missing");
     byId("scope").querySelector("button").click();
-    check(byId("mobile").length === 106 && byId("scope").hidden, "All providers did not reset");
+    check(byId("mobile").length === 1431 && byId("scope").hidden, "All providers did not reset");
+    const service = byId("service");
+    check(service.options.length === 107, "Missing alternative");
+    service.value = "apollo";
+    service.dispatchEvent(new Event("change"));
+    check(byId("limits").textContent.includes("employee"), "Missing alternative limits");
+    byId("try-match").click();
+    check(byId("mobile").value === "gleif" && byId("sample").textContent.includes("Microsoft Corporation"),
+      "Alternative did not load its own example");
+    service.value = "adyntel";
+    service.dispatchEvent(new Event("change"));
+    byId("try-match").click();
+    check(byId("operations").value === "records.query" && byId("sample").textContent.includes("n56u-3hzv"),
+      "Ad spending example changed dataset");
     const examples = doc.querySelectorAll(".picks button");
     examples[1].click();
     check(byId("record").textContent === "Ford Foundation" &&

@@ -11,6 +11,8 @@
 - [OpenAPI](https://marklernrebar.github.io/pergamon/openapi.json) — HTTP contract for a local instance. Start with `uv run --frozen pergamon serve`.
 - [Research workflows](https://raw.githubusercontent.com/MarkLernReBar/pergamon/main/docs/agent-workflows.md) — topics, identifier routing and follow-up calls.
 
+- [Free alternatives](https://marklernrebar.github.io/pergamon/assets/alternatives.json) — partial and adjacent matches. Ask plan for "alternative to Apollo" and inspect the missing fields before using a substitute.
+
 ## Agent workflow
 
 1. Call `plan` with `{"task":"EIN:13-1684331"}` or another public identifier. Inspect the proposed destination and any missing inputs. Planning performs no upstream lookup.

@@ -4,12 +4,23 @@ from pergamon.config import Settings
 from pergamon.http import HttpGateway
 from pergamon.manifest import build_manifest_adapters
 from pergamon.providers import (
+    accounts_sources,
+    audience_sources,
     business_sources,
+    civic_sources,
+    commerce_sources,
     culture_sources,
     earth_sources,
+    entertainment_sources,
     finance_sources,
     hiring_sources,
     knowledge_sources,
+    licenses_sources,
+    markets_sources,
+    news_sources,
+    science_sources,
+    signals_sources,
+    transit_sources,
 )
 from pergamon.providers.base import SourceAdapter
 from pergamon.providers.cms import WikidataAdapter, WikipediaAdapter, WordPressAdapter
@@ -53,6 +64,7 @@ from pergamon.providers.opendata import (
     SocrataAdapter,
     ZenodoAdapter,
 )
+from pergamon.providers.portals import PortalAdapter, publishers
 from pergamon.providers.registries import GLEIFAdapter, WorldBankAdapter
 from pergamon.providers.scholarly import ArxivAdapter, EuropePMCAdapter, PubMedAdapter
 
@@ -100,6 +112,17 @@ def build_adapters(settings: Settings, http: HttpGateway) -> list[SourceAdapter]
         WorldBankAdapter(http),
         ZenodoAdapter(http),
     ]
+    adapters.extend(accounts_sources.build_adapters(http))
+    adapters.extend(markets_sources.build_adapters(http))
+    adapters.extend(commerce_sources.build_adapters(http))
+    adapters.extend(transit_sources.build_adapters(http))
+    adapters.extend(licenses_sources.build_adapters(http))
+    adapters.extend(civic_sources.build_adapters(http))
+    adapters.append(news_sources.PublicNewsAdapter(http))
+    adapters.extend(science_sources.build_adapters(http))
+    adapters.extend(audience_sources.build_adapters(http))
+    adapters.extend(signals_sources.build_adapters(http))
+    adapters.extend(entertainment_sources.build_adapters(http))
     adapters.extend(earth_sources.build_adapters(http))
     adapters.extend(finance_sources.build_adapters(http))
     adapters.extend(business_sources.build_adapters(http))
@@ -107,4 +130,5 @@ def build_adapters(settings: Settings, http: HttpGateway) -> list[SourceAdapter]
     adapters.extend(culture_sources.build_adapters(http))
     adapters.extend(knowledge_sources.build_adapters(http))
     adapters.extend(build_manifest_adapters(http))
+    adapters.extend(PortalAdapter(http, pub) for pub in publishers())
     return adapters

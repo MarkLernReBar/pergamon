@@ -1,0 +1,775 @@
+[
+  {
+    "slugs": [
+      "apollo",
+      "aiark",
+      "akta",
+      "aviato",
+      "blitzapi",
+      "companyenrich",
+      "crustdata",
+      "datalegion",
+      "datagma",
+      "dropleads",
+      "enrichlayer",
+      "fiber-ai",
+      "fullenrich",
+      "getleadsio",
+      "icypeas",
+      "leadocean",
+      "leadsforge",
+      "limadata",
+      "moltsets",
+      "orbisearch",
+      "people-data-labs",
+      "prospeo",
+      "quickenrich",
+      "rocketreach",
+      "sumble",
+      "thecompaniesapi",
+      "tomba",
+      "village",
+      "wiza",
+      "fireround",
+      "northdata-de",
+      "kvk-nl"
+    ],
+    "provider": "gleif",
+    "capability": "lei-records.search",
+    "example": {
+      "query": "Microsoft Corporation",
+      "field": "entity.legalName",
+      "limit": 3
+    },
+    "value": "Find legal entities by name, with registry identifiers, jurisdiction and addresses.",
+    "missing": "Only organizations with an LEI. No employee lists, personal contact details, private valuations or ownership graph.",
+    "fit": "partial",
+    "names": [
+      "Apollo",
+      "AI Ark",
+      "Akta",
+      "Aviato",
+      "BlitzAPI",
+      "CompanyEnrich",
+      "Crustdata",
+      "Data Legion",
+      "Datagma",
+      "Dropleads",
+      "EnrichLayer",
+      "Fiber AI",
+      "FullEnrich",
+      "GetLeads.io",
+      "Icypeas",
+      "LeadOcean",
+      "Leadsforge",
+      "Limadata",
+      "MoltSets",
+      "OrbiSearch",
+      "People Data Labs",
+      "Prospeo",
+      "QuickEnrich",
+      "RocketReach",
+      "Sumble",
+      "The Companies API",
+      "Tomba",
+      "Village",
+      "Wiza",
+      "Fireround",
+      "North Data",
+      "KVK"
+    ]
+  },
+  {
+    "slugs": [
+      "openmart",
+      "carbon-arc"
+    ],
+    "provider": "business-licenses",
+    "capability": "businesses.search",
+    "example": {
+      "site": "chicago",
+      "query": "Starbuck",
+      "limit": 3
+    },
+    "value": "Find licensed establishments by business name and location, with industry where published.",
+    "missing": "Nine US and Canadian registers. Coverage, license status and update schedules differ by site.",
+    "fit": "partial",
+    "names": [
+      "Openmart",
+      "Carbon Arc"
+    ]
+  },
+  {
+    "slugs": [
+      "predictleads",
+      "theirstack"
+    ],
+    "provider": "jobicy",
+    "capability": "jobs.search",
+    "example": {
+      "tag": "python",
+      "count": 3
+    },
+    "value": "Use remote job postings as a public hiring or technology signal.",
+    "missing": "No comprehensive hiring history or installed technology inventory.",
+    "fit": "partial",
+    "names": [
+      "PredictLeads",
+      "TheirStack"
+    ]
+  },
+  {
+    "slugs": [
+      "anymailfinder",
+      "dropcontact",
+      "enrow",
+      "filtrat",
+      "findymail",
+      "hunter",
+      "trykitt",
+      "bounceban",
+      "millionverifier",
+      "scrubby",
+      "trestleiq"
+    ],
+    "provider": "disposable-domains",
+    "capability": "domains.check",
+    "example": {
+      "domain": "mailinator.com"
+    },
+    "value": "Check a known domain against a list of temporary email providers.",
+    "missing": "No email finder, mailbox verification, catch-all test or identity validation. Absence from the list proves nothing about delivery.",
+    "fit": "adjacent",
+    "names": [
+      "Anymail Finder",
+      "Dropcontact",
+      "Enrow",
+      "Filtrat",
+      "Findymail",
+      "Hunter",
+      "Kitt AI",
+      "BounceBan",
+      "MillionVerifier",
+      "Scrubby",
+      "TrestleIQ"
+    ]
+  },
+  {
+    "slugs": [
+      "hlrlookup"
+    ],
+    "provider": "cnac",
+    "capability": "prefixes.get",
+    "example": {
+      "area_code": "416",
+      "exchange": "201"
+    },
+    "value": "Look up the company and exchange area assigned to a Canadian phone prefix.",
+    "missing": "A block assignment cannot establish a subscriber, current carrier, roaming or reachability.",
+    "fit": "partial",
+    "names": [
+      "HLR Lookup"
+    ]
+  },
+  {
+    "slugs": [
+      "harvestapi"
+    ],
+    "provider": "orcid",
+    "capability": "people.get",
+    "example": {
+      "orcid": "0000-0002-1825-0097"
+    },
+    "value": "Resolve a public researcher profile from a known ORCID.",
+    "missing": "Only public ORCID fields. No professional-network scraping or general employee search.",
+    "fit": "adjacent",
+    "names": [
+      "HarvestAPI"
+    ]
+  },
+  {
+    "slugs": [
+      "importyeti-com"
+    ],
+    "provider": "comtrade",
+    "capability": "trade.preview",
+    "example": {
+      "reporter_code": 842,
+      "year": 2023,
+      "flow": "M",
+      "cmd_code": "90",
+      "partner_code": 0,
+      "max_records": 10
+    },
+    "value": "Compare merchandise flows by product, country and year.",
+    "missing": "Aggregate preview only. No individual suppliers, shipments or bills of lading.",
+    "fit": "partial",
+    "names": [
+      "ImportYeti"
+    ]
+  },
+  {
+    "slugs": [
+      "similarweb-com",
+      "similarweb"
+    ],
+    "provider": "tranco",
+    "capability": "domains.ranks",
+    "example": {
+      "domain": "google.com"
+    },
+    "value": "Compare daily domain popularity ranks.",
+    "missing": "No visits, audience demographics, referral channels or AI traffic estimates.",
+    "fit": "partial",
+    "names": [
+      "Similarweb public rankings and AI traffic",
+      "Similarweb"
+    ]
+  },
+  {
+    "slugs": [
+      "moz",
+      "serpstat",
+      "dataforseo"
+    ],
+    "provider": "tranco",
+    "capability": "domains.ranks",
+    "example": {
+      "domain": "google.com"
+    },
+    "value": "Track changes in a domain’s public popularity rank.",
+    "missing": "No backlink graph, keyword rankings, search results or proprietary authority scores.",
+    "fit": "adjacent",
+    "names": [
+      "Moz",
+      "Serpstat",
+      "DataForSEO"
+    ]
+  },
+  {
+    "slugs": [
+      "answerthepublic-com",
+      "ezzsearch-com"
+    ],
+    "provider": "wikimedia-pageviews",
+    "capability": "articles.pageviews",
+    "example": {
+      "article": "Albert_Einstein",
+      "start": "20250101",
+      "end": "20250110"
+    },
+    "value": "Measure daily interest in a Wikipedia topic.",
+    "missing": "Pageviews only. No search volume, related questions or commercial intent.",
+    "fit": "adjacent",
+    "names": [
+      "AnswerThePublic",
+      "Ezzsearch (이지서치)"
+    ]
+  },
+  {
+    "slugs": [
+      "adyntel",
+      "upspring"
+    ],
+    "provider": "portal-data-cityofnewyork-us",
+    "capability": "records.query",
+    "example": {
+      "dataset_id": "n56u-3hzv",
+      "limit": 3
+    },
+    "value": "Inspect New York City agency ad campaigns, media placements and costs.",
+    "missing": "Only public city-agency reporting. No commercial ad library or creative assets.",
+    "fit": "partial",
+    "names": [
+      "Adyntel",
+      "Upspring"
+    ]
+  },
+  {
+    "slugs": [
+      "affiliate-com",
+      "pricecharting-com"
+    ],
+    "provider": "open-prices",
+    "capability": "prices.search",
+    "example": {
+      "country": "FR",
+      "page_size": 5
+    },
+    "value": "Find observed prices for consumer products.",
+    "missing": "No affiliate offers, commissions or specialist collectibles valuations.",
+    "fit": "adjacent",
+    "names": [
+      "Affiliate.com",
+      "PriceCharting"
+    ]
+  },
+  {
+    "slugs": [
+      "cloro",
+      "searchapi"
+    ],
+    "provider": "wikipedia",
+    "capability": "pages.search",
+    "example": {
+      "query": "Ada Lovelace",
+      "limit": 2
+    },
+    "value": "Search a public encyclopedia by keyword.",
+    "missing": "Does not reproduce web search result pages, ads or generated answers.",
+    "fit": "adjacent",
+    "names": [
+      "Cloro",
+      "SearchApi"
+    ]
+  },
+  {
+    "slugs": [
+      "anyapi",
+      "oriane",
+      "scrapecreators"
+    ],
+    "provider": "lemmy",
+    "capability": "posts.search",
+    "example": {
+      "query": "linux",
+      "limit": 5
+    },
+    "value": "Search posts and engagement on a public discussion network.",
+    "missing": "One instance and its federated view. No commercial network profiles or cross-platform analytics.",
+    "fit": "partial",
+    "names": [
+      "AnyAPI",
+      "Oriane",
+      "ScrapeCreators"
+    ]
+  },
+  {
+    "slugs": [
+      "influencers-club",
+      "virlo-ai"
+    ],
+    "provider": "mastodon",
+    "capability": "trends.tags",
+    "example": {
+      "limit": 5
+    },
+    "value": "Find hashtags attracting public engagement on one Mastodon instance.",
+    "missing": "No creator contact graph, short-video counts or audience demographics.",
+    "fit": "adjacent",
+    "names": [
+      "Influencers.club",
+      "Virlo"
+    ]
+  },
+  {
+    "slugs": [
+      "artificialanalysis-ai"
+    ],
+    "provider": "openrouter",
+    "capability": "models.list",
+    "example": {},
+    "value": "Compare model availability, listed pricing and context limits.",
+    "missing": "No independent quality, speed or latency benchmark.",
+    "fit": "partial",
+    "names": [
+      "Artificial Analysis"
+    ]
+  },
+  {
+    "slugs": [
+      "higgsfield-ai"
+    ],
+    "provider": "huggingface",
+    "capability": "models.search",
+    "example": {
+      "query": "text-to-video",
+      "limit": 3
+    },
+    "value": "Find downloadable models for media generation.",
+    "missing": "Model discovery only. No hosted generation. Review model licenses and hardware requirements.",
+    "fit": "adjacent",
+    "names": [
+      "Higgsfield"
+    ]
+  },
+  {
+    "slugs": [
+      "aerodatabox",
+      "flightstats-com",
+      "flightaware"
+    ],
+    "provider": "adsb-lol",
+    "capability": "aircraft.nearby",
+    "example": {
+      "latitude": 52.5,
+      "longitude": 13.4,
+      "radius_nm": 10,
+      "limit": 5
+    },
+    "value": "Find aircraft broadcasting positions near coordinates.",
+    "missing": "Receiver coverage varies. No timetables, gate changes, cancellations or guaranteed flight identity.",
+    "fit": "partial",
+    "names": [
+      "AeroDataBox",
+      "Flight status for any airport (FlightStats)",
+      "FlightAware"
+    ]
+  },
+  {
+    "slugs": [
+      "parkopedia-com"
+    ],
+    "provider": "portal-data-cityofnewyork-us",
+    "capability": "records.query",
+    "example": {
+      "dataset_id": "693u-uax6",
+      "limit": 3
+    },
+    "value": "Read New York City parking meter locations and status.",
+    "missing": "Only this municipal dataset. No worldwide or live space availability.",
+    "fit": "partial",
+    "names": [
+      "Parkopedia parking"
+    ]
+  },
+  {
+    "slugs": [
+      "hirebase",
+      "jobleads-com"
+    ],
+    "provider": "jobicy",
+    "capability": "jobs.search",
+    "example": {
+      "tag": "python",
+      "count": 3
+    },
+    "value": "Find recent remote job openings by tag.",
+    "missing": "Remote listings only. Compensation is not always published.",
+    "fit": "partial",
+    "names": [
+      "Hirebase",
+      "JobLeads"
+    ]
+  },
+  {
+    "slugs": [
+      "gartner-com"
+    ],
+    "provider": "openalex",
+    "capability": "works.search",
+    "example": {
+      "query": "cloud computing",
+      "limit": 3
+    },
+    "value": "Find cited research on a technology market.",
+    "missing": "Scholarly metadata only. No proprietary analyst assessments or vendor quadrants.",
+    "fit": "adjacent",
+    "names": [
+      "Gartner"
+    ]
+  },
+  {
+    "slugs": [
+      "carfax-com"
+    ],
+    "provider": "nhtsa",
+    "capability": "vehicles.decode_vin",
+    "example": {
+      "vin": "1HGCM82633A004352"
+    },
+    "value": "Decode manufacturer-reported vehicle specifications from a VIN.",
+    "missing": "No accident, ownership, lien, service or title history.",
+    "fit": "partial",
+    "names": [
+      "CARFAX"
+    ]
+  },
+  {
+    "slugs": [
+      "ballotpedia-org",
+      "cookpolitical-com",
+      "votes-decisiondeskhq-com"
+    ],
+    "provider": "portal-data-colorado-gov",
+    "capability": "records.query",
+    "example": {
+      "dataset_id": "r6b4-mi9v",
+      "limit": 3
+    },
+    "value": "Read Colorado precinct-level general election results from 2016.",
+    "missing": "One historical state election. No race projections, candidate dossiers or live counts.",
+    "fit": "partial",
+    "names": [
+      "Ballotpedia",
+      "Cook Political Report race ratings and analysis",
+      "Decision Desk HQ Votes election results pages"
+    ]
+  },
+  {
+    "slugs": [
+      "govtribe-com"
+    ],
+    "provider": "usaspending",
+    "capability": "awards.search",
+    "example": {
+      "query": "broadband",
+      "limit": 2
+    },
+    "value": "Find US federal awards by keyword, recipient and value.",
+    "missing": "Federal awards only. No commercial forecasts or contact enrichment.",
+    "fit": "partial",
+    "names": [
+      "GovTribe"
+    ]
+  },
+  {
+    "slugs": [
+      "ancestry-com"
+    ],
+    "provider": "internetarchive",
+    "capability": "items.search",
+    "example": {
+      "query": "subject:genealogy AND mediatype:texts",
+      "limit": 3
+    },
+    "value": "Find digitized historical and genealogical collections.",
+    "missing": "Metadata only. No linked family trees, DNA data or subscription records.",
+    "fit": "partial",
+    "names": [
+      "Ancestry"
+    ]
+  },
+  {
+    "slugs": [
+      "benzinga"
+    ],
+    "provider": "public-news",
+    "capability": "news.search",
+    "example": {
+      "source": "sec",
+      "limit": 3
+    },
+    "value": "Review recent public market regulator announcements.",
+    "missing": "Publisher feed only. No analyst newswire or real-time trading alerts.",
+    "fit": "partial",
+    "names": [
+      "Benzinga"
+    ]
+  },
+  {
+    "slugs": [
+      "fiscal-ai",
+      "gurufocus-com",
+      "tipranks-com",
+      "quiverquant-com"
+    ],
+    "provider": "fdic-banks",
+    "capability": "financials.get",
+    "example": {
+      "cert": 3510,
+      "report_date": "2024-03-31"
+    },
+    "value": "Read reported quarterly financial metrics for an insured US bank.",
+    "missing": "Bank coverage only. No analyst ratings, equity forecasts or alternative trading data.",
+    "fit": "partial",
+    "names": [
+      "Fiscal.ai",
+      "GuruFocus",
+      "TipRanks",
+      "Quiver Quantitative"
+    ]
+  },
+  {
+    "slugs": [
+      "eodhd",
+      "marketstack",
+      "tiingo",
+      "twelvedata",
+      "finnhub-gateway"
+    ],
+    "provider": "coinbase-exchange",
+    "capability": "crypto.spot",
+    "example": {
+      "product": "BTC-USD"
+    },
+    "value": "Read an exchange ticker, bid and ask for a crypto pair.",
+    "missing": "No comparable equity quote feed established. Does not cover stocks or equity price history.",
+    "fit": "adjacent",
+    "names": [
+      "EODHD",
+      "Marketstack",
+      "Tiingo",
+      "Twelve Data",
+      "Finnhub"
+    ]
+  },
+  {
+    "slugs": [
+      "coingecko-com",
+      "coinmarketcap-com"
+    ],
+    "provider": "coingecko",
+    "capability": "crypto.price",
+    "example": {
+      "ids": "bitcoin,ethereum",
+      "currencies": "usd"
+    },
+    "value": "Read public cryptocurrency prices in selected currencies.",
+    "missing": "Limited public endpoint only. No paid historical, analytics or service guarantees.",
+    "fit": "partial",
+    "names": [
+      "CoinGecko",
+      "CoinMarketCap"
+    ]
+  },
+  {
+    "slugs": [
+      "coinglass-com",
+      "glassnode-com",
+      "gmgn-ai"
+    ],
+    "provider": "defillama",
+    "capability": "defi.chain",
+    "example": {
+      "chain": "ethereum",
+      "points": 3
+    },
+    "value": "Read historical total value locked by blockchain.",
+    "missing": "No derivatives liquidations, wallet tracing or trader signals.",
+    "fit": "partial",
+    "names": [
+      "Coinglass",
+      "Glassnode",
+      "GMGN"
+    ]
+  },
+  {
+    "slugs": [
+      "tradingeconomics-com"
+    ],
+    "provider": "worldbank",
+    "capability": "indicators.series",
+    "example": {
+      "country": "US",
+      "indicator": "SP.POP.TOTL",
+      "per_page": 2
+    },
+    "value": "Compare country indicators over time.",
+    "missing": "Published series only. No proprietary forecasts or live economic calendar.",
+    "fit": "partial",
+    "names": [
+      "Trading Economics"
+    ]
+  },
+  {
+    "slugs": [
+      "numbeo-com"
+    ],
+    "provider": "eurostat",
+    "capability": "cost_of_living.index",
+    "example": {
+      "countries": [
+        "DE",
+        "FR"
+      ],
+      "year": 2024
+    },
+    "value": "Compare monthly consumer price inflation by country.",
+    "missing": "European price changes. No city-level living costs or absolute price basket.",
+    "fit": "partial",
+    "names": [
+      "Numbeo"
+    ]
+  },
+  {
+    "slugs": [
+      "valyu"
+    ],
+    "provider": "openalex",
+    "capability": "works.search",
+    "example": {
+      "query": "graph neural networks",
+      "limit": 2
+    },
+    "value": "Search research metadata for sources on a subject.",
+    "missing": "Research only. No licensed cross-domain document index.",
+    "fit": "partial",
+    "names": [
+      "Valyu"
+    ]
+  },
+  {
+    "slugs": [
+      "xe-com"
+    ],
+    "provider": "frankfurter",
+    "capability": "rates.latest",
+    "example": {
+      "symbols": [
+        "EUR",
+        "JPY"
+      ]
+    },
+    "value": "Get reference exchange rates for selected currencies.",
+    "missing": "Reference rates only. No transaction quotes or transfer service.",
+    "fit": "partial",
+    "names": [
+      "XE currency data"
+    ]
+  },
+  {
+    "slugs": [
+      "cito",
+      "fantasydata-com"
+    ],
+    "provider": "jolpica-f1",
+    "capability": "drivers.standings",
+    "example": {
+      "season": "2024",
+      "limit": 5
+    },
+    "value": "Compare season standings, points and teams in Formula 1.",
+    "missing": "Formula 1 only. No NFL fantasy scores, betting odds or projections.",
+    "fit": "partial",
+    "names": [
+      "Cito",
+      "FantasyData NFL rankings"
+    ]
+  },
+  {
+    "slugs": [
+      "particle"
+    ],
+    "provider": "itunes",
+    "capability": "media.search",
+    "example": {
+      "query": "science",
+      "media": "podcast",
+      "limit": 3
+    },
+    "value": "Find podcast shows by keyword.",
+    "missing": "Show metadata only. No episode transcripts or advertising intelligence.",
+    "fit": "partial",
+    "names": [
+      "Particle"
+    ]
+  },
+  {
+    "slugs": [
+      "watchmode-com"
+    ],
+    "provider": "tvmaze",
+    "capability": "shows.search",
+    "example": {
+      "query": "community",
+      "limit": 3
+    },
+    "value": "Look up TV shows and available network metadata.",
+    "missing": "No country-specific streaming catalog or subscription availability.",
+    "fit": "partial",
+    "names": [
+      "Watchmode streaming availability"
+    ]
+  }
+]

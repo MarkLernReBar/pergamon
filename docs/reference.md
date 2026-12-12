@@ -2,6 +2,8 @@
 
 [Get started](../README.md#get-your-first-record) · [Browse providers](providers.md) · [Connect an agent](mcp.md) · [OpenAPI](openapi.json)
 
+[Find a free alternative and check live coverage](free-sources.md)
+
 ## Start with a question
 
 Run these commands from a checkout with uv. The first invocation installs the locked dependencies.
@@ -73,7 +75,7 @@ Full execution returns `data`, optional `page`, `primitives`, and `provenance`. 
 - `GET /v1/catalog/{slug}` — one of 1,100 [source integration notes](../research/README.md), including unresolved and excluded sources
 - `POST /v1/batch` — up to 20 calls with bounded concurrency and per-call errors
 
-The catalog currently marks **104 entries available**, **73 configurable** through WordPress/Socrata/CKAN/ArcGIS/feed/OAI-PMH adapters, **819 planned**, **103 paid excluded**, and **1 non-data**. Planned entries are research candidates, not executable providers.
+The catalog currently marks **133 entries available**, **57 configurable** through WordPress/Socrata/CKAN/ArcGIS/feed/OAI-PMH adapters, **806 planned**, **103 paid excluded**, and **1 non-data**. Planned entries are research candidates, not executable providers.
 
 ## Use from an MCP client
 

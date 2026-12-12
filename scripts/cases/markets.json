@@ -1,0 +1,37 @@
+[
+  {
+    "provider": "kraken",
+    "capability": "crypto.ticker",
+    "options": {"pair": "XBTUSD"}
+  },
+  {
+    "provider": "coinbase-exchange",
+    "capability": "crypto.spot",
+    "options": {"product": "BTC-USD"}
+  },
+  {
+    "provider": "coingecko",
+    "capability": "crypto.price",
+    "options": {"ids": "bitcoin,ethereum", "currencies": "usd"}
+  },
+  {
+    "provider": "coinpaprika",
+    "capability": "crypto.global",
+    "options": {}
+  },
+  {
+    "provider": "defillama",
+    "capability": "defi.chain",
+    "options": {"chain": "ethereum", "points": 3}
+  },
+  {
+    "provider": "eurostat",
+    "capability": "macro.dataset",
+    "options": {"dataset": "demo_pjan", "geo": "DE", "time": "2023", "filters": {"unit": "NR", "sex": "T"}}
+  },
+  {
+    "provider": "comtrade",
+    "capability": "trade.preview",
+    "options": {"reporter_code": 842, "year": 2023, "flow": "M", "cmd_code": "90", "partner_code": 0, "max_records": 10}
+  }
+]

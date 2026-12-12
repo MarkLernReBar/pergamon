@@ -1,0 +1,42 @@
+[
+  {
+    "provider": "osti",
+    "capability": "records.search",
+    "options": {"query": "battery", "limit": 3, "offset": 0}
+  },
+  {
+    "provider": "nih-reporter",
+    "capability": "projects.search",
+    "options": {"query": "malaria vaccine", "limit": 3, "offset": 0}
+  },
+  {
+    "provider": "biorxiv",
+    "capability": "preprints.list",
+    "options": {"server": "bioRxiv", "from_date": "2026-10-01", "to_date": "2026-10-14", "count": 5}
+  },
+  {
+    "provider": "openaire",
+    "capability": "research.search",
+    "options": {"query": "climate adaptation", "page": 1, "page_size": 3}
+  },
+  {
+    "provider": "plos",
+    "capability": "articles.search",
+    "options": {"query": "title:cells", "limit": 3, "offset": 0}
+  },
+  {
+    "provider": "opencitations",
+    "capability": "citations.list",
+    "options": {"doi": "10.1093/scan/nsm015", "limit": 10}
+  },
+  {
+    "provider": "who-gho",
+    "capability": "indicators.list",
+    "options": {"query": "cholera", "limit": 10}
+  },
+  {
+    "provider": "osf",
+    "capability": "projects.search",
+    "options": {"query": "climate", "limit": 3}
+  }
+]

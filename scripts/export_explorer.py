@@ -9,10 +9,13 @@ from pathlib import Path
 from live_verify import AUTH_CASES, cases
 from pydantic import BaseModel, JsonValue
 
+from pergamon.alternatives import EXTRA_NAMES, routes
+from pergamon.catalog import Catalog
 from pergamon.config import Settings
 from pergamon.http import HttpGateway
 from pergamon.manifest import load_manifests
 from pergamon.providers.factory import build_adapters
+from pergamon.providers.portals import publishers
 from pergamon.registry import ProviderRegistry
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -39,24 +42,33 @@ class Source(BaseModel):
 
 
 GROUPS = {
-    "Business": "brreg-enhetsregisteret fr-recherche-entreprises gleif propublica-nonprofits "
+    "Business": "business-licenses brasilapi eu-vies finland-prh uk-findthatcharity finra-brokercheck cnac "
+    "brreg-enhetsregisteret fr-recherche-entreprises gleif propublica-nonprofits "
     "ror sec openbrewerydb",
-    "Finance": "bls cfpb-complaints fdic-banks frankfurter treasury-fiscaldata worldbank",
-    "Government": "courtlistener federalregister openstates regulations usaspending "
+    "Finance": "coinbase-exchange coingecko coinpaprika comtrade defillama eurostat kraken open-prices uk-land-registry "
+    "bls cfpb-complaints fdic-banks frankfurter treasury-fiscaldata worldbank",
+    "Government": "brazil-camara canada-openparliament eu-parliament ireland-oireachtas scotland-parliament uk-parliament cpsc nhtsa "
+    "courtlistener federalregister openstates regulations usaspending "
     "contracts-finder ted worldbank-procurement",
     "Jobs": "ashby bamboohr breezy greenhouse jobicy lever pinpoint remoteok smartrecruiters "
     "workable workday",
-    "Research": "arxiv crossref datacite doaj europepmc hal harvarddataverse nasa-ntrs "
+    "Research": "biorxiv nih-reporter openaire opencitations osf osti plos "
+    "arxiv crossref datacite doaj europepmc hal harvarddataverse nasa-ntrs "
     "nobelprize openalex openreview orcid pubmed zenodo",
-    "Science & health": "alphafold chembl clinicaltrials gbif inaturalist npi openfda "
+    "Science & health": "openbeautyfacts who-gho "
+    "alphafold chembl clinicaltrials gbif inaturalist npi openfda "
     "openfoodfacts pubchem uniprot",
-    "Places & nature": "arcgis eonet nagerdate noaa-coops nps nws openmeteo opentopodata "
+    "Places & nature": "adsb-lol aviationweather citybikes mbta tfl swiss-transport "
+    "arcgis eonet nagerdate noaa-coops nps nws openmeteo opentopodata "
     "photon usgs usgs-water zippopotam",
-    "Culture": "artic clevelandart datamuse dictionaryapi gutendex internetarchive loc "
+    "Culture": "chess deezer itunes jolpica-f1 mlb-stats musicbrainz nhl openliga radio-browser tvmaze "
+    "artic clevelandart datamuse dictionaryapi gutendex internetarchive loc "
     "nasaimages openlibrary openverse pokeapi wikidata wikipedia",
-    "Technology": "cisa crates dockerhub endoflife firstepss github huggingface maven npmjs "
+    "Technology": "openrouter disposable-domains "
+    "cisa crates dockerhub endoflife firstepss github huggingface maven npmjs "
     "nuget osv packagist pypi rubygems stackexchange",
-    "Web & data": "ckan devto feeds hackernews launchlibrary oai socrata spaceflightnews "
+    "Web & data": "gdelt lemmy lobsters mastodon public-news tranco wikimedia-pageviews "
+    "ckan devto feeds hackernews launchlibrary oai socrata spaceflightnews "
     "wheretheiss wordpress",
 }
 
@@ -133,6 +145,7 @@ async def directory() -> list[Source]:
     try:
         registry = ProviderRegistry(build_adapters(settings, http))
         groups = {name: group for group, names in GROUPS.items() for name in names.split()}
+        groups.update({pub.id: "Web & data" for pub in publishers()})
         needs = {m.id: m.auth.env for m in load_manifests() if m.auth and m.auth.required}
         needs["sec"] = "PERGAMON_CONTACT_EMAIL"
         options = examples()
@@ -181,6 +194,18 @@ if __name__ == "__main__":
             [p.model_dump(mode="json", exclude_none=True) for p in providers],
             indent=2,
             ensure_ascii=False,
+        )
+        + "\n"
+    )
+    names = {
+        e.slug: e.name for e in Catalog.load().search(status="paid_excluded", limit=200).entries
+    }
+    names.update(EXTRA_NAMES)
+    (OUTPUT.parent / "alternatives.json").write_text(
+        json.dumps(
+            [{**r.model_dump(mode="json"), "names": [names[s] for s in r.slugs]} for r in routes()],
+            ensure_ascii=False,
+            indent=2,
         )
         + "\n"
     )

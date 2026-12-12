@@ -46,7 +46,7 @@ def _parser() -> argparse.ArgumentParser:
     planner = subparsers.add_parser(
         "plan",
         help="Prepare validated calls locally from a task, identifier or URL",
-        epilog="Try pergamon plan PMID:23903748 | pergamon records -",
+        epilog='Try pergamon plan "alternative to Apollo" or pipe a validated plan to records -',
     )
     planner.add_argument("task")
     planner.add_argument("--inputs", default="{}", help="JSON object of known capability options")

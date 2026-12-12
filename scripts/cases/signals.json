@@ -1,0 +1,24 @@
+[
+  {
+    "provider": "tranco",
+    "capability": "domains.ranks",
+    "options": {
+      "domain": "google.com"
+    }
+  },
+  {
+    "provider": "disposable-domains",
+    "capability": "domains.check",
+    "options": {
+      "domain": "mailinator.com"
+    }
+  },
+  {
+    "provider": "cnac",
+    "capability": "prefixes.get",
+    "options": {
+      "area_code": "416",
+      "exchange": "201"
+    }
+  }
+]

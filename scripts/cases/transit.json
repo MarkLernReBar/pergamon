@@ -1,0 +1,47 @@
+[
+  {
+    "provider": "nhtsa",
+    "capability": "vehicles.decode_vin",
+    "options": {"vin": "1HGCM82633A004352"}
+  },
+  {
+    "provider": "nhtsa",
+    "capability": "recalls.by_vehicle",
+    "options": {"make": "toyota", "model": "corolla", "model_year": 2020, "limit": 5}
+  },
+  {
+    "provider": "aviationweather",
+    "capability": "metar.current",
+    "options": {"stations": "KSEA,KSFO", "hours": 3}
+  },
+  {
+    "provider": "tfl",
+    "capability": "lines.status",
+    "options": {"mode": "tube"}
+  },
+  {
+    "provider": "tfl",
+    "capability": "bikepoints.search",
+    "options": {"query": "hoxton", "limit": 5}
+  },
+  {
+    "provider": "mbta",
+    "capability": "vehicles.by_route",
+    "options": {"route": "Red", "limit": 5}
+  },
+  {
+    "provider": "swiss-transport",
+    "capability": "locations.search",
+    "options": {"query": "zurich", "limit": 5}
+  },
+  {
+    "provider": "citybikes",
+    "capability": "networks.search",
+    "options": {"query": "frelo"}
+  },
+  {
+    "provider": "adsb-lol",
+    "capability": "aircraft.nearby",
+    "options": {"latitude": 52.5, "longitude": 13.4, "radius_nm": 10, "limit": 5}
+  }
+]

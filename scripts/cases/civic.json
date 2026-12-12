@@ -1,0 +1,81 @@
+[
+  {
+    "provider": "uk-parliament",
+    "capability": "members.search",
+    "options": {
+      "name": "Starmer",
+      "limit": 3
+    }
+  },
+  {
+    "provider": "uk-parliament",
+    "capability": "members.get",
+    "options": {
+      "member_id": 4514
+    }
+  },
+  {
+    "provider": "eu-parliament",
+    "capability": "meps.search",
+    "options": {
+      "parliamentary_term": 10,
+      "limit": 3
+    }
+  },
+  {
+    "provider": "canada-openparliament",
+    "capability": "politicians.list",
+    "options": {
+      "limit": 3
+    }
+  },
+  {
+    "provider": "canada-openparliament",
+    "capability": "votes.list",
+    "options": {
+      "date": "2026-12-08",
+      "limit": 2
+    }
+  },
+  {
+    "provider": "ireland-oireachtas",
+    "capability": "members.list",
+    "options": {
+      "limit": 3,
+      "skip": 0
+    }
+  },
+  {
+    "provider": "ireland-oireachtas",
+    "capability": "legislation.list",
+    "options": {
+      "limit": 3,
+      "skip": 0
+    }
+  },
+  {
+    "provider": "ireland-oireachtas",
+    "capability": "divisions.list",
+    "options": {
+      "limit": 3,
+      "skip": 0
+    }
+  },
+  {
+    "provider": "brazil-camara",
+    "capability": "deputies.search",
+    "options": {
+      "name": "Kataguiri",
+      "items": 3
+    }
+  },
+  {
+    "provider": "scotland-parliament",
+    "capability": "members.search",
+    "options": {
+      "query": "Constance",
+      "serving_only": true,
+      "limit": 3
+    }
+  }
+]

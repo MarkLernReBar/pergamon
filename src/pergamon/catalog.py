@@ -7,6 +7,7 @@ from typing import Literal
 
 from pydantic import BaseModel, JsonValue
 
+from pergamon.alternatives import Alternative, alternative
 from pergamon.errors import ProviderNotFound
 
 CatalogStatus = Literal[
@@ -19,6 +20,35 @@ CatalogStatus = Literal[
 
 # Maps a catalog slug to the provider id that can execute it now.
 DIRECT_CATALOG_PROVIDERS: dict[str, str] = {
+    "biorxiv-org": "biorxiv",
+    "firecrawl-biorxiv-medrxiv": "biorxiv",
+    "chess-com": "chess",
+    "api-exchange-coinbase-com": "coinbase-exchange",
+    "contractsfinder-service-gov-uk": "contracts-finder",
+    "defillama-com": "defillama",
+    "finra-org": "finra-brokercheck",
+    "nhtsa-gov": "nhtsa",
+    "vpic-nhtsa-dot-gov": "nhtsa",
+    "reporter-nih-gov": "nih-reporter",
+    "openligadb-de": "openliga",
+    "openrouter-ai": "openrouter",
+    "comtradeplus-un-org": "comtrade",
+    "data-boston-gov": "portal-data-boston-gov",
+    "data-cincinnati-oh-gov": "portal-data-cincinnati-oh-gov",
+    "data-edmonton-ca": "portal-data-edmonton-ca",
+    "data-nola-gov": "portal-data-nola-gov",
+    "data-sanantonio-gov": "portal-data-sanantonio-gov",
+    "data-colorado-gov": "portal-data-colorado-gov",
+    "cvm-gov-br": "portal-dados-cvm-gov-br",
+    "data-brla-gov": "portal-data-brla-gov",
+    "juntadeandalucia-es": "portal-www-juntadeandalucia-es",
+    "data-lacity-org": "portal-data-lacity-org",
+    "data-montgomerycountymd-gov": "portal-data-montgomerycountymd-gov",
+    "data-nj-gov": "portal-data-nj-gov",
+    "data-cityofnewyork-us": "portal-data-cityofnewyork-us",
+    "open-alberta-ca": "portal-open-alberta-ca",
+    "data-gov-lv": "portal-data-gov-lv",
+    "data-wprdc-org": "portal-data-wprdc-org",
     "api-tidesandcurrents-noaa-gov": "noaa-coops",
     "archive-org": "internetarchive",
     "banks-data-fdic-gov": "fdic-banks",
@@ -149,6 +179,7 @@ class CatalogEntry(BaseModel):
     url: str
     guide_url: str | None
     description: str
+    alternative: Alternative | None = None
 
 
 class CatalogResponse(BaseModel):
@@ -194,6 +225,7 @@ class Catalog:
             provider_id = None
         return CatalogEntry(
             slug=slug,
+            alternative=alternative(slug) if status == "paid_excluded" else None,
             name=str(raw.get("name") or slug),
             category=str(raw.get("directory_category") or "Other"),
             status=status,

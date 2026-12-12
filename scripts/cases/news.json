@@ -1,0 +1,17 @@
+[
+  {"provider": "public-news", "capability": "news.search", "options": {"source": "justice", "limit": 3}},
+  {"provider": "public-news", "capability": "news.search", "options": {"source": "sec", "limit": 3}},
+  {"provider": "public-news", "capability": "news.search", "options": {"source": "cftc", "limit": 3}},
+  {"provider": "public-news", "capability": "news.search", "options": {"source": "federalreserve", "limit": 3}},
+  {"provider": "public-news", "capability": "news.search", "options": {"source": "ecb", "limit": 3}},
+  {"provider": "public-news", "capability": "news.search", "options": {"source": "boe", "limit": 3}},
+  {"provider": "public-news", "capability": "news.search", "options": {"source": "rba", "limit": 3}},
+  {"provider": "public-news", "capability": "news.search", "options": {"source": "nist", "limit": 3}},
+  {"provider": "public-news", "capability": "news.search", "options": {"source": "nasa", "limit": 3}},
+  {"provider": "public-news", "capability": "news.search", "options": {"source": "energy", "limit": 3}},
+  {"provider": "public-news", "capability": "news.search", "options": {"source": "cdc", "limit": 3}},
+  {"provider": "public-news", "capability": "news.search", "options": {"source": "who", "limit": 3}},
+  {"provider": "public-news", "capability": "news.search", "options": {"source": "un-press", "limit": 3}},
+  {"provider": "public-news", "capability": "news.search", "options": {"source": "ca-gov", "limit": 3}},
+  {"provider": "public-news", "capability": "news.search", "options": {"source": "utah-gov", "limit": 3}}
+]

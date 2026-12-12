@@ -839,7 +839,7 @@ class OpenReviewAdapter(SourceAdapter):
             capabilities=(
                 CapabilityDescriptor(
                     id="notes.search",
-                    summary="Keyword search over public OpenReview notes with page-based paging.",
+                    summary="Search public OpenReview notes and peer review discussions.",
                     input_model=OpenReviewNotesSearchOptions,
                 ),
                 CapabilityDescriptor(

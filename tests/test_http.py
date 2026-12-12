@@ -83,3 +83,21 @@ async def test_http_does_not_retry_long_rate_limit_windows(settings) -> None:
     await http.close()
     assert result.status_code == 429
     assert calls == 1
+
+
+async def test_truncated_catalog_response_retries_like_other_network_errors(settings):
+    attempts = 0
+
+    def interrupted(request):
+        nonlocal attempts
+        attempts += 1
+        if attempts == 1:
+            raise httpx.RemoteProtocolError("peer closed connection without a complete body")
+        return httpx.Response(200, json={"results": []})
+
+    http = HttpGateway(settings, transport=httpx.MockTransport(interrupted), resolve_dns=False)
+    try:
+        result = await http.get("https://example.org/catalog", allowed_hosts=("example.org",))
+        assert attempts == 2 and result.json() == {"results": []}
+    finally:
+        await http.close()

@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 from collections.abc import Iterable
+from functools import cached_property
 
+from pergamon.alternatives import alternative_name, requested_alternative
 from pergamon.contracts import (
     CapabilityDescriptor,
     CapabilityMatch,
@@ -47,6 +49,24 @@ class ProviderRegistry:
             for capability in adapter.descriptor.capabilities
         }
 
+        # Build normalized names once. The registry now includes many independent
+        # publishers that share a capability name, so avoid rescanning every schema.
+        self._provider_names: dict[str, set[str]] = {}
+        self._operation_names: dict[str, set[str]] = {}
+        for adapter in self._adapters.values():
+            pid = adapter.provider_id
+            for name in (pid, adapter.descriptor.name):
+                self._provider_names.setdefault(_key(name), set()).add(pid)
+        for key, (pid, cap) in self._capability_keys.items():
+            for name in (cap, key):
+                normalized = _key(name)
+                self._operation_names.setdefault(normalized, set()).add(key)
+                if "." in cap:
+                    self._provider_names.setdefault(normalized, set()).add(pid)
+
+    def exact_capability(self, task: str) -> tuple[str, str] | None:
+        return self._capability_keys.get(task.lower())
+
     def all(self) -> list[SourceAdapter]:
         return [self._adapters[key] for key in sorted(self._adapters)]
 
@@ -56,9 +76,10 @@ class ProviderRegistry:
         except KeyError as exc:
             raise ProviderNotFound(f"Unknown provider: {provider_id}") from exc
 
-    def summaries(self) -> list[ProviderSummary]:
-        return [
-            ProviderSummary(
+    @cached_property
+    def _summaries(self) -> dict[str, ProviderSummary]:
+        return {
+            adapter.provider_id: ProviderSummary(
                 id=adapter.descriptor.id,
                 name=adapter.descriptor.name,
                 description=adapter.descriptor.description,
@@ -68,11 +89,14 @@ class ProviderRegistry:
                 capabilities=[capability.id for capability in adapter.descriptor.capabilities],
             )
             for adapter in self.all()
-        ]
+        }
+
+    def summaries(self) -> list[ProviderSummary]:
+        return list(self._summaries.values())
 
     def detail(self, provider_id: str) -> ProviderDetail:
         adapter = self.get(provider_id)
-        summary = next(item for item in self.summaries() if item.id == provider_id)
+        summary = self._summaries[provider_id]
         return ProviderDetail(
             **summary.model_dump(),
             capability_schemas=[
@@ -92,7 +116,9 @@ class ProviderRegistry:
         if not _key(query):
             return sorted(summaries, key=lambda summary: summary.name.casefold())[:limit]
 
-        scores = dict(self._providers_index.rank(query))
+        if query.lower() in self._adapters and limit == 1:
+            return [self._summaries[query.lower()]]
+        scores = dict(self._rank(query, operations=False))
         direct = self._direct_provider_ids(query)
         ordered: list[tuple[float, str, ProviderSummary]] = []
         for summary in summaries:
@@ -119,8 +145,14 @@ class ProviderRegistry:
                     listed.append(self._capability_match(adapter, capability))
             return listed
 
-        scores = dict(self._capability_index.rank(query))
+        scores = dict(self._rank(query, operations=True))
         direct = self._direct_capability_keys(query)
+        for pid in self._provider_names.get(_key(query), ()):
+            if pid.startswith("portal-") and _key(query) in {
+                _key(pid),
+                _key(self.get(pid).descriptor.name),
+            }:
+                direct.append(f"{pid}:datasets.search")
         ordered: list[tuple[float, str]] = [
             (_DIRECT_MATCH_SCORE if key in direct else score, key) for key, score in scores.items()
         ]
@@ -149,6 +181,66 @@ class ProviderRegistry:
 
     # -- ranking helpers ---------------------------------------------------
 
+    # Rank the large set of shared-schema catalogs separately. A city or university
+    # in the question should not change the meaning of a specialty operation.
+    @cached_property
+    def _portal_index(self) -> LexicalIndex:
+        return LexicalIndex(self._provider_documents(portals=True))
+
+    def _rank(self, query: str, *, operations: bool) -> list[tuple[str, float]]:
+        if choice := requested_alternative(query):
+            key = f"{choice.provider}:{choice.capability}"
+            return (
+                [(key if operations else choice.provider, 1.0)]
+                if key in self._capability_keys
+                else []
+            )
+        if alternative_name(query):
+            return []
+        words = set(normalize(query).split())
+        ranked = (self._capability_index if operations else self._providers_index).rank(query)
+        if not {"open", "data"} <= words and not words.intersection(
+            {
+                "catalog",
+                "catalogs",
+                "dataset",
+                "datasets",
+                "portal",
+                "portals",
+                "socrata",
+                "ckan",
+                "dataverse",
+                "opendatasoft",
+            }
+        ):
+            return ranked
+        # The indexes have different document frequencies. Interleave by position,
+        # so hundreds of same-schema hits can't crowd out specialized sources.
+        both = [(key, 1 / (2 * i + 1)) for i, (key, _) in enumerate(ranked)]
+        for i, (pid, _) in enumerate(self._portal_index.rank(query)):
+            score = 1 / (2 * i + 2)
+            # Prefer the named portal when all of its distinguishing terms are present.
+            identity = set(normalize(self._summaries[pid].name).split()) - {
+                "city",
+                "of",
+                "the",
+                "public",
+                "open",
+                "data",
+                "portal",
+                "catalog",
+                "datasets",
+            }
+            if identity and identity <= words:
+                score += 1
+            op = "datasets.search"
+            if (
+                "rows" in words or "records" in words
+            ) and f"{pid}:records.query" in self._capability_keys:
+                op = "records.query"
+            both.append((f"{pid}:{op}" if operations else pid, score))
+        return both
+
     @property
     def _providers_index(self) -> LexicalIndex:
         if self._provider_index_cache is None:
@@ -161,10 +253,12 @@ class ProviderRegistry:
             self._capability_index_cache = LexicalIndex(self._capability_documents())
         return self._capability_index_cache
 
-    def _provider_documents(self) -> list[Document]:
+    def _provider_documents(self, *, portals: bool = False) -> list[Document]:
         documents: list[Document] = []
         for adapter in self.all():
             descriptor = adapter.descriptor
+            if descriptor.id.startswith("portal-") != portals:
+                continue
             documents.append(
                 build_document(
                     adapter.provider_id,
@@ -189,6 +283,8 @@ class ProviderRegistry:
         documents: list[Document] = []
         for adapter in self.all():
             descriptor = adapter.descriptor
+            if descriptor.id.startswith("portal-"):
+                continue
             for capability in descriptor.capabilities:
                 key = f"{adapter.provider_id}:{capability.id}"
                 documents.append(
@@ -210,22 +306,7 @@ class ProviderRegistry:
         needle = _key(query)
         if not needle:
             return set()
-        direct: set[str] = set()
-        for adapter in self.all():
-            descriptor = adapter.descriptor
-            if needle in {_key(descriptor.id), _key(descriptor.name)}:
-                direct.add(adapter.provider_id)
-            for capability in descriptor.capabilities:
-                # Only namespaced capability ids ("works.search") are
-                # distinctive enough to identify a provider on their own.
-                if "." not in capability.id:
-                    continue
-                if needle in {
-                    _key(capability.id),
-                    _key(f"{descriptor.id}.{capability.id}"),
-                }:
-                    direct.add(adapter.provider_id)
-        return direct
+        return self._provider_names.get(needle, set())
 
     def _direct_capability_keys(self, query: str) -> list[str]:
         needle = _key(query)
@@ -239,11 +320,7 @@ class ProviderRegistry:
         )
         if not identifier_like:
             return []
-        direct: list[str] = []
-        for key, (provider, capability) in self._capability_keys.items():
-            if needle in {_key(capability), _key(key), _key(f"{provider}.{capability}")}:
-                direct.append(key)
-        return direct
+        return sorted(self._operation_names.get(needle, set()))
 
     def _capability_match(
         self, adapter: SourceAdapter, capability: CapabilityDescriptor

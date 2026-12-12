@@ -1,6 +1,61 @@
 {
   "components": {
     "schemas": {
+      "Alternative": {
+        "additionalProperties": false,
+        "properties": {
+          "capability": {
+            "title": "Capability",
+            "type": "string"
+          },
+          "example": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
+            "title": "Example",
+            "type": "object"
+          },
+          "fit": {
+            "enum": [
+              "partial",
+              "adjacent",
+              "gap"
+            ],
+            "title": "Fit",
+            "type": "string"
+          },
+          "missing": {
+            "title": "Missing",
+            "type": "string"
+          },
+          "provider": {
+            "title": "Provider",
+            "type": "string"
+          },
+          "slugs": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Slugs",
+            "type": "array"
+          },
+          "value": {
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slugs",
+          "provider",
+          "capability",
+          "example",
+          "value",
+          "missing",
+          "fit"
+        ],
+        "title": "Alternative",
+        "type": "object"
+      },
       "Award": {
         "properties": {
           "amount": {
@@ -366,6 +421,16 @@
       },
       "CatalogEntry": {
         "properties": {
+          "alternative": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Alternative"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "category": {
             "title": "Category",
             "type": "string"
@@ -3858,6 +3923,16 @@
       },
       "TaskPlan": {
         "properties": {
+          "alternative": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Alternative"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "calls": {
             "items": {
               "$ref": "#/components/schemas/RecordCall"
@@ -3880,7 +3955,8 @@
             "enum": [
               "identifier",
               "discovery",
-              "unmatched"
+              "unmatched",
+              "alternative"
             ],
             "title": "Route",
             "type": "string"

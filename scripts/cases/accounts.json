@@ -1,0 +1,40 @@
+[
+ {
+  "provider": "brasilapi",
+  "capability": "companies.get",
+  "options": {
+   "cnpj": "00000000000191"
+  }
+ },
+ {
+  "provider": "finland-prh",
+  "capability": "companies.search",
+  "options": {
+   "name": "nokia",
+   "limit": 3
+  }
+ },
+ {
+  "provider": "finra-brokercheck",
+  "capability": "companies.search",
+  "options": {
+   "query": "fidelity",
+   "limit": 3
+  }
+ },
+ {
+  "provider": "eu-vies",
+  "capability": "companies.vat_check",
+  "options": {
+   "country_code": "IE",
+   "vat_number": "6388047V"
+  }
+ },
+ {
+  "provider": "uk-findthatcharity",
+  "capability": "organizations.get",
+  "options": {
+   "orgid": "GB-CHC-202918"
+  }
+ }
+]

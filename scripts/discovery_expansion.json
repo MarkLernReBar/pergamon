@@ -28,5 +28,18 @@
   "Find articles in open access journals": ["doaj/articles.search"],
   "Look for publications in the HAL repository": ["hal/publications.search"],
   "Find peer review discussions on OpenReview": ["openreview/notes.search"],
-  "Find pretrained language models": ["huggingface/models.search"]
+  "Find pretrained language models": ["huggingface/models.search"],
+  "What is a free alternative to Apollo?": ["gleif/lei-records.search"],
+  "City business license search": ["business-licenses/businesses.search"],
+  "Find public datasets in New York": ["portal-data-ny-gov/datasets.search"],
+  "Compare domain popularity ranks": ["tranco/domains.ranks"],
+  "Canadian phone prefix": ["cnac/prefixes.get"],
+  "UK Parliament members": ["uk-parliament/members.search"],
+  "Look up Brazilian CNPJ": ["brasilapi/companies.get"],
+  "Compare crypto prices": ["coingecko/crypto.price", "coinbase-exchange/crypto.spot"],
+  "Check disposable mail domains": ["disposable-domains/domains.check"],
+  "Movie and podcast search": ["itunes/media.search"],
+  "Find an OSTI research record": ["osti/records.search"],
+  "VIN decode": ["nhtsa/vehicles.decode_vin"],
+  "Public newsroom headlines": ["public-news/news.search"]
 }

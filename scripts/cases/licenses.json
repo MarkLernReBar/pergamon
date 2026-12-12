@@ -1,0 +1,57 @@
+[
+  {
+    "provider": "business-licenses",
+    "capability": "businesses.search",
+    "options": {"site": "chicago", "query": "Starbuck", "limit": 3}
+  },
+  {
+    "provider": "business-licenses",
+    "capability": "businesses.search",
+    "options": {"site": "new-york", "query": "cleaners", "limit": 3}
+  },
+  {
+    "provider": "business-licenses",
+    "capability": "businesses.search",
+    "options": {"site": "los-angeles", "query": "Coffee", "limit": 3}
+  },
+  {
+    "provider": "business-licenses",
+    "capability": "businesses.search",
+    "options": {"site": "seattle", "query": "Coffee", "limit": 3}
+  },
+  {
+    "provider": "business-licenses",
+    "capability": "businesses.search",
+    "options": {"site": "calgary", "query": "Coffee", "limit": 3}
+  },
+  {
+    "provider": "business-licenses",
+    "capability": "businesses.search",
+    "options": {"site": "colorado", "query": "Brewing", "limit": 3}
+  },
+  {
+    "provider": "business-licenses",
+    "capability": "businesses.search",
+    "options": {"site": "delaware", "query": "bakery", "limit": 3}
+  },
+  {
+    "provider": "business-licenses",
+    "capability": "businesses.search",
+    "options": {"site": "washington", "query": "Brewing", "limit": 3}
+  },
+  {
+    "provider": "business-licenses",
+    "capability": "businesses.search",
+    "options": {"site": "austin", "query": "Chicken", "limit": 3}
+  },
+  {
+    "provider": "business-licenses",
+    "capability": "businesses.search",
+    "options": {"site": "chicago", "query": "Starbuck", "industry": "Retail Food", "limit": 3}
+  },
+  {
+    "provider": "business-licenses",
+    "capability": "businesses.search",
+    "options": {"site": "los-angeles", "query": "Coffee", "industry": "restaurants", "limit": 3}
+  }
+]

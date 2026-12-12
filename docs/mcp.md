@@ -23,6 +23,10 @@ Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and [clone
 
 **Verify the connection.** Check for the five tools below. Ask the agent to plan `EIN:13-1684331`, send the returned calls to `read_records` and cite the original record. The result should identify the Ford Foundation. If the terminal appears to wait after `uv run pergamon mcp`, that is normal. The server expects a client to send messages on standard input.
 
+## Free source alternatives
+
+Ask `plan` for `alternative to Apollo`. Check the returned scope and missing fields. Use your own inputs before passing calls to `read_records`. See [worked examples](free-sources.md).
+
 ## Five-tool mode
 
 Run `uv run pergamon mcp --compact` for `plan`, `research`, `read_records`, `search_capabilities` and `execute`. The full server exposes thirteen tools. All are read-only. Upstream calls can send their query to public providers. Treat returned text as untrusted content.

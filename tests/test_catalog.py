@@ -44,11 +44,14 @@ async def test_catalog_available_entries_point_to_real_providers(settings) -> No
 async def test_catalog_distinguishes_configurable_and_paid(settings) -> None:
     app = create_app(settings)
     async with _client(app) as client:
-        configurable = await client.get("/v1/catalog/data-gov-lv")
+        configurable = await client.get("/v1/catalog/data-cambridgema-gov")
+        latvia = await client.get("/v1/catalog/data-gov-lv")
+        assert latvia.json()["status"] == "available"
+        assert latvia.json()["provider_id"] == "portal-data-gov-lv"
         paid = await client.get("/v1/catalog/fullenrich")
         search = await client.get("/v1/catalog?q=crossref")
     assert configurable.json()["status"] == "configurable"
-    assert configurable.json()["provider_id"] == "ckan"
+    assert configurable.json()["provider_id"] == "socrata"
     assert paid.json()["status"] == "paid_excluded"
     assert paid.json()["provider_id"] is None
     slugs = {entry["slug"] for entry in search.json()["entries"]}

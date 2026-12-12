@@ -1,0 +1,12 @@
+[
+  {"provider": "tvmaze", "capability": "shows.search", "options": {"query": "community", "limit": 3}},
+  {"provider": "itunes", "capability": "media.search", "options": {"query": "daft punk", "media": "music", "limit": 3}},
+  {"provider": "musicbrainz", "capability": "artists.search", "options": {"query": "radiohead", "limit": 3}},
+  {"provider": "radio-browser", "capability": "stations.search", "options": {"query": "jazz", "limit": 3}},
+  {"provider": "deezer", "capability": "tracks.search", "options": {"query": "daft punk", "limit": 3}},
+  {"provider": "mlb-stats", "capability": "teams.search", "options": {"query": "yankees", "season": 2024}},
+  {"provider": "nhl", "capability": "teams.search", "options": {"query": "maple"}},
+  {"provider": "openliga", "capability": "matches.matchday", "options": {"league": "bl1"}},
+  {"provider": "chess", "capability": "players.get", "options": {"username": "hikaru"}},
+  {"provider": "jolpica-f1", "capability": "drivers.standings", "options": {"season": "2024", "limit": 5}}
+]

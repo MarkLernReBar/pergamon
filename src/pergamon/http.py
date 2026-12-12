@@ -236,7 +236,9 @@ class HttpGateway:
                         allowed_hosts=allowed_hosts,
                         timeout_seconds=timeout_seconds,
                     )
-                except (httpx.TimeoutException, httpx.NetworkError) as exc:
+                except (
+                    httpx.TimeoutException, httpx.NetworkError, httpx.RemoteProtocolError
+                ) as exc:
                     if attempt + 1 >= attempts:
                         raise UpstreamError("Upstream request failed") from exc
                     await asyncio.sleep(self._retry_delay(attempt, None))

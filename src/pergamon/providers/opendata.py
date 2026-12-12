@@ -146,7 +146,7 @@ class SocrataAdapter(SourceAdapter):
                 ),
                 CapabilityDescriptor(
                     id="datasets.search",
-                    summary="Search a Socrata portal catalog.",
+                    summary="Search public datasets in a configured Socrata portal catalog.",
                     input_model=SocrataCatalogOptions,
                 ),
             ),

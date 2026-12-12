@@ -7,7 +7,7 @@
 
 **Pergamon is a self-hosted, open-source gateway to public data for AI agents.** Give your agent five tools to find a source, check a request, read records and follow the evidence. Run the same queries from a terminal or over HTTP.
 
-**[Browse by task ↗](https://marklernrebar.github.io/pergamon/#tasks)** &nbsp; · &nbsp; [All 106 providers](https://marklernrebar.github.io/pergamon/#sources) &nbsp; · &nbsp; [Quick start](#get-your-first-record) &nbsp; · &nbsp; [Connect an agent](#connect-an-agent) &nbsp; · &nbsp; [API reference](docs/reference.md) &nbsp; · &nbsp; [Contribute](CONTRIBUTING.md)
+**[Browse by task ↗](https://marklernrebar.github.io/pergamon/#tasks)** &nbsp; · &nbsp; [All 1,431 providers](https://marklernrebar.github.io/pergamon/#sources) &nbsp; · &nbsp; [Quick start](#get-your-first-record) &nbsp; · &nbsp; [Connect an agent](#connect-an-agent) &nbsp; · &nbsp; [API reference](docs/reference.md) &nbsp; · &nbsp; [Contribute](CONTRIBUTING.md)
 
 ## Get your first record
 
@@ -73,11 +73,17 @@ Run Pergamon on your own infrastructure without signing up, buying credits or pr
 
 ## Coverage and verification
 
-The [executable registry](docs/providers.md) contains **106 providers and 200 operations**. The separate [research inventory](research/README.md) includes proposed integrations and exclusions. Its entries do not count towards coverage.
+The [registry](docs/providers.md) contains **1,431 providers and 1,865 operations**. That includes **164 specialist providers** and **1,267 public data catalogs**. Every catalog offers dataset search. **331** also support direct row queries.
 
-The December 11, 2026 [full run](docs/live-verification.md) exercised 195 distinct operations successfully. A [separate check](docs/expanded-workflows.json) verified elevation, bringing the total to **196 of 200** across runs. A National Park Service rate limit blocked the parks search and the subsequent alerts check. CourtListener and OpenStates lacked credentials. These results describe those runs. Upstream availability can change.
+[Find a free alternative](https://marklernrebar.github.io/pergamon/#alternatives) to a service you know. See the exact request, what it can establish and where coverage stops. [Read the examples and live checks](docs/free-sources.md).
 
-[New source checks](docs/source-expansion.json) · [Discovery evaluation](docs/discovery-evaluation.json) · [Cache benchmarks](docs/benchmarks.md) · [Configuration](docs/reference.md#configuration) · [Agent index](docs/llms.txt)
+```sh
+uv run --frozen pergamon plan 'alternative to Apollo' --inputs '{"query":"Microsoft Corporation","limit":3}'
+```
+
+The December 12 expansion verified **1,665 new operations** against live upstreams. Across the [previous full run](docs/live-verification.md), [elevation check](docs/expanded-workflows.json), [park checks](docs/parks-checks.json) and [new sources](docs/free-sources.md), 1,863 of 1,865 operations have returned live records. CourtListener and OpenStates still need credentials. Public endpoints and quotas can change. The [research inventory](research/README.md) is tracked separately.
+
+[Previous expansion](docs/source-expansion.json) · [Discovery evaluation](docs/discovery-evaluation.json) · [Cache benchmarks](docs/benchmarks.md) · [Configuration](docs/reference.md#configuration) · [Agent index](docs/llms.txt)
 
 ## Contribute
 

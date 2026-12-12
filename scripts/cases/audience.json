@@ -1,0 +1,60 @@
+[
+  {
+    "provider": "wikimedia-pageviews",
+    "capability": "articles.pageviews",
+    "options": {
+      "article": "Albert_Einstein",
+      "start": "20250101",
+      "end": "20250110"
+    }
+  },
+  {
+    "provider": "wikimedia-pageviews",
+    "capability": "articles.top",
+    "options": {
+      "date": "20250101"
+    }
+  },
+  {
+    "provider": "gdelt",
+    "capability": "news.search",
+    "options": {
+      "query": "renewable energy",
+      "limit": 5
+    }
+  },
+  {
+    "provider": "gdelt",
+    "capability": "news.volume",
+    "options": {
+      "query": "renewable energy"
+    }
+  },
+  {
+    "provider": "mastodon",
+    "capability": "trends.tags",
+    "options": {
+      "limit": 5
+    }
+  },
+  {
+    "provider": "lemmy",
+    "capability": "posts.search",
+    "options": {
+      "query": "linux",
+      "limit": 5
+    }
+  },
+  {
+    "provider": "lobsters",
+    "capability": "stories.list",
+    "options": {
+      "page": 1
+    }
+  },
+  {
+    "provider": "openrouter",
+    "capability": "models.list",
+    "options": {}
+  }
+]

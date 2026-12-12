@@ -120,3 +120,26 @@ def test_measures_require_numbers_and_correct_magnitude():
     assert not Check(path="facts.value", op="between", value=[-1, 1]).accepts("0")
     with pytest.raises(ValidationError):
         Check(path="facts.title", op="contains", value="")
+
+
+def test_protocol_ignores_embedded_options_and_requires_real_answers():
+    from acceptance.checks import Case
+
+    with pytest.raises(ValidationError):
+        Case.model_validate(
+            {
+                "id": "leak",
+                "question": "Find a record",
+                "domain": "companies",
+                "expect": [
+                    {
+                        "host": "example.org",
+                        "checks": [
+                            {"path": "title", "op": "contains", "value": "expected"},
+                            {"path": "id", "op": "eq", "value": "example:1"},
+                        ],
+                    }
+                ],
+                "options": {"query": "expected"},
+            }
+        )

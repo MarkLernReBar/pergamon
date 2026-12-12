@@ -141,6 +141,7 @@ class Cell(BaseModel):
 
 
 class Selection(BaseModel):
+    gaps: dict[str, str] = Field(default_factory=dict)
     fields: dict[str, Cell] = Field(min_length=1)
 
 

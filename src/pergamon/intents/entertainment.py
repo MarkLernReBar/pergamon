@@ -397,6 +397,7 @@ class EntertainmentRoute(Route):
     """
 
     medium: Literal["television", "music", "mlb", "nhl", "bundesliga", "team"]
+    release: tuple[str, str] | None = None
     target: str | None = None
     venue: str | None = None
     city: str | None = None
@@ -648,8 +649,18 @@ def _described_route(text: str) -> EntertainmentRoute | None:
             scope="Series described in the encyclopedia, checked against TV catalog summaries",
         )
     if _music_described(text):
+        # A release title and year identify a recording more precisely than genre words.
+        release = re.search(
+            r"(?i:\b(?:released|recorded|wrote|performed)\s+(?:the\s+)?(?:album\s+)?)"
+            r"[\"'“]?([A-Z][\w-]*(?:\s+[A-Z][\w-]*){0,5})[\"'”]?\s+"
+            r"(?i:in|during)\s+((?:19|20)\d{2})\b",
+            text,
+        )
+        if release and (act := _ACT_NOUN.search(text)):
+            query = f"{act[0]} {release[1]} {release[2]}"
         return EntertainmentRoute(
             medium="music",
+            release=(release[1], release[2]) if release else None,
             calls=[call("wikipedia", "pages.search", query=query, limit=8)],
             scope="Artist described in the encyclopedia, checked against music catalog records",
         )
@@ -727,7 +738,7 @@ _ACT_NOUN = re.compile(
 )
 _WORK_NOUN = re.compile(
     r"\b(?:album|song|single|film|series|episode|season|book|novel|list|discography|"
-    r"compilation|soundtrack|mixtape)\b",
+    r"compilation|soundtrack|mixtape|tour|concert)\b",
     re.I,
 )
 _MIN_PAGE_SCORE = 3
@@ -787,7 +798,10 @@ def _series_page(page: Pick) -> bool:
         return False
     if re.search(r"\b(?:tv|television)\b", title, re.I):
         return True
-    return bool(_SERIES_MARK.search(_first_sentence(_summary(page))))
+    sentence = _first_sentence(_summary(page))
+    return bool(_SERIES_MARK.search(sentence)) and not re.search(
+        r"\b(?:character|episode|spin-off film|actor|actress)\b", sentence, re.I
+    )
 
 
 def _act_page(page: Pick) -> bool:
@@ -814,6 +828,12 @@ def _page_score(question: str, page: Pick) -> int:
     for year in _YEAR.findall(question):
         if year in offered:
             score += 2
+    # Distinguish the group from a biography of one of its members.
+    group = re.search(r"\b(?:band|duo|trio|quartet|quintet|orchestra|ensemble)\b", question, re.I)
+    if group and _music_described(question):
+        category = _ACT_NOUN.search(_first_sentence(_summary(page)))
+        if not category or category[0].casefold() != group[0].casefold():
+            return 0
     return score + sum(1 for term in _query_terms(question) if term in offered)
 
 
@@ -892,6 +912,24 @@ def _same_title(title: str, pick: Pick) -> bool:
     return _normal(pick.record.title) == _normal(title)
 
 
+def _credit(page: Pick, release: tuple[str, str]) -> str | None:
+    """Read an artist credit on a dated release, excluding tours and biographies."""
+    title, year = release
+    if _normal(page.record.title.rsplit(" (", 1)[0]) != _normal(title):
+        return None
+    sentence = _first_sentence(_summary(page))
+    if not re.search(rf"\b(?:released|recorded)\b[^.!?]{{0,48}}\b{year}\b", sentence, re.I):
+        return None
+    attributed = re.search(
+        r"\b(?:album|song|single|recording) by (?:the )?"
+        r"(?:[^,;.!?]{1,70}\b(?:band|group|singer|duo|trio|artist|musician) )?"
+        r"([A-Z][\w'’&.-]*(?:\s+(?:(?:and|the|of|&)\s+)*[A-Z][\w'’&.-]*){0,8})"
+        r"(?=,| (?:released|recorded|which|that)\b)",
+        sentence,
+    )
+    return attributed[1] if attributed else None
+
+
 async def _described_entity(run: Run, route: EntertainmentRoute) -> list[Row]:
     """Read the encyclopedia description, then the catalog record for the same name."""
     pages = await run.read(route.calls[0], 8)
@@ -902,11 +940,20 @@ async def _described_entity(run: Run, route: EntertainmentRoute) -> list[Row]:
     scored = [(score, page) for score, page in scored if score >= _MIN_PAGE_SCORE]
     selected = _best(scored)
     what = "series" if route.medium == "television" else "artist"
-    if len(selected) != 1:
+    if route.release:
+        credits = [
+            (name, p) for p in pages if (name := _credit(p, route.release)) is not None
+        ]
+        if len(credits) != 1:
+            _missing(run, "a unique credit for that release and year")
+            return []
+        title, page = credits[0]
+    elif len(selected) != 1:
         _missing(run, f"a unique {what} description")
         return []
-    page = selected[0]
-    title = page.record.title.rsplit(" (", 1)[0]
+    else:
+        page = selected[0]
+        title = page.record.title.rsplit(" (", 1)[0]
     if not 1 <= len(title) <= 120:
         return []
     if route.medium == "television":
@@ -941,7 +988,11 @@ async def _described_entity(run: Run, route: EntertainmentRoute) -> list[Row]:
                 relevant = narrower
         rows = _rows(run, relevant, "the same name and description in both catalogs")
         if rows:
-            run.note("The entry matches the artist name and description in two catalog records.")
+            run.note(
+                "The artist entry matches the dated release credit and description."
+                if route.release
+                else "The entry matches the artist name and description in two catalog records."
+            )
     for row in rows:
         row.fields.update({"reference_" + k: cell for k, cell in page.row().fields.items()})
     return rows

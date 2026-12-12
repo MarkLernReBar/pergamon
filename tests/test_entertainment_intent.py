@@ -22,6 +22,7 @@ from pergamon.intents.entertainment import (
     EntertainmentRoute,
     collect,
     interpret,
+    research_route,
     wants_suggestion,
 )
 from pergamon.providers.factory import build_adapters
@@ -576,3 +577,85 @@ def test_interpret_returns_typed_routes() -> None:
     route = interpret(SHOW, suggestion="The Office")
     assert isinstance(route, EntertainmentRoute)
     assert route.medium == "television"
+
+
+async def test_character_biography_cannot_outscore_the_ensemble_sitcom():
+    question = (
+        "Which ensemble sitcom follows orchestra students and their conductor "
+        "in a remote mountain conservatory?"
+    )
+    run = StubRun(
+        {
+            ("wikipedia", "pages.search"): [
+                record(
+                    "document",
+                    "wikipedia:1",
+                    "Zoe",
+                    summary="Zoe is a fictional character in a television series about orchestra "
+                    "students and their conductor in a remote mountain conservatory.",
+                ),
+                record(
+                    "document",
+                    "wikipedia:2",
+                    "Valley (TV series)",
+                    summary="Valley is about orchestra students in a mountain conservatory.",
+                ),
+            ],
+            ("tvmaze", "shows.search"): [
+                record(
+                    "entity",
+                    "tvmaze:123",
+                    "Valley",
+                    summary="At the conservatory, the orchestra students are up to trouble.",
+                )
+            ],
+        },
+        question=question,
+    )
+    route = research_route(question)
+    assert isinstance(route, EntertainmentRoute)
+    rows = await collect(run, route)
+    assert [row.key for row in rows] == ["tvmaze:123"]
+    assert rows[0].fields["reference_title"].record_id == "wikipedia:2"
+
+
+@pytest.mark.parametrize("release_year", ["2001", "1999"])
+async def test_dated_work_credit_requires_the_requested_release_year(release_year):
+    question = "Which American jazz band released River Boats in 2001? Give the style tags."
+    route = research_route(question)
+    assert isinstance(route, EntertainmentRoute)
+    run = StubRun(
+        {
+            ("wikipedia", "pages.search"): [
+                record(
+                    "document",
+                    "wikipedia:1",
+                    "River Boats Tour",
+                    summary="The River Boats Tour was the American jazz band's 2001 tour.",
+                ),
+                record(
+                    "document",
+                    "wikipedia:2",
+                    "River Boats (album)",
+                    summary="River Boats is the second album by the American jazz band "
+                    f"Dream Lane, released on April 2, {release_year}.",
+                ),
+            ],
+            ("musicbrainz", "artists.search"): [
+                record(
+                    "entity",
+                    "artist:22",
+                    "Dream Lane",
+                    tags=["jazz", "american"],
+                    artist_type="Group",
+                )
+            ],
+        },
+        question=question,
+    )
+    rows = await collect(run, route)
+    if release_year == "2001":
+        assert [r.key for r in rows] == ["artist:22"]
+        assert rows[0].fields["reference_title"].record_id == "wikipedia:2"
+    else:
+        assert not rows

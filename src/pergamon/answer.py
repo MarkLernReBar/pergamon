@@ -5,10 +5,11 @@ from __future__ import annotations
 import re
 import unicodedata
 
-from pergamon import banks, forecast, operators, packages, papers, places, registration
+from pergamon import banks, datasets, forecast, operators, packages, papers, places, registration
 from pergamon.contractors import contractors
 from pergamon.intent import decide
 from pergamon.intents import Route, entertainment, holdings, organizations, software_media
+from pergamon.intents.civic import CatalogRoute
 from pergamon.intents.contractors import LicenseCohort
 from pergamon.intents.environment import EnvironmentRoute
 from pergamon.intents.legislation import ChamberFilter
@@ -190,7 +191,9 @@ async def ask(service: Research, request: AskRequest, request_id: str) -> Report
     if request.preview:
         return report
     run = Run(service, request, report, request_id)
-    if isinstance(route, LicenseCohort):
+    if isinstance(route, CatalogRoute) and route.country:
+        rows = await datasets.collect(run, route)
+    elif isinstance(route, LicenseCohort):
         rows = await contractors(run, route)
     elif isinstance(route, registration.DomesticRegister):
         rows = await registration.collect(run, route)

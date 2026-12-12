@@ -310,25 +310,26 @@ _DATASET_WORDS = frozenset(
 )
 _PLACE_WORDS = frozenset(
     "city cities town towns county counties village borough district municipal municipality "
-    "council councils".split()
+    "council councils state government".split()
 )
 _ADJECTIVE_WORDS = frozenset("public official available downloadable free".split())
 # A question names the portal before or after the subject; the rest is command grammar.
 _COMMAND_WORDS = frozenset(
-    """show list find get give tell search look browse view explore check display return pull
+    """show list find get give tell search look browse view explore check display return pull read
     query which what where who whom whose me us we i you please can could would should may
     might do does did is are was were be been being have has had there here the a an this
     that these those its their his her our my your all any some from of for on in at to
     about covering regarding concerning related such including into over by via with named
     called publish publishes published provide provides provided contain contains containing
-    include includes covers cover hold holds present presents offer offers offered""".split()
+    include includes covers cover hold holds present presents offer offers offered
+    files file mention mentions""".split()
 )
 _CONNECT_WORDS = frozenset(
     "and or with plus also using via that which in on for of to from by at about into over "
     "under as per".split()
 )
 _TRAILING = frozenset(
-    """the a an all any some me us please published available public official list
+    """the a an all any some me us please published available public official list does do are is
     information info details""".split()
 )
 # Trailing removal stays noun-shaped so a subject like "land cover" keeps its head word.
@@ -339,10 +340,10 @@ _FILLER_ONLY = frozenset(
     points values""".split()
 )
 _ROWS = re.compile(r"(?i)\b(?:rows?|records?|entries|observations|data\s?points|raw\s+data)\b")
-_CATALOG_NOUN = re.compile(r"(?i)\b(?:datasets?|catalogs?|catalogues?)\b")
+
 # A proper-noun run is a name; these lowercase words may sit inside one.
 _NAME_CONNECTORS = frozenset(
-    "of the de la le du des del da dos das e y and et van von der den di el lo al".split()
+    "of the de la le du des del da dos das e y et van von der den di el lo al".split()
 )
 # Host labels that name portal machinery rather than the publisher.
 _HOST_SKIP = frozenset(
@@ -417,15 +418,17 @@ def _ownership(key: str, brand: str) -> bool:
 
 
 @lru_cache(maxsize=1)
-def _portal_keys() -> dict[str, tuple[Publisher, bool, int]]:
-    """One identity per key: a publisher's own label outranks a shared parent domain."""
-    index: dict[str, tuple[Publisher, bool, int]] = {}
+def _portal_keys() -> dict[str, tuple[tuple[int, bool, bool], list[Publisher]]]:
+    """Prefer publisher labels to parent domains. Retain ties for clarification."""
+    index: dict[str, tuple[tuple[int, bool, bool], list[Publisher]]] = {}
 
     def offer(key: str, site: Publisher, is_host: bool, tier: int) -> None:
         rank = (tier, is_host, _primary(site))
         current = index.get(key)
-        if current is None or rank > (current[2], current[1], _primary(current[0])):
-            index[key] = (site, is_host, tier)
+        if current is None or rank > current[0]:
+            index[key] = (rank, [site])
+        elif rank == current[0]:
+            current[1].append(site)
 
     for site in publishers():
         labels = [label for label in (urlsplit(site.base).hostname or "").split(".") if label]
@@ -436,14 +439,17 @@ def _portal_keys() -> dict[str, tuple[Publisher, bool, int]]:
             if label in _HOST_SKIP or len(label) < 4 or label.isdigit():
                 continue
             hosts.add(label[6:] if label.startswith("cityof") else label)
-        for key in names | hosts:
+        for key in (names | hosts) - _COMMAND_WORDS - _DATASET_WORDS - _HOST_SKIP:
+            if key in _NAME_SKIP:
+                continue
             tier = 2 if _ownership(key, brand) else 1 if key in names else 0
-            offer(key, site, key in hosts, tier)
+            if tier:
+                offer(key, site, key in hosts, tier)
     return index
 
 
 def _tokens(question: str) -> list[str]:
-    return re.findall(r"[A-Za-z0-9]+(?:['’][A-Za-z]+)*", question)
+    return re.findall(r"[^\W_]+(?:['’][^\W_]+)*", question)
 
 
 def _runs(tokens: list[str]) -> list[tuple[int, int]]:
@@ -509,35 +515,106 @@ def _mark(question: str, start: int, stop: int) -> frozenset[int]:
     return frozenset(range(len(_tokens(question[:start])), len(_tokens(question[:stop]))))
 
 
-def _portal(question: str) -> tuple[Publisher | None, frozenset[int]]:
-    """The single portal this question names, with the tokens that name it."""
-    for token in re.findall(r"[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+", question):
-        if publisher := _portal_hosts().get(token.casefold().rstrip(".")):
-            start = question.find(token)
-            return publisher, _mark(question, start, start + len(token))
+_COUNTRIES = {"uk": "United Kingdom", "usa": "United States", "us": "United States"}
+
+
+def _portal(question: str) -> tuple[list[Publisher], frozenset[int]]:
+    """Find the named publisher in a catalog phrase. Never choose one on list order."""
+    hosts = _portal_hosts()
+    named = [
+        m
+        for m in re.finditer(r"[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+", question)
+        if m.group().casefold() in hosts
+    ]
+    if named:
+        return [hosts[m.group().casefold()] for m in named], _mark(
+            question, named[0].start(), named[0].end()
+        )
     tokens = _tokens(question)
+    words = [_word(t) for t in tokens]
     index = _portal_keys()
-    matches: dict[str, tuple[tuple[int, int, int, int], Publisher, tuple[int, int]]] = {}
-    for begin, end in _runs(tokens):
-        words = [_word(token) for token in tokens[begin:end]]
-        # A name the question attaches to catalog words is a publisher, not a subject.
-        attached = any(_squash(token) in _DATASET_WORDS for token in tokens[end : end + 3])
-        for offset in range(len(words)):
-            window = ""
-            for size in range(1, 5):
-                if offset + size > len(words):
-                    break
-                window += words[offset + size - 1]
-                if len(window) < 3 or window not in index:
+    best = (0, 0, 0)
+    found: dict[str, Publisher] = {}
+    marks = frozenset[int]()
+    for begin in range(len(tokens)):
+        for end in range(begin + 1, min(begin + 4, len(tokens)) + 1):
+            if any(w in _DATASET_WORDS for w in words[begin:end]):
+                break
+            key = "".join(words[begin:end])
+            if key not in index:
+                continue
+            (tier, _, _), sites = index[key]
+            prior = words[begin - 1] if begin else ""
+            following = words[end : end + 4]
+            span = end
+            if following and following[0] in _PLACE_WORDS:
+                span += 1
+                if following[0] == "state" and any("cityof" in s.host for s in sites):
+                    states = [
+                        site
+                        for site in publishers()
+                        if re.fullmatch(
+                            re.escape(" ".join(tokens[begin:end]))
+                            + r" (?:state )?open data(?: portal)?",
+                            site.name,
+                            re.I,
+                        )
+                        and "cityof" not in site.host
+                    ]
+                    if not states:
+                        continue
+                    sites = states
+            if span < len(words):
+                for length in (3, 2, 1):
+                    region = " ".join(words[span : span + length])
+                    country = _COUNTRIES.get(region, region)
+                    regional = [p for p in sites if p.country.casefold() == country.casefold()]
+                    if regional:
+                        sites = regional
+                        span += len(region.split())
+                        break
+            if span < len(words) and words[span] in _PLACE_WORDS:
+                span += 1
+            attached = span < len(words) and words[span] in _DATASET_WORDS
+            if prior == "the" and begin > 1:
+                prior = words[begin - 2]
+            introduced = prior in {"from", "in", "by", "via", "on", "of", "at"}
+            if prior in {"search", "browse", "explore"} and "for" in following:
+                introduced = True
+            publisher = span < len(words) and words[span] in {"offer", "publish", "publishes"}
+            if prior in {"about", "regarding", "covering", "mention"}:
+                continue
+            if not (
+                attached or introduced or publisher or following and following[0] in _PLACE_WORDS
+            ):
+                continue
+            # A portal name before "open data" is a stronger signal than a
+            # topic immediately before "datasets", e.g. "housing datasets".
+            portal_cue = attached and words[span] not in {"dataset", "datasets"}
+            if not portal_cue and not publisher and tokens[begin][:1].islower():
+                if not (introduced and tier == 2):
                     continue
-                publisher, _, tier = index[window]
-                rank = (tier, attached, -begin, len(window))
-                if publisher.id not in matches or rank > matches[publisher.id][0]:
-                    matches[publisher.id] = (rank, publisher, (begin, end))
-    if not matches:
-        return None, frozenset()
-    _, publisher, (begin, end) = max(matches.values(), key=lambda item: item[0])
-    return publisher, frozenset(range(begin, end))
+            rank = (4 if portal_cue else 3 if introduced or publisher else 2, tier, len(key))
+            if rank < best:
+                continue
+            if rank > best:
+                found.clear()
+                best = rank
+                marks = frozenset(range(begin, span))
+            found.update((p.id, p) for p in sites)
+    # "Boston and New York City open data" names two publishers. A
+    # conjunction inside a search phrase, e.g. "parks and recreation", does not.
+    start = min(marks, default=0)
+    if start > 1 and words[start - 1] in {"and", "or"}:
+        stop = start - 1
+        if words[stop - 1] in _PLACE_WORDS:
+            stop -= 1
+        for begin in range(max(stop - 4, 0), stop):
+            neighbor = "".join(words[begin:stop])
+            if neighbor in index and tokens[begin][:1].isupper():
+                found.update((p.id, p) for p in index[neighbor][1])
+                break
+    return list(found.values()), marks
 
 
 def _segments(tokens: list[str], marks: frozenset[int]) -> list[list[str]]:
@@ -560,12 +637,31 @@ def _reduce(segment: list[str]) -> str:
     kept: list[str] = []
     for position, token in enumerate(segment):
         folded = _squash(token)
-        if folded in _DATASET_WORDS or folded in _PLACE_WORDS:
+        if folded in {"open", "data"}:
+            if folded == "open" and (
+                position + 1 < len(segment) and _word(segment[position + 1]) not in _DATASET_WORDS
+            ):
+                kept.append(token)
+            continue
+        if folded in _DATASET_WORDS or folded in {"row", "rows", "entries"}:
+            continue
+        if (
+            folded in _PLACE_WORDS
+            and position + 1 < len(segment)
+            and _word(segment[position + 1])
+            in {"of", "publish", "publishes", "open", "data", "portal"}
+        ):
             continue
         ahead = segment[position + 1 : position + 2]
-        if folded in _ADJECTIVE_WORDS and any(_squash(word) in _DATASET_WORDS for word in ahead):
+        if (token.isdigit() or folded in _NUMBERS) and ahead and _word(ahead[0]) in {"row", "rows"}:
             continue
-        if token.isdigit() and any(_squash(word) in _DATASET_WORDS for word in ahead):
+        if (folded in _ADJECTIVE_WORDS or token.isdigit()) and any(
+            _squash(word) in _DATASET_WORDS for word in ahead
+        ):
+            continue
+        if folded == "first" and ahead and (ahead[0].isdigit() or _word(ahead[0]) in _NUMBERS):
+            continue
+        if folded == "available" and not any(_word(w) not in _COMMAND_WORDS for w in kept):
             continue
         kept.append(token)
     while kept and _lead_word(kept[0]):
@@ -591,7 +687,12 @@ def _subject(question: str, marks: frozenset[int]) -> str:
     return best
 
 
-def _datasets(question: str) -> Route | None:
+class CatalogRoute(Route):
+    read_rows: bool = False
+    country: str = ""
+
+
+def catalog(question: str) -> Route | None:
     if not _DATASET.search(question):
         return None
     repo = re.search(
@@ -612,11 +713,14 @@ def _datasets(question: str) -> Route | None:
         subject = _subject(question, marks)
         if not subject:
             return Route(clarify="What dataset topic should I search for?")
-        return Route(
+        return CatalogRoute(
             calls=[call(*target, query=subject)], scope=f"Dataset metadata from {target[0]}"
         )
-    publisher, marks = _portal(question)
-    if publisher is None:
+    choices, marks = _portal(question)
+    if len(choices) > 1:
+        names = ", ".join(f"{v.host} ({v.country})" for v in choices[:4])
+        return Route(clarify=f"Which publisher should I search? {names}", kind="dataset")
+    if not choices:
         if places := _places(question):
             return Route(
                 unsupported=f"This registry has no open-data portal for {places[0]!r}; catalog "
@@ -631,8 +735,34 @@ def _datasets(question: str) -> Route | None:
             kind="dataset",
             scope="Dataset catalog search needs a portal",
         )
+    publisher = choices[0]
     phrase = _subject(question, marks)
-    if not phrase and _ROWS.search(question) and not _CATALOG_NOUN.search(question):
+    read_rows = bool(_ROWS.search(question)) and not re.search(
+        r"(?i)\b(?:datasets|catalogs?|catalogues?)\b", question
+    )
+    row_count = None
+    if read_rows and (m := re.search(r"(?i)\b(\d+|[a-z]+)\s+rows?\b", question)):
+        row_count = int(m[1]) if m[1].isdecimal() else _NUMBERS.get(m[1].casefold())
+    if row_count is not None and not 1 <= row_count <= 200:
+        return Route(clarify="Choose a window between 1 and 200 rows.", kind="dataset")
+    if read_rows and publisher.platform == "socrata" and publisher.sample:
+        key = re.search(r"(?i)\b(?:dataset|id|table)\s+([a-z0-9]{4}-[a-z0-9]{4})\b", question)
+        if key:
+            size = row_count or 5
+            return CatalogRoute(
+                country=publisher.country,
+                calls=[
+                    call(
+                        publisher.id,
+                        "records.query",
+                        dataset_id=key[1].lower(),
+                        limit=min(25, size),
+                    )
+                ],
+                scope=f"First {size} rows from {publisher.host}, dataset {key[1]}",
+                limit=size,
+            )
+    if read_rows and not phrase:
         return Route(
             clarify=f"Which dataset in {publisher.name} should I read? A row read needs one "
             "named dataset from the catalog.",
@@ -648,15 +778,17 @@ def _datasets(question: str) -> Route | None:
     host = urlsplit(publisher.base).hostname
     label = f"dataset catalog search in {publisher.name} ({host})"
     label += f" for {phrase!r}" if phrase else " (browse the catalog)"
-    return Route(
+    return CatalogRoute(
+        country=publisher.country,
+        read_rows=read_rows,
         calls=[call(publisher.id, "datasets.search", **options)],
         kind="dataset",
-        limit=limit,
+        limit=row_count or limit,
         scope=label,
     )
 
 
-_HANDLERS = (_awards, _procurement, _datasets)
+_HANDLERS = (_awards, _procurement, catalog)
 _OTHER_DOMAIN = re.compile(
     r"(?i)\b(?:fdic|ncua|licen[cs]e[sd]?\b(?!\s+plates?)|licensing|jobs?\s+(?:postings?|openings?|board)|"
     r"vacanc(?:y|ies)|hiring|salar(?:y|ies)|stock\s+price|share\s+price|ein|cik|lei|"

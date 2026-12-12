@@ -178,6 +178,8 @@ def interpret(question: str) -> Route | None:
                 calls=[call("wikidata", "entities.search", query=subject, limit=10)],
                 scope="Matching Wikidata catalog entries",
             )
+    if catalog := civic.catalog(clean):
+        return catalog
     if domestic := registration.interpret(clean):
         return domestic
     if operator := operators.interpret(clean):
@@ -225,6 +227,7 @@ def _ground(registry: ProviderRegistry, text: str, route: Route) -> Route:
             route,
             (
                 BankQuery,
+                civic.CatalogRoute,
                 papers.PaperRoute,
                 operators.OperatorRoute,
                 registration.DomesticRegister,

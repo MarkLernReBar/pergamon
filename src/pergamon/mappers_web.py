@@ -282,7 +282,7 @@ def _wikidata_entity(provider: str, record: dict[str, JsonValue], language: str)
         entity_type="wikidata_entity",
         summary=string_value(description_record.get("value"))
         or string_value(record.get("description")),
-        url=string_value(record.get("concepturi")) or f"https://www.wikidata.org/wiki/{entity_id}",
+        url=f"https://www.wikidata.org/wiki/{entity_id}",
         identifiers={"wikidata": entity_id, **_registry_ids(record)},
         attributes={**record, "operator_ids": list[JsonValue](dict.fromkeys(_operators(record)))},
     )

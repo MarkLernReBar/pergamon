@@ -62,6 +62,7 @@ class Settings(BaseSettings):
     )
 
     enable_docs: bool = True
+    enable_ask: bool = False
 
     def timeout_for(self, provider: str) -> float:
         # Some exact Europe PMC lookups take over 25s. An operator-set timeout wins.

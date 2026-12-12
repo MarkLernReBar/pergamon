@@ -14,6 +14,7 @@ from pydantic import JsonValue
 from starlette.middleware.base import RequestResponseEndpoint
 
 from pergamon import __version__
+from pergamon.answer import ask
 from pergamon.cache import CacheStore, build_cache
 from pergamon.catalog import Catalog, CatalogResponse, CatalogStatus
 from pergamon.config import Settings
@@ -41,6 +42,7 @@ from pergamon.primitive_mappers import build_primitive_mappers
 from pergamon.primitive_utils import PrimitiveMapperRegistry
 from pergamon.primitives import primitive_catalog
 from pergamon.providers.factory import build_adapters
+from pergamon.questions import AskRequest, Report
 from pergamon.registry import ProviderRegistry
 from pergamon.research import Evidence, RecordsRequest, Research, ResearchRequest
 
@@ -215,9 +217,19 @@ def create_app(
 
     research = Research(registry, gateway, settings.timeout_for)
 
+    if settings.enable_ask:
+        @app.post("/v1/ask", tags=["research"], response_model_exclude_none=True)
+        async def ask_question(request: AskRequest, http_request: Request) -> Report:
+            """Answer a public question. Preview to inspect intended calls offline."""
+            return await ask(research, request, http_request.state.request_id)
+
     @app.post("/v1/plan", tags=["research"], response_model_exclude_none=True)
     async def plan_task(request: PlanRequest) -> TaskPlan:
         """Prepare validated record calls locally, without contacting any upstream."""
+        if settings.enable_ask:
+            from pergamon.intent import plan_question
+
+            return plan_question(registry, request)
         return prepare(registry, request)
 
     @app.post("/v1/research", tags=["research"], response_model_exclude_none=True)

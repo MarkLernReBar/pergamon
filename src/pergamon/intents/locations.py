@@ -15,6 +15,7 @@ from typing import Literal
 from pydantic import JsonValue
 
 from pergamon.intents import Route, call
+from pergamon.places import PlaceRoute
 from pergamon.research import RecordCall
 
 # Generic geography and vehicle lexicons. No benchmark rows or canned answers.
@@ -253,10 +254,46 @@ _WEATHER = re.compile(
 _WEATHER_SKIP = re.compile(
     r"\b(?:weather station|weather balloon|weather vane|housing market|stock market|job market|"
     r"economy|economic|inflation|recession|body temperature|fever|cpu|gpu|engine temperature|"
-    r"oven|boiling|melting|climate|movie|film|book|show|game|temperature of the sun|"
+    r"oven|boiling|melting|climate|movie|film|book|game|temperature of the sun|"
     r"room temperature)\b",
     re.I,
 )
+_COORD_CUE = re.compile(
+    r"(?i)\b(?:coordinates?|latitude\s+and\s+longitude|lat/long|geocoordinates?)\b"
+)
+_COORD_REQUEST = re.compile(
+    r"(?is)^(?:what(?:'s|\s+(?:are|is))|give\s+me|show\s+me|show|tell\s+me|i\s+need|"
+    r"i\s+want|find|get|locate|how\s+(?:do|can)\s+i\s+(?:get|find))\s+(?:the\s+)?"
+    r"(?:(?:exact|geographic|geo|gps|map)\s+)?"
+    r"(?:coordinates?|latitude\s+and\s+longitude|lat/long|location)\s+(?:of|for)\s+"
+)
+_APPOSITIVE = re.compile(r"(?i)^(?:the|a|an|which|that|also\s+known\s+as|formerly|aka)\b")
+_CLAUSE_CUT = re.compile(
+    r"(?i)\?+|\s*;\s*|,\s*(?:and|but|while|plus)\b|"
+    r"\s+(?:and|but)\s+(?=(?:what|which|where|when|how|who|list|give|show|is|are|do|does|i)\b)"
+)
+_FOCUS_CUE = re.compile(
+    r"(?i)\b(?:of|in|at|near|around|for|serves|serve|serving|operates\s+in|operating\s+in|"
+    r"available\s+in|located\s+in|based\s+in)\b\s*"
+)
+_SYSTEM_NAME = re.compile(
+    r"\b(?:[Tt]he\s+)?([A-Z][\w&.'’-]*(?:[- ][A-Z0-9][\w&.'’-]*){0,2})\s+"
+    r"(?i:(?:(?:bike|bicycle|cycle)[\s-]*(?:share|sharing|hire|rental)\s+)?"
+    r"(?:system|network|scheme|operator)s?)\b"
+)
+_NOT_A_NAME = frozenset(
+    "which what whose where when how is are was were there this that these those "
+    "list show give find any public".split()
+)
+_RAIL_EDGE = (
+    r"the|a|an|main|central|public|railway|rail|train|station|stations|stop|stops|"
+    r"located|situated|found|please"
+)
+_BIKE_EDGE = (
+    r"the|a|an|public|bike|bicycle|cycle|share|sharing|hire|rental|system|systems|"
+    r"network|networks|scheme|schemes|operator|operators|company|companies"
+)
+_COMPASS = r"(?:north|south|east|west|[NSEW])"
 _POSTAL = re.compile(r"\b(?:zip|zip\s*code|postal\s*code|post\s*code|postcode)\b", re.I)
 _RECALL = re.compile(r"\brecalls?\b", re.I)
 _VIN = re.compile(r"\b(?:vin|vehicle identification number)\b", re.I)
@@ -471,12 +508,12 @@ def _place_query(question: str) -> tuple[str, str | None, bool] | None:
     where_is = re.match(r"(?is)^where\s+(.+?)\s+(?:is|are)$", text)
     if where_is:
         return _finish(where_is.group(1))
+    coordinates = _COORD_REQUEST.match(text)
+    if coordinates:
+        return _finish(text[coordinates.end() :])
     match = re.match(
-        r"(?is)^(?:where(?:'s| is| are)|locate|map of|what are the coordinates of|"
-        r"what are the coordinates for|what is the latitude and longitude of|"
-        r"what are the latitude and longitude of|what is the latitude and longitude for|"
-        r"what(?:'s| is) the location of|what is the country of|what is the address (?:of|for)|"
-        r"give me the coordinates of|give me the coordinates for|give me the address of)\s+(.+)$",
+        r"(?is)^(?:where(?:'s| is| are)|locate|map of|what is the country of|"
+        r"what is the address (?:of|for)|give me the address of)\s+(.+)$",
         text,
     )
     if not match:
@@ -505,7 +542,12 @@ def _place_query(question: str) -> tuple[str, str | None, bool] | None:
 
 
 def _finish(value: str) -> tuple[str, str | None, bool] | None:
-    value = _norm(value).strip(" ,;:-")
+    value = _norm(value).strip(" ,;:-").rstrip(" ?.!")
+    value, described = _strip_appositive(value)
+    if described:
+        names = _countries(described)
+        if names and not _countries(value):
+            value = f"{value}, {_country_name(names[0])}"
     if not value or len(value) > 200 or re.fullmatch(r"[\d\s.,+\-°nsew]+", value.casefold()):
         return None
     if value.casefold() in _GENERIC or (_PLACE_SKIP.search(value) and not _POI.search(value)):
@@ -540,10 +582,14 @@ def _finish(value: str) -> tuple[str, str | None, bool] | None:
 
 def _pair(text: str) -> tuple[float, float] | None:
     lat = re.search(
-        r"(?i)\b(?:latitude|lat)\b\s*[:=]?\s*(-?\d{1,3}(?:\.\d+)?)\s*°?\s*([NS])?", text
+        r"(?i)\b(?:latitude|lat)\b\s*[:=]?\s*(-?\d{1,3}(?:\.\d+)?)\s*°?\s*(" + _COMPASS + r")?",
+        text,
     )
     lon = re.search(
-        r"(?i)\b(?:longitude|lon|lng)\b\s*[:=]?\s*(-?\d{1,3}(?:\.\d+)?)\s*°?\s*([EW])?", text
+        r"(?i)\b(?:longitude|lon|lng)\b\s*[:=]?\s*(-?\d{1,3}(?:\.\d+)?)\s*°?\s*("
+        + _COMPASS
+        + r")?",
+        text,
     )
     if lat and lon:
         return _signed(float(lat.group(1)), float(lon.group(1)), lat.group(2), lon.group(2))
@@ -557,45 +603,127 @@ def _pair(text: str) -> tuple[float, float] | None:
         ]
         return _signed(values[0], values[1], None, None)
     pair = re.search(
-        r"(?i)(-?\d{1,3}(?:\.\d+)?)\s*°?\s*([NS])?\s*[,;]\s*"
-        r"(-?\d{1,3}(?:\.\d+)?)\s*°?\s*([EW])?",
+        r"(?i)(-?\d{1,3}(?:\.\d+)?)\s*°?\s*(?P<lat_dir>" + _COMPASS + r")?\s*[,;]\s*"
+        r"(-?\d{1,3}(?:\.\d+)?)\s*°?\s*(?P<lon_dir>" + _COMPASS + r")?",
         text,
     )
     if pair:
-        return _signed(float(pair.group(1)), float(pair.group(3)), pair.group(2), pair.group(4))
+        return _signed(
+            float(pair.group(1)),
+            float(pair.group(3)),
+            pair.group("lat_dir"),
+            pair.group("lon_dir"),
+        )
     pair = re.search(
-        r"(?i)(-?\d{1,3}(?:\.\d+)?)\s*°?\s*([NS])\s+"
-        r"(-?\d{1,3}(?:\.\d+)?)\s*°?\s*([EW])",
+        r"(?i)(-?\d{1,3}(?:\.\d+)?)\s*°?\s*(?P<lat_dir>" + _COMPASS + r")\s+"
+        r"(-?\d{1,3}(?:\.\d+)?)\s*°?\s*(?P<lon_dir>" + _COMPASS + r")",
         text,
     )
     if pair:
-        return _signed(float(pair.group(1)), float(pair.group(3)), pair.group(2), pair.group(4))
+        return _signed(
+            float(pair.group(1)),
+            float(pair.group(3)),
+            pair.group("lat_dir"),
+            pair.group("lon_dir"),
+        )
     return None
 
 
 def _signed(
     lat: float, lon: float, lat_dir: str | None, lon_dir: str | None
 ) -> tuple[float, float] | None:
-    if lat_dir and lat_dir.upper() == "S":
+    if lat_dir and lat_dir.upper().startswith("S"):
         lat = -abs(lat)
-    if lon_dir and lon_dir.upper() == "W":
+    if lon_dir and lon_dir.upper().startswith("W"):
         lon = -abs(lon)
     if abs(lat) > 90 and abs(lon) <= 90:
         lat, lon = lon, lat
     return (lat, lon) if -90 <= lat <= 90 and -180 <= lon <= 180 else None
 
 
-def _place_call(query: str, question: str) -> tuple[RecordCall, list[RecordCall]]:
+def _place_call(
+    query: str, question: str, *, geocode_first: bool = False
+) -> tuple[RecordCall, list[RecordCall]]:
     limit = _opt_limit(question, 50)
-    options: dict[str, JsonValue] = {"query": query}
+    osm: dict[str, JsonValue] = {"query": query}
     if limit is not None:
-        options["limit"] = limit
-    alternatives: list[RecordCall] = []
-    if not _POI.search(query) and not re.search(r"\d", query):
-        alternatives.append(
-            call("openmeteo", "geocoding.search", name=query, count=min(limit or 10, 100))
+        osm["limit"] = limit
+    places = call("photon", "places.search", **osm)
+    geocoded = call("openmeteo", "geocoding.search", name=query, count=min(limit or 10, 100))
+    if geocode_first:
+        return geocoded, [places]
+    alternatives = [] if _POI.search(query) or re.search(r"\d", query) else [geocoded]
+    return places, alternatives
+
+
+def _strip_appositive(value: str) -> tuple[str, str]:
+    """Split a comma-qualified name from descriptive clauses that follow it."""
+    parts = [part.strip() for part in value.split(",")]
+    kept = [parts[0]]
+    dropped: list[str] = []
+    for part in parts[1:]:
+        if not part:
+            continue
+        if part[:1].islower() or _APPOSITIVE.match(part):
+            dropped.append(part)
+        else:
+            kept.append(part)
+    return ", ".join(part for part in kept if part), " · ".join(dropped)
+
+
+def _region(text: str) -> str | None:
+    countries = _countries(text)
+    if countries:
+        return _country_name(countries[0])
+    state = _us_state(text)
+    return _STATE_NAME[state] if state else None
+
+
+def _clause(text: str) -> str:
+    return _CLAUSE_CUT.split(_norm(text))[0].strip(" ,;:-.!")
+
+
+def _trim(value: str, edge: str) -> str:
+    """Remove domain words and articles from both ends of a phrase."""
+    pattern = re.compile(r"(?i)\b(?:" + edge + r")\b")
+    value = _norm(value).strip(" ,;:-")
+    while value:
+        head = pattern.match(value)
+        tail = re.search(r"(?i)\s*(?:" + edge + r")$", value)
+        if head:
+            value = value[head.end() :].strip(" ,;:-")
+        elif tail:
+            value = value[: tail.start()].strip(" ,;:-")
+        else:
+            break
+    return value.strip()
+
+
+def _subject(text: str, edge: str) -> str | None:
+    """The place or station named after the last locating cue in a question clause."""
+    clause, _ = _strip_appositive(_clause(text))
+    found = list(_FOCUS_CUE.finditer(clause))
+    if not found:
+        return None
+    return _trim(clause[found[-1].end() :], edge) or None
+
+
+def _named_system(text: str) -> str | None:
+    for match in _SYSTEM_NAME.finditer(text):
+        name = match.group(1).strip(" ,;:-")
+        if name.casefold() not in _NOT_A_NAME:
+            return name
+    return None
+
+
+def _strip_country(text: str, code: str) -> str:
+    aliases = {alias for alias, value in _COUNTRY_ALIAS.items() if value == code}
+    aliases.add(_country_name(code).casefold())
+    for alias in sorted(aliases, key=len, reverse=True):
+        text = re.sub(
+            r"(?i),?\s*(?:the\s+)?(?:country\s+of\s+)?" + re.escape(alias) + r"\s*$", "", text
         )
-    return call("photon", "places.search", **options), alternatives
+    return text.strip(" ,;-")
 
 
 def _postal_code(text: str, country: str | None) -> tuple[str, str] | None:
@@ -681,6 +809,8 @@ def _postal_route(question: str, *, kind: Literal["lookup", "weather"] = "lookup
     if code is None and not words:
         return None
     if code is None:
+        if re.search(r"(?i)\b(?:zip|postal|post)\s*codes\b", question):
+            return None
         return Route(
             clarify=f"Which postal code in {_country_name(country)}?"
             if country
@@ -735,9 +865,13 @@ def _postal_route(question: str, *, kind: Literal["lookup", "weather"] = "lookup
 def _city_postal(question: str) -> Route | None:
     text = _norm(question).strip().rstrip("?")
     match = re.match(
-        r"(?is)^(?:(?:give|show|list|find|return)\s+me\s+)?"
-        r"(?:what(?:'s| is| are)\s+(?:the\s+)?)?(?:\d{1,3}\s+)?"
-        r"(?:(?:zip|postal|post)\s*codes?|postcode|zip)\s+(?:for|in|of)\s+(.+)$",
+        r"(?is)^(?:(?:give|show|list|find|return)\s+(?:me\s+)?)?"
+        r"(?:what(?:'s| is| are)\s+(?:the\s+)?)?(?:the\s+)?(?:first|top|next\s+)?\s*"
+        r"(?:\d{1,3}|one|two|three|four|five|six|seven|eight|nine|ten)?\s*"
+        r"(?:(?:zip|postal|post)\s*codes?|postcode|zip)\s+"
+        r"(?:for|in|of|(?:that|which)\s+(?:serve[sd]?|serving|cover(?:s|ed|ing)?|"
+        r"include[sd]?|including)|serving|covering|including|used\s+by|assigned\s+to|"
+        r"belong(?:s)?\s+to)\s+(.+)$",
         text,
     ) or re.match(
         r"(?is)^(?:what(?:'s| is)\s+)?(?:\d{1,3}\s+)?(.+?)(?:'s)?\s+"
@@ -747,6 +881,7 @@ def _city_postal(question: str) -> Route | None:
     if not match:
         return None
     tail = re.sub(r"(?i)\s+\d{5}(?:-\d{4})?\s*$", "", match.group(1).strip())
+    tail, _ = _strip_appositive(tail)
     if not tail or re.search(r"\d{4,}", tail):
         return None
     if (
@@ -1137,6 +1272,63 @@ def _vin(question: str) -> Route | None:
     )
 
 
+_MAKE_I = re.compile(_MAKE.pattern, re.I)
+_MODEL_TOKEN = re.compile(r"[A-Za-z0-9][A-Za-z0-9'’./+-]*|[,;:.!?]")
+_MODEL_STOP = frozenset(
+    """
+    a an the this that these those my our your his her its their
+    any some all both each every no not and or but if then than so as
+    is are was were be been being am do does did have has had can could would should
+    will shall may might must about at by for from in into of off on onto over to
+    under up via with without i we you he she it they me us them
+    please tell show list give find return check provide need want looking
+    recall recalls recalled subject subjected safety vehicle vehicles car cars
+    truck trucks suv suvs auto automobile pickup pickups model year years
+    """.split()
+)
+_MODEL_COMPONENT = frozenset(
+    """
+    airbag airbags brake brakes tyre tyres tires tire fuel pump seat seats seatbelt
+    transmission engine electrical steering suspension wiring battery door doors
+    latch latches roof sunroof windshield wiper wipers axle wheel wheels rim rims
+    software camera cameras sensor sensors display infotainment
+    """.split()
+)
+_YEAR = re.compile(r"(?:19|20)\d{2}")
+
+
+def _model_name(question: str, start: int, end: int) -> str:
+    """The model badge beside the make, bounded by punctuation or a stop word."""
+    names: list[str] = []
+
+    def usable(token: str) -> bool:
+        low = token.casefold().strip(".")
+        return (
+            bool(token) and token[0].isalnum()
+            and low not in _MODEL_STOP
+            and low not in _MODEL_COMPONENT
+            and not _YEAR.fullmatch(token)
+            and not _MAKE_I.fullmatch(token)
+        )
+
+    for token in _MODEL_TOKEN.finditer(question[end:]):
+        value = token.group(0)
+        if not usable(value):
+            break
+        names.append(value)
+        if len(names) == 3 or len(" ".join(names)) >= 40:
+            break
+    if not names:
+        for token in reversed(list(_MODEL_TOKEN.finditer(question[:start]))):
+            value = token.group(0)
+            if not usable(value):
+                break
+            names.insert(0, value)
+            if len(names) == 3 or len(" ".join(names)) >= 40:
+                break
+    return " ".join(names).strip(" ,;:-")
+
+
 def _recalls(question: str) -> Route | None:
     if not _RECALL.search(question):
         return None
@@ -1147,7 +1339,7 @@ def _recalls(question: str) -> Route | None:
     ):
         return None
     question = question.rstrip("? ")
-    make_match = _MAKE.search(question.casefold())
+    make_match = _MAKE_I.search(question)
     if (
         re.search(r"(?i)\b(?:how many|total|number of|count|most|highest|top)\b", question)
         and not make_match
@@ -1156,7 +1348,7 @@ def _recalls(question: str) -> Route | None:
             unsupported="NHTSA recall search needs one make, model and model year.",
             scope="Vehicle recall aggregate counts are not available",
         )
-    make = _MAKES[make_match.group(1)] if make_match else None
+    make = _MAKES[make_match.group(1).casefold()] if make_match else None
     years = [int(value) for value in re.findall(r"\b(19[5-9]\d|20[0-2]\d|2030)\b", question)]
     if make is None:
         if _VIN.search(question):
@@ -1177,26 +1369,7 @@ def _recalls(question: str) -> Route | None:
             clarify="Which single model year should I use?",
             scope="Vehicle recalls need one model year",
         )
-    model = question
-    if make_match:
-        model = model[: make_match.start()] + " " + model[make_match.end() :]
-    model = re.sub(r"(?i)\b(?:recalls?|safety|vehicle|car|truck|suv|auto|automobile)\b", " ", model)
-    model = re.sub(
-        r"(?i)\b(?:are|is|there|any|does|do|have|has|had|on|for|of|in|with|from|the|"
-        r"a|an|my|our|your|this|that|please|tell|me|about|check|model|year)\b",
-        " ",
-        model,
-    )
-    model = re.sub(r"\b(?:19[5-9]\d|20[0-2]\d|2030)\b", " ", model)
-    model = re.sub(
-        r"(?i)\b(?:sedan|coupe|hatchback|wagon|convertible|pickup|van|minivan|suv|"
-        r"crossover|airbag|tyre|tire|brake|fuel|pump|seat|seatbelt|transmission|engine|"
-        r"electrical|steering|suspension|wiring|battery|door|latch|roof|sunroof|windshield|"
-        r"wiper|axle|wheel|rim|software|camera|sensor|display|infotainment)\b",
-        " ",
-        model,
-    )
-    model = " ".join(model.split()).strip(" ,;:-")[:60]
+    model = _model_name(question, make_match.start(), make_match.end()) if make_match else ""
     if not model:
         return Route(clarify=f"Which model of {make}?", scope="Vehicle recalls need a model")
     limit = _opt_limit(question, 100, 20)
@@ -1313,21 +1486,7 @@ def _rail(question: str) -> Route | None:
         return None
     if _RADIUS.search(question):
         return Route(unsupported="radius-constrained rail station search is not available.")
-    query = re.sub(r"(?i)^\s*(?:give|show|list|find|return)\s+(?:me\s+)?", "", question)
-    query = _clean(
-        re.sub(
-            r"(?i)\b(?:find|where\s+(?:is|are)|the|nearest|closest|main|central|sbb|train|"
-            r"railway|rail|station|stations|stops?|stop|in|at|to|near|of|please)\b",
-            " ",
-            query,
-        )
-    )
-    if _limit(question) is not None:
-        query = re.sub(
-            r"(?i)^\s*(?:\d{1,3}|one|two|three|four|five|six|seven|eight|nine|ten)\s+",
-            "",
-            query,
-        )
+    query = _subject(question, _RAIL_EDGE)
     if not query or re.fullmatch(
         r"(?i)(?:me|here|my\s+(?:location|area)|switzerland|swiss)", query
     ):
@@ -1337,11 +1496,16 @@ def _rail(question: str) -> Route | None:
         )
     if not any(word in question.casefold() for word in _SWISS):
         return Route(unsupported="rail station records are available only for Switzerland.")
+    listed = _limit(question) is not None or bool(
+        re.search(r"(?i)\bstations\b|\bstops?\b", question)
+    )
     limit = _opt_limit(question, 15, 8)
-    return Route(
+    return PlaceRoute(
         calls=[call("swiss-transport", "locations.search", query=query, limit=limit)],
         subject=query,
+        unique=not listed,
         limit=_limit(question),
+        target=query,
         scope=f"Swiss public transport stations matching {_short(query)}",
     )
 
@@ -1361,25 +1525,27 @@ def _bikes(question: str) -> Route | None:
             clarify="Which country's bike-share networks?", scope="Bike-share country choice"
         )
     country = countries[0] if countries else None
-    cleaned = _clean(
-        re.sub(
-            r"(?is)^.*?\b(?:bike|bicycle|cycle)[\s-]*(?:share|sharing|hire|rental)\b\s*"
-            r"(?:networks?|schemes?|systems?|operators?|companies?)?\s*(?:in|for|of|near|around)?\s*",
-            "",
-            _norm(question).strip().rstrip("?"),
-        )
-    )
-    cleaned = re.sub(r"(?i)\b(?:networks?|schemes?|systems?|operators?|companies?)\b", " ", cleaned)
-    cleaned = _clean(cleaned)
-    aliases = {alias for alias, code in _COUNTRY_ALIAS.items() if code == country}
-    aliases.add(country.casefold() if country else "")
-    if country and (not cleaned or cleaned.casefold().removeprefix("the ") in aliases):
-        query = country
+    query: str
+    target: str | None
+    system = _named_system(_clause(question))
+    if system:
+        query, target = system, system
     else:
-        query = cleaned
-    if not query or re.fullmatch(
-        r"(?i)(?:the\s+)?(?:city|country|world|worldwide|anywhere)", query
-    ):
+        place = _subject(question, _BIKE_EDGE)
+        if place is None:
+            return Route(
+                clarify="Which city or country for bike-share networks?",
+                scope="Bike-share search needs a place",
+            )
+        place = _strip_country(place, country) if country else place
+        place = re.sub(r"(?i)\bnew york city\b|\bnyc\b", "New York", place).strip(" ,")
+        query, target = (place or (country or "")), (place or None)
+    if not query:
+        return Route(
+            clarify="Which city, country or network for bike-share?",
+            scope="Bike-share search needs a place",
+        )
+    if re.fullmatch(r"(?i)(?:the\s+)?(?:city|country|world|worldwide|anywhere)", query):
         return Route(
             clarify="Which city or country for bike-share networks?",
             scope="Bike-share search needs a place",
@@ -1388,16 +1554,18 @@ def _bikes(question: str) -> Route | None:
     options: dict[str, JsonValue] = {"query": query[:60], "limit": limit}
     if country:
         options["country"] = country
-    label = cleaned or (_country_name(country) if country else "")
-    return Route(
+    label = target or (_country_name(country) if country else query)
+    return PlaceRoute(
         calls=[call("citybikes", "networks.search", **options)],
         limit=_limit(question),
+        target=target or query,
         scope=f"CityBikes networks in {_short(label)}",
     )
 
 
 def _place(question: str) -> Route | None:
-    if _OTHER.search(question):
+    coordinates = bool(_COORD_CUE.search(question))
+    if _OTHER.search(question) and not coordinates:
         return None
     if _RADIUS.search(question):
         return Route(unsupported="radius-constrained place search is not available.")
@@ -1415,14 +1583,22 @@ def _place(question: str) -> Route | None:
     name = _canonical(query)
     if subject and subject.casefold() in {"us", "u.s.", "usa", "uk", "u.k."}:
         subject = name.split(",", 1)[0]
-    primary, alternatives = _place_call(name, question)
-    return Route(
+    region = _region(name)
+    # Coordinates for a named settlement come from the geocoder; landmarks use the map index.
+    geocode_first = coordinates and region is not None and not _POI.search(query)
+    primary, alternatives = _place_call(name, question, geocode_first=geocode_first)
+    target = subject or name.split(",", 1)[0].strip()
+    if not target:
+        return None
+    return PlaceRoute(
         calls=[primary],
         alternatives=alternatives,
         subject=subject,
         unique=unique,
         limit=_limit(question),
-        scope=f"OpenStreetMap place lookup for {_short(name)}",
+        target=target,
+        region=region,
+        scope=f"Place lookup for {_short(name)}",
     )
 
 

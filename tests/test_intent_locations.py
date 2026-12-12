@@ -10,6 +10,7 @@ from pergamon.contracts import ExecuteRequest
 from pergamon.http import HttpGateway
 from pergamon.intents import Route
 from pergamon.intents.locations import interpret
+from pergamon.places import PlaceRoute
 from pergamon.providers.factory import build_adapters
 from pergamon.registry import ProviderRegistry
 
@@ -36,6 +37,11 @@ def validated(registry: ProviderRegistry, route: Route) -> Route:
 def only(route: Route):
     assert len(route.calls) == 1
     return route.calls[0]
+
+
+def only_alternative(route: Route):
+    assert len(route.alternatives) == 1
+    return route.alternatives[0]
 
 
 @pytest.mark.parametrize(
@@ -413,3 +419,163 @@ def test_component_words_are_not_part_of_the_model(registry):
 def test_explicit_radius_is_not_silently_dropped(registry, question):
     route = validated(registry, interpret(question))
     assert route.unsupported and "radius" in route.unsupported
+
+
+@pytest.mark.parametrize(
+    ("question", "target", "region"),
+    [
+        ("How do I get the geographic coordinates of Toulouse, France?", "Toulouse", "France"),
+        ("What's the latitude and longitude of Perth, Australia?", "Perth", "Australia"),
+        ("I need the latitude and longitude of Wellington, New Zealand", "Wellington",
+         "New Zealand"),
+        ("Give me the coordinates of Cape Town, South Africa", "Cape Town", "South Africa"),
+    ],
+)
+def test_coordinate_requests_for_a_settlement_use_the_geocoder(
+    registry, question, target, region
+):
+    route = validated(registry, interpret(question))
+    assert isinstance(route, PlaceRoute) and route.target == target and route.region == region
+    call = only(route)
+    assert (call.provider, call.capability) == ("openmeteo", "geocoding.search")
+    assert call.options["name"] == f"{target}, {region}"
+    assert only_alternative(route).provider == "photon"
+
+
+def test_a_location_request_for_a_city_still_uses_the_map_index(registry):
+    call = only(validated(registry, interpret("What's the location of Bilbao, Spain?")))
+    assert (call.provider, call.capability) == ("photon", "places.search")
+    assert call.options["query"] == "Bilbao, Spain"
+
+
+def test_descriptive_appositive_is_not_part_of_the_place_name(registry):
+    route = validated(
+        registry,
+        interpret(
+            "What are the coordinates of the Sagrada Família, the unfinished basilica in "
+            "Barcelona?"
+        ),
+    )
+    assert isinstance(route, PlaceRoute) and route.target == "Sagrada Família"
+    call = only(route)
+    assert (call.provider, call.capability) == ("photon", "places.search")
+    assert "Sagrada Família" in call.options["query"]
+    assert "basilica" not in call.options["query"]
+
+
+def test_a_country_named_in_an_appositive_is_kept_as_a_qualifier(registry):
+    route = validated(
+        registry, interpret("What are the coordinates of Reykjavik, the capital of Iceland?")
+    )
+    assert isinstance(route, PlaceRoute) and route.region == "Iceland"
+    assert only(route).options["name"] == "Reykjavik, Iceland"
+
+
+def test_spelled_out_compass_directions_reverse_geocode(registry):
+    call = only(validated(registry, interpret("Which city is at 35.6895 north, 139.6917 east?")))
+    assert (call.provider, call.capability) == ("photon", "places.reverse")
+    assert call.options == {"latitude": 35.6895, "longitude": 139.6917}
+
+
+def test_postal_codes_that_serve_a_city_are_listed_by_city(registry):
+    route = validated(
+        registry, interpret("List the first five ZIP codes that serve Ann Arbor, Michigan.")
+    )
+    call = only(route)
+    assert (call.provider, call.capability) == ("zippopotam", "city.postal_codes")
+    assert call.options == {"country": "US", "state": "MI", "city": "Ann Arbor"}
+    assert route.limit == 5
+
+
+def test_plural_postal_codes_without_a_code_never_ask_for_one(registry):
+    route = interpret("Which ZIP codes belong to a city named Springfield?")
+    if route is not None:
+        assert not route.clarify or "Which postal code in" not in route.clarify
+        validated(registry, route)
+
+
+def test_weather_words_are_not_mistaken_for_a_media_show(registry):
+    route = validated(registry, interpret("Show me the temperature in Denver tomorrow"))
+    assert route.kind == "weather"
+
+
+@pytest.mark.parametrize(
+    ("question", "make", "model", "year"),
+    [
+        (
+            "Does the 2019 Kia Sorento have any US safety recalls? Include the campaign numbers.",
+            "Kia",
+            "Sorento",
+            2019,
+        ),
+        (
+            "List the recalls filed for a 2021 Subaru Outback with the rear camera problem.",
+            "Subaru",
+            "Outback",
+            2021,
+        ),
+        (
+            "Show me any 2017 Mazda 3 recalls reported in the United States.",
+            "Mazda",
+            "3",
+            2017,
+        ),
+    ],
+)
+def test_recall_model_stops_at_the_end_of_the_badge(registry, question, make, model, year):
+    call = only(validated(registry, interpret(question)))
+    assert (call.provider, call.capability) == ("nhtsa", "recalls.by_vehicle")
+    assert call.options["make"] == make and call.options["model"] == model
+    assert call.options["model_year"] == year
+
+
+@pytest.mark.parametrize(
+    ("question", "query"),
+    [
+        (
+            "What are the latitude and longitude of Zürich HB, the main railway station in Zurich?",
+            "Zürich HB",
+        ),
+        ("Where is the main railway station of Bern located? I need its coordinates.", "Bern"),
+        ("Give me the coordinates of the Basel SBB railway station.", "Basel SBB"),
+    ],
+)
+def test_swiss_station_questions_send_only_the_station_name(registry, question, query):
+    route = validated(registry, interpret(question))
+    assert isinstance(route, PlaceRoute) and route.target == query
+    call = only(route)
+    assert (call.provider, call.capability) == ("swiss-transport", "locations.search")
+    assert call.options["query"] == query
+
+
+@pytest.mark.parametrize(
+    ("question", "query", "country"),
+    [
+        (
+            "Which bike-share network serves New York City, and in which state is it listed?",
+            "New York",
+            None,
+        ),
+        ("Is there a public bike-share system operating in Freiburg, Germany?", "Freiburg", "DE"),
+        ("Which five German cities are listed for the Call-A-Bike bike-share system?",
+         "Call-A-Bike", "DE"),
+    ],
+)
+def test_bike_questions_send_the_place_or_the_named_system(registry, question, query, country):
+    call = only(validated(registry, interpret(question)))
+    assert (call.provider, call.capability) == ("citybikes", "networks.search")
+    assert call.options["query"] == query
+    assert call.options.get("country") == country
+
+
+def test_weather_follow_up_keeps_the_postal_lookup_and_the_kind(registry):
+    route = validated(
+        registry,
+        interpret(
+            "Look up US ZIP 15213 for me: which city is it in, and what temperature "
+            "does the weather record show there in Celsius?"
+        ),
+    )
+    call = only(route)
+    assert (call.provider, call.capability) == ("zippopotam", "postal.lookup")
+    assert route.kind == "weather" and call.options["postal_code"] == "15213"

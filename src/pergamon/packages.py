@@ -117,13 +117,112 @@ _BROAD = re.compile(
     r"single[- ]purpose|single[- ]transport|single[- ]format)\b"
 )
 
-# A record that exists to serve another library is an ingredient, not the tool a
-# general-purpose request asks for.
-_ADDON = re.compile(
+# A record that exists to serve another artifact - another library, a host SDK, a
+# service endpoint, a vendor platform - is a component of it, not the tool a
+# general-purpose request asks for.  The wording varies ("wrapper for X", "an
+# adapter which uses X", "for use in the X SDK", "to the X API"), so the check
+# reads the structure of the claim rather than listing products.
+_COMPONENT_ROLE = re.compile(
     r"\b(?:plugin|add-?on|extension|transport|wrapper|binding|adapter|companion|"
-    r"integration|connector|middleware|preset|theme)\s+for\b"
-    r"|\bfor\s+(?:[\w@./-]+\s+){0,2}(?:libraries|packages|apps|applications|modules)\b"
+    r"integration|connector|middleware|preset|theme)\b"
+    r"[^.?!;]{0,60}?\b(?:for|around|to|on\s+top\s+of|which\s+use[sd]?|that\s+use[sd]?|"
+    r"using|by)\s+(?P<target>[\w@./+-]+)"
 )
+
+# A component that offers itself for "any backend" states breadth, not a binding.
+_QUANTIFIED = frozenset(
+    "any all every each both multiple many several different various other others "
+    "custom your their its".split()
+)
+
+# Code that exists for other code names the category of its consumer instead of
+# naming a brand: "for libraries", "for modules to stub out", "for apps".
+_SERVES_CODE = re.compile(
+    r"\bfor\s+(?:[\w@./-]+\s+){0,2}(?:libraries|packages|apps|applications|modules|sdks?)\b"
+)
+
+# A package specifier after a relation always means serving that package.
+_SERVES_PACKAGE = re.compile(r"\b(?:for|inside|with|around|to)\s+@[\w.-]+/[\w.-]+")
+
+# A relation whose object is a named artifact: "for use in the Firebase JS SDK",
+# "used by Node Slack SDK", "a logger for Kafka", "to the Seq ingestion API".
+_BOUND_BY = re.compile(
+    r"\b(?:for\s+use\s+(?:in|with)|used\s+by|integrated\s+with|part\s+of|built\s+(?:on|for)|"
+    r"for(?:\s+the)?|to\s+the|inside|within)\s+"
+    r"(?P<target>[^,.;:?!]{1,60})"
+)
+
+# A capitalized name sitting next to a category of somebody else's code is that
+# artifact's name: "Microsoft Azure SDK", "VSCode Extensions", "Firebase JS SDK".
+_HOST_ARTIFACT = re.compile(
+    r"\b(?P<name>[A-Z][\w.+-]*)(?:\s+[A-Za-z][\w.+-]*){0,2}\s+"
+    r"(?P<scale>SDK|API|Extensions?|Library|Framework|Toolkit|Platform|Server|Service)\b"
+)
+
+# Words that can precede an artifact category without naming one, and words a
+# general tool legitimately uses to state the runtime, format or audience it
+# supports.  "for Node.js, Firefox and Safari" is a breadth claim, not a binding.
+_HOST_GENERIC = frozenset(
+    "the a an this that these those any all every each other others own our your their "
+    "its just about simple needs general purpose modern fast easy lightweight flexible "
+    "powerful unified advanced robust small tiny smart clean minimal secure scalable "
+    "production enterprise community open source everyone anyone everybody anybody "
+    "developers teams people users".split()
+)
+
+_PROTOCOLS = frozenset(
+    "http https rest grpc graphql tcp udp webrtc websocket json xml yaml csv html sql".split()
+)
+
+# Languages and runtimes are what a general tool supports, never what it serves.
+_RUNTIMES = frozenset("go golang deno bun kotlin swift dart elixir erlang scala jvm".split())
+
+
+def _names_other(name: str, own: str) -> bool:
+    """Whether a capitalized word names another artifact rather than a feature."""
+    folded = name.casefold()
+    if (
+        folded in _HOST_GENERIC
+        or folded in _CAPITAL_STOP
+        or folded in _FILLER
+        or folded in _PROTOCOLS
+        or folded in _RUNTIMES
+        or folded in _ECOSYSTEM_WORDS
+        or folded.removesuffix(".js") in _ECOSYSTEM_WORDS
+    ):
+        return False
+    return folded != own.casefold()
+
+
+def _bound_target(target: str, own: str) -> bool:
+    """Whether a relation's object names a host instead of a supported feature."""
+    names = [name for name in re.findall(r"[A-Z][\w.+-]*", target) if _names_other(name, own)]
+    # "for Firefox, Chrome and Safari" lists breadth; it names no single host.
+    return bool(names) and not (len(names) > 1 and re.search(r",|&|\band\b|\bor\b", target))
+
+
+def _binds_other(pick: Pick) -> bool:
+    """Whether a record's own wording binds it to another artifact.
+
+    Only a broad request asks this question: it wants the general tool, so a
+    record that publishes a scope of "for X" or "X's logger" is a component of X.
+    """
+    text = _text(pick)
+    roles = [
+        match for match in _COMPONENT_ROLE.finditer(text) if match["target"] not in _QUANTIFIED
+    ]
+    if roles or _SERVES_CODE.search(text) or _SERVES_PACKAGE.search(text):
+        return True
+    summary = str(pick.record.facts.get("summary") or "")
+    raw = f"{pick.record.title} {summary}"
+    own = pick.record.title
+    for match in _BOUND_BY.finditer(raw):
+        if re.match(r"\s*(?:,|and\b|or\b|&)", raw[match.end() :]):
+            continue
+        if _bound_target(match["target"], own):
+            return True
+    return any(_names_other(match["name"], own) for match in _HOST_ARTIFACT.finditer(summary))
+
 
 _STANDARD = re.compile(
     r"\bde[- ]facto\b|\bcommunity default\b|\b(?:most|more) popular\b|\bwidely used\b|"
@@ -232,9 +331,19 @@ def _text(pick: Pick) -> str:
     return f"{pick.record.title} {facts.get('summary') or ''} {extra}".casefold()
 
 
+# A clause that rules a feature out is not evidence for any candidate: a project
+# that advertises exactly the excluded feature would otherwise score highest for
+# the thing the request rejects.
+_NEGATED_CLAUSE = re.compile(
+    r"\b(?:not|never|no\s+longer|rather\s+than|instead\s+of|excluding|except(?:\s+for)?|"
+    r"without|as\s+opposed\s+to)\b[^,.;:?!]*"
+)
+
+
 def _content(question: str) -> set[str]:
+    positive = _NEGATED_CLAUSE.sub(" ", question)
     return {
-        word for word in _words(question) if word not in _ECOSYSTEM_WORDS and word not in _FILLER
+        word for word in _words(positive) if word not in _ECOSYSTEM_WORDS and word not in _FILLER
     }
 
 
@@ -510,7 +619,7 @@ async def _select(run: Run, route: PackageClue, picks: list[Pick]) -> list[Row]:
         ]
         if implementations:
             matched = implementations
-    if route.broad and (standalone := [p for p in matched if not _ADDON.search(_text(p))]):
+    if route.broad and (standalone := [p for p in matched if not _binds_other(p)]):
         matched = standalone
     shape = re.compile(route.shape) if route.shape else None
     ordered = sorted(

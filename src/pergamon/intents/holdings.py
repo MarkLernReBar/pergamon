@@ -32,7 +32,7 @@ from pergamon.intents.collections import (
     _unquoted,
 )
 from pergamon.questions import Row
-from pergamon.research import RecordCall
+from pergamon.research import RecordCall, clue_word
 from pergamon.run import Pick, Run
 
 Collection = Literal["art", "book", "film"]
@@ -199,6 +199,7 @@ class HoldingsRoute(Route):
     creator: str | None = None
     creator_strict: bool = True
     year: int | None = None
+    monograph: bool = False
     museum: Museum | None = None
     terms: tuple[str, ...] = ()
     exact: bool = False
@@ -295,6 +296,8 @@ def _clean_creator(value: str | None) -> str | None:
     if not value:
         return None
     creator = _collapse(value).strip(" ,;.'\"“”‘’()[]{}")
+    if re.match(r"^(?:a|an|the)\s+", creator):
+        return None
     # A name may carry initials (Ursula K. Le Guin); a sentence may not.
     creator = re.sub(r"(?<=\b[A-Z])\.(?=[A-Z]\b|\s|$)", "", creator)
     creator = re.sub(r"\s+(?:and|et al\.?)$", "", creator, flags=re.I)
@@ -348,7 +351,7 @@ def _creator_facts(text: str) -> tuple[str | None, bool]:
         if _norm(_clean_creator(match[1]) or "") != _norm(name):
             continue
         rest = text[match.end() :]
-        strict = bool(re.match(rf"\s+{_WORK_HEAD}\b", rest, re.I))
+        strict = bool(re.match(rf"\s+(?:\d{{4}}\s+)?{_WORK_HEAD}\b", rest, re.I))
         return name, strict
     return name, False
 
@@ -597,7 +600,7 @@ def _year_values(pick: Pick) -> set[int]:
     for name, value in pick.record.facts.items():
         if isinstance(value, int) and (name.endswith("year") or "date" in name):
             values.add(value)
-        elif isinstance(value, str):
+        elif isinstance(value, str) and ("date" in name or name.endswith(("_at", "year"))):
             values.update(int(found) for found in _YEAR_RE.findall(value))
     if found := _YEAR_RE.search(pick.record.title):
         values.add(int(found[1]))
@@ -638,12 +641,6 @@ def _eligible(pick: Pick, route: HoldingsRoute, terms: tuple[str, ...]) -> bool:
             return False
         if not terms or hits:
             return True
-    if creator_ok:
-        if hits >= 2:
-            return True
-        if hits >= 1 and not route.year:
-            return True
-        return False
     return hits >= 2
 
 
@@ -658,7 +655,7 @@ def _variant_penalty(pick: Pick, route: HoldingsRoute) -> float:
 
 # Publisher fields the questions ask for, read as cited facts with the record.
 _COLUMNS: dict[Collection, tuple[str, ...]] = {
-    "book": ("first_publish_year",),
+    "book": ("first_publish_year", "edition_count"),
     "art": ("medium",),
     "film": (),
 }
@@ -796,7 +793,12 @@ def _first_sentence(text: str) -> str:
 
 
 def _work_kind_hits(text: str, collection: Collection) -> int:
-    return len(_WORK_STATEMENT_RES[collection].findall(_first_sentence(text)))
+    sentence = _first_sentence(text)
+    if collection == "art" and re.search(
+        r"\bwas (?:painted|sculpted|drawn|created)\b", sentence, re.I
+    ):
+        return 1
+    return len(_WORK_STATEMENT_RES[collection].findall(sentence))
 
 
 def _page_title(value: str) -> str | None:
@@ -824,9 +826,10 @@ async def _described_title(run: Run, route: HoldingsRoute) -> tuple[str, Pick] |
     parts = [surname] if surname else []
     parts.extend(route.terms[:2] if surname else route.terms[:3])
     query = " ".join(parts)[:300]
-    pages = await run.read(call("wikipedia", "pages.search", query=query, limit=10), 10)
+    pages = await run.read(
+        call("wikipedia", "pages.search", query=query, limit=10), 10, columns=("extract",)
+    )
     scored: list[tuple[tuple[int, int, int], str, Pick]] = []
-    unsupported: list[tuple[str, Pick]] = []
     for page in pages:
         title = _page_title(page.record.title)
         if title is None:
@@ -835,28 +838,35 @@ async def _described_title(run: Run, route: HoldingsRoute) -> tuple[str, Pick] |
             continue
         summary = page.record.facts.get("summary")
         body = summary if isinstance(summary, str) else ""
+        if route.monograph and re.search(
+            r"\b(?:anthology|edited volume|collection of essays|proceedings)\b",
+            _first_sentence(body),
+            re.I,
+        ):
+            continue
         kind = _work_kind_hits(body, route.collection)
         if not kind:
             continue
-        tokens = set(_tokens(title + " " + body))
-        hits = sum(1 for term in route.terms if term in tokens)
+        passage = page.record.facts.get("extract")
+        tokens = set(_tokens(" ".join((title, body, passage if isinstance(passage, str) else ""))))
+        folded = {clue_word(w) for w in tokens}
+        hits = sum(1 for term in route.terms if clue_word(term) in folded)
         credit = int(bool(surname) and surname in tokens)
         dated = int(bool(route.year) and str(route.year) in tokens)
         if names and not credit:
             continue
-        if hits < 1:
-            # A page that names the creator and is about a work still qualifies when
-            # it is the only page the description search returns for that creator.
-            if credit:
-                unsupported.append((title, page))
+        if not hits or (
+            hits + credit + dated < _MIN_CLUES and not (credit and route.creator_strict)
+        ):
             continue
-        if hits < _MIN_CLUES and not credit and not (dated and hits >= 2):
-            continue
-        evidence = (hits + credit + dated + min(kind, 2), hits, min(kind, 2))
+        # A later paragraph can refer to a different work. Give priority to
+        # clues in the page's own title and introduction.
+        lead = {clue_word(w) for w in _tokens(title + " " + body)}
+        lead_hits = sum(1 for term in route.terms if clue_word(term) in lead)
+        named = len(set(_tokens(title)).intersection(parts))
+        evidence = (lead_hits + credit + dated, hits, named)
         scored.append((evidence, title, page))
     if not scored:
-        if len(unsupported) == 1:
-            return unsupported[0]
         return None
     scored.sort(key=lambda entry: entry[0], reverse=True)
     top = scored[0]
@@ -864,6 +874,64 @@ async def _described_title(run: Run, route: HoldingsRoute) -> tuple[str, Pick] |
         run.note("The description fits several works equally well.", incomplete=True)
         return None
     return top[1], top[2]
+
+
+def _creator_in_lead(pick: Pick, page: Pick) -> bool:
+    """Require the reference and the catalog to agree on a credited maker."""
+    tokens = set(_tokens(str(page.record.facts.get("summary") or "")))
+    for name in _names(pick):
+        # A museum credit often ends with a nationality and life dates.
+        parts = _tokens(name.split("(", 1)[0].split(",", 1)[0])
+        if parts and len(parts[-1]) >= 3 and parts[-1] in tokens:
+            return True
+    return False
+
+
+def _title_words(title: str) -> list[str]:
+    return [w for w in _tokens(title) if w not in {"a", "an", "the", "of"}]
+
+
+def _book_record(run: Run, picks: list[Pick], route: HoldingsRoute, page: Pick) -> Pick | None:
+    """A title can have several work keys. Compare editions only within one author and year."""
+    words = _title_words(route.title or "")
+    matched = [
+        p for p in picks if _eligible(p, route, ()) and _title_words(p.record.title) == words
+    ]
+    summary = str(page.record.facts.get("summary", ""))
+    # A catalog can carry separate records under a surname and a full byline.
+    # Prefer the full primary credit that is also present in the reference.
+    credited = [
+        p
+        for p in matched
+        if _names(p)
+        and len(_tokens(_names(p)[0])) > 1
+        and f" {_norm(_names(p)[0])} " in f" {_norm(summary)} "
+    ]
+    if credited:
+        matched = credited
+    lead = _first_sentence(summary)
+    years = {int(y) for y in _YEAR_RE.findall(lead)}
+    dated = [p for p in matched if _year_values(p).intersection(years)]
+    if len(years) == 1 and dated:
+        matched = dated
+    if len(matched) < 2 or len({tuple(_names(p)[:1]) for p in matched}) != 1:
+        return _select(matched, route, ())
+    first_year = matched[0].record.facts.get("first_publish_year")
+    if type(first_year) is not int or not all(
+        p.record.facts.get("first_publish_year") == first_year for p in matched
+    ):
+        return _select(matched, route, ())
+    counts = [
+        (count, p) for p in matched if type(count := p.record.facts.get("edition_count")) is int
+    ]
+    counts.sort(key=lambda v: v[0], reverse=True)
+    if len(counts) != len(matched) or counts[0][0] == counts[1][0]:
+        return None
+    run.note(
+        "Several catalog records share a title, author and year. "
+        "The cited work groups the most editions in the search results."
+    )
+    return counts[0][1]
 
 
 async def _confirm_title(
@@ -877,7 +945,14 @@ async def _confirm_title(
     derived = route.model_copy(update={"title": title, "terms": ()})
     named = route.creator if route.creator_strict else None
     if route.collection == "book":
-        query = _book_query(title, named, route.year, ())
+        # Articles differ between catalogs. Ignore them in the search and verify
+        # the returned title and credit before selecting an edition.
+        words = _title_words(title)
+        query = (
+            f"title:({' '.join(words)})"
+            if len(words) >= 2
+            else _book_query(title, named, route.year, ())
+        )
         if not query:
             return None
         calls = [call("openlibrary", "books.search", query=query, limit=20)]
@@ -885,8 +960,12 @@ async def _confirm_title(
         museums: list[Museum] = [route.museum] if route.museum else ["artic", "clevelandart"]
         calls = _art_calls(museums, title, named, ())
     groups = await run.read_many(calls, 20, columns=_COLUMNS[route.collection])
-    picks = [pick for group in groups for pick in group]
-    selected = _select(picks, derived, ())
+    picks = [pick for group in groups for pick in group if _creator_in_lead(pick, page)]
+    selected = (
+        _book_record(run, picks, derived, page)
+        if route.collection == "book"
+        else _select(picks, derived, ())
+    )
     if selected is None:
         run.note("The publisher's own catalog did not confirm the described work.", incomplete=True)
         return None
@@ -910,6 +989,16 @@ async def collect(run: Run, route: Route) -> list[Row]:
     if any(groups) and not all(groups):
         run.note("One requested source returned no records.")
     selected = _select(picks, route, route.terms)
+    if not route.title and not route.year and route.collection in ("book", "art"):
+        # Subject headings can match other books, studies or scenes by the same
+        # artist. Only a unique titular subject can stand on the catalog alone.
+        eligible = [p for p in picks if _eligible(p, route, route.terms)]
+        if selected and (
+            len(eligible) != 1
+            or len(set(route.terms).intersection(_tokens(selected.record.title))) < 2
+            or route.collection == "book"
+        ):
+            selected = None
     if picks and not route.title and route.collection == "film":
         comparison = await _reference(run, route, picks)
         if comparison:
@@ -920,14 +1009,14 @@ async def collect(run: Run, route: Route) -> list[Row]:
             return [row]
         run.note("Could not verify the described film independently.", incomplete=True)
         return []
-    if selected is None and route.alternatives:
+    if selected is None and route.alternatives and (route.title or route.year):
         columns = _COLUMNS[route.collection]
         for substitute in route.alternatives:
             whole = await run.read_many([substitute], size, columns=columns)
             alternate = [pick for group in whole for pick in group]
             selected = _select(alternate, route, route.terms)
             if selected is not None:
-                run.note("The narrower publisher query had no match; a broader query supplied it.")
+                run.note("A broader publisher query supplied the match.")
                 break
     if selected is None and not route.title and route.collection in ("book", "art"):
         found = await _described_title(run, route)
@@ -937,10 +1026,20 @@ async def collect(run: Run, route: Route) -> list[Row]:
                 holding, page = confirmed
                 row = _row(holding, route)
                 row.fields.update({"reference_" + k: v for k, v in page.row().fields.items()})
-                run.note(
-                    "A corroborating encyclopedia record named the title; the publisher's "
-                    "own record is cited for every field."
-                )
+                if route.collection == "book" and "first_publish_year" in row.fields:
+                    summary = str(page.record.facts.get("summary", ""))
+                    years = set(_YEAR_RE.findall(_first_sentence(summary)))
+                    catalog_year = row.fields["first_publish_year"]
+                    if len(years) == 1 and str(catalog_year.value) not in years:
+                        row.conflicts["first_publish_year"] = [
+                            catalog_year,
+                            row.fields["reference_summary"],
+                        ]
+                        run.note(
+                            "The catalog's first publication year differs from the date in "
+                            "the reference lead. Check the edition before citing a date."
+                        )
+                run.note("The catalog and encyclopedia agree on the title and credited creator.")
                 return [row]
     if selected is None:
         run.note(
@@ -1079,6 +1178,7 @@ def _interpret_book(text: str, suggestion: str | None) -> Route | None:
             alternatives.append(call("openlibrary", "books.search", query=title_only, limit=20))
     return HoldingsRoute(
         collection="book",
+        monograph=bool(re.search(r"\bmonograph\b", text, re.I)),
         title=title,
         creator=creator,
         creator_strict=strict,

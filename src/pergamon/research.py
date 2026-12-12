@@ -419,6 +419,40 @@ _SOURCE_FACTS = {
 }
 
 
+def clue_word(token: str) -> str:
+    """Fold a basic plural without turning 'Paris' into 'Pari'."""
+    word = token.casefold()
+    if len(word) > 4 and not word.endswith(("is", "ss", "us")):
+        return word.removesuffix("s")
+    return word
+
+
+def _passage(text: str, query: str) -> str | None:
+    """One contiguous extract supporting terms missing from the compact lead."""
+
+    def terms(s: str) -> set[str]:
+        return {clue_word(word) for word in re.findall(r"\w{3,}", s)}
+
+    words = terms(query) - terms(text[:359])
+    if not words:
+        return None
+    best = None
+    coverage = 0
+    for match in re.finditer(r"\w+", text):
+        start = match.start()
+        if start < 359 or clue_word(match[0]) not in words:
+            continue
+        left = text.rfind(" ", start - 111, start)
+        right = text.rfind(" ", start, start + 250)
+        excerpt = text[left + 1 if left >= 0 else start : right if right > start else start + 250]
+        count = len(words.intersection(terms(excerpt)))
+        if count > coverage:
+            best, coverage = excerpt, count
+            if coverage == len(words):
+                break
+    return best
+
+
 def _compact(call: RecordCall, item: Primitive, columns: tuple[str, ...] = ()) -> Record:
     shortened: list[str] = []
 
@@ -451,6 +485,11 @@ def _compact(call: RecordCall, item: Primitive, columns: tuple[str, ...] = ()) -
                 facts[key] = clip(key, item.attributes[key])
     for key in (*_SOURCE_FACTS.get(item.provider, ()), *columns):
         if (value := item.attributes.get(key)) is not None:
+            if item.provider == "wikipedia" and key == "extract" and isinstance(value, str):
+                if passage := _passage(value, str(call.options.get("query", ""))):
+                    facts[key] = passage
+                    shortened.append(key)
+                continue
             facts[key] = clip(key, value)
     return Record(
         id=item.id,

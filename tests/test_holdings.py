@@ -303,3 +303,119 @@ def test_artist_position_alone_never_establishes_a_title():
     )
     wrong = Pick(0, _record("art:a", "Flower", authors=["James Hall"]))
     assert _select([wrong], route, ("figure", "water", "boat")) is None
+
+
+def test_owner_clause_does_not_displace_a_makers_credit():
+    route = _route(
+        "James Hall's 1871 canvas of a garden with sunflowers is held by an Ohio art museum. "
+        "What is the accession number in the collection?"
+    )
+    assert route.creator == "James Hall" and route.creator_strict and route.year == 1871
+    wrong = Pick(0, _record("art:b", "Sunflowers", authors=["E. Hill"], published_at="1871"))
+    assert _select([wrong], route, route.terms) is None
+
+
+def test_one_subject_word_and_the_correct_artist_do_not_identify_a_picture():
+    route = HoldingsRoute(
+        collection="art",
+        creator="Harper",
+        calls=[call("artic", "artworks.search", query="Harper night harbour")],
+    )
+    weak = Pick(0, _record("art:a", "Night Music", authors=["Ellen Harper"]))
+    assert _select([weak], route, ("night", "harbour")) is None
+
+
+def test_a_relevant_passage_is_verbatim_and_requires_the_extra_column():
+    from pergamon.mappers_web import wikipedia_pages
+    from pergamon.research import _compact
+
+    text = "The article concerns a sculpture. " * 17 + "The bronze depicts a sparrow in flight."
+    query = call("wikipedia", "pages.search", query="bronze sparrows")
+    page = {"pageid": 12, "title": "Taking Flight", "extract": text}
+    item = wikipedia_pages("wikipedia", "pages.search", {"pages": [page]}, {})[0]
+    plain = _compact(query, item)
+    report = _compact(query, item, ("extract",))
+    assert "extract" not in plain.facts
+    assert plain.facts["summary"] == report.facts["summary"]
+    assert report.facts["extract"] in text and "sparrow" in report.facts["extract"]
+    assert "extract" in report.shortened
+
+
+def test_catalog_edition_counts_resolve_only_a_clear_leader():
+    from pergamon.intents.holdings import _book_record
+
+    class Notes:
+        def note(self, message: str) -> None:
+            assert "editions" in message
+
+    page = Pick(0, _record("reference", "Flight", summary="Flight is a 1933 book by Clara Fox."))
+    first = Pick(
+        1,
+        _record(
+            "book:1", "Flight", authors=["Clara Fox"], first_publish_year=1933, edition_count=5
+        ),
+    )
+    second = Pick(
+        1,
+        _record(
+            "book:2", "Flight", authors=["Clara Fox"], first_publish_year=1933, edition_count=2
+        ),
+    )
+    query = HoldingsRoute(
+        collection="book",
+        title="Flight",
+        calls=[call("openlibrary", "books.search", query="Flight")],
+    )
+    assert _book_record(Notes(), [second, first], query, page) == first
+    second.record.facts["edition_count"] = 5
+    assert _book_record(Notes(), [first, second], query, page) is None
+
+
+async def test_monograph_keeps_discrepancy_between_reference_and_catalog():
+    reference = Pick(
+        1,
+        _record(
+            "wiki:1",
+            "Port Life",
+            summary="Port Life is a 1940 book about ships and oceans by Ellen Kerr.",
+        ),
+    )
+    anthology = Pick(
+        1,
+        _record(
+            "wiki:2",
+            "Ships and Oceans",
+            summary="Ships and Oceans is a 1968 anthology of essays about ships, oceans and ports.",
+        ),
+    )
+    catalog = Pick(
+        2, _record("book:1", "Port Life", authors=["Ellen Kerr"], first_publish_year=1938)
+    )
+
+    class Search:
+        remaining = 3
+        searches = 0
+
+        async def read_many(self, calls, size, **kwargs):
+            self.searches += 1
+            if self.searches == 1:
+                return [[]]
+            assert calls[0].options["query"] == "title:(port life)"
+            return [[catalog]]
+
+        async def read(self, item, size, **kwargs):
+            return [anthology, reference]
+
+        def note(self, *args, **kwargs):
+            pass
+
+    query = HoldingsRoute(
+        collection="book",
+        monograph=True,
+        creator="Ellen Kerr",
+        terms=("ships", "oceans"),
+        calls=[call("openlibrary", "books.search", query="ships oceans")],
+    )
+    (row,) = await collect(Search(), query)
+    assert row.key == "book:1"
+    assert [cell.record_id for cell in row.conflicts["first_publish_year"]] == ["book:1", "wiki:1"]

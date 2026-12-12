@@ -29,13 +29,14 @@ class License(BaseModel):
 
 def reference(day: date) -> tuple[list[License], str]:
     # Independent full-history view and numeric activity code. Avoid a name search.
-    params = {
+    limit = 5000
+    params: dict[str, str | int] = {
         "$select": "account_number,license_id,legal_name,business_activity_id",
         "$where": "city='CHICAGO' AND state='IL' AND license_status='AAI' "
         "AND business_activity_id like '%902%' "
         f"AND license_start_date <= '{day.isoformat()}T00:00:00.000' "
         f"AND expiration_date >= '{day.isoformat()}T00:00:00.000'",
-        "$limit": 5000,
+        "$limit": limit,
         "$order": "license_id",
     }
     result = httpx.get(
@@ -45,7 +46,7 @@ def reference(day: date) -> tuple[list[License], str]:
         timeout=60,
     ).raise_for_status()
     rows = [License.model_validate(v) for v in result.json()]
-    if not rows or len(rows) >= params["$limit"]:
+    if not rows or len(rows) >= limit:
         raise ValueError("Empty or truncated reference set")
     return [
         row for row in rows if "902" in {v.strip() for v in row.business_activity_id.split("|")}
@@ -97,7 +98,7 @@ def check(payload: dict[str, JsonValue], expected: list[License]) -> dict[str, J
     return {
         "operators": len(actual),
         "licenses": len(expected),
-        "asserted": linked,
+        "asserted": dict[str, JsonValue](linked),
         "unresolved": {k: len(actual) - v for k, v in linked.items()},
         "account_set_sha256": hashlib.sha256("\n".join(sorted(actual)).encode()).hexdigest(),
         "status": answer.status,

@@ -1,0 +1,530 @@
+{
+  "question": "Find active commercial HVAC contractors in Chicago, identify the legal operators, determine which have received government contracts, check which are hiring, and deliver a deduplicated dataset with supporting evidence.",
+  "scope": "City of Chicago licenses in term on 2026-12-12, Heating, Ventilation and Air Conditioning Services - Commercial (902), Chicago, IL addresses only. One row per City account number.",
+  "calls": 30,
+  "reference": {
+    "operators": 50,
+    "licenses": 50,
+    "asserted": {
+      "government_contract": 2,
+      "hiring": 3
+    },
+    "unresolved": {
+      "government_contract": 48,
+      "hiring": 47
+    },
+    "account_set_sha256": "5d8eeacd5281f17771f38fbfa337f67db34ca63c7591dda4939107bdfdbaedf4",
+    "status": "partial",
+    "reference": "https://data.cityofchicago.org/resource/r5kz-chrr.json?%24select=account_number%2Clicense_id%2Clegal_name%2Cbusiness_activity_id&%24where=city%3D%27CHICAGO%27+AND+state%3D%27IL%27+AND+license_status%3D%27AAI%27+AND+business_activity_id+like+%27%25902%25%27+AND+license_start_date+%3C%3D+%272026-12-12T00%3A00%3A00.000%27+AND+expiration_date+%3E%3D+%272026-12-12T00%3A00%3A00.000%27&%24limit=5000&%24order=license_id"
+  },
+  "employers_checked": 4,
+  "federal_checked": 44,
+  "examples": [
+    {
+      "kind": "government_contract",
+      "fields": {
+        "account_number": {
+          "value": "21757",
+          "source": 0,
+          "record_id": "socrata:3101004",
+          "path": "facts.account_number",
+          "confidence": "direct"
+        },
+        "license_id": {
+          "value": "3101004",
+          "source": 0,
+          "record_id": "socrata:3101004",
+          "path": "facts.license_id",
+          "confidence": "direct"
+        },
+        "legal_name": {
+          "value": "ANCHOR MECHANICAL, INC.",
+          "source": 0,
+          "record_id": "socrata:3101004",
+          "path": "facts.legal_name",
+          "confidence": "direct"
+        },
+        "contract_vendor_name": {
+          "value": "ANCHOR MECHANICAL, INC",
+          "source": 1,
+          "record_id": "socrata:row-24gq.5bm9_e9vu",
+          "path": "facts.vendor_name",
+          "confidence": "direct"
+        },
+        "government_contract": {
+          "value": "40897",
+          "source": 1,
+          "record_id": "socrata:row-24gq.5bm9_e9vu",
+          "path": "facts.purchase_order_contract_number",
+          "confidence": "corroborated"
+        },
+        "approval_date": {
+          "value": "2026-02-06T00:00:00.000",
+          "source": 1,
+          "record_id": "socrata:row-24gq.5bm9_e9vu",
+          "path": "facts.approval_date",
+          "confidence": "direct"
+        }
+      },
+      "match_basis": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "kind": "hiring_notice",
+      "fields": {
+        "account_number": {
+          "value": "28757",
+          "source": 0,
+          "record_id": "socrata:2994333",
+          "path": "facts.account_number",
+          "confidence": "direct"
+        },
+        "license_id": {
+          "value": "2994333",
+          "source": 0,
+          "record_id": "socrata:2994333",
+          "path": "facts.license_id",
+          "confidence": "direct"
+        },
+        "legal_name": {
+          "value": "RALPH'S HEATING SERVICE, INC.",
+          "source": 0,
+          "record_id": "socrata:2994333",
+          "path": "facts.legal_name",
+          "confidence": "direct"
+        },
+        "employer_organization": {
+          "value": "Ralph's Heating Service, Inc.",
+          "source": 2,
+          "record_id": "employer-pages:notice:ralphs-heating",
+          "path": "facts.organization",
+          "confidence": "direct"
+        },
+        "employer_office_url": {
+          "value": "https://www.ralphsheating.net/contact.php",
+          "source": 2,
+          "record_id": "employer-pages:notice:ralphs-heating",
+          "path": "facts.office_url",
+          "confidence": "direct"
+        },
+        "registered_trade_name": {
+          "value": "RALPH'S HEATING & AIR CONDITIONING",
+          "source": 0,
+          "record_id": "socrata:2994333",
+          "path": "facts.doing_business_as_name",
+          "confidence": "direct"
+        },
+        "hiring_notice": {
+          "value": "Ralph's Heating and Air Conditioning is not currently hiring at this time.",
+          "source": 2,
+          "record_id": "employer-pages:notice:ralphs-heating",
+          "path": "facts.content",
+          "confidence": "direct"
+        },
+        "notice_url": {
+          "value": "https://www.ralphsheating.net/about/employment.php",
+          "source": 2,
+          "record_id": "employer-pages:notice:ralphs-heating",
+          "path": "url",
+          "confidence": "direct"
+        }
+      },
+      "match_basis": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "kind": "government_contract",
+      "fields": {
+        "account_number": {
+          "value": "328677",
+          "source": 3,
+          "record_id": "socrata:3092910",
+          "path": "facts.account_number",
+          "confidence": "direct"
+        },
+        "license_id": {
+          "value": "3092910",
+          "source": 3,
+          "record_id": "socrata:3092910",
+          "path": "facts.license_id",
+          "confidence": "direct"
+        },
+        "legal_name": {
+          "value": "COMMERCIAL HEATING & AIR CONDITIONING LLC",
+          "source": 3,
+          "record_id": "socrata:3092910",
+          "path": "facts.legal_name",
+          "confidence": "direct"
+        },
+        "federal_recipient_name": {
+          "value": "COMMERCIAL HEATING & AIR CONDITIONING LLC",
+          "source": 4,
+          "record_id": "usaspending:36C25221P0708",
+          "path": "facts.recipient_name",
+          "confidence": "direct"
+        },
+        "federal_award_start": {
+          "value": "2021-03-25T00:00:00Z",
+          "source": 4,
+          "record_id": "usaspending:36C25221P0708",
+          "path": "facts.start_date",
+          "confidence": "direct"
+        },
+        "federal_award_url": {
+          "value": "https://www.usaspending.gov/award/CONT_AWD_36C25221P0708_3600_-NONE-_-NONE-",
+          "source": 4,
+          "record_id": "usaspending:36C25221P0708",
+          "path": "url",
+          "confidence": "direct"
+        },
+        "federal_awarding_agency": {
+          "value": "Department of Veterans Affairs",
+          "source": 4,
+          "record_id": "usaspending:36C25221P0708",
+          "path": "facts.awarding_agency",
+          "confidence": "direct"
+        },
+        "federal_award_amount": {
+          "value": 94562.0,
+          "source": 4,
+          "record_id": "usaspending:36C25221P0708",
+          "path": "facts.amount",
+          "confidence": "direct"
+        },
+        "federal_award_currency": {
+          "value": "USD",
+          "source": 4,
+          "record_id": "usaspending:36C25221P0708",
+          "path": "facts.currency",
+          "confidence": "direct"
+        },
+        "government_contract": {
+          "value": "36C25221P0708",
+          "source": 4,
+          "record_id": "usaspending:36C25221P0708",
+          "path": "identifiers.award_id",
+          "confidence": "corroborated"
+        }
+      },
+      "match_basis": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "kind": "hiring",
+      "fields": {
+        "account_number": {
+          "value": "341773",
+          "source": 3,
+          "record_id": "socrata:3088326",
+          "path": "facts.account_number",
+          "confidence": "direct"
+        },
+        "license_id": {
+          "value": "3088326",
+          "source": 3,
+          "record_id": "socrata:3088326",
+          "path": "facts.license_id",
+          "confidence": "direct"
+        },
+        "legal_name": {
+          "value": "D'S AIR & HEATING INC.",
+          "source": 3,
+          "record_id": "socrata:3088326",
+          "path": "facts.legal_name",
+          "confidence": "direct"
+        },
+        "employer_organization": {
+          "value": "D's Air & Heating, Inc.",
+          "source": 5,
+          "record_id": "employer-pages:88328b4209a622deecfd7c67",
+          "path": "facts.organization",
+          "confidence": "direct"
+        },
+        "hiring": {
+          "value": "HVAC Service Technician",
+          "source": 5,
+          "record_id": "employer-pages:88328b4209a622deecfd7c67",
+          "path": "title",
+          "confidence": "corroborated"
+        },
+        "posting_url": {
+          "value": "https://dsairhvac.com/careers",
+          "source": 5,
+          "record_id": "employer-pages:88328b4209a622deecfd7c67",
+          "path": "url",
+          "confidence": "direct"
+        },
+        "hiring_2": {
+          "value": "HVAC Installer",
+          "source": 5,
+          "record_id": "employer-pages:46ff13a0cd32e453bba1b831",
+          "path": "title",
+          "confidence": "corroborated"
+        },
+        "posting_url_2": {
+          "value": "https://dsairhvac.com/careers",
+          "source": 5,
+          "record_id": "employer-pages:46ff13a0cd32e453bba1b831",
+          "path": "url",
+          "confidence": "direct"
+        },
+        "hiring_3": {
+          "value": "Office / Customer Service",
+          "source": 5,
+          "record_id": "employer-pages:aa4be57f6cef1692add6936b",
+          "path": "title",
+          "confidence": "corroborated"
+        },
+        "posting_url_3": {
+          "value": "https://dsairhvac.com/careers",
+          "source": 5,
+          "record_id": "employer-pages:aa4be57f6cef1692add6936b",
+          "path": "url",
+          "confidence": "direct"
+        }
+      },
+      "match_basis": "The employer's legal name and street address match a second in-term license for the same City account. The listings identify the operator. Work location is unverified."
+    },
+    {
+      "kind": "hiring",
+      "fields": {
+        "account_number": {
+          "value": "366569",
+          "source": 3,
+          "record_id": "socrata:3043667",
+          "path": "facts.account_number",
+          "confidence": "direct"
+        },
+        "license_id": {
+          "value": "3043667",
+          "source": 3,
+          "record_id": "socrata:3043667",
+          "path": "facts.license_id",
+          "confidence": "direct"
+        },
+        "legal_name": {
+          "value": "Mr. Duct Inc",
+          "source": 3,
+          "record_id": "socrata:3043667",
+          "path": "facts.legal_name",
+          "confidence": "direct"
+        },
+        "employer_organization": {
+          "value": "Mr. Duct Heating & Air Conditioning",
+          "source": 6,
+          "record_id": "employer-pages:9fccdbd9bdb51ce3a39911f6",
+          "path": "facts.organization",
+          "confidence": "direct"
+        },
+        "employer_office_url": {
+          "value": "https://www.mrductcleaning.com/service-areas",
+          "source": 6,
+          "record_id": "employer-pages:9fccdbd9bdb51ce3a39911f6",
+          "path": "facts.office_url",
+          "confidence": "direct"
+        },
+        "registered_trade_name": {
+          "value": "Mr. Duct Heating & Air Conditioning",
+          "source": 3,
+          "record_id": "socrata:3043667",
+          "path": "facts.doing_business_as_name",
+          "confidence": "direct"
+        },
+        "hiring": {
+          "value": "Office Administrator - Client Account Manager",
+          "source": 6,
+          "record_id": "employer-pages:9fccdbd9bdb51ce3a39911f6",
+          "path": "title",
+          "confidence": "corroborated"
+        },
+        "posting_url": {
+          "value": "https://www.mrductcleaning.com/contact/employment-opportunities",
+          "source": 6,
+          "record_id": "employer-pages:9fccdbd9bdb51ce3a39911f6",
+          "path": "url",
+          "confidence": "direct"
+        },
+        "hiring_2": {
+          "value": "Entry Level Field Technician",
+          "source": 6,
+          "record_id": "employer-pages:9140ea76c2a1057470337d49",
+          "path": "title",
+          "confidence": "corroborated"
+        },
+        "posting_url_2": {
+          "value": "https://www.mrductcleaning.com/contact/employment-opportunities",
+          "source": 6,
+          "record_id": "employer-pages:9140ea76c2a1057470337d49",
+          "path": "url",
+          "confidence": "direct"
+        }
+      },
+      "match_basis": "Both employer pages identify the registered trading name. The office directory matches the licensed street and ZIP. The listing does not specify the job site."
+    },
+    {
+      "kind": "hiring",
+      "fields": {
+        "account_number": {
+          "value": "383572",
+          "source": 3,
+          "record_id": "socrata:3033908",
+          "path": "facts.account_number",
+          "confidence": "direct"
+        },
+        "license_id": {
+          "value": "3033908",
+          "source": 3,
+          "record_id": "socrata:3033908",
+          "path": "facts.license_id",
+          "confidence": "direct"
+        },
+        "legal_name": {
+          "value": "My Guy HVAC, INC.",
+          "source": 3,
+          "record_id": "socrata:3033908",
+          "path": "facts.legal_name",
+          "confidence": "direct"
+        },
+        "employer_organization": {
+          "value": "My Guy HVAC, Inc.",
+          "source": 7,
+          "record_id": "employer-pages:962aa9d9e7732cdf1bc819ed",
+          "path": "facts.organization",
+          "confidence": "direct"
+        },
+        "hiring": {
+          "value": "Lead Technician",
+          "source": 7,
+          "record_id": "employer-pages:962aa9d9e7732cdf1bc819ed",
+          "path": "title",
+          "confidence": "corroborated"
+        },
+        "posting_url": {
+          "value": "https://www.myguyhvac.com/employment/application/?p=Lead+Technician",
+          "source": 7,
+          "record_id": "employer-pages:962aa9d9e7732cdf1bc819ed",
+          "path": "url",
+          "confidence": "direct"
+        },
+        "hiring_2": {
+          "value": "Service Technician",
+          "source": 7,
+          "record_id": "employer-pages:e33bd720b389f8140d2fd137",
+          "path": "title",
+          "confidence": "corroborated"
+        },
+        "posting_url_2": {
+          "value": "https://www.myguyhvac.com/employment/application/?p=Service+Technician",
+          "source": 7,
+          "record_id": "employer-pages:e33bd720b389f8140d2fd137",
+          "path": "url",
+          "confidence": "direct"
+        },
+        "hiring_3": {
+          "value": "HVAC Apprentice",
+          "source": 7,
+          "record_id": "employer-pages:86b75836721f8df87761e869",
+          "path": "title",
+          "confidence": "corroborated"
+        },
+        "posting_url_3": {
+          "value": "https://www.myguyhvac.com/employment/application/?p=HVAC+Apprentice",
+          "source": 7,
+          "record_id": "employer-pages:86b75836721f8df87761e869",
+          "path": "url",
+          "confidence": "direct"
+        }
+      },
+      "match_basis": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    }
+  ],
+  "sources": [
+    {
+      "source_urls": [
+        "https://data.cityofchicago.org/resource/uupf-x98q.json?%24limit=20&%24offset=0&%24select=license_id+as+id%2Caccount_number%2Csite_number%2Clicense_id%2Clicense_number%2Clegal_name%2Cdoing_business_as_name%2Caddress%2Ccity%2Cstate%2Czip_code%2Clicense_description%2Cbusiness_activity%2Cbusiness_activity_id%2Clicense_status%2Clicense_start_date%2Cexpiration_date&%24where=license_status%3D%27AAI%27+AND+upper%28business_activity%29+like+%27%25HEATING%2C+VENTILATION+AND+AIR+CONDITIONING+SERVICES+-+COMMERCIAL%25%27+AND+license_start_date+%3C%3D+%272026-12-12T00%3A00%3A00.000%27+AND+expiration_date+%3E%3D+%272026-12-12T00%3A00%3A00.000%27+AND+city%3D%27CHICAGO%27+AND+state%3D%27IL%27&%24order=account_number%2Csite_number%2Clicense_id"
+      ],
+      "fetched_at": "2026-12-12T22:34:33.853928Z",
+      "upstream_status": 200,
+      "license": "Dataset-specific licenses; Socrata API terms apply",
+      "attribution": "Socrata site: chicago",
+      "cache_hit": false,
+      "parser_version": "1"
+    },
+    {
+      "source_urls": [
+        "https://data.cityofchicago.org/resource/rsxa-ify5.json?%24limit=20&%24offset=0&%24select=%3Aid+as+id%2Cvendor_id%2Cvendor_name%2Caddress_1%2Ccity%2Cstate%2Czip%2Cpurchase_order_contract_number%2Capproval_date%2Ccontract_type&%24where=vendor_id%3D%2795091968X%27+AND+approval_date+IS+NOT+NULL&%24order=approval_date+DESC%2Cpurchase_order_contract_number"
+      ],
+      "fetched_at": "2026-12-12T22:34:36.584435Z",
+      "upstream_status": 200,
+      "license": "Dataset-specific licenses; Socrata API terms apply",
+      "attribution": "Socrata site: chicago",
+      "cache_hit": false,
+      "parser_version": "1"
+    },
+    {
+      "source_urls": [
+        "https://www.ralphsheating.net/about/employment.php",
+        "https://www.ralphsheating.net/contact.php"
+      ],
+      "fetched_at": "2026-12-12T22:34:37.571690Z",
+      "upstream_status": 200,
+      "license": "Employer website terms. Link to the original posting.",
+      "attribution": "Ralph's Heating Service, Inc.",
+      "cache_hit": false,
+      "parser_version": "1"
+    },
+    {
+      "source_urls": [
+        "https://data.cityofchicago.org/resource/uupf-x98q.json?%24limit=20&%24offset=20&%24select=license_id+as+id%2Caccount_number%2Csite_number%2Clicense_id%2Clicense_number%2Clegal_name%2Cdoing_business_as_name%2Caddress%2Ccity%2Cstate%2Czip_code%2Clicense_description%2Cbusiness_activity%2Cbusiness_activity_id%2Clicense_status%2Clicense_start_date%2Cexpiration_date&%24where=license_status%3D%27AAI%27+AND+upper%28business_activity%29+like+%27%25HEATING%2C+VENTILATION+AND+AIR+CONDITIONING+SERVICES+-+COMMERCIAL%25%27+AND+license_start_date+%3C%3D+%272026-12-12T00%3A00%3A00.000%27+AND+expiration_date+%3E%3D+%272026-12-12T00%3A00%3A00.000%27+AND+city%3D%27CHICAGO%27+AND+state%3D%27IL%27&%24order=account_number%2Csite_number%2Clicense_id"
+      ],
+      "fetched_at": "2026-12-12T22:34:34.162835Z",
+      "upstream_status": 200,
+      "license": "Dataset-specific licenses; Socrata API terms apply",
+      "attribution": "Socrata site: chicago",
+      "cache_hit": false,
+      "parser_version": "1"
+    },
+    {
+      "source_urls": [
+        "https://api.usaspending.gov/api/v2/awards/CONT_AWD_36C25221P0708_3600_-NONE-_-NONE-/"
+      ],
+      "fetched_at": "2026-12-12T22:34:40.359803Z",
+      "upstream_status": 200,
+      "license": "U.S. Government public data; USAspending terms apply",
+      "attribution": "USAspending.gov / U.S. Department of the Treasury",
+      "cache_hit": false,
+      "parser_version": "1"
+    },
+    {
+      "source_urls": [
+        "https://dsairhvac.com/careers"
+      ],
+      "fetched_at": "2026-12-12T22:34:38.099628Z",
+      "upstream_status": 200,
+      "license": "Employer website terms. Link to the original posting.",
+      "attribution": "D's Air & Heating, Inc.",
+      "cache_hit": false,
+      "parser_version": "1"
+    },
+    {
+      "source_urls": [
+        "https://www.mrductcleaning.com/contact/employment-opportunities",
+        "https://www.mrductcleaning.com/service-areas"
+      ],
+      "fetched_at": "2026-12-12T22:34:39.335838Z",
+      "upstream_status": 200,
+      "license": "Employer website terms. Link to the original posting.",
+      "attribution": "Mr. Duct Heating & Air Conditioning",
+      "cache_hit": false,
+      "parser_version": "1"
+    },
+    {
+      "source_urls": [
+        "https://www.myguyhvac.com/employment/"
+      ],
+      "fetched_at": "2026-12-12T22:34:39.653656Z",
+      "upstream_status": 200,
+      "license": "Employer website terms. Link to the original posting.",
+      "attribution": "My Guy HVAC, Inc.",
+      "cache_hit": false,
+      "parser_version": "1"
+    }
+  ]
+}

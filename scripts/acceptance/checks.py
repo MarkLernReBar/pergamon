@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import math
 from collections import Counter
-from itertools import chain
 from pathlib import Path
 from typing import Literal
 from urllib.parse import urlsplit
@@ -121,7 +120,8 @@ def load_suite(path: Path) -> tuple[list[Case], list[Control], list[Pair]]:
     prompts = [*cases, *controls]
     if len(set(q.question.casefold().strip() for q in prompts)) != len(prompts):
         raise ValueError("Repeated question")
-    if len(set(q.id for q in chain(prompts, pairs))) != len(prompts) + len(pairs):
+    entries: list[Prompt | Pair] = [*prompts, *pairs]
+    if len({q.id for q in entries}) != len(entries):
         raise ValueError("Duplicate case ID")
     if sorted(Counter(q.domain for q in cases).values()) != [10] * 10:
         raise ValueError("Need 100 cases across ten domains")

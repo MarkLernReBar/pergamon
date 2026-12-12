@@ -134,8 +134,7 @@ def test_a_single_currency_still_returns_all_of_its_quotes():
         ),
         # The country named only as the unit of account is not a trade party.
         (
-            "What was the reported US dollar value of US exports of machinery to "
-            "Canada in 2022?",
+            "What was the reported US dollar value of US exports of machinery to Canada in 2022?",
             842,
             124,
             "X",
@@ -172,3 +171,18 @@ def test_a_reported_trade_figure_keeps_the_reporter_and_flow_it_names(
     question, reporter, partner, flow
 ):
     assert trade(interpret(question)) == (reporter, partner, flow)
+
+
+@pytest.mark.parametrize(
+    "window",
+    [
+        "between January 2 and January 8, 2024",
+        "from January 2, 2024 to January 8, 2024",
+        "between 2024-01-02 and 2024-01-08",
+    ],
+)
+def test_date_range_does_not_erase_currency_direction(window):
+    route = interpret(f"Show USD to EUR reference rates {window}.")
+    options = one(route, "rates.range")
+    assert options["base"] == "USD" and options["symbols"] == ["EUR"]
+    assert options["start_date"] == "2024-01-02" and options["end_date"] == "2024-01-08"

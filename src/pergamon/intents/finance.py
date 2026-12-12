@@ -369,6 +369,8 @@ def _single_date(text: str) -> _Period | None:
 
 
 def _period(text: str) -> _Period | None:
+    # Preserve a year written after the comma in a date range.
+    text = re.sub(r"(?<=\d),\s+(?=\d{4}\b)", " ", text)
     if match := re.search(r"\b(19\d{2}|20\d{2})\s*[-–—]\s*(19\d{2}|20\d{2})\b", text):
         first_year, last_year = sorted((int(match[1]), int(match[2])))
         return _Period(date(first_year, 1, 1), date(last_year, 12, 31), "range")
@@ -1435,11 +1437,7 @@ _PER_PAIR = re.compile(
     re.I,
 )
 # Neither currency is described as the one converted, so the order is not a meaning.
-_SYMMETRIC = re.compile(
-    r"\bbetween\b[^?.;]{0,80}?\band\b|\b(?:vs\.?|versus)\b|"
-    r"\bcompared\s+(?:to|with)\b",
-    re.I,
-)
+_SYMMETRIC = re.compile(r"\b(?:vs|versus|compared\s+(?:to|with))\b", re.I)
 _AMOUNT_BEFORE = re.compile(r"\d[\d,]*(?:\.\d+)?\s*[$€£¥]?\s*$")
 
 
@@ -1512,6 +1510,8 @@ def _fx(question: str) -> Route | None:
             if re.search(r"exchange rate|currency conversion|forex", lowered):
                 return Route(clarify="Which currency pair?")
             return None
+        if len(mentions) == 1 and re.search(r"\bconvert\b", lowered):
+            return Route(clarify="Which two currencies and reference date should I use?")
         if len(mentions) < 2 and not _FX_CUE.search(lowered):
             return None
         # "What were those exports worth, in US dollars?" reports a trade value
@@ -1551,10 +1551,16 @@ def _fx(question: str) -> Route | None:
             and converted is None
             and not _amount_before(question, first)
             and not _amount_before(question, second)
-            and _SYMMETRIC.search(question)
+            and (
+                _SYMMETRIC.search(lowered[first[1] : second[0]])
+                or (
+                    re.search(r"\bbetween\s+(?:the\s+)?$", lowered[: first[0]])
+                    and re.search(r"\band\b", lowered[first[1] : second[0]])
+                )
+            )
         ):
             return Route(
-                clarify=f"Which direction: how many {quote} per {base}, "
+                clarify=f"Should I return {quote} per {base}, "
                 f"or how many {base} per {quote}?"
             )
     if base is None:

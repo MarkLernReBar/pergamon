@@ -111,8 +111,6 @@ def boundary(text: str) -> Route | None:
             clarify="Which filing jurisdiction and issuer identifier? For US public "
             "companies, supply the ticker or CIK."
         )
-    if re.search(r"\bconvert\b", text, re.I) and len(finance._currency_mentions(text)) == 1:
-        return Route(clarify="Which two currencies and reference date should I use?")
     if re.search(
         r"\b(?:savings?|deposit|mortgage|loan|money market)\b.{0,22}\b(?:rates?|apy|apr)\b",
         text,

@@ -99,7 +99,8 @@
         ],
         "results": [
           "uk-findthatcharity/organizations.get",
-          "uk-findthatcharity/organizations.search"
+          "uk-findthatcharity/organizations.search",
+          "opencharities/organizations.search"
         ],
         "rank": 1,
         "correct": true
@@ -2089,7 +2090,7 @@
         "results": [
           "fr-recherche-entreprises/companies.search",
           "fr-recherche-entreprises/companies.get",
-          "brreg-enhetsregisteret/companies.search"
+          "business-licenses/businesses.search"
         ],
         "rank": 1,
         "correct": true

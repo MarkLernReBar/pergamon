@@ -1261,6 +1261,14 @@ def _named_route(text: str) -> Route | None:
         return Route(clarify="Provide the 14-digit CNPJ (digits only).")
     if region in _LOCAL:
         return _local(region, name, limit, unique)
+    if not region and re.search(
+        r"\bregistration\b|^(?:is|was)\b.*\bregistered\b(?!\s+(?:office|address|name))",
+        text, re.I,
+    ):
+        return Route(
+            clarify="Which jurisdiction or registry should I check? A legal name alone "
+            "does not identify a domestic registration."
+        )
     if company or _LEGAL_TASK.search(text) or registry_search or country_action:
         return _gleif_search(name, limit, unique)
     return None

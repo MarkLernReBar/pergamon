@@ -426,3 +426,17 @@ def test_generated_calls_bind_to_the_real_registry(registry) -> None:
     ]
     for question in questions:
         assert_valid(registry, route_for(question))
+
+
+def test_registration_needs_a_jurisdiction_even_when_the_name_is_clear() -> None:
+    for question in (
+        "Is Bell Holdings registered?",
+        "Find the registration number of Summit Systems Inc.",
+        "Look up the registration details for Bell Holdings.",
+    ):
+        route = route_for(question)
+        assert route.clarify and "jurisdiction" in route.clarify and not route.calls
+    _, local = one_call("Look up the registration details for Bell Holdings in France.")
+    assert local.provider == "fr-recherche-entreprises"
+    _, global_search = one_call("Find the LEI for Bell Holdings.")
+    assert global_search.provider == "gleif"

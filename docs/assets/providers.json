@@ -12215,6 +12215,17 @@
         "example": {
           "employer": "my-guy-hvac"
         }
+      },
+      {
+        "id": "hiring.notice",
+        "summary": "Read a published hiring statement and confirm the employer's office.",
+        "required": [
+          "site"
+        ],
+        "optional": [],
+        "example": {
+          "site": "ralphs-heating"
+        }
       }
     ]
   },

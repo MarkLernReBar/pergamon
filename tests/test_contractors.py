@@ -311,3 +311,73 @@ def test_trade_name_links_require_the_registered_name_and_a_published_office(set
         assert row["fields"]["employer_office_url"]["value"].endswith("/service-areas")
         assert len(report["sources"][-1]["provenance"]["source_urls"]) == 2
         assert "hiring_2" not in row["fields"]
+
+
+@pytest.mark.parametrize(
+    "change", ["office", "operator", "trade", "stale", "form", "changed", None]
+)
+def test_employer_statement_needs_the_office_and_registered_alias_but_is_never_a_job(
+    settings, change
+):
+    settings.enable_ask = True
+    name = "Ralph's Heating Service, Inc."
+    trade = "Ralph's Heating & Air Conditioning"
+    license_row = _license("804", "1", name, "2714 E 79TH ST FIRST")
+    license_row.update(
+        zip_code="60649", doing_business_as_name=trade if change != "trade" else "Other"
+    )
+    qualifier = "" if change == "changed" else "not "
+    statement = f"Ralph's Heating and Air Conditioning is {qualifier}currently hiring."
+
+    def fetch(request):
+        assert request.method == "GET"
+        if request.url.host == "data.cityofchicago.org":
+            if "count(" in request.url.params["$select"]:
+                return httpx.Response(200, json=[{"licenses": "1", "operators": "1"}])
+            return httpx.Response(200, json=[license_row])
+        assert request.url.host == "www.ralphsheating.net"
+        if request.url.path == "/contact.php":
+            label = name if change != "operator" else "Ralph's Heating Service LLC"
+            address = "2711" if change == "office" else "2714"
+            page = (
+                f"<h1>Contact {label} <small>DBA {trade}</small></h1>"
+                f"<p>{address} East 79th Street<br>Chicago, IL 60649</p>"
+            )
+        else:
+            assert request.url.path == "/about/employment.php"
+            p = f"<p>{statement} Welcome.</p>"
+            if change == "stale":
+                p = "<p>Contact us.</p>"
+            if change == "form":
+                p = f"<form>{p}</form>"
+            page = f"<h1>Employment</h1>{p}<script><p>{statement}</p></script>"
+        return httpx.Response(200, text=page)
+
+    with TestClient(
+        create_app(settings, http_transport=httpx.MockTransport(fetch), resolve_dns=False)
+    ) as api:
+        report = (
+            api.post(
+                "/v1/ask",
+                json={"question": "Which commercial HVAC contractors in Chicago are hiring?"},
+            )
+            .raise_for_status()
+            .json()
+        )
+    (row,) = report["rows"]
+    check = report["coverage"]["investigations"]["hiring"]
+    assert "hiring" not in row["fields"] and "hiring" in row["gaps"]
+    assert check["verified"] == 0
+    if change in (None, "changed"):
+        assert check["checked"] == 1
+        assert row["links"]["hiring_notice"]["status"] == "match"
+        assert row["fields"]["hiring_notice"]["value"] == statement
+        source = report["sources"][row["fields"]["hiring_notice"]["source"]]
+        assert source["records"][0]["kind"] == "document"
+        assert source["provenance"]["source_urls"] == [
+            row["fields"]["notice_url"]["value"],
+            row["fields"]["employer_office_url"]["value"],
+        ]
+    else:
+        assert check["checked"] == 0 and check["unchecked_keys"] == [row["key"]]
+        assert "hiring_notice" not in row["fields"]

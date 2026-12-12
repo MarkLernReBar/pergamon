@@ -13,7 +13,7 @@ from pydantic import BaseModel, Field, JsonValue, ValidationError
 from pergamon.contracts import AdapterResult, CapabilityDescriptor, ProviderDescriptor
 from pergamon.errors import UpstreamError
 from pergamon.http import HttpGateway, ensure_success
-from pergamon.primitives import JobPosting, Primitive
+from pergamon.primitives import Document, JobPosting, Primitive
 from pergamon.providers.base import SourceAdapter
 
 
@@ -61,6 +61,29 @@ SITES = {
         trade_name=True,
     ),
 }
+
+
+class NoticeSite(CareerSite):
+    trading_name: str
+    office_path: str
+
+
+NOTICES = {
+    "ralphs-heating": NoticeSite(
+        name="Ralph's Heating Service, Inc.",
+        trading_name="Ralph's Heating & Air Conditioning",
+        host="www.ralphsheating.net",
+        path="/about/employment.php",
+        office_path="/contact.php",
+        city="Chicago",
+        street="2714 East 79th Street",
+        postal_code="60649",
+    ),
+}
+
+
+class NoticeOptions(BaseModel, extra="forbid"):
+    site: Literal["ralphs-heating"]
 
 
 class CareerOptions(BaseModel, extra="forbid"):
@@ -287,6 +310,85 @@ class _Applications(HTMLParser):
         ]
 
 
+class _NoticePage(HTMLParser):
+    """Read a staffing statement only from the employer's own visible paragraphs."""
+
+    def __init__(self, html: str) -> None:
+        super().__init__()
+        self.blocks: list[str] = []
+        self._skip = 0
+        self._text: list[str] | None = None
+        self.feed(html)
+        self.close()
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag in ("script", "style", "form", "template", "noscript"):
+            self._skip += 1
+        if not self._skip and tag in ("h1", "p"):
+            self._text = []
+
+    def handle_data(self, data: str) -> None:
+        if self._text is not None and not self._skip:
+            self._text.append(data)
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag in ("script", "style", "form", "template", "noscript"):
+            self._skip = max(0, self._skip - 1)
+        if not self._skip and tag in ("h1", "p") and self._text is not None:
+            self.blocks.append(" ".join(" ".join(self._text).split()))
+            self._text = None
+
+    def statement(self, site: NoticeSite, office: _NoticePage) -> str:
+        identity = f"Contact {site.name} DBA {site.trading_name}"
+        address = f"{site.street} {site.city}, IL {site.postal_code}"
+        if identity not in office.blocks or address not in office.blocks:
+            raise UpstreamError("Cannot confirm the registered operator and office on this site")
+        employer = re.escape(site.trading_name.replace("&", "and"))
+        statement = re.compile(
+            rf"^{employer} is (?:not )?(?:currently )?hiring(?: at this time)?[.!]", re.I
+        )
+        matches = [m[0] for text in self.blocks if (m := statement.match(text))]
+        if "Employment" not in self.blocks or len(matches) != 1:
+            raise UpstreamError("No unambiguous hiring statement from the expected employer")
+        return matches[0]
+
+
+async def _notice(http: HttpGateway, key: str) -> AdapterResult:
+    site = NOTICES[key]
+    notice = await http.get(site.url, allowed_hosts=(site.host,))
+    ensure_success(notice, provider="employer-pages")
+    office = await http.get(urljoin(site.url, site.office_path), allowed_hosts=(site.host,))
+    ensure_success(office, provider="employer-pages")
+    text = _NoticePage(notice.text).statement(site, _NoticePage(office.text))
+    doc = Document(
+        provider="employer-pages",
+        id=f"employer-pages:notice:{key}",
+        title=f"{site.name} employment notice",
+        url=notice.source_url(),
+        content=text,
+        document_type="employment_notice",
+        identifiers={"employer_host": site.host},
+        attributes={
+            "organization": site.name,
+            "trading_name": site.trading_name,
+            "business_street": site.street,
+            "business_city": site.city,
+            "business_postal_code": site.postal_code,
+            "office_url": office.source_url(),
+        },
+    )
+    return AdapterResult(
+        data={
+            "employer": site.name,
+            "notice": text,
+            "limitations": "Employer statement without a posting date. It is not a job listing.",
+        },
+        source_urls=[notice.source_url(), office.source_url()],
+        primitives=[doc],
+        attribution=site.name,
+    )
+
+
 class CareerPages(SourceAdapter):
     provider_id = "employer-pages"
 
@@ -299,7 +401,7 @@ class CareerPages(SourceAdapter):
             id=self.provider_id,
             name="Employer careers pages",
             description=(
-                "First-party openings shown by registered employers with public application links."
+                "First-party listings with public application links and separate hiring notices."
             ),
             homepage=SITES["my-guy-hvac"].url,
             license="Employer website terms. Link to the original posting.",
@@ -313,11 +415,16 @@ class CareerPages(SourceAdapter):
                     ),
                     input_model=CareerOptions,
                 ),
+                CapabilityDescriptor(
+                    id="hiring.notice",
+                    summary="Read a published hiring statement and confirm the employer's office.",
+                    input_model=NoticeOptions,
+                ),
             ),
         )
 
     def primitive_capabilities(self) -> set[str]:
-        return {"jobs.list"}
+        return {"jobs.list", "hiring.notice"}
 
     def configured_options(self) -> dict[str, list[str]]:
         return {"employer": sorted(SITES)}
@@ -325,6 +432,8 @@ class CareerPages(SourceAdapter):
     async def execute(
         self, capability_id: str, options: BaseModel, *, request_id: str
     ) -> AdapterResult:
+        if capability_id == "hiring.notice" and isinstance(options, NoticeOptions):
+            return await _notice(self.http, options.site)
         if capability_id != "jobs.list" or not isinstance(options, CareerOptions):
             raise UpstreamError("Unknown careers request")
         site = SITES[options.employer]
@@ -356,6 +465,8 @@ class CareerPages(SourceAdapter):
                 "limitations": (
                     "The employer lists these roles without dates. "
                     "Check the original page before applying."
+                    if jobs
+                    else "The page lists no open roles. This does not establish staffing levels."
                 ),
             },
             primitives=list[Primitive](jobs),

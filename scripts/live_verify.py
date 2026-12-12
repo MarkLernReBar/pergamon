@@ -553,6 +553,7 @@ def cases() -> list[Case]:
         Case("employer-pages", "jobs.list", {"employer": "my-guy-hvac"}),
         Case("employer-pages", "jobs.list", {"employer": "ds-air-heating"}),
         Case("employer-pages", "jobs.list", {"employer": "mr-duct"}),
+        Case("employer-pages", "hiring.notice", {"site": "ralphs-heating"}),
         Case("greenhouse", "jobs.list", {"board_token": "stripe"}),
         Case("greenhouse", "jobs.get", resolve=resolve_greenhouse_get),
         Case("lever", "postings.list", {"site": "leverdemo", "limit": 2}),

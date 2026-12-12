@@ -19,7 +19,7 @@ from pergamon.intents.contractors import (
     LicenseCohort,
     city_query,
 )
-from pergamon.providers.careers import SITES, CareerSite
+from pergamon.providers.careers import NOTICES, SITES, CareerSite, NoticeSite
 from pergamon.providers.opendata import SocrataAdapter
 from pergamon.questions import Fact, Investigation, Link, Row
 from pergamon.resolution import EntityInput, Resolution, compare
@@ -135,7 +135,8 @@ def _operator(pick: Pick) -> EntityInput:
     street = _value(pick, "address")
     # Chicago appends the floor and suite after the street suffix without a marker.
     street = re.sub(
-        r"(?i)\b(AVE|BLVD|DR|ST|RD|PL|CT|PKWY|LN|WAY|HWY) (\d+(?:ST|ND|RD|TH)?(?: [A-Z])?)$",
+        r"(?i)\b(AVE|BLVD|DR|ST|RD|PL|CT|PKWY|LN|WAY|HWY) "
+        r"(\d+(?:ST|ND|RD|TH)?(?: [A-Z])?|FIRST|SECOND|THIRD)$",
         r"\1 UNIT \2",
         street,
     )
@@ -306,7 +307,7 @@ def _direct_match(pick: Pick, site: CareerSite) -> bool:
 def _jobs_reserve(ops: list[Operator]) -> int:
     cost = 0
     for op in ops:
-        for site in SITES.values():
+        for site in (*SITES.values(), *NOTICES.values()):
             if _direct_match(op.license, site):
                 cost += 1
             elif not site.trade_name and _same_legal_name(
@@ -352,7 +353,7 @@ async def _office_license(run: Run, op: Operator, site: CareerSite, day: date) -
 async def _jobs(run: Run, ops: list[Operator], day: date) -> None:
     visited: set[str] = set()
     step = Investigation(
-        universe="Reviewed employer careers pages with matching business details",
+        universe="Employer pages checked by name and office. Verified counts employers with roles.",
         considered=len(ops),
         checked=0,
         verified=0,
@@ -362,19 +363,29 @@ async def _jobs(run: Run, ops: list[Operator], day: date) -> None:
         "Only matched first-party careers pages were checked. Listed roles can be undated. "
         "Missing evidence cannot establish that an employer has no vacancies."
     )
+    pages = {**SITES, **NOTICES}
     for op in ops:
         op.row.gaps["hiring"] = "No matching employer page in the reviewed directory."
         if op.row.conflicts:
             continue
-        for key, site in SITES.items():
+        for key, site in pages.items():
             office = await _office_license(run, op, site, day)
             if not office:
                 continue
             business = _employer(office, site)
             op.row.gaps["hiring"] = "Employer page check did not confirm a listed role."
             before = len(run.report.sources)
-            roles = await run.read(call("employer-pages", "jobs.list", employer=key), 20)
-            if len(run.report.sources) > before and run.report.sources[-1].status != "error":
+            lookup = (
+                call("employer-pages", "hiring.notice", site=key)
+                if isinstance(site, NoticeSite)
+                else call("employer-pages", "jobs.list", employer=key)
+            )
+            roles = await run.read(lookup, 20)
+            if (
+                not isinstance(site, NoticeSite)
+                and len(run.report.sources) > before
+                and run.report.sources[-1].status != "error"
+            ):
                 step.checked += 1
                 visited.add(op.row.key)
             for p in roles:
@@ -385,6 +396,20 @@ async def _jobs(run: Run, ops: list[Operator], day: date) -> None:
                     continue
                 if "hiring" not in op.row.fields:
                     proof = _fields(p, EMPLOYER + ("application_url", "office_url"), "employer_")
+                    if isinstance(site, NoticeSite):
+                        trading = _value(office, "doing_business_as_name")
+                        if not _same_legal_name(trading, _value(p, "trading_name")):
+                            op.row.gaps["hiring"] = "Trading name on the notice differs."
+                            continue
+                        proof["employer_trading_name"] = p.fact("facts.trading_name")
+                        proof["registered_trade_name"] = office.fact("facts.doing_business_as_name")
+                        proof["hiring_notice"] = p.fact("facts.content")
+                        proof["notice_url"] = p.fact("url")
+                        _link(op, "hiring_notice", result, proof)
+                        visited.add(op.row.key)
+                        step.checked += 1
+                        op.row.gaps["hiring"] = "Undated statement only. See hiring_notice."
+                        continue
                     if site.trade_name:
                         if "employer_office_url" not in proof:
                             continue

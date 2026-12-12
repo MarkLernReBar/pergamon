@@ -35,7 +35,8 @@ async def test_only_employer_published_job_metadata(settings):
     assert job.title == "Senior Installer" and job.posted_at is None
     assert job.url.endswith("application/?p=Senior+Installer")
     assert job.organization == result.attribution
-    assert (await capture(settings, HEAD + "No current openings")).primitives == []
+    empty = await capture(settings, HEAD + "No current openings")
+    assert empty.primitives == [] and "no open roles" in empty.data["limitations"]
 
 
 @pytest.mark.parametrize(

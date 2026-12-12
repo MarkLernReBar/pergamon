@@ -390,6 +390,7 @@ def _related(item: Primitive) -> list[ExecuteRequest]:
 # Promote only named, decision-relevant fields. Keep arbitrary upstream attributes out.
 _SOURCE_FACTS = {
     "employer-pages": (
+        "organization", "trading_name",
         "business_city", "business_street", "business_postal_code", "application_url", "office_url",
     ),
     "oai": ("protocolVersion", "granularity", "earliestDatestamp", "deletedRecord"),

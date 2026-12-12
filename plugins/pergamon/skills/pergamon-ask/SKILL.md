@@ -50,6 +50,8 @@ default view. An offline plan or refusal has no downloadable table.
   Show its date and scope. Check `federal_award` before counting the same award twice.
   An award can be historical. An employer page can list several undated roles. Give its
   `posting_url` and date qualification. Never infer a hire or a specific work site.
+- Cite `hiring_notice` and `notice_url` separately. An employer may accept résumés for
+  future positions while stating it has no openings. Never count a notice as a listed role.
 - Keep `gaps`, `conflicts`, coverage limits and failed sources visible. A missing award,
   an unchecked employer or an empty search leaves the answer unknown.
 

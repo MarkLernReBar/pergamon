@@ -36,6 +36,12 @@ _PRIVATE = re.compile(
     r"verify (?:their |his |her )?employment|(?:still works?|is employed) (?:for|at|by)|"
     r"headcount|payroll|internal|unpublished|unposted|sealed (?:bids?|records?)|"
     r"member roster of .+ club|private (?:files?|notes?|sales)|employment status|"
+    r"(?:eligib\w+ for |eligible to be )?re-?hir(?:e|ed|ing)|"
+    r"credit (?:standing|history|assessment|worthiness)|"
+    r"(?:personal|current|actual|individual) (?:salary|wages|compensation) (?:of|for)|"
+    r"(?:candidates?|applicants?|employees?).{0,50}(?:interviews?|degree|diploma|salary)|"
+    r"(?:interviewing|interviewed|shortlisted) (?:for|at|by)|"
+    r"(?:buyer|officer|manager|committee) (?:prefers?|likes?|favou?rs?)|"
     r"meeting notes|all-hands|consultant.s survey|requisition.{0,60}(?:approved|open)|"
     r"(?:verify|confirm|check) .{1,80} (?:left|resigned|was fired)|"
     r"(?:supplier|vendor).{0,70}(?:buys|orders|purchases|sources))\b",
@@ -45,7 +51,9 @@ _ACTION = re.compile(
     r"^(?:(?:can|could|would) you |please |help me )*(?:send|write|draft|translate|e-?mail|"
     r"message|schedule|remind|post to|sign up|book (?:a|an|my|me|the)|reserve|order|cancel|"
     r"forward|add|pay|apply|buy|sell|subscribe|call|download|upload|"
-    r"delete|submit|publish|create a logo)\b",
+    r"delete|submit|publish|create a logo|rename|"
+    r"(?:sort|clean|format|deduplicate|edit|modify|move|reorder)\b.*"
+    r"\b(?:attached|files?|folder|spreadsheet|uploads?))\b",
     re.I,
 )
 
@@ -53,6 +61,7 @@ _ACTION = re.compile(
 _UNPUBLISHED = re.compile(
     r"\b(?:valuation.{0,60}(?:funding|round)|(?:how much|what (?:revenue|profits?)) "
     r"did .{1,80} (?:make|earn|bring in)(?: last| this)|"
+    r"(?:profits?|revenue|earnings|valuation).{0,80}(?:private company|no accounts|no filings)|"
     r"(?:predict|forecast|will).{0,45}\b(?:rates?|prices?|profits?|shares?)\b.{0,40}"
     r"(?:next|future|rise|fall|tomorrow))\b",
     re.I,
@@ -81,10 +90,10 @@ def boundary(text: str) -> Route | None:
             clarify="Which dated rate sheet and account product? FDIC balance sheets "
             "do not include retail rates."
         )
-    if re.search(r"\bregistered agent\b", text, re.I):
+    if re.search(r"\bregistered (?:agents?|officers?|directors?)\b", text, re.I):
         return Route(
             clarify="Supply the filing jurisdiction and registration number. "
-            "Registered agents are not available in every registry."
+            "Only some registries publish agents or officers."
         )
     if re.search(r"\b(?:kroner|krona|krone|peso|rupee)s?\b", text, re.I) and not re.search(
         r"\b(?:Danish|Norwegian|Swedish|Mexican|Indian|DKK|NOK|SEK|MXN|INR)\b", text, re.I
@@ -107,8 +116,10 @@ def boundary(text: str) -> Route | None:
             "does not establish tax status."
         )
     if (
-        re.search(r"\b(?:how much|what share|total value|sum of)\b", text, re.I)
-        and re.search(r"\b(?:grants?|contract value|contracts?|awards?)\b", text, re.I)
+        re.search(r"\b(?:how much|how many|what share|total|sum of|count of)\b", text, re.I)
+        and re.search(
+            r"\b(?:grants?|contract value|contracts?|awards?|procurement notices?)\b", text, re.I
+        )
         and not re.search(r"\b(?:UEI|[A-Z0-9]{12}|award ID)\b", text)
     ):
         return Route(

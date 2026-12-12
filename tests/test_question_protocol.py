@@ -4,6 +4,7 @@ import hashlib
 import json
 from pathlib import Path
 
+import pytest
 from fastapi.testclient import TestClient
 
 from pergamon.app import create_app
@@ -13,17 +14,20 @@ from pergamon.planning import PlanRequest
 SUITE = Path(__file__).parents[1] / "scripts" / "acceptance"
 
 
-def test_unchanged_independent_evaluation_inputs():
-    entries = (SUITE / "SHA256SUMS").read_text().splitlines()
+@pytest.mark.parametrize("suite", ["cases", "field"])
+def test_unchanged_independent_evaluation_inputs(suite):
+    root = SUITE if suite == "cases" else SUITE / suite
+    entries = (root / "SHA256SUMS").read_text().splitlines()
     assert len(entries) == 4
     for entry in entries:
         digest, name = entry.split()
-        assert hashlib.sha256((SUITE / "cases" / name).read_bytes()).hexdigest() == digest
+        assert hashlib.sha256((SUITE / suite / name).read_bytes()).hexdigest() == digest
 
 
-def test_controls_require_no_execution(settings):
+@pytest.mark.parametrize("suite", ["cases", "field"])
+def test_controls_require_no_execution(settings, suite):
     settings.enable_ask = True
-    cases = json.loads((SUITE / "cases" / "controls.json").read_text())
+    cases = json.loads((SUITE / suite / "controls.json").read_text())
     with TestClient(create_app(settings)) as client:
         for case in cases:
             payload = {"question": case["question"], "preview": True}

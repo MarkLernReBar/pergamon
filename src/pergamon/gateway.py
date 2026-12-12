@@ -185,7 +185,9 @@ class Gateway:
     def _cache_key(provider: str, capability: str, options: object) -> str:
         payload = json.dumps(
             {
-                "version": 5 if provider in {"fdic-banks", "worldbank"} else 4,
+                "version": 5
+                if provider in {"fdic-banks", "worldbank", "treasury-fiscaldata", "frankfurter"}
+                else 4,
                 "provider": provider,
                 "capability": capability,
                 "options": options,

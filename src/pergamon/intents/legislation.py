@@ -62,7 +62,7 @@ _OTHER_DOMAIN = re.compile(
     r"\b(?:jobs?|hiring|vacanc\w+|salar(?:y|ies)|expenses|compan(?:y|ies)|corporation|ceo|"
     r"startup|revenue|profit|stock price|share price|earnings|awards?|grants?|procurement|"
     r"tender|contract award|city council|town council|school board|mayor|zoning|permits?|"
-    r"licen[cs]es?|restaurants?|weather|flight)\b",
+    r"licen[cs]es?|restaurants?|weather|flight|treasury bills?|t-bills?)\b",
     re.I,
 )
 _PRIVATE = re.compile(

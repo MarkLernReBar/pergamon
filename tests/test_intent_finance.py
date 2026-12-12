@@ -504,3 +504,13 @@ def test_a_repeated_country_alias_does_not_become_a_partner():
     )
     assert options["reporter_code"] == 842 and options["partner_code"] == 0
     assert options["cmd_code"] == "84"
+
+
+def test_month_and_treasury_security_are_qualified_before_slicing():
+    from pergamon.intent import interpret as route_question
+
+    treasury = route_question("What interest rate applied to US Treasury notes in July 2021?")
+    assert treasury and treasury.calls[0].provider == "treasury-fiscaldata"
+    assert treasury.calls[0].match_title == "Treasury Notes"
+    labor = route_question("What was the US unemployment rate for February 2022?")
+    assert labor and labor.calls[0].match_title == "February 2022"

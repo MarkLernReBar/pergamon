@@ -498,3 +498,10 @@ async def test_bank_and_parent_are_different_legal_entities(settings) -> None:
         assert item.primitives[0].identifiers["fdic_holding_company_rssd_id"] == "1094828"
     finally:
         await http.close()
+
+
+def test_published_dates_are_independent_of_host_timezone():
+    from pergamon.providers.finance_sources import _iso_datetime
+
+    assert _iso_datetime("2024-04-05") == datetime(2024, 4, 5, tzinfo=UTC)
+    assert _iso_datetime("2024-04-04T19:00:00-05:00") == datetime(2024, 4, 5, tzinfo=UTC)

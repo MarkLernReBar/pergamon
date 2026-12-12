@@ -894,17 +894,22 @@ def _treasury(question: str) -> Route | None:
             start, end = period.start, period.end
         if (end - start).days > 3_660:
             start = end - timedelta(days=3_659)
+        instrument = re.search(r"\b(?:treasury |t-)(bill|bond|note)s?\b", question, re.I)
+        security = f"Treasury {instrument[1].title()}s" if instrument else None
         return Route(
             calls=[
-                call(
-                    "treasury-fiscaldata",
-                    "avg_interest_rates.series",
-                    start_date=start.isoformat(),
-                    end_date=end.isoformat(),
-                    page_size=1_000,
+                RecordCall(
+                    provider="treasury-fiscaldata",
+                    capability="avg_interest_rates.series",
+                    options={
+                        "start_date": start.isoformat(),
+                        "end_date": end.isoformat(),
+                        "page_size": 1_000,
+                    },
+                    match_title=security,
                 )
             ],
-            scope="Treasury average interest rates on outstanding securities",
+            scope=f"Treasury average interest rates on {security or 'outstanding securities'}",
         )
     return None
 
@@ -980,6 +985,9 @@ def _bls(question: str) -> Route | None:
                 end_year=last,
             )
         )
+    if period and period.precision == "month":
+        month = period.start.strftime("%B %Y")
+        calls = [item.model_copy(update={"match_title": month}) for item in calls]
     label = ", ".join(series)
     window = str(start) if start == end else f"{start}-{end}"
     return Route(

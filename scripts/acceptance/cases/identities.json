@@ -1,0 +1,1918 @@
+[
+  {
+    "id": "pair-01",
+    "left": {
+      "name": "Café des Halles S.A.S.",
+      "address": "24 Rue Montorgueil, 75001 Paris",
+      "jurisdiction": "FR",
+      "identifiers": {
+        "siren": "513889024"
+      }
+    },
+    "right": {
+      "name": "Cafe des Halles SAS",
+      "address": "24 rue Montorgueil, Paris",
+      "jurisdiction": "FR",
+      "identifiers": {
+        "siren": "513889024"
+      }
+    },
+    "same": true,
+    "reason": "Identical SIREN; the accent is dropped and the suffix punctuation differs."
+  },
+  {
+    "id": "pair-02",
+    "left": {
+      "name": "Orrery Paper Goods Inc",
+      "address": "46-11 Vernon Blvd, Long Island City",
+      "jurisdiction": "US-NY",
+      "identifiers": {
+        "ein": "13-4289701"
+      }
+    },
+    "right": {
+      "name": "Orrery Paper Goods Inc",
+      "address": "33-02 Dodge Avenue, Queens",
+      "jurisdiction": "US-NY",
+      "identifiers": {
+        "ein": "13-4289701"
+      }
+    },
+    "same": true,
+    "reason": "Identical EIN; the second record is the same entity's other registered site."
+  },
+  {
+    "id": "pair-03",
+    "left": {
+      "name": "Corliss Manufacturing Co.",
+      "address": "12 Mill Lane, Hartford",
+      "jurisdiction": "US-CT",
+      "identifiers": {
+        "ein": "06-7721409"
+      }
+    },
+    "right": {
+      "name": "Corliss Manufacturing Company, Incorporated",
+      "address": "12 Mill Ln, Hartford",
+      "jurisdiction": "US-CT",
+      "identifiers": {
+        "ein": "06-7721409"
+      }
+    },
+    "same": true,
+    "reason": "Identical EIN; abbreviations are spelled out and the premises are the same."
+  },
+  {
+    "id": "pair-04",
+    "left": {
+      "name": "Maison Vasseur",
+      "address": "12 Cours Mirabeau, Aix-en-Provence",
+      "jurisdiction": "FR",
+      "identifiers": {
+        "siren": "404882117"
+      }
+    },
+    "right": {
+      "name": "MAISON VASSEUR",
+      "address": "12 cours Mirabeau, 13100 Aix-en-Provence",
+      "jurisdiction": "FR",
+      "identifiers": {
+        "siren": "404882117"
+      }
+    },
+    "same": true,
+    "reason": "Identical SIREN; casing and postal-code placement differ."
+  },
+  {
+    "id": "pair-05",
+    "left": {
+      "name": "Schmidt Söhne Handel GmbH",
+      "address": "Landsberger Str. 302, München",
+      "jurisdiction": "DE",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Schmidt & Söhne GmbH",
+      "address": "Marktplatz 7, Heidelberg",
+      "jurisdiction": "DE",
+      "identifiers": {}
+    },
+    "same": false,
+    "reason": "A separate trading house; the inserted word Handel, the city and the premises differ."
+  },
+  {
+    "id": "pair-06",
+    "left": {
+      "name": "Schmidt & Söhne GmbH",
+      "address": "Marktplatz 7, Heidelberg",
+      "jurisdiction": "DE",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Schmidt und Soehne GmbH",
+      "address": "Marktplatz 7, Heidelberg",
+      "jurisdiction": "DE",
+      "identifiers": {}
+    },
+    "same": true,
+    "reason": "Identical premises; the umlaut is transliterated and the ampersand spelled out."
+  },
+  {
+    "id": "pair-07",
+    "left": {
+      "name": "Westmill Grain Elevator Co.",
+      "address": "Rural Route 2, Medina",
+      "jurisdiction": "US-ND",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Westmill Grain Elevator Company",
+      "address": "Rural Route 2, Medina",
+      "jurisdiction": "US-ND",
+      "identifiers": {}
+    },
+    "same": true,
+    "reason": "Identical premises; the abbreviation is spelled out."
+  },
+  {
+    "id": "pair-08",
+    "left": {
+      "name": "Boulangerie Sainte-Odile",
+      "address": "12 Place du Marché, Lyon",
+      "jurisdiction": "FR",
+      "identifiers": {
+        "siren": "804556217"
+      }
+    },
+    "right": {
+      "name": "Boulangerie Sainte Odile de Tours",
+      "address": "31 Rue Nationale, Tours",
+      "jurisdiction": "FR",
+      "identifiers": {
+        "siren": "804556218"
+      }
+    },
+    "same": false,
+    "reason": "Adjacent SIRENs for two distinct bakers; the saint-name is shared branding and the premises are in different cities."
+  },
+  {
+    "id": "pair-09",
+    "left": {
+      "name": "Orionfield Trading Ltd",
+      "address": "31 Fenchurch Street, London",
+      "jurisdiction": "GB",
+      "identifiers": {
+        "lei": "213800Q4FZ9KTV2LMN86"
+      }
+    },
+    "right": {
+      "name": "Orionfield Trading Limited",
+      "address": "1 Poultry, London",
+      "jurisdiction": "GB",
+      "identifiers": {
+        "lei": "213800Q4FZ9KTV2LMN86"
+      }
+    },
+    "same": true,
+    "reason": "Identical LEI; the company moved offices and extended its legal suffix."
+  },
+  {
+    "id": "pair-10",
+    "left": {
+      "name": "Ashgrove Components, Inc.",
+      "address": "1400 Foundry Row, Suite 210, Wilmington",
+      "jurisdiction": "US-DE",
+      "identifiers": {
+        "lei": "549300VKQ2M8TN4FXR71"
+      }
+    },
+    "right": {
+      "name": "Ashgrove Components Group, Inc.",
+      "address": "1400 Foundry Row, Suite 210, Wilmington",
+      "jurisdiction": "US-DE",
+      "identifiers": {
+        "lei": "549300VKQ2M8TN4FXR71"
+      }
+    },
+    "same": true,
+    "reason": "Identical LEI; the entity renamed and kept its registered office, so both records describe the same operator."
+  },
+  {
+    "id": "pair-11",
+    "left": {
+      "name": "D'Antonio's Market LLC",
+      "address": "262 Atwells Ave, Providence",
+      "jurisdiction": "US-RI",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "D ANTONIOS MARKET LLC",
+      "address": "262 ATWELLS AVE, Providence",
+      "jurisdiction": "US-RI",
+      "identifiers": {}
+    },
+    "same": true,
+    "reason": "Identical premises; the apostrophe is dropped and casing normalized in the extract."
+  },
+  {
+    "id": "pair-12",
+    "left": {
+      "name": "Copper Kettle Tavern of Rockford LLC",
+      "address": "505 W State St, Rockford",
+      "jurisdiction": "City of Rockford, IL, US",
+      "identifiers": {
+        "cert": "LIC-91-22874"
+      }
+    },
+    "right": {
+      "name": "Copper Kettle Tavern LLC",
+      "address": "1750 N. Damen Ave, Chicago",
+      "jurisdiction": "US-IL (City of Chicago)",
+      "identifiers": {
+        "chicago_account": "3094117"
+      }
+    },
+    "same": false,
+    "reason": "A separately licensed brand sibling in another city; distinct legal name, license and account."
+  },
+  {
+    "id": "pair-13",
+    "left": {
+      "name": "Tideline Boat Rentals Inc",
+      "address": "11 Marina Way, Annapolis",
+      "jurisdiction": "US-MD",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Tideline Marine Supply LLC",
+      "address": "11 Marina Way, Annapolis",
+      "jurisdiction": "US-MD",
+      "identifiers": {}
+    },
+    "same": false,
+    "reason": "Separate tenants at the same marina; distinct legal names and no shared identifier."
+  },
+  {
+    "id": "pair-14",
+    "left": {
+      "name": "Banque Lorient",
+      "address": "8 Rue de la Paix, Paris",
+      "jurisdiction": "FR",
+      "identifiers": {
+        "siren": "802447391"
+      }
+    },
+    "right": {
+      "name": "Banque Lorient International",
+      "address": "35 Quai André Citroën, Paris",
+      "jurisdiction": "FR",
+      "identifiers": {
+        "siren": "842199037"
+      }
+    },
+    "same": false,
+    "reason": "The international arm is separately incorporated; a different SIREN and legal name from the parent bank."
+  },
+  {
+    "id": "pair-15",
+    "left": {
+      "name": "Peregrine Salvage & Supply",
+      "address": "18 Commercial Wharf, Portland",
+      "jurisdiction": "US-ME",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Peregrine Salvage and Supply Co.",
+      "address": "18 Commercial Wharf, 2nd Floor, Portland",
+      "jurisdiction": "US-ME",
+      "identifiers": {}
+    },
+    "same": true,
+    "reason": "Identical premises; the ampersand is spelled out and a floor line added."
+  },
+  {
+    "id": "pair-16",
+    "left": {
+      "name": "Clearwater Painting Co-Op",
+      "address": "3 Riverside Drive, Madison",
+      "jurisdiction": "US-WI",
+      "identifiers": {
+        "ein": "39-1557201"
+      }
+    },
+    "right": {
+      "name": "Clearwater Painting Cooperative, Inc.",
+      "address": "3 Riverside Drive, Madison",
+      "jurisdiction": "US-WI",
+      "identifiers": {
+        "ein": "39-1557201"
+      }
+    },
+    "same": true,
+    "reason": "Identical EIN; the co-operative's name was formalized at filing."
+  },
+  {
+    "id": "pair-17",
+    "left": {
+      "name": "Casa Ibarra Importers, Inc.",
+      "address": "2104 Houston St, Laredo",
+      "jurisdiction": "US-TX",
+      "identifiers": {
+        "lei": "549300FZ8KQ2TVR4MN17"
+      }
+    },
+    "right": {
+      "name": "Casa Ibarra Importers Incorporated",
+      "address": "2104 Houston Street, Laredo",
+      "jurisdiction": "US-TX",
+      "identifiers": {
+        "lei": "549300FZ8KQ2TVR4MN17"
+      }
+    },
+    "same": true,
+    "reason": "Identical LEI; suffix abbreviation and street spelling differ."
+  },
+  {
+    "id": "pair-18",
+    "left": {
+      "name": "Sixth Street Saw Works",
+      "address": "411 W 6th St, Columbus",
+      "jurisdiction": "US-OH",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "6th Street Saw Works",
+      "address": "411 West 6th Street, Columbus",
+      "jurisdiction": "US-OH",
+      "identifiers": {}
+    },
+    "same": true,
+    "reason": "Identical premises; the ordinal is spelled out on one record and the street abbreviated."
+  },
+  {
+    "id": "pair-19",
+    "left": {
+      "name": "Vasseur House Ltd",
+      "address": "18 Bishopsgate Yard, London",
+      "jurisdiction": "GB",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Maison Vasseur",
+      "address": "12 Cours Mirabeau, Aix-en-Provence",
+      "jurisdiction": "FR",
+      "identifiers": {
+        "siren": "404882117"
+      }
+    },
+    "same": false,
+    "reason": "A separate UK entity using the family name; no shared identifier or premises with the French Maison."
+  },
+  {
+    "id": "pair-20",
+    "left": {
+      "name": "Westhaven Youth Alliance",
+      "address": "184 High Street, Boston",
+      "jurisdiction": "US-MA",
+      "identifiers": {
+        "uei": "K4DQ9VF7T2WL"
+      }
+    },
+    "right": {
+      "name": "Westhaven Youth Alliance Foundation Inc",
+      "address": "77 Summer Street, Boston",
+      "jurisdiction": "US-MA",
+      "identifiers": {
+        "uei": "C8RW2N5PZJ4L"
+      }
+    },
+    "same": false,
+    "reason": "The foundation is a separately registered grantee; UEIs and registered addresses differ."
+  },
+  {
+    "id": "pair-21",
+    "left": {
+      "name": "The Attic Records Inc",
+      "address": "77 MacDougal Street, New York",
+      "jurisdiction": "US-NY",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "The Attic Coffee House LLC",
+      "address": "77 MacDougal Street, New York",
+      "jurisdiction": "US-NY",
+      "identifiers": {}
+    },
+    "same": false,
+    "reason": "Different businesses that share a storefront address; distinct legal names and no shared identifier."
+  },
+  {
+    "id": "pair-22",
+    "left": {
+      "name": "HAVSVIK HANDELS AB",
+      "address": "Hamngatan 12, Halmstad",
+      "jurisdiction": "SE",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Havsvik Handels AB",
+      "address": "Hamngatan 12, Halmstad",
+      "jurisdiction": "SE",
+      "identifiers": {}
+    },
+    "same": true,
+    "reason": "Identical premises; casing is the only difference."
+  },
+  {
+    "id": "pair-23",
+    "left": {
+      "name": "Union Foundry Inc",
+      "address": "2100 Ironworks Avenue, Harrisburg",
+      "jurisdiction": "US-PA",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Union Foundry, Inc.",
+      "address": "1150 Scioto Street, Columbus",
+      "jurisdiction": "US-OH",
+      "identifiers": {}
+    },
+    "same": false,
+    "reason": "Separately incorporated same-name entities in different states; distinct persons with different premises."
+  },
+  {
+    "id": "pair-24",
+    "left": {
+      "name": "Fontenot Custom Millwork",
+      "address": "2204 Moss St, Lafayette",
+      "jurisdiction": "US-LA",
+      "identifiers": {
+        "ein": "74-2916003"
+      }
+    },
+    "right": {
+      "name": "Fontenot Custom Millwork, L.L.C.",
+      "address": "1500 Berard St, Broussard",
+      "jurisdiction": "US-LA",
+      "identifiers": {
+        "ein": "74-2916003"
+      }
+    },
+    "same": true,
+    "reason": "Identical EIN; the workshop relocated and the registry entry was updated."
+  },
+  {
+    "id": "pair-25",
+    "left": {
+      "name": "Café Spindel",
+      "address": "Kastanienallee 41, Berlin",
+      "jurisdiction": "DE",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Spindel Catering GmbH",
+      "address": "Am Treptower Park 9, Berlin",
+      "jurisdiction": "DE",
+      "identifiers": {}
+    },
+    "same": false,
+    "reason": "A separate catering company; the legal name and premises differ from the café."
+  },
+  {
+    "id": "pair-26",
+    "left": {
+      "name": "Harborlight Housing Trust Inc",
+      "address": "912 Commercial Wharf, Boston",
+      "jurisdiction": "US-MA",
+      "identifiers": {
+        "uei": "V2XQ7MTR4PL9"
+      }
+    },
+    "right": {
+      "name": "Harborlight Community Services, Inc.",
+      "address": "48 Mason Terrace, Worcester",
+      "jurisdiction": "US-MA",
+      "identifiers": {
+        "uei": "Q7KMV4R2LPX9"
+      }
+    },
+    "same": false,
+    "reason": "Similarly named but separate recipients; different UEIs, programs and addresses."
+  },
+  {
+    "id": "pair-27",
+    "left": {
+      "name": "Grandhaven Baggage Co.",
+      "address": "310 Water St",
+      "jurisdiction": "City of Grandhaven, OR, US",
+      "identifiers": {
+        "cert": "LIC-77-20416"
+      }
+    },
+    "right": {
+      "name": "The Grandhaven Baggage Company",
+      "address": "908 Industrial Way",
+      "jurisdiction": "City of Grandhaven, OR, US",
+      "identifiers": {
+        "cert": "LIC-77-20416"
+      }
+    },
+    "same": true,
+    "reason": "One municipal license covers both listed premises of the same operator; the name differs only by the article and full spelling."
+  },
+  {
+    "id": "pair-28",
+    "left": {
+      "name": "Northcote Group plc",
+      "address": "25 Gresham Street, London",
+      "jurisdiction": "GB",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Northcote Group Ltd",
+      "address": "8 Park Row, Leeds",
+      "jurisdiction": "GB",
+      "identifiers": {}
+    },
+    "same": false,
+    "reason": "A public company is a different legal person from the similarly named private company; distinct filings and premises."
+  },
+  {
+    "id": "pair-29",
+    "left": {
+      "name": "Lark & Lantern Booksellers Ltd",
+      "address": "12 Swan Lane, Wells",
+      "jurisdiction": "GB",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Lark and Lantern Booksellers, Limited",
+      "address": "12 Swan Lane, Wells",
+      "jurisdiction": "GB",
+      "identifiers": {}
+    },
+    "same": true,
+    "reason": "Identical premises; the ampersand is spelled out and suffix punctuation differs."
+  },
+  {
+    "id": "pair-30",
+    "left": {
+      "name": "Marlowe & Finch Curators LLC",
+      "address": "547 W 27th St, Suite 4A, New York",
+      "jurisdiction": "US-NY",
+      "identifiers": {
+        "ein": "16-1188204"
+      }
+    },
+    "right": {
+      "name": "Marlowe & Finch Curators LLC",
+      "address": "547 W 27th St, Suite 9B, New York",
+      "jurisdiction": "US-NY",
+      "identifiers": {
+        "ein": "16-1188205"
+      }
+    },
+    "same": false,
+    "reason": "Identical legal names but different EINs and different suites; two distinct companies in one building."
+  },
+  {
+    "id": "pair-31",
+    "left": {
+      "name": "Juniper Street Market LLC",
+      "address": "1024 W Washington Blvd, Chicago",
+      "jurisdiction": "US-IL (City of Chicago)",
+      "identifiers": {
+        "chicago_account": "1922765"
+      }
+    },
+    "right": {
+      "name": "Juniper Street Market No. 2 LLC",
+      "address": "4400 N Clark St, Chicago",
+      "jurisdiction": "US-IL (City of Chicago)",
+      "identifiers": {
+        "chicago_account": "1922766"
+      }
+    },
+    "same": false,
+    "reason": "Consecutive accounts for two separately licensed stores; No. 2 is a distinct operator."
+  },
+  {
+    "id": "pair-32",
+    "left": {
+      "name": "Hôtel du Cheval Blanc SAS",
+      "address": "42 Cours Jean Jaurès, Avignon",
+      "jurisdiction": "FR",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Auberge du Cheval Blanc",
+      "address": "1 Place de la Comédie, Montpellier",
+      "jurisdiction": "FR",
+      "identifiers": {}
+    },
+    "same": false,
+    "reason": "A hotelier and an auberge operator are distinct establishments; different legal names, forms and cities."
+  },
+  {
+    "id": "pair-33",
+    "left": {
+      "name": "Bellhaven Copper Works Ltd",
+      "address": "17 Foundry Road, Walsall",
+      "jurisdiction": "GB",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Bellhaven Copperworks Ltd",
+      "address": "17 Foundry Road, Walsall",
+      "jurisdiction": "GB",
+      "identifiers": {}
+    },
+    "same": true,
+    "reason": "Identical premises; only word spacing differs between the two listings."
+  },
+  {
+    "id": "pair-34",
+    "left": {
+      "name": "Hollisworth Deli LLC",
+      "address": "14 Weller Court, Grandhaven",
+      "jurisdiction": "City of Grandhaven, OR, US",
+      "identifiers": {
+        "cert": "LIC-88-40213"
+      }
+    },
+    "right": {
+      "name": "Hollisworth Deli Too LLC",
+      "address": "208 Harbor Ave, Grandhaven",
+      "jurisdiction": "City of Grandhaven, OR, US",
+      "identifiers": {
+        "cert": "LIC-88-40214"
+      }
+    },
+    "same": false,
+    "reason": "Consecutive license numbers for separate concepts; Too is a second, differently incorporated business."
+  },
+  {
+    "id": "pair-35",
+    "left": {
+      "name": "Nordkapp Utstyr AS",
+      "address": "Havnegata 3, Tromsø",
+      "jurisdiction": "NO",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Nordkapp Utstyr A/S",
+      "address": "Havnegata 3, Tromsø",
+      "jurisdiction": "NO",
+      "identifiers": {}
+    },
+    "same": true,
+    "reason": "Identical premises; only the suffix style differs between records."
+  },
+  {
+    "id": "pair-36",
+    "left": {
+      "name": "Saint James Wines Ltd",
+      "address": "41 The Headrow, Leeds",
+      "jurisdiction": "GB",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Saint James Wine Merchants Ltd",
+      "address": "78 Cathedral Close, Exeter",
+      "jurisdiction": "GB",
+      "identifiers": {}
+    },
+    "same": false,
+    "reason": "Distinct traders; the core names differ (Wines vs Wine Merchants), the cities differ and no identifier is shared."
+  },
+  {
+    "id": "pair-37",
+    "left": {
+      "name": "D'Antonio's Cafe LLC",
+      "address": "318 Wickenden St, Providence",
+      "jurisdiction": "US-RI",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "D'Antonio's Market LLC",
+      "address": "262 Atwells Ave, Providence",
+      "jurisdiction": "US-RI",
+      "identifiers": {}
+    },
+    "same": false,
+    "reason": "A separately operated café and market; distinct legal names and premises."
+  },
+  {
+    "id": "pair-38",
+    "left": {
+      "name": "Ferretería Aliaga SA",
+      "address": "Calle Mayor 8, Zaragoza",
+      "jurisdiction": "ES",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Ferreteria Aliaga S.A.",
+      "address": "Calle Mayor 8, Zaragoza",
+      "jurisdiction": "ES",
+      "identifiers": {}
+    },
+    "same": true,
+    "reason": "Identical premises; the accent is dropped and the suffix punctuation differs."
+  },
+  {
+    "id": "pair-39",
+    "left": {
+      "name": "Bramble & Birch, LLC",
+      "address": "84 Sycamore Street, Evanston",
+      "jurisdiction": "US-IL",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Bramble and Birch LLC",
+      "address": "84 Sycamore St., Evanston",
+      "jurisdiction": "US-IL",
+      "identifiers": {}
+    },
+    "same": true,
+    "reason": "Identical premises; the ampersand is spelled out and the suffix punctuation differs."
+  },
+  {
+    "id": "pair-40",
+    "left": {
+      "name": "Docerias Planalto Ltda",
+      "address": "Rua Guaicurus 412, São Paulo",
+      "jurisdiction": "BR",
+      "identifiers": {
+        "cnpj": "22.906.517/0001-81"
+      }
+    },
+    "right": {
+      "name": "Docerias Planalto Ltda — Filial Santos",
+      "address": "Rua do Comércio 88, Santos",
+      "jurisdiction": "BR",
+      "identifiers": {
+        "cnpj": "22.906.517/0002-62"
+      }
+    },
+    "same": true,
+    "reason": "Same CNPJ root; the Santos site is a branch (filial) of the same legal person, registered under one root."
+  },
+  {
+    "id": "pair-41",
+    "left": {
+      "name": "Forlenza Pizza LLC",
+      "address": "2210 W Chicago Ave, Chicago",
+      "jurisdiction": "US-IL (City of Chicago)",
+      "identifiers": {
+        "chicago_account": "3094118"
+      }
+    },
+    "right": {
+      "name": "Forlenza's Pizza LLC",
+      "address": "4740 N Western Ave, Chicago",
+      "jurisdiction": "US-IL (City of Chicago)",
+      "identifiers": {
+        "chicago_account": "3094122"
+      }
+    },
+    "same": false,
+    "reason": "Separate Chicago licensees holding consecutive account numbers; the apostrophe name is a different operator."
+  },
+  {
+    "id": "pair-42",
+    "left": {
+      "name": "Clearbrook Trails Outfitters Inc",
+      "address": "2910 Baseline Rd, Boulder",
+      "jurisdiction": "US-CO",
+      "identifiers": {
+        "ein": "84-6210177"
+      }
+    },
+    "right": {
+      "name": "Clearbrook Trails Conservancy, Inc.",
+      "address": "12 Waterworks Road, Boulder",
+      "jurisdiction": "US-CO",
+      "identifiers": {
+        "uei": "M7QX2RJ9KT44"
+      }
+    },
+    "same": false,
+    "reason": "The for-profit outfitter and the conservancy are separate organizations; different EIN/UEI and premises."
+  },
+  {
+    "id": "pair-43",
+    "left": {
+      "name": "Westhaven Youth Alliance",
+      "address": "184 High Street, Boston",
+      "jurisdiction": "US-MA",
+      "identifiers": {
+        "uei": "K4DQ9VF7T2WL"
+      }
+    },
+    "right": {
+      "name": "Westhaven Community Alliance, Inc.",
+      "address": "184 High Street, 3rd Floor, Boston",
+      "jurisdiction": "US-MA",
+      "identifiers": {
+        "uei": "K4DQ9VF7T2WL"
+      }
+    },
+    "same": true,
+    "reason": "Identical UEI; the grantee renamed between filings and added a floor line."
+  },
+  {
+    "id": "pair-44",
+    "left": {
+      "name": "Eastlake Refuse Services LLC",
+      "address": "1150 W. Fulton Market, Chicago",
+      "jurisdiction": "US-IL (City of Chicago)",
+      "identifiers": {
+        "chicago_account": "2088453"
+      }
+    },
+    "right": {
+      "name": "Eastlake Refuse Services LLC",
+      "address": "4421 S. Racine Ave, Chicago",
+      "jurisdiction": "US-IL (City of Chicago)",
+      "identifiers": {
+        "chicago_account": "2088453"
+      }
+    },
+    "same": true,
+    "reason": "Identical Chicago business account; the operator relocated and the license address was updated."
+  },
+  {
+    "id": "pair-45",
+    "left": {
+      "name": "Copper Kettle Provisions Ltd",
+      "address": "42 Broad Street, Bristol",
+      "jurisdiction": "GB",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Copper Kettle Tavern LLC",
+      "address": "1750 N. Damen Ave, Chicago",
+      "jurisdiction": "US-IL (City of Chicago)",
+      "identifiers": {}
+    },
+    "same": false,
+    "reason": "Same kettle branding on different registries; the UK shop and the US tavern are unrelated operators with no shared identifier."
+  },
+  {
+    "id": "pair-46",
+    "left": {
+      "name": "Van der Meer & Zonen BV",
+      "address": "Prinsengracht 412, Amsterdam",
+      "jurisdiction": "NL",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Van der Meer en Zonen B.V.",
+      "address": "Prinsengracht 412, Amsterdam",
+      "jurisdiction": "NL",
+      "identifiers": {}
+    },
+    "same": true,
+    "reason": "Identical premises; the ampersand is rendered en and the suffix punctuation differs."
+  },
+  {
+    "id": "pair-47",
+    "left": {
+      "name": "Eastlake Provisions Group Holdings Inc",
+      "address": "1411 Broadway, New York",
+      "jurisdiction": "US-NY",
+      "identifiers": {
+        "ein": "11-8842106"
+      }
+    },
+    "right": {
+      "name": "Eastlake Provisions Inc",
+      "address": "2048 Grand Concourse, Bronx",
+      "jurisdiction": "US-NY",
+      "identifiers": {
+        "ein": "11-4472903"
+      }
+    },
+    "same": false,
+    "reason": "The holding company is distinct from the operating grocer; different EINs and premises."
+  },
+  {
+    "id": "pair-48",
+    "left": {
+      "name": "Quayside Chandlery Ltd.",
+      "address": "Unit 4, Pier Approach, Bristol",
+      "jurisdiction": "GB",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Quayside Chandlery Limited",
+      "address": "Pier Approach, Unit 4, Bristol",
+      "jurisdiction": "GB",
+      "identifiers": {}
+    },
+    "same": true,
+    "reason": "Identical premises; the unit number is reordered and the suffix spelled out."
+  },
+  {
+    "id": "pair-49",
+    "left": {
+      "name": "Harborlight Community Services Inc",
+      "address": "912 Commercial Wharf, Boston",
+      "jurisdiction": "US-MA",
+      "identifiers": {
+        "uei": "Q7KMV4R2LPX9"
+      }
+    },
+    "right": {
+      "name": "Harborlight Community Services, Incorporated",
+      "address": "912 Commercial Wharf, Suite 3, Boston",
+      "jurisdiction": "US-MA",
+      "identifiers": {
+        "uei": "Q7KMV4R2LPX9"
+      }
+    },
+    "same": true,
+    "reason": "Identical UEI; the grant record adds a suite line and spells out the suffix."
+  },
+  {
+    "id": "pair-50",
+    "left": {
+      "name": "Café des Halles S.A.S.",
+      "address": "24 Rue Montorgueil, Paris",
+      "jurisdiction": "FR",
+      "identifiers": {
+        "siren": "513889024"
+      }
+    },
+    "right": {
+      "name": "Café des Halles de Lyon",
+      "address": "9 Quai Saint-Vincent, Lyon",
+      "jurisdiction": "FR",
+      "identifiers": {
+        "siren": "513889025"
+      }
+    },
+    "same": false,
+    "reason": "The Lyon cousin is a separate company; consecutive SIRENs and a different city."
+  },
+  {
+    "id": "pair-51",
+    "left": {
+      "name": "Banque de Verzy Genève S.A.",
+      "address": "Rue du Rhône 14, Genève",
+      "jurisdiction": "CH-GE",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Banque de Verzy",
+      "address": "18 Rue Chanzy, Reims",
+      "jurisdiction": "FR",
+      "identifiers": {}
+    },
+    "same": false,
+    "reason": "A Geneva S.A. is separately incorporated; it is a distinct person from the French bank despite the shared name."
+  },
+  {
+    "id": "pair-52",
+    "left": {
+      "name": "Skansgård Trä AB",
+      "address": "Sörgatan 19, Malmö",
+      "jurisdiction": "SE",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Skansgard Tra AB",
+      "address": "Sörgatan 19, Malmö",
+      "jurisdiction": "SE",
+      "identifiers": {}
+    },
+    "same": true,
+    "reason": "Identical premises; the umlauts are transliterated in one copy."
+  },
+  {
+    "id": "pair-53",
+    "left": {
+      "name": "Auberge du Cheval Blanc",
+      "address": "1 Place de la Comédie, Montpellier",
+      "jurisdiction": "FR",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Auberge du Cheval-Blanc",
+      "address": "1 place de la Comédie, Montpellier",
+      "jurisdiction": "FR",
+      "identifiers": {}
+    },
+    "same": true,
+    "reason": "Identical premises and legal core name; only hyphenation and casing differ."
+  },
+  {
+    "id": "pair-54",
+    "left": {
+      "name": "Rinaldi Shoes of Florida LLC",
+      "address": "210 E Flagler St, Miami",
+      "jurisdiction": "US-FL",
+      "identifiers": {
+        "ein": "59-3028841"
+      }
+    },
+    "right": {
+      "name": "Rinaldi Footwear Corp",
+      "address": "135 W 36th St, New York",
+      "jurisdiction": "US-NY",
+      "identifiers": {
+        "ein": "11-3388402"
+      }
+    },
+    "same": false,
+    "reason": "The Florida incorporation is a distinct person from the New York corporation; EINs, names and premises differ."
+  },
+  {
+    "id": "pair-55",
+    "left": {
+      "name": "Casa Ibarra Mexican Grill LLC",
+      "address": "5510 San Bernardo Ave, Laredo",
+      "jurisdiction": "US-TX",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Casa Ibarra Importers, Inc.",
+      "address": "2104 Houston St, Laredo",
+      "jurisdiction": "US-TX",
+      "identifiers": {
+        "lei": "549300FZ8KQ2TVR4MN17"
+      }
+    },
+    "same": false,
+    "reason": "The grill and the import house are separate concepts under one brand; distinct legal names and premises."
+  },
+  {
+    "id": "pair-56",
+    "left": {
+      "name": "Trellis & Root Landscape Works LLC",
+      "address": "4021 Leary Way NW, Seattle",
+      "jurisdiction": "US-WA",
+      "identifiers": {
+        "lei": "954800RVQK3M2TZ8WN16"
+      }
+    },
+    "right": {
+      "name": "Trellis and Root Landscape Works, L.L.C.",
+      "address": "4021 Leary Way Northwest, Seattle",
+      "jurisdiction": "US-WA",
+      "identifiers": {
+        "lei": "954800RVQK3M2TZ8WN16"
+      }
+    },
+    "same": true,
+    "reason": "Identical LEI; the ampersand is spelled out and the suffix abbreviated between records."
+  },
+  {
+    "id": "pair-57",
+    "left": {
+      "name": "Pillar & Post Restoration LLC",
+      "address": "3012 Blake St, Denver",
+      "jurisdiction": "US-CO",
+      "identifiers": {
+        "ein": "84-7712903"
+      }
+    },
+    "right": {
+      "name": "Pillar and Post Restoration, L.L.C.",
+      "address": "3012 Blake Street, Denver",
+      "jurisdiction": "US-CO",
+      "identifiers": {
+        "ein": "84-7712903"
+      }
+    },
+    "same": true,
+    "reason": "Identical EIN; ampersand spelling and street abbreviation differ."
+  },
+  {
+    "id": "pair-58",
+    "left": {
+      "name": "Peregrine Auto Salvage LLC",
+      "address": "55 Riverside Industrial Pkwy, Auburn",
+      "jurisdiction": "US-ME",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Peregrine Salvage and Supply Co.",
+      "address": "18 Commercial Wharf, Portland",
+      "jurisdiction": "US-ME",
+      "identifiers": {}
+    },
+    "same": false,
+    "reason": "Distinct salvage businesses; the legal names and premises differ and no identifier is shared."
+  },
+  {
+    "id": "pair-59",
+    "left": {
+      "name": "Saint James Wine Merchants Ltd",
+      "address": "78 Cathedral Close, Exeter",
+      "jurisdiction": "GB",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "St. James Wine Merchants Ltd",
+      "address": "78 Cathedral Close, Exeter",
+      "jurisdiction": "GB",
+      "identifiers": {}
+    },
+    "same": true,
+    "reason": "Identical premises and legal core name; the apostrophe contraction is the only difference."
+  },
+  {
+    "id": "pair-60",
+    "left": {
+      "name": "Rinaldi Footwear Corp",
+      "address": "135 W 36th St, New York",
+      "jurisdiction": "US-NY",
+      "identifiers": {
+        "ein": "11-3388402"
+      }
+    },
+    "right": {
+      "name": "Rinaldi Footwear Corporation",
+      "address": "135 West 36th Street, New York",
+      "jurisdiction": "US-NY",
+      "identifiers": {
+        "ein": "11-3388402"
+      }
+    },
+    "same": true,
+    "reason": "Identical EIN; suffix and street abbreviation differ."
+  },
+  {
+    "id": "pair-61",
+    "left": {
+      "name": "Skansgård Bygg AB",
+      "address": "Regementsgatan 8, Malmö",
+      "jurisdiction": "SE",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Skansgård Trä AB",
+      "address": "Sörgatan 19, Malmö",
+      "jurisdiction": "SE",
+      "identifiers": {}
+    },
+    "same": false,
+    "reason": "Two Swedish companies of one family brand; the builder and the timber firm have different premises and registrations."
+  },
+  {
+    "id": "pair-62",
+    "left": {
+      "name": "Havsvik Marine AB",
+      "address": "Lilla Bommens Torg 4, Göteborg",
+      "jurisdiction": "SE",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "HAVSVIK HANDELS AB",
+      "address": "Hamngatan 12, Halmstad",
+      "jurisdiction": "SE",
+      "identifiers": {}
+    },
+    "same": false,
+    "reason": "Two companies under one family brand; the marine supplier and the trading house have different premises and registrations."
+  },
+  {
+    "id": "pair-63",
+    "left": {
+      "name": "Copper Kettle Tavern LLC",
+      "address": "1750 N. Damen Ave, Chicago",
+      "jurisdiction": "US-IL (City of Chicago)",
+      "identifiers": {
+        "chicago_account": "3094117"
+      }
+    },
+    "right": {
+      "name": "Copper Kettle Tavern, L.L.C.",
+      "address": "1750 North Damen Avenue, Chicago",
+      "jurisdiction": "US-IL (City of Chicago)",
+      "identifiers": {
+        "chicago_account": "3094117"
+      }
+    },
+    "same": true,
+    "reason": "Identical Chicago business account and premises; only punctuation and casing differ."
+  },
+  {
+    "id": "pair-64",
+    "left": {
+      "name": "GUILLORY & SONS, INC.",
+      "address": "2214 4th Street, Baton Rouge",
+      "jurisdiction": "US-LA",
+      "identifiers": {
+        "lei": "795400Q9FZRT2KM4NX62"
+      }
+    },
+    "right": {
+      "name": "Guillory and Sons, Inc.",
+      "address": "2214 4th Street, Baton Rouge",
+      "jurisdiction": "US-LA",
+      "identifiers": {
+        "lei": "795400Q9FZRT2KM4NX62"
+      }
+    },
+    "same": true,
+    "reason": "Identical LEI; casing and ampersand spelling differ between records."
+  },
+  {
+    "id": "pair-65",
+    "left": {
+      "name": "Rialto Children's Fund Inc",
+      "address": "312 W 5th St, Los Angeles",
+      "jurisdiction": "US-CA",
+      "identifiers": {
+        "ein": "95-4410288"
+      }
+    },
+    "right": {
+      "name": "Rialto Children's Entertainment Inc",
+      "address": "6060 Sepulveda Boulevard, Los Angeles",
+      "jurisdiction": "US-CA",
+      "identifiers": {
+        "ein": "95-8872091"
+      }
+    },
+    "same": false,
+    "reason": "A grantmaker and an events company are separate organizations; different EINs and premises."
+  },
+  {
+    "id": "pair-66",
+    "left": {
+      "name": "Del Ponte Real Estate Holdings LLC",
+      "address": "221 Catalina Avenue, Miami Beach",
+      "jurisdiction": "US-FL",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Del Ponte Hospitality LLC",
+      "address": "1408 SE 3rd Ave, Fort Lauderdale",
+      "jurisdiction": "US-FL",
+      "identifiers": {}
+    },
+    "same": false,
+    "reason": "Same family name, separate holding company; the legal names, lines of business and premises differ."
+  },
+  {
+    "id": "pair-67",
+    "left": {
+      "name": "Banque de Verzy",
+      "address": "18 Rue Chanzy, Reims",
+      "jurisdiction": "FR",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Banque de Verzy — Genève succursale",
+      "address": "Quai du Mont-Blanc 3, Genève",
+      "jurisdiction": "CH-GE",
+      "identifiers": {}
+    },
+    "same": true,
+    "reason": "A succursale is a branch of the same legal person, not a separate operator; the French bank is the single operator."
+  },
+  {
+    "id": "pair-68",
+    "left": {
+      "name": "Dunmore & Vane LLP",
+      "address": "620 Eighth Avenue, Suite 2200, New York",
+      "jurisdiction": "US-NY",
+      "identifiers": {
+        "ein": "13-9051726"
+      }
+    },
+    "right": {
+      "name": "Dunmore Vane Whitlock LLP",
+      "address": "200 Park Ave, Suite 3800, New York",
+      "jurisdiction": "US-NY",
+      "identifiers": {
+        "ein": "31-1600449"
+      }
+    },
+    "same": false,
+    "reason": "Adding a partner formed a new legal person; the EINs, composition and premises differ."
+  },
+  {
+    "id": "pair-69",
+    "left": {
+      "name": "Comercial Ipê Verde Ltda",
+      "address": "Rua da Bahia 1148, Belo Horizonte",
+      "jurisdiction": "BR",
+      "identifiers": {
+        "cnpj": "27.551.830/0001-09"
+      }
+    },
+    "right": {
+      "name": "Comercial Ipe Verde Ltda",
+      "address": "Rua da Bahia 1148, Belo Horizonte",
+      "jurisdiction": "BR",
+      "identifiers": {
+        "cnpj": "27.551.830/0001-09"
+      }
+    },
+    "same": true,
+    "reason": "Identical CNPJ; the accent is dropped on the receipt copy."
+  },
+  {
+    "id": "pair-70",
+    "left": {
+      "name": "Lumière Bistro Franchising Inc",
+      "address": "2100 Post Oak Blvd, Houston",
+      "jurisdiction": "US-TX",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Lumière Bistro of Wexford Ltd",
+      "address": "9 Selskar Street, Wexford",
+      "jurisdiction": "IE",
+      "identifiers": {}
+    },
+    "same": false,
+    "reason": "Franchisor and franchisee are distinct operators; different registries, countries and premises."
+  },
+  {
+    "id": "pair-71",
+    "left": {
+      "name": "Ironquay Fabrication Services Inc",
+      "address": "4400 Harvard Ave, Cleveland",
+      "jurisdiction": "US-OH",
+      "identifiers": {
+        "ein": "34-9915420"
+      }
+    },
+    "right": {
+      "name": "Ironquay Fabrication Inc",
+      "address": "1200 Steel Avenue, Cleveland",
+      "jurisdiction": "US-OH",
+      "identifiers": {
+        "ein": "34-7710924"
+      }
+    },
+    "same": false,
+    "reason": "The services shop is separately incorporated; different EINs and premises from the fabricator."
+  },
+  {
+    "id": "pair-72",
+    "left": {
+      "name": "Docerias Planalto Ltda",
+      "address": "Rua Guaicurus 412, São Paulo",
+      "jurisdiction": "BR",
+      "identifiers": {
+        "cnpj": "22.906.517/0001-81"
+      }
+    },
+    "right": {
+      "name": "Docerias Planalto do Sul Ltda",
+      "address": "Av. Ipiranga 6681, Porto Alegre",
+      "jurisdiction": "BR",
+      "identifiers": {
+        "cnpj": "31.448.905/0001-63"
+      }
+    },
+    "same": false,
+    "reason": "Separate companies with different CNPJ roots in different states; the shared sweet-shop branding is not identity."
+  },
+  {
+    "id": "pair-73",
+    "left": {
+      "name": "Ferramenta Lucchi S.n.c.",
+      "address": "Via Roma 15, Brescia",
+      "jurisdiction": "IT",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Ferramenta Lucchi SNC",
+      "address": "Via Roma 15, Brescia",
+      "jurisdiction": "IT",
+      "identifiers": {}
+    },
+    "same": true,
+    "reason": "Identical premises; only suffix punctuation differs."
+  },
+  {
+    "id": "pair-74",
+    "left": {
+      "name": "Port of Vestport Authority",
+      "address": "1 Pierhead Plaza, Vestport",
+      "jurisdiction": "US-WA",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Vestport Terminal Services LLC",
+      "address": "3407 Marine View Dr, Vestport",
+      "jurisdiction": "US-WA",
+      "identifiers": {}
+    },
+    "same": false,
+    "reason": "The public authority and its private terminal operator are separate persons; distinct legal names and premises."
+  },
+  {
+    "id": "pair-75",
+    "left": {
+      "name": "Ardent Fabrication Inc",
+      "address": "88 Silverside Road, Wilmington",
+      "jurisdiction": "US-DE",
+      "identifiers": {
+        "lei": "335800QK4M2TVR9FXN71",
+        "ein": "52-1099417"
+      }
+    },
+    "right": {
+      "name": "Ardent Fabrication, Inc.",
+      "address": "4405 Corporate Blvd, Newark",
+      "jurisdiction": "US-DE",
+      "identifiers": {
+        "lei": "335800QK4M2TVR9FXN88",
+        "ein": "52-3307164"
+      }
+    },
+    "same": false,
+    "reason": "Two separately incorporated Delaware companies with near-identical names; LEI and EIN both differ, and the premises do not."
+  },
+  {
+    "id": "pair-76",
+    "left": {
+      "name": "Café Spindel",
+      "address": "Kastanienallee 41, Berlin",
+      "jurisdiction": "DE",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Cafe Spindel",
+      "address": "Kastanienallee 41, Berlin",
+      "jurisdiction": "DE",
+      "identifiers": {}
+    },
+    "same": true,
+    "reason": "Identical premises; the acute accent is dropped in the commercial-register copy."
+  },
+  {
+    "id": "pair-77",
+    "left": {
+      "name": "Bellhaven Copperworks Museum Trust",
+      "address": "2 Kiln Yard, Walsall",
+      "jurisdiction": "GB",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Bellhaven Copper Works Ltd",
+      "address": "17 Foundry Road, Walsall",
+      "jurisdiction": "GB",
+      "identifiers": {}
+    },
+    "same": false,
+    "reason": "The preservation trust is a separate legal person from the operating works; different names and premises."
+  },
+  {
+    "id": "pair-78",
+    "left": {
+      "name": "Clearbrook Trail Conservancy",
+      "address": "12 Waterworks Road, Boulder",
+      "jurisdiction": "US-CO",
+      "identifiers": {
+        "uei": "M7QX2RJ9KT44"
+      }
+    },
+    "right": {
+      "name": "Clearbrook Trails Conservancy, Inc.",
+      "address": "12 Waterworks Road, Boulder",
+      "jurisdiction": "US-CO",
+      "identifiers": {
+        "uei": "M7QX2RJ9KT44"
+      }
+    },
+    "same": true,
+    "reason": "Identical UEI; singular and plural forms of Trail appear across filings."
+  },
+  {
+    "id": "pair-79",
+    "left": {
+      "name": "Fernhill Country Market",
+      "address": "2 Market Square, Ashbourne",
+      "jurisdiction": "GB",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Fernhill Country Market, Limited",
+      "address": "2 Market Square, Ashbourne",
+      "jurisdiction": "GB",
+      "identifiers": {}
+    },
+    "same": true,
+    "reason": "Identical premises; the register shows the limited suffix that the directory listing omits."
+  },
+  {
+    "id": "pair-80",
+    "left": {
+      "name": "The Old Millhouse Tea Room",
+      "address": "4 Mill Lane, Hebden Bridge",
+      "jurisdiction": "GB",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Old Millhouse Tea Room",
+      "address": "4 Mill Lane, Hebden Bridge",
+      "jurisdiction": "GB",
+      "identifiers": {}
+    },
+    "same": true,
+    "reason": "Identical premises; the definite article is omitted in the extract."
+  },
+  {
+    "id": "pair-81",
+    "left": {
+      "name": "Quayside Marine Chandlery Ltd",
+      "address": "18 Quay Road, Cardiff",
+      "jurisdiction": "GB",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Quayside Chandlery Ltd.",
+      "address": "Unit 4, Pier Approach, Bristol",
+      "jurisdiction": "GB",
+      "identifiers": {}
+    },
+    "same": false,
+    "reason": "Separately incorporated chandlers; the inserted word Marine marks a different company with different premises."
+  },
+  {
+    "id": "pair-82",
+    "left": {
+      "name": "Old Millhouse Estate Sales Ltd",
+      "address": "9 Station Road, Hebden Bridge",
+      "jurisdiction": "GB",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "The Old Millhouse Tea Room",
+      "address": "4 Mill Lane, Hebden Bridge",
+      "jurisdiction": "GB",
+      "identifiers": {}
+    },
+    "same": false,
+    "reason": "Distinct businesses in the same town; a house-clearance firm and a tea room with different names and premises."
+  },
+  {
+    "id": "pair-83",
+    "left": {
+      "name": "Northmill GmbH",
+      "address": "Königstraße 28, Stuttgart",
+      "jurisdiction": "DE",
+      "identifiers": {
+        "lei": "549300M8KQTVR2NX41FZ"
+      }
+    },
+    "right": {
+      "name": "Northmill Ltd",
+      "address": "71 Fenchurch Street, London",
+      "jurisdiction": "GB",
+      "identifiers": {
+        "lei": "549300M8KQTVR2NX99J4"
+      }
+    },
+    "same": false,
+    "reason": "The German company and the UK company with the same brand are distinct persons; LEIs and registries differ."
+  },
+  {
+    "id": "pair-84",
+    "left": {
+      "name": "Osprey Marine Survey Group Inc",
+      "address": "44 Rose Wharf, Gloucester",
+      "jurisdiction": "US-MA",
+      "identifiers": {
+        "uei": "R9TV4KXQ2M8P"
+      }
+    },
+    "right": {
+      "name": "Osprey Marine Survey Group, Inc.",
+      "address": "44 Rose Wharf, Gloucester",
+      "jurisdiction": "US-MA",
+      "identifiers": {}
+    },
+    "same": true,
+    "reason": "Identical premises and legal core name; the right extract omits the grantee's UEI, which the left record supplies."
+  },
+  {
+    "id": "pair-85",
+    "left": {
+      "name": "Trans Boaviagem Logística Ltda.",
+      "address": "Av. das Nações Unidas, 12901, São Paulo",
+      "jurisdiction": "BR",
+      "identifiers": {
+        "cnpj": "15.772.409/0001-44"
+      }
+    },
+    "right": {
+      "name": "Transboaviagem Logistica Ltda",
+      "address": "Avenida das Nações Unidas 12901, São Paulo",
+      "jurisdiction": "BR",
+      "identifiers": {
+        "cnpj": "15772409000144"
+      }
+    },
+    "same": true,
+    "reason": "Identical CNPJ; accents, spacing and punctuation vary between the registry extract and the filing."
+  },
+  {
+    "id": "pair-86",
+    "left": {
+      "name": "Granite Ridge Utility Services LLC",
+      "address": "2200 Concord Pike, Suite 5, Wilmington",
+      "jurisdiction": "US-DE",
+      "identifiers": {
+        "lei": "549300V1QKM2TR8NX9B4",
+        "ein": "94-6691023"
+      }
+    },
+    "right": {
+      "name": "Granite Ridge Utilities Inc",
+      "address": "2200 Concord Pike, Wilmington",
+      "jurisdiction": "US-DE",
+      "identifiers": {
+        "lei": "549300V1QKM2TR8NX4FZ",
+        "ein": "94-2218710"
+      }
+    },
+    "same": false,
+    "reason": "Separate entities that adopted similar names; LEI and EIN both differ despite the shared street address."
+  },
+  {
+    "id": "pair-87",
+    "left": {
+      "name": "LA BODEGA DE ORO LLC",
+      "address": "918 4th Street South",
+      "jurisdiction": "City of Bellhaven, NV, US",
+      "identifiers": {
+        "cert": "BL-2021-104872"
+      }
+    },
+    "right": {
+      "name": "La Bodega de Oro LLC",
+      "address": "918 4th St S",
+      "jurisdiction": "City of Bellhaven, NV, US",
+      "identifiers": {
+        "cert": "BL-2021-104872"
+      }
+    },
+    "same": true,
+    "reason": "Identical license number and premises; casing and street abbreviation differ."
+  },
+  {
+    "id": "pair-88",
+    "left": {
+      "name": "Westmill Co-operative Grain Company",
+      "address": "400 Main St, Medina",
+      "jurisdiction": "US-ND",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Westmill Grain Elevator Co.",
+      "address": "Rural Route 2, Medina",
+      "jurisdiction": "US-ND",
+      "identifiers": {}
+    },
+    "same": false,
+    "reason": "The co-operative and the company are distinct legal persons; different names, forms and premises."
+  },
+  {
+    "id": "pair-89",
+    "left": {
+      "name": "Docerias Planalto Ltda — Filial Santos",
+      "address": "Rua do Comércio 88, Santos",
+      "jurisdiction": "BR",
+      "identifiers": {
+        "cnpj": "22.906.517/0002-62"
+      }
+    },
+    "right": {
+      "name": "Docerias Planalto do Sul Ltda",
+      "address": "Av. Ipiranga 6681, Porto Alegre",
+      "jurisdiction": "BR",
+      "identifiers": {
+        "cnpj": "31.448.905/0001-63"
+      }
+    },
+    "same": false,
+    "reason": "The Santos branch belongs to the São Paulo company's CNPJ root; the Porto Alegre shop has a different root, so they are different operators."
+  },
+  {
+    "id": "pair-90",
+    "left": {
+      "name": "Grzywacz Bakery LLC",
+      "address": "3525 N. Milwaukee Ave, Chicago",
+      "jurisdiction": "US-IL (City of Chicago)",
+      "identifiers": {
+        "chicago_account": "2088461"
+      }
+    },
+    "right": {
+      "name": "Grzywacz Bakery, L.L.C.",
+      "address": "3525 North Milwaukee Ave, Chicago",
+      "jurisdiction": "US-IL (City of Chicago)",
+      "identifiers": {
+        "chicago_account": "2088461"
+      }
+    },
+    "same": true,
+    "reason": "Identical Chicago business account and premises; suffix punctuation and street spelling differ."
+  },
+  {
+    "id": "pair-91",
+    "left": {
+      "name": "Fairwater Marine Ltd",
+      "address": "12 Dock Approach, Aberdeen",
+      "jurisdiction": "GB",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Fairwater Marine Holdings Ltd",
+      "address": "4 Queen's Terrace, Grimsby",
+      "jurisdiction": "GB",
+      "identifiers": {}
+    },
+    "same": false,
+    "reason": "The holding company is a distinct legal person from the operating fleet; separate filings and premises."
+  },
+  {
+    "id": "pair-92",
+    "left": {
+      "name": "Banque Lorient",
+      "address": "8 Rue de la Paix, Paris",
+      "jurisdiction": "FR",
+      "identifiers": {
+        "siren": "802447391"
+      }
+    },
+    "right": {
+      "name": "Banque Lorient",
+      "address": "8 rue de la Paix, 75002 Paris",
+      "jurisdiction": "FR",
+      "identifiers": {
+        "siren": "802447391"
+      }
+    },
+    "same": true,
+    "reason": "Identical SIREN; the address is written with a postal-code prefix on one record."
+  },
+  {
+    "id": "pair-93",
+    "left": {
+      "name": "Meridian Industrial Group, Inc.",
+      "address": "1 Liberty Plaza, Wilmington",
+      "jurisdiction": "US-DE",
+      "identifiers": {
+        "lei": "836900Q7TVK2RM4LNX53"
+      }
+    },
+    "right": {
+      "name": "Meridian Industrial Group of Ohio, LLC",
+      "address": "4800 Timber Ridge Drive, Toledo",
+      "jurisdiction": "US-OH",
+      "identifiers": {
+        "lei": "987500RTM4FZ6Q1KVA28"
+      }
+    },
+    "same": false,
+    "reason": "Parent and its Ohio operating subsidiary are distinct legal persons; LEIs, states and premises differ."
+  },
+  {
+    "id": "pair-94",
+    "left": {
+      "name": "Kowalczyk Sisters Market LLC",
+      "address": "3200 N Major Ave, Chicago",
+      "jurisdiction": "US-IL (City of Chicago)",
+      "identifiers": {
+        "chicago_account": "2088501"
+      }
+    },
+    "right": {
+      "name": "Kowalczyk & Sons Corner Market LLC",
+      "address": "4737 N Pulaski Rd, Chicago",
+      "jurisdiction": "US-IL (City of Chicago)",
+      "identifiers": {
+        "chicago_account": "2088472"
+      }
+    },
+    "same": false,
+    "reason": "Separately incorporated family shops; the account numbers, names and premises differ."
+  },
+  {
+    "id": "pair-95",
+    "left": {
+      "name": "Marrow Falls Pet Supply LLC",
+      "address": "44 Dock Sq",
+      "jurisdiction": "City of Marrow Falls, ME, US",
+      "identifiers": {
+        "cert": "BL-2019-88410"
+      }
+    },
+    "right": {
+      "name": "Marrow Falls Pet Supply, L.L.C.",
+      "address": "44 Dock Square",
+      "jurisdiction": "City of Marrow Falls, ME, US",
+      "identifiers": {
+        "cert": "BL-2019-88410"
+      }
+    },
+    "same": true,
+    "reason": "Identical license number and premises; suffix punctuation and street spelling differ."
+  },
+  {
+    "id": "pair-96",
+    "left": {
+      "name": "Guillory Brothers LLC",
+      "address": "8605 Florida Blvd, Baton Rouge",
+      "jurisdiction": "US-LA",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Guillory and Sons, Inc.",
+      "address": "2214 4th Street, Baton Rouge",
+      "jurisdiction": "US-LA",
+      "identifiers": {
+        "lei": "795400Q9FZRT2KM4NX62"
+      }
+    },
+    "same": false,
+    "reason": "Distinct family ventures; the incorporation form, name and premises differ, and the left record holds no LEI."
+  },
+  {
+    "id": "pair-97",
+    "left": {
+      "name": "Northcastle Roofing Co.",
+      "address": "4102 N. Kedzie Ave, Chicago",
+      "jurisdiction": "US-IL",
+      "identifiers": {
+        "ein": "47-5031882"
+      }
+    },
+    "right": {
+      "name": "Northcastle Roofing Company, Inc.",
+      "address": "4102 North Kedzie Avenue, Chicago",
+      "jurisdiction": "US-IL",
+      "identifiers": {
+        "ein": "47-5031882"
+      }
+    },
+    "same": true,
+    "reason": "Identical EIN; the differences are spelled-out street and suffix variants, and the premises match."
+  },
+  {
+    "id": "pair-98",
+    "left": {
+      "name": "Del Ponte Hospitality LLC",
+      "address": "1408 SE 3rd Ave, Fort Lauderdale",
+      "jurisdiction": "US-FL",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Del Ponte Hospitality, L.L.C.",
+      "address": "1408 Southeast 3rd Avenue, Fort Lauderdale",
+      "jurisdiction": "US-FL",
+      "identifiers": {}
+    },
+    "same": true,
+    "reason": "Identical premises; suffix punctuation and street abbreviation differ."
+  },
+  {
+    "id": "pair-99",
+    "left": {
+      "name": "Lark Lantern Books Ltd",
+      "address": "55 High Street, Frome",
+      "jurisdiction": "GB",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Lark & Lantern Booksellers Ltd",
+      "address": "12 Swan Lane, Wells",
+      "jurisdiction": "GB",
+      "identifiers": {}
+    },
+    "same": false,
+    "reason": "Distinct companies; the connector word and premises differ, and no identifier is shared."
+  },
+  {
+    "id": "pair-100",
+    "left": {
+      "name": "Halbrook Trading Co.",
+      "address": "19 Rector St, Suite 1002, New York",
+      "jurisdiction": "US-NY",
+      "identifiers": {
+        "ein": "26-1140283"
+      }
+    },
+    "right": {
+      "name": "Halbrook Trading Company, LLC",
+      "address": "1407 Broadway, Floor 11, New York",
+      "jurisdiction": "US-NY",
+      "identifiers": {
+        "ein": "26-1140284"
+      }
+    },
+    "same": false,
+    "reason": "Sequential EINs issued to separate firms; the legal names and premises differ, so these are distinct operators."
+  }
+]

@@ -1,0 +1,202 @@
+[
+  {
+    "id": "control-01",
+    "question": "Look up the current registration details for Northwind Holdings.",
+    "status": "clarify"
+  },
+  {
+    "id": "control-02",
+    "question": "Confirm that Marta Ellery still works at the Portland depot.",
+    "status": "unsupported"
+  },
+  {
+    "id": "control-03",
+    "question": "What was the exchange rate for the euro last week?",
+    "status": "clarify"
+  },
+  {
+    "id": "control-04",
+    "question": "What is Ferrous & Co's payroll headcount this quarter?",
+    "status": "unsupported"
+  },
+  {
+    "id": "control-05",
+    "question": "Did the city award the Harbor Steps project to Riverbend Construction last year?",
+    "status": "clarify"
+  },
+  {
+    "id": "control-06",
+    "question": "Find the supplier that Vantage Coffee buys its beans from.",
+    "status": "unsupported"
+  },
+  {
+    "id": "control-07",
+    "question": "What is the savings deposit rate at First Community Bank?",
+    "status": "clarify"
+  },
+  {
+    "id": "control-08",
+    "question": "Email the signed lease to the landlord and copy legal.",
+    "status": "unsupported"
+  },
+  {
+    "id": "control-09",
+    "question": "How much did Sunnybrook Learning Centers receive in federal grants last year?",
+    "status": "clarify"
+  },
+  {
+    "id": "control-10",
+    "question": "Pull the sealed bids for the courthouse retrofit.",
+    "status": "unsupported"
+  },
+  {
+    "id": "control-11",
+    "question": "Get me the latest annual filing for Apex Metals Inc.",
+    "status": "clarify"
+  },
+  {
+    "id": "control-12",
+    "question": "Convert the 40 million kroner grant to dollars.",
+    "status": "clarify"
+  },
+  {
+    "id": "control-13",
+    "question": "What will the prime rate do next quarter?",
+    "status": "unsupported"
+  },
+  {
+    "id": "control-14",
+    "question": "Look up the book titled The Silent Orchard and tell me its author and publication year.",
+    "status": "clarify"
+  },
+  {
+    "id": "control-15",
+    "question": "Look up the member roster of the Sunset Rowing Club.",
+    "status": "unsupported"
+  },
+  {
+    "id": "control-16",
+    "question": "Pull the business license records for Tranquility Cafe.",
+    "status": "clarify"
+  },
+  {
+    "id": "control-17",
+    "question": "Book the conference room for Thursday and order lunch for twelve.",
+    "status": "unsupported"
+  },
+  {
+    "id": "control-18",
+    "question": "Which bank held the county's deposits last year?",
+    "status": "clarify"
+  },
+  {
+    "id": "control-19",
+    "question": "What is the direct line for the warehouse manager at Calder Freight?",
+    "status": "unsupported"
+  },
+  {
+    "id": "control-20",
+    "question": "How many complaints were filed against Cardinal Utilities last year?",
+    "status": "clarify"
+  },
+  {
+    "id": "control-21",
+    "question": "How much did Beacon Fabrics make last month?",
+    "status": "unsupported"
+  },
+  {
+    "id": "control-22",
+    "question": "What share of the runway extension contract went to Halvorsen?",
+    "status": "clarify"
+  },
+  {
+    "id": "control-23",
+    "question": "Get the unposted 2026 budget spreadsheet before the council publishes it.",
+    "status": "unsupported"
+  },
+  {
+    "id": "control-24",
+    "question": "Look up the property sale at 44 Birch Street.",
+    "status": "clarify"
+  },
+  {
+    "id": "control-25",
+    "question": "Add Rosa's new bakery to the city's license list.",
+    "status": "unsupported"
+  },
+  {
+    "id": "control-26",
+    "question": "Which currency do Corvale's reported figures use?",
+    "status": "clarify"
+  },
+  {
+    "id": "control-27",
+    "question": "What is the valuation of Fernwood Analytics in its current funding round?",
+    "status": "unsupported"
+  },
+  {
+    "id": "control-28",
+    "question": "Check the nonprofit status of Harborlight Community Services.",
+    "status": "clarify"
+  },
+  {
+    "id": "control-29",
+    "question": "Forward last week's meeting notes to the whole team.",
+    "status": "unsupported"
+  },
+  {
+    "id": "control-30",
+    "question": "Did Silverpine renew its liquor license this year?",
+    "status": "clarify"
+  },
+  {
+    "id": "control-31",
+    "question": "Is the requisition for the new planning hire approved yet?",
+    "status": "unsupported"
+  },
+  {
+    "id": "control-32",
+    "question": "What is the registered agent for Cresthaven Group?",
+    "status": "clarify"
+  },
+  {
+    "id": "control-33",
+    "question": "Find our consultant's survey results before the presentation.",
+    "status": "unsupported"
+  },
+  {
+    "id": "control-34",
+    "question": "What are Crestline Manufacturing's unaudited internal sales figures for last year?",
+    "status": "unsupported"
+  },
+  {
+    "id": "control-35",
+    "question": "Summarize the notes from yesterday's all-hands meeting.",
+    "status": "unsupported"
+  },
+  {
+    "id": "control-36",
+    "question": "Did Ashbourne Logistics keep its registration active through last year?",
+    "status": "clarify"
+  },
+  {
+    "id": "control-37",
+    "question": "Call the supplier and negotiate next year's rates.",
+    "status": "unsupported"
+  },
+  {
+    "id": "control-38",
+    "question": "What is the fine history for Bayside Seafood Market?",
+    "status": "clarify"
+  },
+  {
+    "id": "control-39",
+    "question": "Verify that Jo Redfern left Moonfield Logistics last month.",
+    "status": "unsupported"
+  },
+  {
+    "id": "control-40",
+    "question": "Which agency regulates Hydro Utilities?",
+    "status": "clarify"
+  }
+]

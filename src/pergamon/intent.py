@@ -12,6 +12,7 @@ from pergamon.intents import (
     civic,
     collections,
     contractors,
+    entertainment,
     environment,
     finance,
     holdings,
@@ -140,6 +141,7 @@ def _interpretations(clean: str) -> Iterator[Route]:
         legislation.interpret,
         civic.interpret,
         environment.interpret,
+        entertainment.research_route,
         finance.interpret,
         holdings.interpret,
         organizations.interpret,
@@ -165,6 +167,10 @@ def _ground(registry: ProviderRegistry, text: str, route: Route) -> Route:
         or isinstance(
             route, (BankQuery, papers.PaperRoute, operators.OperatorRoute, holdings.HoldingsRoute)
         )
+    ):
+        return route
+    if isinstance(route, organizations.OrganizationRoute) and re.search(
+        r"\b(?:LEI|SIREN|ROR|EIN|legal entity identifier)\b", text, re.I
     ):
         return route
     ranked = registry.rank_capabilities(text, limit=3)

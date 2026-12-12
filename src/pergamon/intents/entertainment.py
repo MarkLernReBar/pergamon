@@ -1,26 +1,4 @@
-"""Identification gaps in public entertainment and league records.
-
-The package/media rules already answer questions that name a title, artist or
-team outright. This module covers the adjacent cases they handle imprecisely:
-
-* a screen work described rather than named ("a sitcom about ...") where the
-  caller can offer a proposed title;
-* a music artist named indirectly ("the opener for Radiohead", "the band's
-  encyclopedia page") or described by its hit song;
-* a baseball or hockey club identified by its home park, arena city or
-  descriptive clause, where the directory call returns every team;
-* a fixture named only as "the final matchday" of a league season.
-
-A proposal is never evidence. ``interpret`` may carry a suggested title or
-artist into the query, and :func:`collect` keeps a row only when a publisher
-record itself matches that name (or the named park/city/club), then cites the
-publisher's fields. When nothing matches, the collection reports incompleteness
-instead of returning a plausible-looking row.
-
-``collect`` performs its own reads and must be dispatched for every
-:class:`EntertainmentRoute` before the generic lookup. It is intentionally not
-wired into ``answer.py`` here.
-"""
+"""Identify catalog subjects by published song, plot, venue and fixture details."""
 
 from __future__ import annotations
 
@@ -234,6 +212,7 @@ class EntertainmentRoute(Route):
     season: int | None = None
     matchday: int | None = None
     side: Literal["home", "away"] | None = None
+    decade: int | None = None
 
 
 def _television(text: str, suggestion: str | None) -> EntertainmentRoute | None:
@@ -383,6 +362,49 @@ def interpret(question: str, *, suggestion: str | None = None) -> Route | None:
     )
 
 
+def research_route(question: str) -> Route | None:
+    """Use an identifiable song or a plot as the first hop when no title was supplied."""
+    route = interpret(question)
+    if not isinstance(route, EntertainmentRoute) or not route.clarify:
+        return route
+    if route.medium == "music":
+        song = re.search(r"""(?<!\w)["'‘“]([^"'’”]{2,120})['"’”](?!\w)""", question)
+        if song and _MUSIC_DESCRIPTION.search(question):
+            era = re.search(r"\b((?:19|20)\d0)['’]?s\b", question)
+            return EntertainmentRoute(
+                medium="music",
+                subject=song[1],
+                decade=int(era[1]) if era else None,
+                calls=[call("itunes", "media.search", query=song[1], media="music", limit=10)],
+                scope="Song credits checked against the artist catalog",
+            )
+    if route.medium == "television":
+        subject = re.search(
+            r"\b(sitcom|series|show) (?:follows|is about|centers? on|revolves? around) "
+            r"(?:an? |the )?([^,?!.]+)",
+            question,
+            re.I,
+        )
+        if not subject:
+            return route
+        description = subject[2]
+        if named := re.search(r"([\w-]+) named ([A-Z][\w-]*)", description):
+            terms = [named[1], named[2], subject[1]]
+        else:
+            topic = re.split(r"\b(?:of|in|at|who|that|where)\b", description)[0].strip()
+            terms = [subject[1], topic]
+            if setting := re.search(r"\b([\w-]+) (?:in|near) ([A-Z][\w-]*)", description):
+                terms.extend((setting[1], setting[2]))
+        if len(" ".join(terms).split()) < 3:
+            return route
+        return EntertainmentRoute(
+            medium="television",
+            calls=[call("wikipedia", "pages.search", query=" ".join(terms), limit=8)],
+            scope="Series described in the encyclopedia, checked against TV catalog summaries",
+        )
+    return route
+
+
 def wants_suggestion(question: str) -> bool:
     """Whether this question identifies a work by description alone.
 
@@ -492,6 +514,103 @@ def _name_rows(run: Run, picks: list[Pick], proposal: str, what: str) -> list[Ro
     return _rows(run, contenders, f"the proposed {what} {proposal!r}")
 
 
+def _clues(question: str, summary: str) -> set[str]:
+    ignored = {
+        "which",
+        "what",
+        "this",
+        "does",
+        "about",
+        "follows",
+        "that",
+        "with",
+        "where",
+        "show",
+        "series",
+        "television",
+        "sitcom",
+        "american",
+        "catalog",
+        "give",
+        "entry",
+        "number",
+        "home",
+        "their",
+        "from",
+        "they",
+        "after",
+        "before",
+        "through",
+        "when",
+        "into",
+        "around",
+    }
+    clues = {w for w in _normal(question).split() if len(w) >= 4 and w not in ignored}
+    return clues.intersection(_normal(summary).split())
+
+
+async def _described_show(run: Run, route: EntertainmentRoute) -> list[Row]:
+    candidates: list[tuple[int, Pick]] = []
+    for page in await run.read(route.calls[0], 8):
+        if not re.search(r"\((?:[^()]+ )?(?:TV|television) series\)$", page.record.title, re.I):
+            continue
+        score = len(_clues(run.request.question, str(page.record.facts.get("summary", ""))))
+        candidates.append((score, page))
+    best = _best(candidates)
+    if len(best) != 1:
+        _missing(run, "a unique series description")
+        return []
+    page = best[0]
+    title = page.record.title.rsplit(" (", 1)[0]
+    if not 1 <= len(title) <= 120:
+        return []
+    shows = await run.read(
+        call("tvmaze", "shows.search", query=title, limit=10), 10, columns=_TV_COLUMNS
+    )
+    relevant = [
+        p
+        for p in shows
+        if _normal(p.record.title) == _normal(title)
+        and len(_clues(run.request.question, str(p.record.facts.get("summary", "")))) >= 2
+    ]
+    rows = _rows(run, relevant, "the same title and plot clues in both catalogs")
+    for row in rows:
+        row.fields.update({"reference_" + k: cell for k, cell in page.row().fields.items()})
+    if rows:
+        run.note("The entry matches the title and plot clues in two catalog summaries.")
+    return rows
+
+
+async def _song_credit(run: Run, route: EntertainmentRoute) -> list[Row]:
+    songs = await run.read(route.calls[0], 10)
+    credited: dict[str, Pick] = {}
+    for song in songs:
+        artist = song.record.facts.get("artist")
+        released = str(song.record.facts.get("released_at", ""))[:4]
+        if not isinstance(artist, str) or not 1 <= len(artist) <= 120:
+            continue
+        if _normal(song.record.title) != _normal(route.subject or ""):
+            continue
+        if route.decade and (not released.isdigit() or int(released) // 10 != route.decade // 10):
+            continue
+        credited.setdefault(artist, song)
+    if len(credited) != 1:
+        _missing(run, "a unique artist credit for the recording")
+        return []
+    artist, recording = next(iter(credited.items()))
+    hits = await run.read(
+        call("musicbrainz", "artists.search", query=artist, limit=10), 10, columns=_MUSIC_COLUMNS
+    )
+    rows = _name_rows(run, hits, artist, "credited artist")
+    for row in rows:
+        row.fields.update({"recording_" + k: cell for k, cell in recording.row().fields.items()})
+    if rows:
+        run.note(
+            "The recording credits this artist name. The search covers a bounded page of releases."
+        )
+    return rows
+
+
 async def _television_rows(run: Run, route: EntertainmentRoute) -> list[Row]:
     assert route.target is not None
     picks = await run.read(route.calls[0], 10, columns=_TV_COLUMNS)
@@ -598,8 +717,12 @@ async def collect(run: Run, route: EntertainmentRoute) -> list[Row]:
         raise TypeError("collect() needs an EntertainmentRoute")
     match route.medium:
         case "television":
+            if route.calls[0].provider == "wikipedia":
+                return await _described_show(run, route)
             return await _television_rows(run, route)
         case "music":
+            if route.calls[0].provider == "itunes":
+                return await _song_credit(run, route)
             return await _music_rows(run, route)
         case "mlb":
             return await _mlb_rows(run, route)

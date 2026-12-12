@@ -29,9 +29,9 @@ class OrganizationRoute(Route):
     A register answers a free-text name with every entity that mentions it, so the
     returned records are not yet answers. ``collect`` reads the calls and keeps only
     records that carry the requested name; a name match alone never proves which
-    operator was meant, so more than one match stays a candidate. Dispatch
-    ``collect`` before the generic lookup for every ``OrganizationRoute``.
+    operator was meant, so more than one match stays a candidate.
     """
+    banking: bool = False
 
 
 # --------------------------------------------------------------------------- lexicons
@@ -1473,6 +1473,13 @@ async def collect(run: Run, route: Route) -> list[Row]:
     target = _flat(route.subject or "")
     exact = [pick for pick in records if target and _carries(pick, target)]
     selected = exact or [pick for pick in records if target and _mentioned(pick, target)]
+    if route.banking and len(selected) > 1:
+        # INSEE NAF 64.1 covers monetary intermediation. Compare like-named entities only.
+        banks = [p for p in selected if p.record.identifiers.get("naf") in ("64.11Z","64.19Z")]
+        if banks:
+            selected = banks
+            run.note("Narrowed same-name records to French monetary intermediation (NAF 64.1). "
+                     "The activity classification alone cannot establish authorization.")
     if not selected:
         run.note(
             "No returned record carries the requested name. The register may list this "
@@ -1535,4 +1542,11 @@ def interpret(question: str) -> Route | None:
             unsupported="Ownership, branch and subsidiary relationships are not established by "
             "these legal entity registration records."
         )
-    return _named_route(text)
+    selected = _named_route(text)
+    if (
+        isinstance(selected, OrganizationRoute)
+        and selected.calls[0].provider == "fr-recherche-entreprises"
+        and re.search(r"\b(?:bank|banking|banque)\b", text, re.I)
+    ):
+        selected.banking = True
+    return selected

@@ -256,3 +256,19 @@ async def test_collect_accepts_a_registers_legal_form_suffix() -> None:
     rows = await collect(run, route)
     assert [row.key for row in rows] == ["equinor"]
     assert all(fact.confidence == "direct" for fact in rows[0].fields.values())
+
+
+async def test_activity_filter_only_breaks_ties_when_the_request_specifies_a_bank():
+    firm = record("a", "Example Europe", industry="64.19Z")
+    firm.identifiers["naf"] = "64.19Z"
+    property_owner = record("b","Example Europe",industry="68.20A")
+    property_owner.identifiers["naf"]="68.20A"
+    run = StubRun({("fr-recherche-entreprises","companies.search"):[property_owner,firm]})
+    question = "Find the SIREN of Example Europe, the French banking group."
+    route = interpret(question)
+    assert isinstance(route, OrganizationRoute) and route.banking
+    selected = await collect(run,route)
+    assert [row.key for row in selected] == ["a"]
+    unqualified = route.model_copy(update={"banking":False})
+    both = await collect(run,unqualified)
+    assert len(both) == 2 and all(row.fields["title"].confidence=="candidate" for row in both)

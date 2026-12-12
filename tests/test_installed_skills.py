@@ -13,9 +13,9 @@ from pergamon.mcp_server import create_server
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def test_distributed_skills_agree_and_examples_plan(settings):
+def test_distributed_skills_agree_and_examples_plan(settings, capsys):
     names = {s.name for s in list_skills()}
-    assert len(names) == 16
+    assert len(names) == 17
     plugin = ROOT / "plugins/pergamon"
     for base in (ROOT, plugin):
         assert {p.parent.name for p in (base / "skills").glob("*/SKILL.md")} == names
@@ -36,7 +36,13 @@ def test_distributed_skills_agree_and_examples_plan(settings):
                 continue
             (example,) = re.findall(r"```sh\npergamon (.+)\n```", body)
             args = shlex.split(example)
-            if args[0] == "records":
+            if skill.name == "pergamon-ask":
+                assert args[0] == "ask" and "--preview" in args
+                assert main(args) == 0
+                prepared = json.loads(capsys.readouterr().out)
+                assert prepared["status"] == "preview" and not prepared["sources"]
+                assert prepared["calls"] and prepared["recipe"]["max_calls"] == 60
+            elif args[0] == "records":
                 item = json.loads(args[1])
                 plan = client.post(
                     "/v1/plan",

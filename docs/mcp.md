@@ -4,7 +4,7 @@ Pergamon exposes the same registry and gateway through a Model Context Protocol 
 
 ## Read a guide
 
-Read `pergamon://skills` for the local directory, then use a returned resource URI such as `pergamon://skills/pergamon-company`. Both modes include [all 16 guides](skills.md). In clients without MCP resources, run `uv run --frozen pergamon skills pergamon-company` in the checkout. Check [live results and failure handling](reliability.md) before automating retries.
+Read `pergamon://skills` for the local directory, then use a returned resource URI such as `pergamon://skills/pergamon-company`. Both modes include [all 17 guides](skills.md). In clients without MCP resources, run `uv run --frozen pergamon skills pergamon-company` in the checkout. Check [live results and failure handling](reliability.md) before automating retries.
 
 ## Connect an agent
 
@@ -26,6 +26,32 @@ Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and [clone
 ```
 
 **Verify the connection.** Check for the five tools below. Ask the agent to plan `EIN:13-1684331`, send the returned calls to `read_records` and cite the original record. The result should identify the Ford Foundation. If the terminal appears to wait after `uv run pergamon mcp`, that is normal. The server expects a client to send messages on standard input.
+
+## Ask a question and keep the evidence
+
+Add `"--ask"` after `"--compact"` in the argument list above. The extra read-only tool
+accepts plain English. Start with a preview.
+
+```json
+{"question":"Which charity holds EIN 13-1684331?","preview":true}
+```
+
+Remove `preview` to run it. The default returns a full report. Set `"view":"brief"`
+to see scope, gaps, source failures, changes and up to five cited rows at a time.
+For each fact, `source` is the index into **that page's** `sources`. Read the URIs in
+`resources` with the client's resource reader. These reads reuse the same evidence.
+
+| Link | Contents |
+| --- | --- |
+| `report` | The full JSON including source records and snapshot |
+| `csv` | All rows with field citations, when rows exist |
+| `next` | The next page of findings, when available |
+| `recipe` | Send its `request` back to `ask` to run a fresh comparison when a snapshot exists |
+
+The server retains one brief per session. Save the report before requesting another
+brief or disconnecting. Previews, refusals and failures keep the previous result.
+The full view works without resource support. See the [question guide](../skills/pergamon-ask/SKILL.md)
+for result states and how to report missing evidence.
 
 ## Free source alternatives
 

@@ -1,6 +1,6 @@
 ---
 name: pergamon
-description: Use Pergamon, the self-hosted public/open data gateway, to search and fetch records from 1,432 built-in providers (Crossref, PubMed, arXiv, SEC, USAspending, World Bank, job boards, Socrata, CKAN, GBIF, Open-Meteo, UniProt, and more) over HTTP or MCP. Covers provider discovery, capability schemas, execution, provenance handling, error retry rules, and the hard limits on unsafe or paid sources.
+description: Use Pergamon, the self-hosted public/open data gateway, to search and fetch records from 1,434 built-in providers (Crossref, PubMed, arXiv, SEC, USAspending, World Bank, job boards, Socrata, CKAN, GBIF, Open-Meteo, UniProt, and more) over HTTP or MCP. Covers provider discovery, capability schemas, execution, provenance handling, error retry rules, and the hard limits on unsafe or paid sources.
 ---
 
 # Pergamon
@@ -16,6 +16,10 @@ just one with `pergamon skills pergamon-company` or `pergamon://skills/pergamon-
 Without a local checkout, use `uvx --from git+https://github.com/MarkLernReBar/pergamon.git pergamon`
 in place of `uv run pergamon`. A local plan does not confirm remote availability.
 
+For a plain-language question that needs a cited answer or refreshable table, open
+`pergamon-ask`. Use the optional `ask` tool or `pergamon ask` directly. Use `view: "brief"`
+when the MCP client can read resources. Keep the full report to compare changes.
+
 For an identifier or a precise task use `plan` locally. Inspect the destination and supply
 missing `inputs` before passing selected `calls` into `read_records`. Use `next_calls` to
 continue pages and `retry_calls` only for transient failures after any waiting period.
@@ -24,6 +28,7 @@ Use one tag for jobs. Preserve original job links and provider credit. Check ten
 For a company, paper, dataset, contract, study or package, use `research` first. Pass a short
 public query and choose `company`, `papers`, `datasets`, `public_spending`, `clinical` or
 `software`. Also use `organizations`, `literature`, `jobs`, `tenders`, `places`, `art` and `books`. Use `preview: true` for a local plan. Prefer exact DOIs for known papers.
+
 For another task, inspect `search_capabilities` with the question. Pick the matching input
 schema and check `configuration_error` and allowed aliases. Never guess options.
 

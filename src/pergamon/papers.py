@@ -429,9 +429,12 @@ async def _by_doi(run: Run, route: PaperRoute, doi: str) -> list[Row]:
 
 
 def _record_year(pick: Pick) -> int | None:
-    value = pick.record.facts.get("published_at")
-    if isinstance(value, str) and len(value) >= 4 and value[:4].isdigit():
-        return int(value[:4])
+    # PubMed can publish only a year and month ("1950 Jan"). Preserve that
+    # precision and give the same year credit as an ISO timestamp.
+    for key in ("published_at", "pubdate"):
+        value = pick.record.facts.get(key)
+        if isinstance(value, str) and (year := re.match(r"(\d{4})(?=\D|$)", value)):
+            return int(year[1])
     return None
 
 
@@ -593,7 +596,7 @@ async def _classic(run: Run, picks: list[Pick], year: int | None) -> Row | None:
             or type(count) is not int
             or count < 0
             or _record_year(item) != year
-            or not str(primary.record.facts.get("pubdate", "")).startswith(str(year))
+            or _record_year(primary) != year
             or _words(primary.record.title) != _words(item.record.title)
         ):
             return None

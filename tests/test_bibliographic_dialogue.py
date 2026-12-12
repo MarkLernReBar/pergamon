@@ -481,3 +481,27 @@ def test_citation_rank_is_insufficient_to_establish_a_preprint_contribution(muta
     assert papers._preprint_evidence(route, "9901.00001", indexed, Pick(1, record)) == (
         mutation is None
     )
+
+
+def test_a_pubmed_month_and_year_receives_the_same_credit_as_a_full_date():
+    from pergamon.research import Record
+    from pergamon.run import Pick
+
+    route = papers.interpret("Search for Brown’s 1988 paper and give its PMID.")
+    assert isinstance(route, PaperRoute)
+    dated = Record(
+        id="one",
+        kind="publication",
+        title="Learning on networks",
+        facts={"authors": ["Brown M"], "pubdate": "1988 Jun"},
+    )
+    year_only = Record(
+        id="two",
+        kind="publication",
+        title="Effects of snow",
+        facts={"authors": ["Brown J"], "published_at": "1988-01-01"},
+    )
+    terms = ["networks", "learning"]
+    assert papers._admits(route, terms, Pick(0, dated)) > papers._admits(
+        route, terms, Pick(0, year_only)
+    )

@@ -33,7 +33,7 @@ _BLOCKED = _rx(
 )
 _PEOPLE = _rx(
     r"\b(?:employees?|staff|workers?|hiring\s+managers?|recruiters?|talent\s+teams?|applicants?|"
-    r"candidates?|applied|hires?|interviews?|headcount|roster|directory)\b"
+    r"candidates?|who\s+(?:has\s+)?applied|hires?|interviews?|headcount|roster|directory)\b"
 )
 # Private people data: contact details, individual identities and hire decisions.
 _PRIVATE_ASK = _rx(

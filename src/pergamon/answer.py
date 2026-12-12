@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 import unicodedata
 
+from pergamon import banks, places
 from pergamon.contractors import contractors
 from pergamon.intent import decide
 from pergamon.intents import Route
@@ -178,10 +179,13 @@ async def ask(service: Research, request: AskRequest, request_id: str) -> Report
     if request.preview:
         return report
     run = Run(service, request, report, request_id)
-    rows = (
-        await contractors(run, route)
-        if isinstance(route, LicenseCohort)
-        else await _lookup(run, route)
-    )
+    if isinstance(route, LicenseCohort):
+        rows = await contractors(run, route)
+    elif isinstance(route, banks.BankQuery):
+        rows = await banks.collect(run, route)
+    elif isinstance(route, places.PlaceRoute):
+        rows = await places.collect(run, route)
+    else:
+        rows = await _lookup(run, route)
     run.conclude(rows)
     return finish(report, request)

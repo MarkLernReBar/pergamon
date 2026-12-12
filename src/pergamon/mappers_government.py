@@ -439,7 +439,13 @@ def worldbank_observations(
     observations = _require_list(payload.get("observations"), "World Bank observations")
     indicator = as_dict(payload.get("indicator")) or {}
     country = as_dict(payload.get("country")) or {}
-    indicator_id = string_value(indicator.get("id")) or "indicator"
+    indicator_id = (
+        string_value(indicator.get("id"))
+        or string_value(payload.get("indicator"))
+        or string_value(options.get("indicator"))
+    )
+    if not indicator_id:
+        raise PrimitiveMappingError("World Bank response did not identify the series")
     indicator_name = string_value(indicator.get("value")) or indicator_id
     country_name = string_value(country.get("value")) or string_value(payload.get("country"))
     primitives: list[Primitive] = []

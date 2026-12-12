@@ -14,6 +14,7 @@ from pergamon.providers.utils import as_list, as_object, optional_int
 class WorldBankSeriesOptions(BaseModel):
     country: str = Field(default="US", pattern=r"^[A-Za-z]{2,3}$")
     indicator: str = Field(min_length=2, max_length=80, pattern=r"^[A-Za-z0-9._-]+$")
+    year: int | None = Field(default=None, ge=1000, le=9999)
     per_page: int = Field(default=100, ge=1, le=1_000)
     page: int = Field(default=1, ge=1, le=1_000)
 
@@ -76,6 +77,7 @@ class WorldBankAdapter(SourceAdapter):
             f"{options.country.upper()}/indicator/{options.indicator}",
             allowed_hosts=("api.worldbank.org",),
             params={
+                **({"date": str(options.year)} if options.year is not None else {}),
                 "format": "json",
                 "per_page": options.per_page,
                 "page": options.page,

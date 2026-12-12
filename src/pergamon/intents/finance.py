@@ -1113,6 +1113,10 @@ def _worldbank(question: str) -> Route | None:
             )
         )
     countries = codes[:3] or ([aggregate] if aggregate else [])
+    years = set(re.findall(r"\b(?:19|20)\d{2}\b", question))
+    if len(years) > 1:
+        return Route(clarify="Choose a single reference year for this indicator.")
+    year = int(next(iter(years))) if years else None
     calls = [
         call(
             "worldbank",
@@ -1120,6 +1124,7 @@ def _worldbank(question: str) -> Route | None:
             country=country,
             indicator=code.upper(),
             per_page=100,
+            **({"year": year} if year else {}),
         )
         for country in countries
     ]
@@ -1395,6 +1400,8 @@ def interpret(question: str) -> Route | None:
     """Return a route for a finance task, or None when the question is elsewhere."""
     text = question.strip()
     if not text or "://" in text:
+        return None
+    if re.search(r"\b(?:legal[- ]entity identifier|lei|siren|cnpj|VAT number)\b", text, re.I):
         return None
     if _ADVICE.search(text) and _MARKET.search(text):
         return Route(

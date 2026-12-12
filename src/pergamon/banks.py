@@ -206,15 +206,21 @@ def _institution_row(
     fields = {
         "name": _fact(pick, "title", confidence),
         "certificate_number": _fact(pick, "identifiers.fdic_cert", confidence),
-        "headquarters": _fact(pick, "facts.headquarters", confidence),
     }
+    if pick.record.facts.get("headquarters"):
+        fields["headquarters"] = _fact(pick, "facts.headquarters", confidence)
     if route.rssd:
-        fields["federal_reserve_rssd_id"] = _fact(
-            pick, "identifiers.fdic_rssd_id", confidence
-        )
+        if pick.record.identifiers.get("fdic_rssd_id"):
+            fields["federal_reserve_rssd_id"] = _fact(pick, "identifiers.fdic_rssd_id", confidence)
+        if pick.record.identifiers.get("fdic_holding_company_rssd_id"):
+            fields["holding_company_rssd_id"] = _fact(
+                pick, "identifiers.fdic_holding_company_rssd_id", confidence
+            )
     if pick.record.url:
         fields["record_url"] = _fact(pick, "url", confidence)
     row = Row(key=pick.record.id, fields=fields)
+    if route.rssd and "federal_reserve_rssd_id" not in fields:
+        row.gaps["federal_reserve_rssd_id"] = "The bank RSSD was not published."
     if gap:
         row.gaps["selection"] = gap
     return row
@@ -247,6 +253,8 @@ def _branch_row(pick: Pick) -> Row:
         "address": pick.fact("facts.address"),
         "certificate_number": pick.fact("identifiers.fdic_cert"),
     }
+    if pick.record.identifiers.get("office_id"):
+        fields["office_id"] = pick.fact("identifiers.office_id")
     place_type = pick.record.facts.get("place_type")
     if isinstance(place_type, str):
         fields["place_type"] = pick.fact("facts.place_type")
@@ -282,9 +290,7 @@ async def collect(run: Run, route: Route) -> list[Row]:
     identity = _institution_row(institution, route)
 
     if route.wants == "branches":
-        branches = await run.read(
-            call("fdic-banks", "locations.search", cert=cert, limit=100), 50
-        )
+        branches = await run.read(call("fdic-banks", "locations.search", cert=cert, limit=100), 50)
         selected = [pick for pick in branches if _branch_matches(pick, route)]
         if not selected:
             where = ", ".join(part for part in (route.branch_city, route.branch_state) if part)

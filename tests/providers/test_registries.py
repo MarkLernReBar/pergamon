@@ -53,3 +53,31 @@ async def test_gleif_search_uses_fulltext_filter(settings) -> None:
     )
     await http.close()
     assert result.data["records"] == [{"id": "529900T8BM49AURSDO55"}]
+
+
+async def test_worldbank_same_year_different_indicators_have_distinct_identities(settings):
+    from pergamon.mappers_government import worldbank_observations
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        assert request.url.params["date"] == "2019"
+        code = request.url.path.split("/")[-1]
+        observation = {"date": "2019", "indicator": {"id": code}, "value": 120}
+        return httpx.Response(200, json=[{"total": 1}, [observation]])
+
+    http = HttpGateway(settings, transport=httpx.MockTransport(handler), resolve_dns=False)
+    records = []
+    try:
+        for code in ("SP.POP.TOTL", "NY.GDP.MKTP.CD"):
+            options = WorldBankSeriesOptions(country="ca", indicator=code, year=2019)
+            result = await WorldBankAdapter(http).execute(
+                "indicators.series", options, request_id="test"
+            )
+            (record,) = worldbank_observations(
+                "worldbank", "indicators.series", result.data, options.model_dump()
+            )
+            assert record.id == f"worldbank:{code}:CA:2019"
+            assert record.identifiers["indicator"] == code
+            records.append(record)
+    finally:
+        await http.close()
+    assert records[0].id != records[1].id

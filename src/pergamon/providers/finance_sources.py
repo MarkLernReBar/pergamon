@@ -27,7 +27,9 @@ TREASURY_HOSTS = ("api.fiscaldata.treasury.gov",)
 FRANKFURTER_HOSTS = ("api.frankfurter.dev",)
 BLS_HOSTS = ("api.bls.gov",)
 
-FDIC_INSTITUTION_FIELDS = "CERT,NAME,CITY,STALP,STNAME,ASSET,ACTIVE,WEBADDR,NAMEHCR,RSSDHCR,BKCLASS"
+FDIC_INSTITUTION_FIELDS = (
+    "CERT,NAME,CITY,STALP,STNAME,ASSET,ACTIVE,WEBADDR,NAMEHCR,FED_RSSD,RSSDHCR,BKCLASS"
+)
 FDIC_FINANCIAL_FIELDS = "CERT,REPDTE,ASSET,DEP,NETINC,LNLSNET,EQ"
 FDIC_LOCATION_FIELDS = "CERT,NAME,CITY,STALP,ZIP,ADDRESS,COUNTY"
 FDIC_INSTITUTION_URL = "https://banks.data.fdic.gov/bankfind-suite/bankfind/details/{cert}"
@@ -200,7 +202,8 @@ class FDICAdapter(SourceAdapter):
             "active": record.get("ACTIVE") == 1,
             "website": _website(record.get("WEBADDR")),
             "holding_company": text_value(record.get("NAMEHCR")),
-            "rssd_id": text_value(record.get("RSSDHCR")),
+            "rssd_id": text_value(record.get("FED_RSSD")),
+            "holding_company_rssd_id": text_value(record.get("RSSDHCR")),
             "bank_class": text_value(record.get("BKCLASS")),
             "record_url": FDIC_INSTITUTION_URL.format(cert=cert) if cert else None,
         }
@@ -234,6 +237,10 @@ class FDICAdapter(SourceAdapter):
             identifiers=_identifiers(
                 ("fdic_cert", string_value(cert)),
                 ("fdic_rssd_id", string_value(institution["rssd_id"])),
+                (
+                    "fdic_holding_company_rssd_id",
+                    string_value(institution["holding_company_rssd_id"]),
+                ),
             ),
             attributes=dict(record),
         )

@@ -67,6 +67,7 @@ def test_compare_returns_typed_non_empty_result():
         ("J.P. Morgan Chase & Co.", "JP Morgan Chase and Company"),
         ("A.B.C. Company", "ABC Co"),
         ("J P Morgan Inc", "JP Morgan Inc"),
+        ("U.S. Bank", "US Bank"),
         ("U.S. Bank Inc", "US Bank Inc"),
         ("Acme Widgets LLC d/b/a Widget World", "Acme Widgets LLC"),
         ("Acme Widgets LLC doing business as Widget World", "Acme Widgets L.L.C."),

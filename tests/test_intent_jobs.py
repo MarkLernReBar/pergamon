@@ -217,3 +217,9 @@ def test_out_of_domain_questions_return_none(question: str) -> None:
 def test_counts_cap_the_requested_size(registry: ProviderRegistry) -> None:
     route = validated(registry, "List 5 business license records for Acme Tools in Seattle")
     assert route.limit == 5 and only(route).options["limit"] == 5
+
+
+def test_applied_interest_is_not_a_job_application():
+    assert interpret("What interest rate applied to three-month bills in 2025?") is None
+    route = interpret("Who applied to this vacancy?")
+    assert route and route.unsupported

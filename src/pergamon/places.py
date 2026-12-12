@@ -19,8 +19,21 @@ from pergamon.run import Pick, Run
 # Geocoders answer with one best match; station and network directories list matches.
 _GEOCODER = frozenset({"places.search", "places.reverse", "geocoding.search"})
 _SETTLEMENT = frozenset(
-    {"city", "town", "village", "hamlet", "suburb", "district", "locality", "municipality",
-     "county", "state", "province", "region", "country"}
+    {
+        "city",
+        "town",
+        "village",
+        "hamlet",
+        "suburb",
+        "district",
+        "locality",
+        "municipality",
+        "county",
+        "state",
+        "province",
+        "region",
+        "country",
+    }
 )
 
 
@@ -117,6 +130,7 @@ async def collect(run: Run, route: Route) -> list[Row]:
         return []
     selected = exact + loose if not route.unique else (exact or loose)
     if route.unique and len(selected) > 1:
+        run.note("Several places match this name. Supply the state or region.", incomplete=True)
         candidates = [pick.row() for pick in selected]
         for row in candidates:
             for fact in row.fields.values():

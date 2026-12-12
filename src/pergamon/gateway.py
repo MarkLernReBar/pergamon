@@ -184,7 +184,12 @@ class Gateway:
     @staticmethod
     def _cache_key(provider: str, capability: str, options: object) -> str:
         payload = json.dumps(
-            {"version": 4, "provider": provider, "capability": capability, "options": options},
+            {
+                "version": 5 if provider in {"fdic-banks", "worldbank"} else 4,
+                "provider": provider,
+                "capability": capability,
+                "options": options,
+            },
             sort_keys=True,
             separators=(",", ":"),
             default=str,

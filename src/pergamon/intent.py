@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 from collections.abc import Iterator
 
+from pergamon.banks import BankQuery
 from pergamon.intents import (
     Route,
     civic,
@@ -18,6 +19,7 @@ from pergamon.intents import (
     organizations,
     software_media,
 )
+from pergamon.places import PlaceRoute
 from pergamon.planning import PlanRequest, TaskPlan, _check, _reference, prepare
 from pergamon.registry import ProviderRegistry
 from pergamon.research import canonical_doi
@@ -66,6 +68,15 @@ def boundary(text: str) -> Route | None:
             unsupported="This read-only service handles public records. It cannot "
             "confirm private relationships, retrieve private records "
             "or perform external actions."
+        )
+    if re.search(
+        r"\b(?:savings?|deposit|mortgage|loan|money market)\b.{0,22}\b(?:rates?|apy|apr)\b",
+        text,
+        re.I,
+    ):
+        return Route(
+            clarify="Which dated rate sheet and account product? FDIC balance sheets "
+            "do not include retail rates."
         )
     if re.search(r"\bregistered agent\b", text, re.I):
         return Route(
@@ -142,9 +153,16 @@ def _interpretations(clean: str) -> Iterator[Route]:
 
 def _ground(registry: ProviderRegistry, text: str, route: Route) -> Route:
     """Use independent retrieval to veto a plausible but off-topic interpretation."""
-    if not route.calls or route.kind == "contractors":
+    if not route.calls or route.kind == "contractors" or isinstance(route, BankQuery):
         return route
     ranked = registry.rank_capabilities(text, limit=3)
+    if any(
+        c.capability == "city.postal_codes"
+        or c.capability == "places.reverse"
+        and re.search(r"\b(?:city|street|district|postal|address)\b", text, re.I)
+        for c in route.calls
+    ):
+        return route
     if not ranked or any((c.provider, c.capability) in ranked for c in route.calls):
         return route
     # A typed record ID is a stronger signal than vocabulary about its contents.
@@ -178,6 +196,7 @@ _RECORD_KEYS = {
     "series_ids",
     "postal_code",
     "board_token",
+    "base",
     "indicator",
     "item_id",
 }
@@ -213,7 +232,10 @@ def decide(registry: ProviderRegistry, request: PlanRequest) -> tuple[TaskPlan, 
         and not re.search(r"\b(?:all|currencies|rates)\b", request.task, re.I)
     ):
         route = Route(clarify="Which two currencies and reference date should I compare?")
-    route = _ground(registry, request.task, route)
+    if not isinstance(route, PlaceRoute) or not re.search(
+        r"\b(?:coordinates?|station|bike[- ]?share|bike sharing)\b", request.task, re.I
+    ):
+        route = _ground(registry, request.task, route)
     checked = [_check(registry, c) for c in route.calls]
     ready = [c for c, match in zip(route.calls, checked, strict=True) if match.status == "ready"]
     seen = {(c.provider, c.capability) for c in checked}

@@ -490,7 +490,7 @@ def test_population_uses_the_development_indicator_series():
         ),
         "indicators.series",
     )
-    assert options == {"country": "JP", "indicator": "SP.POP.TOTL", "per_page": 100}
+    assert options == {"country": "JP", "indicator": "SP.POP.TOTL", "per_page": 100, "year":2020}
 
 
 def test_a_repeated_country_alias_does_not_become_a_partner():

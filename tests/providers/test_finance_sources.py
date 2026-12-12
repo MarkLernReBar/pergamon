@@ -75,7 +75,12 @@ async def test_fdic_search_builds_filters_and_normalizes(settings) -> None:
     assert institution["asset_thousand_usd"] == 240758000
     assert result.data["total"] == 3
     assert result.page is not None and result.page.next_cursor == "1"
-    assert result.primitives[0].identifiers == {"fdic_cert": "11063", "fdic_rssd_id": "1075612"}
+    assert result.primitives[0].identifiers == {
+        "fdic_cert": "11063",
+        "fdic_holding_company_rssd_id": "1075612",
+    }
+    assert institution["rssd_id"] is None
+    assert institution["holding_company_rssd_id"] == "1075612"
     assert "STALP" in result.source_urls[0]
 
 
@@ -460,3 +465,36 @@ def test_build_adapters_exposes_five_providers(settings) -> None:
         "frankfurter",
         "treasury-fiscaldata",
     }
+
+
+async def test_bank_and_parent_are_different_legal_entities(settings) -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        fields = request.url.params["fields"].split(",")
+        assert "FED_RSSD" in fields and "RSSDHCR" in fields
+        return httpx.Response(
+            200,
+            json={
+                "meta": {"total": 1},
+                "data": [
+                    {
+                        "data": {
+                            "CERT": 3890,
+                            "NAME": "Simmons Bank",
+                            "FED_RSSD": "663245",
+                            "RSSDHCR": "1094828",
+                            "NAMEHCR": "SIMMONS FIRST NATIONAL CORP",
+                            "CITY": "Pine Bluff",
+                            "STALP": "AR",
+                        }
+                    }
+                ],
+            },
+        )
+
+    http = gateway(settings, handler)
+    try:
+        item = await call_adapter(FDICAdapter(http), "institutions.get", {"cert": 3890})
+        assert item.primitives[0].identifiers["fdic_rssd_id"] == "663245"
+        assert item.primitives[0].identifiers["fdic_holding_company_rssd_id"] == "1094828"
+    finally:
+        await http.close()

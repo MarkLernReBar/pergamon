@@ -3,11 +3,36 @@
 from __future__ import annotations
 
 import re
+import unicodedata
 from collections.abc import Iterable
+from typing import TYPE_CHECKING
 
 from pydantic import JsonValue
 
 from pergamon.intents import Route, call
+
+if TYPE_CHECKING:
+    from pergamon.questions import Row
+    from pergamon.run import Pick, Run
+
+
+def _flat(text: str) -> str:
+    words = re.findall(r"\w+", unicodedata.normalize("NFKC", text).casefold())
+    if len(words) > 1 and words[0] == "the":
+        words = words[1:]
+    return " ".join(words)
+
+
+class OrganizationRoute(Route):
+    """A lookup that names one organization and must still find that name.
+
+    A register answers a free-text name with every entity that mentions it, so the
+    returned records are not yet answers. ``collect`` reads the calls and keeps only
+    records that carry the requested name; a name match alone never proves which
+    operator was meant, so more than one match stays a candidate. Dispatch
+    ``collect`` before the generic lookup for every ``OrganizationRoute``.
+    """
+
 
 # --------------------------------------------------------------------------- lexicons
 
@@ -618,6 +643,39 @@ _RESEARCH_PHRASE = re.compile(
     r"\s+[A-Z][\w'’&.-]*(?:\s+[A-Z][\w'’&.-]*){0,2})?)\b"
 )
 
+# A proper-name run: capitalized tokens joined by capitalization or a lowercase link
+# word ("University of Oxford", "Bank of America", "Johnson and Johnson"). Punctuation
+# ends the run, so a trailing appositive ("..., the German chemicals company") is dropped.
+_PROPER = r"[A-Z][\w'’&./\-]*"
+_PROPER_LINK = (
+    r"(?:of|the|and|for|de|del|della|der|den|van|von|da|di|du|la|le|und|y|e)"
+)
+_PROPER_RUN = _PROPER + r"(?:(?:\s+(?:" + _PROPER + r"|" + _PROPER_LINK + r")))*"
+# Questions name a subject after the field they ask about: "the city of X", "the LEI for X".
+_FIELD_NAME = re.compile(
+    r"(?:(?P<lead>" + _PROPER_RUN + r")\s+)?\b(?P<word>(?i:of|for))\s+(?:(?i:the)\s+)?"
+    r"(?P<name>" + _PROPER_RUN + r")"
+)
+# A name that still contains registry vocabulary or ends in a function word is a
+# fragment of the request, never an organization.
+_ASK_WORDS = re.compile(
+    r"\b(?:LEI|ROR(?:\s+ID)?|SIREN|SIRET|CNPJ|EIN|VAT|IRS|charity\s+number|"
+    r"address|jurisdiction|registration|registered\s+office|head\s*office|"
+    r"headquarters|HQ)\b",
+    re.I,
+)
+_STOP_END = re.compile(
+    r"\b(?:the|a|an|of|for|and|or|in|at|on|to|by|with|its|their|that|which|who|"
+    r"from|as)\s*$",
+    re.I,
+)
+_LEADING_PRONOUN = re.compile(r"^(?:i|i['’]m|we|we['’]re|me|my|our)\b", re.I)
+_INDIRECT_SUBJECT = re.compile(
+    r"\b(?:the|this|that)\s+(?:" + _ENTITY_NOUN + r")\s+"
+    r"(?:that|which|who|whose|behind|making|producing|operating|running|owning)\b",
+    re.I,
+)
+
 # --------------------------------------------------------------------------- helpers
 
 
@@ -765,6 +823,9 @@ def _clean_name(raw: str) -> str | None:
         or _country_code(name)
         or _state_code(name)
         or _SOURCE.fullmatch(name)
+        or _ASK_WORDS.search(name)
+        or _STOP_END.search(name)
+        or _LEADING_PRONOUN.match(name)
     ):
         return None
     if re.match(
@@ -856,6 +917,9 @@ def _extract_name(text: str) -> str | None:
     name = _first_name(text, prefixes)
     if name:
         return name
+    name = _field_name(text)
+    if name:
+        return name
     name = _first_name(
         text,
         (
@@ -877,6 +941,23 @@ def _extract_name(text: str) -> str | None:
             return name
     if _RESEARCH_TERM.search(text):
         return _first_name(text, (_ACTION_PLAIN, _RESEARCH_PHRASE))
+    return None
+
+
+def _field_name(text: str) -> str | None:
+    """Take the subject named after the field a question asks about.
+
+    A multi-part request stacks field labels ("LEI, jurisdiction, city of X"), which
+    makes label-anchored captures swallow the whole list. The subject is instead the
+    last capitalized run introduced by "of"/"for", keeping a name that itself
+    contains "of" ("University of Oxford").
+    """
+    for match in reversed(list(_FIELD_NAME.finditer(text))):
+        lead, word, tail = match.group("lead"), match.group("word"), match.group("name")
+        raw = f"{lead} {word} {tail}" if lead else tail
+        name = _clean_name(raw)
+        if name:
+            return name
     return None
 
 
@@ -1150,6 +1231,14 @@ def _named_route(text: str) -> Route | None:
         if _EIN_REQUEST.search(text):
             return _propublica_search(name, state, limit, unique)
 
+    if not name and _INDIRECT_SUBJECT.search(text):
+        # "The nonprofit that operates X" describes a role, not a registrant. A name
+        # match alone would pick a different organization with the same words.
+        return Route(
+            clarify="A description of what an organization does does not identify one "
+            "registrant. Name the organization itself, or give its registry identifier."
+        )
+
     if research:
         if name:
             return _ror_search(name, region, limit, unique)
@@ -1238,7 +1327,8 @@ def _ror_search(
     options = {"query": name}
     if region:
         options["country_code"] = region
-    return Route(
+    kind = OrganizationRoute if specific else Route
+    return kind(
         calls=[call("ror", "organizations.search", **options)],
         scope=(
             "ROR research organizations in " + region
@@ -1257,7 +1347,7 @@ def _propublica_search(
     options = {"query": name}
     if state:
         options["state"] = state
-    return Route(
+    return OrganizationRoute(
         calls=[call("propublica-nonprofits", "organizations.search", **options)],
         scope="US tax-exempt organizations",
         subject=name,
@@ -1267,7 +1357,7 @@ def _propublica_search(
 
 
 def _gleif_search(name: str, limit: int | None, unique: bool) -> Route:
-    return Route(
+    return OrganizationRoute(
         calls=[
             call(
                 "gleif",
@@ -1302,7 +1392,7 @@ def _local_search(
     *,
     option: str = "query",
 ) -> Route:
-    return Route(
+    return OrganizationRoute(
         calls=[call(provider, capability, **{option: name})],
         alternatives=[
             call(
@@ -1318,6 +1408,90 @@ def _local_search(
         kind="company" if unique else "lookup",
         limit=limit,
     )
+
+
+# --------------------------------------------------------------------------- selection
+
+
+# Legal forms a register appends to the name the caller already gave.
+_LEGAL_FORM = frozenset(
+    "inc incorporated llc ltd limited plc gmbh ag se sa sas sarl bv nv ab oy oyj "
+    "as asa pty corp corporation company co holdings group lp llp kk spa srl".split()
+)
+
+
+def _names(pick: Pick) -> set[str]:
+    record = pick.record
+    values = (record.title, record.facts.get("name"), record.facts.get("legal_name"))
+    return {_flat(value) for value in values if isinstance(value, str)}
+
+
+def _carries(pick: Pick, target: str) -> bool:
+    for name in _names(pick):
+        if name == target:
+            return True
+        if name.startswith(target + " "):
+            tail = name[len(target) + 1 :].split()
+            if tail and all(word.strip(".") in _LEGAL_FORM for word in tail):
+                return True
+    return False
+
+
+def _mentioned(pick: Pick, target: str) -> bool:
+    padded = " " + target + " "
+    return any(padded in " " + name + " " for name in _names(pick))
+
+
+async def collect(run: Run, route: Route) -> list[Row]:
+    """Read the route's calls, then keep only records that carry the requested name."""
+    if not isinstance(route, OrganizationRoute):
+        raise TypeError("collect() needs an OrganizationRoute")
+    size = min(route.limit or run.request.limit or 10, run.request.limit or 200)
+    if len(route.calls) == 1:
+        groups = [await run.read(route.calls[0], size)]
+    else:
+        groups = await run.read_many(route.calls, size)
+    if not any(groups) and route.alternatives:
+        for substitute in route.alternatives:
+            alternate = await run.read(substitute, size)
+            if alternate:
+                run.note(
+                    "The primary lookup had no usable records. "
+                    f"Results came from {substitute.provider}."
+                )
+                groups = [alternate]
+                break
+    if any(groups) and not all(groups):
+        run.note("Some requested sources returned no records.", incomplete=True)
+    records: list[Pick] = []
+    seen: set[str] = set()
+    for group in groups:
+        for pick in group:
+            if pick.record.id not in seen:
+                seen.add(pick.record.id)
+                records.append(pick)
+    target = _flat(route.subject or "")
+    exact = [pick for pick in records if target and _carries(pick, target)]
+    selected = exact or [pick for pick in records if target and _mentioned(pick, target)]
+    if not selected:
+        run.note(
+            "No returned record carries the requested name. The register may list this "
+            "entity under a different name or legal form.",
+            incomplete=True,
+        )
+        return []
+    if len(selected) > 1 or not exact:
+        run.note(
+            "A matching name does not by itself identify one legal entity; confirm the "
+            "record against a registration identifier or jurisdiction.",
+            incomplete=True,
+        )
+    rows = [pick.row() for pick in selected[:size]]
+    if len(rows) > 1 or not exact:
+        for row in rows:
+            for fact in row.fields.values():
+                fact.confidence = "candidate"
+    return rows
 
 
 # --------------------------------------------------------------------------- entry point

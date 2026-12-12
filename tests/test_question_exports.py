@@ -7,6 +7,7 @@ import pytest
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
+from pergamon import __version__
 from pergamon.app import create_app
 from pergamon.cli import main
 from pergamon.mcp_server import create_server
@@ -14,6 +15,21 @@ from pergamon.questions import Report
 from pergamon.tables import difference
 
 Q = "What charity has EIN 13-1684331?"
+
+
+@pytest.mark.parametrize(
+    ("arguments", "expected"),
+    [
+        (["--version"], f"pergamon {__version__}"),
+        (["--help"], f"Pergamon {__version__}"),
+        (["ask", "--help"], "rows[].fields"),
+    ],
+)
+def test_offline_version_and_answer_contract(arguments, expected, capsys):
+    with pytest.raises(SystemExit) as exit_status:
+        main(arguments)
+    assert exit_status.value.code == 0
+    assert expected in capsys.readouterr().out
 
 
 @pytest.fixture

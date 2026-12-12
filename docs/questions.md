@@ -27,6 +27,8 @@ The opt-in interpreter uses deterministic rules and typed inputs. It supports a 
 
 ## Read an answer like an agent
 
+Run `pergamon --version` to identify an installed CLI. In a full JSON report,
+the answer is the table in `rows`, with each row's values under `fields`.
 Start with `status` even when the HTTP response is 200.
 
 | Status | CLI exit | What to do |

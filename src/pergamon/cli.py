@@ -11,6 +11,7 @@ from typing import get_args
 import uvicorn
 from pydantic import JsonValue, ValidationError
 
+from pergamon import __version__
 from pergamon.answer import ask
 from pergamon.brief import brief
 from pergamon.cache import build_cache
@@ -49,11 +50,12 @@ _REJECT_EXITS: dict[str, int] = {"no_rows": 4}
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="pergamon",
-        description="Search public sources and follow evidence.",
+        description=f"Pergamon {__version__} · Search public sources and follow evidence.",
         epilog="Start with ask 'Which charity holds EIN 13-1684331?' or research papers <DOI>. "
         "Use plan for tasks, IDs or URLs. Pass detail, next_call or related to records. "
         "Use call only for full upstream data.",
     )
+    parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     serve = subparsers.add_parser("serve", help="Run the HTTP API")
@@ -79,7 +81,16 @@ def _parser() -> argparse.ArgumentParser:
     planner.add_argument("--candidates", type=int, default=1, help="Text alternatives to inspect")
     for interface in (serve, planner, mcp):
         interface.add_argument("--ask", action="store_true", help="Enable question workflows")
-    question = subparsers.add_parser("ask", help="Research a public question with cited answers")
+    question = subparsers.add_parser(
+        "ask",
+        help="Research a public question with cited answers",
+        description="Read status first. The answers are in rows[].fields. Each field points "
+        "to a record in sources. Check coverage, gaps and conflicts before making a claim.",
+        epilog="Try pergamon ask 'Which charity holds EIN 13-1684331?' --preview. "
+        "Check coverage.possible_providers, then remove --preview to read records. "
+        "Exit 3 retains partial rows, 4 means empty, 2 needs clarification or a different "
+        "request, and 1 means the investigation failed.",
+    )
     question.add_argument("question")
     question.add_argument("--limit", type=int, help="Rows per window (lookup 10, cohort 200)")
     question.add_argument("--max-calls", type=int, default=20, help="Logical source-call budget")

@@ -5,8 +5,9 @@ from __future__ import annotations
 import html
 import re
 import unicodedata
+from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, JsonValue
 
 from pergamon.intents import Route, call, collections
 from pergamon.questions import Link, Row
@@ -16,19 +17,120 @@ from pergamon.run import Pick, Run
 _BYLINE = re.compile(r"\b(?:[A-Z][\w-]+\s+)?([A-Z][\w-]+)(?:\s+and\s+([A-Z][\w-]+))?['’]s\b")
 _QUOTED = re.compile(r"""(?<!\w)["'“‘]([^"'”’\n]{4,120})["'”’](?!\w)""")
 _AUTHOR = re.compile(r"\bby\s+((?:[A-Z][\w.-]+(?:\s+(?:and\s+)?(?=[A-Z]))?){1,6})")
-_YEAR = re.compile(r"\b(?:18|19|20)\d\d\b")
-_CITATION = re.compile(r"\b(?:citation classic|(?:highly|most|frequently)[- ]cited)\b", re.I)
+_YEAR = re.compile(r"\b(?:1[5-9]|20)\d\d\b")
+_DOI_TEXT = re.compile(r"\b10\.\d{4,9}/\S+")
+_ARXIV_ID = re.compile(r"\b\d{4}\.\d{4,5}(?:v\d+)?\b")
+_POSSESSIVE = re.compile(r"['’]s\b")
+_NAME_PART = re.compile(r"^(?:[A-Z][\w'’.-]*|[A-Z]\.)$")
+_INITIALISED = re.compile(r"\b((?:[A-Z]\.\s*){1,3})([A-Z][\w-]{1,30})\b")
+# "the note in which Shannon set out ..." names the author as the subject of the clause.
+_SUBJECT_CLAUSE = re.compile(
+    r"\b(?:in\s+which|which|where|who|whom|that)\s+(?:[A-Z][\w'’-]+\s+){0,2}"
+    r"([A-Z][\w'’-]+)\s+([a-z]+)\b"
+)
+
+# A citation question is recognisable by what it asks for, not by its subject.
+_BIBLIOGRAPHY = re.compile(
+    r"\b(?:journals?|DOIs?|citations?|cit(?:e|es|ed)|bibliograph\w*|references?|proceedings?|"
+    r"preprints?|arxiv|e-?prints?)\b",
+    re.I,
+)
+_WORK = re.compile(
+    r"\b(?:papers?|articles?|notes?|essays?|stud(?:y|ies)|preprints?|proposals?|lectures?|"
+    r"address(?:es)?|reports?|thes(?:is|es)|monographs?|manuscripts?|memoirs?)\b",
+    re.I,
+)
+_PREPRINT = re.compile(r"\b(?:preprints?|arxiv|e-?prints?)\b", re.I)
+
+# The noun a possessive byline introduces ("Shannon's paper", "Codd's case").
+_AUTHORED = frozenset(
+    "address algorithm analysis argument article book case claim communication conclusion "
+    "construction contribution critique data definition discovery discussion equation essay "
+    "finding formula framework hypothesis idea insight investigation law lecture lemma letter "
+    "manuscript memoir method model monograph note paper principle proof proposal result review "
+    "study survey theorem theory thesis treatment work".split()
+)
+_AUTHORING_VERB = frozenset(
+    "argued coined constructed defined derived described established examined formulated "
+    "introduced outlined presented proposed proved published reported set showed studied "
+    "wrote".split()
+)
+# Words that end a personal name in English prose but name an institution here.
+_INSTITUTIONS = frozenset(
+    "academy administration agency association bank board bureau center centre chamber college "
+    "committee company corporation corp council court department foundation gmbh group inc "
+    "institute institution laboratory labs ltd ministry office press program project school "
+    "service services society trust university".split()
+)
+_PARTICLES = frozenset("van von de der den da di du le la del della dos das bin ibn al y".split())
+
+# Words that describe the question or the citation rather than the work itself.
+_SCAFFOLDING = frozenset(
+    """
+    a an the and or but if while of in on at to for from with by as is are was were be been
+    being it its this that these those there here which what whose where when who whom why how
+    i im me my we our you your he she they them his her their
+    has have had do does did can could would should will shall may might must not no
+    about into over under after before between during through per via than then so such also
+    just only very more most same other another each every
+    need needs want wants give gives tell tells show shows find finds look looks search searches
+    please thanks thank help helps looking finishing writing written wrote prepare preparing
+    compile compiling put provide quote quoting
+    paper papers article articles note notes essay essays study studies preprint preprints
+    proposal proposals lecture lectures address addresses report reports thesis theses
+    monograph monographs manuscript manuscripts memoir memoirs
+    journal journals publication publications published publish publishes publishing
+    author authors byline coauthors
+    introduced introduce introduces introducing set sets forth laid lay laying founding founder
+    document documents central key important seminal classic famous well known landmark
+    literature review reviews bibliography bibliographic entry entries citation citations cite cited
+    reference references list lists doi dois pmid pmids isbn arxiv eprint eprints
+    title titles word words exactly exact printed print original originally full complete
+    correct use used using belong belongs belonging
+    question questions answer answers ask asked context
+    identifier identifiers classification classifications filed plus carried subject subjects
+    name names called appeared appear appearing came come comes out
+    first second third last final edition issue volume page pages
+    year years decade century
+    """.split()
+)
+
+# A work named by what it introduced rather than by its title is, by construction, one
+# of the most cited works of its year. The floor keeps the candidate page small enough
+# that a single record can dominate it; it never decides which record that is.
+_NOTABLE_CITATIONS = 1000
+
+_REFERENCE_TYPES = frozenset(
+    {"component", "peer-review", "journal-issue", "journal-volume", "journal", "grant", "dataset"}
+)
+_ERRATUM = re.compile(
+    r"^(?:errata|erratum|corrigenda|corrigendum|correction|retraction|retracted|comment|reply|"
+    r"response|addendum)\b"
+    r"|\b(?:erratum|errata|corrigendum|corrigenda|correction to|retraction of|retracted article)\b",
+    re.I,
+)
 
 
 class PaperRoute(Route):
     doi: str | None = None
     authors: list[str] = Field(default_factory=list)
-    cited: bool = False
+    year: int | None = None
+    preprint: bool = False
+    identify: Literal["citation", "contribution"] = "citation"
 
 
 def _words(text: str) -> list[str]:
     value = unicodedata.normalize("NFKC", html.unescape(text)).casefold()
     return re.findall(r"\w+", value)
+
+
+def _fold(text: str) -> str:
+    value = unicodedata.normalize("NFKD", html.unescape(text))
+    return "".join(char for char in value if not unicodedata.combining(char)).casefold()
+
+
+def _folded_words(text: str) -> list[str]:
+    return re.findall(r"\w+", _fold(text))
 
 
 def _exact(item: RecordCall, doi: str) -> RecordCall:
@@ -44,6 +146,126 @@ def exact(route: Route, doi: str) -> PaperRoute:
         },
         doi=doi,
     )
+
+
+def _quoted(text: str) -> str | None:
+    """The first quoted span that names a work rather than a venue or a byline."""
+    for match in _QUOTED.finditer(text):
+        prefix = text[max(0, match.start() - 30) : match.start()]
+        if re.search(r"\b(?:by|in|at|from|of)\s*$", prefix, re.I):
+            continue
+        return match[1]
+    return None
+
+
+def _word_after(text: str, start: int) -> str:
+    for word in _folded_words(text[start : start + 40]):
+        if word.isdigit() and len(word) == 4:
+            continue
+        return word
+    return ""
+
+
+def _person(value: str) -> bool:
+    candidate = value.strip(" .,;:'’").rstrip(".")
+    return (
+        2 <= len(candidate) <= 40
+        and candidate[0].isalpha()
+        and not candidate.isupper()
+        and candidate.casefold() not in _AUTHORED
+        and candidate.casefold() not in _SCAFFOLDING
+    )
+
+
+def _possessive_surnames(text: str) -> list[str]:
+    surnames: list[str] = []
+    for match in _POSSESSIVE.finditer(text):
+        if _word_after(text, match.end()) not in _AUTHORED:
+            continue
+        tokens = text[max(0, match.start() - 40) : match.start()].split()
+        name: list[str] = []
+        for token in reversed(tokens):
+            cleaned = token.strip(",;:()'’\"")
+            if cleaned and (cleaned.casefold() in _PARTICLES or _NAME_PART.match(cleaned)):
+                name.append(cleaned)
+                continue
+            break
+        if name and _person(name[0]):
+            surnames.append(name[0])
+    return surnames
+
+
+def _authors(text: str) -> list[str]:
+    names: list[str] = _possessive_surnames(text)
+    if match := _AUTHOR.search(text):
+        for part in match[1].split(" and "):
+            surname = part.split()[-1].rstrip(".")
+            if _person(surname):
+                names.append(surname)
+    for match in _INITIALISED.finditer(text):
+        surname = match[2]
+        # Initials plus a surname identify a person only in an authored context.
+        if _word_after(text, match.end()) not in _AUTHORING_VERB | _AUTHORED:
+            continue
+        if _person(surname):
+            names.append(surname)
+    for match in _SUBJECT_CLAUSE.finditer(text):
+        surname = match[1]
+        if match[2] not in _AUTHORING_VERB or surname.casefold() in _INSTITUTIONS:
+            continue
+        if _person(surname):
+            names.append(surname)
+    return list(dict.fromkeys(name for name in names if name))
+
+
+def _inside_identifier(text: str, start: int, end: int) -> bool:
+    before = text[start - 1] if start else " "
+    after = text[end] if end < len(text) else " "
+    if before.isdigit() or after.isdigit() or before == ".":
+        return True
+    return after == "." and end + 1 < len(text) and text[end + 1].isdigit()
+
+
+def _stated_year(text: str) -> int | None:
+    plain = _QUOTED.sub(" ", _DOI_TEXT.sub(" ", text))
+    for match in _YEAR.finditer(plain):
+        if _inside_identifier(plain, match.start(), match.end()):
+            continue
+        return int(match[0])
+    return None
+
+
+def _content(text: str) -> list[str]:
+    return [
+        word
+        for word in _folded_words(text)
+        if len(word) > 2 and word not in _SCAFFOLDING and not word.isdigit()
+    ]
+
+
+def _cognate(left: str, right: str) -> bool:
+    """Recognise a translated or inflected form of the same word from shared trigrams."""
+    if left == right:
+        return True
+    shorter, longer = sorted((left, right), key=len)
+    if len(shorter) < 6 or len(shorter) * 4 < len(longer) * 3:
+        return False
+    grams = [{word[i : i + 3] for i in range(len(word) - 2)} for word in (shorter, longer)]
+    shared = len(grams[0] & grams[1])
+    return 2 * shared / (len(grams[0]) + len(grams[1])) >= 0.5
+
+
+def _coverage(question: list[str], title: str) -> float:
+    """Share of the published title's own words that the question supplies."""
+    words = [
+        word
+        for word in _folded_words(title)
+        if len(word) > 2 and word not in _SCAFFOLDING and not word.isdigit()
+    ]
+    if not words:
+        return 0.0
+    hits = sum(1 for word in words if any(_cognate(word, query) for query in question))
+    return hits / len(words)
 
 
 def interpret(text: str) -> Route | None:
@@ -72,8 +294,6 @@ def interpret(text: str) -> Route | None:
                 )
             return exact(route, doi)
         return route
-    if not re.search(r"\b(?:journal|article|PMID|DOI|paper|proceedings)\b", text, re.I):
-        return None
     if re.search(r"\bPMID\b(?!\s*[:#]?\s*\d)", text, re.I) and (year := _YEAR.search(text)):
         if authors := _BYLINE.search(text):
             names = [n for n in authors.groups() if n]
@@ -82,32 +302,55 @@ def interpret(text: str) -> Route | None:
                 calls=[call("pubmed", "articles.search", query=query, limit=20)],
                 kind="papers",
                 authors=names,
-                cited=bool(_CITATION.search(text)),
                 scope="PubMed author and year search, checked against the paper's title",
             )
-    if not re.search(r"\bjournal\b", text, re.I) or not (by := _AUTHOR.search(text)):
+    preprint = bool(_PREPRINT.search(text))
+    if not (_BIBLIOGRAPHY.search(text) or preprint) or _ARXIV_ID.search(text):
         return None
-    names = [part.split()[-1] for part in by[1].strip().split(" and ")]
-    if title := _QUOTED.search(text):
-        subject = title[1]
-    elif phrase := re.search(r"\b(?:introduced|proposed)\s+([^,;?.]{4,100})", text, re.I):
-        subject = phrase[1]
-    else:
+    subject = _quoted(text)
+    surnames = _authors(text)
+    published = _stated_year(text)
+    if not (subject or surnames or (published and _WORK.search(text))):
         return None
+    content = _content(text)
+    if preprint and published and not (subject or surnames):
+        return PaperRoute(
+            calls=[
+                call(
+                    "openalex",
+                    "works.search",
+                    query=" ".join(content[:12])[:400],
+                    filter=(f"publication_year:{published},cited_by_count:>{_NOTABLE_CITATIONS}"),
+                    limit=20,
+                )
+            ],
+            kind="papers",
+            year=published,
+            preprint=True,
+            identify="contribution",
+            subject=None,
+            scope=f"Works published in {published} matching the described contribution",
+        )
+    named = {_fold(name) for name in surnames}
+    words = [*surnames, *(word for word in content if _fold(word) not in named)]
+    query = (" ".join([subject, *surnames]) if subject else " ".join(words))[:400]
+    filters = [] if preprint else ["type:journal-article"]
+    if published:
+        filters += [
+            f"from-pub-date:{published:04d}-01-01",
+            f"until-pub-date:{published + 1:04d}-01-01",
+        ]
+    options: dict[str, JsonValue] = {"query": query, "limit": 20}
+    if filters:
+        options["filter"] = ",".join(filters)
     return PaperRoute(
-        calls=[
-            call(
-                "crossref",
-                "works.search",
-                query=" ".join([subject, *names]),
-                filter="type:journal-article",
-                limit=10,
-            )
-        ],
+        calls=[call("crossref", "works.search", **options)],
         kind="papers",
         subject=subject,
-        authors=names,
-        scope="Journal articles matching the title and named authors",
+        authors=surnames,
+        year=published,
+        preprint=preprint,
+        scope="Journal articles matching the named author, year and title",
     )
 
 
@@ -161,9 +404,7 @@ async def _by_doi(run: Run, route: PaperRoute, doi: str) -> list[Row]:
             "The registry supplies a publication year only. Ignore the normalized month and day."
         )
     if primary.record.facts.get("issued") or primary.record.facts.get("published-print"):
-        run.note(
-            "Check date-parts. Missing month and day default to 1 in published_at."
-        )
+        run.note("Check date-parts. Missing month and day default to 1 in published_at.")
     if not all(pages):
         run.note("Only indexes returning the requested DOI are represented.")
     if re.search(r"\b(?:work id|openalex)\b", run.request.question, re.I) and not any(
@@ -182,91 +423,182 @@ async def _by_doi(run: Run, route: PaperRoute, doi: str) -> list[Row]:
     return [row]
 
 
-def _candidates(run: Run, picks: list[Pick]) -> list[Row]:
-    run.note("Several papers fit this citation. Specify a title or identifier.", incomplete=True)
-    rows = [p.row() for p in picks]
+def _record_year(pick: Pick) -> int | None:
+    value = pick.record.facts.get("published_at")
+    if isinstance(value, str) and len(value) >= 4 and value[:4].isdigit():
+        return int(value[:4])
+    return None
+
+
+def _author_names(pick: Pick) -> list[set[str]]:
+    authors = pick.record.facts.get("authors")
+    if not isinstance(authors, list):
+        return []
+    return [set(_folded_words(str(name))) for name in authors]
+
+
+def _is_reference_noise(pick: Pick) -> bool:
+    value = pick.record.facts.get("type")
+    if isinstance(value, str) and value in _REFERENCE_TYPES:
+        return True
+    return bool(_ERRATUM.search(pick.record.title))
+
+
+def _admits(route: PaperRoute, question: list[str], pick: Pick) -> float | None:
+    """Score one candidate on independent evidence, or reject it outright."""
+    if _is_reference_noise(pick):
+        return None
+    year = _record_year(pick)
+    if route.year and year is not None and abs(year - route.year) > 1:
+        return None
+    score = 2.0 * _coverage(question, pick.record.title)
+    if route.authors:
+        names = _author_names(pick)
+        found = sum(1 for surname in route.authors if any(_fold(surname) in name for name in names))
+        if found < len(route.authors):
+            return None
+        score += 3.0 * found / len(route.authors)
+    elif score < 1.2:
+        # Without an author, the question must supply most of the published title.
+        return None
+    if route.year and year is not None:
+        score += 2.0 if year == route.year else 1.0
+    return score
+
+
+def _page_start(pick: Pick) -> int:
+    value = pick.record.facts.get("page")
+    if isinstance(value, str):
+        first = re.split(r"[-–—]", value.strip(), maxsplit=1)[0].strip()
+        if first.isdigit():
+            return int(first)
+    return 1 << 30
+
+
+def _same_work(left: Pick, right: Pick) -> bool:
+    if _words(left.record.title) != _words(right.record.title):
+        return False
+    authors = _author_names(left)
+    if not authors:
+        return True
+    return any(name & other for name in authors for other in _author_names(right))
+
+
+def _candidates(run: Run, picks: list[Pick], reason: str) -> list[Row]:
+    run.note(reason, incomplete=True)
+    rows = [p.row() for p in picks[:3]]
     for row in rows:
         for cell in row.fields.values():
             cell.confidence = "candidate"
-    return rows[: run.request.limit or 10]
+    return rows
 
 
-async def _most_cited(run: Run, picks: list[Pick]) -> Row | None:
-    """Compare publication counts only within the retrieved, disambiguated group."""
-    if not picks or not run.remaining:
-        return None
-    by_pmid = {pick.record.identifiers.get("pmid", ""): pick for pick in picks}
-    if len(by_pmid) != len(picks) or not all(k.isdecimal() for k in by_pmid):
-        return None
-    query = "(" + " OR ".join(f"EXT_ID:{k}" for k in by_pmid) + ") AND SRC:MED"
-    counts = await run.read(
-        call("europepmc", "articles.search", query=query, result_type="lite", limit=len(picks)),
-        len(picks),
-        columns=("citedByCount",),
+def _window(item: RecordCall, first: int, last: int) -> RecordCall:
+    filters = [
+        part
+        for part in str(item.options.get("filter", "")).split(",")
+        if part and not part.startswith(("from-pub-date:", "until-pub-date:"))
+    ]
+    filters += [f"from-pub-date:{first:04d}-01-01", f"until-pub-date:{last:04d}-01-01"]
+    return item.model_copy(update={"options": {**item.options, "filter": ",".join(filters)}})
+
+
+async def _search(run: Run, route: PaperRoute) -> list[tuple[float, Pick]]:
+    """Read a bounded candidate page and keep only records that fit the evidence."""
+    if not route.calls:
+        return []
+    question = _content(run.request.question)
+    columns = ("page", "type", "issued", "published-print", "published-online")
+
+    def ranked(page: list[Pick]) -> list[tuple[float, Pick]]:
+        scored: list[tuple[float, Pick]] = []
+        for pick in page:
+            score = _admits(route, question, pick)
+            if score is not None:
+                scored.append((score, pick))
+        return sorted(scored, key=lambda item: item[0], reverse=True)
+
+    found = ranked(await run.read(route.calls[0], 20, columns=columns))
+    if found or not route.year or run.remaining <= 0:
+        return found
+    # A work can reach the register the year after it appeared. Retry one year either side.
+    widened = _window(route.calls[0], route.year - 1, route.year + 2)
+    return ranked(await run.read(widened, 20, columns=columns))
+
+
+async def _by_contribution(run: Run, route: PaperRoute) -> list[Row]:
+    """Identify a work named only by what it introduced, then read its own record."""
+    picks = await run.read(route.calls[0], 20, columns=("publication_year",))
+    measured: list[tuple[int, Pick]] = []
+    for pick in picks:
+        value = pick.record.facts.get("cited_by_count")
+        if type(value) is int and value >= 0:
+            measured.append((value, pick))
+    if len(measured) < 6:
+        run.note("Too few works matched the description to identify one.", incomplete=True)
+        return []
+    measured.sort(key=lambda item: item[0], reverse=True)
+    (top, best), (runner_up, _) = measured[0], measured[1]
+    # One work that attracted an order of magnitude more citations than the next match
+    # is the work the description points at; anything closer is not identifiable here.
+    if top < 10 * max(runner_up, 1):
+        return _candidates(
+            run,
+            [pick for _, pick in measured],
+            "Several works match the description. Name the title or author.",
+        )
+    doi = best.record.identifiers.get("doi", "")
+    if match := re.match(r"10\.48550/arxiv\.(\S+)$", doi, re.I):
+        if resolved := await run.read(
+            call("arxiv", "papers.get", id=match[1]), 1, columns=("primary_category",)
+        ):
+            row = resolved[0].row()
+            row.key = "arxiv:" + match[1]
+            run.note(
+                "Identified from the described contribution across the works registered "
+                f"in {route.year}, then read the preprint's own record. Confirm the title.",
+                incomplete=True,
+            )
+            return [row]
+    run.note(
+        "Identified from the described contribution by citation weight among the matching "
+        "works. Confirm the title before citing.",
+        incomplete=True,
     )
-    measured: dict[str, tuple[int, Pick]] = {}
-    for candidate in counts:
-        pmid = candidate.record.identifiers.get("MED", "")
-        value = candidate.record.facts.get("citedByCount")
-        if pmid in by_pmid and type(value) is int and value >= 0:
-            measured[pmid] = (value, candidate)
-    if measured.keys() != by_pmid.keys():
-        return None
-    maximum = max(n for n, _ in measured.values())
-    best = [k for k, (n, _) in measured.items() if n == maximum]
-    if len(best) != 1 or not maximum:
-        return None
-    row = by_pmid[best[0]].row()
-    _combine(row, measured[best[0]][1], "europepmc", "Both records report the same PMID.")
-    run.note("Highest Europe PMC citation count among the matching records on this page.")
-    return row
+    return [best.row()]
 
 
 async def collect(run: Run, route: PaperRoute) -> list[Row]:
     if route.doi:
         return await _by_doi(run, route, route.doi)
-    matches: list[Pick] = []
-    target = _words(route.subject or "")
-    for p in (await run.read_many(route.calls, 20))[0]:
-        authors = p.record.facts.get("authors")
-        if not isinstance(authors, list) or not all(
-            any(name.casefold() in _words(str(a)) for a in authors) for name in route.authors
-        ):
-            continue
-        title = _words(p.record.title)
-        if target and title[: len(target)] != target:
-            continue
-        matches.append(p)
-    if not matches:
-        run.note("No title and author match on the checked publication page.")
+    if route.identify == "contribution":
+        return await _by_contribution(run, route)
+    ranked = await _search(run, route)
+    if not ranked:
+        run.note("No publisher record matched the author, year and title in this question.")
         return []
-    if len(matches) > 1 and route.cited:
-        if row := await _most_cited(run, matches):
-            return [row]
-        return _candidates(run, matches)
-    if len(matches) > 1:
-        if target:
-            matching = [m for m in matches if _words(m.record.title) == target]
-            if matching:
-                matches = matching
-        else:
-            tokens = set(_words(run.request.question)) - {
-                "a",
-                "an",
-                "as",
-                "of",
-                "in",
-                "the",
-                "this",
-                "and",
-                "it",
-                "for",
-                "on",
-                "to",
-                "its",
-            }
-            scores = [len(tokens.intersection(_words(m.record.title))) for m in matches]
-            matches = [p for p, score in zip(matches, scores, strict=True) if score == max(scores)]
-    if len(matches) != 1:
-        return _candidates(run, matches)
-    return [matches[0].row()]
+    best_score = ranked[0][0]
+    # Scores within the same band describe the same evidence, not a preference order.
+    leaders = [pick for score, pick in ranked if score >= best_score - 0.05]
+    if len(leaders) > 1:
+        parts = [pick for pick in leaders if _same_work(ranked[0][1], pick)]
+        if len(parts) != len(leaders):
+            return _candidates(
+                run,
+                [pick for _, pick in ranked],
+                "Several papers fit this citation. Name the title or add an identifier.",
+            )
+        # A work split across issues is one work under several DOIs; cite the first part.
+        leaders.sort(key=_page_start)
+        if len(leaders) > 1:
+            run.note(
+                "The publisher registers this work under more than one DOI. "
+                "The earliest part is selected; other parts share the same title."
+            )
+    winner = leaders[0]
+    if _coverage(_content(run.request.question), winner.record.title) == 0:
+        run.note(
+            "The published title shares no words with this question. The match rests on the "
+            "named author and year, so check the title before citing."
+        )
+    return [winner.row()]

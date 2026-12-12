@@ -2352,6 +2352,57 @@ body.view-result .ask-form {
   }
 }
 
+@media (max-width: 980px) {
+  .results-table, .results-table tbody, .results-table tr, .results-table td,
+  .results-table th {
+    display: block;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .results-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .results-table tbody tr {
+    padding: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .results-table tbody th, .results-table tbody td {
+    min-width: 0;
+    max-width: none;
+    white-space: normal;
+    border: none;
+    padding: 4px 0;
+  }
+
+  .results-table .row-title { font-size: 21px; }
+  .results-table .optional-col { display: none; }
+  .results-table .cell-value:not(.optional-col) {
+    display: grid;
+    grid-template-columns: 36% minmax(0, 1fr);
+    gap: 12px;
+  }
+  .results-table .cell-value::before {
+    content: attr(data-label);
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .results-table .evidence-button {
+    width: 100%;
+    min-height: 42px;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 5px;
+  }
+}
+
 @media (max-width: 760px) {
   html {
     scroll-padding-top: 76px;
@@ -2412,55 +2463,6 @@ body.view-result .ask-form {
   .investigation {
     grid-template-columns: minmax(0, 1fr);
     gap: 2px;
-  }
-
-  .results-table, .results-table tbody, .results-table tr, .results-table td,
-  .results-table th {
-    display: block;
-    width: 100%;
-    min-width: 0;
-  }
-
-  .results-table thead {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-
-  .results-table tbody tr {
-    padding: 16px;
-    border-bottom: 1px solid var(--border);
-  }
-
-  .results-table tbody th, .results-table tbody td {
-    min-width: 0;
-    max-width: none;
-    white-space: normal;
-    border: none;
-    padding: 4px 0;
-  }
-
-  .results-table .row-title { font-size: 21px; }
-  .results-table .optional-col { display: none; }
-  .results-table .cell-value:not(.optional-col) {
-    display: grid;
-    grid-template-columns: 36% minmax(0, 1fr);
-    gap: 12px;
-  }
-  .results-table .cell-value::before {
-    content: attr(data-label);
-    color: var(--muted);
-    font-size: 12px;
-    font-weight: 600;
-  }
-  .results-table .evidence-button {
-    width: 100%;
-    min-height: 42px;
-    align-items: center;
-    justify-content: space-between;
-    margin-top: 5px;
   }
 
   .saved-item {

@@ -22,7 +22,12 @@ class Snapshot(BaseModel, extra="forbid"):
 
 class AskRequest(BaseModel, extra="forbid"):
     question: Question
-    limit: int = Field(default=10, ge=1, le=200)
+    limit: int | None = Field(
+        default=None,
+        ge=1,
+        le=200,
+        description="Rows per window. Defaults to 10 for lookups or 200 for cohorts.",
+    )
     max_calls: int = Field(default=20, ge=1, le=60)
     preview: bool = False
     fresh: bool = False
@@ -37,11 +42,30 @@ class Fact(BaseModel, extra="forbid"):
     confidence: Literal["direct", "corroborated", "candidate"] = "direct"
 
 
+class Link(BaseModel, extra="forbid"):
+    """An identity decision, citing fields in this row from both records."""
+
+    status: Literal["match", "unresolved", "different"]
+    reason: str = Field(min_length=1)
+    fields: list[str] = Field(min_length=2)
+
+
 class Row(BaseModel, extra="forbid"):
     key: RowKey
     fields: dict[str, Fact] = Field(min_length=1)
     gaps: dict[str, str] = Field(default_factory=dict)
     conflicts: dict[str, list[Fact]] = Field(default_factory=dict)
+    links: dict[str, Link] = Field(default_factory=dict)
+
+    @model_validator(mode="after")
+    def check_links(self) -> Row:
+        for link in self.links.values():
+            if any(key not in self.fields for key in link.fields):
+                raise ValueError("An identity decision refers to a missing field")
+            records = {(self.fields[k].source, self.fields[k].record_id) for k in link.fields}
+            if len(records) < 2:
+                raise ValueError("An identity decision needs two records")
+        return self
 
 
 class Changes(BaseModel, extra="forbid"):
@@ -52,11 +76,27 @@ class Changes(BaseModel, extra="forbid"):
     unchanged: int
 
 
+class Investigation(BaseModel, extra="forbid"):
+    """Counts for a research step over the returned cohort, including unknowns."""
+
+    universe: str = Field(min_length=1)
+    considered: int = Field(ge=0)
+    checked: int = Field(ge=0)
+    verified: int = Field(ge=0)
+
+    @model_validator(mode="after")
+    def check_counts(self) -> Investigation:
+        if not self.verified <= self.checked <= self.considered:
+            raise ValueError("Impossible research step counts")
+        return self
+
+
 class Coverage(BaseModel, extra="forbid"):
     scope: str
     exhaustive: bool = False
     total: int | None = None
     limitations: list[str] = Field(default_factory=list)
+    investigations: dict[str, Investigation] = Field(default_factory=dict)
 
 
 class Report(BaseModel, extra="forbid"):

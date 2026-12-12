@@ -66,7 +66,7 @@ def _follow(pick: Pick, kind: str) -> RecordCall | None:
 
 async def _lookup(run: Run, route: Route) -> list[Row]:
     report = run.report
-    size = min(route.limit or run.request.limit, run.request.limit)
+    size = min(route.limit or run.request.limit or 10, run.request.limit or 200)
     if len(report.calls) == 1:
         groups = [await run.read(report.calls[0], size)]
     else:

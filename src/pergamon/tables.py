@@ -50,6 +50,7 @@ def _fingerprint(row: Row) -> str:
         {
             "fields": {name: stable(v) for name, v in row.fields.items()},
             "gaps": row.gaps,
+            "links": {k: v.model_dump() for k, v in row.links.items()},
             "conflicts": {
                 name: [stable(v) for v in items] for name, items in row.conflicts.items()
             },
@@ -136,6 +137,7 @@ def csv_lines(report: Report) -> Iterable[str]:
             "limitations",
             "missing_evidence",
             "conflicting_evidence",
+            "identity_links",
             "field_sources",
         ]
     )
@@ -154,6 +156,9 @@ def csv_lines(report: Report) -> Iterable[str]:
                 json.dumps(report.coverage.limitations, ensure_ascii=False),
                 json.dumps(row.gaps, ensure_ascii=False),
                 json.dumps(conflicts, ensure_ascii=False),
+                json.dumps(
+                    {k: link.model_dump() for k, link in row.links.items()}, ensure_ascii=False
+                ),
                 json.dumps(refs, ensure_ascii=False, separators=(",", ":")),
             ]
         )

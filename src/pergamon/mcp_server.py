@@ -285,7 +285,7 @@ def build_mcp_server(
         )
         async def ask(
             question: Question, preview: bool = False, fresh: bool = False,
-            limit: int = 10, max_calls: int = 20, previous: Snapshot | None = None,
+            limit: int | None = None, max_calls: int = 20, previous: Snapshot | None = None,
         ) -> dict[str, JsonValue]:
             try:
                 q = AskRequest(question=question, preview=preview, fresh=fresh, limit=limit,

@@ -110,3 +110,26 @@ async def test_mcp_question_opt_in(settings):
     result = await server.call_tool("ask", {"question": Q, "preview": True})
     assert result[1]["status"] == "preview"
     assert result[1]["calls"][0]["options"] == {"ein": "131684331"}
+
+
+def test_identity_evidence_requires_distinct_cited_records(published):
+    api, _ = published
+    doc = api.post("/v1/ask", json={"question": Q}).json()
+    doc["rows"][0]["links"] = {
+        "duplicate": {"status": "match", "reason": "same source", "fields": ["title", "id"]}
+    }
+    with pytest.raises(ValidationError, match="two records"):
+        Report.model_validate(doc)
+    doc["rows"][0]["links"]["duplicate"]["fields"] = ["title", "invented"]
+    with pytest.raises(ValidationError, match="missing field"):
+        Report.model_validate(doc)
+
+
+def test_impossible_coverage_does_not_serialize(published):
+    api, _ = published
+    doc = api.post("/v1/ask", json={"question": Q}).json()
+    doc["coverage"]["investigations"] = {
+        "hiring": {"universe": "A jobs board", "considered": 5, "checked": 1, "verified": 2}
+    }
+    with pytest.raises(ValidationError, match="Impossible research"):
+        Report.model_validate(doc)

@@ -62,7 +62,7 @@ def _parser() -> argparse.ArgumentParser:
         interface.add_argument("--ask", action="store_true", help="Enable question workflows")
     question = subparsers.add_parser("ask", help="Research a public question with cited answers")
     question.add_argument("question")
-    question.add_argument("--limit", type=int, default=10, help="Rows per result window")
+    question.add_argument("--limit", type=int, help="Rows per window (lookup 10, cohort 200)")
     question.add_argument("--max-calls", type=int, default=20, help="Logical source-call budget")
     question.add_argument("--fresh", action="store_true", help="Bypass result cache")
     refresh = subparsers.add_parser("refresh", help="Re-run a saved question and compare rows")

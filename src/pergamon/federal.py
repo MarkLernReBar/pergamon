@@ -4,6 +4,11 @@ Federal awards are an addition to a confirmed municipal award and a listed role,
 never a replacement: the City of Chicago evidence keeps its own fields, and a
 federal award is linked only when the award's own recipient record corroborates
 the legal name, street, city and ZIP, never on a name similarity.
+
+A recipient search reads its first page, then follows only the later pages
+USAspending hands back as cursors, after every search has had its first page and
+while the caller's call budget lasts. A search that stops early reports the
+shortfall instead of presenting a partial page as a complete screen.
 """
 
 from __future__ import annotations
@@ -15,6 +20,7 @@ from typing import NamedTuple, Protocol
 
 from pergamon.intents import call
 from pergamon.questions import Fact, Investigation, Link, Row
+from pergamon.research import RecordCall
 from pergamon.resolution import EntityInput, Resolution, compare
 from pergamon.run import Pick, Run
 
@@ -22,7 +28,7 @@ from pergamon.run import Pick, Run
 AWARD_TYPES = ("A", "B", "C", "D")
 START = "2007-10-01"
 LOCATION = {"country": "USA", "state": "IL", "city": "CHICAGO"}
-PAGE = 20  # Run caps one read at 20 rows. One page per token, never a cursor.
+PAGE = 20  # Run caps one read at 20 rows. A later page needs the server's own cursor.
 MAX_QUERIES = 3
 MAX_DETAILS = 3
 
@@ -39,6 +45,13 @@ ACRONYM = (
     "suffix alone matches unrelated Chicago recipients, so no federal recipient "
     "search ran."
 )
+# Why a recipient search stops before its last server-returned page. Each is a
+# real shortfall, so the covered names report the pages actually examined.
+BUDGET = "The call budget ran out before this recipient page was read."
+FAILED = "A further recipient page failed, so the rest of its result set was not examined."
+LOOPED = "The publisher repeated a page cursor, so the search stopped there."
+FIRST = "Call budget reached before every federal search ran."
+PAGES = "Call budget reached before every federal recipient page was followed."
 _LEGAL = frozenset(
     {
         "c",
@@ -200,6 +213,28 @@ class Candidate(NamedTuple):
     record: Pick
 
 
+class ServerPage(NamedTuple):
+    """One requested recipient page: whether a call ran, whether it succeeded, next cursor."""
+
+    ran: bool
+    ok: bool
+    cursor: RecordCall | None
+    found: dict[int, list[Candidate]]
+
+
+class Tally:
+    """Counters, screening credit and the cursor trail of one federal pass."""
+
+    def __init__(self) -> None:
+        self.searches = 0
+        self.pages = 0
+        self.details = 0
+        self.examined = 0
+        self.screened: set[str] = set()
+        self.cursors: set[str] = set()
+        self.unfollowed: dict[int, str] = {}
+
+
 def requested(question: str) -> bool:
     """Route to federal evidence only when the question names public contracts."""
     q = question.casefold()
@@ -335,12 +370,8 @@ def _queries(names: list[str]) -> list[Query]:
     return chosen
 
 
-async def _page(run: Run, ops: list[Confirmed], query: Query) -> dict[int, list[Candidate]]:
-    """One bounded recipient page, then an exact trade-name prefilter.
-
-    A prefiltered name is a candidate for a detail lookup, not an identity.
-    """
-    search = call(
+def _search(query: Query) -> RecordCall:
+    return call(
         "usaspending",
         "awards.search",
         recipient_search_text=[query.token],
@@ -351,15 +382,23 @@ async def _page(run: Run, ops: list[Confirmed], query: Query) -> dict[int, list[
         order="asc",
         limit=PAGE,
     )
-    pages = await run.read_many([search], PAGE)
+
+
+async def _page(
+    run: Run, ops: list[Confirmed], query: Query, cursor: RecordCall | None = None
+) -> ServerPage:
+    """One server page of one recipient search, then an exact trade-name prefilter.
+
+    A call is issued only as the search's own first page or as the cursor the
+    server itself returned. A prefiltered name is a candidate for a detail lookup,
+    not an identity.
+    """
+    pages = await run.read_many([_search(query) if cursor is None else cursor], PAGE)
     if not pages:
-        return {}
-    if run.report.sources[-1].next_call is not None:
-        run.note(
-            "A federal recipient search returned more rows than the first page. "
-            "Only the first page of each query was examined.",
-            incomplete=True,
-        )
+        return ServerPage(False, False, None, {})
+    source = run.report.sources[-1]
+    if source.status == "error":
+        return ServerPage(True, False, None, {})
     wanted: dict[tuple[str, ...], list[int]] = {}
     for i in query.operators:
         wanted.setdefault(_core(_value(ops[i].license, "legal_name")), []).append(i)
@@ -373,7 +412,7 @@ async def _page(run: Run, ops: list[Confirmed], query: Query) -> dict[int, list[
             bucket = found.setdefault(i, [])
             if all(candidate.award_id != award_id for candidate in bucket):
                 bucket.append(Candidate(award_id, pick))
-    return found
+    return ServerPage(True, True, source.next_call, found)
 
 
 def _corroborate(op: Confirmed, award_id: str, record: Pick) -> bool:
@@ -452,16 +491,16 @@ async def _harvest(
     ops: list[Confirmed],
     step: Investigation,
     found: dict[int, list[Candidate]],
-    details: int,
+    tally: Tally,
     cache: dict[str, Pick | None],
-) -> int:
+) -> None:
     """Read affordable candidates for detail, once per award, and judge each operator."""
     for i, candidates in found.items():
         op = ops[i]
         if "federal_award" in op.row.fields:
             continue
-        # The search is a bounded page ordered by amount. Prefer a recent example
-        # within that page, and still check the actual recipient on its detail record.
+        # Each search page is bounded and ordered by amount. Prefer a recent example
+        # within the pages examined, and still check the actual recipient on its record.
         for candidate in sorted(
             candidates, key=lambda c: _value(c.record, "start_date"), reverse=True
         ):
@@ -475,7 +514,7 @@ async def _harvest(
                 if record is None:
                     continue
             else:
-                if details >= MAX_DETAILS:
+                if tally.details >= MAX_DETAILS:
                     run.note(
                         "Federal award detail budget reached. Remaining "
                         "recipients were not corroborated.",
@@ -488,7 +527,7 @@ async def _harvest(
                         incomplete=True,
                     )
                     break
-                details += 1
+                tally.details += 1
                 awards = await run.read(
                     call("usaspending", "awards.get", award_id=candidate.award_id), 1
                 )
@@ -499,7 +538,32 @@ async def _harvest(
             if _corroborate(op, candidate.award_id, record):
                 step.verified += 1
                 break
-    return details
+
+
+async def _screen(
+    run: Run,
+    ops: list[Confirmed],
+    step: Investigation,
+    query: Query,
+    cursor: RecordCall | None,
+    tally: Tally,
+    cache: dict[str, Pick | None],
+) -> ServerPage:
+    """Read one page, credit its names only on success, then judge its candidates."""
+    page = await _page(run, ops, query, cursor)
+    if not page.ran:
+        return page
+    source = run.report.sources[-1]
+    tally.pages += 1
+    tally.cursors.add(source.call.model_dump_json())
+    if cursor is None:
+        tally.searches += 1
+    tally.examined += len(source.records)
+    if not page.ok:
+        return page
+    tally.screened.update(_value(ops[i].license, "account_number") for i in query.operators)
+    await _harvest(run, ops, step, page.found, tally, cache)
+    return page
 
 
 async def federal(run: Run, ops: Sequence[Confirmed]) -> set[str]:
@@ -518,6 +582,8 @@ async def federal(run: Run, ops: Sequence[Confirmed]) -> set[str]:
     run.note(
         "Showing at most one confirmed federal award per operator. "
         "Recent start dates are prioritized within each page examined. "
+        "Further recipient pages are read only when USAspending returns their cursor, "
+        "while the call budget lasts. "
         "The example can be historical and may concern a different line of work."
     )
     for op in eligible:
@@ -528,32 +594,29 @@ async def federal(run: Run, ops: Sequence[Confirmed]) -> set[str]:
             "No trade-name word is shared by two or more operators, so no shared "
             "federal recipient search ran."
         )
-    screened: set[str] = set()
+    tally = Tally()
     attempted: set[str] = set()
     cache: dict[str, Pick | None] = {}
-    searches = 0
-    details = 0
-    examined = 0
+    # A cursor is queued when the server returns it and read only after every
+    # search has had its first page, so a long result set cannot starve another
+    # firm's query when the caller's budget is tight.
+    cursors: list[tuple[Query, RecordCall]] = []
     for query in queries:
         if not run.remaining:
-            run.note("Call budget reached before every federal search ran.", incomplete=True)
+            run.note(FIRST, incomplete=True)
             break
-        found = await _page(run, eligible, query)
-        searches += 1
-        attempted.add(query.token.casefold())
-        source = run.report.sources[-1]
-        examined += len(source.records)
-        if source.status == "error":
-            continue
-        screened.update(_value(eligible[i].license, "account_number") for i in query.operators)
-        details = await _harvest(run, eligible, step, found, details, cache)
+        page = await _screen(run, eligible, step, query, None, tally, cache)
+        if page.ran:
+            attempted.add(query.token.casefold())
+        if page.cursor is not None:
+            cursors.append((query, page.cursor))
     # A shared token does not cover every name. One distinctive company-name
     # recipient text per uncovered name spends the budget the caller already set.
     pending: list[tuple[str, list[int]]] = []
     grouped: dict[tuple[str, ...], int] = {}
     for i, op in enumerate(eligible):
         account = _value(op.license, "account_number")
-        if account in screened or "federal_award" in op.row.fields:
+        if account in tally.screened or "federal_award" in op.row.fields:
             continue
         name = _value(op.license, "legal_name")
         text, refused = _classify(name)
@@ -570,34 +633,73 @@ async def federal(run: Run, ops: Sequence[Confirmed]) -> set[str]:
             pending.append((text, [i]))
     for text, indices in pending:
         if not run.remaining:
-            run.note("Call budget reached before every federal search ran.", incomplete=True)
+            run.note(FIRST, incomplete=True)
             break
-        found = await _page(run, eligible, Query(text, indices))
-        searches += 1
-        attempted.add(text.casefold())
-        source = run.report.sources[-1]
-        examined += len(source.records)
-        if source.status == "error":
+        query = Query(text, indices)
+        page = await _screen(run, eligible, step, query, None, tally, cache)
+        if page.ran:
+            attempted.add(text.casefold())
+        if page.cursor is not None:
+            cursors.append((query, page.cursor))
+    # Follow server-returned pages in the order they were returned. A cursor is
+    # requested once, only when the server returned it, and only while the call
+    # budget lasts; a repeated cursor ends that search instead of looping.
+    while cursors:
+        query, cursor = cursors.pop(0)
+        cursor_key = cursor.model_dump_json()
+        if cursor_key in tally.cursors:
+            for i in query.operators:
+                tally.unfollowed.setdefault(i, LOOPED)
+            run.note(
+                "A federal page cursor was repeated; that recipient search stopped.",
+                incomplete=True,
+            )
             continue
-        screened.update(_value(eligible[i].license, "account_number") for i in indices)
-        details = await _harvest(run, eligible, step, found, details, cache)
-    step.checked = len(screened)
+        if not run.remaining:
+            for pending_query, _ in [(query, cursor), *cursors]:
+                for i in pending_query.operators:
+                    tally.unfollowed.setdefault(i, BUDGET)
+            run.note(PAGES, incomplete=True)
+            break
+        page = await _screen(run, eligible, step, query, cursor, tally, cache)
+        if page.ran and not page.ok:
+            for i in query.operators:
+                tally.unfollowed.setdefault(i, FAILED)
+            run.note(
+                "A federal recipient page failed, so that search was not followed further.",
+                incomplete=True,
+            )
+        if page.cursor is not None:
+            cursors.append((query, page.cursor))
+    step.checked = len(tally.screened)
     step.unchecked_keys = [
-        op.row.key for op in eligible if _value(op.license, "account_number") not in screened
+        op.row.key for op in eligible if _value(op.license, "account_number") not in tally.screened
     ]
     for op in eligible:
         if (
-            _value(op.license, "account_number") not in screened
+            _value(op.license, "account_number") not in tally.screened
             and op.row.gaps.get("federal_award") == GAP
         ):
             op.row.gaps["federal_award"] = (
                 "This name was not covered by a successful federal search."
             )
+    # A search that stopped before its last returned page covers fewer rows than it
+    # reports. Its names stay credited as screened, because a real page did cover
+    # them, and the row gap names the part of the result set that was not read.
+    for i, reason in tally.unfollowed.items():
+        op = eligible[i]
+        if "federal_award" in op.row.fields:
+            continue
+        gap = op.row.gaps.get("federal_award", GAP)
+        op.row.gaps["federal_award"] = (
+            f"{gap} {reason}" if gap.endswith(".") else f"{gap}. {reason}"
+        )
     run.note(
-        f"Examined {searches} recipient searches, {examined} recipient "
-        f"rows examined, {details} award detail lookups. Sub-awards, grants and recipients "
-        "outside Chicago were not checked. This is not complete federal coverage.",
+        f"Examined {tally.searches} recipient searches over {tally.pages} recipient pages, "
+        f"{tally.examined} recipient rows examined, {tally.details} award detail lookups. "
+        "Sub-awards, grants and recipients outside Chicago were not checked. "
+        "This is not complete federal coverage.",
         incomplete=True,
     )
 
-    return screened
+    return tally.screened

@@ -34,6 +34,11 @@ NO_NAME = (
     "The legal name carries no distinctive company or industry word, so no "
     "federal recipient search ran."
 )
+ACRONYM = (
+    "The legal name is a short initialism that asserts an incorporated form. The "
+    "suffix alone matches unrelated Chicago recipients, so no federal recipient "
+    "search ran."
+)
 _LEGAL = frozenset(
     {
         "c",
@@ -140,6 +145,8 @@ _TRADE = frozenset(
     }
 )
 _CONNECTORS = frozenset({"and", "at", "by", "for", "in", "of", "on", "the"})
+# A form that turns one word into a registered company name rather than a person.
+_INCORPORATED = frozenset({"inc", "incorporated", "corp", "corporation"})
 _SUFFIXES = frozenset(
     {
         "AVE",
@@ -225,18 +232,25 @@ def _core(name: str) -> tuple[str, ...]:
 
 
 def _name_query(name: str) -> str | None:
-    """One distinctive recipient phrase, or None when the name is only personal names.
+    return _classify(name)[0]
 
-    A phrase is sent only when the name carries a company or industry word and at
-    least one token outside the measured over-full set. This keeps a person-only
-    legal name from becoming a recipient search.
-    """
+
+def _classify(name: str) -> tuple[str | None, str]:
+    """Keep company searches narrow and never send person-only recipient names."""
     tokens = _tokens(name)
-    if not any(token.lower() in _TRADE for token in tokens):
-        return None
-    if not any(token.lower() not in _GENERIC for token in tokens):
-        return None
-    return " ".join(tokens)[:100].strip()
+    if any(t.lower() in _TRADE for t in tokens) and any(
+        t.lower() not in _GENERIC for t in tokens
+    ):
+        return " ".join(tokens)[:100].strip(), ""
+
+    written = re.findall(r"[A-Z0-9]+", name.upper())
+    if len(tokens) == 1 and len(written) == 2 and written[-1].lower() in _INCORPORATED:
+        word = tokens[0]
+        if word.isalpha() and word.lower() not in _GENERIC | _TRADE | _LEGAL:
+            if len(word) < 4:
+                return None, ACRONYM
+            return " ".join(written)[:100], ""
+    return None, NO_NAME
 
 
 def _street(address: str) -> str:
@@ -292,8 +306,15 @@ def _link(row: Row, key: str, result: Resolution, other: dict[str, Fact]) -> Non
 
 
 def _queries(names: list[str]) -> list[Query]:
-    """Greedy set cover over tokens shared by several operator names."""
-    tokens = [set(_tokens(name)) for name in names]
+    """Greedy set cover over tokens shared by several operator names.
+
+    A name that may not be searched contributes no token, so a personal name is
+    never covered by a shared search either. Indices still address ``names``.
+    """
+    tokens = [
+        set(words) if len(words := _tokens(name)) > 1 and _name_query(name) else set()
+        for name in names
+    ]
     pool = Counter(token for group in tokens for token in group)
     available = sorted(
         token
@@ -404,6 +425,20 @@ def _corroborate(op: Confirmed, award_id: str, record: Pick) -> bool:
     return True
 
 
+def _rejected(op: Confirmed, recipient_name: str) -> str | None:
+    """A name-only verdict that is already different, with its reason.
+
+    The award detail carries no shared identifier, and a legal-form or core
+    contradiction is a ``different`` verdict before any address is consulted, so
+    reading the detail would spend a bounded slot to reach the same answer.
+    """
+    decision = compare(
+        EntityInput(name=_value(op.license, "legal_name")),
+        EntityInput(name=recipient_name),
+    )
+    return decision.reason if decision.status == "different" else None
+
+
 async def _harvest(
     run: Run,
     ops: list[Confirmed],
@@ -418,6 +453,11 @@ async def _harvest(
         if "federal_award" in op.row.fields:
             continue
         for candidate in candidates:
+            recipient_name = _value(candidate.record, "recipient_name")
+            rejection = _rejected(op, recipient_name) if recipient_name else None
+            if rejection is not None:
+                op.row.gaps["federal_award"] = "Federal recipient rejected. " + rejection
+                continue
             if candidate.award_id in cache:
                 record = cache[candidate.award_id]
                 if record is None:
@@ -503,9 +543,9 @@ async def federal(run: Run, ops: Sequence[Confirmed]) -> set[str]:
         if account in screened or "federal_award" in op.row.fields:
             continue
         name = _value(op.license, "legal_name")
-        text = _name_query(name)
+        text, refused = _classify(name)
         if text is None:
-            op.row.gaps["federal_award"] = NO_NAME
+            op.row.gaps["federal_award"] = refused
             continue
         if text.casefold() in attempted:
             continue

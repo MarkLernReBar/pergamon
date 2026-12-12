@@ -190,6 +190,33 @@ _STOPWORDS = frozenset(
     """.split()
 )
 
+# Words that frame the asking ("there's a book that brought the idea ...") rather
+# than describe the work.  The publisher query carries only a couple of terms, so
+# searching these crowds the real clues out of it.
+_FRAMING_WORDS = frozenset(
+    """
+    brought brings bring weaves weave weaving woven framed frames framing recounts
+    recounted recount retells retell retold retelling narrates narrated traces traced
+    trace introduction coined popularised popularized popularises popularizes ignited
+    sparked spurred shaped shaping idea ideas notion notions
+    """.split()
+)
+
+# A possessive belongs to an owner, and the owner of "there's", "what's" or "one's"
+# is never the maker of a work.
+_NOT_A_NAME = frozenset(
+    """
+    there here it that this these those what which who whose how where when why he she
+    they we you i let everyone everybody someone somebody anyone anybody nobody one
+    everything something nothing
+    """.split()
+)
+_NOT_A_PERSON_RE = re.compile(
+    r"\b(?:museum|institute|library|gallery|collection|archive|catalog(?:ue)?|university|"
+    r"press|society|association|company|foundation)\b",
+    re.I,
+)
+
 
 class HoldingsRoute(Route):
     """A holdings search whose selected record must be validated after retrieval."""
@@ -219,15 +246,21 @@ _WORD_RE = re.compile(r"[0-9A-Za-z\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u00ff][\w'\u
 
 
 def _content_terms(
-    text: str, title: str | None, creator: str | None, year: int | None
+    text: str,
+    title: str | None,
+    creator: str | None,
+    year: int | None,
+    *,
+    creator_is_field: bool = True,
 ) -> tuple[str, ...]:
     """Clue words for a search, most distinctive first.
 
     Long questions bury the describing words among framing words.  Names and the
     longer words carry the description, so order by that rather than by the
-    position of the first four tokens.
+    position of the first four tokens.  A name that the search already carries in
+    its own field is not a clue; one that is only a passing possessive still is.
     """
-    ignored = set(_tokens(creator or ""))
+    ignored = set(_tokens(creator or "")) if creator_is_field else set()
     if title:
         ignored.update(_tokens(title))
     if year:
@@ -242,7 +275,7 @@ def _content_terms(
             token = _norm(piece)
             if not token or " " in token or token in seen or token in ignored:
                 continue
-            if token.isdigit() or token in _STOPWORDS or len(token) < 3:
+            if token.isdigit() or token in _STOPWORDS or token in _FRAMING_WORDS or len(token) < 3:
                 continue
             # Participles and adverbs describe the asking, not the work.
             if (len(token) >= 8 and token.endswith("ing")) or (
@@ -322,15 +355,38 @@ def _clean_creator(value: str | None) -> str | None:
         return None
     if _norm(creator) in {"museum", "archive", "library", "collection", "gallery"}:
         return None
+    # "There's a book ..." is possessive, but the stem is not a person.
+    if _norm(creator) in _NOT_A_NAME:
+        return None
     return creator
 
 
-_POSSESSIVE_RE = re.compile(r"\b([A-Z][\w'\u2019.-]*(?:\s+[A-Z][\w'\u2019.-]*){0,3})['\u2019]s\b")
+_POSSESSIVE_RE = re.compile(
+    r"\b([A-ZÀ-ÖØ-Þ][\w'\u2019.-]*(?:\s+[A-ZÀ-ÖØ-Þ][\w'\u2019.-]*){0,3})['\u2019]s\b"
+)
 # A possessive before one of these heads names the maker of that work.
 _WORK_HEAD = (
     r"(?:novel|book|monograph|treatise|painting|canvas|portrait|print|drawing|sculpture|"
     r"film|movie|story|memoir|biography|essay|poem|play|opera|symphony|album|work|piece)"
 )
+
+
+_PLACES = frozenset({"chicago", "cleveland", "illinois", "ohio", "art institute"})
+
+
+def _possessive_creator(text: str) -> str | None:
+    """The first possessive in the question that names a person.
+
+    Narrative introductions are possessive too ("There's a book that ...") and a
+    topic owns its subject ("Gödel's theorems"), but neither names the maker, so
+    both are skipped rather than displacing the name that does.
+    """
+    for match in _POSSESSIVE_RE.finditer(text):
+        name = _clean_creator(match[1])
+        if not name or _norm(name) in _PLACES or _NOT_A_PERSON_RE.search(name):
+            continue
+        return name
+    return None
 
 
 def _creator_facts(text: str) -> tuple[str | None, bool]:
@@ -344,7 +400,7 @@ def _creator_facts(text: str) -> tuple[str | None, bool]:
     explicit = _clean_creator(_author(text))
     if explicit:
         return explicit, True
-    name = _clean_creator(_possessive_artist(text))
+    name = _possessive_creator(text)
     if not name:
         return None, False
     for match in _POSSESSIVE_RE.finditer(text):
@@ -820,8 +876,11 @@ async def _described_title(run: Run, route: HoldingsRoute) -> tuple[str, Pick] |
     """Propose a title for a description, never as a fact and never alone."""
     if not route.terms or not run.remaining:
         return None
+    # Only an attribution makes the name a requirement; a possessive that merely
+    # mentions a person is one more clue, and the page may never repeat it.
     names = _tokens(route.creator or "")
-    surname = names[-1] if names else ""
+    attributed = bool(names) and route.creator_strict
+    surname = names[-1] if attributed else ""
     # Full-text search wants a few distinctive words, not the whole description.
     parts = [surname] if surname else []
     parts.extend(route.terms[:2] if surname else route.terms[:3])
@@ -851,9 +910,9 @@ async def _described_title(run: Run, route: HoldingsRoute) -> tuple[str, Pick] |
         tokens = set(_tokens(" ".join((title, body, passage if isinstance(passage, str) else ""))))
         folded = {clue_word(w) for w in tokens}
         hits = sum(1 for term in route.terms if clue_word(term) in folded)
-        credit = int(bool(surname) and surname in tokens)
+        credit = int(bool(names) and names[-1] in tokens)
         dated = int(bool(route.year) and str(route.year) in tokens)
-        if names and not credit:
+        if attributed and not credit:
             continue
         if not hits or (
             hits + credit + dated < _MIN_CLUES and not (credit and route.creator_strict)
@@ -1156,7 +1215,7 @@ def _interpret_book(text: str, suggestion: str | None) -> Route | None:
     title = explicit_title(text) or _suggestion(suggestion)
     creator, strict = _creator_facts(text)
     year = _year(text, title)
-    terms = _content_terms(text, title, creator, year)
+    terms = _content_terms(text, title, creator, year, creator_is_field=strict)
     # A request for several works is a list, not a description of one work.
     described = _work_topic(text) and not _LIST_RE.search(text)
     if not (title or suggestion or described or (_BOOK_RECORD_RE.search(text) and creator)):

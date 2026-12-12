@@ -27,6 +27,7 @@ from pergamon.providers.base import SourceAdapter
 from pergamon.providers.careers import CareerPages
 from pergamon.providers.cms import WikidataAdapter, WikipediaAdapter, WordPressAdapter
 from pergamon.providers.crossref import CrossrefAdapter
+from pergamon.providers.dbnomics import DBnomicsAdapter
 from pergamon.providers.families import ArcGISAdapter, FeedAdapter, OAIAdapter
 from pergamon.providers.government import (
     ClinicalTrialsAdapter,
@@ -85,6 +86,7 @@ def build_adapters(settings: Settings, http: HttpGateway) -> list[SourceAdapter]
         DataCiteAdapter(http),
         ClinicalTrialsAdapter(http),
         CrossrefAdapter(http),
+        DBnomicsAdapter(http),
         EuropePMCAdapter(http, timeout_seconds=settings.timeout_for("europepmc")),
         FederalRegisterAdapter(http),
         FeedAdapter(settings, http),

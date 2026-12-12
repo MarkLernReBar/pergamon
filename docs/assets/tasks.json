@@ -16,7 +16,7 @@
   {"id":"spending","title":"Trace federal spending","terms":"government contracts grants awards procurement recipients obligations","providers":["usaspending"]},
   {"id":"packages","title":"Look up software packages","terms":"libraries releases dependencies python javascript java rust","providers":["pypi","npmjs","crates","maven","nuget","packagist","rubygems"]},
   {"id":"remote","title":"Search remote jobs","terms":"worldwide work vacancies hiring careers","providers":["jobicy","remoteok"]},
-  {"id":"economy","title":"Track economic indicators","terms":"GDP employment unemployment inflation CPI labor statistics","providers":["bls","worldbank"]},
+  {"id":"economy","title":"Track economic indicators","terms":"GDP employment unemployment inflation CPI labor statistics archive","providers":["bls","worldbank","dbnomics"]},
   {"id":"registries","title":"Find research institutions","terms":"universities labs organizations identifier","providers":["ror"]},
   {"id":"laws","title":"Follow state bills","terms":"legislation state laws legislature","providers":["openstates"]},
   {"id":"species","title":"Map wildlife observations","terms":"biodiversity species taxonomy plants animals","providers":["gbif","inaturalist"]},

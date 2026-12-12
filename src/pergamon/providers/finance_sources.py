@@ -6,7 +6,7 @@ from typing import Literal, Self, cast
 from pydantic import BaseModel, Field, JsonValue, model_validator
 
 from pergamon.contracts import AdapterResult, CapabilityDescriptor, Page, ProviderDescriptor
-from pergamon.errors import ResourceNotFound, UpstreamError
+from pergamon.errors import ResourceNotFound, UpstreamError, UpstreamRateLimited
 from pergamon.http import HttpGateway, HttpResult, ensure_success
 from pergamon.primitive_utils import (
     as_dict,
@@ -1239,6 +1239,12 @@ class BLSSeriesOptions(BaseModel, extra="forbid"):
         return self
 
 
+class _DailyQuota(UpstreamRateLimited):
+    """The daily allocation cannot be restored by repeating a request."""
+
+    retryable = False
+
+
 class BLSAdapter(SourceAdapter):
     provider_id = "bls"
 
@@ -1267,7 +1273,10 @@ class BLSAdapter(SourceAdapter):
             capabilities=(
                 CapabilityDescriptor(
                     id="series.observations",
-                    summary="Fetch observations for up to 10 BLS series over up to 10 years.",
+                    summary=(
+                        "US unemployment, payrolls and CPI. "
+                        "Fetch up to 10 BLS series over up to 10 years."
+                    ),
                     input_model=BLSSeriesOptions,
                 ),
             ),
@@ -1297,6 +1306,12 @@ class BLSAdapter(SourceAdapter):
             if message
         ]
         if status != "REQUEST_SUCCEEDED":
+            if any("daily threshold" in message.casefold() for message in messages):
+                raise _DailyQuota(
+                    "BLS reported that the daily query allocation was exhausted. "
+                    "Wait for the next allocation before requesting more data.",
+                    upstream_status=result.status_code,
+                )
             raise UpstreamError(
                 "BLS did not process the request"
                 + (f": {'; '.join(messages)}" if messages else ""),

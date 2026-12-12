@@ -10736,6 +10736,29 @@
     ]
   },
   {
+    "id": "dbnomics",
+    "name": "DBnomics",
+    "category": "Finance",
+    "website": "https://db.nomics.world/",
+    "license": "DBnomics aggregate under ODbL. BLS source terms apply.",
+    "credit": "Bureau of Labor Statistics via DBnomics",
+    "operations": [
+      {
+        "id": "observations.get",
+        "summary": "Get a historical US unemployment rate or all-items CPI-U by month.",
+        "required": [
+          "series_id",
+          "month"
+        ],
+        "optional": [],
+        "example": {
+          "series_id": "LNS14000000",
+          "month": "2023-11"
+        }
+      }
+    ]
+  },
+  {
     "id": "deezer",
     "name": "Deezer",
     "category": "Culture",
@@ -36324,7 +36347,7 @@
     "operations": [
       {
         "id": "series.observations",
-        "summary": "Fetch observations for up to 10 BLS series over up to 10 years.",
+        "summary": "US unemployment, payrolls and CPI. Fetch up to 10 BLS series over up to 10 years.",
         "required": [
           "series_ids",
           "start_year",

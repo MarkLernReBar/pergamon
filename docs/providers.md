@@ -40,6 +40,7 @@ Generated from the live provider registry. Do not edit by hand.
 | **Crossref** (`crossref`) | `works.search`, `works.get`, `journals.get` | CC0 metadata; individual content licenses vary — Crossref |
 | **DataCite** (`datacite`) | `dois.search`, `dois.get` | DataCite terms; DOI metadata is generally factual — DataCite |
 | **Datamuse** (`datamuse`) | `words.meanings`, `words.rhymes`, `words.suggestions` | Datamuse API terms — Datamuse |
+| **DBnomics** (`dbnomics`) | `observations.get` | DBnomics aggregate under ODbL. BLS source terms apply. — Bureau of Labor Statistics via DBnomics |
 | **Deezer** (`deezer`) | `tracks.search` | Deezer Public API, free for non-commercial use under Deezer developer terms — Deezer |
 | **DeFiLlama** (`defillama`) | `defi.chain` | DeFiLlama open API data — DefiLlama |
 | **DEV Community** (`devto`) | `articles.search`, `articles.get` | DEV Community terms; author content licenses vary — DEV Community / Forem |
@@ -1417,10 +1418,11 @@ Generated from the live provider registry. Do not edit by hand.
 | **Tranco** (`tranco`) | `domains.ranks` | Check Tranco and constituent list terms. — Tranco, Le Pochat et al. |
 | **U.S. Treasury Fiscal Data** (`treasury-fiscaldata`) | `debt_to_penny.series`, `avg_interest_rates.series`, `rates_of_exchange.series` | U.S. Department of the Treasury open data: free to copy, adapt, and redistribute for commercial or non-commercial use without restriction — Bureau of the Fiscal Service, U.S. Department of the Treasury |
 | **TVMaze** (`tvmaze`) | `shows.search` | TVMaze API free for non-commercial use; data (c) TVMaze and contributors — TVMaze (tvmaze.com) |
-| **findthatcharity.uk (UK charities)** (`uk-findthatcharity`) | `organizations.get` | Charity Commission register data under the Open Government Licence; aggregation CC0 — findthatcharity.uk / The Charity Commission for England and Wales |
+| **findthatcharity.uk (UK charities)** (`uk-findthatcharity`) | `organizations.get`, `organizations.search` | Charity Commission register data under the Open Government Licence; aggregation CC0 — findthatcharity.uk / The Charity Commission for England and Wales |
 | **HM Land Registry Price Paid Data** (`uk-land-registry`) | `house_prices.search` | Open Government Licence v3.0 (HM Land Registry) — HM Land Registry Price Paid Data |
 | **UK Parliament Members** (`uk-parliament`) | `members.search`, `members.get` | Open Parliament Licence v3.0 — UK Parliament (members data service) |
 | **UniProt** (`uniprot`) | `proteins.search`, `proteins.get` | CC BY 4.0 — UniProt Consortium |
+| **State Bank Charters (WA, ND)** (`us-bank-charters`) | `institutions.search` | State regulator public directory. Check the regulator's licence and terms before redistribution. — Washington State Department of Financial Institutions; North Dakota Department of Financial Institutions |
 | **USAspending** (`usaspending`) | `awards.search`, `awards.get` | U.S. Government public data; USAspending terms apply — USAspending.gov / U.S. Department of the Treasury |
 | **USGS Earthquake Catalog** (`usgs`) | `earthquakes.search` | U.S. Government public data; USGS terms apply — U.S. Geological Survey |
 | **USGS Water Data** (`usgs-water`) | `sites.nearby`, `readings.latest` | U.S. Government public domain data; USGS terms apply — U.S. Geological Survey |

@@ -46,7 +46,7 @@ GROUPS = {
     "brreg-enhetsregisteret fr-recherche-entreprises gleif propublica-nonprofits "
     "ror sec openbrewerydb",
     "Finance": "coinbase-exchange coingecko coinpaprika comtrade defillama eurostat kraken open-prices uk-land-registry "
-    "bls cfpb-complaints fdic-banks us-bank-charters frankfurter treasury-fiscaldata worldbank",
+    "bls dbnomics cfpb-complaints fdic-banks us-bank-charters frankfurter treasury-fiscaldata worldbank",
     "Government": "brazil-camara canada-openparliament eu-parliament ireland-oireachtas scotland-parliament uk-parliament cpsc nhtsa "
     "courtlistener federalregister openstates regulations usaspending "
     "contracts-finder ted worldbank-procurement",

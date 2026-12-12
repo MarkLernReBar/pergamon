@@ -266,15 +266,22 @@ def test_registry_live_cases_cover_every_capability_and_configured_alias(monkeyp
         ("feeds", "feed.read"),
         ("business-licenses", "businesses.search"),
         ("public-news", "news.search"),
+        ("us-bank-charters", "institutions.search"),
+        ("employer-pages", "jobs.list"),
+        ("dbnomics", "observations.get"),
     }
     for provider, capability, field in [
         ("public-news", "news.search", "source"),
         ("business-licenses", "businesses.search", "site"),
+        ("us-bank-charters", "institutions.search", "state"),
+        ("employer-pages", "jobs.list", "employer"),
+        ("dbnomics", "observations.get", "series_id"),
     ]:
         _, cap = registry.capability(provider, capability)
         options = cap.input_model.model_json_schema()["properties"][field]["enum"]
         assert set(options) == {
-            c.options[field] for c in expansion_cases() if c.provider == provider
+            c.options[field] for c in cases()
+            if c.provider == provider and c.capability == capability
         }
     for case in expansion_cases():
         assert case.capability in registry.get(case.provider).primitive_capabilities()

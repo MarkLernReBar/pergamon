@@ -539,6 +539,8 @@ def cases() -> list[Case]:
         Case("npi", "providers.get", resolve=resolve_npi_get),
         Case("sec", "companies.get", {"identifier": "AAPL"}),
         Case("sec", "filings.search", {"identifier": "AAPL", "form": "10-K", "limit": 2}),
+        Case("dbnomics", "observations.get", {"series_id": "LNS14000000", "month": "2023-11"}),
+        Case("dbnomics", "observations.get", {"series_id": "CUUR0000SA0", "month": "2023-11"}),
         Case(
             "worldbank",
             "indicators.series",

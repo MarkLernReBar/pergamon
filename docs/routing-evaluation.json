@@ -98,7 +98,8 @@
           "uk-findthatcharity/organizations.get"
         ],
         "results": [
-          "uk-findthatcharity/organizations.get"
+          "uk-findthatcharity/organizations.get",
+          "uk-findthatcharity/organizations.search"
         ],
         "rank": 1,
         "correct": true
@@ -149,8 +150,8 @@
         ],
         "results": [
           "business-licenses/businesses.search",
-          "brreg-enhetsregisteret/companies.search",
-          "brreg-enhetsregisteret/companies.get"
+          "eu-vies/companies.vat_check",
+          "brreg-enhetsregisteret/companies.search"
         ],
         "rank": 1,
         "correct": true
@@ -365,6 +366,7 @@
         ],
         "results": [
           "portal-data-wa-gov/datasets.search",
+          "us-bank-charters/institutions.search",
           "business-licenses/businesses.search"
         ],
         "rank": 1,
@@ -538,7 +540,7 @@
         "results": [
           "wikidata/entities.search",
           "wikidata/entities.get",
-          "gleif/lei-records.search"
+          "wikipedia/pages.search"
         ],
         "rank": 1,
         "correct": true
@@ -735,8 +737,8 @@
         ],
         "results": [
           "worldbank/indicators.series",
-          "bls/series.observations",
-          "eurostat/cost_of_living.index"
+          "dbnomics/observations.get",
+          "bls/series.observations"
         ],
         "rank": 1,
         "correct": true
@@ -748,8 +750,8 @@
         ],
         "results": [
           "bls/series.observations",
-          "eurostat/cost_of_living.index",
-          "who-gho/indicators.list"
+          "dbnomics/observations.get",
+          "eurostat/cost_of_living.index"
         ],
         "rank": 1,
         "correct": true

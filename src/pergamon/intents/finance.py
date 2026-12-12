@@ -24,6 +24,7 @@ from pergamon.banks import (
     label_name,
 )
 from pergamon.intents import Route, call
+from pergamon.providers.dbnomics import SERIES as ARCHIVED_MONTHLY
 from pergamon.research import RecordCall
 
 # --------------------------------------------------------------------- lexicons
@@ -1092,13 +1093,30 @@ def _bls(question: str) -> Route | None:
                 end_year=last,
             )
         )
+    alternatives: list[RecordCall] = []
     if period and period.precision == "month":
         month = period.start.strftime("%B %Y")
         calls = [item.model_copy(update={"match_title": month}) for item in calls]
+        if (
+            len(series) == 1
+            and series[0] in ARCHIVED_MONTHLY
+            and period.start < date.today().replace(day=1)
+            and not explicit
+            and not re.search(r"\b(?:current|latest|revised|only)\b", lowered)
+        ):
+            alternatives.append(
+                call(
+                    "dbnomics",
+                    "observations.get",
+                    series_id=series[0],
+                    month=period.start.strftime("%Y-%m"),
+                )
+            )
     label = ", ".join(series)
     window = str(start) if start == end else f"{start}-{end}"
     return Route(
         calls=calls[:3],
+        alternatives=alternatives,
         scope=f"BLS series {label} ({window})",
     )
 

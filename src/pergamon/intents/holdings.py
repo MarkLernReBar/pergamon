@@ -919,16 +919,17 @@ async def _described_title(run: Run, route: HoldingsRoute) -> tuple[str, Pick] |
         dated = int(bool(route.year) and str(route.year) in tokens)
         if attributed and not credit:
             continue
-        if not hits or (
-            hits + credit + dated < _MIN_CLUES and not (credit and route.creator_strict)
-        ):
+        # An explicitly credited work can be a candidate for a second lookup.
+        # Publisher confirmation below still requires evidence for its subject.
+        if not attributed and (not hits or hits + credit + dated < _MIN_CLUES):
             continue
         # A later paragraph can refer to a different work. Give priority to
         # clues in the page's own title and introduction.
         lead = {clue_word(w) for w in _tokens(title + " " + body)}
         lead_hits = sum(1 for term in route.terms if clue_word(term) in lead)
         named = len(set(_tokens(title)).intersection(parts))
-        evidence = (lead_hits + credit + dated, hits, named)
+        # One shared title word does not disambiguate equally plausible descriptions.
+        evidence = (lead_hits + credit + dated, hits, named if named > 1 else 0)
         scored.append((evidence, title, page))
     if not scored:
         return None
@@ -1024,7 +1025,26 @@ async def _confirm_title(
         museums: list[Museum] = [route.museum] if route.museum else ["artic", "clevelandart"]
         calls = _art_calls(museums, title, named, ())
     groups = await run.read_many(calls, 20, columns=_COLUMNS[route.collection])
-    picks = [pick for group in groups for pick in group if _creator_in_lead(pick, page)]
+    candidates = [pick for group in groups for pick in group]
+    picks = [pick for pick in candidates if _creator_in_lead(pick, page)]
+    summary = str(page.record.facts.get("summary") or "")
+    if route.creator_strict:
+        clues = {
+            clue_word(w)
+            for w in _tokens(summary + " " + str(page.record.facts.get("extract") or ""))
+        }
+        if not any(clue_word(w) in clues for w in route.terms):
+            picks = [p for p in picks if _content_hits(route.terms, p)]
+    elif (
+        not picks
+        and route.collection == "book"
+        and not route.creator
+        and not re.search(r"\b(?:by|author|written|wrote|published by)\b", summary, re.I)
+    ):
+        # Only an unambiguous catalog title is worth returning as a candidate.
+        matching = [p for p in candidates if _title_words(p.record.title) == _title_words(title)]
+        if len(matching) == 1:
+            picks = matching
     selected = (
         _book_record(run, picks, derived, page)
         if route.collection == "book"
@@ -1103,7 +1123,16 @@ async def collect(run: Run, route: Route) -> list[Row]:
                             "The catalog's first publication year differs from the date in "
                             "the reference lead. Check the edition before citing a date."
                         )
-                run.note("The catalog and encyclopedia agree on the title and credited creator.")
+                if _creator_in_lead(holding, page):
+                    run.note(
+                        "The catalog and encyclopedia agree on the title and credited creator."
+                    )
+                else:
+                    for cell in row.fields.values():
+                        cell.confidence = "candidate"
+                    gap = "The title matches but the reference does not verify the catalog credit."
+                    row.gaps["creator_confirmation"] = gap
+                    run.note(gap, incomplete=True)
                 return [row]
     if selected is None:
         run.note(

@@ -1881,7 +1881,7 @@ def _rail(question: str) -> Route | None:
         r"(?:have|carry|use)\b", question
     )
     query = (
-        _trim(possessive[1], _RAIL_EDGE)
+        _trim(_named_as(possessive[1]) or possessive[1], _RAIL_EDGE)
         if possessive
         else _subject(question, _RAIL_EDGE)
     )

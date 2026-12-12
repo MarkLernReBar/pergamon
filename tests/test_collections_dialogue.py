@@ -402,3 +402,37 @@ def test_corroborated_art_work_keeps_the_museum_attribution_and_medium() -> None
     assert row.fields["medium"].value == "Oil on canvas"
     assert row.fields["medium"].path == "facts.medium"
     assert row.gaps == {}
+
+
+@pytest.mark.parametrize("credit", ["", " by Nina Browne"])
+async def test_reference_without_the_catalog_credit_cannot_corroborate_it(credit):
+    route = interpret(
+        "A novel about a lighthouse keeper and a hermit who trade letters is on my shelf. "
+        "What work identifier does it carry?"
+    )
+    page = _work_page(
+        "The Salt Almanac",
+        f"The Salt Almanac is a novel{credit} about a lighthouse keeper and a hermit "
+        "who trade letters.",
+    )
+    catalog = _pick("openlibrary:OL42W", "The Salt Almanac", authors=["Ilse Marchetti"])
+    run = Stub([("openlibrary:", []), ("wikipedia:", [page]), ("openlibrary:", [catalog])])
+    rows = await collect(run, route)
+    if credit:
+        assert rows == []
+    else:
+        assert "creator_confirmation" in rows[0].gaps
+        assert all(field.confidence == "candidate" for field in rows[0].fields.values())
+        assert any(incomplete for _, incomplete in run.notes)
+    assert not any("agree on" in message for message, _ in run.notes)
+
+
+async def test_one_book_by_the_author_still_needs_the_described_subject():
+    route = interpret(
+        "Marchetti's novel about a shrinking island is being catalogued. What work identifier "
+        "does the record carry?"
+    )
+    page = _work_page("The Salt Almanac", "The Salt Almanac is a 1978 novel by Ilse Marchetti.")
+    catalog = _pick("openlibrary:OL42W", "The Salt Almanac", authors=["Ilse Marchetti"])
+    run = Stub([("openlibrary:", []), ("wikipedia:", [page]), ("openlibrary:", [catalog])])
+    assert await collect(run, route) == []

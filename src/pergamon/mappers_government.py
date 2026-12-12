@@ -23,6 +23,7 @@ from pergamon.primitives import (
     Primitive,
     Study,
 )
+from pergamon.resolution import normalize_cnpj
 from pergamon.sec_filings import filing_primitive
 
 
@@ -541,6 +542,11 @@ def _gleif_organization(provider: str, record: dict[str, JsonValue]) -> Organiza
     registration = as_dict(attributes.get("registration")) or {}
     status = string_value(entity.get("status"))
     jurisdiction = string_value(entity.get("jurisdiction"))
+    identifiers = {"lei": lei} if lei else {}
+    registration_number = string_value(entity.get("registeredAs"))
+    if registration_number and jurisdiction == "BR":
+        if cnpj := normalize_cnpj(registration_number):
+            identifiers["cnpj"] = cnpj
     return Organization(
         id=primitive_id(provider, lei or name),
         provider=provider,
@@ -551,7 +557,7 @@ def _gleif_organization(provider: str, record: dict[str, JsonValue]) -> Organiza
         headquarters=address_text("headquartersAddress"),
         jurisdiction=jurisdiction,
         url=f"https://api.gleif.org/api/v1/lei-records/{lei}" if lei else None,
-        identifiers={"lei": lei} if lei else {},
+        identifiers=identifiers,
         labels=[value for value in (status, jurisdiction) if value],
         published_at=parse_datetime(registration.get("initialRegistrationDate")),
         attributes=dict(record),

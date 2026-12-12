@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from collections.abc import Iterator
 
-from pergamon import operators, packages, papers
+from pergamon import operators, packages, papers, registration
 from pergamon.banks import BankQuery
 from pergamon.intents import (
     Route,
@@ -124,6 +124,8 @@ def interpret(question: str) -> Route | None:
     clean = " ".join(question.split())
     if restricted := boundary(clean):
         return restricted
+    if domestic := registration.interpret(clean):
+        return domestic
     if operator := operators.interpret(clean):
         return operator
     if cohort := contractors.interpret(clean):
@@ -171,6 +173,7 @@ def _ground(registry: ProviderRegistry, text: str, route: Route) -> Route:
                 BankQuery,
                 papers.PaperRoute,
                 operators.OperatorRoute,
+                registration.DomesticRegister,
                 holdings.HoldingsRoute,
                 packages.PackageClue,
             ),

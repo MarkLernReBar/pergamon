@@ -54,7 +54,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-__all__ = ["EntityInput", "Resolution", "compare"]
+__all__ = ["EntityInput", "Resolution", "compare", "normalize_cnpj"]
 
 Status = Literal["match", "different", "unresolved"]
 _NameRelation = Literal[
@@ -558,7 +558,7 @@ def _cnpj_checksum_ok(digits: str) -> bool:
     return digits[12] == str(first_check) and digits[13] == str(second_check)
 
 
-def _normalize_cnpj(value: str) -> str | None:
+def normalize_cnpj(value: str) -> str | None:
     digits = _numeric(value, exact=14, minimum=14, maximum=14)
     if digits is None or not _cnpj_checksum_ok(digits):
         return None
@@ -611,7 +611,7 @@ def _normalize_identifier(authority: str, value: str) -> str | None:
             _strip_labels(value, ("siren", "no", "number", "num"))
         )
     if authority == "cnpj":
-        return _normalize_cnpj(_strip_labels(value, ("cnpj", "no", "number", "num")))
+        return normalize_cnpj(_strip_labels(value, ("cnpj", "no", "number", "num")))
     if authority == "cert":
         digits = _numeric(
             _strip_labels(

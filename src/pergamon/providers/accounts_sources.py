@@ -651,7 +651,7 @@ class FindThatCharityAdapter(SourceAdapter):
                 ),
                 CapabilityDescriptor(
                     id="organizations.search",
-                    summary="Search by UK charity name for possible England and Wales registrations.",
+                    summary="Find England and Wales registrations by UK charity name.",
                     input_model=CharitySearchOptions,
                 ),
             ),

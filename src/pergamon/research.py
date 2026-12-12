@@ -485,9 +485,10 @@ def _compact(call: RecordCall, item: Primitive, columns: tuple[str, ...] = ()) -
             shortened.append(name)
             return value[:359] + "…"
         if isinstance(value, list):
-            if len(value) > 5:
+            limit = 10 if name == "labels" and "artwork_type" in columns else 5
+            if len(value) > limit:
                 shortened.append(name)
-            return [clip(name, v) for v in value[:5]]
+            return [clip(name, v) for v in value[:limit]]
         if isinstance(value, dict):
             return {k: clip(name, v) for k, v in value.items()}
         return value

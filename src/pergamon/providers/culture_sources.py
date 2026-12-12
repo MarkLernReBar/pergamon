@@ -669,7 +669,8 @@ class ArticAdapter(SourceAdapter):
 
     ARTWORK_FIELDS = (
         "id,title,date_display,artist_title,artist_display,department_title,"
-        "classification_title,medium_display,place_of_origin,is_public_domain"
+        "classification_title,medium_display,place_of_origin,is_public_domain,"
+        "subject_titles,artwork_type_title"
     )
 
     @staticmethod
@@ -687,13 +688,14 @@ class ArticAdapter(SourceAdapter):
             date_text=date_text,
             url=f"https://www.artic.edu/artworks/{artwork_id}",
             kind="artwork",
-            subjects=[],
+            subjects=_text_items(record.get("subject_titles"), 10),
             identifiers={"artic_artwork": str(artwork_id)},
         )
         if classification:
             item["classification"] = classification
         for key, field in (
             ("department", "department_title"),
+            ("artwork_type", "artwork_type_title"),
             ("medium", "medium_display"),
             ("place_of_origin", "place_of_origin"),
         ):

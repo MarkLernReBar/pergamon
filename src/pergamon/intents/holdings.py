@@ -228,6 +228,7 @@ class HoldingsRoute(Route):
     year: int | None = None
     monograph: bool = False
     museum: Museum | None = None
+    artwork_type: str | None = None
     terms: tuple[str, ...] = ()
     exact: bool = False
 
@@ -320,6 +321,8 @@ def explicit_title(text: str) -> str | None:
             return cleaned
     for match in _OBJECT_TITLE_RE.finditer(text):
         rest = text[match.end() :]
+        if re.match(r"^\s*(?:id|identifier|number)\s+(?:is|did|do|does|was|has)\b", rest, re.I):
+            continue
         rest = re.sub(r"^\s*(?:titled|called|named|entitled)\s+", "", rest, flags=re.I)
         rest = re.sub(r"^\s*(?:1[0-9]{3}|20[0-9]{2})\s+", "", rest)
         rest = re.split(_TITLE_STOP, rest, maxsplit=1, flags=re.I)[0]
@@ -411,6 +414,8 @@ def _creator_facts(text: str) -> tuple[str | None, bool]:
         if _norm(_clean_creator(match[1]) or "") != _norm(name):
             continue
         rest = text[match.end() :]
+        if re.match(r"^\s*(?:id|identifier|number)\s+(?:is|did|do|does|was|has)\b", rest, re.I):
+            continue
         strict = bool(re.match(rf"\s+(?:\d{{4}}\s+)?{_WORK_HEAD}\b", rest, re.I))
         return name, strict
     return name, False
@@ -686,6 +691,11 @@ def _content_hits(terms: tuple[str, ...], pick: Pick) -> int:
 
 
 def _eligible(pick: Pick, route: HoldingsRoute, terms: tuple[str, ...]) -> bool:
+    if route.artwork_type and pick.record.facts.get("artwork_type") not in (
+        None,
+        route.artwork_type,
+    ):
+        return False
     if route.title:
         if _title_score(route.title, pick.record.title) < 0.55:
             return False
@@ -716,7 +726,7 @@ def _variant_penalty(pick: Pick, route: HoldingsRoute) -> float:
 # Publisher fields the questions ask for, read as cited facts with the record.
 _COLUMNS: dict[Collection, tuple[str, ...]] = {
     "book": ("first_publish_year", "edition_count"),
-    "art": ("medium",),
+    "art": ("medium", "artwork_type"),
     "film": (),
 }
 
@@ -1056,6 +1066,66 @@ async def _confirm_title(
     return selected, page
 
 
+def _medium(text: str) -> str | None:
+    kinds = {
+        "Painting": r"\b(?:painter|painted|painting|canvas)\b",
+        "Photograph": r"\b(?:photographer|photographed|photograph|photo)\b",
+    }
+    matches = [name for name, regex in kinds.items() if re.search(regex, text, re.I)]
+    return matches[0] if len(matches) == 1 else None
+
+
+def _subject_evidence(pick: Pick, route: HoldingsRoute, clues: set[str]) -> set[str]:
+    facts = pick.record.facts
+    if facts.get("artwork_type") != route.artwork_type or not facts.get("authors"):
+        return set()
+    if route.creator and route.creator_strict and not _creator_match(route.creator, pick):
+        return set()
+    labels = facts.get("labels")
+    if not isinstance(labels, list):
+        return set()
+    # Require distinct whole subject tags, including one word in the object's own title.
+    hits = {clue_word(_norm(v)) for v in labels if isinstance(v, str)} & clues
+    if len(hits) < _MIN_CLUES or not hits.intersection(map(clue_word, _tokens(pick.record.title))):
+        return set()
+    return hits
+
+
+async def _museum_detail(run: Run, route: HoldingsRoute, picks: list[Pick]) -> Pick | None:
+    if not route.artwork_type or not run.remaining:
+        return None
+    # Short words absent from the ranked search can be decisive subject headings.
+    clues = {
+        clue_word(word)
+        for word in _tokens(run.request.question)
+        if len(word) >= 3 and word not in _STOPWORDS and word not in _FRAMING_WORDS
+    }
+    supported = [p for p in picks if _subject_evidence(p, route, clues)]
+    if len(supported) != 1 or not (lookup := supported[0].record.detail):
+        return None
+    candidate = supported[0].record
+    detail = await run.read(
+        RecordCall.model_validate(lookup.model_dump()), 1, columns=_COLUMNS["art"]
+    )
+    if len(detail) != 1:
+        return None
+    item = detail[0].record
+    tags = _subject_evidence(detail[0], route, clues)
+    if (
+        item.id != candidate.id
+        or item.title != candidate.title
+        or not tags
+        or item.facts.get("authors") != candidate.facts.get("authors")
+    ):
+        return None
+    run.note(
+        "One object in the retrieved museum page matches the requested medium, a title clue "
+        "and these subject headings — " + ", ".join(sorted(tags)) + ". The museum detail "
+        "record confirmed the identifier, title and artist."
+    )
+    return detail[0]
+
+
 async def collect(run: Run, route: Route) -> list[Row]:
     """Read the search, keep only records the publisher's fields support, cite one."""
     if not isinstance(route, HoldingsRoute):
@@ -1102,6 +1172,8 @@ async def collect(run: Run, route: Route) -> list[Row]:
             if selected is not None:
                 run.note("A broader publisher query supplied the match.")
                 break
+    if selected is None and route.artwork_type:
+        selected = await _museum_detail(run, route, picks)
     if selected is None and not route.title and route.collection in ("book", "art"):
         found = await _described_title(run, route)
         if found is not None:
@@ -1228,6 +1300,7 @@ def _interpret_art(text: str, suggestion: str | None) -> Route | None:
     return HoldingsRoute(
         collection="art",
         museum=museum,
+        artwork_type=_medium(text) if museum == "artic" and not title and not year else None,
         title=title,
         creator=creator,
         creator_strict=strict,

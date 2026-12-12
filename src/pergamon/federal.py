@@ -20,7 +20,7 @@ from pergamon.run import Pick, Run
 
 # USAspending: prime contracts only, one bounded federal fiscal-year window.
 AWARD_TYPES = ("A", "B", "C", "D")
-START = "2008-10-01"
+START = "2007-10-01"
 LOCATION = {"country": "USA", "state": "IL", "city": "CHICAGO"}
 PAGE = 20  # Run caps one read at 20 rows. One page per token, never a cursor.
 MAX_QUERIES = 3
@@ -196,7 +196,7 @@ def _recipient(award: Pick) -> EntityInput | None:
 def _fact(pick: Pick, path: str) -> Fact | None:
     try:
         return pick.fact(path)
-    except ValueError:
+    except (KeyError, ValueError):
         return None
 
 
@@ -219,7 +219,7 @@ def _queries(names: list[str]) -> list[Query]:
     available = sorted(
         token
         for token, count in pool.items()
-        if count >= 2 and len(token) >= 3 and token not in _GENERIC
+        if count >= 2 and len(token) >= 3 and token.lower() not in _GENERIC
     )
     chosen: list[Query] = []
     uncovered = set(range(len(tokens)))
@@ -279,6 +279,13 @@ async def _award(run: Run, op: Confirmed, candidate: Candidate) -> bool:
     if not awards:
         return False
     record = awards[0]
+    if (
+        record.record.identifiers.get("generated_internal_id") != candidate.award_id
+        or not record.record.identifiers.get("recipient_uei")
+        or not record.record.facts.get("start_date")
+    ):
+        op.row.gaps["federal_award"] = "Missing award date or unverified award or recipient ID."
+        return False
     recipient = _recipient(record)
     if recipient is None:
         op.row.gaps["federal_award"] = (
@@ -319,7 +326,7 @@ async def _award(run: Run, op: Confirmed, candidate: Candidate) -> bool:
     return True
 
 
-async def federal(run: Run, ops: Sequence[Confirmed]) -> None:
+async def federal(run: Run, ops: Sequence[Confirmed]) -> set[str]:
     """Corroborate one federal award per operator, bounded by calls and by evidence."""
     eligible = [op for op in ops if not op.row.conflicts]
     step = Investigation(
@@ -333,9 +340,8 @@ async def federal(run: Run, ops: Sequence[Confirmed]) -> None:
     )
     run.report.coverage.investigations["federal_awards"] = step
     run.note(
-        "A federal award is additional corroboration, not a substitute for the City of "
-        "Chicago contract records. One award per operator is reported; it is not claimed "
-        "to be the largest, latest or most representative award."
+        "Showing at most one confirmed federal award per operator. "
+        "It can be historical and may concern a different line of work."
     )
     for op in eligible:
         op.row.gaps["federal_award"] = GAP
@@ -346,11 +352,12 @@ async def federal(run: Run, ops: Sequence[Confirmed]) -> None:
             "recipient search ran.",
             incomplete=True,
         )
-        return
+        return set()
     if not run.remaining:
         run.note("Call budget reached before the federal award search ran.", incomplete=True)
-        return
+        return set()
     screened: set[str] = set()
+    searches = 0
     details = 0
     examined = 0
     for query in queries:
@@ -358,6 +365,7 @@ async def federal(run: Run, ops: Sequence[Confirmed]) -> None:
             run.note("Call budget reached before every federal search ran.", incomplete=True)
             break
         found = await _page(run, eligible, query)
+        searches += 1
         source = run.report.sources[-1]
         examined += len(source.records)
         if source.status == "error":
@@ -368,7 +376,7 @@ async def federal(run: Run, ops: Sequence[Confirmed]) -> None:
             for candidate in candidates:
                 if details >= MAX_DETAILS:
                     run.note(
-                        "Federal award detail lookups stopped at the bound; remaining "
+                        "Federal award detail budget reached. Remaining "
                         "recipients were not corroborated.",
                         incomplete=True,
                     )
@@ -384,9 +392,16 @@ async def federal(run: Run, ops: Sequence[Confirmed]) -> None:
                     step.verified += 1
                     break
     step.checked = len(screened)
+    for op in eligible:
+        if _value(op.license, "account_number") not in screened:
+            op.row.gaps["federal_award"] = (
+                "This name was not covered by a successful federal search."
+            )
     run.note(
-        f"Federal search volume: {len(queries)} bounded token queries, {examined} recipient "
+        f"Examined {searches} recipient searches, {examined} recipient "
         f"rows examined, {details} award detail lookups. Sub-awards, grants and recipients "
         "outside Chicago were not checked. This is not complete federal coverage.",
         incomplete=True,
     )
+
+    return screened

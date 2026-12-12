@@ -189,7 +189,8 @@ async def _award(run: Run, op: Operator, candidate: Pick, vendor_id: str) -> boo
     return False
 
 
-async def _contracts(run: Run, ops: list[Operator]) -> None:
+async def _contracts(run: Run, ops: list[Operator], reserve: int) -> set[str]:
+    checked: set[str] = set()
     step = Investigation(
         universe="City of Chicago contract vendor search by legal-name prefix. One dated "
         "purchase order or contract per confirmed operator, including historical awards.",
@@ -199,11 +200,11 @@ async def _contracts(run: Run, ops: list[Operator]) -> None:
     )
     run.report.coverage.investigations["government_contract"] = step
     run.note(
-        "Contract search is municipal only. Name changes and different office addresses "
+        "Municipal search covers City of Chicago purchases. Name changes and different addresses "
         "may prevent a match. An approval does not establish current work or payment."
     )
     prefixes = [_prefix(_value(op.license, "legal_name")) for op in ops]
-    reason = "No confirmed municipal contract. Other contracting agencies were not checked."
+    reason = "No confirmed municipal contract in the checked records."
     for op in ops:
         op.row.gaps["government_contract"] = "Vendor check incomplete or unavailable."
     for start in range(0, len(ops), 50):
@@ -224,6 +225,7 @@ async def _contracts(run: Run, ops: list[Operator]) -> None:
             if not prefix or op.row.conflicts:
                 continue
             step.checked += 1
+            checked.add(_value(op.license, "account_number"))
             op.row.gaps["government_contract"] = reason
             company = _operator(op.license)
             possible = [
@@ -233,7 +235,7 @@ async def _contracts(run: Run, ops: list[Operator]) -> None:
             ]
             confirmed = [p for p in possible if compare(company, _vendor(p)).status == "match"]
             if len(confirmed) == 1:
-                if run.remaining <= EMPLOYER_RESERVE:
+                if run.remaining <= reserve:
                     # Hiring is checked after this step; keep a call for it.
                     op.row.gaps["government_contract"] = (
                         "Municipal award lookup skipped to keep call budget for employer pages."
@@ -256,6 +258,7 @@ async def _contracts(run: Run, ops: list[Operator]) -> None:
                     for cell in cited.values():
                         cell.confidence = "candidate"
                     _link(op, "candidate_vendor", result, cited)
+    return checked
 
 
 async def _jobs(run: Run, ops: list[Operator]) -> None:
@@ -312,12 +315,27 @@ async def contractors(run: Run, route: LicenseCohort) -> list[Row]:
         return []
     ops = await _licenses(run, route)
     q = run.request.question
+    hiring = re.search(r"\b(hiring|jobs?|careers?|openings?|vacanc(?:y|ies)|recruiting)\b", q, re.I)
     if re.search(r"\b(contracts?|awards?|procurement|vendors?|government work)\b", q, re.I):
-        await _contracts(run, ops)
-    if re.search(r"\b(hiring|jobs?|careers?|openings?|vacanc(?:y|ies)|recruiting)\b", q, re.I):
+        municipal = await _contracts(run, ops, EMPLOYER_RESERVE if hiring else 0)
+    else:
+        municipal = set()
+    if hiring:
         await _jobs(run, ops)
-    # Federal evidence is added after the municipal award and hiring checks, so it can
-    # only spend the call budget those checks left. It never replaces either one.
     if requested(q) and route.local_only:
-        await federal(run, ops)
+        checked = await federal(run, ops)
+        steps = run.report.coverage.investigations
+        steps["municipal_awards"] = steps["government_contract"]
+        for op in ops:
+            row = op.row
+            if "federal_award" in row.fields and "government_contract" not in row.fields:
+                row.fields["government_contract"] = row.fields["federal_award"]
+                row.links["government_contract"] = row.links["federal_award"]
+                row.gaps["municipal_award"] = row.gaps.pop("government_contract")
+        steps["government_contract"] = Investigation(
+            universe="Distinct operators with a dated municipal or federal award",
+            considered=len(ops),
+            checked=len(municipal | checked),
+            verified=sum("government_contract" in op.row.fields for op in ops),
+        )
     return [op.row for op in ops]

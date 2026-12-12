@@ -300,6 +300,11 @@ def _published_after(question: str) -> str | None:
 _DATASET = re.compile(
     r"(?i)\b(?:open[\s-]?data|data\s+portals?|datasets?|data\s+catalog(?:ue)?s?)\b"
 )
+_OUTPUT_DATASET = re.compile(
+    r"(?i)\s+(?:(?:and\s+)?(?:deliver|return|export|save|produce|compile)\s+"
+    r"(?:(?:it|them|the (?:result|record)s?)\s+)?(?:as\s+)?|(?:as|into)\s+)"
+    r"(?:a\s+)?(?:(?:single|deduplicated|deduped|cited|structured|csv|json)\s+)*dataset\b"
+)
 _MUNICIPAL = re.compile(
     r"(?i)\b(?:city|cities|municipal(?:ity|ities)?|county|town|village|borough|"
     r"local\s+government|open[\s-]?data\s+portal)\b"
@@ -693,6 +698,8 @@ class CatalogRoute(Route):
 
 
 def catalog(question: str) -> Route | None:
+    # An output format alone says nothing about which catalog to query.
+    question = _OUTPUT_DATASET.sub(" ", question)
     if not _DATASET.search(question):
         return None
     repo = re.search(

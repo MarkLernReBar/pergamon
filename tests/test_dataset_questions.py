@@ -200,3 +200,19 @@ def test_local_keyword_requires_published_labels_and_a_budget(settings, conflict
         assert report.status == "complete" and report.rows[0].fields["title"].source == 4
         assert report.sources[4].call.options["query"] == "jardins"
         assert all(s.provenance and s.provenance.source_urls for s in report.sources)
+
+
+@pytest.mark.parametrize(
+    "tail",
+    [
+        "and deliver a deduplicated dataset with supporting evidence.",
+        "as a CSV dataset.",
+        "and export them as a single dataset.",
+    ],
+)
+def test_output_dataset_does_not_redirect_a_cohort_lookup(tail):
+    cohort = interpret("Find active commercial HVAC contractors in Chicago " + tail)
+    assert cohort and cohort.kind == "contractors" and cohort.calls[0].provider == "socrata"
+    catalog = interpret("Find datasets about open space in Paris " + tail)
+    assert catalog and catalog.calls[0].provider == "portal-opendata-paris-fr"
+    assert catalog.calls[0].options["query"] == "open space"

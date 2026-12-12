@@ -23,16 +23,7 @@ PAGE = 50
 
 
 class ChamberFilter(Route):
-    """Records of one chamber, selected after retrieval.
-
-    The Oireachtas adapters accept ``limit``/``skip`` only: neither the member
-    roster nor the division feed can be filtered by chamber at the source.  Wiring
-    the parent still owes: add ``houses`` (members) and ``house`` (divisions) to
-    ``_SOURCE_FACTS`` for ``ireland-oireachtas`` in ``research.py`` so the value
-    survives compaction, then drop picks whose ``facts[record_field]`` does not
-    contain ``chamber`` before selection, and note the page as filtered after
-    retrieval rather than an exhaustive chamber listing.
-    """
+    """Select one chamber within a retrieved page. The publisher has no chamber filter."""
 
     chamber: Literal["Dáil", "Seanad"]
     record_field: str

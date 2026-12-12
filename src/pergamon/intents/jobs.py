@@ -155,8 +155,10 @@ _ROLE_WORD = r"[\w+#./&-]+(?: [\w+#./&-]+){0,3}"
 _ROLE_PATTERNS = (
     _rx(rf"\b({_ROLE_WORD})\s+{_ROLE}\b"),
     _rx(rf"\b{_ROLE}\s+(?:for|as)\s+(?:a\s+|an\s+|the\s+)?({_ROLE_WORD})"),
-    _rx(rf"\b(?:who(?:'s| is| are)? hiring|hiring|recruiting)\s+(?:for\s+)?(?:a\s+|an\s+)?"
-        rf"({_ROLE_WORD})"),
+    _rx(
+        rf"\b(?:who(?:'s| is| are)? hiring|hiring|recruiting)\s+(?:for\s+)?(?:a\s+|an\s+)?"
+        rf"({_ROLE_WORD})"
+    ),
 )
 _STOP_TITLE = frozenset(
     "a an the our your their its this that these those of for in at near on with without and or "
@@ -263,11 +265,14 @@ def _remote_route(text: str, title: str | None, limit: int | None) -> Route:
         options["geo"] = geo
     jobicy = _call("jobicy", "jobs.search", options)
     remoteok = _call("remoteok", "jobs.search", {"tag": tag[0], "limit": min(limit or 20, 50)})
-    prefer_remoteok = re.search(r"\bremote\s?ok\b", text, re.I) is not None
+    prefer_remoteok = not geo and bool(re.search(r"\b(?:remote\s?ok|tagged)\b", text, re.I))
+    if geo:
+        return _route([jobicy], f"Remote jobs tagged {tag[0]} in {geo}", kind="jobs", limit=limit)
     primary, fallback = (remoteok, jobicy) if prefer_remoteok else (jobicy, remoteok)
     return _route(
         [primary],
-        f"Remote postings tagged '{tag[0]}'" + (f" in {geo}" if geo else "")
+        f"Remote postings tagged '{tag[0]}'"
+        + (f" in {geo}" if geo else "")
         + "; one page of recent listings does not cover every opening",
         alternatives=[fallback],
         kind="jobs",

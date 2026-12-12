@@ -9,6 +9,8 @@ from pergamon.contractors import contractors
 from pergamon.intent import decide
 from pergamon.intents import Route
 from pergamon.intents.contractors import LicenseCohort
+from pergamon.intents.environment import EnvironmentRoute
+from pergamon.intents.legislation import ChamberFilter
 from pergamon.planning import PlanRequest
 from pergamon.questions import AskRequest, Coverage, Report, Row
 from pergamon.research import RecordCall, Research
@@ -69,6 +71,19 @@ def _follow(pick: Pick, kind: str) -> RecordCall | None:
 async def _lookup(run: Run, route: Route) -> list[Row]:
     report = run.report
     size = min(route.limit or run.request.limit or 10, run.request.limit or 200)
+    if isinstance(route, ChamberFilter):
+        page = await run.read(
+            report.calls[0],
+            int(str(report.calls[0].options["limit"])),
+            columns=(route.record_field,),
+        )
+        run.note("Filtered the retrieved page only. Member records may include past terms.")
+        return [
+            p.row()
+            for p in page
+            if route.chamber.casefold()
+            in str(p.record.facts.get(route.record_field, "")).casefold()
+        ][:size]
     if len(report.calls) == 1:
         groups = [await run.read(report.calls[0], size)]
     else:
@@ -98,9 +113,32 @@ async def _lookup(run: Run, route: Route) -> list[Row]:
         return candidates
     if route.kind in ("detail", "dataset", "related", "weather"):
         first = records[0]
-        if route.kind == "weather" and first.record.kind == "observation":
-            return [first.row()]
-        link = _follow(first, route.kind)
+        if route.kind == "weather" and (
+            first.record.kind == "observation" or report.calls[0].provider == "nws"
+        ):
+            return [r.row() for r in records]
+        link: RecordCall | None
+        if isinstance(route, EnvironmentRoute) and route.station_search:
+            search = route.station_search
+            place = first.record.facts
+            lat, lon = place.get("latitude"), place.get("longitude")
+            if not isinstance(lat, (int, float)) or not isinstance(lon, (int, float)):
+                run.note("The geocoder did not return coordinates for this place.", incomplete=True)
+                return [first.row()]
+            link = RecordCall(
+                provider=search.provider,
+                capability=search.capability,
+                options={
+                    "latitude": lat,
+                    "longitude": lon,
+                    "station_type": search.station_type,
+                    "radius_km": search.radius_km,
+                    "limit": search.limit,
+                },
+            )
+            run.note("Nearby gauges use the first geocoded place. Check the place before use.")
+        else:
+            link = _follow(first, route.kind)
         if link is None:
             run.note("The selected result did not provide a usable follow-up.", incomplete=True)
             return [first.row()]

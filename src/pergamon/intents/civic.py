@@ -357,6 +357,10 @@ def _portal_hosts() -> dict[str, Publisher]:
 @lru_cache(maxsize=1)
 def _portal_keys() -> dict[str, tuple[Publisher, bool]]:
     """One identity per key; a portal's own host label outranks a name fragment."""
+    # Prefer the primary data host over a secondary dashboard.
+    def priority(site: Publisher, host: bool) -> tuple[bool, bool]:
+        return (site.host.split(".")[0] in {"data", "opendata"}, host)
+
     index: dict[str, tuple[Publisher, bool]] = {}
     for publisher in publishers():
         keys: dict[str, bool] = {}
@@ -379,7 +383,7 @@ def _portal_keys() -> dict[str, tuple[Publisher, bool]]:
                     continue
                 keys.setdefault(joined, False)
         for key, is_host in keys.items():
-            if key not in index or (is_host and not index[key][1]):
+            if key not in index or priority(publisher, is_host) > priority(*index[key]):
                 index[key] = (publisher, is_host)
     return index
 
@@ -442,6 +446,27 @@ def _portal(question: str) -> tuple[Publisher | None, frozenset[str], list[str]]
 def _datasets(question: str) -> Route | None:
     if not _DATASET.search(question):
         return None
+    repo = re.search(
+        r"\b(harvard dataverse|research repository|zenodo|arcgis(?: online)?)\b", question, re.I
+    )
+    if repo:
+        name = repo.group().casefold()
+        target = (
+            ("harvarddataverse", "datasets.search")
+            if name.startswith("harvard")
+            else (
+                ("arcgis", "catalog.search")
+                if name.startswith("arcgis")
+                else ("zenodo", "records.search")
+            )
+        )
+        match = re.search(r"\b(?:about|for|on)\s+(.+)", question, re.I)
+        if not match:
+            return Route(clarify="What dataset topic should I search for?")
+        subject = re.sub(r"(?i)\s+datasets?$", "", match[1].strip(" .?!"))
+        return Route(
+            calls=[call(*target, query=subject)], scope=f"Dataset metadata from {target[0]}"
+        )
     publisher, keys, choices = _portal(question)
     if publisher is None and choices:
         return Route(

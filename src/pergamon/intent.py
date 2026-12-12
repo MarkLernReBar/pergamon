@@ -7,9 +7,13 @@ from collections.abc import Iterator
 
 from pergamon.intents import (
     Route,
+    civic,
     collections,
     contractors,
+    environment,
     finance,
+    jobs,
+    legislation,
     locations,
     organizations,
     software_media,
@@ -24,26 +28,88 @@ _PRIVATE = re.compile(
     r"|\b(?:employee (?:roster|list|directory)|credit score|login|password|"
     r"social security number|my (?:account|bill|package|medical|flight|balance))\b"
     r"|\b(?:who works (?:for|at)|list (?:all )?(?:current )?employees|"
-    r"verify (?:their |his |her )?employment)\b",
+    r"verify (?:their |his |her )?employment|(?:still works?|is employed) (?:for|at|by)|"
+    r"headcount|payroll|internal|unpublished|unposted|sealed (?:bids?|records?)|"
+    r"member roster of .+ club|private (?:files?|notes?|sales)|employment status|"
+    r"meeting notes|all-hands|consultant.s survey|requisition.{0,60}(?:approved|open)|"
+    r"(?:verify|confirm|check) .{1,80} (?:left|resigned|was fired)|"
+    r"(?:supplier|vendor).{0,70}(?:buys|orders|purchases|sources))\b",
     re.I,
 )
 _ACTION = re.compile(
     r"^(?:(?:can|could|would) you |please |help me )*(?:send|write|draft|translate|e-?mail|"
     r"message|schedule|remind|post to|sign up|book (?:a|an|my|me|the)|reserve|order|cancel|"
-    r"pay|apply|buy|sell|subscribe|call|download|upload|delete|submit|publish|create a logo)\b",
+    r"forward|add|pay|apply|buy|sell|subscribe|call|download|upload|"
+    r"delete|submit|publish|create a logo)\b",
     re.I,
 )
 
 
+_UNPUBLISHED = re.compile(
+    r"\b(?:valuation.{0,60}(?:funding|round)|(?:how much|what (?:revenue|profits?)) "
+    r"did .{1,80} (?:make|earn|bring in)(?: last| this)|"
+    r"(?:predict|forecast|will).{0,45}\b(?:rates?|prices?|profits?|shares?)\b.{0,40}"
+    r"(?:next|future|rise|fall|tomorrow))\b",
+    re.I,
+)
+
+
+def boundary(text: str) -> Route | None:
+    """Resolve privacy, missing identity and scope before a subject can leave the process."""
+    if _UNPUBLISHED.search(text):
+        return Route(
+            unsupported="I can check published records only. This would require "
+            "unreported figures or a prediction."
+        )
+    if _PRIVATE.search(text) or _ACTION.match(text):
+        return Route(
+            unsupported="This read-only service handles public records. It cannot "
+            "confirm private relationships, retrieve private records "
+            "or perform external actions."
+        )
+    if re.search(r"\bregistered agent\b", text, re.I):
+        return Route(
+            clarify="Supply the filing jurisdiction and registration number. "
+            "Registered agents are not available in every registry."
+        )
+    if re.search(r"\b(?:kroner|krona|krone|peso|rupee)s?\b", text, re.I) and not re.search(
+        r"\b(?:Danish|Norwegian|Swedish|Mexican|Indian|DKK|NOK|SEK|MXN|INR)\b", text, re.I
+    ):
+        return Route(clarify="Which two ISO currency codes and reference date should I use?")
+    if (
+        re.search(r"\b(?:book|novel|work)\s+(?:titled|called|named)\b", text, re.I)
+        and re.search(r"\b(?:publish(?:ed|ing)|publication|edition|year)\b", text, re.I)
+        and not re.search(r"\b(?:by|ISBN|OL\d+W|\d{4})\b", text, re.I)
+    ):
+        return Route(
+            clarify="Which edition, author, ISBN, or work ID? A title alone "
+            "can refer to different works and publication dates."
+        )
+    if re.search(
+        r"\b(?:non[- ]?profit status|tax.exempt status|charit(?:y|able) status)\b", text, re.I
+    ) and not re.search(r"\b(?:EIN|IRS|US|UK|U\.S|[0-9]{2}-?[0-9]{7}|in [A-Z]{2})\b", text):
+        return Route(
+            clarify="Which registry jurisdiction or tax identifier? A shared name "
+            "does not establish tax status."
+        )
+    if (
+        re.search(r"\b(?:how much|what share|total value|sum of)\b", text, re.I)
+        and re.search(r"\b(?:grants?|contract value|contracts?|awards?)\b", text, re.I)
+        and not re.search(r"\b(?:UEI|[A-Z0-9]{12}|award ID)\b", text)
+    ):
+        return Route(
+            clarify="Specify the agency, period and unique recipient or award ID. "
+            "A keyword search cannot establish a complete award total."
+        )
+    if "://" in text:
+        return Route(unsupported="Use a recognized record identifier. Arbitrary URLs are not read.")
+    return None
+
+
 def interpret(question: str) -> Route | None:
     clean = " ".join(question.split())
-    if _PRIVATE.search(clean) or _ACTION.match(clean):
-        return Route(
-            unsupported="Use a public record lookup. Private information and external "
-            "actions are outside this read-only service."
-        )
-    if "://" in clean:
-        return Route(unsupported="Use a recognized record identifier. Arbitrary URLs are not read.")
+    if restricted := boundary(clean):
+        return restricted
     if cohort := contractors.interpret(clean):
         return cohort
     return next(_interpretations(clean), None)
@@ -54,8 +120,12 @@ def _interpretations(clean: str) -> Iterator[Route]:
     # Let a concrete interpretation outrank incidental, incomplete ones.
     missing = None
     for handler in (
-        organizations.interpret,
+        jobs.interpret,
+        legislation.interpret,
+        civic.interpret,
+        environment.interpret,
         finance.interpret,
+        organizations.interpret,
         software_media.interpret,
         collections.interpret,
         locations.interpret,
@@ -132,6 +202,17 @@ def decide(registry: ProviderRegistry, request: PlanRequest) -> tuple[TaskPlan, 
             else "No supported public lookup identified."
         )
         return original, None
+    if (
+        route.calls
+        and any(
+            c.provider == "frankfurter"
+            and c.capability.startswith("rates.")
+            and not c.options.get("symbols")
+            for c in route.calls
+        )
+        and not re.search(r"\b(?:all|currencies|rates)\b", request.task, re.I)
+    ):
+        route = Route(clarify="Which two currencies and reference date should I compare?")
     route = _ground(registry, request.task, route)
     checked = [_check(registry, c) for c in route.calls]
     ready = [c for c, match in zip(route.calls, checked, strict=True) if match.status == "ready"]

@@ -30,6 +30,10 @@ GAP = (
     "No federal prime award corroborated. USAspending checks Chicago recipients, "
     "contract award types A-D and awards from fiscal year 2008 onward only."
 )
+NO_NAME = (
+    "The legal name carries no distinctive company or industry word, so no "
+    "federal recipient search ran."
+)
 _LEGAL = frozenset(
     {
         "c",
@@ -73,6 +77,66 @@ _GENERIC = frozenset(
         "services",
         "supply",
         "systems",
+    }
+)
+# Company and industry words. A name made only of personal names carries none of
+# these, so it is not sent to a recipient search where a person would be a hit.
+_TRADE = frozenset(
+    {
+        "air",
+        "boiler",
+        "building",
+        "climate",
+        "comfort",
+        "commercial",
+        "construction",
+        "contracting",
+        "contractors",
+        "control",
+        "cooling",
+        "design",
+        "development",
+        "distribution",
+        "duct",
+        "electric",
+        "electrical",
+        "energy",
+        "engineering",
+        "enterprises",
+        "equipment",
+        "fabrication",
+        "facility",
+        "group",
+        "heat",
+        "heating",
+        "holdings",
+        "hvac",
+        "industrial",
+        "industries",
+        "installation",
+        "installations",
+        "installers",
+        "maintenance",
+        "management",
+        "manufacturing",
+        "mechanical",
+        "plumbing",
+        "products",
+        "properties",
+        "refrigeration",
+        "repair",
+        "residential",
+        "service",
+        "services",
+        "sheet",
+        "solutions",
+        "steam",
+        "supply",
+        "systems",
+        "technologies",
+        "thermal",
+        "ventilation",
+        "welding",
     }
 )
 _CONNECTORS = frozenset({"and", "at", "by", "for", "in", "of", "on", "the"})
@@ -158,6 +222,21 @@ def _tokens(name: str) -> list[str]:
 def _core(name: str) -> tuple[str, ...]:
     """Order-free trade-name core. Candidate selection only, never an identity."""
     return tuple(sorted(_tokens(name)))
+
+
+def _name_query(name: str) -> str | None:
+    """One distinctive recipient phrase, or None when the name is only personal names.
+
+    A phrase is sent only when the name carries a company or industry word and at
+    least one token outside the measured over-full set. This keeps a person-only
+    legal name from becoming a recipient search.
+    """
+    tokens = _tokens(name)
+    if not any(token.lower() in _TRADE for token in tokens):
+        return None
+    if not any(token.lower() not in _GENERIC for token in tokens):
+        return None
+    return " ".join(tokens)[:100].strip()
 
 
 def _street(address: str) -> str:
@@ -260,27 +339,26 @@ async def _page(run: Run, ops: list[Confirmed], query: Query) -> dict[int, list[
             "Only the first page of each query was examined.",
             incomplete=True,
         )
-    wanted = {_core(_value(ops[i].license, "legal_name")): i for i in query.operators}
+    wanted: dict[tuple[str, ...], list[int]] = {}
+    for i in query.operators:
+        wanted.setdefault(_core(_value(ops[i].license, "legal_name")), []).append(i)
     found: dict[int, list[Candidate]] = {}
     for pick in pages[0]:
         key = _core(_value(pick, "recipient_name"))
         award_id = pick.record.identifiers.get("generated_internal_id")
         if key not in wanted or not award_id:
             continue
-        bucket = found.setdefault(wanted[key], [])
-        if all(candidate.award_id != award_id for candidate in bucket):
-            bucket.append(Candidate(award_id, pick))
+        for i in wanted[key]:
+            bucket = found.setdefault(i, [])
+            if all(candidate.award_id != award_id for candidate in bucket):
+                bucket.append(Candidate(award_id, pick))
     return found
 
 
-async def _award(run: Run, op: Confirmed, candidate: Candidate) -> bool:
-    """Corroborate one operator against one award record; cite it only on a match."""
-    awards = await run.read(call("usaspending", "awards.get", award_id=candidate.award_id), 1)
-    if not awards:
-        return False
-    record = awards[0]
+def _corroborate(op: Confirmed, award_id: str, record: Pick) -> bool:
+    """Judge one award record against one operator; cite it only on an exact match."""
     if (
-        record.record.identifiers.get("generated_internal_id") != candidate.award_id
+        record.record.identifiers.get("generated_internal_id") != award_id
         or not record.record.identifiers.get("recipient_uei")
         or not record.record.facts.get("start_date")
     ):
@@ -326,6 +404,52 @@ async def _award(run: Run, op: Confirmed, candidate: Candidate) -> bool:
     return True
 
 
+async def _harvest(
+    run: Run,
+    ops: list[Confirmed],
+    step: Investigation,
+    found: dict[int, list[Candidate]],
+    details: int,
+    cache: dict[str, Pick | None],
+) -> int:
+    """Read affordable candidates for detail, once per award, and judge each operator."""
+    for i, candidates in found.items():
+        op = ops[i]
+        if "federal_award" in op.row.fields:
+            continue
+        for candidate in candidates:
+            if candidate.award_id in cache:
+                record = cache[candidate.award_id]
+                if record is None:
+                    continue
+            else:
+                if details >= MAX_DETAILS:
+                    run.note(
+                        "Federal award detail budget reached. Remaining "
+                        "recipients were not corroborated.",
+                        incomplete=True,
+                    )
+                    continue
+                if not run.remaining:
+                    run.note(
+                        "Call budget reached before every federal award detail lookup ran.",
+                        incomplete=True,
+                    )
+                    break
+                details += 1
+                awards = await run.read(
+                    call("usaspending", "awards.get", award_id=candidate.award_id), 1
+                )
+                record = awards[0] if awards else None
+                cache[candidate.award_id] = record
+                if record is None:
+                    continue
+            if _corroborate(op, candidate.award_id, record):
+                step.verified += 1
+                break
+    return details
+
+
 async def federal(run: Run, ops: Sequence[Confirmed]) -> set[str]:
     """Corroborate one federal award per operator, bounded by calls and by evidence."""
     eligible = [op for op in ops if not op.row.conflicts]
@@ -348,15 +472,12 @@ async def federal(run: Run, ops: Sequence[Confirmed]) -> set[str]:
     queries = _queries([_value(op.license, "legal_name") for op in eligible])
     if not queries:
         run.note(
-            "No trade-name word is shared by two or more operators, so no federal "
-            "recipient search ran.",
-            incomplete=True,
+            "No trade-name word is shared by two or more operators, so no shared "
+            "federal recipient search ran."
         )
-        return set()
-    if not run.remaining:
-        run.note("Call budget reached before the federal award search ran.", incomplete=True)
-        return set()
     screened: set[str] = set()
+    attempted: set[str] = set()
+    cache: dict[str, Pick | None] = {}
     searches = 0
     details = 0
     examined = 0
@@ -366,34 +487,53 @@ async def federal(run: Run, ops: Sequence[Confirmed]) -> set[str]:
             break
         found = await _page(run, eligible, query)
         searches += 1
+        attempted.add(query.token.casefold())
         source = run.report.sources[-1]
         examined += len(source.records)
         if source.status == "error":
             continue
         screened.update(_value(eligible[i].license, "account_number") for i in query.operators)
-        for i, candidates in found.items():
-            op = eligible[i]
-            for candidate in candidates:
-                if details >= MAX_DETAILS:
-                    run.note(
-                        "Federal award detail budget reached. Remaining "
-                        "recipients were not corroborated.",
-                        incomplete=True,
-                    )
-                    break
-                if not run.remaining:
-                    run.note(
-                        "Call budget reached before every federal award detail lookup ran.",
-                        incomplete=True,
-                    )
-                    break
-                details += 1
-                if await _award(run, op, candidate):
-                    step.verified += 1
-                    break
+        details = await _harvest(run, eligible, step, found, details, cache)
+    # A shared token does not cover every name. One distinctive company-name
+    # recipient text per uncovered name spends the budget the caller already set.
+    pending: list[tuple[str, list[int]]] = []
+    grouped: dict[tuple[str, ...], int] = {}
+    for i, op in enumerate(eligible):
+        account = _value(op.license, "account_number")
+        if account in screened or "federal_award" in op.row.fields:
+            continue
+        name = _value(op.license, "legal_name")
+        text = _name_query(name)
+        if text is None:
+            op.row.gaps["federal_award"] = NO_NAME
+            continue
+        if text.casefold() in attempted:
+            continue
+        key = _core(name)
+        if key in grouped:
+            pending[grouped[key]][1].append(i)
+        else:
+            grouped[key] = len(pending)
+            pending.append((text, [i]))
+    for text, indices in pending:
+        if not run.remaining:
+            run.note("Call budget reached before every federal search ran.", incomplete=True)
+            break
+        found = await _page(run, eligible, Query(text, indices))
+        searches += 1
+        attempted.add(text.casefold())
+        source = run.report.sources[-1]
+        examined += len(source.records)
+        if source.status == "error":
+            continue
+        screened.update(_value(eligible[i].license, "account_number") for i in indices)
+        details = await _harvest(run, eligible, step, found, details, cache)
     step.checked = len(screened)
     for op in eligible:
-        if _value(op.license, "account_number") not in screened:
+        if (
+            _value(op.license, "account_number") not in screened
+            and op.row.gaps.get("federal_award") == GAP
+        ):
             op.row.gaps["federal_award"] = (
                 "This name was not covered by a successful federal search."
             )

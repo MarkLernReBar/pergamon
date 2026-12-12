@@ -1,0 +1,126 @@
+# Python client
+
+`pergamon.client` is a small typed SDK over the opt-in HTTP question workflows. It
+speaks the same `AskRequest`/`Report` contracts as `pergamon ask` and adds no
+dependencies: it uses the `httpx` already installed with the package.
+
+The server must run with question workflows enabled. Without that flag `/v1/ask`
+does not exist and the client raises `AskUnavailable` telling you to restart it.
+
+```bash
+pergamon serve --ask          # or PERGAMON_ENABLE_ASK=true
+```
+
+## Ask a question
+
+```python
+from pergamon.client import Client
+
+with Client("http://127.0.0.1:8000") as client:
+    report = client.ask("Which charity holds EIN 13-1684331?", limit=10)
+    if report.status in ("complete", "partial"):
+        for row in report.rows:
+            title = row.fields["title"]
+            source = report.sources[title.source]
+            print(title.value, source.provenance.source_urls[0])
+```
+
+`ask` returns a `Report` unchanged from the server. `status`, `coverage` and
+`guidance` are whatever the server concluded, so `partial` keeps its limitations
+and `unsupported` keeps its explanation rather than raising:
+
+```python
+report = client.ask("What is the airspeed velocity of an unladen swallow?")
+assert report.status == "unsupported"   # report.rows is empty; report.guidance says why
+```
+
+Options map to `AskRequest`: `limit` (1-200 rows per window, server default when
+omitted), `max_calls` (1-60 logical source calls, default 20) and `fresh=True` to
+bypass the server's result cache. Invalid values raise `InvalidOptions` before
+anything is sent; the server's own rejections raise `QuestionRejected`, which is
+also an `InvalidOptions` and keeps the server's code and request id.
+
+## Preview before fetching
+
+```python
+plan = client.preview("Which charity holds EIN 13-1684331?")
+assert plan.status == "preview"
+print(plan.calls[0].provider, plan.calls[0].options)   # propublica-nonprofits {'ein': '131684331'}
+```
+
+A preview contacts no publisher (`plan.sources` is empty). Use it to show which
+lookup a question will cause.
+
+## Refresh a saved report
+
+A report carries a `snapshot` you can persist as JSON. Refreshing re-reads the
+question and compares against that snapshot, so `changes` lists added, changed,
+removed and unobserved rows:
+
+```python
+import json
+
+from pergamon.questions import Report
+
+saved = Report.model_validate(json.loads(open("report.json").read()))
+refreshed = client.refresh(saved)
+print(refreshed.status, refreshed.changes.changed, refreshed.changes.unchanged)
+```
+
+Refresh needs a baseline, so a `preview`, `clarify`, `unsupported` or `failed`
+report raises `InvalidOptions` with that guidance. Refresh reuses the saved
+question and limits exactly, because the server refuses a snapshot comparison
+against a different query.
+
+## Export a saved report to CSV
+
+```python
+text = client.csv(report)          # no request is made
+open("report.csv", "w").write(text)
+```
+
+The export is rendered from the report you hold, using the same `csv_lines`
+function as `pergamon ask --format csv`: one row per result, qualification
+columns (`missing_evidence`, `conflicting_evidence`, `identity_links`) and
+spreadsheet-safe cells. Reports with no rows raise `InvalidOptions`; read the
+JSON report for the status and guidance instead.
+
+## Async
+
+```python
+from pergamon.client import AsyncClient
+
+async with AsyncClient("http://127.0.0.1:8000") as client:
+    preview = await client.preview(question)
+    report = await client.ask(question, limit=5)
+    refreshed = await client.refresh(report)
+    csv_text = client.csv(report)
+```
+
+Both clients accept `timeout`, a custom `transport` (useful with
+`httpx.MockTransport` in tests) and `headers`.
+
+## Errors
+
+| Error | Meaning |
+| --- | --- |
+| `AskUnavailable` | The server answered but has no `/v1/ask`: start it with `pergamon serve --ask`. |
+| `QuestionRejected` | HTTP 422 from the server; the question or limits were refused. |
+| `InvalidOptions` | Raised locally (bad `limit`/`max_calls`, or refreshing without a snapshot). |
+| `ClientError` | Unreachable server, non-JSON body, contract mismatch, or any other HTTP failure. Carries the server's code, request id and retryability in the message. |
+
+All of them derive from `pergamon.errors.PergamonError`, so `except PergamonError`
+covers the client surface.
+
+## Test without a network
+
+```python
+import httpx
+from pergamon.client import Client
+
+with Client(transport=httpx.MockTransport(handler)) as client:
+    report = client.ask("Which charity holds EIN 13-1684331?")
+```
+
+`tests/test_question_client.py` starts a temporary loopback `uvicorn` server on a
+real app for the end-to-end path, and uses transports for the error paths.

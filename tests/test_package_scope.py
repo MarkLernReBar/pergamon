@@ -122,6 +122,8 @@ def test_a_feature_the_request_rules_out_is_not_evidence_for_anyone():
     [
         ("acme", "A logger for just about everything.", False),
         ("acme", "A logger for Windows, Linux and macOS.", False),
+        ("acme", "A platform for writing concurrent I/O applications.", False),
+        ("acme", "A runtime for evented TCP/IP servers.", False),
         ("acme", "A logger for Node.js, Python and Go.", False),
         ("acme", "Pluggable logger with adapters for any destination.", False),
         ("acme", "Modern API design for structured logging.", False),

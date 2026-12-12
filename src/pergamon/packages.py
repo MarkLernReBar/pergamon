@@ -171,7 +171,7 @@ _HOST_GENERIC = frozenset(
 )
 
 _PROTOCOLS = frozenset(
-    "http https rest grpc graphql tcp udp webrtc websocket json xml yaml csv html sql".split()
+    "http https rest grpc graphql tcp ip udp webrtc websocket json xml yaml csv html sql".split()
 )
 
 # Languages and runtimes are what a general tool supports, never what it serves.
@@ -182,7 +182,8 @@ def _names_other(name: str, own: str) -> bool:
     """Whether a capitalized word names another artifact rather than a feature."""
     folded = name.casefold()
     if (
-        folded in _HOST_GENERIC
+        len(folded) == 1
+        or folded in _HOST_GENERIC
         or folded in _CAPITAL_STOP
         or folded in _FILLER
         or folded in _PROTOCOLS
@@ -336,7 +337,8 @@ def _text(pick: Pick) -> str:
 # the thing the request rejects.
 _NEGATED_CLAUSE = re.compile(
     r"\b(?:not|never|no\s+longer|rather\s+than|instead\s+of|excluding|except(?:\s+for)?|"
-    r"without|as\s+opposed\s+to)\b[^,.;:?!]*"
+    r"without|as\s+opposed\s+to)\b[^,.;:?!]*",
+    re.I,
 )
 
 

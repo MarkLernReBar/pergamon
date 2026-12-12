@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import re
-from typing import Literal
+from typing import Literal, NamedTuple
 
 from pergamon.intents import Route, call, software_media
 from pergamon.questions import Row
@@ -11,9 +11,23 @@ from pergamon.run import Pick, Run
 
 
 class PackageClue(Route):
-    registry: Literal["pypi", "crates", "rubygems", "npmjs", "packagist"]
+    """A descriptive clue plus the rule that turns registry hits into one answer.
+
+    ``blend`` carries the two-fragment npm name clue.  ``anchor`` marks a task
+    clue: the regular expression a record's own published text must satisfy.
+    ``shape`` names the category the question asks for, ``broad`` records that
+    the question wants the general-purpose project rather than a format- or
+    transport-specific one, and ``standard`` records that it asks for the most
+    widely adopted one, which orders candidates by publisher activity.
+    """
+
+    registry: Literal["pypi", "crates", "rubygems", "npmjs", "packagist", "nuget"]
     phrase: str
     blend: tuple[str, str] | None = None
+    anchor: str | None = None
+    shape: str | None = None
+    broad: bool = False
+    standard: bool = False
 
 
 def _words(text: str) -> set[str]:
@@ -36,7 +50,308 @@ def _quoted(text: str) -> list[str]:
     return re.findall(r"""(?<!\w)["'“‘]([\w -]{2,100})["'”’](?!\w)""", text)
 
 
+# --------------------------------------------------------------------------- task clues
+# Registry search is a text index over a project's own name and description, so a
+# wordy request has to be reduced to the vocabulary that index carries before it
+# can be read back.  Each row below is one software capability: the language a
+# request uses for it, the terms its registry uses, the words a record must
+# publish to be that capability, and the category a request of that shape wants.
+
+_REGISTRIES = {
+    "python": "pypi",
+    "rust": "crates",
+    "ruby": "rubygems",
+    "node": "npmjs",
+    "php": "packagist",
+    "dotnet": "nuget",
+}
+
+_ECOSYSTEM_WORDS = frozenset(
+    "python pypi pip node npm javascript typescript rust cargo crate crates ruby rubygems gem "
+    "gems php packagist composer dotnet net nuget java maven gradle kotlin scala "
+    "asp aspnet asp.net".split()
+)
+
+_CAPITAL_STOP = frozenset(
+    "the a an this that these those it its if in for and or but when where which what who how "
+    "give name quote tell list show find is are do does can could should would please also then "
+    "let say use using note core pro standard enterprise community plus lite basic modern fast "
+    "new simple advanced official open best first top most".split()
+)
+
+_FILLER = frozenset(
+    "the and for with what which does how its that this from into than most more need needs "
+    "want your our their they them has have was were are not but all any can will would could "
+    "should about around then there here when where who why one two several job crate package "
+    "library project service tool".split()
+)
+
+_FORMATS = frozenset(
+    "json yaml toml xml html csv sql graphql markdown protobuf msgpack bson parquet avro "
+    "ini".split()
+)
+
+# Nouns a project uses for itself in its own description, unlike the container
+# words (package, crate, gem, dependency) that only name the registry's shelf.
+_DESCRIBED_KINDS = frozenset(
+    "logger parser framework client runtime server driver engine interface component "
+    "toolkit".split()
+)
+
+_NOUNS = (
+    r"packages?|libraries|library|modules?|crates?|gems?|frameworks?|loggers?|clients?|"
+    r"parsers?|runtimes?|servers?|add-?ons?|plugins?|extensions?|sdks?|toolkits?|drivers?|"
+    r"engines?|interfaces?|components?|dependencies|dependency|artifacts?|tools?"
+)
+
+_KIND = re.compile(rf"\b(?:{_NOUNS})\b")
+
+_QUOTED_AFTER_KIND = re.compile(
+    rf"\b(?:{_NOUNS})\s+(?:called\s+|named\s+|titled\s+)?"
+    r"(?P<quote>[\"'“‘`])(?P<name>[^\"'”’`\n]{2,80})(?P=quote)",
+    re.I,
+)
+
+_BROAD = re.compile(
+    r"\b(?:general[- ]purpose|generic|all[- ]in[- ]one|standalone|niche|speciali[sz]ed|"
+    r"single[- ]purpose|single[- ]transport|single[- ]format)\b"
+)
+
+# A record that exists to serve another library is an ingredient, not the tool a
+# general-purpose request asks for.
+_ADDON = re.compile(
+    r"\b(?:plugin|add-?on|extension|transport|wrapper|binding|adapter|companion|"
+    r"integration|connector|middleware|preset|theme)\s+for\b"
+    r"|\bfor\s+(?:[\w@./-]+\s+){0,2}(?:libraries|packages|apps|applications|modules)\b"
+)
+
+_STANDARD = re.compile(
+    r"\bde[- ]facto\b|\bcommunity default\b|\bmost popular\b|\bwidely used\b|"
+    r"\bdefault (?:choice|package|crate|library|gem)\b|\bmost\b[^.?!]{0,40}\bbuilt\b"
+)
+
+
+class _Concept(NamedTuple):
+    trigger: re.Pattern[str]
+    terms: str
+    anchor: str
+    shape: str
+
+
+_CONCEPTS: tuple[_Concept, ...] = (
+    _Concept(
+        trigger=re.compile(r"\b(?:openapi|swagger)\b"),
+        terms="swagger",
+        anchor=r"swagger|openapi",
+        shape=r"swagger|openapi|\bcomponent\b|\bgenerator\b|\bplugin\b|\badd-?on\b",
+    ),
+    _Concept(
+        trigger=re.compile(
+            r"\bjson\b[^.?!;]{0,40}"
+            r"\b(?:serialis|serializ|framework|library|format|pars|read|write|encod|decod)\w*\b"
+            r"|\b(?:serialis|serializ)\w*\b[^.?!;]{0,40}\bjson\b"
+        ),
+        terms="json",
+        anchor=r"\bjson\b",
+        shape=r"\bframework\b|\bserializ|\blibrary\b",
+    ),
+    _Concept(
+        trigger=re.compile(r"\bhtml\b|\bxml\b"),
+        terms="html xml",
+        anchor=r"\bhtml\b|\bxml\b",
+        shape=r"\bparser\b|\blibrary\b|\btoolkit\b|\breader\b",
+    ),
+    _Concept(
+        trigger=re.compile(
+            r"\b(?:read|write|load|save|store|persist|encode|decode|convert|exchange)\w*\b"
+            r"[^.?!;]{0,40}\bformats?\b|\bdata formats?\b|\bseriali[sz]\w*|\bmarshal\w*"
+        ),
+        terms="serialization deserialization",
+        anchor=r"serializ|deserializ|serialis|marshal|encod|decod",
+        shape=r"\bframework\b|\blibrary\b|\bserializ|\bcodec\b",
+    ),
+    _Concept(
+        trigger=re.compile(
+            r"\basync(?:hronous)?\b[^.?!;]{0,40}\b(?:runtime|executor|networking|i/o)\b"
+            r"|\b(?:runtime|executor)\b[^.?!;]{0,40}\basync"
+        ),
+        terms="async runtime",
+        anchor=r"async|asynchronous|non-blocking|event-driven|concurren",
+        shape=r"\bruntime\b|\bexecutor\b|\bplatform\b|\bscheduler\b",
+    ),
+    _Concept(
+        trigger=re.compile(
+            r"\b(?:pars|handl|accept)\w*\b[^.?!;]{0,40}"
+            r"\b(?:flags?|options?|subcommands?|arguments?|switches)\b"
+            r"|\b(?:command[- ]line|cli)\b"
+        ),
+        terms="command line argument parser",
+        anchor=r"command[- ]line|argument|\bcli\b",
+        shape=r"\bparser\b",
+    ),
+    _Concept(
+        trigger=re.compile(r"\b(?:web|http)\s+(?:framework|server|service|application|api)\b"),
+        terms="web framework",
+        anchor=r"web framework|\bhttp\b|middleware",
+        shape=r"\bframework\b|\bserver\b",
+    ),
+    _Concept(
+        trigger=re.compile(
+            r"\bhttp\s+(?:client|requests?|library)\b|\bclient\b[^.?!;]{0,25}\bhttp\b"
+        ),
+        terms="http client",
+        anchor=r"\bhttp\b",
+        shape=r"\bclient\b|\blibrary\b",
+    ),
+    _Concept(
+        trigger=re.compile(r"\blogs?\b[^.?!;]{0,20}\b(?:to|into)\b|\blogg(?:er|ing|ed)\b"),
+        terms="logging",
+        anchor=r"\blog",
+        shape=r"\blogger\b|\blogging\b|\blogs?\b",
+    ),
+)
+
+
+def _text(pick: Pick) -> str:
+    """A record's own published wording, its labels and its name, folded for matching."""
+    facts = pick.record.facts
+    labels = facts.get("labels")
+    extra = " ".join(str(value) for value in labels) if isinstance(labels, list) else ""
+    return f"{pick.record.title} {facts.get('summary') or ''} {extra}".casefold()
+
+
+def _content(question: str) -> set[str]:
+    return {
+        word for word in _words(question) if word not in _ECOSYSTEM_WORDS and word not in _FILLER
+    }
+
+
+def _seen(word: str, present: set[str]) -> bool:
+    """Count a request word as present when the record carries a longer form of it."""
+    if word in present:
+        return True
+    return len(word) >= 5 and any(
+        len(other) >= 5 and (other.startswith(word) or word.startswith(other)) for other in present
+    )
+
+
+def _coverage(question: str, text: str) -> int:
+    present = _words(text)
+    return sum(1 for word in _content(question) if _seen(word, present))
+
+
+def _constraints(question: str, anchor: re.Pattern[str]) -> list[str]:
+    """Named products the question requires the record to mention.
+
+    Names the capability vocabulary already covers are dropped: they describe the
+    job, not the specific project or variant the request insists on.
+    """
+    found: list[str] = []
+    for match in re.finditer(r"\b[A-Z][A-Za-z0-9.+#-]{1,}", question):
+        word = match.group(0).casefold().strip(".")
+        before = question[: match.start()].rstrip()
+        if not before or before[-1] in ".!?:\"'“‘":
+            continue
+        if (
+            word in _CAPITAL_STOP
+            or word in _ECOSYSTEM_WORDS
+            or word.removesuffix(".js") in _ECOSYSTEM_WORDS
+            or anchor.search(word)
+        ):
+            continue
+        if word not in found:
+            found.append(word)
+    return found[:3]
+
+
+def _mentions(pick: Pick, constraints: list[str]) -> bool:
+    squashed = re.sub(r"[.\s]", "", _text(pick))
+    return all(re.sub(r"[.\s]", "", word) in squashed for word in constraints)
+
+
+def _named_project(question: str) -> str | None:
+    """A project the question already names is left to exact lookup."""
+    for pattern in (
+        software_media._SCOPED,
+        software_media._COORDINATE,
+        software_media._INSTALL_TARGET,
+        _QUOTED_AFTER_KIND,
+    ):
+        if match := pattern.search(question):
+            return str(match.group("name"))
+    return software_media._quoted_name(question)
+
+
+def _describing_kinds(text: str) -> list[str]:
+    """Category nouns from the question that a project would use of itself."""
+    found: list[str] = []
+    for word in re.findall(r"[a-z]{3,}", text):
+        noun = word.removesuffix("s")
+        if noun in _DESCRIBED_KINDS and noun not in found:
+            found.append(noun)
+    return found
+
+
+def _query(terms: str, describing: list[str], registry: str) -> str:
+    """Registries differ in how many words their relevance ranking tolerates."""
+    room = {"nuget": 2, "rubygems": 3}.get(registry, 4)
+    words = terms.split()
+    for noun in describing:
+        if len(words) >= room:
+            break
+        if noun not in words:
+            words.append(noun)
+    return " ".join(words[:room])
+
+
+def _task_clue(question: str) -> PackageClue | None:
+    text = question.casefold()
+    if (
+        "://" in text
+        or software_media._SECURITY.search(text)
+        or software_media._ACADEMIC.search(text)
+    ):
+        return None
+    ecosystems = software_media._ecosystems(question)
+    if len(ecosystems) != 1:
+        return None
+    ecosystem = ecosystems[0]
+    registry = _REGISTRIES.get(ecosystem)
+    if registry is None or _named_project(question) is not None:
+        return None
+    if not _KIND.search(text):
+        return None
+    for concept in _CONCEPTS:
+        if not (match := concept.trigger.search(text)):
+            continue
+        words = _query(concept.terms, _describing_kinds(text), registry)
+        if registry == "pypi":
+            calls = [call("wikipedia", "pages.search", query=f"Python {words}", limit=8)]
+        elif registry == "crates":
+            calls = [call("crates", "crates.search", query=words, sort="downloads", limit=20)]
+        elif registry == "rubygems":
+            calls = [call("rubygems", "gems.search", query=words)]
+        else:
+            calls = [call(registry, "packages.search", query=words, limit=20)]
+        return PackageClue(
+            calls=calls,
+            registry=registry,
+            phrase=" ".join(match.group(0).split())[:120],
+            anchor=concept.anchor,
+            shape=concept.shape,
+            broad=_BROAD.search(text) is not None,
+            standard=_STANDARD.search(text) is not None,
+            scope=(
+                "Registry search for the described job, checked against each project's own "
+                "published description, labels and download activity"
+            ),
+        )
+    return None
+
+
 def interpret(question: str) -> PackageClue | None:
+    if (clue := _task_clue(question)) is not None:
+        return clue
     if not software_media.wants_package_suggestion(question):
         return None
     choices = software_media._ecosystems(question)
@@ -127,6 +442,98 @@ def _downloads(p: Pick) -> int:
     return count if type(count) is int else -1
 
 
+def _rank(
+    pick: Pick, route: PackageClue, question: str, shape: re.Pattern[str] | None
+) -> tuple[int, int, int, int]:
+    """Order registry hits by the evidence the question actually asked for."""
+    text = _text(pick)
+    shaped = 1 if shape is not None and shape.search(text) else 0
+    covered = _coverage(question, text)
+    specific = len(_FORMATS.intersection(re.findall(r"[a-z]+", text)))
+    downloads = _downloads(pick)
+    if route.standard and route.broad:
+        return (shaped, -specific, downloads, covered)
+    if route.standard:
+        return (shaped, downloads, covered, -specific)
+    if route.broad:
+        return (-specific, covered, shaped, downloads)
+    return (covered, shaped, -specific, downloads)
+
+
+def _basis(route: PackageClue) -> str:
+    if route.standard:
+        return (
+            "Selected as the most downloaded record whose own description covers the job. "
+            "Registry download counts include automated installs and cannot establish "
+            "market share."
+        )
+    return (
+        "Selected by the wording of the project's own description, labels and download "
+        "activity. A record with equal evidence would have been reported as ambiguous."
+    )
+
+
+def _select(run: Run, route: PackageClue, picks: list[Pick]) -> list[Row]:
+    assert route.anchor
+    anchor = re.compile(route.anchor)
+    matched = [p for p in picks if anchor.search(_text(p))]
+    if not matched:
+        run.note("No registry record described the requested job.", incomplete=True)
+        return []
+    constraints = _constraints(run.request.question, anchor)
+    if constraints and (narrowed := [p for p in matched if _mentions(p, constraints)]):
+        matched = narrowed
+    if route.broad and (standalone := [p for p in matched if not _ADDON.search(_text(p))]):
+        matched = standalone
+    shape = re.compile(route.shape) if route.shape else None
+    ordered = sorted(
+        matched, key=lambda p: _rank(p, route, run.request.question, shape), reverse=True
+    )
+    top = _rank(ordered[0], route, run.request.question, shape)
+    if len(ordered) > 1 and _rank(ordered[1], route, run.request.question, shape) == top:
+        run.note(
+            "Several registry records fit the described job and the question does not single "
+            "one out.",
+            incomplete=True,
+        )
+        return []
+    run.note(_basis(route))
+    return [ordered[0].row()]
+
+
+def _project_name(title: str) -> str | None:
+    name = re.sub(r"\s*\([^)]*\)\s*$", "", title).strip()
+    return software_media._normalize(name, "python")
+
+
+async def _from_reference(run: Run, route: PackageClue, picks: list[Pick]) -> list[Row]:
+    """PyPI has no topic search: take the name from a public page, confirm the record."""
+    assert route.anchor
+    anchor = re.compile(route.anchor)
+    pages = [p for p in picks if anchor.search(_text(p))]
+    if not pages:
+        run.note("No public reference page described the requested job.", incomplete=True)
+        return []
+    question = run.request.question
+    ranked = sorted(pages, key=lambda p: _coverage(question, _text(p)), reverse=True)
+    for page in ranked[:2]:
+        name = _project_name(page.record.title)
+        if name is None:
+            continue
+        details = await run.read(call("pypi", "packages.get", project=name), 1)
+        if not details:
+            continue
+        row = details[0].row()
+        row.fields.update({"reference_" + k: cell for k, cell in page.row().fields.items()})
+        run.note(
+            "Selected from a public reference page that describes the job; the package index "
+            "confirms the project name. Other projects doing the same work were not compared."
+        )
+        return [row]
+    run.note("The package index did not confirm a project for that job.", incomplete=True)
+    return []
+
+
 async def _blend(run: Run, clue: PackageClue, picks: list[Pick]) -> list[Row]:
     assert clue.blend
     start, tail = clue.blend
@@ -152,7 +559,15 @@ async def _blend(run: Run, clue: PackageClue, picks: list[Pick]) -> list[Row]:
 
 
 async def collect(run: Run, route: PackageClue) -> list[Row]:
-    picks = (await run.read_many(route.calls, 20, columns=("downloads",)))[0]
+    picks = (
+        await run.read_many(
+            route.calls, 8 if route.registry == "pypi" else 20, columns=("downloads",)
+        )
+    )[0]
+    if route.anchor:
+        if route.registry == "pypi":
+            return await _from_reference(run, route, picks)
+        return _select(run, route, picks)
     if route.blend:
         return await _blend(run, route, picks)
     words = _words(route.phrase)

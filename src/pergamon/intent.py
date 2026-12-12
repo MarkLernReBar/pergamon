@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from collections.abc import Iterator
 
-from pergamon import operators, papers
+from pergamon import operators, packages, papers
 from pergamon.banks import BankQuery
 from pergamon.intents import (
     Route,
@@ -141,6 +141,7 @@ def _interpretations(clean: str) -> Iterator[Route]:
         legislation.interpret,
         civic.interpret,
         environment.interpret,
+        packages.interpret,
         entertainment.research_route,
         finance.interpret,
         holdings.interpret,
@@ -165,7 +166,14 @@ def _ground(registry: ProviderRegistry, text: str, route: Route) -> Route:
         not route.calls
         or route.kind == "contractors"
         or isinstance(
-            route, (BankQuery, papers.PaperRoute, operators.OperatorRoute, holdings.HoldingsRoute)
+            route,
+            (
+                BankQuery,
+                papers.PaperRoute,
+                operators.OperatorRoute,
+                holdings.HoldingsRoute,
+                packages.PackageClue,
+            ),
         )
     ):
         return route

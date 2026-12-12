@@ -69,6 +69,11 @@
           },
           "summary": {
             "$path": "description"
+          },
+          "attributes": {
+            "downloads": {
+              "$path": "downloads"
+            }
           }
         }
       }

@@ -321,7 +321,7 @@ def _explicit_name(question: str) -> str | None:
         return name
     for pattern in _NAME_FRAMES:
         for match in pattern.finditer(question):
-            if name := _name(match.group("name")):
+            if (name := _name(match.group("name"))) and name.casefold() not in _VENDOR_STOP:
                 return name
     return None
 

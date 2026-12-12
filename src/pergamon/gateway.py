@@ -193,6 +193,10 @@ class Gateway:
                     "treasury-fiscaldata",
                     "frankfurter",
                     "wikidata",
+                    "rubygems",
+                    "packagist",
+                    "crates",
+                    "npmjs",
                     "datacite",
                 }
                 else 4,

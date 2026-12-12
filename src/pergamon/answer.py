@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 import unicodedata
 
-from pergamon import banks, operators, papers, places
+from pergamon import banks, operators, packages, papers, places
 from pergamon.contractors import contractors
 from pergamon.intent import decide
 from pergamon.intents import Route, entertainment, holdings, organizations, software_media
@@ -193,6 +193,8 @@ async def ask(service: Research, request: AskRequest, request_id: str) -> Report
         rows = await holdings.collect(run, route)
     elif isinstance(route, software_media.PackageRoute) and route.selection:
         rows = await software_media.collect(run, route)
+    elif isinstance(route, packages.PackageClue):
+        rows = await packages.collect(run, route)
     elif isinstance(route, papers.PaperRoute):
         rows = await papers.collect(run, route)
     elif isinstance(route, banks.BankQuery):

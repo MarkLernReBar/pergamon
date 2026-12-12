@@ -30,6 +30,14 @@
             "type": "integer",
             "minimum": 1,
             "default": 1
+          },
+          "sort": {
+            "type": "string",
+            "enum": [
+              "downloads",
+              "recent-downloads"
+            ],
+            "description": "Optional publisher download ordering. Omit for relevance."
           }
         },
         "required": [
@@ -42,7 +50,8 @@
         "query": {
           "q": "{query}",
           "per_page": "{limit}",
-          "page": "{page}"
+          "page": "{page}",
+          "sort": "{sort}"
         }
       },
       "response": {
@@ -75,6 +84,11 @@
           },
           "summary": {
             "$path": "description"
+          },
+          "attributes": {
+            "downloads": {
+              "$path": "downloads"
+            }
           }
         }
       }

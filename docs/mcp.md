@@ -30,7 +30,10 @@ Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and [clone
 ## Ask a question and keep the evidence
 
 Add `"--ask"` after `"--compact"` in the argument list above. The extra read-only tool
-accepts plain English. Start with a preview.
+accepts plain English. This also switches `plan` to the question interpreter.
+It can withhold a previously suggested executable call when it cannot establish
+the subject or operation. Pass explicit inputs or a namespaced capability to
+plan directly. Omit `--ask` to keep the original planner. Start with a preview.
 
 ```json
 {"question":"Which charity holds EIN 13-1684331?","preview":true}

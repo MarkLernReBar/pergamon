@@ -1,0 +1,15 @@
+{
+  "operators": 50,
+  "licenses": 50,
+  "asserted": {
+    "government_contract": 2,
+    "hiring": 3
+  },
+  "unresolved": {
+    "government_contract": 48,
+    "hiring": 47
+  },
+  "account_set_sha256": "5d8eeacd5281f17771f38fbfa337f67db34ca63c7591dda4939107bdfdbaedf4",
+  "status": "partial",
+  "reference": "https://data.cityofchicago.org/resource/r5kz-chrr.json?%24select=account_number%2Clicense_id%2Clegal_name%2Cbusiness_activity_id&%24where=city%3D%27CHICAGO%27+AND+state%3D%27IL%27+AND+license_status%3D%27AAI%27+AND+business_activity_id+like+%27%25902%25%27+AND+license_start_date+%3C%3D+%272026-12-12T00%3A00%3A00.000%27+AND+expiration_date+%3E%3D+%272026-12-12T00%3A00%3A00.000%27&%24limit=5000&%24order=license_id"
+}

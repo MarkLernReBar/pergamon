@@ -1,0 +1,59 @@
+{
+  "status": "partial",
+  "operators": 50,
+  "pages": 10,
+  "checked_cells": 891,
+  "calls": 30,
+  "errors": 0,
+  "full_bytes": 281525,
+  "brief_bytes": 39828,
+  "report_sha256": "f58765962f418a53544131176d1cd897a0d584ea0f1b041ee2d2991afa7e53b6",
+  "coverage": {
+    "scope": "City of Chicago licenses in term on 2026-12-12, Heating, Ventilation and Air Conditioning Services - Commercial (902), Chicago, IL addresses only. One row per City account number.",
+    "possible_providers": [
+      "employer-pages",
+      "socrata",
+      "usaspending"
+    ],
+    "exhaustive": true,
+    "total": 50,
+    "limitations": [
+      "50 in-term license records. A City account can have several sites. This register does not establish complete market coverage.",
+      "Municipal search covers City of Chicago purchases. Name changes and different addresses may prevent a match. An approval does not establish current work or payment.",
+      "Only matched first-party careers pages were checked. Listed roles can be undated. Missing evidence cannot establish that an employer has no vacancies.",
+      "Employer statement without a posting date. It is not a job listing.",
+      "The employer lists these roles without dates. Check the original page before applying.",
+      "An employer uses a second licensed address. Jobs are attributed to the operator only, without inferring a work site.",
+      "Showing at most one confirmed federal award per operator. Recent start dates are prioritized within each page examined. Further recipient pages are read only when USAspending returns their cursor, while the call budget lasts. The example can be historical and may concern a different line of work.",
+      "Examined 17 recipient searches over 18 recipient pages, 50 recipient rows examined, 1 award detail lookups. Sub-awards, grants and recipients outside Chicago were not checked. This is not complete federal coverage."
+    ],
+    "investigations": {
+      "government_contract": {
+        "universe": "Distinct operators with a dated municipal or federal award",
+        "considered": 50,
+        "checked": 50,
+        "verified": 2
+      },
+      "hiring": {
+        "universe": "Employer pages checked by name and office. Verified counts employers with roles.",
+        "considered": 50,
+        "checked": 4,
+        "verified": 3
+      },
+      "federal_awards": {
+        "universe": "USAspending prime contract awards to Chicago recipients from fiscal year 2008, matched to each operator by legal name, street, city and ZIP on the award record",
+        "considered": 50,
+        "checked": 44,
+        "verified": 1
+      },
+      "municipal_awards": {
+        "universe": "City of Chicago contract vendor search by legal-name prefix. One dated purchase order or contract per confirmed operator, including historical awards.",
+        "considered": 50,
+        "checked": 50,
+        "verified": 1
+      }
+    }
+  },
+  "full_tokens": 81463,
+  "brief_tokens": 11677
+}

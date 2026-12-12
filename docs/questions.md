@@ -25,6 +25,11 @@ Run the investigation. Open a field's evidence and compare the postal centroid w
 
 The opt-in interpreter uses deterministic rules and typed inputs. It supports a subset of the [operation directory](providers.md). If a question is unclear, supply the requested detail, such as a city and country or a registry identifier. For unsupported questions, use the [source explorer](https://marklernrebar.github.io/pergamon/#sources) to find a narrower lookup or pass an explicit request to `records`. There is no required language model or hosted research service.
 
+Enabling `--ask` for HTTP or MCP also changes `plan` for that server. The question
+interpreter can withhold a call when it cannot identify the subject. Compare
+`pergamon plan` with `pergamon plan --ask` for a task, or give the provider,
+operation and inputs directly to `records`.
+
 ## Read an answer like an agent
 
 Run `pergamon --version` to identify an installed CLI. In a full JSON report,
@@ -94,7 +99,10 @@ run_pergamon_table export chicago.json --format recipe > next.json
 Only `ask` above reads publishers. The CSV contains a column for every observed
 field, plus source references, identity links, missing and conflicting evidence
 and the research status. Import account numbers, license numbers and ZIP codes
-as text. JSON retains the full source records. The brief shows five rows at a time
+as text. Mixed record types share a header. A place row can have an empty
+temperature column because the measurement is on the observation row. JSON
+retains the source records, empty searches, errors and page cursors.
+The brief shows five rows at a time
 and uses page-local source indexes, with confirmed links first.
 
 **What the counts mean.** The [December example](benchmarks/0.4/chicago-sample.json)
@@ -103,8 +111,10 @@ licenses. One account is one operator in this register. A legal operator can hav
 several trade names or premises. A business can serve the city from outside it.
 
 Check `coverage.exhaustive` for the base query and each entry in
-`coverage.investigations` for its own denominator. The municipal check searches
-the City's contract vendors, then verifies a dated award. The federal check looks
+`coverage.investigations` for its own denominator. The municipal count measures
+vendor searches. For a unique vendor match, the workflow checks up to 20 dated
+records, newest first, and keeps one matching award. Older awards can remain
+unseen. Look for `next_call` on the source to continue. The federal check looks
 for prime contracts at USAspending and verifies the award's recipient name and
 address. It excludes subawards. A past award does not establish continuing work or
 payment. A dated award to an HVAC operator can concern a different line of work.

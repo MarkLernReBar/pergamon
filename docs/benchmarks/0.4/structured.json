@@ -1,0 +1,3086 @@
+{
+ "suite": "verify_answers",
+ "generated_at": "2026-12-12T23:21:25.210030+00:00",
+ "server": {
+  "command": [
+   "uv",
+   "run",
+   "python",
+   "-m",
+   "pergamon",
+   "mcp",
+   "--compact"
+  ],
+  "compact": true,
+  "server_name": "Pergamon",
+  "server_version": "1.30.0"
+ },
+ "totals": {
+  "tasks": 19,
+  "passed": 18,
+  "failed": 0,
+  "skipped": 1,
+  "tool_calls": 30,
+  "elapsed_seconds": 8.04
+ },
+ "tasks": [
+  {
+   "id": "papers-doi-dedup",
+   "question": "Two indexes report the Nature paper https://doi.org/10.1038/nature12373 - do they deduplicate to one canonical DOI, and is the title really the nanothermometry paper?",
+   "status": "passed",
+   "tool_calls": 1,
+   "elapsed_seconds": 0.45,
+   "tool_timings": [
+    {
+     "tool": "research",
+     "seconds": 0.45
+    }
+   ],
+   "sources": [
+    {
+     "provider": "crossref",
+     "capability": "works.get",
+     "status": "ok",
+     "error_code": null,
+     "http": 200,
+     "fetched_at": "2026-12-12T23:21:17.873878+00:00",
+     "urls": [
+      "https://api.crossref.org/works/10.1038%2Fnature12373"
+     ]
+    },
+    {
+     "provider": "europepmc",
+     "capability": "articles.search",
+     "status": "ok",
+     "error_code": null,
+     "http": 200,
+     "fetched_at": "2026-12-12T23:21:18.211635+00:00",
+     "urls": [
+      "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI%3A%2210.1038%2Fnature12373%22&format=json&resultType=lite&pageSize=3&cursorMark=%2A"
+     ]
+    }
+   ],
+   "answers": {
+    "doi": "10.1038/nature12373",
+    "titles": {
+     "crossref": [
+      "Nanometre-scale thermometry in a living cell"
+     ],
+     "europepmc": [
+      "Nanometre-scale thermometry in a living cell."
+     ]
+    },
+    "deduplicated_record_ids": {
+     "10.1038/nature12373": [
+      "crossref:10.1038/nature12373",
+      "europepmc:MED:23903748"
+     ]
+    }
+   },
+   "checks": [
+    {
+     "description": "evidence status",
+     "expected": "complete",
+     "actual": "complete",
+     "ok": true
+    },
+    {
+     "description": "shared_dois groups the paper DOI across providers",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "dedup providers",
+     "expected": [
+      "crossref",
+      "europepmc"
+     ],
+     "actual": [
+      "crossref",
+      "europepmc"
+     ],
+     "ok": true
+    },
+    {
+     "description": "crossref record DOI",
+     "expected": "10.1038/nature12373",
+     "actual": "10.1038/nature12373",
+     "ok": true
+    },
+    {
+     "description": "crossref title mentions thermometry",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "europepmc record DOI",
+     "expected": "10.1038/nature12373",
+     "actual": "10.1038/nature12373",
+     "ok": true
+    },
+    {
+     "description": "europepmc title mentions thermometry",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": "nonprofit-us-sierra-club",
+   "question": "Find the Sierra Club in the IRS register of U.S. nonprofits and confirm its EIN; also confirm which organization EIN 53-0242652 belongs to.",
+   "status": "passed",
+   "tool_calls": 3,
+   "elapsed_seconds": 0.26,
+   "tool_timings": [
+    {
+     "tool": "read_records",
+     "seconds": 0.08
+    },
+    {
+     "tool": "read_records",
+     "seconds": 0.07
+    },
+    {
+     "tool": "read_records",
+     "seconds": 0.11
+    }
+   ],
+   "sources": [
+    {
+     "provider": "propublica-nonprofits",
+     "capability": "organizations.search",
+     "status": "ok",
+     "error_code": null,
+     "http": 200,
+     "fetched_at": "2026-12-12T23:21:18.289189+00:00",
+     "urls": [
+      "https://projects.propublica.org/nonprofits/api/v2/search.json?q=Sierra+Club&page=0&state%5Bid%5D=CA"
+     ]
+    },
+    {
+     "provider": "propublica-nonprofits",
+     "capability": "organizations.get",
+     "status": "ok",
+     "error_code": null,
+     "http": 200,
+     "fetched_at": "2026-12-12T23:21:18.363900+00:00",
+     "urls": [
+      "https://projects.propublica.org/nonprofits/api/v2/organizations/941153307.json"
+     ]
+    },
+    {
+     "provider": "propublica-nonprofits",
+     "capability": "organizations.get",
+     "status": "ok",
+     "error_code": null,
+     "http": 200,
+     "fetched_at": "2026-12-12T23:21:18.473652+00:00",
+     "urls": [
+      "https://projects.propublica.org/nonprofits/api/v2/organizations/530242652.json"
+     ]
+    }
+   ],
+   "answers": {
+    "sierra_club": {
+     "ein": "94-1153307",
+     "id": "propublica-nonprofits:941153307",
+     "detail_title": "Sierra Club"
+    },
+    "nature_conservancy": {
+     "ein": "53-0242652",
+     "title": "Nature Conservancy",
+     "url": "https://projects.propublica.org/nonprofits/organizations/530242652",
+     "irs_subsection": "3"
+    }
+   },
+   "checks": [
+    {
+     "description": "source[0] status",
+     "expected": "ok",
+     "actual": "ok",
+     "ok": true
+    },
+    {
+     "description": "source[0] returned records",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] has provenance",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] attribution present",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] license present",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] source_urls present",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] no api_key in URLs",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] records carry title/id and no raw attributes",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "found record with EIN 94-1153307",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "Sierra Club title",
+     "expected": "Sierra Club",
+     "actual": "Sierra Club",
+     "ok": true
+    },
+    {
+     "description": "source[0] status",
+     "expected": "ok",
+     "actual": "ok",
+     "ok": true
+    },
+    {
+     "description": "source[0] returned records",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] has provenance",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] attribution present",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] license present",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] source_urls present",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] no api_key in URLs",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] records carry title/id and no raw attributes",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "detail title is Sierra Club",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "detail EIN identifier",
+     "expected": "94-1153307",
+     "actual": "94-1153307",
+     "ok": true
+    },
+    {
+     "description": "source[0] status",
+     "expected": "ok",
+     "actual": "ok",
+     "ok": true
+    },
+    {
+     "description": "source[0] returned records",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] has provenance",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] attribution present",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] license present",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] source_urls present",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] no api_key in URLs",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] records carry title/id and no raw attributes",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "EIN 53-0242652 is The Nature Conservancy",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "Nature Conservancy IRS subsection (501(c)(3))",
+     "expected": "3",
+     "actual": "3",
+     "ok": true
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": "charity-uk-rspb",
+   "question": "Is UK charity number 207076 the RSPB, active, and does it publish its website?",
+   "status": "passed",
+   "tool_calls": 1,
+   "elapsed_seconds": 0.35,
+   "tool_timings": [
+    {
+     "tool": "read_records",
+     "seconds": 0.35
+    }
+   ],
+   "sources": [
+    {
+     "provider": "uk-findthatcharity",
+     "capability": "organizations.get",
+     "status": "ok",
+     "error_code": null,
+     "http": 200,
+     "fetched_at": "2026-12-12T23:21:18.819281+00:00",
+     "urls": [
+      "https://findthatcharity.uk/orgid/GB-CHC-207076.json"
+     ]
+    }
+   ],
+   "answers": {
+    "rspb": {
+     "title": "ROYAL SOCIETY FOR THE PROTECTION OF BIRDS",
+     "charity_number": "207076",
+     "company_number": "RC000521",
+     "url": "https://findthatcharity.uk/orgid/GB-CHC-207076"
+    }
+   },
+   "checks": [
+    {
+     "description": "source[0] status",
+     "expected": "ok",
+     "actual": "ok",
+     "ok": true
+    },
+    {
+     "description": "source[0] returned records",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] has provenance",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] attribution present",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] license present",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] source_urls present",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] no api_key in URLs",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] records carry title/id and no raw attributes",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "RSPB registered name",
+     "expected": "ROYAL SOCIETY FOR THE PROTECTION OF BIRDS",
+     "actual": "ROYAL SOCIETY FOR THE PROTECTION OF BIRDS",
+     "ok": true
+    },
+    {
+     "description": "charity number",
+     "expected": "207076",
+     "actual": "207076",
+     "ok": true
+    },
+    {
+     "description": "registration status",
+     "expected": "active",
+     "actual": "active",
+     "ok": true
+    },
+    {
+     "description": "official website",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "company number present",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "registration date is a date",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": "company-lei-disambiguation",
+   "question": "Resolve 'Siemens Advanta Solutions GmbH' in the global LEI registry: distinct entities get distinct LEIs, and the LEI resolves back to the same legal name.",
+   "status": "passed",
+   "tool_calls": 2,
+   "elapsed_seconds": 0.55,
+   "tool_timings": [
+    {
+     "tool": "read_records",
+     "seconds": 0.37
+    },
+    {
+     "tool": "read_records",
+     "seconds": 0.18
+    }
+   ],
+   "sources": [
+    {
+     "provider": "gleif",
+     "capability": "lei-records.search",
+     "status": "ok",
+     "error_code": null,
+     "http": 200,
+     "fetched_at": "2026-12-12T23:21:19.188423+00:00",
+     "urls": [
+      "https://api.gleif.org/api/v1/lei-records?filter%5Bfulltext%5D=Siemens+Advanta+Solutions&page%5Bsize%5D=5&page%5Bnumber%5D=1"
+     ]
+    },
+    {
+     "provider": "gleif",
+     "capability": "lei-records.get",
+     "status": "ok",
+     "error_code": null,
+     "http": 200,
+     "fetched_at": "2026-12-12T23:21:19.372659+00:00",
+     "urls": [
+      "https://api.gleif.org/api/v1/lei-records/529900VGZ27M5ZHAEZ97"
+     ]
+    }
+   ],
+   "answers": {
+    "gleif": {
+     "lei": "529900VGZ27M5ZHAEZ97",
+     "title": "Siemens Advanta Solutions GmbH",
+     "url": "https://api.gleif.org/api/v1/lei-records/529900VGZ27M5ZHAEZ97"
+    }
+   },
+   "checks": [
+    {
+     "description": "source[0] status",
+     "expected": "ok",
+     "actual": "ok",
+     "ok": true
+    },
+    {
+     "description": "source[0] returned records",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] has provenance",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] attribution present",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] license present",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] source_urls present",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] no api_key in URLs",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] records carry title/id and no raw attributes",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "all LEIs are 20 characters",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "LEIs are distinct entities",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "found record with legal name Siemens Advanta Solutions GmbH",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] status",
+     "expected": "ok",
+     "actual": "ok",
+     "ok": true
+    },
+    {
+     "description": "source[0] returned records",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] has provenance",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] attribution present",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] license present",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] source_urls present",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] no api_key in URLs",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] records carry title/id and no raw attributes",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "LEI resolves to the same entity",
+     "expected": "Siemens Advanta Solutions GmbH",
+     "actual": "Siemens Advanta Solutions GmbH",
+     "ok": true
+    },
+    {
+     "description": "resolved LEI identifier",
+     "expected": "529900VGZ27M5ZHAEZ97",
+     "actual": "529900VGZ27M5ZHAEZ97",
+     "ok": true
+    },
+    {
+     "description": "jurisdiction Germany",
+     "expected": "DE",
+     "actual": "DE",
+     "ok": true
+    },
+    {
+     "description": "entity status ACTIVE",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": "company-vat-vies",
+   "question": "Is VAT IE 6388047V registered and valid, and to which trader does it belong?",
+   "status": "passed",
+   "tool_calls": 1,
+   "elapsed_seconds": 0.4,
+   "tool_timings": [
+    {
+     "tool": "read_records",
+     "seconds": 0.4
+    }
+   ],
+   "sources": [
+    {
+     "provider": "eu-vies",
+     "capability": "companies.vat_check",
+     "status": "ok",
+     "error_code": null,
+     "http": 200,
+     "fetched_at": "2026-12-12T23:21:19.772320+00:00",
+     "urls": [
+      "https://ec.europa.eu/taxation_customs/vies/rest-api/ms/IE/vat/6388047V"
+     ]
+    }
+   ],
+   "answers": {
+    "vies": {
+     "name": "GOOGLE IRELAND LIMITED",
+     "vat": "IE6388047V"
+    }
+   },
+   "checks": [
+    {
+     "description": "source[0] status",
+     "expected": "ok",
+     "actual": "ok",
+     "ok": true
+    },
+    {
+     "description": "source[0] returned records",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] has provenance",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] attribution present",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] license present",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] source_urls present",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] no api_key in URLs",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] records carry title/id and no raw attributes",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "trader name",
+     "expected": "GOOGLE IRELAND LIMITED",
+     "actual": "GOOGLE IRELAND LIMITED",
+     "ok": true
+    },
+    {
+     "description": "VAT identifier round-trip",
+     "expected": "IE6388047V",
+     "actual": "IE6388047V",
+     "ok": true
+    },
+    {
+     "description": "VIES status",
+     "expected": "valid",
+     "actual": "valid",
+     "ok": true
+    },
+    {
+     "description": "Irish address",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": "company-cnpj-brasil",
+   "question": "Which Brazilian company holds CNPJ 00000000000191 and is it active?",
+   "status": "passed",
+   "tool_calls": 1,
+   "elapsed_seconds": 0.16,
+   "tool_timings": [
+    {
+     "tool": "read_records",
+     "seconds": 0.16
+    }
+   ],
+   "sources": [
+    {
+     "provider": "brasilapi",
+     "capability": "companies.get",
+     "status": "ok",
+     "error_code": null,
+     "http": 200,
+     "fetched_at": "2026-12-12T23:21:19.929116+00:00",
+     "urls": [
+      "https://brasilapi.com.br/api/cnpj/v1/00000000000191"
+     ]
+    }
+   ],
+   "answers": {
+    "brasilapi": {
+     "title": "BANCO DO BRASIL SA",
+     "cnpj": "00000000000191"
+    }
+   },
+   "checks": [
+    {
+     "description": "source[0] status",
+     "expected": "ok",
+     "actual": "ok",
+     "ok": true
+    },
+    {
+     "description": "source[0] returned records",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] has provenance",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] attribution present",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] license present",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] source_urls present",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] no api_key in URLs",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] records carry title/id and no raw attributes",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "company name",
+     "expected": "BANCO DO BRASIL SA",
+     "actual": "BANCO DO BRASIL SA",
+     "ok": true
+    },
+    {
+     "description": "CNPJ round-trip",
+     "expected": "00000000000191",
+     "actual": "00000000000191",
+     "ok": true
+    },
+    {
+     "description": "registry status",
+     "expected": "ATIVA",
+     "actual": "ATIVA",
+     "ok": true
+    },
+    {
+     "description": "jurisdiction",
+     "expected": "BR",
+     "actual": "BR",
+     "ok": true
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": "museum-monet",
+   "question": "Find Monet's Water Lilies at the Art Institute of Chicago and read the object record.",
+   "status": "passed",
+   "tool_calls": 2,
+   "elapsed_seconds": 0.38,
+   "tool_timings": [
+    {
+     "tool": "read_records",
+     "seconds": 0.32
+    },
+    {
+     "tool": "read_records",
+     "seconds": 0.07
+    }
+   ],
+   "sources": [
+    {
+     "provider": "artic",
+     "capability": "artworks.search",
+     "status": "ok",
+     "error_code": null,
+     "http": 200,
+     "fetched_at": "2026-12-12T23:21:20.244377+00:00",
+     "urls": [
+      "https://api.artic.edu/api/v1/artworks/search?q=monet+water+lilies&limit=3&page=1&fields=id%2Ctitle%2Cdate_display%2Cartist_title%2Cartist_display%2Cdepartment_title%2Cclassification_title%2Cmedium_display%2Cplace_of_origin%2Cis_public_domain%2Csubject_titles%2Cartwork_type_title"
+     ]
+    },
+    {
+     "provider": "artic",
+     "capability": "artworks.get",
+     "status": "ok",
+     "error_code": null,
+     "http": 200,
+     "fetched_at": "2026-12-12T23:21:20.311355+00:00",
+     "urls": [
+      "https://api.artic.edu/api/v1/artworks/16568?fields=id%2Ctitle%2Cdate_display%2Cartist_title%2Cartist_display%2Cdepartment_title%2Cclassification_title%2Cmedium_display%2Cplace_of_origin%2Cis_public_domain%2Csubject_titles%2Cartwork_type_title"
+     ]
+    }
+   ],
+   "answers": {
+    "artic": {
+     "id": "16568",
+     "title": "Water Lilies",
+     "url": "https://www.artic.edu/artworks/16568"
+    }
+   },
+   "checks": [
+    {
+     "description": "source[0] status",
+     "expected": "ok",
+     "actual": "ok",
+     "ok": true
+    },
+    {
+     "description": "source[0] returned records",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] has provenance",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] attribution present",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] license present",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] source_urls present",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] no api_key in URLs",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] records carry title/id and no raw attributes",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "found record with object id 16568",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "artwork title",
+     "expected": "Water Lilies",
+     "actual": "Water Lilies",
+     "ok": true
+    },
+    {
+     "description": "artist is Claude Monet",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] status",
+     "expected": "ok",
+     "actual": "ok",
+     "ok": true
+    },
+    {
+     "description": "source[0] returned records",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] has provenance",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] attribution present",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] license present",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] source_urls present",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] no api_key in URLs",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] records carry title/id and no raw attributes",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "detail title",
+     "expected": "Water Lilies",
+     "actual": "Water Lilies",
+     "ok": true
+    },
+    {
+     "description": "detail artist",
+     "expected": [
+      "Claude Monet (French, 1840\u20131926)"
+     ],
+     "actual": [
+      "Claude Monet (French, 1840\u20131926)"
+     ],
+     "ok": true
+    },
+    {
+     "description": "year 1906",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": "books-butler",
+   "question": "In Open Library, find Octavia Butler's Parable of the Sower and read the work record.",
+   "status": "passed",
+   "tool_calls": 2,
+   "elapsed_seconds": 0.67,
+   "tool_timings": [
+    {
+     "tool": "read_records",
+     "seconds": 0.5
+    },
+    {
+     "tool": "read_records",
+     "seconds": 0.17
+    }
+   ],
+   "sources": [
+    {
+     "provider": "openlibrary",
+     "capability": "books.search",
+     "status": "ok",
+     "error_code": null,
+     "http": 200,
+     "fetched_at": "2026-12-12T23:21:20.802166+00:00",
+     "urls": [
+      "https://openlibrary.org/search.json?q=octavia+butler&limit=3&page=1&fields=key%2Ctitle%2Cauthor_name%2Cfirst_publish_year%2Cedition_count%2Csubject"
+     ]
+    },
+    {
+     "provider": "openlibrary",
+     "capability": "works.get",
+     "status": "ok",
+     "error_code": null,
+     "http": 200,
+     "fetched_at": "2026-12-12T23:21:20.983668+00:00",
+     "urls": [
+      "https://openlibrary.org/works/OL35623W.json"
+     ]
+    }
+   ],
+   "answers": {
+    "openlibrary": {
+     "work": "OL35623W",
+     "title": "Parable of the Sower",
+     "url": "https://openlibrary.org/works/OL35623W"
+    }
+   },
+   "checks": [
+    {
+     "description": "source[0] status",
+     "expected": "ok",
+     "actual": "ok",
+     "ok": true
+    },
+    {
+     "description": "source[0] returned records",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] has provenance",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] attribution present",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] license present",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] source_urls present",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] no api_key in URLs",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] records carry title/id and no raw attributes",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "found record with work OL35623W",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "work title",
+     "expected": "Parable of the Sower",
+     "actual": "Parable of the Sower",
+     "ok": true
+    },
+    {
+     "description": "source[0] status",
+     "expected": "ok",
+     "actual": "ok",
+     "ok": true
+    },
+    {
+     "description": "source[0] returned records",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] has provenance",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] attribution present",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] license present",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] source_urls present",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] no api_key in URLs",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] records carry title/id and no raw attributes",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "detail title",
+     "expected": "Parable of the Sower",
+     "actual": "Parable of the Sower",
+     "ok": true
+    },
+    {
+     "description": "work id round-trip",
+     "expected": "OL35623W",
+     "actual": "OL35623W",
+     "ok": true
+    },
+    {
+     "description": "publication year 1993",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "canonical work URL",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": "zip-to-weather",
+   "question": "What place is ZIP 90210, and what is the weather there right now, in C and F?",
+   "status": "passed",
+   "tool_calls": 3,
+   "elapsed_seconds": 0.3,
+   "tool_timings": [
+    {
+     "tool": "read_records",
+     "seconds": 0.15
+    },
+    {
+     "tool": "read_records",
+     "seconds": 0.12
+    },
+    {
+     "tool": "read_records",
+     "seconds": 0.03
+    }
+   ],
+   "sources": [
+    {
+     "provider": "zippopotam",
+     "capability": "postal.lookup",
+     "status": "ok",
+     "error_code": null,
+     "http": 200,
+     "fetched_at": "2026-12-12T23:21:21.129920+00:00",
+     "urls": [
+      "https://api.zippopotam.us/us/90210"
+     ]
+    },
+    {
+     "provider": "openmeteo",
+     "capability": "forecast.get",
+     "status": "ok",
+     "error_code": null,
+     "http": 200,
+     "fetched_at": "2026-12-12T23:21:21.250034+00:00",
+     "urls": [
+      "https://api.open-meteo.com/v1/forecast?latitude=34.0901&longitude=-118.4065&forecast_days=7&timezone=auto&current=temperature_2m"
+     ]
+    },
+    {
+     "provider": "openmeteo",
+     "capability": "forecast.get",
+     "status": "ok",
+     "error_code": null,
+     "http": 200,
+     "fetched_at": "2026-12-12T23:21:21.281872+00:00",
+     "urls": [
+      "https://api.open-meteo.com/v1/forecast?latitude=34.0901&longitude=-118.4065&forecast_days=7&timezone=auto&temperature_unit=fahrenheit&current=temperature_2m"
+     ]
+    }
+   ],
+   "answers": {
+    "weather": {
+     "place": "Beverly Hills, California, 90210, US",
+     "latitude": 34.0901,
+     "longitude": -118.4065,
+     "temperature_c": 18.6,
+     "temperature_f": 65.6
+    }
+   },
+   "checks": [
+    {
+     "description": "source[0] status",
+     "expected": "ok",
+     "actual": "ok",
+     "ok": true
+    },
+    {
+     "description": "source[0] returned records",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] has provenance",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] attribution present",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] license present",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] source_urls present",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] no api_key in URLs",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] records carry title/id and no raw attributes",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "place is Beverly Hills",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "state code",
+     "expected": "CA",
+     "actual": "CA",
+     "ok": true
+    },
+    {
+     "description": "latitude near 34.09",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "longitude near -118.41",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "postal record links weather follow-up",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] status",
+     "expected": "ok",
+     "actual": "ok",
+     "ok": true
+    },
+    {
+     "description": "source[0] returned records",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] has provenance",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] attribution present",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] license present",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] source_urls present",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] no api_key in URLs",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] records carry title/id and no raw attributes",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "follow-up provider",
+     "expected": "openmeteo",
+     "actual": "openmeteo",
+     "ok": true
+    },
+    {
+     "description": "celsius value is a plausible temperature",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "unit is celsius",
+     "expected": "\u00b0C",
+     "actual": "\u00b0C",
+     "ok": true
+    },
+    {
+     "description": "weather coordinates match the place",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] status",
+     "expected": "ok",
+     "actual": "ok",
+     "ok": true
+    },
+    {
+     "description": "source[0] returned records",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] has provenance",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] attribution present",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] license present",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] source_urls present",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] no api_key in URLs",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] records carry title/id and no raw attributes",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "unit is fahrenheit",
+     "expected": "\u00b0F",
+     "actual": "\u00b0F",
+     "ok": true
+    },
+    {
+     "description": "fahrenheit value consistent with celsius reading",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": "springfield-disambiguation",
+   "question": "Geocode 'Springfield', show the distinct same-named cities, and get weather for one.",
+   "status": "passed",
+   "tool_calls": 2,
+   "elapsed_seconds": 0.5,
+   "tool_timings": [
+    {
+     "tool": "read_records",
+     "seconds": 0.46
+    },
+    {
+     "tool": "read_records",
+     "seconds": 0.04
+    }
+   ],
+   "sources": [
+    {
+     "provider": "photon",
+     "capability": "places.search",
+     "status": "ok",
+     "error_code": null,
+     "http": 200,
+     "fetched_at": "2026-12-12T23:21:21.740230+00:00",
+     "urls": [
+      "https://photon.komoot.io/api/?q=Springfield&limit=5"
+     ]
+    },
+    {
+     "provider": "openmeteo",
+     "capability": "forecast.get",
+     "status": "ok",
+     "error_code": null,
+     "http": 200,
+     "fetched_at": "2026-12-12T23:21:21.776510+00:00",
+     "urls": [
+      "https://api.open-meteo.com/v1/forecast?latitude=42.1018764&longitude=-72.5886727&forecast_days=7&timezone=auto&current=temperature_2m"
+     ]
+    }
+   ],
+   "answers": {
+    "springfield": {
+     "distinct_addresses": [
+      "Illinois, United States",
+      "Missouri, United States",
+      "Springfield, MA, United States"
+     ],
+     "chosen": {
+      "id": "photon:osm/relation/1181618",
+      "address": "Springfield, MA, United States"
+     },
+     "temperature_c": 2.1
+    }
+   },
+   "checks": [
+    {
+     "description": "source[0] status",
+     "expected": "ok",
+     "actual": "ok",
+     "ok": true
+    },
+    {
+     "description": "source[0] returned records",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] has provenance",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] attribution present",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] license present",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] source_urls present",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] no api_key in URLs",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] records carry title/id and no raw attributes",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "multiple distinct places",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "distinct place identifiers",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "addresses distinguish the same-named cities",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "coordinates present for photon:osm/relation/1181618",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "coordinates present for photon:osm/relation/126326",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "coordinates present for photon:osm/relation/141244",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] status",
+     "expected": "ok",
+     "actual": "ok",
+     "ok": true
+    },
+    {
+     "description": "source[0] returned records",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] has provenance",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] attribution present",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] license present",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] source_urls present",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] no api_key in URLs",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] records carry title/id and no raw attributes",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "weather resolved for the chosen Springfield (Springfield, MA, United States)",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": "federal-register-roundtrip",
+   "question": "Find a Federal Register document on national monuments and read it by document number.",
+   "status": "passed",
+   "tool_calls": 2,
+   "elapsed_seconds": 0.33,
+   "tool_timings": [
+    {
+     "tool": "read_records",
+     "seconds": 0.17
+    },
+    {
+     "tool": "read_records",
+     "seconds": 0.17
+    }
+   ],
+   "sources": [
+    {
+     "provider": "federalregister",
+     "capability": "documents.search",
+     "status": "ok",
+     "error_code": null,
+     "http": 200,
+     "fetched_at": "2026-12-12T23:21:21.942163+00:00",
+     "urls": [
+      "https://www.federalregister.gov/api/v1/documents.json?conditions%5Bterm%5D=national+monument&per_page=2&page=1&order=relevance"
+     ]
+    },
+    {
+     "provider": "federalregister",
+     "capability": "documents.get",
+     "status": "ok",
+     "error_code": null,
+     "http": 200,
+     "fetched_at": "2026-12-12T23:21:22.110430+00:00",
+     "urls": [
+      "https://www.federalregister.gov/api/v1/documents/2026-23228.json"
+     ]
+    }
+   ],
+   "answers": {
+    "federal_register": {
+     "document_number": "2026-23228",
+     "title": "Castle Mountains National Monument and Craters of the Moon National Monument; Hunting",
+     "url": "https://www.federalregister.gov/documents/2026/11/16/2026-23228/castle-mountains-national-monument-and-craters-of-the-moon-national-monument-hunting"
+    }
+   },
+   "checks": [
+    {
+     "description": "source[0] status",
+     "expected": "ok",
+     "actual": "ok",
+     "ok": true
+    },
+    {
+     "description": "source[0] returned records",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] has provenance",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] attribution present",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] license present",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] source_urls present",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] no api_key in URLs",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] records carry title/id and no raw attributes",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "document number is the FR citation format",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] status",
+     "expected": "ok",
+     "actual": "ok",
+     "ok": true
+    },
+    {
+     "description": "source[0] returned records",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] has provenance",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] attribution present",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] license present",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] source_urls present",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] no api_key in URLs",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] records carry title/id and no raw attributes",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "detail title matches search hit",
+     "expected": "Castle Mountains National Monument and Craters of the Moon National Monument; Hunting",
+     "actual": "Castle Mountains National Monument and Craters of the Moon National Monument; Hunting",
+     "ok": true
+    },
+    {
+     "description": "document number round-trip",
+     "expected": "2026-23228",
+     "actual": "2026-23228",
+     "ok": true
+    },
+    {
+     "description": "canonical federalregister.gov URL",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "document type present",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": "usaspending-awards",
+   "question": "Which recipients hold federal awards mentioning broadband, and for how much?",
+   "status": "passed",
+   "tool_calls": 1,
+   "elapsed_seconds": 0.38,
+   "tool_timings": [
+    {
+     "tool": "read_records",
+     "seconds": 0.38
+    }
+   ],
+   "sources": [
+    {
+     "provider": "usaspending",
+     "capability": "awards.search",
+     "status": "ok",
+     "error_code": null,
+     "http": 200,
+     "fetched_at": "2026-12-12T23:21:22.494751+00:00",
+     "urls": [
+      "https://api.usaspending.gov/api/v2/search/spending_by_award/"
+     ]
+    }
+   ],
+   "answers": {
+    "usaspending": {
+     "awards": [
+      {
+       "id": "NNG07HW20C",
+       "recipient": "LOCKHEED MARTIN CORPORATION",
+       "amount": 326088215.0,
+       "agency": "National Aeronautics and Space Administration",
+       "url": "https://www.usaspending.gov/award/CONT_AWD_NNG07HW20C_8000_-NONE-_-NONE-"
+      },
+      {
+       "id": "FA445210C0002",
+       "recipient": "BOEING AEROSPACE OPERATIONS, INC",
+       "amount": 259455608.69,
+       "agency": "Department of Defense",
+       "url": "https://www.usaspending.gov/award/CONT_AWD_FA445210C0002_9700_-NONE-_-NONE-"
+      }
+     ]
+    }
+   },
+   "checks": [
+    {
+     "description": "source[0] status",
+     "expected": "ok",
+     "actual": "ok",
+     "ok": true
+    },
+    {
+     "description": "source[0] returned records",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] has provenance",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] attribution present",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] license present",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] source_urls present",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] no api_key in URLs",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] records carry title/id and no raw attributes",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "award usaspending:NNG07HW20C recipient named",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "award usaspending:NNG07HW20C positive amount",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "award usaspending:NNG07HW20C currency",
+     "expected": "USD",
+     "actual": "USD",
+     "ok": true
+    },
+    {
+     "description": "award usaspending:NNG07HW20C awarding agency",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "award usaspending:NNG07HW20C usaspending.gov URL",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "award usaspending:FA445210C0002 recipient named",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "award usaspending:FA445210C0002 positive amount",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "award usaspending:FA445210C0002 currency",
+     "expected": "USD",
+     "actual": "USD",
+     "ok": true
+    },
+    {
+     "description": "award usaspending:FA445210C0002 awarding agency",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "award usaspending:FA445210C0002 usaspending.gov URL",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": "hiring-greenhouse-stripe",
+   "question": "List open roles on Stripe's public Greenhouse job board.",
+   "status": "passed",
+   "tool_calls": 1,
+   "elapsed_seconds": 0.23,
+   "tool_timings": [
+    {
+     "tool": "read_records",
+     "seconds": 0.23
+    }
+   ],
+   "sources": [
+    {
+     "provider": "greenhouse",
+     "capability": "jobs.list",
+     "status": "ok",
+     "error_code": null,
+     "http": 200,
+     "fetched_at": "2026-12-12T23:21:22.707012+00:00",
+     "urls": [
+      "https://boards-api.greenhouse.io/v1/boards/stripe/jobs?content=false"
+     ]
+    }
+   ],
+   "answers": {
+    "greenhouse": {
+     "organization": "Stripe",
+     "titles": [
+      "Account Executive, AI Sales",
+      "Account Executive, AI Sales",
+      "Account Executive, Amer Platform (Growth Velocity)"
+     ],
+     "urls": [
+      "https://stripe.com/jobs/search?gh_jid=8332467",
+      "https://stripe.com/jobs/search?gh_jid=8138044",
+      "https://stripe.com/jobs/search?gh_jid=8274927"
+     ]
+    }
+   },
+   "checks": [
+    {
+     "description": "source[0] status",
+     "expected": "ok",
+     "actual": "ok",
+     "ok": true
+    },
+    {
+     "description": "source[0] returned records",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] has provenance",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] attribution present",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] license present",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] source_urls present",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] no api_key in URLs",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] records carry title/id and no raw attributes",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "jobs returned",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "job greenhouse:8332467 organization",
+     "expected": "Stripe",
+     "actual": "Stripe",
+     "ok": true
+    },
+    {
+     "description": "job greenhouse:8332467 has title",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "job greenhouse:8332467 has URL",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "job greenhouse:8332467 has location",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "job greenhouse:8138044 organization",
+     "expected": "Stripe",
+     "actual": "Stripe",
+     "ok": true
+    },
+    {
+     "description": "job greenhouse:8138044 has title",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "job greenhouse:8138044 has URL",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "job greenhouse:8138044 has location",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "job greenhouse:8274927 organization",
+     "expected": "Stripe",
+     "actual": "Stripe",
+     "ok": true
+    },
+    {
+     "description": "job greenhouse:8274927 has title",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "job greenhouse:8274927 has URL",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "job greenhouse:8274927 has location",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "job ids unique",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": "fdic-first-citizens",
+   "question": "Which FDIC-insured bank in North Carolina is CERT 11063, and what is its website?",
+   "status": "passed",
+   "tool_calls": 2,
+   "elapsed_seconds": 0.71,
+   "tool_timings": [
+    {
+     "tool": "read_records",
+     "seconds": 0.59
+    },
+    {
+     "tool": "read_records",
+     "seconds": 0.12
+    }
+   ],
+   "sources": [
+    {
+     "provider": "fdic-banks",
+     "capability": "institutions.search",
+     "status": "ok",
+     "error_code": null,
+     "http": 200,
+     "fetched_at": "2026-12-12T23:21:23.312899+00:00",
+     "urls": [
+      "https://api.fdic.gov/banks/institutions?filters=STALP%3A%22NC%22+AND+ACTIVE%3A1&fields=CERT%2CNAME%2CCITY%2CSTALP%2CSTNAME%2CASSET%2CACTIVE%2CWEBADDR%2CNAMEHCR%2CFED_RSSD%2CRSSDHCR%2CBKCLASS%2CCHRTAGNT&limit=3&offset=0&format=json&sort_by=ASSET&sort_order=DESC&search=NAME%3A%22First+Citizens%22"
+     ]
+    },
+    {
+     "provider": "fdic-banks",
+     "capability": "institutions.get",
+     "status": "ok",
+     "error_code": null,
+     "http": 200,
+     "fetched_at": "2026-12-12T23:21:23.429343+00:00",
+     "urls": [
+      "https://api.fdic.gov/banks/institutions?filters=CERT%3A11063&fields=CERT%2CNAME%2CCITY%2CSTALP%2CSTNAME%2CASSET%2CACTIVE%2CWEBADDR%2CNAMEHCR%2CFED_RSSD%2CRSSDHCR%2CBKCLASS%2CCHRTAGNT&limit=1&format=json"
+     ]
+    }
+   ],
+   "answers": {
+    "fdic": {
+     "cert": "11063",
+     "name": "First-Citizens Bank & Trust Company",
+     "url": "https://banks.data.fdic.gov/bankfind-suite/bankfind/details/11063"
+    }
+   },
+   "checks": [
+    {
+     "description": "source[0] status",
+     "expected": "ok",
+     "actual": "ok",
+     "ok": true
+    },
+    {
+     "description": "source[0] returned records",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] has provenance",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] attribution present",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] license present",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] source_urls present",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] no api_key in URLs",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] records carry title/id and no raw attributes",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "found record with FDIC CERT 11063",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "institution name",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] status",
+     "expected": "ok",
+     "actual": "ok",
+     "ok": true
+    },
+    {
+     "description": "source[0] returned records",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] has provenance",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] attribution present",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] license present",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] source_urls present",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] no api_key in URLs",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] records carry title/id and no raw attributes",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "CERT round-trip",
+     "expected": "11063",
+     "actual": "11063",
+     "ok": true
+    },
+    {
+     "description": "detail name matches",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "official website",
+     "expected": "https://www.firstcitizens.com",
+     "actual": "https://www.firstcitizens.com",
+     "ok": true
+    },
+    {
+     "description": "headquartered in North Carolina",
+     "expected": "North Carolina",
+     "actual": "North Carolina",
+     "ok": true
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": "fx-rates",
+   "question": "What were the EUR/USD ECB reference rates during 2-5 January 2024?",
+   "status": "passed",
+   "tool_calls": 1,
+   "elapsed_seconds": 0.14,
+   "tool_timings": [
+    {
+     "tool": "read_records",
+     "seconds": 0.14
+    }
+   ],
+   "sources": [
+    {
+     "provider": "frankfurter",
+     "capability": "rates.range",
+     "status": "ok",
+     "error_code": null,
+     "http": 200,
+     "fetched_at": "2026-12-12T23:21:23.567798+00:00",
+     "urls": [
+      "https://api.frankfurter.dev/v1/2024-01-02..2024-01-05?base=EUR&symbols=USD"
+     ]
+    }
+   ],
+   "answers": {
+    "fx_rates": {
+     "frankfurter:EUR:USD:2024-01-02": 1.0956,
+     "frankfurter:EUR:USD:2024-01-03": 1.0919,
+     "frankfurter:EUR:USD:2024-01-04": 1.0953,
+     "frankfurter:EUR:USD:2024-01-05": 1.0921
+    }
+   },
+   "checks": [
+    {
+     "description": "source[0] status",
+     "expected": "ok",
+     "actual": "ok",
+     "ok": true
+    },
+    {
+     "description": "source[0] returned records",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] has provenance",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] attribution present",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] license present",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] source_urls present",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] no api_key in URLs",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] records carry title/id and no raw attributes",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "at least 3 reference days",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "rate frankfurter:EUR:USD:2024-01-02 metric",
+     "expected": "fx_rate:EUR/USD",
+     "actual": "fx_rate:EUR/USD",
+     "ok": true
+    },
+    {
+     "description": "rate frankfurter:EUR:USD:2024-01-02 plausible for January 2024 (about 1.09)",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "rate frankfurter:EUR:USD:2024-01-02 unit",
+     "expected": "USD per 1 EUR",
+     "actual": "USD per 1 EUR",
+     "ok": true
+    },
+    {
+     "description": "rate frankfurter:EUR:USD:2024-01-02 observed within the requested range",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "rate frankfurter:EUR:USD:2024-01-03 metric",
+     "expected": "fx_rate:EUR/USD",
+     "actual": "fx_rate:EUR/USD",
+     "ok": true
+    },
+    {
+     "description": "rate frankfurter:EUR:USD:2024-01-03 plausible for January 2024 (about 1.09)",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "rate frankfurter:EUR:USD:2024-01-03 unit",
+     "expected": "USD per 1 EUR",
+     "actual": "USD per 1 EUR",
+     "ok": true
+    },
+    {
+     "description": "rate frankfurter:EUR:USD:2024-01-03 observed within the requested range",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "rate frankfurter:EUR:USD:2024-01-04 metric",
+     "expected": "fx_rate:EUR/USD",
+     "actual": "fx_rate:EUR/USD",
+     "ok": true
+    },
+    {
+     "description": "rate frankfurter:EUR:USD:2024-01-04 plausible for January 2024 (about 1.09)",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "rate frankfurter:EUR:USD:2024-01-04 unit",
+     "expected": "USD per 1 EUR",
+     "actual": "USD per 1 EUR",
+     "ok": true
+    },
+    {
+     "description": "rate frankfurter:EUR:USD:2024-01-04 observed within the requested range",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "rate frankfurter:EUR:USD:2024-01-05 metric",
+     "expected": "fx_rate:EUR/USD",
+     "actual": "fx_rate:EUR/USD",
+     "ok": true
+    },
+    {
+     "description": "rate frankfurter:EUR:USD:2024-01-05 plausible for January 2024 (about 1.09)",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "rate frankfurter:EUR:USD:2024-01-05 unit",
+     "expected": "USD per 1 EUR",
+     "actual": "USD per 1 EUR",
+     "ok": true
+    },
+    {
+     "description": "rate frankfurter:EUR:USD:2024-01-05 observed within the requested range",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": "us-debt",
+   "question": "How much was total U.S. public debt outstanding on 29 November and 2 December 2024?",
+   "status": "passed",
+   "tool_calls": 1,
+   "elapsed_seconds": 0.43,
+   "tool_timings": [
+    {
+     "tool": "read_records",
+     "seconds": 0.43
+    }
+   ],
+   "sources": [
+    {
+     "provider": "treasury-fiscaldata",
+     "capability": "debt_to_penny.series",
+     "status": "ok",
+     "error_code": null,
+     "http": 200,
+     "fetched_at": "2026-12-12T23:21:23.996147+00:00",
+     "urls": [
+      "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v2/accounting/od/debt_to_penny?fields=record_date%2Cdebt_held_public_amt%2Cintragov_hold_amt%2Ctot_pub_debt_out_amt&filter=record_date%3Agte%3A2024-11-29%2Crecord_date%3Alte%3A2024-12-02&sort=record_date&page%5Bsize%5D=100&page%5Bnumber%5D=1"
+     ]
+    }
+   ],
+   "answers": {
+    "us_debt": {
+     "2024-11-29": 36087362960612.0,
+     "2024-12-02": 36171181955284.36
+    }
+   },
+   "checks": [
+    {
+     "description": "source[0] status",
+     "expected": "ok",
+     "actual": "ok",
+     "ok": true
+    },
+    {
+     "description": "source[0] returned records",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] has provenance",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] attribution present",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] license present",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] source_urls present",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] no api_key in URLs",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] records carry title/id and no raw attributes",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "debt treasury-fiscaldata:debt_to_penny:2024-11-29 metric",
+     "expected": "total_public_debt_outstanding_usd",
+     "actual": "total_public_debt_outstanding_usd",
+     "ok": true
+    },
+    {
+     "description": "debt treasury-fiscaldata:debt_to_penny:2024-11-29 unit",
+     "expected": "USD",
+     "actual": "USD",
+     "ok": true
+    },
+    {
+     "description": "debt magnitude above $33T and below $39T (public figure ~$36T in Nov 2024)",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "debt treasury-fiscaldata:debt_to_penny:2024-11-29 date within range",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "debt treasury-fiscaldata:debt_to_penny:2024-12-02 metric",
+     "expected": "total_public_debt_outstanding_usd",
+     "actual": "total_public_debt_outstanding_usd",
+     "ok": true
+    },
+    {
+     "description": "debt treasury-fiscaldata:debt_to_penny:2024-12-02 unit",
+     "expected": "USD",
+     "actual": "USD",
+     "ok": true
+    },
+    {
+     "description": "debt magnitude above $33T and below $39T (public figure ~$36T in Nov 2024)",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "debt treasury-fiscaldata:debt_to_penny:2024-12-02 date within range",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "series includes 2024-11-29",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "series includes 2024-12-02",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "debt grew between the two dates",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": "uk-parliament-member",
+   "question": "Who is UK Parliament member 1423 and which constituency did they sit for?",
+   "status": "passed",
+   "tool_calls": 1,
+   "elapsed_seconds": 0.56,
+   "tool_timings": [
+    {
+     "tool": "read_records",
+     "seconds": 0.56
+    }
+   ],
+   "sources": [
+    {
+     "provider": "uk-parliament",
+     "capability": "members.search",
+     "status": "ok",
+     "error_code": null,
+     "http": 200,
+     "fetched_at": "2026-12-12T23:21:24.555656+00:00",
+     "urls": [
+      "https://members-api.parliament.uk/api/Members/search?Name=Boris+Johnson&limit=3&skip=0"
+     ]
+    }
+   ],
+   "answers": {
+    "uk_parliament": {
+     "id": "uk-parliament:member/1423",
+     "title": "Boris Johnson",
+     "roles": [
+      "Conservative",
+      "House of Commons",
+      "Uxbridge and South Ruislip"
+     ],
+     "url": "https://members.parliament.uk/member/1423/contact"
+    }
+   },
+   "checks": [
+    {
+     "description": "source[0] status",
+     "expected": "ok",
+     "actual": "ok",
+     "ok": true
+    },
+    {
+     "description": "source[0] returned records",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] has provenance",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] attribution present",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] license present",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] source_urls present",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] no api_key in URLs",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "source[0] records carry title/id and no raw attributes",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "found record with member id 1423",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "member name",
+     "expected": "Boris Johnson",
+     "actual": "Boris Johnson",
+     "ok": true
+    },
+    {
+     "description": "served in the House of Commons",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "constituency Uxbridge and South Ruislip",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "parliament member URL",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": "honest-absence",
+   "question": "Do nonexistent FDIC CERT 999999 and charity GB-CHC-9999999 come back as clean not_found errors, and does mixed evidence report 'partial' instead of success?",
+   "status": "passed",
+   "tool_calls": 3,
+   "elapsed_seconds": 0.56,
+   "tool_timings": [
+    {
+     "tool": "read_records",
+     "seconds": 0.11
+    },
+    {
+     "tool": "read_records",
+     "seconds": 0.32
+    },
+    {
+     "tool": "read_records",
+     "seconds": 0.13
+    }
+   ],
+   "sources": [
+    {
+     "provider": "fdic-banks",
+     "capability": "institutions.get",
+     "status": "error",
+     "error_code": "not_found",
+     "http": null,
+     "fetched_at": null,
+     "urls": []
+    },
+    {
+     "provider": "uk-findthatcharity",
+     "capability": "organizations.get",
+     "status": "error",
+     "error_code": "not_found",
+     "http": null,
+     "fetched_at": null,
+     "urls": []
+    },
+    {
+     "provider": "eu-vies",
+     "capability": "companies.vat_check",
+     "status": "ok",
+     "error_code": null,
+     "http": 200,
+     "fetched_at": "2026-12-12T23:21:19.772320+00:00",
+     "urls": [
+      "https://ec.europa.eu/taxation_customs/vies/rest-api/ms/IE/vat/6388047V"
+     ]
+    },
+    {
+     "provider": "fdic-banks",
+     "capability": "institutions.get",
+     "status": "error",
+     "error_code": "not_found",
+     "http": null,
+     "fetched_at": null,
+     "urls": []
+    }
+   ],
+   "answers": {
+    "absence": {
+     "fdic_999999": "not_found",
+     "charity_9999999": "not_found",
+     "mixed_status": "partial"
+    }
+   },
+   "checks": [
+    {
+     "description": "absence evidence status",
+     "expected": "failed",
+     "actual": "failed",
+     "ok": true
+    },
+    {
+     "description": "absence record count",
+     "expected": 0,
+     "actual": 0,
+     "ok": true
+    },
+    {
+     "description": "absent source status",
+     "expected": "error",
+     "actual": "error",
+     "ok": true
+    },
+    {
+     "description": "absent source has no records",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "absent source reports an error",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "absence error code",
+     "expected": "not_found",
+     "actual": "not_found",
+     "ok": true
+    },
+    {
+     "description": "absence error message nonempty",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "absent source status",
+     "expected": "error",
+     "actual": "error",
+     "ok": true
+    },
+    {
+     "description": "absent source has no records",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "absent source reports an error",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "absence error code",
+     "expected": "not_found",
+     "actual": "not_found",
+     "ok": true
+    },
+    {
+     "description": "absence error message nonempty",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "mixed evidence status",
+     "expected": "partial",
+     "actual": "partial",
+     "ok": true
+    },
+    {
+     "description": "mixed ok source",
+     "expected": "ok",
+     "actual": "ok",
+     "ok": true
+    },
+    {
+     "description": "ok source answered the real question",
+     "expected": true,
+     "actual": true,
+     "ok": true
+    },
+    {
+     "description": "mixed failing source",
+     "expected": "error",
+     "actual": "error",
+     "ok": true
+    },
+    {
+     "description": "mixed failure code",
+     "expected": "not_found",
+     "actual": "not_found",
+     "ok": true
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": "sec-apple",
+   "question": "What is Apple's SEC CIK, and do its recent 10-K filings resolve to documents?",
+   "status": "skipped",
+   "reason": "PERGAMON_CONTACT_EMAIL is not set; SEC EDGAR needs a contact address",
+   "tool_calls": 0,
+   "elapsed_seconds": 0.0,
+   "tool_timings": [],
+   "answers": {},
+   "checks": [],
+   "error": null
+  }
+ ]
+}

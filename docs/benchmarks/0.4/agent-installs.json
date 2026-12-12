@@ -1,0 +1,258 @@
+[
+  {
+    "revision": "c2c382c356f605ff160a130b9c38e19f0dccab02",
+    "wheel_sha256": "33540a957ce958d110179f4e6b1a9b18148979b1f27295a0038c5ec322a812e1",
+    "questions": [
+      {
+        "question": "Which charity holds EIN 53-0196605?",
+        "declared": [
+          "propublica-nonprofits"
+        ],
+        "observations": [
+          {
+            "provider": "propublica-nonprofits",
+            "capability": "organizations.get",
+            "status": "ok",
+            "records": 1,
+            "fetched_at": "2026-12-12T23:17:03.521753+00:00",
+            "source_urls": [
+              "https://projects.propublica.org/nonprofits/api/v2/organizations/530196605.json"
+            ],
+            "license": "IRS Exempt Organizations public files (U.S. public data) served under ProPublica Nonprofit Explorer API terms",
+            "attribution": "ProPublica Nonprofit Explorer"
+          }
+        ],
+        "report_sha256": "19c95f5e672d992b6377d4112790fd4d7b5104ff43e120178686782f7343b532",
+        "selected_ids": [
+          "propublica-nonprofits:530196605"
+        ],
+        "csv_rows_checked": 1
+      },
+      {
+        "question": "I need the title, artist and date of object 16568 at the Art Institute of Chicago.",
+        "declared": [
+          "artic"
+        ],
+        "observations": [
+          {
+            "provider": "artic",
+            "capability": "artworks.get",
+            "status": "ok",
+            "records": 1,
+            "fetched_at": "2026-12-12T23:17:13.922570+00:00",
+            "source_urls": [
+              "https://api.artic.edu/api/v1/artworks/16568?fields=id%2Ctitle%2Cdate_display%2Cartist_title%2Cartist_display%2Cdepartment_title%2Cclassification_title%2Cmedium_display%2Cplace_of_origin%2Cis_public_domain%2Csubject_titles%2Cartwork_type_title"
+            ],
+            "license": "CC0 1.0 for collection data; artwork descriptions CC BY 4.0",
+            "attribution": "Art Institute of Chicago"
+          }
+        ],
+        "report_sha256": "884558ac92d06e58609020657aea19c9e3dbceb4019c475a610e447b8aa456b6",
+        "selected_ids": [
+          "artic:16568"
+        ],
+        "csv_rows_checked": 1
+      },
+      {
+        "question": "What is the current temperature in US ZIP code 02139?",
+        "declared": [
+          "openmeteo",
+          "photon",
+          "zippopotam"
+        ],
+        "observations": [
+          {
+            "provider": "zippopotam",
+            "capability": "postal.lookup",
+            "status": "ok",
+            "records": 1,
+            "fetched_at": "2026-12-12T23:17:17.849627+00:00",
+            "source_urls": [
+              "https://api.zippopotam.us/us/02139"
+            ],
+            "license": "Postal data adapted from GeoNames (CC BY 4.0); Zippopotam.us free API",
+            "attribution": "Zippopotam.us / GeoNames"
+          },
+          {
+            "provider": "openmeteo",
+            "capability": "forecast.get",
+            "status": "ok",
+            "records": 1,
+            "fetched_at": "2026-12-12T23:17:17.949735+00:00",
+            "source_urls": [
+              "https://api.open-meteo.com/v1/forecast?latitude=42.3647&longitude=-71.1042&forecast_days=7&timezone=auto&current=temperature_2m"
+            ],
+            "license": "Open-Meteo terms; underlying weather data licenses vary",
+            "attribution": "Open-Meteo"
+          }
+        ],
+        "report_sha256": "0893fb8606bd484b7604972a18aae19a64d52433a39ed013a0f2fda8f5fb0953",
+        "selected_ids": [
+          "zippopotam:US:02139",
+          "openmeteo:42.372787:-71.09674:2026-12-12T18:15"
+        ],
+        "csv_rows_checked": 2
+      }
+    ]
+  },
+  {
+    "revision": "cdaa56fabce8ae6630af6d4771896dcc09864776",
+    "wheel_sha256": "83c42130b0d6da2122ad63f3b8c9b40b7bb08f0f59d1164a6fad074310515dd0",
+    "questions": [
+      {
+        "question": "What air quality datasets does the city of Paris publish?",
+        "declared": [
+          "portal-opendata-paris-fr",
+          "wikidata"
+        ],
+        "observations": [
+          {
+            "provider": "portal-opendata-paris-fr",
+            "capability": "datasets.search",
+            "status": "empty",
+            "records": 0,
+            "fetched_at": "2026-12-12T23:24:27.893467+00:00",
+            "source_urls": [
+              "https://opendata.paris.fr/api/explore/v2.1/catalog/datasets?limit=5&offset=0&where=search%28%22air+quality%22%29"
+            ],
+            "license": "Check the license on each dataset before reuse.",
+            "attribution": "Paris Data"
+          },
+          {
+            "provider": "wikidata",
+            "capability": "entities.search",
+            "status": "ok",
+            "records": 5,
+            "fetched_at": "2026-12-12T23:24:28.105520+00:00",
+            "source_urls": [
+              "https://www.wikidata.org/w/api.php?action=wbsearchentities&continue=0&search=air+quality&language=en&format=json&limit=5"
+            ],
+            "license": "CC0 structured data",
+            "attribution": "Wikidata contributors"
+          },
+          {
+            "provider": "wikidata",
+            "capability": "entities.get",
+            "status": "ok",
+            "records": 1,
+            "fetched_at": "2026-12-12T23:24:28.190896+00:00",
+            "source_urls": [
+              "https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q121551446&format=json&languages=fr"
+            ],
+            "license": "CC0 structured data",
+            "attribution": "Wikidata contributors"
+          },
+          {
+            "provider": "wikidata",
+            "capability": "entities.get",
+            "status": "ok",
+            "records": 1,
+            "fetched_at": "2026-12-12T23:24:28.317494+00:00",
+            "source_urls": [
+              "https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q137845955&format=json&languages=fr"
+            ],
+            "license": "CC0 structured data",
+            "attribution": "Wikidata contributors"
+          },
+          {
+            "provider": "wikidata",
+            "capability": "entities.get",
+            "status": "ok",
+            "records": 1,
+            "fetched_at": "2026-12-12T23:24:28.416676+00:00",
+            "source_urls": [
+              "https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q56245086&format=json&languages=fr"
+            ],
+            "license": "CC0 structured data",
+            "attribution": "Wikidata contributors"
+          },
+          {
+            "provider": "portal-opendata-paris-fr",
+            "capability": "datasets.search",
+            "status": "ok",
+            "records": 5,
+            "fetched_at": "2026-12-12T23:24:28.838730+00:00",
+            "source_urls": [
+              "https://opendata.paris.fr/api/explore/v2.1/catalog/datasets?limit=5&offset=0&where=search%28%22qualit%C3%A9+de+l%27air%22%29"
+            ],
+            "license": "Check the license on each dataset before reuse.",
+            "attribution": "Paris Data"
+          }
+        ],
+        "report_sha256": "87ba5e6b28ad982a0f556140776ba4fc653429fb318237f60e6f0a7df0de63b2",
+        "selected_ids": [
+          "portal-opendata-paris-fr:qualite-de-l-air-indice-citeair-jusqu-a-2020",
+          "portal-opendata-paris-fr:qualite-de-lair-concentration-moyenne-no2-pm25-pm10-o3-a-partir-de-2015",
+          "portal-opendata-paris-fr:barometre_aiparif_2021v2",
+          "portal-opendata-paris-fr:qualite-de-l-air-emissions-sectorielles-de-nox-pm2-5-pm10"
+        ],
+        "csv_rows_checked": 4
+      },
+      {
+        "question": "I need the title, artist and date of object 16568 at the Art Institute of Chicago.",
+        "declared": [
+          "artic"
+        ],
+        "observations": [
+          {
+            "provider": "artic",
+            "capability": "artworks.get",
+            "status": "ok",
+            "records": 1,
+            "fetched_at": "2026-12-12T23:24:43.610305+00:00",
+            "source_urls": [
+              "https://api.artic.edu/api/v1/artworks/16568?fields=id%2Ctitle%2Cdate_display%2Cartist_title%2Cartist_display%2Cdepartment_title%2Cclassification_title%2Cmedium_display%2Cplace_of_origin%2Cis_public_domain%2Csubject_titles%2Cartwork_type_title"
+            ],
+            "license": "CC0 1.0 for collection data; artwork descriptions CC BY 4.0",
+            "attribution": "Art Institute of Chicago"
+          }
+        ],
+        "report_sha256": "48832f94a4c792b33fc059878df03cc9df3795b40ab60e3ceb1e12d606709824",
+        "selected_ids": [
+          "artic:16568"
+        ],
+        "csv_rows_checked": 0
+      },
+      {
+        "question": "What is the current temperature in US ZIP code 02139?",
+        "declared": [
+          "openmeteo",
+          "photon",
+          "zippopotam"
+        ],
+        "observations": [
+          {
+            "provider": "zippopotam",
+            "capability": "postal.lookup",
+            "status": "ok",
+            "records": 1,
+            "fetched_at": "2026-12-12T23:24:47.052018+00:00",
+            "source_urls": [
+              "https://api.zippopotam.us/us/02139"
+            ],
+            "license": "Postal data adapted from GeoNames (CC BY 4.0); Zippopotam.us free API",
+            "attribution": "Zippopotam.us / GeoNames"
+          },
+          {
+            "provider": "openmeteo",
+            "capability": "forecast.get",
+            "status": "ok",
+            "records": 1,
+            "fetched_at": "2026-12-12T23:24:47.174314+00:00",
+            "source_urls": [
+              "https://api.open-meteo.com/v1/forecast?latitude=42.3647&longitude=-71.1042&forecast_days=7&timezone=auto&current=temperature_2m"
+            ],
+            "license": "Open-Meteo terms; underlying weather data licenses vary",
+            "attribution": "Open-Meteo"
+          }
+        ],
+        "report_sha256": "ab7306fd5b3ac05be80fe59566cd2d5de403ab885e0d202b74b0fe7e77144820",
+        "selected_ids": [
+          "zippopotam:US:02139",
+          "openmeteo:42.372787:-71.09674:2026-12-12T18:15"
+        ],
+        "csv_rows_checked": 0
+      }
+    ]
+  }
+]

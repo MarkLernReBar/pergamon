@@ -54,7 +54,15 @@ The registry counts each addressable publisher once, even if it offers thousands
 | [New publisher catalogs](publishers-checks.jsonl) | 1,267 | 1,598 | 1,598 |
 | [Substitute examples](alternatives-checks.jsonl), overlapping the registry | 33 | 33 | 35 |
 
-The previous release had 106 providers and 200 operations. The current registry has 164 specialist providers plus 1,267 catalogs. Of those catalogs, 741 use CKAN, 245 OpenDataSoft, 143 Dataverse and 138 Socrata. All support dataset search. The 331 row readers passed on one selected dataset per publisher. That leaves 936 metadata-only catalogs. Multiple publishers can describe the same dataset.
+The table describes the expansion from 106 providers to 1,431 in 0.3.
+The 0.4 registry has **168 specialist providers** and **1,267 catalogs** for a
+total of **1,435 providers and 1,872 operations**. [Twelve live examples](benchmarks/0.4/new-operations.json)
+cover the seven operations added in 0.4, including a new search on an existing provider.
+
+Of the catalogs, 741 use CKAN, 245 OpenDataSoft, 143 Dataverse and 138 Socrata.
+All support dataset search. The 331 row readers passed on one selected dataset
+per publisher. That leaves 936 metadata-only catalogs. Multiple publishers can
+describe the same dataset.
 
 Publisher names, locations and base URLs were selected and adapted from the [Dateno Data Portals Registry](https://github.com/datenoio/dataportals-registry) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We filtered the registry to public endpoints, checked browse and keyword responses, removed duplicate hosts and likely mirrors, and packaged the [fixed selection](../src/pergamon/data/publishers.json). The registry license covers directory metadata. Each publisher retains its own data terms.
 

@@ -1,0 +1,80 @@
+[
+  {
+    "recipe": {
+      "question": "Find active commercial HVAC contractors in Chicago, identify the legal operators, determine which have received government contracts, check which are hiring, and deliver a deduplicated dataset with supporting evidence.",
+      "max_calls": 60,
+      "preview": false,
+      "fresh": false
+    },
+    "query_hash": "514f567158e959dd5315eb97937182465c454cd53dddd4871ff758183cd951fa",
+    "before": {
+      "status": "partial",
+      "report_sha256": "62f0f0284da76e314a1b7dc0ee66699118a23a0cf3e02261127f3103609ce6f4",
+      "first_fetch": "2026-12-12T22:54:17.817681+00:00",
+      "last_fetch": "2026-12-12T22:54:44.923838+00:00",
+      "http_200_cache_misses": 30,
+      "rows": 50,
+      "entries_sha256": "2e8d29359718ee08bdb6f80c52b7cea948625fc90ebead94837dcfab182caee8",
+      "exhaustive_for_removals": false
+    },
+    "refresh": {
+      "status": "partial",
+      "report_sha256": "06412eaa2fc1c3a3b42da5b304397bea1f77c7eaab05598fbd060f9cde5483eb",
+      "first_fetch": "2026-12-12T22:55:51.793423+00:00",
+      "last_fetch": "2026-12-12T22:56:11.002702+00:00",
+      "http_200_cache_misses": 30,
+      "rows": 50,
+      "entries_sha256": "2e8d29359718ee08bdb6f80c52b7cea948625fc90ebead94837dcfab182caee8",
+      "exhaustive_for_removals": false
+    },
+    "changes": {
+      "added": [],
+      "changed": [],
+      "removed": [],
+      "unobserved": [],
+      "unchanged": 50
+    },
+    "exported_keys": []
+  },
+  {
+    "recipe": {
+      "question": "Where is the International Space Station right now?",
+      "max_calls": 20,
+      "preview": false,
+      "fresh": false
+    },
+    "query_hash": "0ed2d58f0d8d4d4b78f77b58429274ee74c10428a5d3ea61e2aaa44717aeab00",
+    "before": {
+      "status": "complete",
+      "report_sha256": "3d5cf3ce5c4d261ae6f3482d4d9b073a5e247a6e944919d8a1c62f744ad7e63c",
+      "first_fetch": "2026-12-12T22:56:15.439919+00:00",
+      "last_fetch": "2026-12-12T22:56:15.439919+00:00",
+      "http_200_cache_misses": 1,
+      "rows": 1,
+      "entries_sha256": "b399c98264d7e54ed3aa32b97522137d1f2620da3dbb0276601f6784bf86c8b1",
+      "exhaustive_for_removals": false
+    },
+    "refresh": {
+      "status": "complete",
+      "report_sha256": "b4393aacce5da54aaab68c832bbd8600bd6cd5e08690835908b272f19a916d0d",
+      "first_fetch": "2026-12-12T22:56:56.331176+00:00",
+      "last_fetch": "2026-12-12T22:56:56.331176+00:00",
+      "http_200_cache_misses": 1,
+      "rows": 1,
+      "entries_sha256": "d050f78518389b7267015c1ffc45652c9706fe144e7218370bf0abd2bfacb006",
+      "exhaustive_for_removals": false
+    },
+    "changes": {
+      "added": [],
+      "changed": [
+        "25544"
+      ],
+      "removed": [],
+      "unobserved": [],
+      "unchanged": 0
+    },
+    "exported_keys": [
+      "25544"
+    ]
+  }
+]

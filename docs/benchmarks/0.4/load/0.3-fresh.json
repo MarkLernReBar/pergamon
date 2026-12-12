@@ -1,0 +1,97 @@
+{
+  "base_url": "http://127.0.0.1:49865",
+  "benchmark": "pergamon-live-benchmark",
+  "coalescing": {
+    "cache_hits": 15,
+    "cache_misses": 1,
+    "callers": 16,
+    "distinct_fetched_at": 1,
+    "failures": [],
+    "identical_results": true,
+    "ok": true,
+    "wave_ms": 67.8
+  },
+  "config": {
+    "cache_ttl_seconds": 86400,
+    "coalescing_callers": 16,
+    "load_seconds": 18.0,
+    "workers": 12
+  },
+  "failures": [],
+  "generated_at": "2026-12-12T23:20:34.420365+00:00",
+  "load": {
+    "cache_misses": 0,
+    "duration_s": 18.056,
+    "error_samples": [],
+    "errors": 0,
+    "mean_ms": 39.53,
+    "p50_ms": 19.42,
+    "p95_ms": 67.22,
+    "requests": 5464,
+    "throughput_rps": 302.62,
+    "workers": 12
+  },
+  "ok": true,
+  "sizes": {
+    "compact_uncompressed_bytes": 6891,
+    "full_uncompressed_bytes": 41797
+  },
+  "tasks": [
+    {
+      "capability": "works.get",
+      "cold_ms": 603.5,
+      "compact_bytes": 976,
+      "failures": [],
+      "full_bytes": 27754,
+      "name": "crossref-doi",
+      "ok": true,
+      "provider": "crossref",
+      "records": 1
+    },
+    {
+      "capability": "organizations.get",
+      "cold_ms": 182.0,
+      "compact_bytes": 1081,
+      "failures": [],
+      "full_bytes": 4536,
+      "name": "propublica-ein",
+      "ok": true,
+      "provider": "propublica-nonprofits",
+      "records": 1
+    },
+    {
+      "capability": "businesses.search",
+      "cold_ms": 345.4,
+      "compact_bytes": 2800,
+      "failures": [],
+      "full_bytes": 6807,
+      "name": "nyc-licenses",
+      "ok": true,
+      "provider": "business-licenses",
+      "records": 3
+    },
+    {
+      "capability": "postal.lookup",
+      "cold_ms": 125.8,
+      "compact_bytes": 1012,
+      "failures": [],
+      "full_bytes": 1273,
+      "name": "zip-place",
+      "ok": true,
+      "provider": "zippopotam",
+      "records": 1
+    },
+    {
+      "capability": "artworks.get",
+      "cold_ms": 194.3,
+      "compact_bytes": 1022,
+      "failures": [],
+      "full_bytes": 1427,
+      "name": "artic-artwork",
+      "ok": true,
+      "provider": "artic",
+      "records": 1
+    }
+  ],
+  "upstream_cold_calls_lower_bound": 6
+}

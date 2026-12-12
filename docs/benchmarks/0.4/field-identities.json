@@ -1,0 +1,614 @@
+{
+  "passed": true,
+  "pairs": 100,
+  "counts": {
+    "true_negative": 50,
+    "true_positive": 45,
+    "false_negative": 5
+  },
+  "precision": 1.0,
+  "recall": 0.9,
+  "abstained": 23,
+  "results": [
+    {
+      "id": "newpair-01",
+      "category": "true_negative",
+      "status": "unresolved",
+      "reason": "same normalized name but full street addresses differ; different establishments are not resolved on names alone"
+    },
+    {
+      "id": "newpair-02",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: chicago_account"
+    },
+    {
+      "id": "newpair-03",
+      "category": "true_negative",
+      "status": "unresolved",
+      "reason": "same normalized name but full street addresses differ; different establishments are not resolved on names alone"
+    },
+    {
+      "id": "newpair-04",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (uei) and a compatible normalized legal name"
+    },
+    {
+      "id": "newpair-05",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "newpair-06",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "newpair-07",
+      "category": "true_negative",
+      "status": "unresolved",
+      "reason": "same normalized name but full street addresses differ; different establishments are not resolved on names alone"
+    },
+    {
+      "id": "newpair-08",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "different normalized legal names; both records assert a legal form"
+    },
+    {
+      "id": "newpair-09",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "materially different legal forms: co vs llc"
+    },
+    {
+      "id": "newpair-10",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "newpair-11",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "different normalized legal names; both records assert a legal form"
+    },
+    {
+      "id": "newpair-12",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "newpair-13",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (ein) and a compatible normalized legal name"
+    },
+    {
+      "id": "newpair-14",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "newpair-15",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "newpair-16",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "newpair-17",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "different normalized legal names; both records assert a legal form"
+    },
+    {
+      "id": "newpair-18",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "different normalized legal names; both records assert a legal form"
+    },
+    {
+      "id": "newpair-19",
+      "category": "false_negative",
+      "status": "unresolved",
+      "reason": "same normalized name but no corroborating full street address with a common locality or jurisdiction"
+    },
+    {
+      "id": "newpair-20",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "newpair-21",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "newpair-22",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: cert"
+    },
+    {
+      "id": "newpair-23",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "different normalized legal names; both records assert a legal form"
+    },
+    {
+      "id": "newpair-24",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "materially different legal forms: llc vs ltd"
+    },
+    {
+      "id": "newpair-25",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "different normalized legal names; both records assert a legal form"
+    },
+    {
+      "id": "newpair-26",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "different normalized legal names; both records assert a legal form"
+    },
+    {
+      "id": "newpair-27",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "newpair-28",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (chicago_account) and a compatible normalized legal name"
+    },
+    {
+      "id": "newpair-29",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "newpair-30",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (siren) and a compatible normalized legal name"
+    },
+    {
+      "id": "newpair-31",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "newpair-32",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized name with no legal form asserted and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "newpair-33",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "newpair-34",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized name with no legal form asserted and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "newpair-35",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "different normalized legal names; both records assert a legal form"
+    },
+    {
+      "id": "newpair-36",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "different normalized legal names; both records assert a legal form"
+    },
+    {
+      "id": "newpair-37",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "newpair-38",
+      "category": "true_negative",
+      "status": "unresolved",
+      "reason": "conflicting registration claims with a failed checksum: cnpj"
+    },
+    {
+      "id": "newpair-39",
+      "category": "true_negative",
+      "status": "unresolved",
+      "reason": "same normalized name but full street addresses differ; different establishments are not resolved on names alone"
+    },
+    {
+      "id": "newpair-40",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (uei) and a compatible normalized legal name"
+    },
+    {
+      "id": "newpair-41",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "newpair-42",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "materially different legal forms: llc vs ltd"
+    },
+    {
+      "id": "newpair-43",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "different normalized legal names; both records assert a legal form"
+    },
+    {
+      "id": "newpair-44",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "newpair-45",
+      "category": "true_negative",
+      "status": "unresolved",
+      "reason": "same normalized name but full street addresses differ; different establishments are not resolved on names alone"
+    },
+    {
+      "id": "newpair-46",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "newpair-47",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized name with no legal form asserted and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "newpair-48",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "different normalized legal names; both records assert a legal form"
+    },
+    {
+      "id": "newpair-49",
+      "category": "true_negative",
+      "status": "unresolved",
+      "reason": "same normalized name but full street addresses differ; different establishments are not resolved on names alone"
+    },
+    {
+      "id": "newpair-50",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: chicago_account"
+    },
+    {
+      "id": "newpair-51",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "different normalized legal names; both records assert a legal form"
+    },
+    {
+      "id": "newpair-52",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "newpair-53",
+      "category": "true_negative",
+      "status": "unresolved",
+      "reason": "same normalized name but full street addresses differ; different establishments are not resolved on names alone"
+    },
+    {
+      "id": "newpair-54",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: cert"
+    },
+    {
+      "id": "newpair-55",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "newpair-56",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: chicago_account"
+    },
+    {
+      "id": "newpair-57",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (ein) and a compatible normalized legal name"
+    },
+    {
+      "id": "newpair-58",
+      "category": "true_negative",
+      "status": "unresolved",
+      "reason": "conflicting registration claims with a failed checksum: siren"
+    },
+    {
+      "id": "newpair-59",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (chicago_account) and a compatible normalized legal name"
+    },
+    {
+      "id": "newpair-60",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "newpair-61",
+      "category": "true_negative",
+      "status": "unresolved",
+      "reason": "same normalized name but full street addresses differ; different establishments are not resolved on names alone"
+    },
+    {
+      "id": "newpair-62",
+      "category": "true_negative",
+      "status": "unresolved",
+      "reason": "same normalized name but full street addresses differ; different establishments are not resolved on names alone"
+    },
+    {
+      "id": "newpair-63",
+      "category": "true_negative",
+      "status": "unresolved",
+      "reason": "same normalized name but full street addresses differ; different establishments are not resolved on names alone"
+    },
+    {
+      "id": "newpair-64",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: chicago_account"
+    },
+    {
+      "id": "newpair-65",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "different normalized legal names; both records assert a legal form"
+    },
+    {
+      "id": "newpair-66",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "newpair-67",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "different normalized legal names; both records assert a legal form"
+    },
+    {
+      "id": "newpair-68",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (ein) and a compatible normalized legal name"
+    },
+    {
+      "id": "newpair-69",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "newpair-70",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "different normalized legal names; both records assert a legal form"
+    },
+    {
+      "id": "newpair-71",
+      "category": "true_negative",
+      "status": "unresolved",
+      "reason": "same normalized name but full street addresses differ; different establishments are not resolved on names alone"
+    },
+    {
+      "id": "newpair-72",
+      "category": "true_negative",
+      "status": "unresolved",
+      "reason": "same normalized name but full street addresses differ; different establishments are not resolved on names alone"
+    },
+    {
+      "id": "newpair-73",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: chicago_account"
+    },
+    {
+      "id": "newpair-74",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (cnpj) and a compatible normalized legal name"
+    },
+    {
+      "id": "newpair-75",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "materially different legal forms: co vs inc"
+    },
+    {
+      "id": "newpair-76",
+      "category": "false_negative",
+      "status": "unresolved",
+      "reason": "authoritative identifier agreement (ein) is contradicted by different normalized legal names"
+    },
+    {
+      "id": "newpair-77",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (uei) and a compatible normalized legal name"
+    },
+    {
+      "id": "newpair-78",
+      "category": "true_negative",
+      "status": "unresolved",
+      "reason": "same normalized name but full street addresses differ; different establishments are not resolved on names alone"
+    },
+    {
+      "id": "newpair-79",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "different normalized legal names; both records assert a legal form"
+    },
+    {
+      "id": "newpair-80",
+      "category": "true_negative",
+      "status": "unresolved",
+      "reason": "same normalized name but full street addresses differ; different establishments are not resolved on names alone"
+    },
+    {
+      "id": "newpair-81",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: uei"
+    },
+    {
+      "id": "newpair-82",
+      "category": "true_negative",
+      "status": "unresolved",
+      "reason": "same normalized name but no corroborating full street address with a common locality or jurisdiction"
+    },
+    {
+      "id": "newpair-83",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "different normalized legal names; both records assert a legal form"
+    },
+    {
+      "id": "newpair-84",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (ein) and a compatible normalized legal name"
+    },
+    {
+      "id": "newpair-85",
+      "category": "false_negative",
+      "status": "unresolved",
+      "reason": "same normalized name but no corroborating full street address with a common locality or jurisdiction"
+    },
+    {
+      "id": "newpair-86",
+      "category": "false_negative",
+      "status": "unresolved",
+      "reason": "same normalized name but full street addresses differ; different establishments are not resolved on names alone"
+    },
+    {
+      "id": "newpair-87",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "different normalized legal names; both records assert a legal form"
+    },
+    {
+      "id": "newpair-88",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: cert"
+    },
+    {
+      "id": "newpair-89",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "newpair-90",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: ein"
+    },
+    {
+      "id": "newpair-91",
+      "category": "false_negative",
+      "status": "unresolved",
+      "reason": "same normalized name but full street addresses differ; different establishments are not resolved on names alone"
+    },
+    {
+      "id": "newpair-92",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (cert) and a compatible normalized legal name"
+    },
+    {
+      "id": "newpair-93",
+      "category": "true_negative",
+      "status": "unresolved",
+      "reason": "same normalized name but full street addresses differ; different establishments are not resolved on names alone"
+    },
+    {
+      "id": "newpair-94",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (cert) and a compatible normalized legal name"
+    },
+    {
+      "id": "newpair-95",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "newpair-96",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (chicago_account) and a compatible normalized legal name"
+    },
+    {
+      "id": "newpair-97",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (siren) and a compatible normalized legal name"
+    },
+    {
+      "id": "newpair-98",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "newpair-99",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "newpair-100",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (chicago_account) and a compatible normalized legal name"
+    }
+  ]
+}

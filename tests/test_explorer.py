@@ -150,3 +150,19 @@ def test_task_cards_cover_the_registry_and_open_real_operations() -> None:
         assert all(sources[key]["category"] == category for key in task.providers)
         if task.operation:
             assert task.operation in {op["id"] for op in primary["operations"]}, task.id
+
+
+def test_published_registry_totals_match_the_executable_directory() -> None:
+    sources = json.loads(ARTIFACT.read_bytes())
+    providers = len(sources)
+    operations = sum(len(provider["operations"]) for provider in sources)
+    catalogs = sum(provider["id"].startswith("portal-") for provider in sources)
+    specialists = providers - catalogs
+    index = (ROOT / "docs/index.html").read_text()
+    assert f"{providers:,} providers · {operations:,} operations" in index
+    assert f"{specialists:,} specialist providers and {catalogs:,} open data catalogs" in index
+    for path in ("README.md", "docs/free-sources.md"):
+        text = (ROOT / path).read_text()
+        assert f"{providers:,} providers and {operations:,} operations" in text
+        assert f"{specialists:,} specialist providers" in text
+        assert f"{catalogs:,} " in text

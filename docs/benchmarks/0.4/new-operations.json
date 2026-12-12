@@ -1,0 +1,192 @@
+[
+  {
+    "provider": "uk-findthatcharity",
+    "capability": "organizations.search",
+    "options": {
+      "query": "Oxfam",
+      "limit": 3
+    },
+    "passed": true,
+    "records": 2,
+    "hosts": [
+      "findthatcharity.uk"
+    ],
+    "fetched_at": "2026-12-12T23:30:10.581568Z",
+    "kind": "organization",
+    "body_sha256": "706cd207b90a6f7b8dcaa30056cbfc5570f4fe55e654e7ebb03e3498819468be"
+  },
+  {
+    "provider": "opencharities",
+    "capability": "organizations.search",
+    "options": {
+      "country": "sc",
+      "query": "wildlife trust"
+    },
+    "passed": true,
+    "records": 25,
+    "hosts": [
+      "opencharities.uk"
+    ],
+    "fetched_at": "2026-12-12T23:30:10.752168Z",
+    "kind": "organization",
+    "body_sha256": "b3df4fe25e580a92067aa8d114b533b8007afe0570c40f473168164276c2da40"
+  },
+  {
+    "provider": "opencharities",
+    "capability": "organizations.get",
+    "options": {
+      "orgid": "ni/101848"
+    },
+    "passed": true,
+    "records": 1,
+    "hosts": [
+      "opencharities.uk"
+    ],
+    "fetched_at": "2026-12-12T23:30:10.810644Z",
+    "kind": "organization",
+    "body_sha256": "cb13da4502fdb4c4fca5c22d98f8e2ebf06e7b7315548ac56332f2ab8924b6dc"
+  },
+  {
+    "provider": "us-bank-charters",
+    "capability": "institutions.search",
+    "options": {
+      "state": "WA",
+      "name": "Washington Trust Bank",
+      "limit": 2
+    },
+    "passed": true,
+    "records": 1,
+    "hosts": [
+      "dfi.wa.gov"
+    ],
+    "fetched_at": "2026-12-12T23:30:11.034363Z",
+    "kind": "organization",
+    "body_sha256": "3b968bec100c393937f2185d0b4cfa296aab0f5c526d5d87a2591c8e2969a1e3"
+  },
+  {
+    "provider": "us-bank-charters",
+    "capability": "institutions.search",
+    "options": {
+      "state": "WA",
+      "name": "WaFd Bank",
+      "limit": 2
+    },
+    "passed": true,
+    "records": 1,
+    "hosts": [
+      "dfi.wa.gov"
+    ],
+    "fetched_at": "2026-12-12T23:30:11.158899Z",
+    "kind": "organization",
+    "body_sha256": "6cf48b5eb1eaf756aeb401b303fb471be15a92195330aa8faf85423ac8a96dd8"
+  },
+  {
+    "provider": "us-bank-charters",
+    "capability": "institutions.search",
+    "options": {
+      "state": "ND",
+      "name": "Bell Bank",
+      "limit": 2
+    },
+    "passed": true,
+    "records": 1,
+    "hosts": [
+      "www.nd.gov"
+    ],
+    "fetched_at": "2026-12-12T23:30:11.757767Z",
+    "kind": "organization",
+    "body_sha256": "130cc06ec949d0432d255df6789555dcc76649497fca3b6cda54eb65d4e207de"
+  },
+  {
+    "provider": "dbnomics",
+    "capability": "observations.get",
+    "options": {
+      "series_id": "LNS14000000",
+      "month": "2023-11"
+    },
+    "passed": true,
+    "records": 1,
+    "hosts": [
+      "api.db.nomics.world"
+    ],
+    "fetched_at": "2026-12-12T23:30:27.617198Z",
+    "kind": "observation",
+    "body_sha256": "aaae949d5b7a921b2d84f4c880a3a9b40d5a99dda152f290c9015011fc2e40a2"
+  },
+  {
+    "provider": "dbnomics",
+    "capability": "observations.get",
+    "options": {
+      "series_id": "CUUR0000SA0",
+      "month": "2023-11"
+    },
+    "passed": true,
+    "records": 1,
+    "hosts": [
+      "api.db.nomics.world"
+    ],
+    "fetched_at": "2026-12-12T23:30:27.744346Z",
+    "kind": "observation",
+    "body_sha256": "7e642b92c55904bfa330183f00402e9d900b4024407b5e4dd919a1ae6bbbd226"
+  },
+  {
+    "provider": "employer-pages",
+    "capability": "jobs.list",
+    "options": {
+      "employer": "my-guy-hvac"
+    },
+    "passed": true,
+    "records": 3,
+    "hosts": [
+      "www.myguyhvac.com"
+    ],
+    "fetched_at": "2026-12-12T23:30:28.081726Z",
+    "kind": "job_posting",
+    "body_sha256": "df8fdb56266df8001b09fa461329c9464db417ce4eeb9832d9df3d41255f1f31"
+  },
+  {
+    "provider": "employer-pages",
+    "capability": "jobs.list",
+    "options": {
+      "employer": "ds-air-heating"
+    },
+    "passed": true,
+    "records": 3,
+    "hosts": [
+      "dsairhvac.com"
+    ],
+    "fetched_at": "2026-12-12T23:30:28.524184Z",
+    "kind": "job_posting",
+    "body_sha256": "9edcf442e8fe86af66abf4e0f8b9dc86eef8df6125c31a35a59ae457caf3d99b"
+  },
+  {
+    "provider": "employer-pages",
+    "capability": "jobs.list",
+    "options": {
+      "employer": "mr-duct"
+    },
+    "passed": true,
+    "records": 2,
+    "hosts": [
+      "www.mrductcleaning.com"
+    ],
+    "fetched_at": "2026-12-12T23:30:29.742049Z",
+    "kind": "job_posting",
+    "body_sha256": "2145e762076b1633b99db1226429819193a03bf404f130b51df3cef1b2244065"
+  },
+  {
+    "provider": "employer-pages",
+    "capability": "hiring.notice",
+    "options": {
+      "site": "ralphs-heating"
+    },
+    "passed": true,
+    "records": 1,
+    "hosts": [
+      "www.ralphsheating.net"
+    ],
+    "fetched_at": "2026-12-12T23:30:30.157435Z",
+    "kind": "document",
+    "body_sha256": "cb734c23bd020bde030d3e26620ac5cc8fa767b55701437c96cee8189ed05b57"
+  }
+]

@@ -1,0 +1,2758 @@
+[
+  {
+    "id": "field-companies-01",
+    "domain": "companies",
+    "question": "For a supplier check, I need the Brazilian registration details for Petrobras, the mixed-capital oil and gas company whose full legal name is Petroleo Brasileiro S.A. What is its 14-digit CNPJ, what registration date does the national register show, and which CNAE activity code is listed?",
+    "expect": [
+      {
+        "host": "brasilapi.com.br",
+        "checks": [
+          {
+            "path": "identifiers.cnpj",
+            "op": "eq",
+            "value": "33000167000101"
+          },
+          {
+            "path": "facts.registration_date",
+            "op": "eq",
+            "value": "1966-09-28"
+          },
+          {
+            "path": "identifiers.cnae",
+            "op": "eq",
+            "value": "600001"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "field-companies-02",
+    "domain": "companies",
+    "question": "The iron-ore miner Vale S.A. is listed in Brazil's company register. Give me its CNPJ, the municipality where its head office sits, and the CNAE activity code recorded for it.",
+    "expect": [
+      {
+        "host": "brasilapi.com.br",
+        "checks": [
+          {
+            "path": "identifiers.cnpj",
+            "op": "eq",
+            "value": "33592510000154"
+          },
+          {
+            "path": "facts.location",
+            "op": "contains",
+            "value": "RIO DE JANEIRO"
+          },
+          {
+            "path": "identifiers.cnae",
+            "op": "eq",
+            "value": "710301"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "field-companies-03",
+    "domain": "companies",
+    "question": "Our accounts-payable team is verifying the Brazilian brewer Ambev S.A. before releasing a payment. What CNPJ is registered for it, on what date was it registered, and which CNAE activity code does the register list?",
+    "expect": [
+      {
+        "host": "brasilapi.com.br",
+        "checks": [
+          {
+            "path": "identifiers.cnpj",
+            "op": "eq",
+            "value": "07526557000100"
+          },
+          {
+            "path": "facts.registration_date",
+            "op": "eq",
+            "value": "2005-07-19"
+          },
+          {
+            "path": "identifiers.cnae",
+            "op": "eq",
+            "value": "1113502"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "field-companies-04",
+    "domain": "companies",
+    "question": "Norway's incumbent telecoms group Telenor ASA is on a vendor list and I have to confirm it in the central business register. What is its nine-digit organisation number, in which municipality is its registered address, and which NACE industry code is recorded?",
+    "expect": [
+      {
+        "host": "data.brreg.no",
+        "checks": [
+          {
+            "path": "identifiers.organisation_number",
+            "op": "eq",
+            "value": "982463718"
+          },
+          {
+            "path": "facts.location",
+            "op": "contains",
+            "value": "BÆRUM"
+          },
+          {
+            "path": "identifiers.nace",
+            "op": "eq",
+            "value": "61.100"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "field-companies-05",
+    "domain": "companies",
+    "question": "I need the Norwegian registration for the aluminium producer Norsk Hydro ASA. What organisation number does it carry, which industry code (NACE) is listed, and what is the street address of its head office?",
+    "expect": [
+      {
+        "host": "data.brreg.no",
+        "checks": [
+          {
+            "path": "identifiers.organisation_number",
+            "op": "eq",
+            "value": "914778271"
+          },
+          {
+            "path": "identifiers.nace",
+            "op": "eq",
+            "value": "24.420"
+          },
+          {
+            "path": "facts.headquarters",
+            "op": "contains",
+            "value": "Drammensveien"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "field-companies-06",
+    "domain": "companies",
+    "question": "The French mutual insurer MAAF Assurances SA, whose registered office is at Chaban in Chauray, needs verifying for a contract. What is its nine-digit SIREN, which NAF activity code does the national business directory give it, and from what date has it been registered?",
+    "expect": [
+      {
+        "host": "recherche-entreprises.api.gouv.fr",
+        "checks": [
+          {
+            "path": "identifiers.siren",
+            "op": "eq",
+            "value": "542073580"
+          },
+          {
+            "path": "identifiers.naf",
+            "op": "eq",
+            "value": "65.12Z"
+          },
+          {
+            "path": "facts.registration_date",
+            "op": "eq",
+            "value": "1954-01-01"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "field-companies-07",
+    "domain": "companies",
+    "question": "Groupe Michelin's French parent company is Compagnie Generale des Etablissements Michelin, usually shortened to CGEM. What is its SIREN, in which city is its registered office, and which NAF code is recorded for it?",
+    "expect": [
+      {
+        "host": "recherche-entreprises.api.gouv.fr",
+        "checks": [
+          {
+            "path": "identifiers.siren",
+            "op": "eq",
+            "value": "855200887"
+          },
+          {
+            "path": "facts.headquarters",
+            "op": "contains",
+            "value": "CLERMONT-FERRAND"
+          },
+          {
+            "path": "identifiers.naf",
+            "op": "eq",
+            "value": "77.40Z"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "field-companies-08",
+    "domain": "companies",
+    "question": "For a counterparty onboarding file I need the Legal Entity Identifier held by Siemens AG, the German industrial group: also the German federal state code that appears in its registered address, and the date its LEI record was first published.",
+    "expect": [
+      {
+        "host": "api.gleif.org",
+        "checks": [
+          {
+            "path": "identifiers.lei",
+            "op": "eq",
+            "value": "W38RGI023J3WT1HWRP32"
+          },
+          {
+            "path": "facts.headquarters",
+            "op": "contains",
+            "value": "DE-BY"
+          },
+          {
+            "path": "facts.published_at",
+            "op": "contains",
+            "value": "2012-06-06"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "field-companies-09",
+    "domain": "companies",
+    "question": "The Swiss food group Nestle S.A. files with the global legal entity registry. What LEI does it carry, what street is given for its registered office, and in which city is that office?",
+    "expect": [
+      {
+        "host": "api.gleif.org",
+        "checks": [
+          {
+            "path": "identifiers.lei",
+            "op": "eq",
+            "value": "KY37LUS27QQX7BB93L28"
+          },
+          {
+            "path": "facts.headquarters",
+            "op": "contains",
+            "value": "AVENUE NESTLE"
+          },
+          {
+            "path": "facts.headquarters",
+            "op": "contains",
+            "value": "VEVEY"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "field-companies-10",
+    "domain": "companies",
+    "question": "Toyota Motor Credit Corporation is the carmaker's U.S. vehicle-financing entity. What LEI does it hold, in which city is its registered office address, and in which city does its headquarters sit?",
+    "expect": [
+      {
+        "host": "api.gleif.org",
+        "checks": [
+          {
+            "path": "identifiers.lei",
+            "op": "eq",
+            "value": "Z2VZBHUMB7PWWJ63I008"
+          },
+          {
+            "path": "facts.location",
+            "op": "contains",
+            "value": "GLENDALE"
+          },
+          {
+            "path": "facts.headquarters",
+            "op": "contains",
+            "value": "PLANO"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "field-nonprofits-01",
+    "domain": "nonprofits",
+    "question": "I am checking the U.S. tax-exempt status of the Mozilla Foundation. What EIN is on its exemption record, on what date was its exemption ruling issued, and in which city is it located?",
+    "expect": [
+      {
+        "host": "projects.propublica.org",
+        "checks": [
+          {
+            "path": "identifiers.ein",
+            "op": "eq",
+            "value": "20-0097189"
+          },
+          {
+            "path": "identifiers.irs_ruling_date",
+            "op": "eq",
+            "value": "2004-06-01"
+          },
+          {
+            "path": "facts.location",
+            "op": "contains",
+            "value": "San Francisco"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "field-nonprofits-02",
+    "domain": "nonprofits",
+    "question": "Wikimedia's U.S. non-profit entity is filed as \"Wikimedia Foundation Org\". What is its EIN, when was its exemption ruling issued, and what street is on its recorded mailing address?",
+    "expect": [
+      {
+        "host": "projects.propublica.org",
+        "checks": [
+          {
+            "path": "identifiers.ein",
+            "op": "eq",
+            "value": "20-0049703"
+          },
+          {
+            "path": "identifiers.irs_ruling_date",
+            "op": "eq",
+            "value": "2005-03-01"
+          },
+          {
+            "path": "facts.headquarters",
+            "op": "contains",
+            "value": "SANSOME"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "field-nonprofits-03",
+    "domain": "nonprofits",
+    "question": "Electronic Frontier Foundation Inc, the San Francisco digital-rights group: what EIN does its U.S. exemption record show, what street is on its recorded address, and on what date was its exemption ruling issued?",
+    "expect": [
+      {
+        "host": "projects.propublica.org",
+        "checks": [
+          {
+            "path": "identifiers.ein",
+            "op": "eq",
+            "value": "04-3091431"
+          },
+          {
+            "path": "identifiers.irs_ruling_date",
+            "op": "eq",
+            "value": "1990-07-01"
+          },
+          {
+            "path": "facts.headquarters",
+            "op": "contains",
+            "value": "EDDY"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "field-nonprofits-04",
+    "domain": "nonprofits",
+    "question": "Chicago's Field Museum of Natural History appears in the U.S. register of exempt organisations. What is its EIN, which NTEE classification code is assigned to it, and on what date was its exemption ruling issued?",
+    "expect": [
+      {
+        "host": "projects.propublica.org",
+        "checks": [
+          {
+            "path": "identifiers.ein",
+            "op": "eq",
+            "value": "36-2167011"
+          },
+          {
+            "path": "identifiers.ntee",
+            "op": "eq",
+            "value": "A560"
+          },
+          {
+            "path": "identifiers.irs_ruling_date",
+            "op": "eq",
+            "value": "1945-11-01"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "field-nonprofits-05",
+    "domain": "nonprofits",
+    "question": "Germany's Max Planck Society is listed in the global research organisation registry. What ROR identifier does it carry, in what year was it established, and in which city is it recorded as located?",
+    "expect": [
+      {
+        "host": "api.ror.org",
+        "checks": [
+          {
+            "path": "identifiers.ror",
+            "op": "eq",
+            "value": "01hhn8329"
+          },
+          {
+            "path": "identifiers.established",
+            "op": "eq",
+            "value": "1948"
+          },
+          {
+            "path": "facts.location",
+            "op": "contains",
+            "value": "Munich"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "field-nonprofits-06",
+    "domain": "nonprofits",
+    "question": "The University of Cape Town has an entry in the research organisation registry. What is its ROR ID, what founding year does the entry give, and in which suburb is it located?",
+    "expect": [
+      {
+        "host": "api.ror.org",
+        "checks": [
+          {
+            "path": "identifiers.ror",
+            "op": "eq",
+            "value": "03p74gp79"
+          },
+          {
+            "path": "identifiers.established",
+            "op": "eq",
+            "value": "1829"
+          },
+          {
+            "path": "facts.location",
+            "op": "contains",
+            "value": "Rondebosch"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "field-nonprofits-07",
+    "domain": "nonprofits",
+    "question": "Australia's national science agency, the Commonwealth Scientific and Industrial Research Organisation: what ROR ID does it have, when was it established, and in which city is it located?",
+    "expect": [
+      {
+        "host": "api.ror.org",
+        "checks": [
+          {
+            "path": "identifiers.ror",
+            "op": "eq",
+            "value": "03qn8fb07"
+          },
+          {
+            "path": "identifiers.established",
+            "op": "eq",
+            "value": "1926"
+          },
+          {
+            "path": "facts.location",
+            "op": "contains",
+            "value": "Canberra"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "field-nonprofits-08",
+    "domain": "nonprofits",
+    "question": "On the register of charities for England and Wales, how is the Wellcome Trust registered? I need its charity number, the date its registration began, and the legal form under which it is registered.",
+    "expect": [
+      {
+        "host": "findthatcharity.uk",
+        "checks": [
+          {
+            "path": "identifiers.charity_number",
+            "op": "eq",
+            "value": "210183"
+          },
+          {
+            "path": "facts.registration_date",
+            "op": "eq",
+            "value": "1962-10-04"
+          },
+          {
+            "path": "facts.legal_form",
+            "op": "contains",
+            "value": "Registered Charity"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "field-nonprofits-09",
+    "domain": "nonprofits",
+    "question": "The British Red Cross Society is on the charity register for England and Wales. What registered charity number does it hold, what company number is recorded with it, and when did its registration begin?",
+    "expect": [
+      {
+        "host": "findthatcharity.uk",
+        "checks": [
+          {
+            "path": "identifiers.charity_number",
+            "op": "eq",
+            "value": "220949"
+          },
+          {
+            "path": "identifiers.company_number",
+            "op": "eq",
+            "value": "RC000070"
+          },
+          {
+            "path": "facts.registration_date",
+            "op": "eq",
+            "value": "1963-03-21"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "field-nonprofits-10",
+    "domain": "nonprofits",
+    "question": "The National Trust for Places of Historic Interest or Natural Beauty is a registered charity in England and Wales. What is its charity number, and on what date was its registration recorded?",
+    "expect": [
+      {
+        "host": "findthatcharity.uk",
+        "checks": [
+          {
+            "path": "identifiers.charity_number",
+            "op": "eq",
+            "value": "205846"
+          },
+          {
+            "path": "facts.registration_date",
+            "op": "eq",
+            "value": "1962-11-05"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "field-packages-01",
+    "domain": "packages",
+    "question": "I'm writing a Rust service that has to read and write several data formats, and I want the de-facto standard crate for that job rather than a specialised one. Which crate is it, and what does its own one-line description say it provides?",
+    "expect": [
+      {
+        "host": "crates.io",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "serde"
+          },
+          {
+            "path": "facts.summary",
+            "op": "contains",
+            "value": "serialization/deserialization framework"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "field-packages-02",
+    "domain": "packages",
+    "question": "For asynchronous Rust networking I want the runtime that most async ecosystem libraries are built on, not a niche alternative. Which crate is that, and how is its description worded when it talks about doing I/O without blocking?",
+    "expect": [
+      {
+        "host": "crates.io",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "tokio"
+          },
+          {
+            "path": "facts.summary",
+            "op": "contains",
+            "value": "non-blocking I/O platform"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "field-packages-03",
+    "domain": "packages",
+    "question": "A new Rust command-line tool needs to parse flags, options and subcommands. Which crate is the community default for that, and what kind of parser does its listing call it in full?",
+    "expect": [
+      {
+        "host": "crates.io",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "clap"
+          },
+          {
+            "path": "facts.summary",
+            "op": "contains",
+            "value": "command line argument parser"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "field-packages-04",
+    "domain": "packages",
+    "question": "For a small Node.js HTTP service I want the minimalist, unopinionated web framework that has been around longer than most alternatives. Which package is it, and what tagline does its package entry carry?",
+    "expect": [
+      {
+        "host": "registry.npmjs.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "express"
+          },
+          {
+            "path": "facts.summary",
+            "op": "contains",
+            "value": "minimalist web framework"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "field-packages-05",
+    "domain": "packages",
+    "question": "A Node.js service needs a general-purpose logger rather than a single-transport one. Which long-established package should the team reach for, and how does its listing summarise what it logs?",
+    "expect": [
+      {
+        "host": "registry.npmjs.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "winston"
+          },
+          {
+            "path": "facts.summary",
+            "op": "contains",
+            "value": "logger for just about everything"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "field-packages-06",
+    "domain": "packages",
+    "question": "In Python, which library is the long-standing HTTP client whose summary is a short human-friendly tagline about making HTTP pleasant for people? Give the project name and that exact tagline.",
+    "expect": [
+      {
+        "host": "pypi.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "requests"
+          },
+          {
+            "path": "facts.summary",
+            "op": "contains",
+            "value": "HTTP for Humans"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "field-packages-07",
+    "domain": "packages",
+    "question": "For JSON serialisation in .NET, which package is the long-standing high-performance framework that its own summary calls popular? Name it and quote the phrase its summary uses about performance.",
+    "expect": [
+      {
+        "host": "azuresearch-usnc.nuget.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Newtonsoft.Json"
+          },
+          {
+            "path": "facts.summary",
+            "op": "contains",
+            "value": "high-performance JSON framework"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "field-packages-08",
+    "domain": "packages",
+    "question": "An ASP.NET Core project builds OpenAPI documents and needs the add-on that makes the Swagger generator respect Newtonsoft serialisation behaviour. Which package is it, and what does its summary say it opts into?",
+    "expect": [
+      {
+        "host": "azuresearch-usnc.nuget.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Swashbuckle.AspNetCore.Newtonsoft"
+          },
+          {
+            "path": "facts.summary",
+            "op": "contains",
+            "value": "Swagger Generator opt-in component"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "field-packages-09",
+    "domain": "packages",
+    "question": "In PHP, which logging library sends records to files, sockets, inboxes and databases according to its own description? Give the vendor/name identifier and its summary.",
+    "expect": [
+      {
+        "host": "packagist.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "monolog/monolog"
+          },
+          {
+            "path": "facts.summary",
+            "op": "contains",
+            "value": "Sends your logs to files"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "field-packages-10",
+    "domain": "packages",
+    "question": "A Ruby project needs to read, modify and query HTML and XML documents with a mature library that leans on native parsers. Which gem is it, and what does its summary promise about the API it exposes?",
+    "expect": [
+      {
+        "host": "rubygems.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "nokogiri"
+          },
+          {
+            "path": "facts.summary",
+            "op": "contains",
+            "value": "easy-to-understand API"
+          },
+          {
+            "path": "facts.summary",
+            "op": "contains",
+            "value": "libxml2"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "field-media-01",
+    "domain": "media",
+    "question": "A US cable drama follows a high-school chemistry teacher in Albuquerque who turns to manufacturing methamphetamine after a terminal diagnosis. Which series is it, and which genre tags does its episode guide attach to it?",
+    "expect": [
+      {
+        "host": "api.tvmaze.com",
+        "checks": [
+          {
+            "path": "identifiers.tvmaze_id",
+            "op": "eq",
+            "value": "169"
+          },
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Breaking Bad"
+          },
+          {
+            "path": "facts.labels.0",
+            "op": "eq",
+            "value": "Drama"
+          },
+          {
+            "path": "facts.labels.1",
+            "op": "eq",
+            "value": "Crime"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "field-media-02",
+    "domain": "media",
+    "question": "A Baltimore-set HBO drama from the 2000s looked at the drug trade, the docks, city hall and the school system over five seasons. Which series is it, and what genre labels are attached to it?",
+    "expect": [
+      {
+        "host": "api.tvmaze.com",
+        "checks": [
+          {
+            "path": "identifiers.tvmaze_id",
+            "op": "eq",
+            "value": "179"
+          },
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "The Wire"
+          },
+          {
+            "path": "facts.labels.0",
+            "op": "eq",
+            "value": "Drama"
+          },
+          {
+            "path": "facts.labels.1",
+            "op": "eq",
+            "value": "Crime"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "field-media-03",
+    "domain": "media",
+    "question": "Which British-American rock band formed in London in 1967 released Rumours in 1977? Give its name and the style tags carried on its artist entry.",
+    "expect": [
+      {
+        "host": "musicbrainz.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Fleetwood Mac"
+          },
+          {
+            "path": "identifiers.mbid",
+            "op": "eq",
+            "value": "bd13909f-1c29-4c27-a874-d4aaf27c5b1a"
+          },
+          {
+            "path": "facts.labels.0",
+            "op": "eq",
+            "value": "rock"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "field-media-04",
+    "domain": "media",
+    "question": "A French electronic duo that performed in robot helmets announced its retirement in 2021. Which artist entry represents them, and which tags describe its style?",
+    "expect": [
+      {
+        "host": "musicbrainz.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Daft Punk"
+          },
+          {
+            "path": "identifiers.mbid",
+            "op": "eq",
+            "value": "056e4f3e-d505-4dad-8ec1-d04f521cbb56"
+          },
+          {
+            "path": "facts.labels.0",
+            "op": "eq",
+            "value": "electronic"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "field-media-05",
+    "domain": "media",
+    "question": "For the 2023 season, which division did the Milwaukee Brewers play in, and what numeric team id does the league's team feed assign them?",
+    "expect": [
+      {
+        "host": "statsapi.mlb.com",
+        "checks": [
+          {
+            "path": "identifiers.mlb_team_id",
+            "op": "eq",
+            "value": "158"
+          },
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "Brewers"
+          },
+          {
+            "path": "facts.labels.0",
+            "op": "eq",
+            "value": "National League Central"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "field-media-06",
+    "domain": "media",
+    "question": "In the 2023 season, which division did the Seattle Mariners compete in, and under what numeric team id are they listed?",
+    "expect": [
+      {
+        "host": "statsapi.mlb.com",
+        "checks": [
+          {
+            "path": "identifiers.mlb_team_id",
+            "op": "eq",
+            "value": "136"
+          },
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "Mariners"
+          },
+          {
+            "path": "facts.labels.0",
+            "op": "eq",
+            "value": "American League West"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "field-media-07",
+    "domain": "media",
+    "question": "A former NHL club played only the 1934-35 season after relocating from Ottawa to St. Louis. Which club name does the league's team feed give it, and under what numeric id is it filed?",
+    "expect": [
+      {
+        "host": "api.nhle.com",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "St. Louis Eagles"
+          },
+          {
+            "path": "identifiers.nhl_team_id",
+            "op": "eq",
+            "value": "45"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "field-media-08",
+    "domain": "media",
+    "question": "Which numeric team id does the NHL's team feed assign to the Carolina Hurricanes?",
+    "expect": [
+      {
+        "host": "api.nhle.com",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Carolina Hurricanes"
+          },
+          {
+            "path": "identifiers.nhl_team_id",
+            "op": "eq",
+            "value": "12"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "field-media-09",
+    "domain": "media",
+    "question": "On the Friday that opened matchday 5 of the 2023-24 German Bundesliga season, one fixture kicked off at 18:30 UTC. Which two clubs met, and what kickoff timestamp is recorded for it?",
+    "expect": [
+      {
+        "host": "api.openligadb.de",
+        "checks": [
+          {
+            "path": "identifiers.openliga_match_id",
+            "op": "eq",
+            "value": "66674"
+          },
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "VfB Stuttgart vs SV Darmstadt 98"
+          },
+          {
+            "path": "facts.start_at",
+            "op": "eq",
+            "value": "2023-09-22T18:30:00Z"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "field-media-10",
+    "domain": "media",
+    "question": "On 23 September 2023, matchday 5 of the 2023-24 German Bundesliga season included a Borussia Mönchengladbach home fixture. Who was the opponent, and what match id is recorded?",
+    "expect": [
+      {
+        "host": "api.openligadb.de",
+        "checks": [
+          {
+            "path": "identifiers.openliga_match_id",
+            "op": "eq",
+            "value": "66671"
+          },
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Borussia Mönchengladbach vs RB Leipzig"
+          },
+          {
+            "path": "facts.start_at",
+            "op": "eq",
+            "value": "2023-09-23T13:30:00Z"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "field-banking-01",
+    "domain": "banking",
+    "question": "A small business owner in Montana says her deposits are held by Glacier Bank. She needs the bank's federal deposit insurance certificate number and the city where it keeps its headquarters.",
+    "expect": [
+      {
+        "host": "api.fdic.gov",
+        "checks": [
+          {
+            "path": "identifiers.fdic_cert",
+            "op": "eq",
+            "value": "30788"
+          },
+          {
+            "path": "facts.headquarters",
+            "op": "contains",
+            "value": "Kalispell"
+          },
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "Glacier Bank"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "field-banking-02",
+    "domain": "banking",
+    "question": "An old escrow statement only records certificate number 1281 for a bank chartered in the state of Washington. Which bank issued it, and where is its head office?",
+    "expect": [
+      {
+        "host": "api.fdic.gov",
+        "checks": [
+          {
+            "path": "identifiers.fdic_cert",
+            "op": "eq",
+            "value": "1281"
+          },
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "Washington Trust Bank"
+          },
+          {
+            "path": "facts.headquarters",
+            "op": "contains",
+            "value": "Spokane"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "field-banking-03",
+    "domain": "banking",
+    "question": "I came across the website frostbank.com while researching a Texas bank. What is the institution's official name, its federal deposit insurance certificate number, and the city where it is headquartered?",
+    "expect": [
+      {
+        "host": "api.fdic.gov",
+        "checks": [
+          {
+            "path": "identifiers.fdic_cert",
+            "op": "eq",
+            "value": "5510"
+          },
+          {
+            "path": "facts.headquarters",
+            "op": "contains",
+            "value": "San Antonio"
+          },
+          {
+            "path": "facts.website",
+            "op": "contains",
+            "value": "frostbank.com"
+          },
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "Frost"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "field-banking-04",
+    "domain": "banking",
+    "question": "Certificate 12441 appears on a deposit slip from a Gulf Coast bank. Which institution does that certificate belong to, and in which Mississippi city is it based?",
+    "expect": [
+      {
+        "host": "api.fdic.gov",
+        "checks": [
+          {
+            "path": "identifiers.fdic_cert",
+            "op": "eq",
+            "value": "12441"
+          },
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "Hancock Whitney Bank"
+          },
+          {
+            "path": "facts.headquarters",
+            "op": "contains",
+            "value": "Gulfport"
+          },
+          {
+            "path": "facts.website",
+            "op": "contains",
+            "value": "hancockwhitney.com"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "field-banking-05",
+    "domain": "banking",
+    "question": "A New England depositor wants to know the chartering state and the certificate number of The Camden National Bank.",
+    "expect": [
+      {
+        "host": "api.fdic.gov",
+        "checks": [
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "Camden National Bank"
+          },
+          {
+            "path": "identifiers.fdic_cert",
+            "op": "eq",
+            "value": "4255"
+          },
+          {
+            "path": "facts.jurisdiction",
+            "op": "contains",
+            "value": "Maine"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "field-banking-06",
+    "domain": "banking",
+    "question": "What is the recorded institution name behind certificate 6976, and where is its head office located?",
+    "expect": [
+      {
+        "host": "api.fdic.gov",
+        "checks": [
+          {
+            "path": "identifiers.fdic_cert",
+            "op": "eq",
+            "value": "6976"
+          },
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "Dime Commercial Bank"
+          },
+          {
+            "path": "facts.headquarters",
+            "op": "contains",
+            "value": "Hauppauge"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "field-banking-07",
+    "domain": "banking",
+    "question": "A private bank in Bedminster, New Jersey carries the Peapack name. What certificate number does it hold, and what is its full recorded name?",
+    "expect": [
+      {
+        "host": "api.fdic.gov",
+        "checks": [
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "Peapack Private Bank & Trust"
+          },
+          {
+            "path": "identifiers.fdic_cert",
+            "op": "eq",
+            "value": "11035"
+          },
+          {
+            "path": "facts.website",
+            "op": "contains",
+            "value": "peapackprivate.com"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "field-banking-08",
+    "domain": "banking",
+    "question": "For WaFd Bank, what is the federal deposit insurance certificate number and under which state charter does the bank operate?",
+    "expect": [
+      {
+        "host": "api.fdic.gov",
+        "checks": [
+          {
+            "path": "identifiers.fdic_cert",
+            "op": "eq",
+            "value": "28088"
+          },
+          {
+            "path": "facts.jurisdiction",
+            "op": "contains",
+            "value": "Washington"
+          },
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "WaFd Bank"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "field-banking-09",
+    "domain": "banking",
+    "question": "Bell Bank is a family-owned lender in the upper Midwest. In which city is it headquartered, which state charters it, and what is its certificate number?",
+    "expect": [
+      {
+        "host": "api.fdic.gov",
+        "checks": [
+          {
+            "path": "identifiers.fdic_cert",
+            "op": "eq",
+            "value": "19581"
+          },
+          {
+            "path": "facts.headquarters",
+            "op": "contains",
+            "value": "Fargo"
+          },
+          {
+            "path": "facts.jurisdiction",
+            "op": "contains",
+            "value": "North Dakota"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "field-banking-10",
+    "domain": "banking",
+    "question": "Bank of Stockton reports a branch office on Walnut Street in Lodi, California. What is the full street address of that office?",
+    "expect": [
+      {
+        "host": "api.fdic.gov",
+        "checks": [
+          {
+            "path": "facts.address",
+            "op": "contains",
+            "value": "120 W Walnut St"
+          },
+          {
+            "path": "identifiers.fdic_cert",
+            "op": "eq",
+            "value": "1536"
+          },
+          {
+            "path": "facts.place_type",
+            "op": "eq",
+            "value": "bank branch"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "field-economics-01",
+    "domain": "economics",
+    "question": "How many euros did one US dollar buy on 4 January 1999, according to the daily published reference rate?",
+    "expect": [
+      {
+        "host": "api.frankfurter.dev",
+        "checks": [
+          {
+            "path": "facts.dimensions.base",
+            "op": "eq",
+            "value": "USD"
+          },
+          {
+            "path": "facts.dimensions.quote",
+            "op": "eq",
+            "value": "EUR"
+          },
+          {
+            "path": "facts.observed_at",
+            "op": "contains",
+            "value": "1999-01-04"
+          },
+          {
+            "path": "facts.value",
+            "op": "eq",
+            "value": 0.84825
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "field-economics-02",
+    "domain": "economics",
+    "question": "At the close of June 2015, how many Japanese yen could one euro buy at the published daily reference rate?",
+    "expect": [
+      {
+        "host": "api.frankfurter.dev",
+        "checks": [
+          {
+            "path": "facts.dimensions.base",
+            "op": "eq",
+            "value": "EUR"
+          },
+          {
+            "path": "facts.dimensions.quote",
+            "op": "eq",
+            "value": "JPY"
+          },
+          {
+            "path": "facts.observed_at",
+            "op": "contains",
+            "value": "2015-06-30"
+          },
+          {
+            "path": "facts.value",
+            "op": "eq",
+            "value": 137.01
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "field-economics-03",
+    "domain": "economics",
+    "question": "What was the US federal government's total public debt outstanding on 30 September 2008?",
+    "expect": [
+      {
+        "host": "api.fiscaldata.treasury.gov",
+        "checks": [
+          {
+            "path": "facts.metric",
+            "op": "eq",
+            "value": "total_public_debt_outstanding_usd"
+          },
+          {
+            "path": "facts.observed_at",
+            "op": "contains",
+            "value": "2008-09-30"
+          },
+          {
+            "path": "facts.unit",
+            "op": "eq",
+            "value": "USD"
+          },
+          {
+            "path": "facts.value",
+            "op": "eq",
+            "value": 10024724896912.49
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "field-economics-04",
+    "domain": "economics",
+    "question": "What total public debt outstanding figure was reported for 3 October 2008?",
+    "expect": [
+      {
+        "host": "api.fiscaldata.treasury.gov",
+        "checks": [
+          {
+            "path": "facts.observed_at",
+            "op": "contains",
+            "value": "2008-10-03"
+          },
+          {
+            "path": "facts.metric",
+            "op": "eq",
+            "value": "total_public_debt_outstanding_usd"
+          },
+          {
+            "path": "facts.value",
+            "op": "eq",
+            "value": 10186269007199.11
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "field-economics-05",
+    "domain": "economics",
+    "question": "At the end of June 2019, what was the average interest rate on the Treasury notes outstanding?",
+    "expect": [
+      {
+        "host": "api.fiscaldata.treasury.gov",
+        "checks": [
+          {
+            "path": "facts.dimensions.security_description",
+            "op": "eq",
+            "value": "Treasury Notes"
+          },
+          {
+            "path": "facts.observed_at",
+            "op": "contains",
+            "value": "2019-06-30"
+          },
+          {
+            "path": "facts.unit",
+            "op": "eq",
+            "value": "percent"
+          },
+          {
+            "path": "facts.value",
+            "op": "eq",
+            "value": 2.177
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "field-economics-06",
+    "domain": "economics",
+    "question": "In January 2001, what average interest rate applied to the outstanding Treasury bonds?",
+    "expect": [
+      {
+        "host": "api.fiscaldata.treasury.gov",
+        "checks": [
+          {
+            "path": "facts.dimensions.security_description",
+            "op": "eq",
+            "value": "Treasury Bonds"
+          },
+          {
+            "path": "facts.observed_at",
+            "op": "contains",
+            "value": "2001-01-31"
+          },
+          {
+            "path": "facts.value",
+            "op": "eq",
+            "value": 8.45
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "field-economics-07",
+    "domain": "economics",
+    "question": "Using the Treasury's quarterly reporting rate for 31 March 2024, how many Japanese yen equalled one US dollar?",
+    "expect": [
+      {
+        "host": "api.fiscaldata.treasury.gov",
+        "checks": [
+          {
+            "path": "facts.dimensions.country",
+            "op": "eq",
+            "value": "Japan"
+          },
+          {
+            "path": "facts.dimensions.currency",
+            "op": "eq",
+            "value": "Yen"
+          },
+          {
+            "path": "facts.observed_at",
+            "op": "contains",
+            "value": "2024-03-31"
+          },
+          {
+            "path": "facts.value",
+            "op": "eq",
+            "value": 151.34
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "field-economics-08",
+    "domain": "economics",
+    "question": "For the quarter ended 30 September 2024, what was the Treasury reporting rate of exchange for the British pound, expressed in pounds per US dollar?",
+    "expect": [
+      {
+        "host": "api.fiscaldata.treasury.gov",
+        "checks": [
+          {
+            "path": "facts.dimensions.country",
+            "op": "eq",
+            "value": "United Kingdom"
+          },
+          {
+            "path": "facts.dimensions.currency",
+            "op": "eq",
+            "value": "Pound"
+          },
+          {
+            "path": "facts.observed_at",
+            "op": "contains",
+            "value": "2024-09-30"
+          },
+          {
+            "path": "facts.value",
+            "op": "eq",
+            "value": 0.745
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "field-economics-09",
+    "domain": "economics",
+    "question": "What was the reported US dollar value of Canada's crude petroleum exports (HS heading 2709) to the United States in 2022?",
+    "expect": [
+      {
+        "host": "comtradeapi.un.org",
+        "checks": [
+          {
+            "path": "facts.dimensions.reporter_code",
+            "op": "eq",
+            "value": 124
+          },
+          {
+            "path": "facts.dimensions.partner_code",
+            "op": "eq",
+            "value": 842
+          },
+          {
+            "path": "facts.dimensions.cmd_code",
+            "op": "eq",
+            "value": "2709"
+          },
+          {
+            "path": "facts.dimensions.flow",
+            "op": "eq",
+            "value": "X"
+          },
+          {
+            "path": "facts.value",
+            "op": "eq",
+            "value": 117336771884.137
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "field-economics-10",
+    "domain": "economics",
+    "question": "What was the total reported US dollar value of Germany's passenger car exports (HS heading 8703) to all destinations in 2021?",
+    "expect": [
+      {
+        "host": "comtradeapi.un.org",
+        "checks": [
+          {
+            "path": "facts.dimensions.reporter_code",
+            "op": "eq",
+            "value": 276
+          },
+          {
+            "path": "facts.dimensions.cmd_code",
+            "op": "eq",
+            "value": "8703"
+          },
+          {
+            "path": "facts.dimensions.partner_code",
+            "op": "eq",
+            "value": 0
+          },
+          {
+            "path": "facts.value",
+            "op": "eq",
+            "value": 140320723649.224
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "field-places-01",
+    "domain": "places",
+    "question": "An online shop asks me for the city and state on a US delivery going to ZIP 99501. Which city and state is that, and what latitude does the postal record show for the code?",
+    "expect": [
+      {
+        "host": "api.zippopotam.us",
+        "checks": [
+          {
+            "path": "identifiers.state_code",
+            "op": "eq",
+            "value": "AK"
+          },
+          {
+            "path": "facts.name",
+            "op": "contains",
+            "value": "Anchorage"
+          },
+          {
+            "path": "facts.latitude",
+            "op": "eq",
+            "value": 61.2116
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "field-places-02",
+    "domain": "places",
+    "question": "A German address ends in 79098, a university city on the edge of the Black Forest. Which city is it, which state code is stored with it, and what longitude is recorded?",
+    "expect": [
+      {
+        "host": "api.zippopotam.us",
+        "checks": [
+          {
+            "path": "identifiers.state_code",
+            "op": "eq",
+            "value": "BW"
+          },
+          {
+            "path": "facts.name",
+            "op": "contains",
+            "value": "Freiburg"
+          },
+          {
+            "path": "facts.longitude",
+            "op": "eq",
+            "value": 7.847
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "field-places-03",
+    "domain": "places",
+    "question": "I have to post a parcel to Sitka in Alaska. Which ZIP code applies to the city, and what latitude and longitude does the postal record give for it?",
+    "expect": [
+      {
+        "host": "api.zippopotam.us",
+        "checks": [
+          {
+            "path": "identifiers.postal_code",
+            "op": "eq",
+            "value": "99835"
+          },
+          {
+            "path": "facts.latitude",
+            "op": "eq",
+            "value": 57.0514
+          },
+          {
+            "path": "facts.longitude",
+            "op": "eq",
+            "value": -135.3166
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "field-places-04",
+    "domain": "places",
+    "question": "Which country and which latitude are recorded for Valparaiso, the Chilean port city that serves as the seat of its region?",
+    "expect": [
+      {
+        "host": "geocoding-api.open-meteo.com",
+        "checks": [
+          {
+            "path": "identifiers.geonames",
+            "op": "eq",
+            "value": "3868626"
+          },
+          {
+            "path": "facts.address",
+            "op": "contains",
+            "value": "Chile"
+          },
+          {
+            "path": "facts.latitude",
+            "op": "eq",
+            "value": -33.036
+          },
+          {
+            "path": "facts.place_type",
+            "op": "eq",
+            "value": "PPLA"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "field-places-05",
+    "domain": "places",
+    "question": "Mackinac Island in Lake Huron is famous for banning cars. Which ZIP code and which US state does the map record show for the island itself?",
+    "expect": [
+      {
+        "host": "photon.komoot.io",
+        "checks": [
+          {
+            "path": "facts.address",
+            "op": "contains",
+            "value": "49757"
+          },
+          {
+            "path": "facts.address",
+            "op": "contains",
+            "value": "Michigan"
+          },
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "Mackinac Island"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "field-places-06",
+    "domain": "places",
+    "question": "Paraty, on Brazil's Costa Verde, is a preserved colonial town. Which state and which postal code are recorded for it?",
+    "expect": [
+      {
+        "host": "photon.komoot.io",
+        "checks": [
+          {
+            "path": "facts.address",
+            "op": "contains",
+            "value": "Rio de Janeiro"
+          },
+          {
+            "path": "facts.address",
+            "op": "contains",
+            "value": "23970-000"
+          },
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "Paraty"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "field-places-07",
+    "domain": "places",
+    "question": "A reverse lookup at -33.8568, 151.2153 lands among the theatres on the Sydney Opera House podium. Which theatre is recorded on the Northern Broadwalk address, and which city and postcode does that record list?",
+    "expect": [
+      {
+        "host": "photon.komoot.io",
+        "checks": [
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "Joan Sutherland"
+          },
+          {
+            "path": "identifiers.osm_id",
+            "op": "eq",
+            "value": "681504479"
+          },
+          {
+            "path": "facts.address",
+            "op": "contains",
+            "value": "Sydney"
+          },
+          {
+            "path": "facts.address",
+            "op": "contains",
+            "value": "2000"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "field-places-08",
+    "domain": "places",
+    "question": "Gullfoss is a well-known two-tier waterfall. Which country does the map record list, and roughly what latitude and longitude are recorded for it?",
+    "expect": [
+      {
+        "host": "photon.komoot.io",
+        "checks": [
+          {
+            "path": "facts.address",
+            "op": "contains",
+            "value": "Ísland"
+          },
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "Gullfoss"
+          },
+          {
+            "path": "facts.latitude",
+            "op": "between",
+            "value": [
+              64.31,
+              64.33
+            ]
+          },
+          {
+            "path": "facts.longitude",
+            "op": "between",
+            "value": [
+              -20.16,
+              -20.11
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "field-places-09",
+    "domain": "places",
+    "question": "Which prefecture is the city of Kanazawa in, and what latitude does the city's map record carry?",
+    "expect": [
+      {
+        "host": "photon.komoot.io",
+        "checks": [
+          {
+            "path": "identifiers.osm_id",
+            "op": "eq",
+            "value": "4800041"
+          },
+          {
+            "path": "facts.address",
+            "op": "contains",
+            "value": "石川県"
+          },
+          {
+            "path": "facts.latitude",
+            "op": "eq",
+            "value": 36.561627
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "field-places-10",
+    "domain": "places",
+    "question": "Which region and which latitude are recorded for Bilbao, Spain's northern industrial port city?",
+    "expect": [
+      {
+        "host": "geocoding-api.open-meteo.com",
+        "checks": [
+          {
+            "path": "identifiers.geonames",
+            "op": "eq",
+            "value": "3128026"
+          },
+          {
+            "path": "facts.address",
+            "op": "contains",
+            "value": "Basque Country"
+          },
+          {
+            "path": "facts.address",
+            "op": "contains",
+            "value": "Spain"
+          },
+          {
+            "path": "facts.latitude",
+            "op": "eq",
+            "value": 43.26271
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "field-transport-01",
+    "domain": "transport",
+    "question": "Were 2019 Honda Accords recalled over their fuel pump? Which US safety campaign number covers that, and which company filed it?",
+    "expect": [
+      {
+        "host": "api.nhtsa.gov",
+        "checks": [
+          {
+            "path": "id",
+            "op": "eq",
+            "value": "nhtsa:recall:20V314000:FUEL SYSTEM, GASOLINE:DELIVERY:FUEL PUMP"
+          },
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "20V314000"
+          },
+          {
+            "path": "facts.organizer",
+            "op": "contains",
+            "value": "Honda"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "field-transport-02",
+    "domain": "transport",
+    "question": "Subaru recalled some 2018 Outbacks over their rear visibility equipment. Which campaign number covers that, and who filed it?",
+    "expect": [
+      {
+        "host": "api.nhtsa.gov",
+        "checks": [
+          {
+            "path": "id",
+            "op": "eq",
+            "value": "nhtsa:recall:18V935000:VISIBILITY:REARVIEW MIRRORS/DEVICES"
+          },
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "18V935000"
+          },
+          {
+            "path": "facts.organizer",
+            "op": "contains",
+            "value": "Subaru"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "field-transport-03",
+    "domain": "transport",
+    "question": "One recall listed for the 2018 Ford F-150 was filed by a parts supplier rather than Ford itself. Which supplier was it, and what is the campaign number?",
+    "expect": [
+      {
+        "host": "api.nhtsa.gov",
+        "checks": [
+          {
+            "path": "id",
+            "op": "eq",
+            "value": "nhtsa:recall:21E027000:SUSPENSION:FRONT:CONTROL ARM:UPPER BALL JOINT"
+          },
+          {
+            "path": "facts.organizer",
+            "op": "contains",
+            "value": "Tenneco"
+          },
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "21E027000"
+          },
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "BALL JOINT"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "field-transport-04",
+    "domain": "transport",
+    "question": "The 2018 Toyota Camry had a recall about losing power brake assist. Which campaign number is it, and on what date does the record say the recall began?",
+    "expect": [
+      {
+        "host": "api.nhtsa.gov",
+        "checks": [
+          {
+            "path": "id",
+            "op": "eq",
+            "value": "nhtsa:recall:18V211000:SERVICE BRAKES, HYDRAULIC:POWER ASSIST:VACUUM"
+          },
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "18V211000"
+          },
+          {
+            "path": "facts.start_at",
+            "op": "contains",
+            "value": "2018-03-04"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "field-transport-05",
+    "domain": "transport",
+    "question": "Which public bike-share network serves Barcelona, and what latitude and longitude are recorded for it?",
+    "expect": [
+      {
+        "host": "api.citybik.es",
+        "checks": [
+          {
+            "path": "id",
+            "op": "eq",
+            "value": "citybikes:network:bicing"
+          },
+          {
+            "path": "facts.address",
+            "op": "contains",
+            "value": "Barcelona"
+          },
+          {
+            "path": "facts.latitude",
+            "op": "eq",
+            "value": 41.3850639
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "field-transport-06",
+    "domain": "transport",
+    "question": "Which bike-share network serves Montreal, and which province and country codes does its record store alongside the city?",
+    "expect": [
+      {
+        "host": "api.citybik.es",
+        "checks": [
+          {
+            "path": "id",
+            "op": "eq",
+            "value": "citybikes:network:bixi-montreal"
+          },
+          {
+            "path": "facts.address",
+            "op": "contains",
+            "value": "Montréal"
+          },
+          {
+            "path": "facts.address",
+            "op": "contains",
+            "value": "QC"
+          },
+          {
+            "path": "facts.longitude",
+            "op": "eq",
+            "value": -73.553928
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "field-transport-07",
+    "domain": "transport",
+    "question": "What is the UIC station code for Interlaken Ost, and what latitude is recorded for it?",
+    "expect": [
+      {
+        "host": "transport.opendata.ch",
+        "checks": [
+          {
+            "path": "id",
+            "op": "eq",
+            "value": "swiss-transport:station:8507492"
+          },
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "Interlaken Ost"
+          },
+          {
+            "path": "facts.latitude",
+            "op": "eq",
+            "value": 46.69112
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "field-transport-08",
+    "domain": "transport",
+    "question": "Which UIC code and longitude are recorded for the Swiss station listed simply as Zermatt, as opposed to its Gornergrat and Schwarzsee stops?",
+    "expect": [
+      {
+        "host": "transport.opendata.ch",
+        "checks": [
+          {
+            "path": "id",
+            "op": "eq",
+            "value": "swiss-transport:station:8501689"
+          },
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Zermatt"
+          },
+          {
+            "path": "facts.longitude",
+            "op": "eq",
+            "value": 7.747835
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "field-transport-09",
+    "domain": "transport",
+    "question": "A used-car advert gives the VIN 1G1JC5444R7252367. Which model year, make and model does it decode to?",
+    "expect": [
+      {
+        "host": "vpic.nhtsa.dot.gov",
+        "checks": [
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "1994"
+          },
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "CHEVROLET"
+          },
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "Cavalier"
+          },
+          {
+            "path": "id",
+            "op": "eq",
+            "value": "nhtsa:vehicle:1G1JC5444R7252367"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "field-transport-10",
+    "domain": "transport",
+    "question": "An imported sedan carries VIN WBA3A5C51DF598210. What make, model and model year does it decode to?",
+    "expect": [
+      {
+        "host": "vpic.nhtsa.dot.gov",
+        "checks": [
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "BMW"
+          },
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "328i"
+          },
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "2013"
+          },
+          {
+            "path": "id",
+            "op": "eq",
+            "value": "nhtsa:vehicle:WBA3A5C51DF598210"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "field-scholarship-01",
+    "domain": "scholarship",
+    "question": "I'm finishing a bibliography entry for Claude Shannon's 1948 paper that set out the mathematical theory of communication. Which journal carried it, and what DOI belongs in the citation?",
+    "expect": [
+      {
+        "host": "api.crossref.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "mathematical theory of communication"
+          },
+          {
+            "path": "identifiers.doi",
+            "op": "eq",
+            "value": "10.1002/j.1538-7305.1948.tb01338.x"
+          },
+          {
+            "path": "facts.venue",
+            "op": "eq",
+            "value": "Bell System Technical Journal"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "field-scholarship-02",
+    "domain": "scholarship",
+    "question": "Turing's paper on computable numbers and the Entscheidungsproblem came out in a London mathematical society's periodical. I need the full journal title and the DOI for a reference list.",
+    "expect": [
+      {
+        "host": "api.crossref.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "On Computable Numbers"
+          },
+          {
+            "path": "identifiers.doi",
+            "op": "eq",
+            "value": "10.1112/plms/s2-42.1.230"
+          },
+          {
+            "path": "facts.venue",
+            "op": "eq",
+            "value": "Proceedings of the London Mathematical Society"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "field-scholarship-03",
+    "domain": "scholarship",
+    "question": "Edgar Codd's case for a relational model of data for large shared data banks was published in an ACM journal in 1970. Which journal was it, and what is the article's DOI?",
+    "expect": [
+      {
+        "host": "api.crossref.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "relational model of data"
+          },
+          {
+            "path": "identifiers.doi",
+            "op": "eq",
+            "value": "10.1145/362384.362685"
+          },
+          {
+            "path": "facts.venue",
+            "op": "eq",
+            "value": "Communications of the ACM"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "field-scholarship-04",
+    "domain": "scholarship",
+    "question": "Einstein's 1905 paper on the electrodynamics of moving bodies is the founding document of special relativity. I need the German title exactly as printed, plus the journal and DOI to cite it.",
+    "expect": [
+      {
+        "host": "api.crossref.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "Elektrodynamik bewegter"
+          },
+          {
+            "path": "identifiers.doi",
+            "op": "eq",
+            "value": "10.1002/andp.19053221004"
+          },
+          {
+            "path": "facts.venue",
+            "op": "eq",
+            "value": "Annalen der Physik"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "field-scholarship-05",
+    "domain": "scholarship",
+    "question": "The 1959 note in which E. W. Dijkstra introduced his shortest-path method appeared in a German numerics journal. What are the journal name and the DOI?",
+    "expect": [
+      {
+        "host": "api.crossref.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "two problems in connexion with graphs"
+          },
+          {
+            "path": "identifiers.doi",
+            "op": "eq",
+            "value": "10.1007/bf01386390"
+          },
+          {
+            "path": "facts.venue",
+            "op": "eq",
+            "value": "Numerische Mathematik"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "field-scholarship-06",
+    "domain": "scholarship",
+    "question": "Mark Granovetter's 1973 article introducing the strength of weak ties is central to my literature review. Which journal published it, and what DOI should I use?",
+    "expect": [
+      {
+        "host": "api.crossref.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "Strength of Weak Ties"
+          },
+          {
+            "path": "identifiers.doi",
+            "op": "eq",
+            "value": "10.1086/225469"
+          },
+          {
+            "path": "facts.venue",
+            "op": "eq",
+            "value": "American Journal of Sociology"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "field-scholarship-07",
+    "domain": "scholarship",
+    "question": "Kenneth Arrow's 1950 paper on the difficulty in the concept of social welfare founded social choice theory. Which economics journal carried it, and what is its DOI?",
+    "expect": [
+      {
+        "host": "api.crossref.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "Difficulty in the Concept of Social Welfare"
+          },
+          {
+            "path": "identifiers.doi",
+            "op": "eq",
+            "value": "10.1086/256963"
+          },
+          {
+            "path": "facts.venue",
+            "op": "eq",
+            "value": "Journal of Political Economy"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "field-scholarship-08",
+    "domain": "scholarship",
+    "question": "I need the DOI and the journal for the 1979 article by Kahneman and Tversky that introduced prospect theory as an analysis of decision under risk.",
+    "expect": [
+      {
+        "host": "api.crossref.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "Prospect Theory"
+          },
+          {
+            "path": "identifiers.doi",
+            "op": "eq",
+            "value": "10.2307/1914185"
+          },
+          {
+            "path": "facts.venue",
+            "op": "eq",
+            "value": "Econometrica"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "field-scholarship-09",
+    "domain": "scholarship",
+    "question": "Joseph Kruskal's 1956 paper on the shortest spanning subtree of a graph and the travelling salesman problem came out in a mathematical society's proceedings. Which society's proceedings, and what DOI?",
+    "expect": [
+      {
+        "host": "api.crossref.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "shortest spanning subtree"
+          },
+          {
+            "path": "identifiers.doi",
+            "op": "eq",
+            "value": "10.1090/s0002-9939-1956-0078686-7"
+          },
+          {
+            "path": "facts.venue",
+            "op": "eq",
+            "value": "Proceedings of the American Mathematical Society"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "field-scholarship-10",
+    "domain": "scholarship",
+    "question": "The 2017 preprint that introduced the Transformer architecture — I need its preprint identifier and the subject classifications it was filed under.",
+    "expect": [
+      {
+        "host": "export.arxiv.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "Attention Is All You Need"
+          },
+          {
+            "path": "identifiers.arxiv",
+            "op": "contains",
+            "value": "1706.03762"
+          },
+          {
+            "path": "facts.labels.0",
+            "op": "eq",
+            "value": "cs.CL"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "field-culture-01",
+    "domain": "culture",
+    "question": "I'm cataloguing Ursula K. Le Guin's novel about an envoy sent to a world whose inhabitants have no fixed sex. What canonical work identifier does it carry, and what year does the record give for its first appearance?",
+    "expect": [
+      {
+        "host": "openlibrary.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "Left Hand of Darkness"
+          },
+          {
+            "path": "identifiers.openlibrary_work",
+            "op": "eq",
+            "value": "OL59800W"
+          },
+          {
+            "path": "facts.published_at",
+            "op": "contains",
+            "value": "1969"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "field-culture-02",
+    "domain": "culture",
+    "question": "There is a book that braids Gödel's incompleteness theorems with Escher's prints and Bach's music. What work identifier does the catalogue assign it, and what first-publication year does the record show?",
+    "expect": [
+      {
+        "host": "openlibrary.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "Escher, Bach"
+          },
+          {
+            "path": "identifiers.openlibrary_work",
+            "op": "eq",
+            "value": "OL716850W"
+          },
+          {
+            "path": "facts.published_at",
+            "op": "contains",
+            "value": "1979"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "field-culture-03",
+    "domain": "culture",
+    "question": "Mary Wollstonecraft's argument for women's rights and education needs a catalogue record in my reading list. What work identifier does it have, and what is the exact title the record uses?",
+    "expect": [
+      {
+        "host": "openlibrary.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "Vindication of Rights of Woman"
+          },
+          {
+            "path": "identifiers.openlibrary_work",
+            "op": "eq",
+            "value": "OL849186W"
+          },
+          {
+            "path": "facts.authors.0",
+            "op": "eq",
+            "value": "Mary Wollstonecraft"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "field-culture-04",
+    "domain": "culture",
+    "question": "The monograph that introduced the idea of paradigm shifts into the history of science — I need the work identifier it carries and the full title as catalogued.",
+    "expect": [
+      {
+        "host": "openlibrary.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "Structure of Scientific Revolutions"
+          },
+          {
+            "path": "identifiers.openlibrary_work",
+            "op": "eq",
+            "value": "OL3259254W"
+          },
+          {
+            "path": "facts.authors.0",
+            "op": "eq",
+            "value": "Thomas S. Kuhn"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "field-culture-05",
+    "domain": "culture",
+    "question": "In the Chicago collection there is a 1930 painting of a farmer and a woman standing before a Gothic window with a pitchfork. What object identifier does the museum use, and how does it credit the painter?",
+    "expect": [
+      {
+        "host": "api.artic.edu",
+        "checks": [
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "American Gothic"
+          },
+          {
+            "path": "identifiers.artic_artwork",
+            "op": "eq",
+            "value": "6565"
+          },
+          {
+            "path": "facts.authors.0",
+            "op": "contains",
+            "value": "Grant Wood"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "field-culture-06",
+    "domain": "culture",
+    "question": "Edward Hopper's painting of a late-night diner seen from the street hangs in Chicago. I need the object identifier and the date the museum records for the work.",
+    "expect": [
+      {
+        "host": "api.artic.edu",
+        "checks": [
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "Nighthawks"
+          },
+          {
+            "path": "identifiers.artic_artwork",
+            "op": "eq",
+            "value": "111628"
+          },
+          {
+            "path": "facts.published_at",
+            "op": "contains",
+            "value": "1942"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "field-culture-07",
+    "domain": "culture",
+    "question": "The huge pointillist scene of Parisians relaxing by the river on a Sunday afternoon, in the Chicago collection — what object identifier does it have, and how is the painter credited?",
+    "expect": [
+      {
+        "host": "api.artic.edu",
+        "checks": [
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "Grande Jatte"
+          },
+          {
+            "path": "identifiers.artic_artwork",
+            "op": "eq",
+            "value": "27992"
+          },
+          {
+            "path": "facts.authors.0",
+            "op": "contains",
+            "value": "Seurat"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "field-culture-08",
+    "domain": "culture",
+    "question": "A rain-slicked Paris boulevard seen from a balcony, with umbrellas and gas lamps, is among the best-known works in the Chicago collection. What object identifier does the museum give it, and who is credited as the painter?",
+    "expect": [
+      {
+        "host": "api.artic.edu",
+        "checks": [
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "Paris Street; Rainy Day"
+          },
+          {
+            "path": "identifiers.artic_artwork",
+            "op": "eq",
+            "value": "20684"
+          },
+          {
+            "path": "facts.authors.0",
+            "op": "contains",
+            "value": "Caillebotte"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "field-culture-09",
+    "domain": "culture",
+    "question": "The Baroque canvas of Saint Andrew being tied to his cross, in the Cleveland collection — I need the accession number and the medium recorded for it.",
+    "expect": [
+      {
+        "host": "openaccess-api.clevelandart.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "Crucifixion of Saint Andrew"
+          },
+          {
+            "path": "identifiers.cleveland_accession",
+            "op": "eq",
+            "value": "1976.2"
+          },
+          {
+            "path": "facts.technique",
+            "op": "eq",
+            "value": "oil on canvas"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "field-culture-10",
+    "domain": "culture",
+    "question": "A wide American landscape showing a wilderness clearing under a glowing dusk sky, painted in 1860 and held in Cleveland. What accession number does it carry, and how is the artist credited?",
+    "expect": [
+      {
+        "host": "openaccess-api.clevelandart.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "Twilight in the Wilderness"
+          },
+          {
+            "path": "identifiers.cleveland_accession",
+            "op": "eq",
+            "value": "1965.233"
+          },
+          {
+            "path": "facts.authors.0",
+            "op": "contains",
+            "value": "Church"
+          },
+          {
+            "path": "facts.published_at",
+            "op": "contains",
+            "value": "1860"
+          }
+        ]
+      }
+    ]
+  }
+]

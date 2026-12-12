@@ -1,0 +1,3266 @@
+[
+  {
+    "id": "scholarship-01",
+    "domain": "scholarship",
+    "question": "Look up the bibliographic record for the DOI 10.1002/j.1538-7305.1948.tb01338.x — the 1948 paper that founded information theory. What is its exact title, in what journal did it appear, and what work id (beginning with W) does the scholarly index assign it?",
+    "expect": [
+      {
+        "host": "api.openalex.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "A Mathematical Theory of Communication"
+          },
+          {
+            "path": "identifiers.openalex",
+            "op": "eq",
+            "value": "W1995875735"
+          },
+          {
+            "path": "facts.venue",
+            "op": "eq",
+            "value": "Bell System Technical Journal"
+          },
+          {
+            "path": "facts.published_at",
+            "op": "contains",
+            "value": "1948"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "scholarship-02",
+    "domain": "scholarship",
+    "question": "John Nash's two-page 1950 note stating the equilibrium concept for non-cooperative games appeared in a major scientific society's proceedings. Search for it: what is the paper's title as indexed, what PMID did it receive, and what DOI does it carry?",
+    "expect": [
+      {
+        "host": "eutils.ncbi.nlm.nih.gov",
+        "checks": [
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "Equilibrium Points in N-Person Games"
+          },
+          {
+            "path": "identifiers.pmid",
+            "op": "eq",
+            "value": "16588946"
+          },
+          {
+            "path": "facts.venue",
+            "op": "eq",
+            "value": "Proc Natl Acad Sci U S A"
+          },
+          {
+            "path": "facts.doi",
+            "op": "eq",
+            "value": "10.1073/pnas.36.1.48"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "scholarship-03",
+    "domain": "scholarship",
+    "question": "The preprint that introduced the transformer architecture carries the DOI 10.48550/arXiv.1706.03762 in a DOI registration agency. What is its registered title, who is the first listed author, and what year does the registration record show?",
+    "expect": [
+      {
+        "host": "api.datacite.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Attention Is All You Need"
+          },
+          {
+            "path": "identifiers.doi",
+            "op": "eq",
+            "value": "10.48550/arxiv.1706.03762"
+          },
+          {
+            "path": "facts.authors.0",
+            "op": "eq",
+            "value": "Vaswani, Ashish"
+          },
+          {
+            "path": "facts.published_at",
+            "op": "contains",
+            "value": "2017"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "scholarship-04",
+    "domain": "scholarship",
+    "question": "Pull up the record for DOI 10.1016/j.physletb.2012.08.020, the announcement of a new particle observed with the ATLAS detector. What is the full article title, which journal published it, and what is the publication date?",
+    "expect": [
+      {
+        "host": "api.crossref.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "Observation of a new particle in the search for the Standard Model Higgs boson with the ATLAS detector at the LHC"
+          },
+          {
+            "path": "identifiers.doi",
+            "op": "eq",
+            "value": "10.1016/j.physletb.2012.08.020"
+          },
+          {
+            "path": "facts.venue",
+            "op": "eq",
+            "value": "Physics Letters B"
+          },
+          {
+            "path": "facts.published_at",
+            "op": "contains",
+            "value": "2012"
+          },
+          {
+            "path": "facts.published_at",
+            "op": "contains",
+            "value": "2012-09"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "scholarship-05",
+    "domain": "scholarship",
+    "question": "The article behind DOI 10.1002/andp.19053221004 is Einstein's original special-relativity paper. Give the exact title in German, the journal name, and the year of publication.",
+    "expect": [
+      {
+        "host": "api.crossref.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Zur Elektrodynamik bewegter Körper"
+          },
+          {
+            "path": "identifiers.doi",
+            "op": "eq",
+            "value": "10.1002/andp.19053221004"
+          },
+          {
+            "path": "facts.venue",
+            "op": "eq",
+            "value": "Annalen der Physik"
+          },
+          {
+            "path": "facts.authors.0",
+            "op": "eq",
+            "value": "A. Einstein"
+          },
+          {
+            "path": "facts.published_at",
+            "op": "contains",
+            "value": "1905"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "scholarship-06",
+    "domain": "scholarship",
+    "question": "Look up the 1997 journal article that introduced long short-term memory, registered under DOI 10.1162/neco.1997.9.8.1735. Who are the two authors, what journal ran it, and what work id does the scholarly index record for it?",
+    "expect": [
+      {
+        "host": "api.openalex.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Long Short-Term Memory"
+          },
+          {
+            "path": "identifiers.openalex",
+            "op": "eq",
+            "value": "W2064675550"
+          },
+          {
+            "path": "facts.authors.0",
+            "op": "eq",
+            "value": "Sepp Hochreiter"
+          },
+          {
+            "path": "facts.authors.1",
+            "op": "eq",
+            "value": "Jürgen Schmidhuber"
+          },
+          {
+            "path": "facts.venue",
+            "op": "eq",
+            "value": "Neural Computation"
+          },
+          {
+            "path": "facts.published_at",
+            "op": "contains",
+            "value": "1997"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "scholarship-07",
+    "domain": "scholarship",
+    "question": "Find the original journal article 'The Strength of Weak Ties' by Mark Granovetter — the sociology journal version, not a book reprint. What is its DOI, which journal published it, and in what month and year did it run?",
+    "expect": [
+      {
+        "host": "api.crossref.org",
+        "checks": [
+          {
+            "path": "identifiers.doi",
+            "op": "eq",
+            "value": "10.1086/225469"
+          },
+          {
+            "path": "facts.venue",
+            "op": "eq",
+            "value": "American Journal of Sociology"
+          },
+          {
+            "path": "facts.published_at",
+            "op": "contains",
+            "value": "1973"
+          },
+          {
+            "path": "facts.authors.0",
+            "op": "eq",
+            "value": "Mark S. Granovetter"
+          },
+          {
+            "path": "facts.published_at",
+            "op": "contains",
+            "value": "1973-05"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "scholarship-08",
+    "domain": "scholarship",
+    "question": "Landis and Koch's 1977 paper in the biometrics society's journal is a citation classic on agreement statistics. Search for it and report its PMID and the exact indexed title.",
+    "expect": [
+      {
+        "host": "eutils.ncbi.nlm.nih.gov",
+        "checks": [
+          {
+            "path": "identifiers.pmid",
+            "op": "eq",
+            "value": "843571"
+          },
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "The measurement of observer agreement for categorical data."
+          },
+          {
+            "path": "facts.venue",
+            "op": "eq",
+            "value": "Biometrics"
+          },
+          {
+            "path": "facts.authors.0",
+            "op": "eq",
+            "value": "Landis JR"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "scholarship-09",
+    "domain": "scholarship",
+    "question": "Locate the paper by Kahneman and Tversky that introduced prospect theory, as it appeared in the econometrics society's journal. Report its DOI and the publication month and year.",
+    "expect": [
+      {
+        "host": "api.crossref.org",
+        "checks": [
+          {
+            "path": "identifiers.doi",
+            "op": "eq",
+            "value": "10.2307/1914185"
+          },
+          {
+            "path": "facts.venue",
+            "op": "eq",
+            "value": "Econometrica"
+          },
+          {
+            "path": "facts.published_at",
+            "op": "contains",
+            "value": "1979"
+          },
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "Prospect Theory"
+          },
+          {
+            "path": "facts.published_at",
+            "op": "contains",
+            "value": "1979-03"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "scholarship-10",
+    "domain": "scholarship",
+    "question": "The essay in the philosophy journal Mind in which Turing proposed his imitation game is catalogued under the DOI 10.1093/mind/LIX.236.433. What is the exact title string as catalogued, who is the recorded author, and what year does the record give?",
+    "expect": [
+      {
+        "host": "api.crossref.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "I.—COMPUTING MACHINERY AND INTELLIGENCE"
+          },
+          {
+            "path": "identifiers.doi",
+            "op": "eq",
+            "value": "10.1093/mind/lix.236.433"
+          },
+          {
+            "path": "facts.authors.0",
+            "op": "eq",
+            "value": "A. M. TURING"
+          },
+          {
+            "path": "facts.venue",
+            "op": "eq",
+            "value": "Mind"
+          },
+          {
+            "path": "facts.published_at",
+            "op": "contains",
+            "value": "1950"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "culture-01",
+    "domain": "culture",
+    "question": "Grant Wood's painting of a farm couple holding a pitchfork is the signature work of a major Chicago art museum. Look it up in the museum's collection records: what is the museum's artwork number for it, and what year is shown for the painting?",
+    "expect": [
+      {
+        "host": "api.artic.edu",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "American Gothic"
+          },
+          {
+            "path": "identifiers.artic_artwork",
+            "op": "eq",
+            "value": "6565"
+          },
+          {
+            "path": "facts.authors.0",
+            "op": "contains",
+            "value": "Grant Wood"
+          },
+          {
+            "path": "facts.published_at",
+            "op": "contains",
+            "value": "1930"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "culture-02",
+    "domain": "culture",
+    "question": "Van Gogh's 1889 canvas of road menders working beneath large plane trees is held by an Ohio art museum. In its open-access catalog, what accession number does the painting carry, and in what medium is it executed?",
+    "expect": [
+      {
+        "host": "openaccess-api.clevelandart.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "Large Plane Trees"
+          },
+          {
+            "path": "identifiers.cleveland_accession",
+            "op": "eq",
+            "value": "1947.209"
+          },
+          {
+            "path": "facts.technique",
+            "op": "eq",
+            "value": "oil on fabric"
+          },
+          {
+            "path": "facts.authors.0",
+            "op": "contains",
+            "value": "Vincent van Gogh"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "culture-03",
+    "domain": "culture",
+    "question": "Search the book catalog for Gabriel García Márquez's 1967 novel Cien años de soledad and report the work identifier (beginning with OL) of the Spanish-language original, plus the author as catalogued.",
+    "expect": [
+      {
+        "host": "openlibrary.org",
+        "checks": [
+          {
+            "path": "identifiers.openlibrary_work",
+            "op": "eq",
+            "value": "OL274505W"
+          },
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Cien años de soledad"
+          },
+          {
+            "path": "facts.authors.0",
+            "op": "eq",
+            "value": "Gabriel García Márquez"
+          },
+          {
+            "path": "facts.published_at",
+            "op": "contains",
+            "value": "1967"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "culture-04",
+    "domain": "culture",
+    "question": "Georges Méliès's 1902 silent short about a lunar voyage survives in a public digital archive of films. Find it and give the archive item identifier and the catalogued title.",
+    "expect": [
+      {
+        "host": "archive.org",
+        "checks": [
+          {
+            "path": "identifiers.internet_archive",
+            "op": "eq",
+            "value": "le-voyage-dans-la-lune-1902-georges-melies"
+          },
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "Le Voyage Dans La Lune"
+          },
+          {
+            "path": "facts.published_at",
+            "op": "contains",
+            "value": "1902"
+          },
+          {
+            "path": "facts.authors.0",
+            "op": "contains",
+            "value": "Méliès"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "culture-05",
+    "domain": "culture",
+    "question": "Edward Hopper's painting Nighthawks, with its late-night diner counter, belongs to a large Chicago museum's collection. What artwork record number does the museum assign the painting, and what year is shown on its record?",
+    "expect": [
+      {
+        "host": "api.artic.edu",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Nighthawks"
+          },
+          {
+            "path": "identifiers.artic_artwork",
+            "op": "eq",
+            "value": "111628"
+          },
+          {
+            "path": "facts.authors.0",
+            "op": "contains",
+            "value": "Edward Hopper"
+          },
+          {
+            "path": "facts.published_at",
+            "op": "contains",
+            "value": "1942"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "culture-06",
+    "domain": "culture",
+    "question": "In an Ohio museum's open-access catalog, the accession number 1958.39 identifies an oil painting by Claude Monet. What is the work's title, and what is its stated medium?",
+    "expect": [
+      {
+        "host": "openaccess-api.clevelandart.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "The Red Kerchief"
+          },
+          {
+            "path": "identifiers.cleveland_accession",
+            "op": "eq",
+            "value": "1958.39"
+          },
+          {
+            "path": "facts.technique",
+            "op": "eq",
+            "value": "oil on fabric"
+          },
+          {
+            "path": "facts.authors.0",
+            "op": "contains",
+            "value": "Claude Monet"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "culture-07",
+    "domain": "culture",
+    "question": "The book-catalog work record with id OL35623W corresponds to a well-known Octavia Butler novel. Look it up: what is the catalogued title, and in what year was it first published?",
+    "expect": [
+      {
+        "host": "openlibrary.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Parable of the Sower"
+          },
+          {
+            "path": "identifiers.openlibrary_work",
+            "op": "eq",
+            "value": "OL35623W"
+          },
+          {
+            "path": "facts.published_at",
+            "op": "contains",
+            "value": "1993"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "culture-08",
+    "domain": "culture",
+    "question": "The archive item with identifier DuckandC1951 is a classic civil-defense film about what schoolchildren should do if an atomic flash appears. Give its catalogued title, its year, and the production company credited.",
+    "expect": [
+      {
+        "host": "archive.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Duck and Cover"
+          },
+          {
+            "path": "identifiers.internet_archive",
+            "op": "eq",
+            "value": "DuckandC1951"
+          },
+          {
+            "path": "facts.published_at",
+            "op": "contains",
+            "value": "1951"
+          },
+          {
+            "path": "facts.authors.0",
+            "op": "eq",
+            "value": "Archer Productions, Inc."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "culture-09",
+    "domain": "culture",
+    "question": "Rachel Carson's 1962 environmental classic about pesticides is catalogued in an open book catalog. Report the work identifier (starting with OL) for the main work record, together with the author as catalogued.",
+    "expect": [
+      {
+        "host": "openlibrary.org",
+        "checks": [
+          {
+            "path": "identifiers.openlibrary_work",
+            "op": "eq",
+            "value": "OL1884862W"
+          },
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "Silent Spring"
+          },
+          {
+            "path": "facts.authors.0",
+            "op": "eq",
+            "value": "Rachel Carson"
+          },
+          {
+            "path": "facts.published_at",
+            "op": "contains",
+            "value": "1962"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "culture-10",
+    "domain": "culture",
+    "question": "Seurat's monumental pointillist canvas A Sunday on La Grande Jatte — 1884 hangs in a Chicago museum. In the museum's collection records, what artwork number identifies the large final painting (not the smaller oil sketch for it), and who is the recorded artist?",
+    "expect": [
+      {
+        "host": "api.artic.edu",
+        "checks": [
+          {
+            "path": "identifiers.artic_artwork",
+            "op": "eq",
+            "value": "27992"
+          },
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "La Grande Jatte"
+          },
+          {
+            "path": "facts.authors.0",
+            "op": "contains",
+            "value": "Georges Seurat"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "companies-01",
+    "domain": "companies",
+    "question": "Which company is the legal entity behind LEI W38RGI023J3WT1HWRP32? Give me its full legal name and its registered headquarters address.",
+    "expect": [
+      {
+        "host": "api.gleif.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Siemens Aktiengesellschaft"
+          },
+          {
+            "path": "identifiers.lei",
+            "op": "eq",
+            "value": "W38RGI023J3WT1HWRP32"
+          },
+          {
+            "path": "facts.headquarters",
+            "op": "contains",
+            "value": "Werner-von-Siemens-Str. 1"
+          },
+          {
+            "path": "facts.jurisdiction",
+            "op": "eq",
+            "value": "DE"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "companies-02",
+    "domain": "companies",
+    "question": "Find the LEI and the registered office street address for BASF SE, the German chemicals company.",
+    "expect": [
+      {
+        "host": "api.gleif.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "BASF SE"
+          },
+          {
+            "path": "identifiers.lei",
+            "op": "eq",
+            "value": "529900PM64WH8AF1E917"
+          },
+          {
+            "path": "facts.headquarters",
+            "op": "contains",
+            "value": "Ludwigshafen"
+          },
+          {
+            "path": "facts.jurisdiction",
+            "op": "eq",
+            "value": "DE"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "companies-03",
+    "domain": "companies",
+    "question": "I need the LEI, the jurisdiction of registration, and the head-office address of Novo Nordisk A/S, the Danish pharmaceutical group.",
+    "expect": [
+      {
+        "host": "api.gleif.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "NOVO NORDISK A/S"
+          },
+          {
+            "path": "identifiers.lei",
+            "op": "eq",
+            "value": "549300DAQ1CVT6CXN342"
+          },
+          {
+            "path": "facts.headquarters",
+            "op": "contains",
+            "value": "Bagsværd"
+          },
+          {
+            "path": "facts.jurisdiction",
+            "op": "eq",
+            "value": "DK"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "companies-04",
+    "domain": "companies",
+    "question": "Which Brazilian company is registered under CNPJ 00000000000191? I want its official business name and the city where its head office is located.",
+    "expect": [
+      {
+        "host": "brasilapi.com.br",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "BANCO DO BRASIL SA"
+          },
+          {
+            "path": "identifiers.cnpj",
+            "op": "eq",
+            "value": "00000000000191"
+          },
+          {
+            "path": "facts.location",
+            "op": "eq",
+            "value": "BRASILIA, DF"
+          },
+          {
+            "path": "facts.legal_form",
+            "op": "eq",
+            "value": "Sociedade de Economia Mista"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "companies-05",
+    "domain": "companies",
+    "question": "Look up CNPJ 33000167000101 in the Brazilian company registry and tell me the registered business name, the line of business, and the city of the headquarters.",
+    "expect": [
+      {
+        "host": "brasilapi.com.br",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "PETROLEO BRASILEIRO S A PETROBRAS"
+          },
+          {
+            "path": "identifiers.cnpj",
+            "op": "eq",
+            "value": "33000167000101"
+          },
+          {
+            "path": "facts.location",
+            "op": "eq",
+            "value": "RIO DE JANEIRO, RJ"
+          },
+          {
+            "path": "facts.industry",
+            "op": "contains",
+            "value": "petróleo"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "companies-06",
+    "domain": "companies",
+    "question": "CNPJ 33592510000154 — what is the legal name of that Brazilian company, what industry does it operate in, and when was it first registered?",
+    "expect": [
+      {
+        "host": "brasilapi.com.br",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "VALE S.A."
+          },
+          {
+            "path": "identifiers.cnpj",
+            "op": "eq",
+            "value": "33592510000154"
+          },
+          {
+            "path": "facts.industry",
+            "op": "contains",
+            "value": "minério"
+          },
+          {
+            "path": "facts.registration_date",
+            "op": "eq",
+            "value": "1969-02-11"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "companies-07",
+    "domain": "companies",
+    "question": "Which French company is registered under SIREN 552032534? Tell me its name and its registered headquarters address.",
+    "expect": [
+      {
+        "host": "recherche-entreprises.api.gouv.fr",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "DANONE"
+          },
+          {
+            "path": "identifiers.siren",
+            "op": "eq",
+            "value": "552032534"
+          },
+          {
+            "path": "facts.headquarters",
+            "op": "contains",
+            "value": "59-61 RUE LA FAYETTE"
+          },
+          {
+            "path": "facts.location",
+            "op": "eq",
+            "value": "75009 PARIS"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "companies-08",
+    "domain": "companies",
+    "question": "In the French business register, what is the SIREN and the registered city of BNP Paribas, the French banking group?",
+    "expect": [
+      {
+        "host": "recherche-entreprises.api.gouv.fr",
+        "checks": [
+          {
+            "path": "identifiers.siren",
+            "op": "eq",
+            "value": "662042449"
+          },
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "BNP PARIBAS"
+          },
+          {
+            "path": "facts.location",
+            "op": "eq",
+            "value": "75009 PARIS"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "companies-09",
+    "domain": "companies",
+    "question": "What is the organisation number and the registered street address of Equinor ASA, the Norwegian energy company?",
+    "expect": [
+      {
+        "host": "data.brreg.no",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "EQUINOR ASA"
+          },
+          {
+            "path": "identifiers.organisation_number",
+            "op": "eq",
+            "value": "923609016"
+          },
+          {
+            "path": "facts.headquarters",
+            "op": "contains",
+            "value": "Forusbeen 50"
+          },
+          {
+            "path": "facts.location",
+            "op": "contains",
+            "value": "STAVANGER"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "companies-10",
+    "domain": "companies",
+    "question": "Which entity is registered in Norway under organisation number 937884117? Give me its name, its head office street, and what kind of institution the register classifies it as.",
+    "expect": [
+      {
+        "host": "data.brreg.no",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "NORGES BANK"
+          },
+          {
+            "path": "identifiers.organisation_number",
+            "op": "eq",
+            "value": "937884117"
+          },
+          {
+            "path": "facts.headquarters",
+            "op": "contains",
+            "value": "Bankplassen 2"
+          },
+          {
+            "path": "facts.industry",
+            "op": "eq",
+            "value": "Sentralbank"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "nonprofits-01",
+    "domain": "nonprofits",
+    "question": "Which U.S. tax-exempt organization is registered under EIN 13-1684331? Give me its name and its headquarters street address.",
+    "expect": [
+      {
+        "host": "projects.propublica.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Ford Foundation"
+          },
+          {
+            "path": "identifiers.ein",
+            "op": "eq",
+            "value": "13-1684331"
+          },
+          {
+            "path": "facts.headquarters",
+            "op": "contains",
+            "value": "320 E 43RD ST"
+          },
+          {
+            "path": "identifiers.ntee",
+            "op": "eq",
+            "value": "T21"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "nonprofits-02",
+    "domain": "nonprofits",
+    "question": "I'm looking up the nonprofit that operates Wikipedia — what is its IRS EIN and in which city is it based?",
+    "expect": [
+      {
+        "host": "projects.propublica.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "Wikimedia"
+          },
+          {
+            "path": "identifiers.ein",
+            "op": "eq",
+            "value": "20-0049703"
+          },
+          {
+            "path": "facts.location",
+            "op": "eq",
+            "value": "San Francisco, CA"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "nonprofits-03",
+    "domain": "nonprofits",
+    "question": "Find the tax-exempt organization with EIN 53-0196605 — what is its name, where is it headquartered, and what year did the IRS first rule on its exempt status?",
+    "expect": [
+      {
+        "host": "projects.propublica.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "American National Red Cross"
+          },
+          {
+            "path": "identifiers.ein",
+            "op": "eq",
+            "value": "53-0196605"
+          },
+          {
+            "path": "facts.headquarters",
+            "op": "contains",
+            "value": "431 18TH ST NW"
+          },
+          {
+            "path": "identifiers.irs_ruling_date",
+            "op": "eq",
+            "value": "1938-12-01"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "nonprofits-04",
+    "domain": "nonprofits",
+    "question": "Which charity is registered in England and Wales with charity number 202918? I want its name and its registered company number.",
+    "expect": [
+      {
+        "host": "findthatcharity.uk",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "OXFAM"
+          },
+          {
+            "path": "identifiers.charity_number",
+            "op": "eq",
+            "value": "202918"
+          },
+          {
+            "path": "identifiers.company_number",
+            "op": "eq",
+            "value": "00612172"
+          },
+          {
+            "path": "facts.legal_form",
+            "op": "eq",
+            "value": "Registered Charity"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "nonprofits-05",
+    "domain": "nonprofits",
+    "question": "Charity number 216401 in England and Wales — which organization is that? Give me its full legal name.",
+    "expect": [
+      {
+        "host": "findthatcharity.uk",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "THE NATIONAL SOCIETY FOR THE PREVENTION OF CRUELTY TO CHILDREN"
+          },
+          {
+            "path": "identifiers.charity_number",
+            "op": "eq",
+            "value": "216401"
+          },
+          {
+            "path": "facts.website",
+            "op": "contains",
+            "value": "nspcc.org.uk"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "nonprofits-06",
+    "domain": "nonprofits",
+    "question": "Which charity is registered under number 1089464 in England and Wales? Give its name and its registered company number.",
+    "expect": [
+      {
+        "host": "findthatcharity.uk",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "CANCER RESEARCH UK"
+          },
+          {
+            "path": "identifiers.charity_number",
+            "op": "eq",
+            "value": "1089464"
+          },
+          {
+            "path": "identifiers.company_number",
+            "op": "eq",
+            "value": "04325234"
+          },
+          {
+            "path": "facts.website",
+            "op": "contains",
+            "value": "cancerresearchuk.org"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "nonprofits-07",
+    "domain": "nonprofits",
+    "question": "What is the ROR ID and the founding year of the Massachusetts Institute of Technology?",
+    "expect": [
+      {
+        "host": "api.ror.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Massachusetts Institute of Technology"
+          },
+          {
+            "path": "identifiers.ror",
+            "op": "eq",
+            "value": "042nb2s44"
+          },
+          {
+            "path": "identifiers.established",
+            "op": "eq",
+            "value": "1861"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "nonprofits-08",
+    "domain": "nonprofits",
+    "question": "Which institution is registered under ROR ID 052gg0110? Give me its name and the year it was established.",
+    "expect": [
+      {
+        "host": "api.ror.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "University of Oxford"
+          },
+          {
+            "path": "identifiers.ror",
+            "op": "eq",
+            "value": "052gg0110"
+          },
+          {
+            "path": "identifiers.established",
+            "op": "eq",
+            "value": "1096"
+          },
+          {
+            "path": "facts.location",
+            "op": "contains",
+            "value": "Oxford, England"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "nonprofits-09",
+    "domain": "nonprofits",
+    "question": "Find the ROR ID, the founding year, and the city of Karolinska Institutet, the medical university in Sweden.",
+    "expect": [
+      {
+        "host": "api.ror.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Karolinska Institutet"
+          },
+          {
+            "path": "identifiers.ror",
+            "op": "eq",
+            "value": "056d84691"
+          },
+          {
+            "path": "identifiers.established",
+            "op": "eq",
+            "value": "1810"
+          },
+          {
+            "path": "facts.location",
+            "op": "contains",
+            "value": "Sweden"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "nonprofits-10",
+    "domain": "nonprofits",
+    "question": "For the Max Planck Society in Germany, what is its ROR identifier and in what year was the society established?",
+    "expect": [
+      {
+        "host": "api.ror.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Max Planck Society"
+          },
+          {
+            "path": "identifiers.ror",
+            "op": "eq",
+            "value": "01hhn8329"
+          },
+          {
+            "path": "identifiers.established",
+            "op": "eq",
+            "value": "1948"
+          },
+          {
+            "path": "facts.location",
+            "op": "contains",
+            "value": "Germany"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "places-01",
+    "domain": "places",
+    "question": "Which city does the US ZIP code 90210 belong to, and in which state is it?",
+    "expect": [
+      {
+        "host": "api.zippopotam.us",
+        "checks": [
+          {
+            "path": "facts.name",
+            "op": "eq",
+            "value": "Beverly Hills"
+          },
+          {
+            "path": "identifiers.state_code",
+            "op": "eq",
+            "value": "CA"
+          },
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "California"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "places-02",
+    "domain": "places",
+    "question": "List the first five ZIP codes that serve Cambridge, Massachusetts, in directory order.",
+    "expect": [
+      {
+        "host": "api.zippopotam.us",
+        "checks": [
+          {
+            "path": "identifiers.postal_code",
+            "op": "eq",
+            "value": "02139"
+          },
+          {
+            "path": "facts.name",
+            "op": "eq",
+            "value": "Cambridge"
+          }
+        ]
+      },
+      {
+        "host": "api.zippopotam.us",
+        "checks": [
+          {
+            "path": "identifiers.postal_code",
+            "op": "eq",
+            "value": "02138"
+          },
+          {
+            "path": "facts.name",
+            "op": "eq",
+            "value": "Cambridge"
+          }
+        ]
+      },
+      {
+        "host": "api.zippopotam.us",
+        "checks": [
+          {
+            "path": "identifiers.postal_code",
+            "op": "eq",
+            "value": "02140"
+          },
+          {
+            "path": "facts.name",
+            "op": "eq",
+            "value": "Cambridge"
+          }
+        ]
+      },
+      {
+        "host": "api.zippopotam.us",
+        "checks": [
+          {
+            "path": "identifiers.postal_code",
+            "op": "eq",
+            "value": "02141"
+          },
+          {
+            "path": "facts.name",
+            "op": "eq",
+            "value": "Cambridge"
+          }
+        ]
+      },
+      {
+        "host": "api.zippopotam.us",
+        "checks": [
+          {
+            "path": "identifiers.postal_code",
+            "op": "eq",
+            "value": "02142"
+          },
+          {
+            "path": "facts.name",
+            "op": "eq",
+            "value": "Cambridge"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "places-03",
+    "domain": "places",
+    "question": "Swiss postal code 8001 — which city does it cover?",
+    "expect": [
+      {
+        "host": "api.zippopotam.us",
+        "checks": [
+          {
+            "path": "facts.name",
+            "op": "eq",
+            "value": "Zürich"
+          },
+          {
+            "path": "identifiers.state_code",
+            "op": "eq",
+            "value": "ZH"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "places-04",
+    "domain": "places",
+    "question": "Look up US ZIP 15213 for me: which city is it in, and what temperature does the weather record show there in Celsius?",
+    "expect": [
+      {
+        "host": "api.zippopotam.us",
+        "checks": [
+          {
+            "path": "facts.name",
+            "op": "eq",
+            "value": "Pittsburgh"
+          },
+          {
+            "path": "identifiers.state_code",
+            "op": "eq",
+            "value": "PA"
+          }
+        ]
+      },
+      {
+        "host": "api.open-meteo.com",
+        "checks": [
+          {
+            "path": "facts.value.temperature_2m",
+            "op": "present"
+          },
+          {
+            "path": "facts.value.temperature_2m",
+            "op": "between",
+            "value": [
+              -40,
+              50
+            ]
+          },
+          {
+            "path": "facts.dimensions.units.temperature_2m",
+            "op": "eq",
+            "value": "°C"
+          },
+          {
+            "path": "facts.dimensions.timezone",
+            "op": "eq",
+            "value": "America/New_York"
+          },
+          {
+            "path": "facts.value.temperature_2m",
+            "op": "near",
+            "value": 5.3,
+            "tolerance": 0.5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "places-05",
+    "domain": "places",
+    "question": "What air temperature in degrees Celsius does the weather record show for the location covered by US ZIP code 98101, and which city is that?",
+    "expect": [
+      {
+        "host": "api.zippopotam.us",
+        "checks": [
+          {
+            "path": "facts.name",
+            "op": "eq",
+            "value": "Seattle"
+          },
+          {
+            "path": "identifiers.state_code",
+            "op": "eq",
+            "value": "WA"
+          }
+        ]
+      },
+      {
+        "host": "api.open-meteo.com",
+        "checks": [
+          {
+            "path": "facts.value.temperature_2m",
+            "op": "present"
+          },
+          {
+            "path": "facts.value.temperature_2m",
+            "op": "between",
+            "value": [
+              -40,
+              50
+            ]
+          },
+          {
+            "path": "facts.dimensions.units.temperature_2m",
+            "op": "eq",
+            "value": "°C"
+          },
+          {
+            "path": "facts.dimensions.timezone",
+            "op": "eq",
+            "value": "America/Los_Angeles"
+          },
+          {
+            "path": "facts.value.temperature_2m",
+            "op": "near",
+            "value": 1.9,
+            "tolerance": 0.5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "places-06",
+    "domain": "places",
+    "question": "What are the latitude and longitude of Heidelberg, Germany?",
+    "expect": [
+      {
+        "host": "geocoding-api.open-meteo.com",
+        "checks": [
+          {
+            "path": "identifiers.geonames",
+            "op": "eq",
+            "value": "2907911"
+          },
+          {
+            "path": "facts.latitude",
+            "op": "near",
+            "value": 49.40768,
+            "tolerance": 0.005
+          },
+          {
+            "path": "facts.longitude",
+            "op": "near",
+            "value": 8.69079,
+            "tolerance": 0.005
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "places-07",
+    "domain": "places",
+    "question": "Give me the geographic coordinates of Kyoto, Japan.",
+    "expect": [
+      {
+        "host": "photon.komoot.io",
+        "checks": [
+          {
+            "path": "identifiers.osm_id",
+            "op": "eq",
+            "value": "357794"
+          },
+          {
+            "path": "facts.latitude",
+            "op": "near",
+            "value": 35.0115754,
+            "tolerance": 0.005
+          },
+          {
+            "path": "facts.longitude",
+            "op": "near",
+            "value": 135.7681441,
+            "tolerance": 0.005
+          },
+          {
+            "path": "facts.place_type",
+            "op": "eq",
+            "value": "city"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "places-08",
+    "domain": "places",
+    "question": "Which city and postal district is the point at 48.8584 north, 2.2945 east in?",
+    "expect": [
+      {
+        "host": "photon.komoot.io",
+        "checks": [
+          {
+            "path": "facts.address",
+            "op": "contains",
+            "value": "75007"
+          },
+          {
+            "path": "facts.address",
+            "op": "contains",
+            "value": "Paris"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "places-09",
+    "domain": "places",
+    "question": "I need the coordinates of Table Mountain, the flat-topped landmark overlooking Cape Town.",
+    "expect": [
+      {
+        "host": "photon.komoot.io",
+        "checks": [
+          {
+            "path": "identifiers.osm_id",
+            "op": "eq",
+            "value": "112264998"
+          },
+          {
+            "path": "facts.latitude",
+            "op": "near",
+            "value": -33.9590635,
+            "tolerance": 0.005
+          },
+          {
+            "path": "facts.longitude",
+            "op": "near",
+            "value": 18.4038716,
+            "tolerance": 0.005
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "places-10",
+    "domain": "places",
+    "question": "What are the coordinates of Reykjavik, the capital of Iceland?",
+    "expect": [
+      {
+        "host": "geocoding-api.open-meteo.com",
+        "checks": [
+          {
+            "path": "identifiers.geonames",
+            "op": "eq",
+            "value": "3413829"
+          },
+          {
+            "path": "facts.latitude",
+            "op": "near",
+            "value": 64.13548,
+            "tolerance": 0.005
+          },
+          {
+            "path": "facts.longitude",
+            "op": "near",
+            "value": -21.89541,
+            "tolerance": 0.005
+          },
+          {
+            "path": "facts.place_type",
+            "op": "eq",
+            "value": "PPLC"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transport-01",
+    "domain": "transport",
+    "question": "Has the 2020 Toyota Corolla been subject to any US vehicle safety recalls? List the campaign numbers and affected components shown in the recall record.",
+    "expect": [
+      {
+        "host": "api.nhtsa.gov",
+        "checks": [
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "20V682000"
+          },
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "fuel pump"
+          },
+          {
+            "path": "facts.organizer",
+            "op": "eq",
+            "value": "Toyota Motor Engineering & Manufacturing"
+          },
+          {
+            "path": "facts.start_at",
+            "op": "eq",
+            "value": "2020-04-11T00:00:00Z"
+          }
+        ]
+      },
+      {
+        "host": "api.nhtsa.gov",
+        "checks": [
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "19V877000"
+          },
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "seat belts"
+          }
+        ]
+      },
+      {
+        "host": "api.nhtsa.gov",
+        "checks": [
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "23V865000"
+          },
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "air bags"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transport-02",
+    "domain": "transport",
+    "question": "Show the first five US safety recalls listed for the 2021 Ford F-150 pickup, with campaign numbers and what each covers.",
+    "expect": [
+      {
+        "host": "api.nhtsa.gov",
+        "checks": [
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "21V986000"
+          },
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "driveshaft"
+          },
+          {
+            "path": "facts.organizer",
+            "op": "eq",
+            "value": "Ford Motor Company"
+          }
+        ]
+      },
+      {
+        "host": "api.nhtsa.gov",
+        "checks": [
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "21V090000"
+          },
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "windshield"
+          }
+        ]
+      },
+      {
+        "host": "api.nhtsa.gov",
+        "checks": [
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "21V805000"
+          },
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "air bags"
+          }
+        ]
+      },
+      {
+        "host": "api.nhtsa.gov",
+        "checks": [
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "21V533000"
+          },
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "brakes"
+          }
+        ]
+      },
+      {
+        "host": "api.nhtsa.gov",
+        "checks": [
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "21V653000"
+          },
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "seat belts"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transport-03",
+    "domain": "transport",
+    "question": "Decode the vehicle identification number 1HGCM82633A004352: what model year, make, and model is it?",
+    "expect": [
+      {
+        "host": "vpic.nhtsa.dot.gov",
+        "checks": [
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "2003"
+          },
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "honda"
+          },
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "accord"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transport-04",
+    "domain": "transport",
+    "question": "What vehicle corresponds to VIN 5YJ3E1EA7JF006493? I need its year, make, and model.",
+    "expect": [
+      {
+        "host": "vpic.nhtsa.dot.gov",
+        "checks": [
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "2018"
+          },
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "tesla"
+          },
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "model 3"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transport-05",
+    "domain": "transport",
+    "question": "What are the latitude and longitude of Zürich HB, the main railway station in Zurich?",
+    "expect": [
+      {
+        "host": "transport.opendata.ch",
+        "checks": [
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "Zürich HB"
+          },
+          {
+            "path": "facts.latitude",
+            "op": "near",
+            "value": 47.378176,
+            "tolerance": 0.002
+          },
+          {
+            "path": "facts.longitude",
+            "op": "near",
+            "value": 8.540212,
+            "tolerance": 0.002
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transport-06",
+    "domain": "transport",
+    "question": "Where is the main railway station of Bern located? I need its coordinates.",
+    "expect": [
+      {
+        "host": "transport.opendata.ch",
+        "checks": [
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "Bern"
+          },
+          {
+            "path": "facts.latitude",
+            "op": "near",
+            "value": 46.948831,
+            "tolerance": 0.002
+          },
+          {
+            "path": "facts.longitude",
+            "op": "near",
+            "value": 7.439129,
+            "tolerance": 0.002
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transport-07",
+    "domain": "transport",
+    "question": "Give me the coordinates of the Basel SBB railway station.",
+    "expect": [
+      {
+        "host": "transport.opendata.ch",
+        "checks": [
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "Basel SBB"
+          },
+          {
+            "path": "facts.latitude",
+            "op": "near",
+            "value": 47.547413,
+            "tolerance": 0.002
+          },
+          {
+            "path": "facts.longitude",
+            "op": "near",
+            "value": 7.58956,
+            "tolerance": 0.002
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transport-08",
+    "domain": "transport",
+    "question": "Which bike-share network serves New York City, and in which state is that network listed?",
+    "expect": [
+      {
+        "host": "api.citybik.es",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Citi Bike"
+          },
+          {
+            "path": "facts.address",
+            "op": "contains",
+            "value": "New York"
+          },
+          {
+            "path": "facts.address",
+            "op": "contains",
+            "value": "New York, NY"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transport-09",
+    "domain": "transport",
+    "question": "Is there a public bike-share system operating in Freiburg, Germany? What is the network called?",
+    "expect": [
+      {
+        "host": "api.citybik.es",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Frelo"
+          },
+          {
+            "path": "facts.address",
+            "op": "contains",
+            "value": "Freiburg"
+          },
+          {
+            "path": "facts.latitude",
+            "op": "near",
+            "value": 47.9958,
+            "tolerance": 0.01
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transport-10",
+    "domain": "transport",
+    "question": "Which five German cities are listed for the Call-A-Bike bike-share system?",
+    "expect": [
+      {
+        "host": "api.citybik.es",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Call-A-Bike"
+          },
+          {
+            "path": "facts.address",
+            "op": "contains",
+            "value": "Berlin"
+          }
+        ]
+      },
+      {
+        "host": "api.citybik.es",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Call-A-Bike"
+          },
+          {
+            "path": "facts.address",
+            "op": "contains",
+            "value": "Darmstadt"
+          }
+        ]
+      },
+      {
+        "host": "api.citybik.es",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Call-A-Bike"
+          },
+          {
+            "path": "facts.address",
+            "op": "contains",
+            "value": "Frankfurt"
+          }
+        ]
+      },
+      {
+        "host": "api.citybik.es",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Call-A-Bike"
+          },
+          {
+            "path": "facts.address",
+            "op": "contains",
+            "value": "Köln"
+          }
+        ]
+      },
+      {
+        "host": "api.citybik.es",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Call-A-Bike"
+          },
+          {
+            "path": "facts.address",
+            "op": "contains",
+            "value": "München"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "packages-01",
+    "domain": "packages",
+    "question": "Python's package index has an entry for the Flask micro web framework. How does that entry's one-line description describe it, and what title does the record carry?",
+    "expect": [
+      {
+        "host": "pypi.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Flask"
+          },
+          {
+            "path": "facts.summary",
+            "op": "contains",
+            "value": "simple framework for building complex web applications"
+          },
+          {
+            "path": "facts.entity_type",
+            "op": "eq",
+            "value": "pypi_package"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "packages-02",
+    "domain": "packages",
+    "question": "Before doing any numeric array work in Python, most scientists install one foundational package first. Which is it, and what one-line description does its index entry carry?",
+    "expect": [
+      {
+        "host": "pypi.org",
+        "checks": [
+          {
+            "path": "id",
+            "op": "eq",
+            "value": "numpy"
+          },
+          {
+            "path": "facts.summary",
+            "op": "contains",
+            "value": "array computing in Python"
+          },
+          {
+            "path": "facts.entity_type",
+            "op": "eq",
+            "value": "pypi_package"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "packages-03",
+    "domain": "packages",
+    "question": "Server-side JavaScript developers overwhelmingly reach for one minimalist, unopinionated web framework. Name it, and give the homepage address its package record lists.",
+    "expect": [
+      {
+        "host": "registry.npmjs.org",
+        "checks": [
+          {
+            "path": "id",
+            "op": "eq",
+            "value": "express"
+          },
+          {
+            "path": "url",
+            "op": "eq",
+            "value": "https://expressjs.com/"
+          },
+          {
+            "path": "facts.summary",
+            "op": "contains",
+            "value": "unopinionated"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "packages-04",
+    "domain": "packages",
+    "question": "Which Node.js utility library got its name by fusing the words 'low' and 'dash' into a single word, and how does its package record describe it in one line?",
+    "expect": [
+      {
+        "host": "registry.npmjs.org",
+        "checks": [
+          {
+            "path": "id",
+            "op": "eq",
+            "value": "lodash"
+          },
+          {
+            "path": "facts.summary",
+            "op": "contains",
+            "value": "modular utilities"
+          },
+          {
+            "path": "url",
+            "op": "eq",
+            "value": "https://www.npmjs.com/package/lodash"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "packages-05",
+    "domain": "packages",
+    "question": "Rust programs that turn structs into JSON and back rely on one serialization crate more than any other. Name it, and give the website address its record lists.",
+    "expect": [
+      {
+        "host": "crates.io",
+        "checks": [
+          {
+            "path": "id",
+            "op": "eq",
+            "value": "serde"
+          },
+          {
+            "path": "url",
+            "op": "eq",
+            "value": "https://serde.rs"
+          },
+          {
+            "path": "facts.summary",
+            "op": "contains",
+            "value": "serialization/deserialization framework"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "packages-06",
+    "domain": "packages",
+    "question": "What one-line description does the Rust crate 'tokio' publish for itself, and what official site address does its record point to?",
+    "expect": [
+      {
+        "host": "crates.io",
+        "checks": [
+          {
+            "path": "facts.summary",
+            "op": "contains",
+            "value": "event-driven, non-blocking I/O platform"
+          },
+          {
+            "path": "url",
+            "op": "eq",
+            "value": "https://tokio.rs"
+          },
+          {
+            "path": "id",
+            "op": "eq",
+            "value": "tokio"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "packages-07",
+    "domain": "packages",
+    "question": "Which Ruby gem bills itself as a full-stack web framework 'optimized for programmer happiness', and what page on the gem catalog does its record link to?",
+    "expect": [
+      {
+        "host": "rubygems.org",
+        "checks": [
+          {
+            "path": "id",
+            "op": "eq",
+            "value": "rails"
+          },
+          {
+            "path": "facts.summary",
+            "op": "contains",
+            "value": "convention over configuration"
+          },
+          {
+            "path": "url",
+            "op": "eq",
+            "value": "https://rubygems.org/gems/rails"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "packages-08",
+    "domain": "packages",
+    "question": "The best-known JSON library for .NET is branded 'Json.NET'. Which package in the .NET package catalog implements it, and how does that catalog entry describe it?",
+    "expect": [
+      {
+        "host": "azuresearch-usnc.nuget.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Newtonsoft.Json"
+          },
+          {
+            "path": "facts.summary",
+            "op": "contains",
+            "value": "popular high-performance JSON framework"
+          },
+          {
+            "path": "url",
+            "op": "eq",
+            "value": "https://www.newtonsoft.com/json"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "packages-09",
+    "domain": "packages",
+    "question": "For application logging, PHP projects most often pull in one particular package. Name it, and give the description and detail page address its catalog record shows.",
+    "expect": [
+      {
+        "host": "packagist.org",
+        "checks": [
+          {
+            "path": "id",
+            "op": "eq",
+            "value": "monolog/monolog"
+          },
+          {
+            "path": "facts.summary",
+            "op": "contains",
+            "value": "files, sockets, inboxes, databases"
+          },
+          {
+            "path": "url",
+            "op": "eq",
+            "value": "https://packagist.org/packages/monolog/monolog"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "packages-10",
+    "domain": "packages",
+    "question": "Java projects that want Google's Gson JSON serialization library declare which artifact coordinate from the central repository of Java build artifacts, and how is the artifact's short name recorded there?",
+    "expect": [
+      {
+        "host": "central.sonatype.com",
+        "checks": [
+          {
+            "path": "id",
+            "op": "eq",
+            "value": "com.google.code.gson:gson"
+          },
+          {
+            "path": "facts.name",
+            "op": "eq",
+            "value": "gson"
+          },
+          {
+            "path": "facts.labels.0",
+            "op": "eq",
+            "value": "com.google.code.gson"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "media-01",
+    "domain": "media",
+    "question": "Which American ensemble sitcom follows a study group of adult students at a quirky fictional two-year college in Colorado, and what entry number does the TV catalog assign that show?",
+    "expect": [
+      {
+        "host": "api.tvmaze.com",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Community"
+          },
+          {
+            "path": "identifiers.tvmaze_id",
+            "op": "eq",
+            "value": "318"
+          },
+          {
+            "path": "facts.summary",
+            "op": "contains",
+            "value": "Greendale Community College"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "media-02",
+    "domain": "media",
+    "question": "Which series follows a young fine-dining chef named Carmy who returns home to run his family's sandwich shop, and what entry number does the TV catalog give it?",
+    "expect": [
+      {
+        "host": "api.tvmaze.com",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "The Bear"
+          },
+          {
+            "path": "identifiers.tvmaze_id",
+            "op": "eq",
+            "value": "54198"
+          },
+          {
+            "path": "facts.summary",
+            "op": "contains",
+            "value": "chosen family"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "media-03",
+    "domain": "media",
+    "question": "The Swedish 1970s pop quartet behind 'Dancing Queen' has an entry in the open music encyclopedia. What permanent artist identifier is registered for it, and how does the entry describe the group in one line?",
+    "expect": [
+      {
+        "host": "musicbrainz.org",
+        "checks": [
+          {
+            "path": "identifiers.mbid",
+            "op": "eq",
+            "value": "d87e52c5-bb8d-4da8-b941-9f4928627dc8"
+          },
+          {
+            "path": "facts.summary",
+            "op": "contains",
+            "value": "Swedish pop group"
+          },
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "ABBA"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "media-04",
+    "domain": "media",
+    "question": "What permanent artist identifier does the open music encyclopedia register for Radiohead, and what is the address of the band's page there?",
+    "expect": [
+      {
+        "host": "musicbrainz.org",
+        "checks": [
+          {
+            "path": "identifiers.mbid",
+            "op": "eq",
+            "value": "a74b1b7f-71a5-4011-9441-d0b5e4122711"
+          },
+          {
+            "path": "url",
+            "op": "contains",
+            "value": "artist/a74b1b7f-71a5-4011-9441-d0b5e4122711"
+          },
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Radiohead"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "media-05",
+    "domain": "media",
+    "question": "In the 2024 Major League Baseball season, which division did the Baltimore Orioles compete in, and what numeric team identifier do the league's records assign them?",
+    "expect": [
+      {
+        "host": "statsapi.mlb.com",
+        "checks": [
+          {
+            "path": "facts.labels.0",
+            "op": "eq",
+            "value": "American League East"
+          },
+          {
+            "path": "identifiers.mlb_team_id",
+            "op": "eq",
+            "value": "110"
+          },
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Baltimore Orioles"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "media-06",
+    "domain": "media",
+    "question": "Which Major League Baseball club calls Wrigley Field its home park, and which division and numeric team identifier do the league's 2024 records list for it?",
+    "expect": [
+      {
+        "host": "statsapi.mlb.com",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Chicago Cubs"
+          },
+          {
+            "path": "facts.labels.0",
+            "op": "eq",
+            "value": "National League Central"
+          },
+          {
+            "path": "identifiers.mlb_team_id",
+            "op": "eq",
+            "value": "112"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "media-07",
+    "domain": "media",
+    "question": "What numeric team identifier do the National Hockey League's records carry for the Vancouver Canucks, and how is that team's record titled?",
+    "expect": [
+      {
+        "host": "api.nhle.com",
+        "checks": [
+          {
+            "path": "identifiers.nhl_team_id",
+            "op": "eq",
+            "value": "23"
+          },
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Vancouver Canucks"
+          },
+          {
+            "path": "facts.entity_type",
+            "op": "eq",
+            "value": "sports_team"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "media-08",
+    "domain": "media",
+    "question": "Which NHL franchise plays its home games in an arena on Causeway Street in Boston, and what numeric team identifier and composite record identifier do the league's records assign it?",
+    "expect": [
+      {
+        "host": "api.nhle.com",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Boston Bruins"
+          },
+          {
+            "path": "identifiers.nhl_team_id",
+            "op": "eq",
+            "value": "6"
+          },
+          {
+            "path": "id",
+            "op": "eq",
+            "value": "nhl:team/6"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "media-09",
+    "domain": "media",
+    "question": "On the final matchday of the 2023-24 Bundesliga season, Bayer 04 Leverkusen hosted the last home fixture of their unbeaten championship campaign. Which club were the visitors, and what match identifier and kickoff timestamp does the fixture record show?",
+    "expect": [
+      {
+        "host": "api.openligadb.de",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Bayer 04 Leverkusen vs FC Augsburg"
+          },
+          {
+            "path": "identifiers.openliga_match_id",
+            "op": "eq",
+            "value": "66930"
+          },
+          {
+            "path": "facts.start_at",
+            "op": "eq",
+            "value": "2024-05-18T13:30:00Z"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "media-10",
+    "domain": "media",
+    "question": "Bayern Munich closed the 2022-23 Bundesliga season away from home on the final matchday. Which club hosted them that day, and what match identifier and kickoff timestamp does the fixture record carry?",
+    "expect": [
+      {
+        "host": "api.openligadb.de",
+        "checks": [
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "1. FC Köln vs FC Bayern München"
+          },
+          {
+            "path": "identifiers.openliga_match_id",
+            "op": "eq",
+            "value": "64166"
+          },
+          {
+            "path": "facts.start_at",
+            "op": "eq",
+            "value": "2023-05-27T13:30:00Z"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "banking-01",
+    "domain": "banking",
+    "question": "Sutton Bank is a community bank headquartered in Attica, Ohio. What US bank certificate number does it operate under?",
+    "expect": [
+      {
+        "host": "api.fdic.gov",
+        "checks": [
+          {
+            "path": "identifiers.fdic_cert",
+            "op": "eq",
+            "value": "5962"
+          },
+          {
+            "path": "facts.headquarters",
+            "op": "contains",
+            "value": "Attica"
+          },
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "Sutton Bank"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "banking-02",
+    "domain": "banking",
+    "question": "Where is Glacier Bank headquartered? Give the city and state.",
+    "expect": [
+      {
+        "host": "api.fdic.gov",
+        "checks": [
+          {
+            "path": "facts.headquarters",
+            "op": "eq",
+            "value": "Kalispell, MT"
+          },
+          {
+            "path": "identifiers.fdic_cert",
+            "op": "eq",
+            "value": "30788"
+          },
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "Glacier Bank"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "banking-03",
+    "domain": "banking",
+    "question": "What certificate number was assigned to Live Oak Banking Company, the bank headquartered in Wilmington, North Carolina?",
+    "expect": [
+      {
+        "host": "api.fdic.gov",
+        "checks": [
+          {
+            "path": "identifiers.fdic_cert",
+            "op": "eq",
+            "value": "58665"
+          },
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "Live Oak"
+          },
+          {
+            "path": "facts.headquarters",
+            "op": "contains",
+            "value": "Wilmington"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "banking-04",
+    "domain": "banking",
+    "question": "In which city is the digital bank Axos Bank headquartered?",
+    "expect": [
+      {
+        "host": "api.fdic.gov",
+        "checks": [
+          {
+            "path": "facts.headquarters",
+            "op": "eq",
+            "value": "San Diego, CA"
+          },
+          {
+            "path": "identifiers.fdic_cert",
+            "op": "eq",
+            "value": "35546"
+          },
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "Axos"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "banking-05",
+    "domain": "banking",
+    "question": "How much did First-Citizens Bank & Trust Company report in total assets, in thousands of dollars, for the quarterly report dated March 31, 2024?",
+    "expect": [
+      {
+        "host": "api.fdic.gov",
+        "checks": [
+          {
+            "path": "facts.metric",
+            "op": "contains",
+            "value": "total_assets"
+          },
+          {
+            "path": "facts.value",
+            "op": "eq",
+            "value": 217724000
+          },
+          {
+            "path": "identifiers.fdic_cert",
+            "op": "eq",
+            "value": "11063"
+          },
+          {
+            "path": "facts.observed_at",
+            "op": "contains",
+            "value": "2024-03-31"
+          },
+          {
+            "path": "facts.unit",
+            "op": "eq",
+            "value": "thousand_usd"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "banking-06",
+    "domain": "banking",
+    "question": "What total deposits did Stock Yards Bank & Trust Company report, in thousands of dollars, for the quarterly report dated June 30, 2024?",
+    "expect": [
+      {
+        "host": "api.fdic.gov",
+        "checks": [
+          {
+            "path": "facts.metric",
+            "op": "contains",
+            "value": "deposits"
+          },
+          {
+            "path": "facts.value",
+            "op": "eq",
+            "value": 6570369
+          },
+          {
+            "path": "identifiers.fdic_cert",
+            "op": "eq",
+            "value": "258"
+          },
+          {
+            "path": "facts.observed_at",
+            "op": "contains",
+            "value": "2024-06-30"
+          },
+          {
+            "path": "facts.unit",
+            "op": "eq",
+            "value": "thousand_usd"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "banking-07",
+    "domain": "banking",
+    "question": "The State Bank of Wynnewood in Oklahoma operates a single branch office. What street address is listed for that branch?",
+    "expect": [
+      {
+        "host": "api.fdic.gov",
+        "checks": [
+          {
+            "path": "facts.address",
+            "op": "contains",
+            "value": "117 S Dean A Mcgee Ave"
+          },
+          {
+            "path": "facts.address",
+            "op": "contains",
+            "value": "Wynnewood"
+          },
+          {
+            "path": "identifiers.fdic_cert",
+            "op": "eq",
+            "value": "4232"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "banking-08",
+    "domain": "banking",
+    "question": "First Internet Bank of Indiana lists a branch in Tempe, Arizona. What is the full street address given for that branch?",
+    "expect": [
+      {
+        "host": "api.fdic.gov",
+        "checks": [
+          {
+            "path": "facts.address",
+            "op": "contains",
+            "value": "51 W 3rd St"
+          },
+          {
+            "path": "facts.address",
+            "op": "contains",
+            "value": "Tempe"
+          },
+          {
+            "path": "identifiers.fdic_cert",
+            "op": "eq",
+            "value": "34607"
+          },
+          {
+            "path": "identifiers.office_id",
+            "op": "eq",
+            "value": "592149"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "banking-09",
+    "domain": "banking",
+    "question": "What Federal Reserve RSSD identifier is registered for Simmons Bank, the Arkansas bank headquartered in Pine Bluff?",
+    "expect": [
+      {
+        "host": "api.fdic.gov",
+        "checks": [
+          {
+            "path": "identifiers.fdic_rssd_id",
+            "op": "eq",
+            "value": "1094828"
+          },
+          {
+            "path": "identifiers.fdic_cert",
+            "op": "eq",
+            "value": "3890"
+          },
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "Simmons Bank"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "banking-10",
+    "domain": "banking",
+    "question": "A listing of Nebraska banks named 'First State Bank' turns up several separately chartered institutions. What is the US bank certificate number of the one headquartered in Loomis, Nebraska?",
+    "expect": [
+      {
+        "host": "api.fdic.gov",
+        "checks": [
+          {
+            "path": "identifiers.fdic_cert",
+            "op": "eq",
+            "value": "16333"
+          },
+          {
+            "path": "facts.headquarters",
+            "op": "contains",
+            "value": "Loomis"
+          },
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "First State Bank"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "economics-01",
+    "domain": "economics",
+    "question": "On January 2, 2024, how many Japanese yen did one U.S. dollar buy at the daily reference rate?",
+    "expect": [
+      {
+        "host": "api.frankfurter.dev",
+        "checks": [
+          {
+            "path": "facts.metric",
+            "op": "contains",
+            "value": "USD/JPY"
+          },
+          {
+            "path": "facts.dimensions.base",
+            "op": "eq",
+            "value": "USD"
+          },
+          {
+            "path": "facts.dimensions.quote",
+            "op": "eq",
+            "value": "JPY"
+          },
+          {
+            "path": "facts.value",
+            "op": "near",
+            "value": 142.1,
+            "tolerance": 0.05
+          },
+          {
+            "path": "facts.observed_at",
+            "op": "contains",
+            "value": "2024-01-02"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "economics-02",
+    "domain": "economics",
+    "question": "How many euros would one U.S. dollar have bought on March 15, 2023?",
+    "expect": [
+      {
+        "host": "api.frankfurter.dev",
+        "checks": [
+          {
+            "path": "facts.metric",
+            "op": "contains",
+            "value": "USD/EUR"
+          },
+          {
+            "path": "facts.dimensions.base",
+            "op": "eq",
+            "value": "USD"
+          },
+          {
+            "path": "facts.dimensions.quote",
+            "op": "eq",
+            "value": "EUR"
+          },
+          {
+            "path": "facts.value",
+            "op": "near",
+            "value": 0.94796,
+            "tolerance": 0.001
+          },
+          {
+            "path": "facts.observed_at",
+            "op": "contains",
+            "value": "2023-03-15"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "economics-03",
+    "domain": "economics",
+    "question": "On October 15, 2021, how many U.S. dollars did one euro cost?",
+    "expect": [
+      {
+        "host": "api.frankfurter.dev",
+        "checks": [
+          {
+            "path": "facts.metric",
+            "op": "contains",
+            "value": "EUR/USD"
+          },
+          {
+            "path": "facts.dimensions.base",
+            "op": "eq",
+            "value": "EUR"
+          },
+          {
+            "path": "facts.dimensions.quote",
+            "op": "eq",
+            "value": "USD"
+          },
+          {
+            "path": "facts.value",
+            "op": "near",
+            "value": 1.1602,
+            "tolerance": 0.001
+          },
+          {
+            "path": "facts.observed_at",
+            "op": "contains",
+            "value": "2021-10-15"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "economics-04",
+    "domain": "economics",
+    "question": "What was the total public debt outstanding of the U.S. federal government, recorded to the penny, for January 2, 2024?",
+    "expect": [
+      {
+        "host": "api.fiscaldata.treasury.gov",
+        "checks": [
+          {
+            "path": "facts.metric",
+            "op": "contains",
+            "value": "total_public_debt"
+          },
+          {
+            "path": "facts.value",
+            "op": "eq",
+            "value": 33990127522066.83
+          },
+          {
+            "path": "facts.observed_at",
+            "op": "contains",
+            "value": "2024-01-02"
+          },
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "2024-01-02"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "economics-05",
+    "domain": "economics",
+    "question": "On September 29, 2023, the final business day of federal fiscal year 2023, what was the recorded total public debt outstanding of the U.S. government?",
+    "expect": [
+      {
+        "host": "api.fiscaldata.treasury.gov",
+        "checks": [
+          {
+            "path": "facts.metric",
+            "op": "contains",
+            "value": "total_public_debt"
+          },
+          {
+            "path": "facts.value",
+            "op": "eq",
+            "value": 33167334044723.16
+          },
+          {
+            "path": "facts.observed_at",
+            "op": "contains",
+            "value": "2023-09-29"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "economics-06",
+    "domain": "economics",
+    "question": "What average interest rate applied to United States Treasury bills for the month of June 2024?",
+    "expect": [
+      {
+        "host": "api.fiscaldata.treasury.gov",
+        "checks": [
+          {
+            "path": "facts.dimensions.security_description",
+            "op": "contains",
+            "value": "Treasury Bills"
+          },
+          {
+            "path": "facts.value",
+            "op": "eq",
+            "value": 5.351
+          },
+          {
+            "path": "facts.observed_at",
+            "op": "contains",
+            "value": "2024-06-30"
+          },
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "Treasury Bills"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "economics-07",
+    "domain": "economics",
+    "question": "What was the seasonally adjusted U.S. unemployment rate for December 2024?",
+    "expect": [
+      {
+        "host": "api.bls.gov",
+        "checks": [
+          {
+            "path": "identifiers.bls_series_id",
+            "op": "eq",
+            "value": "LNS14000000"
+          },
+          {
+            "path": "facts.value",
+            "op": "eq",
+            "value": 4.1
+          },
+          {
+            "path": "facts.dimensions.period_name",
+            "op": "contains",
+            "value": "December"
+          },
+          {
+            "path": "facts.observed_at",
+            "op": "contains",
+            "value": "2024-12-01"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "economics-08",
+    "domain": "economics",
+    "question": "For December 2024, what was the value of the U.S. Consumer Price Index for All Urban Consumers — all items, not seasonally adjusted, 1982-84=100?",
+    "expect": [
+      {
+        "host": "api.bls.gov",
+        "checks": [
+          {
+            "path": "identifiers.bls_series_id",
+            "op": "eq",
+            "value": "CUUR0000SA0"
+          },
+          {
+            "path": "facts.value",
+            "op": "eq",
+            "value": 315.605
+          },
+          {
+            "path": "facts.dimensions.period_name",
+            "op": "contains",
+            "value": "December"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "economics-09",
+    "domain": "economics",
+    "question": "What was Japan's total population in 2020 according to international development indicators?",
+    "expect": [
+      {
+        "host": "api.worldbank.org",
+        "checks": [
+          {
+            "path": "id",
+            "op": "eq",
+            "value": "worldbank:indicator:JP:2020"
+          },
+          {
+            "path": "facts.value",
+            "op": "eq",
+            "value": 126261000
+          },
+          {
+            "path": "facts.dimensions.country",
+            "op": "eq",
+            "value": "JP"
+          },
+          {
+            "path": "facts.observed_at",
+            "op": "contains",
+            "value": "2020-01-01"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "economics-10",
+    "domain": "economics",
+    "question": "In 2023, what was the total value, in U.S. dollars, of United States imports of machinery and mechanical appliances under Harmonized System chapter 84, counted across all partner countries?",
+    "expect": [
+      {
+        "host": "comtradeapi.un.org",
+        "checks": [
+          {
+            "path": "facts.value",
+            "op": "eq",
+            "value": 459195220449
+          },
+          {
+            "path": "facts.dimensions.cmd_code",
+            "op": "eq",
+            "value": "84"
+          },
+          {
+            "path": "facts.dimensions.flow",
+            "op": "eq",
+            "value": "M"
+          },
+          {
+            "path": "facts.dimensions.reporter_code",
+            "op": "eq",
+            "value": 842
+          }
+        ]
+      }
+    ]
+  }
+]

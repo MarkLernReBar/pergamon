@@ -198,7 +198,7 @@ class Client:
         self,
         base_url: str = DEFAULT_BASE_URL,
         *,
-        timeout: float = 60.0,
+        timeout: float = 120.0,
         transport: httpx.BaseTransport | None = None,
         headers: Mapping[str, str] | None = None,
     ) -> None:
@@ -278,7 +278,7 @@ class AsyncClient:
         self,
         base_url: str = DEFAULT_BASE_URL,
         *,
-        timeout: float = 60.0,
+        timeout: float = 120.0,
         transport: httpx.AsyncBaseTransport | None = None,
         headers: Mapping[str, str] | None = None,
     ) -> None:

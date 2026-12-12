@@ -62,6 +62,11 @@ def survey(settings):
     calls = []
 
     def respond(req):
+        if req.url.host == "api.usaspending.gov":
+            assert req.url.path.endswith("spending_by_award/")
+            return httpx.Response(
+                200, json={"results": [], "page_metadata": {"total": 0, "hasNext": False}}
+            )
         assert req.url.host == "data.cityofchicago.org"
         calls.append(req.url)
         query = req.url.params
@@ -160,3 +165,29 @@ def test_require_publisher_origin_before_using_chicago_alias(settings):
         result = api.post("/v1/ask", json={"question": TASK}).json()
         assert result["status"] == "failed" and not urls
         assert "alias" in result["coverage"]["limitations"][0]
+
+
+@pytest.mark.parametrize(("max_calls", "retries"), [(3, 0), (8, 1)])
+def test_city_count_deadline_charges_retry_to_same_budget(survey, monkeypatch, max_calls, retries):
+    api, _, _, requests = survey
+    gateway = api.app.state.gateway
+    execute = gateway.execute_coalesced
+    reads = []
+
+    async def delayed(call, *, request_id):
+        if "count(" in str(call.options.get("select")) and not reads:
+            reads.append(call)
+            raise TimeoutError
+        return await execute(call, request_id=request_id)
+
+    monkeypatch.setattr(gateway, "execute_coalesced", delayed)
+    query = TASK.replace("government", "municipal")
+    report = api.post("/v1/ask", json={"question": query, "max_calls": max_calls}).json()
+    assert len(report["sources"]) == len(reads) + len(requests) <= max_calls
+    assert report["sources"][2]["error"]["code"] == "deadline_exceeded"
+    assert report["coverage"]["exhaustive"] == bool(retries)
+    if retries:
+        assert report["sources"][2]["call"] == report["sources"][3]["call"]
+        assert report["sources"][3]["status"] == "ok"
+        assert report["rows"][0]["fields"]["government_contract"]["source"] == 5
+        assert any("recovered" in s for s in report["coverage"]["limitations"])

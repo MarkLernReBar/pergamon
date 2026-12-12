@@ -52,11 +52,27 @@ class Run:
             return []
         if self.request.fresh or self.request.previous:
             scheduled = [c.model_copy(update={"cache_ttl_seconds": 0}) for c in scheduled]
+        request = RecordsRequest(calls=scheduled, limit=min(size, 20))
         response = await self.service.read(
-            RecordsRequest(calls=scheduled, limit=min(size, 20)),
-            f"{self.request_id}:{len(self.report.sources)}",
-            columns=columns,
+            request, f"{self.request_id}:{len(self.report.sources)}", columns=columns
         )
+        # In a sequential license investigation a lost count or vendor page can
+        # affect the entire cohort. Retry that precise read once, within budget.
+        if len(scheduled) == 1 and self.remaining > 1:
+            first = response.sources[0]
+            if (
+                first.call.provider in {"socrata", "usaspending"}
+                and first.error
+                and first.error.code == "deadline_exceeded"
+                and first.error.retryable
+                and first.error.retry_after_seconds is None
+            ):
+                self.report.sources.append(first)
+                response = await self.service.read(
+                    request, f"{self.request_id}:{len(self.report.sources)}", columns=columns
+                )
+                outcome = "recovered on retry" if not response.sources[0].error else "retry failed"
+                self.note(f"{first.call.provider} {first.call.capability} timed out and {outcome}.")
         result: list[list[Pick]] = []
         for source in response.sources:
             index = len(self.report.sources)

@@ -163,6 +163,15 @@ async function main() {
     assert.equal(refreshed.status, "complete");
     const changes = client.changes(refreshed);
     assert.ok(changes !== null, "refresh returned no changes");
+    const captured = await client.exportCsv(report);
+    const stamp = report.sources[0].provenance.fetched_at;
+    assert.ok(captured.includes(stamp.replace(/Z$/, "+00:00")));
+    assert.ok(captured.includes(report.rows[0].key));
+    assert.ok(captured.includes(urls[0]));
+    assert.notEqual(stamp, refreshed.sources[0].provenance.fetched_at);
+    assert.ok(!captured.includes(refreshed.sources[0].provenance.fetched_at.replace(/Z$/, "+00:00")));
+    await assert.rejects(() => client.exportCsv(preview), PergamonCsvError);
+    pass("exportCsv", "saved time and URL retained after refresh, empty preview refused");
     pass(
       "refresh",
       `added ${changes.added.length}, changed ${changes.changed.length}, removed ${changes.removed.length}, unobserved ${changes.unobserved.length}, unchanged ${changes.unchanged}`,

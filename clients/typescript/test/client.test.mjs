@@ -714,3 +714,146 @@ test("the recipe must agree and repeated record IDs cannot mask a conflicting ci
   doc.recipe.question = "Another question";
   assert.throws(() => parseReport(doc), /inconsistent recipe/);
 });
+
+// A saved report is replayed as-is: the guide's export step must not query
+// anything, and must fail loudly rather than silently re-asking the question.
+const ERROR_BODY = (code, message, details) =>
+  JSON.stringify({
+    success: false,
+    request_id: "req-export",
+    error: { code, message, ...(details === undefined ? {} : { details }) },
+  });
+
+function savedReport() {
+  return parseReport(completeReport());
+}
+
+test("exportCsv posts the saved report and returns the cited CSV", async () => {
+  const body = "row_key,title,research_status\n131684331,Ford Foundation,complete\n";
+  const saved = savedReport();
+  await withServer(
+    () => Promise.resolve({ status: 200, contentType: "text/csv; charset=utf-8", body }),
+    async (server) => {
+      const client = new PergamonClient({ baseUrl: server.url });
+      const exported = await client.exportCsv(saved);
+      assert.equal(server.state.count, 1);
+      assert.equal(server.state.lastPath, "/v1/ask/export");
+      assert.deepEqual(server.state.lastBody, saved);
+      assert.equal(exported, body);
+    },
+  );
+});
+
+test("exportCsv reports a saved report with no rows as a CSV error", async () => {
+  const empty = parseReport(previewReport());
+  await withServer(
+    () =>
+      Promise.resolve({
+        status: 422,
+        contentType: "application/json",
+        body: ERROR_BODY("invalid_options", "No research rows to export."),
+      }),
+    async (server) => {
+      const client = new PergamonClient({ baseUrl: server.url });
+      const error = await client.exportCsv(empty).then(
+        () => assert.fail("expected a CSV error"),
+        (caught) => caught,
+      );
+      assert.ok(error instanceof PergamonCsvError);
+      assert.equal(error.status, "preview");
+      assert.equal(error.report.status, "preview");
+      assert.match(error.message, /CSV export is unavailable/);
+      assert.equal(server.state.lastPath, "/v1/ask/export");
+      assert.equal(server.state.lastBody.status, "preview");
+    },
+  );
+});
+
+test("exportCsv refuses a locally tampered report without a request", async () => {
+  const tampered = savedReport();
+  tampered.rows[0].fields.title.value = "Ford Found.";
+  await withServer(
+    () => Promise.resolve({ status: 200, contentType: "text/csv", body: "row_key\n" }),
+    async (server) => {
+      const client = new PergamonClient({ baseUrl: server.url });
+      await assert.rejects(
+        () => client.exportCsv(tampered),
+        (error) =>
+          error instanceof PergamonInputError && /disagrees with "Ford Foundation"/.test(error.message),
+      );
+      assert.equal(server.state.count, 0);
+    },
+  );
+});
+
+test("exportCsv surfaces the server rejecting a report it cannot trust", async () => {
+  await withServer(
+    () =>
+      Promise.resolve({
+        status: 422,
+        contentType: "application/json",
+        body: ERROR_BODY("invalid_request", "Request validation failed", {
+          errors: [{ location: ["body", "rows"], message: "Missing record or unsupported reference" }],
+        }),
+      }),
+    async (server) => {
+      const client = new PergamonClient({ baseUrl: server.url });
+      const error = await client.exportCsv(savedReport()).then(
+        () => assert.fail("expected an HTTP error"),
+        (caught) => caught,
+      );
+      assert.ok(error instanceof PergamonHttpError);
+      assert.equal(error.status, 422);
+      assert.equal(error.code, "invalid_request");
+      assert.match(error.message, /Missing record or unsupported reference/);
+    },
+  );
+});
+
+test("exportCsv rejects a 2xx answer that is not a cited table", async () => {
+  await withServer(
+    () => Promise.resolve(json(completeReport())),
+    async (server) => {
+      const client = new PergamonClient({ baseUrl: server.url });
+      await assert.rejects(() => client.exportCsv(savedReport()), /Expected text\/csv from \/v1\/ask\/export/);
+    },
+  );
+
+  await withServer(
+    () => Promise.resolve({ status: 200, contentType: "text/csv", body: "  \n" }),
+    async (server) => {
+      const client = new PergamonClient({ baseUrl: server.url });
+      await assert.rejects(() => client.exportCsv(savedReport()), /body was empty/);
+    },
+  );
+});
+
+test("exportCsv keeps the abort and timeout semantics of ask", async () => {
+  await withServer(
+    () => new Promise(() => {}),
+    async (server) => {
+      const client = new PergamonClient({ baseUrl: server.url, timeoutMs: 100 });
+      const error = await client.exportCsv(savedReport()).then(
+        () => assert.fail("expected a timeout"),
+        (caught) => caught,
+      );
+      assert.ok(error instanceof PergamonTimeoutError);
+      assert.equal(error.timeoutMs, 100);
+    },
+  );
+
+  await withServer(
+    () => new Promise(() => {}),
+    async (server) => {
+      const client = new PergamonClient({ baseUrl: server.url });
+      const controller = new AbortController();
+      controller.abort();
+      const error = await client.exportCsv(savedReport(), { signal: controller.signal }).then(
+        () => assert.fail("expected an abort"),
+        (caught) => caught,
+      );
+      assert.equal(error.name, "AbortError");
+      assert.equal(server.state.count, 0);
+    },
+  );
+});

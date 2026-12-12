@@ -1,23 +1,24 @@
 # Pergamon TypeScript client
 
-Typed client for Pergamon's opt-in question workflows: ask a public question,
+Ask a public question from TypeScript,
 inspect the plan before any source is contacted, re-run a saved report and
 compare rows, and export a cited CSV.
 
 The client has no runtime dependencies and uses the standard `fetch` and
 `AbortController` available in Node 18.17+ and modern browsers. It does not
-publish to npm from this repository; install it by path or build it locally.
+publish to npm from this repository. Install it by path or build it locally.
 
 ## Server prerequisite
 
-Question endpoints are opt-in. Start the server with the flag:
+Start the server with question research enabled.
 
 ```sh
 pergamon serve --ask            # http://127.0.0.1:8000
 ```
 
-Without `--ask`, `/v1/ask` and `/v1/ask.csv` do not exist. Browser pages need
-same-origin access or a proxy: the server does not enable CORS by default.
+Without `--ask`, `/v1/ask`, `/v1/ask.csv` and `/v1/ask/export` do not exist.
+Browser pages need same-origin access or a proxy because the server
+leaves CORS disabled by default.
 
 ## Install and build
 
@@ -79,9 +80,34 @@ try {
 } catch (error) {
   if (error instanceof PergamonCsvError) {
     console.log(error.status, error.report?.guidance);
+  } else {
+    throw error;
+  }
+}
+
+// Export the evidence in a report you already read. The report is validated
+// and sent to the server for conversion. Publishers receive no new requests.
+try {
+  const saved = await client.exportCsv(report);
+  console.log(saved);
+} catch (error) {
+  if (error instanceof PergamonCsvError) {
+    console.log(error.status, error.report?.status); // the report had no rows
+  } else {
+    throw error;
   }
 }
 ```
+
+`exportCsv(report)` validates the saved report with `parseReport` and posts
+it to `/v1/ask/export`. The server checks each field against the evidence
+in the supplied JSON. This preserves the original retrieval times.
+For fresh results, use `csv(question)`.
+
+A field that disagrees with its source record raises `PergamonInputError`
+before any request. These checks establish consistency within the report.
+They cannot authenticate a file supplied by someone else. A report with no
+rows raises `PergamonCsvError` with the report and status attached.
 
 `ask` also accepts `previous: report.snapshot` directly and `fresh: true` to
 bypass the result cache. A snapshot is tied to the question, `limit` and
@@ -123,8 +149,8 @@ All errors extend `PergamonError` and carry a stable `code`:
 | `PergamonTimeoutError` | The client's `timeoutMs` elapsed |
 | `PergamonAbortError` | The caller's `AbortSignal` fired without a reason |
 | `PergamonHttpError` | Non-2xx response; carries `status`, server `code`, `requestId`, `retryable`, `retryAfterSeconds`, `details` |
-| `PergamonResponseError` | 2xx body was not JSON or did not match the contract |
-| `PergamonCsvError` | `/v1/ask.csv` answered with JSON; carries `status` and the parsed `report` when available |
+| `PergamonResponseError` | 2xx body was not JSON (or not a cited table) or did not match the contract |
+| `PergamonCsvError` | `/v1/ask.csv` answered with JSON, or `/v1/ask/export` refused a report with no rows; carries `status` and the parsed `report` when available |
 
 ## Verifying against a real server
 

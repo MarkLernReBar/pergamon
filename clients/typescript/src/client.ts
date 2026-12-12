@@ -92,7 +92,7 @@ function firstValidationError(details: JsonValue | undefined): string | undefine
  * Client for Pergamon's opt-in question workflows.
  *
  * The server must be started with `pergamon serve --ask` (or `enable_ask=True`)
- * before `/v1/ask` and `/v1/ask.csv` exist.
+ * before `/v1/ask`, `/v1/ask.csv` and `/v1/ask/export` exist.
  */
 export class PergamonClient {
   readonly baseUrl: string;
@@ -206,9 +206,59 @@ export class PergamonClient {
     );
   }
 
+  /**
+   * Export the evidence captured in a report this client already read.
+   *
+   * The report is validated with {@link parseReport} and posted as-is to
+   * `/v1/ask/export`, which re-renders exactly those saved rows without
+   * contacting a publisher. Use {@link ask} or {@link refresh} for new evidence.
+   *
+   * A report without rows cannot be exported and rejects with
+   * {@link PergamonCsvError}, which carries that report and its status.
+   */
+  async exportCsv(report: Report, options: RefreshOptions = {}): Promise<string> {
+    const saved = this.savedReport(report);
+    const result = await this.exchange("/v1/ask/export", saved, options.signal, CSV_TYPE);
+    if (!this.isSuccess(result.response)) {
+      const error = this.httpError(result.response, result.text);
+      if (!saved.rows.length && error.status === 422 && error.code === "invalid_options") {
+        throw new PergamonCsvError(saved.status, saved);
+      }
+      throw error;
+    }
+    if (result.contentType !== CSV_TYPE) {
+      throw new PergamonResponseError(
+        `Expected ${CSV_TYPE} from /v1/ask/export but received ${result.contentType || "no content type"}`,
+      );
+    }
+    if (result.text.trim().length === 0) {
+      throw new PergamonResponseError(
+        "Expected a cited table from /v1/ask/export but the body was empty",
+      );
+    }
+    return result.text;
+  }
+
   /** The row changes recorded on a refreshed report, or null when there are none. */
   changes(report: Report): Changes | null {
     return report.changes ?? null;
+  }
+
+  /**
+   * Re-validate a report before replaying it, so a locally altered value is
+   * refused instead of being exported as if it had been read from a source.
+   */
+  private savedReport(report: Report): Report {
+    try {
+      return parseReport(report, "report");
+    } catch (error) {
+      if (error instanceof PergamonResponseError) {
+        throw new PergamonInputError(
+          `exportCsv requires a report read by this client: ${error.message}`,
+        );
+      }
+      throw error;
+    }
   }
 
   private buildRequest(
@@ -284,7 +334,7 @@ export class PergamonClient {
 
   private async exchange(
     path: string,
-    body: AskRequest,
+    body: AskRequest | Report,
     signal: AbortSignal | undefined,
     accept: string,
   ): Promise<Exchange> {

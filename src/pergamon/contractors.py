@@ -286,21 +286,39 @@ def _same_legal_name(left: str, right: str) -> bool:
     return re.findall(r"\w+", left.casefold()) == re.findall(r"\w+", right.casefold())
 
 
+def _employer(pick: Pick, site: CareerSite) -> EntityInput:
+    entity = _operator(pick)
+    if site.trade_name:
+        entity.name = _value(pick, "doing_business_as_name")
+    return entity
+
+
+def _direct_match(pick: Pick, site: CareerSite) -> bool:
+    entity = _employer(pick, site)
+    if site.trade_name and not _same_legal_name(entity.name, site.name):
+        return False
+    return compare(entity, _office(site)).status == "match"
+
+
 def _jobs_reserve(ops: list[Operator]) -> int:
     cost = 0
     for op in ops:
         for site in SITES.values():
-            if compare(_operator(op.license), _office(site)).status == "match":
+            if _direct_match(op.license, site):
                 cost += 1
-            elif _same_legal_name(_value(op.license, "legal_name"), site.name):
+            elif not site.trade_name and _same_legal_name(
+                _value(op.license, "legal_name"), site.name
+            ):
                 cost += 2
     return max(1, cost)
 
 
 async def _office_license(run: Run, op: Operator, site: CareerSite, day: date) -> Pick | None:
     """An employer may list a different licensed office of the same City account."""
-    if compare(_operator(op.license), _office(site)).status == "match":
+    if _direct_match(op.license, site):
         return op.license
+    if site.trade_name:
+        return None
     name = _value(op.license, "legal_name")
     if not _same_legal_name(name, site.name):
         return None
@@ -348,7 +366,7 @@ async def _jobs(run: Run, ops: list[Operator], day: date) -> None:
             office = await _office_license(run, op, site, day)
             if not office:
                 continue
-            business = _operator(office)
+            business = _employer(office, site)
             op.row.gaps["hiring"] = "Employer page check did not confirm a listed role."
             before = len(run.report.sources)
             roles = await run.read(call("employer-pages", "jobs.list", employer=key), 20)
@@ -361,7 +379,17 @@ async def _jobs(run: Run, ops: list[Operator], day: date) -> None:
                 if result.status != "match" or not p.record.title or not p.record.url:
                     continue
                 if "hiring" not in op.row.fields:
-                    proof = _fields(p, EMPLOYER + ("application_url",), "employer_")
+                    proof = _fields(p, EMPLOYER + ("application_url", "office_url"), "employer_")
+                    if site.trade_name:
+                        if "employer_office_url" not in proof:
+                            continue
+                        proof["registered_trade_name"] = office.fact("facts.doing_business_as_name")
+                        result = Resolution(
+                            status="match",
+                            reason="Both employer pages identify the registered trading name. "
+                            "The office directory matches the licensed street and ZIP. "
+                            "The listing does not specify the job site.",
+                        )
                     if office is not op.license:
                         proof.update(_fields(office, SITE_FIELDS, "office_"))
                         proof["operator_account"] = op.license.fact("facts.account_number")

@@ -248,3 +248,59 @@ def test_employer_second_site_needs_an_in_term_license_on_the_same_account(setti
         assert row["fields"]["office_account_number"]["value"] == "809"
         assert row["fields"]["hiring"]["value"] == "Bookkeeper"
         assert row["fields"]["address"]["value"] != row["fields"]["office_address"]["value"]
+
+
+@pytest.mark.parametrize("problem", ["misnamed", "branch", "jobs", "street", "zip", None])
+def test_trade_name_links_require_the_registered_name_and_a_published_office(settings, problem):
+    settings.enable_ask = True
+    trade = "Mr. Duct Heating & Air Conditioning"
+    license_row = _license("870", "1", "Mr. Duct Inc", "2037 W BELLE PLAINE AVE 1ST")
+    license_row["doing_business_as_name"] = "Other operator" if problem == "misnamed" else trade
+    license_row["zip_code"] = "60611" if problem == "zip" else "60618"
+    pages = []
+
+    def fetch(request):
+        if request.url.host == "data.cityofchicago.org":
+            if "count(" in request.url.params["$select"]:
+                return httpx.Response(200, json=[{"licenses": "1", "operators": "1"}])
+            return httpx.Response(200, json=[license_row])
+        assert request.url.host == "www.mrductcleaning.com" and request.method == "GET"
+        pages.append(request.url.path)
+        branch = request.url.path == "/service-areas"
+        label = "Another Trading Name" if problem == ("branch" if branch else "jobs") else trade
+        schema = json.dumps({"@type": "BreadcrumbList", "name": f"Locations | {label} | IL"})
+        page = f"<script type=application/ld+json>{schema}</script>"
+        if branch:
+            page += ("2039" if problem == "street" else "2037") + (
+                " W Belle Plaine Ave.<br>Chicago IL 60618"
+            )
+        else:
+            page += (
+                "<h3>Menu</h3>current job openings"
+                "<div id=collapsibles><h3>Installer</h3><div>Details</div></div>"
+                "<h2>Application for employment</h2><h3>References</h3>"
+            )
+        return httpx.Response(200, text=page)
+
+    with TestClient(
+        create_app(settings, http_transport=httpx.MockTransport(fetch), resolve_dns=False)
+    ) as api:
+        report = (
+            api.post(
+                "/v1/ask",
+                json={"question": "Which commercial HVAC contractors in Chicago are hiring?"},
+            )
+            .raise_for_status()
+            .json()
+        )
+    (row,) = report["rows"]
+    if problem:
+        assert "hiring" in row["gaps"] and "hiring" not in row["fields"]
+        assert report["coverage"]["investigations"]["hiring"]["verified"] == 0
+    else:
+        assert pages == ["/contact/employment-opportunities", "/service-areas"]
+        assert row["fields"]["hiring"]["value"] == "Installer"
+        assert row["fields"]["registered_trade_name"]["value"] == trade
+        assert row["fields"]["employer_office_url"]["value"].endswith("/service-areas")
+        assert len(report["sources"][-1]["provenance"]["source_urls"]) == 2
+        assert "hiring_2" not in row["fields"]

@@ -8,7 +8,7 @@ from html.parser import HTMLParser
 from typing import Literal
 from urllib.parse import parse_qs, urljoin, urlsplit
 
-from pydantic import BaseModel, JsonValue
+from pydantic import BaseModel, Field, JsonValue, ValidationError
 
 from pergamon.contracts import AdapterResult, CapabilityDescriptor, ProviderDescriptor
 from pergamon.errors import UpstreamError
@@ -25,6 +25,8 @@ class CareerSite(BaseModel, frozen=True, extra="forbid"):
     postal_code: str
     path: str = "/employment/"
     application_path: str | None = None
+    office_path: str | None = None
+    trade_name: bool = False
 
     @property
     def url(self) -> str:
@@ -48,11 +50,116 @@ SITES = {
         path="/careers",
         application_path="/contact",
     ),
+    "mr-duct": CareerSite(
+        name="Mr. Duct Heating & Air Conditioning",
+        host="www.mrductcleaning.com",
+        city="Chicago",
+        street="2037 W Belle Plaine Ave",
+        postal_code="60618",
+        path="/contact/employment-opportunities",
+        office_path="/service-areas",
+        trade_name=True,
+    ),
 }
 
 
 class CareerOptions(BaseModel, extra="forbid"):
-    employer: Literal["my-guy-hvac", "ds-air-heating"]
+    employer: Literal["my-guy-hvac", "ds-air-heating", "mr-duct"]
+
+
+class _Breadcrumb(BaseModel):
+    kind: Literal["BreadcrumbList"] = Field(alias="@type")
+    name: str
+
+
+class _BranchPage(HTMLParser):
+    """Read published branch metadata and job headings, never application form inputs."""
+
+    def __init__(self, html: str) -> None:
+        super().__init__()
+        self.names: set[str] = set()
+        self.titles: list[str] = []
+        self.visible: list[str] = []
+        self._metadata: list[str] | None = None
+        self._hidden = False
+        self._depth = 0
+        self._heading: list[str] | None = None
+        self.feed(html)
+        self.close()
+        self.text = " ".join(" ".join(self.visible).split()).casefold()
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        attributes = dict(attrs)
+        if tag in {"script", "style"}:
+            self._hidden = True
+            if attributes.get("type") == "application/ld+json":
+                self._metadata = []
+            return
+        if tag == "div" and (self._depth or attributes.get("id") == "collapsibles"):
+            self._depth += 1
+        if tag == "h3" and self._depth == 1:
+            self._heading = []
+
+    def handle_data(self, data: str) -> None:
+        if self._metadata is not None:
+            self._metadata.append(data)
+        if not self._hidden:
+            self.visible.append(data)
+            if self._heading is not None:
+                self._heading.append(data)
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag in {"script", "style"}:
+            self._hidden = False
+            if self._metadata is not None:
+                try:
+                    markup = _Breadcrumb.model_validate_json("".join(self._metadata))
+                except ValidationError:
+                    # Other schema.org blocks cannot identify this employer.
+                    self._metadata = None
+                    return
+                self.names.update(part.strip() for part in markup.name.split("|"))
+                self._metadata = None
+        if tag == "div" and self._depth:
+            self._depth -= 1
+        if tag == "h3" and self._heading is not None:
+            self.titles.append(" ".join("".join(self._heading).split()))
+            self._heading = None
+
+    def openings(self, site: CareerSite, office: _BranchPage, office_url: str) -> list[JobPosting]:
+        address = f"{site.street}. {site.city} IL {site.postal_code}"
+        if site.name not in self.names & office.names or address.casefold() not in office.text:
+            raise UpstreamError("Cannot confirm employer trading name and office on both pages")
+        if (
+            "current job openings" not in self.text
+            or "application for employment" not in self.text
+            or self._depth
+            or not self.titles
+            or not all(self.titles)
+            or len(set(self.titles)) != len(self.titles)
+            or re.search(
+                r"\bno (?:current )?(?:job )?openings\b|\bnot (?:currently )?hiring\b", self.text
+            )
+        ):
+            raise UpstreamError("Cannot verify distinct openings and the employer's application")
+        return [
+            JobPosting(
+                provider="employer-pages",
+                id="employer-pages:"
+                + hashlib.sha256(f"{site.url}\n{title}".encode()).hexdigest()[:24],
+                title=title,
+                url=site.url,
+                organization=site.name,
+                identifiers={"employer_host": site.host},
+                attributes={
+                    "business_city": site.city,
+                    "business_street": site.street,
+                    "business_postal_code": site.postal_code,
+                    "office_url": office_url,
+                },
+            )
+            for title in self.titles
+        ]
 
 
 class _Applications(HTMLParser):
@@ -223,10 +330,21 @@ class CareerPages(SourceAdapter):
         site = SITES[options.employer]
         response = await self.http.get(site.url, allowed_hosts=(site.host,))
         ensure_success(response, provider=self.provider_id)
-        parser = _Applications(site)
-        parser.feed(response.text)
-        parser.close()
-        jobs = parser.openings()
+        sources = [response.source_url()]
+        if site.office_path:
+            offices = await self.http.get(
+                urljoin(site.url, site.office_path), allowed_hosts=(site.host,)
+            )
+            ensure_success(offices, provider=self.provider_id)
+            sources.append(offices.source_url())
+            jobs = _BranchPage(response.text).openings(
+                site, _BranchPage(offices.text), offices.source_url()
+            )
+        else:
+            parser = _Applications(site)
+            parser.feed(response.text)
+            parser.close()
+            jobs = parser.openings()
         items: list[JsonValue] = [
             {"id": job.id, "title": job.title, "url": job.url} for job in jobs
         ]
@@ -241,6 +359,6 @@ class CareerPages(SourceAdapter):
                 ),
             },
             primitives=list[Primitive](jobs),
-            source_urls=[response.source_url()],
+            source_urls=sources,
             attribution=site.name,
         )

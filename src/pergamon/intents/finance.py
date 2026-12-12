@@ -14,6 +14,7 @@ from typing import cast
 
 from pydantic import JsonValue
 
+from pergamon.banks import STATE_CODES, US_STATES, BankQuery, bank_geography
 from pergamon.intents import Route, call
 from pergamon.research import RecordCall
 
@@ -135,19 +136,8 @@ _CURRENCY_ALIASES: tuple[tuple[str, str], ...] = tuple(
 )
 _CURRENCY_SYMBOLS = {"$": "USD", "€": "EUR", "£": "GBP", "¥": "JPY"}
 
-_STATE_TEXT = (
-    "AL=alabama,AK=alaska,AZ=arizona,AR=arkansas,CA=california,CO=colorado,CT=connecticut,"
-    "DE=delaware,FL=florida,GA=georgia,HI=hawaii,ID=idaho,IL=illinois,IN=indiana,IA=iowa,"
-    "KS=kansas,KY=kentucky,LA=louisiana,ME=maine,MD=maryland,MA=massachusetts,MI=michigan,"
-    "MN=minnesota,MS=mississippi,MO=missouri,MT=montana,NE=nebraska,NV=nevada,"
-    "NH=new hampshire,NJ=new jersey,NM=new mexico,NY=new york,NC=north carolina,"
-    "ND=north dakota,OH=ohio,OK=oklahoma,OR=oregon,PA=pennsylvania,RI=rhode island,"
-    "SC=south carolina,SD=south dakota,TN=tennessee,TX=texas,UT=utah,VT=vermont,"
-    "VA=virginia,WA=washington,WV=west virginia,WI=wisconsin,WY=wyoming,"
-    "DC=district of columbia"
-)
-_US_STATES = {name: code for code, name in (part.split("=") for part in _STATE_TEXT.split(","))}
-_STATE_CODES = frozenset(_US_STATES.values())
+_US_STATES = US_STATES
+_STATE_CODES = STATE_CODES
 
 _WB_TEXT = (
     "gdp per capita ppp=NY.GDP.PCAP.PP.CD|gdp per capita=NY.GDP.PCAP.CD|"
@@ -164,7 +154,8 @@ _WB_TEXT = (
     "current account=BN.CAB.XOKA.CD|life expectancy=SP.DYN.LE00.IN|"
     "remittances=BX.TRF.PWKR.CD.DT|unemployment=SL.UEM.TOTL.ZS|literacy=SE.ADT.LITR.ZS|"
     "lending rate=FR.INR.LEND|poverty=SI.POV.DDAY|inflation=FP.CPI.TOTL.ZG|"
-    "gdp=NY.GDP.MKTP.CD|gni=NY.GNP.MKTP.CD|fdi=BX.KLT.DINV.CD.WD"
+    "gdp=NY.GDP.MKTP.CD|gni=NY.GNP.MKTP.CD|fdi=BX.KLT.DINV.CD.WD|"
+    "population=SP.POP.TOTL|total population=SP.POP.TOTL"
 )
 _WB_INDICATORS = tuple(
     sorted((part.split("=") for part in _WB_TEXT.split("|")), key=lambda row: -len(row[0]))
@@ -406,19 +397,6 @@ def _currency_mentions(text: str) -> list[tuple[int, int, str]]:
     return found
 
 
-def _us_state(text: str) -> str | None:
-    lowered = text.lower()
-    if re.search(r"washington,?\s*d\.?c\.?\b", lowered):
-        return "DC"
-    for name, code in _US_STATES.items():
-        if re.search(rf"(?<!\w){re.escape(name)}(?!\w)", lowered):
-            return code
-    if match := re.search(r"\b(?:in|from|across|throughout|near)\s+([A-Z]{2})\b", text):
-        if match[1] in _STATE_CODES:
-            return match[1]
-    return None
-
-
 def _count(text: str) -> int | None:
     words = {
         "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7,
@@ -468,15 +446,15 @@ def _money(text: str) -> bool:
 
 def _bank_name(text: str) -> str | None:
     run = re.compile(
-        r"\b[A-Z][A-Za-z0-9&'’.-]*(?:\s+(?:(?:of|the|and|de|del|la|di|van|von)\s+)?"
-        r"[A-Z][A-Za-z0-9&'’.-]*)*"
+        r"\b[A-Z][A-Za-z0-9'’.-]*(?:(?:\s*&\s*|\s+(?:(?:of|the|and|de|del|la|di|van|von)\s+)?)"
+        r"[A-Z][A-Za-z0-9'’.-]*)*"
     )
     candidates: list[tuple[int, int, str, bool]] = []
     for match in run.finditer(text):
         raw = match[0]
         tokens: list[str] = []
         for token in raw.split():
-            key = token.strip(".,'’").lower()
+            key = token.strip(".,'’\"").lower()
             if key in _NAME_CONNECTORS and tokens:
                 tokens.append(token)
                 continue
@@ -487,7 +465,7 @@ def _bank_name(text: str) -> str | None:
             tokens.append(token)
         if not tokens:
             continue
-        name = re.sub(r"['’]s$", "", " ".join(tokens)).strip(" ,.;:?")
+        name = re.sub(r"['’]s$", "", " ".join(tokens)).strip(" ,.;:?\"'’")
         lowered = name.lower()
         if len(name) < 3 or lowered in _NAME_ALWAYS_DROP:
             continue
@@ -579,6 +557,21 @@ def _report_date(period: _Period) -> tuple[date | None, str | None]:
     return None, "Which quarter-end report date (for example 2024-03-31)?"
 
 
+def _bank_metric(lowered: str) -> str | None:
+    for phrase, metric in (
+        ("net income", "net_income"),
+        ("net loans", "net_loans_and_leases"),
+        ("equity capital", "equity_capital"),
+        ("total assets", "total_assets"),
+        ("assets", "total_assets"),
+        ("total deposits", "deposits"),
+        ("deposits", "deposits"),
+    ):
+        if phrase in lowered:
+            return metric
+    return None
+
+
 def _fdic(question: str) -> Route | None:
     lowered = question.lower()
     if any(noise in lowered for noise in _BANK_NOISE):
@@ -598,8 +591,9 @@ def _fdic(question: str) -> Route | None:
         r"more than|over|above|under|less than|below|at least|at most|between|with", lowered
     ):
         return Route(unsupported="FDIC BankFind search does not filter by asset or deposit size.")
-    name, state, period = _bank_name(question), _us_state(question), _period(question)
-    branches = bool(re.search(r"\bbranches?\b|branch offices?|\bbranch locations?\b", lowered))
+    name, period = _bank_name(question), _period(question)
+    head_city, head_state, branch_city, branch_state = bank_geography(question, name)
+    branches = bool(re.search(r"\bbranch(?:es)?\b", lowered))
     report = bool(
         re.search(
             r"financial report|financials|call report|balance sheet|total assets|"
@@ -624,11 +618,15 @@ def _fdic(question: str) -> Route | None:
                 limit=100,
             )
         if name:
-            return Route(
-                calls=[_fdic_search(name, state, True, 5)],
+            return BankQuery(
+                calls=[_fdic_search(name, head_state, True, 20)],
                 kind="related",
                 subject=name,
                 unique=True,
+                wants="branches",
+                head_state=head_state,
+                branch_city=branch_city,
+                branch_state=branch_state,
                 scope=f"FDIC institution search for {name} (certificate needed for branches)",
             )
         return Route(
@@ -667,11 +665,16 @@ def _fdic(question: str) -> Route | None:
                 report_date=reported.isoformat(),
             )
         if name:
-            return Route(
-                calls=[_fdic_search(name, state, True, 5)],
+            return BankQuery(
+                calls=[_fdic_search(name, head_state, True, 20)],
                 kind="related",
                 subject=name,
                 unique=True,
+                wants="financials",
+                head_city=head_city,
+                head_state=head_state,
+                report_date=reported,
+                metric=_bank_metric(lowered),
                 scope=f"FDIC institution search for {name} on {reported.isoformat()}",
             )
         return Route(clarify="Which bank name or FDIC certificate number?")
@@ -683,25 +686,29 @@ def _fdic(question: str) -> Route | None:
         if status:
             return Route(
                 calls=[
-                    _fdic_search(name, state, True, 5),
-                    _fdic_search(name, state, False, 5),
+                    _fdic_search(name, head_state, True, 5),
+                    _fdic_search(name, head_state, False, 5),
                 ],
                 subject=name,
                 unique=True,
                 scope=f"FDIC active and inactive records for {name}",
             )
-        return Route(
+        return BankQuery(
             calls=[
                 _fdic_search(
                     name,
-                    state,
+                    head_state,
                     True,
-                    10,
+                    20,
                     sort="DESC" if re.search(r"largest|biggest", lowered) else None,
                 )
             ],
             subject=name,
             unique=True,
+            wants="institution",
+            head_city=head_city,
+            head_state=head_state,
+            rssd=bool(re.search(r"\brssd\b|federal reserve (?:identifier|id|number)", lowered)),
             scope=f"FDIC institutions matching {name}",
         )
     stated = _count(question)
@@ -711,7 +718,7 @@ def _fdic(question: str) -> Route | None:
     plural = bool(re.search(r"\bbanks\b|\binstitutions\b|\bwhich banks\b|\blist\b", lowered))
     if (status or hq or branches or report) and not (plural or largest or smallest):
         return Route(clarify="Which bank name or FDIC certificate number?")
-    if state:
+    if head_state:
         limit = stated or (
             1 if (largest or smallest) and singular else (10 if largest or smallest else 20)
         )
@@ -719,14 +726,14 @@ def _fdic(question: str) -> Route | None:
             calls=[
                 _fdic_search(
                     None,
-                    state,
+                    head_state,
                     True,
                     limit,
                     sort="ASC" if smallest else ("DESC" if largest else None),
                 )
             ],
             limit=stated or (1 if (largest or smallest) and singular else None),
-            scope=f"FDIC institutions in {state}",
+            scope=f"FDIC institutions in {head_state}",
         )
     if largest or smallest or re.search(r"\btop\b|\bmost\b|\bhighest\b", lowered):
         limit = stated or (1 if singular else 10)
@@ -1155,6 +1162,13 @@ def _comtrade(question: str) -> Route | None:
     if not (explicit or flows):
         return None
     mentions = _country_mentions(question)
+    seen: set[str] = set()
+    unique: list[tuple[int, int, str]] = []
+    for hit in mentions:
+        if hit[2] not in seen:
+            seen.add(hit[2])
+            unique.append(hit)
+    mentions = unique
     directional = bool(
         re.search(r"\b(imports?|imported|importing|exports?|exported|exporting)\b", lowered)
     )
@@ -1284,6 +1298,15 @@ def _fx(question: str) -> Route | None:
             return None
         first = mentions[0]
         second = next((hit for hit in mentions[1:] if hit[2] != first[2]), None)
+        quoted = based = None
+        if (how_many := re.search(r"\bhow many\b", lowered)) and (
+            one := re.search(r"\bone\b", lowered)
+        ):
+            quoted = next(
+                (hit for hit in mentions if how_many.end() <= hit[0] and hit[1] <= one.start()),
+                None,
+            )
+            based = next((hit for hit in mentions if hit[0] >= one.end()), None)
         amount_first = bool(
             re.search(
                 r"\d[\d,]*(?:\.\d+)?\s*[$€£¥]?\s*$",
@@ -1292,7 +1315,9 @@ def _fx(question: str) -> Route | None:
         )
         if question[first[0] : first[1]] in _CURRENCY_SYMBOLS:
             amount_first = bool(re.match(r"\s*\d", question[first[1] : first[1] + 16]))
-        if second is not None:
+        if quoted is not None and based is not None and quoted[2] != based[2]:
+            base, quote = based[2], quoted[2]
+        elif second is not None:
             amount_second = bool(
                 re.search(
                     r"\d[\d,]*(?:\.\d+)?\s*[$€£¥]?\s*$",

@@ -5,6 +5,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from pergamon.app import create_app
+from pergamon.banks import BankQuery
 from pergamon.config import Settings
 from pergamon.intents import Route
 from pergamon.intents.finance import interpret
@@ -399,3 +400,107 @@ def test_asset_threshold_is_not_silently_dropped():
     route = interpret("Banks in Texas with $10B in assets")
     assert route is not None and route.unsupported
     assert not route.calls
+
+
+def test_a_named_bank_is_bound_to_one_institution():
+    route = interpret(
+        "Sutton Bank is a community bank headquartered in Attica, Ohio. "
+        "What US bank certificate number does it operate under?"
+    )
+    assert isinstance(route, BankQuery)
+    assert route.subject == "Sutton Bank" and route.unique
+    assert route.head_city == "Attica" and route.head_state == "OH"
+    assert one(route, "institutions.search")["state"] == "OH"
+
+
+def test_a_full_legal_name_is_not_truncated_at_bank():
+    route = interpret(
+        "How much did First-Citizens Bank & Trust Company report in total assets, "
+        "in thousands of dollars, for the quarterly report dated March 31, 2024?"
+    )
+    assert isinstance(route, BankQuery)
+    assert route.subject == "First-Citizens Bank & Trust Company"
+    assert route.wants == "financials" and route.metric == "total_assets"
+    assert route.report_date == date(2024, 3, 31)
+
+
+def test_a_branch_state_is_not_used_to_filter_the_head_office():
+    route = interpret(
+        "First Internet Bank of Indiana lists a branch in Tempe, Arizona. "
+        "What is the full street address given for that branch?"
+    )
+    assert isinstance(route, BankQuery) and route.wants == "branches"
+    assert route.head_state is None
+    assert route.branch_city == "Tempe" and route.branch_state == "AZ"
+    assert "state" not in one(route, "institutions.search")
+
+
+def test_a_bank_named_in_quotes_keeps_its_clean_name():
+    route = interpret(
+        "A listing of Nebraska banks named 'First State Bank' turns up several "
+        "separately chartered institutions. What is the US bank certificate number "
+        "of the one headquartered in Loomis, Nebraska?"
+    )
+    assert isinstance(route, BankQuery)
+    assert route.subject == "First State Bank"
+    assert route.head_city == "Loomis" and route.head_state == "NE"
+
+
+def test_rssd_questions_select_the_registered_identifier():
+    route = interpret(
+        "What Federal Reserve RSSD identifier is registered for Simmons Bank, "
+        "the Arkansas bank headquartered in Pine Bluff?"
+    )
+    assert isinstance(route, BankQuery) and route.rssd
+    assert route.head_city == "Pine Bluff" and route.head_state == "AR"
+
+
+def test_a_single_office_question_uses_its_head_office_state():
+    route = interpret(
+        "The State Bank of Wynnewood in Oklahoma operates a single branch office. "
+        "What street address is listed for that branch?"
+    )
+    assert isinstance(route, BankQuery) and route.wants == "branches"
+    assert route.head_state == "OK" and route.branch_city is None
+
+
+@pytest.mark.parametrize(
+    "question,base,quote",
+    [
+        (
+            "On January 2, 2024, how many Japanese yen did one U.S. dollar buy "
+            "at the daily reference rate?",
+            "USD",
+            "JPY",
+        ),
+        ("How many euros would one U.S. dollar have bought on March 15, 2023?", "USD", "EUR"),
+        ("On October 15, 2021, how many U.S. dollars did one euro cost?", "EUR", "USD"),
+    ],
+)
+def test_a_rate_asked_from_the_reference_currency_sets_the_base(question, base, quote):
+    options = one(interpret(question), "rates.range")
+    assert options["base"] == base and options["symbols"] == [quote]
+
+
+def test_population_uses_the_development_indicator_series():
+    options = one(
+        interpret(
+            "What was Japan's total population in 2020 according to international "
+            "development indicators?"
+        ),
+        "indicators.series",
+    )
+    assert options == {"country": "JP", "indicator": "SP.POP.TOTL", "per_page": 100}
+
+
+def test_a_repeated_country_alias_does_not_become_a_partner():
+    options = one(
+        interpret(
+            "In 2023, what was the total value, in U.S. dollars, of United States imports "
+            "of machinery and mechanical appliances under Harmonized System chapter 84, "
+            "counted across all partner countries?"
+        ),
+        "trade.preview",
+    )
+    assert options["reporter_code"] == 842 and options["partner_code"] == 0
+    assert options["cmd_code"] == "84"

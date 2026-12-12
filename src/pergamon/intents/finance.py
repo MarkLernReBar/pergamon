@@ -435,7 +435,9 @@ def _country_codes(text: str) -> list[str]:
     return codes
 
 
-_MONEY_WORD = re.compile(r"\s*(?:dollars?|currency|cents?|denominated)\b", re.I)
+_MONEY_WORD = re.compile(
+    r"\s*(?:-?\s*(?:dollars?|bucks?|cents?|currency|denominated)\b|\$)", re.I
+)
 
 
 def _country_participants(text: str) -> list[tuple[int, int, str]]:
@@ -1415,6 +1417,78 @@ def _comtrade(question: str) -> Route | None:
 _FX_CUE = re.compile(
     r"\b(exchange|converted?|conversion|forex|worth|against)\b|rate of exchange", re.I
 )
+# The currency whose quantity the question asks for is the quote; the currency
+# being converted is the base.  "How many euros did a US dollar buy?" prices the
+# dollar in euros, so the dollar is the base wherever the words sit, and the same
+# reading serves the inverse question.  Direction comes from the sentence, never
+# from which unit looks bigger or more familiar.
+_HOW_MANY = re.compile(r"\bhow\s+(?:many|much)\b", re.I)
+_SLOT_END = re.compile(
+    r"\b(?:did|do|does|is|are|was|were|would|will|can|could|should|shall|may|might|"
+    r"has|have|had|buys?|bought|costs?|fetches?|gets?|got|brings?|brought|"
+    r"purchases?|purchased|equals?|equalled|equaled|converts?|converted)\b",
+    re.I,
+)
+# "dollars per euro" names the quote first and the base after "per".
+_PER_PAIR = re.compile(
+    r"[\s,]*(?:(?:one|a|an|the|single|1)\s+)?per\s+(?:(?:one|a|an|the|single|1)\s+)?",
+    re.I,
+)
+# Neither currency is described as the one converted, so the order is not a meaning.
+_SYMMETRIC = re.compile(
+    r"\bbetween\b[^?.;]{0,80}?\band\b|\b(?:vs\.?|versus)\b|"
+    r"\bcompared\s+(?:to|with)\b",
+    re.I,
+)
+_AMOUNT_BEFORE = re.compile(r"\d[\d,]*(?:\.\d+)?\s*[$€£¥]?\s*$")
+
+
+def _amount_before(question: str, hit: tuple[int, int, str]) -> bool:
+    """True when a stated amount sits immediately before this currency."""
+    if _AMOUNT_BEFORE.search(question[max(0, hit[0] - 16) : hit[0]]):
+        return True
+    if question[hit[0] : hit[1]] in _CURRENCY_SYMBOLS:
+        return bool(re.match(r"\s*\d", question[hit[1] : hit[1] + 16]))
+    return False
+
+
+def _requested_quote(
+    question: str, mentions: list[tuple[int, int, str]]
+) -> tuple[tuple[int, int, str] | None, re.Match[str] | None]:
+    """The currency named in "how many/much ...": the one whose quantity is asked."""
+    asked = _HOW_MANY.search(question)
+    if asked is None:
+        return None, None
+    end = len(question)
+    if stop := _SLOT_END.search(question, asked.end()):
+        end = stop.start()
+    for hit in mentions:
+        if asked.end() <= hit[0] and hit[1] <= end:
+            return hit, asked
+    return None, asked
+
+
+def _per_pair(question: str, mentions: list[tuple[int, int, str]]) -> tuple[str, str] | None:
+    """A stated "X per Y" names the quote first and the base after "per"."""
+    for left, right in zip(mentions, mentions[1:], strict=False):
+        if left[2] != right[2] and _PER_PAIR.fullmatch(question[left[1] : right[0]]):
+            return right[2], left[2]
+    return None
+
+
+def _converted_base(
+    mentions: list[tuple[int, int, str]],
+    quote: tuple[int, int, str],
+    asked: re.Match[str],
+) -> tuple[int, int, str] | None:
+    """The other currency, preferring the one named after the asked-about one."""
+    others = [hit for hit in mentions if hit[2] != quote[2]]
+    after = [hit for hit in others if hit[0] >= quote[1]]
+    before = [hit for hit in others if hit[1] <= asked.start()]
+    pool = after or before or others
+    return pool[0] if pool else None
+
+
 # A question can ask for one dated value at the end of a longer period.
 _POINT_IN_TIME = re.compile(
     r"(?:\bclose|\bend)\s+of\b|\bat\s+the\s+(?:close|end)\b|\bas\s+of\b|"
@@ -1440,40 +1514,49 @@ def _fx(question: str) -> Route | None:
             return None
         if len(mentions) < 2 and not _FX_CUE.search(lowered):
             return None
+        # "What were those exports worth, in US dollars?" reports a trade value
+        # recorded in dollars; it is not a request for the dollar's own rate.
+        if (
+            len({hit[2] for hit in mentions}) == 1
+            and _trade_flows(lowered)
+            and _country_participants(question)
+            and not re.search(r"exchange rate|currency conversion|forex", lowered)
+        ):
+            return None
         first = mentions[0]
         second = next((hit for hit in mentions[1:] if hit[2] != first[2]), None)
-        quoted = based = None
-        if (how_many := re.search(r"\bhow many\b", lowered)) and (
-            one := re.search(r"\bone\b", lowered)
-        ):
-            quoted = next(
-                (hit for hit in mentions if how_many.end() <= hit[0] and hit[1] <= one.start()),
-                None,
-            )
-            based = next((hit for hit in mentions if hit[0] >= one.end()), None)
-        amount_first = bool(
-            re.search(
-                r"\d[\d,]*(?:\.\d+)?\s*[$€£¥]?\s*$",
-                question[max(0, first[0] - 16) : first[0]],
-            )
+        requested, asked = _requested_quote(question, mentions)
+        converted = (
+            _converted_base(mentions, requested, asked)
+            if requested is not None and asked is not None
+            else None
         )
-        if question[first[0] : first[1]] in _CURRENCY_SYMBOLS:
-            amount_first = bool(re.match(r"\s*\d", question[first[1] : first[1] + 16]))
-        if quoted is not None and based is not None and quoted[2] != based[2]:
-            base, quote = based[2], quoted[2]
+        per = _per_pair(question, mentions)
+        if per is not None:
+            base, quote = per
+        elif requested is not None and converted is not None:
+            base, quote = converted[2], requested[2]
         elif second is not None:
-            amount_second = bool(
-                re.search(
-                    r"\d[\d,]*(?:\.\d+)?\s*[$€£¥]?\s*$",
-                    question[max(0, second[0] - 16) : second[0]],
-                )
-            )
-            if amount_second and not amount_first:
+            amount_first = _amount_before(question, first)
+            if _amount_before(question, second) and not amount_first:
                 base, quote = second[2], first[2]
             else:
                 base, quote = first[2], second[2]
         else:
             base = first[2]
+        if (
+            quote is not None
+            and second is not None
+            and per is None
+            and converted is None
+            and not _amount_before(question, first)
+            and not _amount_before(question, second)
+            and _SYMMETRIC.search(question)
+        ):
+            return Route(
+                clarify=f"Which direction: how many {quote} per {base}, "
+                f"or how many {base} per {quote}?"
+            )
     if base is None:
         return None
     period = _period(question)

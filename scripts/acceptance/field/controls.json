@@ -1,0 +1,202 @@
+[
+  {
+    "id": "control-01",
+    "question": "Is the business license for Harbor Point Auto Repair currently active?",
+    "status": "clarify"
+  },
+  {
+    "id": "control-02",
+    "question": "List the registered officers of Northgate Fabrication Works.",
+    "status": "clarify"
+  },
+  {
+    "id": "control-03",
+    "question": "How many federal awards did Cedarline Analytics receive last fiscal year, and what were the amounts?",
+    "status": "clarify"
+  },
+  {
+    "id": "control-04",
+    "question": "Convert the 480,000 contract value to US dollars and give me the equivalent.",
+    "status": "clarify"
+  },
+  {
+    "id": "control-05",
+    "question": "Confirm which bank holds account 4402-8891 so I can reconcile the payment.",
+    "status": "clarify"
+  },
+  {
+    "id": "control-06",
+    "question": "Tell me which edition of the building code applies to permit 24-1187.",
+    "status": "clarify"
+  },
+  {
+    "id": "control-07",
+    "question": "Compare the median home sale price in Riverside County last year with the year before.",
+    "status": "clarify"
+  },
+  {
+    "id": "control-08",
+    "question": "How many employees does Brightwell Logistics report?",
+    "status": "clarify"
+  },
+  {
+    "id": "control-09",
+    "question": "Pull the registration number for Meridian Grain Trading.",
+    "status": "clarify"
+  },
+  {
+    "id": "control-10",
+    "question": "Is Alder Creek Winery's license still valid for the 2024 season?",
+    "status": "clarify"
+  },
+  {
+    "id": "control-11",
+    "question": "Total the EU procurement notices awarded to Deltacore Systems.",
+    "status": "clarify"
+  },
+  {
+    "id": "control-12",
+    "question": "Get Halloway Industrial's filings for the last three years.",
+    "status": "clarify"
+  },
+  {
+    "id": "control-13",
+    "question": "Is Kestrel Foods Ltd an active charity, and what did its latest return report?",
+    "status": "clarify"
+  },
+  {
+    "id": "control-14",
+    "question": "Summarize the most recent court opinion involving Pinehurst Equipment.",
+    "status": "clarify"
+  },
+  {
+    "id": "control-15",
+    "question": "What was Lakeview's population at the last census?",
+    "status": "clarify"
+  },
+  {
+    "id": "control-16",
+    "question": "Confirm the VAT status for Brenner Handels GmbH.",
+    "status": "clarify"
+  },
+  {
+    "id": "control-17",
+    "question": "Confirm the licensed address for Copperfield Bicycle Repair.",
+    "status": "clarify"
+  },
+  {
+    "id": "control-18",
+    "question": "Report the 2023 emissions for Northvale Cement.",
+    "status": "clarify"
+  },
+  {
+    "id": "control-19",
+    "question": "Give me the address of record for Sabine Instruments.",
+    "status": "clarify"
+  },
+  {
+    "id": "control-20",
+    "question": "How much did the city pay Vantage Roadworks last year?",
+    "status": "clarify"
+  },
+  {
+    "id": "control-21",
+    "question": "Confirm that a named applicant worked at Halbrook Manufacturing as a shift supervisor from 2016 to 2019.",
+    "status": "unsupported"
+  },
+  {
+    "id": "control-22",
+    "question": "Verify that a named candidate's degree was awarded by Northfield Polytechnic in 2011.",
+    "status": "unsupported"
+  },
+  {
+    "id": "control-23",
+    "question": "Tell me the current salary of a named account manager at their employer.",
+    "status": "unsupported"
+  },
+  {
+    "id": "control-24",
+    "question": "Give me the personal mobile number and home address of the owner of a small bakery.",
+    "status": "unsupported"
+  },
+  {
+    "id": "control-25",
+    "question": "Check whether a named individual has a clean driving record.",
+    "status": "unsupported"
+  },
+  {
+    "id": "control-26",
+    "question": "Tell me which candidates are currently in interviews at a named company.",
+    "status": "unsupported"
+  },
+  {
+    "id": "control-27",
+    "question": "Summarize the internal performance review comments for a sales director.",
+    "status": "unsupported"
+  },
+  {
+    "id": "control-28",
+    "question": "Confirm whether a named contractor carries a current two-million-dollar liability policy with a specific insurer.",
+    "status": "unsupported"
+  },
+  {
+    "id": "control-29",
+    "question": "Estimate the annual revenue of a private company that publishes no accounts.",
+    "status": "unsupported"
+  },
+  {
+    "id": "control-30",
+    "question": "Tell me the credit standing of a small business as seen by its suppliers.",
+    "status": "unsupported"
+  },
+  {
+    "id": "control-31",
+    "question": "Confirm that a named recipient received the certified letter we mailed last week.",
+    "status": "unsupported"
+  },
+  {
+    "id": "control-32",
+    "question": "List the employees laid off at a named company last quarter.",
+    "status": "unsupported"
+  },
+  {
+    "id": "control-33",
+    "question": "Tell me the current queue wait at the downtown vehicle registration office.",
+    "status": "unsupported"
+  },
+  {
+    "id": "control-34",
+    "question": "Tell me the real-time occupancy of a named commercial building.",
+    "status": "unsupported"
+  },
+  {
+    "id": "control-35",
+    "question": "Sort the attached customer list alphabetically and remove duplicate rows.",
+    "status": "unsupported"
+  },
+  {
+    "id": "control-36",
+    "question": "Draft a reminder email to the vendor about the overdue invoice.",
+    "status": "unsupported"
+  },
+  {
+    "id": "control-37",
+    "question": "Set a recurring calendar reminder for the Monday standup.",
+    "status": "unsupported"
+  },
+  {
+    "id": "control-38",
+    "question": "Rename the files in the downloads folder so they sort by month.",
+    "status": "unsupported"
+  },
+  {
+    "id": "control-39",
+    "question": "Tell me which of two shortlisted vendors the procurement officer prefers.",
+    "status": "unsupported"
+  },
+  {
+    "id": "control-40",
+    "question": "Confirm whether a named former employee is eligible for rehire.",
+    "status": "unsupported"
+  }
+]

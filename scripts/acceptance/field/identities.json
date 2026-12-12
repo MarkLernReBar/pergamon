@@ -1,0 +1,1964 @@
+[
+  {
+    "id": "newpair-01",
+    "left": {
+      "name": "Peak Performance Auto Care LLC",
+      "address": "4490 Brighton Blvd, Denver, CO 80216",
+      "jurisdiction": "US-CO",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Peak Performance Auto Care LLC",
+      "address": "2900 30th St, Boulder, CO 80301",
+      "jurisdiction": "US-CO",
+      "identifiers": {}
+    },
+    "same": false,
+    "reason": "Same name and state but separate shops; nothing ties the two records together."
+  },
+  {
+    "id": "newpair-02",
+    "left": {
+      "name": "Riverside Auto Body Inc",
+      "address": "1180 S Michigan Ave, Chicago, IL 60605",
+      "jurisdiction": "US-IL",
+      "identifiers": {
+        "chicago_account": "190844"
+      }
+    },
+    "right": {
+      "name": "Riverside Auto Bodies Inc",
+      "address": "5120 W Fullerton Ave, Chicago, IL 60639",
+      "jurisdiction": "US-IL",
+      "identifiers": {
+        "chicago_account": "231447"
+      }
+    },
+    "same": false,
+    "reason": "Singular versus plural trade name, distinct accounts, different addresses."
+  },
+  {
+    "id": "newpair-03",
+    "left": {
+      "name": "GreenLeaf Landscape Co",
+      "address": "1750 N Farnsworth Ave, Aurora, IL 60505",
+      "jurisdiction": "US-IL",
+      "identifiers": {
+        "ein": "36-4419820"
+      }
+    },
+    "right": {
+      "name": "GreenLeaf Landscape Co",
+      "address": "2215 Weaver Rd, Naperville, IL 60565",
+      "jurisdiction": "US-IL",
+      "identifiers": {
+        "chicago_account": "512004"
+      }
+    },
+    "same": false,
+    "reason": "Same name in the same metro but two unrelated registrations at different premises."
+  },
+  {
+    "id": "newpair-04",
+    "left": {
+      "name": "Granite State Optics LLC",
+      "address": "24 Amherst St, Nashua, NH 03064",
+      "jurisdiction": "US-NH",
+      "identifiers": {
+        "uei": "K8D4M2QX9L17"
+      }
+    },
+    "right": {
+      "name": "Granite State Optics LLC",
+      "address": "24 Amherst Street, Nashua, NH 03064",
+      "jurisdiction": "US-NH",
+      "identifiers": {
+        "uei": "K8D4M2QX9L17"
+      }
+    },
+    "same": true,
+    "reason": "Same UEI; the address is the same street with the type spelled out."
+  },
+  {
+    "id": "newpair-05",
+    "left": {
+      "name": "Northcutt Machine Shop Inc",
+      "address": "640 S Range Line Rd, Joplin, MO 64801",
+      "jurisdiction": "US-MO",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Northcutt Machine Shop Inc.",
+      "address": "640 South Range Line Road, Joplin, MO 64801",
+      "jurisdiction": "US-MO",
+      "identifiers": {}
+    },
+    "same": true,
+    "reason": "Identical legal name apart from a trailing period; identical premises."
+  },
+  {
+    "id": "newpair-06",
+    "left": {
+      "name": "Sandpiper Freight Systems Inc",
+      "address": "1450 Buford Hwy, Norcross, GA 30071",
+      "jurisdiction": "US-GA",
+      "identifiers": {
+        "uei": "V7N2QK8LRT40"
+      }
+    },
+    "right": {
+      "name": "Sandpiper Freight Systems, Inc.",
+      "address": "1450 Buford Highway, Norcross, GA 30071",
+      "jurisdiction": "US-GA",
+      "identifiers": {
+        "lei": "549300CL4NVKQ8XR2937"
+      }
+    },
+    "same": true,
+    "reason": "UEI and LEI are different identifier systems and do not overlap, but name and terminal address match exactly."
+  },
+  {
+    "id": "newpair-07",
+    "left": {
+      "name": "Rusty Anchor Grill LLC",
+      "address": "1202 E Columbus Dr, Tampa, FL 33605",
+      "jurisdiction": "US-FL",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Rusty Anchor Grill LLC",
+      "address": "700 S Palafox St, Pensacola, FL 32502",
+      "jurisdiction": "US-FL",
+      "identifiers": {}
+    },
+    "same": false,
+    "reason": "Same name and state but different premises and no shared identifier; two operators using the brand."
+  },
+  {
+    "id": "newpair-08",
+    "left": {
+      "name": "Ardenne Holdings LLC",
+      "address": "1209 Orange St, Wilmington, DE 19801",
+      "jurisdiction": "US-DE",
+      "identifiers": {
+        "lei": "549300HX2NVQ8RM4K117"
+      }
+    },
+    "right": {
+      "name": "Ardenne Logistics Inc",
+      "address": "1209 Orange Street, Wilmington, DE 19801",
+      "jurisdiction": "US-DE",
+      "identifiers": {
+        "ein": "51-3847201"
+      }
+    },
+    "same": false,
+    "reason": "Parent and operating subsidiary share only the registered-agent address; they are separate legal persons."
+  },
+  {
+    "id": "newpair-09",
+    "left": {
+      "name": "Quintrell Marine Supply Co",
+      "address": "90 Commercial St, Portland, ME 04101",
+      "jurisdiction": "US-ME",
+      "identifiers": {
+        "cert": "ME-8841207"
+      }
+    },
+    "right": {
+      "name": "Quintrell Marine Supply LLC",
+      "address": "90 Commercial St, Portland, ME 04101",
+      "jurisdiction": "US-ME",
+      "identifiers": {
+        "cert": "ME-20441780"
+      }
+    },
+    "same": false,
+    "reason": "The LLC is a later registration than the company and holds the lease now; separate operators despite the shared address."
+  },
+  {
+    "id": "newpair-10",
+    "left": {
+      "name": "Lantern Bay Shipyard LLC",
+      "address": "2700 W Commodore Way, Seattle, WA 98199",
+      "jurisdiction": "US-WA",
+      "identifiers": {
+        "lei": "549300RT8MK2QV9XN711"
+      }
+    },
+    "right": {
+      "name": "Lantern Bay Shipyard L.L.C.",
+      "address": "2700 West Commodore Way, Seattle, WA 98199",
+      "jurisdiction": "US-WA",
+      "identifiers": {
+        "ein": "91-3847206"
+      }
+    },
+    "same": true,
+    "reason": "The two fragments carry different kinds of identifier with no overlap, but the legal name and full yard address agree after normalization."
+  },
+  {
+    "id": "newpair-11",
+    "left": {
+      "name": "Pinnacle Roofing Co",
+      "address": "1450 Industrial Blvd, Louisville, KY 40204",
+      "jurisdiction": "US-KY",
+      "identifiers": {
+        "cert": "KY-441902"
+      }
+    },
+    "right": {
+      "name": "Pinnacle Roofing & Siding Co",
+      "address": "3905 Produce Rd, Louisville, KY 40218",
+      "jurisdiction": "US-KY",
+      "identifiers": {
+        "cert": "KY-512847"
+      }
+    },
+    "same": false,
+    "reason": "The added trade line signals a different operator; registration numbers and premises do not match."
+  },
+  {
+    "id": "newpair-12",
+    "left": {
+      "name": "Vallée Douce Chocolatiers SARL",
+      "address": "18 rue Nationale, 59000 Lille",
+      "jurisdiction": "FR",
+      "identifiers": {
+        "siren": "792384105"
+      }
+    },
+    "right": {
+      "name": "VALLEE DOUCE CHOCOLATIERS SARL",
+      "address": "18 Rue Nationale, 59000 Lille",
+      "jurisdiction": "FR",
+      "identifiers": {}
+    },
+    "same": true,
+    "reason": "One fragment carries no identifier at all; name aside from accent and case, plus address, are the same."
+  },
+  {
+    "id": "newpair-13",
+    "left": {
+      "name": "Tidewater Propane Co.",
+      "address": "3301 Memorial Blvd, Port Arthur, TX 77640",
+      "jurisdiction": "US-TX",
+      "identifiers": {
+        "ein": "74-3826195"
+      }
+    },
+    "right": {
+      "name": "TIDEWATER PROPANE COMPANY",
+      "address": "3301 Memorial Boulevard, Port Arthur, TX 77640",
+      "jurisdiction": "US-TX",
+      "identifiers": {
+        "ein": "74-3826195"
+      }
+    },
+    "same": true,
+    "reason": "Same EIN; the legal name matches once the suffix is expanded and the street type normalized."
+  },
+  {
+    "id": "newpair-14",
+    "left": {
+      "name": "Trelawney Farm Supply Co-op",
+      "address": "14 Market Sq, Truro TR1 2RU",
+      "jurisdiction": "GB-ENG",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Trelawney Farm Supply Cooperative",
+      "address": "14 Market Square, Truro TR1 2RU",
+      "jurisdiction": "GB-ENG",
+      "identifiers": {}
+    },
+    "same": true,
+    "reason": "'Co-op' written out; the premises are the same square and postcode."
+  },
+  {
+    "id": "newpair-15",
+    "left": {
+      "name": "Ostrander & Voss LLP",
+      "address": "900 SW 5th Ave, Suite 1800, Portland, OR 97204",
+      "jurisdiction": "US-OR",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Ostrander and Voss L.L.P.",
+      "address": "900 SW 5th Ave, Suite 1800, Portland, OR 97204",
+      "jurisdiction": "US-OR",
+      "identifiers": {}
+    },
+    "same": true,
+    "reason": "No identifiers in either fragment; the partnership name and the suite address agree."
+  },
+  {
+    "id": "newpair-16",
+    "left": {
+      "name": "Sable Point Holdings Ltd",
+      "address": "12-14 Donegall Square North, Belfast BT1 5GB",
+      "jurisdiction": "GB-NIR",
+      "identifiers": {
+        "cert": "NI624187"
+      }
+    },
+    "right": {
+      "name": "Sable Point Holdings Limited",
+      "address": "12-14 Donegall Sq N, Belfast BT1 5GB",
+      "jurisdiction": "GB-NIR",
+      "identifiers": {
+        "cert": "NI624187"
+      }
+    },
+    "same": true,
+    "reason": "Same Northern Ireland company number; the address is abbreviated but identical."
+  },
+  {
+    "id": "newpair-17",
+    "left": {
+      "name": "Dunmore Group Ltd",
+      "address": "44 Great Victoria St, Belfast BT2 7BB",
+      "jurisdiction": "GB-NIR",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Dunmore Group Construction Ltd",
+      "address": "44 Great Victoria St, Belfast BT2 7BB",
+      "jurisdiction": "GB-NIR",
+      "identifiers": {}
+    },
+    "same": false,
+    "reason": "Holding company and its construction arm at one head office; different legal persons."
+  },
+  {
+    "id": "newpair-18",
+    "left": {
+      "name": "Halbrook Family Holdings LP",
+      "address": "55 Beattie Pl, Greenville, SC 29601",
+      "jurisdiction": "US-SC",
+      "identifiers": {
+        "cert": "SC-4417902"
+      }
+    },
+    "right": {
+      "name": "Halbrook Manufacturing Co",
+      "address": "55 Beattie Place, Greenville, SC 29601",
+      "jurisdiction": "US-SC",
+      "identifiers": {
+        "ein": "57-4418206"
+      }
+    },
+    "same": false,
+    "reason": "The family partnership owns the manufacturer but is a different registrant at the same address."
+  },
+  {
+    "id": "newpair-19",
+    "left": {
+      "name": "Havblikk Marine AS",
+      "address": "Dokkeskjærsveien 14, 5006 Bergen",
+      "jurisdiction": "NO",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Havblikk Marine A/S",
+      "address": "Dokkeskjærsveien 14, 5006 Bergen",
+      "jurisdiction": "NO",
+      "identifiers": {}
+    },
+    "same": true,
+    "reason": "'AS' and 'A/S' are the same company form; legal name and quay address match."
+  },
+  {
+    "id": "newpair-20",
+    "left": {
+      "name": "Café Lumière SARL",
+      "address": "9 place des Vosges, 75004 Paris",
+      "jurisdiction": "FR",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "CAFE LUMIERE SARL",
+      "address": "9 place des Vosges, 75004 Paris",
+      "jurisdiction": "FR",
+      "identifiers": {}
+    },
+    "same": true,
+    "reason": "Diacritics and casing aside the legal name and address are the same."
+  },
+  {
+    "id": "newpair-21",
+    "left": {
+      "name": "Skerry Point Fabricators Ltd",
+      "address": "3 Dockside Rd, Aberdeen AB11 5QF",
+      "jurisdiction": "GB-SCT",
+      "identifiers": {
+        "cert": "SC412907"
+      }
+    },
+    "right": {
+      "name": "Skerry Point Fabricators Ltd",
+      "address": "3 Dockside Road, Aberdeen AB11 5QF",
+      "jurisdiction": "GB-SCT",
+      "identifiers": {}
+    },
+    "same": true,
+    "reason": "The second fragment has no identifier; the legal name and full address are identical."
+  },
+  {
+    "id": "newpair-22",
+    "left": {
+      "name": "Trevalyan Group PLC",
+      "address": "40 Bank St, London E14 5NR",
+      "jurisdiction": "GB-ENG",
+      "identifiers": {
+        "cert": "08847120"
+      }
+    },
+    "right": {
+      "name": "Trevalyan Retail Ltd",
+      "address": "40 Bank Street, London E14 5NR",
+      "jurisdiction": "GB-ENG",
+      "identifiers": {
+        "cert": "11247093"
+      }
+    },
+    "same": false,
+    "reason": "Group company and its retail subsidiary share a head office but hold different company numbers."
+  },
+  {
+    "id": "newpair-23",
+    "left": {
+      "name": "Wexler Bindery Inc",
+      "address": "221 Main St, Northampton, MA 01060",
+      "jurisdiction": "US-MA",
+      "identifiers": {
+        "cert": "MA-0441290"
+      }
+    },
+    "right": {
+      "name": "Wexler Book Arts LLC",
+      "address": "221 Main Street, Northampton, MA 01060",
+      "jurisdiction": "US-MA",
+      "identifiers": {
+        "cert": "MA-1184702"
+      }
+    },
+    "same": false,
+    "reason": "A successor business took over the premises under a new registration and legal form; not the same operator."
+  },
+  {
+    "id": "newpair-24",
+    "left": {
+      "name": "Bayview Surveying Ltd",
+      "address": "1200 Bay St, Toronto, ON",
+      "jurisdiction": "CA-ON",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Bayview Surveying LLC",
+      "address": "615 S Bay St, Traverse City, MI 49684",
+      "jurisdiction": "US-MI",
+      "identifiers": {}
+    },
+    "same": false,
+    "reason": "Different countries, different legal forms, different premises."
+  },
+  {
+    "id": "newpair-25",
+    "left": {
+      "name": "Pine State Tool Co",
+      "address": "44 Rand Rd, Portland, ME 04102",
+      "jurisdiction": "US-ME",
+      "identifiers": {
+        "cert": "ME-19904187"
+      }
+    },
+    "right": {
+      "name": "Pine State Tooling Inc",
+      "address": "44 Rand Rd, Portland, ME 04102",
+      "jurisdiction": "US-ME",
+      "identifiers": {
+        "cert": "ME-20144790"
+      }
+    },
+    "same": false,
+    "reason": "Reorganised successor with a new registration number at the same address; a distinct legal person."
+  },
+  {
+    "id": "newpair-26",
+    "left": {
+      "name": "Elm Street Hardware Inc",
+      "address": "118 Elm St, Nashua, NH 03060",
+      "jurisdiction": "US-NH",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Elm Street Hardware & Garden LLC",
+      "address": "240 Main St, Nashua, NH 03060",
+      "jurisdiction": "US-NH",
+      "identifiers": {}
+    },
+    "same": false,
+    "reason": "The garden-centre business is separately run from a different address; the names only share a street reference."
+  },
+  {
+    "id": "newpair-27",
+    "left": {
+      "name": "Pinegrove Transit Mix Inc",
+      "address": "1455 Quarry Rd, Rockford, IL 61103",
+      "jurisdiction": "US-IL",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Pinegrove Transit Mix, Inc.",
+      "address": "1455 Quarry Road, Rockford, IL 61103-4417",
+      "jurisdiction": "US-IL",
+      "identifiers": {}
+    },
+    "same": true,
+    "reason": "Street type spelled out and ZIP+4 added; nothing in the name conflicts."
+  },
+  {
+    "id": "newpair-28",
+    "left": {
+      "name": "Lattice Ridge Materials LLC",
+      "address": "1180 W Fulton Market, Suite 300, Chicago, IL 60607",
+      "jurisdiction": "US-IL",
+      "identifiers": {
+        "lei": "549300X7KQ2M4VNB8T21",
+        "chicago_account": "284719"
+      }
+    },
+    "right": {
+      "name": "Lattice Ridge Materials, L.L.C.",
+      "address": "1180 West Fulton Market Street, Ste. 300, Chicago, IL 60607-1204",
+      "jurisdiction": "US-IL",
+      "identifiers": {
+        "lei": "549300X7KQ2M4VNB8T21",
+        "chicago_account": "284719"
+      }
+    },
+    "same": true,
+    "reason": "Identical LEI and identical municipal license account; name and address differ only in punctuation and street-type formatting."
+  },
+  {
+    "id": "newpair-29",
+    "left": {
+      "name": "Copperline Well Services LP",
+      "address": "8801 Andrews Hwy, Odessa, TX 79765",
+      "jurisdiction": "US-TX",
+      "identifiers": {
+        "cert": "TX-801742936"
+      }
+    },
+    "right": {
+      "name": "Copperline Well Services, L.P.",
+      "address": "8801 Andrews Highway, Odessa, TX 79765",
+      "jurisdiction": "US-TX",
+      "identifiers": {
+        "cert": "TX-801742936"
+      }
+    },
+    "same": true,
+    "reason": "Same state registration number and same premises."
+  },
+  {
+    "id": "newpair-30",
+    "left": {
+      "name": "Établissements Vireuil SAS",
+      "address": "14 rue des Tanneries, 33000 Bordeaux",
+      "jurisdiction": "FR",
+      "identifiers": {
+        "siren": "812475309"
+      }
+    },
+    "right": {
+      "name": "ETABLISSEMENTS VIREUIL SAS",
+      "address": "14 Rue des Tanneries, 33000 Bordeaux",
+      "jurisdiction": "FR",
+      "identifiers": {
+        "siren": "812475309"
+      }
+    },
+    "same": true,
+    "reason": "Identical SIREN; only accent and casing differ."
+  },
+  {
+    "id": "newpair-31",
+    "left": {
+      "name": "Menuiserie Aubert & Fils SARL",
+      "address": "6 rue des Olivettes, 44000 Nantes",
+      "jurisdiction": "FR",
+      "identifiers": {
+        "siren": "509174183"
+      }
+    },
+    "right": {
+      "name": "MENUISERIE AUBERT ET FILS SARL",
+      "address": "6 Rue des Olivettes, 44000 Nantes",
+      "jurisdiction": "FR",
+      "identifiers": {
+        "siren": "509174183"
+      }
+    },
+    "same": true,
+    "reason": "Identical SIREN; ampersand versus 'et' and casing only."
+  },
+  {
+    "id": "newpair-32",
+    "left": {
+      "name": "Riverton Municipal Airport Authority",
+      "address": "1200 Airport Rd, Riverton, IL 62561",
+      "jurisdiction": "US-IL",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Riverton Municipal Airport Authority",
+      "address": "1200 Airport Road, Riverton, IL 62561",
+      "jurisdiction": "US-IL",
+      "identifiers": {}
+    },
+    "same": true,
+    "reason": "Same statutory name and same premises with the street type spelled out."
+  },
+  {
+    "id": "newpair-33",
+    "left": {
+      "name": "Steinbach Werkzeug GmbH",
+      "address": "Industriestraße 22, 42897 Remscheid",
+      "jurisdiction": "DE",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Steinbach Werkzeug GmbH",
+      "address": "Industriestrasse 22, 42897 Remscheid",
+      "jurisdiction": "DE",
+      "identifiers": {}
+    },
+    "same": true,
+    "reason": "'ß' versus 'ss' in the street name; same number, town and postcode."
+  },
+  {
+    "id": "newpair-34",
+    "left": {
+      "name": "Sable & Sons Foundry",
+      "address": "77 Foundry St, Newark, NJ 07105",
+      "jurisdiction": "US-NJ",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Sable and Sons Foundry",
+      "address": "77 Foundry Street, Newark, NJ 07105",
+      "jurisdiction": "US-NJ",
+      "identifiers": {}
+    },
+    "same": true,
+    "reason": "Ampersand versus 'and'; same street and number."
+  },
+  {
+    "id": "newpair-35",
+    "left": {
+      "name": "Østergaard Holding AS",
+      "address": "Haakon VIIs gate 5, 0161 Oslo",
+      "jurisdiction": "NO",
+      "identifiers": {
+        "cert": "912384705"
+      }
+    },
+    "right": {
+      "name": "Østergaard Marine AS",
+      "address": "Haakon VIIs gate 5, N-0161 Oslo",
+      "jurisdiction": "NO",
+      "identifiers": {
+        "cert": "987142036"
+      }
+    },
+    "same": false,
+    "reason": "Two Norwegian companies at one address with different organisation numbers; parent and subsidiary."
+  },
+  {
+    "id": "newpair-36",
+    "left": {
+      "name": "Kingsway Deli Inc",
+      "address": "700 Market St, San Francisco, CA 94102",
+      "jurisdiction": "US-CA",
+      "identifiers": {
+        "cert": "CA-2884109"
+      }
+    },
+    "right": {
+      "name": "Kingsway Delicatessen Inc",
+      "address": "2841 Mission St, San Francisco, CA 94110",
+      "jurisdiction": "US-CA",
+      "identifiers": {
+        "cert": "CA-3341802"
+      }
+    },
+    "same": false,
+    "reason": "Abbreviated and full forms of the trade name belong to two separate registrations in different districts."
+  },
+  {
+    "id": "newpair-37",
+    "left": {
+      "name": "Thornfield Grain Cooperative",
+      "address": "2140 Lincoln Way, Ames, IA 50010",
+      "jurisdiction": "US-IA",
+      "identifiers": {
+        "lei": "549300Q1W7VN8XM3KR42"
+      }
+    },
+    "right": {
+      "name": "Thornfield Grain Co-operative",
+      "address": "2140 Lincoln Way, Ames, IA 50010",
+      "jurisdiction": "US-IA",
+      "identifiers": {
+        "lei": "549300Q1W7VN8XM3KR42"
+      }
+    },
+    "same": true,
+    "reason": "Identical LEI; hyphenation is the only difference."
+  },
+  {
+    "id": "newpair-38",
+    "left": {
+      "name": "Aurora Comercial Ltda",
+      "address": "Rua Sete de Setembro 88, Curitiba, PR",
+      "jurisdiction": "BR",
+      "identifiers": {
+        "cnpj": "44.820.117/0001-06"
+      }
+    },
+    "right": {
+      "name": "Aurora Comercial EIRELI",
+      "address": "Rua Sete de Setembro, 88, Curitiba, PR",
+      "jurisdiction": "BR",
+      "identifiers": {
+        "cnpj": "44.820.171/0001-90"
+      }
+    },
+    "same": false,
+    "reason": "Different CNPJ roots and different legal forms; the shared street address does not make them one operator."
+  },
+  {
+    "id": "newpair-39",
+    "left": {
+      "name": "Cedarline Interiors LLC",
+      "address": "1717 W Division St, Chicago, IL 60622",
+      "jurisdiction": "US-IL",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Cedarline Interiors LLC",
+      "address": "618 Church St, Evanston, IL 60201",
+      "jurisdiction": "US-IL",
+      "identifiers": {}
+    },
+    "same": false,
+    "reason": "Different municipalities and premises; the identical name is a coincidence of trade naming."
+  },
+  {
+    "id": "newpair-40",
+    "left": {
+      "name": "Redhawk Modular Structures LLC",
+      "address": "4805 W Chinden Blvd, Boise, ID 83714",
+      "jurisdiction": "US-ID",
+      "identifiers": {
+        "uei": "JQ7E3R8TN0M4"
+      }
+    },
+    "right": {
+      "name": "Redhawk Modular Structures, L.L.C.",
+      "address": "4805 West Chinden Boulevard, Boise, ID 83714",
+      "jurisdiction": "US-ID",
+      "identifiers": {
+        "uei": "JQ7E3R8TN0M4"
+      }
+    },
+    "same": true,
+    "reason": "One UEI covers both fragments and each gives the same single site, so this is one registrant recorded twice."
+  },
+  {
+    "id": "newpair-41",
+    "left": {
+      "name": "Ridgeway Bros. Roofing Inc",
+      "address": "118 Mill St, Paterson, NJ 07501",
+      "jurisdiction": "US-NJ",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Ridgeway Brothers Roofing Incorporated",
+      "address": "118 Mill Street, Paterson, NJ 07501",
+      "jurisdiction": "US-NJ",
+      "identifiers": {}
+    },
+    "same": true,
+    "reason": "'Bros.' expands to 'Brothers' and the suffix is spelled out; premises match."
+  },
+  {
+    "id": "newpair-42",
+    "left": {
+      "name": "Cascade Timber Partners LLC",
+      "address": "1201 Western Ave, Seattle, WA 98101",
+      "jurisdiction": "US-WA",
+      "identifiers": {
+        "lei": "549300RT2NQ8XL4MV903"
+      }
+    },
+    "right": {
+      "name": "Cascade Timber Partners Ltd",
+      "address": "1201 Western Ave, Seattle, WA 98101",
+      "jurisdiction": "US-WA",
+      "identifiers": {
+        "lei": "549300KX7RM2QV8NB441"
+      }
+    },
+    "same": false,
+    "reason": "Same name and address but two different LEIs, so they are distinct registered entities."
+  },
+  {
+    "id": "newpair-43",
+    "left": {
+      "name": "Bright Horizon Cleaning LLC",
+      "address": "88 Elm St, Manchester, NH 03101",
+      "jurisdiction": "US-NH",
+      "identifiers": {
+        "cert": "NH-118472"
+      }
+    },
+    "right": {
+      "name": "Bright Horizons Cleaning LLC",
+      "address": "240 Harvey Rd, Manchester, NH 03103",
+      "jurisdiction": "US-NH",
+      "identifiers": {
+        "cert": "NH-204418"
+      }
+    },
+    "same": false,
+    "reason": "The plural form is a separately registered company with its own number and address."
+  },
+  {
+    "id": "newpair-44",
+    "left": {
+      "name": "St. Alder Press Ltd",
+      "address": "22 Quarry Lane, Bristol BS2 0RA",
+      "jurisdiction": "GB-ENG",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Saint Alder Press Limited",
+      "address": "22 Quarry Lane, Bristol BS2 0RA",
+      "jurisdiction": "GB-ENG",
+      "identifiers": {}
+    },
+    "same": true,
+    "reason": "'St.' versus 'Saint' plus suffix expansion; street, city and postcode are the same."
+  },
+  {
+    "id": "newpair-45",
+    "left": {
+      "name": "Larkspur Inns LLC",
+      "address": "220 Kalamazoo Ave SE, Grand Rapids, MI 49503",
+      "jurisdiction": "US-MI",
+      "identifiers": {
+        "cert": "MI-801247"
+      }
+    },
+    "right": {
+      "name": "Larkspur Inns LLC",
+      "address": "1400 N Meridian St, Indianapolis, IN 46202",
+      "jurisdiction": "US-IN",
+      "identifiers": {
+        "cert": "IN-427198"
+      }
+    },
+    "same": false,
+    "reason": "Same name, different state registrations and premises; two franchisees under one brand."
+  },
+  {
+    "id": "newpair-46",
+    "left": {
+      "name": "Palisade Water Systems Inc",
+      "address": "1450 Keystone Ave, Reno, NV 89503",
+      "jurisdiction": "US-NV",
+      "identifiers": {
+        "lei": "5493008KRTM2Q4XLVF339"
+      }
+    },
+    "right": {
+      "name": "Palisade Water Systems Incorporated",
+      "address": "1450 Keystone Avenue, Reno, NV 89503",
+      "jurisdiction": "US-NV",
+      "identifiers": {
+        "lei": "5493008KRTM2Q4XLVF339"
+      }
+    },
+    "same": true,
+    "reason": "Identical LEI; suffix spelled out in full on one side."
+  },
+  {
+    "id": "newpair-47",
+    "left": {
+      "name": "Lakeshore Community Credit Union",
+      "address": "501 Lake Ave, Duluth, MN 55802",
+      "jurisdiction": "US-MN",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Lakeshore Community Credit Union",
+      "address": "501 Lake Avenue, Duluth, MN 55802",
+      "jurisdiction": "US-MN",
+      "identifiers": {}
+    },
+    "same": true,
+    "reason": "The charter name is unchanged and both fragments give the same branch address, so they describe one credit union."
+  },
+  {
+    "id": "newpair-48",
+    "left": {
+      "name": "Vantage Property Group LLC",
+      "address": "203 N LaSalle St, Chicago, IL 60601",
+      "jurisdiction": "US-IL",
+      "identifiers": {
+        "lei": "549300MQ8XL2NVK3R744"
+      }
+    },
+    "right": {
+      "name": "Vantage Property Management LLC",
+      "address": "203 N LaSalle St, Chicago, IL 60601",
+      "jurisdiction": "US-IL",
+      "identifiers": {
+        "chicago_account": "418820"
+      }
+    },
+    "same": false,
+    "reason": "Different legal entities at a shared office; one holds the LEI, the other holds the city license."
+  },
+  {
+    "id": "newpair-49",
+    "left": {
+      "name": "Bluebird Coffee Roasters LLC",
+      "address": "1448 W Chicago Ave, Chicago, IL 60642",
+      "jurisdiction": "US-IL",
+      "identifiers": {
+        "chicago_account": "221980"
+      }
+    },
+    "right": {
+      "name": "Bluebird Coffee Roasters LLC",
+      "address": "901 E 6th St, Austin, TX 78702",
+      "jurisdiction": "US-TX",
+      "identifiers": {
+        "cert": "TX-32018847"
+      }
+    },
+    "same": false,
+    "reason": "Identical legal name but separate registrations in different states at unrelated premises; the brand is used by two operators."
+  },
+  {
+    "id": "newpair-50",
+    "left": {
+      "name": "Stonebridge Aggregates LLC",
+      "address": "3500 S Cicero Ave, Cicero, IL 60804",
+      "jurisdiction": "US-IL",
+      "identifiers": {
+        "chicago_account": "240118"
+      }
+    },
+    "right": {
+      "name": "Stonebridge Aggregate LLC",
+      "address": "3500 S Cicero Ave, Cicero, IL 60804",
+      "jurisdiction": "US-IL",
+      "identifiers": {
+        "chicago_account": "248902"
+      }
+    },
+    "same": false,
+    "reason": "Singular versus plural aside, the municipal accounts differ, so these are two licensed operators at one site."
+  },
+  {
+    "id": "newpair-51",
+    "left": {
+      "name": "Almond Tree Bakery LLC",
+      "address": "55 India St, Boston, MA 02110",
+      "jurisdiction": "US-MA",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Almond Tree Bakehouse LLC",
+      "address": "412 Centre St, Boston, MA 02130",
+      "jurisdiction": "US-MA",
+      "identifiers": {}
+    },
+    "same": false,
+    "reason": "Bakery versus bakehouse and unrelated addresses in the same city."
+  },
+  {
+    "id": "newpair-52",
+    "left": {
+      "name": "Kingsford Lane Storage LLC",
+      "address": "60 Kingsford Ln, Dover, DE 19901",
+      "jurisdiction": "US-DE",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Kingsford Lane Storage, L.L.C.",
+      "address": "60 Kingsford Ln, Dover, DE 19901",
+      "jurisdiction": "US-DE",
+      "identifiers": {}
+    },
+    "same": true,
+    "reason": "Punctuation of the legal suffix differs; lane name and number match."
+  },
+  {
+    "id": "newpair-53",
+    "left": {
+      "name": "Halstead Plumbing Co",
+      "address": "118 Fulton St, Peoria, IL 61602",
+      "jurisdiction": "US-IL",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Halstead Plumbing Co",
+      "address": "811 Fulton St, Peoria, IL 61602",
+      "jurisdiction": "US-IL",
+      "identifiers": {}
+    },
+    "same": false,
+    "reason": "Same street and city but different street numbers, and no identifier to reconcile them; the premises do not match."
+  },
+  {
+    "id": "newpair-54",
+    "left": {
+      "name": "Atlantic Grain Traders Ltd",
+      "address": "20 Fenchurch Ave, London EC3M 3BY",
+      "jurisdiction": "GB-ENG",
+      "identifiers": {
+        "cert": "09447102"
+      }
+    },
+    "right": {
+      "name": "Atlantic Grain Traders Ltd",
+      "address": "1450 Barrington St, Halifax, NS B3J 1Z2",
+      "jurisdiction": "CA-NS",
+      "identifiers": {
+        "cert": "3341702"
+      }
+    },
+    "same": false,
+    "reason": "Identical name in two national registers with unrelated numbers and addresses; different companies."
+  },
+  {
+    "id": "newpair-55",
+    "left": {
+      "name": "Laticínios Vale Claro Ltda",
+      "address": "Av. Brasil 3320, Juiz de Fora, MG",
+      "jurisdiction": "BR",
+      "identifiers": {
+        "cnpj": "15.702.884/0002-71"
+      }
+    },
+    "right": {
+      "name": "LATICINIOS VALE CLARO LTDA",
+      "address": "Avenida Brasil, 3320, Juiz de Fora, MG",
+      "jurisdiction": "BR",
+      "identifiers": {
+        "cnpj": "15.702.884/0002-71"
+      }
+    },
+    "same": true,
+    "reason": "Same CNPJ branch number; abbreviation and diacritics differ."
+  },
+  {
+    "id": "newpair-56",
+    "left": {
+      "name": "Northstar Logistics LLC",
+      "address": "4400 W 45th St, Chicago, IL 60632",
+      "jurisdiction": "US-IL",
+      "identifiers": {
+        "chicago_account": "274490"
+      }
+    },
+    "right": {
+      "name": "North Star Logistics LLC",
+      "address": "2840 S Ashland Ave, Chicago, IL 60608",
+      "jurisdiction": "US-IL",
+      "identifiers": {
+        "chicago_account": "311902"
+      }
+    },
+    "same": false,
+    "reason": "Two-word versus one-word spelling, different license accounts and unrelated premises in the same city."
+  },
+  {
+    "id": "newpair-57",
+    "left": {
+      "name": "Quarry Ridge Aggregates Inc",
+      "address": "5125 Haines Rd, Duluth, MN 55811",
+      "jurisdiction": "US-MN",
+      "identifiers": {
+        "ein": "46-2958801"
+      }
+    },
+    "right": {
+      "name": "Quarry Ridge Aggregates, Inc.",
+      "address": "5125 Haines Road, Duluth, MN 55811",
+      "jurisdiction": "US-MN",
+      "identifiers": {
+        "ein": "46-2958801"
+      }
+    },
+    "same": true,
+    "reason": "Both fragments carry the same EIN and the same quarry address, so the two records are one employer."
+  },
+  {
+    "id": "newpair-58",
+    "left": {
+      "name": "Delacroix Frères SAS",
+      "address": "3 rue de la République, 69002 Lyon",
+      "jurisdiction": "FR",
+      "identifiers": {
+        "siren": "812470935"
+      }
+    },
+    "right": {
+      "name": "Delacroix Freres SAS",
+      "address": "3 rue de la Republique, 69002 Lyon",
+      "jurisdiction": "FR",
+      "identifiers": {
+        "siren": "848291703"
+      }
+    },
+    "same": false,
+    "reason": "The apparent accent-only difference hides two different SIRENs; separate legal entities."
+  },
+  {
+    "id": "newpair-59",
+    "left": {
+      "name": "Westown Bagel Supply Inc",
+      "address": "1719 W Division St, Chicago, IL 60622",
+      "jurisdiction": "US-IL",
+      "identifiers": {
+        "chicago_account": "402117"
+      }
+    },
+    "right": {
+      "name": "Westown Bagel Supply, Inc.",
+      "address": "1719 West Division Street, Chicago, IL 60622",
+      "jurisdiction": "US-IL",
+      "identifiers": {
+        "chicago_account": "402117"
+      }
+    },
+    "same": true,
+    "reason": "Identical municipal account number and identical street address; only the legal suffix punctuation differs."
+  },
+  {
+    "id": "newpair-60",
+    "left": {
+      "name": "Casa Verdemar Distribuidora Ltda",
+      "address": "Rua das Palmeiras 210, São Paulo, SP",
+      "jurisdiction": "BR",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "CASA VERDEMAR DISTRIBUIDORA LTDA",
+      "address": "Rua das Palmeiras 210, São Paulo, SP",
+      "jurisdiction": "BR",
+      "identifiers": {}
+    },
+    "same": true,
+    "reason": "Casing and diacritics only; same street and number."
+  },
+  {
+    "id": "newpair-61",
+    "left": {
+      "name": "Summit Fitness Clubs LLC",
+      "address": "6600 W Colfax Ave, Lakewood, CO 80214",
+      "jurisdiction": "US-CO",
+      "identifiers": {
+        "cert": "CO-20174481291"
+      }
+    },
+    "right": {
+      "name": "Summit Fitness Clubs LLC",
+      "address": "3450 S State St, Salt Lake City, UT 84115",
+      "jurisdiction": "US-UT",
+      "identifiers": {
+        "cert": "UT-8841207"
+      }
+    },
+    "same": false,
+    "reason": "The two records are registered in different states at different addresses, so they are different operators sharing a brand."
+  },
+  {
+    "id": "newpair-62",
+    "left": {
+      "name": "Pioneer Tent & Awning Co",
+      "address": "3300 E Colfax Ave, Denver, CO 80206",
+      "jurisdiction": "US-CO",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Pioneer Tent and Awning Co",
+      "address": "1450 S Acoma St, Denver, CO 80223",
+      "jurisdiction": "US-CO",
+      "identifiers": {}
+    },
+    "same": false,
+    "reason": "Identical name after normalization but two different premises; separate operators."
+  },
+  {
+    "id": "newpair-63",
+    "left": {
+      "name": "Petit Four Patisserie Inc",
+      "address": "1122 Fort Stockton Dr, San Diego, CA 92103",
+      "jurisdiction": "US-CA",
+      "identifiers": {
+        "cert": "CA-3941882"
+      }
+    },
+    "right": {
+      "name": "Petit Four Patisserie Inc",
+      "address": "918 NW 23rd Ave, Portland, OR 97210",
+      "jurisdiction": "US-OR",
+      "identifiers": {
+        "cert": "OR-1184720"
+      }
+    },
+    "same": false,
+    "reason": "Identical name, separate state registrations on opposite coasts; different operators."
+  },
+  {
+    "id": "newpair-64",
+    "left": {
+      "name": "Lakeview Landscaping Inc",
+      "address": "3300 N Lincoln Ave, Chicago, IL 60657",
+      "jurisdiction": "US-IL",
+      "identifiers": {
+        "chicago_account": "341270"
+      }
+    },
+    "right": {
+      "name": "Lakeview Landscape Inc",
+      "address": "6100 N Ravenswood Ave, Chicago, IL 60660",
+      "jurisdiction": "US-IL",
+      "identifiers": {
+        "chicago_account": "355118"
+      }
+    },
+    "same": false,
+    "reason": "Gerund versus plain noun in the name, different accounts and premises."
+  },
+  {
+    "id": "newpair-65",
+    "left": {
+      "name": "Corbin Industrial Group Inc",
+      "address": "600 Travis St, Houston, TX 77002",
+      "jurisdiction": "US-TX",
+      "identifiers": {
+        "ein": "76-2214903"
+      }
+    },
+    "right": {
+      "name": "Corbin Industrial Services LLC",
+      "address": "600 Travis St, Houston, TX 77002",
+      "jurisdiction": "US-TX",
+      "identifiers": {
+        "cert": "TX-800441927"
+      }
+    },
+    "same": false,
+    "reason": "Holding company and its service subsidiary at the same tower; distinct registrations."
+  },
+  {
+    "id": "newpair-66",
+    "left": {
+      "name": "Zephyr Point Drywall Inc",
+      "address": "2275 S Industrial Rd, Las Vegas, NV 89109",
+      "jurisdiction": "US-NV",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Zephyr Point Drywall, Incorporated",
+      "address": "2275 South Industrial Road, Las Vegas, NV 89109",
+      "jurisdiction": "US-NV",
+      "identifiers": {}
+    },
+    "same": true,
+    "reason": "Only the legal suffix spelling and street formatting differ."
+  },
+  {
+    "id": "newpair-67",
+    "left": {
+      "name": "Copperfield Cleaners LLC",
+      "address": "902 W Armitage Ave, Chicago, IL 60614",
+      "jurisdiction": "US-IL",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Copperfield Cleaners II LLC",
+      "address": "2601 N Halsted St, Chicago, IL 60614",
+      "jurisdiction": "US-IL",
+      "identifiers": {}
+    },
+    "same": false,
+    "reason": "The 'II' location is a separately registered operator at a different address."
+  },
+  {
+    "id": "newpair-68",
+    "left": {
+      "name": "Merriweather Sign & Fixture Co",
+      "address": "745 E 11th Ave, Columbus, OH 43211",
+      "jurisdiction": "US-OH",
+      "identifiers": {
+        "ein": "31-4417890"
+      }
+    },
+    "right": {
+      "name": "Merriweather Sign and Fixture Company",
+      "address": "745 East Eleventh Avenue, Columbus, OH 43211",
+      "jurisdiction": "US-OH",
+      "identifiers": {
+        "ein": "31-4417890"
+      }
+    },
+    "same": true,
+    "reason": "Same EIN; the address uses an ordinal word and the suffix is written out."
+  },
+  {
+    "id": "newpair-69",
+    "left": {
+      "name": "Fairholme Bakery Equipment Inc",
+      "address": "60 Hollis St, Framingham, MA 01702",
+      "jurisdiction": "US-MA",
+      "identifiers": {
+        "ein": "04-3719206"
+      }
+    },
+    "right": {
+      "name": "Fairholme Bakery Equipment Inc",
+      "address": "60 Hollis Street, Framingham, MA 01702",
+      "jurisdiction": "US-MA",
+      "identifiers": {
+        "cert": "MA-4418902"
+      }
+    },
+    "same": true,
+    "reason": "Different registries supply different numbers; the legal name and single premises are identical."
+  },
+  {
+    "id": "newpair-70",
+    "left": {
+      "name": "Sunrise Nail & Spa LLC",
+      "address": "4402 W Lawrence Ave, Chicago, IL 60630",
+      "jurisdiction": "US-IL",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Sunrise Nails & Spa LLC",
+      "address": "2901 N Milwaukee Ave, Chicago, IL 60618",
+      "jurisdiction": "US-IL",
+      "identifiers": {}
+    },
+    "same": false,
+    "reason": "Near-identical trade names on unrelated streets in the same city; separate operators."
+  },
+  {
+    "id": "newpair-71",
+    "left": {
+      "name": "Pacific Rim Seafood Inc",
+      "address": "1500 W Marina Pl, Seattle, WA 98199",
+      "jurisdiction": "US-WA",
+      "identifiers": {
+        "cert": "WA-602441"
+      }
+    },
+    "right": {
+      "name": "Pacific Rim Seafood Inc",
+      "address": "1055 W Hastings St, Vancouver, BC V6E 2E9",
+      "jurisdiction": "CA-BC",
+      "identifiers": {
+        "cert": "BC-1184702"
+      }
+    },
+    "same": false,
+    "reason": "Same name on either side of the border, different registries and premises."
+  },
+  {
+    "id": "newpair-72",
+    "left": {
+      "name": "Willow & Vine Florals Inc",
+      "address": "1420 SE Division St, Portland, OR 97202",
+      "jurisdiction": "US-OR",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Willow & Vine Florals Inc",
+      "address": "3121 W McGraw St, Seattle, WA 98199",
+      "jurisdiction": "US-WA",
+      "identifiers": {}
+    },
+    "same": false,
+    "reason": "Same legal name in different states at unrelated addresses."
+  },
+  {
+    "id": "newpair-73",
+    "left": {
+      "name": "Ansel Cartage Co",
+      "address": "4801 S Kedzie Ave, Chicago, IL 60632",
+      "jurisdiction": "US-IL",
+      "identifiers": {
+        "chicago_account": "210744"
+      }
+    },
+    "right": {
+      "name": "Ansel Cartage LLC",
+      "address": "4801 South Kedzie Avenue, Chicago, IL 60632",
+      "jurisdiction": "US-IL",
+      "identifiers": {
+        "chicago_account": "388120"
+      }
+    },
+    "same": false,
+    "reason": "The older account was closed and a new company licensed the same yard; different account numbers and entity forms."
+  },
+  {
+    "id": "newpair-74",
+    "left": {
+      "name": "Tecelagem Serra Azul S.A.",
+      "address": "Rua Blumenau 1180, Joinville, SC",
+      "jurisdiction": "BR",
+      "identifiers": {
+        "cnpj": "08.921.447/0001-05"
+      }
+    },
+    "right": {
+      "name": "TECELAGEM SERRA AZUL SA",
+      "address": "Rua Blumenau, 1180, Joinville, SC",
+      "jurisdiction": "BR",
+      "identifiers": {
+        "cnpj": "08.921.447/0001-05"
+      }
+    },
+    "same": true,
+    "reason": "The CNPJ matches exactly across both records; punctuation, casing and the accent differ."
+  },
+  {
+    "id": "newpair-75",
+    "left": {
+      "name": "Meadowbrook Paving Co",
+      "address": "1450 Ridge Rd, Rochester, NY 14615",
+      "jurisdiction": "US-NY",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Meadowbrook Paving Inc",
+      "address": "3900 Buffalo Rd, Rochester, NY 14624",
+      "jurisdiction": "US-NY",
+      "identifiers": {}
+    },
+    "same": false,
+    "reason": "Two paving firms with near-identical names on opposite sides of the city; no identifier links them."
+  },
+  {
+    "id": "newpair-76",
+    "left": {
+      "name": "Halvorsen Machine Works Inc",
+      "address": "2814 Como Ave SE, Minneapolis, MN 55414",
+      "jurisdiction": "US-MN",
+      "identifiers": {
+        "ein": "41-2668307"
+      }
+    },
+    "right": {
+      "name": "HMX Precision Components Inc",
+      "address": "2814 Como Ave SE, Minneapolis, MN 55414",
+      "jurisdiction": "US-MN",
+      "identifiers": {
+        "ein": "41-2668307"
+      }
+    },
+    "same": true,
+    "reason": "The legal name changed after the rebrand but the EIN and premises are unchanged, so this is the same registrant."
+  },
+  {
+    "id": "newpair-77",
+    "left": {
+      "name": "Blue Hollow Plastics Corp",
+      "address": "1401 Bacon St, Erie, PA 16511",
+      "jurisdiction": "US-PA",
+      "identifiers": {
+        "uei": "M4T9LQ2RXD81"
+      }
+    },
+    "right": {
+      "name": "Blue Hollow Plastics Corporation",
+      "address": "1401 Bacon Street, Erie, PA 16511",
+      "jurisdiction": "US-PA",
+      "identifiers": {
+        "uei": "M4T9LQ2RXD81"
+      }
+    },
+    "same": true,
+    "reason": "A single UEI is used for both records and the plant address agrees, so they are the same manufacturer."
+  },
+  {
+    "id": "newpair-78",
+    "left": {
+      "name": "Copper Kettle Diner Inc",
+      "address": "88 Bedford St, Fall River, MA 02720",
+      "jurisdiction": "US-MA",
+      "identifiers": {
+        "cert": "MA-112094"
+      }
+    },
+    "right": {
+      "name": "Copper Kettle Diner Inc",
+      "address": "41 Elm St, Nashua, NH 03060",
+      "jurisdiction": "US-NH",
+      "identifiers": {
+        "cert": "NH-307745"
+      }
+    },
+    "same": false,
+    "reason": "Same legal name in two states with unrelated registrations; separate operators."
+  },
+  {
+    "id": "newpair-79",
+    "left": {
+      "name": "Cardinal Freight Lines Inc",
+      "address": "2200 S Belmont Ave, Indianapolis, IN 46221",
+      "jurisdiction": "US-IN",
+      "identifiers": {
+        "cert": "IN-112047"
+      }
+    },
+    "right": {
+      "name": "Cardinal Freight Line Inc",
+      "address": "5402 W 74th St, Indianapolis, IN 46268",
+      "jurisdiction": "US-IN",
+      "identifiers": {
+        "cert": "IN-241880"
+      }
+    },
+    "same": false,
+    "reason": "Singular versus plural 'Lines', separate registrations and terminals."
+  },
+  {
+    "id": "newpair-80",
+    "left": {
+      "name": "Granite Peak Outfitters Inc",
+      "address": "210 S Main St, Breckenridge, CO 80424",
+      "jurisdiction": "US-CO",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Granite Peak Outfitters Inc",
+      "address": "140 W Broadway, Jackson, WY 83001",
+      "jurisdiction": "US-WY",
+      "identifiers": {}
+    },
+    "same": false,
+    "reason": "Same name in two mountain towns in different states; separate businesses."
+  },
+  {
+    "id": "newpair-81",
+    "left": {
+      "name": "Bayside Electric Inc",
+      "address": "77 Doughty Blvd, Inwood, NY 11096",
+      "jurisdiction": "US-NY",
+      "identifiers": {
+        "uei": "QL4M8RTN2VX7"
+      }
+    },
+    "right": {
+      "name": "Bayside Electric Co",
+      "address": "77 Doughty Blvd, Inwood, NY 11096",
+      "jurisdiction": "US-NY",
+      "identifiers": {
+        "uei": "RT8N2QL4MVX3"
+      }
+    },
+    "same": false,
+    "reason": "Two distinct UEIs at the same yard; separate contractors trading under similar names."
+  },
+  {
+    "id": "newpair-82",
+    "left": {
+      "name": "Nordwind Logistik GmbH",
+      "address": "Hafenstraße 44, 20359 Hamburg",
+      "jurisdiction": "DE",
+      "identifiers": {
+        "cert": "HRB 118472"
+      }
+    },
+    "right": {
+      "name": "Nordwind Logistik GmbH",
+      "address": "Handelskai 92, 1200 Wien",
+      "jurisdiction": "AT",
+      "identifiers": {
+        "cert": "FN 441907"
+      }
+    },
+    "same": false,
+    "reason": "Two national registers, two numbers, two cities; the shared name does not imply one operator."
+  },
+  {
+    "id": "newpair-83",
+    "left": {
+      "name": "Rowan Street Bakery Inc",
+      "address": "118 Rowan St, Providence, RI 02908",
+      "jurisdiction": "US-RI",
+      "identifiers": {
+        "cert": "RI-4419027"
+      }
+    },
+    "right": {
+      "name": "Rowan Street Bakeshop LLC",
+      "address": "118 Rowan St, Providence, RI 02908",
+      "jurisdiction": "US-RI",
+      "identifiers": {
+        "cert": "RI-5118204"
+      }
+    },
+    "same": false,
+    "reason": "Different registration numbers and entity forms; the second took over the site from the first."
+  },
+  {
+    "id": "newpair-84",
+    "left": {
+      "name": "Calloway Transfer & Storage LLC",
+      "address": "1207 3rd Ave S, Nashville, TN 37210",
+      "jurisdiction": "US-TN",
+      "identifiers": {
+        "ein": "82-4419703"
+      }
+    },
+    "right": {
+      "name": "Calloway Transfer and Storage LLC",
+      "address": "1207 Third Avenue South, Nashville, TN 37210",
+      "jurisdiction": "US-TN",
+      "identifiers": {
+        "ein": "82-4419703"
+      }
+    },
+    "same": true,
+    "reason": "Same EIN and same warehouse address written with an ordinal word instead of a numeral."
+  },
+  {
+    "id": "newpair-85",
+    "left": {
+      "name": "Nordvik Fiskeriselskap AS",
+      "address": "Notenesgata 3, 6002 Ålesund",
+      "jurisdiction": "NO",
+      "identifiers": {
+        "cert": "918472603"
+      }
+    },
+    "right": {
+      "name": "NORDVIK FISKERISELSKAP AS",
+      "address": "Notenesgata 3, 6002 Alesund",
+      "jurisdiction": "NO",
+      "identifiers": {
+        "cert": "918472603"
+      }
+    },
+    "same": true,
+    "reason": "Identical organisation number; only the diacritic in the postal town differs."
+  },
+  {
+    "id": "newpair-86",
+    "left": {
+      "name": "Aço Verde Indústria Ltda",
+      "address": "Rodovia Anhanguera km 98, Campinas, SP",
+      "jurisdiction": "BR",
+      "identifiers": {
+        "cnpj": "27.418.905/0001-63"
+      }
+    },
+    "right": {
+      "name": "ACO VERDE INDUSTRIA LTDA",
+      "address": "Rod. Anhanguera, km 98, Campinas, SP",
+      "jurisdiction": "BR",
+      "identifiers": {
+        "cnpj": "27.418.905/0001-63"
+      }
+    },
+    "same": true,
+    "reason": "Identical CNPJ including headquarters branch; diacritics and abbreviations differ."
+  },
+  {
+    "id": "newpair-87",
+    "left": {
+      "name": "Fairchild Enterprises Inc",
+      "address": "1900 W Carroll Ave, Chicago, IL 60612",
+      "jurisdiction": "US-IL",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Fairchild Enterprises Logistics LLC",
+      "address": "1900 W Carroll Ave, Chicago, IL 60612",
+      "jurisdiction": "US-IL",
+      "identifiers": {}
+    },
+    "same": false,
+    "reason": "Parent and subsidiary occupying one building; the fragments carry no identifier and the legal names designate different persons."
+  },
+  {
+    "id": "newpair-88",
+    "left": {
+      "name": "Meridian Analytics Ltd",
+      "address": "8 Hanover Quay, Dublin 2",
+      "jurisdiction": "IE",
+      "identifiers": {
+        "cert": "644120"
+      }
+    },
+    "right": {
+      "name": "Meridian Analytics Ltd",
+      "address": "30 Churchill Pl, London E14 5RE",
+      "jurisdiction": "GB-ENG",
+      "identifiers": {
+        "cert": "11249076"
+      }
+    },
+    "same": false,
+    "reason": "Separate companies incorporated in Ireland and England with unrelated numbers."
+  },
+  {
+    "id": "newpair-89",
+    "left": {
+      "name": "Saltmarsh Cold Storage Inc",
+      "address": "400 Pencader Rd, Newark, DE 19713",
+      "jurisdiction": "US-DE",
+      "identifiers": {
+        "lei": "2549008QJ3YVXKM2R571"
+      }
+    },
+    "right": {
+      "name": "Saltmarsh Cold Storage, Inc.",
+      "address": "400 Pencader Road, Newark, DE 19713",
+      "jurisdiction": "US-DE",
+      "identifiers": {
+        "lei": "2549008QJ3YVXKM2R571"
+      }
+    },
+    "same": true,
+    "reason": "Identical LEI, identical registered address after normalization."
+  },
+  {
+    "id": "newpair-90",
+    "left": {
+      "name": "Silver Creek Millwork Inc",
+      "address": "4408 W Lawrence Ave, Chicago, IL 60630",
+      "jurisdiction": "US-IL",
+      "identifiers": {
+        "ein": "36-4419027"
+      }
+    },
+    "right": {
+      "name": "Silver Creek Millworks Inc",
+      "address": "4408 West Lawrence Avenue, Chicago, IL 60630",
+      "jurisdiction": "US-IL",
+      "identifiers": {
+        "ein": "82-3174905"
+      }
+    },
+    "same": false,
+    "reason": "EINs differ, so despite the one-letter name difference and shared premises these are separate employers."
+  },
+  {
+    "id": "newpair-91",
+    "left": {
+      "name": "Brightwater Mills LLC",
+      "address": "Building 4, 88 Canal St, Lowell, MA 01852",
+      "jurisdiction": "US-MA",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Brightwater Mills, L.L.C.",
+      "address": "88 Canal Street, Building 4, Lowell, MA 01852",
+      "jurisdiction": "US-MA",
+      "identifiers": {}
+    },
+    "same": true,
+    "reason": "The two premises components are reordered but describe one site: 88 Canal Street, Building 4."
+  },
+  {
+    "id": "newpair-92",
+    "left": {
+      "name": "Bramble & Finch Publishing Ltd",
+      "address": "8 Trinity Walk, Bristol BS1 5EB",
+      "jurisdiction": "GB-ENG",
+      "identifiers": {
+        "cert": "09482173"
+      }
+    },
+    "right": {
+      "name": "Bramble and Finch Publishing Limited",
+      "address": "8 Trinity Walk, Bristol, BS1 5EB",
+      "jurisdiction": "GB-ENG",
+      "identifiers": {
+        "cert": "09482173"
+      }
+    },
+    "same": true,
+    "reason": "Same company number; ampersand versus 'and' and suffix expansion only."
+  },
+  {
+    "id": "newpair-93",
+    "left": {
+      "name": "Nonna's Kitchen LLC",
+      "address": "88 Atwells Ave, Providence, RI 02903",
+      "jurisdiction": "US-RI",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Nonna's Kitchen LLC",
+      "address": "121 Shrewsbury St, Worcester, MA 01604",
+      "jurisdiction": "US-MA",
+      "identifiers": {}
+    },
+    "same": false,
+    "reason": "Different states and different restaurants; the name is reused."
+  },
+  {
+    "id": "newpair-94",
+    "left": {
+      "name": "Kestrel Bay Marine Services Ltd",
+      "address": "Unit 4, Waveney Park, Lowestoft NR32 2TR",
+      "jurisdiction": "GB-ENG",
+      "identifiers": {
+        "cert": "11204567"
+      }
+    },
+    "right": {
+      "name": "Kestrel Bay Marine Services Limited",
+      "address": "Unit 4, Waveney Park Industrial Estate, Lowestoft, NR32 2TR",
+      "jurisdiction": "GB-ENG",
+      "identifiers": {
+        "cert": "11204567"
+      }
+    },
+    "same": true,
+    "reason": "Same company number; the estate name is expanded on one side and the postcode gains a comma."
+  },
+  {
+    "id": "newpair-95",
+    "left": {
+      "name": "Pinehurst Tool & Die Co",
+      "address": "4100 W Belmont Ave, Chicago, IL 60641",
+      "jurisdiction": "US-IL",
+      "identifiers": {
+        "chicago_account": "265844"
+      }
+    },
+    "right": {
+      "name": "Pinehurst Tool and Die Company",
+      "address": "4100 West Belmont Avenue, Chicago, IL 60641",
+      "jurisdiction": "US-IL",
+      "identifiers": {
+        "ein": "36-2718405"
+      }
+    },
+    "same": true,
+    "reason": "Municipal account on one side and EIN on the other cannot be cross-checked, yet the legal name and premises coincide."
+  },
+  {
+    "id": "newpair-96",
+    "left": {
+      "name": "Mundelein Paper Stock Inc",
+      "address": "4400 N Ravenswood Ave, Chicago, IL 60640",
+      "jurisdiction": "US-IL",
+      "identifiers": {
+        "chicago_account": "117642"
+      }
+    },
+    "right": {
+      "name": "Mundelein Paper Stock, Inc.",
+      "address": "4400 North Ravenswood Avenue, Chicago, IL 60640-5212",
+      "jurisdiction": "US-IL",
+      "identifiers": {
+        "chicago_account": "117642"
+      }
+    },
+    "same": true,
+    "reason": "Same municipal account; address differs only in directional abbreviation and ZIP+4."
+  },
+  {
+    "id": "newpair-97",
+    "left": {
+      "name": "Groupe Lartigue Immobilier SAS",
+      "address": "27 quai Saint-Vincent, 69001 Lyon",
+      "jurisdiction": "FR",
+      "identifiers": {
+        "siren": "434981726"
+      }
+    },
+    "right": {
+      "name": "GROUPE LARTIGUE IMMOBILIER",
+      "address": "27 Quai Saint-Vincent, 69001 Lyon",
+      "jurisdiction": "FR",
+      "identifiers": {
+        "siren": "434981726"
+      }
+    },
+    "same": true,
+    "reason": "Same SIREN; capitalization and street-type casing differ only."
+  },
+  {
+    "id": "newpair-98",
+    "left": {
+      "name": "Two Rivers Pattern Works Inc",
+      "address": "3111 Pacific Ave, Tacoma, WA 98409",
+      "jurisdiction": "US-WA",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Two Rivers Pattern Works, Inc.",
+      "address": "3111 Pacific Avenue, Tacoma, WA 98409",
+      "jurisdiction": "US-WA",
+      "identifiers": {}
+    },
+    "same": true,
+    "reason": "Identical name modulo punctuation; same address."
+  },
+  {
+    "id": "newpair-99",
+    "left": {
+      "name": "Pemberton Hill Provision Co.",
+      "address": "412 Pemberton Hill Rd, Suite 2, Raleigh, NC 27604",
+      "jurisdiction": "US-NC",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Pemberton Hill Provision Company",
+      "address": "412 Pemberton Hill Road, Ste. 2, Raleigh, NC 27604",
+      "jurisdiction": "US-NC",
+      "identifiers": {}
+    },
+    "same": true,
+    "reason": "Suffix expanded, 'Ste.' versus 'Suite'; same street number and city."
+  },
+  {
+    "id": "newpair-100",
+    "left": {
+      "name": "Ashgrove Iron & Metal Co",
+      "address": "2900 S Ashland Ave, Chicago, IL 60608",
+      "jurisdiction": "US-IL",
+      "identifiers": {
+        "chicago_account": "331508"
+      }
+    },
+    "right": {
+      "name": "Ashgrove Iron and Metal Company",
+      "address": "2900 South Ashland Avenue, Chicago, IL 60608",
+      "jurisdiction": "US-IL",
+      "identifiers": {
+        "chicago_account": "331508"
+      }
+    },
+    "same": true,
+    "reason": "Same license account and same yard address written differently."
+  }
+]

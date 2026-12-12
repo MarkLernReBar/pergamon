@@ -202,3 +202,20 @@ async def test_attributed_creator_must_still_appear_on_the_reference_page() -> N
     )
     found = await _described_title(Search([], [right]), route)  # type: ignore[arg-type]
     assert found is not None and found[0] == "The Salt Almanac"
+
+
+async def test_a_shared_author_is_only_one_clue_between_books():
+    route = _route(
+        "Ilse Marchetti's argument for workers' rights and education needs a catalogue record. "
+        "What work identifier and title does the record give?"
+    )
+    related = _page(
+        "On the Education of Daughters",
+        "On the Education of Daughters is a book by Ilse Marchetti about education in Europe.",
+    )
+    sought = _page(
+        "The Rights of Workers",
+        "The Rights of Workers is a 1911 book by Ilse Marchetti on the rights of workers.",
+    )
+    found = await _described_title(Search([], [related, sought]), route)
+    assert found and found[0] == sought.record.title

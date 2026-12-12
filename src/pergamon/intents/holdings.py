@@ -260,7 +260,8 @@ def _content_terms(
     position of the first four tokens.  A name that the search already carries in
     its own field is not a clue; one that is only a passing possessive still is.
     """
-    ignored = set(_tokens(creator or "")) if creator_is_field else set()
+    names = _tokens(creator or "")
+    ignored = set(names if creator_is_field else names[:-1])
     if title:
         ignored.update(_tokens(title))
     if year:
@@ -286,7 +287,10 @@ def _content_terms(
             proper = int(position > 0 and offset == 0 and raw[:1].isupper())
             ranked.append((-proper, -min(len(token), 14), position, token))
     ranked.sort()
-    return tuple(entry[3] for entry in ranked[:4])
+    # Preserve four subject clues even when a possessive name is a search term.
+    words = [entry[3] for entry in ranked]
+    additional = int(bool(names) and names[-1] in words[:4])
+    return tuple(words[: 4 + additional])
 
 
 def _clean_title(value: str) -> str | None:
@@ -910,7 +914,8 @@ async def _described_title(run: Run, route: HoldingsRoute) -> tuple[str, Pick] |
         tokens = set(_tokens(" ".join((title, body, passage if isinstance(passage, str) else ""))))
         folded = {clue_word(w) for w in tokens}
         hits = sum(1 for term in route.terms if clue_word(term) in folded)
-        credit = int(bool(names) and names[-1] in tokens)
+        # An incidental name may already be counted among the subject clues.
+        credit = int(bool(names) and names[-1] not in route.terms and names[-1] in tokens)
         dated = int(bool(route.year) and str(route.year) in tokens)
         if attributed and not credit:
             continue

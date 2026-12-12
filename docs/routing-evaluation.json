@@ -263,8 +263,7 @@
         ],
         "results": [
           "worldbank-procurement/notices.search",
-          "contracts-finder/notices.search",
-          "ted/notices.search"
+          "contracts-finder/notices.search"
         ],
         "rank": 1,
         "correct": true

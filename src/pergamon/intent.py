@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 from collections.abc import Iterator
 
+from pergamon import papers
 from pergamon.banks import BankQuery
 from pergamon.intents import (
     Route,
@@ -131,6 +132,7 @@ def _interpretations(clean: str) -> Iterator[Route]:
     # Let a concrete interpretation outrank incidental, incomplete ones.
     missing = None
     for handler in (
+        papers.interpret,
         jobs.interpret,
         legislation.interpret,
         civic.interpret,
@@ -153,7 +155,11 @@ def _interpretations(clean: str) -> Iterator[Route]:
 
 def _ground(registry: ProviderRegistry, text: str, route: Route) -> Route:
     """Use independent retrieval to veto a plausible but off-topic interpretation."""
-    if not route.calls or route.kind == "contractors" or isinstance(route, BankQuery):
+    if (
+        not route.calls
+        or route.kind == "contractors"
+        or isinstance(route, (BankQuery, papers.PaperRoute))
+    ):
         return route
     ranked = registry.rank_capabilities(text, limit=3)
     if any(
@@ -207,8 +213,10 @@ def decide(registry: ProviderRegistry, request: PlanRequest) -> tuple[TaskPlan, 
     if request.inputs or registry.exact_capability(request.task) or _reference(request.task):
         if not original.calls:
             return original, None
-        if canonical_doi(request.task):
-            return original, Route(kind="papers", calls=original.calls, scope="Publication by DOI")
+        if doi := canonical_doi(request.task):
+            return original, papers.exact(
+                Route(kind="papers", calls=original.calls, scope="Publication by DOI"), doi
+            )
         return original, Route(calls=original.calls)
     if original.route == "alternative":
         return original, None

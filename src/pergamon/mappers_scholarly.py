@@ -329,7 +329,7 @@ def _datacite_publication(provider: str, record: dict[str, JsonValue]) -> Public
         authors=authors,
         venue=string_value(types.get("resourceTypeGeneral")),
         doi=doi,
-        attributes=dict(record),
+        attributes={**record, "publicationYear": attributes.get("publicationYear")},
     )
 
 

@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 import unicodedata
 
-from pergamon import banks, places
+from pergamon import banks, papers, places
 from pergamon.contractors import contractors
 from pergamon.intent import decide
 from pergamon.intents import Route
@@ -114,6 +114,8 @@ async def _lookup(run: Run, route: Route) -> list[Row]:
         return candidates
     if route.kind in ("detail", "dataset", "related", "weather"):
         first = records[0]
+        if route.kind in ("detail", "dataset") and report.calls[0].capability.endswith(".get"):
+            return [p.row() for p in records]
         if route.kind == "weather" and (
             first.record.kind == "observation" or report.calls[0].provider == "nws"
         ):
@@ -181,6 +183,8 @@ async def ask(service: Research, request: AskRequest, request_id: str) -> Report
     run = Run(service, request, report, request_id)
     if isinstance(route, LicenseCohort):
         rows = await contractors(run, route)
+    elif isinstance(route, papers.PaperRoute):
+        rows = await papers.collect(run, route)
     elif isinstance(route, banks.BankQuery):
         rows = await banks.collect(run, route)
     elif isinstance(route, places.PlaceRoute):

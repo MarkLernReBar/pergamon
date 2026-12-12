@@ -17,7 +17,9 @@ if TYPE_CHECKING:
 
 
 def _flat(text: str) -> str:
-    words = re.findall(r"\w+", unicodedata.normalize("NFKC", text).casefold())
+    decomposed = unicodedata.normalize("NFKD", text)
+    folded = "".join(ch for ch in decomposed if not unicodedata.combining(ch))
+    words = re.findall(r"\w+", folded.replace(".", "").casefold())
     if len(words) > 1 and words[0] == "the":
         words = words[1:]
     return " ".join(words)
@@ -184,6 +186,8 @@ _STATE_CODE_AFTER = re.compile(r"\bstate\s+([A-Z]{2})\b")
 _STATE_NAME_BEFORE = re.compile(r"\b(" + _STATE_PATTERN + r")\s+state\b", re.I)
 _US_CODES = set(_US_STATES.values())
 
+_STATE_TRAILING = re.compile(r",\s*(?:the\s+)?(" + _STATE_PATTERN + r")\b", re.I)
+
 _COMPANY_TERM = re.compile(
     r"\b(?:compan(?:y|ies)|business(?:es)?|firms?|corporations?|corp\b|enterprises?|"
     r"legal\s+entit(?:y|ies)|entit(?:y|ies)|organi[sz]ations?|startups?|"
@@ -259,6 +263,13 @@ _OWNERSHIP = re.compile(
     r"\b(?:who\s+owns|owner\s+of|parent\s+(?:company|organization|organisation)|"
     r"subsidiar(?:y|ies)|shareholders?|beneficial\s+owner|acquired\s+by|merger|"
     r"(?:that|which)\s+owns|owns|branches?|branch\s+(?:locations?|offices?)|registered\s+agent)\b",
+    re.I,
+)
+# A sentence can define an entity by its place in a group: "the parent company is X".
+# That names a registrant; it does not ask who owns whom.
+_OWNERSHIP_DEFINITION = re.compile(
+    r"\b(?:parent(?:\s+(?:company|organization|organisation))?|owner|subsidiar(?:y|ies)|"
+    r"holding\s+company)\b[^.;:]{0,40}?\b(?:is|are|was|were)\s+(?:the\s+)?[A-Z]",
     re.I,
 )
 _OTHER_DOMAIN = re.compile(
@@ -409,47 +420,7 @@ _FINLAND_CONTEXT = re.compile(
 
 _QUOTED = re.compile(r"[\"“”]([^\"“”]{2,160})[\"“”]")
 _QUOTED_SINGLE = re.compile(r"(?<!\w)['‘]([^'’]{2,160})['’](?!\w)")
-_REGISTERED_AS = re.compile(
-    r"\b(?:registered|known|listed|traded|operating)\s+as\s+(.+)", re.I
-)
-_NAMED = re.compile(r"\b(?:named|called|known\s+as)\s+(.+)", re.I)
-_TASK_OF = re.compile(
-    r"\b(?:legal\s+name|official\s+name|registered\s+name|company\s+name|business\s+name|"
-    r"trading\s+name|trade\s+name|legal\s+title|official\s+title|registered\s+title|"
-    r"corporate\s+title|company\s+title|registered\s+address|registered\s+office|"
-    r"legal\s+address|head(?:quarters| office)|HQ|jurisdiction|registration\s+number|"
-    r"registration\s+date|registration\s+status|company\s+number|registered\s+number|"
-    r"country\s+of\s+registration|place\s+of\s+registration|domicile|legal\s+form|"
-    r"company\s+type|date\s+of\s+incorporation|incorporation\s+date|date\s+of\s+registration|"
-    r"place\s+of\s+incorporation|country\s+of\s+incorporation|"
-    r"legal\s+status|company\s+status|status|address|"
-    r"LEI|SIREN|SIRET|CNPJ|EIN|ROR(?:\s+ID)?|charity\s+number|VAT\s+number|"
-    r"org\.?\s*(?:number|no\.?)|organisasjonsnummer|organisasjonsnr|"
-    r"organi[sz]ation\s+number|business\s+ID|Y-tunnus|yritystunnus)\b"
-    r"\s+(?:of|for|on)\s+(.+)",
-    re.I,
-)
-_TASK_IS = re.compile(
-    r"\b(?:legal\s+name|official\s+name|registered\s+name|company\s+name|"
-    r"business\s+name|legal\s+title|official\s+title|registered\s+title)\b"
-    r"\s+(?:is|was|reads)\s+(.+)",
-    re.I,
-)
-_POSSESSIVE = re.compile(
-    r"(.+?)['’]s\s+(?:legal\s+name|official\s+name|registered\s+name|company\s+name|"
-    r"business\s+name|legal\s+title|official\s+title|registered\s+title|"
-    r"registered\s+address|registered\s+office|legal\s+address|head(?:quarters| office)|"
-    r"HQ|jurisdiction|registration\s+number|registration\s+date|registration\s+status|"
-    r"company\s+number|registered\s+number|country\s+of\s+registration|"
-    r"place\s+of\s+registration|domicile|legal\s+form|legal\s+status|company\s+status|status|"
-    r"company\s+type|date\s+of\s+incorporation|incorporation\s+date|date\s+of\s+registration|"
-    r"place\s+of\s+incorporation|country\s+of\s+incorporation|"
-    r"corporate\s+title|company\s+title|trading\s+name|trade\s+name|"
-    r"LEI|SIREN|SIRET|CNPJ|EIN|ROR(?:\s+ID)?|charity\s+number|VAT\s+number|"
-    r"org\.?\s*(?:number|no\.?)|organisasjonsnummer|organisasjonsnr|"
-    r"organi[sz]ation\s+number|business\s+ID|Y-tunnus|yritystunnus|address)\b",
-    re.I,
-)
+
 _ACTION = (
     r"(?:find|search(?:\s+for)?|look\s*up|identify|verify|resolve|check|confirm|get|"
     r"retrieve|locate|show|list)"
@@ -460,19 +431,10 @@ _ENTITY_NOUN = (
     r"universit(?:y|ies)|colleges?|institutes?|research\s+(?:organi[sz]ations?|"
     r"institutions?))"
 )
-_ACTION_ENTITY = re.compile(
-    r"\b" + _ACTION + r"\s+(?:me\s+)?(?:the\s+|a\s+|an\s+)?(?:\d+\s+)?"
-    r"(?:(?:French|Norwegian|Finnish|Brazilian|German|British|American|Canadian|"
-    r"Australian|Italian|Spanish|Dutch|Belgian|Swiss|Swedish|Danish|Irish|Polish|"
-    r"Portuguese|Mexican|Japanese|Chinese|Indian|Korean|Israeli|Austrian|Czech|"
-    r"Greek|Turkish|Russian|Argentine|Chilean|Colombian|Peruvian|Egyptian|Nigerian|"
-    r"Kenyan|Saudi|Emirati)\s+)?(?:registered\s+)?"
-    + _ENTITY_NOUN
-    + r"\s*(?:named|called)?\s*(.+)",
+_INDIRECT_SUBJECT = re.compile(
+    r"\b(?:the|this|that)\s+(?:" + _ENTITY_NOUN + r")\s+"
+    r"(?:that|which|who|whose|behind|making|producing|operating|running|owning)\b",
     re.I,
-)
-_ACTION_PLAIN = re.compile(
-    r"\b" + _ACTION + r"\s+(?:me\s+)?(?:the\s+)?(.+)", re.I
 )
 _REGISTRY_FOR = re.compile(
     r"\b(?:search|look\s*up|find|query|check)\s+(?:the\s+)?"
@@ -490,61 +452,16 @@ _SOURCE_AFTER = re.compile(
     r"\b",
     re.I,
 )
-_SOURCE_PREFIX = re.compile(
-    r"^(?:" + _SOURCE.pattern + r")\s*(?:record|entry|profile|page|api)?\s+(.+)",
-    re.I,
-)
-_NAME_OF_COMPANY = re.compile(
-    r"\b(?:company|business|firm|legal\s+entity)\s+name\s+(?:of|for)\s+(.+)|"
-    r"\b(?:official|legal|registered|full|company|business)?\s*name\s+of\s+(?:the\s+)?"
-    r"(?:company|business|firm|entity)\s+(.+)",
-    re.I,
-)
-_NAME_OF_ANY = re.compile(
-    r"\b(?:official|legal|registered|full|company|business)?\s*name\s+of\s+(.+)",
-    re.I,
-)
-_MATCH_NAME = re.compile(
-    r"\b(?:matching|match(?:es)?|with\s+the\s+name|under\s+the\s+name|whose\s+name\s+is|"
-    r"with\s+the\s+(?:exact|legal|official|registered|full)\s+name|the\s+name\s+is)"
-    r"\s+(.+)",
-    re.I,
-)
-_STATE_TRAILING = re.compile(r",\s*(?:the\s+)?(" + _STATE_PATTERN + r")\b", re.I)
-_WHERE_IS = re.compile(
-    r"\b(?:where|in\s+which\s+country|which\s+country)\s+(?:is|was)\s+(.+?)\s+"
-    r"(?:registered|incorporated|headquartered|based|located|domiciled)\b",
-    re.I,
-)
-_WHERE_DOES = re.compile(
-    r"\bwhere\s+does\s+(.+?)\s+(?:have|hold|keep)\s+(?:its|their)\s+"
-    r"(?:registered\s+office|registered\s+address|legal\s+address|head(?:quarters| office)|HQ)\b",
-    re.I,
-)
-_IS_REGISTERED = re.compile(
-    r"\bis\s+(.+?)\s+(?:still\s+)?(?:registered|incorporated|active|in\s+good\s+standing|"
-    r"dissolved|struck\s+off)\b",
-    re.I,
-)
-_DOES_EXIST = re.compile(
-    r"\bdoes\s+(.+?)\s+(?:still\s+)?(?:exist|operate|have\s+a\s+registration)\b",
-    re.I,
-)
-_WHEN_REGISTERED = re.compile(
-    r"\bwhen\s+(?:was|did)\s+(.+?)\s+(?:incorporated|registered)\b", re.I
-)
-_IS_A = re.compile(
-    r"\b(?:is|was)\s+(.+?)\s+(?:a|an)\s+(?:registered\s+)?(?:company|business|corporation|"
-    r"university|college|institute|charity|non-?profit)\b",
-    re.I,
-)
-_JURISDICTION = re.compile(
-    r"\b(?:which|what)\s+jurisdiction\s+(?:is|does)\s+(.+?)(?:\s+(?:in|under|fall|"
-    r"belong|come))?\b",
+_ACTION_COUNTRY = re.compile(
+    r"\b" + _ACTION + r"\s+(?!the\b)(.+?)\s+(?:in|of)\s+(?:the\s+)?(?:"
+    + _COUNTRY_PATTERN
+    + r"|"
+    + _STATE_PATTERN
+    + r")\b",
     re.I,
 )
 
-# Label-only requests are used to ask for a missing identifier without inventing a search.
+# Label-only requests ask for a missing identifier rather than naming a subject.
 _LEI_REQUEST = _LEI_LABEL
 _ROR_REQUEST = _ROR_LABEL
 _SIREN_REQUEST = re.compile(r"\bSIREN\b|\bSIRET\b", re.I)
@@ -571,111 +488,114 @@ _NON_EU_VAT = re.compile(
     re.I,
 )
 
-_PREFIX_DESCRIPTOR = re.compile(
-    r"^(.+?)\s+(?:non-?profit|charity|company|business|firm|corporation)\b",
-    re.I,
-)
-_DESCRIPTOR_NAME = re.compile(
-    r"^(?:the\s+)?(?:(?:" + _COUNTRY_PATTERN + r"|" + _STATE_PATTERN + r")\s+)?"
-    r"(?:registered\s+)?(?:company|business|firm|corporation|charity|non-?profit|"
-    r"foundation|trust)\s+(.+)",
-    re.I,
-)
-_RESEARCH_DESCRIPTOR = re.compile(
-    r"^(?:the\s+)?(?:" + _COUNTRY_PATTERN + r"|" + _STATE_PATTERN + r")\s+"
-    r"(?:university|college|institute|research\s+(?:organization|institution))\s+(.+)",
-    re.I,
-)
-_PREFIX_TASK = re.compile(
-    r"^(.+?)\s+(?:['’]s\s+)?(?:ROR(?:\s+ID)?|LEI|SIREN|SIRET|CNPJ|EIN|charity\s+number|"
-    r"VAT\s+number|org\.?\s*(?:number|no\.?)|organisasjonsnummer|organisasjonsnr|"
-    r"organi[sz]ation\s+number|business\s+ID|Y-tunnus|yritystunnus|"
-    r"legal\s+name|official\s+name|registered\s+name|registered\s+address|"
-    r"registered\s+office|legal\s+address|jurisdiction|registration\s+number|"
-    r"registration\s+date|registration\s+status|company\s+number|legal\s+form|"
-    r"company\s+type|date\s+of\s+incorporation|incorporation\s+date|date\s+of\s+registration|"
-    r"place\s+of\s+incorporation|country\s+of\s+incorporation|"
-    r"legal\s+status|company\s+status|status|corporate\s+title|company\s+title|"
-    r"trading\s+name|trade\s+name|headquarters|head\s+office|address)\s*\??$",
-    re.I,
-)
-_PREFIX_GEO = re.compile(
-    r"^(.+?)\s+(?:in|of|based\s+in|located\s+in|registered\s+in)\s+(?:the\s+)?(?:"
-    + _COUNTRY_PATTERN
-    + r"|"
-    + _STATE_PATTERN
-    + r")\s*\??$",
-    re.I,
-)
-_PREFIX_STATE_CODE = re.compile(r"^(.+?)\s*,\s*([A-Z]{2})\s*\??$")
-_PREFIX_STATE_TRAILING = re.compile(
-    r"^(.+?)\s*,\s*(?:the\s+)?(?:" + _STATE_PATTERN + r")\s*\??$", re.I
-)
-_PREFIX_GEO_PAREN = re.compile(
-    r"^(.+?)\s*\(\s*(?:" + _COUNTRY_PATTERN + r"|" + _STATE_PATTERN + r")\s*\)\s*\??$",
-    re.I,
-)
-_GEO_BASED_PREFIX = re.compile(
-    r"^(?:the\s+)?(?:" + _COUNTRY_PATTERN + r"|" + _STATE_PATTERN + r")-based\s+(.+)",
-    re.I,
-)
-_ACTION_COUNTRY = re.compile(
-    r"\b(?:find|search(?:\s+for)?|look\s*up|identify|verify|resolve|locate)\s+(?!the\b)"
-    r"(.+?)\s+(?:in|of)\s+(?:the\s+)?(?:France|Norway|Finland|Brazil)\b",
-    re.I,
-)
-_WHERE_RESEARCH = re.compile(
-    r"\bwhere\s+(?:is|was)\s+(?:the\s+)?(.+?(?:universit(?:y|ies)|college|institute|"
-    r"polytechnic|academy))\b",
-    re.I,
-)
-_IS_IN_SOURCE = re.compile(
-    r"\b(?:is|does)\s+(?:the\s+)?(.+?)\s+(?:in|listed\s+in|part\s+of|registered\s+in|"
-    r"appear\s+in)\s+(?:the\s+)?(?:ROR|Research\s+Organization\s+Registry)\b",
-    re.I,
-)
-_WHEN_FOUNDED_RESEARCH = re.compile(
-    r"\bwhen\s+(?:was|did)\s+(.+?)\s+(?:founded|established)\b", re.I
-)
-_RESEARCH_PHRASE = re.compile(
-    r"\b((?:[A-Z][\w'’&.-]*\s+){0,6}(?:University|College|Institute|Polytechnic|Academy)"
-    r"(?:\s+(?:of|for|at)\s+[A-Z][\w'’&.-]*(?:\s+[A-Z][\w'’&.-]*){0,5}|"
-    r"\s+[A-Z][\w'’&.-]*(?:\s+[A-Z][\w'’&.-]*){0,2})?)\b"
-)
-
-# A proper-name run: capitalized tokens joined by capitalization or a lowercase link
-# word ("University of Oxford", "Bank of America", "Johnson and Johnson"). Punctuation
-# ends the run, so a trailing appositive ("..., the German chemicals company") is dropped.
-_PROPER = r"[A-Z][\w'’&./\-]*"
-_PROPER_LINK = (
-    r"(?:of|the|and|for|de|del|della|der|den|van|von|da|di|du|la|le|und|y|e)"
-)
-_PROPER_RUN = _PROPER + r"(?:(?:\s+(?:" + _PROPER + r"|" + _PROPER_LINK + r")))*"
-# Questions name a subject after the field they ask about: "the city of X", "the LEI for X".
-_FIELD_NAME = re.compile(
-    r"(?:(?P<lead>" + _PROPER_RUN + r")\s+)?\b(?P<word>(?i:of|for))\s+(?:(?i:the)\s+)?"
-    r"(?P<name>" + _PROPER_RUN + r")"
-)
-# A name that still contains registry vocabulary or ends in a function word is a
-# fragment of the request, never an organization.
+# Every word that labels a requested field or a source, never the registrant.
 _ASK_WORDS = re.compile(
-    r"\b(?:LEI|ROR(?:\s+ID)?|SIREN|SIRET|CNPJ|EIN|VAT|IRS|charity\s+number|"
-    r"address|jurisdiction|registration|registered\s+office|head\s*office|"
-    r"headquarters|HQ)\b",
-    re.I,
-)
-_STOP_END = re.compile(
-    r"\b(?:the|a|an|of|for|and|or|in|at|on|to|by|with|its|their|that|which|who|"
-    r"from|as)\s*$",
-    re.I,
-)
-_LEADING_PRONOUN = re.compile(r"^(?:i|i['’]m|we|we['’]re|me|my|our)\b", re.I)
-_INDIRECT_SUBJECT = re.compile(
-    r"\b(?:the|this|that)\s+(?:" + _ENTITY_NOUN + r")\s+"
-    r"(?:that|which|who|whose|behind|making|producing|operating|running|owning)\b",
+    r"\b(?:LEI|legal\s+entity\s+identifier|ROR(?:\s+ID)?|SIREN|SIRET|CNPJ|EIN|VAT|VIES|"
+    r"IRS|charity\s+number|registration\s+number|registration\s+date|company\s+number|"
+    r"legal\s+form|legal\s+name|official\s+name|registered\s+name|company\s+name|"
+    r"address|mailing\s+address|registered\s+office|registered\s+address|legal\s+address|"
+    r"head\s*office|headquarters|HQ|jurisdiction|status|NTEE|NAF|NACE|CNAE)\b",
     re.I,
 )
 
+# A proper name is a run of capitalized words joined by lowercase connectors
+# ("University of Oxford", "Johnson and Johnson"). Reading tokens instead of matching a
+# fixed list of sentence shapes keeps the name independent of where a long question
+# puts it and of the roles, fields and places wrapped around it.
+_TOKEN = re.compile(r"[\w'’&./\-]+|[^\w\s]")
+_CONNECTOR = frozenset(
+    "of the and or nor for de des du della der den van von da di la le und y e et &".split()
+)
+_DETERMINER = frozenset("the a an this that these those".split())
+# Capitalized words that open a sentence, question or clause: a run cannot begin with one.
+_CLAUSE_HEAD = frozenset(
+    """what which who whom whose where when why how is are was were be been being
+    does do did has have had can could should would will may might must
+    i we you he she it they me us them my our your his her its their
+    find search look show give tell provide get retrieve locate identify verify confirm
+    check list name quote explain describe compare cite report
+    for from with by about on at in into over under between among after before during
+    and or but also however additionally furthermore please note see use using according
+    """.split()
+)
+# Words that introduce a named subject: "the ROR of X", "held by X", "X is ...".
+_FRAME = frozenset(
+    "of for by as from is was are were named called registered filed known trading".split()
+)
+_VERB_AFTER = frozenset(
+    "is are was were has have had files holds carries operates appears runs owns needs".split()
+)
+# A hyphen followed by lowercase ("New York-based") makes a compound adjective that
+# qualifies a later name, not part of it.
+_COMPOUND = re.compile(r"^[A-Z][\w'’.]*-[a-z][\w'’\-]*$")
+# Single words that are registry vocabulary rather than a name.
+_LABEL = re.compile(
+    r"^(?:lei|ror|siren|siret|cnpj|ein|vat|vies|irs|hq|naf|nace|cnae|ntee|id|ids|gleif|"
+    r"propublica|brasilapi|brreg|brønnøysund|enhetsregisteret|prh|ytj|registry|register|"
+    r"database)$",
+    re.I,
+)
+_LABEL_PATTERNS = (
+    _LEI_LABEL,
+    _ROR_LABEL,
+    _SIREN_REQUEST,
+    _EIN_REQUEST,
+    _NORWAY_REQUEST,
+    _FINLAND_REQUEST,
+    _VAT_REQUEST,
+    _CNPJ_LABEL,
+    _ASK_WORDS,
+)
+
+# A register may append a legal form the caller abbreviates or spells out. Grouping the
+# forms lets "Siemens AG" match the register's "Siemens Aktiengesellschaft" without
+# treating two different names as equal.
+_FORM_CLASS: dict[str, str] = {
+    "inc": "inc", "incorporated": "inc",
+    "ltd": "ltd", "limited": "ltd", "public limited company": "plc", "plc": "plc",
+    "llc": "llc",
+    "gmbh": "gmbh", "gesellschaft mit beschrankter haftung": "gmbh",
+    "ag": "ag", "aktiengesellschaft": "ag", "se": "se", "societas europaea": "se",
+    "sa": "sa", "societe anonyme": "sa", "sociedad anonima": "sa",
+    "sas": "sas", "societe par actions simplifiee": "sas",
+    "sarl": "sarl", "societe a responsabilite limitee": "sarl",
+    "bv": "bv", "besloten vennootschap": "bv",
+    "nv": "nv", "naamloze vennootschap": "nv",
+    "ab": "ab", "aktiebolag": "ab",
+    "oy": "oy", "osakeyhtio": "oy", "oyj": "oyj", "julkinen osakeyhtio": "oyj",
+    "as": "as", "asa": "asa", "allmennaksjeselskap": "asa",
+    "pty": "pty", "proprietary limited": "pty",
+    "spa": "spa", "societa per azioni": "spa",
+    "srl": "srl", "societa a responsabilita limitata": "srl",
+    "corp": "corp", "corporation": "corp", "co": "co", "company": "co",
+    "holdings": "holdings", "group": "group", "lp": "lp", "llp": "llp", "kk": "kk",
+}
+# The long form a register may print where the caller abbreviated the legal form.
+_FORM_LONG: dict[str, str] = {
+    "inc": "Incorporated",
+    "ltd": "Limited",
+    "plc": "Public Limited Company",
+    "gmbh": "Gesellschaft mit beschränkter Haftung",
+    "ag": "Aktiengesellschaft",
+    "se": "Societas Europaea",
+    "sa": "Société Anonyme",
+    "sas": "Société par Actions Simplifiée",
+    "sarl": "Société à Responsabilité Limitée",
+    "bv": "Besloten Vennootschap",
+    "nv": "Naamloze Vennootschap",
+    "ab": "Aktiebolag",
+    "oy": "Osakeyhtiö",
+    "oyj": "Julkinen Osakeyhtiö",
+    "asa": "Allmennaksjeselskap",
+    "pty": "Proprietary Limited",
+    "spa": "Società per Azioni",
+    "srl": "Società a responsabilità limitata",
+}
+# Entity words that end a registered name but are not exchangeable legal forms.
+_ENTITY_SUFFIX = frozenset(
+    "foundation trust society association institute institut university college "
+    "academy polytechnic organisation organization council authority".split()
+)
 # --------------------------------------------------------------------------- helpers
 
 
@@ -783,183 +703,231 @@ def _exact_name(text: str) -> bool:
     )
 
 
-def _clean_name(raw: str) -> str | None:
-    name = raw.strip().strip("\"'‘’“”").strip()
-    patterns = (
-        r"^(?:find|search(?:\s+for)?|look\s*up|identify|verify|resolve|check|confirm|"
-        r"get|retrieve|locate|show|list)\s+",
-        r"^(?:the|a|an)\s+",
-        r"^(?:\d{1,3}|one|two|three|four|five|six|seven|eight|nine|ten)\.?\s+",
-        r"^(?:what|which|who|where|when|why|how|tell|please|give|provide|show|find|"
-        r"search(?:\s+for)?|look\s*up|identify|verify|resolve|check|confirm|get|retrieve|"
-        r"locate)\b.*?\b(?:is|are|was|were|about|for|of)\s+",
-        r"^(?:the|a|an)\s+",
-        r"^(?:(?:" + _COUNTRY_PATTERN + r"|" + _STATE_PATTERN + r")\s+)?"
-        r"(?:registered\s+)?(?:company|business|firm|corporation|legal\s+entity|entity|"
-        r"organi[sz]ation|charity|non-?profit|foundation|trust)\s+",
-        r"\s+with\s+(?:the\s+)?state\s+[A-Z]{2}\s*$",
-        r"\s+(?:in|at|from|based\s+in|located\s+in|registered\s+in|headquartered\s+in|"
-        r"incorporated\s+in)\s+(?:the\s+)?(?:"
-        + _COUNTRY_PATTERN
-        + r"|"
-        + _STATE_PATTERN
-        + r")\b.*$",
-        r",\s*(?:" + _COUNTRY_PATTERN + r"|" + _STATE_PATTERN + r")\s*$",
-        r"\s*\(\s*(?:" + _COUNTRY_PATTERN + r"|" + _STATE_PATTERN + r")\s*\)\s*$",
-        r"\s+(?:in|on|at)\s+(?:the\s+)?(?:[A-Za-z'’\-]+\s+){0,4}"
-        r"(?:registry|register|database|records|api)\b.*$",
-        r"\s+(?:non-?profit|charity|company|business|firm)\s*$",
+def _form_key(token: str) -> str | None:
+    return _FORM_CLASS.get(token.strip(".,;:()").replace(".", "").casefold())
+
+
+def _expanded_form(name: str) -> str | None:
+    """Spell out a trailing abbreviated legal form, e.g. "AG" as "Aktiengesellschaft".
+
+    A register may index the entity under the spelled-out form only; the spelled-out
+    search is an extra attempt, and a returned record must still carry the name.
+    """
+    words = name.split()
+    if not words:
+        return None
+    long_form = _FORM_LONG.get(_form_key(words[-1]) or "")
+    if not long_form or long_form.casefold() == words[-1].strip(".,").casefold():
+        return None
+    return " ".join([*words[:-1], long_form])
+
+
+def _possessive(token: str) -> bool:
+    return token.endswith(("'s", "’s"))
+
+
+def _geographic(token: str) -> bool:
+    base = re.sub(r"['’]s$", "", token)
+    return _country_code(base) is not None or _state_code(base) is not None
+
+
+def _tokens(text: str) -> list[tuple[str, int]]:
+    return [(found.group(0), found.start()) for found in _TOKEN.finditer(text)]
+
+
+def _runs(tokens: list[tuple[str, int]]) -> list[list[int]]:
+    """Index runs of capitalized words joined by connectors, split at clause and label words."""
+    runs: list[list[int]] = []
+    current: list[int] = []
+    for index, (token, _) in enumerate(tokens):
+        low = token.casefold()
+        head = low.split("'")[0].split("’")[0]
+        if token[0].isupper() and low not in _DETERMINER and head not in _DETERMINER:
+            if low in _CLAUSE_HEAD or head in _CLAUSE_HEAD or _label_word(token):
+                if current:
+                    runs.append(current)
+                current = []
+                continue
+            current.append(index)
+            if _COMPOUND.match(token):
+                runs.append(current)
+                current = []
+            continue
+        elif current and low in _CONNECTOR:
+            current.append(index)
+        elif current:
+            runs.append(current)
+            current = []
+    if current:
+        runs.append(current)
+    return runs
+
+
+def _neighbour(
+    tokens: list[tuple[str, int]], start: int, step: int
+) -> tuple[str, int] | None:
+    index = start + step
+    while 0 <= index < len(tokens):
+        token = tokens[index][0]
+        if any(character.isalnum() for character in token):
+            return token, index
+        if token not in ("\"", "“", "”", "'", "‘", "’"):
+            return token, index
+        index += step
+    return None
+
+
+def _trim_place(name: str, text: str) -> str:
+    """Drop a trailing "of New York" that names the question's jurisdiction, not the entity.
+
+    "Bank of England" and "University of Cape Town" keep their place because the
+    question does not read it as a jurisdiction.
+    """
+    country, state = _country(text), _us_state(text)
+    match = re.match(
+        r"^(?P<base>.+?)\s+(?:of|in|at|from)\s+(?:the\s+)?(?P<place>[A-Za-z][\w'’.\- ]*)$",
+        name,
     )
-    for pattern in patterns:
-        name = re.sub(pattern, "", name, flags=re.I)
-    name = re.split(
-        r"\s+(?:which|that|who|whose|where|when|and\s+its)\b", name, maxsplit=1, flags=re.I
-    )[0]
-    name = re.sub(r",\s*(?:a|an|the)\s+.*$", "", name, flags=re.I)
-    name = re.sub(r"[\s,;:.?!\-]+$", "", name)
-    if (
-        not name
-        or len(name) < 2
-        or _country_code(name)
-        or _state_code(name)
-        or _SOURCE.fullmatch(name)
-        or _ASK_WORDS.search(name)
-        or _STOP_END.search(name)
-        or _LEADING_PRONOUN.match(name)
-    ):
-        return None
-    if re.match(
-        r"^(?:what|which|who|where|when|why|how|tell|please|give|provide|show|find|"
-        r"search|look|identify|verify|resolve|check|confirm|get|retrieve|locate|that|this|"
-        r"it|they|behind|after|matching|with|under|in|at|from|of|the)\b",
-        name,
-        re.I,
-    ):
-        return None
-    if re.fullmatch(
-        r"(?:find|search|look|identify|verify|resolve|check|confirm|get|retrieve|locate|"
-        r"show|list|tell|please|give|provide|explain|describe|about|id|identifier|record|"
-        r"profile|api|number|code|lei|siren|siret|cnpj|ein|ror|vat|charity)",
-        name,
-        re.I,
-    ):
-        return None
-    if re.fullmatch(
-        r"(?:companies|businesses|firms|organizations|organisations|entities|"
-        r"universities|colleges|institutes|charities|nonprofits|non-profits|"
-        r"research\s+(?:organizations|organisations|institutes)|university|college|"
-        r"institute|charity|nonprofit|non-profit|foundation|company|business)",
-        name,
-        re.I,
-    ):
-        return None
+    if not match:
+        return name
+    place = match.group("place")
+    if (state and _state_code(place) == state) or (country and _country_code(place) == country):
+        return match.group("base")
     return name
 
 
-def _first_name(text: str, patterns: tuple[re.Pattern[str], ...]) -> str | None:
-    for pattern in patterns:
-        match = pattern.search(text)
-        if match:
-            captured = next((group for group in match.groups() if group), None)
-            if captured:
-                name = _clean_name(captured)
-                if name:
-                    return name
-    return None
+def _label_word(word: str) -> bool:
+    """True for a word that names the requested field or its source."""
+    token = word.strip(".,;:?!\"“”")
+    if not token:
+        return False
+    return any(pattern.fullmatch(token) for pattern in (*_LABEL_PATTERNS, _LABEL))
+
+
+def _candidate_name(
+    text: str, tokens: list[tuple[str, int]], run: list[int]
+) -> tuple[str, int, int] | None:
+    indices = list(run)
+    words = [tokens[index][0] for index in indices]
+    while words and words[-1].casefold() in _CONNECTOR:
+        words.pop()
+        indices.pop()
+    if not words:
+        return None
+    # A leading label is the step being asked for ("the SIREN of X"), not the name.
+    trimmed = False
+    while words and (_label_word(words[0]) or (trimmed and words[0].casefold() in _CONNECTOR)):
+        trimmed = True
+        words.pop(0)
+        indices.pop(0)
+    # A multi-word label can lead a run too ("legal entity identifier of X").
+    while words:
+        joined = " ".join(words)
+        cut = 0
+        for pattern in (*_LABEL_PATTERNS, _ASK_WORDS):
+            found = pattern.match(joined)
+            if found:
+                cut = max(cut, len(found.group(0).split()))
+        if not cut or cut >= len(words):
+            break
+        del words[:cut]
+        del indices[:cut]
+        while words and words[0].casefold() in _CONNECTOR:
+            words.pop(0)
+            indices.pop(0)
+    if not words:
+        return None
+    # A possessive place or person in front of a run is a qualifier, not the name.
+    if _possessive(words[0]) and sum(word[0].isupper() for word in words) > 2:
+        words.pop(0)
+        indices.pop(0)
+    if not words:
+        return None
+    last = words[-1]
+    if _possessive(last):
+        if len(words) > 1 and _form_key(words[-2]) is not None:
+            words[-1] = re.sub(r"['’]s$", "", last)
+        elif len(words) == 1:
+            following = _neighbour(tokens, indices[-1], 1)
+            if following and _LABEL.fullmatch(following[0].strip(".,;:?!\"“”")):
+                words[-1] = re.sub(r"['’]s$", "", last)
+    name = " ".join(words).strip(" \t,;:?!\"“”")
+    while name.endswith(".") and name.split()[-1].count(".") < 2:
+        name = name[:-1].rstrip(" \t,;:?!")
+    if len(name) < 2:
+        return None
+    if any(_LABEL.fullmatch(word.strip(".,;:?!\"“”")) for word in name.split()):
+        return None
+    if _SOURCE.fullmatch(name) or _ASK_WORDS.search(name):
+        return None
+    for pattern in _LABEL_PATTERNS:
+        if pattern.search(name):
+            return None
+    named = [word for word in name.split() if word[0].isupper()]
+    if named and all(_geographic(word) for word in named):
+        return None
+    if re.fullmatch(_ENTITY_NOUN, name, re.I):
+        return None
+    return _trim_place(name, text), indices[0], indices[-1]
+
+
+def _score(tokens: list[tuple[str, int]], start: int, end: int, name: str) -> float:
+    words = name.split()
+    value = 2.0 * (len(words) - 1)
+    suffix = _form_key(words[-1])
+    if suffix is not None or words[-1].strip(".").casefold() in _ENTITY_SUFFIX:
+        value += 6.0
+    if any(word.casefold() in _CONNECTOR for word in words):
+        value += 1.5
+    if len(words) > 1 and _geographic(words[-1]):
+        value -= 4.0
+    if _possessive(words[0]):
+        value -= 3.0
+    if any(_possessive(word) for word in words[1:]):
+        value -= 2.0
+    before = _neighbour(tokens, start, -1)
+    if before:
+        head = before[0].casefold().strip(".,;:?!\"“”")
+        if head in _FRAME:
+            value += 2.0
+        elif head == "the":
+            value += 1.0
+        elif re.fullmatch(r"[a-z][a-z'’\-]*", head):
+            value += 1.0
+    after = _neighbour(tokens, end, 1)
+    if after:
+        tail = after[0].casefold().strip(".,;:?!\"“”")
+        if tail in _VERB_AFTER:
+            value += 1.5
+        elif after[0] == ",":
+            value += 1.0
+    return value
 
 
 def _extract_name(text: str) -> str | None:
+    """Read the one registrant a question names, independent of its word order.
+
+    Quoted names are exact. Otherwise every run of capitalized words is a candidate;
+    a run carrying a legal or entity suffix, a connector and a naming frame outranks a
+    lone capitalized word or a role description.
+    """
     quoted = _QUOTED.search(text) or _QUOTED_SINGLE.search(text)
     if quoted:
-        name = _clean_name(quoted.group(1))
-        if name:
+        name = quoted.group(1).strip()
+        if len(name) >= 2:
             return name
-    name = _first_name(
-        text,
-        (
-            _REGISTERED_AS,
-            _TASK_OF,
-            _TASK_IS,
-            _POSSESSIVE,
-            _NAME_OF_COMPANY,
-            _NAME_OF_ANY,
-            _NAMED,
-            _MATCH_NAME,
-            _REGISTRY_FOR,
-            _SOURCE_FOR,
-            _SOURCE_AFTER,
-        ),
-    )
-    if name:
-        return name
-    entity_hint = bool(
-        _COMPANY_TERM.search(text)
-        or _COMPANY_SUFFIX.search(text)
-        or _NONPROFIT_SPECIFIC.search(text)
-        or _NONPROFIT_AMBIGUOUS.search(text)
-        or _RESEARCH_TERM.search(text)
-        or _SOURCE.search(text)
-    )
-    prefixes: tuple[re.Pattern[str], ...] = (
-        _SOURCE_PREFIX,
-        _PREFIX_TASK,
-        _WHERE_RESEARCH,
-        _IS_IN_SOURCE,
-        _WHEN_FOUNDED_RESEARCH,
-        _ACTION_COUNTRY,
-        _PREFIX_DESCRIPTOR,
-        _DESCRIPTOR_NAME,
-        _RESEARCH_DESCRIPTOR,
-        _GEO_BASED_PREFIX,
-    )
-    if entity_hint:
-        prefixes += (_PREFIX_GEO, _PREFIX_STATE_TRAILING, _PREFIX_GEO_PAREN, _PREFIX_STATE_CODE)
-    name = _first_name(text, prefixes)
-    if name:
-        return name
-    name = _field_name(text)
-    if name:
-        return name
-    name = _first_name(
-        text,
-        (
-            _WHERE_IS,
-            _WHERE_DOES,
-            _IS_REGISTERED,
-            _DOES_EXIST,
-            _WHEN_REGISTERED,
-            _IS_A,
-            _JURISDICTION,
-        ),
-    )
-    if name:
-        return name
-    match = _ACTION_ENTITY.search(text)
-    if match:
-        name = _clean_name(match.group(1))
-        if name:
-            return name
-    if _RESEARCH_TERM.search(text):
-        return _first_name(text, (_ACTION_PLAIN, _RESEARCH_PHRASE))
-    return None
-
-
-def _field_name(text: str) -> str | None:
-    """Take the subject named after the field a question asks about.
-
-    A multi-part request stacks field labels ("LEI, jurisdiction, city of X"), which
-    makes label-anchored captures swallow the whole list. The subject is instead the
-    last capitalized run introduced by "of"/"for", keeping a name that itself
-    contains "of" ("University of Oxford").
-    """
-    for match in reversed(list(_FIELD_NAME.finditer(text))):
-        lead, word, tail = match.group("lead"), match.group("word"), match.group("name")
-        raw = f"{lead} {word} {tail}" if lead else tail
-        name = _clean_name(raw)
-        if name:
-            return name
-    return None
-
+    tokens = _tokens(text)
+    found: list[tuple[float, int, str]] = []
+    for run in _runs(tokens):
+        candidate = _candidate_name(text, tokens, run)
+        if candidate:
+            name, start, end = candidate
+            found.append((_score(tokens, start, end, name), start, name))
+    if not found:
+        return None
+    # Prefer the best-supported name; ties go to the longer, earlier run.
+    found.sort(key=lambda item: (item[0], len(item[2]), -item[1]), reverse=True)
+    return found[0][2]
 
 def _source(text: str) -> str | None:
     for pattern, key in (
@@ -1357,6 +1325,15 @@ def _propublica_search(
 
 
 def _gleif_search(name: str, limit: int | None, unique: bool) -> Route:
+    alternatives = []
+    expanded = _expanded_form(name)
+    if expanded:
+        alternatives.append(
+            call("gleif", "lei-records.search", query=expanded, field="entity.legalName")
+        )
+    alternatives.append(
+        call("gleif", "lei-records.search", query=name, field="fulltext")
+    )
     return OrganizationRoute(
         calls=[
             call(
@@ -1366,14 +1343,7 @@ def _gleif_search(name: str, limit: int | None, unique: bool) -> Route:
                 field="entity.legalName",
             )
         ],
-        alternatives=[
-            call(
-                "gleif",
-                "lei-records.search",
-                query=name,
-                field="fulltext",
-            )
-        ],
+        alternatives=alternatives,
         scope="GLEIF legal entity records",
         subject=name,
         unique=unique,
@@ -1414,19 +1384,47 @@ def _local_search(
 
 
 # Legal forms a register appends to the name the caller already gave.
-_LEGAL_FORM = frozenset(
-    "inc incorporated llc ltd limited plc gmbh ag se sa sas sarl bv nv ab oy oyj "
-    "as asa pty corp corporation company co holdings group lp llp kk spa srl".split()
-)
+_LEGAL_FORM = frozenset(_FORM_CLASS)
+
+
+def _stems(name: str) -> tuple[list[str], str | None]:
+    """Split a flattened name into its words and its trailing legal-form class."""
+    words = name.split()
+    forms: list[str] = []
+    while words:
+        for size in (4, 3, 2, 1):
+            if size > len(words):
+                continue
+            key = _FORM_CLASS.get(" ".join(words[-size:]))
+            if key is not None:
+                forms.insert(0, key)
+                del words[-size:]
+                break
+        else:
+            break
+    return words, "".join(forms) or None
+
+
+_PARENTHETICAL = re.compile(r"\([^)]*\)|\[[^\]]*\]")
 
 
 def _names(pick: Pick) -> set[str]:
     record = pick.record
     values = (record.title, record.facts.get("name"), record.facts.get("legal_name"))
-    return {_flat(value) for value in values if isinstance(value, str)}
+    names: set[str] = set()
+    for value in values:
+        if not isinstance(value, str):
+            continue
+        names.add(_flat(value))
+        # Registers often append a short name in brackets: "NAME (SHORTNAME)".
+        base = _PARENTHETICAL.sub(" ", value)
+        if base != value:
+            names.add(_flat(base))
+    return names
 
 
 def _carries(pick: Pick, target: str) -> bool:
+    target_stem, target_form = _stems(target)
     for name in _names(pick):
         if name == target:
             return True
@@ -1434,12 +1432,80 @@ def _carries(pick: Pick, target: str) -> bool:
             tail = name[len(target) + 1 :].split()
             if tail and all(word.strip(".") in _LEGAL_FORM for word in tail):
                 return True
+        # The register may spell out a legal form the caller abbreviated.
+        stem, form = _stems(name)
+        if stem and stem == target_stem and form and form == target_form:
+            return True
     return False
+
+
+# A register's search row is a summary. Once one record is selected, the register's own
+# get-by-identifier call is the record that carries every field it publishes.
+_DETAIL: dict[str, tuple[str, str, str]] = {
+    "gleif": ("lei-records.get", "lei", "lei"),
+    "fr-recherche-entreprises": ("companies.get", "siren", "siren"),
+    "brreg-enhetsregisteret": ("companies.get", "organisation_number", "organisation_number"),
+    "propublica-nonprofits": ("organizations.get", "ein", "ein"),
+    "ror": ("organizations.get", "ror_id", "ror"),
+}
+_DIGIT_IDENTIFIERS = frozenset({"siren", "organisation_number", "ein"})
+
+
+def _identifier(option: str, value: str) -> str:
+    if option in _DIGIT_IDENTIFIERS:
+        return re.sub(r"\D", "", value)
+    return value.lower() if option == "ror_id" else value.upper()
+
+
+async def _detail(run: Run, route: OrganizationRoute, pick: Pick, target: str) -> Pick | None:
+    """Read the register's full record for one selected identifier, if it publishes one."""
+    spec = _DETAIL.get(route.calls[0].provider)
+    if spec is None or not target:
+        return None
+    capability, option, key = spec
+    value = pick.record.identifiers.get(key)
+    if not value:
+        return None
+    found = await run.read(
+        call(route.calls[0].provider, capability, **{option: _identifier(option, value)}),
+        1,
+    )
+    if found and _carries(found[0], target):
+        return found[0]
+    return None
 
 
 def _mentioned(pick: Pick, target: str) -> bool:
     padded = " " + target + " "
     return any(padded in " " + name + " " for name in _names(pick))
+
+
+def _rank(pick: Pick, target: str) -> tuple[int, int]:
+    """Order same-name records: exact title, exact field, carried name, then mention."""
+    if _flat(pick.record.title) == target:
+        tier = 0
+    elif target in _names(pick):
+        tier = 1
+    elif _carries(pick, target):
+        tier = 2
+    else:
+        tier = 3
+    facts = pick.record.facts
+    filled = sum(
+        1
+        for key in (
+            "registration_number",
+            "address",
+            "location",
+            "industry",
+            "registration_date",
+            "legal_form",
+            "status",
+            "jurisdiction",
+        )
+        if facts.get(key)
+    )
+    return tier, -(filled + len(pick.record.identifiers))
 
 
 async def collect(run: Run, route: Route) -> list[Row]:
@@ -1465,14 +1531,31 @@ async def collect(run: Run, route: Route) -> list[Row]:
         run.note("Some requested sources returned no records.", incomplete=True)
     records: list[Pick] = []
     seen: set[str] = set()
+    target = _flat(route.subject or "")
+    if target and any(groups) and not any(_carries(pick, target) for g in groups for pick in g):
+        # The register's name filter is fuzzy: a name that is only mentioned, or a
+        # legal form spelled out differently, needs its other index before giving up.
+        for substitute in route.alternatives:
+            if substitute.provider != route.calls[0].provider:
+                continue
+            alternate = await run.read(substitute, size)
+            if alternate and any(_carries(pick, target) for pick in alternate):
+                run.note(
+                    "The register's name search returned no record carrying the requested "
+                    f"name; results came from its {substitute.capability} index."
+                )
+                groups = [alternate]
+                break
     for group in groups:
         for pick in group:
             if pick.record.id not in seen:
                 seen.add(pick.record.id)
                 records.append(pick)
-    target = _flat(route.subject or "")
     exact = [pick for pick in records if target and _carries(pick, target)]
     selected = exact or [pick for pick in records if target and _mentioned(pick, target)]
+    if len(selected) > 1:
+        # The register's own record for the named entity leads; a fuller record breaks ties.
+        selected.sort(key=lambda pick: _rank(pick, target))
     if route.banking and len(selected) > 1:
         # INSEE NAF 64.1 covers monetary intermediation. Compare like-named entities only.
         banks = [p for p in selected if p.record.identifiers.get("naf") in ("64.11Z","64.19Z")]
@@ -1480,6 +1563,10 @@ async def collect(run: Run, route: Route) -> list[Row]:
             selected = banks
             run.note("Narrowed same-name records to French monetary intermediation (NAF 64.1). "
                      "The activity classification alone cannot establish authorization.")
+    if len(selected) == 1:
+        detailed = await _detail(run, route, selected[0], target)
+        if detailed is not None:
+            selected = [detailed]
     if not selected:
         run.note(
             "No returned record carries the requested name. The register may list this "
@@ -1537,7 +1624,7 @@ def interpret(question: str) -> Route | None:
             unsupported="Officer, employee and other personal details are not part of the "
             "public registration records this route serves."
         )
-    if entity_context and _OWNERSHIP.search(text):
+    if entity_context and _OWNERSHIP.search(text) and not _OWNERSHIP_DEFINITION.search(text):
         return Route(
             unsupported="Ownership, branch and subsidiary relationships are not established by "
             "these legal entity registration records."

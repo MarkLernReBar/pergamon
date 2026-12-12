@@ -417,7 +417,7 @@ _SOURCE_FACTS = {
 }
 
 
-def _compact(call: RecordCall, item: Primitive) -> Record:
+def _compact(call: RecordCall, item: Primitive, columns: tuple[str, ...] = ()) -> Record:
     shortened: list[str] = []
 
     def clip(name: str, value: JsonValue) -> JsonValue:
@@ -447,7 +447,7 @@ def _compact(call: RecordCall, item: Primitive) -> Record:
         for key in ("license", "columns"):
             if key in item.attributes:
                 facts[key] = clip(key, item.attributes[key])
-    for key in _SOURCE_FACTS.get(item.provider, ()):
+    for key in (*_SOURCE_FACTS.get(item.provider, ()), *columns):
         if (value := item.attributes.get(key)) is not None:
             facts[key] = clip(key, value)
     return Record(
@@ -530,7 +530,7 @@ class Research:
         return result
 
     async def _one(
-        self, call: RecordCall, request: RecordsRequest, request_id: str
+        self, call: RecordCall, request: RecordsRequest, request_id: str, columns: tuple[str, ...]
     ) -> SourceResult:
         start = time.monotonic()
         try:
@@ -552,7 +552,7 @@ class Research:
                     if canonical_doi(item.identifiers.get("doi", "")) == expected
                 ]
             page = matches[call.start : call.start + request.limit]
-            records = [_compact(call, item) for item in page]
+            records = [_compact(call, item, columns) for item in page]
             limits = response.data.get("limitations") if isinstance(response.data, dict) else None
             if call.provider == "gleif" and not limits:
                 limits = "Registry matches do not establish branch coverage or an employee roster."
@@ -598,11 +598,13 @@ class Research:
             elapsed_ms=round((time.monotonic() - start) * 1000),
         )
 
-    async def read(self, request: RecordsRequest, request_id: str) -> Evidence:
+    async def read(
+        self, request: RecordsRequest, request_id: str, *, columns: tuple[str, ...] = ()
+    ) -> Evidence:
         sources = list(
             await asyncio.gather(
                 *(
-                    self._one(call, request, f"{request_id}:{index}")
+                    self._one(call, request, f"{request_id}:{index}", columns)
                     for index, call in enumerate(request.calls)
                 )
             )

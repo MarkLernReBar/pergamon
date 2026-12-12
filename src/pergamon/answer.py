@@ -5,8 +5,10 @@ from __future__ import annotations
 import re
 import unicodedata
 
+from pergamon.contractors import contractors
 from pergamon.intent import decide
 from pergamon.intents import Route
+from pergamon.intents.contractors import LicenseCohort
 from pergamon.planning import PlanRequest
 from pergamon.questions import AskRequest, Coverage, Report, Row
 from pergamon.research import RecordCall, Research
@@ -138,6 +140,10 @@ async def ask(service: Research, request: AskRequest, request_id: str) -> Report
     if request.preview:
         return report
     run = Run(service, request, report, request_id)
-    rows = await _lookup(run, route)
+    rows = (
+        await contractors(run, route)
+        if isinstance(route, LicenseCohort)
+        else await _lookup(run, route)
+    )
     run.conclude(rows)
     return finish(report, request)

@@ -42,7 +42,9 @@ class Run:
             self.report.coverage.limitations.append(message)
         self.incomplete |= incomplete
 
-    async def read_many(self, calls: list[RecordCall], size: int) -> list[list[Pick]]:
+    async def read_many(
+        self, calls: list[RecordCall], size: int, *, columns: tuple[str, ...] = ()
+    ) -> list[list[Pick]]:
         scheduled = calls[: self.remaining]
         if len(scheduled) < len(calls):
             self.note("Call budget reached before every step ran.", incomplete=True)
@@ -53,6 +55,7 @@ class Run:
         response = await self.service.read(
             RecordsRequest(calls=scheduled, limit=min(size, 20)),
             f"{self.request_id}:{len(self.report.sources)}",
+            columns=columns,
         )
         result: list[list[Pick]] = []
         for source in response.sources:
@@ -68,7 +71,9 @@ class Run:
                 result.append([Pick(index, r) for r in source.records])
         return result
 
-    async def read(self, call: RecordCall, size: int = 10) -> list[Pick]:
+    async def read(
+        self, call: RecordCall, size: int = 10, *, columns: tuple[str, ...] = ()
+    ) -> list[Pick]:
         """Follow adapter-generated continuation links only, stopping at the requested window."""
         found: list[Pick] = []
         seen: set[str] = set()
@@ -78,7 +83,7 @@ class Run:
                 self.note("Publisher repeated a page cursor.", incomplete=True)
                 break
             seen.add(key)
-            chunk = await self.read_many([call], size - len(found))
+            chunk = await self.read_many([call], size - len(found), columns=columns)
             if not chunk or not chunk[0]:
                 break
             found.extend(chunk[0])

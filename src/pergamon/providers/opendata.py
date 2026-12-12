@@ -161,11 +161,14 @@ class SocrataAdapter(SourceAdapter):
             return await self._catalog(cast(SocrataCatalogOptions, options))
         raise UpstreamError(f"Unsupported capability: {capability_id}")
 
-    def _site(self, site: str) -> tuple[str, tuple[str, ...]]:
+    def publisher_origin(self, site: str) -> str | None:
         base = self._settings.socrata_sites.get(site)
+        return base.rstrip("/") if base else None
+
+    def _site(self, site: str) -> tuple[str, tuple[str, ...]]:
+        base = self.publisher_origin(site)
         if not base:
             raise InvalidOptions(f"Unknown configured Socrata site: {site}")
-        base = base.rstrip("/")
         host = urlsplit(base).hostname
         if not host:
             raise InvalidOptions(f"Invalid configured Socrata site URL: {site}")

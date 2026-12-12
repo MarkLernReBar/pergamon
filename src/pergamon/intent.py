@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 
-from pergamon.intents import Route, call
+from pergamon.intents import Route, call, contractors
 from pergamon.planning import PlanRequest, TaskPlan, _check, _reference, prepare
 from pergamon.registry import ProviderRegistry
 
@@ -12,6 +12,8 @@ from pergamon.registry import ProviderRegistry
 def interpret(question: str) -> Route | None:
     if re.search(r"://", question):
         return None
+    if cohort := contractors.interpret(question):
+        return cohort
     ein = set(re.findall(r"\b(?:EIN\s*[:#]?\s*)?(\d{2}-\d{7})\b", question, re.I))
     ein.update(re.findall(r"\bEIN\s*[:#]?\s*(\d{9})\b", question, re.I))
     if ein and re.search(r"\b(?:EIN|non-?profit|tax.exempt|charity)\b", question, re.I):

@@ -6,8 +6,10 @@ import os
 import httpx
 import pytest
 from conftest import call_adapter
+from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
+from pergamon.app import create_app
 from pergamon.config import Settings
 from pergamon.errors import UpstreamError
 from pergamon.http import HttpGateway
@@ -145,6 +147,24 @@ async def test_wa_only_normalizes_published_https_hostnames(settings) -> None:
         adapter(settings, handler), "institutions.search", {"state": "WA", "name": "Script Bank"}
     )
     assert result.data["institutions"][0]["website"] is None
+
+
+def test_no_match_stays_empty_after_gateway_projection(settings):
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, text=WA_PAGE)
+
+    query = {
+        "provider": "us-bank-charters",
+        "capability": "institutions.search",
+        "options": {"state": "WA", "name": "Ghost Bank"},
+    }
+    app = create_app(settings, http_transport=httpx.MockTransport(handler), resolve_dns=False)
+    with TestClient(app) as api:
+        full = api.post("/v1/scrape", json=query).raise_for_status().json()
+        assert full["data"]["count"] == 0 and full["primitives"] == []
+        compact = api.post("/v1/records", json={"calls": [query]}).raise_for_status().json()
+        assert compact["sources"][0]["status"] == "empty"
+        assert compact["record_count"] == 0
 
 
 async def test_wa_unknown_name_is_honestly_empty(settings) -> None:

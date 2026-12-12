@@ -384,6 +384,9 @@ class StateChartersAdapter(SourceAdapter):
         self._http = http
         super().__init__()
 
+    def primitive_capabilities(self) -> set[str]:
+        return {"institutions.search"}
+
     def describe(self) -> ProviderDescriptor:
         return ProviderDescriptor(
             id=self.provider_id,

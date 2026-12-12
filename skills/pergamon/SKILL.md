@@ -161,7 +161,7 @@ non-retryable codes unchanged.
 
 ## Choosing providers
 
-Use `GET /v1/search?q=...` or MCP `discover` to inspect the broader catalog. `GET /v1/catalog` covers all 1,100 Alexandria entries: `available` entries execute now, `configurable` entries need a WordPress/Socrata/CKAN alias, and `planned` entries are research only. `paid_excluded` entries stay excluded.
+Use `GET /v1/search?q=...` or MCP `discover` to inspect the broader catalog. `GET /v1/catalog` covers all 1,100 catalog entries: `available` entries execute now, `configurable` entries need a WordPress/Socrata/CKAN alias, and `planned` entries are research only. `paid_excluded` entries stay excluded.
 
 Built-in providers cover scholarly metadata (Crossref, arXiv, DataCite, Europe PMC, Zenodo),
 biomedical and life science (PubMed/PMC, ClinicalTrials.gov, openFDA, UniProt, AlphaFold, ChEMBL,
@@ -173,7 +173,7 @@ geo/weather (Open-Meteo, Open Topo Data) plus Hacker News. The authoritative, ge
 
 ## What is planned vs working
 
-`research/data/provider_endpoint_plan.json` holds roughly 1,100 Alexandria directory entries
+`research/data/provider_endpoint_plan.json` holds roughly 1,100 directory entries
 with free/open endpoint recipes. These are research candidates, **not implemented providers**.
 Only providers listed in `docs/providers.md` execute. If a task needs a planned source, use the
 `pergamon-provider-builder` skill to qualify and add it properly. For straightforward JSON APIs,

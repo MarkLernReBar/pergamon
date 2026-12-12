@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+  <symbol id="business" viewBox="0 0 24 24">
+    <path d="M2 21h20M4 21V4l10-2v19m0-13h6v13M8 7h2M8 11h2M8 15h2m7-3v1m0 3v1"/>
+  </symbol>
+  <symbol id="research" viewBox="0 0 24 24">
+    <path d="M12 6C9 4 6 4 2 4v14c4 0 7 0 10 2 3-2 6-2 10-2V4c-4 0-7 0-10 2v14M5.5 8.5l3 .5m-3 3 3 .5m7-3.5 3-.5m-3 4 3-.5"/>
+  </symbol>
+  <symbol id="jobs" viewBox="0 0 24 24">
+    <rect x="2" y="7" width="20" height="14" rx="2"/>
+    <path d="M8 7V4q0-1 1-1h6q1 0 1 1v3M2 12q10 4 20 0M12 13v3"/>
+  </symbol>
+  <symbol id="finance" viewBox="0 0 24 24">
+    <path d="M2 21h20M5 17v-3m5 3v-6m5 6v-4m5 4V8M3 9l6-5 5 4 7-6m-5 0h5v5"/>
+  </symbol>
+  <symbol id="government" viewBox="0 0 24 24">
+    <path d="M2 8l10-6 10 6H2zm3 3v6m4.7-6v6m4.6-6v6m4.7-6v6M4 19h16M2 22h20"/>
+  </symbol>
+  <symbol id="places" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.4" ry="10"/><path d="M3 8h18M3 16h18"/>
+  </symbol>
+  <symbol id="science" viewBox="0 0 24 24">
+    <path d="M8 2h8m-6 0v8L4 19q-1 2 2 2h12q3 0 2-2l-6-9V2M8 14h8m-5 3h.1m3 1h.1"/>
+  </symbol>
+  <symbol id="culture" viewBox="0 0 24 24">
+    <rect x="2" y="4" width="20" height="16" rx="2"/>
+    <path d="m2 16 5-5 6 6m-2-2 4-4 7 7"/><circle cx="15" cy="8" r="1.5"/>
+  </symbol>
+  <symbol id="technology" viewBox="0 0 24 24">
+    <path d="M7 7l-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/>
+  </symbol>
+  <symbol id="web" viewBox="0 0 24 24">
+    <ellipse cx="12" cy="6" rx="9" ry="3.5"/><path d="M3 6v12a9 3.5 0 0 0 18 0V6M3 12a9 3.5 0 0 0 18 0"/>
+  </symbol>
+</svg>

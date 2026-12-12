@@ -11,7 +11,7 @@
     <meta property="og:title" content="Pergamon — Public data for AI agents" />
     <meta
       property="og:description"
-      content="A self-hosted, open-source alternative to Firecrawl Alexandria. Explore sources, inspect inputs and copy requests."
+      content="Give your agent access to 106 public data providers through one open-source gateway. Browse tasks, try an example or connect via MCP."
     />
     <meta
       property="og:image"
@@ -26,16 +26,24 @@
     <script src="assets/app.js" defer></script>
   </head>
   <body>
-    <a class="skip" href="#sources">Skip to sources</a>
+    <a class="skip" href="#tasks">Skip to tasks</a>
     <header>
       <nav class="wrap" aria-label="Main">
         <a class="brand" href="./"
           ><img width="33" height="33" src="assets/mark.svg" alt="" />Pergamon</a
         >
-        <a class="nav-secondary" href="#sources">Sources</a>
+        <a class="nav-secondary" href="#tasks">Tasks</a>
+        <a class="nav-secondary" href="#sources" data-all>Providers</a>
         <a class="nav-secondary" href="#start">Quick start</a>
-        <a href="https://github.com/MarkLernReBar/pergamon/blob/main/docs/reference.md">Docs ↗</a>
-        <a class="git" href="https://github.com/MarkLernReBar/pergamon">GitHub ↗</a>
+        <a
+          class="nav-docs"
+          href="https://github.com/MarkLernReBar/pergamon/blob/main/docs/reference.md"
+          >Docs ↗</a
+        >
+        <a class="github" href="https://github.com/MarkLernReBar/pergamon">GitHub ↗</a>
+        <button class="git" data-connect aria-haspopup="dialog">
+          Connect <span aria-hidden="true">↗</span>
+        </button>
       </nav>
       <div class="hero">
         <img
@@ -50,22 +58,117 @@
           <p class="overline"><span></span> Open source &nbsp; / &nbsp; Apache 2.0</p>
           <h1>Public data your<br />agent can cite<span>.</span></h1>
           <p class="intro">
-            A self-hosted alternative to Firecrawl Alexandria. Query 106 public data providers
-            through MCP, HTTP or the CLI and trace results back to the source.
+            Query 106 public data providers through one open-source gateway. Get structured records
+            with citations.
           </p>
           <div class="actions">
-            <a class="primary" href="#start">Get started <span aria-hidden="true">↓</span></a>
-            <a href="#sources">Explore sources <span aria-hidden="true">↓</span></a>
+            <a class="primary" href="#tasks">Explore tools <span aria-hidden="true">↓</span></a>
+            <button data-connect aria-haspopup="dialog">
+              Connect an agent <span aria-hidden="true">↗</span>
+            </button>
           </div>
         </div>
       </div>
     </header>
     <main>
+      <section id="tasks" class="wrap" aria-labelledby="browse">
+        <div class="task-head">
+          <h2 id="browse">Browse by task</h2>
+          <label class="query">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="10" cy="10" r="7" />
+              <path d="m15 15 6 6" />
+            </svg>
+            <input
+              type="search"
+              id="find-task"
+              aria-label="Search tasks and providers"
+              placeholder="Try filings, jobs or ZIP code"
+              disabled
+            />
+          </label>
+        </div>
+        <div id="topics" role="group" aria-label="Filter tasks by category"></div>
+        <div id="cards"></div>
+        <div id="task-empty" hidden>
+          <h3>No tasks found</h3>
+          <button type="button" id="clear-task">Clear search and filters</button>
+        </div>
+        <div class="line task-foot">
+          <div class="pager" hidden>
+            <button type="button" id="previous" aria-label="Previous tasks">←</button>
+            <span id="range" role="status"></span>
+            <button type="button" id="next" aria-label="Next tasks">→</button>
+          </div>
+          <a class="arrow" href="#sources" data-all>Browse all 106 providers →</a>
+        </div>
+        <p id="tasks-fallback">
+          See the
+          <a href="https://github.com/MarkLernReBar/pergamon/blob/main/docs/providers.md"
+            >provider directory ↗</a
+          >
+          for all 200 operations.
+        </p>
+      </section>
+      <section id="start" aria-labelledby="run">
+        <div class="wrap split">
+          <div>
+            <p class="overline"><span></span> Quick start &nbsp; / &nbsp; No API key</p>
+            <div class="picks" role="group" aria-label="Example">
+              <button type="button" aria-pressed="true">Papers</button>
+              <button type="button" aria-pressed="false">Nonprofits</button>
+              <button type="button" aria-pressed="false">Art</button>
+            </div>
+            <h2 id="run">One paper.<br />Two indexes.</h2>
+            <p>
+              <span id="story"
+                >Look up one DOI in Crossref and PubMed. Pergamon groups records by DOI and keeps
+                both citations.</span
+              >
+              Run the example with Git and
+              <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a> in a new
+              directory.
+            </p>
+            <button type="button" class="arrow" data-connect aria-haspopup="dialog">
+              Set up MCP, CLI or HTTP ↗
+            </button>
+          </div>
+          <div>
+            <div class="terminal">
+              <div class="bar">
+                <span>Terminal</span
+                ><button type="button" data-copy="quick" aria-live="polite">Copy</button>
+              </div>
+              <pre><code id="quick">git clone https://github.com/MarkLernReBar/pergamon.git
+cd pergamon
+uv run --frozen pergamon research papers 10.1038/nature12373 --provider crossref --provider pubmed --limit 2</code></pre>
+            </div>
+            <div class="receipt" aria-live="polite">
+              <p class="label">Recorded result &nbsp; / &nbsp; 11 Dec 2026</p>
+              <h3>
+                <a id="record" href="https://doi.org/10.1038/nature12373"
+                  >Nanometre-scale thermometry in a living cell</a
+                >
+              </h3>
+              <p id="credit">Crossref · PubMed</p>
+              <a
+                id="evidence"
+                href="https://github.com/MarkLernReBar/pergamon/blob/main/docs/quickstart.json"
+                >Inspect the source records ↗</a
+              >
+            </div>
+          </div>
+        </div>
+      </section>
       <section class="wrap" id="sources" aria-labelledby="heading">
         <div class="line">
-          <h2 id="heading">Source explorer</h2>
+          <h2 id="heading" tabindex="-1">Source explorer</h2>
           <p id="tally" role="status">106 providers · 200 operations</p>
         </div>
+        <p id="scope" hidden>
+          <a href="#tasks">← Back to tasks</a
+          ><button type="button" data-all>Show all providers</button>
+        </p>
         <div id="explorer" hidden>
           <div class="filters">
             <label class="query">
@@ -130,55 +233,72 @@
           on GitHub.
         </p>
         <p class="note">
-          Examples run on your machine. No query leaves this page. Public services have quotas, and
-          individual records can change or expire.
+          Examples run on your machine. Searches stay in your browser. Public services have quotas,
+          and individual records can change or expire.
         </p>
       </section>
-      <section id="start" aria-labelledby="run">
-        <div class="wrap split">
+      <section class="contribute">
+        <div class="wrap">
           <div>
-            <p class="overline"><span></span> Quick start &nbsp; / &nbsp; No API key</p>
-            <h2 id="run">One paper.<br />Two indexes.</h2>
+            <p class="overline"><span></span> Open source &nbsp; / &nbsp; Apache 2.0</p>
+            <h2>Missing a source?</h2>
             <p>
-              How many papers do two matching citations represent? Look up a DOI with
-              <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a> and Git.
-              Pergamon groups matching IDs while preserving each source’s evidence.
+              Suggest a public dataset or contribute an adapter. Include a sample request
+              and the source’s terms so others can check it.
             </p>
-            <a class="arrow" href="https://github.com/MarkLernReBar/pergamon/blob/main/docs/mcp.md"
-              >Connect your agent via MCP ↗</a
-            >
           </div>
-          <div>
-            <div class="terminal">
-              <div class="bar">
-                <span>Terminal</span
-                ><button type="button" data-copy="quick" aria-live="polite">Copy</button>
-              </div>
-              <pre><code id="quick">git clone https://github.com/MarkLernReBar/pergamon.git
-cd pergamon
-uv run --frozen pergamon research papers 10.1038/nature12373 --provider crossref --provider pubmed --limit 2</code></pre>
-            </div>
-            <div class="receipt">
-              <p class="label">Recorded result &nbsp; / &nbsp; 11 Dec 2026</p>
-              <h3>
-                <a href="https://doi.org/10.1038/nature12373"
-                  >Nanometre-scale thermometry in a living cell</a
-                >
-              </h3>
-              <p>Crossref · PubMed</p>
-              <a href="https://github.com/MarkLernReBar/pergamon/blob/main/docs/quickstart.json"
-                >Inspect the source records ↗</a
-              >
-            </div>
+          <div class="actions">
+            <a
+              class="primary"
+              href="https://github.com/MarkLernReBar/pergamon/issues/new?template=provider.yml"
+              >Request a source ↗</a
+            >
+            <a href="https://github.com/MarkLernReBar/pergamon/blob/main/CONTRIBUTING.md"
+              >Contribute ↗</a
+            >
           </div>
         </div>
       </section>
     </main>
+    <dialog id="connect" aria-labelledby="connect-title">
+      <div class="line">
+        <h2 id="connect-title">Connect Pergamon</h2>
+        <form method="dialog"><button aria-label="Close" autofocus>×</button></form>
+      </div>
+      <p>
+        Install <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a> and Git.
+        The first run installs Pergamon from GitHub.
+      </p>
+      <div class="terminal">
+        <div class="bar">
+          <div id="clients" role="group" aria-label="Connection method">
+            <button type="button" aria-pressed="true">MCP</button>
+            <button type="button" aria-pressed="false">CLI</button>
+            <button type="button" aria-pressed="false">HTTP</button>
+          </div>
+          <button type="button" data-copy="setup" aria-live="polite">Copy</button>
+        </div>
+        <pre><code id="setup"></code></pre>
+      </div>
+      <p id="instructions"></p>
+      <a
+        class="arrow"
+        id="guide"
+        href="https://github.com/MarkLernReBar/pergamon/blob/main/docs/mcp.md"
+        >Read the MCP guide ↗</a
+      >
+    </dialog>
     <footer class="wrap">
       <strong>Pergamon</strong>
+      <a href="https://github.com/MarkLernReBar/pergamon/blob/main/docs/live-verification.md"
+        >Verification ↗</a
+      >
+      <a href="https://github.com/MarkLernReBar/pergamon/blob/main/docs/reference.md">Docs ↗</a>
       <a href="llms.txt">llms.txt</a>
       <a href="openapi.json">OpenAPI</a>
-      <a href="https://github.com/MarkLernReBar/pergamon/blob/main/CONTRIBUTING.md">Contribute ↗</a>
+      <a href="https://github.com/MarkLernReBar/pergamon/blob/main/CONTRIBUTING.md"
+        >Contribute ↗</a
+      >
       <a href="https://github.com/MarkLernReBar/pergamon/blob/main/LICENSE">Apache 2.0 ↗</a>
     </footer>
   </body>

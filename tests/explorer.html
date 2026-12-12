@@ -55,7 +55,64 @@
     check(byId("sample").textContent.includes(JSON.stringify({calls:[call]})), "HTTP drift");
     cli.click();
     check(byId("sample").textContent.includes(JSON.stringify(call)), "CLI drift");
-    status.textContent = "PASS · Quick start, filters, access, shared links and request formats";
+
+    const taskInput = byId("find-task");
+    const cards = byId("cards");
+    const search = (q) => {
+      taskInput.value = q;
+      taskInput.dispatchEvent(new Event("input"));
+      return Array.from(cards.children, card => new URL(card.href).searchParams);
+    };
+    const initialTasks = cards.textContent;
+    byId("next").click();
+    check(cards.textContent !== initialTasks, "Next page did not change tasks");
+    byId("previous").click();
+    check(cards.textContent === initialTasks, "Previous page lost tasks");
+    byId("topics").querySelector('button[value="Jobs"]').click();
+    check(cards.children.length === 2 && search("papers").length === 0, "Category filtered incorrectly");
+    check(!byId("task-empty").hidden, "Empty search retained cards");
+    byId("clear-task").click();
+    check(cards.textContent === initialTasks && !taskInput.value, "Task filters did not clear");
+
+    for (const [term, provider, operation] of [
+      ["SEC", "sec", "filings.search"],
+      ["company filings", "sec", "filings.search"],
+      ["EIN", "propublica-nonprofits", "organizations.get"],
+      ["ZIP code", "zippopotam", "postal.lookup"],
+    ]) {
+      const matches = search(term);
+      check(matches.length === 1, "Unrelated matches for " + term);
+      check(matches[0].get("provider") === provider && matches[0].get("operation") === operation,
+        "Wrong destination for " + term);
+    }
+    search("PubMed");
+    cards.firstElementChild.click();
+    check(byId("mobile").value === "pubmed" && byId("mobile").length > 1, "Task ignored requested provider");
+    check(!win.location.href.includes("PubMed"), "Search text leaked into URL");
+    check(!byId("scope").hidden && byId("category").hidden, "Task filter missing");
+    byId("scope").querySelector("button").click();
+    check(byId("mobile").length === 106 && byId("scope").hidden, "All providers did not reset");
+    const examples = doc.querySelectorAll(".picks button");
+    examples[1].click();
+    check(byId("record").textContent === "Ford Foundation" &&
+      byId("quick").textContent.includes("EIN:13-1684331"), "EIN example drift");
+    examples[2].click();
+    check(byId("record").href.endsWith("/artworks/16568") &&
+      byId("quick").textContent.includes("--follow detail"), "Museum example drift");
+    examples[0].click();
+    check(byId("record").href.endsWith("/nature12373"), "Citation example did not reset");
+
+    doc.querySelector("[data-connect]").click();
+    check(byId("connect").open, "Connect dialog did not open");
+    const server = JSON.parse(byId("setup").textContent).mcpServers.pergamon;
+    check(server.command === "uvx" && server.args.includes("--compact"), "Wrong MCP config");
+    const clients = byId("clients").children;
+    clients[1].click();
+    check(byId("setup").textContent.includes("research papers"), "Missing CLI example");
+    clients[2].click();
+    check(byId("setup").textContent.endsWith(" serve"), "Missing HTTP server command");
+    byId("connect").close();
+    status.textContent = "PASS · Task search, paging, quick start, source filters, links and connection methods";
   }
 
   try {

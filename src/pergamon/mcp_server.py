@@ -188,7 +188,7 @@ def build_mcp_server(
         name="search_catalog",
         annotations=local,
         description=(
-            "Search all 1,100 Alexandria catalog entries. Status distinguishes "
+            "Search all 1,100 catalog entries. Status distinguishes "
             "available, configurable, planned, and paid_excluded sources."
         ),
     )

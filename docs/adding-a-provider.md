@@ -60,4 +60,6 @@ Run a single bounded request through `POST /v1/scrape`. Confirm the response sha
 
 Add the provider id to its category in `GROUPS` in `scripts/export_explorer.py`. The explorer takes its example from the live case. For a lookup that gets its id from an earlier call or the system clock, include a concrete public example in `examples()`. Check that it still returns a record.
 
+List the provider in the relevant group in `docs/assets/tasks.json`. The first provider supplies the default example. Set `operation` to open a specific capability of that provider. Each group belongs to one category.
+
 Run `make catalog` and commit `docs/providers.md`, `docs/openapi.json` and `docs/assets/providers.json`. Update the counts in the README and explorer when adding new operations. Run `make check` to validate the generated inputs through the records API.

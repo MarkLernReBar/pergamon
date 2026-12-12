@@ -5,9 +5,9 @@
 [![Python 3.11 or later](https://img.shields.io/badge/Python-3.11%2B-102561.svg)](pyproject.toml)
 [![MCP](https://img.shields.io/badge/MCP-5_read--only_tools-102561.svg)](docs/mcp.md#five-tool-mode)
 
-**Pergamon is a self-hosted, open-source alternative to [Firecrawl Alexandria](https://alexandria.firecrawl.dev/) for public data.** Give your agent five tools to find a source, check a request, read records and follow the evidence. Run the same queries from a terminal or over HTTP.
+**Pergamon is a self-hosted, open-source gateway to public data for AI agents.** Give your agent five tools to find a source, check a request, read records and follow the evidence. Run the same queries from a terminal or over HTTP.
 
-**[Explore 106 providers ↗](https://marklernrebar.github.io/pergamon/#sources)** &nbsp; · &nbsp; [Quick start](#get-your-first-record) &nbsp; · &nbsp; [Connect an agent](#connect-an-agent) &nbsp; · &nbsp; [API reference](docs/reference.md) &nbsp; · &nbsp; [Contribute](CONTRIBUTING.md)
+**[Browse by task ↗](https://marklernrebar.github.io/pergamon/#tasks)** &nbsp; · &nbsp; [All 106 providers](https://marklernrebar.github.io/pergamon/#sources) &nbsp; · &nbsp; [Quick start](#get-your-first-record) &nbsp; · &nbsp; [Connect an agent](#connect-an-agent) &nbsp; · &nbsp; [API reference](docs/reference.md) &nbsp; · &nbsp; [Contribute](CONTRIBUTING.md)
 
 ## Get your first record
 
@@ -65,7 +65,7 @@ For an application, run `uv run --frozen pergamon serve` and open the [local API
 
 ## Why run it yourself?
 
-[Firecrawl Alexandria](https://alexandria.firecrawl.dev/llms.txt) uses a Firecrawl account and bills tool calls in credits. Pergamon runs on your infrastructure. There’s no Pergamon account, credit meter or model key. You manage hosting, any upstream credentials, rate limits and source terms.
+Run Pergamon on your own infrastructure without signing up, buying credits or providing a model key. You choose which sources to query and manage their credentials, rate limits and terms.
 
 - **Control where queries go.** Inspect calls locally with `plan` or `--preview`. Fetching sends your query to the selected providers. Keep private data out of public searches.
 - **Keep the original evidence.** Work with [17 shared record types](docs/primitives.md) or inspect the provider payload. Preserve source URLs, timestamps and credit when sharing findings.

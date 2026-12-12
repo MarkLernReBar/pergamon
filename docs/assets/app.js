@@ -8,14 +8,14 @@ const mobile = byId("mobile");
 const operations = byId("operations");
 const list = byId("list");
 const modes = byId("modes");
-const params = new URLSearchParams(location.search);
-let mode = ["CLI", "MCP", "HTTP"].includes(params.get("format")) ? params.get("format") : "CLI";
+let mode = "CLI";
 let providers, source, operation;
 
 // Only the selected public operation goes into a shareable URL, never the search text.
 function saveSelection() {
   const url = new URL(location.href);
   url.search = new URLSearchParams({ provider: source.id, operation: operation.id, format: mode });
+  if (activeTask) url.searchParams.set("task", activeTask.id);
   url.hash = "sources";
   history.replaceState(null, "", url);
 }
@@ -82,10 +82,10 @@ function selectProvider(provider, operationId) {
   selectOperation(operationId);
 }
 
-function filter(initial = false) {
+function filter(initial) {
   const words = query.value.toLowerCase().trim().split(/\s+/);
   const matches = new Map();
-  for (const item of providers) {
+  for (const item of activeTask?.sources || providers) {
     if (category.value && item.category !== category.value) continue;
     if (keyless.checked && item.setting) continue;
     const match = item.operations.find((op) => {
@@ -102,7 +102,11 @@ function filter(initial = false) {
         .toLowerCase();
       return words.every((word) => text.includes(word));
     });
-    if (match) matches.set(item, match.id);
+    if (match) {
+      const defaultOp =
+        !query.value.trim() && item === activeTask?.sources[0] && activeTask.operation;
+      matches.set(item, defaultOp || match.id);
+    }
   }
   const visible = [...matches.keys()];
   const count = visible.length;
@@ -135,9 +139,13 @@ function filter(initial = false) {
     option.dataset.operation = matches.get(item);
     mobile.add(option);
   }
-  const preferred = initial ? params.get("provider") || "crossref" : source?.id;
+  const preferred = initial
+    ? initial.get("provider") || activeTask?.providers[0] || "crossref"
+    : source?.id;
   const selected = visible.find((item) => item.id === preferred) || visible[0];
-  const op = initial ? params.get("operation") || "works.get" : matches.get(selected);
+  const op =
+    initial?.get("operation") ||
+    (initial && !activeTask && selected.id === "crossref" ? "works.get" : matches.get(selected));
   selectProvider(selected, op);
   list.scrollTop = Math.max(
     0,
@@ -173,6 +181,335 @@ for (const button of document.querySelectorAll("[data-copy]")) {
   });
 }
 
+const github = "https://github.com/MarkLernReBar/pergamon";
+const docs = github + "/blob/main/docs/";
+const launch = ["--from", "git+" + github, "pergamon"];
+const connection = {
+  MCP: {
+    command: JSON.stringify(
+      {
+        mcpServers: { pergamon: { command: "uvx", args: [...launch, "mcp", "--compact"] } },
+      },
+      null,
+      2,
+    ),
+    text: "Add this server to your client’s MCP settings. Ask your agent to look up EIN 13-1684331 and cite the original record.",
+    guide: "mcp.md",
+  },
+  CLI: {
+    command: [
+      "uvx",
+      ...launch,
+      "research papers 10.1038/nature12373 --provider crossref --provider pubmed --limit 2",
+    ].join(" "),
+    text: "Run in a terminal to compare records from Crossref and PubMed. Look under shared_dois for matching citations.",
+    guide: "agent-workflows.md",
+  },
+  HTTP: {
+    command: ["uvx", ...launch, "serve"].join(" "),
+    text: "Run in a terminal and open http://127.0.0.1:8000/docs on the same machine to try the API.",
+    guide: "reference.md#http-quick-start",
+  },
+};
+
+function selectClient(client) {
+  const entry = connection[client];
+  byId("setup").textContent = entry.command;
+  byId("instructions").textContent = entry.text;
+  byId("guide").href = docs + entry.guide;
+  byId("guide").textContent = "Read the " + client + " guide ↗";
+  for (const option of byId("clients").children) {
+    option.setAttribute("aria-pressed", String(option.textContent === client));
+  }
+  document.querySelector('[data-copy="setup"]').textContent = "Copy";
+}
+
+for (const button of document.querySelectorAll("[data-connect]")) {
+  button.addEventListener("click", () => {
+    selectClient("MCP");
+    byId("connect").showModal();
+  });
+}
+for (const button of byId("clients").children) {
+  button.addEventListener("click", () => selectClient(button.textContent));
+}
+
+// The first example stays readable without JavaScript and mirrors the README.
+const checkout = byId("quick").textContent.trim().split("\n");
+const examples = [
+  {
+    title: ["One paper.", "Two indexes."],
+    story: byId("story").textContent,
+    command: checkout[2],
+    record: byId("record").textContent.trim(),
+    url: byId("record").href,
+    credit: byId("credit").textContent,
+    evidence: "quickstart.json",
+  },
+  {
+    title: ["One EIN.", "One foundation."],
+    story:
+      "Resolve an employer identification number to the registered nonprofit. Follow the link to its tax filings.",
+    command: "uv run --frozen pergamon plan EIN:13-1684331 | uv run --frozen pergamon records -",
+    record: "Ford Foundation",
+    url: "https://projects.propublica.org/nonprofits/organizations/131684331",
+    credit: "ProPublica Nonprofit Explorer · EIN 13-1684331",
+    evidence: "expanded-workflows.json",
+  },
+  {
+    title: ["From artist", "to artwork."],
+    story:
+      "Search the Art Institute of Chicago for Monet and follow the first match to the museum’s object record.",
+    command:
+      "uv run --frozen pergamon research art Monet --provider artic --limit 1 | uv run --frozen pergamon records - --follow detail",
+    record: "Water Lilies",
+    url: "https://www.artic.edu/artworks/16568",
+    credit: "Claude Monet · Art Institute of Chicago",
+    evidence: "expanded-workflows.json",
+  },
+];
+
+const picks = document.querySelectorAll(".picks button");
+picks.forEach((button, index) => {
+  button.addEventListener("click", () => {
+    const entry = examples[index];
+    for (const option of picks) option.setAttribute("aria-pressed", String(option === button));
+    byId("run").replaceChildren(entry.title[0], document.createElement("br"), entry.title[1]);
+    byId("story").textContent = entry.story;
+    byId("quick").textContent = [...checkout.slice(0, 2), entry.command].join("\n");
+    byId("record").textContent = entry.record;
+    byId("record").href = entry.url;
+    byId("credit").textContent = entry.credit;
+    byId("evidence").href = docs + entry.evidence;
+    document.querySelector('[data-copy="quick"]').textContent = "Copy";
+  });
+});
+
+const taskQuery = byId("find-task");
+const perPage = 8;
+let tasks = [];
+let activeTask;
+let page = 0;
+let topic = "";
+
+// Use common short names in the small cards. The explorer shows full provider names.
+const shortNames = {
+  gleif: "GLEIF",
+  "fr-recherche-entreprises": "France",
+  "brreg-enhetsregisteret": "Brønnøysund",
+  "propublica-nonprofits": "ProPublica",
+  ror: "ROR",
+  "fdic-banks": "FDIC",
+  "cfpb-complaints": "CFPB",
+  "treasury-fiscaldata": "US Treasury",
+  bls: "BLS",
+  ted: "TED",
+  "contracts-finder": "Contracts Finder",
+  "worldbank-procurement": "World Bank",
+  pubmed: "PubMed",
+  arxiv: "arXiv",
+  greenhouse: "Greenhouse",
+  lever: "Lever",
+  ashby: "Ashby",
+  jobicy: "Jobicy",
+  remoteok: "Remote OK",
+  frankfurter: "Frankfurter",
+  nws: "NWS",
+  photon: "Photon",
+  openmeteo: "Open-Meteo",
+  opentopodata: "Open Topo Data",
+  nps: "NPS",
+  "noaa-coops": "NOAA",
+  "usgs-water": "USGS",
+  nagerdate: "Nager.Date",
+  usgs: "USGS",
+  artic: "Art Institute of Chicago",
+  clevelandart: "Cleveland Museum of Art",
+  nasaimages: "NASA",
+  dictionaryapi: "Dictionary API",
+  loc: "Library of Congress",
+  npi: "NPI Registry",
+  alphafold: "AlphaFold",
+  openfda: "openFDA",
+  arcgis: "ArcGIS",
+  ckan: "CKAN",
+  socrata: "Socrata",
+  cisa: "CISA",
+  firstepss: "FIRST",
+  feeds: "RSS & Atom",
+  wordpress: "WordPress",
+  oai: "OAI-PMH",
+  huggingface: "Hugging Face",
+};
+
+// Short identifiers like EIN and SEC must match a whole word, not "protein" or "seconds".
+function tokens(text) {
+  return text.toLowerCase().match(/[\p{L}\p{N}]+(?:-\p{L}[\p{L}\p{N}]*)*/gu) || [];
+}
+
+function contains(words, term) {
+  return words.some((word) => term === word || (term.length > 3 && word.startsWith(term)));
+}
+
+function taskMatch(task, words) {
+  const shared = tokens([task.title, task.terms, task.category].join(" "));
+  let first;
+  for (const item of task.sources) {
+    const names = tokens([item.id, item.name, shortNames[item.id]].join(" "));
+    const remaining = words.filter((term) => !contains(shared, term) && !contains(names, term));
+    const operations = item.operations.filter((op) => {
+      if (!remaining.length) return true;
+      const fields = tokens([op.id, op.summary, ...op.required, ...op.optional].join(" "));
+      return remaining.every((term) => contains(fields, term));
+    });
+    if (!operations.length) continue;
+    const exact = operations.find((op) => op.required.some((key) => words.includes(key)));
+    const preferred = item === task.sources[0] && operations.find((op) => op.id === task.operation);
+    const hit = { task, item, op: (exact || preferred || operations[0]).id };
+    if (
+      exact ||
+      words.includes(item.id) ||
+      (words.length && words.every((term) => contains(names, term)))
+    )
+      return hit;
+    if (!first) first = hit;
+  }
+  return first;
+}
+
+function taskCard({ task, item, op }) {
+  const card = document.createElement("a");
+  card.className = "task";
+  const url = new URL(location.href);
+  url.search = new URLSearchParams({
+    task: task.id,
+    provider: item.id,
+    operation: op,
+    format: mode,
+  });
+  url.hash = "sources";
+  card.href = url;
+  const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  icon.setAttribute("aria-hidden", "true");
+  const symbol = document.createElementNS(icon.namespaceURI, "use");
+  symbol.setAttribute("href", "assets/symbols.svg#" + task.category.split(" ")[0].toLowerCase());
+  icon.append(symbol);
+  const title = document.createElement("strong");
+  title.textContent = task.title;
+  const sources = document.createElement("span");
+  const names = [item, ...task.sources.filter((s) => s !== item)].map(
+    (s) => shortNames[s.id] || s.name,
+  );
+  const visible = names.slice(0, 2).join(" · ").length > 27 ? 1 : 2;
+  sources.textContent = names.slice(0, visible).join(" · ");
+  if (names.length > visible) {
+    const more = document.createElement("small");
+    more.textContent = "+" + (names.length - visible);
+    sources.append(more);
+  }
+  card.append(icon, title, sources);
+  return card;
+}
+
+const filler = new Set("a an the for and find get in on show me look up to is of".split(" "));
+
+function renderTasks() {
+  const words = tokens(taskQuery.value);
+  const terms = words.filter((word) => !filler.has(word));
+  const queryTerms = terms.length ? terms : words;
+  const matches = tasks.map((task) => taskMatch(task, queryTerms)).filter(Boolean);
+  // A request for a bank should put a banking task ahead of World Bank procurement.
+  const titleHits = ({ task }) =>
+    queryTerms.filter((word) => contains(tokens(task.title), word)).length;
+  if (queryTerms.length) matches.sort((a, b) => titleHits(b) - titleHits(a));
+  for (const button of byId("topics").children) {
+    button.setAttribute("aria-pressed", String(button.value === topic));
+    const count = matches.filter(
+      ({ task }) => !button.value || task.category === button.value,
+    ).length;
+    button.querySelector("span").textContent = count;
+    button.disabled = !count && button.value !== topic && button.value !== "";
+  }
+  const filtered = matches.filter(({ task }) => !topic || task.category === topic);
+  const start = page * perPage;
+  const row = filtered.slice(start, start + perPage);
+  byId("cards").replaceChildren(...row.map(taskCard));
+  byId("task-empty").hidden = !!row.length;
+  byId("range").textContent = row.length
+    ? start + 1 + "–" + (start + row.length) + " of " + filtered.length + " tasks"
+    : "0 tasks";
+  byId("previous").disabled = page === 0;
+  byId("next").disabled = start + perPage >= filtered.length;
+  byId("previous").hidden = byId("next").hidden = filtered.length <= perPage;
+}
+
+function firstPage() {
+  page = 0;
+  renderTasks();
+}
+
+function mountTasks(groups) {
+  const index = new Map(providers.map((item) => [item.id, item]));
+  tasks = groups.map((group) => {
+    const sources = group.providers.map((id) => index.get(id));
+    return { ...group, sources, category: sources[0].category };
+  });
+  const categories = [...new Set(tasks.map((task) => task.category))];
+  for (const name of ["", ...categories]) {
+    const button = document.createElement("button");
+    button.value = name;
+    button.append(name || "All", document.createElement("span"));
+    button.addEventListener("click", () => {
+      topic = name;
+      firstPage();
+    });
+    byId("topics").append(button);
+  }
+  taskQuery.disabled = false;
+  taskQuery.addEventListener("input", firstPage);
+  taskQuery.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" && !event.isComposing) byId("cards").firstElementChild?.click();
+  });
+  byId("clear-task").addEventListener("click", () => {
+    taskQuery.value = topic = "";
+    firstPage();
+    taskQuery.focus();
+  });
+  for (const [id, delta] of [
+    ["previous", -1],
+    ["next", 1],
+  ]) {
+    byId(id).addEventListener("click", () => {
+      page += delta;
+      renderTasks();
+      if (byId("cards").getBoundingClientRect().top < 0) byId("tasks").scrollIntoView();
+    });
+  }
+  byId("tasks-fallback").hidden = true;
+  document.querySelector(".pager").hidden = false;
+  firstPage();
+}
+
+function readSelection() {
+  const params = new URLSearchParams(location.search);
+  mode = ["CLI", "MCP", "HTTP"].includes(params.get("format")) ? params.get("format") : "CLI";
+  activeTask = tasks.find((task) => task.id === params.get("task"));
+  byId("heading").textContent = activeTask?.title || "Source explorer";
+  byId("scope").hidden = !activeTask;
+  category.hidden = !!activeTask;
+  byId("explorer").classList.toggle("single", activeTask?.sources.length === 1);
+  query.value = category.value = "";
+  keyless.checked = false;
+  filter(params);
+}
+
+function openSources(url) {
+  history.pushState(null, "", url);
+  readSelection();
+  byId("heading").focus({ preventScroll: true });
+  byId("sources").scrollIntoView();
+}
+
 async function load() {
   const response = await fetch("assets/providers.json");
   if (!response.ok) throw new Error("Source index unavailable");
@@ -180,11 +517,35 @@ async function load() {
   for (const name of [...new Set(providers.map((item) => item.category))].sort()) {
     category.add(new Option(name, name));
   }
+  try {
+    const response = await fetch("assets/tasks.json");
+    if (!response.ok) throw new Error("Task directory unavailable");
+    mountTasks(await response.json());
+  } catch (error) {
+    byId("tasks-fallback").prepend("Task list unavailable. ");
+    console.error(error);
+  }
   byId("explorer").hidden = false;
-  filter(true);
+  readSelection();
+  byId("cards").addEventListener("click", (event) => {
+    const card = event.target.closest("a");
+    if (!card || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    const url = new URL(card.href);
+    url.searchParams.set("format", mode);
+    openSources(url);
+  });
+  for (const link of document.querySelectorAll("[data-all]")) {
+    link.addEventListener("click", (event) => {
+      event.preventDefault();
+      openSources("?format=" + mode + "#sources");
+    });
+  }
+  window.addEventListener("popstate", readSelection);
   byId("fallback").hidden = true;
-  // The initial fragment scroll can happen before the directory expands above it.
-  if (location.hash === "#start") byId("start").scrollIntoView();
+  // The task cards load after the browser's first fragment scroll.
+  if (["#sources", "#start", "#tasks"].includes(location.hash))
+    byId(location.hash.slice(1)).scrollIntoView();
   query.addEventListener("input", () => filter());
   category.addEventListener("change", () => filter());
   keyless.addEventListener("change", () => filter());

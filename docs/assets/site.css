@@ -62,6 +62,7 @@ a:hover {
   outline-offset: 3px;
 }
 header :focus-visible,
+.contribute :focus-visible,
 .terminal :focus-visible {
   outline-color: #ff915f;
 }
@@ -99,7 +100,7 @@ footer,
   align-items: center;
 }
 nav {
-  min-height: 80px;
+  min-height: 68px;
   gap: 34px;
   border-bottom: 1px solid #ffffff38;
   font-weight: 500;
@@ -129,14 +130,16 @@ footer strong {
 }
 .hero .wrap {
   position: relative;
-  padding-block: clamp(52px, 5.2vw, 82px) clamp(60px, 6vw, 96px);
+  padding-block: clamp(28px, 2.6vw, 45px) clamp(32px, 2.7vw, 48px);
 }
 .scene {
   position: absolute;
   right: 0;
   bottom: 0;
-  width: auto;
+  width: min(56%, 830px);
   height: 100%;
+  object-fit: cover;
+  object-position: center 5%;
   mask-image: linear-gradient(to right, transparent, #000 36%);
 }
 .overline,
@@ -164,22 +167,22 @@ h3 {
   line-height: 1.03;
 }
 h1 {
-  font-size: clamp(68px, 7.15vw, 106px);
+  font-size: clamp(59px, 5.7vw, 82px);
   letter-spacing: -0.055em;
   line-height: 0.95;
-  margin: 32px 0 18px;
+  margin: 21px 0 12px;
 }
 h1 span {
   color: var(--orange);
 }
 .intro {
-  max-width: min(46%, 490px);
-  font-size: clamp(16px, 1.32vw, 19px);
+  max-width: min(50%, 530px);
+  font-size: clamp(16px, 1.26vw, 18px);
   color: #f7f0e0;
   line-height: 1.6;
 }
 .actions {
-  margin-top: 32px;
+  margin-top: 24px;
   gap: 28px;
   font-size: 15px;
   font-weight: 600;
@@ -401,14 +404,14 @@ dt {
   border: 1px solid #ffffff70;
   border-radius: 5px;
 }
-#modes {
+:is(#modes, #clients) {
   display: flex;
   gap: 12px;
 }
-#modes button {
+:is(#modes, #clients) button {
   color: #bec9e7;
 }
-#modes [aria-pressed="true"] {
+:is(#modes, #clients) [aria-pressed="true"] {
   box-shadow: inset 0 -3px var(--orange);
   color: white;
 }
@@ -491,11 +494,10 @@ footer {
 @media (max-width: 1100px) {
   .scene {
     right: -6%;
-    height: auto;
-    width: 74%;
+    width: 62%;
   }
   .intro {
-    max-width: 53%;
+    max-width: 51%;
   }
   .hero {
     background: var(--navy);
@@ -519,11 +521,11 @@ footer {
     font-size: 60px;
   }
   .scene {
-    width: 78%;
-    right: -13%;
+    width: 65%;
+    right: -12%;
   }
   .intro {
-    max-width: 58%;
+    max-width: 54%;
   }
   .filters {
     grid-template-columns: 1fr auto;
@@ -574,12 +576,13 @@ footer {
     padding: 5px 9px;
   }
   .scene {
-    width: 100%;
+    width: 68%;
+    height: auto;
     right: 0;
     mask-image: linear-gradient(transparent, #000 12%);
   }
   .hero .wrap {
-    padding: 39px 0 66vw;
+    padding: 28px 0 47vw;
   }
   h1 {
     font-size: clamp(42px, 11.1vw, 64px);
@@ -636,7 +639,7 @@ footer {
   .bar {
     padding: 0 10px;
   }
-  #modes {
+  :is(#modes, #clients) {
     gap: 5px;
   }
   pre {
@@ -654,5 +657,446 @@ footer {
   }
   footer strong {
     width: 100%;
+  }
+}
+
+/* Task directory */
+#tasks {
+  padding-block: 30px 37px;
+}
+.task-head,
+#topics,
+#topics button,
+.pager,
+.task span,
+.picks,
+.contribute .wrap,
+#scope {
+  display: flex;
+  align-items: center;
+}
+.task-head,
+.contribute .wrap {
+  justify-content: space-between;
+  gap: 24px;
+}
+.task-head h2,
+#heading,
+.contribute h2 {
+  font-size: clamp(38px, 3.6vw, 54px);
+}
+#heading:focus {
+  outline: none;
+}
+.task-head .query {
+  width: min(51%, 560px);
+  border-color: #bcb9ad;
+  padding-inline: 18px;
+  gap: 4px;
+}
+#topics {
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 17px 0;
+}
+#topics button,
+.picks button {
+  padding: 7px 9px;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 500;
+  border-radius: 99px;
+  border: 1px solid var(--border);
+  white-space: nowrap;
+}
+#topics span {
+  font-size: 11px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+#topics button:hover:not(:disabled),
+.picks button:hover {
+  border-color: var(--navy);
+}
+#topics button[aria-pressed="true"],
+.picks button[aria-pressed="true"] {
+  color: var(--white);
+  background: var(--navy);
+  border-color: var(--navy);
+}
+#topics button[aria-pressed="true"] span {
+  color: var(--cream);
+}
+#cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 13px;
+}
+.task {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  flex-direction: column;
+  padding: 15px 18px 16px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--white);
+  text-decoration: none;
+  transition:
+    border-color 0.15s,
+    background 0.15s;
+}
+.task svg {
+  width: 24px;
+  height: 24px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.55;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  margin-bottom: 12px;
+}
+.task::after {
+  content: "→";
+  font-size: 18px;
+  color: #727688;
+  position: absolute;
+  top: 12px;
+  right: 18px;
+}
+.task strong {
+  font-size: 16px;
+  font-weight: 610;
+  letter-spacing: -0.4px;
+  line-height: 1.34;
+}
+.task span {
+  margin-top: auto;
+  padding-top: 6px;
+  font-size: 12px;
+  color: var(--muted);
+  gap: 6px;
+  line-height: 1.4;
+}
+.task small {
+  font-size: 11px;
+  padding: 1px 5px;
+  background: #f0eee7;
+  border-radius: 5px;
+  color: var(--ink);
+}
+.task:hover,
+.task:focus-visible {
+  border-color: var(--navy);
+  text-decoration: none;
+  background: #fff;
+}
+.task:hover::after,
+.task:focus-visible::after {
+  color: #c13d02;
+}
+.task-foot {
+  margin-top: 20px;
+}
+.task-foot a {
+  margin: 0 0 0 auto;
+  text-decoration: none;
+}
+.task-foot a:hover {
+  text-decoration: underline;
+}
+.pager {
+  gap: 12px;
+  font-size: 13px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.pager button {
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  font-size: 16px;
+  color: var(--navy);
+}
+button:disabled {
+  opacity: 0.48;
+  cursor: default;
+}
+.pager button:not(:disabled):hover {
+  background: var(--navy);
+  color: white;
+}
+#task-empty {
+  padding: 38px 0;
+  text-align: center;
+}
+#clear-task,
+#scope button {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  padding: 4px 0;
+}
+#scope {
+  gap: 26px;
+  font-size: 14px;
+  margin-top: 10px;
+}
+.filters:has(#category[hidden]) {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+#tasks-fallback {
+  margin-top: 12px;
+}
+#sources:has(#scope:not([hidden])) .providers {
+  max-height: 500px;
+}
+.providers button:last-child {
+  border-bottom: 0;
+}
+.picks {
+  gap: 8px;
+  margin-top: 20px;
+}
+.arrow {
+  padding: 0;
+}
+.actions button,
+nav button {
+  padding: 0;
+}
+.actions button:hover,
+.arrow:hover {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.contribute {
+  background: var(--navy);
+  color: var(--cream);
+}
+.contribute h2 {
+  margin: 22px 0 9px;
+}
+.contribute p {
+  max-width: 510px;
+}
+.contribute .actions {
+  margin: 0;
+  flex-shrink: 0;
+}
+dialog {
+  background: var(--paper);
+  color: var(--ink);
+  padding: 30px;
+  width: min(92%, 580px);
+  border: 0;
+  border-radius: 14px;
+}
+dialog::backdrop {
+  background: #08143db3;
+}
+dialog h2 {
+  font-size: 36px;
+}
+dialog form button {
+  font-size: 28px;
+  line-height: 1.1;
+}
+dialog p {
+  font-size: 15px;
+  margin-top: 17px;
+}
+dialog .terminal {
+  margin-top: 20px;
+}
+dialog pre {
+  max-height: 44vh;
+  overflow: auto;
+}
+dialog .line {
+  flex-direction: row;
+  align-items: center;
+}
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+@media (max-width: 1250px) {
+  #topics {
+    gap: 5px;
+  }
+  #topics button {
+    padding: 7px 8px;
+  }
+  .task {
+    padding: 15px;
+  }
+  .task strong {
+    font-size: 15px;
+  }
+}
+@media (max-width: 1020px) {
+  #cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .contribute .wrap {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+@media (max-width: 760px) {
+  #cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .task-head {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .task-head .query {
+    width: 100%;
+    padding-inline: 12px;
+  }
+  #topics {
+    margin: 12px 0;
+  }
+  .task-foot {
+    align-items: center;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+  .task-foot a,
+  .pager {
+    font-size: 12px;
+  }
+  .pager {
+    gap: 7px;
+  }
+  .task span {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .task {
+    padding: 13px;
+  }
+  .task svg {
+    width: 21px;
+    height: 21px;
+    margin-bottom: 12px;
+  }
+  .task::after {
+    right: 12px;
+    top: 8px;
+  }
+  #tasks {
+    padding-block: 28px;
+  }
+  dialog {
+    padding: 21px;
+  }
+  dialog h2 {
+    font-size: 29px;
+  }
+}
+
+nav a,
+nav button {
+  white-space: nowrap;
+}
+#explorer.single .filters,
+#explorer.single #mobile,
+#explorer.single .providers {
+  display: none;
+}
+#explorer.single .directory {
+  display: block;
+  margin-top: 16px;
+}
+#explorer.single article {
+  border-left: 0;
+}
+@media (max-width: 1190px) {
+  #topics {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding: 4px 2px;
+    scrollbar-width: thin;
+  }
+  #topics button {
+    flex-shrink: 0;
+  }
+}
+@media (max-width: 850px) {
+  #explorer.single article {
+    margin: 0;
+    border: 1px solid var(--border);
+  }
+}
+@media (max-width: 650px) {
+  .task span {
+    font-size: 11.5px;
+  }
+  .task small {
+    font-size: 10px;
+  }
+  .task strong {
+    font-size: 14px;
+  }
+  .task-foot a {
+    font-size: 12px;
+  }
+  .task-head h2 {
+    font-size: 36px;
+  }
+  #topics {
+    margin-inline: -5.55%;
+    padding-inline: 5.55%;
+    scrollbar-width: none;
+  }
+  #topics button {
+    font-size: 13px;
+    padding: 8px 11px;
+  }
+  #topics button:focus-visible {
+    outline-offset: -2px;
+  }
+  .actions button {
+    white-space: nowrap;
+  }
+  .contribute .actions {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 500px) {
+  .nav-docs {
+    display: none;
+  }
+}
+@media (max-width: 370px) {
+  .brand {
+    font-size: 23px;
+  }
+  nav {
+    gap: 10px;
+  }
+  .git {
+    padding: 5px;
+  }
+  .actions {
+    gap: 12px;
+    font-size: 13px;
+  }
+  .primary {
+    padding-inline: 11px;
+  }
+  .task {
+    padding-inline: 10px;
+  }
+  .task span {
+    overflow-wrap: anywhere;
+  }
+  footer {
+    gap: 11px;
   }
 }

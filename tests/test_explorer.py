@@ -120,3 +120,33 @@ async def test_preview_enforces_published_requirements(
                 else:
                     assert source.status == "ready", source
             assert result.status == ("failed" if rejected else "preview")
+
+
+def test_task_cards_cover_the_registry_and_open_real_operations() -> None:
+    from xml.etree import ElementTree
+
+    from pydantic import BaseModel, ConfigDict, Field, TypeAdapter
+
+    class Task(BaseModel):
+        model_config = ConfigDict(extra="forbid")
+        id: str = Field(pattern=r"^[a-z0-9-]+$")
+        title: str = Field(min_length=1)
+        terms: str
+        providers: list[str] = Field(min_length=1)
+        operation: str | None = None
+
+    tasks = TypeAdapter(list[Task]).validate_json((ARTIFACT.parent / "tasks.json").read_bytes())
+    sources = {p["id"]: p for p in json.loads(ARTIFACT.read_text())}
+    icons = ElementTree.parse(ARTIFACT.parent / "symbols.svg")
+    assert len({task.id for task in tasks}) == len(tasks)
+    assert {key for task in tasks for key in task.providers} == set(sources)
+
+    for task in tasks:
+        primary = sources[task.providers[0]]
+        category = primary["category"]
+        icon = category.split()[0].lower()
+        assert icons.find(f".//*[@id='{icon}']") is not None, task.id
+        assert len(set(task.providers)) == len(task.providers)
+        assert all(sources[key]["category"] == category for key in task.providers)
+        if task.operation:
+            assert task.operation in {op["id"] for op in primary["operations"]}, task.id

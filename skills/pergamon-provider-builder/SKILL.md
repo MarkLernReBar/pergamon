@@ -1,6 +1,6 @@
 ---
 name: pergamon-provider-builder
-description: Use when adding a new data provider to Pergamon — qualifying a public source, writing the contract-first Pydantic input model and SourceAdapter, registering it in the factory, testing against MockTransport, running one live smoke test, regenerating the catalog, and handling upstream licensing. Works from the Alexandria research catalog or any public source.
+description: Use when adding a new data provider to Pergamon — qualifying a public source, writing the contract-first Pydantic input model and SourceAdapter, registering it in the factory, testing against MockTransport, running one live smoke test, regenerating the catalog, and handling upstream licensing. Works from the research catalog or any public source.
 ---
 
 # Building a Pergamon provider
@@ -123,5 +123,5 @@ All three must pass; the project runs `mypy` strict with the pydantic plugin.
 - Accepting an upstream URL, host, or "base_url" option in the input model.
 - Casting every upstream failure to `ResourceNotFound` (it hides real outages as "missing").
 - Adding a provider without a license string in `describe()` — the catalog renders it.
-- Presenting a planned Alexandria entry (`research/data/provider_endpoint_plan.json`) as a
+- Presenting a planned research entry (`research/data/provider_endpoint_plan.json`) as a
   working provider. Only `docs/providers.md` lists what executes.

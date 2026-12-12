@@ -524,6 +524,84 @@ test("a citation outside the source list is rejected", async () => {
   );
 });
 
+async function assertRejectedReport(mutate, pattern) {
+  const report = completeReport();
+  mutate(report);
+  await withServer(
+    () => Promise.resolve(json(report)),
+    async (server) => {
+      const client = new PergamonClient({ baseUrl: server.url });
+      await assert.rejects(() => client.ask(QUESTION), pattern);
+    },
+  );
+}
+
+test("a cited value that disagrees with its record is rejected", async () => {
+  await assertRejectedReport(
+    (report) => {
+      report.rows[0].fields.title.value = "Ford Found.";
+    },
+    /cited value "Ford Found\." disagrees with "Ford Foundation"/,
+  );
+});
+
+test("a fact cannot cite a path the record does not carry", async () => {
+  await assertRejectedReport(
+    (report) => {
+      report.rows[0].fields.website = {
+        value: "https://fordfoundation.org",
+        source: 0,
+        record_id: "131684331",
+        path: "facts.website",
+        confidence: "direct",
+      };
+    },
+    /report\.rows\[0\]\.fields\.website: path "facts\.website" is not addressable/,
+  );
+});
+
+test("a source that did not answer cannot back a citation", async () => {
+  await assertRejectedReport(
+    (report) => {
+      report.sources[0].status = "empty";
+    },
+    /record "131684331" of source 0 is not a record from a verified source/,
+  );
+
+  await assertRejectedReport(
+    (report) => {
+      report.sources[1].provenance.upstream_status = 503;
+    },
+    /record "org-9" of source 1 is not a record from a verified source/,
+  );
+});
+
+test("an identity decision needs two cited records and present fields", async () => {
+  await assertRejectedReport(
+    (report) => {
+      report.rows[0].links.identity.fields = ["title", "title"];
+    },
+    /identity decision needs fields from two records/,
+  );
+
+  await assertRejectedReport(
+    (report) => {
+      report.rows[0].links.identity.fields = ["title", "facts.ein"];
+      delete report.rows[0].fields["facts.ein"];
+    },
+    /cites facts\.ein, which this row does not carry/,
+  );
+});
+
+test("impossible research counts are rejected", async () => {
+  await assertRejectedReport(
+    (report) => {
+      report.coverage.investigations.organizations.verified = 3;
+    },
+    /verified \(3\) must not exceed checked \(2\)/,
+  );
+});
+
 test("a report with rows but a non-data status is rejected", async () => {
   const broken = completeReport();
   broken.status = "empty";

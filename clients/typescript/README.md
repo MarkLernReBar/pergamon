@@ -105,8 +105,12 @@ without translation. The parts that matter for review:
 - `snapshot`: opaque row fingerprints used by `refresh`; `changes` reports
   added, changed, removed, unobserved and unchanged rows.
 
+
 `parseReport(value)` and `parseSnapshot(value)` validate a stored report or
-snapshot before reuse, for example when loading one from disk.
+snapshot before reuse, for example when loading one from disk. Validation
+resolves every cited `path` in the record it names and compares the value, so
+a report whose fact disagrees with its source, cites a record from a failed or
+empty source, or links one record to itself is rejected.
 
 ## Errors
 

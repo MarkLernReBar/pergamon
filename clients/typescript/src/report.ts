@@ -3,6 +3,7 @@ import {
   boolAt,
   boolOrDefault,
   intAt,
+  isRecord,
   jsonValueAt,
   listAt,
   literalAt,
@@ -22,6 +23,7 @@ import type {
   IdentityLink,
   IdentityStatus,
   Investigation,
+  JsonValue,
   Page,
   SourceRecord,
   RecordCall,
@@ -52,6 +54,9 @@ const SOURCE_STATUSES: readonly SourceStatus[] = ["ready", "ok", "empty", "error
 
 const SOURCE_SCOPES: readonly ("recent_submissions")[] = ["recent_submissions"];
 
+/** Record fields a fact may cite by name. Anything else needs `facts.*` / `identifiers.*`. */
+const ADDRESSABLE_FIELDS = new Set(["id", "kind", "title", "url", "identifiers"]);
+
 export function isReportStatus(value: unknown): value is ReportStatus {
   return REPORT_STATUSES.some((candidate) => candidate === value);
 }
@@ -68,17 +73,31 @@ export function parseSnapshot(value: unknown, path = "snapshot"): Snapshot {
       `Invalid response at ${path}.query_hash: expected a 64-character lowercase hex digest`,
     );
   }
+  const entries = mapAt(source["entries"], `${path}.entries`, (item, itemPath) => {
+    const digest = stringAt(item, itemPath);
+    if (!/^[a-f0-9]{64}$/.test(digest)) {
+      throw new PergamonResponseError(
+        `Invalid response at ${itemPath}: expected a 64-character lowercase hex digest`,
+      );
+    }
+    return digest;
+  });
+  const keys = Object.keys(entries);
+  for (const key of keys) {
+    if (key.length < 1 || key.length > 1000) {
+      throw new PergamonResponseError(
+        `Invalid response at ${path}.entries: row key ${JSON.stringify(key.slice(0, 40))} must be 1..1000 characters`,
+      );
+    }
+  }
+  if (keys.length > 1000) {
+    throw new PergamonResponseError(
+      `Invalid response at ${path}.entries: expected at most 1000 rows, found ${keys.length}`,
+    );
+  }
   return {
     query_hash: queryHash,
-    entries: mapAt(source["entries"], `${path}.entries`, (item, itemPath) => {
-      const digest = stringAt(item, itemPath);
-      if (!/^[a-f0-9]{64}$/.test(digest)) {
-        throw new PergamonResponseError(
-          `Invalid response at ${itemPath}: expected a 64-character lowercase hex digest`,
-        );
-      }
-      return digest;
-    }),
+    entries,
     exhaustive: boolAt(source["exhaustive"], `${path}.exhaustive`),
   };
 }
@@ -178,6 +197,22 @@ function parseRow(value: unknown, path: string): Row {
   if (Object.keys(fields).length === 0) {
     throw new PergamonResponseError(`Invalid response at ${path}.fields: expected at least one fact`);
   }
+  const links = mapAt(source["links"] ?? {}, `${path}.links`, parseIdentityLink);
+  for (const [name, link] of Object.entries(links)) {
+    const cited = link.fields.map((field) => ({ field, cell: fields[field] }));
+    const absent = cited.find((entry) => entry.cell === undefined);
+    if (absent !== undefined) {
+      throw new PergamonResponseError(
+        `Invalid response at ${path}.links.${name}: identity decision cites ${absent.field}, which this row does not carry`,
+      );
+    }
+    const records = new Set(cited.map((entry) => `${entry.cell?.source}:${entry.cell?.record_id}`));
+    if (records.size < 2) {
+      throw new PergamonResponseError(
+        `Invalid response at ${path}.links.${name}: an identity decision needs fields from two records`,
+      );
+    }
+  }
   return {
     key: stringAt(source["key"], `${path}.key`, { min: 1, max: 1000 }),
     fields,
@@ -187,7 +222,7 @@ function parseRow(value: unknown, path: string): Row {
     conflicts: mapAt(source["conflicts"] ?? {}, `${path}.conflicts`, (item, itemPath) =>
       listAt(item, itemPath, parseFact),
     ),
-    links: mapAt(source["links"] ?? {}, `${path}.links`, parseIdentityLink),
+    links,
   };
 }
 
@@ -206,12 +241,18 @@ function parseChanges(value: unknown, path: string): Changes {
 
 function parseInvestigation(value: unknown, path: string): Investigation {
   const source = objectAt(value, path);
-  return {
+  const investigation: Investigation = {
     universe: stringAt(source["universe"], `${path}.universe`, { min: 1 }),
     considered: intAt(source["considered"], `${path}.considered`, { min: 0 }),
     checked: intAt(source["checked"], `${path}.checked`, { min: 0 }),
     verified: intAt(source["verified"], `${path}.verified`, { min: 0 }),
   };
+  if (!(investigation.verified <= investigation.checked && investigation.checked <= investigation.considered)) {
+    throw new PergamonResponseError(
+      `Invalid response at ${path}: verified (${investigation.verified}) must not exceed checked (${investigation.checked}) or considered (${investigation.considered})`,
+    );
+  }
+  return investigation;
 }
 
 function parseCoverage(value: unknown, path: string): Coverage {
@@ -400,16 +441,123 @@ function parseSourceResult(value: unknown, path: string): SourceResult {
   return result;
 }
 
-function verifyCitations(rows: readonly Row[], path: string, sourceCount: number): void {
-  rows.forEach((row, index) => {
-    const cells: Fact[] = [...Object.values(row.fields)];
-    for (const conflict of Object.values(row.conflicts)) {
-      cells.push(...conflict);
+type CitedRecord = Record<string, JsonValue>;
+
+function describe(value: JsonValue | undefined, limit = 80): string {
+  const text = JSON.stringify(value) ?? String(value);
+  return text.length > limit ? `${text.slice(0, limit - 1)}…` : text;
+}
+
+/** Compare JSON values, keeping arrays, objects, booleans and strings apart. */
+function sameJsonValue(left: JsonValue | undefined, right: JsonValue | undefined): boolean {
+  if (Array.isArray(left) || Array.isArray(right)) {
+    if (!Array.isArray(left) || !Array.isArray(right) || left.length !== right.length) {
+      return false;
     }
-    for (const cell of cells) {
-      if (cell.source >= sourceCount) {
+    return left.every((item, index) => sameJsonValue(item, right[index]));
+  }
+  if (isRecord(left) || isRecord(right)) {
+    if (!isRecord(left) || !isRecord(right)) {
+      return false;
+    }
+    const keys = Object.keys(left);
+    if (keys.length !== Object.keys(right).length) {
+      return false;
+    }
+    return keys.every(
+      (key) => Object.hasOwn(right, key) && sameJsonValue(left[key], right[key]),
+    );
+  }
+  if (typeof left !== typeof right) {
+    return false;
+  }
+  return left === right;
+}
+
+/**
+ * Resolve a cited path inside a compact record.
+ *
+ * The server's rule is one level below a group, so `facts.name` is a key of
+ * `facts` while `facts.name.parts` is the literal key `name.parts` and usually
+ * does not exist. Named fields such as `title` are addressable as-is.
+ */
+function citedValue(record: CitedRecord, path: string): { found: boolean; value?: JsonValue } {
+  const addressable = path.startsWith("facts.") || path.startsWith("identifiers.");
+  if (!addressable && !ADDRESSABLE_FIELDS.has(path)) {
+    return { found: false };
+  }
+  const group = path.includes(".") ? path.slice(0, path.indexOf(".")) : path;
+  const rest = path.includes(".") ? path.slice(path.indexOf(".") + 1) : "";
+  const container = record[group];
+  const value = rest === "" ? container : isRecord(container) ? container[rest] : undefined;
+  if (value === undefined || value === null) {
+    return { found: false };
+  }
+  return { found: true, value };
+}
+
+/**
+ * Check every cited cell against the record it names.
+ *
+ * Evidence counts only from a source that answered 2xx with a URL and is
+ * marked `ok`, so a row cannot be backed by a failed or empty lookup. The
+ * cited value must equal the record's own value; otherwise the report is
+ * rejected instead of showing a fact its source does not contain.
+ */
+function verifyCitations(rows: readonly Row[], path: string, sources: readonly SourceResult[]): void {
+  const records = new Map<string, CitedRecord>();
+  for (const [index, sourceResult] of sources.entries()) {
+    const verified =
+      sourceResult.status === "ok" &&
+      sourceResult.provenance !== undefined &&
+      sourceResult.provenance.source_urls.length > 0 &&
+      sourceResult.provenance.upstream_status >= 200 &&
+      sourceResult.provenance.upstream_status < 300;
+    if (!verified) {
+      continue;
+    }
+    for (const record of sourceResult.records) {
+      const compact: CitedRecord = { id: record.id, kind: record.kind, title: record.title };
+      if (record.url !== undefined) {
+        compact["url"] = record.url;
+      }
+      compact["identifiers"] = { ...record.identifiers };
+      compact["facts"] = { ...record.facts };
+      records.set(`${index}:${record.id}`, compact);
+    }
+  }
+  rows.forEach((row, index) => {
+    const cells: Array<[string, Fact]> = Object.entries(row.fields).map(([field, cell]) => [
+      `fields.${field}`,
+      cell,
+    ]);
+    for (const [field, conflict] of Object.entries(row.conflicts)) {
+      conflict.forEach((cell, position) => {
+        cells.push([`conflicts.${field}[${position}]`, cell]);
+      });
+    }
+    for (const [label, cell] of cells) {
+      const cellPath = `${path}[${index}].${label}`;
+      if (cell.source >= sources.length) {
         throw new PergamonResponseError(
-          `Invalid response at ${path}[${index}]: citation source index ${cell.source} is outside report.sources (${sourceCount})`,
+          `Invalid response at ${cellPath}: citation source index ${cell.source} is outside report.sources (${sources.length})`,
+        );
+      }
+      const record = records.get(`${cell.source}:${cell.record_id}`);
+      if (record === undefined) {
+        throw new PergamonResponseError(
+          `Invalid response at ${cellPath}: record ${describe(cell.record_id)} of source ${cell.source} is not a record from a verified source`,
+        );
+      }
+      const cited = citedValue(record, cell.path);
+      if (!cited.found) {
+        throw new PergamonResponseError(
+          `Invalid response at ${cellPath}: path ${describe(cell.path)} is not addressable in the cited record`,
+        );
+      }
+      if (!sameJsonValue(cell.value, cited.value)) {
+        throw new PergamonResponseError(
+          `Invalid response at ${cellPath}: cited value ${describe(cell.value)} disagrees with ${describe(cited.value)} in the cited record`,
         );
       }
     }
@@ -422,7 +570,7 @@ export function parseReport(value: unknown, path = "report"): Report {
   const status = parseReportStatus(source["status"], `${path}.status`);
   const sources = listAt(source["sources"], `${path}.sources`, parseSourceResult);
   const rows = listAt(source["rows"] ?? [], `${path}.rows`, parseRow);
-  verifyCitations(rows, `${path}.rows`, sources.length);
+  verifyCitations(rows, `${path}.rows`, sources);
   const hasRows = status === "complete" || status === "partial";
   if (hasRows && rows.length === 0) {
     throw new PergamonResponseError(

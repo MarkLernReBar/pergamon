@@ -304,39 +304,51 @@ _MUNICIPAL = re.compile(
     r"(?i)\b(?:city|cities|municipal(?:ity|ities)?|county|town|village|borough|"
     r"local\s+government|open[\s-]?data\s+portal)\b"
 )
-_DATASET_DROP = re.compile(
-    r"(?i)\b(?:open[\s-]?data|data\s+portals?|datasets?|data\s+catalog(?:ue)?s?|"
-    r"catalogs?|catalogues?|data)\b"
+# Catalog vocabulary is punctuation around the subject, never part of it.
+_DATASET_WORDS = frozenset(
+    "data open datasets dataset portal portals catalog catalogue catalogs catalogues".split()
 )
-# A place is named in a place position, not wherever a word happens to match a host.
-_PLACE_AFTER = re.compile(
-    r"(?:\b(?:city|town|county)\s+of|\b(?:in|for|from|at|of|by))\s+"
-    r"([\w'’.-]+(?:\s+[\w'’.-]+){0,3})",
-    re.I,
+_PLACE_WORDS = frozenset(
+    "city cities town towns county counties village borough district municipal municipality "
+    "council councils".split()
 )
-_PLACE_OWNER = re.compile(
-    r"([\w'’.-]+(?:\s+[\w'’.-]+){0,3})\s*(?:'s|’s)\s+"
-    r"(?:open[\s-]?data|data\s+portals?|datasets?|data\s+catalog(?:ue)?s?)",
-    re.I,
+_ADJECTIVE_WORDS = frozenset("public official available downloadable free".split())
+# A question names the portal before or after the subject; the rest is command grammar.
+_COMMAND_WORDS = frozenset(
+    """show list find get give tell search look browse view explore check display return pull
+    query which what where who whom whose me us we i you please can could would should may
+    might do does did is are was were be been being have has had there here the a an this
+    that these those its their his her our my your all any some from of for on in at to
+    about covering regarding concerning related such including into over by via with named
+    called publish publishes published provide provides provided contain contains containing
+    include includes covers cover hold holds present presents offer offers offered""".split()
 )
-_PLACE_BEFORE = re.compile(
-    r"([A-Z][\w'’.-]*(?:\s+[A-Z][\w'’.-]*){0,3})\s+(?:'s\s+|’s\s+)?"
-    r"(?:open[\s-]?data|data\s+portals?|datasets?|data\s+catalog(?:ue)?s?)"
+_CONNECT_WORDS = frozenset(
+    "and or with plus also using via that which in on for of to from by at about into over "
+    "under as per".split()
 )
-_SPAN_LEAD = frozenset(
-    """show me the a an which what find list give tell all any its their this that these
-    those please search browse view explore check get datasets dataset data open catalog
-    portal portals""".split()
+_TRAILING = frozenset(
+    """the a an all any some me us please published available public official list
+    information info details""".split()
 )
-_SPAN_STOP = frozenset(
-    """about and are as at by covering during for from including into list named of on or
-    over show that the through to via with within publish publishes providing provides
-    offer offers containing related such using available cover covers include includes
-    open data datasets dataset catalog portal portals""".split()
+# Trailing removal stays noun-shaped so a subject like "land cover" keeps its head word.
+_TRAIL_WORDS = _CONNECT_WORDS | _DATASET_WORDS | _PLACE_WORDS | _TRAILING
+_FILLER_ONLY = frozenset(
+    """information info details public official available new recent latest current free
+    some any all data open catalog rows row records record entries entry observations
+    points values""".split()
 )
+_ROWS = re.compile(r"(?i)\b(?:rows?|records?|entries|observations|data\s?points|raw\s+data)\b")
+_CATALOG_NOUN = re.compile(r"(?i)\b(?:datasets?|catalogs?|catalogues?)\b")
+# A proper-noun run is a name; these lowercase words may sit inside one.
+_NAME_CONNECTORS = frozenset(
+    "of the de la le du des del da dos das e y and et van von der den di el lo al".split()
+)
+# Host labels that name portal machinery rather than the publisher.
 _HOST_SKIP = frozenset(
-    """data catalog catalogue ckan www opendata api open datahub datos donnees dados dati geo
-    gis datasets portal opendatasoft explore city search browse query find""".split()
+    """data catalog catalogue ckan www opendata api open datahub dashboard datos donnees
+    dados dati geo gis datasets portal opendatasoft explore city search browse query
+    find""".split()
 )
 _NAME_SKIP = frozenset(
     """open data portal catalog catalogue datasets dataset city of the and for county state
@@ -346,6 +358,12 @@ _NAME_SKIP = frozenset(
     council association foundation authority bureau research development transport health
     ministry regional municipal commons wiki laboratory observatory museum survey reports""".split()
 )
+# Top-level suffixes carry no publisher identity of their own.
+_SUFFIX = frozenset(
+    """gov gob gouv go org com net edu mil int us uk gb au ca nz fr de es it nl be ch at dk
+    se no fi ie pt gr pl cz ro hu bg hr sk si lt lv ee mt cy lu jp cn in br mx sg za kr tw
+    hk""".split()
+)
 
 
 @lru_cache(maxsize=1)
@@ -354,100 +372,230 @@ def _portal_hosts() -> dict[str, Publisher]:
     return {publisher.host: publisher for publisher in publishers()}
 
 
-@lru_cache(maxsize=1)
-def _portal_keys() -> dict[str, tuple[Publisher, bool]]:
-    """One identity per key; a portal's own host label outranks a name fragment."""
-    # Prefer the primary data host over a secondary dashboard.
-    def priority(site: Publisher, host: bool) -> tuple[bool, bool]:
-        return (site.host.split(".")[0] in {"data", "opendata"}, host)
+def _brand(site: Publisher) -> str:
+    """The label the publisher itself owns, ignoring portal machinery and suffixes."""
+    labels = [label for label in (urlsplit(site.base).hostname or "").split(".") if label]
+    for label in labels:
+        if label in _HOST_SKIP or label in _SUFFIX or label.isdigit() or len(label) < 4:
+            continue
+        return label[6:] if label.startswith("cityof") else label
+    return ""
 
-    index: dict[str, tuple[Publisher, bool]] = {}
-    for publisher in publishers():
-        keys: dict[str, bool] = {}
-        for label in (urlsplit(publisher.base).hostname or "").split("."):
+
+def _primary(site: Publisher) -> bool:
+    return (urlsplit(site.base).hostname or "").split(".")[0] in {"data", "opendata"}
+
+
+def _name_keys(name: str) -> set[str]:
+    words: list[tuple[str, bool]] = []
+    for raw in re.findall(r"[A-Za-z0-9]+", name):
+        folded = raw.casefold()
+        if folded in _NAME_SKIP or folded.isdigit() or not raw[0].isupper():
+            continue
+        if len(raw) < 3 or (len(raw) < 4 and not raw.isupper()):
+            continue
+        words.append((folded, raw.isupper()))
+    keys: set[str] = set()
+    for size in (3, 2, 1):
+        for start in range(len(words) - size + 1):
+            joined = "".join(word for word, _ in words[start : start + size])
+            if size == 1 and len(joined) < 4 and not words[start][1]:
+                continue
+            keys.add(joined)
+    return keys
+
+
+def _ownership(key: str, brand: str) -> bool:
+    """Whether this key is the publisher's own name, not a parent domain it sits under."""
+    if not brand:
+        return False
+    return (
+        key == brand
+        or (len(key) >= 5 and brand.startswith(key))
+        or (len(brand) >= 5 and key.startswith(brand))
+    )
+
+
+@lru_cache(maxsize=1)
+def _portal_keys() -> dict[str, tuple[Publisher, bool, int]]:
+    """One identity per key: a publisher's own label outranks a shared parent domain."""
+    index: dict[str, tuple[Publisher, bool, int]] = {}
+
+    def offer(key: str, site: Publisher, is_host: bool, tier: int) -> None:
+        rank = (tier, is_host, _primary(site))
+        current = index.get(key)
+        if current is None or rank > (current[2], current[1], _primary(current[0])):
+            index[key] = (site, is_host, tier)
+
+    for site in publishers():
+        labels = [label for label in (urlsplit(site.base).hostname or "").split(".") if label]
+        brand = _brand(site)
+        names = _name_keys(site.name)
+        hosts: set[str] = set()
+        for label in labels:
             if label in _HOST_SKIP or len(label) < 4 or label.isdigit():
                 continue
-            keys.setdefault(label[6:] if label.startswith("cityof") else label, True)
-        words: list[tuple[str, bool]] = []
-        for raw in re.findall(r"[A-Za-z0-9]+", publisher.name):
-            folded = raw.casefold()
-            if folded in _NAME_SKIP or folded.isdigit() or not raw[0].isupper():
-                continue
-            if len(raw) < 3 or (len(raw) < 4 and not raw.isupper()):
-                continue
-            words.append((folded, raw.isupper()))
-        for size in (3, 2, 1):
-            for start in range(len(words) - size + 1):
-                joined = "".join(word for word, _ in words[start : start + size])
-                if size == 1 and len(joined) < 4 and not words[start][1]:
-                    continue
-                keys.setdefault(joined, False)
-        for key, is_host in keys.items():
-            if key not in index or priority(publisher, is_host) > priority(*index[key]):
-                index[key] = (publisher, is_host)
+            hosts.add(label[6:] if label.startswith("cityof") else label)
+        for key in names | hosts:
+            tier = 2 if _ownership(key, brand) else 1 if key in names else 0
+            offer(key, site, key in hosts, tier)
     return index
 
 
-def _spans(question: str) -> list[str]:
-    """Spans where the question names a place, earliest first."""
+def _tokens(question: str) -> list[str]:
+    return re.findall(r"[A-Za-z0-9]+(?:['’][A-Za-z]+)*", question)
+
+
+def _runs(tokens: list[str]) -> list[tuple[int, int]]:
+    """Index ranges of proper-noun runs, joined across a lowercase connector."""
+    runs: list[tuple[int, int]] = []
+    start: int | None = None
+    for index, token in enumerate(tokens):
+        if token[:1].isupper():
+            if start is None:
+                start = index
+            continue
+        joined = (
+            start is not None
+            and token.casefold() in _NAME_CONNECTORS
+            and index + 1 < len(tokens)
+            and tokens[index + 1][:1].isupper()
+        )
+        if joined:
+            continue
+        if start is not None:
+            runs.append((start, index))
+            start = None
+    if start is not None:
+        runs.append((start, len(tokens)))
+    return runs
+
+
+def _word(token: str) -> str:
+    """Squashed token without a possessive suffix, so Boston's reads as Boston."""
+    return _squash(re.sub(r"['’]s$", "", token))
+
+
+def _lead_word(token: str) -> bool:
+    return _squash(token) in _COMMAND_WORDS
+
+
+def _trim_lead(tokens: list[str]) -> list[str]:
+    kept = list(tokens)
+    while kept and _lead_word(kept[0]):
+        kept.pop(0)
+    return kept
+
+
+def _places(question: str) -> list[str]:
+    """Proper names the question puts in a place slot, earliest first."""
+    tokens = _tokens(question)
     found: dict[int, str] = {}
-    for pattern in (_PLACE_BEFORE, _PLACE_OWNER, _PLACE_AFTER):
-        for match in pattern.finditer(question):
-            tokens = match.group(1).split()
-            while tokens and re.sub(r"[^a-z0-9]", "", tokens[0].casefold()) in _SPAN_LEAD:
-                tokens.pop(0)
-            if len(tokens) > 2 and tokens[0].casefold() in {"city", "town", "county"}:
-                if tokens[1].casefold() == "of":
-                    tokens = tokens[2:]
-            keep: list[str] = []
-            for token in tokens:
-                if keep and re.sub(r"[^a-z0-9]", "", token.casefold()) in _SPAN_STOP:
-                    break
-                keep.append(token)
-            if keep and len(_squash(keep[0])) >= 3 and not keep[0].isdigit():
-                found.setdefault(match.start(1), " ".join(keep))
+    for begin, end in _runs(tokens):
+        words = _trim_lead(tokens[begin:end])
+        if not words:
+            continue
+        before = _squash(tokens[begin - 1]) if begin else ""
+        after = [_squash(token) for token in tokens[end : end + 3]]
+        introduced = before in {"in", "for", "from", "at", "of", "by", "near", "across"}
+        attached = bool(_DATASET_WORDS & set(after))
+        if introduced or attached:
+            found[begin] = " ".join(words)
     return [found[position] for position in sorted(found)]
 
 
-def _portal(question: str) -> tuple[Publisher | None, frozenset[str], list[str]]:
-    """The single portal this question names, the keys used, or the choices."""
+def _mark(question: str, start: int, stop: int) -> frozenset[int]:
+    """Token indices covered by the character span, so extraction can skip the mention."""
+    return frozenset(range(len(_tokens(question[:start])), len(_tokens(question[:stop]))))
+
+
+def _portal(question: str) -> tuple[Publisher | None, frozenset[int]]:
+    """The single portal this question names, with the tokens that name it."""
     for token in re.findall(r"[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+", question):
         if publisher := _portal_hosts().get(token.casefold().rstrip(".")):
-            labels = token.casefold().rstrip(".").split(".")
-            keys = {_squash(token), _squash("".join(labels[1:]))}
-            return publisher, frozenset(keys | {_squash(label) for label in labels}), []
-    matches: dict[str, tuple[tuple[int, int, bool], Publisher]] = {}
-    used: dict[str, set[str]] = {}
-    for order, span in enumerate(_spans(question)):
-        tokens = [_squash(token) for token in re.findall(r"[A-Za-z0-9&'’-]+", span)]
-        for start in range(len(tokens)):
+            start = question.find(token)
+            return publisher, _mark(question, start, start + len(token))
+    tokens = _tokens(question)
+    index = _portal_keys()
+    matches: dict[str, tuple[tuple[int, int, int, int], Publisher, tuple[int, int]]] = {}
+    for begin, end in _runs(tokens):
+        words = [_word(token) for token in tokens[begin:end]]
+        # A name the question attaches to catalog words is a publisher, not a subject.
+        attached = any(_squash(token) in _DATASET_WORDS for token in tokens[end : end + 3])
+        for offset in range(len(words)):
             window = ""
-            for size in range(1, 4):
-                if start + size > len(tokens):
+            for size in range(1, 5):
+                if offset + size > len(words):
                     break
-                window += tokens[start + size - 1]
-                if len(window) < 3 or window not in _portal_keys():
+                window += words[offset + size - 1]
+                if len(window) < 3 or window not in index:
                     continue
-                publisher, is_host = _portal_keys()[window]
-                used.setdefault(publisher.id, set()).add(window)
-                rank = (-order, len(window), is_host)
+                publisher, _, tier = index[window]
+                rank = (tier, attached, -begin, len(window))
                 if publisher.id not in matches or rank > matches[publisher.id][0]:
-                    matches[publisher.id] = (rank, publisher)
+                    matches[publisher.id] = (rank, publisher, (begin, end))
     if not matches:
-        return None, frozenset(), []
-    top = max(rank for rank, _ in matches.values())
-    winners = [publisher for rank, publisher in matches.values() if rank == top]
-    if len(winners) > 1:
-        return None, frozenset(), sorted(publisher.name for publisher in winners)[:3]
-    publisher = winners[0]
-    return publisher, frozenset(used[publisher.id]), []
+        return None, frozenset()
+    _, publisher, (begin, end) = max(matches.values(), key=lambda item: item[0])
+    return publisher, frozenset(range(begin, end))
+
+
+def _segments(tokens: list[str], marks: frozenset[int]) -> list[list[str]]:
+    segments: list[list[str]] = []
+    current: list[str] = []
+    for position, token in enumerate(tokens):
+        if position in marks:
+            if current:
+                segments.append(current)
+            current = []
+            continue
+        current.append(token)
+    if current:
+        segments.append(current)
+    return segments
+
+
+def _reduce(segment: list[str]) -> str:
+    """The subject a segment carries, with catalog vocabulary and command words removed."""
+    kept: list[str] = []
+    for position, token in enumerate(segment):
+        folded = _squash(token)
+        if folded in _DATASET_WORDS or folded in _PLACE_WORDS:
+            continue
+        ahead = segment[position + 1 : position + 2]
+        if folded in _ADJECTIVE_WORDS and any(_squash(word) in _DATASET_WORDS for word in ahead):
+            continue
+        if token.isdigit() and any(_squash(word) in _DATASET_WORDS for word in ahead):
+            continue
+        kept.append(token)
+    while kept and _lead_word(kept[0]):
+        kept.pop(0)
+    while kept and _squash(kept[-1]) in _TRAIL_WORDS:
+        kept.pop()
+    value = _tidy(" ".join(kept))
+    for pattern in _TEMPORAL:
+        value = pattern.sub(" ", value)
+    value = _tidy(value)
+    if not value or all(_squash(word) in _FILLER_ONLY for word in value.split()):
+        return ""
+    return value[:200]
+
+
+def _subject(question: str, marks: frozenset[int]) -> str:
+    """The subject the question asks the catalog about, read around the publisher mention."""
+    best = ""
+    for segment in _segments(_tokens(question), marks):
+        candidate = _reduce(segment)
+        if len(candidate.split()) > len(best.split()):
+            best = candidate
+    return best
 
 
 def _datasets(question: str) -> Route | None:
     if not _DATASET.search(question):
         return None
     repo = re.search(
-        r"\b(harvard dataverse|research repository|zenodo|arcgis(?: online)?)\b", question, re.I
+        r"\b(harvard dataverse|research repository|zenodo|arcgis(?:\s+online)?)\b", question, re.I
     )
     if repo:
         name = repo.group().casefold()
@@ -460,27 +608,21 @@ def _datasets(question: str) -> Route | None:
                 else ("zenodo", "records.search")
             )
         )
-        match = re.search(r"\b(?:about|for|on)\s+(.+)", question, re.I)
-        if not match:
+        marks = _mark(question, repo.start(), repo.end())
+        subject = _subject(question, marks)
+        if not subject:
             return Route(clarify="What dataset topic should I search for?")
-        subject = re.sub(r"(?i)\s+datasets?$", "", match[1].strip(" .?!"))
         return Route(
             calls=[call(*target, query=subject)], scope=f"Dataset metadata from {target[0]}"
         )
-    publisher, keys, choices = _portal(question)
-    if publisher is None and choices:
-        return Route(
-            clarify=f"Which open-data portal: {'; '.join(choices)}?",
-            kind="dataset",
-            scope="Named open-data portal choice",
-        )
+    publisher, marks = _portal(question)
     if publisher is None:
-        if spans := _spans(question):
+        if places := _places(question):
             return Route(
-                unsupported=f"This registry has no open-data portal for {spans[0]!r}; catalog "
+                unsupported=f"This registry has no open-data portal for {places[0]!r}; catalog "
                 "search covers registered publishers only.",
                 kind="dataset",
-                scope=f"No registered portal for {spans[0]}",
+                scope=f"No registered portal for {places[0]}",
             )
         if not _MUNICIPAL.search(question):
             return None
@@ -489,7 +631,14 @@ def _datasets(question: str) -> Route | None:
             kind="dataset",
             scope="Dataset catalog search needs a portal",
         )
-    phrase = _phrase(question, _DATASET_DROP, set(keys))
+    phrase = _subject(question, marks)
+    if not phrase and _ROWS.search(question) and not _CATALOG_NOUN.search(question):
+        return Route(
+            clarify=f"Which dataset in {publisher.name} should I read? A row read needs one "
+            "named dataset from the catalog.",
+            kind="dataset",
+            scope=f"Dataset rows need a named dataset in {publisher.name}",
+        )
     options: dict[str, JsonValue] = {}
     if phrase:
         options["query"] = phrase

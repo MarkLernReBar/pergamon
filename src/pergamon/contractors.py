@@ -14,11 +14,12 @@ from pergamon.intents.contractors import (
     CITY,
     CONTRACTS,
     COUNTS,
+    CURRENT,
     LICENSE,
     LicenseCohort,
     city_query,
 )
-from pergamon.providers.careers import SITES
+from pergamon.providers.careers import SITES, CareerSite
 from pergamon.providers.opendata import SocrataAdapter
 from pergamon.questions import Fact, Investigation, Link, Row
 from pergamon.resolution import EntityInput, Resolution, compare
@@ -27,8 +28,20 @@ from pergamon.run import Pick, Run
 VENDOR = ("vendor_id", "vendor_name", "address_1", "city", "state", "zip")
 ORDER = ("purchase_order_contract_number", "approval_date", "contract_type")
 EMPLOYER = ("organization", "business_street", "business_city", "business_postal_code")
-# One call is held back from award detail lookups for the employer page checks.
-EMPLOYER_RESERVE = 1
+SITE_FIELDS = (
+    "license_id",
+    "license_number",
+    "account_number",
+    "site_number",
+    "legal_name",
+    "address",
+    "city",
+    "state",
+    "zip_code",
+    "license_start_date",
+    "expiration_date",
+    "license_status",
+)
 
 
 class Operator(NamedTuple):
@@ -45,10 +58,7 @@ def _fields(pick: Pick, names: tuple[str, ...], prefix: str = "") -> dict[str, F
     return {prefix + k: pick.fact(f"facts.{k}") for k in names if _value(pick, k)}
 
 
-def _active(pick: Pick, code: str, day: date, local: bool) -> bool:
-    def has(key: str, token: str) -> bool:
-        return token.casefold() in {x.strip().casefold() for x in _value(pick, key).split("|")}
-
+def _current(pick: Pick, day: date, local: bool) -> bool:
     if not all(
         _value(pick, k) for k in ("account_number", "legal_name", "license_id", "site_number")
     ):
@@ -60,9 +70,15 @@ def _active(pick: Pick, code: str, day: date, local: bool) -> bool:
         end = date.fromisoformat(_value(pick, "expiration_date")[:10])
     except ValueError:
         return False
+    return _value(pick, "license_status") == "AAI" and start <= day <= end
+
+
+def _active(pick: Pick, code: str, day: date, local: bool) -> bool:
+    def has(key: str, token: str) -> bool:
+        return token.casefold() in {x.strip().casefold() for x in _value(pick, key).split("|")}
+
     return (
-        _value(pick, "license_status") == "AAI"
-        and start <= day <= end
+        _current(pick, day, local)
         and has("business_activity_id", code)
         and has("business_activity", ACTIVITIES[code])
     )
@@ -261,7 +277,58 @@ async def _contracts(run: Run, ops: list[Operator], reserve: int) -> set[str]:
     return checked
 
 
-async def _jobs(run: Run, ops: list[Operator]) -> None:
+def _office(site: CareerSite) -> EntityInput:
+    return EntityInput(name=site.name, address=f"{site.street}, {site.city}, {site.postal_code}")
+
+
+def _same_legal_name(left: str, right: str) -> bool:
+    """Only a candidate filter. Retain corporate suffixes."""
+    return re.findall(r"\w+", left.casefold()) == re.findall(r"\w+", right.casefold())
+
+
+def _jobs_reserve(ops: list[Operator]) -> int:
+    cost = 0
+    for op in ops:
+        for site in SITES.values():
+            if compare(_operator(op.license), _office(site)).status == "match":
+                cost += 1
+            elif _same_legal_name(_value(op.license, "legal_name"), site.name):
+                cost += 2
+    return max(1, cost)
+
+
+async def _office_license(run: Run, op: Operator, site: CareerSite, day: date) -> Pick | None:
+    """An employer may list a different licensed office of the same City account."""
+    if compare(_operator(op.license), _office(site)).status == "match":
+        return op.license
+    name = _value(op.license, "legal_name")
+    if not _same_legal_name(name, site.name):
+        return None
+    account = _value(op.license, "account_number")
+    if not re.fullmatch(r"[0-9]+", account) or run.remaining < 2:
+        op.row.gaps["hiring"] = "Could not verify the employer's other office and current listings."
+        return None
+    call_ = city_query(
+        CURRENT,
+        "license_id as id," + ",".join(SITE_FIELDS),
+        f"account_number='{account}' AND license_status='AAI' "
+        f"AND license_start_date <= '{day}T00:00:00.000' "
+        f"AND expiration_date >= '{day}T00:00:00.000'",
+        "site_number,license_id",
+    )
+    for office in await run.read(call_, 20, columns=SITE_FIELDS):
+        if (
+            _current(office, day, True)
+            and _value(office, "account_number") == account
+            and _same_legal_name(_value(office, "legal_name"), name)
+            and compare(_operator(office), _office(site)).status == "match"
+        ):
+            return office
+    op.row.gaps["hiring"] = "Could not link the careers address to an in-term City license."
+    return None
+
+
+async def _jobs(run: Run, ops: list[Operator], day: date) -> None:
     step = Investigation(
         universe="Reviewed employer careers pages with matching business details",
         considered=len(ops),
@@ -277,13 +344,11 @@ async def _jobs(run: Run, ops: list[Operator]) -> None:
         op.row.gaps["hiring"] = "No matching employer page in the reviewed directory."
         if op.row.conflicts:
             continue
-        business = _operator(op.license)
         for key, site in SITES.items():
-            owner = EntityInput(
-                name=site.name, address=f"{site.street}, {site.city}, {site.postal_code}"
-            )
-            if compare(business, owner).status != "match":
+            office = await _office_license(run, op, site, day)
+            if not office:
                 continue
+            business = _operator(office)
             op.row.gaps["hiring"] = "Employer page check did not confirm a listed role."
             before = len(run.report.sources)
             roles = await run.read(call("employer-pages", "jobs.list", employer=key), 20)
@@ -296,7 +361,21 @@ async def _jobs(run: Run, ops: list[Operator]) -> None:
                 if result.status != "match" or not p.record.title or not p.record.url:
                     continue
                 if "hiring" not in op.row.fields:
-                    _link(op, "hiring", result, _fields(p, EMPLOYER, "employer_"))
+                    proof = _fields(p, EMPLOYER + ("application_url",), "employer_")
+                    if office is not op.license:
+                        proof.update(_fields(office, SITE_FIELDS, "office_"))
+                        proof["operator_account"] = op.license.fact("facts.account_number")
+                        result = Resolution(
+                            status="match",
+                            reason="The employer's legal name and street address match a second "
+                            "in-term license for the same City account. The listings identify "
+                            "the operator. Work location is unverified.",
+                        )
+                        run.note(
+                            "An employer uses a second licensed address. Jobs are attributed "
+                            "to the operator only, without inferring a work site."
+                        )
+                    _link(op, "hiring", result, proof)
                     del op.row.gaps["hiring"]
                     step.verified += 1
                 n = sum(k.startswith("posting_url") for k in op.row.fields)
@@ -317,11 +396,11 @@ async def contractors(run: Run, route: LicenseCohort) -> list[Row]:
     q = run.request.question
     hiring = re.search(r"\b(hiring|jobs?|careers?|openings?|vacanc(?:y|ies)|recruiting)\b", q, re.I)
     if re.search(r"\b(contracts?|awards?|procurement|vendors?|government work)\b", q, re.I):
-        municipal = await _contracts(run, ops, EMPLOYER_RESERVE if hiring else 0)
+        municipal = await _contracts(run, ops, _jobs_reserve(ops) if hiring else 0)
     else:
         municipal = set()
     if hiring:
-        await _jobs(run, ops)
+        await _jobs(run, ops, route.as_of)
     if requested(q) and route.local_only:
         checked = await federal(run, ops)
         steps = run.report.coverage.investigations

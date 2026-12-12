@@ -23,10 +23,12 @@ class CareerSite(BaseModel, frozen=True, extra="forbid"):
     city: str
     street: str
     postal_code: str
+    path: str = "/employment/"
+    application_path: str | None = None
 
     @property
     def url(self) -> str:
-        return f"https://{self.host}/employment/"
+        return f"https://{self.host}{self.path}"
 
 
 SITES = {
@@ -37,11 +39,20 @@ SITES = {
         street="6134 N Milwaukee Ave",
         postal_code="60646",
     ),
+    "ds-air-heating": CareerSite(
+        name="D's Air & Heating, Inc.",
+        host="dsairhvac.com",
+        city="Chicago",
+        street="549 N Monticello Ave",
+        postal_code="60624",
+        path="/careers",
+        application_path="/contact",
+    ),
 }
 
 
 class CareerOptions(BaseModel, extra="forbid"):
-    employer: Literal["my-guy-hvac"]
+    employer: Literal["my-guy-hvac", "ds-air-heating"]
 
 
 class _Applications(HTMLParser):
@@ -55,17 +66,33 @@ class _Applications(HTMLParser):
         self.visible: list[str] = []
         self._heading: list[str] | None = None
         self._hidden = False
+        self._article: str | None = None
+        self._apply: list[str] | None = None
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         if tag in ("script", "style"):
             self._hidden = True
+        if self._hidden:
+            return
+        if self.site.application_path and tag == "article":
+            if self._article is not None:
+                raise UpstreamError("Unexpected nested job listing")
+            self._article = ""
         if tag == "h3":
             self._heading = []
-        if tag != "a" or self._hidden:
+        if tag != "a":
             return
         link = urljoin(self.site.url, dict(attrs).get("href") or "")
         url = urlsplit(link)
         if url.scheme != "https" or url.netloc != self.site.host:
+            return
+        if self.site.application_path:
+            if (
+                self._article
+                and url.path == self.site.application_path
+                and not (url.query or url.fragment)
+            ):
+                self._apply = []
             return
         if url.path != "/employment/application/" or url.fragment:
             return
@@ -78,13 +105,30 @@ class _Applications(HTMLParser):
             self.visible.append(data)
             if self._heading is not None:
                 self._heading.append(data)
+            if self._apply is not None:
+                self._apply.append(data)
 
     def handle_endtag(self, tag: str) -> None:
         if tag in ("script", "style"):
             self._hidden = False
         if tag == "h3" and self._heading is not None:
-            self.headings.add("".join(self._heading).strip())
+            heading = " ".join("".join(self._heading).split())
+            if self._article is not None:
+                if self._article or not heading:
+                    raise UpstreamError("Expected one job title per listing")
+                self._article = heading
+            self.headings.add(heading)
             self._heading = None
+        if tag == "a" and self._apply is not None:
+            if self._article and "".join(self._apply).strip().casefold() == "apply now":
+                if self._article in self.links:
+                    raise UpstreamError("Repeated job title without a unique application")
+                self.links[self._article] = self.site.url
+            self._apply = None
+        if tag == "article" and self._article is not None:
+            if self._article not in self.links:
+                raise UpstreamError("An employer listing lacks a matching application link")
+            self._article = None
 
     def openings(self) -> list[JobPosting]:
         page = " ".join(" ".join(self.visible).split()).casefold()
@@ -105,14 +149,18 @@ class _Applications(HTMLParser):
             if self.links:
                 raise UpstreamError("Position links conflict with the employer's vacancy notice")
             return []
-        if "currently open positions" not in page or not self.links:
+        marker = "open positions" if site.application_path else "currently open positions"
+        if self._article is not None or marker not in page or not self.links:
             raise UpstreamError("Cannot verify the employer's current listing format")
         if self.links.keys() - self.headings:
             raise UpstreamError("Position labels and application links disagree")
         return [
             JobPosting(
                 provider="employer-pages",
-                id="employer-pages:" + hashlib.sha256(url.encode()).hexdigest()[:24],
+                id="employer-pages:"
+                + hashlib.sha256(
+                    (f"{url}\n{title}" if site.application_path else url).encode()
+                ).hexdigest()[:24],
                 title=title,
                 url=url,
                 organization=site.name,
@@ -121,6 +169,11 @@ class _Applications(HTMLParser):
                     "business_city": site.city,
                     "business_street": site.street,
                     "business_postal_code": site.postal_code,
+                    **(
+                        {"application_url": urljoin(site.url, site.application_path)}
+                        if site.application_path
+                        else {}
+                    ),
                 },
             )
             for title, url in self.links.items()

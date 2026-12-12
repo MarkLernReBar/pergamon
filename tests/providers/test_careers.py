@@ -56,3 +56,49 @@ async def test_layout_drift_or_wrong_identity_is_not_an_empty_board(settings, ht
 def test_no_user_controlled_origin():
     with pytest.raises(ValidationError):
         CareerOptions(employer="https://unrelated.invalid/")
+
+
+@pytest.mark.parametrize("problem", ["missing", "external", "notice", "wrong_address", None])
+async def test_article_titles_require_their_own_same_origin_apply_link(settings, problem):
+    title = "Maintenance"
+    head = "D's Air &amp; Heating, Inc. 549 N Monticello Ave Chicago IL 60624 Open Positions"
+    if problem == "wrong_address":
+        head = head.replace("549", "12")
+    if problem == "notice":
+        head += " No current openings"
+    link = '<a href="/contact">Apply Now</a>'
+    second = "" if problem == "missing" else link
+    if problem == "external":
+        second = link.replace("/contact", "https://other.invalid/contact")
+    page = (
+        head
+        + "<li>Unverified vacancy</li><article><h3>Front office</h3>"
+        + link
+        + "</article><article><h3>"
+        + title
+        + "</h3>"
+        + second
+        + "</article>"
+    )
+    seen = []
+
+    def fetch(request):
+        seen.append((request.method, str(request.url)))
+        return httpx.Response(200, text=page)
+
+    gateway = HttpGateway(settings, transport=httpx.MockTransport(fetch), resolve_dns=False)
+    try:
+        jobs = CareerPages(gateway).execute(
+            "jobs.list", CareerOptions(employer="ds-air-heating"), request_id="check"
+        )
+        if problem:
+            with pytest.raises(UpstreamError):
+                await jobs
+        else:
+            result = await jobs
+            assert [p.title for p in result.primitives] == ["Front office", title]
+            assert len({p.id for p in result.primitives}) == 2
+            assert all(p.url == "https://dsairhvac.com/careers" for p in result.primitives)
+    finally:
+        await gateway.close()
+    assert seen == [("GET", "https://dsairhvac.com/careers")]

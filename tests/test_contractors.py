@@ -191,3 +191,60 @@ def test_city_count_deadline_charges_retry_to_same_budget(survey, monkeypatch, m
         assert report["sources"][3]["status"] == "ok"
         assert report["rows"][0]["fields"]["government_contract"]["source"] == 5
         assert any("recovered" in s for s in report["coverage"]["limitations"])
+
+
+@pytest.mark.parametrize("problem", ["other_account", "other_owner", "expired", "wrong_site", None])
+def test_employer_second_site_needs_an_in_term_license_on_the_same_account(settings, problem):
+    settings.enable_ask = True
+    first = _license("809", "2", "D'S AIR & HEATING INC.", "301 N HARBOR AVE 1ST")
+    other = _license("809", "1", "D'S AIR & HEATING INC.", "549 N MONTICELLO AVE 1")
+    other["zip_code"] = "60624"
+    if problem == "other_account":
+        other["account_number"] = "810"
+    elif problem == "other_owner":
+        other["legal_name"] = "D'S AIR & HEATING LLC"
+    elif problem == "expired":
+        other["expiration_date"] = "2001-01-01"
+    elif problem == "wrong_site":
+        other["address"] = "809 OTHER ROAD"
+
+    fetched = []
+
+    def fetch(request):
+        if request.url.host == "dsairhvac.com":
+            fetched.append(request.url.path)
+            return httpx.Response(
+                200,
+                text=(
+                    "D's Air &amp; Heating, Inc. 549 N Monticello Ave Chicago IL 60624 "
+                    "Open Positions "
+                    '<article><h3>Bookkeeper</h3><a href="/contact">Apply Now</a></article>'
+                ),
+            )
+        assert request.url.host == "data.cityofchicago.org"
+        if "count(" in request.url.params["$select"]:
+            return httpx.Response(200, json=[{"licenses": "1", "operators": "1"}])
+        if "account_number='809'" in request.url.params["$where"]:
+            return httpx.Response(200, json=[other])
+        return httpx.Response(200, json=[first])
+
+    with TestClient(
+        create_app(settings, http_transport=httpx.MockTransport(fetch), resolve_dns=False)
+    ) as api:
+        result = (
+            api.post(
+                "/v1/ask",
+                json={"question": "Which commercial HVAC contractors in Chicago are hiring?"},
+            )
+            .raise_for_status()
+            .json()
+        )
+    (row,) = result["rows"]
+    if problem:
+        assert not fetched and "hiring" in row["gaps"] and "hiring" not in row["fields"]
+    else:
+        assert fetched == ["/careers"]
+        assert row["links"]["hiring"]["status"] == "match"
+        assert row["fields"]["office_account_number"]["value"] == "809"
+        assert row["fields"]["hiring"]["value"] == "Bookkeeper"
+        assert row["fields"]["address"]["value"] != row["fields"]["office_address"]["value"]

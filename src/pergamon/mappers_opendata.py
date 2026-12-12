@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
+from datetime import date, timedelta
 
 from pydantic import JsonValue
 
@@ -260,11 +261,55 @@ def gbif_occurrences(
     return [_occurrence(provider, _require_dict(item, "GBIF occurrence")) for item in results]
 
 
+def _daily_forecast(
+    provider: str, forecast: dict[str, JsonValue], requested: list[JsonValue]
+) -> list[Primitive]:
+    daily = _require_dict(forecast.get("daily"), "Open-Meteo daily forecast")
+    units = _require_dict(forecast.get("daily_units"), "Open-Meteo daily units")
+    zone = string_value(forecast.get("timezone"))
+    times = _require_list(daily.get("time"), "Open-Meteo daily dates")
+    if not zone or not times or len(times) > 16:
+        raise PrimitiveMappingError("Missing time zone or invalid number of daily dates")
+    columns = {}
+    for key in requested:
+        if not isinstance(key, str) or key == "time" or not isinstance(units.get(key), str):
+            raise PrimitiveMappingError("Missing a requested daily unit")
+        values = _require_list(daily.get(key), f"Open-Meteo {key}")
+        if len(values) != len(times):
+            raise PrimitiveMappingError("Daily values and dates have different lengths")
+        columns[key] = values
+    lat, lon = forecast.get("latitude"), forecast.get("longitude")
+    rows: list[Primitive] = []
+    previous = None
+    for index, stamp in enumerate(times):
+        try:
+            day = date.fromisoformat(str(stamp))
+        except ValueError as exc:
+            raise PrimitiveMappingError("Invalid daily forecast date") from exc
+        if previous is not None and day != previous + timedelta(days=1):
+            raise PrimitiveMappingError("Daily forecast dates must be consecutive")
+        previous = day
+        rows.append(
+            Observation(
+                id=primitive_id(provider, "daily", lat, lon, stamp),
+                provider=provider,
+                title=f"Daily forecast for {lat}, {lon} on {stamp}",
+                metric="weather_forecast_daily",
+                value={"time": stamp, **{k: v[index] for k, v in columns.items()}},
+                dimensions={"latitude": lat, "longitude": lon, "timezone": zone, "units": units},
+            )
+        )
+    return rows
+
+
 def openmeteo_forecast(
     provider: str, capability: str, data: JsonValue, options: Mapping[str, JsonValue]
 ) -> list[Primitive]:
     payload = _require_dict(data, "Open-Meteo data")
     forecast = _require_dict(payload.get("forecast"), "Open-Meteo forecast")
+    daily = as_list(options.get("daily"))
+    if daily and options.get("current") == []:
+        return _daily_forecast(provider, forecast, daily)
     current = as_dict(forecast.get("current")) or {}
     units = as_dict(forecast.get("current_units")) or {}
     measurements = current.keys() - {"time", "interval"}

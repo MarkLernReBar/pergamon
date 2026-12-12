@@ -189,6 +189,7 @@ class Gateway:
                 if provider
                 in {
                     "fdic-banks",
+                    "openmeteo",
                     "worldbank",
                     "usgs-water",
                     "gleif",

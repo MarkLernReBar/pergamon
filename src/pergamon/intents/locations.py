@@ -14,6 +14,7 @@ from typing import Literal
 
 from pydantic import JsonValue
 
+from pergamon import forecast
 from pergamon.intents import Route, call
 from pergamon.places import PlaceRoute, clauses, focus_phrase, fold, leading_phrase, trim_edges
 from pergamon.research import RecordCall
@@ -1351,26 +1352,29 @@ def _weather(question: str) -> Route | None:
         if postal is not None:
             return postal
     marker = re.search(
-        r"(?i)\b(?:weather|forecast|temperature|rain|raining|snow|snowing|wind|humidity|"
+        r"(?i)\b(?:weather|forecast|temperatures?|rain|raining|snow|snowing|wind|humidity|"
         r"sunny|cloudy|storm|precipitation|hot|cold)\b",
         question,
     )
     rest = question[marker.end() :] if marker else question
+    rest = forecast.strip_period(rest)
+    rest = re.sub(
+        r"(?i)^\s*(?:will it (?:get|be)|(?:should|can|could) (?:i|we) expect)\b", "", rest
+    )
     rest = re.sub(
         r"(?i)^\s*(?:forecast|like|be like|is|will be)?\s*(?:it\s+)?"
-        r"(?:in|at|for|around|near|on|of)?\s*",
+        r"(?:(?:in|at|for|around|near|on|of)\b)?\s*",
         "",
         rest,
     )
     rest = re.sub(
-        r"(?i)(?:^|\s+)(?:today|tonight|tomorrow|this week|next week|this weekend|"
-        r"next weekend|on (?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)|"
-        r"right now|currently|in \d{4}|for \d{4})\b.*$",
+        r"(?i)(?:^|\s+)(?:right now|currently)\b.*$",
         "",
         rest,
     ).rstrip("? ")
     rest = re.sub(r"(?i)\s+(?:in|degrees?)\s*(?:celsius|fahrenheit|centigrade|c|f)\b.*$", "", rest)
     rest = re.sub(r"(?i)^\s*(?:celsius|fahrenheit|centigrade|c|f)\b.*$", "", rest)
+    rest = re.sub(r"(?i)\s+(?:over|for|on|in|at)\s*$", "", rest)
     place = _clean(rest)
     if not place and marker is not None:
         before = question[: marker.start()]
@@ -1415,6 +1419,10 @@ def _weather(question: str) -> Route | None:
         )
     query, subject, unique = parsed
     name = _canonical(query)
+    if "," in name:
+        town, _, state = name.partition(",")
+        if state.strip() in _STATE_NAME:
+            name = f"{town}, {_STATE_NAME[state.strip()]}"
     limit = _opt_limit(question, 100)
     alt: dict[str, JsonValue] = {"query": name}
     if limit is not None:
@@ -2132,5 +2140,5 @@ def interpret(question: str) -> Route | None:
     for handler in handlers:
         route = handler(text)
         if route is not None:
-            return route
+            return forecast.plan(route, text) if handler is _weather else route
     return None

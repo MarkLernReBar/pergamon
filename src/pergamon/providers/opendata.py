@@ -659,7 +659,13 @@ class OpenMeteoAdapter(SourceAdapter):
         )
         ensure_success(result, provider=self.provider_id)
         payload = as_object(result.json(), context="Open-Meteo geocoding")
-        results = as_list(payload.get("results"), context="Open-Meteo places")
+        # This endpoint omits the results field on a successful search with zero hits.
+        if set(payload) == {"generationtime_ms"} and type(payload["generationtime_ms"]) in (
+            float, int
+        ):
+            results: list[JsonValue] = []
+        else:
+            results = as_list(payload.get("results"), context="Open-Meteo places")
         return AdapterResult(
             data={"places": results, "count": len(results)},
             source_urls=[result.url],

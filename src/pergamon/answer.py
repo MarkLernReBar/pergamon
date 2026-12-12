@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 import unicodedata
 
-from pergamon import banks, operators, packages, papers, places, registration
+from pergamon import banks, forecast, operators, packages, papers, places, registration
 from pergamon.contractors import contractors
 from pergamon.intent import decide
 from pergamon.intents import Route, entertainment, holdings, organizations, software_media
@@ -46,6 +46,8 @@ def _select(run: Run, route: Route, records: list[Pick]) -> list[Pick]:
             )
         distinct.setdefault(item.record.id, item)
     selected = list(distinct.values())
+    if route.kind == "weather" and route.calls[0].capability == "geocoding.search":
+        return forecast.select_city(run, route, selected)
     if route.subject:
         target = normalized(route.subject)
         exact = [p for p in selected if target in _name(p)]
@@ -72,6 +74,9 @@ def _follow(pick: Pick, kind: str) -> RecordCall | None:
 async def _lookup(run: Run, route: Route) -> list[Row]:
     report = run.report
     size = min(route.limit or run.request.limit or 10, run.request.limit or 200)
+    daily = route.kind == "weather" and forecast.period(run.request.question)
+    if daily and report.calls[0].provider != "nws":
+        size = 16
     if isinstance(route, ChamberFilter):
         page = await run.read(
             report.calls[0],
@@ -106,7 +111,10 @@ async def _lookup(run: Run, route: Route) -> list[Row]:
         return []
     if any(s.next_call for s in report.sources):
         run.note("Results cover a bounded page. Use the last next_call to continue.")
-    if route.unique and len(records) > 1:
+    ambiguous = route.unique or (
+        route.kind == "weather" and report.calls[0].capability == "geocoding.search"
+    )
+    if ambiguous and len(records) > 1:
         candidates = [item.row() for item in records]
         for row in candidates:
             for f in row.fields.values():
@@ -119,6 +127,8 @@ async def _lookup(run: Run, route: Route) -> list[Row]:
         if route.kind == "weather" and (
             first.record.kind == "observation" or report.calls[0].provider == "nws"
         ):
+            if daily and first.record.kind == "observation":
+                records = forecast.select_days(run, records)
             return [r.row() for r in records]
         link: RecordCall | None
         if isinstance(route, EnvironmentRoute) and route.station_search:
@@ -146,12 +156,11 @@ async def _lookup(run: Run, route: Route) -> list[Row]:
             run.note("The selected result did not provide a usable follow-up.", incomplete=True)
             return [first.row()]
         if route.kind == "weather":
-            if re.search(r"\bfahrenheit\b|°F\b", run.request.question, re.I):
-                link.options["temperature_unit"] = "fahrenheit"
-            elif re.search(r"\bcelsius\b|°C\b", run.request.question, re.I):
-                link.options["temperature_unit"] = "celsius"
+            link = forecast.configure(link, run.request.question)
             run.note("Weather is reported for the provider grid near the selected place.")
         children = await run.read(link, size)
+        if daily:
+            children = forecast.select_days(run, children)
         if not children:
             run.note("The follow-up returned no usable record.", incomplete=True)
             return [first.row()]

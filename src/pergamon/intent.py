@@ -235,6 +235,12 @@ def _ground(registry: ProviderRegistry, text: str, route: Route) -> Route:
         )
     ):
         return route
+    if (
+        route.kind == "weather"
+        and route.calls[0].provider in {"openmeteo", "zippopotam"}
+        and re.search(r"\b(weather|forecasts?|rain|how hot|how cold|temperatures?)\b", text, re.I)
+    ):
+        return route
     if isinstance(route, PlaceRoute) and re.search(
         r"\b(?:coordinates?|latitude|longitude|postcode|postal code|zip|gazetteer|map record|"
         r"station|bike[- ]?share|bike sharing|UIC)\b",

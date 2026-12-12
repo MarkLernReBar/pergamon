@@ -27,9 +27,15 @@ export async function exerciseWorkbench() {
   check(document.documentElement.scrollWidth <= innerWidth, "Question fits the viewport");
   el("#run-button").click();
   check(!el("#question-error").hidden, "Empty input stays local");
-  el('[data-example="nonprofit"]').click();
+  el("#question").value = "What is the current temperature in US ZIP code 02139?";
+  el("#question").dispatchEvent(new Event("input", { bubbles: true }));
   el("#preview-button").click();
   await until(() => status("Preview only"));
+  check(["photon", "openmeteo", "zippopotam"].every((id) =>
+    el("#report-body .saved-banner").textContent.includes(id)), "Preview includes conditional providers");
+  el('[data-example="nonprofit"]').click();
+  el("#preview-button").click();
+  await until(() => status("Preview only") && el("#report-body").innerText.includes("131684331"));
   check(el("#report-body").innerText.includes("131684331") &&
     !el(".evidence-card"), "Preview extracts the EIN without a result");
   action("Run live investigation");

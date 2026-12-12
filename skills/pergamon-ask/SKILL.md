@@ -16,7 +16,10 @@ destination or cost is unclear. Preview makes no publisher calls.
 pergamon ask "Find active commercial HVAC contractors in Chicago, identify the legal operators, determine which have received government contracts, check which are hiring, and deliver a deduplicated dataset with supporting evidence." --max-calls 60 --preview
 ```
 
-Check the resolved scope. The example first reads city licenses. The actual operators
+Check `coverage.possible_providers` for every provider the run may use, including
+follow-ups and fallbacks. The `calls` array describes the starting calls only. Where
+provider choice matters, inspect the preview again after changing a question or version.
+The example first reads city licenses. The actual operators
 determine which awards and employer pages it can check later. The budget counts logical
 source calls. A source may need several HTTP requests. For `clarify`, ask for the missing
 distinction. For `unsupported`, explain the limit and offer a narrower question the

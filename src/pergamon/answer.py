@@ -17,7 +17,7 @@ from pergamon import (
     places,
     registration,
 )
-from pergamon.contractors import contractors
+from pergamon.contractors import contractors, followup_providers
 from pergamon.intent import decide
 from pergamon.intents import Route, entertainment, holdings, organizations, software_media
 from pergamon.intents.civic import CatalogRoute
@@ -191,11 +191,47 @@ async def _lookup(run: Run, route: Route) -> list[Row]:
     return [p.row() for p in records]
 
 
+def _providers(route: Route, question: str) -> list[str]:
+    """Disclose destinations even when a dependent call needs a live record's fields."""
+    providers = {c.provider for c in route.calls + route.alternatives}
+    primary = route.calls[0].provider
+    if isinstance(route, LicenseCohort):
+        providers.update(followup_providers(route, question))
+    elif isinstance(route, EnvironmentRoute) and route.station_search:
+        providers.add(route.station_search.provider)
+    elif route.kind == "weather" and primary != "nws":
+        providers.add("openmeteo")
+    elif isinstance(route, registration.DomesticRegister) and route.country == "BR":
+        providers.add("brasilapi")
+    elif isinstance(route, operators.OperatorRoute):
+        providers.add("propublica-nonprofits")
+    elif isinstance(route, banks.BankQuery) and route.wants_charter:
+        providers.add("us-bank-charters")
+    elif isinstance(route, packages.PackageClue):
+        providers.add(route.registry)
+    elif isinstance(route, papers.PaperRoute):
+        if route.identify == "contribution":
+            providers.add("arxiv")
+        elif primary == "pubmed" and not route.doi and route.year:
+            providers.add("europepmc")
+    elif isinstance(route, holdings.HoldingsRoute) and not route.title and not route.exact:
+        providers.add("wikipedia")
+    elif isinstance(route, entertainment.EntertainmentRoute):
+        if route.medium == "television" and primary == "wikipedia":
+            providers.add("tvmaze")
+        elif route.medium == "music" and primary in {"wikipedia", "itunes"}:
+            providers.add("musicbrainz")
+    return sorted(providers)
+
+
 async def ask(service: Research, request: AskRequest, request_id: str) -> Report:
     check_previous(request)
     plan, route = decide(service.registry, PlanRequest(task=request.question, candidates=3))
     recipe = request.model_copy(update={"previous": None, "preview": False, "fresh": False})
-    coverage = Coverage(scope=route.scope if route else "No automatic research")
+    coverage = Coverage(
+        scope=route.scope if route else "No automatic research",
+        possible_providers=_providers(route, request.question) if route and plan.calls else [],
+    )
     report = Report(
         status="preview",
         recipe=recipe,

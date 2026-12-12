@@ -563,6 +563,12 @@
     if (!Array.isArray(value.sources) || value.sources.length > MAX_SOURCES) return false;
     if (!value.sources.every(isPlainObject)) return false;
     if (!isPlainObject(value.coverage)) return false;
+    const allowed = value.coverage.possible_providers;
+    if (allowed != null && (
+      !Array.isArray(allowed) ||
+      !allowed.every((name) => typeof name === "string" && /^[a-z0-9][a-z0-9-]{0,119}$/.test(name)) ||
+      value.sources.some((s) => !allowed.includes(s.call?.provider))
+    )) return false;
     if (!isPlainObject(value.recipe) || value.recipe.question !== value.question) return false;
     if (!hasOwn(STATUS_META, value.status) || !value.question.trim()) return false;
     if (["complete", "partial"].includes(value.status) !== (value.rows.length > 0)) return false;
@@ -1039,7 +1045,7 @@
       if (mode === "preview" && report.status === "preview") {
         const calls = Array.isArray(report.calls) ? report.calls.length : 0;
         announce(
-          `Preview ready. ${calls} ${plural(calls, "call", "calls")} planned. No publisher was contacted.`,
+          `Preview ready. ${calls} starting ${plural(calls, "call", "calls")}. No publisher was contacted.`,
         );
       } else if (mode === "refresh") {
         const changes = normalizedChanges(report.changes);
@@ -1250,7 +1256,7 @@
 
     const fragment = document.createDocumentFragment();
     if (saved) fragment.append(savedBanner());
-    if (report.status === "preview") fragment.append(previewNotice());
+    if (report.status === "preview") fragment.append(previewNotice(report));
 
     if (rows.length === 1) {
       const row = rows[0];
@@ -1326,15 +1332,18 @@
     return banner;
   }
 
-  function previewNotice() {
+  function previewNotice(report) {
     const banner = make("div", "saved-banner");
+    const providers = report.coverage.possible_providers;
     append(
       banner,
       make("strong", null, "Preview only."),
       make(
         "span",
         null,
-        "No publisher was contacted. The planned calls are listed below; run the investigation to read records.",
+        providers?.length
+          ? `No publisher was contacted. A live run may use ${providers.join(", ")}, including follow-ups and fallbacks. The starting calls are listed below.`
+          : "No publisher was contacted. The starting calls are listed below. A live run may contact additional sources.",
       ),
     );
     return banner;

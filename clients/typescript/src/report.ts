@@ -278,6 +278,17 @@ function parseCoverage(value: unknown, path: string): Coverage {
       parseInvestigation,
     ),
   };
+  if (source["possible_providers"] != null) {
+    coverage.possible_providers = listAt(
+      source["possible_providers"], `${path}.possible_providers`, (item, itemPath) => {
+        const id = stringAt(item, itemPath, { min: 1 });
+        if (!/^[a-z0-9][a-z0-9-]{0,119}$/.test(id)) {
+          throw new PergamonResponseError(`Invalid provider at ${itemPath}`);
+        }
+        return id;
+      },
+    );
+  }
   const total = maybeAt(source["total"], `${path}.total`, (item, itemPath) =>
     intAt(item, itemPath, { min: 0 }),
   );
@@ -618,6 +629,10 @@ export function parseReport(value: unknown, path = "report"): Report {
   };
   if (report.question !== report.recipe.question || new Set(rows.map(row => row.key)).size !== rows.length) {
     throw new PergamonResponseError(`Invalid response at ${path}: inconsistent recipe or duplicate row identity`);
+  }
+  const allowed = report.coverage.possible_providers;
+  if (allowed && sources.some((s) => !allowed.includes(s.call.provider))) {
+    throw new PergamonResponseError(`Invalid response at ${path}: source outside the declared provider list`);
   }
   const snapshot = maybeAt(source["snapshot"], `${path}.snapshot`, parseSnapshot);
   if (snapshot !== undefined) {

@@ -117,6 +117,13 @@ class Investigation(BaseModel, extra="forbid"):
 
 class Coverage(BaseModel, extra="forbid"):
     scope: str
+    possible_providers: list[
+        Annotated[str, StringConstraints(max_length=120, pattern=r"^[a-z0-9][a-z0-9-]*$")]
+    ] | None = Field(
+        default=None,
+        description="Provider IDs allowed for this question, including conditional follow-ups "
+        "and fallbacks. See sources for actual calls. Older saved reports may omit this list.",
+    )
     exhaustive: bool = Field(
         default=False,
         description="Whether the base result covers the stated scope. Check each investigation "
@@ -155,6 +162,10 @@ class Report(BaseModel, extra="forbid"):
             raise ValueError("Duplicate row identity")
         if self.status in ("clarify", "unsupported", "preview") and self.sources:
             raise ValueError("An offline response cannot contain live sources")
+        if self.coverage.possible_providers is not None:
+            allowed = set(self.coverage.possible_providers)
+            if any(s.call.provider not in allowed for s in self.sources):
+                raise ValueError("A source is outside the declared provider list")
         self._verify_fields()
         return self
 

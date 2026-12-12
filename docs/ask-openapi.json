@@ -889,6 +889,23 @@
             "title": "Limitations",
             "type": "array"
           },
+          "possible_providers": {
+            "anyOf": [
+              {
+                "items": {
+                  "maxLength": 120,
+                  "pattern": "^[a-z0-9][a-z0-9-]*$",
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Provider IDs allowed for this question, including conditional follow-ups and fallbacks. See sources for actual calls. Older saved reports may omit this list.",
+            "title": "Possible Providers"
+          },
           "scope": {
             "title": "Scope",
             "type": "string"

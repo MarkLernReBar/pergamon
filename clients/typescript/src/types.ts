@@ -94,6 +94,8 @@ export interface Investigation {
 
 export interface Coverage {
   scope: string;
+  /** Includes conditional lookups and fallbacks. Absent from older saved reports. */
+  possible_providers?: string[];
   exhaustive: boolean;
   total?: number;
   limitations: string[];

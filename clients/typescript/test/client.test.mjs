@@ -858,6 +858,18 @@ test("exportCsv keeps the abort and timeout semantics of ask", async () => {
   );
 });
 
+test("provider disclosure survives parsing and must cover every actual call", () => {
+  const input = completeReport();
+  assert.equal(parseReport(input).coverage.possible_providers, undefined);
+  const ids = [...new Set(input.sources.map(s => s.call.provider)), "openmeteo"];
+  input.coverage.possible_providers = ids;
+  assert.deepEqual(parseReport(input).coverage.possible_providers, ids);
+  input.coverage.possible_providers = [];
+  assert.throws(() => parseReport(input), /outside the declared provider list/);
+  input.coverage.possible_providers = ["bad name"];
+  assert.throws(() => parseReport(input), /Invalid provider/);
+});
+
 test("partial coverage identifies unchecked keys without silently discarding or duplicating them", () => {
   const input = completeReport();
   const group = input.coverage.investigations.organizations;

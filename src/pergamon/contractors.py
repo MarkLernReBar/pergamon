@@ -446,6 +446,17 @@ async def _jobs(run: Run, ops: list[Operator], day: date) -> None:
     step.unchecked_keys = [op.row.key for op in ops if op.row.key not in visited]
 
 
+def followup_providers(route: LicenseCohort, question: str) -> set[str]:
+    providers = set()
+    if re.search(
+        r"\b(hiring|jobs?|careers?|openings?|vacanc(?:y|ies)|recruiting)\b", question, re.I
+    ):
+        providers.add("employer-pages")
+    if requested(question) and route.local_only:
+        providers.add("usaspending")
+    return providers
+
+
 async def contractors(run: Run, route: LicenseCohort) -> list[Row]:
     adapter = run.service.registry.get("socrata")
     if not isinstance(adapter, SocrataAdapter) or adapter.publisher_origin("chicago") != CITY:
@@ -453,14 +464,15 @@ async def contractors(run: Run, route: LicenseCohort) -> list[Row]:
         return []
     ops = await _licenses(run, route)
     q = run.request.question
-    hiring = re.search(r"\b(hiring|jobs?|careers?|openings?|vacanc(?:y|ies)|recruiting)\b", q, re.I)
+    followups = followup_providers(route, q)
+    hiring = "employer-pages" in followups
     if re.search(r"\b(contracts?|awards?|procurement|vendors?|government work)\b", q, re.I):
         municipal = await _contracts(run, ops, _jobs_reserve(ops) if hiring else 0)
     else:
         municipal = set()
     if hiring:
         await _jobs(run, ops, route.as_of)
-    if requested(q) and route.local_only:
+    if "usaspending" in followups:
         checked = await federal(run, ops)
         steps = run.report.coverage.investigations
         steps["municipal_awards"] = steps["government_contract"]

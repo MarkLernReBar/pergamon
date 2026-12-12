@@ -50,6 +50,15 @@ class Run:
             self.note("Call budget reached before every step ran.", incomplete=True)
         if not scheduled:
             return []
+        allowed = self.report.coverage.possible_providers
+        if allowed is not None:
+            outside = sorted({c.provider for c in scheduled}.difference(allowed))
+            if outside:
+                self.note(
+                    "Skipped a step outside the previewed sources: " + ", ".join(outside),
+                    incomplete=True,
+                )
+                return [[] for _ in scheduled]
         if self.request.fresh or self.request.previous:
             scheduled = [c.model_copy(update={"cache_ttl_seconds": 0}) for c in scheduled]
         request = RecordsRequest(calls=scheduled, limit=min(size, 20))

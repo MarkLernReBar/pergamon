@@ -1384,7 +1384,9 @@ def _weather(question: str) -> Route | None:
             before,
         )
         place = _clean(before)
-    if place.casefold() in {"the", "a", "an", "it", "this", "that", "there", "here"}:
+    if re.fullmatch(
+        r"(?i)(?:the|a|an|it|this|that|there|here|(?:the\s+)?(?:current|local|latest))", place
+    ):
         place = ""
     if not place:
         return Route(

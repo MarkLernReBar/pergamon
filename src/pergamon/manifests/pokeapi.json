@@ -52,6 +52,44 @@
           "entity_type": "pokemon",
           "url": {
             "$path": "sprites.front_default"
+          },
+          "attributes": {
+            "types": {
+              "$map": {
+                "items": {
+                  "$path": "types"
+                },
+                "field": "type.name",
+                "optional": true
+              }
+            },
+            "abilities": {
+              "$map": {
+                "items": {
+                  "$path": "abilities"
+                },
+                "field": "ability.name",
+                "optional": true
+              }
+            },
+            "moves": {
+              "$map": {
+                "items": {
+                  "$path": "moves"
+                },
+                "field": "move.name",
+                "optional": true
+              }
+            },
+            "height_dm": {
+              "$path": "height"
+            },
+            "weight_hg": {
+              "$path": "weight"
+            },
+            "stats": {
+              "$path": "stats"
+            }
           }
         }
       }

@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import os
 import re
+from collections import Counter
 from importlib import resources
 from typing import Any, Literal, cast
 from urllib.parse import quote
@@ -19,7 +20,7 @@ from pydantic import (
 from pergamon.contracts import AdapterResult, CapabilityDescriptor, Page, ProviderDescriptor
 from pergamon.errors import InvalidOptions, PrimitiveMappingError, ProviderNotConfigured
 from pergamon.http import HttpGateway, ensure_allowed_url, ensure_success
-from pergamon.primitive_utils import as_dict, as_list, int_value, string_value
+from pergamon.primitive_utils import as_dict, as_list, int_value, stable_id, string_value
 from pergamon.primitives import PRIMITIVE_ADAPTER, Primitive, PrimitiveKind
 from pergamon.providers.base import SourceAdapter
 
@@ -55,6 +56,7 @@ class ManifestPrimitive(BaseModel):
     items_path: str = "$"
     id: JsonValue | None = None
     title: JsonValue | None = None
+    distinguish_by: str | None = None
     fields: dict[str, JsonValue] = Field(default_factory=dict)
 
 
@@ -254,7 +256,7 @@ def _resolve_response_template(
             item_dict = as_dict(item)
             if item_dict is None:
                 continue
-            result.append(item_dict.get(field))
+            result.append(_resolve_path(item_dict, field))
         return result
     return {
         key: _resolve_response_template(value, payload, context=context)
@@ -446,6 +448,14 @@ class DeclarativeAdapter(SourceAdapter):
                 )
                 for index, item in enumerate(items)
             ]
+            if discriminator := capability.primitive.distinguish_by:
+                frequencies = Counter(p.id for p in primitives)
+                for primitive, raw in zip(primitives, items, strict=True):
+                    if frequencies[primitive.id] > 1:
+                        value = _resolve_path(raw, discriminator)
+                        if value is None:
+                            raise PrimitiveMappingError("Missing field for repeated record ID")
+                        primitive.id = stable_id(self.provider_id, [primitive.id, value])
         auth = self._manifest.auth
         private_param = auth.name if auth and auth.location == "query" else None
         return AdapterResult(

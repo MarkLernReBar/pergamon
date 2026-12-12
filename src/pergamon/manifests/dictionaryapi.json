@@ -49,8 +49,20 @@
           "name": {
             "$path": "word"
           },
-          "entity_type": "dictionary_entry"
-        }
+          "entity_type": "dictionary_entry",
+          "attributes": {
+            "meanings": {
+              "$path": "meanings"
+            },
+            "phonetic": {
+              "$path": "phonetic"
+            },
+            "sourceUrls": {
+              "$path": "sourceUrls"
+            }
+          }
+        },
+        "distinguish_by": "meanings"
       }
     }
   ],

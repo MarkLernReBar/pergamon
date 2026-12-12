@@ -13,7 +13,9 @@ from typing import Literal
 
 from pergamon.intents import Route, call
 
-Lookup = Literal["definition", "rhyme", "prefix", "summary", "title", "creature"]
+Lookup = Literal[
+    "definition", "rhyme", "prefix", "summary", "title", "creature", "history", "ebook"
+]
 
 
 class WordQuery(Route):
@@ -65,7 +67,7 @@ _DEFINITION = (
         re.I | re.S,
     ),
     re.compile(
-        r"what(?:'s| is)\s+the\s+(?:meaning|definition|sense)\s+of\s+"
+        r"what(?:'s| is)\s+the\s+(?:dictionary\s+)?(?:meaning|definition|sense)\s+of\s+"
         r"(?:the\s+)?(?:word\s+|term\s+|phrase\s+)?(?P<target>.+)",
         re.I | re.S,
     ),
@@ -86,7 +88,7 @@ _RHYME = (
     re.compile(r"(?:what|which)\s+words?\s+rhyme\s+with\s+(?P<target>.+)", re.I | re.S),
     re.compile(r"(?:the\s+)?words?\s+that\s+rhyme\s+with\s+(?P<target>.+)", re.I | re.S),
     re.compile(
-        r"(?:find|give me|list|show me|get)\s+(?:me\s+)?(?:all\s+)?(?:the\s+)?"
+        r"(?:find|give me|list|show me|get)\s+(?:me\s+)?(?:(?:some|all)\s+)?(?:the\s+)?"
         r"(?:rhymes?\s+(?:for|to|with)|words?\s+that\s+rhyme\s+with)\s+(?P<target>.+)",
         re.I | re.S,
     ),
@@ -95,12 +97,12 @@ _RHYME = (
 
 _PREFIX = (
     re.compile(
-        r"(?:please\s+)?(?:what|which)\s+words?\s+(?:start|begin|starting|beginning)\s+"
+        r"(?:please\s+)?(?:what|which)\s+(?:common\s+)?words?\s+(?:start|begin|starting|beginning)\s+"
         r"with\s+(?:the\s+)?(?:letter\s+|prefix\s+)?(?P<target>.+)",
         re.I | re.S,
     ),
     re.compile(
-        r"(?:find|list|show me|give me|get)\s+(?:me\s+)?(?:all\s+)?(?:the\s+)?words?\s+"
+        r"(?:find|list|show me|give me|get)\s+(?:me\s+)?(?:(?:some|all)\s+)?(?:the\s+)?words?\s+"
         r"(?:that\s+)?(?:start|begin|starting|beginning)\s+with\s+(?:the\s+)?"
         r"(?:letter\s+|prefix\s+)?(?P<target>.+)",
         re.I | re.S,
@@ -116,7 +118,7 @@ _PREFIX = (
     ),
 )
 
-_WIKI_CUE = re.compile(r"\bwikipedia\b", re.I)
+_WIKI_CUE = re.compile(r"\b(?:wikipedia|encyclop(?:a?edia))\b", re.I)
 
 _WIKI_TITLE = (
     re.compile(
@@ -131,7 +133,7 @@ _WIKI_TITLE = (
         re.I | re.S,
     ),
     re.compile(
-        r"(?:list|show|find|get|give me)\s+(?:me\s+)?(?:all\s+)?(?:the\s+)?wikipedia\s+"
+        r"(?:list|show|find|get|give me)\s+(?:me\s+)?(?:(?:some|all)\s+)?(?:the\s+)?wikipedia\s+"
         r"(?:articles?|pages?|entries)\s+(?:about|on|for|titled|named|called|starting with|"
         r"beginning with)\s+(?P<target>.+)",
         re.I | re.S,
@@ -144,6 +146,11 @@ _WIKI_TITLE = (
 )
 
 _WIKI_SUMMARY = (
+    re.compile(
+        r"(?:show|get|give me|find|read)\s+(?:the|an?)?\s*encyclop(?:a?edia)\s+"
+        r"(?:article|entry|summary)\s+(?:for|of|on|about)\s+(?P<target>.+)",
+        re.I,
+    ),
     re.compile(
         r"(?:summari[sz]e|summary of|(?:give|show) me (?:a |the )?summary of|short summary of)\s+"
         r"(?:the\s+)?wikipedia\s+(?:article|page|entry)\s+"
@@ -173,7 +180,9 @@ _WIKI_SUMMARY = (
 )
 _WIKI_TITLED = re.compile(r"\b(?:titled|called|named)\b", re.I)
 
-_CREATURE_CUE = re.compile(r"\b(?:pok[e\u00e9]mon|pok[e\u00e9]dex|pokeapi)\b", re.I)
+_CREATURE_CUE = re.compile(
+    r"\b(?:pok[e\u00e9]mon|pok[e\u00e9]dex|pokeapi|creature details)\b", re.I
+)
 # Without the word "Pokemon" in the question, only a creature-shaped frame over a
 # capitalized name identifies a species record. Everything else stays ambiguous.
 _CREATURE_STRICT = (
@@ -207,7 +216,7 @@ _CREATURE = (
     ),
     re.compile(
         r"(?:show|get|read|find|give me|look up)\s+(?:me\s+)?(?:the\s+)?"
-        r"(?:pok[e\u00e9]dex|pok[e\u00e9]mon)\s+(?:entry|record|data|page|stats?|details|card)\s+"
+        r"(?:pok[e\u00e9]dex|pok[e\u00e9]mon|creature)\s+(?:entry|record|data|page|stats?|details|card)\s+"
         r"(?:for|about|of)\s+(?P<target>.+)",
         re.I | re.S,
     ),
@@ -269,6 +278,7 @@ def _proper(target: str) -> bool:
 
 
 def _definition(body: str) -> WordQuery | None:
+    body = re.sub(r"(?i)\bEnglish (?=word|term|phrase)", "", body)
     target = _match(_DEFINITION, body)
     if target is None or not _acceptable(target, words=6, letters=64):
         return None
@@ -330,43 +340,92 @@ def _wikipedia(body: str) -> WordQuery | None:
     summary = _match(_WIKI_SUMMARY, body)
     if summary is None or not _acceptable(summary, words=8, letters=120):
         return None
-    if _WIKI_TITLED.search(body):
+    history = re.fullmatch(r"(?:the )?history of (?:the )?(.+)", summary, re.I)
+    if history:
+        topic = history[1]
+        return WordQuery(
+            lookup="history",
+            target=topic,
+            calls=[call("wikipedia", "pages.get", title=topic, summary_only=False)],
+            scope=f"History section from the Wikipedia entry on {topic!r}",
+        )
+    if _WIKI_TITLED.search(body) or "encyclop" in body.lower():
         calls = [call("wikipedia", "pages.get", title=summary, summary_only=True)]
         scope = f"The Wikipedia page titled {summary!r} and its lead extract"
     else:
         calls = [call("wikipedia", "pages.search", query=summary, limit=3)]
         scope = f"Wikipedia lead extracts for the page best matching {summary!r}"
-    return WordQuery(lookup="summary", target=summary, subject=summary, calls=calls, scope=scope)
+    return WordQuery(
+        lookup="summary", target=summary, subject=summary, calls=calls, scope=scope, limit=3
+    )
+
+
+def explicit_creature(body: str) -> bool:
+    return _CREATURE_CUE.search(body) is not None
 
 
 def _creature(body: str) -> WordQuery | None:
-    cued = _CREATURE_CUE.search(body) is not None
+    cued = explicit_creature(body)
     for pattern in _CREATURE if cued else _CREATURE_STRICT:
         found = pattern.fullmatch(body)
         if found is None:
             continue
         target = _clean(found["target"])
-        if cued or _proper(target):
+        if cued or (_proper(target) and len(target.split()) == 1):
             if _acceptable(target, words=3, letters=40):
+                key = (
+                    target
+                    if target.isalnum()
+                    else re.sub(r"[^a-z0-9]+", "-", target.casefold()).strip("-")
+                )
+                if not key:
+                    return None
                 return WordQuery(
                     lookup="creature",
                     target=target,
                     subject=target,
                     unique=True,
-                    calls=[call("pokeapi", "pokemon.get", name=target)],
+                    calls=[call("pokeapi", "pokemon.get", name=key)],
                     scope=f"The PokéAPI species record for {target!r}",
                 )
     return None
 
 
-def interpret(question: str) -> Route | None:
+def _ebook(body: str) -> WordQuery | None:
+    match = re.fullmatch(
+        r"(?:is|find|search for|get|look up|show me) (?:the book (?:titled )?)?(.+?)"
+        r"(?: (?:available|listed))?(?: as (?:an? )?(?:free )?(?:e-?book|text))?"
+        r" (?:on|from|in|at) (?:project gutenberg|gutendex)",
+        body,
+        re.I,
+    )
+    if not match:
+        return None
+    title = _clean(match[1])
+    if (
+        not _acceptable(title, words=16, letters=120)
+        or re.search(r"\b(?:books? by|books? about|works? by|any books?)\b", title, re.I)
+        or re.search(r'[\\"]', title)
+    ):
+        return None
+    query = f'collection:gutenberg AND mediatype:texts AND title:("{title}")'
+    return WordQuery(
+        lookup="ebook",
+        target=title,
+        calls=[call("gutendex", "books.search", query=title)],
+        alternatives=[call("internetarchive", "items.search", query=query, limit=5)],
+        scope=f"Project Gutenberg text editions titled {title!r}",
+    )
+
+
+def interpret(question: str) -> WordQuery | None:
     """Return a strongly identified word or encyclopedia lookup, else ``None``."""
     if _CREATIVE_START.match(question) or _CREATIVE_WORK.search(question):
         return None
     body = _QUESTION_TAIL.sub("", _SPACES.sub(" ", question.strip()))
     if len(body) < 4:
         return None
-    for handler in (_definition, _rhyme, _prefix, _wikipedia, _creature):
+    for handler in (_definition, _rhyme, _prefix, _wikipedia, _creature, _ebook):
         route = handler(body)
         if route is not None:
             return route

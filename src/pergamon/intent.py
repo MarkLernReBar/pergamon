@@ -24,6 +24,7 @@ from pergamon.intents import (
     organizations,
     repositories,
     software_media,
+    words,
 )
 from pergamon.places import PlaceRoute
 from pergamon.planning import PlanRequest, TaskPlan, _check, _reference, prepare
@@ -185,6 +186,9 @@ def interpret(question: str) -> Route | None:
             r"\b(?:ICAO|METAR|aviation|airport|aerodrome|bar\s?code|GitHub)\b", clean, re.I
         ):
             return coded
+    if term := words.interpret(clean):
+        if term.lookup != "creature" or words.explicit_creature(clean):
+            return term
     if literature := repositories.interpret(clean):
         return literature
     if catalog := civic.catalog(clean):
@@ -238,6 +242,7 @@ def _ground(registry: ProviderRegistry, text: str, route: Route) -> Route:
                 BankQuery,
                 civic.CatalogRoute,
                 exact_codes.CodeQuery,
+                words.WordQuery,
                 repositories.RepositoryQuery,
                 papers.PaperRoute,
                 operators.OperatorRoute,

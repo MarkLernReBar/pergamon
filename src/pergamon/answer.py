@@ -10,6 +10,7 @@ from pergamon import (
     datasets,
     exact,
     forecast,
+    language,
     operators,
     packages,
     papers,
@@ -24,6 +25,7 @@ from pergamon.intents.contractors import LicenseCohort
 from pergamon.intents.environment import EnvironmentRoute
 from pergamon.intents.legislation import ChamberFilter
 from pergamon.intents.repositories import RepositoryQuery
+from pergamon.intents.words import WordQuery
 from pergamon.planning import PlanRequest
 from pergamon.questions import AskRequest, Coverage, Report, Row
 from pergamon.research import RecordCall, Research
@@ -209,7 +211,9 @@ async def ask(service: Research, request: AskRequest, request_id: str) -> Report
     if request.preview:
         return report
     run = Run(service, request, report, request_id)
-    if isinstance(route, CatalogRoute) and route.country:
+    if isinstance(route, WordQuery):
+        rows = await language.collect(run, route)
+    elif isinstance(route, CatalogRoute) and route.country:
         rows = await datasets.collect(run, route)
     elif isinstance(route, LicenseCohort):
         rows = await contractors(run, route)

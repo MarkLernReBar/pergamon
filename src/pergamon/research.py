@@ -398,6 +398,9 @@ _SOURCE_FACTS = {
         "archived", "license_spdx", "created_at", "pushed_at",
     ),
     "npmjs": ("version", "license", "maintainer_handles"),
+    "dictionaryapi": ("meanings", "phonetic", "sourceUrls"),
+    "gutendex": ("epub", "media_type", "copyright", "languages"),
+    "pokeapi": ("types", "abilities", "height_dm", "weight_hg", "stats"),
     "pypi": ("version", "license_expression", "requires_python"),
     "crates": ("max_version", "max_stable_version", "downloads", "updated_at"),
     "openfoodfacts": (
@@ -501,8 +504,28 @@ def _compact(call: RecordCall, item: Primitive, columns: tuple[str, ...] = ()) -
         for key in ("license", "columns"):
             if key in item.attributes:
                 facts[key] = clip(key, item.attributes[key])
+    if item.provider == "wikipedia" and "history_excerpt" in columns:
+        body = item.attributes.get("extract")
+        if isinstance(body, str) and (
+            heading := re.search(r"(?mi)^==[ \t]*History[ \t]*==[ \t]*$", body)
+        ):
+            section = re.split(r"(?m)^==[^=]", body[heading.end() :], maxsplit=1)[0].strip()
+            if section:
+                facts["history_excerpt"] = clip("history_excerpt", section)
+    if item.provider == "internetarchive" and "collection" in columns:
+        collections = item.attributes.get("collections")
+        if isinstance(collections, list) and "gutenberg" in collections:
+            facts["collection"] = "gutenberg"
     for key in (*_SOURCE_FACTS.get(item.provider, ()), *columns):
         if (value := item.attributes.get(key)) is not None:
+            if item.provider == "pokeapi" and key == "stats" and isinstance(value, list):
+                value = {
+                    str(stat["name"]): score
+                    for entry in value if isinstance(entry, dict)
+                    and isinstance((stat := entry.get("stat")), dict)
+                    and isinstance(stat.get("name"), str)
+                    and isinstance((score := entry.get("base_stat")), int)
+                }
             if item.provider == "openfoodfacts" and key == "nutriments":
                 if not isinstance(value, dict):
                     continue

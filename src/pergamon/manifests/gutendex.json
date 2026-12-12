@@ -67,6 +67,23 @@
               },
               "field": "name"
             }
+          },
+          "url": {
+            "$path": "formats.text/html"
+          },
+          "attributes": {
+            "epub": {
+              "$path": "formats.application/epub+zip"
+            },
+            "media_type": {
+              "$path": "media_type"
+            },
+            "copyright": {
+              "$path": "copyright"
+            },
+            "languages": {
+              "$path": "languages"
+            }
           }
         }
       }

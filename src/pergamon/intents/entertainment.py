@@ -80,6 +80,7 @@ _QUERY_FRAME = (
         competed competing compile compiled division feed
         follows followed following about centers centres revolves revolve focuses focused
         examines depicts features based chronicles tells
+        put out
         give gives giving them they their it us we you
         first second third fourth fifth sixth seventh eighth ninth tenth
         over under during between within after before whose while also only just
@@ -102,6 +103,8 @@ def _without_article(value: str) -> str:
 def _clean(value: str) -> str | None:
     """Trim a proposal to a query string; keep its words, drop quoting noise."""
     text = _SPACE.sub(" ", value).strip().strip(_QUOTES).strip(" .,;:!?)]}(")
+    # A club named in the plural possessive ("the Hurricanes'") still names the club.
+    text = text.rstrip("'’").strip()
     text = text[:120].strip()
     return text if len(text) >= 2 and re.search(r"\w", text) else None
 
@@ -170,7 +173,9 @@ _MUSIC_NOUN = re.compile(
 )
 _MUSIC_DESCRIPTION = re.compile(
     r"\b(?:quartet|trio|duo|band|group|singer|songwriter|musician|dj)\b"
-    r"[^.!?]{0,60}\b(?:behind|recorded|released|sang|sings|performed|formed|founded)\b",
+    r"[^.!?]{0,60}\b(?:behind|recorded|released|sang|sings|performed|formed|founded|"
+    r"called it a day|called it quits|split up|broke up|broken up|disbanded|retired|"
+    r"hung up|went their separate ways)\b",
     re.I,
 )
 _MUSIC_ELSEWHERE = re.compile(
@@ -213,10 +218,11 @@ _MATCHDAY = re.compile(
 _MLB = re.compile(r"\b(?:mlb|major\s+league\s+baseball)\b", re.I)
 _NHL = re.compile(r"\b(?:nhl|national\s+hockey\s+league)\b", re.I)
 _TEAM_FRAME = re.compile(
-    r"\b(?:did|does|for|of|named|called|about)\s+(?:the\s+)?"
+    r"\b(?:(?:did|does|for|of|named|called|about)\s+(?:the\s+)?"
+    r"|(?:division|league|conference)\s+(?:were|are|was|is|did|do|does)\s+(?:the\s+)?)"
     r"(?P<name>[A-Z][\w'’&.-]*(?:\s+(?:[A-Z0-9][\w'’&.-]*|\d{1,2}))*)"
     r"(?=[,.;:!?]|\s+(?:compete|play|plays|carry|carries|assign|assigned|"
-    r"list|listed|record|records|host|hosted|which|who|and|that)\b|$)"
+    r"list|listed|record|records|host|hosted|which|who|and|that|in|during)\b|$)"
 )
 # What a league directory is being asked for. Without one of these a directory
 # request ("list the teams") is not an identification.
@@ -284,7 +290,7 @@ def _proper_names(text: str) -> list[str]:
 
 def _named_run(text: str, found: list[str]) -> None:
     for match in _PROPER_RUN.finditer(text):
-        name = match.group(0).strip(" ,;:.")
+        name = match.group(0).strip(" ,;:.").rstrip("'’").strip()
         tokens = _normal(name).split()
         if not tokens or all(token in _STOP for token in tokens):
             continue
@@ -651,7 +657,8 @@ def _described_route(text: str) -> EntertainmentRoute | None:
     if _music_described(text):
         # A release title and year identify a recording more precisely than genre words.
         release = re.search(
-            r"(?i:\b(?:released|recorded|wrote|performed)\s+(?:the\s+)?(?:album\s+)?)"
+            r"(?i:\b(?:released|recorded|wrote|performed|put out|brought out|issued|"
+            r"dropped|cut)\s+(?:the\s+)?(?:album\s+)?)"
             r"[\"'“]?([A-Z][\w-]*(?:\s+[A-Z][\w-]*){0,5})[\"'”]?\s+"
             r"(?i:in|during)\s+((?:19|20)\d{2})\b",
             text,
@@ -1060,6 +1067,12 @@ def _club_scores(picks: list[Pick], route: EntertainmentRoute) -> list[tuple[int
     for pick in picks:
         facts = pick.record.facts
         title = pick.record.title
+        # A requested season is a constraint, never a name match: a record that
+        # states a different season is not the club the question asks about.
+        stated = str(facts.get("season") or "")
+        if route.season is not None and stated and stated != str(route.season):
+            scored.append((0, pick))
+            continue
         if route.venue:
             score = _name_score(route.venue, _club_value(pick, "venue"))
         elif route.city:
@@ -1109,6 +1122,11 @@ async def _team_rows(run: Run, route: EntertainmentRoute) -> list[Row]:
     rows = _rows(run, _best(scored), _club_description(route))
     if rows:
         run.note("The club name, not the question wording, chose the league directory.")
+        if route.season is not None:
+            run.note(
+                f"Both directories were searched by club name; the MLB feed was asked "
+                f"for the {route.season} season, and the NHL directory has no season field."
+            )
     return rows
 
 

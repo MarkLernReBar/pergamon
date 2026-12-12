@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections import defaultdict
 from itertools import chain
 from typing import Annotated, Literal
 
@@ -32,6 +33,17 @@ class AskRequest(BaseModel, extra="forbid"):
     preview: bool = False
     fresh: bool = False
     previous: Snapshot | None = None
+
+
+def _equal(left: JsonValue, right: JsonValue) -> bool:
+    """Compare JSON fields without allowing True or False to stand in for numbers."""
+    if type(left) is not type(right):
+        return False
+    if isinstance(left, dict) and isinstance(right, dict):
+        return left.keys() == right.keys() and all(_equal(v, right[k]) for k, v in left.items())
+    if isinstance(left, list) and isinstance(right, list):
+        return len(left) == len(right) and all(_equal(a, b) for a, b in zip(left, right))
+    return left == right
 
 
 class Fact(BaseModel, extra="forbid"):
@@ -114,6 +126,8 @@ class Report(BaseModel, extra="forbid"):
 
     @model_validator(mode="after")
     def evidence_required(self) -> Report:
+        if self.question != self.recipe.question:
+            raise ValueError("Recipe question differs from the report")
         if (self.status in ("complete", "partial")) != bool(self.rows):
             raise ValueError("Only completed or partial research can include result rows")
         if len({r.key for r in self.rows}) != len(self.rows):
@@ -124,27 +138,28 @@ class Report(BaseModel, extra="forbid"):
         return self
 
     def _verify_fields(self) -> None:
-        records = {
-            (i, r.id): r.model_dump(mode="json", exclude_none=True)
-            for i, source in enumerate(self.sources)
-            if source.status == "ok"
-            and source.provenance
-            and source.provenance.source_urls
-            and 200 <= source.provenance.upstream_status < 300
-            for r in source.records
-        }
+        records: defaultdict[tuple[int, str], list[dict[str, JsonValue]]] = defaultdict(list)
+        for index, source in enumerate(self.sources):
+            p = source.provenance
+            if source.status == "ok" and p and p.source_urls and 200 <= p.upstream_status < 300:
+                for record in source.records:
+                    records[index, record.id].append(
+                        record.model_dump(mode="json", exclude_none=True)
+                    )
         for row in self.rows:
             for cell in chain(row.fields.values(), *row.conflicts.values()):
-                record = records.get((cell.source, cell.record_id))
-                if (
-                    record is None
-                    or not cell.path.startswith(("facts.", "identifiers."))
-                    and cell.path not in {"id", "kind", "title", "url", "identifiers"}
-                ):
+                candidates = records.get((cell.source, cell.record_id))
+                group, dot, field = cell.path.partition(".")
+                if dot:
+                    valid = group in {"facts", "identifiers"} and bool(field)
+                else:
+                    valid = group in {"id", "kind", "title", "url", "identifiers"}
+                if not candidates or not valid:
                     raise ValueError("Missing record or unsupported reference")
-                group, _, path = cell.path.partition(".")
-                value = record.get(group)
-                if path:
-                    value = value.get(path) if isinstance(value, dict) else None
-                if value is None or type(value) is not type(cell.value) or value != cell.value:
-                    raise ValueError("Returned value disagrees with the cited record")
+                # A repeated record ID must agree on the cited field in every occurrence.
+                for candidate in candidates:
+                    value = candidate.get(group)
+                    if field:
+                        value = value.get(field) if isinstance(value, dict) else None
+                    if value is None or not _equal(value, cell.value):
+                        raise ValueError("Returned value disagrees with the cited record")

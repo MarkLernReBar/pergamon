@@ -4,12 +4,14 @@ import logging
 import uuid
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 import httpx
 from fastapi import FastAPI, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import JSONResponse, StreamingResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import JsonValue
 from starlette.middleware.base import RequestResponseEndpoint
 
@@ -33,7 +35,7 @@ from pergamon.contracts import (
     ProviderListResponse,
     ProviderSummary,
 )
-from pergamon.errors import PergamonError
+from pergamon.errors import InvalidOptions, PergamonError
 from pergamon.gateway import Gateway
 from pergamon.guides import Skill, SkillSummary, get_skill, list_skills
 from pergamon.http import HttpGateway
@@ -121,6 +123,8 @@ def create_app(
             ("/v1/providers", "/v1/primitives", "/v1/catalog")
         ):
             response.headers["Cache-Control"] = "public, max-age=300"
+        elif request.url.path.startswith("/v1/ask"):
+            response.headers["Cache-Control"] = "no-store"
         return response
 
     @app.exception_handler(PergamonError)
@@ -219,6 +223,12 @@ def create_app(
     research = Research(registry, gateway, settings.timeout_for)
 
     if settings.enable_ask:
+        app.mount(
+            "/ask",
+            StaticFiles(directory=Path(__file__).with_name("workbench"), html=True),
+            name="workbench",
+        )
+
         @app.post("/v1/ask", tags=["research"], response_model_exclude_none=True)
         async def ask_question(request: AskRequest, http_request: Request) -> Report:
             """Answer a public question. Preview to inspect intended calls offline."""
@@ -233,10 +243,22 @@ def create_app(
             report = await ask(research, request, http_request.state.request_id)
             if not report.rows:
                 return JSONResponse(report.model_dump(mode="json", exclude_none=True))
+            return export_report(report)
+
+        @app.post(
+            "/v1/ask/export", tags=["research"], response_class=StreamingResponse,
+            responses={200: {"content": {"text/csv": {}}}},
+        )
+        def export_report(report: Report) -> Response:
+            """Export the supplied evidence exactly as captured, without querying publishers."""
+            if not report.rows:
+                raise InvalidOptions("No research rows to export. Inspect the report for details.")
             return StreamingResponse(
                 csv_lines(report), media_type="text/csv",
-                headers={"Content-Disposition":"attachment; filename=pergamon.csv",
-                         "X-Pergamon-Status": report.status},
+                headers={
+                    "Content-Disposition": "attachment; filename=pergamon.csv",
+                    "X-Pergamon-Status": report.status,
+                },
             )
 
     @app.post("/v1/plan", tags=["research"], response_model_exclude_none=True)

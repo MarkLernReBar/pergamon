@@ -133,3 +133,38 @@ def test_impossible_coverage_does_not_serialize(published):
     }
     with pytest.raises(ValidationError, match="Impossible research"):
         Report.model_validate(doc)
+
+
+def test_export_captures_only_the_open_report(published):
+    api, records = published
+    original = api.post("/v1/ask", json={"question": Q})
+    assert original.headers["cache-control"] == "no-store"
+    report = original.json()
+    records.append("New name after the report was saved")
+    changed = api.post("/v1/ask", json={"question": Q, "fresh": True}).json()
+    assert changed["rows"][0]["fields"]["title"]["value"] == records[-1]
+    response = api.post("/v1/ask/export", json=report).raise_for_status()
+    assert response.headers["X-Pergamon-Status"] == "complete"
+    (row,) = list(csv.DictReader(io.StringIO(response.text)))
+    assert row["title"] == records[0]
+    assert json.loads(row["field_sources"])["title"]["record_id"] == row["row_key"]
+    preview = api.post("/v1/ask", json={"question": Q, "preview": True}).json()
+    assert api.post("/v1/ask/export", json=preview).status_code == 422
+    report["recipe"]["question"] = "Changed question"
+    assert api.post("/v1/ask/export", json=report).status_code == 422
+
+
+def test_export_checks_nested_field_types_and_duplicate_citations(published):
+    api, _ = published
+    doc = api.post("/v1/ask", json={"question": Q}).json()
+    records = doc["sources"][0]["records"]
+    records[0]["facts"]["metrics"] = [{"amount": 1}]
+    field = {**doc["rows"][0]["fields"]["title"], "path": "facts.metrics"}
+    doc["rows"][0]["fields"]["metrics"] = field
+    field["value"] = [{"amount": True}]
+    assert api.post("/v1/ask/export", json=doc).status_code == 422
+    field["value"] = [{"amount": 1}]
+    records.insert(0, records[0].copy())
+    assert api.post("/v1/ask/export", json=doc).status_code == 200
+    records[0]["title"] = "Another entity"
+    assert api.post("/v1/ask/export", json=doc).status_code == 422

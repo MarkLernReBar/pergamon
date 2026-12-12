@@ -702,3 +702,15 @@ test("an offline status cannot claim live sources", async () => {
     },
   );
 });
+
+test("the recipe must agree and repeated record IDs cannot mask a conflicting citation", () => {
+  const doc = completeReport();
+  const records = doc.sources[0].records;
+  records.unshift(structuredClone(records[0]));
+  assert.doesNotThrow(() => parseReport(doc));
+  records[0].title = "Another entity";
+  assert.throws(() => parseReport(doc), /disagrees/);
+  records.shift();
+  doc.recipe.question = "Another question";
+  assert.throws(() => parseReport(doc), /inconsistent recipe/);
+});

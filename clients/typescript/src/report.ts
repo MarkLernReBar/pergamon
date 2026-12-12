@@ -488,6 +488,7 @@ function citedValue(record: CitedRecord, path: string): { found: boolean; value?
   }
   const group = path.includes(".") ? path.slice(0, path.indexOf(".")) : path;
   const rest = path.includes(".") ? path.slice(path.indexOf(".") + 1) : "";
+  if (addressable && !rest) return { found: false };
   const container = record[group];
   const value = rest === "" ? container : isRecord(container) ? container[rest] : undefined;
   if (value === undefined || value === null) {
@@ -505,7 +506,7 @@ function citedValue(record: CitedRecord, path: string): { found: boolean; value?
  * rejected instead of showing a fact its source does not contain.
  */
 function verifyCitations(rows: readonly Row[], path: string, sources: readonly SourceResult[]): void {
-  const records = new Map<string, CitedRecord>();
+  const records = new Map<string, CitedRecord[]>();
   for (const [index, sourceResult] of sources.entries()) {
     const verified =
       sourceResult.status === "ok" &&
@@ -523,7 +524,10 @@ function verifyCitations(rows: readonly Row[], path: string, sources: readonly S
       }
       compact["identifiers"] = { ...record.identifiers };
       compact["facts"] = { ...record.facts };
-      records.set(`${index}:${record.id}`, compact);
+      const key = `${index}:${record.id}`;
+      const matches = records.get(key) ?? [];
+      matches.push(compact);
+      records.set(key, matches);
     }
   }
   rows.forEach((row, index) => {
@@ -543,22 +547,24 @@ function verifyCitations(rows: readonly Row[], path: string, sources: readonly S
           `Invalid response at ${cellPath}: citation source index ${cell.source} is outside report.sources (${sources.length})`,
         );
       }
-      const record = records.get(`${cell.source}:${cell.record_id}`);
-      if (record === undefined) {
+      const matches = records.get(`${cell.source}:${cell.record_id}`);
+      if (matches === undefined) {
         throw new PergamonResponseError(
           `Invalid response at ${cellPath}: record ${describe(cell.record_id)} of source ${cell.source} is not a record from a verified source`,
         );
       }
-      const cited = citedValue(record, cell.path);
-      if (!cited.found) {
-        throw new PergamonResponseError(
-          `Invalid response at ${cellPath}: path ${describe(cell.path)} is not addressable in the cited record`,
-        );
-      }
-      if (!sameJsonValue(cell.value, cited.value)) {
-        throw new PergamonResponseError(
-          `Invalid response at ${cellPath}: cited value ${describe(cell.value)} disagrees with ${describe(cited.value)} in the cited record`,
-        );
+      for (const record of matches) {
+        const cited = citedValue(record, cell.path);
+        if (!cited.found) {
+          throw new PergamonResponseError(
+            `Invalid response at ${cellPath}: path ${describe(cell.path)} is not addressable in the cited record`,
+          );
+        }
+        if (!sameJsonValue(cell.value, cited.value)) {
+          throw new PergamonResponseError(
+            `Invalid response at ${cellPath}: cited value ${describe(cell.value)} disagrees with ${describe(cited.value)} in the cited record`,
+          );
+        }
       }
     }
   });
@@ -601,6 +607,9 @@ export function parseReport(value: unknown, path = "report"): Report {
     rows,
     coverage: parseCoverage(source["coverage"], `${path}.coverage`),
   };
+  if (report.question !== report.recipe.question || new Set(rows.map(row => row.key)).size !== rows.length) {
+    throw new PergamonResponseError(`Invalid response at ${path}: inconsistent recipe or duplicate row identity`);
+  }
   const snapshot = maybeAt(source["snapshot"], `${path}.snapshot`, parseSnapshot);
   if (snapshot !== undefined) {
     report.snapshot = snapshot;

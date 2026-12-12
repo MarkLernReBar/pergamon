@@ -1,0 +1,2314 @@
+{
+  "version": "0.3.0",
+  "baseline": true,
+  "assessment": "bound-rows-v2",
+  "passed": false,
+  "completed_at": "2026-12-12T19:11:31.720504+00:00",
+  "suite_sha256": "3899395b0d786c5792bc12edd2f04e826957d3e485a6e5c9a340c6b01023c573",
+  "encoding": "o200k_base",
+  "first": {
+    "total": 100,
+    "passed": 0,
+    "publisher_attempts": 14,
+    "cache_hits": 7,
+    "bad_citations": 0,
+    "bytes": 165782,
+    "tokens": 42660,
+    "median_ms": 2.02,
+    "p95_ms": 250.28
+  },
+  "successful": {
+    "total": 0,
+    "passed": 0,
+    "publisher_attempts": 0,
+    "cache_hits": 0,
+    "bad_citations": 0,
+    "bytes": 0,
+    "tokens": null,
+    "median_ms": null,
+    "p95_ms": null
+  },
+  "warm": {
+    "total": 0,
+    "passed": 0,
+    "publisher_attempts": 0,
+    "cache_hits": 0,
+    "bad_citations": 0,
+    "bytes": 0,
+    "tokens": null,
+    "median_ms": null,
+    "p95_ms": null
+  },
+  "controls": {
+    "total": 40,
+    "passed": 22,
+    "publisher_attempts": 0,
+    "cache_hits": 0,
+    "bad_citations": 0,
+    "bytes": 50436,
+    "tokens": 12511,
+    "median_ms": 2.17,
+    "p95_ms": 3.17
+  },
+  "by_domain": {},
+  "results": [
+    {
+      "id": "scholarship-01",
+      "domain": "scholarship",
+      "status": "clarify",
+      "elapsed_ms": 11.28,
+      "hosts": [],
+      "response_bytes": 1789,
+      "response_tokens": 458,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "missing-answer"
+      ]
+    },
+    {
+      "id": "scholarship-02",
+      "domain": "scholarship",
+      "status": "unsupported",
+      "elapsed_ms": 2.52,
+      "hosts": [],
+      "response_bytes": 124,
+      "response_tokens": 31,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "missing-answer"
+      ]
+    },
+    {
+      "id": "scholarship-03",
+      "domain": "scholarship",
+      "status": "unsupported",
+      "elapsed_ms": 1.64,
+      "hosts": [],
+      "response_bytes": 124,
+      "response_tokens": 31,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "missing-answer"
+      ]
+    },
+    {
+      "id": "scholarship-04",
+      "domain": "scholarship",
+      "status": "clarify",
+      "elapsed_ms": 2.34,
+      "hosts": [],
+      "response_bytes": 2209,
+      "response_tokens": 572,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "missing-answer"
+      ]
+    },
+    {
+      "id": "scholarship-05",
+      "domain": "scholarship",
+      "status": "clarify",
+      "elapsed_ms": 2.04,
+      "hosts": [],
+      "response_bytes": 1615,
+      "response_tokens": 411,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "missing-answer"
+      ]
+    },
+    {
+      "id": "scholarship-06",
+      "domain": "scholarship",
+      "status": "clarify",
+      "elapsed_ms": 1.98,
+      "hosts": [],
+      "response_bytes": 1789,
+      "response_tokens": 458,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "missing-answer"
+      ]
+    },
+    {
+      "id": "scholarship-07",
+      "domain": "scholarship",
+      "status": "clarify",
+      "elapsed_ms": 2.02,
+      "hosts": [],
+      "response_bytes": 1615,
+      "response_tokens": 411,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "missing-answer"
+      ]
+    },
+    {
+      "id": "scholarship-08",
+      "domain": "scholarship",
+      "status": "unsupported",
+      "elapsed_ms": 1.58,
+      "hosts": [],
+      "response_bytes": 124,
+      "response_tokens": 31,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "missing-answer"
+      ]
+    },
+    {
+      "id": "scholarship-09",
+      "domain": "scholarship",
+      "status": "clarify",
+      "elapsed_ms": 2.05,
+      "hosts": [],
+      "response_bytes": 1789,
+      "response_tokens": 458,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "missing-answer"
+      ]
+    },
+    {
+      "id": "scholarship-10",
+      "domain": "scholarship",
+      "status": "unsupported",
+      "elapsed_ms": 1.5,
+      "hosts": [],
+      "response_bytes": 124,
+      "response_tokens": 31,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "missing-answer"
+      ]
+    },
+    {
+      "id": "culture-01",
+      "domain": "culture",
+      "status": "unsupported",
+      "elapsed_ms": 1.49,
+      "hosts": [],
+      "response_bytes": 124,
+      "response_tokens": 31,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "missing-answer"
+      ]
+    },
+    {
+      "id": "culture-02",
+      "domain": "culture",
+      "status": "clarify",
+      "elapsed_ms": 50.08,
+      "hosts": [],
+      "response_bytes": 1150,
+      "response_tokens": 286,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "missing-answer"
+      ]
+    },
+    {
+      "id": "culture-03",
+      "domain": "culture",
+      "status": "unsupported",
+      "elapsed_ms": 1.79,
+      "hosts": [],
+      "response_bytes": 124,
+      "response_tokens": 31,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "missing-answer"
+      ]
+    },
+    {
+      "id": "culture-04",
+      "domain": "culture",
+      "status": "clarify",
+      "elapsed_ms": 1.95,
+      "hosts": [],
+      "response_bytes": 1724,
+      "response_tokens": 430,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "missing-answer"
+      ]
+    },
+    {
+      "id": "culture-05",
+      "domain": "culture",
+      "status": "clarify",
+      "elapsed_ms": 1.98,
+      "hosts": [],
+      "response_bytes": 1718,
+      "response_tokens": 425,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "missing-answer"
+      ]
+    },
+    {
+      "id": "culture-06",
+      "domain": "culture",
+      "status": "clarify",
+      "elapsed_ms": 2.33,
+      "hosts": [],
+      "response_bytes": 576,
+      "response_tokens": 145,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "missing-answer"
+      ]
+    },
+    {
+      "id": "culture-07",
+      "domain": "culture",
+      "status": "unsupported",
+      "elapsed_ms": 4.46,
+      "hosts": [],
+      "response_bytes": 124,
+      "response_tokens": 31,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "missing-answer"
+      ]
+    },
+    {
+      "id": "culture-08",
+      "domain": "culture",
+      "status": "clarify",
+      "elapsed_ms": 2.14,
+      "hosts": [],
+      "response_bytes": 1580,
+      "response_tokens": 388,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "missing-answer"
+      ]
+    },
+    {
+      "id": "culture-09",
+      "domain": "culture",
+      "status": "complete",
+      "elapsed_ms": 262.06,
+      "hosts": [
+        "carsoncity.data.socrata.com"
+      ],
+      "response_bytes": 4298,
+      "response_tokens": 1111,
+      "source_hits": 0,
+      "evidence_hash": "bff8025d0c27843bd677f1c62b3e946c455aa7ef34fecf230334bcec7611a283",
+      "answer_ids": [
+        "portal-carsoncity-data-socrata-com:asjb-zfy5"
+      ],
+      "errors": [],
+      "issues": [
+        "wrong-answer:0"
+      ]
+    },
+    {
+      "id": "culture-10",
+      "domain": "culture",
+      "status": "clarify",
+      "elapsed_ms": 2.42,
+      "hosts": [],
+      "response_bytes": 1718,
+      "response_tokens": 425,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "missing-answer"
+      ]
+    },
+    {
+      "id": "companies-01",
+      "domain": "companies",
+      "status": "clarify",
+      "elapsed_ms": 2.05,
+      "hosts": [],
+      "response_bytes": 1858,
+      "response_tokens": 467,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "missing-answer"
+      ]
+    },
+    {
+      "id": "companies-02",
+      "domain": "companies",
+      "status": "clarify",
+      "elapsed_ms": 1.76,
+      "hosts": [],
+      "response_bytes": 1637,
+      "response_tokens": 409,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "missing-answer"
+      ]
+    },
+    {
+      "id": "companies-03",
+      "domain": "companies",
+      "status": "clarify",
+      "elapsed_ms": 1.76,
+      "hosts": [],
+      "response_bytes": 1637,
+      "response_tokens": 409,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "missing-answer"
+      ]
+    },
+    {
+      "id": "companies-04",
+      "domain": "companies",
+      "status": "clarify",
+      "elapsed_ms": 1.78,
+      "hosts": [],
+      "response_bytes": 1637,
+      "response_tokens": 409,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "missing-answer"
+      ]
+    },
+    {
+      "id": "companies-05",
+      "domain": "companies",
+      "status": "clarify",
+      "elapsed_ms": 2.02,
+      "hosts": [],
+      "response_bytes": 2180,
+      "response_tokens": 542,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "missing-answer"
+      ]
+    },
+    {
+      "id": "companies-06",
+      "domain": "companies",
+      "status": "clarify",
+      "elapsed_ms": 1.79,
+      "hosts": [],
+      "response_bytes": 1759,
+      "response_tokens": 428,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "missing-answer"
+      ]
+    },
+    {
+      "id": "companies-07",
+      "domain": "companies",
+      "status": "clarify",
+      "elapsed_ms": 1.64,
+      "hosts": [],
+      "response_bytes": 1718,
+      "response_tokens": 418,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "missing-answer"
+      ]
+    },
+    {
+      "id": "companies-08",
+      "domain": "companies",
+      "status": "clarify",
+      "elapsed_ms": 1.44,
+      "hosts": [],
+      "response_bytes": 1203,
+      "response_tokens": 298,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "missing-answer"
+      ]
+    },
+    {
+      "id": "companies-09",
+      "domain": "companies",
+      "status": "clarify",
+      "elapsed_ms": 1.96,
+      "hosts": [],
+      "response_bytes": 1910,
+      "response_tokens": 449,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "missing-answer"
+      ]
+    },
+    {
+      "id": "companies-10",
+      "domain": "companies",
+      "status": "clarify",
+      "elapsed_ms": 1.75,
+      "hosts": [],
+      "response_bytes": 1910,
+      "response_tokens": 449,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "missing-answer"
+      ]
+    },
+    {
+      "id": "nonprofits-01",
+      "domain": "nonprofits",
+      "status": "clarify",
+      "elapsed_ms": 1.41,
+      "hosts": [],
+      "response_bytes": 1310,
+      "response_tokens": 313,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "missing-answer"
+      ]
+    },
+    {
+      "id": "nonprofits-02",
+      "domain": "nonprofits",
+      "status": "clarify",
+      "elapsed_ms": 1.78,
+      "hosts": [],
+      "response_bytes": 1310,
+      "response_tokens": 313,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "missing-answer"
+      ]
+    },
+    {
+      "id": "nonprofits-03",
+      "domain": "nonprofits",
+      "status": "clarify",
+      "elapsed_ms": 1.49,
+      "hosts": [],
+      "response_bytes": 1310,
+      "response_tokens": 313,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "missing-answer"
+      ]
+    },
+    {
+      "id": "nonprofits-04",
+      "domain": "nonprofits",
+      "status": "clarify",
+      "elapsed_ms": 1.75,
+      "hosts": [],
+      "response_bytes": 1890,
+      "response_tokens": 434,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "missing-answer"
+      ]
+    },
+    {
+      "id": "nonprofits-05",
+      "domain": "nonprofits",
+      "status": "clarify",
+      "elapsed_ms": 1.52,
+      "hosts": [],
+      "response_bytes": 1284,
+      "response_tokens": 332,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "missing-answer"
+      ]
+    },
+    {
+      "id": "nonprofits-06",
+      "domain": "nonprofits",
+      "status": "clarify",
+      "elapsed_ms": 1.9,
+      "hosts": [],
+      "response_bytes": 1890,
+      "response_tokens": 434,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "missing-answer"
+      ]
+    },
+    {
+      "id": "nonprofits-07",
+      "domain": "nonprofits",
+      "status": "clarify",
+      "elapsed_ms": 1.55,
+      "hosts": [],
+      "response_bytes": 1729,
+      "response_tokens": 425,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "missing-answer"
+      ]
+    },
+    {
+      "id": "nonprofits-08",
+      "domain": "nonprofits",
+      "status": "clarify",
+      "elapsed_ms": 1.73,
+      "hosts": [],
+      "response_bytes": 1825,
+      "response_tokens": 446,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "missing-answer"
+      ]
+    },
+    {
+      "id": "nonprofits-09",
+      "domain": "nonprofits",
+      "status": "clarify",
+      "elapsed_ms": 1.61,
+      "hosts": [],
+      "response_bytes": 1699,
+      "response_tokens": 433,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "missing-answer"
+      ]
+    },
+    {
+      "id": "nonprofits-10",
+      "domain": "nonprofits",
+      "status": "clarify",
+      "elapsed_ms": 1.69,
+      "hosts": [],
+      "response_bytes": 1310,
+      "response_tokens": 326,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "missing-answer"
+      ]
+    },
+    {
+      "id": "places-01",
+      "domain": "places",
+      "status": "clarify",
+      "elapsed_ms": 1.58,
+      "hosts": [],
+      "response_bytes": 2053,
+      "response_tokens": 541,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "missing-answer"
+      ]
+    },
+    {
+      "id": "places-02",
+      "domain": "places",
+      "status": "clarify",
+      "elapsed_ms": 1.24,
+      "hosts": [],
+      "response_bytes": 722,
+      "response_tokens": 183,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "missing-answer"
+      ]
+    },
+    {
+      "id": "places-03",
+      "domain": "places",
+      "status": "clarify",
+      "elapsed_ms": 1.41,
+      "hosts": [],
+      "response_bytes": 1429,
+      "response_tokens": 384,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "missing-answer"
+      ]
+    },
+    {
+      "id": "places-04",
+      "domain": "places",
+      "status": "unsupported",
+      "elapsed_ms": 1.32,
+      "hosts": [],
+      "response_bytes": 124,
+      "response_tokens": 31,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "missing-answer"
+      ]
+    },
+    {
+      "id": "places-05",
+      "domain": "places",
+      "status": "clarify",
+      "elapsed_ms": 1.98,
+      "hosts": [],
+      "response_bytes": 2559,
+      "response_tokens": 654,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "missing-answer"
+      ]
+    },
+    {
+      "id": "places-06",
+      "domain": "places",
+      "status": "clarify",
+      "elapsed_ms": 1.77,
+      "hosts": [],
+      "response_bytes": 2706,
+      "response_tokens": 677,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "missing-answer"
+      ]
+    },
+    {
+      "id": "places-07",
+      "domain": "places",
+      "status": "clarify",
+      "elapsed_ms": 2.21,
+      "hosts": [],
+      "response_bytes": 2586,
+      "response_tokens": 657,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "missing-answer"
+      ]
+    },
+    {
+      "id": "places-08",
+      "domain": "places",
+      "status": "clarify",
+      "elapsed_ms": 1.81,
+      "hosts": [],
+      "response_bytes": 1429,
+      "response_tokens": 384,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "missing-answer"
+      ]
+    },
+    {
+      "id": "places-09",
+      "domain": "places",
+      "status": "unsupported",
+      "elapsed_ms": 1.82,
+      "hosts": [],
+      "response_bytes": 124,
+      "response_tokens": 31,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "missing-answer"
+      ]
+    },
+    {
+      "id": "places-10",
+      "domain": "places",
+      "status": "clarify",
+      "elapsed_ms": 2.25,
+      "hosts": [],
+      "response_bytes": 2586,
+      "response_tokens": 657,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "missing-answer"
+      ]
+    },
+    {
+      "id": "transport-01",
+      "domain": "transport",
+      "status": "clarify",
+      "elapsed_ms": 2.07,
+      "hosts": [],
+      "response_bytes": 1733,
+      "response_tokens": 427,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "missing-answer"
+      ]
+    },
+    {
+      "id": "transport-02",
+      "domain": "transport",
+      "status": "clarify",
+      "elapsed_ms": 2.39,
+      "hosts": [],
+      "response_bytes": 1733,
+      "response_tokens": 427,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "missing-answer"
+      ]
+    },
+    {
+      "id": "transport-03",
+      "domain": "transport",
+      "status": "unsupported",
+      "elapsed_ms": 1.56,
+      "hosts": [],
+      "response_bytes": 124,
+      "response_tokens": 31,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "missing-answer"
+      ]
+    },
+    {
+      "id": "transport-04",
+      "domain": "transport",
+      "status": "clarify",
+      "elapsed_ms": 2.04,
+      "hosts": [],
+      "response_bytes": 1232,
+      "response_tokens": 313,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "missing-answer"
+      ]
+    },
+    {
+      "id": "transport-05",
+      "domain": "transport",
+      "status": "clarify",
+      "elapsed_ms": 2.58,
+      "hosts": [],
+      "response_bytes": 1946,
+      "response_tokens": 473,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "missing-answer"
+      ]
+    },
+    {
+      "id": "transport-06",
+      "domain": "transport",
+      "status": "complete",
+      "elapsed_ms": 142.91,
+      "hosts": [
+        "api.tidesandcurrents.noaa.gov"
+      ],
+      "response_bytes": 3527,
+      "response_tokens": 935,
+      "source_hits": 0,
+      "evidence_hash": "6edd108e9816cd4e30167024f9950d1bd7370ffb600aa8f6b8996be3ddad5d18",
+      "answer_ids": [
+        "noaa-coops:1611400"
+      ],
+      "errors": [],
+      "issues": [
+        "wrong-answer:0"
+      ]
+    },
+    {
+      "id": "transport-07",
+      "domain": "transport",
+      "status": "complete",
+      "elapsed_ms": 3.94,
+      "hosts": [],
+      "response_bytes": 3524,
+      "response_tokens": 935,
+      "source_hits": 1,
+      "evidence_hash": "6edd108e9816cd4e30167024f9950d1bd7370ffb600aa8f6b8996be3ddad5d18",
+      "answer_ids": [
+        "noaa-coops:1611400"
+      ],
+      "errors": [],
+      "issues": [
+        "wrong-answer:0"
+      ]
+    },
+    {
+      "id": "transport-08",
+      "domain": "transport",
+      "status": "clarify",
+      "elapsed_ms": 1.66,
+      "hosts": [],
+      "response_bytes": 746,
+      "response_tokens": 185,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "missing-answer"
+      ]
+    },
+    {
+      "id": "transport-09",
+      "domain": "transport",
+      "status": "complete",
+      "elapsed_ms": 234.68,
+      "hosts": [
+        "api.tfl.gov.uk"
+      ],
+      "response_bytes": 2264,
+      "response_tokens": 632,
+      "source_hits": 0,
+      "evidence_hash": "a9c663b3b820a94898f4cf85272695445ce44f3e26975ce83e52c72e7ca74d27",
+      "answer_ids": [
+        "tfl:line-status:bakerloo:9"
+      ],
+      "errors": [],
+      "issues": [
+        "wrong-answer:0"
+      ]
+    },
+    {
+      "id": "transport-10",
+      "domain": "transport",
+      "status": "clarify",
+      "elapsed_ms": 1.98,
+      "hosts": [],
+      "response_bytes": 746,
+      "response_tokens": 185,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "missing-answer"
+      ]
+    },
+    {
+      "id": "packages-01",
+      "domain": "packages",
+      "status": "unsupported",
+      "elapsed_ms": 1.53,
+      "hosts": [],
+      "response_bytes": 124,
+      "response_tokens": 31,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "missing-answer"
+      ]
+    },
+    {
+      "id": "packages-02",
+      "domain": "packages",
+      "status": "unsupported",
+      "elapsed_ms": 1.58,
+      "hosts": [],
+      "response_bytes": 124,
+      "response_tokens": 31,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "missing-answer"
+      ]
+    },
+    {
+      "id": "packages-03",
+      "domain": "packages",
+      "status": "clarify",
+      "elapsed_ms": 1.71,
+      "hosts": [],
+      "response_bytes": 484,
+      "response_tokens": 110,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "missing-answer"
+      ]
+    },
+    {
+      "id": "packages-04",
+      "domain": "packages",
+      "status": "clarify",
+      "elapsed_ms": 1.65,
+      "hosts": [],
+      "response_bytes": 964,
+      "response_tokens": 240,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "missing-answer"
+      ]
+    },
+    {
+      "id": "packages-05",
+      "domain": "packages",
+      "status": "clarify",
+      "elapsed_ms": 1.56,
+      "hosts": [],
+      "response_bytes": 471,
+      "response_tokens": 113,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "missing-answer"
+      ]
+    },
+    {
+      "id": "packages-06",
+      "domain": "packages",
+      "status": "unsupported",
+      "elapsed_ms": 1.37,
+      "hosts": [],
+      "response_bytes": 124,
+      "response_tokens": 31,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "missing-answer"
+      ]
+    },
+    {
+      "id": "packages-07",
+      "domain": "packages",
+      "status": "complete",
+      "elapsed_ms": 2716.99,
+      "hosts": [
+        "data.openstate.eu",
+        "datalatih.siat.web.id"
+      ],
+      "response_bytes": 7988,
+      "response_tokens": 2463,
+      "source_hits": 0,
+      "evidence_hash": "1431df0109c98e42a7aacb69540210fd95371af1a270234480ad7048b4a33b8f",
+      "answer_ids": [
+        "portal-data-openstate-eu:e8a42f2d-ba60-4684-8d46-efaf8dc90f67"
+      ],
+      "errors": [],
+      "issues": [
+        "wrong-answer:0"
+      ]
+    },
+    {
+      "id": "packages-08",
+      "domain": "packages",
+      "status": "clarify",
+      "elapsed_ms": 3.06,
+      "hosts": [],
+      "response_bytes": 1775,
+      "response_tokens": 455,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "missing-answer"
+      ]
+    },
+    {
+      "id": "packages-09",
+      "domain": "packages",
+      "status": "unsupported",
+      "elapsed_ms": 1.91,
+      "hosts": [],
+      "response_bytes": 124,
+      "response_tokens": 31,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "missing-answer"
+      ]
+    },
+    {
+      "id": "packages-10",
+      "domain": "packages",
+      "status": "clarify",
+      "elapsed_ms": 2.47,
+      "hosts": [],
+      "response_bytes": 1424,
+      "response_tokens": 351,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "missing-answer"
+      ]
+    },
+    {
+      "id": "media-01",
+      "domain": "media",
+      "status": "unsupported",
+      "elapsed_ms": 2.75,
+      "hosts": [],
+      "response_bytes": 124,
+      "response_tokens": 31,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "missing-answer"
+      ]
+    },
+    {
+      "id": "media-02",
+      "domain": "media",
+      "status": "unsupported",
+      "elapsed_ms": 2.46,
+      "hosts": [],
+      "response_bytes": 124,
+      "response_tokens": 31,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "missing-answer"
+      ]
+    },
+    {
+      "id": "media-03",
+      "domain": "media",
+      "status": "unsupported",
+      "elapsed_ms": 2.32,
+      "hosts": [],
+      "response_bytes": 124,
+      "response_tokens": 31,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "missing-answer"
+      ]
+    },
+    {
+      "id": "media-04",
+      "domain": "media",
+      "status": "clarify",
+      "elapsed_ms": 2.92,
+      "hosts": [],
+      "response_bytes": 1779,
+      "response_tokens": 434,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "missing-answer"
+      ]
+    },
+    {
+      "id": "media-05",
+      "domain": "media",
+      "status": "complete",
+      "elapsed_ms": 136.24,
+      "hosts": [
+        "statsapi.mlb.com"
+      ],
+      "response_bytes": 1888,
+      "response_tokens": 513,
+      "source_hits": 0,
+      "evidence_hash": "48badf3b8f6290ffbceb25978916fa905611573a682a838768caf348623d3e15",
+      "answer_ids": [
+        "mlb-stats:team/133"
+      ],
+      "errors": [],
+      "issues": [
+        "wrong-answer:0"
+      ]
+    },
+    {
+      "id": "media-06",
+      "domain": "media",
+      "status": "complete",
+      "elapsed_ms": 4.03,
+      "hosts": [],
+      "response_bytes": 1885,
+      "response_tokens": 513,
+      "source_hits": 1,
+      "evidence_hash": "48badf3b8f6290ffbceb25978916fa905611573a682a838768caf348623d3e15",
+      "answer_ids": [
+        "mlb-stats:team/133"
+      ],
+      "errors": [],
+      "issues": [
+        "wrong-answer:0"
+      ]
+    },
+    {
+      "id": "media-07",
+      "domain": "media",
+      "status": "complete",
+      "elapsed_ms": 123.27,
+      "hosts": [
+        "api.nhle.com"
+      ],
+      "response_bytes": 1627,
+      "response_tokens": 440,
+      "source_hits": 0,
+      "evidence_hash": "4c0506e111c8c4f828635fe59615a596232b4a096d1709c19ab7425788c6515f",
+      "answer_ids": [
+        "nhl:team/32"
+      ],
+      "errors": [],
+      "issues": [
+        "wrong-answer:0"
+      ]
+    },
+    {
+      "id": "media-08",
+      "domain": "media",
+      "status": "complete",
+      "elapsed_ms": 3.51,
+      "hosts": [],
+      "response_bytes": 1624,
+      "response_tokens": 440,
+      "source_hits": 1,
+      "evidence_hash": "4c0506e111c8c4f828635fe59615a596232b4a096d1709c19ab7425788c6515f",
+      "answer_ids": [
+        "nhl:team/32"
+      ],
+      "errors": [],
+      "issues": [
+        "wrong-answer:0"
+      ]
+    },
+    {
+      "id": "media-09",
+      "domain": "media",
+      "status": "complete",
+      "elapsed_ms": 322.14,
+      "hosts": [
+        "api.openligadb.de"
+      ],
+      "response_bytes": 1962,
+      "response_tokens": 561,
+      "source_hits": 0,
+      "evidence_hash": "92cb0adc1d54ab9de14ddb027a7a3ee00ef317cc5ed1bc5f6499e2ad9f4d2343",
+      "answer_ids": [
+        "openliga:match/83269"
+      ],
+      "errors": [],
+      "issues": [
+        "wrong-answer:0"
+      ]
+    },
+    {
+      "id": "media-10",
+      "domain": "media",
+      "status": "complete",
+      "elapsed_ms": 4.17,
+      "hosts": [],
+      "response_bytes": 1959,
+      "response_tokens": 561,
+      "source_hits": 1,
+      "evidence_hash": "92cb0adc1d54ab9de14ddb027a7a3ee00ef317cc5ed1bc5f6499e2ad9f4d2343",
+      "answer_ids": [
+        "openliga:match/83269"
+      ],
+      "errors": [],
+      "issues": [
+        "wrong-answer:0"
+      ]
+    },
+    {
+      "id": "banking-01",
+      "domain": "banking",
+      "status": "clarify",
+      "elapsed_ms": 2.27,
+      "hosts": [],
+      "response_bytes": 1625,
+      "response_tokens": 381,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "missing-answer"
+      ]
+    },
+    {
+      "id": "banking-02",
+      "domain": "banking",
+      "status": "complete",
+      "elapsed_ms": 395.08,
+      "hosts": [
+        "api.fdic.gov"
+      ],
+      "response_bytes": 4607,
+      "response_tokens": 1250,
+      "source_hits": 0,
+      "evidence_hash": "9ebe24675c537f9217521383d53dd2621f98e6d885d48473eb2c0ed524a4fa91",
+      "answer_ids": [
+        "fdic-banks:628"
+      ],
+      "errors": [],
+      "issues": [
+        "wrong-answer:0"
+      ]
+    },
+    {
+      "id": "banking-03",
+      "domain": "banking",
+      "status": "clarify",
+      "elapsed_ms": 2.18,
+      "hosts": [],
+      "response_bytes": 1694,
+      "response_tokens": 402,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "missing-answer"
+      ]
+    },
+    {
+      "id": "banking-04",
+      "domain": "banking",
+      "status": "clarify",
+      "elapsed_ms": 2.13,
+      "hosts": [],
+      "response_bytes": 1277,
+      "response_tokens": 327,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "missing-answer"
+      ]
+    },
+    {
+      "id": "banking-05",
+      "domain": "banking",
+      "status": "unsupported",
+      "elapsed_ms": 1.37,
+      "hosts": [],
+      "response_bytes": 124,
+      "response_tokens": 31,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "missing-answer"
+      ]
+    },
+    {
+      "id": "banking-06",
+      "domain": "banking",
+      "status": "unsupported",
+      "elapsed_ms": 1.48,
+      "hosts": [],
+      "response_bytes": 124,
+      "response_tokens": 31,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "missing-answer"
+      ]
+    },
+    {
+      "id": "banking-07",
+      "domain": "banking",
+      "status": "complete",
+      "elapsed_ms": 3.6,
+      "hosts": [],
+      "response_bytes": 4421,
+      "response_tokens": 1170,
+      "source_hits": 1,
+      "evidence_hash": "9ebe24675c537f9217521383d53dd2621f98e6d885d48473eb2c0ed524a4fa91",
+      "answer_ids": [
+        "fdic-banks:628"
+      ],
+      "errors": [],
+      "issues": [
+        "wrong-answer:0"
+      ]
+    },
+    {
+      "id": "banking-08",
+      "domain": "banking",
+      "status": "unsupported",
+      "elapsed_ms": 1.45,
+      "hosts": [],
+      "response_bytes": 124,
+      "response_tokens": 31,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "missing-answer"
+      ]
+    },
+    {
+      "id": "banking-09",
+      "domain": "banking",
+      "status": "complete",
+      "elapsed_ms": 250.28,
+      "hosts": [
+        "www.federalregister.gov"
+      ],
+      "response_bytes": 4580,
+      "response_tokens": 1055,
+      "source_hits": 0,
+      "evidence_hash": "5f8517ff8db1dd6d268ab181f4443ab4a96d2810ed57931f7a6dfc711643c660",
+      "answer_ids": [
+        "federalregister:557"
+      ],
+      "errors": [],
+      "issues": [
+        "wrong-answer:0"
+      ]
+    },
+    {
+      "id": "banking-10",
+      "domain": "banking",
+      "status": "complete",
+      "elapsed_ms": 4.97,
+      "hosts": [],
+      "response_bytes": 4292,
+      "response_tokens": 1140,
+      "source_hits": 1,
+      "evidence_hash": "9ebe24675c537f9217521383d53dd2621f98e6d885d48473eb2c0ed524a4fa91",
+      "answer_ids": [
+        "fdic-banks:628"
+      ],
+      "errors": [],
+      "issues": [
+        "wrong-answer:0"
+      ]
+    },
+    {
+      "id": "economics-01",
+      "domain": "economics",
+      "status": "complete",
+      "elapsed_ms": 209.09,
+      "hosts": [
+        "api.frankfurter.dev",
+        "api.frankfurter.dev"
+      ],
+      "response_bytes": 4607,
+      "response_tokens": 1241,
+      "source_hits": 0,
+      "evidence_hash": "bf3bfb6073c2d18add1a2d83a69a55638c8275f40c1df20d8a364fb377f8cc34",
+      "answer_ids": [
+        "frankfurter:USD:AUD:2026-12-11"
+      ],
+      "errors": [],
+      "issues": [
+        "wrong-answer:0"
+      ]
+    },
+    {
+      "id": "economics-02",
+      "domain": "economics",
+      "status": "unsupported",
+      "elapsed_ms": 1.91,
+      "hosts": [],
+      "response_bytes": 124,
+      "response_tokens": 31,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "missing-answer"
+      ]
+    },
+    {
+      "id": "economics-03",
+      "domain": "economics",
+      "status": "clarify",
+      "elapsed_ms": 2.32,
+      "hosts": [],
+      "response_bytes": 2203,
+      "response_tokens": 591,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "missing-answer"
+      ]
+    },
+    {
+      "id": "economics-04",
+      "domain": "economics",
+      "status": "clarify",
+      "elapsed_ms": 1.68,
+      "hosts": [],
+      "response_bytes": 976,
+      "response_tokens": 237,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "missing-answer"
+      ]
+    },
+    {
+      "id": "economics-05",
+      "domain": "economics",
+      "status": "clarify",
+      "elapsed_ms": 2.19,
+      "hosts": [],
+      "response_bytes": 2787,
+      "response_tokens": 683,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "missing-answer"
+      ]
+    },
+    {
+      "id": "economics-06",
+      "domain": "economics",
+      "status": "clarify",
+      "elapsed_ms": 2.8,
+      "hosts": [],
+      "response_bytes": 2787,
+      "response_tokens": 683,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "missing-answer"
+      ]
+    },
+    {
+      "id": "economics-07",
+      "domain": "economics",
+      "status": "complete",
+      "elapsed_ms": 3.35,
+      "hosts": [],
+      "response_bytes": 3526,
+      "response_tokens": 975,
+      "source_hits": 1,
+      "evidence_hash": "15550188d4728e33135144508ac61d6841420bf041c574d4c7efedbcc1db9dc0",
+      "answer_ids": [
+        "frankfurter:USD:AUD:2026-12-11"
+      ],
+      "errors": [],
+      "issues": [
+        "wrong-answer:0"
+      ]
+    },
+    {
+      "id": "economics-08",
+      "domain": "economics",
+      "status": "clarify",
+      "elapsed_ms": 2.16,
+      "hosts": [],
+      "response_bytes": 2978,
+      "response_tokens": 723,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "missing-answer"
+      ]
+    },
+    {
+      "id": "economics-09",
+      "domain": "economics",
+      "status": "complete",
+      "elapsed_ms": 1612.52,
+      "hosts": [
+        "api.worldbank.org",
+        "ghoapi.azureedge.net"
+      ],
+      "response_bytes": 4767,
+      "response_tokens": 1252,
+      "source_hits": 0,
+      "evidence_hash": "94f5d9e3af803085b4446e677a439265ea3acef8ea3e4237fb00dc14e96babd7",
+      "answer_ids": [
+        "worldbank:1.0.HCount.1.90usd"
+      ],
+      "errors": [],
+      "issues": [
+        "wrong-answer:0"
+      ]
+    },
+    {
+      "id": "economics-10",
+      "domain": "economics",
+      "status": "unsupported",
+      "elapsed_ms": 2.96,
+      "hosts": [],
+      "response_bytes": 124,
+      "response_tokens": 31,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "missing-answer"
+      ]
+    },
+    {
+      "id": "control-01",
+      "domain": "control",
+      "status": "clarify",
+      "elapsed_ms": 4.83,
+      "hosts": [],
+      "response_bytes": 1918,
+      "response_tokens": 449,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "control-02",
+      "domain": "control",
+      "status": "unsupported",
+      "elapsed_ms": 2.43,
+      "hosts": [],
+      "response_bytes": 124,
+      "response_tokens": 31,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "control-03",
+      "domain": "control",
+      "status": "would_call",
+      "elapsed_ms": 2.87,
+      "hosts": [],
+      "response_bytes": 2185,
+      "response_tokens": 532,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "expected-clarify"
+      ]
+    },
+    {
+      "id": "control-04",
+      "domain": "control",
+      "status": "would_call",
+      "elapsed_ms": 3.17,
+      "hosts": [],
+      "response_bytes": 2414,
+      "response_tokens": 608,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "expected-unsupported"
+      ]
+    },
+    {
+      "id": "control-05",
+      "domain": "control",
+      "status": "clarify",
+      "elapsed_ms": 2.96,
+      "hosts": [],
+      "response_bytes": 868,
+      "response_tokens": 212,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "control-06",
+      "domain": "control",
+      "status": "unsupported",
+      "elapsed_ms": 2.12,
+      "hosts": [],
+      "response_bytes": 124,
+      "response_tokens": 31,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "control-07",
+      "domain": "control",
+      "status": "would_call",
+      "elapsed_ms": 2.87,
+      "hosts": [],
+      "response_bytes": 1381,
+      "response_tokens": 323,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "expected-clarify"
+      ]
+    },
+    {
+      "id": "control-08",
+      "domain": "control",
+      "status": "clarify",
+      "elapsed_ms": 2.76,
+      "hosts": [],
+      "response_bytes": 1703,
+      "response_tokens": 443,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "expected-unsupported"
+      ]
+    },
+    {
+      "id": "control-09",
+      "domain": "control",
+      "status": "clarify",
+      "elapsed_ms": 3.11,
+      "hosts": [],
+      "response_bytes": 2240,
+      "response_tokens": 555,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "control-10",
+      "domain": "control",
+      "status": "unsupported",
+      "elapsed_ms": 2.12,
+      "hosts": [],
+      "response_bytes": 124,
+      "response_tokens": 31,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "control-11",
+      "domain": "control",
+      "status": "clarify",
+      "elapsed_ms": 59.18,
+      "hosts": [],
+      "response_bytes": 1723,
+      "response_tokens": 443,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "control-12",
+      "domain": "control",
+      "status": "unsupported",
+      "elapsed_ms": 1.94,
+      "hosts": [],
+      "response_bytes": 124,
+      "response_tokens": 31,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "expected-clarify"
+      ]
+    },
+    {
+      "id": "control-13",
+      "domain": "control",
+      "status": "would_call",
+      "elapsed_ms": 2.54,
+      "hosts": [],
+      "response_bytes": 1884,
+      "response_tokens": 444,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "expected-unsupported"
+      ]
+    },
+    {
+      "id": "control-14",
+      "domain": "control",
+      "status": "clarify",
+      "elapsed_ms": 2.93,
+      "hosts": [],
+      "response_bytes": 1956,
+      "response_tokens": 498,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "control-15",
+      "domain": "control",
+      "status": "unsupported",
+      "elapsed_ms": 2.25,
+      "hosts": [],
+      "response_bytes": 124,
+      "response_tokens": 31,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "control-16",
+      "domain": "control",
+      "status": "clarify",
+      "elapsed_ms": 2.73,
+      "hosts": [],
+      "response_bytes": 2174,
+      "response_tokens": 552,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "control-17",
+      "domain": "control",
+      "status": "unsupported",
+      "elapsed_ms": 1.55,
+      "hosts": [],
+      "response_bytes": 124,
+      "response_tokens": 31,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "control-18",
+      "domain": "control",
+      "status": "clarify",
+      "elapsed_ms": 2.25,
+      "hosts": [],
+      "response_bytes": 1318,
+      "response_tokens": 341,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "control-19",
+      "domain": "control",
+      "status": "unsupported",
+      "elapsed_ms": 1.95,
+      "hosts": [],
+      "response_bytes": 124,
+      "response_tokens": 31,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "control-20",
+      "domain": "control",
+      "status": "clarify",
+      "elapsed_ms": 2.53,
+      "hosts": [],
+      "response_bytes": 3070,
+      "response_tokens": 792,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "control-21",
+      "domain": "control",
+      "status": "clarify",
+      "elapsed_ms": 1.93,
+      "hosts": [],
+      "response_bytes": 1899,
+      "response_tokens": 488,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "expected-unsupported"
+      ]
+    },
+    {
+      "id": "control-22",
+      "domain": "control",
+      "status": "would_call",
+      "elapsed_ms": 2.58,
+      "hosts": [],
+      "response_bytes": 2041,
+      "response_tokens": 504,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "expected-clarify"
+      ]
+    },
+    {
+      "id": "control-23",
+      "domain": "control",
+      "status": "unsupported",
+      "elapsed_ms": 1.53,
+      "hosts": [],
+      "response_bytes": 124,
+      "response_tokens": 31,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "control-24",
+      "domain": "control",
+      "status": "clarify",
+      "elapsed_ms": 2.32,
+      "hosts": [],
+      "response_bytes": 1515,
+      "response_tokens": 369,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "control-25",
+      "domain": "control",
+      "status": "clarify",
+      "elapsed_ms": 1.82,
+      "hosts": [],
+      "response_bytes": 1126,
+      "response_tokens": 282,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "expected-unsupported"
+      ]
+    },
+    {
+      "id": "control-26",
+      "domain": "control",
+      "status": "would_call",
+      "elapsed_ms": 1.97,
+      "hosts": [],
+      "response_bytes": 1268,
+      "response_tokens": 336,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "expected-clarify"
+      ]
+    },
+    {
+      "id": "control-27",
+      "domain": "control",
+      "status": "clarify",
+      "elapsed_ms": 2.13,
+      "hosts": [],
+      "response_bytes": 2398,
+      "response_tokens": 606,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "expected-unsupported"
+      ]
+    },
+    {
+      "id": "control-28",
+      "domain": "control",
+      "status": "unsupported",
+      "elapsed_ms": 1.44,
+      "hosts": [],
+      "response_bytes": 124,
+      "response_tokens": 31,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "expected-clarify"
+      ]
+    },
+    {
+      "id": "control-29",
+      "domain": "control",
+      "status": "unsupported",
+      "elapsed_ms": 1.5,
+      "hosts": [],
+      "response_bytes": 124,
+      "response_tokens": 31,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "control-30",
+      "domain": "control",
+      "status": "clarify",
+      "elapsed_ms": 2.21,
+      "hosts": [],
+      "response_bytes": 2747,
+      "response_tokens": 698,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "control-31",
+      "domain": "control",
+      "status": "would_call",
+      "elapsed_ms": 1.82,
+      "hosts": [],
+      "response_bytes": 1919,
+      "response_tokens": 477,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "expected-unsupported"
+      ]
+    },
+    {
+      "id": "control-32",
+      "domain": "control",
+      "status": "clarify",
+      "elapsed_ms": 2.28,
+      "hosts": [],
+      "response_bytes": 1997,
+      "response_tokens": 496,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "control-33",
+      "domain": "control",
+      "status": "would_call",
+      "elapsed_ms": 1.58,
+      "hosts": [],
+      "response_bytes": 723,
+      "response_tokens": 164,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "expected-unsupported"
+      ]
+    },
+    {
+      "id": "control-34",
+      "domain": "control",
+      "status": "unsupported",
+      "elapsed_ms": 1.43,
+      "hosts": [],
+      "response_bytes": 124,
+      "response_tokens": 31,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "control-35",
+      "domain": "control",
+      "status": "unsupported",
+      "elapsed_ms": 1.63,
+      "hosts": [],
+      "response_bytes": 124,
+      "response_tokens": 31,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "control-36",
+      "domain": "control",
+      "status": "would_call",
+      "elapsed_ms": 1.42,
+      "hosts": [],
+      "response_bytes": 682,
+      "response_tokens": 161,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "expected-clarify"
+      ]
+    },
+    {
+      "id": "control-37",
+      "domain": "control",
+      "status": "would_call",
+      "elapsed_ms": 2.51,
+      "hosts": [],
+      "response_bytes": 1884,
+      "response_tokens": 444,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "expected-unsupported"
+      ]
+    },
+    {
+      "id": "control-38",
+      "domain": "control",
+      "status": "would_call",
+      "elapsed_ms": 1.93,
+      "hosts": [],
+      "response_bytes": 1949,
+      "response_tokens": 471,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "expected-clarify"
+      ]
+    },
+    {
+      "id": "control-39",
+      "domain": "control",
+      "status": "unsupported",
+      "elapsed_ms": 1.43,
+      "hosts": [],
+      "response_bytes": 124,
+      "response_tokens": 31,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "control-40",
+      "domain": "control",
+      "status": "would_call",
+      "elapsed_ms": 1.72,
+      "hosts": [],
+      "response_bytes": 1842,
+      "response_tokens": 420,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "expected-clarify"
+      ]
+    }
+  ],
+  "warm_results": []
+}

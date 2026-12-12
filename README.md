@@ -5,17 +5,50 @@
 [![Python 3.11 or later](https://img.shields.io/badge/Python-3.11%2B-102561.svg)](pyproject.toml)
 [![MCP](https://img.shields.io/badge/MCP-5_read--only_tools-102561.svg)](docs/mcp.md#five-tool-mode)
 
-**Pergamon is a self-hosted, open-source gateway to public data for AI agents.** Give your agent five tools to find a source, check a request, read records and follow the evidence. Run the same queries from a terminal or over HTTP.
+**Pergamon turns public records into cited answers and refreshable tables.** Ask in plain English, inspect the sources before a run, then follow any field back to the record that supplied it. Self-hosted, open source and usable without a model key.
 
-**[Browse by task ↗](https://marklernrebar.github.io/pergamon/#tasks)** &nbsp; · &nbsp; [All 1,432 providers](https://marklernrebar.github.io/pergamon/#sources) &nbsp; · &nbsp; [Quick start](#get-your-first-record) &nbsp; · &nbsp; [Connect an agent](#connect-an-agent) &nbsp; · &nbsp; [16 agent skills](docs/skills.md) &nbsp; · &nbsp; [API reference](docs/reference.md) &nbsp; · &nbsp; [Contribute](CONTRIBUTING.md)
+**[See a real investigation ↗](https://marklernrebar.github.io/pergamon/#study)** &nbsp; · &nbsp; [Try it locally](#get-your-first-record) &nbsp; · &nbsp; [Browse by task](https://marklernrebar.github.io/pergamon/#tasks) &nbsp; · &nbsp; [All 1,435 providers](https://marklernrebar.github.io/pergamon/#sources) &nbsp; · &nbsp; [Connect an agent](#connect-an-agent) &nbsp; · &nbsp; [17 skills](docs/skills.md) &nbsp; · &nbsp; [Evidence](docs/benchmarks/0.4/README.md)
 
 ## Get your first record
 
-With [uv](https://docs.astral.sh/uv/getting-started/installation/) and Git installed, try a research question that trips up agents. **Do two search results mean two different papers?** This example needs no API key.
+With [uv](https://docs.astral.sh/uv/getting-started/installation/) and Git installed, start the local research workspace.
+
+```sh
+uvx --from git+https://github.com/MarkLernReBar/pergamon pergamon serve --ask
+```
+
+Open [the local workspace](http://127.0.0.1:8000/ask/). Try **Which charity holds EIN 13-1684331?** Preview shows where the question will go. Run it to see the Ford Foundation, the register entry and the retrieval time. This example needs no API key.
+
+Prefer a terminal? The checkout uses the locked dependencies.
 
 ```sh
 git clone https://github.com/MarkLernReBar/pergamon.git
 cd pergamon
+uv run --frozen pergamon ask "What is the current temperature in US ZIP code 02139?" --preview
+uv run --frozen pergamon ask "What is the current temperature in US ZIP code 02139?"
+```
+
+The first call plans offline. The second resolves the ZIP code, passes the coordinates to a weather service and returns the place and the reading with separate citations. The [question guide](docs/questions.md) covers the CLI, MCP, HTTP, Python and TypeScript.
+
+## From a question to a dataset
+
+> Find active commercial HVAC contractors in Chicago, identify the legal operators, determine which have received government contracts, check which are hiring, and deliver a deduplicated dataset with supporting evidence.
+
+[Inspect six operators and the original sources](https://marklernrebar.github.io/pergamon/#study) from a live run on December 12, 2026. Pergamon grouped in-term Chicago commercial HVAC licenses by City account and checked the operator names and addresses against procurement records and employer pages.
+
+| Finding | Evidence and limits |
+| --- | --- |
+| **50 operators** | All 50 accounts in that City license category with a Chicago address. Firms licensed elsewhere may also serve Chicago. |
+| **2 confirmed awards** | One City purchase order and one federal prime contract. The run checked 50 accounts locally and 44 in the federal search. A dated award can be historical. |
+| **8 roles at 3 employers** | The job listings were undated. A fourth employer posted a separate hiring notice. For the other 46, hiring remained unknown. |
+
+The result is **partial**. [Run the investigation, export the same evidence as CSV and check what changed](docs/questions.md#repeat-the-chicago-investigation). Follow the [field-level checks](docs/benchmarks/0.4/README.md) to see how the records were reconciled.
+
+## Check agreement across sources
+
+Do two search results mean two different papers? From the checkout, select two indexes explicitly.
+
+```sh
 uv run --frozen pergamon research papers 10.1038/nature12373 --provider crossref --provider pubmed --limit 2
 ```
 
@@ -44,7 +77,7 @@ Open `sources` for each index’s records, URLs, retrieval time and attribution.
 | Which *Water Lilies* does Chicago hold? | [Search the Art Institute](https://marklernrebar.github.io/pergamon/?provider=artic&operation=artworks.search#sources) and reopen the museum record by its object ID. |
 | Where’s Apple’s latest annual report? | [Filter SEC filings](https://marklernrebar.github.io/pergamon/?provider=sec&operation=filings.search#sources) by form and open the exact archive document. SEC requires a contact email. |
 
-The local planner shows the exact call before anything leaves your machine. Send the plan to `records` when you’re ready to fetch.
+For direct lookups, the local planner shows the starting calls offline. Send the plan to `records` when you’re ready to fetch.
 
 ```sh
 uv run --frozen pergamon plan EIN:13-1684331
@@ -61,13 +94,15 @@ Give your agent a [task-specific skill](docs/skills.md) for company verification
 npx skills add MarkLernReBar/pergamon
 ```
 
-Skills guide the research. Connect the MCP server or install the CLI to fetch records. The CLI includes all 16 guides offline. Run `uv run --frozen pergamon skills pergamon-company` in a checkout to read one.
+Skills guide the research. Connect the MCP server or install the CLI to fetch records. The CLI includes all 17 guides offline. Run `uv run --frozen pergamon skills pergamon-company` in a checkout to read one.
 
 Open the checkout in a client that supports project [`.mcp.json`](.mcp.json) and enable Pergamon. For another working directory, use the [MCP setup guide](docs/mcp.md). Try this prompt.
 
 > Find the Ford Foundation by EIN 13-1684331. Show the planned source, read the record and cite its URL. Keep any conflicting identifiers visible.
 
-The compact server exposes `plan`, `research`, `read_records`, `search_capabilities` and `execute`. The full server adds eight tools for schema inspection, catalog access and batch work. The [Claude Code plugin](plugins/pergamon/README.md) includes guided research commands.
+To enable plain-language research, start `uv run --frozen pergamon mcp --compact --ask` or append `"--ask"` to the client configuration. Read the [question skill](skills/pergamon-ask/SKILL.md) for paged results and exports.
+
+By default the compact server exposes `plan`, `research`, `read_records`, `search_capabilities` and `execute`. The full server adds eight tools for schema inspection, catalog access and batch work. The [Claude Code plugin](plugins/pergamon/README.md) includes guided research commands.
 
 For an application, run `uv run --frozen pergamon serve` and open the [local API docs](http://127.0.0.1:8000/docs). See the [HTTP examples](docs/reference.md#http-quick-start), [OpenAPI schema](docs/openapi.json) and [Docker Compose setup](docs/reference.md#run-with-docker-compose).
 
@@ -81,7 +116,7 @@ Run Pergamon on your own infrastructure without signing up, buying credits or pr
 
 ## Coverage and verification
 
-The [registry](docs/providers.md) contains **1,432 providers and 1,866 operations**. That includes **165 specialist providers** and **1,267 public data catalogs**. Every catalog offers dataset search. **331** also support direct row queries.
+The [registry](docs/providers.md) contains **1,435 providers and 1,872 operations**. That includes **168 specialist providers** and **1,267 public data catalogs**. Every catalog offers dataset search. **331** also support direct row queries.
 
 [Find a free alternative](https://marklernrebar.github.io/pergamon/#alternatives) to a service you know. See the exact request, what it can establish and where coverage stops. [Read the examples and live checks](docs/free-sources.md).
 
@@ -89,9 +124,9 @@ The [registry](docs/providers.md) contains **1,432 providers and 1,866 operation
 uv run --frozen pergamon plan 'alternative to Apollo' --inputs '{"query":"Microsoft Corporation","limit":3}'
 ```
 
-The December 12 expansion verified **1,665 new operations** against live upstreams. Across the [previous full run](docs/live-verification.md), [elevation check](docs/expanded-workflows.json), [park checks](docs/parks-checks.json) and [new sources](docs/free-sources.md), 1,862 operations have returned external records and one lists locally configured feeds. CourtListener and OpenStates still need credentials. Public endpoints and quotas can change. The [research inventory](research/README.md) is tracked separately.
+The registry count measures installed operations. The [0.4 evaluation](docs/benchmarks/0.4/README.md) starts with plain-language questions and checks returned values, identity evidence and citations. It also records failures, unresolved matches and preview behavior. The question workflow is opt-in. The [five-tool server](docs/mcp.md#five-tool-mode) remains the compact default.
 
-[Read the reliability report](docs/reliability.md) for the repeat publisher checks, intermittent failures, real MCP answers and sustained cache load. The [skill examples](docs/skill-checks.json) cover 14 different workflows.
+The [0.3 reliability report](docs/reliability.md) covers the earlier provider sweep, credential gaps, publisher outages and cache load. Public endpoints and quotas change. The [research inventory](research/README.md) is tracked separately.
 
 [Previous expansion](docs/source-expansion.json) · [Discovery evaluation](docs/discovery-evaluation.json) · [Cache benchmarks](docs/benchmarks.md) · [Configuration](docs/reference.md#configuration) · [Agent index](docs/llms.txt)
 

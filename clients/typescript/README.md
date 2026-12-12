@@ -55,7 +55,8 @@ const question = "Which organization has EIN 13-1684331?";
 // Offline: shows the intended calls. No source is contacted.
 const plan = await client.preview(question, { limit: 1, max_calls: 2 });
 console.log(plan.status); // "preview"
-console.log(plan.calls);
+console.log(plan.coverage.possible_providers); // Includes conditional calls and fallbacks
+console.log(plan.calls); // Starting calls only
 
 // Live: cited rows. `max_calls` is a hard budget; `limit` bounds the window.
 const report = await client.ask(question, { limit: 1, max_calls: 2 });

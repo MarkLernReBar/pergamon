@@ -36,6 +36,8 @@ accepts plain English. Start with a preview.
 {"question":"Which charity holds EIN 13-1684331?","preview":true}
 ```
 
+Check `coverage.possible_providers` for the full set of possible provider IDs. The starting `calls` omit steps that require a result first, such as the forecast after a ZIP code lookup. See [research and refresh](questions.md).
+
 Remove `preview` to run it. The default returns a full report. Set `"view":"brief"`
 to see scope, gaps, source failures, changes and up to five cited rows at a time.
 For each fact, `source` is the index into **that page's** `sources`. Read the URIs in

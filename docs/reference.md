@@ -6,6 +6,8 @@
 
 ## Start with a question
 
+Use [plain-language research](questions.md) to inspect possible destinations, run follow-ups, cite individual fields and refresh a saved result. Start the local workspace with `uv run --frozen pergamon serve --ask`. The [opt-in schema](ask-openapi.json) adds the question and export endpoints. The examples below use the default gateway.
+
 Run these commands from a checkout with uv. The first invocation installs the locked dependencies.
 
 ```sh

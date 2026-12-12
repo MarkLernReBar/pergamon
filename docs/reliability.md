@@ -1,4 +1,6 @@
-# What worked on December 12, 2026
+# Pergamon 0.3 verification · December 12, 2026
+
+This is a historical report for the 0.3 registry. See [the 0.4 evaluation](benchmarks/0.4/README.md) for plain-language questions, refresh checks and known failures.
 
 Pergamon 0.3 returned the expected evidence in **18 live MCP tasks**. A repeat check of public catalogs found **three operations still unavailable**. For a specific research question, check the returned source status and retrieval time before using a record. All results here are samples from one environment.
 

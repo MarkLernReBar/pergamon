@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import re
 import unicodedata
+from collections import Counter
 
 from pergamon.intents import Route
 from pergamon.questions import Link, Row
@@ -180,6 +181,7 @@ class PlaceRoute(Route):
     """
 
     target: str | None = None
+    settlement: bool = False
     region: str | None = None
     region_codes: tuple[str, ...] = ()
     fields: tuple[str, ...] = ()
@@ -195,6 +197,8 @@ def _matches(route: PlaceRoute, records: list[Pick]) -> tuple[list[Pick], list[P
     exact: list[Pick] = []
     loose: list[Pick] = []
     for pick in records:
+        if route.settlement and not _populated(pick):
+            continue
         text = _text(pick)
         if region:
             value = pick.record.facts.get("country_code") or pick.record.facts.get("countrycode")
@@ -223,6 +227,41 @@ def _populated(pick: Pick) -> bool:
     if not isinstance(kind, str):
         return False
     return kind.startswith("PPLA") or kind.casefold() in _POPULATED
+
+
+async def _translated_city(
+    run: Run, route: PlaceRoute, records: list[Pick], size: int
+) -> list[Row]:
+    """Resolve a translated name only through a shared map object type and number."""
+    primary = route.calls[0]
+    if not route.settlement or primary.provider != "photon" or not run.remaining:
+        return []
+    local = {p.record.id: p for p in records if _populated(p)}
+    if not local:
+        return []
+    english = await run.read(
+        primary.model_copy(update={"options": {**primary.options, "language": "en"}}),
+        size,
+        columns=route.fields,
+    )
+    exact, _ = _matches(route, english)
+    if len(exact) != 1 or not (original := local.get(exact[0].record.id)):
+        return []
+    page = exact[0]
+    ids = original.record.identifiers
+    if not all(
+        ids.get(k) and ids[k] == page.record.identifiers.get(k) for k in ("osm_type", "osm_id")
+    ):
+        return []
+    row = original.row()
+    row.fields["english_title"] = page.fact("title")
+    row.fields["english_identifiers"] = page.fact("identifiers")
+    row.links["translation"] = Link(
+        status="match",
+        reason="The same map object type and number carry both names.",
+        fields=["title", "identifiers", "english_title", "english_identifiers"],
+    )
+    return [row]
 
 
 def _locale(pick: Pick) -> str:
@@ -380,6 +419,12 @@ async def collect(run: Run, route: Route) -> list[Row]:
                 seen.add(pick.record.id)
                 records.append(pick)
     exact, loose = _matches(route, records)
+    if route.settlement and not exact:
+        if translated := await _translated_city(run, route, records, size):
+            return translated
+        run.note("No exact match confirmed this municipality. Supply the region or local name.",
+                 incomplete=True)
+        return []
     if route.target and not exact and not loose:
         for pick in await _retry_spelling(run, route, size):
             if pick.record.id not in seen:
@@ -421,6 +466,15 @@ async def collect(run: Run, route: Route) -> list[Row]:
         selected = _narrow(run, route, selected)
         if not selected:
             return []
+    if route.calls[0].provider == "citybikes" and route.target and len(selected) > 1:
+        # An operator covering many towns may have a metropolitan-level entry.
+        # A locally scoped network is the more specific answer to a city question.
+        frequency = Counter(fold(p.record.title) for p in records)
+        selected.sort(key=lambda pick: frequency[fold(pick.record.title)])
+        run.note(
+            "Several networks serve this city. Names specific to the city in the returned "
+            "directory window come first."
+        )
     preferred = _preferred(route, selected)
     caps = [value for value in (route.limit, run.request.limit) if value]
     if caps:

@@ -178,3 +178,27 @@ async def test_coordinates_preserve_two_gazetteer_points_without_claiming_an_id_
     run.remaining = 0
     (limited,) = await collect(run, selection)
     assert "map_latitude" not in limited.fields
+
+
+@pytest.mark.parametrize("english_type", ["R", "N"])
+async def test_translated_town_requires_same_object_type_and_number(english_type):
+    class Translated(StubRun):
+        remaining = 3
+
+        async def read(self, item, size=10, **kwargs):
+            translated = item.options.get("language") == "en"
+            town = record("photon:region/20", "Kobe" if translated else "神戸市", place_type="city")
+            town.identifiers = {"osm_id": "20", "osm_type": english_type if translated else "R"}
+            return [
+                Pick(0, record("photon:w/1", "Kobe River", place_type="river")),
+                Pick(int(translated), town),
+            ]
+
+    query = route("places.search", provider="photon", target="Kobe", settlement=True)
+    rows = await collect(Translated({}), query)
+    if english_type == "N":
+        assert not rows
+    else:
+        assert rows[0].fields["title"].value == "神戸市"
+        assert rows[0].fields["english_title"].source == 1
+        assert rows[0].links["translation"].status == "match"

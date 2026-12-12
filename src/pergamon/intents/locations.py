@@ -2009,6 +2009,8 @@ def _water_sites(question: str) -> Route | None:
 
 
 def _place(question: str) -> Route | None:
+    if re.search(r"(?i)\b(?:artifact|maven|dependency|package) coordinates?\b", question):
+        return None
     coordinates = bool(_COORD_CUE.search(question))
     if _OTHER.search(question) and not coordinates:
         return None
@@ -2056,7 +2058,12 @@ def _place(question: str) -> Route | None:
         re.search(r"(?i)\b(?:city|town|village|municipality|capital|settlement)\b", question)
     )
     # Coordinates for a named settlement come from the geocoder; landmarks use the map index.
-    geocode_first = coordinates and not _POI.search(query) and (region is not None or settlement)
+    geocode_first = (
+        coordinates
+        and not _MAP_CUE.search(question)
+        and not _POI.search(query)
+        and (region is not None or settlement)
+    )
     primary, alternatives = _place_call(name, question, geocode_first=geocode_first)
     target = subject or name.split(",", 1)[0].strip()
     if not target:
@@ -2068,6 +2075,11 @@ def _place(question: str) -> Route | None:
         unique=unique,
         limit=_limit(question),
         target=target,
+        settlement=bool(
+            re.search(
+                rf"\b(?:city|town|village|municipality) of\s+{re.escape(target)}\b", question, re.I
+            )
+        ),
         region=region,
         region_codes=region_codes,
         fields=_PLACE_FIELDS,

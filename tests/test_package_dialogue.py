@@ -338,3 +338,14 @@ def test_a_project_index_without_topic_search_uses_a_published_reference(setting
     assert row["fields"]["summary"]["value"] == "Talking to web services, pleasantly"
     assert row["fields"]["reference_title"]["value"] == "Puffin (software)"
     assert result["sources"][-1]["provenance"]["attribution"] == "Python Package Index"
+
+
+def test_example_data_formats_differ_from_an_explicit_format_request():
+    generic = interpret(
+        "Our Rust tool turns structs into JSON. Which serialization crate "
+        "is more popular than the rest?"
+    )
+    specific = interpret("Which JSON serialization library is most popular in Rust?")
+    assert generic is not None and generic.standard and generic.broad
+    assert specific is not None and not specific.broad
+    assert "json" in specific.calls[0].options["query"]

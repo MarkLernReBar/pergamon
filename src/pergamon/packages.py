@@ -126,7 +126,8 @@ _ADDON = re.compile(
 )
 
 _STANDARD = re.compile(
-    r"\bde[- ]facto\b|\bcommunity default\b|\bmost popular\b|\bwidely used\b|"
+    r"\bde[- ]facto\b|\bcommunity default\b|\b(?:most|more) popular\b|\bwidely used\b|"
+    r"\bmost often\b|\boverwhelmingly\b|\bmore than any other\b|\bmature (?:library|package)\b|"
     r"\bdefault (?:choice|package|crate|library|gem)\b|\bmost\b[^.?!]{0,40}\bbuilt\b"
 )
 
@@ -136,6 +137,7 @@ class _Concept(NamedTuple):
     terms: str
     anchor: str
     shape: str
+    general: bool = False
 
 
 _CONCEPTS: tuple[_Concept, ...] = (
@@ -144,6 +146,16 @@ _CONCEPTS: tuple[_Concept, ...] = (
         terms="swagger",
         anchor=r"swagger|openapi",
         shape=r"swagger|openapi|\bcomponent\b|\bgenerator\b|\bplugin\b|\badd-?on\b",
+    ),
+    _Concept(
+        trigger=re.compile(
+            r"\bseriali[sz]ation\s+(?:framework|crate|library)\b"
+            r"(?=[^.!?]*\b(?:most|popular|more than|de[- ]facto)\b)"
+        ),
+        terms="serialization",
+        anchor=r"seriali[sz]|deseriali[sz]",
+        shape=r"\bframework\b|\bgeneric\b",
+        general=True,
     ),
     _Concept(
         trigger=re.compile(
@@ -159,7 +171,7 @@ _CONCEPTS: tuple[_Concept, ...] = (
         trigger=re.compile(r"\bhtml\b|\bxml\b"),
         terms="html xml",
         anchor=r"\bhtml\b|\bxml\b",
-        shape=r"\bparser\b|\blibrary\b|\btoolkit\b|\breader\b",
+        shape=r"\bparser\b|\blibrary\b|\btoolkit\b|\breader\b|\bapi\b",
     ),
     _Concept(
         trigger=re.compile(
@@ -294,7 +306,9 @@ def _describing_kinds(text: str) -> list[str]:
 
 def _query(terms: str, describing: list[str], registry: str) -> str:
     """Registries differ in how many words their relevance ranking tolerates."""
-    room = {"nuget": 2, "rubygems": 3}.get(registry, 4)
+    if len(terms.split()) > 1:
+        return terms
+    room = {"nuget": 2, "rubygems": 2}.get(registry, 4)
     words = terms.split()
     for noun in describing:
         if len(words) >= room:
@@ -324,6 +338,10 @@ def _task_clue(question: str) -> PackageClue | None:
     for concept in _CONCEPTS:
         if not (match := concept.trigger.search(text)):
             continue
+        if concept.general and re.search(
+            rf"\b(?:{'|'.join(sorted(_FORMATS))})\s+$", text[:match.start()]
+        ):
+            continue
         words = _query(concept.terms, _describing_kinds(text), registry)
         if registry == "pypi":
             calls = [call("wikipedia", "pages.search", query=f"Python {words}", limit=8)]
@@ -339,7 +357,7 @@ def _task_clue(question: str) -> PackageClue | None:
             phrase=" ".join(match.group(0).split())[:120],
             anchor=concept.anchor,
             shape=concept.shape,
-            broad=_BROAD.search(text) is not None,
+            broad=concept.general or _BROAD.search(text) is not None,
             standard=_STANDARD.search(text) is not None,
             scope=(
                 "Registry search for the described job, checked against each project's own "
@@ -473,7 +491,7 @@ def _basis(route: PackageClue) -> str:
     )
 
 
-def _select(run: Run, route: PackageClue, picks: list[Pick]) -> list[Row]:
+async def _select(run: Run, route: PackageClue, picks: list[Pick]) -> list[Row]:
     assert route.anchor
     anchor = re.compile(route.anchor)
     matched = [p for p in picks if anchor.search(_text(p))]
@@ -481,8 +499,17 @@ def _select(run: Run, route: PackageClue, picks: list[Pick]) -> list[Row]:
         run.note("No registry record described the requested job.", incomplete=True)
         return []
     constraints = _constraints(run.request.question, anchor)
+    if route.broad:
+        # A data format in a use case need not appear in a framework's description.
+        constraints = [word for word in constraints if word not in _FORMATS]
     if constraints and (narrowed := [p for p in matched if _mentions(p, constraints)]):
         matched = narrowed
+    if route.standard and route.registry == "packagist":
+        implementations = [
+            p for p in matched if not re.search(r"\b(?:interface|bundle|bridge)\b", _summary(p))
+        ]
+        if implementations:
+            matched = implementations
     if route.broad and (standalone := [p for p in matched if not _ADDON.search(_text(p))]):
         matched = standalone
     shape = re.compile(route.shape) if route.shape else None
@@ -498,7 +525,7 @@ def _select(run: Run, route: PackageClue, picks: list[Pick]) -> list[Row]:
         )
         return []
     run.note(_basis(route))
-    return [ordered[0].row()]
+    return [await _package_row(run, route, ordered[0])]
 
 
 def _project_name(title: str) -> str | None:
@@ -567,7 +594,7 @@ async def collect(run: Run, route: PackageClue) -> list[Row]:
     if route.anchor:
         if route.registry == "pypi":
             return await _from_reference(run, route, picks)
-        return _select(run, route, picks)
+        return await _select(run, route, picks)
     if route.blend:
         return await _blend(run, route, picks)
     words = _words(route.phrase)
@@ -616,11 +643,17 @@ async def collect(run: Run, route: PackageClue) -> list[Row]:
         "Selected by description and downloads on the retrieved page. Registry downloads "
         "include automated installs and cannot establish market share."
     )
+    return [await _package_row(run, route, pick)]
+
+
+async def _package_row(run: Run, route: PackageClue, pick: Pick) -> Row:
     result = pick.row()
-    if route.registry == "npmjs":
+    if route.registry == "npmjs" and re.search(
+        r"\b(?:homepage|website|site|url|home page|official link)\b", run.request.question, re.I
+    ):
         if not re.fullmatch(r"(?:@[\w.-]+/)?[\w.-]+", pick.record.title, re.ASCII):
             result.gaps["homepage"] = "No valid registry package name."
-            return [result]
+            return result
         details = await run.read(call("npmjs", "packages.get", package=pick.record.title), 1)
         if not details or details[0].record.id != pick.record.id:
             result.gaps["homepage"] = "The registry could not confirm this package's homepage."
@@ -629,4 +662,4 @@ async def collect(run: Run, route: PackageClue) -> list[Row]:
             result.fields["catalog_url"] = pick.fact("url")
             if pick.record.facts.get("downloads"):
                 result.fields["downloads"] = pick.fact("facts.downloads")
-    return [result]
+    return result

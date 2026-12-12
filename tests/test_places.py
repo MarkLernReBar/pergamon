@@ -154,3 +154,27 @@ async def test_several_distinct_matches_for_a_unique_name_are_candidates():
 async def test_collect_refuses_a_plain_route():
     with pytest.raises(TypeError):
         await collect(StubRun({}), Route(calls=[call("photon", "places.search")]))
+
+
+async def test_coordinates_preserve_two_gazetteer_points_without_claiming_an_id_join():
+    town = dict(address="Illinois, United States", latitude=39.8, longitude=-89.65)
+    run = StubRun({
+        ("openmeteo", "geocoding.search"): [
+            record("openmeteo:a", "Springfield", place_type="PPLA", **town),
+        ],
+        ("photon", "places.search"): [
+            record("photon:b", "Springfield", place_type="city", **{**town, "latitude":39.79}),
+            record("photon:c", "Springfield", place_type="house", **town),
+        ],
+    })
+    run.remaining = 1
+    selection = route("geocoding.search", region="Illinois",
+                      alternatives=[call("photon","places.search", query="Springfield, Illinois")])
+    (row,) = await collect(run, selection)
+    assert row.fields["latitude"].value == 39.8
+    assert row.fields["map_latitude"].value == 39.79
+    assert row.fields["map_latitude"].record_id == "photon:b"
+    assert row.links["map_point"].status == "unresolved"
+    run.remaining = 0
+    (limited,) = await collect(run, selection)
+    assert "map_latitude" not in limited.fields

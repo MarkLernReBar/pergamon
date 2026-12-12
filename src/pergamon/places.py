@@ -13,7 +13,7 @@ import unicodedata
 from pydantic import Field
 
 from pergamon.intents import Route
-from pergamon.questions import Row
+from pergamon.questions import Link, Row
 from pergamon.run import Pick, Run
 
 # Geocoders answer with one best match; station and network directories list matches.
@@ -92,6 +92,47 @@ def _preferred(route: PlaceRoute, picks: list[Pick]) -> list[Pick]:
     return picks
 
 
+async def _city_reference(run: Run, route: PlaceRoute, primary: Pick) -> Row:
+    """Compare named municipal points independently of weather grid coordinates."""
+    row = primary.row()
+    if (
+        not route.region
+        or not route.alternatives
+        or route.calls[0].capability != "geocoding.search"
+        or route.alternatives[0].provider != "photon"
+        or not primary.record.id.startswith("openmeteo:")
+        or _flat(primary.record.title) != _flat(route.target)
+        or not _settled(primary)
+        or not run.remaining
+    ):
+        return row
+    alternate = route.alternatives[0]
+    points = await run.read(
+        alternate.model_copy(update={"options": {**alternate.options, "language": "en"}}), 5
+    )
+    exact, _ = _matches(route, points)
+    cities = [p for p in exact if p.record.facts.get("place_type") in ("city", "town", "village")]
+    if len(cities) != 1:
+        run.note("A second gazetteer did not give a unique municipal point for this name.")
+        return row
+    other = cities[0].row()
+    names = ("title", "address", "latitude", "longitude")
+    if not all(k in row.fields and k in other.fields for k in names):
+        return row
+    row.fields.update({"map_" + k: v for k, v in other.fields.items()})
+    row.links["map_point"] = Link(
+        status="unresolved",
+        reason="Same place name and region. The gazetteers use different reference points "
+        "and share no registry identifier.",
+        fields=[*names, *["map_" + name for name in names]],
+    )
+    run.note(
+        "The map point is a separate reference for this place name. "
+        "Neither point represents an exact building address."
+    )
+    return row
+
+
 async def collect(run: Run, route: Route) -> list[Row]:
     """Read the route's calls, then keep only records that name the requested place."""
     if not isinstance(route, PlaceRoute):
@@ -136,4 +177,7 @@ async def collect(run: Run, route: Route) -> list[Row]:
             for fact in row.fields.values():
                 fact.confidence = "candidate"
         return candidates
-    return [pick.row() for pick in _preferred(route, selected)]
+    preferred = _preferred(route, selected)
+    if len(preferred) == 1:
+        return [await _city_reference(run, route, preferred[0])]
+    return [pick.row() for pick in preferred]

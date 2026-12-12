@@ -99,6 +99,10 @@ _SCAFFOLDING = frozenset(
 # of the most cited works of its year. The floor keeps the candidate page small enough
 # that a single record can dominate it; it never decides which record that is.
 _NOTABLE_CITATIONS = 1000
+_CITATION_RANK = re.compile(
+    r"\b(?:citation classic|most[- ]cited|most (?:frequently|widely) cited|"
+    r"highest citation count)\b", re.I
+)
 
 _REFERENCE_TYPES = frozenset(
     {"component", "peer-review", "journal-issue", "journal-volume", "journal", "grant", "dataset"}
@@ -302,6 +306,7 @@ def interpret(text: str) -> Route | None:
                 calls=[call("pubmed", "articles.search", query=query, limit=20)],
                 kind="papers",
                 authors=names,
+                year=int(year[0]),
                 scope="PubMed author and year search, checked against the paper's title",
             )
     preprint = bool(_PREPRINT.search(text))
@@ -508,7 +513,7 @@ async def _search(run: Run, route: PaperRoute) -> list[tuple[float, Pick]]:
     if not route.calls:
         return []
     question = _content(run.request.question)
-    columns = ("page", "type", "issued", "published-print", "published-online")
+    columns = ("page", "type", "issued", "published-print", "published-online", "pubdate")
 
     def ranked(page: list[Pick]) -> list[tuple[float, Pick]]:
         scored: list[tuple[float, Pick]] = []
@@ -519,11 +524,97 @@ async def _search(run: Run, route: PaperRoute) -> list[tuple[float, Pick]]:
         return sorted(scored, key=lambda item: item[0], reverse=True)
 
     found = ranked(await run.read(route.calls[0], 20, columns=columns))
-    if found or not route.year or run.remaining <= 0:
+    if found or not route.year or run.remaining <= 0 or route.calls[0].provider != "crossref":
         return found
     # A work can reach the register the year after it appeared. Retry one year either side.
     widened = _window(route.calls[0], route.year - 1, route.year + 2)
     return ranked(await run.read(widened, 20, columns=columns))
+
+
+def _introduces(text: str, subject: str) -> bool:
+    """The proposal and all requested terms must occur together in the abstract."""
+    terms = set(_folded_words(subject))
+    if not terms:
+        return False
+    for sentence in re.split(r"[.!?;]\s+", text):
+        claim = re.search(
+            r"\b(?:we (?:propose|present|introduce)|this (?:paper|work) "
+            r"(?:proposes|presents|introduces))\b(.+)",
+            sentence,
+            re.I,
+        )
+        if claim and terms.issubset(_folded_words(claim[1])):
+            return True
+    return False
+
+
+def _preprint_evidence(route: PaperRoute, identifier: str, indexed: Pick, preprint: Pick) -> bool:
+    arxiv = preprint.record.identifiers.get("arxiv", "")
+    versionless = re.sub(r"v\d+$", "", arxiv.split("/abs/")[-1])
+    return bool(
+        identifier.casefold() == versionless.casefold()
+        and route.year
+        and _record_year(preprint) == route.year == _record_year(indexed)
+        and _words(indexed.record.title) == _words(preprint.record.title)
+        and _introduces(
+            str(preprint.record.facts.get("summary", "")),
+            str(route.calls[0].options.get("query", "")),
+        )
+    )
+
+
+async def _classic(run: Run, picks: list[Pick], year: int | None) -> Row | None:
+    """Compare citation counts only for an exhaustive, fully cross-checked PMID set."""
+    source = run.report.sources[picks[0].source]
+    if (
+        source.call.provider != "pubmed"
+        or not run.remaining
+        or not year
+        or not source.page
+        or source.page.total != len(picks)
+        or len(picks) < 2
+    ):
+        return None
+    by_id = {p.record.identifiers.get("pmid", ""): p for p in picks}
+    if len(by_id) != len(picks) or not all(re.fullmatch(r"\d{1,10}", i) for i in by_id):
+        return None
+    query = "SRC:MED AND (" + " OR ".join(f"EXT_ID:{i}" for i in by_id) + ")"
+    records = await run.read(
+        call("europepmc", "articles.search", query=query, limit=len(by_id), result_type="lite"),
+        len(by_id),
+        columns=("citedByCount",),
+    )
+    comparison: list[tuple[int, Pick, Pick]] = []
+    for item in records:
+        count = item.record.facts.get("citedByCount")
+        primary = by_id.pop(item.record.identifiers.get("MED", ""), None)
+        if (
+            not primary
+            or type(count) is not int
+            or count < 0
+            or _record_year(item) != year
+            or not str(primary.record.facts.get("pubdate", "")).startswith(str(year))
+            or _words(primary.record.title) != _words(item.record.title)
+        ):
+            return None
+        comparison.append((count, primary, item))
+    if by_id or len(comparison) < 2:
+        return None
+    comparison.sort(key=lambda triple: triple[0], reverse=True)
+    count, top, peer = comparison[0]
+    second = comparison[1][0]
+    if count <= second or (
+        "citation classic" in run.request.question.lower()
+        and (count < _NOTABLE_CITATIONS or count < 10 * max(second, 1))
+    ):
+        return None
+    row = top.row()
+    _combine(row, peer, "europepmc", "The PMID, title and publication year agree.")
+    run.note(
+        f"Among {len(picks)} PubMed matches, Europe PMC counted {count} citations for this "
+        f"paper and {second} for the runner-up. Counts depend on the index and retrieval date."
+    )
+    return row
 
 
 async def _by_contribution(run: Run, route: PaperRoute) -> list[Row]:
@@ -552,20 +643,40 @@ async def _by_contribution(run: Run, route: PaperRoute) -> list[Row]:
         if resolved := await run.read(
             call("arxiv", "papers.get", id=match[1]), 1, columns=("primary_category",)
         ):
-            row = resolved[0].row()
-            row.key = "arxiv:" + match[1]
-            run.note(
-                "Identified from the described contribution across the works registered "
-                f"in {route.year}, then read the preprint's own record. Confirm the title.",
-                incomplete=True,
+            preprint = resolved[0]
+            if _preprint_evidence(route, match[1], best, preprint):
+                row = preprint.row()
+                row.key = "arxiv:" + match[1]
+                row.fields["index_identifiers"] = best.fact("identifiers")
+                row.fields["index_title"] = best.fact("title")
+                row.fields["index_published_at"] = best.fact("facts.published_at")
+                row.links["index"] = Link(
+                    status="match",
+                    reason="The registered DOI encodes this preprint ID. Title and year agree.",
+                    fields=[
+                        "identifiers",
+                        "index_identifiers",
+                        "title",
+                        "index_title",
+                        "published_at",
+                        "index_published_at",
+                    ],
+                )
+                run.note(
+                    "The authors propose the described contribution in the abstract. "
+                    "This check cannot establish historical priority."
+                )
+                return [row]
+            return _candidates(
+                run,
+                [preprint],
+                "The preprint identifier, title, year or abstract could not confirm the claim.",
             )
-            return [row]
-    run.note(
-        "Identified from the described contribution by citation weight among the matching "
-        "works. Confirm the title before citing.",
-        incomplete=True,
+    return _candidates(
+        run,
+        [best],
+        "The citation count suggests a candidate. A primary record has yet to confirm it.",
     )
-    return [best.row()]
 
 
 async def collect(run: Run, route: PaperRoute) -> list[Row]:
@@ -577,6 +688,12 @@ async def collect(run: Run, route: PaperRoute) -> list[Row]:
     if not ranked:
         run.note("No publisher record matched the author, year and title in this question.")
         return []
+    if route.calls[0].provider == "pubmed" and _CITATION_RANK.search(run.request.question):
+        if classic := await _classic(run, [p for _, p in ranked], route.year):
+            return [classic]
+        return _candidates(
+            run, [p for _, p in ranked], "The citation comparison was inconclusive."
+        )
     best_score = ranked[0][0]
     # Scores within the same band describe the same evidence, not a preference order.
     leaders = [pick for score, pick in ranked if score >= best_score - 0.05]

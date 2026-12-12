@@ -390,3 +390,94 @@ def test_an_author_and_year_match_without_title_words_says_so(settings):
     assert any("shares no words" in note for note in report["coverage"]["limitations"]), report[
         "coverage"
     ]["limitations"]
+
+
+@pytest.mark.parametrize("problem", ["missing", "duplicate", "title", "year", "tie", None])
+async def test_citation_comparison_needs_every_paper_and_a_clear_winner(problem):
+    from types import SimpleNamespace
+
+    from pergamon.research import Record
+    from pergamon.run import Pick
+
+    def article(number, index):
+        return Pick(
+            index,
+            Record(
+                id=f"source-{index}:{number}",
+                kind="publication",
+                title=f"Volume {number}",
+                identifiers={"MED" if index else "pmid": str(number)},
+                facts={"pubdate": "1997 Jun", "published_at": "1997-06-01", "citedByCount": number},
+            ),
+        )
+
+    a, b = article(502, 1), article(104, 1)
+    results = [a, b]
+    if problem == "missing":
+        results.pop()
+    elif problem == "duplicate":
+        results[1] = a
+    elif problem == "title":
+        b.record.title = "Unrelated work"
+    elif problem == "year":
+        a.record.facts["published_at"] = "1995"
+    elif problem == "tie":
+        b.record.facts["citedByCount"] = 502
+
+    class Lookup:
+        remaining = 2
+        request = SimpleNamespace(question="Which paper was most widely cited?")
+        report = SimpleNamespace(
+            sources=[
+                SimpleNamespace(
+                    call=SimpleNamespace(provider="pubmed"), page=SimpleNamespace(total=2)
+                )
+            ]
+        )
+
+        async def read(self, item, size, **kwargs):
+            assert item.provider == "europepmc" and size == 2
+            assert item.options["query"] == "SRC:MED AND (EXT_ID:104 OR EXT_ID:502)"
+            return results
+
+        def note(self, text):
+            assert "502" in text and "104" in text
+
+    row = await papers._classic(Lookup(), [article(104, 0), article(502, 0)], 1997)
+    if problem:
+        assert row is None
+    else:
+        assert row.key == "source-0:502"
+        assert row.fields["europepmc_citedByCount"].source == 1
+        assert row.links["europepmc"].status == "match"
+
+
+@pytest.mark.parametrize("mutation", ["id", "year", "title", "unrelated", None])
+def test_citation_rank_is_insufficient_to_establish_a_preprint_contribution(mutation):
+    from pergamon.research import Record
+    from pergamon.run import Pick
+
+    route = papers.interpret(
+        "The 1999 preprint that introduced the register transformer needs a citation: "
+        "its preprint identifier and the subject classifications it was filed under."
+    )
+    assert isinstance(route, PaperRoute)
+    record = Record(
+        id="doc",
+        title="New machines",
+        kind="publication",
+        identifiers={"arxiv": "http://arxiv.org/abs/9901.00001v2"},
+        facts={"published_at": "1999-01-01", "summary": "We introduce a register transformer."},
+    )
+    indexed = Pick(0, record.model_copy(deep=True))
+    if mutation == "id":
+        record.identifiers["arxiv"] = "9901.00003"
+    elif mutation == "year":
+        record.facts["published_at"] = "2001-01-01"
+    elif mutation == "title":
+        record.title = "Different machines"
+    elif mutation == "unrelated":
+        record.facts["summary"] = "Prior work used a register transformer. We propose a change."
+    assert papers._preprint_evidence(route, "9901.00001", indexed, Pick(1, record)) == (
+        mutation is None
+    )

@@ -605,6 +605,13 @@ def _clean(text: str) -> str:
 def _place_query(question: str) -> tuple[str, str | None, bool] | None:
     text = re.sub(r"[?]+$", "", _norm(question).strip()).strip()
     text = re.sub(r"(?i)^(?:can you |could you |please )?(?:tell me )?", "", text)
+    belongs = re.match(
+        r"(?i)^(?:which|what) " + _ADMIN
+        + r" does (?:the )?(?:(?:city|town|village|municipality) of )?"
+        r"([^,?]+?) belong to\b", text
+    )
+    if belongs:
+        return _finish(belongs[1])
     show = re.match(r"(?is)^show me where\s+(.+?)\s+(?:is|are)$", text)
     if show:
         return _finish(show.group(1))
@@ -1576,7 +1583,7 @@ _MODEL_TOKEN = re.compile(r"[A-Za-z0-9][A-Za-z0-9'’./+-]*|[,;:.!?]")
 _MODEL_STOP = frozenset(
     """
     a an the this that these those my our your his her its their
-    any some all both each every no not and or but if then than so as
+    any some all both each every no not and or but if then than so as because due when after
     is are was were be been being am do does did have has had can could would should
     will shall may might must about at by for from in into of off on onto over to
     under up via with without i we you he she it they me us them
@@ -1636,17 +1643,19 @@ def _model_name(question: str, start: int, end: int) -> str:
             names.insert(0, value)
             if len(names) == 3 or len(" ".join(names)) >= 40:
                 break
-    return " ".join(names).strip(" ,;:-")
+    return " ".join(names).strip(" ,;:-.")
 
 
-def _singular_model(model: str) -> str:
+def _singular_model(model: str, *, plural: bool = False) -> str:
     """Drop an English plural from a model badge the way a directory spelling expects."""
     tokens = model.split()
     if not tokens:
         return model
     last = tokens[-1]
     low = last.casefold()
-    if len(last) < 4 or not low.endswith("s") or low.endswith(("ss", "us", "is", "as")):
+    if low.endswith("as") and not plural:
+        return model
+    if len(last) < 4 or not low.endswith("s") or low.endswith(("ss", "us", "is")):
         return model
     if low.endswith("ies") and len(last) > 5:
         tokens[-1] = last[:-3] + "y"
@@ -1716,7 +1725,9 @@ def _recalls(question: str) -> Route | None:
     model = _model_name(question, make_match.start(), make_match.end()) if make_match else ""
     if not model:
         return Route(clarify=f"Which model of {make}?", scope="Vehicle recalls need a model")
-    model = _singular_model(model)
+    before = question[:question.casefold().find(model.casefold())]
+    plural = bool(re.search(r"(?i)\b(?:some|several|many|all)\s+(?:\w+\s+){0,2}$", before))
+    model = _singular_model(model, plural=plural)
     limit = _limit(question)
     fetch = min(max(20, limit or 0), 100)
     avoid = {make.casefold(), *(part.casefold() for part in model.split()), *(map(str, years))}
@@ -1857,7 +1868,15 @@ def _rail(question: str) -> Route | None:
         return None
     if _RADIUS.search(question):
         return Route(unsupported="radius-constrained rail station search is not available.")
-    query = _subject(question, _RAIL_EDGE)
+    possessive = re.search(
+        r"(?i)\b(?:code|identifier|number|id)\s+does\s+([^,?]+?)\s+"
+        r"(?:have|carry|use)\b", question
+    )
+    query = (
+        _trim(possessive[1], _RAIL_EDGE)
+        if possessive
+        else _subject(question, _RAIL_EDGE)
+    )
     if not query or re.fullmatch(
         r"(?i)(?:me|here|my\s+(?:location|area)|switzerland|swiss)", query
     ):

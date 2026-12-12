@@ -50,7 +50,7 @@ def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="pergamon",
         description="Search public sources and follow evidence.",
-        epilog="Start with research company 'Microsoft Corporation' or research papers <DOI>. "
+        epilog="Start with ask 'Which charity holds EIN 13-1684331?' or research papers <DOI>. "
         "Use plan for tasks, IDs or URLs. Pass detail, next_call or related to records. "
         "Use call only for full upstream data.",
     )
@@ -164,6 +164,13 @@ def _follow(evidence: Evidence, action: str, record_id: str | None) -> list[Reco
         if len(matches) != 1:
             raise ValueError("Select exactly one result with --record ID")
         record = matches[0]
+        if action == "detail" and not record.detail:
+            hint = (
+                "Use --follow related for the available related records."
+                if record.related
+                else "Inspect the current record and its source, or use call for the full response."
+            )
+            raise ValueError(f"{record.id} has no detail link. {hint}")
         links = (
             record.related if action == "related" else ([record.detail] if record.detail else [])
         )

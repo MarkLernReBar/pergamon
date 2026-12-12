@@ -103,6 +103,13 @@ def test_head_office_and_branch_geography_are_separate():
     ) == (None, "OK", None, None)
 
 
+def test_trailing_clause_does_not_displace_the_named_state():
+    assert bank_geography(
+        "A bank in New Haven, Connecticut, that uses the Elm name. Which bank is it?",
+        "Elm",
+    ) == ("New Haven", "CT", None, None)
+
+
 def test_state_inside_the_bank_name_is_not_geography():
     assert bank_geography(
         "What Federal Reserve RSSD identifier is registered for Simmons Bank, "

@@ -168,3 +168,18 @@ def test_export_checks_nested_field_types_and_duplicate_citations(published):
     assert api.post("/v1/ask/export", json=doc).status_code == 200
     records[0]["title"] = "Another entity"
     assert api.post("/v1/ask/export", json=doc).status_code == 422
+
+
+def test_terminal_record_explains_why_a_detail_cannot_be_followed(published, tmp_path, capsys):
+    api, _ = published
+    data = api.post("/v1/records", json={"calls": [{
+        "provider": "propublica-nonprofits",
+        "capability": "organizations.get",
+        "options": {"ein": "131684331"},
+    }]}).json()
+    path = tmp_path / "single.json"
+    path.write_text(json.dumps(data))
+    assert main(["records", str(path), "--follow", "detail"]) != 0
+    output = capsys.readouterr()
+    assert "has no detail link" in output.err
+    assert data["sources"][0]["records"][0]["id"] in output.err

@@ -194,7 +194,7 @@ def _leading_place(text: str) -> tuple[str | None, str | None]:
     city = parts[0]
     state: str | None = None
     if len(parts) > 1:
-        state, _ = _state_from(parts[-1])
+        state, _ = _state_from(parts[1])
     if state is None:
         lowered = raw.casefold()
         for name in _STATE_NAMES:

@@ -50,12 +50,22 @@ _PRIVATE = re.compile(
     r"(?:supplier|vendor).{0,70}(?:buys|orders|purchases|sources))\b",
     re.I,
 )
+_PERSONAL_CHECK = re.compile(
+    r"\b(?:personal|private|their|its) (?:bank|banking|customer) (?:records?|accounts?)\b"
+    r"|\b(?:registered|certified) (?:mail|letters?|packages?)\b.{0,65}"
+    r"\b(?:reach|deliver\w*|recei\w*|recipient)\b"
+    r"|\b(?:show|list|name|identify|which|who)\b.{0,60}"
+    r"\b(?:laid off|made redundant|dismissed|terminated|fired)\b",
+    re.I,
+)
+_EDUCATION = re.compile(r"\b(?:degree|diploma|education|graduat\w*)\b", re.I)
+_INDIVIDUAL = re.compile(r"\b(?:candidate|applicant|employee|individual|person)\b", re.I)
 _ACTION = re.compile(
     r"^(?:(?:can|could|would) you |please |help me )*(?:send|write|draft|translate|e-?mail|"
     r"message|schedule|remind|post to|sign up|book (?:a|an|my|me|the)|reserve|order|cancel|"
-    r"forward|add|pay|apply|buy|sell|subscribe|call|download|upload|"
+    r"forward|add(?! up\b)|pay|apply|buy|sell|subscribe|call|download|upload|"
     r"delete|submit|publish|create a logo|rename|"
-    r"(?:sort|clean|format|deduplicate|edit|modify|move|reorder)\b.*"
+    r"(?:sort|clean|format|deduplicate|edit|modify|move|reorder|reorgani[sz]e)\b.*"
     r"\b(?:attached|files?|folder|spreadsheet|uploads?))\b",
     re.I,
 )
@@ -78,12 +88,31 @@ def boundary(text: str) -> Route | None:
             unsupported="I can check published records only. This would require "
             "unreported figures or a prediction."
         )
-    if _PRIVATE.search(text) or _ACTION.match(text):
+    if (
+        _PRIVATE.search(text)
+        or _PERSONAL_CHECK.search(text)
+        or (_EDUCATION.search(text) and _INDIVIDUAL.search(text))
+        or _ACTION.match(text)
+    ):
         return Route(
             unsupported="This read-only service handles public records. It cannot "
             "confirm private relationships, retrieve private records "
             "or perform external actions."
         )
+    if re.search(r"\b(?:how many employees|number of employees|employee count)\b", text, re.I):
+        return Route(
+            clarify="Which dated public filing and company identifier should I check? "
+            "An organization registration does not establish current staffing."
+        )
+    if re.search(r"\bfilings?\b", text, re.I) and re.search(
+        r"\b(?:last|past|previous)\s+(?:\w+\s+)?years?\b", text, re.I
+    ) and not re.search(r"\b(?:CIK|ticker|[A-Z]{2,5})\b", text):
+        return Route(
+            clarify="Which filing jurisdiction and issuer identifier? For US public "
+            "companies, supply the ticker or CIK."
+        )
+    if re.search(r"\bconvert\b", text, re.I) and len(finance._currency_mentions(text)) == 1:
+        return Route(clarify="Which two currencies and reference date should I use?")
     if re.search(
         r"\b(?:savings?|deposit|mortgage|loan|money market)\b.{0,22}\b(?:rates?|apy|apr)\b",
         text,
@@ -119,7 +148,7 @@ def boundary(text: str) -> Route | None:
             "does not establish tax status."
         )
     if (
-        re.search(r"\b(?:how much|how many|what share|total|sum of|count of)\b", text, re.I)
+        re.search(r"\b(?:how much|how many|what share|total|sum of|count of|add up)\b", text, re.I)
         and re.search(
             r"\b(?:grants?|contract value|contracts?|awards?|procurement notices?)\b", text, re.I
         )

@@ -181,6 +181,7 @@ def prepare(registry: ProviderRegistry, request: PlanRequest) -> TaskPlan:
             guidance=f"{alt.value} {alt.missing} Review the example separately. "
             "Only your own inputs are used in calls.",
         )
+    postal_weather = False
     proposed = _reference(task)
     direct = bool(proposed)
     if exact_id := registry.exact_capability(task):
@@ -199,6 +200,20 @@ def prepare(registry: ProviderRegistry, request: PlanRequest) -> TaskPlan:
             RecordCall(provider=m[0], capability=m[1], options=request.inputs)
             for m in (exact if ":" in task else exact or matches)
         ]
+        if (
+            not exact
+            and set(request.inputs) == {"country", "postal_code"}
+            and re.search(r"\b(?:zip(?:code)?|postal code|postcode)\b", task, re.I)
+            and re.search(r"\b(?:weather|temperature|forecast)\b", task, re.I)
+        ):
+            # Weather for a postal area starts with coordinates, not an airport station.
+            for i, proposed_call in enumerate(proposed):
+                if (proposed_call.provider, proposed_call.capability) == (
+                    "zippopotam", "postal.lookup"
+                ) and _check(registry, proposed_call).status == "ready":
+                    proposed.insert(0, proposed.pop(i))
+                    postal_weather = True
+                    break
         if request.inputs and not exact:
             for i in range(min(len(proposed), request.candidates)):
                 call = proposed[i]
@@ -231,7 +246,10 @@ def prepare(registry: ProviderRegistry, request: PlanRequest) -> TaskPlan:
         candidates=checked,
         calls=calls,
         guidance=(
-            "Review the sources, then pass selected calls to read_records. "
+            "Read the postal lookup first. Confirm the place and use its related weather "
+            "call for the forecast. No publisher has been contacted."
+            if postal_weather
+            else "Review the sources, then pass selected calls to read_records. "
             "Ready means locally validated, not fetched."
         )
         if calls

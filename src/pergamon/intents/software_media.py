@@ -3,11 +3,16 @@
 from __future__ import annotations
 
 import re
+from typing import TYPE_CHECKING, Literal
 
 from pydantic import JsonValue
 
 from pergamon.intents import Route, call
 from pergamon.research import RecordCall
+
+if TYPE_CHECKING:
+    from pergamon.questions import Row
+    from pergamon.run import Pick, Run
 
 # This domain must not absorb papers, books, artwork, banking, jobs or cyber requests.
 _SECURITY = re.compile(
@@ -92,12 +97,14 @@ _ECOSYSTEMS = (
 )
 _PACKAGE_NOUN = re.compile(
     r"(?:^|\s)(?:packages?|libraries|library|modules?|crates?|gems?|dependencies|"
-    r"dependency|artifacts?|sdks?|frameworks?)\b"
+    r"dependency|artifacts?|sdks?|frameworks?|plugins?|addons?)\b"
 )
 _METADATA = re.compile(
-    r"\b(?:licen[cs]es?|versions?|homepages?|home\s+pages?|repository|repos?|"
-    r"source\s+code|purposes?|descriptions?|summar(?:y|ies)|maintain(?:ed|er)?|latest|"
-    r"changelogs?|documentation|downloads?|published|what\s+does\s+\S+\s+do)\b",
+    r"\b(?:licen[cs]es?|versions?|homepages?|home\s+pages?|websites?|sites?|urls?|"
+    r"address(?:es)?|links?|pages?|repository|repos?|source\s+code|purposes?|"
+    r"descriptions?|summar(?:y|ies)|titles?|names?|maintain(?:ed|er)?|latest|"
+    r"changelogs?|documentation|downloads?|published|what\s+does\s+\S+\s+do|"
+    r"describes?|describe|listed|records?)\b",
     re.I,
 )
 _INSTALL = re.compile(
@@ -121,19 +128,21 @@ _TOPICAL = re.compile(
 _NAME_FRAMES = (
     re.compile(
         rf"\b(?:packages?|libraries|library|modules?|crates?|gems?|dependencies?|artifacts?|"
-        rf"sdks?|frameworks?)\s+(?:called\s+|named\s+)?(?:the\s+)?(?P<name>{_NAME})",
+        rf"sdks?|frameworks?|plugins?|addons?)\s+(?:called\s+|named\s+|titled\s+)?"
+        rf"(?:the\s+)?(?P<name>{_NAME})",
         re.I,
     ),
     re.compile(
         rf"(?<!\w)(?P<name>{_NAME})\s+(?:(?:npm|pypi|crates(?:\.io)?|rubygems|packagist|"
         rf"nuget|maven|python|node(?:\.js)?|rust|ruby|php|java|\.net)\s+)?"
         r"(?:packages?|libraries|library|modules?|crates?|gems?|dependencies?|artifacts?|"
-        r"sdks?|frameworks?)\b",
+        r"sdks?|frameworks?|plugins?|addons?)\b",
         re.I,
     ),
     re.compile(
-        r"\b(?:licen[cs]es?|versions?|homepages?|home\s+pages?|repository|repos?|"
-        rf"source\s+code|purposes?|descriptions?|summar(?:y|ies))\s+(?:of|for|does|is)\s+"
+        r"\b(?:licen[cs]es?|versions?|homepages?|home\s+pages?|websites?|sites?|urls?|"
+        r"address(?:es)?|links?|pages?|repository|repos?|source\s+code|purposes?|"
+        r"descriptions?|summar(?:y|ies)|titles?)\s+(?:of|for|does|is)\s+"
         rf"(?:the\s+)?(?P<name>{_NAME})",
         re.I,
     ),
@@ -154,35 +163,99 @@ _NAME_FRAMES = (
         re.I,
     ),
 )
+_INSTALL_TARGET = re.compile(
+    r"\b(?:pip[23]?|uv|npm|yarn|pnpm|bun|cargo|gem|composer|dotnet|nuget|mvn|maven|gradle)"
+    rf"\s+(?:install|add|get|i)\s+(?:-{{1,2}}[\w-]+\s+)*(?P<name>{_NAME})",
+    re.I,
+)
+_NAMED = re.compile(rf"\b(?:called|named|titled)\s+(?:the\s+)?(?P<name>{_NAME})", re.I)
+_PROPER = re.compile(r"(?<![\w.+-])(?P<name>[A-Z][A-Za-z0-9._+-]{1,40})(?![\w.+-])")
+_PROPER_TAIL = re.compile(
+    r"\s+(?:[\w.+-]+\s+){0,3}(?:packages?|libraries|library|modules?|crates?|gems?|"
+    r"artifacts?|sdks?|frameworks?|plugins?|addons?)\b",
+    re.I,
+)
+_VENDOR = re.compile(
+    r"(?<![\w])(?P<vendor>[A-Z][A-Za-z0-9&.+-]{1,30})['’]s\s+"
+    r"(?:the\s+)?(?P<name>[A-Z][A-Za-z0-9._+-]{1,40})"
+)
+_FORMATS = frozenset(
+    "json xml csv html http https api sql yaml toml rest url uri cli ui sdk jsonl graphql "
+    "markdown pdf".split()
+)
+_VENDOR_STOP = frozenset(
+    "a an the this that these those it its my our your their his her one two first last next "
+    "some any all each every no not".split()
+)
 _NAME_STOP = frozenset(
     "a an the this that it its my your our their what which who how why when where is are "
     "was were do does did for from on in at by with to of and or package packages library "
     "libraries module modules crate crates gem gems dependency dependencies artifact "
-    "artifacts sdk sdks framework frameworks python pypi pip node npm javascript typescript "
-    "rust cargo ruby rubygems bundler php composer packagist nuget maven java dotnet net "
-    "license licence version homepage repository repo source purpose description summary "
-    "latest current software project install using use users developers called named titled "
-    "best top good popular available help helps provide provides offer offers handle handles "
-    "support supports work works make makes get gets manage manages implement implements "
-    "parse parses allow allows enable enables include includes exist exists recommended "
-    "designed intended built used run runs name names link url uri list lists show shows "
-    "search find recommend browse about related".split()
+    "artifacts sdk sdks framework frameworks plugin plugins addon addons python pypi pip "
+    "node npm javascript typescript rust cargo ruby rubygems bundler php composer packagist "
+    "nuget maven java dotnet net license licence version homepage website site url uri link "
+    "page repository repo source purpose description summary title name latest current "
+    "software project install using use users developers called named titled best top good "
+    "popular available help helps provide provides offer offers handle handles support "
+    "supports work works make makes get gets manage manages implement implements parse "
+    "parses allow allows enable enables include includes exist exists recommended designed "
+    "intended built used run runs list lists show shows search find recommend browse about "
+    "related index record records entry entries catalog catalogue registry directory "
+    "result results first second third more most less least many few several particular "
+    "specific certain another other same different various declare declared define defines "
+    "specify specifies got bill bills "
+    "give gives describe describes carry carries point points reach reaches rely relies "
+    "turn turns pull pulls fuse fuses join joins combine combines merge merges form forms "
+    "take takes contain contains hold holds return returns write writes read reads print "
+    "prints focus focuses power powers web serialization foundational minimalist "
+    "unopinionated utility "
+    "single full stack build coordinate short long well known famous official common brand "
+    "branded itself one-time numeric array scientists server side central free open".split()
 )
 
 
+class PackageRoute(Route):
+    """A package lookup that also declares its post-retrieval selection rule.
+
+    ``selection="coordinate"`` means the caller must run :func:`collect`
+    instead of the generic first-record lookup: a versioned or vendor-scoped
+    catalogue returns several records for one package, so collect keeps one
+    row per coordinate (``group:artifact`` or ``vendor/package``), honours
+    ``vendor`` when the question names the publisher, and marks remaining
+    alternatives as candidates. ``selection="brand"`` prefers the package
+    whose one-line description carries the queried brand when the exact-name
+    hit is a third-party reuse of that brand. ``collect`` performs its own
+    reads and returns rows. Dispatch it before the generic lookup for every
+    ``PackageRoute`` whose ``selection`` is not ``None``.
+    """
+
+    selection: Literal["coordinate", "brand"] | None = None
+    vendor: str | None = None
+
+
+def _clean(value: str) -> str:
+    return value.strip().strip(_QUOTES).strip(" .,;:!?)]}").strip()
+
+
 def _name(value: str) -> str | None:
-    name = value.strip().strip(_QUOTES).strip(" .,;:!?)]}")
+    name = _clean(value)
     name = name.removesuffix("'s").removesuffix("’s")
     if (
         not 2 <= len(name) <= 80
         or not re.search(r"\w", name)
         or name.isdigit()
         or name.casefold() in _NAME_STOP
+        or name.casefold() in _FORMATS
     ):
         return None
     if name.startswith("@") and "/" not in name:
         return None
     return name
+
+
+def _identifier(value: str) -> bool:
+    """A token shaped like a software identifier, not an ordinary word."""
+    return bool(re.search(r"[._/:@+\-]|\d|[a-z][A-Z]", value))
 
 
 def _ecosystems(question: str) -> list[str]:
@@ -194,18 +267,72 @@ def _ecosystems(question: str) -> list[str]:
     return list(dict.fromkeys(eco for _, eco in sorted(found)))
 
 
-def _package_name(question: str) -> str | None:
+def _quoted_name(question: str) -> str | None:
     for quotation in _QUOTED.finditer(question):
-        value = quotation.group(1)
-        if " " not in value and (name := _name(value)):
+        value = _clean(quotation.group(1))
+        if " " in value or not (name := _name(value)):
+            continue
+        before = question[: quotation.start()]
+        after = question[quotation.end() :]
+        attached = re.search(
+            r"(?:packages?|libraries|library|crates?|gems?|artifacts?|modules?|sdks?|"
+            r"frameworks?|plugins?)\s+(?:called\s+|named\s+|titled\s+)?"
+            r"(?:the\s+)?$",
+            before,
+            re.I,
+        )
+        if (
+            attached
+            or _identifier(name)
+            or re.match(
+                r"\s+(?:(?:rust|python|node(?:\.js)?|php|java|ruby|\.net)\s+)?"
+                r"(?:package|crate|gem|library|artifact|module|sdk)\b",
+                after,
+                re.I,
+            )
+        ):
             return name
-    for pattern in (_SCOPED, _COORDINATE):
+    return None
+
+
+def _proper_name(question: str) -> str | None:
+    for match in _PROPER.finditer(question):
+        value = _name(match.group("name"))
+        if not value or value.casefold() in _FORMATS or value.casefold() in _VENDOR_STOP:
+            continue
+        prefix = question[: match.start()].rstrip()
+        if not prefix or prefix[-1] in ".!?\n\"'`“”‘’":
+            continue
+        if any(re.search(pattern, value, re.I) for pattern, _ in _ECOSYSTEMS):
+            continue
+        if _PROPER_TAIL.match(question[match.end() :]):
+            return value
+    return None
+
+
+def _explicit_name(question: str) -> str | None:
+    """A project the question names itself, never a broad descriptive clue."""
+    for pattern in (_INSTALL_TARGET, _SCOPED, _COORDINATE, _NAMED):
         if (match := pattern.search(question)) and (name := _name(match.group("name"))):
             return name
+    if name := _quoted_name(question):
+        return name
+    if name := _proper_name(question):
+        return name
     for pattern in _NAME_FRAMES:
         for match in pattern.finditer(question):
             if name := _name(match.group("name")):
                 return name
+    return None
+
+
+def _vendor_near(question: str, name: str) -> str | None:
+    """The publisher named as a possessive immediately before the project."""
+    for match in _VENDOR.finditer(question):
+        vendor, candidate = _name(match.group("vendor")), _name(match.group("name"))
+        if vendor and candidate and candidate.casefold() == name.casefold():
+            if vendor.casefold() not in _NAME_STOP and vendor.casefold() not in _FORMATS:
+                return vendor
     return None
 
 
@@ -225,79 +352,288 @@ def _topical_query(question: str) -> str | None:
     return query if 2 <= len(query) <= 120 and query.casefold() not in _NAME_STOP else None
 
 
-def _package_route(question: str) -> Route | None:
+def _topic_request(question: str) -> str | None:
+    """A topic vocabulary query, not a metadata clause attached to a package name."""
+    query = _topical_query(question)
+    if query and re.search(r"\b(?:what|which|how|who|when|where|why)\b", query, re.I):
+        return None
+    return query
+
+
+def _package_context(question: str) -> bool:
     ecosystems = _ecosystems(question)
-    name = _package_name(question)
     noun = _PACKAGE_NOUN.search(question)
     metadata = _METADATA.search(question)
     registry = _REGISTRY.search(question)
     scoped = _SCOPED.search(question)
-    context = bool(
-        (registry and (name or noun))
+    return bool(
+        (registry and (noun or metadata))
         or (noun and (metadata or _INSTALL.search(question) or _DISCOVERY.search(question)))
-        or (ecosystems and name)
+        or (ecosystems and noun and metadata)
         or (scoped and metadata)
     )
-    if not context or (_LOGISTICS.search(question) and not registry and not ecosystems):
+
+
+def _normalize(value: str, ecosystem: str) -> str | None:
+    """Validate one candidate against the ecosystem's published name syntax."""
+    candidate = _clean(value)
+    candidate = candidate.removesuffix("'s").removesuffix("’s")
+    if (
+        not 2 <= len(candidate) <= 214
+        or any(char.isspace() for char in candidate)
+        or not re.search(r"\w", candidate)
+        or candidate.casefold() in _NAME_STOP
+        or candidate.casefold() in _FORMATS
+    ):
+        return None
+    if ecosystem == "python":
+        pattern = r"[A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9])?"
+        if not re.fullmatch(pattern, candidate):
+            return None
+        return re.sub(r"[-_.]+", "-", candidate).lower()
+    if ecosystem == "node":
+        scoped = r"@[A-Za-z0-9._-]{1,214}/[A-Za-z0-9._-]{1,214}"
+        plain = r"[A-Za-z0-9._-]{1,214}"
+        if re.fullmatch(scoped, candidate) or re.fullmatch(plain, candidate):
+            return candidate.lower()
+        return None
+    if ecosystem == "rust":
+        pattern = r"[A-Za-z0-9][A-Za-z0-9_-]{0,63}"
+        return candidate.lower().replace("_", "-") if re.fullmatch(pattern, candidate) else None
+    if ecosystem == "ruby":
+        pattern = r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}"
+        return candidate.lower() if re.fullmatch(pattern, candidate) else None
+    if ecosystem == "php":
+        full = r"[a-z0-9][a-z0-9._-]*/[a-z0-9][a-z0-9._-]*"
+        bare = r"[a-z0-9][a-z0-9._-]*"
+        lowered = candidate.lower()
+        if re.fullmatch(full, lowered) or re.fullmatch(bare, lowered):
+            return lowered
+        return None
+    if ecosystem == "dotnet":
+        pattern = r"[A-Za-z0-9][A-Za-z0-9._-]{0,99}"
+        return candidate if re.fullmatch(pattern, candidate) else None
+    if ecosystem == "java":
+        if ":" in candidate:
+            group, _, artifact = candidate.partition(":")
+            allowed = r"[A-Za-z0-9_.-]+"
+            if re.fullmatch(allowed, group) and re.fullmatch(allowed, artifact):
+                return f"{group}:{artifact}"
+            return None
+        pattern = r"[A-Za-z0-9][A-Za-z0-9._-]{0,99}"
+        return candidate.casefold() if re.fullmatch(pattern, candidate) else None
+    return None
+
+
+def _package_route(question: str, suggestion: str | None = None) -> Route | None:
+    ecosystems = _ecosystems(question)
+    if not _package_context(question) or (
+        _LOGISTICS.search(question) and not _REGISTRY.search(question) and not ecosystems
+    ):
         return None
     if len(ecosystems) > 3:
         return Route(clarify="Which up to three package ecosystems should I check?")
     limit = _limit(question)
-    if name:
-        if not ecosystems:
-            if name.startswith("@") and "/" in name:
-                ecosystems = ["node"]
-            elif ":" in name and re.search(r"\b(?:maven|java|artifact)\b", question, re.I):
-                ecosystems = ["java"]
-            else:
-                return Route(
-                    clarify=(
-                        f"Which package ecosystem is {name!r} from: PyPI, npm, crates.io, "
-                        "RubyGems, Packagist, NuGet or Maven?"
-                    )
-                )
-        calls: list[RecordCall] = []
-        subject = unique = None
-        for ecosystem in ecosystems[:3]:
-            provider, get, option, search, maximum, _ = _SOURCES[ecosystem]
-            options: dict[str, JsonValue] = {}
-            if get:
-                options[option] = name
-                calls.append(call(provider, get, **options))
-            elif search:
-                options["query"] = name
-                if limit and maximum:
-                    options["limit"] = min(limit, maximum)
-                calls.append(call(provider, search, **options))
-                subject, unique = name, True
-        if not calls:
-            return None
-        if len(ecosystems) == 1:
-            scope = _SOURCES[ecosystems[0]][5]
-        else:
-            scope = "Package metadata across named registries"
-        return _route(calls, scope, subject=subject, unique=unique, limit=limit)
-    query = _topical_query(question)
-    if query:
-        calls = []
+    named = _explicit_name(question)
+    candidate = named
+    if candidate is None and (query := _topic_request(question)):
+        discovery: list[RecordCall] = []
         for ecosystem in ecosystems[:3]:
             provider, _, _, search, maximum, _ = _SOURCES[ecosystem]
             if not search:
                 continue
-            options = {"query": query}
+            topic_options: dict[str, JsonValue] = {"query": query}
+            if limit and maximum:
+                topic_options["limit"] = min(limit, maximum)
+            discovery.append(call(provider, search, **topic_options))
+        if discovery:
+            return _route(discovery, "Package discovery by topic", limit=limit)
+        if ecosystems == ["python"]:
+            return Route(unsupported="PyPI supports exact project lookup, not topic search.")
+    if candidate is None:
+        if not suggestion:
+            if ecosystems == ["python"]:
+                return Route(clarify="Which PyPI project name should I look up?")
+            if ecosystems:
+                labels = ", ".join(_SOURCES[eco][5].split()[0] for eco in ecosystems[:3])
+                return Route(clarify=f"Which package or topic should I look up on {labels}?")
+            return Route(clarify="Which package name should I look up?")
+        if not ecosystems:
+            return Route(
+                clarify="Which package ecosystem should I check for this package?"
+            )
+        normalized = _normalize(suggestion, ecosystems[0] if len(ecosystems) == 1 else "")
+        if normalized is None or len(ecosystems) != 1:
+            return Route(
+                clarify=(
+                    f"{suggestion!r} does not match a published "
+                    f"{_SOURCES[ecosystems[0]][5].split()[0]} package name."
+                )
+            )
+        candidate = normalized
+    if not ecosystems:
+        if candidate.startswith("@") and "/" in candidate:
+            ecosystems = ["node"]
+        elif ":" in candidate and re.search(r"\b(?:maven|java|artifact)\b", question, re.I):
+            ecosystems = ["java"]
+        else:
+            return Route(
+                clarify=(
+                    f"Which package ecosystem is {candidate!r} from: PyPI, npm, crates.io, "
+                    "RubyGems, Packagist, NuGet or Maven?"
+                )
+            )
+    vendor = _vendor_near(question, candidate) if "java" in ecosystems else None
+    calls: list[RecordCall] = []
+    subject: str | None = None
+    unique: bool | None = None
+    selection: Literal["coordinate", "brand"] | None = None
+    for ecosystem in ecosystems[:3]:
+        provider, get, option, search, maximum, _ = _SOURCES[ecosystem]
+        normalized = _normalize(candidate, ecosystem) if candidate else None
+        if normalized is None:
+            continue
+        options: dict[str, JsonValue] = {}
+        if get:
+            options[option] = normalized
+            calls.append(call(provider, get, **options))
+        elif search:
+            if ecosystem == "java" and ":" not in normalized:
+                query = f"a:{normalized}"
+                if vendor:
+                    token = re.sub(r"[^a-z0-9._-]", "", vendor.casefold())
+                    if token:
+                        query += f" AND g:*{token}*"
+                options["query"] = query
+            else:
+                options["query"] = normalized
             if limit and maximum:
                 options["limit"] = min(limit, maximum)
             calls.append(call(provider, search, **options))
-        if calls:
-            return _route(calls, "Package discovery by topic", limit=limit)
-        if ecosystems == ["python"]:
-            return Route(unsupported="PyPI supports exact project lookup, not topic search.")
-    if ecosystems == ["python"]:
-        return Route(clarify="Which PyPI project name should I look up?")
-    if ecosystems:
-        labels = ", ".join(_SOURCES[eco][5].split()[0] for eco in ecosystems[:3])
-        return Route(clarify=f"Which package or topic should I look up on {labels}?")
-    return Route(clarify="Which package name should I look up?")
+            subject, unique = normalized, True
+            if ecosystem == "dotnet":
+                selection = "brand"
+            elif ecosystem in ("java", "php"):
+                selection = "coordinate"
+    if not calls:
+        return Route(clarify=f"{candidate!r} is not a valid package name in this ecosystem.")
+    if len(ecosystems) == 1:
+        scope = _SOURCES[ecosystems[0]][5]
+    else:
+        scope = "Package metadata across named registries"
+    if selection is not None:
+        return PackageRoute(
+            calls=calls,
+            scope=scope,
+            subject=subject,
+            unique=bool(unique),
+            limit=limit,
+            selection=selection,
+            vendor=vendor,
+        )
+    return _route(calls, scope, subject=subject, unique=unique, limit=limit)
+
+
+def wants_package_suggestion(question: str) -> bool:
+    """True when this is an indirect package lookup with no named project.
+
+    The caller may generate one candidate name and pass it to ``interpret`` as
+    ``suggestion=``.  The candidate is never a fact: interpret validates it
+    against the ecosystem's name syntax and returns a clarification when it
+    does not fit.  Topic discovery and questions that already name a project
+    do not ask for a suggestion.
+    """
+    text = " ".join(question.split())
+    if not text or "://" in text:
+        return False
+    if _SECURITY.search(text) or _ACADEMIC.search(text):
+        return False
+    if _BOOKS.search(text) and not _ecosystems(text):
+        return False
+    if _ART.search(text) and not _ecosystems(text):
+        return False
+    if _JOBS.search(text) and not (_REGISTRY.search(text) or _PACKAGE_NOUN.search(text)):
+        return False
+    if not _package_context(text) or _explicit_name(text) or _topic_request(text):
+        return False
+    if not _ecosystems(text):
+        return False
+    return bool(_METADATA.search(text) or _INSTALL.search(text) or _SCOPED.search(text))
+
+
+def _maven_title(record_title: str) -> str:
+    parts = record_title.split(":")
+    return ":".join(parts[:2]) if len(parts) >= 2 else record_title
+
+
+async def collect(run: Run, route: Route) -> list[Row]:
+    """Select package rows for a :class:`PackageRoute` before generic lookup."""
+    if not isinstance(route, PackageRoute) or route.selection is None:
+        raise ValueError("collect requires a PackageRoute with a selection rule")
+    size = min(route.limit or run.request.limit or 10, run.request.limit or 200)
+    if len(route.calls) == 1:
+        groups = [await run.read(route.calls[0], size)]
+    else:
+        groups = await run.read_many(route.calls, size)
+    picks = [pick for group in groups for pick in group]
+    target = route.subject.casefold() if route.subject else None
+    if route.selection == "coordinate":
+        kept: dict[str, Pick] = {}
+        for pick in picks:
+            title = pick.record.title
+            parts = re.split(r"[:/]", title)
+            short = str(pick.record.facts.get("name") or parts[-1]).casefold()
+            if target and not (
+                target == title.casefold()
+                or target == short
+                or target.endswith(":" + short)
+                or target.endswith("/" + short)
+            ):
+                continue
+            if route.vendor:
+                raw_labels = pick.record.facts.get("labels")
+                labels = (
+                    [value.casefold() for value in raw_labels if isinstance(value, str)]
+                    if isinstance(raw_labels, list)
+                    else []
+                )
+                if labels and not any(
+                    route.vendor.casefold() in label for label in labels
+                ):
+                    continue
+            key = _maven_title(title).casefold() if ":" in title else title.casefold()
+            kept.setdefault(key, pick)
+        picks = list(kept.values())
+    elif route.selection == "brand" and target:
+        def summary(pick: Pick) -> str:
+            value = pick.record.facts.get("summary")
+            return value.casefold() if isinstance(value, str) else ""
+
+        def name(pick: Pick) -> str:
+            return pick.record.title.casefold()
+
+        exact = [pick for pick in picks if target in name(pick)]
+        branded = [
+            pick
+            for pick in picks
+            if target in summary(pick) and target not in name(pick)
+        ]
+        if branded and all(target not in summary(pick) for pick in exact):
+            shortest = min(len(name(pick)) for pick in branded)
+            picks = [pick for pick in branded if len(name(pick)) == shortest]
+        else:
+            picks = exact or picks
+    if not picks:
+        run.note("No publisher record matched the requested package.", incomplete=True)
+        return []
+    if len(picks) > 1:
+        run.note("Several package records remain; supply a registry identifier.", incomplete=True)
+    rows = [pick.row() for pick in picks]
+    if len(rows) > 1:
+        for row in rows:
+            for fact in row.fields.values():
+                fact.confidence = "candidate"
+    return rows
 
 
 # --------------------------------------------------------------------------- titles
@@ -790,7 +1126,7 @@ def _soccer_route(question: str) -> Route | None:
 # --------------------------------------------------------------------------- entry
 
 
-def interpret(question: str) -> Route | None:
+def interpret(question: str, *, suggestion: str | None = None) -> Route | None:
     text = " ".join(question.split())
     if not text or "://" in text:
         return None
@@ -814,7 +1150,7 @@ def interpret(question: str) -> Route | None:
     handlers = (
         _soccer_route,
         _sport_route,
-        _package_route,
+        lambda text: _package_route(text, suggestion),
         _film_route,
         _tv_route,
         _music_route,

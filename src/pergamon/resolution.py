@@ -12,7 +12,14 @@ Limitations (by design, not data quality):
 * Resolution is pairwise; there is no transitive closure.  ``A ~ B`` and
   ``B ~ C`` do not imply ``A ~ C`` when identifiers conflict.
 * The ``name`` field is treated as the legal name.  A recognized legal form is
-  compared exactly after authority-independent spelling normalization.  A name
+  compared exactly after authority-independent spelling normalization.  That
+  normalization covers accent folding, German umlaut-to-digraph transliteration
+  (only the digraph, never a dropped umlaut), the German and Dutch connectives
+  for ``&``, a leading English, French, or Dutch definite article, Saint
+  abbreviated as ``St.``, a written ordinal against its digit form, apostrophe
+  and detached single-letter boundaries, and legal forms written out or
+  abbreviated.  It never equates different letter sequences, different name
+  parts around a connective, or different legal forms.  A name
   without a recognized form is treated as an unasserted form: without a common
   identifier it can match only by exact normalized name plus full address; with
   a common identifier a one-sided form is allowed.  The resolver cannot
@@ -86,10 +93,64 @@ class Resolution(BaseModel):
 
 _APOSTROPHES = "'\u2018\u2019`\u00b4"
 
+# German transliteration of umlauts and sharp s.  A name written with the
+# diacritic and the same name written with its official digraph are the same
+# spelling; a name written with neither is a different spelling and is left
+# distinct.
+_UMLAUT_DIGRAPHS = str.maketrans(
+    {
+        "\u00e4": "ae",
+        "\u00f6": "oe",
+        "\u00fc": "ue",
+        "\u00df": "ss",
+        "\u00c4": "AE",
+        "\u00d6": "OE",
+        "\u00dc": "UE",
+    }
+)
 
-def _fold(text: str, *, ampersand_as_and: bool) -> str:
+# Conjunctions that join name parts in German and Dutch.  They are rendered
+# as the English connective so that "& Co.", "und Co.", and "en Co." agree.
+# Only sentence-level connectives are listed; a lone letter such as "u." is
+# not one, because it collides with initials and single-letter trade names.
+_NAME_CONJUNCTIONS = frozenset({"und", "en"})
+
+# Leading definite articles in English, French, and Dutch.  German articles
+# are deliberately absent: "die" is an ordinary English word that appears at
+# the start of real trade names (die cutting, die casting).
+_LEADING_ARTICLES = frozenset({"the", "de", "het", "le", "la", "les"})
+
+# A leading article is kept when it opens a fixed compound such as the Dutch
+# surname particle "De La ...", where dropping it would merge a different
+# family name.
+_ARTICLE_COMPOUNDS = frozenset(
+    {"de", "het", "le", "la", "les", "der", "den", "van", "von", "du", "des"}
+)
+
+# Written ordinals used in street-derived trade names, rendered as the digit
+# form so "First Street" and "1st Street" agree.
+_ORDINAL_WORDS: dict[str, str] = {
+    "first": "1st",
+    "second": "2nd",
+    "third": "3rd",
+    "fourth": "4th",
+    "fifth": "5th",
+    "sixth": "6th",
+    "seventh": "7th",
+    "eighth": "8th",
+    "ninth": "9th",
+    "tenth": "10th",
+    "eleventh": "11th",
+    "twelfth": "12th",
+    "twentieth": "20th",
+}
+
+
+def _fold(text: str, *, ampersand_as_and: bool, umlaut_as_digraph: bool = False) -> str:
     """Accent-fold, case-fold, and reduce punctuation to token separators."""
 
+    if umlaut_as_digraph:
+        text = text.translate(_UMLAUT_DIGRAPHS)
     folded = unicodedata.normalize("NFKD", text)
     folded = "".join(ch for ch in folded if not unicodedata.combining(ch))
     folded = re.sub(r"(?<=[^\W\d_])\.(?=[^\W\d_])", "", folded)
@@ -100,7 +161,10 @@ def _fold(text: str, *, ampersand_as_and: bool) -> str:
         folded = folded.replace(apostrophe, "")
     folded = re.sub(r"[^\w\s]", " ", folded, flags=re.UNICODE)
     folded = folded.replace("_", " ")
-    return " ".join(folded.split())
+    tokens = folded.split()
+    if ampersand_as_and:
+        tokens = ["and" if token in _NAME_CONJUNCTIONS else token for token in tokens]
+    return " ".join(tokens)
 
 
 # ---------------------------------------------------------------------------
@@ -135,6 +199,8 @@ _LEGAL_MULTI: tuple[tuple[tuple[str, ...], str], ...] = (
     (("pte", "ltd"), "pte_ltd"),
     (("sdn", "bhd"), "sdn_bhd"),
 )
+
+_LEGAL_MULTI_FIRST = frozenset(phrase[0] for phrase, _form in _LEGAL_MULTI)
 
 _LEGAL_SINGLE: dict[str, str] = {
     "inc": "inc",
@@ -214,8 +280,12 @@ _INITIAL_FORMS: tuple[tuple[tuple[str, ...], str], ...] = (
 
 @dataclass(frozen=True)
 class _Name:
-    core: str
+    cores: tuple[str, ...]
     forms: tuple[str, ...]
+
+    @property
+    def core(self) -> str:
+        return self.cores[0] if self.cores else ""
 
     @property
     def form(self) -> str | None:
@@ -266,15 +336,79 @@ def _compact_initials(tokens: list[str]) -> list[str]:
     return tokens
 
 
-def _parse_name(raw: str) -> _Name:
-    tokens = _fold(raw, ampersand_as_and=True).split()
-    if not tokens:
-        return _Name("", ())
-    if len(tokens) > 1 and tokens[0] == "the":
-        tokens = tokens[1:]
+def _join_single_letter_tokens(tokens: list[str]) -> list[str]:
+    """Rejoin a detached single-letter prefix such as "O Reilly"."""
+
+    joined: list[str] = []
+    index = 0
+    while index < len(tokens):
+        token = tokens[index]
+        following = tokens[index + 1] if index + 1 < len(tokens) else None
+        if (
+            len(token) == 1
+            and token.isalpha()
+            and following is not None
+            and following.isalpha()
+            and following not in _LEGAL_SINGLE
+            and following not in _NAME_CONJUNCTIONS
+            and following != "and"
+            and following not in _LEADING_ARTICLES
+        ):
+            joined.append(token + following)
+            index += 2
+            continue
+        joined.append(token)
+        index += 1
+    return joined
+
+
+def _is_saint_name_token(tokens: list[str], index: int) -> bool:
+    """True when "st" abbreviates Saint rather than Street inside a name."""
+
+    if index + 1 >= len(tokens):
+        return False
+    following = tokens[index + 1]
+    if not following.isalpha():
+        return False
+    if following in _LEGAL_SINGLE or following in _LEGAL_MULTI_FIRST:
+        return False
+    if following in _STREET_TYPES or following in _DIRECTIONS:
+        return False
+    if index > 0 and tokens[index - 1].isdigit():
+        return False
+    return True
+
+
+def _expand_saint_tokens(tokens: list[str]) -> list[str]:
+    return [
+        "saint" if token == "st" and _is_saint_name_token(tokens, index) else token
+        for index, token in enumerate(tokens)
+    ]
+
+
+def _canonical_ordinal_tokens(tokens: list[str]) -> list[str]:
+    return [_ORDINAL_WORDS.get(token, token) for token in tokens]
+
+
+def _name_tokens(raw: str, *, umlaut_as_digraph: bool) -> list[str]:
+    tokens = _fold(
+        raw, ampersand_as_and=True, umlaut_as_digraph=umlaut_as_digraph
+    ).split()
+    if len(tokens) > 1 and tokens[0] in _LEADING_ARTICLES:
+        if not (len(tokens) > 2 and tokens[1] in _ARTICLE_COMPOUNDS):
+            tokens = tokens[1:]
     tokens = _strip_alias(tokens)
     tokens = _compact_letter_runs(tokens)
+    tokens = _join_single_letter_tokens(tokens)
+    tokens = _expand_saint_tokens(tokens)
+    tokens = _canonical_ordinal_tokens(tokens)
     tokens = _compact_initials(tokens)
+    return tokens
+
+
+def _parse_name_tokens(tokens: list[str]) -> _Name:
+    if not tokens:
+        return _Name((), ())
 
     forms: list[str] = []
     while tokens:
@@ -293,13 +427,24 @@ def _parse_name(raw: str) -> _Name:
             tokens = tokens[:-1]
             continue
         break
-    return _Name(" ".join(tokens), tuple(forms))
+    core = " ".join(tokens)
+    return _Name((core,) if core else (), tuple(forms))
+
+
+def _parse_name(raw: str) -> _Name:
+    primary = _parse_name_tokens(_name_tokens(raw, umlaut_as_digraph=False))
+    variant = _parse_name_tokens(_name_tokens(raw, umlaut_as_digraph=True))
+    cores = tuple(
+        dict.fromkeys(core for core in (primary.core, variant.core) if core)
+    )
+    forms = tuple(dict.fromkeys((*primary.forms, *variant.forms)))
+    return _Name(cores, forms)
 
 
 def _name_relation(left: _Name, right: _Name) -> _NameRelation:
-    if not left.core or not right.core:
+    if not left.cores or not right.cores:
         return "unknown"
-    if left.core != right.core:
+    if not set(left.cores) & set(right.cores):
         if left.forms and right.forms:
             return "core_conflict"
         return "unknown"

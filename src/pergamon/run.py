@@ -61,6 +61,26 @@ class Run:
                 return [[] for _ in scheduled]
         if self.request.fresh or self.request.previous:
             scheduled = [c.model_copy(update={"cache_ttl_seconds": 0}) for c in scheduled]
+        # Question answers cite the precision the publisher supplied. The lower-level
+        # record API retains its normalized timestamps for existing integrations.
+        if any(
+            call.provider
+            in {
+                "artic",
+                "clevelandart",
+                "openlibrary",
+                "loc",
+                "internetarchive",
+                "crossref",
+                "datacite",
+                "pubmed",
+                "europepmc",
+                "doaj",
+                "hal",
+            }
+            for call in scheduled
+        ):
+            columns = (*columns, "date_display")
         request = RecordsRequest(calls=scheduled, limit=min(size, 20))
         response = await self.service.read(
             request, f"{self.request_id}:{len(self.report.sources)}", columns=columns

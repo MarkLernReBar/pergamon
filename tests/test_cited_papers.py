@@ -27,6 +27,8 @@ def test_doi_join_keeps_conflicting_dates_and_rejects_an_unrelated_result(settin
     doi = "10.5555/ab"
     other_doi = doi
 
+    openalex_date = "2001-06-12"
+
     def handler(request: httpx.Request):
         if request.url.host == "api.crossref.org":
             return httpx.Response(
@@ -48,7 +50,7 @@ def test_doi_join_keeps_conflicting_dates_and_rejects_an_unrelated_result(settin
                 "doi": "https://doi.org/" + other_doi,
                 "display_name": "A study",
                 "title": "A study",
-                "publication_date": "2001-06-12",
+                "publication_date": openalex_date,
             },
         )
 
@@ -77,6 +79,13 @@ def test_doi_join_keeps_conflicting_dates_and_rejects_an_unrelated_result(settin
         assert set(row["conflicts"]) == {"published_at"}
         assert {x["source"] for x in row["conflicts"]["published_at"]} == {0, 1}
         assert row["fields"]["issued"]["value"] == {"date-parts": [[2001, 5]]}
+        assert row["fields"]["published_at"]["value"] == "2001-05"
+        openalex_date = "2001-05-12"
+        compatible = submit()
+        assert not compatible["rows"][0]["conflicts"]
+        assert compatible["rows"][0]["fields"]["openalex_published_at"]["value"].startswith(
+            openalex_date
+        )
         other_doi = "10.5555/other"
         different = submit()
         assert different["sources"][1]["excluded"] == 1

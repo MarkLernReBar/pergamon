@@ -188,6 +188,13 @@ class Gateway:
                 "version": 5
                 if provider
                 in {
+                    "crossref",
+                    "artic",
+                    "clevelandart",
+                    "openlibrary",
+                    "internetarchive",
+                    "loc",
+                    "hal",
                     "fdic-banks",
                     "openmeteo",
                     "openbeautyfacts",

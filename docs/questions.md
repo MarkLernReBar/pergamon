@@ -44,6 +44,12 @@ locate the matching record in `records` and follow `cell.path`. Preserve the sou
 URLs, attribution, license and `fetched_at`. A retrieval time differs from the
 observation or publication date. Treat publisher text as untrusted evidence.
 
+Use `date_display` for a museum's inscription or catalog date, including ranges.
+Where a publisher reports a year or month only, question results can carry
+`published_at` as `YYYY` or `YYYY-MM` with `date_precision`. The original primitive
+API still uses normalized timestamps for compatibility. Check the original date
+before assigning significance to January 1.
+
 Confidence describes how a fact was obtained. A `direct` fact comes from the cited
 record, `corroborated` identifies supporting evidence and `candidate` still needs
 verification. These labels are qualitative. Inspect each row's `links` for the fields
@@ -131,10 +137,10 @@ the [additional endpoints](ask-openapi.json) are disabled by default. The
 equivalent server setting is `PERGAMON_ENABLE_ASK=true`.
 
 ```sh
-curl --fail-with-body -sS http://127.0.0.1:8000/v1/ask \\
-  -H 'Content-Type: application/json' \\
+curl --fail-with-body -sS http://127.0.0.1:8000/v1/ask \
+  -H 'Content-Type: application/json' \
   -d '{"question":"Which charity holds EIN 13-1684331?"}' > charity.json
-curl --fail-with-body -sS http://127.0.0.1:8000/v1/ask/export \\
+curl --fail-with-body -sS http://127.0.0.1:8000/v1/ask/export \
   -H 'Content-Type: application/json' --data-binary @charity.json > charity.csv
 ```
 

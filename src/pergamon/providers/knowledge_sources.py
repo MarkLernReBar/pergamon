@@ -655,7 +655,7 @@ def _hal_primitive(record: dict[str, JsonValue]) -> Publication:
         published_at=_datetime(record.get("year")),
         identifiers={"hal": source_id, **({"doi": doi} if doi else {})},
         labels=labels,
-        attributes={"language": record.get("language")},
+        attributes={"language": record.get("language"), "year": record.get("year")},
     )
 
 

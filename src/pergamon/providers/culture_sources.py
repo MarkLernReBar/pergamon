@@ -148,6 +148,8 @@ def _document(item: dict[str, JsonValue], *, provider: str) -> Document:
     attributes = {
         key: value for key, value in item.items() if key not in _ITEM_KEYS and value is not None
     }
+    if display := text_value(item.get("date")):
+        attributes["date_display"] = display
     return Document(
         id=primitive_id(provider, str(item["id"])),
         provider=provider,
@@ -263,6 +265,7 @@ class OpenLibraryAdapter(SourceAdapter):
                         key_: value_
                         for key_, value_ in (
                             ("first_publish_year", year),
+                            ("date_display", item["date"]),
                             ("edition_count", edition_count),
                         )
                         if value_ is not None
@@ -323,7 +326,10 @@ class OpenLibraryAdapter(SourceAdapter):
                     labels=subjects,
                     published_at=parse_datetime(item.get("date")),
                     identifiers={"openlibrary_work": work_id},
-                    attributes={"author_keys": cast(JsonValue, author_keys)},
+                    attributes={
+                        "author_keys": cast(JsonValue, author_keys),
+                        "date_display": item["date"],
+                    },
                 )
             ],
             cache_ttl_seconds=86_400,

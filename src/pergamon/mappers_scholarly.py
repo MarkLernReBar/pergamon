@@ -32,7 +32,9 @@ def _require_list(value: JsonValue | None, context: str) -> list[JsonValue]:
     return result
 
 
-def _date_parts(record: Mapping[str, JsonValue], *keys: str) -> datetime | None:
+def _date_parts(
+    record: Mapping[str, JsonValue], *keys: str
+) -> tuple[datetime | None, str | None]:
     for key in keys:
         container = as_dict(record.get(key))
         if container is None:
@@ -43,16 +45,20 @@ def _date_parts(record: Mapping[str, JsonValue], *keys: str) -> datetime | None:
         first = as_list(parts[0])
         if not first:
             continue
-        values = [part for part in first if isinstance(part, int)]
+        if any(type(part) is not int for part in first[:3]):
+            continue
+        values = [part for part in first[:3] if isinstance(part, int)]
         if values:
             year = values[0]
             month = values[1] if len(values) > 1 else 1
             day = values[2] if len(values) > 2 else 1
             try:
-                return datetime(year, month, day, tzinfo=UTC)
+                value = datetime(year, month, day, tzinfo=UTC)
             except ValueError:
-                return None
-    return None
+                return None, None
+            length = (4, 7, 10)[len(values) - 1]
+            return value, value.date().isoformat()[:length]
+    return None, None
 
 
 def _crossref_publication(provider: str, record: dict[str, JsonValue]) -> Publication:
@@ -88,6 +94,10 @@ def _crossref_publication(provider: str, record: dict[str, JsonValue]) -> Public
         first_issn = string_value(issn[0])
         if first_issn:
             identifiers["issn"] = first_issn
+    published_at, display = _date_parts(record, "published", "issued", "created")
+    attributes = dict(record)
+    if display:
+        attributes["date_display"] = display
     return Publication(
         id=primitive_id(provider, doi or record.get("URL") or title),
         provider=provider,
@@ -95,12 +105,12 @@ def _crossref_publication(provider: str, record: dict[str, JsonValue]) -> Public
         summary=strip_html(record.get("abstract")),
         url=string_value(record.get("URL")) or (f"https://doi.org/{doi}" if doi else None),
         identifiers=identifiers,
-        published_at=_date_parts(record, "published", "issued", "created"),
+        published_at=published_at,
         authors=authors,
         abstract=strip_html(record.get("abstract")),
         venue=venue,
         doi=doi,
-        attributes=dict(record),
+        attributes=attributes,
     )
 
 

@@ -419,7 +419,8 @@ _SOURCE_FACTS = {
     "contracts-finder": ("buyer", "deadline", "status", "region"),
     "ted": ("buyer", "buyer_country", "deadline", "publication_number"),
     "worldbank-procurement": ("project", "reference", "country", "deadline", "status"),
-    "clevelandart": ("technique", "license_status"),
+    "artic": ("medium", "place_of_origin", "department", "classification", "artwork_type"),
+    "clevelandart": ("technique", "license_status", "department", "object_type"),
     "loc": ("access_restricted",),
     "openalex": ("cited_by_count",),
     "noaa-coops": ("distance_km",),
@@ -499,6 +500,21 @@ def _compact(call: RecordCall, item: Primitive, columns: tuple[str, ...] = ()) -
         exclude_defaults=True,
         exclude={"attributes", "id", "kind", "provider", "title", "identifiers", "url"},
     )
+    if "date_display" in columns:
+        display = item.attributes.get("date_display")
+        if item.provider == "datacite":
+            display = item.attributes.get("publicationYear")
+        elif item.provider == "pubmed":
+            display = item.attributes.get("pubdate")
+        elif item.provider == "europepmc":
+            display = item.attributes.get("firstPublicationDate") or item.attributes.get("pubYear")
+        elif item.provider in {"doaj", "hal"}:
+            display = item.attributes.get("year")
+        if isinstance(display, (str, int)) and re.fullmatch(
+            r"[0-9]{4}(?:-(?:0[1-9]|1[0-2]))?", str(display)
+        ):
+            values["published_at"] = str(display)
+            values["date_precision"] = "year" if len(str(display)) == 4 else "month"
     facts = {
         k: clip(k, v)
         for k, v in values.items()

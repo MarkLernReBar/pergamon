@@ -371,6 +371,10 @@ def _combine(row: Row, pick: Pick, name: str, reason: str) -> None:
     for field in ("published_at", "venue"):
         if field in row.fields and field in other.fields:
             original, additional = row.fields[field], other.fields[field]
+            if field == "published_at":
+                shorter, longer = sorted((str(original.value), str(additional.value)), key=len)
+                if len(shorter) in {4, 7} and longer.startswith(shorter + "-"):
+                    continue
             if _words(str(original.value)) != _words(str(additional.value)):
                 row.conflicts.setdefault(field, [original]).append(additional)
 
@@ -404,12 +408,8 @@ async def _by_doi(run: Run, route: PaperRoute, doi: str) -> list[Row]:
             continue
         providers.add(name)
         _combine(row, pick, name, "Both records report the same canonical DOI.")
-    if primary.record.facts.get("publicationYear"):
-        run.note(
-            "The registry supplies a publication year only. Ignore the normalized month and day."
-        )
-    if primary.record.facts.get("issued") or primary.record.facts.get("published-print"):
-        run.note("Check date-parts. Missing month and day default to 1 in published_at.")
+    if precision := primary.record.facts.get("date_precision"):
+        run.note(f"The primary registry supplies publication dates to the {precision} only.")
     if not all(pages):
         run.note("Only indexes returning the requested DOI are represented.")
     if re.search(r"\b(?:work id|openalex)\b", run.request.question, re.I) and not any(

@@ -27,8 +27,37 @@ async def test_feed_hydrates_items_in_order(settings) -> None:
 
     items = result.data["items"]
     assert [item["id"] for item in items] == [3, 1]
+    assert result.source_urls == [
+        "https://hacker-news.firebaseio.com/v0/topstories.json",
+        "https://hacker-news.firebaseio.com/v0/item/3.json",
+        "https://hacker-news.firebaseio.com/v0/item/1.json",
+    ]
     assert result.page is not None
     assert result.page.total == 2
+
+
+async def test_removed_stories_do_not_supply_citations(settings) -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path.endswith("stories.json"):
+            return httpx.Response(200, json=[37, 38, 39])
+        if request.url.path.endswith("/37.json"):
+            return httpx.Response(404)
+        if request.url.path.endswith("/38.json"):
+            return httpx.Response(200, content=b"null")
+        return httpx.Response(200, json={"id": 39, "title": "Available"})
+
+    http = HttpGateway(settings, transport=httpx.MockTransport(handler), resolve_dns=False)
+    try:
+        result = await HackerNewsAdapter(http).execute(
+            "feed.list", FeedOptions(), request_id="test"
+        )
+    finally:
+        await http.close()
+    assert [item["id"] for item in result.data["items"]] == [39]
+    assert result.source_urls == [
+        "https://hacker-news.firebaseio.com/v0/topstories.json",
+        "https://hacker-news.firebaseio.com/v0/item/39.json",
+    ]
 
 
 async def test_search_uses_algolia_filters(settings) -> None:

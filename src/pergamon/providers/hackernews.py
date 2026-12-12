@@ -107,16 +107,17 @@ class HackerNewsAdapter(SourceAdapter):
         for value in ids:
             if isinstance(value, int) and not isinstance(value, bool):
                 item_ids.append(value)
-        items = await asyncio.gather(*(self._fetch_item(item_id) for item_id in item_ids))
+        fetched = await asyncio.gather(*(self._fetch_item(item_id) for item_id in item_ids))
+        items = [pair for pair in fetched if pair is not None]
         return AdapterResult(
-            data={"feed": options.feed, "items": [item for item in items if item is not None]},
-            source_urls=[feed_url],
+            data={"feed": options.feed, "items": [item for item, _ in items]},
+            source_urls=[feed_url, *(url for _, url in items)],
             upstream_status=status,
             page=Page(next_cursor=None, total=len(item_ids)),
             attribution="Hacker News / Y Combinator",
         )
 
-    async def _fetch_item(self, item_id: int) -> JsonValue | None:
+    async def _fetch_item(self, item_id: int) -> tuple[JsonValue, str] | None:
         result = await self._http.get(
             f"https://hacker-news.firebaseio.com/v0/item/{item_id}.json",
             allowed_hosts=HN_HOSTS,
@@ -124,7 +125,8 @@ class HackerNewsAdapter(SourceAdapter):
         if result.status_code == 404:
             return None
         ensure_success(result, provider=self.provider_id)
-        return result.json()
+        payload = result.json()
+        return None if payload is None else (payload, result.url)
 
     async def _get_item(self, options: ItemOptions) -> AdapterResult:
         payload, url, status = await self._get_json(

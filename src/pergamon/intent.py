@@ -23,6 +23,7 @@ from pergamon.intents import (
     locations,
     organizations,
     repositories,
+    snapshots,
     software_media,
     words,
 )
@@ -168,6 +169,8 @@ def interpret(question: str) -> Route | None:
     clean = " ".join(question.split())
     if restricted := boundary(clean):
         return restricted
+    if snapshot := snapshots.interpret(clean):
+        return snapshot
     wiki = re.fullmatch(
         r"(?:find|look up|search for|show|get)\s+(?:(?:a|the)\s+)?wikidata\s+"
         r"(?:entit(?:y|ies)|items?|records?)\s+(?:for|about|matching)\s+(.+?)[?.]?",

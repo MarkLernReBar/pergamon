@@ -19,7 +19,14 @@ from pergamon import (
 )
 from pergamon.contractors import contractors, followup_providers
 from pergamon.intent import decide
-from pergamon.intents import Route, entertainment, holdings, organizations, software_media
+from pergamon.intents import (
+    Route,
+    entertainment,
+    holdings,
+    organizations,
+    snapshots,
+    software_media,
+)
 from pergamon.intents.civic import CatalogRoute
 from pergamon.intents.contractors import LicenseCohort
 from pergamon.intents.environment import EnvironmentRoute
@@ -229,6 +236,10 @@ def _providers(route: Route, question: str) -> list[str]:
 async def ask(service: Research, request: AskRequest, request_id: str) -> Report:
     check_previous(request)
     plan, route = decide(service.registry, PlanRequest(task=request.question, candidates=3))
+    # Each hydrated story costs an extra publisher read. Match the preview to the window.
+    for item in plan.calls:
+        if item.provider == "hackernews" and item.capability == "feed.list" and request.limit:
+            item.options["limit"] = min(request.limit, int(str(item.options.get("limit", 20))))
     recipe = request.model_copy(update={"previous": None, "preview": False, "fresh": False})
     coverage = Coverage(
         scope=route.scope if route else "No automatic research",
@@ -251,6 +262,8 @@ async def ask(service: Research, request: AskRequest, request_id: str) -> Report
     run = Run(service, request, report, request_id)
     if isinstance(route, WordQuery):
         rows = await language.collect(run, route)
+    elif isinstance(route, snapshots.MarketSnapshot):
+        rows = await snapshots.collect(run, route)
     elif isinstance(route, CatalogRoute) and route.country:
         rows = await datasets.collect(run, route)
     elif isinstance(route, LicenseCohort):

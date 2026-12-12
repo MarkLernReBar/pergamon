@@ -14,7 +14,7 @@ Limitations (by design, not data quality):
 * The ``name`` field is treated as the legal name.  A recognized legal form is
   compared exactly after authority-independent spelling normalization.  That
   normalization covers accent folding, German umlaut-to-digraph transliteration
-  (only the digraph, never a dropped umlaut), the German and Dutch connectives
+  and common French, German and Dutch connectives
   for ``&``, a leading English, French, or Dutch definite article, Saint
   abbreviated as ``St.``, a written ordinal against its digit form, apostrophe
   and detached single-letter boundaries, and legal forms written out or
@@ -35,6 +35,7 @@ Limitations (by design, not data quality):
   Chicago account values are shape checked only.  No registry lookup is made.
   A shared identifier is treated as authoritative unless another shared
   authority conflicts or both records assert incompatible legal names/forms.
+  Conflicting domestic registration numbers with a failed checksum require review.
 * Addresses are establishment evidence, not legal identity.  A shared address
   does not match different legal names, and a matching identifier can survive
   different establishment addresses.  Jurisdiction matching recognizes common
@@ -198,11 +199,15 @@ _LEGAL_MULTI: tuple[tuple[tuple[str, ...], str], ...] = (
     (("pty", "ltd"), "pty_ltd"),
     (("pte", "ltd"), "pte_ltd"),
     (("sdn", "bhd"), "sdn_bhd"),
+    (("co", "op"), "cooperative"),
+    (("co", "operative"), "cooperative"),
 )
 
 _LEGAL_MULTI_FIRST = frozenset(phrase[0] for phrase, _form in _LEGAL_MULTI)
 
 _LEGAL_SINGLE: dict[str, str] = {
+    "cooperative": "cooperative",
+    "coop": "cooperative",
     "inc": "inc",
     "incorporated": "inc",
     "corp": "corp",
@@ -398,6 +403,9 @@ def _name_tokens(raw: str, *, umlaut_as_digraph: bool) -> list[str]:
         if not (len(tokens) > 2 and tokens[1] in _ARTICLE_COMPOUNDS):
             tokens = tokens[1:]
     tokens = _strip_alias(tokens)
+    if tokens and tokens[-1] in {"sarl", "sas", "sasu", "eurl"}:
+        tokens = ["and" if word == "et" else word for word in tokens]
+    tokens = ["brothers" if word == "bros" else word for word in tokens]
     tokens = _compact_letter_runs(tokens)
     tokens = _join_single_letter_tokens(tokens)
     tokens = _expand_saint_tokens(tokens)
@@ -1548,6 +1556,41 @@ def _unresolved(reason: str) -> Resolution:
     return Resolution(status="unresolved", reason=reason)
 
 
+def _domestic_conflicts(
+    left: EntityInput, right: EntityInput, countries: frozenset[str]
+) -> list[str]:
+    """Surface conflicting claims even when a checksum precludes authoritative comparison.
+
+    A domestic registration is relevant when the supplied jurisdiction identifies
+    that register or a record supplies a valid number under that authority. Invalid
+    values are never positive evidence, even when both records repeat them.
+    """
+    if not left.identifiers or not right.identifiers:
+        return []
+    flags = []
+    for authority, country, size in (("siren", "fr", 9), ("cnpj", "br", 14)):
+        claimed = [
+            {
+                digits
+                for name, value in entity.identifiers.items()
+                if name.strip().casefold() == authority
+                and (digits := _numeric(
+                    _strip_labels(value, (authority, "no", "number", "num")),
+                    exact=size, minimum=size, maximum=size,
+                ))
+                and set(digits) != {"0"}
+            }
+            for entity in (left, right)
+        ]
+        if not all(claimed) or claimed[0] == claimed[1]:
+            continue
+        values = claimed[0] | claimed[1]
+        valid = {_normalize_identifier(authority, v) for v in values}
+        if None in valid and (f"country:{country}" in countries or len(valid) > 1):
+            flags.append(authority)
+    return flags
+
+
 def compare(left: EntityInput, right: EntityInput) -> Resolution:
     """Compare two operator records using only explicit, reproducible evidence."""
 
@@ -1568,6 +1611,12 @@ def compare(left: EntityInput, right: EntityInput) -> Resolution:
     ]
     if conflicts:
         return _different("conflicting authoritative identifiers: " + ", ".join(conflicts))
+
+    countries = left_profile.jurisdiction.keys | right_profile.jurisdiction.keys
+    if flagged := _domestic_conflicts(left, right, countries):
+        return _unresolved(
+            "conflicting registration claims with a failed checksum: " + ", ".join(flagged)
+        )
 
     agreements = common
     relation = _name_relation(left_profile.name, right_profile.name)

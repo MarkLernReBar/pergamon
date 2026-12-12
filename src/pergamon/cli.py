@@ -12,6 +12,7 @@ import uvicorn
 from pydantic import JsonValue, ValidationError
 
 from pergamon.answer import ask
+from pergamon.brief import brief
 from pergamon.cache import build_cache
 from pergamon.config import Settings
 from pergamon.contracts import ErrorDetail, ExecuteRequest
@@ -90,10 +91,9 @@ def _parser() -> argparse.ArgumentParser:
         interface.add_argument("--format", choices=["json", "csv"], default="json")
     exporter = subparsers.add_parser(
         "export",
-        help="Export a saved JSON report offline as csv, next request or changes",
-        description="Replay a saved JSON Report without fetching: stable csv rows with cell "
-        "sources, the strict AskRequest for the next run, or only the cited rows a saved "
-        "refresh changed. Export never fetches, infers or executes data.",
+        help="Export saved rows, a brief, the next request or changes offline",
+        description="Replay a saved report offline. Export cited CSV rows, a brief, "
+        "the next request or the evidence changed by a saved refresh.",
         epilog="pergamon export report.json --format csv > rows.csv; "
         "pergamon export report.json --format recipe; "
         "pergamon export report.json --format changes. "
@@ -102,9 +102,12 @@ def _parser() -> argparse.ArgumentParser:
     exporter.add_argument("report", help="Saved JSON report file or - for stdin")
     exporter.add_argument(
         "--format",
-        choices=["csv", "recipe", "changes"],
+        choices=["csv", "recipe", "changes", "brief"],
         default="csv",
-        help="csv replays the saved rows; recipe plans the next run; changes compares a refresh",
+        help="Use brief for five cited rows at a time or recipe to plan the next run.",
+    )
+    exporter.add_argument(
+        "--page", type=int, help="One-based page of saved results for --format brief",
     )
     research = subparsers.add_parser("research", help="Search a subject across cited sources")
     research.add_argument("topic", choices=get_args(Topic))
@@ -200,6 +203,12 @@ def _read_report(source: str) -> Report:
 
 def _export(args: argparse.Namespace) -> int:
     report = _read_report(args.report)
+    if args.format == "brief":
+        evidence = brief(report, 1 if args.page is None else args.page)
+        print(evidence.model_dump_json(exclude_none=True))
+        return _EXPORT_EXITS[evidence.status]
+    if args.page is not None:
+        raise ExportRejected("invalid_page", "Use --page with --format brief.")
     if args.format == "csv":
         status = result_status(report, "a CSV replay")
         if not report.rows:

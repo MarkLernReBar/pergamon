@@ -19,6 +19,7 @@ ExportErrorCode = Literal[
     "not_a_result",
     "no_rows",
     "no_comparison",
+    "invalid_page",
 ]
 
 
@@ -89,9 +90,8 @@ def next_recipe(report: Report) -> ExportRecipe:
     return ExportRecipe(operation=operation, request=strict)
 
 
-def _cited_rows(report: Report, keys: set[str]) -> tuple[list[Row], list[SourceResult]]:
-    """Keep changed rows and only the sources they cite, renumbered to match."""
-    selected = [row for row in report.rows if row.key in keys]
+def cited_rows(report: Report, selected: list[Row]) -> tuple[list[Row], list[SourceResult]]:
+    """Keep selected rows and only the sources they cite, renumbered to match."""
     order: dict[int, int] = {}
     for row in selected:
         cells = [*row.fields.values(), *(c for group in row.conflicts.values() for c in group)]
@@ -162,7 +162,8 @@ def export_changes(report: Report) -> ExportChanges:
             "This report was a first run; export csv replays it.",
         )
     _check_changes(report, report.snapshot, report.changes)
-    rows, sources = _cited_rows(report, set(report.changes.added) | set(report.changes.changed))
+    keys = set(report.changes.added) | set(report.changes.changed)
+    rows, sources = cited_rows(report, [row for row in report.rows if row.key in keys])
     # Reuse the Report contract so every remapped citation is verified against its record.
     checked = Report(
         status="partial" if rows else "empty",

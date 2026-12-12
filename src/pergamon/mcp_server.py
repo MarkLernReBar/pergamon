@@ -5,12 +5,16 @@ import logging
 import uuid
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from typing import Literal
+from weakref import WeakKeyDictionary
 
 from mcp.server.fastmcp import FastMCP
+from mcp.server.session import ServerSession
 from mcp.types import ToolAnnotations
 from pydantic import JsonValue, ValidationError
 
 from pergamon.answer import ask as run_question
+from pergamon.brief import brief
 from pergamon.cache import CacheStore, build_cache
 from pergamon.catalog import Catalog, CatalogStatus
 from pergamon.config import Settings
@@ -22,13 +26,14 @@ from pergamon.contracts import (
     ExecuteRequest,
 )
 from pergamon.errors import PergamonError
+from pergamon.exports import next_recipe
 from pergamon.gateway import Gateway
 from pergamon.guides import get_skill, list_skills
 from pergamon.http import HttpGateway
 from pergamon.planning import PlanRequest, TaskPlan, prepare
 from pergamon.primitives import primitive_catalog
 from pergamon.providers.factory import build_adapters
-from pergamon.questions import AskRequest, Question, Snapshot
+from pergamon.questions import AskRequest, Question, Report, Snapshot
 from pergamon.registry import ProviderRegistry
 from pergamon.research import (
     GUIDANCE,
@@ -41,6 +46,7 @@ from pergamon.research import (
     ResearchRequest,
     Topic,
 )
+from pergamon.tables import csv_lines
 
 
 def build_mcp_server(
@@ -275,22 +281,62 @@ def build_mcp_server(
     service = Research(registry, gateway, settings.timeout_for)
 
     if settings.enable_ask:
+        held: WeakKeyDictionary[ServerSession, tuple[str, Report]] = WeakKeyDictionary()
+
+        def saved(token: str) -> Report:
+            entry = held.get(server.get_context().request_context.session)
+            if entry is None or entry[0] != token:
+                raise ValueError("Report unavailable. Read the latest brief in this session.")
+            return entry[1]
+
+        @server.resource("pergamon://reports/{token}/report.json", mime_type="application/json")
+        def report_json(token: str) -> str:
+            """Full evidence for this session's last completed brief."""
+            return saved(token).model_dump_json(exclude_none=True)
+
+        @server.resource("pergamon://reports/{token}/table.csv", mime_type="text/csv")
+        def report_csv(token: str) -> str:
+            """Export the same rows and citations without another upstream request."""
+            report = saved(token)
+            if not report.rows:
+                raise ValueError("This report has no rows.")
+            return "".join(csv_lines(report))
+
+        @server.resource("pergamon://reports/{token}/recipe.json", mime_type="application/json")
+        def report_recipe(token: str) -> str:
+            """Request to compare a future run with the held evidence."""
+            return next_recipe(saved(token)).model_dump_json(exclude_none=True)
+
+        @server.resource("pergamon://reports/{token}/pages/{page}", mime_type="application/json")
+        def report_page(token: str, page: int) -> str:
+            """Read another page of the same findings without a new search."""
+            return brief(saved(token), page, token=token).model_dump_json(exclude_none=True)
+
         @server.tool(
             name="ask", annotations=read,
             description=(
                 "Research a public question. Use preview for an offline plan. Read rows with "
                 "source-linked fields, coverage and gaps. Pass the same question, limits and "
-                "previous snapshot to refresh. Never infer a negative from an unknown."
+                "previous snapshot to refresh. Never infer a negative from an unknown. "
+                "Use view='brief' for five cited rows, coverage and MCP resource links to "
+                "more pages, JSON, CSV and a refresh recipe. Save those before the next "
+                "brief or disconnect. The default view returns the full report."
             ),
         )
         async def ask(
             question: Question, preview: bool = False, fresh: bool = False,
             limit: int | None = None, max_calls: int = 20, previous: Snapshot | None = None,
+            view: Literal["full", "brief"] = "full",
         ) -> dict[str, JsonValue]:
             try:
                 q = AskRequest(question=question, preview=preview, fresh=fresh, limit=limit,
                                max_calls=max_calls, previous=previous)
                 answer = await run_question(service, q, str(uuid.uuid4()))
+                if view == "brief" and answer.status in ("complete", "partial", "empty"):
+                    token = uuid.uuid4().hex
+                    page = brief(answer, token=token)
+                    held[server.get_context().request_context.session] = token, answer
+                    return page.model_dump(mode="json", exclude_none=True)
                 return answer.model_dump(mode="json", exclude_none=True)
             except PergamonError as exc:
                 return _error(exc)

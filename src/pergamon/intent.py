@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from collections.abc import Iterator
 
-from pergamon import papers
+from pergamon import operators, papers
 from pergamon.banks import BankQuery
 from pergamon.intents import (
     Route,
@@ -14,6 +14,7 @@ from pergamon.intents import (
     contractors,
     environment,
     finance,
+    holdings,
     jobs,
     legislation,
     locations,
@@ -122,6 +123,8 @@ def interpret(question: str) -> Route | None:
     clean = " ".join(question.split())
     if restricted := boundary(clean):
         return restricted
+    if operator := operators.interpret(clean):
+        return operator
     if cohort := contractors.interpret(clean):
         return cohort
     return next(_interpretations(clean), None)
@@ -138,6 +141,7 @@ def _interpretations(clean: str) -> Iterator[Route]:
         civic.interpret,
         environment.interpret,
         finance.interpret,
+        holdings.interpret,
         organizations.interpret,
         software_media.interpret,
         collections.interpret,
@@ -158,7 +162,9 @@ def _ground(registry: ProviderRegistry, text: str, route: Route) -> Route:
     if (
         not route.calls
         or route.kind == "contractors"
-        or isinstance(route, (BankQuery, papers.PaperRoute))
+        or isinstance(
+            route, (BankQuery, papers.PaperRoute, operators.OperatorRoute, holdings.HoldingsRoute)
+        )
     ):
         return route
     ranked = registry.rank_capabilities(text, limit=3)

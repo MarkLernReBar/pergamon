@@ -186,7 +186,15 @@ class Gateway:
         payload = json.dumps(
             {
                 "version": 5
-                if provider in {"fdic-banks", "worldbank", "treasury-fiscaldata", "frankfurter"}
+                if provider
+                in {
+                    "fdic-banks",
+                    "worldbank",
+                    "treasury-fiscaldata",
+                    "frankfurter",
+                    "wikidata",
+                    "datacite",
+                }
                 else 4,
                 "provider": provider,
                 "capability": capability,

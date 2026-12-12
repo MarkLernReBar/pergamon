@@ -1,7 +1,8 @@
 from __future__ import annotations
 
 import re
-from collections.abc import Mapping
+from collections.abc import Iterator, Mapping
+from datetime import UTC, datetime
 
 from pydantic import JsonValue
 
@@ -216,7 +217,11 @@ def _registry_ids(record: dict[str, JsonValue]) -> dict[str, str]:
     """Offer registry links only for unambiguous, non-deprecated identifiers."""
     claims = as_dict(record.get("claims")) or {}
     result = {}
-    for prop, key, pattern in (("P1278", "lei", r"[A-Z0-9]{20}"), ("P5531", "cik", r"[0-9]{1,10}")):
+    for prop, key, pattern in (
+        ("P1278", "lei", r"[A-Z0-9]{20}"),
+        ("P5531", "cik", r"[0-9]{1,10}"),
+        ("P1297", "ein", r"[0-9]{2}-?[0-9]{7}"),
+    ):
         candidates = set()
         for entry in as_list(claims.get(prop)) or []:
             if not isinstance(entry, dict) or entry.get("rank") == "deprecated":
@@ -224,10 +229,42 @@ def _registry_ids(record: dict[str, JsonValue]) -> dict[str, str]:
             snak = as_dict(entry.get("mainsnak")) or {}
             value = (as_dict(snak.get("datavalue")) or {}).get("value")
             if isinstance(value, str) and re.fullmatch(pattern, value):
+                if key == "ein":
+                    digits = value.replace("-", "")
+                    value = f"{digits[:2]}-{digits[2:]}"
                 candidates.add(value.zfill(10) if key == "cik" else value)
         if len(candidates) == 1:
             result[key] = candidates.pop()
     return result
+
+
+def _operators(record: dict[str, JsonValue]) -> Iterator[str]:
+    """Only whole-entity operator claims without an end date or a future start."""
+    claims = as_dict(record.get("claims")) or {}
+    today = datetime.now(UTC).date().isoformat()
+    for entry in as_list(claims.get("P137")) or []:
+        if not isinstance(entry, dict) or entry.get("rank") not in ("normal", "preferred"):
+            continue
+        qualifiers = as_dict(entry.get("qualifiers")) or {}
+        if qualifiers.keys() - {"P580"}:
+            continue
+        starts = as_list(qualifiers.get("P580")) or []
+        if starts:
+            first = as_dict(starts[0]) or {}
+            start = as_dict((as_dict(first.get("datavalue")) or {}).get("value")) or {}
+            raw = start.get("time")
+            if (
+                len(starts) > 1
+                or not isinstance(raw, str)
+                or not raw.startswith("+")
+                or raw[1:11] > today
+            ):
+                continue
+        snak = as_dict(entry.get("mainsnak")) or {}
+        data = as_dict(snak.get("datavalue")) or {}
+        item = (as_dict(data.get("value")) or {}).get("id")
+        if isinstance(item, str) and re.fullmatch(r"Q[1-9][0-9]*", item):
+            yield item
 
 
 def _wikidata_entity(provider: str, record: dict[str, JsonValue], language: str) -> Entity:
@@ -247,7 +284,7 @@ def _wikidata_entity(provider: str, record: dict[str, JsonValue], language: str)
         or string_value(record.get("description")),
         url=string_value(record.get("concepturi")) or f"https://www.wikidata.org/wiki/{entity_id}",
         identifiers={"wikidata": entity_id, **_registry_ids(record)},
-        attributes=dict(record),
+        attributes={**record, "operator_ids": list[JsonValue](dict.fromkeys(_operators(record)))},
     )
 
 

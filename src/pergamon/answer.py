@@ -5,10 +5,10 @@ from __future__ import annotations
 import re
 import unicodedata
 
-from pergamon import banks, papers, places
+from pergamon import banks, operators, papers, places
 from pergamon.contractors import contractors
 from pergamon.intent import decide
-from pergamon.intents import Route
+from pergamon.intents import Route, holdings, software_media
 from pergamon.intents.contractors import LicenseCohort
 from pergamon.intents.environment import EnvironmentRoute
 from pergamon.intents.legislation import ChamberFilter
@@ -183,6 +183,12 @@ async def ask(service: Research, request: AskRequest, request_id: str) -> Report
     run = Run(service, request, report, request_id)
     if isinstance(route, LicenseCohort):
         rows = await contractors(run, route)
+    elif isinstance(route, operators.OperatorRoute):
+        rows = await operators.collect(run, route)
+    elif isinstance(route, holdings.HoldingsRoute):
+        rows = await holdings.collect(run, route)
+    elif isinstance(route, software_media.PackageRoute) and route.selection:
+        rows = await software_media.collect(run, route)
     elif isinstance(route, papers.PaperRoute):
         rows = await papers.collect(run, route)
     elif isinstance(route, banks.BankQuery):

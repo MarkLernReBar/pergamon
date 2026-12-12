@@ -52,6 +52,8 @@
   });
 
   const FIELD_LABELS = Object.freeze({
+    government_contract: "Contract ID",
+    hiring: "Listed role",
     id: "ID",
     key: "Key",
     title: "Title",
@@ -456,16 +458,14 @@
   }
 
   function focusQuestion() {
-    if (
-      state.current &&
-      typeof state.current.question === "string" &&
-      !refs.question.value.trim()
-    ) {
+    if (state.current) {
       refs.question.value = state.current.question;
+      refs.limit.value = state.current.recipe.limit ?? "";
+      refs.maxCalls.value = state.current.recipe.max_calls ?? 20;
       updateQuestionCount();
       clearFieldError("question");
     }
-    scrollIntoView(refs.askSection, "center");
+    scrollIntoView(refs.askForm, "center");
     refs.question.focus({ preventScroll: true });
   }
 
@@ -504,6 +504,56 @@
    * Report shape and facts
    * ----------------------------------------------------------------------- */
 
+  function sameValue(a, b) {
+    if (a === b) return true;
+    if (Array.isArray(a)) {
+      return Array.isArray(b) && a.length === b.length && a.every((v, i) => sameValue(v, b[i]));
+    }
+    if (!isPlainObject(a) || !isPlainObject(b)) return false;
+    return Object.keys(a).length === Object.keys(b).length &&
+      Object.keys(a).every((k) => hasOwn(b, k) && sameValue(a[k], b[k]));
+  }
+
+  function cited(sources, fact) {
+    if (!asFact(fact) || fact.value == null || !hasOwn(CONFIDENCE_LABELS, fact.confidence)) return false;
+    const source = sources[fact.source];
+    const p = source?.provenance;
+    if (source?.status !== "ok" || !Array.isArray(p?.source_urls) || !p.source_urls.length ||
+        !(p.upstream_status >= 200 && p.upstream_status < 300) || !formatTimestamp(p.fetched_at) ||
+        !Array.isArray(source.records)) return false;
+    const records = source.records.filter((r) => r?.id === fact.record_id);
+    const path = fact.path;
+    return records.length > 0 && records.every((record) => {
+      if (["id", "kind", "title", "url", "identifiers"].includes(path)) {
+        return hasOwn(record, path) && sameValue(record[path], fact.value);
+      }
+      const dot = path.indexOf(".");
+      const group = path.slice(0, dot);
+      const field = path.slice(dot + 1);
+      return dot > 0 && field !== "" && ["facts", "identifiers"].includes(group) &&
+        isPlainObject(record[group]) && hasOwn(record[group], field) &&
+        sameValue(record[group][field], fact.value);
+    });
+  }
+
+  function verifiedRow(row, sources) {
+    if (typeof row.key !== "string" || !row.key || !isPlainObject(row.fields) ||
+        !Object.keys(row.fields).length || !isPlainObject(row.conflicts) ||
+        !isPlainObject(row.links) || !isPlainObject(row.gaps)) return false;
+    if (!Object.values(row.fields).every((cell) => cited(sources, cell))) return false;
+    if (!Object.values(row.conflicts).every((group) =>
+      Array.isArray(group) && group.every((cell) => cited(sources, cell)))) return false;
+    return Object.values(row.links).every((link) => {
+      if (!hasOwn(LINK_STATUS, link?.status) || !Array.isArray(link.fields) ||
+          !link.fields.every((key) => typeof key === "string" && hasOwn(row.fields, key))) return false;
+      const distinct = link.fields.map((key) => {
+        const fact = row.fields[key];
+        return JSON.stringify([fact.source, fact.record_id]);
+      });
+      return new Set(distinct).size > 1;
+    });
+  }
+
   function isReport(value) {
     if (!isPlainObject(value)) return false;
     if (typeof value.status !== "string") return false;
@@ -513,7 +563,12 @@
     if (!Array.isArray(value.sources) || value.sources.length > MAX_SOURCES) return false;
     if (!value.sources.every(isPlainObject)) return false;
     if (!isPlainObject(value.coverage)) return false;
-    if (!isPlainObject(value.recipe)) return false;
+    if (!isPlainObject(value.recipe) || value.recipe.question !== value.question) return false;
+    if (!hasOwn(STATUS_META, value.status) || !value.question.trim()) return false;
+    if (["complete", "partial"].includes(value.status) !== (value.rows.length > 0)) return false;
+    if (["preview", "unsupported", "clarify"].includes(value.status) && value.sources.length) return false;
+    if (new Set(value.rows.map((r) => r.key)).size !== value.rows.length) return false;
+    if (!value.rows.every((row) => verifiedRow(row, value.sources))) return false;
     if (value.calls !== undefined && (!Array.isArray(value.calls) || value.calls.length > MAX_SOURCES)) {
       return false;
     }
@@ -1164,7 +1219,7 @@
     }
     const rows = reportRows(report);
     const sources = reportSources(report);
-    const saved = state.currentSource === "saved";
+    const saved = ["saved", "file"].includes(state.currentSource);
 
     clear(refs.resultMeta);
     clear(refs.resultActions);
@@ -1196,7 +1251,19 @@
     if (saved) fragment.append(savedBanner());
     if (report.status === "preview") fragment.append(previewNotice());
 
-    if (typeof report.guidance === "string" && report.guidance.trim()) {
+    if (rows.length === 1) {
+      const row = rows[0];
+      const title = titleKeyFor(row);
+      const fact = title && asFact(row.fields[title]);
+      if (fact) {
+        const answer = make("div", "answer-lead");
+        const source = sources[fact.source];
+        append(answer, make("h2", null, rowTitle(row, 0)), confidenceBadge(fact.confidence),
+          make("span", null, source.call.provider + " · " + savedDateText(source.provenance.fetched_at)));
+        fragment.append(answer);
+      }
+    }
+    if (report.status !== "complete" && report.guidance.trim()) {
       fragment.append(make("p", "guidance", report.guidance.trim()));
     }
 
@@ -1205,7 +1272,7 @@
       if (failurePanel) fragment.append(failurePanel);
     }
 
-    fragment.append(renderCoverage(report, rows, sources));
+    if (sources.length || rows.length) fragment.append(renderCoverage(report, rows, sources));
 
     const changes = normalizedChanges(report.changes);
     if (changes) {
@@ -1240,6 +1307,11 @@
 
   function savedBanner() {
     const banner = make("div", "saved-banner");
+    if (state.currentSource === "file") {
+      append(banner, make("strong", null, "Opened from a file"), make("span", null,
+        "Citations match the records in this file. Refresh to check the publishers again."));
+      return banner;
+    }
     const savedAt = savedDateText(state.savedAt);
     append(
       banner,
@@ -1422,60 +1494,20 @@
 
     const panel = make("section", "coverage-panel");
     panel.setAttribute("aria-label", "Coverage and limits");
-    const figures = make("div", "coverage-figures");
-    appendFigure(figures, "Returned", String(rows.length));
-    appendFigure(figures, "Total in scope", total === null ? "Not reported" : String(total), true);
-    appendFigure(
-      figures,
-      "Coverage",
-      !runStatus
-        ? "Not run"
-        : status === "failed"
-          ? "Incomplete"
-          : exhaustive
-            ? "Complete"
-            : "Bounded",
-      true,
-    );
-    panel.append(figures);
-
-    let summary = "";
-    if (!runStatus) {
-      summary =
-        status === "preview"
-          ? "No sources were read. Preview shows the planned calls only."
-          : "No sources were read for this question.";
-    } else if (status === "failed") {
-      summary = "The request did not return usable evidence. Source failures are listed below.";
-    } else if (rows.length === 0) {
-      summary = "The sources were read and returned no matching rows.";
-    } else if (total !== null) {
-      if (rows.length < total) {
-        summary = `Showing ${rows.length} of ${total} records.`;
-        summary += exhaustive
-          ? " The report marks this set as complete for its scope."
-          : " This is a bounded window, not the full set.";
-      } else if (rows.length === total) {
-        summary = `Showing all ${rows.length} records in the reported scope.`;
-        summary += exhaustive
-          ? " The report marks this set as complete for its scope."
-          : " The report does not mark this set as exhaustive.";
-      } else {
-        summary = `Showing ${rows.length} records; the reported total in scope is ${total}.`;
-        summary += exhaustive
-          ? " The report marks this set as complete for its scope."
-          : " This is a bounded window, not the full set.";
-      }
-    } else {
-      summary = `${rows.length} ${plural(rows.length, "row", "rows")} returned. The total in scope was not reported.`;
-      if (exhaustive) summary += " The report marks this set as complete for its scope.";
+    if (!runStatus) return panel;
+    if (rows.length > 1 || total !== null) {
+      const figures = make("div", "coverage-figures");
+      appendFigure(figures, "Returned", String(rows.length));
+      appendFigure(figures, total === null ? "Source calls" : "Total in scope",
+        String(total ?? sources.length));
+      appendFigure(figures, "Record coverage", exhaustive ? "Full scope" : "Bounded", true);
+      panel.append(figures);
     }
-    panel.append(make("p", "coverage-summary", summary));
-
     if (typeof coverage.scope === "string" && coverage.scope.trim()) {
-      panel.append(make("p", "scope-line", `Scope: ${coverage.scope}`));
-    } else {
-      panel.append(make("p", "scope-line", "No coverage scope was reported."));
+      panel.append(make("p", "scope-line", coverage.scope));
+    }
+    if (total !== null && rows.length < total) {
+      panel.append(make("p", "coverage-summary", `Showing ${rows.length} of ${total} records in this window.`));
     }
 
     if (failures) {
@@ -1492,23 +1524,18 @@
       ? coverage.limitations.filter((item) => typeof item === "string" && item.trim())
       : [];
     if (limitations.length) {
-      const block = make("div", "limitations");
+      const block = make("details", "limitations");
+      block.open = limitations.length <= 3;
       const list = make("ul");
       for (const limitation of limitations) list.append(make("li", null, limitation));
-      append(block, make("h3", null, "Limitations"), list);
+      append(block, make("summary", null, `Limits of this search (${limitations.length})`), list);
       panel.append(block);
     }
 
     if (isPlainObject(coverage.investigations) && Object.keys(coverage.investigations).length) {
       const block = make("div", "investigations");
-      block.append(make("h3", null, "Research steps"));
-      block.append(
-        make(
-          "p",
-          "scope-line",
-          "Counts are reported by the server for each step over the returned cohort.",
-        ),
-      );
+      block.append(make("h3", null, "Evidence by research step"));
+      block.append(make("p", "scope-line", "These counts apply only to the returned records. Unconfirmed results remain unknown."));
       const list = make("div", "investigation-list");
       for (const [name, value] of Object.entries(coverage.investigations)) {
         if (!isPlainObject(value)) continue;
@@ -1850,7 +1877,7 @@
     return false;
   }
 
-  function chooseColumns(rows) {
+  function chooseColumns(rows, tracked) {
     const counts = new Map();
     for (const row of rows) {
       if (!isPlainObject(row.fields)) continue;
@@ -1877,7 +1904,7 @@
       })
       .map(([key]) => key);
 
-    const chosen = candidates.slice(0, 4);
+    const chosen = [...new Set([...tracked, ...candidates])].slice(0, 4);
     if (chosen.length < 3) {
       const lowerThreshold = Math.max(1, Math.ceil(rows.length * 0.2));
       for (const [key, count] of [...counts.entries()].sort((a, b) => b[1] - a[1])) {
@@ -1905,12 +1932,14 @@
       make(
         "p",
         null,
-        `${rows.length} ${plural(rows.length, "record", "records")}. The table shows a few important fields; open any row for every field, gap, conflict and identity decision.`,
+        "Open evidence for field citations, gaps, conflicting values and identity checks.",
       ),
     );
     section.append(head);
 
-    const columns = chooseColumns(rows);
+    const tracked = Object.keys(report.coverage.investigations || {}).filter((field) =>
+      rows.some((row) => hasOwn(row.fields, field) || hasOwn(row.gaps, field)));
+    const columns = chooseColumns(rows, tracked);
     const scroll = make("div", "table-scroll");
     scroll.tabIndex = 0;
     scroll.setAttribute("role", "region");
@@ -1956,7 +1985,7 @@
         const cell = make("td", `cell-value${columnIndex >= 2 ? " optional-col" : ""}`);
         cell.dataset.label = humanizeKey(column);
         if (!fact) {
-          cell.textContent = "—";
+          cell.textContent = tracked.includes(column) ? "Unknown" : "—";
           cell.classList.add("missing");
         } else {
           cell.textContent = compactValue(fact.value);
@@ -2025,6 +2054,46 @@
         "Open a record for every reported field, gap, conflict and identity decision.",
       ),
     );
+    if (rows.length > 1) {
+      const tools = make("div", "table-tools");
+      const search = make("input", "row-search");
+      search.type = "search";
+      search.placeholder = "Search these records";
+      search.setAttribute("aria-label", search.placeholder);
+      const count = make("p", "row-count");
+      count.setAttribute("role", "status");
+      const text = rows.map((row) => [row.key, ...Object.values(row.fields).map((f) =>
+        JSON.stringify(f.value))].join(" ").toLowerCase());
+      const tabs = new Map();
+      let selected = "";
+      function update() {
+        const query = search.value.trim().toLowerCase();
+        let shown = 0;
+        rows.forEach((row, i) => {
+          const found = text[i].includes(query) &&
+            (!selected || row.links[selected]?.status === "match");
+          tbody.children[i].hidden = cards.children[i].hidden = !found;
+          if (found) shown++;
+        });
+        tabs.forEach((tab, key) => tab.setAttribute("aria-pressed", String(key === selected)));
+        count.textContent = shown + " of " + rows.length + " shown · Exports include all rows";
+        scroll.hidden = evidenceHeading.hidden = !shown;
+      }
+      if (tracked.length) {
+        for (const key of ["", ...tracked]) {
+          const n = rows.filter((r) => r.links[key]?.status === "match").length;
+          const label = key ? (key === "government_contract" ? "Contract evidence" :
+            key === "hiring" ? "Hiring evidence" : humanizeKey(key)) + " · " + n : "All records";
+          const tab = actionButton(label, "tertiary", () => { selected = key; update(); });
+          tabs.set(key, tab);
+          tools.append(tab);
+        }
+      }
+      search.addEventListener("input", update);
+      append(tools, search, count);
+      section.append(tools);
+      update();
+    }
     section.append(scroll, evidenceHeading, cards);
     fragment.append(section);
 
@@ -2799,16 +2868,34 @@
     );
   }
 
+  async function importFile(file) {
+    if (!file) return;
+    let report;
+    try {
+      report = JSON.parse(await file.text());
+      if (!isReport(report)) throw new Error("Invalid report");
+    } catch {
+      setSavedMessage("This file is not a Pergamon report with consistent citations. Choose an original JSON export.", "error");
+      return;
+    }
+    if (!refs.savedDialog.open || state.busy || !confirmReplace()) return;
+    openReport({ report, id: null, savedAt: null }, "file");
+  }
+
   function openSaved(entry) {
     if (!validSavedEntry(entry)) {
       setSavedMessage("This saved investigation could not be read safely.", "error");
       return;
     }
     if (!confirmReplace()) return;
+    openReport(entry, "saved");
+  }
+
+  function openReport(entry, source) {
     state.current = entry.report;
-    state.currentSource = "saved";
+    state.currentSource = source;
     state.savedAt = entry.savedAt;
-    state.currentSaved = true;
+    state.currentSaved = source === "saved";
     state.savedId = entry.id;
     state.comparison = null;
     state.baselineReport = null;
@@ -3128,12 +3215,20 @@
         updateQuestionCount();
         clearFieldError("question");
         clearRequestError();
-        refs.formStatus.textContent = "Example added. Preview it or run the investigation.";
-        scrollIntoView(refs.askSection, "center");
+        refs.maxCalls.value = example.dataset.example === "chicago" ? "60" : "20";
+        refs.limit.value = "";
+        refs.formStatus.textContent = "Example added. Preview or run with up to " + refs.maxCalls.value + " source calls.";
+        scrollIntoView(refs.askForm, "center");
         refs.question.focus({ preventScroll: true });
       });
     }
 
+    const filePicker = document.getElementById("open-file");
+    document.getElementById("import").addEventListener("click", () => filePicker.click());
+    filePicker.addEventListener("change", () => {
+      void importFile(filePicker.files[0]);
+      filePicker.value = "";
+    });
     refs.savedOpen.addEventListener("click", openSavedDialog);
     refs.savedClose.addEventListener("click", closeSavedDialog);
     refs.savedDialog.addEventListener("click", (event) => {

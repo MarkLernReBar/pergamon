@@ -2602,3 +2602,58 @@ body.dialog-open {
 .saved-dialog:not([open]) {
   display: none;
 }
+
+.answer-lead, .table-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 16px 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.answer-lead {
+  padding: 16px 22px;
+  background: var(--cream);
+  border-left: 4px solid var(--orange);
+}
+
+.answer-lead h2 {
+  font: 500 clamp(23px, 3vw, 34px)/1.12 var(--serif);
+  margin-right: auto;
+  color: var(--navy);
+  overflow-wrap: anywhere;
+}
+
+.table-tools .button[aria-pressed=true] {
+  background: var(--navy);
+  color: var(--paper);
+}
+
+.row-search {
+  width: min(100%, 290px);
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  background: var(--white);
+  color: var(--ink);
+  border-radius: 4px;
+  font-size: 16px;
+}
+
+.row-count {
+  margin-left: auto;
+  font-size: 12px;
+}
+
+.limitations summary {
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+@media (max-width: 700px) {
+  .row-count { margin-left: 0; }
+  .row-search { width: 100%; }
+  .answer-lead h2 { width: 100%; }
+}

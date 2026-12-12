@@ -120,7 +120,7 @@
                       aria-describedby="limit-help limit-error"
                     />
                     <p class="help" id="limit-help">
-                      Leave blank for the server default: 10 for a lookup, 200 for a cohort.
+                      The default is 10 for a lookup and 200 for a cohort.
                     </p>
                     <p class="field-error" id="limit-error" hidden></p>
                   </div>
@@ -156,8 +156,7 @@
                 </button>
               </div>
               <p class="form-note" id="form-note">
-                Preview lists the calls without contacting any publisher. Running reads live
-                public records.
+                Preview lists the calls without contacting any publisher. Run reads public records and may reuse recent results.
               </p>
               <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
             </form>
@@ -246,7 +245,7 @@
 
           <aside class="aside-card" aria-labelledby="aside-title">
             <p class="aside-kicker">What a result contains</p>
-            <h2 id="aside-title">An evidence packet, not a black box.</h2>
+            <h2 id="aside-title">See where each answer came from.</h2>
             <ol class="aside-list">
               <li>
                 <span class="aside-number" aria-hidden="true">01</span>
@@ -312,6 +311,8 @@
           Compare is available when a report is open and both results used the same question
           and limits.
         </p>
+        <button class="button tertiary" type="button" id="import">Open JSON report</button>
+        <input id="open-file" type="file" accept=".json,application/json" hidden />
         <p class="dialog-message" id="saved-message" role="status" aria-live="polite" hidden></p>
         <ul class="saved-list" id="saved-list"></ul>
         <p class="saved-empty" id="saved-empty" hidden>

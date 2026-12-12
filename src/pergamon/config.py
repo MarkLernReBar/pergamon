@@ -16,7 +16,7 @@ class Settings(BaseSettings):
 
     env: Literal["development", "production"] = "development"
     log_level: str = "INFO"
-    user_agent: str = "Pergamon/0.3"
+    user_agent: str = "Pergamon/0.4"
     contact_email: str | None = None
 
     request_timeout_seconds: float = Field(default=20.0, gt=0, le=120)

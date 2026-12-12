@@ -7,6 +7,7 @@ import hashlib
 import io
 import json
 from collections.abc import Iterable
+from urllib.parse import urlsplit
 
 from pydantic import JsonValue
 
@@ -15,10 +16,29 @@ from pergamon.questions import AskRequest, Changes, Fact, Report, Row, Snapshot
 from pergamon.research import Record, SourceResult
 
 
+def _linkable(url: str | None) -> bool:
+    """Keep legacy links in the evidence record without making them table citations."""
+    if not url:
+        return False
+    try:
+        parsed = urlsplit(url)
+        return bool(
+            parsed.scheme == "https"
+            and parsed.hostname
+            and "." in parsed.hostname
+            and parsed.username is None
+            and parsed.password is None
+        )
+    except ValueError:
+        return False
+
+
 def record_row(index: int, record: Record) -> Row:
     fields: dict[str, Fact] = {}
     data = record.model_dump(mode="json", exclude_none=True)
     for key in ("id", "title", "url", "kind", "identifiers"):
+        if key == "url" and not _linkable(record.url):
+            continue
         if key in data and data[key] != {}:
             fields[key] = Fact(value=data[key], source=index, record_id=record.id, path=key)
     for name, value in record.facts.items():

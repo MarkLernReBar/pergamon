@@ -490,3 +490,41 @@ def test_build_adapters_registers_five_earth_providers(settings) -> None:
         "usgs-water",
     ]
     assert all(adapter.descriptor.license for adapter in adapters)
+
+
+async def test_usgs_removes_bbox_corners_and_sorts_before_limiting(settings) -> None:
+    # At this latitude the corner is inside the publisher's ten-kilometre
+    # bounding rectangle but roughly 12.7 km from the requested point.
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(
+            200,
+            json={
+                "features": [
+                    {
+                        "properties": {"id": "USGS-" + code, "monitoring_location_name": code},
+                        "geometry": {"type": "Point", "coordinates": point},
+                    }
+                    for code, point in [
+                        ("11111", [-104.895, 40.481]),
+                        ("22222", [-105, 40.46]),
+                        ("33333", [-105, 40.41]),
+                    ]
+                ]
+            },
+        )
+
+    http = _gateway(settings, handler)
+    try:
+        result = await call_adapter(
+            UsgsWaterAdapter(http),
+            "sites.nearby",
+            {"latitude": 40.4, "longitude": -105, "radius_km": 10, "limit": 2},
+        )
+    finally:
+        await http.close()
+    assert result.data["screened"] == 3
+    assert result.data["count"] == 2
+    assert [s["id"] for s in result.data["sites"]] == ["USGS-33333", "USGS-22222"]
+    assert [p.attributes["distance_km"] for p in result.primitives] == pytest.approx(
+        [1.112, 6.672], abs=0.001
+    )

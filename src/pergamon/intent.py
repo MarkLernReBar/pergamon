@@ -9,6 +9,7 @@ from pergamon import operators, packages, papers, registration
 from pergamon.banks import BankQuery
 from pergamon.intents import (
     Route,
+    call,
     civic,
     collections,
     contractors,
@@ -38,6 +39,8 @@ _PRIVATE = re.compile(
     r"member roster of .+ club|private (?:files?|notes?|sales)|employment status|"
     r"(?:eligib\w+ for |eligible to be )?re-?hir(?:e|ed|ing)|"
     r"credit (?:standing|history|assessment|worthiness)|"
+    r"(?:clean |personal )?driving records?|liability (?:policy|coverage)|"
+    r"(?:delivery|received?|signed for).{0,30}(?:registered|certified) (?:mail|letters?)|"
     r"(?:personal|current|actual|individual) (?:salary|wages|compensation) (?:of|for)|"
     r"(?:candidates?|applicants?|employees?).{0,50}(?:interviews?|degree|diploma|salary)|"
     r"(?:interviewing|interviewed|shortlisted) (?:for|at|by)|"
@@ -135,6 +138,19 @@ def interpret(question: str) -> Route | None:
     clean = " ".join(question.split())
     if restricted := boundary(clean):
         return restricted
+    wiki = re.fullmatch(
+        r"(?:find|look up|search for|show|get)\s+(?:(?:a|the)\s+)?wikidata\s+"
+        r"(?:entit(?:y|ies)|items?|records?)\s+(?:for|about|matching)\s+(.+?)[?.]?",
+        clean,
+        re.I,
+    )
+    if wiki:
+        subject = wiki[1].strip(" \"'“”")
+        if subject:
+            return Route(
+                calls=[call("wikidata", "entities.search", query=subject, limit=10)],
+                scope="Matching Wikidata catalog entries",
+            )
     if domestic := registration.interpret(clean):
         return domestic
     if operator := operators.interpret(clean):
@@ -150,18 +166,18 @@ def _interpretations(clean: str) -> Iterator[Route]:
     missing = None
     for handler in (
         papers.interpret,
+        packages.interpret,
+        entertainment.research_route,
         jobs.interpret,
         legislation.interpret,
         civic.interpret,
         environment.interpret,
-        packages.interpret,
-        entertainment.research_route,
         finance.interpret,
         holdings.interpret,
+        locations.interpret,
         organizations.interpret,
         software_media.interpret,
         collections.interpret,
-        locations.interpret,
     ):
         parsed = handler(clean)
         if parsed is not None:
@@ -187,13 +203,25 @@ def _ground(registry: ProviderRegistry, text: str, route: Route) -> Route:
                 registration.DomesticRegister,
                 holdings.HoldingsRoute,
                 packages.PackageClue,
+                entertainment.EntertainmentRoute,
             ),
         )
     ):
         return route
-    if isinstance(route, organizations.OrganizationRoute) and re.search(
-        r"\b(?:LEI|SIREN|ROR|EIN|legal entity identifier)\b", text, re.I
+    if isinstance(route, PlaceRoute) and re.search(
+        r"\b(?:coordinates?|latitude|longitude|postcode|postal code|zip|gazetteer|map record|"
+        r"station|bike[- ]?share|bike sharing|UIC)\b",
+        text,
+        re.I,
     ):
+        return route
+    if isinstance(route, organizations.OrganizationRoute) and re.search(
+        r"\b(?:LEI|SIREN|ROR|EIN|legal entity identifier|organi[sz]ation number|Brreg|NACE)\b",
+        text,
+        re.I,
+    ):
+        return route
+    if route.calls[0].provider == "wikidata" and re.search(r"\bwikidata\b", text, re.I):
         return route
     ranked = registry.rank_capabilities(text, limit=3)
     if any(
@@ -235,6 +263,7 @@ _RECORD_KEYS = {
     "country_code",
     "series_ids",
     "postal_code",
+    "postcode",
     "board_token",
     "base",
     "indicator",
@@ -274,10 +303,7 @@ def decide(registry: ProviderRegistry, request: PlanRequest) -> tuple[TaskPlan, 
         and not re.search(r"\b(?:all|currencies|rates)\b", request.task, re.I)
     ):
         route = Route(clarify="Which two currencies and reference date should I compare?")
-    if not isinstance(route, PlaceRoute) or not re.search(
-        r"\b(?:coordinates?|station|bike[- ]?share|bike sharing)\b", request.task, re.I
-    ):
-        route = _ground(registry, request.task, route)
+    route = _ground(registry, request.task, route)
     checked = [_check(registry, c) for c in route.calls]
     ready = [c for c, match in zip(route.calls, checked, strict=True) if match.status == "ready"]
     seen = {(c.provider, c.capability) for c in checked}

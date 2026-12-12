@@ -1938,6 +1938,76 @@ def _bikes(question: str) -> Route | None:
     )
 
 
+def _home_sales(question: str) -> Route | None:
+    if not re.search(
+        r"\b(?:houses?|homes?|flats?|properties|property|real estate)\b", question, re.I
+    ):
+        return None
+    if not re.search(r"\b(?:sales?|sold|sell|selling|paid|prices?)\b", question, re.I):
+        return None
+    postcode = _postal_code(question, "GB")
+    if not postcode:
+        return None
+    if re.search(
+        r"\b(?:median|average|estimated|valuation|current|last|since|20\d\d)\b", question, re.I
+    ):
+        return Route(unsupported="Only individual recorded sales are available by postcode.")
+    compact = postcode[0].replace(" ", "")
+    code = compact[:-3] + " " + compact[-3:]
+    return Route(
+        calls=[
+            call(
+                "uk-land-registry",
+                "house_prices.search",
+                postcode=code,
+                limit=_opt_limit(question, 25, 10),
+            )
+        ],
+        scope=f"Recorded sales for {code} in England and Wales, in GBP",
+        limit=_opt_limit(question, 25),
+    )
+
+
+def _water_sites(question: str) -> Route | None:
+    if not re.search(r"(?i)\b(?:USGS|water|stream|river|creek|well|watershed)\b", question):
+        return None
+    if not re.search(
+        r"(?i)\b(?:monitoring (?:sites?|locations?|stations?)|stream ?gauges?)\b", question
+    ):
+        return None
+    point = _pair(question)
+    match = re.search(
+        rf"\b(\d+(?:\.\d+)?|{'|'.join(_NUMBERS)})\s*"
+        r"(km|kilomet(?:er|re)s?|mi|miles?|m|met(?:er|re)s?)\b",
+        question,
+        re.I,
+    )
+    if not point or not match:
+        return Route(clarify="Which latitude, longitude and search radius should I use?")
+    quantity, units = [v.casefold() for v in match.groups()]
+    radius = float(_NUMBERS[quantity]) if quantity.isalpha() else float(quantity)
+    if units.startswith("mi"):
+        radius *= 1.609344
+    elif units.startswith("m"):
+        radius /= 1000
+    if not 0.5 <= radius <= 100:
+        return Route(clarify="Use a search radius from 0.5 to 100 kilometres.")
+    return Route(
+        calls=[
+            call(
+                "usgs-water",
+                "sites.nearby",
+                latitude=point[0],
+                longitude=point[1],
+                radius_km=radius,
+                limit=_opt_limit(question, 200, 20),
+            )
+        ],
+        scope=f"USGS stations within {radius:g} km in the retrieved window",
+        limit=_limit(question),
+    )
+
+
 def _place(question: str) -> Route | None:
     coordinates = bool(_COORD_CUE.search(question))
     if _OTHER.search(question) and not coordinates:
@@ -1951,7 +2021,7 @@ def _place(question: str) -> Route | None:
             parsed = _place_query(part)
             if parsed is not None:
                 break
-    if parsed is None:
+    if parsed is None and (coordinates or _MAP_CUE.search(question) or _POSTAL.search(question)):
         phrase = _asked_place(question)
         if phrase:
             parsed = _finish(phrase)
@@ -2016,6 +2086,8 @@ def interpret(question: str) -> Route | None:
         _vin,
         _recalls,
         _holidays,
+        _home_sales,
+        _water_sites,
         _weather,
         _city_postal,
         lambda value: _postal_route(value, kind="lookup"),

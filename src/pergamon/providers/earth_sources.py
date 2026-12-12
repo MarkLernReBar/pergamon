@@ -977,7 +977,7 @@ class UsgsWaterAdapter(SourceAdapter):
         bbox = [west, south, east, north]
         params: dict[str, str | int | float | bool | None] = {
             "bbox": ",".join(f"{value:.6f}" for value in bbox),
-            "limit": options.limit,
+            "limit": 200,
             "f": "json",
         }
         if options.site_type_code:
@@ -992,11 +992,31 @@ class UsgsWaterAdapter(SourceAdapter):
         features = as_list(body.get("features"))
         if features is None:
             raise UpstreamError("USGS response has no features array")
-        records = [record for record in map(_usgs_site, features) if record is not None][
-            : options.limit
-        ]
+        nearby: list[tuple[float, dict[str, JsonValue]]] = []
+        for record in map(_usgs_site, features):
+            if record is None:
+                continue
+            lat, lon = number_value(record["latitude"]), number_value(record["longitude"])
+            if lat is None or lon is None:
+                continue
+            distance = _haversine_km(options.latitude, options.longitude, lat, lon)
+            if distance <= options.radius_km:
+                record["distance_km"] = round(distance, 3)
+                nearby.append((distance, record))
+        nearby.sort(key=lambda pair: (pair[0], str(pair[1]["id"])))
+        records = [record for _, record in nearby[:options.limit]]
         return AdapterResult(
-            data={"bbox": bbox, "sites": records, "count": len(records)},
+            data={
+                "bbox": bbox,
+                "sites": records,
+                "count": len(records),
+                "radius_km": options.radius_km,
+                "screened": len(features),
+                "limitations": (
+                    "Distances are great-circle estimates. Only sites with coordinates on "
+                    "the first publisher page are considered, sorted by distance."
+                ),
+            },
             source_urls=[result.url],
             primitives=[
                 Place(

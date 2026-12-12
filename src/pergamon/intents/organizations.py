@@ -1470,8 +1470,13 @@ async def _detail(run: Run, route: OrganizationRoute, pick: Pick, target: str) -
         call(route.calls[0].provider, capability, **{option: _identifier(option, value)}),
         1,
     )
-    if found and _carries(found[0], target):
+    if not found:
+        run.note("Detail unavailable. Only the search result is cited.", incomplete=True)
+        return None
+    observed = found[0].record.identifiers.get(key, "")
+    if _identifier(option, observed) == _identifier(option, value) and _carries(found[0], target):
         return found[0]
+    run.note("The register detail disagrees with the selected name or number.", incomplete=True)
     return None
 
 

@@ -190,6 +190,9 @@ class Gateway:
                 in {
                     "fdic-banks",
                     "worldbank",
+                    "usgs-water",
+                    "gleif",
+                    "arxiv",
                     "treasury-fiscaldata",
                     "frankfurter",
                     "wikidata",

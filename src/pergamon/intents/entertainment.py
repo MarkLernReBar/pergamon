@@ -418,7 +418,7 @@ def _television(text: str, suggestion: str | None) -> EntertainmentRoute | None:
         return None
     if _TV_ELSEWHERE.search(text):
         return None
-    quoted = re.search(rf"[{_QUOTES}]([^{_QUOTES}\n]{{2,120}})[{_QUOTES}]", text)
+    quoted = re.search(rf"(?<!\w)[{_QUOTES}]([^\n]{{2,120}}?)[{_QUOTES}](?!\w)", text)
     if quoted:
         # The older rules already read an explicitly quoted title.
         return None
@@ -626,13 +626,13 @@ def _tv_described(text: str) -> bool:
         r"\b(?:television|tv|series|episode|season|sitcom|aired|network)\b", text, re.I
     ):
         return False
-    return re.search(rf"[{_QUOTES}]", text) is None
+    return re.search(rf"(?<!\w)[{_QUOTES}].+?[{_QUOTES}](?!\w)", text) is None
 
 
 def _music_described(text: str) -> bool:
     if not _MUSIC_DESCRIPTION.search(text) or _MUSIC_ELSEWHERE.search(text):
         return False
-    return re.search(rf"[{_QUOTES}]", text) is None
+    return re.search(rf"(?<!\w)[{_QUOTES}].+?[{_QUOTES}](?!\w)", text) is None
 
 
 def _described_route(text: str) -> EntertainmentRoute | None:

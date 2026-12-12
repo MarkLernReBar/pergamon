@@ -270,7 +270,11 @@ def _arxiv_publication(provider: str, record: dict[str, JsonValue]) -> Publicati
         provider=provider,
         title=title,
         summary=string_value(record.get("summary")),
-        url=arxiv_id,
+        url=(
+            arxiv_id.replace("http://arxiv.org/abs/", "https://arxiv.org/abs/", 1)
+            if arxiv_id and arxiv_id.startswith("http://arxiv.org/abs/")
+            else arxiv_id
+        ),
         identifiers=identifiers,
         labels=[
             value

@@ -400,6 +400,7 @@ _SOURCE_FACTS = {
     "loc": ("access_restricted",),
     "openalex": ("cited_by_count",),
     "noaa-coops": ("distance_km",),
+    "usgs-water": ("distance_km", "site_type_code"),
     **{
         p: ("status", "legal_form", "registration_date")
         for p in (

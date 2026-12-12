@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 import unicodedata
+from datetime import datetime
 from typing import Literal
 
 from pydantic import JsonValue
@@ -20,13 +21,72 @@ _SPACE = re.compile(r"\s+")
 # Function words only: anything here is grammar or a category noun, never a
 # subject, so a capitalised run made only of these cannot name a work or club.
 _STOP = frozenset(
-    "a an the and or of for in on at from with to by as is was are were be been "
+    "a an the and or of for in on at from with to by as is was are were be been do does did "
     "what which who whom whose when where how why this that these those it its "
     "season seasons matchday round final last closing club clubs team teams "
     "franchise league record records catalog catalogue entry number show series "
     "music artist band group".split()
 )
-_LEAGUE_WORDS = frozenset("baseball hockey soccer football bundesliga liga mlb nhl".split())
+_LEAGUE_WORDS = frozenset(
+    "baseball hockey soccer football bundesliga liga mlb nhl german germany deutsch".split()
+)
+# Clock labels are units, never a subject.
+_ZONES = frozenset("utc gmt cet cest bst est edt".split())
+
+_MONTHS: dict[str, int] = {
+    name: index
+    for index, name in enumerate(
+        (
+            "january",
+            "february",
+            "march",
+            "april",
+            "may",
+            "june",
+            "july",
+            "august",
+            "september",
+            "october",
+            "november",
+            "december",
+        ),
+        start=1,
+    )
+}
+_WEEKDAYS: dict[str, int] = {
+    name: index
+    for index, name in enumerate(
+        ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday")
+    )
+}
+_CALENDAR = frozenset(_MONTHS) | frozenset(_WEEKDAYS)
+
+# Words that name what the question asks for, or that describe any work of the
+# medium. They are useful for reading an answer frame but not for finding the
+# subject, so they never enter an encyclopedia query.
+_QUERY_FRAME = (
+    _STOP
+    | _CALENDAR
+    | _LEAGUE_WORDS
+    | frozenset(
+        """
+        genre genres tag tags style styles episode episodes guide identifier id numeric
+        name title release released album songs song track tracks attach attaches attached
+        label labels set discography formation formed founded founding retired retirement
+        disbanded kickoff timestamp opponent opponents fixture fixtures play played plays
+        performs performed performance star starred starring turn turned turns announce
+        announced carry carried carries describe describes described represent represents
+        represented given assign assigned filed file files list lists listed compete
+        competed competing compile compiled division feed
+        follows followed following about centers centres revolves revolve focuses focused
+        examines depicts features based chronicles tells
+        give gives giving them they their it us we you
+        first second third fourth fifth sixth seventh eighth ninth tenth
+        over under during between within after before whose while also only just
+        several former current currently home away who which what
+        """.split()
+    )
+)
 
 
 def _normal(value: str) -> str:
@@ -85,9 +145,15 @@ _TV_DESCRIBES = re.compile(
     r"|\b(?:show|series|sitcom)\s+(?:is\s+about|centers?\s+on|revolves?\s+around)\b",
     re.I,
 )
+# Only the interrogative frames belong to other domains. Words such as "seasons"
+# or "aired" are ordinary background in a context-rich description.
 _TV_ELSEWHERE = re.compile(
-    r"\b(?:how\s+many|episodes?|seasons?|cast|starring|who\s+plays|"
-    r"which\s+network|what\s+network|aired|airs|premiere[sd]?)\b",
+    r"\bhow\s+many\s+(?:episodes?|seasons?|series)\b"
+    r"|\bwho\s+(?:plays?|played|stars?|voices?)\b"
+    r"|\b(?:which|what)\s+network\b"
+    r"|\bwhen\s+(?:did|does|was|were)\b[^.!?]{0,48}\b(?:air|airs|aired|premiere[sd]?)\b"
+    r"|\bcast\s+(?:list|member|members|of)\b"
+    r"|\b(?:episode|season)\s+list\b|\blist\s+of\s+(?:episodes|seasons)\b",
     re.I,
 )
 
@@ -104,12 +170,14 @@ _MUSIC_NOUN = re.compile(
 )
 _MUSIC_DESCRIPTION = re.compile(
     r"\b(?:quartet|trio|duo|band|group|singer|songwriter|musician|dj)\b"
-    r"[^.!?]{0,60}\b(?:behind|recorded|released|sang|sings|performed|formed)\b",
+    r"[^.!?]{0,60}\b(?:behind|recorded|released|sang|sings|performed|formed|founded)\b",
     re.I,
 )
 _MUSIC_ELSEWHERE = re.compile(
-    r"\b(?:who\s+(?:sings|sang|performs|recorded)|album|discography|line-?up|"
-    r"members?|how\s+many|track|single|mixtape|soundtrack)\b",
+    r"\bhow\s+many\s+(?:albums?|songs?|tracks?|members?)\b"
+    r"|\bwho\s+(?:sings?|sang|performs?)\b"
+    r"|\bmembers?\s+of\s+the\s+band\b|\bline-?up\b|\btrack\s?list\b"
+    r"|\blist\s+(?:the\s+)?(?:members|albums|songs)\b",
     re.I,
 )
 _ARTIST_FRAME = re.compile(
@@ -117,6 +185,16 @@ _ARTIST_FRAME = re.compile(
     r"(?P<name>[A-Z][\w'’&.-]*(?:\s+(?:[A-Z][\w'’&.-]*|of|the|and|&))*)"
     r"(?=[,.;:!?]|\s+(?:and|who|which|that|is|was|has|had|with)\b|$)"
 )
+
+# A description of a work, not a request for a count, a cast or a schedule.
+_DESCRIBES = re.compile(
+    r"\b(?:follows?|followed|about|cent(?:ers?|res?)|revolv(?:es?|ing)|focus(?:es|ed)?|"
+    r"chronicl(?:es?|ing)|look(?:s|ed|ing)?\s+at|examines?|depicts?|starring|features?|tells?)\b"
+    r"|\bset\s+in\b",
+    re.I,
+)
+_TV_NOUN = re.compile(r"\b(?:series|show|sitcom|episodes?|seasons?|television|tv)\b", re.I)
+_FILM_WORK = re.compile(r"\b(?:film|movie|feature|documentary)\b", re.I)
 
 _FINAL_ROUND = re.compile(r"\b(?:final|last|closing)\s+(?:match\s?day|round|fixtures?)\b", re.I)
 _BUNDESLIGA = re.compile(r"\bbundesliga\b", re.I)
@@ -126,6 +204,11 @@ _AMERICAN_FOOTBALL = re.compile(r"\b(?:nfl|super\s+bowl|american\s+football)\b",
 # A season of a German league is a double round-robin, so its final round is
 # 2 x (clubs - 1): 34 for the two 18-club Bundesligas, 38 for the 20-club 3. Liga.
 _ROUNDS: dict[str, int] = {"bl1": 34, "bl2": 34, "bl3": 38}
+_MATCHDAY = re.compile(
+    r"\b(?:match\s?day|spieltag)\s*(?:number\s*)?(\d{1,2})\b"
+    r"|\b(\d{1,2})(?:st|nd|rd|th)?\s+(?:match\s?day|spieltag)\b",
+    re.I,
+)
 
 _MLB = re.compile(r"\b(?:mlb|major\s+league\s+baseball)\b", re.I)
 _NHL = re.compile(r"\b(?:nhl|national\s+hockey\s+league)\b", re.I)
@@ -134,6 +217,22 @@ _TEAM_FRAME = re.compile(
     r"(?P<name>[A-Z][\w'’&.-]*(?:\s+(?:[A-Z0-9][\w'’&.-]*|\d{1,2}))*)"
     r"(?=[,.;:!?]|\s+(?:compete|play|plays|carry|carries|assign|assigned|"
     r"list|listed|record|records|host|hosted|which|who|and|that)\b|$)"
+)
+# What a league directory is being asked for. Without one of these a directory
+# request ("list the teams") is not an identification.
+_TEAM_FEED = re.compile(
+    r"\b(?:team\s+(?:id|identifier|number|feed)|numeric\s+(?:team\s+)?(?:id|identifier)|"
+    r"franchise|common\s+name|abbreviation|relocat\w+)\b",
+    re.I,
+)
+# A division exists outside sport too, so only a feed or identifier cue lets the
+# club name alone choose the league.
+_TEAM_ATTR = re.compile(_TEAM_FEED.pattern + r"|\bdivision\b", re.I)
+_RELOCATION = re.compile(
+    r"\b(?:relocat\w*|moved|moves|moving|transferred?|shifted)\s+(?:the\s+\w+\s+)?"
+    r"(?:from\s+)?(?P<origin>[A-Z][\w'’.-]*(?:\s+[A-Z][\w'’.-]*){0,2})\s+"
+    r"(?:to|into)\s+(?P<destination>[A-Z][\w'’.-]*(?:\s+[A-Z][\w'’.-]*){0,2})",
+    re.I,
 )
 _HOME_PARK = re.compile(
     r"\b(?:calls?|called|named)\s+"
@@ -157,39 +256,130 @@ _SIDE_AWAY = re.compile(
     r"\b(?:away\s+from\s+home|away\s+fixture|on\s+the\s+road|visited|visiting)\b", re.I
 )
 
+_YEAR = re.compile(r"\b((?:1[89]|20)\d{2})(?:\s*[-/]\s*(?:\d{2}|\d{4}))?\b")
+_DAY_MONTH = re.compile(r"\b(\d{1,2})(?:st|nd|rd|th)?\s+([A-Za-z]+)\.?,?\s+((?:1[89]|20)\d{2})\b")
+_MONTH_DAY = re.compile(r"\b([A-Za-z]+)\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+((?:1[89]|20)\d{2})\b")
+_ISO_DATE = re.compile(r"\b((?:1[89]|20)\d{2})-(\d{2})-(\d{2})\b")
+_CLOCK = re.compile(r"\b(\d{1,2}):(\d{2})\s*(UTC|GMT|Z|CET|CEST|BST|EST|EDT)\b", re.I)
+_OFFSETS = {"utc": 0, "gmt": 0, "z": 0, "cet": 1, "cest": 2, "bst": 1, "est": -5, "edt": -4}
+
+
+def _clauses(text: str) -> list[str]:
+    """Split at sentence ends, keeping abbreviations such as ``St.`` inside a clause."""
+    parts: list[str] = []
+    start = 0
+    for match in re.finditer(r"[A-Za-z]{3,}[.!?]\s+", text):
+        parts.append(text[start : match.end()])
+        start = match.end()
+    parts.append(text[start:])
+    return parts
+
 
 def _proper_names(text: str) -> list[str]:
     found: list[str] = []
+    for clause in _clauses(text):
+        _named_run(clause, found)
+    return found
+
+
+def _named_run(text: str, found: list[str]) -> None:
     for match in _PROPER_RUN.finditer(text):
         name = match.group(0).strip(" ,;:.")
         tokens = _normal(name).split()
         if not tokens or all(token in _STOP for token in tokens):
             continue
-        if any(token in _LEAGUE_WORDS for token in tokens):
+        if any(token in _LEAGUE_WORDS or token in _CALENDAR or token in _ZONES for token in tokens):
             continue
-        if len(tokens) == 1 and len(tokens[0]) < 2:
+        if len(tokens) == 1 and len(tokens[0]) < 3:
             continue
         found.append(name)
-    return found
 
 
 def _framed_name(pattern: re.Pattern[str], text: str, group: str = "name") -> str | None:
-    match = pattern.search(text)
-    if not match:
+    match = next(
+        (found for clause in _clauses(text) if (found := pattern.search(clause))), None
+    )
+    if match is None:
         return None
     name = match.group(group).strip(" ,;:.")
     tokens = _normal(name).split()
     if not tokens or all(token in _STOP for token in tokens):
         return None
+    if any(token in _CALENDAR for token in tokens):
+        return None
     return name
 
 
-def _season(text: str) -> int | None:
-    match = re.search(r"\b(20\d{2})(?:\s*[-/]\s*\d{2,4})?\b", text)
+def _query_terms(text: str) -> list[str]:
+    """Content words worth sending to an encyclopedia search.
+
+    Grammar words, the medium's own vocabulary and the answer-frame nouns are
+    dropped: they recur in every article and distinguish none. Derived forms and
+    bare numbers go too; they say when or how, not which subject.
+    """
+    terms: list[str] = []
+    for word in _normal(text).split():
+        if len(word) < 3 or word.isdigit() or word in _QUERY_FRAME:
+            continue
+        if re.fullmatch(r"\d{3,4}s", word):
+            continue
+        if word.endswith(("ed", "ing", "ment")):
+            continue
+        if word not in terms:
+            terms.append(word)
+    return terms
+
+
+def _season(text: str, *, low: int = 1876) -> int | None:
+    match = _YEAR.search(text)
     if not match:
         return None
     year = int(match.group(1))
-    return year if 2002 <= year <= 2100 else None
+    return year if low <= year <= 2100 else None
+
+
+def _iso_date(text: str) -> str | None:
+    if iso := _ISO_DATE.search(text):
+        return _stamp(f"{iso.group(1)}-{iso.group(2)}-{iso.group(3)}")
+    for pattern, day_first in ((_DAY_MONTH, True), (_MONTH_DAY, False)):
+        match = pattern.search(text)
+        if not match:
+            continue
+        raw_month = match.group(2) if day_first else match.group(1)
+        month = _MONTHS.get(_normal(raw_month))
+        if month is None:
+            continue
+        day = int(match.group(1) if day_first else match.group(2))
+        return _stamp(f"{match.group(3)}-{month:02d}-{day:02d}")
+    return None
+
+
+def _stamp(value: str) -> str | None:
+    """An ISO date that names a real calendar day, otherwise nothing."""
+    try:
+        return datetime.fromisoformat(value).date().isoformat()
+    except ValueError:
+        return None
+
+
+def _weekday(text: str) -> int | None:
+    for name, index in _WEEKDAYS.items():
+        if re.search(rf"\b{name}\b", text, re.I):
+            return index
+    return None
+
+
+def _kickoff(text: str) -> str | None:
+    """A stated kickoff reduced to UTC minutes after midnight."""
+    match = _CLOCK.search(text)
+    if not match:
+        return None
+    hour, minute = int(match.group(1)), int(match.group(2))
+    if not (0 <= hour <= 23 and 0 <= minute <= 59):
+        return None
+    offset = _OFFSETS[match.group(3).lower()]
+    minutes = (hour * 60 + minute - offset * 60) % 1440
+    return f"{minutes // 60:02d}:{minutes % 60:02d}"
 
 
 # --------------------------------------------------------------------------- routes
@@ -200,18 +390,23 @@ class EntertainmentRoute(Route):
 
     ``target`` is the club/work/artist the question or the caller's proposal
     identifies. ``venue`` and ``city`` are identifier clues taken from the
-    question itself. ``season``/``matchday``/``side`` place a fixture. None of
-    these is evidence: each is checked against publisher records by
-    :func:`collect`.
+    question itself. ``season``/``matchday``/``side`` place a fixture; ``date``,
+    ``weekday`` and ``kickoff`` narrow it, and ``origin`` records the city a club
+    moved from. None of these is evidence: each is checked against publisher
+    records by :func:`collect`.
     """
 
-    medium: Literal["television", "music", "mlb", "nhl", "bundesliga"]
+    medium: Literal["television", "music", "mlb", "nhl", "bundesliga", "team"]
     target: str | None = None
     venue: str | None = None
     city: str | None = None
+    origin: str | None = None
     season: int | None = None
     matchday: int | None = None
     side: Literal["home", "away"] | None = None
+    date: str | None = None
+    weekday: int | None = None
+    kickoff: str | None = None
     decade: int | None = None
 
 
@@ -273,9 +468,15 @@ def _music(text: str, suggestion: str | None) -> EntertainmentRoute | None:
     )
 
 
+def _matchday(text: str, league: str) -> int | None:
+    match = _MATCHDAY.search(text)
+    if match:
+        value = int(match.group(1) or match.group(2))
+        return value if 1 <= value <= _ROUNDS[league] else None
+    return _ROUNDS[league] if _FINAL_ROUND.search(text) else None
+
+
 def _bundesliga(text: str) -> EntertainmentRoute | None:
-    if not (_FINAL_ROUND.search(text) or _LIGA3.search(text)):
-        return None
     if _AMERICAN_FOOTBALL.search(text):
         return None
     if _LIGA2.search(text):
@@ -286,24 +487,41 @@ def _bundesliga(text: str) -> EntertainmentRoute | None:
         league = "bl3"
     else:
         return None
-    if not _FINAL_ROUND.search(text):
+    matchday = _matchday(text, league)
+    if matchday is None:
         return None
-    season = _season(text)
+    date = _iso_date(text)
+    span = _YEAR.search(text)
+    if span and re.search(r"\b(?:1[89]|20)\d{2}\s*[-/]", text):
+        season = _season(text, low=2002)
+    elif date is not None:
+        # A European league season straddles the new year: July starts the next one.
+        season = int(date[:4]) - (1 if int(date[5:7]) < 7 else 0)
+    else:
+        season = _season(text, low=2002)
+    if season is None:
+        return None
+    weekday = _weekday(text)
+    kickoff = _kickoff(text)
     clubs = _proper_names(text)
-    if season is None or not clubs:
+    if not (clubs or date or weekday or kickoff):
         return None
-    side: Literal["home", "away"] | None = None
     if _SIDE_AWAY.search(text):
-        side = "away"
+        side: Literal["home", "away"] | None = "away"
     elif _SIDE_HOME.search(text):
         side = "home"
-    matchday = _ROUNDS[league]
+    else:
+        side = None
+    target = clubs[0] if clubs else None
     return EntertainmentRoute(
         medium="bundesliga",
-        target=clubs[0],
+        target=target,
         season=season,
         matchday=matchday,
         side=side,
+        date=date,
+        weekday=weekday,
+        kickoff=kickoff,
         calls=[
             call(
                 "openliga",
@@ -314,35 +532,73 @@ def _bundesliga(text: str) -> EntertainmentRoute | None:
             )
         ],
         scope=f"Fixtures for matchday {matchday} of the {season} {league} season",
-        subject=clubs[0],
+        subject=target,
     )
 
 
-def _team(text: str, medium: Literal["mlb", "nhl"]) -> EntertainmentRoute | None:
-    cue = _MLB if medium == "mlb" else _NHL
-    if not cue.search(text) or _PLAYERS.search(text):
+def _team(text: str) -> EntertainmentRoute | None:
+    if _PLAYERS.search(text):
         return None
+    leagues = [medium for pattern, medium in ((_MLB, "mlb"), (_NHL, "nhl")) if pattern.search(text)]
     target = _framed_name(_TEAM_FRAME, text)
-    venue = _framed_name(_HOME_PARK, text, "venue") if medium == "mlb" else None
+    venue = _framed_name(_HOME_PARK, text, "venue")
     city = _framed_name(_CITY, text, "city")
+    moved = next(
+        (found for clause in _clauses(text) if (found := _RELOCATION.search(clause))), None
+    )
+    if moved is not None:
+        origin = _clean(moved.group("origin"))
+        destination = _clean(moved.group("destination"))
+        if origin and destination and not (leagues and "nhl" not in leagues):
+            return EntertainmentRoute(
+                medium="nhl",
+                origin=origin,
+                city=destination,
+                season=_season(text),
+                calls=[
+                    call("nhl", "teams.search", query=destination[:80]),
+                    call("nhl", "teams.search", query=origin[:80]),
+                ],
+                scope="NHL team directory",
+                subject=destination,
+            )
+    wants_attribute = _TEAM_ATTR.search(text) is not None
+    if target is None and venue is None and city is None and leagues and wants_attribute:
+        names = _proper_names(text)
+        target = names[-1] if names else None
     if target is None and venue is None and city is None:
         # A directory or league-wide request stays with the older rules.
         return None
-    options: dict[str, JsonValue] = {}
-    query = target or city
-    if query:
-        options["query"] = query[:80]
-    season = _season(text) if medium == "mlb" else None
-    if season is not None:
-        options["season"] = season
+    if not leagues:
+        # The question asks for a feed field but never names a league: the club
+        # name itself decides which directory carries it.
+        if not (_TEAM_FEED.search(text) and target is not None):
+            return None
+        leagues = ["mlb", "nhl"]
+    season = _season(text) if "mlb" in leagues else None
+    calls = []
+    for league in leagues:
+        options: dict[str, JsonValue] = {}
+        # A park name never appears in a team name, so it is a selector, not a query.
+        query = target or city
+        if query:
+            options["query"] = query[:80]
+        if league == "mlb" and season is not None:
+            options["season"] = season
+        calls.append(call("mlb-stats" if league == "mlb" else "nhl", "teams.search", **options))
+    scope = "MLB and NHL team directories"
+    if leagues == ["mlb"]:
+        scope = "MLB team directory"
+    elif leagues == ["nhl"]:
+        scope = "NHL team directory"
     return EntertainmentRoute(
-        medium=medium,
+        medium=leagues[0] if len(leagues) == 1 else "team",
         target=target,
         venue=venue,
         city=city,
         season=season,
-        calls=[call(f"{medium}-stats" if medium == "mlb" else "nhl", "teams.search", **options)],
-        scope="MLB team directory" if medium == "mlb" else "NHL team directory",
+        calls=calls,
+        scope=scope,
         subject=target or venue or city,
         unique=True,
     )
@@ -357,17 +613,56 @@ def interpret(question: str, *, suggestion: str | None = None) -> Route | None:
         _television(text, suggestion)
         or _music(text, suggestion)
         or _bundesliga(text)
-        or _team(text, "mlb")
-        or _team(text, "nhl")
+        or _team(text)
     )
+
+
+def _tv_described(text: str) -> bool:
+    if not (_TV_NOUN.search(text) and _DESCRIBES.search(text)):
+        return False
+    if _TV_ELSEWHERE.search(text):
+        return False
+    if _FILM_WORK.search(text) and not re.search(
+        r"\b(?:television|tv|series|episode|season|sitcom|aired|network)\b", text, re.I
+    ):
+        return False
+    return re.search(rf"[{_QUOTES}]", text) is None
+
+
+def _music_described(text: str) -> bool:
+    if not _MUSIC_DESCRIPTION.search(text) or _MUSIC_ELSEWHERE.search(text):
+        return False
+    return re.search(rf"[{_QUOTES}]", text) is None
+
+
+def _described_route(text: str) -> EntertainmentRoute | None:
+    """A description with no title: the encyclopedia supplies the candidate name."""
+    terms = _query_terms(text)
+    if len(terms) < 2:
+        return None
+    query = " ".join(terms)[:290]
+    if _tv_described(text):
+        return EntertainmentRoute(
+            medium="television",
+            calls=[call("wikipedia", "pages.search", query=query, limit=8)],
+            scope="Series described in the encyclopedia, checked against TV catalog summaries",
+        )
+    if _music_described(text):
+        return EntertainmentRoute(
+            medium="music",
+            calls=[call("wikipedia", "pages.search", query=query, limit=8)],
+            scope="Artist described in the encyclopedia, checked against music catalog records",
+        )
+    return None
 
 
 def research_route(question: str) -> Route | None:
     """Use an identifiable song or a plot as the first hop when no title was supplied."""
     route = interpret(question)
-    if not isinstance(route, EntertainmentRoute) or not route.clarify:
+    if isinstance(route, EntertainmentRoute) and not route.clarify:
         return route
-    if route.medium == "music":
+    text = _SPACE.sub(" ", question).strip()
+    if isinstance(route, EntertainmentRoute) and route.medium == "music":
         song = re.search(r"""(?<!\w)["'‘“]([^"'’”]{2,120})['"’”](?!\w)""", question)
         if song and _MUSIC_DESCRIPTION.search(question):
             era = re.search(r"\b((?:19|20)\d0)['’]?s\b", question)
@@ -378,30 +673,8 @@ def research_route(question: str) -> Route | None:
                 calls=[call("itunes", "media.search", query=song[1], media="music", limit=10)],
                 scope="Song credits checked against the artist catalog",
             )
-    if route.medium == "television":
-        subject = re.search(
-            r"\b(sitcom|series|show) (?:follows|is about|centers? on|revolves? around) "
-            r"(?:an? |the )?([^,?!.]+)",
-            question,
-            re.I,
-        )
-        if not subject:
-            return route
-        description = subject[2]
-        if named := re.search(r"([\w-]+) named ([A-Z][\w-]*)", description):
-            terms = [named[1], named[2], subject[1]]
-        else:
-            topic = re.split(r"\b(?:of|in|at|who|that|where)\b", description)[0].strip()
-            terms = [subject[1], topic]
-            if setting := re.search(r"\b([\w-]+) (?:in|near) ([A-Z][\w-]*)", description):
-                terms.extend((setting[1], setting[2]))
-        if len(" ".join(terms).split()) < 3:
-            return route
-        return EntertainmentRoute(
-            medium="television",
-            calls=[call("wikipedia", "pages.search", query=" ".join(terms), limit=8)],
-            scope="Series described in the encyclopedia, checked against TV catalog summaries",
-        )
+    if described := _described_route(text):
+        return described
     return route
 
 
@@ -422,10 +695,11 @@ def wants_suggestion(question: str) -> bool:
 
 # --------------------------------------------------------------------------- collection
 
-_TV_COLUMNS = ("id", "network", "premiered", "status")
-_MUSIC_COLUMNS = ("mbid", "artist_type", "country", "disambiguation")
+_TV_COLUMNS = ("id", "network", "premiered", "status", "genres", "language")
+_MUSIC_COLUMNS = ("mbid", "artist_type", "country", "disambiguation", "tags")
 _MLB_COLUMNS = ("id", "league", "division", "venue", "location", "team_name", "season")
 _NHL_COLUMNS = ("id", "franchise_id", "common_name", "abbreviation")
+_TEAM_COLUMNS = (*_MLB_COLUMNS, *_NHL_COLUMNS)
 _MATCH_COLUMNS = (
     "match_id",
     "home_team",
@@ -436,6 +710,27 @@ _MATCH_COLUMNS = (
     "city",
 )
 _DIRECTORY_SIZE = 40
+
+# A page that describes one series or one act, rather than a season, an album or a list.
+_TV_PAGE_EXCLUDE = re.compile(
+    r"\b(?:list\s+of|lists\s+of|discography)\b"
+    r"|\((?:[^)]*\b(?:season|episode|album|song|film|book|novel|character)\b[^)]*)\)",
+    re.I,
+)
+_SERIES_MARK = re.compile(
+    r"\b(?:tv|television)\b[^.!?]{0,48}\b(?:series|sitcom|serial|miniseries)\b", re.I
+)
+_ACT_NOUN = re.compile(
+    r"\b(?:band|group|duo|trio|quartet|quintet|sextet|duet|singer|songwriter|musicians?|"
+    r"artists?|dj|producers?|composers?|orchestra|choir|ensemble|collective)\b",
+    re.I,
+)
+_WORK_NOUN = re.compile(
+    r"\b(?:album|song|single|film|series|episode|season|book|novel|list|discography|"
+    r"compilation|soundtrack|mixtape)\b",
+    re.I,
+)
+_MIN_PAGE_SCORE = 3
 
 
 def _best(scored: list[tuple[int, Pick]]) -> list[Pick]:
@@ -476,6 +771,50 @@ def _rows(run: Run, picks: list[Pick], description: str) -> list[Row]:
             for fact in row.fields.values():
                 fact.confidence = "candidate"
     return rows
+
+
+def _summary(pick: Pick) -> str:
+    return str(pick.record.facts.get("summary") or "")
+
+
+def _first_sentence(text: str) -> str:
+    return re.split(r"(?<=[.!?])\s", text.strip(), maxsplit=1)[0]
+
+
+def _series_page(page: Pick) -> bool:
+    title = page.record.title
+    if _TV_PAGE_EXCLUDE.search(title):
+        return False
+    if re.search(r"\b(?:tv|television)\b", title, re.I):
+        return True
+    return bool(_SERIES_MARK.search(_first_sentence(_summary(page))))
+
+
+def _act_page(page: Pick) -> bool:
+    title = page.record.title
+    if _TV_PAGE_EXCLUDE.search(title) or _WORK_NOUN.search(title):
+        return False
+    sentence = _first_sentence(_summary(page))
+    act = _ACT_NOUN.search(sentence)
+    if act is None:
+        return False
+    work = _WORK_NOUN.search(sentence)
+    # "Rumours is the eleventh studio album by ... band" is a work, not the act.
+    return work is None or act.start() < work.start()
+
+
+def _page_score(question: str, page: Pick) -> int:
+    """How the encyclopedia's own description answers the clues in the question."""
+    offered = set(_normal(page.record.title + " " + _summary(page)).split())
+    score = 0
+    for name in _proper_names(question):
+        tokens = [token for token in _normal(name).split() if token not in _QUERY_FRAME]
+        if tokens and all(token in offered for token in tokens):
+            score += 2
+    for year in _YEAR.findall(question):
+        if year in offered:
+            score += 2
+    return score + sum(1 for term in _query_terms(question) if term in offered)
 
 
 def _context_score(text: str, pick: Pick) -> int:
@@ -549,35 +888,62 @@ def _clues(question: str, summary: str) -> set[str]:
     return clues.intersection(_normal(summary).split())
 
 
-async def _described_show(run: Run, route: EntertainmentRoute) -> list[Row]:
-    candidates: list[tuple[int, Pick]] = []
-    for page in await run.read(route.calls[0], 8):
-        if not re.search(r"\((?:[^()]+ )?(?:TV|television) series\)$", page.record.title, re.I):
-            continue
-        score = len(_clues(run.request.question, str(page.record.facts.get("summary", ""))))
-        candidates.append((score, page))
-    best = _best(candidates)
-    if len(best) != 1:
-        _missing(run, "a unique series description")
+def _same_title(title: str, pick: Pick) -> bool:
+    return _normal(pick.record.title) == _normal(title)
+
+
+async def _described_entity(run: Run, route: EntertainmentRoute) -> list[Row]:
+    """Read the encyclopedia description, then the catalog record for the same name."""
+    pages = await run.read(route.calls[0], 8)
+    gate = _series_page if route.medium == "television" else _act_page
+    scored = [
+        (_page_score(run.request.question, page), page) for page in pages if gate(page)
+    ]
+    scored = [(score, page) for score, page in scored if score >= _MIN_PAGE_SCORE]
+    selected = _best(scored)
+    what = "series" if route.medium == "television" else "artist"
+    if len(selected) != 1:
+        _missing(run, f"a unique {what} description")
         return []
-    page = best[0]
+    page = selected[0]
     title = page.record.title.rsplit(" (", 1)[0]
     if not 1 <= len(title) <= 120:
         return []
-    shows = await run.read(
-        call("tvmaze", "shows.search", query=title, limit=10), 10, columns=_TV_COLUMNS
-    )
-    relevant = [
-        p
-        for p in shows
-        if _normal(p.record.title) == _normal(title)
-        and len(_clues(run.request.question, str(p.record.facts.get("summary", "")))) >= 2
-    ]
-    rows = _rows(run, relevant, "the same title and plot clues in both catalogs")
+    if route.medium == "television":
+        shows = await run.read(
+            call("tvmaze", "shows.search", query=title, limit=10), 10, columns=_TV_COLUMNS
+        )
+        relevant = [
+            pick
+            for pick in shows
+            if _same_title(title, pick)
+            and len(_clues(run.request.question, _summary(pick))) >= 2
+        ]
+        rows = _rows(run, relevant, "the same title and plot clues in both catalogs")
+        if rows:
+            run.note("The entry matches the title and plot clues in two catalog summaries.")
+    else:
+        artists = await run.read(
+            call("musicbrainz", "artists.search", query=title, limit=10),
+            10,
+            columns=_MUSIC_COLUMNS,
+        )
+        relevant = [
+            pick
+            for pick in artists
+            if _same_title(title, pick) and _context_score(run.request.question, pick) >= 2
+        ]
+        if len(relevant) > 1:
+            context = {p.record.id: _context_score(run.request.question, p) for p in relevant}
+            best = max(context.values())
+            narrower = [pick for pick in relevant if context[pick.record.id] == best]
+            if len(narrower) == 1:
+                relevant = narrower
+        rows = _rows(run, relevant, "the same name and description in both catalogs")
+        if rows:
+            run.note("The entry matches the artist name and description in two catalog records.")
     for row in rows:
         row.fields.update({"reference_" + k: cell for k, cell in page.row().fields.items()})
-    if rows:
-        run.note("The entry matches the title and plot clues in two catalog summaries.")
     return rows
 
 
@@ -638,31 +1004,41 @@ def _club_value(pick: Pick, *names: str) -> str:
     return ""
 
 
-def _club_rows(run: Run, picks: list[Pick], route: EntertainmentRoute) -> list[Row]:
+def _club_scores(picks: list[Pick], route: EntertainmentRoute) -> list[tuple[int, Pick]]:
     scored: list[tuple[int, Pick]] = []
-    description = f"club {route.target or route.venue or route.city!r}"
     for pick in picks:
         facts = pick.record.facts
         title = pick.record.title
         if route.venue:
             score = _name_score(route.venue, _club_value(pick, "venue"))
-            description = f"home park {route.venue!r}"
         elif route.city:
             named = " ".join(
                 filter(None, (title, _club_value(pick, "location"), _club_value(pick, "name")))
             )
             score = 3 if _fits(route.city, named) else 0
-            description = f"city {route.city!r}"
         elif route.target:
             score = _name_score(
                 route.target,
                 " ".join(filter(None, (title, str(facts.get("name") or "")))),
             )
-            description = f"club {route.target!r}"
         else:
-            score, description = 0, "the requested club"
+            score = 0
         scored.append((score, pick))
-    return _rows(run, _best(scored), description)
+    return scored
+
+
+def _club_description(route: EntertainmentRoute) -> str:
+    if route.venue:
+        return f"home park {route.venue!r}"
+    if route.city:
+        return f"city {route.city!r}"
+    if route.target:
+        return f"club {route.target!r}"
+    return "the requested club"
+
+
+def _club_rows(run: Run, picks: list[Pick], route: EntertainmentRoute) -> list[Row]:
+    return _rows(run, _best(_club_scores(picks, route)), _club_description(route))
 
 
 async def _mlb_rows(run: Run, route: EntertainmentRoute) -> list[Row]:
@@ -673,6 +1049,48 @@ async def _mlb_rows(run: Run, route: EntertainmentRoute) -> list[Row]:
 async def _nhl_rows(run: Run, route: EntertainmentRoute) -> list[Row]:
     picks = await run.read(route.calls[0], _DIRECTORY_SIZE, columns=_NHL_COLUMNS)
     return _club_rows(run, picks, route)
+
+
+async def _team_rows(run: Run, route: EntertainmentRoute) -> list[Row]:
+    """One question, both league directories: whichever publisher carries the club."""
+    groups = await run.read_many(route.calls, _DIRECTORY_SIZE, columns=_TEAM_COLUMNS)
+    scored = [entry for group in groups for entry in _club_scores(group, route)]
+    rows = _rows(run, _best(scored), _club_description(route))
+    if rows:
+        run.note("The club name, not the question wording, chose the league directory.")
+    return rows
+
+
+async def _relocation_rows(run: Run, route: EntertainmentRoute) -> list[Row]:
+    """A club identified by the city it moved from and the city it moved to."""
+    assert route.origin is not None and route.city is not None
+    if len(route.calls) < 2:
+        return await _nhl_rows(run, route)
+    groups = await run.read_many(route.calls, _DIRECTORY_SIZE, columns=_NHL_COLUMNS)
+    destination = groups[0] if groups else []
+    origin = groups[1] if len(groups) > 1 else []
+    franchises = {
+        str(pick.record.facts.get("franchise_id"))
+        for pick in origin
+        if _fits(route.origin, pick.record.title)
+    }
+    franchises.discard("None")
+    scored: list[tuple[int, Pick]] = []
+    for pick in destination:
+        franchise = str(pick.record.facts.get("franchise_id"))
+        score = 3 if _fits(route.city, pick.record.title) and franchise in franchises else 0
+        scored.append((score, pick))
+    rows = _rows(
+        run,
+        _best(scored),
+        f"a club named for {route.city!r} in the same franchise as {route.origin!r}",
+    )
+    if rows:
+        run.note(
+            "The team feed carries no season column; the club is identified by its name "
+            "and franchise rather than by the season in the question."
+        )
+    return rows
 
 
 def _sides(pick: Pick) -> tuple[str, str]:
@@ -693,22 +1111,61 @@ def _club_overlap(club: str, team: str) -> int:
     return max((len(word) for word in wanted & offered), default=0)
 
 
+def _kickoff_stamp(pick: Pick) -> str:
+    return str(pick.record.facts.get("kickoff_utc") or "")
+
+
+def _kickoff_date(value: str) -> str | None:
+    match = re.match(r"((?:1[89]|20)\d{2}-\d{2}-\d{2})", value)
+    return match.group(1) if match else None
+
+
+def _kickoff_time(value: str) -> str | None:
+    match = re.search(r"T(\d{2}):(\d{2})", value)
+    return f"{match.group(1)}:{match.group(2)}" if match else None
+
+
+def _kickoff_weekday(value: str) -> int | None:
+    day = _kickoff_date(value)
+    if day is None:
+        return None
+    try:
+        return datetime.fromisoformat(day).weekday()
+    except ValueError:
+        return None
+
+
 async def _bundesliga_rows(run: Run, route: EntertainmentRoute) -> list[Row]:
-    assert route.target is not None and route.matchday is not None
+    assert route.matchday is not None
     picks = await run.read(route.calls[0], 10, columns=_MATCH_COLUMNS)
     day = route.matchday
     picks = [pick for pick in picks if str(pick.record.facts.get("matchday") or day) == str(day)]
+    if route.date is not None:
+        picks = [pick for pick in picks if _kickoff_date(_kickoff_stamp(pick)) == route.date]
+    if route.weekday is not None:
+        picks = [
+            pick for pick in picks if _kickoff_weekday(_kickoff_stamp(pick)) == route.weekday
+        ]
+    if route.kickoff is not None:
+        picks = [pick for pick in picks if _kickoff_time(_kickoff_stamp(pick)) == route.kickoff]
     scored: list[tuple[int, Pick]] = []
     for pick in picks:
         home, away = _sides(pick)
-        if route.side == "home":
-            score = _club_overlap(route.target, home)
+        if route.target is None:
+            scored.append((1, pick))
+        elif route.side == "home":
+            scored.append((_club_overlap(route.target, home), pick))
         elif route.side == "away":
-            score = _club_overlap(route.target, away)
+            scored.append((_club_overlap(route.target, away), pick))
         else:
-            score = max(_club_overlap(route.target, home), _club_overlap(route.target, away))
-        scored.append((score, pick))
-    return _rows(run, _best(scored), f"club {route.target!r} on matchday {day}")
+            shared = max(_club_overlap(route.target, home), _club_overlap(route.target, away))
+            scored.append((shared, pick))
+    description = (
+        f"club {route.target!r} on matchday {day}"
+        if route.target
+        else f"a fixture on matchday {day}"
+    )
+    return _rows(run, _best(scored), description)
 
 
 async def collect(run: Run, route: EntertainmentRoute) -> list[Row]:
@@ -718,16 +1175,22 @@ async def collect(run: Run, route: EntertainmentRoute) -> list[Row]:
     match route.medium:
         case "television":
             if route.calls[0].provider == "wikipedia":
-                return await _described_show(run, route)
+                return await _described_entity(run, route)
             return await _television_rows(run, route)
         case "music":
             if route.calls[0].provider == "itunes":
                 return await _song_credit(run, route)
+            if route.calls[0].provider == "wikipedia":
+                return await _described_entity(run, route)
             return await _music_rows(run, route)
         case "mlb":
             return await _mlb_rows(run, route)
         case "nhl":
+            if route.origin is not None:
+                return await _relocation_rows(run, route)
             return await _nhl_rows(run, route)
+        case "team":
+            return await _team_rows(run, route)
         case "bundesliga":
             return await _bundesliga_rows(run, route)
     raise ValueError("Unsupported entertainment medium")

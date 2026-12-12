@@ -16,6 +16,14 @@ from pergamon.cache import build_cache
 from pergamon.config import Settings
 from pergamon.contracts import ErrorDetail, ExecuteRequest
 from pergamon.errors import PergamonError
+from pergamon.exports import (
+    ExportError,
+    ExportRejected,
+    ExportStatus,
+    export_changes,
+    next_recipe,
+    result_status,
+)
 from pergamon.gateway import Gateway
 from pergamon.guides import get_skill, list_skills
 from pergamon.http import HttpGateway
@@ -23,8 +31,18 @@ from pergamon.planning import PlanRequest, TaskPlan, prepare
 from pergamon.providers.factory import build_adapters
 from pergamon.questions import AskRequest, Report
 from pergamon.registry import ProviderRegistry
-from pergamon.research import Evidence, RecordCall, RecordsRequest, Research, ResearchRequest, Topic
-from pergamon.tables import csv_lines
+from pergamon.research import (
+    Evidence,
+    RecordCall,
+    RecordsRequest,
+    Research,
+    ResearchRequest,
+    Topic,
+)
+from pergamon.tables import csv_lines, query_digest
+
+_EXPORT_EXITS: dict[ExportStatus, int] = {"complete": 0, "partial": 3, "empty": 4}
+_REJECT_EXITS: dict[str, int] = {"no_rows": 4}
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -70,6 +88,24 @@ def _parser() -> argparse.ArgumentParser:
     for interface in (question, refresh):
         interface.add_argument("--preview", action="store_true", help="Plan offline")
         interface.add_argument("--format", choices=["json", "csv"], default="json")
+    exporter = subparsers.add_parser(
+        "export",
+        help="Export a saved JSON report offline as csv, next request or changes",
+        description="Replay a saved JSON Report without fetching: stable csv rows with cell "
+        "sources, the strict AskRequest for the next run, or only the cited rows a saved "
+        "refresh changed. Export never fetches, infers or executes data.",
+        epilog="pergamon export report.json --format csv > rows.csv; "
+        "pergamon export report.json --format recipe; "
+        "pergamon export report.json --format changes. "
+        "Exit 0 complete, 3 partial, 4 empty or no rows, 2 rejected input.",
+    )
+    exporter.add_argument("report", help="Saved JSON report file or - for stdin")
+    exporter.add_argument(
+        "--format",
+        choices=["csv", "recipe", "changes"],
+        default="csv",
+        help="csv replays the saved rows; recipe plans the next run; changes compares a refresh",
+    )
     research = subparsers.add_parser("research", help="Search a subject across cited sources")
     research.add_argument("topic", choices=get_args(Topic))
     research.add_argument("query")
@@ -134,6 +170,55 @@ def _follow(evidence: Evidence, action: str, record_id: str | None) -> list[Reco
     return calls
 
 
+def _read_report(source: str) -> Report:
+    """Load one saved report exactly as refresh would, and re-check its own snapshot."""
+    try:
+        raw = sys.stdin.read() if source == "-" else Path(source).read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError) as exc:
+        raise ExportRejected("missing_input", f"Cannot read saved report: {exc}") from exc
+    try:
+        document = json.loads(raw)
+    except json.JSONDecodeError as exc:
+        raise ExportRejected("invalid_json", f"Saved report is not JSON: {exc}") from exc
+    try:
+        report = Report.model_validate(document)
+    except ValidationError as exc:
+        detail = "; ".join(
+            f"{'.'.join(str(part) for part in error['loc'])}: {error['msg']}"
+            for error in exc.errors()[:3]
+        )
+        raise ExportRejected(
+            "invalid_report", f"Saved report fails the report contract: {detail}"
+        ) from exc
+    if report.snapshot and report.snapshot.query_hash != query_digest(report.recipe):
+        raise ExportRejected(
+            "snapshot_mismatch",
+            "The saved snapshot belongs to a different question or limits than the recipe.",
+        )
+    return report
+
+
+def _export(args: argparse.Namespace) -> int:
+    report = _read_report(args.report)
+    if args.format == "csv":
+        status = result_status(report, "a CSV replay")
+        if not report.rows:
+            raise ExportRejected(
+                "no_rows",
+                "The saved report has no rows, so there is no table to export. "
+                "Use --format recipe for the next run.",
+            )
+        sys.stdout.writelines(csv_lines(report))
+        return _EXPORT_EXITS[status]
+    if args.format == "recipe":
+        recipe = next_recipe(report)
+        print(recipe.model_dump_json(indent=2, exclude_none=True))
+        return _EXPORT_EXITS[result_status(report, "a next run")]
+    changes = export_changes(report)
+    print(changes.model_dump_json(indent=2, exclude_none=True))
+    return _EXPORT_EXITS[changes.status]
+
+
 async def _call(args: argparse.Namespace) -> int:
     settings = Settings()
     http = HttpGateway(settings)
@@ -144,18 +229,13 @@ async def _call(args: argparse.Namespace) -> int:
         if args.command in ("ask", "refresh"):
             if args.command == "refresh":
                 try:
-                    raw_report = (
-                        sys.stdin.read() if args.report == "-" else
-                        await asyncio.to_thread(Path(args.report).read_text, encoding="utf-8")
-                    )
-                except OSError as exc:
-                    raise ValueError("Provide a saved JSON report or - for stdin") from exc
-                prior = Report.model_validate_json(raw_report)
-                if not prior.snapshot:
+                    prior = await asyncio.to_thread(_read_report, args.report)
+                    following = next_recipe(prior)
+                except ExportRejected as exc:
+                    raise ValueError(exc.message) from exc
+                if following.operation != "refresh":
                     raise ValueError("Refresh needs a prior result with a snapshot")
-                question = prior.recipe.model_copy(update={
-                    "fresh": True, "previous": prior.snapshot, "preview": args.preview,
-                })
+                question = following.request.model_copy(update={"preview": args.preview})
             else:
                 question = AskRequest(
                     question=args.question, limit=args.limit, max_calls=args.max_calls,
@@ -333,6 +413,17 @@ def main(argv: Sequence[str] | None = None) -> int:
             return 0
         finally:
             asyncio.run(http.close())
+    if args.command == "export":
+        try:
+            return _export(args)
+        except ExportRejected as exc:
+            refusal = ExportError(code=exc.code, message=exc.message)
+            print(refusal.model_dump_json(), file=sys.stderr)
+            return _REJECT_EXITS.get(exc.code, 2)
+        except PergamonError as exc:
+            broken = ExportError(code="invalid_report", message=exc.message)
+            print(broken.model_dump_json(), file=sys.stderr)
+            return 2
     if args.command in ("call", "research", "search", "records", "plan", "ask", "refresh"):
         try:
             return asyncio.run(_call(args))

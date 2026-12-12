@@ -172,6 +172,7 @@ function reset() {
 }
 
 for (const button of document.querySelectorAll("[data-copy]")) {
+  const caption = button.textContent;
   button.addEventListener("click", async () => {
     const block = byId(button.dataset.copy);
     try {
@@ -185,7 +186,7 @@ for (const button of document.querySelectorAll("[data-copy]")) {
       button.textContent = "Selected · copy manually";
     }
     setTimeout(() => {
-      button.textContent = "Copy";
+      button.textContent = caption;
     }, 2400);
   });
 }
@@ -196,33 +197,33 @@ const launch = ["--from", "git+" + github, "pergamon"];
 const connection = {
   Skills: {
     command: "npx skills add MarkLernReBar/pergamon",
-    text: "Use Node.js to choose from 16 skills. Connect the MCP server or run the CLI for live data. Try asking your agent to verify a company’s legal name and registry ID.",
+    text: "Use Node.js to choose from 17 skills. Connect the MCP server or run the CLI for live data. Try asking your agent to verify a company’s legal name and registry ID.",
     guide: "skills.md",
   },
   MCP: {
     command: JSON.stringify(
       {
-        mcpServers: { pergamon: { command: "uvx", args: [...launch, "mcp", "--compact"] } },
+        mcpServers: { pergamon: { command: "uvx", args: [...launch, "mcp", "--compact", "--ask"] } },
       },
       null,
       2,
     ),
-    text: "Add this server to your client’s MCP settings. Ask your agent to look up EIN 13-1684331 and cite the original record.",
+    text: "Add this read-only server to your MCP client. Use the ask tool to preview a question, then run it to get cited records. Omit --ask for the five core tools.",
     guide: "mcp.md",
   },
   CLI: {
     command: [
       "uvx",
       ...launch,
-      "research papers 10.1038/nature12373 --provider crossref --provider pubmed --limit 2",
+      'ask "Which charity holds EIN 13-1684331?"',
     ].join(" "),
-    text: "Run in a terminal to compare records from Crossref and PubMed. Look under shared_dois for matching citations.",
-    guide: "agent-workflows.md",
+    text: "Run this command in a terminal. Each value in the Ford Foundation record points to its source. Add --preview to inspect the plan first.",
+    guide: "questions.md",
   },
   HTTP: {
-    command: ["uvx", ...launch, "serve"].join(" "),
-    text: "Run in a terminal and open http://127.0.0.1:8000/docs on the same machine to try the API.",
-    guide: "reference.md#http-quick-start",
+    command: ["uvx", ...launch, "serve", "--ask"].join(" "),
+    text: "Run this command in a terminal, then open http://127.0.0.1:8000/ask/ on the same computer. Pick the Chicago example or enter your own question. The API is at /docs.",
+    guide: "questions.md",
   },
 };
 
@@ -240,7 +241,7 @@ function selectClient(client) {
 
 for (const button of document.querySelectorAll("[data-connect]")) {
   button.addEventListener("click", () => {
-    selectClient("MCP");
+    selectClient(button.dataset.connect || "MCP");
     byId("connect").showModal();
   });
 }
@@ -568,6 +569,91 @@ async function loadAlternatives() {
   byId("alternatives").hidden = false;
 }
 
+async function loadStudy() {
+  const response = await fetch("benchmarks/0.4/chicago-sample.json");
+  if (!response.ok) throw new Error("Recorded example unavailable");
+  const data = await response.json();
+  const { reference, employers_checked: checked, federal_checked: federal, sources } = data;
+  const date = (iso) => new Date(iso.slice(0, 10) + "T00:00:00Z").toLocaleDateString("en-GB", {
+    day: "numeric", month: "short", year: "numeric", timeZone: "UTC",
+  });
+  const tag = (name, text) => {
+    const element = document.createElement(name);
+    element.textContent = text;
+    return element;
+  };
+  const link = (label, url) => {
+    const anchor = tag("a", label + " ↗");
+    if (new URL(url).protocol !== "https:") throw new Error("Invalid evidence URL");
+    anchor.href = url;
+    anchor.rel = "noreferrer";
+    return anchor;
+  };
+  const roleKeys = (fields) => Object.keys(fields).filter((key) => /^hiring(_[0-9]+)?$/.test(key));
+  const evidence = (item) => {
+    const fields = item.fields;
+    const value = (key) => fields[key]?.value;
+    const cite = sources[fields[item.kind].source];
+    const source = cite.source_urls[0];
+    const details = document.createElement("details");
+    const summary = document.createElement("summary");
+    const name = value("legal_name");
+    summary.append(tag("strong", name));
+    let line;
+    if (item.kind === "hiring") {
+      const roles = roleKeys(fields);
+      line = roles.map(value).join(" · ");
+    } else if (item.kind === "hiring_notice") {
+      line = value("hiring_notice");
+    } else {
+      const authority = value("federal_awarding_agency") || "City of Chicago";
+      const when = date(value("federal_award_start") || value("approval_date"));
+      line = [authority, value("government_contract"), when].join(" · ");
+    }
+    summary.append(tag("span", line));
+    const stamp = "Retrieved " + date(cite.fetched_at) + " · " + cite.attribution;
+    const reason = item.match_basis.replace("; ", ". ").replace(/(^|\. )[a-z]/g, (ch) => ch.toUpperCase());
+    const links = document.createElement("div");
+    const license = sources[fields.license_id.source];
+    links.append(link("License " + value("license_id"), license.source_urls[0]));
+    links.append(link(value("government_contract") ? "Award" : "Employer", value("federal_award_url") || source));
+    if (value("employer_office_url")) links.append(link("Office", value("employer_office_url")));
+    details.append(summary, tag("p", reason), tag("small", stamp), links);
+    return details;
+  };
+  byId("question").textContent = data.question;
+  byId("case-total").textContent = reference.operators + " licensed operators";
+  byId("as-of").textContent = date(sources[0].fetched_at);
+  byId("case-scope").textContent = "Recorded run · Partial evidence. The sample covers city licenses "
+    + "for commercial HVAC at Chicago addresses. It excludes locations outside the city.";
+  const sections = [
+    ["hiring", "Roles", reference.asserted.hiring + " employers listed roles without dates. " +
+      (reference.operators - checked) + " employers were unchecked. A listing cannot confirm a hire."],
+    ["government_contract", "Awards", "Checked City vendors for all " + reference.operators +
+      " operators and federal awards for " + federal + ". Awards may be historical. " +
+      reference.unresolved.government_contract + " remain unresolved."],
+    ["hiring_notice", "Notice", "An undated employer statement. Accepting résumés for future positions does not establish an opening."],
+  ];
+  const signals = byId("signals");
+  for (const [field, label, note] of sections) {
+    const rows = data.examples.filter((item) => item.kind === field);
+    const count = field === "hiring"
+      ? rows.flatMap(({ fields }) => roleKeys(fields)).length
+      : rows.length;
+    const button = tag("button", label + " · " + count);
+    button.type = "button";
+    button.addEventListener("click", () => {
+      for (const tab of signals.children) tab.setAttribute("aria-pressed", String(tab === button));
+      byId("findings").replaceChildren(...rows.map(evidence));
+      byId("uncertainty").textContent = note;
+    });
+    signals.append(button);
+  }
+  signals.firstElementChild.click();
+  byId("case-panel").hidden = false;
+  byId("case-fallback").hidden = true;
+}
+
 async function load() {
   const response = await fetch("assets/providers.json");
   if (!response.ok) throw new Error("Source index unavailable");
@@ -591,6 +677,7 @@ async function load() {
     byId("alternatives").prepend("Free alternative examples could not load. ");
     console.error(error);
   }
+  await study;
   byId("explorer").hidden = false;
   readSelection();
   byId("cards").addEventListener("click", (event) => {
@@ -610,7 +697,7 @@ async function load() {
   window.addEventListener("popstate", readSelection);
   byId("fallback").hidden = true;
   // The task cards load after the browser's first fragment scroll.
-  if (["#sources", "#start", "#tasks", "#alternatives"].includes(location.hash))
+  if (["#sources", "#start", "#tasks", "#alternatives", "#study"].includes(location.hash))
     byId(location.hash.slice(1)).scrollIntoView();
   query.addEventListener("input", () => filter());
   category.addEventListener("change", () => filter());
@@ -634,6 +721,7 @@ async function load() {
   byId("reset").addEventListener("click", reset);
 }
 
+const study = loadStudy().catch((error) => console.error(error));
 load().catch((error) => {
   byId("explorer").hidden = true;
   byId("fallback").hidden = false;

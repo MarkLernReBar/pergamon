@@ -1156,3 +1156,121 @@ nav button {
   .alt-head { flex-direction: column; align-items: stretch; }
   #service { width: 100%; }
 }
+
+/* A recorded investigation. Each finding expands to its match evidence. */
+#study {
+  border-block: 1px solid var(--border);
+  background: #f3efe4;
+}
+#case-title {
+  margin: 16px 0 28px;
+  text-wrap: balance;
+}
+#case-panel {
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+  gap: clamp(34px, 6vw, 88px);
+  align-items: start;
+}
+#question {
+  margin: 5px 0 24px;
+  padding-left: 20px;
+  border-left: 3px solid var(--orange);
+  font: 500 clamp(24px, 2.15vw, 33px)/1.25 var(--serif);
+  letter-spacing: -0.019em;
+}
+.case-actions, #signals, #findings details > div {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.case-actions {
+  gap: 20px;
+  font-size: 15px;
+  font-weight: 600;
+}
+#study .arrow { margin-top: 0; }
+#case-scope, #uncertainty {
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.55;
+}
+#case-scope { margin: 22px 0 8px; }
+.case-file {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 24px 26px;
+  min-width: 0;
+  box-shadow: 0 5px 0 -2px var(--paper), 0 6px 0 -2px var(--border);
+}
+.case-file .line {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.case-file .line strong { font: 500 28px/1.1 var(--serif); }
+#as-of, #findings small {
+  font-size: 12px;
+  color: var(--muted);
+}
+#signals {
+  margin: 12px 0 0;
+  gap: 0 19px;
+  border-bottom: 1px solid var(--border);
+}
+#signals button {
+  color: var(--muted);
+  font: 600 14px/1.5 Inter, sans-serif;
+  padding: 8px 0;
+  margin-bottom: -1px;
+  border-bottom: 3px solid transparent;
+}
+#signals button:hover { color: var(--navy); }
+#signals [aria-pressed="true"] {
+  border-color: var(--orange);
+  color: var(--navy);
+}
+#findings details {
+  margin: 0;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+#findings summary {
+  position: relative;
+  list-style: none;
+  padding-right: 30px;
+}
+#findings summary::-webkit-details-marker { display: none; }
+#findings summary::after {
+  position: absolute;
+  top: 0;
+  right: 0;
+  font-size: 19px;
+  line-height: 1;
+  content: "+";
+}
+#findings [open] summary::after { content: "−"; }
+#findings summary:hover strong { text-decoration: underline; text-underline-offset: 3px; }
+#findings strong { font-size: 14px; font-weight: 600; }
+#findings span, #findings small { display: block; margin-top: 4px; }
+#findings span { font-size: 13px; line-height: 1.5; color: var(--muted); }
+#findings details > div { margin-top: 9px; gap: 4px 16px; }
+#findings details > div a { color: #1a398c; font-size: 13px; font-weight: 600; }
+#uncertainty { margin-top: 16px; }
+@media (max-width: 840px) {
+  #case-panel { grid-template-columns: 1fr; gap: 24px; }
+  #case-title { margin-bottom: 16px; }
+  .case-file { padding: 18px; }
+  #case-scope { margin-top: 14px; }
+  #question { margin-bottom: 18px; font-size: 22px; }
+}
+@media (max-width: 480px) {
+  #signals { justify-content: space-between; gap: 6px; }
+  #signals button { font-size: 13px; }
+  .case-file { padding: 16px 14px; }
+  #case-title { font-size: 38px; }
+  .case-actions { gap: 14px; font-size: 14px; }
+  .case-actions .primary { padding: 11px 14px; }
+  .case-file .line strong { font-size: 23px; }
+}

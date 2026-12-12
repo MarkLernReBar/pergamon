@@ -6,12 +6,12 @@
     <title>Pergamon — Public data for AI agents</title>
     <meta
       name="description"
-      content="Explore 1,432 public data providers. Copy a working CLI, MCP or HTTP example and run your own open-source gateway."
+      content="Ask a question, inspect the sources and refresh the results. Connect your agent to 1,435 providers with an open-source research workspace."
     />
     <meta property="og:title" content="Pergamon — Public data for AI agents" />
     <meta
       property="og:description"
-      content="Give your agent access to 1,432 public data providers through one open-source gateway. Browse tasks, try an example or connect via MCP."
+      content="Give your agent access to 1,435 public data providers through one open-source gateway. Browse tasks, try an example or connect via MCP."
     />
     <meta
       property="og:image"
@@ -22,8 +22,8 @@
     <meta name="theme-color" content="#0d2060" />
     <link rel="icon" href="assets/mark.svg" />
     <link rel="preload" as="font" href="assets/newsreader.woff2" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="assets/site.css" />
-    <script src="assets/app.js" defer></script>
+    <link rel="stylesheet" href="assets/site.css?v=7ebcafb2df" />
+    <script src="assets/app.js?v=ee90bb2a5d" defer></script>
   </head>
   <body>
     <a class="skip" href="#tasks">Skip to tasks</a>
@@ -58,10 +58,10 @@
           <p class="overline"><span></span> Open source &nbsp; / &nbsp; Apache 2.0</p>
           <h1>Public data your<br />agent can cite<span>.</span></h1>
           <p class="intro">
-            Search 164 specialized providers and 1,267 public data catalogs through one open-source gateway. Get records with citations.
+            Ask a question in plain English. Get a table with sources for each fact. Run it yourself with access to 1,435 public data providers.
           </p>
           <div class="actions">
-            <a class="primary" href="#tasks">Explore tools <span aria-hidden="true">↓</span></a>
+            <a class="primary" href="#study">See an example <span aria-hidden="true">↓</span></a>
             <button data-connect aria-haspopup="dialog">
               Connect an agent <span aria-hidden="true">↗</span>
             </button>
@@ -99,7 +99,7 @@
             <span id="range" role="status"></span>
             <button type="button" id="next" aria-label="Next tasks">→</button>
           </div>
-          <a class="arrow" href="#sources" data-all>Browse all 1,432 providers →</a>
+          <a class="arrow" href="#sources" data-all>Browse all 1,435 providers →</a>
         </div>
         <div id="alternatives" hidden>
           <div class="alt-head">
@@ -118,8 +118,35 @@
           <a href="https://github.com/MarkLernReBar/pergamon/blob/main/docs/providers.md"
             >provider directory ↗</a
           >
-          for all 1,866 operations.
+          for all 1,872 operations.
         </p>
+      </section>
+      <section id="study" aria-labelledby="case-title">
+        <div class="wrap">
+          <div class="overline"><span></span> Field report &nbsp; / &nbsp; Chicago, Illinois</div>
+          <h2 id="case-title">Which contractors are hiring?</h2>
+          <div id="case-panel" hidden>
+            <div class="case-copy">
+              <blockquote id="question"></blockquote>
+              <div class="case-actions">
+                <button class="primary" data-connect="HTTP" aria-haspopup="dialog">Run locally ↗</button>
+                <button class="arrow" data-copy="question" aria-live="polite">Copy question</button>
+              </div>
+              <p id="case-scope"></p>
+              <a class="arrow" href="benchmarks/0.4/chicago-sample.json">Inspect the cited fields ↗</a>
+            </div>
+            <div class="case-file">
+              <div class="line"><strong id="case-total"></strong><span id="as-of"></span></div>
+              <div id="signals" role="group" aria-label="Select evidence"></div>
+              <div aria-live="polite" id="findings"></div>
+              <p id="uncertainty"></p>
+            </div>
+          </div>
+          <p id="case-fallback">
+            See the <a href="benchmarks/0.4/chicago-sample.json">recorded example</a>
+            and <a href="https://github.com/MarkLernReBar/pergamon/blob/main/docs/questions.md">run the research locally</a>.
+          </p>
+        </div>
       </section>
       <section id="start" aria-labelledby="run">
         <div class="wrap split">
@@ -174,7 +201,7 @@ uv run --frozen pergamon research papers 10.1038/nature12373 --provider crossref
       <section class="wrap" id="sources" aria-labelledby="heading">
         <div class="line">
           <h2 id="heading" tabindex="-1">Source explorer</h2>
-          <p id="tally" role="status">1,432 providers · 1,866 operations</p>
+          <p id="tally" role="status">1,435 providers · 1,872 operations</p>
         </div>
         <p id="scope" hidden>
           <a href="#tasks">← Back to tasks</a
@@ -244,8 +271,8 @@ uv run --frozen pergamon research papers 10.1038/nature12373 --provider crossref
           on GitHub.
         </p>
         <p class="note">
-          Examples run on your machine. Searches stay in your browser. Public services have quotas,
-          and individual records can change or expire.
+          Browse 168 specialist providers and 1,267 open data catalogs. Directory searches stay in your browser.
+          Examples run on your machine and contact the selected publishers.
         </p>
       </section>
       <section class="contribute">

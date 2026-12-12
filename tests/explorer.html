@@ -96,7 +96,7 @@
     check(!win.location.href.includes("PubMed"), "Search text leaked into URL");
     check(!byId("scope").hidden && byId("category").hidden, "Task filter missing");
     byId("scope").querySelector("button").click();
-    check(byId("mobile").length === 1432 && byId("scope").hidden, "All providers did not reset");
+    check(byId("mobile").length === 1435 && byId("scope").hidden, "All providers did not reset");
     const service = byId("service");
     check(service.options.length === 107, "Missing alternative");
     service.value = "apollo";
@@ -120,15 +120,35 @@
     examples[0].click();
     check(byId("record").href.endsWith("/nature12373"), "Citation example did not reset");
 
+    check(byId("case-total").textContent === "50 licensed operators", "Missing register scope");
+    const signals = byId("signals").children;
+    const results = byId("findings");
+    check(signals[0].textContent === "Roles · 8" && results.children.length === 3 &&
+      byId("uncertainty").textContent.includes("46 employers were unchecked"), "Vacancy coverage drift");
+    signals[1].click();
+    check(results.children.length === 2 && results.textContent.includes("40897") &&
+      results.textContent.includes("36C25221P0708"), "Missing historical contracts");
+    const detail = results.lastElementChild;
+    detail.querySelector("summary").click();
+    check(detail.open && detail.querySelector("a").href.includes("uupf-x98q") &&
+      detail.querySelector("a:last-child").href.includes("usaspending.gov/award/"),
+      "Contract evidence links do not lead back to the sources");
+    signals[2].click();
+    check(results.children.length === 1 && results.textContent.includes("not currently hiring") &&
+      !results.textContent.includes("Technician"), "Employer notice conflated with a job");
+    byId("study").querySelector("[data-connect]").click();
+    check(byId("connect").open && byId("setup").textContent.endsWith(" serve --ask") &&
+      byId("instructions").textContent.includes(":8000/ask/"), "Workspace launch does not match server");
+    byId("connect").close();
     doc.querySelector("[data-connect]").click();
     check(byId("connect").open, "Connect dialog did not open");
     const server = JSON.parse(byId("setup").textContent).mcpServers.pergamon;
-    check(server.command === "uvx" && server.args.includes("--compact"), "Wrong MCP config");
+    check(server.command === "uvx" && server.args.includes("--compact") && server.args.includes("--ask"), "Wrong MCP config");
     const clients = byId("clients").children;
     clients[1].click();
-    check(byId("setup").textContent.includes("research papers"), "Missing CLI example");
+    check(byId("setup").textContent.includes('ask "Which charity holds EIN 13-1684331?"'), "Missing CLI example");
     clients[2].click();
-    check(byId("setup").textContent.endsWith(" serve"), "Missing HTTP server command");
+    check(byId("setup").textContent.endsWith(" serve --ask"), "Missing HTTP server command");
     clients[3].click();
     check(byId("setup").textContent === "npx skills add MarkLernReBar/pergamon" &&
       byId("guide").href.endsWith("docs/skills.md"), "Skill installation drift");
@@ -147,7 +167,10 @@
     const linked = await openExplorer("../docs/#alternatives");
     const picker = linked.byId("service").getBoundingClientRect();
     check(picker.top >= 0 && picker.bottom < linked.win.innerHeight, "Direct link missed alternatives");
-    status.textContent = "PASS · Task search, paging, quick start, source filters, links and connection methods";
+    const study = await openExplorer("../docs/index.html#study");
+    const heading = study.byId("case-title").getBoundingClientRect();
+    check(heading.top >= 0 && heading.bottom < study.win.innerHeight, "Direct link missed the case study");
+    status.textContent = "PASS · Task search, paging, evidence, quick start, source filters, links and connection methods";
   }
 
   try {

@@ -140,15 +140,70 @@ class Cell(BaseModel):
     confidence: Literal["direct", "corroborated", "candidate"]
 
 
+class EvidenceLink(BaseModel):
+    status: Literal["match", "unresolved", "different"]
+    fields: list[str]
+
+
 class Selection(BaseModel):
+    key: str = ""
+    links: dict[str, EvidenceLink] = Field(default_factory=dict)
+    conflicts: dict[str, list[Cell]] = Field(default_factory=dict)
     gaps: dict[str, str] = Field(default_factory=dict)
     fields: dict[str, Cell] = Field(min_length=1)
+
+    def primary(self) -> tuple[int, str] | None:
+        explicit = self.fields.get("id")
+        if explicit and explicit.path == "id" and explicit.confidence != "candidate":
+            return explicit.source, explicit.record_id
+        bound = {(f.source, f.record_id) for f in self.fields.values() if f.record_id == self.key}
+        return next(iter(bound)) if len(bound) == 1 else None
+
+    def eligible(self) -> set[tuple[int, str]]:
+        """Only the lead record and an explicitly joined, same-identifier record may score."""
+        lead = self.primary()
+        if lead is None:
+            return set()
+        result = {lead}
+        for link in self.links.values():
+            if link.status != "match":
+                continue
+            ids = {
+                (cell.source, cell.record_id): cell.value
+                for name in link.fields
+                if (cell := self.fields.get(name))
+                and cell.confidence != "candidate"
+                and cell.path == "identifiers"
+                and isinstance(cell.value, dict)
+            }
+            for key, group in ids.items():
+                if any(
+                    group.get(field) and group[field] == ids.get(lead, {}).get(field)
+                    for field in ("doi", "pmid", "lei", "ein", "ror", "cik", "siren", "cnpj")
+                ):
+                    result.add(key)
+        return result
 
 
 class Answer(BaseModel):
     status: str
     sources: list[SourceResult]
     rows: list[Selection]
+
+
+def public_link(url: str) -> bool:
+    try:
+        parts = urlsplit(url)
+        host = (parts.hostname or "").rstrip(".")
+        return (
+            parts.scheme == "https"
+            and not parts.username
+            and not parts.password
+            and "." in host
+            and not host.endswith((".invalid", ".localhost", ".local"))
+        )
+    except ValueError:
+        return False
 
 
 def grounded(source: SourceResult) -> bool:
@@ -159,7 +214,7 @@ def grounded(source: SourceResult) -> bool:
         and p.fetched_at.tzinfo
         and 200 <= p.upstream_status < 300
         and p.source_urls
-        and all(urlsplit(u).scheme == "https" and urlsplit(u).hostname for u in p.source_urls)
+        and all(public_link(u) for u in p.source_urls)
     )
 
 
@@ -182,9 +237,18 @@ def inspect_answer(case: Case, answer: Answer) -> list[str]:
     errors: list[str] = []
     if answer.status != "complete":
         errors.append("status:" + answer.status)
-    cited: dict[tuple[int, str], set[str]] = {}
+    cited: dict[tuple[int, int, str], set[str]] = {}
     for position, row in enumerate(answer.rows):
-        for name, cell in row.fields.items():
+        eligible = row.eligible()
+        if row.gaps or row.conflicts:
+            errors.append(f"unresolved:{position}")
+        cells = list(row.fields.items())
+        cells.extend(
+            (f"conflicts.{key}.{i}", cell)
+            for key, group in row.conflicts.items()
+            for i, cell in enumerate(group)
+        )
+        for name, cell in cells:
             source = answer.sources[cell.source] if cell.source < len(answer.sources) else None
             records = [r for r in source.records if r.id == cell.record_id] if source else []
             if (
@@ -192,19 +256,25 @@ def inspect_answer(case: Case, answer: Answer) -> list[str]:
                 or not grounded(source)
                 or len(records) != 1
                 or cell.value is None
+                or (cell.path == "url" and not public_link(str(cell.value)))
                 or not same_value(
                     resolve(records[0].model_dump(mode="json"), cell.path), cell.value
                 )
             ):
                 errors.append(f"bad-citation:{position}/{name}")
                 continue
-            if position < len(case.expect) and cell.confidence != "candidate":
-                cited.setdefault((cell.source, cell.record_id), set()).add(cell.path)
+            if (
+                position < len(case.expect)
+                and cell.confidence != "candidate"
+                and (cell.source, cell.record_id) in eligible
+                and name in row.fields
+            ):
+                cited.setdefault((position, cell.source, cell.record_id), set()).add(cell.path)
     for i, expected in enumerate(case.expect):
         found = next(
             (
-                (idx, rid)
-                for (idx, rid), paths in cited.items()
+                (position, idx, rid)
+                for (position, idx, rid), paths in cited.items()
                 for r in answer.sources[idx].records
                 if r.id == rid and matches(expected, answer.sources[idx], r, paths)
             ),
@@ -213,7 +283,12 @@ def inspect_answer(case: Case, answer: Answer) -> list[str]:
         if found is None:
             errors.append(f"wrong-answer:{i}")
         else:
-            del cited[found]
+            position, idx, rid = found
+            cited = {
+                key: paths
+                for key, paths in cited.items()
+                if key[0] != position and key[1:] != (idx, rid)
+            }
     return errors
 
 

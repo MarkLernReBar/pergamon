@@ -143,3 +143,58 @@ def test_protocol_ignores_embedded_options_and_requires_real_answers():
                 "options": {"query": "expected"},
             }
         )
+
+
+def test_an_incidental_record_inside_the_selected_row_does_not_count(example):
+    case, answer = example
+    answer.sources[0].records.reverse()
+    different = baseline_answer(answer.sources, "complete")
+    different.rows[0].fields.update({"reference_" + k: v for k, v in answer.rows[0].fields.items()})
+    assert inspect_answer(case, different) == ["wrong-answer:0"]
+
+
+def test_each_required_record_needs_its_own_selection(example):
+    case, answer = example
+    second = case.expect[0].model_copy(deep=True)
+    second.checks[0].value = "Maple Council"
+    second.checks[1].value = "MA"
+    case.expect.append(second)
+    answer.sources[0].records.reverse()
+    other = baseline_answer(answer.sources, "complete")
+    answer.rows[0].fields.update({"other_" + k: v for k, v in other.rows[0].fields.items()})
+    assert inspect_answer(case, answer) == ["wrong-answer:1"]
+    answer.rows.extend(other.rows)
+    assert not inspect_answer(case, answer)
+
+
+def test_invented_publisher_and_record_links_cannot_support_an_answer(example):
+    case, answer = example
+    missing = "https://made-up.invalid/some-path"
+    answer.sources[0].records[0].url = missing
+    modified = baseline_answer(answer.sources, "complete")
+    assert "bad-citation:0/url" in inspect_answer(case, modified)
+
+
+async def test_publisher_urls_and_freshness_are_bound_to_observed_responses(example, monkeypatch):
+    from datetime import UTC, datetime, timedelta
+
+    import httpx
+
+    monkeypatch.syspath_prepend(str(Path(__file__).parents[1] / "scripts/acceptance"))
+    from acceptance.questions import Wire
+
+    _, answer = example
+    seen = Wire()
+    source = answer.sources[0].provenance
+    req = httpx.Request("GET", source.source_urls[0])
+    await seen.count(req)
+    source.fetched_at = datetime.now(UTC)
+    await seen.received(httpx.Response(503, request=req))
+    assert seen.verify(answer) == ["bad-citation:0/unobserved-url"]
+    await seen.received(httpx.Response(200, request=req))
+    assert seen.verify(answer) == []
+    source.source_urls.append(str(req.url) + "?fake=1")
+    assert seen.verify(answer) == ["bad-citation:0/unobserved-url"]
+    source.source_urls.pop()
+    source.fetched_at = seen.started - timedelta(seconds=1)
+    assert seen.verify(answer) == ["bad-citation:0/outside-run"]

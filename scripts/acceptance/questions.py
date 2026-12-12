@@ -33,6 +33,28 @@ from pergamon.research import Evidence
 class Wire:
     hosts: list[str] = field(default_factory=list)
     guard: bool = False
+    successful: set[tuple[str, int]] = field(default_factory=set)
+    started: datetime = field(default_factory=lambda: datetime.now(UTC))
+
+    async def received(self, response: httpx.Response) -> None:
+        if response.is_success:
+            self.successful.add((str(response.url), response.status_code))
+
+    def verify(self, answer: Answer) -> list[str]:
+        """Check source URLs against actual gateway traffic, including earlier cached reads."""
+        errors = []
+        now = datetime.now(UTC)
+        for index, source in enumerate(answer.sources):
+            p = source.provenance
+            if source.status != "ok" or not p:
+                continue
+            if not p.fetched_at.tzinfo or not self.started <= p.fetched_at <= now:
+                errors.append(f"bad-citation:{index}/outside-run")
+            if not p.source_urls or any(
+                (url, p.upstream_status) not in self.successful for url in p.source_urls
+            ):
+                errors.append(f"bad-citation:{index}/unobserved-url")
+        return errors
 
     async def count(self, request: httpx.Request) -> None:
         self.hosts.append(request.url.host)
@@ -48,6 +70,7 @@ async def server(baseline: bool) -> AsyncIterator[tuple[httpx.AsyncClient, Wire]
     app = create_app(settings)
     tracker = Wire()
     app.state.http._client.event_hooks["request"].append(tracker.count)
+    app.state.http._client.event_hooks["response"].append(tracker.received)
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
         port = sock.getsockname()[1]
@@ -81,6 +104,7 @@ class Receipt(BaseModel, extra="forbid"):
     response_bytes: int
     response_tokens: int | None
     source_hits: int = 0
+    evidence_hash: str | None = None
     answer_ids: list[str] = Field(default_factory=list)
     errors: list[str] = Field(default_factory=list)
     issues: list[str] = Field(default_factory=list)
@@ -143,6 +167,7 @@ async def probe(
         issues.append("missing-answer")
     else:
         issues.extend(inspect_answer(case, answer))
+        issues.extend(wire.verify(answer))
     if raw is not None:
         await asyncio.to_thread(
             (raw / f"{case.id}.json").write_bytes, payloads[-1] if payloads else b""
@@ -165,8 +190,13 @@ async def probe(
         response_tokens=tokens,
         source_hits=sum(bool(s.provenance and s.provenance.cache_hit) for s in sources),
         errors=[s.error.code for s in sources if s.error],
-        answer_ids=sorted({cell.record_id for row in answer.rows for cell in row.fields.values()})
-        if answer
+        evidence_hash=hashlib.sha256(
+            json.dumps([r.model_dump(mode="json") for r in answer.rows], sort_keys=True).encode()
+        ).hexdigest()
+        if answer and answer.rows
+        else None,
+        answer_ids=[lead[1] for row in answer.rows[: len(case.expect)] if (lead := row.primary())]
+        if answer and isinstance(case, Case)
         else [],
     )
 
@@ -204,6 +234,7 @@ def report(rows: list[Receipt], warm: list[Receipt], args: argparse.Namespace) -
     summary = {
         "version": __version__,
         "baseline": args.baseline,
+        "assessment": "bound-rows-v2",
         "passed": ok,
         "completed_at": datetime.now(UTC).isoformat(),
         "suite_sha256": hashlib.sha256(
@@ -241,8 +272,10 @@ async def run(args: argparse.Namespace) -> bool:
             print(row.id, row.status, row.issues, row.elapsed_ms, flush=True)
             if args.warm and isinstance(case, Case) and row.status == "complete" and not row.issues:
                 repeat = await probe(client, wire, case, args.baseline, args.tokens, None)
-                if repeat.answer_ids != row.answer_ids:
+                if repeat.answer_ids != row.answer_ids or repeat.evidence_hash != row.evidence_hash:
                     repeat.issues.append("inconsistent-answer")
+                if repeat.hosts:
+                    repeat.issues.append("warm-publisher-request")
                 warm.append(repeat)
     return await asyncio.to_thread(report, rows, warm, args)
 

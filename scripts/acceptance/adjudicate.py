@@ -455,6 +455,13 @@ def audit_place(
     request_latitude = number(options.get("latitude"), "call latitude")
     request_longitude = number(options.get("longitude"), "call longitude")
 
+    evidence.check(
+        "weather.location-from-postal-record",
+        close(request_latitude, place_latitude, 1e-6)
+        and close(request_longitude, place_longitude, 1e-6),
+        [request_latitude, request_longitude],
+        [place_latitude, place_longitude],
+    )
     local = datetime.fromisoformat(slot)
     observed = datetime.fromisoformat(observed_at)
     if observed.tzinfo is None:

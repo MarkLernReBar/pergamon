@@ -610,3 +610,13 @@ def test_worldbank_value_change_diverges(tmp_path: Path) -> None:
     assert economics.status == "diverged"
     assert "125,000,000" in economics.why
     assert audit.exit_code == 1
+
+
+def test_a_correct_weather_reading_for_a_different_location_fails(tmp_path: Path) -> None:
+    weather = weathers()
+    reports = all_reports(weather)
+    reports["places-04"]["sources"][1]["call"]["options"]["longitude"] = 0.0
+    audit = run(tmp_path, Publishers(weather), reports)
+    result = case(audit, "places-04")
+    assert audit.exit_code == 1 and result.status == "diverged"
+    assert "weather.location-from-postal-record" in [c.name for c in result.checks if not c.ok]

@@ -29,7 +29,7 @@ from pergamon.intents.collections import (
     _trim,
     _unquoted,
 )
-from pergamon.questions import Fact, Row
+from pergamon.questions import Row
 from pergamon.research import RecordCall
 from pergamon.run import Pick, Run
 
@@ -405,9 +405,7 @@ def _art_calls(
     else:
         query = " ".join(part for part in (creator, *terms[:4]) if part)
     query = query[:300]
-    return [
-        call(museum, "artworks.search", query=query, limit=20) for museum in museums
-    ]
+    return [call(museum, "artworks.search", query=query, limit=20) for museum in museums]
 
 
 def _art_alternatives(
@@ -508,7 +506,7 @@ def _content_hits(terms: tuple[str, ...], pick: Pick) -> int:
     return sum(1 for term in terms if term in haystack)
 
 
-def _eligible(pick: Pick, route: HoldingsRoute, terms: tuple[str, ...], position: int) -> bool:
+def _eligible(pick: Pick, route: HoldingsRoute, terms: tuple[str, ...]) -> bool:
     if route.title:
         if _title_score(route.title, pick.record.title) < 0.55:
             return False
@@ -519,14 +517,17 @@ def _eligible(pick: Pick, route: HoldingsRoute, terms: tuple[str, ...], position
     if creator_ok is False:
         return False
     hits = _content_hits(terms, pick)
-    if route.year and _year_match(route.year, pick):
-        return True
+    if route.year:
+        if not _year_match(route.year, pick):
+            return False
+        if not terms or hits:
+            return True
     if creator_ok:
         if hits >= 2:
             return True
         if hits >= 1 and not route.year:
             return True
-        return position == 0 and len(terms) >= 3
+        return False
     return hits >= 2
 
 
@@ -540,43 +541,81 @@ def _variant_penalty(pick: Pick, route: HoldingsRoute) -> float:
 
 
 def _ranked(
-    pick: Pick, route: HoldingsRoute, terms: tuple[str, ...], position: int
+    pick: Pick, route: HoldingsRoute, terms: tuple[str, ...]
 ) -> tuple[float, int, int, int, int]:
     title = _title_score(route.title, pick.record.title) if route.title else 0.0
     title -= _variant_penalty(pick, route)
     creator = 1 if route.creator and _creator_match(route.creator, pick) else 0
     year = 1 if route.year and _year_match(route.year, pick) else 0
-    return (title, year, _content_hits(terms, pick), creator, -position)
+    spelling = int(
+        bool(route.title)
+        and unicodedata.normalize("NFC", route.title or "").casefold()
+        == unicodedata.normalize("NFC", pick.record.title).casefold()
+    )
+    return (title, spelling, year, _content_hits(terms, pick), creator)
 
 
 def _row(pick: Pick, route: HoldingsRoute) -> Row:
-    fields: dict[str, Fact] = {"title": pick.fact("title")}
-    if pick.record.url:
-        fields["url"] = pick.fact("url")
-    fields["id"] = pick.fact("id")
-    if pick.record.identifiers:
-        fields["identifiers"] = pick.fact("identifiers")
-    for name, value in pick.record.facts.items():
-        if value is None:
-            continue
-        key = name if name not in fields else "facts." + name
-        fields[key] = pick.fact("facts." + name)
-    row = Row(key=pick.record.id, fields=fields)
+    row = pick.row()
     if route.year and not _year_match(route.year, pick):
         row.gaps["date"] = f"The publisher date does not show {route.year}."
     return row
 
 
 def _select(picks: list[Pick], route: HoldingsRoute, terms: tuple[str, ...]) -> Pick | None:
-    eligible = [
-        pick for position, pick in enumerate(picks) if _eligible(pick, route, terms, position)
-    ]
+    eligible = [pick for pick in picks if _eligible(pick, route, terms)]
     if not eligible:
         return None
-    return max(
-        eligible,
-        key=lambda pick: _ranked(pick, route, terms, picks.index(pick)),
-    )
+    ranked = [(_ranked(p, route, terms), p) for p in eligible]
+    best = max(score for score, _ in ranked)
+    hits = [p for score, p in ranked if score == best]
+    return hits[0] if len(hits) == 1 else None
+
+
+async def _reference(run: Run, route: HoldingsRoute, picks: list[Pick]) -> tuple[Pick, Pick] | None:
+    """Cross-check untitled descriptions before selecting among similar works."""
+    if not route.creator or not route.terms or not run.remaining:
+        return None
+    query = " ".join((route.creator, *route.terms))
+    pages = await run.read(call("wikipedia", "pages.search", query=query, limit=10), 10)
+    matches: dict[str, list[tuple[Pick, Pick]]] = {}
+    for page in pages:
+        summary = _norm(str(page.record.facts.get("summary", "")))
+        if _norm(route.creator) not in summary:
+            continue
+        if route.year and str(route.year) not in summary.split():
+            continue
+        subject = _norm(page.record.title.split(" (")[0])
+        if subject == _norm(route.creator):
+            continue
+        for p in picks:
+            title = _norm(p.record.title)
+            if not _creator_match(route.creator, p):
+                continue
+            if route.year and not _year_match(route.year, p):
+                continue
+            if f" {subject} " not in f" {title} ":
+                continue
+            matches.setdefault(subject, []).append((p, page))
+    if len(matches) != 1:
+        return None
+    versions = next(iter(matches.values()))
+    if len(versions) > 1:
+        # Prefer the copy whose title identifies the creator and date. Never prefer
+        # a restored or alternate release solely by its position in a results page.
+        run.note("Several copies share this title. The selected record is one catalog edition.")
+
+    def credit(item: tuple[Pick, Pick]) -> tuple[float, bool, bool, str]:
+        p, _ = item
+        title = _norm(p.record.title)
+        return (
+            _variant_penalty(p, route),
+            _norm(route.creator or "") not in title,
+            str(route.year) not in title,
+            p.record.id,
+        )
+
+    return min(versions, key=credit)
 
 
 async def collect(run: Run, route: Route) -> list[Row]:
@@ -599,6 +638,17 @@ async def collect(run: Run, route: Route) -> list[Row]:
     if any(groups) and not all(groups):
         run.note("One requested source returned no records.")
     selected = _select(picks, route, route.terms)
+    if picks and not route.title and (route.collection == "film" or selected is None):
+        comparison = await _reference(run, route, picks)
+        if comparison:
+            holding, page = comparison
+            row = _row(holding, route)
+            row.fields.update({"reference_" + k: v for k, v in page.row().fields.items()})
+            run.note("Compared the work's title and creator to the encyclopedia record.")
+            return [row]
+        if route.collection == "film":
+            run.note("Could not verify the described film independently.", incomplete=True)
+            return []
     if selected is None and route.alternatives:
         for substitute in route.alternatives:
             alternate = await run.read(substitute, size)
@@ -687,8 +737,10 @@ def _interpret_art(text: str, suggestion: str | None) -> Route | None:
 
 
 def _interpret_book(text: str, suggestion: str | None) -> Route | None:
-    if any(not re.search(r"\bby\s*$", text[max(0, start - 16) : start], re.I)
-           for _, start in _quotes(text)):
+    if any(
+        not re.search(r"\bby\s*$", text[max(0, start - 16) : start], re.I)
+        for _, start in _quotes(text)
+    ):
         return None
     title = explicit_title(text) or _suggestion(suggestion)
     creator = _creator(text)

@@ -279,3 +279,27 @@ def test_exact_identifier_collect_returns_the_publisher_record() -> None:
     rows = asyncio.run(collect(Stub([pick]), route))  # type: ignore[arg-type]
     assert rows and rows[0].key == "clevelandart:1958.39"
     assert rows[0].fields["title"].value == "The Red Kerchief"
+
+
+def test_tied_catalog_titles_keep_accents_and_do_not_depend_on_result_order():
+    route = HoldingsRoute(
+        collection="book",
+        title="Études",
+        calls=[call("openlibrary", "books.search", query="Études")],
+    )
+    original = Pick(0, _record("book:a", "ÉTUDES"))
+    other = Pick(0, _record("book:b", "Etudes"))
+    assert _select([original, other], route, ()) == original
+    assert _select([other, original], route, ()) == original
+    duplicate = Pick(0, _record("book:c", "Études"))
+    assert _select([duplicate, original], route, ()) is None
+
+
+def test_artist_position_alone_never_establishes_a_title():
+    route = HoldingsRoute(
+        collection="art",
+        creator="James Hall",
+        calls=[call("artic", "artworks.search", query="James Hall figure water boat")],
+    )
+    wrong = Pick(0, _record("art:a", "Flower", authors=["James Hall"]))
+    assert _select([wrong], route, ("figure", "water", "boat")) is None

@@ -14,7 +14,15 @@ from typing import cast
 
 from pydantic import JsonValue
 
-from pergamon.banks import STATE_CODES, US_STATES, BankQuery, bank_geography
+from pergamon.banks import (
+    STATE_CODES,
+    US_STATES,
+    BankQuery,
+    bank_geography,
+    branch_street,
+    core_name,
+    label_name,
+)
 from pergamon.intents import Route, call
 from pergamon.research import RecordCall
 
@@ -99,6 +107,48 @@ _EU = frozenset(
      "IT", "LV", "LT", "LU", "MT", "NL", "PL", "PT", "RO", "SK", "SI", "ES", "SE"}
 )
 _EUROSTAT_GEO = {"GR": "EL"}
+# Treasury's own series labels name the U.S. federal debt without naming a country.
+_US_DEBT = re.compile(
+    r"national debt|federal debt|debt to the penny|treasury|public debt outstanding|"
+    r"total public debt|debt outstanding|gross federal debt",
+    re.I,
+)
+# A foreign currency in the question identifies the country whose rate is quoted.
+_CURRENCY_COUNTRY = {
+    "EUR": "Euro Zone",
+    "GBP": "United Kingdom",
+    "JPY": "Japan",
+    "CAD": "Canada",
+    "CHF": "Switzerland",
+    "AUD": "Australia",
+    "NZD": "New Zealand",
+    "CNY": "China",
+    "INR": "India",
+    "BRL": "Brazil",
+    "MXN": "Mexico",
+    "KRW": "South Korea",
+    "SGD": "Singapore",
+    "HKD": "Hong Kong",
+    "ZAR": "South Africa",
+    "SEK": "Sweden",
+    "NOK": "Norway",
+    "DKK": "Denmark",
+    "PLN": "Poland",
+    "ILS": "Israel",
+    "THB": "Thailand",
+    "TRY": "Turkey",
+}
+
+
+def _quoted_country(question: str) -> str | None:
+    """The foreign country whose currency the question quotes against the dollar."""
+    foreign = [iso for _, _, iso in _country_participants(question) if iso != "US"]
+    if foreign:
+        return _country_label(foreign[0])
+    for _, _, code in _currency_mentions(question):
+        if code != "USD" and code in _CURRENCY_COUNTRY:
+            return _CURRENCY_COUNTRY[code]
+    return None
 
 _COUNTRY_ALIASES: tuple[tuple[str, str, int, str], ...] = tuple(
     sorted(
@@ -194,6 +244,26 @@ _NAME_STOP = frozenset(
 _NAME_CONNECTORS = frozenset({"of", "the", "and", "&", "de", "del", "la", "di", "van", "von"})
 _NAME_ALWAYS_DROP = frozenset({"bank", "banks", "banco", "trust", "savings", "thrift"})
 _BANK_MORPHEME = re.compile(r"\bbank(?:s|ing)?\b|\bbancorp\w*|\bbancshares\b|\bbanco\b|\bthrift\b")
+_TLD = r"(?:com|net|org|us|coop|bank|biz|info|financial|banking)"
+_HOST = re.compile(
+    rf"(?<![\w.@/])((?:[a-z0-9](?:[a-z0-9-]{{0,61}}[a-z0-9])?\.)+{_TLD})(?![a-z0-9-])", re.I
+)
+
+
+def _website(text: str) -> tuple[str | None, str | None]:
+    """The registrable label of a hostname the question mentions.
+
+    A website the user names is only a key for the public registry; it is never
+    fetched or presented as a source by this interpreter.
+    """
+    for match in _HOST.finditer(text):
+        labels = [part for part in match[1].lower().strip(".").split(".") if part]
+        if len(labels) < 2 or labels[-2] in {"www", "co", "com", "org", "net"}:
+            continue
+        label = re.sub(r"[^a-z0-9]", "", labels[-2])
+        if len(label) >= 3:
+            return label, match[1].lower().removeprefix("www.")
+    return None, None
 
 
 # ------------------------------------------------------------------ date parsing
@@ -364,6 +434,23 @@ def _country_codes(text: str) -> list[str]:
     return codes
 
 
+_MONEY_WORD = re.compile(r"\s*(?:dollars?|currency|cents?|denominated)\b", re.I)
+
+
+def _country_participants(text: str) -> list[tuple[int, int, str]]:
+    """Country mentions that act as a party, not as the name of a currency.
+
+    'U.S. dollar value' states a unit of account; it does not make the United
+    States a reporter or partner of the trade being described.
+    """
+    kept: list[tuple[int, int, str]] = []
+    for hit in _country_mentions(text):
+        if _MONEY_WORD.match(text, hit[1]):
+            continue
+        kept.append(hit)
+    return kept
+
+
 def _country_label(iso: str) -> str:
     for row_iso, _, display, _ in _COUNTRY_ROWS:
         if row_iso == iso:
@@ -384,7 +471,7 @@ def _currency_mentions(text: str) -> list[tuple[int, int, str]]:
         for match in re.finditer(rf"\b{code}\b", text):
             hits.append((match.start(), match.end(), code))
     for alias, code in _CURRENCY_ALIASES:
-        for match in re.finditer(rf"(?<!\w){re.escape(alias)}(?!\w)", text, re.I):
+        for match in re.finditer(rf"(?<!\w){re.escape(alias)}s?(?!\w)", text, re.I):
             hits.append((match.start(), match.end(), code))
     for symbol, code in _CURRENCY_SYMBOLS.items():
         for match in re.finditer(re.escape(symbol), text):
@@ -463,6 +550,9 @@ def _bank_name(text: str) -> str | None:
                     break
                 continue
             tokens.append(token)
+            # A name never continues past the end of its own sentence.
+            if re.search(r"[.!?;]$", token) and not re.fullmatch(r"(?:[A-Z]\.){2,}", token):
+                break
         if not tokens:
             continue
         name = re.sub(r"['’]s$", "", " ".join(tokens)).strip(" ,.;:?\"'’")
@@ -480,7 +570,8 @@ def _bank_name(text: str) -> str | None:
         morpheme = bool(_BANK_MORPHEME.search(lowered))
         cue = bool(
             re.search(
-                r"['’]s?\s*(?:fdic|cert|headquarter|branches?|financial|assets|deposits|"
+                r"^\s*(?:['’]s\s+)?(?:name|brand)\b"
+                r"|['’]s?\s*(?:fdic|cert|headquarter|branches?|financial|assets|deposits|"
                 r"active|operating|status|closed|failed|charter|hq\b)",
                 after,
             )
@@ -579,7 +670,8 @@ def _fdic(question: str) -> Route | None:
     cert = _cert(question)
     cue = bool(
         re.search(
-            r"\b(fdic|bank(?:s|ing)?|bancorp\w*|bancshares|banco|thrift|credit union)\b",
+            r"\b(fdic|bank(?:s|ing)?|bancorp\w*|bancshares|banco|thrift|credit union|lender)\b"
+            r"|federal deposit insurance|deposit insurance certificate",
             lowered,
         )
     )
@@ -592,12 +684,23 @@ def _fdic(question: str) -> Route | None:
     ):
         return Route(unsupported="FDIC BankFind search does not filter by asset or deposit size.")
     name, period = _bank_name(question), _period(question)
+    domain, host = _website(question)
     head_city, head_state, branch_city, branch_state = bank_geography(question, name)
+    street = branch_street(question)
     branches = bool(re.search(r"\bbranch(?:es)?\b", lowered))
+    # A report is a reported balance-sheet figure, not a deposit the user holds.
     report = bool(
         re.search(
-            r"financial report|financials|call report|balance sheet|total assets|"
-            r"deposits|net income|equity capital",
+            r"financial report|financials|call report|balance sheet|net income|equity capital|"
+            r"total assets|total deposits|deposits (?:of|for|in)\b|reported? .{0,24}deposits|"
+            r"reported (?:total )?(?:assets|net income)",
+            lowered,
+        )
+    )
+    charter = bool(
+        re.search(
+            r"chartering\s+state|state\s+charter|which\s+state\s+charters?|charter\s+(?:class|"
+            r"authority)|under\s+which\s+(?:state\s+)?charter",
             lowered,
         )
     )
@@ -617,17 +720,21 @@ def _fdic(question: str) -> Route | None:
                 cert=cert,
                 limit=100,
             )
-        if name:
+        if name or domain:
+            subject = core_name(name) if name else label_name(domain or "")
             return BankQuery(
-                calls=[_fdic_search(name, head_state, True, 20)],
+                calls=[_fdic_search(subject, head_state, True, 20)],
                 kind="related",
-                subject=name,
+                subject=name or subject,
+                domain=domain,
+                host=host,
                 unique=True,
                 wants="branches",
                 head_state=head_state,
                 branch_city=branch_city,
                 branch_state=branch_state,
-                scope=f"FDIC institution search for {name} (certificate needed for branches)",
+                branch_street=street,
+                scope=f"FDIC institution search for {subject} (certificate needed for branches)",
             )
         return Route(
             clarify="Which bank (name or FDIC certificate number) do you want branches for?"
@@ -664,26 +771,32 @@ def _fdic(question: str) -> Route | None:
                 cert=cert,
                 report_date=reported.isoformat(),
             )
-        if name:
+        if name or domain:
+            subject = core_name(name) if name else label_name(domain or "")
             return BankQuery(
-                calls=[_fdic_search(name, head_state, True, 20)],
+                calls=[_fdic_search(subject, head_state, True, 20)],
                 kind="related",
-                subject=name,
+                subject=name or subject,
+                domain=domain,
+                host=host,
                 unique=True,
                 wants="financials",
                 head_city=head_city,
                 head_state=head_state,
                 report_date=reported,
                 metric=_bank_metric(lowered),
-                scope=f"FDIC institution search for {name} on {reported.isoformat()}",
+                scope=f"FDIC institution search for {subject} on {reported.isoformat()}",
             )
         return Route(clarify="Which bank name or FDIC certificate number?")
     if cert:
-        return _one(
-            f"FDIC institution certificate {cert}", "fdic-banks", "institutions.get", cert=cert
+        return BankQuery(
+            calls=[call("fdic-banks", "institutions.get", cert=cert)],
+            wants="institution",
+            wants_charter=charter,
+            scope=f"FDIC institution certificate {cert}",
         )
-    if name:
-        if status:
+    if name or domain:
+        if status and name:
             return Route(
                 calls=[
                     _fdic_search(name, head_state, True, 5),
@@ -693,23 +806,27 @@ def _fdic(question: str) -> Route | None:
                 unique=True,
                 scope=f"FDIC active and inactive records for {name}",
             )
+        subject = core_name(name) if name else label_name(domain or "")
         return BankQuery(
             calls=[
                 _fdic_search(
-                    name,
+                    subject,
                     head_state,
                     True,
                     20,
                     sort="DESC" if re.search(r"largest|biggest", lowered) else None,
                 )
             ],
-            subject=name,
+            subject=name or subject,
+            domain=domain,
+            host=host,
             unique=True,
             wants="institution",
             head_city=head_city,
             head_state=head_state,
+            wants_charter=charter,
             rssd=bool(re.search(r"\brssd\b|federal reserve (?:identifier|id|number)", lowered)),
-            scope=f"FDIC institutions matching {name}",
+            scope=f"FDIC institutions matching {subject}",
         )
     stated = _count(question)
     largest = bool(re.search(r"largest|biggest", lowered))
@@ -778,9 +895,7 @@ def _treasury(question: str) -> Route | None:
         codes = _country_codes(question)
         if codes and "US" not in codes:
             return None
-        if not codes and not re.search(
-            r"national debt|federal debt|debt to the penny|treasury", lowered
-        ):
+        if not codes and not _US_DEBT.search(lowered):
             if _period(question) is None and not re.search(r"\bdata\b|\bstatistics\b", lowered):
                 return None
             return Route(clarify="Which country's government debt?")
@@ -834,22 +949,12 @@ def _treasury(question: str) -> Route | None:
             scope="U.S. Treasury daily public debt outstanding (USD)",
         )
     if treasury and re.search(r"rate of exchange|reporting rate|exchange rate", lowered):
-        codes = _country_codes(question)
-        country: str | None = None
-        if codes:
-            if codes[0] == "US":
-                return Route(
-                    unsupported="Treasury reporting rates quote foreign currency per U.S. dollar."
-                )
-            country = _country_label(codes[0])
-        elif re.search(r"euro\s*area|eurozone|\beuro\b", lowered):
-            country = "Euro Zone"
-        elif re.search(r"\byen\b|\bjapan\b", lowered):
-            country = "Japan"
-        elif re.search(r"\bpound\b|\bsterling\b|\buk\b", lowered):
-            country = "United Kingdom"
-        elif re.search(r"\bcanadian dollar\b|\bcanada\b", lowered):
-            country = "Canada"
+        participants = [iso for _, _, iso in _country_participants(question)]
+        if participants == ["US"]:
+            return Route(
+                unsupported="Treasury reporting rates quote foreign currency per U.S. dollar."
+            )
+        country = _quoted_country(question)
         if country is None:
             return Route(clarify="Which country's Treasury reporting rate of exchange?")
         period = _period(question)
@@ -888,8 +993,10 @@ def _treasury(question: str) -> Route | None:
             start = date(today.year, today.month, 1) - timedelta(days=62)
             end = today
         elif period.precision == "day":
-            start = date(period.start.year, period.start.month, 1)
-            end = _end_of_month(period.start.year, period.start.month)
+            # The series reports once a month, dated at the month end.
+            start = end = _end_of_month(period.start.year, period.start.month)
+        elif period.precision in ("month", "quarter"):
+            start = end = period.end
         else:
             start, end = period.start, period.end
         if (end - start).days > 3_660:
@@ -1174,7 +1281,7 @@ def _comtrade(question: str) -> Route | None:
     flows = _trade_flows(lowered)
     if not (explicit or flows):
         return None
-    mentions = _country_mentions(question)
+    mentions = _country_participants(question)
     seen: set[str] = set()
     unique: list[tuple[int, int, str]] = []
     for hit in mentions:
@@ -1290,6 +1397,12 @@ def _comtrade(question: str) -> Route | None:
 _FX_CUE = re.compile(
     r"\b(exchange|converted?|conversion|forex|worth|against)\b|rate of exchange", re.I
 )
+# A question can ask for one dated value at the end of a longer period.
+_POINT_IN_TIME = re.compile(
+    r"(?:\bclose|\bend)\s+of\b|\bat\s+the\s+(?:close|end)\b|\bas\s+of\b|"
+    r"\b(?:final|last)\s+(?:trading\s+)?(?:day|business\s+day|rate)\b|\bby\s+the\s+end\b",
+    re.I,
+)
 
 
 def _fx(question: str) -> Route | None:
@@ -1360,14 +1473,20 @@ def _fx(question: str) -> Route | None:
         return Route(unsupported="Frankfurter daily reference rates begin on 1999-01-04.")
     if (period.end - period.start).days > 366:
         return Route(unsupported="Frankfurter date ranges are limited to 366 days.")
+    # A month, quarter or year with an end-of-period cue selects that day's rate,
+    # so the selected row is the published value for the date asked about.
+    anchor = period.start
+    end_date = period.end
+    if period.precision in ("month", "quarter", "year") and _POINT_IN_TIME.search(question):
+        anchor = end_date = period.end
     alternatives: list[RecordCall] = []
-    if period.precision == "day" and period.start.weekday() >= 5:
+    if anchor == end_date and anchor.weekday() >= 5:
         alternatives = [
             call(
                 "frankfurter",
                 "rates.range",
-                start_date=(period.start - timedelta(days=3)).isoformat(),
-                end_date=(period.end + timedelta(days=1)).isoformat(),
+                start_date=(anchor - timedelta(days=3)).isoformat(),
+                end_date=(anchor + timedelta(days=1)).isoformat(),
                 base=base,
                 symbols=cast(JsonValue, symbols),
             )
@@ -1377,8 +1496,8 @@ def _fx(question: str) -> Route | None:
             call(
                 "frankfurter",
                 "rates.range",
-                start_date=period.start.isoformat(),
-                end_date=period.end.isoformat(),
+                start_date=anchor.isoformat(),
+                end_date=end_date.isoformat(),
                 base=base,
                 symbols=cast(JsonValue, symbols),
             )

@@ -12,6 +12,7 @@ import re
 from collections.abc import Mapping
 from datetime import date
 from typing import Literal
+from urllib.parse import urlsplit
 
 from pydantic import JsonValue
 
@@ -39,11 +40,57 @@ _SUFFIX = frozenset(
     "bank banks trust company co corporation corp inc incorporated national holding "
     "holdings group financial n.a. na the of and &".split()
 )
+# A leading article is never part of a registered name.
+_ARTICLES = frozenset({"the", "a", "an"})
+# A domain label drops the spaces of the name it stands for, so compare compacted forms.
+_COMPACT_SUFFIX = frozenset(
+    (
+        "bank",
+        "banks",
+        "bankna",
+        "na",
+        "bancorp",
+        "bancorporation",
+        "bancshares",
+        "trust",
+        "company",
+        "co",
+        "corporation",
+        "corp",
+        "inc",
+        "incorporated",
+        "financial",
+        "holding",
+        "holdings",
+        "group",
+        "fsb",
+        "ssb",
+        "savings",
+        "national",
+    )
+)
 Confidence = Literal["direct", "candidate"]
 
 
 def normalized(text: str) -> str:
     return " ".join(re.findall(r"\w+", text.casefold()))
+
+
+def _named(text: str) -> list[str]:
+    """Tokens of a name, without a leading article."""
+    tokens = normalized(text).split()
+    while tokens and tokens[0] in _ARTICLES:
+        tokens.pop(0)
+    return tokens
+
+
+def _compact(text: str) -> str:
+    return "".join(re.findall(r"[a-z0-9]", text.casefold()))
+
+
+def core_name(text: str) -> str:
+    """The name without a leading article, keeping its published letter case."""
+    return re.sub(r"^\s*(?:the|a|an)\s+", "", text.strip(), flags=re.I).strip(" ,")
 
 
 def _state_code(value: str) -> str | None:
@@ -58,7 +105,7 @@ def _state_code(value: str) -> str | None:
 
 def matches_name(title: str, subject: str) -> bool:
     """True only when the publisher title is the subject or adds a corporate suffix."""
-    title_tokens, subject_tokens = normalized(title).split(), normalized(subject).split()
+    title_tokens, subject_tokens = _named(title), _named(subject)
     if not subject_tokens:
         return False
     if title_tokens == subject_tokens:
@@ -68,6 +115,48 @@ def matches_name(title: str, subject: str) -> bool:
         and len(title_tokens) > len(subject_tokens)
         and all(word in _SUFFIX for word in title_tokens[len(subject_tokens) :])
     )
+
+
+def matches_label(title: str, label: str) -> bool:
+    """True when a website label names the publisher title once spaces are dropped."""
+    compact_title, compact_label = _compact(title), _compact(label)
+    if len(compact_label) < 3:
+        return False
+    if compact_title == compact_label:
+        return True
+    if not compact_title.startswith(compact_label):
+        return False
+    return compact_title[len(compact_label) :] in _COMPACT_SUFFIX
+
+
+_LABEL_MORPHEMES = (
+    "bancorporation",
+    "bancshares",
+    "bancorp",
+    "bankna",
+    "banking",
+    "savings",
+    "trust",
+    "bank",
+    "fsb",
+    "ssb",
+)
+
+
+def label_name(label: str) -> str:
+    """Restore the space a hostname label drops before a corporate morpheme."""
+    lowered = label.casefold()
+    for morpheme in _LABEL_MORPHEMES:
+        if lowered.endswith(morpheme) and len(label) > len(morpheme):
+            head = label[: len(label) - len(morpheme)]
+            return f"{head} {label[len(head) :]}" if head else label
+    return label
+
+
+def starts_name(title: str, stem: str) -> bool:
+    """True when the publisher title begins with the whole words of a name stem."""
+    title_tokens, stem_tokens = _named(title), _named(stem)
+    return bool(stem_tokens) and title_tokens[: len(stem_tokens)] == stem_tokens
 
 
 def _headquarters(facts: Mapping[str, JsonValue]) -> tuple[str | None, str | None]:
@@ -80,6 +169,20 @@ def _headquarters(facts: Mapping[str, JsonValue]) -> tuple[str | None, str | Non
     return city, state
 
 
+def _state_from(text: str) -> tuple[str | None, str]:
+    """Split a state off the start of text, ignoring any prose that follows it."""
+    words = text.strip().strip(" ,").split()
+    for take in range(min(3, len(words)), 0, -1):
+        code = _state_code(" ".join(words[:take]))
+        if code is not None:
+            return code, " ".join(words[take:])
+    if words:
+        head = re.match(r"([A-Z]{2})(?![A-Za-z])", words[0])
+        if head and head[1] in STATE_CODES:
+            return head[1], " ".join(words[1:])
+    return None, " ".join(words)
+
+
 def _leading_place(text: str) -> tuple[str | None, str | None]:
     """Parse the place at the start of text: 'Attica, Ohio', 'Pine Bluff', 'Tempe, AZ'."""
     raw = re.split(r"[.;?!]", text, maxsplit=1)[0].strip(" ,")
@@ -89,7 +192,9 @@ def _leading_place(text: str) -> tuple[str | None, str | None]:
     if len(parts) == 1 and raw.casefold() in US_STATES:
         return None, US_STATES[raw.casefold()]
     city = parts[0]
-    state = _state_code(parts[-1]) if len(parts) > 1 else None
+    state: str | None = None
+    if len(parts) > 1:
+        state, _ = _state_from(parts[-1])
     if state is None:
         lowered = raw.casefold()
         for name in _STATE_NAMES:
@@ -106,6 +211,44 @@ _HQ_ANCHOR = re.compile(r"\b(?:headquartered|based)\s+(?:in|at)\s+", re.I)
 _BRANCH_ANCHOR = re.compile(
     r"\bbranch(?:es)?(?:\s+office(?:s)?)?\b[^.;?!]{0,60}?\b(?:in|at|near)\s+", re.I
 )
+# A location in a clause about the person asking describes that person, not the bank.
+_ACTOR = re.compile(
+    r"\b(?:depositors?|account holders?|owners?|business owners?|residents?|customers?|"
+    r"savers?|investors?|readers?|users?|taxpayers?|farmers?|households?|individuals?|"
+    r"borrowers?|entrepreneurs?|small businesses?)\b",
+    re.I,
+)
+_BANKISH = re.compile(
+    r"\b(?:banks?|lender|institution|company|corporation|holding|holdings|trust|savings|"
+    r"financial|bancorp\w*|bancshares)\b",
+    re.I,
+)
+_LOCATED = re.compile(r"\b(?:in|at|near)\s+")
+_STREET = re.compile(
+    r"\b(?:on|at)\s+((?:\d{1,6}\s+)?[A-Z][\w.'-]*(?:\s+[A-Z][\w.'-]*){0,4}\s+"
+    r"(?:Street|St\.?|Avenue|Ave\.?|Road|Rd\.?|Boulevard|Blvd\.?|Drive|Dr\.?|Lane|Ln\.?|"
+    r"Way|Parkway|Pkwy\.?|Place|Pl\.?|Court|Ct\.?)\b)"
+)
+
+
+def _sentence_start(text: str, index: int) -> int:
+    return max([0, *(m.end() for m in re.finditer(r"[.;?!]\s", text[:index]))])
+
+
+def _actor_owns_place(question: str, index: int) -> bool:
+    """True when the nearest preceding clause subject is the person, not the bank."""
+    clause = question[_sentence_start(question, index) : index]
+    heads = [
+        *((m.end(), 0) for m in _ACTOR.finditer(clause)),
+        *((m.end(), 1) for m in _BANKISH.finditer(clause)),
+    ]
+    return bool(heads) and max(heads)[1] == 0
+
+
+def branch_street(question: str) -> str | None:
+    """The street a branch question attaches to one of the institution's offices."""
+    match = _STREET.search(question)
+    return match[1].strip() if match else None
 
 
 def _anchored_place(question: str, anchor: re.Pattern[str]) -> tuple[str | None, str | None]:
@@ -128,27 +271,39 @@ def bank_geography(
     branch_zone = len(question)
     if branch := _BRANCH_ANCHOR.search(question):
         branch_zone = branch.start()
+    if head_city is None:
+        for match in _LOCATED.finditer(question):
+            if match.start() >= branch_zone or _actor_owns_place(question, match.start()):
+                continue
+            city, state = _leading_place(question[match.end() :][:80])
+            if city and state:
+                head_city, head_state = city, state
+                break
     inside = " " + normalized(subject or "") + " "
     if head_state is None:
         for name in _STATE_NAMES:
             if " " + name + " " in inside:
                 continue
             qualifier = re.search(rf"\b{re.escape(name)}\s+banks?\b", question, re.I)
-            if qualifier:
+            if qualifier and not _actor_owns_place(question, qualifier.start()):
                 head_state = US_STATES[name]
                 break
             located = re.search(rf"\bin\s+{re.escape(name)}\b", question, re.I)
-            if located and located.start() < branch_zone:
+            if (
+                located
+                and located.start() < branch_zone
+                and not _actor_owns_place(question, located.start())
+            ):
                 head_state = US_STATES[name]
                 break
     if head_state is None:
         for match in re.finditer(r"\bin\s+([A-Z]{2})\b", question):
-            if match[1] in STATE_CODES:
+            if match[1] in STATE_CODES and not _actor_owns_place(question, match.start()):
                 head_state = match[1]
                 break
         else:
             for match in re.finditer(r"\b([A-Z]{2})\s+banks?\b", question):
-                if match[1] in STATE_CODES:
+                if match[1] in STATE_CODES and not _actor_owns_place(question, match.start()):
                     head_state = match[1]
                     break
     return head_city, head_state, branch_city, branch_state
@@ -162,6 +317,11 @@ class BankQuery(Route):
     head_state: str | None = None
     branch_city: str | None = None
     branch_state: str | None = None
+    branch_street: str | None = None
+    # A website label the question supplied, used only as a registry search key.
+    domain: str | None = None
+    host: str | None = None
+    wants_charter: bool = False
     report_date: date | None = None
     metric: str | None = None
     rssd: bool = False
@@ -172,23 +332,55 @@ def _cert(pick: Pick) -> int | None:
     return int(value) if value and value.isdigit() else None
 
 
+def _located(picks: list[Pick], route: BankQuery) -> list[Pick]:
+    """Keep institutions published at the head-office place the question attached."""
+    kept: list[Pick] = []
+    for pick in picks:
+        city, state = _headquarters(pick.record.facts)
+        if route.head_city and normalized(city or "") != normalized(route.head_city):
+            continue
+        if route.head_state and state != route.head_state:
+            continue
+        kept.append(pick)
+    return kept
+
+
+def _has_website(pick: Pick, requested: str) -> bool:
+    address = pick.record.facts.get("website")
+    if not isinstance(address, str):
+        return False
+    try:
+        host = urlsplit(address).hostname
+    except ValueError:
+        return False
+    return bool(host and host.removeprefix("www.") == requested)
+
+
 def _select_institution(picks: list[Pick], route: BankQuery) -> tuple[list[Pick], str | None]:
     subject = route.subject or ""
-    named = [pick for pick in picks if matches_name(pick.record.title, subject)]
-    if not named:
-        return [], "No returned institution name matched the requested bank."
+    if route.host:
+        matching = [pick for pick in picks if _has_website(pick, route.host)]
+        if not matching:
+            return [], "The registry did not confirm a matching website for this bank."
+        picks = matching
     if route.head_city or route.head_state:
-        kept: list[Pick] = []
-        for pick in named:
-            city, state = _headquarters(pick.record.facts)
-            if route.head_city and normalized(city or "") != normalized(route.head_city):
-                continue
-            if route.head_state and state != route.head_state:
-                continue
-            kept.append(pick)
-        if not kept:
-            return [], "No matching institution had the requested head-office location."
-        named = kept
+        picks = _located(picks, route)
+        if not picks:
+            return [], "No institution had the requested head-office location."
+    named = [pick for pick in picks if matches_name(pick.record.title, subject)] if subject else []
+    if not named and route.domain:
+        named = [pick for pick in picks if matches_label(pick.record.title, route.domain)]
+    if not named:
+        # A question can name only part of a registered name, such as one word of a
+        # hyphenated title.  That is the subject only when the head office agrees.
+        stem = [
+            pick for pick in picks if starts_name(pick.record.title, subject or route.domain or "")
+        ]
+        if len(stem) == 1 and (route.head_city or route.head_state or route.host):
+            return stem, None
+        if stem:
+            return stem, "Only part of the institution name matched. Specify its head office."
+        return [], "No returned institution name matched the requested bank."
     if len(named) > 1:
         return named, "More than one institution matches this name and location."
     return named, None
@@ -209,6 +401,37 @@ def _institution_row(
     }
     if pick.record.facts.get("headquarters"):
         fields["headquarters"] = _fact(pick, "facts.headquarters", confidence)
+    if pick.record.facts.get("website"):
+        fields["website"] = _fact(pick, "facts.website", confidence)
+    charter_gaps: dict[str, str] = {}
+    if route.wants_charter:
+        # The registry publishes a charter class and the institution's own state.
+        # Neither is stated as a chartering state unless the record carries one.
+        code = pick.record.facts.get("BKCLASS")
+        code = code.strip() if isinstance(code, str) else None
+        if code:
+            fields["charter_class_code"] = _fact(pick, "facts.BKCLASS", confidence)
+        if pick.record.facts.get("CHRTAGNT"):
+            fields["chartering_authority"] = _fact(pick, "facts.CHRTAGNT", confidence)
+        charter = next(
+            (
+                key
+                for key in ("chartering_state", "charter_state")
+                if isinstance(pick.record.facts.get(key), str)
+            ),
+            None,
+        )
+        if charter:
+            fields["chartering_state"] = _fact(pick, f"facts.{charter}", confidence)
+        elif code is not None and code.upper() == "N":
+            charter_gaps["chartering_state"] = (
+                "The bank has a national charter. Its headquarters state is a separate fact."
+            )
+        elif isinstance(pick.record.facts.get("jurisdiction"), str):
+            fields["chartering_state"] = _fact(pick, "facts.jurisdiction", "candidate")
+            charter_gaps["chartering_state"] = "The registry identifies an office state only."
+        else:
+            charter_gaps["chartering_state"] = "No chartering state was published."
     if route.rssd:
         if pick.record.identifiers.get("fdic_rssd_id"):
             fields["federal_reserve_rssd_id"] = _fact(pick, "identifiers.fdic_rssd_id", confidence)
@@ -219,6 +442,8 @@ def _institution_row(
     if pick.record.url:
         fields["record_url"] = _fact(pick, "url", confidence)
     row = Row(key=pick.record.id, fields=fields)
+    for name, reason in charter_gaps.items():
+        row.gaps[name] = reason
     if route.rssd and "federal_reserve_rssd_id" not in fields:
         row.gaps["federal_reserve_rssd_id"] = "The bank RSSD was not published."
     if gap:
@@ -235,6 +460,50 @@ def _address_parts(address: str) -> tuple[str | None, str | None]:
     return None, None
 
 
+_STREET_TYPE = {
+    "st": "street",
+    "street": "street",
+    "ave": "avenue",
+    "av": "avenue",
+    "avenue": "avenue",
+    "rd": "road",
+    "road": "road",
+    "blvd": "boulevard",
+    "boulevard": "boulevard",
+    "dr": "drive",
+    "drive": "drive",
+    "ln": "lane",
+    "lane": "lane",
+    "pkwy": "parkway",
+    "parkway": "parkway",
+    "pl": "place",
+    "place": "place",
+    "ct": "court",
+    "court": "court",
+    "hwy": "highway",
+    "highway": "highway",
+}
+
+
+def _street_words(text: str) -> list[str]:
+    return [_STREET_TYPE.get(word, word) for word in normalized(text).split()]
+
+
+def _street_matches(address: str, street: str) -> bool:
+    """True when the published address contains the street the question named."""
+    house = re.findall(r"\b\d{1,6}\b", normalized(street))
+    published = _street_words(address)
+    if house and house[0] not in published:
+        return False
+    wanted = [word for word in _street_words(street) if not word.isdigit()]
+    if not wanted:
+        return True
+    return any(
+        published[start : start + len(wanted)] == wanted
+        for start in range(len(published) - len(wanted) + 1)
+    )
+
+
 def _branch_matches(pick: Pick, route: BankQuery) -> bool:
     address = pick.record.facts.get("address")
     if not isinstance(address, str):
@@ -243,6 +512,8 @@ def _branch_matches(pick: Pick, route: BankQuery) -> bool:
     if route.branch_city and normalized(city or "") != normalized(route.branch_city):
         return False
     if route.branch_state and state != route.branch_state:
+        return False
+    if route.branch_street and not _street_matches(address, route.branch_street):
         return False
     return True
 
@@ -267,44 +538,90 @@ async def collect(run: Run, route: Route) -> list[Row]:
         raise TypeError("collect() needs a BankQuery")
     if not route.calls:
         return []
-    picks = await run.read(route.calls[0], 20)
-    if not picks:
-        run.note(f"No active FDIC institution matched {route.subject or 'the requested name'}.")
-        return []
-    named, problem = _select_institution(picks, route)
-    if problem and not named:
-        run.note(problem)
-        return []
-    if problem:
-        run.note(problem, incomplete=True)
-        return [_institution_row(pick, route, confidence="candidate") for pick in named]
-    chosen = named[0]
+    columns = ("BKCLASS", "CHRTAGNT") if route.wants_charter else ()
+    direct = route.calls[0].capability.endswith(".get")
+    if direct:
+        picks = await run.read(route.calls[0], 1, columns=columns)
+        if not picks:
+            run.note("The publisher returned no institution for the requested identifier.")
+            return []
+        chosen = institution = picks[0]
+    else:
+        picks = await run.read(route.calls[0], 20)
+        if not picks:
+            run.note(f"No active FDIC institution matched {route.subject or 'the requested name'}.")
+            return []
+        named, problem = _select_institution(picks, route)
+        if problem and not named:
+            run.note(problem)
+            return []
+        if problem:
+            run.note(problem, incomplete=True)
+            return [_institution_row(pick, route, confidence="candidate") for pick in named]
+        chosen = named[0]
     cert = _cert(chosen)
     if cert is None:
         run.note("The selected institution did not publish a certificate number.", incomplete=True)
         return []
-    detail = await run.read(call("fdic-banks", "institutions.get", cert=cert), 1)
-    institution = detail[0] if detail else chosen
-    if not detail:
-        run.note("The institution detail record was unavailable; the search row is cited.")
+    if not direct:
+        detail = await run.read(
+            call("fdic-banks", "institutions.get", cert=cert), 1, columns=columns
+        )
+        institution = detail[0] if detail else chosen
+        if not detail:
+            run.note("The institution detail record was unavailable; the search row is cited.")
+    expected = route.calls[0].options.get("cert") if direct else cert
+    if _cert(institution) != expected or (route.host and not _has_website(institution, route.host)):
+        run.note("The detail record conflicts with the requested bank identity.", incomplete=True)
+        return []
     identity = _institution_row(institution, route)
+    if route.wants_charter and "chartering_state" in identity.fields:
+        fact = identity.fields["chartering_state"]
+        if fact.confidence == "candidate":
+            run.note(
+                "The state shown is the institution's own state; the record does not "
+                "separately publish a chartering state."
+            )
 
     if route.wants == "branches":
-        branches = await run.read(call("fdic-banks", "locations.search", cert=cert, limit=100), 50)
+        # Read the office list in explicit pages: a requested office can sit past the
+        # first page, and only the office that matches the requested place is cited.
+        branches: list[Pick] = []
+        offset = 0
+        listed: int | None = None
+        while True:
+            page = await run.read(
+                call("fdic-banks", "locations.search", cert=cert, limit=20, offset=offset), 20
+            )
+            if not page:
+                break
+            branches.extend(page)
+            if any(_branch_matches(pick, route) for pick in branches):
+                break
+            last = run.report.sources[-1] if run.report.sources else None
+            listed = getattr(getattr(last, "page", None), "total", None)
+            offset += len(page)
+            if not listed or offset >= listed:
+                break
         selected = [pick for pick in branches if _branch_matches(pick, route)]
         if not selected:
-            where = ", ".join(part for part in (route.branch_city, route.branch_state) if part)
+            where = ", ".join(
+                part
+                for part in (route.branch_street, route.branch_city, route.branch_state)
+                if part
+            )
             run.note(
-                f"FDIC listed no office for {institution.record.title}"
-                + (f" in {where}" if where else "")
+                f"No match among the offices checked for {institution.record.title}"
+                + (f" at {where}" if where else "")
                 + ".",
                 incomplete=True,
             )
+            if listed and len(branches) < listed:
+                run.note(
+                    f"Only {len(branches)} of {listed} listed offices were read.", incomplete=True
+                )
             gap = "No listed office matched the requested branch location."
             return [_institution_row(institution, route, gap=gap)]
-        source = run.report.sources[-1]
-        if source.next_call is not None:
-            run.note("The office list covers a bounded window.", incomplete=True)
         if route.branch_city is None and len(selected) > 1:
             run.note("Several offices are listed for this institution.", incomplete=True)
         return [_branch_row(pick) for pick in selected]

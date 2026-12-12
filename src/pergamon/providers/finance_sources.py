@@ -28,7 +28,7 @@ FRANKFURTER_HOSTS = ("api.frankfurter.dev",)
 BLS_HOSTS = ("api.bls.gov",)
 
 FDIC_INSTITUTION_FIELDS = (
-    "CERT,NAME,CITY,STALP,STNAME,ASSET,ACTIVE,WEBADDR,NAMEHCR,FED_RSSD,RSSDHCR,BKCLASS"
+    "CERT,NAME,CITY,STALP,STNAME,ASSET,ACTIVE,WEBADDR,NAMEHCR,FED_RSSD,RSSDHCR,BKCLASS,CHRTAGNT"
 )
 FDIC_FINANCIAL_FIELDS = "CERT,REPDTE,ASSET,DEP,NETINC,LNLSNET,EQ"
 FDIC_LOCATION_FIELDS = "CERT,NAME,CITY,STALP,ZIP,ADDRESS,COUNTY"
@@ -206,6 +206,7 @@ class FDICAdapter(SourceAdapter):
             "rssd_id": text_value(record.get("FED_RSSD")),
             "holding_company_rssd_id": text_value(record.get("RSSDHCR")),
             "bank_class": text_value(record.get("BKCLASS")),
+            "chartering_authority": text_value(record.get("CHRTAGNT")),
             "record_url": FDIC_INSTITUTION_URL.format(cert=cert) if cert else None,
         }
 

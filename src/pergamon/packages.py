@@ -648,9 +648,14 @@ async def _from_reference(run: Run, route: PackageClue, picks: list[Pick]) -> li
     """PyPI has no topic search: take the name from a public page, confirm the record."""
     assert route.anchor
     anchor = re.compile(route.anchor)
-    pages = [p for p in picks if anchor.search(_text(p))]
+    # A matching task alone can point to software in a different ecosystem.
+    pages = [
+        p
+        for p in picks
+        if re.search(r"\b(?:python|pypi)\b", _text(p)) and anchor.search(_text(p))
+    ]
     if not pages:
-        run.note("No public reference page described the requested job.", incomplete=True)
+        run.note("No Python reference page described the requested job.", incomplete=True)
         return []
     question = run.request.question
     ranked = sorted(pages, key=lambda p: _coverage(question, _text(p)), reverse=True)

@@ -285,6 +285,7 @@ def test_equivalent_registry_offers_are_reported_as_unresolved(settings):
 
 def test_a_project_index_without_topic_search_uses_a_published_reference(settings):
     settings.enable_ask = True
+    requested = []
 
     def handler(request: httpx.Request):
         if request.url.host == "en.wikipedia.org":
@@ -301,6 +302,13 @@ def test_a_project_index_without_topic_search_uses_a_published_reference(setting
                                 "fullurl": "https://en.wikipedia.org/wiki/HTTP_cookie",
                             },
                             {
+                                "pageid": 3,
+                                "title": "Toucan",
+                                "extract": "Toucan is a long-standing C++ HTTP client library "
+                                "with a short friendly tagline about talking to web services.",
+                                "fullurl": "https://en.wikipedia.org/wiki/Toucan",
+                            },
+                            {
                                 "pageid": 2,
                                 "title": "Puffin (software)",
                                 "extract": "Puffin is an HTTP client library for the Python "
@@ -308,11 +316,12 @@ def test_a_project_index_without_topic_search_uses_a_published_reference(setting
                                 "fullurl": "https://en.wikipedia.org/wiki/Puffin_(software)",
                             },
                         ],
-                        "searchinfo": {"totalhits": 2},
+                        "searchinfo": {"totalhits": 3},
                     }
                 },
             )
         assert request.url.host == "pypi.org"
+        requested.append(request.url.path)
         assert request.url.path == "/pypi/puffin/json"
         return httpx.Response(
             200,
@@ -337,6 +346,7 @@ def test_a_project_index_without_topic_search_uses_a_published_reference(setting
     assert row["key"] == "Puffin"
     assert row["fields"]["summary"]["value"] == "Talking to web services, pleasantly"
     assert row["fields"]["reference_title"]["value"] == "Puffin (software)"
+    assert requested == ["/pypi/puffin/json"]
     assert result["sources"][-1]["provenance"]["attribution"] == "Python Package Index"
 
 

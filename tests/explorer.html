@@ -112,6 +112,13 @@
     clients[2].click();
     check(byId("setup").textContent.endsWith(" serve"), "Missing HTTP server command");
     byId("connect").close();
+    for (const width of [320, 855]) {
+      page.width = width;
+      await new Promise(resolve => win.requestAnimationFrame(resolve));
+      const nav = doc.querySelector("nav");
+      check(nav.scrollWidth <= nav.clientWidth, "Navigation overflow at " + width);
+    }
+    page.width = 390;
     status.textContent = "PASS · Task search, paging, quick start, source filters, links and connection methods";
   }
 

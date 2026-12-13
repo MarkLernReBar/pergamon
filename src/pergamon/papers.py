@@ -23,6 +23,11 @@ _ARXIV_ID = re.compile(r"\b\d{4}\.\d{4,5}(?:v\d+)?\b")
 _POSSESSIVE = re.compile(r"['’]s\b")
 _NAME_PART = re.compile(r"^(?:[A-Z][\w'’.-]*|[A-Z]\.)$")
 _INITIALISED = re.compile(r"\b((?:[A-Z]\.\s*){1,3})([A-Z][\w-]{1,30})\b")
+# Coordinated surnames can stand before the work they wrote without any possessive
+# ("<surname> and <surname> paper", "<surname>, <surname> and <surname> 1979 article").
+_COORDINATED = re.compile(
+    r"\b[A-Z][\w'’-]+(?:\s*(?:,\s*(?:and\s+)?|(?:and|&|und)\s+)[A-Z][\w'’-]+)+"
+)
 # A given name and surname credited with authoring a work in ordinary prose.
 _ATTRIBUTED = re.compile(
     r"\b([A-Z][a-z]{1,20})\s+(?:[A-Z]\.\s+){0,2}([A-Z][\w'’-]{1,30})\s+([a-z]{3,})\b"
@@ -253,8 +258,36 @@ def _possessive_surnames(text: str) -> list[str]:
     return surnames
 
 
+def _quoted_span(text: str, position: int) -> bool:
+    """A quoted title is a work, so the capitalized words inside it credit nobody."""
+    return any(match.start() < position < match.end() for match in _QUOTED.finditer(text))
+
+
+def _coordination_surnames(text: str) -> list[str]:
+    """Every author a coordinated name group credits when it stands before the work."""
+    surnames: list[str] = []
+    for match in _COORDINATED.finditer(text):
+        if _quoted_span(text, match.start()) or not _names_a_work(text, match.end()):
+            continue
+        if re.search(r"['’]s$", match[0]):
+            # A possessive byline is credited once, by _possessive_surnames.
+            continue
+        names = re.findall(r"[A-Z][\w'’-]+", match[0])
+        if len(names) < 2:
+            continue
+        # "<surname> and <surname> University study" names an institution, not two people.
+        following = _folded_words(text[match.end() : match.end() + 40])
+        if following and following[0] in _INSTITUTIONS:
+            continue
+        if any(name.casefold() in _INSTITUTIONS for name in names):
+            continue
+        if all(_person(name) for name in names):
+            surnames.extend(names)
+    return surnames
+
+
 def _authors(text: str) -> list[str]:
-    names: list[str] = _possessive_surnames(text)
+    names: list[str] = [*_possessive_surnames(text), *_coordination_surnames(text)]
     if match := _AUTHOR.search(text):
         for part in match[1].split(" and "):
             surname = part.split()[-1].rstrip(".")

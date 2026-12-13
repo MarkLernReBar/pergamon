@@ -749,6 +749,22 @@ footer {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 13px;
 }
+#related-note {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+  margin: 0 0 15px;
+}
+#cards:has(.suggested-operation) {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+}
+.task .suggested-operation {
+  margin: 9px 0 15px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
 .task {
   position: relative;
   display: flex;

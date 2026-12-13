@@ -22,8 +22,8 @@
     <meta name="theme-color" content="#0d2060" />
     <link rel="icon" href="assets/mark.svg" />
     <link rel="preload" as="font" href="assets/newsreader.woff2" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="assets/site.css?v=9bce76c3c3" />
-    <script src="assets/app.js?v=6a70e8abb7" defer></script>
+    <link rel="stylesheet" href="assets/site.css?v=ebf050776b" />
+    <script src="assets/app.js?v=c437d6e0ba" defer></script>
   </head>
   <body>
     <a class="skip" href="#tasks">Skip to tasks</a>
@@ -82,7 +82,7 @@
               type="search"
               id="find-task"
               aria-label="Search tasks and providers"
-              placeholder="Try filings, jobs, ZIP code or a publisher link"
+              placeholder="Try a question, a topic or a publisher link"
               disabled
             />
           </label>
@@ -131,6 +131,9 @@
           <a class="arrow" id="publisher-open" href="#sources">Open in source explorer →</a>
         </div>
         <div id="topics" role="group" aria-label="Filter tasks by category"></div>
+        <p id="related-note" role="status" hidden>
+          Related tasks. Check the source, location and required inputs before using a result.
+        </p>
         <div id="cards"></div>
         <div id="task-empty" hidden>
           <h3 id="task-empty-title">No tasks found</h3>

@@ -35,6 +35,7 @@ class TaskCard(BaseModel):
     id: str = Field(pattern=r"^[a-z0-9-]+$")
     title: str = Field(min_length=1)
     terms: str
+    subjects: str | None = Field(default=None, min_length=1)
     providers: list[str] = Field(min_length=1)
     operation: str | None = None
 

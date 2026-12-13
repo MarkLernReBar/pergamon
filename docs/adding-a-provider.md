@@ -86,6 +86,8 @@ Add the provider id to its category in `GROUPS` in `scripts/export_explorer.py`.
 
 List the provider in the relevant card in `scripts/tasks.source.json`. `docs/assets/tasks.json` is generated from that file and the manifests, so do not edit it by hand. The first provider supplies the default example. Set `operation` to open a specific capability of that provider. Each card belongs to one category.
 
+Use `terms` for literal searches. The optional `subjects` string lists the words that can suggest this card when no literal search matches a longer question. Choose nouns that identify the job, such as “patent” or “applicant”. A location, date or output field alone can point at an unrelated job. If you omit `subjects`, the finder uses words from the title. Try a natural question and inspect the operation and inputs it opens.
+
 Run `make catalog` and commit `docs/providers.md`, `docs/openapi.json`, `docs/assets/providers.json` and `docs/assets/tasks.json`. Update the counts in the README and explorer when adding new operations. Run `make check` to validate the generated inputs through the records API.
 
 ## 9. Check the contribution

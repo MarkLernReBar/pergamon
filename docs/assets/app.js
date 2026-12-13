@@ -454,7 +454,111 @@ function taskMatch(task, words) {
   return first;
 }
 
-function taskCard({ task, item, op }) {
+// Full questions often include names, dates and other values that belong in
+// the eventual request. Keep literal directory matches first, then use the
+// vocabulary of the tasks themselves when no entry contains every word.
+const contextWords = new Set(`a about above after again all an and any are as at be been before between
+  both by can could did do does during each for from give had has have how i if in is it its latest
+  list look me most new now of on or over recent show since so than that the their them these
+  this those to under until up was were what when where which who whose why will with within
+  would you your check compare current currently data details discover explore find get information
+  lookup name near number one open public read record records return search see tell trace using verify
+  average based common date dates day days different first last main month months next official
+  organization organizations published roughly time times today top total type types usa us week weeks
+  year years yet state states country countries monthly item items location locations
+  used including region regions review city municipal`.split(/\s+/));
+
+function topicWords(text) {
+  const words = text.toLowerCase().normalize("NFKD").replace(/\p{M}/gu, "")
+    .replace(/\b(?:new york city|city of new york)\b/g, "nyc")
+    .replace(/\b(?:on the air|television|the show|a show)\b/g, "tv")
+    .replace(/\brecalled\b/g, "recall")
+    .match(/\p{L}+/gu) || [];
+  return new Set(words.filter((w) => w.length > 1 && !contextWords.has(w)).map((word) => {
+    if (word.length > 4 && word.endsWith("ies")) return word.slice(0, -3) + "y";
+    if (word.length > 4 && /(?:sses|shes|ches|xes|zes)$/.test(word)) return word.slice(0, -2);
+    if (word.length > 2 && word.endsWith("s") && !/(?:ss|us|is|as|ios|gps|irs)$/.test(word)) {
+      return word.slice(0, -1);
+    }
+    return word;
+  }));
+}
+
+function indexTopics(groups) {
+  const frequency = new Map();
+  const entries = groups.map((task) => {
+    const title = topicWords(task.title);
+    const portal = task.id.startsWith("portals-");
+    const subjects = topicWords(portal ? "dataset catalog" : task.subjects || task.title);
+    for (const term of subjects) frequency.set(term, (frequency.get(term) || 0) + 1);
+    const choices = task.sources.flatMap((item) => {
+      const name = topicWords(item.name + " " + (shortNames[item.id] || ""));
+      if (portal) {
+        for (const term of ["portal", "dataset", "catalog", "service", "government"]) name.delete(term);
+      }
+      return item.operations.map((op) => ({
+        item, op, name, required: topicWords(op.required.join(" ")),
+        hasSearch: item.operations.some((other) =>
+          other.id.split(".")[0] === op.id.split(".")[0] && /\.(?:search|by_\w+)$/.test(other.id)
+        ),
+        // Matching an input or operation name is stronger than a word in
+        // the output description (e.g. searching by applicant vs reading one).
+        keys: topicWords([op.id, ...op.required].join(" ")),
+        words: new Set([...name, ...topicWords(op.summary)]),
+      }));
+    });
+    return {task, title, subjects, choices, portal};
+  });
+
+  // Count each task once, so a country with many catalogs doesn't outweigh a
+  // specialist subject. Rarer terms contribute more than general ones.
+  const weight = (word) => Math.log1p(groups.length / (frequency.get(word) || 1));
+  return (query) => {
+    if (/^\s*(?:please\s+)?(?:write|translate|compose|rewrite|draft|draw|format|shorten|summarize)\b/i.test(query)) return [];
+    const terms = Array.from(topicWords(query));
+    if (!terms.length) return [];
+    // In "papers about inflation", papers are the requested resource.
+    const [opening, qualifier] = query.split(/\b(?:on|about|by|for|with|in)\b/i, 2);
+    const focus = topicWords(qualifier ? opening : "");
+    const score = (words) => terms.reduce((s, term) => s + (words.has(term) ? weight(term) : 0), 0);
+    const catalogs = /\b(?:datasets?|portals?|catalogs?|open data|socrata|dataverse|ckan)\b/i.test(query);
+    if (catalogs && !terms.includes("dataset")) terms.push("dataset");
+    const ranked = [];
+    for (const {task, title, subjects, choices, portal} of entries) {
+      if (portal && !catalogs) continue;
+      const subject = score(subjects);
+      if (!subject) continue;
+      const base = subject + score(title);
+      const primary = terms.some((word) => focus.has(word) && title.has(word) && subjects.has(word));
+      let best;
+      for (const {item, op, name, required, hasSearch, keys, words} of choices) {
+        if (portal && !score(name)) continue;
+        // Prefer a way to find the identifier over a detail read that already needs it.
+        const preferred = item === task.sources[0] && op.id === task.operation;
+        if (!preferred && hasSearch && op.required.length && /\.(?:get|detail)$/.test(op.id) && !score(required)) continue;
+        const value = base + 2 * score(keys) + score(words);
+        if (!best || value > best.score || (value === best.score && preferred)) {
+          best = {task, item, op: op.id, summary: op.summary, score: value, primary};
+        }
+      }
+      if (best) ranked.push(best);
+    }
+    ranked.sort((a, b) => Number(b.primary) - Number(a.primary) || b.score - a.score);
+    // Different tasks can lead to the same operation. Show its scope once.
+    const seen = new Set();
+    const cutoff = Math.max(0, ...ranked.map((row) => row.score)) * 0.30;
+    return ranked.filter((row) => {
+      const key = row.item.id + ":" + row.op;
+      if (seen.has(key) || (!row.primary && row.score < cutoff)) return false;
+      seen.add(key);
+      return true;
+    });
+  };
+}
+
+let relatedTasks;
+
+function taskCard({ task, item, op, summary }) {
   const card = document.createElement("a");
   card.className = "task";
   const url = new URL(location.href);
@@ -484,7 +588,15 @@ function taskCard({ task, item, op }) {
     more.textContent = "+" + (names.length - visible);
     sources.append(more);
   }
-  card.append(icon, title, sources);
+  card.append(icon, title);
+  if (summary) {
+    const detail = document.createElement("p");
+    detail.className = "suggested-operation";
+    detail.textContent = summary;
+    card.append(detail);
+    sources.textContent = item.name;
+  }
+  card.append(sources);
   return card;
 }
 
@@ -590,6 +702,7 @@ const filler = new Set("a an the for and find get in on show me look up to is of
 function renderTasks() {
   const match = publisherMatch(taskQuery.value);
   showPublisher(match);
+  byId("related-note").hidden = true;
   if (match) {
     byId("task-empty").hidden = !!match.sources.length;
     return;
@@ -597,11 +710,15 @@ function renderTasks() {
   const words = tokens(taskQuery.value);
   const terms = words.filter((word) => !filler.has(word));
   const queryTerms = terms.length ? terms : words;
-  const matches = tasks.map((task) => taskMatch(task, queryTerms)).filter(Boolean);
+  let matches = tasks.map((task) => taskMatch(task, queryTerms)).filter(Boolean);
   // A request for a bank should put a banking task ahead of World Bank procurement.
   const titleHits = ({ task }) =>
     queryTerms.filter((word) => contains(tokens(task.title), word)).length;
   if (queryTerms.length) matches.sort((a, b) => titleHits(b) - titleHits(a));
+  if (!matches.length && queryTerms.length && !hostText.test(taskQuery.value.trim())) {
+    relatedTasks ??= indexTopics(tasks);
+    matches = relatedTasks(taskQuery.value);
+  }
   for (const button of byId("topics").children) {
     button.setAttribute("aria-pressed", String(button.value === topic));
     const count = matches.filter(
@@ -613,6 +730,7 @@ function renderTasks() {
   const filtered = matches.filter(({ task }) => !topic || task.category === topic);
   const start = page * perPage;
   const row = filtered.slice(start, start + perPage);
+  byId("related-note").hidden = !row[0]?.summary;
   byId("cards").replaceChildren(...row.map(taskCard));
   byId("task-empty").hidden = !!row.length;
   byId("range").textContent = row.length

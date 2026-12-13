@@ -95,6 +95,44 @@
       check(matches[0].get("provider") === provider && matches[0].get("operation") === operation,
         "Wrong destination for " + term);
     }
+    const related = byId("related-note");
+    const currentUrl = win.location.href;
+    for (const [question, provider, operation] of [
+      ["Which patents list a particular applicant by name?", "epo-patents", "patents.by_applicant"],
+      ["What is the weather forecast for Boston next week?", "openmeteo", "forecast.get"],
+      ["What's the weather like in Tokyo?", "openmeteo", "forecast.get"],
+      ["Find preprints about algorithms and models", "arxiv", "papers.search"],
+      ["Any consumer products recalled for safety reasons in June?", "cpsc", "recalls.search"],
+      ["Were there mountain lion sightings in Oregon?", "gbif", "occurrences.search"],
+      ["Is this television show still airing?", "tvmaze", "shows.search"],
+      ["How has the population of Ghana changed?", "worldbank", "indicators.series"],
+      ["Which novels did this author write?", "openlibrary", "books.search"],
+      ["Which datasets can I search for municipal records in New York City?", "portal-data-cityofnewyork-us", "datasets.search"],
+      ["What vehicle recalls match a particular make and model?", "nhtsa", "recalls.by_vehicle"],
+      ["What's the legal entity identifier of this organization?", "gleif", "lei-records.search"],
+      ["Hotel rates", "odh-stays", "accommodations.search"],
+    ]) {
+      const [top] = search(question);
+      check(top?.get("provider") === provider && top.get("operation") === operation,
+        "Unrelated first suggestion for " + question);
+      check(!related.hidden && cards.firstElementChild.querySelector(".suggested-operation")?.textContent,
+        "Missing scope for a related task");
+      check(win.location.href === currentUrl && !cards.firstElementChild.href.includes(encodeURIComponent(question)),
+        "Question leaked into a link");
+      check(doc.documentElement.scrollWidth <= win.innerWidth, "Suggested operation overflows");
+    }
+    const npm = search("Where do I look up the version of an npm package?");
+    check(npm.filter(q => q.get("provider") === "npmjs" && q.get("operation") === "packages.get").length === 1,
+      "A package read should appear once even when more than one card links to it");
+    check(!search("Shorten this letter about a company and its jobs").length && related.hidden,
+      "Suggested operations for a text edit");
+    check(!search("Translate this weather report into Italian").length && related.hidden,
+      "A writing request kept the last suggestion");
+    for (const unrelated of ["Capital of France", "Find the home address of John Smith", "Phone number of my senator"]) {
+      check(!search(unrelated).length && related.hidden, "Unrelated task for " + unrelated);
+    }
+    check(!search("flibbertigibbet quxxyz").length && related.hidden, "Unrecognized subject got a suggestion");
+    check(search("EIN").length === 1 && related.hidden, "Related notice persisted on a literal hit");
     // A pasted publisher link opens the registered source and never enters a URL.
     const panel = byId("publisher");
     const before = win.location.href;

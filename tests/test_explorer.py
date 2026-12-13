@@ -139,6 +139,7 @@ def test_task_cards_cover_the_registry_and_open_real_operations() -> None:
         id: str = Field(pattern=r"^[a-z0-9-]+$")
         title: str = Field(min_length=1)
         terms: str
+        subjects: str | None = Field(default=None, min_length=1)
         providers: list[str] = Field(min_length=1)
         operation: str | None = None
 

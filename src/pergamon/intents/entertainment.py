@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 import unicodedata
+from collections.abc import Callable
 from datetime import datetime
 from typing import Literal
 
@@ -22,7 +23,7 @@ _SPACE = re.compile(r"\s+")
 # subject, so a capitalised run made only of these cannot name a work or club.
 _STOP = frozenset(
     "a an the and or of for in on at from with to by as is was are were be been do does did "
-    "what which who whom whose when where how why this that these those it its "
+    "what which who whom whose when where how why this that these those it its there "
     "season seasons matchday round final last closing club clubs team teams "
     "franchise league record records catalog catalogue entry number show series "
     "music artist band group".split()
@@ -190,6 +191,13 @@ _ARTIST_FRAME = re.compile(
     r"(?P<name>[A-Z][\w'’&.-]*(?:\s+(?:[A-Z][\w'’&.-]*|of|the|and|&))*)"
     r"(?=[,.;:!?]|\s+(?:and|who|which|that|is|was|has|had|with)\b|$)"
 )
+# A question may open with the act itself and then gloss it: "X, the Icelandic
+# post-rock band that recorded Y". The name is the run before the comma; the
+# appositive only has to name what kind of act it is.
+_LEAD_ARTIST = re.compile(
+    r"^(?P<name>[A-Z][\w'’&.-]*(?:\s+[A-Z][\w'’&.-]*){0,3}),\s+\S+\s+"
+    r"(?P<appositive>(?:\S+\s+){0,6}\S+)"
+)
 
 # A description of a work, not a request for a count, a cast or a schedule.
 _DESCRIBES = re.compile(
@@ -246,6 +254,19 @@ _HOME_PARK = re.compile(
     r"(?:its|their|his)\s+home\b",
     re.I,
 )
+# Venues are named, not filed: a directory carries a ground's name but never a
+# park as a city. Only an explicit "plays at" plus a ground-shaped name counts.
+_VENUE_NOUN = (
+    r"(?:Ballpark|Park|Field|Stadium|Arena|Centre|Center|Garden|Gardens|Dome|"
+    r"Coliseum|Bowl|Grounds|Speedway|Complex)"
+)
+_PLAYS_AT = re.compile(
+    r"\b(?i:play(?:s|ed)?|compete[sd]?|host(?:s|ed)?)\s+"
+    r"(?i:(?:(?:their|its|his)\s+(?:home\s+)?(?:games?|fixtures?|matches?)\s+)?)"
+    r"(?i:at|in)\s+"
+    r"(?P<venue>[A-Z][\w'’&.-]*(?:\s+[A-Z][\w'’&.-]*){0,3}\s+" + _VENUE_NOUN + r")"
+    r"(?=[,.;:!?]|\s+(?i:and|which|who|that|for|on|during|when|where|is|was)\b|$)"
+)
 _CITY = re.compile(
     r"\b(?:in|at|from|near)\s+"
     r"(?P<city>[A-Z][\w'’.-]*(?:\s+[A-Z][\w'’.-]*){0,2})"
@@ -301,19 +322,55 @@ def _named_run(text: str, found: list[str]) -> None:
         found.append(name)
 
 
-def _framed_name(pattern: re.Pattern[str], text: str, group: str = "name") -> str | None:
-    match = next(
-        (found for clause in _clauses(text) if (found := pattern.search(clause))), None
-    )
-    if match is None:
-        return None
-    name = match.group(group).strip(" ,;:.")
-    tokens = _normal(name).split()
-    if not tokens or all(token in _STOP for token in tokens):
-        return None
-    if any(token in _CALENDAR for token in tokens):
-        return None
-    return name
+def _is_league_name(name: str) -> bool:
+    """Whether a framed phrase names the league rather than the club under it.
+
+    "What does <league>'s record carry for <club>" frames a phrase after "for"
+    twice; the league phrase comes first and is not a team.
+    """
+    if _MLB.search(name) or _NHL.search(name) or _BUNDESLIGA.search(name):
+        return True
+    return any(token in _LEAGUE_WORDS for token in _normal(name).split())
+
+
+def _framed_name(
+    pattern: re.Pattern[str],
+    text: str,
+    group: str = "name",
+    *,
+    reject: Callable[[str], bool] | None = None,
+) -> str | None:
+    """The first framed phrase that could name the subject.
+
+    A rejected candidate (a league, say) is not the answer, but it is also not a
+    reason to stop: the club is named later in the same clause.
+    """
+    for clause in _clauses(text):
+        for match in pattern.finditer(clause):
+            name = match.group(group).strip(" ,;:.")
+            tokens = _normal(name).split()
+            if not tokens or all(token in _STOP for token in tokens):
+                continue
+            if any(token in _CALENDAR for token in tokens):
+                continue
+            if reject is not None and reject(name):
+                continue
+            return name
+    return None
+
+
+# A full-text search ANDs its terms, so a whole sentence of qualifiers can match
+# nothing at all. The page gate below, not the query, drops other media; the
+# query only has to carry the words a right page is likeliest to share.
+_SEARCH_TERMS = 8
+
+
+def _search_query(text: str) -> str:
+    """The most specific few content words, kept in the order they were asked."""
+    terms = _query_terms(text)
+    longest = sorted(range(len(terms)), key=lambda index: (-len(terms[index]), index))
+    kept = set(longest[:_SEARCH_TERMS])
+    return " ".join(term for index, term in enumerate(terms) if index in kept)[:290]
 
 
 def _query_terms(text: str) -> list[str]:
@@ -459,6 +516,12 @@ def _music(text: str, suggestion: str | None) -> EntertainmentRoute | None:
         return None
     artist = _framed_name(_ARTIST_FRAME, text)
     if artist is None:
+        # "X, the Icelandic post-rock band ...": the act opens the sentence and
+        # its description follows, so the appositive has to name a kind of act.
+        appositive = _LEAD_ARTIST.search(_clauses(text)[0])
+        if appositive and _ACT_NOUN.search(appositive.group("appositive")):
+            artist = _clean(appositive.group("name"))
+    if artist is None:
         artist = _clean(suggestion) if suggestion else None
     if artist is None:
         return EntertainmentRoute(
@@ -547,9 +610,12 @@ def _team(text: str) -> EntertainmentRoute | None:
     if _PLAYERS.search(text):
         return None
     leagues = [medium for pattern, medium in ((_MLB, "mlb"), (_NHL, "nhl")) if pattern.search(text)]
-    target = _framed_name(_TEAM_FRAME, text)
-    venue = _framed_name(_HOME_PARK, text, "venue")
+    target = _framed_name(_TEAM_FRAME, text, reject=_is_league_name)
+    venue = _framed_name(_HOME_PARK, text, "venue") or _framed_name(_PLAYS_AT, text, "venue")
     city = _framed_name(_CITY, text, "city")
+    if venue is not None and city is not None and (_fits(city, venue) or _fits(venue, city)):
+        # The same words served as both clues; the ground is the finer one.
+        city = None
     moved = next(
         (found for clause in _clauses(text) if (found := _RELOCATION.search(clause))), None
     )
@@ -571,7 +637,7 @@ def _team(text: str) -> EntertainmentRoute | None:
             )
     wants_attribute = _TEAM_ATTR.search(text) is not None
     if target is None and venue is None and city is None and leagues and wants_attribute:
-        names = _proper_names(text)
+        names = [name for name in _proper_names(text) if not _is_league_name(name)]
         target = names[-1] if names else None
     if target is None and venue is None and city is None:
         # A directory or league-wide request stays with the older rules.
@@ -647,7 +713,7 @@ def _described_route(text: str) -> EntertainmentRoute | None:
     terms = _query_terms(text)
     if len(terms) < 2:
         return None
-    query = " ".join(terms)[:290]
+    query = _search_query(text)
     if _tv_described(text):
         return EntertainmentRoute(
             medium="television",
@@ -1049,7 +1115,7 @@ async def _music_rows(run: Run, route: EntertainmentRoute) -> list[Row]:
     picks = await run.read(route.calls[0], 10, columns=_MUSIC_COLUMNS)
     rows = _name_rows(run, picks, route.target, "artist")
     if rows:
-        run.note("The artist came from a proposal and is cited only as the matched record.")
+        run.note("The catalog matched the artist name. Other biographical clues may be unverified.")
     return rows
 
 
@@ -1107,12 +1173,22 @@ def _club_rows(run: Run, picks: list[Pick], route: EntertainmentRoute) -> list[R
 
 async def _mlb_rows(run: Run, route: EntertainmentRoute) -> list[Row]:
     picks = await run.read(route.calls[0], _DIRECTORY_SIZE, columns=_MLB_COLUMNS)
-    return _club_rows(run, picks, route)
+    rows = _club_rows(run, picks, route)
+    if rows and route.venue is not None:
+        run.note("The home ground was matched against the venue field of the same feed.")
+    return rows
 
 
 async def _nhl_rows(run: Run, route: EntertainmentRoute) -> list[Row]:
     picks = await run.read(route.calls[0], _DIRECTORY_SIZE, columns=_NHL_COLUMNS)
-    return _club_rows(run, picks, route)
+    rows = _club_rows(run, picks, route)
+    if route.venue is not None and not rows:
+        run.note(
+            "The NHL team directory states no home venue, so a ground name cannot "
+            "choose a club from it.",
+            incomplete=True,
+        )
+    return rows
 
 
 async def _team_rows(run: Run, route: EntertainmentRoute) -> list[Row]:
@@ -1120,6 +1196,8 @@ async def _team_rows(run: Run, route: EntertainmentRoute) -> list[Row]:
     groups = await run.read_many(route.calls, _DIRECTORY_SIZE, columns=_TEAM_COLUMNS)
     scored = [entry for group in groups for entry in _club_scores(group, route)]
     rows = _rows(run, _best(scored), _club_description(route))
+    if rows and route.venue is not None and any(c.provider == "nhl" for c in route.calls):
+        run.note("Only the MLB feed states a home venue; the NHL directory has none.")
     if rows:
         run.note("The club name, not the question wording, chose the league directory.")
         if route.season is not None:

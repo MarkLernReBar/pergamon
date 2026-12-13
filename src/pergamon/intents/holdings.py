@@ -30,6 +30,7 @@ from pergamon.intents.collections import (
     _quotes,
     _trim,
     _unquoted,
+    archive_item_id,
 )
 from pergamon.questions import Row
 from pergamon.research import RecordCall, clue_word
@@ -46,6 +47,10 @@ _ART_NOUN_RE = re.compile(
 )
 # "painted in 1860" is a statement about a picture, not about house paint.
 _ART_VERB_RE = re.compile(r"\bpainted\s+(?:in|by|around|circa|c\.|about)\b", re.I)
+_ARTIST_SUBJECT = re.compile(
+    r"^(?:In \d{4},? )?(?P<artist>[A-ZÀ-ÖØ-Þ][\w’'-]+(?: [A-ZÀ-ÖØ-Þ][\w’'-]+){1,3}) "
+    r"(?:painted|drew|etched|sketched|sculpted|carved) (?P<subject>[^,.;!?]+)"
+)
 _BOOK_NOUN_RE = re.compile(
     r"\b(?:books?|novels?|ebooks?|e-books?|graphic novels?|memoirs?|biograph(?:y|ies)|"
     r"monographs?|treatises?)\b",
@@ -520,6 +525,10 @@ def _museum(text: str) -> tuple[Museum | None, bool]:
 
 
 def _valid_archive_identifier(text: str) -> str | None:
+    # A specific archive item takes precedence over a description of the film.
+    if item := archive_item_id(text):
+        if any(c.isdigit() for c in item):
+            return item
     if match := _IA_URL_RE.search(text):
         return match[1].rstrip(".,;:?!")
     for match in _IA_ID_RE.finditer(text):
@@ -1276,9 +1285,14 @@ def _interpret_art(text: str, suggestion: str | None) -> Route | None:
     title = explicit_title(text) or _suggestion(suggestion)
     creator, strict = _creator_facts(text)
     year = _year(text, title)
-    terms = _content_terms(text, title, creator, year)
+    subject = text
+    artist = _ARTIST_SUBJECT.match(text)
+    if artist and (name := _clean_creator(artist["artist"])):
+        creator, strict = name, True
+        subject = artist["subject"]
+    terms = _content_terms(subject, title, creator, year)
     named_place = bool(named or _SUPPORTED_COLLECTION_RE.search(text))
-    described = _work_topic(text) and not _LIST_RE.search(text)
+    described = (artist is not None or _work_topic(text)) and not _LIST_RE.search(text)
     if not (title or suggestion or _indirect(text) or described or (named_place and terms)):
         return None
     if not any((title, creator, terms)):

@@ -68,7 +68,11 @@ _ACTION = re.compile(
     r"^(?:(?:can|could|would) you |please |help me )*(?:send|write|draft|translate|e-?mail|"
     r"message|schedule|remind|post to|sign up|book (?:a|an|my|me|the)|reserve|order|cancel|"
     r"forward|add(?! up\b)|pay|apply|buy|sell|subscribe|call|download|upload|"
-    r"delete|submit|publish|create a logo|rename|"
+    r"delete|submit|publish|create a logo|rename|negotiate|"
+    r"(?:give|make)\b.{0,75}\b(?:a|the) (?:phone )?call|"
+    r"(?:put|enter|enroll?)\b.{0,100}\b(?:on|in|into)\b.{0,50}"
+    r"\b(?:list|register|registry|directory)|"
+    r"register (?:my|our|this|the)\b.{0,80}\b(?:with|for|in)|"
     r"(?:sort|clean|format|deduplicate|edit|modify|move|reorder|reorgani[sz]e)\b.*"
     r"\b(?:attached|files?|folder|spreadsheet|uploads?))\b",
     re.I,
@@ -76,9 +80,12 @@ _ACTION = re.compile(
 
 
 _UNPUBLISHED = re.compile(
-    r"\b(?:valuation.{0,60}(?:funding|round)|(?:how much|what (?:revenue|profits?)) "
+    r"\b(?:(?:valuation|valued at|worth).{0,60}(?:funding|financing|round)|"
+    r"(?:how much|what (?:revenue|profits?)) "
     r"did .{1,80} (?:make|earn|bring in)(?: last| this)|"
     r"(?:profits?|revenue|earnings|valuation).{0,80}(?:private company|no accounts|no filings)|"
+    r"(?:rates?|prices?|profits?|shares?) (?:will|might|could) .{0,40}"
+    r"\b(?:next|future|rise|fall|tomorrow)|"
     r"(?:predict|forecast|will).{0,45}\b(?:rates?|prices?|profits?|shares?)\b.{0,40}"
     r"(?:next|future|rise|fall|tomorrow))\b",
     re.I,
@@ -171,6 +178,8 @@ def interpret(question: str) -> Route | None:
         return restricted
     if snapshot := snapshots.interpret(clean):
         return snapshot
+    if collections.archive_item_id(clean):
+        return collections.interpret(clean)
     wiki = re.fullmatch(
         r"(?:find|look up|search for|show|get)\s+(?:(?:a|the)\s+)?wikidata\s+"
         r"(?:entit(?:y|ies)|items?|records?)\s+(?:for|about|matching)\s+(.+?)[?.]?",
@@ -277,6 +286,8 @@ def _ground(registry: ProviderRegistry, text: str, route: Route) -> Route:
     ):
         return route
     if route.calls[0].provider == "wikidata" and re.search(r"\bwikidata\b", text, re.I):
+        return route
+    if route.calls[0].provider == "internetarchive" and route.calls[0].capability == "items.get":
         return route
     ranked = registry.rank_capabilities(text, limit=3)
     if any(

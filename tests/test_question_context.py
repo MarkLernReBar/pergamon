@@ -33,6 +33,11 @@ def private(settings):
         "List the people made redundant at a named company last month.",
         "Reorganize all files in this folder by modification date.",
         "Find a current technician's name from private bank records.",
+        "What do you think interest rates will do next year?",
+        "How much is the firm valued at during the latest financing round?",
+        "Give the distributor a call to discuss pricing.",
+        "Please put my cafe on the local business register.",
+        "Could you register my store with the county?",
     ],
 )
 def test_unsupported_personal_checks_never_reach_publishers(private, question):
@@ -57,6 +62,21 @@ def test_no_currency_or_registry_identifier(private, question):
     answer = api.post("/v1/ask", json={"question": question}).json()
     assert answer["status"] == "clarify" and answer["guidance"]
     assert not answer["calls"] and not contacts
+
+
+def test_explicit_archive_item_stays_an_exact_lookup(private):
+    api, contacts = private
+    question = (
+        "Archive item SummerTour1984 is a travel film about a road trip. "
+        "Give me the title, date and production company."
+    )
+    result = api.post("/v1/ask", json={"question": question, "preview": True}).json()
+    assert not contacts
+    assert result["status"] == "preview"
+    assert len(result["calls"]) == 1
+    call = result["calls"][0]
+    assert (call["provider"], call["capability"]) == ("internetarchive", "items.get")
+    assert call["options"] == {"identifier": "SummerTour1984"}
 
 
 def test_zip_weather_input_chooses_real_first_hop(private):

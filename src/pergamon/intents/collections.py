@@ -792,7 +792,7 @@ def _loc_item(text: str) -> str | None:
     return None
 
 
-def _internet_archive_item(text: str) -> str | None:
+def archive_item_id(text: str) -> str | None:
     for regex in (_IA_URL_RE, _IA_ID_RE, _GENERIC_ARCHIVE_ID_RE):
         match = regex.search(text)
         if match:
@@ -1220,7 +1220,7 @@ def _archive_query(text: str, title: str | None, author: str | None, subject: st
 
 
 def _archive_route(text: str, limit: int | None) -> Route:
-    item = _internet_archive_item(text)
+    item = archive_item_id(text)
     if item:
         return Route(
             calls=[call("internetarchive", "items.get", identifier=item)],
@@ -1653,7 +1653,7 @@ def interpret(question: str) -> Route | None:
                 scope="Library of Congress item metadata",
             ),
         )
-    if archive_item := _internet_archive_item(text):
+    if archive_item := archive_item_id(text):
         return _identifier_route(
             text,
             Route(

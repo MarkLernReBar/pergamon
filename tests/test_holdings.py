@@ -60,6 +60,18 @@ def test_description_routes_to_the_regional_museum_without_instruction_words() -
     assert route.title is None
 
 
+def test_verb_distinguishes_the_artist_from_the_museum_and_followup() -> None:
+    route = interpret(
+        "Mary Cassatt painted a mother and child in a garden, and the painting is in "
+        "a Chicago museum. Check the museum's catalog for the artwork number."
+    )
+    assert isinstance(route, HoldingsRoute)
+    assert route.creator == "Mary Cassatt" and route.creator_strict
+    assert route.museum == "artic"
+    assert set(route.terms) == {"mother", "child", "garden"}
+    assert route.calls[0].options["query"].startswith("Mary Cassatt ")
+
+
 def test_unquoted_book_title_is_planned_as_publisher_fields() -> None:
     route = _route(
         "Look up the 1965 novel Dune by Frank Herbert in the open book catalog and "

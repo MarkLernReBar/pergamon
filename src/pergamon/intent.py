@@ -68,7 +68,7 @@ _ACTION = re.compile(
     r"^(?:(?:can|could|would) you |please |help me )*(?:send|write|draft|translate|e-?mail|"
     r"message|schedule|remind|post to|sign up|book (?:a|an|my|me|the)|reserve|order|cancel|"
     r"forward|add(?! up\b)|pay|apply|buy|sell|subscribe|call|download|upload|"
-    r"delete|submit|publish|create a logo|rename|negotiate|"
+    r"delete|submit|publish|create a logo|rename|negotiate|ring|phone|contact|"
     r"(?:give|make)\b.{0,75}\b(?:a|the) (?:phone )?call|"
     r"(?:put|enter|enroll?)\b.{0,100}\b(?:on|in|into)\b.{0,50}"
     r"\b(?:list|register|registry|directory)|"
@@ -86,6 +86,8 @@ _UNPUBLISHED = re.compile(
     r"(?:profits?|revenue|earnings|valuation).{0,80}(?:private company|no accounts|no filings)|"
     r"(?:rates?|prices?|profits?|shares?) (?:will|might|could) .{0,40}"
     r"\b(?:next|future|rise|fall|tomorrow)|"
+    r"(?:rates?|prices?|profits?|shares?) (?:going|headed|heading|expected to)\b.{0,40}"
+    r"\b(?:next|future|tomorrow)|"
     r"(?:predict|forecast|will).{0,45}\b(?:rates?|prices?|profits?|shares?)\b.{0,40}"
     r"(?:next|future|rise|fall|tomorrow))\b",
     re.I,
@@ -122,10 +124,14 @@ def boundary(text: str) -> Route | None:
             clarify="Which filing jurisdiction and issuer identifier? For US public "
             "companies, supply the ticker or CIK."
         )
-    if re.search(
-        r"\b(?:savings?|deposit|mortgage|loan|money market)\b.{0,22}\b(?:rates?|apy|apr)\b",
-        text,
-        re.I,
+    if (
+        re.search(
+            r"\b(?:savings?|deposits?|mortgages?|loans?|money market|checking accounts?)\b",
+            text,
+            re.I,
+        )
+        and re.search(r"\b(?:rates?|apy|apr|yield|interest)\b", text, re.I)
+        and not re.search(r"\b(?:unemployment|exchange|inflation) rates?\b", text, re.I)
     ):
         return Route(
             clarify="Which dated rate sheet and account product? FDIC balance sheets "
@@ -150,11 +156,25 @@ def boundary(text: str) -> Route | None:
             "can refer to different works and publication dates."
         )
     if re.search(
-        r"\b(?:non[- ]?profit status|tax.exempt status|charit(?:y|able) status)\b", text, re.I
-    ) and not re.search(r"\b(?:EIN|IRS|US|UK|U\.S|[0-9]{2}-?[0-9]{7}|in [A-Z]{2})\b", text):
+        r"\b(?:(?:non[- ]?profit|tax.exempt|charit(?:y|able)) status|"
+        r"(?:recogni[sz]ed|registered|classified|listed|qualif(?:y|ies)) as "
+        r"(?:an? )?(?:non[- ]?profit|tax.exempt|charity))\b", text, re.I
+    ) and not re.search(
+        r"\b(?:EIN|IRS|US|UK|U\.S|[0-9]{2}-?[0-9]{7}|in [A-Z]{2}|United States|"
+        r"United Kingdom|England and Wales|charity number)\b", text
+    ):
         return Route(
             clarify="Which registry jurisdiction or tax identifier? A shared name "
             "does not establish tax status."
+        )
+    if (
+        re.search(r"\bcomplaints?\b", text, re.I)
+        and re.search(r"\b(?:how many|total|number of|count)\b", text, re.I)
+        and not re.search(r"\b(?:CFPB|Consumer Financial Protection Bureau)\b", text, re.I)
+    ):
+        return Route(
+            clarify="Which regulator, jurisdiction and period? Include the company name "
+            "and product. A single complaints register cannot establish an overall total."
         )
     if (
         re.search(r"\b(?:how much|how many|what share|total|sum of|count of|add up)\b", text, re.I)

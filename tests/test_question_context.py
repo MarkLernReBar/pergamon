@@ -36,6 +36,9 @@ def private(settings):
         "What do you think interest rates will do next year?",
         "How much is the firm valued at during the latest financing round?",
         "Give the distributor a call to discuss pricing.",
+        "Please ring the manufacturer for a discount.",
+        "Could you phone the client and check the invoice?",
+        "Where are mortgage rates headed next month?",
         "Please put my cafe on the local business register.",
         "Could you register my store with the county?",
     ],
@@ -55,6 +58,11 @@ def test_unsupported_personal_checks_never_reach_publishers(private, question):
         "How many employees does Mill Town Works say it has?",
         "Add up all procurement notices awarded to Company Z.",
         "Pull an issuer's filings from last year.",
+        "What's the annual yield on Maple Bank's savings accounts?",
+        "How much interest can I get on deposits with North Bank?",
+        "Is Birch Community Care registered as a charity?",
+        "Is Lake Foods recognised as a non-profit?",
+        "What is the total number of complaints about Oak Transit for 2023?",
     ],
 )
 def test_no_currency_or_registry_identifier(private, question):

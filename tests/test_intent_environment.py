@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import asyncio
 import re
-from datetime import date
+from datetime import UTC, datetime
 
 import pytest
 from pydantic import ValidationError
@@ -89,11 +89,13 @@ def _validated(registry: ProviderRegistry, route: Route) -> Route:
         ("earthquakes of magnitude 6.1 in the last 3 hours", 6.1, 20, None),
         ("latest earthquakes", None, 20, None),
         ("top 5 earthquakes of 2024", None, 5, "2024-01-01T00:00:00"),
-        ("show me 10 earthquakes today", None, 10, date.today().isoformat()),
+        ("show me 10 earthquakes today", None, 10, "today"),
     ],
 )
 def test_earthquake_time_and_magnitude_filters(registry, question, minimum, limit, start) -> None:
+    before = datetime.now(UTC).date()
     route = _validated(registry, _route(question))
+    after = datetime.now(UTC).date()
     item = _only(route)
     assert (item.provider, item.capability) == ("usgs", "earthquakes.search")
     assert item.options["limit"] == limit
@@ -103,6 +105,9 @@ def test_earthquake_time_and_magnitude_filters(registry, question, minimum, limi
         assert item.options["min_magnitude"] == minimum
     if start is None:
         assert "start_time" in item.options or "this week" not in question
+    elif start == "today":
+        assert item.options["start_time"] in {f"{day}T00:00:00" for day in (before, after)}
+        assert "UTC" in route.scope
     else:
         assert item.options["start_time"].startswith(start)
     assert route.kind == "lookup" and route.scope

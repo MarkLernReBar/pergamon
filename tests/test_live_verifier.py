@@ -14,6 +14,40 @@ import pytest
 SCRIPTS = Path(__file__).resolve().parents[1] / "scripts"
 
 
+def test_season_checks_count_places_and_match_each_period(monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.syspath_prepend(str(SCRIPTS))
+    from verify_parity import check_record_counts
+
+    from pergamon.contracts import ExecuteResponse
+
+    periods = [
+        {"start": "2026-05-01", "stop": "2026-09-30"},
+        {"start": "2026-12-05", "stop": "2027-03-29"},
+    ]
+    result = ExecuteResponse.model_validate({
+        "provider": "odh-stays",
+        "capability": "operating_seasons.search",
+        "data": {"count": 1, "seasons": [{"id": "lift", "schedules": periods}]},
+        "primitives": [
+            {
+                "kind": "event", "provider": "odh-stays", "title": "Lift", "name": "Lift",
+                "id": f"odh-stays:season:lift:{period['start']}:{period['stop']}",
+            }
+            for period in periods
+        ],
+        "provenance": {
+            "source_urls": ["https://tourism.api.opendatahub.com/v1/ODHActivityPoi"],
+            "fetched_at": "2026-12-13T00:00:00Z", "upstream_status": 200,
+        },
+    })
+    check_record_counts(result)
+    with pytest.raises(AssertionError):
+        check_record_counts(result.model_copy(update={"primitives": result.primitives[:1]}))
+    result.primitives[1].id = "odh-stays:season:other:2026-12-05:2027-03-29"
+    with pytest.raises(AssertionError):
+        check_record_counts(result)
+
+
 async def test_verifier_keeps_earlier_results_and_stops_retries(tmp_path: Path, monkeypatch):
     monkeypatch.syspath_prepend(str(SCRIPTS))
     from live_verify import LiveContext, RateLimited, save_case

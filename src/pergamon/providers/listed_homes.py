@@ -116,8 +116,9 @@ def _sql_quote(value: str) -> str:
 class ListedHomesAdapter(SourceAdapter):
     provider_id = "listed-homes"
 
-    def __init__(self, http: HttpGateway) -> None:
+    def __init__(self, http: HttpGateway, *, hud_timeout: float | None = None) -> None:
         self._http = http
+        self._hud_timeout = hud_timeout
         super().__init__()
 
     def describe(self) -> ProviderDescriptor:
@@ -178,7 +179,9 @@ class ListedHomesAdapter(SourceAdapter):
             clauses.append(f"UPPER(CITY)='{_sql_quote(options.city.upper())}'")
         if options.zip_code:
             clauses.append(f"DISPLAY_ZIP_CODE={int(options.zip_code)}")
-        meta = await self._http.get(HUD_LAYER, allowed_hosts=hosts, params={"f": "json"})
+        meta = await self._http.get(
+            HUD_LAYER, allowed_hosts=hosts, params={"f": "json"}, timeout_seconds=self._hud_timeout
+        )
         ensure_success(meta, provider=self.provider_id)
         layer = as_object(meta.json(), context="HUD layer metadata")
         if "error" in layer:
@@ -190,6 +193,7 @@ class ListedHomesAdapter(SourceAdapter):
         result = await self._http.get(
             f"{HUD_LAYER}/query",
             allowed_hosts=hosts,
+            timeout_seconds=self._hud_timeout,
             params={
                 "where": " AND ".join(clauses),
                 "outFields": "*",
@@ -386,5 +390,5 @@ class ListedHomesAdapter(SourceAdapter):
         )
 
 
-def build_adapters(http: HttpGateway) -> list[SourceAdapter]:
-    return [ListedHomesAdapter(http)]
+def build_adapters(http: HttpGateway, *, hud_timeout: float | None = None) -> list[SourceAdapter]:
+    return [ListedHomesAdapter(http, hud_timeout=hud_timeout)]

@@ -11,10 +11,10 @@ Exit code 0 means the file was written. Exit code 2 means an input was rejected 
 
 ## Reproduce the published comparison
 
-The [website](https://marklernrebar.github.io/pergamon/coverage.html) displays the [published comparison](assets/check-history.json). It combines the local 0.5 check, [GitHub Actions run 49135572551](https://github.com/MarkLernReBar/pergamon/actions/runs/49135572551) and the 0.6 local check. These are three samples for each of twelve operations. All passed, so all tied on the observed success rate. Sort the timing columns to compare the measured responses.
+The [website](https://marklernrebar.github.io/pergamon/coverage.html) displays the [published comparison](assets/check-history.json). It combines local checks from 0.5, 0.6 and 0.7 with GitHub Actions runs [49135572551](https://github.com/MarkLernReBar/pergamon/actions/runs/49135572551) and [49150396171](https://github.com/MarkLernReBar/pergamon/actions/runs/49150396171). All five samples for each of twelve operations passed, so all tied on the observed success rate. Sort the timing columns to compare the measured responses. The [operation index](operation-checks.md) covers the wider registry.
 
 ```sh
-uv run --frozen python scripts/acceptance/history.py docs/benchmarks/0.6/checks/*.json docs/assets/checks.json --output history.json
+uv run --frozen python scripts/acceptance/history.py docs/benchmarks/*/checks/*.json docs/assets/checks.json --output history.json
 cmp history.json docs/assets/check-history.json
 ```
 

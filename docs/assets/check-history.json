@@ -2,10 +2,11 @@
   "schema_version": 1,
   "min_samples": 3,
   "first_checked_at": "2026-12-13T16:22:40.916580Z",
-  "last_checked_at": "2026-12-13T17:41:36.417591Z",
+  "last_checked_at": "2026-12-13T19:15:29.601903Z",
   "versions": [
     "0.5.0",
-    "0.6.0"
+    "0.6.0",
+    "0.7.0"
   ],
   "duplicates_ignored": 0,
   "reports": [
@@ -23,6 +24,16 @@
       "sha256": "20104910420ba2d729087c2b60341e213e87e2ef6446785b183c44ac2120ae43",
       "version": "0.6.0",
       "checked_at": "2026-12-13T17:41:36.417591Z"
+    },
+    {
+      "sha256": "d30a28f0c64726167fd12022470a2921f5b2dab8e88a8c553798d6255f3aff1a",
+      "version": "0.6.0",
+      "checked_at": "2026-12-13T19:00:53.708913Z"
+    },
+    {
+      "sha256": "8cce6553a425d2139995da04b1c36621744a73ccd252a5f95890433d95b586e2",
+      "version": "0.7.0",
+      "checked_at": "2026-12-13T19:15:29.601903Z"
     }
   ],
   "operations": [
@@ -31,21 +42,21 @@
       "capability": "profiles.get",
       "rank": 1,
       "unranked_reason": null,
-      "samples": 3,
-      "valid": 3,
+      "samples": 5,
+      "valid": 5,
       "failed": 0,
       "valid_rate": 1.0,
       "hosts": [
         "public.api.bsky.app"
       ],
       "fresh": {
-        "samples": 3,
+        "samples": 5,
         "median_ms": 215.0,
-        "min_ms": 179,
-        "max_ms": 348
+        "min_ms": 144,
+        "max_ms": 534
       },
       "cached": {
-        "samples": 3,
+        "samples": 5,
         "median_ms": 3.0,
         "min_ms": 1,
         "max_ms": 43
@@ -74,6 +85,22 @@
           "fresh_ms": 348,
           "cached_ms": 1,
           "failure": null
+        },
+        {
+          "report": "d30a28f0c64726167fd12022470a2921f5b2dab8e88a8c553798d6255f3aff1a",
+          "passed": true,
+          "records": 1,
+          "fresh_ms": 144,
+          "cached_ms": 43,
+          "failure": null
+        },
+        {
+          "report": "8cce6553a425d2139995da04b1c36621744a73ccd252a5f95890433d95b586e2",
+          "passed": true,
+          "records": 1,
+          "fresh_ms": 534,
+          "cached_ms": 1,
+          "failure": null
         }
       ]
     },
@@ -82,21 +109,21 @@
       "capability": "profiles.search",
       "rank": 1,
       "unranked_reason": null,
-      "samples": 3,
-      "valid": 3,
+      "samples": 5,
+      "valid": 5,
       "failed": 0,
       "valid_rate": 1.0,
       "hosts": [
         "public.api.bsky.app"
       ],
       "fresh": {
-        "samples": 3,
+        "samples": 5,
         "median_ms": 285.0,
         "min_ms": 232,
-        "max_ms": 296
+        "max_ms": 382
       },
       "cached": {
-        "samples": 3,
+        "samples": 5,
         "median_ms": 2.0,
         "min_ms": 1,
         "max_ms": 43
@@ -125,6 +152,22 @@
           "fresh_ms": 296,
           "cached_ms": 2,
           "failure": null
+        },
+        {
+          "report": "d30a28f0c64726167fd12022470a2921f5b2dab8e88a8c553798d6255f3aff1a",
+          "passed": true,
+          "records": 5,
+          "fresh_ms": 246,
+          "cached_ms": 43,
+          "failure": null
+        },
+        {
+          "report": "8cce6553a425d2139995da04b1c36621744a73ccd252a5f95890433d95b586e2",
+          "passed": true,
+          "records": 5,
+          "fresh_ms": 382,
+          "cached_ms": 1,
+          "failure": null
         }
       ]
     },
@@ -133,24 +176,24 @@
       "capability": "journals.works",
       "rank": 1,
       "unranked_reason": null,
-      "samples": 3,
-      "valid": 3,
+      "samples": 5,
+      "valid": 5,
       "failed": 0,
       "valid_rate": 1.0,
       "hosts": [
         "api.crossref.org"
       ],
       "fresh": {
-        "samples": 3,
-        "median_ms": 414.0,
-        "min_ms": 256,
+        "samples": 5,
+        "median_ms": 256.0,
+        "min_ms": 143,
         "max_ms": 633
       },
       "cached": {
-        "samples": 3,
+        "samples": 5,
         "median_ms": 2.0,
-        "min_ms": 2,
-        "max_ms": 43
+        "min_ms": 1,
+        "max_ms": 44
       },
       "observations": [
         {
@@ -176,6 +219,22 @@
           "fresh_ms": 256,
           "cached_ms": 2,
           "failure": null
+        },
+        {
+          "report": "d30a28f0c64726167fd12022470a2921f5b2dab8e88a8c553798d6255f3aff1a",
+          "passed": true,
+          "records": 2,
+          "fresh_ms": 143,
+          "cached_ms": 44,
+          "failure": null
+        },
+        {
+          "report": "8cce6553a425d2139995da04b1c36621744a73ccd252a5f95890433d95b586e2",
+          "passed": true,
+          "records": 2,
+          "fresh_ms": 214,
+          "cached_ms": 1,
+          "failure": null
         }
       ]
     },
@@ -184,22 +243,22 @@
       "capability": "works.references",
       "rank": 1,
       "unranked_reason": null,
-      "samples": 3,
-      "valid": 3,
+      "samples": 5,
+      "valid": 5,
       "failed": 0,
       "valid_rate": 1.0,
       "hosts": [
         "api.crossref.org"
       ],
       "fresh": {
-        "samples": 3,
+        "samples": 5,
         "median_ms": 50.0,
         "min_ms": 34,
         "max_ms": 133
       },
       "cached": {
-        "samples": 3,
-        "median_ms": 2.0,
+        "samples": 5,
+        "median_ms": 4.0,
         "min_ms": 1,
         "max_ms": 43
       },
@@ -227,6 +286,22 @@
           "fresh_ms": 50,
           "cached_ms": 1,
           "failure": null
+        },
+        {
+          "report": "d30a28f0c64726167fd12022470a2921f5b2dab8e88a8c553798d6255f3aff1a",
+          "passed": true,
+          "records": 3,
+          "fresh_ms": 57,
+          "cached_ms": 43,
+          "failure": null
+        },
+        {
+          "report": "8cce6553a425d2139995da04b1c36621744a73ccd252a5f95890433d95b586e2",
+          "passed": true,
+          "records": 3,
+          "fresh_ms": 35,
+          "cached_ms": 4,
+          "failure": null
         }
       ]
     },
@@ -235,22 +310,22 @@
       "capability": "works.updates",
       "rank": 1,
       "unranked_reason": null,
-      "samples": 3,
-      "valid": 3,
+      "samples": 5,
+      "valid": 5,
       "failed": 0,
       "valid_rate": 1.0,
       "hosts": [
         "api.crossref.org"
       ],
       "fresh": {
-        "samples": 3,
+        "samples": 5,
         "median_ms": 390.0,
         "min_ms": 287,
         "max_ms": 583
       },
       "cached": {
-        "samples": 3,
-        "median_ms": 1.0,
+        "samples": 5,
+        "median_ms": 3.0,
         "min_ms": 1,
         "max_ms": 43
       },
@@ -278,6 +353,22 @@
           "fresh_ms": 287,
           "cached_ms": 1,
           "failure": null
+        },
+        {
+          "report": "d30a28f0c64726167fd12022470a2921f5b2dab8e88a8c553798d6255f3aff1a",
+          "passed": true,
+          "records": 2,
+          "fresh_ms": 311,
+          "cached_ms": 43,
+          "failure": null
+        },
+        {
+          "report": "8cce6553a425d2139995da04b1c36621744a73ccd252a5f95890433d95b586e2",
+          "passed": true,
+          "records": 2,
+          "fresh_ms": 413,
+          "cached_ms": 3,
+          "failure": null
         }
       ]
     },
@@ -286,21 +377,21 @@
       "capability": "apps.get",
       "rank": 1,
       "unranked_reason": null,
-      "samples": 3,
-      "valid": 3,
+      "samples": 5,
+      "valid": 5,
       "failed": 0,
       "valid_rate": 1.0,
       "hosts": [
         "itunes.apple.com"
       ],
       "fresh": {
-        "samples": 3,
-        "median_ms": 40.0,
+        "samples": 5,
+        "median_ms": 49.0,
         "min_ms": 23,
-        "max_ms": 103
+        "max_ms": 142
       },
       "cached": {
-        "samples": 3,
+        "samples": 5,
         "median_ms": 2.0,
         "min_ms": 1,
         "max_ms": 44
@@ -329,6 +420,22 @@
           "fresh_ms": 40,
           "cached_ms": 1,
           "failure": null
+        },
+        {
+          "report": "d30a28f0c64726167fd12022470a2921f5b2dab8e88a8c553798d6255f3aff1a",
+          "passed": true,
+          "records": 1,
+          "fresh_ms": 142,
+          "cached_ms": 43,
+          "failure": null
+        },
+        {
+          "report": "8cce6553a425d2139995da04b1c36621744a73ccd252a5f95890433d95b586e2",
+          "passed": true,
+          "records": 1,
+          "fresh_ms": 49,
+          "cached_ms": 1,
+          "failure": null
         }
       ]
     },
@@ -337,21 +444,21 @@
       "capability": "apps.search",
       "rank": 1,
       "unranked_reason": null,
-      "samples": 3,
-      "valid": 3,
+      "samples": 5,
+      "valid": 5,
       "failed": 0,
       "valid_rate": 1.0,
       "hosts": [
         "itunes.apple.com"
       ],
       "fresh": {
-        "samples": 3,
-        "median_ms": 240.0,
-        "min_ms": 126,
+        "samples": 5,
+        "median_ms": 126.0,
+        "min_ms": 82,
         "max_ms": 267
       },
       "cached": {
-        "samples": 3,
+        "samples": 5,
         "median_ms": 3.0,
         "min_ms": 2,
         "max_ms": 43
@@ -380,6 +487,22 @@
           "fresh_ms": 126,
           "cached_ms": 2,
           "failure": null
+        },
+        {
+          "report": "d30a28f0c64726167fd12022470a2921f5b2dab8e88a8c553798d6255f3aff1a",
+          "passed": true,
+          "records": 3,
+          "fresh_ms": 82,
+          "cached_ms": 43,
+          "failure": null
+        },
+        {
+          "report": "8cce6553a425d2139995da04b1c36621744a73ccd252a5f95890433d95b586e2",
+          "passed": true,
+          "records": 3,
+          "fresh_ms": 106,
+          "cached_ms": 2,
+          "failure": null
         }
       ]
     },
@@ -388,21 +511,21 @@
       "capability": "podcasts.episodes",
       "rank": 1,
       "unranked_reason": null,
-      "samples": 3,
-      "valid": 3,
+      "samples": 5,
+      "valid": 5,
       "failed": 0,
       "valid_rate": 1.0,
       "hosts": [
         "itunes.apple.com"
       ],
       "fresh": {
-        "samples": 3,
-        "median_ms": 131.0,
-        "min_ms": 107,
+        "samples": 5,
+        "median_ms": 116.0,
+        "min_ms": 62,
         "max_ms": 166
       },
       "cached": {
-        "samples": 3,
+        "samples": 5,
         "median_ms": 2.0,
         "min_ms": 1,
         "max_ms": 43
@@ -431,6 +554,22 @@
           "fresh_ms": 166,
           "cached_ms": 1,
           "failure": null
+        },
+        {
+          "report": "d30a28f0c64726167fd12022470a2921f5b2dab8e88a8c553798d6255f3aff1a",
+          "passed": true,
+          "records": 3,
+          "fresh_ms": 62,
+          "cached_ms": 43,
+          "failure": null
+        },
+        {
+          "report": "8cce6553a425d2139995da04b1c36621744a73ccd252a5f95890433d95b586e2",
+          "passed": true,
+          "records": 3,
+          "fresh_ms": 116,
+          "cached_ms": 2,
+          "failure": null
         }
       ]
     },
@@ -439,21 +578,21 @@
       "capability": "reviews.app",
       "rank": 1,
       "unranked_reason": null,
-      "samples": 3,
-      "valid": 3,
+      "samples": 5,
+      "valid": 5,
       "failed": 0,
       "valid_rate": 1.0,
       "hosts": [
         "api.steampowered.com"
       ],
       "fresh": {
-        "samples": 3,
-        "median_ms": 358.0,
+        "samples": 5,
+        "median_ms": 360.0,
         "min_ms": 130,
         "max_ms": 513
       },
       "cached": {
-        "samples": 3,
+        "samples": 5,
         "median_ms": 6.0,
         "min_ms": 1,
         "max_ms": 43
@@ -482,6 +621,22 @@
           "fresh_ms": 513,
           "cached_ms": 1,
           "failure": null
+        },
+        {
+          "report": "d30a28f0c64726167fd12022470a2921f5b2dab8e88a8c553798d6255f3aff1a",
+          "passed": true,
+          "records": 4,
+          "fresh_ms": 360,
+          "cached_ms": 43,
+          "failure": null
+        },
+        {
+          "report": "8cce6553a425d2139995da04b1c36621744a73ccd252a5f95890433d95b586e2",
+          "passed": true,
+          "records": 4,
+          "fresh_ms": 500,
+          "cached_ms": 1,
+          "failure": null
         }
       ]
     },
@@ -490,21 +645,21 @@
       "capability": "python.resolve",
       "rank": 1,
       "unranked_reason": null,
-      "samples": 3,
-      "valid": 3,
+      "samples": 5,
+      "valid": 5,
       "failed": 0,
       "valid_rate": 1.0,
       "hosts": [
         "docs.python.org"
       ],
       "fresh": {
-        "samples": 3,
-        "median_ms": 115.0,
+        "samples": 5,
+        "median_ms": 122.0,
         "min_ms": 101,
-        "max_ms": 132
+        "max_ms": 311
       },
       "cached": {
-        "samples": 3,
+        "samples": 5,
         "median_ms": 3.0,
         "min_ms": 1,
         "max_ms": 43
@@ -533,6 +688,22 @@
           "fresh_ms": 115,
           "cached_ms": 1,
           "failure": null
+        },
+        {
+          "report": "d30a28f0c64726167fd12022470a2921f5b2dab8e88a8c553798d6255f3aff1a",
+          "passed": true,
+          "records": 1,
+          "fresh_ms": 122,
+          "cached_ms": 43,
+          "failure": null
+        },
+        {
+          "report": "8cce6553a425d2139995da04b1c36621744a73ccd252a5f95890433d95b586e2",
+          "passed": true,
+          "records": 1,
+          "fresh_ms": 311,
+          "cached_ms": 1,
+          "failure": null
         }
       ]
     },
@@ -541,8 +712,8 @@
       "capability": "readthedocs.resolve",
       "rank": 1,
       "unranked_reason": null,
-      "samples": 3,
-      "valid": 3,
+      "samples": 5,
+      "valid": 5,
       "failed": 0,
       "valid_rate": 1.0,
       "hosts": [
@@ -550,15 +721,15 @@
         "requests.readthedocs.io"
       ],
       "fresh": {
-        "samples": 3,
-        "median_ms": 550.0,
+        "samples": 5,
+        "median_ms": 477.0,
         "min_ms": 451,
         "max_ms": 588
       },
       "cached": {
-        "samples": 3,
+        "samples": 5,
         "median_ms": 3.0,
-        "min_ms": 2,
+        "min_ms": 1,
         "max_ms": 43
       },
       "observations": [
@@ -585,6 +756,22 @@
           "fresh_ms": 588,
           "cached_ms": 2,
           "failure": null
+        },
+        {
+          "report": "d30a28f0c64726167fd12022470a2921f5b2dab8e88a8c553798d6255f3aff1a",
+          "passed": true,
+          "records": 1,
+          "fresh_ms": 477,
+          "cached_ms": 43,
+          "failure": null
+        },
+        {
+          "report": "8cce6553a425d2139995da04b1c36621744a73ccd252a5f95890433d95b586e2",
+          "passed": true,
+          "records": 1,
+          "fresh_ms": 457,
+          "cached_ms": 1,
+          "failure": null
         }
       ]
     },
@@ -593,23 +780,23 @@
       "capability": "readthedocs.versions",
       "rank": 1,
       "unranked_reason": null,
-      "samples": 3,
-      "valid": 3,
+      "samples": 5,
+      "valid": 5,
       "failed": 0,
       "valid_rate": 1.0,
       "hosts": [
         "readthedocs.org"
       ],
       "fresh": {
-        "samples": 3,
-        "median_ms": 386.0,
-        "min_ms": 294,
+        "samples": 5,
+        "median_ms": 310.0,
+        "min_ms": 261,
         "max_ms": 438
       },
       "cached": {
-        "samples": 3,
+        "samples": 5,
         "median_ms": 3.0,
-        "min_ms": 2,
+        "min_ms": 1,
         "max_ms": 44
       },
       "observations": [
@@ -635,6 +822,22 @@
           "records": 2,
           "fresh_ms": 294,
           "cached_ms": 2,
+          "failure": null
+        },
+        {
+          "report": "d30a28f0c64726167fd12022470a2921f5b2dab8e88a8c553798d6255f3aff1a",
+          "passed": true,
+          "records": 2,
+          "fresh_ms": 261,
+          "cached_ms": 43,
+          "failure": null
+        },
+        {
+          "report": "8cce6553a425d2139995da04b1c36621744a73ccd252a5f95890433d95b586e2",
+          "passed": true,
+          "records": 2,
+          "fresh_ms": 310,
+          "cached_ms": 1,
           "failure": null
         }
       ]

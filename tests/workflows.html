@@ -265,6 +265,139 @@
       }
     }
 
+    // A recipe saves as a small file, reopens in preview, and refuses what it cannot show truthfully.
+    const downloads = [];
+    function watch(view) {
+      const {win} = view;
+      const make = win.URL.createObjectURL.bind(win.URL);
+      let blob = null;
+      win.URL.createObjectURL = value => { blob = value; return make(value); };
+      win.HTMLAnchorElement.prototype.click = function () { downloads.push({name: this.download, blob}); };
+    }
+    async function load(view, name, text) {
+      const transfer = new view.win.DataTransfer();
+      transfer.items.add(new view.win.File([text], name, {type: "application/json"}));
+      const input = view.byId("recipe-file");
+      input.files = transfer.files;
+      input.dispatchEvent(new view.win.Event("change", {bubbles: true}));
+      await until(() => view.byId("recipe-status").textContent || !view.byId("recipe-error").hidden, "Recipe was neither opened nor refused");
+    }
+    const saveText = async view => {
+      const before = downloads.length;
+      const save = view.byId("recipe-save");
+      save.scrollIntoView({block: "center", behavior: "instant"});
+      await frames();
+      for (const control of [save, view.doc.querySelector('label[for="recipe-file"]')]) {
+        const {x, y, width, height} = control.getBoundingClientRect();
+        check(view.doc.elementFromPoint(x + width / 2, y + height / 2) === control,
+          "Another element covers the " + control.textContent + " button");
+      }
+      click(view, save);
+      check(downloads.length === before + 1, "Save did not download a file");
+      return {name: downloads.at(-1).name, text: await downloads.at(-1).blob.text()};
+    };
+
+    const hiring = await open("#hiring");
+    await ready(hiring);
+    watch(hiring);
+    check(hiring.byId("recipe-cmd").textContent === "pergamon workflow --recipe pergamon-hiring.json --preview",
+      "Recipe command is not the documented form");
+    type(hiring, hiring.byId("in-title"), "staff engineer");
+    type(hiring, hiring.byId("wf-limit"), "7");
+    const runMode = hiring.doc.querySelector('input[name="mode"][value="run"]');
+    runMode.checked = true;
+    runMode.dispatchEvent(new hiring.win.Event("change", {bubbles: true}));
+    hiring.byId("wf-fresh").checked = true;
+    hiring.byId("wf-fresh").dispatchEvent(new hiring.win.Event("change", {bubbles: true}));
+    const made = await saveText(hiring);
+    const file = JSON.parse(made.text);
+    check(made.name === "pergamon-hiring.json" && Object.keys(file).join() === "workflow,inputs,limit" &&
+      file.workflow === "hiring" && file.limit === 7 && file.inputs.title === "staff engineer" &&
+      JSON.stringify(file.inputs) === JSON.stringify(cli(hiring).inputs),
+      "Saved recipe is not workflow, inputs and limit only: " + made.text);
+
+    // Another recipe, opened by a recipient on a different workflow: it switches, previews and can be modified.
+    const monitorPage = await open("#monitor");
+    await ready(monitorPage);
+    watch(monitorPage);
+    const monitorFile = await saveText(monitorPage);
+    const target = await open("#company");
+    await ready(target);
+    watch(target);
+    await load(target, made.name, made.text);
+    check(target.byId("wf-title").textContent === catalog[2].title && target.win.location.hash === "#hiring",
+      "Opening a recipe did not switch workflow");
+    check(target.doc.querySelector('input[name="mode"][value="preview"]').checked && target.byId("wf-fresh").disabled &&
+      !target.byId("wf-fresh").checked, "A recipe did not open in preview mode");
+    const reopened = cli(target);
+    check(reopened.id === "hiring" && reopened.limit === 7 && reopened.flags.join() === "--preview" &&
+      JSON.stringify(reopened.inputs) === JSON.stringify(file.inputs), "Reopened recipe differs from the saved one");
+    check(/Opened pergamon-hiring\.json in preview mode/.test(target.byId("recipe-status").textContent) &&
+      target.byId("recipe-error").hidden && target.byId("problems").hidden, "No clean confirmation after opening");
+    type(target, target.byId("in-title"), "recruiter");
+    check((await saveText(target)).text.includes('"recruiter"'), "A modified recipe was not saved as modified");
+    await load(target, monitorFile.name, monitorFile.text);
+    check(target.byId("wf-title").textContent === catalog[7].title &&
+      JSON.stringify(cli(target).inputs) === JSON.stringify(JSON.parse(monitorFile.text).inputs) &&
+      cli(target).limit === 3, "A JSON-editor recipe did not round trip");
+    check(target.win.performance.getEntriesByType("resource").every(entry => entry.name.startsWith(docs.origin)),
+      "Saving or opening a recipe requested another origin");
+
+    // Invalid files change nothing, and say why.
+    const refused = async (text, pattern, reason) => {
+      const was = {title: target.byId("wf-title").textContent, command: target.byId("sample").textContent};
+      await load(target, "bad.json", text);
+      check(!target.byId("recipe-error").hidden && pattern.test(target.byId("recipe-error").textContent) &&
+        /bad\.json was not opened/.test(target.byId("recipe-error").textContent), reason + ": " + target.byId("recipe-error").textContent);
+      check(target.byId("wf-title").textContent === was.title && target.byId("sample").textContent === was.command &&
+        target.byId("recipe-status").textContent === "", reason + " changed the form");
+    };
+    const good = {workflow: "hiring", inputs: {provider: "lever", board: "acme"}, limit: 4};
+    const withInputs = inputs => JSON.stringify({...good, inputs: {...good.inputs, ...inputs}});
+    await refused("{not json", /not valid JSON/, "Broken JSON");
+    await refused("[]", /JSON object/, "A list");
+    await refused(JSON.stringify({...good, preview: true, results: []}), /preview, results/, "Run state in a recipe");
+    await refused(JSON.stringify({...good, workflow: "nope"}), /does not know the workflow "nope"/, "Unknown workflow");
+    await refused(JSON.stringify({workflow: "hiring", limit: 4}), /needs an inputs object/, "Missing inputs");
+    await refused(JSON.stringify({...good, limit: "4"}), /limit must be a number/, "A text limit");
+    await refused(withInputs({board: 5}), /Board must be text/, "A number for a text field");
+    await refused(withInputs({provider: "taleo"}), /Provider must be one of the listed values/, "A value outside an enum");
+    await refused(withInputs({title: null}), /Title must be text/, "A null input");
+
+    // Values that parse but break the schema open for repair; nothing is replaced with a default.
+    await load(target, "limit.json", JSON.stringify({...good, limit: 99}));
+    check(target.byId("wf-limit").value === "99" && !target.byId("wf-limit-error").hidden && target.byId("sample").textContent === "" &&
+      target.byId("recipe-save").disabled && target.byId("recipe-cmd").hidden && target.byId("recipe-cmd").textContent === "" &&
+      target.byId("recipe-copy").disabled && /need attention/.test(target.byId("recipe-status").textContent),
+      "An out of range limit was replaced or still produced a request");
+    await load(target, "board.json", withInputs({board: "bad board!"}));
+    check(target.byId("in-board").value === "bad board!" && !target.byId("error-board").hidden && target.byId("recipe-save").disabled,
+      "A malformed value was not kept and flagged");
+    await load(target, "required.json", JSON.stringify({workflow: "hiring", inputs: {provider: "lever"}}));
+    check(target.byId("error-board").textContent === "Required." && target.byId("wf-limit").value === "5" &&
+      /default of 5/.test(target.byId("recipe-status").textContent), "Missing required input or default limit not reported");
+    type(target, target.byId("in-board"), "acme");
+    check(!target.byId("recipe-save").disabled && cli(target).limit === 5, "Fixing the input did not allow saving");
+
+    // Unknown inputs are kept and block the request until removed on purpose.
+    await load(target, "extra.json", withInputs({seniority: {level: "staff"}}));
+    check(!target.byId("problems").hidden && /Unknown input "seniority" \(\{"level":"staff"\}\)/.test(target.byId("problem-list").textContent) &&
+      target.byId("sample").textContent === "" && target.byId("recipe-save").disabled && !target.byId("drop-unknown").hidden,
+      "An unknown input was dropped or allowed through");
+    click(target, target.byId("drop-unknown"));
+    check(target.byId("problems").hidden && !target.byId("recipe-save").disabled && cli(target).inputs.board === "acme",
+      "Removing unknown inputs did not restore the request");
+
+    // An edit that breaks the form leaves no valid command or savable file behind.
+    type(target, target.byId("in-board"), "");
+    check(target.byId("recipe-save").disabled && target.byId("recipe-cmd").hidden && target.byId("sample").textContent === "" &&
+      /Fix the inputs/.test(target.byId("recipe-note").textContent), "A stale recipe command survived an invalid edit");
+    const count = downloads.length;
+    click(target, target.byId("recipe-save"));
+    check(downloads.length === count, "An invalid recipe was saved");
+    click(target, target.byId("wf-reset"));
+    check(target.byId("recipe-cmd").textContent === "pergamon workflow --recipe pergamon-hiring.json --preview", "Reset did not restore the command");
+
     // Failure states explain themselves and offer a way forward.
     const down = await open("", 'window.fetch=()=>Promise.reject(new Error("offline"))');
     await ready(down);
@@ -284,7 +417,7 @@
     check(bare.byId("picker").querySelector("a").getAttribute("aria-current") === "page", "Unknown anchor did not fall back");
 
     check(!window.workflowErrors.length, window.workflowErrors.join(" / "));
-    status.textContent = "PASS · Anchors, preview and run, CLI, HTTP and MCP requests, quoting, validation, monitor JSON, saved examples, failure states and mobile layout";
+    status.textContent = "PASS · Anchors, preview and run, CLI, HTTP and MCP requests, quoting, validation, monitor JSON, recipe download and reopen, refused recipe files, saved examples, failure states and mobile layout";
   }
 
   try {

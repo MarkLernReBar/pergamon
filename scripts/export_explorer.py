@@ -21,6 +21,7 @@ from pergamon.catalog import Catalog
 from pergamon.config import Settings
 from pergamon.http import HttpGateway
 from pergamon.manifest import load_manifests
+from pergamon.operation_checks import OperationCheck, operation_check
 from pergamon.providers.factory import build_adapters
 from pergamon.providers.portals import publishers
 from pergamon.registry import ProviderRegistry
@@ -36,6 +37,7 @@ class Operation(BaseModel):
     required: list[str]
     optional: list[str]
     example: dict[str, JsonValue]
+    check: OperationCheck | None = None
 
 
 class Source(BaseModel):
@@ -190,6 +192,7 @@ async def directory() -> list[Source]:
                         required=[k for k, f in fields.items() if f.is_required()],
                         optional=[k for k, f in fields.items() if not f.is_required()],
                         example=args,
+                        check=operation_check(p.id, op.id),
                     )
                 )
             sources.append(

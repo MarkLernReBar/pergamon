@@ -211,6 +211,37 @@ def test_explicit_source_deadline_wins(settings):
     assert settings.timeout_for("europepmc") == settings.request_timeout_seconds
 
 
+def test_slow_dataverse_search_honors_the_operator_timeout(settings):
+    from pergamon.config import Settings
+
+    def search(request: httpx.Request) -> httpx.Response:
+        assert request.url.host == "datasets.up.edu.pe"
+        seen.append(request.extensions["timeout"]["read"])
+        item = {
+            "name": "University survey", "type": "dataset",
+            "global_id": "doi:10.1234/survey", "url": "https://doi.org/10.1234/survey",
+        }
+        return httpx.Response(200, json={"status": "OK", "data": {
+            "total_count": 1, "items": [item],
+        }})
+
+    seen: list[float] = []
+    query = {
+        "provider": "portal-datasets-up-edu-pe", "capability": "datasets.search",
+        "options": {"limit": 2},
+    }
+    defaults = Settings.model_construct()
+    assert defaults.timeout_for("portal-data-brin-go-id") == defaults.request_timeout_seconds
+    for config in (defaults, settings):
+        with TestClient(
+            create_app(config, http_transport=httpx.MockTransport(search), resolve_dns=False)
+        ) as api:
+            result = api.post("/v1/records", json={"calls": [query]}).raise_for_status().json()
+            assert result["status"] == "complete" and result["record_count"] == 1
+            assert seen[-1] == config.timeout_for(query["provider"])
+    assert seen == [110.0, settings.request_timeout_seconds]
+
+
 def test_personal_wording_is_not_an_automatic_abstention(settings):
     with TestClient(create_app(settings)) as api:
         registry = api.app.state.registry

@@ -76,6 +76,31 @@ def adapter_for(settings, handler) -> tuple[ListedHomesAdapter, HttpGateway]:
     return ListedHomesAdapter(http), http
 
 
+async def test_reo_budget_applies_to_both_required_reads(settings) -> None:
+    from pergamon.config import Settings
+    from pergamon.providers.factory import build_adapters
+
+    seen: list[float] = []
+
+    def read(request: httpx.Request) -> httpx.Response:
+        seen.append(request.extensions["timeout"]["read"])
+        body = HUD_ROWS if request.url.path.endswith("/query") else HUD_META
+        return httpx.Response(200, json=body)
+
+    for configured in (Settings.model_construct(), settings):
+        http = HttpGateway(configured, transport=httpx.MockTransport(read), resolve_dns=False)
+        try:
+            adapter = next(
+                a for a in build_adapters(configured, http) if a.provider_id == "listed-homes"
+            )
+            result = await call_adapter(adapter, "reo.search", {"state": "AL", "limit": 2})
+            assert len(result.primitives) == 2
+            assert seen[-2:] == [configured.timeout_for("listed-homes")] * 2
+        finally:
+            await http.close()
+    assert seen == [110.0, 110.0] + [settings.request_timeout_seconds] * 2
+
+
 async def test_reo_search_maps_snapshot_rows_without_inventing_a_price(settings) -> None:
     seen: list[httpx.Request] = []
 

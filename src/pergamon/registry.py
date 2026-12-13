@@ -21,6 +21,7 @@ from pergamon.errors import (
     ProviderNotConfigured,
     ProviderNotFound,
 )
+from pergamon.operation_checks import operation_check
 from pergamon.providers.base import SourceAdapter
 from pergamon.ranking import (
     CAPABILITY_WEIGHTS,
@@ -405,6 +406,7 @@ class ProviderRegistry:
         return CapabilityMatch(
             provider=adapter.provider_id,
             configuration_error=missing,
+            check=operation_check(adapter.provider_id, capability.id),
             capability=capability.id,
             summary=capability.summary,
             input_schema=self.input_schema(adapter, capability),

@@ -140,7 +140,9 @@ def build_adapters(settings: Settings, http: HttpGateway) -> list[SourceAdapter]
     adapters.extend(creator_sources.build_adapters(http))
     adapters.extend(version_docs.build_adapters(http))
     adapters.append(registration_rights.EpoPatentRegister(http))
-    adapters.extend(listed_homes.build_adapters(http))
+    adapters.extend(
+        listed_homes.build_adapters(http, hud_timeout=settings.timeout_for("listed-homes"))
+    )
     adapters.extend(stays.build_adapters(http))
     adapters.append(public_search_metrics.GovUkSearchAdapter(http))
     adapters.extend(fantasy.build_adapters(http))
@@ -162,5 +164,8 @@ def build_adapters(settings: Settings, http: HttpGateway) -> list[SourceAdapter]
     adapters.extend(culture_sources.build_adapters(http))
     adapters.extend(knowledge_sources.build_adapters(http))
     adapters.extend(build_manifest_adapters(http))
-    adapters.extend(PortalAdapter(http, pub) for pub in publishers())
+    adapters.extend(
+        PortalAdapter(http, pub, timeout_seconds=settings.timeout_for(pub.id))
+        for pub in publishers()
+    )
     return adapters

@@ -8,6 +8,14 @@ const HTTP_URL = "http://127.0.0.1:8000/v1/workflows/run";
 const REFRESH = "pergamon workflow --refresh saved.json";
 const ID = /^[a-z][a-z0-9-]*$/;
 const MAX_SAVED_ROWS = 8;
+const DEFAULT_LIMIT = 5;
+
+/**
+ * The file a recipe is saved as: the WorkflowRequest fields that describe what to look up.
+ * Run mode, fresh, previous and results are never part of it.
+ * @typedef {{workflow: string, inputs: Record<string, unknown>, limit?: number}} Recipe
+ */
+const RECIPE_KEYS = ["workflow", "inputs", "limit"];
 
 const byId = (id) => document.getElementById(id);
 const dom = {
@@ -22,6 +30,9 @@ const dom = {
   savedEmpty: byId("saved-empty"), savedRows: byId("saved-rows"), savedMore: byId("saved-more"),
   savedSourcesBox: byId("saved-sources-box"), savedSourcesTitle: byId("saved-sources-title"),
   savedSources: byId("saved-sources"),
+  dropUnknown: byId("drop-unknown"), recipeSave: byId("recipe-save"), recipeFile: byId("recipe-file"),
+  recipeNote: byId("recipe-note"), recipeError: byId("recipe-error"), recipeStatus: byId("recipe-status"),
+  recipeCopy: byId("recipe-copy"), recipeCmd: byId("recipe-cmd"),
 };
 
 function el(tag, attrs = {}, ...children) {
@@ -194,8 +205,14 @@ function evaluate(view) {
     limitError = "Use a whole number from 1 to 20.";
   }
   const rules = Object.keys(errors).length ? [] : (RULES[view.info.id]?.(inputs) || []);
-  return {inputs, errors, limitError, rules, count,
-    ok: !Object.keys(errors).length && !limitError && !rules.length};
+  // Inputs opened from a file that this workflow does not take. They are kept, not dropped, and
+  // they block the request until the person removes them.
+  const unknown = Object.entries(view.extra).map(([name, value]) => {
+    const text = shown(value);
+    return `Unknown input "${name}" (${text.length > 60 ? text.slice(0, 60) + "…" : text}). ${view.info.title} does not take it.`;
+  });
+  return {inputs, errors, limitError, rules, unknown, count,
+    ok: !Object.keys(errors).length && !limitError && !rules.length && !unknown.length};
 }
 
 /* ---------- request formats ---------- */
@@ -363,6 +380,102 @@ function renderSaved(view, saved) {
   }
 }
 
+/* ---------- saving and opening a recipe ---------- */
+
+const recipeName = (view) => `pergamon-${view.info.id}.json`;
+const isObject = (value) => Boolean(value) && typeof value === "object" && !Array.isArray(value);
+
+/** @returns {string} the text of the file to save */
+function recipeText(view, result) {
+  /** @type {Recipe} */
+  const recipe = {workflow: view.info.id, inputs: result.inputs, limit: result.count};
+  return JSON.stringify(recipe, null, 2) + "\n";
+}
+
+// Turn one value from a file into the text the form holds. A value of the wrong kind is refused
+// rather than converted, because the form cannot show it truthfully.
+function fieldText(spec, value) {
+  const wrong = (kind) => ({error: `${spec.label} must be ${kind}.`});
+  if (spec.kind === "json") return {text: JSON.stringify(value, null, 2)};
+  if (spec.kind === "checkbox") return typeof value === "boolean" ? {text: value} : wrong("true or false");
+  if (spec.kind === "number") return typeof value === "number" ? {text: String(value)} : wrong("a number");
+  if (typeof value !== "string") return wrong("text");
+  if (spec.kind === "select" && !spec.schema.enum.includes(value)) return wrong("one of the listed values");
+  if (spec.kind === "date") {
+    const probe = el("input", {type: "date"});
+    probe.value = value;
+    if (probe.value !== value) return wrong("a real date as YYYY-MM-DD");
+  }
+  return {text: value};
+}
+
+function readRecipe(text) {
+  let data;
+  try { data = JSON.parse(text); } catch { return {error: "This file is not valid JSON."}; }
+  if (!isObject(data)) return {error: "A recipe is a JSON object with workflow, inputs and limit."};
+  const stray = Object.keys(data).filter((key) => !RECIPE_KEYS.includes(key));
+  if (stray.length) {
+    return {error: `This file holds more than a recipe: ${stray.join(", ")}. A recipe has only workflow, inputs and limit.`};
+  }
+  const info = workflows.find((item) => item.id === data.workflow);
+  if (!info) return {error: `This page does not know the workflow ${JSON.stringify(data.workflow) ?? "(none)"}.`};
+  if (!isObject(data.inputs)) return {error: "The recipe needs an inputs object."};
+  if (data.limit !== undefined && typeof data.limit !== "number") return {error: "The limit must be a number."};
+  const specs = fieldSpecs(info);
+  const values = {};
+  for (const spec of specs) {
+    const present = Object.hasOwn(data.inputs, spec.key);
+    if (!present) { values[spec.key] = initialText(spec, undefined); continue; }
+    const read = fieldText(spec, data.inputs[spec.key]);
+    if (read.error) return {error: read.error};
+    values[spec.key] = read.text;
+  }
+  const known = new Set(specs.map((spec) => spec.key));
+  return {
+    info, values,
+    limit: data.limit === undefined ? String(DEFAULT_LIMIT) : String(data.limit),
+    defaulted: data.limit === undefined,
+    extra: Object.fromEntries(Object.entries(data.inputs).filter(([name]) => !known.has(name))),
+  };
+}
+
+function saveRecipe() {
+  const result = evaluate(current);
+  if (!result.ok) return;
+  const name = recipeName(current);
+  const url = URL.createObjectURL(new Blob([recipeText(current, result)], {type: "application/json"}));
+  const link = el("a", {href: url, download: name});
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  dom.recipeError.hidden = true;
+  dom.recipeStatus.textContent = `Saved ${name} to your downloads. Nothing was uploaded.`;
+}
+
+async function openRecipe(file) {
+  dom.recipeStatus.textContent = "";
+  dom.recipeError.hidden = true;
+  const fail = (message) => {
+    dom.recipeError.textContent = `${file.name} was not opened. ${message} The form is unchanged.`;
+    dom.recipeError.hidden = false;
+  };
+  let text;
+  try { text = await file.text(); } catch { fail("The file could not be read."); return; }
+  const read = readRecipe(text);
+  if (read.error) { fail(read.error); return; }
+  const view = makeView(read.info);
+  Object.assign(view, {values: read.values, limit: read.limit, extra: read.extra,
+    touched: new Set([...Object.keys(read.values), "limit"])});
+  views.set(read.info.id, view);
+  select(read.info.id);
+  if (location.hash.slice(1) !== read.info.id) location.hash = read.info.id;
+  const ok = evaluate(view).ok;
+  dom.recipeStatus.textContent = `Opened ${file.name} in preview mode. Nothing has run.` +
+    (read.defaulted ? ` It set no limit, so the default of ${DEFAULT_LIMIT} applies.` : "") +
+    (ok ? "" : " Some values need attention before it can be saved.");
+}
+
 /* ---------- page state ---------- */
 
 let workflows = [];
@@ -378,7 +491,7 @@ function makeView(info) {
   for (const spec of specs) values[spec.key] = initialText(spec, (example.inputs || {})[spec.key]);
   const view = {
     info, specs, values, touched: new Set(),
-    limit: String(example.limit ?? 5), mode: "preview", fresh: false,
+    limit: String(example.limit ?? DEFAULT_LIMIT), mode: "preview", fresh: false, extra: {},
   };
   view.original = {limit: view.limit, inputs: evaluate(view).inputs};
   return view;
@@ -448,8 +561,10 @@ function refresh() {
     ...view.specs.filter((spec) => result.errors[spec.key]).map((spec) => `${spec.label}: ${result.errors[spec.key]}`),
     ...(result.limitError ? [`Records per starting source: ${result.limitError}`] : []),
     ...result.rules,
+    ...result.unknown,
   ];
   dom.problems.hidden = result.ok;
+  dom.dropUnknown.hidden = !result.unknown.length;
   dom.problemList.replaceChildren(...messages.map((text) => el("li", {text})));
   dom.copy.disabled = !result.ok;
   dom.copy.textContent = "Copy";
@@ -459,6 +574,13 @@ function refresh() {
   dom.note.textContent = FORMATS[format].note +
     (view.mode === "preview" ? " This is a preview, so no source is contacted." : "");
   dom.fresh.disabled = view.mode === "preview";
+  dom.recipeSave.disabled = dom.recipeCopy.disabled = !result.ok;
+  dom.recipeCopy.textContent = "Copy";
+  dom.recipeCmd.textContent = result.ok ? `pergamon workflow --recipe ${recipeName(view)} --preview` : "";
+  dom.recipeCmd.hidden = !result.ok;
+  dom.recipeNote.textContent = result.ok
+    ? `Saves as ${recipeName(view)}. The command below previews it in a terminal where Pergamon is installed.`
+    : "Fix the inputs listed above to save this recipe.";
   const edited = !same(result.inputs, view.original.inputs) || String(result.count) !== view.original.limit
     || !result.ok;
   dom.savedEdited.hidden = !(edited && savedValue && !(savedValue instanceof Error) && savedValue[view.info.id]);
@@ -531,6 +653,17 @@ dom.form.addEventListener("change", (event) => {
 });
 dom.form.addEventListener("submit", (event) => event.preventDefault());
 byId("wf-reset").addEventListener("click", reset);
+dom.dropUnknown.addEventListener("click", () => {
+  current.extra = {};
+  refresh();
+});
+dom.recipeSave.addEventListener("click", saveRecipe);
+dom.recipeFile.addEventListener("change", async () => {
+  const file = dom.recipeFile.files[0];
+  if (!file) return;
+  await openRecipe(file);
+  dom.recipeFile.value = "";
+});
 byId("saved-reset").addEventListener("click", reset);
 dom.modes.addEventListener("click", (event) => {
   const button = event.target.closest("button[data-mode]");

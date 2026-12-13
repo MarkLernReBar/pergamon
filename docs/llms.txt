@@ -4,6 +4,8 @@
 
 ## Repeatable jobs
 
+- [Portable recipes](https://raw.githubusercontent.com/MarkLernReBar/pergamon/main/docs/workflows.md#share-a-watchlist) — open a file with workflow, inputs and optional limit. Use `pergamon workflow --recipe FILE --preview` before running it.
+- [Operation checks](https://raw.githubusercontent.com/MarkLernReBar/pergamon/main/docs/operation-checks.md) — inspect the dated sample in `check` separately from the current `configuration_error`. A past success cannot guarantee a fresh answer.
 - [Workflows](https://raw.githubusercontent.com/MarkLernReBar/pergamon/main/docs/workflows.md) — read `pergamon://workflows`, then call `research` with `topic=workflow`, the recipe name as `query` and its `inputs`. Use `preview:true` first. Use `previous` for the returned snapshot when refreshing.
 - [Input schemas and examples](https://marklernrebar.github.io/pergamon/assets/workflows.json) — the default server exposes `GET /v1/workflows`, `POST /v1/workflows/run` and `POST /v1/workflows/export`.
 - [Measured checks](https://marklernrebar.github.io/pergamon/assets/check-history.json) — observed counts and response times for a sample of operations.

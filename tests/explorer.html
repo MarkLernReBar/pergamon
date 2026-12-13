@@ -226,8 +226,87 @@
     const study = await openExplorer("../docs/index.html#study");
     const heading = study.byId("case-title").getBoundingClientRect();
     check(heading.top >= 0 && heading.bottom < study.win.innerHeight, "Direct link missed the case study");
+    await checkEvidence();
     await checkCoverage();
-    status.textContent = "PASS · Coverage, task search, paging, evidence, quick start, source filters, links and connection methods";
+    status.textContent = "PASS · Operation checks, coverage, task search, paging, evidence, quick start, source filters, links and connection methods";
+  }
+
+  // Each operation shows its latest published check, or says plainly that none exists.
+  async function checkEvidence() {
+    const index = await (await fetch("../docs/assets/providers.json")).json();
+    const find = (provider, operation) =>
+      index.find(item => item.id === provider)?.operations.find(op => op.id === operation);
+    const expected = {
+      passed: "Sample retrieved", failed: "Latest check failed", blocked: "setup needed",
+    };
+    const kinds = {publisher: "Publisher API", snapshot: "Independent snapshot", local: "Local check"};
+    const method = "https://github.com/MarkLernReBar/pergamon/blob/main/docs/operation-checks.md";
+    const verifyCheck = (node, op, where) => {
+      const text = node.textContent;
+      if (!op.check) {
+        check(text === "No published check" && !node.querySelector("a"), "Absent check misreported " + where);
+        return;
+      }
+      const {status, kind, checked_on: date, report} = op.check;
+      const [reportLink, methodLink] = node.querySelectorAll("a");
+      check(text.includes(expected[status]) && text.includes(kinds[kind]) && text.includes(date),
+        "Wrong check label for " + where + ": " + text);
+      check(node.querySelector("time").dateTime === date, "Check date missing for " + where);
+      check(reportLink.getAttribute("href") === report && !/^[a-z]+:|^\//i.test(report),
+        "Report is not a local relative link for " + where);
+      check(methodLink.href === method, "Method link wrong for " + where);
+      check(status !== "passed" || text.includes("cannot establish accuracy or uptime"), "Pass overstated for " + where);
+      check(status === "passed" || !text.includes("Sample retrieved"), "Failure shown as a pass for " + where);
+    };
+    const pairs = [["edgar-snapshot", "financials.concept", "passed", "snapshot"],
+      ["sec", "financials.concept", "blocked", "publisher"], ["pypi", "packages.get", "passed", "publisher"]];
+    for (const [provider, operation, state, kind] of pairs) {
+      const op = find(provider, operation);
+      check(op?.check?.status === state && op.check.kind === kind, "Directory lacks check for " + provider);
+    }
+    const none = index.flatMap(item => item.operations.map(op => [item.id, op]))
+      .find(([, op]) => !op.check);
+    const {win, doc, byId} = await openExplorer("../docs/index.html?provider=edgar-snapshot&operation=financials.concept#sources");
+    const node = byId("check");
+    verifyCheck(node, find("edgar-snapshot", "financials.concept"), "deep link");
+    check(node.dataset.status === "passed" && node.textContent.includes("Independent snapshot"), "Snapshot not distinguished");
+    byId("mobile").value = "sec";
+    byId("mobile").dispatchEvent(new Event("change"));
+    byId("operations").value = "financials.concept";
+    byId("operations").dispatchEvent(new Event("change"));
+    verifyCheck(node, find("sec", "financials.concept"), "sec operation change");
+    check(node.dataset.status === "blocked" && node.textContent.includes("Publisher API") &&
+      byId("access").textContent.includes("PERGAMON_CONTACT_EMAIL"), "Blocked check hid setup or lost publisher kind");
+    check(!node.textContent.includes("Sample retrieved") && doc.body.scrollWidth <= win.innerWidth, "Check overflows or overstates");
+    byId("operations").value = "filings.search";
+    byId("operations").dispatchEvent(new Event("change"));
+    verifyCheck(node, find("sec", "filings.search"), "sec switch back");
+    byId("mobile").value = "pypi";
+    byId("mobile").dispatchEvent(new Event("change"));
+    verifyCheck(node, find("pypi", "packages.get"), "pypi provider change");
+    check(node.dataset.status === "passed" && node.textContent.includes("Publisher API"), "PyPI check wrong");
+    if (none) {
+      byId("mobile").value = none[0];
+      byId("mobile").dispatchEvent(new Event("change"));
+      byId("operations").value = none[1].id;
+      byId("operations").dispatchEvent(new Event("change"));
+      verifyCheck(node, none[1], "operation without a check");
+    }
+    // The recognized publisher panel shows the same evidence for each operation.
+    const taskInput = byId("find-task");
+    taskInput.value = "pypi.org";
+    taskInput.dispatchEvent(new Event("input"));
+    verifyCheck(byId("publisher-check"), find("pypi", "packages.get"), "publisher panel");
+    taskInput.value = "data.sec.gov";
+    taskInput.dispatchEvent(new Event("input"));
+    const ops = byId("publisher-ops");
+    ops.value = "financials.concept";
+    ops.dispatchEvent(new Event("change"));
+    verifyCheck(byId("publisher-check"), find("sec", "financials.concept"), "publisher panel operation change");
+    check(byId("publisher-check").dataset.status === "blocked" &&
+      byId("publisher-access").textContent.includes("PERGAMON_CONTACT_EMAIL"), "Publisher panel hid setup");
+    const panel = byId("publisher");
+    check(panel.scrollWidth <= panel.clientWidth && doc.body.scrollWidth <= win.innerWidth, "Publisher check overflows on mobile");
   }
 
   async function checkCoverage() {

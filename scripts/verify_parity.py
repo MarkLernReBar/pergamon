@@ -23,6 +23,32 @@ from live_verify import (
 from pydantic import JsonValue
 
 from pergamon.contracts import ExecuteResponse
+from pergamon.primitive_utils import primitive_id
+
+
+def check_record_counts(result: ExecuteResponse) -> None:
+    data = result.data
+    if not isinstance(data, dict) or "count" not in data:
+        return
+    if (result.provider, result.capability) == ("odh-stays", "operating_seasons.search"):
+        # The page counts places. Each operating period produces a separate event.
+        places = data["seasons"]
+        assert isinstance(places, list) and data["count"] == len(places)
+        expected = []
+        for place in places:
+            assert isinstance(place, dict) and place["id"]
+            periods = place["schedules"]
+            assert isinstance(periods, list) and periods
+            for period in periods:
+                assert isinstance(period, dict)
+                expected.append(primitive_id(
+                    "odh-stays", "season", place["id"], period["start"], period["stop"]
+                ))
+        assert [(row.kind, row.id) for row in result.primitives] == [
+            ("event", identifier) for identifier in expected
+        ]
+    elif result.provider != "bls":
+        assert data["count"] == len(result.primitives)
 
 
 async def exercise(case: Case, ctx: LiveContext) -> dict[str, JsonValue]:
@@ -47,8 +73,7 @@ async def exercise(case: Case, ctx: LiveContext) -> dict[str, JsonValue]:
                 and r.identifiers["dataset_id"] == case.options["dataset_id"]
                 for r in rows
             )
-    if isinstance(result.data, dict) and "count" in result.data and case.provider != "bls":
-        assert result.data["count"] == len(rows)
+    check_record_counts(result)
     return {
         "fetched_at": p.fetched_at.isoformat(),
         "http": p.upstream_status,

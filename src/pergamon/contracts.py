@@ -7,6 +7,7 @@ from pydantic import BaseModel, ConfigDict, Field, JsonValue
 
 from pergamon.catalog import CatalogEntry
 from pergamon.errors import PergamonError
+from pergamon.operation_checks import OperationCheck
 from pergamon.primitives import Primitive
 
 
@@ -150,6 +151,10 @@ class CapabilityMatch(BaseModel):
     input_schema: dict[str, JsonValue]
     configuration_error: str | None = Field(
         default=None, description="Local prerequisite for this tool. Absence does not prove uptime."
+    )
+    check: OperationCheck | None = Field(
+        default=None,
+        description="Latest published sample. A past result cannot establish current availability.",
     )
 
     def as_schema(self) -> dict[str, JsonValue]:

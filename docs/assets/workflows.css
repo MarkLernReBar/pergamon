@@ -49,6 +49,12 @@ fieldset > .wf-field { margin-bottom: 18px; max-width: 220px; }
 .wf-secondary, .wf-link { color: var(--navy); font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; padding: 4px 0; }
 .wf-secondary { padding: 10px 16px; border: 1px solid var(--navy); border-radius: 7px; text-decoration: none; }
 .wf-secondary:hover { background: var(--navy); color: white; }
+.wf-secondary:disabled { opacity: .4; cursor: default; }
+.wf-secondary:disabled:hover { background: none; color: var(--navy); }
+.wf-actions { display: flex; flex-wrap: wrap; gap: 12px; position: relative; margin-top: 12px; }
+.wf-actions label.wf-secondary { cursor: pointer; }
+.scope .wf-file { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; border: 0; clip-path: inset(50%); pointer-events: none; }
+.wf-file:focus-visible + label { outline: 3px solid #ba4923; outline-offset: 3px; }
 
 /* request block */
 .wf-cmd { margin-top: 4px; }
@@ -57,6 +63,7 @@ fieldset > .wf-field { margin-bottom: 18px; max-width: 220px; }
 .wf-cmd .bar > span { font-size: 13px; }
 .wf-problems { margin-top: 10px; padding: 14px 16px; border: 1px solid #a73722; border-radius: 7px; background: var(--white); font-size: 14px; color: #8a2e1b; }
 .wf-problems ul { margin: 8px 0 0; padding-left: 20px; }
+.wf-problems .wf-link { margin-top: 8px; color: inherit; }
 
 /* saved output */
 .wf-saved { margin-top: 12px; }

@@ -77,11 +77,57 @@ function fillFields(target, op, showNone) {
   }
 }
 
+// The newest published check for one operation. Absent means nobody has published one.
+const checkLabels = {
+  passed: "Sample retrieved",
+  failed: "Latest check failed",
+  blocked: "Check blocked · setup needed",
+};
+const checkKinds = { publisher: "Publisher API", snapshot: "Independent snapshot", local: "Local check" };
+const localReport = /^(?![./])(?:[\w.-]+\/)*[\w.-]+\.jsonl?$/;
+
+function showCheck(id, op) {
+  const target = byId(id);
+  const check = op.check;
+  target.replaceChildren();
+  target.dataset.status = check ? check.status : "none";
+  if (!check) {
+    target.append("No published check");
+    return;
+  }
+  const valid =
+    checkLabels[check.status] &&
+    checkKinds[check.kind] &&
+    /^\d{4}-\d{2}-\d{2}$/.test(check.checked_on) &&
+    localReport.test(check.report) &&
+    !check.report.includes("..");
+  if (!valid) {
+    target.dataset.status = "none";
+    target.append("Check record unreadable");
+    return;
+  }
+  const strong = document.createElement("strong");
+  strong.textContent = checkLabels[check.status];
+  const when = document.createElement("time");
+  when.dateTime = check.checked_on;
+  when.textContent = check.checked_on;
+  const report = document.createElement("a");
+  report.href = check.report;
+  report.textContent = "Report";
+  const method = document.createElement("a");
+  method.href = docs + "operation-checks.md";
+  method.rel = "noreferrer";
+  method.textContent = "Method ↗";
+  target.append(strong, " · " + checkKinds[check.kind] + " · ", when, " · ", report, " · ", method);
+  if (check.status === "passed") target.append(" · One sample cannot establish accuracy or uptime.");
+}
+
 function selectOperation(id) {
   operation = source.operations.find((op) => op.id === id) || source.operations[0];
   operations.value = operation.id;
   const route = matchedRoute();
   byId("summary").textContent = route ? route.value + " " + route.missing : operation.summary;
+  showCheck("check", operation);
   fillFields(byId("fields"), operation);
   showRequest();
 }
@@ -490,6 +536,7 @@ function publisherOperation(id) {
   publisher.operation = item.operations.find((op) => op.id === id) || item.operations[0];
   byId("publisher-ops").value = publisher.operation.id;
   byId("publisher-summary").textContent = publisher.operation.summary;
+  showCheck("publisher-check", publisher.operation);
   fillFields(byId("publisher-fields"), publisher.operation, true);
   publisherRequest();
 }

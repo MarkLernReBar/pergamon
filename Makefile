@@ -18,6 +18,7 @@ serve:
 	uv run uvicorn pergamon.app:create_app --factory --reload
 
 catalog:
+	uv run python scripts/export_checks.py
 	uv run python scripts/export_catalog.py
 	uv run python scripts/export_explorer.py
 	uv run python scripts/export_skills.py

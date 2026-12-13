@@ -8,8 +8,8 @@
   <link rel="icon" href="assets/mark.svg" />
   <link rel="stylesheet" href="assets/site.css" />
   <link rel="stylesheet" href="assets/coverage.css" />
-  <link rel="stylesheet" href="assets/workflows.css" />
-  <script defer src="assets/workflows.js"></script>
+  <link rel="stylesheet" href="assets/workflows.css?v=fca238d286" />
+  <script defer src="assets/workflows.js?v=699f2d9435"></script>
 </head>
 <body>
   <main class="scope wrap play">
@@ -86,8 +86,28 @@
         <div id="problems" class="wf-problems" hidden>
           <p><b>Fix these inputs to see the request.</b></p>
           <ul id="problem-list"></ul>
+          <button type="button" id="drop-unknown" class="wf-link" hidden>Remove the unknown inputs</button>
         </div>
         <p id="copy-status" class="wf-hint" role="status" aria-live="polite"></p>
+
+        <h3 id="recipe-title">Save or open a recipe</h3>
+        <p class="wf-hint">A recipe is a small JSON file holding the workflow, its inputs and the record limit. It never
+          holds results. Opening one fills the form in preview mode and runs nothing. Files stay on your device.</p>
+        <div class="wf-actions" role="group" aria-labelledby="recipe-title">
+          <button type="button" id="recipe-save" class="wf-secondary" aria-describedby="recipe-note">Save recipe</button>
+          <input type="file" id="recipe-file" class="wf-file" accept=".json,application/json" />
+          <label for="recipe-file" class="wf-secondary">Open a recipe</label>
+        </div>
+        <p id="recipe-note" class="wf-hint"></p>
+        <p id="recipe-error" class="wf-error" role="alert" hidden></p>
+        <p id="recipe-status" class="wf-hint" role="status" aria-live="polite"></p>
+        <div class="terminal wf-cmd">
+          <div class="bar">
+            <span>CLI</span>
+            <button type="button" id="recipe-copy" data-copy="recipe-cmd">Copy</button>
+          </div>
+          <pre id="recipe-cmd" tabindex="0" aria-label="Command that previews a saved recipe"></pre>
+        </div>
 
         <h3>Refresh a saved result</h3>
         <p class="wf-hint">Save the JSON a run returns, for example as <code>saved.json</code>. Later,

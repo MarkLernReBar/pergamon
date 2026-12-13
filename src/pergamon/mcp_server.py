@@ -185,7 +185,10 @@ def build_mcp_server(
     @server.tool(
         name="search_capabilities",
         annotations=local,
-        description="Find tools by task, publisher domain or URL. Returns local input schemas.",
+        description=(
+            "Find tools by task, publisher domain or URL. Returns input schemas, "
+            "local setup requirements and dated sample outcomes when available."
+        ),
     )
     async def search_capabilities(query: str = "", limit: int = 3) -> list[JsonValue]:
         return [

@@ -18,6 +18,8 @@ Call `research` with `topic="workflow"`, the workflow name as `query`, its `inpu
 Keep the result, check status and gaps, and cite the original fields. To refresh, pass the
 same inputs and limit with the report's snapshot as `previous`. Treat unobserved rows as
 unknown. Use `pergamon workflow --export report.json` for an offline CSV.
+To share a workflow, save only `workflow`, `inputs` and `limit`. Review the inputs and use
+`pergamon workflow --recipe FILE --preview` before running a downloaded recipe.
 
 ## Before contacting a publisher
 
@@ -31,6 +33,8 @@ For plain English use `pergamon ask "..." --preview` for an offline check.
 
 Check `pergamon://coverage` or `pergamon coverage hiring` for a task's scope and evidence
 requirements. Use `search_capabilities` with a publisher domain to narrow the choices.
+Check `configuration_error` on this gateway. Treat `check` as a dated sample for that
+operation. Check the original identifiers, publication date and sources on the actual result.
 Pass a supported record link such as `https://pypi.org/project/httpx/` to `plan` before a read.
 
 Use `pergamon skills` or the MCP resource `pergamon://skills` to find a task guide. Read

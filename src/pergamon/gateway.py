@@ -217,6 +217,7 @@ class Gateway:
                     "crates",
                     "npmjs",
                     "datacite",
+                    "epo-patents",
                 }
                 else 4,
                 "provider": provider,

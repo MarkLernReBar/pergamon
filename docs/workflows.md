@@ -47,7 +47,20 @@ A watchlist is a portable JSON request. Share the recipe after checking the inpu
 }
 ```
 
-Save the request as `watch.json`. Start `uv run --frozen pergamon serve` and use another terminal.
+Save the request as `watch.json`. In the [editor](https://marklernrebar.github.io/pergamon/workflows.html#monitor), **Open a recipe** loads it in preview mode. **Save recipe** downloads the edited file. Check the inputs before sharing them. The editor keeps the contents on your device.
+
+A recipe has only `workflow`, `inputs` and an optional `limit` (default 5). Review the plan before contacting publishers. The same file can travel between installations.
+
+```sh
+uv run --frozen pergamon workflow --recipe watch.json --preview
+uv run --frozen pergamon workflow --recipe watch.json > watch-result.json
+uv run --frozen pergamon workflow --refresh watch-result.json > watch-next.json
+uv run --frozen pergamon workflow --export watch-next.json > watch-next.csv
+```
+
+Use `--recipe -` to read from standard input. Pass `--fresh` or `--preview` on the command. A result file contains retrieved data, citations and a comparison baseline. Use `--refresh` with that file when you want to measure changes.
+
+To use the same recipe over HTTP, start `uv run --frozen pergamon serve` and use another terminal.
 
 ```sh
 curl -fsS http://127.0.0.1:8000/v1/workflows

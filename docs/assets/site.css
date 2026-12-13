@@ -1179,6 +1179,20 @@ nav button {
 #publisher-sources { margin: 8px 0 12px; flex-wrap: wrap; }
 #topics[hidden], #cards[hidden], .pager[hidden], #publisher-sources[hidden] { display: none; }
 #publisher-access { margin: 8px 0 20px; }
+.op-check {
+  margin: 0 0 12px;
+  padding: 6px 10px;
+  border-left: 3px solid var(--border);
+  background: #f3efe4;
+  color: var(--muted);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.op-check[data-status="failed"] { border-left-color: #b3261e; }
+.op-check[data-status="blocked"] { border-left-color: var(--orange); }
+.op-check[data-status="passed"] { border-left-color: #2e7d4f; }
+.op-check strong { color: #1d2433; }
+.op-check a { color: #1a398c; font-weight: 600; }
 #publisher .terminal { margin-top: 14px; }
 #publisher .arrow { display: inline-block; margin-top: 16px; }
 #task-empty-note { margin: 8px auto 14px; max-width: 46ch; color: var(--muted); font-size: 14px; }

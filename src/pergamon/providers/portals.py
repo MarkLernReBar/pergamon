@@ -78,9 +78,12 @@ def _link(value: JsonValue) -> str | None:
 
 
 class PortalAdapter(SourceAdapter):
-    def __init__(self, http: HttpGateway, publisher: Publisher) -> None:
+    def __init__(
+        self, http: HttpGateway, publisher: Publisher, *, timeout_seconds: float | None = None
+    ) -> None:
         self.http = http
         self.publisher = publisher
+        self._timeout_seconds = timeout_seconds
         self.provider_id = publisher.id
         super().__init__()
 
@@ -274,7 +277,12 @@ class PortalAdapter(SourceAdapter):
             raise UpstreamError("Expected a dataset search")
         pub = self.publisher
         path, params = self._request(options)
-        result = await self.http.get(pub.base + path, params=params, allowed_hosts=(pub.host,))
+        result = await self.http.get(
+            pub.base + path,
+            params=params,
+            allowed_hosts=(pub.host,),
+            timeout_seconds=self._timeout_seconds,
+        )
         ensure_success(result, provider=pub.id)
         payload = as_object(result.json())
         rows_key, total_key = "results", "total_count"

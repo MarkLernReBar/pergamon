@@ -1,0 +1,867 @@
+[
+  {
+    "provider": "edgar-snapshot",
+    "capability": "issuers.search",
+    "version": "0.6.0",
+    "checked_at": "2026-12-13T19:02:11.093241Z",
+    "options": {
+      "ticker": "AAPL"
+    },
+    "mode": "snapshot",
+    "route": "full",
+    "total_ms": 1,
+    "requests": 0,
+    "passed": false,
+    "failure": "test_path_not_found"
+  },
+  {
+    "provider": "edgar-snapshot",
+    "capability": "filings.history",
+    "version": "0.6.0",
+    "checked_at": "2026-12-13T19:02:11.094537Z",
+    "options": {
+      "cik": "320193",
+      "form": "10-K",
+      "filed_to": "2002-12-31",
+      "limit": 5
+    },
+    "mode": "snapshot",
+    "route": "full",
+    "total_ms": 1,
+    "requests": 0,
+    "passed": false,
+    "failure": "test_path_not_found"
+  },
+  {
+    "provider": "edgar-snapshot",
+    "capability": "financials.concept",
+    "version": "0.6.0",
+    "checked_at": "2026-12-13T19:02:11.095637Z",
+    "options": {
+      "cik": "320193",
+      "concept": "AccountsPayableCurrent",
+      "unit": "USD",
+      "form": "10-K",
+      "limit": 5
+    },
+    "mode": "snapshot",
+    "route": "full",
+    "total_ms": 1,
+    "requests": 0,
+    "passed": false,
+    "failure": "test_path_not_found"
+  },
+  {
+    "provider": "epo-patents",
+    "capability": "patents.get",
+    "version": "0.6.0",
+    "checked_at": "2026-12-13T19:02:11.096622Z",
+    "options": {
+      "publication": "EP 1000000 B1"
+    },
+    "mode": "publisher",
+    "route": "full",
+    "total_ms": 415,
+    "requests": 1,
+    "passed": true,
+    "records": 1,
+    "first_id_sha256": "db4fa896db34e8c940994dd8ddf955de10b84d335a8933e057afb72226120769",
+    "fetched_at": "2026-12-13T19:02:11.503564Z",
+    "url": "https://data.epo.org/linked-data/query?query=PREFIX+p%3A+%3Chttp%3A%2F%2Fdata.epo.org%2Flinked-data%2Fdef%2Fpatent%2F%3E%0APREFIX+vc%3A+%3Chttp%3A%2F%2Fwww.w3.org%2F2006%2Fvcard%2Fns%23%3E%0APREFIX+rdfs%3A+%3Chttp%3A%2F%2Fwww.w3.org%2F2000%2F01%2Frdf-schema%23%3E%0ASELECT+%3Fpub+%3Flabel+%3Fkind+%3Fdate+%3Fapp+%3Ffiling+%3Fgrant%0A++%28GROUP_CONCAT%28DISTINCT+CONCAT%28LANG%28%3Ft%29%2C+%22%7C%22%2C+STR%28%3Ft%29%29%3B+separator%3D%22%1F%22%29+AS+%3Ftitles%29%0A++%28GROUP_CONCAT%28DISTINCT+%3Fan%3B+separator%3D%22%1F%22%29+AS+%3Fapplicants%29%0A++%28GROUP_CONCAT%28DISTINCT+%3Fin%3B+separator%3D%22%1F%22%29+AS+%3Finventors%29%0A++%28GROUP_CONCAT%28DISTINCT+STR%28%3Fcites%29%3B+separator%3D%22%1F%22%29+AS+%3Fcited%29%0AWHERE+%7B%0A++VALUES+%3Fpub+%7B+%3Chttp%3A%2F%2Fdata.epo.org%2Flinked-data%2Fdata%2Fpublication%2FEP%2F1000000%2FB1%2F-%3E+%7D%0A++%3Fpub+rdfs%3Alabel+%3Flabel+%3B+p%3ApublicationKind+%3FkindUri+%3B+p%3ApublicationDate+%3Fdate+.%0A++BIND%28REPLACE%28STR%28%3FkindUri%29%2C+%22%5E.%2ApublicationKind_%22%2C+%22%22%29+AS+%3Fkind%29%0A++OPTIONAL+%7B+%3Fpub+p%3AtitleOfInvention+%3Ft+%7D%0A++OPTIONAL+%7B+%3Fpub+p%3AapplicantVC%2Fvc%3Afn+%3Fan+%7D%0A++OPTIONAL+%7B+%3Fpub+p%3AinventorVC%2Fvc%3Afn+%3Fin+%7D%0A++OPTIONAL+%7B+%3Fpub+p%3AcitesPatentPublication+%3Fcites+%7D%0A++OPTIONAL+%7B+%3Fpub+p%3Aapplication+%3Fapp+.%0A++++OPTIONAL+%7B+%3Fapp+p%3AfilingDate+%3Ffiling+%7D+OPTIONAL+%7B+%3Fapp+p%3AgrantDate+%3Fgrant+%7D+%7D%0A%7D%0AGROUP+BY+%3Fpub+%3Flabel+%3Fkind+%3Fdate+%3Fapp+%3Ffiling+%3Fgrant%0AORDER+BY+%3Fdate+%3Fkind",
+    "http": 200
+  },
+  {
+    "provider": "epo-patents",
+    "capability": "patents.by_applicant",
+    "version": "0.6.0",
+    "checked_at": "2026-12-13T19:02:11.512233Z",
+    "options": {
+      "applicant": "Beheermaatschappij De Boer Nijmegen B.V.",
+      "page": 1
+    },
+    "mode": "publisher",
+    "route": "full",
+    "total_ms": 634,
+    "requests": 1,
+    "passed": true,
+    "records": 25,
+    "first_id_sha256": "ea62ca00c51a83b375a9720721e4617b3d104cc721b2e64abe6164fb81668935",
+    "fetched_at": "2026-12-13T19:02:12.141546Z",
+    "url": "https://data.epo.org/linked-data/query?query=PREFIX+p%3A+%3Chttp%3A%2F%2Fdata.epo.org%2Flinked-data%2Fdef%2Fpatent%2F%3E%0APREFIX+vc%3A+%3Chttp%3A%2F%2Fwww.w3.org%2F2006%2Fvcard%2Fns%23%3E%0APREFIX+rdfs%3A+%3Chttp%3A%2F%2Fwww.w3.org%2F2000%2F01%2Frdf-schema%23%3E%0ASELECT+%3Fpub+%3Flabel+%3Fkind+%3Fdate+%3Fapp+%3Ffiling+%3Fgrant%0A++%28GROUP_CONCAT%28DISTINCT+CONCAT%28LANG%28%3Ft%29%2C+%22%7C%22%2C+STR%28%3Ft%29%29%3B+separator%3D%22%1F%22%29+AS+%3Ftitles%29%0A++%28GROUP_CONCAT%28DISTINCT+%3Fan%3B+separator%3D%22%1F%22%29+AS+%3Fapplicants%29%0A++%28GROUP_CONCAT%28DISTINCT+%3Fin%3B+separator%3D%22%1F%22%29+AS+%3Finventors%29%0AWHERE+%7B%0A++%3Fvcx+vc%3Afn+%3Fname+.+VALUES+%3Fname+%7B+%22Beheermaatschappij+De+Boer+Nijmegen+B.V.%22+%22BEHEERMAATSCHAPPIJ+DE+BOER+NIJMEGEN+B.V.%22+%7D+%3Fpub+p%3AapplicantVC+%3Fvcx+.%0A++%3Fpub+rdfs%3Alabel+%3Flabel+%3B+p%3ApublicationKind+%3FkindUri+%3B+p%3ApublicationDate+%3Fdate+.%0A++BIND%28REPLACE%28STR%28%3FkindUri%29%2C+%22%5E.%2ApublicationKind_%22%2C+%22%22%29+AS+%3Fkind%29%0A++OPTIONAL+%7B+%3Fpub+p%3AtitleOfInvention+%3Ft+%7D%0A++OPTIONAL+%7B+%3Fpub+p%3AapplicantVC%2Fvc%3Afn+%3Fan+%7D%0A++OPTIONAL+%7B+%3Fpub+p%3AinventorVC%2Fvc%3Afn+%3Fin+%7D%0A++OPTIONAL+%7B+%3Fpub+p%3Aapplication+%3Fapp+.%0A++++OPTIONAL+%7B+%3Fapp+p%3AfilingDate+%3Ffiling+%7D+OPTIONAL+%7B+%3Fapp+p%3AgrantDate+%3Fgrant+%7D+%7D%0A%7D%0AGROUP+BY+%3Fpub+%3Flabel+%3Fkind+%3Fdate+%3Fapp+%3Ffiling+%3Fgrant%0AORDER+BY+DESC%28%3Fdate%29+%3Fpub+LIMIT+26+OFFSET+0",
+    "http": 200
+  },
+  {
+    "provider": "govuk-search",
+    "capability": "pages.rank",
+    "version": "0.6.0",
+    "checked_at": "2026-12-13T19:02:12.146377Z",
+    "options": {
+      "query": "universal credit",
+      "count": 3
+    },
+    "mode": "publisher",
+    "route": "full",
+    "total_ms": 219,
+    "requests": 1,
+    "passed": true,
+    "records": 3,
+    "first_id_sha256": "2a570d9ed6726c4293f978eb89752698319d320e7b58a00c7631b5bcbd6eab6a",
+    "fetched_at": "2026-12-13T19:02:12.362175Z",
+    "url": "https://www.gov.uk/api/search.json?q=universal+credit&count=3&start=0",
+    "http": 200
+  },
+  {
+    "provider": "listed-homes",
+    "capability": "reo.search",
+    "version": "0.6.0",
+    "checked_at": "2026-12-13T19:02:12.366093Z",
+    "options": {
+      "state": "TX",
+      "city": "Houston",
+      "limit": 2
+    },
+    "mode": "publisher",
+    "route": "full",
+    "total_ms": 108585,
+    "requests": 6,
+    "passed": true,
+    "records": 2,
+    "first_id_sha256": "7268da5133db082f181daea832d67cb63f1dd25d256be45d6dd1b4c50eb510e8",
+    "fetched_at": "2026-12-13T19:04:00.942107Z",
+    "url": "https://services.arcgis.com/VTyQ9soqVukalItT/arcgis/rest/services/SF_REO/FeatureServer/0?f=json",
+    "http": 200
+  },
+  {
+    "provider": "edgar-snapshot",
+    "capability": "issuers.search",
+    "version": "0.6.0",
+    "checked_at": "2026-12-13T19:02:32.772197Z",
+    "options": {
+      "ticker": "AAPL"
+    },
+    "mode": "snapshot",
+    "route": "full",
+    "total_ms": 5,
+    "requests": 0,
+    "passed": true,
+    "records": 1,
+    "first_id_sha256": "9373f2b6a24661cf2ff198762469292b0c9d0405a3780ecc51c552cb5b591165",
+    "fetched_at": "2026-12-13T19:02:32.774074Z",
+    "url": "https://huggingface.co/datasets/syncster-data/economic-data/tree/10990903244941e14a354db9882057f32968a2a7/sec/submissions/companies"
+  },
+  {
+    "provider": "edgar-snapshot",
+    "capability": "filings.history",
+    "version": "0.6.0",
+    "checked_at": "2026-12-13T19:02:32.777538Z",
+    "options": {
+      "cik": "320193",
+      "form": "10-K",
+      "filed_to": "2002-12-31",
+      "limit": 5
+    },
+    "mode": "snapshot",
+    "route": "full",
+    "total_ms": 7,
+    "requests": 0,
+    "passed": true,
+    "records": 5,
+    "first_id_sha256": "69d685bc8d1baa4e88e9224f85bc6b5b74e159442b0d2694d24389d135bcd242",
+    "fetched_at": "2026-12-13T19:02:32.781148Z",
+    "url": "https://huggingface.co/datasets/syncster-data/economic-data/tree/10990903244941e14a354db9882057f32968a2a7/sec/submissions/filings"
+  },
+  {
+    "provider": "edgar-snapshot",
+    "capability": "financials.concept",
+    "version": "0.6.0",
+    "checked_at": "2026-12-13T19:02:32.784886Z",
+    "options": {
+      "cik": "320193",
+      "concept": "AccountsPayableCurrent",
+      "unit": "USD",
+      "form": "10-K",
+      "limit": 5
+    },
+    "mode": "snapshot",
+    "route": "full",
+    "total_ms": 12,
+    "requests": 0,
+    "passed": true,
+    "records": 5,
+    "first_id_sha256": "4e82c35e4512e29c8a04e3afaec0c08afa7dbafa2467df1a36a82ed1a7c31b27",
+    "fetched_at": "2026-12-13T19:02:32.789918Z",
+    "url": "https://huggingface.co/datasets/syncster-data/economic-data/tree/10990903244941e14a354db9882057f32968a2a7/sec/companyfacts/facts"
+  },
+  {
+    "provider": "listed-homes",
+    "capability": "housing-lotteries.search",
+    "version": "0.6.0",
+    "checked_at": "2026-12-13T19:04:00.951743Z",
+    "options": {
+      "status": "Active",
+      "limit": 3
+    },
+    "mode": "publisher",
+    "route": "full",
+    "total_ms": 564,
+    "requests": 2,
+    "passed": true,
+    "records": 3,
+    "first_id_sha256": "8fc83ad2c474ee752acb1f00ff01d663bca5c196852624285ca204b239cbe53d",
+    "fetched_at": "2026-12-13T19:04:01.506693Z",
+    "url": "https://data.cityofnewyork.us/resource/vy5i-a666.json?%24order=lottery_end_date+DESC%2C+lottery_id&%24limit=3&%24offset=0&%24where=lottery_status%3D%27Active%27",
+    "http": 200
+  },
+  {
+    "provider": "opentopodata",
+    "capability": "elevation.get",
+    "version": "0.6.0",
+    "checked_at": "2026-12-13T19:04:01.515984Z",
+    "options": {
+      "dataset": "srtm90m",
+      "locations": [
+        [
+          39.7392,
+          -104.9847
+        ]
+      ]
+    },
+    "mode": "publisher",
+    "route": "full",
+    "total_ms": 214,
+    "requests": 1,
+    "passed": true,
+    "records": 1,
+    "first_id_sha256": "c022be7b418f49400d89850182f63ccc55e981ace818a750a25bf521b2ed9e2f",
+    "fetched_at": "2026-12-13T19:04:01.725352Z",
+    "url": "https://api.opentopodata.org/v1/srtm90m?locations=39.7392%2C-104.9847",
+    "http": 200
+  },
+  {
+    "provider": "sleeper",
+    "capability": "leagues.scoring_settings",
+    "version": "0.6.0",
+    "checked_at": "2026-12-13T19:04:01.729904Z",
+    "options": {
+      "league_id": "289646328504385536"
+    },
+    "mode": "publisher",
+    "route": "full",
+    "total_ms": 133,
+    "requests": 1,
+    "passed": true,
+    "records": 1,
+    "first_id_sha256": "e645288e13e8d00b996dbe72bef416cb1a85fe36b54f133e5c1330f264a54a61",
+    "fetched_at": "2026-12-13T19:04:01.859248Z",
+    "url": "https://api.sleeper.app/v1/league/289646328504385536",
+    "http": 200
+  },
+  {
+    "provider": "sleeper",
+    "capability": "leagues.weekly_matchups",
+    "version": "0.6.0",
+    "checked_at": "2026-12-13T19:04:01.863369Z",
+    "options": {
+      "league_id": "289646328504385536",
+      "week": 1
+    },
+    "mode": "publisher",
+    "route": "full",
+    "total_ms": 161,
+    "requests": 2,
+    "passed": true,
+    "records": 12,
+    "first_id_sha256": "51982eb062adf43418cbe969e1ed96e647a18462442b02bb7134456e2b0822dd",
+    "fetched_at": "2026-12-13T19:04:02.020276Z",
+    "url": "https://api.sleeper.app/v1/league/289646328504385536",
+    "http": 200
+  },
+  {
+    "provider": "odh-stays",
+    "capability": "accommodations.search",
+    "version": "0.6.0",
+    "checked_at": "2026-12-13T19:04:02.025158Z",
+    "options": {
+      "query": "Bolzano",
+      "limit": 3
+    },
+    "mode": "publisher",
+    "route": "full",
+    "total_ms": 404,
+    "requests": 1,
+    "passed": true,
+    "records": 3,
+    "first_id_sha256": "b6984fb6f1ddaa3defd4cef2df35f00fc435d8e4ea89a40274d54ed7083dc750",
+    "fetched_at": "2026-12-13T19:04:02.424278Z",
+    "url": "https://tourism.api.opendatahub.com/v1/Accommodation?source=lts&language=en&pagesize=3&pagenumber=1&removenullvalues=true&fields=Id%2CSelf%2CActive%2CSource%2CShortname%2CAccoDetail%2CAccoTypeId%2CAccoCategoryId%2CAltitude%2CLatitude%2CLongitude%2CLocationInfo%2CFeatures%2CAccoOverview%2CHasRoom%2CHasApartment%2CIsBookable%2CLicenseInfo%2C_Meta&searchfilter=Bolzano",
+    "http": 200
+  },
+  {
+    "provider": "odh-stays",
+    "capability": "accommodations.detail",
+    "version": "0.6.0",
+    "checked_at": "2026-12-13T19:04:02.429153Z",
+    "options": {
+      "accommodation_id": "E93170F2FFF8459DEA805D5B7E696DA1"
+    },
+    "mode": "publisher",
+    "route": "full",
+    "total_ms": 120,
+    "requests": 1,
+    "passed": true,
+    "records": 1,
+    "first_id_sha256": "b6984fb6f1ddaa3defd4cef2df35f00fc435d8e4ea89a40274d54ed7083dc750",
+    "fetched_at": "2026-12-13T19:04:02.545216Z",
+    "url": "https://tourism.api.opendatahub.com/v1/Accommodation/E93170F2FFF8459DEA805D5B7E696DA1?language=en&removenullvalues=true",
+    "http": 200
+  },
+  {
+    "provider": "odh-stays",
+    "capability": "operating_seasons.search",
+    "version": "0.6.0",
+    "checked_at": "2026-12-13T19:04:02.549497Z",
+    "options": {
+      "limit": 5
+    },
+    "mode": "publisher",
+    "route": "full",
+    "total_ms": 3094,
+    "requests": 1,
+    "passed": false,
+    "failure": "verifier_count_mismatch"
+  },
+  {
+    "provider": "portal-data-brin-go-id",
+    "capability": "datasets.search",
+    "version": "0.6.0",
+    "checked_at": "2026-12-13T19:04:05.643648Z",
+    "options": {
+      "limit": 2
+    },
+    "mode": "publisher",
+    "route": "full",
+    "total_ms": 1158,
+    "requests": 1,
+    "passed": true,
+    "records": 2,
+    "first_id_sha256": "aa8ee687b33ce4b0fc215792da6f0ab5f2d4811c21c1c94aab62abf79846cdbc",
+    "fetched_at": "2026-12-13T19:04:06.797166Z",
+    "url": "https://data.brin.go.id/api/search?type=dataset&per_page=2&start=0&q=%2A",
+    "http": 200
+  },
+  {
+    "provider": "portal-datasets-up-edu-pe",
+    "capability": "datasets.search",
+    "version": "0.6.0",
+    "checked_at": "2026-12-13T19:04:06.801834Z",
+    "options": {
+      "limit": 2
+    },
+    "mode": "publisher",
+    "route": "full",
+    "total_ms": 119676,
+    "requests": 4,
+    "passed": false,
+    "failure": "upstream_error"
+  },
+  {
+    "provider": "portal-dani-kolrada-gov-ua",
+    "capability": "datasets.search",
+    "version": "0.6.0",
+    "checked_at": "2026-12-13T19:06:06.478530Z",
+    "options": {
+      "limit": 2
+    },
+    "mode": "publisher",
+    "route": "full",
+    "total_ms": 596,
+    "requests": 1,
+    "passed": true,
+    "records": 2,
+    "first_id_sha256": "6ae2d0e79af64f5a5a48783307575ca653b620d2e7a16d00c08eda7a731f4385",
+    "fetched_at": "2026-12-13T19:06:07.069362Z",
+    "url": "https://dani.kolrada.gov.ua/api/3/action/package_search?rows=2&start=0&q=",
+    "http": 200
+  },
+  {
+    "provider": "odh-stays",
+    "capability": "operating_seasons.search",
+    "version": "0.6.0",
+    "checked_at": "2026-12-13T19:07:15.014840Z",
+    "options": {
+      "limit": 5
+    },
+    "mode": "publisher",
+    "route": "full",
+    "total_ms": 1195,
+    "requests": 1,
+    "passed": true,
+    "records": 5,
+    "first_id_sha256": "c17d8c09ea1422857bb50a283376f1317a7c204f23f30e72c735d0bde0581e68",
+    "fetched_at": "2026-12-13T19:07:16.205123Z",
+    "url": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?rawfilter=isnotnull%28OperationSchedule.0%29&language=en&pagesize=5&pagenumber=1&removenullvalues=true&fields=Id%2CSelf%2CShortname%2CDetail%2COperationSchedule%2CType%2CSubType%2CGpsInfo%2CLicenseInfo%2C_Meta",
+    "http": 200
+  },
+  {
+    "provider": "portal-datasets-up-edu-pe",
+    "capability": "datasets.search",
+    "version": "0.6.0",
+    "checked_at": "2026-12-13T19:08:34.638892Z",
+    "options": {
+      "limit": 2
+    },
+    "mode": "publisher",
+    "route": "full",
+    "total_ms": 86286,
+    "requests": 2,
+    "passed": true,
+    "records": 2,
+    "first_id_sha256": "868c2ba4d1a4c808191c5008d2cfb0822e89d905d1680463539fc8f0e131bcc3",
+    "fetched_at": "2026-12-13T19:10:00.912631Z",
+    "url": "https://datasets.up.edu.pe/api/search?type=dataset&per_page=2&start=0&q=%2A",
+    "http": 200
+  },
+  {
+    "provider": "listed-homes",
+    "capability": "reo.search",
+    "version": "0.6.0",
+    "checked_at": "2026-12-13T19:11:24.444829Z",
+    "options": {
+      "state": "TX",
+      "city": "Houston",
+      "limit": 2
+    },
+    "mode": "publisher",
+    "route": "compact",
+    "total_ms": 20003,
+    "requests": 2,
+    "passed": false,
+    "failure": "deadline_exceeded"
+  },
+  {
+    "provider": "portal-datasets-up-edu-pe",
+    "capability": "datasets.search",
+    "version": "0.6.0",
+    "checked_at": "2026-12-13T19:11:24.445263Z",
+    "options": {
+      "limit": 2
+    },
+    "mode": "publisher",
+    "route": "compact",
+    "total_ms": 60006,
+    "requests": 4,
+    "passed": false,
+    "failure": "deadline_exceeded"
+  },
+  {
+    "provider": "listed-homes",
+    "capability": "reo.search",
+    "version": "0.6.0",
+    "checked_at": "2026-12-13T19:13:14.919617Z",
+    "options": {
+      "state": "TX",
+      "city": "Houston",
+      "limit": 2
+    },
+    "mode": "publisher",
+    "route": "compact",
+    "total_ms": 71295,
+    "requests": 2,
+    "passed": true,
+    "records": 2,
+    "first_id_sha256": "7268da5133db082f181daea832d67cb63f1dd25d256be45d6dd1b4c50eb510e8",
+    "fetched_at": "2026-12-13T19:14:26.213651Z",
+    "url": "https://services.arcgis.com/VTyQ9soqVukalItT/arcgis/rest/services/SF_REO/FeatureServer/0?f=json",
+    "http": 200
+  },
+  {
+    "provider": "portal-datasets-up-edu-pe",
+    "capability": "datasets.search",
+    "version": "0.6.0",
+    "checked_at": "2026-12-13T19:13:14.920053Z",
+    "options": {
+      "limit": 2
+    },
+    "mode": "publisher",
+    "route": "compact",
+    "total_ms": 72524,
+    "requests": 1,
+    "passed": true,
+    "records": 2,
+    "first_id_sha256": "868c2ba4d1a4c808191c5008d2cfb0822e89d905d1680463539fc8f0e131bcc3",
+    "fetched_at": "2026-12-13T19:14:27.441129Z",
+    "url": "https://datasets.up.edu.pe/api/search?type=dataset&per_page=2&start=0&q=%2A",
+    "http": 200
+  },
+  {
+    "provider": "edgar-snapshot",
+    "capability": "issuers.search",
+    "version": "0.7.0",
+    "checked_at": "2026-12-13T19:18:01.649609Z",
+    "options": {
+      "ticker": "AAPL"
+    },
+    "mode": "snapshot",
+    "route": "compact",
+    "total_ms": 5,
+    "requests": 0,
+    "passed": true,
+    "records": 1,
+    "first_id_sha256": "9373f2b6a24661cf2ff198762469292b0c9d0405a3780ecc51c552cb5b591165",
+    "fetched_at": "2026-12-13T19:18:01.651757Z",
+    "url": "https://huggingface.co/datasets/syncster-data/economic-data/tree/10990903244941e14a354db9882057f32968a2a7/sec/submissions/companies"
+  },
+  {
+    "provider": "edgar-snapshot",
+    "capability": "filings.history",
+    "version": "0.7.0",
+    "checked_at": "2026-12-13T19:18:01.654617Z",
+    "options": {
+      "cik": "320193",
+      "form": "10-K",
+      "filed_to": "2002-12-31",
+      "limit": 5
+    },
+    "mode": "snapshot",
+    "route": "compact",
+    "total_ms": 4,
+    "requests": 0,
+    "passed": true,
+    "records": 3,
+    "first_id_sha256": "69d685bc8d1baa4e88e9224f85bc6b5b74e159442b0d2694d24389d135bcd242",
+    "fetched_at": "2026-12-13T19:18:01.656060Z",
+    "url": "https://huggingface.co/datasets/syncster-data/economic-data/tree/10990903244941e14a354db9882057f32968a2a7/sec/submissions/filings"
+  },
+  {
+    "provider": "edgar-snapshot",
+    "capability": "financials.concept",
+    "version": "0.7.0",
+    "checked_at": "2026-12-13T19:18:01.658710Z",
+    "options": {
+      "cik": "320193",
+      "concept": "AccountsPayableCurrent",
+      "unit": "USD",
+      "form": "10-K",
+      "limit": 5
+    },
+    "mode": "snapshot",
+    "route": "compact",
+    "total_ms": 11,
+    "requests": 0,
+    "passed": true,
+    "records": 3,
+    "first_id_sha256": "4e82c35e4512e29c8a04e3afaec0c08afa7dbafa2467df1a36a82ed1a7c31b27",
+    "fetched_at": "2026-12-13T19:18:01.663021Z",
+    "url": "https://huggingface.co/datasets/syncster-data/economic-data/tree/10990903244941e14a354db9882057f32968a2a7/sec/companyfacts/facts"
+  },
+  {
+    "provider": "epo-patents",
+    "capability": "patents.get",
+    "version": "0.7.0",
+    "checked_at": "2026-12-13T19:18:01.669573Z",
+    "options": {
+      "publication": "EP 1000000 B1"
+    },
+    "mode": "publisher",
+    "route": "compact",
+    "total_ms": 785,
+    "requests": 1,
+    "passed": false,
+    "failure": "unobserved_source"
+  },
+  {
+    "provider": "epo-patents",
+    "capability": "patents.by_applicant",
+    "version": "0.7.0",
+    "checked_at": "2026-12-13T19:18:02.454710Z",
+    "options": {
+      "applicant": "Beheermaatschappij De Boer Nijmegen B.V.",
+      "page": 1
+    },
+    "mode": "publisher",
+    "route": "compact",
+    "total_ms": 284,
+    "requests": 1,
+    "passed": false,
+    "failure": "unobserved_source"
+  },
+  {
+    "provider": "govuk-search",
+    "capability": "pages.rank",
+    "version": "0.7.0",
+    "checked_at": "2026-12-13T19:18:02.738650Z",
+    "options": {
+      "query": "universal credit",
+      "count": 3
+    },
+    "mode": "publisher",
+    "route": "compact",
+    "total_ms": 428,
+    "requests": 1,
+    "passed": true,
+    "records": 3,
+    "first_id_sha256": "2a570d9ed6726c4293f978eb89752698319d320e7b58a00c7631b5bcbd6eab6a",
+    "fetched_at": "2026-12-13T19:18:03.158437Z",
+    "url": "https://www.gov.uk/api/search.json?q=universal+credit&count=3&start=0",
+    "http": 200
+  },
+  {
+    "provider": "listed-homes",
+    "capability": "reo.search",
+    "version": "0.7.0",
+    "checked_at": "2026-12-13T19:18:03.167135Z",
+    "options": {
+      "state": "TX",
+      "city": "Houston",
+      "limit": 2
+    },
+    "mode": "publisher",
+    "route": "compact",
+    "total_ms": 682,
+    "requests": 2,
+    "passed": true,
+    "records": 2,
+    "first_id_sha256": "7268da5133db082f181daea832d67cb63f1dd25d256be45d6dd1b4c50eb510e8",
+    "fetched_at": "2026-12-13T19:18:03.843717Z",
+    "url": "https://services.arcgis.com/VTyQ9soqVukalItT/arcgis/rest/services/SF_REO/FeatureServer/0?f=json",
+    "http": 200
+  },
+  {
+    "provider": "listed-homes",
+    "capability": "housing-lotteries.search",
+    "version": "0.7.0",
+    "checked_at": "2026-12-13T19:18:03.849532Z",
+    "options": {
+      "status": "Active",
+      "limit": 3
+    },
+    "mode": "publisher",
+    "route": "compact",
+    "total_ms": 455,
+    "requests": 2,
+    "passed": true,
+    "records": 3,
+    "first_id_sha256": "8fc83ad2c474ee752acb1f00ff01d663bca5c196852624285ca204b239cbe53d",
+    "fetched_at": "2026-12-13T19:18:04.297153Z",
+    "url": "https://data.cityofnewyork.us/resource/vy5i-a666.json?%24order=lottery_end_date+DESC%2C+lottery_id&%24limit=3&%24offset=0&%24where=lottery_status%3D%27Active%27",
+    "http": 200
+  },
+  {
+    "provider": "opentopodata",
+    "capability": "elevation.get",
+    "version": "0.7.0",
+    "checked_at": "2026-12-13T19:18:04.304964Z",
+    "options": {
+      "dataset": "srtm90m",
+      "locations": [
+        [
+          39.7392,
+          -104.9847
+        ]
+      ]
+    },
+    "mode": "publisher",
+    "route": "compact",
+    "total_ms": 336,
+    "requests": 1,
+    "passed": true,
+    "records": 1,
+    "first_id_sha256": "c022be7b418f49400d89850182f63ccc55e981ace818a750a25bf521b2ed9e2f",
+    "fetched_at": "2026-12-13T19:18:04.634878Z",
+    "url": "https://api.opentopodata.org/v1/srtm90m?locations=39.7392%2C-104.9847",
+    "http": 200
+  },
+  {
+    "provider": "sleeper",
+    "capability": "leagues.scoring_settings",
+    "version": "0.7.0",
+    "checked_at": "2026-12-13T19:18:04.640885Z",
+    "options": {
+      "league_id": "289646328504385536"
+    },
+    "mode": "publisher",
+    "route": "compact",
+    "total_ms": 174,
+    "requests": 1,
+    "passed": true,
+    "records": 1,
+    "first_id_sha256": "e645288e13e8d00b996dbe72bef416cb1a85fe36b54f133e5c1330f264a54a61",
+    "fetched_at": "2026-12-13T19:18:04.812336Z",
+    "url": "https://api.sleeper.app/v1/league/289646328504385536",
+    "http": 200
+  },
+  {
+    "provider": "sleeper",
+    "capability": "leagues.weekly_matchups",
+    "version": "0.7.0",
+    "checked_at": "2026-12-13T19:18:04.815349Z",
+    "options": {
+      "league_id": "289646328504385536",
+      "week": 1
+    },
+    "mode": "publisher",
+    "route": "compact",
+    "total_ms": 180,
+    "requests": 2,
+    "passed": true,
+    "records": 3,
+    "first_id_sha256": "51982eb062adf43418cbe969e1ed96e647a18462442b02bb7134456e2b0822dd",
+    "fetched_at": "2026-12-13T19:18:04.989202Z",
+    "url": "https://api.sleeper.app/v1/league/289646328504385536",
+    "http": 200
+  },
+  {
+    "provider": "odh-stays",
+    "capability": "accommodations.search",
+    "version": "0.7.0",
+    "checked_at": "2026-12-13T19:18:04.995171Z",
+    "options": {
+      "query": "Bolzano",
+      "limit": 3
+    },
+    "mode": "publisher",
+    "route": "compact",
+    "total_ms": 373,
+    "requests": 1,
+    "passed": true,
+    "records": 3,
+    "first_id_sha256": "b6984fb6f1ddaa3defd4cef2df35f00fc435d8e4ea89a40274d54ed7083dc750",
+    "fetched_at": "2026-12-13T19:18:05.361289Z",
+    "url": "https://tourism.api.opendatahub.com/v1/Accommodation?source=lts&language=en&pagesize=3&pagenumber=1&removenullvalues=true&fields=Id%2CSelf%2CActive%2CSource%2CShortname%2CAccoDetail%2CAccoTypeId%2CAccoCategoryId%2CAltitude%2CLatitude%2CLongitude%2CLocationInfo%2CFeatures%2CAccoOverview%2CHasRoom%2CHasApartment%2CIsBookable%2CLicenseInfo%2C_Meta&searchfilter=Bolzano",
+    "http": 200
+  },
+  {
+    "provider": "odh-stays",
+    "capability": "accommodations.detail",
+    "version": "0.7.0",
+    "checked_at": "2026-12-13T19:18:05.368455Z",
+    "options": {
+      "accommodation_id": "E93170F2FFF8459DEA805D5B7E696DA1"
+    },
+    "mode": "publisher",
+    "route": "compact",
+    "total_ms": 126,
+    "requests": 1,
+    "passed": true,
+    "records": 1,
+    "first_id_sha256": "b6984fb6f1ddaa3defd4cef2df35f00fc435d8e4ea89a40274d54ed7083dc750",
+    "fetched_at": "2026-12-13T19:18:05.488775Z",
+    "url": "https://tourism.api.opendatahub.com/v1/Accommodation/E93170F2FFF8459DEA805D5B7E696DA1?language=en&removenullvalues=true",
+    "http": 200
+  },
+  {
+    "provider": "odh-stays",
+    "capability": "operating_seasons.search",
+    "version": "0.7.0",
+    "checked_at": "2026-12-13T19:18:05.494562Z",
+    "options": {
+      "limit": 5
+    },
+    "mode": "publisher",
+    "route": "compact",
+    "total_ms": 984,
+    "requests": 1,
+    "passed": true,
+    "records": 3,
+    "first_id_sha256": "c17d8c09ea1422857bb50a283376f1317a7c204f23f30e72c735d0bde0581e68",
+    "fetched_at": "2026-12-13T19:18:06.475561Z",
+    "url": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?rawfilter=isnotnull%28OperationSchedule.0%29&language=en&pagesize=5&pagenumber=1&removenullvalues=true&fields=Id%2CSelf%2CShortname%2CDetail%2COperationSchedule%2CType%2CSubType%2CGpsInfo%2CLicenseInfo%2C_Meta",
+    "http": 200
+  },
+  {
+    "provider": "portal-data-brin-go-id",
+    "capability": "datasets.search",
+    "version": "0.7.0",
+    "checked_at": "2026-12-13T19:18:06.478106Z",
+    "options": {
+      "limit": 2
+    },
+    "mode": "publisher",
+    "route": "compact",
+    "total_ms": 1115,
+    "requests": 1,
+    "passed": true,
+    "records": 2,
+    "first_id_sha256": "aa8ee687b33ce4b0fc215792da6f0ab5f2d4811c21c1c94aab62abf79846cdbc",
+    "fetched_at": "2026-12-13T19:18:07.587519Z",
+    "url": "https://data.brin.go.id/api/search?type=dataset&per_page=2&start=0&q=%2A",
+    "http": 200
+  },
+  {
+    "provider": "portal-datasets-up-edu-pe",
+    "capability": "datasets.search",
+    "version": "0.7.0",
+    "checked_at": "2026-12-13T19:18:07.593311Z",
+    "options": {
+      "limit": 2
+    },
+    "mode": "publisher",
+    "route": "compact",
+    "total_ms": 28155,
+    "requests": 1,
+    "passed": true,
+    "records": 2,
+    "first_id_sha256": "868c2ba4d1a4c808191c5008d2cfb0822e89d905d1680463539fc8f0e131bcc3",
+    "fetched_at": "2026-12-13T19:18:35.742980Z",
+    "url": "https://datasets.up.edu.pe/api/search?type=dataset&per_page=2&start=0&q=%2A",
+    "http": 200
+  },
+  {
+    "provider": "portal-dani-kolrada-gov-ua",
+    "capability": "datasets.search",
+    "version": "0.7.0",
+    "checked_at": "2026-12-13T19:18:35.748320Z",
+    "options": {
+      "limit": 2
+    },
+    "mode": "publisher",
+    "route": "compact",
+    "total_ms": 617,
+    "requests": 1,
+    "passed": true,
+    "records": 2,
+    "first_id_sha256": "6ae2d0e79af64f5a5a48783307575ca653b620d2e7a16d00c08eda7a731f4385",
+    "fetched_at": "2026-12-13T19:18:36.361907Z",
+    "url": "https://dani.kolrada.gov.ua/api/3/action/package_search?rows=2&start=0&q=",
+    "http": 200
+  },
+  {
+    "provider": "epo-patents",
+    "capability": "patents.get",
+    "version": "0.7.0",
+    "checked_at": "2026-12-13T19:19:19.502097Z",
+    "options": {
+      "publication": "EP 1000000 B1"
+    },
+    "mode": "publisher",
+    "route": "compact",
+    "total_ms": 355,
+    "requests": 1,
+    "passed": true,
+    "records": 1,
+    "first_id_sha256": "db4fa896db34e8c940994dd8ddf955de10b84d335a8933e057afb72226120769",
+    "fetched_at": "2026-12-13T19:19:19.853006Z",
+    "url": "https://data.epo.org/linked-data/query?query=PREFIX+p%3A+%3Chttp%3A%2F%2Fdata.epo.org%2Flinked-data%2Fdef%2Fpatent%2F%3E%0APREFIX+vc%3A+%3Chttp%3A%2F%2Fwww.w3.org%2F2006%2Fvcard%2Fns%23%3E%0APREFIX+rdfs%3A+%3Chttp%3A%2F%2Fwww.w3.org%2F2000%2F01%2Frdf-schema%23%3E%0ASELECT+%3Fpub+%3Flabel+%3Fkind+%3Fdate+%3Fapp+%3Ffiling+%3Fgrant%0A++%28GROUP_CONCAT%28DISTINCT+CONCAT%28LANG%28%3Ft%29%2C+%22%7C%22%2C+STR%28%3Ft%29%29%3B+separator%3D%22%1F%22%29+AS+%3Ftitles%29%0A++%28GROUP_CONCAT%28DISTINCT+%3Fan%3B+separator%3D%22%1F%22%29+AS+%3Fapplicants%29%0A++%28GROUP_CONCAT%28DISTINCT+%3Fin%3B+separator%3D%22%1F%22%29+AS+%3Finventors%29%0A++%28GROUP_CONCAT%28DISTINCT+STR%28%3Fcites%29%3B+separator%3D%22%1F%22%29+AS+%3Fcited%29%0AWHERE+%7B%0A++VALUES+%3Fpub+%7B+%3Chttp%3A%2F%2Fdata.epo.org%2Flinked-data%2Fdata%2Fpublication%2FEP%2F1000000%2FB1%2F-%3E+%7D%0A++%3Fpub+rdfs%3Alabel+%3Flabel+%3B+p%3ApublicationKind+%3FkindUri+%3B+p%3ApublicationDate+%3Fdate+.%0A++BIND%28REPLACE%28STR%28%3FkindUri%29%2C+%22%5E.%2ApublicationKind_%22%2C+%22%22%29+AS+%3Fkind%29%0A++OPTIONAL+%7B+%3Fpub+p%3AtitleOfInvention+%3Ft+%7D%0A++OPTIONAL+%7B+%3Fpub+p%3AapplicantVC%2Fvc%3Afn+%3Fan+%7D%0A++OPTIONAL+%7B+%3Fpub+p%3AinventorVC%2Fvc%3Afn+%3Fin+%7D%0A++OPTIONAL+%7B+%3Fpub+p%3AcitesPatentPublication+%3Fcites+%7D%0A++OPTIONAL+%7B+%3Fpub+p%3Aapplication+%3Fapp+.%0A++++OPTIONAL+%7B+%3Fapp+p%3AfilingDate+%3Ffiling+%7D+OPTIONAL+%7B+%3Fapp+p%3AgrantDate+%3Fgrant+%7D+%7D%0A%7D%0AGROUP+BY+%3Fpub+%3Flabel+%3Fkind+%3Fdate+%3Fapp+%3Ffiling+%3Fgrant%0AORDER+BY+%3Fdate+%3Fkind",
+    "http": 200
+  },
+  {
+    "provider": "epo-patents",
+    "capability": "patents.by_applicant",
+    "version": "0.7.0",
+    "checked_at": "2026-12-13T19:19:19.857378Z",
+    "options": {
+      "applicant": "Beheermaatschappij De Boer Nijmegen B.V.",
+      "page": 1
+    },
+    "mode": "publisher",
+    "route": "compact",
+    "total_ms": 283,
+    "requests": 1,
+    "passed": true,
+    "records": 3,
+    "first_id_sha256": "ea62ca00c51a83b375a9720721e4617b3d104cc721b2e64abe6164fb81668935",
+    "fetched_at": "2026-12-13T19:19:20.136621Z",
+    "url": "https://data.epo.org/linked-data/query?query=PREFIX+p%3A+%3Chttp%3A%2F%2Fdata.epo.org%2Flinked-data%2Fdef%2Fpatent%2F%3E%0APREFIX+vc%3A+%3Chttp%3A%2F%2Fwww.w3.org%2F2006%2Fvcard%2Fns%23%3E%0APREFIX+rdfs%3A+%3Chttp%3A%2F%2Fwww.w3.org%2F2000%2F01%2Frdf-schema%23%3E%0ASELECT+%3Fpub+%3Flabel+%3Fkind+%3Fdate+%3Fapp+%3Ffiling+%3Fgrant%0A++%28GROUP_CONCAT%28DISTINCT+CONCAT%28LANG%28%3Ft%29%2C+%22%7C%22%2C+STR%28%3Ft%29%29%3B+separator%3D%22%1F%22%29+AS+%3Ftitles%29%0A++%28GROUP_CONCAT%28DISTINCT+%3Fan%3B+separator%3D%22%1F%22%29+AS+%3Fapplicants%29%0A++%28GROUP_CONCAT%28DISTINCT+%3Fin%3B+separator%3D%22%1F%22%29+AS+%3Finventors%29%0AWHERE+%7B%0A++%3Fvcx+vc%3Afn+%3Fname+.+VALUES+%3Fname+%7B+%22Beheermaatschappij+De+Boer+Nijmegen+B.V.%22+%22BEHEERMAATSCHAPPIJ+DE+BOER+NIJMEGEN+B.V.%22+%7D+%3Fpub+p%3AapplicantVC+%3Fvcx+.%0A++%3Fpub+rdfs%3Alabel+%3Flabel+%3B+p%3ApublicationKind+%3FkindUri+%3B+p%3ApublicationDate+%3Fdate+.%0A++BIND%28REPLACE%28STR%28%3FkindUri%29%2C+%22%5E.%2ApublicationKind_%22%2C+%22%22%29+AS+%3Fkind%29%0A++OPTIONAL+%7B+%3Fpub+p%3AtitleOfInvention+%3Ft+%7D%0A++OPTIONAL+%7B+%3Fpub+p%3AapplicantVC%2Fvc%3Afn+%3Fan+%7D%0A++OPTIONAL+%7B+%3Fpub+p%3AinventorVC%2Fvc%3Afn+%3Fin+%7D%0A++OPTIONAL+%7B+%3Fpub+p%3Aapplication+%3Fapp+.%0A++++OPTIONAL+%7B+%3Fapp+p%3AfilingDate+%3Ffiling+%7D+OPTIONAL+%7B+%3Fapp+p%3AgrantDate+%3Fgrant+%7D+%7D%0A%7D%0AGROUP+BY+%3Fpub+%3Flabel+%3Fkind+%3Fdate+%3Fapp+%3Ffiling+%3Fgrant%0AORDER+BY+DESC%28%3Fdate%29+%3Fpub+LIMIT+26+OFFSET+0",
+    "http": 200
+  }
+]

@@ -22,8 +22,8 @@
     <meta name="theme-color" content="#0d2060" />
     <link rel="icon" href="assets/mark.svg" />
     <link rel="preload" as="font" href="assets/newsreader.woff2" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="assets/site.css?v=7bfa85208f" />
-    <script src="assets/app.js?v=ff2926ccb6" defer></script>
+    <link rel="stylesheet" href="assets/site.css?v=9bce76c3c3" />
+    <script src="assets/app.js?v=6a70e8abb7" defer></script>
   </head>
   <body>
     <a class="skip" href="#tasks">Skip to tasks</a>
@@ -98,6 +98,7 @@
           <label class="label" for="publisher-ops">Operation</label>
           <select id="publisher-ops"></select>
           <p id="publisher-summary"></p>
+          <p class="op-check" id="publisher-check"></p>
           <dl id="publisher-fields"></dl>
           <div class="terminal">
             <div class="bar">
@@ -285,6 +286,7 @@ uv run --frozen pergamon research papers 10.1038/nature12373 --provider crossref
               <label class="label" for="operations">Operation</label>
               <select id="operations"></select>
               <p id="summary"></p>
+              <p class="op-check" id="check"></p>
               <dl id="fields"></dl>
               <div class="terminal">
                 <div class="bar">

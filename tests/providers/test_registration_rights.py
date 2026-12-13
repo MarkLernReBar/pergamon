@@ -97,7 +97,8 @@ async def test_get_reads_every_kind_and_reports_grant_evidence(settings) -> None
     assert first["url"] == "https://data.epo.org/linked-data/data/publication/EP/1000000/A1"
     assert second["publication_kind"] == "B1"
     assert "lapsed" in result.data["status_note"]  # type: ignore[index,operator]
-    assert result.source_urls[1] == _TERMS
+    assert result.source_urls == [str(request.url)]
+    assert result.data["terms_url"] == _TERMS
     document = result.primitives[0]
     assert document.kind == "document" and document.provider == "epo-patents"
     assert document.identifiers == {
@@ -154,13 +155,13 @@ def test_publication_must_be_an_ep_number(settings, value: str) -> None:
 
 
 async def test_applicant_search_is_exact_escaped_and_paged(settings) -> None:
-    queries: list[str] = []
+    seen: list[httpx.Request] = []
     rows = [
         _row(f"{4763000 + i}", "A1", cited=None, grant=None, date="2026-09-02") for i in range(26)
     ]
 
     def handler(request: httpx.Request) -> httpx.Response:
-        queries.append(request.url.params["query"])
+        seen.append(request)
         return _sparql(*rows)
 
     result = await _call(
@@ -170,7 +171,10 @@ async def test_applicant_search_is_exact_escaped_and_paged(settings) -> None:
         {"applicant": 'Acme "Bricks" \\ Ltd', "page": 3},
     )
 
-    (query,) = queries
+    (request,) = seen
+    query = request.url.params["query"]
+    assert result.source_urls == [str(request.url)]
+    assert result.data["terms_url"] == _TERMS
     assert '"Acme \\"Bricks\\" \\\\ Ltd"' in query
     assert '"ACME \\"BRICKS\\" \\\\ LTD"' in query
     assert "LIMIT 26 OFFSET 50" in query and "ORDER BY DESC(?date)" in query

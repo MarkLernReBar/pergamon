@@ -8,6 +8,8 @@ Read `pergamon://skills` for the local directory, then use a returned resource U
 
 Read `pergamon://coverage` to find the scope, operation IDs and evidence requirements for 56 tasks. Both server modes expose this local resource. Call `search_capabilities` with a publisher domain such as `data.cityofnewyork.us` or pass a supported record URL such as `https://pypi.org/project/httpx/` to `plan`. Pass the resulting calls to `read_records`. Planning never downloads a pasted link.
 
+Each `search_capabilities` result can include a [dated check](operation-checks.md). Read `check.status`, `check.kind` and `check.checked_on` alongside `configuration_error`. The check describes a published example. Configuration describes the current gateway. Confirm returned identifiers, record dates and sources before answering.
+
 ## Connect an agent
 
 Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and [clone the project](../README.md#get-your-first-record). Use only one configuration per client.

@@ -76,6 +76,9 @@ class Settings(BaseSettings):
         if "request_timeout_seconds" not in self.model_fields_set:
             if provider == "worldbank":
                 return WORLDBANK_TIMEOUT_SECONDS
+            if provider in {"portal-datasets-up-edu-pe", "listed-homes"}:
+                # The two-row Peru and HUD samples took 86s and 109s with retries.
+                return 110.0
             if provider in {"europepmc", "swiss-transport"}:
                 return 35.0
         return self.request_timeout_seconds

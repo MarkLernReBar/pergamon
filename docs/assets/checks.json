@@ -1,6 +1,6 @@
 {
-  "version": "0.6.0",
-  "checked_at": "2026-12-13T17:41:36.417591Z",
+  "version": "0.7.0",
+  "checked_at": "2026-12-13T19:15:29.601903Z",
   "checks": [
     {
       "provider": "itunes",
@@ -15,10 +15,10 @@
       "hosts": [
         "itunes.apple.com"
       ],
-      "fetched_at": "2026-12-13T17:41:33.330473Z",
+      "fetched_at": "2026-12-13T19:15:26.084178Z",
       "kind": "entity",
-      "body_sha256": "2057e01b1c82a35f897f22503ccc6a4ff2205923e5b603a57277d11ac3bd0bfb",
-      "elapsed_ms": 126,
+      "body_sha256": "d695e82da3ecc4f8c0d264e3fd733a7796bd3549f9b95d7755a08ba837d20d47",
+      "elapsed_ms": 106,
       "cached_ms": 2
     },
     {
@@ -33,10 +33,10 @@
       "hosts": [
         "itunes.apple.com"
       ],
-      "fetched_at": "2026-12-13T17:41:33.372703Z",
+      "fetched_at": "2026-12-13T19:15:26.135601Z",
       "kind": "entity",
-      "body_sha256": "2ef4ea30fe3b7714cc51a2e400186b5cc2f9ee958c74c27bb2006bf36df2d89f",
-      "elapsed_ms": 40,
+      "body_sha256": "7f84672357a24ba836ff7ec77150cf1b140c078810df9d8ab5974d410e30dc5f",
+      "elapsed_ms": 49,
       "cached_ms": 1
     },
     {
@@ -52,11 +52,11 @@
       "hosts": [
         "itunes.apple.com"
       ],
-      "fetched_at": "2026-12-13T17:41:33.539910Z",
+      "fetched_at": "2026-12-13T19:15:26.253007Z",
       "kind": "entity",
-      "body_sha256": "fb7ae0cd06136086b125b092ec2fbd5a46c0eb8c288a531797db5f92ad49ddae",
-      "elapsed_ms": 166,
-      "cached_ms": 1
+      "body_sha256": "4926c78480f0e36cf3d6df2f367d7c31d780c102918f0b0f32b0a30fd7716771",
+      "elapsed_ms": 116,
+      "cached_ms": 2
     },
     {
       "provider": "version-docs",
@@ -70,10 +70,10 @@
       "hosts": [
         "docs.python.org"
       ],
-      "fetched_at": "2026-12-13T17:41:33.656848Z",
+      "fetched_at": "2026-12-13T19:15:26.566281Z",
       "kind": "document",
-      "body_sha256": "08798163a9363046c2397430a0e408a2a7e42c87e5969609ac5b5bdf568a4165",
-      "elapsed_ms": 115,
+      "body_sha256": "1dcaab4cba1dd472213910900001bd3f93aa7fa91fac3799b522ba671622d4d5",
+      "elapsed_ms": 311,
       "cached_ms": 1
     },
     {
@@ -88,11 +88,11 @@
       "hosts": [
         "readthedocs.org"
       ],
-      "fetched_at": "2026-12-13T17:41:33.952243Z",
+      "fetched_at": "2026-12-13T19:15:26.877348Z",
       "kind": "document",
-      "body_sha256": "5467fbe1f8e4bd9bfa510bbf5faab6d0026157b5fee0805d1c7b6383121092a7",
-      "elapsed_ms": 294,
-      "cached_ms": 2
+      "body_sha256": "b6c902b07565ff87bcb951ff69d2ad052e725b8a5ca9ade4ba4f2139dd5b00fe",
+      "elapsed_ms": 310,
+      "cached_ms": 1
     },
     {
       "provider": "version-docs",
@@ -107,11 +107,11 @@
         "readthedocs.org",
         "requests.readthedocs.io"
       ],
-      "fetched_at": "2026-12-13T17:41:34.542405Z",
+      "fetched_at": "2026-12-13T19:15:27.336034Z",
       "kind": "document",
-      "body_sha256": "3b4030b31aa58b4f9501466408e8b22ccb02655816bfb1da92235447c132d032",
-      "elapsed_ms": 588,
-      "cached_ms": 2
+      "body_sha256": "61efd145291bef217f9afe8d91f9c6950af497df30cca728d1e6a341a8dde0d6",
+      "elapsed_ms": 457,
+      "cached_ms": 1
     },
     {
       "provider": "steam-reviews",
@@ -125,10 +125,10 @@
       "hosts": [
         "api.steampowered.com"
       ],
-      "fetched_at": "2026-12-13T17:41:35.057358Z",
+      "fetched_at": "2026-12-13T19:15:27.837134Z",
       "kind": "observation",
-      "body_sha256": "1aafce4056dfbadbdd12ed221a0dff649a04c5e8eb4dd47e01b974055a3839ef",
-      "elapsed_ms": 513,
+      "body_sha256": "884c3d8a573959e2584bb4dda45004c7dc47bf41a579612b91e81b252b48fee7",
+      "elapsed_ms": 500,
       "cached_ms": 1
     },
     {
@@ -142,10 +142,10 @@
       "hosts": [
         "public.api.bsky.app"
       ],
-      "fetched_at": "2026-12-13T17:41:35.407361Z",
+      "fetched_at": "2026-12-13T19:15:28.372890Z",
       "kind": "person",
-      "body_sha256": "9265f0d357fb423fa6ad3836e667c8a9125d2c4ebb643f78901c0a70330d91f3",
-      "elapsed_ms": 348,
+      "body_sha256": "578d4b7b9e1e92af96c3796225455fb76ec3df2d81892e6bea29b4a418e5930f",
+      "elapsed_ms": 534,
       "cached_ms": 1
     },
     {
@@ -160,11 +160,11 @@
       "hosts": [
         "public.api.bsky.app"
       ],
-      "fetched_at": "2026-12-13T17:41:35.704532Z",
+      "fetched_at": "2026-12-13T19:15:28.756508Z",
       "kind": "person",
-      "body_sha256": "97fda0ff62c3155be87f67092f32828010f265305d1865b50d65482adbec9ded",
-      "elapsed_ms": 296,
-      "cached_ms": 2
+      "body_sha256": "5e6c60d33458dcd41ad1b0189d9e5a6343a43d305a2c1f44e9cf7a1e7fe0bdbc",
+      "elapsed_ms": 382,
+      "cached_ms": 1
     },
     {
       "provider": "crossref",
@@ -178,11 +178,11 @@
       "hosts": [
         "api.crossref.org"
       ],
-      "fetched_at": "2026-12-13T17:41:35.961485Z",
+      "fetched_at": "2026-12-13T19:15:28.972077Z",
       "kind": "publication",
-      "body_sha256": "2416c2542856312e6bcdef794c5f6a0296b8f56c2e8162b58a74fec8750886d8",
-      "elapsed_ms": 256,
-      "cached_ms": 2
+      "body_sha256": "158564313023f5838f97d3bebc48002ad85100ac75415b101b98eb97b63b2024",
+      "elapsed_ms": 214,
+      "cached_ms": 1
     },
     {
       "provider": "crossref",
@@ -195,11 +195,11 @@
       "hosts": [
         "api.crossref.org"
       ],
-      "fetched_at": "2026-12-13T17:41:36.250631Z",
+      "fetched_at": "2026-12-13T19:15:29.386386Z",
       "kind": "publication",
-      "body_sha256": "3a3f392415354e4c309fe2f5ff01cedb64f56da0e7f9b27a8098e910b4baad96",
-      "elapsed_ms": 287,
-      "cached_ms": 1
+      "body_sha256": "cdd5945becddc34f2df2a32419c86b6c9131a82f9b31b614ae2d1ed259832a76",
+      "elapsed_ms": 413,
+      "cached_ms": 3
     },
     {
       "provider": "crossref",
@@ -213,11 +213,11 @@
       "hosts": [
         "api.crossref.org"
       ],
-      "fetched_at": "2026-12-13T17:41:36.301921Z",
+      "fetched_at": "2026-12-13T19:15:29.424949Z",
       "kind": "publication",
-      "body_sha256": "adc369c8158bb9f5f146f3097a475bf9e25e0c5bc1a3e1b46ca58e6808f96b4a",
-      "elapsed_ms": 50,
-      "cached_ms": 1
+      "body_sha256": "377ae6a4448ec4bf0d91835a98ab1caf807566bbbb3f953ec3f7fa9a2d6ece3d",
+      "elapsed_ms": 35,
+      "cached_ms": 4
     }
   ]
 }

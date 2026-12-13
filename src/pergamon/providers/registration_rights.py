@@ -320,8 +320,9 @@ class EpoPatentRegister(SourceAdapter):
                 "count": len(records),
                 "status_note": STATUS_NOTE,
                 "limitations": LIMITATIONS,
+                "terms_url": _TERMS_URL,
             },
-            source_urls=[url, _TERMS_URL],
+            source_urls=[url],
             primitives=[_primitive(self.provider_id, r) for r in records],
         )
 
@@ -341,12 +342,13 @@ class EpoPatentRegister(SourceAdapter):
                 "records": records,
                 "count": len(records),
                 "status_note": STATUS_NOTE,
+                "terms_url": _TERMS_URL,
                 "limitations": (
                     "Exact applicant name only; an empty page can mean a different spelling. "
                     + LIMITATIONS
                 ),
             },
-            source_urls=[url, _TERMS_URL],
+            source_urls=[url],
             page=Page(next_cursor=str(options.page + 1) if more else None),
             primitives=[_primitive(self.provider_id, r) for r in records],
         )

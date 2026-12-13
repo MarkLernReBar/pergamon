@@ -82,7 +82,8 @@ def test_new_specialist_checks_and_comparison_reproduce():
     for op in operations:
         assert op.passed and not op.error and op.hosts and op.body_sha256 and op.records
         assert op.fetched_at and op.elapsed_ms is not None and op.cached_ms is not None
-    paths = [*sorted((DATA / "checks").glob("*.json")), ASSETS / "checks.json"]
+    paths = [*sorted(DATA.parent.glob("*/checks/*.json")), ASSETS / "checks.json"]
+    assert len(paths) >= 5
     assert compare(paths, 3).model_dump(mode="json") == json.loads(
         (ASSETS / "check-history.json").read_bytes()
     )

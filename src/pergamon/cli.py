@@ -43,7 +43,11 @@ from pergamon.research import (
     Topic,
 )
 from pergamon.tables import csv_lines, query_digest
-from pergamon.workflow_models import WorkflowReport, parse_workflow_request
+from pergamon.workflow_models import (
+    WorkflowReport,
+    WorkflowRequest,
+    parse_workflow_request,
+)
 from pergamon.workflows import list_workflows, run_workflow
 
 _EXPORT_EXITS: dict[ExportStatus, int] = {"complete": 0, "partial": 3, "empty": 4}
@@ -120,6 +124,10 @@ def _parser() -> argparse.ArgumentParser:
     saved = workflow.add_mutually_exclusive_group()
     saved.add_argument("--refresh", metavar="FILE", help="Repeat a workflow report or - for stdin")
     saved.add_argument("--export", metavar="FILE", help="Export saved rows as CSV offline")
+    saved.add_argument(
+        "--recipe", metavar="FILE",
+        help="Run a portable request file with only workflow, inputs and limit, or - for stdin",
+    )
     exporter = subparsers.add_parser(
         "export",
         help="Export saved rows, a brief, the next request or changes offline",
@@ -293,10 +301,39 @@ def _saved_workflow(args: argparse.Namespace) -> WorkflowReport:
     return WorkflowReport.model_validate_json(raw)
 
 
+_RECIPE_KEYS = frozenset({"workflow", "inputs", "limit"})
+
+
+def _recipe_request(args: argparse.Namespace) -> WorkflowRequest:
+    """Read a portable request file. It carries the recipe only, never per-run switches."""
+    if args.name or args.inputs is not None or args.limit is not None:
+        raise ValueError("A recipe file supplies its own workflow, inputs and limit.")
+    source = args.recipe
+    try:
+        raw = sys.stdin.read() if source == "-" else Path(source).read_text(encoding="utf-8")
+    except (OSError, UnicodeError) as error:
+        raise ValueError(f"Cannot read recipe: {error}") from error
+    try:
+        document = json.loads(raw)
+    except json.JSONDecodeError as error:
+        raise ValueError(f"Recipe is not JSON: {error}") from error
+    if not isinstance(document, dict):
+        raise ValueError("A recipe must be a JSON object with workflow, inputs and optional limit.")
+    extra = sorted(set(document) - _RECIPE_KEYS)
+    if extra:
+        raise ValueError(
+            f"A recipe holds only workflow, inputs and limit, not {', '.join(extra)}. "
+            "Pass --preview and --fresh on the command."
+        )
+    return parse_workflow_request({**document, "preview": args.preview, "fresh": args.fresh})
+
+
 async def _workflow(args: argparse.Namespace, service: Research) -> int:
     if args.refresh is not None:
         saved = await asyncio.to_thread(_saved_workflow, args)
         request = saved.refresh().model_copy(update={"preview": args.preview})
+    elif args.recipe is not None:
+        request = await asyncio.to_thread(_recipe_request, args)
     else:
         if not args.name or not args.inputs:
             raise ValueError("Specify a workflow and --inputs. See pergamon workflows.")

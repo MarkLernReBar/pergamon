@@ -23,6 +23,10 @@ _ARXIV_ID = re.compile(r"\b\d{4}\.\d{4,5}(?:v\d+)?\b")
 _POSSESSIVE = re.compile(r"['’]s\b")
 _NAME_PART = re.compile(r"^(?:[A-Z][\w'’.-]*|[A-Z]\.)$")
 _INITIALISED = re.compile(r"\b((?:[A-Z]\.\s*){1,3})([A-Z][\w-]{1,30})\b")
+# A given name and surname credited with authoring a work in ordinary prose.
+_ATTRIBUTED = re.compile(
+    r"\b([A-Z][a-z]{1,20})\s+(?:[A-Z]\.\s+){0,2}([A-Z][\w'’-]{1,30})\s+([a-z]{3,})\b"
+)
 # "the note in which Shannon set out ..." names the author as the subject of the clause.
 _SUBJECT_CLAUSE = re.compile(
     r"\b(?:in\s+which|which|where|who|whom|that)\s+(?:[A-Z][\w'’-]+\s+){0,2}"
@@ -63,6 +67,8 @@ _INSTITUTIONS = frozenset(
     "service services society trust university".split()
 )
 _PARTICLES = frozenset("van von de der den da di du le la del della dos das bin ibn al y".split())
+_JOINERS = frozenset("and & und et".split())
+_SUFFIXES = frozenset("jr sr ii iii iv".split())
 
 # Words that describe the question or the citation rather than the work itself.
 _SCAFFOLDING = frozenset(
@@ -94,6 +100,15 @@ _SCAFFOLDING = frozenset(
     year years decade century
     """.split()
 )
+
+# Words that shape the request rather than the work, so they would dilute a search query.
+_QUERY_NOISE = frozenset(
+    "version versions month months indexed assigned filed book books reprint reprints later "
+    "two three four five six seven eight nine ten".split()
+)
+
+# How far after a possessive to look for the noun it introduces.
+_NEXT_NOUN_WINDOW = 3
 
 # A work named by what it introduced rather than by its title is, by construction, one
 # of the most cited works of its year. The floor keeps the candidate page small enough
@@ -178,24 +193,63 @@ def _person(value: str) -> bool:
         and not candidate.isupper()
         and candidate.casefold() not in _AUTHORED
         and candidate.casefold() not in _SCAFFOLDING
+        and candidate.casefold() not in _INSTITUTIONS
+        and candidate.casefold() not in _PARTICLES
     )
 
 
+def _names_a_work(text: str, end: int) -> bool:
+    """A possessive attributes a work when an authored noun or a title follows it."""
+    rest = text[end:]
+    if rest.lstrip()[:1] in "'\"“”‘’«":
+        return True
+    return any(word in _AUTHORED for word in _folded_words(rest[:48])[:_NEXT_NOUN_WINDOW])
+
+
+def _coordinate_names(text: str, stop: int) -> list[str]:
+    """Surnames of the coordinated name group that ends at `stop`."""
+    tokens = text[:stop].split()
+    walked: list[str] = []
+    while tokens:
+        raw = tokens[-1]
+        token = raw.strip(",;:()'’\"")
+        folded = token.casefold()
+        if folded in _JOINERS:
+            if not walked:
+                break
+            walked.append(folded)
+            tokens.pop()
+            continue
+        if token and (folded in _PARTICLES or _NAME_PART.match(token)):
+            # `walked` is in reversed reading order, so the comma that ends this name
+            # goes in before it; without it the names either side would merge.
+            if raw.endswith(","):
+                walked.append(",")
+            walked.append(token)
+            tokens.pop()
+            continue
+        break
+    units: list[list[str]] = [[]]
+    for token in reversed(walked):
+        if token.casefold() in _JOINERS or token == ",":
+            units.append([])
+        else:
+            units[-1].append(token)
+    surnames: list[str] = []
+    for unit in units:
+        if not unit or any(token.casefold() in _INSTITUTIONS for token in unit):
+            continue
+        if _person(unit[-1]):
+            surnames.append(unit[-1])
+    return surnames
+
+
 def _possessive_surnames(text: str) -> list[str]:
+    """Every author a possessive byline credits, however the names are joined."""
     surnames: list[str] = []
     for match in _POSSESSIVE.finditer(text):
-        if _word_after(text, match.end()) not in _AUTHORED:
-            continue
-        tokens = text[max(0, match.start() - 40) : match.start()].split()
-        name: list[str] = []
-        for token in reversed(tokens):
-            cleaned = token.strip(",;:()'’\"")
-            if cleaned and (cleaned.casefold() in _PARTICLES or _NAME_PART.match(cleaned)):
-                name.append(cleaned)
-                continue
-            break
-        if name and _person(name[0]):
-            surnames.append(name[0])
+        if _names_a_work(text, match.end()):
+            surnames.extend(_coordinate_names(text, match.start()))
     return surnames
 
 
@@ -216,6 +270,14 @@ def _authors(text: str) -> list[str]:
     for match in _SUBJECT_CLAUSE.finditer(text):
         surname = match[1]
         if match[2] not in _AUTHORING_VERB or surname.casefold() in _INSTITUTIONS:
+            continue
+        if _person(surname):
+            names.append(surname)
+    for match in _ATTRIBUTED.finditer(text):
+        given, surname, verb = match[1], match[2], match[3]
+        if verb.casefold() not in _AUTHORING_VERB:
+            continue
+        if given.casefold() in _SCAFFOLDING or surname.casefold() in _INSTITUTIONS:
             continue
         if _person(surname):
             names.append(surname)
@@ -247,6 +309,10 @@ def _content(text: str) -> list[str]:
     ]
 
 
+def _query_words(text: str) -> list[str]:
+    return [word for word in _content(text) if word not in _QUERY_NOISE]
+
+
 def _cognate(left: str, right: str) -> bool:
     """Recognise a translated or inflected form of the same word from shared trigrams."""
     if left == right:
@@ -261,11 +327,7 @@ def _cognate(left: str, right: str) -> bool:
 
 def _coverage(question: list[str], title: str) -> float:
     """Share of the published title's own words that the question supplies."""
-    words = [
-        word
-        for word in _folded_words(title)
-        if len(word) > 2 and word not in _SCAFFOLDING and not word.isdigit()
-    ]
+    words = _content(title)
     if not words:
         return 0.0
     hits = sum(1 for word in words if any(_cognate(word, query) for query in question))
@@ -299,8 +361,10 @@ def interpret(text: str) -> Route | None:
             return exact(route, doi)
         return route
     if re.search(r"\bPMID\b(?!\s*[:#]?\s*\d)", text, re.I) and (year := _YEAR.search(text)):
-        if authors := _BYLINE.search(text):
+        names = _authors(text)
+        if not names and (authors := _BYLINE.search(text)):
             names = [n for n in authors.groups() if n]
+        if names:
             query = " AND ".join([*(n + "[Author]" for n in names), year[0] + "[dp]"])
             return PaperRoute(
                 calls=[call("pubmed", "articles.search", query=query, limit=20)],
@@ -317,7 +381,7 @@ def interpret(text: str) -> Route | None:
     published = _stated_year(text)
     if not (subject or surnames or (published and _WORK.search(text))):
         return None
-    content = _content(text)
+    content = _query_words(text)
     if preprint and published and not (subject or surnames):
         return PaperRoute(
             calls=[
@@ -438,11 +502,32 @@ def _record_year(pick: Pick) -> int | None:
     return None
 
 
-def _author_names(pick: Pick) -> list[set[str]]:
+def _author_names(pick: Pick) -> list[list[str]]:
     authors = pick.record.facts.get("authors")
     if not isinstance(authors, list):
         return []
-    return [set(_folded_words(str(name))) for name in authors]
+    # Medical indexes render the surname before a block of initials. Strip it
+    # while case is still available, so matching initials cannot link two authors.
+    indexed = pick.record.id.startswith(("pubmed:", "europepmc:"))
+    names = [
+        _folded_words(re.sub(r"\s+[A-Z]{1,4}\.?$", "", name) if indexed else name)
+        for name in authors
+        if isinstance(name, str)
+    ]
+    return [name for name in names if name]
+
+
+def _surname(tokens: list[str]) -> str:
+    """The family name an index prints, once initials and generational suffixes are dropped."""
+    body = list(tokens)
+    # Some indexes separate each initial with a period.
+    while len(body) > 1 and (len(body[-1]) == 1 or body[-1] in _SUFFIXES):
+        body.pop()
+    return body[-1]
+
+
+def _recorded_surnames(pick: Pick) -> set[str]:
+    return {_surname(name) for name in _author_names(pick)}
 
 
 def _is_reference_noise(pick: Pick) -> bool:
@@ -461,11 +546,18 @@ def _admits(route: PaperRoute, question: list[str], pick: Pick) -> float | None:
         return None
     score = 2.0 * _coverage(question, pick.record.title)
     if route.authors:
-        names = _author_names(pick)
-        found = sum(1 for surname in route.authors if any(_fold(surname) in name for name in names))
+        recorded = _recorded_surnames(pick)
+        found = sum(1 for surname in route.authors if _folded_words(surname)[-1] in recorded)
         if found < len(route.authors):
             return None
         score += 3.0 * found / len(route.authors)
+        named = recorded | {word for name in _author_names(pick) for word in name}
+        if not [word for word in _content(pick.record.title) if word not in named] and any(
+            word not in named for word in question
+        ):
+            # The title only repeats the author's own name: a notice about the person,
+            # not the work the question describes.
+            return None
     elif score < 1.2:
         # Without an author, the question must supply most of the published title.
         return None
@@ -486,10 +578,10 @@ def _page_start(pick: Pick) -> int:
 def _same_work(left: Pick, right: Pick) -> bool:
     if _words(left.record.title) != _words(right.record.title):
         return False
-    authors = _author_names(left)
+    authors = _recorded_surnames(left)
     if not authors:
         return True
-    return any(name & other for name in authors for other in _author_names(right))
+    return bool(authors & _recorded_surnames(right))
 
 
 def _candidates(run: Run, picks: list[Pick], reason: str) -> list[Row]:
@@ -721,4 +813,9 @@ async def collect(run: Run, route: PaperRoute) -> list[Row]:
             "The published title shares no words with this question. The match rests on the "
             "named author and year, so check the title before citing."
         )
-    return [winner.row()]
+    row = winner.row()
+    if re.search(r"\bPMID\b", run.request.question, re.I) and not winner.record.identifiers.get(
+        "pmid"
+    ):
+        row.gaps["pmid"] = "No PubMed identifier was verified."
+    return [row]

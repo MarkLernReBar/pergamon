@@ -309,14 +309,48 @@ def _proper_name(question: str) -> str | None:
             continue
         if any(re.search(pattern, value, re.I) for pattern, _ in _ECOSYSTEMS):
             continue
-        if _PROPER_TAIL.match(question[match.end() :]):
+        if _PROPER_TAIL.match(question[match.end() :]) and not _abbreviation(value):
             return value
     return None
 
 
+# Grammatical connectives and other function words are closed classes: they can
+# never be the identifier a request names, so a token from one of them in a name
+# slot is prose in that position, not a name.
+_CONNECTIVE = frozenset(
+    "a an the this that these those it its they them their theirs there here he him what "
+    "she her hers we us our ours you your yours me my mine who whom whose which when where "
+    "why how and or but nor yet so if then than because since while whilst until unless "
+    "though although whether as before after during about above across against along amid "
+    "among around at behind below beneath beside besides between beyond by down from in "
+    "inside into like near of off on onto out outside over past per through throughout till "
+    "to toward towards under underneath up upon via with within without versus vs is are was "
+    "were be been being am do does did done have has had having can could may might must "
+    "shall should will would also just very more most less least such same other another "
+    "each every all any both either neither no not only own once again ever never always "
+    "often sometimes usually typically generally commonly still already even too rather "
+    "quite almost much many few several some one two three first second next last".split()
+)
+
+
+def _prose(value: str) -> bool:
+    """Whether a bare lowercase word is sentence wording instead of a literal name."""
+    return value[:1].islower() and value.casefold() in _CONNECTIVE
+
+
+def _abbreviation(value: str) -> bool:
+    """Whether a short all-caps token is a technology acronym, not an identifier.
+
+    "ES modules", "JWT tokens" and "UI components" name a technology in front of
+    a category noun; a registry identifier is written as a word, a dotted or
+    scoped name, or a brand with mixed case.
+    """
+    return value.isupper() and len(value) <= 3 and not _identifier(value)
+
+
 def _explicit_name(question: str) -> str | None:
     """A project the question names itself, never a broad descriptive clue."""
-    for pattern in (_INSTALL_TARGET, _SCOPED, _COORDINATE, _NAMED):
+    for pattern in (_INSTALL_TARGET, _SCOPED, _COORDINATE, _VENDOR, _NAMED):
         if (match := pattern.search(question)) and (name := _name(match.group("name"))):
             return name
     if name := _quoted_name(question):
@@ -325,7 +359,13 @@ def _explicit_name(question: str) -> str | None:
         return name
     for pattern in _NAME_FRAMES:
         for match in pattern.finditer(question):
-            if (name := _name(match.group("name"))) and name.casefold() not in _VENDOR_STOP:
+            name = _name(match.group("name"))
+            if (
+                name
+                and name.casefold() not in _VENDOR_STOP
+                and not _prose(name)
+                and not _abbreviation(name)
+            ):
                 return name
     return None
 

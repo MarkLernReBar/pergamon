@@ -7,6 +7,7 @@ from typing import Literal, NamedTuple
 
 from pergamon.intents import Route, call, software_media
 from pergamon.questions import Row
+from pergamon.research import RecordCall
 from pergamon.run import Pick, Run
 
 
@@ -236,16 +237,29 @@ _STANDARD = re.compile(
     r"pull\w*\s+in|adopt\w*|rel(?:y|ies|ied)|depend\w*|cho(?:ose|oses)|pick\w*)\b|"
     r"\b(?:most|more)\b[^.?!;]{0,40}\b(?:use[sd]?|install\w*|pull\w*|adopt\w*|rel(?:y|ies|ied)|"
     r"depend\w*|cho(?:ose|oses)|pick\w*|teams?|projects?|scientists?|developers?)\b|"
+    # The audience, not the verb, is what makes this a usage claim: "PHP projects
+    # usually reach for one package" states adoption whatever verb follows, and
+    # the audience may be named before the adverb as well as after it.
+    r"\b(?:usually|typically|generally|commonly|normally|most\s+often)\b[^.?!;]{0,60}"
+    r"\b(?:projects?|developers?|teams?|programmers?|engineers?|scientists?|analysts?|"
+    r"practitioners?|maintainers?|applications?|codebases?)\b|"
+    r"\b(?:projects?|developers?|teams?|programmers?|engineers?|scientists?|analysts?|"
+    r"practitioners?|maintainers?|applications?|codebases?)\b[^.?!;]{0,40}"
+    r"\b(?:usually|typically|generally|commonly|normally|most\s+often)\b|"
     r"\b(?:rely|relies|relied)\s+on\s+(?:the\s+)?(?:most|widely)\b|"
     r"\bmost\s+(?:common|prevalent|usual)\b|\bprevalent\b"
 )
 
 # A blend clue only searches the registry when the question reports where the
 # name came from.  "Which library fuses the words A and B into one name" asks the
-# reader to invent the spelling, so it stays a clarification.
+# reader to invent the spelling, so it stays a clarification.  The report is a
+# naming act attributed to the project - "was named by fusing", "gained its name
+# from" - in any grammatical form of the verb, not a present-tense description.
 _NAME_ORIGIN = re.compile(
-    r"\b(?:took|takes|got|gets|gained|gains|deriv\w+|coin\w*|form\w*)\b[^.?!;]{0,25}\bname\b|"
-    r"\bname\b[^.?!;]{0,25}\b(?:comes?\s+from|is\s+derived|deriv\w+|coined)\b"
+    r"\b(?:was|were|is|has\s+been)\s+(?:named|called|coined|formed)\b[^.?!;]{0,30}"
+    r"\b(?:combin\w*|fus\w*|blend\w*|merg\w*|portmanteau)\b|"
+    r"\b(?:took|takes|got|gets|gained|gains|deriv\w+|coin\w*)\b[^.?!;]{0,25}\bnam(?:e|es)\b|"
+    r"\bnam(?:e|es)\b[^.?!;]{0,25}\b(?:comes?\s+from|is\s+derived|deriv\w+|coined)\b"
 )
 
 
@@ -466,14 +480,63 @@ def _query(terms: str, describing: list[str], registry: str) -> str:
     return " ".join(words[:room])
 
 
-def _role_question(question: str) -> bool:
-    """Whether the request describes a job in one ecosystem and names no project.
+def _registry_search(registry: str, words: str) -> RecordCall:
+    if registry == "pypi":
+        return call("wikipedia", "pages.search", query=f"Python {words}", limit=8)
+    if registry == "crates":
+        return call("crates", "crates.search", query=words, sort="downloads", limit=20)
+    if registry == "rubygems":
+        return call("rubygems", "gems.search", query=words)
+    return call(registry, "packages.search", query=words, limit=20)
 
-    The suggestion gate closes on any word its own extraction reads as a project
-    name, and ordinary connectives ("before", "took", "people", "advertises")
-    are read that way.  A request that names no identifier and describes a job
-    instead is a registry clue, so the task vocabulary below decides it.
-    """
+
+_PURPOSE = re.compile(
+    r"\b(?:for|to|when|whenever|while|before|after|during|once|until|without|using|"
+    r"with|through|via)\b(?P<clause>[^.?!;:]{2,80})",
+    re.I,
+)
+
+# Request framing rather than task vocabulary: the audience, what it does with the
+# artifact, and the modal frame the sentence puts around that action.  These words
+# describe the adopting request, never the job the package performs.
+_FRAMING = frozenset(
+    "install installs installing installed usage use uses using used adopt adopts "
+    "adopting adopted depend depends depending rely relies relying relied choose "
+    "chooses choosing pick picks picking reach reaches reaching turn turns turning "
+    "work works working need needs needing want wants wanting take takes taking get "
+    "gets got build builds building projects project developers developer teams team "
+    "programmers engineers scientists analysts practitioners users user applications "
+    "programs shops studios people anyone everybody "
+    "must should shall will would can could may might ought do does did done have has "
+    "had".split()
+)
+
+
+def _job_terms(clause: str) -> list[str]:
+    """The task vocabulary of a purpose clause, in the order it is written."""
+    clause = re.sub(
+        r"^(?:they|we|you|I)\s+(?:touch|tackle|handle|approach|start on|deal with)\s+",
+        "", clause.strip(), flags=re.I,
+    )
+    terms: list[str] = []
+
+    def framing(word: str) -> bool:
+        return (
+            word in _FILLER or word in _FRAMING or word in _ECOSYSTEM_WORDS or word in _CAPITAL_STOP
+        )
+
+    for word in re.findall(r"[a-z][a-z0-9]{2,}", clause.lower()):
+        if framing(word) or word in _DESCRIBED_KINDS or _KIND.fullmatch(word):
+            continue
+        term = next(iter(_words(word)), word)
+        if framing(term) or term in terms:
+            continue
+        terms.append(term)
+    return terms
+
+
+def _role_question(question: str) -> bool:
+    """Whether the request describes a job in one ecosystem without naming a project."""
     text = question.casefold()
     if (
         "://" in text
@@ -488,20 +551,10 @@ def _role_question(question: str) -> bool:
 
 def _task_clue(question: str) -> PackageClue | None:
     text = question.casefold()
-    if (
-        "://" in text
-        or software_media._SECURITY.search(text)
-        or software_media._ACADEMIC.search(text)
-    ):
+    if not _role_question(question):
         return None
-    ecosystems = software_media._ecosystems(question)
-    if len(ecosystems) != 1:
-        return None
-    ecosystem = ecosystems[0]
-    registry = _REGISTRIES.get(ecosystem)
-    if registry is None or _named_project(question) is not None:
-        return None
-    if not _KIND.search(text):
+    registry = _REGISTRIES.get(software_media._ecosystems(question)[0])
+    if registry is None:
         return None
     for concept in _CONCEPTS:
         if not (match := concept.trigger.search(text)):
@@ -511,16 +564,8 @@ def _task_clue(question: str) -> PackageClue | None:
         ):
             continue
         words = _query(concept.terms, _describing_kinds(text), registry)
-        if registry == "pypi":
-            calls = [call("wikipedia", "pages.search", query=f"Python {words}", limit=8)]
-        elif registry == "crates":
-            calls = [call("crates", "crates.search", query=words, sort="downloads", limit=20)]
-        elif registry == "rubygems":
-            calls = [call("rubygems", "gems.search", query=words)]
-        else:
-            calls = [call(registry, "packages.search", query=words, limit=20)]
         return PackageClue(
-            calls=calls,
+            calls=[_registry_search(registry, words)],
             registry=registry,
             phrase=" ".join(match.group(0).split())[:120],
             anchor=concept.anchor,
@@ -533,6 +578,36 @@ def _task_clue(question: str) -> PackageClue | None:
             ),
         )
     return None
+
+
+def _described_clue(question: str) -> PackageClue | None:
+    """When a package is unnamed, extract the work described in the purpose clause."""
+    if not _role_question(question):
+        return None
+    text = question.casefold()
+    registry = _REGISTRIES.get(software_media._ecosystems(question)[0])
+    if registry is None:
+        return None
+    clause = _PURPOSE.search(question)
+    # The job phrase is what the connective introduces up to the next comma; a
+    # single word there names one record ("the record for dome"), not a job.
+    phrase = clause["clause"].split(",")[0] if clause else ""
+    terms = _job_terms(phrase)[:4]
+    if len(terms) < 2:
+        return None
+    words = _query(" ".join(terms), _describing_kinds(text), registry)
+    return PackageClue(
+        calls=[_registry_search(registry, words)],
+        registry=registry,
+        phrase=words[:120],
+        anchor="|".join(rf"\b{re.escape(term)}(?:s|es)?\b" for term in terms),
+        broad=_BROAD.search(text) is not None,
+        standard=_STANDARD.search(text) is not None,
+        scope=(
+            "Registry search for the job the request states, checked against each "
+            "project's own published description and usage evidence"
+        ),
+    )
 
 
 def interpret(question: str) -> PackageClue | None:
@@ -606,14 +681,14 @@ def interpret(question: str) -> PackageClue | None:
             scope="npm descriptions and homepage",
         )
     if ecosystem == "rust" and (topic := re.search(r"\b([a-z-]{4,30}) crate\b", text)):
-        if topic[1] in ("rust", "cargo", "this", "that", "which", "some"):
-            return None
-        return PackageClue(
-            calls=[call("crates", "crates.search", query=topic[1], sort="downloads", limit=20)],
-            phrase=topic[1],
-            registry="crates",
-            scope="Crates sorted by total downloads with a matching description",
-        )
+        # "which crate is it?" refers back to the described job; it names nothing.
+        if topic[1] not in ("rust", "cargo", "this", "that", "which", "some"):
+            return PackageClue(
+                calls=[call("crates", "crates.search", query=topic[1], sort="downloads", limit=20)],
+                phrase=topic[1],
+                registry="crates",
+                scope="Crates sorted by total downloads with a matching description",
+            )
     if ecosystem == "php" and (
         topic := re.search(
             r"\bfor (?:application |web |server )?([a-z-]{3,40})(?:,| in| with) php\b", text
@@ -625,7 +700,7 @@ def interpret(question: str) -> PackageClue | None:
             registry="packagist",
             scope="PHP implementations matching the topic in Packagist",
         )
-    return None
+    return _described_clue(question)
 
 
 def _summary(p: Pick) -> str:
@@ -689,7 +764,12 @@ async def _select(run: Run, route: PackageClue, picks: list[Pick]) -> list[Row]:
         ]
         if implementations:
             matched = implementations
-    if route.broad and (standalone := [p for p in matched if not _binds_other(p)]):
+    # A request for the project its audience adopts wants a working implementation.
+    # A shared interface, adapter or wrapper of another artifact is a dependency of
+    # the projects that do the job, not a project that does it.
+    if (route.broad or route.standard) and (
+        standalone := [p for p in matched if not _binds_other(p)]
+    ):
         matched = standalone
     shape = re.compile(route.shape) if route.shape else None
     ordered = sorted(

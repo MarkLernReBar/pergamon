@@ -1,13 +1,13 @@
 """A coordinated byline shapes the author constraint, and an ambiguous citation stays unset."""
 
-from typing import Any
-
 import httpx
 from fastapi.testclient import TestClient
+from pydantic import JsonValue
 
 from pergamon.app import create_app
 from pergamon.config import Settings
 from pergamon.papers import PaperRoute, interpret
+from pergamon.questions import Report
 
 
 def test_coordinated_names_before_the_work_credit_both_authors():
@@ -66,7 +66,7 @@ def test_a_quoted_title_with_a_conjunction_credits_only_the_byline():
     assert route.subject == "Lattice Closures and Register Windows"
 
 
-def _work(doi: str, title: str, surnames: list[str], year: int, month: int) -> dict[str, Any]:
+def _work(doi: str, title: str, surnames: list[str], year: int, month: int) -> dict[str, JsonValue]:
     return {
         "DOI": doi,
         "title": [title],
@@ -80,7 +80,7 @@ def _work(doi: str, title: str, surnames: list[str], year: int, month: int) -> d
     }
 
 
-def _ask(settings: Settings, works: list[dict[str, Any]], question: str) -> dict[str, Any]:
+def _ask(settings: Settings, works: list[dict[str, JsonValue]], question: str) -> Report:
     def handler(request: httpx.Request) -> httpx.Response:
         assert request.url.host == "api.crossref.org", request.url.host
         return httpx.Response(200, json={"message": {"items": works, "total-results": len(works)}})
@@ -89,7 +89,7 @@ def _ask(settings: Settings, works: list[dict[str, Any]], question: str) -> dict
     app = create_app(settings, http_transport=httpx.MockTransport(handler), resolve_dns=False)
     with TestClient(app) as api:
         response = api.post("/v1/ask", json={"question": question, "fresh": True})
-        return response.raise_for_status().json()
+        return Report.model_validate_json(response.raise_for_status().content)
 
 
 def test_two_attributed_papers_return_candidates_rather_than_a_guess(settings):
@@ -115,14 +115,14 @@ def test_two_attributed_papers_return_candidates_rather_than_a_guess(settings):
         "Find the Ostrowski and Delacroix 1979 article on sparse ledgers in a journal. "
         "What DOI should the citation carry, and what month did it run?",
     )
-    assert report["status"] == "partial"
-    assert sorted(row["key"] for row in report["rows"]) == [
+    assert report.status == "partial"
+    assert sorted(row.key for row in report.rows) == [
         "crossref:10.5555/first",
         "crossref:10.5555/second",
     ]
-    for row in report["rows"]:
-        assert {cell["confidence"] for cell in row["fields"].values()} == {"candidate"}
-    assert report["guidance"] == "Use the cited fields only. Review missing evidence and conflicts."
+    for row in report.rows:
+        assert {cell.confidence for cell in row.fields.values()} == {"candidate"}
+    assert report.guidance == "Use the cited fields only. Review missing evidence and conflicts."
     assert any(
-        "Several papers fit this citation" in note for note in report["coverage"]["limitations"]
+        "Several papers fit this citation" in note for note in report.coverage.limitations
     )

@@ -283,6 +283,28 @@ _FOCUS_CUE = re.compile(
     r"(?i)\b(?:of|in|at|near|around|for|serves|serve|serving|operates\s+in|operating\s+in|"
     r"available\s+in|located\s+in|based\s+in)\b\s*"
 )
+# Isolate the named place between an auxiliary and its predicate.
+_AUXILIARY = r"(?:do|does|did|is|are|was|were|has|have|had|can|could|will|would|should)"
+_PREDICATE = (
+    r"(?:do|does|did|have|has|had|is|are|was|were|can|could|will|would|should|"
+    r"sit|sits|sitting|stand|stands|standing|lie|lies|lying|run|runs|running|"
+    r"operate|operates|operated|operating|exist|exists|existing|offer|offers|"
+    r"offering|provide|provides|serve|serves|serving|available|located|situated|"
+    r"found|belong|belongs)"
+)
+_TAIL_PREPOSITION = frozenset("at on in for of to near around please".split())
+_NAME_STOP = frozenset(
+    "there it its this that these those the a an any some my our one".split()
+)
+_COORD_AUX = re.compile(
+    r"(?is)(?:coordinates?|latitude\s+and\s+longitude|lat/long|geocoordinates?)\b\s+"
+    + _AUXILIARY
+    + r"\s+(.+)$"
+)
+_YEAR_OR_DECADE = re.compile(
+    r"(?i)^(?:1[5-9]\d{2}|20\d{2})(?:['’]?s)?$|"
+    r"^(?:1[5-9]\d{2}|20\d{2})\s*[-–—]\s*(?:1[5-9]\d{2}|20\d{2})$"
+)
 _SYSTEM_NAME = re.compile(
     r"\b(?:[Tt]he\s+)?([A-Z][\w&.'’-]*(?:[- ][A-Z0-9][\w&.'’-]*){0,2})\s+"
     r"(?i:(?:(?:bike|bicycle|cycle)[\s-]*(?:share|sharing|hire|rental)\s+)?"
@@ -622,6 +644,11 @@ def _place_query(question: str) -> tuple[str, str | None, bool] | None:
     coordinates = _COORD_REQUEST.match(text)
     if coordinates:
         return _finish(text[coordinates.end() :])
+    named_coordinates = _COORD_AUX.search(text)
+    if named_coordinates:
+        named = _after_predicate(named_coordinates[1])
+        # A pronoun or framing word is not a place to search for.
+        return _finish(named) if _name_like(named) else None
     match = re.match(
         r"(?is)^(?:where(?:'s| is| are)|locate|map of|what is the country of|"
         r"what is the address (?:of|for)|give me the address of)\s+(.+)$",
@@ -799,16 +826,70 @@ def _trim(value: str, edge: str) -> str:
     return trim_edges(_norm(value), edge)
 
 
+def _cluttered(value: str) -> bool:
+    """Whether a candidate name still carries the predicate or verb that follows it."""
+    return bool(re.search(r"(?i)\b" + _PREDICATE + r"\b", value))
+
+
+def _name_like(value: str) -> bool:
+    """Whether a phrase opens with a capitalised name rather than framing words."""
+    head = value.split(",", 1)[0].strip(" ,;:-")
+    if not head:
+        return False
+    return head[:1].isupper() and head.split()[0].casefold() not in _NAME_STOP | _NOT_A_NAME
+
+
+def _predicate_trim(part: str) -> str:
+    """One comma part of a subject, cut where its predicate begins."""
+    part = part.strip()
+    match = re.search(r"(?i)\b" + _PREDICATE + r"\b", part)
+    value = part if match is None or match.start() == 0 else part[: match.start()]
+    value = value.strip(" ,;-:")
+    if value.casefold() in _TAIL_PREPOSITION:
+        return ""
+    trailing = "|".join(sorted(_TAIL_PREPOSITION))
+    return re.sub(r"(?i)\s+(?:" + trailing + r")$", "", value)
+
+
+def _after_predicate(value: str) -> str:
+    """The name a phrase states before its predicate, keeping a stated qualifier."""
+    parts = [_predicate_trim(part) for part in _norm(value).split(",")]
+    return ", ".join(part for part in parts if part)
+
+
+def _subject_after_aux(clause: str) -> str | None:
+    """The place named as the subject of an auxiliary verb in the clause."""
+    match = re.search(r"(?i)\b" + _AUXILIARY + r"\b", clause)
+    if match is None:
+        return None
+    phrase = _after_predicate(clause[match.end() :])
+    inside = re.match(r"(?is)^(.+?)\s+in\s+(.+)$", phrase)
+    if inside and (_countries(inside[2]) or _us_state(inside[2])):
+        phrase = f"{inside[1]}, {inside[2]}"
+    return phrase if _name_like(phrase) else None
+
+
 def _subject(text: str, edge: str) -> str | None:
-    """The place or station named after the last locating cue in a question clause."""
+    """The place or station named after the last locating cue in a question clause.
+
+    A cue can leave predicate words behind ("Germany have a public bike-share
+    system running"); those words are not part of the name, so the auxiliary
+    subject is read instead, and a phrase that still carries them is not searched.
+    """
     clause, _ = _strip_appositive(_clause(text))
     named = _named_as(clause)
     if named:
         return _trim(named, edge) or None
     found = list(_FOCUS_CUE.finditer(clause))
-    if not found:
+    value = _trim(clause[found[-1].end() :], edge) if found else ""
+    if not value or _cluttered(value):
+        after = _subject_after_aux(clause)
+        if after:
+            value = _trim(after, edge)
+    value = re.sub(r"(?i)['’]s$", "", value).strip(" ,;:-")
+    if not value or _cluttered(value):
         return None
-    return _trim(clause[found[-1].end() :], edge) or None
+    return value
 
 
 def _named_system(text: str) -> str | None:
@@ -1050,23 +1131,29 @@ def _postal_code(text: str, country: str | None) -> tuple[str, str] | None:
         return (match.group(1).upper(), country) if match else None
     if country:
         split = re.search(r"(?<![\d.])(\d{3,5})[ -](\d{2,4})(?![\d.])", text)
-        if split:
+        if split and not _YEAR_OR_DECADE.match(split.group(0)):
             return split.group(0).upper(), country
+        # A local code can be four digits. Only explicit labels override the date check.
+        if label := _POSTAL.search(text):
+            numbered = re.match(r"\s*[:#]?\s*(\d{4})\b(?![-–—]\d)", text[label.end() :])
+            if numbered:
+                return numbered[1], country
         match = re.search(
             r"(?<![A-Za-z0-9])([A-Za-z0-9][A-Za-z0-9-]*\d[A-Za-z0-9-]*)"
             r"(?![A-Za-z0-9])",
             text,
         )
-        if match and not re.fullmatch(r"(?:19|20)\d{2}", match.group(1)):
+        if match and not _YEAR_OR_DECADE.match(match.group(1)):
             return match.group(1).upper(), country
         return None
     for code in ("CA", "GB", "NL"):
         match = re.search(patterns[code], text)
         if match:
             return match.group(1).upper(), code
-    match = re.search(r"(?<![\d.])(\d{5})(?!\d)|(?<![\d.])(\d{4,6})(?!\d)", text)
-    if match:
+    for match in re.finditer(r"(?<![\d.])(\d{5})(?!\d)|(?<![\d.])(\d{4,6})(?!\d)", text):
         value = match.group(1) or match.group(2)
+        if _YEAR_OR_DECADE.match(value):
+            continue
         return value, "US?" if len(value) == 5 else "??"
     return None
 

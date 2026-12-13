@@ -124,7 +124,7 @@ The [registry](docs/providers.md) contains **1,435 providers and 1,872 operation
 uv run --frozen pergamon plan 'alternative to Apollo' --inputs '{"query":"Microsoft Corporation","limit":3}'
 ```
 
-The [0.4 evaluation](docs/benchmarks/0.4/README.md) checks answers, identity evidence and citations. The interpreter answered **96 of 100 familiar questions** on three runs at `977eb5a`. With [fresh wording](docs/benchmarks/0.4/first-attempts/confirmation.json) it answered **74 of 100** and handled **35 of 40** ambiguous or unsupported requests correctly. The evaluator blocked two attempted lookups. A real source can still describe the wrong subject.
+The [0.4 evaluation](docs/benchmarks/0.4/README.md) checks answers, identity evidence and citations. Across three live runs, Pergamon answered **96, 96 and 95 of 100 familiar questions**. In an earlier [blind test with fresh wording](docs/benchmarks/0.4/first-attempts/confirmation.json), it answered **74 of 100** and handled **35 of 40** ambiguous or unsupported requests correctly. The evaluator blocked two attempted lookups. A real source can still describe the wrong subject.
 
 Question mode is opt-in. Review the selected records and use `--preview` before sharing a query with publishers. The [five-tool server](docs/mcp.md#five-tool-mode) remains the compact default.
 

@@ -1,0 +1,131 @@
+{
+  "version": "0.4.0",
+  "baseline": false,
+  "assessment": "bound-rows-v2",
+  "passed": false,
+  "completed_at": "2026-12-13T00:58:43.689105+00:00",
+  "suite_sha256": "fca20937431669f5a557da9619d533c8636a8e8b6c936aa25ac884097f85cb4e",
+  "encoding": "o200k_base",
+  "first": {
+    "total": 2,
+    "passed": 2,
+    "publisher_attempts": 5,
+    "cache_hits": 0,
+    "bad_citations": 0,
+    "bytes": 42631,
+    "tokens": 11348,
+    "median_ms": 480.56,
+    "p95_ms": 804.61
+  },
+  "successful": {
+    "total": 2,
+    "passed": 2,
+    "publisher_attempts": 5,
+    "cache_hits": 0,
+    "bad_citations": 0,
+    "bytes": 42631,
+    "tokens": 11348,
+    "median_ms": 480.56,
+    "p95_ms": 804.61
+  },
+  "warm": {
+    "total": 2,
+    "passed": 2,
+    "publisher_attempts": 0,
+    "cache_hits": 5,
+    "bad_citations": 0,
+    "bytes": 42618,
+    "tokens": 11348,
+    "median_ms": 8.62,
+    "p95_ms": 8.86
+  },
+  "controls": {
+    "total": 0,
+    "passed": 0,
+    "publisher_attempts": 0,
+    "cache_hits": 0,
+    "bad_citations": 0,
+    "bytes": 0,
+    "tokens": null,
+    "median_ms": null,
+    "p95_ms": null
+  },
+  "by_domain": {
+    "culture": 2
+  },
+  "results": [
+    {
+      "id": "field-culture-02",
+      "domain": "culture",
+      "status": "complete",
+      "elapsed_ms": 804.61,
+      "hosts": [
+        "openlibrary.org",
+        "en.wikipedia.org",
+        "openlibrary.org"
+      ],
+      "response_bytes": 23088,
+      "response_tokens": 6159,
+      "source_hits": 0,
+      "evidence_hash": "91d1cd3b28ad21550de579d3d1cddd72c186e26afc1f7daf874c4dcb3aa273dd",
+      "answer_ids": [
+        "openlibrary:OL716850W"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "field-culture-08",
+      "domain": "culture",
+      "status": "complete",
+      "elapsed_ms": 156.5,
+      "hosts": [
+        "api.artic.edu",
+        "api.artic.edu"
+      ],
+      "response_bytes": 19543,
+      "response_tokens": 5189,
+      "source_hits": 0,
+      "evidence_hash": "fc388c919d1a5e01f8dd166ed5407a4c9c79f235c425835668b73eef00375290",
+      "answer_ids": [
+        "artic:20684"
+      ],
+      "errors": [],
+      "issues": []
+    }
+  ],
+  "warm_results": [
+    {
+      "id": "field-culture-02",
+      "domain": "culture",
+      "status": "complete",
+      "elapsed_ms": 8.86,
+      "hosts": [],
+      "response_bytes": 23079,
+      "response_tokens": 6159,
+      "source_hits": 3,
+      "evidence_hash": "91d1cd3b28ad21550de579d3d1cddd72c186e26afc1f7daf874c4dcb3aa273dd",
+      "answer_ids": [
+        "openlibrary:OL716850W"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "field-culture-08",
+      "domain": "culture",
+      "status": "complete",
+      "elapsed_ms": 8.39,
+      "hosts": [],
+      "response_bytes": 19539,
+      "response_tokens": 5189,
+      "source_hits": 2,
+      "evidence_hash": "fc388c919d1a5e01f8dd166ed5407a4c9c79f235c425835668b73eef00375290",
+      "answer_ids": [
+        "artic:20684"
+      ],
+      "errors": [],
+      "issues": []
+    }
+  ]
+}

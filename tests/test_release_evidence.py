@@ -246,3 +246,63 @@ def test_publish_first_attempts_including_wrong_and_intercepted_requests(
     assert report["controls"]["passed"] == decisions
     assert report["controls"]["publisher_attempts"] == blocked
     assert all("unsolicited-request" in row.issues for row in checks if row.hosts)
+
+
+@pytest.mark.parametrize(
+    "panel,filename",
+    [("cases", "replay-wording.json"), ("confirmation", "replay-confirmation.json")],
+)
+def test_partial_replays_account_for_omissions_without_replacing_first_scores(
+    tmp_path, panel, filename
+):
+    suite = tmp_path / panel
+    rebuild(panel, suite)
+    cases, controls, _ = load_suite(suite)
+    report = json.loads((DATA / filename).read_text())
+    assert report["suite_sha256"] == hashlib.sha256(
+        (suite / "questions.json").read_bytes() + (suite / "controls.json").read_bytes()
+    ).hexdigest()
+    rows = TypeAdapter(list[Receipt]).validate_python(report["results"])
+    warm = TypeAdapter(list[Receipt]).validate_python(report["warm_results"])
+    omitted = {"economics-07", "economics-08"}
+    attempted = [q for q in cases if q.id not in omitted]
+    assert len(attempted) == 98 and len(controls) == 40
+    assert [r.id for r in rows] == [q.id for q in [*attempted, *controls]]
+    assert not report["passed"] and not report["baseline"]
+    first, checks = rows[: len(attempted)], rows[len(attempted) :]
+    assert report["first"] == summarize(first)
+    assert report["controls"] == summarize(checks)
+    assert report["warm"] == summarize(warm)
+    assert not any(row.hosts for row in checks + warm)
+    assert not any(row.issues for row in checks + warm)
+    assert not report["first"]["bad_citations"]
+    assert [row.status for row in checks] == [c.status for c in controls]
+    successes = [r for r in first if not r.issues]
+    assert report["successful"] == summarize(successes)
+    assert [(r.id, r.evidence_hash) for r in warm] == [(r.id, r.evidence_hash) for r in successes]
+
+
+@pytest.mark.parametrize(
+    "earlier,follow_up,ids",
+    [
+        ("field", "single-objects", ["field-culture-02", "field-culture-08"]),
+        ("field-rephrased", "single-book", ["field-culture-02"]),
+        ("replay-wording", "single-byline", ["culture-09"]),
+    ],
+)
+def test_each_live_catalog_follow_up_keeps_the_initial_miss(earlier, follow_up, ids):
+    original = json.loads((DATA / f"{earlier}.json").read_text())
+    report = json.loads((DATA / f"{follow_up}.json").read_text())
+    assert report["suite_sha256"] == original["suite_sha256"]
+    assert not report["passed"] and not report["baseline"]
+    misses = {r["id"] for r in original["results"] if r["issues"]}
+    assert set(ids) <= misses
+    rows = TypeAdapter(list[Receipt]).validate_python(report["results"])
+    warm = TypeAdapter(list[Receipt]).validate_python(report["warm_results"])
+    assert [r.id for r in rows] == ids
+    assert report["first"] == summarize(rows) and report["warm"] == summarize(warm)
+    for row, replay in zip(rows, warm, strict=True):
+        assert row.hosts and row.answer_ids and row.evidence_hash
+        assert row.status == replay.status == "complete"
+        assert row.id == replay.id and row.evidence_hash == replay.evidence_hash
+        assert not row.issues and not replay.issues and not replay.hosts

@@ -5,7 +5,7 @@
     {
       "id": "places-04",
       "status": "confirmed",
-      "why": "ZIP 15213 is Pittsburgh, PA; Open-Meteo reports 5.1 °C for the exact 2026-12-12T19:15 slot in America/New_York on the report grid, matching the selected row (5.1 °C).",
+      "why": "ZIP 15213 is Pittsburgh, PA; Open-Meteo reports 5.0 °C for the exact 2026-12-12T19:45 slot in America/New_York on the report grid, matching the selected row (5.0 °C).",
       "checks": [
         {
           "name": "postal.city",
@@ -52,20 +52,20 @@
         {
           "name": "weather.15-minute-slot",
           "ok": true,
-          "report": "2026-12-12T19:15",
-          "independent": 15
+          "report": "2026-12-12T19:45",
+          "independent": 45
         },
         {
           "name": "weather.selected-timestamp",
           "ok": true,
-          "report": "2026-12-12T19:15:00",
-          "independent": "2026-12-12T19:15"
+          "report": "2026-12-12T19:45:00",
+          "independent": "2026-12-12T19:45"
         },
         {
           "name": "weather.retrieval-window",
           "ok": true,
-          "report": "2026-12-12T19:15:00",
-          "independent": "2026-12-13T00:21:43.778370+00:00"
+          "report": "2026-12-12T19:45:00",
+          "independent": "2026-12-13T00:51:10.232846+00:00"
         },
         {
           "name": "weather.grid",
@@ -94,14 +94,14 @@
         {
           "name": "weather.exact-slot",
           "ok": true,
-          "report": "2026-12-12T19:15",
-          "independent": "2026-12-12T19:15"
+          "report": "2026-12-12T19:45",
+          "independent": "2026-12-12T19:45"
         },
         {
           "name": "weather.temperature",
           "ok": true,
-          "report": 5.1,
-          "independent": 5.1
+          "report": 5.0,
+          "independent": 5.0
         }
       ],
       "references": [
@@ -112,7 +112,7 @@
         "temperature_target": 5.3,
         "temperature_tolerance": 0.5,
         "target_reproduced_at_slot": true,
-        "provider_value_at_slot": 5.1,
+        "provider_value_at_slot": 5.0,
         "reading": "suite target also holds at the report's exact slot",
         "city_match": true
       }
@@ -120,7 +120,7 @@
     {
       "id": "places-05",
       "status": "confirmed",
-      "why": "ZIP 98101 is Seattle, WA; Open-Meteo reports 4.6 °C for the exact 2026-12-12T16:15 slot in America/Los_Angeles on the report grid, matching the selected row (4.6 °C).",
+      "why": "ZIP 98101 is Seattle, WA; Open-Meteo reports 4.5 °C for the exact 2026-12-12T16:45 slot in America/Los_Angeles on the report grid, matching the selected row (4.5 °C).",
       "checks": [
         {
           "name": "postal.city",
@@ -167,20 +167,20 @@
         {
           "name": "weather.15-minute-slot",
           "ok": true,
-          "report": "2026-12-12T16:15",
-          "independent": 15
+          "report": "2026-12-12T16:45",
+          "independent": 45
         },
         {
           "name": "weather.selected-timestamp",
           "ok": true,
-          "report": "2026-12-12T16:15:00",
-          "independent": "2026-12-12T16:15"
+          "report": "2026-12-12T16:45:00",
+          "independent": "2026-12-12T16:45"
         },
         {
           "name": "weather.retrieval-window",
           "ok": true,
-          "report": "2026-12-12T16:15:00",
-          "independent": "2026-12-13T00:21:43.850877+00:00"
+          "report": "2026-12-12T16:45:00",
+          "independent": "2026-12-13T00:51:10.340363+00:00"
         },
         {
           "name": "weather.grid",
@@ -209,14 +209,14 @@
         {
           "name": "weather.exact-slot",
           "ok": true,
-          "report": "2026-12-12T16:15",
-          "independent": "2026-12-12T16:15"
+          "report": "2026-12-12T16:45",
+          "independent": "2026-12-12T16:45"
         },
         {
           "name": "weather.temperature",
           "ok": true,
-          "report": 4.6,
-          "independent": 4.6
+          "report": 4.5,
+          "independent": 4.5
         }
       ],
       "references": [
@@ -227,7 +227,7 @@
         "temperature_target": 1.9,
         "temperature_tolerance": 0.5,
         "target_reproduced_at_slot": false,
-        "provider_value_at_slot": 4.6,
+        "provider_value_at_slot": 4.5,
         "reading": "suite target is time-specific and does not hold at the report's exact slot",
         "city_match": true
       }

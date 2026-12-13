@@ -77,6 +77,25 @@ uv run --frozen python scripts/acceptance/rephrase.py cases --output "$out/rewor
 uv run --frozen python scripts/acceptance/rephrase.py confirmation --output "$out/confirmation"
 ```
 
+To reproduce the two **partial** first-panel replays, use the rebuilt directories above. Two questions read labor statistics under a shared public quota. We left them out of these supplementary replays and kept both questions in the three full runs. A filtered run writes its results and exits with status 1. Its receipt cannot qualify as a full run.
+
+```sh
+# Run once for each of reworded-cases and confirmation.
+panel=confirmation
+ids=$(python3 - "$out/$panel" <<'PY'
+from pathlib import Path
+import json, sys
+for name in ("questions", "controls"):
+    for row in json.loads((Path(sys.argv[1]) / (name + ".json")).read_text()):
+        if row["id"] not in ("economics-07", "economics-08"):
+            print(row["id"])
+PY
+)
+printf '%s\n' "$ids" | xargs uv run --frozen --with tiktoken==0.14.0 python \
+  scripts/acceptance/questions.py --suite "$out/$panel" --tokens --warm \
+  --output "$out/$panel-replay.json" --only
+```
+
 ### Chicago, structured questions and cache load
 
 The MCP exercise saves the full investigation, CSV, replay instructions and a summary. Supply the Chicago date of the license query to the independent City register check. A partial investigation can have a fully reconciled base cohort.

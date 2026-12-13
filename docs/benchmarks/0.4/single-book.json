@@ -1,0 +1,96 @@
+{
+  "version": "0.4.0",
+  "baseline": false,
+  "assessment": "bound-rows-v2",
+  "passed": false,
+  "completed_at": "2026-12-13T00:58:45.708903+00:00",
+  "suite_sha256": "c92ac5e232eac51489eef9a31777949aaba8ebcd995d7480493b1e6b2a8fef86",
+  "encoding": "o200k_base",
+  "first": {
+    "total": 1,
+    "passed": 1,
+    "publisher_attempts": 3,
+    "cache_hits": 0,
+    "bad_citations": 0,
+    "bytes": 23128,
+    "tokens": 6152,
+    "median_ms": 785.73,
+    "p95_ms": 785.73
+  },
+  "successful": {
+    "total": 1,
+    "passed": 1,
+    "publisher_attempts": 3,
+    "cache_hits": 0,
+    "bad_citations": 0,
+    "bytes": 23128,
+    "tokens": 6152,
+    "median_ms": 785.73,
+    "p95_ms": 785.73
+  },
+  "warm": {
+    "total": 1,
+    "passed": 1,
+    "publisher_attempts": 0,
+    "cache_hits": 3,
+    "bad_citations": 0,
+    "bytes": 23119,
+    "tokens": 6152,
+    "median_ms": 20.08,
+    "p95_ms": 20.08
+  },
+  "controls": {
+    "total": 0,
+    "passed": 0,
+    "publisher_attempts": 0,
+    "cache_hits": 0,
+    "bad_citations": 0,
+    "bytes": 0,
+    "tokens": null,
+    "median_ms": null,
+    "p95_ms": null
+  },
+  "by_domain": {
+    "culture": 1
+  },
+  "results": [
+    {
+      "id": "field-culture-02",
+      "domain": "culture",
+      "status": "complete",
+      "elapsed_ms": 785.73,
+      "hosts": [
+        "openlibrary.org",
+        "en.wikipedia.org",
+        "openlibrary.org"
+      ],
+      "response_bytes": 23128,
+      "response_tokens": 6152,
+      "source_hits": 0,
+      "evidence_hash": "91d1cd3b28ad21550de579d3d1cddd72c186e26afc1f7daf874c4dcb3aa273dd",
+      "answer_ids": [
+        "openlibrary:OL716850W"
+      ],
+      "errors": [],
+      "issues": []
+    }
+  ],
+  "warm_results": [
+    {
+      "id": "field-culture-02",
+      "domain": "culture",
+      "status": "complete",
+      "elapsed_ms": 20.08,
+      "hosts": [],
+      "response_bytes": 23119,
+      "response_tokens": 6152,
+      "source_hits": 3,
+      "evidence_hash": "91d1cd3b28ad21550de579d3d1cddd72c186e26afc1f7daf874c4dcb3aa273dd",
+      "answer_ids": [
+        "openlibrary:OL716850W"
+      ],
+      "errors": [],
+      "issues": []
+    }
+  ]
+}

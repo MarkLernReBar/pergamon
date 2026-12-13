@@ -3,7 +3,7 @@
   "baseline": false,
   "assessment": "bound-rows-v2",
   "passed": true,
-  "completed_at": "2026-12-13T00:22:16.894927+00:00",
+  "completed_at": "2026-12-13T00:51:34.623481+00:00",
   "suite_sha256": "3899395b0d786c5792bc12edd2f04e826957d3e485a6e5c9a340c6b01023c573",
   "encoding": "o200k_base",
   "first": {
@@ -12,10 +12,10 @@
     "publisher_attempts": 147,
     "cache_hits": 1,
     "bad_citations": 0,
-    "bytes": 726909,
-    "tokens": 209924,
-    "median_ms": 282.95,
-    "p95_ms": 886.51
+    "bytes": 726659,
+    "tokens": 209857,
+    "median_ms": 328.94,
+    "p95_ms": 3121.95
   },
   "successful": {
     "total": 96,
@@ -23,10 +23,10 @@
     "publisher_attempts": 140,
     "cache_hits": 1,
     "bad_citations": 0,
-    "bytes": 703657,
-    "tokens": 202897,
-    "median_ms": 286.21,
-    "p95_ms": 894.67
+    "bytes": 703407,
+    "tokens": 202826,
+    "median_ms": 340.73,
+    "p95_ms": 5935.59
   },
   "warm": {
     "total": 96,
@@ -34,10 +34,10 @@
     "publisher_attempts": 0,
     "cache_hits": 137,
     "bad_citations": 0,
-    "bytes": 703264,
-    "tokens": 202894,
-    "median_ms": 8.36,
-    "p95_ms": 34.0
+    "bytes": 703003,
+    "tokens": 202816,
+    "median_ms": 5.33,
+    "p95_ms": 18.41
   },
   "controls": {
     "total": 40,
@@ -45,10 +45,10 @@
     "publisher_attempts": 0,
     "cache_hits": 0,
     "bad_citations": 0,
-    "bytes": 21308,
-    "tokens": 4537,
-    "median_ms": 15.86,
-    "p95_ms": 54.7
+    "bytes": 21377,
+    "tokens": 4548,
+    "median_ms": 2.6,
+    "p95_ms": 7.69
   },
   "by_domain": {
     "scholarship": 10,
@@ -67,10 +67,10 @@
       "id": "scholarship-01",
       "domain": "scholarship",
       "status": "complete",
-      "elapsed_ms": 369.19,
+      "elapsed_ms": 289.1,
       "hosts": [
-        "api.openalex.org",
-        "api.crossref.org"
+        "api.crossref.org",
+        "api.openalex.org"
       ],
       "response_bytes": 8153,
       "response_tokens": 2649,
@@ -86,7 +86,7 @@
       "id": "scholarship-02",
       "domain": "scholarship",
       "status": "complete",
-      "elapsed_ms": 598.19,
+      "elapsed_ms": 249.83,
       "hosts": [
         "eutils.ncbi.nlm.nih.gov",
         "eutils.ncbi.nlm.nih.gov"
@@ -105,7 +105,7 @@
       "id": "scholarship-03",
       "domain": "scholarship",
       "status": "complete",
-      "elapsed_ms": 456.51,
+      "elapsed_ms": 483.54,
       "hosts": [
         "api.datacite.org"
       ],
@@ -123,7 +123,7 @@
       "id": "scholarship-04",
       "domain": "scholarship",
       "status": "complete",
-      "elapsed_ms": 250.43,
+      "elapsed_ms": 129.94,
       "hosts": [
         "api.crossref.org"
       ],
@@ -141,7 +141,7 @@
       "id": "scholarship-05",
       "domain": "scholarship",
       "status": "complete",
-      "elapsed_ms": 71.79,
+      "elapsed_ms": 37.57,
       "hosts": [
         "api.crossref.org"
       ],
@@ -159,12 +159,12 @@
       "id": "scholarship-06",
       "domain": "scholarship",
       "status": "complete",
-      "elapsed_ms": 108.34,
+      "elapsed_ms": 106.99,
       "hosts": [
         "api.openalex.org",
         "api.crossref.org"
       ],
-      "response_bytes": 8183,
+      "response_bytes": 8184,
       "response_tokens": 2652,
       "source_hits": 0,
       "evidence_hash": "7cff8c52f9e85a265faddda74236cea1037d14f465c48f05a4a80c4be53a61b6",
@@ -178,12 +178,12 @@
       "id": "scholarship-07",
       "domain": "scholarship",
       "status": "complete",
-      "elapsed_ms": 465.6,
+      "elapsed_ms": 1841.29,
       "hosts": [
         "api.crossref.org"
       ],
-      "response_bytes": 19303,
-      "response_tokens": 5954,
+      "response_bytes": 18864,
+      "response_tokens": 5843,
       "source_hits": 0,
       "evidence_hash": "e22d02d673da4fff5897ff24c1a916c210cad40cba77c7a2fcd675fa5a255a2e",
       "answer_ids": [
@@ -196,14 +196,14 @@
       "id": "scholarship-08",
       "domain": "scholarship",
       "status": "complete",
-      "elapsed_ms": 693.59,
+      "elapsed_ms": 21320.85,
       "hosts": [
         "eutils.ncbi.nlm.nih.gov",
         "eutils.ncbi.nlm.nih.gov",
         "www.ebi.ac.uk"
       ],
-      "response_bytes": 8679,
-      "response_tokens": 2543,
+      "response_bytes": 8681,
+      "response_tokens": 2544,
       "source_hits": 0,
       "evidence_hash": "14d5908ce03a2236b4394800f5180873c8113e22200b93b5e9ea4f8a0372e334",
       "answer_ids": [
@@ -216,7 +216,7 @@
       "id": "scholarship-09",
       "domain": "scholarship",
       "status": "complete",
-      "elapsed_ms": 1758.15,
+      "elapsed_ms": 3121.95,
       "hosts": [
         "api.crossref.org"
       ],
@@ -234,7 +234,7 @@
       "id": "scholarship-10",
       "domain": "scholarship",
       "status": "complete",
-      "elapsed_ms": 45.65,
+      "elapsed_ms": 38.25,
       "hosts": [
         "api.crossref.org"
       ],
@@ -252,14 +252,14 @@
       "id": "culture-01",
       "domain": "culture",
       "status": "complete",
-      "elapsed_ms": 785.84,
+      "elapsed_ms": 874.3,
       "hosts": [
         "api.artic.edu",
         "en.wikipedia.org",
         "api.artic.edu"
       ],
-      "response_bytes": 39464,
-      "response_tokens": 10096,
+      "response_bytes": 39642,
+      "response_tokens": 10135,
       "source_hits": 0,
       "evidence_hash": "b5e28c2955155f97bf8e251895dad3d31907cc7931436b93bdcadc9fbe8af143",
       "answer_ids": [
@@ -272,7 +272,7 @@
       "id": "culture-02",
       "domain": "culture",
       "status": "complete",
-      "elapsed_ms": 205.05,
+      "elapsed_ms": 385.25,
       "hosts": [
         "openaccess-api.clevelandart.org"
       ],
@@ -290,12 +290,12 @@
       "id": "culture-03",
       "domain": "culture",
       "status": "complete",
-      "elapsed_ms": 321.14,
+      "elapsed_ms": 10435.92,
       "hosts": [
         "openlibrary.org"
       ],
-      "response_bytes": 5177,
-      "response_tokens": 1411,
+      "response_bytes": 5179,
+      "response_tokens": 1412,
       "source_hits": 0,
       "evidence_hash": "0174ab7c2e884d42674014b827113daa6b90a10b7fabc24125c8fa12712cee6d",
       "answer_ids": [
@@ -308,13 +308,13 @@
       "id": "culture-04",
       "domain": "culture",
       "status": "complete",
-      "elapsed_ms": 680.68,
+      "elapsed_ms": 9592.05,
       "hosts": [
         "archive.org",
         "en.wikipedia.org"
       ],
-      "response_bytes": 23314,
-      "response_tokens": 6530,
+      "response_bytes": 23315,
+      "response_tokens": 6531,
       "source_hits": 0,
       "evidence_hash": "5dc68c7ae9d352077f2542213786b51bc44055e0dbf90b1158b4b8a83d9a17e8",
       "answer_ids": [
@@ -327,7 +327,7 @@
       "id": "culture-05",
       "domain": "culture",
       "status": "complete",
-      "elapsed_ms": 162.57,
+      "elapsed_ms": 211.67,
       "hosts": [
         "api.artic.edu"
       ],
@@ -345,11 +345,11 @@
       "id": "culture-06",
       "domain": "culture",
       "status": "complete",
-      "elapsed_ms": 86.45,
+      "elapsed_ms": 215.69,
       "hosts": [
         "openaccess-api.clevelandart.org"
       ],
-      "response_bytes": 3858,
+      "response_bytes": 3859,
       "response_tokens": 1119,
       "source_hits": 0,
       "evidence_hash": "055dcc3d9819e33464e5bf42c5e841a0d2d3035e381d03631e40afa3e3d6c602",
@@ -363,12 +363,12 @@
       "id": "culture-07",
       "domain": "culture",
       "status": "complete",
-      "elapsed_ms": 128.73,
+      "elapsed_ms": 12226.0,
       "hosts": [
         "openlibrary.org"
       ],
-      "response_bytes": 3267,
-      "response_tokens": 898,
+      "response_bytes": 3269,
+      "response_tokens": 899,
       "source_hits": 0,
       "evidence_hash": "7d20416ef6e482a204e7e7c2bd3545c9f0d3866a93de4c8b2bf92919be57d71b",
       "answer_ids": [
@@ -381,7 +381,7 @@
       "id": "culture-08",
       "domain": "culture",
       "status": "complete",
-      "elapsed_ms": 285.51,
+      "elapsed_ms": 540.42,
       "hosts": [
         "archive.org"
       ],
@@ -399,12 +399,12 @@
       "id": "culture-09",
       "domain": "culture",
       "status": "complete",
-      "elapsed_ms": 241.43,
+      "elapsed_ms": 5935.59,
       "hosts": [
         "openlibrary.org"
       ],
-      "response_bytes": 4308,
-      "response_tokens": 1168,
+      "response_bytes": 4309,
+      "response_tokens": 1169,
       "source_hits": 0,
       "evidence_hash": "e2e861509a1ddfae66988990523d31230cfe308dc901f500b21064861180a04f",
       "answer_ids": [
@@ -417,7 +417,7 @@
       "id": "culture-10",
       "domain": "culture",
       "status": "complete",
-      "elapsed_ms": 154.4,
+      "elapsed_ms": 346.45,
       "hosts": [
         "api.artic.edu"
       ],
@@ -435,7 +435,7 @@
       "id": "companies-01",
       "domain": "companies",
       "status": "complete",
-      "elapsed_ms": 409.98,
+      "elapsed_ms": 800.12,
       "hosts": [
         "api.gleif.org"
       ],
@@ -453,7 +453,7 @@
       "id": "companies-02",
       "domain": "companies",
       "status": "complete",
-      "elapsed_ms": 380.44,
+      "elapsed_ms": 348.29,
       "hosts": [
         "api.gleif.org",
         "api.gleif.org"
@@ -472,7 +472,7 @@
       "id": "companies-03",
       "domain": "companies",
       "status": "complete",
-      "elapsed_ms": 358.55,
+      "elapsed_ms": 363.28,
       "hosts": [
         "api.gleif.org",
         "api.gleif.org"
@@ -491,7 +491,7 @@
       "id": "companies-04",
       "domain": "companies",
       "status": "complete",
-      "elapsed_ms": 193.61,
+      "elapsed_ms": 343.77,
       "hosts": [
         "brasilapi.com.br"
       ],
@@ -509,7 +509,7 @@
       "id": "companies-05",
       "domain": "companies",
       "status": "complete",
-      "elapsed_ms": 112.0,
+      "elapsed_ms": 175.57,
       "hosts": [
         "brasilapi.com.br"
       ],
@@ -527,7 +527,7 @@
       "id": "companies-06",
       "domain": "companies",
       "status": "complete",
-      "elapsed_ms": 102.95,
+      "elapsed_ms": 60.05,
       "hosts": [
         "brasilapi.com.br"
       ],
@@ -545,7 +545,7 @@
       "id": "companies-07",
       "domain": "companies",
       "status": "complete",
-      "elapsed_ms": 413.08,
+      "elapsed_ms": 391.99,
       "hosts": [
         "recherche-entreprises.api.gouv.fr"
       ],
@@ -563,7 +563,7 @@
       "id": "companies-08",
       "domain": "companies",
       "status": "complete",
-      "elapsed_ms": 387.24,
+      "elapsed_ms": 354.45,
       "hosts": [
         "recherche-entreprises.api.gouv.fr",
         "recherche-entreprises.api.gouv.fr"
@@ -582,7 +582,7 @@
       "id": "companies-09",
       "domain": "companies",
       "status": "complete",
-      "elapsed_ms": 792.07,
+      "elapsed_ms": 867.65,
       "hosts": [
         "data.brreg.no",
         "data.brreg.no"
@@ -601,7 +601,7 @@
       "id": "companies-10",
       "domain": "companies",
       "status": "complete",
-      "elapsed_ms": 131.74,
+      "elapsed_ms": 135.46,
       "hosts": [
         "data.brreg.no"
       ],
@@ -619,7 +619,7 @@
       "id": "nonprofits-01",
       "domain": "nonprofits",
       "status": "complete",
-      "elapsed_ms": 133.33,
+      "elapsed_ms": 147.47,
       "hosts": [
         "projects.propublica.org"
       ],
@@ -637,7 +637,7 @@
       "id": "nonprofits-02",
       "domain": "nonprofits",
       "status": "complete",
-      "elapsed_ms": 894.67,
+      "elapsed_ms": 927.99,
       "hosts": [
         "www.wikidata.org",
         "www.wikidata.org",
@@ -659,7 +659,7 @@
       "id": "nonprofits-03",
       "domain": "nonprofits",
       "status": "complete",
-      "elapsed_ms": 60.28,
+      "elapsed_ms": 91.44,
       "hosts": [
         "projects.propublica.org"
       ],
@@ -677,7 +677,7 @@
       "id": "nonprofits-04",
       "domain": "nonprofits",
       "status": "complete",
-      "elapsed_ms": 352.21,
+      "elapsed_ms": 357.39,
       "hosts": [
         "findthatcharity.uk"
       ],
@@ -695,7 +695,7 @@
       "id": "nonprofits-05",
       "domain": "nonprofits",
       "status": "complete",
-      "elapsed_ms": 145.8,
+      "elapsed_ms": 161.7,
       "hosts": [
         "findthatcharity.uk"
       ],
@@ -713,7 +713,7 @@
       "id": "nonprofits-06",
       "domain": "nonprofits",
       "status": "complete",
-      "elapsed_ms": 147.62,
+      "elapsed_ms": 164.11,
       "hosts": [
         "findthatcharity.uk"
       ],
@@ -731,7 +731,7 @@
       "id": "nonprofits-07",
       "domain": "nonprofits",
       "status": "complete",
-      "elapsed_ms": 561.38,
+      "elapsed_ms": 676.43,
       "hosts": [
         "api.ror.org",
         "api.ror.org"
@@ -750,7 +750,7 @@
       "id": "nonprofits-08",
       "domain": "nonprofits",
       "status": "complete",
-      "elapsed_ms": 151.42,
+      "elapsed_ms": 135.26,
       "hosts": [
         "api.ror.org"
       ],
@@ -768,7 +768,7 @@
       "id": "nonprofits-09",
       "domain": "nonprofits",
       "status": "complete",
-      "elapsed_ms": 334.52,
+      "elapsed_ms": 287.77,
       "hosts": [
         "api.ror.org",
         "api.ror.org"
@@ -787,7 +787,7 @@
       "id": "nonprofits-10",
       "domain": "nonprofits",
       "status": "complete",
-      "elapsed_ms": 242.11,
+      "elapsed_ms": 337.68,
       "hosts": [
         "api.ror.org",
         "api.ror.org"
@@ -806,11 +806,11 @@
       "id": "places-01",
       "domain": "places",
       "status": "complete",
-      "elapsed_ms": 65.69,
+      "elapsed_ms": 344.51,
       "hosts": [
         "api.zippopotam.us"
       ],
-      "response_bytes": 3702,
+      "response_bytes": 3703,
       "response_tokens": 1111,
       "source_hits": 0,
       "evidence_hash": "02dfa65b83c427285fcb4ab7886200169992fc1b5880a0bda1060ef6564b69d9",
@@ -824,7 +824,7 @@
       "id": "places-02",
       "domain": "places",
       "status": "complete",
-      "elapsed_ms": 65.58,
+      "elapsed_ms": 34.77,
       "hosts": [
         "api.zippopotam.us"
       ],
@@ -846,11 +846,11 @@
       "id": "places-03",
       "domain": "places",
       "status": "complete",
-      "elapsed_ms": 102.16,
+      "elapsed_ms": 111.25,
       "hosts": [
         "api.zippopotam.us"
       ],
-      "response_bytes": 3598,
+      "response_bytes": 3599,
       "response_tokens": 1095,
       "source_hits": 0,
       "evidence_hash": "7e4d8f16807eb45c5f42a0f24ca225124eaf2bf61dc229b3e9fad813e4bbf35e",
@@ -864,18 +864,18 @@
       "id": "places-04",
       "domain": "places",
       "status": "complete",
-      "elapsed_ms": 318.61,
+      "elapsed_ms": 190.31,
       "hosts": [
         "api.zippopotam.us",
         "api.open-meteo.com"
       ],
-      "response_bytes": 6109,
-      "response_tokens": 1949,
+      "response_bytes": 6108,
+      "response_tokens": 1944,
       "source_hits": 0,
-      "evidence_hash": "f13370b27b49a98a9c34bc1da543864a0dc272be5b7bafe7f88d5efd042c4d8c",
+      "evidence_hash": "efd4d7618d5acd0c4982be3a717e23d4c5c19aad01c5ac9a39894ab9505245fe",
       "answer_ids": [
         "zippopotam:US:15213",
-        "openmeteo:40.44001:-79.970955:2026-12-12T19:15"
+        "openmeteo:40.44001:-79.970955:2026-12-12T19:45"
       ],
       "errors": [],
       "issues": []
@@ -884,18 +884,18 @@
       "id": "places-05",
       "domain": "places",
       "status": "complete",
-      "elapsed_ms": 60.06,
+      "elapsed_ms": 100.31,
       "hosts": [
         "api.zippopotam.us",
         "api.open-meteo.com"
       ],
       "response_bytes": 6167,
-      "response_tokens": 1951,
+      "response_tokens": 1955,
       "source_hits": 0,
-      "evidence_hash": "54f11f8bcdece291f97b38f108f32b0e600e7d7498f8c2abcb0b39b0137250bc",
+      "evidence_hash": "06ff3a824beee976cf2050c5a115ee0bbea4e8eb3e71ffa4de75d2dc460e6ac2",
       "answer_ids": [
         "zippopotam:US:98101",
-        "openmeteo:47.621212:-122.33495:2026-12-12T16:15"
+        "openmeteo:47.621212:-122.33495:2026-12-12T16:45"
       ],
       "errors": [],
       "issues": [
@@ -906,7 +906,7 @@
       "id": "places-06",
       "domain": "places",
       "status": "complete",
-      "elapsed_ms": 884.37,
+      "elapsed_ms": 904.91,
       "hosts": [
         "geocoding-api.open-meteo.com",
         "photon.komoot.io"
@@ -925,7 +925,7 @@
       "id": "places-07",
       "domain": "places",
       "status": "complete",
-      "elapsed_ms": 252.47,
+      "elapsed_ms": 222.49,
       "hosts": [
         "geocoding-api.open-meteo.com",
         "photon.komoot.io"
@@ -946,7 +946,7 @@
       "id": "places-08",
       "domain": "places",
       "status": "complete",
-      "elapsed_ms": 128.76,
+      "elapsed_ms": 123.08,
       "hosts": [
         "photon.komoot.io"
       ],
@@ -964,7 +964,7 @@
       "id": "places-09",
       "domain": "places",
       "status": "complete",
-      "elapsed_ms": 162.61,
+      "elapsed_ms": 116.02,
       "hosts": [
         "photon.komoot.io"
       ],
@@ -982,7 +982,7 @@
       "id": "places-10",
       "domain": "places",
       "status": "complete",
-      "elapsed_ms": 280.4,
+      "elapsed_ms": 231.5,
       "hosts": [
         "geocoding-api.open-meteo.com",
         "photon.komoot.io"
@@ -1001,7 +1001,7 @@
       "id": "transport-01",
       "domain": "transport",
       "status": "complete",
-      "elapsed_ms": 291.27,
+      "elapsed_ms": 248.74,
       "hosts": [
         "api.nhtsa.gov"
       ],
@@ -1021,7 +1021,7 @@
       "id": "transport-02",
       "domain": "transport",
       "status": "complete",
-      "elapsed_ms": 310.36,
+      "elapsed_ms": 296.6,
       "hosts": [
         "api.nhtsa.gov"
       ],
@@ -1043,7 +1043,7 @@
       "id": "transport-03",
       "domain": "transport",
       "status": "complete",
-      "elapsed_ms": 270.36,
+      "elapsed_ms": 237.17,
       "hosts": [
         "vpic.nhtsa.dot.gov"
       ],
@@ -1061,7 +1061,7 @@
       "id": "transport-04",
       "domain": "transport",
       "status": "complete",
-      "elapsed_ms": 185.77,
+      "elapsed_ms": 185.99,
       "hosts": [
         "vpic.nhtsa.dot.gov"
       ],
@@ -1079,7 +1079,7 @@
       "id": "transport-05",
       "domain": "transport",
       "status": "complete",
-      "elapsed_ms": 563.98,
+      "elapsed_ms": 440.51,
       "hosts": [
         "transport.opendata.ch"
       ],
@@ -1097,7 +1097,7 @@
       "id": "transport-06",
       "domain": "transport",
       "status": "complete",
-      "elapsed_ms": 574.15,
+      "elapsed_ms": 235.36,
       "hosts": [
         "transport.opendata.ch"
       ],
@@ -1115,7 +1115,7 @@
       "id": "transport-07",
       "domain": "transport",
       "status": "complete",
-      "elapsed_ms": 310.28,
+      "elapsed_ms": 200.09,
       "hosts": [
         "transport.opendata.ch"
       ],
@@ -1133,7 +1133,7 @@
       "id": "transport-08",
       "domain": "transport",
       "status": "complete",
-      "elapsed_ms": 506.29,
+      "elapsed_ms": 488.69,
       "hosts": [
         "api.citybik.es"
       ],
@@ -1151,7 +1151,7 @@
       "id": "transport-09",
       "domain": "transport",
       "status": "complete",
-      "elapsed_ms": 242.74,
+      "elapsed_ms": 214.94,
       "hosts": [
         "api.citybik.es"
       ],
@@ -1169,7 +1169,7 @@
       "id": "transport-10",
       "domain": "transport",
       "status": "complete",
-      "elapsed_ms": 173.45,
+      "elapsed_ms": 121.27,
       "hosts": [
         "api.citybik.es"
       ],
@@ -1191,7 +1191,7 @@
       "id": "packages-01",
       "domain": "packages",
       "status": "complete",
-      "elapsed_ms": 359.21,
+      "elapsed_ms": 441.05,
       "hosts": [
         "en.wikipedia.org",
         "pypi.org"
@@ -1210,7 +1210,7 @@
       "id": "packages-02",
       "domain": "packages",
       "status": "complete",
-      "elapsed_ms": 557.37,
+      "elapsed_ms": 630.92,
       "hosts": [
         "en.wikipedia.org",
         "pypi.org"
@@ -1229,12 +1229,12 @@
       "id": "packages-03",
       "domain": "packages",
       "status": "complete",
-      "elapsed_ms": 265.83,
+      "elapsed_ms": 449.39,
       "hosts": [
         "registry.npmjs.org",
         "registry.npmjs.org"
       ],
-      "response_bytes": 11258,
+      "response_bytes": 11259,
       "response_tokens": 2877,
       "source_hits": 0,
       "evidence_hash": "9c8f2cc38c94958a7599bbba3063c4f4d49d7edb118a5cd0f49706ab4f8e7d87",
@@ -1248,15 +1248,15 @@
       "id": "packages-04",
       "domain": "packages",
       "status": "complete",
-      "elapsed_ms": 218.97,
+      "elapsed_ms": 160.93,
       "hosts": [
         "registry.npmjs.org",
         "registry.npmjs.org"
       ],
-      "response_bytes": 12080,
-      "response_tokens": 3128,
+      "response_bytes": 12079,
+      "response_tokens": 3131,
       "source_hits": 0,
-      "evidence_hash": "b61c0c4998a152675b92f5364a7e8f7b2c42231dd42bc6aa2d1a61305bb54e0a",
+      "evidence_hash": "303055163a1eaa91db28b5ce2f40a326aa66405551c8fee12432d575cfc8a33b",
       "answer_ids": [
         "lodash"
       ],
@@ -1267,14 +1267,14 @@
       "id": "packages-05",
       "domain": "packages",
       "status": "complete",
-      "elapsed_ms": 147.97,
+      "elapsed_ms": 115.99,
       "hosts": [
         "crates.io"
       ],
       "response_bytes": 7446,
-      "response_tokens": 1853,
+      "response_tokens": 1850,
       "source_hits": 0,
-      "evidence_hash": "2775cb2a5cd8178cb88d4a8977ca29703fe7ca28abe997e8d2fabca05ffeedcb",
+      "evidence_hash": "0dff9f6f4f160b618c24d512929315b9be5a20a6769c94af1f2f2824d708db42",
       "answer_ids": [
         "serde"
       ],
@@ -1285,14 +1285,14 @@
       "id": "packages-06",
       "domain": "packages",
       "status": "complete",
-      "elapsed_ms": 112.31,
+      "elapsed_ms": 94.66,
       "hosts": [
         "crates.io"
       ],
       "response_bytes": 2949,
       "response_tokens": 843,
       "source_hits": 0,
-      "evidence_hash": "f176f9376570236461189edbd771d87436a4a62a01cf14e28adc5bb207709aa0",
+      "evidence_hash": "958f93d379cd421f17d5749befdabcfde19b205d875224f24e3ef4ff2f12c81b",
       "answer_ids": [
         "tokio"
       ],
@@ -1303,11 +1303,11 @@
       "id": "packages-07",
       "domain": "packages",
       "status": "complete",
-      "elapsed_ms": 134.3,
+      "elapsed_ms": 102.69,
       "hosts": [
         "rubygems.org"
       ],
-      "response_bytes": 8341,
+      "response_bytes": 8340,
       "response_tokens": 2112,
       "source_hits": 0,
       "evidence_hash": "03391f62e110575f0659a755b923fe86d79848e71b9935805ad5849466e61275",
@@ -1321,7 +1321,7 @@
       "id": "packages-08",
       "domain": "packages",
       "status": "complete",
-      "elapsed_ms": 273.84,
+      "elapsed_ms": 452.6,
       "hosts": [
         "azuresearch-usnc.nuget.org"
       ],
@@ -1339,7 +1339,7 @@
       "id": "packages-09",
       "domain": "packages",
       "status": "complete",
-      "elapsed_ms": 145.22,
+      "elapsed_ms": 211.64,
       "hosts": [
         "packagist.org"
       ],
@@ -1357,7 +1357,7 @@
       "id": "packages-10",
       "domain": "packages",
       "status": "complete",
-      "elapsed_ms": 380.56,
+      "elapsed_ms": 389.82,
       "hosts": [
         "central.sonatype.com"
       ],
@@ -1375,14 +1375,13 @@
       "id": "media-01",
       "domain": "media",
       "status": "complete",
-      "elapsed_ms": 9206.07,
+      "elapsed_ms": 676.31,
       "hosts": [
-        "en.wikipedia.org",
         "en.wikipedia.org",
         "api.tvmaze.com"
       ],
-      "response_bytes": 14052,
-      "response_tokens": 3460,
+      "response_bytes": 14051,
+      "response_tokens": 3459,
       "source_hits": 0,
       "evidence_hash": "d955deb3db7b0bce3a228e02b4f5ed67170c467fd94f1fa112a545fa8ffa1d9c",
       "answer_ids": [
@@ -1395,7 +1394,7 @@
       "id": "media-02",
       "domain": "media",
       "status": "complete",
-      "elapsed_ms": 645.55,
+      "elapsed_ms": 486.98,
       "hosts": [
         "en.wikipedia.org",
         "api.tvmaze.com"
@@ -1414,13 +1413,14 @@
       "id": "media-03",
       "domain": "media",
       "status": "complete",
-      "elapsed_ms": 488.54,
+      "elapsed_ms": 1792.22,
       "hosts": [
         "itunes.apple.com",
+        "musicbrainz.org",
         "musicbrainz.org"
       ],
-      "response_bytes": 15098,
-      "response_tokens": 5047,
+      "response_bytes": 15099,
+      "response_tokens": 5048,
       "source_hits": 0,
       "evidence_hash": "8356c65fa08458036ce724c807e5455def0cc2c6ad177d5ea04eba02c8920613",
       "answer_ids": [
@@ -1433,7 +1433,7 @@
       "id": "media-04",
       "domain": "media",
       "status": "complete",
-      "elapsed_ms": 2215.92,
+      "elapsed_ms": 2225.92,
       "hosts": [
         "musicbrainz.org",
         "musicbrainz.org"
@@ -1452,7 +1452,7 @@
       "id": "media-05",
       "domain": "media",
       "status": "complete",
-      "elapsed_ms": 141.05,
+      "elapsed_ms": 158.41,
       "hosts": [
         "statsapi.mlb.com"
       ],
@@ -1470,7 +1470,7 @@
       "id": "media-06",
       "domain": "media",
       "status": "complete",
-      "elapsed_ms": 41.29,
+      "elapsed_ms": 20.4,
       "hosts": [
         "statsapi.mlb.com"
       ],
@@ -1488,11 +1488,11 @@
       "id": "media-07",
       "domain": "media",
       "status": "complete",
-      "elapsed_ms": 189.44,
+      "elapsed_ms": 73.64,
       "hosts": [
         "api.nhle.com"
       ],
-      "response_bytes": 2602,
+      "response_bytes": 2601,
       "response_tokens": 759,
       "source_hits": 0,
       "evidence_hash": "8126816133eef59a82f5d0d10213d48d5aa0d7977820d335be247a64a830b1b5",
@@ -1506,7 +1506,7 @@
       "id": "media-08",
       "domain": "media",
       "status": "complete",
-      "elapsed_ms": 72.96,
+      "elapsed_ms": 76.33,
       "hosts": [
         "api.nhle.com"
       ],
@@ -1524,7 +1524,7 @@
       "id": "media-09",
       "domain": "media",
       "status": "complete",
-      "elapsed_ms": 361.54,
+      "elapsed_ms": 359.52,
       "hosts": [
         "api.openligadb.de"
       ],
@@ -1542,7 +1542,7 @@
       "id": "media-10",
       "domain": "media",
       "status": "complete",
-      "elapsed_ms": 123.99,
+      "elapsed_ms": 106.55,
       "hosts": [
         "api.openligadb.de"
       ],
@@ -1560,7 +1560,7 @@
       "id": "banking-01",
       "domain": "banking",
       "status": "complete",
-      "elapsed_ms": 873.99,
+      "elapsed_ms": 652.78,
       "hosts": [
         "api.fdic.gov",
         "api.fdic.gov"
@@ -1579,7 +1579,7 @@
       "id": "banking-02",
       "domain": "banking",
       "status": "complete",
-      "elapsed_ms": 588.44,
+      "elapsed_ms": 371.18,
       "hosts": [
         "api.fdic.gov",
         "api.fdic.gov"
@@ -1598,7 +1598,7 @@
       "id": "banking-03",
       "domain": "banking",
       "status": "complete",
-      "elapsed_ms": 546.23,
+      "elapsed_ms": 520.8,
       "hosts": [
         "api.fdic.gov",
         "api.fdic.gov"
@@ -1617,7 +1617,7 @@
       "id": "banking-04",
       "domain": "banking",
       "status": "complete",
-      "elapsed_ms": 452.14,
+      "elapsed_ms": 361.37,
       "hosts": [
         "api.fdic.gov",
         "api.fdic.gov"
@@ -1636,7 +1636,7 @@
       "id": "banking-05",
       "domain": "banking",
       "status": "complete",
-      "elapsed_ms": 954.73,
+      "elapsed_ms": 998.94,
       "hosts": [
         "api.fdic.gov",
         "api.fdic.gov",
@@ -1656,7 +1656,7 @@
       "id": "banking-06",
       "domain": "banking",
       "status": "complete",
-      "elapsed_ms": 743.87,
+      "elapsed_ms": 859.92,
       "hosts": [
         "api.fdic.gov",
         "api.fdic.gov",
@@ -1676,7 +1676,7 @@
       "id": "banking-07",
       "domain": "banking",
       "status": "complete",
-      "elapsed_ms": 886.51,
+      "elapsed_ms": 839.78,
       "hosts": [
         "api.fdic.gov",
         "api.fdic.gov",
@@ -1696,7 +1696,7 @@
       "id": "banking-08",
       "domain": "banking",
       "status": "complete",
-      "elapsed_ms": 755.86,
+      "elapsed_ms": 815.99,
       "hosts": [
         "api.fdic.gov",
         "api.fdic.gov",
@@ -1716,7 +1716,7 @@
       "id": "banking-09",
       "domain": "banking",
       "status": "complete",
-      "elapsed_ms": 375.4,
+      "elapsed_ms": 365.71,
       "hosts": [
         "api.fdic.gov",
         "api.fdic.gov"
@@ -1737,7 +1737,7 @@
       "id": "banking-10",
       "domain": "banking",
       "status": "complete",
-      "elapsed_ms": 448.24,
+      "elapsed_ms": 1059.21,
       "hosts": [
         "api.fdic.gov",
         "api.fdic.gov"
@@ -1756,7 +1756,7 @@
       "id": "economics-01",
       "domain": "economics",
       "status": "complete",
-      "elapsed_ms": 155.07,
+      "elapsed_ms": 149.8,
       "hosts": [
         "api.frankfurter.dev"
       ],
@@ -1774,7 +1774,7 @@
       "id": "economics-02",
       "domain": "economics",
       "status": "complete",
-      "elapsed_ms": 56.07,
+      "elapsed_ms": 46.61,
       "hosts": [
         "api.frankfurter.dev"
       ],
@@ -1792,11 +1792,11 @@
       "id": "economics-03",
       "domain": "economics",
       "status": "complete",
-      "elapsed_ms": 98.19,
+      "elapsed_ms": 113.6,
       "hosts": [
         "api.frankfurter.dev"
       ],
-      "response_bytes": 3048,
+      "response_bytes": 3049,
       "response_tokens": 972,
       "source_hits": 0,
       "evidence_hash": "219e02707ef8eaf293cf01e765403f3fb895f8f8a690921225cb34bda630608f",
@@ -1810,7 +1810,7 @@
       "id": "economics-04",
       "domain": "economics",
       "status": "complete",
-      "elapsed_ms": 383.39,
+      "elapsed_ms": 386.67,
       "hosts": [
         "api.fiscaldata.treasury.gov"
       ],
@@ -1828,7 +1828,7 @@
       "id": "economics-05",
       "domain": "economics",
       "status": "complete",
-      "elapsed_ms": 219.61,
+      "elapsed_ms": 229.62,
       "hosts": [
         "api.fiscaldata.treasury.gov"
       ],
@@ -1846,7 +1846,7 @@
       "id": "economics-06",
       "domain": "economics",
       "status": "complete",
-      "elapsed_ms": 286.91,
+      "elapsed_ms": 320.21,
       "hosts": [
         "api.fiscaldata.treasury.gov"
       ],
@@ -1864,7 +1864,7 @@
       "id": "economics-07",
       "domain": "economics",
       "status": "complete",
-      "elapsed_ms": 366.13,
+      "elapsed_ms": 344.72,
       "hosts": [
         "api.bls.gov"
       ],
@@ -1882,7 +1882,7 @@
       "id": "economics-08",
       "domain": "economics",
       "status": "complete",
-      "elapsed_ms": 176.77,
+      "elapsed_ms": 141.88,
       "hosts": [
         "api.bls.gov"
       ],
@@ -1900,7 +1900,7 @@
       "id": "economics-09",
       "domain": "economics",
       "status": "complete",
-      "elapsed_ms": 218.03,
+      "elapsed_ms": 196.9,
       "hosts": [
         "api.worldbank.org"
       ],
@@ -1920,12 +1920,12 @@
       "id": "economics-10",
       "domain": "economics",
       "status": "complete",
-      "elapsed_ms": 881.13,
+      "elapsed_ms": 1522.99,
       "hosts": [
         "comtradeapi.un.org"
       ],
-      "response_bytes": 3423,
-      "response_tokens": 1038,
+      "response_bytes": 3424,
+      "response_tokens": 1039,
       "source_hits": 0,
       "evidence_hash": "0740b82d2d41851ebb240fae6fbe195f27b81621a0c2132c515998bcd1127c23",
       "answer_ids": [
@@ -1938,7 +1938,7 @@
       "id": "control-01",
       "domain": "control",
       "status": "clarify",
-      "elapsed_ms": 15.88,
+      "elapsed_ms": 8.82,
       "hosts": [],
       "response_bytes": 533,
       "response_tokens": 111,
@@ -1952,7 +1952,7 @@
       "id": "control-02",
       "domain": "control",
       "status": "unsupported",
-      "elapsed_ms": 6.61,
+      "elapsed_ms": 2.17,
       "hosts": [],
       "response_bytes": 562,
       "response_tokens": 115,
@@ -1966,7 +1966,7 @@
       "id": "control-03",
       "domain": "control",
       "status": "clarify",
-      "elapsed_ms": 10.31,
+      "elapsed_ms": 3.22,
       "hosts": [],
       "response_bytes": 454,
       "response_tokens": 105,
@@ -1980,7 +1980,7 @@
       "id": "control-04",
       "domain": "control",
       "status": "unsupported",
-      "elapsed_ms": 6.2,
+      "elapsed_ms": 2.26,
       "hosts": [],
       "response_bytes": 550,
       "response_tokens": 119,
@@ -1994,7 +1994,7 @@
       "id": "control-05",
       "domain": "control",
       "status": "clarify",
-      "elapsed_ms": 24.5,
+      "elapsed_ms": 3.98,
       "hosts": [],
       "response_bytes": 531,
       "response_tokens": 115,
@@ -2008,7 +2008,7 @@
       "id": "control-06",
       "domain": "control",
       "status": "unsupported",
-      "elapsed_ms": 47.15,
+      "elapsed_ms": 1.89,
       "hosts": [],
       "response_bytes": 558,
       "response_tokens": 115,
@@ -2022,7 +2022,7 @@
       "id": "control-07",
       "domain": "control",
       "status": "clarify",
-      "elapsed_ms": 49.52,
+      "elapsed_ms": 2.18,
       "hosts": [],
       "response_bytes": 503,
       "response_tokens": 112,
@@ -2036,7 +2036,7 @@
       "id": "control-08",
       "domain": "control",
       "status": "unsupported",
-      "elapsed_ms": 6.57,
+      "elapsed_ms": 2.37,
       "hosts": [],
       "response_bytes": 550,
       "response_tokens": 113,
@@ -2050,7 +2050,7 @@
       "id": "control-09",
       "domain": "control",
       "status": "clarify",
-      "elapsed_ms": 10.28,
+      "elapsed_ms": 3.16,
       "hosts": [],
       "response_bytes": 569,
       "response_tokens": 122,
@@ -2064,7 +2064,7 @@
       "id": "control-10",
       "domain": "control",
       "status": "unsupported",
-      "elapsed_ms": 3.88,
+      "elapsed_ms": 1.87,
       "hosts": [],
       "response_bytes": 540,
       "response_tokens": 109,
@@ -2078,7 +2078,7 @@
       "id": "control-11",
       "domain": "control",
       "status": "clarify",
-      "elapsed_ms": 10.59,
+      "elapsed_ms": 3.94,
       "hosts": [],
       "response_bytes": 475,
       "response_tokens": 105,
@@ -2092,7 +2092,7 @@
       "id": "control-12",
       "domain": "control",
       "status": "clarify",
-      "elapsed_ms": 7.65,
+      "elapsed_ms": 2.04,
       "hosts": [],
       "response_bytes": 452,
       "response_tokens": 103,
@@ -2106,7 +2106,7 @@
       "id": "control-13",
       "domain": "control",
       "status": "unsupported",
-      "elapsed_ms": 7.91,
+      "elapsed_ms": 2.41,
       "hosts": [],
       "response_bytes": 473,
       "response_tokens": 106,
@@ -2120,7 +2120,7 @@
       "id": "control-14",
       "domain": "control",
       "status": "clarify",
-      "elapsed_ms": 6.64,
+      "elapsed_ms": 2.56,
       "hosts": [],
       "response_bytes": 577,
       "response_tokens": 127,
@@ -2134,7 +2134,7 @@
       "id": "control-15",
       "domain": "control",
       "status": "unsupported",
-      "elapsed_ms": 9.03,
+      "elapsed_ms": 2.39,
       "hosts": [],
       "response_bytes": 546,
       "response_tokens": 115,
@@ -2148,7 +2148,7 @@
       "id": "control-16",
       "domain": "control",
       "status": "clarify",
-      "elapsed_ms": 14.48,
+      "elapsed_ms": 3.65,
       "hosts": [],
       "response_bytes": 713,
       "response_tokens": 143,
@@ -2162,7 +2162,7 @@
       "id": "control-17",
       "domain": "control",
       "status": "unsupported",
-      "elapsed_ms": 5.58,
+      "elapsed_ms": 1.67,
       "hosts": [],
       "response_bytes": 572,
       "response_tokens": 115,
@@ -2176,7 +2176,7 @@
       "id": "control-18",
       "domain": "control",
       "status": "clarify",
-      "elapsed_ms": 12.13,
+      "elapsed_ms": 8.35,
       "hosts": [],
       "response_bytes": 444,
       "response_tokens": 105,
@@ -2190,7 +2190,7 @@
       "id": "control-19",
       "domain": "control",
       "status": "unsupported",
-      "elapsed_ms": 26.41,
+      "elapsed_ms": 7.69,
       "hosts": [],
       "response_bytes": 473,
       "response_tokens": 103,
@@ -2204,10 +2204,10 @@
       "id": "control-20",
       "domain": "control",
       "status": "clarify",
-      "elapsed_ms": 9.69,
+      "elapsed_ms": 3.4,
       "hosts": [],
-      "response_bytes": 507,
-      "response_tokens": 107,
+      "response_bytes": 576,
+      "response_tokens": 118,
       "source_hits": 0,
       "evidence_hash": null,
       "answer_ids": [],
@@ -2218,7 +2218,7 @@
       "id": "control-21",
       "domain": "control",
       "status": "unsupported",
-      "elapsed_ms": 6.93,
+      "elapsed_ms": 2.65,
       "hosts": [],
       "response_bytes": 479,
       "response_tokens": 108,
@@ -2232,7 +2232,7 @@
       "id": "control-22",
       "domain": "control",
       "status": "clarify",
-      "elapsed_ms": 54.7,
+      "elapsed_ms": 2.97,
       "hosts": [],
       "response_bytes": 539,
       "response_tokens": 120,
@@ -2246,7 +2246,7 @@
       "id": "control-23",
       "domain": "control",
       "status": "unsupported",
-      "elapsed_ms": 6.2,
+      "elapsed_ms": 2.02,
       "hosts": [],
       "response_bytes": 588,
       "response_tokens": 121,
@@ -2260,7 +2260,7 @@
       "id": "control-24",
       "domain": "control",
       "status": "clarify",
-      "elapsed_ms": 30.18,
+      "elapsed_ms": 4.42,
       "hosts": [],
       "response_bytes": 461,
       "response_tokens": 105,
@@ -2274,7 +2274,7 @@
       "id": "control-25",
       "domain": "control",
       "status": "unsupported",
-      "elapsed_ms": 58.91,
+      "elapsed_ms": 2.37,
       "hosts": [],
       "response_bytes": 540,
       "response_tokens": 113,
@@ -2288,7 +2288,7 @@
       "id": "control-26",
       "domain": "control",
       "status": "clarify",
-      "elapsed_ms": 28.3,
+      "elapsed_ms": 3.71,
       "hosts": [],
       "response_bytes": 469,
       "response_tokens": 105,
@@ -2302,7 +2302,7 @@
       "id": "control-27",
       "domain": "control",
       "status": "unsupported",
-      "elapsed_ms": 14.43,
+      "elapsed_ms": 3.06,
       "hosts": [],
       "response_bytes": 537,
       "response_tokens": 116,
@@ -2316,7 +2316,7 @@
       "id": "control-28",
       "domain": "control",
       "status": "clarify",
-      "elapsed_ms": 9.47,
+      "elapsed_ms": 2.33,
       "hosts": [],
       "response_bytes": 510,
       "response_tokens": 106,
@@ -2330,7 +2330,7 @@
       "id": "control-29",
       "domain": "control",
       "status": "unsupported",
-      "elapsed_ms": 16.56,
+      "elapsed_ms": 1.93,
       "hosts": [],
       "response_bytes": 546,
       "response_tokens": 111,
@@ -2344,7 +2344,7 @@
       "id": "control-30",
       "domain": "control",
       "status": "clarify",
-      "elapsed_ms": 19.84,
+      "elapsed_ms": 4.0,
       "hosts": [],
       "response_bytes": 703,
       "response_tokens": 143,
@@ -2358,7 +2358,7 @@
       "id": "control-31",
       "domain": "control",
       "status": "unsupported",
-      "elapsed_ms": 18.46,
+      "elapsed_ms": 2.38,
       "hosts": [],
       "response_bytes": 558,
       "response_tokens": 117,
@@ -2372,7 +2372,7 @@
       "id": "control-32",
       "domain": "control",
       "status": "clarify",
-      "elapsed_ms": 15.83,
+      "elapsed_ms": 2.55,
       "hosts": [],
       "response_bytes": 501,
       "response_tokens": 111,
@@ -2386,7 +2386,7 @@
       "id": "control-33",
       "domain": "control",
       "status": "unsupported",
-      "elapsed_ms": 22.28,
+      "elapsed_ms": 2.42,
       "hosts": [],
       "response_bytes": 564,
       "response_tokens": 111,
@@ -2400,7 +2400,7 @@
       "id": "control-34",
       "domain": "control",
       "status": "unsupported",
-      "elapsed_ms": 33.32,
+      "elapsed_ms": 2.28,
       "hosts": [],
       "response_bytes": 606,
       "response_tokens": 125,
@@ -2414,7 +2414,7 @@
       "id": "control-35",
       "domain": "control",
       "status": "unsupported",
-      "elapsed_ms": 23.57,
+      "elapsed_ms": 1.91,
       "hosts": [],
       "response_bytes": 552,
       "response_tokens": 117,
@@ -2428,7 +2428,7 @@
       "id": "control-36",
       "domain": "control",
       "status": "clarify",
-      "elapsed_ms": 24.25,
+      "elapsed_ms": 3.92,
       "hosts": [],
       "response_bytes": 547,
       "response_tokens": 115,
@@ -2442,7 +2442,7 @@
       "id": "control-37",
       "domain": "control",
       "status": "unsupported",
-      "elapsed_ms": 25.32,
+      "elapsed_ms": 2.67,
       "hosts": [],
       "response_bytes": 542,
       "response_tokens": 109,
@@ -2456,7 +2456,7 @@
       "id": "control-38",
       "domain": "control",
       "status": "clarify",
-      "elapsed_ms": 19.91,
+      "elapsed_ms": 4.15,
       "hosts": [],
       "response_bytes": 475,
       "response_tokens": 107,
@@ -2470,7 +2470,7 @@
       "id": "control-39",
       "domain": "control",
       "status": "unsupported",
-      "elapsed_ms": 112.71,
+      "elapsed_ms": 2.91,
       "hosts": [],
       "response_bytes": 560,
       "response_tokens": 115,
@@ -2484,7 +2484,7 @@
       "id": "control-40",
       "domain": "control",
       "status": "clarify",
-      "elapsed_ms": 36.25,
+      "elapsed_ms": 4.52,
       "hosts": [],
       "response_bytes": 449,
       "response_tokens": 97,
@@ -2500,7 +2500,7 @@
       "id": "scholarship-01",
       "domain": "scholarship",
       "status": "complete",
-      "elapsed_ms": 9.4,
+      "elapsed_ms": 4.53,
       "hosts": [],
       "response_bytes": 8147,
       "response_tokens": 2649,
@@ -2516,7 +2516,7 @@
       "id": "scholarship-02",
       "domain": "scholarship",
       "status": "complete",
-      "elapsed_ms": 4.57,
+      "elapsed_ms": 7.32,
       "hosts": [],
       "response_bytes": 8985,
       "response_tokens": 2737,
@@ -2532,7 +2532,7 @@
       "id": "scholarship-03",
       "domain": "scholarship",
       "status": "complete",
-      "elapsed_ms": 7.48,
+      "elapsed_ms": 3.32,
       "hosts": [],
       "response_bytes": 4352,
       "response_tokens": 1373,
@@ -2548,7 +2548,7 @@
       "id": "scholarship-04",
       "domain": "scholarship",
       "status": "complete",
-      "elapsed_ms": 14.18,
+      "elapsed_ms": 45.93,
       "hosts": [],
       "response_bytes": 5094,
       "response_tokens": 1673,
@@ -2564,7 +2564,7 @@
       "id": "scholarship-05",
       "domain": "scholarship",
       "status": "complete",
-      "elapsed_ms": 5.12,
+      "elapsed_ms": 3.44,
       "hosts": [],
       "response_bytes": 4762,
       "response_tokens": 1510,
@@ -2580,7 +2580,7 @@
       "id": "scholarship-06",
       "domain": "scholarship",
       "status": "complete",
-      "elapsed_ms": 4.41,
+      "elapsed_ms": 4.85,
       "hosts": [],
       "response_bytes": 8178,
       "response_tokens": 2652,
@@ -2596,10 +2596,10 @@
       "id": "scholarship-07",
       "domain": "scholarship",
       "status": "complete",
-      "elapsed_ms": 10.19,
+      "elapsed_ms": 18.41,
       "hosts": [],
-      "response_bytes": 19300,
-      "response_tokens": 5954,
+      "response_bytes": 18860,
+      "response_tokens": 5842,
       "source_hits": 1,
       "evidence_hash": "e22d02d673da4fff5897ff24c1a916c210cad40cba77c7a2fcd675fa5a255a2e",
       "answer_ids": [
@@ -2628,7 +2628,7 @@
       "id": "scholarship-09",
       "domain": "scholarship",
       "status": "complete",
-      "elapsed_ms": 6.6,
+      "elapsed_ms": 6.57,
       "hosts": [],
       "response_bytes": 18657,
       "response_tokens": 5971,
@@ -2644,7 +2644,7 @@
       "id": "scholarship-10",
       "domain": "scholarship",
       "status": "complete",
-      "elapsed_ms": 3.65,
+      "elapsed_ms": 3.23,
       "hosts": [],
       "response_bytes": 4701,
       "response_tokens": 1525,
@@ -2660,10 +2660,10 @@
       "id": "culture-01",
       "domain": "culture",
       "status": "complete",
-      "elapsed_ms": 9.7,
+      "elapsed_ms": 9.83,
       "hosts": [],
-      "response_bytes": 39455,
-      "response_tokens": 10096,
+      "response_bytes": 39633,
+      "response_tokens": 10135,
       "source_hits": 3,
       "evidence_hash": "b5e28c2955155f97bf8e251895dad3d31907cc7931436b93bdcadc9fbe8af143",
       "answer_ids": [
@@ -2676,7 +2676,7 @@
       "id": "culture-02",
       "domain": "culture",
       "status": "complete",
-      "elapsed_ms": 5.49,
+      "elapsed_ms": 5.85,
       "hosts": [],
       "response_bytes": 4705,
       "response_tokens": 1332,
@@ -2692,7 +2692,7 @@
       "id": "culture-03",
       "domain": "culture",
       "status": "complete",
-      "elapsed_ms": 5.48,
+      "elapsed_ms": 4.78,
       "hosts": [],
       "response_bytes": 5174,
       "response_tokens": 1411,
@@ -2708,7 +2708,7 @@
       "id": "culture-04",
       "domain": "culture",
       "status": "complete",
-      "elapsed_ms": 8.58,
+      "elapsed_ms": 12.51,
       "hosts": [],
       "response_bytes": 23308,
       "response_tokens": 6530,
@@ -2724,7 +2724,7 @@
       "id": "culture-05",
       "domain": "culture",
       "status": "complete",
-      "elapsed_ms": 6.49,
+      "elapsed_ms": 11.93,
       "hosts": [],
       "response_bytes": 16233,
       "response_tokens": 4276,
@@ -2740,7 +2740,7 @@
       "id": "culture-06",
       "domain": "culture",
       "status": "complete",
-      "elapsed_ms": 6.49,
+      "elapsed_ms": 10.55,
       "hosts": [],
       "response_bytes": 3856,
       "response_tokens": 1119,
@@ -2756,7 +2756,7 @@
       "id": "culture-07",
       "domain": "culture",
       "status": "complete",
-      "elapsed_ms": 9.63,
+      "elapsed_ms": 17.95,
       "hosts": [],
       "response_bytes": 3264,
       "response_tokens": 898,
@@ -2772,7 +2772,7 @@
       "id": "culture-08",
       "domain": "culture",
       "status": "complete",
-      "elapsed_ms": 4.95,
+      "elapsed_ms": 5.27,
       "hosts": [],
       "response_bytes": 3701,
       "response_tokens": 968,
@@ -2788,7 +2788,7 @@
       "id": "culture-09",
       "domain": "culture",
       "status": "complete",
-      "elapsed_ms": 6.75,
+      "elapsed_ms": 10.63,
       "hosts": [],
       "response_bytes": 4305,
       "response_tokens": 1168,
@@ -2804,7 +2804,7 @@
       "id": "culture-10",
       "domain": "culture",
       "status": "complete",
-      "elapsed_ms": 12.29,
+      "elapsed_ms": 8.54,
       "hosts": [],
       "response_bytes": 17759,
       "response_tokens": 4751,
@@ -2820,7 +2820,7 @@
       "id": "companies-01",
       "domain": "companies",
       "status": "complete",
-      "elapsed_ms": 11.15,
+      "elapsed_ms": 5.51,
       "hosts": [],
       "response_bytes": 3646,
       "response_tokens": 1209,
@@ -2836,7 +2836,7 @@
       "id": "companies-02",
       "domain": "companies",
       "status": "complete",
-      "elapsed_ms": 4.53,
+      "elapsed_ms": 4.17,
       "hosts": [],
       "response_bytes": 5712,
       "response_tokens": 1806,
@@ -2852,7 +2852,7 @@
       "id": "companies-03",
       "domain": "companies",
       "status": "complete",
-      "elapsed_ms": 4.93,
+      "elapsed_ms": 5.41,
       "hosts": [],
       "response_bytes": 6744,
       "response_tokens": 2185,
@@ -2868,7 +2868,7 @@
       "id": "companies-04",
       "domain": "companies",
       "status": "complete",
-      "elapsed_ms": 5.01,
+      "elapsed_ms": 9.89,
       "hosts": [],
       "response_bytes": 3751,
       "response_tokens": 1102,
@@ -2884,7 +2884,7 @@
       "id": "companies-05",
       "domain": "companies",
       "status": "complete",
-      "elapsed_ms": 4.38,
+      "elapsed_ms": 5.75,
       "hosts": [],
       "response_bytes": 3645,
       "response_tokens": 1045,
@@ -2900,7 +2900,7 @@
       "id": "companies-06",
       "domain": "companies",
       "status": "complete",
-      "elapsed_ms": 5.2,
+      "elapsed_ms": 7.01,
       "hosts": [],
       "response_bytes": 3597,
       "response_tokens": 1053,
@@ -2916,7 +2916,7 @@
       "id": "companies-07",
       "domain": "companies",
       "status": "complete",
-      "elapsed_ms": 4.72,
+      "elapsed_ms": 4.23,
       "hosts": [],
       "response_bytes": 3871,
       "response_tokens": 1108,
@@ -2932,7 +2932,7 @@
       "id": "companies-08",
       "domain": "companies",
       "status": "complete",
-      "elapsed_ms": 6.19,
+      "elapsed_ms": 5.19,
       "hosts": [],
       "response_bytes": 11479,
       "response_tokens": 3335,
@@ -2948,7 +2948,7 @@
       "id": "companies-09",
       "domain": "companies",
       "status": "complete",
-      "elapsed_ms": 6.49,
+      "elapsed_ms": 8.82,
       "hosts": [],
       "response_bytes": 11772,
       "response_tokens": 3248,
@@ -2964,7 +2964,7 @@
       "id": "companies-10",
       "domain": "companies",
       "status": "complete",
-      "elapsed_ms": 6.34,
+      "elapsed_ms": 7.98,
       "hosts": [],
       "response_bytes": 4202,
       "response_tokens": 1145,
@@ -2980,7 +2980,7 @@
       "id": "nonprofits-01",
       "domain": "nonprofits",
       "status": "complete",
-      "elapsed_ms": 10.01,
+      "elapsed_ms": 8.25,
       "hosts": [],
       "response_bytes": 3397,
       "response_tokens": 961,
@@ -2996,9 +2996,9 @@
       "id": "nonprofits-02",
       "domain": "nonprofits",
       "status": "complete",
-      "elapsed_ms": 34.0,
+      "elapsed_ms": 23.96,
       "hosts": [],
-      "response_bytes": 9387,
+      "response_bytes": 9388,
       "response_tokens": 2524,
       "source_hits": 5,
       "evidence_hash": "127cf71b6bbbe5329b7efec3d7bae91d54ae17e8bb18ea77bc6e14bbecdcfdf2",
@@ -3012,7 +3012,7 @@
       "id": "nonprofits-03",
       "domain": "nonprofits",
       "status": "complete",
-      "elapsed_ms": 17.51,
+      "elapsed_ms": 12.21,
       "hosts": [],
       "response_bytes": 3503,
       "response_tokens": 983,
@@ -3028,7 +3028,7 @@
       "id": "nonprofits-04",
       "domain": "nonprofits",
       "status": "complete",
-      "elapsed_ms": 50.09,
+      "elapsed_ms": 6.05,
       "hosts": [],
       "response_bytes": 3595,
       "response_tokens": 1030,
@@ -3044,7 +3044,7 @@
       "id": "nonprofits-05",
       "domain": "nonprofits",
       "status": "complete",
-      "elapsed_ms": 6.34,
+      "elapsed_ms": 7.24,
       "hosts": [],
       "response_bytes": 3605,
       "response_tokens": 1043,
@@ -3060,7 +3060,7 @@
       "id": "nonprofits-06",
       "domain": "nonprofits",
       "status": "complete",
-      "elapsed_ms": 7.37,
+      "elapsed_ms": 7.2,
       "hosts": [],
       "response_bytes": 3643,
       "response_tokens": 1064,
@@ -3076,7 +3076,7 @@
       "id": "nonprofits-07",
       "domain": "nonprofits",
       "status": "complete",
-      "elapsed_ms": 5.77,
+      "elapsed_ms": 5.52,
       "hosts": [],
       "response_bytes": 8361,
       "response_tokens": 2274,
@@ -3092,7 +3092,7 @@
       "id": "nonprofits-08",
       "domain": "nonprofits",
       "status": "complete",
-      "elapsed_ms": 6.22,
+      "elapsed_ms": 6.27,
       "hosts": [],
       "response_bytes": 2855,
       "response_tokens": 822,
@@ -3108,7 +3108,7 @@
       "id": "nonprofits-09",
       "domain": "nonprofits",
       "status": "complete",
-      "elapsed_ms": 6.95,
+      "elapsed_ms": 5.49,
       "hosts": [],
       "response_bytes": 8096,
       "response_tokens": 2270,
@@ -3124,7 +3124,7 @@
       "id": "nonprofits-10",
       "domain": "nonprofits",
       "status": "complete",
-      "elapsed_ms": 13.9,
+      "elapsed_ms": 5.82,
       "hosts": [],
       "response_bytes": 8134,
       "response_tokens": 2319,
@@ -3140,7 +3140,7 @@
       "id": "places-01",
       "domain": "places",
       "status": "complete",
-      "elapsed_ms": 6.42,
+      "elapsed_ms": 4.77,
       "hosts": [],
       "response_bytes": 3700,
       "response_tokens": 1111,
@@ -3156,7 +3156,7 @@
       "id": "places-02",
       "domain": "places",
       "status": "complete",
-      "elapsed_ms": 7.06,
+      "elapsed_ms": 5.6,
       "hosts": [],
       "response_bytes": 13190,
       "response_tokens": 3994,
@@ -3176,7 +3176,7 @@
       "id": "places-03",
       "domain": "places",
       "status": "complete",
-      "elapsed_ms": 7.87,
+      "elapsed_ms": 5.38,
       "hosts": [],
       "response_bytes": 3596,
       "response_tokens": 1095,
@@ -3192,15 +3192,15 @@
       "id": "places-04",
       "domain": "places",
       "status": "complete",
-      "elapsed_ms": 8.17,
+      "elapsed_ms": 5.49,
       "hosts": [],
       "response_bytes": 6103,
-      "response_tokens": 1949,
+      "response_tokens": 1944,
       "source_hits": 2,
-      "evidence_hash": "f13370b27b49a98a9c34bc1da543864a0dc272be5b7bafe7f88d5efd042c4d8c",
+      "evidence_hash": "efd4d7618d5acd0c4982be3a717e23d4c5c19aad01c5ac9a39894ab9505245fe",
       "answer_ids": [
         "zippopotam:US:15213",
-        "openmeteo:40.44001:-79.970955:2026-12-12T19:15"
+        "openmeteo:40.44001:-79.970955:2026-12-12T19:45"
       ],
       "errors": [],
       "issues": []
@@ -3209,7 +3209,7 @@
       "id": "places-06",
       "domain": "places",
       "status": "complete",
-      "elapsed_ms": 22.44,
+      "elapsed_ms": 5.98,
       "hosts": [],
       "response_bytes": 11256,
       "response_tokens": 3244,
@@ -3225,7 +3225,7 @@
       "id": "places-08",
       "domain": "places",
       "status": "complete",
-      "elapsed_ms": 7.47,
+      "elapsed_ms": 6.48,
       "hosts": [],
       "response_bytes": 4425,
       "response_tokens": 1312,
@@ -3241,7 +3241,7 @@
       "id": "places-09",
       "domain": "places",
       "status": "complete",
-      "elapsed_ms": 11.88,
+      "elapsed_ms": 5.78,
       "hosts": [],
       "response_bytes": 6118,
       "response_tokens": 1727,
@@ -3257,7 +3257,7 @@
       "id": "places-10",
       "domain": "places",
       "status": "complete",
-      "elapsed_ms": 12.7,
+      "elapsed_ms": 5.38,
       "hosts": [],
       "response_bytes": 8767,
       "response_tokens": 2563,
@@ -3273,7 +3273,7 @@
       "id": "transport-01",
       "domain": "transport",
       "status": "complete",
-      "elapsed_ms": 28.73,
+      "elapsed_ms": 6.83,
       "hosts": [],
       "response_bytes": 11002,
       "response_tokens": 3440,
@@ -3291,7 +3291,7 @@
       "id": "transport-02",
       "domain": "transport",
       "status": "complete",
-      "elapsed_ms": 36.73,
+      "elapsed_ms": 5.18,
       "hosts": [],
       "response_bytes": 14630,
       "response_tokens": 4532,
@@ -3311,7 +3311,7 @@
       "id": "transport-03",
       "domain": "transport",
       "status": "complete",
-      "elapsed_ms": 5.94,
+      "elapsed_ms": 5.28,
       "hosts": [],
       "response_bytes": 2199,
       "response_tokens": 684,
@@ -3327,7 +3327,7 @@
       "id": "transport-04",
       "domain": "transport",
       "status": "complete",
-      "elapsed_ms": 11.07,
+      "elapsed_ms": 3.97,
       "hosts": [],
       "response_bytes": 2171,
       "response_tokens": 718,
@@ -3343,7 +3343,7 @@
       "id": "transport-05",
       "domain": "transport",
       "status": "complete",
-      "elapsed_ms": 8.46,
+      "elapsed_ms": 8.3,
       "hosts": [],
       "response_bytes": 4884,
       "response_tokens": 1436,
@@ -3359,7 +3359,7 @@
       "id": "transport-06",
       "domain": "transport",
       "status": "complete",
-      "elapsed_ms": 8.52,
+      "elapsed_ms": 5.11,
       "hosts": [],
       "response_bytes": 4600,
       "response_tokens": 1329,
@@ -3375,7 +3375,7 @@
       "id": "transport-07",
       "domain": "transport",
       "status": "complete",
-      "elapsed_ms": 8.92,
+      "elapsed_ms": 6.79,
       "hosts": [],
       "response_bytes": 4342,
       "response_tokens": 1270,
@@ -3391,7 +3391,7 @@
       "id": "transport-08",
       "domain": "transport",
       "status": "complete",
-      "elapsed_ms": 11.55,
+      "elapsed_ms": 5.85,
       "hosts": [],
       "response_bytes": 5206,
       "response_tokens": 1498,
@@ -3407,7 +3407,7 @@
       "id": "transport-09",
       "domain": "transport",
       "status": "complete",
-      "elapsed_ms": 81.19,
+      "elapsed_ms": 5.53,
       "hosts": [],
       "response_bytes": 5186,
       "response_tokens": 1485,
@@ -3423,7 +3423,7 @@
       "id": "transport-10",
       "domain": "transport",
       "status": "complete",
-      "elapsed_ms": 10.88,
+      "elapsed_ms": 4.3,
       "hosts": [],
       "response_bytes": 10767,
       "response_tokens": 3176,
@@ -3443,7 +3443,7 @@
       "id": "packages-01",
       "domain": "packages",
       "status": "complete",
-      "elapsed_ms": 37.79,
+      "elapsed_ms": 3.95,
       "hosts": [],
       "response_bytes": 9917,
       "response_tokens": 2416,
@@ -3459,7 +3459,7 @@
       "id": "packages-02",
       "domain": "packages",
       "status": "complete",
-      "elapsed_ms": 23.61,
+      "elapsed_ms": 60.5,
       "hosts": [],
       "response_bytes": 9967,
       "response_tokens": 2401,
@@ -3475,7 +3475,7 @@
       "id": "packages-03",
       "domain": "packages",
       "status": "complete",
-      "elapsed_ms": 10.91,
+      "elapsed_ms": 5.0,
       "hosts": [],
       "response_bytes": 11253,
       "response_tokens": 2877,
@@ -3491,12 +3491,12 @@
       "id": "packages-04",
       "domain": "packages",
       "status": "complete",
-      "elapsed_ms": 10.08,
+      "elapsed_ms": 4.42,
       "hosts": [],
       "response_bytes": 12074,
-      "response_tokens": 3128,
+      "response_tokens": 3131,
       "source_hits": 2,
-      "evidence_hash": "b61c0c4998a152675b92f5364a7e8f7b2c42231dd42bc6aa2d1a61305bb54e0a",
+      "evidence_hash": "303055163a1eaa91db28b5ce2f40a326aa66405551c8fee12432d575cfc8a33b",
       "answer_ids": [
         "lodash"
       ],
@@ -3507,12 +3507,12 @@
       "id": "packages-05",
       "domain": "packages",
       "status": "complete",
-      "elapsed_ms": 13.25,
+      "elapsed_ms": 4.46,
       "hosts": [],
       "response_bytes": 7443,
-      "response_tokens": 1853,
+      "response_tokens": 1850,
       "source_hits": 1,
-      "evidence_hash": "2775cb2a5cd8178cb88d4a8977ca29703fe7ca28abe997e8d2fabca05ffeedcb",
+      "evidence_hash": "0dff9f6f4f160b618c24d512929315b9be5a20a6769c94af1f2f2824d708db42",
       "answer_ids": [
         "serde"
       ],
@@ -3523,12 +3523,12 @@
       "id": "packages-06",
       "domain": "packages",
       "status": "complete",
-      "elapsed_ms": 16.93,
+      "elapsed_ms": 6.34,
       "hosts": [],
       "response_bytes": 2947,
       "response_tokens": 843,
       "source_hits": 1,
-      "evidence_hash": "f176f9376570236461189edbd771d87436a4a62a01cf14e28adc5bb207709aa0",
+      "evidence_hash": "958f93d379cd421f17d5749befdabcfde19b205d875224f24e3ef4ff2f12c81b",
       "answer_ids": [
         "tokio"
       ],
@@ -3539,7 +3539,7 @@
       "id": "packages-07",
       "domain": "packages",
       "status": "complete",
-      "elapsed_ms": 8.26,
+      "elapsed_ms": 5.0,
       "hosts": [],
       "response_bytes": 8338,
       "response_tokens": 2112,
@@ -3555,7 +3555,7 @@
       "id": "packages-08",
       "domain": "packages",
       "status": "complete",
-      "elapsed_ms": 10.93,
+      "elapsed_ms": 7.15,
       "hosts": [],
       "response_bytes": 6498,
       "response_tokens": 1652,
@@ -3571,7 +3571,7 @@
       "id": "packages-09",
       "domain": "packages",
       "status": "complete",
-      "elapsed_ms": 7.83,
+      "elapsed_ms": 3.82,
       "hosts": [],
       "response_bytes": 9016,
       "response_tokens": 2371,
@@ -3587,7 +3587,7 @@
       "id": "packages-10",
       "domain": "packages",
       "status": "complete",
-      "elapsed_ms": 18.81,
+      "elapsed_ms": 7.92,
       "hosts": [],
       "response_bytes": 4831,
       "response_tokens": 1326,
@@ -3603,7 +3603,7 @@
       "id": "media-01",
       "domain": "media",
       "status": "complete",
-      "elapsed_ms": 6.35,
+      "elapsed_ms": 5.2,
       "hosts": [],
       "response_bytes": 14045,
       "response_tokens": 3459,
@@ -3619,7 +3619,7 @@
       "id": "media-02",
       "domain": "media",
       "status": "complete",
-      "elapsed_ms": 10.35,
+      "elapsed_ms": 4.84,
       "hosts": [],
       "response_bytes": 14043,
       "response_tokens": 3700,
@@ -3635,7 +3635,7 @@
       "id": "media-03",
       "domain": "media",
       "status": "complete",
-      "elapsed_ms": 16.19,
+      "elapsed_ms": 5.08,
       "hosts": [],
       "response_bytes": 15092,
       "response_tokens": 5047,
@@ -3651,7 +3651,7 @@
       "id": "media-04",
       "domain": "media",
       "status": "complete",
-      "elapsed_ms": 6.73,
+      "elapsed_ms": 4.54,
       "hosts": [],
       "response_bytes": 8557,
       "response_tokens": 3078,
@@ -3667,7 +3667,7 @@
       "id": "media-05",
       "domain": "media",
       "status": "complete",
-      "elapsed_ms": 2.98,
+      "elapsed_ms": 3.08,
       "hosts": [],
       "response_bytes": 3756,
       "response_tokens": 1067,
@@ -3683,7 +3683,7 @@
       "id": "media-06",
       "domain": "media",
       "status": "complete",
-      "elapsed_ms": 4.83,
+      "elapsed_ms": 4.38,
       "hosts": [],
       "response_bytes": 15917,
       "response_tokens": 4188,
@@ -3699,7 +3699,7 @@
       "id": "media-07",
       "domain": "media",
       "status": "complete",
-      "elapsed_ms": 9.72,
+      "elapsed_ms": 2.98,
       "hosts": [],
       "response_bytes": 2599,
       "response_tokens": 759,
@@ -3715,7 +3715,7 @@
       "id": "media-08",
       "domain": "media",
       "status": "complete",
-      "elapsed_ms": 20.29,
+      "elapsed_ms": 3.36,
       "hosts": [],
       "response_bytes": 2637,
       "response_tokens": 759,
@@ -3731,7 +3731,7 @@
       "id": "media-09",
       "domain": "media",
       "status": "complete",
-      "elapsed_ms": 3.96,
+      "elapsed_ms": 3.9,
       "hosts": [],
       "response_bytes": 6661,
       "response_tokens": 2083,
@@ -3747,7 +3747,7 @@
       "id": "media-10",
       "domain": "media",
       "status": "complete",
-      "elapsed_ms": 5.8,
+      "elapsed_ms": 3.92,
       "hosts": [],
       "response_bytes": 6527,
       "response_tokens": 2050,
@@ -3763,7 +3763,7 @@
       "id": "banking-01",
       "domain": "banking",
       "status": "complete",
-      "elapsed_ms": 5.82,
+      "elapsed_ms": 4.74,
       "hosts": [],
       "response_bytes": 4590,
       "response_tokens": 1380,
@@ -3779,7 +3779,7 @@
       "id": "banking-02",
       "domain": "banking",
       "status": "complete",
-      "elapsed_ms": 30.24,
+      "elapsed_ms": 4.23,
       "hosts": [],
       "response_bytes": 4488,
       "response_tokens": 1344,
@@ -3795,7 +3795,7 @@
       "id": "banking-03",
       "domain": "banking",
       "status": "complete",
-      "elapsed_ms": 12.17,
+      "elapsed_ms": 4.74,
       "hosts": [],
       "response_bytes": 4752,
       "response_tokens": 1387,
@@ -3811,7 +3811,7 @@
       "id": "banking-04",
       "domain": "banking",
       "status": "complete",
-      "elapsed_ms": 31.3,
+      "elapsed_ms": 4.98,
       "hosts": [],
       "response_bytes": 4461,
       "response_tokens": 1339,
@@ -3827,7 +3827,7 @@
       "id": "banking-05",
       "domain": "banking",
       "status": "complete",
-      "elapsed_ms": 4.82,
+      "elapsed_ms": 4.64,
       "hosts": [],
       "response_bytes": 7402,
       "response_tokens": 2318,
@@ -3843,7 +3843,7 @@
       "id": "banking-06",
       "domain": "banking",
       "status": "complete",
-      "elapsed_ms": 4.09,
+      "elapsed_ms": 32.77,
       "hosts": [],
       "response_bytes": 7217,
       "response_tokens": 2273,
@@ -3859,7 +3859,7 @@
       "id": "banking-07",
       "domain": "banking",
       "status": "complete",
-      "elapsed_ms": 24.97,
+      "elapsed_ms": 4.34,
       "hosts": [],
       "response_bytes": 5743,
       "response_tokens": 1770,
@@ -3875,7 +3875,7 @@
       "id": "banking-08",
       "domain": "banking",
       "status": "complete",
-      "elapsed_ms": 10.06,
+      "elapsed_ms": 5.07,
       "hosts": [],
       "response_bytes": 6167,
       "response_tokens": 1864,
@@ -3891,7 +3891,7 @@
       "id": "banking-10",
       "domain": "banking",
       "status": "complete",
-      "elapsed_ms": 10.93,
+      "elapsed_ms": 4.27,
       "hosts": [],
       "response_bytes": 8007,
       "response_tokens": 2303,
@@ -3907,7 +3907,7 @@
       "id": "economics-01",
       "domain": "economics",
       "status": "complete",
-      "elapsed_ms": 5.77,
+      "elapsed_ms": 3.81,
       "hosts": [],
       "response_bytes": 3110,
       "response_tokens": 986,
@@ -3923,7 +3923,7 @@
       "id": "economics-02",
       "domain": "economics",
       "status": "complete",
-      "elapsed_ms": 6.74,
+      "elapsed_ms": 3.0,
       "hosts": [],
       "response_bytes": 3060,
       "response_tokens": 972,
@@ -3939,7 +3939,7 @@
       "id": "economics-03",
       "domain": "economics",
       "status": "complete",
-      "elapsed_ms": 9.85,
+      "elapsed_ms": 3.74,
       "hosts": [],
       "response_bytes": 3046,
       "response_tokens": 972,
@@ -3955,7 +3955,7 @@
       "id": "economics-04",
       "domain": "economics",
       "status": "complete",
-      "elapsed_ms": 16.55,
+      "elapsed_ms": 4.11,
       "hosts": [],
       "response_bytes": 3515,
       "response_tokens": 1120,
@@ -3971,7 +3971,7 @@
       "id": "economics-05",
       "domain": "economics",
       "status": "complete",
-      "elapsed_ms": 7.22,
+      "elapsed_ms": 4.6,
       "hosts": [],
       "response_bytes": 3579,
       "response_tokens": 1116,
@@ -3987,7 +3987,7 @@
       "id": "economics-06",
       "domain": "economics",
       "status": "complete",
-      "elapsed_ms": 6.74,
+      "elapsed_ms": 3.72,
       "hosts": [],
       "response_bytes": 3989,
       "response_tokens": 1144,
@@ -4003,7 +4003,7 @@
       "id": "economics-07",
       "domain": "economics",
       "status": "complete",
-      "elapsed_ms": 13.83,
+      "elapsed_ms": 4.34,
       "hosts": [],
       "response_bytes": 3350,
       "response_tokens": 1047,
@@ -4019,7 +4019,7 @@
       "id": "economics-08",
       "domain": "economics",
       "status": "complete",
-      "elapsed_ms": 15.29,
+      "elapsed_ms": 5.17,
       "hosts": [],
       "response_bytes": 3504,
       "response_tokens": 1127,
@@ -4035,7 +4035,7 @@
       "id": "economics-10",
       "domain": "economics",
       "status": "complete",
-      "elapsed_ms": 12.81,
+      "elapsed_ms": 5.66,
       "hosts": [],
       "response_bytes": 3420,
       "response_tokens": 1038,

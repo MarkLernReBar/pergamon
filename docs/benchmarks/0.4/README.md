@@ -7,28 +7,33 @@ when the system should ask for clarification or decline to run.
 
 [Try a question](../../questions.md) · [Protocol](../../adr/0005-question-evaluation.md) · [Run it yourself](../../../scripts/acceptance/README.md) · [Failure log](../../../IMPOSSIBLE.md) · [Earlier release](../0.3/)
 
+**How well does it transfer?** The measured build cleared the targets for both
+known panels. Before the latest fixes, independent wording of the first
+panel scored [74/100](first-attempts/confirmation.json). Treat question mode
+as experimental and review the sources. [See all first attempts](#first-attempts-and-the-second-panel).
+
 ## Three repeat runs
 
-On December 13, 2026 UTC, [the frozen runtime](https://github.com/MarkLernReBar/pergamon/commit/977eb5aa40552baa460f8f00f38b9250d2cf11cc)
-answered **96 of the same 100 questions** on each of three fresh servers.
+On December 13, 2026 UTC, [the frozen runtime](https://github.com/MarkLernReBar/pergamon/commit/3a5538767d4d33b87d2aca16025c570e2c9d9c24)
+answered **96, 96 and 95 of the same 100 questions** on three fresh servers.
 It correctly clarified 20 underspecified questions and declined 20 unsupported
 ones each time. None of those control requests reached a publisher.
-All 288 successful repeats had the same selected rows and made no new
+All 287 successful repeats had the same selected rows and made no new
 publisher requests. Each run passed on its own.
 
 | Live results | Correct answers | Controls | Failed citation checks | Independent source checks |
 | --- | ---: | ---: | ---: | --- |
 | [Run 1](run-1.json) | 96 / 100 | 40 / 40 | 0 | [Four confirmed](run-1.audit.json) |
 | [Run 2](run-2.json) | 96 / 100 | 40 / 40 | 0 | [Four confirmed](run-2.audit.json) |
-| [Run 3](run-3.json) | 96 / 100 | 40 / 40 | 0 | [Four confirmed](run-3.audit.json) |
+| [Run 3](run-3.json) | 95 / 100 | 40 / 40 | 0 | [Four confirmed](run-3.audit.json) |
 
-**The same four questions missed the frozen key.** A separate audit checked
+**Four questions missed the frozen key in all three runs.** A separate audit checked
 two weather readings, the bank and the population value. It confirmed the
 values at the time of each run. It did not change any score. One of the
 two weather readings, Pittsburgh, already fell within the original tolerance.
 
 - **Seattle temperature.** The key expects 1.9 °C within half a degree.
-  At the first read the publisher reported 4.6 °C for the selected grid and time.
+  At the first read the publisher reported 4.5 °C for the selected grid and time.
 - **Kyoto coordinates.** The key requires the OpenStreetMap relation. The
   first point comes from GeoNames. The report keeps the other map point as
   an unresolved reference. The two authorities use different coordinates.
@@ -38,6 +43,11 @@ two weather readings, Pittsburgh, already fell within the original tolerance.
   requires an older identifier that could collide across indicators. The
   [new record ID](../../adr/0006-observation-and-institution-identifiers.md)
   includes the series code.
+
+**One additional failure in run 3.** MusicBrainz returned HTTP 503 for a
+band lookup after four attempts. The first two runs agreed on the requested
+artist identifier and URL. Run 3 reported the failure without citing any
+artist. It kept its lower score.
 
 These are repeatability measurements after development. Performance on
 fresh language is a separate question. Keep the first-exposure results below
@@ -81,7 +91,7 @@ responses. A digest by itself cannot re-establish the source facts.
 | [Independent confirmation](first-attempts/confirmation.json) at `977eb5a` | 74 / 100 | 35 / 40 | 2 |
 
 **Unfamiliar phrasing remains a limitation.** The confirmation author saw the
-questions without their answer keys. The same build that solved 96 familiar
+questions without their answer keys. The [earlier build](https://github.com/MarkLernReBar/pergamon/tree/43d383b840db06d44987691915865d644c50265d/docs/benchmarks/0.4) that solved 96 familiar
 questions missed 26 with new wording. A package search selected an incidental
 word. The museum lookup selected a sketch the user had excluded. Both cited
 real records. The harness stopped requests about a bank's deposit rate and a
@@ -96,10 +106,10 @@ baselines and the current measurements use `bound-rows-v2`. The second
 panel also exposed [one false identity match](first-attempts/field-identities.json).
 The resolver now treats conflicting registration claims as unresolved.
 
-The [second panel](field.json) at `9b54ce0` and its [alternate wording](field-rephrased.json)
-at `cdffbfc` each passed 98 of 100 with 40 correct control decisions, zero
-control requests and zero failed citation checks. Both unresolved tasks
-are retained. The Camden National Bank has a national charter. The expected
+The [second panel](field.json) passed 96 of 100 and its
+[alternate wording](field-rephrased.json) passed 97. Both recorded 40 correct
+control decisions, zero control requests and zero failed citation checks.
+Two cases stayed unresolved in both. The Camden National Bank has a national charter. The expected
 state is a headquarters location. The book search selected the requested
 work and title, but the first publication years disagreed. Both results
 stayed partial.
@@ -107,7 +117,8 @@ stayed partial.
 An [intermediate run](first-attempts/field-warm-recheck.json) on alternate
 wording returned the same answer twice but retried a failed lookup on
 the repeat. Requiring evidence of a Python project before a package-index
-lookup removed that request. All 98 warm repeats then passed.
+lookup removed that request. All [98 warm repeats](https://github.com/MarkLernReBar/pergamon/blob/43d383b840db06d44987691915865d644c50265d/docs/benchmarks/0.4/field-rephrased.json)
+then passed. The more recent runs above include the catalog regressions below.
 
 The first panel had already scored [95](first-attempts/before-wording-fixes-1.json),
 [96](first-attempts/before-wording-fixes-2.json) and
@@ -119,6 +130,39 @@ temporary literature-index failure. After corrections, a
 for a supplied identifier. We fixed the parser and restarted the three-run
 test. The earlier measurements are preserved here to show why passing the
 aggregate threshold alone was insufficient.
+
+### What changed after the last full runs
+
+Two supplementary replays on `3a55387` used the same answer key as the
+first panel. We omitted two labor statistics questions on each replay to
+stay inside the public [BLS request quota](https://www.bls.gov/developers/api_faqs.htm).
+All three complete runs included both. Neither replay is a full pass.
+Both receipts keep `passed: false`.
+
+| Replay | Correct of 98 attempted | Correct controls | Control requests | Warm answers with no new requests |
+| --- | ---: | ---: | ---: | ---: |
+| [First rewording](replay-wording.json) | 91 | 40 / 40 | 0 | 91 / 91 |
+| [Confirmation](replay-confirmation.json) | 86 | 40 / 40 | 0 | 86 / 86 |
+
+Publisher delays and rate limits affected two media lookups in the first
+replay. In the confirmation replay they affected an operator check, two
+package questions and two media questions. The remaining misses include
+ambiguous papers, organizations and the four persistent reference differences
+on the original panel. We retained all the misses.
+
+**The last code change affected four questions.** A plural noun in a
+description sent one museum lookup to a geocoder and caused two versions
+of a book question to ask for clarification. In a fourth request, the
+catalog received a possessive suffix as part of the author's name.
+After the [correction](https://github.com/MarkLernReBar/pergamon/commit/e626df5b62ecde6828423a5f32ce359594c74c17)
+we compared the interpreted route, preview calls, status and guidance for
+700 prompts across the five panels. Exactly those four changed. None of the
+original 140 changed.
+
+The [two second-panel questions](single-objects.json), [reworded book](single-book.json)
+and [possessive byline](single-byline.json) all passed fresh and warm checks,
+with 66 cited fields. These are targeted follow-ups. We did not repeat the
+entire evaluation after this correction or change the earlier scores.
 
 ### Reading latency and cost
 
@@ -133,16 +177,16 @@ entire response. Pergamon needs no paid model to run these tasks.
 | --- | ---: | ---: | ---: | ---: | ---: |
 | [0.3 first](../0.3/questions.json) | 0 / 100 | 2.02 ms | 250.28 ms | 14 | 42,660 |
 | [0.3 second](../0.3/field.json) | 0 / 100 | 2.28 ms | 116.73 ms | 7 | 36,258 |
-| [0.4 first, run 1](run-1.json) | 96 / 100 | 282.95 ms | 886.51 ms | 147 | 209,924 |
-| Run 1 warm | 96 / 96 | 8.36 ms | 34.00 ms | 0 | 202,894 |
-| [0.4 first, run 2](run-2.json) | 96 / 100 | 282.38 ms | 1,073.69 ms | 152 | 209,841 |
-| Run 2 warm | 96 / 96 | 14.25 ms | 42.01 ms | 0 | 202,810 |
-| [0.4 first, run 3](run-3.json) | 96 / 100 | 277.45 ms | 891.28 ms | 147 | 209,962 |
-| Run 3 warm | 96 / 96 | 14.59 ms | 36.41 ms | 0 | 202,931 |
-| [0.4 second](field.json) | 98 / 100 | 349.41 ms | 1,932.84 ms | 167 | 296,145 |
-| 0.4 second warm | 98 / 98 | 16.51 ms | 42.80 ms | 0 | 285,057 |
-| [0.4 second reworded](field-rephrased.json) | 98 / 100 | 288.94 ms | 1,866.65 ms | 170 | 296,710 |
-| 0.4 second reworded warm | 98 / 98 | 8.40 ms | 25.40 ms | 0 | 285,572 |
+| [0.4 first, run 1](run-1.json) | 96 / 100 | 328.94 ms | 3,121.95 ms | 147 | 209,857 |
+| Run 1 warm | 96 / 96 | 5.33 ms | 18.41 ms | 0 | 202,816 |
+| [0.4 first, run 2](run-2.json) | 96 / 100 | 264.40 ms | 961.88 ms | 146 | 209,861 |
+| Run 2 warm | 96 / 96 | 12.24 ms | 43.08 ms | 0 | 202,826 |
+| [0.4 first, run 3](run-3.json) | 95 / 100 | 253.86 ms | 1,011.71 ms | 149 | 207,125 |
+| Run 3 warm | 95 / 95 | 9.47 ms | 22.71 ms | 0 | 199,805 |
+| [0.4 second](field.json) | 96 / 100 | 409.16 ms | 2,609.82 ms | 157 | 286,308 |
+| 0.4 second warm | 96 / 96 | 10.13 ms | 32.60 ms | 0 | 274,308 |
+| [0.4 second reworded](field-rephrased.json) | 97 / 100 | 312.55 ms | 2,702.03 ms | 158 | 291,348 |
+| 0.4 second reworded warm | 97 / 97 | 6.49 ms | 16.54 ms | 0 | 280,022 |
 
 The old planner often stopped before fetching any evidence. It had no
 successful unattended answers to repeat. A per-success latency comparison

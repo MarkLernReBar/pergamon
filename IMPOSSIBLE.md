@@ -4,7 +4,7 @@ Experiments that missed a release check. Keep the original measurement when a la
 
 ## [2026-12-12] Resolve an implicit subject without guessing the record
 
-- **Status:** `OPEN`
+- **Status:** `SOLVED` on the frozen inputs. Transfer to unfamiliar wording remains open below.
 - **Diagnosis:** `model-ceiling`
 - **Model / Harness:** Rule-based interpretation and the frozen question-only HTTP suite
 - **Goal:** At least 90 complete, cited answers in 100 tasks and 38 correct control decisions in 40, with zero attempted requests on controls.
@@ -12,7 +12,7 @@ Experiments that missed a release check. Keep the original measurement when a la
   > Turn the user's question into a reusable, cited dataset without a specified provider or execution path.
 - **Context:** `f57e989`, opt-in server on a fresh cache. The assessment files were hashed before product development. The endpoint received only the question.
 - **Failing check:** The first run of `scripts/acceptance/questions.py --tokens --warm` solved 30 of 100 and 25 of 40 controls. The harness intercepted five network attempts across three controls. An exact lookup for a package literally called “index” succeeded while the user wanted a web framework. Citations alone could not catch this.
-- **Next time, try:** Require a subject independent of grammatical filler, carry qualifiers into record selection and test local candidate generation for descriptive queries. Preserve explicit identifiers. Recheck the same cases and label follow-up scores as regression results.
+- **Next time, try:** Require a subject independent of grammatical filler, carry qualifiers into record selection and test local candidate generation for descriptive queries. Preserve explicit identifiers. The [three regression runs](docs/benchmarks/0.4/README.md#three-repeat-runs) scored 96, 96 and 95 with all controls correct. The original failures remain recorded.
 
 ## [2026-12-12] Separate evidence about a record from neighboring results
 
@@ -96,7 +96,7 @@ Experiments that missed a release check. Keep the original measurement when a la
   > Identify a Python HTTP client from a description and quote its published project summary.
 - **Context:** A new reference search at `3042377` returned a page about a command-line tool before the Python library. [Preserved run](docs/benchmarks/0.4/first-attempts/field-warm-recheck.json), `field-packages-06`.
 - **Failing check:** All 98 repeat answers matched, but only 97 avoided a network request. One request repeated an unsuccessful lookup for an unrelated name. The service does not cache the error.
-- **Next time, try:** Check for evidence of the requested ecosystem in the reference before trying its name at the index. Count attempts even when a later candidate succeeds. The [new run](docs/benchmarks/0.4/field-rephrased.json) reproduced all 98 answers without new requests.
+- **Next time, try:** Check for evidence of the requested ecosystem in the reference before trying its name at the index. Count attempts even when a later candidate succeeds. The [corrected run](https://github.com/MarkLernReBar/pergamon/blob/43d383b840db06d44987691915865d644c50265d/docs/benchmarks/0.4/field-rephrased.json) reproduced all 98 answers without new requests.
 
 ## [2026-12-13] Carry the same request across different wording
 
@@ -145,3 +145,15 @@ Experiments that missed a release check. Keep the original measurement when a la
 - **Context:** At `977eb5a` the original inputs scored 96/100 three times. An independent author received the questions without the answer key. The rewritten prompts were frozen before running the [confirmation panel](docs/benchmarks/0.4/first-attempts/confirmation.json).
 - **Failing check:** 74/100 answers and 35/40 controls. A request about deposit rates and a nonprofit with no stated jurisdiction triggered two attempts, both intercepted. Genuine citations supported the wrong subjects, including a sketch the question excluded and a book about the requested author.
 - **Next time, try:** Check the subject, requested relationship and exclusions against each record before reporting success. Require missing jurisdiction or product details before a lookup. Reruns can test these corrections. Only a new independent evaluation can establish how well the workflow transfers to unseen questions.
+
+## [2026-12-13] Keep singular catalog lookups distinct from lists
+
+- **Status:** `SOLVED` on the four affected questions
+- **Diagnosis:** `missing-check`
+- **Model / Harness:** Question interpreter, HTTP previews and live book and museum lookups
+- **Goal:** Return the requested catalog record when a description mentions several subjects.
+- **Prompt used:**
+  > What work identifier does the catalogue assign it?
+- **Context:** The [second panel](docs/benchmarks/0.4/field.json) and two reworded panels exercised questions with plural subjects and possessive author names.
+- **Failing check:** A geocoder received a painting description. Two book prompts stopped for clarification. Another queried an author with an extra possessive suffix.
+- **Next time, try:** Preserve plural list requests while recognizing a single requested ID. Keep apostrophes within surnames. The [four live follow-ups](docs/benchmarks/0.4/README.md#what-changed-after-the-last-full-runs) passed separately from the full runs.

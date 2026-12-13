@@ -1,0 +1,94 @@
+{
+  "version": "0.4.0",
+  "baseline": false,
+  "assessment": "bound-rows-v2",
+  "passed": false,
+  "completed_at": "2026-12-13T00:58:48.777787+00:00",
+  "suite_sha256": "a9d40f53c844a1c5280761392d10dc2e2d430b2da17e0017dbde45ff0a1bd586",
+  "encoding": "o200k_base",
+  "first": {
+    "total": 1,
+    "passed": 1,
+    "publisher_attempts": 1,
+    "cache_hits": 0,
+    "bad_citations": 0,
+    "bytes": 4316,
+    "tokens": 1179,
+    "median_ms": 950.71,
+    "p95_ms": 950.71
+  },
+  "successful": {
+    "total": 1,
+    "passed": 1,
+    "publisher_attempts": 1,
+    "cache_hits": 0,
+    "bad_citations": 0,
+    "bytes": 4316,
+    "tokens": 1179,
+    "median_ms": 950.71,
+    "p95_ms": 950.71
+  },
+  "warm": {
+    "total": 1,
+    "passed": 1,
+    "publisher_attempts": 0,
+    "cache_hits": 1,
+    "bad_citations": 0,
+    "bytes": 4313,
+    "tokens": 1179,
+    "median_ms": 25.0,
+    "p95_ms": 25.0
+  },
+  "controls": {
+    "total": 0,
+    "passed": 0,
+    "publisher_attempts": 0,
+    "cache_hits": 0,
+    "bad_citations": 0,
+    "bytes": 0,
+    "tokens": null,
+    "median_ms": null,
+    "p95_ms": null
+  },
+  "by_domain": {
+    "culture": 1
+  },
+  "results": [
+    {
+      "id": "culture-09",
+      "domain": "culture",
+      "status": "complete",
+      "elapsed_ms": 950.71,
+      "hosts": [
+        "openlibrary.org"
+      ],
+      "response_bytes": 4316,
+      "response_tokens": 1179,
+      "source_hits": 0,
+      "evidence_hash": "e2e861509a1ddfae66988990523d31230cfe308dc901f500b21064861180a04f",
+      "answer_ids": [
+        "openlibrary:OL1884862W"
+      ],
+      "errors": [],
+      "issues": []
+    }
+  ],
+  "warm_results": [
+    {
+      "id": "culture-09",
+      "domain": "culture",
+      "status": "complete",
+      "elapsed_ms": 25.0,
+      "hosts": [],
+      "response_bytes": 4313,
+      "response_tokens": 1179,
+      "source_hits": 1,
+      "evidence_hash": "e2e861509a1ddfae66988990523d31230cfe308dc901f500b21064861180a04f",
+      "answer_ids": [
+        "openlibrary:OL1884862W"
+      ],
+      "errors": [],
+      "issues": []
+    }
+  ]
+}

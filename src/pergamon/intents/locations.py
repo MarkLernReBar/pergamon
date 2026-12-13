@@ -290,9 +290,12 @@ _PREDICATE = (
     r"sit|sits|sitting|stand|stands|standing|lie|lies|lying|run|runs|running|"
     r"operate|operates|operated|operating|exist|exists|existing|offer|offers|"
     r"offering|provide|provides|serve|serves|serving|available|located|situated|"
-    r"found|belong|belongs)"
+    r"found|belong|belongs|use|uses|used|using|list|lists|listed|listing)"
 )
 _TAIL_PREPOSITION = frozenset("at on in for of to near around please".split())
+_DANGLING_PREPOSITION = re.compile(
+    r"(?i)\s+(?:" + "|".join(sorted(_TAIL_PREPOSITION)) + r")$"
+)
 _NAME_STOP = frozenset(
     "there it its this that these those the a an any some my our one".split()
 )
@@ -309,6 +312,20 @@ _SYSTEM_NAME = re.compile(
     r"\b(?:[Tt]he\s+)?([A-Z][\w&.'’-]*(?:[- ][A-Z0-9][\w&.'’-]*){0,2})\s+"
     r"(?i:(?:(?:bike|bicycle|cycle)[\s-]*(?:share|sharing|hire|rental)\s+)?"
     r"(?:system|network|scheme|operator)s?)\b"
+)
+_BIKE_BRAND = re.compile(
+    r"(?<![A-Za-z])([A-Z][\w&.'’]*(?:[- ][A-Z0-9][\w&.'’]*){0,2})(?![A-Za-z])"
+)
+_BIKE_SYSTEM_WORD = re.compile(r"(?i)(?:bike|bicycle|cycle)")
+# Domain vocabulary alone is not a brand; a brand carries a name of its own.
+_BIKE_GENERIC_WORD = frozenset(
+    "the a an bike bikes bicycle bicycles cycle cycles share sharing hire rental "
+    "system systems network networks scheme schemes operator operators".split()
+)
+# A named bike-share brand is a network subject when the question asks what it covers.
+_BIKE_COVER = re.compile(
+    r"(?i)\b(?:list|lists|listed|serve[sd]?|serving|cover(?:s|ed|ing)?|operate[sd]?|"
+    r"operating|run|runs|running|provide[sd]?|providing)\b"
 )
 _NOT_A_NAME = frozenset(
     "which what whose where when how is are was were there this that these those "
@@ -333,6 +350,7 @@ _REVERSE_ASK = re.compile(
     r"borough|municipality|county|province|state|region)\b"
 )
 _POSTAL = re.compile(r"\b(?:zip|zip\s*code|postal\s*code|post\s*code|postcode)\b", re.I)
+_POSTAL_NOUN = re.compile(r"(?i)\b(?:zip|postal|post)\s*codes?\b|\bpostcode\b")
 _POSTAL_CUE = re.compile(
     r"(?i)\b(?:postal|zip|post)\s+(?:record|records|data|database|directory|lookup|file)\b"
 )
@@ -887,15 +905,40 @@ def _subject(text: str, edge: str) -> str | None:
         if after:
             value = _trim(after, edge)
     value = re.sub(r"(?i)['’]s$", "", value).strip(" ,;:-")
+    if _cluttered(value):
+        head = _after_predicate(value)
+        # A trailing predicate is not part of the name, and a bare administrative
+        # word before it is still not a place to search.
+        if head and head.casefold() != value.casefold() and not _admin_only(head):
+            value = head
     if not value or _cluttered(value):
         return None
     return value
 
 
+def _network_name(value: str) -> str | None:
+    """Capitalizing the question or category does not make it an operator name."""
+    name = value.strip(" ,;:-")
+    head, _, rest = name.partition(" ")
+    if head.casefold() in _NOT_A_NAME:
+        name = rest
+    if set(re.split(r"[\s-]+", name.casefold())) - _BIKE_GENERIC_WORD - _NOT_A_NAME:
+        return name or None
+    return None
+
+
+def _bike_brand(text: str) -> str | None:
+    """Identify a bike-share brand even when the network noun is omitted."""
+    for match in _BIKE_BRAND.finditer(text):
+        name = _network_name(match.group(1))
+        if name and _BIKE_SYSTEM_WORD.search(name):
+            return name
+    return None
+
+
 def _named_system(text: str) -> str | None:
     for match in _SYSTEM_NAME.finditer(text):
-        name = match.group(1).strip(" ,;:-")
-        if name.casefold() not in _NOT_A_NAME:
+        if name := _network_name(match.group(1)):
             return name
     return None
 
@@ -1283,6 +1326,14 @@ def _postal_route(question: str, *, kind: Literal["lookup", "weather"] = "lookup
 
 def _city_postal(question: str) -> Route | None:
     text = _norm(question).strip().rstrip("?")
+    # A directive after the postal noun ("ZIP codes: list the first five") is an
+    # instruction for the answer, not part of the place the question names.
+    locator = re.split(
+        r"\s*[:;]\s*|\s*,\s*(?=(?:list|show|give|return|name|including|with)\b)",
+        text,
+        maxsplit=1,
+    )[0]
+    locator = locator if _POSTAL_NOUN.search(locator) else text
     match = re.match(
         r"(?is)^(?:(?:give|show|list|find|return)\s+(?:me\s+)?)?"
         r"(?:what(?:'s| is| are)\s+(?:the\s+)?)?(?:the\s+)?(?:first|top|next\s+)?\s*"
@@ -1291,11 +1342,11 @@ def _city_postal(question: str) -> Route | None:
         r"(?:for|in|of|(?:that|which)\s+(?:serve[sd]?|serving|cover(?:s|ed|ing)?|"
         r"include[sd]?|including)|serving|covering|including|used\s+by|assigned\s+to|"
         r"belong(?:s)?\s+to)\s+(.+)$",
-        text,
+        locator,
     ) or re.match(
         r"(?is)^(?:what(?:'s| is)\s+)?(?:\d{1,3}\s+)?(.+?)(?:'s)?\s+"
         r"(?:(?:zip|postal|post)\s*codes?|postcode|zip)$",
-        text,
+        locator,
     )
     if not match:
         return None
@@ -1359,12 +1410,16 @@ def _no_comma_qualifier(value: str) -> str | None:
     if "," in value or len(value.split()) < 2:
         return None
     low = value.casefold()
-    for alias in sorted(_COUNTRY_ALIAS, key=len, reverse=True):
-        if low.endswith(" " + alias) and len(value) > len(alias) + 1:
-            return f"{value[: -len(alias)].rstrip()}, {value[-len(alias) :]}"
-    for name in _STATE_NAMES:
-        if low.endswith(" " + name) and len(value) > len(name) + 1:
-            return f"{value[: -len(name)].rstrip()}, {value[-len(name) :]}"
+    qualifiers = sorted(
+        (alias for alias in _COUNTRY_ALIAS if low.endswith(" " + alias)), key=len, reverse=True
+    )
+    qualifiers += [name for name in _STATE_NAMES if low.endswith(" " + name)]
+    for qualifier in qualifiers:
+        if len(value) <= len(qualifier) + 1:
+            continue
+        # The preposition that introduced the qualifier is not part of the name.
+        head = _DANGLING_PREPOSITION.sub("", value[: -len(qualifier)].rstrip()).strip()
+        return f"{head}, {value[-len(qualifier) :]}" if head else value[-len(qualifier) :]
     return None
 
 
@@ -1999,9 +2054,15 @@ def _rail(question: str) -> Route | None:
 
 
 def _bikes(question: str) -> Route | None:
-    if not re.search(
-        r"(?i)\b(?:bike|bicycle|cycle)[\s-]*(?:share|sharing|hire|rental)\b", question
-    ) and not re.search(r"(?i)\b(?:bike-share|bikeshare|citybike|bicing|velib|vélib)\b", question):
+    clause = _clause(question)
+    brand = _bike_brand(clause)
+    if (
+        not re.search(
+            r"(?i)\b(?:bike|bicycle|cycle)[\s-]*(?:share|sharing|hire|rental)\b", question
+        )
+        and not re.search(r"(?i)\b(?:bike-share|bikeshare|citybike|bicing|velib|vélib)\b", question)
+        and not (brand and _BIKE_COVER.search(question))
+    ):
         return None
     if re.search(r"(?i)\bboston\b", question):
         return None
@@ -2015,7 +2076,7 @@ def _bikes(question: str) -> Route | None:
     country = countries[0] if countries else None
     query: str
     target: str | None
-    system = _named_system(_clause(question))
+    system = _named_system(clause) or brand
     if system:
         query, target = system, system
     else:

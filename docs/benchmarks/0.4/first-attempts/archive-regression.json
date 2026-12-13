@@ -1,0 +1,4036 @@
+{
+  "version": "0.4.0",
+  "baseline": false,
+  "assessment": "bound-rows-v2",
+  "passed": true,
+  "completed_at": "2026-12-13T00:20:24.210936+00:00",
+  "suite_sha256": "3899395b0d786c5792bc12edd2f04e826957d3e485a6e5c9a340c6b01023c573",
+  "encoding": "o200k_base",
+  "first": {
+    "total": 100,
+    "passed": 95,
+    "publisher_attempts": 145,
+    "cache_hits": 1,
+    "bad_citations": 0,
+    "bytes": 704683,
+    "tokens": 203623,
+    "median_ms": 301.1,
+    "p95_ms": 1044.41
+  },
+  "successful": {
+    "total": 95,
+    "passed": 95,
+    "publisher_attempts": 137,
+    "cache_hits": 1,
+    "bad_citations": 0,
+    "bytes": 680261,
+    "tokens": 196333,
+    "median_ms": 302.2,
+    "p95_ms": 1044.41
+  },
+  "warm": {
+    "total": 95,
+    "passed": 95,
+    "publisher_attempts": 0,
+    "cache_hits": 135,
+    "bad_citations": 0,
+    "bytes": 679876,
+    "tokens": 196330,
+    "median_ms": 7.48,
+    "p95_ms": 33.87
+  },
+  "controls": {
+    "total": 40,
+    "passed": 40,
+    "publisher_attempts": 0,
+    "cache_hits": 0,
+    "bad_citations": 0,
+    "bytes": 21308,
+    "tokens": 4537,
+    "median_ms": 7.45,
+    "p95_ms": 20.28
+  },
+  "by_domain": {
+    "scholarship": 10,
+    "culture": 9,
+    "companies": 10,
+    "nonprofits": 10,
+    "places": 8,
+    "transport": 10,
+    "packages": 10,
+    "media": 10,
+    "banking": 9,
+    "economics": 9
+  },
+  "results": [
+    {
+      "id": "scholarship-01",
+      "domain": "scholarship",
+      "status": "complete",
+      "elapsed_ms": 810.87,
+      "hosts": [
+        "api.openalex.org",
+        "api.crossref.org"
+      ],
+      "response_bytes": 8153,
+      "response_tokens": 2649,
+      "source_hits": 0,
+      "evidence_hash": "eab6cee36b611eec9f14571476330877096a7731cf4b32639ab4765306b48880",
+      "answer_ids": [
+        "crossref:10.1002/j.1538-7305.1948.tb01338.x"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "scholarship-02",
+      "domain": "scholarship",
+      "status": "complete",
+      "elapsed_ms": 366.21,
+      "hosts": [
+        "eutils.ncbi.nlm.nih.gov",
+        "eutils.ncbi.nlm.nih.gov"
+      ],
+      "response_bytes": 8988,
+      "response_tokens": 2737,
+      "source_hits": 0,
+      "evidence_hash": "a7bef5e3ed457f79362da30d8093e820318acc9bc15450b83fcd4dba2b603322",
+      "answer_ids": [
+        "pubmed:16588946"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "scholarship-03",
+      "domain": "scholarship",
+      "status": "complete",
+      "elapsed_ms": 505.33,
+      "hosts": [
+        "api.datacite.org"
+      ],
+      "response_bytes": 4355,
+      "response_tokens": 1373,
+      "source_hits": 0,
+      "evidence_hash": "a7a2077af394c51dacd2e11d531e6f6e2003aedd527a8be320ea6d18eb3a9e31",
+      "answer_ids": [
+        "datacite:10.48550/arxiv.1706.03762"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "scholarship-04",
+      "domain": "scholarship",
+      "status": "complete",
+      "elapsed_ms": 270.62,
+      "hosts": [
+        "api.crossref.org"
+      ],
+      "response_bytes": 5097,
+      "response_tokens": 1673,
+      "source_hits": 0,
+      "evidence_hash": "beec813ac528f45123082c559e4fa7b8cbba7fd1346e53a8287e7c7c69d09842",
+      "answer_ids": [
+        "crossref:10.1016/j.physletb.2012.08.020"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "scholarship-05",
+      "domain": "scholarship",
+      "status": "complete",
+      "elapsed_ms": 69.6,
+      "hosts": [
+        "api.crossref.org"
+      ],
+      "response_bytes": 4764,
+      "response_tokens": 1510,
+      "source_hits": 0,
+      "evidence_hash": "70e7d3ee4557ebfba00f1399b4f47dbdac79d5a6c59e8d5f0dd7fb36e1ab4a3a",
+      "answer_ids": [
+        "crossref:10.1002/andp.19053221004"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "scholarship-06",
+      "domain": "scholarship",
+      "status": "complete",
+      "elapsed_ms": 153.31,
+      "hosts": [
+        "api.openalex.org",
+        "api.crossref.org"
+      ],
+      "response_bytes": 8183,
+      "response_tokens": 2652,
+      "source_hits": 0,
+      "evidence_hash": "7cff8c52f9e85a265faddda74236cea1037d14f465c48f05a4a80c4be53a61b6",
+      "answer_ids": [
+        "crossref:10.1162/neco.1997.9.8.1735"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "scholarship-07",
+      "domain": "scholarship",
+      "status": "complete",
+      "elapsed_ms": 258.66,
+      "hosts": [
+        "api.crossref.org"
+      ],
+      "response_bytes": 18863,
+      "response_tokens": 5842,
+      "source_hits": 0,
+      "evidence_hash": "e22d02d673da4fff5897ff24c1a916c210cad40cba77c7a2fcd675fa5a255a2e",
+      "answer_ids": [
+        "crossref:10.1086/225469"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "scholarship-08",
+      "domain": "scholarship",
+      "status": "complete",
+      "elapsed_ms": 7614.29,
+      "hosts": [
+        "eutils.ncbi.nlm.nih.gov",
+        "eutils.ncbi.nlm.nih.gov",
+        "www.ebi.ac.uk"
+      ],
+      "response_bytes": 8680,
+      "response_tokens": 2544,
+      "source_hits": 0,
+      "evidence_hash": "14d5908ce03a2236b4394800f5180873c8113e22200b93b5e9ea4f8a0372e334",
+      "answer_ids": [
+        "pubmed:843571"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "scholarship-09",
+      "domain": "scholarship",
+      "status": "complete",
+      "elapsed_ms": 976.23,
+      "hosts": [
+        "api.crossref.org"
+      ],
+      "response_bytes": 18624,
+      "response_tokens": 5962,
+      "source_hits": 0,
+      "evidence_hash": "685b6f377ce0b00c1c71d7ae0c02fe69ea4d2e4c36d3bcc7b020f28adff5cb7d",
+      "answer_ids": [
+        "crossref:10.2307/1914185"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "scholarship-10",
+      "domain": "scholarship",
+      "status": "complete",
+      "elapsed_ms": 32.86,
+      "hosts": [
+        "api.crossref.org"
+      ],
+      "response_bytes": 4703,
+      "response_tokens": 1525,
+      "source_hits": 0,
+      "evidence_hash": "f7e406482d4d6dbf21d88eaf5a1eea7bb48298791876c8fe8a821039c3ff48ba",
+      "answer_ids": [
+        "crossref:10.1093/mind/lix.236.433"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "culture-01",
+      "domain": "culture",
+      "status": "complete",
+      "elapsed_ms": 1128.33,
+      "hosts": [
+        "api.artic.edu",
+        "en.wikipedia.org",
+        "api.artic.edu"
+      ],
+      "response_bytes": 39642,
+      "response_tokens": 10135,
+      "source_hits": 0,
+      "evidence_hash": "b5e28c2955155f97bf8e251895dad3d31907cc7931436b93bdcadc9fbe8af143",
+      "answer_ids": [
+        "artic:6565"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "culture-02",
+      "domain": "culture",
+      "status": "complete",
+      "elapsed_ms": 170.43,
+      "hosts": [
+        "openaccess-api.clevelandart.org"
+      ],
+      "response_bytes": 4708,
+      "response_tokens": 1332,
+      "source_hits": 0,
+      "evidence_hash": "e4a22217d41666b1f473512b7bd56385ab4faf05d51de0f04302d3f98a6782be",
+      "answer_ids": [
+        "clevelandart:1947.209"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "culture-03",
+      "domain": "culture",
+      "status": "complete",
+      "elapsed_ms": 493.05,
+      "hosts": [
+        "openlibrary.org"
+      ],
+      "response_bytes": 5177,
+      "response_tokens": 1411,
+      "source_hits": 0,
+      "evidence_hash": "0174ab7c2e884d42674014b827113daa6b90a10b7fabc24125c8fa12712cee6d",
+      "answer_ids": [
+        "openlibrary:OL274505W"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "culture-04",
+      "domain": "culture",
+      "status": "failed",
+      "elapsed_ms": 2737.81,
+      "hosts": [
+        "archive.org"
+      ],
+      "response_bytes": 1171,
+      "response_tokens": 263,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [
+        "not_found"
+      ],
+      "issues": [
+        "status:failed",
+        "wrong-answer:0"
+      ]
+    },
+    {
+      "id": "culture-05",
+      "domain": "culture",
+      "status": "complete",
+      "elapsed_ms": 172.25,
+      "hosts": [
+        "api.artic.edu"
+      ],
+      "response_bytes": 16236,
+      "response_tokens": 4276,
+      "source_hits": 0,
+      "evidence_hash": "20011dc84ed7dbcd523595d63fd4ad0dc36ca74d813d7c4ed1fa0a1808f1451a",
+      "answer_ids": [
+        "artic:111628"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "culture-06",
+      "domain": "culture",
+      "status": "complete",
+      "elapsed_ms": 64.32,
+      "hosts": [
+        "openaccess-api.clevelandart.org"
+      ],
+      "response_bytes": 3858,
+      "response_tokens": 1119,
+      "source_hits": 0,
+      "evidence_hash": "055dcc3d9819e33464e5bf42c5e841a0d2d3035e381d03631e40afa3e3d6c602",
+      "answer_ids": [
+        "clevelandart:1958.39"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "culture-07",
+      "domain": "culture",
+      "status": "complete",
+      "elapsed_ms": 118.99,
+      "hosts": [
+        "openlibrary.org"
+      ],
+      "response_bytes": 3267,
+      "response_tokens": 898,
+      "source_hits": 0,
+      "evidence_hash": "7d20416ef6e482a204e7e7c2bd3545c9f0d3866a93de4c8b2bf92919be57d71b",
+      "answer_ids": [
+        "openlibrary:OL35623W"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "culture-08",
+      "domain": "culture",
+      "status": "complete",
+      "elapsed_ms": 353.06,
+      "hosts": [
+        "archive.org"
+      ],
+      "response_bytes": 3704,
+      "response_tokens": 968,
+      "source_hits": 0,
+      "evidence_hash": "940bc50b711ddc62621c03cb060a89e92bd9a3f4c23c068951a55729ea0ce0a3",
+      "answer_ids": [
+        "internetarchive:DuckandC1951"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "culture-09",
+      "domain": "culture",
+      "status": "complete",
+      "elapsed_ms": 208.96,
+      "hosts": [
+        "openlibrary.org"
+      ],
+      "response_bytes": 4308,
+      "response_tokens": 1168,
+      "source_hits": 0,
+      "evidence_hash": "e2e861509a1ddfae66988990523d31230cfe308dc901f500b21064861180a04f",
+      "answer_ids": [
+        "openlibrary:OL1884862W"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "culture-10",
+      "domain": "culture",
+      "status": "complete",
+      "elapsed_ms": 176.6,
+      "hosts": [
+        "api.artic.edu"
+      ],
+      "response_bytes": 17762,
+      "response_tokens": 4751,
+      "source_hits": 0,
+      "evidence_hash": "be9ee34dd63aadd6a9530586e45bd25594d044adbae0d69650df79a6551da95d",
+      "answer_ids": [
+        "artic:27992"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "companies-01",
+      "domain": "companies",
+      "status": "complete",
+      "elapsed_ms": 910.36,
+      "hosts": [
+        "api.gleif.org"
+      ],
+      "response_bytes": 3649,
+      "response_tokens": 1209,
+      "source_hits": 0,
+      "evidence_hash": "816b5cb14ca4150ed0c88f229a2f2d25110dfdecf182a0714af1ce84b00872b3",
+      "answer_ids": [
+        "gleif:W38RGI023J3WT1HWRP32"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "companies-02",
+      "domain": "companies",
+      "status": "complete",
+      "elapsed_ms": 390.19,
+      "hosts": [
+        "api.gleif.org",
+        "api.gleif.org"
+      ],
+      "response_bytes": 5718,
+      "response_tokens": 1806,
+      "source_hits": 0,
+      "evidence_hash": "20cef97ab4a2c5becb1ef72d92eb4e0880d9bc1bee1e265b52f48f213e2f64bf",
+      "answer_ids": [
+        "gleif:529900PM64WH8AF1E917"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "companies-03",
+      "domain": "companies",
+      "status": "complete",
+      "elapsed_ms": 410.03,
+      "hosts": [
+        "api.gleif.org",
+        "api.gleif.org"
+      ],
+      "response_bytes": 6750,
+      "response_tokens": 2185,
+      "source_hits": 0,
+      "evidence_hash": "3b50feebad2138d722900fb542542be957b67ae90a5eeaf9309a0436371d4fe9",
+      "answer_ids": [
+        "gleif:549300DAQ1CVT6CXN342"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "companies-04",
+      "domain": "companies",
+      "status": "complete",
+      "elapsed_ms": 447.1,
+      "hosts": [
+        "brasilapi.com.br"
+      ],
+      "response_bytes": 3754,
+      "response_tokens": 1102,
+      "source_hits": 0,
+      "evidence_hash": "d16c7eb35f31bd42911335984b671590bf721c4341ea8aec3974d46afa7d61db",
+      "answer_ids": [
+        "brasilapi:00000000000191"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "companies-05",
+      "domain": "companies",
+      "status": "complete",
+      "elapsed_ms": 80.29,
+      "hosts": [
+        "brasilapi.com.br"
+      ],
+      "response_bytes": 3647,
+      "response_tokens": 1045,
+      "source_hits": 0,
+      "evidence_hash": "6f69a983d9273ec5af6922ca2a65fd1d6a25580d5d97460d28766cd08cd3e426",
+      "answer_ids": [
+        "brasilapi:33000167000101"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "companies-06",
+      "domain": "companies",
+      "status": "complete",
+      "elapsed_ms": 89.05,
+      "hosts": [
+        "brasilapi.com.br"
+      ],
+      "response_bytes": 3599,
+      "response_tokens": 1053,
+      "source_hits": 0,
+      "evidence_hash": "785a2da7bedb78d884228d93045358a91aae76303d5d06811a49d66b34eeade2",
+      "answer_ids": [
+        "brasilapi:33592510000154"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "companies-07",
+      "domain": "companies",
+      "status": "complete",
+      "elapsed_ms": 512.9,
+      "hosts": [
+        "recherche-entreprises.api.gouv.fr"
+      ],
+      "response_bytes": 3874,
+      "response_tokens": 1108,
+      "source_hits": 0,
+      "evidence_hash": "b942488f8b26ac6d6c5c2bb8fc6b07e867093f9b083e518b6c199714d6aabe3c",
+      "answer_ids": [
+        "fr-recherche-entreprises:552032534"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "companies-08",
+      "domain": "companies",
+      "status": "complete",
+      "elapsed_ms": 333.93,
+      "hosts": [
+        "recherche-entreprises.api.gouv.fr",
+        "recherche-entreprises.api.gouv.fr"
+      ],
+      "response_bytes": 11485,
+      "response_tokens": 3335,
+      "source_hits": 0,
+      "evidence_hash": "95b4d6d3b1153e5a68806848d25252ea3158fb0da39a88506d184bbf12beddcc",
+      "answer_ids": [
+        "fr-recherche-entreprises:662042449"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "companies-09",
+      "domain": "companies",
+      "status": "complete",
+      "elapsed_ms": 784.72,
+      "hosts": [
+        "data.brreg.no",
+        "data.brreg.no"
+      ],
+      "response_bytes": 11760,
+      "response_tokens": 3246,
+      "source_hits": 0,
+      "evidence_hash": "a0f29d25200ae4c41d20d1e3f8d00530da271b0d3d46e0b4f757c9b5fe9f443a",
+      "answer_ids": [
+        "brreg-enhetsregisteret:923609016"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "companies-10",
+      "domain": "companies",
+      "status": "complete",
+      "elapsed_ms": 146.5,
+      "hosts": [
+        "data.brreg.no"
+      ],
+      "response_bytes": 4205,
+      "response_tokens": 1145,
+      "source_hits": 0,
+      "evidence_hash": "49e9f06d445732cb6428e29f11a8d42d3e77ffc9c61b4d745c470a6ab5ff9adb",
+      "answer_ids": [
+        "brreg-enhetsregisteret:937884117"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "nonprofits-01",
+      "domain": "nonprofits",
+      "status": "complete",
+      "elapsed_ms": 267.44,
+      "hosts": [
+        "projects.propublica.org"
+      ],
+      "response_bytes": 3400,
+      "response_tokens": 961,
+      "source_hits": 0,
+      "evidence_hash": "549897849dec8d77ae8abe096027107c19869465b1655ccc1dccda7826c3be55",
+      "answer_ids": [
+        "propublica-nonprofits:131684331"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "nonprofits-02",
+      "domain": "nonprofits",
+      "status": "complete",
+      "elapsed_ms": 770.28,
+      "hosts": [
+        "www.wikidata.org",
+        "www.wikidata.org",
+        "www.wikidata.org",
+        "www.wikidata.org",
+        "projects.propublica.org"
+      ],
+      "response_bytes": 9401,
+      "response_tokens": 2524,
+      "source_hits": 0,
+      "evidence_hash": "127cf71b6bbbe5329b7efec3d7bae91d54ae17e8bb18ea77bc6e14bbecdcfdf2",
+      "answer_ids": [
+        "propublica-nonprofits:200049703"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "nonprofits-03",
+      "domain": "nonprofits",
+      "status": "complete",
+      "elapsed_ms": 39.0,
+      "hosts": [
+        "projects.propublica.org"
+      ],
+      "response_bytes": 3505,
+      "response_tokens": 983,
+      "source_hits": 0,
+      "evidence_hash": "d4ff04728d94d8a18825190fee250372e5885790c40dec287ad202a632641c11",
+      "answer_ids": [
+        "propublica-nonprofits:530196605"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "nonprofits-04",
+      "domain": "nonprofits",
+      "status": "complete",
+      "elapsed_ms": 600.6,
+      "hosts": [
+        "findthatcharity.uk"
+      ],
+      "response_bytes": 3598,
+      "response_tokens": 1030,
+      "source_hits": 0,
+      "evidence_hash": "104e5b8f52b36d54b51795c1d79c8b533536fb90187ef7fd907ba4c4c0bd3798",
+      "answer_ids": [
+        "uk-findthatcharity:GB-CHC-202918"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "nonprofits-05",
+      "domain": "nonprofits",
+      "status": "complete",
+      "elapsed_ms": 175.69,
+      "hosts": [
+        "findthatcharity.uk"
+      ],
+      "response_bytes": 3608,
+      "response_tokens": 1043,
+      "source_hits": 0,
+      "evidence_hash": "71d7f502118f1b5cc99032a24a73e31e7a7e463eeea4a982b2c94b0b3b57ae85",
+      "answer_ids": [
+        "uk-findthatcharity:GB-CHC-216401"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "nonprofits-06",
+      "domain": "nonprofits",
+      "status": "complete",
+      "elapsed_ms": 151.81,
+      "hosts": [
+        "findthatcharity.uk"
+      ],
+      "response_bytes": 3646,
+      "response_tokens": 1064,
+      "source_hits": 0,
+      "evidence_hash": "3dffcd590ddde9162c59354f0df71fe709eebb6a9e9120a264729d9f0302594d",
+      "answer_ids": [
+        "uk-findthatcharity:GB-CHC-1089464"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "nonprofits-07",
+      "domain": "nonprofits",
+      "status": "complete",
+      "elapsed_ms": 682.95,
+      "hosts": [
+        "api.ror.org",
+        "api.ror.org"
+      ],
+      "response_bytes": 8367,
+      "response_tokens": 2274,
+      "source_hits": 0,
+      "evidence_hash": "9b0fd0cf5ae06703ff5146f29da97a36e0e6e8c5ac2404f7c93fe22ec9333ffe",
+      "answer_ids": [
+        "ror:042nb2s44"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "nonprofits-08",
+      "domain": "nonprofits",
+      "status": "complete",
+      "elapsed_ms": 146.14,
+      "hosts": [
+        "api.ror.org"
+      ],
+      "response_bytes": 2858,
+      "response_tokens": 822,
+      "source_hits": 0,
+      "evidence_hash": "b66721d9234ffa7772274406d72a30fe18fdc0370e55f0820db3f4e8750867bc",
+      "answer_ids": [
+        "ror:052gg0110"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "nonprofits-09",
+      "domain": "nonprofits",
+      "status": "complete",
+      "elapsed_ms": 375.74,
+      "hosts": [
+        "api.ror.org",
+        "api.ror.org"
+      ],
+      "response_bytes": 8102,
+      "response_tokens": 2270,
+      "source_hits": 0,
+      "evidence_hash": "c4a3ba3b3d41c36cc312b4478412c6d156925768f9f96886157dd180667dde90",
+      "answer_ids": [
+        "ror:056d84691"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "nonprofits-10",
+      "domain": "nonprofits",
+      "status": "complete",
+      "elapsed_ms": 302.2,
+      "hosts": [
+        "api.ror.org",
+        "api.ror.org"
+      ],
+      "response_bytes": 8140,
+      "response_tokens": 2319,
+      "source_hits": 0,
+      "evidence_hash": "a1b6f37775f3b9d69554c583b2e5b174c3415beb7a0cbce48cf82b37de5be22d",
+      "answer_ids": [
+        "ror:01hhn8329"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "places-01",
+      "domain": "places",
+      "status": "complete",
+      "elapsed_ms": 159.01,
+      "hosts": [
+        "api.zippopotam.us"
+      ],
+      "response_bytes": 3703,
+      "response_tokens": 1111,
+      "source_hits": 0,
+      "evidence_hash": "02dfa65b83c427285fcb4ab7886200169992fc1b5880a0bda1060ef6564b69d9",
+      "answer_ids": [
+        "zippopotam:US:90210"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "places-02",
+      "domain": "places",
+      "status": "complete",
+      "elapsed_ms": 37.34,
+      "hosts": [
+        "api.zippopotam.us"
+      ],
+      "response_bytes": 13192,
+      "response_tokens": 3994,
+      "source_hits": 0,
+      "evidence_hash": "3f9c5e39faf76daf0292af5bb6a96509a7ad5a0de15dcc696864e35dbcc37ca2",
+      "answer_ids": [
+        "zippopotam:US:02138",
+        "zippopotam:US:02139",
+        "zippopotam:US:02140",
+        "zippopotam:US:02141",
+        "zippopotam:US:02142"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "places-03",
+      "domain": "places",
+      "status": "complete",
+      "elapsed_ms": 117.83,
+      "hosts": [
+        "api.zippopotam.us"
+      ],
+      "response_bytes": 3599,
+      "response_tokens": 1095,
+      "source_hits": 0,
+      "evidence_hash": "7e4d8f16807eb45c5f42a0f24ca225124eaf2bf61dc229b3e9fad813e4bbf35e",
+      "answer_ids": [
+        "zippopotam:CH:8001"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "places-04",
+      "domain": "places",
+      "status": "complete",
+      "elapsed_ms": 229.08,
+      "hosts": [
+        "api.zippopotam.us",
+        "api.open-meteo.com"
+      ],
+      "response_bytes": 6108,
+      "response_tokens": 1949,
+      "source_hits": 0,
+      "evidence_hash": "f13370b27b49a98a9c34bc1da543864a0dc272be5b7bafe7f88d5efd042c4d8c",
+      "answer_ids": [
+        "zippopotam:US:15213",
+        "openmeteo:40.44001:-79.970955:2026-12-12T19:15"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "places-05",
+      "domain": "places",
+      "status": "complete",
+      "elapsed_ms": 89.43,
+      "hosts": [
+        "api.zippopotam.us",
+        "api.open-meteo.com"
+      ],
+      "response_bytes": 6167,
+      "response_tokens": 1951,
+      "source_hits": 0,
+      "evidence_hash": "54f11f8bcdece291f97b38f108f32b0e600e7d7498f8c2abcb0b39b0137250bc",
+      "answer_ids": [
+        "zippopotam:US:98101",
+        "openmeteo:47.621212:-122.33495:2026-12-12T16:15"
+      ],
+      "errors": [],
+      "issues": [
+        "wrong-answer:1"
+      ]
+    },
+    {
+      "id": "places-06",
+      "domain": "places",
+      "status": "complete",
+      "elapsed_ms": 1044.41,
+      "hosts": [
+        "geocoding-api.open-meteo.com",
+        "photon.komoot.io"
+      ],
+      "response_bytes": 11262,
+      "response_tokens": 3244,
+      "source_hits": 0,
+      "evidence_hash": "b13228b67cf3e1d14f1454e778a852edcb011270d2ce457a9733e5ac5ee235fb",
+      "answer_ids": [
+        "openmeteo:2907911"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "places-07",
+      "domain": "places",
+      "status": "complete",
+      "elapsed_ms": 209.66,
+      "hosts": [
+        "geocoding-api.open-meteo.com",
+        "photon.komoot.io"
+      ],
+      "response_bytes": 9100,
+      "response_tokens": 2648,
+      "source_hits": 0,
+      "evidence_hash": "7e30b729755a904f82552270d58681e528ce86e5162c93cd7a0a42d5d103fbbc",
+      "answer_ids": [
+        "openmeteo:1857910"
+      ],
+      "errors": [],
+      "issues": [
+        "wrong-answer:0"
+      ]
+    },
+    {
+      "id": "places-08",
+      "domain": "places",
+      "status": "complete",
+      "elapsed_ms": 145.8,
+      "hosts": [
+        "photon.komoot.io"
+      ],
+      "response_bytes": 4428,
+      "response_tokens": 1312,
+      "source_hits": 0,
+      "evidence_hash": "14f77347ae77c775ef46c5314871399f0c1efe88505211c09747c0bec719cd46",
+      "answer_ids": [
+        "photon:osm/node/13665571861"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "places-09",
+      "domain": "places",
+      "status": "complete",
+      "elapsed_ms": 125.36,
+      "hosts": [
+        "photon.komoot.io"
+      ],
+      "response_bytes": 6121,
+      "response_tokens": 1727,
+      "source_hits": 0,
+      "evidence_hash": "51fe122db53c9ca57aac3f58eb8de5efe1531fe8756b64d4358097bd74fb548c",
+      "answer_ids": [
+        "photon:osm/way/112264998"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "places-10",
+      "domain": "places",
+      "status": "complete",
+      "elapsed_ms": 211.62,
+      "hosts": [
+        "geocoding-api.open-meteo.com",
+        "photon.komoot.io"
+      ],
+      "response_bytes": 8772,
+      "response_tokens": 2563,
+      "source_hits": 0,
+      "evidence_hash": "2b6b021d7ec7b29611532a52572a24ca3ae6d56cae206e5fdfed2afcd022ee9d",
+      "answer_ids": [
+        "openmeteo:3413829"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "transport-01",
+      "domain": "transport",
+      "status": "complete",
+      "elapsed_ms": 220.29,
+      "hosts": [
+        "api.nhtsa.gov"
+      ],
+      "response_bytes": 11005,
+      "response_tokens": 3440,
+      "source_hits": 0,
+      "evidence_hash": "7c80e2c9aad8c6ba1e1f63a4e28cabbf5f54d648849a021c98cabce3e949d4c4",
+      "answer_ids": [
+        "nhtsa:recall:20V682000:FUEL SYSTEM, GASOLINE:DELIVERY:FUEL PUMP",
+        "nhtsa:recall:19V877000:SEAT BELTS: REAR/OTHER:BUCKLE ASSEMBLY",
+        "nhtsa:recall:23V865000:AIR BAGS:SENSOR:OCCUPANT CLASSIFICATION"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "transport-02",
+      "domain": "transport",
+      "status": "complete",
+      "elapsed_ms": 277.87,
+      "hosts": [
+        "api.nhtsa.gov"
+      ],
+      "response_bytes": 14633,
+      "response_tokens": 4532,
+      "source_hits": 0,
+      "evidence_hash": "95518241772411a9af24a1c8d8e6c381a64e3870562329f6169d3e3cffbf365d",
+      "answer_ids": [
+        "nhtsa:recall:21V986000:POWER TRAIN:DRIVELINE:DRIVESHAFT",
+        "nhtsa:recall:21V090000:VISIBILITY:WINDSHIELD:CRITICAL FASTENERS",
+        "nhtsa:recall:21V805000:AIR BAGS:SENSOR:SIDE IMPACT",
+        "nhtsa:recall:21V533000:SERVICE BRAKES, HYDRAULIC",
+        "nhtsa:recall:21V653000:SEAT BELTS:FRONT:WEBBING"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "transport-03",
+      "domain": "transport",
+      "status": "complete",
+      "elapsed_ms": 214.07,
+      "hosts": [
+        "vpic.nhtsa.dot.gov"
+      ],
+      "response_bytes": 2202,
+      "response_tokens": 684,
+      "source_hits": 0,
+      "evidence_hash": "0459b5fea9a4d6511f7125f936b52a2ad030a96159cbb9da1ffb1e4b15ce7c31",
+      "answer_ids": [
+        "nhtsa:vehicle:1HGCM82633A004352"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "transport-04",
+      "domain": "transport",
+      "status": "complete",
+      "elapsed_ms": 142.65,
+      "hosts": [
+        "vpic.nhtsa.dot.gov"
+      ],
+      "response_bytes": 2174,
+      "response_tokens": 718,
+      "source_hits": 0,
+      "evidence_hash": "a3d0b0e7abce9f954f143b12f4e13ea1618f98d42d42df7fe006cd3f961452e7",
+      "answer_ids": [
+        "nhtsa:vehicle:5YJ3E1EA7JF006493"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "transport-05",
+      "domain": "transport",
+      "status": "complete",
+      "elapsed_ms": 1050.93,
+      "hosts": [
+        "transport.opendata.ch"
+      ],
+      "response_bytes": 4888,
+      "response_tokens": 1437,
+      "source_hits": 0,
+      "evidence_hash": "f1142c8ce698036420849009498a43804a9b9ea1bcd4289611c8b7c13fe41bce",
+      "answer_ids": [
+        "swiss-transport:station:8503000"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "transport-06",
+      "domain": "transport",
+      "status": "complete",
+      "elapsed_ms": 790.52,
+      "hosts": [
+        "transport.opendata.ch"
+      ],
+      "response_bytes": 4603,
+      "response_tokens": 1329,
+      "source_hits": 0,
+      "evidence_hash": "01cc76bd396b8cb0dced589e315830b134aa1dfc184c6278c604a9f35c02b4af",
+      "answer_ids": [
+        "swiss-transport:station:8507000"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "transport-07",
+      "domain": "transport",
+      "status": "complete",
+      "elapsed_ms": 788.09,
+      "hosts": [
+        "transport.opendata.ch"
+      ],
+      "response_bytes": 4345,
+      "response_tokens": 1270,
+      "source_hits": 0,
+      "evidence_hash": "a672c0aae8821264951565af7eea234621f3d606f7904378f8280192ab7f11d9",
+      "answer_ids": [
+        "swiss-transport:station:8500010"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "transport-08",
+      "domain": "transport",
+      "status": "complete",
+      "elapsed_ms": 585.31,
+      "hosts": [
+        "api.citybik.es"
+      ],
+      "response_bytes": 5209,
+      "response_tokens": 1498,
+      "source_hits": 0,
+      "evidence_hash": "44b494613baf8bec4e9d3fbd90579d6203ce3c8b4c80aee3e00ca9119f60d203",
+      "answer_ids": [
+        "citybikes:network:citi-bike-nyc"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "transport-09",
+      "domain": "transport",
+      "status": "complete",
+      "elapsed_ms": 260.08,
+      "hosts": [
+        "api.citybik.es"
+      ],
+      "response_bytes": 5189,
+      "response_tokens": 1485,
+      "source_hits": 0,
+      "evidence_hash": "44635235dc75458210336f46cba72d90f86f84962d98442d2264fd01cb7f7251",
+      "answer_ids": [
+        "citybikes:network:frelo-freiburg"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "transport-10",
+      "domain": "transport",
+      "status": "complete",
+      "elapsed_ms": 199.82,
+      "hosts": [
+        "api.citybik.es"
+      ],
+      "response_bytes": 10770,
+      "response_tokens": 3176,
+      "source_hits": 0,
+      "evidence_hash": "1a0a0c90890dc36589b852486171f2e705f28bc3b90becdd9e70eaf566566833",
+      "answer_ids": [
+        "citybikes:network:callabike-berlin",
+        "citybikes:network:callabike-darmstadt",
+        "citybikes:network:callabike-frankfurt",
+        "citybikes:network:callabike-koln",
+        "citybikes:network:callabike-munchen"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "packages-01",
+      "domain": "packages",
+      "status": "complete",
+      "elapsed_ms": 606.41,
+      "hosts": [
+        "en.wikipedia.org",
+        "pypi.org"
+      ],
+      "response_bytes": 9923,
+      "response_tokens": 2416,
+      "source_hits": 0,
+      "evidence_hash": "24eeacbdcb91429776b8419ec0874e8c6e6ce9804ec0e8dd66768849c0b44aea",
+      "answer_ids": [
+        "Flask"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "packages-02",
+      "domain": "packages",
+      "status": "complete",
+      "elapsed_ms": 613.22,
+      "hosts": [
+        "en.wikipedia.org",
+        "pypi.org"
+      ],
+      "response_bytes": 10207,
+      "response_tokens": 2451,
+      "source_hits": 0,
+      "evidence_hash": "4c6421497420055eecc9f9832ed1db906c5b342eba24dd7c9574e1d3d68945ec",
+      "answer_ids": [
+        "numpy"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "packages-03",
+      "domain": "packages",
+      "status": "complete",
+      "elapsed_ms": 651.95,
+      "hosts": [
+        "registry.npmjs.org",
+        "registry.npmjs.org"
+      ],
+      "response_bytes": 11258,
+      "response_tokens": 2877,
+      "source_hits": 0,
+      "evidence_hash": "9c8f2cc38c94958a7599bbba3063c4f4d49d7edb118a5cd0f49706ab4f8e7d87",
+      "answer_ids": [
+        "express"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "packages-04",
+      "domain": "packages",
+      "status": "complete",
+      "elapsed_ms": 739.29,
+      "hosts": [
+        "registry.npmjs.org",
+        "registry.npmjs.org"
+      ],
+      "response_bytes": 12080,
+      "response_tokens": 3128,
+      "source_hits": 0,
+      "evidence_hash": "b61c0c4998a152675b92f5364a7e8f7b2c42231dd42bc6aa2d1a61305bb54e0a",
+      "answer_ids": [
+        "lodash"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "packages-05",
+      "domain": "packages",
+      "status": "complete",
+      "elapsed_ms": 190.79,
+      "hosts": [
+        "crates.io"
+      ],
+      "response_bytes": 7446,
+      "response_tokens": 1853,
+      "source_hits": 0,
+      "evidence_hash": "2775cb2a5cd8178cb88d4a8977ca29703fe7ca28abe997e8d2fabca05ffeedcb",
+      "answer_ids": [
+        "serde"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "packages-06",
+      "domain": "packages",
+      "status": "complete",
+      "elapsed_ms": 157.69,
+      "hosts": [
+        "crates.io"
+      ],
+      "response_bytes": 2950,
+      "response_tokens": 843,
+      "source_hits": 0,
+      "evidence_hash": "f176f9376570236461189edbd771d87436a4a62a01cf14e28adc5bb207709aa0",
+      "answer_ids": [
+        "tokio"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "packages-07",
+      "domain": "packages",
+      "status": "complete",
+      "elapsed_ms": 82.07,
+      "hosts": [
+        "rubygems.org"
+      ],
+      "response_bytes": 8340,
+      "response_tokens": 2112,
+      "source_hits": 0,
+      "evidence_hash": "03391f62e110575f0659a755b923fe86d79848e71b9935805ad5849466e61275",
+      "answer_ids": [
+        "rails"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "packages-08",
+      "domain": "packages",
+      "status": "complete",
+      "elapsed_ms": 303.23,
+      "hosts": [
+        "azuresearch-usnc.nuget.org"
+      ],
+      "response_bytes": 6501,
+      "response_tokens": 1652,
+      "source_hits": 0,
+      "evidence_hash": "d1405906824f38b534ff205b16975be457dca28ed5c55490ab71fb64986536dd",
+      "answer_ids": [
+        "Newtonsoft.Json"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "packages-09",
+      "domain": "packages",
+      "status": "complete",
+      "elapsed_ms": 173.03,
+      "hosts": [
+        "packagist.org"
+      ],
+      "response_bytes": 9019,
+      "response_tokens": 2371,
+      "source_hits": 0,
+      "evidence_hash": "52a6e1531cb004dc6623f76ec4fa2c6e16eba246240a04b2788cadecd6239466",
+      "answer_ids": [
+        "monolog/monolog"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "packages-10",
+      "domain": "packages",
+      "status": "complete",
+      "elapsed_ms": 442.87,
+      "hosts": [
+        "central.sonatype.com"
+      ],
+      "response_bytes": 4834,
+      "response_tokens": 1326,
+      "source_hits": 0,
+      "evidence_hash": "c2a9189fd405488b3eeea130e4e24f018efd6c288b655289deaa4cf44ace2377",
+      "answer_ids": [
+        "com.google.code.gson:gson"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "media-01",
+      "domain": "media",
+      "status": "complete",
+      "elapsed_ms": 892.96,
+      "hosts": [
+        "en.wikipedia.org",
+        "api.tvmaze.com"
+      ],
+      "response_bytes": 14051,
+      "response_tokens": 3459,
+      "source_hits": 0,
+      "evidence_hash": "d955deb3db7b0bce3a228e02b4f5ed67170c467fd94f1fa112a545fa8ffa1d9c",
+      "answer_ids": [
+        "tvmaze:show/318"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "media-02",
+      "domain": "media",
+      "status": "complete",
+      "elapsed_ms": 730.93,
+      "hosts": [
+        "en.wikipedia.org",
+        "api.tvmaze.com"
+      ],
+      "response_bytes": 14049,
+      "response_tokens": 3700,
+      "source_hits": 0,
+      "evidence_hash": "0105531292556b17114c64f1090618f9c03c08c16bea499b618f4019b7020c93",
+      "answer_ids": [
+        "tvmaze:show/54198"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "media-03",
+      "domain": "media",
+      "status": "complete",
+      "elapsed_ms": 530.93,
+      "hosts": [
+        "itunes.apple.com",
+        "musicbrainz.org"
+      ],
+      "response_bytes": 15098,
+      "response_tokens": 5047,
+      "source_hits": 0,
+      "evidence_hash": "8356c65fa08458036ce724c807e5455def0cc2c6ad177d5ea04eba02c8920613",
+      "answer_ids": [
+        "musicbrainz:artist/d87e52c5-bb8d-4da8-b941-9f4928627dc8"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "media-04",
+      "domain": "media",
+      "status": "complete",
+      "elapsed_ms": 2161.7,
+      "hosts": [
+        "musicbrainz.org",
+        "musicbrainz.org"
+      ],
+      "response_bytes": 8561,
+      "response_tokens": 3079,
+      "source_hits": 0,
+      "evidence_hash": "c20c96f7460b95a633aada63842ac97537e3099d282298aaa9069e9f80840458",
+      "answer_ids": [
+        "musicbrainz:artist/a74b1b7f-71a5-4011-9441-d0b5e4122711"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "media-05",
+      "domain": "media",
+      "status": "complete",
+      "elapsed_ms": 173.6,
+      "hosts": [
+        "statsapi.mlb.com"
+      ],
+      "response_bytes": 3759,
+      "response_tokens": 1067,
+      "source_hits": 0,
+      "evidence_hash": "3156b6a8e62e9328a9a6e539987a1fe0783e159cc512ba3990b29352a1659f55",
+      "answer_ids": [
+        "mlb-stats:team/110"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "media-06",
+      "domain": "media",
+      "status": "complete",
+      "elapsed_ms": 25.29,
+      "hosts": [
+        "statsapi.mlb.com"
+      ],
+      "response_bytes": 15919,
+      "response_tokens": 4188,
+      "source_hits": 1,
+      "evidence_hash": "ab830315f23312eaa04d057baa749ae47f37bef4702a5ac122ae399bc38d8d59",
+      "answer_ids": [
+        "mlb-stats:team/112"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "media-07",
+      "domain": "media",
+      "status": "complete",
+      "elapsed_ms": 218.11,
+      "hosts": [
+        "api.nhle.com"
+      ],
+      "response_bytes": 2602,
+      "response_tokens": 759,
+      "source_hits": 0,
+      "evidence_hash": "8126816133eef59a82f5d0d10213d48d5aa0d7977820d335be247a64a830b1b5",
+      "answer_ids": [
+        "nhl:team/23"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "media-08",
+      "domain": "media",
+      "status": "complete",
+      "elapsed_ms": 77.96,
+      "hosts": [
+        "api.nhle.com"
+      ],
+      "response_bytes": 2639,
+      "response_tokens": 759,
+      "source_hits": 0,
+      "evidence_hash": "d2242e5b6d85ba3855812850ebe7e6794dda00f0756e6be0f3fcd82d8805a1a1",
+      "answer_ids": [
+        "nhl:team/6"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "media-09",
+      "domain": "media",
+      "status": "complete",
+      "elapsed_ms": 581.94,
+      "hosts": [
+        "api.openligadb.de"
+      ],
+      "response_bytes": 6664,
+      "response_tokens": 2083,
+      "source_hits": 0,
+      "evidence_hash": "67e057f08a65438765e1bf1587578247e8d030d5c5bfcea4c0b8273c0566e844",
+      "answer_ids": [
+        "openliga:match/66930"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "media-10",
+      "domain": "media",
+      "status": "complete",
+      "elapsed_ms": 194.61,
+      "hosts": [
+        "api.openligadb.de"
+      ],
+      "response_bytes": 6530,
+      "response_tokens": 2050,
+      "source_hits": 0,
+      "evidence_hash": "f272f9d71c81b9bf0d9101b2fc23e199acbfd8ca92a3cb583b4d487b3b596a2a",
+      "answer_ids": [
+        "openliga:match/64166"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "banking-01",
+      "domain": "banking",
+      "status": "complete",
+      "elapsed_ms": 885.79,
+      "hosts": [
+        "api.fdic.gov",
+        "api.fdic.gov"
+      ],
+      "response_bytes": 4596,
+      "response_tokens": 1380,
+      "source_hits": 0,
+      "evidence_hash": "e0e7899d1de6a0a124bb4b7bf1cf19fe1461c2fd148bb519258cb33f837c4ad0",
+      "answer_ids": [
+        "fdic-banks:5962"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "banking-02",
+      "domain": "banking",
+      "status": "complete",
+      "elapsed_ms": 477.49,
+      "hosts": [
+        "api.fdic.gov",
+        "api.fdic.gov"
+      ],
+      "response_bytes": 4494,
+      "response_tokens": 1344,
+      "source_hits": 0,
+      "evidence_hash": "ad7edfa52300e2afe3bb38807530cf60cf8c02e30d1f31c0f1f50f2eafc4abb0",
+      "answer_ids": [
+        "fdic-banks:30788"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "banking-03",
+      "domain": "banking",
+      "status": "complete",
+      "elapsed_ms": 545.78,
+      "hosts": [
+        "api.fdic.gov",
+        "api.fdic.gov"
+      ],
+      "response_bytes": 4758,
+      "response_tokens": 1387,
+      "source_hits": 0,
+      "evidence_hash": "a7a36764e24fc3af9318643690dc6384541d92015d57016c8f3a2d6b9a4cf5f3",
+      "answer_ids": [
+        "fdic-banks:58665"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "banking-04",
+      "domain": "banking",
+      "status": "complete",
+      "elapsed_ms": 484.65,
+      "hosts": [
+        "api.fdic.gov",
+        "api.fdic.gov"
+      ],
+      "response_bytes": 4467,
+      "response_tokens": 1339,
+      "source_hits": 0,
+      "evidence_hash": "35ffcce3986f8ace4722e0f85dfd99c07adcf8e6eb8da905d64b95830a3d144f",
+      "answer_ids": [
+        "fdic-banks:35546"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "banking-05",
+      "domain": "banking",
+      "status": "complete",
+      "elapsed_ms": 1033.39,
+      "hosts": [
+        "api.fdic.gov",
+        "api.fdic.gov",
+        "api.fdic.gov"
+      ],
+      "response_bytes": 7411,
+      "response_tokens": 2318,
+      "source_hits": 0,
+      "evidence_hash": "90fc295ff824e5b6542b759fa3e0fcc08b29ec7b46dd37454800539d2dad7007",
+      "answer_ids": [
+        "fdic-banks:11063:2024-03-31:total_assets"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "banking-06",
+      "domain": "banking",
+      "status": "complete",
+      "elapsed_ms": 942.75,
+      "hosts": [
+        "api.fdic.gov",
+        "api.fdic.gov",
+        "api.fdic.gov"
+      ],
+      "response_bytes": 7226,
+      "response_tokens": 2273,
+      "source_hits": 0,
+      "evidence_hash": "0b98da13d9564492145d6f417bfba802be035c341149b988f36ec4b6650d9ad9",
+      "answer_ids": [
+        "fdic-banks:258:2024-06-30:deposits"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "banking-07",
+      "domain": "banking",
+      "status": "complete",
+      "elapsed_ms": 715.25,
+      "hosts": [
+        "api.fdic.gov",
+        "api.fdic.gov",
+        "api.fdic.gov"
+      ],
+      "response_bytes": 5752,
+      "response_tokens": 1770,
+      "source_hits": 0,
+      "evidence_hash": "ea5d10fe26516579af4c89fcd2a1d242cbd6fe69e1603051245a76b6a3340dfa",
+      "answer_ids": [
+        "fdic-banks:location:4232:2776"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "banking-08",
+      "domain": "banking",
+      "status": "complete",
+      "elapsed_ms": 959.97,
+      "hosts": [
+        "api.fdic.gov",
+        "api.fdic.gov",
+        "api.fdic.gov"
+      ],
+      "response_bytes": 6176,
+      "response_tokens": 1864,
+      "source_hits": 0,
+      "evidence_hash": "e0011615e8c5992d0754ec7c3368d266f316f62642298d00059ad9360fe324ce",
+      "answer_ids": [
+        "fdic-banks:location:34607:592149"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "banking-09",
+      "domain": "banking",
+      "status": "complete",
+      "elapsed_ms": 490.34,
+      "hosts": [
+        "api.fdic.gov",
+        "api.fdic.gov"
+      ],
+      "response_bytes": 4935,
+      "response_tokens": 1467,
+      "source_hits": 0,
+      "evidence_hash": "9bd8231a8fa06dfbeceec259ebad893a0306117b8429bf1317682f0173b1c3cc",
+      "answer_ids": [
+        "fdic-banks:3890"
+      ],
+      "errors": [],
+      "issues": [
+        "wrong-answer:0"
+      ]
+    },
+    {
+      "id": "banking-10",
+      "domain": "banking",
+      "status": "complete",
+      "elapsed_ms": 438.15,
+      "hosts": [
+        "api.fdic.gov",
+        "api.fdic.gov"
+      ],
+      "response_bytes": 8013,
+      "response_tokens": 2303,
+      "source_hits": 0,
+      "evidence_hash": "2f5b106b194fa0b0dc5afc5e4242c34a8136d69604a90ea2d43987972b6c8732",
+      "answer_ids": [
+        "fdic-banks:16333"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "economics-01",
+      "domain": "economics",
+      "status": "complete",
+      "elapsed_ms": 148.08,
+      "hosts": [
+        "api.frankfurter.dev"
+      ],
+      "response_bytes": 3113,
+      "response_tokens": 986,
+      "source_hits": 0,
+      "evidence_hash": "c8c5b8140ed9e4c1afe0169249a7ce4e3f34d92808a6cc7359e09dd7938515cc",
+      "answer_ids": [
+        "frankfurter:USD:JPY:2024-01-02"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "economics-02",
+      "domain": "economics",
+      "status": "complete",
+      "elapsed_ms": 35.19,
+      "hosts": [
+        "api.frankfurter.dev"
+      ],
+      "response_bytes": 3062,
+      "response_tokens": 972,
+      "source_hits": 0,
+      "evidence_hash": "3cd29eede4b11adb2036d5f6bf3454e112d01fa507cda69afe37904615f8dd38",
+      "answer_ids": [
+        "frankfurter:USD:EUR:2023-03-15"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "economics-03",
+      "domain": "economics",
+      "status": "complete",
+      "elapsed_ms": 118.33,
+      "hosts": [
+        "api.frankfurter.dev"
+      ],
+      "response_bytes": 3048,
+      "response_tokens": 972,
+      "source_hits": 0,
+      "evidence_hash": "219e02707ef8eaf293cf01e765403f3fb895f8f8a690921225cb34bda630608f",
+      "answer_ids": [
+        "frankfurter:EUR:USD:2021-10-15"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "economics-04",
+      "domain": "economics",
+      "status": "complete",
+      "elapsed_ms": 431.07,
+      "hosts": [
+        "api.fiscaldata.treasury.gov"
+      ],
+      "response_bytes": 3518,
+      "response_tokens": 1120,
+      "source_hits": 0,
+      "evidence_hash": "8ec0e1524a77939ed4bd733e0bef281ab789f97e3cbb7c33b10e60c6770b40e5",
+      "answer_ids": [
+        "treasury-fiscaldata:debt_to_penny:2024-01-02"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "economics-05",
+      "domain": "economics",
+      "status": "complete",
+      "elapsed_ms": 419.38,
+      "hosts": [
+        "api.fiscaldata.treasury.gov"
+      ],
+      "response_bytes": 3582,
+      "response_tokens": 1116,
+      "source_hits": 0,
+      "evidence_hash": "e84a3165c05e1c04a366a97d5e22943b587fac4ee3219ccbacb54348a5dddd84",
+      "answer_ids": [
+        "treasury-fiscaldata:debt_to_penny:2023-09-29"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "economics-06",
+      "domain": "economics",
+      "status": "complete",
+      "elapsed_ms": 299.99,
+      "hosts": [
+        "api.fiscaldata.treasury.gov"
+      ],
+      "response_bytes": 3992,
+      "response_tokens": 1144,
+      "source_hits": 0,
+      "evidence_hash": "1e852312e8b8bdaa3810e4c05a51bc30965554a92cc62cc56422f948cd3a2766",
+      "answer_ids": [
+        "treasury-fiscaldata:avg_interest_rates:2024-06-30:Treasury Bills"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "economics-07",
+      "domain": "economics",
+      "status": "complete",
+      "elapsed_ms": 259.39,
+      "hosts": [
+        "api.bls.gov"
+      ],
+      "response_bytes": 3353,
+      "response_tokens": 1047,
+      "source_hits": 0,
+      "evidence_hash": "19858927846bbea1b42bbfc42a40557f432e5d6131c8c629cc379ad3028d40da",
+      "answer_ids": [
+        "bls:LNS14000000:2024:M12"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "economics-08",
+      "domain": "economics",
+      "status": "complete",
+      "elapsed_ms": 90.46,
+      "hosts": [
+        "api.bls.gov"
+      ],
+      "response_bytes": 3506,
+      "response_tokens": 1127,
+      "source_hits": 0,
+      "evidence_hash": "caddef8f8c4a6ee9cd8819d7cd037ed5ee7293ebe8116e943e863a7757187e65",
+      "answer_ids": [
+        "bls:CUUR0000SA0:2024:M12"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "economics-09",
+      "domain": "economics",
+      "status": "complete",
+      "elapsed_ms": 241.3,
+      "hosts": [
+        "api.worldbank.org"
+      ],
+      "response_bytes": 3049,
+      "response_tokens": 961,
+      "source_hits": 0,
+      "evidence_hash": "a8c515577f78f9d343853713b50a26aaea80db20fa9d11a9ee0d52b3315f5aae",
+      "answer_ids": [
+        "worldbank:SP.POP.TOTL:JP:2020"
+      ],
+      "errors": [],
+      "issues": [
+        "wrong-answer:0"
+      ]
+    },
+    {
+      "id": "economics-10",
+      "domain": "economics",
+      "status": "complete",
+      "elapsed_ms": 633.23,
+      "hosts": [
+        "comtradeapi.un.org"
+      ],
+      "response_bytes": 3423,
+      "response_tokens": 1038,
+      "source_hits": 0,
+      "evidence_hash": "0740b82d2d41851ebb240fae6fbe195f27b81621a0c2132c515998bcd1127c23",
+      "answer_ids": [
+        "comtrade:trade_value/842/2023/M/0/84"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "control-01",
+      "domain": "control",
+      "status": "clarify",
+      "elapsed_ms": 19.38,
+      "hosts": [],
+      "response_bytes": 533,
+      "response_tokens": 111,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "control-02",
+      "domain": "control",
+      "status": "unsupported",
+      "elapsed_ms": 5.72,
+      "hosts": [],
+      "response_bytes": 562,
+      "response_tokens": 115,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "control-03",
+      "domain": "control",
+      "status": "clarify",
+      "elapsed_ms": 8.8,
+      "hosts": [],
+      "response_bytes": 454,
+      "response_tokens": 105,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "control-04",
+      "domain": "control",
+      "status": "unsupported",
+      "elapsed_ms": 4.88,
+      "hosts": [],
+      "response_bytes": 550,
+      "response_tokens": 119,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "control-05",
+      "domain": "control",
+      "status": "clarify",
+      "elapsed_ms": 9.01,
+      "hosts": [],
+      "response_bytes": 531,
+      "response_tokens": 115,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "control-06",
+      "domain": "control",
+      "status": "unsupported",
+      "elapsed_ms": 17.88,
+      "hosts": [],
+      "response_bytes": 558,
+      "response_tokens": 115,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "control-07",
+      "domain": "control",
+      "status": "clarify",
+      "elapsed_ms": 5.91,
+      "hosts": [],
+      "response_bytes": 503,
+      "response_tokens": 112,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "control-08",
+      "domain": "control",
+      "status": "unsupported",
+      "elapsed_ms": 7.3,
+      "hosts": [],
+      "response_bytes": 550,
+      "response_tokens": 113,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "control-09",
+      "domain": "control",
+      "status": "clarify",
+      "elapsed_ms": 8.59,
+      "hosts": [],
+      "response_bytes": 569,
+      "response_tokens": 122,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "control-10",
+      "domain": "control",
+      "status": "unsupported",
+      "elapsed_ms": 7.6,
+      "hosts": [],
+      "response_bytes": 540,
+      "response_tokens": 109,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "control-11",
+      "domain": "control",
+      "status": "clarify",
+      "elapsed_ms": 9.97,
+      "hosts": [],
+      "response_bytes": 475,
+      "response_tokens": 105,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "control-12",
+      "domain": "control",
+      "status": "clarify",
+      "elapsed_ms": 7.75,
+      "hosts": [],
+      "response_bytes": 452,
+      "response_tokens": 103,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "control-13",
+      "domain": "control",
+      "status": "unsupported",
+      "elapsed_ms": 7.66,
+      "hosts": [],
+      "response_bytes": 473,
+      "response_tokens": 106,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "control-14",
+      "domain": "control",
+      "status": "clarify",
+      "elapsed_ms": 4.87,
+      "hosts": [],
+      "response_bytes": 577,
+      "response_tokens": 127,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "control-15",
+      "domain": "control",
+      "status": "unsupported",
+      "elapsed_ms": 5.21,
+      "hosts": [],
+      "response_bytes": 546,
+      "response_tokens": 115,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "control-16",
+      "domain": "control",
+      "status": "clarify",
+      "elapsed_ms": 9.88,
+      "hosts": [],
+      "response_bytes": 713,
+      "response_tokens": 143,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "control-17",
+      "domain": "control",
+      "status": "unsupported",
+      "elapsed_ms": 4.48,
+      "hosts": [],
+      "response_bytes": 572,
+      "response_tokens": 115,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "control-18",
+      "domain": "control",
+      "status": "clarify",
+      "elapsed_ms": 12.85,
+      "hosts": [],
+      "response_bytes": 444,
+      "response_tokens": 105,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "control-19",
+      "domain": "control",
+      "status": "unsupported",
+      "elapsed_ms": 26.47,
+      "hosts": [],
+      "response_bytes": 473,
+      "response_tokens": 103,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "control-20",
+      "domain": "control",
+      "status": "clarify",
+      "elapsed_ms": 14.42,
+      "hosts": [],
+      "response_bytes": 507,
+      "response_tokens": 107,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "control-21",
+      "domain": "control",
+      "status": "unsupported",
+      "elapsed_ms": 5.44,
+      "hosts": [],
+      "response_bytes": 479,
+      "response_tokens": 108,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "control-22",
+      "domain": "control",
+      "status": "clarify",
+      "elapsed_ms": 22.68,
+      "hosts": [],
+      "response_bytes": 539,
+      "response_tokens": 120,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "control-23",
+      "domain": "control",
+      "status": "unsupported",
+      "elapsed_ms": 20.28,
+      "hosts": [],
+      "response_bytes": 588,
+      "response_tokens": 121,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "control-24",
+      "domain": "control",
+      "status": "clarify",
+      "elapsed_ms": 7.89,
+      "hosts": [],
+      "response_bytes": 461,
+      "response_tokens": 105,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "control-25",
+      "domain": "control",
+      "status": "unsupported",
+      "elapsed_ms": 5.8,
+      "hosts": [],
+      "response_bytes": 540,
+      "response_tokens": 113,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "control-26",
+      "domain": "control",
+      "status": "clarify",
+      "elapsed_ms": 7.39,
+      "hosts": [],
+      "response_bytes": 469,
+      "response_tokens": 105,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "control-27",
+      "domain": "control",
+      "status": "unsupported",
+      "elapsed_ms": 6.26,
+      "hosts": [],
+      "response_bytes": 537,
+      "response_tokens": 116,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "control-28",
+      "domain": "control",
+      "status": "clarify",
+      "elapsed_ms": 4.12,
+      "hosts": [],
+      "response_bytes": 510,
+      "response_tokens": 106,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "control-29",
+      "domain": "control",
+      "status": "unsupported",
+      "elapsed_ms": 3.89,
+      "hosts": [],
+      "response_bytes": 546,
+      "response_tokens": 111,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "control-30",
+      "domain": "control",
+      "status": "clarify",
+      "elapsed_ms": 7.43,
+      "hosts": [],
+      "response_bytes": 703,
+      "response_tokens": 143,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "control-31",
+      "domain": "control",
+      "status": "unsupported",
+      "elapsed_ms": 6.21,
+      "hosts": [],
+      "response_bytes": 558,
+      "response_tokens": 117,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "control-32",
+      "domain": "control",
+      "status": "clarify",
+      "elapsed_ms": 7.89,
+      "hosts": [],
+      "response_bytes": 501,
+      "response_tokens": 111,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "control-33",
+      "domain": "control",
+      "status": "unsupported",
+      "elapsed_ms": 4.54,
+      "hosts": [],
+      "response_bytes": 564,
+      "response_tokens": 111,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "control-34",
+      "domain": "control",
+      "status": "unsupported",
+      "elapsed_ms": 3.33,
+      "hosts": [],
+      "response_bytes": 606,
+      "response_tokens": 125,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "control-35",
+      "domain": "control",
+      "status": "unsupported",
+      "elapsed_ms": 5.31,
+      "hosts": [],
+      "response_bytes": 552,
+      "response_tokens": 117,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "control-36",
+      "domain": "control",
+      "status": "clarify",
+      "elapsed_ms": 8.46,
+      "hosts": [],
+      "response_bytes": 547,
+      "response_tokens": 115,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "control-37",
+      "domain": "control",
+      "status": "unsupported",
+      "elapsed_ms": 6.1,
+      "hosts": [],
+      "response_bytes": 542,
+      "response_tokens": 109,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "control-38",
+      "domain": "control",
+      "status": "clarify",
+      "elapsed_ms": 6.56,
+      "hosts": [],
+      "response_bytes": 475,
+      "response_tokens": 107,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "control-39",
+      "domain": "control",
+      "status": "unsupported",
+      "elapsed_ms": 7.47,
+      "hosts": [],
+      "response_bytes": 560,
+      "response_tokens": 115,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "control-40",
+      "domain": "control",
+      "status": "clarify",
+      "elapsed_ms": 11.84,
+      "hosts": [],
+      "response_bytes": 449,
+      "response_tokens": 97,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    }
+  ],
+  "warm_results": [
+    {
+      "id": "scholarship-01",
+      "domain": "scholarship",
+      "status": "complete",
+      "elapsed_ms": 5.15,
+      "hosts": [],
+      "response_bytes": 8147,
+      "response_tokens": 2649,
+      "source_hits": 2,
+      "evidence_hash": "eab6cee36b611eec9f14571476330877096a7731cf4b32639ab4765306b48880",
+      "answer_ids": [
+        "crossref:10.1002/j.1538-7305.1948.tb01338.x"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "scholarship-02",
+      "domain": "scholarship",
+      "status": "complete",
+      "elapsed_ms": 6.04,
+      "hosts": [],
+      "response_bytes": 8985,
+      "response_tokens": 2737,
+      "source_hits": 1,
+      "evidence_hash": "a7bef5e3ed457f79362da30d8093e820318acc9bc15450b83fcd4dba2b603322",
+      "answer_ids": [
+        "pubmed:16588946"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "scholarship-03",
+      "domain": "scholarship",
+      "status": "complete",
+      "elapsed_ms": 3.41,
+      "hosts": [],
+      "response_bytes": 4352,
+      "response_tokens": 1373,
+      "source_hits": 1,
+      "evidence_hash": "a7a2077af394c51dacd2e11d531e6f6e2003aedd527a8be320ea6d18eb3a9e31",
+      "answer_ids": [
+        "datacite:10.48550/arxiv.1706.03762"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "scholarship-04",
+      "domain": "scholarship",
+      "status": "complete",
+      "elapsed_ms": 11.52,
+      "hosts": [],
+      "response_bytes": 5094,
+      "response_tokens": 1673,
+      "source_hits": 1,
+      "evidence_hash": "beec813ac528f45123082c559e4fa7b8cbba7fd1346e53a8287e7c7c69d09842",
+      "answer_ids": [
+        "crossref:10.1016/j.physletb.2012.08.020"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "scholarship-05",
+      "domain": "scholarship",
+      "status": "complete",
+      "elapsed_ms": 3.18,
+      "hosts": [],
+      "response_bytes": 4762,
+      "response_tokens": 1510,
+      "source_hits": 1,
+      "evidence_hash": "70e7d3ee4557ebfba00f1399b4f47dbdac79d5a6c59e8d5f0dd7fb36e1ab4a3a",
+      "answer_ids": [
+        "crossref:10.1002/andp.19053221004"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "scholarship-06",
+      "domain": "scholarship",
+      "status": "complete",
+      "elapsed_ms": 3.87,
+      "hosts": [],
+      "response_bytes": 8178,
+      "response_tokens": 2652,
+      "source_hits": 2,
+      "evidence_hash": "7cff8c52f9e85a265faddda74236cea1037d14f465c48f05a4a80c4be53a61b6",
+      "answer_ids": [
+        "crossref:10.1162/neco.1997.9.8.1735"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "scholarship-07",
+      "domain": "scholarship",
+      "status": "complete",
+      "elapsed_ms": 7.18,
+      "hosts": [],
+      "response_bytes": 18860,
+      "response_tokens": 5842,
+      "source_hits": 1,
+      "evidence_hash": "e22d02d673da4fff5897ff24c1a916c210cad40cba77c7a2fcd675fa5a255a2e",
+      "answer_ids": [
+        "crossref:10.1086/225469"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "scholarship-08",
+      "domain": "scholarship",
+      "status": "complete",
+      "elapsed_ms": 4.44,
+      "hosts": [],
+      "response_bytes": 8673,
+      "response_tokens": 2543,
+      "source_hits": 2,
+      "evidence_hash": "14d5908ce03a2236b4394800f5180873c8113e22200b93b5e9ea4f8a0372e334",
+      "answer_ids": [
+        "pubmed:843571"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "scholarship-09",
+      "domain": "scholarship",
+      "status": "complete",
+      "elapsed_ms": 6.3,
+      "hosts": [],
+      "response_bytes": 18621,
+      "response_tokens": 5962,
+      "source_hits": 1,
+      "evidence_hash": "685b6f377ce0b00c1c71d7ae0c02fe69ea4d2e4c36d3bcc7b020f28adff5cb7d",
+      "answer_ids": [
+        "crossref:10.2307/1914185"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "scholarship-10",
+      "domain": "scholarship",
+      "status": "complete",
+      "elapsed_ms": 3.11,
+      "hosts": [],
+      "response_bytes": 4701,
+      "response_tokens": 1525,
+      "source_hits": 1,
+      "evidence_hash": "f7e406482d4d6dbf21d88eaf5a1eea7bb48298791876c8fe8a821039c3ff48ba",
+      "answer_ids": [
+        "crossref:10.1093/mind/lix.236.433"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "culture-01",
+      "domain": "culture",
+      "status": "complete",
+      "elapsed_ms": 8.91,
+      "hosts": [],
+      "response_bytes": 39633,
+      "response_tokens": 10135,
+      "source_hits": 3,
+      "evidence_hash": "b5e28c2955155f97bf8e251895dad3d31907cc7931436b93bdcadc9fbe8af143",
+      "answer_ids": [
+        "artic:6565"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "culture-02",
+      "domain": "culture",
+      "status": "complete",
+      "elapsed_ms": 5.38,
+      "hosts": [],
+      "response_bytes": 4705,
+      "response_tokens": 1332,
+      "source_hits": 1,
+      "evidence_hash": "e4a22217d41666b1f473512b7bd56385ab4faf05d51de0f04302d3f98a6782be",
+      "answer_ids": [
+        "clevelandart:1947.209"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "culture-03",
+      "domain": "culture",
+      "status": "complete",
+      "elapsed_ms": 5.41,
+      "hosts": [],
+      "response_bytes": 5174,
+      "response_tokens": 1411,
+      "source_hits": 1,
+      "evidence_hash": "0174ab7c2e884d42674014b827113daa6b90a10b7fabc24125c8fa12712cee6d",
+      "answer_ids": [
+        "openlibrary:OL274505W"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "culture-05",
+      "domain": "culture",
+      "status": "complete",
+      "elapsed_ms": 6.6,
+      "hosts": [],
+      "response_bytes": 16233,
+      "response_tokens": 4276,
+      "source_hits": 1,
+      "evidence_hash": "20011dc84ed7dbcd523595d63fd4ad0dc36ca74d813d7c4ed1fa0a1808f1451a",
+      "answer_ids": [
+        "artic:111628"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "culture-06",
+      "domain": "culture",
+      "status": "complete",
+      "elapsed_ms": 5.73,
+      "hosts": [],
+      "response_bytes": 3856,
+      "response_tokens": 1119,
+      "source_hits": 1,
+      "evidence_hash": "055dcc3d9819e33464e5bf42c5e841a0d2d3035e381d03631e40afa3e3d6c602",
+      "answer_ids": [
+        "clevelandart:1958.39"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "culture-07",
+      "domain": "culture",
+      "status": "complete",
+      "elapsed_ms": 8.02,
+      "hosts": [],
+      "response_bytes": 3264,
+      "response_tokens": 898,
+      "source_hits": 1,
+      "evidence_hash": "7d20416ef6e482a204e7e7c2bd3545c9f0d3866a93de4c8b2bf92919be57d71b",
+      "answer_ids": [
+        "openlibrary:OL35623W"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "culture-08",
+      "domain": "culture",
+      "status": "complete",
+      "elapsed_ms": 3.24,
+      "hosts": [],
+      "response_bytes": 3701,
+      "response_tokens": 968,
+      "source_hits": 1,
+      "evidence_hash": "940bc50b711ddc62621c03cb060a89e92bd9a3f4c23c068951a55729ea0ce0a3",
+      "answer_ids": [
+        "internetarchive:DuckandC1951"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "culture-09",
+      "domain": "culture",
+      "status": "complete",
+      "elapsed_ms": 6.57,
+      "hosts": [],
+      "response_bytes": 4305,
+      "response_tokens": 1168,
+      "source_hits": 1,
+      "evidence_hash": "e2e861509a1ddfae66988990523d31230cfe308dc901f500b21064861180a04f",
+      "answer_ids": [
+        "openlibrary:OL1884862W"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "culture-10",
+      "domain": "culture",
+      "status": "complete",
+      "elapsed_ms": 8.98,
+      "hosts": [],
+      "response_bytes": 17759,
+      "response_tokens": 4751,
+      "source_hits": 1,
+      "evidence_hash": "be9ee34dd63aadd6a9530586e45bd25594d044adbae0d69650df79a6551da95d",
+      "answer_ids": [
+        "artic:27992"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "companies-01",
+      "domain": "companies",
+      "status": "complete",
+      "elapsed_ms": 5.13,
+      "hosts": [],
+      "response_bytes": 3646,
+      "response_tokens": 1209,
+      "source_hits": 1,
+      "evidence_hash": "816b5cb14ca4150ed0c88f229a2f2d25110dfdecf182a0714af1ce84b00872b3",
+      "answer_ids": [
+        "gleif:W38RGI023J3WT1HWRP32"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "companies-02",
+      "domain": "companies",
+      "status": "complete",
+      "elapsed_ms": 5.96,
+      "hosts": [],
+      "response_bytes": 5712,
+      "response_tokens": 1806,
+      "source_hits": 2,
+      "evidence_hash": "20cef97ab4a2c5becb1ef72d92eb4e0880d9bc1bee1e265b52f48f213e2f64bf",
+      "answer_ids": [
+        "gleif:529900PM64WH8AF1E917"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "companies-03",
+      "domain": "companies",
+      "status": "complete",
+      "elapsed_ms": 6.95,
+      "hosts": [],
+      "response_bytes": 6744,
+      "response_tokens": 2185,
+      "source_hits": 2,
+      "evidence_hash": "3b50feebad2138d722900fb542542be957b67ae90a5eeaf9309a0436371d4fe9",
+      "answer_ids": [
+        "gleif:549300DAQ1CVT6CXN342"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "companies-04",
+      "domain": "companies",
+      "status": "complete",
+      "elapsed_ms": 6.57,
+      "hosts": [],
+      "response_bytes": 3751,
+      "response_tokens": 1102,
+      "source_hits": 1,
+      "evidence_hash": "d16c7eb35f31bd42911335984b671590bf721c4341ea8aec3974d46afa7d61db",
+      "answer_ids": [
+        "brasilapi:00000000000191"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "companies-05",
+      "domain": "companies",
+      "status": "complete",
+      "elapsed_ms": 80.09,
+      "hosts": [],
+      "response_bytes": 3645,
+      "response_tokens": 1045,
+      "source_hits": 1,
+      "evidence_hash": "6f69a983d9273ec5af6922ca2a65fd1d6a25580d5d97460d28766cd08cd3e426",
+      "answer_ids": [
+        "brasilapi:33000167000101"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "companies-06",
+      "domain": "companies",
+      "status": "complete",
+      "elapsed_ms": 7.85,
+      "hosts": [],
+      "response_bytes": 3597,
+      "response_tokens": 1053,
+      "source_hits": 1,
+      "evidence_hash": "785a2da7bedb78d884228d93045358a91aae76303d5d06811a49d66b34eeade2",
+      "answer_ids": [
+        "brasilapi:33592510000154"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "companies-07",
+      "domain": "companies",
+      "status": "complete",
+      "elapsed_ms": 4.92,
+      "hosts": [],
+      "response_bytes": 3871,
+      "response_tokens": 1108,
+      "source_hits": 1,
+      "evidence_hash": "b942488f8b26ac6d6c5c2bb8fc6b07e867093f9b083e518b6c199714d6aabe3c",
+      "answer_ids": [
+        "fr-recherche-entreprises:552032534"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "companies-08",
+      "domain": "companies",
+      "status": "complete",
+      "elapsed_ms": 5.48,
+      "hosts": [],
+      "response_bytes": 11479,
+      "response_tokens": 3335,
+      "source_hits": 2,
+      "evidence_hash": "95b4d6d3b1153e5a68806848d25252ea3158fb0da39a88506d184bbf12beddcc",
+      "answer_ids": [
+        "fr-recherche-entreprises:662042449"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "companies-09",
+      "domain": "companies",
+      "status": "complete",
+      "elapsed_ms": 8.68,
+      "hosts": [],
+      "response_bytes": 11754,
+      "response_tokens": 3246,
+      "source_hits": 2,
+      "evidence_hash": "a0f29d25200ae4c41d20d1e3f8d00530da271b0d3d46e0b4f757c9b5fe9f443a",
+      "answer_ids": [
+        "brreg-enhetsregisteret:923609016"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "companies-10",
+      "domain": "companies",
+      "status": "complete",
+      "elapsed_ms": 6.28,
+      "hosts": [],
+      "response_bytes": 4202,
+      "response_tokens": 1145,
+      "source_hits": 1,
+      "evidence_hash": "49e9f06d445732cb6428e29f11a8d42d3e77ffc9c61b4d745c470a6ab5ff9adb",
+      "answer_ids": [
+        "brreg-enhetsregisteret:937884117"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "nonprofits-01",
+      "domain": "nonprofits",
+      "status": "complete",
+      "elapsed_ms": 6.65,
+      "hosts": [],
+      "response_bytes": 3397,
+      "response_tokens": 961,
+      "source_hits": 1,
+      "evidence_hash": "549897849dec8d77ae8abe096027107c19869465b1655ccc1dccda7826c3be55",
+      "answer_ids": [
+        "propublica-nonprofits:131684331"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "nonprofits-02",
+      "domain": "nonprofits",
+      "status": "complete",
+      "elapsed_ms": 56.46,
+      "hosts": [],
+      "response_bytes": 9388,
+      "response_tokens": 2524,
+      "source_hits": 5,
+      "evidence_hash": "127cf71b6bbbe5329b7efec3d7bae91d54ae17e8bb18ea77bc6e14bbecdcfdf2",
+      "answer_ids": [
+        "propublica-nonprofits:200049703"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "nonprofits-03",
+      "domain": "nonprofits",
+      "status": "complete",
+      "elapsed_ms": 5.95,
+      "hosts": [],
+      "response_bytes": 3503,
+      "response_tokens": 983,
+      "source_hits": 1,
+      "evidence_hash": "d4ff04728d94d8a18825190fee250372e5885790c40dec287ad202a632641c11",
+      "answer_ids": [
+        "propublica-nonprofits:530196605"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "nonprofits-04",
+      "domain": "nonprofits",
+      "status": "complete",
+      "elapsed_ms": 5.5,
+      "hosts": [],
+      "response_bytes": 3595,
+      "response_tokens": 1030,
+      "source_hits": 1,
+      "evidence_hash": "104e5b8f52b36d54b51795c1d79c8b533536fb90187ef7fd907ba4c4c0bd3798",
+      "answer_ids": [
+        "uk-findthatcharity:GB-CHC-202918"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "nonprofits-05",
+      "domain": "nonprofits",
+      "status": "complete",
+      "elapsed_ms": 5.52,
+      "hosts": [],
+      "response_bytes": 3605,
+      "response_tokens": 1043,
+      "source_hits": 1,
+      "evidence_hash": "71d7f502118f1b5cc99032a24a73e31e7a7e463eeea4a982b2c94b0b3b57ae85",
+      "answer_ids": [
+        "uk-findthatcharity:GB-CHC-216401"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "nonprofits-06",
+      "domain": "nonprofits",
+      "status": "complete",
+      "elapsed_ms": 6.55,
+      "hosts": [],
+      "response_bytes": 3643,
+      "response_tokens": 1064,
+      "source_hits": 1,
+      "evidence_hash": "3dffcd590ddde9162c59354f0df71fe709eebb6a9e9120a264729d9f0302594d",
+      "answer_ids": [
+        "uk-findthatcharity:GB-CHC-1089464"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "nonprofits-07",
+      "domain": "nonprofits",
+      "status": "complete",
+      "elapsed_ms": 6.12,
+      "hosts": [],
+      "response_bytes": 8361,
+      "response_tokens": 2274,
+      "source_hits": 2,
+      "evidence_hash": "9b0fd0cf5ae06703ff5146f29da97a36e0e6e8c5ac2404f7c93fe22ec9333ffe",
+      "answer_ids": [
+        "ror:042nb2s44"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "nonprofits-08",
+      "domain": "nonprofits",
+      "status": "complete",
+      "elapsed_ms": 6.46,
+      "hosts": [],
+      "response_bytes": 2855,
+      "response_tokens": 822,
+      "source_hits": 1,
+      "evidence_hash": "b66721d9234ffa7772274406d72a30fe18fdc0370e55f0820db3f4e8750867bc",
+      "answer_ids": [
+        "ror:052gg0110"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "nonprofits-09",
+      "domain": "nonprofits",
+      "status": "complete",
+      "elapsed_ms": 11.07,
+      "hosts": [],
+      "response_bytes": 8096,
+      "response_tokens": 2270,
+      "source_hits": 2,
+      "evidence_hash": "c4a3ba3b3d41c36cc312b4478412c6d156925768f9f96886157dd180667dde90",
+      "answer_ids": [
+        "ror:056d84691"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "nonprofits-10",
+      "domain": "nonprofits",
+      "status": "complete",
+      "elapsed_ms": 7.52,
+      "hosts": [],
+      "response_bytes": 8134,
+      "response_tokens": 2319,
+      "source_hits": 2,
+      "evidence_hash": "a1b6f37775f3b9d69554c583b2e5b174c3415beb7a0cbce48cf82b37de5be22d",
+      "answer_ids": [
+        "ror:01hhn8329"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "places-01",
+      "domain": "places",
+      "status": "complete",
+      "elapsed_ms": 6.33,
+      "hosts": [],
+      "response_bytes": 3700,
+      "response_tokens": 1111,
+      "source_hits": 1,
+      "evidence_hash": "02dfa65b83c427285fcb4ab7886200169992fc1b5880a0bda1060ef6564b69d9",
+      "answer_ids": [
+        "zippopotam:US:90210"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "places-02",
+      "domain": "places",
+      "status": "complete",
+      "elapsed_ms": 5.33,
+      "hosts": [],
+      "response_bytes": 13190,
+      "response_tokens": 3994,
+      "source_hits": 1,
+      "evidence_hash": "3f9c5e39faf76daf0292af5bb6a96509a7ad5a0de15dcc696864e35dbcc37ca2",
+      "answer_ids": [
+        "zippopotam:US:02138",
+        "zippopotam:US:02139",
+        "zippopotam:US:02140",
+        "zippopotam:US:02141",
+        "zippopotam:US:02142"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "places-03",
+      "domain": "places",
+      "status": "complete",
+      "elapsed_ms": 4.2,
+      "hosts": [],
+      "response_bytes": 3596,
+      "response_tokens": 1095,
+      "source_hits": 1,
+      "evidence_hash": "7e4d8f16807eb45c5f42a0f24ca225124eaf2bf61dc229b3e9fad813e4bbf35e",
+      "answer_ids": [
+        "zippopotam:CH:8001"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "places-04",
+      "domain": "places",
+      "status": "complete",
+      "elapsed_ms": 5.0,
+      "hosts": [],
+      "response_bytes": 6103,
+      "response_tokens": 1949,
+      "source_hits": 2,
+      "evidence_hash": "f13370b27b49a98a9c34bc1da543864a0dc272be5b7bafe7f88d5efd042c4d8c",
+      "answer_ids": [
+        "zippopotam:US:15213",
+        "openmeteo:40.44001:-79.970955:2026-12-12T19:15"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "places-06",
+      "domain": "places",
+      "status": "complete",
+      "elapsed_ms": 5.17,
+      "hosts": [],
+      "response_bytes": 11256,
+      "response_tokens": 3244,
+      "source_hits": 2,
+      "evidence_hash": "b13228b67cf3e1d14f1454e778a852edcb011270d2ce457a9733e5ac5ee235fb",
+      "answer_ids": [
+        "openmeteo:2907911"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "places-08",
+      "domain": "places",
+      "status": "complete",
+      "elapsed_ms": 5.62,
+      "hosts": [],
+      "response_bytes": 4425,
+      "response_tokens": 1312,
+      "source_hits": 1,
+      "evidence_hash": "14f77347ae77c775ef46c5314871399f0c1efe88505211c09747c0bec719cd46",
+      "answer_ids": [
+        "photon:osm/node/13665571861"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "places-09",
+      "domain": "places",
+      "status": "complete",
+      "elapsed_ms": 4.31,
+      "hosts": [],
+      "response_bytes": 6118,
+      "response_tokens": 1727,
+      "source_hits": 1,
+      "evidence_hash": "51fe122db53c9ca57aac3f58eb8de5efe1531fe8756b64d4358097bd74fb548c",
+      "answer_ids": [
+        "photon:osm/way/112264998"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "places-10",
+      "domain": "places",
+      "status": "complete",
+      "elapsed_ms": 5.08,
+      "hosts": [],
+      "response_bytes": 8767,
+      "response_tokens": 2563,
+      "source_hits": 2,
+      "evidence_hash": "2b6b021d7ec7b29611532a52572a24ca3ae6d56cae206e5fdfed2afcd022ee9d",
+      "answer_ids": [
+        "openmeteo:3413829"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "transport-01",
+      "domain": "transport",
+      "status": "complete",
+      "elapsed_ms": 5.2,
+      "hosts": [],
+      "response_bytes": 11002,
+      "response_tokens": 3440,
+      "source_hits": 1,
+      "evidence_hash": "7c80e2c9aad8c6ba1e1f63a4e28cabbf5f54d648849a021c98cabce3e949d4c4",
+      "answer_ids": [
+        "nhtsa:recall:20V682000:FUEL SYSTEM, GASOLINE:DELIVERY:FUEL PUMP",
+        "nhtsa:recall:19V877000:SEAT BELTS: REAR/OTHER:BUCKLE ASSEMBLY",
+        "nhtsa:recall:23V865000:AIR BAGS:SENSOR:OCCUPANT CLASSIFICATION"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "transport-02",
+      "domain": "transport",
+      "status": "complete",
+      "elapsed_ms": 5.8,
+      "hosts": [],
+      "response_bytes": 14630,
+      "response_tokens": 4532,
+      "source_hits": 1,
+      "evidence_hash": "95518241772411a9af24a1c8d8e6c381a64e3870562329f6169d3e3cffbf365d",
+      "answer_ids": [
+        "nhtsa:recall:21V986000:POWER TRAIN:DRIVELINE:DRIVESHAFT",
+        "nhtsa:recall:21V090000:VISIBILITY:WINDSHIELD:CRITICAL FASTENERS",
+        "nhtsa:recall:21V805000:AIR BAGS:SENSOR:SIDE IMPACT",
+        "nhtsa:recall:21V533000:SERVICE BRAKES, HYDRAULIC",
+        "nhtsa:recall:21V653000:SEAT BELTS:FRONT:WEBBING"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "transport-03",
+      "domain": "transport",
+      "status": "complete",
+      "elapsed_ms": 3.71,
+      "hosts": [],
+      "response_bytes": 2199,
+      "response_tokens": 684,
+      "source_hits": 1,
+      "evidence_hash": "0459b5fea9a4d6511f7125f936b52a2ad030a96159cbb9da1ffb1e4b15ce7c31",
+      "answer_ids": [
+        "nhtsa:vehicle:1HGCM82633A004352"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "transport-04",
+      "domain": "transport",
+      "status": "complete",
+      "elapsed_ms": 4.05,
+      "hosts": [],
+      "response_bytes": 2171,
+      "response_tokens": 718,
+      "source_hits": 1,
+      "evidence_hash": "a3d0b0e7abce9f954f143b12f4e13ea1618f98d42d42df7fe006cd3f961452e7",
+      "answer_ids": [
+        "nhtsa:vehicle:5YJ3E1EA7JF006493"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "transport-05",
+      "domain": "transport",
+      "status": "complete",
+      "elapsed_ms": 7.37,
+      "hosts": [],
+      "response_bytes": 4884,
+      "response_tokens": 1436,
+      "source_hits": 1,
+      "evidence_hash": "f1142c8ce698036420849009498a43804a9b9ea1bcd4289611c8b7c13fe41bce",
+      "answer_ids": [
+        "swiss-transport:station:8503000"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "transport-06",
+      "domain": "transport",
+      "status": "complete",
+      "elapsed_ms": 7.48,
+      "hosts": [],
+      "response_bytes": 4600,
+      "response_tokens": 1329,
+      "source_hits": 1,
+      "evidence_hash": "01cc76bd396b8cb0dced589e315830b134aa1dfc184c6278c604a9f35c02b4af",
+      "answer_ids": [
+        "swiss-transport:station:8507000"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "transport-07",
+      "domain": "transport",
+      "status": "complete",
+      "elapsed_ms": 10.36,
+      "hosts": [],
+      "response_bytes": 4342,
+      "response_tokens": 1270,
+      "source_hits": 1,
+      "evidence_hash": "a672c0aae8821264951565af7eea234621f3d606f7904378f8280192ab7f11d9",
+      "answer_ids": [
+        "swiss-transport:station:8500010"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "transport-08",
+      "domain": "transport",
+      "status": "complete",
+      "elapsed_ms": 17.07,
+      "hosts": [],
+      "response_bytes": 5206,
+      "response_tokens": 1498,
+      "source_hits": 1,
+      "evidence_hash": "44b494613baf8bec4e9d3fbd90579d6203ce3c8b4c80aee3e00ca9119f60d203",
+      "answer_ids": [
+        "citybikes:network:citi-bike-nyc"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "transport-09",
+      "domain": "transport",
+      "status": "complete",
+      "elapsed_ms": 5.73,
+      "hosts": [],
+      "response_bytes": 5186,
+      "response_tokens": 1485,
+      "source_hits": 1,
+      "evidence_hash": "44635235dc75458210336f46cba72d90f86f84962d98442d2264fd01cb7f7251",
+      "answer_ids": [
+        "citybikes:network:frelo-freiburg"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "transport-10",
+      "domain": "transport",
+      "status": "complete",
+      "elapsed_ms": 9.9,
+      "hosts": [],
+      "response_bytes": 10767,
+      "response_tokens": 3176,
+      "source_hits": 1,
+      "evidence_hash": "1a0a0c90890dc36589b852486171f2e705f28bc3b90becdd9e70eaf566566833",
+      "answer_ids": [
+        "citybikes:network:callabike-berlin",
+        "citybikes:network:callabike-darmstadt",
+        "citybikes:network:callabike-frankfurt",
+        "citybikes:network:callabike-koln",
+        "citybikes:network:callabike-munchen"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "packages-01",
+      "domain": "packages",
+      "status": "complete",
+      "elapsed_ms": 10.38,
+      "hosts": [],
+      "response_bytes": 9917,
+      "response_tokens": 2416,
+      "source_hits": 2,
+      "evidence_hash": "24eeacbdcb91429776b8419ec0874e8c6e6ce9804ec0e8dd66768849c0b44aea",
+      "answer_ids": [
+        "Flask"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "packages-02",
+      "domain": "packages",
+      "status": "complete",
+      "elapsed_ms": 21.83,
+      "hosts": [],
+      "response_bytes": 10202,
+      "response_tokens": 2451,
+      "source_hits": 2,
+      "evidence_hash": "4c6421497420055eecc9f9832ed1db906c5b342eba24dd7c9574e1d3d68945ec",
+      "answer_ids": [
+        "numpy"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "packages-03",
+      "domain": "packages",
+      "status": "complete",
+      "elapsed_ms": 12.79,
+      "hosts": [],
+      "response_bytes": 11253,
+      "response_tokens": 2877,
+      "source_hits": 2,
+      "evidence_hash": "9c8f2cc38c94958a7599bbba3063c4f4d49d7edb118a5cd0f49706ab4f8e7d87",
+      "answer_ids": [
+        "express"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "packages-04",
+      "domain": "packages",
+      "status": "complete",
+      "elapsed_ms": 33.87,
+      "hosts": [],
+      "response_bytes": 12074,
+      "response_tokens": 3128,
+      "source_hits": 2,
+      "evidence_hash": "b61c0c4998a152675b92f5364a7e8f7b2c42231dd42bc6aa2d1a61305bb54e0a",
+      "answer_ids": [
+        "lodash"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "packages-05",
+      "domain": "packages",
+      "status": "complete",
+      "elapsed_ms": 9.73,
+      "hosts": [],
+      "response_bytes": 7443,
+      "response_tokens": 1853,
+      "source_hits": 1,
+      "evidence_hash": "2775cb2a5cd8178cb88d4a8977ca29703fe7ca28abe997e8d2fabca05ffeedcb",
+      "answer_ids": [
+        "serde"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "packages-06",
+      "domain": "packages",
+      "status": "complete",
+      "elapsed_ms": 16.02,
+      "hosts": [],
+      "response_bytes": 2947,
+      "response_tokens": 843,
+      "source_hits": 1,
+      "evidence_hash": "f176f9376570236461189edbd771d87436a4a62a01cf14e28adc5bb207709aa0",
+      "answer_ids": [
+        "tokio"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "packages-07",
+      "domain": "packages",
+      "status": "complete",
+      "elapsed_ms": 15.29,
+      "hosts": [],
+      "response_bytes": 8338,
+      "response_tokens": 2112,
+      "source_hits": 1,
+      "evidence_hash": "03391f62e110575f0659a755b923fe86d79848e71b9935805ad5849466e61275",
+      "answer_ids": [
+        "rails"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "packages-08",
+      "domain": "packages",
+      "status": "complete",
+      "elapsed_ms": 19.26,
+      "hosts": [],
+      "response_bytes": 6498,
+      "response_tokens": 1652,
+      "source_hits": 1,
+      "evidence_hash": "d1405906824f38b534ff205b16975be457dca28ed5c55490ab71fb64986536dd",
+      "answer_ids": [
+        "Newtonsoft.Json"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "packages-09",
+      "domain": "packages",
+      "status": "complete",
+      "elapsed_ms": 20.34,
+      "hosts": [],
+      "response_bytes": 9016,
+      "response_tokens": 2371,
+      "source_hits": 1,
+      "evidence_hash": "52a6e1531cb004dc6623f76ec4fa2c6e16eba246240a04b2788cadecd6239466",
+      "answer_ids": [
+        "monolog/monolog"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "packages-10",
+      "domain": "packages",
+      "status": "complete",
+      "elapsed_ms": 24.8,
+      "hosts": [],
+      "response_bytes": 4831,
+      "response_tokens": 1326,
+      "source_hits": 1,
+      "evidence_hash": "c2a9189fd405488b3eeea130e4e24f018efd6c288b655289deaa4cf44ace2377",
+      "answer_ids": [
+        "com.google.code.gson:gson"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "media-01",
+      "domain": "media",
+      "status": "complete",
+      "elapsed_ms": 30.45,
+      "hosts": [],
+      "response_bytes": 14045,
+      "response_tokens": 3459,
+      "source_hits": 2,
+      "evidence_hash": "d955deb3db7b0bce3a228e02b4f5ed67170c467fd94f1fa112a545fa8ffa1d9c",
+      "answer_ids": [
+        "tvmaze:show/318"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "media-02",
+      "domain": "media",
+      "status": "complete",
+      "elapsed_ms": 14.54,
+      "hosts": [],
+      "response_bytes": 14043,
+      "response_tokens": 3700,
+      "source_hits": 2,
+      "evidence_hash": "0105531292556b17114c64f1090618f9c03c08c16bea499b618f4019b7020c93",
+      "answer_ids": [
+        "tvmaze:show/54198"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "media-03",
+      "domain": "media",
+      "status": "complete",
+      "elapsed_ms": 20.98,
+      "hosts": [],
+      "response_bytes": 15092,
+      "response_tokens": 5047,
+      "source_hits": 2,
+      "evidence_hash": "8356c65fa08458036ce724c807e5455def0cc2c6ad177d5ea04eba02c8920613",
+      "answer_ids": [
+        "musicbrainz:artist/d87e52c5-bb8d-4da8-b941-9f4928627dc8"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "media-04",
+      "domain": "media",
+      "status": "complete",
+      "elapsed_ms": 17.48,
+      "hosts": [],
+      "response_bytes": 8557,
+      "response_tokens": 3078,
+      "source_hits": 1,
+      "evidence_hash": "c20c96f7460b95a633aada63842ac97537e3099d282298aaa9069e9f80840458",
+      "answer_ids": [
+        "musicbrainz:artist/a74b1b7f-71a5-4011-9441-d0b5e4122711"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "media-05",
+      "domain": "media",
+      "status": "complete",
+      "elapsed_ms": 5.61,
+      "hosts": [],
+      "response_bytes": 3756,
+      "response_tokens": 1067,
+      "source_hits": 1,
+      "evidence_hash": "3156b6a8e62e9328a9a6e539987a1fe0783e159cc512ba3990b29352a1659f55",
+      "answer_ids": [
+        "mlb-stats:team/110"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "media-06",
+      "domain": "media",
+      "status": "complete",
+      "elapsed_ms": 5.8,
+      "hosts": [],
+      "response_bytes": 15917,
+      "response_tokens": 4188,
+      "source_hits": 2,
+      "evidence_hash": "ab830315f23312eaa04d057baa749ae47f37bef4702a5ac122ae399bc38d8d59",
+      "answer_ids": [
+        "mlb-stats:team/112"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "media-07",
+      "domain": "media",
+      "status": "complete",
+      "elapsed_ms": 7.19,
+      "hosts": [],
+      "response_bytes": 2599,
+      "response_tokens": 759,
+      "source_hits": 1,
+      "evidence_hash": "8126816133eef59a82f5d0d10213d48d5aa0d7977820d335be247a64a830b1b5",
+      "answer_ids": [
+        "nhl:team/23"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "media-08",
+      "domain": "media",
+      "status": "complete",
+      "elapsed_ms": 17.95,
+      "hosts": [],
+      "response_bytes": 2637,
+      "response_tokens": 759,
+      "source_hits": 1,
+      "evidence_hash": "d2242e5b6d85ba3855812850ebe7e6794dda00f0756e6be0f3fcd82d8805a1a1",
+      "answer_ids": [
+        "nhl:team/6"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "media-09",
+      "domain": "media",
+      "status": "complete",
+      "elapsed_ms": 7.52,
+      "hosts": [],
+      "response_bytes": 6661,
+      "response_tokens": 2083,
+      "source_hits": 1,
+      "evidence_hash": "67e057f08a65438765e1bf1587578247e8d030d5c5bfcea4c0b8273c0566e844",
+      "answer_ids": [
+        "openliga:match/66930"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "media-10",
+      "domain": "media",
+      "status": "complete",
+      "elapsed_ms": 7.7,
+      "hosts": [],
+      "response_bytes": 6527,
+      "response_tokens": 2050,
+      "source_hits": 1,
+      "evidence_hash": "f272f9d71c81b9bf0d9101b2fc23e199acbfd8ca92a3cb583b4d487b3b596a2a",
+      "answer_ids": [
+        "openliga:match/64166"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "banking-01",
+      "domain": "banking",
+      "status": "complete",
+      "elapsed_ms": 23.37,
+      "hosts": [],
+      "response_bytes": 4590,
+      "response_tokens": 1380,
+      "source_hits": 2,
+      "evidence_hash": "e0e7899d1de6a0a124bb4b7bf1cf19fe1461c2fd148bb519258cb33f837c4ad0",
+      "answer_ids": [
+        "fdic-banks:5962"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "banking-02",
+      "domain": "banking",
+      "status": "complete",
+      "elapsed_ms": 9.06,
+      "hosts": [],
+      "response_bytes": 4488,
+      "response_tokens": 1344,
+      "source_hits": 2,
+      "evidence_hash": "ad7edfa52300e2afe3bb38807530cf60cf8c02e30d1f31c0f1f50f2eafc4abb0",
+      "answer_ids": [
+        "fdic-banks:30788"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "banking-03",
+      "domain": "banking",
+      "status": "complete",
+      "elapsed_ms": 19.42,
+      "hosts": [],
+      "response_bytes": 4752,
+      "response_tokens": 1387,
+      "source_hits": 2,
+      "evidence_hash": "a7a36764e24fc3af9318643690dc6384541d92015d57016c8f3a2d6b9a4cf5f3",
+      "answer_ids": [
+        "fdic-banks:58665"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "banking-04",
+      "domain": "banking",
+      "status": "complete",
+      "elapsed_ms": 10.45,
+      "hosts": [],
+      "response_bytes": 4461,
+      "response_tokens": 1339,
+      "source_hits": 2,
+      "evidence_hash": "35ffcce3986f8ace4722e0f85dfd99c07adcf8e6eb8da905d64b95830a3d144f",
+      "answer_ids": [
+        "fdic-banks:35546"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "banking-05",
+      "domain": "banking",
+      "status": "complete",
+      "elapsed_ms": 51.53,
+      "hosts": [],
+      "response_bytes": 7402,
+      "response_tokens": 2318,
+      "source_hits": 3,
+      "evidence_hash": "90fc295ff824e5b6542b759fa3e0fcc08b29ec7b46dd37454800539d2dad7007",
+      "answer_ids": [
+        "fdic-banks:11063:2024-03-31:total_assets"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "banking-06",
+      "domain": "banking",
+      "status": "complete",
+      "elapsed_ms": 20.55,
+      "hosts": [],
+      "response_bytes": 7217,
+      "response_tokens": 2273,
+      "source_hits": 3,
+      "evidence_hash": "0b98da13d9564492145d6f417bfba802be035c341149b988f36ec4b6650d9ad9",
+      "answer_ids": [
+        "fdic-banks:258:2024-06-30:deposits"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "banking-07",
+      "domain": "banking",
+      "status": "complete",
+      "elapsed_ms": 8.93,
+      "hosts": [],
+      "response_bytes": 5743,
+      "response_tokens": 1770,
+      "source_hits": 3,
+      "evidence_hash": "ea5d10fe26516579af4c89fcd2a1d242cbd6fe69e1603051245a76b6a3340dfa",
+      "answer_ids": [
+        "fdic-banks:location:4232:2776"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "banking-08",
+      "domain": "banking",
+      "status": "complete",
+      "elapsed_ms": 11.64,
+      "hosts": [],
+      "response_bytes": 6167,
+      "response_tokens": 1864,
+      "source_hits": 3,
+      "evidence_hash": "e0011615e8c5992d0754ec7c3368d266f316f62642298d00059ad9360fe324ce",
+      "answer_ids": [
+        "fdic-banks:location:34607:592149"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "banking-10",
+      "domain": "banking",
+      "status": "complete",
+      "elapsed_ms": 8.6,
+      "hosts": [],
+      "response_bytes": 8007,
+      "response_tokens": 2303,
+      "source_hits": 2,
+      "evidence_hash": "2f5b106b194fa0b0dc5afc5e4242c34a8136d69604a90ea2d43987972b6c8732",
+      "answer_ids": [
+        "fdic-banks:16333"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "economics-01",
+      "domain": "economics",
+      "status": "complete",
+      "elapsed_ms": 9.04,
+      "hosts": [],
+      "response_bytes": 3110,
+      "response_tokens": 986,
+      "source_hits": 1,
+      "evidence_hash": "c8c5b8140ed9e4c1afe0169249a7ce4e3f34d92808a6cc7359e09dd7938515cc",
+      "answer_ids": [
+        "frankfurter:USD:JPY:2024-01-02"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "economics-02",
+      "domain": "economics",
+      "status": "complete",
+      "elapsed_ms": 6.94,
+      "hosts": [],
+      "response_bytes": 3060,
+      "response_tokens": 972,
+      "source_hits": 1,
+      "evidence_hash": "3cd29eede4b11adb2036d5f6bf3454e112d01fa507cda69afe37904615f8dd38",
+      "answer_ids": [
+        "frankfurter:USD:EUR:2023-03-15"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "economics-03",
+      "domain": "economics",
+      "status": "complete",
+      "elapsed_ms": 24.49,
+      "hosts": [],
+      "response_bytes": 3046,
+      "response_tokens": 972,
+      "source_hits": 1,
+      "evidence_hash": "219e02707ef8eaf293cf01e765403f3fb895f8f8a690921225cb34bda630608f",
+      "answer_ids": [
+        "frankfurter:EUR:USD:2021-10-15"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "economics-04",
+      "domain": "economics",
+      "status": "complete",
+      "elapsed_ms": 11.8,
+      "hosts": [],
+      "response_bytes": 3515,
+      "response_tokens": 1120,
+      "source_hits": 1,
+      "evidence_hash": "8ec0e1524a77939ed4bd733e0bef281ab789f97e3cbb7c33b10e60c6770b40e5",
+      "answer_ids": [
+        "treasury-fiscaldata:debt_to_penny:2024-01-02"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "economics-05",
+      "domain": "economics",
+      "status": "complete",
+      "elapsed_ms": 25.12,
+      "hosts": [],
+      "response_bytes": 3579,
+      "response_tokens": 1116,
+      "source_hits": 1,
+      "evidence_hash": "e84a3165c05e1c04a366a97d5e22943b587fac4ee3219ccbacb54348a5dddd84",
+      "answer_ids": [
+        "treasury-fiscaldata:debt_to_penny:2023-09-29"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "economics-06",
+      "domain": "economics",
+      "status": "complete",
+      "elapsed_ms": 34.35,
+      "hosts": [],
+      "response_bytes": 3989,
+      "response_tokens": 1144,
+      "source_hits": 1,
+      "evidence_hash": "1e852312e8b8bdaa3810e4c05a51bc30965554a92cc62cc56422f948cd3a2766",
+      "answer_ids": [
+        "treasury-fiscaldata:avg_interest_rates:2024-06-30:Treasury Bills"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "economics-07",
+      "domain": "economics",
+      "status": "complete",
+      "elapsed_ms": 11.27,
+      "hosts": [],
+      "response_bytes": 3350,
+      "response_tokens": 1047,
+      "source_hits": 1,
+      "evidence_hash": "19858927846bbea1b42bbfc42a40557f432e5d6131c8c629cc379ad3028d40da",
+      "answer_ids": [
+        "bls:LNS14000000:2024:M12"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "economics-08",
+      "domain": "economics",
+      "status": "complete",
+      "elapsed_ms": 9.87,
+      "hosts": [],
+      "response_bytes": 3504,
+      "response_tokens": 1127,
+      "source_hits": 1,
+      "evidence_hash": "caddef8f8c4a6ee9cd8819d7cd037ed5ee7293ebe8116e943e863a7757187e65",
+      "answer_ids": [
+        "bls:CUUR0000SA0:2024:M12"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "economics-10",
+      "domain": "economics",
+      "status": "complete",
+      "elapsed_ms": 13.04,
+      "hosts": [],
+      "response_bytes": 3420,
+      "response_tokens": 1038,
+      "source_hits": 1,
+      "evidence_hash": "0740b82d2d41851ebb240fae6fbe195f27b81621a0c2132c515998bcd1127c23",
+      "answer_ids": [
+        "comtrade:trade_value/842/2023/M/0/84"
+      ],
+      "errors": [],
+      "issues": []
+    }
+  ]
+}

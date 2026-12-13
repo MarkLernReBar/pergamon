@@ -7,6 +7,42 @@ when the system should ask for clarification or decline to run.
 
 [Try a question](../../questions.md) · [Protocol](../../adr/0005-question-evaluation.md) · [Run it yourself](../../../scripts/acceptance/README.md) · [Failure log](../../../IMPOSSIBLE.md) · [Earlier release](../0.3/)
 
+## Three repeat runs
+
+On December 13, 2026 UTC, [the frozen runtime](https://github.com/MarkLernReBar/pergamon/commit/977eb5aa40552baa460f8f00f38b9250d2cf11cc)
+answered **96 of the same 100 questions** on each of three fresh servers.
+It correctly clarified 20 underspecified questions and declined 20 unsupported
+ones each time. None of those control requests reached a publisher.
+All 288 successful repeats had the same selected rows and made no new
+publisher requests. Each run passed on its own.
+
+| Live results | Correct answers | Controls | Failed citation checks | Independent source checks |
+| --- | ---: | ---: | ---: | --- |
+| [Run 1](run-1.json) | 96 / 100 | 40 / 40 | 0 | [Four confirmed](run-1.audit.json) |
+| [Run 2](run-2.json) | 96 / 100 | 40 / 40 | 0 | [Four confirmed](run-2.audit.json) |
+| [Run 3](run-3.json) | 96 / 100 | 40 / 40 | 0 | [Four confirmed](run-3.audit.json) |
+
+**The same four questions missed the frozen key.** A separate audit checked
+two weather readings, the bank and the population value. It confirmed the
+values at the time of each run. It did not change any score. One of the
+two weather readings, Pittsburgh, already fell within the original tolerance.
+
+- **Seattle temperature.** The key expects 1.9 °C within half a degree.
+  At the first read the publisher reported 4.6 °C for the selected grid and time.
+- **Kyoto coordinates.** The key requires the OpenStreetMap relation. The
+  first point comes from GeoNames. The report keeps the other map point as
+  an unresolved reference. The two authorities use different coordinates.
+- **Simmons Bank.** The FDIC reports 663245 for the bank and 1094828 for
+  its holding company. The key expects the parent's number for the bank.
+- **Population of Japan in 2020.** The live value is 126,261,000. The key
+  requires an older identifier that could collide across indicators. The
+  [new record ID](../../adr/0006-observation-and-institution-identifiers.md)
+  includes the series code.
+
+These are repeatability measurements after development. Performance on
+fresh language is a separate question. Keep the first-exposure results below
+beside these scores when evaluating a deployment.
+
 ## What the comparison measures
 
 The [0.3 baseline](../0.3/questions.json) passes the user's text to `plan` and,
@@ -41,6 +77,18 @@ responses. A digest by itself cannot re-establish the source facts.
 | [First panel](first-attempts/questions.json) at `f57e989` | 30 / 100 | 25 / 40 | 5 |
 | [Second panel](first-attempts/field.json) at `99ede5b` | 17 / 100 | 28 / 40 | 5 |
 | [Second panel reworded](first-attempts/field-rephrased.json) at `684b374` | 85 / 100 | 32 / 40 | 1 |
+| [First panel reworded](first-attempts/questions-rephrased.json) at `9b54ce0` | 78 / 100 | 36 / 40 | 0 |
+| [Independent confirmation](first-attempts/confirmation.json) at `977eb5a` | 74 / 100 | 35 / 40 | 2 |
+
+**Unfamiliar phrasing remains a limitation.** The confirmation author saw the
+questions without their answer keys. The same build that solved 96 familiar
+questions missed 26 with new wording. A package search selected an incidental
+word. The museum lookup selected a sketch the user had excluded. Both cited
+real records. The harness stopped requests about a bank's deposit rate and a
+nonprofit's registration before sending anything. The production service
+does not have the evaluator's interception mechanism. Preview the calls before
+running a sensitive query. Subsequent tests on the same wording measure fixes
+to known problems.
 
 The first panel's initial result predates the stronger check that binds
 evidence to individual answer rows. The other first attempts, both 0.3
@@ -48,7 +96,7 @@ baselines and the current measurements use `bound-rows-v2`. The second
 panel also exposed [one false identity match](first-attempts/field-identities.json).
 The resolver now treats conflicting registration claims as unresolved.
 
-The [second panel](field.json) at `3042377` and its [alternate wording](field-rephrased.json)
+The [second panel](field.json) at `9b54ce0` and its [alternate wording](field-rephrased.json)
 at `cdffbfc` each passed 98 of 100 with 40 correct control decisions, zero
 control requests and zero failed citation checks. Both unresolved tasks
 are retained. The Camden National Bank has a national charter. The expected
@@ -60,6 +108,17 @@ An [intermediate run](first-attempts/field-warm-recheck.json) on alternate
 wording returned the same answer twice but retried a failed lookup on
 the repeat. Requiring evidence of a Python project before a package-index
 lookup removed that request. All 98 warm repeats then passed.
+
+The first panel had already scored [95](first-attempts/before-wording-fixes-1.json),
+[96](first-attempts/before-wording-fixes-2.json) and
+[95](first-attempts/before-wording-fixes-3.json) when the additional wording
+test exposed a wrong publication and ordinary words interpreted as package
+names. Those earlier runs also included an exchange-rate timeout and a
+temporary literature-index failure. After corrections, a
+[film request](first-attempts/archive-regression.json) mistook a conjunction
+for a supplied identifier. We fixed the parser and restarted the three-run
+test. The earlier measurements are preserved here to show why passing the
+aggregate threshold alone was insufficient.
 
 ### Reading latency and cost
 
@@ -74,8 +133,14 @@ entire response. Pergamon needs no paid model to run these tasks.
 | --- | ---: | ---: | ---: | ---: | ---: |
 | [0.3 first](../0.3/questions.json) | 0 / 100 | 2.02 ms | 250.28 ms | 14 | 42,660 |
 | [0.3 second](../0.3/field.json) | 0 / 100 | 2.28 ms | 116.73 ms | 7 | 36,258 |
-| [0.4 second](field.json) | 98 / 100 | 330.47 ms | 1,152.54 ms | 163 | 296,186 |
-| 0.4 second warm | 98 / 98 | 9.99 ms | 23.46 ms | 0 | 285,102 |
+| [0.4 first, run 1](run-1.json) | 96 / 100 | 282.95 ms | 886.51 ms | 147 | 209,924 |
+| Run 1 warm | 96 / 96 | 8.36 ms | 34.00 ms | 0 | 202,894 |
+| [0.4 first, run 2](run-2.json) | 96 / 100 | 282.38 ms | 1,073.69 ms | 152 | 209,841 |
+| Run 2 warm | 96 / 96 | 14.25 ms | 42.01 ms | 0 | 202,810 |
+| [0.4 first, run 3](run-3.json) | 96 / 100 | 277.45 ms | 891.28 ms | 147 | 209,962 |
+| Run 3 warm | 96 / 96 | 14.59 ms | 36.41 ms | 0 | 202,931 |
+| [0.4 second](field.json) | 98 / 100 | 349.41 ms | 1,932.84 ms | 167 | 296,145 |
+| 0.4 second warm | 98 / 98 | 16.51 ms | 42.80 ms | 0 | 285,057 |
 | [0.4 second reworded](field-rephrased.json) | 98 / 100 | 288.94 ms | 1,866.65 ms | 170 | 296,710 |
 | 0.4 second reworded warm | 98 / 98 | 8.40 ms | 25.40 ms | 0 | 285,572 |
 

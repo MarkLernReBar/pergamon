@@ -97,3 +97,51 @@ Experiments that missed a release check. Keep the original measurement when a la
 - **Context:** A new reference search at `3042377` returned a page about a command-line tool before the Python library. [Preserved run](docs/benchmarks/0.4/first-attempts/field-warm-recheck.json), `field-packages-06`.
 - **Failing check:** All 98 repeat answers matched, but only 97 avoided a network request. One request repeated an unsuccessful lookup for an unrelated name. The service does not cache the error.
 - **Next time, try:** Check for evidence of the requested ecosystem in the reference before trying its name at the index. Count attempts even when a later candidate succeeds. The [new run](docs/benchmarks/0.4/field-rephrased.json) reproduced all 98 answers without new requests.
+
+## [2026-12-13] Carry the same request across different wording
+
+- **Status:** `OPEN`
+- **Diagnosis:** `model-ceiling`
+- **Model / Harness:** Opt-in interpreter, independently reworded first panel
+- **Goal:** Maintain at least 90 correct results out of 100 and 38 of 40 control decisions with different sentence structure.
+- **Prompt used:**
+  > Preserve the information need, constraints, identities and missing inputs. Ask naturally in different words.
+- **Context:** `9b54ce0` cleared the original checks three times. The alternate wording was frozen before seeing the output. [First exposure](docs/benchmarks/0.4/first-attempts/questions-rephrased.json) and [reproducible wording](scripts/acceptance/rephrased/cases.json).
+- **Failing check:** 78/100 and 36/40, zero control requests. An ordinary verb and a preposition became package names. The index supplied real but irrelevant records. A paper match missed an author. All four missed controls asked for clarification instead of declining the unsupported action or prediction.
+- **Next time, try:** Require evidence tying a subject to the requested role, distinguish predicates from proper names, and match authors against the actual byline. Rerun the same inputs as a regression check. Preserve this first score and measure another blind rewrite after freezing the corrections.
+
+## [2026-12-13] Keep an archive request in the right mode
+
+- **Status:** `SOLVED`
+- **Diagnosis:** `missing-check`
+- **Model / Harness:** Archive routing and the live question evaluator
+- **Goal:** Look up a supplied identifier exactly and search when the user asks to discover it.
+- **Prompt used:**
+  > Identify a film from its director, year and subject. Give the archive item identifier and the catalogued title.
+- **Context:** `764c3ec`, [observed failure](docs/benchmarks/0.4/first-attempts/archive-regression.json), `culture-04`.
+- **Failing check:** This run scored 95/100. The new precedence for supplied IDs incorrectly treated “and” after “identifier” as an item code. The archive reported no such item. The result remained a failure even though the aggregate passed.
+- **Next time, try:** Distinguish identifiers from conjunctions and keep both types of request in the test set. A live check after the change confirmed both original and reworded exact and descriptive lookups. The three-run gate started over.
+
+## [2026-12-13] Keep a multi-place postal code citable
+
+- **Status:** `SOLVED`
+- **Diagnosis:** `missing-check`
+- **Model / Harness:** Live postal questions, report validation, CSV export and refresh
+- **Goal:** Preserve every locality served by a postal code and avoid guessing a weather location.
+- **Prompt used:**
+  > Which town is served by postcode 1800 in Belgium?
+- **Context:** The previous examples covered one locality per code. The Belgian lookup returned two and Australian postcode 2000 returned six.
+- **Failing check:** Two locations shared an ID and the report validator rejected inconsistent values. A new check for shared codes failed for ordinary lookup and both weather window sizes.
+- **Next time, try:** Keep the [locality key](docs/adr/0009-shared-postcodes.md) and exercise multiple countries. After the change, live CSV and JSON snapshots agreed on two, six and one places respectively for Belgium, Australia and Swiss postcode 1700. Each fresh read produced an empty change export. Weather for a shared code asked for a specific locality.
+
+## [2026-12-13] Verify the right subject under unfamiliar phrasing
+
+- **Status:** `OPEN`
+- **Diagnosis:** `model-ceiling`
+- **Model / Harness:** Local question interpreter with a second independent rewrite of the first panel
+- **Goal:** Keep at least 90 correct answers, 38 correct decisions and no publisher attempts on ambiguous or unsupported requests.
+- **Prompt used:**
+  > Ask for the same information in your own words, preserving all constraints.
+- **Context:** At `977eb5a` the original inputs scored 96/100 three times. An independent author received the questions without the answer key. The rewritten prompts were frozen before running the [confirmation panel](docs/benchmarks/0.4/first-attempts/confirmation.json).
+- **Failing check:** 74/100 answers and 35/40 controls. A request about deposit rates and a nonprofit with no stated jurisdiction triggered two attempts, both intercepted. Genuine citations supported the wrong subjects, including a sketch the question excluded and a book about the requested author.
+- **Next time, try:** Check the subject, requested relationship and exclusions against each record before reporting success. Require missing jurisdiction or product details before a lookup. Reruns can test these corrections. Only a new independent evaluation can establish how well the workflow transfers to unseen questions.

@@ -195,3 +195,54 @@ def test_live_refresh_reconciles_stable_and_moving_records():
             assert window["rows"] == diff.unchanged + len(diff.changed)
     assert stable["changes"]["unchanged"] == 50 and not stable["exported_keys"]
     assert moving["exported_keys"] == ["25544"]
+
+
+def test_three_independent_runs_match_frozen_cases_and_keep_audit_separate():
+    suite = SUITES / "cases"
+    times = []
+    reference = hashlib.sha256((suite / "questions.json").read_bytes()).hexdigest()
+    for n in (1, 2, 3):
+        result = json.loads((DATA / f"run-{n}.json").read_bytes())
+        times.append(review_run(suite, result))
+        audit = json.loads((DATA / f"run-{n}.audit.json").read_bytes())
+        assert audit["questions_sha256"] == reference
+        assert {r["id"] for r in audit["cases"]} == {
+            "places-04",
+            "places-05",
+            "banking-09",
+            "economics-09",
+        }
+        assert len(audit["cases"]) == audit["confirmed"] + audit["diverged"] + audit["failed"] == 4
+        assert audit["confirmed"] == sum(
+            case["status"] in ("confirmed", "confirmed-with-revision") for case in audit["cases"]
+        )
+    assert times == sorted(set(times))
+
+
+@pytest.mark.parametrize(
+    "panel,filename,correct,decisions,blocked",
+    [
+        ("cases", "questions-rephrased.json", 78, 36, 0),
+        ("confirmation", "confirmation.json", 74, 35, 2),
+    ],
+)
+def test_publish_first_attempts_including_wrong_and_intercepted_requests(
+    tmp_path, panel, filename, correct, decisions, blocked
+):
+    suite = tmp_path / panel
+    rebuild(panel, suite)
+    cases, controls, _ = load_suite(suite)
+    report = json.loads((DATA / "first-attempts" / filename).read_text())
+    assert report["suite_sha256"] == hashlib.sha256(
+        (suite / "questions.json").read_bytes() + (suite / "controls.json").read_bytes()
+    ).hexdigest()
+    rows = TypeAdapter(list[Receipt]).validate_python(report["results"])
+    assert [r.id for r in rows] == [q.id for q in [*cases, *controls]]
+    first, checks = rows[: len(cases)], rows[len(cases) :]
+    assert report["first"] == summarize(first)
+    assert report["controls"] == summarize(checks)
+    assert not report["passed"] and not report["baseline"]
+    assert report["first"]["passed"] == correct
+    assert report["controls"]["passed"] == decisions
+    assert report["controls"]["publisher_attempts"] == blocked
+    assert all("unsolicited-request" in row.issues for row in checks if row.hosts)

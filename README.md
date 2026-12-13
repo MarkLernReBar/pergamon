@@ -124,7 +124,9 @@ The [registry](docs/providers.md) contains **1,435 providers and 1,872 operation
 uv run --frozen pergamon plan 'alternative to Apollo' --inputs '{"query":"Microsoft Corporation","limit":3}'
 ```
 
-The registry count measures installed operations. The [0.4 evaluation](docs/benchmarks/0.4/README.md) starts with plain-language questions and checks returned values, identity evidence and citations. It also records failures, unresolved matches and preview behavior. The question workflow is opt-in. The [five-tool server](docs/mcp.md#five-tool-mode) remains the compact default.
+The [0.4 evaluation](docs/benchmarks/0.4/README.md) checks answers, identity evidence and citations. The interpreter answered **96 of 100 familiar questions** on three runs at `977eb5a`. With [fresh wording](docs/benchmarks/0.4/first-attempts/confirmation.json) it answered **74 of 100** and handled **35 of 40** ambiguous or unsupported requests correctly. The evaluator blocked two attempted lookups. A real source can still describe the wrong subject.
+
+Question mode is opt-in. Review the selected records and use `--preview` before sharing a query with publishers. The [five-tool server](docs/mcp.md#five-tool-mode) remains the compact default.
 
 The [0.3 reliability report](docs/reliability.md) covers the earlier provider sweep, credential gaps, publisher outages and cache load. Public endpoints and quotas change. The [research inventory](research/README.md) is tracked separately.
 

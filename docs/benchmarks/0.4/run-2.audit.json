@@ -1,0 +1,362 @@
+{
+  "auditor": "supplemental-field-adjudicator/v1",
+  "questions_sha256": "0a650d0c3aa186d633cba5274d21acf288bb9a8015f1131ae21d133e210f0a79",
+  "cases": [
+    {
+      "id": "places-04",
+      "status": "confirmed",
+      "why": "ZIP 15213 is Pittsburgh, PA; Open-Meteo reports 5.1 °C for the exact 2026-12-12T19:15 slot in America/New_York on the report grid, matching the selected row (5.1 °C).",
+      "checks": [
+        {
+          "name": "postal.city",
+          "ok": true,
+          "report": "Pittsburgh",
+          "independent": "Pittsburgh"
+        },
+        {
+          "name": "postal.state",
+          "ok": true,
+          "report": "PA",
+          "independent": "PA"
+        },
+        {
+          "name": "postal.coordinates",
+          "ok": true,
+          "report": [
+            40.444,
+            -79.9552
+          ],
+          "independent": [
+            40.444,
+            -79.9552
+          ]
+        },
+        {
+          "name": "weather.location-from-postal-record",
+          "ok": true,
+          "report": [
+            40.444,
+            -79.9552
+          ],
+          "independent": [
+            40.444,
+            -79.9552
+          ]
+        },
+        {
+          "name": "weather.interval",
+          "ok": true,
+          "report": 900.0,
+          "independent": 900
+        },
+        {
+          "name": "weather.15-minute-slot",
+          "ok": true,
+          "report": "2026-12-12T19:15",
+          "independent": 15
+        },
+        {
+          "name": "weather.selected-timestamp",
+          "ok": true,
+          "report": "2026-12-12T19:15:00",
+          "independent": "2026-12-12T19:15"
+        },
+        {
+          "name": "weather.retrieval-window",
+          "ok": true,
+          "report": "2026-12-12T19:15:00",
+          "independent": "2026-12-13T00:22:40.569441+00:00"
+        },
+        {
+          "name": "weather.grid",
+          "ok": true,
+          "report": [
+            40.44001,
+            -79.970955
+          ],
+          "independent": [
+            40.44001,
+            -79.970955
+          ]
+        },
+        {
+          "name": "weather.timezone",
+          "ok": true,
+          "report": "America/New_York",
+          "independent": "America/New_York"
+        },
+        {
+          "name": "weather.unit",
+          "ok": true,
+          "report": "°C",
+          "independent": "°C"
+        },
+        {
+          "name": "weather.exact-slot",
+          "ok": true,
+          "report": "2026-12-12T19:15",
+          "independent": "2026-12-12T19:15"
+        },
+        {
+          "name": "weather.temperature",
+          "ok": true,
+          "report": 5.1,
+          "independent": 5.1
+        }
+      ],
+      "references": [
+        "https://api.zippopotam.us/us/15213",
+        "https://api.open-meteo.com/v1/forecast?latitude=40.444&longitude=-79.9552&forecast_days=7&timezone=auto&temperature_unit=celsius&current=temperature_2m"
+      ],
+      "suite": {
+        "temperature_target": 5.3,
+        "temperature_tolerance": 0.5,
+        "target_reproduced_at_slot": true,
+        "provider_value_at_slot": 5.1,
+        "reading": "suite target also holds at the report's exact slot",
+        "city_match": true
+      }
+    },
+    {
+      "id": "places-05",
+      "status": "confirmed",
+      "why": "ZIP 98101 is Seattle, WA; Open-Meteo reports 4.6 °C for the exact 2026-12-12T16:15 slot in America/Los_Angeles on the report grid, matching the selected row (4.6 °C).",
+      "checks": [
+        {
+          "name": "postal.city",
+          "ok": true,
+          "report": "Seattle",
+          "independent": "Seattle"
+        },
+        {
+          "name": "postal.state",
+          "ok": true,
+          "report": "WA",
+          "independent": "WA"
+        },
+        {
+          "name": "postal.coordinates",
+          "ok": true,
+          "report": [
+            47.6114,
+            -122.3305
+          ],
+          "independent": [
+            47.6114,
+            -122.3305
+          ]
+        },
+        {
+          "name": "weather.location-from-postal-record",
+          "ok": true,
+          "report": [
+            47.6114,
+            -122.3305
+          ],
+          "independent": [
+            47.6114,
+            -122.3305
+          ]
+        },
+        {
+          "name": "weather.interval",
+          "ok": true,
+          "report": 900.0,
+          "independent": 900
+        },
+        {
+          "name": "weather.15-minute-slot",
+          "ok": true,
+          "report": "2026-12-12T16:15",
+          "independent": 15
+        },
+        {
+          "name": "weather.selected-timestamp",
+          "ok": true,
+          "report": "2026-12-12T16:15:00",
+          "independent": "2026-12-12T16:15"
+        },
+        {
+          "name": "weather.retrieval-window",
+          "ok": true,
+          "report": "2026-12-12T16:15:00",
+          "independent": "2026-12-13T00:22:40.733022+00:00"
+        },
+        {
+          "name": "weather.grid",
+          "ok": true,
+          "report": [
+            47.621212,
+            -122.33495
+          ],
+          "independent": [
+            47.621212,
+            -122.33495
+          ]
+        },
+        {
+          "name": "weather.timezone",
+          "ok": true,
+          "report": "America/Los_Angeles",
+          "independent": "America/Los_Angeles"
+        },
+        {
+          "name": "weather.unit",
+          "ok": true,
+          "report": "°C",
+          "independent": "°C"
+        },
+        {
+          "name": "weather.exact-slot",
+          "ok": true,
+          "report": "2026-12-12T16:15",
+          "independent": "2026-12-12T16:15"
+        },
+        {
+          "name": "weather.temperature",
+          "ok": true,
+          "report": 4.6,
+          "independent": 4.6
+        }
+      ],
+      "references": [
+        "https://api.zippopotam.us/us/98101",
+        "https://api.open-meteo.com/v1/forecast?latitude=47.6114&longitude=-122.3305&forecast_days=7&timezone=auto&temperature_unit=celsius&current=temperature_2m"
+      ],
+      "suite": {
+        "temperature_target": 1.9,
+        "temperature_tolerance": 0.5,
+        "target_reproduced_at_slot": false,
+        "provider_value_at_slot": 4.6,
+        "reading": "suite target is time-specific and does not hold at the report's exact slot",
+        "city_match": true
+      }
+    },
+    {
+      "id": "banking-09",
+      "status": "confirmed",
+      "why": "FDIC certificate 3890 is Simmons Bank: bank FED_RSSD 663245, parent holding-company RSSDHCR 1094828. The selected row cites both identifiers distinctly, matching the report.",
+      "checks": [
+        {
+          "name": "bank.certificate",
+          "ok": true,
+          "report": "3890",
+          "independent": "3890"
+        },
+        {
+          "name": "bank.name",
+          "ok": true,
+          "report": "Simmons Bank",
+          "independent": "Simmons Bank"
+        },
+        {
+          "name": "bank.fed_rssd",
+          "ok": true,
+          "report": "663245",
+          "independent": "663245"
+        },
+        {
+          "name": "bank.holding_company_rssd",
+          "ok": true,
+          "report": "1094828",
+          "independent": "1094828"
+        },
+        {
+          "name": "bank.distinct_rssd",
+          "ok": true,
+          "report": [
+            "663245",
+            "1094828"
+          ],
+          "independent": [
+            "663245",
+            "1094828"
+          ]
+        },
+        {
+          "name": "bank.headquarters_city",
+          "ok": true,
+          "report": "Pine Bluff",
+          "independent": "Pine Bluff"
+        },
+        {
+          "name": "bank.headquarters_state",
+          "ok": true,
+          "report": "AR",
+          "independent": "AR"
+        }
+      ],
+      "references": [
+        "https://api.fdic.gov/banks/institutions?filters=CERT%3A3890&fields=CERT%2CNAME%2CCITY%2CSTALP%2CFED_RSSD%2CRSSDHCR%2CNAMEHCR%2CACTIVE&limit=1&format=json"
+      ],
+      "suite": {
+        "suite_fdic_rssd_id": "1094828",
+        "provider_FED_RSSD": "663245",
+        "provider_RSSDHCR": "1094828",
+        "suite_value_reads": "RSSDHCR",
+        "reading": "suite value is the parent holding-company RSSD, not the bank's FED_RSSD"
+      }
+    },
+    {
+      "id": "economics-09",
+      "status": "confirmed",
+      "why": "World Bank SP.POP.TOTL for JP in 2020 is 126,261,000; the selected row reports 126,261,000 and matches. The row id worldbank:SP.POP.TOTL:JP:2020 carries the series, country and date.",
+      "checks": [
+        {
+          "name": "worldbank.series",
+          "ok": true,
+          "report": "SP.POP.TOTL",
+          "independent": "SP.POP.TOTL"
+        },
+        {
+          "name": "worldbank.country",
+          "ok": true,
+          "report": "JP",
+          "independent": "JP"
+        },
+        {
+          "name": "worldbank.date",
+          "ok": true,
+          "report": "2020",
+          "independent": "2020"
+        },
+        {
+          "name": "worldbank.value",
+          "ok": true,
+          "report": 126261000.0,
+          "independent": 126261000.0
+        },
+        {
+          "name": "report.id_series",
+          "ok": true,
+          "report": "worldbank:SP.POP.TOTL:JP:2020",
+          "independent": "SP.POP.TOTL"
+        },
+        {
+          "name": "report.id_country",
+          "ok": true,
+          "report": "worldbank:SP.POP.TOTL:JP:2020",
+          "independent": "JP"
+        },
+        {
+          "name": "report.id_date",
+          "ok": true,
+          "report": "worldbank:SP.POP.TOTL:JP:2020",
+          "independent": "2020"
+        }
+      ],
+      "references": [
+        "https://api.worldbank.org/v2/country/JP/indicator/SP.POP.TOTL?date=2020&format=json&per_page=100&page=1"
+      ],
+      "suite": {
+        "suite_record_id": "worldbank:indicator:JP:2020",
+        "series_id": "SP.POP.TOTL",
+        "series_id_in_suite_id": false,
+        "reading": "legacy suite id omits the indicator series and collides across indicators"
+      }
+    }
+  ],
+  "confirmed": 4,
+  "diverged": 0,
+  "failed": 0
+}

@@ -18,9 +18,9 @@ class Panel(BaseModel, extra="forbid"):
     prompts: dict[str, str] = Field(min_length=140, max_length=140)
 
 
-def rebuild(name: Literal["cases", "field"], output: Path) -> None:
+def rebuild(name: Literal["cases", "field", "confirmation"], output: Path) -> None:
     root = Path(__file__).parent
-    original = root / name
+    original = root / ("cases" if name == "confirmation" else name)
     panel = Panel.model_validate_json((root / "rephrased" / f"{name}.json").read_bytes())
     questions, controls, _ = load_suite(original)
     if set(panel.prompts) != {entry.id for entry in [*questions, *controls]}:
@@ -49,7 +49,7 @@ def rebuild(name: Literal["cases", "field"], output: Path) -> None:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("panel", choices=("cases", "field"))
+    parser.add_argument("panel", choices=("cases", "field", "confirmation"))
     parser.add_argument("--output", type=Path, required=True, help="A new directory")
     args = parser.parse_args()
     rebuild(args.panel, args.output)

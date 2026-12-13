@@ -73,6 +73,8 @@ For the other panel, use the following command. The alternate wording files chan
 uv run --frozen --with tiktoken==0.14.0 python scripts/acceptance/questions.py \
   --suite scripts/acceptance/field --warm --tokens --raw "$out/field" --output "$out/field.json"
 uv run --frozen python scripts/acceptance/rephrase.py field --output "$out/reworded-field"
+uv run --frozen python scripts/acceptance/rephrase.py cases --output "$out/reworded-cases"
+uv run --frozen python scripts/acceptance/rephrase.py confirmation --output "$out/confirmation"
 ```
 
 ### Chicago, structured questions and cache load
@@ -84,6 +86,7 @@ day=$(TZ=America/Chicago date +%F)
 uv run --frozen --with tiktoken==0.14.0 python scripts/acceptance/brief.py --tokens --output "$out/chicago"
 uv run --frozen python scripts/acceptance/chicago.py "$out/chicago/report.json" --date "$day" --output "$out/city.json"
 PERGAMON_LIVE_FEEDS=1 uv run --frozen pytest tests/test_public_snapshots.py
+PERGAMON_LIVE_POSTAL=1 uv run --frozen pytest tests/test_postal_identity.py
 uv run --frozen python scripts/verify_answers.py --output "$out/structured.json" --timeout 150
 uv run --frozen python scripts/benchmark_live.py --workers 12 --duration 60 --coalescing-callers 16 --json "$out/load.json"
 ```

@@ -67,8 +67,18 @@ _BOOK_RECORD_RE = re.compile(
     re.I,
 )
 _FILM_NOUN_RE = re.compile(
-    r"\b(?:films?|movies?|silent (?:shorts?|films?)|short films?|motion pictures?|"
+    r"\b(?:films?|movies?|shorts?|silent (?:shorts?|films?)|short films?|motion pictures?|"
     r"documentar(?:y|ies)|footage)\b",
+    re.I,
+)
+# A possession clause describes a work without using a work noun and a topic
+# verb: "belongs to an Ohio art museum" or "is preserved in a film archive".
+_HOLDING_FRAME_RE = re.compile(
+    r"\b(?:belongs? to|is held by|held by|is housed|housed at|hangs (?:at|in)|"
+    r"is on (?:display|view)|(?:is\s+)?(?:preserved|archived|kept)\s+(?:at|in|by)|"
+    r"permanent collection)\b"
+    r"[^.;?!]{0,80}?\b(?:museums?|galleries|gallery|collections?|archives?|"
+    r"catalog(?:ue)?s?|librar(?:y|ies)|institutes?)\b",
     re.I,
 )
 _ARCHIVE_CONTEXT_RE = re.compile(
@@ -100,7 +110,7 @@ _IA_URL_RE = re.compile(
 )
 _IA_ID_RE = re.compile(
     r"\b(?:internet archive|archive\.org)?\s*(?:item\s+)?"
-    r"(?:identifier|item\s+id)\s*[:#]?\s*[\"']?([A-Za-z0-9][A-Za-z0-9._-]{0,199})",
+    r"(?:identifier|item\s+id)\b\s*[:#]?\s*[\"']?([A-Za-z0-9][A-Za-z0-9._-]{0,199})",
     re.I,
 )
 _ACCESSION_RE = re.compile(
@@ -115,6 +125,21 @@ _CREATOR_YEAR_RE = re.compile(r"(?:'s|’s)\s*((?:1[0-9]{3}|20[0-9]{2}))\b")
 _YEAR_RE = re.compile(r"\b(1[0-9]{3}|20[0-9]{2})\b")
 _ARTICLE_START_RE = re.compile(r"^(?:a|an|the)\s+")
 _CAPITAL_START_RE = re.compile(r"^[A-Z0-9]")
+# A contrast excludes a variant: "not the smaller oil sketch", "excluding study".
+_NEGATION_RE = re.compile(
+    r"\b(?:not\s+(?:the|a|an|its|their)\s+|excluding\s+|except\s+(?:for\s+)?|"
+    r"rather\s+than\s+(?:(?:the|a|an|its|their)\s+)?|"
+    r"instead\s+of\s+(?:(?:the|a|an|its|their)\s+)?|"
+    r"other\s+than\s+(?:(?:the|a|an|its|their)\s+)?|"
+    r"as\s+opposed\s+to\s+(?:(?:the|a|an|its|their)\s+)?)"
+    r"(?P<phrase>[^—–,;:!?.()\[\]]{1,80})",
+    re.I,
+)
+# Words in a contrast that name the act of excluding, not the excluded variant.
+_NEGATION_FILLER = frozenset(
+    "the a an its their for of to and or one ones version versions copy copies "
+    "edition editions".split()
+)
 # A copy or derivative of a film, not the film record itself.
 _VARIANT_TOKENS = frozenset(
     "color colour colored coloured colourized tinted black white restored remastered "
@@ -189,8 +214,8 @@ _STOPWORDS = frozenset(
     treatises object objects medium mediums credit credits credited publication
     publications bibliography bibliographies painter painters maker makers introduced
     introduces braids braided describes describe explores explored argues argued
-    painted shown displayed seen depicted
-    chronicles chronicled tells telling follows followed
+    painted shown displayed seen depicted chronicles chronicled tells telling follows followed
+    stated preserved archived housed held displayed viewed
     i'm i've i'd you're we're they're it's don't doesn't isn't aren't
     """.split()
 )
@@ -203,7 +228,8 @@ _FRAMING_WORDS = frozenset(
     brought brings bring weaves weave weaving woven framed frames framing recounts
     recounted recount retells retell retold retelling narrates narrated traces traced
     trace introduction coined popularised popularized popularises popularizes ignited
-    sparked spurred shaped shaping idea ideas notion notions
+    sparked spurred shaped shaping idea ideas notion notions rather instead
+    piece pieces signature
     """.split()
 )
 
@@ -235,6 +261,7 @@ class HoldingsRoute(Route):
     museum: Museum | None = None
     artwork_type: str | None = None
     terms: tuple[str, ...] = ()
+    exclude: tuple[str, ...] = ()
     exact: bool = False
 
 
@@ -258,6 +285,7 @@ def _content_terms(
     year: int | None,
     *,
     creator_is_field: bool = True,
+    exclude: tuple[str, ...] = (),
 ) -> tuple[str, ...]:
     """Clue words for a search, most distinctive first.
 
@@ -272,6 +300,8 @@ def _content_terms(
         ignored.update(_tokens(title))
     if year:
         ignored.add(str(year))
+    # Words in an excluded variant do not describe the work being asked for.
+    ignored.update(exclude)
     ranked: list[tuple[int, int, int, str]] = []
     seen: set[str] = set()
     for position, match in enumerate(_WORD_RE.finditer(text)):
@@ -297,6 +327,39 @@ def _content_terms(
     words = [entry[3] for entry in ranked]
     additional = int(bool(names) and names[-1] in words[:4])
     return tuple(words[: 4 + additional])
+
+
+def _negation_tokens(text: str) -> tuple[str, ...]:
+    """Words that name a variant the question rules out ("not the oil sketch").
+
+    A contrast is checked against the record's title only.  A phrase such as "the
+    smaller oil sketch" contributes its own words, so a record titled for the
+    sketch is refused even when the asked-for work shares its title words.
+    """
+    found: list[str] = []
+    for clause in _NEGATION_RE.finditer(text):
+        words = [_norm(word[0]) for word in _WORD_RE.finditer(clause["phrase"])]
+        for word in words:
+            if not word or word in _NEGATION_FILLER or word in found:
+                continue
+            found.append(word)
+    # Keep the phrase's own order and the nearest contrasts; a long question may
+    # carry several unrelated negations.
+    return tuple(found[:6])
+
+
+def _excluded(pick: Pick, exclude: tuple[str, ...]) -> bool:
+    """True when the record's own title names the variant that was ruled out."""
+    if not exclude:
+        return False
+    title = set(_tokens(pick.record.title))
+    if not title:
+        return False
+    matched = title.intersection(exclude)
+    if len(matched) >= 2:
+        return True
+    head = next((word for word in reversed(exclude) if word not in _STOPWORDS), exclude[-1])
+    return head in title
 
 
 def _clean_title(value: str) -> str | None:
@@ -401,7 +464,64 @@ def _possessive_creator(text: str) -> str | None:
     return None
 
 
-def _creator_facts(text: str) -> tuple[str | None, bool]:
+_NAME = r"[A-ZÀ-ÖØ-Þ][\w'\u2019.-]*(?:\s+[A-ZÀ-ÖØ-Þ][\w'\u2019.-]*){1,3}"
+# An author-first form names the maker before the work noun: "the 1962 Carson
+# book on pesticides".  A year immediately before or after the name keeps a
+# title-like phrase from being read as a person.
+_AUTHOR_FIRST_RE = re.compile(
+    rf"(?P<name>{_NAME})\s+(?P<after>(?:(?:1[0-9]{{3}}|20[0-9]{{2}})\s+)?)"
+    rf"(?:books?|novels?|novellas?|memoirs?|biograph(?:y|ies)|monographs?|treatises?)\b"
+)
+_YEAR_BEFORE_RE = re.compile(r"(?:1[0-9]{3}|20[0-9]{2})\s*$")
+_YEAR_AFTER_RE = re.compile(r"^\s*(?:1[0-9]{3}|20[0-9]{2})\b")
+_NOT_A_NAME_BEFORE = frozenset(
+    "on of in at by for from with about whose its their".split()
+)
+
+
+def _author_first(text: str, title: str | None) -> str | None:
+    """The maker named before a work noun, when a year anchors the phrase."""
+    for match in _AUTHOR_FIRST_RE.finditer(text):
+        name = _clean_creator(match["name"])
+        if not name:
+            continue
+        if not (
+            _YEAR_BEFORE_RE.search(text, 0, match.start("name"))
+            or _YEAR_AFTER_RE.match(match["after"])
+        ):
+            continue
+        # A year and a name before a bare "book" can be a title instead ("the 1860
+        # Tide Tables book").  Only a following topic phrase makes it a maker.
+        if not re.match(rf"\s+{_TOPIC_LINK}\b", text[match.end() :], re.I):
+            continue
+        # Title words are not a person: a supplied title owns its own words.
+        if title and set(_tokens(name)).intersection(_tokens(title)):
+            continue
+        before = text[: match.start("name")]
+        previous = _WORD_RE.findall(before)
+        if previous and _norm(previous[-1]) in _NOT_A_NAME_BEFORE:
+            continue
+        return name
+    return None
+
+
+def _about_creator(pick: Pick, creator: str) -> bool:
+    """A title that discusses the named person is not that person's work."""
+    name = _norm(creator)
+    if not name:
+        return False
+    title = pick.record.title
+    if name not in _norm(title):
+        return False
+    surname = name.split()[-1]
+    if re.search(rf"\b{re.escape(surname)}['\u2019]s\b", title, re.I):
+        return True
+    return bool(re.search(r"\b(?:about|on|behind|life of|biography of)\b", _norm(title)))
+
+
+def _creator_facts(
+    text: str, *, title: str | None = None, author_first: bool = False
+) -> tuple[str | None, bool]:
     """Return (creator, whether the wording attributes the work to that person).
 
     A possessive can belong to the maker ("Hopper's painting") or to the topic
@@ -412,6 +532,8 @@ def _creator_facts(text: str) -> tuple[str | None, bool]:
     explicit = _clean_creator(_author(text))
     if explicit:
         return explicit, True
+    if author_first and (named := _author_first(text, title)):
+        return named, True
     name = _possessive_creator(text)
     if not name:
         return None, False
@@ -704,6 +826,12 @@ def _eligible(pick: Pick, route: HoldingsRoute, terms: tuple[str, ...]) -> bool:
         None,
         route.artwork_type,
     ):
+        return False
+    # A ruled-out variant and a work about the maker are both contradictory
+    # candidates, whatever their title, creator or date fields show.
+    if _excluded(pick, route.exclude):
+        return False
+    if route.creator and _about_creator(pick, route.creator):
         return False
     if route.title:
         if _title_score(route.title, pick.record.title) < 0.55:
@@ -1283,17 +1411,29 @@ def _interpret_art(text: str, suggestion: str | None) -> Route | None:
     if _OBJECT_NUMBER_RE.search(text) and not implied:
         return None
     title = explicit_title(text) or _suggestion(suggestion)
-    creator, strict = _creator_facts(text)
+    creator, strict = _creator_facts(text, title=title)
     year = _year(text, title)
+    exclude = _negation_tokens(text)
     subject = text
     artist = _ARTIST_SUBJECT.match(text)
     if artist and (name := _clean_creator(artist["artist"])):
         creator, strict = name, True
         subject = artist["subject"]
-    terms = _content_terms(subject, title, creator, year)
-    named_place = bool(named or _SUPPORTED_COLLECTION_RE.search(text))
-    described = (artist is not None or _work_topic(text)) and not _LIST_RE.search(text)
-    if not (title or suggestion or _indirect(text) or described or (named_place and terms)):
+    terms = _content_terms(subject, title, creator, year, exclude=exclude)
+    # An implied museum is still a geographical constraint, and a possession
+    # clause describes a work even when its title words are buried.
+    named_place = bool(named or _SUPPORTED_COLLECTION_RE.search(text) or implied)
+    listing = bool(_LIST_RE.search(text))
+    described = (
+        artist is not None or _work_topic(text) or _HOLDING_FRAME_RE.search(text)
+    ) and not listing
+    if not (
+        title
+        or suggestion
+        or (_indirect(text) and not listing)
+        or described
+        or (named_place and terms and not listing)
+    ):
         return None
     if not any((title, creator, terms)):
         return None
@@ -1320,6 +1460,7 @@ def _interpret_art(text: str, suggestion: str | None) -> Route | None:
         creator_strict=strict,
         year=year,
         terms=terms,
+        exclude=exclude,
         calls=calls,
         alternatives=[item for item in alternatives if item not in calls],
         subject=title or creator or " ".join(terms[:3]),
@@ -1334,12 +1475,23 @@ def _interpret_book(text: str, suggestion: str | None) -> Route | None:
     ):
         return None
     title = explicit_title(text) or _suggestion(suggestion)
-    creator, strict = _creator_facts(text)
+    creator, strict = _creator_facts(text, title=title, author_first=True)
     year = _year(text, title)
-    terms = _content_terms(text, title, creator, year, creator_is_field=strict)
+    exclude = _negation_tokens(text)
+    terms = _content_terms(
+        text, title, creator, year, creator_is_field=strict, exclude=exclude
+    )
     # A request for several works is a list, not a description of one work.
-    described = _work_topic(text) and not _LIST_RE.search(text)
-    if not (title or suggestion or described or (_BOOK_RECORD_RE.search(text) and creator)):
+    listing = bool(_LIST_RE.search(text))
+    described = (
+        _work_topic(text) or _HOLDING_FRAME_RE.search(text)
+    ) and not listing
+    if not (
+        title
+        or suggestion
+        or described
+        or (_BOOK_RECORD_RE.search(text) and creator and not listing)
+    ):
         return None
     if not any((title, creator, terms)):
         return None
@@ -1364,6 +1516,7 @@ def _interpret_book(text: str, suggestion: str | None) -> Route | None:
         creator_strict=strict,
         year=year,
         terms=terms,
+        exclude=exclude,
         calls=calls,
         alternatives=alternatives,
         subject=title or creator or " ".join(terms[:3]),
@@ -1373,10 +1526,14 @@ def _interpret_book(text: str, suggestion: str | None) -> Route | None:
 
 def _interpret_film(text: str, suggestion: str | None) -> Route | None:
     title = explicit_title(text) or _suggestion(suggestion)
-    creator, strict = _creator_facts(text)
+    creator, strict = _creator_facts(text, title=title)
     year = _year(text, title)
-    terms = _content_terms(text, title, creator, year)
-    if not (title or suggestion or _indirect(text) or _work_topic(text)):
+    exclude = _negation_tokens(text)
+    terms = _content_terms(text, title, creator, year, exclude=exclude)
+    described = (
+        _work_topic(text) or _HOLDING_FRAME_RE.search(text)
+    ) and not _LIST_RE.search(text)
+    if not (title or suggestion or _indirect(text) or described):
         return None
     query = _film_query(title, creator, year, terms)
     if not query or not any((title, creator, terms)):
@@ -1399,6 +1556,7 @@ def _interpret_film(text: str, suggestion: str | None) -> Route | None:
         creator_strict=strict,
         year=year,
         terms=terms,
+        exclude=exclude,
         calls=[call("internetarchive", "items.search", query=query, limit=20)],
         alternatives=alternatives,
         subject=title or creator or " ".join(terms[:3]),

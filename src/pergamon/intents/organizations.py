@@ -11,6 +11,7 @@ from pydantic import JsonValue
 
 from pergamon import registration
 from pergamon.intents import Route, call
+from pergamon.questions import Link
 
 if TYPE_CHECKING:
     from pergamon.questions import Row
@@ -20,7 +21,8 @@ if TYPE_CHECKING:
 def _flat(text: str) -> str:
     decomposed = unicodedata.normalize("NFKD", text)
     folded = "".join(ch for ch in decomposed if not unicodedata.combining(ch))
-    words = re.findall(r"\w+", folded.replace(".", "").casefold())
+    # "Hermès International's" and the register's "HERMES INTERNATIONAL" are one name.
+    words = re.findall(r"\w+", re.sub(r"['’]s\b", "", folded.replace(".", "").casefold()))
     if len(words) > 1 and words[0] == "the":
         words = words[1:]
     return " ".join(words)
@@ -176,7 +178,7 @@ _STATE_BASED = re.compile(r"\b(" + _STATE_PATTERN + r")-based\b", re.I)
 _STATE_PAREN = re.compile(r"\(\s*(" + _STATE_PATTERN + r")\s*\)", re.I)
 _STATE_BEFORE = re.compile(
     r"\b(" + _STATE_PATTERN + r")\s+(?:non-?profit|charity|foundation|organization|"
-    r"organisation)\b",
+    r"organisation|tax-exempt)\b",
     re.I,
 )
 _STATE_CODE_CUED = re.compile(
@@ -207,7 +209,8 @@ _RESEARCH_TERM = re.compile(
 )
 _NONPROFIT_SPECIFIC = re.compile(
     r"\b(?:non-?profit|not-for-profit|tax[- ]exempt|501\s*\(\s*c\s*\)\s*\(\s*3\s*\)|"
-    r"IRS|ProPublica|Nonprofit\s+Explorer)\b",
+    r"IRS|ProPublica|Nonprofit\s+Explorer|NTEE|exempt[- ]organi[sz]ations?|"
+    r"(?:IRS\s+)?ruling\s+date)\b",
     re.I,
 )
 _NONPROFIT_AMBIGUOUS = re.compile(
@@ -279,7 +282,8 @@ _OTHER_DOMAIN = re.compile(
     r"trademarks?|patents?|copyright|domain\s+names?|stock\s+price|share\s+price|"
     r"market\s+cap|earnings|valuation|funding\s+round|phone\s+(?:number|no\.?)|"
     r"telephone\s+(?:number|no\.?)|email\s+address|website|"
-    r"contact\s+(?:details|information|info|person|number|email)|annual\s+report|filings?|"
+    r"contact\s+(?:details|information|info|person|number|email)|annual\s+report|"
+    r"filings?(?!\s+(?:address|city|state|location))|"
     r"lawsuit|latest\s+news|news\s+(?:about|on|for)|news\s+articles?|"
     r"grants?\s+(?:from|to)|grant\s+(?:funding|program|applications?)|revenue\s+(?:of|for|in)|"
     r"annual\s+revenue|tuition|admissions|scholarships?|rankings?|"
@@ -292,6 +296,21 @@ _BANK_BRANCH = re.compile(
     re.I,
 )
 _URL = re.compile(r"https?://|www\.", re.I)
+# An explicitly excluded company can otherwise become the highest-ranked name.
+_NAME_RUN = (
+    r"[\"“]?[A-ZÀ-Ý][\w.&'’-]*(?:\s+(?:(?:of|the|and|&|de|van)\s+)*[A-ZÀ-Ý][\w.&'’-]*)*[\"”]?"
+)
+# The register's English title reads as a capitalized name; its own short name is a label.
+_BRREG_TITLE = re.compile(
+    r"(?:the\s+)?(?:Norwegian\s+)?Central\s+Coordinating\s+Register\s+for\s+Legal\s+Entities",
+    re.I,
+)
+_EXCLUDED = re.compile(
+    rf"\s*\(\s*(?i:not|excluding|except|unlike|rather than|instead of|other than)\s+"
+    rf"(?i:the\s+)?{_NAME_RUN}\s*\)"
+    rf"|,?\s+(?i:and\s+)?(?i:not|excluding|rather than|instead of|other than)\s+"
+    rf"(?i:the\s+)?{_NAME_RUN}"
+)
 _ROR_URL = re.compile(r"(?:https?://)?(?:www\.)?ror\.org/", re.I)
 
 # --------------------------------------------------------------------------- identifier patterns
@@ -529,6 +548,13 @@ _VERB_AFTER = frozenset(
 # A hyphen followed by lowercase ("New York-based") makes a compound adjective that
 # qualifies a later name, not part of it.
 _COMPOUND = re.compile(r"^[A-Z][\w'’.]*-[a-z][\w'’\-]*$")
+# "San Francisco-based Internet Archive": the place and its participle qualify the name
+# that follows. They are never part of it, so the whole run is dropped.
+_PLACE_MODIFIER = re.compile(
+    r"-(?:based|headquartered|registered|incorporated|domiciled|located|listed|founded|"
+    r"owned|run|operated|funded|backed|area|wide)$",
+    re.I,
+)
 # Single words that are registry vocabulary rather than a name.
 _LABEL = re.compile(
     r"^(?:lei|ror|siren|siret|cnpj|ein|vat|vies|irs|hq|naf|nace|cnae|ntee|id|ids|gleif|"
@@ -570,6 +596,12 @@ _FORM_CLASS: dict[str, str] = {
     "srl": "srl", "societa a responsabilita limitata": "srl",
     "corp": "corp", "corporation": "corp", "co": "co", "company": "co",
     "holdings": "holdings", "group": "group", "lp": "lp", "llp": "llp", "kk": "kk",
+}
+# A legal form some languages write before the name ("Aktieselskapet Vinmonopolet") where the
+# register prints it after ("VINMONOPOLET AS").
+_LEADING_FORM: dict[str, str] = {
+    "aktieselskapet": "as", "aksjeselskapet": "as", "aksjeselskap": "as",
+    "aktieselskab": "as", "aktieselskabet": "as",
 }
 # The long form a register may print where the caller abbreviated the legal form.
 _FORM_LONG: dict[str, str] = {
@@ -635,6 +667,9 @@ def _state_code(value: str) -> str | None:
     return _STATE_LOOKUP.get(value.casefold())
 
 
+_OWN_CODE = re.compile(r"(?:\s+[A-Z][\w.]*)*\s*,\s*(D\.C\.|[A-Z]{2})(?!\w)")
+
+
 def _us_state(text: str) -> str | None:
     for pattern in (
         _STATE_CUED,
@@ -646,7 +681,11 @@ def _us_state(text: str) -> str | None:
     ):
         match = pattern.search(text)
         if match:
-            return _state_code(match.group(1))
+            # "Washington, DC" and "Kansas City, MO" name a city that shares its word with
+            # a state; the code written after it is the state of the record.
+            own = _OWN_CODE.match(text, match.end())
+            code = own and own.group(1).replace(".", "")
+            return code if code in _US_CODES else _state_code(match.group(1))
     for pattern in (_STATE_CODE_CUED, _STATE_CODE_BEFORE, _STATE_CODE_AFTER):
         match = pattern.search(text)
         if match and match.group(1) in _US_CODES:
@@ -660,7 +699,13 @@ def _implied_country(text: str) -> str | None:
         (r"\borganisasjonsnummer\b|\borg\.?\s*nr\b|Brreg|Brønnøysund|Enhetsregisteret", "NO"),
         (r"\bY-tunnus\b|\byritystunnus\b|\bPRH\b|\bYTJ\b", "FI"),
         (r"\bCNPJ\b|BrasilAPI|Receita\s+Federal", "BR"),
-        (r"\bEIN\b|ProPublica|Nonprofit\s+Explorer|\bIRS\b", "US"),
+        (r"\bCNAE\b", "BR"),
+        (r"\bNAF\b|\bINSEE\b|Infogreffe", "FR"),
+        (
+            r"\bEIN\b|ProPublica|Nonprofit\s+Explorer|\bIRS\b|\bNTEE\b|"
+            r"501\s*\(\s*c\s*\)|exempt[- ]organi[sz]ation|\bruling\s+date\b",
+            "US",
+        ),
         (r"Charity\s+Commission|GB-CHC|findthatcharity", "GB"),
     ):
         if re.search(pattern, text, re.I):
@@ -760,19 +805,28 @@ def _runs(tokens: list[tuple[str, int]]) -> list[list[int]]:
                 current = []
                 continue
             current.append(index)
-            if _COMPOUND.match(token):
+            if _PLACE_MODIFIER.search(token):
+                current = []
+            elif _COMPOUND.match(token):
+                runs.append(current)
+                current = []
+            elif len(current) > 1 and _possessive(token) and _closes_name(token):
+                # The possessive ending a corporate suffix separates the next qualifier.
                 runs.append(current)
                 current = []
             elif (
                 len(current) > 1
                 and _possessive(token)
-                and _closes_name(token)
                 and index + 1 < len(tokens)
-                and _place_abbreviation(tokens[index + 1][0])
+                and (
+                    _place_abbreviation(tokens[index + 1][0])
+                    or _state_code(tokens[index + 1][0]) is not None
+                )
             ):
-                # "the Mozilla Foundation's U.S. status": the possessive of a name that
-                # ends in its own kind of body, followed by a place abbreviation, closes
-                # the name. A spelled-out place ("Danish parent") stays with the run.
+                # "the Mozilla Foundation's U.S. status", "Khan Academy's California
+                # entity": a possessive followed by a place states the place of the
+                # name's own record, so the name ends at the possessive. A demonym
+                # ("Danish parent") stays with the run.
                 runs.append(current)
                 current = []
             continue
@@ -860,6 +914,16 @@ def _candidate_name(
             indices.pop(0)
     if not words:
         return None
+    # "registered in Norway for Yara International ASA": a place joined to the name by "for"
+    # and cued by a locative preposition is the register searched, not part of the name.
+    if "for" in words[1:-1] and indices[0] and tokens[indices[0] - 1][0].casefold() in {
+        "in", "at", "from", "within", "across"
+    }:
+        cut = words.index("for", 1)
+        place = " ".join(words[:cut])
+        if _country_code(place) or _state_code(place):
+            del words[: cut + 1]
+            del indices[: cut + 1]
     # An imperative that opens the sentence ("Take Acme Society Inc, ...") is not part of a
     # multi-word name; a lone capitalized word is left for the other rules to judge.
     if len(words) > 1 and words[0].casefold() in _IMPERATIVE:
@@ -874,13 +938,10 @@ def _candidate_name(
     last = words[-1]
     if _possessive(last):
         base = re.sub(r"['’]s$", "", last)
-        if len(words) > 1 and (
-            _form_key(words[-2]) is not None
-            # "Siemens AG's" and "Mozilla Foundation's" end in the organization's own
-            # legal form or kind of body, so the possessive is grammar, not the name.
-            or _form_key(base) is not None
-            or base.strip(".").casefold() in _ENTITY_SUFFIX
-        ):
+        if len(words) > 1:
+            # A multi-word name rarely ends in a possessive of its own ("Hermès
+            # International's registered office"). Registers and the name comparison
+            # both ignore the possessive, so a name that really ends in 's still matches.
             words[-1] = base
         elif following := _neighbour(tokens, indices[-1], 1):
             field = following[0].strip(".,;:?!\"“”")
@@ -918,7 +979,11 @@ def _score(tokens: list[tuple[str, int]], start: int, end: int, name: str) -> fl
         value -= 4.0
     if _possessive(words[0]):
         value -= 3.0
-    if any(_possessive(word) for word in words[1:]):
+    if _possessive(tokens[end][0]):
+        # "The LEGO Group's Danish parent company is LEGO A/S": a name that is only the
+        # possessor of a qualifier does not outrank the name the question goes on to give.
+        value -= 6.0
+    elif any(_possessive(word) for word in words[1:]):
         value -= 2.0
     before = _neighbour(tokens, start, -1)
     if before:
@@ -929,6 +994,9 @@ def _score(tokens: list[tuple[str, int]], start: int, end: int, name: str) -> fl
             value += 1.0
         elif re.fullmatch(r"[a-z][a-z'’\-]*", head):
             value += 1.0
+        if head in {"in", "near", "around"} and len(words) == 1 and suffix is None:
+            # "Legrand France in Limoges": a lone word after a locative is a place.
+            value -= 3.0
     after = _neighbour(tokens, end, 1)
     if after:
         tail = after[0].casefold().strip(".,;:?!\"“”")
@@ -1225,6 +1293,10 @@ def _named_route(text: str) -> Route | None:
             "registrant. Name the organization itself, or give its registry identifier."
         )
 
+    if research and specific_nonprofit and source != "ror":
+        # "Khan Academy" and "Mozilla Foundation" can carry a research word in the name;
+        # an IRS or NTEE field asks for the tax-exempt record, not the ROR entry.
+        research = False
     if research:
         if name:
             return _ror_search(name, region, limit, unique)
@@ -1388,9 +1460,11 @@ def _local_search(
     *,
     option: str = "query",
 ) -> Route:
+    core = _core_name(name)
     return OrganizationRoute(
         calls=[call(provider, capability, **{option: name})],
         alternatives=[
+            *([call(provider, capability, **{option: core})] if core else []),
             call(
                 "gleif",
                 "lei-records.search",
@@ -1428,7 +1502,24 @@ def _stems(name: str) -> tuple[list[str], str | None]:
                 break
         else:
             break
+    if words and (lead := _LEADING_FORM.get(words[0])) and len(words) > 1:
+        forms.insert(0, lead)
+        del words[0]
     return words, "".join(forms) or None
+
+
+def _core_name(name: str) -> str | None:
+    """The name without a legal form written before or after it, if it has one."""
+    words = name.split()
+    while len(words) > 1 and (
+        _LEADING_FORM.get(_flat(words[0])) or _form_key(words[-1]) is not None
+    ):
+        if _LEADING_FORM.get(_flat(words[0])):
+            words.pop(0)
+        else:
+            words.pop()
+    core = " ".join(words)
+    return core if core != name else None
 
 
 _PARENTHETICAL = re.compile(r"\([^)]*\)|\[[^\]]*\]")
@@ -1457,6 +1548,11 @@ def _carries(pick: Pick, target: str) -> bool:
         if name.startswith(target + " "):
             tail = name[len(target) + 1 :].split()
             if tail and all(word.strip(".") in _LEGAL_FORM for word in tail):
+                return True
+            # A jurisdiction removed for the search may appear in the registered name.
+            if len(tail) > 1 and tail[0] in {"of", "in", "at", "from"} and _geographic(
+                " ".join(tail[1:])
+            ):
                 return True
         # The register may spell out a legal form the caller abbreviated.
         stem, form = _stems(name)
@@ -1504,6 +1600,47 @@ async def _detail(run: Run, route: OrganizationRoute, pick: Pick, target: str) -
         return found[0]
     run.note("The register detail disagrees with the selected name or number.", incomplete=True)
     return None
+
+
+# A national register answers a name with every entity that bears it. The LEI directory
+# publishes the number a legal entity is registered under, so one exactly named LEI
+# record can say which of several same-named register records is the one it describes.
+_BRIDGE: dict[str, tuple[str, str]] = {
+    "fr-recherche-entreprises": ("FR", "siren"),
+    "brreg-enhetsregisteret": ("NO", "organisation_number"),
+}
+
+
+async def _corroborate(
+    run: Run, route: OrganizationRoute, candidates: list[Pick], target: str
+) -> tuple[Pick, Pick] | None:
+    """Pick the one register record that the LEI directory names by registration number.
+
+    Returns the register record and the LEI record only when exactly one LEI record in the
+    register's jurisdiction carries the requested name, and exactly one candidate carries
+    the number that LEI record publishes. Anything else stays a candidate list.
+    """
+    bridge = _BRIDGE.get(route.calls[0].provider)
+    if bridge is None or not target or not route.subject:
+        return None
+    country, key = bridge
+    found = await run.read(
+        call("gleif", "lei-records.search", query=route.subject, field="entity.legalName"), 10
+    )
+    named = [
+        pick
+        for pick in found
+        if pick.record.facts.get("jurisdiction") == country and _carries(pick, target)
+    ]
+    if len(named) != 1 or not (number := named[0].record.identifiers.get(key)):
+        return None
+    matching = [
+        pick
+        for pick in candidates
+        if _carries(pick, target)
+        and _identifier(key, pick.record.identifiers.get(key, "")) == number
+    ]
+    return (matching[0], named[0]) if len(matching) == 1 else None
 
 
 def _mentioned(pick: Pick, target: str) -> bool:
@@ -1594,6 +1731,11 @@ async def collect(run: Run, route: Route) -> list[Row]:
             selected = banks
             run.note("Narrowed same-name records to French monetary intermediation (NAF 64.1). "
                      "The activity classification alone cannot establish authorization.")
+    bridged: Pick | None = None
+    if len(selected) > 1:
+        if (match := await _corroborate(run, route, selected, target)) is not None:
+            selected, bridged = [match[0]], match[1]
+            exact = selected
     if len(selected) == 1:
         detailed = await _detail(run, route, selected[0], target)
         if detailed is not None:
@@ -1612,6 +1754,23 @@ async def collect(run: Run, route: Route) -> list[Row]:
             incomplete=True,
         )
     rows = [pick.row() for pick in selected[:size]]
+    if bridged is not None:
+        run.note(
+            "Several register records share this name. The LEI directory lists exactly one "
+            "entity of the name in this jurisdiction, and it gives this record's registration "
+            "number. Other same-name registrations without an LEI cannot be ruled out."
+        )
+        row = rows[0]
+        row.fields["lei"] = bridged.fact("identifiers.lei")
+        row.fields["lei_name"] = bridged.fact("title")
+        row.links["registration"] = Link(
+            status="match",
+            reason="The LEI record and the register record carry the same registration number.",
+            fields=["title", "identifiers", "lei", "lei_name"],
+        )
+        for fact in row.fields.values():
+            if fact.record_id == selected[0].record.id:
+                fact.confidence = "corroborated"
     if len(rows) > 1 or not exact:
         for row in rows:
             for fact in row.fields.values():
@@ -1622,13 +1781,34 @@ async def collect(run: Run, route: Route) -> list[Row]:
 # --------------------------------------------------------------------------- entry point
 
 
+# These two registers publish the organization's own web address, so "website" there is a
+# requested field of the record rather than a request for a different kind of lookup.
+_WEBSITE_REGISTERS = frozenset({"ror", "uk-charity"})
+
+
+def _other_domain(text: str) -> bool:
+    found = [match.group(0).casefold() for match in _OTHER_DOMAIN.finditer(text)]
+    if found and set(found) == {"website"} and _source(text) in _WEBSITE_REGISTERS:
+        return False
+    return bool(found)
+
+
+def explicit_register(text: str) -> bool:
+    """A registry named by the caller outranks an industry word in a company name."""
+    return bool(
+        _BRREG_TITLE.search(text)
+        or _NORWAY_REQUEST.search(text)
+        or re.search(r"\b(?:business|company|enterprise) regist(?:er|ry)\b", text, re.I)
+    )
+
+
 def interpret(question: str) -> Route | None:
-    text = question.strip()
+    text = _BRREG_TITLE.sub("Brreg", _EXCLUDED.sub("", question.strip()))
     if not text:
         return None
     if _URL.search(text) and not _ROR_URL.search(text):
         return None
-    if _OTHER_DOMAIN.search(text) or _BANK_BRANCH.search(text):
+    if _other_domain(text) or _BANK_BRANCH.search(text):
         return None
     route = _identifier_route(text)
     if route is not None:

@@ -47,8 +47,15 @@ def _words(text: str) -> set[str]:
     return terms
 
 
+# A double-quoted span is a literal wherever it ends (a published description may
+# carry commas and apostrophes); a single-quoted one is only a bare word or phrase.
+_QUOTATION = re.compile(
+    r"""(?<!\w)(?:"([^"\n]{2,160})"|“([^”\n]{2,160})”|['‘]([\w -]{2,100})['’])(?!\w)"""
+)
+
+
 def _quoted(text: str) -> list[str]:
-    return re.findall(r"""(?<!\w)["'“‘]([\w -]{2,100})["'”’](?!\w)""", text)
+    return [next(group for group in match.groups() if group) for match in _QUOTATION.finditer(text)]
 
 
 # --------------------------------------------------------------------------- task clues
@@ -267,6 +274,9 @@ _NAME_ORIGIN = re.compile(
     r"\b(?:took|takes|got|gets|gained|gains|deriv\w+|coin\w*)\b[^.?!;]{0,25}\bnam(?:e|es)\b|"
     r"\bnam(?:e|es)\b[^.?!;]{0,25}\b(?:comes?\s+from|is\s+derived|deriv\w+|coined)\b"
 )
+
+
+_TIED = "Several registry records fit the described job and the question does not single one out."
 
 
 class _Concept(NamedTuple):
@@ -616,7 +626,7 @@ def _described_clue(question: str) -> PackageClue | None:
     )
 
 
-def interpret(question: str) -> PackageClue | None:
+def _legacy_interpret(question: str) -> PackageClue | None:
     if (clue := _task_clue(question)) is not None:
         return clue
     if not (software_media.wants_package_suggestion(question) or _role_question(question)):
@@ -807,11 +817,7 @@ async def _select(run: Run, route: PackageClue, picks: list[Pick]) -> list[Row]:
     )
     top = _rank(ordered[0], route, run.request.question, shape)
     if len(ordered) > 1 and _rank(ordered[1], route, run.request.question, shape) == top:
-        run.note(
-            "Several registry records fit the described job and the question does not single "
-            "one out.",
-            incomplete=True,
-        )
+        run.note(_TIED, incomplete=True)
         return []
     run.note(_basis(route))
     return [await _package_row(run, route, ordered[0])]
@@ -880,6 +886,8 @@ async def _blend(run: Run, clue: PackageClue, picks: list[Pick]) -> list[Row]:
 
 
 async def collect(run: Run, route: PackageClue) -> list[Row]:
+    if isinstance(route, PackageIdentity):
+        return await _identify(run, route)
     picks = (
         await run.read_many(
             route.calls, 8 if route.registry == "pypi" else 20, columns=("downloads",)
@@ -957,3 +965,734 @@ async def _package_row(run: Run, route: PackageClue, pick: Pick) -> Row:
             if pick.record.facts.get("downloads"):
                 result.fields["downloads"] = pick.fact("facts.downloads")
     return result
+
+
+# --------------------------------------------------------------------------- identity
+# A request that identifies one project by what it is, or by a name it states
+# loosely, is read the way a person reads a registry: a stated name is a
+# candidate until the record behind it publishes the description the request
+# gives, and a description is a search whose hits are judged by how much of the
+# request their own published text covers.  Nothing here knows a project: the
+# evidence is the registry's wording, never a keyword's resemblance to a name.
+
+
+class PackageIdentity(PackageClue):
+    """Resolve the one project a request names or describes.
+
+    ``fallback`` is the interpretation the request would have received without
+    this route.  When one exists it runs first and is kept only if the record it
+    selects publishes the description the request gives; otherwise the registry
+    is read for the stated name and description.
+    """
+
+    fallback: Route | None = None
+    fallback_first: bool = False
+
+
+class _Name(NamedTuple):
+    text: str
+    cue: int  # 1 naming act, 2 apposition, 3 capitalised or identifier-shaped
+    variants: tuple[str, ...]
+
+    @property
+    def strong(self) -> bool:
+        return self.cue <= 2
+
+
+class _Subject(NamedTuple):
+    registry: str
+    names: tuple[_Name, ...]
+    clauses: tuple[tuple[str, ...], ...]  # content tokens of each descriptive clause
+    excluded: frozenset[str]  # identifiers the request rules out
+    kinds: frozenset[str]  # stems of the kind of project asked for: parser, client, ...
+
+
+_ECOSYSTEM_KEY = {
+    "pypi": "python",
+    "npmjs": "node",
+    "crates": "rust",
+    "rubygems": "ruby",
+    "packagist": "php",
+    "nuget": "dotnet",
+}
+
+# Registry reads: (capability, option) for an exact record, and the search call.
+_EXACT = {
+    "pypi": ("packages.get", "project"),
+    "npmjs": ("packages.get", "package"),
+    "crates": ("crates.get", "crate"),
+}
+_SEARCH = {
+    "npmjs": "packages.search",
+    "crates": "crates.search",
+    "rubygems": "gems.search",
+    "packagist": "packages.search",
+    "nuget": "packages.search",
+}
+
+# Closed-class vocabulary of the request itself - how it asks, which attribute it
+# wants back and what it calls the thing - never of the project's job.
+_REQUEST = frozenset(
+    "which what who whom whose where when why how does do did is are was were be been being "
+    "has have had can could would should will may might publish publishes published "
+    "publisher say says said state states stated list lists listed give gives given tell "
+    "tells show shows call calls called itself themselves named name names known describe "
+    "describes described describing billed advertised marketed labelled labeled "
+    "description descriptions summary summaries record "
+    "records entry entries page pages registry registries metadata field fields attribute "
+    "attributes licence license licenses licences expression expressions homepage homepages "
+    "website websites site sites url urls link links address version versions repository "
+    "source maintainer maintainers author authors latest current official exact project "
+    "projects package packages provide provides providing offer offers offering carry "
+    "carries identify identifies find finds there under download downloads weekly monthly "
+    "daily total count many much number".split()
+)
+_FUNCTION = frozenset("for using used via per".split())
+_CONTAINERS = frozenset(
+    "library libraries module modules crate crates gem gems dependency dependencies "
+    "artifact artifacts".split()
+)
+_DESCRIPTION_LINE = re.compile(r"\b(?:summary|description|title|tagline)\s+line\b", re.I)
+_CLAUSE_BREAK = re.compile(
+    r"[,;?!()\[\]]+|:\s|\.\s|\s[-–—]\s|"
+    r"\b(?:and|but|so|because|while|whereas)\s+"
+    r"(?=(?:what|which|how|where|who|when|it|its|is|does)\b)",
+    re.I,
+)
+# How a request introduces what the project is or does.  A question with none of
+# these only asks about an attribute of something else.
+_INTRODUCES = re.compile(
+    r"\b(?:(?:is|are|was)\s+(?:an?|the|one)|(?:described|billed|advertised|known|marketed)\s+as|"
+    r"(?:calls|describes|bills|advertises|labels|presents)\s+(?:itself|themselves)|"
+    r"provid(?:e|es|ing)|offers?|gives?|implements?|supports?|handles?|lets?|allows?|"
+    r"enables?|supplies|delivers?|wraps?|parses?|renders?|generates?|helps?|used\s+(?:for|to)|"
+    r"for|that)\b|^\s*(?:the|an?)\b",
+    re.I,
+)
+_TOKEN = re.compile(r"[A-Za-z0-9][A-Za-z0-9.+#_'-]*")
+_APPOSITIVE = re.compile(
+    r"(?P<head>(?:[A-Z][\w.+#-]*\s+){0,3}[\w@./+#-]{2,}),\s+(?:the|a|an|its)\s"
+)
+_NAMING = re.compile(
+    r"\b(?:known\s+as|dubbed|branded\s+as)\s+(?:the\s+)?"
+    r"(?P<run>[\w.+#@/-]+(?:\s+(?:[A-Z][\w.+#-]*|\d[\w.]*)){0,3})"
+)
+_CAPITALISED = re.compile(
+    r"(?<![\w.@/-])(?P<run>[A-Z][\w.+#-]*(?:\s+(?:[A-Z][\w.+#-]*|\d[\w.]*)){0,3})"
+)
+_IDENTIFIER_SHAPE = re.compile(
+    r"\b(?:[a-z]+\d+[a-z\d]*|[a-z0-9]+(?:_[a-z0-9]+)+|[a-z]+[A-Z][A-Za-z]*)\b"
+)
+_VENDOR_SLASH = re.compile(r"(?<![\w@/.-])[a-z0-9][\w.-]*/[a-z0-9][\w.-]*(?![\w/])")
+_PLURAL_REQUEST = re.compile(
+    r"\b(?:packages|libraries|crates|gems|modules|alternatives|options|candidates)\b"
+    r"|\b(?:recommend|browse|compare|top|best|rank)\b",
+    re.I,
+)
+
+
+def _stop(token: str) -> bool:
+    """A token no registry identifier or description is built from."""
+    folded = token.casefold().strip(".")
+    return (
+        folded in _REQUEST
+        or folded in _CONTAINERS
+        or folded in _FUNCTION
+        or folded in software_media._CONNECTIVE
+        or folded in _ECOSYSTEM_WORDS
+        or folded.removesuffix(".js") in _ECOSYSTEM_WORDS
+        or len(folded) < 3
+        or folded.isdigit()
+    )
+
+
+def _positive(question: str) -> tuple[str, frozenset[str]]:
+    """The question without ruled-out clauses, plus the identifiers those clauses name."""
+    excluded: set[str] = set()
+    for clause in _NEGATED_CLAUSE.finditer(question):
+        for token in re.findall(r"[\w@.+#-]+(?:/[\w.+#-]+)+|[\w.+#-]+", clause.group(0)):
+            if any(mark in token.strip(".") for mark in "/.-_"):
+                excluded.add(token.casefold().strip(".,"))
+    positive = _NEGATED_CLAUSE.sub(" ", question)
+    return _DESCRIPTION_LINE.sub(" ", positive), frozenset(excluded)
+
+
+def _trim(run: str) -> list[str]:
+    """Drop grammar, ecosystem labels and acronyms from the edges of a capitalised run."""
+    tokens = run.split()
+
+    def edge(token: str) -> bool:
+        bare = token.strip(".,")
+        if bare.isdigit():
+            return False
+        return (
+            _stop(bare)
+            or (bare.isupper() and len(bare) <= 4 and not any(c.isdigit() for c in bare))
+            or bare.casefold() in software_media._FORMATS
+            or bare.casefold() in software_media._VENDOR_STOP
+        )
+
+    while tokens and edge(tokens[0]):
+        tokens.pop(0)
+    while tokens and edge(tokens[-1]):
+        tokens.pop()
+    return tokens
+
+
+def _variants(tokens: list[str], registry: str) -> tuple[str, ...]:
+    ecosystem = _ECOSYSTEM_KEY[registry]
+    spellings = [tokens[0]] if len(tokens) == 1 else ["".join(tokens), "-".join(tokens)]
+    found: list[str] = []
+    for spelling in spellings:
+        normal = software_media._normalize(spelling, ecosystem)
+        if normal and normal not in found:
+            found.append(normal)
+    return tuple(found)
+
+
+def _names(positive: str, registry: str) -> list[_Name]:
+    found: dict[str, _Name] = {}
+
+    def add(tokens: list[str], cue: int) -> None:
+        variants = _variants(tokens, registry) if tokens else ()
+        key = re.sub(r"[^a-z0-9]", "", "".join(tokens).casefold())
+        if variants and key and (key not in found or cue < found[key].cue):
+            found[key] = _Name(" ".join(tokens), cue, variants)
+
+    for match in _NAMING.finditer(positive):
+        run = match["run"].split()
+        words = run[:1] if run[0][:1].islower() else _trim(match["run"])
+        if words and not _stop(words[0]):
+            add(words, 1)
+    for match in _APPOSITIVE.finditer(positive):
+        words = match["head"].split()
+        words = words[-1:] if words[-1][:1].islower() else (_trim(match["head"]) or words[-1:])
+        if words and not _stop(words[-1]) and words[-1].casefold() not in software_media._FORMATS:
+            add(words, 2)
+    for match in _CAPITALISED.finditer(positive):
+        before = positive[: match.start()].rstrip()
+        words = _trim(match["run"])
+        if not words or ((not before or before[-1] in ".!?") and len(words) == 1):
+            continue
+        add(words, 3)
+    for match in _IDENTIFIER_SHAPE.finditer(positive):
+        if not _stop(match.group(0)):
+            add([match.group(0)], 3)
+    return sorted(found.values(), key=lambda name: name.cue)[:4]
+
+
+def _clauses(positive: str, names: list[_Name]) -> tuple[tuple[str, ...], ...]:
+    """The descriptive clauses of a request, with the project's own name taken out.
+
+    Only a name the request states unmistakably - a naming act or an apposition -
+    leaves the description: a capitalised word may equally belong to the
+    description itself ("Unit Testing framework").
+    """
+    stated = {
+        token.casefold()
+        for name in names
+        if name.strong
+        for token in re.findall(r"[\w.+#@/-]+", name.text)
+    }
+    found: list[tuple[str, ...]] = []
+    introduced = False
+    # A quoted phrase is one description: its commas separate adjectives of the same
+    # project, not clauses, and a phrase of several words can only be a description.
+    quotes: list[str] = []
+
+    def lift(match: re.Match[str]) -> str:
+        phrase = next(group for group in match.groups() if group)
+        if " " in phrase.strip():
+            quotes.append(phrase)
+            return " "
+        return match.group(0)
+
+    rest = _QUOTATION.sub(lift, positive)
+    for clause in (*quotes, *_CLAUSE_BREAK.split(rest)):
+        tokens = [
+            token.strip(".'_-")
+            for token in _TOKEN.findall(clause)
+            if token.casefold().strip(".'_-") not in stated
+        ]
+        content = tuple(token for token in tokens if token and not _stop(token))
+        if len(content) >= 2:
+            found.append(content)
+            introduced |= clause in quotes or _INTRODUCES.search(clause) is not None
+    return tuple(found) if introduced else ()
+
+
+def _stated_name(positive: str) -> bool:
+    """Whether the request gives a name the established exact lookup already handles."""
+    return bool(
+        software_media._INSTALL_TARGET.search(positive)
+        or software_media._SCOPED.search(positive)
+        or software_media._COORDINATE.search(positive)
+        or software_media._NAMED.search(positive)
+        or _VENDOR_SLASH.search(positive)
+        or software_media._quoted_name(positive)
+    )
+
+
+def _subject(question: str) -> _Subject | None:
+    choices = software_media._ecosystems(question)
+    registry = _REGISTRIES.get(choices[0]) if len(choices) == 1 else None
+    if registry is None:
+        return None
+    text = " ".join(question.split())
+    if (
+        "://" in text
+        or software_media._SECURITY.search(text)
+        or software_media._ACADEMIC.search(text)
+        or not software_media._package_context(text)
+        or _STANDARD.search(text)
+        or _BROAD.search(text)
+        or _PLURAL_REQUEST.search(text)
+        or software_media._limit(text)
+    ):
+        return None
+    positive, excluded = _positive(text)
+    # A quoted word is a name or a fragment of one, never a description: it is
+    # looked up as written, or asked about as a fusion, by the established route.
+    if _stated_name(positive) or any(
+        " " not in software_media._clean(q.group(1))
+        for q in software_media._QUOTED.finditer(positive)
+    ):
+        return None
+    names = _names(positive, registry)
+    clauses = _clauses(positive, names)
+    if not clauses or (registry not in _SEARCH and not names):
+        return None
+    spoken = " ".join(token for clause in clauses for token in clause).casefold()
+    kinds = frozenset(_words(" ".join(_describing_kinds(spoken))))
+    return _Subject(registry, tuple(names), clauses, excluded, kinds)
+
+
+def _search_texts(subject: _Subject) -> list[str]:
+    """Query texts for the descriptive clauses, then the three most distinctive words."""
+    texts = []
+    for clause in subject.clauses:
+        words = list(dict.fromkeys(token.casefold() for token in clause))[:8]
+        texts.append(" ".join(words))
+    keywords = sorted({t.casefold() for clause in subject.clauses for t in clause}, key=len)
+    if len(keywords) > 3:
+        texts.append(" ".join(keywords[-3:]))
+    return list(dict.fromkeys(texts))
+
+
+def _search_call(registry: str, text: str, *, popular: bool = False) -> RecordCall:
+    if registry == "rubygems":
+        return call(registry, _SEARCH[registry], query=text)
+    if popular:
+        return call(registry, _SEARCH[registry], query=text, sort="downloads", limit=20)
+    return call(registry, _SEARCH[registry], query=text, limit=20)
+
+
+def _name_calls(subject: _Subject, *, strong: bool, variants: int) -> list[RecordCall]:
+    calls: list[RecordCall] = []
+    for name in subject.names:
+        if name.strong != strong:
+            continue
+        for variant in name.variants[:variants]:
+            if variant.casefold() in subject.excluded:
+                continue
+            if subject.registry in _EXACT:
+                capability, option = _EXACT[subject.registry]
+                calls.append(call(subject.registry, capability, **{option: variant}))
+            else:
+                calls.append(_search_call(subject.registry, variant))
+    return calls
+
+
+def _first_reads(subject: _Subject) -> list[RecordCall]:
+    """Stated names, then the descriptions that need no further evidence to try."""
+    calls = _name_calls(subject, strong=True, variants=1)[:2]
+    if subject.registry in _SEARCH:
+        clauses = _search_texts(subject)[: len(subject.clauses)]
+        calls.extend(_search_call(subject.registry, text) for text in clauses[:2])
+        if subject.registry == "crates":
+            # Its relevance order misses the long-established project that states the
+            # same job in a few words; the same search ordered by use does not.
+            calls.append(_search_call(subject.registry, clauses[0], popular=True))
+    return calls
+
+
+def _more_reads(subject: _Subject) -> list[RecordCall]:
+    """Every other spelling of every candidate name and the remaining descriptions."""
+    calls = _name_calls(subject, strong=True, variants=3)
+    calls += _name_calls(subject, strong=False, variants=3)[:2]
+    if subject.registry in _SEARCH:
+        calls.extend(_search_call(subject.registry, t) for t in _search_texts(subject)[2:][:2])
+    first = _first_reads(subject)
+    return [c for c in calls if c not in first]
+
+
+def _identity(question: str, legacy: PackageClue | None) -> PackageIdentity | None:
+    subject = _subject(question)
+    if subject is None:
+        return None
+    first = _first_reads(subject)
+    # A stated name is the strongest evidence there is, so it is read before the
+    # established interpretation is tried.
+    stated = any(name.strong for name in subject.names)
+    fallback: Route | None = legacy
+    if fallback is None:
+        generic = software_media.interpret(question)
+        fallback = generic if generic is not None and generic.calls else None
+    # Only an established task reading is tried first; a plain lookup built from
+    # the question's own words is the last resort, not the first.
+    use_fallback = isinstance(fallback, PackageClue) and not stated
+    if not first and not use_fallback:
+        return None
+    base = (fallback.calls if use_fallback and fallback else first) or first
+    return PackageIdentity(
+        calls=list(base),
+        alternatives=[c for c in (*first, *(fallback.calls if fallback else [])) if c not in base],
+        registry=subject.registry,
+        phrase=" ".join(subject.clauses[0])[:120],
+        scope=(
+            "Registry records for the named or described project, accepted only when "
+            "the record's own published text supports the request"
+        ),
+        fallback=fallback,
+        fallback_first=use_fallback,
+        **(
+            {
+                key: getattr(legacy, key)
+                for key in ("blend", "anchor", "shape", "broad", "standard")
+            }
+            if legacy
+            else {}
+        ),
+    )
+
+
+def _literal(legacy: PackageClue | None, question: str) -> bool:
+    """Whether the established reading rests on wording the question quotes.
+
+    Quoted fragments of a name and a quoted phrase from a description are
+    literal evidence; they are looked up as written, never re-read as a topic.
+    """
+    return legacy is not None and (
+        legacy.blend is not None
+        or (
+            legacy.registry == "rubygems"
+            and legacy.anchor is None
+            and any(" " in quoted for quoted in _quoted(question.casefold()))
+        )
+    )
+
+
+def interpret(question: str) -> PackageClue | Route | None:
+    legacy = _legacy_interpret(question)
+    if _literal(legacy, question):
+        return legacy
+    if found := _identity(question, legacy) or legacy:
+        return found
+    # PyPI cannot search descriptions: a request that describes a project without naming
+    # it is asked for the name rather than taken for another domain.
+    if (
+        software_media._ecosystems(question) == ["python"]
+        and software_media.wants_package_suggestion(question)
+        and (route := software_media._package_route(question)) is not None
+        and route.clarify
+    ):
+        return route
+    return None
+
+
+class _Fit(NamedTuple):
+    named: bool
+    kind: bool
+    coverage: float  # share of the request's words the record's text carries
+    hits: int
+    tight: float  # share of the record's own words the request carries
+
+    @property
+    def score(self) -> float:
+        """Harmonic mean: a long description that mentions everything is not a better match."""
+        both = self.coverage + self.tight
+        return 2 * self.coverage * self.tight / both if both else 0.0
+
+
+def _slug(value: str) -> str:
+    return re.sub(r"[^a-z0-9]", "", value.casefold())
+
+
+def _bare(title: str) -> str:
+    """A record's own name without its publisher scope."""
+    return title.rsplit("/", 1)[-1]
+
+
+def _fit(pick: Pick, subject: _Subject) -> _Fit:
+    present = _words(_text(pick))
+    best = (0.0, 0)
+    for clause in subject.clauses:
+        stems = _words(" ".join(clause))
+        hits = sum(1 for stem in stems if _seen(stem, present))
+        best = max(best, (hits / len(stems), hits)) if stems else best
+    summary = {stem for stem in _words(_summary(pick)) if stem not in software_media._CONNECTIVE}
+    slugs = {_slug(variant) for name in subject.names for variant in name.variants}
+    return _Fit(
+        _slug(_bare(pick.record.title)) in slugs,
+        all(_seen(kind, present) for kind in subject.kinds),
+        best[0],
+        best[1],
+        best[1] / max(len(summary), 1),
+    )
+
+
+def _qualified(fit: _Fit, subject: _Subject) -> bool:
+    """Whether a record's own wording supports the request enough to answer it."""
+    widest = max(len(clause) for clause in subject.clauses)
+    if fit.named:
+        return fit.hits >= 1 and fit.coverage >= 0.5
+    # A long request carries context words no record repeats; several distinct
+    # shared words are then as good as a high proportion.
+    return (fit.hits >= min(2, widest) and fit.coverage >= 0.6) or fit.hits >= 4
+
+
+def _derives(record: str, root: str) -> bool:
+    """Whether a record's name is the root's name republished, extended or embedded."""
+    name, base = _bare(record).casefold(), _bare(root).casefold()
+    if name == base:
+        return "/" in record and "/" not in root
+    return bool(re.search(r"(?:^|[-_.])" + re.escape(base) + r"(?:[-_.]|$)", name))
+
+
+# How far ahead of every other supported record a match must be to stand alone: a
+# record that carries nearly all of the description needs less of a lead than one
+# that carries only part of it.
+_MARGIN_FULL = 0.1
+_MARGIN_PARTIAL = 0.25
+
+
+def _settle(picks: dict[str, Pick], subject: _Subject) -> tuple[list[Pick], str]:
+    """Pick the one record the evidence supports, or report why none can be chosen."""
+    scored = [
+        (pick, fit)
+        for pick in picks.values()
+        if pick.record.title.casefold() not in subject.excluded
+        and _qualified(fit := _fit(pick, subject), subject)
+    ]
+    if not scored:
+        return [], "none"
+    scored.sort(key=lambda item: (item[1].named, item[1].kind, item[1].score), reverse=True)
+    lead = scored[0][1]
+    margin = _MARGIN_FULL if lead.coverage >= 0.8 else _MARGIN_PARTIAL
+    tied = [
+        (p, f)
+        for p, f in scored
+        if f.named == lead.named and f.kind == lead.kind and f.score >= lead.score - margin
+    ]
+    if len(tied) == 1:
+        return [tied[0][0]], "unique"
+    roots = [p for p, _ in tied]
+    tied = [
+        (p, f)
+        for p, f in tied
+        if not any(_derives(p.record.title, r.record.title) for r in roots if r is not p)
+    ]
+    if len(tied) == 1:
+        return [tied[0][0]], "lineage"
+    ordered = sorted(tied, key=lambda item: _downloads(item[0]), reverse=True)
+    top, second = _downloads(ordered[0][0]), _downloads(ordered[1][0])
+    if top > 0 and top >= 10 * max(second, 0):
+        return [ordered[0][0]], "usage"
+    return [p for p, _ in ordered[:3]], "ambiguous"
+
+
+def _selected(run: Run, rows: list[Row]) -> list[Pick]:
+    """The retrieved records a set of answer rows cite."""
+    picks: list[Pick] = []
+    for row in rows:
+        cell = next(iter(row.fields.values()))
+        if cell.source < len(run.report.sources):
+            for record in run.report.sources[cell.source].records:
+                if record.id == cell.record_id:
+                    picks.append(Pick(cell.source, record))
+    return picks
+
+
+async def _identify(run: Run, route: PackageIdentity) -> list[Row]:
+    subject = _subject(run.request.question)
+    if subject is None:
+        return await _defer(run, route)
+    pool: dict[str, Pick] = {}
+    legacy_rows: list[Row] = []
+    noted = 0
+    first = _first_reads(subject)
+
+    async def read(calls: list[RecordCall]) -> None:
+        if calls:
+            for group in await run.read_many(calls, 20, columns=("downloads",)):
+                for pick in group:
+                    pool.setdefault(pick.record.id, pick)
+
+    chosen: list[Pick] = []
+    how = "none"
+    if route.fallback_first:
+        # The established reading runs first.  It stands if the record it selects
+        # publishes the description given and is also what the evidence in the
+        # records it retrieved supports; a tie it reports stands unless that
+        # evidence can break it.
+        noted = len(run.report.coverage.limitations)
+        legacy_rows = await _defer(run, route)
+        for index, source in enumerate(run.report.sources):
+            # Only the registry's own records can answer; a reference page that
+            # helped the established reading is not a package.
+            if source.call.provider == route.registry:
+                for record in source.records:
+                    pool.setdefault(record.id, Pick(index, record))
+        chosen, how = _settle(pool, subject)
+        picks = _selected(run, legacy_rows)
+        if _TIED in run.report.coverage.limitations:
+            if how == "ambiguous" or not chosen:
+                return legacy_rows
+        elif legacy_rows and picks and all(
+            (fit := _fit(p, subject)).kind
+            and _qualified(fit, subject)
+            and fit.coverage >= 0.8
+            for p in picks
+        ):
+            # Its own text repeats nearly all of the description.  A partial match
+            # could be the best of a poor search, so only this one is kept unread.
+            agreed = {p.record.id for p in picks} <= {c.record.id for c in chosen}
+            if agreed or not chosen:
+                if len(picks) == 1 and len(legacy_rows) == 1:
+                    return [await _confirmed(run, route, picks[0], legacy_rows[0])]
+                return legacy_rows
+        _retract(run, noted)
+    if not chosen or route.fallback_first:
+        await read(first)
+        chosen, how = _settle(pool, subject)
+    for step in _more_reads(subject):
+        if chosen:
+            break
+        await read([step])
+        chosen, how = _settle(pool, subject)
+    if not chosen:
+        named = [
+            pick
+            for pick in pool.values()
+            if _fit(pick, subject).named and pick.record.title.casefold() not in subject.excluded
+        ]
+        if named:
+            run.note(
+                "A record carries the name the request gives, but its own text does not "
+                "repeat the description. It is a candidate.",
+                incomplete=True,
+            )
+            return _doubtful([pick.row() for pick in named[:3]])
+        if legacy_rows:
+            run.note(
+                "The selected record's own text does not support the described job.",
+                incomplete=True,
+            )
+            return _doubtful(legacy_rows)
+        rows = await _defer(run, route)
+        if rows:
+            run.note(
+                "A name taken from the question's wording matched a record, but no record's "
+                "own text supports the description. It is a candidate.",
+                incomplete=True,
+            )
+        return _doubtful(rows)
+    rows = [pick.row() for pick in chosen]
+    if how == "ambiguous":
+        run.note(
+            "Several records publish equally good support for the request, and none is "
+            "clearly the original. They are candidates.",
+            incomplete=True,
+        )
+        return _doubtful(rows)
+    run.note(
+        {
+            "unique": "Selected because the record's own published text supports the request "
+            "better than any other record retrieved.",
+            "lineage": "Several records publish the same wording. Selected the one the others "
+            "are named after or republish.",
+            "usage": "Several records publish the same wording. Selected the one with far "
+            "higher download activity, which is not proof of origin.",
+        }[how]
+    )
+    return [await _confirmed(run, route, chosen[0])]
+
+
+def _doubtful(rows: list[Row]) -> list[Row]:
+    """Mark rows as candidates: a lead the evidence does not confirm is not an answer."""
+    for row in rows:
+        for cell in row.fields.values():
+            cell.confidence = "candidate"
+    return rows
+
+
+async def _defer(run: Run, route: PackageIdentity) -> list[Row]:
+    """Answer from the interpretation the request would have had without this route."""
+    fallback = route.fallback
+    if isinstance(fallback, PackageIdentity):
+        raise ValueError("A fallback cannot be another identity route")
+    if isinstance(fallback, PackageClue):
+        return await collect(run, fallback)
+    if isinstance(fallback, software_media.PackageRoute) and fallback.selection:
+        return await software_media.collect(run, fallback)
+    if fallback is not None and fallback.calls:
+        size = min(fallback.limit or run.request.limit or 10, run.request.limit or 200)
+        picks = [p for group in await run.read_many(fallback.calls, size) for p in group]
+        target = fallback.subject.casefold() if fallback.subject else None
+        if target:
+            exact = [p for p in picks if p.record.title.casefold() == target]
+            picks = exact or picks
+        rows = [pick.row() for pick in picks]
+        if fallback.unique and len(rows) > 1:
+            run.note("Several candidates remain. Supply a registry identifier.", incomplete=True)
+            for row in rows:
+                for cell in row.fields.values():
+                    cell.confidence = "candidate"
+        return rows
+    run.note("No registry record supported the request's name or description.", incomplete=True)
+    return []
+
+
+_ATTRIBUTE = re.compile(
+    r"\b(?:licen[cs]es?|homepages?|home\s+pages?|websites?|sites?|urls?|links?|"
+    r"repository|repos?|source\s+code|versions?|maintain(?:ed|ers?)?|authors?)\b",
+    re.I,
+)
+
+
+def _retract(run: Run, kept: int) -> None:
+    """Drop the notes of a reading that was set aside, so they do not contradict the answer."""
+    notes = run.report.coverage.limitations
+    notes[kept:] = [note for note in notes[kept:] if " returned " in note or " · " in note]
+    run.incomplete = False
+
+
+async def _confirmed(
+    run: Run, route: PackageIdentity, pick: Pick, row: Row | None = None
+) -> Row:
+    """Read the project's own record when a search hit lacks the attribute asked for.
+
+    Registry search results carry a name, a summary and usage counts.  Licence,
+    homepage, version and maintainer live on the project's record, so a request
+    for one of them is answered from that record and only after it confirms the
+    same project.
+    """
+    row = row or pick.row()
+    exact = _EXACT.get(route.registry)
+    searched = run.report.sources[pick.source].call.capability.endswith(".search")
+    if not exact or not searched or not _ATTRIBUTE.search(run.request.question):
+        return row
+    capability, option = exact
+    name = pick.record.title
+    if not re.fullmatch(r"(?:@[\w.-]+/)?[\w.-]+", name, re.ASCII):
+        return row
+    details = await run.read(call(route.registry, capability, **{option: name}), 1)
+    if not details or details[0].record.id != pick.record.id:
+        row.gaps["detail"] = "The registry could not confirm this project's own record."
+        return row
+    confirmed = details[0].row()
+    if pick.record.url:
+        confirmed.fields["catalog_url"] = pick.fact("url")
+    if pick.record.facts.get("downloads"):
+        confirmed.fields["downloads"] = pick.fact("facts.downloads")
+    return confirmed

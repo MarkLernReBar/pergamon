@@ -24,7 +24,7 @@ from pergamon.providers.base import SourceAdapter
 from pergamon.providers.business_sources import _organization, _record
 from pergamon.providers.utils import as_list, as_object
 
-_SiteKey = Literal[
+SiteKey = Literal[
     "austin",
     "calgary",
     "chicago",
@@ -38,7 +38,7 @@ _SiteKey = Literal[
 
 
 class BusinessesSearchOptions(BaseModel, extra="forbid"):
-    site: _SiteKey
+    site: SiteKey
     query: str = Field(min_length=1, max_length=120, pattern=r"^[\x20-\x7E]+$")
     limit: int = Field(default=25, ge=1, le=200)
     offset: int = Field(default=0, ge=0, le=10_000)

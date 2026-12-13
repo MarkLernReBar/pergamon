@@ -1,4 +1,4 @@
-import type { JsonValue, Report, ReportStatus } from "./types.js";
+import type { JsonValue, Report, ReportStatus, WorkflowReport, WorkflowStatus } from "./types.js";
 
 /** Base class for every error this client raises. */
 export class PergamonError extends Error {
@@ -101,6 +101,25 @@ export class PergamonCsvError extends PergamonError {
     super(`CSV export is unavailable because ${reason}.`, "csv_unavailable");
     this.name = "PergamonCsvError";
     this.status = status;
+    this.report = report;
+  }
+}
+
+/**
+ * `/v1/workflows/export` refused a saved workflow report because it has no
+ * rows. The report and its status are retained.
+ */
+export class PergamonWorkflowCsvError extends PergamonError {
+  readonly status: WorkflowStatus;
+  readonly report: WorkflowReport;
+
+  constructor(report: WorkflowReport) {
+    super(
+      `CSV export is unavailable because the workflow report has status "${report.status}" and no rows.`,
+      "csv_unavailable",
+    );
+    this.name = "PergamonWorkflowCsvError";
+    this.status = report.status;
     this.report = report;
   }
 }

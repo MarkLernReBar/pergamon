@@ -7,12 +7,13 @@ import hashlib
 import io
 import json
 from collections.abc import Iterable
+from typing import TypeVar
 from urllib.parse import urlsplit
 
 from pydantic import JsonValue
 
 from pergamon.errors import InvalidOptions
-from pergamon.questions import AskRequest, Changes, Fact, Report, Row, Snapshot
+from pergamon.questions import AskRequest, Changes, CitedTable, Fact, Report, Row, Snapshot
 from pergamon.research import Record, SourceResult
 
 
@@ -48,13 +49,13 @@ def record_row(index: int, record: Record) -> Row:
     return Row(key=record.id, fields=fields)
 
 
-def _digest(value: object) -> str:
+def digest(value: object) -> str:
     raw = json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
     return hashlib.sha256(raw.encode()).hexdigest()
 
 
 def query_digest(request: AskRequest) -> str:
-    return _digest(request.model_dump(mode="json", exclude={"previous", "preview", "fresh"}))
+    return digest(request.model_dump(mode="json", exclude={"previous", "preview", "fresh"}))
 
 
 def check_previous(request: AskRequest) -> None:
@@ -66,7 +67,7 @@ def _fingerprint(row: Row) -> str:
     def stable(cell: Fact) -> object:
         return cell.record_id, cell.path, cell.value, cell.confidence
 
-    return _digest(
+    return digest(
         {
             "fields": {name: stable(v) for name, v in row.fields.items()},
             "gaps": row.gaps,
@@ -94,19 +95,26 @@ def difference(before: Snapshot, after: Snapshot) -> Changes:
     )
 
 
+_Table = TypeVar("_Table", bound=CitedTable)
+
+
 def finish(report: Report, request: AskRequest) -> Report:
+    return finish_table(report, query_digest(request), request.previous)
+
+
+def finish_table(report: _Table, query_hash: str, previous: Snapshot | None) -> _Table:
     if report.status in ("complete", "partial", "empty", "failed"):
         current = Snapshot(
-            query_hash=query_digest(request),
+            query_hash=query_hash,
             entries={row.key: _fingerprint(row) for row in report.rows},
             exhaustive=report.coverage.exhaustive and report.status in ("complete", "empty"),
         )
-        if request.previous:
-            report.changes = difference(request.previous, current)
+        if previous:
+            report.changes = difference(previous, current)
         # A failed read never replaces a known-good baseline.
         if report.status != "failed":
             report.snapshot = current
-    return Report.model_validate(report.model_dump())
+    return type(report).model_validate(report.model_dump())
 
 
 def _csv_text(value: JsonValue) -> str:
@@ -134,7 +142,7 @@ def _citation(source: SourceResult, cell: Fact) -> dict[str, JsonValue]:
     }
 
 
-def csv_lines(report: Report) -> Iterable[str]:
+def csv_lines(report: CitedTable) -> Iterable[str]:
     """Emit a stable union of columns. Preserve qualifications and source links per row."""
     if not report.rows:
         raise InvalidOptions("No research rows to export. Inspect the JSON result for details.")

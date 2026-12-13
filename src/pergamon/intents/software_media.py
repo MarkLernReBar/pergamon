@@ -348,6 +348,13 @@ def _abbreviation(value: str) -> bool:
     return value.isupper() and len(value) <= 3 and not _identifier(value)
 
 
+_ASKS_WHICH = re.compile(
+    r"\b(?:which|what)\s+(?:[\w.#+-]+\s+)?"
+    r"(?:projects?|packages?|libraries|library|modules?|crates?|gems?|artifacts?|sdks?)\s+$",
+    re.I,
+)
+
+
 def _explicit_name(question: str) -> str | None:
     """A project the question names itself, never a broad descriptive clue."""
     for pattern in (_INSTALL_TARGET, _SCOPED, _COORDINATE, _VENDOR, _NAMED):
@@ -360,8 +367,15 @@ def _explicit_name(question: str) -> str | None:
     for pattern in _NAME_FRAMES:
         for match in pattern.finditer(question):
             name = _name(match.group("name"))
+            if _ASKS_WHICH.search(question[: match.start("name")]):
+                # The first word after "which package" usually describes what it does.
+                continue
             if (
                 name
+                and not (
+                    not _identifier(name)
+                    and re.match(r"\s+as\s+(?:an?|the)\b", question[match.end("name") :], re.I)
+                )
                 and name.casefold() not in _VENDOR_STOP
                 and not _prose(name)
                 and not _abbreviation(name)
@@ -625,11 +639,19 @@ async def collect(run: Run, route: Route) -> list[Row]:
             title = pick.record.title
             parts = re.split(r"[:/]", title)
             short = str(pick.record.facts.get("name") or parts[-1]).casefold()
+            # A vendor-qualified name is one coordinate: another publisher's package
+            # that merely ends in the same name is a different package.
+            qualified = bool(target) and "/" in str(target) and "/" in title
             if target and not (
                 target == title.casefold()
-                or target == short
-                or target.endswith(":" + short)
-                or target.endswith("/" + short)
+                or (
+                    not qualified
+                    and (
+                        target == short
+                        or target.endswith(":" + short)
+                        or target.endswith("/" + short)
+                    )
+                )
             ):
                 continue
             if route.vendor:
@@ -664,7 +686,11 @@ async def collect(run: Run, route: Route) -> list[Row]:
             shortest = min(len(name(pick)) for pick in branded)
             picks = [pick for pick in branded if len(name(pick)) == shortest]
         else:
-            picks = exact or picks
+            # A registry identifier is unique: the record whose identifier is the
+            # queried name is that package, and records that only contain the name
+            # are other packages.
+            same = [pick for pick in exact if name(pick) == target]
+            picks = same or exact or picks
     if not picks:
         run.note("No publisher record matched the requested package.", incomplete=True)
         return []

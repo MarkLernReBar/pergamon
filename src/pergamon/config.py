@@ -6,6 +6,9 @@ from typing import Literal
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+# Uncached World Bank indicator reads took up to 67 seconds in publisher checks.
+WORLDBANK_TIMEOUT_SECONDS = 70.0
+
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
@@ -17,7 +20,7 @@ class Settings(BaseSettings):
 
     env: Literal["development", "production"] = "development"
     log_level: str = "INFO"
-    user_agent: str = "Pergamon/0.5"
+    user_agent: str = "Pergamon/0.6"
     filings_dir: Path | None = None
     contact_email: str | None = None
 
@@ -70,11 +73,11 @@ class Settings(BaseSettings):
     enable_ask: bool = False
 
     def timeout_for(self, provider: str) -> float:
-        # Both publishers have exceeded 20s on exact reads. An operator-set timeout wins.
-        if provider in {"europepmc", "swiss-transport"} and (
-            "request_timeout_seconds" not in self.model_fields_set
-        ):
-            return 35.0
+        if "request_timeout_seconds" not in self.model_fields_set:
+            if provider == "worldbank":
+                return WORLDBANK_TIMEOUT_SECONDS
+            if provider in {"europepmc", "swiss-transport"}:
+                return 35.0
         return self.request_timeout_seconds
 
     @property

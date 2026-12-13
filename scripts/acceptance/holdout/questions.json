@@ -1,0 +1,2896 @@
+[
+  {
+    "id": "holdout-companies-01",
+    "question": "Brazilian company CNPJ 71673990000177: what is its registered name, which city is its head office in, and on what date did it start operating?",
+    "domain": "companies",
+    "expect": [
+      {
+        "host": "brasilapi.com.br",
+        "checks": [
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "NATURA COSMETICOS",
+            "tolerance": null
+          },
+          {
+            "path": "facts.location",
+            "op": "eq",
+            "value": "SAO PAULO, SP",
+            "tolerance": null
+          },
+          {
+            "path": "facts.registration_date",
+            "op": "eq",
+            "value": "1993-06-08",
+            "tolerance": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "holdout-companies-02",
+    "question": "What main business activity and legal form are registered for the Brazilian company with CNPJ 16670085000155?",
+    "domain": "companies",
+    "expect": [
+      {
+        "host": "brasilapi.com.br",
+        "checks": [
+          {
+            "path": "identifiers.cnpj",
+            "op": "eq",
+            "value": "16670085000155",
+            "tolerance": null
+          },
+          {
+            "path": "facts.industry",
+            "op": "eq",
+            "value": "Locação de automóveis sem condutor",
+            "tolerance": null
+          },
+          {
+            "path": "facts.legal_form",
+            "op": "eq",
+            "value": "Sociedade Anônima Aberta",
+            "tolerance": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "holdout-companies-03",
+    "question": "What legal form does DNB Bank ASA have in the Norwegian Central Coordinating Register for Legal Entities, and when was it registered there?",
+    "domain": "companies",
+    "expect": [
+      {
+        "host": "data.brreg.no",
+        "checks": [
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "DNB BANK",
+            "tolerance": null
+          },
+          {
+            "path": "facts.legal_form",
+            "op": "eq",
+            "value": "Allmennaksjeselskap",
+            "tolerance": null
+          },
+          {
+            "path": "facts.registration_date",
+            "op": "eq",
+            "value": "2002-09-12",
+            "tolerance": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "holdout-companies-04",
+    "question": "What is Orkla ASA's Norwegian organisation number and its registered NACE industry code?",
+    "domain": "companies",
+    "expect": [
+      {
+        "host": "data.brreg.no",
+        "checks": [
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "ORKLA ASA",
+            "tolerance": null
+          },
+          {
+            "path": "identifiers.organisation_number",
+            "op": "eq",
+            "value": "910747711",
+            "tolerance": null
+          },
+          {
+            "path": "identifiers.nace",
+            "op": "eq",
+            "value": "10.850",
+            "tolerance": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "holdout-companies-05",
+    "question": "What is the SIREN of LVMH Moët Hennessy Louis Vuitton, and which postal district of Paris is its registered office in?",
+    "domain": "companies",
+    "expect": [
+      {
+        "host": "recherche-entreprises.api.gouv.fr",
+        "checks": [
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "LVMH",
+            "tolerance": null
+          },
+          {
+            "path": "identifiers.siren",
+            "op": "eq",
+            "value": "775670417",
+            "tolerance": null
+          },
+          {
+            "path": "facts.location",
+            "op": "eq",
+            "value": "75008 PARIS",
+            "tolerance": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "holdout-companies-06",
+    "question": "In the French company register, what are the SIREN and the main activity (NAF) code of Schneider Electric SE?",
+    "domain": "companies",
+    "expect": [
+      {
+        "host": "recherche-entreprises.api.gouv.fr",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "SCHNEIDER ELECTRIC SE",
+            "tolerance": null
+          },
+          {
+            "path": "identifiers.siren",
+            "op": "eq",
+            "value": "542048574",
+            "tolerance": null
+          },
+          {
+            "path": "identifiers.naf",
+            "op": "eq",
+            "value": "64.20Z",
+            "tolerance": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "holdout-companies-07",
+    "question": "What is the LEI of Nokia Oyj, and in which city is its registered headquarters?",
+    "domain": "companies",
+    "expect": [
+      {
+        "host": "api.gleif.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Nokia Oyj",
+            "tolerance": null
+          },
+          {
+            "path": "identifiers.lei",
+            "op": "eq",
+            "value": "549300A0JPRWG1KI7U06",
+            "tolerance": null
+          },
+          {
+            "path": "facts.headquarters",
+            "op": "contains",
+            "value": "Espoo",
+            "tolerance": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "holdout-companies-08",
+    "question": "Which city is Allianz SE's registered headquarters in according to its legal entity record, and what is its LEI?",
+    "domain": "companies",
+    "expect": [
+      {
+        "host": "api.gleif.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Allianz SE",
+            "tolerance": null
+          },
+          {
+            "path": "identifiers.lei",
+            "op": "eq",
+            "value": "529900K9B0N5BT694847",
+            "tolerance": null
+          },
+          {
+            "path": "facts.headquarters",
+            "op": "contains",
+            "value": "München",
+            "tolerance": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "holdout-companies-09",
+    "question": "What street address does the Global LEI database give as the headquarters of the legal entity named exactly SAP SE, and what is its LEI?",
+    "domain": "companies",
+    "expect": [
+      {
+        "host": "api.gleif.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "SAP SE",
+            "tolerance": null
+          },
+          {
+            "path": "identifiers.lei",
+            "op": "eq",
+            "value": "529900D6BF99LW9R2E68",
+            "tolerance": null
+          },
+          {
+            "path": "facts.headquarters",
+            "op": "contains",
+            "value": "Dietmar-Hopp-Allee 16",
+            "tolerance": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "holdout-companies-10",
+    "question": "What is the LEI of Heineken N.V. (not Heineken Holding N.V.), and on which street is its headquarters?",
+    "domain": "companies",
+    "expect": [
+      {
+        "host": "api.gleif.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Heineken N.V.",
+            "tolerance": null
+          },
+          {
+            "path": "identifiers.lei",
+            "op": "eq",
+            "value": "724500K5PTPSST86UQ23",
+            "tolerance": null
+          },
+          {
+            "path": "facts.headquarters",
+            "op": "contains",
+            "value": "Tweede Weteringplantsoen 21",
+            "tolerance": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "holdout-banking-01",
+    "question": "What is the street address of the Cashmere Valley Bank branch in Leavenworth, Washington?",
+    "domain": "banking",
+    "expect": [
+      {
+        "host": "api.fdic.gov",
+        "checks": [
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "Cashmere Valley Bank",
+            "tolerance": null
+          },
+          {
+            "path": "facts.address",
+            "op": "eq",
+            "value": "980 Us Highway 2, Leavenworth, WA, 98826",
+            "tolerance": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "holdout-banking-02",
+    "question": "Where is the Coudersport, Pennsylvania branch of The Juniata Valley Bank located?",
+    "domain": "banking",
+    "expect": [
+      {
+        "host": "api.fdic.gov",
+        "checks": [
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "Juniata Valley Bank",
+            "tolerance": null
+          },
+          {
+            "path": "facts.address",
+            "op": "eq",
+            "value": "118 E 2nd St, Coudersport, PA, 16915",
+            "tolerance": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "holdout-banking-03",
+    "question": "What is the web address and home city of Chemung Canal Trust Company, the New York bank?",
+    "domain": "banking",
+    "expect": [
+      {
+        "host": "api.fdic.gov",
+        "checks": [
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "Chemung Canal Trust",
+            "tolerance": null
+          },
+          {
+            "path": "facts.website",
+            "op": "contains",
+            "value": "chemungcanal.com",
+            "tolerance": null
+          },
+          {
+            "path": "facts.headquarters",
+            "op": "eq",
+            "value": "Elmira, NY",
+            "tolerance": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "holdout-banking-04",
+    "question": "What is the FDIC certificate number of First Farmers and Merchants Bank in Tennessee, and which city is it based in?",
+    "domain": "banking",
+    "expect": [
+      {
+        "host": "api.fdic.gov",
+        "checks": [
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "First Farmers and Merchants",
+            "tolerance": null
+          },
+          {
+            "path": "identifiers.fdic_cert",
+            "op": "eq",
+            "value": "1487",
+            "tolerance": null
+          },
+          {
+            "path": "facts.headquarters",
+            "op": "eq",
+            "value": "Columbia, TN",
+            "tolerance": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "holdout-banking-05",
+    "question": "Which city is Mechanics Bank, a California bank, headquartered in, and what is its FDIC certificate number?",
+    "domain": "banking",
+    "expect": [
+      {
+        "host": "api.fdic.gov",
+        "checks": [
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "Mechanics Bank",
+            "tolerance": null
+          },
+          {
+            "path": "identifiers.fdic_cert",
+            "op": "eq",
+            "value": "1768",
+            "tolerance": null
+          },
+          {
+            "path": "facts.headquarters",
+            "op": "eq",
+            "value": "Walnut Creek, CA",
+            "tolerance": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "holdout-banking-06",
+    "question": "How much total assets, in thousands of dollars, did The Ohio Valley Bank Company of Gallipolis, Ohio report to the FDIC as of December 31, 2022?",
+    "domain": "banking",
+    "expect": [
+      {
+        "host": "api.fdic.gov",
+        "checks": [
+          {
+            "path": "identifiers.fdic_cert",
+            "op": "eq",
+            "value": "384",
+            "tolerance": null
+          },
+          {
+            "path": "facts.metric",
+            "op": "eq",
+            "value": "total_assets_thousand_usd",
+            "tolerance": null
+          },
+          {
+            "path": "facts.value",
+            "op": "eq",
+            "value": 1193379.0,
+            "tolerance": null
+          },
+          {
+            "path": "facts.observed_at",
+            "op": "eq",
+            "value": "2022-12-31T00:00:00Z",
+            "tolerance": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "holdout-banking-07",
+    "question": "How much net income did Isabella Bank of Mount Pleasant, Michigan report to the FDIC for the year ended December 31, 2023, in thousands of dollars?",
+    "domain": "banking",
+    "expect": [
+      {
+        "host": "api.fdic.gov",
+        "checks": [
+          {
+            "path": "identifiers.fdic_cert",
+            "op": "eq",
+            "value": "1005",
+            "tolerance": null
+          },
+          {
+            "path": "facts.metric",
+            "op": "eq",
+            "value": "net_income_thousand_usd",
+            "tolerance": null
+          },
+          {
+            "path": "facts.value",
+            "op": "eq",
+            "value": 20664.0,
+            "tolerance": null
+          },
+          {
+            "path": "facts.observed_at",
+            "op": "eq",
+            "value": "2023-12-31T00:00:00Z",
+            "tolerance": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "holdout-banking-08",
+    "question": "What are the FDIC certificate number and the Federal Reserve RSSD ID of Stockman Bank of Montana?",
+    "domain": "banking",
+    "expect": [
+      {
+        "host": "api.fdic.gov",
+        "checks": [
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "Stockman Bank",
+            "tolerance": null
+          },
+          {
+            "path": "identifiers.fdic_cert",
+            "op": "eq",
+            "value": "16191",
+            "tolerance": null
+          },
+          {
+            "path": "identifiers.fdic_rssd_id",
+            "op": "eq",
+            "value": "651859",
+            "tolerance": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "holdout-banking-09",
+    "question": "In which Virginia town is Bank of Clarke headquartered, and what is its FDIC certificate number?",
+    "domain": "banking",
+    "expect": [
+      {
+        "host": "api.fdic.gov",
+        "checks": [
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "Bank of Clarke",
+            "tolerance": null
+          },
+          {
+            "path": "identifiers.fdic_cert",
+            "op": "eq",
+            "value": "6123",
+            "tolerance": null
+          },
+          {
+            "path": "facts.headquarters",
+            "op": "eq",
+            "value": "Berryville, VA",
+            "tolerance": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "holdout-banking-10",
+    "question": "Which FDIC-insured bank holds certificate number 7151, and in which New York town is it headquartered?",
+    "domain": "banking",
+    "expect": [
+      {
+        "host": "api.fdic.gov",
+        "checks": [
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "Lyons National Bank",
+            "tolerance": null
+          },
+          {
+            "path": "facts.headquarters",
+            "op": "eq",
+            "value": "Lyons, NY",
+            "tolerance": null
+          },
+          {
+            "path": "identifiers.fdic_cert",
+            "op": "eq",
+            "value": "7151",
+            "tolerance": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "holdout-nonprofits-01",
+    "question": "In which U.S. city is the Free Software Foundation based, and what is its EIN?",
+    "domain": "nonprofits",
+    "expect": [
+      {
+        "host": "projects.propublica.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "Free Software Foundation",
+            "tolerance": null
+          },
+          {
+            "path": "identifiers.ein",
+            "op": "eq",
+            "value": "04-2888848",
+            "tolerance": null
+          },
+          {
+            "path": "facts.location",
+            "op": "eq",
+            "value": "Boston, MA",
+            "tolerance": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "holdout-nonprofits-02",
+    "question": "What is the EIN of Carnegie Corporation of New York, and on what date did the IRS rule it tax-exempt?",
+    "domain": "nonprofits",
+    "expect": [
+      {
+        "host": "projects.propublica.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "Carnegie Corporation",
+            "tolerance": null
+          },
+          {
+            "path": "identifiers.ein",
+            "op": "eq",
+            "value": "13-1628151",
+            "tolerance": null
+          },
+          {
+            "path": "identifiers.irs_ruling_date",
+            "op": "eq",
+            "value": "1938-05-01",
+            "tolerance": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "holdout-nonprofits-03",
+    "question": "Which city and state is United Way Worldwide based in, and when was its IRS tax-exempt ruling dated?",
+    "domain": "nonprofits",
+    "expect": [
+      {
+        "host": "projects.propublica.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "United Way Worldwide",
+            "tolerance": null
+          },
+          {
+            "path": "facts.location",
+            "op": "eq",
+            "value": "Alexandria, VA",
+            "tolerance": null
+          },
+          {
+            "path": "identifiers.irs_ruling_date",
+            "op": "eq",
+            "value": "1934-09-01",
+            "tolerance": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "holdout-nonprofits-04",
+    "question": "What is the EIN of the Apache Software Foundation and which U.S. city is its filing address in?",
+    "domain": "nonprofits",
+    "expect": [
+      {
+        "host": "projects.propublica.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "Apache Software Foundation",
+            "tolerance": null
+          },
+          {
+            "path": "identifiers.ein",
+            "op": "eq",
+            "value": "47-0825376",
+            "tolerance": null
+          },
+          {
+            "path": "facts.location",
+            "op": "eq",
+            "value": "Wilmington, DE",
+            "tolerance": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "holdout-nonprofits-05",
+    "question": "Which U.S. tax-exempt organization has EIN 53-0196517, and in which city is it located?",
+    "domain": "nonprofits",
+    "expect": [
+      {
+        "host": "projects.propublica.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "Goodwill Industries International",
+            "tolerance": null
+          },
+          {
+            "path": "facts.location",
+            "op": "eq",
+            "value": "Rockville, MD",
+            "tolerance": null
+          },
+          {
+            "path": "identifiers.ein",
+            "op": "eq",
+            "value": "53-0196517",
+            "tolerance": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "holdout-nonprofits-06",
+    "question": "What is the ROR identifier of the University of Helsinki, and in what year was it established?",
+    "domain": "nonprofits",
+    "expect": [
+      {
+        "host": "api.ror.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "University of Helsinki",
+            "tolerance": null
+          },
+          {
+            "path": "identifiers.ror",
+            "op": "eq",
+            "value": "040af2s02",
+            "tolerance": null
+          },
+          {
+            "path": "identifiers.established",
+            "op": "eq",
+            "value": "1640",
+            "tolerance": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "holdout-nonprofits-07",
+    "question": "What is the official website and ROR ID of the National University of Singapore in the Research Organization Registry?",
+    "domain": "nonprofits",
+    "expect": [
+      {
+        "host": "api.ror.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "National University of Singapore",
+            "tolerance": null
+          },
+          {
+            "path": "identifiers.ror",
+            "op": "eq",
+            "value": "01tgyzw49",
+            "tolerance": null
+          },
+          {
+            "path": "facts.website",
+            "op": "contains",
+            "value": "nus.edu.sg",
+            "tolerance": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "holdout-nonprofits-08",
+    "question": "What is Cats Protection's registered charity number in England and Wales, and when was it registered?",
+    "domain": "nonprofits",
+    "expect": [
+      {
+        "host": "findthatcharity.uk",
+        "checks": [
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "Cats Protection",
+            "tolerance": null
+          },
+          {
+            "path": "identifiers.charity_number",
+            "op": "eq",
+            "value": "203644",
+            "tolerance": null
+          },
+          {
+            "path": "facts.registration_date",
+            "op": "eq",
+            "value": "1962-09-22",
+            "tolerance": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "holdout-nonprofits-09",
+    "question": "What are The Royal Horticultural Society's charity number and company number?",
+    "domain": "nonprofits",
+    "expect": [
+      {
+        "host": "findthatcharity.uk",
+        "checks": [
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "ROYAL HORTICULTURAL",
+            "tolerance": null
+          },
+          {
+            "path": "identifiers.charity_number",
+            "op": "eq",
+            "value": "222879",
+            "tolerance": null
+          },
+          {
+            "path": "identifiers.company_number",
+            "op": "eq",
+            "value": "RC000480",
+            "tolerance": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "holdout-nonprofits-10",
+    "question": "Which charity is registered in England and Wales under charity number 263710, and when was it registered?",
+    "domain": "nonprofits",
+    "expect": [
+      {
+        "host": "findthatcharity.uk",
+        "checks": [
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "SHELTER",
+            "tolerance": null
+          },
+          {
+            "path": "facts.registration_date",
+            "op": "eq",
+            "value": "1972-03-16",
+            "tolerance": null
+          },
+          {
+            "path": "identifiers.charity_number",
+            "op": "eq",
+            "value": "263710",
+            "tolerance": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "holdout-places-01",
+    "domain": "places",
+    "question": "Which US city and state does ZIP code 59718 belong to?",
+    "expect": [
+      {
+        "host": "api.zippopotam.us",
+        "checks": [
+          {
+            "path": "identifiers.postal_code",
+            "op": "eq",
+            "value": "59718"
+          },
+          {
+            "path": "facts.name",
+            "op": "eq",
+            "value": "Bozeman"
+          },
+          {
+            "path": "identifiers.state_code",
+            "op": "eq",
+            "value": "MT"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "holdout-places-02",
+    "domain": "places",
+    "question": "I'm mailing something to Telluride in Colorado. What ZIP code does the town use?",
+    "expect": [
+      {
+        "host": "api.zippopotam.us",
+        "checks": [
+          {
+            "path": "identifiers.postal_code",
+            "op": "eq",
+            "value": "81435"
+          },
+          {
+            "path": "facts.name",
+            "op": "eq",
+            "value": "Telluride"
+          },
+          {
+            "path": "identifiers.state_code",
+            "op": "eq",
+            "value": "CO"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "holdout-places-03",
+    "domain": "places",
+    "question": "Which city in Spain is served by postal code 08001, and at about what latitude does it sit?",
+    "expect": [
+      {
+        "host": "api.zippopotam.us",
+        "checks": [
+          {
+            "path": "identifiers.postal_code",
+            "op": "eq",
+            "value": "08001"
+          },
+          {
+            "path": "facts.name",
+            "op": "eq",
+            "value": "Barcelona"
+          },
+          {
+            "path": "facts.latitude",
+            "op": "near",
+            "value": 41.3818,
+            "tolerance": 0.05
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "holdout-places-04",
+    "domain": "places",
+    "question": "In Poland, which locality is assigned postal code 31-001?",
+    "expect": [
+      {
+        "host": "api.zippopotam.us",
+        "checks": [
+          {
+            "path": "identifiers.postal_code",
+            "op": "eq",
+            "value": "31-001"
+          },
+          {
+            "path": "facts.name",
+            "op": "eq",
+            "value": "Kraków"
+          },
+          {
+            "path": "facts.longitude",
+            "op": "near",
+            "value": 19.9167,
+            "tolerance": 0.05
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "holdout-places-05",
+    "domain": "places",
+    "question": "What is the ZIP code for Moab, Utah?",
+    "expect": [
+      {
+        "host": "api.zippopotam.us",
+        "checks": [
+          {
+            "path": "identifiers.postal_code",
+            "op": "eq",
+            "value": "84532"
+          },
+          {
+            "path": "facts.name",
+            "op": "eq",
+            "value": "Moab"
+          },
+          {
+            "path": "identifiers.state_code",
+            "op": "eq",
+            "value": "UT"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "holdout-places-06",
+    "domain": "places",
+    "question": "In New Zealand, which locality uses postcode 6011, and where is it (latitude and longitude)?",
+    "expect": [
+      {
+        "host": "api.zippopotam.us",
+        "checks": [
+          {
+            "path": "identifiers.postal_code",
+            "op": "eq",
+            "value": "6011"
+          },
+          {
+            "path": "facts.name",
+            "op": "eq",
+            "value": "Mount Victoria"
+          },
+          {
+            "path": "facts.latitude",
+            "op": "near",
+            "value": -41.2829,
+            "tolerance": 0.05
+          },
+          {
+            "path": "facts.longitude",
+            "op": "near",
+            "value": 174.7842,
+            "tolerance": 0.05
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "holdout-places-07",
+    "domain": "places",
+    "question": "What are the coordinates of Ushuaia in Argentina?",
+    "expect": [
+      {
+        "host": "geocoding-api.open-meteo.com",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Ushuaia"
+          },
+          {
+            "path": "facts.address",
+            "op": "contains",
+            "value": "Argentina"
+          },
+          {
+            "path": "facts.latitude",
+            "op": "near",
+            "value": -54.81084,
+            "tolerance": 0.05
+          },
+          {
+            "path": "facts.longitude",
+            "op": "near",
+            "value": -68.31591,
+            "tolerance": 0.05
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "holdout-places-08",
+    "domain": "places",
+    "question": "Where is Tallinn, the capital of Estonia? Give me its latitude and longitude.",
+    "expect": [
+      {
+        "host": "geocoding-api.open-meteo.com",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Tallinn"
+          },
+          {
+            "path": "facts.address",
+            "op": "contains",
+            "value": "Estonia"
+          },
+          {
+            "path": "facts.latitude",
+            "op": "near",
+            "value": 59.43696,
+            "tolerance": 0.05
+          },
+          {
+            "path": "facts.longitude",
+            "op": "near",
+            "value": 24.75353,
+            "tolerance": 0.05
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "holdout-places-09",
+    "domain": "places",
+    "question": "I need approximate map coordinates for Ulaanbaatar, Mongolia.",
+    "expect": [
+      {
+        "host": "geocoding-api.open-meteo.com",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Ulaanbaatar"
+          },
+          {
+            "path": "facts.address",
+            "op": "contains",
+            "value": "Mongolia"
+          },
+          {
+            "path": "facts.latitude",
+            "op": "near",
+            "value": 47.90771,
+            "tolerance": 0.05
+          },
+          {
+            "path": "facts.longitude",
+            "op": "near",
+            "value": 106.88324,
+            "tolerance": 0.05
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "holdout-places-10",
+    "domain": "places",
+    "question": "Which province of Nepal is Kathmandu listed in, and at what coordinates?",
+    "expect": [
+      {
+        "host": "geocoding-api.open-meteo.com",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Kathmandu"
+          },
+          {
+            "path": "facts.address",
+            "op": "eq",
+            "value": "Bagmati Province, Nepal"
+          },
+          {
+            "path": "facts.latitude",
+            "op": "near",
+            "value": 27.70169,
+            "tolerance": 0.05
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "holdout-economics-01",
+    "domain": "economics",
+    "question": "What was the euro reference exchange rate against the Australian dollar on 26 October 2000?",
+    "expect": [
+      {
+        "host": "api.frankfurter.dev",
+        "checks": [
+          {
+            "path": "facts.metric",
+            "op": "eq",
+            "value": "fx_rate:EUR/AUD"
+          },
+          {
+            "path": "facts.observed_at",
+            "op": "eq",
+            "value": "2000-10-26T00:00:00Z"
+          },
+          {
+            "path": "facts.value",
+            "op": "near",
+            "value": 1.5963,
+            "tolerance": 0.0005
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "holdout-economics-02",
+    "domain": "economics",
+    "question": "How many US dollars did one British pound buy on 2 March 2009, by the daily reference rates?",
+    "expect": [
+      {
+        "host": "api.frankfurter.dev",
+        "checks": [
+          {
+            "path": "facts.metric",
+            "op": "eq",
+            "value": "fx_rate:GBP/USD"
+          },
+          {
+            "path": "facts.observed_at",
+            "op": "eq",
+            "value": "2009-03-02T00:00:00Z"
+          },
+          {
+            "path": "facts.value",
+            "op": "near",
+            "value": 1.4101,
+            "tolerance": 0.0005
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "holdout-economics-03",
+    "domain": "economics",
+    "question": "On 28 August 2013, how many Indian rupees was one US dollar worth according to the daily reference rates?",
+    "expect": [
+      {
+        "host": "api.frankfurter.dev",
+        "checks": [
+          {
+            "path": "facts.metric",
+            "op": "eq",
+            "value": "fx_rate:USD/INR"
+          },
+          {
+            "path": "facts.observed_at",
+            "op": "eq",
+            "value": "2013-08-28T00:00:00Z"
+          },
+          {
+            "path": "facts.value",
+            "op": "near",
+            "value": 68.974,
+            "tolerance": 0.005
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "holdout-economics-04",
+    "domain": "economics",
+    "question": "What was total US public debt outstanding on 28 September 2001?",
+    "expect": [
+      {
+        "host": "api.fiscaldata.treasury.gov",
+        "checks": [
+          {
+            "path": "facts.metric",
+            "op": "eq",
+            "value": "total_public_debt_outstanding_usd"
+          },
+          {
+            "path": "facts.observed_at",
+            "op": "eq",
+            "value": "2001-09-28T00:00:00Z"
+          },
+          {
+            "path": "facts.value",
+            "op": "near",
+            "value": 5807463412200.06,
+            "tolerance": 1000000
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "holdout-economics-05",
+    "domain": "economics",
+    "question": "How large was the US federal government's total public debt outstanding on March 31, 2020?",
+    "expect": [
+      {
+        "host": "api.fiscaldata.treasury.gov",
+        "checks": [
+          {
+            "path": "facts.metric",
+            "op": "eq",
+            "value": "total_public_debt_outstanding_usd"
+          },
+          {
+            "path": "facts.observed_at",
+            "op": "eq",
+            "value": "2020-03-31T00:00:00Z"
+          },
+          {
+            "path": "facts.value",
+            "op": "near",
+            "value": 23686870812640.08,
+            "tolerance": 1000000
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "holdout-economics-06",
+    "domain": "economics",
+    "question": "What was the average interest rate on outstanding US Treasury Bonds at the end of December 2009?",
+    "expect": [
+      {
+        "host": "api.fiscaldata.treasury.gov",
+        "checks": [
+          {
+            "path": "facts.metric",
+            "op": "eq",
+            "value": "average_interest_rate_percent"
+          },
+          {
+            "path": "facts.dimensions.security_description",
+            "op": "eq",
+            "value": "Treasury Bonds"
+          },
+          {
+            "path": "facts.observed_at",
+            "op": "eq",
+            "value": "2009-12-31T00:00:00Z"
+          },
+          {
+            "path": "facts.value",
+            "op": "near",
+            "value": 6.395,
+            "tolerance": 0.0005
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "holdout-economics-07",
+    "domain": "economics",
+    "question": "Which rate of exchange did the US Treasury report for Mexico's currency as of December 31, 2019, in pesos per dollar?",
+    "expect": [
+      {
+        "host": "api.fiscaldata.treasury.gov",
+        "checks": [
+          {
+            "path": "facts.dimensions.country",
+            "op": "eq",
+            "value": "Mexico"
+          },
+          {
+            "path": "facts.dimensions.currency",
+            "op": "eq",
+            "value": "Peso"
+          },
+          {
+            "path": "facts.observed_at",
+            "op": "eq",
+            "value": "2019-12-31T00:00:00Z"
+          },
+          {
+            "path": "facts.value",
+            "op": "near",
+            "value": 22.491,
+            "tolerance": 0.0005
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "holdout-economics-08",
+    "domain": "economics",
+    "question": "In the Treasury's quarterly reporting rates of exchange, how many Brazilian reais per US dollar were listed for 31 March 2008?",
+    "expect": [
+      {
+        "host": "api.fiscaldata.treasury.gov",
+        "checks": [
+          {
+            "path": "facts.dimensions.country",
+            "op": "eq",
+            "value": "Brazil"
+          },
+          {
+            "path": "facts.dimensions.currency",
+            "op": "eq",
+            "value": "Real"
+          },
+          {
+            "path": "facts.observed_at",
+            "op": "eq",
+            "value": "2008-03-31T00:00:00Z"
+          },
+          {
+            "path": "facts.value",
+            "op": "near",
+            "value": 1.669,
+            "tolerance": 0.0005
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "holdout-economics-09",
+    "domain": "economics",
+    "question": "What was Thailand's annual real GDP growth rate in 1998, according to the World Bank?",
+    "expect": [
+      {
+        "host": "api.worldbank.org",
+        "checks": [
+          {
+            "path": "facts.metric",
+            "op": "eq",
+            "value": "NY.GDP.MKTP.KD.ZG"
+          },
+          {
+            "path": "facts.dimensions.country",
+            "op": "eq",
+            "value": "TH"
+          },
+          {
+            "path": "facts.observed_at",
+            "op": "eq",
+            "value": "1998-01-01T00:00:00Z"
+          },
+          {
+            "path": "facts.value",
+            "op": "near",
+            "value": -7.634,
+            "tolerance": 0.1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "holdout-economics-10",
+    "domain": "economics",
+    "question": "What was Turkey's annual consumer price inflation rate in 2001, as reported by the World Bank?",
+    "expect": [
+      {
+        "host": "api.worldbank.org",
+        "checks": [
+          {
+            "path": "facts.metric",
+            "op": "eq",
+            "value": "FP.CPI.TOTL.ZG"
+          },
+          {
+            "path": "facts.dimensions.country",
+            "op": "eq",
+            "value": "TR"
+          },
+          {
+            "path": "facts.observed_at",
+            "op": "eq",
+            "value": "2001-01-01T00:00:00Z"
+          },
+          {
+            "path": "facts.value",
+            "op": "near",
+            "value": 54.4,
+            "tolerance": 0.1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "holdout-transport-01",
+    "domain": "transport",
+    "question": "What are the coordinates of the Davos Platz railway station in Switzerland?",
+    "expect": [
+      {
+        "host": "transport.opendata.ch",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Davos Platz"
+          },
+          {
+            "path": "facts.latitude",
+            "op": "near",
+            "value": 46.791772,
+            "tolerance": 0.001
+          },
+          {
+            "path": "facts.longitude",
+            "op": "near",
+            "value": 9.821012,
+            "tolerance": 0.001
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "holdout-transport-02",
+    "domain": "transport",
+    "question": "Where is the Schaffhausen railway station? I'd like the latitude and longitude from the Swiss timetable data.",
+    "expect": [
+      {
+        "host": "transport.opendata.ch",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Schaffhausen"
+          },
+          {
+            "path": "facts.latitude",
+            "op": "near",
+            "value": 47.698284,
+            "tolerance": 0.001
+          },
+          {
+            "path": "facts.longitude",
+            "op": "near",
+            "value": 8.632756,
+            "tolerance": 0.001
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "holdout-transport-03",
+    "domain": "transport",
+    "question": "What station ID does the Swiss public-transport timetable use for Bellinzona?",
+    "expect": [
+      {
+        "host": "transport.opendata.ch",
+        "checks": [
+          {
+            "path": "id",
+            "op": "eq",
+            "value": "swiss-transport:station:8505213"
+          },
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Bellinzona"
+          },
+          {
+            "path": "facts.place_type",
+            "op": "eq",
+            "value": "station"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "holdout-transport-04",
+    "domain": "transport",
+    "question": "How far east is Locarno's station? Give me its longitude and latitude.",
+    "expect": [
+      {
+        "host": "transport.opendata.ch",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Locarno"
+          },
+          {
+            "path": "facts.longitude",
+            "op": "near",
+            "value": 8.801361,
+            "tolerance": 0.001
+          },
+          {
+            "path": "facts.latitude",
+            "op": "near",
+            "value": 46.172421,
+            "tolerance": 0.001
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "holdout-transport-05",
+    "domain": "transport",
+    "question": "Locate the Biel/Bienne railway station on a map: what are its coordinates?",
+    "expect": [
+      {
+        "host": "transport.opendata.ch",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Biel/Bienne"
+          },
+          {
+            "path": "facts.latitude",
+            "op": "near",
+            "value": 47.132895,
+            "tolerance": 0.001
+          },
+          {
+            "path": "facts.longitude",
+            "op": "near",
+            "value": 7.24291,
+            "tolerance": 0.001
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "holdout-transport-06",
+    "domain": "transport",
+    "question": "What is the bike-share network in Washington, DC called, and roughly where is it centered?",
+    "expect": [
+      {
+        "host": "api.citybik.es",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Capital BikeShare"
+          },
+          {
+            "path": "facts.address",
+            "op": "eq",
+            "value": "Washington, DC, US"
+          },
+          {
+            "path": "facts.latitude",
+            "op": "near",
+            "value": 38.8968,
+            "tolerance": 0.05
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "holdout-transport-07",
+    "domain": "transport",
+    "question": "What is the bike-share scheme in London, UK, called, and what are its approximate coordinates?",
+    "expect": [
+      {
+        "host": "api.citybik.es",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Santander Cycles"
+          },
+          {
+            "path": "facts.address",
+            "op": "eq",
+            "value": "London, GB"
+          },
+          {
+            "path": "facts.latitude",
+            "op": "near",
+            "value": 51.5112,
+            "tolerance": 0.05
+          },
+          {
+            "path": "facts.longitude",
+            "op": "near",
+            "value": -0.1198,
+            "tolerance": 0.05
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "holdout-transport-08",
+    "domain": "transport",
+    "question": "Which public bike-share system serves Boston, Massachusetts?",
+    "expect": [
+      {
+        "host": "api.citybik.es",
+        "checks": [
+          {
+            "path": "id",
+            "op": "eq",
+            "value": "citybikes:network:blue-bikes"
+          },
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Blue Bikes"
+          },
+          {
+            "path": "facts.address",
+            "op": "eq",
+            "value": "Boston, MA, US"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "holdout-transport-09",
+    "domain": "transport",
+    "question": "What is Lisbon's bike-share network called?",
+    "expect": [
+      {
+        "host": "api.citybik.es",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Gira"
+          },
+          {
+            "path": "facts.address",
+            "op": "eq",
+            "value": "Lisbon, PT"
+          },
+          {
+            "path": "facts.latitude",
+            "op": "near",
+            "value": 38.725,
+            "tolerance": 0.05
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "holdout-transport-10",
+    "domain": "transport",
+    "question": "I'm visiting Guadalajara in Mexico. Which bike-share system can I use there, and where is it centered?",
+    "expect": [
+      {
+        "host": "api.citybik.es",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "MIBICI"
+          },
+          {
+            "path": "facts.address",
+            "op": "eq",
+            "value": "Guadalajara, MX"
+          },
+          {
+            "path": "facts.longitude",
+            "op": "near",
+            "value": -103.3704,
+            "tolerance": 0.05
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "holdout-scholarship-01",
+    "domain": "scholarship",
+    "question": "What are the title, journal and year of publication of the paper with DOI 10.1073/pnas.15.3.168?",
+    "expect": [
+      {
+        "host": "api.crossref.org",
+        "checks": [
+          {
+            "path": "identifiers.doi",
+            "op": "eq",
+            "value": "10.1073/pnas.15.3.168"
+          },
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "extra-galactic nebulae"
+          },
+          {
+            "path": "facts.venue",
+            "op": "contains",
+            "value": "Proceedings of the National Academy"
+          },
+          {
+            "path": "facts.published_at",
+            "op": "contains",
+            "value": "1929"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "holdout-scholarship-02",
+    "domain": "scholarship",
+    "question": "Who wrote the paper with DOI 10.1007/bf01700692, and in which journal did it appear?",
+    "expect": [
+      {
+        "host": "api.crossref.org",
+        "checks": [
+          {
+            "path": "identifiers.doi",
+            "op": "eq",
+            "value": "10.1007/bf01700692"
+          },
+          {
+            "path": "facts.authors.0",
+            "op": "contains",
+            "value": "Gödel"
+          },
+          {
+            "path": "facts.venue",
+            "op": "contains",
+            "value": "Monatshefte"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "holdout-scholarship-03",
+    "domain": "scholarship",
+    "question": "Find the Science article \"How Long Is the Coast of Britain? Statistical Self-Similarity and Fractional Dimension\". Who is its author, and what is its DOI?",
+    "expect": [
+      {
+        "host": "api.crossref.org",
+        "checks": [
+          {
+            "path": "identifiers.doi",
+            "op": "eq",
+            "value": "10.1126/science.156.3775.636"
+          },
+          {
+            "path": "facts.authors.0",
+            "op": "contains",
+            "value": "Mandelbrot"
+          },
+          {
+            "path": "facts.venue",
+            "op": "eq",
+            "value": "Science"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "holdout-scholarship-04",
+    "domain": "scholarship",
+    "question": "Which 1953 Science paper reported the production of amino acids under possible primitive Earth conditions, who wrote it, and what is its DOI?",
+    "expect": [
+      {
+        "host": "api.crossref.org",
+        "checks": [
+          {
+            "path": "identifiers.doi",
+            "op": "eq",
+            "value": "10.1126/science.117.3046.528"
+          },
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "Amino Acids Under Possible Primitive Earth Conditions"
+          },
+          {
+            "path": "facts.authors.0",
+            "op": "contains",
+            "value": "Miller"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "holdout-scholarship-05",
+    "domain": "scholarship",
+    "question": "Which 1968 Nature paper by Antony Hewish, Jocelyn Bell and colleagues announced the observation of a rapidly pulsating radio source, and what is its DOI?",
+    "expect": [
+      {
+        "host": "api.crossref.org",
+        "checks": [
+          {
+            "path": "identifiers.doi",
+            "op": "eq",
+            "value": "10.1038/217709a0"
+          },
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "Pulsating Radio Source"
+          },
+          {
+            "path": "facts.venue",
+            "op": "eq",
+            "value": "Nature"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "holdout-scholarship-06",
+    "domain": "scholarship",
+    "question": "Which 1988 Feminist Studies article by Donna Haraway is subtitled \"The Science Question in Feminism and the Privilege of Partial Perspective\", and what is its DOI?",
+    "expect": [
+      {
+        "host": "api.crossref.org",
+        "checks": [
+          {
+            "path": "identifiers.doi",
+            "op": "eq",
+            "value": "10.2307/3178066"
+          },
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "Situated Knowledges"
+          },
+          {
+            "path": "facts.venue",
+            "op": "eq",
+            "value": "Feminist Studies"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "holdout-scholarship-07",
+    "domain": "scholarship",
+    "question": "Who wrote \"A Contribution to the Theory of Economic Growth\", in which journal was it published, and in what year?",
+    "expect": [
+      {
+        "host": "api.crossref.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "Contribution to the Theory of Economic Growth"
+          },
+          {
+            "path": "facts.authors.0",
+            "op": "contains",
+            "value": "Solow"
+          },
+          {
+            "path": "facts.venue",
+            "op": "contains",
+            "value": "Quarterly Journal of Economics"
+          },
+          {
+            "path": "facts.published_at",
+            "op": "contains",
+            "value": "1956"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "holdout-scholarship-08",
+    "domain": "scholarship",
+    "question": "Which 2014 arXiv paper by Ian Goodfellow and colleagues proposed estimating generative models through an adversarial game between a generator and a discriminator? Give its title and arXiv number.",
+    "expect": [
+      {
+        "host": "export.arxiv.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "Generative Adversarial Networks"
+          },
+          {
+            "path": "facts.authors.0",
+            "op": "contains",
+            "value": "Goodfellow"
+          },
+          {
+            "path": "url",
+            "op": "contains",
+            "value": "1406.2661"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "holdout-scholarship-09",
+    "domain": "scholarship",
+    "question": "What is the arXiv number of the paper \"Neural Machine Translation by Jointly Learning to Align and Translate\", and who is its first author?",
+    "expect": [
+      {
+        "host": "export.arxiv.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "Jointly Learning to Align and Translate"
+          },
+          {
+            "path": "facts.authors.0",
+            "op": "contains",
+            "value": "Bahdanau"
+          },
+          {
+            "path": "url",
+            "op": "contains",
+            "value": "1409.0473"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "holdout-scholarship-10",
+    "domain": "scholarship",
+    "question": "Which 1960 Journal of Law and Economics article by Ronald Coase examines how liability for harms to others interacts with the costs of bargaining, and what is its DOI?",
+    "expect": [
+      {
+        "host": "api.crossref.org",
+        "checks": [
+          {
+            "path": "identifiers.doi",
+            "op": "eq",
+            "value": "10.1086/466560"
+          },
+          {
+            "path": "facts.authors.0",
+            "op": "contains",
+            "value": "Coase"
+          },
+          {
+            "path": "facts.venue",
+            "op": "contains",
+            "value": "Law and Economics"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "holdout-culture-01",
+    "domain": "culture",
+    "question": "Which Henri Matisse painting of bathing figures beside a river does the Art Institute of Chicago own, and in what medium is it?",
+    "expect": [
+      {
+        "host": "api.artic.edu",
+        "checks": [
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "Bathers by a River"
+          },
+          {
+            "path": "facts.authors.0",
+            "op": "contains",
+            "value": "Matisse"
+          },
+          {
+            "path": "facts.medium",
+            "op": "eq",
+            "value": "Oil on canvas"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "holdout-culture-02",
+    "domain": "culture",
+    "question": "Name the Toulouse-Lautrec oil painting at the Art Institute of Chicago that shows a scene at the Moulin Rouge, and give the number at the end of its artic.edu artwork page address.",
+    "expect": [
+      {
+        "host": "api.artic.edu",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "At the Moulin Rouge"
+          },
+          {
+            "path": "facts.authors.0",
+            "op": "contains",
+            "value": "Toulouse-Lautrec"
+          },
+          {
+            "path": "url",
+            "op": "contains",
+            "value": "/artworks/61128"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "holdout-culture-03",
+    "domain": "culture",
+    "question": "What is the listed medium of the Art Institute of Chicago's funerary model of a river boat from Meir, Egypt?",
+    "expect": [
+      {
+        "host": "api.artic.edu",
+        "checks": [
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "Model of a River Boat"
+          },
+          {
+            "path": "facts.authors.0",
+            "op": "contains",
+            "value": "Meir"
+          },
+          {
+            "path": "facts.medium",
+            "op": "eq",
+            "value": "Wood and pigment"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "holdout-culture-04",
+    "domain": "culture",
+    "question": "Which Paul Cézanne oil painting of the Provençal mountain near Aix is in the Cleveland Museum of Art, and what is its accession number?",
+    "expect": [
+      {
+        "host": "openaccess-api.clevelandart.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Mount Sainte-Victoire"
+          },
+          {
+            "path": "identifiers.cleveland_accession",
+            "op": "eq",
+            "value": "1958.21"
+          },
+          {
+            "path": "facts.authors.0",
+            "op": "contains",
+            "value": "Cezanne"
+          },
+          {
+            "path": "facts.technique",
+            "op": "contains",
+            "value": "oil"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "holdout-culture-05",
+    "domain": "culture",
+    "question": "Which painting by Bishandas in the Cleveland Museum of Art shows the Mughal empress Nur Jahan holding a portrait of her husband, and what is its accession number?",
+    "expect": [
+      {
+        "host": "openaccess-api.clevelandart.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "Nur Jahan"
+          },
+          {
+            "path": "identifiers.cleveland_accession",
+            "op": "eq",
+            "value": "2013.325"
+          },
+          {
+            "path": "facts.authors.0",
+            "op": "contains",
+            "value": "Bishandas"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "holdout-culture-06",
+    "domain": "culture",
+    "question": "The Cleveland Museum of Art holds a color woodblock print by Kitagawa Utamaro titled \"Cleaning Combs\". What is its accession number?",
+    "expect": [
+      {
+        "host": "openaccess-api.clevelandart.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Cleaning Combs"
+          },
+          {
+            "path": "identifiers.cleveland_accession",
+            "op": "eq",
+            "value": "1930.216"
+          },
+          {
+            "path": "facts.authors.0",
+            "op": "contains",
+            "value": "Utamaro"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "holdout-culture-07",
+    "domain": "culture",
+    "question": "Which Zora Neale Hurston novel follows Janie Crawford through her marriages in Florida, and in what year was it first published?",
+    "expect": [
+      {
+        "host": "openlibrary.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Their Eyes Were Watching God"
+          },
+          {
+            "path": "facts.authors.0",
+            "op": "contains",
+            "value": "Hurston"
+          },
+          {
+            "path": "facts.published_at",
+            "op": "contains",
+            "value": "1937"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "holdout-culture-08",
+    "domain": "culture",
+    "question": "Which Booker Prize-winning novel by Arundhati Roy centres on the fraternal twins Rahel and Estha, and when was it first published?",
+    "expect": [
+      {
+        "host": "openlibrary.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "The God of Small Things"
+          },
+          {
+            "path": "facts.authors.0",
+            "op": "contains",
+            "value": "Roy"
+          },
+          {
+            "path": "facts.published_at",
+            "op": "contains",
+            "value": "1997"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "holdout-culture-09",
+    "domain": "culture",
+    "question": "Which J.R.R. Tolkien children's fantasy novel follows Bilbo Baggins and thirteen dwarves toward the Lonely Mountain, and in what year did it first appear?",
+    "expect": [
+      {
+        "host": "openlibrary.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "The Hobbit"
+          },
+          {
+            "path": "facts.authors.0",
+            "op": "contains",
+            "value": "Tolkien"
+          },
+          {
+            "path": "facts.published_at",
+            "op": "contains",
+            "value": "1937"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "holdout-culture-10",
+    "domain": "culture",
+    "question": "Which Edward Said book examines how Western scholars and writers constructed \"the Orient\", and when was it first published?",
+    "expect": [
+      {
+        "host": "openlibrary.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Orientalism"
+          },
+          {
+            "path": "facts.authors.0",
+            "op": "contains",
+            "value": "Said"
+          },
+          {
+            "path": "facts.published_at",
+            "op": "contains",
+            "value": "1978"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "holdout-packages-01",
+    "domain": "packages",
+    "question": "Which npm package is the TypeScript-first schema declaration and validation library with static type inference, and what license is its latest release under?",
+    "expect": [
+      {
+        "host": "registry.npmjs.org",
+        "checks": [
+          {
+            "path": "id",
+            "op": "eq",
+            "value": "zod"
+          },
+          {
+            "path": "facts.license",
+            "op": "eq",
+            "value": "MIT"
+          },
+          {
+            "path": "facts.summary",
+            "op": "contains",
+            "value": "schema declaration"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "holdout-packages-02",
+    "domain": "packages",
+    "question": "What license applies to the latest release of the npm package that provides the semantic version parser used by npm itself?",
+    "expect": [
+      {
+        "host": "registry.npmjs.org",
+        "checks": [
+          {
+            "path": "id",
+            "op": "eq",
+            "value": "semver"
+          },
+          {
+            "path": "facts.license",
+            "op": "eq",
+            "value": "ISC"
+          },
+          {
+            "path": "facts.summary",
+            "op": "contains",
+            "value": "semantic version"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "holdout-packages-03",
+    "domain": "packages",
+    "question": "Which Rust crate implements regular expressions with finite automata and guarantees linear-time matching on every input?",
+    "expect": [
+      {
+        "host": "crates.io",
+        "checks": [
+          {
+            "path": "id",
+            "op": "eq",
+            "value": "regex"
+          },
+          {
+            "path": "facts.summary",
+            "op": "contains",
+            "value": "linear time matching"
+          },
+          {
+            "path": "facts.entity_type",
+            "op": "eq",
+            "value": "crate"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "holdout-packages-04",
+    "domain": "packages",
+    "question": "What one-line description does crates.io give for the Rust crate chrono?",
+    "expect": [
+      {
+        "host": "crates.io",
+        "checks": [
+          {
+            "path": "id",
+            "op": "eq",
+            "value": "chrono"
+          },
+          {
+            "path": "facts.summary",
+            "op": "contains",
+            "value": "Date and time library"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "holdout-packages-05",
+    "domain": "packages",
+    "question": "Which Ruby gem is a multi-threaded, highly parallel HTTP 1.1 server for Ruby/Rack applications?",
+    "expect": [
+      {
+        "host": "rubygems.org",
+        "checks": [
+          {
+            "path": "id",
+            "op": "eq",
+            "value": "puma"
+          },
+          {
+            "path": "facts.summary",
+            "op": "contains",
+            "value": "Ruby/Rack"
+          },
+          {
+            "path": "facts.entity_type",
+            "op": "eq",
+            "value": "ruby_gem"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "holdout-packages-06",
+    "domain": "packages",
+    "question": "Which Packagist package from the Symfony project loads and dumps YAML files, and what is its full vendor/name?",
+    "expect": [
+      {
+        "host": "packagist.org",
+        "checks": [
+          {
+            "path": "id",
+            "op": "eq",
+            "value": "symfony/yaml"
+          },
+          {
+            "path": "facts.summary",
+            "op": "contains",
+            "value": "Loads and dumps YAML"
+          },
+          {
+            "path": "url",
+            "op": "eq",
+            "value": "https://packagist.org/packages/symfony/yaml"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "holdout-packages-07",
+    "domain": "packages",
+    "question": "Which NuGet package is described as a convention-based object-object mapper?",
+    "expect": [
+      {
+        "host": "azuresearch-usnc.nuget.org",
+        "checks": [
+          {
+            "path": "id",
+            "op": "eq",
+            "value": "AutoMapper"
+          },
+          {
+            "path": "facts.summary",
+            "op": "contains",
+            "value": "convention-based"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "holdout-packages-08",
+    "domain": "packages",
+    "question": "What is the project website of the NuGet package billed as a simple, unambitious mediator implementation for .NET?",
+    "expect": [
+      {
+        "host": "azuresearch-usnc.nuget.org",
+        "checks": [
+          {
+            "path": "id",
+            "op": "eq",
+            "value": "MediatR"
+          },
+          {
+            "path": "url",
+            "op": "eq",
+            "value": "https://mediatr.io/"
+          },
+          {
+            "path": "facts.summary",
+            "op": "contains",
+            "value": "mediator implementation"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "holdout-packages-09",
+    "domain": "packages",
+    "question": "Which PyPI project renders rich text, tables, progress bars, syntax highlighting and Markdown to the terminal?",
+    "expect": [
+      {
+        "host": "pypi.org",
+        "checks": [
+          {
+            "path": "id",
+            "op": "eq",
+            "value": "rich"
+          },
+          {
+            "path": "facts.summary",
+            "op": "contains",
+            "value": "syntax highlighting"
+          },
+          {
+            "path": "facts.entity_type",
+            "op": "eq",
+            "value": "pypi_package"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "holdout-packages-10",
+    "domain": "packages",
+    "question": "Which PyPI project describes itself as \"A lil' TOML parser\", and what license expression does it declare?",
+    "expect": [
+      {
+        "host": "pypi.org",
+        "checks": [
+          {
+            "path": "id",
+            "op": "eq",
+            "value": "tomli"
+          },
+          {
+            "path": "facts.license_expression",
+            "op": "eq",
+            "value": "MIT"
+          },
+          {
+            "path": "facts.summary",
+            "op": "contains",
+            "value": "TOML parser"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "holdout-media-01",
+    "domain": "media",
+    "question": "Which TV series follows FBI Special Agent Dale Cooper investigating the murder of schoolgirl Laura Palmer in a fictional town in northeast Washington state, and which genres does TVmaze list for it?",
+    "expect": [
+      {
+        "host": "api.tvmaze.com",
+        "checks": [
+          {
+            "path": "id",
+            "op": "eq",
+            "value": "tvmaze:show/156"
+          },
+          {
+            "path": "facts.labels",
+            "op": "eq",
+            "value": [
+              "Crime",
+              "Mystery",
+              "Supernatural"
+            ]
+          },
+          {
+            "path": "facts.summary",
+            "op": "contains",
+            "value": "Laura Palmer"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "holdout-media-02",
+    "domain": "media",
+    "question": "On TVmaze, which comedy is about a formerly rich video store magnate's family forced to live in a small town they once bought as a joke, and what is its TVmaze ID?",
+    "expect": [
+      {
+        "host": "api.tvmaze.com",
+        "checks": [
+          {
+            "path": "id",
+            "op": "eq",
+            "value": "tvmaze:show/1775"
+          },
+          {
+            "path": "identifiers.tvmaze_id",
+            "op": "eq",
+            "value": "1775"
+          },
+          {
+            "path": "facts.summary",
+            "op": "contains",
+            "value": "video store magnate"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "holdout-media-03",
+    "domain": "media",
+    "question": "What genre does TVmaze assign to the sitcom built around a fictionalized stand-up comedian and his quirky friends in New York City, Seinfeld?",
+    "expect": [
+      {
+        "host": "api.tvmaze.com",
+        "checks": [
+          {
+            "path": "id",
+            "op": "eq",
+            "value": "tvmaze:show/530"
+          },
+          {
+            "path": "facts.labels",
+            "op": "eq",
+            "value": [
+              "Comedy"
+            ]
+          },
+          {
+            "path": "facts.summary",
+            "op": "contains",
+            "value": "stand-up comedian"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "holdout-media-04",
+    "domain": "media",
+    "question": "What is the MusicBrainz artist ID of the Minnesota indie rock/slowcore band Low?",
+    "expect": [
+      {
+        "host": "musicbrainz.org",
+        "checks": [
+          {
+            "path": "identifiers.mbid",
+            "op": "eq",
+            "value": "42faad37-8aaa-42e4-a300-5a7dae79ed24"
+          },
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Low"
+          },
+          {
+            "path": "facts.summary",
+            "op": "contains",
+            "value": "slowcore"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "holdout-media-05",
+    "domain": "media",
+    "question": "What is the MusicBrainz artist ID of the French indie band Phoenix, as opposed to the Romanian rock band with the same name?",
+    "expect": [
+      {
+        "host": "musicbrainz.org",
+        "checks": [
+          {
+            "path": "identifiers.mbid",
+            "op": "eq",
+            "value": "8d455809-96b3-4bb6-8829-ea4beb580d35"
+          },
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Phoenix"
+          },
+          {
+            "path": "facts.summary",
+            "op": "contains",
+            "value": "French"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "holdout-media-06",
+    "domain": "media",
+    "question": "Which Major League Baseball club based in Los Angeles plays in the National League West, and what is its MLB Stats API team ID?",
+    "expect": [
+      {
+        "host": "statsapi.mlb.com",
+        "checks": [
+          {
+            "path": "id",
+            "op": "eq",
+            "value": "mlb-stats:team/119"
+          },
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Los Angeles Dodgers"
+          },
+          {
+            "path": "facts.labels",
+            "op": "eq",
+            "value": [
+              "National League West"
+            ]
+          },
+          {
+            "path": "identifiers.mlb_team_id",
+            "op": "eq",
+            "value": "119"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "holdout-media-07",
+    "domain": "media",
+    "question": "In which division does Cleveland's Major League Baseball club play, and what is its MLB Stats API team ID?",
+    "expect": [
+      {
+        "host": "statsapi.mlb.com",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Cleveland Guardians"
+          },
+          {
+            "path": "facts.labels",
+            "op": "eq",
+            "value": [
+              "American League Central"
+            ]
+          },
+          {
+            "path": "identifiers.mlb_team_id",
+            "op": "eq",
+            "value": "114"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "holdout-media-08",
+    "domain": "media",
+    "question": "What is the NHL Stats API team ID of the National Hockey League franchise in Pittsburgh?",
+    "expect": [
+      {
+        "host": "api.nhle.com",
+        "checks": [
+          {
+            "path": "id",
+            "op": "eq",
+            "value": "nhl:team/5"
+          },
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Pittsburgh Penguins"
+          },
+          {
+            "path": "identifiers.nhl_team_id",
+            "op": "eq",
+            "value": "5"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "holdout-media-09",
+    "domain": "media",
+    "question": "On what date did Eintracht Frankfurt host RB Leipzig in the 2022/23 Bundesliga season?",
+    "expect": [
+      {
+        "host": "api.openligadb.de",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Eintracht Frankfurt vs RB Leipzig"
+          },
+          {
+            "path": "facts.start_at",
+            "op": "contains",
+            "value": "2022-09-03"
+          },
+          {
+            "path": "facts.organizer",
+            "op": "eq",
+            "value": "1. Fußball-Bundesliga 2022/2023"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "holdout-media-10",
+    "domain": "media",
+    "question": "On what date did Karlsruher SC host FC St. Pauli in the 2021/22 2. Bundesliga season?",
+    "expect": [
+      {
+        "host": "api.openligadb.de",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Karlsruher SC vs FC St. Pauli"
+          },
+          {
+            "path": "facts.start_at",
+            "op": "contains",
+            "value": "2021-09-25"
+          },
+          {
+            "path": "facts.organizer",
+            "op": "eq",
+            "value": "2. Fußball-Bundesliga 2021/2022"
+          }
+        ]
+      }
+    ]
+  }
+]

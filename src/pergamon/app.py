@@ -49,6 +49,8 @@ from pergamon.questions import AskRequest, Report
 from pergamon.registry import ProviderRegistry
 from pergamon.research import Evidence, RecordsRequest, Research, ResearchRequest
 from pergamon.tables import csv_lines
+from pergamon.workflow_models import WorkflowInfo, WorkflowReport, WorkflowRequest
+from pergamon.workflows import list_workflows, run_workflow
 
 logger = logging.getLogger("pergamon")
 
@@ -124,7 +126,7 @@ def create_app(
             ("/v1/providers", "/v1/primitives", "/v1/catalog")
         ):
             response.headers["Cache-Control"] = "public, max-age=300"
-        elif request.url.path.startswith("/v1/ask"):
+        elif request.url.path.startswith(("/v1/ask", "/v1/workflows/")):
             response.headers["Cache-Control"] = "no-store"
         return response
 
@@ -227,6 +229,32 @@ def create_app(
         )
 
     research = Research(registry, gateway, settings.timeout_for)
+
+    @app.get("/v1/workflows", tags=["research"], response_model_exclude_none=True)
+    async def workflows() -> list[WorkflowInfo]:
+        """Browse named research workflows, input schemas and example requests."""
+        return list_workflows()
+
+    @app.post("/v1/workflows/run", tags=["research"], response_model_exclude_none=True)
+    async def workflow(request: WorkflowRequest, http_request: Request) -> WorkflowReport:
+        """Validate a plan locally or run it and obtain a reusable, cited table."""
+        return await run_workflow(research, request, http_request.state.request_id)
+
+    @app.post(
+        "/v1/workflows/export", tags=["research"], response_class=StreamingResponse,
+        responses={200: {"content": {"text/csv": {"schema": {"type": "string"}}}}},
+    )
+    def workflow_export(report: WorkflowReport) -> Response:
+        """Check saved field references and export without another publisher call."""
+        if not report.rows:
+            raise InvalidOptions("No workflow rows to export. Inspect the report for details.")
+        return StreamingResponse(
+            csv_lines(report), media_type="text/csv",
+            headers={
+                "Content-Disposition": "attachment; filename=pergamon-workflow.csv",
+                "X-Pergamon-Status": report.status,
+            },
+        )
 
     if settings.enable_ask:
         app.mount(

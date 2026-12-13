@@ -1,0 +1,601 @@
+[
+  {
+    "id": "company",
+    "title": "Check a company",
+    "scope": "Use an LEI or legal name for registered entities and accounting parents. Use a CIK and source for a US issuer profile, industry and filings.",
+    "limitations": [
+      "An accounting parent is not necessarily a beneficial owner. Name searches return candidates. Use an LEI to select an entity."
+    ],
+    "input_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "lei": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9]{20}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Lei"
+        },
+        "legal_name": {
+          "anyOf": [
+            {
+              "maxLength": 300,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Legal Name"
+        },
+        "jurisdiction": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Z]{2}(-[A-Z0-9]{1,3})?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Jurisdiction"
+        },
+        "cik": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9]{1,10}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cik"
+        },
+        "source": {
+          "anyOf": [
+            {
+              "enum": [
+                "edgar-snapshot",
+                "sec"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Required only with a CIK. A snapshot reads the local import.",
+          "title": "Source"
+        }
+      },
+      "title": "CompanyInputs",
+      "type": "object"
+    },
+    "example": {
+      "limit": 3,
+      "preview": false,
+      "fresh": false,
+      "workflow": "company",
+      "inputs": {
+        "lei": "6354003LMZZAKOPXLX69"
+      }
+    }
+  },
+  {
+    "id": "market",
+    "title": "Build a local market list",
+    "scope": "One page of active French legal entities by primary NAF activity and department.",
+    "limitations": [
+      "Requires an open local establishment. Excludes sole traders. This is a register sample, not an estimate of the size of the market."
+    ],
+    "input_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "activity": {
+          "description": "French NAF activity code",
+          "pattern": "^[0-9]{2}\\.[0-9]{2}[A-Z]$",
+          "title": "Activity",
+          "type": "string"
+        },
+        "department": {
+          "description": "Local INSEE department",
+          "pattern": "^(0[1-9]|1[0-9]|2[1-9]|[3-8][0-9]|9[0-5]|2[AB]|97[1-8]|98[46-9])$",
+          "title": "Department",
+          "type": "string"
+        },
+        "page": {
+          "default": 1,
+          "maximum": 10000,
+          "minimum": 1,
+          "title": "Page",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "activity",
+        "department"
+      ],
+      "title": "MarketInputs",
+      "type": "object"
+    },
+    "example": {
+      "limit": 3,
+      "preview": false,
+      "fresh": false,
+      "workflow": "market",
+      "inputs": {
+        "activity": "62.01Z",
+        "department": "75",
+        "page": 1
+      }
+    }
+  },
+  {
+    "id": "hiring",
+    "title": "Track a hiring board",
+    "scope": "Public jobs on one employer's board, optionally filtered by words in the title.",
+    "limitations": [
+      "The board identifier selects the publisher. It does not verify the employer's legal identity. Listings are not a measure of hires."
+    ],
+    "input_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "provider": {
+          "enum": [
+            "greenhouse",
+            "lever",
+            "ashby",
+            "workable"
+          ],
+          "title": "Provider",
+          "type": "string"
+        },
+        "board": {
+          "maxLength": 120,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "title": "Board",
+          "type": "string"
+        },
+        "title": {
+          "anyOf": [
+            {
+              "maxLength": 300,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Title"
+        }
+      },
+      "required": [
+        "provider",
+        "board"
+      ],
+      "title": "HiringInputs",
+      "type": "object"
+    },
+    "example": {
+      "limit": 3,
+      "preview": false,
+      "fresh": false,
+      "workflow": "hiring",
+      "inputs": {
+        "provider": "greenhouse",
+        "board": "stripe",
+        "title": "engineer"
+      }
+    }
+  },
+  {
+    "id": "spending",
+    "title": "Check federal contract awards",
+    "scope": "A page of US federal contract awards with individual award and recipient details.",
+    "limitations": [
+      "USAspending applies the date and text filters. Confirm the recipient identifier before attributing spending. Award amounts are not payments."
+    ],
+    "input_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "keyword": {
+          "anyOf": [
+            {
+              "maxLength": 300,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Keyword"
+        },
+        "recipient": {
+          "anyOf": [
+            {
+              "maxLength": 100,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Recipient"
+        },
+        "start_date": {
+          "format": "date",
+          "title": "Start Date",
+          "type": "string"
+        },
+        "end_date": {
+          "format": "date",
+          "title": "End Date",
+          "type": "string"
+        },
+        "page": {
+          "default": 1,
+          "maximum": 1000,
+          "minimum": 1,
+          "title": "Page",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "start_date",
+        "end_date"
+      ],
+      "title": "SpendingInputs",
+      "type": "object"
+    },
+    "example": {
+      "limit": 3,
+      "preview": false,
+      "fresh": false,
+      "workflow": "spending",
+      "inputs": {
+        "keyword": "solar panels",
+        "start_date": "2024-01-01",
+        "end_date": "2024-12-31",
+        "page": 1
+      }
+    }
+  },
+  {
+    "id": "financials",
+    "title": "Trace a financial measure",
+    "scope": "One issuer and one XBRL measure in a specific unit and filing form.",
+    "limitations": [
+      "Comparative periods can repeat across filings. Keep each accession separate. The snapshot source requires a local import. Direct SEC reads require a contact."
+    ],
+    "input_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "source": {
+          "enum": [
+            "sec",
+            "edgar-snapshot"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "cik": {
+          "pattern": "^[0-9]{1,10}$",
+          "title": "Cik",
+          "type": "string"
+        },
+        "taxonomy": {
+          "default": "us-gaap",
+          "enum": [
+            "us-gaap",
+            "ifrs-full",
+            "dei",
+            "srt"
+          ],
+          "title": "Taxonomy",
+          "type": "string"
+        },
+        "concept": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_]{0,199}$",
+          "title": "Concept",
+          "type": "string"
+        },
+        "unit": {
+          "pattern": "^[A-Za-z0-9_./-]{1,40}$",
+          "title": "Unit",
+          "type": "string"
+        },
+        "form": {
+          "maxLength": 40,
+          "minLength": 1,
+          "title": "Form",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source",
+        "cik",
+        "concept",
+        "unit",
+        "form"
+      ],
+      "title": "FinancialInputs",
+      "type": "object"
+    },
+    "example": {
+      "limit": 3,
+      "preview": false,
+      "fresh": false,
+      "workflow": "financials",
+      "inputs": {
+        "source": "edgar-snapshot",
+        "cik": "320193",
+        "taxonomy": "us-gaap",
+        "concept": "AccountsPayableCurrent",
+        "unit": "USD",
+        "form": "10-K"
+      }
+    }
+  },
+  {
+    "id": "paper",
+    "title": "Check a publication",
+    "scope": "Compare exact DOI metadata across indexes, then check Crossref update notices and deposited references.",
+    "limitations": [
+      "Indexes differ in coverage. An empty notice search cannot establish that a paper has never been corrected or retracted."
+    ],
+    "input_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "doi": {
+          "maxLength": 300,
+          "minLength": 1,
+          "title": "Doi",
+          "type": "string"
+        }
+      },
+      "required": [
+        "doi"
+      ],
+      "title": "PaperInputs",
+      "type": "object"
+    },
+    "example": {
+      "limit": 3,
+      "preview": false,
+      "fresh": false,
+      "workflow": "paper",
+      "inputs": {
+        "doi": "10.1038/nature12373"
+      }
+    }
+  },
+  {
+    "id": "licenses",
+    "title": "Find licensed businesses",
+    "scope": "Matching local business registrations or licenses from a selected city.",
+    "limitations": [
+      "A registration or license does not establish that a business is currently operating. Check each record's status, dates and jurisdiction."
+    ],
+    "input_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "site": {
+          "enum": [
+            "austin",
+            "calgary",
+            "chicago",
+            "colorado",
+            "delaware",
+            "los-angeles",
+            "new-york",
+            "seattle",
+            "washington"
+          ],
+          "title": "Site",
+          "type": "string"
+        },
+        "query": {
+          "maxLength": 120,
+          "minLength": 1,
+          "title": "Query",
+          "type": "string"
+        },
+        "industry": {
+          "anyOf": [
+            {
+              "maxLength": 80,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Industry"
+        },
+        "offset": {
+          "default": 0,
+          "maximum": 10000,
+          "minimum": 0,
+          "title": "Offset",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "site",
+        "query"
+      ],
+      "title": "LicenseInputs",
+      "type": "object"
+    },
+    "example": {
+      "limit": 3,
+      "preview": false,
+      "fresh": false,
+      "workflow": "licenses",
+      "inputs": {
+        "site": "chicago",
+        "query": "Starbuck",
+        "offset": 0
+      }
+    }
+  },
+  {
+    "id": "monitor",
+    "title": "Compare a saved watchlist",
+    "scope": "Repeat up to 20 registered lookups and compare the returned records by source.",
+    "limitations": [
+      "Each run is on demand. Missing records from a bounded window are unobserved. Keep the last good baseline when a source fails."
+    ],
+    "input_schema": {
+      "$defs": {
+        "JsonValue": {},
+        "RecordCall": {
+          "additionalProperties": false,
+          "properties": {
+            "provider": {
+              "maxLength": 120,
+              "minLength": 1,
+              "pattern": "^[a-z0-9][a-z0-9-]*$",
+              "title": "Provider",
+              "type": "string"
+            },
+            "capability": {
+              "maxLength": 160,
+              "minLength": 1,
+              "pattern": "^[a-z0-9][a-z0-9_.-]*$",
+              "title": "Capability",
+              "type": "string"
+            },
+            "options": {
+              "additionalProperties": {
+                "$ref": "#/$defs/JsonValue"
+              },
+              "title": "Options",
+              "type": "object"
+            },
+            "cache_ttl_seconds": {
+              "anyOf": [
+                {
+                  "maximum": 604800,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Cache Ttl Seconds"
+            },
+            "require_doi": {
+              "anyOf": [
+                {
+                  "maxLength": 300,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Require Doi"
+            },
+            "match_title": {
+              "anyOf": [
+                {
+                  "maxLength": 300,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Case-insensitive substring on this provider page before slicing",
+              "title": "Match Title"
+            },
+            "start": {
+              "default": 0,
+              "description": "Index within the matching provider page",
+              "minimum": 0,
+              "title": "Start",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "provider",
+            "capability"
+          ],
+          "title": "RecordCall",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "calls": {
+          "items": {
+            "$ref": "#/$defs/RecordCall"
+          },
+          "maxItems": 20,
+          "minItems": 1,
+          "title": "Calls",
+          "type": "array"
+        }
+      },
+      "required": [
+        "calls"
+      ],
+      "title": "MonitorInputs",
+      "type": "object"
+    },
+    "example": {
+      "limit": 3,
+      "preview": false,
+      "fresh": false,
+      "workflow": "monitor",
+      "inputs": {
+        "calls": [
+          {
+            "provider": "crossref",
+            "capability": "works.get",
+            "options": {
+              "doi": "10.1038/nature12373"
+            },
+            "start": 0
+          },
+          {
+            "provider": "gleif",
+            "capability": "lei-records.get",
+            "options": {
+              "lei": "6354003LMZZAKOPXLX69"
+            },
+            "start": 0
+          }
+        ]
+      }
+    }
+  }
+]

@@ -2,19 +2,27 @@
 
 > A self-hosted public data gateway for agents. Discover and validate calls locally, then fetch from the selected sources. The website serves documentation only.
 
+## Repeatable jobs
+
+- [Workflows](https://raw.githubusercontent.com/MarkLernReBar/pergamon/main/docs/workflows.md) — read `pergamon://workflows`, then call `research` with `topic=workflow`, the recipe name as `query` and its `inputs`. Use `preview:true` first. Use `previous` for the returned snapshot when refreshing.
+- [Input schemas and examples](https://marklernrebar.github.io/pergamon/assets/workflows.json) — the default server exposes `GET /v1/workflows`, `POST /v1/workflows/run` and `POST /v1/workflows/export`.
+- [Measured checks](https://marklernrebar.github.io/pergamon/assets/check-history.json) — observed counts and response times for a sample of operations.
+
 ## Ask in plain English
 
 - [Research and refresh](https://raw.githubusercontent.com/MarkLernReBar/pergamon/main/docs/questions.md) — start `pergamon mcp --compact --ask` or `pergamon serve --ask`. Read `pergamon://skills/pergamon-ask` in MCP. Use `ask` with `preview:true` to see `coverage.possible_providers`. The first calls alone can omit a dependent lookup.
 - [Question API](https://marklernrebar.github.io/pergamon/ask-openapi.json) — opt-in only. Read the status, coverage, gaps and failed sources. Follow each fact's source index, record ID and path. Keep unobserved rows distinct from removals.
-- [Question evaluation](https://github.com/MarkLernReBar/pergamon/blob/main/docs/benchmarks/0.5/README.md) — methods, measured outcomes and remaining limits.
+- [Question evaluation](https://github.com/MarkLernReBar/pergamon/blob/main/docs/benchmarks/0.6/README.md) — methods, measured outcomes and remaining limits.
 
 ## Use the gateway
+
+- [Record selection](https://github.com/MarkLernReBar/pergamon/blob/main/docs/benchmarks/0.6/README.md) — use local discovery and select records by ID and publisher. Confirm missing jurisdiction, report type and storefront before contacting a source.
 
 - [Skills](https://raw.githubusercontent.com/MarkLernReBar/pergamon/main/docs/skills.md) — choose a workflow via `pergamon://skills` or `pergamon skills`. Read one guide before querying.
 - [Earlier gateway verification](https://raw.githubusercontent.com/MarkLernReBar/pergamon/main/docs/reliability.md) — task outcomes, known failures and tests to reproduce them.
 - [Quick start](https://github.com/MarkLernReBar/pergamon#get-your-first-record) — install with Git and uv.
 - [MCP](https://raw.githubusercontent.com/MarkLernReBar/pergamon/main/docs/mcp.md) — start the stdio server from the checkout with `uv run --frozen pergamon mcp --compact`.
-- [Task coverage](https://marklernrebar.github.io/pergamon/assets/coverage.json) — search locally with `pergamon coverage DOI`, or read `pergamon://coverage`. Check the evidence requirements and the [0.5 results](https://github.com/MarkLernReBar/pergamon/blob/main/docs/benchmarks/0.5/README.md).
+- [Task coverage](https://marklernrebar.github.io/pergamon/assets/coverage.json) — search locally with `pergamon coverage DOI`, or read `pergamon://coverage`. Check the evidence requirements and the [0.6 results](https://github.com/MarkLernReBar/pergamon/blob/main/docs/benchmarks/0.6/README.md).
 - [Task directory](https://marklernrebar.github.io/pergamon/assets/tasks.json) — task names and matching provider IDs. Use the operation directory to check inputs before calling a provider.
 - [Operation directory](https://marklernrebar.github.io/pergamon/assets/providers.json) — registered providers, required configuration, argument names, examples and terms. Only these providers are executable.
 - [OpenAPI](https://marklernrebar.github.io/pergamon/openapi.json) — HTTP contract for a local instance. Start with `uv run --frozen pergamon serve`.

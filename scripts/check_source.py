@@ -32,6 +32,7 @@ from urllib.parse import parse_qsl, urlsplit
 import export_explorer
 import httpx
 from live_verify import AUTH_CASES, Case, LiveContext, LiveFailure, RateLimited, cases
+from manifest_publication import PublicationError
 from pydantic import BaseModel, JsonValue, TypeAdapter, ValidationError
 
 from pergamon.app import create_app
@@ -44,7 +45,6 @@ from pergamon.primitive_mappers import build_primitive_mappers
 from pergamon.primitive_utils import PrimitiveMapperRegistry
 from pergamon.providers.base import SourceAdapter
 from pergamon.providers.factory import build_adapters
-from pergamon.providers.portals import publishers
 from pergamon.registry import ProviderRegistry
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -100,10 +100,8 @@ class Conventions:
 
     @classmethod
     def load(cls, root: Path = ROOT) -> Conventions:
-        categories = {
-            name: group for group, names in export_explorer.GROUPS.items() for name in names.split()
-        }
-        categories.update({pub.id: "Web & data" for pub in publishers()})
+        categories = export_explorer.categories()
+        categories.update(export_explorer.publication().categories)
         tasks = json.loads((root / "docs/assets/tasks.json").read_text(encoding="utf-8"))
         env_example = (root / ".env.example").read_text(encoding="utf-8")
         return cls(
@@ -310,11 +308,19 @@ class _Offline:
             )
             return
         groups = [group for group in self.conv.task_groups if self.pid in group]
+        manifest = self.conv.manifests.get(self.pid)
+        if not groups and manifest is not None and manifest.publication is not None:
+            self.failed(
+                "catalog",
+                f"docs/assets/tasks.json does not list {self.pid} in task "
+                f"{manifest.publication.task!r}: run `make catalog` and commit it",
+            )
+            return
         if not groups:
             self.failed(
                 "catalog",
-                f"{self.pid} is in no task card: list it in docs/assets/tasks.json "
-                f"(category {category!r})",
+                f"{self.pid} is in no task card: list it in scripts/tasks.source.json, then run "
+                f"`make catalog` to regenerate docs/assets/tasks.json (category {category!r})",
             )
             return
         for group in groups:
@@ -698,7 +704,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
     parser.add_argument("--json", action="store_true", help="print the report as JSON")
     args = parser.parse_args(argv)
-    report = asyncio.run(run(args.provider, live=args.live))
+    try:
+        report = asyncio.run(run(args.provider, live=args.live))
+    except PublicationError as exc:
+        print(f"Cannot publish the manifests in this checkout:\n{exc}", file=sys.stderr)
+        return 1
     if report is None:
         return 2
     if args.json:

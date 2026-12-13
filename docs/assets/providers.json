@@ -219,6 +219,43 @@
     ]
   },
   {
+    "id": "adviews",
+    "name": "AdViews television commercials",
+    "category": "Culture",
+    "website": "https://archive.org/details/adviews",
+    "license": "Catalog metadata published by Internet Archive for the Duke University Libraries AdViews collection. The commercials are third-party advertising and rights vary, so this provider links to them and does not copy them.",
+    "credit": "AdViews, D'Arcy Masius Benton & Bowles Archives, Hartman Center, Duke University Libraries, via Internet Archive",
+    "operations": [
+      {
+        "id": "commercials.search",
+        "summary": "Search AdViews commercials by advertiser or product words, optionally within one category.",
+        "required": [
+          "query"
+        ],
+        "optional": [
+          "category",
+          "limit",
+          "page"
+        ],
+        "example": {
+          "query": "Gillette",
+          "limit": 3
+        }
+      },
+      {
+        "id": "commercials.get",
+        "summary": "Read one AdViews commercial record by Internet Archive identifier.",
+        "required": [
+          "identifier"
+        ],
+        "optional": [],
+        "example": {
+          "identifier": "dmbb01010"
+        }
+      }
+    ]
+  },
+  {
     "id": "portal-tourisme62-opendatasoft-com",
     "name": "Agence de Développement Touristique Pas-de-Calais Open data portal",
     "category": "Web & data",
@@ -13993,7 +14030,7 @@
     "operations": [
       {
         "id": "lei-records.search",
-        "summary": "Search LEI records by legal name or full text.",
+        "summary": "Find a legal entity identifier (LEI) by registered name or full text.",
         "required": [
           "query"
         ],
@@ -14017,6 +14054,17 @@
         "example": {
           "lei": "254900YFHJQF7IGH6V15"
         }
+      },
+      {
+        "id": "lei-records.parents",
+        "summary": "Get the direct and ultimate accounting-consolidation parent of one LEI, each as a parent LEI or a reporting exception. Not beneficial ownership; a role with neither is unknown.",
+        "required": [
+          "lei"
+        ],
+        "optional": [],
+        "example": {
+          "lei": "6354003LMZZAKOPXLX69"
+        }
       }
     ]
   },
@@ -14039,6 +14087,31 @@
         ],
         "example": {
           "limit": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "google-trends-rss",
+    "name": "Google Trends trending searches (RSS)",
+    "category": "Web & data",
+    "website": "https://support.google.com/trends/answer/3076011",
+    "license": "Google Trends data from the public RSS export that Google documents at https://support.google.com/trends/answer/3076011. Use is governed by the Google Terms of Service (https://policies.google.com/terms). Google does not guarantee that the data may be redistributed.",
+    "credit": "Source: Google Trends, trends.google.com. Terms: https://policies.google.com/terms",
+    "operations": [
+      {
+        "id": "searches.trending",
+        "summary": "Current trending searches by market with estimated search count ranges. Only terms in the current feed are available.",
+        "required": [
+          "geo"
+        ],
+        "optional": [
+          "query",
+          "limit"
+        ],
+        "example": {
+          "geo": "US",
+          "limit": 5
         }
       }
     ]
@@ -31051,7 +31124,7 @@
     "operations": [
       {
         "id": "companies.search",
-        "summary": "Search French companies by name, SIREN, or address.",
+        "summary": "Search the French company register by business name, SIREN or address.",
         "required": [
           "query"
         ],
@@ -31074,6 +31147,23 @@
         "optional": [],
         "example": {
           "siren": "180089047"
+        }
+      },
+      {
+        "id": "companies.market",
+        "summary": "List active legal entities by primary NAF code with an open establishment in a department of France. Include local SIRET evidence.",
+        "required": [
+          "activity",
+          "department"
+        ],
+        "optional": [
+          "limit",
+          "page"
+        ],
+        "example": {
+          "activity": "62.01Z",
+          "department": "75",
+          "limit": 3
         }
       }
     ]
@@ -33938,6 +34028,35 @@
         "example": {
           "query": "Constance",
           "serving_only": true,
+          "limit": 3
+        }
+      }
+    ]
+  },
+  {
+    "id": "fleet-sales",
+    "name": "Seattle sold fleet equipment",
+    "category": "Government",
+    "website": "https://cos-data.seattle.gov/d/y6ef-jf2w",
+    "license": "Public Domain (City of Seattle open data, Socrata license id PUBLIC_DOMAIN)",
+    "credit": "City of Seattle",
+    "operations": [
+      {
+        "id": "equipment-sales.search",
+        "summary": "Sold Seattle fleet units for an exact make and/or model code, year of manufacture and/or sale date range, newest sale first, with limit and offset paging.",
+        "required": [],
+        "optional": [
+          "make",
+          "model",
+          "year",
+          "sold_from",
+          "sold_to",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "make": "FORD",
+          "model": "F150",
           "limit": 3
         }
       }
@@ -37049,6 +37168,17 @@
           "keyword": "software",
           "status": "Open",
           "size": 3
+        }
+      },
+      {
+        "id": "notices.buyer_contacts",
+        "summary": "Published buyer contact mailbox(es) of one UK Contracts Finder notice, read from its OCDS release by exact notice id.",
+        "required": [
+          "notice_id"
+        ],
+        "optional": [],
+        "example": {
+          "notice_id": "f11f9007-0e9c-424d-91b8-8a0dad751d1d"
         }
       }
     ]

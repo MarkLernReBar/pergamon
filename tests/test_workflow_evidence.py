@@ -1,0 +1,206 @@
+"""Check the release evidence offline without discarding incomplete attempts."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+from datetime import datetime
+from pathlib import Path
+
+import pytest
+from pydantic import BaseModel, TypeAdapter
+
+from pergamon.providers.public_filings import DATASET_URL, README_URL
+from pergamon.research import RecordCall
+from pergamon.workflows import list_workflows
+
+ROOT = Path(__file__).resolve().parents[1]
+SCRIPTS = ROOT / "scripts"
+SUITES = SCRIPTS / "acceptance"
+DATA = ROOT / "docs/benchmarks/0.6"
+ASSETS = ROOT / "docs/assets"
+
+
+@pytest.fixture(autouse=True)
+def scripts_on_path(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.syspath_prepend(str(SCRIPTS))
+    monkeypatch.syspath_prepend(str(SUITES))
+
+
+def test_public_examples_have_checked_rows_citations_and_refreshes():
+    from recipes import FIELDS, Excerpt, Results
+
+    report = Results.model_validate_json((DATA / "workflows.json").read_bytes())
+    entries = list_workflows()
+    examples = TypeAdapter(dict[str, Excerpt]).validate_json(
+        (ASSETS / "workflow-results.json").read_bytes()
+    )
+    assert json.loads((ASSETS / "workflows.json").read_bytes()) == [
+        e.model_dump(mode="json", exclude_none=True) for e in entries
+    ]
+    assert [run.workflow for run in report.runs] == [e.id for e in entries]
+    assert examples.keys() == FIELDS.keys() == {entry.id for entry in entries}
+    for run in report.runs:
+        example = examples[run.workflow]
+        assert example.status == "complete"
+        assert run.preview_requests == run.export_requests == 0
+        assert run.rows == run.csv_rows == len(example.rows) > 0
+        assert len({row.key for row in example.rows}) == run.rows
+        assert run.source_calls == len(example.sources)
+        assert run.refreshed_rows > 0
+        assert all(re.fullmatch("[a-f0-9]{64}", h) for h in (run.csv_sha256, run.response_sha256))
+        changes = run.changes
+        shared = changes.unchanged + len(changes.changed)
+        assert shared + len(changes.removed) + len(changes.unobserved) == run.rows
+        assert shared + len(changes.added) == run.refreshed_rows
+        if run.workflow == "financials":
+            assert run.publisher_requests == 0 and run.snapshot_sources == run.source_calls
+        else:
+            assert run.publisher_requests > 0 and run.snapshot_sources == 0
+        for row in example.rows:
+            assert row.fields.keys() <= set(FIELDS[run.workflow])
+            for cell in row.fields.values():
+                assert cell.record_id and cell.path
+                source = example.sources[cell.source]
+                p = source.provenance
+                assert p.fetched_at.tzinfo and p.source_urls
+                assert all(url.startswith("https://") for url in p.source_urls)
+                if source.call.provider == "edgar-snapshot":
+                    urls = [url for url in p.source_urls if url != README_URL]
+                    pattern = re.escape(DATASET_URL) + "/(tree|blob)/[a-f0-9]{40}/sec/"
+                    assert urls and all(re.match(pattern, url) for url in urls)
+
+
+def test_new_specialist_checks_and_comparison_reproduce():
+    from additions import WORKFLOWS, Check
+    from history import compare
+
+    operations = TypeAdapter(list[Check]).validate_json((DATA / "operations.json").read_bytes())
+    assert len(operations) == len(WORKFLOWS)
+    assert {(op.provider, op.capability) for op in operations} == WORKFLOWS
+    for op in operations:
+        assert op.passed and not op.error and op.hosts and op.body_sha256 and op.records
+        assert op.fetched_at and op.elapsed_ms is not None and op.cached_ms is not None
+    paths = [*sorted((DATA / "checks").glob("*.json")), ASSETS / "checks.json"]
+    assert compare(paths, 3).model_dump(mode="json") == json.loads(
+        (ASSETS / "check-history.json").read_bytes()
+    )
+
+
+class Target(BaseModel, extra="forbid"):
+    id: str
+    call: RecordCall
+    record_id: str
+    host: str
+    fetched_at: datetime
+
+
+def test_independent_subject_sets_cover_different_records():
+    from checks import load_suite
+
+    seen: set[str] = set()
+    for panel in ("open", "unseen", "holdout"):
+        suite = SUITES / panel
+        prompts, _, _ = load_suite(suite)
+        targets = TypeAdapter(list[Target]).validate_json((suite / "proof.json").read_bytes())
+        by_id = {target.id: target for target in targets}
+        assert len(targets) == len(by_id) == len(prompts)
+        for question in prompts:
+            target = by_id[question.id]
+            assert target.record_id and target.record_id not in seen
+            seen.add(target.record_id)
+            assert target.host in {expected.host for expected in question.expect}
+            assert target.fetched_at.tzinfo
+
+
+@pytest.mark.parametrize(
+    ("panel", "run"),
+    [
+        ("open", "subjects-first"),
+        ("open", "subjects-replay"),
+        ("open", "subjects-final"),
+        ("unseen", "unseen-first"),
+        ("unseen", "unseen-replay"),
+        ("holdout", "holdout-first"),
+        ("holdout", "holdout-replay"),
+        ("holdout", "holdout-final"),
+    ],
+)
+def test_all_attempts_reconcile_with_the_frozen_subjects_and_controls(panel, run, tmp_path):
+    from checks import load_suite
+    from questions import Receipt, report
+
+    suite = SUITES / panel
+    cases, controls, _ = load_suite(suite)
+    data = json.loads((DATA / f"{run}.json").read_bytes())
+    rows = TypeAdapter(list[Receipt]).validate_python(data["results"])
+    warm = TypeAdapter(list[Receipt]).validate_python(data["warm_results"])
+    assert [r.id for r in rows] == [q.id for q in [*cases, *controls]]
+    for r, q in zip(rows[: len(cases)], cases, strict=True):
+        assert r.domain == q.domain
+        if not r.issues:
+            assert r.status == "complete" and r.answer_ids and r.evidence_hash
+            assert r.hosts or r.source_hits
+    successful = [r for r in rows[: len(cases)] if not r.issues]
+    for initial, cached in zip(successful, warm, strict=True):
+        assert initial.id == cached.id
+        if not cached.issues:
+            assert not cached.hosts and cached.status == "complete"
+            assert initial.answer_ids == cached.answer_ids
+            assert initial.evidence_hash == cached.evidence_hash
+    for receipt, control in zip(rows[len(cases) :], controls, strict=True):
+        assert receipt.domain == "control"
+        if receipt.hosts:
+            assert "unsolicited-request" in receipt.issues
+        if not receipt.issues:
+            assert receipt.status == control.status and not receipt.hosts
+    args = argparse.Namespace(
+        suite=suite, tokens=True, baseline=False, output=tmp_path / "run.json"
+    )
+    assert report(rows, warm, args) == data["passed"]
+    generated = json.loads(args.output.read_bytes())
+    for key in generated.keys() - {"version", "completed_at"}:
+        assert data[key] == generated[key]
+
+
+def test_agent_results_require_witnessed_targets_and_report_the_control_misses():
+    from verify_selections import DATA as TRIAL_DATA
+    from verify_selections import Trial, verify
+
+    trial = Trial.model_validate_json(TRIAL_DATA.read_bytes())
+    checked = verify(trial)
+    assert len(checked) == len({selection.selected for _, selection in checked.values()}) == 100
+    assert len({selection.response_sha256 for _, selection in checked.values()}) == 100
+    assert sum(len(choice.fields) for _, choice in checked.values()) == 312
+    assert trial.controls.passed == 35
+    assert trial.controls.publisher_attempts == 2 and trial.controls.reads == 3
+
+
+def test_selection_checker_rejects_a_different_subject_field_or_publisher():
+    from verify_selections import DATA as TRIAL_DATA
+    from verify_selections import Trial, verify
+
+    trial = Trial.model_validate_json(TRIAL_DATA.read_bytes())
+    pairs = list(verify(trial).values())
+    prompt, selected = pairs[0]
+    for update in (
+        {"selected": pairs[1][1].selected},
+        {"fields": {}},
+        {"hosts": ["example.com"]},
+    ):
+        changed = trial.model_copy(deep=True)
+        changed.results[0] = selected.model_copy(update=update)
+        with pytest.raises(ValueError, match=prompt.id):
+            verify(changed)
+
+
+@pytest.mark.parametrize("panel", ["unseen", "holdout"])
+def test_independent_identity_results_keep_every_pair(panel):
+    from checks import load_suite
+    from identities import score
+
+    _, _, pairs = load_suite(SUITES / panel)
+    published = json.loads((DATA / f"{panel}-identity.json").read_bytes())
+    assert len(pairs) == len(published["results"]) == 100
+    assert score(pairs) == published

@@ -22,7 +22,9 @@ from pergamon.banks import (
     branch_street,
     core_name,
     label_name,
+    office_geography,
     possessive_state,
+    split_place_suffix,
 )
 from pergamon.intents import Route, call
 from pergamon.providers.dbnomics import SERIES as ARCHIVED_MONTHLY
@@ -139,7 +141,39 @@ _CURRENCY_COUNTRY = {
     "ILS": "Israel",
     "THB": "Thailand",
     "TRY": "Turkey",
+    "CZK": "Czechia",
+    "HUF": "Hungary",
+    "IDR": "Indonesia",
+    "MYR": "Malaysia",
+    "PHP": "Philippines",
+    "ISK": "Iceland",
+    "RON": "Romania",
 }
+# Treasury's own country labels where they differ from the common English name.
+_TREASURY_COUNTRY = {
+    "South Korea": "Korea",
+    "Germany": "Germany Frg",
+    "Czechia": "Czech Republic",
+    "Slovakia": "Slovak Republic",
+}
+# Treasury "average interest rate" rows are named by security.  The needle is a
+# distinctive part of the published description, so a different security never matches.
+_SECURITY_ROWS = (
+    (r"\bTIPS\b|(?i:inflation[- ]protected|inflation[- ]indexed)", "Treasury Inflation-Protected"),
+    (r"(?i:floating[- ]rate\s+notes?)|\bFRNs?\b", "Floating Rate Notes"),
+    (r"(?i:(?:treasury\s+|t-)bills?\b)", "Treasury Bills"),
+    (r"(?i:(?:treasury\s+|t-)notes?\b)", "Treasury Notes"),
+    (r"(?i:(?:treasury\s+|t-)bonds?\b)", "Treasury Bonds"),
+    (r"(?i:federal\s+financing\s+bank)", "Federal Financing Bank"),
+    (r"(?i:savings\s+(?:bonds?|securities))", "Savings Securities"),
+    (
+        r"(?i:state\s+and\s+local\s+government\s+series|\bslgs\b)",
+        "State and Local Government Series",
+    ),
+    (r"(?i:total\s+marketable)", "Total Marketable"),
+    (r"(?i:total\s+non-?marketable)", "Total Non-marketable"),
+    (r"(?i:total\s+interest[- ]bearing)", "Total Interest-bearing Debt"),
+)
 
 
 def _quoted_country(question: str) -> str | None:
@@ -169,15 +203,16 @@ _CURRENCY_ROWS = (
     ("JPY", "japanese yen|yen"), ("CHF", "swiss franc"), ("CAD", "canadian dollar|loonie"),
     ("AUD", "australian dollar|aussie dollar"), ("NZD", "new zealand dollar|kiwi dollar"),
     ("CNY", "chinese yuan|renminbi|rmb|yuan"), ("INR", "indian rupee|rupee|rupees"),
-    ("BRL", "brazilian real"), ("MXN", "mexican peso"), ("ZAR", "south african rand|rand"),
-    ("SEK", "swedish krona"), ("NOK", "norwegian krone"), ("DKK", "danish krone"),
+    ("BRL", "brazilian real|brazilian reais"), ("MXN", "mexican peso"),
+    ("ZAR", "south african rand|rand"), ("SEK", "swedish krona|swedish kronor"),
+    ("NOK", "norwegian krone|norwegian kroner"), ("DKK", "danish krone|danish kroner"),
     ("PLN", "polish zloty|zloty"), ("CZK", "czech koruna|koruna"),
     ("HUF", "hungarian forint|forint"), ("TRY", "turkish lira|lira"),
     ("KRW", "south korean won|korean won"), ("SGD", "singapore dollar"),
     ("HKD", "hong kong dollar"), ("ILS", "israeli shekel|shekel"),
     ("THB", "thai baht|baht"), ("IDR", "indonesian rupiah|rupiah"),
     ("MYR", "malaysian ringgit|ringgit"), ("PHP", "philippine peso"),
-    ("ISK", "icelandic krona"), ("RON", "romanian leu"),
+    ("ISK", "icelandic krona|icelandic kronur"), ("RON", "romanian leu"),
 )
 _CURRENCY_CODES = frozenset(code for code, _ in _CURRENCY_ROWS)
 _CURRENCY_ALIASES: tuple[tuple[str, str], ...] = tuple(
@@ -207,7 +242,60 @@ _WB_TEXT = (
     "remittances=BX.TRF.PWKR.CD.DT|unemployment=SL.UEM.TOTL.ZS|literacy=SE.ADT.LITR.ZS|"
     "lending rate=FR.INR.LEND|poverty=SI.POV.DDAY|inflation=FP.CPI.TOTL.ZG|"
     "gdp=NY.GDP.MKTP.CD|gni=NY.GNP.MKTP.CD|fdi=BX.KLT.DINV.CD.WD|"
-    "population=SP.POP.TOTL|total population=SP.POP.TOTL"
+    "population=SP.POP.TOTL|total population=SP.POP.TOTL|"
+    "population growth=SP.POP.GROW|population density=EN.POP.DNST|"
+    "birth rate=SP.DYN.CBRT.IN|death rate=SP.DYN.CDRT.IN|"
+    "infant mortality=SP.DYN.IMRT.IN|fertility rate=SP.DYN.TFRT.IN|"
+    "access to electricity=EG.ELC.ACCS.ZS|internet users=IT.NET.USER.ZS|"
+    "used the internet=IT.NET.USER.ZS|internet use=IT.NET.USER.ZS|"
+    "gini index=SI.POV.GINI"
+)
+# A narrowing word the question adds to an indicator ("female", "urban").  Each must be
+# honoured by a published variant of the indicator or the question is not answered with
+# the unqualified series.
+_WB_QUALIFIERS = {
+    "female": r"\b(?:female|females|women|girls)\b",
+    "male": r"\b(?:male|males|men|boys)\b",
+    "urban": r"\b(?:urban|urbani[sz]ed|cities)\b",
+    "rural": r"\b(?:rural|countryside)\b",
+    "youth": r"\b(?:youth|young people|ages?\s+15)\b",
+    "age group": (
+        r"\b(?:aged?\s+\d|over\s+\d+|under\s+\d+|children|elderly|seniors?|"
+        r"working[- ]age|\d+\s*\+)"
+    ),
+}
+# indicator -> (qualifier -> variant code)
+_WB_VARIANTS: dict[str, dict[str, str]] = {
+    "SP.POP.TOTL": {
+        "urban": "SP.URB.TOTL",
+        "rural": "SP.RUR.TOTL",
+        "female": "SP.POP.TOTL.FE.IN",
+        "male": "SP.POP.TOTL.MA.IN",
+    },
+    "SP.DYN.LE00.IN": {"female": "SP.DYN.LE00.FE.IN", "male": "SP.DYN.LE00.MA.IN"},
+    "SL.UEM.TOTL.ZS": {
+        "female": "SL.UEM.TOTL.FE.ZS",
+        "male": "SL.UEM.TOTL.MA.ZS",
+        "youth": "SL.UEM.1524.ZS",
+    },
+    "SE.ADT.LITR.ZS": {"female": "SE.ADT.LITR.FE.ZS", "male": "SE.ADT.LITR.MA.ZS"},
+}
+# Population as a share of the total rather than a head count.
+_WB_SHARE_VARIANTS = {
+    "urban": "SP.URB.TOTL.IN.ZS",
+    "rural": "SP.RUR.TOTL.ZS",
+    "female": "SP.POP.TOTL.FE.ZS",
+    "male": "SP.POP.TOTL.MA.ZS",
+}
+_SHARE = re.compile(r"\bshare\b|\bpercent(?:age)?\b|%|\bproportion\b|\bfraction\b|what portion")
+# "how many people lived in ..." is a head count of a place's population.
+_PEOPLE_COUNT = re.compile(
+    r"\bhow\s+many\s+(?:people|persons|inhabitants|residents|women|men|females|males)\s+"
+    r"(?:\w+\s+){0,2}?"
+    r"(?:live[ds]?|living|resid\w+|inhabit\w*)\b"
+    r"|\bnumber\s+of\s+(?:people|persons|inhabitants|residents|women|men)\s+(?:living|residing)\b"
+    r"|\binhabitants\b",
+    re.I,
 )
 _WB_INDICATORS = tuple(
     sorted((part.split("=") for part in _WB_TEXT.split("|")), key=lambda row: -len(row[0]))
@@ -245,7 +333,9 @@ _NAME_STOP = frozenset(
 )
 _NAME_CONNECTORS = frozenset({"of", "the", "and", "&", "de", "del", "la", "di", "van", "von"})
 _NAME_ALWAYS_DROP = frozenset({"bank", "banks", "banco", "trust", "savings", "thrift"})
-_BANK_MORPHEME = re.compile(r"\bbank(?:s|ing)?\b|\bbancorp\w*|\bbancshares\b|\bbanco\b|\bthrift\b")
+_BANK_MORPHEME = re.compile(
+    r"\bbank(?:s|ing)?\b|\bbancorp\w*|\bbancshares\b|\bbanco\b|\bthrift\b|\btrust (?:company|co)\b"
+)
 _TLD = r"(?:com|net|org|us|coop|bank|biz|info|financial|banking)"
 _HOST = re.compile(
     rf"(?<![\w.@/])((?:[a-z0-9](?:[a-z0-9-]{{0,61}}[a-z0-9])?\.)+{_TLD})(?![a-z0-9-])", re.I
@@ -394,7 +484,11 @@ def _period(text: str) -> _Period | None:
         if left is not None and right is not None:
             start, end = sorted((left.start, right.end))
             return _Period(start, end, "range")
-    if match := re.search(r"\b(?:end\s+of|year[- ]end)\s+(?:the\s+year\s+)?(\d{4})\b", text, re.I):
+    if match := re.search(
+        r"\b(?:end\s+of|year[- ]end|(?:last|final)\s+day\s+of)\s+(?:the\s+year\s+)?(\d{4})\b",
+        text,
+        re.I,
+    ):
         value = date(int(match[1]), 12, 31)
         return _Period(value, value, "day")
     if match := re.search(r"\bsince\s+(\d{4})\b", text, re.I):
@@ -539,28 +633,39 @@ def _money(text: str) -> bool:
 
 def _bank_name(text: str) -> str | None:
     run = re.compile(
-        r"\b[A-Z][A-Za-z0-9'’.-]*(?:(?:\s*&\s*|\s+(?:(?:of|the|and|de|del|la|di|van|von)\s+)?)"
+        r"\b[A-Z][A-Za-z0-9'’.-]*(?:(?:\s*&\s*|\s+(?:(?:of|the|and|de|del|la|di|van|von)\s+)*)"
         r"[A-Z][A-Za-z0-9'’.-]*)*"
     )
     candidates: list[tuple[int, int, str, bool]] = []
+    segments: list[tuple[int, int, list[str]]] = []
     for match in run.finditer(text):
-        raw = match[0]
         tokens: list[str] = []
-        for token in raw.split():
+        first = last = position = match.start()
+        for token in match[0].split():
+            at = text.index(token, position)
+            position = at + len(token)
             key = token.strip(".,'’\"").lower()
             if key in _NAME_CONNECTORS and tokens:
                 tokens.append(token)
+                last = position
                 continue
             if key in _NAME_STOP:
+                # A stop word ends one candidate; a name can follow it in the same run
+                # ("... RSSD ID of Stockman Bank of Montana").
                 if tokens:
-                    break
+                    segments.append((first, last, tokens))
+                    tokens = []
                 continue
+            if not tokens:
+                first = at
             tokens.append(token)
+            last = position
             # A name never continues past the end of its own sentence.
             if re.search(r"[.!?;]$", token) and not re.fullmatch(r"(?:[A-Z]\.){2,}", token):
                 break
-        if not tokens:
-            continue
+        if tokens:
+            segments.append((first, last, tokens))
+    for start, end, tokens in segments:
         name = re.sub(r"['’]s$", "", " ".join(tokens)).strip(" ,.;:?\"'’")
         lowered = name.lower()
         if len(name) < 3 or lowered in _NAME_ALWAYS_DROP:
@@ -571,14 +676,25 @@ def _bank_name(text: str) -> str | None:
             continue
         if all(token.isupper() for token in name.split()) and len(name) <= 6:
             continue
-        before = text[max(0, match.start() - 10) : match.start()].lower()
-        after = text[match.end() : match.end() + 32].lower()
-        morpheme = bool(_BANK_MORPHEME.search(lowered))
+        before = text[max(0, start - 10) : start].lower()
+        after = text[end : end + 32].lower()
+        # "the Burke & Herbert bank": a lowercase institution word right after a
+        # capitalised run belongs to the name even though it is not capitalised.
+        # A lone capitalised word that opens a sentence ("Largest bank in ...") is only
+        # the first word of a phrase.
+        sentence_start = not re.search(r"\w[^.!?;:]*$", text[: start])
+        trailing = re.match(
+            r"\s+(?:bank|bancorp\w*|bancshares|banco|thrift)\b", text[end :]
+        )
+        morpheme = bool(_BANK_MORPHEME.search(lowered)) or (
+            trailing is not None and not (sentence_start and len(tokens) == 1)
+        )
         # A capitalised word the question itself calls a name: "the X name", "X in its
         # name", "named X".
         cue = bool(
             re.search(
                 r"^\s*(?:['’]s\s+)?(?:name|brand)\b"
+                r"|^\s*,\s*(?:the|an?)\s+(?:[\w-]+\s+){0,3}(?:bank|lender|institution)\b"
                 r"|^\s*in\s+(?:its|their|the)\s+(?:\w+\s+)?name\b"
                 r"|^\s+(?:is|was)\s+(?:part|a\s+word|one\s+word)\s+of\s+(?:the|its|their)\s+"
                 r"(?:\w+\s+)?name\b"
@@ -594,7 +710,7 @@ def _bank_name(text: str) -> str | None:
             r"\b(in|at|near|from|across|throughout)\s+$", before
         ) else 0)
         if score >= 2:
-            candidates.append((score, -match.start(), name, morpheme))
+            candidates.append((score, -start, name, morpheme))
     if not candidates:
         return None
     candidates.sort(reverse=True)
@@ -703,11 +819,31 @@ def _fdic(question: str) -> Route | None:
         return Route(unsupported="FDIC BankFind search does not filter by asset or deposit size.")
     name, period = _bank_name(question), _period(question)
     domain, host = _website(question)
-    head_city, head_state, branch_city, branch_state = bank_geography(question, name)
-    if name:
-        _, name = possessive_state(name)
     street = branch_street(question)
     branches = bool(re.search(r"\bbranch(?:es)?\b", lowered))
+    # A street address, or "its office in X", asks for a published office record.
+    main_words = bool(
+        re.search(r"\b(?:head|main|home|principal|corporate)\s+office\b|\bheadquarters\b", lowered)
+    )
+    office_words = bool(
+        re.search(
+            r"\b(?:street\s+address|mailing\s+address|(?<!web\s)(?<!email\s)(?<!e-mail\s)address"
+            r"|offices?)\b",
+            lowered,
+        )
+    )
+    state_hint: str | None = None
+    if (branches or office_words) and (name or domain) and not main_words:
+        head_city, head_state, branch_city, branch_state, state_hint = office_geography(
+            question, name
+        )
+    else:
+        head_city, head_state, branch_city, branch_state = bank_geography(question, name)
+    name_place: str | None = None
+    if name:
+        _, name = possessive_state(name)
+        name, name_place, place_state = split_place_suffix(question, name)
+        head_city, head_state = head_city or name_place, head_state or place_state
     # A report is a reported balance-sheet figure, not a deposit the user holds.
     # "holds the deposits of a customer" names the customer's money, not a reported total.
     deposit_context = _HELD_DEPOSITS.sub(" ", lowered)
@@ -733,7 +869,10 @@ def _fdic(question: str) -> Route | None:
         )
     )
     hq = bool(re.search(r"headquarter|headquartered|\bbased in\b|\bhq\b", lowered))
-    if branches:
+    wants_office = branches or (
+        office_words and bool(name or domain) and not report and not charter
+    )
+    if wants_office:
         if cert:
             return _one(
                 f"FDIC branch offices for certificate {cert}",
@@ -752,10 +891,16 @@ def _fdic(question: str) -> Route | None:
                 host=host,
                 unique=True,
                 wants="branches",
+                name_place=name_place,
                 head_state=head_state,
+                state_hint=state_hint,
                 branch_city=branch_city,
                 branch_state=branch_state,
                 branch_street=street,
+                main_office=not branches
+                and branch_city is None
+                and branch_state is None
+                and street is None,
                 scope=f"FDIC institution search for {subject} (certificate needed for branches)",
             )
         return Route(
@@ -803,6 +948,7 @@ def _fdic(question: str) -> Route | None:
                 host=host,
                 unique=True,
                 wants="financials",
+                name_place=name_place,
                 head_city=head_city,
                 head_state=head_state,
                 report_date=reported,
@@ -844,6 +990,7 @@ def _fdic(question: str) -> Route | None:
             host=host,
             unique=True,
             wants="institution",
+            name_place=name_place,
             head_city=head_city,
             head_state=head_state,
             wants_charter=charter,
@@ -970,15 +1117,17 @@ def _treasury(question: str) -> Route | None:
             alternatives=alternatives,
             scope="U.S. Treasury daily public debt outstanding (USD)",
         )
-    if treasury and re.search(r"rate of exchange|reporting rate|exchange rate", lowered):
-        participants = [iso for _, _, iso in _country_participants(question)]
-        if participants == ["US"]:
-            return Route(
-                unsupported="Treasury reporting rates quote foreign currency per U.S. dollar."
-            )
+    if treasury and re.search(r"rates? of exchange|reporting rates?|exchange rates?", lowered):
+        # A foreign currency or country names the quoted side; "U.S. Treasury" alone
+        # only names the publisher.
         country = _quoted_country(question)
         if country is None:
+            if [iso for _, _, iso in _country_participants(question)] == ["US"]:
+                return Route(
+                    unsupported="Treasury reporting rates quote foreign currency per U.S. dollar."
+                )
             return Route(clarify="Which country's Treasury reporting rate of exchange?")
+        country = _TREASURY_COUNTRY.get(country, country)
         period = _period(question)
         if period is None or period.precision == "open":
             start = end = _quarter_end(date.today() - timedelta(days=92))
@@ -1008,7 +1157,17 @@ def _treasury(question: str) -> Route | None:
                 "securities, not market yields or auction results."
             )
         )
-    if treasury and re.search(r"interest rate|average interest|interest on|\brates?\b", lowered):
+    security = next(
+        (
+            needle
+            for pattern, needle in _SECURITY_ROWS
+            if re.search(pattern, question)
+        ),
+        None,
+    )
+    if (treasury or security) and re.search(
+        r"interest rate|average interest|interest on|\brates?\b", lowered
+    ):
         period = _period(question)
         if period is None or _latest(question):
             today = date.today()
@@ -1023,8 +1182,6 @@ def _treasury(question: str) -> Route | None:
             start, end = period.start, period.end
         if (end - start).days > 3_660:
             start = end - timedelta(days=3_659)
-        instrument = re.search(r"\b(?:treasury |t-)(bill|bond|note)s?\b", question, re.I)
-        security = f"Treasury {instrument[1].title()}s" if instrument else None
         return Route(
             calls=[
                 RecordCall(
@@ -1228,6 +1385,80 @@ def _eurostat(question: str) -> Route | None:
 _WB_CODE = re.compile(r"\b([A-Z]{2,3}\.[A-Z0-9]{2,}(?:\.[A-Z0-9]{1,4}){0,3})\b")
 
 
+# World Bank country codes (ISO 3166-1 alpha-2) for names the shared table above lacks.
+# The World Bank accepts the code directly, so no other publisher's label is needed.
+_WB_EXTRA_TEXT = (
+    "afghanistan=AF|albania=AL|algeria=DZ|angola=AO|armenia=AM|azerbaijan=AZ|bahamas=BS|"
+    "bahrain=BH|barbados=BB|belarus=BY|benin=BJ|bhutan=BT|bolivia=BO|"
+    "bosnia and herzegovina=BA|bosnia=BA|botswana=BW|brunei=BN|burkina faso=BF|burundi=BI|"
+    "cambodia=KH|cameroon=CM|cape verde=CV|cabo verde=CV|chad=TD|costa rica=CR|"
+    "cote d'ivoire=CI|ivory coast=CI|cuba=CU|democratic republic of the congo=CD|"
+    "dr congo=CD|djibouti=DJ|dominican republic=DO|ecuador=EC|el salvador=SV|eritrea=ER|"
+    "eswatini=SZ|ethiopia=ET|fiji=FJ|gabon=GA|gambia=GM|georgia=GE|ghana=GH|guatemala=GT|"
+    "guinea-bissau=GW|guinea=GN|guyana=GY|haiti=HT|honduras=HN|hong kong=HK|iceland=IS|"
+    "iran=IR|iraq=IQ|jamaica=JM|jordan=JO|kazakhstan=KZ|kosovo=XK|kuwait=KW|kyrgyzstan=KG|"
+    "laos=LA|lebanon=LB|lesotho=LS|liberia=LR|libya=LY|madagascar=MG|malawi=MW|maldives=MV|"
+    "mali=ML|mauritania=MR|mauritius=MU|moldova=MD|mongolia=MN|montenegro=ME|morocco=MA|"
+    "mozambique=MZ|myanmar=MM|namibia=NA|nepal=NP|nicaragua=NI|niger=NE|north korea=KP|"
+    "north macedonia=MK|oman=OM|panama=PA|papua new guinea=PG|paraguay=PY|peru=PE|qatar=QA|"
+    "rwanda=RW|senegal=SN|serbia=RS|sierra leone=SL|somalia=SO|south sudan=SS|sri lanka=LK|"
+    "sudan=SD|suriname=SR|syria=SY|tajikistan=TJ|tanzania=TZ|togo=TG|"
+    "trinidad and tobago=TT|tunisia=TN|turkmenistan=TM|uganda=UG|uruguay=UY|uzbekistan=UZ|"
+    "venezuela=VE|yemen=YE|zambia=ZM|zimbabwe=ZW"
+)
+_WB_EXTRA_COUNTRIES = tuple(
+    sorted(
+        (tuple(part.split("=")) for part in _WB_EXTRA_TEXT.split("|")),
+        key=lambda row: -len(row[0]),
+    )
+)
+
+
+def _wb_country_codes(text: str) -> list[str]:
+    """Countries the World Bank can be asked about, in the order the question names them."""
+    hits = list(_country_mentions(text))
+    for name, iso in _WB_EXTRA_COUNTRIES:
+        for match in re.finditer(rf"(?<!\w){re.escape(name)}(?!\w)", text, re.I):
+            hits.append((match.start(), match.end(), iso))
+    hits.sort(key=lambda hit: (hit[0], -(hit[1] - hit[0])))
+    kept: list[tuple[int, int, str]] = []
+    for hit in hits:
+        if not kept or hit[0] >= kept[-1][1]:
+            kept.append(hit)
+    codes: list[str] = []
+    for _, _, iso in kept:
+        if iso not in codes:
+            codes.append(iso)
+    return codes
+
+
+def _wb_qualified(code: str, lowered: str) -> tuple[str | None, str]:
+    """Apply the narrowing words in the question to the indicator they describe.
+
+    Returns the published variant, the indicator itself when nothing narrows it, or
+    no code and the reason, so the generic series is never answered for a narrower
+    question such as a female or urban subset.
+    """
+    found = [name for name, pattern in _WB_QUALIFIERS.items() if re.search(pattern, lowered)]
+    share = bool(_SHARE.search(lowered))
+    if code == "SP.POP.TOTL" and share:
+        if len(found) == 1 and found[0] in _WB_SHARE_VARIANTS:
+            return _WB_SHARE_VARIANTS[found[0]], ""
+        return None, (
+            "Which share of the population (urban, rural, female or male)? The World "
+            "Bank publishes those shares separately from the total."
+        )
+    if not found:
+        return code, ""
+    variants = _WB_VARIANTS.get(code, {})
+    if len(found) == 1 and found[0] in variants:
+        return variants[found[0]], ""
+    return None, (
+        f"No World Bank indicator for the {' and '.join(found)} subset of this measure was "
+        "identified. Name the indicator or its code."
+    )
+
+
 def _worldbank(question: str) -> Route | None:
     lowered = question.lower()
     explicit = "world bank" in lowered
@@ -1240,14 +1471,32 @@ def _worldbank(question: str) -> Route | None:
         ),
         None,
     )
+    if indicator is None and _PEOPLE_COUNT.search(question):
+        indicator = ("population", "SP.POP.TOTL")
     if not (explicit or code_match or indicator):
         return None
     code = code_match[1] if code_match else (indicator[1] if indicator else None)
     if code is None:
         return None
-    codes = _country_codes(question)
+    if not code_match and indicator:
+        resolved, problem = _wb_qualified(indicator[1], lowered)
+        if resolved is None:
+            return Route(clarify=problem)
+        code = resolved
+        if code == "NY.GDP.MKTP.CD":
+            # The default GDP series is a current-dollar level; a question about change
+            # asks for the annual growth rate, and a constant-price level is not it.
+            if re.search(r"\b(?:grow\w*|chang\w*|expan\w*|contract\w*)\b", lowered):
+                code = "NY.GDP.MKTP.KD.ZG"
+            elif re.search(r"\b(?:real|constant|inflation[- ]adjusted)\b", lowered):
+                return Route(
+                    clarify="The World Bank constant-price GDP level was not identified. "
+                    "Name the indicator or its code, or ask for the annual growth rate."
+                )
+    codes = _wb_country_codes(question)
     aggregate = None
-    if re.search(r"\bworld\b|\bglobal\b", lowered):
+    # "the World Bank" names the publisher, not the world aggregate.
+    if re.search(r"\bworld\b|\bglobal\b", re.sub(r"\bworld\s+bank\b", " ", lowered)):
         aggregate = "WLD"
     elif re.search(r"euro\s*area|eurozone", lowered):
         aggregate = "EMU"

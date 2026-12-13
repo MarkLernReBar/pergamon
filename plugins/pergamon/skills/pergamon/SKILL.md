@@ -1,6 +1,6 @@
 ---
 name: pergamon
-description: Use Pergamon, the self-hosted public/open data gateway, to search and fetch records from 1,444 built-in providers (Crossref, PubMed, arXiv, SEC, USAspending, World Bank, job boards, Socrata, CKAN, GBIF, Open-Meteo, UniProt, and more) over HTTP or MCP. Covers provider discovery, capability schemas, execution, provenance handling, error retry rules, and the hard limits on unsafe or paid sources.
+description: Use Pergamon, the self-hosted public/open data gateway, to search and fetch records from 1,447 built-in providers (Crossref, PubMed, arXiv, SEC, USAspending, World Bank, job boards, Socrata, CKAN, GBIF, Open-Meteo, UniProt, and more) over HTTP or MCP. Covers provider discovery, capability schemas, execution, provenance handling, error retry rules, and the hard limits on unsafe or paid sources.
 ---
 
 # Pergamon
@@ -8,6 +8,24 @@ description: Use Pergamon, the self-hosted public/open data gateway, to search a
 Pergamon is a self-hosted gateway to public and open data sources. Every capability returns
 normalized JSON with provenance and shared primitives. Never construct arbitrary upstream URLs yourself — Pergamon is
 not an open proxy; it executes only registered provider capabilities.
+
+## Repeat a job
+
+Use `pergamon workflows` or read `pergamon://workflows` for company, market, hiring, spending,
+financials, paper, licenses and monitor. Check the schema and scope before using an example.
+Call `research` with `topic="workflow"`, the workflow name as `query`, its `inputs` and
+`preview=true`. Check possible providers and conditional reads. Drop preview to run.
+Keep the result, check status and gaps, and cite the original fields. To refresh, pass the
+same inputs and limit with the report's snapshot as `previous`. Treat unobserved rows as
+unknown. Use `pergamon workflow --export report.json` for an offline CSV.
+
+## Before contacting a publisher
+
+Clarify missing context before searching. A number alone does not identify a charity
+register. A ticker alone does not choose a filing form or reporting authority. Ratings
+depend on the App Store country. Ask for the missing information if several answers
+could be correct. A default in an API schema cannot resolve that choice for the user.
+For plain English use `pergamon ask "..." --preview` for an offline check.
 
 ## Start with the user's task
 

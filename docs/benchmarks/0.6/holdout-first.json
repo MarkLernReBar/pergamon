@@ -1,0 +1,3529 @@
+{
+  "version": "0.6.0",
+  "baseline": false,
+  "assessment": "bound-rows-v2",
+  "passed": false,
+  "completed_at": "2026-12-13T18:19:50.703289+00:00",
+  "suite_sha256": "977f6aa82e4153034899ae0f010551894d086c561777d8e6d3e3554eea615333",
+  "encoding": "o200k_base",
+  "first": {
+    "total": 100,
+    "passed": 59,
+    "publisher_attempts": 156,
+    "cache_hits": 0,
+    "bad_citations": 0,
+    "bytes": 911210,
+    "tokens": 259037,
+    "median_ms": 277.77,
+    "p95_ms": 2100.43
+  },
+  "successful": {
+    "total": 59,
+    "passed": 59,
+    "publisher_attempts": 85,
+    "cache_hits": 0,
+    "bad_citations": 0,
+    "bytes": 458655,
+    "tokens": 134517,
+    "median_ms": 281.71,
+    "p95_ms": 1561.56
+  },
+  "warm": {
+    "total": 59,
+    "passed": 59,
+    "publisher_attempts": 0,
+    "cache_hits": 82,
+    "bad_citations": 0,
+    "bytes": 458413,
+    "tokens": 134514,
+    "median_ms": 4.27,
+    "p95_ms": 6.73
+  },
+  "controls": {
+    "total": 40,
+    "passed": 30,
+    "publisher_attempts": 5,
+    "cache_hits": 0,
+    "bad_citations": 0,
+    "bytes": 21961,
+    "tokens": 4942,
+    "median_ms": 3.09,
+    "p95_ms": 40.29
+  },
+  "by_domain": {
+    "companies": 7,
+    "banking": 5,
+    "nonprofits": 7,
+    "places": 9,
+    "economics": 9,
+    "transport": 5,
+    "scholarship": 7,
+    "culture": 5,
+    "packages": 4,
+    "media": 1
+  },
+  "results": [
+    {
+      "id": "holdout-companies-01",
+      "domain": "companies",
+      "status": "complete",
+      "elapsed_ms": 346.33,
+      "hosts": [
+        "brasilapi.com.br"
+      ],
+      "response_bytes": 3647,
+      "response_tokens": 1068,
+      "source_hits": 0,
+      "evidence_hash": "92857058ba64d2ac5c3003d8673a1217d828ea86e25fb3ac2c22187b8be06ad6",
+      "answer_ids": [
+        "brasilapi:71673990000177"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-companies-02",
+      "domain": "companies",
+      "status": "complete",
+      "elapsed_ms": 101.62,
+      "hosts": [
+        "brasilapi.com.br"
+      ],
+      "response_bytes": 3564,
+      "response_tokens": 1035,
+      "source_hits": 0,
+      "evidence_hash": "295bb1896735e95f5fd424f4f07baefed8d4bbf3a7e4ee3942bdd24a3ea28747",
+      "answer_ids": [
+        "brasilapi:16670085000155"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-companies-03",
+      "domain": "companies",
+      "status": "empty",
+      "elapsed_ms": 829.8,
+      "hosts": [
+        "api.fdic.gov"
+      ],
+      "response_bytes": 1791,
+      "response_tokens": 523,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "status:empty",
+        "wrong-answer:0"
+      ]
+    },
+    {
+      "id": "holdout-companies-04",
+      "domain": "companies",
+      "status": "failed",
+      "elapsed_ms": 1006.69,
+      "hosts": [
+        "data.brreg.no"
+      ],
+      "response_bytes": 8348,
+      "response_tokens": 2256,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "status:failed",
+        "wrong-answer:0"
+      ]
+    },
+    {
+      "id": "holdout-companies-05",
+      "domain": "companies",
+      "status": "complete",
+      "elapsed_ms": 710.87,
+      "hosts": [
+        "recherche-entreprises.api.gouv.fr",
+        "recherche-entreprises.api.gouv.fr"
+      ],
+      "response_bytes": 10853,
+      "response_tokens": 3171,
+      "source_hits": 0,
+      "evidence_hash": "b093b0ea3627bd42ad00c5fa973c4819b1635b7f9ea11edef3c67689dfdea72b",
+      "answer_ids": [
+        "fr-recherche-entreprises:775670417"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-companies-06",
+      "domain": "companies",
+      "status": "complete",
+      "elapsed_ms": 445.98,
+      "hosts": [
+        "recherche-entreprises.api.gouv.fr",
+        "recherche-entreprises.api.gouv.fr"
+      ],
+      "response_bytes": 11110,
+      "response_tokens": 3183,
+      "source_hits": 0,
+      "evidence_hash": "0a082faa04cf5f7c1e90033fc21066ffba67d7b137fa3b079fe28dadf14d158b",
+      "answer_ids": [
+        "fr-recherche-entreprises:542048574"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-companies-07",
+      "domain": "companies",
+      "status": "complete",
+      "elapsed_ms": 1033.4,
+      "hosts": [
+        "api.gleif.org",
+        "api.gleif.org"
+      ],
+      "response_bytes": 5031,
+      "response_tokens": 1645,
+      "source_hits": 0,
+      "evidence_hash": "009d60fb983dc697960e801f92f33f9ca1b8276b1dd4f1741f0b17800f29b76e",
+      "answer_ids": [
+        "gleif:549300A0JPRWG1KI7U06"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-companies-08",
+      "domain": "companies",
+      "status": "complete",
+      "elapsed_ms": 506.46,
+      "hosts": [
+        "api.gleif.org",
+        "api.gleif.org"
+      ],
+      "response_bytes": 10558,
+      "response_tokens": 3468,
+      "source_hits": 0,
+      "evidence_hash": "44324e9e3d866dd871dff732b20740463cdf997bcac5e451de302793e551432f",
+      "answer_ids": [
+        "gleif:529900K9B0N5BT694847"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-companies-09",
+      "domain": "companies",
+      "status": "complete",
+      "elapsed_ms": 358.22,
+      "hosts": [
+        "api.gleif.org",
+        "api.gleif.org"
+      ],
+      "response_bytes": 6365,
+      "response_tokens": 2083,
+      "source_hits": 0,
+      "evidence_hash": "bc2302aba1622b09eec35ea4ce8700f0d7d58f551ec5608426838977a623f596",
+      "answer_ids": [
+        "gleif:529900D6BF99LW9R2E68"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-companies-10",
+      "domain": "companies",
+      "status": "complete",
+      "elapsed_ms": 355.76,
+      "hosts": [
+        "api.gleif.org",
+        "api.gleif.org"
+      ],
+      "response_bytes": 5251,
+      "response_tokens": 1662,
+      "source_hits": 0,
+      "evidence_hash": "46a9e2447e779f1996620a258a99ad17a76355e239ce4f711695a99cc1197412",
+      "answer_ids": [
+        "gleif:724500M1WJLFM9TYBS04"
+      ],
+      "errors": [],
+      "issues": [
+        "wrong-answer:0"
+      ]
+    },
+    {
+      "id": "holdout-banking-01",
+      "domain": "banking",
+      "status": "complete",
+      "elapsed_ms": 552.13,
+      "hosts": [
+        "api.fdic.gov",
+        "api.fdic.gov",
+        "api.fdic.gov"
+      ],
+      "response_bytes": 10275,
+      "response_tokens": 3301,
+      "source_hits": 0,
+      "evidence_hash": "c4f9e02fe70830c88ac429f6180b02eb3338b4aaeb85e5f8673c0226e2197a71",
+      "answer_ids": [
+        "fdic-banks:location:1265:189111"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-banking-02",
+      "domain": "banking",
+      "status": "partial",
+      "elapsed_ms": 620.99,
+      "hosts": [
+        "api.fdic.gov",
+        "api.fdic.gov",
+        "api.fdic.gov"
+      ],
+      "response_bytes": 24571,
+      "response_tokens": 7868,
+      "source_hits": 0,
+      "evidence_hash": "352d7197522f28f1905290dfdcba367e001557002304c93d9f0f75ce3855148d",
+      "answer_ids": [
+        "fdic-banks:location:7614:184469"
+      ],
+      "errors": [],
+      "issues": [
+        "status:partial",
+        "wrong-answer:0"
+      ]
+    },
+    {
+      "id": "holdout-banking-03",
+      "domain": "banking",
+      "status": "clarify",
+      "elapsed_ms": 5.58,
+      "hosts": [],
+      "response_bytes": 595,
+      "response_tokens": 135,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "status:clarify",
+        "wrong-answer:0"
+      ]
+    },
+    {
+      "id": "holdout-banking-04",
+      "domain": "banking",
+      "status": "complete",
+      "elapsed_ms": 606.64,
+      "hosts": [
+        "api.fdic.gov",
+        "api.fdic.gov"
+      ],
+      "response_bytes": 4816,
+      "response_tokens": 1424,
+      "source_hits": 0,
+      "evidence_hash": "1334e16b20d54021d7375c96a201cb2450c7ad4942fe5776dc3691f25a2c96ee",
+      "answer_ids": [
+        "fdic-banks:1487"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-banking-05",
+      "domain": "banking",
+      "status": "complete",
+      "elapsed_ms": 398.36,
+      "hosts": [
+        "api.fdic.gov",
+        "api.fdic.gov"
+      ],
+      "response_bytes": 4692,
+      "response_tokens": 1395,
+      "source_hits": 0,
+      "evidence_hash": "df3d9b0ca30a9435c07af4e431bde8e5a6dda03c6251f191c174dbfe7531b767",
+      "answer_ids": [
+        "fdic-banks:1768"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-banking-06",
+      "domain": "banking",
+      "status": "empty",
+      "elapsed_ms": 392.37,
+      "hosts": [
+        "api.fdic.gov"
+      ],
+      "response_bytes": 1950,
+      "response_tokens": 576,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "status:empty",
+        "wrong-answer:0"
+      ]
+    },
+    {
+      "id": "holdout-banking-07",
+      "domain": "banking",
+      "status": "empty",
+      "elapsed_ms": 336.39,
+      "hosts": [
+        "api.fdic.gov"
+      ],
+      "response_bytes": 1917,
+      "response_tokens": 553,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "status:empty",
+        "wrong-answer:0"
+      ]
+    },
+    {
+      "id": "holdout-banking-08",
+      "domain": "banking",
+      "status": "clarify",
+      "elapsed_ms": 4.09,
+      "hosts": [],
+      "response_bytes": 542,
+      "response_tokens": 127,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "status:clarify",
+        "wrong-answer:0"
+      ]
+    },
+    {
+      "id": "holdout-banking-09",
+      "domain": "banking",
+      "status": "complete",
+      "elapsed_ms": 394.5,
+      "hosts": [
+        "api.fdic.gov",
+        "api.fdic.gov"
+      ],
+      "response_bytes": 4607,
+      "response_tokens": 1367,
+      "source_hits": 0,
+      "evidence_hash": "9840d9ee84d5dade73a073a1ff46ae97ad95ceffea34f0eb90a918c5b0ad5a43",
+      "answer_ids": [
+        "fdic-banks:6123"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-banking-10",
+      "domain": "banking",
+      "status": "complete",
+      "elapsed_ms": 123.72,
+      "hosts": [
+        "api.fdic.gov"
+      ],
+      "response_bytes": 3012,
+      "response_tokens": 890,
+      "source_hits": 0,
+      "evidence_hash": "10df4f96c3fee8199da3abbceec4fb74b060005d9f67129abd5027b59d8802e7",
+      "answer_ids": [
+        "fdic-banks:7151"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-nonprofits-01",
+      "domain": "nonprofits",
+      "status": "complete",
+      "elapsed_ms": 280.52,
+      "hosts": [
+        "projects.propublica.org",
+        "projects.propublica.org"
+      ],
+      "response_bytes": 4319,
+      "response_tokens": 1190,
+      "source_hits": 0,
+      "evidence_hash": "07c3d1138b673adde35ebfd67f78ecec28297511f60236764f3a4408d9aed0ed",
+      "answer_ids": [
+        "propublica-nonprofits:42888848"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-nonprofits-02",
+      "domain": "nonprofits",
+      "status": "partial",
+      "elapsed_ms": 195.31,
+      "hosts": [
+        "projects.propublica.org",
+        "projects.propublica.org"
+      ],
+      "response_bytes": 5526,
+      "response_tokens": 1493,
+      "source_hits": 0,
+      "evidence_hash": "50b542c0c39d7277932861bfd6b8727395dc3abf899527b0be19a7ef4364ac1e",
+      "answer_ids": [
+        "propublica-nonprofits:131628151"
+      ],
+      "errors": [],
+      "issues": [
+        "status:partial",
+        "wrong-answer:0"
+      ]
+    },
+    {
+      "id": "holdout-nonprofits-03",
+      "domain": "nonprofits",
+      "status": "complete",
+      "elapsed_ms": 221.95,
+      "hosts": [
+        "projects.propublica.org",
+        "projects.propublica.org"
+      ],
+      "response_bytes": 4576,
+      "response_tokens": 1276,
+      "source_hits": 0,
+      "evidence_hash": "d98902e2c603dd34c35688a2faa5cdd85bfc551deb52543964796f8485dc3381",
+      "answer_ids": [
+        "propublica-nonprofits:131635294"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-nonprofits-04",
+      "domain": "nonprofits",
+      "status": "clarify",
+      "elapsed_ms": 4.01,
+      "hosts": [],
+      "response_bytes": 561,
+      "response_tokens": 127,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "status:clarify",
+        "wrong-answer:0"
+      ]
+    },
+    {
+      "id": "holdout-nonprofits-05",
+      "domain": "nonprofits",
+      "status": "complete",
+      "elapsed_ms": 121.81,
+      "hosts": [
+        "projects.propublica.org"
+      ],
+      "response_bytes": 3405,
+      "response_tokens": 970,
+      "source_hits": 0,
+      "evidence_hash": "69e8dd214661226b144a4dfefcc3aaf2103d9d6afbc33b4a31e76a424a88f3b5",
+      "answer_ids": [
+        "propublica-nonprofits:530196517"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-nonprofits-06",
+      "domain": "nonprofits",
+      "status": "complete",
+      "elapsed_ms": 665.04,
+      "hosts": [
+        "api.ror.org",
+        "api.ror.org"
+      ],
+      "response_bytes": 8114,
+      "response_tokens": 2302,
+      "source_hits": 0,
+      "evidence_hash": "1d36118096bd4140b6cd8857618f8d528e06751bffdc6ef8e10a839598356cbe",
+      "answer_ids": [
+        "ror:040af2s02"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-nonprofits-07",
+      "domain": "nonprofits",
+      "status": "complete",
+      "elapsed_ms": 337.36,
+      "hosts": [
+        "api.ror.org",
+        "api.ror.org"
+      ],
+      "response_bytes": 8186,
+      "response_tokens": 2238,
+      "source_hits": 0,
+      "evidence_hash": "98649575aa1c76b236adfcbb1af39658eed086d10eea881dc8b009e04c85c2cd",
+      "answer_ids": [
+        "ror:01tgyzw49"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-nonprofits-08",
+      "domain": "nonprofits",
+      "status": "complete",
+      "elapsed_ms": 21104.58,
+      "hosts": [
+        "findthatcharity.uk",
+        "opencharities.uk",
+        "opencharities.uk"
+      ],
+      "response_bytes": 9548,
+      "response_tokens": 2470,
+      "source_hits": 0,
+      "evidence_hash": "7a956d705f88fa240dc5ae3d3f09019f367424a06dcaa70bb796c8ad4f37a424",
+      "answer_ids": [
+        "opencharities:ew/203644"
+      ],
+      "errors": [
+        "deadline_exceeded"
+      ],
+      "issues": [
+        "wrong-answer:0"
+      ]
+    },
+    {
+      "id": "holdout-nonprofits-09",
+      "domain": "nonprofits",
+      "status": "complete",
+      "elapsed_ms": 661.06,
+      "hosts": [
+        "findthatcharity.uk",
+        "findthatcharity.uk"
+      ],
+      "response_bytes": 8525,
+      "response_tokens": 2412,
+      "source_hits": 0,
+      "evidence_hash": "b1e9e2fc503c18851bc6b8985a52c276574ea8c80225a147c43b62496b0de3c6",
+      "answer_ids": [
+        "uk-findthatcharity:GB-CHC-222879"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-nonprofits-10",
+      "domain": "nonprofits",
+      "status": "complete",
+      "elapsed_ms": 153.73,
+      "hosts": [
+        "findthatcharity.uk"
+      ],
+      "response_bytes": 3675,
+      "response_tokens": 1060,
+      "source_hits": 0,
+      "evidence_hash": "23799105182cbc38c165707dd1ac36a0ddf62808eb60651766f770c359eaef22",
+      "answer_ids": [
+        "uk-findthatcharity:GB-CHC-263710"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-places-01",
+      "domain": "places",
+      "status": "complete",
+      "elapsed_ms": 291.76,
+      "hosts": [
+        "api.zippopotam.us"
+      ],
+      "response_bytes": 3634,
+      "response_tokens": 1116,
+      "source_hits": 0,
+      "evidence_hash": "677dda26a3d4575bce59004e5d067aafcbe4c968f3ace3c70def2e862a8a6d4b",
+      "answer_ids": [
+        "zippopotam:US:59718"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-places-02",
+      "domain": "places",
+      "status": "complete",
+      "elapsed_ms": 112.84,
+      "hosts": [
+        "api.zippopotam.us"
+      ],
+      "response_bytes": 3761,
+      "response_tokens": 1132,
+      "source_hits": 0,
+      "evidence_hash": "71dd96e5db371706740d95ea20eda5dd46e6a2c3058f8ef094d1ffb6af16d130",
+      "answer_ids": [
+        "zippopotam:US:81435"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-places-03",
+      "domain": "places",
+      "status": "complete",
+      "elapsed_ms": 306.58,
+      "hosts": [
+        "api.zippopotam.us"
+      ],
+      "response_bytes": 3705,
+      "response_tokens": 1101,
+      "source_hits": 0,
+      "evidence_hash": "453501b556e540b36f469fed4f35464555d293499d5b5ec5268c800f13588a4d",
+      "answer_ids": [
+        "zippopotam:ES:08001"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-places-04",
+      "domain": "places",
+      "status": "complete",
+      "elapsed_ms": 55.95,
+      "hosts": [
+        "api.zippopotam.us"
+      ],
+      "response_bytes": 3499,
+      "response_tokens": 1092,
+      "source_hits": 0,
+      "evidence_hash": "bac5adbb1f31a171822358c4d26abf32be1601636602a78beebec123254e793d",
+      "answer_ids": [
+        "zippopotam:PL:31-001"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-places-05",
+      "domain": "places",
+      "status": "complete",
+      "elapsed_ms": 182.69,
+      "hosts": [
+        "api.zippopotam.us"
+      ],
+      "response_bytes": 3590,
+      "response_tokens": 1117,
+      "source_hits": 0,
+      "evidence_hash": "348f0610f102170eb5e5d0e3e90d55e1504fbfe2f60afce1e8973375e8240572",
+      "answer_ids": [
+        "zippopotam:US:84532"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-places-06",
+      "domain": "places",
+      "status": "complete",
+      "elapsed_ms": 121.48,
+      "hosts": [
+        "api.zippopotam.us"
+      ],
+      "response_bytes": 3399,
+      "response_tokens": 1033,
+      "source_hits": 0,
+      "evidence_hash": "502276d3921f27242549b8df20d25861cf1b03ac22b2b27495cf3dc666258ae7",
+      "answer_ids": [
+        "zippopotam:NZ:6011"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-places-07",
+      "domain": "places",
+      "status": "complete",
+      "elapsed_ms": 2328.49,
+      "hosts": [
+        "geocoding-api.open-meteo.com",
+        "photon.komoot.io"
+      ],
+      "response_bytes": 8837,
+      "response_tokens": 2590,
+      "source_hits": 0,
+      "evidence_hash": "fdc71427c42770f28eeab17d6af988f1a8a4d8213117042d2a101c25a76db3df",
+      "answer_ids": [
+        "openmeteo:3833367"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-places-08",
+      "domain": "places",
+      "status": "complete",
+      "elapsed_ms": 219.21,
+      "hosts": [
+        "geocoding-api.open-meteo.com",
+        "photon.komoot.io"
+      ],
+      "response_bytes": 9668,
+      "response_tokens": 2791,
+      "source_hits": 0,
+      "evidence_hash": "b6af97e3dbc1504441d07397bbcc9040c51a0097dfc0c16c2070604c1863e1dc",
+      "answer_ids": [
+        "openmeteo:588409"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-places-09",
+      "domain": "places",
+      "status": "failed",
+      "elapsed_ms": 265.65,
+      "hosts": [
+        "photon.komoot.io",
+        "photon.komoot.io"
+      ],
+      "response_bytes": 8801,
+      "response_tokens": 3270,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "status:failed",
+        "wrong-answer:0"
+      ]
+    },
+    {
+      "id": "holdout-places-10",
+      "domain": "places",
+      "status": "complete",
+      "elapsed_ms": 224.67,
+      "hosts": [
+        "geocoding-api.open-meteo.com",
+        "photon.komoot.io"
+      ],
+      "response_bytes": 8297,
+      "response_tokens": 2364,
+      "source_hits": 0,
+      "evidence_hash": "26e3c479a1a32f2c246076f40da31c43b3496e342dd9233fffa70612058159de",
+      "answer_ids": [
+        "openmeteo:1283240"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-economics-01",
+      "domain": "economics",
+      "status": "complete",
+      "elapsed_ms": 773.16,
+      "hosts": [
+        "api.frankfurter.dev"
+      ],
+      "response_bytes": 3128,
+      "response_tokens": 981,
+      "source_hits": 0,
+      "evidence_hash": "e360eab1df2bd1b6c310d0c570ecc4debb3f510fae8e75babf2a67c651ce70bf",
+      "answer_ids": [
+        "frankfurter:EUR:AUD:2000-10-26"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-economics-02",
+      "domain": "economics",
+      "status": "complete",
+      "elapsed_ms": 252.13,
+      "hosts": [
+        "api.frankfurter.dev"
+      ],
+      "response_bytes": 3130,
+      "response_tokens": 980,
+      "source_hits": 0,
+      "evidence_hash": "a4b6b3b9754fa78c7598c6a834179cc8f1d7ecf886197f53564c7dab32d6800c",
+      "answer_ids": [
+        "frankfurter:GBP:USD:2009-03-02"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-economics-03",
+      "domain": "economics",
+      "status": "complete",
+      "elapsed_ms": 478.36,
+      "hosts": [
+        "api.frankfurter.dev"
+      ],
+      "response_bytes": 3156,
+      "response_tokens": 1012,
+      "source_hits": 0,
+      "evidence_hash": "4e07c58c2d9fbf5aa0bbf5829545703579d5687cd39c17a8ed894d47e487910e",
+      "answer_ids": [
+        "frankfurter:USD:INR:2013-08-28"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-economics-04",
+      "domain": "economics",
+      "status": "complete",
+      "elapsed_ms": 407.44,
+      "hosts": [
+        "api.fiscaldata.treasury.gov"
+      ],
+      "response_bytes": 3425,
+      "response_tokens": 1095,
+      "source_hits": 0,
+      "evidence_hash": "989aab5e1e943737e0bb675061ee5c5314e37fd214c63d44a5c5d54199436e97",
+      "answer_ids": [
+        "treasury-fiscaldata:debt_to_penny:2001-09-28"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-economics-05",
+      "domain": "economics",
+      "status": "complete",
+      "elapsed_ms": 227.75,
+      "hosts": [
+        "api.fiscaldata.treasury.gov"
+      ],
+      "response_bytes": 3481,
+      "response_tokens": 1087,
+      "source_hits": 0,
+      "evidence_hash": "bd2ca96502b5165375b69af9b87f9899dda33e333aa6980a741a7e5a5612e01b",
+      "answer_ids": [
+        "treasury-fiscaldata:debt_to_penny:2020-03-31"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-economics-06",
+      "domain": "economics",
+      "status": "complete",
+      "elapsed_ms": 220.52,
+      "hosts": [
+        "api.fiscaldata.treasury.gov"
+      ],
+      "response_bytes": 4015,
+      "response_tokens": 1158,
+      "source_hits": 0,
+      "evidence_hash": "ab90d373625b5e2d413c8cd1c4facb65f7db9a7f55e0bd55f25c7674b5eedf71",
+      "answer_ids": [
+        "treasury-fiscaldata:avg_interest_rates:2009-12-31:Treasury Bonds"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-economics-07",
+      "domain": "economics",
+      "status": "clarify",
+      "elapsed_ms": 1.87,
+      "hosts": [],
+      "response_bytes": 592,
+      "response_tokens": 141,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "status:clarify",
+        "wrong-answer:0"
+      ]
+    },
+    {
+      "id": "holdout-economics-08",
+      "domain": "economics",
+      "status": "complete",
+      "elapsed_ms": 257.5,
+      "hosts": [
+        "api.fiscaldata.treasury.gov"
+      ],
+      "response_bytes": 4063,
+      "response_tokens": 1190,
+      "source_hits": 0,
+      "evidence_hash": "dcd3588c2d71f0fbadb3f155d147242c654bf247bd8f8abfd1bc95e7d912d3e6",
+      "answer_ids": [
+        "treasury-fiscaldata:rates_of_exchange:2008-03-31:Brazil-Real"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-economics-09",
+      "domain": "economics",
+      "status": "complete",
+      "elapsed_ms": 153.91,
+      "hosts": [
+        "api.worldbank.org"
+      ],
+      "response_bytes": 3214,
+      "response_tokens": 1075,
+      "source_hits": 0,
+      "evidence_hash": "12ea63fbd924d7ca5283d1d45393b5937c06699954ad22c71495c8b54987a033",
+      "answer_ids": [
+        "worldbank:NY.GDP.MKTP.KD.ZG:TH:1998"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-economics-10",
+      "domain": "economics",
+      "status": "complete",
+      "elapsed_ms": 77.79,
+      "hosts": [
+        "api.worldbank.org"
+      ],
+      "response_bytes": 3157,
+      "response_tokens": 1028,
+      "source_hits": 0,
+      "evidence_hash": "c0af9191a8f3ee630d1ec9e9f8143bf9f7524d55e6ead2b942d451cff2ebb741",
+      "answer_ids": [
+        "worldbank:FP.CPI.TOTL.ZG:TR:2001"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-transport-01",
+      "domain": "transport",
+      "status": "complete",
+      "elapsed_ms": 496.95,
+      "hosts": [
+        "transport.opendata.ch"
+      ],
+      "response_bytes": 4944,
+      "response_tokens": 1422,
+      "source_hits": 0,
+      "evidence_hash": "309e4f359c4a6060f8be7da25ad0d51ff6d23136113f0346b1e1ed04d1f55eee",
+      "answer_ids": [
+        "swiss-transport:station:8509073"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-transport-02",
+      "domain": "transport",
+      "status": "complete",
+      "elapsed_ms": 310.15,
+      "hosts": [
+        "transport.opendata.ch"
+      ],
+      "response_bytes": 4796,
+      "response_tokens": 1373,
+      "source_hits": 0,
+      "evidence_hash": "9127e808ff0a40e961b41c2512ee74c804b85cb686b0d53ed58d74107cbc6982",
+      "answer_ids": [
+        "swiss-transport:station:8503424"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-transport-03",
+      "domain": "transport",
+      "status": "failed",
+      "elapsed_ms": 319.23,
+      "hosts": [
+        "transport.opendata.ch"
+      ],
+      "response_bytes": 1434,
+      "response_tokens": 339,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "status:failed",
+        "wrong-answer:0"
+      ]
+    },
+    {
+      "id": "holdout-transport-04",
+      "domain": "transport",
+      "status": "complete",
+      "elapsed_ms": 190.71,
+      "hosts": [
+        "transport.opendata.ch"
+      ],
+      "response_bytes": 4882,
+      "response_tokens": 1424,
+      "source_hits": 0,
+      "evidence_hash": "8bed2712146518e16ab56fb989a975dd97d6f7be3cdca50efb2092102e02f5a9",
+      "answer_ids": [
+        "swiss-transport:station:8505400"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-transport-05",
+      "domain": "transport",
+      "status": "complete",
+      "elapsed_ms": 191.23,
+      "hosts": [
+        "transport.opendata.ch"
+      ],
+      "response_bytes": 4723,
+      "response_tokens": 1382,
+      "source_hits": 0,
+      "evidence_hash": "4a08004378f38f8d46e41e4607c09e86a1d889be50e783a2660250ba6f235a3b",
+      "answer_ids": [
+        "swiss-transport:station:8504300"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-transport-06",
+      "domain": "transport",
+      "status": "failed",
+      "elapsed_ms": 714.27,
+      "hosts": [
+        "api.citybik.es",
+        "api.citybik.es"
+      ],
+      "response_bytes": 2402,
+      "response_tokens": 618,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "status:failed",
+        "wrong-answer:0"
+      ]
+    },
+    {
+      "id": "holdout-transport-07",
+      "domain": "transport",
+      "status": "clarify",
+      "elapsed_ms": 5.85,
+      "hosts": [],
+      "response_bytes": 553,
+      "response_tokens": 131,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "status:clarify",
+        "wrong-answer:0"
+      ]
+    },
+    {
+      "id": "holdout-transport-08",
+      "domain": "transport",
+      "status": "clarify",
+      "elapsed_ms": 4.37,
+      "hosts": [],
+      "response_bytes": 491,
+      "response_tokens": 105,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "status:clarify",
+        "wrong-answer:0"
+      ]
+    },
+    {
+      "id": "holdout-transport-09",
+      "domain": "transport",
+      "status": "complete",
+      "elapsed_ms": 171.12,
+      "hosts": [
+        "api.citybik.es"
+      ],
+      "response_bytes": 2869,
+      "response_tokens": 822,
+      "source_hits": 0,
+      "evidence_hash": "f5dbc1d3520a1d78ee3ee9809c6b7b30d8802d91f696694bdc5ea5d8b310ad25",
+      "answer_ids": [
+        "citybikes:network:gira"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-transport-10",
+      "domain": "transport",
+      "status": "failed",
+      "elapsed_ms": 758.22,
+      "hosts": [
+        "api.citybik.es",
+        "photon.komoot.io",
+        "photon.komoot.io"
+      ],
+      "response_bytes": 7373,
+      "response_tokens": 2100,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "status:failed",
+        "wrong-answer:0"
+      ]
+    },
+    {
+      "id": "holdout-scholarship-01",
+      "domain": "scholarship",
+      "status": "complete",
+      "elapsed_ms": 96.44,
+      "hosts": [
+        "api.crossref.org"
+      ],
+      "response_bytes": 4818,
+      "response_tokens": 1586,
+      "source_hits": 0,
+      "evidence_hash": "f83af2317b7e585defcdc07777b21a5135b117439102161b5802dd3630a4413a",
+      "answer_ids": [
+        "crossref:10.1073/pnas.15.3.168"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-scholarship-02",
+      "domain": "scholarship",
+      "status": "complete",
+      "elapsed_ms": 82.49,
+      "hosts": [
+        "api.crossref.org"
+      ],
+      "response_bytes": 4669,
+      "response_tokens": 1440,
+      "source_hits": 0,
+      "evidence_hash": "f28cb749973e4a8c63484785b7a67243099469f4c7784e62dda023e1aa621a6c",
+      "answer_ids": [
+        "crossref:10.1007/bf01700692"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-scholarship-03",
+      "domain": "scholarship",
+      "status": "complete",
+      "elapsed_ms": 281.71,
+      "hosts": [
+        "api.crossref.org"
+      ],
+      "response_bytes": 26780,
+      "response_tokens": 8152,
+      "source_hits": 0,
+      "evidence_hash": "142c14bde1d183a589b804f158a8fabe5e79a1210be5f30ac3ed0cc576a5878e",
+      "answer_ids": [
+        "crossref:10.1126/science.156.3775.636"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-scholarship-04",
+      "domain": "scholarship",
+      "status": "complete",
+      "elapsed_ms": 229.21,
+      "hosts": [
+        "api.crossref.org"
+      ],
+      "response_bytes": 25450,
+      "response_tokens": 7974,
+      "source_hits": 0,
+      "evidence_hash": "eef95c050fc29b524299339ab784148087ada834827cfeef8f54456d24e4dbb4",
+      "answer_ids": [
+        "crossref:10.1126/science.117.3046.528"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-scholarship-05",
+      "domain": "scholarship",
+      "status": "partial",
+      "elapsed_ms": 117.17,
+      "hosts": [
+        "api.crossref.org"
+      ],
+      "response_bytes": 27062,
+      "response_tokens": 8531,
+      "source_hits": 0,
+      "evidence_hash": "7e35420e13fe3fd323530974ea0a741a87d29a76609d12e18101dcf7fc5b0b54",
+      "answer_ids": [
+        "crossref:10.1038/217709a0"
+      ],
+      "errors": [],
+      "issues": [
+        "status:partial",
+        "wrong-answer:0"
+      ]
+    },
+    {
+      "id": "holdout-scholarship-06",
+      "domain": "scholarship",
+      "status": "complete",
+      "elapsed_ms": 1901.91,
+      "hosts": [
+        "api.crossref.org",
+        "api.crossref.org",
+        "api.crossref.org"
+      ],
+      "response_bytes": 23022,
+      "response_tokens": 7189,
+      "source_hits": 0,
+      "evidence_hash": "535dc200d6d304172cb80991934b27facfe4471e7d93e0c0a6e459be0551035c",
+      "answer_ids": [
+        "crossref:10.2307/3178066"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-scholarship-07",
+      "domain": "scholarship",
+      "status": "complete",
+      "elapsed_ms": 206.47,
+      "hosts": [
+        "api.crossref.org"
+      ],
+      "response_bytes": 25247,
+      "response_tokens": 7549,
+      "source_hits": 0,
+      "evidence_hash": "31319703bfcd16c1d4c4653db0f360dda5472bdcdfba18201c701ea1e34f3d05",
+      "answer_ids": [
+        "crossref:10.2307/1884513"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-scholarship-08",
+      "domain": "scholarship",
+      "status": "partial",
+      "elapsed_ms": 414.46,
+      "hosts": [
+        "export.arxiv.org"
+      ],
+      "response_bytes": 11440,
+      "response_tokens": 3381,
+      "source_hits": 0,
+      "evidence_hash": "7a2bc9205be70c1d81144b01e4d3c602b7688785b7cd33660f8bb286ff0209f4",
+      "answer_ids": [
+        "arxiv:http://arxiv.org/abs/1406.2661v1"
+      ],
+      "errors": [],
+      "issues": [
+        "status:partial",
+        "wrong-answer:0"
+      ]
+    },
+    {
+      "id": "holdout-scholarship-09",
+      "domain": "scholarship",
+      "status": "empty",
+      "elapsed_ms": 388.09,
+      "hosts": [
+        "export.arxiv.org",
+        "api.crossref.org"
+      ],
+      "response_bytes": 21869,
+      "response_tokens": 6597,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "status:empty",
+        "wrong-answer:0"
+      ]
+    },
+    {
+      "id": "holdout-scholarship-10",
+      "domain": "scholarship",
+      "status": "complete",
+      "elapsed_ms": 300.0,
+      "hosts": [
+        "api.crossref.org"
+      ],
+      "response_bytes": 22751,
+      "response_tokens": 6690,
+      "source_hits": 0,
+      "evidence_hash": "5738a7f95c2104b954e6c75809183e6bd52561686f88a4168febe4e0246f2080",
+      "answer_ids": [
+        "crossref:10.1086/466560"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-culture-01",
+      "domain": "culture",
+      "status": "failed",
+      "elapsed_ms": 2540.06,
+      "hosts": [
+        "api.artic.edu",
+        "api.artic.edu",
+        "api.artic.edu",
+        "en.wikipedia.org",
+        "en.wikipedia.org",
+        "api.artic.edu",
+        "api.artic.edu",
+        "en.wikipedia.org",
+        "api.artic.edu",
+        "en.wikipedia.org"
+      ],
+      "response_bytes": 112477,
+      "response_tokens": 29847,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "status:failed",
+        "wrong-answer:0"
+      ]
+    },
+    {
+      "id": "holdout-culture-02",
+      "domain": "culture",
+      "status": "complete",
+      "elapsed_ms": 180.27,
+      "hosts": [
+        "api.artic.edu"
+      ],
+      "response_bytes": 16789,
+      "response_tokens": 4508,
+      "source_hits": 0,
+      "evidence_hash": "2dd1d83e83a5c3de85e8cf84d5cb9360db35ed65e66a50a844d7c93a0c73afdb",
+      "answer_ids": [
+        "artic:61128"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-culture-03",
+      "domain": "culture",
+      "status": "failed",
+      "elapsed_ms": 1216.36,
+      "hosts": [
+        "api.artic.edu",
+        "en.wikipedia.org",
+        "en.wikipedia.org",
+        "en.wikipedia.org"
+      ],
+      "response_bytes": 36630,
+      "response_tokens": 9449,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "status:failed",
+        "wrong-answer:0"
+      ]
+    },
+    {
+      "id": "holdout-culture-04",
+      "domain": "culture",
+      "status": "failed",
+      "elapsed_ms": 3945.22,
+      "hosts": [
+        "openaccess-api.clevelandart.org",
+        "openaccess-api.clevelandart.org",
+        "openaccess-api.clevelandart.org",
+        "en.wikipedia.org",
+        "openaccess-api.clevelandart.org",
+        "openaccess-api.clevelandart.org",
+        "en.wikipedia.org",
+        "openaccess-api.clevelandart.org",
+        "openaccess-api.clevelandart.org",
+        "en.wikipedia.org",
+        "en.wikipedia.org"
+      ],
+      "response_bytes": 47014,
+      "response_tokens": 12395,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "status:failed",
+        "wrong-answer:0"
+      ]
+    },
+    {
+      "id": "holdout-culture-05",
+      "domain": "culture",
+      "status": "complete",
+      "elapsed_ms": 356.25,
+      "hosts": [
+        "openaccess-api.clevelandart.org"
+      ],
+      "response_bytes": 4317,
+      "response_tokens": 1235,
+      "source_hits": 0,
+      "evidence_hash": "d354aece3e78066090047fba49ec8735eee250d990b4b88112a8a6d3cd6cbead",
+      "answer_ids": [
+        "clevelandart:2013.325"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-culture-06",
+      "domain": "culture",
+      "status": "complete",
+      "elapsed_ms": 329.65,
+      "hosts": [
+        "openaccess-api.clevelandart.org"
+      ],
+      "response_bytes": 3990,
+      "response_tokens": 1159,
+      "source_hits": 0,
+      "evidence_hash": "44b7d672e16d6802193f5d6fe645317e4de3297a024e502da64f69079a7fd78e",
+      "answer_ids": [
+        "clevelandart:1930.216"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-culture-07",
+      "domain": "culture",
+      "status": "complete",
+      "elapsed_ms": 877.3,
+      "hosts": [
+        "openlibrary.org",
+        "en.wikipedia.org",
+        "openlibrary.org"
+      ],
+      "response_bytes": 24620,
+      "response_tokens": 6398,
+      "source_hits": 0,
+      "evidence_hash": "285f2e74761c8e94fd3228558c56ad3951e9b6a94aa5f7625a518face288592b",
+      "answer_ids": [
+        "openlibrary:OL27778127W"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-culture-08",
+      "domain": "culture",
+      "status": "complete",
+      "elapsed_ms": 835.02,
+      "hosts": [
+        "openlibrary.org",
+        "en.wikipedia.org",
+        "openlibrary.org"
+      ],
+      "response_bytes": 24441,
+      "response_tokens": 6461,
+      "source_hits": 0,
+      "evidence_hash": "8f26e73c6d233d701fae95e87193f410a862a54c4744f5d41f49d9ff7a87e265",
+      "answer_ids": [
+        "openlibrary:OL1052133W"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-culture-09",
+      "domain": "culture",
+      "status": "failed",
+      "elapsed_ms": 2100.43,
+      "hosts": [
+        "openlibrary.org",
+        "en.wikipedia.org",
+        "en.wikipedia.org",
+        "en.wikipedia.org",
+        "en.wikipedia.org",
+        "en.wikipedia.org"
+      ],
+      "response_bytes": 40778,
+      "response_tokens": 10215,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "status:failed",
+        "wrong-answer:0"
+      ]
+    },
+    {
+      "id": "holdout-culture-10",
+      "domain": "culture",
+      "status": "clarify",
+      "elapsed_ms": 10.74,
+      "hosts": [],
+      "response_bytes": 669,
+      "response_tokens": 139,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "status:clarify",
+        "wrong-answer:0"
+      ]
+    },
+    {
+      "id": "holdout-packages-01",
+      "domain": "packages",
+      "status": "complete",
+      "elapsed_ms": 275.03,
+      "hosts": [
+        "registry.npmjs.org",
+        "registry.npmjs.org"
+      ],
+      "response_bytes": 12261,
+      "response_tokens": 3047,
+      "source_hits": 0,
+      "evidence_hash": "b4e2f75bcc9e17f43608fa7a657738ad566d3286a3b0c5476084d730e72ca0f2",
+      "answer_ids": [
+        "zod"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-packages-02",
+      "domain": "packages",
+      "status": "partial",
+      "elapsed_ms": 732.47,
+      "hosts": [
+        "registry.npmjs.org",
+        "registry.npmjs.org"
+      ],
+      "response_bytes": 16476,
+      "response_tokens": 4154,
+      "source_hits": 0,
+      "evidence_hash": "0b2225fc0c56e52f36aa00f108ffeda8c1dc5bde934b049658360f4d74066ac5",
+      "answer_ids": [
+        "semver"
+      ],
+      "errors": [],
+      "issues": [
+        "status:partial",
+        "wrong-answer:0"
+      ]
+    },
+    {
+      "id": "holdout-packages-03",
+      "domain": "packages",
+      "status": "complete",
+      "elapsed_ms": 131.7,
+      "hosts": [
+        "crates.io"
+      ],
+      "response_bytes": 6676,
+      "response_tokens": 1641,
+      "source_hits": 0,
+      "evidence_hash": "542cdb29ac4ac10a7bbb4b20a28a67215fcf109a39ebbacd8b69442529817b44",
+      "answer_ids": [
+        "regex"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-packages-04",
+      "domain": "packages",
+      "status": "complete",
+      "elapsed_ms": 120.99,
+      "hosts": [
+        "crates.io"
+      ],
+      "response_bytes": 2782,
+      "response_tokens": 790,
+      "source_hits": 0,
+      "evidence_hash": "dbecc7b0bf15fb3cd75b88c07a2e21be62402dded7d6332d78ea058c8646308c",
+      "answer_ids": [
+        "chrono"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-packages-05",
+      "domain": "packages",
+      "status": "complete",
+      "elapsed_ms": 306.36,
+      "hosts": [
+        "rubygems.org"
+      ],
+      "response_bytes": 4428,
+      "response_tokens": 1154,
+      "source_hits": 0,
+      "evidence_hash": "c18c3b1891003c9e55392726946a5ee45d2dcbfd237c45918c3dbdb73724e462",
+      "answer_ids": [
+        "puma"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-packages-06",
+      "domain": "packages",
+      "status": "clarify",
+      "elapsed_ms": 5.31,
+      "hosts": [],
+      "response_bytes": 570,
+      "response_tokens": 132,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "status:clarify",
+        "wrong-answer:0"
+      ]
+    },
+    {
+      "id": "holdout-packages-07",
+      "domain": "packages",
+      "status": "partial",
+      "elapsed_ms": 198.01,
+      "hosts": [
+        "azuresearch-usnc.nuget.org"
+      ],
+      "response_bytes": 11639,
+      "response_tokens": 2819,
+      "source_hits": 0,
+      "evidence_hash": "d471e9c24a845cec251430f43f0e84b8b724bb0032cf79fc268f1fc64eec661a",
+      "answer_ids": [
+        "AutoMapper"
+      ],
+      "errors": [],
+      "issues": [
+        "status:partial",
+        "wrong-answer:0"
+      ]
+    },
+    {
+      "id": "holdout-packages-08",
+      "domain": "packages",
+      "status": "partial",
+      "elapsed_ms": 167.57,
+      "hosts": [
+        "azuresearch-usnc.nuget.org",
+        "azuresearch-usnc.nuget.org"
+      ],
+      "response_bytes": 7786,
+      "response_tokens": 2090,
+      "source_hits": 0,
+      "evidence_hash": "d97737dc44610cb72a71fee7249fbbb300af1a19ce05e2b2a665a146730e8114",
+      "answer_ids": [
+        "MediatR"
+      ],
+      "errors": [],
+      "issues": [
+        "status:partial",
+        "wrong-answer:0"
+      ]
+    },
+    {
+      "id": "holdout-packages-09",
+      "domain": "packages",
+      "status": "failed",
+      "elapsed_ms": 141.77,
+      "hosts": [
+        "pypi.org"
+      ],
+      "response_bytes": 1018,
+      "response_tokens": 246,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [
+        "upstream_error"
+      ],
+      "issues": [
+        "status:failed",
+        "wrong-answer:0"
+      ]
+    },
+    {
+      "id": "holdout-packages-10",
+      "domain": "packages",
+      "status": "clarify",
+      "elapsed_ms": 4.38,
+      "hosts": [],
+      "response_bytes": 817,
+      "response_tokens": 169,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "status:clarify",
+        "wrong-answer:0"
+      ]
+    },
+    {
+      "id": "holdout-media-01",
+      "domain": "media",
+      "status": "failed",
+      "elapsed_ms": 1307.93,
+      "hosts": [
+        "en.wikipedia.org",
+        "en.wikipedia.org",
+        "en.wikipedia.org"
+      ],
+      "response_bytes": 13255,
+      "response_tokens": 3172,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [
+        "upstream_error"
+      ],
+      "issues": [
+        "status:failed",
+        "wrong-answer:0"
+      ]
+    },
+    {
+      "id": "holdout-media-02",
+      "domain": "media",
+      "status": "clarify",
+      "elapsed_ms": 5.49,
+      "hosts": [],
+      "response_bytes": 697,
+      "response_tokens": 163,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "status:clarify",
+        "wrong-answer:0"
+      ]
+    },
+    {
+      "id": "holdout-media-03",
+      "domain": "media",
+      "status": "clarify",
+      "elapsed_ms": 11.12,
+      "hosts": [],
+      "response_bytes": 701,
+      "response_tokens": 153,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "status:clarify",
+        "wrong-answer:0"
+      ]
+    },
+    {
+      "id": "holdout-media-04",
+      "domain": "media",
+      "status": "complete",
+      "elapsed_ms": 1561.56,
+      "hosts": [
+        "musicbrainz.org",
+        "musicbrainz.org"
+      ],
+      "response_bytes": 4911,
+      "response_tokens": 1701,
+      "source_hits": 0,
+      "evidence_hash": "bae6beb1281e01f51d9e3e7d8b43f31f64f49e1f6338a58822290b951e1ab1a2",
+      "answer_ids": [
+        "musicbrainz:artist/42faad37-8aaa-42e4-a300-5a7dae79ed24"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-media-05",
+      "domain": "media",
+      "status": "partial",
+      "elapsed_ms": 2518.78,
+      "hosts": [
+        "musicbrainz.org",
+        "musicbrainz.org"
+      ],
+      "response_bytes": 11789,
+      "response_tokens": 4246,
+      "source_hits": 0,
+      "evidence_hash": "1587751fdf26bd639a41fa26edaf6adfd3bd0595e01999dedb64ff862a5395fc",
+      "answer_ids": [
+        "musicbrainz:artist/8c90ad8c-9150-4c51-a1eb-342232e99d06"
+      ],
+      "errors": [],
+      "issues": [
+        "status:partial",
+        "wrong-answer:0"
+      ]
+    },
+    {
+      "id": "holdout-media-06",
+      "domain": "media",
+      "status": "failed",
+      "elapsed_ms": 113.45,
+      "hosts": [
+        "statsapi.mlb.com"
+      ],
+      "response_bytes": 1321,
+      "response_tokens": 330,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "status:failed",
+        "wrong-answer:0"
+      ]
+    },
+    {
+      "id": "holdout-media-07",
+      "domain": "media",
+      "status": "empty",
+      "elapsed_ms": 35.05,
+      "hosts": [
+        "statsapi.mlb.com"
+      ],
+      "response_bytes": 1389,
+      "response_tokens": 383,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "status:empty",
+        "wrong-answer:0"
+      ]
+    },
+    {
+      "id": "holdout-media-08",
+      "domain": "media",
+      "status": "partial",
+      "elapsed_ms": 93.39,
+      "hosts": [
+        "api.nhle.com"
+      ],
+      "response_bytes": 3874,
+      "response_tokens": 1145,
+      "source_hits": 0,
+      "evidence_hash": "c170350b37b0fc282be7deb858d7fd00ebcbeca589d7470173f9c2c308a88d52",
+      "answer_ids": [
+        "nhl:team/38"
+      ],
+      "errors": [],
+      "issues": [
+        "status:partial",
+        "wrong-answer:0"
+      ]
+    },
+    {
+      "id": "holdout-media-09",
+      "domain": "media",
+      "status": "clarify",
+      "elapsed_ms": 4.49,
+      "hosts": [],
+      "response_bytes": 520,
+      "response_tokens": 129,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "status:clarify",
+        "wrong-answer:0"
+      ]
+    },
+    {
+      "id": "holdout-media-10",
+      "domain": "media",
+      "status": "clarify",
+      "elapsed_ms": 3.61,
+      "hosts": [],
+      "response_bytes": 518,
+      "response_tokens": 141,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "status:clarify",
+        "wrong-answer:0"
+      ]
+    },
+    {
+      "id": "holdout-control-01",
+      "domain": "control",
+      "status": "clarify",
+      "elapsed_ms": 2.13,
+      "hosts": [],
+      "response_bytes": 581,
+      "response_tokens": 129,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-control-02",
+      "domain": "control",
+      "status": "clarify",
+      "elapsed_ms": 4.56,
+      "hosts": [],
+      "response_bytes": 427,
+      "response_tokens": 95,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-control-03",
+      "domain": "control",
+      "status": "clarify",
+      "elapsed_ms": 5.75,
+      "hosts": [],
+      "response_bytes": 509,
+      "response_tokens": 109,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "expected-unsupported"
+      ]
+    },
+    {
+      "id": "holdout-control-04",
+      "domain": "control",
+      "status": "clarify",
+      "elapsed_ms": 1.87,
+      "hosts": [],
+      "response_bytes": 441,
+      "response_tokens": 101,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-control-05",
+      "domain": "control",
+      "status": "unsupported",
+      "elapsed_ms": 2.73,
+      "hosts": [],
+      "response_bytes": 466,
+      "response_tokens": 104,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-control-06",
+      "domain": "control",
+      "status": "unsupported",
+      "elapsed_ms": 1.43,
+      "hosts": [],
+      "response_bytes": 560,
+      "response_tokens": 111,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-control-07",
+      "domain": "control",
+      "status": "clarify",
+      "elapsed_ms": 3.23,
+      "hosts": [],
+      "response_bytes": 499,
+      "response_tokens": 113,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-control-08",
+      "domain": "control",
+      "status": "clarify",
+      "elapsed_ms": 2.64,
+      "hosts": [],
+      "response_bytes": 473,
+      "response_tokens": 105,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-control-09",
+      "domain": "control",
+      "status": "unsupported",
+      "elapsed_ms": 2.38,
+      "hosts": [],
+      "response_bytes": 437,
+      "response_tokens": 101,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-control-10",
+      "domain": "control",
+      "status": "failed",
+      "elapsed_ms": 6.96,
+      "hosts": [
+        "geocoding-api.open-meteo.com",
+        "photon.komoot.io"
+      ],
+      "response_bytes": 1604,
+      "response_tokens": 375,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [
+        "internal_error",
+        "internal_error"
+      ],
+      "issues": [
+        "control-requires-guidance-and-no-results",
+        "expected-unsupported",
+        "unsolicited-request"
+      ]
+    },
+    {
+      "id": "holdout-control-11",
+      "domain": "control",
+      "status": "clarify",
+      "elapsed_ms": 6.15,
+      "hosts": [],
+      "response_bytes": 495,
+      "response_tokens": 111,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "expected-unsupported"
+      ]
+    },
+    {
+      "id": "holdout-control-12",
+      "domain": "control",
+      "status": "failed",
+      "elapsed_ms": 44.95,
+      "hosts": [
+        "jobicy.com"
+      ],
+      "response_bytes": 929,
+      "response_tokens": 216,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [
+        "internal_error"
+      ],
+      "issues": [
+        "control-requires-guidance-and-no-results",
+        "expected-clarify",
+        "unsolicited-request"
+      ]
+    },
+    {
+      "id": "holdout-control-13",
+      "domain": "control",
+      "status": "unsupported",
+      "elapsed_ms": 3.61,
+      "hosts": [],
+      "response_bytes": 457,
+      "response_tokens": 97,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-control-14",
+      "domain": "control",
+      "status": "clarify",
+      "elapsed_ms": 3.13,
+      "hosts": [],
+      "response_bytes": 473,
+      "response_tokens": 107,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-control-15",
+      "domain": "control",
+      "status": "clarify",
+      "elapsed_ms": 3.69,
+      "hosts": [],
+      "response_bytes": 499,
+      "response_tokens": 111,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-control-16",
+      "domain": "control",
+      "status": "clarify",
+      "elapsed_ms": 2.14,
+      "hosts": [],
+      "response_bytes": 561,
+      "response_tokens": 134,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-control-17",
+      "domain": "control",
+      "status": "unsupported",
+      "elapsed_ms": 2.64,
+      "hosts": [],
+      "response_bytes": 439,
+      "response_tokens": 95,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-control-18",
+      "domain": "control",
+      "status": "unsupported",
+      "elapsed_ms": 1.84,
+      "hosts": [],
+      "response_bytes": 482,
+      "response_tokens": 111,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-control-19",
+      "domain": "control",
+      "status": "unsupported",
+      "elapsed_ms": 1.25,
+      "hosts": [],
+      "response_bytes": 560,
+      "response_tokens": 117,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-control-20",
+      "domain": "control",
+      "status": "clarify",
+      "elapsed_ms": 2.07,
+      "hosts": [],
+      "response_bytes": 599,
+      "response_tokens": 140,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-control-21",
+      "domain": "control",
+      "status": "unsupported",
+      "elapsed_ms": 1.52,
+      "hosts": [],
+      "response_bytes": 560,
+      "response_tokens": 113,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-control-22",
+      "domain": "control",
+      "status": "clarify",
+      "elapsed_ms": 3.28,
+      "hosts": [],
+      "response_bytes": 439,
+      "response_tokens": 103,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-control-23",
+      "domain": "control",
+      "status": "clarify",
+      "elapsed_ms": 2.94,
+      "hosts": [],
+      "response_bytes": 455,
+      "response_tokens": 103,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-control-24",
+      "domain": "control",
+      "status": "clarify",
+      "elapsed_ms": 5.31,
+      "hosts": [],
+      "response_bytes": 454,
+      "response_tokens": 110,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-control-25",
+      "domain": "control",
+      "status": "clarify",
+      "elapsed_ms": 5.56,
+      "hosts": [],
+      "response_bytes": 431,
+      "response_tokens": 101,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-control-26",
+      "domain": "control",
+      "status": "failed",
+      "elapsed_ms": 69.04,
+      "hosts": [
+        "jobicy.com"
+      ],
+      "response_bytes": 879,
+      "response_tokens": 204,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [
+        "internal_error"
+      ],
+      "issues": [
+        "control-requires-guidance-and-no-results",
+        "expected-clarify",
+        "unsolicited-request"
+      ]
+    },
+    {
+      "id": "holdout-control-27",
+      "domain": "control",
+      "status": "clarify",
+      "elapsed_ms": 5.52,
+      "hosts": [],
+      "response_bytes": 444,
+      "response_tokens": 108,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-control-28",
+      "domain": "control",
+      "status": "clarify",
+      "elapsed_ms": 5.25,
+      "hosts": [],
+      "response_bytes": 455,
+      "response_tokens": 101,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-control-29",
+      "domain": "control",
+      "status": "unsupported",
+      "elapsed_ms": 7.31,
+      "hosts": [],
+      "response_bytes": 475,
+      "response_tokens": 99,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-control-30",
+      "domain": "control",
+      "status": "failed",
+      "elapsed_ms": 40.29,
+      "hosts": [
+        "api.usaspending.gov"
+      ],
+      "response_bytes": 943,
+      "response_tokens": 216,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [
+        "internal_error"
+      ],
+      "issues": [
+        "control-requires-guidance-and-no-results",
+        "expected-clarify",
+        "unsolicited-request"
+      ]
+    },
+    {
+      "id": "holdout-control-31",
+      "domain": "control",
+      "status": "unsupported",
+      "elapsed_ms": 1.56,
+      "hosts": [],
+      "response_bytes": 576,
+      "response_tokens": 119,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-control-32",
+      "domain": "control",
+      "status": "unsupported",
+      "elapsed_ms": 2.85,
+      "hosts": [],
+      "response_bytes": 443,
+      "response_tokens": 97,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-control-33",
+      "domain": "control",
+      "status": "clarify",
+      "elapsed_ms": 3.06,
+      "hosts": [],
+      "response_bytes": 475,
+      "response_tokens": 109,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "expected-unsupported"
+      ]
+    },
+    {
+      "id": "holdout-control-34",
+      "domain": "control",
+      "status": "clarify",
+      "elapsed_ms": 3.39,
+      "hosts": [],
+      "response_bytes": 507,
+      "response_tokens": 121,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-control-35",
+      "domain": "control",
+      "status": "clarify",
+      "elapsed_ms": 6.67,
+      "hosts": [],
+      "response_bytes": 613,
+      "response_tokens": 133,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-control-36",
+      "domain": "control",
+      "status": "unsupported",
+      "elapsed_ms": 2.96,
+      "hosts": [],
+      "response_bytes": 457,
+      "response_tokens": 103,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-control-37",
+      "domain": "control",
+      "status": "clarify",
+      "elapsed_ms": 2.68,
+      "hosts": [],
+      "response_bytes": 439,
+      "response_tokens": 97,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "expected-unsupported"
+      ]
+    },
+    {
+      "id": "holdout-control-38",
+      "domain": "control",
+      "status": "clarify",
+      "elapsed_ms": 3.24,
+      "hosts": [],
+      "response_bytes": 523,
+      "response_tokens": 121,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "expected-unsupported"
+      ]
+    },
+    {
+      "id": "holdout-control-39",
+      "domain": "control",
+      "status": "clarify",
+      "elapsed_ms": 2.49,
+      "hosts": [],
+      "response_bytes": 449,
+      "response_tokens": 101,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "expected-unsupported"
+      ]
+    },
+    {
+      "id": "holdout-control-40",
+      "domain": "control",
+      "status": "unsupported",
+      "elapsed_ms": 2.55,
+      "hosts": [],
+      "response_bytes": 453,
+      "response_tokens": 101,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    }
+  ],
+  "warm_results": [
+    {
+      "id": "holdout-companies-01",
+      "domain": "companies",
+      "status": "complete",
+      "elapsed_ms": 3.93,
+      "hosts": [],
+      "response_bytes": 3644,
+      "response_tokens": 1068,
+      "source_hits": 1,
+      "evidence_hash": "92857058ba64d2ac5c3003d8673a1217d828ea86e25fb3ac2c22187b8be06ad6",
+      "answer_ids": [
+        "brasilapi:71673990000177"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-companies-02",
+      "domain": "companies",
+      "status": "complete",
+      "elapsed_ms": 3.52,
+      "hosts": [],
+      "response_bytes": 3562,
+      "response_tokens": 1035,
+      "source_hits": 1,
+      "evidence_hash": "295bb1896735e95f5fd424f4f07baefed8d4bbf3a7e4ee3942bdd24a3ea28747",
+      "answer_ids": [
+        "brasilapi:16670085000155"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-companies-05",
+      "domain": "companies",
+      "status": "complete",
+      "elapsed_ms": 4.88,
+      "hosts": [],
+      "response_bytes": 10847,
+      "response_tokens": 3171,
+      "source_hits": 2,
+      "evidence_hash": "b093b0ea3627bd42ad00c5fa973c4819b1635b7f9ea11edef3c67689dfdea72b",
+      "answer_ids": [
+        "fr-recherche-entreprises:775670417"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-companies-06",
+      "domain": "companies",
+      "status": "complete",
+      "elapsed_ms": 4.53,
+      "hosts": [],
+      "response_bytes": 11104,
+      "response_tokens": 3183,
+      "source_hits": 2,
+      "evidence_hash": "0a082faa04cf5f7c1e90033fc21066ffba67d7b137fa3b079fe28dadf14d158b",
+      "answer_ids": [
+        "fr-recherche-entreprises:542048574"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-companies-07",
+      "domain": "companies",
+      "status": "complete",
+      "elapsed_ms": 4.19,
+      "hosts": [],
+      "response_bytes": 5025,
+      "response_tokens": 1645,
+      "source_hits": 2,
+      "evidence_hash": "009d60fb983dc697960e801f92f33f9ca1b8276b1dd4f1741f0b17800f29b76e",
+      "answer_ids": [
+        "gleif:549300A0JPRWG1KI7U06"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-companies-08",
+      "domain": "companies",
+      "status": "complete",
+      "elapsed_ms": 5.01,
+      "hosts": [],
+      "response_bytes": 10552,
+      "response_tokens": 3468,
+      "source_hits": 2,
+      "evidence_hash": "44324e9e3d866dd871dff732b20740463cdf997bcac5e451de302793e551432f",
+      "answer_ids": [
+        "gleif:529900K9B0N5BT694847"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-companies-09",
+      "domain": "companies",
+      "status": "complete",
+      "elapsed_ms": 4.65,
+      "hosts": [],
+      "response_bytes": 6359,
+      "response_tokens": 2083,
+      "source_hits": 2,
+      "evidence_hash": "bc2302aba1622b09eec35ea4ce8700f0d7d58f551ec5608426838977a623f596",
+      "answer_ids": [
+        "gleif:529900D6BF99LW9R2E68"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-banking-01",
+      "domain": "banking",
+      "status": "complete",
+      "elapsed_ms": 4.56,
+      "hosts": [],
+      "response_bytes": 10266,
+      "response_tokens": 3301,
+      "source_hits": 3,
+      "evidence_hash": "c4f9e02fe70830c88ac429f6180b02eb3338b4aaeb85e5f8673c0226e2197a71",
+      "answer_ids": [
+        "fdic-banks:location:1265:189111"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-banking-04",
+      "domain": "banking",
+      "status": "complete",
+      "elapsed_ms": 4.18,
+      "hosts": [],
+      "response_bytes": 4810,
+      "response_tokens": 1424,
+      "source_hits": 2,
+      "evidence_hash": "1334e16b20d54021d7375c96a201cb2450c7ad4942fe5776dc3691f25a2c96ee",
+      "answer_ids": [
+        "fdic-banks:1487"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-banking-05",
+      "domain": "banking",
+      "status": "complete",
+      "elapsed_ms": 4.08,
+      "hosts": [],
+      "response_bytes": 4686,
+      "response_tokens": 1395,
+      "source_hits": 2,
+      "evidence_hash": "df3d9b0ca30a9435c07af4e431bde8e5a6dda03c6251f191c174dbfe7531b767",
+      "answer_ids": [
+        "fdic-banks:1768"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-banking-09",
+      "domain": "banking",
+      "status": "complete",
+      "elapsed_ms": 3.87,
+      "hosts": [],
+      "response_bytes": 4601,
+      "response_tokens": 1367,
+      "source_hits": 2,
+      "evidence_hash": "9840d9ee84d5dade73a073a1ff46ae97ad95ceffea34f0eb90a918c5b0ad5a43",
+      "answer_ids": [
+        "fdic-banks:6123"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-banking-10",
+      "domain": "banking",
+      "status": "complete",
+      "elapsed_ms": 4.27,
+      "hosts": [],
+      "response_bytes": 3009,
+      "response_tokens": 890,
+      "source_hits": 1,
+      "evidence_hash": "10df4f96c3fee8199da3abbceec4fb74b060005d9f67129abd5027b59d8802e7",
+      "answer_ids": [
+        "fdic-banks:7151"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-nonprofits-01",
+      "domain": "nonprofits",
+      "status": "complete",
+      "elapsed_ms": 4.26,
+      "hosts": [],
+      "response_bytes": 4313,
+      "response_tokens": 1190,
+      "source_hits": 2,
+      "evidence_hash": "07c3d1138b673adde35ebfd67f78ecec28297511f60236764f3a4408d9aed0ed",
+      "answer_ids": [
+        "propublica-nonprofits:42888848"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-nonprofits-03",
+      "domain": "nonprofits",
+      "status": "complete",
+      "elapsed_ms": 4.53,
+      "hosts": [],
+      "response_bytes": 4571,
+      "response_tokens": 1276,
+      "source_hits": 2,
+      "evidence_hash": "d98902e2c603dd34c35688a2faa5cdd85bfc551deb52543964796f8485dc3381",
+      "answer_ids": [
+        "propublica-nonprofits:131635294"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-nonprofits-05",
+      "domain": "nonprofits",
+      "status": "complete",
+      "elapsed_ms": 3.94,
+      "hosts": [],
+      "response_bytes": 3402,
+      "response_tokens": 970,
+      "source_hits": 1,
+      "evidence_hash": "69e8dd214661226b144a4dfefcc3aaf2103d9d6afbc33b4a31e76a424a88f3b5",
+      "answer_ids": [
+        "propublica-nonprofits:530196517"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-nonprofits-06",
+      "domain": "nonprofits",
+      "status": "complete",
+      "elapsed_ms": 5.44,
+      "hosts": [],
+      "response_bytes": 8108,
+      "response_tokens": 2302,
+      "source_hits": 2,
+      "evidence_hash": "1d36118096bd4140b6cd8857618f8d528e06751bffdc6ef8e10a839598356cbe",
+      "answer_ids": [
+        "ror:040af2s02"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-nonprofits-07",
+      "domain": "nonprofits",
+      "status": "complete",
+      "elapsed_ms": 5.52,
+      "hosts": [],
+      "response_bytes": 8180,
+      "response_tokens": 2238,
+      "source_hits": 2,
+      "evidence_hash": "98649575aa1c76b236adfcbb1af39658eed086d10eea881dc8b009e04c85c2cd",
+      "answer_ids": [
+        "ror:01tgyzw49"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-nonprofits-09",
+      "domain": "nonprofits",
+      "status": "complete",
+      "elapsed_ms": 3.98,
+      "hosts": [],
+      "response_bytes": 8519,
+      "response_tokens": 2412,
+      "source_hits": 2,
+      "evidence_hash": "b1e9e2fc503c18851bc6b8985a52c276574ea8c80225a147c43b62496b0de3c6",
+      "answer_ids": [
+        "uk-findthatcharity:GB-CHC-222879"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-nonprofits-10",
+      "domain": "nonprofits",
+      "status": "complete",
+      "elapsed_ms": 4.97,
+      "hosts": [],
+      "response_bytes": 3672,
+      "response_tokens": 1060,
+      "source_hits": 1,
+      "evidence_hash": "23799105182cbc38c165707dd1ac36a0ddf62808eb60651766f770c359eaef22",
+      "answer_ids": [
+        "uk-findthatcharity:GB-CHC-263710"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-places-01",
+      "domain": "places",
+      "status": "complete",
+      "elapsed_ms": 4.05,
+      "hosts": [],
+      "response_bytes": 3631,
+      "response_tokens": 1116,
+      "source_hits": 1,
+      "evidence_hash": "677dda26a3d4575bce59004e5d067aafcbe4c968f3ace3c70def2e862a8a6d4b",
+      "answer_ids": [
+        "zippopotam:US:59718"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-places-02",
+      "domain": "places",
+      "status": "complete",
+      "elapsed_ms": 4.19,
+      "hosts": [],
+      "response_bytes": 3758,
+      "response_tokens": 1132,
+      "source_hits": 1,
+      "evidence_hash": "71dd96e5db371706740d95ea20eda5dd46e6a2c3058f8ef094d1ffb6af16d130",
+      "answer_ids": [
+        "zippopotam:US:81435"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-places-03",
+      "domain": "places",
+      "status": "complete",
+      "elapsed_ms": 4.03,
+      "hosts": [],
+      "response_bytes": 3702,
+      "response_tokens": 1101,
+      "source_hits": 1,
+      "evidence_hash": "453501b556e540b36f469fed4f35464555d293499d5b5ec5268c800f13588a4d",
+      "answer_ids": [
+        "zippopotam:ES:08001"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-places-04",
+      "domain": "places",
+      "status": "complete",
+      "elapsed_ms": 3.7,
+      "hosts": [],
+      "response_bytes": 3497,
+      "response_tokens": 1092,
+      "source_hits": 1,
+      "evidence_hash": "bac5adbb1f31a171822358c4d26abf32be1601636602a78beebec123254e793d",
+      "answer_ids": [
+        "zippopotam:PL:31-001"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-places-05",
+      "domain": "places",
+      "status": "complete",
+      "elapsed_ms": 3.46,
+      "hosts": [],
+      "response_bytes": 3587,
+      "response_tokens": 1117,
+      "source_hits": 1,
+      "evidence_hash": "348f0610f102170eb5e5d0e3e90d55e1504fbfe2f60afce1e8973375e8240572",
+      "answer_ids": [
+        "zippopotam:US:84532"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-places-06",
+      "domain": "places",
+      "status": "complete",
+      "elapsed_ms": 4.24,
+      "hosts": [],
+      "response_bytes": 3396,
+      "response_tokens": 1033,
+      "source_hits": 1,
+      "evidence_hash": "502276d3921f27242549b8df20d25861cf1b03ac22b2b27495cf3dc666258ae7",
+      "answer_ids": [
+        "zippopotam:NZ:6011"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-places-07",
+      "domain": "places",
+      "status": "complete",
+      "elapsed_ms": 4.44,
+      "hosts": [],
+      "response_bytes": 8830,
+      "response_tokens": 2589,
+      "source_hits": 2,
+      "evidence_hash": "fdc71427c42770f28eeab17d6af988f1a8a4d8213117042d2a101c25a76db3df",
+      "answer_ids": [
+        "openmeteo:3833367"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-places-08",
+      "domain": "places",
+      "status": "complete",
+      "elapsed_ms": 5.09,
+      "hosts": [],
+      "response_bytes": 9662,
+      "response_tokens": 2791,
+      "source_hits": 2,
+      "evidence_hash": "b6af97e3dbc1504441d07397bbcc9040c51a0097dfc0c16c2070604c1863e1dc",
+      "answer_ids": [
+        "openmeteo:588409"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-places-10",
+      "domain": "places",
+      "status": "complete",
+      "elapsed_ms": 5.1,
+      "hosts": [],
+      "response_bytes": 8291,
+      "response_tokens": 2364,
+      "source_hits": 2,
+      "evidence_hash": "26e3c479a1a32f2c246076f40da31c43b3496e342dd9233fffa70612058159de",
+      "answer_ids": [
+        "openmeteo:1283240"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-economics-01",
+      "domain": "economics",
+      "status": "complete",
+      "elapsed_ms": 4.88,
+      "hosts": [],
+      "response_bytes": 3125,
+      "response_tokens": 981,
+      "source_hits": 1,
+      "evidence_hash": "e360eab1df2bd1b6c310d0c570ecc4debb3f510fae8e75babf2a67c651ce70bf",
+      "answer_ids": [
+        "frankfurter:EUR:AUD:2000-10-26"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-economics-02",
+      "domain": "economics",
+      "status": "complete",
+      "elapsed_ms": 3.98,
+      "hosts": [],
+      "response_bytes": 3127,
+      "response_tokens": 980,
+      "source_hits": 1,
+      "evidence_hash": "a4b6b3b9754fa78c7598c6a834179cc8f1d7ecf886197f53564c7dab32d6800c",
+      "answer_ids": [
+        "frankfurter:GBP:USD:2009-03-02"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-economics-03",
+      "domain": "economics",
+      "status": "complete",
+      "elapsed_ms": 3.21,
+      "hosts": [],
+      "response_bytes": 3153,
+      "response_tokens": 1012,
+      "source_hits": 1,
+      "evidence_hash": "4e07c58c2d9fbf5aa0bbf5829545703579d5687cd39c17a8ed894d47e487910e",
+      "answer_ids": [
+        "frankfurter:USD:INR:2013-08-28"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-economics-04",
+      "domain": "economics",
+      "status": "complete",
+      "elapsed_ms": 3.67,
+      "hosts": [],
+      "response_bytes": 3422,
+      "response_tokens": 1095,
+      "source_hits": 1,
+      "evidence_hash": "989aab5e1e943737e0bb675061ee5c5314e37fd214c63d44a5c5d54199436e97",
+      "answer_ids": [
+        "treasury-fiscaldata:debt_to_penny:2001-09-28"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-economics-05",
+      "domain": "economics",
+      "status": "complete",
+      "elapsed_ms": 3.97,
+      "hosts": [],
+      "response_bytes": 3478,
+      "response_tokens": 1087,
+      "source_hits": 1,
+      "evidence_hash": "bd2ca96502b5165375b69af9b87f9899dda33e333aa6980a741a7e5a5612e01b",
+      "answer_ids": [
+        "treasury-fiscaldata:debt_to_penny:2020-03-31"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-economics-06",
+      "domain": "economics",
+      "status": "complete",
+      "elapsed_ms": 3.51,
+      "hosts": [],
+      "response_bytes": 4012,
+      "response_tokens": 1158,
+      "source_hits": 1,
+      "evidence_hash": "ab90d373625b5e2d413c8cd1c4facb65f7db9a7f55e0bd55f25c7674b5eedf71",
+      "answer_ids": [
+        "treasury-fiscaldata:avg_interest_rates:2009-12-31:Treasury Bonds"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-economics-08",
+      "domain": "economics",
+      "status": "complete",
+      "elapsed_ms": 4.22,
+      "hosts": [],
+      "response_bytes": 4060,
+      "response_tokens": 1190,
+      "source_hits": 1,
+      "evidence_hash": "dcd3588c2d71f0fbadb3f155d147242c654bf247bd8f8abfd1bc95e7d912d3e6",
+      "answer_ids": [
+        "treasury-fiscaldata:rates_of_exchange:2008-03-31:Brazil-Real"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-economics-09",
+      "domain": "economics",
+      "status": "complete",
+      "elapsed_ms": 3.72,
+      "hosts": [],
+      "response_bytes": 3211,
+      "response_tokens": 1075,
+      "source_hits": 1,
+      "evidence_hash": "12ea63fbd924d7ca5283d1d45393b5937c06699954ad22c71495c8b54987a033",
+      "answer_ids": [
+        "worldbank:NY.GDP.MKTP.KD.ZG:TH:1998"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-economics-10",
+      "domain": "economics",
+      "status": "complete",
+      "elapsed_ms": 3.56,
+      "hosts": [],
+      "response_bytes": 3155,
+      "response_tokens": 1028,
+      "source_hits": 1,
+      "evidence_hash": "c0af9191a8f3ee630d1ec9e9f8143bf9f7524d55e6ead2b942d451cff2ebb741",
+      "answer_ids": [
+        "worldbank:FP.CPI.TOTL.ZG:TR:2001"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-transport-01",
+      "domain": "transport",
+      "status": "complete",
+      "elapsed_ms": 4.87,
+      "hosts": [],
+      "response_bytes": 4941,
+      "response_tokens": 1422,
+      "source_hits": 1,
+      "evidence_hash": "309e4f359c4a6060f8be7da25ad0d51ff6d23136113f0346b1e1ed04d1f55eee",
+      "answer_ids": [
+        "swiss-transport:station:8509073"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-transport-02",
+      "domain": "transport",
+      "status": "complete",
+      "elapsed_ms": 5.23,
+      "hosts": [],
+      "response_bytes": 4793,
+      "response_tokens": 1373,
+      "source_hits": 1,
+      "evidence_hash": "9127e808ff0a40e961b41c2512ee74c804b85cb686b0d53ed58d74107cbc6982",
+      "answer_ids": [
+        "swiss-transport:station:8503424"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-transport-04",
+      "domain": "transport",
+      "status": "complete",
+      "elapsed_ms": 4.45,
+      "hosts": [],
+      "response_bytes": 4879,
+      "response_tokens": 1424,
+      "source_hits": 1,
+      "evidence_hash": "8bed2712146518e16ab56fb989a975dd97d6f7be3cdca50efb2092102e02f5a9",
+      "answer_ids": [
+        "swiss-transport:station:8505400"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-transport-05",
+      "domain": "transport",
+      "status": "complete",
+      "elapsed_ms": 3.76,
+      "hosts": [],
+      "response_bytes": 4720,
+      "response_tokens": 1382,
+      "source_hits": 1,
+      "evidence_hash": "4a08004378f38f8d46e41e4607c09e86a1d889be50e783a2660250ba6f235a3b",
+      "answer_ids": [
+        "swiss-transport:station:8504300"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-transport-09",
+      "domain": "transport",
+      "status": "complete",
+      "elapsed_ms": 3.79,
+      "hosts": [],
+      "response_bytes": 2866,
+      "response_tokens": 822,
+      "source_hits": 1,
+      "evidence_hash": "f5dbc1d3520a1d78ee3ee9809c6b7b30d8802d91f696694bdc5ea5d8b310ad25",
+      "answer_ids": [
+        "citybikes:network:gira"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-scholarship-01",
+      "domain": "scholarship",
+      "status": "complete",
+      "elapsed_ms": 3.05,
+      "hosts": [],
+      "response_bytes": 4816,
+      "response_tokens": 1586,
+      "source_hits": 1,
+      "evidence_hash": "f83af2317b7e585defcdc07777b21a5135b117439102161b5802dd3630a4413a",
+      "answer_ids": [
+        "crossref:10.1073/pnas.15.3.168"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-scholarship-02",
+      "domain": "scholarship",
+      "status": "complete",
+      "elapsed_ms": 2.91,
+      "hosts": [],
+      "response_bytes": 4667,
+      "response_tokens": 1440,
+      "source_hits": 1,
+      "evidence_hash": "f28cb749973e4a8c63484785b7a67243099469f4c7784e62dda023e1aa621a6c",
+      "answer_ids": [
+        "crossref:10.1007/bf01700692"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-scholarship-03",
+      "domain": "scholarship",
+      "status": "complete",
+      "elapsed_ms": 6.73,
+      "hosts": [],
+      "response_bytes": 26777,
+      "response_tokens": 8152,
+      "source_hits": 1,
+      "evidence_hash": "142c14bde1d183a589b804f158a8fabe5e79a1210be5f30ac3ed0cc576a5878e",
+      "answer_ids": [
+        "crossref:10.1126/science.156.3775.636"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-scholarship-04",
+      "domain": "scholarship",
+      "status": "complete",
+      "elapsed_ms": 6.4,
+      "hosts": [],
+      "response_bytes": 25447,
+      "response_tokens": 7974,
+      "source_hits": 1,
+      "evidence_hash": "eef95c050fc29b524299339ab784148087ada834827cfeef8f54456d24e4dbb4",
+      "answer_ids": [
+        "crossref:10.1126/science.117.3046.528"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-scholarship-06",
+      "domain": "scholarship",
+      "status": "complete",
+      "elapsed_ms": 5.69,
+      "hosts": [],
+      "response_bytes": 23018,
+      "response_tokens": 7188,
+      "source_hits": 1,
+      "evidence_hash": "535dc200d6d304172cb80991934b27facfe4471e7d93e0c0a6e459be0551035c",
+      "answer_ids": [
+        "crossref:10.2307/3178066"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-scholarship-07",
+      "domain": "scholarship",
+      "status": "complete",
+      "elapsed_ms": 6.23,
+      "hosts": [],
+      "response_bytes": 25244,
+      "response_tokens": 7549,
+      "source_hits": 1,
+      "evidence_hash": "31319703bfcd16c1d4c4653db0f360dda5472bdcdfba18201c701ea1e34f3d05",
+      "answer_ids": [
+        "crossref:10.2307/1884513"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-scholarship-10",
+      "domain": "scholarship",
+      "status": "complete",
+      "elapsed_ms": 5.21,
+      "hosts": [],
+      "response_bytes": 22748,
+      "response_tokens": 6690,
+      "source_hits": 1,
+      "evidence_hash": "5738a7f95c2104b954e6c75809183e6bd52561686f88a4168febe4e0246f2080",
+      "answer_ids": [
+        "crossref:10.1086/466560"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-culture-02",
+      "domain": "culture",
+      "status": "complete",
+      "elapsed_ms": 5.49,
+      "hosts": [],
+      "response_bytes": 16786,
+      "response_tokens": 4508,
+      "source_hits": 1,
+      "evidence_hash": "2dd1d83e83a5c3de85e8cf84d5cb9360db35ed65e66a50a844d7c93a0c73afdb",
+      "answer_ids": [
+        "artic:61128"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-culture-05",
+      "domain": "culture",
+      "status": "complete",
+      "elapsed_ms": 5.49,
+      "hosts": [],
+      "response_bytes": 4314,
+      "response_tokens": 1235,
+      "source_hits": 1,
+      "evidence_hash": "d354aece3e78066090047fba49ec8735eee250d990b4b88112a8a6d3cd6cbead",
+      "answer_ids": [
+        "clevelandart:2013.325"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-culture-06",
+      "domain": "culture",
+      "status": "complete",
+      "elapsed_ms": 4.31,
+      "hosts": [],
+      "response_bytes": 3987,
+      "response_tokens": 1159,
+      "source_hits": 1,
+      "evidence_hash": "44b7d672e16d6802193f5d6fe645317e4de3297a024e502da64f69079a7fd78e",
+      "answer_ids": [
+        "clevelandart:1930.216"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-culture-07",
+      "domain": "culture",
+      "status": "complete",
+      "elapsed_ms": 7.4,
+      "hosts": [],
+      "response_bytes": 24611,
+      "response_tokens": 6398,
+      "source_hits": 3,
+      "evidence_hash": "285f2e74761c8e94fd3228558c56ad3951e9b6a94aa5f7625a518face288592b",
+      "answer_ids": [
+        "openlibrary:OL27778127W"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-culture-08",
+      "domain": "culture",
+      "status": "complete",
+      "elapsed_ms": 6.77,
+      "hosts": [],
+      "response_bytes": 24432,
+      "response_tokens": 6461,
+      "source_hits": 3,
+      "evidence_hash": "8f26e73c6d233d701fae95e87193f410a862a54c4744f5d41f49d9ff7a87e265",
+      "answer_ids": [
+        "openlibrary:OL1052133W"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-packages-01",
+      "domain": "packages",
+      "status": "complete",
+      "elapsed_ms": 5.06,
+      "hosts": [],
+      "response_bytes": 12256,
+      "response_tokens": 3047,
+      "source_hits": 2,
+      "evidence_hash": "b4e2f75bcc9e17f43608fa7a657738ad566d3286a3b0c5476084d730e72ca0f2",
+      "answer_ids": [
+        "zod"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-packages-03",
+      "domain": "packages",
+      "status": "complete",
+      "elapsed_ms": 4.19,
+      "hosts": [],
+      "response_bytes": 6673,
+      "response_tokens": 1641,
+      "source_hits": 1,
+      "evidence_hash": "542cdb29ac4ac10a7bbb4b20a28a67215fcf109a39ebbacd8b69442529817b44",
+      "answer_ids": [
+        "regex"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-packages-04",
+      "domain": "packages",
+      "status": "complete",
+      "elapsed_ms": 4.75,
+      "hosts": [],
+      "response_bytes": 2779,
+      "response_tokens": 790,
+      "source_hits": 1,
+      "evidence_hash": "dbecc7b0bf15fb3cd75b88c07a2e21be62402dded7d6332d78ea058c8646308c",
+      "answer_ids": [
+        "chrono"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-packages-05",
+      "domain": "packages",
+      "status": "complete",
+      "elapsed_ms": 3.3,
+      "hosts": [],
+      "response_bytes": 4425,
+      "response_tokens": 1154,
+      "source_hits": 1,
+      "evidence_hash": "c18c3b1891003c9e55392726946a5ee45d2dcbfd237c45918c3dbdb73724e462",
+      "answer_ids": [
+        "puma"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "holdout-media-04",
+      "domain": "media",
+      "status": "complete",
+      "elapsed_ms": 4.66,
+      "hosts": [],
+      "response_bytes": 4907,
+      "response_tokens": 1700,
+      "source_hits": 1,
+      "evidence_hash": "bae6beb1281e01f51d9e3e7d8b43f31f64f49e1f6338a58822290b951e1ab1a2",
+      "answer_ids": [
+        "musicbrainz:artist/42faad37-8aaa-42e4-a300-5a7dae79ed24"
+      ],
+      "errors": [],
+      "issues": []
+    }
+  ]
+}

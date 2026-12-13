@@ -1,0 +1,2910 @@
+[
+  {
+    "id": "unseen-companies-01",
+    "domain": "companies",
+    "question": "What organisation number, legal form and registration date does Mowi ASA in Bergen have in the Norwegian business register?",
+    "expect": [
+      {
+        "host": "data.brreg.no",
+        "checks": [
+          {
+            "path": "identifiers.organisation_number",
+            "op": "eq",
+            "value": "964118191"
+          },
+          {
+            "path": "facts.legal_form",
+            "op": "eq",
+            "value": "Allmennaksjeselskap"
+          },
+          {
+            "path": "facts.registration_date",
+            "op": "eq",
+            "value": "1995-02-20"
+          },
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "Mowi"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unseen-companies-02",
+    "domain": "companies",
+    "question": "When was Tomra Systems ASA, the Norwegian public limited company in Asker, registered, and what is its organisation number?",
+    "expect": [
+      {
+        "host": "data.brreg.no",
+        "checks": [
+          {
+            "path": "identifiers.organisation_number",
+            "op": "eq",
+            "value": "927124238"
+          },
+          {
+            "path": "facts.registration_date",
+            "op": "eq",
+            "value": "1995-03-12"
+          },
+          {
+            "path": "facts.location",
+            "op": "contains",
+            "value": "ASKER"
+          },
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "TOMRA SYSTEMS ASA"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unseen-companies-03",
+    "domain": "companies",
+    "question": "What NACE industry code and organisation number are registered in Norway for Yara International ASA?",
+    "expect": [
+      {
+        "host": "data.brreg.no",
+        "checks": [
+          {
+            "path": "identifiers.organisation_number",
+            "op": "eq",
+            "value": "986228608"
+          },
+          {
+            "path": "identifiers.nace",
+            "op": "eq",
+            "value": "20.150"
+          },
+          {
+            "path": "facts.headquarters",
+            "op": "contains",
+            "value": "Drammensveien"
+          },
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "YARA INTERNATIONAL ASA"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unseen-companies-04",
+    "domain": "companies",
+    "question": "What are the SIREN number and the NAF activity code of Pernod Ricard, the company headquartered in Paris, and when was it created?",
+    "expect": [
+      {
+        "host": "recherche-entreprises.api.gouv.fr",
+        "checks": [
+          {
+            "path": "identifiers.siren",
+            "op": "eq",
+            "value": "582041943"
+          },
+          {
+            "path": "identifiers.naf",
+            "op": "eq",
+            "value": "70.10Z"
+          },
+          {
+            "path": "facts.registration_date",
+            "op": "eq",
+            "value": "1958-01-01"
+          },
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "PERNOD RICARD"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unseen-companies-05",
+    "domain": "companies",
+    "question": "In the French business register, what are the SIREN number, NAF code and creation date of Legrand France in Limoges?",
+    "expect": [
+      {
+        "host": "recherche-entreprises.api.gouv.fr",
+        "checks": [
+          {
+            "path": "identifiers.siren",
+            "op": "eq",
+            "value": "758501001"
+          },
+          {
+            "path": "identifiers.naf",
+            "op": "eq",
+            "value": "27.33Z"
+          },
+          {
+            "path": "facts.registration_date",
+            "op": "eq",
+            "value": "1953-07-21"
+          },
+          {
+            "path": "facts.location",
+            "op": "eq",
+            "value": "87000 LIMOGES"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unseen-companies-06",
+    "domain": "companies",
+    "question": "Using Brazilian CNPJ 47960950000121, what is the registered company name, the city and state of its address, and its legal nature?",
+    "expect": [
+      {
+        "host": "brasilapi.com.br",
+        "checks": [
+          {
+            "path": "identifiers.cnpj",
+            "op": "eq",
+            "value": "47960950000121"
+          },
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "MAGAZINE LUIZA"
+          },
+          {
+            "path": "facts.location",
+            "op": "eq",
+            "value": "FRANCA, SP"
+          },
+          {
+            "path": "facts.legal_form",
+            "op": "eq",
+            "value": "Sociedade Anônima Aberta"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unseen-companies-07",
+    "domain": "companies",
+    "question": "Which company holds Brazilian CNPJ 33611500000119, when was it opened, and in which city is it registered?",
+    "expect": [
+      {
+        "host": "brasilapi.com.br",
+        "checks": [
+          {
+            "path": "identifiers.cnpj",
+            "op": "eq",
+            "value": "33611500000119"
+          },
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "GERDAU"
+          },
+          {
+            "path": "facts.registration_date",
+            "op": "eq",
+            "value": "1971-03-09"
+          },
+          {
+            "path": "facts.location",
+            "op": "eq",
+            "value": "SAO PAULO, SP"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unseen-companies-08",
+    "domain": "companies",
+    "question": "What is the LEI of Chocoladefabriken Lindt & Sprüngli AG, and in which Swiss town is its headquarters address?",
+    "expect": [
+      {
+        "host": "api.gleif.org",
+        "checks": [
+          {
+            "path": "identifiers.lei",
+            "op": "eq",
+            "value": "529900JYJNNOKKAGK736"
+          },
+          {
+            "path": "facts.jurisdiction",
+            "op": "eq",
+            "value": "CH"
+          },
+          {
+            "path": "facts.headquarters",
+            "op": "contains",
+            "value": "Kilchberg"
+          },
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "Lindt"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unseen-companies-09",
+    "domain": "companies",
+    "question": "Which LEI identifies Koninklijke Philips N.V., and in which Dutch city is its headquarters?",
+    "expect": [
+      {
+        "host": "api.gleif.org",
+        "checks": [
+          {
+            "path": "identifiers.lei",
+            "op": "eq",
+            "value": "H1FJE8H61JGM1JSGM897"
+          },
+          {
+            "path": "facts.jurisdiction",
+            "op": "eq",
+            "value": "NL"
+          },
+          {
+            "path": "facts.headquarters",
+            "op": "contains",
+            "value": "Eindhoven"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unseen-companies-10",
+    "domain": "companies",
+    "question": "What LEI is assigned to Spotify Technology S.A., and in which jurisdiction is that entity legally registered?",
+    "expect": [
+      {
+        "host": "api.gleif.org",
+        "checks": [
+          {
+            "path": "identifiers.lei",
+            "op": "eq",
+            "value": "549300B4X0JHWV0DTD60"
+          },
+          {
+            "path": "facts.jurisdiction",
+            "op": "eq",
+            "value": "LU"
+          },
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "Spotify"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unseen-banking-01",
+    "domain": "banking",
+    "question": "What FDIC certificate number does Wilson Bank and Trust, headquartered in Lebanon, Tennessee, hold, and what is its Federal Reserve RSSD ID?",
+    "expect": [
+      {
+        "host": "api.fdic.gov",
+        "checks": [
+          {
+            "path": "identifiers.fdic_cert",
+            "op": "eq",
+            "value": "26962"
+          },
+          {
+            "path": "identifiers.fdic_rssd_id",
+            "op": "eq",
+            "value": "159636"
+          },
+          {
+            "path": "facts.headquarters",
+            "op": "eq",
+            "value": "Lebanon, TN"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unseen-banking-02",
+    "domain": "banking",
+    "question": "Give me the FDIC certificate number and headquarters city of Bank of Hawaii.",
+    "expect": [
+      {
+        "host": "api.fdic.gov",
+        "checks": [
+          {
+            "path": "identifiers.fdic_cert",
+            "op": "eq",
+            "value": "18053"
+          },
+          {
+            "path": "facts.headquarters",
+            "op": "eq",
+            "value": "Honolulu, HI"
+          },
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Bank of Hawaii"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unseen-banking-03",
+    "domain": "banking",
+    "question": "Which FDIC-insured bank is Texas Capital Bank in Dallas, and what are its certificate number and RSSD ID?",
+    "expect": [
+      {
+        "host": "api.fdic.gov",
+        "checks": [
+          {
+            "path": "identifiers.fdic_cert",
+            "op": "eq",
+            "value": "34383"
+          },
+          {
+            "path": "identifiers.fdic_rssd_id",
+            "op": "eq",
+            "value": "2618780"
+          },
+          {
+            "path": "facts.headquarters",
+            "op": "eq",
+            "value": "Dallas, TX"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unseen-banking-04",
+    "domain": "banking",
+    "question": "What is the FDIC certificate number of the Park National Bank in Newark, Ohio, and which holding company RSSD ID is on file for it?",
+    "expect": [
+      {
+        "host": "api.fdic.gov",
+        "checks": [
+          {
+            "path": "identifiers.fdic_cert",
+            "op": "eq",
+            "value": "6653"
+          },
+          {
+            "path": "identifiers.fdic_holding_company_rssd_id",
+            "op": "eq",
+            "value": "1142336"
+          },
+          {
+            "path": "facts.headquarters",
+            "op": "eq",
+            "value": "Newark, OH"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unseen-banking-05",
+    "domain": "banking",
+    "question": "Is Merchants Bank of Indiana in Carmel an FDIC-insured institution? Give its certificate number and its own RSSD ID.",
+    "expect": [
+      {
+        "host": "api.fdic.gov",
+        "checks": [
+          {
+            "path": "identifiers.fdic_cert",
+            "op": "eq",
+            "value": "8056"
+          },
+          {
+            "path": "identifiers.fdic_rssd_id",
+            "op": "eq",
+            "value": "963945"
+          },
+          {
+            "path": "facts.headquarters",
+            "op": "eq",
+            "value": "Carmel, IN"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unseen-banking-06",
+    "domain": "banking",
+    "question": "For First National Bank of Omaha in Nebraska, what are the FDIC certificate number and the RSSD ID of its holding company?",
+    "expect": [
+      {
+        "host": "api.fdic.gov",
+        "checks": [
+          {
+            "path": "identifiers.fdic_cert",
+            "op": "eq",
+            "value": "5452"
+          },
+          {
+            "path": "identifiers.fdic_holding_company_rssd_id",
+            "op": "eq",
+            "value": "1066209"
+          },
+          {
+            "path": "facts.headquarters",
+            "op": "eq",
+            "value": "Omaha, NE"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unseen-banking-07",
+    "domain": "banking",
+    "question": "Which FDIC certificate belongs to Farmers & Merchants Bank of Central California in Lodi, and what is its RSSD ID?",
+    "expect": [
+      {
+        "host": "api.fdic.gov",
+        "checks": [
+          {
+            "path": "identifiers.fdic_cert",
+            "op": "eq",
+            "value": "1331"
+          },
+          {
+            "path": "identifiers.fdic_rssd_id",
+            "op": "eq",
+            "value": "808260"
+          },
+          {
+            "path": "facts.headquarters",
+            "op": "eq",
+            "value": "Lodi, CA"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unseen-banking-08",
+    "domain": "banking",
+    "question": "Which bank holds FDIC certificate number 17308, and in which city and state is it headquartered?",
+    "expect": [
+      {
+        "host": "api.fdic.gov",
+        "checks": [
+          {
+            "path": "identifiers.fdic_cert",
+            "op": "eq",
+            "value": "17308"
+          },
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Central Pacific Bank"
+          },
+          {
+            "path": "facts.headquarters",
+            "op": "eq",
+            "value": "Honolulu, HI"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unseen-banking-09",
+    "domain": "banking",
+    "question": "What is the street address of the main office of Cass Commercial Bank in Missouri?",
+    "expect": [
+      {
+        "host": "api.fdic.gov",
+        "checks": [
+          {
+            "path": "identifiers.fdic_cert",
+            "op": "eq",
+            "value": "1068"
+          },
+          {
+            "path": "facts.place_type",
+            "op": "eq",
+            "value": "bank main office"
+          },
+          {
+            "path": "facts.address",
+            "op": "eq",
+            "value": "12412 Powerscourt Dr, Des Peres, MO, 63131"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unseen-banking-10",
+    "domain": "banking",
+    "question": "Where is the main office of Farmers and Merchants Bank in Upperco, Maryland? I need the street address.",
+    "expect": [
+      {
+        "host": "api.fdic.gov",
+        "checks": [
+          {
+            "path": "identifiers.fdic_cert",
+            "op": "eq",
+            "value": "1895"
+          },
+          {
+            "path": "facts.place_type",
+            "op": "eq",
+            "value": "bank main office"
+          },
+          {
+            "path": "facts.address",
+            "op": "eq",
+            "value": "15226 Hanover Pike, Upperco, MD, 21155"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unseen-nonprofits-01",
+    "domain": "nonprofits",
+    "question": "What are the EIN and NTEE classification code of National Public Radio Inc, the tax-exempt organization in Washington, DC?",
+    "expect": [
+      {
+        "host": "projects.propublica.org",
+        "checks": [
+          {
+            "path": "identifiers.ein",
+            "op": "eq",
+            "value": "52-0907625"
+          },
+          {
+            "path": "identifiers.ntee",
+            "op": "eq",
+            "value": "A340"
+          },
+          {
+            "path": "facts.location",
+            "op": "eq",
+            "value": "Washington, DC"
+          },
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "National Public Radio Inc"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unseen-nonprofits-02",
+    "domain": "nonprofits",
+    "question": "Look up The Metropolitan Museum of Art in New York in US tax-exempt data: what are its EIN and NTEE code?",
+    "expect": [
+      {
+        "host": "projects.propublica.org",
+        "checks": [
+          {
+            "path": "identifiers.ein",
+            "op": "eq",
+            "value": "13-1624086"
+          },
+          {
+            "path": "identifiers.ntee",
+            "op": "eq",
+            "value": "A510"
+          },
+          {
+            "path": "facts.location",
+            "op": "eq",
+            "value": "New York, NY"
+          },
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "Metropolitan Museum"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unseen-nonprofits-03",
+    "domain": "nonprofits",
+    "question": "Under which EIN is the Sundance Institute in Park City, Utah registered as a tax-exempt organization, and what is its NTEE code?",
+    "expect": [
+      {
+        "host": "projects.propublica.org",
+        "checks": [
+          {
+            "path": "identifiers.ein",
+            "op": "eq",
+            "value": "87-0361394"
+          },
+          {
+            "path": "identifiers.ntee",
+            "op": "eq",
+            "value": "A310"
+          },
+          {
+            "path": "facts.location",
+            "op": "eq",
+            "value": "Park City, UT"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unseen-nonprofits-04",
+    "domain": "nonprofits",
+    "question": "Which EIN and NTEE code are on file for World Wildlife Fund Inc, the Washington, DC nonprofit?",
+    "expect": [
+      {
+        "host": "projects.propublica.org",
+        "checks": [
+          {
+            "path": "identifiers.ein",
+            "op": "eq",
+            "value": "52-1693387"
+          },
+          {
+            "path": "identifiers.ntee",
+            "op": "eq",
+            "value": "C30"
+          },
+          {
+            "path": "facts.location",
+            "op": "eq",
+            "value": "Washington, DC"
+          },
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "World Wildlife Fund Inc"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unseen-nonprofits-05",
+    "domain": "nonprofits",
+    "question": "Which US tax-exempt organization has EIN 36-3673599, where is it based, and what is its IRS ruling date?",
+    "expect": [
+      {
+        "host": "projects.propublica.org",
+        "checks": [
+          {
+            "path": "identifiers.ein",
+            "op": "eq",
+            "value": "36-3673599"
+          },
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Feeding America"
+          },
+          {
+            "path": "identifiers.irs_ruling_date",
+            "op": "eq",
+            "value": "1990-01-01"
+          },
+          {
+            "path": "facts.location",
+            "op": "eq",
+            "value": "Chicago, IL"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unseen-nonprofits-06",
+    "domain": "nonprofits",
+    "question": "In what year was the University of Tartu in Estonia established, and what is its ROR ID?",
+    "expect": [
+      {
+        "host": "api.ror.org",
+        "checks": [
+          {
+            "path": "identifiers.ror",
+            "op": "eq",
+            "value": "03z77qz90"
+          },
+          {
+            "path": "identifiers.established",
+            "op": "eq",
+            "value": "1632"
+          },
+          {
+            "path": "facts.jurisdiction",
+            "op": "eq",
+            "value": "EE"
+          },
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "University of Tartu"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unseen-nonprofits-07",
+    "domain": "nonprofits",
+    "question": "What is the ROR identifier of the Korea Advanced Institute of Science and Technology, and where is it located?",
+    "expect": [
+      {
+        "host": "api.ror.org",
+        "checks": [
+          {
+            "path": "identifiers.ror",
+            "op": "eq",
+            "value": "05apxxy63"
+          },
+          {
+            "path": "facts.location",
+            "op": "contains",
+            "value": "Daejeon"
+          },
+          {
+            "path": "identifiers.established",
+            "op": "eq",
+            "value": "1971"
+          },
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Korea Advanced Institute of Science and Technology"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unseen-nonprofits-08",
+    "domain": "nonprofits",
+    "question": "Which Swedish research organization is Lund University in the Research Organization Registry? I need its ROR ID and founding year.",
+    "expect": [
+      {
+        "host": "api.ror.org",
+        "checks": [
+          {
+            "path": "identifiers.ror",
+            "op": "eq",
+            "value": "012a77v79"
+          },
+          {
+            "path": "identifiers.established",
+            "op": "eq",
+            "value": "1666"
+          },
+          {
+            "path": "facts.jurisdiction",
+            "op": "eq",
+            "value": "SE"
+          },
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Lund University"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unseen-nonprofits-09",
+    "domain": "nonprofits",
+    "question": "What is the registered charity number of the Royal Society for the Protection of Birds, and on what date was it registered?",
+    "expect": [
+      {
+        "host": "findthatcharity.uk",
+        "checks": [
+          {
+            "path": "identifiers.charity_number",
+            "op": "eq",
+            "value": "207076"
+          },
+          {
+            "path": "facts.registration_date",
+            "op": "eq",
+            "value": "1962-09-22"
+          },
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "ROYAL SOCIETY FOR THE PROTECTION OF BIRDS"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unseen-nonprofits-10",
+    "domain": "nonprofits",
+    "question": "What are the charity number and Companies House number of the Woodland Trust in England and Wales, and when was it registered?",
+    "expect": [
+      {
+        "host": "findthatcharity.uk",
+        "checks": [
+          {
+            "path": "identifiers.charity_number",
+            "op": "eq",
+            "value": "294344"
+          },
+          {
+            "path": "identifiers.company_number",
+            "op": "eq",
+            "value": "01982873"
+          },
+          {
+            "path": "facts.registration_date",
+            "op": "eq",
+            "value": "1986-05-20"
+          },
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "WOODLAND TRUST"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unseen-places-01",
+    "domain": "places",
+    "question": "Which locality and region does the Italian postal code 50122 belong to?",
+    "expect": [
+      {
+        "host": "api.zippopotam.us",
+        "checks": [
+          {
+            "path": "identifiers.postal_code",
+            "op": "eq",
+            "value": "50122"
+          },
+          {
+            "path": "facts.name",
+            "op": "eq",
+            "value": "Firenze"
+          },
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "Toscana"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unseen-places-02",
+    "domain": "places",
+    "question": "Which locality in Australia uses the postcode 3000, and in which state?",
+    "expect": [
+      {
+        "host": "api.zippopotam.us",
+        "checks": [
+          {
+            "path": "identifiers.postal_code",
+            "op": "eq",
+            "value": "3000"
+          },
+          {
+            "path": "facts.name",
+            "op": "eq",
+            "value": "Melbourne"
+          },
+          {
+            "path": "identifiers.state_code",
+            "op": "eq",
+            "value": "VIC"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unseen-places-03",
+    "domain": "places",
+    "question": "What neighbourhood does the Canadian postal prefix H3B cover, and in which province?",
+    "expect": [
+      {
+        "host": "api.zippopotam.us",
+        "checks": [
+          {
+            "path": "identifiers.postal_code",
+            "op": "eq",
+            "value": "H3B"
+          },
+          {
+            "path": "facts.name",
+            "op": "eq",
+            "value": "Downtown Montreal East"
+          },
+          {
+            "path": "identifiers.state_code",
+            "op": "eq",
+            "value": "QC"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unseen-places-04",
+    "domain": "places",
+    "question": "What are the approximate map coordinates of Spanish postal code 41001?",
+    "expect": [
+      {
+        "host": "api.zippopotam.us",
+        "checks": [
+          {
+            "path": "identifiers.postal_code",
+            "op": "eq",
+            "value": "41001"
+          },
+          {
+            "path": "facts.latitude",
+            "op": "near",
+            "value": 37.3888,
+            "tolerance": 0.02
+          },
+          {
+            "path": "facts.longitude",
+            "op": "near",
+            "value": -5.9956,
+            "tolerance": 0.02
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unseen-places-05",
+    "domain": "places",
+    "question": "Which ZIP code covers the town of Marblehead, Massachusetts?",
+    "expect": [
+      {
+        "host": "api.zippopotam.us",
+        "checks": [
+          {
+            "path": "identifiers.postal_code",
+            "op": "eq",
+            "value": "01945"
+          },
+          {
+            "path": "facts.name",
+            "op": "eq",
+            "value": "Marblehead"
+          },
+          {
+            "path": "identifiers.state_code",
+            "op": "eq",
+            "value": "MA"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unseen-places-06",
+    "domain": "places",
+    "question": "What are the latitude and longitude of the city of Ljubljana in Slovenia?",
+    "expect": [
+      {
+        "host": "geocoding-api.open-meteo.com",
+        "checks": [
+          {
+            "path": "facts.address",
+            "op": "eq",
+            "value": "Ljubljana, Slovenia"
+          },
+          {
+            "path": "facts.latitude",
+            "op": "near",
+            "value": 46.05108,
+            "tolerance": 0.05
+          },
+          {
+            "path": "facts.longitude",
+            "op": "near",
+            "value": 14.50513,
+            "tolerance": 0.05
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unseen-places-07",
+    "domain": "places",
+    "question": "In which district of Bhutan is the city of Thimphu, and where is it on the map?",
+    "expect": [
+      {
+        "host": "geocoding-api.open-meteo.com",
+        "checks": [
+          {
+            "path": "facts.address",
+            "op": "eq",
+            "value": "Thimphu District, Bhutan"
+          },
+          {
+            "path": "facts.latitude",
+            "op": "near",
+            "value": 27.46609,
+            "tolerance": 0.05
+          },
+          {
+            "path": "facts.longitude",
+            "op": "near",
+            "value": 89.64191,
+            "tolerance": 0.05
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unseen-places-08",
+    "domain": "places",
+    "question": "Which Norwegian county is the city of Trondheim in, and what are its coordinates?",
+    "expect": [
+      {
+        "host": "geocoding-api.open-meteo.com",
+        "checks": [
+          {
+            "path": "facts.address",
+            "op": "eq",
+            "value": "Trøndelag, Norway"
+          },
+          {
+            "path": "facts.latitude",
+            "op": "near",
+            "value": 63.43049,
+            "tolerance": 0.05
+          },
+          {
+            "path": "facts.longitude",
+            "op": "near",
+            "value": 10.39506,
+            "tolerance": 0.05
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unseen-places-09",
+    "domain": "places",
+    "question": "Where is Da Nang in Vietnam? Give its administrative area and coordinates.",
+    "expect": [
+      {
+        "host": "geocoding-api.open-meteo.com",
+        "checks": [
+          {
+            "path": "facts.address",
+            "op": "eq",
+            "value": "Da Nang City, Vietnam"
+          },
+          {
+            "path": "facts.latitude",
+            "op": "near",
+            "value": 16.06778,
+            "tolerance": 0.05
+          },
+          {
+            "path": "facts.longitude",
+            "op": "near",
+            "value": 108.22083,
+            "tolerance": 0.05
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unseen-places-10",
+    "domain": "places",
+    "question": "Which region of Namibia contains the coastal town of Lüderitz, and where exactly is it?",
+    "expect": [
+      {
+        "host": "geocoding-api.open-meteo.com",
+        "checks": [
+          {
+            "path": "facts.address",
+            "op": "eq",
+            "value": "Karas Region, Namibia"
+          },
+          {
+            "path": "facts.latitude",
+            "op": "near",
+            "value": -26.64807,
+            "tolerance": 0.05
+          },
+          {
+            "path": "facts.longitude",
+            "op": "near",
+            "value": 15.15383,
+            "tolerance": 0.05
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unseen-economics-01",
+    "domain": "economics",
+    "question": "How many Swedish kronor did one euro buy at the European Central Bank reference rate on 15 September 2008?",
+    "expect": [
+      {
+        "host": "api.frankfurter.dev",
+        "checks": [
+          {
+            "path": "facts.metric",
+            "op": "eq",
+            "value": "fx_rate:EUR/SEK"
+          },
+          {
+            "path": "facts.observed_at",
+            "op": "eq",
+            "value": "2008-09-15T00:00:00Z"
+          },
+          {
+            "path": "facts.value",
+            "op": "near",
+            "value": 9.5519,
+            "tolerance": 0.001
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unseen-economics-02",
+    "domain": "economics",
+    "question": "What was the ECB euro reference rate against the Canadian dollar on 26 July 2012?",
+    "expect": [
+      {
+        "host": "api.frankfurter.dev",
+        "checks": [
+          {
+            "path": "facts.metric",
+            "op": "eq",
+            "value": "fx_rate:EUR/CAD"
+          },
+          {
+            "path": "facts.observed_at",
+            "op": "eq",
+            "value": "2012-07-26T00:00:00Z"
+          },
+          {
+            "path": "facts.value",
+            "op": "near",
+            "value": 1.2356,
+            "tolerance": 0.001
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unseen-economics-03",
+    "domain": "economics",
+    "question": "Using ECB reference rates, how many Swiss francs was one US dollar worth on 15 January 2015?",
+    "expect": [
+      {
+        "host": "api.frankfurter.dev",
+        "checks": [
+          {
+            "path": "facts.metric",
+            "op": "eq",
+            "value": "fx_rate:USD/CHF"
+          },
+          {
+            "path": "facts.observed_at",
+            "op": "eq",
+            "value": "2015-01-15T00:00:00Z"
+          },
+          {
+            "path": "facts.value",
+            "op": "near",
+            "value": 0.87803,
+            "tolerance": 0.001
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unseen-economics-04",
+    "domain": "economics",
+    "question": "On 28 October 2002, what was the ECB-derived exchange rate of Brazilian reais per US dollar?",
+    "expect": [
+      {
+        "host": "api.frankfurter.dev",
+        "checks": [
+          {
+            "path": "facts.metric",
+            "op": "eq",
+            "value": "fx_rate:USD/BRL"
+          },
+          {
+            "path": "facts.observed_at",
+            "op": "eq",
+            "value": "2002-10-28T00:00:00Z"
+          },
+          {
+            "path": "facts.value",
+            "op": "near",
+            "value": 3.783,
+            "tolerance": 0.002
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unseen-economics-05",
+    "domain": "economics",
+    "question": "How large was total US public debt outstanding on the last day of 1999, according to the Treasury's Debt to the Penny data?",
+    "expect": [
+      {
+        "host": "api.fiscaldata.treasury.gov",
+        "checks": [
+          {
+            "path": "facts.metric",
+            "op": "eq",
+            "value": "total_public_debt_outstanding_usd"
+          },
+          {
+            "path": "facts.observed_at",
+            "op": "eq",
+            "value": "1999-12-31T00:00:00Z"
+          },
+          {
+            "path": "facts.value",
+            "op": "near",
+            "value": 5776091314225.33,
+            "tolerance": 1000000
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unseen-economics-06",
+    "domain": "economics",
+    "question": "What Treasury reporting rate of exchange applied to the Australian dollar on 31 December 2010, in units per US dollar?",
+    "expect": [
+      {
+        "host": "api.fiscaldata.treasury.gov",
+        "checks": [
+          {
+            "path": "facts.dimensions.country",
+            "op": "eq",
+            "value": "Australia"
+          },
+          {
+            "path": "facts.dimensions.currency",
+            "op": "eq",
+            "value": "Dollar"
+          },
+          {
+            "path": "facts.observed_at",
+            "op": "eq",
+            "value": "2010-12-31T00:00:00Z"
+          },
+          {
+            "path": "facts.value",
+            "op": "near",
+            "value": 1.04,
+            "tolerance": 0.01
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unseen-economics-07",
+    "domain": "economics",
+    "question": "How many Indian rupees per US dollar did the US Treasury report in its quarterly rates of exchange for 30 June 2012?",
+    "expect": [
+      {
+        "host": "api.fiscaldata.treasury.gov",
+        "checks": [
+          {
+            "path": "facts.dimensions.country",
+            "op": "eq",
+            "value": "India"
+          },
+          {
+            "path": "facts.dimensions.currency",
+            "op": "eq",
+            "value": "Rupee"
+          },
+          {
+            "path": "facts.observed_at",
+            "op": "eq",
+            "value": "2012-06-30T00:00:00Z"
+          },
+          {
+            "path": "facts.value",
+            "op": "near",
+            "value": 56.0,
+            "tolerance": 0.5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unseen-economics-08",
+    "domain": "economics",
+    "question": "What percentage of South Korea's population used the internet in 2005, according to the World Bank?",
+    "expect": [
+      {
+        "host": "api.worldbank.org",
+        "checks": [
+          {
+            "path": "facts.metric",
+            "op": "eq",
+            "value": "IT.NET.USER.ZS"
+          },
+          {
+            "path": "facts.dimensions.country",
+            "op": "eq",
+            "value": "KR"
+          },
+          {
+            "path": "facts.observed_at",
+            "op": "eq",
+            "value": "2005-01-01T00:00:00Z"
+          },
+          {
+            "path": "facts.value",
+            "op": "near",
+            "value": 73.5,
+            "tolerance": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unseen-economics-09",
+    "domain": "economics",
+    "question": "By what percentage did Ireland's real GDP change in 2009, per the World Bank's annual growth indicator?",
+    "expect": [
+      {
+        "host": "api.worldbank.org",
+        "checks": [
+          {
+            "path": "facts.metric",
+            "op": "eq",
+            "value": "NY.GDP.MKTP.KD.ZG"
+          },
+          {
+            "path": "facts.dimensions.country",
+            "op": "eq",
+            "value": "IE"
+          },
+          {
+            "path": "facts.observed_at",
+            "op": "eq",
+            "value": "2009-01-01T00:00:00Z"
+          },
+          {
+            "path": "facts.value",
+            "op": "near",
+            "value": -5.0958,
+            "tolerance": 0.3
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unseen-economics-10",
+    "domain": "economics",
+    "question": "What was Peru's total population in 1995 according to the World Bank?",
+    "expect": [
+      {
+        "host": "api.worldbank.org",
+        "checks": [
+          {
+            "path": "facts.metric",
+            "op": "eq",
+            "value": "SP.POP.TOTL"
+          },
+          {
+            "path": "facts.dimensions.country",
+            "op": "eq",
+            "value": "PE"
+          },
+          {
+            "path": "facts.observed_at",
+            "op": "eq",
+            "value": "1995-01-01T00:00:00Z"
+          },
+          {
+            "path": "facts.value",
+            "op": "near",
+            "value": 24348919,
+            "tolerance": 200000
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unseen-transport-01",
+    "domain": "transport",
+    "question": "What station number does the Swiss public transport data give the main railway station in Lugano?",
+    "expect": [
+      {
+        "host": "transport.opendata.ch",
+        "checks": [
+          {
+            "path": "id",
+            "op": "eq",
+            "value": "swiss-transport:station:8505300"
+          },
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Lugano"
+          },
+          {
+            "path": "facts.latitude",
+            "op": "near",
+            "value": 46.005502,
+            "tolerance": 0.005
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unseen-transport-02",
+    "domain": "transport",
+    "question": "Where is Chur railway station in Switzerland, in latitude and longitude?",
+    "expect": [
+      {
+        "host": "transport.opendata.ch",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Chur"
+          },
+          {
+            "path": "facts.latitude",
+            "op": "near",
+            "value": 46.853087,
+            "tolerance": 0.005
+          },
+          {
+            "path": "facts.longitude",
+            "op": "near",
+            "value": 9.528942,
+            "tolerance": 0.005
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unseen-transport-03",
+    "domain": "transport",
+    "question": "Give the coordinates of the main railway station in Luzern, Switzerland.",
+    "expect": [
+      {
+        "host": "transport.opendata.ch",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Luzern"
+          },
+          {
+            "path": "facts.latitude",
+            "op": "near",
+            "value": 47.050176,
+            "tolerance": 0.003
+          },
+          {
+            "path": "facts.longitude",
+            "op": "near",
+            "value": 8.31018,
+            "tolerance": 0.003
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unseen-transport-04",
+    "domain": "transport",
+    "question": "What are the coordinates of the St. Moritz railway station in Graubünden?",
+    "expect": [
+      {
+        "host": "transport.opendata.ch",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "St. Moritz"
+          },
+          {
+            "path": "facts.latitude",
+            "op": "near",
+            "value": 46.497991,
+            "tolerance": 0.003
+          },
+          {
+            "path": "facts.longitude",
+            "op": "near",
+            "value": 9.84585,
+            "tolerance": 0.003
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unseen-transport-05",
+    "domain": "transport",
+    "question": "What is the station number of Montreux railway station on Lake Geneva in the Swiss transport feed?",
+    "expect": [
+      {
+        "host": "transport.opendata.ch",
+        "checks": [
+          {
+            "path": "id",
+            "op": "eq",
+            "value": "swiss-transport:station:8501300"
+          },
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Montreux"
+          },
+          {
+            "path": "facts.longitude",
+            "op": "near",
+            "value": 6.910443,
+            "tolerance": 0.005
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unseen-transport-06",
+    "domain": "transport",
+    "question": "What is the bike-sharing network in Lyon, France called?",
+    "expect": [
+      {
+        "host": "api.citybik.es",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Vélo'V"
+          },
+          {
+            "path": "facts.address",
+            "op": "eq",
+            "value": "Lyon, FR"
+          },
+          {
+            "path": "id",
+            "op": "eq",
+            "value": "citybikes:network:velov"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unseen-transport-07",
+    "domain": "transport",
+    "question": "Which bike-share network serves Madrid, Spain, and what is its CityBikes network ID?",
+    "expect": [
+      {
+        "host": "api.citybik.es",
+        "checks": [
+          {
+            "path": "id",
+            "op": "eq",
+            "value": "citybikes:network:bicimad"
+          },
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "BiciMAD"
+          },
+          {
+            "path": "facts.address",
+            "op": "eq",
+            "value": "Madrid, ES"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unseen-transport-08",
+    "domain": "transport",
+    "question": "What is the name of Mexico City's public bike-sharing system?",
+    "expect": [
+      {
+        "host": "api.citybik.es",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "EcoBici"
+          },
+          {
+            "path": "id",
+            "op": "eq",
+            "value": "citybikes:network:ecobici"
+          },
+          {
+            "path": "facts.address",
+            "op": "contains",
+            "value": "MX"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unseen-transport-09",
+    "domain": "transport",
+    "question": "Which bike-share system operates in Chicago, and around which coordinates is its network centred?",
+    "expect": [
+      {
+        "host": "api.citybik.es",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Divvy"
+          },
+          {
+            "path": "facts.address",
+            "op": "eq",
+            "value": "Chicago, IL, US"
+          },
+          {
+            "path": "facts.latitude",
+            "op": "near",
+            "value": 41.8781,
+            "tolerance": 0.1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unseen-transport-10",
+    "domain": "transport",
+    "question": "What is Toronto's bike-share network called in the CityBikes directory, and under which network ID?",
+    "expect": [
+      {
+        "host": "api.citybik.es",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Bike Share Toronto"
+          },
+          {
+            "path": "id",
+            "op": "eq",
+            "value": "citybikes:network:bixi-toronto"
+          },
+          {
+            "path": "facts.address",
+            "op": "eq",
+            "value": "Toronto, ON, CA"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unseen-scholarship-01",
+    "question": "Which journal published Cooley and Tukey's 1965 paper on the machine calculation of complex Fourier series, and what is that paper's DOI?",
+    "domain": "scholarship",
+    "expect": [
+      {
+        "host": "api.crossref.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "complex Fourier series",
+            "tolerance": null
+          },
+          {
+            "path": "facts.venue",
+            "op": "eq",
+            "value": "Mathematics of Computation",
+            "tolerance": null
+          },
+          {
+            "path": "identifiers.doi",
+            "op": "eq",
+            "value": "10.1090/s0025-5718-1965-0178586-1",
+            "tolerance": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unseen-scholarship-02",
+    "question": "For the paper with DOI 10.1086/300499, what is its title, which journal published it, and in what year?",
+    "domain": "scholarship",
+    "expect": [
+      {
+        "host": "api.crossref.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "Accelerating Universe",
+            "tolerance": null
+          },
+          {
+            "path": "facts.venue",
+            "op": "eq",
+            "value": "The Astronomical Journal",
+            "tolerance": null
+          },
+          {
+            "path": "facts.published_at",
+            "op": "contains",
+            "value": "1998",
+            "tolerance": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unseen-scholarship-03",
+    "question": "Who wrote 'The Market for Lemons: Quality Uncertainty and the Market Mechanism', and which journal first published it in 1970?",
+    "domain": "scholarship",
+    "expect": [
+      {
+        "host": "api.crossref.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "Quality Uncertainty and the Market Mechanism",
+            "tolerance": null
+          },
+          {
+            "path": "facts.authors",
+            "op": "eq",
+            "value": [
+              "George A. Akerlof"
+            ],
+            "tolerance": null
+          },
+          {
+            "path": "facts.venue",
+            "op": "eq",
+            "value": "The Quarterly Journal of Economics",
+            "tolerance": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unseen-scholarship-04",
+    "question": "What is the DOI of Hodgkin and Huxley's 1952 article 'A quantitative description of membrane current and its application to conduction and excitation in nerve', and where was it published?",
+    "domain": "scholarship",
+    "expect": [
+      {
+        "host": "api.crossref.org",
+        "checks": [
+          {
+            "path": "identifiers.doi",
+            "op": "eq",
+            "value": "10.1113/jphysiol.1952.sp004764",
+            "tolerance": null
+          },
+          {
+            "path": "facts.venue",
+            "op": "eq",
+            "value": "The Journal of Physiology",
+            "tolerance": null
+          },
+          {
+            "path": "facts.published_at",
+            "op": "contains",
+            "value": "1952",
+            "tolerance": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unseen-scholarship-05",
+    "question": "In which periodical did David Huffman publish his 1952 paper on constructing minimum-redundancy codes, and what is its DOI?",
+    "domain": "scholarship",
+    "expect": [
+      {
+        "host": "api.crossref.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "Minimum-Redundancy Codes",
+            "tolerance": null
+          },
+          {
+            "path": "facts.venue",
+            "op": "eq",
+            "value": "Proceedings of the IRE",
+            "tolerance": null
+          },
+          {
+            "path": "identifiers.doi",
+            "op": "eq",
+            "value": "10.1109/jrproc.1952.273898",
+            "tolerance": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unseen-scholarship-06",
+    "question": "Look up DOI 10.1115/1.3662552 and tell me the paper's exact title, its author and the journal.",
+    "domain": "scholarship",
+    "expect": [
+      {
+        "host": "api.crossref.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "A New Approach to Linear Filtering and Prediction Problems",
+            "tolerance": null
+          },
+          {
+            "path": "facts.authors",
+            "op": "eq",
+            "value": [
+              "R. E. Kalman"
+            ],
+            "tolerance": null
+          },
+          {
+            "path": "facts.venue",
+            "op": "eq",
+            "value": "Journal of Basic Engineering",
+            "tolerance": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unseen-scholarship-07",
+    "question": "What DOI does Bardeen, Cooper and Schrieffer's December 1957 Physical Review paper called 'Theory of Superconductivity' have?",
+    "domain": "scholarship",
+    "expect": [
+      {
+        "host": "api.crossref.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Theory of Superconductivity",
+            "tolerance": null
+          },
+          {
+            "path": "identifiers.doi",
+            "op": "eq",
+            "value": "10.1103/physrev.108.1175",
+            "tolerance": null
+          },
+          {
+            "path": "facts.published_at",
+            "op": "contains",
+            "value": "1957-12",
+            "tolerance": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unseen-scholarship-08",
+    "question": "Which arXiv paper by Kingma and Welling presents a stochastic variational inference algorithm for models with continuous latent variables and intractable posteriors, and when was it first posted?",
+    "domain": "scholarship",
+    "expect": [
+      {
+        "host": "export.arxiv.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Auto-Encoding Variational Bayes",
+            "tolerance": null
+          },
+          {
+            "path": "facts.authors",
+            "op": "eq",
+            "value": [
+              "Diederik P Kingma",
+              "Max Welling"
+            ],
+            "tolerance": null
+          },
+          {
+            "path": "facts.published_at",
+            "op": "contains",
+            "value": "2013-12",
+            "tolerance": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unseen-scholarship-09",
+    "question": "Find the arXiv paper 'Proximal Policy Optimization Algorithms': who are its authors and what is its subject category?",
+    "domain": "scholarship",
+    "expect": [
+      {
+        "host": "export.arxiv.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Proximal Policy Optimization Algorithms",
+            "tolerance": null
+          },
+          {
+            "path": "facts.authors",
+            "op": "eq",
+            "value": [
+              "John Schulman",
+              "Filip Wolski",
+              "Prafulla Dhariwal",
+              "Alec Radford",
+              "Oleg Klimov"
+            ],
+            "tolerance": null
+          },
+          {
+            "path": "facts.labels",
+            "op": "eq",
+            "value": [
+              "cs.LG"
+            ],
+            "tolerance": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unseen-scholarship-10",
+    "question": "Who created the Dryad dataset that accompanies the paper on gene flow between Juncus ensifolius and Juncus saximontanus, and what is its DOI?",
+    "domain": "scholarship",
+    "expect": [
+      {
+        "host": "api.datacite.org",
+        "checks": [
+          {
+            "path": "identifiers.doi",
+            "op": "eq",
+            "value": "10.5061/dryad.vx0k6dk5m",
+            "tolerance": null
+          },
+          {
+            "path": "facts.authors",
+            "op": "eq",
+            "value": [
+              "Kenny, Reed",
+              "Potter, Daniel"
+            ],
+            "tolerance": null
+          },
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "species complex",
+            "tolerance": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unseen-culture-01",
+    "question": "What medium is Georgia O'Keeffe's painting Sky above Clouds IV in the Art Institute of Chicago, and what year is it dated?",
+    "domain": "culture",
+    "expect": [
+      {
+        "host": "api.artic.edu",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Sky above Clouds IV",
+            "tolerance": null
+          },
+          {
+            "path": "facts.medium",
+            "op": "eq",
+            "value": "Oil on canvas",
+            "tolerance": null
+          },
+          {
+            "path": "facts.published_at",
+            "op": "contains",
+            "value": "1965",
+            "tolerance": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unseen-culture-02",
+    "question": "Which department of the Art Institute of Chicago holds Marc Chagall's painting White Crucifixion, and in what year was it painted?",
+    "domain": "culture",
+    "expect": [
+      {
+        "host": "api.artic.edu",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "White Crucifixion",
+            "tolerance": null
+          },
+          {
+            "path": "facts.department",
+            "op": "eq",
+            "value": "Modern Art",
+            "tolerance": null
+          },
+          {
+            "path": "facts.published_at",
+            "op": "contains",
+            "value": "1938",
+            "tolerance": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unseen-culture-03",
+    "question": "At the Art Institute of Chicago, which bronze sculpture shows Shiva as Lord of the Dance, and which Indian state is it from?",
+    "domain": "culture",
+    "expect": [
+      {
+        "host": "api.artic.edu",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Shiva as Lord of the Dance (Nataraja)",
+            "tolerance": null
+          },
+          {
+            "path": "facts.medium",
+            "op": "eq",
+            "value": "Bronze",
+            "tolerance": null
+          },
+          {
+            "path": "facts.place_of_origin",
+            "op": "eq",
+            "value": "Tamil Nadu",
+            "tolerance": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unseen-culture-04",
+    "question": "What is the full title and medium of Ivan Albright's painting at the Art Institute of Chicago that begins 'That Which I Should Have Done'?",
+    "domain": "culture",
+    "expect": [
+      {
+        "host": "api.artic.edu",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "That Which I Should Have Done I Did Not Do (The Door)",
+            "tolerance": null
+          },
+          {
+            "path": "facts.medium",
+            "op": "eq",
+            "value": "Oil on canvas",
+            "tolerance": null
+          },
+          {
+            "path": "facts.authors",
+            "op": "eq",
+            "value": [
+              "Ivan Albright (American, 1897–1983)"
+            ],
+            "tolerance": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unseen-culture-05",
+    "question": "What accession number does Picasso's painting La Vie have at the Cleveland Museum of Art, and what is it made with?",
+    "domain": "culture",
+    "expect": [
+      {
+        "host": "openaccess-api.clevelandart.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "La Vie",
+            "tolerance": null
+          },
+          {
+            "path": "identifiers.cleveland_accession",
+            "op": "eq",
+            "value": "1945.24",
+            "tolerance": null
+          },
+          {
+            "path": "facts.technique",
+            "op": "eq",
+            "value": "oil on canvas",
+            "tolerance": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unseen-culture-06",
+    "question": "Which Turner painting at the Cleveland Museum of Art shows the October 1834 burning of Parliament, and what is its accession number?",
+    "domain": "culture",
+    "expect": [
+      {
+        "host": "openaccess-api.clevelandart.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "Burning of the Houses of Lords and Commons",
+            "tolerance": null
+          },
+          {
+            "path": "identifiers.cleveland_accession",
+            "op": "eq",
+            "value": "1942.647",
+            "tolerance": null
+          },
+          {
+            "path": "facts.technique",
+            "op": "eq",
+            "value": "oil on canvas",
+            "tolerance": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unseen-culture-07",
+    "question": "Who made the Cleveland Museum of Art's photograph titled Rodin - The Thinker, and which photographic process was used?",
+    "domain": "culture",
+    "expect": [
+      {
+        "host": "openaccess-api.clevelandart.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Rodin - The Thinker",
+            "tolerance": null
+          },
+          {
+            "path": "facts.authors",
+            "op": "eq",
+            "value": [
+              "Edward Steichen (American, 1879–1973)"
+            ],
+            "tolerance": null
+          },
+          {
+            "path": "facts.technique",
+            "op": "eq",
+            "value": "Gelatin silver print",
+            "tolerance": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unseen-culture-08",
+    "question": "In what year was Juan Rulfo's novel Pedro Páramo first published?",
+    "domain": "culture",
+    "expect": [
+      {
+        "host": "openlibrary.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Pedro Páramo",
+            "tolerance": null
+          },
+          {
+            "path": "facts.authors",
+            "op": "eq",
+            "value": [
+              "Juan Rulfo"
+            ],
+            "tolerance": null
+          },
+          {
+            "path": "facts.published_at",
+            "op": "contains",
+            "value": "1955",
+            "tolerance": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unseen-culture-09",
+    "question": "Who wrote the novel Midnight's Children, and what year did it first come out?",
+    "domain": "culture",
+    "expect": [
+      {
+        "host": "openlibrary.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Midnight's Children",
+            "tolerance": null
+          },
+          {
+            "path": "facts.authors",
+            "op": "eq",
+            "value": [
+              "Salman Rushdie"
+            ],
+            "tolerance": null
+          },
+          {
+            "path": "facts.published_at",
+            "op": "contains",
+            "value": "1981",
+            "tolerance": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unseen-culture-10",
+    "question": "What is the original Spanish title of Isabel Allende's novel The House of the Spirits, and when did it first appear?",
+    "domain": "culture",
+    "expect": [
+      {
+        "host": "openlibrary.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "La casa de los espíritus",
+            "tolerance": null
+          },
+          {
+            "path": "facts.authors",
+            "op": "eq",
+            "value": [
+              "Isabel Allende"
+            ],
+            "tolerance": null
+          },
+          {
+            "path": "facts.published_at",
+            "op": "contains",
+            "value": "1982",
+            "tolerance": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unseen-packages-01",
+    "domain": "packages",
+    "question": "What license does the Python package tenacity declare on PyPI, and what is its summary line?",
+    "expect": [
+      {
+        "host": "pypi.org",
+        "checks": [
+          {
+            "path": "id",
+            "op": "eq",
+            "value": "tenacity"
+          },
+          {
+            "path": "facts.summary",
+            "op": "eq",
+            "value": "Retry code until it succeeds"
+          },
+          {
+            "path": "facts.license_expression",
+            "op": "eq",
+            "value": "Apache-2.0"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unseen-packages-02",
+    "domain": "packages",
+    "question": "On PyPI, what is the published summary of the tabulate project and under which license expression is it released?",
+    "expect": [
+      {
+        "host": "pypi.org",
+        "checks": [
+          {
+            "path": "id",
+            "op": "eq",
+            "value": "tabulate"
+          },
+          {
+            "path": "facts.summary",
+            "op": "eq",
+            "value": "Pretty-print tabular data"
+          },
+          {
+            "path": "facts.license_expression",
+            "op": "eq",
+            "value": "MIT"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unseen-packages-03",
+    "domain": "packages",
+    "question": "Which license does the npm package dayjs use, and what does its registry description say it is?",
+    "expect": [
+      {
+        "host": "registry.npmjs.org",
+        "checks": [
+          {
+            "path": "id",
+            "op": "eq",
+            "value": "dayjs"
+          },
+          {
+            "path": "facts.license",
+            "op": "eq",
+            "value": "MIT"
+          },
+          {
+            "path": "facts.summary",
+            "op": "contains",
+            "value": "immutable date time library"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unseen-packages-04",
+    "domain": "packages",
+    "question": "I'm evaluating fastify from npm. How is it described there and what license is it under?",
+    "expect": [
+      {
+        "host": "registry.npmjs.org",
+        "checks": [
+          {
+            "path": "id",
+            "op": "eq",
+            "value": "fastify"
+          },
+          {
+            "path": "facts.summary",
+            "op": "eq",
+            "value": "Fast and low overhead web framework, for Node.js"
+          },
+          {
+            "path": "facts.license",
+            "op": "eq",
+            "value": "MIT"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unseen-packages-05",
+    "domain": "packages",
+    "question": "What one-line description does crates.io give for the Rust crate itertools?",
+    "expect": [
+      {
+        "host": "crates.io",
+        "checks": [
+          {
+            "path": "id",
+            "op": "eq",
+            "value": "itertools"
+          },
+          {
+            "path": "facts.summary",
+            "op": "eq",
+            "value": "Extra iterator adaptors, iterator methods, free functions, and macros."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unseen-packages-06",
+    "domain": "packages",
+    "question": "What does the Rust crate indicatif do, according to its crates.io summary?",
+    "expect": [
+      {
+        "host": "crates.io",
+        "checks": [
+          {
+            "path": "id",
+            "op": "eq",
+            "value": "indicatif"
+          },
+          {
+            "path": "facts.summary",
+            "op": "eq",
+            "value": "A progress bar and cli reporting library for Rust"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unseen-packages-07",
+    "domain": "packages",
+    "question": "How does RubyGems describe the gem thor?",
+    "expect": [
+      {
+        "host": "rubygems.org",
+        "checks": [
+          {
+            "path": "id",
+            "op": "eq",
+            "value": "thor"
+          },
+          {
+            "path": "facts.summary",
+            "op": "eq",
+            "value": "Thor is a toolkit for building powerful command-line interfaces."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unseen-packages-08",
+    "domain": "packages",
+    "question": "What is the Packagist description of the PHP package league/csv?",
+    "expect": [
+      {
+        "host": "packagist.org",
+        "checks": [
+          {
+            "path": "id",
+            "op": "eq",
+            "value": "league/csv"
+          },
+          {
+            "path": "facts.summary",
+            "op": "eq",
+            "value": "CSV data manipulation made easy in PHP"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unseen-packages-09",
+    "domain": "packages",
+    "question": "Which resilience strategies does the NuGet package Polly mention in its description?",
+    "expect": [
+      {
+        "host": "azuresearch-usnc.nuget.org",
+        "checks": [
+          {
+            "path": "id",
+            "op": "eq",
+            "value": "Polly"
+          },
+          {
+            "path": "facts.summary",
+            "op": "contains",
+            "value": "Circuit Breaker"
+          },
+          {
+            "path": "facts.summary",
+            "op": "contains",
+            "value": "Bulkhead Isolation"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unseen-packages-10",
+    "domain": "packages",
+    "question": "On NuGet, which CSV standard does the CsvHelper package say its writer follows, and how is its reader described?",
+    "expect": [
+      {
+        "host": "azuresearch-usnc.nuget.org",
+        "checks": [
+          {
+            "path": "id",
+            "op": "eq",
+            "value": "CsvHelper"
+          },
+          {
+            "path": "facts.summary",
+            "op": "contains",
+            "value": "RFC 4180"
+          },
+          {
+            "path": "facts.summary",
+            "op": "contains",
+            "value": "SIMD accelerated"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unseen-media-01",
+    "domain": "media",
+    "question": "Which genre does TVmaze file Parks and Recreation under, and what is its show ID there?",
+    "expect": [
+      {
+        "host": "api.tvmaze.com",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Parks and Recreation"
+          },
+          {
+            "path": "identifiers.tvmaze_id",
+            "op": "eq",
+            "value": "174"
+          },
+          {
+            "path": "facts.labels",
+            "op": "eq",
+            "value": [
+              "Comedy"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unseen-media-02",
+    "domain": "media",
+    "question": "What is the TVmaze ID of the original Gilmore Girls series rather than the later revival, and which genres is it listed with?",
+    "expect": [
+      {
+        "host": "api.tvmaze.com",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Gilmore Girls"
+          },
+          {
+            "path": "identifiers.tvmaze_id",
+            "op": "eq",
+            "value": "525"
+          },
+          {
+            "path": "facts.labels",
+            "op": "eq",
+            "value": [
+              "Drama",
+              "Comedy",
+              "Romance"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unseen-media-03",
+    "domain": "media",
+    "question": "What genres does TVmaze list for the TV series Fargo, and what is its ID?",
+    "expect": [
+      {
+        "host": "api.tvmaze.com",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Fargo"
+          },
+          {
+            "path": "identifiers.tvmaze_id",
+            "op": "eq",
+            "value": "32"
+          },
+          {
+            "path": "facts.labels",
+            "op": "eq",
+            "value": [
+              "Drama",
+              "Comedy",
+              "Crime"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unseen-media-04",
+    "domain": "media",
+    "question": "What is the MusicBrainz artist ID of the Scottish electronic duo Boards of Canada?",
+    "expect": [
+      {
+        "host": "musicbrainz.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Boards of Canada"
+          },
+          {
+            "path": "identifiers.mbid",
+            "op": "eq",
+            "value": "69158f97-4c07-4c4e-baf8-4e4ab1ed666e"
+          },
+          {
+            "path": "facts.summary",
+            "op": "eq",
+            "value": "Scottish electronic duo"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unseen-media-05",
+    "domain": "media",
+    "question": "Find the MusicBrainz artist ID for the band Stereolab.",
+    "expect": [
+      {
+        "host": "musicbrainz.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Stereolab"
+          },
+          {
+            "path": "identifiers.mbid",
+            "op": "eq",
+            "value": "f1df0431-9250-4ec8-95d8-f19ce7cf7fb6"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unseen-media-06",
+    "domain": "media",
+    "question": "Which division is the Minnesota Twins in, and what is their MLB team ID?",
+    "expect": [
+      {
+        "host": "statsapi.mlb.com",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Minnesota Twins"
+          },
+          {
+            "path": "identifiers.mlb_team_id",
+            "op": "eq",
+            "value": "142"
+          },
+          {
+            "path": "facts.labels",
+            "op": "eq",
+            "value": [
+              "American League Central"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unseen-media-07",
+    "domain": "media",
+    "question": "In the 2024 MLB season, which division did the Tampa Bay Rays play in, and what is their MLB team ID?",
+    "expect": [
+      {
+        "host": "statsapi.mlb.com",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Tampa Bay Rays"
+          },
+          {
+            "path": "identifiers.mlb_team_id",
+            "op": "eq",
+            "value": "139"
+          },
+          {
+            "path": "facts.labels",
+            "op": "eq",
+            "value": [
+              "American League East"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unseen-media-08",
+    "domain": "media",
+    "question": "What is the NHL team ID for the Edmonton Oilers?",
+    "expect": [
+      {
+        "host": "api.nhle.com",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Edmonton Oilers"
+          },
+          {
+            "path": "identifiers.nhl_team_id",
+            "op": "eq",
+            "value": "22"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unseen-media-09",
+    "domain": "media",
+    "question": "In the 2018/19 Bundesliga, which stadium hosted SV Werder Bremen against Hertha BSC on matchday 5, and when was kickoff in UTC?",
+    "expect": [
+      {
+        "host": "api.openligadb.de",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "SV Werder Bremen vs Hertha BSC"
+          },
+          {
+            "path": "facts.start_at",
+            "op": "eq",
+            "value": "2018-09-25T16:30:00Z"
+          },
+          {
+            "path": "facts.location",
+            "op": "eq",
+            "value": "Weserstadion"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unseen-media-10",
+    "domain": "media",
+    "question": "On matchday 12 of the 2019/20 2. Bundesliga, when did Jahn Regensburg play VfL Osnabrück (kickoff date and time in UTC)?",
+    "expect": [
+      {
+        "host": "api.openligadb.de",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Jahn Regensburg vs VfL Osnabrück"
+          },
+          {
+            "path": "facts.start_at",
+            "op": "eq",
+            "value": "2019-11-01T17:30:00Z"
+          },
+          {
+            "path": "facts.organizer",
+            "op": "eq",
+            "value": "2. Fußball-Bundesliga 2019/2020"
+          }
+        ]
+      }
+    ]
+  }
+]

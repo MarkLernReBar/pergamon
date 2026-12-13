@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Pergamon workflow playground browser test</title>
+<h1 id="status">Checking the workflow playground…</h1>
+<iframe title="Playground under test" width="390" height="844"></iframe>
+<script type="module">
+  const status = document.getElementById("status");
+  window.workflowErrors = [];
+  const page = document.querySelector("iframe");
+  const docs = new URL("../docs/", location.href);
+  const check = (ok, reason) => {
+    if (!ok) throw new Error(reason);
+  };
+  const frames = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+
+  async function until(test, reason) {
+    for (let waited = 0; waited < 5000; waited += 25) {
+      if (test()) return;
+      await new Promise(resolve => setTimeout(resolve, 25));
+    }
+    throw new Error(reason);
+  }
+
+  // Load the real page. A stub runs first when a test needs the data requests to fail.
+  async function open(hash = "", stub = "") {
+    const html = await (await fetch(new URL("workflows.html", docs))).text();
+    const loaded = new Promise(resolve => page.addEventListener("load", resolve, {once: true}));
+    const base = `<base href="${docs.href}"><script>
+      addEventListener("error", e => parent.workflowErrors.push(e.message));
+      addEventListener("unhandledrejection", e => parent.workflowErrors.push(String(e.reason)));
+      ${stub}<\/script>`;
+    page.srcdoc = html.replace("<head>", "<head>" + base);
+    await loaded;
+    const win = page.contentWindow;
+    const doc = page.contentDocument;
+    if (hash) win.location.hash = hash;
+    const byId = id => doc.getElementById(id);
+    return {win, doc, byId};
+  }
+
+  async function ready(view) {
+    await until(() => !view.byId("playground").hidden || !view.byId("failed").hidden, "Page never settled");
+    await view.doc.fonts.ready;
+    await frames();
+  }
+
+  // Undo POSIX single quoting so the test sees what a shell would pass along.
+  function unquote(text) {
+    let out = "", i = 0;
+    while (i < text.length) {
+      if (text[i] === "'") {
+        const end = text.indexOf("'", i + 1);
+        check(end > 0, "Unterminated quote");
+        out += text.slice(i + 1, end);
+        i = end + 1;
+      } else if (text[i] === "\\" && text[i + 1] === "'") {
+        out += "'";
+        i += 2;
+      } else {
+        check(/\s/.test(text[i]) === false || out === "", "Loose text outside quotes: " + text.slice(i, i + 20));
+        out += text[i];
+        i += 1;
+      }
+    }
+    return out;
+  }
+
+  const strip = value => Array.isArray(value) ? value.map(strip)
+    : value && typeof value === "object" ? Object.fromEntries(Object.entries(value)
+      .filter(([k, v]) => v !== null && k !== "previous").map(([k, v]) => [k, strip(v)])) : value;
+
+  // Unset and default-valued optional fields stay out of the command.
+  function expected(info) {
+    const schema = info.input_schema;
+    return Object.fromEntries(Object.entries(strip(info.example.inputs)).filter(([key, value]) => {
+      const spec = schema.properties[key];
+      return (schema.required || []).includes(key) || !(spec && "default" in spec &&
+        JSON.stringify(spec.default) === JSON.stringify(value));
+    }));
+  }
+
+  function cli(view) {
+    const text = view.byId("sample").textContent;
+    const match = text.match(/^pergamon workflow ([a-z0-9-]+) --inputs ((?:'[^']*'|\\')+) --limit (\d+)((?: --[a-z]+)*)$/);
+    check(match, "Command is not in the documented form: " + text);
+    return {id: match[1], inputs: JSON.parse(unquote(match[2])), limit: Number(match[3]),
+      flags: match[4].trim().split(/\s+/).filter(Boolean), text};
+  }
+
+  const click = (view, node) => node.dispatchEvent(new view.win.MouseEvent("click", {bubbles: true, cancelable: true}));
+  function type(view, node, value) {
+    node.value = value;
+    node.dispatchEvent(new view.win.Event("input", {bubbles: true}));
+  }
+  function format(view, index) {
+    click(view, view.byId("modes").children[index]);
+  }
+
+  async function verify() {
+    const catalog = await (await fetch(new URL("assets/workflows.json", docs))).json();
+    check(catalog.length === 8, "Expected eight workflows");
+    let saved = null;
+    const savedResponse = await fetch(new URL("assets/workflow-results.json", docs));
+    if (savedResponse.ok) saved = await savedResponse.json();
+
+    // A direct link opens its workflow, in preview by default, with no request to anywhere else.
+    const first = await open("#" + catalog[2].id);
+    await ready(first);
+    let {win, doc, byId} = first;
+    check(!byId("playground").hidden && byId("failed").hidden, "Playground did not open");
+    const links = [...byId("picker").querySelectorAll("a")];
+    check(links.map(a => a.dataset.id).join() === catalog.map(w => w.id).join(), "Picker lost a workflow");
+    check(links[2].getAttribute("aria-current") === "page" && links.filter(a => a.hasAttribute("aria-current")).length === 1,
+      "Anchor did not select its workflow");
+    check(byId("wf-title").textContent === catalog[2].title, "Title does not follow the anchor");
+    const mobile = byId("workflow-select");
+    check(mobile.value === catalog[2].id && mobile.options.length === catalog.length, "Mobile selection drift");
+    mobile.value = catalog[0].id;
+    mobile.dispatchEvent(new win.Event("change", {bubbles: true}));
+    await until(() => byId("wf-title").textContent === catalog[0].title, "Mobile picker did not change recipe");
+    win.location.hash = catalog[2].id;
+    await until(() => mobile.value === catalog[2].id, "Hash did not restore mobile selection");
+    const external = win.performance.getEntriesByType("resource")
+      .filter(entry => !entry.name.startsWith(docs.origin));
+    check(external.length === 0, "The page requested another origin: " + external.map(e => e.name));
+    check(doc.body.scrollWidth <= win.innerWidth, "Mobile page overflows");
+
+    // The copyable command mirrors the published example exactly.
+    const example = catalog[2].example;
+    let command = cli(first);
+    check(command.id === catalog[2].id && JSON.stringify(command.inputs) === JSON.stringify(expected(catalog[2])),
+      "CLI inputs drifted from the example");
+    check(command.limit === example.limit && command.flags.join() === "--preview", "Preview is not the default");
+    check(byId("modes").querySelector('[aria-pressed="true"]').textContent === "CLI", "CLI should open first");
+
+    // Run mode drops --preview. Fresh only applies to runs.
+    const runRadio = doc.querySelector('input[name="mode"][value="run"]');
+    check(byId("wf-fresh").disabled, "Fresh should be unavailable in preview");
+    runRadio.checked = true;
+    runRadio.dispatchEvent(new win.Event("change", {bubbles: true}));
+    check(!byId("wf-fresh").disabled && cli(first).flags.length === 0, "Run mode still previews");
+    byId("wf-fresh").checked = true;
+    byId("wf-fresh").dispatchEvent(new win.Event("change", {bubbles: true}));
+    check(cli(first).flags.join() === "--fresh", "Fresh flag missing");
+    type(first, byId("wf-limit"), "12");
+    check(cli(first).limit === 12, "Limit not applied");
+
+    // HTTP and MCP carry the same request as the CLI.
+    format(first, 1);
+    const http = byId("sample").textContent;
+    check(http.startsWith("curl -sS http://127.0.0.1:8000/v1/workflows/run \\\n  -H 'content-type: application/json' \\\n  -d '"),
+      "HTTP is not a curl POST to the local server");
+    const body = JSON.parse(unquote(http.slice(http.indexOf("-d ") + 3)));
+    check(Object.keys(body).join() === "workflow,inputs,limit,preview,fresh" && body.workflow === catalog[2].id &&
+      body.limit === 12 && body.preview === false && body.fresh === true &&
+      JSON.stringify(body.inputs) === JSON.stringify(command.inputs), "HTTP body drift");
+    format(first, 2);
+    const mcp = JSON.parse(byId("sample").textContent);
+    check(Object.keys(mcp).join() === "topic,query,inputs,limit,preview,fresh" && mcp.topic === "workflow" &&
+      mcp.query === catalog[2].id && mcp.limit === 12 && mcp.preview === false && mcp.fresh === true &&
+      JSON.stringify(mcp.inputs) === JSON.stringify(body.inputs), "MCP arguments drift");
+    format(first, 0);
+
+    // A hostile value must stay one quoted word in a shell, and never reach the URL.
+    const textKey = Object.keys(catalog[2].input_schema.properties).find(key => {
+      const node = byId("in-" + key);
+      return node && node.tagName === "INPUT" && node.type === "text";
+    });
+    const nasty = "it's $(touch x); `id` \"q\" \\ done";
+    const before = win.location.href;
+    type(first, byId("in-" + textKey), nasty);
+    const hostile = byId("sample").textContent;
+    if (!byId("problems").hidden) {
+      check(hostile === "", "A rejected value still produced a request");
+    } else {
+      check(hostile.includes("'\\''") && cli(first).inputs[textKey] === nasty, "Quote handling lost the value");
+    }
+    check(win.location.href === before, "Typing changed the page URL");
+    doc.getElementById("wf-reset").click();
+
+    // Every recipe builds a valid request, can be copied, and fits a phone.
+    for (const info of catalog) {
+      const view = await open("#" + info.id);
+      await ready(view);
+      check(view.byId("wf-title").textContent === info.title, "Wrong workflow for #" + info.id);
+      check(!view.byId("sample").hidden && view.byId("problems").hidden && !view.byId("wf-copy").disabled,
+        info.id + " example is not a valid request");
+      check(cli(view).id === info.id, "CLI names the wrong workflow for " + info.id);
+      for (const control of view.doc.querySelectorAll("#panel input:not([type=radio]), #panel select, #panel textarea")) {
+        const named = control.labels && control.labels.length && control.labels[0].textContent.trim();
+        check(named, "Unlabelled control in " + info.id + ": " + control.id);
+      }
+      for (const width of [320, 390, 900]) {
+        page.width = width;
+        await frames();
+        check(view.doc.body.scrollWidth <= view.win.innerWidth, info.id + " overflows at " + width);
+      }
+      page.width = 390;
+      view.byId("wf-copy").click();
+      await until(() => /Copied|Selected/.test(view.byId("wf-copy").textContent), "Copy gave no feedback");
+      const limits = view.byId("wf-limits").children.length;
+      check(limits === info.limitations.length, "Limitations missing for " + info.id);
+    }
+
+    // Friendly validation: a bad value explains itself and withholds the request.
+    const company = await open("#company");
+    await ready(company);
+    const companyExample = catalog.find((item) => item.id === "company").example.inputs;
+    const initialSubject = companyExample.lei ? "lei" : "legal_name";
+    type(company, company.byId("in-" + initialSubject), "");
+    check(!company.byId("problems").hidden && company.byId("sample").textContent === "" &&
+      company.byId("wf-copy").disabled, "A rule violation still offered a request");
+    check(/LEI|legal name/.test(company.byId("problem-list").textContent), "Rule gave no reason");
+    type(company, company.byId("in-lei"), "not-an-lei");
+    check(!company.byId("error-lei").hidden && company.byId("in-lei").hasAttribute("aria-invalid") &&
+      company.byId("in-lei").getAttribute("aria-describedby").includes("error-lei"), "Field error missing");
+    type(company, company.byId("wf-limit"), "0");
+    check(!company.byId("wf-limit-error").hidden, "Bad limit not reported");
+    click(company, company.byId("wf-reset"));
+    check(company.byId("problems").hidden && company.byId("in-" + initialSubject).value === companyExample[initialSubject],
+      "Reset did not restore the example");
+
+    // Calls for the monitor workflow are edited as JSON.
+    const monitor = await open("#monitor");
+    await ready(monitor);
+    const calls = monitor.byId("in-calls");
+    check(calls.tagName === "TEXTAREA", "Monitor calls should be a JSON editor");
+    type(monitor, calls, "[{");
+    check(!monitor.byId("error-calls").hidden && monitor.byId("sample").textContent === "", "Broken JSON gave a request");
+    type(monitor, calls, JSON.stringify([{provider: "crossref"}]));
+    check(monitor.byId("error-calls").textContent.includes("capability"), "Missing call field not named");
+    type(monitor, calls, JSON.stringify([{provider: "crossref", capability: "works.get", options: {doi: "10.1/x"}}]));
+    check(monitor.byId("problems").hidden && cli(monitor).inputs.calls[0].options.doi === "10.1/x", "Valid calls rejected");
+
+    // Saved examples are labelled as saved, and stay put when inputs change.
+    for (const info of catalog) {
+      const view = await open("#" + info.id);
+      await ready(view);
+      await until(() => view.byId("saved-badge").hidden === false || view.byId("saved-empty").hidden === false &&
+        !view.byId("saved-empty").textContent.startsWith("Loading"), "Saved section never settled");
+      const entry = saved && saved[info.id];
+      if (entry) {
+        check(/Saved example/.test(view.byId("saved-badge").textContent) &&
+          /not a live result/.test(view.byId("saved-badge").textContent), "Saved output not marked for " + info.id);
+        check(view.byId("saved-rows").children.length === Math.min(entry.rows.length, 8), "Saved rows wrong for " + info.id);
+        if (entry.rows.length) {
+          const row = view.byId("saved-rows").firstElementChild;
+          check(row.querySelector("dt") && row.querySelector(".wf-cite"), "Saved row lacks field or citation");
+          for (const link of row.querySelectorAll("a")) check(link.protocol === "https:", "Unsafe saved link");
+        } else {
+          check(!view.byId("saved-empty").hidden, "Empty saved run showed nothing");
+        }
+        check(view.byId("saved-edited").hidden, "Unedited example flagged as edited");
+        const editable = [...view.doc.querySelectorAll("#wf-fields input[type=text], #wf-fields input[type=date]")][0];
+        if (editable) {
+          type(view, editable, editable.value + "x");
+          check(!view.byId("saved-edited").hidden, "Edited inputs not flagged against saved output");
+          click(view, view.byId("saved-reset"));
+          check(view.byId("saved-edited").hidden, "Reset did not clear the edited notice");
+        }
+      } else {
+        check(!view.byId("saved-empty").hidden && view.byId("saved-rows").children.length === 0,
+          "Missing saved output gave no friendly message for " + info.id);
+      }
+    }
+
+    // Failure states explain themselves and offer a way forward.
+    const down = await open("", 'window.fetch=()=>Promise.reject(new Error("offline"))');
+    await ready(down);
+    check(!down.byId("failed").hidden && down.byId("playground").hidden &&
+      down.byId("failed-text").textContent.includes("could not be loaded") && !down.byId("retry").hidden, "No friendly load failure");
+    const broken = await open("", 'window.fetch=()=>Promise.resolve(new Response("{\\"nope\\":1}"))');
+    await ready(broken);
+    check(!broken.byId("failed").hidden && broken.byId("failed-text").textContent.includes("cannot read"), "Bad catalog not explained");
+    const unsafe = await open("", 'const real=window.fetch.bind(window);window.fetch=(u,...a)=>String(u).includes("workflow-results")?' +
+      'Promise.resolve(new Response("{}",{status:500})):real(u,...a)');
+    await ready(unsafe);
+    await until(() => !unsafe.byId("saved-empty").hidden && !unsafe.byId("saved-empty").textContent.startsWith("Loading"), "No saved failure notice");
+    check(unsafe.byId("saved-empty").textContent.includes("could not be loaded") && !unsafe.byId("playground").hidden &&
+      !unsafe.byId("sample").hidden, "A saved-output failure should not stop the request builder");
+    const bare = await open("#nonsense");
+    await ready(bare);
+    check(bare.byId("picker").querySelector("a").getAttribute("aria-current") === "page", "Unknown anchor did not fall back");
+
+    check(!window.workflowErrors.length, window.workflowErrors.join(" / "));
+    status.textContent = "PASS · Anchors, preview and run, CLI, HTTP and MCP requests, quoting, validation, monitor JSON, saved examples, failure states and mobile layout";
+  }
+
+  try {
+    await Promise.race([
+      verify(),
+      new Promise((_, reject) => setTimeout(() => reject(new Error("Page did not finish")), 60000))
+    ]);
+  } catch (error) {
+    status.textContent = "FAIL · " + error.message;
+    throw error;
+  }
+</script>
+</html>

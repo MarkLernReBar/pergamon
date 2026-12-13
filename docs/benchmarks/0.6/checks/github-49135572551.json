@@ -1,0 +1,223 @@
+{
+  "version": "0.5.0",
+  "checked_at": "2026-12-13T16:41:02.192009Z",
+  "checks": [
+    {
+      "provider": "itunes",
+      "capability": "apps.search",
+      "options": {
+        "query": "Duolingo",
+        "country": "gb",
+        "limit": 3
+      },
+      "passed": true,
+      "records": 3,
+      "hosts": [
+        "itunes.apple.com"
+      ],
+      "fetched_at": "2026-12-13T16:40:58.496856Z",
+      "kind": "entity",
+      "body_sha256": "49a76b64536a39fce8e573a88039c1ea63ac1cad6c9827ed0392cd0fd017009e",
+      "elapsed_ms": 267,
+      "cached_ms": 43
+    },
+    {
+      "provider": "itunes",
+      "capability": "apps.get",
+      "options": {
+        "app_id": 570060128,
+        "country": "us"
+      },
+      "passed": true,
+      "records": 1,
+      "hosts": [
+        "itunes.apple.com"
+      ],
+      "fetched_at": "2026-12-13T16:40:58.605108Z",
+      "kind": "entity",
+      "body_sha256": "27590f49ff5afb38f85f7c4b8430f80d04b270ae8e192cd522edbcc53b3883c7",
+      "elapsed_ms": 103,
+      "cached_ms": 44
+    },
+    {
+      "provider": "itunes",
+      "capability": "podcasts.episodes",
+      "options": {
+        "podcast_id": 1200361736,
+        "country": "us",
+        "limit": 3
+      },
+      "passed": true,
+      "records": 3,
+      "hosts": [
+        "itunes.apple.com"
+      ],
+      "fetched_at": "2026-12-13T16:40:58.780384Z",
+      "kind": "entity",
+      "body_sha256": "971e186e2a6a42c90f403b838ce1105f4ede48f225dd1cc4b58f0d00fd56ecea",
+      "elapsed_ms": 131,
+      "cached_ms": 43
+    },
+    {
+      "provider": "version-docs",
+      "capability": "python.resolve",
+      "options": {
+        "version": "3.12",
+        "module": "json"
+      },
+      "passed": true,
+      "records": 1,
+      "hosts": [
+        "docs.python.org"
+      ],
+      "fetched_at": "2026-12-13T16:40:58.955626Z",
+      "kind": "document",
+      "body_sha256": "99d16b169cd8687afaf3c35ed3305a0902028f1b5bb010b7c7542888a50371a9",
+      "elapsed_ms": 132,
+      "cached_ms": 43
+    },
+    {
+      "provider": "version-docs",
+      "capability": "readthedocs.versions",
+      "options": {
+        "project": "requests",
+        "limit": 3
+      },
+      "passed": true,
+      "records": 2,
+      "hosts": [
+        "readthedocs.org"
+      ],
+      "fetched_at": "2026-12-13T16:40:59.436558Z",
+      "kind": "document",
+      "body_sha256": "ba7dd522e30b27a3747b2217fc93ce1601bd3ea0a0ca509e4309bec54ea38f52",
+      "elapsed_ms": 438,
+      "cached_ms": 44
+    },
+    {
+      "provider": "version-docs",
+      "capability": "readthedocs.resolve",
+      "options": {
+        "project": "requests",
+        "version": "2.9.1"
+      },
+      "passed": true,
+      "records": 1,
+      "hosts": [
+        "readthedocs.org",
+        "requests.readthedocs.io"
+      ],
+      "fetched_at": "2026-12-13T16:41:00.030779Z",
+      "kind": "document",
+      "body_sha256": "01130e2e6a0c2e7201d42bc193ca66097502a9902b1777310e21495a56709a95",
+      "elapsed_ms": 550,
+      "cached_ms": 43
+    },
+    {
+      "provider": "steam-reviews",
+      "capability": "reviews.app",
+      "options": {
+        "app_id": 620,
+        "limit": 3
+      },
+      "passed": true,
+      "records": 4,
+      "hosts": [
+        "api.steampowered.com"
+      ],
+      "fetched_at": "2026-12-13T16:41:00.431688Z",
+      "kind": "observation",
+      "body_sha256": "0ee44ef078c8eb58f914def0e9c804d8c3bd8e58af94b29a7f9a61577fb45910",
+      "elapsed_ms": 358,
+      "cached_ms": 43
+    },
+    {
+      "provider": "bluesky",
+      "capability": "profiles.get",
+      "options": {
+        "actor": "did:plc:d4c7w7xvtklwi2mq22xbgny5"
+      },
+      "passed": true,
+      "records": 1,
+      "hosts": [
+        "public.api.bsky.app"
+      ],
+      "fetched_at": "2026-12-13T16:41:00.653830Z",
+      "kind": "person",
+      "body_sha256": "83ab310e3d0eb8c09b604a78c74b063690966e849c89727cf78170428b23dc3a",
+      "elapsed_ms": 179,
+      "cached_ms": 43
+    },
+    {
+      "provider": "bluesky",
+      "capability": "profiles.search",
+      "options": {
+        "query": "indie game developer",
+        "limit": 5
+      },
+      "passed": true,
+      "records": 5,
+      "hosts": [
+        "public.api.bsky.app"
+      ],
+      "fetched_at": "2026-12-13T16:41:00.927698Z",
+      "kind": "person",
+      "body_sha256": "d9c8dac56ef8a6a9e562b9e1046fdb096bd0155dae5ad6f6fd744f4e50ec79a4",
+      "elapsed_ms": 232,
+      "cached_ms": 43
+    },
+    {
+      "provider": "crossref",
+      "capability": "journals.works",
+      "options": {
+        "issn": "0140-6736",
+        "limit": 2
+      },
+      "passed": true,
+      "records": 2,
+      "hosts": [
+        "api.crossref.org"
+      ],
+      "fetched_at": "2026-12-13T16:41:01.384526Z",
+      "kind": "publication",
+      "body_sha256": "cab1b5ed68611dc833532b825ce93f011cce42a684b7e8d35e039667c7e186b6",
+      "elapsed_ms": 414,
+      "cached_ms": 43
+    },
+    {
+      "provider": "crossref",
+      "capability": "works.updates",
+      "options": {
+        "doi": "10.1016/S0140-6736(97)11096-0"
+      },
+      "passed": true,
+      "records": 2,
+      "hosts": [
+        "api.crossref.org"
+      ],
+      "fetched_at": "2026-12-13T16:41:01.818396Z",
+      "kind": "publication",
+      "body_sha256": "b52e9d472d96e3cf718cfe94d4312e8948ce0ee8584f80eb5c1f9e9b70f80b7c",
+      "elapsed_ms": 390,
+      "cached_ms": 43
+    },
+    {
+      "provider": "crossref",
+      "capability": "works.references",
+      "options": {
+        "doi": "10.1038/nature12373",
+        "limit": 3
+      },
+      "passed": true,
+      "records": 3,
+      "hosts": [
+        "api.crossref.org"
+      ],
+      "fetched_at": "2026-12-13T16:41:01.994164Z",
+      "kind": "publication",
+      "body_sha256": "5811665ed15814bfcb05af431739f8a885426361fce8fa1d04dd0aa29032b436",
+      "elapsed_ms": 133,
+      "cached_ms": 43
+    }
+  ]
+}

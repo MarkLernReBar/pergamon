@@ -1,5 +1,7 @@
 # Research with Pergamon
 
+If you already know the job and its inputs, [choose a named workflow](workflows.md). Preview it, keep the report and compare the rows on a later run. For example, use `pergamon workflows company` to inspect the supported company identifiers.
+
 Start with the question you need answered. A topic search selects a small set of sources and translates the query to each provider's own arguments. Tool discovery uses a local lexical index of provider metadata, synonyms and task phrases. No model key is involved.
 
 | Goal | First call |
@@ -43,6 +45,8 @@ The CLI, HTTP and MCP share the same calls and evidence format.
 
 | Task | CLI | HTTP | MCP |
 |---|---|---|---|
+| List repeatable jobs | `workflows` | `GET /v1/workflows` | `pergamon://workflows` |
+| Run or refresh a job | `workflow` | `POST /v1/workflows/run` | `research` with `topic=workflow` |
 | Check task scope | `coverage` | `GET /v1/coverage?q=…` | `pergamon://coverage` |
 | Prepare validated requests | `plan` | `POST /v1/plan` | `plan` |
 | Discover executable tools | `search` | `GET /v1/capabilities/search?q=…` | `search_capabilities` |

@@ -1,0 +1,67 @@
+# Run a repeatable research workflow
+
+[Edit the examples in your browser](https://marklernrebar.github.io/pergamon/workflows.html) or run `pergamon workflows` from an installed copy. The editor builds commands on your device. The example rows are [saved excerpts](assets/workflow-results.json). Only your running gateway can fetch new records.
+
+## Track a hiring board
+
+Start in a checkout with [uv installed](https://docs.astral.sh/uv/getting-started/installation/). Review where a request will go, save a result, export that exact result and check for changes later.
+
+```sh
+uv run --frozen pergamon workflows hiring
+uv run --frozen pergamon workflow hiring --inputs '{"provider":"greenhouse","board":"stripe","title":"engineer"}' --limit 3 --preview
+uv run --frozen pergamon workflow hiring --inputs '{"provider":"greenhouse","board":"stripe","title":"engineer"}' --limit 3 > jobs.json
+uv run --frozen pergamon workflow --export jobs.json > jobs.csv
+uv run --frozen pergamon workflow --refresh jobs.json > next.json
+```
+
+Use a new output file for a refresh. Shell redirection can truncate the input if the paths are the same. A report records the recipe, calls, rows, source responses and a snapshot for comparison. Export reads the existing report without calling a publisher. Keep the JSON alongside the CSV to inspect the underlying records.
+
+## Choose a recipe
+
+| Name | Give it | Check before acting |
+| --- | --- | --- |
+| `company` | An LEI, a legal name with optional jurisdiction, or a CIK with an explicit filing source | One exact legal name in an exhaustive search can lead to a parent lookup. Select a candidate by LEI if the name is ambiguous. GLEIF reports accounting parents. A CIK selects issuer and filing records. |
+| `market` | A French NAF activity code and department | Each row identifies an active legal entity and an open establishment in the department. Sole traders and other pages are outside this sample. |
+| `hiring` | A publisher, employer board ID and optional title words | Greenhouse, Lever, Ashby and Workable publish vacancies. Confirm the board belongs to the employer. Job advertisements cannot establish actual hires. |
+| `spending` | Keywords or a recipient name, plus start and end dates | Check the USAspending award identifier and recipient UEI. Award amounts can change and need separate evidence of payment. |
+| `financials` | A filing source, CIK, taxonomy, concept, unit and form | A later filing can report the same period. Retain the accession and period when comparing figures. The default taxonomy is us-gaap. |
+| `paper` | A DOI or doi.org URL | Crossref and Europe PMC are checked first. If needed, the workflow tries OpenAlex and, when Crossref lacks an exact match, DataCite. Only an exact DOI can link indexes. Reference and update coverage depends on the deposits. |
+| `licenses` | A supported local register, business name and optional industry | Check jurisdiction, status and dates. A registration alone cannot establish that premises are operating. |
+| `monitor` | A list of 1–20 registered record calls | Each call has its own row keys. Preserve the order when reusing the recipe. Monitoring happens when you request a refresh. |
+
+See [all input schemas and runnable examples](assets/workflows.json) and the [live checks](benchmarks/0.6/README.md). For US issuer and financial workflows, choose `edgar-snapshot` after [importing an archive](public-filings.md) or `sec` with a configured operator contact. Check the import dates before using the archive.
+
+## Share a watchlist
+
+A watchlist is a portable JSON request. Share the recipe after checking the inputs for confidential information. Each recipient can run it on a gateway with the required providers enabled. This example watches the package record for HTTPX.
+
+```json
+{
+  "workflow": "monitor",
+  "inputs": {
+    "calls": [
+      {"provider": "pypi", "capability": "packages.get", "options": {"project": "httpx"}}
+    ]
+  },
+  "limit": 1
+}
+```
+
+Save the request as `watch.json`. Start `uv run --frozen pergamon serve` and use another terminal.
+
+```sh
+curl -fsS http://127.0.0.1:8000/v1/workflows
+curl -fsS -H 'Content-Type: application/json' --data-binary @watch.json http://127.0.0.1:8000/v1/workflows/run > watch-result.json
+curl -fsS -H 'Content-Type: application/json' --data-binary @watch-result.json http://127.0.0.1:8000/v1/workflows/export > watch.csv
+```
+
+For an HTTP preview, add `"preview": true` to the request. To refresh, submit the returned `recipe` with its report's `snapshot` as `previous`. A different workflow, different inputs or a different limit requires a new baseline. The optional `--ask` switch only controls natural-language questions.
+
+For [MCP](mcp.md#run-a-named-workflow), use the existing `research` tool. [Python](python-client.md) and [TypeScript](../clients/typescript/README.md) expose typed requests and helpers for refresh and CSV export.
+
+## Interpret the evidence
+
+- Inspect `coverage.possible_providers`, `calls`, `conditional` and `alternatives` before execution. The limit applies to each starting window. Linked details can add calls or rows. Check continuations in `sources[].next_call`.
+- Each field names a source index, record ID and path. Follow them to the compact record and its provenance. Inspect `links`, `gaps` and `conflicts` before combining rows. CSV carries the citations in `field_sources`.
+- A refresh bypasses cached reads. Compare `added`, `changed`, `unchanged`, `removed` and `unobserved`. A missing row counts as removed only when the new window is exhaustive. A partial page or outage can leave a record unobserved. Keep the last good baseline if a refresh fails.
+- A CLI exit code of 0 means a completed run or a requested preview. Partial results exit 3, empty results 4 and failed reads 1. Read the report's status even when the HTTP request succeeded.

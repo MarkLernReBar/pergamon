@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections import defaultdict
 from itertools import chain
-from typing import Annotated, Literal
+from typing import Annotated, Literal, Self
 
 from pydantic import BaseModel, Field, JsonValue, StringConstraints, model_validator
 
@@ -134,11 +134,9 @@ class Coverage(BaseModel, extra="forbid"):
     investigations: dict[str, Investigation] = Field(default_factory=dict)
 
 
-class Report(BaseModel, extra="forbid"):
+class CitedTable(BaseModel, extra="forbid"):
     status: Literal["complete", "partial", "failed", "empty", "clarify", "unsupported", "preview"]
-    question: str
     guidance: str
-    recipe: AskRequest
     calls: list[RecordCall] = Field(
         default_factory=list, description="Starting plan only. Count sources for actual calls."
     )
@@ -153,9 +151,7 @@ class Report(BaseModel, extra="forbid"):
     changes: Changes | None = None
 
     @model_validator(mode="after")
-    def evidence_required(self) -> Report:
-        if self.question != self.recipe.question:
-            raise ValueError("Recipe question differs from the report")
+    def evidence_required(self) -> Self:
         if (self.status in ("complete", "partial")) != bool(self.rows):
             raise ValueError("Only completed or partial research can include result rows")
         if len({r.key for r in self.rows}) != len(self.rows):
@@ -195,3 +191,14 @@ class Report(BaseModel, extra="forbid"):
                         value = value.get(field) if isinstance(value, dict) else None
                     if value is None or not _equal(value, cell.value):
                         raise ValueError("Returned value disagrees with the cited record")
+
+
+class Report(CitedTable):
+    question: str
+    recipe: AskRequest
+
+    @model_validator(mode="after")
+    def same_question(self) -> Self:
+        if self.question != self.recipe.question:
+            raise ValueError("Recipe question differs from the report")
+        return self

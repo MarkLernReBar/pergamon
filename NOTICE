@@ -1,0 +1,14 @@
+Pergamon
+
+The list of ambiguous place names in src/pergamon/data/ambiguous_places.json is
+derived from GeoNames cities15000, distributed in geonamescache 3.0.2.
+GeoNames data © GeoNames contributors, licensed under Creative Commons
+Attribution 4.0 International.
+https://www.geonames.org/
+https://creativecommons.org/licenses/by/4.0/
+https://pypi.org/project/geonamescache/3.0.2/
+
+Pergamon case-folds the primary names and keeps names that appear in multiple
+countries or first-level administrative areas. The list drops coordinates,
+population, identifiers, and alternative names. It helps identify questions
+that need a region. It is not a complete list of settlements.

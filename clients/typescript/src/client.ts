@@ -6,6 +6,7 @@ import {
   PergamonNetworkError,
   PergamonResponseError,
   PergamonTimeoutError,
+  PergamonWorkflowCsvError,
 } from "./errors.js";
 import { isJsonValue, isRecord, parseJsonText, tryParseJson } from "./parse.js";
 import { isReportStatus, parseReport, parseSnapshot } from "./report.js";
@@ -16,7 +17,11 @@ import type {
   Report,
   ReportStatus,
   Snapshot,
+  WorkflowInfo,
+  WorkflowReport,
+  WorkflowRequest,
 } from "./types.js";
+import { parseWorkflowInfos, parseWorkflowReport, parseWorkflowRequest } from "./workflows.js";
 
 export interface ClientOptions {
   /** Base URL of the server, for example `http://127.0.0.1:8000`. */
@@ -89,10 +94,13 @@ function firstValidationError(details: JsonValue | undefined): string | undefine
 }
 
 /**
- * Client for Pergamon's opt-in question workflows.
+ * Client for Pergamon's question workflows and named workflows.
  *
- * The server must be started with `pergamon serve --ask` (or `enable_ask=True`)
- * before `/v1/ask`, `/v1/ask.csv` and `/v1/ask/export` exist.
+ * The question methods (`ask`, `preview`, `refresh`, `csv`, `exportCsv`) need a
+ * server started with `pergamon serve --ask` (or `enable_ask=True`). The named
+ * workflow methods (`listWorkflows`, `runWorkflow`, `refreshWorkflow`,
+ * `workflowCsv`) use `/v1/workflows*`, which the default gateway serves with
+ * ask disabled.
  */
 export class PergamonClient {
   readonly baseUrl: string;
@@ -239,6 +247,88 @@ export class PergamonClient {
     return result.text;
   }
 
+  /** The recipes this server can run, each with its input schema and a valid example. */
+  async listWorkflows(options: RefreshOptions = {}): Promise<WorkflowInfo[]> {
+    const result = await this.exchange("/v1/workflows", undefined, options.signal, JSON_TYPE);
+    this.expectJson(result, "/v1/workflows");
+    return parseWorkflowInfos(parseJsonText(result.text, "workflows"), "workflows");
+  }
+
+  /**
+   * Run a named workflow, or plan it offline with `preview: true`.
+   *
+   * The request is validated locally against the published inputs, so a
+   * malformed one rejects with {@link PergamonInputError} before any request.
+   * A `previous` snapshot makes the report carry `changes`.
+   */
+  async runWorkflow(request: WorkflowRequest, options: RefreshOptions = {}): Promise<WorkflowReport> {
+    const checked = this.workflowRequest(request);
+    const result = await this.exchange("/v1/workflows/run", checked, options.signal, JSON_TYPE);
+    this.expectJson(result, "/v1/workflows/run");
+    const report = parseWorkflowReport(parseJsonText(result.text, "report"), "report");
+    if (report.recipe.workflow !== checked.workflow) {
+      throw new PergamonResponseError(
+        `Requested the ${checked.workflow} workflow but the report is for ${report.recipe.workflow}`,
+      );
+    }
+    if ((checked.preview === true) !== (report.status === "preview")) {
+      throw new PergamonResponseError(
+        `A ${checked.preview === true ? "preview" : "run"} request returned a ${report.status} report`,
+      );
+    }
+    return report;
+  }
+
+  /**
+   * Re-run the workflow behind a prior report against a fresh fetch and compare
+   * rows. Throws {@link PergamonInputError} unless the report is a `complete`,
+   * `partial` or `empty` result with a snapshot.
+   */
+  async refreshWorkflow(report: WorkflowReport, options: RefreshOptions = {}): Promise<WorkflowReport> {
+    const saved = this.savedWorkflowReport(report, "refreshWorkflow");
+    const { snapshot } = saved;
+    if (
+      snapshot === undefined ||
+      (saved.status !== "complete" && saved.status !== "partial" && saved.status !== "empty")
+    ) {
+      throw new PergamonInputError("Refresh needs a prior result with a snapshot");
+    }
+    return this.runWorkflow(
+      { ...saved.recipe, previous: snapshot, preview: false, fresh: true },
+      options,
+    );
+  }
+
+  /**
+   * Export the evidence in a saved workflow report as a cited CSV. The report is
+   * validated and posted to `/v1/workflows/export`, which renders exactly those
+   * rows without contacting a publisher.
+   *
+   * A report without rows rejects with {@link PergamonWorkflowCsvError}.
+   */
+  async workflowCsv(report: WorkflowReport, options: RefreshOptions = {}): Promise<string> {
+    const saved = this.savedWorkflowReport(report, "workflowCsv");
+    const result = await this.exchange("/v1/workflows/export", saved, options.signal, CSV_TYPE);
+    if (!this.isSuccess(result.response)) {
+      const error = this.httpError(result.response, result.text);
+      if (!saved.rows.length && error.status === 422 && error.code === "invalid_options") {
+        throw new PergamonWorkflowCsvError(saved);
+      }
+      throw error;
+    }
+    if (result.contentType !== CSV_TYPE) {
+      throw new PergamonResponseError(
+        `Expected ${CSV_TYPE} from /v1/workflows/export but received ${result.contentType || "no content type"}`,
+      );
+    }
+    if (result.text.trim().length === 0) {
+      throw new PergamonResponseError(
+        "Expected a cited table from /v1/workflows/export but the body was empty",
+      );
+    }
+    return result.text;
+  }
+
   /** The row changes recorded on a refreshed report, or null when there are none. */
   changes(report: Report): Changes | null {
     return report.changes ?? null;
@@ -258,6 +348,39 @@ export class PergamonClient {
         );
       }
       throw error;
+    }
+  }
+
+  private workflowRequest(request: WorkflowRequest): WorkflowRequest {
+    try {
+      return parseWorkflowRequest(request, "request");
+    } catch (error) {
+      if (error instanceof PergamonResponseError) {
+        throw new PergamonInputError(error.message);
+      }
+      throw error;
+    }
+  }
+
+  private savedWorkflowReport(report: WorkflowReport, method: string): WorkflowReport {
+    try {
+      return parseWorkflowReport(report, "report");
+    } catch (error) {
+      if (error instanceof PergamonResponseError) {
+        throw new PergamonInputError(`${method} requires a report read by this client: ${error.message}`);
+      }
+      throw error;
+    }
+  }
+
+  private expectJson(result: Exchange, path: string): void {
+    if (!this.isSuccess(result.response)) {
+      throw this.httpError(result.response, result.text);
+    }
+    if (result.contentType !== JSON_TYPE) {
+      throw new PergamonResponseError(
+        `Expected ${JSON_TYPE} from ${path} but received ${result.contentType || "no content type"}`,
+      );
     }
   }
 
@@ -334,7 +457,7 @@ export class PergamonClient {
 
   private async exchange(
     path: string,
-    body: AskRequest | Report,
+    body: AskRequest | Report | WorkflowRequest | WorkflowReport | undefined,
     signal: AbortSignal | undefined,
     accept: string,
   ): Promise<Exchange> {
@@ -356,12 +479,9 @@ export class PergamonClient {
     }
     try {
       const response = await this.fetchImpl(`${this.baseUrl}${path}`, {
-        method: "POST",
-        headers: {
-          "content-type": JSON_TYPE,
-          accept,
-        },
-        body: JSON.stringify(body),
+        method: body === undefined ? "GET" : "POST",
+        headers: body === undefined ? { accept } : { "content-type": JSON_TYPE, accept },
+        ...(body === undefined ? {} : { body: JSON.stringify(body) }),
         signal: controller.signal,
       });
       const text = await response.text();

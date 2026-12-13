@@ -9,10 +9,13 @@ from __future__ import annotations
 
 import re
 from collections.abc import Callable
+from dataclasses import dataclass, replace
 from datetime import date
+from functools import cache
+from importlib.resources import files
 from typing import Literal
 
-from pydantic import JsonValue
+from pydantic import JsonValue, TypeAdapter
 
 from pergamon import forecast
 from pergamon.intents import Route, call
@@ -290,7 +293,7 @@ _PREDICATE = (
     r"sit|sits|sitting|stand|stands|standing|lie|lies|lying|run|runs|running|"
     r"operate|operates|operated|operating|exist|exists|existing|offer|offers|"
     r"offering|provide|provides|serve|serves|serving|available|located|situated|"
-    r"found|belong|belongs|use|uses|used|using|list|lists|listed|listing)"
+    r"found|belong|belongs|use|uses|used|using|list|lists|listed|listing|called|named)"
 )
 _TAIL_PREPOSITION = frozenset("at on in for of to near around please".split())
 _DANGLING_PREPOSITION = re.compile(
@@ -317,6 +320,9 @@ _BIKE_BRAND = re.compile(
     r"(?<![A-Za-z])([A-Z][\w&.'’]*(?:[- ][A-Z0-9][\w&.'’]*){0,2})(?![A-Za-z])"
 )
 _BIKE_SYSTEM_WORD = re.compile(r"(?i)(?:bike|bicycle|cycle)")
+_BIKE_SHARE_WORD = re.compile(
+    r"(?i)\b(?:bike|bicycle|cycle)[\s-]*(?:share|sharing)\b|\bbikeshare\b"
+)
 # Domain vocabulary alone is not a brand; a brand carries a name of its own.
 _BIKE_GENERIC_WORD = frozenset(
     "the a an bike bikes bicycle bicycles cycle cycles share sharing hire rental "
@@ -349,12 +355,21 @@ _REVERSE_ASK = re.compile(
     r"district|neighbou?rhood|postcode|postal\s*code|building|landmark|location|"
     r"borough|municipality|county|province|state|region)\b"
 )
-_POSTAL = re.compile(r"\b(?:zip|zip\s*code|postal\s*code|post\s*code|postcode)\b", re.I)
+_POSTAL = re.compile(
+    r"\b(?:zip|zip\s*code|postal\s*code|post\s*code|postcode)\b|"
+    r"\b(?:postal|post|zip)(?:\s*code)?\s+(?:district|area|prefix|sector|zone)s?\b|"
+    r"\b(?:outward\s+code|forward\s+sortation\s+area)\b",
+    re.I,
+)
 _POSTAL_NOUN = re.compile(r"(?i)\b(?:zip|postal|post)\s*codes?\b|\bpostcode\b")
 _POSTAL_CUE = re.compile(
     r"(?i)\b(?:postal|zip|post)\s+(?:record|records|data|database|directory|lookup|file)\b"
 )
-_MAP_CUE = re.compile(r"(?i)\b(?:map|place\s+record|gazetteer)\b")
+# "Map coordinates" is a kind of coordinate, not a request for the map index.
+_MAP_CUE = re.compile(
+    r"(?i)\b(?:map\b(?!\s+(?:coordinates?|location|position|point|reference)\b)|"
+    r"place\s+record|gazetteer)\b"
+)
 _FIELD_TERMS = {
     "postal": r"zip|postal\s*code|post\s*code|postcode",
     "state": r"state|province|prefecture|region|county|department|governorate|canton|district",
@@ -379,13 +394,17 @@ _NAMING = re.compile(
 )
 _CONCERN_CUE = re.compile(
     r"(?i)\b(?:over|about|because\s+of|due\s+to|regarding|concerning|related\s+to|"
-    r"problem\s+with|concern\s+about)\b\s+"
+    r"problem\s+with|concern\s+about|"
+    # A campaign "covered", "addressed" or "involved" the part or fault it was issued for.
+    r"cover(?:s|ed|ing)?|address(?:es|ed|ing)?|involv(?:es|ed|ing)|affect(?:s|ed|ing)?|"
+    r"pertain(?:s|ed|ing)?\s+to|relat(?:es|ed|ing)\s+to)\b\s+"
 )
 _CONCERN_STOP = frozenset(
     """
     the a an and or but their its his her our your my some any this that these those vehicle
     vehicles car cars truck trucks suv model year years recall recalls safety equipment
     system systems issue issues problem problems reported filed
+    for with from into onto of on in at by campaign campaigns nhtsa issued opened started
     """.split()
 )
 _MODEL_FILLER = frozenset(
@@ -515,6 +534,13 @@ _GENERIC = {
 _ADMIN = (
     r"(?:city|town|village|municipality|county|state|province|region|country|prefecture|"
     r"department|governorate|canton|district|borough|suburb)"
+)
+# "Where exactly is it?" after a named settlement, or "which region contains the town of X",
+# asks where one place is even when no coordinate word appears.
+_LOCATE_CUE = re.compile(
+    r"(?i)\bwhere\s+(?:exactly\s+|precisely\s+)?is\s+it\b|"
+    r"\b(?:which|what)\s+" + _ADMIN + r"\b[^?]*?\b(?:contains?|includes?|encompass(?:es)?)\s+"
+    r"(?:the\s+)?(?:[\w-]+\s+){0,2}(?:city|town|village|municipality|settlement)\b"
 )
 
 
@@ -650,6 +676,217 @@ def _clean(text: str) -> str:
         r"(?i)^(?:the\s+)?(?:latitude\s+and\s+longitude|coordinates?)\s+(?:of|for)\s+", "", value
     )
     return value.strip(" \"'“”‘’")
+
+
+# Proper names in a question. A capitalised span is a name, a country, a region or a data
+# source; the question's own punctuation and possessives separate them, so the subject can be
+# read without a phrase list for every way a question introduces it.
+_TOKEN = re.compile(r"[^\W_][\w'’.\-]*|[,;:()?!]")
+_OPENERS = frozenset(
+    """
+    what which where who whom whose when how why in at on of for to is are was were do does did
+    can could will would should give show tell list find name locate i the a an and or but if as
+    it its their there this that these those please also then from by with
+    zip gps uic vin id ids url api
+    """.split()
+    # A sentence-initial pronoun contraction opens the sentence; it names nothing.
+    + [f"{p}{c}{s}" for p in ("i", "we", "you") for c in "'’" for s in ("m", "ve", "ll", "d", "re")]
+)
+_SPAN_JOIN = frozenset("of de del di da van von der la le el al".split())
+_COMPASS_WORD = frozenset(
+    "north south east west central northern southern eastern western upper lower greater".split()
+)
+_ADMIN_WORD = frozenset(
+    """
+    department province region county state district prefecture canton territory governorate
+    oblast parish municipality
+    """.split()
+)
+# Directories and publishers a question can name as the place it looks the record up in.
+_SOURCE_NAMES = frozenset(
+    """
+    citybikes citybikes api nhtsa zippopotam zippopotamus open-meteo openmeteo photon
+    openstreetmap osm wikipedia wikidata sbb gtfs
+    """.split()
+)
+_ANAPHOR = re.compile(
+    r"(?i)^(?:the|that|this|its|their|said)\s+(?:same\s+)?"
+    r"(?:city|town|village|place|location|capital|municipality|settlement|island|region|"
+    r"country|station|network|system)\b"
+)
+
+
+@dataclass(frozen=True)
+class Mention:
+    """One capitalised phrase in a question and what kind of reference it is."""
+
+    text: str
+    kind: Literal["name", "country", "state", "admin", "source"]
+    code: str | None = None
+    possessive: bool = False
+    # "Hobart, Tasmania": a name set directly after a comma qualifies the name before it.
+    after_comma: bool = False
+
+
+def _classify(span: str, *, possessive: bool) -> Mention:
+    words = span.split()
+    folded = fold(span)
+    if folded in _SOURCE_NAMES:
+        return Mention(span, "source", None, possessive)
+    if len(words) > 1 and words[-1].casefold() in _ADMIN_WORD:
+        return Mention(span, "admin", None, possessive)
+    for size in (2, 1):
+        tail = " ".join(fold(word) for word in words[-size:])
+        if tail in _STATE and (
+            len(words) == size or all(fold(word) in _COMPASS_WORD for word in words[:-size])
+        ):
+            return Mention(span, "state", _STATE[tail], possessive)
+    countries = _countries(span)
+    if countries and (folded in _COUNTRY_ALIAS or _ADJECTIVES.get(folded) is not None):
+        return Mention(span, "country", countries[0], possessive)
+    if len(countries) == 1 and len(words) == 1:
+        return Mention(span, "country", countries[0], possessive)
+    return Mention(span, "name", None, possessive)
+
+
+def mentions(question: str, edge: str = "") -> list[Mention]:
+    """Capitalised spans of a question in order, each classified and stripped of possessives."""
+    spans: list[tuple[str, bool, bool]] = []
+    current: list[str] = []
+    pending: list[str] = []
+    state = {"adjacent": False, "comma": False}
+
+    def close(possessive: bool = False) -> None:
+        nonlocal current, pending
+        words = list(current)
+        while words and words[0].casefold() in _OPENERS:
+            words.pop(0)
+        if words and edge:
+            # Domain vocabulary ("Bike", "Station") that a sentence capitalises is not a name.
+            words = trim_edges(" ".join(words), edge).split()
+        if words:
+            spans.append((" ".join(words), possessive, state["comma"] and bool(spans)))
+        state["adjacent"] = bool(words)
+        state["comma"] = False
+        current, pending = [], []
+
+    for token in _TOKEN.finditer(_norm(question)):
+        word = token.group(0)
+        if not word[0].isalnum():
+            close()
+            state["comma"] = word == "," and state["adjacent"]
+            if word != ",":
+                state["adjacent"] = False
+            continue
+        word = word.rstrip(".")
+        capital = word[0].isupper() or (word[0].isdigit() and bool(current))
+        if capital:
+            if current and pending:
+                current.extend(pending)
+            pending = []
+            if re.search(r"['’]s$", word):
+                current.append(re.sub(r"['’]s$", "", word))
+                close(True)
+                continue
+            current.append(word)
+        elif current and word.casefold() in _SPAN_JOIN and not pending:
+            pending = [word]
+        else:
+            close()
+            state["adjacent"] = False
+    close()
+    found: list[Mention] = []
+    for span, possessive, comma in spans:
+        mention = _classify(span, possessive=possessive)
+        found.append(replace(mention, after_comma=comma) if comma else mention)
+    return found
+
+
+def named_subject(
+    question: str, edge: str = "", *, lone: bool = True
+) -> tuple[str, tuple[Mention, ...]] | None:
+    """The name a question is about and the qualifiers it states, or None.
+
+    A name is the first capitalised span that is neither a country, a region nor a data
+    source; the countries and regions beside it qualify it. With no such span, a lone
+    country or region is itself the subject.
+    """
+    found = mentions(question, edge)
+    names = [item for item in found if item.kind == "name" and not item.after_comma]
+    if names:
+        head = found.index(names[0])
+        return names[0].text, tuple(
+            item
+            for index, item in enumerate(found)
+            if index != head
+            and (item.kind in {"country", "state", "admin"} or item.after_comma)
+        )
+    regions = [item for item in found if item.kind in {"country", "state", "admin"}]
+    return (regions[0].text, ()) if lone and len(regions) == 1 else None
+
+
+def _locators(qualifiers: tuple[Mention, ...]) -> tuple[str | None, tuple[str, ...]]:
+    """The qualifier a geocoder understands best, and the finer ones kept for checking."""
+    named = {
+        "country": [_country_name(q.code) for q in qualifiers if q.kind == "country" and q.code],
+        "comma": [q.text for q in qualifiers if q.after_comma and q.kind == "name"],
+        "state": [_STATE_NAME[q.code] for q in qualifiers if q.kind == "state" and q.code],
+        "admin": [q.text for q in qualifiers if q.kind == "admin"],
+    }
+    order = [value for key in ("country", "comma", "state", "admin") for value in named[key]]
+    return (order[0], tuple(order[1:])) if order else (None, ())
+
+
+def _unclean(query: str) -> bool:
+    """Whether a candidate still carries a possessive or words that are not part of a name."""
+    if re.search(r"['’]s?\b|['’]$", query):
+        return True
+    words = re.findall(r"[^\W\d_][\w'’.-]*", query)
+    lower = [
+        word
+        for word in words
+        if word[:1].islower() and word.casefold() not in _SPAN_JOIN | {"the", "a", "an"}
+    ]
+    return bool(lower)
+
+
+def _anchored(query: str | None, question: str, edge: str = "") -> str | None:
+    """Prefer the proper name the question states when a lexical cut kept clutter.
+
+    A candidate is replaced only when it is missing, administrative-only, or carries
+    possessives, qualifiers or predicate words, and the question states a name that the
+    candidate contains (or the candidate states nothing at all).
+    """
+    found = named_subject(question, edge, lone=False)
+    if found is None:
+        return query
+    name = found[0]
+    if query is None or not query.strip():
+        return name
+    if _admin_only(query) and not _admin_only(name):
+        return name
+    if _unclean(query) and fold(name) in fold(query):
+        return name
+    return query
+
+
+def _repaired_place(query: str, question: str) -> tuple[str, tuple[str, ...]] | None:
+    """The stated name with its best qualifier, when a lexical cut left clutter or a pronoun.
+
+    "the city" after "its capital Windhoek" points back to the named place; "Hobart,
+    Tasmania located" and "the city of Cusco in Peru's Cuzco Department" carry words that are
+    not part of the name. Anything already clean is left alone.
+    """
+    found = named_subject(question)
+    if found is None:
+        return None
+    name, qualifiers = found
+    base = query.split(",", 1)[0].strip()
+    anaphor = bool(_ANAPHOR.match(base)) or fold(base) in _GENERIC
+    if not anaphor and not (_unclean(query) and fold(name) in fold(query)):
+        return None
+    locator, extras = _locators(qualifiers)
+    return (f"{name}, {locator}" if locator else name), extras
 
 
 def _place_query(question: str) -> tuple[str, str | None, bool] | None:
@@ -850,6 +1087,23 @@ def _clause(text: str) -> str:
     return found[0].strip(" ,;:-.!") if found else ""
 
 
+# "... in the Swiss transport feed" says where to look the record up, not which record.
+_SOURCE_NOUN = (
+    r"\b(?:timetable|schedule|feed|directory|dataset|database|registry|index|catalogue|"
+    r"catalog|listing|api|system|service)"
+)
+_SOURCE_TAIL = re.compile(
+    r"(?i)\s+(?:in|from|via|using|through|within|on|according\s+to)\s+(?:the\s+|its\s+|this\s+)?"
+    r"(?:[\w'’-]+\s+){0,3}(?:feed|directory|dataset|database|registry|index|catalogue|catalog|"
+    r"listing|api)\b(?=\s*(?:[,.?;]|$|\s(?:and|but|under|with)\b))"
+)
+
+
+def _without_source(question: str) -> str:
+    """The question with a phrase that names the directory searched taken out."""
+    return _SOURCE_TAIL.sub("", question)
+
+
 def _trim(value: str, edge: str) -> str:
     """Remove domain words and articles from both ends of a phrase."""
     return trim_edges(_norm(value), edge)
@@ -959,6 +1213,9 @@ def _subject(text: str, edge: str) -> str | None:
 def _network_name(value: str) -> str | None:
     """Capitalizing the question or category does not make it an operator name."""
     name = value.strip(" ,;:-")
+    if re.search(r"['’]s?$", name):
+        # "Oslo's bike-share system" names the place that owns the system, not the system.
+        return None
     head, _, rest = name.partition(" ")
     if head.casefold() in _NOT_A_NAME:
         name = rest
@@ -971,15 +1228,46 @@ def _bike_brand(text: str) -> str | None:
     """Identify a bike-share brand even when the network noun is omitted."""
     for match in _BIKE_BRAND.finditer(text):
         name = _network_name(match.group(1))
-        if name and _BIKE_SYSTEM_WORD.search(name):
+        # The directory a question asks about is not one of the networks it lists.
+        if name and fold(name) not in _SOURCE_NAMES and _BIKE_SYSTEM_WORD.search(name):
             return name
     return None
 
 
 def _named_system(text: str) -> str | None:
     for match in _SYSTEM_NAME.finditer(text):
-        if name := _network_name(match.group(1)):
+        name = _network_name(match.group(1))
+        if name and fold(name) not in _SOURCE_NAMES:
             return name
+    return None
+
+
+_BIKE_MODIFIER = re.compile(
+    r"(?i)(?<![\w'’-])([a-z][\w-]*)\s+(?:bike|bicycle|cycle)[\s-]*(?:share|sharing|hire|rental)s?\s+"
+    r"(?:system|network|scheme|operator|service)s?\b"
+)
+_GENERIC_MODIFIER = frozenset(
+    """
+    public city local new main official regional national urban municipal free electric shared
+    existing municipal local metropolitan citywide city-wide any one other its their his her
+    """.split()
+)
+
+
+def _lowercase_system(text: str) -> str | None:
+    """A network written the way its operator spells it, with no capital letter.
+
+    The word that modifies the network noun is only a candidate. The directory must return
+    a record that carries exactly that name before the question is answered from it.
+    """
+    for match in _BIKE_MODIFIER.finditer(text):
+        word = match.group(1)
+        low = word.casefold()
+        if low in _GENERIC_MODIFIER or low in _BIKE_GENERIC_WORD or low in _NOT_A_NAME:
+            continue
+        if low in _NAME_STOP or fold(word) in _SOURCE_NAMES:
+            continue
+        return word
     return None
 
 
@@ -1120,7 +1408,23 @@ def _asked_place(question: str) -> str | None:
             value = _normalize_place(candidate) if candidate else None
             if value:
                 return value
-    return None
+    return _stated_place(question)
+
+
+def _stated_place(question: str) -> str | None:
+    """The one place a question names, with its qualifier, wherever the request puts it.
+
+    A question that states two different names is not read this way; the caller asks.
+    """
+    found = mentions(question)
+    if sum(1 for item in found if item.kind == "name" and not item.after_comma) != 1:
+        return None
+    stated = named_subject(question)
+    if stated is None:
+        return None
+    name, qualifiers = stated
+    locator, _ = _locators(qualifiers)
+    return _normalize_place(f"{name}, {locator}" if locator else name)
 
 
 def _asked_fields(question: str) -> frozenset[str]:
@@ -1243,7 +1547,19 @@ def _strip_country(text: str, code: str) -> str:
     return text.strip(" ,;-")
 
 
-def _postal_code(text: str, country: str | None) -> tuple[str, str] | None:
+# Zippopotam keys the United Kingdom by outward code and Canada by forward sortation area.
+_PARTIAL_POSTAL = {
+    "CA": r"(?<![A-Z0-9])([ABCEGHJ-NPRSTVXY]\d[ABCEGHJ-NPRSTV-Z])(?![A-Z0-9])",
+    "GB": r"(?<![A-Z0-9])([A-Z]{1,2}\d[A-Z\d]?)(?![A-Z0-9])",
+}
+
+
+def _postal_code(
+    text: str, country: str | None, *, partial: bool = False
+) -> tuple[str, str] | None:
+    if partial and country in _PARTIAL_POSTAL:
+        found = re.search(_PARTIAL_POSTAL[country], text, re.I)
+        return (found.group(1).upper(), country) if found else None
     if country == "US":
         plus = re.search(r"(?<![\d.])(\d{5})-(\d{4})(?!\d)", text)
         if plus:
@@ -1332,6 +1648,9 @@ def _postal_route(question: str, *, kind: Literal["lookup", "weather"] = "lookup
             return None
     probe = question if words else re.sub(r"\b(?:19|20)\d{2}\b", " ", question)
     code = _postal_code(probe, country)
+    if code is None and words and country in _PARTIAL_POSTAL:
+        # The question names the postal area itself, so a partial code is the subject.
+        code = _postal_code(probe, country, partial=True)
     if code is None and not words:
         return None
     if code is None:
@@ -1373,6 +1692,15 @@ def _postal_route(question: str, *, kind: Literal["lookup", "weather"] = "lookup
                 calls=[call("zippopotam", "postal.lookup", country="CA", postal_code=prefix)],
                 kind=kind,
                 scope=f"Canadian postal area {prefix}. Locality for the prefix only.",
+            ),
+            fields=_PLACE_FIELDS,
+        )
+    if resolved == "GB" and re.fullmatch(r"[A-Z]{1,2}\d[A-Z\d]?", value):
+        return _selected(
+            Route(
+                calls=[call("zippopotam", "postal.lookup", country="GB", postal_code=value)],
+                kind=kind,
+                scope=f"UK postcode district {value}. Locality for the outward code only.",
             ),
             fields=_PLACE_FIELDS,
         )
@@ -1911,11 +2239,18 @@ def _concern(question: str, avoid: set[str]) -> tuple[str, ...]:
     if not match:
         return ()
     tail = question[match.end() :]
-    tail = re.split(r"(?i)\?|;|,\s*and\b|\.\s|\band\s+(?:which|what|who)\b", tail)[0]
+    tail = re.split(r"(?i)\?|;|,\s*and\b|\.\s|\band\s+(?:which|what|who|when)\b", tail)[0]
+    # The vehicle the question names ends the concern: "the driveshaft on the 2015 Subaru".
+    year = _YEAR.search(tail)
+    if year:
+        tail = tail[: year.start()]
     terms: list[str] = []
     for word in re.findall(r"[A-Za-z][A-Za-z-]{2,}", tail):
         low = word.casefold()
         if low in _CONCERN_STOP or low in avoid or low in terms:
+            continue
+        # A model badge cut at its digit ("CX-5" read as "cx-") is not a concern either.
+        if low.endswith("-") and any(item.startswith(low) for item in avoid):
             continue
         terms.append(low)
     return tuple(terms[:6])
@@ -1945,6 +2280,19 @@ def _excluded_filer(question: str, spelled: str, make: str) -> tuple[str, ...]:
     return (fold(make),) if _SUPPLIER_FILER.search(question) else ()
 
 
+def _vehicle_make(question: str) -> re.Match[str] | None:
+    """The make the vehicle carries, not a part word that is also a make ("seat belt").
+
+    Several words in a question can spell a make; the one beside a model year belongs to
+    the vehicle. With no year to anchor on, the first is used as before.
+    """
+    found = list(_MAKE_I.finditer(question))
+    years = [m.start() for m in _YEAR.finditer(question)]
+    if len(found) < 2 or not years:
+        return found[0] if found else None
+    return min(found, key=lambda m: min(abs(m.start() - y) for y in years))
+
+
 def _recalls(question: str) -> Route | None:
     if not _RECALL.search(question):
         return None
@@ -1955,7 +2303,7 @@ def _recalls(question: str) -> Route | None:
     ):
         return None
     question = question.rstrip("? ")
-    make_match = _MAKE_I.search(question)
+    make_match = _vehicle_make(question)
     if (
         re.search(r"(?i)\b(?:how many|total|number of|count|most|highest|top)\b", question)
         and not make_match
@@ -2037,6 +2385,12 @@ def _tfl(question: str) -> Route | None:
         london = True
     if not london:
         return None
+    if _BIKE_SHARE_WORD.search(question) and not re.search(
+        r"(?i)\b(?:tfl|tube|underground|overground|dlr|elizabeth line|santander cycles|"
+        r"cycle hire|bike points?|docking)\b",
+        question,
+    ):
+        return None
     if re.search(
         r"(?i)\b(?:bike point|bike points|docking|dock|cycle hire|santander cycles|"
         r"hire a bike)\b",
@@ -2113,6 +2467,24 @@ def _mbta(question: str) -> Route | None:
     )
 
 
+def _station_name(question: str) -> str | None:
+    """The name written directly before the station word ("St. Moritz railway station").
+
+    A phrase after the station ("... in Graubünden") only says where it is, so it must not
+    replace the name; the question's own spelling, abbreviation dots included, is kept.
+    """
+    found = named_subject(question, _RAIL_EDGE, lone=False)
+    if found is None:
+        return None
+    name = r"\.?\s+".join(re.escape(word) for word in found[0].split())
+    adjacent = re.search(
+        rf"(?<![\w.])({name}\.?)\s+(?:(?:railway|rail|train|main|central)\s+){{0,2}}"
+        r"(?:station|stop)s?\b",
+        question,
+    )
+    return adjacent[1] if adjacent else None
+
+
 def _rail(question: str) -> Route | None:
     # A UIC station code is a rail reference; the same letters alone are not.
     uic = bool(re.search(r"(?i)\buic\b", question)) and bool(
@@ -2130,18 +2502,25 @@ def _rail(question: str) -> Route | None:
     subject_clause = re.split(
         r"(?i)\s+and\s+(?:the\s+)?(?:latitude|longitude|coordinates?)\b"
         r"(?:\s+recorded)?\s+(?:for|of)\s+it\b|\s*\(not\s+",
-        question,
+        _without_source(question),
         maxsplit=1,
     )[0]
     possessive = re.search(
         r"(?i)\b(?:code|identifier|number|id)\s+does\s+([^,?]+?)\s+"
         r"(?:have|carry|use)\b", question
     )
+    if possessive and re.search(_SOURCE_NOUN + r"$", possessive[1].strip(), re.I):
+        possessive = None
     query = (
         _trim(_named_as(possessive[1]) or possessive[1], _RAIL_EDGE)
         if possessive
         else _subject(subject_clause, _RAIL_EDGE)
     )
+    query = _anchored(query, subject_clause, _RAIL_EDGE)
+    query = _station_name(subject_clause) or query
+    # The feed is one country's, so a country after the station name qualifies the name.
+    for code in _countries(query or ""):
+        query = _strip_country(query or "", code) or query
     if not query or re.fullmatch(
         r"(?i)(?:me|here|it|them|my\s+(?:location|area)|switzerland|swiss)", query
     ):
@@ -2167,17 +2546,19 @@ def _rail(question: str) -> Route | None:
 
 
 def _bikes(question: str) -> Route | None:
+    # The directory a question names is where to look, so only the rest names the subject.
+    stated, question = question, _without_source(question)
     clause = _clause(question)
     brand = _bike_brand(clause)
     if (
         not re.search(
-            r"(?i)\b(?:bike|bicycle|cycle)[\s-]*(?:share|sharing|hire|rental)\b", question
+            r"(?i)\b(?:bike|bicycle|cycle)[\s-]*(?:share|sharing|hire|rental)\b", stated
         )
-        and not re.search(r"(?i)\b(?:bike-share|bikeshare|citybike|bicing|velib|vélib)\b", question)
-        and not (brand and _BIKE_COVER.search(question))
+        and not re.search(
+            r"(?i)\b(?:bike-share|bikeshare|citybikes?|bicing|velib|vélib)\b", stated
+        )
+        and not (brand and _BIKE_COVER.search(stated))
     ):
-        return None
-    if re.search(r"(?i)\bboston\b", question):
         return None
     if _RADIUS.search(question):
         return Route(unsupported="radius-constrained bike-share search is not available.")
@@ -2190,16 +2571,24 @@ def _bikes(question: str) -> Route | None:
     query: str
     target: str | None
     system = _named_system(clause) or brand
+    lowercase = None if system else _lowercase_system(clause)
+    system = system or lowercase
     if system:
         query, target = system, system
     else:
-        place = _subject(question, _BIKE_EDGE)
+        place = _anchored(_subject(question, _BIKE_EDGE), question, _BIKE_EDGE)
         if place is None:
             return Route(
                 clarify="Which city or country for bike-share networks?",
                 scope="Bike-share search needs a place",
             )
         place = _strip_country(place, country) if country else place
+        # The directory writes a US city with its state code ("Boston, MA").
+        state = _us_state(place or "")
+        if place and state and state != "DC":
+            place = re.sub(
+                rf"(?i),?\s*{re.escape(_STATE_NAME[state])}\s*$", f", {state}", place
+            )
         place = re.sub(r"(?i)\bnew york city\b|\bnyc\b", "New York", place).strip(" ,")
         query, target = (place or (country or "")), (place or None)
     if not query:
@@ -2219,10 +2608,20 @@ def _bikes(question: str) -> Route | None:
     if country:
         options["country"] = country
     label = target or (_country_name(country) if country else query)
+    # A city the directory spells in its own language is found through the map, so the
+    # lookup that identifies it is disclosed up front.
+    named_city = (
+        [call("photon", "places.search", query=f"{place}, {_country_name(country)}", limit=5)]
+        if not system and place and country
+        else []
+    )
     return PlaceRoute(
         calls=[call("citybikes", "networks.search", **options)],
+        alternatives=named_city,
         limit=_limit(question),
         target=target or query,
+        exact_name=lowercase is not None,
+        country_name=_country_name(country) if country else None,
         fields=_NETWORK_FIELDS,
         scope=f"CityBikes networks in {_short(label)}",
     )
@@ -2317,6 +2716,22 @@ def _states_settlement(question: str, target: str) -> bool:
     )
 
 
+def _unnamed_capital(question: str) -> Mention | None:
+    """The country or region whose capital is asked about when no city is named.
+
+    A geocoder matches names, so "Malta's capital" would otherwise return the country
+    itself as if it were the city; the capital is read from a registry instead. A question
+    that names the capital ("its capital Windhoek") carries a name and is not affected.
+    """
+    if not re.search(r"(?i)\bcapital(?:\s+city)?\b", question):
+        return None
+    found = mentions(question)
+    if any(item.kind == "name" for item in found):
+        return None
+    owners = [item for item in found if item.kind in {"country", "state", "admin"}]
+    return owners[0] if len(owners) == 1 else None
+
+
 def _place(question: str) -> Route | None:
     if re.search(r"(?i)\b(?:artifact|maven|dependency|package) coordinates?\b", question):
         return None
@@ -2325,6 +2740,21 @@ def _place(question: str) -> Route | None:
         return None
     if _RADIUS.search(question):
         return Route(unsupported="radius-constrained place search is not available.")
+    if owner := _unnamed_capital(question):
+        if owner.kind == "country" and owner.code:
+            name = _country_name(owner.code)
+            return PlaceRoute(
+                calls=[call("wikidata", "entities.search", query=name, limit=5, language="en")],
+                alternatives=[call("openmeteo", "geocoding.search", name=name, count=10)],
+                capital_of=name,
+                capital_code=owner.code,
+                scope=f"Capital city of {name}",
+            )
+        return Route(
+            clarify=f"Which city is the capital of {owner.text}? "
+            "Name the city for its coordinates.",
+            scope="A capital needs a country",
+        )
     parsed = _place_query(question)
     if parsed is None:
         # A long question can put its request in a later clause ("..., and what latitude ...").
@@ -2332,7 +2762,12 @@ def _place(question: str) -> Route | None:
             parsed = _place_query(part)
             if parsed is not None:
                 break
-    if parsed is None and (coordinates or _MAP_CUE.search(question) or _POSTAL.search(question)):
+    if parsed is None and (
+        coordinates
+        or _MAP_CUE.search(question)
+        or _LOCATE_CUE.search(question)
+        or _POSTAL.search(question)
+    ):
         pointed = _ITSELF.search(question)
         if pointed and _place_noun(pointed[1]) and _identified_place(question) is None:
             # "The island itself" points back to a name that was never stated.
@@ -2351,6 +2786,10 @@ def _place(question: str) -> Route | None:
             )
         return None
     query, subject, unique = parsed
+    qualifiers: tuple[str, ...] = ()
+    if repaired := _repaired_place(query, question):
+        query, qualifiers = repaired
+        subject, unique = query.split(",", 1)[0], True
     # "The island itself" asks about one place, whatever type word its name carries.
     unique = unique or bool(_ITSELF.search(question) and subject)
     if _PLACE_SKIP.search(query):
@@ -2380,7 +2819,14 @@ def _place(question: str) -> Route | None:
         coordinates
         and not _MAP_CUE.search(question)
         and not _POI.search(query)
-        and (region is not None or settlement)
+        and (region is not None or settlement or "," in name)
+    ) or (
+        # A question about the region that contains a named city is read from the geocoder's
+        # administrative fields, which the map index does not carry.
+        settlement
+        and "state" in _asked_fields(question)
+        and not _MAP_CUE.search(question)
+        and not _POI.search(query)
     )
     primary, alternatives = _place_call(name, question, geocode_first=geocode_first)
     target = subject or name.split(",", 1)[0].strip()
@@ -2396,6 +2842,7 @@ def _place(question: str) -> Route | None:
         settlement=_states_settlement(question, target),
         region=region,
         region_codes=region_codes,
+        qualifiers=qualifiers,
         fields=_PLACE_FIELDS,
         scope=f"Place lookup for {_short(name)}",
     )
@@ -2429,3 +2876,48 @@ def interpret(question: str) -> Route | None:
         if route is not None:
             return forecast.plan(route, text) if handler is _weather else route
     return None
+
+
+@cache
+def _ambiguous_places() -> frozenset[str]:
+    # Derived from the GeoNames cities15000 data. See NOTICE and scripts/build_place_names.py.
+    path = files("pergamon").joinpath("data/ambiguous_places.json")
+    return TypeAdapter(frozenset[str]).validate_json(path.read_bytes())
+
+
+def missing_region(text: str, route: Route) -> bool:
+    """Check precision-sensitive place requests before geocoding a bare city name."""
+    if not route.calls or not route.subject:
+        return False
+    name = route.subject.casefold()
+    if route.kind == "weather":
+        if route.calls[0].capability != "geocoding.search":
+            return False
+        if re.fullmatch(r"(?:what|how|will|is|are|was|it|be|like|the|there|\s)+", name):
+            return True
+    elif not isinstance(route, PlaceRoute) or not re.search(
+        r"\b(?:latitude|longitude|coordinates?|elevation)\b", text, re.I
+    ):
+        return False
+    if name not in _ambiguous_places():
+        return False
+    if isinstance(route, PlaceRoute) and (route.region or route.qualifiers or route.capital_of):
+        return False
+    rest = text.casefold().replace(name, " ")
+    if _countries(rest) or _us_state(rest):
+        return False
+    return not re.search(
+        re.escape(name) + r"(?:\s*,\s*|\s+in\s+)(?!today\b|tomorrow\b)[^\W\d_]+", text, re.I
+    )
+
+
+def country_or_state(text: str) -> bool:
+    """Some US state names are also countries in national indicator indexes."""
+    if not re.search(r"\b(?:population|gdp|unemployment|inflation)\b", text, re.I):
+        return False
+    if re.search(r"\b(?:U\.?S\.?|USA|state|country|nation|World Bank|Census)\b", text, re.I):
+        return False
+    return any(
+        re.search(r"\b" + re.escape(name) + r"\b", text, re.I)
+        for name in _STATE.keys() & _COUNTRY_ALIAS.keys()
+    )

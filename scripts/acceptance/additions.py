@@ -1,4 +1,4 @@
-"""Check the seven added operations through a running local HTTP deployment."""
+"""Check a group of registered operations through a running local HTTP deployment."""
 
 from __future__ import annotations
 
@@ -48,6 +48,16 @@ PUBLIC = {
     ("steam-reviews", "reviews.app"),
 }
 
+WORKFLOWS = {
+    ("gleif", "lei-records.parents"),
+    ("fr-recherche-entreprises", "companies.market"),
+    ("adviews","commercials.get"),
+    ("adviews","commercials.search"),
+    ("fleet-sales","equipment-sales.search"),
+    ("google-trends-rss","searches.trending"),
+    ("contracts-finder","notices.buyer_contacts"),
+}
+
 FILINGS = {("sec", "financials.concept"), ("sec", "filings.history"), ("sec", "companies.search")}
 
 
@@ -78,7 +88,50 @@ def verify(case: Case, result: ExecuteResponse) -> None:
     require(len({p.id for p in rows}) == len(rows), "Repeated record ID")
     require(all(p.provider == case.provider for p in rows), "Wrong provider")
     first = rows[0]
-    if case.provider == "version-docs":
+    if (case.provider,case.capability) in WORKFLOWS:
+        if case.provider=="adviews":
+            for ad in rows:
+                require(bool(ad.attributes.get("advertiser") and ad.attributes.get("era_label")),
+                        "Missing advertiser or commercial era")
+                if case.capability=="commercials.get":
+                    require(ad.identifiers.get("internet_archive")==case.options["identifier"],
+                            "Different commercial")
+                else:
+                    require(str(case.options["query"]).casefold() in ad.title.casefold(),
+                            "Wrong advertiser or product")
+        elif case.provider=="fleet-sales":
+            for sale in rows:
+                require(sale.kind=="observation" and sale.metric=="completed_sale_price"
+                        and sale.unit=="USD" and sale.observed_at is not None
+                        and all(sale.dimensions[k]==case.options[k] for k in ("make","model")),
+                        "Missing or unrelated sale")
+        elif case.provider=="google-trends-rss":
+            for term in rows:
+                require(term.kind=="observation" and term.value>0
+                        and term.dimensions["geo"]==case.options["geo"]
+                        and term.dimensions["comparison"]=="at_least",
+                        "Wrong country or missing lower bound")
+        elif case.provider=="fr-recherche-entreprises":
+            require(all(r.attributes.get("department")==case.options["department"]
+                        and r.attributes.get("status")=="active"
+                        and r.attributes.get("naf")==case.options["activity"]
+                        and r.identifiers["siret_local"].startswith(r.identifiers["siren"])
+                        for r in rows), "Unverified activity or local establishment")
+        elif case.provider=="contracts-finder":
+            require(all(r.identifiers.get("notice_id")==case.options["notice_id"]
+                        and bool(r.attributes.get("contact_email"))
+                        and r.attributes.get("contact_email_domain")=="espo.org"
+                        for r in rows), "Missing buyer mailbox or different notice")
+        elif case.provider=="gleif":
+            require(first.identifiers["lei"]==case.options["lei"],"Wrong child")
+            for role in ("direct","ultimate"):
+                require(any(r.attributes.get("role")==role
+                            and r.attributes["child_lei"]==case.options["lei"]
+                            and r.attributes["parent_lei"]=="INR2EJN1ERAN0W5ZP974"
+                            for r in rows), "Unconfirmed parent relationship")
+            require(any(r.identifiers.get("lei")=="INR2EJN1ERAN0W5ZP974"
+                        and r.title=="MICROSOFT CORPORATION" for r in rows), "Wrong parent")
+    elif case.provider == "version-docs":
         if case.capability == "python.resolve":
             release = first.identifiers.get("python_release", "")
             require(release.startswith(str(case.options["version"]) + "."), "Wrong release")
@@ -300,7 +353,8 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=8000)
     parser.add_argument("--output", type=Path, required=True)
-    groups = {"0.4": OPERATIONS, "library": LIBRARY, "sec": FILINGS, "public": PUBLIC}
+    groups = {"0.4": OPERATIONS, "library": LIBRARY, "sec": FILINGS, "public": PUBLIC,
+              "workflows": WORKFLOWS}
     parser.add_argument("--group", choices=groups, default="0.4")
     args = parser.parse_args()
     operations = groups[args.group]

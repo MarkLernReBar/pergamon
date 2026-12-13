@@ -53,6 +53,13 @@ start().catch((error) => {
   console.error(error);
 });
 
+function operationCell(row, {provider,capability}) {
+  const link = document.createElement("a");
+  link.href = "./?" + new URLSearchParams({provider, operation:capability}) + "#sources";
+  link.textContent = provider + ":" + capability;
+  row.insertCell().append(link);
+}
+
 async function showChecks() {
   const response = await fetch("assets/checks.json");
   if (!response.ok) throw new Error("Sample HTTP " + response.status);
@@ -60,12 +67,7 @@ async function showChecks() {
   const rows = document.getElementById("checks");
   for (const check of checks) {
     const row = rows.insertRow();
-    const link = document.createElement("a");
-    const provider = check.provider;
-    const operation = check.capability;
-    link.href = "./?" + new URLSearchParams({provider, operation}) + "#sources";
-    link.textContent = provider + ":" + operation;
-    row.insertCell().append(link);
+    operationCell(row, check);
     row.insertCell().textContent = check.passed ? check.records : "Failed";
     for (const ms of [check.elapsed_ms, check.cached_ms]) {
       row.insertCell().textContent = ms == null ? "—" : ms + " ms";
@@ -78,5 +80,45 @@ async function showChecks() {
 
 showChecks().catch(error => {
   document.getElementById("check-date").textContent = "Sample unavailable";
+  console.error(error);
+});
+
+async function showHistory() {
+  const response = await fetch("assets/check-history.json");
+  if (!response.ok) throw new Error("Comparison HTTP " + response.status);
+  const data = await response.json();
+  const rows = document.getElementById("history");
+  const order = document.getElementById("order");
+  const since = data.first_checked_at.slice(0, 10);
+  const to = data.last_checked_at.slice(0, 10);
+  document.getElementById("history-date").textContent =
+    data.reports.length + " samples · " + (since === to ? to : since + " to " + to) + " UTC";
+  function render() {
+    rows.replaceChildren();
+    const key = order.value;
+    const value = (op) => (key === "rank" ? op.rank : op[key].median_ms) ?? Infinity;
+    const items = [...data.operations].sort((a, b) => value(a) - value(b));
+    for (const item of items) {
+      const row = rows.insertRow();
+      operationCell(row, item);
+      const score = row.insertCell();
+      score.textContent = item.valid + " / " + item.samples;
+      if (item.rank === null) {
+        const note = document.createElement("small");
+        note.textContent = "Unranked · " + item.unranked_reason;
+        score.append(document.createElement("br"), note);
+      }
+      for (const time of [item.fresh, item.cached]) {
+        row.insertCell().textContent = time.median_ms == null ? "—" : time.median_ms + " ms";
+      }
+    }
+  }
+  order.addEventListener("change", render);
+  render();
+}
+
+showHistory().catch(error => {
+  document.getElementById("history-date").textContent = "Comparison unavailable";
+  document.getElementById("order").disabled = true;
   console.error(error);
 });

@@ -355,6 +355,9 @@ _SUBJECT_RE = re.compile(
     r"(?=\s+(?:published|by|at|in|from|with|and|;|,|\.|\?)|$)",
     re.I,
 )
+_PARTNER_RE = re.compile(
+    r"\s+and\s+(.+?)(?=\s+(?:published|by|at|in|from|with|and)\b|[;,.?!]|$)", re.I
+)
 
 
 class _Dates(NamedTuple):
@@ -625,6 +628,10 @@ def _subject(text: str) -> str | None:
     if not match:
         return None
     value = _trim(match[1])
+    if value and re.search(r"\bbetween\b", value, re.I):
+        # "between X and Y" is one subject; the "and" joins its two parties.
+        if partner := _PARTNER_RE.match(text, match.end(1)):
+            value = _trim(f"{value} and {partner[1]}") or value
     if not value or value.casefold() in {
         "the internet archive",
         "internet archive",
@@ -1273,9 +1280,16 @@ def _scholarly_route(text: str, limit: int | None) -> Route:
     author = _author(text)
     subject = _subject(text)
     dates = _dates(text)
-    dataset = bool(_DATASET_RE.search(text)) and not re.search(
+    wanted = _DATASET_RE.search(text)
+    described = re.search(
         r"\b(?:papers?|articles?|publications?|preprints?|proceedings?)\b", text, re.I
     )
+    # A dataset named before any paper is the thing asked for ("the dataset that accompanies
+    # the paper on X"); a paper named first is the thing asked for, the dataset only context.
+    dataset = wanted is not None and not (described and described.start() < wanted.start())
+    if dataset and explicit and explicit[0].casefold() == "doi":
+        # Asking for a dataset's DOI names the field wanted, not a source to search.
+        explicit = None
     if not any((title, author, subject)):
         return Route(
             clarify=(

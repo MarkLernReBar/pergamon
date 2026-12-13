@@ -1,0 +1,614 @@
+{
+  "passed": true,
+  "pairs": 100,
+  "counts": {
+    "true_positive": 49,
+    "true_negative": 50,
+    "false_negative": 1
+  },
+  "precision": 1.0,
+  "recall": 0.98,
+  "abstained": 1,
+  "results": [
+    {
+      "id": "holdout-identity-001",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "holdout-identity-002",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "holdout-identity-003",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: ein"
+    },
+    {
+      "id": "holdout-identity-004",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "different normalized legal names; both records assert a legal form"
+    },
+    {
+      "id": "holdout-identity-005",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "different normalized legal names; both records assert a legal form"
+    },
+    {
+      "id": "holdout-identity-006",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "different normalized legal names; both records assert a legal form"
+    },
+    {
+      "id": "holdout-identity-007",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (uei) and a compatible normalized legal name"
+    },
+    {
+      "id": "holdout-identity-008",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "different normalized legal names; both records assert a legal form"
+    },
+    {
+      "id": "holdout-identity-009",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "different normalized legal names; both records assert a legal form"
+    },
+    {
+      "id": "holdout-identity-010",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (ein) and a compatible normalized legal name"
+    },
+    {
+      "id": "holdout-identity-011",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (usdot) and a compatible normalized legal name"
+    },
+    {
+      "id": "holdout-identity-012",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (ein) and a compatible normalized legal name"
+    },
+    {
+      "id": "holdout-identity-013",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: orgnr"
+    },
+    {
+      "id": "holdout-identity-014",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "different normalized legal names; both records assert a legal form"
+    },
+    {
+      "id": "holdout-identity-015",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (cert) and a compatible normalized legal name"
+    },
+    {
+      "id": "holdout-identity-016",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "holdout-identity-017",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "holdout-identity-018",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "holdout-identity-019",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "different normalized legal names; both records assert a legal form"
+    },
+    {
+      "id": "holdout-identity-020",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "different normalized legal names; both records assert a legal form"
+    },
+    {
+      "id": "holdout-identity-021",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "holdout-identity-022",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (ein) and a compatible normalized legal name"
+    },
+    {
+      "id": "holdout-identity-023",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: ein"
+    },
+    {
+      "id": "holdout-identity-024",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "holdout-identity-025",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (cnpj) and a compatible normalized legal name"
+    },
+    {
+      "id": "holdout-identity-026",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "holdout-identity-027",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (siren) and a compatible normalized legal name"
+    },
+    {
+      "id": "holdout-identity-028",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "holdout-identity-029",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (cnpj) and a compatible normalized legal name"
+    },
+    {
+      "id": "holdout-identity-030",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "different normalized legal names; both records assert a legal form"
+    },
+    {
+      "id": "holdout-identity-031",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "different normalized legal names; both records assert a legal form"
+    },
+    {
+      "id": "holdout-identity-032",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "different normalized legal names; both records assert a legal form"
+    },
+    {
+      "id": "holdout-identity-033",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "holdout-identity-034",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: cnpj"
+    },
+    {
+      "id": "holdout-identity-035",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "different normalized legal names; both records assert a legal form"
+    },
+    {
+      "id": "holdout-identity-036",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: usdot"
+    },
+    {
+      "id": "holdout-identity-037",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "different normalized legal names; both records assert a legal form"
+    },
+    {
+      "id": "holdout-identity-038",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "different normalized legal names; both records assert a legal form"
+    },
+    {
+      "id": "holdout-identity-039",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: siren"
+    },
+    {
+      "id": "holdout-identity-040",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "holdout-identity-041",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (uei) and a compatible normalized legal name"
+    },
+    {
+      "id": "holdout-identity-042",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "different normalized legal names; both records assert a legal form"
+    },
+    {
+      "id": "holdout-identity-043",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "holdout-identity-044",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: orgnr"
+    },
+    {
+      "id": "holdout-identity-045",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "holdout-identity-046",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (siren) and a compatible normalized legal name"
+    },
+    {
+      "id": "holdout-identity-047",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: usdot"
+    },
+    {
+      "id": "holdout-identity-048",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (ein) and a compatible normalized legal name"
+    },
+    {
+      "id": "holdout-identity-049",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: siren"
+    },
+    {
+      "id": "holdout-identity-050",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "different normalized legal names; both records assert a legal form"
+    },
+    {
+      "id": "holdout-identity-051",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "holdout-identity-052",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: uei"
+    },
+    {
+      "id": "holdout-identity-053",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: cnpj"
+    },
+    {
+      "id": "holdout-identity-054",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (cert) and a compatible normalized legal name"
+    },
+    {
+      "id": "holdout-identity-055",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "different normalized legal names; both records assert a legal form"
+    },
+    {
+      "id": "holdout-identity-056",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "holdout-identity-057",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "holdout-identity-058",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "different normalized legal names; both records assert a legal form"
+    },
+    {
+      "id": "holdout-identity-059",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "different normalized legal names; both records assert a legal form"
+    },
+    {
+      "id": "holdout-identity-060",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "different normalized legal names; both records assert a legal form"
+    },
+    {
+      "id": "holdout-identity-061",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "holdout-identity-062",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: ein"
+    },
+    {
+      "id": "holdout-identity-063",
+      "category": "false_negative",
+      "status": "unresolved",
+      "reason": "same normalized name and address but jurisdiction evidence conflicts"
+    },
+    {
+      "id": "holdout-identity-064",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "holdout-identity-065",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "different normalized legal names; both records assert a legal form"
+    },
+    {
+      "id": "holdout-identity-066",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (orgnr) and a compatible normalized legal name"
+    },
+    {
+      "id": "holdout-identity-067",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: ein"
+    },
+    {
+      "id": "holdout-identity-068",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "holdout-identity-069",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (orgnr) and a compatible normalized legal name"
+    },
+    {
+      "id": "holdout-identity-070",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (ein) and a compatible normalized legal name"
+    },
+    {
+      "id": "holdout-identity-071",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "different normalized legal names; both records assert a legal form"
+    },
+    {
+      "id": "holdout-identity-072",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: usdot"
+    },
+    {
+      "id": "holdout-identity-073",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: ein"
+    },
+    {
+      "id": "holdout-identity-074",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "different normalized legal names; both records assert a legal form"
+    },
+    {
+      "id": "holdout-identity-075",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "holdout-identity-076",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (cnpj) and a compatible normalized legal name"
+    },
+    {
+      "id": "holdout-identity-077",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "different normalized legal names; both records assert a legal form"
+    },
+    {
+      "id": "holdout-identity-078",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "different normalized legal names; both records assert a legal form"
+    },
+    {
+      "id": "holdout-identity-079",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: lei"
+    },
+    {
+      "id": "holdout-identity-080",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "different normalized legal names; both records assert a legal form"
+    },
+    {
+      "id": "holdout-identity-081",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "different normalized legal names; both records assert a legal form"
+    },
+    {
+      "id": "holdout-identity-082",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "holdout-identity-083",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (lei) and a compatible normalized legal name"
+    },
+    {
+      "id": "holdout-identity-084",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: ein"
+    },
+    {
+      "id": "holdout-identity-085",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: lei"
+    },
+    {
+      "id": "holdout-identity-086",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (siren) and a compatible normalized legal name"
+    },
+    {
+      "id": "holdout-identity-087",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (ein) and a compatible normalized legal name"
+    },
+    {
+      "id": "holdout-identity-088",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "holdout-identity-089",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: cert"
+    },
+    {
+      "id": "holdout-identity-090",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (lei) and a compatible normalized legal name"
+    },
+    {
+      "id": "holdout-identity-091",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "different normalized legal names; both records assert a legal form"
+    },
+    {
+      "id": "holdout-identity-092",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "holdout-identity-093",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (siren) and a compatible normalized legal name"
+    },
+    {
+      "id": "holdout-identity-094",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "different normalized legal names; both records assert a legal form"
+    },
+    {
+      "id": "holdout-identity-095",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (lei) and a compatible normalized legal name"
+    },
+    {
+      "id": "holdout-identity-096",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (lei) and a compatible normalized legal name"
+    },
+    {
+      "id": "holdout-identity-097",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "different normalized legal names; both records assert a legal form"
+    },
+    {
+      "id": "holdout-identity-098",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: ein"
+    },
+    {
+      "id": "holdout-identity-099",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (orgnr) and a compatible normalized legal name"
+    },
+    {
+      "id": "holdout-identity-100",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    }
+  ]
+}

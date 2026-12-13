@@ -129,3 +129,31 @@ async def test_musicbrainz_limits_parallel_starts_and_identifies_project(setting
         await http.close()
     assert len(starts) == 2
     assert starts[1] - starts[0] >= 1.0
+
+
+async def test_wikimedia_editions_share_project_identity_spacing_and_cooldown(settings):
+    import asyncio
+
+    from pergamon.errors import UpstreamRateLimited
+
+    starts = []
+
+    def handle(request):
+        starts.append(asyncio.get_running_loop().time())
+        assert "github.com/MarkLernReBar/pergamon" in request.headers["user-agent"]
+        assert "From" not in request.headers
+        if request.url.host == "www.wikidata.org":
+            return httpx.Response(429, headers={"Retry-After": "60"})
+        return httpx.Response(200, json={})
+
+    http = HttpGateway(settings, transport=httpx.MockTransport(handle), resolve_dns=False)
+    try:
+        hosts = ("*.wikipedia.org", "www.wikidata.org")
+        await http.get("https://en.wikipedia.org/w/api.php", allowed_hosts=hosts)
+        result = await http.get("https://www.wikidata.org/w/api.php", allowed_hosts=hosts)
+        assert result.status_code == 429
+        with pytest.raises(UpstreamRateLimited):
+            await http.get("https://de.wikipedia.org/w/api.php", allowed_hosts=hosts)
+        assert len(starts) == 2 and starts[1] - starts[0] >= 0.30
+    finally:
+        await http.close()

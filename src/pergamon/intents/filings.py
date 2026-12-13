@@ -14,7 +14,7 @@ class LatestFiling(Route):
 
 
 _FORM = r"(?:SEC )?(?:form )?(10-K|10-Q|8-K|20-F|40-F|annual report)"
-_PREFIX = r"(?:(?:show me|find|get|give me|what is|where is|link to) )?(?:the )?"
+_PREFIX = r"(?:(?:show me|find|get|give me|I need|what is|where is|link to) )?(?:the )?"
 _LATEST = r"(?:latest|newest|most recent)"
 
 

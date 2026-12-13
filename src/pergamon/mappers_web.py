@@ -267,6 +267,71 @@ def _operators(record: dict[str, JsonValue]) -> Iterator[str]:
             yield item
 
 
+def _snak_value(entry: dict[str, JsonValue]) -> JsonValue | None:
+    snak = as_dict(entry.get("mainsnak")) or {}
+    return (as_dict(snak.get("datavalue")) or {}).get("value")
+
+
+def _qualifier_date(snaks: list[JsonValue]) -> str | None:
+    """The ISO date of a qualifier's first value, or None when it states none."""
+    first = as_dict(snaks[0]) or {} if snaks else {}
+    value = as_dict((as_dict(first.get("datavalue")) or {}).get("value")) or {}
+    time = value.get("time")
+    return time[1:11] if isinstance(time, str) and time[:1] == "+" else None
+
+
+def _standing(
+    entries: list[JsonValue], today: str, *, strict: bool = True
+) -> list[dict[str, JsonValue]] | None:
+    """Statements that hold today, or None when one carries a qualifier this reader ignores.
+
+    With ``strict`` off, qualifiers other than start and end dates are ignored; an identifier
+    value does not change meaning with a qualifier such as the name it was derived from.
+
+    A deprecated statement, one whose end date has passed (or is unreadable), and one that
+    has not started are not standing. A preferred statement outranks normal ones.
+    """
+    kept: list[dict[str, JsonValue]] = []
+    for entry in entries:
+        if not isinstance(entry, dict) or entry.get("rank") not in ("normal", "preferred"):
+            continue
+        qualifiers = as_dict(entry.get("qualifiers")) or {}
+        if strict and qualifiers.keys() - {"P580", "P582"}:
+            return None
+        starts = [_qualifier_date([s]) for s in as_list(qualifiers.get("P580")) or []]
+        ends = [_qualifier_date([e]) for e in as_list(qualifiers.get("P582")) or []]
+        if any(day is None or day > today for day in starts):
+            continue
+        if any(day is None or day <= today for day in ends):
+            continue
+        kept.append(entry)
+    preferred = [entry for entry in kept if entry.get("rank") == "preferred"]
+    return preferred or kept
+
+
+def _country_ids(record: dict[str, JsonValue]) -> dict[str, str]:
+    """The ISO code and the single current capital a statement set states, when unambiguous."""
+    claims = as_dict(record.get("claims")) or {}
+    today = datetime.now(UTC).date().isoformat()
+    codes: set[str] = set()
+    for entry in _standing(as_list(claims.get("P297")) or [], today, strict=False) or []:
+        code = _snak_value(entry)
+        if isinstance(code, str) and re.fullmatch(r"[A-Z]{2}", code):
+            codes.add(code)
+    capitals: set[str] = set()
+    for entry in _standing(as_list(claims.get("P36")) or [], today) or []:
+        target = as_dict(_snak_value(entry)) or {}
+        item = target.get("id")
+        if isinstance(item, str) and re.fullmatch(r"Q[1-9][0-9]*", item):
+            capitals.add(item)
+    result: dict[str, str] = {}
+    if len(codes) == 1:
+        result["country_iso2"] = next(iter(codes))
+        if len(capitals) == 1:
+            result["capital_wikidata"] = next(iter(capitals))
+    return result
+
+
 def _wikidata_entity(provider: str, record: dict[str, JsonValue], language: str) -> Entity:
     entity_id = string_value(record.get("id")) or "entity"
     labels = as_dict(record.get("labels")) or {}
@@ -283,7 +348,7 @@ def _wikidata_entity(provider: str, record: dict[str, JsonValue], language: str)
         summary=string_value(description_record.get("value"))
         or string_value(record.get("description")),
         url=f"https://www.wikidata.org/wiki/{entity_id}",
-        identifiers={"wikidata": entity_id, **_registry_ids(record)},
+        identifiers={"wikidata": entity_id, **_registry_ids(record), **_country_ids(record)},
         attributes={**record, "operator_ids": list[JsonValue](dict.fromkeys(_operators(record)))},
     )
 

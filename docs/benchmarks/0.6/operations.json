@@ -1,0 +1,127 @@
+[
+  {
+    "provider": "gleif",
+    "capability": "lei-records.parents",
+    "options": {
+      "lei": "6354003LMZZAKOPXLX69"
+    },
+    "passed": true,
+    "records": 4,
+    "hosts": [
+      "api.gleif.org"
+    ],
+    "fetched_at": "2026-12-13T17:42:14.213595Z",
+    "kind": "organization",
+    "body_sha256": "d24040a2198c41973d9c3e7304f175109021ce816d040e40c48e30d0732b5cf8",
+    "elapsed_ms": 926,
+    "cached_ms": 2
+  },
+  {
+    "provider": "google-trends-rss",
+    "capability": "searches.trending",
+    "options": {
+      "geo": "US",
+      "limit": 5
+    },
+    "passed": true,
+    "records": 5,
+    "hosts": [
+      "trends.google.com"
+    ],
+    "fetched_at": "2026-12-13T17:42:14.528262Z",
+    "kind": "observation",
+    "body_sha256": "fc4ccdc72dc33e339d717a1046ec0de7ba2299306c38b558c425766167b46c4d",
+    "elapsed_ms": 313,
+    "cached_ms": 2
+  },
+  {
+    "provider": "adviews",
+    "capability": "commercials.get",
+    "options": {
+      "identifier": "dmbb01010"
+    },
+    "passed": true,
+    "records": 1,
+    "hosts": [
+      "archive.org"
+    ],
+    "fetched_at": "2026-12-13T17:42:15.357730Z",
+    "kind": "document",
+    "body_sha256": "8fef290a58b1a2793222f0c8d8f2854dda30ec66b464b7ce456751a52ce15e02",
+    "elapsed_ms": 826,
+    "cached_ms": 1
+  },
+  {
+    "provider": "adviews",
+    "capability": "commercials.search",
+    "options": {
+      "query": "Gillette",
+      "limit": 3
+    },
+    "passed": true,
+    "records": 3,
+    "hosts": [
+      "archive.org"
+    ],
+    "fetched_at": "2026-12-13T17:42:15.571535Z",
+    "kind": "document",
+    "body_sha256": "0e5eec45513cf974ae60611aeaca7a5bec19406518bae98dc548c7f422eea7b2",
+    "elapsed_ms": 212,
+    "cached_ms": 1
+  },
+  {
+    "provider": "fr-recherche-entreprises",
+    "capability": "companies.market",
+    "options": {
+      "activity": "62.01Z",
+      "department": "75",
+      "limit": 3
+    },
+    "passed": true,
+    "records": 2,
+    "hosts": [
+      "recherche-entreprises.api.gouv.fr"
+    ],
+    "fetched_at": "2026-12-13T17:42:16.025752Z",
+    "kind": "organization",
+    "body_sha256": "87414620d6fb5388dcc3b580bc16444729259dcac8c512e67bc4d728d62861df",
+    "elapsed_ms": 454,
+    "cached_ms": 2
+  },
+  {
+    "provider": "contracts-finder",
+    "capability": "notices.buyer_contacts",
+    "options": {
+      "notice_id": "f11f9007-0e9c-424d-91b8-8a0dad751d1d"
+    },
+    "passed": true,
+    "records": 1,
+    "hosts": [
+      "www.contractsfinder.service.gov.uk"
+    ],
+    "fetched_at": "2026-12-13T17:42:16.519923Z",
+    "kind": "organization",
+    "body_sha256": "0b4f324c93429c815fbe86a0ca0e6e758737352ef4094bd5872c9dd8528e5aef",
+    "elapsed_ms": 491,
+    "cached_ms": 3
+  },
+  {
+    "provider": "fleet-sales",
+    "capability": "equipment-sales.search",
+    "options": {
+      "make": "FORD",
+      "model": "F150",
+      "limit": 3
+    },
+    "passed": true,
+    "records": 3,
+    "hosts": [
+      "cos-data.seattle.gov"
+    ],
+    "fetched_at": "2026-12-13T17:42:24.161528Z",
+    "kind": "observation",
+    "body_sha256": "02210e9a30e2ac936c1093549094208c725658c13bf73788216a56a75808ec9e",
+    "elapsed_ms": 7638,
+    "cached_ms": 2
+  }
+]

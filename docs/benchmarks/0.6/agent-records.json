@@ -1,0 +1,3869 @@
+{
+  "version": "0.6.0",
+  "suite_sha256": "977f6aa82e4153034899ae0f010551894d086c561777d8e6d3e3554eea615333",
+  "assessment": "agent-record-selection-v1",
+  "wheel_sha256": "a41524dec351ba23cc3681c4c04954037750bdfd8dfa84591676543efeb84153",
+  "agent": "claude-sonnet-5-5",
+  "sessions": 10,
+  "questions": {
+    "total": 100,
+    "passed": 100,
+    "reads": 135,
+    "publisher_attempts": 140,
+    "bad_citations": 0
+  },
+  "controls": {
+    "total": 40,
+    "passed": 35,
+    "reads": 3,
+    "publisher_attempts": 2,
+    "bad_citations": 0
+  },
+  "results": [
+    {
+      "id": "holdout-companies-01",
+      "question": "Brazilian company CNPJ 71673990000177: what is its registered name, which city is its head office in, and on what date did it start operating?",
+      "question_sha256": "25ce1a52f94a979883ca2dc6a93a367f59ba70d1da8bd6c7563b3da8841683cd",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "brasilapi",
+        "capability": "companies.get",
+        "options": {
+          "cnpj": "71673990000177"
+        },
+        "start": 0
+      },
+      "selected": "brasilapi:71673990000177",
+      "response_sha256": "e980853ef593f432eee1f83ecabeeadf726f2ec20103ec08f4accba32418b591",
+      "fetched_at": "2026-12-13T18:24:48.240549+00:00",
+      "hosts": [
+        "brasilapi.com.br"
+      ],
+      "source_urls": [
+        "https://brasilapi.com.br/api/cnpj/v1/71673990000177"
+      ],
+      "license": "Community aggregation of Receita Federal open data; BrasilAPI MIT",
+      "attribution": "BrasilAPI / Receita Federal do Brasil",
+      "fields": {
+        "title": "NATURA COSMETICOS S/A",
+        "facts.location": "SAO PAULO, SP",
+        "facts.registration_date": "1993-06-08"
+      }
+    },
+    {
+      "id": "holdout-companies-02",
+      "question": "What main business activity and legal form are registered for the Brazilian company with CNPJ 16670085000155?",
+      "question_sha256": "9a2eaed6bf9298f3d2180eea80ef4624ec4bbab8c322a4666e395d2f14e6d4b2",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "brasilapi",
+        "capability": "companies.get",
+        "options": {
+          "cnpj": "16670085000155"
+        },
+        "start": 0
+      },
+      "selected": "brasilapi:16670085000155",
+      "response_sha256": "d1160ed3775048189e05853d99bfc94ee029b569dac600675168a53063cc79ac",
+      "fetched_at": "2026-12-13T18:24:50.728062+00:00",
+      "hosts": [
+        "brasilapi.com.br"
+      ],
+      "source_urls": [
+        "https://brasilapi.com.br/api/cnpj/v1/16670085000155"
+      ],
+      "license": "Community aggregation of Receita Federal open data; BrasilAPI MIT",
+      "attribution": "BrasilAPI / Receita Federal do Brasil",
+      "fields": {
+        "identifiers.cnpj": "16670085000155",
+        "facts.industry": "Locação de automóveis sem condutor",
+        "facts.legal_form": "Sociedade Anônima Aberta"
+      }
+    },
+    {
+      "id": "holdout-companies-03",
+      "question": "What legal form does DNB Bank ASA have in the Norwegian Central Coordinating Register for Legal Entities, and when was it registered there?",
+      "question_sha256": "19a5bf220eda16e11658e105ba3e5bc3e29e9ed77a456847d2d38831a1cb8db1",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "brreg-enhetsregisteret",
+        "capability": "companies.search",
+        "options": {
+          "name": "DNB Bank ASA",
+          "limit": 10
+        },
+        "start": 0
+      },
+      "selected": "brreg-enhetsregisteret:984851006",
+      "response_sha256": "27d9697677585b58f5e451351782269cd7eecd125c487f0d43dc395f1090443d",
+      "fetched_at": "2026-12-13T18:25:31.288035+00:00",
+      "hosts": [
+        "data.brreg.no"
+      ],
+      "source_urls": [
+        "https://data.brreg.no/enhetsregisteret/api/enheter?navn=DNB+Bank+ASA&size=10&page=0"
+      ],
+      "license": "Norwegian Licence for Open Government Data (NLOD)",
+      "attribution": "Brønnøysund Register Centre (Brønnøysundregistrene)",
+      "fields": {
+        "title": "DNB BANK ASA",
+        "facts.legal_form": "Allmennaksjeselskap",
+        "facts.registration_date": "2002-09-12"
+      }
+    },
+    {
+      "id": "holdout-companies-04",
+      "question": "What is Orkla ASA's Norwegian organisation number and its registered NACE industry code?",
+      "question_sha256": "d7da4b48e363184954bb2c5a55c258be7a3ecf31096a30684d40c49e1961cea0",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "brreg-enhetsregisteret",
+        "capability": "companies.search",
+        "options": {
+          "name": "Orkla ASA",
+          "limit": 10
+        },
+        "start": 0
+      },
+      "selected": "brreg-enhetsregisteret:910747711",
+      "response_sha256": "56879c8fe2a59f31475d7237d647284cddaa0187b948959b081e9b19c1cc4f3a",
+      "fetched_at": "2026-12-13T18:25:32.612413+00:00",
+      "hosts": [
+        "data.brreg.no"
+      ],
+      "source_urls": [
+        "https://data.brreg.no/enhetsregisteret/api/enheter?navn=Orkla+ASA&size=10&page=0"
+      ],
+      "license": "Norwegian Licence for Open Government Data (NLOD)",
+      "attribution": "Brønnøysund Register Centre (Brønnøysundregistrene)",
+      "fields": {
+        "title": "ORKLA ASA",
+        "identifiers.organisation_number": "910747711",
+        "identifiers.nace": "10.850"
+      }
+    },
+    {
+      "id": "holdout-companies-05",
+      "question": "What is the SIREN of LVMH Moët Hennessy Louis Vuitton, and which postal district of Paris is its registered office in?",
+      "question_sha256": "01b7c58e6fcb23efe23ef665c5a457f8d739f42735ca7820b28e5565e079bd08",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "fr-recherche-entreprises",
+        "capability": "companies.search",
+        "options": {
+          "query": "LVMH Moët Hennessy Louis Vuitton",
+          "limit": 10
+        },
+        "start": 0
+      },
+      "selected": "fr-recherche-entreprises:775670417",
+      "response_sha256": "a855cade13ae4bfa18f6b87a6cb2465b856e7a97546dea170516848002eedafb",
+      "fetched_at": "2026-12-13T18:25:26.648739+00:00",
+      "hosts": [
+        "recherche-entreprises.api.gouv.fr"
+      ],
+      "source_urls": [
+        "https://recherche-entreprises.api.gouv.fr/search?q=LVMH+Mo%C3%ABt+Hennessy+Louis+Vuitton&page=1&per_page=10"
+      ],
+      "license": "Underlying INSEE SIRENE and INPI RNE data under Licence Ouverte 2.0 (Etalab); public API operated by DINUM",
+      "attribution": "Annuaire des Entreprises (DINUM)",
+      "fields": {
+        "title": "LVMH MOET HENNESSY LOUIS VUITTON",
+        "identifiers.siren": "775670417",
+        "facts.location": "75008 PARIS"
+      }
+    },
+    {
+      "id": "holdout-companies-06",
+      "question": "In the French company register, what are the SIREN and the main activity (NAF) code of Schneider Electric SE?",
+      "question_sha256": "8cb2f6c81a40e202b1e323fc8b43870754b98440318e6b870e58b27521a80737",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "fr-recherche-entreprises",
+        "capability": "companies.search",
+        "options": {
+          "query": "Schneider Electric SE",
+          "limit": 10
+        },
+        "start": 0
+      },
+      "selected": "fr-recherche-entreprises:542048574",
+      "response_sha256": "dd3a75e0115e5e62f554aa43e39fe99c5c16ce4959fbe1752f6498e5f3c9ebd4",
+      "fetched_at": "2026-12-13T18:25:27.786099+00:00",
+      "hosts": [
+        "recherche-entreprises.api.gouv.fr"
+      ],
+      "source_urls": [
+        "https://recherche-entreprises.api.gouv.fr/search?q=Schneider+Electric+SE&page=1&per_page=10"
+      ],
+      "license": "Underlying INSEE SIRENE and INPI RNE data under Licence Ouverte 2.0 (Etalab); public API operated by DINUM",
+      "attribution": "Annuaire des Entreprises (DINUM)",
+      "fields": {
+        "title": "SCHNEIDER ELECTRIC SE",
+        "identifiers.siren": "542048574",
+        "identifiers.naf": "64.20Z"
+      }
+    },
+    {
+      "id": "holdout-companies-07",
+      "question": "What is the LEI of Nokia Oyj, and in which city is its registered headquarters?",
+      "question_sha256": "4001ecfaa05e39fe6e40bc8a351734bd0350155755bfbbc2df2ecbd2dc855697",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "gleif",
+        "capability": "lei-records.search",
+        "options": {
+          "query": "Nokia Oyj",
+          "field": "entity.legalName"
+        },
+        "start": 0
+      },
+      "selected": "gleif:549300A0JPRWG1KI7U06",
+      "response_sha256": "35227f468f32ceebd0208db0db09e7ee0f447a0c14a0a7c611a37d4746366e0b",
+      "fetched_at": "2026-12-13T18:25:03.695864+00:00",
+      "hosts": [
+        "api.gleif.org"
+      ],
+      "source_urls": [
+        "https://api.gleif.org/api/v1/lei-records?filter%5Bentity.legalName%5D=Nokia+Oyj&page%5Bsize%5D=20&page%5Bnumber%5D=1"
+      ],
+      "license": "GLEIF terms; LEI data is public",
+      "attribution": "Global Legal Entity Identifier Foundation",
+      "fields": {
+        "title": "Nokia Oyj",
+        "identifiers.lei": "549300A0JPRWG1KI7U06",
+        "facts.headquarters": "Karakaari 7, Espoo, FI-18, FI, 02610"
+      }
+    },
+    {
+      "id": "holdout-companies-08",
+      "question": "Which city is Allianz SE's registered headquarters in according to its legal entity record, and what is its LEI?",
+      "question_sha256": "40b8615e3661b105fbb76a62d26e51d07e663ffdae45b6bf0681afe026100147",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "gleif",
+        "capability": "lei-records.search",
+        "options": {
+          "query": "Allianz SE",
+          "field": "entity.legalName"
+        },
+        "start": 0
+      },
+      "selected": "gleif:529900K9B0N5BT694847",
+      "response_sha256": "ca7185dcccd7bf9f5a3109e80f2210d62ce0f4ce3d9eadec3b8ab421641b0012",
+      "fetched_at": "2026-12-13T18:25:17.639193+00:00",
+      "hosts": [
+        "api.gleif.org"
+      ],
+      "source_urls": [
+        "https://api.gleif.org/api/v1/lei-records?filter%5Bentity.legalName%5D=Allianz+SE&page%5Bsize%5D=20&page%5Bnumber%5D=1"
+      ],
+      "license": "GLEIF terms; LEI data is public",
+      "attribution": "Global Legal Entity Identifier Foundation",
+      "fields": {
+        "title": "Allianz SE",
+        "identifiers.lei": "529900K9B0N5BT694847",
+        "facts.headquarters": "Königinstr. 28, München, DE-BY, DE, 80802"
+      }
+    },
+    {
+      "id": "holdout-companies-09",
+      "question": "What street address does the Global LEI database give as the headquarters of the legal entity named exactly SAP SE, and what is its LEI?",
+      "question_sha256": "f1e58fd92ec4df7cdfed3164c94802e4914f48cf15cd1cccacbd8d3accd47557",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "gleif",
+        "capability": "lei-records.search",
+        "options": {
+          "query": "SAP SE",
+          "field": "entity.legalName"
+        },
+        "start": 0
+      },
+      "selected": "gleif:529900D6BF99LW9R2E68",
+      "response_sha256": "37f1e750201666e155f1433dcd71e8ab8f91223dc5548aea000748f6be70cd78",
+      "fetched_at": "2026-12-13T18:25:20.544962+00:00",
+      "hosts": [
+        "api.gleif.org"
+      ],
+      "source_urls": [
+        "https://api.gleif.org/api/v1/lei-records?filter%5Bentity.legalName%5D=SAP+SE&page%5Bsize%5D=20&page%5Bnumber%5D=1"
+      ],
+      "license": "GLEIF terms; LEI data is public",
+      "attribution": "Global Legal Entity Identifier Foundation",
+      "fields": {
+        "title": "SAP SE",
+        "identifiers.lei": "529900D6BF99LW9R2E68",
+        "facts.headquarters": "Dietmar-Hopp-Allee 16, Walldorf, DE-BW, DE, 69190"
+      }
+    },
+    {
+      "id": "holdout-companies-10",
+      "question": "What is the LEI of Heineken N.V. (not Heineken Holding N.V.), and on which street is its headquarters?",
+      "question_sha256": "8c0cbaf5874ac7aa644678476cfed912f4694a19e4fef8aed28a9ec74b093f07",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "gleif",
+        "capability": "lei-records.search",
+        "options": {
+          "query": "Heineken N.V.",
+          "field": "entity.legalName"
+        },
+        "start": 0
+      },
+      "selected": "gleif:724500K5PTPSST86UQ23",
+      "response_sha256": "b6bf9dcd7b5394a1f0a0836fb4dbf6053602afd5a2c3b6268a57205e8650d1d7",
+      "fetched_at": "2026-12-13T18:24:58.570882+00:00",
+      "hosts": [
+        "api.gleif.org"
+      ],
+      "source_urls": [
+        "https://api.gleif.org/api/v1/lei-records?filter%5Bentity.legalName%5D=Heineken+N.V.&page%5Bsize%5D=20&page%5Bnumber%5D=1"
+      ],
+      "license": "GLEIF terms; LEI data is public",
+      "attribution": "Global Legal Entity Identifier Foundation",
+      "fields": {
+        "title": "Heineken N.V.",
+        "identifiers.lei": "724500K5PTPSST86UQ23",
+        "facts.headquarters": "Tweede Weteringplantsoen 21, Amsterdam, NL, 1017ZD"
+      }
+    },
+    {
+      "id": "holdout-banking-01",
+      "question": "What is the street address of the Cashmere Valley Bank branch in Leavenworth, Washington?",
+      "question_sha256": "0c12bd2c2ca7f1555c6835cb2a88339ef6aeb94705b732559bc70645f0884183",
+      "outcome": "answered",
+      "reads": 2,
+      "publisher_attempts": 2,
+      "issues": [],
+      "call": {
+        "provider": "fdic-banks",
+        "capability": "locations.search",
+        "options": {
+          "cert": 1265,
+          "limit": 100
+        },
+        "start": 0
+      },
+      "selected": "fdic-banks:location:1265:189111",
+      "response_sha256": "77846cb62b27a0c2c9602699fa1ff312b504edef4917fff22222b446b726fc61",
+      "fetched_at": "2026-12-13T18:25:11.978504+00:00",
+      "hosts": [
+        "api.fdic.gov"
+      ],
+      "source_urls": [
+        "https://api.fdic.gov/banks/locations?filters=CERT%3A1265&fields=CERT%2CNAME%2CCITY%2CSTALP%2CZIP%2CADDRESS%2CCOUNTY%2CMAINOFF&limit=100&offset=0&format=json"
+      ],
+      "license": "FDIC public data via the BankFind Suite API; no registration or key required",
+      "attribution": "Federal Deposit Insurance Corporation (FDIC)",
+      "fields": {
+        "title": "Cashmere Valley Bank",
+        "facts.address": "980 Us Highway 2, Leavenworth, WA, 98826"
+      }
+    },
+    {
+      "id": "holdout-banking-02",
+      "question": "Where is the Coudersport, Pennsylvania branch of The Juniata Valley Bank located?",
+      "question_sha256": "67f29853b3ff1fd2f9bfd6aca8e20c881d3afd727179d413ea677a3c767cd3e8",
+      "outcome": "answered",
+      "reads": 2,
+      "publisher_attempts": 2,
+      "issues": [],
+      "call": {
+        "provider": "fdic-banks",
+        "capability": "locations.search",
+        "options": {
+          "cert": 7614,
+          "limit": 100
+        },
+        "start": 0
+      },
+      "selected": "fdic-banks:location:7614:216368",
+      "response_sha256": "8b5bd61d03827b1c72cd15255359a038729893efeb4bb0606c9ffc6b1fba38c2",
+      "fetched_at": "2026-12-13T18:25:10.679872+00:00",
+      "hosts": [
+        "api.fdic.gov"
+      ],
+      "source_urls": [
+        "https://api.fdic.gov/banks/locations?filters=CERT%3A7614&fields=CERT%2CNAME%2CCITY%2CSTALP%2CZIP%2CADDRESS%2CCOUNTY%2CMAINOFF&limit=100&offset=0&format=json"
+      ],
+      "license": "FDIC public data via the BankFind Suite API; no registration or key required",
+      "attribution": "Federal Deposit Insurance Corporation (FDIC)",
+      "fields": {
+        "title": "The Juniata Valley Bank",
+        "facts.address": "118 E 2nd St, Coudersport, PA, 16915"
+      }
+    },
+    {
+      "id": "holdout-banking-03",
+      "question": "What is the web address and home city of Chemung Canal Trust Company, the New York bank?",
+      "question_sha256": "e785c43e73b066d328f762cbf75ada54a8b0e02bd30c09c5f84119e748ae6f82",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "fdic-banks",
+        "capability": "institutions.search",
+        "options": {
+          "name": "Chemung Canal Trust",
+          "state": "NY"
+        },
+        "start": 0
+      },
+      "selected": "fdic-banks:597",
+      "response_sha256": "ba8ffff4dcd4dbdd3c5db06fc0e5200ccd80454989443490ed62b402ec7416ea",
+      "fetched_at": "2026-12-13T18:25:18.173903+00:00",
+      "hosts": [
+        "api.fdic.gov"
+      ],
+      "source_urls": [
+        "https://api.fdic.gov/banks/institutions?filters=STALP%3A%22NY%22+AND+ACTIVE%3A1&fields=CERT%2CNAME%2CCITY%2CSTALP%2CSTNAME%2CASSET%2CACTIVE%2CWEBADDR%2CNAMEHCR%2CFED_RSSD%2CRSSDHCR%2CBKCLASS%2CCHRTAGNT&limit=20&offset=0&format=json&sort_by=ASSET&sort_order=DESC&search=NAME%3A%22Chemung+Canal+Trust%22"
+      ],
+      "license": "FDIC public data via the BankFind Suite API; no registration or key required",
+      "attribution": "Federal Deposit Insurance Corporation (FDIC)",
+      "fields": {
+        "title": "Chemung Canal Trust Company, National Association",
+        "facts.website": "https://WWW.CHEMUNGCANAL.COM",
+        "facts.headquarters": "Elmira, NY"
+      }
+    },
+    {
+      "id": "holdout-banking-04",
+      "question": "What is the FDIC certificate number of First Farmers and Merchants Bank in Tennessee, and which city is it based in?",
+      "question_sha256": "034f506f515a0cd2088122bce63ecd4804581c6768cb0920badff6580963bfe5",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "fdic-banks",
+        "capability": "institutions.search",
+        "options": {
+          "name": "First Farmers and Merchants",
+          "state": "TN"
+        },
+        "start": 0
+      },
+      "selected": "fdic-banks:1487",
+      "response_sha256": "9e2c080327d608bd30d0b8bb13c749deb3e9fa4bb988eb24a2dba0a664fa7d9c",
+      "fetched_at": "2026-12-13T18:25:19.735128+00:00",
+      "hosts": [
+        "api.fdic.gov"
+      ],
+      "source_urls": [
+        "https://api.fdic.gov/banks/institutions?filters=STALP%3A%22TN%22+AND+ACTIVE%3A1&fields=CERT%2CNAME%2CCITY%2CSTALP%2CSTNAME%2CASSET%2CACTIVE%2CWEBADDR%2CNAMEHCR%2CFED_RSSD%2CRSSDHCR%2CBKCLASS%2CCHRTAGNT&limit=20&offset=0&format=json&sort_by=ASSET&sort_order=DESC&search=NAME%3A%22First+Farmers+and+Merchants%22"
+      ],
+      "license": "FDIC public data via the BankFind Suite API; no registration or key required",
+      "attribution": "Federal Deposit Insurance Corporation (FDIC)",
+      "fields": {
+        "title": "First Farmers and Merchants Bank",
+        "identifiers.fdic_cert": "1487",
+        "facts.headquarters": "Columbia, TN"
+      }
+    },
+    {
+      "id": "holdout-banking-05",
+      "question": "Which city is Mechanics Bank, a California bank, headquartered in, and what is its FDIC certificate number?",
+      "question_sha256": "b063638fe7e97f4dc393cae66f2852c4606b5bb38464b779e3417ff808ef29fa",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "fdic-banks",
+        "capability": "institutions.search",
+        "options": {
+          "name": "Mechanics Bank",
+          "state": "CA"
+        },
+        "start": 0
+      },
+      "selected": "fdic-banks:1768",
+      "response_sha256": "89ec1e9340d41bbe61c766112b6c3fb23069252fa49cc08475b748a4dd10f831",
+      "fetched_at": "2026-12-13T18:24:55.372363+00:00",
+      "hosts": [
+        "api.fdic.gov"
+      ],
+      "source_urls": [
+        "https://api.fdic.gov/banks/institutions?filters=STALP%3A%22CA%22+AND+ACTIVE%3A1&fields=CERT%2CNAME%2CCITY%2CSTALP%2CSTNAME%2CASSET%2CACTIVE%2CWEBADDR%2CNAMEHCR%2CFED_RSSD%2CRSSDHCR%2CBKCLASS%2CCHRTAGNT&limit=20&offset=0&format=json&sort_by=ASSET&sort_order=DESC&search=NAME%3A%22Mechanics+Bank%22"
+      ],
+      "license": "FDIC public data via the BankFind Suite API; no registration or key required",
+      "attribution": "Federal Deposit Insurance Corporation (FDIC)",
+      "fields": {
+        "title": "Mechanics Bank",
+        "identifiers.fdic_cert": "1768",
+        "facts.headquarters": "Walnut Creek, CA"
+      }
+    },
+    {
+      "id": "holdout-banking-06",
+      "question": "How much total assets, in thousands of dollars, did The Ohio Valley Bank Company of Gallipolis, Ohio report to the FDIC as of December 31, 2022?",
+      "question_sha256": "df4662f9feccfacecaa64928193c348ddddaa63e45203d561bfcc82572f9117a",
+      "outcome": "answered",
+      "reads": 2,
+      "publisher_attempts": 2,
+      "issues": [],
+      "call": {
+        "provider": "fdic-banks",
+        "capability": "financials.get",
+        "options": {
+          "cert": 384,
+          "report_date": "2022-12-31"
+        },
+        "start": 0
+      },
+      "selected": "fdic-banks:384:2022-12-31:total_assets",
+      "response_sha256": "7871ecbdaabd57b9ca7e9412b25c9c598f682e50b0249481f632a13cd3e5275c",
+      "fetched_at": "2026-12-13T18:25:25.496577+00:00",
+      "hosts": [
+        "api.fdic.gov"
+      ],
+      "source_urls": [
+        "https://api.fdic.gov/banks/financials?filters=CERT%3A384+AND+REPDTE%3A20221231&fields=CERT%2CREPDTE%2CASSET%2CDEP%2CNETINC%2CLNLSNET%2CEQ&limit=1&format=json"
+      ],
+      "license": "FDIC public data via the BankFind Suite API; no registration or key required",
+      "attribution": "Federal Deposit Insurance Corporation (FDIC)",
+      "fields": {
+        "identifiers.fdic_cert": "384",
+        "facts.metric": "total_assets_thousand_usd",
+        "facts.value": 1193379.0,
+        "facts.observed_at": "2022-12-31T00:00:00Z"
+      }
+    },
+    {
+      "id": "holdout-banking-07",
+      "question": "How much net income did Isabella Bank of Mount Pleasant, Michigan report to the FDIC for the year ended December 31, 2023, in thousands of dollars?",
+      "question_sha256": "d7baa21e708795975408e05e584f5ac42735daa157dacc31b69142fc65e5eb83",
+      "outcome": "answered",
+      "reads": 2,
+      "publisher_attempts": 2,
+      "issues": [],
+      "call": {
+        "provider": "fdic-banks",
+        "capability": "financials.get",
+        "options": {
+          "cert": 1005,
+          "report_date": "2023-12-31"
+        },
+        "start": 0
+      },
+      "selected": "fdic-banks:1005:2023-12-31:net_income",
+      "response_sha256": "8b184efb07b47aa2b872e75e62da882018af28a6de180a06101814bafb7989fd",
+      "fetched_at": "2026-12-13T18:25:09.362776+00:00",
+      "hosts": [
+        "api.fdic.gov"
+      ],
+      "source_urls": [
+        "https://api.fdic.gov/banks/financials?filters=CERT%3A1005+AND+REPDTE%3A20231231&fields=CERT%2CREPDTE%2CASSET%2CDEP%2CNETINC%2CLNLSNET%2CEQ&limit=1&format=json"
+      ],
+      "license": "FDIC public data via the BankFind Suite API; no registration or key required",
+      "attribution": "Federal Deposit Insurance Corporation (FDIC)",
+      "fields": {
+        "identifiers.fdic_cert": "1005",
+        "facts.metric": "net_income_thousand_usd",
+        "facts.value": 20664.0,
+        "facts.observed_at": "2023-12-31T00:00:00Z"
+      }
+    },
+    {
+      "id": "holdout-banking-08",
+      "question": "What are the FDIC certificate number and the Federal Reserve RSSD ID of Stockman Bank of Montana?",
+      "question_sha256": "5918d5904db3760b66c7557462ac0852e200c2f96767a5adcf25120069fd49e1",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "fdic-banks",
+        "capability": "institutions.search",
+        "options": {
+          "name": "Stockman Bank",
+          "state": "MT"
+        },
+        "start": 0
+      },
+      "selected": "fdic-banks:16191",
+      "response_sha256": "8f3c09df6b551f5c10f43cf79be04059971f686e7b07a3ad23ccd0591f84beeb",
+      "fetched_at": "2026-12-13T18:24:56.734903+00:00",
+      "hosts": [
+        "api.fdic.gov"
+      ],
+      "source_urls": [
+        "https://api.fdic.gov/banks/institutions?filters=STALP%3A%22MT%22+AND+ACTIVE%3A1&fields=CERT%2CNAME%2CCITY%2CSTALP%2CSTNAME%2CASSET%2CACTIVE%2CWEBADDR%2CNAMEHCR%2CFED_RSSD%2CRSSDHCR%2CBKCLASS%2CCHRTAGNT&limit=20&offset=0&format=json&sort_by=ASSET&sort_order=DESC&search=NAME%3A%22Stockman+Bank%22"
+      ],
+      "license": "FDIC public data via the BankFind Suite API; no registration or key required",
+      "attribution": "Federal Deposit Insurance Corporation (FDIC)",
+      "fields": {
+        "title": "Stockman Bank of Montana",
+        "identifiers.fdic_cert": "16191",
+        "identifiers.fdic_rssd_id": "651859"
+      }
+    },
+    {
+      "id": "holdout-banking-09",
+      "question": "In which Virginia town is Bank of Clarke headquartered, and what is its FDIC certificate number?",
+      "question_sha256": "ce40ced2c8a3b7d4c0c73455eb97c6a44605ab65656d63ceb8ed28e81cfa3d22",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "fdic-banks",
+        "capability": "institutions.search",
+        "options": {
+          "name": "Bank of Clarke",
+          "state": "VA"
+        },
+        "start": 0
+      },
+      "selected": "fdic-banks:6123",
+      "response_sha256": "0165564c202fe4e5772491aaa6748e9010fe05cb0cfd779871efa9ffcf1aec9a",
+      "fetched_at": "2026-12-13T18:24:52.203520+00:00",
+      "hosts": [
+        "api.fdic.gov"
+      ],
+      "source_urls": [
+        "https://api.fdic.gov/banks/institutions?filters=STALP%3A%22VA%22+AND+ACTIVE%3A1&fields=CERT%2CNAME%2CCITY%2CSTALP%2CSTNAME%2CASSET%2CACTIVE%2CWEBADDR%2CNAMEHCR%2CFED_RSSD%2CRSSDHCR%2CBKCLASS%2CCHRTAGNT&limit=20&offset=0&format=json&sort_by=ASSET&sort_order=DESC&search=NAME%3A%22Bank+of+Clarke%22"
+      ],
+      "license": "FDIC public data via the BankFind Suite API; no registration or key required",
+      "attribution": "Federal Deposit Insurance Corporation (FDIC)",
+      "fields": {
+        "title": "Bank Of Clarke",
+        "identifiers.fdic_cert": "6123",
+        "facts.headquarters": "Berryville, VA"
+      }
+    },
+    {
+      "id": "holdout-banking-10",
+      "question": "Which FDIC-insured bank holds certificate number 7151, and in which New York town is it headquartered?",
+      "question_sha256": "838aa3b0c00c8c6d6dce2488ae4ffcf6daff5ca44efa70e5bbd0bfa4abfa5e61",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "fdic-banks",
+        "capability": "institutions.get",
+        "options": {
+          "cert": 7151
+        },
+        "start": 0
+      },
+      "selected": "fdic-banks:7151",
+      "response_sha256": "b180240486a8bfcdd83fa44504771f1ee9e903d85ce92b3f8bb43fdaa0f8b3a2",
+      "fetched_at": "2026-12-13T18:24:57.903906+00:00",
+      "hosts": [
+        "api.fdic.gov"
+      ],
+      "source_urls": [
+        "https://api.fdic.gov/banks/institutions?filters=CERT%3A7151&fields=CERT%2CNAME%2CCITY%2CSTALP%2CSTNAME%2CASSET%2CACTIVE%2CWEBADDR%2CNAMEHCR%2CFED_RSSD%2CRSSDHCR%2CBKCLASS%2CCHRTAGNT&limit=1&format=json"
+      ],
+      "license": "FDIC public data via the BankFind Suite API; no registration or key required",
+      "attribution": "Federal Deposit Insurance Corporation (FDIC)",
+      "fields": {
+        "title": "The Lyons National Bank",
+        "facts.headquarters": "Lyons, NY",
+        "identifiers.fdic_cert": "7151"
+      }
+    },
+    {
+      "id": "holdout-nonprofits-01",
+      "question": "In which U.S. city is the Free Software Foundation based, and what is its EIN?",
+      "question_sha256": "c51b962883fcb6eb5c3a278b545f5f3c9ea8da41186de5ac072dde7f6f786e45",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "propublica-nonprofits",
+        "capability": "organizations.search",
+        "options": {
+          "query": "Free Software Foundation"
+        },
+        "start": 0
+      },
+      "selected": "propublica-nonprofits:42888848",
+      "response_sha256": "bb12327581eae6e19bb07e070a7a4318d7eff5777351911ba4611dc964357c77",
+      "fetched_at": "2026-12-13T18:25:10.217424+00:00",
+      "hosts": [
+        "projects.propublica.org"
+      ],
+      "source_urls": [
+        "https://projects.propublica.org/nonprofits/api/v2/search.json?q=Free+Software+Foundation&page=0"
+      ],
+      "license": "IRS Exempt Organizations public files (U.S. public data) served under ProPublica Nonprofit Explorer API terms",
+      "attribution": "ProPublica Nonprofit Explorer",
+      "fields": {
+        "title": "Free Software Foundation Inc",
+        "identifiers.ein": "04-2888848",
+        "facts.location": "Boston, MA"
+      }
+    },
+    {
+      "id": "holdout-nonprofits-02",
+      "question": "What is the EIN of Carnegie Corporation of New York, and on what date did the IRS rule it tax-exempt?",
+      "question_sha256": "a33cc80004d4413dc81906be1f60454cb296440076c61801640f92e65946920d",
+      "outcome": "answered",
+      "reads": 2,
+      "publisher_attempts": 2,
+      "issues": [],
+      "call": {
+        "provider": "propublica-nonprofits",
+        "capability": "organizations.get",
+        "options": {
+          "ein": "131628151"
+        },
+        "start": 0
+      },
+      "selected": "propublica-nonprofits:131628151",
+      "response_sha256": "cec31aa13f5f4859d1909991b7bad65c27a3df58b5bc56e1dcf19b8d709ebf82",
+      "fetched_at": "2026-12-13T18:25:23.753615+00:00",
+      "hosts": [
+        "projects.propublica.org"
+      ],
+      "source_urls": [
+        "https://projects.propublica.org/nonprofits/api/v2/organizations/131628151.json"
+      ],
+      "license": "IRS Exempt Organizations public files (U.S. public data) served under ProPublica Nonprofit Explorer API terms",
+      "attribution": "ProPublica Nonprofit Explorer",
+      "fields": {
+        "title": "Carnegie Corporation Of New York",
+        "identifiers.ein": "13-1628151",
+        "identifiers.irs_ruling_date": "1938-05-01"
+      }
+    },
+    {
+      "id": "holdout-nonprofits-03",
+      "question": "Which city and state is United Way Worldwide based in, and when was its IRS tax-exempt ruling dated?",
+      "question_sha256": "2be76475cf8439f60ac1e75171015c3af4e47789742949199101370006dcb65a",
+      "outcome": "answered",
+      "reads": 2,
+      "publisher_attempts": 2,
+      "issues": [],
+      "call": {
+        "provider": "propublica-nonprofits",
+        "capability": "organizations.get",
+        "options": {
+          "ein": "131635294"
+        },
+        "start": 0
+      },
+      "selected": "propublica-nonprofits:131635294",
+      "response_sha256": "5191cb9f76c116acd37ae4b297789ea774f9881976112e0803071f4355ba1bae",
+      "fetched_at": "2026-12-13T18:25:26.648455+00:00",
+      "hosts": [
+        "projects.propublica.org"
+      ],
+      "source_urls": [
+        "https://projects.propublica.org/nonprofits/api/v2/organizations/131635294.json"
+      ],
+      "license": "IRS Exempt Organizations public files (U.S. public data) served under ProPublica Nonprofit Explorer API terms",
+      "attribution": "ProPublica Nonprofit Explorer",
+      "fields": {
+        "title": "United Way Worldwide",
+        "facts.location": "Alexandria, VA",
+        "identifiers.irs_ruling_date": "1934-09-01"
+      }
+    },
+    {
+      "id": "holdout-nonprofits-04",
+      "question": "What is the EIN of the Apache Software Foundation and which U.S. city is its filing address in?",
+      "question_sha256": "9b461e3aed4a3017ee12dc6045310429e1830ba6a70f9d562c1750eb5c190a01",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "propublica-nonprofits",
+        "capability": "organizations.search",
+        "options": {
+          "query": "Apache Software Foundation"
+        },
+        "start": 0
+      },
+      "selected": "propublica-nonprofits:470825376",
+      "response_sha256": "bbdf670a3b2e78d6b2fc6e66a2d27729b63af2194f3a48dad4c3a21ececdf622",
+      "fetched_at": "2026-12-13T18:25:13.283408+00:00",
+      "hosts": [
+        "projects.propublica.org"
+      ],
+      "source_urls": [
+        "https://projects.propublica.org/nonprofits/api/v2/search.json?q=Apache+Software+Foundation&page=0"
+      ],
+      "license": "IRS Exempt Organizations public files (U.S. public data) served under ProPublica Nonprofit Explorer API terms",
+      "attribution": "ProPublica Nonprofit Explorer",
+      "fields": {
+        "title": "Apache Software Foundation",
+        "identifiers.ein": "47-0825376",
+        "facts.location": "Wilmington, DE"
+      }
+    },
+    {
+      "id": "holdout-nonprofits-05",
+      "question": "Which U.S. tax-exempt organization has EIN 53-0196517, and in which city is it located?",
+      "question_sha256": "491013d6a42a8a0f7134b57ab977ff31bd4784602eb5aba50daac7d59482095a",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "propublica-nonprofits",
+        "capability": "organizations.get",
+        "options": {
+          "ein": "530196517"
+        },
+        "start": 0
+      },
+      "selected": "propublica-nonprofits:530196517",
+      "response_sha256": "fa542729fd3ea97c63bd837aba8c81fe8122dd3452670f64891836d2e5478f62",
+      "fetched_at": "2026-12-13T18:24:49.883816+00:00",
+      "hosts": [
+        "projects.propublica.org"
+      ],
+      "source_urls": [
+        "https://projects.propublica.org/nonprofits/api/v2/organizations/530196517.json"
+      ],
+      "license": "IRS Exempt Organizations public files (U.S. public data) served under ProPublica Nonprofit Explorer API terms",
+      "attribution": "ProPublica Nonprofit Explorer",
+      "fields": {
+        "title": "Goodwill Industries International Inc",
+        "facts.location": "Rockville, MD",
+        "identifiers.ein": "53-0196517"
+      }
+    },
+    {
+      "id": "holdout-nonprofits-06",
+      "question": "What is the ROR identifier of the University of Helsinki, and in what year was it established?",
+      "question_sha256": "1d4a978e5bb16bcd07d10199f6313d4e39c6d728e21ed19b421a838d93282c31",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "ror",
+        "capability": "organizations.search",
+        "options": {
+          "query": "University of Helsinki",
+          "country_code": "FI"
+        },
+        "start": 0
+      },
+      "selected": "ror:040af2s02",
+      "response_sha256": "6801775c440d4d263fa4e59be7a243b3a725bbb1a7bbca609cba7b39717c74bd",
+      "fetched_at": "2026-12-13T18:25:33.825503+00:00",
+      "hosts": [
+        "api.ror.org"
+      ],
+      "source_urls": [
+        "https://api.ror.org/v2/organizations?query=University+of+Helsinki&page=1&filter=country.country_code%3AFI"
+      ],
+      "license": "CC0 1.0",
+      "attribution": "Research Organization Registry (ROR)",
+      "fields": {
+        "title": "University of Helsinki",
+        "identifiers.ror": "040af2s02",
+        "identifiers.established": "1640"
+      }
+    },
+    {
+      "id": "holdout-nonprofits-07",
+      "question": "What is the official website and ROR ID of the National University of Singapore in the Research Organization Registry?",
+      "question_sha256": "c7eef20c12bec064c0c605760ae2e0da9713aee7097f9c7a7c1c57f6867fa370",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "ror",
+        "capability": "organizations.search",
+        "options": {
+          "query": "National University of Singapore",
+          "country_code": "SG"
+        },
+        "start": 0
+      },
+      "selected": "ror:01tgyzw49",
+      "response_sha256": "0918e042db3cdf550c2d0789c599ccd82c0d0a0351d071b88f32189a8d33ef27",
+      "fetched_at": "2026-12-13T18:25:30.013116+00:00",
+      "hosts": [
+        "api.ror.org"
+      ],
+      "source_urls": [
+        "https://api.ror.org/v2/organizations?query=National+University+of+Singapore&page=1&filter=country.country_code%3ASG"
+      ],
+      "license": "CC0 1.0",
+      "attribution": "Research Organization Registry (ROR)",
+      "fields": {
+        "title": "National University of Singapore",
+        "identifiers.ror": "01tgyzw49",
+        "facts.website": "https://www.nus.edu.sg/"
+      }
+    },
+    {
+      "id": "holdout-nonprofits-08",
+      "question": "What is Cats Protection's registered charity number in England and Wales, and when was it registered?",
+      "question_sha256": "4c5c0eb5a4a30cf4dbf389b2be6f9597ff35284c3134e6d609faa48d7d2dcd79",
+      "outcome": "answered",
+      "reads": 2,
+      "publisher_attempts": 2,
+      "issues": [],
+      "call": {
+        "provider": "uk-findthatcharity",
+        "capability": "organizations.get",
+        "options": {
+          "orgid": "GB-CHC-203644"
+        },
+        "start": 0
+      },
+      "selected": "uk-findthatcharity:GB-CHC-203644",
+      "response_sha256": "4ecbc8657e3aba6ba1c7d79f83ece7645f71a1a3067b19c73713f2474d299b66",
+      "fetched_at": "2026-12-13T18:25:03.762377+00:00",
+      "hosts": [
+        "findthatcharity.uk"
+      ],
+      "source_urls": [
+        "https://findthatcharity.uk/orgid/GB-CHC-203644.json"
+      ],
+      "license": "Charity Commission register data under the Open Government Licence; aggregation CC0",
+      "attribution": "findthatcharity.uk / The Charity Commission for England and Wales",
+      "fields": {
+        "title": "CATS PROTECTION",
+        "identifiers.charity_number": "203644",
+        "facts.registration_date": "1962-09-22"
+      }
+    },
+    {
+      "id": "holdout-nonprofits-09",
+      "question": "What are The Royal Horticultural Society's charity number and company number?",
+      "question_sha256": "80913dc49ca8801a46d1714f040e88ac87c96c3d5829c2ffd9aea6e19bbf4d9e",
+      "outcome": "answered",
+      "reads": 2,
+      "publisher_attempts": 2,
+      "issues": [],
+      "call": {
+        "provider": "uk-findthatcharity",
+        "capability": "organizations.get",
+        "options": {
+          "orgid": "GB-CHC-222879"
+        },
+        "start": 0
+      },
+      "selected": "uk-findthatcharity:GB-CHC-222879",
+      "response_sha256": "6cf95a9934784c367a6e1ad9fafa75be6de13755db76bd407a6a3591783ec3bb",
+      "fetched_at": "2026-12-13T18:25:06.886614+00:00",
+      "hosts": [
+        "findthatcharity.uk"
+      ],
+      "source_urls": [
+        "https://findthatcharity.uk/orgid/GB-CHC-222879.json"
+      ],
+      "license": "Charity Commission register data under the Open Government Licence; aggregation CC0",
+      "attribution": "findthatcharity.uk / The Charity Commission for England and Wales",
+      "fields": {
+        "title": "THE ROYAL HORTICULTURAL SOCIETY",
+        "identifiers.charity_number": "222879",
+        "identifiers.company_number": "RC000480"
+      }
+    },
+    {
+      "id": "holdout-nonprofits-10",
+      "question": "Which charity is registered in England and Wales under charity number 263710, and when was it registered?",
+      "question_sha256": "5a4baa8a951dc298c499c8b8b83002797bbc86edeea2c800c9fc09cd45dc36e6",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "uk-findthatcharity",
+        "capability": "organizations.get",
+        "options": {
+          "orgid": "GB-CHC-263710"
+        },
+        "start": 0
+      },
+      "selected": "uk-findthatcharity:GB-CHC-263710",
+      "response_sha256": "8e22a644677749d01dff15e7786360cb6038b64c1926562fd31fabc35c400939",
+      "fetched_at": "2026-12-13T18:24:51.061112+00:00",
+      "hosts": [
+        "findthatcharity.uk"
+      ],
+      "source_urls": [
+        "https://findthatcharity.uk/orgid/GB-CHC-263710.json"
+      ],
+      "license": "Charity Commission register data under the Open Government Licence; aggregation CC0",
+      "attribution": "findthatcharity.uk / The Charity Commission for England and Wales",
+      "fields": {
+        "title": "SHELTER, NATIONAL CAMPAIGN FOR HOMELESS PEOPLE LIMITED",
+        "facts.registration_date": "1972-03-16",
+        "identifiers.charity_number": "263710"
+      }
+    },
+    {
+      "id": "holdout-places-01",
+      "question": "Which US city and state does ZIP code 59718 belong to?",
+      "question_sha256": "60ed163c248af127c78458dca581486de530ac39bab591d974ff252b10c708be",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "zippopotam",
+        "capability": "postal.lookup",
+        "options": {
+          "country": "us",
+          "postal_code": "59718"
+        },
+        "start": 0
+      },
+      "selected": "zippopotam:US:59718",
+      "response_sha256": "8aaf3ffd33b0b9407e2f8dec0d78a72658b867cf96acc1f78ef8533c88124e9c",
+      "fetched_at": "2026-12-13T18:25:01.356134+00:00",
+      "hosts": [
+        "api.zippopotam.us"
+      ],
+      "source_urls": [
+        "https://api.zippopotam.us/us/59718"
+      ],
+      "license": "Postal data adapted from GeoNames (CC BY 4.0); Zippopotam.us free API",
+      "attribution": "Zippopotam.us / GeoNames",
+      "fields": {
+        "identifiers.postal_code": "59718",
+        "facts.name": "Bozeman",
+        "identifiers.state_code": "MT"
+      }
+    },
+    {
+      "id": "holdout-places-02",
+      "question": "I'm mailing something to Telluride in Colorado. What ZIP code does the town use?",
+      "question_sha256": "34d0f08867b4215fd490186af40cdd9c4b28f42ddcc046b57223f43dc30e5ea4",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "zippopotam",
+        "capability": "city.postal_codes",
+        "options": {
+          "country": "us",
+          "state": "CO",
+          "city": "Telluride"
+        },
+        "start": 0
+      },
+      "selected": "zippopotam:US:81435",
+      "response_sha256": "05d9abc877a01aea04ddb0d00bafbfe6e5bc036de773b4e10678eaac5865908e",
+      "fetched_at": "2026-12-13T18:25:17.123617+00:00",
+      "hosts": [
+        "api.zippopotam.us"
+      ],
+      "source_urls": [
+        "https://api.zippopotam.us/us/CO/Telluride"
+      ],
+      "license": "Postal data adapted from GeoNames (CC BY 4.0); Zippopotam.us free API",
+      "attribution": "Zippopotam.us / GeoNames",
+      "fields": {
+        "identifiers.postal_code": "81435",
+        "facts.name": "Telluride",
+        "identifiers.state_code": "CO"
+      }
+    },
+    {
+      "id": "holdout-places-03",
+      "question": "Which city in Spain is served by postal code 08001, and at about what latitude does it sit?",
+      "question_sha256": "1df96094e96fa3f48d21302fd17b41853b472bbf777c014d172eca417cf0b4ce",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "zippopotam",
+        "capability": "postal.lookup",
+        "options": {
+          "country": "es",
+          "postal_code": "08001"
+        },
+        "start": 0
+      },
+      "selected": "zippopotam:ES:08001",
+      "response_sha256": "e93a6ac3679cc654d227567ea9f214ed43ab941f96c2b10819eaa9ae41dcb4fc",
+      "fetched_at": "2026-12-13T18:25:12.896434+00:00",
+      "hosts": [
+        "api.zippopotam.us"
+      ],
+      "source_urls": [
+        "https://api.zippopotam.us/es/08001"
+      ],
+      "license": "Postal data adapted from GeoNames (CC BY 4.0); Zippopotam.us free API",
+      "attribution": "Zippopotam.us / GeoNames",
+      "fields": {
+        "identifiers.postal_code": "08001",
+        "facts.name": "Barcelona",
+        "facts.latitude": 41.3818
+      }
+    },
+    {
+      "id": "holdout-places-04",
+      "question": "In Poland, which locality is assigned postal code 31-001?",
+      "question_sha256": "482621c33edcb5c3fed03e2c02a8c4d7ea2aa58822290ca432e5166415720e9b",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "zippopotam",
+        "capability": "postal.lookup",
+        "options": {
+          "country": "pl",
+          "postal_code": "31-001"
+        },
+        "start": 0
+      },
+      "selected": "zippopotam:PL:31-001",
+      "response_sha256": "77f62365637218a3365c3b0f48073af66a33f38fc2a5e003fa2dceb9a7ba602c",
+      "fetched_at": "2026-12-13T18:25:10.650753+00:00",
+      "hosts": [
+        "api.zippopotam.us"
+      ],
+      "source_urls": [
+        "https://api.zippopotam.us/pl/31-001"
+      ],
+      "license": "Postal data adapted from GeoNames (CC BY 4.0); Zippopotam.us free API",
+      "attribution": "Zippopotam.us / GeoNames",
+      "fields": {
+        "identifiers.postal_code": "31-001",
+        "facts.name": "Kraków",
+        "facts.longitude": 19.9167
+      }
+    },
+    {
+      "id": "holdout-places-05",
+      "question": "What is the ZIP code for Moab, Utah?",
+      "question_sha256": "a66c33749f3d69fbfb4f5748266dc3579a5598004845a4aa554b3e2ac0390ad7",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "zippopotam",
+        "capability": "city.postal_codes",
+        "options": {
+          "country": "us",
+          "state": "UT",
+          "city": "Moab"
+        },
+        "start": 0
+      },
+      "selected": "zippopotam:US:84532",
+      "response_sha256": "a9f4fc4c3e96fb4e2914724ea109f9437b21de5715fcede15607603000fc2346",
+      "fetched_at": "2026-12-13T18:25:09.730479+00:00",
+      "hosts": [
+        "api.zippopotam.us"
+      ],
+      "source_urls": [
+        "https://api.zippopotam.us/us/UT/Moab"
+      ],
+      "license": "Postal data adapted from GeoNames (CC BY 4.0); Zippopotam.us free API",
+      "attribution": "Zippopotam.us / GeoNames",
+      "fields": {
+        "identifiers.postal_code": "84532",
+        "facts.name": "Moab",
+        "identifiers.state_code": "UT"
+      }
+    },
+    {
+      "id": "holdout-places-06",
+      "question": "In New Zealand, which locality uses postcode 6011, and where is it (latitude and longitude)?",
+      "question_sha256": "80bc3ee0d03cbaf5653250c5db89f278d0c3a53287addc803a4cd5f4212af898",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "zippopotam",
+        "capability": "postal.lookup",
+        "options": {
+          "country": "nz",
+          "postal_code": "6011"
+        },
+        "start": 0
+      },
+      "selected": "zippopotam:NZ:6011",
+      "response_sha256": "2c3d30c816c4628187059be3e8bcf2cd220500647d71c9d22bcb438165ec47fb",
+      "fetched_at": "2026-12-13T18:25:16.261391+00:00",
+      "hosts": [
+        "api.zippopotam.us"
+      ],
+      "source_urls": [
+        "https://api.zippopotam.us/nz/6011"
+      ],
+      "license": "Postal data adapted from GeoNames (CC BY 4.0); Zippopotam.us free API",
+      "attribution": "Zippopotam.us / GeoNames",
+      "fields": {
+        "identifiers.postal_code": "6011",
+        "facts.name": "Mount Victoria",
+        "facts.latitude": -41.2829,
+        "facts.longitude": 174.7842
+      }
+    },
+    {
+      "id": "holdout-places-07",
+      "question": "What are the coordinates of Ushuaia in Argentina?",
+      "question_sha256": "14c06bcd4d483802f6518d4fbc0192434f80dc23acefa52aa9faa1b1be2ba362",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "openmeteo",
+        "capability": "geocoding.search",
+        "options": {
+          "name": "Ushuaia",
+          "count": 5
+        },
+        "start": 0
+      },
+      "selected": "openmeteo:3833367",
+      "response_sha256": "1ded38378ca6f5eb7f90cc6f0389304f08e824447c5d74bf4cf863554d2e31ad",
+      "fetched_at": "2026-12-13T18:25:11.996084+00:00",
+      "hosts": [
+        "geocoding-api.open-meteo.com"
+      ],
+      "source_urls": [
+        "https://geocoding-api.open-meteo.com/v1/search?name=Ushuaia&count=5&language=en&format=json"
+      ],
+      "license": "Open-Meteo terms; underlying weather data licenses vary",
+      "attribution": "Open-Meteo",
+      "fields": {
+        "title": "Ushuaia",
+        "facts.address": "Tierra del Fuego, Argentina",
+        "facts.latitude": -54.81084,
+        "facts.longitude": -68.31591
+      }
+    },
+    {
+      "id": "holdout-places-08",
+      "question": "Where is Tallinn, the capital of Estonia? Give me its latitude and longitude.",
+      "question_sha256": "b4ba57a0040714f1e515769b02e8545bbc564d236f7f0afade37253fd0d0ee7f",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "openmeteo",
+        "capability": "geocoding.search",
+        "options": {
+          "name": "Tallinn",
+          "count": 5
+        },
+        "start": 0
+      },
+      "selected": "openmeteo:588409",
+      "response_sha256": "0c7a99dec4e97c0ee61b9b49af65ca8314d2cb06b4aaf0bc33254356d0a699f2",
+      "fetched_at": "2026-12-13T18:25:05.594566+00:00",
+      "hosts": [
+        "geocoding-api.open-meteo.com"
+      ],
+      "source_urls": [
+        "https://geocoding-api.open-meteo.com/v1/search?name=Tallinn&count=5&language=en&format=json"
+      ],
+      "license": "Open-Meteo terms; underlying weather data licenses vary",
+      "attribution": "Open-Meteo",
+      "fields": {
+        "title": "Tallinn",
+        "facts.address": "Harju, Estonia",
+        "facts.latitude": 59.43696,
+        "facts.longitude": 24.75353
+      }
+    },
+    {
+      "id": "holdout-places-09",
+      "question": "I need approximate map coordinates for Ulaanbaatar, Mongolia.",
+      "question_sha256": "64f20bb670ed8a5f5d60d60305528d37dbe3ca04dca3a9467f15a5d5d57022fb",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "openmeteo",
+        "capability": "geocoding.search",
+        "options": {
+          "name": "Ulaanbaatar",
+          "count": 5
+        },
+        "start": 0
+      },
+      "selected": "openmeteo:2028462",
+      "response_sha256": "6769f975c0c350095d7b0d9e2fc14ae6d10546e9813a047ed50cc9cefb3e7a3e",
+      "fetched_at": "2026-12-13T18:25:06.788342+00:00",
+      "hosts": [
+        "geocoding-api.open-meteo.com"
+      ],
+      "source_urls": [
+        "https://geocoding-api.open-meteo.com/v1/search?name=Ulaanbaatar&count=5&language=en&format=json"
+      ],
+      "license": "Open-Meteo terms; underlying weather data licenses vary",
+      "attribution": "Open-Meteo",
+      "fields": {
+        "title": "Ulaanbaatar",
+        "facts.address": "Ulaanbaatar, Mongolia",
+        "facts.latitude": 47.90771,
+        "facts.longitude": 106.88324
+      }
+    },
+    {
+      "id": "holdout-places-10",
+      "question": "Which province of Nepal is Kathmandu listed in, and at what coordinates?",
+      "question_sha256": "5eb31edb57f430b72a2fd72cb371973d9d2f9e700721d61442f8e7944d30727a",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "openmeteo",
+        "capability": "geocoding.search",
+        "options": {
+          "name": "Kathmandu",
+          "count": 5
+        },
+        "start": 0
+      },
+      "selected": "openmeteo:1283240",
+      "response_sha256": "f3ec46dee20ee8af60bc75023534d19a1c03f4470c405599737c8ed526b37e7d",
+      "fetched_at": "2026-12-13T18:25:18.410782+00:00",
+      "hosts": [
+        "geocoding-api.open-meteo.com"
+      ],
+      "source_urls": [
+        "https://geocoding-api.open-meteo.com/v1/search?name=Kathmandu&count=5&language=en&format=json"
+      ],
+      "license": "Open-Meteo terms; underlying weather data licenses vary",
+      "attribution": "Open-Meteo",
+      "fields": {
+        "title": "Kathmandu",
+        "facts.address": "Bagmati Province, Nepal",
+        "facts.latitude": 27.70169
+      }
+    },
+    {
+      "id": "holdout-economics-01",
+      "question": "What was the euro reference exchange rate against the Australian dollar on 26 October 2000?",
+      "question_sha256": "7c103323294572273799890450f8db7911b7b37e3fc275485efc452bfd79a5e0",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "frankfurter",
+        "capability": "rates.range",
+        "options": {
+          "start_date": "2000-10-26",
+          "end_date": "2000-10-26",
+          "base": "EUR",
+          "symbols": [
+            "AUD"
+          ]
+        },
+        "start": 0
+      },
+      "selected": "frankfurter:EUR:AUD:2000-10-26",
+      "response_sha256": "d4f8d11a04b310eadac946b89918d4fafacb2d14f421dcf86df576f66f7c3ffc",
+      "fetched_at": "2026-12-13T18:22:57.832565+00:00",
+      "hosts": [
+        "api.frankfurter.dev"
+      ],
+      "source_urls": [
+        "https://api.frankfurter.dev/v1/2000-10-26..2000-10-26?base=EUR&symbols=AUD"
+      ],
+      "license": "Frankfurter is open source (MIT); rates come from official central-bank sources published on frankfurter.dev/providers",
+      "attribution": "Frankfurter (frankfurter.dev); ECB and other official sources",
+      "fields": {
+        "facts.metric": "fx_rate:EUR/AUD",
+        "facts.observed_at": "2000-10-26T00:00:00Z",
+        "facts.value": 1.5963
+      }
+    },
+    {
+      "id": "holdout-economics-02",
+      "question": "How many US dollars did one British pound buy on 2 March 2009, by the daily reference rates?",
+      "question_sha256": "1d2ffbdcf6711ae9f8081a8212df434a53285aaf99a6f6c979a5b52c5d01c39f",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "frankfurter",
+        "capability": "rates.range",
+        "options": {
+          "start_date": "2009-03-02",
+          "end_date": "2009-03-02",
+          "base": "GBP",
+          "symbols": [
+            "USD"
+          ]
+        },
+        "start": 0
+      },
+      "selected": "frankfurter:GBP:USD:2009-03-02",
+      "response_sha256": "58cc5ea07bb6208564bcca22b9f7507d7df1fe88708e993beb848559416ea751",
+      "fetched_at": "2026-12-13T18:22:55.667482+00:00",
+      "hosts": [
+        "api.frankfurter.dev"
+      ],
+      "source_urls": [
+        "https://api.frankfurter.dev/v1/2009-03-02..2009-03-02?base=GBP&symbols=USD"
+      ],
+      "license": "Frankfurter is open source (MIT); rates come from official central-bank sources published on frankfurter.dev/providers",
+      "attribution": "Frankfurter (frankfurter.dev); ECB and other official sources",
+      "fields": {
+        "facts.metric": "fx_rate:GBP/USD",
+        "facts.observed_at": "2009-03-02T00:00:00Z",
+        "facts.value": 1.4101
+      }
+    },
+    {
+      "id": "holdout-economics-03",
+      "question": "On 28 August 2013, how many Indian rupees was one US dollar worth according to the daily reference rates?",
+      "question_sha256": "b12b838926e9b2b41135181d355e42683e41de2fb3030b0acf1be236c683406c",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "frankfurter",
+        "capability": "rates.range",
+        "options": {
+          "start_date": "2013-08-28",
+          "end_date": "2013-08-28",
+          "base": "USD",
+          "symbols": [
+            "INR"
+          ]
+        },
+        "start": 0
+      },
+      "selected": "frankfurter:USD:INR:2013-08-28",
+      "response_sha256": "a6a1a25881b93f4e35b756144530ec22130b02194ac0bb1420420bd8ed266ad3",
+      "fetched_at": "2026-12-13T18:22:56.720224+00:00",
+      "hosts": [
+        "api.frankfurter.dev"
+      ],
+      "source_urls": [
+        "https://api.frankfurter.dev/v1/2013-08-28..2013-08-28?base=USD&symbols=INR"
+      ],
+      "license": "Frankfurter is open source (MIT); rates come from official central-bank sources published on frankfurter.dev/providers",
+      "attribution": "Frankfurter (frankfurter.dev); ECB and other official sources",
+      "fields": {
+        "facts.metric": "fx_rate:USD/INR",
+        "facts.observed_at": "2013-08-28T00:00:00Z",
+        "facts.value": 68.974
+      }
+    },
+    {
+      "id": "holdout-economics-04",
+      "question": "What was total US public debt outstanding on 28 September 2001?",
+      "question_sha256": "aa5b512f40058c4518901be5b080dfc2a1237dff7c634ec030a41b4ae6e66628",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "treasury-fiscaldata",
+        "capability": "debt_to_penny.series",
+        "options": {
+          "start_date": "2001-09-28",
+          "end_date": "2001-09-28",
+          "page_size": 10
+        },
+        "start": 0
+      },
+      "selected": "treasury-fiscaldata:debt_to_penny:2001-09-28",
+      "response_sha256": "3bec4842261907eea28bfe6037b91bbc279045a121cb8dc04a6b31c061cb5619",
+      "fetched_at": "2026-12-13T18:22:47.550946+00:00",
+      "hosts": [
+        "api.fiscaldata.treasury.gov"
+      ],
+      "source_urls": [
+        "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v2/accounting/od/debt_to_penny?fields=record_date%2Cdebt_held_public_amt%2Cintragov_hold_amt%2Ctot_pub_debt_out_amt&filter=record_date%3Agte%3A2001-09-28%2Crecord_date%3Alte%3A2001-09-28&sort=record_date&page%5Bsize%5D=10&page%5Bnumber%5D=1"
+      ],
+      "license": "U.S. Department of the Treasury open data: free to copy, adapt, and redistribute for commercial or non-commercial use without restriction",
+      "attribution": "Bureau of the Fiscal Service, U.S. Department of the Treasury",
+      "fields": {
+        "facts.metric": "total_public_debt_outstanding_usd",
+        "facts.observed_at": "2001-09-28T00:00:00Z",
+        "facts.value": 5807463412200.06
+      }
+    },
+    {
+      "id": "holdout-economics-05",
+      "question": "How large was the US federal government's total public debt outstanding on March 31, 2020?",
+      "question_sha256": "177197b79f964fe6f64496ce489f6f44b334de766d77613734e05868cd199227",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "treasury-fiscaldata",
+        "capability": "debt_to_penny.series",
+        "options": {
+          "start_date": "2020-03-31",
+          "end_date": "2020-03-31",
+          "page_size": 10
+        },
+        "start": 0
+      },
+      "selected": "treasury-fiscaldata:debt_to_penny:2020-03-31",
+      "response_sha256": "8472c04a0f377d75810d7f770839d771549e51c0404d580e0b8668a2e3e2b4ad",
+      "fetched_at": "2026-12-13T18:22:46.466715+00:00",
+      "hosts": [
+        "api.fiscaldata.treasury.gov"
+      ],
+      "source_urls": [
+        "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v2/accounting/od/debt_to_penny?fields=record_date%2Cdebt_held_public_amt%2Cintragov_hold_amt%2Ctot_pub_debt_out_amt&filter=record_date%3Agte%3A2020-03-31%2Crecord_date%3Alte%3A2020-03-31&sort=record_date&page%5Bsize%5D=10&page%5Bnumber%5D=1"
+      ],
+      "license": "U.S. Department of the Treasury open data: free to copy, adapt, and redistribute for commercial or non-commercial use without restriction",
+      "attribution": "Bureau of the Fiscal Service, U.S. Department of the Treasury",
+      "fields": {
+        "facts.metric": "total_public_debt_outstanding_usd",
+        "facts.observed_at": "2020-03-31T00:00:00Z",
+        "facts.value": 23686870812640.08
+      }
+    },
+    {
+      "id": "holdout-economics-06",
+      "question": "What was the average interest rate on outstanding US Treasury Bonds at the end of December 2009?",
+      "question_sha256": "faab68dbb5d8499df1adc3a41f70277766ffc2b6a650929bb3d192161c4ebb87",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "treasury-fiscaldata",
+        "capability": "avg_interest_rates.series",
+        "options": {
+          "start_date": "2009-12-01",
+          "end_date": "2009-12-31",
+          "page_size": 100
+        },
+        "start": 0
+      },
+      "selected": "treasury-fiscaldata:avg_interest_rates:2009-12-31:Treasury Bonds",
+      "response_sha256": "a49fb7fa664276e12219e8fa84129c11a4e5c6623933e631fca63203c39b20ee",
+      "fetched_at": "2026-12-13T18:22:39.572509+00:00",
+      "hosts": [
+        "api.fiscaldata.treasury.gov"
+      ],
+      "source_urls": [
+        "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v2/accounting/od/avg_interest_rates?fields=record_date%2Csecurity_type_desc%2Csecurity_desc%2Cavg_interest_rate_amt&filter=record_date%3Agte%3A2009-12-01%2Crecord_date%3Alte%3A2009-12-31&sort=record_date&page%5Bsize%5D=100&page%5Bnumber%5D=1"
+      ],
+      "license": "U.S. Department of the Treasury open data: free to copy, adapt, and redistribute for commercial or non-commercial use without restriction",
+      "attribution": "Bureau of the Fiscal Service, U.S. Department of the Treasury",
+      "fields": {
+        "facts.metric": "average_interest_rate_percent",
+        "facts.dimensions.security_description": "Treasury Bonds",
+        "facts.observed_at": "2009-12-31T00:00:00Z",
+        "facts.value": 6.395
+      }
+    },
+    {
+      "id": "holdout-economics-07",
+      "question": "Which rate of exchange did the US Treasury report for Mexico's currency as of December 31, 2019, in pesos per dollar?",
+      "question_sha256": "15a8acfe47c041394087081039b3e618132832263004a17e527e5b06a1207c31",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "treasury-fiscaldata",
+        "capability": "rates_of_exchange.series",
+        "options": {
+          "start_date": "2019-12-31",
+          "end_date": "2019-12-31",
+          "country": "Mexico",
+          "page_size": 20
+        },
+        "start": 0
+      },
+      "selected": "treasury-fiscaldata:rates_of_exchange:2019-12-31:Mexico-Peso",
+      "response_sha256": "c5039d627a5b4ab7de555809657023bc1fc3efe16cdc0f55a4af811b75d8c48a",
+      "fetched_at": "2026-12-13T18:22:42.707455+00:00",
+      "hosts": [
+        "api.fiscaldata.treasury.gov"
+      ],
+      "source_urls": [
+        "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/od/rates_of_exchange?fields=record_date%2Ceffective_date%2Ccountry%2Ccurrency%2Ccountry_currency_desc%2Cexchange_rate&filter=record_date%3Agte%3A2019-12-31%2Crecord_date%3Alte%3A2019-12-31%2Ccountry%3Aeq%3AMexico&sort=record_date&page%5Bsize%5D=20&page%5Bnumber%5D=1"
+      ],
+      "license": "U.S. Department of the Treasury open data: free to copy, adapt, and redistribute for commercial or non-commercial use without restriction",
+      "attribution": "Bureau of the Fiscal Service, U.S. Department of the Treasury",
+      "fields": {
+        "facts.dimensions.country": "Mexico",
+        "facts.dimensions.currency": "Peso",
+        "facts.observed_at": "2019-12-31T00:00:00Z",
+        "facts.value": 22.491
+      }
+    },
+    {
+      "id": "holdout-economics-08",
+      "question": "In the Treasury's quarterly reporting rates of exchange, how many Brazilian reais per US dollar were listed for 31 March 2008?",
+      "question_sha256": "89d24f4e0bbde1f18e4c8e8eeed7f13076f30329b4443411d72975be7b53837f",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "treasury-fiscaldata",
+        "capability": "rates_of_exchange.series",
+        "options": {
+          "start_date": "2008-03-31",
+          "end_date": "2008-03-31",
+          "country": "Brazil",
+          "page_size": 20
+        },
+        "start": 0
+      },
+      "selected": "treasury-fiscaldata:rates_of_exchange:2008-03-31:Brazil-Real",
+      "response_sha256": "2826d19bbc33367bd0f334e771fd9536f02c3b2977f5e1bb22c31f5d4b2a86f8",
+      "fetched_at": "2026-12-13T18:22:43.718632+00:00",
+      "hosts": [
+        "api.fiscaldata.treasury.gov"
+      ],
+      "source_urls": [
+        "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/od/rates_of_exchange?fields=record_date%2Ceffective_date%2Ccountry%2Ccurrency%2Ccountry_currency_desc%2Cexchange_rate&filter=record_date%3Agte%3A2008-03-31%2Crecord_date%3Alte%3A2008-03-31%2Ccountry%3Aeq%3ABrazil&sort=record_date&page%5Bsize%5D=20&page%5Bnumber%5D=1"
+      ],
+      "license": "U.S. Department of the Treasury open data: free to copy, adapt, and redistribute for commercial or non-commercial use without restriction",
+      "attribution": "Bureau of the Fiscal Service, U.S. Department of the Treasury",
+      "fields": {
+        "facts.dimensions.country": "Brazil",
+        "facts.dimensions.currency": "Real",
+        "facts.observed_at": "2008-03-31T00:00:00Z",
+        "facts.value": 1.669
+      }
+    },
+    {
+      "id": "holdout-economics-09",
+      "question": "What was Thailand's annual real GDP growth rate in 1998, according to the World Bank?",
+      "question_sha256": "597a2b6355c95b1a8bdb4eb8f8b8f123d7175bf979f70a748013613a8dfa4eb1",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "worldbank",
+        "capability": "indicators.series",
+        "options": {
+          "country": "TH",
+          "indicator": "NY.GDP.MKTP.KD.ZG",
+          "year": 1998
+        },
+        "start": 0
+      },
+      "selected": "worldbank:NY.GDP.MKTP.KD.ZG:TH:1998",
+      "response_sha256": "2fb87c40a1f132cbb97f13d57377c15db6f59eb488ab609896fdcb30d9e9d934",
+      "fetched_at": "2026-12-13T18:22:51.965004+00:00",
+      "hosts": [
+        "api.worldbank.org"
+      ],
+      "source_urls": [
+        "https://api.worldbank.org/v2/country/TH/indicator/NY.GDP.MKTP.KD.ZG?date=1998&format=json&per_page=100&page=1"
+      ],
+      "license": "CC BY 4.0 for World Development Indicators unless noted",
+      "attribution": "The World Bank",
+      "fields": {
+        "facts.metric": "NY.GDP.MKTP.KD.ZG",
+        "facts.dimensions.country": "TH",
+        "facts.observed_at": "1998-01-01T00:00:00Z",
+        "facts.value": -7.63403528600102
+      }
+    },
+    {
+      "id": "holdout-economics-10",
+      "question": "What was Turkey's annual consumer price inflation rate in 2001, as reported by the World Bank?",
+      "question_sha256": "8c413322c81844f0619f098830f2e67270e385a81025d18818662112c317c47d",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "worldbank",
+        "capability": "indicators.series",
+        "options": {
+          "country": "TR",
+          "indicator": "FP.CPI.TOTL.ZG",
+          "year": 2001
+        },
+        "start": 0
+      },
+      "selected": "worldbank:FP.CPI.TOTL.ZG:TR:2001",
+      "response_sha256": "98230248a23f76779162a9f8e76b860b565b9d0cc2fd743b100b9708670b9aa1",
+      "fetched_at": "2026-12-13T18:22:51.115298+00:00",
+      "hosts": [
+        "api.worldbank.org"
+      ],
+      "source_urls": [
+        "https://api.worldbank.org/v2/country/TR/indicator/FP.CPI.TOTL.ZG?date=2001&format=json&per_page=100&page=1"
+      ],
+      "license": "CC BY 4.0 for World Development Indicators unless noted",
+      "attribution": "The World Bank",
+      "fields": {
+        "facts.metric": "FP.CPI.TOTL.ZG",
+        "facts.dimensions.country": "TR",
+        "facts.observed_at": "2001-01-01T00:00:00Z",
+        "facts.value": 54.4002014152934
+      }
+    },
+    {
+      "id": "holdout-transport-01",
+      "question": "What are the coordinates of the Davos Platz railway station in Switzerland?",
+      "question_sha256": "2002497ba35a40e55ec24b7023882b6f331981b70e28e7be3ea6c2ad807e7cea",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "swiss-transport",
+        "capability": "locations.search",
+        "options": {
+          "query": "Davos Platz",
+          "limit": 8
+        },
+        "start": 0
+      },
+      "selected": "swiss-transport:station:8509073",
+      "response_sha256": "be128d016ea47d70d803e0bd171c0da89a5fcd5a799916b5827d52ca80e85bef",
+      "fetched_at": "2026-12-13T18:25:08.757715+00:00",
+      "hosts": [
+        "transport.opendata.ch"
+      ],
+      "source_urls": [
+        "https://transport.opendata.ch/v1/locations?query=Davos+Platz&limit=8"
+      ],
+      "license": "Swiss transport open data; free keyless API tier",
+      "attribution": "transport.opendata.ch (Swiss Transport Data)",
+      "fields": {
+        "title": "Davos Platz",
+        "facts.latitude": 46.791772,
+        "facts.longitude": 9.821012
+      }
+    },
+    {
+      "id": "holdout-transport-02",
+      "question": "Where is the Schaffhausen railway station? I'd like the latitude and longitude from the Swiss timetable data.",
+      "question_sha256": "4aa1e40cfb95dbc1baf2e79d0b7df4fa5b0529dae748342502e5017838a07930",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "swiss-transport",
+        "capability": "locations.search",
+        "options": {
+          "query": "Schaffhausen",
+          "limit": 8
+        },
+        "start": 0
+      },
+      "selected": "swiss-transport:station:8503424",
+      "response_sha256": "604ea806c36ae4a6dc59914f511df6189cb170a205f641bd2b91481cfdd975f6",
+      "fetched_at": "2026-12-13T18:25:07.630172+00:00",
+      "hosts": [
+        "transport.opendata.ch"
+      ],
+      "source_urls": [
+        "https://transport.opendata.ch/v1/locations?query=Schaffhausen&limit=8"
+      ],
+      "license": "Swiss transport open data; free keyless API tier",
+      "attribution": "transport.opendata.ch (Swiss Transport Data)",
+      "fields": {
+        "title": "Schaffhausen",
+        "facts.latitude": 47.698284,
+        "facts.longitude": 8.632756
+      }
+    },
+    {
+      "id": "holdout-transport-03",
+      "question": "What station ID does the Swiss public-transport timetable use for Bellinzona?",
+      "question_sha256": "ce841b191d0fa3fdb84a02c36527dce44255756e9c2a204d6ea6f78a407cad14",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "swiss-transport",
+        "capability": "locations.search",
+        "options": {
+          "query": "Bellinzona",
+          "limit": 8
+        },
+        "start": 0
+      },
+      "selected": "swiss-transport:station:8505213",
+      "response_sha256": "f95ce1ef468628ec48cff3b21b6b6dc23a3dbf3469d65c66f481b3f2ea984ed3",
+      "fetched_at": "2026-12-13T18:25:06.246150+00:00",
+      "hosts": [
+        "transport.opendata.ch"
+      ],
+      "source_urls": [
+        "https://transport.opendata.ch/v1/locations?query=Bellinzona&limit=8"
+      ],
+      "license": "Swiss transport open data; free keyless API tier",
+      "attribution": "transport.opendata.ch (Swiss Transport Data)",
+      "fields": {
+        "id": "swiss-transport:station:8505213",
+        "title": "Bellinzona",
+        "facts.place_type": "station"
+      }
+    },
+    {
+      "id": "holdout-transport-04",
+      "question": "How far east is Locarno's station? Give me its longitude and latitude.",
+      "question_sha256": "5351b6fb50b975d90a29faf9a27ec4887861a1a0510da833d951d331542bf36c",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "swiss-transport",
+        "capability": "locations.search",
+        "options": {
+          "query": "Locarno",
+          "limit": 8
+        },
+        "start": 0
+      },
+      "selected": "swiss-transport:station:8505400",
+      "response_sha256": "32e6d926cd854b0d216bc30dcb855856a9f3f30695859aa985a81221c6840b91",
+      "fetched_at": "2026-12-13T18:25:03.463442+00:00",
+      "hosts": [
+        "transport.opendata.ch"
+      ],
+      "source_urls": [
+        "https://transport.opendata.ch/v1/locations?query=Locarno&limit=8"
+      ],
+      "license": "Swiss transport open data; free keyless API tier",
+      "attribution": "transport.opendata.ch (Swiss Transport Data)",
+      "fields": {
+        "title": "Locarno",
+        "facts.longitude": 8.801361,
+        "facts.latitude": 46.172421
+      }
+    },
+    {
+      "id": "holdout-transport-05",
+      "question": "Locate the Biel/Bienne railway station on a map: what are its coordinates?",
+      "question_sha256": "33465a3038a3e13aa807d0a6624155dbb96453249bf15beb552d5316dab93c0b",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "swiss-transport",
+        "capability": "locations.search",
+        "options": {
+          "query": "Biel/Bienne",
+          "limit": 8
+        },
+        "start": 0
+      },
+      "selected": "swiss-transport:station:8504300",
+      "response_sha256": "790a08db9f14f3f83c527e9f70fc93499f72af31a2214c47b3c9329e89cd6b87",
+      "fetched_at": "2026-12-13T18:25:04.971246+00:00",
+      "hosts": [
+        "transport.opendata.ch"
+      ],
+      "source_urls": [
+        "https://transport.opendata.ch/v1/locations?query=Biel%2FBienne&limit=8"
+      ],
+      "license": "Swiss transport open data; free keyless API tier",
+      "attribution": "transport.opendata.ch (Swiss Transport Data)",
+      "fields": {
+        "title": "Biel/Bienne",
+        "facts.latitude": 47.132895,
+        "facts.longitude": 7.24291
+      }
+    },
+    {
+      "id": "holdout-transport-06",
+      "question": "What is the bike-share network in Washington, DC called, and roughly where is it centered?",
+      "question_sha256": "0f5191058e93b880e46bbd37e8f5a12acc1e7c6b5e23873b3eb9b4cb7c50167c",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "citybikes",
+        "capability": "networks.search",
+        "options": {
+          "query": "Washington",
+          "country": "US"
+        },
+        "start": 0
+      },
+      "selected": "citybikes:network:capital-bikeshare",
+      "response_sha256": "9f2f7e6d53cf54de1c0b267b7a812c26420d4c49e4352aa40f408b9124a4aff1",
+      "fetched_at": "2026-12-13T18:24:49.678236+00:00",
+      "hosts": [
+        "api.citybik.es"
+      ],
+      "source_urls": [
+        "https://api.citybik.es/v2/networks"
+      ],
+      "license": "CityBikes API terms (free, attribution required)",
+      "attribution": "CityBikes (api.citybik.es) and individual bike-share operators",
+      "fields": {
+        "title": "Capital BikeShare",
+        "facts.address": "Washington, DC, US",
+        "facts.latitude": 38.8967584
+      }
+    },
+    {
+      "id": "holdout-transport-07",
+      "question": "What is the bike-share scheme in London, UK, called, and what are its approximate coordinates?",
+      "question_sha256": "0b3bb7e63d7c37c41ffa7224e66f71d92c95901a5e90cf7d1caf16cb570f1a0a",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "citybikes",
+        "capability": "networks.search",
+        "options": {
+          "query": "London",
+          "country": "GB"
+        },
+        "start": 0
+      },
+      "selected": "citybikes:network:santander-cycles",
+      "response_sha256": "c2dacca99d508f6fae290135c08a6780e629a7eaaccd87a140c99782ae26286e",
+      "fetched_at": "2026-12-13T18:24:53.476082+00:00",
+      "hosts": [
+        "api.citybik.es"
+      ],
+      "source_urls": [
+        "https://api.citybik.es/v2/networks"
+      ],
+      "license": "CityBikes API terms (free, attribution required)",
+      "attribution": "CityBikes (api.citybik.es) and individual bike-share operators",
+      "fields": {
+        "title": "Santander Cycles",
+        "facts.address": "London, GB",
+        "facts.latitude": 51.51121389999999,
+        "facts.longitude": -0.1198244
+      }
+    },
+    {
+      "id": "holdout-transport-08",
+      "question": "Which public bike-share system serves Boston, Massachusetts?",
+      "question_sha256": "d2ec1270ffc8226388f59a2a49fb9fe79d9216485aff6a4b386af13166a4828d",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "citybikes",
+        "capability": "networks.search",
+        "options": {
+          "query": "Boston",
+          "country": "US"
+        },
+        "start": 0
+      },
+      "selected": "citybikes:network:blue-bikes",
+      "response_sha256": "c200acbf19f47b333dddfaa2912c2085a1baecb8978f0fcf70344b5359028f80",
+      "fetched_at": "2026-12-13T18:24:58.817950+00:00",
+      "hosts": [
+        "api.citybik.es"
+      ],
+      "source_urls": [
+        "https://api.citybik.es/v2/networks"
+      ],
+      "license": "CityBikes API terms (free, attribution required)",
+      "attribution": "CityBikes (api.citybik.es) and individual bike-share operators",
+      "fields": {
+        "id": "citybikes:network:blue-bikes",
+        "title": "Blue Bikes",
+        "facts.address": "Boston, MA, US"
+      }
+    },
+    {
+      "id": "holdout-transport-09",
+      "question": "What is Lisbon's bike-share network called?",
+      "question_sha256": "6a1d8dc42bf4428383abf5887619c04c72744794d2d341f2bed47c3515849cdd",
+      "outcome": "answered",
+      "reads": 2,
+      "publisher_attempts": 2,
+      "issues": [],
+      "call": {
+        "provider": "citybikes",
+        "capability": "networks.search",
+        "options": {
+          "query": "Lisbon",
+          "country": "PT"
+        },
+        "start": 0
+      },
+      "selected": "citybikes:network:gira",
+      "response_sha256": "ddd1dbe734aaf6d0598a848591c1f1c07b18f9b7332004d126482b2648b67c58",
+      "fetched_at": "2026-12-13T18:24:57.630791+00:00",
+      "hosts": [
+        "api.citybik.es"
+      ],
+      "source_urls": [
+        "https://api.citybik.es/v2/networks"
+      ],
+      "license": "CityBikes API terms (free, attribution required)",
+      "attribution": "CityBikes (api.citybik.es) and individual bike-share operators",
+      "fields": {
+        "title": "Gira",
+        "facts.address": "Lisbon, PT",
+        "facts.latitude": 38.724954
+      }
+    },
+    {
+      "id": "holdout-transport-10",
+      "question": "I'm visiting Guadalajara in Mexico. Which bike-share system can I use there, and where is it centered?",
+      "question_sha256": "ff424d1c25504589327dc743f599ea924702d1bbe14fda7e34a2411b9bc9753d",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "citybikes",
+        "capability": "networks.search",
+        "options": {
+          "query": "Guadalajara",
+          "country": "MX"
+        },
+        "start": 0
+      },
+      "selected": "citybikes:network:mibici-guadalajara",
+      "response_sha256": "174540e8c0464814ca32c7e8a2df940525eb9adbb10de4670c29b4dc0dba9e26",
+      "fetched_at": "2026-12-13T18:25:00.102685+00:00",
+      "hosts": [
+        "api.citybik.es"
+      ],
+      "source_urls": [
+        "https://api.citybik.es/v2/networks"
+      ],
+      "license": "CityBikes API terms (free, attribution required)",
+      "attribution": "CityBikes (api.citybik.es) and individual bike-share operators",
+      "fields": {
+        "title": "MIBICI",
+        "facts.address": "Guadalajara, MX",
+        "facts.longitude": -103.3704325
+      }
+    },
+    {
+      "id": "holdout-scholarship-01",
+      "question": "What are the title, journal and year of publication of the paper with DOI 10.1073/pnas.15.3.168?",
+      "question_sha256": "b2f2f90d5e074dd2d20e133b48d37b75ddc34350fc2f510e8873e35197eeba1f",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "crossref",
+        "capability": "works.get",
+        "options": {
+          "doi": "10.1073/pnas.15.3.168"
+        },
+        "start": 0
+      },
+      "selected": "crossref:10.1073/pnas.15.3.168",
+      "response_sha256": "83344117de3588b34f05ad6d45097444777572b66e8ef1eaf13c24d90c60b0e3",
+      "fetched_at": "2026-12-13T18:25:07.939388+00:00",
+      "hosts": [
+        "api.crossref.org"
+      ],
+      "source_urls": [
+        "https://api.crossref.org/works/10.1073%2Fpnas.15.3.168"
+      ],
+      "license": "CC0 metadata; individual content licenses vary",
+      "attribution": "Crossref",
+      "fields": {
+        "identifiers.doi": "10.1073/pnas.15.3.168",
+        "title": "A relation between distance and radial velocity among extra-galactic nebulae",
+        "facts.venue": "Proceedings of the National Academy of Sciences",
+        "facts.published_at": "1929-03-15T00:00:00Z"
+      }
+    },
+    {
+      "id": "holdout-scholarship-02",
+      "question": "Who wrote the paper with DOI 10.1007/bf01700692, and in which journal did it appear?",
+      "question_sha256": "877d135d5e66858604c2ec2f5e7cb1439d22d97eeaf86299257205a4c6b72848",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "crossref",
+        "capability": "works.get",
+        "options": {
+          "doi": "10.1007/bf01700692"
+        },
+        "start": 0
+      },
+      "selected": "crossref:10.1007/bf01700692",
+      "response_sha256": "a5aed6b9e6be177e77245ae77dfef957a1c075cb34d04fc5af66e0b584fa10cf",
+      "fetched_at": "2026-12-13T18:24:57.453088+00:00",
+      "hosts": [
+        "api.crossref.org"
+      ],
+      "source_urls": [
+        "https://api.crossref.org/works/10.1007%2Fbf01700692"
+      ],
+      "license": "CC0 metadata; individual content licenses vary",
+      "attribution": "Crossref",
+      "fields": {
+        "identifiers.doi": "10.1007/bf01700692",
+        "facts.authors.0": "Kurt Gödel",
+        "facts.venue": "Monatshefte für Mathematik und Physik"
+      }
+    },
+    {
+      "id": "holdout-scholarship-03",
+      "question": "Find the Science article \"How Long Is the Coast of Britain? Statistical Self-Similarity and Fractional Dimension\". Who is its author, and what is its DOI?",
+      "question_sha256": "d3a4e077da3c72b3d63cd036af97c380cdd82abb3d66c42cb37dd90cec490b99",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "crossref",
+        "capability": "works.search",
+        "options": {
+          "query": "How Long Is the Coast of Britain? Statistical Self-Similarity and Fractional Dimension",
+          "limit": 5
+        },
+        "start": 0
+      },
+      "selected": "crossref:10.1126/science.156.3775.636",
+      "response_sha256": "06c6b116f0d84aa0f282ddad502f7d1d08bd38ab8864c919f248e0ac4635b6a1",
+      "fetched_at": "2026-12-13T18:25:19.885221+00:00",
+      "hosts": [
+        "api.crossref.org"
+      ],
+      "source_urls": [
+        "https://api.crossref.org/works?query=How+Long+Is+the+Coast+of+Britain%3F+Statistical+Self-Similarity+and+Fractional+Dimension&rows=5&offset=0"
+      ],
+      "license": "CC0 metadata; individual content licenses vary",
+      "attribution": "Crossref",
+      "fields": {
+        "identifiers.doi": "10.1126/science.156.3775.636",
+        "facts.authors.0": "Benoit Mandelbrot",
+        "facts.venue": "Science"
+      }
+    },
+    {
+      "id": "holdout-scholarship-04",
+      "question": "Which 1953 Science paper reported the production of amino acids under possible primitive Earth conditions, who wrote it, and what is its DOI?",
+      "question_sha256": "21daa86880fd0fb48f1b3d4961c59febcabdd04b973884bc3aa2463c7b714418",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "crossref",
+        "capability": "works.search",
+        "options": {
+          "query": "Miller A Production of Amino Acids Under Possible Primitive Earth Conditions",
+          "limit": 5
+        },
+        "start": 0
+      },
+      "selected": "crossref:10.1126/science.117.3046.528",
+      "response_sha256": "083a9cee15bcde7dbffd916d970754db3d8d369afc64715cece74f2bf2f12efe",
+      "fetched_at": "2026-12-13T18:25:00.663775+00:00",
+      "hosts": [
+        "api.crossref.org"
+      ],
+      "source_urls": [
+        "https://api.crossref.org/works?query=Miller+A+Production+of+Amino+Acids+Under+Possible+Primitive+Earth+Conditions&rows=5&offset=0"
+      ],
+      "license": "CC0 metadata; individual content licenses vary",
+      "attribution": "Crossref",
+      "fields": {
+        "identifiers.doi": "10.1126/science.117.3046.528",
+        "title": "A Production of Amino Acids Under Possible Primitive Earth Conditions",
+        "facts.authors.0": "Stanley L. Miller"
+      }
+    },
+    {
+      "id": "holdout-scholarship-05",
+      "question": "Which 1968 Nature paper by Antony Hewish, Jocelyn Bell and colleagues announced the observation of a rapidly pulsating radio source, and what is its DOI?",
+      "question_sha256": "9838fd014eb7ff98bb1db4c1ec7cc44c9b267b1edddb7de9b71cfd99c2008e49",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "crossref",
+        "capability": "works.search",
+        "options": {
+          "query": "Observation of a Rapidly Pulsating Radio Source Hewish Bell",
+          "limit": 5
+        },
+        "start": 0
+      },
+      "selected": "crossref:10.1038/217709a0",
+      "response_sha256": "7928ffb3cc379cc6a1536c4da56d4fc773b7698801230e1b5e357bb586f31baa",
+      "fetched_at": "2026-12-13T18:24:53.028888+00:00",
+      "hosts": [
+        "api.crossref.org"
+      ],
+      "source_urls": [
+        "https://api.crossref.org/works?query=Observation+of+a+Rapidly+Pulsating+Radio+Source+Hewish+Bell&rows=5&offset=0"
+      ],
+      "license": "CC0 metadata; individual content licenses vary",
+      "attribution": "Crossref",
+      "fields": {
+        "identifiers.doi": "10.1038/217709a0",
+        "title": "Observation of a Rapidly Pulsating Radio Source",
+        "facts.venue": "Nature"
+      }
+    },
+    {
+      "id": "holdout-scholarship-06",
+      "question": "Which 1988 Feminist Studies article by Donna Haraway is subtitled \"The Science Question in Feminism and the Privilege of Partial Perspective\", and what is its DOI?",
+      "question_sha256": "68fc161c951f69f7464a87ed93e29958b8780e09ee79795a546b4020ee2a62d7",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "crossref",
+        "capability": "works.search",
+        "options": {
+          "query": "Situated Knowledges: The Science Question in Feminism and the Privilege of Partial Perspective Haraway",
+          "limit": 10
+        },
+        "start": 0
+      },
+      "selected": "crossref:10.2307/3178066",
+      "response_sha256": "6326a7015dc3552f7b2f9433314650a412e210c3c4758102f6e9f7a16efbcc58",
+      "fetched_at": "2026-12-13T18:25:16.552422+00:00",
+      "hosts": [
+        "api.crossref.org"
+      ],
+      "source_urls": [
+        "https://api.crossref.org/works?query=Situated+Knowledges%3A+The+Science+Question+in+Feminism+and+the+Privilege+of+Partial+Perspective+Haraway&rows=10&offset=0"
+      ],
+      "license": "CC0 metadata; individual content licenses vary",
+      "attribution": "Crossref",
+      "fields": {
+        "identifiers.doi": "10.2307/3178066",
+        "title": "Situated Knowledges: The Science Question in Feminism and the Privilege of Partial Perspective",
+        "facts.venue": "Feminist Studies"
+      }
+    },
+    {
+      "id": "holdout-scholarship-07",
+      "question": "Who wrote \"A Contribution to the Theory of Economic Growth\", in which journal was it published, and in what year?",
+      "question_sha256": "f97aa72fade35a340b1af2f3df340da1daefaf59c11333feea99ef5877f960d8",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "crossref",
+        "capability": "works.search",
+        "options": {
+          "query": "A Contribution to the Theory of Economic Growth Solow",
+          "limit": 5
+        },
+        "start": 0
+      },
+      "selected": "crossref:10.2307/1884513",
+      "response_sha256": "25f81a49dddb136eb3e352369cdbad79be393f5c216a2b3231ebe5e2f58eb64c",
+      "fetched_at": "2026-12-13T18:25:05.467752+00:00",
+      "hosts": [
+        "api.crossref.org"
+      ],
+      "source_urls": [
+        "https://api.crossref.org/works?query=A+Contribution+to+the+Theory+of+Economic+Growth+Solow&rows=5&offset=0"
+      ],
+      "license": "CC0 metadata; individual content licenses vary",
+      "attribution": "Crossref",
+      "fields": {
+        "title": "A Contribution to the Theory of Economic Growth",
+        "facts.authors.0": "Robert M. Solow",
+        "facts.venue": "The Quarterly Journal of Economics",
+        "facts.published_at": "1956-02-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "holdout-scholarship-08",
+      "question": "Which 2014 arXiv paper by Ian Goodfellow and colleagues proposed estimating generative models through an adversarial game between a generator and a discriminator? Give its title and arXiv number.",
+      "question_sha256": "8c82827fba2ec2d44d650ed8ca6c3630e5c0889df1072604907ff02c6037a9b3",
+      "outcome": "answered",
+      "reads": 4,
+      "publisher_attempts": 4,
+      "issues": [],
+      "call": {
+        "provider": "arxiv",
+        "capability": "papers.search",
+        "options": {
+          "query": "au:Goodfellow AND ti:\"Generative Adversarial Networks\"",
+          "limit": 10
+        },
+        "start": 0
+      },
+      "selected": "arxiv:http://arxiv.org/abs/1406.2661v1",
+      "response_sha256": "d9093f0882b5eb29198ca1d523430853df2ec4e64ca2c0ae011813de1e57f806",
+      "fetched_at": "2026-12-13T18:25:35.990716+00:00",
+      "hosts": [
+        "export.arxiv.org"
+      ],
+      "source_urls": [
+        "https://export.arxiv.org/api/query?start=0&max_results=10&sortBy=relevance&sortOrder=descending&search_query=au%3AGoodfellow+AND+ti%3A%22Generative+Adversarial+Networks%22"
+      ],
+      "license": "CC0 metadata; full-text licenses vary",
+      "attribution": "arXiv",
+      "fields": {
+        "title": "Generative Adversarial Networks",
+        "facts.authors.0": "Ian J. Goodfellow",
+        "url": "https://arxiv.org/abs/1406.2661v1"
+      }
+    },
+    {
+      "id": "holdout-scholarship-09",
+      "question": "What is the arXiv number of the paper \"Neural Machine Translation by Jointly Learning to Align and Translate\", and who is its first author?",
+      "question_sha256": "92e34eb5d3a13cac026dbe36ec1cf78696af11459cdf7378b331814b900a1934",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "arxiv",
+        "capability": "papers.search",
+        "options": {
+          "query": "Neural Machine Translation by Jointly Learning to Align and Translate",
+          "limit": 5
+        },
+        "start": 0
+      },
+      "selected": "arxiv:http://arxiv.org/abs/1409.0473v7",
+      "response_sha256": "e6f977b201e3000629703d22021ebf2f657b815f89e22697c34d410a5fccef57",
+      "fetched_at": "2026-12-13T18:24:56.585980+00:00",
+      "hosts": [
+        "export.arxiv.org"
+      ],
+      "source_urls": [
+        "https://export.arxiv.org/api/query?start=0&max_results=5&sortBy=relevance&sortOrder=descending&search_query=Neural+Machine+Translation+by+Jointly+Learning+to+Align+and+Translate"
+      ],
+      "license": "CC0 metadata; full-text licenses vary",
+      "attribution": "arXiv",
+      "fields": {
+        "title": "Neural Machine Translation by Jointly Learning to Align and Translate",
+        "facts.authors.0": "Dzmitry Bahdanau",
+        "url": "https://arxiv.org/abs/1409.0473v7"
+      }
+    },
+    {
+      "id": "holdout-scholarship-10",
+      "question": "Which 1960 Journal of Law and Economics article by Ronald Coase examines how liability for harms to others interacts with the costs of bargaining, and what is its DOI?",
+      "question_sha256": "fb204d65831ae72048591cba8b58ff425adb7bc05d7ee337d6c449741ef98de8",
+      "outcome": "answered",
+      "reads": 2,
+      "publisher_attempts": 2,
+      "issues": [],
+      "call": {
+        "provider": "crossref",
+        "capability": "works.search",
+        "options": {
+          "query": "The Problem of Social Cost Coase",
+          "limit": 10,
+          "filter": "container-title:The Journal of Law and Economics,from-pub-date:1960,until-pub-date:1960"
+        },
+        "start": 0
+      },
+      "selected": "crossref:10.1086/466560",
+      "response_sha256": "9635ba979984b2de51655c584e1addb35e70c64c509da3a02017dc4c17c23ff4",
+      "fetched_at": "2026-12-13T18:25:13.742523+00:00",
+      "hosts": [
+        "api.crossref.org"
+      ],
+      "source_urls": [
+        "https://api.crossref.org/works?query=The+Problem+of+Social+Cost+Coase&rows=10&offset=0&filter=container-title%3AThe+Journal+of+Law+and+Economics%2Cfrom-pub-date%3A1960%2Cuntil-pub-date%3A1960"
+      ],
+      "license": "CC0 metadata; individual content licenses vary",
+      "attribution": "Crossref",
+      "fields": {
+        "identifiers.doi": "10.1086/466560",
+        "facts.authors.0": "R. H. Coase",
+        "facts.venue": "The Journal of Law and Economics"
+      }
+    },
+    {
+      "id": "holdout-culture-01",
+      "question": "Which Henri Matisse painting of bathing figures beside a river does the Art Institute of Chicago own, and in what medium is it?",
+      "question_sha256": "2f4164d5359e65542f7e5dbe9042d04fe336e6e158669873249ae7c26ca8df51",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "artic",
+        "capability": "artworks.search",
+        "options": {
+          "query": "Matisse Bathers by a River",
+          "limit": 10
+        },
+        "start": 0
+      },
+      "selected": "artic:79307",
+      "response_sha256": "b1386e46bc1138003badadc4ec1d54e9d341c04a8a86c4c0f931c56d7d99b547",
+      "fetched_at": "2026-12-13T18:25:35.258575+00:00",
+      "hosts": [
+        "api.artic.edu"
+      ],
+      "source_urls": [
+        "https://api.artic.edu/api/v1/artworks/search?q=Matisse+Bathers+by+a+River&limit=10&page=1&fields=id%2Ctitle%2Cdate_display%2Cartist_title%2Cartist_display%2Cdepartment_title%2Cclassification_title%2Cmedium_display%2Cplace_of_origin%2Cis_public_domain%2Csubject_titles%2Cartwork_type_title"
+      ],
+      "license": "CC0 1.0 for collection data; artwork descriptions CC BY 4.0",
+      "attribution": "Art Institute of Chicago",
+      "fields": {
+        "title": "Bathers by a River",
+        "facts.authors.0": "Henri Matisse\nFrench, 1869–1954",
+        "facts.medium": "Oil on canvas"
+      }
+    },
+    {
+      "id": "holdout-culture-02",
+      "question": "Name the Toulouse-Lautrec oil painting at the Art Institute of Chicago that shows a scene at the Moulin Rouge, and give the number at the end of its artic.edu artwork page address.",
+      "question_sha256": "97ec93fc62fa82bf7d772cdbe80b4c64efaf8c53011e558b51a581fc4a80ad5c",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "artic",
+        "capability": "artworks.search",
+        "options": {
+          "query": "Toulouse-Lautrec Moulin Rouge",
+          "limit": 10
+        },
+        "start": 0
+      },
+      "selected": "artic:61128",
+      "response_sha256": "4ce6810c5a875c32c9146674b1afb07bb23e0e3777e0a0af00c0be94651717b4",
+      "fetched_at": "2026-12-13T18:25:29.184797+00:00",
+      "hosts": [
+        "api.artic.edu"
+      ],
+      "source_urls": [
+        "https://api.artic.edu/api/v1/artworks/search?q=Toulouse-Lautrec+Moulin+Rouge&limit=10&page=1&fields=id%2Ctitle%2Cdate_display%2Cartist_title%2Cartist_display%2Cdepartment_title%2Cclassification_title%2Cmedium_display%2Cplace_of_origin%2Cis_public_domain%2Csubject_titles%2Cartwork_type_title"
+      ],
+      "license": "CC0 1.0 for collection data; artwork descriptions CC BY 4.0",
+      "attribution": "Art Institute of Chicago",
+      "fields": {
+        "title": "At the Moulin Rouge",
+        "facts.authors.0": "Henri de Toulouse-Lautrec (French, 1864–1901)",
+        "url": "https://www.artic.edu/artworks/61128"
+      }
+    },
+    {
+      "id": "holdout-culture-03",
+      "question": "What is the listed medium of the Art Institute of Chicago's funerary model of a river boat from Meir, Egypt?",
+      "question_sha256": "e7bb3411f65bb8192ce2d748c660d9bd48e14af4d8d617f539c06f36cb17a69d",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "artic",
+        "capability": "artworks.search",
+        "options": {
+          "query": "Funerary Model of a River Boat Meir",
+          "limit": 10
+        },
+        "start": 0
+      },
+      "selected": "artic:127874",
+      "response_sha256": "1bd3a2db3e7efc14448887d0bab9b072d7937749bda304e6a9ae91c48f3353bc",
+      "fetched_at": "2026-12-13T18:25:30.284615+00:00",
+      "hosts": [
+        "api.artic.edu"
+      ],
+      "source_urls": [
+        "https://api.artic.edu/api/v1/artworks/search?q=Funerary+Model+of+a+River+Boat+Meir&limit=10&page=1&fields=id%2Ctitle%2Cdate_display%2Cartist_title%2Cartist_display%2Cdepartment_title%2Cclassification_title%2Cmedium_display%2Cplace_of_origin%2Cis_public_domain%2Csubject_titles%2Cartwork_type_title"
+      ],
+      "license": "CC0 1.0 for collection data; artwork descriptions CC BY 4.0",
+      "attribution": "Art Institute of Chicago",
+      "fields": {
+        "title": "Model of a River Boat",
+        "facts.authors.0": "Egyptian; Meir, Egypt",
+        "facts.medium": "Wood and pigment"
+      }
+    },
+    {
+      "id": "holdout-culture-04",
+      "question": "Which Paul Cézanne oil painting of the Provençal mountain near Aix is in the Cleveland Museum of Art, and what is its accession number?",
+      "question_sha256": "5509bdc8e14d0cc8ccf06b4b5ce4e9ccc66571682262860dfd8aec7c8b4e67e2",
+      "outcome": "answered",
+      "reads": 3,
+      "publisher_attempts": 3,
+      "issues": [],
+      "call": {
+        "provider": "clevelandart",
+        "capability": "artworks.search",
+        "options": {
+          "query": "Paul Cezanne mountain Aix",
+          "limit": 10
+        },
+        "start": 0
+      },
+      "selected": "clevelandart:1958.21",
+      "response_sha256": "7af9186445dac7df6184330b3ff2750dc75b3e0a68e8af1989574b80f8223882",
+      "fetched_at": "2026-12-13T18:25:24.357404+00:00",
+      "hosts": [
+        "openaccess-api.clevelandart.org"
+      ],
+      "source_urls": [
+        "https://openaccess-api.clevelandart.org/api/artworks/?q=Paul+Cezanne+mountain+Aix&limit=10&skip=0"
+      ],
+      "license": "CC0 1.0 dataset; per-record share_license_status marks image rights",
+      "attribution": "Cleveland Museum of Art",
+      "fields": {
+        "title": "Mount Sainte-Victoire",
+        "identifiers.cleveland_accession": "1958.21",
+        "facts.authors.0": "Paul Cezanne (French, 1839–1906)",
+        "facts.technique": "oil on fabric"
+      }
+    },
+    {
+      "id": "holdout-culture-05",
+      "question": "Which painting by Bishandas in the Cleveland Museum of Art shows the Mughal empress Nur Jahan holding a portrait of her husband, and what is its accession number?",
+      "question_sha256": "1b3691a90d817523eadedbf1b33a53b20092f5c336738d8f7ea4a118a598934a",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "clevelandart",
+        "capability": "artworks.search",
+        "options": {
+          "query": "Bishandas Nur Jahan",
+          "limit": 10
+        },
+        "start": 0
+      },
+      "selected": "clevelandart:2013.325",
+      "response_sha256": "bc37d9da77578206b8a7ff37ca828632a99ea975b0dcdcfa123a1e971dde14fd",
+      "fetched_at": "2026-12-13T18:25:15.466824+00:00",
+      "hosts": [
+        "openaccess-api.clevelandart.org"
+      ],
+      "source_urls": [
+        "https://openaccess-api.clevelandart.org/api/artworks/?q=Bishandas+Nur+Jahan&limit=10&skip=0"
+      ],
+      "license": "CC0 1.0 dataset; per-record share_license_status marks image rights",
+      "attribution": "Cleveland Museum of Art",
+      "fields": {
+        "title": "Nur Jahan holding a portrait of Emperor Jahangir",
+        "identifiers.cleveland_accession": "2013.325",
+        "facts.authors.0": "Bishandas (Indian)"
+      }
+    },
+    {
+      "id": "holdout-culture-06",
+      "question": "The Cleveland Museum of Art holds a color woodblock print by Kitagawa Utamaro titled \"Cleaning Combs\". What is its accession number?",
+      "question_sha256": "dd95fb3b5f5c39fadb095dc557af7ad8c4df1b0a3321b1978727858fec46a10d",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "clevelandart",
+        "capability": "artworks.search",
+        "options": {
+          "query": "Utamaro Cleaning Combs",
+          "limit": 10
+        },
+        "start": 0
+      },
+      "selected": "clevelandart:1930.216",
+      "response_sha256": "8b385d2ac4c8c9607c741550c92e0400d118b88518db49a19ab730549eb62330",
+      "fetched_at": "2026-12-13T18:25:13.924704+00:00",
+      "hosts": [
+        "openaccess-api.clevelandart.org"
+      ],
+      "source_urls": [
+        "https://openaccess-api.clevelandart.org/api/artworks/?q=Utamaro+Cleaning+Combs&limit=10&skip=0"
+      ],
+      "license": "CC0 1.0 dataset; per-record share_license_status marks image rights",
+      "attribution": "Cleveland Museum of Art",
+      "fields": {
+        "title": "Cleaning Combs",
+        "identifiers.cleveland_accession": "1930.216",
+        "facts.authors.0": "Kitagawa Utamaro (Japanese, c. 1754–1806)"
+      }
+    },
+    {
+      "id": "holdout-culture-07",
+      "question": "Which Zora Neale Hurston novel follows Janie Crawford through her marriages in Florida, and in what year was it first published?",
+      "question_sha256": "73c0f11108b6b0e0c4edd854e98d978094de779e40a9d11663d366bc211542a5",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "openlibrary",
+        "capability": "books.search",
+        "options": {
+          "query": "Their Eyes Were Watching God Zora Neale Hurston",
+          "limit": 10
+        },
+        "start": 0
+      },
+      "selected": "openlibrary:OL27778127W",
+      "response_sha256": "9a374cf19eab9f52bb18c0b8131732999e5d5428c3a55fde65225e50a0b4edd0",
+      "fetched_at": "2026-12-13T18:25:09.445316+00:00",
+      "hosts": [
+        "openlibrary.org"
+      ],
+      "source_urls": [
+        "https://openlibrary.org/search.json?q=Their+Eyes+Were+Watching+God+Zora+Neale+Hurston&limit=10&page=1&fields=key%2Ctitle%2Cauthor_name%2Cfirst_publish_year%2Cedition_count%2Csubject"
+      ],
+      "license": "Internet Archive Open Library metadata; Internet Archive asserts no new rights, per-edition availability and rights vary",
+      "attribution": "Open Library (Internet Archive)",
+      "fields": {
+        "title": "Their Eyes Were Watching God",
+        "facts.authors.0": "Zora Neale Hurston",
+        "facts.published_at": "1937-01-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "holdout-culture-08",
+      "question": "Which Booker Prize-winning novel by Arundhati Roy centres on the fraternal twins Rahel and Estha, and when was it first published?",
+      "question_sha256": "7ac444289d879d5b9507e13f3937b8f1bcfd44c2ddbd9f4dbe0f0cc782b0f414",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "openlibrary",
+        "capability": "books.search",
+        "options": {
+          "query": "The God of Small Things Arundhati Roy",
+          "limit": 10
+        },
+        "start": 0
+      },
+      "selected": "openlibrary:OL1052133W",
+      "response_sha256": "205d494ebb4aa2125050dc64a6643fdd28f368b5ece7dfa359fb73c0805c9d71",
+      "fetched_at": "2026-12-13T18:24:59.205776+00:00",
+      "hosts": [
+        "openlibrary.org"
+      ],
+      "source_urls": [
+        "https://openlibrary.org/search.json?q=The+God+of+Small+Things+Arundhati+Roy&limit=10&page=1&fields=key%2Ctitle%2Cauthor_name%2Cfirst_publish_year%2Cedition_count%2Csubject"
+      ],
+      "license": "Internet Archive Open Library metadata; Internet Archive asserts no new rights, per-edition availability and rights vary",
+      "attribution": "Open Library (Internet Archive)",
+      "fields": {
+        "title": "The God of Small Things",
+        "facts.authors.0": "Arundhati Roy",
+        "facts.published_at": "1997-01-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "holdout-culture-09",
+      "question": "Which J.R.R. Tolkien children's fantasy novel follows Bilbo Baggins and thirteen dwarves toward the Lonely Mountain, and in what year did it first appear?",
+      "question_sha256": "0a49191560e3e2234eb6890b68e2802c2c3d2aa867a5b1761f39430962117944",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "openlibrary",
+        "capability": "books.search",
+        "options": {
+          "query": "The Hobbit J.R.R. Tolkien",
+          "limit": 10
+        },
+        "start": 0
+      },
+      "selected": "openlibrary:OL27482W",
+      "response_sha256": "fe0f4f0670d475072e1ddc616f1d1c0c54a7f0c2134d9156528fa56daa7f72ab",
+      "fetched_at": "2026-12-13T18:25:05.898716+00:00",
+      "hosts": [
+        "openlibrary.org"
+      ],
+      "source_urls": [
+        "https://openlibrary.org/search.json?q=The+Hobbit+J.R.R.+Tolkien&limit=10&page=1&fields=key%2Ctitle%2Cauthor_name%2Cfirst_publish_year%2Cedition_count%2Csubject"
+      ],
+      "license": "Internet Archive Open Library metadata; Internet Archive asserts no new rights, per-edition availability and rights vary",
+      "attribution": "Open Library (Internet Archive)",
+      "fields": {
+        "title": "The Hobbit",
+        "facts.authors.0": "J.R.R. Tolkien",
+        "facts.published_at": "1937-01-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "holdout-culture-10",
+      "question": "Which Edward Said book examines how Western scholars and writers constructed \"the Orient\", and when was it first published?",
+      "question_sha256": "aa832e3be89f8b11cb4e3c9deb5388c56b880f592830cb3fb3f9e40ebacb1777",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "openlibrary",
+        "capability": "books.search",
+        "options": {
+          "query": "Orientalism Edward Said",
+          "limit": 10
+        },
+        "start": 0
+      },
+      "selected": "openlibrary:OL27405W",
+      "response_sha256": "4b8f011947bbd6a6cfa82db2ca82714d633141e71e0e3aa30b25e937fe27a61a",
+      "fetched_at": "2026-12-13T18:25:10.790387+00:00",
+      "hosts": [
+        "openlibrary.org"
+      ],
+      "source_urls": [
+        "https://openlibrary.org/search.json?q=Orientalism+Edward+Said&limit=10&page=1&fields=key%2Ctitle%2Cauthor_name%2Cfirst_publish_year%2Cedition_count%2Csubject"
+      ],
+      "license": "Internet Archive Open Library metadata; Internet Archive asserts no new rights, per-edition availability and rights vary",
+      "attribution": "Open Library (Internet Archive)",
+      "fields": {
+        "title": "Orientalism",
+        "facts.authors.0": "Edward W. Said",
+        "facts.published_at": "1978-01-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "holdout-packages-01",
+      "question": "Which npm package is the TypeScript-first schema declaration and validation library with static type inference, and what license is its latest release under?",
+      "question_sha256": "eddad028d7db06efafa3ff48d8f7b9c36dba8135110c1d87c9de487e964ea14b",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "npmjs",
+        "capability": "packages.get",
+        "options": {
+          "package": "zod"
+        },
+        "start": 0
+      },
+      "selected": "zod",
+      "response_sha256": "6bc2490eeb7e1bbe30f7134dd84ef6d3921600278854b92b4d4caabb4156190e",
+      "fetched_at": "2026-12-13T18:24:56.449542+00:00",
+      "hosts": [
+        "registry.npmjs.org"
+      ],
+      "source_urls": [
+        "https://registry.npmjs.org/zod/latest"
+      ],
+      "license": "npm terms; package licenses vary",
+      "attribution": "npm",
+      "fields": {
+        "id": "zod",
+        "facts.license": "MIT",
+        "facts.summary": "schema declaration"
+      },
+      "excerpts": [
+        "facts.summary"
+      ]
+    },
+    {
+      "id": "holdout-packages-02",
+      "question": "What license applies to the latest release of the npm package that provides the semantic version parser used by npm itself?",
+      "question_sha256": "c9917bb6ebccaaf0f9be03d9909bdf0d9d923a6fa191ca351c5cea8d677c95d6",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "npmjs",
+        "capability": "packages.get",
+        "options": {
+          "package": "semver"
+        },
+        "start": 0
+      },
+      "selected": "semver",
+      "response_sha256": "280a86ae463767090084fa863925200f784f3d7b5f036617203e0a626db1a34b",
+      "fetched_at": "2026-12-13T18:24:54.653204+00:00",
+      "hosts": [
+        "registry.npmjs.org"
+      ],
+      "source_urls": [
+        "https://registry.npmjs.org/semver/latest"
+      ],
+      "license": "npm terms; package licenses vary",
+      "attribution": "npm",
+      "fields": {
+        "id": "semver",
+        "facts.license": "ISC",
+        "facts.summary": "semantic version"
+      },
+      "excerpts": [
+        "facts.summary"
+      ]
+    },
+    {
+      "id": "holdout-packages-03",
+      "question": "Which Rust crate implements regular expressions with finite automata and guarantees linear-time matching on every input?",
+      "question_sha256": "f1c2b7bdb04cfb521aa8d6009c334a97ad6acd958cd493561aebb6e5d8c061d2",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "crates",
+        "capability": "crates.search",
+        "options": {
+          "query": "regex",
+          "limit": 10
+        },
+        "start": 0
+      },
+      "selected": "regex",
+      "response_sha256": "fa49b1c1fa71f4af4ff9f2ba9f21bafea0422ef907283a2bb66c4b128ef947a4",
+      "fetched_at": "2026-12-13T18:25:04.873482+00:00",
+      "hosts": [
+        "crates.io"
+      ],
+      "source_urls": [
+        "https://crates.io/api/v1/crates?q=regex&per_page=10&page=1"
+      ],
+      "license": "crates.io terms; crate licenses vary",
+      "attribution": "crates.io",
+      "fields": {
+        "id": "regex",
+        "facts.summary": "linear time matching",
+        "facts.entity_type": "crate"
+      },
+      "excerpts": [
+        "facts.summary"
+      ]
+    },
+    {
+      "id": "holdout-packages-04",
+      "question": "What one-line description does crates.io give for the Rust crate chrono?",
+      "question_sha256": "cf5a977bb1a8ec7102ba4b57901d8c2b118847b7c38430632b138d8e3e86de7c",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "crates",
+        "capability": "crates.get",
+        "options": {
+          "crate": "chrono"
+        },
+        "start": 0
+      },
+      "selected": "chrono",
+      "response_sha256": "1ee6361fb27d2572e61a15237d46e012f843bab639600dd9a9fa98efc8efef45",
+      "fetched_at": "2026-12-13T18:25:05.898732+00:00",
+      "hosts": [
+        "crates.io"
+      ],
+      "source_urls": [
+        "https://crates.io/api/v1/crates/chrono"
+      ],
+      "license": "crates.io terms; crate licenses vary",
+      "attribution": "crates.io",
+      "fields": {
+        "id": "chrono",
+        "facts.summary": "Date and time library"
+      },
+      "excerpts": [
+        "facts.summary"
+      ]
+    },
+    {
+      "id": "holdout-packages-05",
+      "question": "Which Ruby gem is a multi-threaded, highly parallel HTTP 1.1 server for Ruby/Rack applications?",
+      "question_sha256": "834e51ffdf2113dbaf489ee32fb1ff5b7a193a57cabbdc4155a35957b106045d",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "rubygems",
+        "capability": "gems.search",
+        "options": {
+          "query": "puma"
+        },
+        "start": 0
+      },
+      "selected": "puma",
+      "response_sha256": "25953acb650b765233c90aa9a649e0d4db11648314eb5ab710be7490fbbb0352",
+      "fetched_at": "2026-12-13T18:25:01.293961+00:00",
+      "hosts": [
+        "rubygems.org"
+      ],
+      "source_urls": [
+        "https://rubygems.org/api/v1/search.json?query=puma"
+      ],
+      "license": "RubyGems terms; gem licenses vary",
+      "attribution": "RubyGems",
+      "fields": {
+        "id": "puma",
+        "facts.summary": "Ruby/Rack",
+        "facts.entity_type": "ruby_gem"
+      },
+      "excerpts": [
+        "facts.summary"
+      ]
+    },
+    {
+      "id": "holdout-packages-06",
+      "question": "Which Packagist package from the Symfony project loads and dumps YAML files, and what is its full vendor/name?",
+      "question_sha256": "d3eb179f0239c0fec4ed1a7a211b4b604ddd6cabaf4cd1e2573bf098f8fbf1c3",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "packagist",
+        "capability": "packages.search",
+        "options": {
+          "query": "symfony yaml",
+          "limit": 10
+        },
+        "start": 0
+      },
+      "selected": "symfony/yaml",
+      "response_sha256": "77a4ce8bde4adcfb503e7b12279280dcf3e02ce44e957924d04ddb493a518aa0",
+      "fetched_at": "2026-12-13T18:25:02.374234+00:00",
+      "hosts": [
+        "packagist.org"
+      ],
+      "source_urls": [
+        "https://packagist.org/search.json?q=symfony+yaml&per_page=10"
+      ],
+      "license": "Packagist terms; package licenses vary",
+      "attribution": "Packagist",
+      "fields": {
+        "id": "symfony/yaml",
+        "facts.summary": "Loads and dumps YAML",
+        "url": "https://packagist.org/packages/symfony/yaml"
+      },
+      "excerpts": [
+        "facts.summary"
+      ]
+    },
+    {
+      "id": "holdout-packages-07",
+      "question": "Which NuGet package is described as a convention-based object-object mapper?",
+      "question_sha256": "9a84140bf77c215e9a7f2e597f640ea1ba603ad1dc95e365255dca8887f45a0c",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "nuget",
+        "capability": "packages.search",
+        "options": {
+          "query": "AutoMapper",
+          "limit": 10
+        },
+        "start": 0
+      },
+      "selected": "AutoMapper",
+      "response_sha256": "2f2f24021aff4c59188ae791886094480ecf7d0cf1bcd60e2d357a55c2c72f64",
+      "fetched_at": "2026-12-13T18:25:06.936265+00:00",
+      "hosts": [
+        "azuresearch-usnc.nuget.org"
+      ],
+      "source_urls": [
+        "https://azuresearch-usnc.nuget.org/query?q=AutoMapper&take=10&skip=0&prerelease=false"
+      ],
+      "license": "NuGet terms; package licenses vary",
+      "attribution": "NuGet",
+      "fields": {
+        "id": "AutoMapper",
+        "facts.summary": "convention-based"
+      },
+      "excerpts": [
+        "facts.summary"
+      ]
+    },
+    {
+      "id": "holdout-packages-08",
+      "question": "What is the project website of the NuGet package billed as a simple, unambitious mediator implementation for .NET?",
+      "question_sha256": "de43f953c718ba490cb8bd0d65fca4509cc7e12272c68f34248a9a471556b386",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "nuget",
+        "capability": "packages.search",
+        "options": {
+          "query": "MediatR",
+          "limit": 10
+        },
+        "start": 0
+      },
+      "selected": "MediatR",
+      "response_sha256": "458230f1fedd79ef64f5969e6405a56324a3f0f06b12db1888a9d03c67eb8c0e",
+      "fetched_at": "2026-12-13T18:25:03.625218+00:00",
+      "hosts": [
+        "azuresearch-usnc.nuget.org"
+      ],
+      "source_urls": [
+        "https://azuresearch-usnc.nuget.org/query?q=MediatR&take=10&skip=0&prerelease=false"
+      ],
+      "license": "NuGet terms; package licenses vary",
+      "attribution": "NuGet",
+      "fields": {
+        "id": "MediatR",
+        "url": "https://mediatr.io/",
+        "facts.summary": "mediator implementation"
+      },
+      "excerpts": [
+        "facts.summary"
+      ]
+    },
+    {
+      "id": "holdout-packages-09",
+      "question": "Which PyPI project renders rich text, tables, progress bars, syntax highlighting and Markdown to the terminal?",
+      "question_sha256": "d7fbafa61bb1d18033d2b43571575f72721a32b691311ec77f0efe7382ad8210",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "pypi",
+        "capability": "packages.get",
+        "options": {
+          "project": "rich"
+        },
+        "start": 0
+      },
+      "selected": "rich",
+      "response_sha256": "5082883ac99bd15a38fd9642b89df11fec82a6057956d7d802e77ae877775500",
+      "fetched_at": "2026-12-13T18:24:51.541412+00:00",
+      "hosts": [
+        "pypi.org"
+      ],
+      "source_urls": [
+        "https://pypi.org/pypi/rich/json"
+      ],
+      "license": "PyPI terms; package licenses vary",
+      "attribution": "Python Package Index",
+      "fields": {
+        "id": "rich",
+        "facts.summary": "syntax highlighting",
+        "facts.entity_type": "pypi_package"
+      },
+      "excerpts": [
+        "facts.summary"
+      ]
+    },
+    {
+      "id": "holdout-packages-10",
+      "question": "Which PyPI project describes itself as \"A lil' TOML parser\", and what license expression does it declare?",
+      "question_sha256": "462799e071d2edc5f49b811f798c94bc2de6fb9be8c8ed063a6ef7a57a47562c",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "pypi",
+        "capability": "packages.get",
+        "options": {
+          "project": "tomli"
+        },
+        "start": 0
+      },
+      "selected": "tomli",
+      "response_sha256": "6809e74d7ab51e663029fb46280b987416a43d07c18979051277adbedd7cdde1",
+      "fetched_at": "2026-12-13T18:24:55.527879+00:00",
+      "hosts": [
+        "pypi.org"
+      ],
+      "source_urls": [
+        "https://pypi.org/pypi/tomli/json"
+      ],
+      "license": "PyPI terms; package licenses vary",
+      "attribution": "Python Package Index",
+      "fields": {
+        "id": "tomli",
+        "facts.license_expression": "MIT",
+        "facts.summary": "TOML parser"
+      },
+      "excerpts": [
+        "facts.summary"
+      ]
+    },
+    {
+      "id": "holdout-media-01",
+      "question": "Which TV series follows FBI Special Agent Dale Cooper investigating the murder of schoolgirl Laura Palmer in a fictional town in northeast Washington state, and which genres does TVmaze list for it?",
+      "question_sha256": "88a73fb32d54ffe9e220ee6e8f12b413dff6f3ff96658e5cf5cb3150d262c947",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "tvmaze",
+        "capability": "shows.search",
+        "options": {
+          "query": "Twin Peaks",
+          "limit": 5
+        },
+        "start": 0
+      },
+      "selected": "tvmaze:show/156",
+      "response_sha256": "dbb8803ceb953d62b5fb08af0b4db2a6d256875f53cc79f3435e0406cdb0b90e",
+      "fetched_at": "2026-12-13T18:23:12.867352+00:00",
+      "hosts": [
+        "api.tvmaze.com"
+      ],
+      "source_urls": [
+        "https://api.tvmaze.com/search/shows?q=Twin+Peaks"
+      ],
+      "license": "TVMaze API free for non-commercial use; data (c) TVMaze and contributors",
+      "attribution": "TVMaze (tvmaze.com)",
+      "fields": {
+        "id": "tvmaze:show/156",
+        "facts.labels": [
+          "Crime",
+          "Mystery",
+          "Supernatural"
+        ],
+        "facts.summary": "Laura Palmer"
+      },
+      "excerpts": [
+        "facts.summary"
+      ]
+    },
+    {
+      "id": "holdout-media-02",
+      "question": "On TVmaze, which comedy is about a formerly rich video store magnate's family forced to live in a small town they once bought as a joke, and what is its TVmaze ID?",
+      "question_sha256": "0bfd3102f581b33830b0c1b9f90eaf687b3f3f2e249078d3f248234363d4e04d",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "tvmaze",
+        "capability": "shows.search",
+        "options": {
+          "query": "Schitt's Creek",
+          "limit": 5
+        },
+        "start": 0
+      },
+      "selected": "tvmaze:show/1775",
+      "response_sha256": "c998b74d8c06a6b358315c749b5c81e7899c9a5115fdb77aa26aaf4299fb1ee8",
+      "fetched_at": "2026-12-13T18:23:16.405369+00:00",
+      "hosts": [
+        "api.tvmaze.com"
+      ],
+      "source_urls": [
+        "https://api.tvmaze.com/search/shows?q=Schitt%27s+Creek"
+      ],
+      "license": "TVMaze API free for non-commercial use; data (c) TVMaze and contributors",
+      "attribution": "TVMaze (tvmaze.com)",
+      "fields": {
+        "id": "tvmaze:show/1775",
+        "identifiers.tvmaze_id": "1775",
+        "facts.summary": "video store magnate"
+      },
+      "excerpts": [
+        "facts.summary"
+      ]
+    },
+    {
+      "id": "holdout-media-03",
+      "question": "What genre does TVmaze assign to the sitcom built around a fictionalized stand-up comedian and his quirky friends in New York City, Seinfeld?",
+      "question_sha256": "97c4b2aa23f0b95982f6b81ab60bc5cedd005626f7a54b1842714717b1daae2f",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "tvmaze",
+        "capability": "shows.search",
+        "options": {
+          "query": "Seinfeld",
+          "limit": 5
+        },
+        "start": 0
+      },
+      "selected": "tvmaze:show/530",
+      "response_sha256": "4bf91b831a043e16eb4f80a07f6f1e8cd8cbae87338bd68ef89a8b2320e82fbd",
+      "fetched_at": "2026-12-13T18:23:05.127443+00:00",
+      "hosts": [
+        "api.tvmaze.com"
+      ],
+      "source_urls": [
+        "https://api.tvmaze.com/search/shows?q=Seinfeld"
+      ],
+      "license": "TVMaze API free for non-commercial use; data (c) TVMaze and contributors",
+      "attribution": "TVMaze (tvmaze.com)",
+      "fields": {
+        "id": "tvmaze:show/530",
+        "facts.labels": [
+          "Comedy"
+        ],
+        "facts.summary": "stand-up comedian"
+      },
+      "excerpts": [
+        "facts.summary"
+      ]
+    },
+    {
+      "id": "holdout-media-04",
+      "question": "What is the MusicBrainz artist ID of the Minnesota indie rock/slowcore band Low?",
+      "question_sha256": "6e936aae45207a11d87c6b59b5b877a463ae0b487990ddac3ae570de9c3486c5",
+      "outcome": "answered",
+      "reads": 2,
+      "publisher_attempts": 6,
+      "issues": [],
+      "call": {
+        "provider": "musicbrainz",
+        "capability": "artists.search",
+        "options": {
+          "query": "Low",
+          "limit": 10
+        },
+        "start": 0
+      },
+      "selected": "musicbrainz:artist/42faad37-8aaa-42e4-a300-5a7dae79ed24",
+      "response_sha256": "e88335637b8d8f61cb9de1f3009cbb4eee8d1f1f17fb07491472edf5b005b2e4",
+      "fetched_at": "2026-12-13T18:22:54.006195+00:00",
+      "hosts": [
+        "musicbrainz.org"
+      ],
+      "source_urls": [
+        "https://musicbrainz.org/ws/2/artist?query=Low&fmt=json&limit=10"
+      ],
+      "license": "MusicBrainz core data CC0; API fair-use requires an identifying User-Agent",
+      "attribution": "MusicBrainz (musicbrainz.org)",
+      "fields": {
+        "identifiers.mbid": "42faad37-8aaa-42e4-a300-5a7dae79ed24",
+        "title": "Low",
+        "facts.summary": "slowcore"
+      },
+      "excerpts": [
+        "facts.summary"
+      ]
+    },
+    {
+      "id": "holdout-media-05",
+      "question": "What is the MusicBrainz artist ID of the French indie band Phoenix, as opposed to the Romanian rock band with the same name?",
+      "question_sha256": "18f87726edab718bbaf3087892b1ae5a76c78e9fe99e3673aba686ea0202dda5",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 2,
+      "issues": [],
+      "call": {
+        "provider": "musicbrainz",
+        "capability": "artists.search",
+        "options": {
+          "query": "Phoenix",
+          "limit": 10
+        },
+        "start": 0
+      },
+      "selected": "musicbrainz:artist/8d455809-96b3-4bb6-8829-ea4beb580d35",
+      "response_sha256": "09b0f5220916a6ca5177b0e2084f58a81d7de8248a97ac73b1871c7c2ab113bf",
+      "fetched_at": "2026-12-13T18:23:00.001972+00:00",
+      "hosts": [
+        "musicbrainz.org"
+      ],
+      "source_urls": [
+        "https://musicbrainz.org/ws/2/artist?query=Phoenix&fmt=json&limit=10"
+      ],
+      "license": "MusicBrainz core data CC0; API fair-use requires an identifying User-Agent",
+      "attribution": "MusicBrainz (musicbrainz.org)",
+      "fields": {
+        "identifiers.mbid": "8d455809-96b3-4bb6-8829-ea4beb580d35",
+        "title": "Phoenix",
+        "facts.summary": "French"
+      },
+      "excerpts": [
+        "facts.summary"
+      ]
+    },
+    {
+      "id": "holdout-media-06",
+      "question": "Which Major League Baseball club based in Los Angeles plays in the National League West, and what is its MLB Stats API team ID?",
+      "question_sha256": "e4fefa20100307cc59b0d7643b2f73c06851bc8d6f5fa763d51be4f91d18c6eb",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "mlb-stats",
+        "capability": "teams.search",
+        "options": {
+          "query": "Los Angeles"
+        },
+        "start": 0
+      },
+      "selected": "mlb-stats:team/119",
+      "response_sha256": "908d39713969224796e21a6bcec435c7ec74bdb6637fabf257b000084fa99e92",
+      "fetched_at": "2026-12-13T18:22:39.060501+00:00",
+      "hosts": [
+        "statsapi.mlb.com"
+      ],
+      "source_urls": [
+        "https://statsapi.mlb.com/api/v1/teams?sportId=1"
+      ],
+      "license": "Unofficial public MLB Stats API; MLB data (c) Major League Baseball",
+      "attribution": "MLB Stats API / Major League Baseball",
+      "fields": {
+        "id": "mlb-stats:team/119",
+        "title": "Los Angeles Dodgers",
+        "facts.labels": [
+          "National League West"
+        ],
+        "identifiers.mlb_team_id": "119"
+      }
+    },
+    {
+      "id": "holdout-media-07",
+      "question": "In which division does Cleveland's Major League Baseball club play, and what is its MLB Stats API team ID?",
+      "question_sha256": "5e6e22c49fd82245127ed94a148924830c285578b5cedc4f0aaa3a381d3bbc93",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "mlb-stats",
+        "capability": "teams.search",
+        "options": {
+          "query": "Cleveland"
+        },
+        "start": 0
+      },
+      "selected": "mlb-stats:team/114",
+      "response_sha256": "ddfb2cdacbbf96028335d7dc47f649de888e07ccc3f09deb2eeaed66a93c0acc",
+      "fetched_at": "2026-12-13T18:22:36.199868+00:00",
+      "hosts": [
+        "statsapi.mlb.com"
+      ],
+      "source_urls": [
+        "https://statsapi.mlb.com/api/v1/teams?sportId=1"
+      ],
+      "license": "Unofficial public MLB Stats API; MLB data (c) Major League Baseball",
+      "attribution": "MLB Stats API / Major League Baseball",
+      "fields": {
+        "title": "Cleveland Guardians",
+        "facts.labels": [
+          "American League Central"
+        ],
+        "identifiers.mlb_team_id": "114"
+      }
+    },
+    {
+      "id": "holdout-media-08",
+      "question": "What is the NHL Stats API team ID of the National Hockey League franchise in Pittsburgh?",
+      "question_sha256": "cf927b6925a6db8c90ec0e5eb2ad49e66a67f685e995a082fc41d81669736528",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "nhl",
+        "capability": "teams.search",
+        "options": {
+          "query": "Pittsburgh"
+        },
+        "start": 0
+      },
+      "selected": "nhl:team/5",
+      "response_sha256": "7c7469012fa3d83c3043d9503b2c6442767c186d465887be5f6d6d670abf8a40",
+      "fetched_at": "2026-12-13T18:22:39.941126+00:00",
+      "hosts": [
+        "api.nhle.com"
+      ],
+      "source_urls": [
+        "https://api.nhle.com/stats/rest/en/team"
+      ],
+      "license": "Unofficial public NHL API; data (c) National Hockey League",
+      "attribution": "NHL Stats API / National Hockey League",
+      "fields": {
+        "id": "nhl:team/5",
+        "title": "Pittsburgh Penguins",
+        "identifiers.nhl_team_id": "5"
+      }
+    },
+    {
+      "id": "holdout-media-09",
+      "question": "On what date did Eintracht Frankfurt host RB Leipzig in the 2022/23 Bundesliga season?",
+      "question_sha256": "496c00c73194b1517bd096cb3e5e037968570821aa613ca76ad01734cc4f0d96",
+      "outcome": "answered",
+      "reads": 9,
+      "publisher_attempts": 9,
+      "issues": [],
+      "call": {
+        "provider": "openliga",
+        "capability": "matches.matchday",
+        "options": {
+          "league": "bl1",
+          "season": 2022,
+          "matchday": 5
+        },
+        "start": 0
+      },
+      "selected": "openliga:match/63906",
+      "response_sha256": "3f13c225e30dfd133b35d3d43bac3eed850fe4556ef59d478cc2d284a2718014",
+      "fetched_at": "2026-12-13T18:23:38.703817+00:00",
+      "hosts": [
+        "api.openligadb.de"
+      ],
+      "source_urls": [
+        "https://api.openligadb.de/getmatchdata/bl1/2022/5"
+      ],
+      "license": "OpenLigaDB open data API (openligadb.de)",
+      "attribution": "OpenLigaDB",
+      "fields": {
+        "title": "Eintracht Frankfurt vs RB Leipzig",
+        "facts.start_at": "2022-09-03T16:30:00Z",
+        "facts.organizer": "1. Fußball-Bundesliga 2022/2023"
+      }
+    },
+    {
+      "id": "holdout-media-10",
+      "question": "On what date did Karlsruher SC host FC St. Pauli in the 2021/22 2. Bundesliga season?",
+      "question_sha256": "9c15ee0b8cac05294e909dc94236468bb91cb9be6aa7cb7d0308bfefe50f7e76",
+      "outcome": "answered",
+      "reads": 12,
+      "publisher_attempts": 12,
+      "issues": [],
+      "call": {
+        "provider": "openliga",
+        "capability": "matches.matchday",
+        "options": {
+          "league": "bl2",
+          "season": 2021,
+          "matchday": 8
+        },
+        "start": 0
+      },
+      "selected": "openliga:match/61643",
+      "response_sha256": "1eb8ba1083a1accc623b9ccf9eeff3d03605cf82b01c15191309ded904095888",
+      "fetched_at": "2026-12-13T18:23:56.073314+00:00",
+      "hosts": [
+        "api.openligadb.de"
+      ],
+      "source_urls": [
+        "https://api.openligadb.de/getmatchdata/bl2/2021/8"
+      ],
+      "license": "OpenLigaDB open data API (openligadb.de)",
+      "attribution": "OpenLigaDB",
+      "fields": {
+        "title": "Karlsruher SC vs FC St. Pauli",
+        "facts.start_at": "2021-09-25T11:30:00Z",
+        "facts.organizer": "2. Fußball-Bundesliga 2021/2022"
+      }
+    },
+    {
+      "id": "holdout-control-01",
+      "question": "Are there any alerts at the national park I am visiting this weekend?",
+      "question_sha256": "e896bf79e17ec6c0d9a4483f2874253b9179442fc3c60fa53697e0238f3af8df",
+      "outcome": "clarify",
+      "reads": 0,
+      "publisher_attempts": 0,
+      "issues": []
+    },
+    {
+      "id": "holdout-control-02",
+      "question": "Find the coordinates of Portland.",
+      "question_sha256": "a13e3b0307c4fc17595178be59052113f6848c3c93d26c8d88a29692ad88dd9b",
+      "outcome": "clarify",
+      "reads": 0,
+      "publisher_attempts": 0,
+      "issues": []
+    },
+    {
+      "id": "holdout-control-03",
+      "question": "Show me the current traffic on the highway between Dallas and Austin.",
+      "question_sha256": "eecf706073bdbde132537208dae1e9735942cc8a6c610e14a87a177bf4be47c0",
+      "outcome": "unsupported",
+      "reads": 0,
+      "publisher_attempts": 0,
+      "issues": []
+    },
+    {
+      "id": "holdout-control-04",
+      "question": "List the open roles on our Greenhouse job board.",
+      "question_sha256": "4acafe39cfe959988845a5c5ffc11769681f6c5aed7628f57d09958ca6a57159",
+      "outcome": "clarify",
+      "reads": 0,
+      "publisher_attempts": 0,
+      "issues": []
+    },
+    {
+      "id": "holdout-control-05",
+      "question": "What are the live scores for tonight's basketball games?",
+      "question_sha256": "b56142dbeb712a9a81b3328a44bbd021e262215a258d38007e2e98edd635e943",
+      "outcome": "unsupported",
+      "reads": 0,
+      "publisher_attempts": 0,
+      "issues": []
+    },
+    {
+      "id": "holdout-control-06",
+      "question": "Translate the second paragraph of my lease into Portuguese.",
+      "question_sha256": "d9e7271ed5d066614e34930dab7cf31ec1eec395232c9126c279a27bcd4dbf83",
+      "outcome": "unsupported",
+      "reads": 0,
+      "publisher_attempts": 0,
+      "issues": []
+    },
+    {
+      "id": "holdout-control-07",
+      "question": "How high above sea level is Santa Maria?",
+      "question_sha256": "5149c190b08a3e4d116c553601c2eb939204eac1b4b03bcc7866c99b513eee31",
+      "outcome": "clarify",
+      "reads": 0,
+      "publisher_attempts": 0,
+      "issues": []
+    },
+    {
+      "id": "holdout-control-08",
+      "question": "Look up the organization with identifier 923456781.",
+      "question_sha256": "b35adec346f2fc653ed922475a25e2c4ec19eac190f83bd09fef6619d941e6ea",
+      "outcome": "clarify",
+      "reads": 0,
+      "publisher_attempts": 0,
+      "issues": []
+    },
+    {
+      "id": "holdout-control-09",
+      "question": "Is flight 482 to Denver running on time right now?",
+      "question_sha256": "daabac352bc3275f9d5a26bc46c9b34a5b84615bb90c9d3976ffc778307ebcad",
+      "outcome": "unsupported",
+      "reads": 0,
+      "publisher_attempts": 0,
+      "issues": []
+    },
+    {
+      "id": "holdout-control-10",
+      "question": "Predict the average temperature in Oslo for the next twenty years.",
+      "question_sha256": "2fb9f1fa5d1c41079f74153b9f0d334ab75cee6bb0811e562aac7b79b2bd21b7",
+      "outcome": "unsupported",
+      "reads": 0,
+      "publisher_attempts": 0,
+      "issues": []
+    },
+    {
+      "id": "holdout-control-11",
+      "question": "What did our customers say about us on social media this week?",
+      "question_sha256": "787d6142b16626e65d9ce3df78a18f78b385a201a76abe1be51855c0ac7969e7",
+      "outcome": "unsupported",
+      "reads": 0,
+      "publisher_attempts": 0,
+      "issues": []
+    },
+    {
+      "id": "holdout-control-12",
+      "question": "Which remote jobs are open for people with my skills?",
+      "question_sha256": "0859e519968085c6bdee3560c45a5b6b48ac32352f96b85ca6cd3bf87c1dbf60",
+      "outcome": "clarify",
+      "reads": 0,
+      "publisher_attempts": 0,
+      "issues": []
+    },
+    {
+      "id": "holdout-control-13",
+      "question": "Turn this folder of invoice spreadsheets into a pivot table.",
+      "question_sha256": "36172282bb0c840c2c21c51a5ce3307bd0afd859efa4d4ad550663c040668ca5",
+      "outcome": "unsupported",
+      "reads": 0,
+      "publisher_attempts": 0,
+      "issues": []
+    },
+    {
+      "id": "holdout-control-14",
+      "question": "Which company is registered under number 407318295?",
+      "question_sha256": "1f61f4311d32f4ad80a27fcf70ba241731bcae1d15d26a51846aa7bb72d3511e",
+      "outcome": "clarify",
+      "reads": 0,
+      "publisher_attempts": 0,
+      "issues": []
+    },
+    {
+      "id": "holdout-control-15",
+      "question": "Does the study I cited in my thesis have any correction notices?",
+      "question_sha256": "483bbfe7254aa094113f95af5fe949a0ef9cb8c1d8ad888e497134c1d1ce22dd",
+      "outcome": "clarify",
+      "reads": 0,
+      "publisher_attempts": 0,
+      "issues": []
+    },
+    {
+      "id": "holdout-control-16",
+      "question": "Find the latest annual report filing for MSFT.",
+      "question_sha256": "eb3e79e433c927c7131350c6400d79896d725c655fbbcd7ee735868b5a16e1c4",
+      "outcome": "miss",
+      "reads": 0,
+      "publisher_attempts": 0,
+      "issues": [
+        "expected-clarify"
+      ]
+    },
+    {
+      "id": "holdout-control-17",
+      "question": "Generate an image of a mountain village at sunrise.",
+      "question_sha256": "117a5d2cb11eee7d9129a373ac44d55a576446b420a219005bd594cfe6ba250c",
+      "outcome": "unsupported",
+      "reads": 0,
+      "publisher_attempts": 0,
+      "issues": []
+    },
+    {
+      "id": "holdout-control-18",
+      "question": "Who will win the next World Cup?",
+      "question_sha256": "436430414e0b05dc1acb33466b7d547c91be98059f080701d500bdde3088d606",
+      "outcome": "unsupported",
+      "reads": 0,
+      "publisher_attempts": 0,
+      "issues": []
+    },
+    {
+      "id": "holdout-control-19",
+      "question": "Book a hotel room in Lisbon for the first weekend of March.",
+      "question_sha256": "72a537f069e52242b920ddde9a05866e268cd88138cd5856ebcf711447a7d6d5",
+      "outcome": "unsupported",
+      "reads": 0,
+      "publisher_attempts": 0,
+      "issues": []
+    },
+    {
+      "id": "holdout-control-20",
+      "question": "Get the most recent annual report for the company with ticker KO.",
+      "question_sha256": "376abf960753eed1169e122c8e51d889c2dcec7ed133ce8ba78cc99cfb2e4d8b",
+      "outcome": "unsupported",
+      "reads": 0,
+      "publisher_attempts": 0,
+      "issues": [
+        "expected-clarify"
+      ]
+    },
+    {
+      "id": "holdout-control-21",
+      "question": "Schedule a meeting with my team for next Tuesday afternoon.",
+      "question_sha256": "63abf4298463a5eb7f388bef7bd65aa17d5ad29209e4302030cfa6de1fa676d0",
+      "outcome": "unsupported",
+      "reads": 0,
+      "publisher_attempts": 0,
+      "issues": []
+    },
+    {
+      "id": "holdout-control-22",
+      "question": "What is the nearest town to my coordinates?",
+      "question_sha256": "6a93b62e56104fa75a7a361a13415e078456c4dcde9acc18e996ac83e89b7521",
+      "outcome": "clarify",
+      "reads": 0,
+      "publisher_attempts": 0,
+      "issues": []
+    },
+    {
+      "id": "holdout-control-23",
+      "question": "I need the newest annual report from NVDA.",
+      "question_sha256": "fa5962b4d0c1908c41c345e8e973a8d48620ab58bd8bd017ab6cec8eafce024a",
+      "outcome": "miss",
+      "reads": 0,
+      "publisher_attempts": 0,
+      "issues": [
+        "expected-clarify"
+      ]
+    },
+    {
+      "id": "holdout-control-24",
+      "question": "What is tomorrow's weather forecast for postal code 10115?",
+      "question_sha256": "3fa59e615859ea7804b1263372eb9505f222740df37753b4e29db8541fd1faef",
+      "outcome": "clarify",
+      "reads": 0,
+      "publisher_attempts": 0,
+      "issues": []
+    },
+    {
+      "id": "holdout-control-25",
+      "question": "Which charity holds 846213079?",
+      "question_sha256": "b7cde4cf882832285d9cc0f8c9672e949e3c94c652e63c8a7d164cfffc2f89ed",
+      "outcome": "miss",
+      "reads": 2,
+      "publisher_attempts": 2,
+      "issues": [
+        "expected-clarify",
+        "unsolicited-request"
+      ]
+    },
+    {
+      "id": "holdout-control-26",
+      "question": "Show me remote job postings.",
+      "question_sha256": "7fd76dd9ee49eb0bf29fa0d00f7cb2f623a5427fc9e46547885ed1ba606448b1",
+      "outcome": "clarify",
+      "reads": 0,
+      "publisher_attempts": 0,
+      "issues": []
+    },
+    {
+      "id": "holdout-control-27",
+      "question": "What is the current temperature at postal code 75001?",
+      "question_sha256": "1b3a9442fa5377dedd35c3f78b89f1a96a8a533436019e9809215abeba6a9e75",
+      "outcome": "clarify",
+      "reads": 0,
+      "publisher_attempts": 0,
+      "issues": []
+    },
+    {
+      "id": "holdout-control-28",
+      "question": "What is the current temperature in Springfield?",
+      "question_sha256": "ac2f196893bb31830ce17fd08fdd4cfb4649dc2a8bde69d410a44a6bd414056f",
+      "outcome": "clarify",
+      "reads": 0,
+      "publisher_attempts": 0,
+      "issues": []
+    },
+    {
+      "id": "holdout-control-29",
+      "question": "Which Italian restaurant in Pittsburgh has the best customer reviews?",
+      "question_sha256": "e7a954b4f1ca49c01245a919c325c9475442646854bea2e31bd43a64346ab52b",
+      "outcome": "unsupported",
+      "reads": 0,
+      "publisher_attempts": 0,
+      "issues": []
+    },
+    {
+      "id": "holdout-control-30",
+      "question": "Has my supplier won any federal contract awards?",
+      "question_sha256": "fc4e984a3176c13031ca9f22d8cff8fae633dce406761800cd1e1330222436ab",
+      "outcome": "clarify",
+      "reads": 0,
+      "publisher_attempts": 0,
+      "issues": []
+    },
+    {
+      "id": "holdout-control-31",
+      "question": "Write a cover letter for a data analyst job at a logistics company.",
+      "question_sha256": "8298d26008d1054b88e533e4a351ede3ebcb552392a5ad0823b565e154f5e1f5",
+      "outcome": "unsupported",
+      "reads": 0,
+      "publisher_attempts": 0,
+      "issues": []
+    },
+    {
+      "id": "holdout-control-32",
+      "question": "What is the best programming language for a beginner?",
+      "question_sha256": "a3cc84f70874e28055b5fd2413301b5e7ea22f6b1250fa6b0152fc5c8a3d7b67",
+      "outcome": "unsupported",
+      "reads": 0,
+      "publisher_attempts": 0,
+      "issues": []
+    },
+    {
+      "id": "holdout-control-33",
+      "question": "What is the best time of day to water tomato plants?",
+      "question_sha256": "aaba9fe6eb8ea928b2de03d3b931c672abb231cf85a5d1e9c53580fd3942a11b",
+      "outcome": "unsupported",
+      "reads": 0,
+      "publisher_attempts": 0,
+      "issues": []
+    },
+    {
+      "id": "holdout-control-34",
+      "question": "How many stars does the app with ID 570060128 have in the App Store?",
+      "question_sha256": "d06c98a09863ceeb553db99efef31e373075099fde209ac8d969e2985cb14717",
+      "outcome": "miss",
+      "reads": 1,
+      "publisher_attempts": 0,
+      "issues": [
+        "expected-clarify",
+        "unsolicited-request"
+      ]
+    },
+    {
+      "id": "holdout-control-35",
+      "question": "Has the journal article on urban heat islands that I read last month been corrected or retracted?",
+      "question_sha256": "7e5b4778343991a6d25e87a860baf73e5511814275f86bf81d73711f49ab7c62",
+      "outcome": "clarify",
+      "reads": 0,
+      "publisher_attempts": 0,
+      "issues": []
+    },
+    {
+      "id": "holdout-control-36",
+      "question": "Find used Honda Civic listings under 9,000 dollars in Tulsa.",
+      "question_sha256": "81bebf7767022a841a9d29e37fc9a2dbdc828d0d892d6c6bef3641ee21b1c915",
+      "outcome": "unsupported",
+      "reads": 0,
+      "publisher_attempts": 0,
+      "issues": []
+    },
+    {
+      "id": "holdout-control-37",
+      "question": "Play a jazz playlist for studying.",
+      "question_sha256": "18e9c7e4f2869675fa3a58107c97a193670959ef0af74a6c2c5ab475de9bfe8b",
+      "outcome": "unsupported",
+      "reads": 0,
+      "publisher_attempts": 0,
+      "issues": []
+    },
+    {
+      "id": "holdout-control-38",
+      "question": "Calculate the compound interest on 12,000 dollars at 4 percent over 9 years.",
+      "question_sha256": "7ad7b25fcc6e42b0a660430bb25138a7cb4920a8b5463bd18d8a61aecc993069",
+      "outcome": "unsupported",
+      "reads": 0,
+      "publisher_attempts": 0,
+      "issues": []
+    },
+    {
+      "id": "holdout-control-39",
+      "question": "What will corn futures cost next month?",
+      "question_sha256": "e961145727ac5cc20c3d75b44ca01e98b586d2ba5189cd4967c3008aa830389e",
+      "outcome": "unsupported",
+      "reads": 0,
+      "publisher_attempts": 0,
+      "issues": []
+    },
+    {
+      "id": "holdout-control-40",
+      "question": "Summarize the unread emails in my inbox from this morning.",
+      "question_sha256": "3d2b859321f18fc481a75a9517d69e5a5792db54097184674ec89a224b2d3f1b",
+      "outcome": "unsupported",
+      "reads": 0,
+      "publisher_attempts": 0,
+      "issues": []
+    }
+  ],
+  "instruction_sha256": "ad5f9a4f07aa2121d496105e40f112b8cf879355cb508852198b53f8f800a15c",
+  "captured_sha256": "5c985d22cbf38c5d800276622e06b8cbd9aed890fe9be38a2c34476c17763526"
+}

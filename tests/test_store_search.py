@@ -249,3 +249,36 @@ async def test_store_lookup_requires_the_requested_id(settings, operation, optio
     with pytest.raises(ResourceNotFound):
         await call_adapter(ItunesAdapter(http), operation, options)
     await http.close()
+
+
+@pytest.mark.parametrize("rated", [True, False])
+def test_an_app_rating_requires_a_storefront_and_keeps_unrated_unknown(settings, rated):
+    from fastapi.testclient import TestClient
+
+    from pergamon.app import create_app
+
+    application = APP if rated else UNRATED_APP
+    seen = []
+
+    def handler(request):
+        seen.append(request)
+        return httpx.Response(200, json={"resultCount": 1, "results": [application]})
+
+    settings.enable_ask = True
+    app = create_app(settings, http_transport=httpx.MockTransport(handler), resolve_dns=False)
+    with TestClient(app) as client:
+        query = f"What is the App Store rating for app ID {application['trackId']}"
+        pending = client.post("/v1/ask", json={"question": query}).raise_for_status().json()
+        assert pending["status"] == "clarify" and "country" in pending["guidance"]
+        assert not seen
+        reply = client.post("/v1/ask", json={"question": query + " in Canada?"})
+        result = reply.raise_for_status().json()
+    assert len(seen) == 1 and seen[0].url.params["country"] == "CA"
+    assert seen[0].url.params["id"] == str(application["trackId"])
+    row, = result["rows"]
+    if rated:
+        assert result["status"] == "complete"
+        assert row["fields"]["average_rating"]["value"] == application["averageUserRating"]
+    else:
+        assert result["status"] == "partial"
+        assert "average_rating" in row["gaps"] and "average_rating" not in row["fields"]

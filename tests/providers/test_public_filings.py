@@ -757,3 +757,52 @@ def test_cli_releases_store_on_revision_conflict(
     assert len(closed) == 1
     with pytest.raises(sqlite3.ProgrammingError, match="closed"):
         closed[0].summary()
+
+
+def test_issuer_and_measure_workflows_share_the_pinned_local_import(store_dir, settings):
+    from fastapi.testclient import TestClient
+
+    from pergamon.app import create_app
+
+    def offline(request):
+        pytest.fail("Snapshot requests must read the local store")
+
+    settings.filings_dir = store_dir
+    app = create_app(settings, http_transport=httpx.MockTransport(offline), resolve_dns=False)
+    inputs = {"source": "edgar-snapshot", "cik": "320193"}
+    with TestClient(app) as api:
+        profile = (
+            api.post("/v1/workflows/run", json={"workflow": "company", "inputs": inputs})
+            .raise_for_status()
+            .json()
+        )
+        assert profile["status"] == "complete" and len(profile["rows"]) == len(FILINGS) + 1
+        for row in profile["rows"][1:]:
+            assert row["links"]["issuer"]["status"] == "match"
+            assert row["fields"]["identifiers"]["value"]["cik"] == "0000320193"
+        table = (
+            api.post(
+                "/v1/workflows/run",
+                json={
+                    "workflow": "financials",
+                    "inputs": {
+                        **inputs,
+                        "concept": "AccountsPayableCurrent",
+                        "unit": "USD",
+                        "form": "10-K",
+                    },
+                },
+            )
+            .raise_for_status()
+            .json()
+        )
+        assert table["status"] == "complete"
+        assert [r["fields"]["value"]["value"] for r in table["rows"]] == [
+            68_960_000_000,
+            62_611_000_000,
+        ]
+        for row in table["rows"]:
+            assert row["fields"]["issuer.title"]["source"] == 0
+            assert row["fields"]["value"]["source"] == 1
+            assert row["fields"]["dimensions"]["value"]["form"] == "10-K"
+            assert row["fields"]["unit"]["value"] == "USD"

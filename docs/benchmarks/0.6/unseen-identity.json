@@ -1,0 +1,614 @@
+{
+  "passed": true,
+  "pairs": 100,
+  "counts": {
+    "true_negative": 50,
+    "true_positive": 45,
+    "false_negative": 5
+  },
+  "precision": 1.0,
+  "recall": 0.9,
+  "abstained": 5,
+  "results": [
+    {
+      "id": "unseen-identity-01",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "different normalized legal names; both records assert a legal form"
+    },
+    {
+      "id": "unseen-identity-02",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "different normalized legal names; both records assert a legal form"
+    },
+    {
+      "id": "unseen-identity-03",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: ein"
+    },
+    {
+      "id": "unseen-identity-04",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "unseen-identity-05",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (uei) and a compatible normalized legal name"
+    },
+    {
+      "id": "unseen-identity-06",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (siren) and a compatible normalized legal name"
+    },
+    {
+      "id": "unseen-identity-07",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (ein) and a compatible normalized legal name"
+    },
+    {
+      "id": "unseen-identity-08",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: ein"
+    },
+    {
+      "id": "unseen-identity-09",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: ein"
+    },
+    {
+      "id": "unseen-identity-10",
+      "category": "false_negative",
+      "status": "unresolved",
+      "reason": "authoritative identifier agreement (siren) but the names do not establish a compatible legal identity"
+    },
+    {
+      "id": "unseen-identity-11",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "unseen-identity-12",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "different normalized legal names; both records assert a legal form"
+    },
+    {
+      "id": "unseen-identity-13",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: ein"
+    },
+    {
+      "id": "unseen-identity-14",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "unseen-identity-15",
+      "category": "false_negative",
+      "status": "unresolved",
+      "reason": "same normalized name but no corroborating full street address with a common locality or jurisdiction"
+    },
+    {
+      "id": "unseen-identity-16",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: siren"
+    },
+    {
+      "id": "unseen-identity-17",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "unseen-identity-18",
+      "category": "false_negative",
+      "status": "unresolved",
+      "reason": "same normalized name and address but jurisdiction evidence conflicts"
+    },
+    {
+      "id": "unseen-identity-19",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: ein"
+    },
+    {
+      "id": "unseen-identity-20",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: ein"
+    },
+    {
+      "id": "unseen-identity-21",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "unseen-identity-22",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (ein) and a compatible normalized legal name"
+    },
+    {
+      "id": "unseen-identity-23",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "unseen-identity-24",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "different normalized legal names; both records assert a legal form"
+    },
+    {
+      "id": "unseen-identity-25",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "different normalized legal names; both records assert a legal form"
+    },
+    {
+      "id": "unseen-identity-26",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "different normalized legal names; both records assert a legal form"
+    },
+    {
+      "id": "unseen-identity-27",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: cnpj"
+    },
+    {
+      "id": "unseen-identity-28",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: ein"
+    },
+    {
+      "id": "unseen-identity-29",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (ein) and a compatible normalized legal name"
+    },
+    {
+      "id": "unseen-identity-30",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "unseen-identity-31",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "different normalized legal names; both records assert a legal form"
+    },
+    {
+      "id": "unseen-identity-32",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: siren"
+    },
+    {
+      "id": "unseen-identity-33",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (siren) and a compatible normalized legal name"
+    },
+    {
+      "id": "unseen-identity-34",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: ein"
+    },
+    {
+      "id": "unseen-identity-35",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: ein"
+    },
+    {
+      "id": "unseen-identity-36",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (orgnr) and a compatible normalized legal name"
+    },
+    {
+      "id": "unseen-identity-37",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (lei) and a compatible normalized legal name"
+    },
+    {
+      "id": "unseen-identity-38",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "unseen-identity-39",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (ein) and a compatible normalized legal name"
+    },
+    {
+      "id": "unseen-identity-40",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: ein"
+    },
+    {
+      "id": "unseen-identity-41",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: ein"
+    },
+    {
+      "id": "unseen-identity-42",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: ein"
+    },
+    {
+      "id": "unseen-identity-43",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: ein"
+    },
+    {
+      "id": "unseen-identity-44",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "different normalized legal names; both records assert a legal form"
+    },
+    {
+      "id": "unseen-identity-45",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: cnpj"
+    },
+    {
+      "id": "unseen-identity-46",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "different normalized legal names; both records assert a legal form"
+    },
+    {
+      "id": "unseen-identity-47",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (cnpj) and a compatible normalized legal name"
+    },
+    {
+      "id": "unseen-identity-48",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (siren) and a compatible normalized legal name"
+    },
+    {
+      "id": "unseen-identity-49",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "unseen-identity-50",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (ein) and a compatible normalized legal name"
+    },
+    {
+      "id": "unseen-identity-51",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: ein"
+    },
+    {
+      "id": "unseen-identity-52",
+      "category": "false_negative",
+      "status": "unresolved",
+      "reason": "authoritative identifier agreement (cnpj) but the names do not establish a compatible legal identity"
+    },
+    {
+      "id": "unseen-identity-53",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (ein) and a compatible normalized legal name"
+    },
+    {
+      "id": "unseen-identity-54",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (ein) and a compatible normalized legal name"
+    },
+    {
+      "id": "unseen-identity-55",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: usdot"
+    },
+    {
+      "id": "unseen-identity-56",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "different normalized legal names; both records assert a legal form"
+    },
+    {
+      "id": "unseen-identity-57",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (ein) and a compatible normalized legal name"
+    },
+    {
+      "id": "unseen-identity-58",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (ein) and a compatible normalized legal name"
+    },
+    {
+      "id": "unseen-identity-59",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: ein"
+    },
+    {
+      "id": "unseen-identity-60",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: siren"
+    },
+    {
+      "id": "unseen-identity-61",
+      "category": "false_negative",
+      "status": "unresolved",
+      "reason": "same normalized name but full street addresses differ; different establishments are not resolved on names alone"
+    },
+    {
+      "id": "unseen-identity-62",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "unseen-identity-63",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "unseen-identity-64",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (uei) and a compatible normalized legal name"
+    },
+    {
+      "id": "unseen-identity-65",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: orgnr"
+    },
+    {
+      "id": "unseen-identity-66",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: ein"
+    },
+    {
+      "id": "unseen-identity-67",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (siren) and a compatible normalized legal name"
+    },
+    {
+      "id": "unseen-identity-68",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (ein) and a compatible normalized legal name"
+    },
+    {
+      "id": "unseen-identity-69",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "unseen-identity-70",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "unseen-identity-71",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: ein"
+    },
+    {
+      "id": "unseen-identity-72",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "unseen-identity-73",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: orgnr"
+    },
+    {
+      "id": "unseen-identity-74",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (usdot) and a compatible normalized legal name"
+    },
+    {
+      "id": "unseen-identity-75",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: ein"
+    },
+    {
+      "id": "unseen-identity-76",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "different normalized legal names; both records assert a legal form"
+    },
+    {
+      "id": "unseen-identity-77",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (ein) and a compatible normalized legal name"
+    },
+    {
+      "id": "unseen-identity-78",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "unseen-identity-79",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: ein"
+    },
+    {
+      "id": "unseen-identity-80",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: ein"
+    },
+    {
+      "id": "unseen-identity-81",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (cnpj) and a compatible normalized legal name"
+    },
+    {
+      "id": "unseen-identity-82",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "different normalized legal names; both records assert a legal form"
+    },
+    {
+      "id": "unseen-identity-83",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (usdot) and a compatible normalized legal name"
+    },
+    {
+      "id": "unseen-identity-84",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "unseen-identity-85",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "unseen-identity-86",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (orgnr) and a compatible normalized legal name"
+    },
+    {
+      "id": "unseen-identity-87",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: ein"
+    },
+    {
+      "id": "unseen-identity-88",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: ein"
+    },
+    {
+      "id": "unseen-identity-89",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "different normalized legal names; both records assert a legal form"
+    },
+    {
+      "id": "unseen-identity-90",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (ein) and a compatible normalized legal name"
+    },
+    {
+      "id": "unseen-identity-91",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "different normalized legal names; both records assert a legal form"
+    },
+    {
+      "id": "unseen-identity-92",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: uei"
+    },
+    {
+      "id": "unseen-identity-93",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (cert) and a compatible normalized legal name"
+    },
+    {
+      "id": "unseen-identity-94",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: ein"
+    },
+    {
+      "id": "unseen-identity-95",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: lei"
+    },
+    {
+      "id": "unseen-identity-96",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: cert"
+    },
+    {
+      "id": "unseen-identity-97",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: ein"
+    },
+    {
+      "id": "unseen-identity-98",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "unseen-identity-99",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: cnpj"
+    },
+    {
+      "id": "unseen-identity-100",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (ein) and a compatible normalized legal name"
+    }
+  ]
+}

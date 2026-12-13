@@ -171,6 +171,23 @@ def starts_name(title: str, stem: str) -> bool:
     return bool(stem_tokens) and title_tokens[: len(stem_tokens)] == stem_tokens
 
 
+def split_place_suffix(question: str, name: str) -> tuple[str, str | None, str | None]:
+    """Separate a trailing "of <City>" the question follows with ", <State>" from a name.
+
+    The city is evidence about the head office, not part of the registered name, unless
+    nothing distinctive is left without it ("Bank of Utica") or it is itself a state.
+    """
+    at = question.find(name)
+    head, sep, place = name.rpartition(" of ")
+    if at < 0 or not sep or normalized(place) in US_STATES:
+        return name, None, None
+    rest = question[at + len(name) :].lstrip()
+    state, _ = _state_from(rest.removeprefix(",")) if rest.startswith(",") else (None, "")
+    if state is None or not set(_named(head)) - _SUFFIX:
+        return name, None, None
+    return head, place, state
+
+
 def _headquarters(facts: Mapping[str, JsonValue]) -> tuple[str | None, str | None]:
     value = facts.get("headquarters")
     if not isinstance(value, str):
@@ -221,7 +238,9 @@ def _leading_place(text: str) -> tuple[str | None, str | None]:
 
 _HQ_ANCHOR = re.compile(r"\b(?:headquartered|based)\s+(?:in|at)\s+", re.I)
 _BRANCH_ANCHOR = re.compile(
-    r"\bbranch(?:es)?(?:\s+office(?:s)?)?\b[^.;?!]{0,60}?\b(?:in|at|near)\s+", re.I
+    r"(?:\bbranch(?:es)?(?:\s+office(?:s)?)?|(?<!head )(?<!main )(?<!home )(?<!principal )"
+    r"\boffices?|\blocations?)\b[^.;?!]{0,60}?\b(?:in|at|near)\s+",
+    re.I,
 )
 # A location in a clause about the person asking describes that person, not the bank.
 _ACTOR = re.compile(
@@ -236,6 +255,11 @@ _BANKISH = re.compile(
     re.I,
 )
 _LOCATED = re.compile(r"\b(?:in|at|near)\s+")
+# A branch location may precede the word "branch" and the bank name.
+_PLACE_BEFORE = re.compile(
+    r"\b((?:[A-Z][\w.'\u2019-]*)(?:\s+[A-Z][\w.'\u2019-]*){0,2}"
+    r"(?:,\s*[A-Z][\w.'\u2019-]*(?:\s+[A-Z][\w.'\u2019-]*){0,2})?)\s+(?:branch|office)\b"
+)
 _STREET = re.compile(
     r"\b(?:on|at)\s+((?:\d{1,6}\s+)?[A-Z][\w.'-]*(?:\s+[A-Z][\w.'-]*){0,4}\s+"
     r"(?:Street|St\.?|Avenue|Ave\.?|Road|Rd\.?|Boulevard|Blvd\.?|Drive|Dr\.?|Lane|Ln\.?|"
@@ -304,6 +328,11 @@ def bank_geography(
     branch_zone = len(question)
     if branch := _BRANCH_ANCHOR.search(question):
         branch_zone = branch.start()
+    elif lead := _PLACE_BEFORE.search(question):
+        words = set(normalized(lead[1]).split())
+        if not words & set(normalized(subject or "").split()) and not _BANKISH.search(lead[1]):
+            branch_city, branch_state = _leading_place(lead[1])
+            branch_zone = lead.start()
     if head_city is None:
         for match in _LOCATED.finditer(question):
             if match.start() >= branch_zone or _actor_owns_place(question, match.start()):
@@ -348,6 +377,28 @@ def bank_geography(
     return head_city, head_state, branch_city, branch_state
 
 
+def office_geography(
+    question: str, subject: str | None
+) -> tuple[str | None, str | None, str | None, str | None, str | None]:
+    """Like bank_geography for a question about one of the bank's offices.
+
+    A place the question attaches to the office, even before the word "branch" as in
+    "Where in Haines, Alaska does it operate one?", is the office place.  It is never
+    used to filter the head office unless the question says the bank is based there.
+    The fifth value is the state kept only to break a tie between same-named banks.
+    """
+    head_city, head_state, branch_city, branch_state = bank_geography(question, subject)
+    if (
+        head_city
+        and branch_city is None
+        and branch_state is None
+        and _HQ_ANCHOR.search(question) is None
+    ):
+        return None, None, head_city, head_state, head_state
+    hint = branch_state if head_state is None else None
+    return head_city, head_state, branch_city, branch_state, hint
+
+
 class BankQuery(Route):
     """One named bank, with the geography and report the question attached to it."""
 
@@ -357,6 +408,12 @@ class BankQuery(Route):
     branch_city: str | None = None
     branch_state: str | None = None
     branch_street: str | None = None
+    # The question asks for the institution's main office, not a place-named branch.
+    main_office: bool = False
+    # A state used only to choose between same-named institutions.
+    state_hint: str | None = None
+    # A trailing city can be part of a registered name.
+    name_place: str | None = None
     # A website label the question supplied, used only as a registry search key.
     domain: str | None = None
     host: str | None = None
@@ -406,7 +463,10 @@ def _select_institution(picks: list[Pick], route: BankQuery) -> tuple[list[Pick]
         picks = _located(picks, route)
         if not picks:
             return [], "No institution had the requested head-office location."
-    named = [pick for pick in picks if matches_name(pick.record.title, subject)] if subject else []
+    names = [subject, f"{subject} of {route.name_place}"] if route.name_place else [subject]
+    named = [
+        pick for pick in picks if any(matches_name(pick.record.title, wanted) for wanted in names)
+    ] if subject else []
     if not named and route.domain:
         named = [pick for pick in picks if matches_label(pick.record.title, route.domain)]
     if not named:
@@ -549,6 +609,8 @@ def _branch_matches(pick: Pick, route: BankQuery) -> bool:
     address = pick.record.facts.get("address")
     if not isinstance(address, str):
         return False
+    if route.main_office and pick.record.facts.get("place_type") != "bank main office":
+        return False
     city, state = _address_parts(address)
     if route.branch_city and normalized(city or "") != normalized(route.branch_city):
         return False
@@ -650,6 +712,18 @@ async def collect(run: Run, route: Route) -> list[Row]:
         if problem and not named:
             run.note(problem)
             return []
+        tied = [
+            pick for pick in named if _headquarters(pick.record.facts)[1] == route.state_hint
+        ]
+        if problem and len(named) > 1 and route.state_hint and len(tied) == 1:
+            # Same-named institutions: the office place is evidence only for the one
+            # headquartered there, so the answer is cited but marked as an inference.
+            named, problem = tied, None
+            run.note(
+                f"Several institutions share this name; the one headquartered in "
+                f"{route.state_hint} was used.",
+                incomplete=True,
+            )
         if problem:
             run.note(problem, incomplete=True)
             return [_institution_row(pick, route, confidence="candidate") for pick in named]

@@ -12,6 +12,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 import httpx
+from manifest_publication import published_examples, reject_claimed
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 from pydantic import JsonValue, TypeAdapter
@@ -19,6 +20,7 @@ from pydantic import JsonValue, TypeAdapter
 from pergamon.app import create_app
 from pergamon.config import Settings
 from pergamon.contracts import ExecuteRequest
+from pergamon.manifest import load_manifests
 from pergamon.primitives import PRIMITIVE_ADAPTER
 from pergamon.providers.portals import publishers
 
@@ -523,6 +525,19 @@ def portal_cases() -> list[Case]:
 
 
 def cases() -> list[Case]:
+    """Every live case: the declared ones plus one per example of a published manifest."""
+    declared = declared_cases()
+    published = published_examples(load_manifests())
+    reject_claimed(
+        published, {(case.provider, case.capability) for case in declared} | set(AUTH_CASES)
+    )
+    return [
+        *declared,
+        *(Case(item.provider, item.capability, item.options) for item in published),
+    ]
+
+
+def declared_cases() -> list[Case]:
     return [
         *expansion_cases(),
         *portal_cases(),
@@ -588,6 +603,21 @@ def cases() -> list[Case]:
         Case("worldbank", "indicators.list", {"per_page": 2}),
         Case("gleif", "lei-records.search", {"query": "Apple", "limit": 2}),
         Case("gleif", "lei-records.get", resolve=resolve_gleif_get),
+        Case("gleif", "lei-records.parents", {"lei": "6354003LMZZAKOPXLX69"}),
+        Case("google-trends-rss", "searches.trending", {"geo": "US", "limit": 5}),
+        Case("adviews", "commercials.get", {"identifier": "dmbb01010"}),
+        Case("adviews", "commercials.search", {"query": "Gillette", "limit": 3}),
+        Case(
+            "fr-recherche-entreprises",
+            "companies.market",
+            {"activity": "62.01Z", "department": "75", "limit": 3},
+        ),
+        Case(
+            "contracts-finder",
+            "notices.buyer_contacts",
+            {"notice_id": "f11f9007-0e9c-424d-91b8-8a0dad751d1d"},
+        ),
+        Case("fleet-sales", "equipment-sales.search", {"make": "FORD", "model": "F150", "limit": 3}),
         Case("employer-pages", "jobs.list", {"employer": "my-guy-hvac"}),
         Case("employer-pages", "jobs.list", {"employer": "ds-air-heating"}),
         Case("employer-pages", "jobs.list", {"employer": "mr-duct"}),

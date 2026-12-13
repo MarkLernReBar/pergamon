@@ -1,0 +1,1292 @@
+{
+  "company": {
+    "status": "complete",
+    "rows": [
+      {
+        "key": "gleif:6354003LMZZAKOPXLX69",
+        "fields": {
+          "title": {
+            "value": "GITHUB INC",
+            "source": 0,
+            "record_id": "gleif:6354003LMZZAKOPXLX69",
+            "path": "title",
+            "confidence": "direct"
+          },
+          "jurisdiction": {
+            "value": "US-DE",
+            "source": 0,
+            "record_id": "gleif:6354003LMZZAKOPXLX69",
+            "path": "facts.jurisdiction",
+            "confidence": "direct"
+          },
+          "role": {
+            "value": "child",
+            "source": 0,
+            "record_id": "gleif:6354003LMZZAKOPXLX69",
+            "path": "facts.role",
+            "confidence": "direct"
+          }
+        },
+        "gaps": {},
+        "conflicts": {},
+        "links": {}
+      },
+      {
+        "key": "gleif:direct-parent:6354003LMZZAKOPXLX69",
+        "fields": {
+          "title": {
+            "value": "Direct accounting parent of 6354003LMZZAKOPXLX69: parent reported",
+            "source": 0,
+            "record_id": "gleif:direct-parent:6354003LMZZAKOPXLX69",
+            "path": "title",
+            "confidence": "direct"
+          },
+          "role": {
+            "value": "direct",
+            "source": 0,
+            "record_id": "gleif:direct-parent:6354003LMZZAKOPXLX69",
+            "path": "facts.role",
+            "confidence": "direct"
+          },
+          "parent.title": {
+            "value": "MICROSOFT CORPORATION",
+            "source": 0,
+            "record_id": "gleif:INR2EJN1ERAN0W5ZP974",
+            "path": "title",
+            "confidence": "direct"
+          },
+          "parent_lei": {
+            "value": "INR2EJN1ERAN0W5ZP974",
+            "source": 0,
+            "record_id": "gleif:direct-parent:6354003LMZZAKOPXLX69",
+            "path": "facts.parent_lei",
+            "confidence": "direct"
+          }
+        },
+        "gaps": {},
+        "conflicts": {},
+        "links": {}
+      },
+      {
+        "key": "gleif:ultimate-parent:6354003LMZZAKOPXLX69",
+        "fields": {
+          "title": {
+            "value": "Ultimate accounting parent of 6354003LMZZAKOPXLX69: parent reported",
+            "source": 0,
+            "record_id": "gleif:ultimate-parent:6354003LMZZAKOPXLX69",
+            "path": "title",
+            "confidence": "direct"
+          },
+          "role": {
+            "value": "ultimate",
+            "source": 0,
+            "record_id": "gleif:ultimate-parent:6354003LMZZAKOPXLX69",
+            "path": "facts.role",
+            "confidence": "direct"
+          },
+          "parent.title": {
+            "value": "MICROSOFT CORPORATION",
+            "source": 0,
+            "record_id": "gleif:INR2EJN1ERAN0W5ZP974",
+            "path": "title",
+            "confidence": "direct"
+          },
+          "parent_lei": {
+            "value": "INR2EJN1ERAN0W5ZP974",
+            "source": 0,
+            "record_id": "gleif:ultimate-parent:6354003LMZZAKOPXLX69",
+            "path": "facts.parent_lei",
+            "confidence": "direct"
+          }
+        },
+        "gaps": {},
+        "conflicts": {},
+        "links": {}
+      }
+    ],
+    "sources": [
+      {
+        "call": {
+          "provider": "gleif",
+          "capability": "lei-records.parents",
+          "options": {
+            "lei": "6354003LMZZAKOPXLX69"
+          },
+          "start": 0
+        },
+        "provenance": {
+          "source_urls": [
+            "https://api.gleif.org/api/v1/lei-records/6354003LMZZAKOPXLX69",
+            "https://api.gleif.org/api/v1/lei-records/6354003LMZZAKOPXLX69/direct-parent-relationship",
+            "https://api.gleif.org/api/v1/lei-records/6354003LMZZAKOPXLX69/ultimate-parent-relationship",
+            "https://api.gleif.org/api/v1/lei-records/INR2EJN1ERAN0W5ZP974"
+          ],
+          "fetched_at": "2026-12-13T17:51:12.650038Z",
+          "attribution": "Global Legal Entity Identifier Foundation",
+          "license": "GLEIF terms; LEI data is public"
+        }
+      }
+    ],
+    "limitations": [
+      "An accounting parent is not necessarily a beneficial owner. Name searches return candidates. Use an LEI to select an entity.",
+      "GLEIF Level 2 reports accounting-consolidation parents only: the direct parent and the ultimate parent, each as a parent LEI or as a reporting exception. It is not beneficial ownership. A role with neither a parent nor an exception is unknown, not proof that the entity has no parent."
+    ]
+  },
+  "market": {
+    "status": "complete",
+    "rows": [
+      {
+        "key": "fr-recherche-entreprises:market:380474494:75",
+        "fields": {
+          "title": {
+            "value": "EURO INFORMATION DEVELOPPEMENTS (EID)",
+            "source": 0,
+            "record_id": "fr-recherche-entreprises:market:380474494:75",
+            "path": "title",
+            "confidence": "direct"
+          },
+          "naf": {
+            "value": "62.01Z",
+            "source": 0,
+            "record_id": "fr-recherche-entreprises:market:380474494:75",
+            "path": "facts.naf",
+            "confidence": "direct"
+          },
+          "department": {
+            "value": "75",
+            "source": 0,
+            "record_id": "fr-recherche-entreprises:market:380474494:75",
+            "path": "facts.department",
+            "confidence": "direct"
+          },
+          "local_siret": {
+            "value": "38047449400388",
+            "source": 0,
+            "record_id": "fr-recherche-entreprises:market:380474494:75",
+            "path": "facts.local_siret",
+            "confidence": "direct"
+          },
+          "local_commune": {
+            "value": "PARIS",
+            "source": 0,
+            "record_id": "fr-recherche-entreprises:market:380474494:75",
+            "path": "facts.local_commune",
+            "confidence": "direct"
+          }
+        },
+        "gaps": {},
+        "conflicts": {},
+        "links": {}
+      },
+      {
+        "key": "fr-recherche-entreprises:market:849239587:75",
+        "fields": {
+          "title": {
+            "value": "SNAPDESK (SNAPDESK)",
+            "source": 0,
+            "record_id": "fr-recherche-entreprises:market:849239587:75",
+            "path": "title",
+            "confidence": "direct"
+          },
+          "naf": {
+            "value": "62.01Z",
+            "source": 0,
+            "record_id": "fr-recherche-entreprises:market:849239587:75",
+            "path": "facts.naf",
+            "confidence": "direct"
+          },
+          "department": {
+            "value": "75",
+            "source": 0,
+            "record_id": "fr-recherche-entreprises:market:849239587:75",
+            "path": "facts.department",
+            "confidence": "direct"
+          },
+          "local_siret": {
+            "value": "84923958700199",
+            "source": 0,
+            "record_id": "fr-recherche-entreprises:market:849239587:75",
+            "path": "facts.local_siret",
+            "confidence": "direct"
+          },
+          "local_commune": {
+            "value": "PARIS",
+            "source": 0,
+            "record_id": "fr-recherche-entreprises:market:849239587:75",
+            "path": "facts.local_commune",
+            "confidence": "direct"
+          }
+        },
+        "gaps": {},
+        "conflicts": {},
+        "links": {}
+      }
+    ],
+    "sources": [
+      {
+        "call": {
+          "provider": "fr-recherche-entreprises",
+          "capability": "companies.market",
+          "options": {
+            "activity": "62.01Z",
+            "department": "75",
+            "page": 1,
+            "limit": 3
+          },
+          "start": 0
+        },
+        "provenance": {
+          "source_urls": [
+            "https://recherche-entreprises.api.gouv.fr/search?activite_principale=62.01Z&departement=75&etat_administratif=A&est_entrepreneur_individuel=false&minimal=true&include=siege%2Cmatching_etablissements&limite_matching_etablissements=100&page=1&per_page=3"
+          ],
+          "fetched_at": "2026-12-13T17:51:13.898429Z",
+          "attribution": "Annuaire des Entreprises (DINUM)",
+          "license": "Underlying INSEE SIRENE and INPI RNE data under Licence Ouverte 2.0 (Etalab); public API operated by DINUM"
+        }
+      }
+    ],
+    "limitations": [
+      "Requires an open local establishment. Excludes sole traders. This is a register sample, not an estimate of the size of the market.",
+      "One page of French legal units with an open local establishment. Results exclude natural persons and candidates without local proof. A local establishment need not be the head office. The upstream result window is capped.",
+      "More records may be available. Use the continuation in sources[].next_call."
+    ]
+  },
+  "hiring": {
+    "status": "complete",
+    "rows": [
+      {
+        "key": "greenhouse:8144196",
+        "fields": {
+          "title": {
+            "value": "AI Engineer",
+            "source": 0,
+            "record_id": "greenhouse:8144196",
+            "path": "title",
+            "confidence": "direct"
+          },
+          "organization": {
+            "value": "Stripe",
+            "source": 0,
+            "record_id": "greenhouse:8144196",
+            "path": "facts.organization",
+            "confidence": "direct"
+          },
+          "locations": {
+            "value": [
+              "Chicago"
+            ],
+            "source": 0,
+            "record_id": "greenhouse:8144196",
+            "path": "facts.locations",
+            "confidence": "direct"
+          },
+          "posted_at": {
+            "value": "2026-10-07T11:39:36-04:00",
+            "source": 0,
+            "record_id": "greenhouse:8144196",
+            "path": "facts.posted_at",
+            "confidence": "direct"
+          }
+        },
+        "gaps": {},
+        "conflicts": {},
+        "links": {}
+      },
+      {
+        "key": "greenhouse:8430938",
+        "fields": {
+          "title": {
+            "value": "Analytics Engineer",
+            "source": 0,
+            "record_id": "greenhouse:8430938",
+            "path": "title",
+            "confidence": "direct"
+          },
+          "organization": {
+            "value": "Stripe",
+            "source": 0,
+            "record_id": "greenhouse:8430938",
+            "path": "facts.organization",
+            "confidence": "direct"
+          },
+          "locations": {
+            "value": [
+              "New York or San Francisco"
+            ],
+            "source": 0,
+            "record_id": "greenhouse:8430938",
+            "path": "facts.locations",
+            "confidence": "direct"
+          },
+          "posted_at": {
+            "value": "2026-11-30T18:42:46-05:00",
+            "source": 0,
+            "record_id": "greenhouse:8430938",
+            "path": "facts.posted_at",
+            "confidence": "direct"
+          }
+        },
+        "gaps": {},
+        "conflicts": {},
+        "links": {}
+      },
+      {
+        "key": "greenhouse:8239006",
+        "fields": {
+          "title": {
+            "value": "Android BSP Engineer",
+            "source": 0,
+            "record_id": "greenhouse:8239006",
+            "path": "title",
+            "confidence": "direct"
+          },
+          "organization": {
+            "value": "Stripe",
+            "source": 0,
+            "record_id": "greenhouse:8239006",
+            "path": "facts.organization",
+            "confidence": "direct"
+          },
+          "locations": {
+            "value": [
+              "Taipei, Taiwan"
+            ],
+            "source": 0,
+            "record_id": "greenhouse:8239006",
+            "path": "facts.locations",
+            "confidence": "direct"
+          },
+          "posted_at": {
+            "value": "2026-09-29T01:26:45-04:00",
+            "source": 0,
+            "record_id": "greenhouse:8239006",
+            "path": "facts.posted_at",
+            "confidence": "direct"
+          }
+        },
+        "gaps": {},
+        "conflicts": {},
+        "links": {}
+      }
+    ],
+    "sources": [
+      {
+        "call": {
+          "provider": "greenhouse",
+          "capability": "jobs.list",
+          "options": {
+            "board_token": "stripe",
+            "include_content": false
+          },
+          "match_title": "engineer",
+          "start": 0
+        },
+        "provenance": {
+          "source_urls": [
+            "https://boards-api.greenhouse.io/v1/boards/stripe/jobs?content=false"
+          ],
+          "fetched_at": "2026-12-13T17:51:14.225804Z",
+          "attribution": "Greenhouse / hiring employer",
+          "license": "Public job-board data; employer content terms apply"
+        }
+      }
+    ],
+    "limitations": [
+      "The board identifier selects the publisher. It does not verify the employer's legal identity. Listings are not a measure of hires.",
+      "More records may be available. Use the continuation in sources[].next_call."
+    ]
+  },
+  "spending": {
+    "status": "complete",
+    "rows": [
+      {
+        "key": "usaspending:CONT_AWD_80LARC21CA006_8000_-NONE-_-NONE-",
+        "fields": {
+          "title": {
+            "value": "Award 80LARC21CA006",
+            "source": 0,
+            "record_id": "usaspending:80LARC21CA006",
+            "path": "title",
+            "confidence": "direct"
+          },
+          "recipient_name": {
+            "value": "HONEYBEE ROBOTICS LLC",
+            "source": 0,
+            "record_id": "usaspending:80LARC21CA006",
+            "path": "facts.recipient_name",
+            "confidence": "direct"
+          },
+          "amount": {
+            "value": 7707558.0,
+            "source": 0,
+            "record_id": "usaspending:80LARC21CA006",
+            "path": "facts.amount",
+            "confidence": "direct"
+          },
+          "currency": {
+            "value": "USD",
+            "source": 0,
+            "record_id": "usaspending:80LARC21CA006",
+            "path": "facts.currency",
+            "confidence": "direct"
+          },
+          "awarding_agency": {
+            "value": "National Aeronautics and Space Administration",
+            "source": 0,
+            "record_id": "usaspending:80LARC21CA006",
+            "path": "facts.awarding_agency",
+            "confidence": "direct"
+          }
+        },
+        "gaps": {},
+        "conflicts": {},
+        "links": {}
+      },
+      {
+        "key": "usaspending:CONT_AWD_80LARC21CA007_8000_-NONE-_-NONE-",
+        "fields": {
+          "title": {
+            "value": "Award 80LARC21CA007",
+            "source": 0,
+            "record_id": "usaspending:80LARC21CA007",
+            "path": "title",
+            "confidence": "direct"
+          },
+          "recipient_name": {
+            "value": "ASTROBOTIC TECHNOLOGY INC",
+            "source": 0,
+            "record_id": "usaspending:80LARC21CA007",
+            "path": "facts.recipient_name",
+            "confidence": "direct"
+          },
+          "amount": {
+            "value": 6564200.0,
+            "source": 0,
+            "record_id": "usaspending:80LARC21CA007",
+            "path": "facts.amount",
+            "confidence": "direct"
+          },
+          "currency": {
+            "value": "USD",
+            "source": 0,
+            "record_id": "usaspending:80LARC21CA007",
+            "path": "facts.currency",
+            "confidence": "direct"
+          },
+          "awarding_agency": {
+            "value": "National Aeronautics and Space Administration",
+            "source": 0,
+            "record_id": "usaspending:80LARC21CA007",
+            "path": "facts.awarding_agency",
+            "confidence": "direct"
+          }
+        },
+        "gaps": {},
+        "conflicts": {},
+        "links": {}
+      },
+      {
+        "key": "usaspending:CONT_AWD_80LARC21CA011_8000_-NONE-_-NONE-",
+        "fields": {
+          "title": {
+            "value": "Award 80LARC21CA011",
+            "source": 0,
+            "record_id": "usaspending:80LARC21CA011",
+            "path": "title",
+            "confidence": "direct"
+          },
+          "recipient_name": {
+            "value": "LOCKHEED MARTIN CORP",
+            "source": 0,
+            "record_id": "usaspending:80LARC21CA011",
+            "path": "facts.recipient_name",
+            "confidence": "direct"
+          },
+          "amount": {
+            "value": 6506336.0,
+            "source": 0,
+            "record_id": "usaspending:80LARC21CA011",
+            "path": "facts.amount",
+            "confidence": "direct"
+          },
+          "currency": {
+            "value": "USD",
+            "source": 0,
+            "record_id": "usaspending:80LARC21CA011",
+            "path": "facts.currency",
+            "confidence": "direct"
+          },
+          "awarding_agency": {
+            "value": "National Aeronautics and Space Administration",
+            "source": 0,
+            "record_id": "usaspending:80LARC21CA011",
+            "path": "facts.awarding_agency",
+            "confidence": "direct"
+          }
+        },
+        "gaps": {},
+        "conflicts": {},
+        "links": {}
+      }
+    ],
+    "sources": [
+      {
+        "call": {
+          "provider": "usaspending",
+          "capability": "awards.search",
+          "options": {
+            "query": "solar panels",
+            "start_date": "2024-01-01",
+            "end_date": "2024-12-31",
+            "page": 1,
+            "limit": 3
+          },
+          "start": 0
+        },
+        "provenance": {
+          "source_urls": [
+            "https://api.usaspending.gov/api/v2/search/spending_by_award/"
+          ],
+          "fetched_at": "2026-12-13T17:51:14.580528Z",
+          "attribution": "USAspending.gov / U.S. Department of the Treasury",
+          "license": "U.S. Government public data; USAspending terms apply"
+        }
+      },
+      {
+        "call": {
+          "provider": "usaspending",
+          "capability": "awards.get",
+          "options": {
+            "award_id": "CONT_AWD_80LARC21CA006_8000_-NONE-_-NONE-"
+          },
+          "start": 0
+        },
+        "provenance": {
+          "source_urls": [
+            "https://api.usaspending.gov/api/v2/awards/CONT_AWD_80LARC21CA006_8000_-NONE-_-NONE-/"
+          ],
+          "fetched_at": "2026-12-13T17:51:14.725404Z",
+          "attribution": "USAspending.gov / U.S. Department of the Treasury",
+          "license": "U.S. Government public data; USAspending terms apply"
+        }
+      },
+      {
+        "call": {
+          "provider": "usaspending",
+          "capability": "awards.get",
+          "options": {
+            "award_id": "CONT_AWD_80LARC21CA007_8000_-NONE-_-NONE-"
+          },
+          "start": 0
+        },
+        "provenance": {
+          "source_urls": [
+            "https://api.usaspending.gov/api/v2/awards/CONT_AWD_80LARC21CA007_8000_-NONE-_-NONE-/"
+          ],
+          "fetched_at": "2026-12-13T17:51:14.884795Z",
+          "attribution": "USAspending.gov / U.S. Department of the Treasury",
+          "license": "U.S. Government public data; USAspending terms apply"
+        }
+      },
+      {
+        "call": {
+          "provider": "usaspending",
+          "capability": "awards.get",
+          "options": {
+            "award_id": "CONT_AWD_80LARC21CA011_8000_-NONE-_-NONE-"
+          },
+          "start": 0
+        },
+        "provenance": {
+          "source_urls": [
+            "https://api.usaspending.gov/api/v2/awards/CONT_AWD_80LARC21CA011_8000_-NONE-_-NONE-/"
+          ],
+          "fetched_at": "2026-12-13T17:51:14.975619Z",
+          "attribution": "USAspending.gov / U.S. Department of the Treasury",
+          "license": "U.S. Government public data; USAspending terms apply"
+        }
+      }
+    ],
+    "limitations": [
+      "USAspending applies the date and text filters. Confirm the recipient identifier before attributing spending. Award amounts are not payments.",
+      "More records may be available. Use the continuation in sources[].next_call."
+    ]
+  },
+  "financials": {
+    "status": "complete",
+    "rows": [
+      {
+        "key": "edgar-snapshot:fact:320193:us-gaap:AccountsPayableCurrent:USD:2025-09-27:0000320193-25-000079",
+        "fields": {
+          "title": {
+            "value": "Apple Inc. AccountsPayableCurrent",
+            "source": 1,
+            "record_id": "edgar-snapshot:fact:320193:us-gaap:AccountsPayableCurrent:USD:2025-09-27:0000320193-25-000079",
+            "path": "title",
+            "confidence": "direct"
+          },
+          "observed_at": {
+            "value": "2025-09-27T00:00:00Z",
+            "source": 1,
+            "record_id": "edgar-snapshot:fact:320193:us-gaap:AccountsPayableCurrent:USD:2025-09-27:0000320193-25-000079",
+            "path": "facts.observed_at",
+            "confidence": "direct"
+          },
+          "value": {
+            "value": 69860000000,
+            "source": 1,
+            "record_id": "edgar-snapshot:fact:320193:us-gaap:AccountsPayableCurrent:USD:2025-09-27:0000320193-25-000079",
+            "path": "facts.value",
+            "confidence": "direct"
+          },
+          "unit": {
+            "value": "USD",
+            "source": 1,
+            "record_id": "edgar-snapshot:fact:320193:us-gaap:AccountsPayableCurrent:USD:2025-09-27:0000320193-25-000079",
+            "path": "facts.unit",
+            "confidence": "direct"
+          },
+          "identifiers": {
+            "value": {
+              "cik": "0000320193",
+              "concept": "us-gaap:AccountsPayableCurrent",
+              "accession_number": "0000320193-25-000079"
+            },
+            "source": 1,
+            "record_id": "edgar-snapshot:fact:320193:us-gaap:AccountsPayableCurrent:USD:2025-09-27:0000320193-25-000079",
+            "path": "identifiers",
+            "confidence": "direct"
+          }
+        },
+        "gaps": {},
+        "conflicts": {},
+        "links": {}
+      },
+      {
+        "key": "edgar-snapshot:fact:320193:us-gaap:AccountsPayableCurrent:USD:2024-09-28:0000320193-25-000079",
+        "fields": {
+          "title": {
+            "value": "Apple Inc. AccountsPayableCurrent",
+            "source": 1,
+            "record_id": "edgar-snapshot:fact:320193:us-gaap:AccountsPayableCurrent:USD:2024-09-28:0000320193-25-000079",
+            "path": "title",
+            "confidence": "direct"
+          },
+          "observed_at": {
+            "value": "2024-09-28T00:00:00Z",
+            "source": 1,
+            "record_id": "edgar-snapshot:fact:320193:us-gaap:AccountsPayableCurrent:USD:2024-09-28:0000320193-25-000079",
+            "path": "facts.observed_at",
+            "confidence": "direct"
+          },
+          "value": {
+            "value": 68960000000,
+            "source": 1,
+            "record_id": "edgar-snapshot:fact:320193:us-gaap:AccountsPayableCurrent:USD:2024-09-28:0000320193-25-000079",
+            "path": "facts.value",
+            "confidence": "direct"
+          },
+          "unit": {
+            "value": "USD",
+            "source": 1,
+            "record_id": "edgar-snapshot:fact:320193:us-gaap:AccountsPayableCurrent:USD:2024-09-28:0000320193-25-000079",
+            "path": "facts.unit",
+            "confidence": "direct"
+          },
+          "identifiers": {
+            "value": {
+              "cik": "0000320193",
+              "concept": "us-gaap:AccountsPayableCurrent",
+              "accession_number": "0000320193-25-000079"
+            },
+            "source": 1,
+            "record_id": "edgar-snapshot:fact:320193:us-gaap:AccountsPayableCurrent:USD:2024-09-28:0000320193-25-000079",
+            "path": "identifiers",
+            "confidence": "direct"
+          }
+        },
+        "gaps": {},
+        "conflicts": {},
+        "links": {}
+      },
+      {
+        "key": "edgar-snapshot:fact:320193:us-gaap:AccountsPayableCurrent:USD:2024-09-28:0000320193-24-000123",
+        "fields": {
+          "title": {
+            "value": "Apple Inc. AccountsPayableCurrent",
+            "source": 1,
+            "record_id": "edgar-snapshot:fact:320193:us-gaap:AccountsPayableCurrent:USD:2024-09-28:0000320193-24-000123",
+            "path": "title",
+            "confidence": "direct"
+          },
+          "observed_at": {
+            "value": "2024-09-28T00:00:00Z",
+            "source": 1,
+            "record_id": "edgar-snapshot:fact:320193:us-gaap:AccountsPayableCurrent:USD:2024-09-28:0000320193-24-000123",
+            "path": "facts.observed_at",
+            "confidence": "direct"
+          },
+          "value": {
+            "value": 68960000000,
+            "source": 1,
+            "record_id": "edgar-snapshot:fact:320193:us-gaap:AccountsPayableCurrent:USD:2024-09-28:0000320193-24-000123",
+            "path": "facts.value",
+            "confidence": "direct"
+          },
+          "unit": {
+            "value": "USD",
+            "source": 1,
+            "record_id": "edgar-snapshot:fact:320193:us-gaap:AccountsPayableCurrent:USD:2024-09-28:0000320193-24-000123",
+            "path": "facts.unit",
+            "confidence": "direct"
+          },
+          "identifiers": {
+            "value": {
+              "cik": "0000320193",
+              "concept": "us-gaap:AccountsPayableCurrent",
+              "accession_number": "0000320193-24-000123"
+            },
+            "source": 1,
+            "record_id": "edgar-snapshot:fact:320193:us-gaap:AccountsPayableCurrent:USD:2024-09-28:0000320193-24-000123",
+            "path": "identifiers",
+            "confidence": "direct"
+          }
+        },
+        "gaps": {},
+        "conflicts": {},
+        "links": {}
+      }
+    ],
+    "sources": [
+      {
+        "call": {
+          "provider": "edgar-snapshot",
+          "capability": "issuers.search",
+          "options": {
+            "cik": "320193",
+            "limit": 1
+          },
+          "start": 0
+        },
+        "provenance": {
+          "source_urls": [
+            "https://huggingface.co/datasets/syncster-data/economic-data/tree/10990903244941e14a354db9882057f32968a2a7/sec/submissions/companies",
+            "https://huggingface.co/datasets/syncster-data/economic-data/blob/main/sec/README.md"
+          ],
+          "fetched_at": "2026-12-13T17:51:15.626018Z",
+          "attribution": "Source: U.S. Securities and Exchange Commission (EDGAR bulk data), re-hosted unchanged except for conversion to Parquet by syncster-data/economic-data on Hugging Face. Not affiliated with or endorsed by the SEC or syncster-data.",
+          "license": "U.S. Government public-domain data (SEC EDGAR bulk files) as re-hosted by syncster-data on Hugging Face; the dataset card declares license 'other'"
+        }
+      },
+      {
+        "call": {
+          "provider": "edgar-snapshot",
+          "capability": "financials.concept",
+          "options": {
+            "cik": "320193",
+            "taxonomy": "us-gaap",
+            "concept": "AccountsPayableCurrent",
+            "unit": "USD",
+            "form": "10-K",
+            "limit": 3
+          },
+          "start": 0
+        },
+        "provenance": {
+          "source_urls": [
+            "https://huggingface.co/datasets/syncster-data/economic-data/tree/10990903244941e14a354db9882057f32968a2a7/sec/companyfacts/facts",
+            "https://huggingface.co/datasets/syncster-data/economic-data/blob/main/sec/README.md",
+            "https://huggingface.co/datasets/syncster-data/economic-data/blob/10990903244941e14a354db9882057f32968a2a7/sec/companyfacts/facts/part-00052.parquet"
+          ],
+          "fetched_at": "2026-12-13T17:51:15.629295Z",
+          "attribution": "Source: U.S. Securities and Exchange Commission (EDGAR bulk data), re-hosted unchanged except for conversion to Parquet by syncster-data/economic-data on Hugging Face. Not affiliated with or endorsed by the SEC or syncster-data.",
+          "license": "U.S. Government public-domain data (SEC EDGAR bulk files) as re-hosted by syncster-data on Hugging Face; the dataset card declares license 'other'"
+        }
+      }
+    ],
+    "limitations": [
+      "Comparative periods can repeat across filings. Keep each accession separate. The snapshot source requires a local import. Direct SEC reads require a contact.",
+      "Only imported issuers in independent snapshot 10990903244941e14a354db9882057f32968a2a7. No live SEC check.",
+      "Independent snapshot 10990903244941e14a354db9882057f32968a2a7. Newest filing behind imported facts for this issuer dated 2026-07-31. No live SEC check. Scope covers every fact the snapshot holds for this CIK.",
+      "More records may be available. Use the continuation in sources[].next_call."
+    ]
+  },
+  "paper": {
+    "status": "complete",
+    "rows": [
+      {
+        "key": "doi:10.1038/nature12373",
+        "fields": {
+          "title": {
+            "value": "Nanometre-scale thermometry in a living cell",
+            "source": 0,
+            "record_id": "crossref:10.1038/nature12373",
+            "path": "title",
+            "confidence": "direct"
+          },
+          "doi": {
+            "value": "10.1038/nature12373",
+            "source": 0,
+            "record_id": "crossref:10.1038/nature12373",
+            "path": "facts.doi",
+            "confidence": "direct"
+          },
+          "venue": {
+            "value": "Nature",
+            "source": 0,
+            "record_id": "crossref:10.1038/nature12373",
+            "path": "facts.venue",
+            "confidence": "direct"
+          },
+          "europepmc.doi": {
+            "value": "10.1038/nature12373",
+            "source": 1,
+            "record_id": "europepmc:MED:23903748",
+            "path": "facts.doi",
+            "confidence": "direct"
+          }
+        },
+        "gaps": {},
+        "conflicts": {},
+        "links": {}
+      },
+      {
+        "key": "crossref:reference:10.1038/nature12373:10.3402/nano.v3i0.11586",
+        "fields": {
+          "title": {
+            "value": "Yue, Y. & Wang, X. Nanoscale thermal probing. Nano Rev. \n                    http://dx.doi.org/10.3402/nano.v3i0.11586\n                    \n                   (2012)",
+            "source": 3,
+            "record_id": "crossref:reference:10.1038/nature12373:10.3402/nano.v3i0.11586",
+            "path": "title",
+            "confidence": "direct"
+          },
+          "doi": {
+            "value": "10.3402/nano.v3i0.11586",
+            "source": 3,
+            "record_id": "crossref:reference:10.1038/nature12373:10.3402/nano.v3i0.11586",
+            "path": "facts.doi",
+            "confidence": "direct"
+          },
+          "cited_by_doi": {
+            "value": "10.1038/nature12373",
+            "source": 3,
+            "record_id": "crossref:reference:10.1038/nature12373:10.3402/nano.v3i0.11586",
+            "path": "facts.cited_by_doi",
+            "confidence": "direct"
+          }
+        },
+        "gaps": {},
+        "conflicts": {},
+        "links": {}
+      },
+      {
+        "key": "crossref:reference:10.1038/nature12373:10.1038/nature03509",
+        "fields": {
+          "title": {
+            "value": "Lucchetta, E., Lee, J., Fu, L., Patel, N. & Ismagilov, R. Dynamics of Drosophila embryonic patterning network perturbed in space and time using microfluidics. Nature 434, 1134–1138 (2005)",
+            "source": 3,
+            "record_id": "crossref:reference:10.1038/nature12373:10.1038/nature03509",
+            "path": "title",
+            "confidence": "direct"
+          },
+          "doi": {
+            "value": "10.1038/nature03509",
+            "source": 3,
+            "record_id": "crossref:reference:10.1038/nature12373:10.1038/nature03509",
+            "path": "facts.doi",
+            "confidence": "direct"
+          },
+          "venue": {
+            "value": "Nature",
+            "source": 3,
+            "record_id": "crossref:reference:10.1038/nature12373:10.1038/nature03509",
+            "path": "facts.venue",
+            "confidence": "direct"
+          },
+          "cited_by_doi": {
+            "value": "10.1038/nature12373",
+            "source": 3,
+            "record_id": "crossref:reference:10.1038/nature12373:10.1038/nature03509",
+            "path": "facts.cited_by_doi",
+            "confidence": "direct"
+          }
+        },
+        "gaps": {},
+        "conflicts": {},
+        "links": {}
+      },
+      {
+        "key": "crossref:reference:10.1038/nature12373:10.1016/j.cell.2009.11.006",
+        "fields": {
+          "title": {
+            "value": "Kumar, S. V. & Wigge, P. A. H2A.Z-containing nucleosomes mediate the thermosensory response in Arabidopsis. Cell 140, 136–147 (2010)",
+            "source": 3,
+            "record_id": "crossref:reference:10.1038/nature12373:10.1016/j.cell.2009.11.006",
+            "path": "title",
+            "confidence": "direct"
+          },
+          "doi": {
+            "value": "10.1016/j.cell.2009.11.006",
+            "source": 3,
+            "record_id": "crossref:reference:10.1038/nature12373:10.1016/j.cell.2009.11.006",
+            "path": "facts.doi",
+            "confidence": "direct"
+          },
+          "venue": {
+            "value": "Cell",
+            "source": 3,
+            "record_id": "crossref:reference:10.1038/nature12373:10.1016/j.cell.2009.11.006",
+            "path": "facts.venue",
+            "confidence": "direct"
+          },
+          "cited_by_doi": {
+            "value": "10.1038/nature12373",
+            "source": 3,
+            "record_id": "crossref:reference:10.1038/nature12373:10.1016/j.cell.2009.11.006",
+            "path": "facts.cited_by_doi",
+            "confidence": "direct"
+          }
+        },
+        "gaps": {},
+        "conflicts": {},
+        "links": {}
+      }
+    ],
+    "sources": [
+      {
+        "call": {
+          "provider": "crossref",
+          "capability": "works.get",
+          "options": {
+            "doi": "10.1038/nature12373"
+          },
+          "require_doi": "10.1038/nature12373",
+          "start": 0
+        },
+        "provenance": {
+          "source_urls": [
+            "https://api.crossref.org/works/10.1038%2Fnature12373"
+          ],
+          "fetched_at": "2026-12-13T17:51:15.725039Z",
+          "attribution": "Crossref",
+          "license": "CC0 metadata; individual content licenses vary"
+        }
+      },
+      {
+        "call": {
+          "provider": "europepmc",
+          "capability": "articles.search",
+          "options": {
+            "query": "DOI:\"10.1038/nature12373\"",
+            "result_type": "lite",
+            "limit": 3
+          },
+          "require_doi": "10.1038/nature12373",
+          "start": 0
+        },
+        "provenance": {
+          "source_urls": [
+            "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI%3A%2210.1038%2Fnature12373%22&format=json&resultType=lite&pageSize=3&cursorMark=%2A"
+          ],
+          "fetched_at": "2026-12-13T17:51:39.003014Z",
+          "attribution": "Europe PMC / EMBL-EBI",
+          "license": "Europe PMC terms; article licenses vary"
+        }
+      },
+      {
+        "call": {
+          "provider": "crossref",
+          "capability": "works.updates",
+          "options": {
+            "doi": "10.1038/nature12373",
+            "limit": 3
+          },
+          "start": 0
+        },
+        "provenance": {
+          "source_urls": [
+            "https://api.crossref.org/works/10.1038%2Fnature12373",
+            "https://api.crossref.org/works?filter=updates%3A10.1038%2Fnature12373&rows=3&offset=0&select=DOI%2Ctitle%2Cupdate-to"
+          ],
+          "fetched_at": "2026-12-13T17:51:16.100242Z",
+          "attribution": "Crossref; retraction data from Retraction Watch where source says so",
+          "license": "CC0 metadata; individual content licenses vary"
+        }
+      },
+      {
+        "call": {
+          "provider": "crossref",
+          "capability": "works.references",
+          "options": {
+            "doi": "10.1038/nature12373",
+            "limit": 3
+          },
+          "start": 0
+        },
+        "provenance": {
+          "source_urls": [
+            "https://api.crossref.org/works/10.1038%2Fnature12373"
+          ],
+          "fetched_at": "2026-12-13T17:51:15.791453Z",
+          "attribution": "Crossref",
+          "license": "CC0 metadata; individual content licenses vary"
+        }
+      }
+    ],
+    "limitations": [
+      "Indexes differ in coverage. An empty notice search cannot establish that a paper has never been corrected or retracted.",
+      "Crossref returns update metadata only when a publisher or Retraction Watch supplied it. An empty list does not show that the work was never corrected or retracted; check the publisher page before treating it as unchanged.",
+      "More records may be available. Use the continuation in sources[].next_call."
+    ]
+  },
+  "licenses": {
+    "status": "complete",
+    "rows": [
+      {
+        "key": "business-licenses:chicago:2398560",
+        "fields": {
+          "title": {
+            "value": "STARBUCKS COFFEE #8954",
+            "source": 0,
+            "record_id": "business-licenses:chicago:2398560",
+            "path": "title",
+            "confidence": "direct"
+          },
+          "jurisdiction": {
+            "value": "Chicago, Illinois",
+            "source": 0,
+            "record_id": "business-licenses:chicago:2398560",
+            "path": "facts.jurisdiction",
+            "confidence": "direct"
+          },
+          "industry": {
+            "value": "Retail Food Establishment",
+            "source": 0,
+            "record_id": "business-licenses:chicago:2398560",
+            "path": "facts.industry",
+            "confidence": "direct"
+          },
+          "status": {
+            "value": "AAI",
+            "source": 0,
+            "record_id": "business-licenses:chicago:2398560",
+            "path": "facts.status",
+            "confidence": "direct"
+          }
+        },
+        "gaps": {},
+        "conflicts": {},
+        "links": {}
+      },
+      {
+        "key": "business-licenses:chicago:1240421",
+        "fields": {
+          "title": {
+            "value": "STARBUCKS COFFEE #2310",
+            "source": 0,
+            "record_id": "business-licenses:chicago:1240421",
+            "path": "title",
+            "confidence": "direct"
+          },
+          "jurisdiction": {
+            "value": "Chicago, Illinois",
+            "source": 0,
+            "record_id": "business-licenses:chicago:1240421",
+            "path": "facts.jurisdiction",
+            "confidence": "direct"
+          },
+          "industry": {
+            "value": "Retail Food Establishment",
+            "source": 0,
+            "record_id": "business-licenses:chicago:1240421",
+            "path": "facts.industry",
+            "confidence": "direct"
+          },
+          "status": {
+            "value": "AAI",
+            "source": 0,
+            "record_id": "business-licenses:chicago:1240421",
+            "path": "facts.status",
+            "confidence": "direct"
+          }
+        },
+        "gaps": {},
+        "conflicts": {},
+        "links": {}
+      },
+      {
+        "key": "business-licenses:chicago:2236437",
+        "fields": {
+          "title": {
+            "value": "STARBUCKS COFFEE #2949",
+            "source": 0,
+            "record_id": "business-licenses:chicago:2236437",
+            "path": "title",
+            "confidence": "direct"
+          },
+          "jurisdiction": {
+            "value": "Chicago, Illinois",
+            "source": 0,
+            "record_id": "business-licenses:chicago:2236437",
+            "path": "facts.jurisdiction",
+            "confidence": "direct"
+          },
+          "industry": {
+            "value": "Retail Food Establishment",
+            "source": 0,
+            "record_id": "business-licenses:chicago:2236437",
+            "path": "facts.industry",
+            "confidence": "direct"
+          },
+          "status": {
+            "value": "AAI",
+            "source": 0,
+            "record_id": "business-licenses:chicago:2236437",
+            "path": "facts.status",
+            "confidence": "direct"
+          }
+        },
+        "gaps": {},
+        "conflicts": {},
+        "links": {}
+      }
+    ],
+    "sources": [
+      {
+        "call": {
+          "provider": "business-licenses",
+          "capability": "businesses.search",
+          "options": {
+            "site": "chicago",
+            "query": "Starbuck",
+            "offset": 0,
+            "limit": 3
+          },
+          "start": 0
+        },
+        "provenance": {
+          "source_urls": [
+            "https://data.cityofchicago.org/resource/r5kz-chrr.json?%24select=license_id%2Caccount_number%2Clegal_name%2Cdoing_business_as_name%2Caddress%2Ccity%2Cstate%2Czip_code%2Clicense_description%2Clicense_status%2Clicense_start_date&%24where=upper%28doing_business_as_name%29+like+upper%28%27%25Starbuck%25%27%29+and+license_status%3D%22AAI%22&%24order=%3Aid&%24limit=3&%24offset=0"
+          ],
+          "fetched_at": "2026-12-13T17:51:46.512490Z",
+          "attribution": "City of Chicago",
+          "license": "City of Chicago Data Portal terms of use"
+        }
+      }
+    ],
+    "limitations": [
+      "A registration or license does not establish that a business is currently operating. Check each record's status, dates and jurisdiction.",
+      "More records may be available. Use the continuation in sources[].next_call."
+    ]
+  },
+  "monitor": {
+    "status": "complete",
+    "rows": [
+      {
+        "key": "1:crossref:10.1038/nature12373",
+        "fields": {
+          "title": {
+            "value": "Nanometre-scale thermometry in a living cell",
+            "source": 0,
+            "record_id": "crossref:10.1038/nature12373",
+            "path": "title",
+            "confidence": "direct"
+          },
+          "identifiers": {
+            "value": {
+              "doi": "10.1038/nature12373",
+              "issn": "0028-0836"
+            },
+            "source": 0,
+            "record_id": "crossref:10.1038/nature12373",
+            "path": "identifiers",
+            "confidence": "direct"
+          },
+          "venue": {
+            "value": "Nature",
+            "source": 0,
+            "record_id": "crossref:10.1038/nature12373",
+            "path": "facts.venue",
+            "confidence": "direct"
+          }
+        },
+        "gaps": {},
+        "conflicts": {},
+        "links": {}
+      },
+      {
+        "key": "2:gleif:6354003LMZZAKOPXLX69",
+        "fields": {
+          "title": {
+            "value": "GITHUB INC",
+            "source": 1,
+            "record_id": "gleif:6354003LMZZAKOPXLX69",
+            "path": "title",
+            "confidence": "direct"
+          },
+          "identifiers": {
+            "value": {
+              "lei": "6354003LMZZAKOPXLX69"
+            },
+            "source": 1,
+            "record_id": "gleif:6354003LMZZAKOPXLX69",
+            "path": "identifiers",
+            "confidence": "direct"
+          },
+          "jurisdiction": {
+            "value": "US-DE",
+            "source": 1,
+            "record_id": "gleif:6354003LMZZAKOPXLX69",
+            "path": "facts.jurisdiction",
+            "confidence": "direct"
+          }
+        },
+        "gaps": {},
+        "conflicts": {},
+        "links": {}
+      }
+    ],
+    "sources": [
+      {
+        "call": {
+          "provider": "crossref",
+          "capability": "works.get",
+          "options": {
+            "doi": "10.1038/nature12373"
+          },
+          "start": 0
+        },
+        "provenance": {
+          "source_urls": [
+            "https://api.crossref.org/works/10.1038%2Fnature12373"
+          ],
+          "fetched_at": "2026-12-13T17:51:15.725039Z",
+          "attribution": "Crossref",
+          "license": "CC0 metadata; individual content licenses vary"
+        }
+      },
+      {
+        "call": {
+          "provider": "gleif",
+          "capability": "lei-records.get",
+          "options": {
+            "lei": "6354003LMZZAKOPXLX69"
+          },
+          "start": 0
+        },
+        "provenance": {
+          "source_urls": [
+            "https://api.gleif.org/api/v1/lei-records/6354003LMZZAKOPXLX69"
+          ],
+          "fetched_at": "2026-12-13T17:51:46.993212Z",
+          "attribution": "Global Legal Entity Identifier Foundation",
+          "license": "GLEIF terms; LEI data is public"
+        }
+      }
+    ],
+    "limitations": [
+      "Each run is on demand. Missing records from a bounded window are unobserved. Keep the last good baseline when a source fails.",
+      "Registry matches do not establish branch coverage or an employee roster."
+    ]
+  }
+}

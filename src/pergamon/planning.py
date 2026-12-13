@@ -244,14 +244,14 @@ def prepare(registry: ProviderRegistry, request: PlanRequest) -> TaskPlan:
             and re.search(r"\b(?:zip(?:code)?|postal code|postcode)\b", task, re.I)
             and re.search(r"\b(?:weather|temperature|forecast)\b", task, re.I)
         ):
-            # Weather for a postal area starts with coordinates, not an airport station.
-            for i, proposed_call in enumerate(proposed):
-                if (proposed_call.provider, proposed_call.capability) == (
-                    "zippopotam", "postal.lookup"
-                ) and _check(registry, proposed_call).status == "ready":
-                    proposed.insert(0, proposed.pop(i))
+            # Both the question and the typed inputs identify a postal lookup.
+            # It remains the first step even if unrelated station results rank higher.
+            key = ("zippopotam", "postal.lookup")
+            if ":" not in task and registry.exact_capability(":".join(key)) == key:
+                postal = RecordCall(provider=key[0], capability=key[1], options=request.inputs)
+                if _check(registry, postal).status == "ready":
+                    proposed = [postal, *(call for call in proposed if call != postal)]
                     postal_weather = True
-                    break
         if request.inputs and not exact:
             for i in range(min(len(proposed), request.candidates)):
                 call = proposed[i]

@@ -10,9 +10,13 @@ it, and cites the selected record through :meth:`Pick.fact`.
 
 from __future__ import annotations
 
+import math
 import re
 import unicodedata
+from collections.abc import Awaitable, Callable
 from typing import Literal
+
+from pydantic import Field
 
 from pergamon.intents import Route, call
 from pergamon.intents.collections import (
@@ -162,8 +166,14 @@ _TITLE_STOP = (
     r"\s+(?:and|plus)\s+(?:report|give|tell|list|return|include|find|show|what|which|"
     r"who|where|when|state|look|search)\b"
     r"|\s+(?:report|give|tell|list|return|include|find|show|state|look|search)\b"
-    r"|\s+(?:hangs|is|was|are|were|belongs?|held|survives?|appears?|catalogued?|dates?|"
-    r"depicts?|shows?|contains?|comes?|represents?|carries?)\b"
+    # A lower-case verb after the title belongs to the question; the same word
+    # capitalised is part of a title-cased name ("Their Eyes Were Watching God").
+    r"|\s+(?-i:hangs|is|was|are|were|belongs?|held|survives?|appears?|catalogued?|dates?|"
+    r"depicts?|shows?|contains?|comes?|represents?|carries?|have|has|had|do|does|did|"
+    r"(?:first\s+)?(?:published|released|printed|issued|appeared|came\s+out))\b"
+    # A catalogue named after the title says where to look, not what the work is called.
+    r"|\s+(?:in|at|from|of)\s+(?:the\s+)?(?:art\s+institute|cleveland\s+(?:museum|art)|"
+    r"open\s+library|internet\s+archive)\b"
     r"|\s+by\s+"
     r"|[;,.?!]"
 )
@@ -180,7 +190,7 @@ _INDIRECT_RE = re.compile(
 # A work noun followed by its topic is how long questions describe a work.
 _TOPIC_LINK = (
     r"(?:about|on|that|which|whose|where|depicting|depicts|showing|shows|featuring|"
-    r"depicted|introduc\w+|braid\w*|argu\w+|chronicl\w+|explor\w+|describ\w+|tell\w*|"
+    r"depicted|introduc\w+|braid\w*|argu\w+|chronicl\w+|explor\w+|examin\w+|describ\w+|tell\w*|"
     r"follow\w*|concern\w+|cover\w+)"
 )
 _TOPIC_RE = re.compile(rf"\b{_WORK_NOUN}\b[^.;?!]{{0,40}}?\b{_TOPIC_LINK}\b", re.I)
@@ -212,6 +222,9 @@ _STOPWORDS = frozenset(
     wearing looking playing reading viewing flying running made created produced published
     item items ol main spanish french german italian latin english language edition volume
     chicago illinois cleveland ohio art arts plus together accession up
+    shows show depicts depict portrays portray illustrates illustrate represents represent
+    say says said assign assigns assigned nonfiction among amongst
+    across along around beyond within without toward towards upon onto against behind beside near
     cataloguing cataloging recorded identifiers identifier carries carry assigned gives
     given appears appearance needs need needed wants want wanted lists list canonical
     full titled identifying identify listed listing entries entry per huge vast massive
@@ -219,6 +232,7 @@ _STOPWORDS = frozenset(
     treatises object objects medium mediums credit credits credited publication
     publications bibliography bibliographies painter painters maker makers introduced
     introduces braids braided describes describe explores explored argues argued
+    examines examine examined
     painted shown displayed seen depicted chronicles chronicled tells telling follows followed
     stated preserved archived housed held displayed viewed
     i'm i've i'd you're we're they're it's don't doesn't isn't aren't
@@ -271,7 +285,25 @@ class HoldingsRoute(Route):
     # these rank the candidate pages the search returns.
     clues: tuple[str, ...] = ()
     exclude: tuple[str, ...] = ()
+    # Quoted phrases the question gives as the work's topic ("about "the problem ...").
+    phrases: tuple[str, ...] = ()
     exact: bool = False
+    # A phrase the wording set off like a title ("..., The Old Guitarist"). It stays a
+    # candidate: the publisher's record must carry it, otherwise the description decides.
+    candidate_title: str | None = None
+    # The searches that describe the work without the candidate title.
+    described_calls: list[RecordCall] = Field(default_factory=list)
+    # The maker was inferred from word order, not from "by" or a possessive, so it
+    # binds only while the publisher's own credits confirm the name.
+    creator_inferred: bool = False
+    # Broad catalog class the wording names ("painting", "print"), checked against the
+    # publisher's own type field when it carries one.
+    object_kind: str | None = None
+    # The wording places the work in a series ("the sequel", "third book"). Without it a
+    # description names the work that introduces its subject, not a later installment.
+    series_wording: bool = False
+    # The question's own words, which a record's title can echo without being named.
+    wording: str = ""
     # Whether the question asks for a date. A disagreement over the year only
     # makes the answer partial when the requested fields include it.
     asks_date: bool = True
@@ -288,6 +320,9 @@ def _tokens(value: str) -> list[str]:
 
 
 _WORD_RE = re.compile(r"[0-9A-Za-z\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u00ff][\w'\u2019.-]*")
+_SOURCE_NAME_RE = re.compile(
+    r"\b(?:art institute(?: of chicago)?|open library|internet archive)\b", re.I
+)
 
 
 def _content_terms(
@@ -317,6 +352,10 @@ def _content_terms(
     ignored.update(exclude)
     ranked: list[tuple[int, int, int, str]] = []
     seen: set[str] = set()
+    # A word the question sets in quotes is the question's own name for the subject.
+    quoted = {token for value, _ in _quotes(text) for token in _tokens(value)}
+    # The name of the catalog being asked is not a word of the description.
+    text = _SOURCE_NAME_RE.sub(" ", text)
     for position, match in enumerate(_WORD_RE.finditer(text)):
         raw = match.group()
         # Possessives and compounds carry their parts as separate clues.
@@ -333,7 +372,9 @@ def _content_terms(
             ):
                 continue
             seen.add(token)
-            proper = int(position > 0 and offset == 0 and raw[:1].isupper())
+            proper = int(
+                (position > 0 and offset == 0 and raw[:1].isupper()) or token in quoted
+            )
             ranked.append((-proper, -min(len(token), 14), position, token))
     ranked.sort()
     # Preserve four subject clues even when a possessive name is a search term.
@@ -375,13 +416,20 @@ def _excluded(pick: Pick, exclude: tuple[str, ...]) -> bool:
     return head in title
 
 
-def _clean_title(value: str) -> str | None:
+def _title_cased(title: str) -> bool:
+    """True when every word that is not a connector starts with a capital letter."""
+    words = [word for word in title.split() if word.casefold() not in _APPOSITIVE_CONNECTORS]
+    return len(words) >= 3 and all(word[:1].isupper() or word[:1].isdigit() for word in words)
+
+
+def _clean_title(value: str, *, quoted: bool = False) -> str | None:
     title = _trim(value)
     if title is None:
         return None
     if len(title) > 200 or not re.search(r"[A-Za-zÀ-ÿ]", title):
         return None
-    if _DESCRIPTION_START_RE.match(title):
+    # "That Which I Should Have Done" opens like a description but is set as a title.
+    if _DESCRIPTION_START_RE.match(title) and not (quoted and _title_cased(title)):
         return None
     if not _CAPITAL_START_RE.match(title):
         return None
@@ -392,12 +440,44 @@ def _clean_title(value: str) -> str | None:
     return title
 
 
+# A quoted phrase after one of these words is the topic of the work, not its title.
+_TOPIC_QUOTE_RE = re.compile(
+    r"\b(?:about|on|regarding|concerning|dubbed|nicknamed|phrase|term|expression|saying|"
+    r"slogan|motto|words|notion|idea|concept)\s+(?:the\s+|a\s+|an\s+)?$",
+    re.I,
+)
+# "is titled X", "called X": the wording itself says what follows is the title.
+_MARKED_TITLE_RE = re.compile(r"(?<![-\w])(?:titled|entitled|called)\s+(?=\S)", re.I)
+
+
+def topic_quote(text: str, start: int) -> bool:
+    """True when the quote that opens at ``start`` states what the work discusses."""
+    return bool(_TOPIC_QUOTE_RE.search(text[max(0, start - 30) : start]))
+
+
+def _topic_phrases(text: str) -> tuple[str, ...]:
+    """Quoted phrases the question gives as what the work is about, not as its title."""
+    found: list[str] = []
+    for value, start in _quotes(text):
+        phrase = _collapse(value).strip(" ,;.")
+        if topic_quote(text, start) and 2 <= len(phrase.split()) <= 10:
+            found.append(phrase)
+    return tuple(found)
+
+
 def explicit_title(text: str) -> str | None:
     """Return a title the question itself names, never a description of the work."""
     for value, start in _quotes(text):
         if re.search(r"\bby\s*$", text[max(0, start - 16) : start], re.I):
             continue
-        cleaned = _clean_title(value)
+        if topic_quote(text, start):
+            continue
+        cleaned = _clean_title(value, quoted=True)
+        if cleaned:
+            return cleaned
+    for marked in _MARKED_TITLE_RE.finditer(text):
+        rest = re.split(_TITLE_STOP, text[marked.end() :], maxsplit=1, flags=re.I)[0]
+        cleaned = _clean_title(rest)
         if cleaned:
             return cleaned
     for match in _OBJECT_TITLE_RE.finditer(text):
@@ -449,14 +529,25 @@ def _clean_creator(value: str | None) -> str | None:
     return creator
 
 
-_POSSESSIVE_RE = re.compile(
-    r"\b([A-ZÀ-ÖØ-Þ][\w'\u2019.-]*(?:\s+[A-ZÀ-ÖØ-Þ][\w'\u2019.-]*){0,3})['\u2019]s\b"
-)
+# Family names often carry lower-case particles: "Vincent van Gogh", "Leonardo da Vinci".
+_CAP = r"[A-ZÀ-ÖØ-Þ][\w'\u2019.-]*"
+_PARTICLE = r"(?:van|von|der|den|de|del|della|di|da|dos|das|du|la|le|el|al|bin|ibn|ter|ten|af|zu|y)"
+_POSSESSIVE_RE = re.compile(rf"\b({_CAP}(?:\s+(?:{_PARTICLE}\s+)*{_CAP}){{0,3}})['\u2019]s\b")
 # A possessive before one of these heads names the maker of that work.
 _WORK_HEAD = (
     r"(?:novel|book|monograph|treatise|painting|canvas|portrait|print|drawing|sculpture|"
-    r"film|movie|story|memoir|biography|essay|poem|play|opera|symphony|album|work|piece)"
+    r"film|movie|story|memoir|biography|essay|poem|play|opera|symphony|album|work|piece|"
+    r"watercolou?r|etching|lithograph|woodcut|photograph|mural|landscape|cityscape|seascape|"
+    r"masterpiece|sketch|autobiography|trilogy|saga|epic)"
 )
+# A preposition or verb starts a new clause, so a work head after one of them belongs to
+# another noun phrase and the possessive before it does not name that work's maker.
+_MODIFIER_STOP = (
+    r"(?:of|on|in|at|about|for|with|and|or|but|that|which|who|whose|is|was|are|were|by|from|"
+    r"to|has|had|have|does|did|as|when|where|than|into|over|under|after|before|"
+    r"a|an|the|this|that|these|those|his|her|its|their|my|our|your)"
+)
+_MODIFIERS = rf"(?:(?!{_MODIFIER_STOP}\b)[\w'\u2019-]+\s+){{0,3}}"
 
 
 # How many description words rank candidate pages, beyond the few that drive the search.
@@ -465,22 +556,34 @@ _WIDE_CLUES = 10
 _PLACES = frozenset({"chicago", "cleveland", "illinois", "ohio", "art institute"})
 
 
-def _possessive_creator(text: str) -> str | None:
-    """The first possessive in the question that names a person.
+def _possessors(text: str, title: str | None) -> list[tuple[str, re.Match[str]]]:
+    """Possessive names in the question that could be the owner of a work.
 
     Narrative introductions are possessive too ("There's a book that ...") and a
-    topic owns its subject ("Gödel's theorems"), but neither names the maker, so
-    both are skipped rather than displacing the name that does.
+    topic owns its subject ("Gödel's theorems"), but neither names the maker.  So
+    does a museum ("the Cleveland Museum of Art's photograph") and the title itself
+    ("Midnight's Children"), so none of them displaces the name that does.
     """
+    inside = [
+        match.span()
+        for pattern in (_ARTIC_NAMED_RE, _CLEVELAND_NAMED_RE, _SOURCE_NAME_RE)
+        for match in pattern.finditer(text)
+    ]
+    titled = set(_tokens(title or ""))
+    found: list[tuple[str, re.Match[str]]] = []
     for match in _POSSESSIVE_RE.finditer(text):
         name = _clean_creator(match[1])
         if not name or _norm(name) in _PLACES or _NOT_A_PERSON_RE.search(name):
             continue
-        return name
-    return None
+        if any(start <= match.start(1) < end for start, end in inside):
+            continue
+        if titled and set(_tokens(name)) <= titled:
+            continue
+        found.append((name, match))
+    return found
 
 
-_NAME = r"[A-ZÀ-ÖØ-Þ][\w'\u2019.-]*(?:\s+[A-ZÀ-ÖØ-Þ][\w'\u2019.-]*){1,3}"
+_NAME = rf"{_CAP}(?:\s+(?:{_PARTICLE}\s+)*{_CAP}){{1,3}}"
 # An author-first form names the maker before the work noun: "the 1962 Carson
 # book on pesticides".  A year immediately before or after the name keeps a
 # title-like phrase from being read as a person.
@@ -545,6 +648,113 @@ def _author_first(text: str, title: str | None) -> str | None:
     return None
 
 
+_ART_HEAD = (
+    r"(?:paintings?|canvas(?:es)?|portraits?|sculptures?|drawings?|prints?|murals?|"
+    r"watercolou?rs?|landscapes?|cityscapes?|seascapes?|still lifes?|altarpieces?|etchings?|"
+    r"lithographs?|woodcuts?|photographs?|sketch(?:es)?|masterpieces?|artworks?|pictures?|"
+    r"tapestr(?:y|ies))"
+)
+_BOOK_HEAD = (
+    r"(?:books?|novels?|novellas?|memoirs?|biograph(?:y|ies)|autobiograph(?:y|ies)|"
+    r"monographs?|treatises?|trilog(?:y|ies)|sagas?)"
+)
+_NOT_A_MAKER_WORD = frozenset(
+    "which what who whom whose another each every any some one this that these those "
+    "the a an in on at by of for from with about".split()
+)
+
+
+def _maker_first(text: str, title: str | None, head: str) -> str | None:
+    """The person named just before a work noun: "Which Mary Cassatt painting ...".
+
+    A maker is a name of two or more words immediately before the work noun, with at
+    most a few describing words between them.  The name is a claim about the creator,
+    so the caller keeps it only while the publisher's own records credit that person.
+    """
+    pattern = re.compile(
+        rf"(?P<name>{_NAME})(?:\s+(?!{_MODIFIER_STOP}\b)[a-z0-9][\w'\u2019-]*){{0,3}}?\s+{head}\b"
+    )
+    for match in pattern.finditer(text):
+        words = match["name"].split()
+        # A possessive owner ("the Institute's Mary Cassatt print") is another entity.
+        for index in range(len(words) - 1, -1, -1):
+            if re.search(r"['\u2019]s$", words[index]):
+                words = words[index + 1 :]
+                break
+        while len(words) > 1 and (
+            _norm(words[0]) in _NOT_A_MAKER_WORD
+            or _norm(words[0]) in _STOPWORDS
+            or _norm(words[0]) in _FRAMING_WORDS
+        ):
+            words.pop(0)
+        if len(words) < 2:
+            continue
+        name = _clean_creator(" ".join(words))
+        if not name or len(_tokens(name)) < 2:
+            continue
+        if _norm(name) in _PLACES or _NOT_A_PERSON_RE.search(name):
+            continue
+        if title and set(_tokens(name)).intersection(_tokens(title)):
+            continue
+        return name
+    return None
+
+
+_APPOSITIVE_CONNECTORS = frozenset(
+    "of the a an and in on at to for from with de la le du des van von del di".split()
+)
+_APPOSITIVE_ARTICLES = frozenset("the a an le la les el il der die das".split())
+_CLAUSE_OPENERS = frozenset(
+    "and but or so also then what which who whom where when why how i it its this that these "
+    "those there he she they we you not no yes".split()
+)
+
+
+def _appositive_title(text: str, creator: str | None) -> str | None:
+    """A capitalised phrase set off by a comma after a description: "..., The Old Guitarist".
+
+    This is only a candidate title.  It is kept when the publisher's record carries the
+    same title (and creator), and dropped otherwise, so a person's name or a place that
+    happens to follow a comma cannot become an answer.
+    """
+    for comma in re.finditer(r",\s+", text):
+        if not _OBJECT_TITLE_RE.search(text[: comma.start()]):
+            continue
+        chunk = re.split(r"[,;:?!()\u2014\u2013]|\.(?=\s|$)", text[comma.end() :], maxsplit=1)[0]
+        kept: list[str] = []
+        for word in chunk.split():
+            if word[:1].isupper() or word[:1].isdigit():
+                kept.append(word)
+            elif word.casefold() in _APPOSITIVE_CONNECTORS:
+                kept.append(word)
+            else:
+                break
+        while kept and kept[-1].casefold() in _APPOSITIVE_CONNECTORS:
+            kept.pop()
+        if len(kept) < 2 or kept[0].casefold() in _CLAUSE_OPENERS:
+            continue
+        phrase = " ".join(kept)
+        # Two plain capitalised words read as a person; a title has an article, a
+        # connecting word or at least three words.
+        titled = (
+            kept[0].casefold() in _APPOSITIVE_ARTICLES
+            or len(kept) >= 3
+            or any(word.casefold() in _APPOSITIVE_CONNECTORS for word in kept)
+        )
+        if not titled or len(phrase) > 80:
+            continue
+        if _NOT_A_PERSON_RE.search(phrase) or _PLACES.intersection(_tokens(phrase)):
+            continue
+        if _YEAR_RE.fullmatch(phrase) or (
+            creator and set(_tokens(creator)).issubset(_tokens(phrase))
+        ):
+            continue
+        cleaned = _clean_title(phrase)
+        if cleaned:
+            return cleaned
+    return None
+
+
 def _about_creator(pick: Pick, creator: str) -> bool:
     """A title that discusses the named person is not that person's work."""
     name = _norm(creator)
@@ -574,16 +784,17 @@ def _creator_facts(
         return explicit, True
     if author_first and (named := _author_by_verb(text, title) or _author_first(text, title)):
         return named, True
-    name = _possessive_creator(text)
-    if not name:
+    owners = _possessors(text, title)
+    if not owners:
         return None, False
-    for match in _POSSESSIVE_RE.finditer(text):
-        if _norm(_clean_creator(match[1]) or "") != _norm(name):
+    name = owners[0][0]
+    for owner, match in owners:
+        if _norm(owner) != _norm(name):
             continue
         rest = text[match.end() :]
         if re.match(r"^\s*(?:id|identifier|number)\s+(?:is|did|do|does|was|has)\b", rest, re.I):
             continue
-        strict = bool(re.match(rf"\s+(?:\d{{4}}\s+)?{_WORK_HEAD}\b", rest, re.I))
+        strict = bool(re.match(rf"\s+(?:\d{{4}}\s+)?{_MODIFIERS}{_WORK_HEAD}\b", rest, re.I))
         return name, strict
     return name, False
 
@@ -752,6 +963,11 @@ def _query_value(value: str) -> str:
     return value.replace('"', " ").strip()[:200]
 
 
+def _words_only(query: str) -> str:
+    """Drop a lone dash or symbol: a museum search reads it as an operator."""
+    return " ".join(word for word in query.split() if re.search(r"\w", word))
+
+
 def _art_calls(
     museums: list[Museum], title: str | None, creator: str | None, terms: tuple[str, ...]
 ) -> list[RecordCall]:
@@ -759,7 +975,7 @@ def _art_calls(
         query = " ".join(part for part in (creator, title) if part)
     else:
         query = " ".join(part for part in (creator, *terms[:4]) if part)
-    query = query[:300]
+    query = _words_only(query)[:300]
     return [call(museum, "artworks.search", query=query, limit=20) for museum in museums]
 
 
@@ -770,7 +986,7 @@ def _art_alternatives(
         shorter = title
     else:
         shorter = " ".join(part for part in (creator, *terms[:2]) if part)
-    query = shorter[:300]
+    query = _words_only(shorter)[:300]
     if not query:
         return []
     return [call(museum, "artworks.search", query=query, limit=20) for museum in museums]
@@ -847,8 +1063,27 @@ def _year_match(year: int, pick: Pick) -> bool:
     return year in _year_values(pick)
 
 
+_INFLECTIONS = ("ing", "ers", "er", "ed", "es")
+
+
+def _stem(token: str) -> str:
+    """Fold an inflected word to one stem: bathing and bathers both read as bath."""
+    word = clue_word(token)
+    for suffix in _INFLECTIONS:
+        if word.endswith(suffix) and len(word) - len(suffix) >= 4:
+            return word[: -len(suffix)]
+    return word
+
+
 def _content_hits(terms: tuple[str, ...], pick: Pick) -> int:
     haystack = set(_tokens(pick.record.title))
+    # The museum's own place and class of object describe the work as well.
+    for name in ("place_of_origin", "artwork_type", "object_type"):
+        value = pick.record.facts.get(name)
+        if isinstance(value, str):
+            haystack.update(_tokens(value))
+    for value in _names(pick):
+        haystack.update(_tokens(value))
     subjects = pick.record.facts.get("subjects")
     if not isinstance(subjects, list):
         subjects = pick.record.facts.get("labels")
@@ -858,7 +1093,8 @@ def _content_hits(terms: tuple[str, ...], pick: Pick) -> int:
     description = pick.record.facts.get("description")
     if isinstance(description, str):
         haystack.update(_tokens(description))
-    return sum(1 for term in terms if term in haystack)
+    folded = {_stem(word) for word in haystack}
+    return sum(1 for term in terms if _stem(term) in folded)
 
 
 def _eligible(pick: Pick, route: HoldingsRoute, terms: tuple[str, ...]) -> bool:
@@ -867,6 +1103,11 @@ def _eligible(pick: Pick, route: HoldingsRoute, terms: tuple[str, ...]) -> bool:
         route.artwork_type,
     ):
         return False
+    # Either museum names its own class of object; a different class cannot be the work.
+    if route.object_kind:
+        kind = pick.record.facts.get("artwork_type") or pick.record.facts.get("object_type")
+        if isinstance(kind, str) and route.object_kind.casefold() not in kind.casefold():
+            return False
     # A ruled-out variant and a work about the maker are both contradictory
     # candidates, whatever their title, creator or date fields show.
     if _excluded(pick, route.exclude):
@@ -903,7 +1144,7 @@ def _variant_penalty(pick: Pick, route: HoldingsRoute) -> float:
 # Publisher fields the questions ask for, read as cited facts with the record.
 _COLUMNS: dict[Collection, tuple[str, ...]] = {
     "book": ("first_publish_year", "edition_count"),
-    "art": ("medium", "artwork_type"),
+    "art": ("medium", "artwork_type", "object_type"),
     "film": (),
 }
 
@@ -1010,6 +1251,8 @@ _GENERIC_TITLES = frozenset(
     {"art", "artwork", "book", "film", "movie", "novel", "painting", "poem", "work"}
 )
 _MIN_CLUES = 3
+# Encyclopedia searches one description may spend before giving up.
+_PAGE_SEARCHES = 5
 # An article about a work says what the title *is* ("is a 1930 painting"); a
 # biography says what the person was.
 _WORK_TYPE_PATTERNS = {
@@ -1073,6 +1316,9 @@ def _page_title(value: str) -> str | None:
         return None
     if re.match(r"^(?:list|index|timeline|outline|bibliography) of\b", title, re.I):
         return None
+    # A creator's bibliography or catalogue of works is a list, not one of the works.
+    if re.search(r"\b(?:bibliography|discography|filmography|catalogue raisonn[ée])$", title, re.I):
+        return None
     if re.search(r"\bdisambiguation\b", title, re.I):
         return None
     return title
@@ -1111,12 +1357,69 @@ def _joint_art_credit(
     return matches
 
 
-async def _described_title(
-    run: Run, route: HoldingsRoute, catalog: list[Pick] | None = None
-) -> tuple[str | Pick, Pick] | None:
-    """Propose a title for a description, never as a fact and never alone."""
+# (clues met plus credit and date, clues met in the lead, shared title words, clues met)
+Evidence = tuple[int, int, int, int]
+Described = tuple[Evidence, "str | Pick", Pick]
+
+
+def _page_queries(route: HoldingsRoute, surname: str) -> tuple[list[str], list[str]]:
+    """Encyclopedia searches for a description: the two basic ones, then narrower ones.
+
+    Each search is a few words.  Full-text search requires every word, so one stray
+    word ("shows", a place) can empty a search; the narrower ones drop words instead.
+    They run only while earlier searches returned pages, so a search that finds nothing
+    at all does not fan out into more.
+    """
+    lead = [surname] if surname else []
+    terms = route.terms
+    first: list[str] = []
+    # A quoted phrase is the surest clue a question can give; search it whole.
+    for phrase in route.phrases[:1]:
+        first.append(" ".join([*lead, f'"{phrase}"']))
+    first.append(" ".join([*lead, *(terms[:2] if surname else terms[:3])]))
+    spare = terms[2:4] if surname else terms[1:4]
+    if len(spare) >= 2:
+        first.append(" ".join([*lead, *spare]))
+    narrower: list[str] = []
+    if surname:
+        # Clues beyond the four that drove the first search, then one clue at a time.
+        narrower.extend(
+            " ".join([surname, *route.clues[i : i + 2]]) for i in (4, 6) if route.clues[i : i + 2]
+        )
+        narrower.extend(f"{surname} {term}" for term in terms[1:2] + terms[:1] + terms[2:3])
+    elif len(terms) >= 2:
+        narrower.append(" ".join(terms[:2]))
+    first = list(dict.fromkeys(q[:300] for q in first if q.strip()))
+    rest = [q[:300] for q in dict.fromkeys(narrower) if q.strip() and q[:300] not in first]
+    return first, rest[: max(0, _PAGE_SEARCHES - len(first))]
+
+
+Settled = Callable[[list[Described]], Awaitable[bool]]
+
+
+def _best_titles(scored: list[Described]) -> list[Described]:
+    """One entry per work, strongest evidence first."""
+    best: dict[str, Described] = {}
+    for entry in scored:
+        key = _norm(str(entry[1]))
+        if key not in best or entry[0] > best[key][0]:
+            best[key] = entry
+    return sorted(best.values(), key=lambda entry: entry[0], reverse=True)
+
+
+async def _described_search(
+    run: Run,
+    route: HoldingsRoute,
+    catalog: list[Pick] | None,
+    settled: Settled | None = None,
+) -> tuple[list[Described], list[tuple[Pick, Pick]]]:
+    """Encyclopedia works that fit a description, best evidence first, with their pages.
+
+    Searches run until ``settled`` accepts the works found so far; by default that is
+    when one work leads.
+    """
     if not route.terms or not run.remaining:
-        return None
+        return [], []
     # Only an attribution makes the name a requirement; a possessive that merely
     # mentions a person is one more clue, and the page may never repeat it.
     names = _tokens(route.creator or "")
@@ -1125,36 +1428,53 @@ async def _described_title(
     # Full-text search wants a few distinctive words, not the whole description.
     parts = [surname] if surname else []
     parts.extend(route.terms[:2] if surname else route.terms[:3])
-    queries = [" ".join(parts)[:300]]
-    # Full-text search requires every word. When the leading clues share no page,
-    # the next clues may still find it; try them once, never more.
-    spare = route.terms[2:4] if surname else route.terms[1:4]
-    if len(spare) >= 2:
-        queries.append(" ".join([*([surname] if surname else []), *spare])[:300])
-    scored: list[tuple[tuple[int, int, int], str, Pick]] = []
+    scored: list[Described] = []
     corroborated: list[tuple[Pick, Pick]] = []
-    for query in queries:
-        if not run.remaining:
+    basic, narrower = _page_queries(route, surname)
+    seen_pages = False
+    for index, query in enumerate([*basic, *narrower]):
+        if not run.remaining or (index >= len(basic) and not seen_pages):
             break
         pages = await run.read(
             call("wikipedia", "pages.search", query=query, limit=10), 10, columns=("extract",)
         )
-        _score_pages(run, route, pages, names, attributed, parts, catalog, scored, corroborated)
-        if scored or corroborated:
+        seen_pages = seen_pages or bool(pages)
+        searched = frozenset(clue_word(word) for word in _tokens(query.replace('"', " ")))
+        _score_pages(
+            run, route, pages, names, attributed, parts, catalog, scored, corroborated, searched
+        )
+        if corroborated:
             break
+        if settled is None:
+            # Look further only while the works found cannot be told apart.
+            if len(_leaders(scored)) == 1:
+                break
+        elif await settled(_best_titles(scored)):
+            break
+    return _best_titles(scored), corroborated
+
+
+def _leaders(scored: list[Described]) -> set[str]:
+    top = max((entry[0] for entry in scored), default=None)
+    return {_norm(str(entry[1])) for entry in scored if entry[0] == top}
+
+
+async def _described_title(
+    run: Run, route: HoldingsRoute, catalog: list[Pick] | None = None
+) -> tuple[str | Pick, Pick] | None:
+    """Propose a title for a description, never as a fact and never alone."""
+    ranked, corroborated = await _described_search(run, route, catalog)
     if corroborated:
-        if len(corroborated) == 1 and not scored:
+        if len(corroborated) == 1 and not ranked:
             return corroborated[0]
         run.note("Multiple works have supporting subject clues.", incomplete=True)
         return None
-    if not scored:
+    if not ranked:
         return None
-    scored.sort(key=lambda entry: entry[0], reverse=True)
-    top = scored[0]
-    if any(entry[0] >= top[0] and _norm(entry[1]) != _norm(top[1]) for entry in scored[1:]):
+    if len(ranked) > 1 and ranked[1][0] >= ranked[0][0]:
         run.note("The description fits several works equally well.", incomplete=True)
         return None
-    return top[1], top[2]
+    return ranked[0][1], ranked[0][2]
 
 
 def _score_pages(
@@ -1165,11 +1485,21 @@ def _score_pages(
     attributed: bool,
     parts: list[str],
     catalog: list[Pick] | None,
-    scored: list[tuple[tuple[int, int, int], str, Pick]],
+    scored: list[Described],
     corroborated: list[tuple[Pick, Pick]],
+    searched: frozenset[str] = frozenset(),
 ) -> None:
-    """Add the pages that read as the described work, with the evidence for each."""
+    """Add the pages that read as the described work, with the evidence for each.
+
+    ``searched`` holds the words of the query that returned these pages: the
+    publisher's full-text index matched them in the page, even where the compact
+    summary and extract do not show them.  They count toward which clues a page
+    meets, never toward whether it qualifies.
+    """
     wide = route.clues or route.terms
+    # A quoted topic is the clearest clue; its words count even when the search kept others.
+    quoted = [w for phrase in route.phrases for w in _tokens(phrase) if _clue_like(w)]
+    wide = tuple(dict.fromkeys([*quoted, *wide]))
     for page in pages:
         title = _page_title(page.record.title)
         if title is None:
@@ -1194,6 +1524,11 @@ def _score_pages(
         # An incidental name may already be counted among the subject clues.
         credit = int(bool(names) and names[-1] not in route.terms and names[-1] in tokens)
         dated = int(bool(route.year) and str(route.year) in tokens)
+        # The named maker must be credited in the page's own opening sentence, with the
+        # full name: a different author of the same surname, or a work that merely
+        # mentions the person, does not count as that person's work.
+        if attributed and not _credits_maker(body, names):
+            continue
         if attributed and not credit:
             continue
         # An explicitly credited work can be a candidate for a second lookup.
@@ -1211,23 +1546,79 @@ def _score_pages(
         # the pages that passed above against every clue the description gave, so a page
         # that reflects the whole description outranks one matching a generic word twice.
         wide_lead = sum(1 for term in wide if clue_word(term) in lead)
-        wide_all = sum(1 for term in wide if clue_word(term) in folded)
+        wide_all = sum(1 for term in wide if clue_word(term) in folded | searched)
         # One shared title word does not disambiguate equally plausible descriptions.
+        # A description names the work that introduces its subject, so a lead that calls
+        # the work a later installment counts for less unless the question asks for one.
+        later = 2 * int(_installment(body) and not route.series_wording)
         evidence = (
-            wide_all + credit + dated,
+            wide_all + credit + dated - later,
             wide_lead,
             named if named > 1 else 0,
+            wide_all,
         )
         scored.append((evidence, title, page))
 
 
+_ORDINAL = r"(?:second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|final|last|latest|next)"
+# A lead that calls the work a later installment: "the sequel to ...", "the third in his series".
+_INSTALLMENT_RE = re.compile(
+    rf"\b(?:sequels?|prequels?|follow-?ups?|continuations?|{_ORDINAL}\s+(?:in|of)\s+"
+    rf"(?:the|his|her|their|a|an)\b|{_ORDINAL}\s+(?:novel|book|installment|instalment|volume|"
+    rf"entry|film|part)\b|part\s+(?:two|three|four|ii|iii|iv))",
+    re.I,
+)
+_SERIES_WORDING_RE = re.compile(
+    rf"\b(?:sequels?|prequels?|follow-?ups?|series|installments?|instalments?|volumes?|parts?|"
+    rf"{_ORDINAL}|book\s+(?:two|three|four|\d)|saga|trilogy)\b",
+    re.I,
+)
+
+
+def _installment(summary: str) -> bool:
+    """True when the reference's opening sentence calls the work a later installment."""
+    return bool(_INSTALLMENT_RE.search(_first_sentence(summary)))
+
+
+def _clue_like(word: str) -> bool:
+    return len(word) >= 3 and word not in _STOPWORDS and word not in _FRAMING_WORDS
+
+
+def _credited(tokens: set[str], names: list[str]) -> bool:
+    """The surname and the given name (or its start) both appear among the tokens."""
+    if not names or names[-1] not in tokens:
+        return False
+    first = names[0]
+    if len(names) == 1 or first in tokens:
+        return True
+    return len(first) >= 3 and any(token[:3] == first[:3] for token in tokens)
+
+
+def _credits_maker(summary: str, names: list[str]) -> bool:
+    """The opening sentence credits the named person as maker ("... novel by X").
+
+    A name later in the sentence ("set in the universe created by X") describes the
+    setting, not the work's author, so only the words just after the first "by" count.
+    """
+    words = _tokens(_first_sentence(summary))
+    if "by" in words:
+        start = words.index("by") + 1
+        return _credited(set(words[start : start + 10]), names)
+    return _credited(set(words), names)
+
+
 def _creator_in_lead(pick: Pick, page: Pick) -> bool:
-    """Require the reference and the catalog to agree on a credited maker."""
-    tokens = set(_tokens(str(page.record.facts.get("summary") or "")))
+    """Require the reference and the catalog to agree on a credited maker.
+
+    The credit must stand in the reference's opening sentence with the given name as
+    well as the surname, so a sibling or co-author of the same surname, and a work only
+    set in the credited person's universe, are not taken for that person's work.
+    """
+    summary = str(page.record.facts.get("summary") or "")
     for name in _names(pick):
         # A museum credit often ends with a nationality and life dates.
         parts = _tokens(name.split("(", 1)[0].split(",", 1)[0])
-        if parts and len(parts[-1]) >= 3 and parts[-1] in tokens:
+        if parts and len(parts[-1]) >= 3 and _credits_maker(summary, parts):
             return True
     return False
 
@@ -1280,7 +1671,7 @@ def _book_record(run: Run, picks: list[Pick], route: HoldingsRoute, page: Pick) 
 
 
 async def _confirm_title(
-    run: Run, route: HoldingsRoute, found: tuple[str | Pick, Pick]
+    run: Run, route: HoldingsRoute, found: tuple[str | Pick, Pick], *, quiet: bool = False
 ) -> tuple[Pick, Pick] | None:
     """Ask the publisher for the proposed title and keep only its own record."""
     title, page = found
@@ -1334,9 +1725,136 @@ async def _confirm_title(
         else _select(picks, derived, ())
     )
     if selected is None:
-        run.note("The publisher's own catalog did not confirm the described work.", incomplete=True)
+        if not quiet:
+            run.note(
+                "The publisher's own catalog did not confirm the described work.", incomplete=True
+            )
         return None
     return selected, page
+
+
+# Reference works whose catalog record is looked up after each search.
+_CONFIRMATIONS = 3
+
+
+def _reference_row(run: Run, route: HoldingsRoute, holding: Pick, page: Pick) -> Row:
+    """The catalog row for a work identified through its reference article."""
+    row = _row(holding, route)
+    row.fields.update({"reference_" + k: v for k, v in page.row().fields.items()})
+    if route.collection == "book" and "first_publish_year" in row.fields:
+        summary = str(page.record.facts.get("summary", ""))
+        years = set(_YEAR_RE.findall(_first_sentence(summary)))
+        catalog_year = row.fields["first_publish_year"]
+        if len(years) == 1 and str(catalog_year.value) not in years:
+            if route.asks_date:
+                row.conflicts["first_publish_year"] = [
+                    catalog_year,
+                    row.fields["reference_summary"],
+                ]
+            run.note(
+                "The catalog's first publication year differs from the date in "
+                "the reference lead. Check the edition before citing a date."
+            )
+    if _creator_in_lead(holding, page):
+        run.note("The catalog and encyclopedia agree on the title and credited creator.")
+    else:
+        for cell in row.fields.values():
+            cell.confidence = "candidate"
+        gap = "The title matches but the reference does not verify the catalog credit."
+        row.gaps["creator_confirmation"] = gap
+        run.note(gap, incomplete=True)
+    return row
+
+
+def _quorum(route: HoldingsRoute) -> int:
+    """How many of the description's clues a work must meet to stand as the answer."""
+    quoted = {w for phrase in route.phrases for w in _tokens(phrase) if _clue_like(w)}
+    clues = len(set(route.clues or route.terms) | quoted)
+    return max(2, math.ceil(0.4 * clues)) if clues >= 2 else 1
+
+
+async def _described_rows(run: Run, route: HoldingsRoute, catalog: list[Pick]) -> list[Row]:
+    """Rows for a description with no title: one answer, or labelled candidates."""
+    confirmed: dict[str, tuple[Evidence, Pick, Pick]] = {}
+    tried: set[str] = set()
+
+    async def settled(ranked: list[Described]) -> bool:
+        """Look up the best-evidenced works in the collection; stop once one stands alone."""
+        for evidence, title, page in ranked[:_CONFIRMATIONS]:
+            key = _norm(str(title))
+            if key not in tried and run.remaining:
+                tried.add(key)
+                if got := await _confirm_title(run, route, (title, page), quiet=True):
+                    confirmed[key] = (evidence, *got)
+        latest = {_norm(str(entry[1])): entry[0] for entry in ranked}
+        for key, (evidence, holding, page) in list(confirmed.items()):
+            confirmed[key] = (latest.get(key, evidence), holding, page)
+        if not confirmed:
+            return False
+        top = max(evidence for evidence, _, _ in confirmed.values())
+        # One work leads, and it meets enough of the description to stand on it. A
+        # later installment leads only until the search has looked further.
+        leaders = sum(evidence == top for evidence, _, _ in confirmed.values())
+        lead = next(page for evidence, _, page in confirmed.values() if evidence == top)
+        later = _installment(str(lead.record.facts.get("summary") or ""))
+        return leaders == 1 and top[3] >= quorum and not (later and not route.series_wording)
+
+    quorum = _quorum(route)
+    ranked, corroborated = await _described_search(run, route, catalog, settled)
+    if corroborated:
+        if len(corroborated) == 1 and not ranked:
+            found = await _confirm_title(run, route, corroborated[0])
+            return [_reference_row(run, route, *found)] if found is not None else []
+        run.note("Multiple works have supporting subject clues.", incomplete=True)
+        return []
+    if not confirmed:
+        if ranked:
+            run.note(
+                "The publisher's own catalog did not confirm the described work.", incomplete=True
+            )
+        return []
+    top = max(evidence for evidence, _, _ in confirmed.values())
+    works = [(holding, page) for evidence, holding, page in confirmed.values() if evidence == top]
+    later = len(works) == 1 and not route.series_wording
+    later = later and _installment(str(works[0][1].record.facts.get("summary") or ""))
+    if len(works) == 1 and top[3] >= quorum and not later:
+        return [_reference_row(run, route, *works[0])]
+    # Several confirmed works fit equally well, or the one found meets too few of the
+    # clues, or it is a later installment of a series. Return it as a candidate for the
+    # reader to check, not as the answer.
+    if len(works) == 1 and later:
+        note = "The best match is a later installment; the description may fit an earlier work."
+        gap = "Installment: " + note
+    elif len(works) == 1:
+        note = f"The reference supports {top[3]} of the description's clues, fewer than {quorum}."
+        gap = "Weak match: " + note
+    else:
+        note = "The description fits several works equally well."
+        gap = "Several works fit the description; this is one candidate."
+    run.note(note, incomplete=True)
+    rows = []
+    for holding, page in works[:_CONFIRMATIONS]:
+        row = _reference_row(run, route, holding, page)
+        for cell in row.fields.values():
+            cell.confidence = "candidate"
+        row.gaps["ambiguous"] = gap
+        rows.append(row)
+    return rows
+
+
+_OBJECT_KINDS = {
+    "Painting": r"\b(?:paintings?|canvas(?:es)?|oils?)\b",
+    "Print": r"\b(?:prints?|etchings?|lithographs?|woodcuts?|woodblocks?|engravings?)\b",
+    "Drawing": r"\b(?:drawings?|sketch(?:es)?|pastels?)\b",
+    "Sculpture": r"\b(?:sculptures?|statues?|bronze figures?)\b",
+    "Photograph": r"\b(?:photographs?|photos?)\b",
+}
+
+
+def _object_kind(text: str) -> str | None:
+    """The one broad class of object the wording names, or None when it names several."""
+    kinds = [name for name, regex in _OBJECT_KINDS.items() if re.search(regex, text, re.I)]
+    return kinds[0] if len(kinds) == 1 else None
 
 
 def _medium(text: str) -> str | None:
@@ -1399,6 +1917,103 @@ async def _museum_detail(run: Run, route: HoldingsRoute, picks: list[Pick]) -> P
     return detail[0]
 
 
+# A run of this many consecutive words shared with a title is the title, not a coincidence.
+_ECHO_WORDS = 4
+
+
+def _echo(wording: str, pick: Pick) -> int:
+    """Longest run of consecutive words the question shares with the record's title.
+
+    Descriptions often quote the title in passing ("which sculpture shows Shiva as Lord
+    of the Dance"). The run must also be the whole title, parenthetical aside, so a
+    longer title that merely contains the phrase does not count.
+    """
+    asked = _tokens(wording)
+    title = _tokens(re.sub(r"\([^)]*\)", " ", pick.record.title))
+    best = 0
+    for start in range(len(title)):
+        for end in range(len(title), start + best, -1):
+            span = title[start:end]
+            if any(asked[i : i + len(span)] == span for i in range(len(asked))):
+                best = len(span)
+                break
+    return best if best == len(title) else 0
+
+
+def _echoed(eligible: list[Pick], route: HoldingsRoute) -> Pick | None:
+    """The one eligible record whose whole title the question states in running words."""
+    runs = [(_echo(route.wording, pick), pick) for pick in eligible]
+    leaders = [pick for run, pick in runs if run >= _ECHO_WORDS]
+    return leaders[0] if len(leaders) == 1 else None
+
+
+def _title_hits(route: HoldingsRoute, pick: Pick) -> set[str]:
+    """Description words, folded for inflection, that the record's own title carries."""
+    title = {_stem(word) for word in _tokens(pick.record.title)}
+    return {_stem(term) for term in route.clues or route.terms} & title
+
+
+def _settle(picks: list[Pick], route: HoldingsRoute) -> Pick | None:
+    """Select one record, holding a description without a title to a stricter standard."""
+    selected = _select(picks, route, route.terms)
+    if not route.title and not route.year and route.collection in ("book", "art"):
+        # Subject headings can match other books, studies or scenes by the same
+        # artist. Only a unique titular subject can stand on the catalog alone.
+        eligible = [p for p in picks if _eligible(p, route, route.terms)]
+        if selected and (
+            len(eligible) != 1
+            or len(_title_hits(route, selected)) < 2
+            or route.collection == "book"
+        ):
+            selected = None
+        if selected is None:
+            selected = _echoed(eligible, route)
+    return selected
+
+
+def _renamed(picks: list[Pick], route: HoldingsRoute) -> Pick | None:
+    """The one work by the named author that a phrase search on the title returned.
+
+    Open Library matches the title field against every title a work has been
+    catalogued under, so a translation or an original-language edition comes back
+    under its own title.  With the credited author confirmed and one work returned,
+    the catalog itself says this work answers to the requested title.
+    """
+    query = str(route.calls[0].options.get("query", "")) if route.calls else ""
+    if (
+        route.collection != "book"
+        or not route.title
+        or not route.creator
+        or not route.creator_strict
+        or 'title:"' not in query
+        or 'author:"' not in query
+    ):
+        return None
+    works = {
+        pick.record.id: pick
+        for pick in picks
+        if _creator_match(route.creator, pick)
+        and not _excluded(pick, route.exclude)
+        and not _about_creator(pick, route.creator)
+        and (not route.year or _year_match(route.year, pick))
+    }
+    return next(iter(works.values())) if len(works) == 1 else None
+
+
+def _confirmed_creator(run: Run, route: HoldingsRoute, picks: list[Pick]) -> HoldingsRoute:
+    """Keep an inferred maker only while some returned record credits that person."""
+    # With nothing returned there is no evidence either way; keep the reading for now.
+    if not (route.creator_inferred and route.creator and picks):
+        return route
+    if any(_creator_match(route.creator, pick) for pick in picks):
+        return route.model_copy(update={"creator_inferred": False})
+    run.note(
+        f"No returned record credits {route.creator}, so the name was treated as a "
+        "description word rather than as the maker."
+    )
+    return route.model_copy(update={"creator_strict": False, "creator_inferred": False})
+
+
 async def collect(run: Run, route: Route) -> list[Row]:
     """Read the search, keep only records the publisher's fields support, cite one."""
     if not isinstance(route, HoldingsRoute):
@@ -1415,17 +2030,22 @@ async def collect(run: Run, route: Route) -> list[Row]:
         return [_row(picks[0], route)]
     if any(groups) and not all(groups):
         run.note("One requested source returned no records.")
-    selected = _select(picks, route, route.terms)
-    if not route.title and not route.year and route.collection in ("book", "art"):
-        # Subject headings can match other books, studies or scenes by the same
-        # artist. Only a unique titular subject can stand on the catalog alone.
-        eligible = [p for p in picks if _eligible(p, route, route.terms)]
-        if selected and (
-            len(eligible) != 1
-            or len(set(route.terms).intersection(_tokens(selected.record.title))) < 2
-            or route.collection == "book"
-        ):
-            selected = None
+    route = _confirmed_creator(run, route, picks)
+    if route.candidate_title and not route.title:
+        # The wording set a phrase off like a title. Accept it only where the
+        # publisher's own record carries that title and creator.
+        titled = route.model_copy(update={"title": route.candidate_title, "candidate_title": None})
+        chosen = _select(picks, titled, ())
+        if chosen is not None:
+            run.note("The title phrase in the question matches the publisher's own record title.")
+            return [_row(chosen, titled)]
+        if route.described_calls:
+            groups = await run.read_many(
+                route.described_calls, size, columns=_COLUMNS[route.collection]
+            )
+            picks = [pick for group in groups for pick in group]
+            route = _confirmed_creator(run, route, picks)
+    selected = _settle(picks, route)
     if picks and not route.title and route.collection == "film":
         comparison = await _reference(run, route, picks)
         if comparison:
@@ -1436,50 +2056,32 @@ async def collect(run: Run, route: Route) -> list[Row]:
             return [row]
         run.note("Could not verify the described film independently.", incomplete=True)
         return []
-    if selected is None and route.alternatives and (route.title or route.year):
+    if (
+        selected is None
+        and route.alternatives
+        and (route.title or route.year or (route.creator and route.collection != "film"))
+    ):
         columns = _COLUMNS[route.collection]
         for substitute in route.alternatives:
             whole = await run.read_many([substitute], size, columns=columns)
             alternate = [pick for group in whole for pick in group]
-            selected = _select(alternate, route, route.terms)
+            route = _confirmed_creator(run, route, alternate)
+            selected = _settle(alternate, route)
             if selected is not None:
                 run.note("A broader publisher query supplied the match.")
                 break
+    if selected is None and (renamed := _renamed(picks, route)) is not None:
+        run.note(
+            "The publisher's title search returned one work by the credited author under a "
+            f"different catalogued title, {renamed.record.title}."
+        )
+        selected = renamed
     if selected is None and route.artwork_type:
         selected = await _museum_detail(run, route, picks)
     if selected is None and not route.title and route.collection in ("book", "art"):
-        found = await _described_title(run, route, picks)
-        if found is not None:
-            confirmed = await _confirm_title(run, route, found)
-            if confirmed is not None:
-                holding, page = confirmed
-                row = _row(holding, route)
-                row.fields.update({"reference_" + k: v for k, v in page.row().fields.items()})
-                if route.collection == "book" and "first_publish_year" in row.fields:
-                    summary = str(page.record.facts.get("summary", ""))
-                    years = set(_YEAR_RE.findall(_first_sentence(summary)))
-                    catalog_year = row.fields["first_publish_year"]
-                    if len(years) == 1 and str(catalog_year.value) not in years:
-                        if route.asks_date:
-                            row.conflicts["first_publish_year"] = [
-                                catalog_year,
-                                row.fields["reference_summary"],
-                            ]
-                        run.note(
-                            "The catalog's first publication year differs from the date in "
-                            "the reference lead. Check the edition before citing a date."
-                        )
-                if _creator_in_lead(holding, page):
-                    run.note(
-                        "The catalog and encyclopedia agree on the title and credited creator."
-                    )
-                else:
-                    for cell in row.fields.values():
-                        cell.confidence = "candidate"
-                    gap = "The title matches but the reference does not verify the catalog credit."
-                    row.gaps["creator_confirmation"] = gap
-                    run.note(gap, incomplete=True)
-                return [row]
+        described = await _described_rows(run, route, picks)
+        if described:
+            return described
     if selected is None:
         run.note(
             "No publisher record matched the requested title, creator and date closely enough.",
@@ -1565,12 +2167,16 @@ def _interpret_art(text: str, suggestion: str | None) -> Route | None:
         return None
     title = explicit_title(text) or _suggestion(suggestion)
     creator, strict = _creator_facts(text, title=title)
+    inferred = False
+    if not strict and (maker := _maker_first(text, title, _ART_HEAD)):
+        creator, strict, inferred = maker, True, True
+    candidate = None if title else _appositive_title(text, creator)
     year = _year(text, title)
     exclude = _negation_tokens(text)
     subject = text
     artist = _ARTIST_SUBJECT.match(text)
     if artist and (name := _clean_creator(artist["artist"])):
-        creator, strict = name, True
+        creator, strict, inferred = name, True, False
         subject = artist["subject"]
     terms = _content_terms(subject, title, creator, year, exclude=exclude)
     clues = _content_terms(subject, title, creator, year, exclude=exclude, limit=_WIDE_CLUES)
@@ -1583,6 +2189,7 @@ def _interpret_art(text: str, suggestion: str | None) -> Route | None:
     ) and not listing
     if not (
         title
+        or candidate
         or suggestion
         or (_indirect(text) and not listing)
         or described
@@ -1594,8 +2201,11 @@ def _interpret_art(text: str, suggestion: str | None) -> Route | None:
     if not title and (_ART_MARKET_RE.search(text) or _ART_VISIT_RE.search(text)):
         return None
     museums: list[Museum] = [museum] if museum else ["artic", "clevelandart"]
-    calls = _art_calls(museums, title, creator, terms)
+    calls = _art_calls(museums, title or candidate, creator, terms)
     alternatives = _art_alternatives(museums, title, creator, terms)
+    if inferred and not title:
+        # A name read from word order may be a movement or nationality, not a person.
+        alternatives.extend(_art_calls(museums, None, None, terms))
     scope = (
         "Art Institute of Chicago and Cleveland Museum of Art collection records"
         if len(museums) == 2
@@ -1609,28 +2219,41 @@ def _interpret_art(text: str, suggestion: str | None) -> Route | None:
         collection="art",
         museum=museum,
         artwork_type=_medium(text) if museum == "artic" and not title and not year else None,
+        object_kind=_object_kind(text),
+        phrases=_topic_phrases(text),
+        wording=text,
         title=title,
+        candidate_title=candidate,
         creator=creator,
         creator_strict=strict,
+        creator_inferred=inferred,
         year=year,
         terms=terms,
         clues=clues,
         exclude=exclude,
         calls=calls,
+        described_calls=_art_calls(museums, None, creator, terms) if candidate else [],
         alternatives=[item for item in alternatives if item not in calls],
-        subject=title or creator or " ".join(terms[:3]),
+        subject=title or candidate or creator or " ".join(terms[:3]),
         scope=scope,
     )
 
 
 def _interpret_book(text: str, suggestion: str | None) -> Route | None:
+    # A quoted title belongs to the collection parser; a quoted topic is a clue here.
     if any(
         not re.search(r"\bby\s*$", text[max(0, start - 16) : start], re.I)
-        for _, start in _quotes(text)
+        and not topic_quote(text, start)
+        and _clean_title(value, quoted=True)
+        for value, start in _quotes(text)
     ):
         return None
     title = explicit_title(text) or _suggestion(suggestion)
     creator, strict = _creator_facts(text, title=title, author_first=True)
+    inferred = False
+    if not strict and (maker := _maker_first(text, title, _BOOK_HEAD)):
+        creator, strict, inferred = maker, True, True
+    candidate = None if title else _appositive_title(text, creator)
     year = _year(text, title)
     exclude = _negation_tokens(text)
     terms = _content_terms(
@@ -1646,6 +2269,7 @@ def _interpret_book(text: str, suggestion: str | None) -> Route | None:
     ) and not listing
     if not (
         title
+        or candidate
         or suggestion
         or described
         or (_BOOK_RECORD_RE.search(text) and creator and not listing)
@@ -1654,12 +2278,15 @@ def _interpret_book(text: str, suggestion: str | None) -> Route | None:
     if not any((title, creator, terms)):
         return None
     named = creator if strict else None
-    query = _book_query(title, named, year, terms)
+    query = _book_query(title or candidate, named, year, () if candidate else terms)
     if not query:
         return None
-    shorter = _book_query(title, named, None, terms)
+    shorter = _book_query(title or candidate, named, None, () if candidate else terms)
     calls = [call("openlibrary", "books.search", query=query, limit=20)]
     alternatives = []
+    described_calls: list[RecordCall] = []
+    if candidate and (said := _book_query(None, named, year, terms)):
+        described_calls.append(call("openlibrary", "books.search", query=said, limit=20))
     if shorter and shorter != query:
         alternatives.append(call("openlibrary", "books.search", query=shorter, limit=20))
     if title and named:
@@ -1670,16 +2297,22 @@ def _interpret_book(text: str, suggestion: str | None) -> Route | None:
         collection="book",
         monograph=bool(re.search(r"\bmonograph\b", text, re.I)),
         title=title,
+        candidate_title=candidate,
+        phrases=_topic_phrases(text),
+        wording=text,
+        series_wording=bool(_SERIES_WORDING_RE.search(text)),
         creator=creator,
         creator_strict=strict,
+        creator_inferred=inferred,
         year=year,
         asks_date=year is not None or bool(_DATE_ASK_RE.search(text)),
         terms=terms,
         clues=clues,
         exclude=exclude,
         calls=calls,
+        described_calls=described_calls,
         alternatives=alternatives,
-        subject=title or creator or " ".join(terms[:3]),
+        subject=title or candidate or creator or " ".join(terms[:3]),
         scope="Open Library book records",
     )
 

@@ -15,10 +15,11 @@
       <a href="./"><img src="assets/mark.svg" alt="" width="32" height="32" />Pergamon</a>
       <a href="./#tasks">Explore tasks →</a>
     </div>
-    <p class="eyebrow">Field guide &nbsp; / &nbsp; 0.5</p>
+    <p class="eyebrow">Field guide &nbsp; / &nbsp; 0.6</p>
     <h1>What can I verify?</h1>
     <p class="deck">Choose a task to see which public records can answer it. Open an operation for
-      its inputs, publisher terms and a request you can run locally.</p>
+      its inputs, publisher terms and a request you can run locally.
+      <a href="workflows.html">Build a workflow →</a> · <a href="results.html">Inspect answer quality →</a></p>
     <details class="samples">
       <summary>Publisher checks <span id="check-date"></span></summary>
       <p>These measurements come from a single test run. Times include the gateway request.
@@ -27,6 +28,25 @@
       <table>
         <thead><tr><th>Operation</th><th>Records</th><th>Fresh</th><th>Cached</th></tr></thead>
         <tbody id="checks"></tbody>
+      </table>
+    </details>
+    <details class="samples">
+      <summary>Compare operations <span id="history-date"></span></summary>
+      <p id="history-note">Each pass requires the expected record and a repeat read of the same evidence from cache.
+        The table shows how many samples passed and median request times for successful reads.</p>
+      <p>These samples combine environments and versions. They cannot establish uptime or general answer accuracy.
+        <a href="assets/check-history.json">Download measured results</a> ·
+        <a href="https://github.com/MarkLernReBar/pergamon/blob/main/docs/quality-history.md">Method ↗</a></p>
+      <label>Order by
+        <select id="order">
+          <option value="rank">Pass rate</option>
+          <option value="fresh">Fastest fresh read</option>
+          <option value="cached">Fastest cached read</option>
+        </select>
+      </label>
+      <table aria-describedby="history-note">
+        <thead><tr><th>Operation</th><th>Passed</th><th>Fresh</th><th>Cached</th></tr></thead>
+        <tbody id="history"></tbody>
       </table>
     </details>
     <div class="controls">
@@ -48,7 +68,7 @@
       <b>Unrated</b> means we haven't assessed the task. Coverage does not guarantee availability.</p>
     <div class="mast results">
       <output id="count" role="status">Loading coverage…</output>
-      <a href="https://github.com/MarkLernReBar/pergamon/tree/main/docs/benchmarks/0.5">Test results ↗</a>
+      <a href="https://github.com/MarkLernReBar/pergamon/tree/main/docs/benchmarks/0.6">Test results ↗</a>
     </div>
     <div id="results"></div>
     <noscript>Read the <a href="assets/coverage.json">task directory</a> as JSON.</noscript>

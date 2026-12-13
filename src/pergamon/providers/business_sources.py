@@ -19,6 +19,11 @@ from pergamon.http import HttpGateway, ensure_success
 from pergamon.primitive_utils import primitive_id, string_value
 from pergamon.primitives import Organization, Primitive
 from pergamon.providers.base import SourceAdapter
+from pergamon.providers.france_market import (
+    FranceMarketOptions,
+    build_market_result,
+    market_params,
+)
 from pergamon.providers.utils import as_object, optional_int
 
 
@@ -169,7 +174,7 @@ class FranceRechercheEntreprisesAdapter(SourceAdapter):
         super().__init__()
 
     def primitive_capabilities(self) -> set[str]:
-        return {"companies.search", "companies.get"}
+        return {"companies.search", "companies.get", "companies.market"}
 
     def describe(self) -> ProviderDescriptor:
         return ProviderDescriptor(
@@ -188,13 +193,23 @@ class FranceRechercheEntreprisesAdapter(SourceAdapter):
             capabilities=(
                 CapabilityDescriptor(
                     id="companies.search",
-                    summary="Search French companies by name, SIREN, or address.",
+                    summary=(
+                        "Search the French company register by business name, SIREN or address."
+                    ),
                     input_model=FranceSearchOptions,
                 ),
                 CapabilityDescriptor(
                     id="companies.get",
                     summary="Get one French company by 9-digit SIREN.",
                     input_model=FranceSirenOptions,
+                ),
+                CapabilityDescriptor(
+                    id="companies.market",
+                    summary=(
+                        "List active legal entities by primary NAF code with an open "
+                        "establishment in a department of France. Include local SIRET evidence."
+                    ),
+                    input_model=FranceMarketOptions,
                 ),
             ),
         )
@@ -206,7 +221,16 @@ class FranceRechercheEntreprisesAdapter(SourceAdapter):
             return await self._search(cast(FranceSearchOptions, options))
         if capability_id == "companies.get":
             return await self._get(cast(FranceSirenOptions, options))
+        if capability_id == "companies.market":
+            return await self._market(cast(FranceMarketOptions, options))
         raise UpstreamError(f"Unsupported capability: {capability_id}")
+
+    async def _market(self, options: FranceMarketOptions) -> AdapterResult:
+        result = await self._http.get(
+            FRANCE_SEARCH_URL, allowed_hosts=FRANCE_HOSTS, params=market_params(options)
+        )
+        ensure_success(result, provider=self.provider_id)
+        return build_market_result(result.json(), result.url, options)
 
     async def _query(self, query: str, limit: int, page: int) -> tuple[dict[str, JsonValue], str]:
         result = await self._http.get(

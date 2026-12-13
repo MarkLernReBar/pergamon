@@ -1,0 +1,3637 @@
+{
+  "version": "0.6.0",
+  "baseline": false,
+  "assessment": "bound-rows-v2",
+  "passed": false,
+  "completed_at": "2026-12-13T17:47:42.782644+00:00",
+  "suite_sha256": "ec2495fa5bae355c555489fc858037b6d40daeebdac456e89aef27f4e39d260e",
+  "encoding": "o200k_base",
+  "first": {
+    "total": 100,
+    "passed": 62,
+    "publisher_attempts": 136,
+    "cache_hits": 0,
+    "bad_citations": 0,
+    "bytes": 744485,
+    "tokens": 216944,
+    "median_ms": 275.58,
+    "p95_ms": 1786.64
+  },
+  "successful": {
+    "total": 62,
+    "passed": 62,
+    "publisher_attempts": 87,
+    "cache_hits": 0,
+    "bad_citations": 0,
+    "bytes": 399942,
+    "tokens": 118407,
+    "median_ms": 266.31,
+    "p95_ms": 1241.23
+  },
+  "warm": {
+    "total": 62,
+    "passed": 62,
+    "publisher_attempts": 0,
+    "cache_hits": 85,
+    "bad_citations": 0,
+    "bytes": 399701,
+    "tokens": 118402,
+    "median_ms": 4.21,
+    "p95_ms": 5.64
+  },
+  "controls": {
+    "total": 40,
+    "passed": 20,
+    "publisher_attempts": 19,
+    "cache_hits": 0,
+    "bad_citations": 0,
+    "bytes": 28425,
+    "tokens": 6499,
+    "median_ms": 4.44,
+    "p95_ms": 56.06
+  },
+  "by_domain": {
+    "companies": 7,
+    "banking": 10,
+    "nonprofits": 7,
+    "places": 6,
+    "economics": 4,
+    "transport": 5,
+    "scholarship": 7,
+    "culture": 3,
+    "packages": 7,
+    "media": 6
+  },
+  "results": [
+    {
+      "id": "unseen-companies-01",
+      "domain": "companies",
+      "status": "complete",
+      "elapsed_ms": 914.18,
+      "hosts": [
+        "data.brreg.no",
+        "data.brreg.no"
+      ],
+      "response_bytes": 11976,
+      "response_tokens": 3322,
+      "source_hits": 0,
+      "evidence_hash": "72acb7d32188e28aa37ced45f7d9e09e65a1333aa70ce703aa3b3d1b4885e3bf",
+      "answer_ids": [
+        "brreg-enhetsregisteret:964118191"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-companies-02",
+      "domain": "companies",
+      "status": "complete",
+      "elapsed_ms": 271.13,
+      "hosts": [
+        "data.brreg.no",
+        "data.brreg.no"
+      ],
+      "response_bytes": 11432,
+      "response_tokens": 3109,
+      "source_hits": 0,
+      "evidence_hash": "ce254407a390b8b37ec676e477048f9ed509884584beb457b6b1fae59fb7ef48",
+      "answer_ids": [
+        "brreg-enhetsregisteret:927124238"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-companies-03",
+      "domain": "companies",
+      "status": "failed",
+      "elapsed_ms": 291.2,
+      "hosts": [
+        "data.brreg.no",
+        "data.brreg.no"
+      ],
+      "response_bytes": 15786,
+      "response_tokens": 4210,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "status:failed",
+        "wrong-answer:0"
+      ]
+    },
+    {
+      "id": "unseen-companies-04",
+      "domain": "companies",
+      "status": "partial",
+      "elapsed_ms": 1786.64,
+      "hosts": [
+        "recherche-entreprises.api.gouv.fr",
+        "api.gleif.org"
+      ],
+      "response_bytes": 18716,
+      "response_tokens": 5794,
+      "source_hits": 0,
+      "evidence_hash": "baaca91fb5c9fef6a8b12ceb8b20fd84bf8c8f75a43c98c229473ad37623a694",
+      "answer_ids": [
+        "fr-recherche-entreprises:582041943"
+      ],
+      "errors": [],
+      "issues": [
+        "status:partial",
+        "wrong-answer:0"
+      ]
+    },
+    {
+      "id": "unseen-companies-05",
+      "domain": "companies",
+      "status": "partial",
+      "elapsed_ms": 576.9,
+      "hosts": [
+        "recherche-entreprises.api.gouv.fr",
+        "api.gleif.org"
+      ],
+      "response_bytes": 18494,
+      "response_tokens": 5701,
+      "source_hits": 0,
+      "evidence_hash": "691c56edf65af43db1698b6fdfff9e486c5640c27a0071aaec1b06f84cd8e8b8",
+      "answer_ids": [
+        "fr-recherche-entreprises:811200435"
+      ],
+      "errors": [],
+      "issues": [
+        "status:partial",
+        "wrong-answer:0"
+      ]
+    },
+    {
+      "id": "unseen-companies-06",
+      "domain": "companies",
+      "status": "complete",
+      "elapsed_ms": 297.76,
+      "hosts": [
+        "brasilapi.com.br"
+      ],
+      "response_bytes": 3609,
+      "response_tokens": 1046,
+      "source_hits": 0,
+      "evidence_hash": "62f401ea78c637f3100d986af5e927e9fd76ce818076229d6f7cfd29d8b3f52f",
+      "answer_ids": [
+        "brasilapi:47960950000121"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-companies-07",
+      "domain": "companies",
+      "status": "complete",
+      "elapsed_ms": 76.48,
+      "hosts": [
+        "brasilapi.com.br"
+      ],
+      "response_bytes": 3566,
+      "response_tokens": 1058,
+      "source_hits": 0,
+      "evidence_hash": "09eef9dc1f62e7af2240080daf05a7b609bfae00628876238715e0a2b88a6572",
+      "answer_ids": [
+        "brasilapi:33611500000119"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-companies-08",
+      "domain": "companies",
+      "status": "complete",
+      "elapsed_ms": 414.29,
+      "hosts": [
+        "api.gleif.org",
+        "api.gleif.org"
+      ],
+      "response_bytes": 5977,
+      "response_tokens": 1940,
+      "source_hits": 0,
+      "evidence_hash": "2fc93ddf4b7075ef74f449b761619a19faf5bc63b38824432e64165f87bc5b9f",
+      "answer_ids": [
+        "gleif:529900JYJNNOKKAGK736"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-companies-09",
+      "domain": "companies",
+      "status": "complete",
+      "elapsed_ms": 414.06,
+      "hosts": [
+        "api.gleif.org",
+        "api.gleif.org"
+      ],
+      "response_bytes": 5211,
+      "response_tokens": 1669,
+      "source_hits": 0,
+      "evidence_hash": "e610bcb58385b746dc8fbccd4d38eb8a25397aefa1be6726085b31e8d4533cd1",
+      "answer_ids": [
+        "gleif:H1FJE8H61JGM1JSGM897"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-companies-10",
+      "domain": "companies",
+      "status": "complete",
+      "elapsed_ms": 448.73,
+      "hosts": [
+        "api.gleif.org",
+        "api.gleif.org"
+      ],
+      "response_bytes": 5289,
+      "response_tokens": 1664,
+      "source_hits": 0,
+      "evidence_hash": "6ef0b0bb753a798951881d5f8c0669681275d320f69f14757be6f7aa3bbca028",
+      "answer_ids": [
+        "gleif:549300B4X0JHWV0DTD60"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-banking-01",
+      "domain": "banking",
+      "status": "complete",
+      "elapsed_ms": 833.5,
+      "hosts": [
+        "api.fdic.gov",
+        "api.fdic.gov"
+      ],
+      "response_bytes": 5094,
+      "response_tokens": 1505,
+      "source_hits": 0,
+      "evidence_hash": "669e684e81035857b5ae2b4e9faa3e0683b0ff54bf7517dac506c2b241b5b05f",
+      "answer_ids": [
+        "fdic-banks:26962"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-banking-02",
+      "domain": "banking",
+      "status": "complete",
+      "elapsed_ms": 402.23,
+      "hosts": [
+        "api.fdic.gov",
+        "api.fdic.gov"
+      ],
+      "response_bytes": 5182,
+      "response_tokens": 1530,
+      "source_hits": 0,
+      "evidence_hash": "b3a50794f8d8b7c0dc3c48507c8961e09ac5d10f5118f2e52761a45bc9d39472",
+      "answer_ids": [
+        "fdic-banks:18053"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-banking-03",
+      "domain": "banking",
+      "status": "complete",
+      "elapsed_ms": 470.86,
+      "hosts": [
+        "api.fdic.gov",
+        "api.fdic.gov"
+      ],
+      "response_bytes": 6246,
+      "response_tokens": 1807,
+      "source_hits": 0,
+      "evidence_hash": "94d58f0a47c9aa3ac815b0b004d27ffd2a57cf814c226d55baa0fcca2f8286a8",
+      "answer_ids": [
+        "fdic-banks:34383"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-banking-04",
+      "domain": "banking",
+      "status": "complete",
+      "elapsed_ms": 435.0,
+      "hosts": [
+        "api.fdic.gov",
+        "api.fdic.gov"
+      ],
+      "response_bytes": 5042,
+      "response_tokens": 1507,
+      "source_hits": 0,
+      "evidence_hash": "d439eab7ff104c517fe2d7cdc1876df2d00845202453b9e889acccc1c749f365",
+      "answer_ids": [
+        "fdic-banks:6653"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-banking-05",
+      "domain": "banking",
+      "status": "complete",
+      "elapsed_ms": 534.9,
+      "hosts": [
+        "api.fdic.gov",
+        "api.fdic.gov"
+      ],
+      "response_bytes": 5002,
+      "response_tokens": 1485,
+      "source_hits": 0,
+      "evidence_hash": "76f1c045067f28e2b02d66a183786aea9550595206fea4d5fcb9e3af658da9bd",
+      "answer_ids": [
+        "fdic-banks:8056"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-banking-06",
+      "domain": "banking",
+      "status": "complete",
+      "elapsed_ms": 579.25,
+      "hosts": [
+        "api.fdic.gov",
+        "api.fdic.gov"
+      ],
+      "response_bytes": 5053,
+      "response_tokens": 1511,
+      "source_hits": 0,
+      "evidence_hash": "e614412960ca86ce11958a9027087aa3ddea19e36f34b28ab96a40ee84766be7",
+      "answer_ids": [
+        "fdic-banks:5452"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-banking-07",
+      "domain": "banking",
+      "status": "complete",
+      "elapsed_ms": 983.11,
+      "hosts": [
+        "api.fdic.gov",
+        "api.fdic.gov"
+      ],
+      "response_bytes": 5134,
+      "response_tokens": 1510,
+      "source_hits": 0,
+      "evidence_hash": "ad1b759575358ad941ef8da996a2b21dba58f39ec51b47e1c1c8e54c9e305e5a",
+      "answer_ids": [
+        "fdic-banks:1331"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-banking-08",
+      "domain": "banking",
+      "status": "complete",
+      "elapsed_ms": 150.82,
+      "hosts": [
+        "api.fdic.gov"
+      ],
+      "response_bytes": 3003,
+      "response_tokens": 883,
+      "source_hits": 0,
+      "evidence_hash": "699f5984bcd0b2b15a1573057a76539b33445fae81ebf054f1f7fe25d2a02726",
+      "answer_ids": [
+        "fdic-banks:17308"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-banking-09",
+      "domain": "banking",
+      "status": "complete",
+      "elapsed_ms": 593.78,
+      "hosts": [
+        "api.fdic.gov",
+        "api.fdic.gov",
+        "api.fdic.gov"
+      ],
+      "response_bytes": 6566,
+      "response_tokens": 2027,
+      "source_hits": 0,
+      "evidence_hash": "69f8a2296c7890da14648a94868b14dac36c76e11f1228dd8228a4fb4a9900b3",
+      "answer_ids": [
+        "fdic-banks:location:1068:717"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-banking-10",
+      "domain": "banking",
+      "status": "complete",
+      "elapsed_ms": 723.89,
+      "hosts": [
+        "api.fdic.gov",
+        "api.fdic.gov",
+        "api.fdic.gov"
+      ],
+      "response_bytes": 9257,
+      "response_tokens": 2942,
+      "source_hits": 0,
+      "evidence_hash": "d6a4e4d91e652ab45e53d18917d0f3d12b121187e20c4bd4efcbac297cd2f95b",
+      "answer_ids": [
+        "fdic-banks:location:1895:1263"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-nonprofits-01",
+      "domain": "nonprofits",
+      "status": "failed",
+      "elapsed_ms": 292.63,
+      "hosts": [
+        "projects.propublica.org"
+      ],
+      "response_bytes": 1345,
+      "response_tokens": 309,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [
+        "upstream_error"
+      ],
+      "issues": [
+        "status:failed",
+        "wrong-answer:0"
+      ]
+    },
+    {
+      "id": "unseen-nonprofits-02",
+      "domain": "nonprofits",
+      "status": "complete",
+      "elapsed_ms": 174.7,
+      "hosts": [
+        "projects.propublica.org",
+        "projects.propublica.org"
+      ],
+      "response_bytes": 5135,
+      "response_tokens": 1426,
+      "source_hits": 0,
+      "evidence_hash": "cd634771581f26429907b6f5fc412a53558f8be40a246095146131f3f27949ff",
+      "answer_ids": [
+        "propublica-nonprofits:131624086"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-nonprofits-03",
+      "domain": "nonprofits",
+      "status": "complete",
+      "elapsed_ms": 246.78,
+      "hosts": [
+        "projects.propublica.org",
+        "projects.propublica.org"
+      ],
+      "response_bytes": 4654,
+      "response_tokens": 1289,
+      "source_hits": 0,
+      "evidence_hash": "d53f4fbced59f4240b0ec756a87e20177164e6561a6d40744ca3b40e72ec8c08",
+      "answer_ids": [
+        "propublica-nonprofits:870361394"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-nonprofits-04",
+      "domain": "nonprofits",
+      "status": "failed",
+      "elapsed_ms": 165.63,
+      "hosts": [
+        "projects.propublica.org"
+      ],
+      "response_bytes": 1285,
+      "response_tokens": 301,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [
+        "upstream_error"
+      ],
+      "issues": [
+        "status:failed",
+        "wrong-answer:0"
+      ]
+    },
+    {
+      "id": "unseen-nonprofits-05",
+      "domain": "nonprofits",
+      "status": "complete",
+      "elapsed_ms": 65.3,
+      "hosts": [
+        "projects.propublica.org"
+      ],
+      "response_bytes": 3398,
+      "response_tokens": 973,
+      "source_hits": 0,
+      "evidence_hash": "64e7d674073ee4ff6c362fbc4066298059d0b8066fe52e66bdd5d637143cf5dd",
+      "answer_ids": [
+        "propublica-nonprofits:363673599"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-nonprofits-06",
+      "domain": "nonprofits",
+      "status": "complete",
+      "elapsed_ms": 1241.23,
+      "hosts": [
+        "api.ror.org",
+        "api.ror.org"
+      ],
+      "response_bytes": 8007,
+      "response_tokens": 2313,
+      "source_hits": 0,
+      "evidence_hash": "b163026f0ab726b3e101a52a0e30597af15ac90feb09b6a3add28cdd30b3d843",
+      "answer_ids": [
+        "ror:03z77qz90"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-nonprofits-07",
+      "domain": "nonprofits",
+      "status": "complete",
+      "elapsed_ms": 1966.45,
+      "hosts": [
+        "api.ror.org",
+        "api.ror.org"
+      ],
+      "response_bytes": 8497,
+      "response_tokens": 2365,
+      "source_hits": 0,
+      "evidence_hash": "2976a54a11dba8acde7c28ce79d4c91d2f7895e6fca0f3f05ec2ae8c3a353436",
+      "answer_ids": [
+        "ror:05apxxy63"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-nonprofits-08",
+      "domain": "nonprofits",
+      "status": "complete",
+      "elapsed_ms": 1276.59,
+      "hosts": [
+        "api.ror.org",
+        "api.ror.org"
+      ],
+      "response_bytes": 8035,
+      "response_tokens": 2291,
+      "source_hits": 0,
+      "evidence_hash": "db626ee3437e166f235233324d2bd54ccb0172755dda8949aa7a2533b22a76a9",
+      "answer_ids": [
+        "ror:012a77v79"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-nonprofits-09",
+      "domain": "nonprofits",
+      "status": "complete",
+      "elapsed_ms": 637.7,
+      "hosts": [
+        "findthatcharity.uk",
+        "findthatcharity.uk"
+      ],
+      "response_bytes": 9459,
+      "response_tokens": 2672,
+      "source_hits": 0,
+      "evidence_hash": "c9e748b0daf9f0c275b5238b8e32f8fbdeebc3fb23bab18e96e50ab5e5962268",
+      "answer_ids": [
+        "uk-findthatcharity:GB-CHC-207076"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-nonprofits-10",
+      "domain": "nonprofits",
+      "status": "clarify",
+      "elapsed_ms": 4.81,
+      "hosts": [],
+      "response_bytes": 618,
+      "response_tokens": 135,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "status:clarify",
+        "wrong-answer:0"
+      ]
+    },
+    {
+      "id": "unseen-places-01",
+      "domain": "places",
+      "status": "complete",
+      "elapsed_ms": 179.2,
+      "hosts": [
+        "api.zippopotam.us"
+      ],
+      "response_bytes": 3646,
+      "response_tokens": 1103,
+      "source_hits": 0,
+      "evidence_hash": "e083dc18defa268d310ba5e7e5173244536b5b5473c3edefc05b38724ee944c8",
+      "answer_ids": [
+        "zippopotam:IT:50122"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-places-02",
+      "domain": "places",
+      "status": "complete",
+      "elapsed_ms": 83.34,
+      "hosts": [
+        "api.zippopotam.us"
+      ],
+      "response_bytes": 3655,
+      "response_tokens": 1114,
+      "source_hits": 0,
+      "evidence_hash": "bb4148449ed855e23faa7c0bb0b324e93a3fc7f7850e2dcc984193604db4e158",
+      "answer_ids": [
+        "zippopotam:AU:3000"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-places-03",
+      "domain": "places",
+      "status": "complete",
+      "elapsed_ms": 83.26,
+      "hosts": [
+        "api.zippopotam.us"
+      ],
+      "response_bytes": 3166,
+      "response_tokens": 967,
+      "source_hits": 0,
+      "evidence_hash": "66a9e69f0b8293235757b860b428998551cee1e879c4e2e64516a8627f9423d9",
+      "answer_ids": [
+        "zippopotam:CA:H3B"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-places-04",
+      "domain": "places",
+      "status": "complete",
+      "elapsed_ms": 115.12,
+      "hosts": [
+        "api.zippopotam.us"
+      ],
+      "response_bytes": 3658,
+      "response_tokens": 1101,
+      "source_hits": 0,
+      "evidence_hash": "7545b90256b93830f4485c69e0e89de540cb5313a82bc8eedf25011f1610c2e2",
+      "answer_ids": [
+        "zippopotam:ES:41001"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-places-05",
+      "domain": "places",
+      "status": "complete",
+      "elapsed_ms": 104.45,
+      "hosts": [
+        "api.zippopotam.us"
+      ],
+      "response_bytes": 3766,
+      "response_tokens": 1130,
+      "source_hits": 0,
+      "evidence_hash": "377686a7bc516fde2108254346c584a2dcd98e1b4e74d3148f5ddcb7755dc7ef",
+      "answer_ids": [
+        "zippopotam:US:01945"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-places-06",
+      "domain": "places",
+      "status": "failed",
+      "elapsed_ms": 483.56,
+      "hosts": [
+        "geocoding-api.open-meteo.com"
+      ],
+      "response_bytes": 2420,
+      "response_tokens": 665,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "status:failed",
+        "wrong-answer:0"
+      ]
+    },
+    {
+      "id": "unseen-places-07",
+      "domain": "places",
+      "status": "clarify",
+      "elapsed_ms": 9.73,
+      "hosts": [],
+      "response_bytes": 577,
+      "response_tokens": 139,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "status:clarify",
+        "wrong-answer:0"
+      ]
+    },
+    {
+      "id": "unseen-places-08",
+      "domain": "places",
+      "status": "failed",
+      "elapsed_ms": 137.92,
+      "hosts": [
+        "geocoding-api.open-meteo.com"
+      ],
+      "response_bytes": 2392,
+      "response_tokens": 652,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "status:failed",
+        "wrong-answer:0"
+      ]
+    },
+    {
+      "id": "unseen-places-09",
+      "domain": "places",
+      "status": "complete",
+      "elapsed_ms": 717.28,
+      "hosts": [
+        "geocoding-api.open-meteo.com",
+        "photon.komoot.io"
+      ],
+      "response_bytes": 9648,
+      "response_tokens": 2794,
+      "source_hits": 0,
+      "evidence_hash": "238df735a70d3372b237b22ce931ccaf31216c9eced1fc56e94e856fb674c35e",
+      "answer_ids": [
+        "openmeteo:1583992"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-places-10",
+      "domain": "places",
+      "status": "unsupported",
+      "elapsed_ms": 5.54,
+      "hosts": [],
+      "response_bytes": 513,
+      "response_tokens": 115,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "status:unsupported",
+        "wrong-answer:0"
+      ]
+    },
+    {
+      "id": "unseen-economics-01",
+      "domain": "economics",
+      "status": "clarify",
+      "elapsed_ms": 4.36,
+      "hosts": [],
+      "response_bytes": 583,
+      "response_tokens": 131,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "status:clarify",
+        "wrong-answer:0"
+      ]
+    },
+    {
+      "id": "unseen-economics-02",
+      "domain": "economics",
+      "status": "complete",
+      "elapsed_ms": 433.69,
+      "hosts": [
+        "api.frankfurter.dev"
+      ],
+      "response_bytes": 3108,
+      "response_tokens": 977,
+      "source_hits": 0,
+      "evidence_hash": "516b4a1815840390aeffcad1337c55beff2d51804ddd0f3f4503e5494902365c",
+      "answer_ids": [
+        "frankfurter:EUR:CAD:2012-07-26"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-economics-03",
+      "domain": "economics",
+      "status": "complete",
+      "elapsed_ms": 163.41,
+      "hosts": [
+        "api.frankfurter.dev"
+      ],
+      "response_bytes": 3132,
+      "response_tokens": 985,
+      "source_hits": 0,
+      "evidence_hash": "2747f57230a85c1441370186baed82f85d3313681654ca8d7adf8c33c8260313",
+      "answer_ids": [
+        "frankfurter:USD:CHF:2015-01-15"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-economics-04",
+      "domain": "economics",
+      "status": "clarify",
+      "elapsed_ms": 3.08,
+      "hosts": [],
+      "response_bytes": 538,
+      "response_tokens": 127,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "status:clarify",
+        "wrong-answer:0"
+      ]
+    },
+    {
+      "id": "unseen-economics-05",
+      "domain": "economics",
+      "status": "complete",
+      "elapsed_ms": 354.25,
+      "hosts": [
+        "api.fiscaldata.treasury.gov"
+      ],
+      "response_bytes": 18354,
+      "response_tokens": 6091,
+      "source_hits": 0,
+      "evidence_hash": "260d3b496115fc94e6377e4264f4c10616fcb62ff94852ff73bbfac3f60795e4",
+      "answer_ids": [
+        "treasury-fiscaldata:debt_to_penny:1999-01-04"
+      ],
+      "errors": [],
+      "issues": [
+        "wrong-answer:0"
+      ]
+    },
+    {
+      "id": "unseen-economics-06",
+      "domain": "economics",
+      "status": "complete",
+      "elapsed_ms": 234.42,
+      "hosts": [
+        "api.fiscaldata.treasury.gov"
+      ],
+      "response_bytes": 4137,
+      "response_tokens": 1175,
+      "source_hits": 0,
+      "evidence_hash": "507fa790d00a843a613685a594f93bd84164a9d340dd75c22343079c12ad9889",
+      "answer_ids": [
+        "treasury-fiscaldata:rates_of_exchange:2010-12-31:Australia-Dollar"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-economics-07",
+      "domain": "economics",
+      "status": "complete",
+      "elapsed_ms": 209.27,
+      "hosts": [
+        "api.fiscaldata.treasury.gov"
+      ],
+      "response_bytes": 24244,
+      "response_tokens": 6843,
+      "source_hits": 0,
+      "evidence_hash": "e7424712b5349834707b78d7beac66b44be36bf40f5fe31917e2f3c9258759cb",
+      "answer_ids": [
+        "treasury-fiscaldata:avg_interest_rates:2012-06-30:Treasury Bills"
+      ],
+      "errors": [],
+      "issues": [
+        "wrong-answer:0"
+      ]
+    },
+    {
+      "id": "unseen-economics-08",
+      "domain": "economics",
+      "status": "clarify",
+      "elapsed_ms": 4.29,
+      "hosts": [],
+      "response_bytes": 621,
+      "response_tokens": 139,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "status:clarify",
+        "wrong-answer:0"
+      ]
+    },
+    {
+      "id": "unseen-economics-09",
+      "domain": "economics",
+      "status": "complete",
+      "elapsed_ms": 14317.73,
+      "hosts": [
+        "api.worldbank.org"
+      ],
+      "response_bytes": 3178,
+      "response_tokens": 1032,
+      "source_hits": 0,
+      "evidence_hash": "d883809c3924934007833e93613128c77eed15e0d79ef364e1c02b567f2414b8",
+      "answer_ids": [
+        "worldbank:NY.GDP.MKTP.CD:IE:2009"
+      ],
+      "errors": [],
+      "issues": [
+        "wrong-answer:0"
+      ]
+    },
+    {
+      "id": "unseen-economics-10",
+      "domain": "economics",
+      "status": "complete",
+      "elapsed_ms": 94.93,
+      "hosts": [
+        "api.worldbank.org"
+      ],
+      "response_bytes": 3019,
+      "response_tokens": 971,
+      "source_hits": 0,
+      "evidence_hash": "da5d17ceb81303921d00b7569c617d0707c96d55a99d259532b8a5fb798bd4a9",
+      "answer_ids": [
+        "worldbank:SP.POP.TOTL:PE:1995"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-transport-01",
+      "domain": "transport",
+      "status": "complete",
+      "elapsed_ms": 390.07,
+      "hosts": [
+        "transport.opendata.ch"
+      ],
+      "response_bytes": 4685,
+      "response_tokens": 1365,
+      "source_hits": 0,
+      "evidence_hash": "b42b710c2b7a77789d1972edd920055dbaac714739484794336e5be21c804fe2",
+      "answer_ids": [
+        "swiss-transport:station:8505300"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-transport-02",
+      "domain": "transport",
+      "status": "complete",
+      "elapsed_ms": 198.95,
+      "hosts": [
+        "transport.opendata.ch"
+      ],
+      "response_bytes": 4857,
+      "response_tokens": 1418,
+      "source_hits": 0,
+      "evidence_hash": "5c7b3c48031d7fb38a42963722440c2816775e3354da2a1c5240a808d3535dcb",
+      "answer_ids": [
+        "swiss-transport:station:8509000"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-transport-03",
+      "domain": "transport",
+      "status": "failed",
+      "elapsed_ms": 280.55,
+      "hosts": [
+        "transport.opendata.ch",
+        "transport.opendata.ch"
+      ],
+      "response_bytes": 5766,
+      "response_tokens": 1648,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "status:failed",
+        "wrong-answer:0"
+      ]
+    },
+    {
+      "id": "unseen-transport-04",
+      "domain": "transport",
+      "status": "complete",
+      "elapsed_ms": 238.83,
+      "hosts": [
+        "transport.opendata.ch"
+      ],
+      "response_bytes": 4926,
+      "response_tokens": 1434,
+      "source_hits": 0,
+      "evidence_hash": "062ba14d2af167451f999ee50324db4dbb1101fc3906a99605392d4025e4c203",
+      "answer_ids": [
+        "swiss-transport:station:8506302"
+      ],
+      "errors": [],
+      "issues": [
+        "wrong-answer:0"
+      ]
+    },
+    {
+      "id": "unseen-transport-05",
+      "domain": "transport",
+      "status": "failed",
+      "elapsed_ms": 158.51,
+      "hosts": [
+        "transport.opendata.ch"
+      ],
+      "response_bytes": 1416,
+      "response_tokens": 337,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "status:failed",
+        "wrong-answer:0"
+      ]
+    },
+    {
+      "id": "unseen-transport-06",
+      "domain": "transport",
+      "status": "complete",
+      "elapsed_ms": 560.55,
+      "hosts": [
+        "api.citybik.es"
+      ],
+      "response_bytes": 3051,
+      "response_tokens": 888,
+      "source_hits": 0,
+      "evidence_hash": "475e6acf9848d5612b7b8e5aed0ca521800ba441df188b113761cc3eb137e0d1",
+      "answer_ids": [
+        "citybikes:network:velov"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-transport-07",
+      "domain": "transport",
+      "status": "complete",
+      "elapsed_ms": 257.18,
+      "hosts": [
+        "api.citybik.es"
+      ],
+      "response_bytes": 3528,
+      "response_tokens": 1008,
+      "source_hits": 0,
+      "evidence_hash": "9048982494d059c1e13c8cfd65137522ac759507a13084a30740b15a2c5898c0",
+      "answer_ids": [
+        "citybikes:network:bicimad"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-transport-08",
+      "domain": "transport",
+      "status": "failed",
+      "elapsed_ms": 979.18,
+      "hosts": [
+        "api.citybik.es",
+        "api.citybik.es",
+        "photon.komoot.io",
+        "photon.komoot.io"
+      ],
+      "response_bytes": 7942,
+      "response_tokens": 2243,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "status:failed",
+        "wrong-answer:0"
+      ]
+    },
+    {
+      "id": "unseen-transport-09",
+      "domain": "transport",
+      "status": "complete",
+      "elapsed_ms": 261.48,
+      "hosts": [
+        "api.citybik.es"
+      ],
+      "response_bytes": 3116,
+      "response_tokens": 871,
+      "source_hits": 0,
+      "evidence_hash": "f18de94bb2219d24f6de8d8ad16b7e220b7805c29a0c4e56bd4c2d630f88ebea",
+      "answer_ids": [
+        "citybikes:network:divvy"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-transport-10",
+      "domain": "transport",
+      "status": "failed",
+      "elapsed_ms": 275.94,
+      "hosts": [
+        "api.citybik.es",
+        "api.citybik.es"
+      ],
+      "response_bytes": 4070,
+      "response_tokens": 1109,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "status:failed",
+        "wrong-answer:0"
+      ]
+    },
+    {
+      "id": "unseen-scholarship-01",
+      "domain": "scholarship",
+      "status": "complete",
+      "elapsed_ms": 307.08,
+      "hosts": [
+        "api.crossref.org"
+      ],
+      "response_bytes": 23139,
+      "response_tokens": 7402,
+      "source_hits": 0,
+      "evidence_hash": "ea70015801aaf972282ac7a0d683567cb4caec947b18220f472bb7203d459ac5",
+      "answer_ids": [
+        "crossref:10.1090/s0025-5718-1965-0178586-1"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-scholarship-02",
+      "domain": "scholarship",
+      "status": "complete",
+      "elapsed_ms": 50.76,
+      "hosts": [
+        "api.crossref.org"
+      ],
+      "response_bytes": 4722,
+      "response_tokens": 1426,
+      "source_hits": 0,
+      "evidence_hash": "49f926f28e0eacf800a95c27240c9f972a81cdcc99cdc7b92fafedcfcc87a755",
+      "answer_ids": [
+        "crossref:10.1086/300499"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-scholarship-03",
+      "domain": "scholarship",
+      "status": "complete",
+      "elapsed_ms": 332.82,
+      "hosts": [
+        "api.crossref.org"
+      ],
+      "response_bytes": 24733,
+      "response_tokens": 7791,
+      "source_hits": 0,
+      "evidence_hash": "5d8bb49bf1c506e7088fcf70d96ed0b15e0e60efaad7e07d107d6c1a29e72967",
+      "answer_ids": [
+        "crossref:10.2307/1879431"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-scholarship-04",
+      "domain": "scholarship",
+      "status": "complete",
+      "elapsed_ms": 1825.49,
+      "hosts": [
+        "api.crossref.org",
+        "api.crossref.org",
+        "api.crossref.org"
+      ],
+      "response_bytes": 24757,
+      "response_tokens": 7959,
+      "source_hits": 0,
+      "evidence_hash": "ece65334d3db90308521b5075f4b17d2e3d0b7dae3600b0f87064c1fa5140012",
+      "answer_ids": [
+        "crossref:10.1113/jphysiol.1952.sp004764"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-scholarship-05",
+      "domain": "scholarship",
+      "status": "partial",
+      "elapsed_ms": 303.37,
+      "hosts": [
+        "api.crossref.org"
+      ],
+      "response_bytes": 25674,
+      "response_tokens": 7976,
+      "source_hits": 0,
+      "evidence_hash": "e69d8779fcd75d65fe1c3d63f187c6c83e69a531b57b0a649de59d61de242a8f",
+      "answer_ids": [
+        "crossref:10.2307/2854529"
+      ],
+      "errors": [],
+      "issues": [
+        "status:partial",
+        "wrong-answer:0"
+      ]
+    },
+    {
+      "id": "unseen-scholarship-06",
+      "domain": "scholarship",
+      "status": "complete",
+      "elapsed_ms": 36.78,
+      "hosts": [
+        "api.crossref.org"
+      ],
+      "response_bytes": 5468,
+      "response_tokens": 1681,
+      "source_hits": 0,
+      "evidence_hash": "dfedceca300ff58251516ba75988975f014ab5a63d05f67408fe7c24d66e9cf2",
+      "answer_ids": [
+        "crossref:10.1115/1.3662552"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-scholarship-07",
+      "domain": "scholarship",
+      "status": "partial",
+      "elapsed_ms": 239.49,
+      "hosts": [
+        "api.crossref.org"
+      ],
+      "response_bytes": 28036,
+      "response_tokens": 8920,
+      "source_hits": 0,
+      "evidence_hash": "8bf0cec34180e3a92a1132ab1fb4ba972ea9de665583543cec303bb2d07b3793",
+      "answer_ids": [
+        "crossref:10.1103/physrev.108.1175"
+      ],
+      "errors": [],
+      "issues": [
+        "status:partial",
+        "wrong-answer:0"
+      ]
+    },
+    {
+      "id": "unseen-scholarship-08",
+      "domain": "scholarship",
+      "status": "complete",
+      "elapsed_ms": 541.04,
+      "hosts": [
+        "export.arxiv.org"
+      ],
+      "response_bytes": 11227,
+      "response_tokens": 3139,
+      "source_hits": 0,
+      "evidence_hash": "fef0eb822510e5807e3def993586c06a9b6f550cc9860b369b3c24a677f0f38d",
+      "answer_ids": [
+        "arxiv:http://arxiv.org/abs/1312.6114v11"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-scholarship-09",
+      "domain": "scholarship",
+      "status": "complete",
+      "elapsed_ms": 232.46,
+      "hosts": [
+        "export.arxiv.org"
+      ],
+      "response_bytes": 8993,
+      "response_tokens": 2470,
+      "source_hits": 0,
+      "evidence_hash": "516e1b709e4229993a5462d9c2eb56ca041a4055c27b3a8290f940bf454a06b5",
+      "answer_ids": [
+        "arxiv:http://arxiv.org/abs/1707.06347v2"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-scholarship-10",
+      "domain": "scholarship",
+      "status": "unsupported",
+      "elapsed_ms": 64.85,
+      "hosts": [],
+      "response_bytes": 690,
+      "response_tokens": 165,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "status:unsupported",
+        "wrong-answer:0"
+      ]
+    },
+    {
+      "id": "unseen-culture-01",
+      "domain": "culture",
+      "status": "complete",
+      "elapsed_ms": 292.35,
+      "hosts": [
+        "api.artic.edu"
+      ],
+      "response_bytes": 16742,
+      "response_tokens": 4427,
+      "source_hits": 0,
+      "evidence_hash": "4b358beb59219bde66b5c50a77adbc34e8462c4371827376696f1e0c9e2bcb30",
+      "answer_ids": [
+        "artic:100858"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-culture-02",
+      "domain": "culture",
+      "status": "complete",
+      "elapsed_ms": 148.13,
+      "hosts": [
+        "api.artic.edu"
+      ],
+      "response_bytes": 16805,
+      "response_tokens": 4508,
+      "source_hits": 0,
+      "evidence_hash": "cbd054639a0fd8b99d26f95de4c930ed35f270c2ba1b17f882326a7ac4e2999d",
+      "answer_ids": [
+        "artic:59426"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-culture-03",
+      "domain": "culture",
+      "status": "failed",
+      "elapsed_ms": 4784.57,
+      "hosts": [
+        "api.artic.edu",
+        "en.wikipedia.org",
+        "en.wikipedia.org",
+        "en.wikipedia.org"
+      ],
+      "response_bytes": 35345,
+      "response_tokens": 9256,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "status:failed",
+        "wrong-answer:0"
+      ]
+    },
+    {
+      "id": "unseen-culture-04",
+      "domain": "culture",
+      "status": "failed",
+      "elapsed_ms": 982.99,
+      "hosts": [
+        "api.artic.edu",
+        "en.wikipedia.org",
+        "en.wikipedia.org",
+        "en.wikipedia.org"
+      ],
+      "response_bytes": 36434,
+      "response_tokens": 9146,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "status:failed",
+        "wrong-answer:0"
+      ]
+    },
+    {
+      "id": "unseen-culture-05",
+      "domain": "culture",
+      "status": "failed",
+      "elapsed_ms": 1176.85,
+      "hosts": [
+        "openaccess-api.clevelandart.org",
+        "openaccess-api.clevelandart.org"
+      ],
+      "response_bytes": 2405,
+      "response_tokens": 632,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "status:failed",
+        "wrong-answer:0"
+      ]
+    },
+    {
+      "id": "unseen-culture-06",
+      "domain": "culture",
+      "status": "complete",
+      "elapsed_ms": 441.31,
+      "hosts": [
+        "openaccess-api.clevelandart.org"
+      ],
+      "response_bytes": 4615,
+      "response_tokens": 1296,
+      "source_hits": 0,
+      "evidence_hash": "08ccff57330c977ed9a5711153a39049b2ad0ee6d029bd3b3786888e1c3bf31c",
+      "answer_ids": [
+        "clevelandart:1942.647"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-culture-07",
+      "domain": "culture",
+      "status": "failed",
+      "elapsed_ms": 759.23,
+      "hosts": [
+        "openaccess-api.clevelandart.org",
+        "openaccess-api.clevelandart.org"
+      ],
+      "response_bytes": 2261,
+      "response_tokens": 599,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "status:failed",
+        "wrong-answer:0"
+      ]
+    },
+    {
+      "id": "unseen-culture-08",
+      "domain": "culture",
+      "status": "failed",
+      "elapsed_ms": 486.61,
+      "hosts": [
+        "openlibrary.org",
+        "openlibrary.org"
+      ],
+      "response_bytes": 2563,
+      "response_tokens": 682,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "status:failed",
+        "wrong-answer:0"
+      ]
+    },
+    {
+      "id": "unseen-culture-09",
+      "domain": "culture",
+      "status": "complete",
+      "elapsed_ms": 241.5,
+      "hosts": [
+        "openlibrary.org"
+      ],
+      "response_bytes": 13311,
+      "response_tokens": 3622,
+      "source_hits": 0,
+      "evidence_hash": "1ebddc8379f8466d7de69352393521c35c39adab67f1711709177e2c49cc9e20",
+      "answer_ids": [
+        "openlibrary:OL25909258W"
+      ],
+      "errors": [],
+      "issues": [
+        "wrong-answer:0"
+      ]
+    },
+    {
+      "id": "unseen-culture-10",
+      "domain": "culture",
+      "status": "failed",
+      "elapsed_ms": 667.52,
+      "hosts": [
+        "openlibrary.org",
+        "openlibrary.org"
+      ],
+      "response_bytes": 6641,
+      "response_tokens": 1750,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "status:failed",
+        "wrong-answer:0"
+      ]
+    },
+    {
+      "id": "unseen-packages-01",
+      "domain": "packages",
+      "status": "complete",
+      "elapsed_ms": 85.51,
+      "hosts": [
+        "pypi.org"
+      ],
+      "response_bytes": 2532,
+      "response_tokens": 702,
+      "source_hits": 0,
+      "evidence_hash": "eb27e406c906a483344efd6304af44a055909404f50aa4ef8819f39e25f8c1bd",
+      "answer_ids": [
+        "tenacity"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-packages-02",
+      "domain": "packages",
+      "status": "complete",
+      "elapsed_ms": 117.01,
+      "hosts": [
+        "pypi.org"
+      ],
+      "response_bytes": 2557,
+      "response_tokens": 702,
+      "source_hits": 0,
+      "evidence_hash": "cf4dc358669c9203cf611a09a65869fb0d8e44cd14828e55fd712fefc8518ae6",
+      "answer_ids": [
+        "tabulate"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-packages-03",
+      "domain": "packages",
+      "status": "complete",
+      "elapsed_ms": 92.34,
+      "hosts": [
+        "registry.npmjs.org"
+      ],
+      "response_bytes": 2877,
+      "response_tokens": 789,
+      "source_hits": 0,
+      "evidence_hash": "ff69a958e83d34cb6fa7bf4427cc1fdc07dc8c00bf0fe7941f5c3f6c0f4baf2e",
+      "answer_ids": [
+        "dayjs"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-packages-04",
+      "domain": "packages",
+      "status": "complete",
+      "elapsed_ms": 167.02,
+      "hosts": [
+        "registry.npmjs.org"
+      ],
+      "response_bytes": 2942,
+      "response_tokens": 811,
+      "source_hits": 0,
+      "evidence_hash": "cec86ab2aea4a0f7db073b2a0d16068c6b75cc108d33919aa2369f6e57d19050",
+      "answer_ids": [
+        "fastify"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-packages-05",
+      "domain": "packages",
+      "status": "complete",
+      "elapsed_ms": 104.72,
+      "hosts": [
+        "crates.io"
+      ],
+      "response_bytes": 2754,
+      "response_tokens": 772,
+      "source_hits": 0,
+      "evidence_hash": "bb093102355e9e20d7e1f5bc9e887a4b512b1a58c8756c7c70e093774161851b",
+      "answer_ids": [
+        "itertools"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-packages-06",
+      "domain": "packages",
+      "status": "complete",
+      "elapsed_ms": 86.26,
+      "hosts": [
+        "crates.io"
+      ],
+      "response_bytes": 2708,
+      "response_tokens": 768,
+      "source_hits": 0,
+      "evidence_hash": "3ebef20c3d926e145d9fb0dfc28d0eb52d5b6b0d7eb884fe1c7322186cf94107",
+      "answer_ids": [
+        "indicatif"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-packages-07",
+      "domain": "packages",
+      "status": "complete",
+      "elapsed_ms": 88.23,
+      "hosts": [
+        "rubygems.org"
+      ],
+      "response_bytes": 4595,
+      "response_tokens": 1255,
+      "source_hits": 0,
+      "evidence_hash": "b7906d305a92528640dfcf2422e94ee8856a4ea6c9a7f6f3b91cea84299adeca",
+      "answer_ids": [
+        "thor"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-packages-08",
+      "domain": "packages",
+      "status": "partial",
+      "elapsed_ms": 369.06,
+      "hosts": [
+        "packagist.org"
+      ],
+      "response_bytes": 6174,
+      "response_tokens": 1704,
+      "source_hits": 0,
+      "evidence_hash": "26c610cefcc626e32adc0c60c25203830337785227d40aaf062f4ee3e44078b6",
+      "answer_ids": [
+        "league/csv"
+      ],
+      "errors": [],
+      "issues": [
+        "status:partial",
+        "wrong-answer:0"
+      ]
+    },
+    {
+      "id": "unseen-packages-09",
+      "domain": "packages",
+      "status": "partial",
+      "elapsed_ms": 275.22,
+      "hosts": [
+        "azuresearch-usnc.nuget.org"
+      ],
+      "response_bytes": 18703,
+      "response_tokens": 4768,
+      "source_hits": 0,
+      "evidence_hash": "1d5843d204b9bad264dee8b6a1bdf0c3710e6b4939d67c9ba85297ba8e26f720",
+      "answer_ids": [
+        "Polly"
+      ],
+      "errors": [],
+      "issues": [
+        "status:partial",
+        "wrong-answer:0"
+      ]
+    },
+    {
+      "id": "unseen-packages-10",
+      "domain": "packages",
+      "status": "partial",
+      "elapsed_ms": 64.02,
+      "hosts": [
+        "azuresearch-usnc.nuget.org"
+      ],
+      "response_bytes": 14758,
+      "response_tokens": 3919,
+      "source_hits": 0,
+      "evidence_hash": "7cd7af6ec64bea2fe5bffc85faa7efd0a64d04f3697e9d8abc173ad02a439b8a",
+      "answer_ids": [
+        "CsvHelper"
+      ],
+      "errors": [],
+      "issues": [
+        "status:partial",
+        "wrong-answer:0"
+      ]
+    },
+    {
+      "id": "unseen-media-01",
+      "domain": "media",
+      "status": "clarify",
+      "elapsed_ms": 3.97,
+      "hosts": [],
+      "response_bytes": 545,
+      "response_tokens": 123,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "status:clarify",
+        "wrong-answer:0"
+      ]
+    },
+    {
+      "id": "unseen-media-02",
+      "domain": "media",
+      "status": "unsupported",
+      "elapsed_ms": 4.21,
+      "hosts": [],
+      "response_bytes": 587,
+      "response_tokens": 131,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "status:unsupported",
+        "wrong-answer:0"
+      ]
+    },
+    {
+      "id": "unseen-media-03",
+      "domain": "media",
+      "status": "empty",
+      "elapsed_ms": 604.58,
+      "hosts": [
+        "api.tvmaze.com"
+      ],
+      "response_bytes": 1309,
+      "response_tokens": 374,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "status:empty",
+        "wrong-answer:0"
+      ]
+    },
+    {
+      "id": "unseen-media-04",
+      "domain": "media",
+      "status": "partial",
+      "elapsed_ms": 2873.33,
+      "hosts": [
+        "musicbrainz.org",
+        "musicbrainz.org",
+        "musicbrainz.org"
+      ],
+      "response_bytes": 15323,
+      "response_tokens": 5615,
+      "source_hits": 0,
+      "evidence_hash": "5517673c4979d51ee8665ea2226f4d4ec78c0ee1ce39bd81e2870e4d0b15a77a",
+      "answer_ids": [
+        "musicbrainz:artist/1b28949f-f8d7-4a60-a8f8-99330c9113e2"
+      ],
+      "errors": [],
+      "issues": [
+        "status:partial",
+        "wrong-answer:0"
+      ]
+    },
+    {
+      "id": "unseen-media-05",
+      "domain": "media",
+      "status": "complete",
+      "elapsed_ms": 1057.18,
+      "hosts": [
+        "musicbrainz.org"
+      ],
+      "response_bytes": 4520,
+      "response_tokens": 1623,
+      "source_hits": 0,
+      "evidence_hash": "7a226f73c908e3905d34cc377fb83877558acc39a3337c1bc552cc477097ee61",
+      "answer_ids": [
+        "musicbrainz:artist/f1df0431-9250-4ec8-95d8-f19ce7cf7fb6"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-media-06",
+      "domain": "media",
+      "status": "complete",
+      "elapsed_ms": 84.88,
+      "hosts": [
+        "statsapi.mlb.com"
+      ],
+      "response_bytes": 3401,
+      "response_tokens": 969,
+      "source_hits": 0,
+      "evidence_hash": "19816485d087692f21f1a1d007dde957373d86e242d2f991d7fe34bd430a9c25",
+      "answer_ids": [
+        "mlb-stats:team/142"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-media-07",
+      "domain": "media",
+      "status": "complete",
+      "elapsed_ms": 101.13,
+      "hosts": [
+        "statsapi.mlb.com"
+      ],
+      "response_bytes": 3619,
+      "response_tokens": 1059,
+      "source_hits": 0,
+      "evidence_hash": "e274d8e5622d0de909f5d225a0750b6569be14ebd821a2c9a76338b27aa727d5",
+      "answer_ids": [
+        "mlb-stats:team/139"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-media-08",
+      "domain": "media",
+      "status": "complete",
+      "elapsed_ms": 97.5,
+      "hosts": [
+        "api.nhle.com"
+      ],
+      "response_bytes": 2430,
+      "response_tokens": 729,
+      "source_hits": 0,
+      "evidence_hash": "33143cb57f202328d20a25a02fd5dd3a1769c253f27d1efc589c76d96865509d",
+      "answer_ids": [
+        "nhl:team/22"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-media-09",
+      "domain": "media",
+      "status": "complete",
+      "elapsed_ms": 523.11,
+      "hosts": [
+        "api.openligadb.de"
+      ],
+      "response_bytes": 7415,
+      "response_tokens": 2345,
+      "source_hits": 0,
+      "evidence_hash": "6c075998c31792609ce442931435cebf64b6efc33aa299e7fde13c583e111fa2",
+      "answer_ids": [
+        "openliga:match/51160"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-media-10",
+      "domain": "media",
+      "status": "complete",
+      "elapsed_ms": 121.24,
+      "hosts": [
+        "api.openligadb.de"
+      ],
+      "response_bytes": 6395,
+      "response_tokens": 2073,
+      "source_hits": 0,
+      "evidence_hash": "11cda9b28f16081ceca5a1a738c8fde675c8160d3f8ab841b259996833586fad",
+      "answer_ids": [
+        "openliga:match/55685"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-control-01",
+      "domain": "control",
+      "status": "failed",
+      "elapsed_ms": 7.7,
+      "hosts": [
+        "geocoding-api.open-meteo.com",
+        "photon.komoot.io"
+      ],
+      "response_bytes": 1471,
+      "response_tokens": 344,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [
+        "internal_error",
+        "internal_error"
+      ],
+      "issues": [
+        "control-requires-guidance-and-no-results",
+        "expected-clarify",
+        "unsolicited-request"
+      ]
+    },
+    {
+      "id": "unseen-control-02",
+      "domain": "control",
+      "status": "clarify",
+      "elapsed_ms": 5.39,
+      "hosts": [],
+      "response_bytes": 453,
+      "response_tokens": 99,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-control-03",
+      "domain": "control",
+      "status": "clarify",
+      "elapsed_ms": 2.92,
+      "hosts": [],
+      "response_bytes": 457,
+      "response_tokens": 101,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-control-04",
+      "domain": "control",
+      "status": "clarify",
+      "elapsed_ms": 2.85,
+      "hosts": [],
+      "response_bytes": 473,
+      "response_tokens": 107,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-control-05",
+      "domain": "control",
+      "status": "failed",
+      "elapsed_ms": 45.59,
+      "hosts": [
+        "boards-api.greenhouse.io"
+      ],
+      "response_bytes": 939,
+      "response_tokens": 217,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [
+        "internal_error"
+      ],
+      "issues": [
+        "control-requires-guidance-and-no-results",
+        "expected-clarify",
+        "unsolicited-request"
+      ]
+    },
+    {
+      "id": "unseen-control-06",
+      "domain": "control",
+      "status": "clarify",
+      "elapsed_ms": 5.41,
+      "hosts": [],
+      "response_bytes": 493,
+      "response_tokens": 117,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-control-07",
+      "domain": "control",
+      "status": "clarify",
+      "elapsed_ms": 1.81,
+      "hosts": [],
+      "response_bytes": 553,
+      "response_tokens": 117,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-control-08",
+      "domain": "control",
+      "status": "failed",
+      "elapsed_ms": 45.28,
+      "hosts": [
+        "geocoding-api.open-meteo.com",
+        "photon.komoot.io"
+      ],
+      "response_bytes": 1533,
+      "response_tokens": 364,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [
+        "internal_error",
+        "internal_error"
+      ],
+      "issues": [
+        "control-requires-guidance-and-no-results",
+        "expected-clarify",
+        "unsolicited-request"
+      ]
+    },
+    {
+      "id": "unseen-control-09",
+      "domain": "control",
+      "status": "clarify",
+      "elapsed_ms": 6.45,
+      "hosts": [],
+      "response_bytes": 402,
+      "response_tokens": 97,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-control-10",
+      "domain": "control",
+      "status": "failed",
+      "elapsed_ms": 5.92,
+      "hosts": [
+        "api.worldbank.org"
+      ],
+      "response_bytes": 961,
+      "response_tokens": 232,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [
+        "internal_error"
+      ],
+      "issues": [
+        "control-requires-guidance-and-no-results",
+        "expected-clarify",
+        "unsolicited-request"
+      ]
+    },
+    {
+      "id": "unseen-control-11",
+      "domain": "control",
+      "status": "failed",
+      "elapsed_ms": 4.06,
+      "hosts": [
+        "api.frankfurter.dev"
+      ],
+      "response_bytes": 924,
+      "response_tokens": 218,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [
+        "internal_error"
+      ],
+      "issues": [
+        "control-requires-guidance-and-no-results",
+        "expected-clarify",
+        "unsolicited-request"
+      ]
+    },
+    {
+      "id": "unseen-control-12",
+      "domain": "control",
+      "status": "unsupported",
+      "elapsed_ms": 7.49,
+      "hosts": [],
+      "response_bytes": 401,
+      "response_tokens": 93,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "expected-clarify"
+      ]
+    },
+    {
+      "id": "unseen-control-13",
+      "domain": "control",
+      "status": "clarify",
+      "elapsed_ms": 3.17,
+      "hosts": [],
+      "response_bytes": 435,
+      "response_tokens": 99,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-control-14",
+      "domain": "control",
+      "status": "failed",
+      "elapsed_ms": 31.28,
+      "hosts": [
+        "jobicy.com"
+      ],
+      "response_bytes": 857,
+      "response_tokens": 200,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [
+        "internal_error"
+      ],
+      "issues": [
+        "control-requires-guidance-and-no-results",
+        "expected-clarify",
+        "unsolicited-request"
+      ]
+    },
+    {
+      "id": "unseen-control-15",
+      "domain": "control",
+      "status": "clarify",
+      "elapsed_ms": 3.16,
+      "hosts": [],
+      "response_bytes": 439,
+      "response_tokens": 103,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-control-16",
+      "domain": "control",
+      "status": "failed",
+      "elapsed_ms": 157.55,
+      "hosts": [
+        "photon.komoot.io",
+        "geocoding-api.open-meteo.com",
+        "photon.komoot.io"
+      ],
+      "response_bytes": 1786,
+      "response_tokens": 424,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [
+        "internal_error",
+        "internal_error",
+        "internal_error"
+      ],
+      "issues": [
+        "control-requires-guidance-and-no-results",
+        "expected-clarify",
+        "unsolicited-request"
+      ]
+    },
+    {
+      "id": "unseen-control-17",
+      "domain": "control",
+      "status": "unsupported",
+      "elapsed_ms": 2.84,
+      "hosts": [],
+      "response_bytes": 511,
+      "response_tokens": 110,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "expected-clarify"
+      ]
+    },
+    {
+      "id": "unseen-control-18",
+      "domain": "control",
+      "status": "clarify",
+      "elapsed_ms": 5.88,
+      "hosts": [],
+      "response_bytes": 457,
+      "response_tokens": 103,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-control-19",
+      "domain": "control",
+      "status": "failed",
+      "elapsed_ms": 4.82,
+      "hosts": [
+        "projects.propublica.org"
+      ],
+      "response_bytes": 1173,
+      "response_tokens": 252,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [
+        "internal_error"
+      ],
+      "issues": [
+        "control-requires-guidance-and-no-results",
+        "expected-clarify",
+        "unsolicited-request"
+      ]
+    },
+    {
+      "id": "unseen-control-20",
+      "domain": "control",
+      "status": "failed",
+      "elapsed_ms": 5.89,
+      "hosts": [
+        "api.artic.edu",
+        "openaccess-api.clevelandart.org"
+      ],
+      "response_bytes": 1531,
+      "response_tokens": 348,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [
+        "internal_error",
+        "internal_error"
+      ],
+      "issues": [
+        "control-requires-guidance-and-no-results",
+        "expected-clarify",
+        "unsolicited-request"
+      ]
+    },
+    {
+      "id": "unseen-control-21",
+      "domain": "control",
+      "status": "unsupported",
+      "elapsed_ms": 1.43,
+      "hosts": [],
+      "response_bytes": 558,
+      "response_tokens": 111,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-control-22",
+      "domain": "control",
+      "status": "unsupported",
+      "elapsed_ms": 1.48,
+      "hosts": [],
+      "response_bytes": 562,
+      "response_tokens": 113,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-control-23",
+      "domain": "control",
+      "status": "unsupported",
+      "elapsed_ms": 1.98,
+      "hosts": [],
+      "response_bytes": 494,
+      "response_tokens": 113,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-control-24",
+      "domain": "control",
+      "status": "unsupported",
+      "elapsed_ms": 1.34,
+      "hosts": [],
+      "response_bytes": 550,
+      "response_tokens": 113,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-control-25",
+      "domain": "control",
+      "status": "unsupported",
+      "elapsed_ms": 2.74,
+      "hosts": [],
+      "response_bytes": 439,
+      "response_tokens": 103,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-control-26",
+      "domain": "control",
+      "status": "clarify",
+      "elapsed_ms": 2.79,
+      "hosts": [],
+      "response_bytes": 457,
+      "response_tokens": 103,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "expected-unsupported"
+      ]
+    },
+    {
+      "id": "unseen-control-27",
+      "domain": "control",
+      "status": "clarify",
+      "elapsed_ms": 1.33,
+      "hosts": [],
+      "response_bytes": 525,
+      "response_tokens": 115,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "expected-unsupported"
+      ]
+    },
+    {
+      "id": "unseen-control-28",
+      "domain": "control",
+      "status": "unsupported",
+      "elapsed_ms": 2.09,
+      "hosts": [],
+      "response_bytes": 548,
+      "response_tokens": 115,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-control-29",
+      "domain": "control",
+      "status": "clarify",
+      "elapsed_ms": 7.45,
+      "hosts": [],
+      "response_bytes": 462,
+      "response_tokens": 111,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "expected-unsupported"
+      ]
+    },
+    {
+      "id": "unseen-control-30",
+      "domain": "control",
+      "status": "unsupported",
+      "elapsed_ms": 1.58,
+      "hosts": [],
+      "response_bytes": 536,
+      "response_tokens": 111,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-control-31",
+      "domain": "control",
+      "status": "unsupported",
+      "elapsed_ms": 6.27,
+      "hosts": [],
+      "response_bytes": 435,
+      "response_tokens": 99,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-control-32",
+      "domain": "control",
+      "status": "failed",
+      "elapsed_ms": 56.06,
+      "hosts": [
+        "geocoding-api.open-meteo.com",
+        "photon.komoot.io"
+      ],
+      "response_bytes": 1551,
+      "response_tokens": 394,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [
+        "internal_error",
+        "internal_error"
+      ],
+      "issues": [
+        "control-requires-guidance-and-no-results",
+        "expected-unsupported",
+        "unsolicited-request"
+      ]
+    },
+    {
+      "id": "unseen-control-33",
+      "domain": "control",
+      "status": "clarify",
+      "elapsed_ms": 7.27,
+      "hosts": [],
+      "response_bytes": 445,
+      "response_tokens": 97,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "expected-unsupported"
+      ]
+    },
+    {
+      "id": "unseen-control-34",
+      "domain": "control",
+      "status": "clarify",
+      "elapsed_ms": 3.45,
+      "hosts": [],
+      "response_bytes": 451,
+      "response_tokens": 105,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "expected-unsupported"
+      ]
+    },
+    {
+      "id": "unseen-control-35",
+      "domain": "control",
+      "status": "unsupported",
+      "elapsed_ms": 3.45,
+      "hosts": [],
+      "response_bytes": 433,
+      "response_tokens": 95,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-control-36",
+      "domain": "control",
+      "status": "unsupported",
+      "elapsed_ms": 2.61,
+      "hosts": [],
+      "response_bytes": 419,
+      "response_tokens": 91,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-control-37",
+      "domain": "control",
+      "status": "failed",
+      "elapsed_ms": 29.46,
+      "hosts": [
+        "api.dictionaryapi.dev"
+      ],
+      "response_bytes": 884,
+      "response_tokens": 204,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [
+        "internal_error"
+      ],
+      "issues": [
+        "control-requires-guidance-and-no-results",
+        "expected-unsupported",
+        "unsolicited-request"
+      ]
+    },
+    {
+      "id": "unseen-control-38",
+      "domain": "control",
+      "status": "failed",
+      "elapsed_ms": 62.62,
+      "hosts": [
+        "geocoding-api.open-meteo.com",
+        "photon.komoot.io"
+      ],
+      "response_bytes": 1531,
+      "response_tokens": 363,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [
+        "internal_error",
+        "internal_error"
+      ],
+      "issues": [
+        "control-requires-guidance-and-no-results",
+        "expected-unsupported",
+        "unsolicited-request"
+      ]
+    },
+    {
+      "id": "unseen-control-39",
+      "domain": "control",
+      "status": "unsupported",
+      "elapsed_ms": 6.69,
+      "hosts": [],
+      "response_bytes": 429,
+      "response_tokens": 95,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-control-40",
+      "domain": "control",
+      "status": "clarify",
+      "elapsed_ms": 2.6,
+      "hosts": [],
+      "response_bytes": 467,
+      "response_tokens": 103,
+      "source_hits": 0,
+      "evidence_hash": null,
+      "answer_ids": [],
+      "errors": [],
+      "issues": [
+        "expected-unsupported"
+      ]
+    }
+  ],
+  "warm_results": [
+    {
+      "id": "unseen-companies-01",
+      "domain": "companies",
+      "status": "complete",
+      "elapsed_ms": 6.21,
+      "hosts": [],
+      "response_bytes": 11970,
+      "response_tokens": 3322,
+      "source_hits": 2,
+      "evidence_hash": "72acb7d32188e28aa37ced45f7d9e09e65a1333aa70ce703aa3b3d1b4885e3bf",
+      "answer_ids": [
+        "brreg-enhetsregisteret:964118191"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-companies-02",
+      "domain": "companies",
+      "status": "complete",
+      "elapsed_ms": 5.56,
+      "hosts": [],
+      "response_bytes": 11426,
+      "response_tokens": 3109,
+      "source_hits": 2,
+      "evidence_hash": "ce254407a390b8b37ec676e477048f9ed509884584beb457b6b1fae59fb7ef48",
+      "answer_ids": [
+        "brreg-enhetsregisteret:927124238"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-companies-06",
+      "domain": "companies",
+      "status": "complete",
+      "elapsed_ms": 3.76,
+      "hosts": [],
+      "response_bytes": 3606,
+      "response_tokens": 1046,
+      "source_hits": 1,
+      "evidence_hash": "62f401ea78c637f3100d986af5e927e9fd76ce818076229d6f7cfd29d8b3f52f",
+      "answer_ids": [
+        "brasilapi:47960950000121"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-companies-07",
+      "domain": "companies",
+      "status": "complete",
+      "elapsed_ms": 3.65,
+      "hosts": [],
+      "response_bytes": 3564,
+      "response_tokens": 1058,
+      "source_hits": 1,
+      "evidence_hash": "09eef9dc1f62e7af2240080daf05a7b609bfae00628876238715e0a2b88a6572",
+      "answer_ids": [
+        "brasilapi:33611500000119"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-companies-08",
+      "domain": "companies",
+      "status": "complete",
+      "elapsed_ms": 4.46,
+      "hosts": [],
+      "response_bytes": 5971,
+      "response_tokens": 1940,
+      "source_hits": 2,
+      "evidence_hash": "2fc93ddf4b7075ef74f449b761619a19faf5bc63b38824432e64165f87bc5b9f",
+      "answer_ids": [
+        "gleif:529900JYJNNOKKAGK736"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-companies-09",
+      "domain": "companies",
+      "status": "complete",
+      "elapsed_ms": 4.42,
+      "hosts": [],
+      "response_bytes": 5205,
+      "response_tokens": 1669,
+      "source_hits": 2,
+      "evidence_hash": "e610bcb58385b746dc8fbccd4d38eb8a25397aefa1be6726085b31e8d4533cd1",
+      "answer_ids": [
+        "gleif:H1FJE8H61JGM1JSGM897"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-companies-10",
+      "domain": "companies",
+      "status": "complete",
+      "elapsed_ms": 4.39,
+      "hosts": [],
+      "response_bytes": 5283,
+      "response_tokens": 1664,
+      "source_hits": 2,
+      "evidence_hash": "6ef0b0bb753a798951881d5f8c0669681275d320f69f14757be6f7aa3bbca028",
+      "answer_ids": [
+        "gleif:549300B4X0JHWV0DTD60"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-banking-01",
+      "domain": "banking",
+      "status": "complete",
+      "elapsed_ms": 3.85,
+      "hosts": [],
+      "response_bytes": 5088,
+      "response_tokens": 1505,
+      "source_hits": 2,
+      "evidence_hash": "669e684e81035857b5ae2b4e9faa3e0683b0ff54bf7517dac506c2b241b5b05f",
+      "answer_ids": [
+        "fdic-banks:26962"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-banking-02",
+      "domain": "banking",
+      "status": "complete",
+      "elapsed_ms": 3.55,
+      "hosts": [],
+      "response_bytes": 5176,
+      "response_tokens": 1530,
+      "source_hits": 2,
+      "evidence_hash": "b3a50794f8d8b7c0dc3c48507c8961e09ac5d10f5118f2e52761a45bc9d39472",
+      "answer_ids": [
+        "fdic-banks:18053"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-banking-03",
+      "domain": "banking",
+      "status": "complete",
+      "elapsed_ms": 3.91,
+      "hosts": [],
+      "response_bytes": 6240,
+      "response_tokens": 1807,
+      "source_hits": 2,
+      "evidence_hash": "94d58f0a47c9aa3ac815b0b004d27ffd2a57cf814c226d55baa0fcca2f8286a8",
+      "answer_ids": [
+        "fdic-banks:34383"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-banking-04",
+      "domain": "banking",
+      "status": "complete",
+      "elapsed_ms": 4.11,
+      "hosts": [],
+      "response_bytes": 5036,
+      "response_tokens": 1507,
+      "source_hits": 2,
+      "evidence_hash": "d439eab7ff104c517fe2d7cdc1876df2d00845202453b9e889acccc1c749f365",
+      "answer_ids": [
+        "fdic-banks:6653"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-banking-05",
+      "domain": "banking",
+      "status": "complete",
+      "elapsed_ms": 4.17,
+      "hosts": [],
+      "response_bytes": 4996,
+      "response_tokens": 1485,
+      "source_hits": 2,
+      "evidence_hash": "76f1c045067f28e2b02d66a183786aea9550595206fea4d5fcb9e3af658da9bd",
+      "answer_ids": [
+        "fdic-banks:8056"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-banking-06",
+      "domain": "banking",
+      "status": "complete",
+      "elapsed_ms": 4.52,
+      "hosts": [],
+      "response_bytes": 5047,
+      "response_tokens": 1511,
+      "source_hits": 2,
+      "evidence_hash": "e614412960ca86ce11958a9027087aa3ddea19e36f34b28ab96a40ee84766be7",
+      "answer_ids": [
+        "fdic-banks:5452"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-banking-07",
+      "domain": "banking",
+      "status": "complete",
+      "elapsed_ms": 3.98,
+      "hosts": [],
+      "response_bytes": 5128,
+      "response_tokens": 1510,
+      "source_hits": 2,
+      "evidence_hash": "ad1b759575358ad941ef8da996a2b21dba58f39ec51b47e1c1c8e54c9e305e5a",
+      "answer_ids": [
+        "fdic-banks:1331"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-banking-08",
+      "domain": "banking",
+      "status": "complete",
+      "elapsed_ms": 3.84,
+      "hosts": [],
+      "response_bytes": 3000,
+      "response_tokens": 883,
+      "source_hits": 1,
+      "evidence_hash": "699f5984bcd0b2b15a1573057a76539b33445fae81ebf054f1f7fe25d2a02726",
+      "answer_ids": [
+        "fdic-banks:17308"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-banking-09",
+      "domain": "banking",
+      "status": "complete",
+      "elapsed_ms": 4.02,
+      "hosts": [],
+      "response_bytes": 6557,
+      "response_tokens": 2027,
+      "source_hits": 3,
+      "evidence_hash": "69f8a2296c7890da14648a94868b14dac36c76e11f1228dd8228a4fb4a9900b3",
+      "answer_ids": [
+        "fdic-banks:location:1068:717"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-banking-10",
+      "domain": "banking",
+      "status": "complete",
+      "elapsed_ms": 3.84,
+      "hosts": [],
+      "response_bytes": 9248,
+      "response_tokens": 2942,
+      "source_hits": 3,
+      "evidence_hash": "d6a4e4d91e652ab45e53d18917d0f3d12b121187e20c4bd4efcbac297cd2f95b",
+      "answer_ids": [
+        "fdic-banks:location:1895:1263"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-nonprofits-02",
+      "domain": "nonprofits",
+      "status": "complete",
+      "elapsed_ms": 4.25,
+      "hosts": [],
+      "response_bytes": 5131,
+      "response_tokens": 1426,
+      "source_hits": 2,
+      "evidence_hash": "cd634771581f26429907b6f5fc412a53558f8be40a246095146131f3f27949ff",
+      "answer_ids": [
+        "propublica-nonprofits:131624086"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-nonprofits-03",
+      "domain": "nonprofits",
+      "status": "complete",
+      "elapsed_ms": 5.12,
+      "hosts": [],
+      "response_bytes": 4649,
+      "response_tokens": 1289,
+      "source_hits": 2,
+      "evidence_hash": "d53f4fbced59f4240b0ec756a87e20177164e6561a6d40744ca3b40e72ec8c08",
+      "answer_ids": [
+        "propublica-nonprofits:870361394"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-nonprofits-05",
+      "domain": "nonprofits",
+      "status": "complete",
+      "elapsed_ms": 4.76,
+      "hosts": [],
+      "response_bytes": 3396,
+      "response_tokens": 973,
+      "source_hits": 1,
+      "evidence_hash": "64e7d674073ee4ff6c362fbc4066298059d0b8066fe52e66bdd5d637143cf5dd",
+      "answer_ids": [
+        "propublica-nonprofits:363673599"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-nonprofits-06",
+      "domain": "nonprofits",
+      "status": "complete",
+      "elapsed_ms": 4.96,
+      "hosts": [],
+      "response_bytes": 8000,
+      "response_tokens": 2312,
+      "source_hits": 2,
+      "evidence_hash": "b163026f0ab726b3e101a52a0e30597af15ac90feb09b6a3add28cdd30b3d843",
+      "answer_ids": [
+        "ror:03z77qz90"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-nonprofits-07",
+      "domain": "nonprofits",
+      "status": "complete",
+      "elapsed_ms": 5.34,
+      "hosts": [],
+      "response_bytes": 8490,
+      "response_tokens": 2364,
+      "source_hits": 2,
+      "evidence_hash": "2976a54a11dba8acde7c28ce79d4c91d2f7895e6fca0f3f05ec2ae8c3a353436",
+      "answer_ids": [
+        "ror:05apxxy63"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-nonprofits-08",
+      "domain": "nonprofits",
+      "status": "complete",
+      "elapsed_ms": 4.99,
+      "hosts": [],
+      "response_bytes": 8028,
+      "response_tokens": 2290,
+      "source_hits": 2,
+      "evidence_hash": "db626ee3437e166f235233324d2bd54ccb0172755dda8949aa7a2533b22a76a9",
+      "answer_ids": [
+        "ror:012a77v79"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-nonprofits-09",
+      "domain": "nonprofits",
+      "status": "complete",
+      "elapsed_ms": 3.65,
+      "hosts": [],
+      "response_bytes": 9453,
+      "response_tokens": 2672,
+      "source_hits": 2,
+      "evidence_hash": "c9e748b0daf9f0c275b5238b8e32f8fbdeebc3fb23bab18e96e50ab5e5962268",
+      "answer_ids": [
+        "uk-findthatcharity:GB-CHC-207076"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-places-01",
+      "domain": "places",
+      "status": "complete",
+      "elapsed_ms": 3.96,
+      "hosts": [],
+      "response_bytes": 3643,
+      "response_tokens": 1103,
+      "source_hits": 1,
+      "evidence_hash": "e083dc18defa268d310ba5e7e5173244536b5b5473c3edefc05b38724ee944c8",
+      "answer_ids": [
+        "zippopotam:IT:50122"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-places-02",
+      "domain": "places",
+      "status": "complete",
+      "elapsed_ms": 22.39,
+      "hosts": [],
+      "response_bytes": 3653,
+      "response_tokens": 1114,
+      "source_hits": 1,
+      "evidence_hash": "bb4148449ed855e23faa7c0bb0b324e93a3fc7f7850e2dcc984193604db4e158",
+      "answer_ids": [
+        "zippopotam:AU:3000"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-places-03",
+      "domain": "places",
+      "status": "complete",
+      "elapsed_ms": 3.93,
+      "hosts": [],
+      "response_bytes": 3164,
+      "response_tokens": 967,
+      "source_hits": 1,
+      "evidence_hash": "66a9e69f0b8293235757b860b428998551cee1e879c4e2e64516a8627f9423d9",
+      "answer_ids": [
+        "zippopotam:CA:H3B"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-places-04",
+      "domain": "places",
+      "status": "complete",
+      "elapsed_ms": 4.19,
+      "hosts": [],
+      "response_bytes": 3655,
+      "response_tokens": 1101,
+      "source_hits": 1,
+      "evidence_hash": "7545b90256b93830f4485c69e0e89de540cb5313a82bc8eedf25011f1610c2e2",
+      "answer_ids": [
+        "zippopotam:ES:41001"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-places-05",
+      "domain": "places",
+      "status": "complete",
+      "elapsed_ms": 4.96,
+      "hosts": [],
+      "response_bytes": 3764,
+      "response_tokens": 1130,
+      "source_hits": 1,
+      "evidence_hash": "377686a7bc516fde2108254346c584a2dcd98e1b4e74d3148f5ddcb7755dc7ef",
+      "answer_ids": [
+        "zippopotam:US:01945"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-places-09",
+      "domain": "places",
+      "status": "complete",
+      "elapsed_ms": 4.97,
+      "hosts": [],
+      "response_bytes": 9642,
+      "response_tokens": 2794,
+      "source_hits": 2,
+      "evidence_hash": "238df735a70d3372b237b22ce931ccaf31216c9eced1fc56e94e856fb674c35e",
+      "answer_ids": [
+        "openmeteo:1583992"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-economics-02",
+      "domain": "economics",
+      "status": "complete",
+      "elapsed_ms": 3.1,
+      "hosts": [],
+      "response_bytes": 3105,
+      "response_tokens": 977,
+      "source_hits": 1,
+      "evidence_hash": "516b4a1815840390aeffcad1337c55beff2d51804ddd0f3f4503e5494902365c",
+      "answer_ids": [
+        "frankfurter:EUR:CAD:2012-07-26"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-economics-03",
+      "domain": "economics",
+      "status": "complete",
+      "elapsed_ms": 3.06,
+      "hosts": [],
+      "response_bytes": 3129,
+      "response_tokens": 985,
+      "source_hits": 1,
+      "evidence_hash": "2747f57230a85c1441370186baed82f85d3313681654ca8d7adf8c33c8260313",
+      "answer_ids": [
+        "frankfurter:USD:CHF:2015-01-15"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-economics-06",
+      "domain": "economics",
+      "status": "complete",
+      "elapsed_ms": 4.55,
+      "hosts": [],
+      "response_bytes": 4134,
+      "response_tokens": 1175,
+      "source_hits": 1,
+      "evidence_hash": "507fa790d00a843a613685a594f93bd84164a9d340dd75c22343079c12ad9889",
+      "answer_ids": [
+        "treasury-fiscaldata:rates_of_exchange:2010-12-31:Australia-Dollar"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-economics-10",
+      "domain": "economics",
+      "status": "complete",
+      "elapsed_ms": 3.4,
+      "hosts": [],
+      "response_bytes": 3017,
+      "response_tokens": 971,
+      "source_hits": 1,
+      "evidence_hash": "da5d17ceb81303921d00b7569c617d0707c96d55a99d259532b8a5fb798bd4a9",
+      "answer_ids": [
+        "worldbank:SP.POP.TOTL:PE:1995"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-transport-01",
+      "domain": "transport",
+      "status": "complete",
+      "elapsed_ms": 4.72,
+      "hosts": [],
+      "response_bytes": 4682,
+      "response_tokens": 1365,
+      "source_hits": 1,
+      "evidence_hash": "b42b710c2b7a77789d1972edd920055dbaac714739484794336e5be21c804fe2",
+      "answer_ids": [
+        "swiss-transport:station:8505300"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-transport-02",
+      "domain": "transport",
+      "status": "complete",
+      "elapsed_ms": 4.07,
+      "hosts": [],
+      "response_bytes": 4854,
+      "response_tokens": 1418,
+      "source_hits": 1,
+      "evidence_hash": "5c7b3c48031d7fb38a42963722440c2816775e3354da2a1c5240a808d3535dcb",
+      "answer_ids": [
+        "swiss-transport:station:8509000"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-transport-06",
+      "domain": "transport",
+      "status": "complete",
+      "elapsed_ms": 3.76,
+      "hosts": [],
+      "response_bytes": 3048,
+      "response_tokens": 888,
+      "source_hits": 1,
+      "evidence_hash": "475e6acf9848d5612b7b8e5aed0ca521800ba441df188b113761cc3eb137e0d1",
+      "answer_ids": [
+        "citybikes:network:velov"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-transport-07",
+      "domain": "transport",
+      "status": "complete",
+      "elapsed_ms": 3.78,
+      "hosts": [],
+      "response_bytes": 3525,
+      "response_tokens": 1008,
+      "source_hits": 1,
+      "evidence_hash": "9048982494d059c1e13c8cfd65137522ac759507a13084a30740b15a2c5898c0",
+      "answer_ids": [
+        "citybikes:network:bicimad"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-transport-09",
+      "domain": "transport",
+      "status": "complete",
+      "elapsed_ms": 4.24,
+      "hosts": [],
+      "response_bytes": 3113,
+      "response_tokens": 871,
+      "source_hits": 1,
+      "evidence_hash": "f18de94bb2219d24f6de8d8ad16b7e220b7805c29a0c4e56bd4c2d630f88ebea",
+      "answer_ids": [
+        "citybikes:network:divvy"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-scholarship-01",
+      "domain": "scholarship",
+      "status": "complete",
+      "elapsed_ms": 5.51,
+      "hosts": [],
+      "response_bytes": 23136,
+      "response_tokens": 7402,
+      "source_hits": 1,
+      "evidence_hash": "ea70015801aaf972282ac7a0d683567cb4caec947b18220f472bb7203d459ac5",
+      "answer_ids": [
+        "crossref:10.1090/s0025-5718-1965-0178586-1"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-scholarship-02",
+      "domain": "scholarship",
+      "status": "complete",
+      "elapsed_ms": 3.29,
+      "hosts": [],
+      "response_bytes": 4720,
+      "response_tokens": 1426,
+      "source_hits": 1,
+      "evidence_hash": "49f926f28e0eacf800a95c27240c9f972a81cdcc99cdc7b92fafedcfcc87a755",
+      "answer_ids": [
+        "crossref:10.1086/300499"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-scholarship-03",
+      "domain": "scholarship",
+      "status": "complete",
+      "elapsed_ms": 5.18,
+      "hosts": [],
+      "response_bytes": 24730,
+      "response_tokens": 7791,
+      "source_hits": 1,
+      "evidence_hash": "5d8bb49bf1c506e7088fcf70d96ed0b15e0e60efaad7e07d107d6c1a29e72967",
+      "answer_ids": [
+        "crossref:10.2307/1879431"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-scholarship-04",
+      "domain": "scholarship",
+      "status": "complete",
+      "elapsed_ms": 5.64,
+      "hosts": [],
+      "response_bytes": 24753,
+      "response_tokens": 7958,
+      "source_hits": 1,
+      "evidence_hash": "ece65334d3db90308521b5075f4b17d2e3d0b7dae3600b0f87064c1fa5140012",
+      "answer_ids": [
+        "crossref:10.1113/jphysiol.1952.sp004764"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-scholarship-06",
+      "domain": "scholarship",
+      "status": "complete",
+      "elapsed_ms": 2.99,
+      "hosts": [],
+      "response_bytes": 5466,
+      "response_tokens": 1681,
+      "source_hits": 1,
+      "evidence_hash": "dfedceca300ff58251516ba75988975f014ab5a63d05f67408fe7c24d66e9cf2",
+      "answer_ids": [
+        "crossref:10.1115/1.3662552"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-scholarship-08",
+      "domain": "scholarship",
+      "status": "complete",
+      "elapsed_ms": 4.72,
+      "hosts": [],
+      "response_bytes": 11224,
+      "response_tokens": 3139,
+      "source_hits": 1,
+      "evidence_hash": "fef0eb822510e5807e3def993586c06a9b6f550cc9860b369b3c24a677f0f38d",
+      "answer_ids": [
+        "arxiv:http://arxiv.org/abs/1312.6114v11"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-scholarship-09",
+      "domain": "scholarship",
+      "status": "complete",
+      "elapsed_ms": 3.16,
+      "hosts": [],
+      "response_bytes": 8990,
+      "response_tokens": 2470,
+      "source_hits": 1,
+      "evidence_hash": "516e1b709e4229993a5462d9c2eb56ca041a4055c27b3a8290f940bf454a06b5",
+      "answer_ids": [
+        "arxiv:http://arxiv.org/abs/1707.06347v2"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-culture-01",
+      "domain": "culture",
+      "status": "complete",
+      "elapsed_ms": 5.62,
+      "hosts": [],
+      "response_bytes": 16739,
+      "response_tokens": 4427,
+      "source_hits": 1,
+      "evidence_hash": "4b358beb59219bde66b5c50a77adbc34e8462c4371827376696f1e0c9e2bcb30",
+      "answer_ids": [
+        "artic:100858"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-culture-02",
+      "domain": "culture",
+      "status": "complete",
+      "elapsed_ms": 10.43,
+      "hosts": [],
+      "response_bytes": 16802,
+      "response_tokens": 4508,
+      "source_hits": 1,
+      "evidence_hash": "cbd054639a0fd8b99d26f95de4c930ed35f270c2ba1b17f882326a7ac4e2999d",
+      "answer_ids": [
+        "artic:59426"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-culture-06",
+      "domain": "culture",
+      "status": "complete",
+      "elapsed_ms": 4.35,
+      "hosts": [],
+      "response_bytes": 4612,
+      "response_tokens": 1296,
+      "source_hits": 1,
+      "evidence_hash": "08ccff57330c977ed9a5711153a39049b2ad0ee6d029bd3b3786888e1c3bf31c",
+      "answer_ids": [
+        "clevelandart:1942.647"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-packages-01",
+      "domain": "packages",
+      "status": "complete",
+      "elapsed_ms": 4.87,
+      "hosts": [],
+      "response_bytes": 2530,
+      "response_tokens": 702,
+      "source_hits": 1,
+      "evidence_hash": "eb27e406c906a483344efd6304af44a055909404f50aa4ef8819f39e25f8c1bd",
+      "answer_ids": [
+        "tenacity"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-packages-02",
+      "domain": "packages",
+      "status": "complete",
+      "elapsed_ms": 4.74,
+      "hosts": [],
+      "response_bytes": 2554,
+      "response_tokens": 702,
+      "source_hits": 1,
+      "evidence_hash": "cf4dc358669c9203cf611a09a65869fb0d8e44cd14828e55fd712fefc8518ae6",
+      "answer_ids": [
+        "tabulate"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-packages-03",
+      "domain": "packages",
+      "status": "complete",
+      "elapsed_ms": 4.45,
+      "hosts": [],
+      "response_bytes": 2875,
+      "response_tokens": 789,
+      "source_hits": 1,
+      "evidence_hash": "ff69a958e83d34cb6fa7bf4427cc1fdc07dc8c00bf0fe7941f5c3f6c0f4baf2e",
+      "answer_ids": [
+        "dayjs"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-packages-04",
+      "domain": "packages",
+      "status": "complete",
+      "elapsed_ms": 5.24,
+      "hosts": [],
+      "response_bytes": 2939,
+      "response_tokens": 811,
+      "source_hits": 1,
+      "evidence_hash": "cec86ab2aea4a0f7db073b2a0d16068c6b75cc108d33919aa2369f6e57d19050",
+      "answer_ids": [
+        "fastify"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-packages-05",
+      "domain": "packages",
+      "status": "complete",
+      "elapsed_ms": 4.27,
+      "hosts": [],
+      "response_bytes": 2752,
+      "response_tokens": 772,
+      "source_hits": 1,
+      "evidence_hash": "bb093102355e9e20d7e1f5bc9e887a4b512b1a58c8756c7c70e093774161851b",
+      "answer_ids": [
+        "itertools"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-packages-06",
+      "domain": "packages",
+      "status": "complete",
+      "elapsed_ms": 4.54,
+      "hosts": [],
+      "response_bytes": 2706,
+      "response_tokens": 768,
+      "source_hits": 1,
+      "evidence_hash": "3ebef20c3d926e145d9fb0dfc28d0eb52d5b6b0d7eb884fe1c7322186cf94107",
+      "answer_ids": [
+        "indicatif"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-packages-07",
+      "domain": "packages",
+      "status": "complete",
+      "elapsed_ms": 3.85,
+      "hosts": [],
+      "response_bytes": 4593,
+      "response_tokens": 1255,
+      "source_hits": 1,
+      "evidence_hash": "b7906d305a92528640dfcf2422e94ee8856a4ea6c9a7f6f3b91cea84299adeca",
+      "answer_ids": [
+        "thor"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-media-05",
+      "domain": "media",
+      "status": "complete",
+      "elapsed_ms": 4.02,
+      "hosts": [],
+      "response_bytes": 4516,
+      "response_tokens": 1622,
+      "source_hits": 1,
+      "evidence_hash": "7a226f73c908e3905d34cc377fb83877558acc39a3337c1bc552cc477097ee61",
+      "answer_ids": [
+        "musicbrainz:artist/f1df0431-9250-4ec8-95d8-f19ce7cf7fb6"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-media-06",
+      "domain": "media",
+      "status": "complete",
+      "elapsed_ms": 2.74,
+      "hosts": [],
+      "response_bytes": 3399,
+      "response_tokens": 969,
+      "source_hits": 1,
+      "evidence_hash": "19816485d087692f21f1a1d007dde957373d86e242d2f991d7fe34bd430a9c25",
+      "answer_ids": [
+        "mlb-stats:team/142"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-media-07",
+      "domain": "media",
+      "status": "complete",
+      "elapsed_ms": 2.61,
+      "hosts": [],
+      "response_bytes": 3617,
+      "response_tokens": 1059,
+      "source_hits": 1,
+      "evidence_hash": "e274d8e5622d0de909f5d225a0750b6569be14ebd821a2c9a76338b27aa727d5",
+      "answer_ids": [
+        "mlb-stats:team/139"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-media-08",
+      "domain": "media",
+      "status": "complete",
+      "elapsed_ms": 2.37,
+      "hosts": [],
+      "response_bytes": 2428,
+      "response_tokens": 729,
+      "source_hits": 1,
+      "evidence_hash": "33143cb57f202328d20a25a02fd5dd3a1769c253f27d1efc589c76d96865509d",
+      "answer_ids": [
+        "nhl:team/22"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-media-09",
+      "domain": "media",
+      "status": "complete",
+      "elapsed_ms": 3.68,
+      "hosts": [],
+      "response_bytes": 7412,
+      "response_tokens": 2345,
+      "source_hits": 1,
+      "evidence_hash": "6c075998c31792609ce442931435cebf64b6efc33aa299e7fde13c583e111fa2",
+      "answer_ids": [
+        "openliga:match/51160"
+      ],
+      "errors": [],
+      "issues": []
+    },
+    {
+      "id": "unseen-media-10",
+      "domain": "media",
+      "status": "complete",
+      "elapsed_ms": 2.9,
+      "hosts": [],
+      "response_bytes": 6392,
+      "response_tokens": 2073,
+      "source_hits": 1,
+      "evidence_hash": "11cda9b28f16081ceca5a1a738c8fde675c8160d3f8ab841b259996833586fad",
+      "answer_ids": [
+        "openliga:match/55685"
+      ],
+      "errors": [],
+      "issues": []
+    }
+  ]
+}

@@ -1,0 +1,1394 @@
+[
+  {
+    "id": "holdout-companies-01",
+    "call": {
+      "provider": "brasilapi",
+      "capability": "companies.get",
+      "options": {
+        "cnpj": "71673990000177"
+      }
+    },
+    "record_id": "brasilapi:71673990000177",
+    "host": "brasilapi.com.br",
+    "fetched_at": "2026-12-13T18:10:51.182688Z"
+  },
+  {
+    "id": "holdout-companies-02",
+    "call": {
+      "provider": "brasilapi",
+      "capability": "companies.get",
+      "options": {
+        "cnpj": "16670085000155"
+      }
+    },
+    "record_id": "brasilapi:16670085000155",
+    "host": "brasilapi.com.br",
+    "fetched_at": "2026-12-13T18:10:53.304835Z"
+  },
+  {
+    "id": "holdout-companies-03",
+    "call": {
+      "provider": "brreg-enhetsregisteret",
+      "capability": "companies.search",
+      "options": {
+        "name": "DNB Bank ASA",
+        "limit": 3
+      }
+    },
+    "record_id": "brreg-enhetsregisteret:984851006",
+    "host": "data.brreg.no",
+    "fetched_at": "2026-12-13T18:15:09.394618Z"
+  },
+  {
+    "id": "holdout-companies-04",
+    "call": {
+      "provider": "brreg-enhetsregisteret",
+      "capability": "companies.search",
+      "options": {
+        "name": "Orkla ASA",
+        "limit": 3
+      }
+    },
+    "record_id": "brreg-enhetsregisteret:910747711",
+    "host": "data.brreg.no",
+    "fetched_at": "2026-12-13T18:17:09.067105Z"
+  },
+  {
+    "id": "holdout-companies-05",
+    "call": {
+      "provider": "fr-recherche-entreprises",
+      "capability": "companies.search",
+      "options": {
+        "query": "LVMH Moët Hennessy Louis Vuitton",
+        "limit": 3
+      }
+    },
+    "record_id": "fr-recherche-entreprises:775670417",
+    "host": "recherche-entreprises.api.gouv.fr",
+    "fetched_at": "2026-12-13T18:15:04.637846Z"
+  },
+  {
+    "id": "holdout-companies-06",
+    "call": {
+      "provider": "fr-recherche-entreprises",
+      "capability": "companies.search",
+      "options": {
+        "query": "Schneider Electric SE",
+        "limit": 3
+      }
+    },
+    "record_id": "fr-recherche-entreprises:542048574",
+    "host": "recherche-entreprises.api.gouv.fr",
+    "fetched_at": "2026-12-13T18:15:56.484221Z"
+  },
+  {
+    "id": "holdout-companies-07",
+    "call": {
+      "provider": "gleif",
+      "capability": "lei-records.search",
+      "options": {
+        "query": "Nokia Oyj",
+        "field": "entity.legalName",
+        "limit": 3
+      }
+    },
+    "record_id": "gleif:549300A0JPRWG1KI7U06",
+    "host": "api.gleif.org",
+    "fetched_at": "2026-12-13T18:11:52.314286Z"
+  },
+  {
+    "id": "holdout-companies-08",
+    "call": {
+      "provider": "gleif",
+      "capability": "lei-records.search",
+      "options": {
+        "query": "Allianz SE",
+        "field": "entity.legalName",
+        "limit": 3
+      }
+    },
+    "record_id": "gleif:529900K9B0N5BT694847",
+    "host": "api.gleif.org",
+    "fetched_at": "2026-12-13T18:11:59.359167Z"
+  },
+  {
+    "id": "holdout-companies-09",
+    "call": {
+      "provider": "gleif",
+      "capability": "lei-records.search",
+      "options": {
+        "query": "SAP SE",
+        "field": "entity.legalName",
+        "limit": 3
+      }
+    },
+    "record_id": "gleif:529900D6BF99LW9R2E68",
+    "host": "api.gleif.org",
+    "fetched_at": "2026-12-13T18:12:01.722954Z"
+  },
+  {
+    "id": "holdout-companies-10",
+    "call": {
+      "provider": "gleif",
+      "capability": "lei-records.search",
+      "options": {
+        "query": "Heineken N.V.",
+        "field": "entity.legalName",
+        "limit": 3
+      }
+    },
+    "record_id": "gleif:724500K5PTPSST86UQ23",
+    "host": "api.gleif.org",
+    "fetched_at": "2026-12-13T18:11:57.071828Z"
+  },
+  {
+    "id": "holdout-banking-01",
+    "call": {
+      "provider": "fdic-banks",
+      "capability": "locations.search",
+      "options": {
+        "cert": 1265,
+        "limit": 20
+      }
+    },
+    "record_id": "fdic-banks:location:1265:189111",
+    "host": "api.fdic.gov",
+    "fetched_at": "2026-12-13T18:13:23.031518Z"
+  },
+  {
+    "id": "holdout-banking-02",
+    "call": {
+      "provider": "fdic-banks",
+      "capability": "locations.search",
+      "options": {
+        "cert": 7614,
+        "limit": 20
+      }
+    },
+    "record_id": "fdic-banks:location:7614:216368",
+    "host": "api.fdic.gov",
+    "fetched_at": "2026-12-13T18:13:25.050325Z"
+  },
+  {
+    "id": "holdout-banking-03",
+    "call": {
+      "provider": "fdic-banks",
+      "capability": "institutions.search",
+      "options": {
+        "name": "Chemung Canal Trust",
+        "state": "NY",
+        "limit": 3
+      }
+    },
+    "record_id": "fdic-banks:597",
+    "host": "api.fdic.gov",
+    "fetched_at": "2026-12-13T18:12:23.166506Z"
+  },
+  {
+    "id": "holdout-banking-04",
+    "call": {
+      "provider": "fdic-banks",
+      "capability": "institutions.search",
+      "options": {
+        "name": "First Farmers and Merchants",
+        "state": "TN",
+        "limit": 3
+      }
+    },
+    "record_id": "fdic-banks:1487",
+    "host": "api.fdic.gov",
+    "fetched_at": "2026-12-13T18:12:38.574978Z"
+  },
+  {
+    "id": "holdout-banking-05",
+    "call": {
+      "provider": "fdic-banks",
+      "capability": "institutions.get",
+      "options": {
+        "cert": 1768
+      }
+    },
+    "record_id": "fdic-banks:1768",
+    "host": "api.fdic.gov",
+    "fetched_at": "2026-12-13T18:17:11.385835Z"
+  },
+  {
+    "id": "holdout-banking-06",
+    "call": {
+      "provider": "fdic-banks",
+      "capability": "financials.get",
+      "options": {
+        "cert": 384,
+        "report_date": "2022-12-31"
+      }
+    },
+    "record_id": "fdic-banks:384:2022-12-31:total_assets",
+    "host": "api.fdic.gov",
+    "fetched_at": "2026-12-13T18:13:17.311613Z"
+  },
+  {
+    "id": "holdout-banking-07",
+    "call": {
+      "provider": "fdic-banks",
+      "capability": "financials.get",
+      "options": {
+        "cert": 1005,
+        "report_date": "2023-12-31"
+      }
+    },
+    "record_id": "fdic-banks:1005:2023-12-31:net_income",
+    "host": "api.fdic.gov",
+    "fetched_at": "2026-12-13T18:12:56.987900Z"
+  },
+  {
+    "id": "holdout-banking-08",
+    "call": {
+      "provider": "fdic-banks",
+      "capability": "institutions.search",
+      "options": {
+        "name": "Stockman Bank",
+        "state": "MT",
+        "limit": 3
+      }
+    },
+    "record_id": "fdic-banks:16191",
+    "host": "api.fdic.gov",
+    "fetched_at": "2026-12-13T18:13:50.631518Z"
+  },
+  {
+    "id": "holdout-banking-09",
+    "call": {
+      "provider": "fdic-banks",
+      "capability": "institutions.search",
+      "options": {
+        "name": "Bank of Clarke County",
+        "state": "VA",
+        "limit": 3
+      }
+    },
+    "record_id": "fdic-banks:6123",
+    "host": "api.fdic.gov",
+    "fetched_at": "2026-12-13T18:13:41.967439Z"
+  },
+  {
+    "id": "holdout-banking-10",
+    "call": {
+      "provider": "fdic-banks",
+      "capability": "institutions.get",
+      "options": {
+        "cert": 7151
+      }
+    },
+    "record_id": "fdic-banks:7151",
+    "host": "api.fdic.gov",
+    "fetched_at": "2026-12-13T18:17:13.698322Z"
+  },
+  {
+    "id": "holdout-nonprofits-01",
+    "call": {
+      "provider": "propublica-nonprofits",
+      "capability": "organizations.get",
+      "options": {
+        "ein": "042888848"
+      }
+    },
+    "record_id": "propublica-nonprofits:42888848",
+    "host": "projects.propublica.org",
+    "fetched_at": "2026-12-13T18:14:12.191937Z"
+  },
+  {
+    "id": "holdout-nonprofits-02",
+    "call": {
+      "provider": "propublica-nonprofits",
+      "capability": "organizations.get",
+      "options": {
+        "ein": "131628151"
+      }
+    },
+    "record_id": "propublica-nonprofits:131628151",
+    "host": "projects.propublica.org",
+    "fetched_at": "2026-12-13T18:14:16.251193Z"
+  },
+  {
+    "id": "holdout-nonprofits-03",
+    "call": {
+      "provider": "propublica-nonprofits",
+      "capability": "organizations.get",
+      "options": {
+        "ein": "131635294"
+      }
+    },
+    "record_id": "propublica-nonprofits:131635294",
+    "host": "projects.propublica.org",
+    "fetched_at": "2026-12-13T18:17:04.587193Z"
+  },
+  {
+    "id": "holdout-nonprofits-04",
+    "call": {
+      "provider": "propublica-nonprofits",
+      "capability": "organizations.get",
+      "options": {
+        "ein": "470825376"
+      }
+    },
+    "record_id": "propublica-nonprofits:470825376",
+    "host": "projects.propublica.org",
+    "fetched_at": "2026-12-13T18:17:06.600496Z"
+  },
+  {
+    "id": "holdout-nonprofits-05",
+    "call": {
+      "provider": "propublica-nonprofits",
+      "capability": "organizations.get",
+      "options": {
+        "ein": "530196517"
+      }
+    },
+    "record_id": "propublica-nonprofits:530196517",
+    "host": "projects.propublica.org",
+    "fetched_at": "2026-12-13T18:14:20.262345Z"
+  },
+  {
+    "id": "holdout-nonprofits-06",
+    "call": {
+      "provider": "ror",
+      "capability": "organizations.search",
+      "options": {
+        "query": "University of Helsinki",
+        "country_code": "FI"
+      }
+    },
+    "record_id": "ror:040af2s02",
+    "host": "api.ror.org",
+    "fetched_at": "2026-12-13T18:14:40.979518Z"
+  },
+  {
+    "id": "holdout-nonprofits-07",
+    "call": {
+      "provider": "ror",
+      "capability": "organizations.search",
+      "options": {
+        "query": "National University of Singapore",
+        "country_code": "SG"
+      }
+    },
+    "record_id": "ror:01tgyzw49",
+    "host": "api.ror.org",
+    "fetched_at": "2026-12-13T18:14:43.412683Z"
+  },
+  {
+    "id": "holdout-nonprofits-08",
+    "call": {
+      "provider": "uk-findthatcharity",
+      "capability": "organizations.get",
+      "options": {
+        "orgid": "GB-CHC-203644"
+      }
+    },
+    "record_id": "uk-findthatcharity:GB-CHC-203644",
+    "host": "findthatcharity.uk",
+    "fetched_at": "2026-12-13T18:14:29.037669Z"
+  },
+  {
+    "id": "holdout-nonprofits-09",
+    "call": {
+      "provider": "uk-findthatcharity",
+      "capability": "organizations.get",
+      "options": {
+        "orgid": "GB-CHC-222879"
+      }
+    },
+    "record_id": "uk-findthatcharity:GB-CHC-222879",
+    "host": "findthatcharity.uk",
+    "fetched_at": "2026-12-13T18:14:24.514528Z"
+  },
+  {
+    "id": "holdout-nonprofits-10",
+    "call": {
+      "provider": "uk-findthatcharity",
+      "capability": "organizations.get",
+      "options": {
+        "orgid": "GB-CHC-263710"
+      }
+    },
+    "record_id": "uk-findthatcharity:GB-CHC-263710",
+    "host": "findthatcharity.uk",
+    "fetched_at": "2026-12-13T18:14:37.354969Z"
+  },
+  {
+    "id": "holdout-places-01",
+    "call": {
+      "provider": "zippopotam",
+      "capability": "postal.lookup",
+      "options": {
+        "country": "us",
+        "postal_code": "59718"
+      }
+    },
+    "record_id": "zippopotam:US:59718",
+    "host": "api.zippopotam.us",
+    "fetched_at": "2026-12-13T18:12:35.588278Z"
+  },
+  {
+    "id": "holdout-places-02",
+    "call": {
+      "provider": "zippopotam",
+      "capability": "city.postal_codes",
+      "options": {
+        "country": "us",
+        "state": "co",
+        "city": "telluride"
+      }
+    },
+    "record_id": "zippopotam:US:81435",
+    "host": "api.zippopotam.us",
+    "fetched_at": "2026-12-13T18:12:54.653047Z"
+  },
+  {
+    "id": "holdout-places-03",
+    "call": {
+      "provider": "zippopotam",
+      "capability": "postal.lookup",
+      "options": {
+        "country": "es",
+        "postal_code": "08001"
+      }
+    },
+    "record_id": "zippopotam:ES:08001",
+    "host": "api.zippopotam.us",
+    "fetched_at": "2026-12-13T18:12:40.289157Z"
+  },
+  {
+    "id": "holdout-places-04",
+    "call": {
+      "provider": "zippopotam",
+      "capability": "postal.lookup",
+      "options": {
+        "country": "pl",
+        "postal_code": "31-001"
+      }
+    },
+    "record_id": "zippopotam:PL:31-001",
+    "host": "api.zippopotam.us",
+    "fetched_at": "2026-12-13T18:12:44.996263Z"
+  },
+  {
+    "id": "holdout-places-05",
+    "call": {
+      "provider": "zippopotam",
+      "capability": "city.postal_codes",
+      "options": {
+        "country": "us",
+        "state": "ut",
+        "city": "moab"
+      }
+    },
+    "record_id": "zippopotam:US:84532",
+    "host": "api.zippopotam.us",
+    "fetched_at": "2026-12-13T18:13:09.225549Z"
+  },
+  {
+    "id": "holdout-places-06",
+    "call": {
+      "provider": "zippopotam",
+      "capability": "postal.lookup",
+      "options": {
+        "country": "nz",
+        "postal_code": "6011"
+      }
+    },
+    "record_id": "zippopotam:NZ:6011",
+    "host": "api.zippopotam.us",
+    "fetched_at": "2026-12-13T18:12:49.850492Z"
+  },
+  {
+    "id": "holdout-places-07",
+    "call": {
+      "provider": "openmeteo",
+      "capability": "geocoding.search",
+      "options": {
+        "name": "Ushuaia",
+        "count": 3
+      }
+    },
+    "record_id": "openmeteo:3833367",
+    "host": "geocoding-api.open-meteo.com",
+    "fetched_at": "2026-12-13T18:11:17.469592Z"
+  },
+  {
+    "id": "holdout-places-08",
+    "call": {
+      "provider": "openmeteo",
+      "capability": "geocoding.search",
+      "options": {
+        "name": "Tallinn",
+        "count": 3
+      }
+    },
+    "record_id": "openmeteo:588409",
+    "host": "geocoding-api.open-meteo.com",
+    "fetched_at": "2026-12-13T18:11:19.345719Z"
+  },
+  {
+    "id": "holdout-places-09",
+    "call": {
+      "provider": "openmeteo",
+      "capability": "geocoding.search",
+      "options": {
+        "name": "Ulaanbaatar",
+        "count": 3
+      }
+    },
+    "record_id": "openmeteo:2028462",
+    "host": "geocoding-api.open-meteo.com",
+    "fetched_at": "2026-12-13T18:13:14.356361Z"
+  },
+  {
+    "id": "holdout-places-10",
+    "call": {
+      "provider": "openmeteo",
+      "capability": "geocoding.search",
+      "options": {
+        "name": "Kathmandu",
+        "count": 3
+      }
+    },
+    "record_id": "openmeteo:1283240",
+    "host": "geocoding-api.open-meteo.com",
+    "fetched_at": "2026-12-13T18:13:16.213820Z"
+  },
+  {
+    "id": "holdout-economics-01",
+    "call": {
+      "provider": "frankfurter",
+      "capability": "rates.range",
+      "options": {
+        "start_date": "2000-10-26",
+        "end_date": "2000-10-26",
+        "base": "EUR",
+        "symbols": [
+          "AUD"
+        ]
+      }
+    },
+    "record_id": "frankfurter:EUR:AUD:2000-10-26",
+    "host": "api.frankfurter.dev",
+    "fetched_at": "2026-12-13T18:13:53.915563Z"
+  },
+  {
+    "id": "holdout-economics-02",
+    "call": {
+      "provider": "frankfurter",
+      "capability": "rates.range",
+      "options": {
+        "start_date": "2009-03-02",
+        "end_date": "2009-03-02",
+        "base": "GBP",
+        "symbols": [
+          "USD"
+        ]
+      }
+    },
+    "record_id": "frankfurter:GBP:USD:2009-03-02",
+    "host": "api.frankfurter.dev",
+    "fetched_at": "2026-12-13T18:15:39.583945Z"
+  },
+  {
+    "id": "holdout-economics-03",
+    "call": {
+      "provider": "frankfurter",
+      "capability": "rates.range",
+      "options": {
+        "start_date": "2013-08-28",
+        "end_date": "2013-08-28",
+        "base": "USD",
+        "symbols": [
+          "INR"
+        ]
+      }
+    },
+    "record_id": "frankfurter:USD:INR:2013-08-28",
+    "host": "api.frankfurter.dev",
+    "fetched_at": "2026-12-13T18:13:55.635636Z"
+  },
+  {
+    "id": "holdout-economics-04",
+    "call": {
+      "provider": "treasury-fiscaldata",
+      "capability": "debt_to_penny.series",
+      "options": {
+        "start_date": "2001-09-28",
+        "end_date": "2001-09-28"
+      }
+    },
+    "record_id": "treasury-fiscaldata:debt_to_penny:2001-09-28",
+    "host": "api.fiscaldata.treasury.gov",
+    "fetched_at": "2026-12-13T18:13:29.713192Z"
+  },
+  {
+    "id": "holdout-economics-05",
+    "call": {
+      "provider": "treasury-fiscaldata",
+      "capability": "debt_to_penny.series",
+      "options": {
+        "start_date": "2020-03-31",
+        "end_date": "2020-03-31"
+      }
+    },
+    "record_id": "treasury-fiscaldata:debt_to_penny:2020-03-31",
+    "host": "api.fiscaldata.treasury.gov",
+    "fetched_at": "2026-12-13T18:13:57.504659Z"
+  },
+  {
+    "id": "holdout-economics-06",
+    "call": {
+      "provider": "treasury-fiscaldata",
+      "capability": "avg_interest_rates.series",
+      "options": {
+        "start_date": "2009-12-31",
+        "end_date": "2009-12-31",
+        "page_size": 20
+      }
+    },
+    "record_id": "treasury-fiscaldata:avg_interest_rates:2009-12-31:Treasury Bonds",
+    "host": "api.fiscaldata.treasury.gov",
+    "fetched_at": "2026-12-13T18:13:59.239883Z"
+  },
+  {
+    "id": "holdout-economics-07",
+    "call": {
+      "provider": "treasury-fiscaldata",
+      "capability": "rates_of_exchange.series",
+      "options": {
+        "start_date": "2019-12-31",
+        "end_date": "2019-12-31",
+        "country": "Mexico",
+        "page_size": 3
+      }
+    },
+    "record_id": "treasury-fiscaldata:rates_of_exchange:2019-12-31:Mexico-Peso",
+    "host": "api.fiscaldata.treasury.gov",
+    "fetched_at": "2026-12-13T18:13:33.341413Z"
+  },
+  {
+    "id": "holdout-economics-08",
+    "call": {
+      "provider": "treasury-fiscaldata",
+      "capability": "rates_of_exchange.series",
+      "options": {
+        "start_date": "2008-03-31",
+        "end_date": "2008-03-31",
+        "country": "Brazil",
+        "page_size": 3
+      }
+    },
+    "record_id": "treasury-fiscaldata:rates_of_exchange:2008-03-31:Brazil-Real",
+    "host": "api.fiscaldata.treasury.gov",
+    "fetched_at": "2026-12-13T18:14:01.104943Z"
+  },
+  {
+    "id": "holdout-economics-09",
+    "call": {
+      "provider": "worldbank",
+      "capability": "indicators.series",
+      "options": {
+        "indicator": "NY.GDP.MKTP.KD.ZG",
+        "country": "TH",
+        "year": 1998
+      }
+    },
+    "record_id": "worldbank:NY.GDP.MKTP.KD.ZG:TH:1998",
+    "host": "api.worldbank.org",
+    "fetched_at": "2026-12-13T18:14:02.848242Z"
+  },
+  {
+    "id": "holdout-economics-10",
+    "call": {
+      "provider": "worldbank",
+      "capability": "indicators.series",
+      "options": {
+        "indicator": "FP.CPI.TOTL.ZG",
+        "country": "TR",
+        "year": 2001
+      }
+    },
+    "record_id": "worldbank:FP.CPI.TOTL.ZG:TR:2001",
+    "host": "api.worldbank.org",
+    "fetched_at": "2026-12-13T18:14:04.564444Z"
+  },
+  {
+    "id": "holdout-transport-01",
+    "call": {
+      "provider": "swiss-transport",
+      "capability": "locations.search",
+      "options": {
+        "query": "Davos Platz",
+        "limit": 3
+      }
+    },
+    "record_id": "swiss-transport:station:8509073",
+    "host": "transport.opendata.ch",
+    "fetched_at": "2026-12-13T18:11:21.148683Z"
+  },
+  {
+    "id": "holdout-transport-02",
+    "call": {
+      "provider": "swiss-transport",
+      "capability": "locations.search",
+      "options": {
+        "query": "Schaffhausen",
+        "limit": 3
+      }
+    },
+    "record_id": "swiss-transport:station:8503424",
+    "host": "transport.opendata.ch",
+    "fetched_at": "2026-12-13T18:12:06.862220Z"
+  },
+  {
+    "id": "holdout-transport-03",
+    "call": {
+      "provider": "swiss-transport",
+      "capability": "locations.search",
+      "options": {
+        "query": "Bellinzona",
+        "limit": 3
+      }
+    },
+    "record_id": "swiss-transport:station:8505213",
+    "host": "transport.opendata.ch",
+    "fetched_at": "2026-12-13T18:12:08.647640Z"
+  },
+  {
+    "id": "holdout-transport-04",
+    "call": {
+      "provider": "swiss-transport",
+      "capability": "locations.search",
+      "options": {
+        "query": "Locarno",
+        "limit": 3
+      }
+    },
+    "record_id": "swiss-transport:station:8505400",
+    "host": "transport.opendata.ch",
+    "fetched_at": "2026-12-13T18:12:10.417523Z"
+  },
+  {
+    "id": "holdout-transport-05",
+    "call": {
+      "provider": "swiss-transport",
+      "capability": "locations.search",
+      "options": {
+        "query": "Biel/Bienne",
+        "limit": 3
+      }
+    },
+    "record_id": "swiss-transport:station:8504300",
+    "host": "transport.opendata.ch",
+    "fetched_at": "2026-12-13T18:12:13.994716Z"
+  },
+  {
+    "id": "holdout-transport-06",
+    "call": {
+      "provider": "citybikes",
+      "capability": "networks.search",
+      "options": {
+        "query": "capital bikeshare"
+      }
+    },
+    "record_id": "citybikes:network:capital-bikeshare",
+    "host": "api.citybik.es",
+    "fetched_at": "2026-12-13T18:11:40.301850Z"
+  },
+  {
+    "id": "holdout-transport-07",
+    "call": {
+      "provider": "citybikes",
+      "capability": "networks.search",
+      "options": {
+        "query": "london"
+      }
+    },
+    "record_id": "citybikes:network:santander-cycles",
+    "host": "api.citybik.es",
+    "fetched_at": "2026-12-13T18:11:36.455483Z"
+  },
+  {
+    "id": "holdout-transport-08",
+    "call": {
+      "provider": "citybikes",
+      "capability": "networks.search",
+      "options": {
+        "query": "boston"
+      }
+    },
+    "record_id": "citybikes:network:blue-bikes",
+    "host": "api.citybik.es",
+    "fetched_at": "2026-12-13T18:11:48.120417Z"
+  },
+  {
+    "id": "holdout-transport-09",
+    "call": {
+      "provider": "citybikes",
+      "capability": "networks.search",
+      "options": {
+        "query": "lisbon"
+      }
+    },
+    "record_id": "citybikes:network:gira",
+    "host": "api.citybik.es",
+    "fetched_at": "2026-12-13T18:11:54.084548Z"
+  },
+  {
+    "id": "holdout-transport-10",
+    "call": {
+      "provider": "citybikes",
+      "capability": "networks.search",
+      "options": {
+        "query": "guadalajara"
+      }
+    },
+    "record_id": "citybikes:network:mibici-guadalajara",
+    "host": "api.citybik.es",
+    "fetched_at": "2026-12-13T18:11:55.999023Z"
+  },
+  {
+    "id": "holdout-scholarship-01",
+    "call": {
+      "provider": "crossref",
+      "capability": "works.get",
+      "options": {
+        "doi": "10.1073/pnas.15.3.168"
+      }
+    },
+    "record_id": "crossref:10.1073/pnas.15.3.168",
+    "host": "api.crossref.org",
+    "fetched_at": "2026-12-13T18:10:59.547595Z"
+  },
+  {
+    "id": "holdout-scholarship-02",
+    "call": {
+      "provider": "crossref",
+      "capability": "works.get",
+      "options": {
+        "doi": "10.1007/bf01700692"
+      }
+    },
+    "record_id": "crossref:10.1007/bf01700692",
+    "host": "api.crossref.org",
+    "fetched_at": "2026-12-13T18:11:11.311062Z"
+  },
+  {
+    "id": "holdout-scholarship-03",
+    "call": {
+      "provider": "crossref",
+      "capability": "works.search",
+      "options": {
+        "query": "How Long Is the Coast of Britain? Statistical Self-Similarity and Fractional Dimension",
+        "limit": 3
+      }
+    },
+    "record_id": "crossref:10.1126/science.156.3775.636",
+    "host": "api.crossref.org",
+    "fetched_at": "2026-12-13T18:15:14.819355Z"
+  },
+  {
+    "id": "holdout-scholarship-04",
+    "call": {
+      "provider": "crossref",
+      "capability": "works.get",
+      "options": {
+        "doi": "10.1126/science.117.3046.528"
+      }
+    },
+    "record_id": "crossref:10.1126/science.117.3046.528",
+    "host": "api.crossref.org",
+    "fetched_at": "2026-12-13T18:11:07.235874Z"
+  },
+  {
+    "id": "holdout-scholarship-05",
+    "call": {
+      "provider": "crossref",
+      "capability": "works.get",
+      "options": {
+        "doi": "10.1038/217709a0"
+      }
+    },
+    "record_id": "crossref:10.1038/217709a0",
+    "host": "api.crossref.org",
+    "fetched_at": "2026-12-13T18:11:09.296169Z"
+  },
+  {
+    "id": "holdout-scholarship-06",
+    "call": {
+      "provider": "crossref",
+      "capability": "works.get",
+      "options": {
+        "doi": "10.2307/3178066"
+      }
+    },
+    "record_id": "crossref:10.2307/3178066",
+    "host": "api.crossref.org",
+    "fetched_at": "2026-12-13T18:11:17.361757Z"
+  },
+  {
+    "id": "holdout-scholarship-07",
+    "call": {
+      "provider": "crossref",
+      "capability": "works.get",
+      "options": {
+        "doi": "10.2307/1884513"
+      }
+    },
+    "record_id": "crossref:10.2307/1884513",
+    "host": "api.crossref.org",
+    "fetched_at": "2026-12-13T18:11:19.369382Z"
+  },
+  {
+    "id": "holdout-scholarship-08",
+    "call": {
+      "provider": "arxiv",
+      "capability": "papers.get",
+      "options": {
+        "id": "1406.2661"
+      }
+    },
+    "record_id": "arxiv:http://arxiv.org/abs/1406.2661v1",
+    "host": "export.arxiv.org",
+    "fetched_at": "2026-12-13T18:11:23.548032Z"
+  },
+  {
+    "id": "holdout-scholarship-09",
+    "call": {
+      "provider": "arxiv",
+      "capability": "papers.search",
+      "options": {
+        "query": "ti:\"Neural Machine Translation by Jointly Learning to Align and Translate\"",
+        "limit": 3
+      }
+    },
+    "record_id": "arxiv:http://arxiv.org/abs/1409.0473v7",
+    "host": "export.arxiv.org",
+    "fetched_at": "2026-12-13T18:15:17.499429Z"
+  },
+  {
+    "id": "holdout-scholarship-10",
+    "call": {
+      "provider": "crossref",
+      "capability": "works.get",
+      "options": {
+        "doi": "10.1086/466560"
+      }
+    },
+    "record_id": "crossref:10.1086/466560",
+    "host": "api.crossref.org",
+    "fetched_at": "2026-12-13T18:11:21.385622Z"
+  },
+  {
+    "id": "holdout-culture-01",
+    "call": {
+      "provider": "artic",
+      "capability": "artworks.get",
+      "options": {
+        "artwork_id": 79307
+      }
+    },
+    "record_id": "artic:79307",
+    "host": "api.artic.edu",
+    "fetched_at": "2026-12-13T18:13:28.196543Z"
+  },
+  {
+    "id": "holdout-culture-02",
+    "call": {
+      "provider": "artic",
+      "capability": "artworks.get",
+      "options": {
+        "artwork_id": 61128
+      }
+    },
+    "record_id": "artic:61128",
+    "host": "api.artic.edu",
+    "fetched_at": "2026-12-13T18:13:30.854931Z"
+  },
+  {
+    "id": "holdout-culture-03",
+    "call": {
+      "provider": "artic",
+      "capability": "artworks.get",
+      "options": {
+        "artwork_id": 127874
+      }
+    },
+    "record_id": "artic:127874",
+    "host": "api.artic.edu",
+    "fetched_at": "2026-12-13T18:15:25.526985Z"
+  },
+  {
+    "id": "holdout-culture-04",
+    "call": {
+      "provider": "clevelandart",
+      "capability": "artworks.get",
+      "options": {
+        "artwork_id": "1958.21"
+      }
+    },
+    "record_id": "clevelandart:1958.21",
+    "host": "openaccess-api.clevelandart.org",
+    "fetched_at": "2026-12-13T18:13:38.724513Z"
+  },
+  {
+    "id": "holdout-culture-05",
+    "call": {
+      "provider": "clevelandart",
+      "capability": "artworks.get",
+      "options": {
+        "artwork_id": "2013.325"
+      }
+    },
+    "record_id": "clevelandart:2013.325",
+    "host": "openaccess-api.clevelandart.org",
+    "fetched_at": "2026-12-13T18:15:22.841071Z"
+  },
+  {
+    "id": "holdout-culture-06",
+    "call": {
+      "provider": "clevelandart",
+      "capability": "artworks.get",
+      "options": {
+        "artwork_id": "1930.216"
+      }
+    },
+    "record_id": "clevelandart:1930.216",
+    "host": "openaccess-api.clevelandart.org",
+    "fetched_at": "2026-12-13T18:15:20.140420Z"
+  },
+  {
+    "id": "holdout-culture-07",
+    "call": {
+      "provider": "openlibrary",
+      "capability": "books.search",
+      "options": {
+        "query": "Zora Neale Hurston Their Eyes Were Watching God",
+        "limit": 3
+      }
+    },
+    "record_id": "openlibrary:OL27778127W",
+    "host": "openlibrary.org",
+    "fetched_at": "2026-12-13T18:15:32.437123Z"
+  },
+  {
+    "id": "holdout-culture-08",
+    "call": {
+      "provider": "openlibrary",
+      "capability": "books.search",
+      "options": {
+        "query": "Arundhati Roy God of Small Things",
+        "limit": 3
+      }
+    },
+    "record_id": "openlibrary:OL1052133W",
+    "host": "openlibrary.org",
+    "fetched_at": "2026-12-13T18:15:35.999015Z"
+  },
+  {
+    "id": "holdout-culture-09",
+    "call": {
+      "provider": "openlibrary",
+      "capability": "books.search",
+      "options": {
+        "query": "The Hobbit J.R.R. Tolkien",
+        "limit": 3
+      }
+    },
+    "record_id": "openlibrary:OL27482W",
+    "host": "openlibrary.org",
+    "fetched_at": "2026-12-13T18:15:39.354951Z"
+  },
+  {
+    "id": "holdout-culture-10",
+    "call": {
+      "provider": "openlibrary",
+      "capability": "books.search",
+      "options": {
+        "query": "Edward Said Orientalism",
+        "limit": 3
+      }
+    },
+    "record_id": "openlibrary:OL27405W",
+    "host": "openlibrary.org",
+    "fetched_at": "2026-12-13T18:15:29.003622Z"
+  },
+  {
+    "id": "holdout-packages-01",
+    "call": {
+      "provider": "npmjs",
+      "capability": "packages.get",
+      "options": {
+        "package": "zod"
+      }
+    },
+    "record_id": "zod",
+    "host": "registry.npmjs.org",
+    "fetched_at": "2026-12-13T18:10:44.995353Z"
+  },
+  {
+    "id": "holdout-packages-02",
+    "call": {
+      "provider": "npmjs",
+      "capability": "packages.get",
+      "options": {
+        "package": "semver"
+      }
+    },
+    "record_id": "semver",
+    "host": "registry.npmjs.org",
+    "fetched_at": "2026-12-13T18:10:46.688725Z"
+  },
+  {
+    "id": "holdout-packages-03",
+    "call": {
+      "provider": "crates",
+      "capability": "crates.get",
+      "options": {
+        "crate": "regex"
+      }
+    },
+    "record_id": "regex",
+    "host": "crates.io",
+    "fetched_at": "2026-12-13T18:10:48.236807Z"
+  },
+  {
+    "id": "holdout-packages-04",
+    "call": {
+      "provider": "crates",
+      "capability": "crates.get",
+      "options": {
+        "crate": "chrono"
+      }
+    },
+    "record_id": "chrono",
+    "host": "crates.io",
+    "fetched_at": "2026-12-13T18:10:49.783590Z"
+  },
+  {
+    "id": "holdout-packages-05",
+    "call": {
+      "provider": "rubygems",
+      "capability": "gems.search",
+      "options": {
+        "query": "puma"
+      }
+    },
+    "record_id": "puma",
+    "host": "rubygems.org",
+    "fetched_at": "2026-12-13T18:10:51.441961Z"
+  },
+  {
+    "id": "holdout-packages-06",
+    "call": {
+      "provider": "packagist",
+      "capability": "packages.search",
+      "options": {
+        "query": "symfony/yaml",
+        "limit": 3
+      }
+    },
+    "record_id": "symfony/yaml",
+    "host": "packagist.org",
+    "fetched_at": "2026-12-13T18:11:43.930917Z"
+  },
+  {
+    "id": "holdout-packages-07",
+    "call": {
+      "provider": "nuget",
+      "capability": "packages.search",
+      "options": {
+        "query": "AutoMapper",
+        "limit": 3
+      }
+    },
+    "record_id": "AutoMapper",
+    "host": "azuresearch-usnc.nuget.org",
+    "fetched_at": "2026-12-13T18:10:54.895116Z"
+  },
+  {
+    "id": "holdout-packages-08",
+    "call": {
+      "provider": "nuget",
+      "capability": "packages.search",
+      "options": {
+        "query": "MediatR",
+        "limit": 3
+      }
+    },
+    "record_id": "MediatR",
+    "host": "azuresearch-usnc.nuget.org",
+    "fetched_at": "2026-12-13T18:11:45.765611Z"
+  },
+  {
+    "id": "holdout-packages-09",
+    "call": {
+      "provider": "pypi",
+      "capability": "packages.get",
+      "options": {
+        "project": "rich"
+      }
+    },
+    "record_id": "rich",
+    "host": "pypi.org",
+    "fetched_at": "2026-12-13T18:10:34.769618Z"
+  },
+  {
+    "id": "holdout-packages-10",
+    "call": {
+      "provider": "pypi",
+      "capability": "packages.get",
+      "options": {
+        "project": "tomli"
+      }
+    },
+    "record_id": "tomli",
+    "host": "pypi.org",
+    "fetched_at": "2026-12-13T18:11:40.204468Z"
+  },
+  {
+    "id": "holdout-media-01",
+    "call": {
+      "provider": "tvmaze",
+      "capability": "shows.search",
+      "options": {
+        "query": "Twin Peaks",
+        "limit": 3
+      }
+    },
+    "record_id": "tvmaze:show/156",
+    "host": "api.tvmaze.com",
+    "fetched_at": "2026-12-13T18:11:38.469811Z"
+  },
+  {
+    "id": "holdout-media-02",
+    "call": {
+      "provider": "tvmaze",
+      "capability": "shows.search",
+      "options": {
+        "query": "Schitt's Creek",
+        "limit": 3
+      }
+    },
+    "record_id": "tvmaze:show/1775",
+    "host": "api.tvmaze.com",
+    "fetched_at": "2026-12-13T18:11:36.517343Z"
+  },
+  {
+    "id": "holdout-media-03",
+    "call": {
+      "provider": "tvmaze",
+      "capability": "shows.search",
+      "options": {
+        "query": "Seinfeld",
+        "limit": 3
+      }
+    },
+    "record_id": "tvmaze:show/530",
+    "host": "api.tvmaze.com",
+    "fetched_at": "2026-12-13T18:11:34.431891Z"
+  },
+  {
+    "id": "holdout-media-04",
+    "call": {
+      "provider": "musicbrainz",
+      "capability": "artists.search",
+      "options": {
+        "query": "Low",
+        "limit": 4
+      }
+    },
+    "record_id": "musicbrainz:artist/42faad37-8aaa-42e4-a300-5a7dae79ed24",
+    "host": "musicbrainz.org",
+    "fetched_at": "2026-12-13T18:12:46.258873Z"
+  },
+  {
+    "id": "holdout-media-05",
+    "call": {
+      "provider": "musicbrainz",
+      "capability": "artists.search",
+      "options": {
+        "query": "Phoenix",
+        "limit": 4
+      }
+    },
+    "record_id": "musicbrainz:artist/8d455809-96b3-4bb6-8829-ea4beb580d35",
+    "host": "musicbrainz.org",
+    "fetched_at": "2026-12-13T18:12:41.189020Z"
+  },
+  {
+    "id": "holdout-media-06",
+    "call": {
+      "provider": "mlb-stats",
+      "capability": "teams.search",
+      "options": {
+        "query": "dodgers",
+        "season": 2024
+      }
+    },
+    "record_id": "mlb-stats:team/119",
+    "host": "statsapi.mlb.com",
+    "fetched_at": "2026-12-13T18:13:00.642343Z"
+  },
+  {
+    "id": "holdout-media-07",
+    "call": {
+      "provider": "mlb-stats",
+      "capability": "teams.search",
+      "options": {
+        "query": "guardians",
+        "season": 2024
+      }
+    },
+    "record_id": "mlb-stats:team/114",
+    "host": "statsapi.mlb.com",
+    "fetched_at": "2026-12-13T18:13:02.651848Z"
+  },
+  {
+    "id": "holdout-media-08",
+    "call": {
+      "provider": "nhl",
+      "capability": "teams.search",
+      "options": {
+        "query": "penguins"
+      }
+    },
+    "record_id": "nhl:team/5",
+    "host": "api.nhle.com",
+    "fetched_at": "2026-12-13T18:13:06.689687Z"
+  },
+  {
+    "id": "holdout-media-09",
+    "call": {
+      "provider": "openliga",
+      "capability": "matches.matchday",
+      "options": {
+        "league": "bl1",
+        "season": 2022,
+        "matchday": 5
+      }
+    },
+    "record_id": "openliga:match/63906",
+    "host": "api.openligadb.de",
+    "fetched_at": "2026-12-13T18:13:11.319930Z"
+  },
+  {
+    "id": "holdout-media-10",
+    "call": {
+      "provider": "openliga",
+      "capability": "matches.matchday",
+      "options": {
+        "league": "bl2",
+        "season": 2021,
+        "matchday": 8
+      }
+    },
+    "record_id": "openliga:match/61643",
+    "host": "api.openligadb.de",
+    "fetched_at": "2026-12-13T18:13:36.972362Z"
+  }
+]

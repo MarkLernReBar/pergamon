@@ -679,6 +679,125 @@
         "title": "Changes",
         "type": "object"
       },
+      "Company": {
+        "additionalProperties": false,
+        "properties": {
+          "fresh": {
+            "default": false,
+            "title": "Fresh",
+            "type": "boolean"
+          },
+          "inputs": {
+            "$ref": "#/components/schemas/CompanyInputs"
+          },
+          "limit": {
+            "default": 5,
+            "description": "Records per starting source, before linked detail",
+            "maximum": 20.0,
+            "minimum": 1.0,
+            "title": "Limit",
+            "type": "integer"
+          },
+          "preview": {
+            "default": false,
+            "title": "Preview",
+            "type": "boolean"
+          },
+          "previous": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Snapshot"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "workflow": {
+            "const": "company",
+            "title": "Workflow",
+            "type": "string"
+          }
+        },
+        "required": [
+          "workflow",
+          "inputs"
+        ],
+        "title": "Company",
+        "type": "object"
+      },
+      "CompanyInputs": {
+        "additionalProperties": false,
+        "properties": {
+          "cik": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9]{1,10}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cik"
+          },
+          "jurisdiction": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Z]{2}(-[A-Z0-9]{1,3})?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Jurisdiction"
+          },
+          "legal_name": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Legal Name"
+          },
+          "lei": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Za-z0-9]{20}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lei"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "enum": [
+                  "edgar-snapshot",
+                  "sec"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Required only with a CIK. A snapshot reads the local import.",
+            "title": "Source"
+          }
+        },
+        "title": "CompanyInputs",
+        "type": "object"
+      },
       "Compensation": {
         "properties": {
           "currency": {
@@ -2132,6 +2251,107 @@
         "title": "Filing",
         "type": "object"
       },
+      "FinancialInputs": {
+        "additionalProperties": false,
+        "properties": {
+          "cik": {
+            "pattern": "^[0-9]{1,10}$",
+            "title": "Cik",
+            "type": "string"
+          },
+          "concept": {
+            "pattern": "^[A-Za-z][A-Za-z0-9_]{0,199}$",
+            "title": "Concept",
+            "type": "string"
+          },
+          "form": {
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Form",
+            "type": "string"
+          },
+          "source": {
+            "enum": [
+              "sec",
+              "edgar-snapshot"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "taxonomy": {
+            "default": "us-gaap",
+            "enum": [
+              "us-gaap",
+              "ifrs-full",
+              "dei",
+              "srt"
+            ],
+            "title": "Taxonomy",
+            "type": "string"
+          },
+          "unit": {
+            "pattern": "^[A-Za-z0-9_./-]{1,40}$",
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "cik",
+          "concept",
+          "unit",
+          "form"
+        ],
+        "title": "FinancialInputs",
+        "type": "object"
+      },
+      "Financials": {
+        "additionalProperties": false,
+        "properties": {
+          "fresh": {
+            "default": false,
+            "title": "Fresh",
+            "type": "boolean"
+          },
+          "inputs": {
+            "$ref": "#/components/schemas/FinancialInputs"
+          },
+          "limit": {
+            "default": 5,
+            "description": "Records per starting source, before linked detail",
+            "maximum": 20.0,
+            "minimum": 1.0,
+            "title": "Limit",
+            "type": "integer"
+          },
+          "preview": {
+            "default": false,
+            "title": "Preview",
+            "type": "boolean"
+          },
+          "previous": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Snapshot"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "workflow": {
+            "const": "financials",
+            "title": "Workflow",
+            "type": "string"
+          }
+        },
+        "required": [
+          "workflow",
+          "inputs"
+        ],
+        "title": "Financials",
+        "type": "object"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -2143,6 +2363,94 @@
           }
         },
         "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "Hiring": {
+        "additionalProperties": false,
+        "properties": {
+          "fresh": {
+            "default": false,
+            "title": "Fresh",
+            "type": "boolean"
+          },
+          "inputs": {
+            "$ref": "#/components/schemas/HiringInputs"
+          },
+          "limit": {
+            "default": 5,
+            "description": "Records per starting source, before linked detail",
+            "maximum": 20.0,
+            "minimum": 1.0,
+            "title": "Limit",
+            "type": "integer"
+          },
+          "preview": {
+            "default": false,
+            "title": "Preview",
+            "type": "boolean"
+          },
+          "previous": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Snapshot"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "workflow": {
+            "const": "hiring",
+            "title": "Workflow",
+            "type": "string"
+          }
+        },
+        "required": [
+          "workflow",
+          "inputs"
+        ],
+        "title": "Hiring",
+        "type": "object"
+      },
+      "HiringInputs": {
+        "additionalProperties": false,
+        "properties": {
+          "board": {
+            "maxLength": 120,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "title": "Board",
+            "type": "string"
+          },
+          "provider": {
+            "enum": [
+              "greenhouse",
+              "lever",
+              "ashby",
+              "workable"
+            ],
+            "title": "Provider",
+            "type": "string"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          }
+        },
+        "required": [
+          "provider",
+          "board"
+        ],
+        "title": "HiringInputs",
         "type": "object"
       },
       "Investigation": {
@@ -2378,6 +2686,105 @@
         "type": "object"
       },
       "JsonValue": {},
+      "LicenseInputs": {
+        "additionalProperties": false,
+        "properties": {
+          "industry": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Industry"
+          },
+          "offset": {
+            "default": 0,
+            "maximum": 10000.0,
+            "minimum": 0.0,
+            "title": "Offset",
+            "type": "integer"
+          },
+          "query": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Query",
+            "type": "string"
+          },
+          "site": {
+            "enum": [
+              "austin",
+              "calgary",
+              "chicago",
+              "colorado",
+              "delaware",
+              "los-angeles",
+              "new-york",
+              "seattle",
+              "washington"
+            ],
+            "title": "Site",
+            "type": "string"
+          }
+        },
+        "required": [
+          "site",
+          "query"
+        ],
+        "title": "LicenseInputs",
+        "type": "object"
+      },
+      "Licenses": {
+        "additionalProperties": false,
+        "properties": {
+          "fresh": {
+            "default": false,
+            "title": "Fresh",
+            "type": "boolean"
+          },
+          "inputs": {
+            "$ref": "#/components/schemas/LicenseInputs"
+          },
+          "limit": {
+            "default": 5,
+            "description": "Records per starting source, before linked detail",
+            "maximum": 20.0,
+            "minimum": 1.0,
+            "title": "Limit",
+            "type": "integer"
+          },
+          "preview": {
+            "default": false,
+            "title": "Preview",
+            "type": "boolean"
+          },
+          "previous": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Snapshot"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "workflow": {
+            "const": "licenses",
+            "title": "Workflow",
+            "type": "string"
+          }
+        },
+        "required": [
+          "workflow",
+          "inputs"
+        ],
+        "title": "Licenses",
+        "type": "object"
+      },
       "Link-Input": {
         "additionalProperties": false,
         "description": "An identity decision, citing fields in this row from both records.",
@@ -2411,6 +2818,149 @@
           "fields"
         ],
         "title": "Link",
+        "type": "object"
+      },
+      "Market": {
+        "additionalProperties": false,
+        "properties": {
+          "fresh": {
+            "default": false,
+            "title": "Fresh",
+            "type": "boolean"
+          },
+          "inputs": {
+            "$ref": "#/components/schemas/MarketInputs"
+          },
+          "limit": {
+            "default": 5,
+            "description": "Records per starting source, before linked detail",
+            "maximum": 20.0,
+            "minimum": 1.0,
+            "title": "Limit",
+            "type": "integer"
+          },
+          "preview": {
+            "default": false,
+            "title": "Preview",
+            "type": "boolean"
+          },
+          "previous": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Snapshot"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "workflow": {
+            "const": "market",
+            "title": "Workflow",
+            "type": "string"
+          }
+        },
+        "required": [
+          "workflow",
+          "inputs"
+        ],
+        "title": "Market",
+        "type": "object"
+      },
+      "MarketInputs": {
+        "additionalProperties": false,
+        "properties": {
+          "activity": {
+            "description": "French NAF activity code",
+            "pattern": "^[0-9]{2}\\.[0-9]{2}[A-Z]$",
+            "title": "Activity",
+            "type": "string"
+          },
+          "department": {
+            "description": "Local INSEE department",
+            "pattern": "^(0[1-9]|1[0-9]|2[1-9]|[3-8][0-9]|9[0-5]|2[AB]|97[1-8]|98[46-9])$",
+            "title": "Department",
+            "type": "string"
+          },
+          "page": {
+            "default": 1,
+            "maximum": 10000.0,
+            "minimum": 1.0,
+            "title": "Page",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "activity",
+          "department"
+        ],
+        "title": "MarketInputs",
+        "type": "object"
+      },
+      "Monitor": {
+        "additionalProperties": false,
+        "properties": {
+          "fresh": {
+            "default": false,
+            "title": "Fresh",
+            "type": "boolean"
+          },
+          "inputs": {
+            "$ref": "#/components/schemas/MonitorInputs"
+          },
+          "limit": {
+            "default": 5,
+            "description": "Records per starting source, before linked detail",
+            "maximum": 20.0,
+            "minimum": 1.0,
+            "title": "Limit",
+            "type": "integer"
+          },
+          "preview": {
+            "default": false,
+            "title": "Preview",
+            "type": "boolean"
+          },
+          "previous": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Snapshot"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "workflow": {
+            "const": "monitor",
+            "title": "Workflow",
+            "type": "string"
+          }
+        },
+        "required": [
+          "workflow",
+          "inputs"
+        ],
+        "title": "Monitor",
+        "type": "object"
+      },
+      "MonitorInputs": {
+        "additionalProperties": false,
+        "properties": {
+          "calls": {
+            "items": {
+              "$ref": "#/components/schemas/RecordCall"
+            },
+            "maxItems": 20,
+            "minItems": 1,
+            "title": "Calls",
+            "type": "array"
+          }
+        },
+        "required": [
+          "calls"
+        ],
+        "title": "MonitorInputs",
         "type": "object"
       },
       "Observation": {
@@ -2804,6 +3354,69 @@
           }
         },
         "title": "Page",
+        "type": "object"
+      },
+      "Paper": {
+        "additionalProperties": false,
+        "properties": {
+          "fresh": {
+            "default": false,
+            "title": "Fresh",
+            "type": "boolean"
+          },
+          "inputs": {
+            "$ref": "#/components/schemas/PaperInputs"
+          },
+          "limit": {
+            "default": 5,
+            "description": "Records per starting source, before linked detail",
+            "maximum": 20.0,
+            "minimum": 1.0,
+            "title": "Limit",
+            "type": "integer"
+          },
+          "preview": {
+            "default": false,
+            "title": "Preview",
+            "type": "boolean"
+          },
+          "previous": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Snapshot"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "workflow": {
+            "const": "paper",
+            "title": "Workflow",
+            "type": "string"
+          }
+        },
+        "required": [
+          "workflow",
+          "inputs"
+        ],
+        "title": "Paper",
+        "type": "object"
+      },
+      "PaperInputs": {
+        "additionalProperties": false,
+        "properties": {
+          "doi": {
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Doi",
+            "type": "string"
+          }
+        },
+        "required": [
+          "doi"
+        ],
+        "title": "PaperInputs",
         "type": "object"
       },
       "Person": {
@@ -3877,10 +4490,10 @@
         },
         "required": [
           "status",
-          "question",
           "guidance",
-          "recipe",
-          "coverage"
+          "coverage",
+          "question",
+          "recipe"
         ],
         "title": "Report",
         "type": "object"
@@ -3968,10 +4581,10 @@
         },
         "required": [
           "status",
-          "question",
           "guidance",
-          "recipe",
-          "coverage"
+          "coverage",
+          "question",
+          "recipe"
         ],
         "title": "Report",
         "type": "object"
@@ -4330,6 +4943,11 @@
             "title": "Excluded",
             "type": "integer"
           },
+          "incomplete": {
+            "default": false,
+            "title": "Incomplete",
+            "type": "boolean"
+          },
           "limitations": {
             "anyOf": [
               {
@@ -4428,6 +5046,107 @@
           "status"
         ],
         "title": "SourceResult",
+        "type": "object"
+      },
+      "Spending": {
+        "additionalProperties": false,
+        "properties": {
+          "fresh": {
+            "default": false,
+            "title": "Fresh",
+            "type": "boolean"
+          },
+          "inputs": {
+            "$ref": "#/components/schemas/SpendingInputs"
+          },
+          "limit": {
+            "default": 5,
+            "description": "Records per starting source, before linked detail",
+            "maximum": 20.0,
+            "minimum": 1.0,
+            "title": "Limit",
+            "type": "integer"
+          },
+          "preview": {
+            "default": false,
+            "title": "Preview",
+            "type": "boolean"
+          },
+          "previous": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Snapshot"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "workflow": {
+            "const": "spending",
+            "title": "Workflow",
+            "type": "string"
+          }
+        },
+        "required": [
+          "workflow",
+          "inputs"
+        ],
+        "title": "Spending",
+        "type": "object"
+      },
+      "SpendingInputs": {
+        "additionalProperties": false,
+        "properties": {
+          "end_date": {
+            "format": "date",
+            "title": "End Date",
+            "type": "string"
+          },
+          "keyword": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Keyword"
+          },
+          "page": {
+            "default": 1,
+            "maximum": 1000.0,
+            "minimum": 1.0,
+            "title": "Page",
+            "type": "integer"
+          },
+          "recipient": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recipient"
+          },
+          "start_date": {
+            "format": "date",
+            "title": "Start Date",
+            "type": "string"
+          }
+        },
+        "required": [
+          "start_date",
+          "end_date"
+        ],
+        "title": "SpendingInputs",
         "type": "object"
       },
       "Study": {
@@ -4849,6 +5568,353 @@
         "title": "ValidationError",
         "type": "object"
       },
+      "WorkflowInfo": {
+        "additionalProperties": false,
+        "properties": {
+          "example": {
+            "discriminator": {
+              "mapping": {
+                "company": "#/components/schemas/Company",
+                "financials": "#/components/schemas/Financials",
+                "hiring": "#/components/schemas/Hiring",
+                "licenses": "#/components/schemas/Licenses",
+                "market": "#/components/schemas/Market",
+                "monitor": "#/components/schemas/Monitor",
+                "paper": "#/components/schemas/Paper",
+                "spending": "#/components/schemas/Spending"
+              },
+              "propertyName": "workflow"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Company"
+              },
+              {
+                "$ref": "#/components/schemas/Market"
+              },
+              {
+                "$ref": "#/components/schemas/Hiring"
+              },
+              {
+                "$ref": "#/components/schemas/Spending"
+              },
+              {
+                "$ref": "#/components/schemas/Financials"
+              },
+              {
+                "$ref": "#/components/schemas/Paper"
+              },
+              {
+                "$ref": "#/components/schemas/Licenses"
+              },
+              {
+                "$ref": "#/components/schemas/Monitor"
+              }
+            ],
+            "title": "Example"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "input_schema": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
+            "title": "Input Schema",
+            "type": "object"
+          },
+          "limitations": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Limitations",
+            "type": "array"
+          },
+          "scope": {
+            "title": "Scope",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "scope",
+          "limitations",
+          "input_schema",
+          "example"
+        ],
+        "title": "WorkflowInfo",
+        "type": "object"
+      },
+      "WorkflowReport-Input": {
+        "additionalProperties": false,
+        "properties": {
+          "alternatives": {
+            "items": {
+              "$ref": "#/components/schemas/RecordCall"
+            },
+            "title": "Alternatives",
+            "type": "array"
+          },
+          "calls": {
+            "description": "Starting plan only. Count sources for actual calls.",
+            "items": {
+              "$ref": "#/components/schemas/RecordCall"
+            },
+            "title": "Calls",
+            "type": "array"
+          },
+          "changes": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Changes"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "conditional": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Conditional",
+            "type": "array"
+          },
+          "coverage": {
+            "$ref": "#/components/schemas/Coverage"
+          },
+          "guidance": {
+            "title": "Guidance",
+            "type": "string"
+          },
+          "recipe": {
+            "discriminator": {
+              "mapping": {
+                "company": "#/components/schemas/Company",
+                "financials": "#/components/schemas/Financials",
+                "hiring": "#/components/schemas/Hiring",
+                "licenses": "#/components/schemas/Licenses",
+                "market": "#/components/schemas/Market",
+                "monitor": "#/components/schemas/Monitor",
+                "paper": "#/components/schemas/Paper",
+                "spending": "#/components/schemas/Spending"
+              },
+              "propertyName": "workflow"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Company"
+              },
+              {
+                "$ref": "#/components/schemas/Market"
+              },
+              {
+                "$ref": "#/components/schemas/Hiring"
+              },
+              {
+                "$ref": "#/components/schemas/Spending"
+              },
+              {
+                "$ref": "#/components/schemas/Financials"
+              },
+              {
+                "$ref": "#/components/schemas/Paper"
+              },
+              {
+                "$ref": "#/components/schemas/Licenses"
+              },
+              {
+                "$ref": "#/components/schemas/Monitor"
+              }
+            ],
+            "title": "Recipe"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/Row-Input"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "snapshot": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Snapshot"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sources": {
+            "description": "One entry per logical call, including failures, retries and cache hits.",
+            "items": {
+              "$ref": "#/components/schemas/SourceResult"
+            },
+            "title": "Sources",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "complete",
+              "partial",
+              "failed",
+              "empty",
+              "clarify",
+              "unsupported",
+              "preview"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "guidance",
+          "coverage",
+          "recipe"
+        ],
+        "title": "WorkflowReport",
+        "type": "object"
+      },
+      "WorkflowReport-Output": {
+        "additionalProperties": false,
+        "properties": {
+          "alternatives": {
+            "items": {
+              "$ref": "#/components/schemas/RecordCall"
+            },
+            "title": "Alternatives",
+            "type": "array"
+          },
+          "calls": {
+            "description": "Starting plan only. Count sources for actual calls.",
+            "items": {
+              "$ref": "#/components/schemas/RecordCall"
+            },
+            "title": "Calls",
+            "type": "array"
+          },
+          "changes": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Changes"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "conditional": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Conditional",
+            "type": "array"
+          },
+          "coverage": {
+            "$ref": "#/components/schemas/Coverage"
+          },
+          "guidance": {
+            "title": "Guidance",
+            "type": "string"
+          },
+          "recipe": {
+            "discriminator": {
+              "mapping": {
+                "company": "#/components/schemas/Company",
+                "financials": "#/components/schemas/Financials",
+                "hiring": "#/components/schemas/Hiring",
+                "licenses": "#/components/schemas/Licenses",
+                "market": "#/components/schemas/Market",
+                "monitor": "#/components/schemas/Monitor",
+                "paper": "#/components/schemas/Paper",
+                "spending": "#/components/schemas/Spending"
+              },
+              "propertyName": "workflow"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Company"
+              },
+              {
+                "$ref": "#/components/schemas/Market"
+              },
+              {
+                "$ref": "#/components/schemas/Hiring"
+              },
+              {
+                "$ref": "#/components/schemas/Spending"
+              },
+              {
+                "$ref": "#/components/schemas/Financials"
+              },
+              {
+                "$ref": "#/components/schemas/Paper"
+              },
+              {
+                "$ref": "#/components/schemas/Licenses"
+              },
+              {
+                "$ref": "#/components/schemas/Monitor"
+              }
+            ],
+            "title": "Recipe"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/Row-Output"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "snapshot": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Snapshot"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sources": {
+            "description": "One entry per logical call, including failures, retries and cache hits.",
+            "items": {
+              "$ref": "#/components/schemas/SourceResult"
+            },
+            "title": "Sources",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "complete",
+              "partial",
+              "failed",
+              "empty",
+              "clarify",
+              "unsupported",
+              "preview"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "guidance",
+          "coverage",
+          "recipe"
+        ],
+        "title": "WorkflowReport",
+        "type": "object"
+      },
       "pergamon__primitives__Link": {
         "properties": {
           "media_type": {
@@ -4924,7 +5990,7 @@
   "info": {
     "description": "The open-source data library you can run yourself.",
     "title": "Pergamon",
-    "version": "0.5.0"
+    "version": "0.6.0"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -5941,6 +7007,155 @@
         "summary": "Skill",
         "tags": [
           "skills"
+        ]
+      }
+    },
+    "/v1/workflows": {
+      "get": {
+        "description": "Browse named research workflows, input schemas and example requests.",
+        "operationId": "workflows_v1_workflows_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/WorkflowInfo"
+                  },
+                  "title": "Response Workflows V1 Workflows Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Workflows",
+        "tags": [
+          "research"
+        ]
+      }
+    },
+    "/v1/workflows/export": {
+      "post": {
+        "description": "Check saved field references and export without another publisher call.",
+        "operationId": "workflow_export_v1_workflows_export_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkflowReport-Input"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Workflow Export",
+        "tags": [
+          "research"
+        ]
+      }
+    },
+    "/v1/workflows/run": {
+      "post": {
+        "description": "Validate a plan locally or run it and obtain a reusable, cited table.",
+        "operationId": "workflow_v1_workflows_run_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "discriminator": {
+                  "mapping": {
+                    "company": "#/components/schemas/Company",
+                    "financials": "#/components/schemas/Financials",
+                    "hiring": "#/components/schemas/Hiring",
+                    "licenses": "#/components/schemas/Licenses",
+                    "market": "#/components/schemas/Market",
+                    "monitor": "#/components/schemas/Monitor",
+                    "paper": "#/components/schemas/Paper",
+                    "spending": "#/components/schemas/Spending"
+                  },
+                  "propertyName": "workflow"
+                },
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/Company"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Market"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Hiring"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Spending"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Financials"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Paper"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Licenses"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Monitor"
+                  }
+                ],
+                "title": "Request"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkflowReport-Output"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Workflow",
+        "tags": [
+          "research"
         ]
       }
     }

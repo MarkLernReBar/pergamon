@@ -174,5 +174,11 @@
   {"id":"housing","title":"Check a housing lottery","terms":"rental home affordable lottery HUD","providers":["listed-homes"],"operation":"housing-lotteries.search"},
   {"id":"lodging","title":"Find accommodation in South Tyrol","terms":"camping lodging hotel room Bolzano","providers":["odh-stays"]},
   {"id":"visibility","title":"Check a GOV.UK search position","terms":"rank visibility search result","providers":["govuk-search"]},
-  {"id":"matchups","title":"Compare fantasy football scores","terms":"historical league games points scoring rules","providers":["sleeper"]}
+  {"id":"matchups","title":"Compare fantasy football scores","terms":"historical league games points scoring rules","providers":["sleeper"]},
+  {"id":"trending-searches","title":"See what is trending in search","terms":"google trends trending now searches keywords demand country market","providers":["google-trends-rss"],"operation":"searches.trending"},
+  {"id":"tv-commercials","title":"Find archived TV commercials","terms":"advertising ads advertiser brand commercials campaign creative archive","providers":["adviews"],"operation":"commercials.search"},
+  {"id":"fleet-resale","title":"Check fleet equipment resale prices","terms":"used vehicle truck sold surplus auction price resale equipment Seattle","providers":["fleet-sales"]},
+  {"id":"company-parents","title":"Find a company's parent","terms":"parent subsidiary ultimate parent consolidation ownership group LEI","providers":["gleif"],"operation":"lei-records.parents"},
+  {"id":"french-market","title":"List French companies by activity and department","terms":"France market NAF APE activity code department territory SIREN prospects","providers":["fr-recherche-entreprises"],"operation":"companies.market"},
+  {"id":"buyer-contacts","title":"Find a UK buyer's published contact mailbox","terms":"public buyer procurement contact mailbox email tender notice authority","providers":["contracts-finder"],"operation":"notices.buyer_contacts"}
 ]

@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from typing import NamedTuple
+from typing import Generic, NamedTuple, TypeVar
 
-from pergamon.questions import AskRequest, Fact, Report, Row
+from pergamon.questions import AskRequest, CitedTable, Fact, Report, Row
 from pergamon.research import Record, RecordCall, RecordsRequest, Research
 from pergamon.tables import record_row
 
@@ -25,17 +25,23 @@ class Pick(NamedTuple):
         return Fact(value=value, source=self.source, record_id=self.record.id, path=path)
 
 
-class Run:
-    def __init__(self, service: Research, request: AskRequest, report: Report, request_id: str):
+_Table = TypeVar("_Table", bound=CitedTable)
+
+
+class TableRun(Generic[_Table]):
+    def __init__(
+        self, service: Research, report: _Table, request_id: str, *, max_calls: int, fresh: bool
+    ) -> None:
         self.service = service
-        self.request = request
+        self.max_calls = max_calls
+        self.fresh = fresh
         self.report = report
         self.request_id = request_id
         self.incomplete = False
 
     @property
     def remaining(self) -> int:
-        return self.request.max_calls - len(self.report.sources)
+        return self.max_calls - len(self.report.sources)
 
     def note(self, message: str, *, incomplete: bool = False) -> None:
         if message not in self.report.coverage.limitations:
@@ -59,7 +65,7 @@ class Run:
                     incomplete=True,
                 )
                 return [[] for _ in scheduled]
-        if self.request.fresh or self.request.previous:
+        if self.fresh:
             scheduled = [c.model_copy(update={"cache_ttl_seconds": 0}) for c in scheduled]
         # Question answers cite the precision the publisher supplied. The lower-level
         # record API retains its normalized timestamps for existing integrations.
@@ -106,6 +112,8 @@ class Run:
         for source in response.sources:
             index = len(self.report.sources)
             self.report.sources.append(source)
+            if source.incomplete:
+                self.note("Part of the publisher lookup failed.", incomplete=True)
             if source.limitations:
                 self.note(source.limitations)
             # Every record presented as a fact must have external provenance.
@@ -169,7 +177,7 @@ class Run:
         if len(report.calls) != len(report.sources):
             report.guidance += (
                 f" The plan has {len(report.calls)} starting calls. "
-                f"The run used {len(report.sources)} of {self.request.max_calls} logical calls. "
+                f"The run used {len(report.sources)} of {self.max_calls} logical calls. "
                 "See sources for every result."
             )
         if report.status == "partial" and report.coverage.exhaustive:
@@ -177,3 +185,12 @@ class Run:
                 " The base register is complete within scope. Follow-up evidence has gaps. "
                 "A missing row on a partial refresh stays unobserved."
             )
+
+
+class Run(TableRun[Report]):
+    def __init__(self, service: Research, request: AskRequest, report: Report, request_id: str):
+        super().__init__(
+            service, report, request_id, max_calls=request.max_calls,
+            fresh=request.fresh or request.previous is not None,
+        )
+        self.request = request

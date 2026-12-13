@@ -17,7 +17,7 @@ import re
 import unicodedata
 from collections import Counter
 
-from pergamon.intents import Route
+from pergamon.intents import Route, call
 from pergamon.questions import Link, Row
 from pergamon.run import Pick, Run
 
@@ -60,7 +60,8 @@ _CONTRAST = re.compile(
     r"(?i)\s*,?\s*(?:as\s+opposed\s+to|rather\s+than|instead\s+of|unlike|other\s+than|"
     r"not\s+(?:its|the|their|this|that|those|these))\b.*$"
 )
-_SENTENCE = re.compile(r"(?<=[.!?])\s+(?=[\"'“‘(]?[A-Z0-9])")
+# A short capitalised abbreviation ("St.", "Mt.", "Dr.") ends a word, not a sentence.
+_SENTENCE = re.compile(r"(?<!\b[A-Z][a-z]\.)(?<=[.!?])\s+(?=[\"'“‘(]?[A-Z0-9])")
 _LEADING_SKIP = frozenset(
     """
     i we you he she it they this that these those the a an one two three some any all both
@@ -182,12 +183,31 @@ class PlaceRoute(Route):
     """
 
     target: str | None = None
+    # A name guessed from word order must be the record's own name, not a mention in it.
+    exact_name: bool = False
+    # The country a directory query is limited to, spelled out for a second gazetteer.
+    country_name: str | None = None
+    # A capital asked for by country: the country's name and ISO code, resolved through a
+    # registry that states the relation and then located by a gazetteer.
+    capital_of: str | None = None
+    capital_code: str | None = None
     settlement: bool = False
     region: str | None = None
     region_codes: tuple[str, ...] = ()
+    # Finer qualifiers the question states ("Cuzco Department"); a record that states them
+    # is preferred, and one that cannot be checked against them is reported as such.
+    qualifiers: tuple[str, ...] = ()
     fields: tuple[str, ...] = ()
     demand: tuple[str, ...] = ()
     exclude: tuple[str, ...] = ()
+
+
+def _named(pick: Pick, target: str) -> bool:
+    """Whether the record's own title (or, for a directory entry, its slug) is the target."""
+    if fold(pick.record.title) == target:
+        return True
+    slug = pick.record.id.rsplit(":", 1)[-1]
+    return pick.record.id.startswith("citybikes:") and fold(slug.replace("-", " ")) == target
 
 
 def _matches(route: PlaceRoute, records: list[Pick]) -> tuple[list[Pick], list[Pick]]:
@@ -208,12 +228,27 @@ def _matches(route: PlaceRoute, records: list[Pick]) -> tuple[list[Pick], list[P
                 continue
         if not target:
             loose.append(pick)
-        elif f" {target} " in text:
-            if fold(pick.record.title) == target:
-                exact.append(pick)
-            else:
-                loose.append(pick)
+        elif _named(pick, target):
+            exact.append(pick)
+        elif f" {target} " in text and not route.exact_name:
+            loose.append(pick)
     return exact, loose
+
+
+def _prefer_stated(run: Run, route: PlaceRoute, picks: list[Pick]) -> list[Pick]:
+    """Keep the records that state every finer qualifier the question gave, when any do."""
+    wanted = [fold(item) for item in route.qualifiers if fold(item)]
+    if not wanted or not picks:
+        return picks
+    stated = [p for p in picks if all(f" {item} " in _text(p) for item in wanted)]
+    if stated:
+        return stated
+    run.note(
+        "No returned record states "
+        + " or ".join(repr(item) for item in route.qualifiers)
+        + ". The match rests on the name and the country."
+    )
+    return picks
 
 
 def _settled(pick: Pick) -> bool:
@@ -227,7 +262,11 @@ def _populated(pick: Pick) -> bool:
     kind = pick.record.facts.get("place_type")
     if not isinstance(kind, str):
         return False
-    return kind.startswith("PPLA") or kind.casefold() in _POPULATED
+    # GeoNames: PPL is an ordinary populated place, PPLA* an administrative seat, PPLC the
+    # national capital and PPLG a seat of government; PPLX (a section) and PPLH are not.
+    if kind in {"PPL", "PPLC", "PPLG"} or kind.startswith("PPLA"):
+        return True
+    return kind.casefold() in _POPULATED
 
 
 async def _translated_city(
@@ -345,6 +384,109 @@ async def _retry_spelling(run: Run, route: PlaceRoute, size: int) -> list[Pick]:
     return picks
 
 
+_CITY_TYPES = frozenset({"city", "town", "village", "municipality"})
+_AREA_TYPES = frozenset({"state", "district"})
+
+
+def _osm_key(pick: Pick) -> tuple[str | None, str | None]:
+    ids = pick.record.identifiers
+    return ids.get("osm_type"), ids.get("osm_id")
+
+
+async def _endonym_networks(
+    run: Run, route: PlaceRoute, size: int
+) -> tuple[list[Pick], Pick, str] | None:
+    """Find networks a directory lists under the city's local name.
+
+    Directories spell a city the way its country does ("Wien"), while a question often uses
+    the exonym ("Vienna"). One map object that carries both names ties them together, the
+    same test used for translated municipalities. The city's own point stays a separate
+    reference because the map and the directory use different points.
+    """
+    primary = route.calls[0]
+    if (
+        primary.provider != "citybikes"
+        or not route.target
+        or route.exact_name
+        or run.remaining < 3
+    ):
+        return None
+    # The map lookup is previewed with the route; it identifies the city, never answers.
+    search = next((c for c in route.alternatives if c.provider == "photon"), None)
+    if search is None:
+        return None
+    columns = ("country", "country_code")
+    local = await run.read(search, 5, columns=columns)
+    english = await run.read(
+        search.model_copy(update={"options": {**search.options, "language": "en"}}),
+        5,
+        columns=columns,
+    )
+    code = str(primary.options.get("country") or "").casefold()
+    target = fold(route.target)
+
+    def city(pick: Pick, kinds: frozenset[str]) -> bool:
+        kind = pick.record.facts.get("place_type")
+        country = str(pick.record.facts.get("country_code") or "").casefold()
+        return (
+            isinstance(kind, str)
+            and kind.casefold() in kinds
+            and fold(pick.record.title) == target
+            and (not code or country == code)
+        )
+
+    # A city that is also an administrative area (a city-state, a federal district) is typed
+    # as a state or district by the map, so those count when no settlement carries the name.
+    named = [pick for pick in english if city(pick, _CITY_TYPES)] or [
+        pick for pick in english if city(pick, _AREA_TYPES)
+    ]
+    keys = {_osm_key(p) for p in named}
+    if not keys or any(None in key for key in keys):
+        return None
+    by_key = {_osm_key(p): p for p in local}
+    # Several map objects may share the name, but only one local spelling can be searched.
+    spellings = {by_key[key].record.title for key in keys if key in by_key}
+    if len(spellings) != 1 or not all(key in by_key for key in keys) or (
+        len(keys) > 1 and fold(next(iter(spellings))) == target
+    ):
+        if len(keys) > 1:
+            run.note(
+                "Several map places carry this name, so a local spelling was not assumed.",
+                incomplete=True,
+            )
+        return None
+    original = by_key[next(iter(keys))]
+    spelled = original.record.title
+    if not spelled or fold(spelled) == target:
+        return None
+    options = {**primary.options, "query": spelled[:60]}
+    picks = await run.read(
+        primary.model_copy(update={"options": options}), size, columns=route.fields
+    )
+    # A directory can shorten the generic Spanish prefix in a municipal name.
+    # Accept the abbreviation only if the complete city and country both match.
+    country = str(original.record.facts.get("country_code") or "").upper()
+    if not picks and country and re.match(r"(?i)^ciudad\s+", spelled) and run.remaining:
+        short = re.sub(r"(?i)^ciudad\s+", "Cd ", spelled)
+        if len(short) <= 60:
+            options = {**options, "query": short, "country": country}
+            candidates = await run.read(
+                primary.model_copy(update={"options": options}), size, columns=route.fields
+            )
+            picks = [
+                pick for pick in candidates
+                if fold(str(pick.record.facts.get("address"))) == fold(f"{short}, {country}")
+            ]
+            if picks:
+                run.note(f"The directory abbreviates {spelled!r} as {short!r}.")
+                return picks, original, short
+    if picks:
+        run.note(
+            f"The directory lists this city as {spelled!r}. One map object carries both names."
+        )
+    return picks, original, spelled
+
+
 async def _city_reference(run: Run, route: PlaceRoute, primary: Pick) -> Row:
     """Compare named municipal points independently of weather grid coordinates."""
     row = primary.row()
@@ -387,11 +529,100 @@ async def _city_reference(run: Run, route: PlaceRoute, primary: Pick) -> Row:
     return row
 
 
+async def _capital_city(run: Run, route: PlaceRoute, size: int) -> list[Row]:
+    """Locate the capital a registry states for a country, citing each step.
+
+    The country is the Wikidata entity whose ISO code is the one the question's country
+    carries. Its single current capital is located by a gazetteer place with the same name
+    in the same country. Several capitals, an ended or contested statement, a different
+    country or an ambiguous place leave the capital unconfirmed.
+    """
+    assert route.capital_of and route.capital_code
+    owner = route.capital_of
+    code = route.capital_code.casefold()
+    candidates = await run.read(route.calls[0], 5)
+    # A registry entity is large, so read the ones labelled with the name first and few.
+    labelled = sorted(candidates, key=lambda p: fold(p.record.title) != fold(owner))
+    country: Pick | None = None
+    for candidate in labelled[:3]:
+        key = candidate.record.identifiers.get("wikidata")
+        if not key or run.remaining < 3:
+            continue
+        got = await run.read(call("wikidata", "entities.get", id=key, language="en"), 1)
+        entity = next((p for p in got if p.record.identifiers.get("wikidata") == key), None)
+        if entity and str(entity.record.identifiers.get("country_iso2", "")).casefold() == code:
+            country = entity
+            break
+    if country is None:
+        run.note(
+            f"No registry entity for {owner!r} carries ISO code {code.upper()}.",
+            incomplete=True,
+        )
+        return []
+    capital_key = country.record.identifiers.get("capital_wikidata")
+    if not capital_key:
+        run.note(
+            f"The registry does not state exactly one current capital for {country.record.title}. "
+            "Several, ended or contested capitals leave it unconfirmed.",
+            incomplete=True,
+        )
+        return []
+    got = await run.read(call("wikidata", "entities.get", id=capital_key, language="en"), 1)
+    capital = next((p for p in got if p.record.identifiers.get("wikidata") == capital_key), None)
+    if capital is None or not capital.record.title or capital.record.title == capital_key:
+        run.note("The registry's capital entity has no readable name.", incomplete=True)
+        return []
+    name = fold(capital.record.title)
+    places: list[Pick] = []
+    for query in (f"{capital.record.title}, {owner}", capital.record.title):
+        found = await run.read(
+            call("openmeteo", "geocoding.search", name=query, count=10),
+            10,
+            columns=("country_code", "country", "admin1"),
+        )
+        places = [
+            p
+            for p in found
+            if fold(p.record.title) == name
+            and str(p.record.facts.get("country_code", "")).casefold() == code
+        ]
+        if places or run.remaining < 1:
+            break
+    capitals = [p for p in places if str(p.record.facts.get("place_type")) == "PPLC"]
+    chosen = capitals or places
+    if len(chosen) != 1:
+        run.note(
+            f"{'Several' if chosen else 'No'} gazetteer places named {capital.record.title!r} "
+            f"in {country.record.title} could be its capital.",
+            incomplete=True,
+        )
+        return []
+    place = chosen[0]
+    row = place.row()
+    row.fields["capital_of"] = country.fact("title")
+    row.fields["country_iso2"] = country.fact("identifiers.country_iso2")
+    row.fields["capital_label"] = capital.fact("title")
+    row.fields["capital_wikidata"] = capital.fact("identifiers.wikidata")
+    row.links["capital_chain"] = Link(
+        status="match" if capitals else "unresolved",
+        reason=(
+            "The registry states this entity as the country's only current capital. The "
+            "gazetteer place has the same name, the same country code"
+            + (" and its capital feature class." if capitals else ", but no capital class.")
+            + " The two sources share no identifier."
+        ),
+        fields=["country_iso2", "capital_label", "title"],
+    )
+    return [row]
+
+
 async def collect(run: Run, route: Route) -> list[Row]:
     """Read the route's calls, then keep and order only the records the question asked for."""
     if not isinstance(route, PlaceRoute):
         raise TypeError("collect() needs a PlaceRoute")
     size = min(route.limit or run.request.limit or 10, run.request.limit or 200)
+    if route.capital_of:
+        return await _capital_city(run, route, size)
     if route.demand or route.exclude:
         size = max(size, 20)
     if route.target and route.limit is None and {c.capability for c in route.calls} & _DIRECTORY:
@@ -400,7 +631,7 @@ async def collect(run: Run, route: Route) -> list[Row]:
         groups = [await run.read(route.calls[0], size, columns=route.fields)]
     else:
         groups = await run.read_many(route.calls, size, columns=route.fields)
-    if not any(groups) and route.alternatives:
+    if not any(groups) and route.alternatives and route.calls[0].provider != "citybikes":
         for substitute in route.alternatives:
             alternate = await run.read(substitute, size, columns=route.fields)
             if alternate:
@@ -420,18 +651,32 @@ async def collect(run: Run, route: Route) -> list[Row]:
                 seen.add(pick.record.id)
                 records.append(pick)
     exact, loose = _matches(route, records)
+    exact = _prefer_stated(run, route, exact)
     if route.settlement and not exact:
         if translated := await _translated_city(run, route, records, size):
             return translated
         run.note("No exact match confirmed this municipality. Supply the region or local name.",
                  incomplete=True)
         return []
+    if route.target and not exact and not loose and route.calls[0].provider == "photon":
+        # The map index can return only local-script names; the geocoder lists the English one.
+        for substitute in route.alternatives:
+            for pick in await run.read(substitute, size, columns=route.fields):
+                if pick.record.id not in seen:
+                    seen.add(pick.record.id)
+                    records.append(pick)
+        exact, loose = _matches(route, records)
     if route.target and not exact and not loose:
         for pick in await _retry_spelling(run, route, size):
             if pick.record.id not in seen:
                 seen.add(pick.record.id)
                 records.append(pick)
         exact, loose = _matches(route, records)
+    city_point: Pick | None = None
+    if not exact and not loose and (found := await _endonym_networks(run, route, size)):
+        picks, city_point, spelled = found
+        records.extend(p for p in picks if p.record.id not in seen)
+        exact, loose = _matches(route.model_copy(update={"target": spelled}), picks)
     if not exact and not loose:
         if route.target:
             run.note(
@@ -480,6 +725,25 @@ async def collect(run: Run, route: Route) -> list[Row]:
     caps = [value for value in (route.limit, run.request.limit) if value]
     if caps:
         preferred = preferred[: min(caps)]
+    if city_point is not None:
+        return [_with_city_point(run, pick, city_point) for pick in preferred]
     if len(preferred) == 1:
         return [await _city_reference(run, route, preferred[0])]
     return [pick.row() for pick in preferred]
+
+
+def _with_city_point(run: Run, network: Pick, point: Pick) -> Row:
+    """Keep the directory's coordinates and the map's city point as two separate records."""
+    row = network.row()
+    other = point.row()
+    names = ("title", "address", "latitude", "longitude")
+    if not all(name in other.fields for name in names):
+        return row
+    row.fields.update({"map_" + name: other.fields[name] for name in names})
+    row.links["map_point"] = Link(
+        status="unresolved",
+        reason="The directory lists its own point for the network. The map point is the "
+        "city's. They share no registry identifier and are not merged.",
+        fields=[*(name for name in names if name in row.fields), *("map_" + n for n in names)],
+    )
+    return row

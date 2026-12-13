@@ -15,6 +15,7 @@ from pydantic import (
     JsonValue,
     ValidationError,
     create_model,
+    model_validator,
 )
 
 from pergamon.contracts import AdapterResult, CapabilityDescriptor, Page, ProviderDescriptor
@@ -71,6 +72,26 @@ class ManifestCapability(BaseModel):
     timeout_seconds: float | None = Field(default=None, gt=0, le=120)
 
 
+class ManifestExample(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    capability: str = Field(pattern=r"^[a-z0-9][a-z0-9_.-]*$")
+    options: dict[str, JsonValue]
+
+
+class ManifestPublication(BaseModel):
+    """Build-time metadata that places a reviewed keyless manifest in the explorer.
+
+    It names an existing task card and gives one example per capability. The build derives the
+    live-verification cases, the explorer category and the task listing from it.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    task: str = Field(pattern=r"^[a-z0-9-]+$")
+    examples: tuple[ManifestExample, ...] = Field(min_length=1)
+
+
 class ProviderManifest(BaseModel):
     id: str = Field(pattern=r"^[a-z0-9][a-z0-9-]*$")
     name: str
@@ -84,6 +105,39 @@ class ProviderManifest(BaseModel):
     cache_ttl_seconds: int | None = Field(default=None, ge=0, le=604_800)
     timeout_seconds: float | None = Field(default=None, gt=0, le=120)
     capabilities: tuple[ManifestCapability, ...] = Field(min_length=1)
+    publication: ManifestPublication | None = None
+
+    @model_validator(mode="after")
+    def _publication_matches_capabilities(self) -> ProviderManifest:
+        publication = self.publication
+        if publication is None:
+            return self
+        if self.auth is not None:
+            raise ValueError("publication is for keyless providers; this manifest declares auth")
+        capabilities = {capability.id: capability for capability in self.capabilities}
+        if len(capabilities) != len(self.capabilities):
+            raise ValueError("capability ids must be unique to publish a manifest")
+        seen: set[str] = set()
+        for example in publication.examples:
+            capability = capabilities.get(example.capability)
+            if capability is None:
+                raise ValueError(f"example for unknown capability {example.capability!r}")
+            if example.capability in seen:
+                raise ValueError(f"more than one example for {example.capability!r}")
+            seen.add(example.capability)
+            model = model_from_schema(f"{self.id}_{example.capability}", capability.input)
+            try:
+                model.model_validate(example.options)
+            except ValidationError as exc:
+                problems = "; ".join(
+                    f"{'.'.join(str(part) for part in error['loc']) or 'options'}: {error['msg']}"
+                    for error in exc.errors(include_url=False)
+                )
+                raise ValueError(f"invalid example for {example.capability!r}: {problems}") from exc
+        missing = sorted(set(capabilities) - seen)
+        if missing:
+            raise ValueError(f"no example for capabilities {missing}")
+        return self
 
 
 def _annotation_for(schema: dict[str, JsonValue]) -> object:

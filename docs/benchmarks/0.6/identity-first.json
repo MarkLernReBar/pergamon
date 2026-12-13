@@ -1,0 +1,615 @@
+{
+  "passed": false,
+  "pairs": 100,
+  "counts": {
+    "true_positive": 41,
+    "true_negative": 49,
+    "false_negative": 9,
+    "false_positive": 1
+  },
+  "precision": 0.9761904761904762,
+  "recall": 0.82,
+  "abstained": 15,
+  "results": [
+    {
+      "id": "open-pair-001",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "open-pair-002",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: ein"
+    },
+    {
+      "id": "open-pair-003",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: cnpj"
+    },
+    {
+      "id": "open-pair-004",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (siren) and a compatible normalized legal name"
+    },
+    {
+      "id": "open-pair-005",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: siren"
+    },
+    {
+      "id": "open-pair-006",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "different normalized legal names; both records assert a legal form"
+    },
+    {
+      "id": "open-pair-007",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: ein"
+    },
+    {
+      "id": "open-pair-008",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "open-pair-009",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (lei) and a compatible normalized legal name"
+    },
+    {
+      "id": "open-pair-010",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (ein) and a compatible normalized legal name"
+    },
+    {
+      "id": "open-pair-011",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: ein"
+    },
+    {
+      "id": "open-pair-012",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: cnpj"
+    },
+    {
+      "id": "open-pair-013",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (ein) and a compatible normalized legal name"
+    },
+    {
+      "id": "open-pair-014",
+      "category": "false_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: cnpj"
+    },
+    {
+      "id": "open-pair-015",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: ein"
+    },
+    {
+      "id": "open-pair-016",
+      "category": "false_negative",
+      "status": "unresolved",
+      "reason": "authoritative identifier agreement (lei) but the names do not establish a compatible legal identity"
+    },
+    {
+      "id": "open-pair-017",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: lei"
+    },
+    {
+      "id": "open-pair-018",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: ein, uei"
+    },
+    {
+      "id": "open-pair-019",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (ein) and a compatible normalized legal name"
+    },
+    {
+      "id": "open-pair-020",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "open-pair-021",
+      "category": "true_negative",
+      "status": "unresolved",
+      "reason": "no common authoritative identifier and the names do not agree as legal names; trade-name differences are not proof of distinct operators"
+    },
+    {
+      "id": "open-pair-022",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: siren"
+    },
+    {
+      "id": "open-pair-023",
+      "category": "false_negative",
+      "status": "unresolved",
+      "reason": "authoritative identifier agreement (lei) is contradicted by different normalized legal names"
+    },
+    {
+      "id": "open-pair-024",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: lei"
+    },
+    {
+      "id": "open-pair-025",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: lei"
+    },
+    {
+      "id": "open-pair-026",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: chicago_account"
+    },
+    {
+      "id": "open-pair-027",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: ein"
+    },
+    {
+      "id": "open-pair-028",
+      "category": "false_negative",
+      "status": "unresolved",
+      "reason": "same normalized name but full street addresses differ; different establishments are not resolved on names alone"
+    },
+    {
+      "id": "open-pair-029",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: ein"
+    },
+    {
+      "id": "open-pair-030",
+      "category": "true_negative",
+      "status": "unresolved",
+      "reason": "same normalized name but full street addresses differ; different establishments are not resolved on names alone"
+    },
+    {
+      "id": "open-pair-031",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: lei"
+    },
+    {
+      "id": "open-pair-032",
+      "category": "false_negative",
+      "status": "unresolved",
+      "reason": "same normalized name but no corroborating full street address with a common locality or jurisdiction"
+    },
+    {
+      "id": "open-pair-033",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: ein"
+    },
+    {
+      "id": "open-pair-034",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: ein"
+    },
+    {
+      "id": "open-pair-035",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "different normalized legal names; both records assert a legal form"
+    },
+    {
+      "id": "open-pair-036",
+      "category": "false_negative",
+      "status": "unresolved",
+      "reason": "same normalized name but full street addresses differ; different establishments are not resolved on names alone"
+    },
+    {
+      "id": "open-pair-037",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (cnpj) and a compatible normalized legal name"
+    },
+    {
+      "id": "open-pair-038",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "open-pair-039",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: lei"
+    },
+    {
+      "id": "open-pair-040",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (ein, uei) and a compatible normalized legal name"
+    },
+    {
+      "id": "open-pair-041",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (lei) and a compatible normalized legal name"
+    },
+    {
+      "id": "open-pair-042",
+      "category": "true_negative",
+      "status": "unresolved",
+      "reason": "same normalized name but full street addresses differ; different establishments are not resolved on names alone"
+    },
+    {
+      "id": "open-pair-043",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "open-pair-044",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: cnpj"
+    },
+    {
+      "id": "open-pair-045",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: ein"
+    },
+    {
+      "id": "open-pair-046",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (ein) and a compatible normalized legal name"
+    },
+    {
+      "id": "open-pair-047",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (ein) and a compatible normalized legal name"
+    },
+    {
+      "id": "open-pair-048",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "open-pair-049",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "open-pair-050",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: ein"
+    },
+    {
+      "id": "open-pair-051",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: ein"
+    },
+    {
+      "id": "open-pair-052",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (lei) and a compatible normalized legal name"
+    },
+    {
+      "id": "open-pair-053",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (ein) and a compatible normalized legal name"
+    },
+    {
+      "id": "open-pair-054",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (lei) and a compatible normalized legal name"
+    },
+    {
+      "id": "open-pair-055",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (siren) and a compatible normalized legal name"
+    },
+    {
+      "id": "open-pair-056",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (ein) and a compatible normalized legal name"
+    },
+    {
+      "id": "open-pair-057",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: ein"
+    },
+    {
+      "id": "open-pair-058",
+      "category": "true_negative",
+      "status": "unresolved",
+      "reason": "same normalized name but full street addresses differ; different establishments are not resolved on names alone"
+    },
+    {
+      "id": "open-pair-059",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "open-pair-060",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "open-pair-061",
+      "category": "true_negative",
+      "status": "unresolved",
+      "reason": "no common authoritative identifier and the names do not agree as legal names; trade-name differences are not proof of distinct operators"
+    },
+    {
+      "id": "open-pair-062",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: ein"
+    },
+    {
+      "id": "open-pair-063",
+      "category": "true_negative",
+      "status": "unresolved",
+      "reason": "same normalized name but full street addresses differ; different establishments are not resolved on names alone"
+    },
+    {
+      "id": "open-pair-064",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "different normalized legal names; both records assert a legal form"
+    },
+    {
+      "id": "open-pair-065",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (siren) and a compatible normalized legal name"
+    },
+    {
+      "id": "open-pair-066",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: ein"
+    },
+    {
+      "id": "open-pair-067",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: ein"
+    },
+    {
+      "id": "open-pair-068",
+      "category": "false_negative",
+      "status": "unresolved",
+      "reason": "no common authoritative identifier and the names do not agree as legal names; trade-name differences are not proof of distinct operators"
+    },
+    {
+      "id": "open-pair-069",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: ein"
+    },
+    {
+      "id": "open-pair-070",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "open-pair-071",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (ein) and a compatible normalized legal name"
+    },
+    {
+      "id": "open-pair-072",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: lei"
+    },
+    {
+      "id": "open-pair-073",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: cnpj"
+    },
+    {
+      "id": "open-pair-074",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: ein"
+    },
+    {
+      "id": "open-pair-075",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (lei) and a compatible normalized legal name"
+    },
+    {
+      "id": "open-pair-076",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (uei) and a compatible normalized legal name"
+    },
+    {
+      "id": "open-pair-077",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "open-pair-078",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (ein) and a compatible normalized legal name"
+    },
+    {
+      "id": "open-pair-079",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "materially different legal forms: llc vs pa"
+    },
+    {
+      "id": "open-pair-080",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: ein"
+    },
+    {
+      "id": "open-pair-081",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: ein"
+    },
+    {
+      "id": "open-pair-082",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (chicago_account) and a compatible normalized legal name"
+    },
+    {
+      "id": "open-pair-083",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (ein) and a compatible normalized legal name"
+    },
+    {
+      "id": "open-pair-084",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (ein) and a compatible normalized legal name"
+    },
+    {
+      "id": "open-pair-085",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (ein) and a compatible normalized legal name"
+    },
+    {
+      "id": "open-pair-086",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "open-pair-087",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: ein"
+    },
+    {
+      "id": "open-pair-088",
+      "category": "false_negative",
+      "status": "unresolved",
+      "reason": "same normalized name but full street addresses differ; different establishments are not resolved on names alone"
+    },
+    {
+      "id": "open-pair-089",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (cnpj) and a compatible normalized legal name"
+    },
+    {
+      "id": "open-pair-090",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "open-pair-091",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (ein) and a compatible normalized legal name"
+    },
+    {
+      "id": "open-pair-092",
+      "category": "false_negative",
+      "status": "unresolved",
+      "reason": "authoritative identifier agreement (lei) but the names do not establish a compatible legal identity"
+    },
+    {
+      "id": "open-pair-093",
+      "category": "false_positive",
+      "status": "match",
+      "reason": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "open-pair-094",
+      "category": "true_negative",
+      "status": "unresolved",
+      "reason": "same normalized name but no corroborating full street address with a common locality or jurisdiction"
+    },
+    {
+      "id": "open-pair-095",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "different normalized legal names; both records assert a legal form"
+    },
+    {
+      "id": "open-pair-096",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: uei"
+    },
+    {
+      "id": "open-pair-097",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: ein"
+    },
+    {
+      "id": "open-pair-098",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: lei"
+    },
+    {
+      "id": "open-pair-099",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (ein) and a compatible normalized legal name"
+    },
+    {
+      "id": "open-pair-100",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    }
+  ]
+}

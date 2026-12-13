@@ -4,7 +4,9 @@
 
 See the [repeat checks](reliability.md) for subsequent recoveries and outages.
 
-Use `pergamon coverage` to review 56 tasks and their limitations. Version 0.5 adds 28 operations including publication metadata, apps, documentation, public profiles, patents, lodging, housing and [offline US filings](public-filings.md). The [specialist guide](agent-workflows.md#specialist-lookups) shows how to pair the calls. Read the [checks](benchmarks/0.5/README.md) for what was verified with each publisher.
+Use `pergamon coverage` to review 56 tasks and their limitations. The [0.6 checks](benchmarks/0.6/README.md) cover company relationships, regional business lists, notice contacts, regional trends, historical advertising and closed fleet sales. Review the exact scope before treating public records as a substitute for commercial data.
+
+Version 0.5 added 28 operations including publication metadata, apps, documentation, public profiles, patents, lodging, housing and [offline US filings](public-filings.md). The [specialist guide](agent-workflows.md#specialist-lookups) shows how to pair the calls. Read the [checks](benchmarks/0.5/README.md) for what was verified with each publisher.
 
 Use the name of a service you know. The local planner shows a free operation, an example, the part of the job it covers and what you would still be missing. No credentials for the named service are involved.
 
@@ -57,8 +59,8 @@ The registry counts each addressable publisher once, even if it offers thousands
 | [Substitute examples](alternatives-checks.jsonl), overlapping the registry | 33 | 33 | 35 |
 
 The table describes the expansion from 106 providers to 1,431 in 0.3.
-The 0.5 registry has **177 specialist providers** and **1,267 catalogs** for a
-total of **1,444 providers and 1,900 operations**. [Twelve live examples](benchmarks/0.4/new-operations.json)
+The 0.6 registry has **180 specialist providers** and **1,267 catalogs** for a
+total of **1,447 providers and 1,907 operations**. [Twelve live examples](benchmarks/0.4/new-operations.json)
 cover the seven operations added in 0.4, including a new search on an existing provider.
 
 Of the catalogs, 741 use CKAN, 245 OpenDataSoft, 143 Dataverse and 138 Socrata.

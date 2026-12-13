@@ -24,6 +24,13 @@ from pergamon.http import HttpGateway, ensure_success
 from pergamon.primitive_utils import parse_datetime, string_value, strip_html, text_value
 from pergamon.primitives import Document, JobPosting, Primitive
 from pergamon.providers.base import SourceAdapter
+from pergamon.providers.buyer_contacts import (
+    BUYER_CONTACTS_CAPABILITY,
+    BUYER_CONTACTS_CAPABILITY_ID,
+    BuyerContactsOptions,
+    lookup_buyer_contacts,
+    published_notice_id,
+)
 from pergamon.providers.utils import as_list, as_object, optional_int
 
 JOBICY_HOSTS = ("jobicy.com",)
@@ -501,15 +508,18 @@ class ContractsFinderAdapter(SourceAdapter):
                     summary="Search UK contract opportunities by keyword, notice type, and status.",
                     input_model=ContractsFinderSearchOptions,
                 ),
+                BUYER_CONTACTS_CAPABILITY,
             ),
         )
 
     def primitive_capabilities(self) -> set[str]:
-        return {"notices.search"}
+        return {"notices.search", BUYER_CONTACTS_CAPABILITY_ID}
 
     async def execute(
         self, capability_id: str, options: BaseModel, *, request_id: str
     ) -> AdapterResult:
+        if capability_id == BUYER_CONTACTS_CAPABILITY_ID:
+            return await lookup_buyer_contacts(self._http, cast(BuyerContactsOptions, options))
         if capability_id != "notices.search":
             raise UpstreamError(f"Unsupported capability: {capability_id}")
         search = cast(ContractsFinderSearchOptions, options)
@@ -541,6 +551,7 @@ class ContractsFinderAdapter(SourceAdapter):
             organization = text_value(item.get("organisationName"))
             published = text_value(item.get("publishedDate"))
             deadline = text_value(item.get("deadlineDate"))
+            buyer_notice_id = published_notice_id(text_value(item.get("id")))
             notice_status = text_value(item.get("noticeStatus"))
             notice_type = text_value(item.get("noticeType"))
             region = text_value(item.get("regionText")) or text_value(item.get("region"))
@@ -555,6 +566,7 @@ class ContractsFinderAdapter(SourceAdapter):
                 "published_at": _iso(published),
                 "deadline": _iso(deadline),
                 "status": notice_status,
+                "buyer_notice_id": buyer_notice_id,
                 "notice_type": notice_type,
                 "cpv_codes": item.get("cpvCodes"),
                 "value_high": item.get("valueHigh"),
@@ -572,6 +584,7 @@ class ContractsFinderAdapter(SourceAdapter):
                     summary=summary,
                     attributes={
                         "status": notice_status,
+                        "buyer_notice_id": buyer_notice_id,
                         "deadline": deadline,
                         "region": region,
                         "cpv_codes": item.get("cpvCodes"),

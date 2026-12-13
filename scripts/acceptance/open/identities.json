@@ -1,0 +1,2012 @@
+[
+  {
+    "id": "open-pair-001",
+    "left": {
+      "name": "Auto Peças Lima Ltda",
+      "address": "Rua Augusta, 2210, Sala 4, Jardins, São Paulo - SP, 01412-100",
+      "jurisdiction": "São Paulo",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Auto Pecas Lima Ltda.",
+      "address": "Rua Augusta, 2210, Sala 4, Jardins, Sao Paulo - SP, 01412-100",
+      "jurisdiction": "SP",
+      "identifiers": {}
+    },
+    "same": true,
+    "reason": "No identifiers; accent folding; identical Brazilian address with unit"
+  },
+  {
+    "id": "open-pair-002",
+    "left": {
+      "name": "Crestview Medical Group, LLC",
+      "address": "2400 Medical Parkway, Tulsa, OK 74104",
+      "jurisdiction": "Oklahoma",
+      "identifiers": {
+        "ein": "11-7088914"
+      }
+    },
+    "right": {
+      "name": "Crestview Medical Properties, LLC",
+      "address": "2400 Medical Parkway, Tulsa, OK 74104",
+      "jurisdiction": "Oklahoma",
+      "identifiers": {
+        "ein": "12-7096833"
+      }
+    },
+    "same": false,
+    "reason": "Practice entity and real-estate entity at the same address"
+  },
+  {
+    "id": "open-pair-003",
+    "left": {
+      "name": "Supermercado Bom Preço Ltda",
+      "address": "Av. Brasil, 1500, Centro, Goiânia - GO, 74013-010",
+      "jurisdiction": "Goiás",
+      "identifiers": {
+        "cnpj": "87877429000140"
+      }
+    },
+    "right": {
+      "name": "Supermercado Bom Preco Ltda",
+      "address": "Rua 15 de Novembro, 22, Centro, Fortaleza - CE, 60035-110",
+      "jurisdiction": "Ceará",
+      "identifiers": {
+        "cnpj": "87963672000180"
+      }
+    },
+    "same": false,
+    "reason": "Same name in different states with unrelated CNPJs"
+  },
+  {
+    "id": "open-pair-004",
+    "left": {
+      "name": "Boulangerie Saint-Éloi SAS",
+      "address": "14 rue de la République, 69002 Lyon",
+      "jurisdiction": "France",
+      "identifiers": {
+        "siren": "615 234 291"
+      }
+    },
+    "right": {
+      "name": "Boulangerie St. Eloi S.A.S.",
+      "address": "9 avenue Berthelot, 69007 Lyon",
+      "jurisdiction": "France",
+      "identifiers": {
+        "siren": "615234291"
+      }
+    },
+    "same": true,
+    "reason": "Same SIREN; Saint/St., accent, SAS dotted; two shop locations"
+  },
+  {
+    "id": "open-pair-005",
+    "left": {
+      "name": "Boulangerie Dupont SARL",
+      "address": "8 place du Marché, 31000 Toulouse",
+      "jurisdiction": "France",
+      "identifiers": {
+        "siren": "438879306"
+      }
+    },
+    "right": {
+      "name": "Boulangerie Dupont SARL",
+      "address": "8 place du Marche, 31000 Toulouse",
+      "jurisdiction": "France",
+      "identifiers": {
+        "siren": "439926593"
+      }
+    },
+    "same": false,
+    "reason": "Same name and address but different SIREN numbers"
+  },
+  {
+    "id": "open-pair-006",
+    "left": {
+      "name": "Quarry Hill Consulting, Inc.",
+      "address": "1700 Pennsylvania Avenue NW, Suite 200, Washington, DC 20006",
+      "jurisdiction": "District of Columbia",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Anchor Compliance Advisors, Inc.",
+      "address": "1700 Pennsylvania Avenue NW, Suite 200, Washington, DC 20006",
+      "jurisdiction": "District of Columbia",
+      "identifiers": {}
+    },
+    "same": false,
+    "reason": "Different names at one address; shared address alone is not identity"
+  },
+  {
+    "id": "open-pair-007",
+    "left": {
+      "name": "Golden Spoon Diner of Tulsa, Inc.",
+      "address": "1220 S. Peoria Avenue, Tulsa, OK 74120",
+      "jurisdiction": "Oklahoma",
+      "identifiers": {
+        "ein": "22-7152266"
+      }
+    },
+    "right": {
+      "name": "Golden Spoon Diner of Wichita, Inc.",
+      "address": "4100 E. Kellogg Drive, Wichita, KS 67218",
+      "jurisdiction": "Kansas",
+      "identifiers": {
+        "ein": "23-7160185"
+      }
+    },
+    "same": false,
+    "reason": "Franchised locations incorporated separately in different states"
+  },
+  {
+    "id": "open-pair-008",
+    "left": {
+      "name": "Harborview Veterinary Clinic, P.C.",
+      "address": "415 N. Main Street, Suite 200, Providence, RI 02903",
+      "jurisdiction": "Rhode Island",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Harborview Veterinary Clinic PC",
+      "address": "415 North Main St., Ste. 200, Providence, RI 02903",
+      "jurisdiction": "RI",
+      "identifiers": {}
+    },
+    "same": true,
+    "reason": "No identifiers; matching name and a fully matching street address with abbreviation differences"
+  },
+  {
+    "id": "open-pair-009",
+    "left": {
+      "name": "De Groene Hoek Catering B.V.",
+      "address": "Prinsengracht 412, 1016 HL Amsterdam",
+      "jurisdiction": "Netherlands",
+      "identifiers": {
+        "lei": "724500OLLTRP1D666687"
+      }
+    },
+    "right": {
+      "name": "Groene Hoek Catering BV",
+      "address": "Zeeburgerdijk 9, 1094 AE Amsterdam",
+      "jurisdiction": "Nederland",
+      "identifiers": {
+        "lei": "724500OLLTRP1D666687"
+      }
+    },
+    "same": true,
+    "reason": "Same LEI; leading Dutch article and B.V./BV differences"
+  },
+  {
+    "id": "open-pair-010",
+    "left": {
+      "name": "Tri-County Literacy Council",
+      "address": "88 Court Street, Binghamton, NY 13901",
+      "jurisdiction": "New York",
+      "identifiers": {
+        "ein": "72-3153171"
+      }
+    },
+    "right": {
+      "name": "Tri-County Literacy Council, Inc.",
+      "address": "88 Court St., Binghamton, NY 13901",
+      "jurisdiction": "NY",
+      "identifiers": {
+        "ein": "72-3153171"
+      }
+    },
+    "same": true,
+    "reason": "Nonprofit; same EIN; second record adds Inc. and abbreviates the street"
+  },
+  {
+    "id": "open-pair-011",
+    "left": {
+      "name": "3rd Street Pizza LLC",
+      "address": "301 3rd Street, Madison, WI 53703",
+      "jurisdiction": "Wisconsin",
+      "identifiers": {
+        "ein": "36-7231456"
+      }
+    },
+    "right": {
+      "name": "5th Street Pizza LLC",
+      "address": "501 5th Street, Madison, WI 53703",
+      "jurisdiction": "Wisconsin",
+      "identifiers": {
+        "ein": "37-7239375"
+      }
+    },
+    "same": false,
+    "reason": "Different ordinal names at different addresses with different EINs"
+  },
+  {
+    "id": "open-pair-012",
+    "left": {
+      "name": "Silva Materiais de Construção Ltda",
+      "address": "Rua Sete de Setembro, 310, Centro, Salvador - BA, 40060-001",
+      "jurisdiction": "Bahia",
+      "identifiers": {
+        "cnpj": "87704943000183"
+      }
+    },
+    "right": {
+      "name": "Silva Materiais de Construcao Ltda.",
+      "address": "Rua Sete de Setembro, 310, Centro, Salvador - BA, 40060-001",
+      "jurisdiction": "BA",
+      "identifiers": {
+        "cnpj": "87791186000122"
+      }
+    },
+    "same": false,
+    "reason": "Same name and address with different CNPJ roots: separate companies"
+  },
+  {
+    "id": "open-pair-013",
+    "left": {
+      "name": "Redstone Credit Union",
+      "address": "1 Redstone Plaza, Huntsville, AL 35807",
+      "jurisdiction": "Alabama",
+      "identifiers": {
+        "ein": "73-3161090"
+      }
+    },
+    "right": {
+      "name": "Redstone Credit Union",
+      "address": "300 Governors Drive SW, Huntsville, AL 35801",
+      "jurisdiction": "AL",
+      "identifiers": {
+        "ein": "73-3161090"
+      }
+    },
+    "same": true,
+    "reason": "Same EIN and name; headquarters versus branch address"
+  },
+  {
+    "id": "open-pair-014",
+    "left": {
+      "name": "Transportes Rio Branco Ltda",
+      "address": "Rua do Comércio, 45, Centro, Belo Horizonte - MG, 30110-040",
+      "jurisdiction": "Minas Gerais",
+      "identifiers": {
+        "cnpj": "44755929000104"
+      }
+    },
+    "right": {
+      "name": "Transportes Rio Branco Ltda",
+      "address": "Rodovia BR-040, km 12, Contagem - MG, 32110-000",
+      "jurisdiction": "Minas Gerais",
+      "identifiers": {
+        "cnpj": "44755929000287"
+      }
+    },
+    "same": true,
+    "reason": "Same CNPJ root, headquarters (0001) versus a registered branch (0002) of the same legal entity"
+  },
+  {
+    "id": "open-pair-015",
+    "left": {
+      "name": "Bayside Roofing LLC",
+      "address": "480 Bay Street, Tampa, FL 33606",
+      "jurisdiction": "Florida",
+      "identifiers": {
+        "ein": "94-7057238"
+      }
+    },
+    "right": {
+      "name": "Bayside Roofing, Inc.",
+      "address": "480 Bay Street, Tampa, FL 33606",
+      "jurisdiction": "Florida",
+      "identifiers": {
+        "ein": "95-7065157"
+      }
+    },
+    "same": false,
+    "reason": "Different legal forms and different EINs at one address"
+  },
+  {
+    "id": "open-pair-016",
+    "left": {
+      "name": "Bavaria Präzisionstechnik AG",
+      "address": "Leopoldstraße 75, 80802 München",
+      "jurisdiction": "Germany",
+      "identifiers": {
+        "lei": "529900257NM76F888839"
+      }
+    },
+    "right": {
+      "name": "Bavaria Praezisionstechnik Aktiengesellschaft",
+      "address": "Leopoldstrasse 75, 80802 Muenchen",
+      "jurisdiction": "Germany",
+      "identifiers": {
+        "lei": "529900257NM76F888839"
+      }
+    },
+    "same": true,
+    "reason": "Same LEI; AG written out; umlaut transliteration"
+  },
+  {
+    "id": "open-pair-017",
+    "left": {
+      "name": "Nordlicht Energie GmbH",
+      "address": "Friedrichstraße 100, 10117 Berlin",
+      "jurisdiction": "Germany",
+      "identifiers": {
+        "lei": "391200ASR6O7E6JIII93"
+      }
+    },
+    "right": {
+      "name": "Nordlicht Energie GmbH & Co. KG",
+      "address": "Friedrichstraße 100, 10117 Berlin",
+      "jurisdiction": "Germany",
+      "identifiers": {
+        "lei": "391200ZJKLLGG7KJJJ87"
+      }
+    },
+    "same": false,
+    "reason": "Operating partnership and its general-partner company: different legal forms and LEIs"
+  },
+  {
+    "id": "open-pair-018",
+    "left": {
+      "name": "Ironbridge Construction, Inc.",
+      "address": "50 Fremont Street, San Francisco, CA 94105",
+      "jurisdiction": "California",
+      "identifiers": {
+        "ein": "92-7041400",
+        "uei": "NUJS3YXXXXXX"
+      }
+    },
+    "right": {
+      "name": "Ironbridge Construction, Inc.",
+      "address": "50 Fremont Street, San Francisco, CA 94105",
+      "jurisdiction": "California",
+      "identifiers": {
+        "ein": "93-7049319",
+        "uei": "DMTU4ZYYYYYY"
+      }
+    },
+    "same": false,
+    "reason": "Both EIN and UEI conflict for an identical name and address"
+  },
+  {
+    "id": "open-pair-019",
+    "left": {
+      "name": "Hope Harbor Youth Services Inc",
+      "address": "56 Water Street, New Bedford, MA 02740",
+      "jurisdiction": "Massachusetts",
+      "identifiers": {
+        "ein": "65-3121495"
+      }
+    },
+    "right": {
+      "name": "Hope Harbor Youth Services, Inc.",
+      "address": "310 Acushnet Avenue, New Bedford, MA 02740",
+      "jurisdiction": "MA",
+      "identifiers": {
+        "ein": "65-3121495"
+      }
+    },
+    "same": true,
+    "reason": "Nonprofit; same EIN; program moved to a new building"
+  },
+  {
+    "id": "open-pair-020",
+    "left": {
+      "name": "Maple Ridge Fabricators Inc.",
+      "address": "200 King Street West, Suite 1400, Toronto, ON M5H 3T4",
+      "jurisdiction": "Ontario",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Maple Ridge Fabricators Inc",
+      "address": "200 King St. W., Ste 1400, Toronto, ON M5H 3T4",
+      "jurisdiction": "ON",
+      "identifiers": {}
+    },
+    "same": true,
+    "reason": "No identifiers; Canadian address abbreviations and province name versus code"
+  },
+  {
+    "id": "open-pair-021",
+    "left": {
+      "name": "Heritage Valley Trust Company",
+      "address": "101 Market Square, Knoxville, TN 37902",
+      "jurisdiction": "Tennessee",
+      "identifiers": {
+        "fdic_cert": "18211"
+      }
+    },
+    "right": {
+      "name": "Valley Heritage Savings Bank",
+      "address": "101 Market Square, Knoxville, TN 37902",
+      "jurisdiction": "Tennessee",
+      "identifiers": {
+        "fdic_cert": "30118"
+      }
+    },
+    "same": false,
+    "reason": "Different banks with different certificates in the same building"
+  },
+  {
+    "id": "open-pair-022",
+    "left": {
+      "name": "Garage Moreau SAS",
+      "address": "33 avenue Jean Jaurès, 59000 Lille",
+      "jurisdiction": "France",
+      "identifiers": {
+        "siren": "440973881"
+      }
+    },
+    "right": {
+      "name": "Garage Moreau SAS",
+      "address": "4 rue des Fleurs, 67000 Strasbourg",
+      "jurisdiction": "France",
+      "identifiers": {
+        "siren": "442021176"
+      }
+    },
+    "same": false,
+    "reason": "Same name in different cities with different SIREN numbers"
+  },
+  {
+    "id": "open-pair-023",
+    "left": {
+      "name": "Aurora Biologics Inc.",
+      "address": "75 Sidney Street, Cambridge, MA 02139",
+      "jurisdiction": "Massachusetts",
+      "identifiers": {
+        "lei": "9695005GLVEYCIBBBB33"
+      }
+    },
+    "right": {
+      "name": "Aurora Bioscience Inc.",
+      "address": "75 Sidney Street, Cambridge, MA 02139",
+      "jurisdiction": "Massachusetts",
+      "identifiers": {
+        "lei": "9695005GLVEYCIBBBB33"
+      }
+    },
+    "same": true,
+    "reason": "Same LEI and address; the company changed one word of its name"
+  },
+  {
+    "id": "open-pair-024",
+    "left": {
+      "name": "Delfshaven Scheepsbouw N.V.",
+      "address": "Maasboulevard 100, 3011 TA Rotterdam",
+      "jurisdiction": "Netherlands",
+      "identifiers": {
+        "lei": "724500UX5H37WERQQQ17"
+      }
+    },
+    "right": {
+      "name": "Delfshaven Scheepsbouw Onderhoud B.V.",
+      "address": "Maasboulevard 100, 3011 TA Rotterdam",
+      "jurisdiction": "Netherlands",
+      "identifiers": {
+        "lei": "724500RMR8BGPBONNN15"
+      }
+    },
+    "same": false,
+    "reason": "Parent shipbuilder and a separate maintenance B.V. with different forms and LEIs"
+  },
+  {
+    "id": "open-pair-025",
+    "left": {
+      "name": "Stonebridge Asset Management, L.P.",
+      "address": "200 Park Avenue, 17th Floor, New York, NY 10166",
+      "jurisdiction": "Delaware",
+      "identifiers": {
+        "lei": "54930056D26YTDQPPP29"
+      }
+    },
+    "right": {
+      "name": "Stonebridge Capital Management, L.P.",
+      "address": "200 Park Avenue, 17th Floor, New York, NY 10166",
+      "jurisdiction": "Delaware",
+      "identifiers": {
+        "lei": "5493002VYTD7NANMMM90"
+      }
+    },
+    "same": false,
+    "reason": "Different fund managers sharing an office floor; names and LEIs differ"
+  },
+  {
+    "id": "open-pair-026",
+    "left": {
+      "name": "Prairie State Mechanical Services, LLC",
+      "address": "1420 N. Kostner Avenue, Chicago, IL 60651",
+      "jurisdiction": "Illinois",
+      "identifiers": {
+        "chicago_account": "268410"
+      }
+    },
+    "right": {
+      "name": "Prairie State Mechanical Services, LLC",
+      "address": "1420 N. Kostner Avenue, Chicago, IL 60651",
+      "jurisdiction": "Illinois",
+      "identifiers": {
+        "chicago_account": "512908"
+      }
+    },
+    "same": false,
+    "reason": "Same name and address but different Chicago account numbers"
+  },
+  {
+    "id": "open-pair-027",
+    "left": {
+      "name": "Sun Valley Realty, LLC",
+      "address": "6400 N. Scottsdale Road, Scottsdale, AZ 85253",
+      "jurisdiction": "Arizona",
+      "identifiers": {
+        "ein": "26-7168104"
+      }
+    },
+    "right": {
+      "name": "Sun Valley Realty, LLC",
+      "address": "3300 S. Las Vegas Boulevard, Las Vegas, NV 89109",
+      "jurisdiction": "Nevada",
+      "identifiers": {
+        "ein": "27-7176023"
+      }
+    },
+    "same": false,
+    "reason": "Same name formed in two states with different EINs"
+  },
+  {
+    "id": "open-pair-028",
+    "left": {
+      "name": "3rd Street Auto Body, Inc.",
+      "address": "340 3rd Street, Macon, GA 31201",
+      "jurisdiction": "Georgia",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Third Street Auto Body Inc",
+      "address": "340 Third St., Macon, GA 31201",
+      "jurisdiction": "GA",
+      "identifiers": {}
+    },
+    "same": true,
+    "reason": "No identifiers; ordinal digit versus written form in name and address"
+  },
+  {
+    "id": "open-pair-029",
+    "left": {
+      "name": "Liberty Auto Parts LLC",
+      "address": "77 Main Street, Springfield, MA 01103",
+      "jurisdiction": "Massachusetts",
+      "identifiers": {
+        "ein": "86-7009724"
+      }
+    },
+    "right": {
+      "name": "Liberty Auto Parts LLC",
+      "address": "1400 Boston Road, Springfield, MA 01119",
+      "jurisdiction": "Massachusetts",
+      "identifiers": {
+        "ein": "87-7017643"
+      }
+    },
+    "same": false,
+    "reason": "Same name in the same city with different EINs"
+  },
+  {
+    "id": "open-pair-030",
+    "left": {
+      "name": "First Union Bank & Trust",
+      "address": "200 Main Street, Wheeling, WV 26003",
+      "jurisdiction": "West Virginia",
+      "identifiers": {
+        "fdic_cert": "9144"
+      }
+    },
+    "right": {
+      "name": "First Union Bank and Trust",
+      "address": "315 Peachtree Street, Atlanta, GA 30303",
+      "jurisdiction": "Georgia",
+      "identifiers": {
+        "fdic_cert": "35210"
+      }
+    },
+    "same": false,
+    "reason": "Same name pattern but different FDIC certificates, states and addresses"
+  },
+  {
+    "id": "open-pair-031",
+    "left": {
+      "name": "Ironwood Holdings, L.P.",
+      "address": "1001 Brickell Bay Drive, Miami, FL 33131",
+      "jurisdiction": "Delaware",
+      "identifiers": {
+        "lei": "549300OBD0JPI8LKKK87"
+      }
+    },
+    "right": {
+      "name": "Ironwood Operating Company, L.P.",
+      "address": "1001 Brickell Bay Drive, Miami, FL 33131",
+      "jurisdiction": "Delaware",
+      "identifiers": {
+        "lei": "549300D36FGYK9MLLL26"
+      }
+    },
+    "same": false,
+    "reason": "Holding and operating partnerships with different names and LEIs"
+  },
+  {
+    "id": "open-pair-032",
+    "left": {
+      "name": "Viking Seafood Exports AS",
+      "address": "Kaigata 3, 6004 Ålesund",
+      "jurisdiction": "Norway",
+      "identifiers": {
+        "orgnr": "952038818"
+      }
+    },
+    "right": {
+      "name": "Viking Seafood Exports A/S",
+      "address": "Kaigata 3, 6004 Alesund",
+      "jurisdiction": "Norge",
+      "identifiers": {
+        "orgnr": "952038818"
+      }
+    },
+    "same": true,
+    "reason": "Same organisation number; AS versus A/S; diacritic dropped"
+  },
+  {
+    "id": "open-pair-033",
+    "left": {
+      "name": "Lakeland Reading Alliance",
+      "address": "88 Court Street, Binghamton, NY 13901",
+      "jurisdiction": "New York",
+      "identifiers": {
+        "ein": "43-7278970"
+      }
+    },
+    "right": {
+      "name": "Lakeland Reading Alliance",
+      "address": "410 Lincoln Avenue, Spokane, WA 99201",
+      "jurisdiction": "Washington",
+      "identifiers": {
+        "ein": "44-7286889"
+      }
+    },
+    "same": false,
+    "reason": "Same name nonprofit chapters in different states with different EINs"
+  },
+  {
+    "id": "open-pair-034",
+    "left": {
+      "name": "Valley Gold Orchards, Inc.",
+      "address": "1400 Sutter Street, Modesto, CA 95354",
+      "jurisdiction": "California",
+      "identifiers": {
+        "ein": "52-7334403"
+      }
+    },
+    "right": {
+      "name": "Valley Gold Orchards Cooperative",
+      "address": "2210 Yosemite Boulevard, Modesto, CA 95354",
+      "jurisdiction": "California",
+      "identifiers": {
+        "ein": "51-7326484"
+      }
+    },
+    "same": false,
+    "reason": "Corporation versus a cooperative with different EINs"
+  },
+  {
+    "id": "open-pair-035",
+    "left": {
+      "name": "Maple Grove Dental Associates, P.C.",
+      "address": "55 Maple Avenue, Rochester, NY 14607",
+      "jurisdiction": "New York",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Maple Grove Dental Arts, P.C.",
+      "address": "55 Maple Avenue, Rochester, NY 14607",
+      "jurisdiction": "New York",
+      "identifiers": {}
+    },
+    "same": false,
+    "reason": "Differing name cores (Associates vs Arts) at the same address"
+  },
+  {
+    "id": "open-pair-036",
+    "left": {
+      "name": "First Cumberland Trust Company",
+      "address": "101 Market Square, Knoxville, TN 37902",
+      "jurisdiction": "Tennessee",
+      "identifiers": {
+        "fdic_cert": "21487"
+      }
+    },
+    "right": {
+      "name": "First Cumberland Trust Co.",
+      "address": "4400 Chapman Highway, Knoxville, TN 37920",
+      "jurisdiction": "TN",
+      "identifiers": {
+        "fdic_cert": "21487"
+      }
+    },
+    "same": true,
+    "reason": "Same FDIC certificate number; Company/Co.; main office versus a branch"
+  },
+  {
+    "id": "open-pair-037",
+    "left": {
+      "name": "Construtora Vale Verde S.A.",
+      "address": "Av. Paulista, 1578, Bela Vista, São Paulo - SP, 01310-200",
+      "jurisdiction": "São Paulo",
+      "identifiers": {
+        "cnpj": "44669686000183"
+      }
+    },
+    "right": {
+      "name": "Construtora Vale Verde SA",
+      "address": "Avenida Paulista, 1578, Bela Vista, Sao Paulo - SP, 01310-200",
+      "jurisdiction": "SP",
+      "identifiers": {
+        "cnpj": "44.669.686/0001-83"
+      }
+    },
+    "same": true,
+    "reason": "Same CNPJ; S.A. vs SA; accent and street abbreviation differences"
+  },
+  {
+    "id": "open-pair-038",
+    "left": {
+      "name": "Les Entreprises Beaulieu Inc.",
+      "address": "1250 rue Sherbrooke Ouest, Montréal, QC H3G 1G4",
+      "jurisdiction": "Québec",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Entreprises Beaulieu Inc.",
+      "address": "1250 rue Sherbrooke Ouest, Montreal, QC H3G 1G4",
+      "jurisdiction": "Quebec",
+      "identifiers": {}
+    },
+    "same": true,
+    "reason": "No identifiers; leading French article and accent differences; same address"
+  },
+  {
+    "id": "open-pair-039",
+    "left": {
+      "name": "Atlas Biopharma Inc.",
+      "address": "100 Technology Square, Cambridge, MA 02139",
+      "jurisdiction": "Delaware",
+      "identifiers": {
+        "lei": "549300W86DTP94HGGG68"
+      }
+    },
+    "right": {
+      "name": "Atlas Biopharma Inc.",
+      "address": "4500 Great America Parkway, Santa Clara, CA 95054",
+      "jurisdiction": "Delaware",
+      "identifiers": {
+        "lei": "549300L0ZRQYB5IHHH11"
+      }
+    },
+    "same": false,
+    "reason": "Same name and state of incorporation but different LEIs and unrelated offices"
+  },
+  {
+    "id": "open-pair-040",
+    "left": {
+      "name": "Sierra Pacific Orchards, Inc.",
+      "address": "1400 Sutter Street, Modesto, CA 95354",
+      "jurisdiction": "California",
+      "identifiers": {
+        "ein": "58-3073981",
+        "uei": "KVWJUQQQQQQQ"
+      }
+    },
+    "right": {
+      "name": "Sierra Pacific Orchards Inc",
+      "address": "1400 Sutter St, Modesto, CA 95354",
+      "jurisdiction": "CA",
+      "identifiers": {
+        "ein": "58-3073981",
+        "uei": "KVWJUQQQQQQQ"
+      }
+    },
+    "same": true,
+    "reason": "Both EIN and UEI agree; trivially different punctuation and state spelling"
+  },
+  {
+    "id": "open-pair-041",
+    "left": {
+      "name": "Thornbury Capital Partners Limited",
+      "address": "30 Gresham Street, London EC2V 7QN",
+      "jurisdiction": "United Kingdom",
+      "identifiers": {
+        "lei": "213800RWZ1KG8G999944"
+      }
+    },
+    "right": {
+      "name": "Thornbury Capital Partners Ltd",
+      "address": "30 Gresham St, London EC2V 7QN",
+      "jurisdiction": "United Kingdom",
+      "identifiers": {
+        "lei": "213800RWZ1KG8G999944"
+      }
+    },
+    "same": true,
+    "reason": "Same LEI; Limited/Ltd"
+  },
+  {
+    "id": "open-pair-042",
+    "left": {
+      "name": "Blue Heron Brewing Company",
+      "address": "14 Dock Street, Wilmington, NC 28401",
+      "jurisdiction": "North Carolina",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Blue Heron Brewing Company",
+      "address": "902 Water Street, Port Townsend, WA 98368",
+      "jurisdiction": "Washington",
+      "identifiers": {}
+    },
+    "same": false,
+    "reason": "Same common name in two states with no shared identifier or address"
+  },
+  {
+    "id": "open-pair-043",
+    "left": {
+      "name": "The Granite Table Restaurant Group LLC",
+      "address": "1010 Congress Avenue, Austin, TX 78701",
+      "jurisdiction": "Texas",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Granite Table Restaurant Group, L.L.C.",
+      "address": "1010 Congress Ave., Austin, TX 78701",
+      "jurisdiction": "TX",
+      "identifiers": {}
+    },
+    "same": true,
+    "reason": "No identifiers; leading article and LLC punctuation; same full address"
+  },
+  {
+    "id": "open-pair-044",
+    "left": {
+      "name": "Farmácia Santa Clara Ltda",
+      "address": "Rua Augusta, 410, Sala 4, Consolação, São Paulo - SP, 01304-000",
+      "jurisdiction": "São Paulo",
+      "identifiers": {
+        "cnpj": "88308644000192"
+      }
+    },
+    "right": {
+      "name": "Farmácia Santa Clara Ltda",
+      "address": "Rua da Bahia, 1120, Savassi, Belo Horizonte - MG, 30160-011",
+      "jurisdiction": "Minas Gerais",
+      "identifiers": {
+        "cnpj": "88222401000137"
+      }
+    },
+    "same": false,
+    "reason": "Same name in different states with different CNPJ roots"
+  },
+  {
+    "id": "open-pair-045",
+    "left": {
+      "name": "Baker Street Pharmacy, Inc.",
+      "address": "18 Baker Street, Nashua, NH 03060",
+      "jurisdiction": "New Hampshire",
+      "identifiers": {
+        "ein": "32-7199780"
+      }
+    },
+    "right": {
+      "name": "Barker Street Pharmacy, Inc.",
+      "address": "18 Barker Street, Nashua, NH 03060",
+      "jurisdiction": "New Hampshire",
+      "identifiers": {
+        "ein": "33-7207699"
+      }
+    },
+    "same": false,
+    "reason": "One-letter name difference on different streets, different EINs"
+  },
+  {
+    "id": "open-pair-046",
+    "left": {
+      "name": "Brightwater Landscaping, LLC",
+      "address": "2210 Fulton Road, Cleveland, OH 44113",
+      "jurisdiction": "Ohio",
+      "identifiers": {
+        "ein": "53-3034386"
+      }
+    },
+    "right": {
+      "name": "Brightwater Landscaping L.L.C.",
+      "address": "845 Brookpark Road, Parma, OH 44129",
+      "jurisdiction": "OH",
+      "identifiers": {
+        "ein": "53-3034386"
+      }
+    },
+    "same": true,
+    "reason": "Same EIN; LLC written two ways; the second address is a different yard of the same operator"
+  },
+  {
+    "id": "open-pair-047",
+    "left": {
+      "name": "Eastside Food Pantry",
+      "address": "711 E. Main Street, Richmond, VA 23219",
+      "jurisdiction": "Virginia",
+      "identifiers": {
+        "ein": "64-3113576"
+      }
+    },
+    "right": {
+      "name": "Eastside Food Pantry, Inc.",
+      "address": "711 East Main Street, Richmond, VA 23219",
+      "jurisdiction": "Virginia",
+      "identifiers": {
+        "ein": "64-3113576"
+      }
+    },
+    "same": true,
+    "reason": "Nonprofit; same EIN; second record adds the corporate suffix"
+  },
+  {
+    "id": "open-pair-048",
+    "left": {
+      "name": "Mahoney’s Hardware, Inc.",
+      "address": "42 Broad Street, Charleston, SC 29401",
+      "jurisdiction": "South Carolina",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Mahoney's Hardware Inc",
+      "address": "42 Broad St, Charleston, SC 29401",
+      "jurisdiction": "SC",
+      "identifiers": {}
+    },
+    "same": true,
+    "reason": "No identifiers; curly versus straight apostrophe; same full address"
+  },
+  {
+    "id": "open-pair-049",
+    "left": {
+      "name": "Café Zéphyr Holdings LLC",
+      "address": "17 Magazine Street, New Orleans, LA 70130",
+      "jurisdiction": "Louisiana",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Cafe Zephyr Holdings, LLC",
+      "address": "17 Magazine St., New Orleans, LA 70130",
+      "jurisdiction": "LA",
+      "identifiers": {}
+    },
+    "same": true,
+    "reason": "No identifiers; accent folding; same full address"
+  },
+  {
+    "id": "open-pair-050",
+    "left": {
+      "name": "Lakeview Medical Associates, PLLC",
+      "address": "800 Lake Street, Suite 100, Oak Park, IL 60301",
+      "jurisdiction": "Illinois",
+      "identifiers": {
+        "ein": "15-7120590"
+      }
+    },
+    "right": {
+      "name": "Lakeview Medical Associates, PLLC",
+      "address": "800 Lake Street, Suite 300, Oak Park, IL 60301",
+      "jurisdiction": "Illinois",
+      "identifiers": {
+        "ein": "16-7128509"
+      }
+    },
+    "same": false,
+    "reason": "Same name in different suites with different EINs: two separate practices"
+  },
+  {
+    "id": "open-pair-051",
+    "left": {
+      "name": "Evergreen Pediatrics, P.C.",
+      "address": "2015 Hawthorne Avenue, Portland, OR 97214",
+      "jurisdiction": "Oregon",
+      "identifiers": {
+        "ein": "88-7025562"
+      }
+    },
+    "right": {
+      "name": "Evergreen Pediatrics, P.C.",
+      "address": "310 Bellevue Way NE, Bellevue, WA 98004",
+      "jurisdiction": "Washington",
+      "identifiers": {
+        "ein": "91-7033481"
+      }
+    },
+    "same": false,
+    "reason": "Same name in different states with different EINs"
+  },
+  {
+    "id": "open-pair-052",
+    "left": {
+      "name": "Ridgeline Asset Management, L.P.",
+      "address": "1209 Orange Street, Wilmington, DE 19801",
+      "jurisdiction": "Delaware",
+      "identifiers": {
+        "lei": "549300GOSGHPAHAAAA56"
+      }
+    },
+    "right": {
+      "name": "Ridgeline Asset Management LP",
+      "address": "200 Park Avenue, 17th Floor, New York, NY 10166",
+      "jurisdiction": "DE",
+      "identifiers": {
+        "lei": "549300GOSGHPAHAAAA56"
+      }
+    },
+    "same": true,
+    "reason": "Same LEI; Delaware partnership with registered agent versus operating office"
+  },
+  {
+    "id": "open-pair-053",
+    "left": {
+      "name": "Alder & Wren Architects, P.C.",
+      "address": "55 Congress Street, Boston, MA 02109",
+      "jurisdiction": "Massachusetts",
+      "identifiers": {
+        "ein": "74-3169009"
+      }
+    },
+    "right": {
+      "name": "Alder and Wren Architects PC",
+      "address": "55 Congress St, Boston, MA 02109",
+      "jurisdiction": "MA",
+      "identifiers": {
+        "ein": "74-3169009"
+      }
+    },
+    "same": true,
+    "reason": "Same EIN and address; ampersand and professional-corporation variants"
+  },
+  {
+    "id": "open-pair-054",
+    "left": {
+      "name": "Oranje Scheepsbouw N.V.",
+      "address": "Maasboulevard 100, 3011 TA Rotterdam",
+      "jurisdiction": "Netherlands",
+      "identifiers": {
+        "lei": "724500DDE8PY3E777747"
+      }
+    },
+    "right": {
+      "name": "Oranje Scheepsbouw NV",
+      "address": null,
+      "jurisdiction": "Netherlands",
+      "identifiers": {
+        "lei": "724500DDE8PY3E777747"
+      }
+    },
+    "same": true,
+    "reason": "Same LEI; N.V. dotted vs undotted; second record has no address"
+  },
+  {
+    "id": "open-pair-055",
+    "left": {
+      "name": "Domaine des Trois Collines SA",
+      "address": "5 route de Pomerol, 33500 Libourne",
+      "jurisdiction": "France",
+      "identifiers": {
+        "siren": "617328877"
+      }
+    },
+    "right": {
+      "name": "Domaine des Trois Collines S.A.",
+      "address": null,
+      "jurisdiction": "France",
+      "identifiers": {
+        "siren": "617328877"
+      }
+    },
+    "same": true,
+    "reason": "Same SIREN; SA dotted; second record has no address"
+  },
+  {
+    "id": "open-pair-056",
+    "left": {
+      "name": "Pinecrest Dental Group",
+      "address": "300 Peachtree Center Avenue NE, Atlanta, GA 30303",
+      "jurisdiction": "Georgia",
+      "identifiers": {
+        "ein": "56-3058143"
+      }
+    },
+    "right": {
+      "name": "Pinecrest Dental Group, P.C.",
+      "address": "1180 Roswell Road, Marietta, GA 30062",
+      "jurisdiction": "GA",
+      "identifiers": {
+        "ein": "56-3058143"
+      }
+    },
+    "same": true,
+    "reason": "Same EIN; one record omits the professional-corporation suffix; clinics at different addresses"
+  },
+  {
+    "id": "open-pair-057",
+    "left": {
+      "name": "Redwood Plumbing, Inc.",
+      "address": "900 Capitol Mall, Sacramento, CA 95814",
+      "jurisdiction": "California",
+      "identifiers": {
+        "ein": "84-6993886"
+      }
+    },
+    "right": {
+      "name": "Redwood Plumbing, Inc.",
+      "address": "900 Capitol Mall, Sacramento, CA 95814",
+      "jurisdiction": "California",
+      "identifiers": {
+        "ein": "85-7001805"
+      }
+    },
+    "same": false,
+    "reason": "Identical name and address but different EINs: two distinct corporations"
+  },
+  {
+    "id": "open-pair-058",
+    "left": {
+      "name": "Mountain View Hardware, Inc.",
+      "address": "305 Main Street, Boone, NC 28607",
+      "jurisdiction": "North Carolina",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Mountain View Hardware, Inc.",
+      "address": "88 Elm Avenue, Boise, ID 83702",
+      "jurisdiction": "Idaho",
+      "identifiers": {}
+    },
+    "same": false,
+    "reason": "Common name in distant states, no identifiers, different addresses"
+  },
+  {
+    "id": "open-pair-059",
+    "left": {
+      "name": "St. Anne's Home Health Services, Inc.",
+      "address": "62 Elm Street, Hartford, CT 06103",
+      "jurisdiction": "Connecticut",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Saint Anne's Home Health Services Inc",
+      "address": "62 Elm St, Hartford, CT 06103",
+      "jurisdiction": "CT",
+      "identifiers": {}
+    },
+    "same": true,
+    "reason": "No identifiers; St./Saint and Inc. variants; same full address"
+  },
+  {
+    "id": "open-pair-060",
+    "left": {
+      "name": "Garage Lefèvre SARL",
+      "address": "12 rue de la République, 69002 Lyon",
+      "jurisdiction": "France",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Garage Lefevre S.A.R.L.",
+      "address": "12 rue de la Republique, 69002 Lyon",
+      "jurisdiction": "FR",
+      "identifiers": {}
+    },
+    "same": true,
+    "reason": "No identifiers; accent folding and SARL punctuation; same French address"
+  },
+  {
+    "id": "open-pair-061",
+    "left": {
+      "name": "Les Jardins de Provence SARL",
+      "address": "10 cours Mirabeau, 13100 Aix-en-Provence",
+      "jurisdiction": "France",
+      "identifiers": {
+        "siren": "443068465"
+      }
+    },
+    "right": {
+      "name": "Les Jardins de Provence SPRL",
+      "address": "Rue Neuve 25, 1000 Bruxelles",
+      "jurisdiction": "Belgium",
+      "identifiers": {}
+    },
+    "same": false,
+    "reason": "French SARL versus Belgian SPRL with the same trade-style name"
+  },
+  {
+    "id": "open-pair-062",
+    "left": {
+      "name": "Summit Orthodontics, P.C.",
+      "address": "9 Court Street, Suite 2A, Brooklyn, NY 11201",
+      "jurisdiction": "New York",
+      "identifiers": {
+        "ein": "20-7136428"
+      }
+    },
+    "right": {
+      "name": "Summit Orthodontics, P.C.",
+      "address": "9 Court Street, Suite 6C, Brooklyn, NY 11201",
+      "jurisdiction": "New York",
+      "identifiers": {
+        "ein": "21-7144347"
+      }
+    },
+    "same": false,
+    "reason": "Same name and building but separate suites and different EINs"
+  },
+  {
+    "id": "open-pair-063",
+    "left": {
+      "name": "Harbor Light Cleaning Services Ltd.",
+      "address": "100 King Street East, Toronto, ON M5C 1G6",
+      "jurisdiction": "Ontario",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Harbor Light Cleaning Services Ltd.",
+      "address": "1000 rue de la Gauchetière Ouest, Montréal, QC H3B 4W5",
+      "jurisdiction": "Québec",
+      "identifiers": {}
+    },
+    "same": false,
+    "reason": "Same name in different provinces with no shared evidence"
+  },
+  {
+    "id": "open-pair-064",
+    "left": {
+      "name": "Bluebird Staffing, LLC",
+      "address": "1 Federal Street, Suite 800, Boston, MA 02110",
+      "jurisdiction": "Massachusetts",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Harbor Point Capital, LLC",
+      "address": "1 Federal Street, Suite 800, Boston, MA 02110",
+      "jurisdiction": "Massachusetts",
+      "identifiers": {}
+    },
+    "same": false,
+    "reason": "Two unrelated businesses sharing a suite address"
+  },
+  {
+    "id": "open-pair-065",
+    "left": {
+      "name": "Les Ateliers du Midi SARL",
+      "address": "21 boulevard Longchamp, 13001 Marseille",
+      "jurisdiction": "France",
+      "identifiers": {
+        "siren": "616281580"
+      }
+    },
+    "right": {
+      "name": "Ateliers du Midi S.A.R.L.",
+      "address": "21 boulevard Longchamp, 13001 Marseille",
+      "jurisdiction": "FR",
+      "identifiers": {
+        "siren": "616 281 580"
+      }
+    },
+    "same": true,
+    "reason": "Same SIREN; leading French article and SARL punctuation"
+  },
+  {
+    "id": "open-pair-066",
+    "left": {
+      "name": "Sparrow Digital Marketing LLC",
+      "address": "500 Technology Drive, Suite 110, Irvine, CA 92618",
+      "jurisdiction": "California",
+      "identifiers": {
+        "ein": "13-7104752"
+      }
+    },
+    "right": {
+      "name": "Cobalt Bay Analytics LLC",
+      "address": "500 Technology Drive, Suite 110, Irvine, CA 92618",
+      "jurisdiction": "California",
+      "identifiers": {
+        "ein": "14-7112671"
+      }
+    },
+    "same": false,
+    "reason": "Co-located startups with different names and EINs"
+  },
+  {
+    "id": "open-pair-067",
+    "left": {
+      "name": "Riverbend Community Health Center, Inc.",
+      "address": "250 River Road, Bend, OR 97701",
+      "jurisdiction": "Oregon",
+      "identifiers": {
+        "ein": "45-7294808"
+      }
+    },
+    "right": {
+      "name": "Riverbend Community Health Center, LLC",
+      "address": "250 River Road, Bend, OR 97701",
+      "jurisdiction": "Oregon",
+      "identifiers": {
+        "ein": "46-7302727"
+      }
+    },
+    "same": false,
+    "reason": "Nonprofit corporation versus an LLC with different EINs at one address"
+  },
+  {
+    "id": "open-pair-068",
+    "left": {
+      "name": "Fjordkraft Marin AS",
+      "address": "Strandgata 20, 5013 Bergen",
+      "jurisdiction": "Norway",
+      "identifiers": {
+        "orgnr": "952038818"
+      }
+    },
+    "right": {
+      "name": "Fjordkraft Marin Aksjeselskap",
+      "address": "Sjøgata 8, 5003 Bergen",
+      "jurisdiction": "Norge",
+      "identifiers": {
+        "orgnr": "952038818"
+      }
+    },
+    "same": true,
+    "reason": "Same Norwegian organisation number; AS written out; two offices"
+  },
+  {
+    "id": "open-pair-069",
+    "left": {
+      "name": "Westgate Electric, LLC",
+      "address": "1220 Westgate Drive, Reno, NV 89503",
+      "jurisdiction": "Nevada",
+      "identifiers": {
+        "ein": "34-7215618"
+      }
+    },
+    "right": {
+      "name": "Westgate Electrical Contractors, LLC",
+      "address": "1220 Westgate Drive, Reno, NV 89503",
+      "jurisdiction": "Nevada",
+      "identifiers": {
+        "ein": "35-7223537"
+      }
+    },
+    "same": false,
+    "reason": "Different names and EINs sharing a premises"
+  },
+  {
+    "id": "open-pair-070",
+    "left": {
+      "name": "Mercado São João Ltda",
+      "address": "Av. Getúlio Vargas, 700, Funcionários, Belo Horizonte - MG, 30112-020",
+      "jurisdiction": "Minas Gerais",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Mercado Sao Joao Ltda.",
+      "address": "Avenida Getulio Vargas, 700, Funcionarios, Belo Horizonte - MG, 30112-020",
+      "jurisdiction": "MG",
+      "identifiers": {}
+    },
+    "same": true,
+    "reason": "No identifiers; accent folding and avenue abbreviation"
+  },
+  {
+    "id": "open-pair-071",
+    "left": {
+      "name": "Harlan Systems Engineering, Inc.",
+      "address": "2500 Wilcrest Drive, Houston, TX 77042",
+      "jurisdiction": "Texas",
+      "identifiers": {
+        "ein": "63-3105657",
+        "uei": "H0XTYUUUUUUU"
+      }
+    },
+    "right": {
+      "name": "Harlan Systems Engineering Incorporated",
+      "address": null,
+      "jurisdiction": null,
+      "identifiers": {
+        "ein": "63-3105657"
+      }
+    },
+    "same": true,
+    "reason": "Same EIN; second record is sparse (no address or jurisdiction)"
+  },
+  {
+    "id": "open-pair-072",
+    "left": {
+      "name": "Meridian Logistics Ltd",
+      "address": "1 Canada Square, London E14 5AB",
+      "jurisdiction": "United Kingdom",
+      "identifiers": {
+        "lei": "213800IPKJY752FEEE29"
+      }
+    },
+    "right": {
+      "name": "Meridian Logistics Ltd",
+      "address": "1 Canada Square, London E14 5AB",
+      "jurisdiction": "United Kingdom",
+      "identifiers": {
+        "lei": "2138007HDYVG73GFFF36"
+      }
+    },
+    "same": false,
+    "reason": "Same name and address but different LEIs"
+  },
+  {
+    "id": "open-pair-073",
+    "left": {
+      "name": "Banco Meridional S.A.",
+      "address": "Av. Faria Lima, 3477, Itaim Bibi, São Paulo - SP, 04538-133",
+      "jurisdiction": "São Paulo",
+      "identifiers": {
+        "cnpj": "88049915000132"
+      }
+    },
+    "right": {
+      "name": "Meridional Seguros S.A.",
+      "address": "Av. Faria Lima, 3477, Itaim Bibi, São Paulo - SP, 04538-133",
+      "jurisdiction": "São Paulo",
+      "identifiers": {
+        "cnpj": "88136158000134"
+      }
+    },
+    "same": false,
+    "reason": "Bank and insurer in the same building with different names and CNPJs"
+  },
+  {
+    "id": "open-pair-074",
+    "left": {
+      "name": "Pioneer Seed Cooperative",
+      "address": "1500 Grand Avenue, Des Moines, IA 50309",
+      "jurisdiction": "Iowa",
+      "identifiers": {
+        "ein": "30-7183942"
+      }
+    },
+    "right": {
+      "name": "Pioneer Seed Cooperative",
+      "address": "310 Front Street, Fargo, ND 58102",
+      "jurisdiction": "North Dakota",
+      "identifiers": {
+        "ein": "31-7191861"
+      }
+    },
+    "same": false,
+    "reason": "Similarly named cooperatives with different EINs in different states"
+  },
+  {
+    "id": "open-pair-075",
+    "left": {
+      "name": "Müller & Söhne Bau GmbH",
+      "address": "Domstraße 22, 50668 Köln",
+      "jurisdiction": "Germany",
+      "identifiers": {
+        "lei": "391200ztseugzb555513"
+      }
+    },
+    "right": {
+      "name": "Mueller & Soehne Bau GmbH",
+      "address": "Domstrasse 22, 50668 Koeln",
+      "jurisdiction": "Germany",
+      "identifiers": {
+        "lei": "391200ZTSEUGZB555513"
+      }
+    },
+    "same": true,
+    "reason": "Same LEI (case differs); umlaut and sharp-s transliteration in name and address"
+  },
+  {
+    "id": "open-pair-076",
+    "left": {
+      "name": "Keystone Federal Services, LLC",
+      "address": "1900 N. Beauregard Street, Suite 400, Alexandria, VA 22311",
+      "jurisdiction": "Virginia",
+      "identifiers": {
+        "uei": "S7NRXTTTTTTT"
+      }
+    },
+    "right": {
+      "name": "Keystone Federal Services LLC",
+      "address": "1900 N Beauregard St Ste 410, Alexandria, VA 22311",
+      "jurisdiction": "VA",
+      "identifiers": {
+        "uei": "S7NRXTTTTTTT"
+      }
+    },
+    "same": true,
+    "reason": "Same federal-registration UEI; LLC punctuation; adjacent suites within one company's lease"
+  },
+  {
+    "id": "open-pair-077",
+    "left": {
+      "name": "Blue & Gold Tire Co., Inc.",
+      "address": "2288 Dixie Highway, Louisville, KY 40210",
+      "jurisdiction": "Kentucky",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Blue and Gold Tire Co. Inc.",
+      "address": "2288 Dixie Hwy, Louisville, KY 40210",
+      "jurisdiction": "KY",
+      "identifiers": {}
+    },
+    "same": true,
+    "reason": "No identifiers; ampersand versus and; same full address"
+  },
+  {
+    "id": "open-pair-078",
+    "left": {
+      "name": "Cedar Valley Plumbing, Inc.",
+      "address": "725 Hennepin Avenue, Minneapolis, MN 55402",
+      "jurisdiction": "Minnesota",
+      "identifiers": {
+        "ein": "57-3066062"
+      }
+    },
+    "right": {
+      "name": "Cedar Valley Plumbing Inc",
+      "address": "9 Bridge Square, Northfield, MN 55057",
+      "jurisdiction": "Minnesota",
+      "identifiers": {
+        "ein": "57-3066062"
+      }
+    },
+    "same": true,
+    "reason": "Same EIN and name; main office and branch shop differ"
+  },
+  {
+    "id": "open-pair-079",
+    "left": {
+      "name": "Rowan Family Dentistry, P.A.",
+      "address": "75 Orange Avenue, Orlando, FL 32801",
+      "jurisdiction": "Florida",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Rowan Family Dentistry, LLC",
+      "address": "75 Orange Avenue, Orlando, FL 32801",
+      "jurisdiction": "Florida",
+      "identifiers": {}
+    },
+    "same": false,
+    "reason": "No identifiers, but PA and LLC are different legal forms; records describe distinct entities"
+  },
+  {
+    "id": "open-pair-080",
+    "left": {
+      "name": "Cedar Point Marina LLC",
+      "address": "2 Harbor Road, Sandusky, OH 44870",
+      "jurisdiction": "Ohio",
+      "identifiers": {
+        "ein": "41-7263132"
+      }
+    },
+    "right": {
+      "name": "Cedar Point Yacht Club Inc.",
+      "address": "2 Harbor Road, Sandusky, OH 44870",
+      "jurisdiction": "Ohio",
+      "identifiers": {
+        "ein": "42-7271051"
+      }
+    },
+    "same": false,
+    "reason": "Marina operator and yacht club share a site but are different entities"
+  },
+  {
+    "id": "open-pair-081",
+    "left": {
+      "name": "St. Mary's Pediatric Clinic, Inc.",
+      "address": "10 Cathedral Street, Baltimore, MD 21201",
+      "jurisdiction": "Maryland",
+      "identifiers": {
+        "ein": "38-7247294"
+      }
+    },
+    "right": {
+      "name": "St. Michael's Pediatric Clinic, Inc.",
+      "address": "10 Cathedral Street, Baltimore, MD 21201",
+      "jurisdiction": "Maryland",
+      "identifiers": {
+        "ein": "39-7255213"
+      }
+    },
+    "same": false,
+    "reason": "Different saints in the names; separate EINs sharing a building"
+  },
+  {
+    "id": "open-pair-082",
+    "left": {
+      "name": "Lakeshore Mechanical Services, LLC",
+      "address": "3300 S. Halsted Street, Chicago, IL 60608",
+      "jurisdiction": "Illinois",
+      "identifiers": {
+        "chicago_account": "347721"
+      }
+    },
+    "right": {
+      "name": "Lakeshore Mechanical Services LLC",
+      "address": "2150 W. Fulton Street, Chicago, IL 60612",
+      "jurisdiction": "Illinois",
+      "identifiers": {
+        "chicago_account": "347721"
+      }
+    },
+    "same": true,
+    "reason": "Same Chicago business account number; two premises of one operator"
+  },
+  {
+    "id": "open-pair-083",
+    "left": {
+      "name": "Summit Ridge Builders, Inc.",
+      "address": "1625 Larimer Street, Denver, CO 80202",
+      "jurisdiction": "Colorado",
+      "identifiers": {
+        "ein": "61-3089819"
+      }
+    },
+    "right": {
+      "name": "Summit Ridge Builders, Inc.",
+      "address": "14200 E. Alameda Avenue, Aurora, CO 80012",
+      "jurisdiction": "Colorado",
+      "identifiers": {
+        "ein": "61-3089819"
+      }
+    },
+    "same": true,
+    "reason": "Identical name and EIN; headquarters versus field office"
+  },
+  {
+    "id": "open-pair-084",
+    "left": {
+      "name": "Marlowe & Finch Associates, Inc.",
+      "address": "88 Pearl Street, Suite 1200, New York, NY 10004",
+      "jurisdiction": "New York",
+      "identifiers": {
+        "ein": "54-3042305"
+      }
+    },
+    "right": {
+      "name": "Marlowe and Finch Associates Incorporated",
+      "address": "88 Pearl St., Ste. 1200, New York, NY 10004",
+      "jurisdiction": "NY",
+      "identifiers": {
+        "ein": "543042305"
+      }
+    },
+    "same": true,
+    "reason": "Same EIN (hyphenated vs bare); ampersand/and and Inc./Incorporated variants"
+  },
+  {
+    "id": "open-pair-085",
+    "left": {
+      "name": "Pacific Coast Dental Care, PLLC",
+      "address": "2001 Sixth Avenue, Suite 300, Seattle, WA 98121",
+      "jurisdiction": "Washington",
+      "identifiers": {
+        "ein": "59-3081900"
+      }
+    },
+    "right": {
+      "name": "Pacific Coast Dental Care P.L.L.C.",
+      "address": "650 NE 45th Street, Seattle, WA 98105",
+      "jurisdiction": "Washington",
+      "identifiers": {
+        "ein": "59-3081900"
+      }
+    },
+    "same": true,
+    "reason": "Same EIN; PLLC dotted vs undotted; second record is another clinic"
+  },
+  {
+    "id": "open-pair-086",
+    "left": {
+      "name": "Cornerstone Title & Escrow Company",
+      "address": "5801 S.W. Beaverton Hillsdale Highway, Portland, OR 97221",
+      "jurisdiction": "Oregon",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Cornerstone Title and Escrow Co.",
+      "address": "5801 Southwest Beaverton Hillsdale Hwy, Portland, OR 97221",
+      "jurisdiction": "OR",
+      "identifiers": {}
+    },
+    "same": true,
+    "reason": "No identifiers; same name after & and Company normalisation, with the identical street address"
+  },
+  {
+    "id": "open-pair-087",
+    "left": {
+      "name": "Safe Passage Youth Services Inc",
+      "address": "56 Water Street, New Bedford, MA 02740",
+      "jurisdiction": "Massachusetts",
+      "identifiers": {
+        "ein": "47-7310646"
+      }
+    },
+    "right": {
+      "name": "Safe Passage Youth Services Inc",
+      "address": "9 Pier Street, Portland, ME 04101",
+      "jurisdiction": "Maine",
+      "identifiers": {
+        "ein": "48-7318565"
+      }
+    },
+    "same": false,
+    "reason": "Same-named charities in two states with different EINs"
+  },
+  {
+    "id": "open-pair-088",
+    "left": {
+      "name": "Northern Lights Optical Ltd.",
+      "address": "525 8th Avenue SW, Calgary, AB T2P 1G1",
+      "jurisdiction": "Alberta",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Northern Lights Optical Limited",
+      "address": "525 8 Avenue S.W., Calgary, AB T2P 1G1",
+      "jurisdiction": "AB",
+      "identifiers": {}
+    },
+    "same": true,
+    "reason": "No identifiers; Ltd./Limited; Canadian address variants"
+  },
+  {
+    "id": "open-pair-089",
+    "left": {
+      "name": "Padaria Estrela Dourada Ltda.",
+      "address": "Rua das Flores, 123, Centro, Curitiba - PR, 80010-000",
+      "jurisdiction": "Paraná",
+      "identifiers": {
+        "cnpj": "44.583.443/0001-28"
+      }
+    },
+    "right": {
+      "name": "Padaria Estrela Dourada Limitada",
+      "address": "Rua XV de Novembro, 880, Centro, Curitiba - PR, 80020-310",
+      "jurisdiction": "PR",
+      "identifiers": {
+        "cnpj": "44583443000128"
+      }
+    },
+    "same": true,
+    "reason": "Same CNPJ (punctuated vs digits only); Ltda. vs Limitada; two bakery sites"
+  },
+  {
+    "id": "open-pair-090",
+    "left": {
+      "name": "Cornerstone Eye Associates, P.A.",
+      "address": "6100 Biscayne Boulevard, Miami, FL 33138",
+      "jurisdiction": "Florida",
+      "identifiers": {
+        "ein": "66-3129414"
+      }
+    },
+    "right": {
+      "name": "Cornerstone Eye Associates PA",
+      "address": "6100 Biscayne Blvd, Miami, FL 33138",
+      "jurisdiction": "Florida",
+      "identifiers": {}
+    },
+    "same": true,
+    "reason": "One record carries an EIN, the other none; name and full address match"
+  },
+  {
+    "id": "open-pair-091",
+    "left": {
+      "name": "Dunmore Industrial Supply Corp.",
+      "address": "4100 W. Roosevelt Road, Chicago, IL 60624",
+      "jurisdiction": "Illinois",
+      "identifiers": {
+        "ein": "55-3050224"
+      }
+    },
+    "right": {
+      "name": "Dunmore Industrial Supply Corporation",
+      "address": "1750 Lunt Avenue, Elk Grove Village, IL 60007",
+      "jurisdiction": "Illinois",
+      "identifiers": {
+        "ein": "55-3050224"
+      }
+    },
+    "same": true,
+    "reason": "Same EIN; Corp./Corporation; warehouse and headquarters addresses differ"
+  },
+  {
+    "id": "open-pair-092",
+    "left": {
+      "name": "Rheinwerk Metallbau GmbH",
+      "address": "Hafenstraße 14, 47119 Duisburg",
+      "jurisdiction": "Germany",
+      "identifiers": {
+        "lei": "391200A200X7XA444457"
+      }
+    },
+    "right": {
+      "name": "Rheinwerk Metallbau Gesellschaft mit beschränkter Haftung",
+      "address": "Kruppstraße 3, 45128 Essen",
+      "jurisdiction": "Deutschland",
+      "identifiers": {
+        "lei": "391200A200X7XA444457"
+      }
+    },
+    "same": true,
+    "reason": "Same LEI; legal form abbreviated vs written out; plant versus head office"
+  },
+  {
+    "id": "open-pair-093",
+    "left": {
+      "name": "Great Plains Freight Systems, Inc.",
+      "address": "8800 Dodge Street, Omaha, NE 68114",
+      "jurisdiction": "Nebraska",
+      "identifiers": {
+        "usdot": "1873340"
+      }
+    },
+    "right": {
+      "name": "Great Plains Freight Systems, Inc.",
+      "address": "8800 Dodge Street, Omaha, NE 68114",
+      "jurisdiction": "Nebraska",
+      "identifiers": {
+        "usdot": "2209154"
+      }
+    },
+    "same": false,
+    "reason": "Same name and address but different carrier registration numbers"
+  },
+  {
+    "id": "open-pair-094",
+    "left": {
+      "name": "Nordhavn Fiskeri AS",
+      "address": "Havnegata 12, 9008 Tromsø",
+      "jurisdiction": "Norway",
+      "identifiers": {
+        "orgnr": "991652884"
+      }
+    },
+    "right": {
+      "name": "Nordhavn Fiskeri AS",
+      "address": "Havnegata 12, 9008 Tromsø",
+      "jurisdiction": "Norway",
+      "identifiers": {
+        "orgnr": "991652884"
+      }
+    },
+    "same": false,
+    "reason": "Same name and address but different organisation numbers"
+  },
+  {
+    "id": "open-pair-095",
+    "left": {
+      "name": "Ashford Law Group, P.C.",
+      "address": "225 Broadway, Suite 1500, San Diego, CA 92101",
+      "jurisdiction": "California",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Pacific Rim Customs Brokers, Inc.",
+      "address": "225 Broadway, Suite 1520, San Diego, CA 92101",
+      "jurisdiction": "California",
+      "identifiers": {}
+    },
+    "same": false,
+    "reason": "Different names in neighbouring suites of the same building"
+  },
+  {
+    "id": "open-pair-096",
+    "left": {
+      "name": "Granite State Federal Services, LLC",
+      "address": "1900 N. Moore Street, Suite 400, Arlington, VA 22209",
+      "jurisdiction": "Virginia",
+      "identifiers": {
+        "uei": "680M1WVVVVVV"
+      }
+    },
+    "right": {
+      "name": "Granite State Federal Services, LLC",
+      "address": "1900 N. Moore Street, Suite 400, Arlington, VA 22209",
+      "jurisdiction": "Virginia",
+      "identifiers": {
+        "uei": "X19P2XWWWWWW"
+      }
+    },
+    "same": false,
+    "reason": "Identical name and address but different federal UEIs"
+  },
+  {
+    "id": "open-pair-097",
+    "left": {
+      "name": "Delta Freight Holdings, Inc.",
+      "address": "1 Riverfront Plaza, Louisville, KY 40202",
+      "jurisdiction": "Kentucky",
+      "identifiers": {
+        "ein": "98-7073076"
+      }
+    },
+    "right": {
+      "name": "Delta Freight Lines, Inc.",
+      "address": "1 Riverfront Plaza, Louisville, KY 40202",
+      "jurisdiction": "Kentucky",
+      "identifiers": {
+        "ein": "10-7080995"
+      }
+    },
+    "same": false,
+    "reason": "Holding company and operating subsidiary share an address but are separate EINs and names"
+  },
+  {
+    "id": "open-pair-098",
+    "left": {
+      "name": "Ashcombe Capital Partners Limited",
+      "address": "30 Gresham Street, London EC2V 7QN",
+      "jurisdiction": "United Kingdom",
+      "identifiers": {
+        "lei": "213800JPYV0GYFSRRR90"
+      }
+    },
+    "right": {
+      "name": "Ashcombe Capital Partners Limited",
+      "address": "1 Raffles Quay, Singapore 048583",
+      "jurisdiction": "Singapore",
+      "identifiers": {
+        "lei": "213800GEKN8PRCPOOO81"
+      }
+    },
+    "same": false,
+    "reason": "Same-named firms in different countries with different LEIs"
+  },
+  {
+    "id": "open-pair-099",
+    "left": {
+      "name": "Wolverine Freight Systems, Inc.",
+      "address": "8800 Dix Avenue, Detroit, MI 48209",
+      "jurisdiction": "Michigan",
+      "identifiers": {
+        "ein": "71-3145252",
+        "usdot": "1873340"
+      }
+    },
+    "right": {
+      "name": "Wolverine Freight Systems Incorporated",
+      "address": "2401 Livernois Avenue, Detroit, MI 48209",
+      "jurisdiction": "MI",
+      "identifiers": {
+        "ein": "71-3145252"
+      }
+    },
+    "same": true,
+    "reason": "Same EIN; carrier registration appears on one side only; Inc./Incorporated"
+  },
+  {
+    "id": "open-pair-100",
+    "left": {
+      "name": "J & R Tool Supply Co.",
+      "address": "908 Market Street, Wilmington, DE 19801",
+      "jurisdiction": "Delaware",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "J&R Tool Supply Co.",
+      "address": "908 Market St, Wilmington, DE 19801",
+      "jurisdiction": "DE",
+      "identifiers": {}
+    },
+    "same": true,
+    "reason": "No identifiers; detached initials with ampersand; same full address"
+  }
+]

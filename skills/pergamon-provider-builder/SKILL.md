@@ -29,6 +29,10 @@ A provider belongs only if it is a public/keyless source or a legitimate free cr
   response projection, pagination, optional auth, cache TTL/timeout, and primitive mapping.
   `src/pergamon/manifest.py` validates it and builds the adapter; no Python registration is
   needed. Use `scripts/build_manifest_pack.py` only when editing the generated pack.
+  For a new keyless provider, use the optional `publication` block with an existing
+  `task` from `scripts/tasks.source.json` and one example per capability in `examples`.
+  Each example supplies `capability` and concrete `options`. This registers the examples
+  with the live checks and adds the provider to the task when you rebuild the catalog.
 - For HTML, multi-step, non-JSON, or complex normalization, write a hand-written
   `SourceAdapter` as below.
 
@@ -93,7 +97,9 @@ the thematic file (`scholarly.py`, `government.py`, `jobs.py`, `cms.py`, `openda
 
 ## 7. Verify the answer with real records
 
-Give each operation a live case in `scripts/live_verify.py` or its registered case group.
+Give each operation a live case via the manifest, `scripts/live_verify.py` or a case group.
+Run `uv run python scripts/check_source.py <provider>` after generating the catalog.
+Use `--live` for an authorized publisher check.
 Check at least one specific published field and identifier against the source, alongside
 the URL and attribution. Compare the result of `POST /v1/scrape` with `/v1/records`.
 Exercise a second page or a returned detail where supported. Verify an honest absence
@@ -106,8 +112,9 @@ uv run python scripts/export_catalog.py
 uv run python scripts/export_explorer.py
 ```
 
-This rewrites `docs/providers.md` and `docs/openapi.json` from the live registry. Commit both
-plus the adapter, registration, and tests. Never hand-edit the generated catalog.
+Commit the regenerated documentation, schemas, explorer assets and task cards alongside
+the manifest or adapter and tests. Edit authored cards in `scripts/tasks.source.json`.
+The generated `docs/assets/tasks.json` combines those cards and the manifests.
 
 ## Quality gate before done
 

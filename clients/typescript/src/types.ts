@@ -164,17 +164,17 @@ export interface SourceResult {
   matched_records?: number;
   limitations?: string;
   excluded: number;
+  /** A linked lookup failed even though the source returned some evidence. */
+  incomplete?: boolean;
   scope?: "recent_submissions";
   records: SourceRecord[];
   next_call?: RecordCall;
 }
 
-export interface Report {
-  status: ReportStatus;
-  question: string;
+/** The evidence-bearing part shared by question reports and workflow reports. */
+export interface CitedTable<S extends ReportStatus = ReportStatus> {
+  status: S;
   guidance: string;
-  /** The normalized request, reused by `refresh`. */
-  recipe: AskRequest;
   /** Initial plan. Count sources for the actual number of logical calls. */
   calls: RecordCall[];
   alternatives: RecordCall[];
@@ -186,3 +186,204 @@ export interface Report {
   /** Present when the request carried `previous`. */
   changes?: Changes;
 }
+
+export interface Report extends CitedTable {
+  question: string;
+  /** The normalized request, reused by `refresh`. */
+  recipe: AskRequest;
+}
+
+/* ------------------------------------------------------------------ */
+/* Named workflows: POST /v1/workflows/run and friends                  */
+/* ------------------------------------------------------------------ */
+
+export type WorkflowId =
+  | "company"
+  | "market"
+  | "hiring"
+  | "spending"
+  | "financials"
+  | "paper"
+  | "licenses"
+  | "monitor";
+
+/** Workflows never answer `clarify` or `unsupported`: their inputs are validated first. */
+export type WorkflowStatus = "preview" | "empty" | "complete" | "partial" | "failed";
+
+export type HiringProvider = "greenhouse" | "lever" | "ashby" | "workable";
+
+export type FinancialSource = "sec" | "edgar-snapshot";
+
+export type FinancialTaxonomy = "us-gaap" | "ifrs-full" | "dei" | "srt";
+
+export type LicenseSite =
+  | "austin"
+  | "calgary"
+  | "chicago"
+  | "colorado"
+  | "delaware"
+  | "los-angeles"
+  | "new-york"
+  | "seattle"
+  | "washington";
+
+/** Registry identity or a filing source and issuer CIK. */
+export type CompanyInputs =
+  | { lei: string; legal_name?: never; jurisdiction?: never; source?: never; cik?: never }
+  | { legal_name: string; jurisdiction?: string; lei?: never; source?: never; cik?: never }
+  | { cik: string; source: FinancialInputs["source"]; lei?: never; jurisdiction?: never; legal_name?: never };
+
+export interface MarketInputs {
+  /** French NAF activity code, for example `56.10A`. */
+  activity: string;
+  /** INSEE department, for example `75` or `2A`. */
+  department: string;
+  page?: number;
+}
+
+export interface HiringInputs {
+  provider: HiringProvider;
+  board: string;
+  title?: string;
+}
+
+/** A contract keyword, a recipient name, or both, within an inclusive date window. */
+export type SpendingInputs = (
+  | { keyword: string; recipient?: string }
+  | { recipient: string; keyword?: string }
+) & {
+  /** `YYYY-MM-DD`. */
+  start_date: string;
+  /** `YYYY-MM-DD`, not before `start_date`. */
+  end_date: string;
+  page?: number;
+};
+
+export interface FinancialInputs {
+  source: FinancialSource;
+  cik: string;
+  /** Server default `us-gaap`. */
+  taxonomy?: FinancialTaxonomy;
+  concept: string;
+  unit: string;
+  form: string;
+}
+
+export interface PaperInputs {
+  /** A DOI or doi.org link. The server canonicalizes it. */
+  doi: string;
+}
+
+export interface LicenseInputs {
+  site: LicenseSite;
+  query: string;
+  industry?: string;
+  offset?: number;
+}
+
+export interface MonitorInputs {
+  calls: [RecordCall, ...RecordCall[]];
+}
+
+interface WorkflowOptions {
+  /** Records per starting source, 1..20. Server default 5. */
+  limit?: number;
+  /** Validate and plan offline: no sources, no rows. */
+  preview?: boolean;
+  /** Bypass cache reads and writes. */
+  fresh?: boolean;
+  /** A prior snapshot of the same workflow, inputs and limit. The response then includes `changes`. */
+  previous?: Snapshot;
+}
+
+export interface CompanyWorkflow extends WorkflowOptions {
+  workflow: "company";
+  inputs: CompanyInputs;
+}
+
+export interface MarketWorkflow extends WorkflowOptions {
+  workflow: "market";
+  inputs: MarketInputs;
+}
+
+export interface HiringWorkflow extends WorkflowOptions {
+  workflow: "hiring";
+  inputs: HiringInputs;
+}
+
+export interface SpendingWorkflow extends WorkflowOptions {
+  workflow: "spending";
+  inputs: SpendingInputs;
+}
+
+export interface FinancialsWorkflow extends WorkflowOptions {
+  workflow: "financials";
+  inputs: FinancialInputs;
+}
+
+export interface PaperWorkflow extends WorkflowOptions {
+  workflow: "paper";
+  inputs: PaperInputs;
+}
+
+export interface LicensesWorkflow extends WorkflowOptions {
+  workflow: "licenses";
+  inputs: LicenseInputs;
+}
+
+export interface MonitorWorkflow extends WorkflowOptions {
+  workflow: "monitor";
+  inputs: MonitorInputs;
+}
+
+/** A named recipe and its inputs, discriminated by `workflow`. */
+export type WorkflowRequest =
+  | CompanyWorkflow
+  | MarketWorkflow
+  | HiringWorkflow
+  | SpendingWorkflow
+  | FinancialsWorkflow
+  | PaperWorkflow
+  | LicensesWorkflow
+  | MonitorWorkflow;
+
+export interface WorkflowInfo {
+  id: WorkflowId;
+  title: string;
+  scope: string;
+  limitations: string[];
+  /** JSON Schema for `inputs`. */
+  input_schema: { [key: string]: JsonValue };
+  /** A valid request for this workflow; `example.workflow` equals `id`. */
+  example: WorkflowRequest;
+}
+
+interface WorkflowTable<S extends WorkflowStatus> extends Omit<CitedTable<S>, "calls" | "sources" | "rows"> {
+  /** The normalized request, reused by `refreshWorkflow`. */
+  recipe: WorkflowRequest;
+  /** Conditional follow-up reads the recipe may perform, in plain words. */
+  conditional: string[];
+}
+
+/** A valid preview has typed starting calls and neither sources nor rows. */
+export interface WorkflowPreview extends WorkflowTable<"preview"> {
+  calls: [RecordCall, ...RecordCall[]];
+  sources: [];
+  rows: [];
+}
+
+/** A run that read sources but produced no rows, or could not read them. */
+export interface WorkflowNoRows extends WorkflowTable<"empty" | "failed"> {
+  calls: RecordCall[];
+  sources: SourceResult[];
+  rows: [];
+}
+
+/** A run with at least one cited row. */
+export interface WorkflowRows extends WorkflowTable<"complete" | "partial"> {
+  calls: RecordCall[];
+  sources: SourceResult[];
+  rows: [Row, ...Row[]];
+}
+
+export type WorkflowReport = WorkflowPreview | WorkflowNoRows | WorkflowRows;

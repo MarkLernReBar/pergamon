@@ -6,7 +6,7 @@ Use a public/keyless source or a legitimate free credential. Do not add a paid p
 
 ## 2. Choose the implementation path
 
-- **Declarative manifest** for a straightforward JSON REST API: add `src/pergamon/manifests/<id>.json`, then run `uv run python scripts/build_manifest_pack.py` only if you are editing the generator. The manifest defines input schema, request templates, response projection, pagination, optional auth, cache TTL/timeout, and primitive mapping. `src/pergamon/manifest.py` validates it and creates the adapter.
+- **Declarative manifest** for a straightforward JSON REST API: add `src/pergamon/manifests/<id>.json` (with an optional `publication` block, step 8), then run `uv run python scripts/build_manifest_pack.py` only if you are editing the generator. The manifest defines input schema, request templates, response projection, pagination, optional auth, cache TTL/timeout, and primitive mapping. `src/pergamon/manifest.py` validates it and creates the adapter.
 - **Hand-written `SourceAdapter`** for HTML, multi-step, non-JSON, or complex normalization. Follow the steps below.
 
 ## 3. Define the input contract first
@@ -58,11 +58,35 @@ Step 9 runs the same checks for one provider. Run a single bounded request throu
 
 ## 8. Publish the example
 
+### A keyless manifest
+
+Add a `publication` block to the manifest. It is the only file you change.
+
+```json
+"publication": {
+  "task": "packages",
+  "examples": [
+    {"capability": "crates.search", "options": {"query": "serde", "limit": 2}},
+    {"capability": "crates.get", "options": {"crate": "serde"}}
+  ]
+}
+```
+
+- `task` is the id of an existing card in `scripts/tasks.source.json`. The provider is listed after the card's current providers, so the default example and the explorer category stay those of the first provider.
+- `examples` has exactly one entry per capability. Each must satisfy that capability's input schema and use a concrete value a reader can run.
+- A manifest with `auth` cannot publish itself. It needs `AUTH_CASES` and a hand-written entry.
+
+The build derives the rest. Each example becomes a live case in `scripts/live_verify.py` and the explorer example. The explorer category is the category of the card's first provider. The manifest fails to load when an example is invalid, misses a capability or names an unknown one. `make catalog` fails when the task does not exist, the provider id already has a category or card, or an example would replace an existing case.
+
+Run `make catalog` and commit `docs/providers.md`, `docs/openapi.json`, `docs/assets/providers.json` and `docs/assets/tasks.json`. `make check` fails when a generated file is stale. Update the counts in the README and explorer when adding new operations.
+
+### An adapter
+
 Add the provider id to its category in `GROUPS` in `scripts/export_explorer.py`. The explorer takes its example from the live case. For a lookup that gets its id from an earlier call or the system clock, include a concrete public example in `examples()`. Check that it still returns a record.
 
-List the provider in the relevant group in `docs/assets/tasks.json`. The first provider supplies the default example. Set `operation` to open a specific capability of that provider. Each group belongs to one category.
+List the provider in the relevant card in `scripts/tasks.source.json`. `docs/assets/tasks.json` is generated from that file and the manifests, so do not edit it by hand. The first provider supplies the default example. Set `operation` to open a specific capability of that provider. Each card belongs to one category.
 
-Run `make catalog` and commit `docs/providers.md`, `docs/openapi.json` and `docs/assets/providers.json`. Update the counts in the README and explorer when adding new operations. Run `make check` to validate the generated inputs through the records API.
+Run `make catalog` and commit `docs/providers.md`, `docs/openapi.json`, `docs/assets/providers.json` and `docs/assets/tasks.json`. Update the counts in the README and explorer when adding new operations. Run `make check` to validate the generated inputs through the records API.
 
 ## 9. Check the contribution
 
@@ -80,7 +104,7 @@ The offline pass reads the registry, manifests, primitive mappers, live cases an
 - every operation has explicit primitives, from a manifest `primitive` block, the adapter, or a mapper in `src/pergamon/mappers_*.py`. The generic `Entity` fallback is an error;
 - every operation is covered by a `Case` in `scripts/live_verify.py` or `scripts/cases/`, or by `AUTH_CASES`, and no case, example or mapper points at an operation that does not exist;
 - a credential is reported as `provider_not_configured` and listed in `.env.example` and `AUTH_CASES`;
-- the provider has a category in `GROUPS` and a task card in `docs/assets/tasks.json`.
+- the provider has a category (in `GROUPS`, or inherited from the task named by its manifest `publication`) and is listed in a task card in the generated `docs/assets/tasks.json`.
 
 `--live` sends each operation's published example through the gateway to the real upstream once, using the configured gateway retry policy. It reuses the `live_verify.py` checks (non-empty data, 2xx upstream status, provenance, typed records, cache and `/v1/plan` agreement) and adds three more: records that came from the generic fallback or have a blank id or title, source URLs that are not https or carry a credential-like parameter, and a missing license or attribution in the provenance. The report shows the first record id and title, the source URL and the attribution, which is what the pull request needs. It writes nothing to disk.
 

@@ -31,7 +31,7 @@ FDIC_INSTITUTION_FIELDS = (
     "CERT,NAME,CITY,STALP,STNAME,ASSET,ACTIVE,WEBADDR,NAMEHCR,FED_RSSD,RSSDHCR,BKCLASS,CHRTAGNT"
 )
 FDIC_FINANCIAL_FIELDS = "CERT,REPDTE,ASSET,DEP,NETINC,LNLSNET,EQ"
-FDIC_LOCATION_FIELDS = "CERT,NAME,CITY,STALP,ZIP,ADDRESS,COUNTY"
+FDIC_LOCATION_FIELDS = "CERT,NAME,CITY,STALP,ZIP,ADDRESS,COUNTY,MAINOFF"
 FDIC_INSTITUTION_URL = "https://banks.data.fdic.gov/bankfind-suite/bankfind/details/{cert}"
 CFPB_COMPLAINT_URL = (
     "https://www.consumerfinance.gov/data-research/consumer-complaints/search/detail/{id}"
@@ -416,6 +416,8 @@ class FDICAdapter(SourceAdapter):
                 "state": text_value(row.get("STALP")),
                 "zip": text_value(row.get("ZIP")),
                 "county": text_value(row.get("COUNTY")),
+                # The register flags the one office that is the institution's main office.
+                "main_office": optional_int(row.get("MAINOFF")) == 1,
             }
             for row in rows
         ]
@@ -429,7 +431,7 @@ class FDICAdapter(SourceAdapter):
                     provider=self.provider_id,
                     title=string_value(branch["name"]) or f"FDIC branch {options.cert}",
                     name=string_value(branch["name"]) or f"FDIC branch {options.cert}",
-                    place_type="bank branch",
+                    place_type="bank main office" if branch["main_office"] else "bank branch",
                     address=", ".join(
                         str(branch[k]) for k in ("address", "city", "state", "zip") if branch[k]
                     ),

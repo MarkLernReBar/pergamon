@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8" />
+<title>Pergamon results browser test</title>
+<h1 id="status">Checking the study…</h1>
+<iframe src="../docs/results.html" title="Research results" width="390" height="844"></iframe>
+<script>
+  const status = document.getElementById("status");
+  const frame = document.querySelector("iframe");
+  const check = (condition, message) => {
+    if (!condition) throw new Error(message);
+  };
+  async function until(checkReady) {
+    const timeout = performance.now() + 10000;
+    while (!checkReady()) {
+      if (performance.now() > timeout) throw new Error("Results did not become available");
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    }
+  }
+  async function verify() {
+    await until(() => frame.contentDocument.querySelector("#cases details"));
+    const doc = frame.contentDocument;
+    const field = (id) => doc.getElementById(id);
+    const visible = () => doc.querySelectorAll("#cases details:not([hidden])");
+    const change = (id, value) => {
+      const input = field(id);
+      input.value = value;
+      input.dispatchEvent(new Event(id === "search" ? "input" : "change"));
+    };
+    check(visible().length === 140, "Incomplete study");
+    check(doc.querySelectorAll("#cases pre").length === 100, "Missing record commands");
+    change("outcome", "agent");
+    check(visible().length === 5, "Misses disappeared");
+    change("domain", "companies");
+    check(!visible().length && field("total").textContent.includes("No matching"), "Empty view");
+    frame.contentWindow.location.hash = "holdout-media-03";
+    const linked = field("holdout-media-03");
+    await until(() => linked.open && !linked.hidden);
+    check(visible().length === 140, "Deep link kept a conflicting filter");
+    check(linked.querySelector(".sources a").hostname === "api.tvmaze.com", "Wrong publisher");
+    change("search", "brreg-enhetsregisteret");
+    check(visible().length === 2, "Search did not match both registry records");
+    visible()[0].querySelector("summary").click();
+    check(doc.documentElement.scrollWidth <= frame.clientWidth, "Horizontal overflow");
+    status.textContent = "PASS · Questions, misses, source links, filters and shared links";
+  }
+  verify().catch((error) => {
+    status.textContent = "FAIL · " + error.message;
+    console.error(error);
+  });
+</script>
+</html>

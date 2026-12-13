@@ -1,0 +1,1954 @@
+[
+  {
+    "id": "unseen-identity-01",
+    "left": {
+      "name": "Tarnmere Masonry LLC",
+      "address": "2855 Saltbox Drive, Wichita, KS 24853",
+      "jurisdiction": "KS",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Tarnmoor Masonry LLC",
+      "address": "2855 Saltbox Road, Suite 400, Akron, OH 26793",
+      "jurisdiction": "OH",
+      "identifiers": {}
+    },
+    "same": false,
+    "reason": "Similar names and the same street number and street name, but in different cities, with different name words."
+  },
+  {
+    "id": "unseen-identity-02",
+    "left": {
+      "name": "Corbury Towing LLC",
+      "address": "8541 Tumbleweed Way, Lansing, MI 33168",
+      "jurisdiction": "MI",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Marwell Fabrication LLC",
+      "address": "8541 Tumbleweed Way, Lansing, MI 33168",
+      "jurisdiction": "MI",
+      "identifiers": {}
+    },
+    "same": false,
+    "reason": "Two unrelated companies with different names located in the same building."
+  },
+  {
+    "id": "unseen-identity-03",
+    "left": {
+      "name": "Wrenford Paving Inc.",
+      "address": "3250 Kettle Bend Court, Tucson, AZ 23445",
+      "jurisdiction": "AZ",
+      "identifiers": {
+        "ein": "38-7330730"
+      }
+    },
+    "right": {
+      "name": "Wrenwick Paving Inc.",
+      "address": "7186 Sorrel Creek Boulevard, Suite 305, Lansing, MI 99894",
+      "jurisdiction": "MI",
+      "identifiers": {
+        "ein": "93-2559647"
+      }
+    },
+    "same": false,
+    "reason": "Names differ in one word ending, different EINs, different cities."
+  },
+  {
+    "id": "unseen-identity-04",
+    "left": {
+      "name": "St. Belbrook Paving Ltd.",
+      "address": "807 Weaver's Reach Avenue, Hamilton, ON E2G 3V6",
+      "jurisdiction": "ON",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Saint Belbrook Paving Limited",
+      "address": "807 Weaver's Reach Avenue, Hamilton, ON E2G 3V6",
+      "jurisdiction": "ON",
+      "identifiers": {}
+    },
+    "same": true,
+    "reason": "Saint abbreviated versus written out and Ltd. versus Limited, same Canadian address."
+  },
+  {
+    "id": "unseen-identity-05",
+    "left": {
+      "name": "Eldridge Environmental Services LLC",
+      "address": "8580 Gristmill Street, Suite 200, Dayton, OH 67285",
+      "jurisdiction": "OH",
+      "identifiers": {
+        "uei": "LVEA5H3E2T3T"
+      }
+    },
+    "right": {
+      "name": "Eldridge Environmental Services LLC",
+      "address": "8580 Gristmill Street, Suite 200, Dayton, OH 67285",
+      "identifiers": {
+        "uei": "LVEA5H3E2T3T"
+      }
+    },
+    "same": true,
+    "reason": "Same UEI, name and address; one record omits jurisdiction."
+  },
+  {
+    "id": "unseen-identity-06",
+    "left": {
+      "name": "Transports Foxdale SARL",
+      "address": "65 boulevard des Lanterniers, 59000 Lille",
+      "jurisdiction": "France",
+      "identifiers": {
+        "siren": "314139387"
+      }
+    },
+    "right": {
+      "name": "Transports Foxdale SARL",
+      "address": "65 Boulevard des Lanterniers, 59000 LILLE",
+      "jurisdiction": "France",
+      "identifiers": {
+        "siren": "314 139 387"
+      }
+    },
+    "same": true,
+    "reason": "SIREN written plain versus grouped in threes, address capitalised differently."
+  },
+  {
+    "id": "unseen-identity-07",
+    "left": {
+      "name": "Jasridge Welding Corp.",
+      "address": "4704 Thistledown Way, Suite 300, Provo, UT 90832",
+      "jurisdiction": "UT",
+      "identifiers": {
+        "ein": "35-6914554"
+      }
+    },
+    "right": {
+      "name": "Jasridge Welding Corporation",
+      "address": "4704 Thistledown Way, Suite 300, Provo, UT 90832",
+      "jurisdiction": "UT",
+      "identifiers": {
+        "ein": "35-6914554"
+      }
+    },
+    "same": true,
+    "reason": "Same company name with the legal form abbreviated on one side and written out on the other, at one address with a shared EIN."
+  },
+  {
+    "id": "unseen-identity-08",
+    "left": {
+      "name": "Coldwell Masonry LLC",
+      "address": "1811 Candlewood Lane, Roanoke, VA 90975",
+      "jurisdiction": "VA",
+      "identifiers": {
+        "ein": "45-8240045"
+      }
+    },
+    "right": {
+      "name": "Caldwell Masonry LLC",
+      "address": "3683 Plumb Line Boulevard, Suite 512, Tucson, AZ 30639",
+      "jurisdiction": "AZ",
+      "identifiers": {
+        "ein": "62-6965806"
+      }
+    },
+    "same": false,
+    "reason": "Names differ in one word ending, different EINs, different cities."
+  },
+  {
+    "id": "unseen-identity-09",
+    "left": {
+      "name": "Quillmoor Cabinetry Inc.",
+      "address": "3556 Hearthstone Road, Fargo, ND 43149",
+      "jurisdiction": "ND",
+      "identifiers": {
+        "ein": "32-5313516"
+      }
+    },
+    "right": {
+      "name": "Quillmoor Cabinetry LP",
+      "address": "516 Tanner's Row Street, Fargo, ND 17719",
+      "jurisdiction": "ND",
+      "identifiers": {
+        "ein": "85-0811055"
+      }
+    },
+    "same": false,
+    "reason": "Same trading name in one city but different legal forms and different EINs: two registered entities."
+  },
+  {
+    "id": "unseen-identity-10",
+    "left": {
+      "name": "Maçonnerie Corton SARL",
+      "address": "88 rue Saint-Aubert-le-Haut, 80000 Amiens",
+      "jurisdiction": "FR",
+      "identifiers": {
+        "siren": "897688784"
+      }
+    },
+    "right": {
+      "name": "Maçonnerie Corton Société à responsabilité limitée",
+      "address": "88 rue Saint-Aubert-le-Haut, 80000 Amiens",
+      "jurisdiction": "France",
+      "identifiers": {
+        "siren": "897688784"
+      }
+    },
+    "same": true,
+    "reason": "SARL versus written-out French form, country code versus name, same SIREN and address."
+  },
+  {
+    "id": "unseen-identity-11",
+    "left": {
+      "name": "Ravholt Masonry Corp.",
+      "address": "6642 Mulberry Run Road, Akron, OH 20375",
+      "jurisdiction": "OH",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Ravholt Masonry Corp.",
+      "address": "6642 Mulberry Run Road, Akron, OH 20375-8212",
+      "jurisdiction": "OH",
+      "identifiers": {}
+    },
+    "same": true,
+    "reason": "Same street address with and without the ZIP+4 extension."
+  },
+  {
+    "id": "unseen-identity-12",
+    "left": {
+      "name": "Fenwick Glass LLC",
+      "address": "1092 Plumb Line Boulevard, Billings, MT 13984",
+      "jurisdiction": "MT",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Fenwood Glass LLC",
+      "address": "1092 Plumb Line Road, Suite 200, Waco, TX 10724",
+      "jurisdiction": "TX",
+      "identifiers": {}
+    },
+    "same": false,
+    "reason": "Similar names and the same street number and street name, but in different cities, with different name words."
+  },
+  {
+    "id": "unseen-identity-13",
+    "left": {
+      "name": "Ravenscroft Plumbing Corp.",
+      "address": "9644 Cobbler Drive, Baton Rouge, LA 73912",
+      "jurisdiction": "LA",
+      "identifiers": {
+        "ein": "37-7989789"
+      }
+    },
+    "right": {
+      "name": "Ravenswood Plumbing Corp.",
+      "address": "4420 Larkspur Hollow Street, Provo, UT 16727",
+      "jurisdiction": "UT",
+      "identifiers": {
+        "ein": "13-8415939"
+      }
+    },
+    "same": false,
+    "reason": "Names differ in one word ending, different EINs, different cities."
+  },
+  {
+    "id": "unseen-identity-14",
+    "left": {
+      "name": "Saint Dunford Welding Corp.",
+      "address": "7765 Sorrel Creek Boulevard, Suite 512, Raleigh, NC 81162",
+      "jurisdiction": "NC",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "St. Dunford Welding Corporation",
+      "address": "7765 Sorrel Creek Boulevard, Suite 512, Raleigh, NC 81162",
+      "jurisdiction": "NC",
+      "identifiers": {}
+    },
+    "same": true,
+    "reason": "Saint written out versus abbreviated, and Corp. versus Corporation, same address."
+  },
+  {
+    "id": "unseen-identity-15",
+    "left": {
+      "name": "Penmoor en Foxhaven Installatie B.V.",
+      "address": "Wolweverslaan 124, 3511 AB Utrecht",
+      "jurisdiction": "Netherlands",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Penmoor & Foxhaven Installatie B.V.",
+      "address": "Wolweverslaan 124, 3511 AB Utrecht",
+      "jurisdiction": "NL",
+      "identifiers": {}
+    },
+    "same": true,
+    "reason": "Dutch 'en' versus ampersand between the same two names, same legal form and address; country written two ways."
+  },
+  {
+    "id": "unseen-identity-16",
+    "left": {
+      "name": "Transports Norbury SARL",
+      "address": "6 rue Saint-Aubert-le-Haut, 38000 Grenoble",
+      "jurisdiction": "France",
+      "identifiers": {
+        "siren": "612454454"
+      }
+    },
+    "right": {
+      "name": "Transports Norbury SARL",
+      "address": "13 rue Saint-Aubert-le-Haut, 44000 Nantes",
+      "jurisdiction": "France",
+      "identifiers": {
+        "siren": "864954235"
+      }
+    },
+    "same": false,
+    "reason": "Same name and form but different valid SIREN numbers and different cities."
+  },
+  {
+    "id": "unseen-identity-17",
+    "left": {
+      "name": "Größe & Brookstone Holzbau KG",
+      "address": "Eichenmoorweg 9, 30159 Hannover",
+      "jurisdiction": "Germany",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Groesse und Brookstone Holzbau KG",
+      "address": "Eichenmoorweg 9, 30159 Hannover",
+      "jurisdiction": "Germany",
+      "identifiers": {}
+    },
+    "same": true,
+    "reason": "Sharp-s/umlaut digraph spelling plus 'und' versus ampersand, same legal form and address."
+  },
+  {
+    "id": "unseen-identity-18",
+    "left": {
+      "name": "Kesridge Schäfer Spedition GmbH",
+      "address": "Eichenmoorweg 76, 97070 Würzburg",
+      "jurisdiction": "DE",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Kesridge Schaefer Spedition GmbH",
+      "address": "Eichenmoorweg 76, 97070 Würzburg",
+      "jurisdiction": "Germany",
+      "identifiers": {}
+    },
+    "same": true,
+    "reason": "Umlaut versus 'ae' digraph in the surname, same address, country abbreviated on one side."
+  },
+  {
+    "id": "unseen-identity-19",
+    "left": {
+      "name": "Ravmere Welding Inc.",
+      "address": "4308 Candlewood Street, Raleigh, NC 14130",
+      "jurisdiction": "NC",
+      "identifiers": {
+        "ein": "85-3328111"
+      }
+    },
+    "right": {
+      "name": "Ravmere Welding Inc.",
+      "address": "7968 Tumbleweed Court, Roanoke, VA 42566",
+      "jurisdiction": "VA",
+      "identifiers": {
+        "ein": "74-5636777"
+      }
+    },
+    "same": false,
+    "reason": "Identical names but different valid EINs and offices in different cities: two separate companies."
+  },
+  {
+    "id": "unseen-identity-20",
+    "left": {
+      "name": "St. Aldric Hauling LLC",
+      "address": "8530 Foxglove Avenue, Mobile, AL 11574",
+      "jurisdiction": "AL",
+      "identifiers": {
+        "ein": "81-6264381"
+      }
+    },
+    "right": {
+      "name": "Saint Ambrose Hauling LLC",
+      "address": "6440 Sorrel Creek Street, Suite 300, Billings, MT 79896",
+      "jurisdiction": "MT",
+      "identifiers": {
+        "ein": "32-7353661"
+      }
+    },
+    "same": false,
+    "reason": "Different saint names (different letters) and different EINs."
+  },
+  {
+    "id": "unseen-identity-21",
+    "left": {
+      "name": "Ashhaven Roofing LLC",
+      "address": "4929 West Plumb Line Street, Suite 400, Billings, MT 98655",
+      "jurisdiction": "MT",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Ashhaven Roofing LLC",
+      "address": "4929 W Plumb Line St., Ste 400, Billings, MT 98655",
+      "jurisdiction": "MT",
+      "identifiers": {}
+    },
+    "same": true,
+    "reason": "Street type, direction and suite abbreviated on one side only."
+  },
+  {
+    "id": "unseen-identity-22",
+    "left": {
+      "name": "Second Street Auto Glass LLC",
+      "address": "3143 Coppermill Road, Suite 305, Provo, UT 42332",
+      "jurisdiction": "UT",
+      "identifiers": {
+        "ein": "77-8477890"
+      }
+    },
+    "right": {
+      "name": "2nd Street Auto Glass LLC",
+      "address": "3143 Coppermill Road, Suite 305, Provo, UT 42332",
+      "jurisdiction": "UT",
+      "identifiers": {
+        "ein": "77-8477890"
+      }
+    },
+    "same": true,
+    "reason": "Written ordinal versus digit ordinal in the company name, same form and address, same EIN."
+  },
+  {
+    "id": "unseen-identity-23",
+    "left": {
+      "name": "Fifth Street Auto Glass LLC",
+      "address": "6307 Whinstone Road, Suite 400, Billings, MT 63156",
+      "jurisdiction": "MT",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "5th Street Auto Glass LLC",
+      "address": "6307 Whinstone Road, Suite 400, Billings, MT 63156",
+      "jurisdiction": "MT",
+      "identifiers": {}
+    },
+    "same": true,
+    "reason": "Written ordinal versus digit ordinal in the company name, same form and address."
+  },
+  {
+    "id": "unseen-identity-24",
+    "left": {
+      "name": "First Street Auto Glass LLC",
+      "address": "2516 Halyard Road, Lansing, MI 21979",
+      "jurisdiction": "MI",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Fifth Street Auto Glass LLC",
+      "address": "2942 Pelham Mews Drive, Mobile, AL 28655",
+      "jurisdiction": "AL",
+      "identifiers": {}
+    },
+    "same": false,
+    "reason": "Different ordinal words in the name (not the same number) and different cities."
+  },
+  {
+    "id": "unseen-identity-25",
+    "left": {
+      "name": "Holbrook Plumbing LLC",
+      "address": "8249 Coppermill Parkway, Topeka, KS 10726",
+      "jurisdiction": "KS",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Fenmoor Pest Control LLC",
+      "address": "8249 Coppermill Parkway, Topeka, KS 10726",
+      "jurisdiction": "KS",
+      "identifiers": {}
+    },
+    "same": false,
+    "reason": "Two unrelated companies with different names located in the same building."
+  },
+  {
+    "id": "unseen-identity-26",
+    "left": {
+      "name": "Kestrel Ridge Electric Corp.",
+      "address": "1305 Harrow Court, Lansing, MI 41292",
+      "jurisdiction": "MI",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Kestrel Run Electric Corp.",
+      "address": "3819 Quarry Gate Boulevard, Suite 120, Macon, GA 48507",
+      "jurisdiction": "GA",
+      "identifiers": {}
+    },
+    "same": false,
+    "reason": "Names differ in one word ending and the offices are in different cities and states."
+  },
+  {
+    "id": "unseen-identity-27",
+    "left": {
+      "name": "Serralheria Norcrest Ltda",
+      "address": "Avenida dos Tropeiros, 937, Centro, Joinville - SC, 89201-000",
+      "jurisdiction": "SC",
+      "identifiers": {
+        "cnpj": "86.487.009/0001-94"
+      }
+    },
+    "right": {
+      "name": "Serralheria Norcrest Ltda",
+      "address": "Rua dos Ferreiros, 391, Sala 12, Centro, Uberlândia - MG, 38400-100",
+      "jurisdiction": "MG",
+      "identifiers": {
+        "cnpj": "73.447.182/0001-17"
+      }
+    },
+    "same": false,
+    "reason": "Same name and form but different valid CNPJs and different cities."
+  },
+  {
+    "id": "unseen-identity-28",
+    "left": {
+      "name": "Foxstone Welding LLC",
+      "address": "5052 Whinstone Court, Suite 200, Fresno, CA 51377",
+      "jurisdiction": "CA",
+      "identifiers": {
+        "ein": "88-2854043"
+      }
+    },
+    "right": {
+      "name": "Foxstone Welding Corp.",
+      "address": "6941 Shingle Mill Parkway, Suite 300, Fresno, CA 67914",
+      "jurisdiction": "CA",
+      "identifiers": {
+        "ein": "63-8685254"
+      }
+    },
+    "same": false,
+    "reason": "Same trading name in one city but different legal forms and different EINs: two registered entities."
+  },
+  {
+    "id": "unseen-identity-29",
+    "left": {
+      "name": "Third Street Auto Glass LLC",
+      "address": "3312 Eventide Street, Topeka, KS 23218",
+      "jurisdiction": "KS",
+      "identifiers": {
+        "ein": "31-6898462"
+      }
+    },
+    "right": {
+      "name": "3rd Street Auto Glass LLC",
+      "address": "3312 Eventide Street, Topeka, KS 23218",
+      "jurisdiction": "KS",
+      "identifiers": {
+        "ein": "31-6898462"
+      }
+    },
+    "same": true,
+    "reason": "Written ordinal versus digit ordinal in the company name, same form and address, same EIN."
+  },
+  {
+    "id": "unseen-identity-30",
+    "left": {
+      "name": "Foxvale Paving LP",
+      "address": "3799 Driftwood Spur Lane, Tulsa, OK 55107",
+      "jurisdiction": "OK",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Foxvale Paving Limited Partnership",
+      "address": "3799 Driftwood Spur Lane, Tulsa, OK 55107",
+      "jurisdiction": "OK",
+      "identifiers": {}
+    },
+    "same": true,
+    "reason": "Same company name with the legal form abbreviated on one side and written out on the other, at one address."
+  },
+  {
+    "id": "unseen-identity-31",
+    "left": {
+      "name": "Second Street Auto Glass LLC",
+      "address": "7692 Pelham Mews Boulevard, Suite 200, Erie, PA 80452",
+      "jurisdiction": "PA",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Sixth Street Auto Glass LLC",
+      "address": "8218 Shingle Mill Lane, Springfield, MO 65079",
+      "jurisdiction": "MO",
+      "identifiers": {}
+    },
+    "same": false,
+    "reason": "Different ordinal words in the name (not the same number) and different cities."
+  },
+  {
+    "id": "unseen-identity-32",
+    "left": {
+      "name": "Transports Yarholt SARL",
+      "address": "60 rue Saint-Aubert-le-Haut, 31000 Toulouse",
+      "jurisdiction": "France",
+      "identifiers": {
+        "siren": "352159289"
+      }
+    },
+    "right": {
+      "name": "Transports Yarholt SARL",
+      "address": "86 place du Marché Couvert, 54000 Nancy",
+      "jurisdiction": "France",
+      "identifiers": {
+        "siren": "553564394"
+      }
+    },
+    "same": false,
+    "reason": "Same name and form but different valid SIREN numbers and different cities."
+  },
+  {
+    "id": "unseen-identity-33",
+    "left": {
+      "name": "Ateliers Larkbury SAS",
+      "address": "70 Rue des Ormes Perdus, 31000 TOULOUSE",
+      "jurisdiction": "France",
+      "identifiers": {
+        "siren": "192 573 327"
+      }
+    },
+    "right": {
+      "name": "Ateliers Larkbury Société par actions simplifiée",
+      "address": "70 rue des Ormes Perdus, 31000 Toulouse",
+      "jurisdiction": "France",
+      "identifiers": {
+        "siren": "192573327"
+      }
+    },
+    "same": true,
+    "reason": "SAS versus written-out form, SIREN grouped versus plain, same address."
+  },
+  {
+    "id": "unseen-identity-34",
+    "left": {
+      "name": "Ironhaven Masonry LLC",
+      "address": "4079 Rookery Parkway, Mobile, AL 35676",
+      "jurisdiction": "AL",
+      "identifiers": {
+        "ein": "56-9365322"
+      }
+    },
+    "right": {
+      "name": "Silmoor Masonry LLC",
+      "address": "4079 Rookery Parkway, Mobile, AL 35676",
+      "jurisdiction": "AL",
+      "identifiers": {
+        "ein": "12-9562801"
+      }
+    },
+    "same": false,
+    "reason": "Two unrelated companies with different names located in the same building, with different EINs."
+  },
+  {
+    "id": "unseen-identity-35",
+    "left": {
+      "name": "Larkfield Welding LLC",
+      "address": "1241 Eventide Street, Suite 400, Manchester, NH 72865",
+      "jurisdiction": "NH",
+      "identifiers": {
+        "ein": "27-7841086"
+      }
+    },
+    "right": {
+      "name": "Larkhaven Welding LLC",
+      "address": "9668 Dovetail Parkway, Suite 100, Fresno, CA 73392",
+      "jurisdiction": "CA",
+      "identifiers": {
+        "ein": "38-5169487"
+      }
+    },
+    "same": false,
+    "reason": "Names differ in one word ending, different EINs, different cities."
+  },
+  {
+    "id": "unseen-identity-36",
+    "left": {
+      "name": "Belwick Bygg AS",
+      "address": "Fjellrosegata 26, 5003 Bergen",
+      "jurisdiction": "Norway",
+      "identifiers": {
+        "orgnr": "964721300"
+      }
+    },
+    "right": {
+      "name": "Belwick Bygg Aksjeselskap",
+      "address": "Fjellrosegata 26, N-5003 Bergen",
+      "jurisdiction": "NO",
+      "identifiers": {
+        "orgnr": "964 721 300"
+      }
+    },
+    "same": true,
+    "reason": "Organisation number plain versus grouped, AS versus Aksjeselskap, same address and country written two ways."
+  },
+  {
+    "id": "unseen-identity-37",
+    "left": {
+      "name": "Quillford Capital Partners LP",
+      "address": "1894 Foxglove Parkway, Suite 100, Albuquerque, NM 40690",
+      "jurisdiction": "NM",
+      "identifiers": {
+        "lei": "6HZ600UV1J6QU3P8V933"
+      }
+    },
+    "right": {
+      "name": "Quillford Capital Partners, L.P.",
+      "identifiers": {
+        "lei": "6hz600uv1j6qu3p8v933"
+      }
+    },
+    "same": true,
+    "reason": "Same LEI in upper and lower case; one record carries no address or jurisdiction."
+  },
+  {
+    "id": "unseen-identity-38",
+    "left": {
+      "name": "ASHTON TOWING, INC.",
+      "address": "4766 Cinder Parkway, Suite 400, Manchester, NH 29188",
+      "jurisdiction": "NH",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Ashton Towing Inc",
+      "address": "4766 Cinder Parkway, Suite 400, Manchester, NH 29188",
+      "jurisdiction": "NH",
+      "identifiers": {}
+    },
+    "same": true,
+    "reason": "Upper case with commas and periods versus ordinary capitalisation; same address."
+  },
+  {
+    "id": "unseen-identity-39",
+    "left": {
+      "name": "Beldale’s Plumbing LLC",
+      "address": "3804 Tinsmith Street, Dayton, OH 85810",
+      "jurisdiction": "OH",
+      "identifiers": {
+        "ein": "38-7456422"
+      }
+    },
+    "right": {
+      "name": "Beldale's Plumbing LLC",
+      "address": "3804 Tinsmith Street, Dayton, OH 85810",
+      "jurisdiction": "OH",
+      "identifiers": {
+        "ein": "38-7456422"
+      }
+    },
+    "same": true,
+    "reason": "Curly versus straight apostrophe; same EIN and address."
+  },
+  {
+    "id": "unseen-identity-40",
+    "left": {
+      "name": "Quillstone Roofing Inc.",
+      "address": "2899 Bellwether Way, Suite 300, Salem, OR 39740",
+      "jurisdiction": "OR",
+      "identifiers": {
+        "ein": "27-3308230"
+      }
+    },
+    "right": {
+      "name": "Quillstone Roofing Inc.",
+      "address": "9875 Eventide Street, Suite 512, Knoxville, TN 49221",
+      "jurisdiction": "TN",
+      "identifiers": {
+        "ein": "42-1549486"
+      }
+    },
+    "same": false,
+    "reason": "Identical names but different valid EINs and offices in different cities: two separate companies."
+  },
+  {
+    "id": "unseen-identity-41",
+    "left": {
+      "name": "Corfield Cabinetry LLC",
+      "address": "6568 Coppermill Lane, Suite 210, Cheyenne, WY 74625",
+      "jurisdiction": "WY",
+      "identifiers": {
+        "ein": "46-1575852"
+      }
+    },
+    "right": {
+      "name": "Corfield Cabinetry Corp.",
+      "address": "381 Tinsmith Lane, Cheyenne, WY 51576",
+      "jurisdiction": "WY",
+      "identifiers": {
+        "ein": "75-6266695"
+      }
+    },
+    "same": false,
+    "reason": "Same trading name in one city but different legal forms and different EINs: two registered entities."
+  },
+  {
+    "id": "unseen-identity-42",
+    "left": {
+      "name": "Holholt Freight LLC",
+      "address": "4867 Glasshouse Way, Fresno, CA 94484",
+      "jurisdiction": "CA",
+      "identifiers": {
+        "ein": "54-8732122"
+      }
+    },
+    "right": {
+      "name": "Zandale Glass LLC",
+      "address": "4867 Glasshouse Way, Fresno, CA 94484",
+      "jurisdiction": "CA",
+      "identifiers": {
+        "ein": "20-7249265"
+      }
+    },
+    "same": false,
+    "reason": "Two unrelated companies with different names located in the same building, with different EINs."
+  },
+  {
+    "id": "unseen-identity-43",
+    "left": {
+      "name": "Norbrook Pest Control Corp.",
+      "address": "7027 Juniper Cut Lane, Suite 305, Tulsa, OK 79419",
+      "jurisdiction": "OK",
+      "identifiers": {
+        "ein": "62-9295725"
+      }
+    },
+    "right": {
+      "name": "Norbrook Pest Control Corp.",
+      "address": "2748 Furrow Court, Madison, WI 37970",
+      "jurisdiction": "WI",
+      "identifiers": {
+        "ein": "72-6251126"
+      }
+    },
+    "same": false,
+    "reason": "Identical names but different valid EINs and offices in different cities: two separate companies."
+  },
+  {
+    "id": "unseen-identity-44",
+    "left": {
+      "name": "Stonebridge Plumbing Inc.",
+      "address": "764 Kettle Bend Court, Macon, GA 38546",
+      "jurisdiction": "GA",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Stonebrook Plumbing Inc.",
+      "address": "7450 Halyard Road, Suite 512, Albany, NY 60406",
+      "jurisdiction": "NY",
+      "identifiers": {}
+    },
+    "same": false,
+    "reason": "Names differ in one word ending and the offices are in different cities and states."
+  },
+  {
+    "id": "unseen-identity-45",
+    "left": {
+      "name": "Serralheria Eldhaven Ltda",
+      "address": "Rua do Moinho Velho, 1056, Sala 4, Centro, Uberlândia - MG, 38400-100",
+      "jurisdiction": "MG",
+      "identifiers": {
+        "cnpj": "92.279.226/0002-72"
+      }
+    },
+    "right": {
+      "name": "Serralheria Eldhaven Ltda",
+      "address": "Rua das Jacarandás Altas, 1012, Sala 31, Centro, Curitiba - PR, 80010-020",
+      "jurisdiction": "PR",
+      "identifiers": {
+        "cnpj": "81.739.896/0001-27"
+      }
+    },
+    "same": false,
+    "reason": "Same name and form but different valid CNPJs and different cities."
+  },
+  {
+    "id": "unseen-identity-46",
+    "left": {
+      "name": "Ashbury Paving Inc.",
+      "address": "5147 Thistledown Avenue, Cheyenne, WY 59393",
+      "jurisdiction": "WY",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Ashburn Paving Inc.",
+      "address": "8836 Tinsmith Avenue, Suite 512, Tucson, AZ 50815",
+      "jurisdiction": "AZ",
+      "identifiers": {}
+    },
+    "same": false,
+    "reason": "Names differ in one word ending and the offices are in different cities and states."
+  },
+  {
+    "id": "unseen-identity-47",
+    "left": {
+      "name": "Construções Ashford Ltda",
+      "address": "Travessa das Orquídeas Roxas, 2807, Sala 12, Centro, Joinville - SC, 89201-000",
+      "jurisdiction": "SC",
+      "identifiers": {
+        "cnpj": "88.724.320/0001-35"
+      }
+    },
+    "right": {
+      "name": "Construcoes Ashford Ltda",
+      "address": "Travessa das Orquídeas Roxas, 2807, Sala 12, Centro, Joinville - SC, 89201-000",
+      "jurisdiction": "SC",
+      "identifiers": {
+        "cnpj": "88724320000135"
+      }
+    },
+    "same": true,
+    "reason": "Portuguese accents dropped on one side, same CNPJ (one punctuated) and address."
+  },
+  {
+    "id": "unseen-identity-48",
+    "left": {
+      "name": "Le Chantier Darholt SAS",
+      "address": "47 rue de la Tannerie Neuve, 54000 Nancy",
+      "jurisdiction": "France",
+      "identifiers": {
+        "siren": "946991056"
+      }
+    },
+    "right": {
+      "name": "Chantier Darholt SAS",
+      "address": "47 rue de la Tannerie Neuve, 54000 Nancy",
+      "jurisdiction": "France",
+      "identifiers": {
+        "siren": "946991056"
+      }
+    },
+    "same": true,
+    "reason": "French definite article present on one side only; SIREN, form and address agree."
+  },
+  {
+    "id": "unseen-identity-49",
+    "left": {
+      "name": "Électrique Larkwick Inc.",
+      "address": "459 Candlewood Drive, Saguenay, QC X4G 7R3",
+      "jurisdiction": "Quebec",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Electrique Larkwick Inc.",
+      "address": "459 Candlewood Drive, Saguenay, QC X4G 7R3",
+      "jurisdiction": "QC",
+      "identifiers": {}
+    },
+    "same": true,
+    "reason": "Accented letter versus plain letter, province spelled two ways, same address."
+  },
+  {
+    "id": "unseen-identity-50",
+    "left": {
+      "name": "Larkvale Freight Inc.",
+      "address": "8819 Candlewood Lane, Suite 120, Fresno, CA 58778",
+      "jurisdiction": "CA",
+      "identifiers": {
+        "ein": "46-8955157"
+      }
+    },
+    "right": {
+      "name": "Larkvale Freight Incorporated",
+      "address": "8819 Candlewood Lane, Suite 120, Fresno, CA 58778",
+      "jurisdiction": "CA",
+      "identifiers": {
+        "ein": "46-8955157"
+      }
+    },
+    "same": true,
+    "reason": "Same company name with the legal form abbreviated on one side and written out on the other, at one address with a shared EIN."
+  },
+  {
+    "id": "unseen-identity-51",
+    "left": {
+      "name": "Galwick Logistics Inc.",
+      "address": "8443 Cobbler Avenue, Albany, NY 73073",
+      "jurisdiction": "NY",
+      "identifiers": {
+        "ein": "52-2463907"
+      }
+    },
+    "right": {
+      "name": "Galwick Logistics Inc.",
+      "address": "2864 Shingle Mill Road, Suite 200, Duluth, MN 11459",
+      "jurisdiction": "MN",
+      "identifiers": {
+        "ein": "61-9336445"
+      }
+    },
+    "same": false,
+    "reason": "Identical names but different valid EINs and offices in different cities: two separate companies."
+  },
+  {
+    "id": "unseen-identity-52",
+    "left": {
+      "name": "Embalagens Norvale S.A.",
+      "address": "Rua dos Ferreiros, 244, Sala 4, Centro, Uberlândia - Minas Gerais, 38400-100",
+      "jurisdiction": "Minas Gerais",
+      "identifiers": {
+        "cnpj": "54.481.167/0001-40"
+      }
+    },
+    "right": {
+      "name": "Embalagens Norvale Sociedade Anônima",
+      "address": "Rua dos Ferreiros, 244, Sala 4, Centro, Uberlândia - MG, 38400-100",
+      "jurisdiction": "MG",
+      "identifiers": {
+        "cnpj": "54.481.167/0001-40"
+      }
+    },
+    "same": true,
+    "reason": "S.A. versus written-out Sociedade Anônima, state spelled out versus abbreviated, same CNPJ."
+  },
+  {
+    "id": "unseen-identity-53",
+    "left": {
+      "name": "Ironcrest Welding Inc.",
+      "address": "9147 Inkwell Drive, Suite 400, Erie, PA 78176",
+      "jurisdiction": "PA",
+      "identifiers": {
+        "ein": "65-1266090"
+      }
+    },
+    "right": {
+      "name": "Ironcrest Welding Inc.",
+      "address": "5645 Thistledown Road, Suite 100, Mobile, AL 17425",
+      "jurisdiction": "AL",
+      "identifiers": {
+        "ein": "65-1266090"
+      }
+    },
+    "same": true,
+    "reason": "Same name and EIN; the company moved offices, so the two addresses differ."
+  },
+  {
+    "id": "unseen-identity-54",
+    "left": {
+      "name": "Brookwick Masonry LLC",
+      "address": "223 Yarrow Court, Waco, TX 97322",
+      "jurisdiction": "TX",
+      "identifiers": {
+        "ein": "31-3576228"
+      }
+    },
+    "right": {
+      "name": "BROOKWICK MASONRY LLC",
+      "address": "223 Yarrow Court, Waco, TX 97322",
+      "jurisdiction": "TX",
+      "identifiers": {
+        "ein": "313576228"
+      }
+    },
+    "same": true,
+    "reason": "EIN written with and without the hyphen, name in different capitalisation, same address."
+  },
+  {
+    "id": "unseen-identity-55",
+    "left": {
+      "name": "Belmere Freight Inc.",
+      "address": "5954 Whinstone Court, Cheyenne, WY 49616",
+      "jurisdiction": "WY",
+      "identifiers": {
+        "usdot": "1068757"
+      }
+    },
+    "right": {
+      "name": "Belmere Freight Inc.",
+      "address": "7153 Halyard Drive, Suite 305, Fargo, ND 78456",
+      "jurisdiction": "ND",
+      "identifiers": {
+        "usdot": "9080174"
+      }
+    },
+    "same": false,
+    "reason": "Same carrier name with different US DOT numbers and different home cities."
+  },
+  {
+    "id": "unseen-identity-56",
+    "left": {
+      "name": "Kesholt Fabrication LLC",
+      "address": "6509 Tumbleweed Way, Suite 512, Albany, NY 38541",
+      "jurisdiction": "NY",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Zanholt Landscaping LLC",
+      "address": "6509 Tumbleweed Way, Suite 512, Albany, NY 38541",
+      "jurisdiction": "NY",
+      "identifiers": {}
+    },
+    "same": false,
+    "reason": "Two unrelated companies with different names located in the same building."
+  },
+  {
+    "id": "unseen-identity-57",
+    "left": {
+      "name": "Jaswick Logistics LLC",
+      "address": "1821 Harrow Way, Suite 120, Cheyenne, WY 51533",
+      "jurisdiction": "WY",
+      "identifiers": {
+        "ein": "59-1005350"
+      }
+    },
+    "right": {
+      "name": "Jaswick Logistics Limited Liability Company",
+      "address": "1821 Harrow Way, Suite 120, Cheyenne, WY 51533",
+      "jurisdiction": "WY",
+      "identifiers": {
+        "ein": "59-1005350"
+      }
+    },
+    "same": true,
+    "reason": "Same company name with the legal form abbreviated on one side and written out on the other, at one address with a shared EIN."
+  },
+  {
+    "id": "unseen-identity-58",
+    "left": {
+      "name": "Brookridge Mechanical LLC",
+      "address": "3577 Whinstone Parkway, Boise, ID 77648",
+      "jurisdiction": "ID",
+      "identifiers": {
+        "ein": "95-5501916"
+      }
+    },
+    "right": {
+      "name": "Brookridge Mechanical L.L.C.",
+      "identifiers": {
+        "ein": "95-5501916"
+      }
+    },
+    "same": true,
+    "reason": "Same EIN and name with form punctuated differently; one record has no address."
+  },
+  {
+    "id": "unseen-identity-59",
+    "left": {
+      "name": "Corcrest Roofing LLC",
+      "address": "1043 Glasshouse Way, Suite 200, Springfield, MO 97812",
+      "jurisdiction": "MO",
+      "identifiers": {
+        "ein": "41-9154867"
+      }
+    },
+    "right": {
+      "name": "Corcrest Roofing Corp.",
+      "address": "4264 Eventide Drive, Suite 120, Springfield, MO 82744",
+      "jurisdiction": "MO",
+      "identifiers": {
+        "ein": "63-3044949"
+      }
+    },
+    "same": false,
+    "reason": "Same trading name in one city but different legal forms and different EINs: two registered entities."
+  },
+  {
+    "id": "unseen-identity-60",
+    "left": {
+      "name": "Transports Corbrook SARL",
+      "address": "29 impasse des Cordiers, 38000 Grenoble",
+      "jurisdiction": "France",
+      "identifiers": {
+        "siren": "969089754"
+      }
+    },
+    "right": {
+      "name": "Transports Corbrook SARL",
+      "address": "83 rue du Vieux Fournil, 21000 Dijon",
+      "jurisdiction": "France",
+      "identifiers": {
+        "siren": "520594391"
+      }
+    },
+    "same": false,
+    "reason": "Same name and form but different valid SIREN numbers and different cities."
+  },
+  {
+    "id": "unseen-identity-61",
+    "left": {
+      "name": "Halmere Technik GmbH",
+      "address": "Mühlenkampweg 13, 90402 Nürnberg",
+      "jurisdiction": "Germany",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Halmere Technik Gesellschaft mit beschränkter Haftung",
+      "address": "Muehlenkampweg 13, 90402 Nuernberg",
+      "jurisdiction": "DE",
+      "identifiers": {}
+    },
+    "same": true,
+    "reason": "GmbH versus the written-out form, city spelled with and without umlaut, same street."
+  },
+  {
+    "id": "unseen-identity-62",
+    "left": {
+      "name": "Tarnridge und Brookmere Metallbau GmbH",
+      "address": "Weidenbruchstraße 14, 30159 Hannover",
+      "jurisdiction": "Germany",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Tarnridge & Brookmere Metallbau GmbH",
+      "address": "Weidenbruchstraße 14, 30159 Hannover",
+      "jurisdiction": "Germany",
+      "identifiers": {}
+    },
+    "same": true,
+    "reason": "German 'und' versus ampersand between the same two names, same legal form and street address."
+  },
+  {
+    "id": "unseen-identity-63",
+    "left": {
+      "name": "Calbury Cabinetry LLC",
+      "address": "2450 Larkspur Hollow Parkway, Lubbock, TX 11481",
+      "jurisdiction": "Texas",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Calbury Cabinetry LLC",
+      "address": "2450 Larkspur Hollow Parkway, Lubbock, TX 11481",
+      "jurisdiction": "TX",
+      "identifiers": {}
+    },
+    "same": true,
+    "reason": "State written in full versus postal abbreviation, identical record otherwise."
+  },
+  {
+    "id": "unseen-identity-64",
+    "left": {
+      "name": "Holmoor Engineering Corp.",
+      "address": "7368 Eventide Avenue, Greenville, SC 78992",
+      "jurisdiction": "SC",
+      "identifiers": {
+        "uei": "FHBH37L00C8W"
+      }
+    },
+    "right": {
+      "name": "Holmoor Engineering Corporation",
+      "address": "659 Pelham Mews Way, Tulsa, OK 18868",
+      "jurisdiction": "OK",
+      "identifiers": {
+        "uei": "FHBH37L00C8W"
+      }
+    },
+    "same": true,
+    "reason": "Same UEI; form written out and a different office address."
+  },
+  {
+    "id": "unseen-identity-65",
+    "left": {
+      "name": "Calstone Maskin AS",
+      "address": "Sjøbuaveien 7, 5003 Bergen",
+      "jurisdiction": "Norway",
+      "identifiers": {
+        "orgnr": "902109447"
+      }
+    },
+    "right": {
+      "name": "Calstone Maskin AS",
+      "address": "Kvernbekken 23, 3015 Drammen",
+      "jurisdiction": "Norway",
+      "identifiers": {
+        "orgnr": "989553771"
+      }
+    },
+    "same": false,
+    "reason": "Same name and form but different valid organisation numbers in different cities."
+  },
+  {
+    "id": "unseen-identity-66",
+    "left": {
+      "name": "Ashwick Logistics LLC",
+      "address": "9877 Driftwood Spur Street, Suite 300, Reno, NV 33450",
+      "jurisdiction": "NV",
+      "identifiers": {
+        "ein": "31-7573094"
+      }
+    },
+    "right": {
+      "name": "Dunfield Plumbing LLC",
+      "address": "9877 Driftwood Spur Street, Suite 300, Reno, NV 33450",
+      "jurisdiction": "NV",
+      "identifiers": {
+        "ein": "30-8599848"
+      }
+    },
+    "same": false,
+    "reason": "Two unrelated companies with different names located in the same building, with different EINs."
+  },
+  {
+    "id": "unseen-identity-67",
+    "left": {
+      "name": "Électricité Dundalein SARL",
+      "address": "57 chemin des Pierres Blanches, 35000 Rennes",
+      "jurisdiction": "France",
+      "identifiers": {
+        "siren": "642852438"
+      }
+    },
+    "right": {
+      "name": "Electricite Dundalein SARL",
+      "address": "57 chemin des Pierres Blanches, 35000 Rennes",
+      "jurisdiction": "France",
+      "identifiers": {
+        "siren": "642852438"
+      }
+    },
+    "same": true,
+    "reason": "Accents written on one side and dropped on the other, same SIREN and address."
+  },
+  {
+    "id": "unseen-identity-68",
+    "left": {
+      "name": "Foxford & Penridge Plumbing LLC",
+      "address": "6517 Quarry Gate Avenue, Suite 512, Spokane, WA 95874",
+      "jurisdiction": "WA",
+      "identifiers": {
+        "ein": "95-4660971"
+      }
+    },
+    "right": {
+      "name": "Foxford and Penridge Plumbing LLC",
+      "address": "6517 Quarry Gate Avenue, Suite 512, Spokane, WA 95874",
+      "jurisdiction": "WA",
+      "identifiers": {
+        "ein": "95-4660971"
+      }
+    },
+    "same": true,
+    "reason": "Ampersand and the word 'and' joining the same two surnames, same EIN and address."
+  },
+  {
+    "id": "unseen-identity-69",
+    "left": {
+      "name": "Yarvale Landscaping Inc.",
+      "address": "636 Brindle Avenue, Sudbury, ON L5P 3C6",
+      "jurisdiction": "Ontario",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Yarvale Landscaping Incorporated",
+      "address": "636 Brindle Avenue, Sudbury, ON L5P 3C6",
+      "jurisdiction": "ON",
+      "identifiers": {}
+    },
+    "same": true,
+    "reason": "Province written in full versus abbreviation, Inc. versus Incorporated."
+  },
+  {
+    "id": "unseen-identity-70",
+    "left": {
+      "name": "Ravbury Freight Ltd.",
+      "address": "8599 Kettle Bend Drive, Suite 512, Omaha, NE 14921",
+      "jurisdiction": "NE",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Ravbury Freight Limited",
+      "address": "8599 Kettle Bend Drive, Suite 512, Omaha, NE 14921",
+      "jurisdiction": "NE",
+      "identifiers": {}
+    },
+    "same": true,
+    "reason": "Same company name with the legal form abbreviated on one side and written out on the other, at one address."
+  },
+  {
+    "id": "unseen-identity-71",
+    "left": {
+      "name": "Velhaven Paving LLC",
+      "address": "7282 Tumbleweed Road, Waco, TX 67673",
+      "jurisdiction": "TX",
+      "identifiers": {
+        "ein": "32-4919472"
+      }
+    },
+    "right": {
+      "name": "Velhaven Paving LLC",
+      "address": "987 Eventide Drive, Suite 120, Boise, ID 26625",
+      "jurisdiction": "ID",
+      "identifiers": {
+        "ein": "38-8394542"
+      }
+    },
+    "same": false,
+    "reason": "Identical names but different valid EINs and offices in different cities: two separate companies."
+  },
+  {
+    "id": "unseen-identity-72",
+    "left": {
+      "name": "Müllergalcrest Haustechnik GmbH",
+      "address": "Lindenhofallee 81, 97070 Würzburg",
+      "jurisdiction": "Germany",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Muellergalcrest Haustechnik GmbH",
+      "address": "Lindenhofallee 81, 97070 Würzburg",
+      "jurisdiction": "Germany",
+      "identifiers": {}
+    },
+    "same": true,
+    "reason": "Umlaut written as the official digraph on one side, same legal form and address."
+  },
+  {
+    "id": "unseen-identity-73",
+    "left": {
+      "name": "Oakfield Maskin AS",
+      "address": "Bjørkelundveien 15, 0555 Oslo",
+      "jurisdiction": "Norway",
+      "identifiers": {
+        "orgnr": "907745910"
+      }
+    },
+    "right": {
+      "name": "Oakfield Maskin AS",
+      "address": "Bjørkelundveien 87, 4006 Stavanger",
+      "jurisdiction": "Norway",
+      "identifiers": {
+        "orgnr": "861020096"
+      }
+    },
+    "same": false,
+    "reason": "Same name and form but different valid organisation numbers in different cities."
+  },
+  {
+    "id": "unseen-identity-74",
+    "left": {
+      "name": "Ashstone Trucking LLC",
+      "address": "9040 Tinsmith Street, Suite 200, Baton Rouge, LA 16247",
+      "jurisdiction": "LA",
+      "identifiers": {
+        "usdot": "38812573"
+      }
+    },
+    "right": {
+      "name": "Ashstone Trucking Limited Liability Company",
+      "identifiers": {
+        "usdot": "38812573"
+      }
+    },
+    "same": true,
+    "reason": "Same US DOT number with the form written out; one record has no address."
+  },
+  {
+    "id": "unseen-identity-75",
+    "left": {
+      "name": "Yarstone Towing LLC",
+      "address": "6269 Tanner's Row Way, Greenville, SC 18810",
+      "jurisdiction": "SC",
+      "identifiers": {
+        "ein": "31-3361951"
+      }
+    },
+    "right": {
+      "name": "Yarstone Towing LLC",
+      "address": "4013 Tumbleweed Road, Roanoke, VA 56692",
+      "jurisdiction": "VA",
+      "identifiers": {
+        "ein": "91-4886839"
+      }
+    },
+    "same": false,
+    "reason": "Identical names but different valid EINs and offices in different cities: two separate companies."
+  },
+  {
+    "id": "unseen-identity-76",
+    "left": {
+      "name": "Pinecrest Excavation LLC",
+      "address": "4143 Whinstone Parkway, Suite 120, Akron, OH 50059",
+      "jurisdiction": "OH",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Pineview Excavation LLC",
+      "address": "4143 Whinstone Boulevard, Suite 200, Waco, TX 24055",
+      "jurisdiction": "TX",
+      "identifiers": {}
+    },
+    "same": false,
+    "reason": "Similar names and the same street number and street name, but in different cities, with different name words."
+  },
+  {
+    "id": "unseen-identity-77",
+    "left": {
+      "name": "The Foxbrook Group LLC",
+      "address": "4276 Tanner's Row Lane, Lansing, MI 40353",
+      "jurisdiction": "MI",
+      "identifiers": {
+        "ein": "42-9764347"
+      }
+    },
+    "right": {
+      "name": "Foxbrook Group LLC",
+      "address": "4276 Tanner's Row Lane, Lansing, MI 40353",
+      "jurisdiction": "MI",
+      "identifiers": {
+        "ein": "42-9764347"
+      }
+    },
+    "same": true,
+    "reason": "Leading English article present on one side only; EIN and address agree."
+  },
+  {
+    "id": "unseen-identity-78",
+    "left": {
+      "name": "J.W. Wrenbrook Paving Inc.",
+      "address": "9096 Lamplighter Way, Topeka, KS 35883",
+      "jurisdiction": "KS",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "JW Wrenbrook Paving Inc",
+      "address": "9096 Lamplighter Way, Topeka, KS 35883",
+      "jurisdiction": "KS",
+      "identifiers": {}
+    },
+    "same": true,
+    "reason": "Initials written with and without periods; same address and form."
+  },
+  {
+    "id": "unseen-identity-79",
+    "left": {
+      "name": "Foxfield Paving LLC",
+      "address": "5284 Dovetail Court, Suite 512, Lansing, MI 76708",
+      "jurisdiction": "MI",
+      "identifiers": {
+        "ein": "31-6297464"
+      }
+    },
+    "right": {
+      "name": "Foxfield Paving LLC",
+      "address": "9696 Sorrel Creek Way, Baton Rouge, LA 59087",
+      "jurisdiction": "LA",
+      "identifiers": {
+        "ein": "30-3368044"
+      }
+    },
+    "same": false,
+    "reason": "Identical names but different valid EINs and offices in different cities: two separate companies."
+  },
+  {
+    "id": "unseen-identity-80",
+    "left": {
+      "name": "Foxcrest Welding Inc.",
+      "address": "2965 Inkwell Court, Suite 210, Erie, PA 47775",
+      "jurisdiction": "PA",
+      "identifiers": {
+        "ein": "37-5467738"
+      }
+    },
+    "right": {
+      "name": "Foxcrest Welding LP",
+      "address": "7985 Foxglove Lane, Erie, PA 24077",
+      "jurisdiction": "PA",
+      "identifiers": {
+        "ein": "83-8342007"
+      }
+    },
+    "same": false,
+    "reason": "Same trading name in one city but different legal forms and different EINs: two registered entities."
+  },
+  {
+    "id": "unseen-identity-81",
+    "left": {
+      "name": "Distribuidora Larkmere Ltda.",
+      "address": "Rua das Jacarandás Altas, 2867, Sala 4, Centro, Campinas - SP, 13010-050",
+      "jurisdiction": "SP",
+      "identifiers": {
+        "cnpj": "42.984.457/0001-28"
+      }
+    },
+    "right": {
+      "name": "Distribuidora Larkmere Limitada",
+      "address": "Rua das Jacarandás Altas, 2867, Sala 4, Centro, Campinas - SP, 13010050",
+      "jurisdiction": "São Paulo",
+      "identifiers": {
+        "cnpj": "42984457000128"
+      }
+    },
+    "same": true,
+    "reason": "CNPJ punctuated versus digits only, Ltda. versus Limitada, state abbreviated versus spelled out."
+  },
+  {
+    "id": "unseen-identity-82",
+    "left": {
+      "name": "Silverton Cabinetry LLC",
+      "address": "7587 Quarry Gate Boulevard, Erie, PA 50016",
+      "jurisdiction": "PA",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Silverdale Cabinetry LLC",
+      "address": "6090 Juniper Cut Court, Suite 210, Cheyenne, WY 25667",
+      "jurisdiction": "WY",
+      "identifiers": {}
+    },
+    "same": false,
+    "reason": "Names differ in one word ending and the offices are in different cities and states."
+  },
+  {
+    "id": "unseen-identity-83",
+    "left": {
+      "name": "Ulmfield Freight Inc.",
+      "address": "411 Weaver's Reach Street, Suite 300, Lubbock, TX 29430",
+      "jurisdiction": "TX",
+      "identifiers": {
+        "usdot": "6119352"
+      }
+    },
+    "right": {
+      "name": "Ulmfield Freight Incorporated",
+      "address": "2065 Tumbleweed Street, Suite 305, Tulsa, OK 81650",
+      "jurisdiction": "OK",
+      "identifiers": {
+        "usdot": "6119352"
+      }
+    },
+    "same": true,
+    "reason": "Same US DOT number and carrier name with form written out; terminal address differs from mailing address."
+  },
+  {
+    "id": "unseen-identity-84",
+    "left": {
+      "name": "CALCREST PLUMBING INC",
+      "address": "5431 E Gristmill Ln., Madison, WI 98611",
+      "jurisdiction": "Wisconsin",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Calcrest Plumbing Inc.",
+      "address": "5431 East Gristmill Lane, Madison, Wisconsin 98611",
+      "jurisdiction": "WI",
+      "identifiers": {}
+    },
+    "same": true,
+    "reason": "Upper-case abbreviated address versus mixed-case spelled-out address, state spelled two ways."
+  },
+  {
+    "id": "unseen-identity-85",
+    "left": {
+      "name": "Dunton-Zanton Masonry LLC",
+      "address": "7089 Thistledown Way, Suite 200, Spokane, WA 64755",
+      "jurisdiction": "WA",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Dunton Zanton Masonry LLC",
+      "address": "7089 Thistledown Way, Suite 200, Spokane, WA 64755",
+      "jurisdiction": "WA",
+      "identifiers": {}
+    },
+    "same": true,
+    "reason": "Hyphen versus space between the same two name parts, same form and address."
+  },
+  {
+    "id": "unseen-identity-86",
+    "left": {
+      "name": "Dunbrook Elektro AS",
+      "address": "Fjellrosegata 78, 9008 Tromsø",
+      "jurisdiction": "Norway",
+      "identifiers": {
+        "orgnr": "975737977"
+      }
+    },
+    "right": {
+      "name": "Dunbrook Elektro Aksjeselskap",
+      "jurisdiction": "Norway",
+      "identifiers": {
+        "orgnr": "975737977"
+      }
+    },
+    "same": true,
+    "reason": "AS versus Aksjeselskap with the same organisation number; one record lacks an address."
+  },
+  {
+    "id": "unseen-identity-87",
+    "left": {
+      "name": "Ashbrook Excavation LLC",
+      "address": "5301 Furrow Avenue, Billings, MT 17675",
+      "jurisdiction": "MT",
+      "identifiers": {
+        "ein": "85-5218524"
+      }
+    },
+    "right": {
+      "name": "Brookvale Masonry LLC",
+      "address": "5301 Furrow Avenue, Billings, MT 17675",
+      "jurisdiction": "MT",
+      "identifiers": {
+        "ein": "76-6066446"
+      }
+    },
+    "same": false,
+    "reason": "Two unrelated companies with different names located in the same building, with different EINs."
+  },
+  {
+    "id": "unseen-identity-88",
+    "left": {
+      "name": "St. Brannoc Hauling LLC",
+      "address": "5301 Harrow Way, Lansing, MI 77429",
+      "jurisdiction": "MI",
+      "identifiers": {
+        "ein": "30-2043600"
+      }
+    },
+    "right": {
+      "name": "Saint Brendan Hauling LLC",
+      "address": "2872 Harrow Lane, Suite 512, Raleigh, NC 96379",
+      "jurisdiction": "NC",
+      "identifiers": {
+        "ein": "27-5051556"
+      }
+    },
+    "same": false,
+    "reason": "Different saint names (different letters) and different EINs."
+  },
+  {
+    "id": "unseen-identity-89",
+    "left": {
+      "name": "Oakhurst Painting LLC",
+      "address": "1614 Rookery Street, Suite 300, Peoria, IL 43822",
+      "jurisdiction": "IL",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Oakmont Painting LLC",
+      "address": "1614 Rookery Boulevard, Lansing, MI 52284",
+      "jurisdiction": "MI",
+      "identifiers": {}
+    },
+    "same": false,
+    "reason": "Similar names and the same street number and street name, but in different cities, with different name words."
+  },
+  {
+    "id": "unseen-identity-90",
+    "left": {
+      "name": "St. Holwick Hauling LLC",
+      "address": "1573 Yarrow Boulevard, Suite 100, Omaha, NE 79010",
+      "jurisdiction": "NE",
+      "identifiers": {
+        "ein": "27-1261023"
+      }
+    },
+    "right": {
+      "name": "Saint Holwick Hauling LLC",
+      "address": "1573 Yarrow Boulevard, Suite 100, Omaha, NE 79010",
+      "jurisdiction": "NE",
+      "identifiers": {
+        "ein": "27-1261023"
+      }
+    },
+    "same": true,
+    "reason": "Saint abbreviated versus written out; EIN and address agree."
+  },
+  {
+    "id": "unseen-identity-91",
+    "left": {
+      "name": "Third Street Auto Glass LLC",
+      "address": "4602 Shingle Mill Parkway, Lubbock, TX 90296",
+      "jurisdiction": "TX",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Eighth Street Auto Glass LLC",
+      "address": "9014 Thistledown Road, Reno, NV 54570",
+      "jurisdiction": "NV",
+      "identifiers": {}
+    },
+    "same": false,
+    "reason": "Different ordinal words in the name (not the same number) and different cities."
+  },
+  {
+    "id": "unseen-identity-92",
+    "left": {
+      "name": "Ironfield Services LLC",
+      "address": "9433 Eventide Avenue, Suite 512, Akron, OH 57814",
+      "jurisdiction": "OH",
+      "identifiers": {
+        "uei": "37VA0CD296T5"
+      }
+    },
+    "right": {
+      "name": "Ironfield Services LLC",
+      "address": "855 Cinder Court, Suite 512, Greenville, SC 87391",
+      "jurisdiction": "SC",
+      "identifiers": {
+        "uei": "4SGLY447L2KP"
+      }
+    },
+    "same": false,
+    "reason": "Same name with different UEIs and different cities."
+  },
+  {
+    "id": "unseen-identity-93",
+    "left": {
+      "name": "Corwick Savings Bank",
+      "address": "6909 Yarrow Road, Roanoke, VA 43322",
+      "jurisdiction": "VA",
+      "identifiers": {
+        "fdic_cert": "26865"
+      }
+    },
+    "right": {
+      "name": "Corwick Savings Bank",
+      "address": "4923 Wrenfield Lane, Suite 300, Dayton, OH 69436",
+      "jurisdiction": "OH",
+      "identifiers": {
+        "fdic_cert": "26865"
+      }
+    },
+    "same": true,
+    "reason": "Same FDIC certificate and bank name; head office versus a branch address."
+  },
+  {
+    "id": "unseen-identity-94",
+    "left": {
+      "name": "Veldale Roofing LLC",
+      "address": "6903 Plumb Line Drive, Lubbock, TX 23705",
+      "jurisdiction": "TX",
+      "identifiers": {
+        "ein": "26-7102028"
+      }
+    },
+    "right": {
+      "name": "Veldale Paving LLC",
+      "address": "6903 Plumb Line Drive, Lubbock, TX 23705",
+      "jurisdiction": "TX",
+      "identifiers": {
+        "ein": "27-6721738"
+      }
+    },
+    "same": false,
+    "reason": "Same family name and address but different trades in the legal name and different EINs."
+  },
+  {
+    "id": "unseen-identity-95",
+    "left": {
+      "name": "Norhaven Capital Partners LP",
+      "address": "2884 Weaver's Reach Court, Suite 305, Chattanooga, TN 48271",
+      "jurisdiction": "TN",
+      "identifiers": {
+        "lei": "4TF700QWSCDBA6PD1K30"
+      }
+    },
+    "right": {
+      "name": "Norhaven Capital Partners LP",
+      "address": "2020 Gristmill Way, Fargo, ND 69317",
+      "jurisdiction": "ND",
+      "identifiers": {
+        "lei": "FBHW00EB707PKU2BJ812"
+      }
+    },
+    "same": false,
+    "reason": "Same fund name with different valid LEIs and different offices."
+  },
+  {
+    "id": "unseen-identity-96",
+    "left": {
+      "name": "First Oakholt Bank",
+      "address": "8612 Amber Lantern Way, Roanoke, VA 50954",
+      "jurisdiction": "VA",
+      "identifiers": {
+        "fdic_cert": "65306"
+      }
+    },
+    "right": {
+      "name": "First Oakholt Bank",
+      "address": "4011 Mulberry Run Boulevard, Suite 305, Macon, GA 73010",
+      "jurisdiction": "GA",
+      "identifiers": {
+        "fdic_cert": "22998"
+      }
+    },
+    "same": false,
+    "reason": "Same bank name with different FDIC certificate numbers in different states."
+  },
+  {
+    "id": "unseen-identity-97",
+    "left": {
+      "name": "Holridge Flooring Corp.",
+      "address": "2137 Saltbox Boulevard, Suite 210, Cheyenne, WY 42086",
+      "jurisdiction": "WY",
+      "identifiers": {
+        "ein": "75-2022865"
+      }
+    },
+    "right": {
+      "name": "Holridge Flooring Corp.",
+      "address": "4613 Glasshouse Avenue, Fresno, CA 10138",
+      "jurisdiction": "CA",
+      "identifiers": {
+        "ein": "65-7716136"
+      }
+    },
+    "same": false,
+    "reason": "Identical names but different valid EINs and offices in different cities: two separate companies."
+  },
+  {
+    "id": "unseen-identity-98",
+    "left": {
+      "name": "Silholt Fabrication Ltd.",
+      "address": "558 Ostler Drive, Sudbury, ON S6E 9X1",
+      "jurisdiction": "ON",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Silholt Fabrication Limited",
+      "address": "558 Ostler Dr, Sudbury, Ontario S6E 9X1",
+      "jurisdiction": "Ontario",
+      "identifiers": {}
+    },
+    "same": true,
+    "reason": "Canadian address with street type abbreviated and province written out on one side."
+  },
+  {
+    "id": "unseen-identity-99",
+    "left": {
+      "name": "Serralheria Galhaven Ltda",
+      "address": "Rua do Moinho Velho, 2099, Sala 12, Centro, Uberlândia - MG, 38400-100",
+      "jurisdiction": "MG",
+      "identifiers": {
+        "cnpj": "16.549.181/0001-40"
+      }
+    },
+    "right": {
+      "name": "Serralheria Galhaven Ltda",
+      "address": "Rua do Moinho Velho, 1515, Sala 12, Centro, Maringá - PR, 87013-000",
+      "jurisdiction": "PR",
+      "identifiers": {
+        "cnpj": "54.487.684/0001-27"
+      }
+    },
+    "same": false,
+    "reason": "Same name and form but different valid CNPJs and different cities."
+  },
+  {
+    "id": "unseen-identity-100",
+    "left": {
+      "name": "The Holstone Company, Inc.",
+      "address": "1227 Hearthstone Way, Wichita, KS 70975",
+      "jurisdiction": "KS",
+      "identifiers": {
+        "ein": "72-7530444"
+      }
+    },
+    "right": {
+      "name": "Holstone Company Incorporated",
+      "address": "1227 Hearthstone Way, Wichita, KS 70975",
+      "jurisdiction": "Kansas",
+      "identifiers": {
+        "ein": "72-7530444"
+      }
+    },
+    "same": true,
+    "reason": "Leading article dropped and form written out, with the state abbreviated on one side and spelled out on the other; EIN agrees."
+  }
+]

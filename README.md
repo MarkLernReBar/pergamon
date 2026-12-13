@@ -7,7 +7,7 @@
 
 **Pergamon turns public records into cited answers and refreshable tables.** Ask in plain English, inspect the sources before a run, then follow any field back to the record that supplied it. Self-hosted, open source and usable without a model key.
 
-**[See a real investigation ↗](https://marklernrebar.github.io/pergamon/#study)** &nbsp; · &nbsp; [Try it locally](#get-your-first-record) &nbsp; · &nbsp; [Browse by task](https://marklernrebar.github.io/pergamon/#tasks) &nbsp; · &nbsp; [All 1,444 providers](https://marklernrebar.github.io/pergamon/#sources) &nbsp; · &nbsp; [Connect an agent](#connect-an-agent) &nbsp; · &nbsp; [17 skills](docs/skills.md) &nbsp; · &nbsp; [Evidence](docs/benchmarks/0.5/README.md)
+**[See a real investigation ↗](https://marklernrebar.github.io/pergamon/#study)** &nbsp; · &nbsp; [Try it locally](#get-your-first-record) &nbsp; · &nbsp; [Browse by task](https://marklernrebar.github.io/pergamon/#tasks) &nbsp; · &nbsp; [All 1,447 providers](https://marklernrebar.github.io/pergamon/#sources) &nbsp; · &nbsp; [Connect an agent](#connect-an-agent) &nbsp; · &nbsp; [17 skills](docs/skills.md) &nbsp; · &nbsp; [Workflows](https://marklernrebar.github.io/pergamon/workflows.html) &nbsp; · &nbsp; [Evidence](docs/benchmarks/0.6/README.md)
 
 ## Get your first record
 
@@ -29,6 +29,20 @@ uv run --frozen pergamon ask "What is the current temperature in US ZIP code 021
 ```
 
 The first call plans offline. The second resolves the ZIP code, passes the coordinates to a weather service and returns the place and the reading with separate citations. The [question guide](docs/questions.md) covers the CLI, MCP, HTTP, Python and TypeScript.
+
+## Run a workflow again tomorrow
+
+[Choose a workflow](https://marklernrebar.github.io/pergamon/workflows.html), edit its inputs, then copy the CLI command, HTTP request or MCP tool call. Eight recipes cover company records, local markets, jobs, public spending, financial history, papers, licenses and change tracking. They work on the default gateway.
+
+For example, save a sample of openings and check it again later.
+
+```sh
+uv run --frozen pergamon workflow hiring --inputs '{"provider":"greenhouse","board":"stripe","title":"engineer"}' --limit 3 > jobs.json
+uv run --frozen pergamon workflow --export jobs.json > jobs.csv
+uv run --frozen pergamon workflow --refresh jobs.json > next.json
+```
+
+Each exported field carries its source. A vacancy missing from a limited page is marked unobserved. Only an exhaustive fresh result can establish removal. [Read the workflow guide](docs/workflows.md) or [inspect a recorded run](docs/assets/workflow-results.json).
 
 ## From a question to a dataset
 
@@ -136,13 +150,17 @@ Run Pergamon on your own infrastructure without signing up, buying credits or pr
 
 ## Coverage and verification
 
-The [registry](docs/providers.md) contains **1,444 providers and 1,900 operations**. That includes **302 operations from 177 specialist providers** and **1,598 operations from 1,267 public data catalogs**. Every catalog offers dataset search. **331** also support direct row queries.
+The [registry](docs/providers.md) contains **1,447 providers and 1,907 operations**. That includes **309 operations from 180 specialist providers** and **1,598 operations from 1,267 public data catalogs**. Every catalog offers dataset search. **331** also support direct row queries.
 
 [Find a free alternative](https://marklernrebar.github.io/pergamon/#alternatives) to a service you know. See the exact request, what it can establish and where coverage stops. [Read the examples and live checks](docs/free-sources.md).
 
 ```sh
 uv run --frozen pergamon plan 'alternative to Apollo' --inputs '{"query":"Microsoft Corporation","limit":3}'
 ```
+
+The [task guide](https://marklernrebar.github.io/pergamon/coverage.html) maps 56 research tasks to 107 distinct operations. Public sources directly cover 26 tasks and cover part of 29. One remains unrated. The [0.6 evaluation](docs/benchmarks/0.6/README.md) separates new questions from replays, tests all eight workflows and reports every miss. Check the [publisher history](docs/quality-history.md) for the sample sizes behind the rankings.
+
+In a [record-selection trial](https://marklernrebar.github.io/pergamon/results.html), agents using a limited set of providers selected the right record for **100 of 100** questions and handled **35 of 40** ambiguous or unsupported requests correctly. We checked IDs, fields and publishers. We did not grade written explanations. The standalone interpreter answered **59 of 100** on its first run with an earlier build. These separate trials cannot isolate the effect of adding an agent.
 
 The [0.5 checks](docs/benchmarks/0.5/README.md) found a suitable tool in the first three suggestions for **27 of 30** new research tasks. Three first attempts on independently reworded questions scored **76, 89 and 85 out of 100**. The most recent replay scored 97 after fixes. Review the sources before relying on an answer. [Compare recorded runs](docs/comparison.md) or [inspect daily publisher checks](https://github.com/MarkLernReBar/pergamon/actions/workflows/provider-checks.yml).
 
@@ -166,6 +184,6 @@ The [0.3 reliability report](docs/reliability.md) covers the earlier provider sw
 
 ## Contribute
 
-Run `uv sync --locked --extra dev` and `make check` to get started. [Contribute a source](CONTRIBUTING.md), [request a provider](https://github.com/MarkLernReBar/pergamon/issues/new?template=provider.yml) or [report a bug](https://github.com/MarkLernReBar/pergamon/issues/new?template=bug.yml).
+Run `uv sync --locked --extra dev` and `make check` to get started. [Add a keyless JSON source with a manifest](docs/adding-a-provider.md#8-publish-the-example), [read the contribution guide](CONTRIBUTING.md), [request a provider](https://github.com/MarkLernReBar/pergamon/issues/new?template=provider.yml) or [report a bug](https://github.com/MarkLernReBar/pergamon/issues/new?template=bug.yml).
 
 Pergamon code is available under [Apache 2.0](LICENSE). Upstream data retains its own terms. See [source attribution](docs/providers.md) and [asset credits](docs/assets/README.md).

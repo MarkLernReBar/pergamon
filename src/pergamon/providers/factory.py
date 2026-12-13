@@ -5,6 +5,7 @@ from pergamon.http import HttpGateway
 from pergamon.manifest import build_manifest_adapters
 from pergamon.providers import (
     accounts_sources,
+    advertising_archive,
     audience_sources,
     business_sources,
     charters,
@@ -16,6 +17,7 @@ from pergamon.providers import (
     entertainment_sources,
     fantasy,
     finance_sources,
+    fleet_sales,
     hiring_sources,
     knowledge_sources,
     licenses_sources,
@@ -29,6 +31,7 @@ from pergamon.providers import (
     signals_sources,
     stays,
     transit_sources,
+    trending_searches,
     version_docs,
 )
 from pergamon.providers.base import SourceAdapter
@@ -83,6 +86,9 @@ from pergamon.providers.uk_charities import OpenCharitiesAdapter
 
 def build_adapters(settings: Settings, http: HttpGateway) -> list[SourceAdapter]:
     adapters: list[SourceAdapter] = [
+        advertising_archive.AdViewsAdapter(http),
+        fleet_sales.FleetSalesAdapter(http),
+        trending_searches.TrendingSearchesAdapter(http),
         AlphaFoldAdapter(http),
         ArxivAdapter(http),
         ArcGISAdapter(http),
@@ -125,7 +131,7 @@ def build_adapters(settings: Settings, http: HttpGateway) -> list[SourceAdapter]
         WordPressAdapter(settings, http),
         WorkableAdapter(http),
         WorkdayAdapter(http),
-        WorldBankAdapter(http),
+        WorldBankAdapter(http, timeout_seconds=settings.timeout_for("worldbank")),
         ZenodoAdapter(http),
     ]
     adapters.extend(accounts_sources.build_adapters(http))

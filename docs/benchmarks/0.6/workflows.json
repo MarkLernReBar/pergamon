@@ -1,0 +1,166 @@
+{
+  "version": "0.6.0",
+  "checked_at": "2026-12-13T17:51:47.301134Z",
+  "runs": [
+    {
+      "workflow": "company",
+      "rows": 3,
+      "csv_rows": 3,
+      "csv_sha256": "579692a52faf4536d3ddf7d8a6005bffb6b5d3158e66dc1d0d100ec6bc508165",
+      "response_sha256": "bfbad625cec2b1d543874439fde66b421fb5941d78ebb2354e9e754656480344",
+      "preview_requests": 0,
+      "export_requests": 0,
+      "publisher_requests": 4,
+      "source_calls": 1,
+      "snapshot_sources": 0,
+      "refreshed_rows": 3,
+      "changes": {
+        "added": [],
+        "changed": [],
+        "removed": [],
+        "unobserved": [],
+        "unchanged": 3
+      }
+    },
+    {
+      "workflow": "market",
+      "rows": 2,
+      "csv_rows": 2,
+      "csv_sha256": "00058d49ea77a988f70375010366d563d2d28225c2e5ba8ae76d42011745900f",
+      "response_sha256": "ef856f12a75725fdd764d88f217c4b223c5693c69b413d81602254e218b5f01c",
+      "preview_requests": 0,
+      "export_requests": 0,
+      "publisher_requests": 1,
+      "source_calls": 1,
+      "snapshot_sources": 0,
+      "refreshed_rows": 2,
+      "changes": {
+        "added": [],
+        "changed": [],
+        "removed": [],
+        "unobserved": [],
+        "unchanged": 2
+      }
+    },
+    {
+      "workflow": "hiring",
+      "rows": 3,
+      "csv_rows": 3,
+      "csv_sha256": "253281bbda556949c81a5f454aef876549ff75cb4796905ef34f623e6ccd3fdb",
+      "response_sha256": "1f02f42fa77828079b7818bf9faf9ef671d36b04978fe364c1b3548971ef4aa6",
+      "preview_requests": 0,
+      "export_requests": 0,
+      "publisher_requests": 1,
+      "source_calls": 1,
+      "snapshot_sources": 0,
+      "refreshed_rows": 3,
+      "changes": {
+        "added": [],
+        "changed": [],
+        "removed": [],
+        "unobserved": [],
+        "unchanged": 3
+      }
+    },
+    {
+      "workflow": "spending",
+      "rows": 3,
+      "csv_rows": 3,
+      "csv_sha256": "56526128b0c326fc63f0462449dfb0fb47b108c9d962b770cf3cd16606e29121",
+      "response_sha256": "a7dc98a82d32de16b88ea882ed1f16e31b16e5834ae1bcd19848b6e93c971b11",
+      "preview_requests": 0,
+      "export_requests": 0,
+      "publisher_requests": 4,
+      "source_calls": 4,
+      "snapshot_sources": 0,
+      "refreshed_rows": 3,
+      "changes": {
+        "added": [],
+        "changed": [],
+        "removed": [],
+        "unobserved": [],
+        "unchanged": 3
+      }
+    },
+    {
+      "workflow": "financials",
+      "rows": 3,
+      "csv_rows": 3,
+      "csv_sha256": "5b217b148ea65cc979398c9c962bc9e8ec226710e98149e95d45a743584322aa",
+      "response_sha256": "2d137050e17ff7ec13c15a51fb8bbd03b6ce1278fb55ce0061b43394d85d4bb5",
+      "preview_requests": 0,
+      "export_requests": 0,
+      "publisher_requests": 0,
+      "source_calls": 2,
+      "snapshot_sources": 2,
+      "refreshed_rows": 3,
+      "changes": {
+        "added": [],
+        "changed": [],
+        "removed": [],
+        "unobserved": [],
+        "unchanged": 3
+      }
+    },
+    {
+      "workflow": "paper",
+      "rows": 4,
+      "csv_rows": 4,
+      "csv_sha256": "336a454371ecacff0c0ed5a7420b599b944ef9228cbd3f325dcd22f426488368",
+      "response_sha256": "b8b6529a39e773ae79ef083444b9acf06363faca53d5d37e7772b21250043827",
+      "preview_requests": 0,
+      "export_requests": 0,
+      "publisher_requests": 5,
+      "source_calls": 4,
+      "snapshot_sources": 0,
+      "refreshed_rows": 4,
+      "changes": {
+        "added": [],
+        "changed": [],
+        "removed": [],
+        "unobserved": [],
+        "unchanged": 4
+      }
+    },
+    {
+      "workflow": "licenses",
+      "rows": 3,
+      "csv_rows": 3,
+      "csv_sha256": "027647a48336ced239995fa948d6373ea3226cc186bcc931197d31baf32170e5",
+      "response_sha256": "90f750d784615c7fc621730e3b3bf4265e9230bfaa818929f956fafd6bbaafcd",
+      "preview_requests": 0,
+      "export_requests": 0,
+      "publisher_requests": 1,
+      "source_calls": 1,
+      "snapshot_sources": 0,
+      "refreshed_rows": 3,
+      "changes": {
+        "added": [],
+        "changed": [],
+        "removed": [],
+        "unobserved": [],
+        "unchanged": 3
+      }
+    },
+    {
+      "workflow": "monitor",
+      "rows": 2,
+      "csv_rows": 2,
+      "csv_sha256": "44f2bb269b480985142e779a73222227a876171776c456d65c9ccbbd04431b0c",
+      "response_sha256": "9f1769517806312268846531c21d1e49f6fd097963d0fc473ea2e745fc4e0d79",
+      "preview_requests": 0,
+      "export_requests": 0,
+      "publisher_requests": 1,
+      "source_calls": 2,
+      "snapshot_sources": 0,
+      "refreshed_rows": 2,
+      "changes": {
+        "added": [],
+        "changed": [],
+        "removed": [],
+        "unobserved": [],
+        "unchanged": 2
+      }
+    }
+  ]
+}

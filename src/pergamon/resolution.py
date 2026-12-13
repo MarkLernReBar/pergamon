@@ -36,6 +36,12 @@ Limitations (by design, not data quality):
   A shared identifier is treated as authoritative unless another shared
   authority conflicts or both records assert incompatible legal names/forms.
   Conflicting domestic registration numbers with a failed checksum require review.
+  Norwegian organisation numbers (``orgnr``) are modulus-11 checked; US DOT
+  numbers (``usdot``) are shape checked only.  Two different US DOT numbers are
+  treated as two registrations, so a shared name and address do not merge them;
+  a carrier that holds duplicate registrations will therefore not match.
+  ``fdic_cert`` is read as the bank certificate.  Street ordinals ("3rd",
+  "Third", "8") agree when the street names otherwise agree.
 * Addresses are establishment evidence, not legal identity.  A shared address
   does not match different legal names, and a matching identifier can survive
   different establishment addresses.  Jurisdiction matching recognizes common
@@ -187,6 +193,8 @@ _LEGAL_MULTI: tuple[tuple[tuple[str, ...], str], ...] = (
     (("private", "limited", "company"), "ltd"),
     (("sole", "proprietorship"), "sole_prop"),
     (("proprietary", "limited"), "pty_ltd"),
+    (("gesellschaft", "mit", "beschrankter", "haftung"), "gmbh"),
+    (("gesellschaft", "mit", "beschraenkter", "haftung"), "gmbh"),
     (("societe", "anonyme"), "sa"),
     (("sociedad", "anonima"), "sa"),
     (("societe", "par", "actions", "simplifiee"), "sas"),
@@ -227,6 +235,8 @@ _LEGAL_SINGLE: dict[str, str] = {
     "plc": "plc",
     "sole_prop": "sole_prop",
     "gmbh": "gmbh",
+    "aktiengesellschaft": "ag",
+    "aksjeselskap": "as",
     "gmbh_co_kg": "gmbh_co_kg",
     "ag": "ag",
     "bv": "bv",
@@ -469,7 +479,48 @@ def _name_relation(left: _Name, right: _Name) -> _NameRelation:
 # Authoritative identifiers
 # ---------------------------------------------------------------------------
 
-_AUTHORITIES = frozenset({"lei", "ein", "uei", "cert", "siren", "cnpj", "chicago_account"})
+_AUTHORITIES = frozenset(
+    {"lei", "ein", "uei", "cert", "siren", "cnpj", "chicago_account", "orgnr", "usdot"}
+)
+
+# Alternative spellings of an authority key, compared after removing case and
+# every non-alphanumeric character.  Only keys that unambiguously name one
+# register are listed.
+_AUTHORITY_ALIASES: dict[str, str] = {
+    "fdiccert": "cert",
+    "fdiccertificate": "cert",
+    "fdiccertnumber": "cert",
+    "orgnr": "orgnr",
+    "orgno": "orgnr",
+    "organisasjonsnummer": "orgnr",
+    "usdot": "usdot",
+    "usdotnumber": "usdot",
+    "dotnumber": "usdot",
+}
+
+_ID_LABELS: dict[str, tuple[str, ...]] = {
+    "orgnr": ("organisasjonsnummer", "org nr", "orgnr", "org no", "nr", "no", "number", "num"),
+    "usdot": (
+        "us dot number",
+        "usdot number",
+        "us dot",
+        "usdot",
+        "dot number",
+        "dot",
+        "no",
+        "number",
+        "num",
+    ),
+}
+
+
+def _authority_of(key: str) -> str | None:
+    """Return the authority a caller's identifier key names, if it names one."""
+
+    plain = key.strip().casefold()
+    if plain in _AUTHORITIES:
+        return plain
+    return _AUTHORITY_ALIASES.get(re.sub(r"[^a-z0-9]", "", plain))
 
 
 @dataclass(frozen=True)
@@ -538,6 +589,29 @@ def _normalize_siren(value: str) -> str | None:
     if digits is None or set(digits) == {"0"} or not _luhn_ok(digits):
         return None
     return digits
+
+
+def _orgnr_checksum_ok(digits: str) -> bool:
+    """Modulus-11 check of a Norwegian organisation number (weights 3,2,7,6,5,4,3,2)."""
+
+    weights = (3, 2, 7, 6, 5, 4, 3, 2)
+    total = sum(int(d) * w for d, w in zip(digits[:8], weights, strict=True))
+    check = 11 - total % 11
+    if check == 11:
+        check = 0
+    return check != 10 and digits[8] == str(check)
+
+
+def _normalize_orgnr(value: str) -> str | None:
+    digits = _numeric(_strip_labels(value, _ID_LABELS["orgnr"]), exact=9, minimum=9, maximum=9)
+    if digits is None or set(digits) == {"0"} or not _orgnr_checksum_ok(digits):
+        return None
+    return digits
+
+
+def _normalize_usdot(value: str) -> str | None:
+    digits = _numeric(_strip_labels(value, _ID_LABELS["usdot"]), exact=None, minimum=1, maximum=8)
+    return None if digits is None else (digits.lstrip("0") or None)
 
 
 def _cnpj_checksum_ok(digits: str) -> bool:
@@ -610,6 +684,10 @@ def _normalize_identifier(authority: str, value: str) -> str | None:
         return _normalize_siren(
             _strip_labels(value, ("siren", "no", "number", "num"))
         )
+    if authority == "orgnr":
+        return _normalize_orgnr(value)
+    if authority == "usdot":
+        return _normalize_usdot(value)
     if authority == "cnpj":
         return normalize_cnpj(_strip_labels(value, ("cnpj", "no", "number", "num")))
     if authority == "cert":
@@ -647,8 +725,8 @@ def _normalize_identifier(authority: str, value: str) -> str | None:
 def _parse_identifiers(raw: dict[str, str]) -> _Identifiers:
     buckets: dict[str, set[str]] = {authority: set() for authority in _AUTHORITIES}
     for key, value in raw.items():
-        authority = key.strip().casefold()
-        if authority not in buckets:
+        authority = _authority_of(key)
+        if authority is None:
             continue
         normalized = _normalize_identifier(authority, value)
         if normalized is not None:
@@ -812,10 +890,20 @@ def _is_po_box(tokens: list[str]) -> bool:
     )
 
 
+def _street_ordinal(token: str) -> str | None:
+    """Return the number of a street ordinal such as "3rd" or "third"."""
+
+    written = _ORDINAL_WORDS.get(token, token)
+    match = re.fullmatch(r"(\d{1,3})(?:st|nd|rd|th)", written)
+    return match.group(1) if match else None
+
+
 def _canonical_street_tokens(tokens: list[str]) -> list[str]:
     canonical: list[str] = []
     for index, token in enumerate(tokens):
-        if index == 0 and token in _HOUSE_NUMBER_WORDS:
+        if index > 0 and _street_ordinal(token) is not None:
+            canonical.append(str(_street_ordinal(token)))
+        elif index == 0 and token in _HOUSE_NUMBER_WORDS:
             canonical.append(_HOUSE_NUMBER_WORDS[token])
         elif token == "st" and _is_saint_street_token(tokens, index):
             canonical.append("saint")
@@ -1383,6 +1471,8 @@ _COUNTRY_NAMES: dict[str, str] = {
     "indonesia": "id",
     "colombia": "co",
     "malta": "mt",
+    "norway": "no",
+    "norge": "no",
 }
 
 _COUNTRY_PHRASES: tuple[tuple[tuple[str, ...], str], ...] = tuple(
@@ -1568,14 +1658,16 @@ def _domestic_conflicts(
     if not left.identifiers or not right.identifiers:
         return []
     flags = []
-    for authority, country, size in (("siren", "fr", 9), ("cnpj", "br", 14)):
+    for authority, country, size in (("siren", "fr", 9), ("cnpj", "br", 14), ("orgnr", "no", 9)):
         claimed = [
             {
                 digits
                 for name, value in entity.identifiers.items()
-                if name.strip().casefold() == authority
+                if _authority_of(name) == authority
                 and (digits := _numeric(
-                    _strip_labels(value, (authority, "no", "number", "num")),
+                    _strip_labels(
+                        value, _ID_LABELS.get(authority, (authority, "no", "number", "num"))
+                    ),
                     exact=size, minimum=size, maximum=size,
                 ))
                 and set(digits) != {"0"}

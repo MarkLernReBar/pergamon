@@ -1,0 +1,1421 @@
+[
+  {
+    "id": "unseen-companies-01",
+    "call": {
+      "provider": "brreg-enhetsregisteret",
+      "capability": "companies.search",
+      "options": {
+        "name": "Mowi ASA",
+        "limit": 5
+      }
+    },
+    "record_id": "brreg-enhetsregisteret:964118191",
+    "host": "data.brreg.no",
+    "fetched_at": "2026-12-13T17:36:05.714274Z"
+  },
+  {
+    "id": "unseen-companies-02",
+    "call": {
+      "provider": "brreg-enhetsregisteret",
+      "capability": "companies.search",
+      "options": {
+        "name": "Tomra Systems",
+        "limit": 5
+      }
+    },
+    "record_id": "brreg-enhetsregisteret:927124238",
+    "host": "data.brreg.no",
+    "fetched_at": "2026-12-13T17:35:56.571589Z"
+  },
+  {
+    "id": "unseen-companies-03",
+    "call": {
+      "provider": "brreg-enhetsregisteret",
+      "capability": "companies.search",
+      "options": {
+        "name": "Yara International",
+        "limit": 5
+      }
+    },
+    "record_id": "brreg-enhetsregisteret:986228608",
+    "host": "data.brreg.no",
+    "fetched_at": "2026-12-13T17:36:01.347335Z"
+  },
+  {
+    "id": "unseen-companies-04",
+    "call": {
+      "provider": "fr-recherche-entreprises",
+      "capability": "companies.search",
+      "options": {
+        "query": "Pernod Ricard",
+        "limit": 4
+      }
+    },
+    "record_id": "fr-recherche-entreprises:582041943",
+    "host": "recherche-entreprises.api.gouv.fr",
+    "fetched_at": "2026-12-13T17:36:17.248420Z"
+  },
+  {
+    "id": "unseen-companies-05",
+    "call": {
+      "provider": "fr-recherche-entreprises",
+      "capability": "companies.search",
+      "options": {
+        "query": "Legrand SA Limoges",
+        "limit": 4
+      }
+    },
+    "record_id": "fr-recherche-entreprises:758501001",
+    "host": "recherche-entreprises.api.gouv.fr",
+    "fetched_at": "2026-12-13T17:36:15.197054Z"
+  },
+  {
+    "id": "unseen-companies-06",
+    "call": {
+      "provider": "brasilapi",
+      "capability": "companies.get",
+      "options": {
+        "cnpj": "47960950000121"
+      }
+    },
+    "record_id": "brasilapi:47960950000121",
+    "host": "brasilapi.com.br",
+    "fetched_at": "2026-12-13T17:36:31.042098Z"
+  },
+  {
+    "id": "unseen-companies-07",
+    "call": {
+      "provider": "brasilapi",
+      "capability": "companies.get",
+      "options": {
+        "cnpj": "33611500000119"
+      }
+    },
+    "record_id": "brasilapi:33611500000119",
+    "host": "brasilapi.com.br",
+    "fetched_at": "2026-12-13T17:36:35.338770Z"
+  },
+  {
+    "id": "unseen-companies-08",
+    "call": {
+      "provider": "gleif",
+      "capability": "lei-records.search",
+      "options": {
+        "query": "Chocoladefabriken Lindt & Sprüngli AG",
+        "limit": 4
+      }
+    },
+    "record_id": "gleif:529900JYJNNOKKAGK736",
+    "host": "api.gleif.org",
+    "fetched_at": "2026-12-13T17:36:51.184430Z"
+  },
+  {
+    "id": "unseen-companies-09",
+    "call": {
+      "provider": "gleif",
+      "capability": "lei-records.search",
+      "options": {
+        "query": "Koninklijke Philips N.V.",
+        "limit": 4
+      }
+    },
+    "record_id": "gleif:H1FJE8H61JGM1JSGM897",
+    "host": "api.gleif.org",
+    "fetched_at": "2026-12-13T17:36:53.464669Z"
+  },
+  {
+    "id": "unseen-companies-10",
+    "call": {
+      "provider": "gleif",
+      "capability": "lei-records.search",
+      "options": {
+        "query": "Spotify Technology S.A.",
+        "limit": 4
+      }
+    },
+    "record_id": "gleif:549300B4X0JHWV0DTD60",
+    "host": "api.gleif.org",
+    "fetched_at": "2026-12-13T17:37:13.239127Z"
+  },
+  {
+    "id": "unseen-banking-01",
+    "call": {
+      "provider": "fdic-banks",
+      "capability": "institutions.search",
+      "options": {
+        "name": "Wilson Bank and Trust",
+        "state": "TN",
+        "limit": 3
+      }
+    },
+    "record_id": "fdic-banks:26962",
+    "host": "api.fdic.gov",
+    "fetched_at": "2026-12-13T17:37:35.489079Z"
+  },
+  {
+    "id": "unseen-banking-02",
+    "call": {
+      "provider": "fdic-banks",
+      "capability": "institutions.search",
+      "options": {
+        "name": "Bank of Hawaii",
+        "state": "HI",
+        "limit": 3
+      }
+    },
+    "record_id": "fdic-banks:18053",
+    "host": "api.fdic.gov",
+    "fetched_at": "2026-12-13T17:37:50.763190Z"
+  },
+  {
+    "id": "unseen-banking-03",
+    "call": {
+      "provider": "fdic-banks",
+      "capability": "institutions.search",
+      "options": {
+        "name": "Texas Capital Bank",
+        "state": "TX",
+        "limit": 3
+      }
+    },
+    "record_id": "fdic-banks:34383",
+    "host": "api.fdic.gov",
+    "fetched_at": "2026-12-13T17:37:55.864741Z"
+  },
+  {
+    "id": "unseen-banking-04",
+    "call": {
+      "provider": "fdic-banks",
+      "capability": "institutions.search",
+      "options": {
+        "name": "Park National Bank",
+        "state": "OH",
+        "limit": 3
+      }
+    },
+    "record_id": "fdic-banks:6653",
+    "host": "api.fdic.gov",
+    "fetched_at": "2026-12-13T17:37:58.330132Z"
+  },
+  {
+    "id": "unseen-banking-05",
+    "call": {
+      "provider": "fdic-banks",
+      "capability": "institutions.search",
+      "options": {
+        "name": "Merchants Bank of Indiana",
+        "state": "IN",
+        "limit": 3
+      }
+    },
+    "record_id": "fdic-banks:8056",
+    "host": "api.fdic.gov",
+    "fetched_at": "2026-12-13T17:38:03.431259Z"
+  },
+  {
+    "id": "unseen-banking-06",
+    "call": {
+      "provider": "fdic-banks",
+      "capability": "institutions.search",
+      "options": {
+        "name": "First National Bank of Omaha",
+        "state": "NE",
+        "limit": 3
+      }
+    },
+    "record_id": "fdic-banks:5452",
+    "host": "api.fdic.gov",
+    "fetched_at": "2026-12-13T17:38:13.497030Z"
+  },
+  {
+    "id": "unseen-banking-07",
+    "call": {
+      "provider": "fdic-banks",
+      "capability": "institutions.search",
+      "options": {
+        "name": "Farmers & Merchants Bank",
+        "state": "CA",
+        "limit": 5
+      }
+    },
+    "record_id": "fdic-banks:1331",
+    "host": "api.fdic.gov",
+    "fetched_at": "2026-12-13T17:38:08.383876Z"
+  },
+  {
+    "id": "unseen-banking-08",
+    "call": {
+      "provider": "fdic-banks",
+      "capability": "institutions.get",
+      "options": {
+        "cert": 17308
+      }
+    },
+    "record_id": "fdic-banks:17308",
+    "host": "api.fdic.gov",
+    "fetched_at": "2026-12-13T17:41:00.242452Z"
+  },
+  {
+    "id": "unseen-banking-09",
+    "call": {
+      "provider": "fdic-banks",
+      "capability": "locations.search",
+      "options": {
+        "cert": 1068,
+        "limit": 20
+      }
+    },
+    "record_id": "fdic-banks:location:1068:717",
+    "host": "api.fdic.gov",
+    "fetched_at": "2026-12-13T17:39:01.330100Z"
+  },
+  {
+    "id": "unseen-banking-10",
+    "call": {
+      "provider": "fdic-banks",
+      "capability": "locations.search",
+      "options": {
+        "cert": 1895,
+        "limit": 20
+      }
+    },
+    "record_id": "fdic-banks:location:1895:1263",
+    "host": "api.fdic.gov",
+    "fetched_at": "2026-12-13T17:38:56.670487Z"
+  },
+  {
+    "id": "unseen-nonprofits-01",
+    "call": {
+      "provider": "propublica-nonprofits",
+      "capability": "organizations.search",
+      "options": {
+        "query": "National Public Radio Inc",
+        "state": "DC"
+      }
+    },
+    "record_id": "propublica-nonprofits:520907625",
+    "host": "projects.propublica.org",
+    "fetched_at": "2026-12-13T17:39:10.651338Z"
+  },
+  {
+    "id": "unseen-nonprofits-02",
+    "call": {
+      "provider": "propublica-nonprofits",
+      "capability": "organizations.search",
+      "options": {
+        "query": "Metropolitan Museum of Art",
+        "state": "NY"
+      }
+    },
+    "record_id": "propublica-nonprofits:131624086",
+    "host": "projects.propublica.org",
+    "fetched_at": "2026-12-13T17:39:13.433053Z"
+  },
+  {
+    "id": "unseen-nonprofits-03",
+    "call": {
+      "provider": "propublica-nonprofits",
+      "capability": "organizations.search",
+      "options": {
+        "query": "Sundance Institute",
+        "state": "UT"
+      }
+    },
+    "record_id": "propublica-nonprofits:870361394",
+    "host": "projects.propublica.org",
+    "fetched_at": "2026-12-13T17:39:16.109502Z"
+  },
+  {
+    "id": "unseen-nonprofits-04",
+    "call": {
+      "provider": "propublica-nonprofits",
+      "capability": "organizations.search",
+      "options": {
+        "query": "World Wildlife Fund Inc",
+        "state": "DC"
+      }
+    },
+    "record_id": "propublica-nonprofits:521693387",
+    "host": "projects.propublica.org",
+    "fetched_at": "2026-12-13T17:39:21.436787Z"
+  },
+  {
+    "id": "unseen-nonprofits-05",
+    "call": {
+      "provider": "propublica-nonprofits",
+      "capability": "organizations.get",
+      "options": {
+        "ein": "363673599"
+      }
+    },
+    "record_id": "propublica-nonprofits:363673599",
+    "host": "projects.propublica.org",
+    "fetched_at": "2026-12-13T17:39:31.884159Z"
+  },
+  {
+    "id": "unseen-nonprofits-06",
+    "call": {
+      "provider": "ror",
+      "capability": "organizations.search",
+      "options": {
+        "query": "University of Tartu",
+        "country_code": "EE"
+      }
+    },
+    "record_id": "ror:03z77qz90",
+    "host": "api.ror.org",
+    "fetched_at": "2026-12-13T17:39:37.706679Z"
+  },
+  {
+    "id": "unseen-nonprofits-07",
+    "call": {
+      "provider": "ror",
+      "capability": "organizations.search",
+      "options": {
+        "query": "Korea Advanced Institute of Science and Technology",
+        "country_code": "KR"
+      }
+    },
+    "record_id": "ror:05apxxy63",
+    "host": "api.ror.org",
+    "fetched_at": "2026-12-13T17:39:40.645134Z"
+  },
+  {
+    "id": "unseen-nonprofits-08",
+    "call": {
+      "provider": "ror",
+      "capability": "organizations.search",
+      "options": {
+        "query": "Lund University",
+        "country_code": "SE"
+      }
+    },
+    "record_id": "ror:012a77v79",
+    "host": "api.ror.org",
+    "fetched_at": "2026-12-13T17:39:46.606178Z"
+  },
+  {
+    "id": "unseen-nonprofits-09",
+    "call": {
+      "provider": "uk-findthatcharity",
+      "capability": "organizations.get",
+      "options": {
+        "orgid": "GB-CHC-207076"
+      }
+    },
+    "record_id": "uk-findthatcharity:GB-CHC-207076",
+    "host": "findthatcharity.uk",
+    "fetched_at": "2026-12-13T17:40:19.025489Z"
+  },
+  {
+    "id": "unseen-nonprofits-10",
+    "call": {
+      "provider": "uk-findthatcharity",
+      "capability": "organizations.get",
+      "options": {
+        "orgid": "GB-CHC-294344"
+      }
+    },
+    "record_id": "uk-findthatcharity:GB-CHC-294344",
+    "host": "findthatcharity.uk",
+    "fetched_at": "2026-12-13T17:40:13.251851Z"
+  },
+  {
+    "id": "unseen-places-01",
+    "call": {
+      "provider": "zippopotam",
+      "capability": "postal.lookup",
+      "options": {
+        "country": "it",
+        "postal_code": "50122"
+      }
+    },
+    "record_id": "zippopotam:IT:50122",
+    "host": "api.zippopotam.us",
+    "fetched_at": "2026-12-13T17:36:20.941005Z"
+  },
+  {
+    "id": "unseen-places-02",
+    "call": {
+      "provider": "zippopotam",
+      "capability": "postal.lookup",
+      "options": {
+        "country": "au",
+        "postal_code": "3000"
+      }
+    },
+    "record_id": "zippopotam:AU:3000",
+    "host": "api.zippopotam.us",
+    "fetched_at": "2026-12-13T17:36:23.021935Z"
+  },
+  {
+    "id": "unseen-places-03",
+    "call": {
+      "provider": "zippopotam",
+      "capability": "postal.lookup",
+      "options": {
+        "country": "ca",
+        "postal_code": "H3B"
+      }
+    },
+    "record_id": "zippopotam:CA:H3B",
+    "host": "api.zippopotam.us",
+    "fetched_at": "2026-12-13T17:36:25.119680Z"
+  },
+  {
+    "id": "unseen-places-04",
+    "call": {
+      "provider": "zippopotam",
+      "capability": "postal.lookup",
+      "options": {
+        "country": "es",
+        "postal_code": "41001"
+      }
+    },
+    "record_id": "zippopotam:ES:41001",
+    "host": "api.zippopotam.us",
+    "fetched_at": "2026-12-13T17:36:29.382858Z"
+  },
+  {
+    "id": "unseen-places-05",
+    "call": {
+      "provider": "zippopotam",
+      "capability": "city.postal_codes",
+      "options": {
+        "country": "us",
+        "state": "ma",
+        "city": "marblehead"
+      }
+    },
+    "record_id": "zippopotam:US:01945",
+    "host": "api.zippopotam.us",
+    "fetched_at": "2026-12-13T17:37:03.993636Z"
+  },
+  {
+    "id": "unseen-places-06",
+    "call": {
+      "provider": "openmeteo",
+      "capability": "geocoding.search",
+      "options": {
+        "name": "Ljubljana",
+        "count": 3
+      }
+    },
+    "record_id": "openmeteo:3196359",
+    "host": "geocoding-api.open-meteo.com",
+    "fetched_at": "2026-12-13T17:35:36.263242Z"
+  },
+  {
+    "id": "unseen-places-07",
+    "call": {
+      "provider": "openmeteo",
+      "capability": "geocoding.search",
+      "options": {
+        "name": "Thimphu",
+        "count": 3
+      }
+    },
+    "record_id": "openmeteo:1252416",
+    "host": "geocoding-api.open-meteo.com",
+    "fetched_at": "2026-12-13T17:36:47.137956Z"
+  },
+  {
+    "id": "unseen-places-08",
+    "call": {
+      "provider": "openmeteo",
+      "capability": "geocoding.search",
+      "options": {
+        "name": "Trondheim",
+        "count": 3
+      }
+    },
+    "record_id": "openmeteo:3133880",
+    "host": "geocoding-api.open-meteo.com",
+    "fetched_at": "2026-12-13T17:36:49.578632Z"
+  },
+  {
+    "id": "unseen-places-09",
+    "call": {
+      "provider": "openmeteo",
+      "capability": "geocoding.search",
+      "options": {
+        "name": "Da Nang",
+        "count": 3
+      }
+    },
+    "record_id": "openmeteo:1583992",
+    "host": "geocoding-api.open-meteo.com",
+    "fetched_at": "2026-12-13T17:36:52.016630Z"
+  },
+  {
+    "id": "unseen-places-10",
+    "call": {
+      "provider": "openmeteo",
+      "capability": "geocoding.search",
+      "options": {
+        "name": "Lüderitz",
+        "count": 3
+      }
+    },
+    "record_id": "openmeteo:3355672",
+    "host": "geocoding-api.open-meteo.com",
+    "fetched_at": "2026-12-13T17:36:59.385262Z"
+  },
+  {
+    "id": "unseen-economics-01",
+    "call": {
+      "provider": "frankfurter",
+      "capability": "rates.range",
+      "options": {
+        "start_date": "2008-09-15",
+        "end_date": "2008-09-15",
+        "base": "EUR",
+        "symbols": [
+          "SEK"
+        ]
+      }
+    },
+    "record_id": "frankfurter:EUR:SEK:2008-09-15",
+    "host": "api.frankfurter.dev",
+    "fetched_at": "2026-12-13T17:37:20.235093Z"
+  },
+  {
+    "id": "unseen-economics-02",
+    "call": {
+      "provider": "frankfurter",
+      "capability": "rates.range",
+      "options": {
+        "start_date": "2012-07-26",
+        "end_date": "2012-07-26",
+        "base": "EUR",
+        "symbols": [
+          "CAD"
+        ]
+      }
+    },
+    "record_id": "frankfurter:EUR:CAD:2012-07-26",
+    "host": "api.frankfurter.dev",
+    "fetched_at": "2026-12-13T17:37:22.637761Z"
+  },
+  {
+    "id": "unseen-economics-03",
+    "call": {
+      "provider": "frankfurter",
+      "capability": "rates.range",
+      "options": {
+        "start_date": "2015-01-15",
+        "end_date": "2015-01-15",
+        "base": "USD",
+        "symbols": [
+          "CHF"
+        ]
+      }
+    },
+    "record_id": "frankfurter:USD:CHF:2015-01-15",
+    "host": "api.frankfurter.dev",
+    "fetched_at": "2026-12-13T17:37:25.006508Z"
+  },
+  {
+    "id": "unseen-economics-04",
+    "call": {
+      "provider": "frankfurter",
+      "capability": "rates.range",
+      "options": {
+        "start_date": "2002-10-28",
+        "end_date": "2002-10-28",
+        "base": "USD",
+        "symbols": [
+          "BRL"
+        ]
+      }
+    },
+    "record_id": "frankfurter:USD:BRL:2002-10-28",
+    "host": "api.frankfurter.dev",
+    "fetched_at": "2026-12-13T17:37:27.278832Z"
+  },
+  {
+    "id": "unseen-economics-05",
+    "call": {
+      "provider": "treasury-fiscaldata",
+      "capability": "debt_to_penny.series",
+      "options": {
+        "start_date": "1999-12-31",
+        "end_date": "1999-12-31",
+        "page_size": 2
+      }
+    },
+    "record_id": "treasury-fiscaldata:debt_to_penny:1999-12-31",
+    "host": "api.fiscaldata.treasury.gov",
+    "fetched_at": "2026-12-13T17:37:36.098863Z"
+  },
+  {
+    "id": "unseen-economics-06",
+    "call": {
+      "provider": "treasury-fiscaldata",
+      "capability": "rates_of_exchange.series",
+      "options": {
+        "start_date": "2010-12-31",
+        "end_date": "2010-12-31",
+        "country": "Australia",
+        "page_size": 3
+      }
+    },
+    "record_id": "treasury-fiscaldata:rates_of_exchange:2010-12-31:Australia-Dollar",
+    "host": "api.fiscaldata.treasury.gov",
+    "fetched_at": "2026-12-13T17:37:42.890773Z"
+  },
+  {
+    "id": "unseen-economics-07",
+    "call": {
+      "provider": "treasury-fiscaldata",
+      "capability": "rates_of_exchange.series",
+      "options": {
+        "start_date": "2012-06-30",
+        "end_date": "2012-06-30",
+        "country": "India",
+        "page_size": 3
+      }
+    },
+    "record_id": "treasury-fiscaldata:rates_of_exchange:2012-06-30:India-Rupee",
+    "host": "api.fiscaldata.treasury.gov",
+    "fetched_at": "2026-12-13T17:37:45.108295Z"
+  },
+  {
+    "id": "unseen-economics-08",
+    "call": {
+      "provider": "worldbank",
+      "capability": "indicators.series",
+      "options": {
+        "country": "KR",
+        "indicator": "IT.NET.USER.ZS",
+        "year": 2005
+      }
+    },
+    "record_id": "worldbank:IT.NET.USER.ZS:KR:2005",
+    "host": "api.worldbank.org",
+    "fetched_at": "2026-12-13T17:37:57.565881Z"
+  },
+  {
+    "id": "unseen-economics-09",
+    "call": {
+      "provider": "worldbank",
+      "capability": "indicators.series",
+      "options": {
+        "country": "IE",
+        "indicator": "NY.GDP.MKTP.KD.ZG",
+        "year": 2009
+      }
+    },
+    "record_id": "worldbank:NY.GDP.MKTP.KD.ZG:IE:2009",
+    "host": "api.worldbank.org",
+    "fetched_at": "2026-12-13T17:38:08.757570Z"
+  },
+  {
+    "id": "unseen-economics-10",
+    "call": {
+      "provider": "worldbank",
+      "capability": "indicators.series",
+      "options": {
+        "country": "PE",
+        "indicator": "SP.POP.TOTL",
+        "year": 1995
+      }
+    },
+    "record_id": "worldbank:SP.POP.TOTL:PE:1995",
+    "host": "api.worldbank.org",
+    "fetched_at": "2026-12-13T17:38:26.339966Z"
+  },
+  {
+    "id": "unseen-transport-01",
+    "call": {
+      "provider": "swiss-transport",
+      "capability": "locations.search",
+      "options": {
+        "query": "Lugano",
+        "limit": 3
+      }
+    },
+    "record_id": "swiss-transport:station:8505300",
+    "host": "transport.opendata.ch",
+    "fetched_at": "2026-12-13T17:38:42.103966Z"
+  },
+  {
+    "id": "unseen-transport-02",
+    "call": {
+      "provider": "swiss-transport",
+      "capability": "locations.search",
+      "options": {
+        "query": "Chur",
+        "limit": 3
+      }
+    },
+    "record_id": "swiss-transport:station:8509000",
+    "host": "transport.opendata.ch",
+    "fetched_at": "2026-12-13T17:38:44.588575Z"
+  },
+  {
+    "id": "unseen-transport-03",
+    "call": {
+      "provider": "swiss-transport",
+      "capability": "locations.search",
+      "options": {
+        "query": "Luzern",
+        "limit": 3
+      }
+    },
+    "record_id": "swiss-transport:station:8505000",
+    "host": "transport.opendata.ch",
+    "fetched_at": "2026-12-13T17:38:46.876155Z"
+  },
+  {
+    "id": "unseen-transport-04",
+    "call": {
+      "provider": "swiss-transport",
+      "capability": "locations.search",
+      "options": {
+        "query": "St. Moritz",
+        "limit": 3
+      }
+    },
+    "record_id": "swiss-transport:station:8509253",
+    "host": "transport.opendata.ch",
+    "fetched_at": "2026-12-13T17:38:49.210003Z"
+  },
+  {
+    "id": "unseen-transport-05",
+    "call": {
+      "provider": "swiss-transport",
+      "capability": "locations.search",
+      "options": {
+        "query": "Montreux",
+        "limit": 3
+      }
+    },
+    "record_id": "swiss-transport:station:8501300",
+    "host": "transport.opendata.ch",
+    "fetched_at": "2026-12-13T17:38:51.925660Z"
+  },
+  {
+    "id": "unseen-transport-06",
+    "call": {
+      "provider": "citybikes",
+      "capability": "networks.search",
+      "options": {
+        "query": "lyon",
+        "country": "FR",
+        "limit": 4
+      }
+    },
+    "record_id": "citybikes:network:velov",
+    "host": "api.citybik.es",
+    "fetched_at": "2026-12-13T17:39:05.891089Z"
+  },
+  {
+    "id": "unseen-transport-07",
+    "call": {
+      "provider": "citybikes",
+      "capability": "networks.search",
+      "options": {
+        "query": "madrid",
+        "country": "ES",
+        "limit": 4
+      }
+    },
+    "record_id": "citybikes:network:bicimad",
+    "host": "api.citybik.es",
+    "fetched_at": "2026-12-13T17:39:10.847719Z"
+  },
+  {
+    "id": "unseen-transport-08",
+    "call": {
+      "provider": "citybikes",
+      "capability": "networks.search",
+      "options": {
+        "query": "ecobici",
+        "limit": 4
+      }
+    },
+    "record_id": "citybikes:network:ecobici",
+    "host": "api.citybik.es",
+    "fetched_at": "2026-12-13T17:39:13.261655Z"
+  },
+  {
+    "id": "unseen-transport-09",
+    "call": {
+      "provider": "citybikes",
+      "capability": "networks.search",
+      "options": {
+        "query": "divvy",
+        "limit": 4
+      }
+    },
+    "record_id": "citybikes:network:divvy",
+    "host": "api.citybik.es",
+    "fetched_at": "2026-12-13T17:39:15.805384Z"
+  },
+  {
+    "id": "unseen-transport-10",
+    "call": {
+      "provider": "citybikes",
+      "capability": "networks.search",
+      "options": {
+        "query": "toronto",
+        "country": "CA",
+        "limit": 4
+      }
+    },
+    "record_id": "citybikes:network:bixi-toronto",
+    "host": "api.citybik.es",
+    "fetched_at": "2026-12-13T17:39:08.320906Z"
+  },
+  {
+    "id": "unseen-scholarship-01",
+    "call": {
+      "provider": "crossref",
+      "capability": "works.search",
+      "options": {
+        "query": "Cooley Tukey algorithm for the machine calculation of complex Fourier series",
+        "limit": 5
+      }
+    },
+    "record_id": "crossref:10.1090/s0025-5718-1965-0178586-1",
+    "host": "api.crossref.org",
+    "fetched_at": "2026-12-13T17:39:06.870979Z"
+  },
+  {
+    "id": "unseen-scholarship-02",
+    "call": {
+      "provider": "crossref",
+      "capability": "works.get",
+      "options": {
+        "doi": "10.1086/300499"
+      }
+    },
+    "record_id": "crossref:10.1086/300499",
+    "host": "api.crossref.org",
+    "fetched_at": "2026-12-13T17:39:08.595015Z"
+  },
+  {
+    "id": "unseen-scholarship-03",
+    "call": {
+      "provider": "crossref",
+      "capability": "works.search",
+      "options": {
+        "query": "The Market for Lemons: Quality Uncertainty and the Market Mechanism Akerlof",
+        "limit": 5
+      }
+    },
+    "record_id": "crossref:10.2307/1879431",
+    "host": "api.crossref.org",
+    "fetched_at": "2026-12-13T17:39:10.718687Z"
+  },
+  {
+    "id": "unseen-scholarship-04",
+    "call": {
+      "provider": "crossref",
+      "capability": "works.search",
+      "options": {
+        "query": "Hodgkin Huxley A quantitative description of membrane current and its application to conduction and excitation in nerve",
+        "limit": 5
+      }
+    },
+    "record_id": "crossref:10.1113/jphysiol.1952.sp004764",
+    "host": "api.crossref.org",
+    "fetched_at": "2026-12-13T17:39:12.599406Z"
+  },
+  {
+    "id": "unseen-scholarship-05",
+    "call": {
+      "provider": "crossref",
+      "capability": "works.search",
+      "options": {
+        "query": "Huffman A Method for the Construction of Minimum-Redundancy Codes",
+        "limit": 5
+      }
+    },
+    "record_id": "crossref:10.1109/jrproc.1952.273898",
+    "host": "api.crossref.org",
+    "fetched_at": "2026-12-13T17:39:14.434341Z"
+  },
+  {
+    "id": "unseen-scholarship-06",
+    "call": {
+      "provider": "crossref",
+      "capability": "works.get",
+      "options": {
+        "doi": "10.1115/1.3662552"
+      }
+    },
+    "record_id": "crossref:10.1115/1.3662552",
+    "host": "api.crossref.org",
+    "fetched_at": "2026-12-13T17:39:16.144123Z"
+  },
+  {
+    "id": "unseen-scholarship-07",
+    "call": {
+      "provider": "crossref",
+      "capability": "works.search",
+      "options": {
+        "query": "Bardeen Cooper Schrieffer Theory of Superconductivity Physical Review 1957",
+        "limit": 5
+      }
+    },
+    "record_id": "crossref:10.1103/physrev.108.1175",
+    "host": "api.crossref.org",
+    "fetched_at": "2026-12-13T17:39:18.010195Z"
+  },
+  {
+    "id": "unseen-scholarship-08",
+    "call": {
+      "provider": "arxiv",
+      "capability": "papers.search",
+      "options": {
+        "query": "ti:\"Auto-Encoding Variational Bayes\"",
+        "limit": 3
+      }
+    },
+    "record_id": "arxiv:http://arxiv.org/abs/1312.6114v11",
+    "host": "export.arxiv.org",
+    "fetched_at": "2026-12-13T17:39:19.853415Z"
+  },
+  {
+    "id": "unseen-scholarship-09",
+    "call": {
+      "provider": "arxiv",
+      "capability": "papers.search",
+      "options": {
+        "query": "ti:\"Proximal Policy Optimization Algorithms\"",
+        "limit": 3
+      }
+    },
+    "record_id": "arxiv:http://arxiv.org/abs/1707.06347v2",
+    "host": "export.arxiv.org",
+    "fetched_at": "2026-12-13T17:39:21.739482Z"
+  },
+  {
+    "id": "unseen-scholarship-10",
+    "call": {
+      "provider": "datacite",
+      "capability": "dois.search",
+      "options": {
+        "query": "Gene flow blurs species boundaries in the Juncus ensifolius saximontanus species complex",
+        "page_size": 5
+      }
+    },
+    "record_id": "datacite:10.5061/dryad.vx0k6dk5m",
+    "host": "api.datacite.org",
+    "fetched_at": "2026-12-13T17:39:24.375194Z"
+  },
+  {
+    "id": "unseen-culture-01",
+    "call": {
+      "provider": "artic",
+      "capability": "artworks.search",
+      "options": {
+        "query": "Georgia O Keeffe Sky above Clouds IV",
+        "limit": 3
+      }
+    },
+    "record_id": "artic:100858",
+    "host": "api.artic.edu",
+    "fetched_at": "2026-12-13T17:38:45.183344Z"
+  },
+  {
+    "id": "unseen-culture-02",
+    "call": {
+      "provider": "artic",
+      "capability": "artworks.search",
+      "options": {
+        "query": "Chagall White Crucifixion",
+        "limit": 3
+      }
+    },
+    "record_id": "artic:59426",
+    "host": "api.artic.edu",
+    "fetched_at": "2026-12-13T17:38:46.982797Z"
+  },
+  {
+    "id": "unseen-culture-03",
+    "call": {
+      "provider": "artic",
+      "capability": "artworks.search",
+      "options": {
+        "query": "Shiva as Lord of the Dance Nataraja bronze",
+        "limit": 5
+      }
+    },
+    "record_id": "artic:24548",
+    "host": "api.artic.edu",
+    "fetched_at": "2026-12-13T17:38:49.153927Z"
+  },
+  {
+    "id": "unseen-culture-04",
+    "call": {
+      "provider": "artic",
+      "capability": "artworks.search",
+      "options": {
+        "query": "Ivan Albright That Which I Should Have Done I Did Not Do",
+        "limit": 3
+      }
+    },
+    "record_id": "artic:83905",
+    "host": "api.artic.edu",
+    "fetched_at": "2026-12-13T17:38:50.999599Z"
+  },
+  {
+    "id": "unseen-culture-05",
+    "call": {
+      "provider": "clevelandart",
+      "capability": "artworks.search",
+      "options": {
+        "query": "Picasso La Vie",
+        "limit": 5
+      }
+    },
+    "record_id": "clevelandart:1945.24",
+    "host": "openaccess-api.clevelandart.org",
+    "fetched_at": "2026-12-13T17:38:53.173661Z"
+  },
+  {
+    "id": "unseen-culture-06",
+    "call": {
+      "provider": "clevelandart",
+      "capability": "artworks.search",
+      "options": {
+        "query": "Turner Burning of the Houses of Lords and Commons",
+        "limit": 5
+      }
+    },
+    "record_id": "clevelandart:1942.647",
+    "host": "openaccess-api.clevelandart.org",
+    "fetched_at": "2026-12-13T17:38:56.583375Z"
+  },
+  {
+    "id": "unseen-culture-07",
+    "call": {
+      "provider": "clevelandart",
+      "capability": "artworks.get",
+      "options": {
+        "artwork_id": "1989.399"
+      }
+    },
+    "record_id": "clevelandart:1989.399",
+    "host": "openaccess-api.clevelandart.org",
+    "fetched_at": "2026-12-13T17:38:58.375244Z"
+  },
+  {
+    "id": "unseen-culture-08",
+    "call": {
+      "provider": "openlibrary",
+      "capability": "books.search",
+      "options": {
+        "query": "Pedro Páramo Juan Rulfo",
+        "limit": 5
+      }
+    },
+    "record_id": "openlibrary:OL1731119W",
+    "host": "openlibrary.org",
+    "fetched_at": "2026-12-13T17:39:00.504931Z"
+  },
+  {
+    "id": "unseen-culture-09",
+    "call": {
+      "provider": "openlibrary",
+      "capability": "books.search",
+      "options": {
+        "query": "Midnight's Children Salman Rushdie",
+        "limit": 5
+      }
+    },
+    "record_id": "openlibrary:OL457179W",
+    "host": "openlibrary.org",
+    "fetched_at": "2026-12-13T17:39:02.580203Z"
+  },
+  {
+    "id": "unseen-culture-10",
+    "call": {
+      "provider": "openlibrary",
+      "capability": "books.search",
+      "options": {
+        "query": "The House of the Spirits Isabel Allende",
+        "limit": 5
+      }
+    },
+    "record_id": "openlibrary:OL1905255W",
+    "host": "openlibrary.org",
+    "fetched_at": "2026-12-13T17:39:04.745609Z"
+  },
+  {
+    "id": "unseen-packages-01",
+    "call": {
+      "provider": "pypi",
+      "capability": "packages.get",
+      "options": {
+        "project": "tenacity"
+      }
+    },
+    "record_id": "tenacity",
+    "host": "pypi.org",
+    "fetched_at": "2026-12-13T17:35:31.104967Z"
+  },
+  {
+    "id": "unseen-packages-02",
+    "call": {
+      "provider": "pypi",
+      "capability": "packages.get",
+      "options": {
+        "project": "tabulate"
+      }
+    },
+    "record_id": "tabulate",
+    "host": "pypi.org",
+    "fetched_at": "2026-12-13T17:35:27.612559Z"
+  },
+  {
+    "id": "unseen-packages-03",
+    "call": {
+      "provider": "npmjs",
+      "capability": "packages.get",
+      "options": {
+        "package": "dayjs"
+      }
+    },
+    "record_id": "dayjs",
+    "host": "registry.npmjs.org",
+    "fetched_at": "2026-12-13T17:35:34.590275Z"
+  },
+  {
+    "id": "unseen-packages-04",
+    "call": {
+      "provider": "npmjs",
+      "capability": "packages.get",
+      "options": {
+        "package": "fastify"
+      }
+    },
+    "record_id": "fastify",
+    "host": "registry.npmjs.org",
+    "fetched_at": "2026-12-13T17:35:36.408199Z"
+  },
+  {
+    "id": "unseen-packages-05",
+    "call": {
+      "provider": "crates",
+      "capability": "crates.get",
+      "options": {
+        "crate": "itertools"
+      }
+    },
+    "record_id": "itertools",
+    "host": "crates.io",
+    "fetched_at": "2026-12-13T17:35:39.857319Z"
+  },
+  {
+    "id": "unseen-packages-06",
+    "call": {
+      "provider": "crates",
+      "capability": "crates.get",
+      "options": {
+        "crate": "indicatif"
+      }
+    },
+    "record_id": "indicatif",
+    "host": "crates.io",
+    "fetched_at": "2026-12-13T17:35:41.657377Z"
+  },
+  {
+    "id": "unseen-packages-07",
+    "call": {
+      "provider": "rubygems",
+      "capability": "gems.search",
+      "options": {
+        "query": "thor"
+      }
+    },
+    "record_id": "thor",
+    "host": "rubygems.org",
+    "fetched_at": "2026-12-13T17:38:17.973032Z"
+  },
+  {
+    "id": "unseen-packages-08",
+    "call": {
+      "provider": "packagist",
+      "capability": "packages.search",
+      "options": {
+        "query": "league/csv",
+        "limit": 3
+      }
+    },
+    "record_id": "league/csv",
+    "host": "packagist.org",
+    "fetched_at": "2026-12-13T17:35:51.339635Z"
+  },
+  {
+    "id": "unseen-packages-09",
+    "call": {
+      "provider": "nuget",
+      "capability": "packages.search",
+      "options": {
+        "query": "Polly",
+        "limit": 3
+      }
+    },
+    "record_id": "Polly",
+    "host": "azuresearch-usnc.nuget.org",
+    "fetched_at": "2026-12-13T17:35:53.208857Z"
+  },
+  {
+    "id": "unseen-packages-10",
+    "call": {
+      "provider": "nuget",
+      "capability": "packages.search",
+      "options": {
+        "query": "CsvHelper",
+        "limit": 3
+      }
+    },
+    "record_id": "CsvHelper",
+    "host": "azuresearch-usnc.nuget.org",
+    "fetched_at": "2026-12-13T17:35:55.042180Z"
+  },
+  {
+    "id": "unseen-media-01",
+    "call": {
+      "provider": "tvmaze",
+      "capability": "shows.search",
+      "options": {
+        "query": "Parks and Recreation",
+        "limit": 3
+      }
+    },
+    "record_id": "tvmaze:show/174",
+    "host": "api.tvmaze.com",
+    "fetched_at": "2026-12-13T17:36:39.173406Z"
+  },
+  {
+    "id": "unseen-media-02",
+    "call": {
+      "provider": "tvmaze",
+      "capability": "shows.search",
+      "options": {
+        "query": "Gilmore Girls",
+        "limit": 3
+      }
+    },
+    "record_id": "tvmaze:show/525",
+    "host": "api.tvmaze.com",
+    "fetched_at": "2026-12-13T17:36:41.252819Z"
+  },
+  {
+    "id": "unseen-media-03",
+    "call": {
+      "provider": "tvmaze",
+      "capability": "shows.search",
+      "options": {
+        "query": "Fargo",
+        "limit": 3
+      }
+    },
+    "record_id": "tvmaze:show/32",
+    "host": "api.tvmaze.com",
+    "fetched_at": "2026-12-13T17:36:37.088967Z"
+  },
+  {
+    "id": "unseen-media-04",
+    "call": {
+      "provider": "musicbrainz",
+      "capability": "artists.search",
+      "options": {
+        "query": "Boards of Canada",
+        "limit": 3
+      }
+    },
+    "record_id": "musicbrainz:artist/69158f97-4c07-4c4e-baf8-4e4ab1ed666e",
+    "host": "musicbrainz.org",
+    "fetched_at": "2026-12-13T17:36:51.643060Z"
+  },
+  {
+    "id": "unseen-media-05",
+    "call": {
+      "provider": "musicbrainz",
+      "capability": "artists.search",
+      "options": {
+        "query": "Stereolab",
+        "limit": 5
+      }
+    },
+    "record_id": "musicbrainz:artist/f1df0431-9250-4ec8-95d8-f19ce7cf7fb6",
+    "host": "musicbrainz.org",
+    "fetched_at": "2026-12-13T17:37:36.627535Z"
+  },
+  {
+    "id": "unseen-media-06",
+    "call": {
+      "provider": "mlb-stats",
+      "capability": "teams.search",
+      "options": {
+        "query": "Twins"
+      }
+    },
+    "record_id": "mlb-stats:team/142",
+    "host": "statsapi.mlb.com",
+    "fetched_at": "2026-12-13T17:38:19.692283Z"
+  },
+  {
+    "id": "unseen-media-07",
+    "call": {
+      "provider": "mlb-stats",
+      "capability": "teams.search",
+      "options": {
+        "query": "Rays",
+        "season": 2024
+      }
+    },
+    "record_id": "mlb-stats:team/139",
+    "host": "statsapi.mlb.com",
+    "fetched_at": "2026-12-13T17:36:59.596797Z"
+  },
+  {
+    "id": "unseen-media-08",
+    "call": {
+      "provider": "nhl",
+      "capability": "teams.search",
+      "options": {
+        "query": "Oilers"
+      }
+    },
+    "record_id": "nhl:team/22",
+    "host": "api.nhle.com",
+    "fetched_at": "2026-12-13T17:37:03.166973Z"
+  },
+  {
+    "id": "unseen-media-09",
+    "call": {
+      "provider": "openliga",
+      "capability": "matches.matchday",
+      "options": {
+        "league": "bl1",
+        "season": 2018,
+        "matchday": 5
+      }
+    },
+    "record_id": "openliga:match/51160",
+    "host": "api.openligadb.de",
+    "fetched_at": "2026-12-13T17:37:26.260227Z"
+  },
+  {
+    "id": "unseen-media-10",
+    "call": {
+      "provider": "openliga",
+      "capability": "matches.matchday",
+      "options": {
+        "league": "bl2",
+        "season": 2019,
+        "matchday": 12
+      }
+    },
+    "record_id": "openliga:match/55685",
+    "host": "api.openligadb.de",
+    "fetched_at": "2026-12-13T17:37:34.493551Z"
+  }
+]

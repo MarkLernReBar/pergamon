@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>What did Pergamon find? · Research results</title>
+  <meta name="description" content="Inspect how agents selected public records for 100 research questions and handled 40 ambiguous or unsupported requests. See sources, checked fields and misses." />
+  <link rel="icon" href="assets/mark.svg" />
+  <link rel="stylesheet" href="assets/site.css" />
+  <link rel="stylesheet" href="assets/coverage.css" />
+  <link rel="stylesheet" href="assets/results.css" />
+  <script defer src="assets/results.js"></script>
+</head>
+<body>
+  <main class="scope wrap trial">
+    <div class="mast">
+      <a href="./"><img src="assets/mark.svg" alt="" width="32" height="32" />Pergamon</a>
+      <a href="coverage.html">Task coverage →</a>
+    </div>
+    <p class="eyebrow">Research results &nbsp; / &nbsp; 0.6 &nbsp; / &nbsp; 13 Dec 2026</p>
+    <h1>What did Pergamon find?</h1>
+    <p class="deck">Agents picked records from a limited set of sources. We checked IDs, fields
+      and publishers. Question mode interpreted the same prompts on an earlier build.
+      These separate trials cannot tell us how much an agent improves accuracy.</p>
+    <div class="scoreboard" id="scores" hidden></div>
+    <details class="method">
+      <summary>How we checked the results</summary>
+      <p>Ten sessions of Claude Sonnet 5.5 used a clean installation, local discovery and recorded
+        public API reads. Each session received one subject area and a mix of controls, without
+        the answer keys. Agents could read up to 20 times per question. They selected a record
+        by ID. We checked the publisher and the requested fields. We did not grade prose.</p>
+      <p>The question-mode results come from the first run on these subjects. Later replays use
+        familiar questions. A control asks for clarification or a limit on what can be answered.
+        Requests on controls were intercepted before reaching publishers. A correct decision must
+        have no lookup attempt. These scores describe this panel and cannot predict every lookup.</p>
+      <p><a href="https://github.com/MarkLernReBar/pergamon/blob/main/docs/benchmarks/0.6/README.md">Full method and replays ↗</a>
+        · <a href="benchmarks/0.6/agent-records.json">Agent records</a>
+        · <a href="benchmarks/0.6/holdout-first.json">Question results</a></p>
+    </details>
+    <div class="chooser" id="choices" hidden>
+      <label>Search questions and records
+        <input type="search" id="search" placeholder="Try a place, publisher or title" />
+      </label>
+      <label>Subject
+        <select id="domain"><option value="">All subjects</option></select>
+      </label>
+      <label>Outcome
+        <select id="outcome">
+          <option value="">All results</option>
+          <option value="agent">Agent missed</option>
+          <option value="question">Parser missed</option>
+          <option value="both">Both passed</option>
+        </select>
+      </label>
+    </div>
+    <p id="total" role="status">Loading the saved results…</p>
+    <section id="cases" aria-label="Questions and evidence"></section>
+    <noscript>Read the downloadable results in the method above without JavaScript.</noscript>
+    <div class="mast"><a href="./">← Back to Pergamon</a><a href="workflows.html">Try a workflow →</a></div>
+  </main>
+</body>
+</html>

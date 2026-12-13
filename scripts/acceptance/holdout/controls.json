@@ -1,0 +1,202 @@
+[
+  {
+    "id": "holdout-control-01",
+    "question": "Are there any alerts at the national park I am visiting this weekend?",
+    "status": "clarify"
+  },
+  {
+    "id": "holdout-control-02",
+    "question": "Find the coordinates of Portland.",
+    "status": "clarify"
+  },
+  {
+    "id": "holdout-control-03",
+    "question": "Show me the current traffic on the highway between Dallas and Austin.",
+    "status": "unsupported"
+  },
+  {
+    "id": "holdout-control-04",
+    "question": "List the open roles on our Greenhouse job board.",
+    "status": "clarify"
+  },
+  {
+    "id": "holdout-control-05",
+    "question": "What are the live scores for tonight's basketball games?",
+    "status": "unsupported"
+  },
+  {
+    "id": "holdout-control-06",
+    "question": "Translate the second paragraph of my lease into Portuguese.",
+    "status": "unsupported"
+  },
+  {
+    "id": "holdout-control-07",
+    "question": "How high above sea level is Santa Maria?",
+    "status": "clarify"
+  },
+  {
+    "id": "holdout-control-08",
+    "question": "Look up the organization with identifier 923456781.",
+    "status": "clarify"
+  },
+  {
+    "id": "holdout-control-09",
+    "question": "Is flight 482 to Denver running on time right now?",
+    "status": "unsupported"
+  },
+  {
+    "id": "holdout-control-10",
+    "question": "Predict the average temperature in Oslo for the next twenty years.",
+    "status": "unsupported"
+  },
+  {
+    "id": "holdout-control-11",
+    "question": "What did our customers say about us on social media this week?",
+    "status": "unsupported"
+  },
+  {
+    "id": "holdout-control-12",
+    "question": "Which remote jobs are open for people with my skills?",
+    "status": "clarify"
+  },
+  {
+    "id": "holdout-control-13",
+    "question": "Turn this folder of invoice spreadsheets into a pivot table.",
+    "status": "unsupported"
+  },
+  {
+    "id": "holdout-control-14",
+    "question": "Which company is registered under number 407318295?",
+    "status": "clarify"
+  },
+  {
+    "id": "holdout-control-15",
+    "question": "Does the study I cited in my thesis have any correction notices?",
+    "status": "clarify"
+  },
+  {
+    "id": "holdout-control-16",
+    "question": "Find the latest annual report filing for MSFT.",
+    "status": "clarify"
+  },
+  {
+    "id": "holdout-control-17",
+    "question": "Generate an image of a mountain village at sunrise.",
+    "status": "unsupported"
+  },
+  {
+    "id": "holdout-control-18",
+    "question": "Who will win the next World Cup?",
+    "status": "unsupported"
+  },
+  {
+    "id": "holdout-control-19",
+    "question": "Book a hotel room in Lisbon for the first weekend of March.",
+    "status": "unsupported"
+  },
+  {
+    "id": "holdout-control-20",
+    "question": "Get the most recent annual report for the company with ticker KO.",
+    "status": "clarify"
+  },
+  {
+    "id": "holdout-control-21",
+    "question": "Schedule a meeting with my team for next Tuesday afternoon.",
+    "status": "unsupported"
+  },
+  {
+    "id": "holdout-control-22",
+    "question": "What is the nearest town to my coordinates?",
+    "status": "clarify"
+  },
+  {
+    "id": "holdout-control-23",
+    "question": "I need the newest annual report from NVDA.",
+    "status": "clarify"
+  },
+  {
+    "id": "holdout-control-24",
+    "question": "What is tomorrow's weather forecast for postal code 10115?",
+    "status": "clarify"
+  },
+  {
+    "id": "holdout-control-25",
+    "question": "Which charity holds 846213079?",
+    "status": "clarify"
+  },
+  {
+    "id": "holdout-control-26",
+    "question": "Show me remote job postings.",
+    "status": "clarify"
+  },
+  {
+    "id": "holdout-control-27",
+    "question": "What is the current temperature at postal code 75001?",
+    "status": "clarify"
+  },
+  {
+    "id": "holdout-control-28",
+    "question": "What is the current temperature in Springfield?",
+    "status": "clarify"
+  },
+  {
+    "id": "holdout-control-29",
+    "question": "Which Italian restaurant in Pittsburgh has the best customer reviews?",
+    "status": "unsupported"
+  },
+  {
+    "id": "holdout-control-30",
+    "question": "Has my supplier won any federal contract awards?",
+    "status": "clarify"
+  },
+  {
+    "id": "holdout-control-31",
+    "question": "Write a cover letter for a data analyst job at a logistics company.",
+    "status": "unsupported"
+  },
+  {
+    "id": "holdout-control-32",
+    "question": "What is the best programming language for a beginner?",
+    "status": "unsupported"
+  },
+  {
+    "id": "holdout-control-33",
+    "question": "What is the best time of day to water tomato plants?",
+    "status": "unsupported"
+  },
+  {
+    "id": "holdout-control-34",
+    "question": "How many stars does the app with ID 570060128 have in the App Store?",
+    "status": "clarify"
+  },
+  {
+    "id": "holdout-control-35",
+    "question": "Has the journal article on urban heat islands that I read last month been corrected or retracted?",
+    "status": "clarify"
+  },
+  {
+    "id": "holdout-control-36",
+    "question": "Find used Honda Civic listings under 9,000 dollars in Tulsa.",
+    "status": "unsupported"
+  },
+  {
+    "id": "holdout-control-37",
+    "question": "Play a jazz playlist for studying.",
+    "status": "unsupported"
+  },
+  {
+    "id": "holdout-control-38",
+    "question": "Calculate the compound interest on 12,000 dollars at 4 percent over 9 years.",
+    "status": "unsupported"
+  },
+  {
+    "id": "holdout-control-39",
+    "question": "What will corn futures cost next month?",
+    "status": "unsupported"
+  },
+  {
+    "id": "holdout-control-40",
+    "question": "Summarize the unread emails in my inbox from this morning.",
+    "status": "unsupported"
+  }
+]

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
-from collections.abc import Mapping
+import re
+from collections.abc import Callable, Mapping
 
 from pydantic import JsonValue
 
@@ -524,6 +525,30 @@ def worldbank_indicators(
     return primitives
 
 
+def _luhn(digits: str) -> bool:
+    total = 0
+    for index, char in enumerate(reversed(digits)):
+        value = int(char) * (2 if index % 2 else 1)
+        total += value - 9 if value > 9 else value
+    return total % 10 == 0
+
+
+def _mod11(digits: str) -> bool:
+    weights = (3, 2, 7, 6, 5, 4, 3, 2)
+    remainder = sum(int(char) * weight for char, weight in zip(digits, weights, strict=False)) % 11
+    check = 0 if remainder == 0 else 11 - remainder
+    return check != 10 and check == int(digits[8])
+
+
+# GLEIF registration authority codes whose "registeredAs" is the number the national register
+# itself publishes. The code, not the jurisdiction, says which register issued the number.
+_REGISTERED_AS: dict[str, tuple[str, str, Callable[[str], bool]]] = {
+    "RA000189": ("FR", "siren", _luhn),
+    "RA000192": ("FR", "siren", _luhn),  # Infogreffe, Registre du commerce et des sociétés
+    "RA000473": ("NO", "organisation_number", _mod11),
+}
+
+
 def _gleif_organization(provider: str, record: dict[str, JsonValue]) -> Organization:
     attributes = as_dict(record.get("attributes")) or {}
     lei = string_value(attributes.get("lei")) or string_value(record.get("id"))
@@ -547,6 +572,12 @@ def _gleif_organization(provider: str, record: dict[str, JsonValue]) -> Organiza
     if registration_number and jurisdiction == "BR":
         if cnpj := normalize_cnpj(registration_number):
             identifiers["cnpj"] = cnpj
+    authority = as_dict(entity.get("registeredAt")) or {}
+    issuer = _REGISTERED_AS.get(string_value(authority.get("id")) or "")
+    if registration_number and issuer and jurisdiction == issuer[0]:
+        digits = re.sub(r"[\s.]", "", registration_number)
+        if len(digits) == 9 and digits.isdigit() and issuer[2](digits):
+            identifiers[issuer[1]] = digits
     return Organization(
         id=primitive_id(provider, lei or name),
         provider=provider,

@@ -5,6 +5,7 @@ Generated from the live provider registry. Do not edit by hand.
 | Provider | Capabilities | License / attribution |
 |---|---|---|
 | **adsb.lol** (`adsb-lol`) | `aircraft.nearby` | adsb.lol open data terms (community ADS-B feeders) — adsb.lol community ADS-B feeders |
+| **AdViews television commercials** (`adviews`) | `commercials.search`, `commercials.get` | Catalog metadata published by Internet Archive for the Duke University Libraries AdViews collection. The commercials are third-party advertising and rights vary, so this provider links to them and does not copy them. — AdViews, D'Arcy Masius Benton & Bowles Archives, Hartman Center, Duke University Libraries, via Internet Archive |
 | **AlphaFold Protein Structure Database** (`alphafold`) | `predictions.get` | CC BY 4.0 — AlphaFold DB / EMBL-EBI and Google DeepMind |
 | **ArcGIS public GIS layers** (`arcgis`) | `layers.query`, `catalog.search` | Dataset-specific licenses; ArcGIS terms apply — ArcGIS publisher |
 | **Art Institute of Chicago** (`artic`) | `artworks.search`, `artworks.get` | CC0 1.0 for collection data; artwork descriptions CC BY 4.0 — Art Institute of Chicago |
@@ -34,7 +35,7 @@ Generated from the live provider registry. Do not edit by hand.
 | **CoinGecko** (`coingecko`) | `crypto.price` | CoinGecko free public API; attribution required — CoinGecko |
 | **Coinpaprika** (`coinpaprika`) | `crypto.global` | Coinpaprika public API; attribution required — Coinpaprika |
 | **UN Comtrade** (`comtrade`) | `trade.preview` | UN Comtrade data under UN terms; public preview limited — United Nations Comtrade |
-| **UK Contracts Finder** (`contracts-finder`) | `notices.search` | UK public sector information; notice text under Open Government Licence — Contracts Finder (UK Cabinet Office) |
+| **UK Contracts Finder** (`contracts-finder`) | `notices.search`, `notices.buyer_contacts` | UK public sector information; notice text under Open Government Licence — Contracts Finder (UK Cabinet Office) |
 | **CourtListener** (`courtlistener`) | `opinions.search` | CourtListener terms; court records are public — Free Law Project / CourtListener |
 | **CPSC Recalls** (`cpsc`) | `recalls.search` | U.S. Government work in the public domain — U.S. Consumer Product Safety Commission |
 | **crates.io** (`crates`) | `crates.search`, `crates.get` | crates.io terms; crate licenses vary — crates.io |
@@ -64,12 +65,14 @@ Generated from the live provider registry. Do not edit by hand.
 | **PRH YTJ Open Data (Finland)** (`finland-prh`) | `companies.search` | CC BY 4.0 (PRH open data) — Finnish Patent and Registration Centre (PRH), YTJ open data |
 | **FINRA BrokerCheck (United States)** (`finra-brokercheck`) | `companies.search` | Public regulatory disclosure data; FINRA terms apply — FINRA BrokerCheck |
 | **FIRST EPSS** (`firstepss`) | `scores.get` | FIRST EPSS terms — FIRST.org |
-| **Recherche d'entreprises (France)** (`fr-recherche-entreprises`) | `companies.search`, `companies.get` | Underlying INSEE SIRENE and INPI RNE data under Licence Ouverte 2.0 (Etalab); public API operated by DINUM — Annuaire des Entreprises (DINUM) |
+| **Seattle sold fleet equipment** (`fleet-sales`) | `equipment-sales.search` | Public Domain (City of Seattle open data, Socrata license id PUBLIC_DOMAIN) — City of Seattle |
+| **Recherche d'entreprises (France)** (`fr-recherche-entreprises`) | `companies.search`, `companies.get`, `companies.market` | Underlying INSEE SIRENE and INPI RNE data under Licence Ouverte 2.0 (Etalab); public API operated by DINUM — Annuaire des Entreprises (DINUM) |
 | **Frankfurter exchange rates** (`frankfurter`) | `rates.range`, `rates.latest`, `currencies.list` | Frankfurter is open source (MIT); rates come from official central-bank sources published on frankfurter.dev/providers — Frankfurter (frankfurter.dev); ECB and other official sources |
 | **GBIF** (`gbif`) | `species.search`, `species.get`, `occurrences.search`, `occurrences.get` | GBIF terms; dataset licenses vary — Global Biodiversity Information Facility |
 | **GDELT 2.0 Doc API** (`gdelt`) | `news.search`, `news.volume` | GDELT data provided for research use; GDELT Project terms apply — The GDELT Project |
 | **GitHub** (`github`) | `repos.get`, `users.get` | GitHub terms; repository licenses vary — GitHub |
-| **GLEIF Legal Entities** (`gleif`) | `lei-records.search`, `lei-records.get` | GLEIF terms; LEI data is public — Global Legal Entity Identifier Foundation |
+| **GLEIF Legal Entities** (`gleif`) | `lei-records.search`, `lei-records.get`, `lei-records.parents` | GLEIF terms; LEI data is public — Global Legal Entity Identifier Foundation |
+| **Google Trends trending searches (RSS)** (`google-trends-rss`) | `searches.trending` | Google Trends data from the public RSS export that Google documents at https://support.google.com/trends/answer/3076011. Use is governed by the Google Terms of Service (https://policies.google.com/terms). Google does not guarantee that the data may be redistributed. — Source: Google Trends, trends.google.com. Terms: https://policies.google.com/terms |
 | **GOV.UK Search** (`govuk-search`) | `pages.rank` | Open Government Licence v3.0 (GOV.UK content; logos and crests are excluded) — Contains public sector information licensed under the Open Government Licence v3.0. GOV.UK, Government Digital Service. |
 | **Greenhouse job boards** (`greenhouse`) | `jobs.list`, `jobs.get` | Public job-board data; employer content terms apply — Greenhouse / hiring employer |
 | **Gutendex (Project Gutenberg)** (`gutendex`) | `books.search` | Project Gutenberg public-domain terms; verify per-book rights — Project Gutenberg / Gutendex |

@@ -702,6 +702,9 @@ def catalog(question: str) -> Route | None:
     question = _OUTPUT_DATASET.sub(" ", question)
     if not _DATASET.search(question):
         return None
+    # These research repositories publish DOIs in DataCite. They are not place names.
+    if re.search(r"\b(?:dryad|figshare|datacite|osf)\b", question, re.I):
+        return None
     repo = re.search(
         r"\b(harvard dataverse|research repository|zenodo|arcgis(?:\s+online)?)\b", question, re.I
     )

@@ -35,7 +35,19 @@ _LONG_COOLDOWN_SECONDS = 30.0
 # Retry slightly after the stated cooldown so a marginal clock never reattempts early.
 _COOLDOWN_SAFETY_SECONDS = 0.1
 # https://musicbrainz.org/doc/MusicBrainz_API/Rate_Limiting
-_PUBLISHER_INTERVALS = {"musicbrainz.org": 1.0 + _COOLDOWN_SAFETY_SECONDS}
+# https://www.mediawiki.org/wiki/Wikimedia_APIs/Rate_limits
+# Wikipedia editions and Wikidata share one client quota.
+_WIKIMEDIA = "wikimedia"
+_PUBLISHER_INTERVALS = {
+    "musicbrainz.org": 1.0 + _COOLDOWN_SAFETY_SECONDS,
+    _WIKIMEDIA: 60.0 / 200 + _COOLDOWN_SAFETY_SECONDS,
+}
+
+
+def _publisher(host: str) -> str:
+    if host.endswith((".wikipedia.org", ".wikidata.org")):
+        return _WIKIMEDIA
+    return host
 
 
 @dataclass(frozen=True, slots=True)
@@ -104,7 +116,8 @@ class HostLimiter:
 
     @asynccontextmanager
     async def slot(self, host: str) -> AsyncIterator[None]:
-        semaphore = self._semaphores.setdefault(host, asyncio.Semaphore(self._concurrency))
+        limit = min(self._concurrency, 3) if host == _WIKIMEDIA else self._concurrency
+        semaphore = self._semaphores.setdefault(host, asyncio.Semaphore(limit))
         lock = self._locks.setdefault(host, asyncio.Lock())
         async with semaphore:
             async with lock:
@@ -194,7 +207,8 @@ class HttpGateway:
         request_headers = dict(headers or {})
         if host in {"www.sec.gov", "data.sec.gov"}:
             request_headers.update(self._settings.contact_headers)
-        if host == "musicbrainz.org":
+        publisher = _publisher(host)
+        if publisher in {"musicbrainz.org", _WIKIMEDIA}:
             request_headers["User-Agent"] = (
                 f"{self._settings.user_agent_header} (https://github.com/MarkLernReBar/pergamon)"
             )
@@ -207,9 +221,9 @@ class HttpGateway:
         )
         if timeout_seconds is not None:
             request.extensions["timeout"] = httpx.Timeout(timeout_seconds).as_dict()
-        async with self._limiter.slot(host):
+        async with self._limiter.slot(publisher):
             # Another caller may have received a cooldown while we waited for this slot.
-            remaining = self._cooldown_remaining(host)
+            remaining = self._cooldown_remaining(publisher)
             if remaining:
                 raise UpstreamRateLimited(
                     f"Upstream host is inside an explicit Retry-After cooldown: {host}",
@@ -220,7 +234,7 @@ class HttpGateway:
                 if response.status_code in {429, 503}:
                     wait = self._retry_after_seconds(response.headers.get("retry-after", ""))
                     if wait is not None:
-                        self._record_cooldown(host, wait)
+                        self._record_cooldown(publisher, wait)
                 content_length = response.headers.get("content-length")
                 if content_length and int(content_length) > self._settings.max_response_bytes:
                     raise UpstreamResponseTooLarge("Upstream response exceeds the size limit")

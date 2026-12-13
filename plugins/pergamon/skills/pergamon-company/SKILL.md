@@ -5,6 +5,12 @@ description: Resolve a company to its legal entity, distinguish subsidiaries and
 
 # Verify the legal entity
 
+For annual reports confirm the filing authority, identifier and form first. A ticker
+can have different meanings on different exchanges. For US issuers check whether the
+question requires current SEC data or whether a dated local import covers the period.
+Use the `company` workflow with a CIK and an explicit source for filings, or with
+an LEI for reported direct and ultimate accounting parents. Keep reporting exceptions.
+
 For an LEI use `plan` on the identifier. For a name, search GLEIF with
 `field=entity.legalName`. Preserve candidates until you compare country, jurisdiction
 and registered address. A parent's name can be a substring of its subsidiary's name.

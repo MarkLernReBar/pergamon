@@ -20,9 +20,9 @@ from __future__ import annotations
 import re
 from typing import Literal
 
-from pergamon.intents import Route, call
+from pergamon.intents import Route, call, locations
 
-IdentifierKind = Literal["product_barcode", "repository", "metar_station"]
+IdentifierKind = Literal["product_barcode", "repository", "metar_station", "app_rating"]
 
 _BARCODE_NOUN = re.compile(
     r"\b(?:bar\s?codes?|upc(?:-?[ae])?|ean(?:-?(?:8|13|14))?|gtin(?:-?\d{1,2})?|"
@@ -165,10 +165,36 @@ def interpret(question: str) -> CodeQuery | None:
             unsupported="Use a record identifier such as owner/repository, a barcode "
             "or an ICAO station code. Arbitrary URLs are not read."
         )
-    for handler in (_barcode, _repository, _metar):
+    for handler in (_store_rating, _barcode, _repository, _metar):
         if parsed := handler(text):
             return parsed
     return None
+
+
+def _store_rating(text: str) -> CodeQuery | None:
+    if not re.search(r"\bapp store\b", text, re.I) or not re.search(
+        r"\b(?:stars?|ratings?|rated)\b", text, re.I
+    ):
+        return None
+    ids = set(re.findall(r"\b(?:app\s+)?id\s*[:#]?\s*([1-9]\d{0,14})\b", text, re.I))
+    if len(ids) != 1:
+        return CodeQuery(clarify="Which numeric app ID and App Store country should I check?")
+    stores = set(locations._countries(text))
+    stores.update(
+        country for country in re.findall(r"\b([A-Z]{2}) (?:Apple )?App Store\b", text)
+        if country in locations._COUNTRY_ALIAS.values()
+    )
+    if len(stores) != 1:
+        return CodeQuery(clarify="Which App Store country? Counts and ratings vary by storefront.")
+    country = stores.pop()
+    identifier = ids.pop()
+    return CodeQuery(
+        identifier=identifier,
+        identifier_kind="app_rating",
+        calls=[call("itunes", "apps.get", app_id=int(identifier), country=country)],
+        scope=f"App Store ratings in {country} for the specified app ID",
+        unique=True,
+    )
 
 
 def _barcode(text: str) -> CodeQuery | None:

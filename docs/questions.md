@@ -4,7 +4,12 @@ A question can have a useful answer even when a source fails or two publishers
 disagree. Pergamon returns the rows it could support, shows which fields remain
 unknown and lets you repeat the same investigation later.
 
-[Try the local workspace](#try-the-workspace) · [Chicago example](#repeat-the-chicago-investigation) · [MCP](mcp.md#ask-a-question-and-keep-the-evidence) · [HTTP](#http) · [Python](#python) · [TypeScript](#typescript) · [Measured results](benchmarks/0.4/README.md)
+[Try the local workspace](#try-the-workspace) · [Chicago example](#repeat-the-chicago-investigation) · [MCP](mcp.md#ask-a-question-and-keep-the-evidence) · [HTTP](#http) · [Python](#python) · [TypeScript](#typescript) · [Measured results](benchmarks/0.6/README.md)
+
+For a job with known inputs, [use a named workflow](workflows.md). For everything else,
+inspect the proposed subject and calls. The question interpreter can misread names or
+choose the wrong register. An agent can also [look up a capability and read the record
+directly](agent-workflows.md#follow-evidence). These paths have [separate evaluations](benchmarks/0.6/README.md).
 
 ## Try the workspace
 

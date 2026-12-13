@@ -32,7 +32,7 @@ from pergamon.guides import get_skill, list_skills
 from pergamon.http import HttpGateway
 from pergamon.planning import PlanRequest, TaskPlan, prepare
 from pergamon.providers.factory import build_adapters
-from pergamon.questions import AskRequest, Report
+from pergamon.questions import AskRequest, CitedTable, Report
 from pergamon.registry import ProviderRegistry
 from pergamon.research import (
     Evidence,
@@ -43,6 +43,8 @@ from pergamon.research import (
     Topic,
 )
 from pergamon.tables import csv_lines, query_digest
+from pergamon.workflow_models import WorkflowReport, parse_workflow_request
+from pergamon.workflows import list_workflows, run_workflow
 
 _EXPORT_EXITS: dict[ExportStatus, int] = {"complete": 0, "partial": 3, "empty": 4}
 _REJECT_EXITS: dict[str, int] = {"no_rows": 4}
@@ -103,6 +105,21 @@ def _parser() -> argparse.ArgumentParser:
     for interface in (question, refresh):
         interface.add_argument("--preview", action="store_true", help="Plan offline")
         interface.add_argument("--format", choices=["json", "csv"], default="json")
+    workflows = subparsers.add_parser("workflows", help="List workflow inputs and examples")
+    workflows.add_argument("name", nargs="?", help="Show one workflow and its input schema")
+    workflow = subparsers.add_parser(
+        "workflow", help="Run a named research workflow or refresh saved evidence",
+        epilog="""pergamon workflow company --inputs '{"lei":"6354003LMZZAKOPXLX69"}'""",
+    )
+    workflow.add_argument("name", nargs="?")
+    workflow.add_argument("--inputs", help="Workflow inputs as a JSON object or - for stdin")
+    workflow.add_argument("--limit", type=int, help="Records per starting source (1-20)")
+    workflow.add_argument("--preview", action="store_true", help="Validate the plan offline")
+    workflow.add_argument("--fresh", action="store_true", help="Bypass cached evidence")
+    workflow.add_argument("--format", choices=["json", "csv"], default="json")
+    saved = workflow.add_mutually_exclusive_group()
+    saved.add_argument("--refresh", metavar="FILE", help="Repeat a workflow report or - for stdin")
+    saved.add_argument("--export", metavar="FILE", help="Export saved rows as CSV offline")
     exporter = subparsers.add_parser(
         "export",
         help="Export saved rows, a brief, the next request or changes offline",
@@ -253,6 +270,46 @@ def _export(args: argparse.Namespace) -> int:
     return _EXPORT_EXITS[changes.status]
 
 
+def _print_table(report: CitedTable, *, csv: bool) -> int:
+    if csv and report.rows:
+        sys.stdout.writelines(csv_lines(report))
+    else:
+        print(report.model_dump_json(indent=2, exclude_none=True),
+              file=sys.stderr if csv else sys.stdout)
+    return {
+        "complete": 0, "preview": 0, "partial": 3, "failed": 1, "empty": 4,
+        "clarify": 2, "unsupported": 2,
+    }[report.status]
+
+
+def _saved_workflow(args: argparse.Namespace) -> WorkflowReport:
+    if args.name or args.inputs is not None or args.limit is not None or args.fresh:
+        raise ValueError("A saved workflow supplies its own name, inputs and limit.")
+    source = args.refresh or args.export
+    try:
+        raw = sys.stdin.read() if source == "-" else Path(source).read_text(encoding="utf-8")
+    except (OSError, UnicodeError) as error:
+        raise ValueError(f"Cannot read workflow: {error}") from error
+    return WorkflowReport.model_validate_json(raw)
+
+
+async def _workflow(args: argparse.Namespace, service: Research) -> int:
+    if args.refresh is not None:
+        saved = await asyncio.to_thread(_saved_workflow, args)
+        request = saved.refresh().model_copy(update={"preview": args.preview})
+    else:
+        if not args.name or not args.inputs:
+            raise ValueError("Specify a workflow and --inputs. See pergamon workflows.")
+        raw = sys.stdin.read() if args.inputs == "-" else args.inputs
+        request = parse_workflow_request({
+            "workflow": args.name, "inputs": json.loads(raw),
+            "limit": 5 if args.limit is None else args.limit,
+            "preview": args.preview, "fresh": args.fresh,
+        })
+    report = await run_workflow(service, request, "cli")
+    return _print_table(report, csv=args.format == "csv")
+
+
 async def _call(args: argparse.Namespace) -> int:
     settings = Settings()
     http = HttpGateway(settings)
@@ -260,6 +317,8 @@ async def _call(args: argparse.Namespace) -> int:
     try:
         registry = ProviderRegistry(build_adapters(settings, http))
         gateway = Gateway(settings=settings, registry=registry, http=http, cache=cache)
+        if args.command == "workflow":
+            return await _workflow(args, Research(registry, gateway, settings.timeout_for))
         if args.command in ("ask", "refresh"):
             if args.command == "refresh":
                 try:
@@ -276,15 +335,7 @@ async def _call(args: argparse.Namespace) -> int:
                     preview=args.preview, fresh=args.fresh,
                 )
             report = await ask(Research(registry, gateway, settings.timeout_for), question, "cli")
-            if args.format == "csv" and report.rows:
-                sys.stdout.writelines(csv_lines(report))
-            else:
-                print(report.model_dump_json(indent=2, exclude_none=True),
-                      file=sys.stderr if args.format == "csv" else sys.stdout)
-            return {
-                "complete":0,"preview":0,"partial":3,"failed":1,"empty":4,
-                "clarify":2,"unsupported":2,
-            }[report.status]
+            return _print_table(report, csv=args.format == "csv")
         if args.command == "plan":
             from pergamon.intent import plan_question
             planner = plan_question if args.ask or settings.enable_ask else prepare
@@ -395,6 +446,18 @@ async def _call(args: argparse.Namespace) -> int:
 
 def main(argv: Sequence[str] | None = None) -> int:
     args = _parser().parse_args(argv)
+    if args.command == "workflows":
+        listing = list_workflows()
+        if args.name:
+            info = next((item for item in listing if item.id == args.name), None)
+            if info is None:
+                print("Unknown workflow. See pergamon workflows.", file=sys.stderr)
+                return 2
+            print(info.model_dump_json(indent=2, exclude_none=True))
+        else:
+            print(json.dumps([i.model_dump(mode="json", exclude_none=True) for i in listing],
+                             indent=2))
+        return 0
     if args.command == "coverage":
         rows = task_coverage(args.query)
         print(json.dumps([row.model_dump(mode="json") for row in rows], indent=2))
@@ -465,8 +528,17 @@ def main(argv: Sequence[str] | None = None) -> int:
             broken = ExportError(code="invalid_report", message=exc.message)
             print(broken.model_dump_json(), file=sys.stderr)
             return 2
-    if args.command in ("call", "research", "search", "records", "plan", "ask", "refresh"):
+    if args.command in (
+        "call", "research", "search", "records", "plan", "ask", "refresh", "workflow"
+    ):
         try:
+            if args.command == "workflow" and args.export is not None:
+                if args.preview:
+                    raise ValueError("Use --preview with a run or refresh.")
+                saved_report = _saved_workflow(args)
+                if not saved_report.rows:
+                    raise ValueError("This workflow has no rows to export.")
+                return _print_table(saved_report, csv=True)
             return asyncio.run(_call(args))
         except PergamonError as exc:
             error = ErrorDetail.from_exception(exc)

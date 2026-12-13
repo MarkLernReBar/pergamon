@@ -1,0 +1,629 @@
+"""Named, repeatable paths through the registered public-data operations."""
+
+from __future__ import annotations
+
+import re
+
+from pydantic import JsonValue, ValidationError
+
+from pergamon.errors import InvalidOptions
+from pergamon.questions import Coverage, Investigation, Link, Row
+from pergamon.research import (
+    RecordCall,
+    Research,
+    ResearchRequest,
+    SourceResult,
+    canonical_doi,
+    plan,
+)
+from pergamon.run import Pick, TableRun
+from pergamon.tables import finish_table
+from pergamon.workflow_models import (
+    Company,
+    Financials,
+    Hiring,
+    Licenses,
+    Market,
+    Monitor,
+    Paper,
+    Spending,
+    WorkflowInfo,
+    WorkflowReport,
+    WorkflowRequest,
+    parse_workflow_request,
+)
+
+
+def _entry(
+    name: str, title: str, scope: str, caveat: str, inputs: dict[str, JsonValue]
+) -> WorkflowInfo:
+    example = parse_workflow_request({"workflow": name, "inputs": inputs, "limit": 3})
+    return WorkflowInfo(
+        id=name,
+        title=title,
+        scope=scope,
+        limitations=[caveat],
+        input_schema=type(example.inputs).model_json_schema(),
+        example=example,
+    )
+
+
+_DIRECTORY = [
+    _entry(
+        "company",
+        "Check a company",
+        "Use an LEI or legal name for registered entities and accounting parents. "
+        "Use a CIK and source for a US issuer profile, industry and filings.",
+        "An accounting parent is not necessarily a beneficial owner. Name searches return "
+        "candidates. Use an LEI to select an entity.",
+        {"lei": "6354003LMZZAKOPXLX69"},
+    ),
+    _entry(
+        "market",
+        "Build a local market list",
+        "One page of active French legal entities by primary NAF activity and department.",
+        "Requires an open local establishment. Excludes sole traders. This is a register "
+        "sample, not an estimate of the size of the market.",
+        {"activity": "62.01Z", "department": "75"},
+    ),
+    _entry(
+        "hiring",
+        "Track a hiring board",
+        "Public jobs on one employer's board, optionally filtered by words in the title.",
+        "The board identifier selects the publisher. It does not verify the employer's legal "
+        "identity. Listings are not a measure of hires.",
+        {"provider": "greenhouse", "board": "stripe", "title": "engineer"},
+    ),
+    _entry(
+        "spending",
+        "Check federal contract awards",
+        "A page of US federal contract awards with individual award and recipient details.",
+        "USAspending applies the date and text filters. Confirm the recipient identifier "
+        "before attributing spending. Award amounts are not payments.",
+        {"keyword": "solar panels", "start_date": "2024-01-01", "end_date": "2024-12-31"},
+    ),
+    _entry(
+        "financials",
+        "Trace a financial measure",
+        "One issuer and one XBRL measure in a specific unit and filing form.",
+        "Comparative periods can repeat across filings. Keep each accession separate. "
+        "The snapshot source requires a local import. Direct SEC reads require a contact.",
+        {
+            "source": "edgar-snapshot",
+            "cik": "320193",
+            "concept": "AccountsPayableCurrent",
+            "unit": "USD",
+            "form": "10-K",
+        },
+    ),
+    _entry(
+        "paper",
+        "Check a publication",
+        "Compare exact DOI metadata across indexes, then check Crossref update notices "
+        "and deposited references.",
+        "Indexes differ in coverage. An empty notice search cannot establish that a paper "
+        "has never been corrected or retracted.",
+        {"doi": "10.1038/nature12373"},
+    ),
+    _entry(
+        "licenses",
+        "Find licensed businesses",
+        "Matching local business registrations or licenses from a selected city.",
+        "A registration or license does not establish that a business is currently operating. "
+        "Check each record's status, dates and jurisdiction.",
+        {"site": "chicago", "query": "Starbuck"},
+    ),
+    _entry(
+        "monitor",
+        "Compare a saved watchlist",
+        "Repeat up to 20 registered lookups and compare the returned records by source.",
+        "Each run is on demand. Missing records from a bounded window are unobserved. "
+        "Keep the last good baseline when a source fails.",
+        {
+            "calls": [
+                {
+                    "provider": "crossref",
+                    "capability": "works.get",
+                    "options": {"doi": "10.1038/nature12373"},
+                },
+                {
+                    "provider": "gleif",
+                    "capability": "lei-records.get",
+                    "options": {"lei": "6354003LMZZAKOPXLX69"},
+                },
+            ]
+        },
+    ),
+]
+
+
+def list_workflows() -> list[WorkflowInfo]:
+    return [info.model_copy(deep=True) for info in _DIRECTORY]
+
+
+def _call(provider: str, capability: str, **options: JsonValue) -> RecordCall:
+    return RecordCall(
+        provider=provider,
+        capability=capability,
+        options={key: value for key, value in options.items() if value is not None},
+    )
+
+
+def _parents(lei: str) -> RecordCall:
+    return _call("gleif", "lei-records.parents", lei=lei.upper())
+
+
+def _issuer(source: str, cik: str) -> RecordCall:
+    if source == "sec":
+        return _call(source, "companies.get", identifier=cik)
+    return _call(source, "issuers.search", cik=cik, limit=1)
+
+
+def _plan(request: WorkflowRequest) -> tuple[list[RecordCall], list[str]]:
+    limit = request.limit
+    if isinstance(request, Company):
+        if request.inputs.cik and request.inputs.source:
+            source, cik = request.inputs.source, request.inputs.cik
+            filings = (
+                _call(source, "filings.search", identifier=cik, limit=limit)
+                if source == "sec"
+                else _call(source, "filings.history", cik=cik, limit=limit)
+            )
+            return [_issuer(source, cik), filings], []
+        if request.inputs.lei:
+            return [_parents(request.inputs.lei)], []
+        return [
+            _call(
+                "gleif",
+                "lei-records.search",
+                query=request.inputs.legal_name,
+                field="entity.legalName",
+                limit=limit,
+            )
+        ], [
+            "Follow one exact legal name and jurisdiction only when the search is exhaustive "
+            "and the match has an LEI. Otherwise return candidates for selection."
+        ]
+    if isinstance(request, Market):
+        return [
+            _call(
+                "fr-recherche-entreprises",
+                "companies.market",
+                **request.inputs.model_dump(),
+                limit=limit,
+            )
+        ], []
+    if isinstance(request, Hiring):
+        board = request.inputs.board
+        provider = request.inputs.provider
+        if provider == "greenhouse":
+            call = _call(provider, "jobs.list", board_token=board, include_content=False)
+        elif provider == "ashby":
+            call = _call(provider, "board.get", board_name=board)
+        elif provider == "workable":
+            call = _call(provider, "jobs.list", account=board)
+        else:
+            call = _call(provider, "postings.list", site=board, limit=limit)
+        return [call.model_copy(update={"match_title": request.inputs.title})], []
+    if isinstance(request, Spending):
+        filters = request.inputs
+        return [
+            _call(
+                "usaspending",
+                "awards.search",
+                query=filters.keyword,
+                recipient_search_text=[filters.recipient] if filters.recipient else None,
+                start_date=filters.start_date.isoformat(),
+                end_date=filters.end_date.isoformat(),
+                page=filters.page,
+                limit=limit,
+            )
+        ], [f"Read up to {limit} award details by generated award ID. Preserve unmatched results."]
+    if isinstance(request, Financials):
+        f = request.inputs
+        return [
+            _issuer(f.source, f.cik),
+            _call(f.source, "financials.concept", **f.model_dump(exclude={"source"}), limit=limit),
+        ], []
+    if isinstance(request, Paper):
+        calls = plan(
+            ResearchRequest(
+                topic="papers",
+                query=request.inputs.doi,
+                providers=["crossref", "europepmc"],
+                limit=limit,
+            )
+        ).calls
+        return [
+            *calls,
+            _call("crossref", "works.updates", doi=request.inputs.doi, limit=limit),
+            _call("crossref", "works.references", doi=request.inputs.doi, limit=limit),
+        ], [
+            "If the indexes cannot corroborate this DOI, try OpenAlex by exact DOI. "
+            "If Crossref has no match, also try DataCite until two indexes agree."
+        ]
+    if isinstance(request, Licenses):
+        return [
+            _call(
+                "business-licenses", "businesses.search", **request.inputs.model_dump(), limit=limit
+            )
+        ], []
+    return request.inputs.calls, []
+
+
+_Work = TableRun[WorkflowReport]
+
+
+def _link(row: Row, other: Pick, relation: str, key: str, reason: str) -> None:
+    """Retain both records and their citations when a verified key joins them."""
+    prefix = relation + "."
+    fields = other.row().fields
+    row.fields.update({prefix + name: cell for name, cell in fields.items()})
+    row.links[relation] = Link(status="match", reason=reason, fields=[key, prefix + "identifiers"])
+
+
+def _complete_page(source: SourceResult) -> bool:
+    return bool(
+        source.status in ("ok", "empty")
+        and source.page
+        and source.page.total is not None
+        and source.page.total == source.page_records
+        and not source.page.next_cursor
+        and not source.next_call
+        and not source.incomplete
+    )
+
+
+def _parent_rows(run: _Work, records: list[Pick], lei: str) -> list[Row]:
+    parties = {
+        p.record.identifiers.get("lei"): p
+        for p in records
+        if p.record.facts.get("role") in ("child", "parent")
+    }
+    child = parties.get(lei)
+    if child is None or child.record.facts.get("role") != "child":
+        if records:
+            run.note("The publisher returned a different entity.", incomplete=True)
+        return []
+    rows = [child.row()]
+    roles = set()
+    for p in records:
+        facts = p.record.facts
+        role = facts.get("role")
+        if role not in ("direct", "ultimate") or facts.get("child_lei") != lei:
+            continue
+        roles.add(str(role))
+        row = p.row()
+        _link(row, child, "child", "child_lei", "The relationship names the requested LEI.")
+        parent_lei = facts.get("parent_lei")
+        parent = parties.get(parent_lei) if isinstance(parent_lei, str) else None
+        if facts.get("status") == "parent_reported":
+            if parent and parent.record.facts.get("record_found") is True:
+                _link(
+                    row,
+                    parent,
+                    "parent",
+                    "parent_lei",
+                    "The LEI in the relationship matches the parent register entry.",
+                )
+            else:
+                row.gaps["parent"] = "The reported parent LEI has no readable register entry."
+        elif facts.get("status") not in ("reporting_exception",):
+            row.gaps["parent"] = "No unambiguous parent or reporting exception was available."
+        rows.append(row)
+    if roles != {"direct", "ultimate"}:
+        run.note("One or more parent roles are missing.", incomplete=True)
+    return rows
+
+
+def _issuer_rows(run: _Work, cik: str, profile: list[Pick], filings: list[Pick]) -> list[Row]:
+    target = cik.zfill(10)
+    issuer = next((p for p in profile if p.record.identifiers.get("cik") == target), None)
+    rows = [issuer.row()] if issuer else []
+    if profile and not issuer:
+        run.note("The profile did not match the requested CIK.", incomplete=True)
+    for filing in filings:
+        ids = filing.record.identifiers
+        if ids.get("cik") != target or not ids.get("accession_number"):
+            run.note("Excluded a filing without a matching CIK and accession.", incomplete=True)
+            continue
+        row = filing.row()
+        if issuer:
+            _link(row, issuer, "issuer", "identifiers", "The filing and profile share a CIK.")
+        else:
+            row.gaps["issuer"] = "Issuer profile unavailable."
+        rows.append(row)
+    if issuer and len(rows) == 1:
+        rows[0].gaps["filings"] = "No filings confirmed in this source's reporting window."
+    return rows
+
+
+async def _company(run: _Work, request: Company, records: list[Pick]) -> list[Row]:
+    inputs = request.inputs
+    if inputs.lei:
+        return _parent_rows(run, records, inputs.lei.upper())
+    if not records:
+        return []
+    jurisdiction = inputs.jurisdiction
+    name = (inputs.legal_name or "").casefold()
+    exact = [
+        p
+        for p in records
+        if p.record.title.casefold() == name
+        and (not jurisdiction or p.record.facts.get("jurisdiction") == jurisdiction)
+    ]
+    if len(exact) == 1 and _complete_page(run.report.sources[0]):
+        lei = exact[0].record.identifiers.get("lei")
+        if lei:
+            [related] = await run.read_many([_parents(lei)], 5)
+            matched = _parent_rows(run, related, lei)
+            if matched:
+                _link(
+                    matched[0],
+                    exact[0],
+                    "search",
+                    "identifiers",
+                    "The selected search result and child record share an LEI.",
+                )
+                return matched
+    run.note("Select a candidate by LEI to verify its parent relationships.", incomplete=True)
+    candidates = []
+    for pick in records:
+        row = pick.row()
+        row.gaps["selection"] = "Candidate only. No parent relationship was attributed."
+        for cell in row.fields.values():
+            cell.confidence = "candidate"
+        candidates.append(row)
+    return candidates
+
+
+async def _spending(run: _Work, awards: list[Pick]) -> list[Row]:
+    if not awards:
+        return []
+    rows = []
+    targets: list[tuple[Row, str]] = []
+    for award in awards:
+        row = award.row()
+        generated = award.record.identifiers.get("generated_internal_id")
+        if generated:
+            row.key = "usaspending:" + generated
+            targets.append((row, generated))
+        else:
+            row.gaps["award"] = "No unique generated award ID was available."
+        rows.append(row)
+    checked = 0
+    verified = 0
+    if targets:
+        calls = [_call("usaspending", "awards.get", award_id=key) for _, key in targets]
+        details = await run.read_many(calls, 1)
+        for (row, generated), result in zip(targets, details, strict=True):
+            if result:
+                checked += 1
+            if (
+                len(result) != 1
+                or result[0].record.identifiers.get("generated_internal_id") != generated
+            ):
+                row.gaps["award"] = "Could not confirm this generated ID in the award detail."
+                continue
+            verified += 1
+            detail = result[0]
+            _link(row, detail, "award", "identifiers", "Both records carry the generated award ID.")
+            if not detail.record.identifiers.get("recipient_uei"):
+                row.gaps["recipient"] = "No recipient UEI was reported on the award."
+            for key in ("recipient_name", "amount", "currency"):
+                left, right = row.fields.get(key), row.fields.get("award." + key)
+                if left and right and left.value != right.value:
+                    row.conflicts[key] = [left, right]
+    run.report.coverage.investigations["award_details"] = Investigation(
+        universe="Returned contract awards",
+        considered=len(rows),
+        checked=checked,
+        verified=verified,
+    )
+    return rows
+
+
+def _financials(
+    run: _Work, request: Financials, issuers: list[Pick], facts: list[Pick]
+) -> list[Row]:
+    f = request.inputs
+    cik = f.cik.zfill(10)
+    issuer = next((p for p in issuers if p.record.identifiers.get("cik") == cik), None)
+    output = []
+    for pick in facts:
+        ids = pick.record.identifiers
+        data = pick.record.facts
+        dimensions = data.get("dimensions")
+        if (
+            ids.get("cik") != cik
+            or not ids.get("accession_number")
+            or ids.get("concept") != f"{f.taxonomy}:{f.concept}"
+            or data.get("unit") != f.unit
+            or data.get("value") is None
+            or not isinstance(dimensions, dict)
+            or dimensions.get("form") != f.form
+        ):
+            run.note(
+                "Excluded an observation without the requested issuer, measure, unit, "
+                "form or accession.",
+                incomplete=True,
+            )
+            continue
+        row = pick.row()
+        if issuer:
+            _link(row, issuer, "issuer", "identifiers", "Both records name the same SEC CIK.")
+        else:
+            row.gaps["issuer"] = "The separate issuer lookup could not confirm this CIK."
+        output.append(row)
+    return output
+
+
+def _fallbacks(doi: str) -> list[RecordCall]:
+    return [
+        RecordCall(
+            provider="openalex", capability="works.get", options={"id": doi}, require_doi=doi
+        ),
+        RecordCall(
+            provider="datacite", capability="dois.get", options={"doi": doi}, require_doi=doi
+        ),
+    ]
+
+
+async def _paper(run: _Work, request: Paper, groups: list[list[Pick]]) -> list[Row]:
+    doi = request.inputs.doi
+
+    # Several records from one index cannot constitute independent corroboration.
+    def exact(group: list[Pick]) -> bool:
+        return len(group) == 1 and canonical_doi(group[0].record.identifiers.get("doi", "")) == doi
+
+    matches = [group[0] for group in groups[:2] if exact(group)]
+    for alternative in run.report.alternatives:
+        if len(matches) >= 2 or (alternative.provider == "datacite" and exact(groups[0])):
+            break
+        [other] = await run.read_many([alternative], 1)
+        if exact(other):
+            matches.append(other[0])
+    if not matches:
+        if any(groups[:2]):
+            run.note("The requested DOI did not resolve uniquely.", incomplete=True)
+        return []
+    first = matches[0]
+    row = first.row()
+    row.key = "doi:" + doi
+    if len(matches) == 2:
+        second = matches[1]
+        provider = run.report.sources[second.source].call.provider
+        _link(row, second, provider, "identifiers", "Both indexes returned the same DOI.")
+
+        def words(title: str) -> list[str]:
+            return re.findall(r"\w+", title.casefold())
+
+        if words(first.record.title) != words(second.record.title):
+            row.conflicts["title"] = [row.fields["title"], row.fields[provider + ".title"]]
+    else:
+        row.gaps["corroboration"] = "A unique DOI match was unavailable in a second index."
+    rows = [row]
+    for records, key in ((groups[2], "subject_doi"), (groups[3], "cited_by_doi")):
+        for related in records:
+            subject = related.record.facts.get(key)
+            if not isinstance(subject, str) or canonical_doi(subject) != doi:
+                run.note("Excluded a relation without a verified subject DOI.", incomplete=True)
+                continue
+            entry = related.row()
+            _link(entry, first, "work", key, "The published relation identifies this DOI.")
+            rows.append(entry)
+    if "," in doi:
+        row.gaps["notices"] = "Crossref cannot filter notices for a DOI containing a comma."
+    return rows
+
+
+def _unique(run: _Work, group: list[Pick]) -> list[Pick]:
+    indexed: dict[str, Pick] = {}
+    conflicts = set()
+    for pick in group:
+        key = pick.record.id
+        if key in indexed and indexed[key].record != pick.record:
+            conflicts.add(key)
+        indexed[key] = pick
+    if conflicts:
+        run.note("Excluded conflicting records with a repeated publisher ID.", incomplete=True)
+    return [item for key, item in indexed.items() if key not in conflicts]
+
+
+async def run_workflow(
+    service: Research, request: WorkflowRequest, request_id: str
+) -> WorkflowReport:
+    info = next(info for info in _DIRECTORY if info.id == request.workflow)
+    calls, conditional = _plan(request)
+    alternatives = _fallbacks(request.inputs.doi) if isinstance(request, Paper) else []
+    # Validate the entire starting plan before contacting even the first publisher.
+    for call in [*calls, *alternatives]:
+        try:
+            service.registry.validate(call)
+        except ValidationError as error:
+            first = error.errors(include_url=False)[0]
+            where = ".".join(map(str, first["loc"]))
+            raise InvalidOptions(
+                f"{call.provider} {call.capability} {where}: {first['msg']}"
+            ) from error
+    bypass = request.fresh or request.previous is not None
+    if bypass:
+        calls = [c.model_copy(update={"cache_ttl_seconds": 0}) for c in calls]
+        alternatives = [c.model_copy(update={"cache_ttl_seconds": 0}) for c in alternatives]
+    report = WorkflowReport(
+        alternatives=alternatives,
+        recipe=request.model_copy(update={"previous": None, "preview": False}),
+        status="preview",
+        guidance="Starting calls validated locally. No publisher was queried.",
+        calls=calls,
+        conditional=conditional,
+        coverage=Coverage(
+            scope=info.scope,
+            limitations=info.limitations.copy(),
+            possible_providers=sorted({c.provider for c in [*calls, *alternatives]}),
+        ),
+    )
+    if request.preview:
+        return report
+    budget = len(calls) + len(alternatives)
+    if isinstance(request, Spending):
+        # One retry of a timed-out search, then one detail per result.
+        budget += 1 + request.limit
+    elif isinstance(request, Company) and request.inputs.legal_name:
+        budget += 1
+    run = TableRun(service, report, request_id, max_calls=budget, fresh=bypass)
+    window = 5 if isinstance(request, Company) and request.inputs.lei else request.limit
+    columns = (
+        (
+            "subject_doi",
+            "direction",
+            "related_doi",
+            "type",
+            "updated",
+            "label",
+            "cited_by_doi",
+            "is-referenced-by-count",
+            "references-count",
+        )
+        if (isinstance(request, Paper))
+        else ()
+    )
+    results = await run.read_many(calls, window, columns=columns)
+    groups = [_unique(run, group) for group in results]
+    if isinstance(request, Company):
+        if request.inputs.cik:
+            rows = _issuer_rows(run, request.inputs.cik, groups[0], groups[1])
+        else:
+            rows = await _company(run, request, groups[0])
+    elif isinstance(request, Spending):
+        rows = await _spending(run, groups[0])
+    elif isinstance(request, Financials):
+        rows = _financials(run, request, *groups)
+    elif isinstance(request, Paper):
+        rows = await _paper(run, request, groups)
+    elif isinstance(request, Monitor):
+        rows = []
+        for index, group in enumerate(groups):
+            for pick in group:
+                row = pick.row()
+                row.key = f"{index + 1}:{row.key}"
+                rows.append(row)
+    else:
+        rows = [pick.row() for pick in groups[0]]
+        if isinstance(request, Hiring):
+            source = report.sources[0]
+            report.coverage.exhaustive = _complete_page(source) and len(groups[0]) == len(
+                source.records
+            )
+            if source.page and source.page.total == source.page_records:
+                report.coverage.total = (
+                    source.matched_records if request.inputs.title else source.page.total
+                )
+    if any(source.error for source in report.sources):
+        run.incomplete = True
+    if any(source.next_call for source in report.sources):
+        run.note("More records may be available. Use the continuation in sources[].next_call.")
+    run.conclude(rows)
+    if isinstance(request, Company) and any("selection" in r.gaps for r in rows):
+        report.guidance = "Choose an LEI from the candidates and run the company workflow with it."
+    return finish_table(report, request.query_hash(), request.previous)

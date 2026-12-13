@@ -9,27 +9,32 @@
   },
   {
     "task": "Business contacts",
-    "fit": "gap",
-    "operations": [],
-    "verify": "Measure whether a named employer publishes a contact for a particular person and whether the address can be confirmed. Domain checks alone cannot do this."
+    "fit": "partial",
+    "operations": [
+      "contracts-finder:notices.search",
+      "contracts-finder:notices.buyer_contacts"
+    ],
+    "verify": "Covers only UK public buyers. Find a notice, then read the mailbox the buyer typed on it. That mailbox is not tied to a named person, is not confirmed as deliverable or current, and says nothing about who works there today. Private employers need other evidence."
   },
   {
     "task": "Company profiles",
     "fit": "partial",
     "operations": [
       "gleif:lei-records.get",
-      "sec:companies.get"
+      "sec:companies.get",
+      "gleif:lei-records.parents"
     ],
-    "verify": "Check legal identity and address. A website, workforce size and industry still need independent evidence and dates."
+    "verify": "Check legal identity and address. GLEIF can also name the accounting-consolidation parent, which is not beneficial ownership. A website, workforce size and industry still need independent evidence and dates."
   },
   {
     "task": "Building company lists",
     "fit": "partial",
     "operations": [
       "business-licenses:businesses.search",
-      "fr-recherche-entreprises:companies.search"
+      "fr-recherche-entreprises:companies.search",
+      "fr-recherche-entreprises:companies.market"
     ],
-    "verify": "Reproduce a city’s qualifying businesses from dated records. Measure missing locations and duplicate names against a separate list."
+    "verify": "Reproduce a city’s qualifying businesses from dated records. For France, companies.market lists active legal entities by primary NAF code with an open establishment in one department. It leaves out sole traders and reports each excluded row with its reason. Measure missing locations and duplicate names against a separate list."
   },
   {
     "task": "Hiring activity",
@@ -106,9 +111,10 @@
     "fit": "direct",
     "operations": [
       "gleif:lei-records.search",
-      "brreg-enhetsregisteret:companies.get"
+      "brreg-enhetsregisteret:companies.get",
+      "gleif:lei-records.parents"
     ],
-    "verify": "Resolve similarly named companies to distinct identifiers. Check jurisdiction, legal name and parent separately."
+    "verify": "Resolve similarly named companies to distinct identifiers. Check jurisdiction and legal name. GLEIF parents are the direct and ultimate accounting-consolidation parent, or a stated reporting exception. They are not beneficial ownership. A role with neither is unknown, not proof of no parent."
   },
   {
     "task": "Intellectual property",
@@ -190,15 +196,20 @@
   },
   {
     "task": "Keyword demand",
-    "fit": "gap",
-    "operations": [],
-    "verify": "Measure actual search volume by place and time. Article readership measures a different activity."
+    "fit": "partial",
+    "operations": [
+      "google-trends-rss:searches.trending"
+    ],
+    "verify": "Shows what Google lists as trending now in one country, with a traffic bucket given as a lower bound such as 500+. It is a snapshot. It does not measure search volume for a chosen keyword or any past period, and a term that is absent can still have many searches."
   },
   {
     "task": "Advertising activity",
-    "fit": "gap",
-    "operations": [],
-    "verify": "Locate a dated ad from the named advertiser with a verifiable creative and placement."
+    "fit": "partial",
+    "operations": [
+      "adviews:commercials.search",
+      "adviews:commercials.get"
+    ],
+    "verify": "Finds archived television commercials by advertiser or product words, and reads one by identifier. The era comes from the item title, not an air date. It records no market, network or placement, and covers neither current ads nor spend."
   },
   {
     "task": "Website audiences",
@@ -220,9 +231,11 @@
   },
   {
     "task": "Resale transactions",
-    "fit": "gap",
-    "operations": [],
-    "verify": "Distinguish final sale price from asking price and match the exact item variant."
+    "fit": "partial",
+    "operations": [
+      "fleet-sales:equipment-sales.search"
+    ],
+    "verify": "Covers only City of Seattle fleet vehicles and equipment sold at surplus, by exact make and model code, year or sale date. Each row is a recorded sale price, not an asking price. No mileage or condition is published, so it is not the retail value of a comparable unit."
   },
   {
     "task": "Corporate filings",

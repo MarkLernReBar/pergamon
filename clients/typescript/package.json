@@ -1,7 +1,7 @@
 {
   "name": "pergamon-client",
   "version": "0.1.0",
-  "description": "TypeScript client for Pergamon's opt-in question workflows",
+  "description": "TypeScript client for Pergamon's named workflows and opt-in question API",
   "license": "Apache-2.0",
   "type": "module",
   "engines": {

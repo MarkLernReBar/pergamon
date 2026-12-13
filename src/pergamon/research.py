@@ -95,6 +95,7 @@ class SourceResult(BaseModel):
     matched_records: int | None = None
     limitations: str | None = None
     excluded: int = 0
+    incomplete: bool = False
     scope: Literal["recent_submissions"] | None = None
     records: list[Record] = Field(default_factory=list)
     next_call: RecordCall | None = None
@@ -254,6 +255,7 @@ def plan(request: ResearchRequest) -> RecordsRequest:
 
 # Only follow published identifiers. Names, title similarities and search ranks are not IDs.
 _DETAILS = {
+    ("adviews", "commercials.search"): ("commercials.get", "internet_archive", "identifier"),
     ("bluesky", "profiles.search"): ("profiles.get", "bluesky_did", "actor"),
     ("feeds", "feeds.list"): ("feed.read", "alias", "feed"),
     ("oai", "repository.identify"): ("records.list", "site", "site"),
@@ -340,6 +342,16 @@ def _detail(call: RecordCall, item: Primitive) -> ExecuteRequest | None:
 
 
 def _related(item: Primitive) -> list[ExecuteRequest]:
+    if item.provider == "contracts-finder":
+        notice_id = item.attributes.get("buyer_notice_id")
+        if isinstance(notice_id, str):
+            return [
+                ExecuteRequest(
+                    provider=item.provider,
+                    capability="notices.buyer_contacts",
+                    options={"notice_id": notice_id},
+                )
+            ]
     if item.provider == "crossref" and (doi := canonical_doi(item.identifiers.get("doi", ""))):
         return [
             ExecuteRequest(provider="crossref", capability=cap, options={"doi": doi})
@@ -468,7 +480,68 @@ _SOURCE_FACTS = {
         "rating_count", "price", "currency", "podcast_name", "podcast_id", "guid", "duration_ms",
     ),
     "jolpica-f1": ("points", "position", "team"),
-    "contracts-finder": ("buyer", "deadline", "status", "region"),
+    "contracts-finder": (
+        "buyer",
+        "deadline",
+        "status",
+        "region",
+        "buyer_notice_id",
+        "contact_email",
+        "contact_email_domain",
+        "notice_ocid",
+        "contact_scope",
+    ),
+    "adviews": (
+        "advertiser",
+        "product",
+        "medium",
+        "era_label",
+        "first_year",
+        "last_year",
+        "date_precision",
+        "category",
+        "source_archive",
+    ),
+    "gleif": (
+        "role",
+        "status",
+        "child_lei",
+        "parent_lei",
+        "category",
+        "relationship_type",
+        "relationship_status",
+        "record_status",
+        "periods",
+        "exception_reason",
+        "exception_reference",
+        "failure_code",
+        "failure_message",
+        "country",
+        "registration_status",
+        "entity_status",
+        "record_found",
+    ),
+    "fr-recherche-entreprises": (
+        "status",
+        "legal_form",
+        "registration_date",
+        "naf",
+        "naf25",
+        "size_category",
+        "register_updated",
+        "department",
+        "local_siret",
+        "local_commune",
+        "local_postal_code",
+        "local_is_head_office",
+        "local_open_establishments",
+        "local_closed_establishments",
+        "local_establishments_truncated",
+        "head_office_department",
+        "head_office_in_department",
+        "open_establishments_nationwide",
+        "local_sirets",
+    ),
     "ted": ("buyer", "buyer_country", "deadline", "publication_number"),
     "worldbank-procurement": ("project", "reference", "country", "deadline", "status"),
     "artic": ("medium", "place_of_origin", "department", "classification", "artwork_type"),
@@ -487,7 +560,6 @@ _SOURCE_FACTS = {
             "finra-brokercheck",
             "uk-findthatcharity",
             "opencharities",
-            "fr-recherche-entreprises",
             "brreg-enhetsregisteret",
             "propublica-nonprofits",
             "ror",
@@ -650,7 +722,11 @@ def _next(
     if end < matches:
         return call.model_copy(update={"start": end})
     cursor = response.page.next_cursor if response.page else None
-    if not cursor or not response.primitives:
+    filtered = (call.provider, call.capability) in {
+        ("fr-recherche-entreprises", "companies.market"),
+        ("adviews", "commercials.search"),
+    }
+    if not cursor or (not response.primitives and not filtered):
         return None
     _, cap = registry.capability(call.provider, call.capability)
     fields = cap.input_model.model_fields
@@ -735,6 +811,30 @@ class Research:
             page = matches[call.start : call.start + request.limit]
             records = [_compact(call, item, columns) for item in page]
             limits = response.data.get("limitations") if isinstance(response.data, dict) else None
+            incomplete = False
+            excluded = before_doi - len(matches)
+            if isinstance(response.data, dict):
+                if call.provider in {"google-trends-rss", "fleet-sales"}:
+                    limits = response.data.get("scope")
+                elif call.provider == "adviews":
+                    limits = response.data.get("notes")
+                elif (call.provider, call.capability) == ("gleif", "lei-records.parents"):
+                    limits = response.data.get("scope")
+                    incomplete = response.data.get("complete") is False
+                elif (call.provider, call.capability) == (
+                    "fr-recherche-entreprises",
+                    "companies.market",
+                ):
+                    rejected = response.data.get("excluded_count")
+                    if isinstance(rejected, int):
+                        excluded += rejected
+                    limits = (
+                        "One page of French legal units with an open local establishment. "
+                        "Results exclude natural persons and candidates without local proof. "
+                        "A local establishment need not be the head office."
+                    )
+                    if response.data.get("upstream_total_is_lower_bound"):
+                        limits += " The upstream result window is capped."
             if isinstance(limits, list):
                 limits = " ".join(note for note in limits if isinstance(note, str))
             if call.provider == "sleeper" and isinstance(response.data, dict):
@@ -756,7 +856,8 @@ class Research:
                 page=response.page,
                 page_records=len(response.primitives),
                 matched_records=len(matches) if call.match_title or call.require_doi else None,
-                excluded=before_doi - len(matches),
+                excluded=excluded,
+                incomplete=incomplete,
                 scope="recent_submissions"
                 if (call.provider, call.capability) == ("sec", "filings.search")
                 else None,
@@ -813,7 +914,7 @@ class Research:
         status: Literal["preview", "complete", "partial", "empty", "failed"]
         if request.preview:
             status = "preview" if not errors else "failed"
-        elif errors:
+        elif errors or any(s.incomplete for s in sources):
             status = "partial" if count else "failed"
         else:
             status = "complete" if count else "empty"

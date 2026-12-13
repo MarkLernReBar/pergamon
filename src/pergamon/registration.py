@@ -30,6 +30,7 @@ _SUFFIX = re.compile(r"\s+(?:S\.?A\.?|LTDA\.?|Limitada)$", re.I)
 _CONTEXT = {
     "charity commission",
     "commission for england and wales",
+    "companies house",
     "england and wales",
     "the register",
     "brazil",
@@ -42,6 +43,29 @@ _CONTEXT = {
     "northern ireland",
     "united kingdom",
 }
+
+
+# A named Brazilian company asked about in registry terms. The LEI directory publishes the
+# CNPJ the entity is registered under, so a name can be traced to its registration.
+_BRAZIL = re.compile(r"\b(?:CNPJ|CNAE|Brazil|Brazilian|Brasil)\b", re.I)
+_REGISTRY_TERM = re.compile(
+    r"\b(?:registry|register|registered|registration|taxpayer|head[- ]?office|headquarters|"
+    r"seated|legal form|municipality|incorporat\w*)\b",
+    re.I,
+)
+# A charity's company number is a Companies House number, a field only the UK registers
+# publish for a charity; a US exempt organization carries an EIN instead.
+_UK_CHARITY_FIELD = re.compile(
+    r"\bcompany\s+(?:registration\s+)?number\b|\bregistered\s+charity\b", re.I
+)
+_US_CUE = re.compile(
+    r"\b(?:IRS|EIN|NTEE|United States|U\.S\.A?|USA|501\s*\(\s*c\s*\))(?!\w)", re.I
+)
+_RELATIONSHIP = re.compile(
+    r"\b(?:subsidiar\w*|parent|owner\w*|shareholders?|officers?|directors?|employees?|"
+    r"founders?|CEO)\b",
+    re.I,
+)
 
 
 class DomesticRegister(Route):
@@ -59,6 +83,8 @@ class CharityByNumber(Route):
 def _key(value: str) -> str:
     plain = unicodedata.normalize("NFKD", value)
     plain = "".join(c for c in plain if not unicodedata.combining(c))
+    # The possessive is grammar in a question and part of a register's printed name.
+    plain = re.sub(r"['’]s\b", "", plain, flags=re.I)
     return "".join(re.findall(r"\w+", plain.casefold().removeprefix("the ")))
 
 
@@ -142,12 +168,17 @@ def regional_charity(text: str) -> Route | None:
 def interpret(text: str) -> Route | None:
     if regional := regional_charity(text):
         return regional
-    brazil = bool(re.search(r"\b(?:CNPJ|CNAE)\b", text, re.I))
+    brazil = bool(re.search(r"\b(?:CNPJ|CNAE)\b", text, re.I)) or bool(
+        _BRAZIL.search(text) and _REGISTRY_TERM.search(text) and not _RELATIONSHIP.search(text)
+    )
     if brazil:
         if re.search(r"(?:\d[. /-]*){14}", text):
             return None
     elif not (
-        re.search(r"\b(?:England and Wales|UK|United Kingdom|British)\b", text, re.I)
+        (
+            re.search(r"\b(?:England and Wales|UK|United Kingdom|British)\b", text, re.I)
+            or (_UK_CHARITY_FIELD.search(text) and not _US_CUE.search(text))
+        )
         and re.search(r"\bcharit(?:y|ies)\b", text, re.I)
         and not re.search(r"\d{5,7}", text)
     ):
@@ -238,7 +269,8 @@ async def _charity_lookup(
 
 def _charity_row(route: CharityByNumber, pick: Pick) -> Row:
     row = pick.row()
-    if re.search(r"\baddress\b", route.question, re.I):
+    # A "web address" or "email address" is a published field, not the postal address.
+    if re.search(r"(?<!web )(?<!email )(?<!e-mail )(?<!ip )\baddress\b", route.question, re.I):
         row.gaps["address"] = "This registration lookup excludes contact details."
     for phrase, path, present in (
         (r"company (?:registration )?number", "company_number", pick.record.identifiers),

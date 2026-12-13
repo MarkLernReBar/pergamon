@@ -1,8 +1,34 @@
 # Python client
 
-`pergamon.client` is a small typed SDK over the opt-in HTTP question workflows. It
-speaks the same `AskRequest`/`Report` contracts as `pergamon ask` and adds no
-dependencies: it uses the `httpx` already installed with the package.
+`pergamon.client` supports [named workflows](workflows.md) and natural-language questions.
+
+## Run a named workflow
+
+Start `pergamon serve` with its default settings. Both `Client` and `AsyncClient` support the same workflow methods.
+
+```python
+from pathlib import Path
+
+from pergamon.client import Client
+
+with Client() as client:
+    hiring = next(item for item in client.list_workflows() if item.id == "hiring")
+    plan = client.run_workflow(hiring.example.model_copy(update={"preview": True}))
+    print(plan.coverage.possible_providers)
+    report = client.run_workflow(hiring.example)
+    print(report.status, report.coverage.limitations)
+    if report.rows:
+        Path("jobs.csv").write_text(client.workflow_csv(report), encoding="utf-8")
+        Path("jobs.json").write_text(report.model_dump_json(), encoding="utf-8")
+        follow_up = client.refresh_workflow(report)
+        print(follow_up.status, follow_up.changes)
+```
+
+Pass a typed request or a dictionary containing `workflow` and `inputs`. Use `WorkflowReport.model_validate_json` from `pergamon.workflow_models` to load a previous report. CSV rendering stays local. For the asynchronous client, await the three methods that contact the gateway. The CSV method stays synchronous.
+
+## Ask a question
+
+The client uses the same `AskRequest` and `Report` contracts as `pergamon ask`. It uses the package's existing `httpx` dependency.
 
 The server must run with question workflows enabled. Without that flag `/v1/ask`
 does not exist and the client raises `AskUnavailable` telling you to restart it.

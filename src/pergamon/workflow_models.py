@@ -1,0 +1,223 @@
+"""Public contracts for a named workflow, its evidence and its next run."""
+
+from __future__ import annotations
+
+from datetime import date
+from typing import Annotated, Literal, Self
+
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    JsonValue,
+    RootModel,
+    ValidationError,
+    field_validator,
+    model_validator,
+)
+
+from pergamon.errors import InvalidOptions
+from pergamon.providers.france_market import ACTIVITY_PATTERN, DEPARTMENT_PATTERN
+from pergamon.providers.gleif_parents import LEI_PATTERN
+from pergamon.providers.licenses_sources import SiteKey
+from pergamon.questions import CitedTable, Snapshot
+from pergamon.research import Limit, Query, RecordCall, canonical_doi
+from pergamon.sec_financials import Taxonomy
+from pergamon.tables import digest
+
+
+class _Inputs(BaseModel, extra="forbid", str_strip_whitespace=True):
+    pass
+
+
+class CompanyInputs(_Inputs):
+    lei: str | None = Field(default=None, pattern=LEI_PATTERN)
+    legal_name: Query | None = None
+    jurisdiction: str | None = Field(default=None, pattern=r"^[A-Z]{2}(-[A-Z0-9]{1,3})?$")
+
+    cik: str | None = Field(default=None, pattern=r"^[0-9]{1,10}$")
+    source: Literal["edgar-snapshot", "sec"] | None = Field(
+        default=None, description="Required only with a CIK. A snapshot reads the local import."
+    )
+
+    @model_validator(mode="after")
+    def one_subject(self) -> Self:
+        if self.cik or self.source:
+            if not (self.cik and self.source) or self.lei or self.legal_name or self.jurisdiction:
+                raise ValueError("Use a CIK and filing source together, without a name or LEI.")
+            return self
+        if bool(self.lei) == bool(self.legal_name) or (self.lei and self.jurisdiction):
+            raise ValueError("Use an LEI alone, or a legal name and optional jurisdiction.")
+        return self
+
+
+class MarketInputs(_Inputs):
+    activity: str = Field(pattern=ACTIVITY_PATTERN, description="French NAF activity code")
+    department: str = Field(pattern=DEPARTMENT_PATTERN, description="Local INSEE department")
+    page: int = Field(default=1, ge=1, le=10_000)
+
+
+class HiringInputs(_Inputs):
+    provider: Literal["greenhouse", "lever", "ashby", "workable"]
+    board: str = Field(min_length=1, max_length=120, pattern=r"^[A-Za-z0-9_-]+$")
+    title: Query | None = None
+
+
+class SpendingInputs(_Inputs):
+    keyword: Query | None = None
+    recipient: str | None = Field(default=None, min_length=1, max_length=100)
+    start_date: date
+    end_date: date
+    page: int = Field(default=1, ge=1, le=1_000)
+
+    @model_validator(mode="after")
+    def boundaries(self) -> Self:
+        if not (self.keyword or self.recipient):
+            raise ValueError("Specify a contract keyword or recipient name.")
+        if self.start_date > self.end_date:
+            raise ValueError("start_date must not follow end_date.")
+        return self
+
+
+class FinancialInputs(_Inputs):
+    source: Literal["sec", "edgar-snapshot"]
+    cik: str = Field(pattern=r"^[0-9]{1,10}$")
+    taxonomy: Taxonomy = "us-gaap"
+    concept: str = Field(pattern=r"^[A-Za-z][A-Za-z0-9_]{0,199}$")
+    unit: str = Field(pattern=r"^[A-Za-z0-9_./-]{1,40}$")
+    form: str = Field(min_length=1, max_length=40)
+
+
+class PaperInputs(_Inputs):
+    doi: Query
+
+    @field_validator("doi")
+    @classmethod
+    def check_doi(cls, value: str) -> str:
+        key = canonical_doi(value)
+        if not key:
+            raise ValueError("Supply a DOI or doi.org link.")
+        return key
+
+
+class LicenseInputs(_Inputs):
+    site: SiteKey
+    query: str = Field(min_length=1, max_length=120)
+    industry: str | None = Field(default=None, min_length=1, max_length=80)
+    offset: int = Field(default=0, ge=0, le=10_000)
+
+
+class MonitorInputs(_Inputs):
+    calls: list[RecordCall] = Field(min_length=1, max_length=20)
+
+
+class _Request(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    limit: Limit = Field(default=5, description="Records per starting source, before linked detail")
+    preview: bool = False
+    fresh: bool = False
+    previous: Snapshot | None = None
+
+    def query_hash(self) -> str:
+        return digest(self.model_dump(mode="json", exclude={"preview", "fresh", "previous"}))
+
+    @model_validator(mode="after")
+    def same_recipe(self) -> Self:
+        if self.previous and self.previous.query_hash != self.query_hash():
+            raise ValueError("A refresh requires the original workflow, inputs and limit.")
+        return self
+
+
+class Company(_Request):
+    workflow: Literal["company"]
+    inputs: CompanyInputs
+
+
+class Market(_Request):
+    workflow: Literal["market"]
+    inputs: MarketInputs
+
+
+class Hiring(_Request):
+    workflow: Literal["hiring"]
+    inputs: HiringInputs
+
+
+class Spending(_Request):
+    workflow: Literal["spending"]
+    inputs: SpendingInputs
+
+
+class Financials(_Request):
+    workflow: Literal["financials"]
+    inputs: FinancialInputs
+
+
+class Paper(_Request):
+    workflow: Literal["paper"]
+    inputs: PaperInputs
+
+
+class Licenses(_Request):
+    workflow: Literal["licenses"]
+    inputs: LicenseInputs
+
+
+class Monitor(_Request):
+    workflow: Literal["monitor"]
+    inputs: MonitorInputs
+
+
+WorkflowRequest = Annotated[
+    Company | Market | Hiring | Spending | Financials | Paper | Licenses | Monitor,
+    Field(discriminator="workflow"),
+]
+
+
+class _WorkflowEnvelope(RootModel[WorkflowRequest]):
+    pass
+
+
+def parse_workflow_request(value: object) -> WorkflowRequest:
+    """Validate the discriminated request before a local or remote call."""
+    return _WorkflowEnvelope.model_validate(value).root
+
+
+class WorkflowInfo(BaseModel, extra="forbid"):
+    id: str
+    title: str
+    scope: str
+    limitations: list[str]
+    input_schema: dict[str, JsonValue]
+    example: WorkflowRequest
+
+
+class WorkflowReport(CitedTable):
+    recipe: WorkflowRequest
+    conditional: list[str] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def check_workflow(self) -> Self:
+        if self.status in ("unsupported", "clarify"):
+            raise ValueError("Named workflows require validated inputs.")
+        if self.snapshot and self.snapshot.query_hash != self.recipe.query_hash():
+            raise ValueError("The snapshot belongs to a different workflow.")
+        if self.snapshot and self.snapshot.entries.keys() != {row.key for row in self.rows}:
+            raise ValueError("The snapshot does not identify the returned rows.")
+        return self
+
+    def revalidated(self) -> Self:
+        """Check held, mutable evidence again before using it as a baseline or CSV."""
+        try:
+            return type(self).model_validate(self.model_dump())
+        except ValidationError as error:
+            problem = error.errors(include_url=False, include_input=False)[0]
+            raise InvalidOptions(f"Invalid saved workflow report: {problem['msg']}") from error
+
+    def refresh(self) -> WorkflowRequest:
+        saved = self.revalidated()
+        if not saved.snapshot or saved.status not in ("complete", "partial", "empty"):
+            raise InvalidOptions("Refresh a saved workflow result with a snapshot.")
+        return saved.recipe.model_copy(
+            update={"previous": saved.snapshot, "preview": False, "fresh": True}
+        )

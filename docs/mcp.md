@@ -29,6 +29,16 @@ Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and [clone
 
 **Verify the connection.** Check for the five tools below. Ask the agent to plan `EIN:13-1684331`, send the returned calls to `read_records` and cite the original record. The result should identify the Ford Foundation. If the terminal appears to wait after `uv run pergamon mcp`, that is normal. The server expects a client to send messages on standard input.
 
+## Run a named workflow
+
+Read `pergamon://workflows` for input schemas, examples and limitations. The compact and full servers both support these jobs. Call `research` with these arguments to preview a [workflow](workflows.md) locally.
+
+```json
+{"topic":"workflow","query":"hiring","inputs":{"provider":"greenhouse","board":"stripe","title":"engineer"},"limit":3,"preview":true}
+```
+
+Remove `preview` to run it. Read the status, source errors and limitations before using the rows. To repeat it, use the same name, inputs and limit with the saved `snapshot` as `previous`. The server bypasses the cache for this comparison. Save the full report to use `pergamon workflow --export report.json` without another read. The recipe determines the providers, so omit `providers` and `first_available`.
+
 ## Ask a question and keep the evidence
 
 Add `"--ask"` after `"--compact"` in the argument list above. The extra read-only tool

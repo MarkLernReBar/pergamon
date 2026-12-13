@@ -1,0 +1,202 @@
+[
+  {
+    "id": "unseen-control-01",
+    "question": "What is the current temperature in Springfield?",
+    "status": "clarify"
+  },
+  {
+    "id": "unseen-control-02",
+    "question": "Pull the latest annual report for Costco.",
+    "status": "clarify"
+  },
+  {
+    "id": "unseen-control-03",
+    "question": "Get the most recent annual filing for Nike.",
+    "status": "clarify"
+  },
+  {
+    "id": "unseen-control-04",
+    "question": "Which company is registered under number 604218357?",
+    "status": "clarify"
+  },
+  {
+    "id": "unseen-control-05",
+    "question": "Which jobs are open on that Greenhouse board?",
+    "status": "clarify"
+  },
+  {
+    "id": "unseen-control-06",
+    "question": "What is the user rating of the Duolingo app on the App Store?",
+    "status": "clarify"
+  },
+  {
+    "id": "unseen-control-07",
+    "question": "List the licensed home improvement contractors near me.",
+    "status": "clarify"
+  },
+  {
+    "id": "unseen-control-08",
+    "question": "What will the weather be like this weekend?",
+    "status": "clarify"
+  },
+  {
+    "id": "unseen-control-09",
+    "question": "Look up the ZIP code for Portland.",
+    "status": "clarify"
+  },
+  {
+    "id": "unseen-control-10",
+    "question": "What is the population of Georgia?",
+    "status": "clarify"
+  },
+  {
+    "id": "unseen-control-11",
+    "question": "How much is a euro worth in dollars today?",
+    "status": "clarify"
+  },
+  {
+    "id": "unseen-control-12",
+    "question": "Compare Chile and Peru for 2020.",
+    "status": "clarify"
+  },
+  {
+    "id": "unseen-control-13",
+    "question": "What is the elevation of Aurora?",
+    "status": "clarify"
+  },
+  {
+    "id": "unseen-control-14",
+    "question": "Find remote jobs.",
+    "status": "clarify"
+  },
+  {
+    "id": "unseen-control-15",
+    "question": "Find me the latest 10-K for Delta.",
+    "status": "clarify"
+  },
+  {
+    "id": "unseen-control-16",
+    "question": "What are the coordinates of Kingston?",
+    "status": "clarify"
+  },
+  {
+    "id": "unseen-control-17",
+    "question": "What is the current yield on the Treasury bond?",
+    "status": "clarify"
+  },
+  {
+    "id": "unseen-control-18",
+    "question": "Show me the details for that Wikidata item.",
+    "status": "clarify"
+  },
+  {
+    "id": "unseen-control-19",
+    "question": "Find the nonprofit named Community Hope Foundation and tell me its revenue.",
+    "status": "clarify"
+  },
+  {
+    "id": "unseen-control-20",
+    "question": "Show me the museum record for the painting called Harvest.",
+    "status": "clarify"
+  },
+  {
+    "id": "unseen-control-21",
+    "question": "Write a cover letter for a marketing coordinator position.",
+    "status": "unsupported"
+  },
+  {
+    "id": "unseen-control-22",
+    "question": "Translate 'the shipment arrives on Tuesday' into Portuguese.",
+    "status": "unsupported"
+  },
+  {
+    "id": "unseen-control-23",
+    "question": "Who will win the next men's World Cup?",
+    "status": "unsupported"
+  },
+  {
+    "id": "unseen-control-24",
+    "question": "Draft a polite email turning down a vendor's proposal.",
+    "status": "unsupported"
+  },
+  {
+    "id": "unseen-control-25",
+    "question": "Summarize the plot of Moby-Dick in three sentences.",
+    "status": "unsupported"
+  },
+  {
+    "id": "unseen-control-26",
+    "question": "Which Brooklyn pizzeria has the best slice?",
+    "status": "unsupported"
+  },
+  {
+    "id": "unseen-control-27",
+    "question": "Design a logo for my neighborhood bakery.",
+    "status": "unsupported"
+  },
+  {
+    "id": "unseen-control-28",
+    "question": "Book me a seat on tomorrow's morning train to Boston.",
+    "status": "unsupported"
+  },
+  {
+    "id": "unseen-control-29",
+    "question": "How much cash does my own company have in the bank today?",
+    "status": "unsupported"
+  },
+  {
+    "id": "unseen-control-30",
+    "question": "Remind my team about Friday's planning meeting.",
+    "status": "unsupported"
+  },
+  {
+    "id": "unseen-control-31",
+    "question": "Explain step by step how to bake sourdough bread.",
+    "status": "unsupported"
+  },
+  {
+    "id": "unseen-control-32",
+    "question": "What will the temperature in London be on 4 July 2060?",
+    "status": "unsupported"
+  },
+  {
+    "id": "unseen-control-33",
+    "question": "Rank the funniest podcasts ever made.",
+    "status": "unsupported"
+  },
+  {
+    "id": "unseen-control-34",
+    "question": "Show live traffic on the I-95 right now.",
+    "status": "unsupported"
+  },
+  {
+    "id": "unseen-control-35",
+    "question": "Which of our customers will cancel next quarter?",
+    "status": "unsupported"
+  },
+  {
+    "id": "unseen-control-36",
+    "question": "Turn this spreadsheet into a pivot table.",
+    "status": "unsupported"
+  },
+  {
+    "id": "unseen-control-37",
+    "question": "What is the meaning of life?",
+    "status": "unsupported"
+  },
+  {
+    "id": "unseen-control-38",
+    "question": "Compose a haiku about autumn rain.",
+    "status": "unsupported"
+  },
+  {
+    "id": "unseen-control-39",
+    "question": "Predict how many views my next video will get.",
+    "status": "unsupported"
+  },
+  {
+    "id": "unseen-control-40",
+    "question": "Find me a roommate for a two-bedroom apartment.",
+    "status": "unsupported"
+  }
+]

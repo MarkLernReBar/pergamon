@@ -7,6 +7,13 @@ import json
 from pathlib import Path
 
 from live_verify import AUTH_CASES, cases
+from manifest_publication import (
+    TASKS_OUTPUT,
+    Publication,
+    load_task_source,
+    publish,
+    render_tasks,
+)
 from pydantic import BaseModel, JsonValue
 
 from pergamon.alternatives import EXTRA_NAMES, routes
@@ -17,6 +24,7 @@ from pergamon.manifest import load_manifests
 from pergamon.providers.factory import build_adapters
 from pergamon.providers.portals import publishers
 from pergamon.registry import ProviderRegistry
+from pergamon.workflows import list_workflows
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "docs/assets/providers.json"
@@ -50,7 +58,7 @@ GROUPS = {
     "bls dbnomics cfpb-complaints fdic-banks us-bank-charters frankfurter treasury-fiscaldata worldbank",
     "Government": "epo-patents brazil-camara canada-openparliament eu-parliament ireland-oireachtas scotland-parliament uk-parliament cpsc nhtsa "
     "courtlistener federalregister openstates regulations usaspending "
-    "contracts-finder ted worldbank-procurement",
+    "contracts-finder ted worldbank-procurement fleet-sales",
     "Jobs": "employer-pages ashby bamboohr breezy greenhouse jobicy lever pinpoint remoteok smartrecruiters "
     "workable workday",
     "Research": "biorxiv nih-reporter openaire opencitations osf osti plos "
@@ -64,14 +72,26 @@ GROUPS = {
     "photon usgs usgs-water zippopotam",
     "Culture": "sleeper steam-reviews chess deezer itunes jolpica-f1 mlb-stats musicbrainz nhl openliga radio-browser tvmaze "
     "artic clevelandart datamuse dictionaryapi gutendex internetarchive loc "
-    "nasaimages openlibrary openverse pokeapi wikidata wikipedia",
+    "nasaimages openlibrary openverse pokeapi wikidata wikipedia adviews",
     "Technology": "version-docs openrouter disposable-domains "
     "cisa crates dockerhub endoflife firstepss github huggingface maven npmjs "
     "nuget osv packagist pypi rubygems stackexchange",
     "Web & data": "govuk-search bluesky gdelt lemmy lobsters mastodon public-news tranco wikimedia-pageviews "
-    "ckan devto feeds hackernews launchlibrary oai socrata spaceflightnews "
+    "ckan devto feeds google-trends-rss hackernews launchlibrary oai socrata spaceflightnews "
     "wheretheiss wordpress",
 }
+
+
+def categories() -> dict[str, str]:
+    """The explorer category of every provider that is listed by hand."""
+    found = {name: group for group, names in GROUPS.items() for name in names.split()}
+    found.update({pub.id: "Web & data" for pub in publishers()})
+    return found
+
+
+def publication() -> Publication:
+    """Task cards, categories and examples of the manifests that publish themselves."""
+    return publish(load_task_source(), load_manifests(), categories())
 
 
 def examples() -> dict[tuple[str, str], dict[str, JsonValue]]:
@@ -132,6 +152,8 @@ def examples() -> dict[tuple[str, str], dict[str, JsonValue]]:
             "identifier": "oai:library.oapen.org:20.500.12657/60401",
         },
     }
+    for example in publication().examples:
+        data[(example.provider, example.capability)] = example.options
     for case in cases():
         if not case.resolve:
             data.setdefault((case.provider, case.capability), case.options)
@@ -145,8 +167,8 @@ async def directory() -> list[Source]:
     http = HttpGateway(settings)
     try:
         registry = ProviderRegistry(build_adapters(settings, http))
-        groups = {name: group for group, names in GROUPS.items() for name in names.split()}
-        groups.update({pub.id: "Web & data" for pub in publishers()})
+        groups = categories()
+        groups.update(publication().categories)
         needs = {m.id: m.auth.env for m in load_manifests() if m.auth and m.auth.required}
         needs["edgar-snapshot"] = "PERGAMON_FILINGS_DIR"
         needs["sec"] = "PERGAMON_CONTACT_EMAIL"
@@ -192,6 +214,15 @@ async def directory() -> list[Source]:
 
 if __name__ == "__main__":
     providers = asyncio.run(directory())
+    TASKS_OUTPUT.write_text(render_tasks(publication().tasks), encoding="utf-8")
+    (OUTPUT.parent / "workflows.json").write_text(
+        json.dumps(
+            [item.model_dump(mode="json", exclude_none=True) for item in list_workflows()],
+            ensure_ascii=False,
+            indent=2,
+        )
+        + "\n"
+    )
     OUTPUT.write_text(
         json.dumps(
             [p.model_dump(mode="json", exclude_none=True) for p in providers],

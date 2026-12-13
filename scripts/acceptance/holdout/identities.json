@@ -1,0 +1,1862 @@
+[
+  {
+    "id": "holdout-identity-001",
+    "left": {
+      "name": "Petrov & Okafor Accounting Ltd.",
+      "address": "75 Eldervane St W, Toronto, ON M5V 2T6",
+      "jurisdiction": "ON",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Petrov and Okafor Accounting Ltd",
+      "address": "75 Eldervane Street West, Toronto, Ontario M5V 2T6",
+      "jurisdiction": "Ontario",
+      "identifiers": {}
+    },
+    "same": true,
+    "reason": "Ampersand and street abbreviations; same Canadian address."
+  },
+  {
+    "id": "holdout-identity-002",
+    "left": {
+      "name": "Wren & Calloway Bakery LLC",
+      "address": "310 Tavenhill Rd, Boise, ID 83702",
+      "jurisdiction": "ID",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Wren and Calloway Bakery, LLC",
+      "address": "310 Tavenhill Road, Boise, Idaho 83702",
+      "jurisdiction": "ID",
+      "identifiers": {}
+    },
+    "same": true,
+    "reason": "Equivalent name and same full address."
+  },
+  {
+    "id": "holdout-identity-003",
+    "left": {
+      "name": "Lindgren Excavating Inc",
+      "address": "600 Wick Quay Rd, Charleston, SC 29401",
+      "jurisdiction": "SC",
+      "identifiers": {
+        "ein": "22-9986707"
+      }
+    },
+    "right": {
+      "name": "Lindgren Excavating LLC",
+      "address": "600 Wick Quay Rd, Charleston, SC 29401",
+      "jurisdiction": "SC",
+      "identifiers": {
+        "ein": "85-7530444"
+      }
+    },
+    "same": false,
+    "reason": "Same address but different legal forms and different registration numbers."
+  },
+  {
+    "id": "holdout-identity-004",
+    "left": {
+      "name": "Tidewater Pest Control LLC",
+      "address": "330 Mizzen Ridge Rd, Savannah, GA 31401",
+      "jurisdiction": "GA",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Tidewater Pest Supply LLC",
+      "address": "17 Ashlar Vane, Savannah, GA 31405",
+      "jurisdiction": "GA",
+      "identifiers": {}
+    },
+    "same": false,
+    "reason": "Similar names but a different core word; different full addresses."
+  },
+  {
+    "id": "holdout-identity-005",
+    "left": {
+      "name": "Cobalt Ridge Printing LLC",
+      "address": "81 Lantern Spit Rd, Dayton, OH 45402",
+      "jurisdiction": "OH",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Cobalt Harbor Printing LLC",
+      "address": "1 Mossgate Quay, Dayton, OH 45403",
+      "jurisdiction": "OH",
+      "identifiers": {}
+    },
+    "same": false,
+    "reason": "Similar names but a different core word; different full addresses."
+  },
+  {
+    "id": "holdout-identity-006",
+    "left": {
+      "name": "Auto Peças Horizonte Ltda",
+      "address": "Rua Tomé Falcão 301, Salvador - BA, 40010-000",
+      "jurisdiction": "BA",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Auto Elétrica Horizonte Ltda",
+      "address": "Rua Amélia Prado 55, Salvador - BA, 40015-000",
+      "jurisdiction": "BA",
+      "identifiers": {}
+    },
+    "same": false,
+    "reason": "Similar names but a different core word; different full addresses."
+  },
+  {
+    "id": "holdout-identity-007",
+    "left": {
+      "name": "Ashgrove Data Services Inc.",
+      "address": "2200 Pemberly Way, Billings, MT 59101",
+      "jurisdiction": "MT",
+      "identifiers": {
+        "uei": "FFRJUEFEJGSN"
+      }
+    },
+    "right": {
+      "name": "Ashgrove Data Services Incorporated",
+      "address": "17 Tallis Row, Missoula, MT 59801",
+      "jurisdiction": "MT",
+      "identifiers": {
+        "uei": "FFRJUEFEJGSN"
+      }
+    },
+    "same": true,
+    "reason": "Same UEI; legal form written out; second establishment in another city."
+  },
+  {
+    "id": "holdout-identity-008",
+    "left": {
+      "name": "Second Mile Cycles LLC",
+      "address": "110 Dray Spur Rd, Billings, MT 59101",
+      "jurisdiction": "MT",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Third Mile Cycles LLC",
+      "address": "12 Lantern Ledge Ave, Billings, MT 59102",
+      "jurisdiction": "MT",
+      "identifiers": {}
+    },
+    "same": false,
+    "reason": "Different name word (ordinal, saint or direction); different addresses."
+  },
+  {
+    "id": "holdout-identity-009",
+    "left": {
+      "name": "Redfern Plumbing LLC",
+      "address": "9 Calloway Spur, Knoxville, TN 37902",
+      "jurisdiction": "TN",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Redfern Paving LLC",
+      "address": "240 Sabine Fen Rd, Knoxville, TN 37919",
+      "jurisdiction": "TN",
+      "identifiers": {}
+    },
+    "same": false,
+    "reason": "Similar names but a different core word; different full addresses."
+  },
+  {
+    "id": "holdout-identity-010",
+    "left": {
+      "name": "Orvane Roofing Inc.",
+      "address": "88 Brantley Ct, Madison, WI 53703",
+      "jurisdiction": "WI",
+      "identifiers": {
+        "ein": "23-0535910"
+      }
+    },
+    "right": {
+      "name": "Orvane Roofing Incorporated",
+      "jurisdiction": "Wisconsin",
+      "identifiers": {
+        "ein": "23-0535910"
+      }
+    },
+    "same": true,
+    "reason": "Same EIN; legal form written out in one record, one address omitted."
+  },
+  {
+    "id": "holdout-identity-011",
+    "left": {
+      "name": "Penrose Haulage LLC",
+      "address": "6401 Dunmoor Yard Rd, Knoxville, TN 37902",
+      "jurisdiction": "TN",
+      "identifiers": {
+        "usdot": "3157876"
+      }
+    },
+    "right": {
+      "name": "Penrose Haulage, L.L.C.",
+      "address": "915 Gaunt Depot Ln, Chattanooga, TN 37402",
+      "jurisdiction": "Tennessee",
+      "identifiers": {
+        "usdot": "3157876"
+      }
+    },
+    "same": true,
+    "reason": "Same US DOT number; two terminals of one carrier."
+  },
+  {
+    "id": "holdout-identity-012",
+    "left": {
+      "name": "Tavenhill Plumbing LLC",
+      "address": "412 Wexmoor Ave, Suite 200, Peoria, IL 61602",
+      "jurisdiction": "IL",
+      "identifiers": {
+        "ein": "35-5487979"
+      }
+    },
+    "right": {
+      "name": "TAVENHILL PLUMBING, L.L.C.",
+      "address": "412 Wexmoor Avenue, Ste 200, Peoria, Illinois 61602",
+      "jurisdiction": "Illinois",
+      "identifiers": {
+        "ein": "355487979"
+      }
+    },
+    "same": true,
+    "reason": "Same EIN; legal form punctuation, case and state spelling differ."
+  },
+  {
+    "id": "holdout-identity-013",
+    "left": {
+      "name": "Vestmark Elektro AS",
+      "jurisdiction": "Norway",
+      "identifiers": {
+        "orgnr": "850154481"
+      }
+    },
+    "right": {
+      "name": "Vestmark Montasje AS",
+      "jurisdiction": "Norway",
+      "identifiers": {
+        "orgnr": "951576441"
+      }
+    },
+    "same": false,
+    "reason": "Different names and organisation numbers."
+  },
+  {
+    "id": "holdout-identity-014",
+    "left": {
+      "name": "Stonecrest Bike Rentals LLC",
+      "address": "450 Tern Cove Ave, Duluth, MN 55802",
+      "jurisdiction": "MN",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Stonecrest Candle Works LLC",
+      "address": "450 Tern Cove Ave, Duluth, MN 55802",
+      "jurisdiction": "MN",
+      "identifiers": {}
+    },
+    "same": false,
+    "reason": "Different legal names at one shared address; a shared address is not identity."
+  },
+  {
+    "id": "holdout-identity-015",
+    "left": {
+      "name": "Hollisford Community Bank",
+      "address": "8 Tern Point Plaza, Erie, PA 16501",
+      "jurisdiction": "PA",
+      "identifiers": {
+        "fdic_cert": "12643"
+      }
+    },
+    "right": {
+      "name": "HOLLISFORD COMMUNITY BANK",
+      "address": "8 Tern Point Plz, Erie, Pennsylvania 16501",
+      "jurisdiction": "PA",
+      "identifiers": {
+        "fdic_cert": "12643"
+      }
+    },
+    "same": true,
+    "reason": "Same FDIC certificate; case and street suffix differ."
+  },
+  {
+    "id": "holdout-identity-016",
+    "left": {
+      "name": "Havelock Upholstery LLC",
+      "address": "3 Birch Tarn Rd, Missoula, MT 59801",
+      "jurisdiction": "MT",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Havelock Upholstery, L.L.C.",
+      "address": "3 Birch Tarn Road, Missoula, Montana 59801",
+      "jurisdiction": "MT",
+      "identifiers": {}
+    },
+    "same": true,
+    "reason": "LLC punctuation and street suffix differ; same address."
+  },
+  {
+    "id": "holdout-identity-017",
+    "left": {
+      "name": "The Maplestone Print Shop Inc",
+      "address": "1425 Orrin Park Ave, Salem, OR 97301",
+      "jurisdiction": "OR",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Maplestone Print Shop, Inc.",
+      "address": "1425 Orrin Park Avenue, Salem, Oregon 97301",
+      "jurisdiction": "OR",
+      "identifiers": {}
+    },
+    "same": true,
+    "reason": "Leading article dropped; same full address."
+  },
+  {
+    "id": "holdout-identity-018",
+    "left": {
+      "name": "Greywater Pool Service LLC",
+      "address": "7305 W. Kinnerly St, Phoenix, AZ 85003",
+      "jurisdiction": "AZ",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Greywater Pool Service L.L.C.",
+      "address": "7305 West Kinnerly Street, Phoenix, Arizona 85003",
+      "jurisdiction": "AZ",
+      "identifiers": {}
+    },
+    "same": true,
+    "reason": "Direction and suffix abbreviations; same address."
+  },
+  {
+    "id": "holdout-identity-019",
+    "left": {
+      "name": "Maplewood Auto Glass LLC",
+      "address": "701 Dray Cove Ln, Salem, OR 97301",
+      "jurisdiction": "OR",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Maplewood Auto Parts LLC",
+      "address": "92 Calder Wick Ave, Salem, OR 97302",
+      "jurisdiction": "OR",
+      "identifiers": {}
+    },
+    "same": false,
+    "reason": "Similar names but a different core word; different full addresses."
+  },
+  {
+    "id": "holdout-identity-020",
+    "left": {
+      "name": "Birchmont Cabinetry Inc.",
+      "address": "145 Tamsin Row, Ottawa, ON K1P 5G4",
+      "jurisdiction": "ON",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Birchmont Flooring Inc.",
+      "address": "19 Elwick Gate St, Ottawa, ON K1N 5T2",
+      "jurisdiction": "ON",
+      "identifiers": {}
+    },
+    "same": false,
+    "reason": "Similar names but a different core word; different full addresses."
+  },
+  {
+    "id": "holdout-identity-021",
+    "left": {
+      "name": "Eastgate Tire & Wheel Inc",
+      "address": "1904 Wolcott Fen Rd, Montgomery, AL 36104",
+      "jurisdiction": "AL",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Eastgate Tire and Wheel Inc.",
+      "address": "1904 Wolcott Fen Road, Montgomery, Alabama 36104",
+      "jurisdiction": "AL",
+      "identifiers": {}
+    },
+    "same": true,
+    "reason": "Ampersand and suffix differ; same address."
+  },
+  {
+    "id": "holdout-identity-022",
+    "left": {
+      "name": "Quillwood Landscape Services, Inc",
+      "address": "1550 Harrow Ridge Rd, Dayton, OH 45402",
+      "jurisdiction": "OH",
+      "identifiers": {
+        "ein": "20-0135804"
+      }
+    },
+    "right": {
+      "name": "Quillwood Landscape Services Inc",
+      "address": "PO Box 4410, Dayton, OH 45401",
+      "jurisdiction": "OH",
+      "identifiers": {
+        "ein": "200135804"
+      }
+    },
+    "same": true,
+    "reason": "Same EIN with and without hyphen; mailing address differs from the premises."
+  },
+  {
+    "id": "holdout-identity-023",
+    "left": {
+      "name": "Brightwater Cleaning Services Inc",
+      "address": "901 Lorne Spit Rd, Spokane, WA 99201",
+      "jurisdiction": "WA",
+      "identifiers": {
+        "ein": "32-2120898"
+      }
+    },
+    "right": {
+      "name": "Brightwater Cleaning Services, Inc.",
+      "address": "14 Hedgerow Quay, Tacoma, WA 98402",
+      "jurisdiction": "WA",
+      "identifiers": {
+        "ein": "46-1631381"
+      }
+    },
+    "same": false,
+    "reason": "Same name but different EINs and addresses."
+  },
+  {
+    "id": "holdout-identity-024",
+    "left": {
+      "name": "Bellweather Pet Supplies, Inc.",
+      "address": "1200 N. Pellwick Blvd Ste 4B, Tulsa, OK 74103",
+      "jurisdiction": "OK",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Bellweather Pet Supplies Inc",
+      "address": "1200 North Pellwick Boulevard, Suite 4B, Tulsa, Oklahoma 74103-2210",
+      "jurisdiction": "OK",
+      "identifiers": {}
+    },
+    "same": true,
+    "reason": "Comma, direction, suite and ZIP+4 differ; same address."
+  },
+  {
+    "id": "holdout-identity-025",
+    "left": {
+      "name": "Padaria Serra Dourada Ltda",
+      "address": "Rua Alvorada Nova 218, Sala 2, Campinas - SP, 13010-000",
+      "jurisdiction": "SP",
+      "identifiers": {
+        "cnpj": "53.005.888/0001-11"
+      }
+    },
+    "right": {
+      "name": "Padaria Serra Dourada Limitada",
+      "address": "Rua Alvorada Nova 218, Campinas - SP, 13010-000",
+      "jurisdiction": "São Paulo",
+      "identifiers": {
+        "cnpj": "53005888000111"
+      }
+    },
+    "same": true,
+    "reason": "Same CNPJ in punctuated and plain form; Ltda written out."
+  },
+  {
+    "id": "holdout-identity-026",
+    "left": {
+      "name": "O’Halloran Plumbing LLC",
+      "address": "33 Skerry Hollow Ln, Burlington, VT 05401",
+      "jurisdiction": "VT",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "O'Halloran Plumbing, LLC",
+      "address": "33 Skerry Hollow Lane, Burlington, Vermont 05401",
+      "jurisdiction": "VT",
+      "identifiers": {}
+    },
+    "same": true,
+    "reason": "Apostrophe style and suffix differ; same address."
+  },
+  {
+    "id": "holdout-identity-027",
+    "left": {
+      "name": "Maison Orvane SARL",
+      "address": "14 rue Mathilde Orvane, 69003 Lyon",
+      "jurisdiction": "France",
+      "identifiers": {
+        "siren": "863 812 236"
+      }
+    },
+    "right": {
+      "name": "MAISON ORVANE S.A.R.L.",
+      "address": "14 rue Mathilde Orvane, 69003 Lyon",
+      "jurisdiction": "France",
+      "identifiers": {
+        "siren": "863812236"
+      }
+    },
+    "same": true,
+    "reason": "Same SIREN with and without spaces; legal form punctuation and case differ."
+  },
+  {
+    "id": "holdout-identity-028",
+    "left": {
+      "name": "Dale’s Hardware LLC",
+      "address": "2060 Pinion Fell Ave, Laredo, TX 78040",
+      "jurisdiction": "TX",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Dale's Hardware LLC",
+      "address": "2060 Pinion Fell Avenue, Laredo, Texas 78040",
+      "jurisdiction": "TX",
+      "identifiers": {}
+    },
+    "same": true,
+    "reason": "Curly versus straight apostrophe; same address."
+  },
+  {
+    "id": "holdout-identity-029",
+    "left": {
+      "name": "Mecânica Rio Claro Ltda",
+      "address": "Rua Ipê Branco 77, Rio de Janeiro - RJ, 20040-000",
+      "jurisdiction": "RJ",
+      "identifiers": {
+        "cnpj": "93117961000161"
+      }
+    },
+    "right": {
+      "name": "Mecanica Rio Claro Ltda.",
+      "address": "Rua Ipe Branco 77, Rio de Janeiro - RJ, 20040-000",
+      "jurisdiction": "RJ",
+      "identifiers": {
+        "cnpj": "93.117.961/0001-61"
+      }
+    },
+    "same": true,
+    "reason": "Same CNPJ; accent folding and trailing period."
+  },
+  {
+    "id": "holdout-identity-030",
+    "left": {
+      "name": "Fourth Wave Surf Shop Inc",
+      "address": "41 Gannet Hythe Rd, Tampa, FL 33602",
+      "jurisdiction": "FL",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Fourth Dawn Surf Shop Inc",
+      "address": "905 Ashlar Pass Ave, Tampa, FL 33606",
+      "jurisdiction": "FL",
+      "identifiers": {}
+    },
+    "same": false,
+    "reason": "Different name word (ordinal, saint or direction); different addresses."
+  },
+  {
+    "id": "holdout-identity-031",
+    "left": {
+      "name": "Pellwick Accounting LLC",
+      "address": "300 Thornquill Blvd Suite 300, Wichita, KS 67202",
+      "jurisdiction": "KS",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Pellwick Architects LLC",
+      "address": "300 Thornquill Blvd Suite 300, Wichita, KS 67202",
+      "jurisdiction": "KS",
+      "identifiers": {}
+    },
+    "same": false,
+    "reason": "Different legal names at one shared address; a shared address is not identity."
+  },
+  {
+    "id": "holdout-identity-032",
+    "left": {
+      "name": "Cabinet Valmorin SARL",
+      "address": "27 rue Odile Pellisson, 67000 Strasbourg",
+      "jurisdiction": "France",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Garage Valmorin SARL",
+      "address": "27 rue Odile Pellisson, 67000 Strasbourg",
+      "jurisdiction": "France",
+      "identifiers": {}
+    },
+    "same": false,
+    "reason": "Different legal names at one shared address; a shared address is not identity."
+  },
+  {
+    "id": "holdout-identity-033",
+    "left": {
+      "name": "Riverbend Cycle Works LLC",
+      "address": "870 Sallow Reach Dr Ste 210, Spokane, WA 99201",
+      "jurisdiction": "WA",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Riverbend Cycle Works, LLC",
+      "address": "870 Sallow Reach Drive, Suite 210, Spokane, WA 99201",
+      "jurisdiction": "WA",
+      "identifiers": {}
+    },
+    "same": true,
+    "reason": "Suite and suffix abbreviations differ; same address."
+  },
+  {
+    "id": "holdout-identity-034",
+    "left": {
+      "name": "Metalúrgica Santa Rita Ltda",
+      "jurisdiction": "BA",
+      "identifiers": {
+        "cnpj": "63609073000103"
+      }
+    },
+    "right": {
+      "name": "Metalurgica Santa Rita S.A.",
+      "jurisdiction": "RS",
+      "identifiers": {
+        "cnpj": "02199080000181"
+      }
+    },
+    "same": false,
+    "reason": "Different legal forms, CNPJ numbers and states."
+  },
+  {
+    "id": "holdout-identity-035",
+    "left": {
+      "name": "Seventh Avenue Deli Inc",
+      "address": "62 Calden Quay Rd, Albany, NY 12207",
+      "jurisdiction": "NY",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Ninth Avenue Deli Inc",
+      "address": "7 Sparrow Ledge Ave, Albany, NY 12208",
+      "jurisdiction": "NY",
+      "identifiers": {}
+    },
+    "same": false,
+    "reason": "Different name word (ordinal, saint or direction); different addresses."
+  },
+  {
+    "id": "holdout-identity-036",
+    "left": {
+      "name": "Ostwald Courier LLC",
+      "address": "15 Tern Fell Ave, Lexington, KY 40507",
+      "jurisdiction": "KY",
+      "identifiers": {
+        "usdot": "3152769"
+      }
+    },
+    "right": {
+      "name": "Ostwald Courier Inc",
+      "address": "15 Tern Fell Ave, Lexington, KY 40507",
+      "jurisdiction": "KY",
+      "identifiers": {
+        "usdot": "2170023"
+      }
+    },
+    "same": false,
+    "reason": "Same address but different legal forms and different registration numbers."
+  },
+  {
+    "id": "holdout-identity-037",
+    "left": {
+      "name": "Larkmoor Floral Design Inc",
+      "address": "14 Ember Cross, Knoxville, TN 37902",
+      "jurisdiction": "TN",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Larkmoor Tax Services Inc",
+      "address": "14 Ember Cross, Knoxville, TN 37902",
+      "jurisdiction": "TN",
+      "identifiers": {}
+    },
+    "same": false,
+    "reason": "Different legal names at one shared address; a shared address is not identity."
+  },
+  {
+    "id": "holdout-identity-038",
+    "left": {
+      "name": "Saint Ysolde Catering LLC",
+      "address": "14 Tamsin Spit Rd, Phoenix, AZ 85003",
+      "jurisdiction": "AZ",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Saint Perrin Catering LLC",
+      "address": "360 Orrin Quay Ave, Phoenix, AZ 85004",
+      "jurisdiction": "AZ",
+      "identifiers": {}
+    },
+    "same": false,
+    "reason": "Different name word (ordinal, saint or direction); different addresses."
+  },
+  {
+    "id": "holdout-identity-039",
+    "left": {
+      "name": "Atelier Pelisson SAS",
+      "address": "16 quai Ondine Mauve, 44000 Nantes",
+      "jurisdiction": "France",
+      "identifiers": {
+        "siren": "893085076"
+      }
+    },
+    "right": {
+      "name": "Atelier Pelisson SARL",
+      "address": "7 place Thibault Orme, 35000 Rennes",
+      "jurisdiction": "France",
+      "identifiers": {
+        "siren": "438916462"
+      }
+    },
+    "same": false,
+    "reason": "Different legal forms and SIREN numbers."
+  },
+  {
+    "id": "holdout-identity-040",
+    "left": {
+      "name": "Müller & Brandt Tooling Inc",
+      "address": "88 Corvale Dr, Duluth, MN 55802",
+      "jurisdiction": "MN",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Mueller and Brandt Tooling Inc.",
+      "address": "88 Corvale Drive, Duluth, Minnesota 55802",
+      "jurisdiction": "MN",
+      "identifiers": {}
+    },
+    "same": true,
+    "reason": "Umlaut digraph and ampersand; same address."
+  },
+  {
+    "id": "holdout-identity-041",
+    "left": {
+      "name": "Trellisford Engineering LLC",
+      "address": "95 Quarrel Hill Rd, Provo, UT 84601",
+      "jurisdiction": "UT",
+      "identifiers": {
+        "uei": "RCAK9R3A6FYU"
+      }
+    },
+    "right": {
+      "name": "Trellisford Engineering, LLC",
+      "address": "95 Quarrel Hill Road, Provo, Utah 84601",
+      "jurisdiction": "UT",
+      "identifiers": {
+        "uei": "rcak9r3a6fyu"
+      }
+    },
+    "same": true,
+    "reason": "Same UEI (case differs); comma and street suffix differ."
+  },
+  {
+    "id": "holdout-identity-042",
+    "left": {
+      "name": "East Gate Storage LLC",
+      "address": "310 Orme Spur Rd, Macon, GA 31201",
+      "jurisdiction": "GA",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "West Gate Storage LLC",
+      "address": "19 Tansy Row Ave, Macon, GA 31204",
+      "jurisdiction": "GA",
+      "identifiers": {}
+    },
+    "same": false,
+    "reason": "Different name word (ordinal, saint or direction); different addresses."
+  },
+  {
+    "id": "holdout-identity-043",
+    "left": {
+      "name": "La Maison Corvelle SARL",
+      "address": "18 rue Odile Brantôme, 33000 Bordeaux",
+      "jurisdiction": "France",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Maison Corvelle S.A.R.L.",
+      "address": "18 rue Odile Brantome, 33000 Bordeaux",
+      "jurisdiction": "France",
+      "identifiers": {}
+    },
+    "same": true,
+    "reason": "Leading article, accent and legal form punctuation; same address."
+  },
+  {
+    "id": "holdout-identity-044",
+    "left": {
+      "name": "Granholmen Bygg AS",
+      "jurisdiction": "Norway",
+      "identifiers": {
+        "orgnr": "915 651 003"
+      }
+    },
+    "right": {
+      "name": "Granholmen Bygg AS",
+      "jurisdiction": "Norway",
+      "identifiers": {
+        "orgnr": "935 049 288"
+      }
+    },
+    "same": false,
+    "reason": "Identical names with different organisation numbers."
+  },
+  {
+    "id": "holdout-identity-045",
+    "left": {
+      "name": "Café Lindqvist LLC",
+      "address": "742 Harbrook St, Savannah, GA 31401",
+      "jurisdiction": "GA",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Cafe Lindqvist, L.L.C.",
+      "address": "742 Harbrook Street, Savannah, GA 31401",
+      "jurisdiction": "GA",
+      "identifiers": {}
+    },
+    "same": true,
+    "reason": "Accent folding and LLC punctuation; same address."
+  },
+  {
+    "id": "holdout-identity-046",
+    "left": {
+      "name": "Étienne Barrault et Fils SARL",
+      "address": "40 rue Corentine Aubrac, 35000 Rennes",
+      "jurisdiction": "France",
+      "identifiers": {
+        "siren": "680592342"
+      }
+    },
+    "right": {
+      "name": "Etienne Barrault & Fils SARL",
+      "address": "40 rue Corentine Aubrac, 35000 Rennes",
+      "jurisdiction": "France",
+      "identifiers": {
+        "siren": "680592342"
+      }
+    },
+    "same": true,
+    "reason": "Same SIREN; accent and connective differ."
+  },
+  {
+    "id": "holdout-identity-047",
+    "left": {
+      "name": "Pinecrest Moving Services LLC",
+      "address": "12 Dray Hill Rd, Salem, OR 97301",
+      "jurisdiction": "OR",
+      "identifiers": {
+        "usdot": "1357497"
+      }
+    },
+    "right": {
+      "name": "Pinecrest Moving Services LLC",
+      "address": "12 Dray Hill Rd, Billings, MT 59101",
+      "jurisdiction": "MT",
+      "identifiers": {
+        "usdot": "3172362"
+      }
+    },
+    "same": false,
+    "reason": "Same name and street, different US DOT numbers and states."
+  },
+  {
+    "id": "holdout-identity-048",
+    "left": {
+      "name": "Brannock & Sons Masonry LLC",
+      "address": "27 Calder Mill Ln, Raleigh, NC 27601",
+      "jurisdiction": "NC",
+      "identifiers": {
+        "ein": "87-9120896"
+      }
+    },
+    "right": {
+      "name": "Brannock and Sons Masonry, LLC",
+      "address": "910 Ferris Quay Rd, Durham, NC 27701",
+      "jurisdiction": "North Carolina",
+      "identifiers": {
+        "ein": "87-9120896"
+      }
+    },
+    "same": true,
+    "reason": "Same EIN; ampersand versus 'and'; second establishment in another city."
+  },
+  {
+    "id": "holdout-identity-049",
+    "left": {
+      "name": "Maison Orvane Traiteur SARL",
+      "address": "8 rue Pelisson Vert, 69002 Lyon",
+      "jurisdiction": "France",
+      "identifiers": {
+        "siren": "707374666"
+      }
+    },
+    "right": {
+      "name": "Maison Orvane Traiteur SARL",
+      "address": "31 rue Aurèle Brandt, 21000 Dijon",
+      "jurisdiction": "France",
+      "identifiers": {
+        "siren": "489 682 260"
+      }
+    },
+    "same": false,
+    "reason": "Same name, different SIREN numbers and cities."
+  },
+  {
+    "id": "holdout-identity-050",
+    "left": {
+      "name": "St. Cormac Auto Body LLC",
+      "address": "55 Ember Fell Rd Rd, Wichita, KS 67202",
+      "jurisdiction": "KS",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "St. Davin Auto Body LLC",
+      "address": "2 Larch Hythe Ave, Wichita, KS 67203",
+      "jurisdiction": "KS",
+      "identifiers": {}
+    },
+    "same": false,
+    "reason": "Different name word (ordinal, saint or direction); different addresses."
+  },
+  {
+    "id": "holdout-identity-051",
+    "left": {
+      "name": "Tolliver & Reyes Surveying PLLC",
+      "address": "15 Larkmoor Pass, Charleston, SC 29401",
+      "jurisdiction": "SC",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Tolliver and Reyes Surveying, PLLC",
+      "address": "15 Larkmoor Pass, Charleston, SC 29401",
+      "jurisdiction": "SC",
+      "identifiers": {}
+    },
+    "same": true,
+    "reason": "Ampersand and comma differ; same address."
+  },
+  {
+    "id": "holdout-identity-052",
+    "left": {
+      "name": "Ashgrove Analytics LLC",
+      "address": "5 Tamarind Spur, Tucson, AZ 85701",
+      "jurisdiction": "AZ",
+      "identifiers": {
+        "uei": "JZUT4K3EUYZU"
+      }
+    },
+    "right": {
+      "name": "Ashgrove Analytics LLC",
+      "address": "880 Corrow Ledge, Albuquerque, NM 87102",
+      "jurisdiction": "NM",
+      "identifiers": {
+        "uei": "KBQYYWTHVTC7"
+      }
+    },
+    "same": false,
+    "reason": "Same name, different UEIs and states."
+  },
+  {
+    "id": "holdout-identity-053",
+    "left": {
+      "name": "Padaria Pão Quente Ltda",
+      "address": "Rua Marechal Teixeira 55, Campinas - SP, 13010-000",
+      "jurisdiction": "SP",
+      "identifiers": {
+        "cnpj": "96.470.673/0001-84"
+      }
+    },
+    "right": {
+      "name": "Padaria Pão Quente Ltda",
+      "address": "Rua Tupinambás Novos 902, Londrina - PR, 86010-000",
+      "jurisdiction": "PR",
+      "identifiers": {
+        "cnpj": "38.493.606/0001-89"
+      }
+    },
+    "same": false,
+    "reason": "Same name, different CNPJ numbers and states."
+  },
+  {
+    "id": "holdout-identity-054",
+    "left": {
+      "name": "Corvane Valley Bank",
+      "address": "101 Lantern Hollow Rd, Macon, GA 31201",
+      "jurisdiction": "GA",
+      "identifiers": {
+        "fdic_cert": "51465"
+      }
+    },
+    "right": {
+      "name": "The Corvane Valley Bank",
+      "address": "33 Alder Cross St, Warner Robins, GA 31088",
+      "jurisdiction": "GA",
+      "identifiers": {
+        "fdic_cert": "51465"
+      }
+    },
+    "same": true,
+    "reason": "Same FDIC certificate; leading article; branch address differs."
+  },
+  {
+    "id": "holdout-identity-055",
+    "left": {
+      "name": "Highland Park Tailors LLC",
+      "address": "6 Kestrel Fell Rd, Provo, UT 84601",
+      "jurisdiction": "UT",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Hillcrest Park Tailors LLC",
+      "address": "77 Mossgate Row Ave, Provo, UT 84604",
+      "jurisdiction": "UT",
+      "identifiers": {}
+    },
+    "same": false,
+    "reason": "Different name word (ordinal, saint or direction); different addresses."
+  },
+  {
+    "id": "holdout-identity-056",
+    "left": {
+      "name": "The Harlow Street Laundry LLC",
+      "address": "205 Ivybridge St, Rochester, NY 14604",
+      "jurisdiction": "NY",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Harlow Street Laundry LLC",
+      "address": "205 Ivybridge Street, Rochester, NY 14604",
+      "jurisdiction": "NY",
+      "identifiers": {}
+    },
+    "same": true,
+    "reason": "Leading article dropped; same address."
+  },
+  {
+    "id": "holdout-identity-057",
+    "left": {
+      "name": "De Vries en Zonen Roofing LLC",
+      "address": "9 Goldfinch Hill Rd, Salt Lake City, UT 84101",
+      "jurisdiction": "UT",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "De Vries & Zonen Roofing LLC",
+      "address": "9 Goldfinch Hill Road, Salt Lake City, UT 84101",
+      "jurisdiction": "UT",
+      "identifiers": {}
+    },
+    "same": true,
+    "reason": "Dutch 'en' versus ampersand; same address."
+  },
+  {
+    "id": "holdout-identity-058",
+    "left": {
+      "name": "Dunmere Print & Copy LLC",
+      "address": "2100 Coriander Quay, Suite 5, Reno, NV 89501",
+      "jurisdiction": "NV",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Dunmere Legal Staffing LLC",
+      "address": "2100 Coriander Quay, Suite 5, Reno, NV 89501",
+      "jurisdiction": "NV",
+      "identifiers": {}
+    },
+    "same": false,
+    "reason": "Different legal names at one shared address; a shared address is not identity."
+  },
+  {
+    "id": "holdout-identity-059",
+    "left": {
+      "name": "Casa Verde Papelaria Ltda",
+      "address": "Rua Dona Aurelina 130, Sala 7, Salvador - BA, 40020-000",
+      "jurisdiction": "BA",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Casa Verde Informática Ltda",
+      "address": "Rua Dona Aurelina 130, Sala 7, Salvador - BA, 40020-000",
+      "jurisdiction": "BA",
+      "identifiers": {}
+    },
+    "same": false,
+    "reason": "Different legal names at one shared address; a shared address is not identity."
+  },
+  {
+    "id": "holdout-identity-060",
+    "left": {
+      "name": "Boulangerie Valcourt SARL",
+      "address": "6 rue Gaspard Ormeau, 59000 Lille",
+      "jurisdiction": "France",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Boucherie Valcourt SARL",
+      "address": "44 rue Eliane Thorel, 59800 Lille",
+      "jurisdiction": "France",
+      "identifiers": {}
+    },
+    "same": false,
+    "reason": "Similar names but a different core word; different full addresses."
+  },
+  {
+    "id": "holdout-identity-061",
+    "left": {
+      "name": "Maplecrest Snow Removal Inc.",
+      "address": "412 Thornquill Rd, Calgary, AB T2P 3H9",
+      "jurisdiction": "AB",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "MAPLECREST SNOW REMOVAL INC",
+      "address": "412 Thornquill Road, Calgary, Alberta T2P 3H9",
+      "jurisdiction": "Alberta",
+      "identifiers": {}
+    },
+    "same": true,
+    "reason": "Case and street suffix differ; same Canadian address."
+  },
+  {
+    "id": "holdout-identity-062",
+    "left": {
+      "name": "Ridgeline Fabrication & Welding LLC",
+      "address": "77 Sorrel Gap Rd, Madison, WI 53703",
+      "jurisdiction": "WI",
+      "identifiers": {
+        "ein": "87-6269250"
+      }
+    },
+    "right": {
+      "name": "Ridgeline Fabrication and Welding LLC",
+      "address": "310 Pike Wren Ln, Dayton, OH 45402",
+      "jurisdiction": "OH",
+      "identifiers": {
+        "ein": "27-9024956"
+      }
+    },
+    "same": false,
+    "reason": "Same name in different states with different EINs."
+  },
+  {
+    "id": "holdout-identity-063",
+    "left": {
+      "name": "Livraria Vento Sul Ltda",
+      "address": "Rua Almirante Zephyrino 410, Sala 3, Curitiba - PR, 80010-000",
+      "jurisdiction": "PR",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Livraria Vento Sul Limitada",
+      "address": "Rua Almirante Zephyrino 410, Sala 3, Curitiba - PR, 80010-000",
+      "jurisdiction": "Paraná",
+      "identifiers": {}
+    },
+    "same": true,
+    "reason": "Ltda written out; same address; state abbreviation versus name."
+  },
+  {
+    "id": "holdout-identity-064",
+    "left": {
+      "name": "Ostrander Glass & Mirror LLC",
+      "address": "46 Kelling Ct Unit 12, Omaha, NE 68102",
+      "jurisdiction": "NE",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Ostrander Glass and Mirror LLC",
+      "address": "46 Kelling Court #12, Omaha, NE 68102",
+      "jurisdiction": "NE",
+      "identifiers": {}
+    },
+    "same": true,
+    "reason": "Unit notation and ampersand differ; same address."
+  },
+  {
+    "id": "holdout-identity-065",
+    "left": {
+      "name": "Silverlake Roofing LLC",
+      "address": "20 Brook Marl Rd, Reno, NV 89501",
+      "jurisdiction": "NV",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Silverton Roofing LLC",
+      "address": "615 Kestrel Hythe, Reno, NV 89502",
+      "jurisdiction": "NV",
+      "identifiers": {}
+    },
+    "same": false,
+    "reason": "Similar names but a different core word; different full addresses."
+  },
+  {
+    "id": "holdout-identity-066",
+    "left": {
+      "name": "Nordhavn Tang AS",
+      "address": "Kaigata 14, Bergen",
+      "jurisdiction": "Norway",
+      "identifiers": {
+        "orgnr": "856128075"
+      }
+    },
+    "right": {
+      "name": "Nordhavn Tang AS",
+      "address": "Skansen 3, Stavanger",
+      "jurisdiction": "Norway",
+      "identifiers": {
+        "orgnr": "856128075"
+      }
+    },
+    "same": true,
+    "reason": "Same organisation number; identical name; different establishments."
+  },
+  {
+    "id": "holdout-identity-067",
+    "left": {
+      "name": "Kellerman Roofing Inc",
+      "address": "7 Orme Spit, Peoria, IL 61602",
+      "jurisdiction": "IL",
+      "identifiers": {
+        "ein": "23-0070466"
+      }
+    },
+    "right": {
+      "name": "Kellerman Roofing LLC",
+      "address": "7 Orme Spit, Peoria, IL 61602",
+      "jurisdiction": "IL",
+      "identifiers": {
+        "ein": "20-9711997"
+      }
+    },
+    "same": false,
+    "reason": "Same address but different legal forms and different registration numbers."
+  },
+  {
+    "id": "holdout-identity-068",
+    "left": {
+      "name": "Corvane Irrigation LLC",
+      "address": "3300 N. Plover Ave, Suite 12, Reno, NV 89501",
+      "jurisdiction": "NV",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "CORVANE IRRIGATION LLC",
+      "address": "3300 North Plover Avenue, Ste 12, Reno, Nevada 89501",
+      "jurisdiction": "NV",
+      "identifiers": {}
+    },
+    "same": true,
+    "reason": "Case, direction and suite abbreviations differ; same address."
+  },
+  {
+    "id": "holdout-identity-069",
+    "left": {
+      "name": "Fjellbakken Maskin AS",
+      "jurisdiction": "Norway",
+      "identifiers": {
+        "orgnr": "825 485 236"
+      }
+    },
+    "right": {
+      "name": "FJELLBAKKEN MASKIN AS",
+      "jurisdiction": "Norway",
+      "identifiers": {
+        "orgnr": "825485236"
+      }
+    },
+    "same": true,
+    "reason": "Same organisation number with and without spaces; case differs."
+  },
+  {
+    "id": "holdout-identity-070",
+    "left": {
+      "name": "Pellwick Electric, Inc.",
+      "address": "61 Anselm Row, Albany, NY 12207",
+      "jurisdiction": "NY",
+      "identifiers": {
+        "ein": "308180064"
+      }
+    },
+    "right": {
+      "name": "Pellwick Electric Inc",
+      "identifiers": {
+        "ein": "30-8180064"
+      }
+    },
+    "same": true,
+    "reason": "Same EIN in two layouts; second record carries only name and identifier."
+  },
+  {
+    "id": "holdout-identity-071",
+    "left": {
+      "name": "North Fork Orchards Inc",
+      "address": "88 Alder Wick Rd, Spokane, WA 99201",
+      "jurisdiction": "WA",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "South Fork Orchards Inc",
+      "address": "920 Pennant Fen Ave, Spokane, WA 99208",
+      "jurisdiction": "WA",
+      "identifiers": {}
+    },
+    "same": false,
+    "reason": "Different name word (ordinal, saint or direction); different addresses."
+  },
+  {
+    "id": "holdout-identity-072",
+    "left": {
+      "name": "Marlow Freight Inc",
+      "address": "90 Dray Cross Rd, Tulsa, OK 74103",
+      "jurisdiction": "OK",
+      "identifiers": {
+        "usdot": "2842785"
+      }
+    },
+    "right": {
+      "name": "Marlow Freight LLC",
+      "address": "90 Dray Cross Rd, Tulsa, OK 74103",
+      "jurisdiction": "OK",
+      "identifiers": {
+        "usdot": "2029602"
+      }
+    },
+    "same": false,
+    "reason": "Same address but different legal forms and different registration numbers."
+  },
+  {
+    "id": "holdout-identity-073",
+    "left": {
+      "name": "Fenwick Tool & Die Inc",
+      "address": "340 Corvale Hythe, Erie, PA 16501",
+      "jurisdiction": "PA",
+      "identifiers": {
+        "ein": "35-1647503"
+      }
+    },
+    "right": {
+      "name": "Fenwick Tool & Die LLC",
+      "address": "340 Corvale Hythe, Erie, PA 16501",
+      "jurisdiction": "PA",
+      "identifiers": {
+        "ein": "27-3976434"
+      }
+    },
+    "same": false,
+    "reason": "Same address but different legal forms and different registration numbers."
+  },
+  {
+    "id": "holdout-identity-074",
+    "left": {
+      "name": "Greenfield Tile & Stone Inc",
+      "address": "14 Sparrow Hythe, Madison, WI 53703",
+      "jurisdiction": "WI",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Greenfield Tile & Supply Inc",
+      "address": "380 Orrin Gate, Madison, WI 53704",
+      "jurisdiction": "WI",
+      "identifiers": {}
+    },
+    "same": false,
+    "reason": "Similar names but a different core word; different full addresses."
+  },
+  {
+    "id": "holdout-identity-075",
+    "left": {
+      "name": "Third Avenue Tailors LLC",
+      "address": "19 Mossgate Blvd, Wichita, KS 67202",
+      "jurisdiction": "KS",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "3rd Avenue Tailors, LLC",
+      "address": "19 Mossgate Boulevard, Wichita, Kansas 67202",
+      "jurisdiction": "KS",
+      "identifiers": {}
+    },
+    "same": true,
+    "reason": "Written ordinal versus digit form in the name; same address."
+  },
+  {
+    "id": "holdout-identity-076",
+    "left": {
+      "name": "Transportes Vale Alto S.A.",
+      "address": "Av. Brigadeiro Fontenelle 905, Belo Horizonte - MG, 30110-000",
+      "jurisdiction": "MG",
+      "identifiers": {
+        "cnpj": "69153454000107"
+      }
+    },
+    "right": {
+      "name": "Transportes Vale Alto SA",
+      "jurisdiction": "Minas Gerais",
+      "identifiers": {
+        "cnpj": "69.153.454/0001-07"
+      }
+    },
+    "same": true,
+    "reason": "Same CNPJ; S.A. punctuation; abbreviated versus full state name."
+  },
+  {
+    "id": "holdout-identity-077",
+    "left": {
+      "name": "Hartsfield Tutoring LLC",
+      "address": "9 Mallow Fen Ln, Suite 2, Fresno, CA 93721",
+      "jurisdiction": "CA",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Hartsfield Bookkeeping LLC",
+      "address": "9 Mallow Fen Ln, Suite 2, Fresno, CA 93721",
+      "jurisdiction": "CA",
+      "identifiers": {}
+    },
+    "same": false,
+    "reason": "Different legal names at one shared address; a shared address is not identity."
+  },
+  {
+    "id": "holdout-identity-078",
+    "left": {
+      "name": "1st Ward Hardware LLC",
+      "address": "501 Pewter Hythe Rd, Knoxville, TN 37902",
+      "jurisdiction": "TN",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "2nd Ward Hardware LLC",
+      "address": "71 Marl Gate Rd Ave, Knoxville, TN 37915",
+      "jurisdiction": "TN",
+      "identifiers": {}
+    },
+    "same": false,
+    "reason": "Different name word (ordinal, saint or direction); different addresses."
+  },
+  {
+    "id": "holdout-identity-079",
+    "left": {
+      "name": "Halvorsen Quay Partners Ltd",
+      "jurisdiction": "United Kingdom",
+      "identifiers": {
+        "lei": "VFIV008GGQZ0LYHGGR95"
+      }
+    },
+    "right": {
+      "name": "Halvorsen Quay Partners Ltd",
+      "jurisdiction": "Ireland",
+      "identifiers": {
+        "lei": "DXIE0059T73Y2BY8OO58"
+      }
+    },
+    "same": false,
+    "reason": "Same name, different LEIs and jurisdictions."
+  },
+  {
+    "id": "holdout-identity-080",
+    "left": {
+      "name": "Ironbridge Courier Ltd.",
+      "address": "610 Corsair Gate Rd, Ottawa, ON K1P 5G4",
+      "jurisdiction": "ON",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Ironbridge Translation Ltd.",
+      "address": "610 Corsair Gate Rd, Ottawa, ON K1P 5G4",
+      "jurisdiction": "ON",
+      "identifiers": {}
+    },
+    "same": false,
+    "reason": "Different legal names at one shared address; a shared address is not identity."
+  },
+  {
+    "id": "holdout-identity-081",
+    "left": {
+      "name": "Third Street Bakery LLC",
+      "address": "18 Corrow Pass Rd, Akron, OH 44308",
+      "jurisdiction": "OH",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Fifth Street Bakery LLC",
+      "address": "402 Wick Ledge Ave, Akron, OH 44311",
+      "jurisdiction": "OH",
+      "identifiers": {}
+    },
+    "same": false,
+    "reason": "Different name word (ordinal, saint or direction); different addresses."
+  },
+  {
+    "id": "holdout-identity-082",
+    "left": {
+      "name": "Schäfer und Söhne Metalworks LLC",
+      "address": "5 Gantry Mill Rd, Fresno, CA 93721",
+      "jurisdiction": "CA",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Schaefer & Soehne Metalworks LLC",
+      "address": "5 Gantry Mill Road, Fresno, California 93721",
+      "jurisdiction": "CA",
+      "identifiers": {}
+    },
+    "same": true,
+    "reason": "German transliteration and 'und' versus ampersand; same address."
+  },
+  {
+    "id": "holdout-identity-083",
+    "left": {
+      "name": "Sundarra Logistik GmbH",
+      "jurisdiction": "Germany",
+      "identifiers": {
+        "lei": "TPXL005WEFG83L3OFF98"
+      }
+    },
+    "right": {
+      "name": "Sundarra Logistik GmbH",
+      "address": "Hafenstrasse 12, Hamburg",
+      "jurisdiction": "Germany",
+      "identifiers": {
+        "lei": "TPXL005WEFG83L3OFF98"
+      }
+    },
+    "same": true,
+    "reason": "Same LEI and identical name; one record lacks an address."
+  },
+  {
+    "id": "holdout-identity-084",
+    "left": {
+      "name": "Calloway Freight Systems Inc",
+      "address": "4 Lanyard Cross, Raleigh, NC 27601",
+      "jurisdiction": "NC",
+      "identifiers": {
+        "ein": "21-4122842"
+      }
+    },
+    "right": {
+      "name": "Calloway Freight Systems LLC",
+      "address": "4 Lanyard Cross, Tampa, FL 33602",
+      "jurisdiction": "FL",
+      "identifiers": {
+        "ein": "85-6586780"
+      }
+    },
+    "same": false,
+    "reason": "Different legal forms, EINs and states."
+  },
+  {
+    "id": "holdout-identity-085",
+    "left": {
+      "name": "Kestrel Marrow Fund I LLC",
+      "address": "51 Ridley Fenn Plaza, Wilmington, DE 19801",
+      "jurisdiction": "Delaware",
+      "identifiers": {
+        "lei": "IARU00WMYCJ91KEC5N65"
+      }
+    },
+    "right": {
+      "name": "Kestrel Marrow Fund II LLC",
+      "address": "51 Ridley Fenn Plaza, Wilmington, DE 19801",
+      "jurisdiction": "Delaware",
+      "identifiers": {
+        "lei": "EXAG00W3MO5BBJBJHM29"
+      }
+    },
+    "same": false,
+    "reason": "Distinct funds with different LEIs sharing an address."
+  },
+  {
+    "id": "holdout-identity-086",
+    "left": {
+      "name": "Atelier Cobrelle SAS",
+      "address": "22 avenue des Tilleuls Gris, 69007 Lyon",
+      "jurisdiction": "France",
+      "identifiers": {
+        "siren": "899670467"
+      }
+    },
+    "right": {
+      "name": "Atelier Cobrelle S.A.S.",
+      "address": "5 impasse Fauvel, 38000 Grenoble",
+      "jurisdiction": "France",
+      "identifiers": {
+        "siren": "899670467"
+      }
+    },
+    "same": true,
+    "reason": "Same SIREN; S.A.S. punctuation; second establishment elsewhere."
+  },
+  {
+    "id": "holdout-identity-087",
+    "left": {
+      "name": "Delmara Foods Corporation",
+      "address": "730 Sutter Fenn Blvd, Tampa, FL 33602",
+      "jurisdiction": "FL",
+      "identifiers": {
+        "ein": "22-5131036"
+      }
+    },
+    "right": {
+      "name": "Delmara Foods Corp.",
+      "address": "730 Sutter Fenn Boulevard, Tampa, Florida 33602",
+      "jurisdiction": "FL",
+      "identifiers": {
+        "ein": "22-5131036"
+      }
+    },
+    "same": true,
+    "reason": "Same EIN; Corporation abbreviated; street suffix and state spelled differently."
+  },
+  {
+    "id": "holdout-identity-088",
+    "left": {
+      "name": "St. Fenwyn Auto Repair LLC",
+      "address": "601 Caldrey Pike, Akron, OH 44308",
+      "jurisdiction": "OH",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Saint Fenwyn Auto Repair, LLC",
+      "address": "601 Caldrey Pike, Akron, OH 44308",
+      "jurisdiction": "OH",
+      "identifiers": {}
+    },
+    "same": true,
+    "reason": "St. versus Saint; same address."
+  },
+  {
+    "id": "holdout-identity-089",
+    "left": {
+      "name": "Wexholme Valley Bank",
+      "address": "101 Hearth Lantern Rd, Provo, UT 84601",
+      "jurisdiction": "UT",
+      "identifiers": {
+        "fdic_cert": "14671"
+      }
+    },
+    "right": {
+      "name": "Wexholme Valley Bank",
+      "address": "40 Sable Quay, Duluth, MN 55802",
+      "jurisdiction": "MN",
+      "identifiers": {
+        "fdic_cert": "50212"
+      }
+    },
+    "same": false,
+    "reason": "Same name, different FDIC certificates and states."
+  },
+  {
+    "id": "holdout-identity-090",
+    "left": {
+      "name": "Kestrel Marrow Capital LLC",
+      "address": "300 Dunmere Plaza, Wilmington, DE 19801",
+      "jurisdiction": "Delaware",
+      "identifiers": {
+        "lei": "ZZGE0081CQ30P0Y7XQ53"
+      }
+    },
+    "right": {
+      "name": "Kestrel Marrow Capital L.L.C.",
+      "address": "1180 Corvale St, Boston, MA 02110",
+      "jurisdiction": "DE",
+      "identifiers": {
+        "lei": "ZZGE0081CQ30P0Y7XQ53"
+      }
+    },
+    "same": true,
+    "reason": "Same LEI; punctuation of LLC differs; different office addresses."
+  },
+  {
+    "id": "holdout-identity-091",
+    "left": {
+      "name": "Alderbrook Seafood Inc",
+      "address": "1 Gannet Quay Dr, Tacoma, WA 98402",
+      "jurisdiction": "WA",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Alderbrook Software Inc",
+      "address": "1 Gannet Quay Dr, Tacoma, WA 98402",
+      "jurisdiction": "WA",
+      "identifiers": {}
+    },
+    "same": false,
+    "reason": "Different legal names at one shared address; a shared address is not identity."
+  },
+  {
+    "id": "holdout-identity-092",
+    "left": {
+      "name": "Quarry Lane Books Ltd",
+      "address": "58 Pennant Gate Ave, Vancouver, BC V6B 1A1",
+      "jurisdiction": "BC",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Quarry Lane Books Limited",
+      "address": "58 Pennant Gate Avenue, Vancouver, British Columbia V6B 1A1",
+      "jurisdiction": "BC",
+      "identifiers": {}
+    },
+    "same": true,
+    "reason": "Ltd written out; same Canadian address."
+  },
+  {
+    "id": "holdout-identity-093",
+    "left": {
+      "name": "Les Jardins de Vauclaire SARL",
+      "address": "3 chemin Iris Lorrain, 54000 Nancy",
+      "jurisdiction": "France",
+      "identifiers": {
+        "siren": "861563153"
+      }
+    },
+    "right": {
+      "name": "Jardins de Vauclaire SARL",
+      "address": "3 chemin Iris Lorrain, 54000 Nancy",
+      "jurisdiction": "France",
+      "identifiers": {
+        "siren": "861 563 153"
+      }
+    },
+    "same": true,
+    "reason": "Same SIREN; leading French article dropped in one record."
+  },
+  {
+    "id": "holdout-identity-094",
+    "left": {
+      "name": "Wystan Pet Grooming LLC",
+      "address": "77 Plumb Ferry Rd, Savannah, GA 31401",
+      "jurisdiction": "GA",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Wystan Yoga Studio LLC",
+      "address": "77 Plumb Ferry Rd, Savannah, GA 31401",
+      "jurisdiction": "GA",
+      "identifiers": {}
+    },
+    "same": false,
+    "reason": "Different legal names at one shared address; a shared address is not identity."
+  },
+  {
+    "id": "holdout-identity-095",
+    "left": {
+      "name": "Marenvale Shipping B.V.",
+      "jurisdiction": "Netherlands",
+      "identifiers": {
+        "lei": "JCEF00MVGEG21F6AYH67"
+      }
+    },
+    "right": {
+      "name": "Marenvale Shipping BV",
+      "jurisdiction": "Netherlands",
+      "identifiers": {
+        "lei": "JCEF00MVGEG21F6AYH67"
+      }
+    },
+    "same": true,
+    "reason": "Same LEI; B.V. versus BV."
+  },
+  {
+    "id": "holdout-identity-096",
+    "left": {
+      "name": "Halvorsen Quay Holdings Ltd",
+      "address": "Unit 4, 19 Merrin Wharf, Dublin",
+      "jurisdiction": "Ireland",
+      "identifiers": {
+        "lei": "YKYI009KAGA5EUFZF133"
+      }
+    },
+    "right": {
+      "name": "Halvorsen Quay Holdings Limited",
+      "jurisdiction": "Ireland",
+      "identifiers": {
+        "lei": "ykyi009kaga5eufzf133"
+      }
+    },
+    "same": true,
+    "reason": "Same LEI (case differs); Ltd versus Limited."
+  },
+  {
+    "id": "holdout-identity-097",
+    "left": {
+      "name": "Lakeshore Print Works Inc",
+      "address": "65 Gantry Hollow Dr, Duluth, MN 55802",
+      "jurisdiction": "MN",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "Lakeshore Pool Works Inc",
+      "address": "8 Pewter Quay, Duluth, MN 55803",
+      "jurisdiction": "MN",
+      "identifiers": {}
+    },
+    "same": false,
+    "reason": "Similar names but a different core word; different full addresses."
+  },
+  {
+    "id": "holdout-identity-098",
+    "left": {
+      "name": "Northgate Mechanical LLC",
+      "address": "212 Corvale Ave, Omaha, NE 68102",
+      "jurisdiction": "NE",
+      "identifiers": {
+        "ein": "37-8091134"
+      }
+    },
+    "right": {
+      "name": "Northgate Mechanical LLC",
+      "address": "58 Thistlewick Dr, Lincoln, NE 68508",
+      "jurisdiction": "NE",
+      "identifiers": {
+        "ein": "26-2978163"
+      }
+    },
+    "same": false,
+    "reason": "Identical names but different EINs and cities: two entities."
+  },
+  {
+    "id": "holdout-identity-099",
+    "left": {
+      "name": "Lysefjord Kafé AS",
+      "jurisdiction": "Norway",
+      "identifiers": {
+        "orgnr": "817146538"
+      }
+    },
+    "right": {
+      "name": "Lysefjord Kafe AS",
+      "jurisdiction": "Norway",
+      "identifiers": {
+        "orgnr": "817 146 538"
+      }
+    },
+    "same": true,
+    "reason": "Same organisation number; accent folding."
+  },
+  {
+    "id": "holdout-identity-100",
+    "left": {
+      "name": "Fifth Street Pottery Inc",
+      "address": "12 Gannet Run, Lexington, KY 40507",
+      "jurisdiction": "KY",
+      "identifiers": {}
+    },
+    "right": {
+      "name": "5th Street Pottery Inc.",
+      "address": "12 Gannet Run, Lexington, Kentucky 40507",
+      "jurisdiction": "KY",
+      "identifiers": {}
+    },
+    "same": true,
+    "reason": "Written ordinal versus digit form; same address."
+  }
+]

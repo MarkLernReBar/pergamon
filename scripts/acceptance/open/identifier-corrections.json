@@ -1,0 +1,34 @@
+[
+  {
+    "id": "open-pair-094",
+    "side": "right",
+    "key": "orgnr",
+    "before": "991652884",
+    "after": "924054743",
+    "reason": "Case rationale is different organisation numbers; the generator skipped an invalid-check-digit seed (1001) onto seed 1002, so both sides received the same number"
+  },
+  {
+    "id": "open-pair-068",
+    "side": "left",
+    "key": "orgnr",
+    "before": "952038818",
+    "after": "931961748",
+    "reason": "Number was meant to be unique to the Fjordkraft Marin pair but the generator skipped an invalid-check-digit seed (501) onto seed 502, reusing the number of the unrelated Viking Seafood pair (open-pair-032)"
+  },
+  {
+    "id": "open-pair-068",
+    "side": "right",
+    "key": "orgnr",
+    "before": "952038818",
+    "after": "931961748",
+    "reason": "Same generator skip as the left side; both sides of this same-entity pair keep one shared number, now unique to this pair"
+  },
+  {
+    "id": "open-pair-093",
+    "side": "left",
+    "key": "usdot",
+    "before": "1873340",
+    "after": "1640822",
+    "reason": "Number was carried over from the unrelated Wolverine Freight Systems pair (open-pair-099) when the Great Plains pair was renamed; the two companies are unrelated and must not share a carrier registration number"
+  }
+]

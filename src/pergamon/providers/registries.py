@@ -4,10 +4,12 @@ from typing import Literal, cast
 
 from pydantic import BaseModel, Field
 
+from pergamon.config import WORLDBANK_TIMEOUT_SECONDS
 from pergamon.contracts import AdapterResult, CapabilityDescriptor, Page, ProviderDescriptor
 from pergamon.errors import ResourceNotFound, UpstreamError
 from pergamon.http import HttpGateway, ensure_success
 from pergamon.providers.base import SourceAdapter
+from pergamon.providers.gleif_parents import GLEIFParents, GLEIFParentsOptions
 from pergamon.providers.utils import as_list, as_object, optional_int
 
 
@@ -27,7 +29,10 @@ class WorldBankListOptions(BaseModel):
 class WorldBankAdapter(SourceAdapter):
     provider_id = "worldbank"
 
-    def __init__(self, http: HttpGateway) -> None:
+    def __init__(
+        self, http: HttpGateway, *, timeout_seconds: float = WORLDBANK_TIMEOUT_SECONDS
+    ) -> None:
+        self._timeout = timeout_seconds
         self._http = http
         super().__init__()
 
@@ -85,6 +90,7 @@ class WorldBankAdapter(SourceAdapter):
                 "per_page": options.per_page,
                 "page": options.page,
             },
+            timeout_seconds=self._timeout,
         )
         ensure_success(result, provider=self.provider_id)
         payload = as_list(result.json(), context="World Bank series response")
@@ -125,6 +131,7 @@ class WorldBankAdapter(SourceAdapter):
                 "per_page": options.per_page,
                 "page": options.page,
             },
+            timeout_seconds=self._timeout,
         )
         ensure_success(result, provider=self.provider_id)
         payload = as_list(result.json(), context=f"World Bank {resource} response")
@@ -162,7 +169,11 @@ class GLEIFAdapter(SourceAdapter):
 
     def __init__(self, http: HttpGateway) -> None:
         self._http = http
+        self._parents = GLEIFParents(http)
         super().__init__()
+
+    def primitive_capabilities(self) -> set[str]:
+        return {"lei-records.parents"}
 
     def describe(self) -> ProviderDescriptor:
         return ProviderDescriptor(
@@ -175,13 +186,24 @@ class GLEIFAdapter(SourceAdapter):
             capabilities=(
                 CapabilityDescriptor(
                     id="lei-records.search",
-                    summary="Search LEI records by legal name or full text.",
+                    summary=(
+                        "Find a legal entity identifier (LEI) by registered name or full text."
+                    ),
                     input_model=GLEIFSearchOptions,
                 ),
                 CapabilityDescriptor(
                     id="lei-records.get",
                     summary="Get one LEI record by 20-character LEI.",
                     input_model=GLEIFGetOptions,
+                ),
+                CapabilityDescriptor(
+                    id="lei-records.parents",
+                    summary=(
+                        "Get the direct and ultimate accounting-consolidation parent of one LEI, "
+                        "each as a parent LEI or a reporting exception. Not beneficial ownership; "
+                        "a role with neither is unknown."
+                    ),
+                    input_model=GLEIFParentsOptions,
                 ),
             ),
         )
@@ -193,6 +215,8 @@ class GLEIFAdapter(SourceAdapter):
             return await self._search(cast(GLEIFSearchOptions, options))
         if capability_id == "lei-records.get":
             return await self._get(cast(GLEIFGetOptions, options))
+        if capability_id == "lei-records.parents":
+            return await self._parents.execute(cast(GLEIFParentsOptions, options))
         raise UpstreamError(f"Unsupported capability: {capability_id}")
 
     async def _search(self, options: GLEIFSearchOptions) -> AdapterResult:

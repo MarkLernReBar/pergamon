@@ -517,5 +517,5 @@ def test_build_adapters_exposes_unique_registry_ids(settings) -> None:
         "propublica-nonprofits",
         "ror",
     ]
-    assert sum(len(adapter.descriptor.capabilities) for adapter in adapters) == 8
+    assert sum(len(adapter.descriptor.capabilities) for adapter in adapters) == 9
     assert all(adapter.primitive_capabilities() for adapter in adapters)

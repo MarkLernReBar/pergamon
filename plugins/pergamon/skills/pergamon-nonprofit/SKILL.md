@@ -5,6 +5,7 @@ description: Verify a nonprofit or charity registration, resolve a US EIN or UK 
 
 # Verify a charitable organization
 
+Confirm the jurisdiction and identifier type before searching a bare registration number.
 For a known US EIN, pass `EIN:xx-xxxxxxx` with its actual digits to `plan` and send
 the returned calls to `read_records`. For a name use ProPublica `organizations.search`
 with an optional two-letter state. Choose the correct legal name and reopen its

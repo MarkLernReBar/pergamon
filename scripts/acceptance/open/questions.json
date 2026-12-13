@@ -1,0 +1,2949 @@
+[
+  {
+    "id": "open-companies-01",
+    "question": "In which municipality is Embraer S.A.'s headquarters registered in Brazil, and on what date was that registration opened?",
+    "domain": "companies",
+    "expect": [
+      {
+        "host": "brasilapi.com.br",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "EMBRAER S.A.",
+            "tolerance": null
+          },
+          {
+            "path": "facts.location",
+            "op": "contains",
+            "value": "SAO JOSE DOS CAMPOS",
+            "tolerance": null
+          },
+          {
+            "path": "facts.registration_date",
+            "op": "eq",
+            "value": "2005-09-08",
+            "tolerance": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "open-companies-02",
+    "question": "For Brazilian taxpayer registry number 84429695000111, give the registered name, its legal form and the municipality where it is seated.",
+    "domain": "companies",
+    "expect": [
+      {
+        "host": "brasilapi.com.br",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "WEG SA",
+            "tolerance": null
+          },
+          {
+            "path": "facts.legal_form",
+            "op": "eq",
+            "value": "Sociedade Anônima Aberta",
+            "tolerance": null
+          },
+          {
+            "path": "facts.location",
+            "op": "contains",
+            "value": "JARAGUA DO SUL",
+            "tolerance": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "open-companies-03",
+    "question": "On what date did Suzano S.A.'s head-office record begin in the Brazilian company registry, and which main activity is it classified under?",
+    "domain": "companies",
+    "expect": [
+      {
+        "host": "brasilapi.com.br",
+        "checks": [
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "SUZANO",
+            "tolerance": null
+          },
+          {
+            "path": "facts.registration_date",
+            "op": "eq",
+            "value": "1987-12-17",
+            "tolerance": null
+          },
+          {
+            "path": "facts.industry",
+            "op": "contains",
+            "value": "celulose",
+            "tolerance": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "open-companies-04",
+    "question": "In Norway's business register, what legal form and registration date does Kongsberg Gruppen ASA have?",
+    "domain": "companies",
+    "expect": [
+      {
+        "host": "data.brreg.no",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "KONGSBERG GRUPPEN ASA",
+            "tolerance": null
+          },
+          {
+            "path": "facts.legal_form",
+            "op": "eq",
+            "value": "Allmennaksjeselskap",
+            "tolerance": null
+          },
+          {
+            "path": "facts.registration_date",
+            "op": "eq",
+            "value": "1995-03-12",
+            "tolerance": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "open-companies-05",
+    "question": "What street address does Aktieselskapet Vinmonopolet list as its head office in the Norwegian business register, and what legal form is it registered under?",
+    "domain": "companies",
+    "expect": [
+      {
+        "host": "data.brreg.no",
+        "checks": [
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "Vinmonopolet",
+            "tolerance": null
+          },
+          {
+            "path": "facts.headquarters",
+            "op": "eq",
+            "value": "Dronning Eufemias gate 11",
+            "tolerance": null
+          },
+          {
+            "path": "facts.legal_form",
+            "op": "eq",
+            "value": "Aksjeselskap",
+            "tolerance": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "open-companies-06",
+    "question": "Under which French activity (NAF) code is Dassault Systèmes registered, and which commune hosts its head office?",
+    "domain": "companies",
+    "expect": [
+      {
+        "host": "recherche-entreprises.api.gouv.fr",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "DASSAULT SYSTEMES",
+            "tolerance": null
+          },
+          {
+            "path": "identifiers.naf",
+            "op": "eq",
+            "value": "58.29C",
+            "tolerance": null
+          },
+          {
+            "path": "facts.location",
+            "op": "contains",
+            "value": "VELIZY-VILLACOUBLAY",
+            "tolerance": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "open-companies-07",
+    "question": "At what street address is Hermès International's registered head office in Paris, and what creation date does the French company register hold for it?",
+    "domain": "companies",
+    "expect": [
+      {
+        "host": "recherche-entreprises.api.gouv.fr",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "HERMES INTERNATIONAL",
+            "tolerance": null
+          },
+          {
+            "path": "facts.headquarters",
+            "op": "contains",
+            "value": "24 RUE DU FAUBOURG SAINT-HONORE",
+            "tolerance": null
+          },
+          {
+            "path": "facts.registration_date",
+            "op": "eq",
+            "value": "1957-01-01",
+            "tolerance": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "open-companies-08",
+    "question": "Which LEI does ASML Holding N.V. carry, and in which Dutch town is its legal address?",
+    "domain": "companies",
+    "expect": [
+      {
+        "host": "api.gleif.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "ASML Holding N.V.",
+            "tolerance": null
+          },
+          {
+            "path": "identifiers.lei",
+            "op": "eq",
+            "value": "724500Y6DUVHQD6OXN27",
+            "tolerance": null
+          },
+          {
+            "path": "facts.location",
+            "op": "contains",
+            "value": "Veldhoven",
+            "tolerance": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "open-companies-09",
+    "question": "In which Swiss municipality is IKEA AG's legal address according to the global LEI register?",
+    "domain": "companies",
+    "expect": [
+      {
+        "host": "api.gleif.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "IKEA AG",
+            "tolerance": null
+          },
+          {
+            "path": "facts.jurisdiction",
+            "op": "eq",
+            "value": "CH",
+            "tolerance": null
+          },
+          {
+            "path": "facts.location",
+            "op": "contains",
+            "value": "SPREITENBACH",
+            "tolerance": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "open-companies-10",
+    "question": "Which legal entity holds LEI 5493006W3QUS5LMH6R84, and in which Japanese prefecture is it headquartered?",
+    "domain": "companies",
+    "expect": [
+      {
+        "host": "api.gleif.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "トヨタ自動車株式会社",
+            "tolerance": null
+          },
+          {
+            "path": "identifiers.lei",
+            "op": "eq",
+            "value": "5493006W3QUS5LMH6R84",
+            "tolerance": null
+          },
+          {
+            "path": "facts.jurisdiction",
+            "op": "eq",
+            "value": "JP",
+            "tolerance": null
+          },
+          {
+            "path": "facts.headquarters",
+            "op": "contains",
+            "value": "愛知県",
+            "tolerance": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "open-banking-01",
+    "question": "Which FDIC certificate number and holding-company RSSD ID belong to the Burke & Herbert bank in Alexandria, Virginia?",
+    "domain": "banking",
+    "expect": [
+      {
+        "host": "api.fdic.gov",
+        "checks": [
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "Burke & Herbert",
+            "tolerance": null
+          },
+          {
+            "path": "identifiers.fdic_cert",
+            "op": "eq",
+            "value": "11578",
+            "tolerance": null
+          },
+          {
+            "path": "identifiers.fdic_holding_company_rssd_id",
+            "op": "eq",
+            "value": "5756704",
+            "tolerance": null
+          },
+          {
+            "path": "facts.headquarters",
+            "op": "eq",
+            "value": "Alexandria, VA",
+            "tolerance": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "open-banking-02",
+    "question": "Where is Bar Harbor Bank & Trust headquartered, and what website does the FDIC list for it?",
+    "domain": "banking",
+    "expect": [
+      {
+        "host": "api.fdic.gov",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Bar Harbor Bank & Trust",
+            "tolerance": null
+          },
+          {
+            "path": "facts.headquarters",
+            "op": "eq",
+            "value": "Bar Harbor, ME",
+            "tolerance": null
+          },
+          {
+            "path": "facts.website",
+            "op": "contains",
+            "value": "barharbor.bank",
+            "tolerance": null
+          },
+          {
+            "path": "identifiers.fdic_cert",
+            "op": "eq",
+            "value": "11971",
+            "tolerance": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "open-banking-03",
+    "question": "What street address does the FDIC list for Bank of Utica's office in Utica, New York?",
+    "domain": "banking",
+    "expect": [
+      {
+        "host": "api.fdic.gov",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Bank of Utica",
+            "tolerance": null
+          },
+          {
+            "path": "facts.address",
+            "op": "eq",
+            "value": "222 Genesee St, Utica, NY, 13502",
+            "tolerance": null
+          },
+          {
+            "path": "identifiers.fdic_cert",
+            "op": "eq",
+            "value": "13397",
+            "tolerance": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "open-banking-04",
+    "question": "Look up Bank of Guam in the FDIC register: what certificate number does it hold and in which town is it based?",
+    "domain": "banking",
+    "expect": [
+      {
+        "host": "api.fdic.gov",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Bank of Guam",
+            "tolerance": null
+          },
+          {
+            "path": "identifiers.fdic_cert",
+            "op": "eq",
+            "value": "20884",
+            "tolerance": null
+          },
+          {
+            "path": "facts.headquarters",
+            "op": "eq",
+            "value": "Hagatna, GU",
+            "tolerance": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "open-banking-05",
+    "question": "For First Hawaiian Bank in Hawaii, what is its holding company's RSSD ID and its listed website?",
+    "domain": "banking",
+    "expect": [
+      {
+        "host": "api.fdic.gov",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "First Hawaiian Bank",
+            "tolerance": null
+          },
+          {
+            "path": "identifiers.fdic_holding_company_rssd_id",
+            "op": "eq",
+            "value": "1025608",
+            "tolerance": null
+          },
+          {
+            "path": "facts.website",
+            "op": "contains",
+            "value": "fhb.com",
+            "tolerance": null
+          },
+          {
+            "path": "facts.headquarters",
+            "op": "eq",
+            "value": "Honolulu, HI",
+            "tolerance": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "open-banking-06",
+    "question": "Which institution holds FDIC certificate 90211, and what are its headquarters town and website?",
+    "domain": "banking",
+    "expect": [
+      {
+        "host": "api.fdic.gov",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Hingham Institution for Savings",
+            "tolerance": null
+          },
+          {
+            "path": "facts.headquarters",
+            "op": "eq",
+            "value": "Hingham, MA",
+            "tolerance": null
+          },
+          {
+            "path": "facts.website",
+            "op": "contains",
+            "value": "hinghamsavings.com",
+            "tolerance": null
+          },
+          {
+            "path": "identifiers.fdic_cert",
+            "op": "eq",
+            "value": "90211",
+            "tolerance": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "open-banking-07",
+    "question": "In which Virginia town is Bank of Botetourt headquartered, and what is its FDIC certificate number?",
+    "domain": "banking",
+    "expect": [
+      {
+        "host": "api.fdic.gov",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Bank of Botetourt",
+            "tolerance": null
+          },
+          {
+            "path": "facts.headquarters",
+            "op": "eq",
+            "value": "Buchanan, VA",
+            "tolerance": null
+          },
+          {
+            "path": "identifiers.fdic_cert",
+            "op": "eq",
+            "value": "6137",
+            "tolerance": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "open-banking-08",
+    "question": "Which bank with Tompkins in its name is based in Ithaca, New York, and what is its FDIC certificate number?",
+    "domain": "banking",
+    "expect": [
+      {
+        "host": "api.fdic.gov",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Tompkins Bank & Trust",
+            "tolerance": null
+          },
+          {
+            "path": "identifiers.fdic_cert",
+            "op": "eq",
+            "value": "609",
+            "tolerance": null
+          },
+          {
+            "path": "facts.headquarters",
+            "op": "eq",
+            "value": "Ithaca, NY",
+            "tolerance": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "open-banking-09",
+    "question": "What is the street address of Bank of the Orient's office in Oakland, California?",
+    "domain": "banking",
+    "expect": [
+      {
+        "host": "api.fdic.gov",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Bank of the Orient",
+            "tolerance": null
+          },
+          {
+            "path": "facts.address",
+            "op": "eq",
+            "value": "388 9th St, Oakland, CA, 94607",
+            "tolerance": null
+          },
+          {
+            "path": "identifiers.fdic_cert",
+            "op": "eq",
+            "value": "20387",
+            "tolerance": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "open-banking-10",
+    "question": "Where in Haines, Alaska does First National Bank Alaska operate a branch?",
+    "domain": "banking",
+    "expect": [
+      {
+        "host": "api.fdic.gov",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "First National Bank Alaska",
+            "tolerance": null
+          },
+          {
+            "path": "facts.address",
+            "op": "eq",
+            "value": "123 Main St, Haines, AK, 99827",
+            "tolerance": null
+          },
+          {
+            "path": "identifiers.fdic_cert",
+            "op": "eq",
+            "value": "16130",
+            "tolerance": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "open-nonprofits-01",
+    "question": "What IRS ruling date and 501(c) subsection does the exempt-organization record show for the San Francisco-based Internet Archive?",
+    "domain": "nonprofits",
+    "expect": [
+      {
+        "host": "projects.propublica.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Internet Archive",
+            "tolerance": null
+          },
+          {
+            "path": "identifiers.irs_ruling_date",
+            "op": "eq",
+            "value": "2017-04-01",
+            "tolerance": null
+          },
+          {
+            "path": "identifiers.irs_subsection",
+            "op": "eq",
+            "value": "3",
+            "tolerance": null
+          },
+          {
+            "path": "facts.location",
+            "op": "contains",
+            "value": "San Francisco",
+            "tolerance": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "open-nonprofits-02",
+    "question": "Which NTEE category code is assigned to Khan Academy's California tax-exempt entity, and in what city is it located?",
+    "domain": "nonprofits",
+    "expect": [
+      {
+        "host": "projects.propublica.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Khan Academy Inc",
+            "tolerance": null
+          },
+          {
+            "path": "identifiers.ntee",
+            "op": "eq",
+            "value": "B99",
+            "tolerance": null
+          },
+          {
+            "path": "facts.location",
+            "op": "eq",
+            "value": "Mountain View, CA",
+            "tolerance": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "open-nonprofits-03",
+    "question": "Give the IRS ruling date and headquarters city for Habitat for Humanity International's U.S. tax-exempt record.",
+    "domain": "nonprofits",
+    "expect": [
+      {
+        "host": "projects.propublica.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "Habitat For Humanity International",
+            "tolerance": null
+          },
+          {
+            "path": "identifiers.irs_ruling_date",
+            "op": "eq",
+            "value": "1987-01-01",
+            "tolerance": null
+          },
+          {
+            "path": "facts.location",
+            "op": "eq",
+            "value": "Atlanta, GA",
+            "tolerance": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "open-nonprofits-04",
+    "question": "Which organization is registered under EIN 13-3433452, and what NTEE code and city does its record show?",
+    "domain": "nonprofits",
+    "expect": [
+      {
+        "host": "projects.propublica.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "Medecins Sans Frontieres",
+            "tolerance": null
+          },
+          {
+            "path": "identifiers.ein",
+            "op": "eq",
+            "value": "13-3433452",
+            "tolerance": null
+          },
+          {
+            "path": "identifiers.ntee",
+            "op": "eq",
+            "value": "Q300",
+            "tolerance": null
+          },
+          {
+            "path": "facts.location",
+            "op": "eq",
+            "value": "New York, NY",
+            "tolerance": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "open-nonprofits-05",
+    "question": "What founding year and website does the Research Organization Registry give for ETH Zurich?",
+    "domain": "nonprofits",
+    "expect": [
+      {
+        "host": "api.ror.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "ETH Zurich",
+            "tolerance": null
+          },
+          {
+            "path": "identifiers.established",
+            "op": "eq",
+            "value": "1855",
+            "tolerance": null
+          },
+          {
+            "path": "facts.website",
+            "op": "contains",
+            "value": "ethz.ch",
+            "tolerance": null
+          },
+          {
+            "path": "facts.jurisdiction",
+            "op": "eq",
+            "value": "CH",
+            "tolerance": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "open-nonprofits-06",
+    "question": "Which city and founding year does the Research Organization Registry record for the University of Nairobi?",
+    "domain": "nonprofits",
+    "expect": [
+      {
+        "host": "api.ror.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "University of Nairobi",
+            "tolerance": null
+          },
+          {
+            "path": "identifiers.established",
+            "op": "eq",
+            "value": "1956",
+            "tolerance": null
+          },
+          {
+            "path": "facts.location",
+            "op": "contains",
+            "value": "Nairobi",
+            "tolerance": null
+          },
+          {
+            "path": "facts.jurisdiction",
+            "op": "eq",
+            "value": "KE",
+            "tolerance": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "open-nonprofits-07",
+    "question": "What is the ROR identifier of the Pontificia Universidad Católica de Chile, and in what year was it founded?",
+    "domain": "nonprofits",
+    "expect": [
+      {
+        "host": "api.ror.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Pontificia Universidad Católica de Chile",
+            "tolerance": null
+          },
+          {
+            "path": "identifiers.ror",
+            "op": "eq",
+            "value": "04teye511",
+            "tolerance": null
+          },
+          {
+            "path": "identifiers.established",
+            "op": "eq",
+            "value": "1888",
+            "tolerance": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "open-nonprofits-08",
+    "question": "When was the Royal National Lifeboat Institution registered as a charity in England and Wales, and what is its company number?",
+    "domain": "nonprofits",
+    "expect": [
+      {
+        "host": "findthatcharity.uk",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "THE ROYAL NATIONAL LIFEBOAT INSTITUTION",
+            "tolerance": null
+          },
+          {
+            "path": "facts.registration_date",
+            "op": "eq",
+            "value": "1963-03-27",
+            "tolerance": null
+          },
+          {
+            "path": "identifiers.company_number",
+            "op": "eq",
+            "value": "RC000503",
+            "tolerance": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "open-nonprofits-09",
+    "question": "Which company number is the charity Barnardo's registered under, and on what date was the charity registered?",
+    "domain": "nonprofits",
+    "expect": [
+      {
+        "host": "findthatcharity.uk",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "BARNARDO'S",
+            "tolerance": null
+          },
+          {
+            "path": "identifiers.company_number",
+            "op": "eq",
+            "value": "00061625",
+            "tolerance": null
+          },
+          {
+            "path": "facts.registration_date",
+            "op": "eq",
+            "value": "1963-01-18",
+            "tolerance": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "open-nonprofits-10",
+    "question": "What legal form and web address does the England and Wales charity register show for Marie Curie?",
+    "domain": "nonprofits",
+    "expect": [
+      {
+        "host": "findthatcharity.uk",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "MARIE CURIE",
+            "tolerance": null
+          },
+          {
+            "path": "facts.legal_form",
+            "op": "eq",
+            "value": "Registered Charity",
+            "tolerance": null
+          },
+          {
+            "path": "facts.website",
+            "op": "contains",
+            "value": "mariecurie.org.uk",
+            "tolerance": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "open-places-01",
+    "domain": "places",
+    "question": "Which place does the UK postcode district EH1 refer to, and what are its coordinates?",
+    "expect": [
+      {
+        "host": "api.zippopotam.us",
+        "checks": [
+          {
+            "path": "identifiers.postal_code",
+            "op": "eq",
+            "value": "EH1"
+          },
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "Edinburgh"
+          },
+          {
+            "path": "facts.latitude",
+            "op": "near",
+            "value": 55.9521,
+            "tolerance": 0.02
+          },
+          {
+            "path": "facts.longitude",
+            "op": "near",
+            "value": -3.1965,
+            "tolerance": 0.02
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "open-places-02",
+    "domain": "places",
+    "question": "What are the geographic coordinates of Tromsø in Norway?",
+    "expect": [
+      {
+        "host": "geocoding-api.open-meteo.com",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Tromsø"
+          },
+          {
+            "path": "facts.address",
+            "op": "contains",
+            "value": "Norway"
+          },
+          {
+            "path": "facts.latitude",
+            "op": "near",
+            "value": 69.6489,
+            "tolerance": 0.02
+          },
+          {
+            "path": "facts.longitude",
+            "op": "near",
+            "value": 18.95508,
+            "tolerance": 0.02
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "open-places-03",
+    "domain": "places",
+    "question": "Which ZIP code does the West Texas town of Marfa use?",
+    "expect": [
+      {
+        "host": "api.zippopotam.us",
+        "checks": [
+          {
+            "path": "identifiers.postal_code",
+            "op": "eq",
+            "value": "79843"
+          },
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "Marfa"
+          },
+          {
+            "path": "identifiers.state_code",
+            "op": "eq",
+            "value": "TX"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "open-places-04",
+    "domain": "places",
+    "question": "What are the coordinates of the city of Cusco in Peru's Cuzco Department?",
+    "expect": [
+      {
+        "host": "geocoding-api.open-meteo.com",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Cusco"
+          },
+          {
+            "path": "facts.address",
+            "op": "contains",
+            "value": "Cuzco Department"
+          },
+          {
+            "path": "facts.latitude",
+            "op": "near",
+            "value": -13.53188,
+            "tolerance": 0.02
+          },
+          {
+            "path": "facts.longitude",
+            "op": "near",
+            "value": -71.96701,
+            "tolerance": 0.02
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "open-places-05",
+    "domain": "places",
+    "question": "What are the latitude and longitude of Malta's capital city?",
+    "expect": [
+      {
+        "host": "geocoding-api.open-meteo.com",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Valletta"
+          },
+          {
+            "path": "facts.address",
+            "op": "contains",
+            "value": "Malta"
+          },
+          {
+            "path": "facts.latitude",
+            "op": "near",
+            "value": 35.89968,
+            "tolerance": 0.02
+          },
+          {
+            "path": "facts.longitude",
+            "op": "near",
+            "value": 14.5148,
+            "tolerance": 0.02
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "open-places-06",
+    "domain": "places",
+    "question": "Which region of Namibia contains its capital Windhoek, and where is the city located?",
+    "expect": [
+      {
+        "host": "geocoding-api.open-meteo.com",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Windhoek"
+          },
+          {
+            "path": "facts.address",
+            "op": "contains",
+            "value": "Khomas"
+          },
+          {
+            "path": "facts.latitude",
+            "op": "near",
+            "value": -22.55941,
+            "tolerance": 0.02
+          },
+          {
+            "path": "facts.longitude",
+            "op": "near",
+            "value": 17.08323,
+            "tolerance": 0.02
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "open-places-07",
+    "domain": "places",
+    "question": "Which city in Montana has the ZIP code 59101?",
+    "expect": [
+      {
+        "host": "api.zippopotam.us",
+        "checks": [
+          {
+            "path": "identifiers.postal_code",
+            "op": "eq",
+            "value": "59101"
+          },
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "Billings"
+          },
+          {
+            "path": "identifiers.state_code",
+            "op": "eq",
+            "value": "MT"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "open-places-08",
+    "domain": "places",
+    "question": "What area does the Canadian postal district V6B cover?",
+    "expect": [
+      {
+        "host": "api.zippopotam.us",
+        "checks": [
+          {
+            "path": "identifiers.postal_code",
+            "op": "eq",
+            "value": "V6B"
+          },
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "Vancouver"
+          },
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "Gastown"
+          },
+          {
+            "path": "identifiers.state_code",
+            "op": "eq",
+            "value": "BC"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "open-places-09",
+    "domain": "places",
+    "question": "Which city does Australian postcode 6000 belong to, and in which state?",
+    "expect": [
+      {
+        "host": "api.zippopotam.us",
+        "checks": [
+          {
+            "path": "identifiers.postal_code",
+            "op": "eq",
+            "value": "6000"
+          },
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "Perth"
+          },
+          {
+            "path": "identifiers.state_code",
+            "op": "eq",
+            "value": "WA"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "open-places-10",
+    "domain": "places",
+    "question": "Where is Hobart, Tasmania located in latitude and longitude?",
+    "expect": [
+      {
+        "host": "geocoding-api.open-meteo.com",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Hobart"
+          },
+          {
+            "path": "facts.address",
+            "op": "contains",
+            "value": "Tasmania"
+          },
+          {
+            "path": "facts.latitude",
+            "op": "near",
+            "value": -42.87936,
+            "tolerance": 0.02
+          },
+          {
+            "path": "facts.longitude",
+            "op": "near",
+            "value": 147.3294,
+            "tolerance": 0.02
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "open-economics-01",
+    "domain": "economics",
+    "question": "How many Swiss francs did one euro buy at the ECB reference fixing on 6 September 2011?",
+    "expect": [
+      {
+        "host": "api.frankfurter.dev",
+        "checks": [
+          {
+            "path": "facts.metric",
+            "op": "eq",
+            "value": "fx_rate:EUR/CHF"
+          },
+          {
+            "path": "facts.observed_at",
+            "op": "eq",
+            "value": "2011-09-06T00:00:00Z"
+          },
+          {
+            "path": "facts.value",
+            "op": "near",
+            "value": 1.2036,
+            "tolerance": 0.0005
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "open-economics-02",
+    "domain": "economics",
+    "question": "How many euros was one pound sterling worth in the ECB reference rates on 24 June 2016?",
+    "expect": [
+      {
+        "host": "api.frankfurter.dev",
+        "checks": [
+          {
+            "path": "facts.metric",
+            "op": "eq",
+            "value": "fx_rate:GBP/EUR"
+          },
+          {
+            "path": "facts.observed_at",
+            "op": "eq",
+            "value": "2016-06-24T00:00:00Z"
+          },
+          {
+            "path": "facts.value",
+            "op": "near",
+            "value": 1.2384,
+            "tolerance": 0.0005
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "open-economics-03",
+    "domain": "economics",
+    "question": "What was the euro's reference rate against the Norwegian krone on 15 December 2008?",
+    "expect": [
+      {
+        "host": "api.frankfurter.dev",
+        "checks": [
+          {
+            "path": "facts.metric",
+            "op": "eq",
+            "value": "fx_rate:EUR/NOK"
+          },
+          {
+            "path": "facts.observed_at",
+            "op": "eq",
+            "value": "2008-12-15T00:00:00Z"
+          },
+          {
+            "path": "facts.value",
+            "op": "near",
+            "value": 9.322,
+            "tolerance": 0.001
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "open-economics-04",
+    "domain": "economics",
+    "question": "What was the total outstanding public debt of the United States on October 16, 2013?",
+    "expect": [
+      {
+        "host": "api.fiscaldata.treasury.gov",
+        "checks": [
+          {
+            "path": "facts.metric",
+            "op": "eq",
+            "value": "total_public_debt_outstanding_usd"
+          },
+          {
+            "path": "facts.observed_at",
+            "op": "eq",
+            "value": "2013-10-16T00:00:00Z"
+          },
+          {
+            "path": "facts.value",
+            "op": "near",
+            "value": 16747360549057.23,
+            "tolerance": 1000000
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "open-economics-05",
+    "domain": "economics",
+    "question": "How many dollars of federal debt were outstanding on 2 August 2011?",
+    "expect": [
+      {
+        "host": "api.fiscaldata.treasury.gov",
+        "checks": [
+          {
+            "path": "facts.metric",
+            "op": "eq",
+            "value": "total_public_debt_outstanding_usd"
+          },
+          {
+            "path": "facts.observed_at",
+            "op": "eq",
+            "value": "2011-08-02T00:00:00Z"
+          },
+          {
+            "path": "facts.value",
+            "op": "near",
+            "value": 14580704743080.97,
+            "tolerance": 1000000
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "open-economics-06",
+    "domain": "economics",
+    "question": "What was the average interest rate on Treasury Inflation-Protected Securities (TIPS) as of 31 December 2014?",
+    "expect": [
+      {
+        "host": "api.fiscaldata.treasury.gov",
+        "checks": [
+          {
+            "path": "facts.dimensions.security_description",
+            "op": "eq",
+            "value": "Treasury Inflation-Protected Securities (TIPS)"
+          },
+          {
+            "path": "facts.observed_at",
+            "op": "eq",
+            "value": "2014-12-31T00:00:00Z"
+          },
+          {
+            "path": "facts.value",
+            "op": "near",
+            "value": 0.924,
+            "tolerance": 0.001
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "open-economics-07",
+    "domain": "economics",
+    "question": "What exchange rate did the U.S. Treasury publish for the Swiss franc for the quarter ending 31 March 2015?",
+    "expect": [
+      {
+        "host": "api.fiscaldata.treasury.gov",
+        "checks": [
+          {
+            "path": "facts.dimensions.country",
+            "op": "eq",
+            "value": "Switzerland"
+          },
+          {
+            "path": "facts.dimensions.currency",
+            "op": "eq",
+            "value": "Franc"
+          },
+          {
+            "path": "facts.observed_at",
+            "op": "eq",
+            "value": "2015-03-31T00:00:00Z"
+          },
+          {
+            "path": "facts.value",
+            "op": "near",
+            "value": 0.972,
+            "tolerance": 0.001
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "open-economics-08",
+    "domain": "economics",
+    "question": "How many people lived in Kenya in 2015, according to World Bank data?",
+    "expect": [
+      {
+        "host": "api.worldbank.org",
+        "checks": [
+          {
+            "path": "facts.metric",
+            "op": "eq",
+            "value": "SP.POP.TOTL"
+          },
+          {
+            "path": "facts.dimensions.country",
+            "op": "eq",
+            "value": "KE"
+          },
+          {
+            "path": "facts.observed_at",
+            "op": "eq",
+            "value": "2015-01-01T00:00:00Z"
+          },
+          {
+            "path": "facts.value",
+            "op": "near",
+            "value": 47088526,
+            "tolerance": 500000
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "open-economics-09",
+    "domain": "economics",
+    "question": "What was life expectancy at birth in Vietnam in 2010, according to the World Bank?",
+    "expect": [
+      {
+        "host": "api.worldbank.org",
+        "checks": [
+          {
+            "path": "facts.metric",
+            "op": "eq",
+            "value": "SP.DYN.LE00.IN"
+          },
+          {
+            "path": "facts.dimensions.country",
+            "op": "eq",
+            "value": "VN"
+          },
+          {
+            "path": "facts.observed_at",
+            "op": "eq",
+            "value": "2010-01-01T00:00:00Z"
+          },
+          {
+            "path": "facts.value",
+            "op": "near",
+            "value": 73.611,
+            "tolerance": 0.5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "open-economics-10",
+    "domain": "economics",
+    "question": "What share of Brazil's population lived in urban areas in 2000, per World Bank data?",
+    "expect": [
+      {
+        "host": "api.worldbank.org",
+        "checks": [
+          {
+            "path": "facts.metric",
+            "op": "eq",
+            "value": "SP.URB.TOTL.IN.ZS"
+          },
+          {
+            "path": "facts.dimensions.country",
+            "op": "eq",
+            "value": "BR"
+          },
+          {
+            "path": "facts.observed_at",
+            "op": "eq",
+            "value": "2000-01-01T00:00:00Z"
+          },
+          {
+            "path": "facts.value",
+            "op": "near",
+            "value": 81.1484365423806,
+            "tolerance": 0.5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "open-transport-01",
+    "domain": "transport",
+    "question": "What is the station code and location of Switzerland's Wengen railway station?",
+    "expect": [
+      {
+        "host": "transport.opendata.ch",
+        "checks": [
+          {
+            "path": "id",
+            "op": "eq",
+            "value": "swiss-transport:station:8507372"
+          },
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Wengen"
+          },
+          {
+            "path": "facts.latitude",
+            "op": "near",
+            "value": 46.604903,
+            "tolerance": 0.005
+          },
+          {
+            "path": "facts.longitude",
+            "op": "near",
+            "value": 7.921003,
+            "tolerance": 0.005
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "open-transport-02",
+    "domain": "transport",
+    "question": "At what latitude and longitude is the Andermatt station in Switzerland?",
+    "expect": [
+      {
+        "host": "transport.opendata.ch",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Andermatt"
+          },
+          {
+            "path": "facts.latitude",
+            "op": "near",
+            "value": 46.636888,
+            "tolerance": 0.005
+          },
+          {
+            "path": "facts.longitude",
+            "op": "near",
+            "value": 8.593284,
+            "tolerance": 0.005
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "open-transport-03",
+    "domain": "transport",
+    "question": "What identifier does Swiss public-transport data assign to Gstaad station, and where is it?",
+    "expect": [
+      {
+        "host": "transport.opendata.ch",
+        "checks": [
+          {
+            "path": "id",
+            "op": "eq",
+            "value": "swiss-transport:station:8501399"
+          },
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Gstaad"
+          },
+          {
+            "path": "facts.latitude",
+            "op": "near",
+            "value": 46.474946,
+            "tolerance": 0.005
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "open-transport-04",
+    "domain": "transport",
+    "question": "In which city does the dublinbikes bike-share network operate, and what coordinates does it list?",
+    "expect": [
+      {
+        "host": "api.citybik.es",
+        "checks": [
+          {
+            "path": "id",
+            "op": "eq",
+            "value": "citybikes:network:dublinbikes"
+          },
+          {
+            "path": "facts.address",
+            "op": "eq",
+            "value": "Dublin, IE"
+          },
+          {
+            "path": "facts.latitude",
+            "op": "near",
+            "value": 53.3498053,
+            "tolerance": 0.01
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "open-transport-05",
+    "domain": "transport",
+    "question": "What is the name of the bike-share network serving Vienna, Austria?",
+    "expect": [
+      {
+        "host": "api.citybik.es",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "WienMobil Rad"
+          },
+          {
+            "path": "facts.address",
+            "op": "eq",
+            "value": "Wien, AT"
+          },
+          {
+            "path": "id",
+            "op": "eq",
+            "value": "citybikes:network:wienmobil-rad"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "open-transport-06",
+    "domain": "transport",
+    "question": "Which identifier does CityBikes use for the Helsinki city bike network, and where is it centred?",
+    "expect": [
+      {
+        "host": "api.citybik.es",
+        "checks": [
+          {
+            "path": "id",
+            "op": "eq",
+            "value": "citybikes:network:citybikes-helsinki"
+          },
+          {
+            "path": "facts.address",
+            "op": "eq",
+            "value": "Helsinki, FI"
+          },
+          {
+            "path": "facts.latitude",
+            "op": "near",
+            "value": 60.1698,
+            "tolerance": 0.01
+          },
+          {
+            "path": "facts.longitude",
+            "op": "near",
+            "value": 24.9384,
+            "tolerance": 0.01
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "open-transport-07",
+    "domain": "transport",
+    "question": "What is Oslo's bike-share system called, and what coordinates does it list?",
+    "expect": [
+      {
+        "host": "api.citybik.es",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Bysykkel"
+          },
+          {
+            "path": "facts.address",
+            "op": "eq",
+            "value": "Oslo, NO"
+          },
+          {
+            "path": "facts.latitude",
+            "op": "near",
+            "value": 59.913869,
+            "tolerance": 0.01
+          },
+          {
+            "path": "facts.longitude",
+            "op": "near",
+            "value": 10.752245,
+            "tolerance": 0.01
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "open-transport-08",
+    "domain": "transport",
+    "question": "Which safety recall campaign covered the rear liftgate of the 2016 Mazda CX-5, and when did it start?",
+    "expect": [
+      {
+        "host": "api.nhtsa.gov",
+        "checks": [
+          {
+            "path": "id",
+            "op": "contains",
+            "value": "16V644000"
+          },
+          {
+            "path": "facts.organizer",
+            "op": "eq",
+            "value": "Mazda North American Operations"
+          },
+          {
+            "path": "facts.start_at",
+            "op": "eq",
+            "value": "2016-06-09T00:00:00Z"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "open-transport-09",
+    "domain": "transport",
+    "question": "What NHTSA recall campaign addressed the driveshaft on the 2015 Subaru Outback, and when was it opened?",
+    "expect": [
+      {
+        "host": "api.nhtsa.gov",
+        "checks": [
+          {
+            "path": "id",
+            "op": "contains",
+            "value": "15V502000"
+          },
+          {
+            "path": "facts.organizer",
+            "op": "eq",
+            "value": "Subaru of America, Inc."
+          },
+          {
+            "path": "facts.start_at",
+            "op": "eq",
+            "value": "2015-10-08T00:00:00Z"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "open-transport-10",
+    "domain": "transport",
+    "question": "Which recall campaign covers the software fault in the electrical system of the 2013 Nissan Leaf, and who issued it?",
+    "expect": [
+      {
+        "host": "api.nhtsa.gov",
+        "checks": [
+          {
+            "path": "id",
+            "op": "contains",
+            "value": "14V138000"
+          },
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "ELECTRICAL SYSTEM:SOFTWARE"
+          },
+          {
+            "path": "facts.organizer",
+            "op": "eq",
+            "value": "Nissan North America, Inc."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "open-scholarship-01",
+    "domain": "scholarship",
+    "question": "Which journal published Watson and Crick's 1953 article on the structure of deoxyribose nucleic acid, and what is the article's DOI?",
+    "expect": [
+      {
+        "host": "api.crossref.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "Molecular Structure of Nucleic Acids"
+          },
+          {
+            "path": "facts.venue",
+            "op": "eq",
+            "value": "Nature"
+          },
+          {
+            "path": "identifiers.doi",
+            "op": "eq",
+            "value": "10.1038/171737a0"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "open-scholarship-02",
+    "domain": "scholarship",
+    "question": "Find the 1968 Science essay titled \"The Tragedy of the Commons\" and tell me who wrote it and what its DOI is.",
+    "expect": [
+      {
+        "host": "api.crossref.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "The Tragedy of the Commons"
+          },
+          {
+            "path": "facts.authors.0",
+            "op": "eq",
+            "value": "Garrett Hardin"
+          },
+          {
+            "path": "identifiers.doi",
+            "op": "eq",
+            "value": "10.1126/science.162.3859.1243"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "open-scholarship-03",
+    "domain": "scholarship",
+    "question": "Which 2005 PNAS paper proposed summarizing a researcher's output by the largest number h of papers that each have at least h citations, and who wrote it?",
+    "expect": [
+      {
+        "host": "api.crossref.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "index to quantify an individual"
+          },
+          {
+            "path": "facts.authors.0",
+            "op": "eq",
+            "value": "J. E. Hirsch"
+          },
+          {
+            "path": "identifiers.doi",
+            "op": "eq",
+            "value": "10.1073/pnas.0507655102"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "open-scholarship-04",
+    "domain": "scholarship",
+    "question": "What are the title, the author and the journal for the work with DOI 10.1111/j.1468-0335.1937.tb00002.x?",
+    "expect": [
+      {
+        "host": "api.crossref.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "The Nature of the Firm"
+          },
+          {
+            "path": "facts.authors.0",
+            "op": "eq",
+            "value": "R. H. Coase"
+          },
+          {
+            "path": "facts.venue",
+            "op": "eq",
+            "value": "Economica"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "open-scholarship-05",
+    "domain": "scholarship",
+    "question": "Who wrote the December 2014 arXiv paper that introduced an adaptive first-order optimizer built on estimates of lower-order moments, and what is the paper's title?",
+    "expect": [
+      {
+        "host": "export.arxiv.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Adam: A Method for Stochastic Optimization"
+          },
+          {
+            "path": "facts.authors",
+            "op": "eq",
+            "value": [
+              "Diederik P. Kingma",
+              "Jimmy Ba"
+            ]
+          },
+          {
+            "path": "identifiers.arxiv",
+            "op": "contains",
+            "value": "1412.6980"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "open-scholarship-06",
+    "domain": "scholarship",
+    "question": "Identify the 2002 arXiv preprint that presents a monotonic entropy expression for the Ricci flow and tell me who the author is.",
+    "expect": [
+      {
+        "host": "export.arxiv.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "The entropy formula for the Ricci flow and its geometric applications"
+          },
+          {
+            "path": "facts.authors.0",
+            "op": "eq",
+            "value": "Grisha Perelman"
+          },
+          {
+            "path": "identifiers.arxiv",
+            "op": "contains",
+            "value": "math/0211159"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "open-scholarship-07",
+    "domain": "scholarship",
+    "question": "Which 1997 hep-th paper argued that the large-N limit of certain conformal field theories contains a sector describing supergravity on anti-de Sitter space? Give its author and its journal-version DOI.",
+    "expect": [
+      {
+        "host": "export.arxiv.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "The Large N Limit of Superconformal Field Theories and Supergravity"
+          },
+          {
+            "path": "facts.authors.0",
+            "op": "eq",
+            "value": "Juan M. Maldacena"
+          },
+          {
+            "path": "identifiers.doi",
+            "op": "eq",
+            "value": "10.1023/A:1026654312961"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "open-scholarship-08",
+    "domain": "scholarship",
+    "question": "Edward Lorenz's 1963 paper on deterministic nonperiodic flow appeared in which journal, and what is its DOI?",
+    "expect": [
+      {
+        "host": "api.crossref.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Deterministic Nonperiodic Flow"
+          },
+          {
+            "path": "facts.venue",
+            "op": "eq",
+            "value": "Journal of the Atmospheric Sciences"
+          },
+          {
+            "path": "identifiers.doi",
+            "op": "eq",
+            "value": "10.1175/1520-0469(1963)020<0130:dnf>2.0.co;2"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "open-scholarship-09",
+    "domain": "scholarship",
+    "question": "Which DataCite DOI is registered for the 2015 preprint on residual networks for image recognition by Kaiming He and colleagues, and who are its listed authors?",
+    "expect": [
+      {
+        "host": "api.datacite.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Deep Residual Learning for Image Recognition"
+          },
+          {
+            "path": "identifiers.doi",
+            "op": "eq",
+            "value": "10.48550/arxiv.1512.03385"
+          },
+          {
+            "path": "facts.authors",
+            "op": "eq",
+            "value": [
+              "He, Kaiming",
+              "Zhang, Xiangyu",
+              "Ren, Shaoqing",
+              "Sun, Jian"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "open-scholarship-10",
+    "domain": "scholarship",
+    "question": "Which 1973 paper by Fischer Black and Myron Scholes derived a valuation formula for options, and in which journal did it appear?",
+    "expect": [
+      {
+        "host": "api.crossref.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "Pricing of Options and Corporate Liabilities"
+          },
+          {
+            "path": "facts.venue",
+            "op": "eq",
+            "value": "Journal of Political Economy"
+          },
+          {
+            "path": "facts.authors",
+            "op": "eq",
+            "value": [
+              "Fischer Black",
+              "Myron Scholes"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "open-culture-01",
+    "domain": "culture",
+    "question": "At the Art Institute of Chicago, what is the title of Vincent van Gogh's 1889 canvas of his bedroom, and where does the museum say it was made?",
+    "expect": [
+      {
+        "host": "api.artic.edu",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "The Bedroom"
+          },
+          {
+            "path": "facts.authors.0",
+            "op": "contains",
+            "value": "van Gogh"
+          },
+          {
+            "path": "facts.place_of_origin",
+            "op": "eq",
+            "value": "Saint-Rémy-de-Provence"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "open-culture-02",
+    "domain": "culture",
+    "question": "Which Mary Cassatt painting in the Art Institute of Chicago is titled The Child's Bath, and what year does the museum assign to it?",
+    "expect": [
+      {
+        "host": "api.artic.edu",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "The Child's Bath"
+          },
+          {
+            "path": "facts.authors.0",
+            "op": "contains",
+            "value": "Mary Cassatt"
+          },
+          {
+            "path": "facts.published_at",
+            "op": "contains",
+            "value": "1893"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "open-culture-03",
+    "domain": "culture",
+    "question": "What medium does the Art Institute of Chicago list for Picasso's blue-toned painting of a street musician, The Old Guitarist?",
+    "expect": [
+      {
+        "host": "api.artic.edu",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "The Old Guitarist"
+          },
+          {
+            "path": "facts.authors.0",
+            "op": "contains",
+            "value": "Picasso"
+          },
+          {
+            "path": "facts.medium",
+            "op": "eq",
+            "value": "Oil on panel"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "open-culture-04",
+    "domain": "culture",
+    "question": "Which oil painting by George Bellows in the Cleveland Museum of Art shows a boxing match at a Manhattan club, and what is its accession number?",
+    "expect": [
+      {
+        "host": "openaccess-api.clevelandart.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Stag at Sharkey's"
+          },
+          {
+            "path": "facts.technique",
+            "op": "eq",
+            "value": "oil on canvas"
+          },
+          {
+            "path": "identifiers.cleveland_accession",
+            "op": "eq",
+            "value": "1922.1133"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "open-culture-05",
+    "domain": "culture",
+    "question": "Cleveland Museum of Art holds Hokusai's woodblock print South Wind, Clear Sky from the Thirty-Six Views of Mount Fuji. What is its accession number?",
+    "expect": [
+      {
+        "host": "openaccess-api.clevelandart.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "South Wind, Clear Sky"
+          },
+          {
+            "path": "facts.authors.0",
+            "op": "contains",
+            "value": "Hokusai"
+          },
+          {
+            "path": "identifiers.cleveland_accession",
+            "op": "eq",
+            "value": "1930.189"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "open-culture-06",
+    "domain": "culture",
+    "question": "Which John Singer Sargent portrait of a sitter named Lisa Colt Curtis does the Cleveland Museum of Art hold, and what date does it give?",
+    "expect": [
+      {
+        "host": "openaccess-api.clevelandart.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Portrait of Lisa Colt Curtis"
+          },
+          {
+            "path": "facts.authors.0",
+            "op": "contains",
+            "value": "Sargent"
+          },
+          {
+            "path": "facts.published_at",
+            "op": "contains",
+            "value": "1898"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "open-culture-07",
+    "domain": "culture",
+    "question": "What is the Open Library work for Chinua Achebe's novel about the Igbo wrestler-farmer Okonkwo, and what first-publication year does it list?",
+    "expect": [
+      {
+        "host": "openlibrary.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Things Fall Apart"
+          },
+          {
+            "path": "identifiers.openlibrary_work",
+            "op": "eq",
+            "value": "OL891786W"
+          },
+          {
+            "path": "facts.published_at",
+            "op": "contains",
+            "value": "1958"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "open-culture-08",
+    "domain": "culture",
+    "question": "Which Toni Morrison novel about Sethe, a formerly enslaved woman haunted in postwar Ohio, does Open Library list, and when was it first published?",
+    "expect": [
+      {
+        "host": "openlibrary.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Beloved"
+          },
+          {
+            "path": "facts.authors.0",
+            "op": "eq",
+            "value": "Toni Morrison"
+          },
+          {
+            "path": "facts.published_at",
+            "op": "contains",
+            "value": "1987"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "open-culture-09",
+    "domain": "culture",
+    "question": "Frank Herbert's desert-planet science-fiction novel about Paul Atreides: what is its Open Library work ID, and what year was it first published?",
+    "expect": [
+      {
+        "host": "openlibrary.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Dune"
+          },
+          {
+            "path": "identifiers.openlibrary_work",
+            "op": "eq",
+            "value": "OL893414W"
+          },
+          {
+            "path": "facts.published_at",
+            "op": "contains",
+            "value": "1965"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "open-culture-10",
+    "domain": "culture",
+    "question": "Which nonfiction book by Betty Friedan about \"the problem that has no name\" among American housewives is in Open Library, and what first-publication year does it give?",
+    "expect": [
+      {
+        "host": "openlibrary.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "The Feminine Mystique"
+          },
+          {
+            "path": "facts.authors.0",
+            "op": "eq",
+            "value": "Betty Friedan"
+          },
+          {
+            "path": "facts.published_at",
+            "op": "contains",
+            "value": "1963"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "open-packages-01",
+    "domain": "packages",
+    "question": "Under which license expression does PyPI publish click, the composable command line interface toolkit for Python?",
+    "expect": [
+      {
+        "host": "pypi.org",
+        "checks": [
+          {
+            "path": "id",
+            "op": "eq",
+            "value": "click"
+          },
+          {
+            "path": "facts.license_expression",
+            "op": "eq",
+            "value": "BSD-3-Clause"
+          },
+          {
+            "path": "facts.summary",
+            "op": "contains",
+            "value": "command line"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "open-packages-02",
+    "domain": "packages",
+    "question": "What is the PyPI project name of the Python library for parsing HTML and XML known as Beautiful Soup 4, and how does its summary line describe it?",
+    "expect": [
+      {
+        "host": "pypi.org",
+        "checks": [
+          {
+            "path": "id",
+            "op": "eq",
+            "value": "beautifulsoup4"
+          },
+          {
+            "path": "facts.summary",
+            "op": "contains",
+            "value": "Screen-scraping"
+          },
+          {
+            "path": "facts.entity_type",
+            "op": "eq",
+            "value": "pypi_package"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "open-packages-03",
+    "domain": "packages",
+    "question": "Which npm package calls itself the complete solution for node.js command-line programs, and what license does it carry?",
+    "expect": [
+      {
+        "host": "registry.npmjs.org",
+        "checks": [
+          {
+            "path": "id",
+            "op": "eq",
+            "value": "commander"
+          },
+          {
+            "path": "facts.license",
+            "op": "eq",
+            "value": "MIT"
+          },
+          {
+            "path": "facts.summary",
+            "op": "contains",
+            "value": "command-line programs"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "open-packages-04",
+    "domain": "packages",
+    "question": "Where does the npm registry say the homepage is for chalk, the terminal string styling library?",
+    "expect": [
+      {
+        "host": "registry.npmjs.org",
+        "checks": [
+          {
+            "path": "id",
+            "op": "eq",
+            "value": "chalk"
+          },
+          {
+            "path": "url",
+            "op": "contains",
+            "value": "github.com/chalk/chalk"
+          },
+          {
+            "path": "facts.summary",
+            "op": "contains",
+            "value": "Terminal string styling"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "open-packages-05",
+    "domain": "packages",
+    "question": "Which Rust crate provides simple work-stealing parallelism, so iterator work can be spread across threads?",
+    "expect": [
+      {
+        "host": "crates.io",
+        "checks": [
+          {
+            "path": "id",
+            "op": "eq",
+            "value": "rayon"
+          },
+          {
+            "path": "facts.summary",
+            "op": "contains",
+            "value": "work-stealing parallelism"
+          },
+          {
+            "path": "facts.entity_type",
+            "op": "eq",
+            "value": "crate"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "open-packages-06",
+    "domain": "packages",
+    "question": "Which Rust crate offers a flexible concrete Error type built on std::error::Error?",
+    "expect": [
+      {
+        "host": "crates.io",
+        "checks": [
+          {
+            "path": "id",
+            "op": "eq",
+            "value": "anyhow"
+          },
+          {
+            "path": "facts.summary",
+            "op": "contains",
+            "value": "Flexible concrete Error type"
+          },
+          {
+            "path": "facts.entity_type",
+            "op": "eq",
+            "value": "crate"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "open-packages-07",
+    "domain": "packages",
+    "question": "Which Ruby gem is a DSL for quickly creating web applications in Ruby with minimal effort, and what is its RubyGems page?",
+    "expect": [
+      {
+        "host": "rubygems.org",
+        "checks": [
+          {
+            "path": "id",
+            "op": "eq",
+            "value": "sinatra"
+          },
+          {
+            "path": "url",
+            "op": "eq",
+            "value": "https://rubygems.org/gems/sinatra"
+          },
+          {
+            "path": "facts.summary",
+            "op": "contains",
+            "value": "DSL for quickly creating web applications"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "open-packages-08",
+    "domain": "packages",
+    "question": "On Packagist, which package is the current PHP HTTP client library from the Guzzle project, as opposed to the deprecated guzzle/guzzle?",
+    "expect": [
+      {
+        "host": "packagist.org",
+        "checks": [
+          {
+            "path": "id",
+            "op": "eq",
+            "value": "guzzlehttp/guzzle"
+          },
+          {
+            "path": "url",
+            "op": "eq",
+            "value": "https://packagist.org/packages/guzzlehttp/guzzle"
+          },
+          {
+            "path": "facts.summary",
+            "op": "eq",
+            "value": "Guzzle is a PHP HTTP client library"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "open-packages-09",
+    "domain": "packages",
+    "question": "Which NuGet package gives .NET simple logging with fully-structured events, and what is its project site?",
+    "expect": [
+      {
+        "host": "azuresearch-usnc.nuget.org",
+        "checks": [
+          {
+            "path": "id",
+            "op": "eq",
+            "value": "Serilog"
+          },
+          {
+            "path": "url",
+            "op": "eq",
+            "value": "https://serilog.net/"
+          },
+          {
+            "path": "facts.summary",
+            "op": "contains",
+            "value": "fully-structured events"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "open-packages-10",
+    "domain": "packages",
+    "question": "Which Packagist package is described as the PHP Unit Testing framework, and what is its package page?",
+    "expect": [
+      {
+        "host": "packagist.org",
+        "checks": [
+          {
+            "path": "id",
+            "op": "eq",
+            "value": "phpunit/phpunit"
+          },
+          {
+            "path": "url",
+            "op": "eq",
+            "value": "https://packagist.org/packages/phpunit/phpunit"
+          },
+          {
+            "path": "facts.summary",
+            "op": "contains",
+            "value": "Unit Testing framework"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "open-media-01",
+    "domain": "media",
+    "question": "Which TV series follows employees at Lumon Industries whose memories are surgically divided between work and home, and which two genres does TVMaze list first for it?",
+    "expect": [
+      {
+        "host": "api.tvmaze.com",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Severance"
+          },
+          {
+            "path": "facts.summary",
+            "op": "contains",
+            "value": "Lumon Industries"
+          },
+          {
+            "path": "facts.labels.0",
+            "op": "eq",
+            "value": "Drama"
+          },
+          {
+            "path": "facts.labels.1",
+            "op": "eq",
+            "value": "Science-Fiction"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "open-media-02",
+    "domain": "media",
+    "question": "Which TV comedy-drama centers on an idealistic and clueless American football coach hired to manage an English football club, and what is its TVMaze show ID?",
+    "expect": [
+      {
+        "host": "api.tvmaze.com",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Ted Lasso"
+          },
+          {
+            "path": "facts.summary",
+            "op": "contains",
+            "value": "English football club"
+          },
+          {
+            "path": "identifiers.tvmaze_id",
+            "op": "eq",
+            "value": "44458"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "open-media-03",
+    "domain": "media",
+    "question": "On TVMaze, which series is set at the Sterling Cooper Draper Pryce advertising agency around Don Draper, and what is its show page URL?",
+    "expect": [
+      {
+        "host": "api.tvmaze.com",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Mad Men"
+          },
+          {
+            "path": "url",
+            "op": "eq",
+            "value": "https://www.tvmaze.com/shows/385/mad-men"
+          },
+          {
+            "path": "facts.summary",
+            "op": "contains",
+            "value": "Sterling Cooper Draper Pryce"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "open-media-04",
+    "domain": "media",
+    "question": "What is the MusicBrainz artist ID of the group Kraftwerk?",
+    "expect": [
+      {
+        "host": "musicbrainz.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Kraftwerk"
+          },
+          {
+            "path": "identifiers.mbid",
+            "op": "eq",
+            "value": "5700dcd4-c139-4f31-aa3e-6382b9af9032"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "open-media-05",
+    "domain": "media",
+    "question": "Which Icelandic post-rock band released the 1999 album Ágætis byrjun, and what is its MusicBrainz artist ID?",
+    "expect": [
+      {
+        "host": "musicbrainz.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Sigur Rós"
+          },
+          {
+            "path": "facts.summary",
+            "op": "contains",
+            "value": "Icelandic"
+          },
+          {
+            "path": "identifiers.mbid",
+            "op": "eq",
+            "value": "f6f2326f-6b25-4170-b89d-e235b25508e8"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "open-media-06",
+    "domain": "media",
+    "question": "Which Bristol trip-hop group recorded the 1994 album Dummy, and what is its MusicBrainz artist ID?",
+    "expect": [
+      {
+        "host": "musicbrainz.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Portishead"
+          },
+          {
+            "path": "identifiers.mbid",
+            "op": "eq",
+            "value": "8f6bd1e4-fbe1-4f50-aa9b-94c450ec0f11"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "open-media-07",
+    "domain": "media",
+    "question": "In the 2024 MLB season, which division did the Houston Astros play in, and what is their Stats API team ID?",
+    "expect": [
+      {
+        "host": "statsapi.mlb.com",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Houston Astros"
+          },
+          {
+            "path": "facts.labels.0",
+            "op": "eq",
+            "value": "American League West"
+          },
+          {
+            "path": "identifiers.mlb_team_id",
+            "op": "eq",
+            "value": "117"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "open-media-08",
+    "domain": "media",
+    "question": "What team ID does the NHL stats service use for Seattle's expansion club that began play in 2021?",
+    "expect": [
+      {
+        "host": "api.nhle.com",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Seattle Kraken"
+          },
+          {
+            "path": "identifiers.nhl_team_id",
+            "op": "eq",
+            "value": "55"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "open-media-09",
+    "domain": "media",
+    "question": "When, in UTC, did the 2. Bundesliga match between Hannover 96 and 1. FC Magdeburg on matchday 10 of 2023/24 kick off?",
+    "expect": [
+      {
+        "host": "api.openligadb.de",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Hannover 96 vs 1. FC Magdeburg"
+          },
+          {
+            "path": "facts.start_at",
+            "op": "eq",
+            "value": "2023-10-20T16:30:00Z"
+          },
+          {
+            "path": "facts.organizer",
+            "op": "contains",
+            "value": "2023/2024"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "open-media-10",
+    "domain": "media",
+    "question": "What was the scheduled UTC kickoff of the Bundesliga matchday-5 game between Hertha BSC and SpVgg Greuther Fürth in 2021/22?",
+    "expect": [
+      {
+        "host": "api.openligadb.de",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Hertha BSC vs SpVgg Greuther Fürth"
+          },
+          {
+            "path": "facts.start_at",
+            "op": "eq",
+            "value": "2021-09-17T18:30:00Z"
+          },
+          {
+            "path": "facts.organizer",
+            "op": "contains",
+            "value": "2021/2022"
+          }
+        ]
+      }
+    ]
+  }
+]

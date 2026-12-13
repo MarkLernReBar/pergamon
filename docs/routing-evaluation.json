@@ -1,7 +1,7 @@
 {
   "field": {
     "supported": 143,
-    "top1": 127,
+    "top1": 126,
     "top3": 139,
     "unsupported": 11,
     "abstained": 11,
@@ -14,7 +14,7 @@
         "results": [
           "finra-brokercheck/companies.search",
           "brreg-enhetsregisteret/companies.search",
-          "brreg-enhetsregisteret/companies.get"
+          "gleif/lei-records.search"
         ],
         "rank": 1,
         "correct": true
@@ -26,8 +26,8 @@
         ],
         "results": [
           "gleif/lei-records.search",
-          "gleif/lei-records.get",
-          "oai/records.get"
+          "gleif/lei-records.parents",
+          "gleif/lei-records.get"
         ],
         "rank": 1,
         "correct": true
@@ -63,7 +63,7 @@
         "results": [
           "finland-prh/companies.search",
           "business-licenses/businesses.search",
-          "brreg-enhetsregisteret/companies.search"
+          "fr-recherche-entreprises/companies.search"
         ],
         "rank": 1,
         "correct": true
@@ -151,8 +151,8 @@
         ],
         "results": [
           "business-licenses/businesses.search",
-          "brreg-enhetsregisteret/companies.search",
-          "brreg-enhetsregisteret/companies.get"
+          "fr-recherche-entreprises/companies.search",
+          "brreg-enhetsregisteret/companies.search"
         ],
         "rank": 1,
         "correct": true
@@ -188,7 +188,7 @@
         "results": [
           "brreg-enhetsregisteret/companies.search",
           "brreg-enhetsregisteret/companies.get",
-          "finland-prh/companies.search"
+          "fr-recherche-entreprises/companies.search"
         ],
         "rank": 1,
         "correct": true
@@ -201,7 +201,7 @@
         "results": [
           "fr-recherche-entreprises/companies.search",
           "fr-recherche-entreprises/companies.get",
-          "brreg-enhetsregisteret/companies.search"
+          "fr-recherche-entreprises/companies.market"
         ],
         "rank": 1,
         "correct": true
@@ -238,7 +238,8 @@
           "contracts-finder/notices.search"
         ],
         "results": [
-          "contracts-finder/notices.search"
+          "contracts-finder/notices.search",
+          "contracts-finder/notices.buyer_contacts"
         ],
         "rank": 1,
         "correct": true
@@ -262,7 +263,8 @@
         ],
         "results": [
           "worldbank-procurement/notices.search",
-          "contracts-finder/notices.search"
+          "contracts-finder/notices.search",
+          "contracts-finder/notices.buyer_contacts"
         ],
         "rank": 1,
         "correct": true
@@ -327,7 +329,7 @@
         "results": [
           "portal-dashboard-paris/datasets.search",
           "portal-opendata-paris-fr/datasets.search",
-          "zippopotam/city.postal_codes"
+          "odh-stays/operating_seasons.search"
         ],
         "rank": 2,
         "correct": true
@@ -465,8 +467,7 @@
           "tvmaze/shows.search"
         ],
         "results": [
-          "tvmaze/shows.search",
-          "citybikes/networks.search"
+          "tvmaze/shows.search"
         ],
         "rank": 1,
         "correct": true
@@ -700,6 +701,7 @@
         ],
         "results": [
           "nhtsa/vehicles.decode_vin",
+          "fleet-sales/equipment-sales.search",
           "nhtsa/recalls.by_vehicle"
         ],
         "rank": 1,
@@ -750,11 +752,11 @@
           "bls/series.observations"
         ],
         "results": [
-          "bls/series.observations",
           "dbnomics/observations.get",
+          "bls/series.observations",
           "worldbank/indicators.series"
         ],
-        "rank": 1,
+        "rank": 2,
         "correct": true
       },
       {
@@ -816,7 +818,7 @@
         "results": [
           "coingecko/crypto.price",
           "open-prices/prices.search",
-          "openbeautyfacts/products.get"
+          "coinpaprika/crypto.global"
         ],
         "rank": 1,
         "correct": true
@@ -1129,7 +1131,7 @@
         "results": [
           "pypi/packages.get",
           "version-docs/python.resolve",
-          "version-docs/readthedocs.resolve"
+          "contracts-finder/notices.buyer_contacts"
         ],
         "rank": 1,
         "correct": true
@@ -1910,7 +1912,7 @@
         "results": [
           "openmeteo/forecast.get",
           "openmeteo/geocoding.search",
-          "aviationweather/metar.current"
+          "fleet-sales/equipment-sales.search"
         ],
         "rank": 1,
         "correct": true
@@ -2084,7 +2086,7 @@
         "results": [
           "brreg-enhetsregisteret/companies.search",
           "brreg-enhetsregisteret/companies.get",
-          "finland-prh/companies.search"
+          "fr-recherche-entreprises/companies.search"
         ],
         "rank": 1,
         "correct": true
@@ -2097,7 +2099,7 @@
         "results": [
           "fr-recherche-entreprises/companies.search",
           "fr-recherche-entreprises/companies.get",
-          "sec/filings.history"
+          "fr-recherche-entreprises/companies.market"
         ],
         "rank": 1,
         "correct": true
@@ -2184,7 +2186,7 @@
         "results": [
           "worldbank-procurement/notices.search",
           "contracts-finder/notices.search",
-          "ted/notices.search"
+          "contracts-finder/notices.buyer_contacts"
         ],
         "rank": 1,
         "correct": true
@@ -2413,7 +2415,8 @@
         ],
         "results": [
           "openlibrary/works.get",
-          "openlibrary/books.search"
+          "openlibrary/books.search",
+          "ckan/packages.search"
         ],
         "rank": 2,
         "correct": true
@@ -2825,8 +2828,8 @@
         ],
         "results": [
           "gleif/lei-records.search",
-          "gleif/lei-records.get",
-          "opencharities/organizations.search"
+          "gleif/lei-records.parents",
+          "gleif/lei-records.get"
         ],
         "rank": 1,
         "correct": true
@@ -2849,11 +2852,11 @@
           "regulations/documents.search"
         ],
         "results": [
-          "employer-pages/hiring.notice",
           "federalregister/agencies.list",
-          "federalregister/documents.search"
+          "federalregister/documents.search",
+          "federalregister/documents.get"
         ],
-        "rank": 3,
+        "rank": 2,
         "correct": true
       },
       {
@@ -2874,8 +2877,8 @@
         ],
         "results": [
           "contracts-finder/notices.search",
-          "usaspending/awards.search",
-          "usaspending/awards.get"
+          "contracts-finder/notices.buyer_contacts",
+          "usaspending/awards.search"
         ],
         "rank": 1,
         "correct": true
@@ -2976,7 +2979,7 @@
         "results": [
           "fr-recherche-entreprises/companies.search",
           "fr-recherche-entreprises/companies.get",
-          "business-licenses/businesses.search"
+          "fr-recherche-entreprises/companies.market"
         ],
         "rank": 1,
         "correct": true
@@ -2989,7 +2992,7 @@
         "results": [
           "brreg-enhetsregisteret/companies.search",
           "brreg-enhetsregisteret/companies.get",
-          "finland-prh/companies.search"
+          "fr-recherche-entreprises/companies.search"
         ],
         "rank": 1,
         "correct": true

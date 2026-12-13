@@ -26,7 +26,7 @@ from pergamon.contracts import (
     ExecuteRequest,
 )
 from pergamon.coverage import task_coverage
-from pergamon.errors import PergamonError
+from pergamon.errors import InvalidOptions, PergamonError
 from pergamon.exports import next_recipe
 from pergamon.gateway import Gateway
 from pergamon.guides import get_skill, list_skills
@@ -48,6 +48,8 @@ from pergamon.research import (
     Topic,
 )
 from pergamon.tables import csv_lines
+from pergamon.workflow_models import parse_workflow_request
+from pergamon.workflows import list_workflows, run_workflow
 
 
 def build_mcp_server(
@@ -99,6 +101,11 @@ def build_mcp_server(
     def coverage() -> str:
         """Check task fit and limits locally before selecting providers."""
         return json.dumps([row.model_dump(mode="json") for row in task_coverage()])
+
+    @server.resource("pergamon://workflows", mime_type="application/json")
+    def workflows() -> str:
+        """Named tasks, input schemas and example requests for the research tool."""
+        return json.dumps([i.model_dump(mode="json", exclude_none=True) for i in list_workflows()])
 
     @server.resource("pergamon://topics", mime_type="application/json")
     def topics() -> str:
@@ -357,24 +364,39 @@ def build_mcp_server(
             "query. See pergamon://topics for source groups. Jobs takes one tag. "
             "limit is per source. preview lists exact "
             "calls locally. providers restricts sources. first_available tries sources in order "
-            "and stops at the first nonempty match. Omit it for corroboration."
+            "and stops at the first nonempty match. Omit it for corroboration. "
+            "For a cited table use topic=workflow, query=workflow name, inputs from "
+            "pergamon://workflows. Repeat with previous=snapshot to see changes."
         ),
     )
     async def research(
-        topic: Topic,
+        topic: Topic | Literal["workflow"],
         query: Query,
-        limit: Limit = 3,
+        limit: Limit | None = None,
         providers: list[str] | None = None,
         preview: bool = False,
         fresh: bool = False,
         first_available: bool = False,
+        inputs: dict[str, JsonValue] | None = None,
+        previous: Snapshot | None = None,
     ) -> dict[str, JsonValue]:
         try:
+            if topic == "workflow":
+                if providers is not None or first_available:
+                    raise InvalidOptions("Named workflows define their own sources.")
+                request = parse_workflow_request({
+                    "workflow": query, "inputs": inputs, "limit": limit if limit is not None else 5,
+                    "preview": preview, "fresh": fresh, "previous": previous,
+                })
+                report = await run_workflow(service, request, str(uuid.uuid4()))
+                return report.model_dump(mode="json", exclude_none=True)
+            if inputs is not None or previous is not None:
+                raise InvalidOptions("Use inputs and previous with topic=workflow.")
             result = await service.search(
                 ResearchRequest(
                     topic=topic,
                     query=query,
-                    limit=limit,
+                    limit=limit if limit is not None else 3,
                     providers=providers,
                     first_available=first_available,
                     preview=preview,

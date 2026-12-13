@@ -15,6 +15,7 @@ import {
 import type {
   AskRequest,
   Changes,
+  CitedTable,
   Confidence,
   Coverage,
   ErrorDetail,
@@ -139,7 +140,7 @@ function parseExecuteRequest(value: unknown, path: string): ExecuteRequest {
   return call;
 }
 
-function parseRecordCall(value: unknown, path: string): RecordCall {
+export function parseRecordCall(value: unknown, path: string): RecordCall {
   const call: RecordCall = parseExecuteRequest(value, path);
   const source = objectAt(value, path);
   const doi = maybeAt(source["require_doi"], `${path}.require_doi`, (item, itemPath) =>
@@ -415,6 +416,9 @@ function parseSourceResult(value: unknown, path: string): SourceResult {
     excluded: intAt(source["excluded"] ?? 0, `${path}.excluded`, { min: 0 }),
     records: listAt(source["records"] ?? [], `${path}.records`, parseRecord),
   };
+  if (source["incomplete"] !== undefined) {
+    result.incomplete = boolAt(source["incomplete"], `${path}.incomplete`);
+  }
   const error = maybeAt(source["error"], `${path}.error`, parseErrorDetail);
   if (error !== undefined) {
     result.error = error;
@@ -590,10 +594,17 @@ function verifyCitations(rows: readonly Row[], path: string, sources: readonly S
   });
 }
 
-/** Validate a wire report, including the citation indexes the public types promise. */
-export function parseReport(value: unknown, path = "report"): Report {
-  const source = objectAt(value, path);
-  const status = parseReportStatus(source["status"], `${path}.status`);
+/**
+ * Validate the evidence shared by every cited table: statuses, sources, rows,
+ * citation indexes and values, offline emptiness and the provider list.
+ * `statuses` is the set this contract may return.
+ */
+export function parseCitedTable<S extends ReportStatus>(
+  source: Record<string, unknown>,
+  path: string,
+  statuses: readonly S[],
+): CitedTable<S> {
+  const status = literalAt(source["status"], `${path}.status`, statuses);
   const sources = listAt(source["sources"], `${path}.sources`, parseSourceResult);
   const rows = listAt(source["rows"] ?? [], `${path}.rows`, parseRow);
   verifyCitations(rows, `${path}.rows`, sources);
@@ -616,31 +627,44 @@ export function parseReport(value: unknown, path = "report"): Report {
       `Invalid response at ${path}: a ${status} report cannot contain live sources`,
     );
   }
-  const report: Report = {
+  const table: CitedTable<S> = {
     status,
-    question: stringAt(source["question"], `${path}.question`, { min: 1 }),
     guidance: stringAt(source["guidance"], `${path}.guidance`),
-    recipe: parseAskRequest(source["recipe"], `${path}.recipe`),
     calls: listAt(source["calls"] ?? [], `${path}.calls`, parseRecordCall),
     alternatives: listAt(source["alternatives"] ?? [], `${path}.alternatives`, parseRecordCall),
     sources,
     rows,
     coverage: parseCoverage(source["coverage"], `${path}.coverage`),
   };
-  if (report.question !== report.recipe.question || new Set(rows.map(row => row.key)).size !== rows.length) {
-    throw new PergamonResponseError(`Invalid response at ${path}: inconsistent recipe or duplicate row identity`);
+  if (new Set(rows.map((row) => row.key)).size !== rows.length) {
+    throw new PergamonResponseError(`Invalid response at ${path}: duplicate row identity`);
   }
-  const allowed = report.coverage.possible_providers;
+  const allowed = table.coverage.possible_providers;
   if (allowed && sources.some((s) => !allowed.includes(s.call.provider))) {
     throw new PergamonResponseError(`Invalid response at ${path}: source outside the declared provider list`);
   }
   const snapshot = maybeAt(source["snapshot"], `${path}.snapshot`, parseSnapshot);
   if (snapshot !== undefined) {
-    report.snapshot = snapshot;
+    table.snapshot = snapshot;
   }
   const changes = maybeAt(source["changes"], `${path}.changes`, parseChanges);
   if (changes !== undefined) {
-    report.changes = changes;
+    table.changes = changes;
+  }
+  return table;
+}
+
+/** Validate a wire report, including the citation indexes the public types promise. */
+export function parseReport(value: unknown, path = "report"): Report {
+  const source = objectAt(value, path);
+  const table = parseCitedTable(source, path, REPORT_STATUSES);
+  const report: Report = {
+    ...table,
+    question: stringAt(source["question"], `${path}.question`, { min: 1 }),
+    recipe: parseAskRequest(source["recipe"], `${path}.recipe`),
+  };
+  if (report.question !== report.recipe.question) {
+    throw new PergamonResponseError(`Invalid response at ${path}: inconsistent recipe`);
   }
   return report;
 }

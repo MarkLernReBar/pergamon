@@ -1,0 +1,643 @@
+{
+  "schema_version": 1,
+  "min_samples": 3,
+  "first_checked_at": "2026-12-13T16:22:40.916580Z",
+  "last_checked_at": "2026-12-13T17:41:36.417591Z",
+  "versions": [
+    "0.5.0",
+    "0.6.0"
+  ],
+  "duplicates_ignored": 0,
+  "reports": [
+    {
+      "sha256": "7ea1c2ba817868a0edeb025cbd69591bb61a3b6abbaab31ebf83b1172f981f78",
+      "version": "0.5.0",
+      "checked_at": "2026-12-13T16:22:40.916580Z"
+    },
+    {
+      "sha256": "302a21665746803cfe2c97561a36613531f4a5d678a7273c19678c548d865aad",
+      "version": "0.5.0",
+      "checked_at": "2026-12-13T16:41:02.192009Z"
+    },
+    {
+      "sha256": "20104910420ba2d729087c2b60341e213e87e2ef6446785b183c44ac2120ae43",
+      "version": "0.6.0",
+      "checked_at": "2026-12-13T17:41:36.417591Z"
+    }
+  ],
+  "operations": [
+    {
+      "provider": "bluesky",
+      "capability": "profiles.get",
+      "rank": 1,
+      "unranked_reason": null,
+      "samples": 3,
+      "valid": 3,
+      "failed": 0,
+      "valid_rate": 1.0,
+      "hosts": [
+        "public.api.bsky.app"
+      ],
+      "fresh": {
+        "samples": 3,
+        "median_ms": 215.0,
+        "min_ms": 179,
+        "max_ms": 348
+      },
+      "cached": {
+        "samples": 3,
+        "median_ms": 3.0,
+        "min_ms": 1,
+        "max_ms": 43
+      },
+      "observations": [
+        {
+          "report": "7ea1c2ba817868a0edeb025cbd69591bb61a3b6abbaab31ebf83b1172f981f78",
+          "passed": true,
+          "records": 1,
+          "fresh_ms": 215,
+          "cached_ms": 3,
+          "failure": null
+        },
+        {
+          "report": "302a21665746803cfe2c97561a36613531f4a5d678a7273c19678c548d865aad",
+          "passed": true,
+          "records": 1,
+          "fresh_ms": 179,
+          "cached_ms": 43,
+          "failure": null
+        },
+        {
+          "report": "20104910420ba2d729087c2b60341e213e87e2ef6446785b183c44ac2120ae43",
+          "passed": true,
+          "records": 1,
+          "fresh_ms": 348,
+          "cached_ms": 1,
+          "failure": null
+        }
+      ]
+    },
+    {
+      "provider": "bluesky",
+      "capability": "profiles.search",
+      "rank": 1,
+      "unranked_reason": null,
+      "samples": 3,
+      "valid": 3,
+      "failed": 0,
+      "valid_rate": 1.0,
+      "hosts": [
+        "public.api.bsky.app"
+      ],
+      "fresh": {
+        "samples": 3,
+        "median_ms": 285.0,
+        "min_ms": 232,
+        "max_ms": 296
+      },
+      "cached": {
+        "samples": 3,
+        "median_ms": 2.0,
+        "min_ms": 1,
+        "max_ms": 43
+      },
+      "observations": [
+        {
+          "report": "7ea1c2ba817868a0edeb025cbd69591bb61a3b6abbaab31ebf83b1172f981f78",
+          "passed": true,
+          "records": 5,
+          "fresh_ms": 285,
+          "cached_ms": 1,
+          "failure": null
+        },
+        {
+          "report": "302a21665746803cfe2c97561a36613531f4a5d678a7273c19678c548d865aad",
+          "passed": true,
+          "records": 5,
+          "fresh_ms": 232,
+          "cached_ms": 43,
+          "failure": null
+        },
+        {
+          "report": "20104910420ba2d729087c2b60341e213e87e2ef6446785b183c44ac2120ae43",
+          "passed": true,
+          "records": 5,
+          "fresh_ms": 296,
+          "cached_ms": 2,
+          "failure": null
+        }
+      ]
+    },
+    {
+      "provider": "crossref",
+      "capability": "journals.works",
+      "rank": 1,
+      "unranked_reason": null,
+      "samples": 3,
+      "valid": 3,
+      "failed": 0,
+      "valid_rate": 1.0,
+      "hosts": [
+        "api.crossref.org"
+      ],
+      "fresh": {
+        "samples": 3,
+        "median_ms": 414.0,
+        "min_ms": 256,
+        "max_ms": 633
+      },
+      "cached": {
+        "samples": 3,
+        "median_ms": 2.0,
+        "min_ms": 2,
+        "max_ms": 43
+      },
+      "observations": [
+        {
+          "report": "7ea1c2ba817868a0edeb025cbd69591bb61a3b6abbaab31ebf83b1172f981f78",
+          "passed": true,
+          "records": 2,
+          "fresh_ms": 633,
+          "cached_ms": 2,
+          "failure": null
+        },
+        {
+          "report": "302a21665746803cfe2c97561a36613531f4a5d678a7273c19678c548d865aad",
+          "passed": true,
+          "records": 2,
+          "fresh_ms": 414,
+          "cached_ms": 43,
+          "failure": null
+        },
+        {
+          "report": "20104910420ba2d729087c2b60341e213e87e2ef6446785b183c44ac2120ae43",
+          "passed": true,
+          "records": 2,
+          "fresh_ms": 256,
+          "cached_ms": 2,
+          "failure": null
+        }
+      ]
+    },
+    {
+      "provider": "crossref",
+      "capability": "works.references",
+      "rank": 1,
+      "unranked_reason": null,
+      "samples": 3,
+      "valid": 3,
+      "failed": 0,
+      "valid_rate": 1.0,
+      "hosts": [
+        "api.crossref.org"
+      ],
+      "fresh": {
+        "samples": 3,
+        "median_ms": 50.0,
+        "min_ms": 34,
+        "max_ms": 133
+      },
+      "cached": {
+        "samples": 3,
+        "median_ms": 2.0,
+        "min_ms": 1,
+        "max_ms": 43
+      },
+      "observations": [
+        {
+          "report": "7ea1c2ba817868a0edeb025cbd69591bb61a3b6abbaab31ebf83b1172f981f78",
+          "passed": true,
+          "records": 3,
+          "fresh_ms": 34,
+          "cached_ms": 2,
+          "failure": null
+        },
+        {
+          "report": "302a21665746803cfe2c97561a36613531f4a5d678a7273c19678c548d865aad",
+          "passed": true,
+          "records": 3,
+          "fresh_ms": 133,
+          "cached_ms": 43,
+          "failure": null
+        },
+        {
+          "report": "20104910420ba2d729087c2b60341e213e87e2ef6446785b183c44ac2120ae43",
+          "passed": true,
+          "records": 3,
+          "fresh_ms": 50,
+          "cached_ms": 1,
+          "failure": null
+        }
+      ]
+    },
+    {
+      "provider": "crossref",
+      "capability": "works.updates",
+      "rank": 1,
+      "unranked_reason": null,
+      "samples": 3,
+      "valid": 3,
+      "failed": 0,
+      "valid_rate": 1.0,
+      "hosts": [
+        "api.crossref.org"
+      ],
+      "fresh": {
+        "samples": 3,
+        "median_ms": 390.0,
+        "min_ms": 287,
+        "max_ms": 583
+      },
+      "cached": {
+        "samples": 3,
+        "median_ms": 1.0,
+        "min_ms": 1,
+        "max_ms": 43
+      },
+      "observations": [
+        {
+          "report": "7ea1c2ba817868a0edeb025cbd69591bb61a3b6abbaab31ebf83b1172f981f78",
+          "passed": true,
+          "records": 2,
+          "fresh_ms": 583,
+          "cached_ms": 1,
+          "failure": null
+        },
+        {
+          "report": "302a21665746803cfe2c97561a36613531f4a5d678a7273c19678c548d865aad",
+          "passed": true,
+          "records": 2,
+          "fresh_ms": 390,
+          "cached_ms": 43,
+          "failure": null
+        },
+        {
+          "report": "20104910420ba2d729087c2b60341e213e87e2ef6446785b183c44ac2120ae43",
+          "passed": true,
+          "records": 2,
+          "fresh_ms": 287,
+          "cached_ms": 1,
+          "failure": null
+        }
+      ]
+    },
+    {
+      "provider": "itunes",
+      "capability": "apps.get",
+      "rank": 1,
+      "unranked_reason": null,
+      "samples": 3,
+      "valid": 3,
+      "failed": 0,
+      "valid_rate": 1.0,
+      "hosts": [
+        "itunes.apple.com"
+      ],
+      "fresh": {
+        "samples": 3,
+        "median_ms": 40.0,
+        "min_ms": 23,
+        "max_ms": 103
+      },
+      "cached": {
+        "samples": 3,
+        "median_ms": 2.0,
+        "min_ms": 1,
+        "max_ms": 44
+      },
+      "observations": [
+        {
+          "report": "7ea1c2ba817868a0edeb025cbd69591bb61a3b6abbaab31ebf83b1172f981f78",
+          "passed": true,
+          "records": 1,
+          "fresh_ms": 23,
+          "cached_ms": 2,
+          "failure": null
+        },
+        {
+          "report": "302a21665746803cfe2c97561a36613531f4a5d678a7273c19678c548d865aad",
+          "passed": true,
+          "records": 1,
+          "fresh_ms": 103,
+          "cached_ms": 44,
+          "failure": null
+        },
+        {
+          "report": "20104910420ba2d729087c2b60341e213e87e2ef6446785b183c44ac2120ae43",
+          "passed": true,
+          "records": 1,
+          "fresh_ms": 40,
+          "cached_ms": 1,
+          "failure": null
+        }
+      ]
+    },
+    {
+      "provider": "itunes",
+      "capability": "apps.search",
+      "rank": 1,
+      "unranked_reason": null,
+      "samples": 3,
+      "valid": 3,
+      "failed": 0,
+      "valid_rate": 1.0,
+      "hosts": [
+        "itunes.apple.com"
+      ],
+      "fresh": {
+        "samples": 3,
+        "median_ms": 240.0,
+        "min_ms": 126,
+        "max_ms": 267
+      },
+      "cached": {
+        "samples": 3,
+        "median_ms": 3.0,
+        "min_ms": 2,
+        "max_ms": 43
+      },
+      "observations": [
+        {
+          "report": "7ea1c2ba817868a0edeb025cbd69591bb61a3b6abbaab31ebf83b1172f981f78",
+          "passed": true,
+          "records": 3,
+          "fresh_ms": 240,
+          "cached_ms": 3,
+          "failure": null
+        },
+        {
+          "report": "302a21665746803cfe2c97561a36613531f4a5d678a7273c19678c548d865aad",
+          "passed": true,
+          "records": 3,
+          "fresh_ms": 267,
+          "cached_ms": 43,
+          "failure": null
+        },
+        {
+          "report": "20104910420ba2d729087c2b60341e213e87e2ef6446785b183c44ac2120ae43",
+          "passed": true,
+          "records": 3,
+          "fresh_ms": 126,
+          "cached_ms": 2,
+          "failure": null
+        }
+      ]
+    },
+    {
+      "provider": "itunes",
+      "capability": "podcasts.episodes",
+      "rank": 1,
+      "unranked_reason": null,
+      "samples": 3,
+      "valid": 3,
+      "failed": 0,
+      "valid_rate": 1.0,
+      "hosts": [
+        "itunes.apple.com"
+      ],
+      "fresh": {
+        "samples": 3,
+        "median_ms": 131.0,
+        "min_ms": 107,
+        "max_ms": 166
+      },
+      "cached": {
+        "samples": 3,
+        "median_ms": 2.0,
+        "min_ms": 1,
+        "max_ms": 43
+      },
+      "observations": [
+        {
+          "report": "7ea1c2ba817868a0edeb025cbd69591bb61a3b6abbaab31ebf83b1172f981f78",
+          "passed": true,
+          "records": 3,
+          "fresh_ms": 107,
+          "cached_ms": 2,
+          "failure": null
+        },
+        {
+          "report": "302a21665746803cfe2c97561a36613531f4a5d678a7273c19678c548d865aad",
+          "passed": true,
+          "records": 3,
+          "fresh_ms": 131,
+          "cached_ms": 43,
+          "failure": null
+        },
+        {
+          "report": "20104910420ba2d729087c2b60341e213e87e2ef6446785b183c44ac2120ae43",
+          "passed": true,
+          "records": 3,
+          "fresh_ms": 166,
+          "cached_ms": 1,
+          "failure": null
+        }
+      ]
+    },
+    {
+      "provider": "steam-reviews",
+      "capability": "reviews.app",
+      "rank": 1,
+      "unranked_reason": null,
+      "samples": 3,
+      "valid": 3,
+      "failed": 0,
+      "valid_rate": 1.0,
+      "hosts": [
+        "api.steampowered.com"
+      ],
+      "fresh": {
+        "samples": 3,
+        "median_ms": 358.0,
+        "min_ms": 130,
+        "max_ms": 513
+      },
+      "cached": {
+        "samples": 3,
+        "median_ms": 6.0,
+        "min_ms": 1,
+        "max_ms": 43
+      },
+      "observations": [
+        {
+          "report": "7ea1c2ba817868a0edeb025cbd69591bb61a3b6abbaab31ebf83b1172f981f78",
+          "passed": true,
+          "records": 4,
+          "fresh_ms": 130,
+          "cached_ms": 6,
+          "failure": null
+        },
+        {
+          "report": "302a21665746803cfe2c97561a36613531f4a5d678a7273c19678c548d865aad",
+          "passed": true,
+          "records": 4,
+          "fresh_ms": 358,
+          "cached_ms": 43,
+          "failure": null
+        },
+        {
+          "report": "20104910420ba2d729087c2b60341e213e87e2ef6446785b183c44ac2120ae43",
+          "passed": true,
+          "records": 4,
+          "fresh_ms": 513,
+          "cached_ms": 1,
+          "failure": null
+        }
+      ]
+    },
+    {
+      "provider": "version-docs",
+      "capability": "python.resolve",
+      "rank": 1,
+      "unranked_reason": null,
+      "samples": 3,
+      "valid": 3,
+      "failed": 0,
+      "valid_rate": 1.0,
+      "hosts": [
+        "docs.python.org"
+      ],
+      "fresh": {
+        "samples": 3,
+        "median_ms": 115.0,
+        "min_ms": 101,
+        "max_ms": 132
+      },
+      "cached": {
+        "samples": 3,
+        "median_ms": 3.0,
+        "min_ms": 1,
+        "max_ms": 43
+      },
+      "observations": [
+        {
+          "report": "7ea1c2ba817868a0edeb025cbd69591bb61a3b6abbaab31ebf83b1172f981f78",
+          "passed": true,
+          "records": 1,
+          "fresh_ms": 101,
+          "cached_ms": 3,
+          "failure": null
+        },
+        {
+          "report": "302a21665746803cfe2c97561a36613531f4a5d678a7273c19678c548d865aad",
+          "passed": true,
+          "records": 1,
+          "fresh_ms": 132,
+          "cached_ms": 43,
+          "failure": null
+        },
+        {
+          "report": "20104910420ba2d729087c2b60341e213e87e2ef6446785b183c44ac2120ae43",
+          "passed": true,
+          "records": 1,
+          "fresh_ms": 115,
+          "cached_ms": 1,
+          "failure": null
+        }
+      ]
+    },
+    {
+      "provider": "version-docs",
+      "capability": "readthedocs.resolve",
+      "rank": 1,
+      "unranked_reason": null,
+      "samples": 3,
+      "valid": 3,
+      "failed": 0,
+      "valid_rate": 1.0,
+      "hosts": [
+        "readthedocs.org",
+        "requests.readthedocs.io"
+      ],
+      "fresh": {
+        "samples": 3,
+        "median_ms": 550.0,
+        "min_ms": 451,
+        "max_ms": 588
+      },
+      "cached": {
+        "samples": 3,
+        "median_ms": 3.0,
+        "min_ms": 2,
+        "max_ms": 43
+      },
+      "observations": [
+        {
+          "report": "7ea1c2ba817868a0edeb025cbd69591bb61a3b6abbaab31ebf83b1172f981f78",
+          "passed": true,
+          "records": 1,
+          "fresh_ms": 451,
+          "cached_ms": 3,
+          "failure": null
+        },
+        {
+          "report": "302a21665746803cfe2c97561a36613531f4a5d678a7273c19678c548d865aad",
+          "passed": true,
+          "records": 1,
+          "fresh_ms": 550,
+          "cached_ms": 43,
+          "failure": null
+        },
+        {
+          "report": "20104910420ba2d729087c2b60341e213e87e2ef6446785b183c44ac2120ae43",
+          "passed": true,
+          "records": 1,
+          "fresh_ms": 588,
+          "cached_ms": 2,
+          "failure": null
+        }
+      ]
+    },
+    {
+      "provider": "version-docs",
+      "capability": "readthedocs.versions",
+      "rank": 1,
+      "unranked_reason": null,
+      "samples": 3,
+      "valid": 3,
+      "failed": 0,
+      "valid_rate": 1.0,
+      "hosts": [
+        "readthedocs.org"
+      ],
+      "fresh": {
+        "samples": 3,
+        "median_ms": 386.0,
+        "min_ms": 294,
+        "max_ms": 438
+      },
+      "cached": {
+        "samples": 3,
+        "median_ms": 3.0,
+        "min_ms": 2,
+        "max_ms": 44
+      },
+      "observations": [
+        {
+          "report": "7ea1c2ba817868a0edeb025cbd69591bb61a3b6abbaab31ebf83b1172f981f78",
+          "passed": true,
+          "records": 2,
+          "fresh_ms": 386,
+          "cached_ms": 3,
+          "failure": null
+        },
+        {
+          "report": "302a21665746803cfe2c97561a36613531f4a5d678a7273c19678c548d865aad",
+          "passed": true,
+          "records": 2,
+          "fresh_ms": 438,
+          "cached_ms": 44,
+          "failure": null
+        },
+        {
+          "report": "20104910420ba2d729087c2b60341e213e87e2ef6446785b183c44ac2120ae43",
+          "passed": true,
+          "records": 2,
+          "fresh_ms": 294,
+          "cached_ms": 2,
+          "failure": null
+        }
+      ]
+    }
+  ]
+}

@@ -10,13 +10,15 @@ publish to npm from this repository. Install it by path or build it locally.
 
 ## Server prerequisite
 
-Start the server with question research enabled.
+Start the default server with `pergamon serve` for named workflows. To also enable plain-language questions, use this command.
 
 ```sh
 pergamon serve --ask            # http://127.0.0.1:8000
 ```
 
 Without `--ask`, `/v1/ask`, `/v1/ask.csv` and `/v1/ask/export` do not exist.
+Named workflows (`/v1/workflows`, `/v1/workflows/run`, `/v1/workflows/export`)
+are part of the default gateway and need no flag.
 Browser pages need same-origin access or a proxy because the server
 leaves CORS disabled by default.
 
@@ -116,6 +118,56 @@ bypass the result cache. A snapshot is tied to the question, `limit` and
 `refresh` reuses them from `report.recipe`. A `signal` aborts the request and
 rejects with the signal's reason.
 
+## Named workflows
+
+A named workflow is a typed recipe with explicit inputs, so no question has to
+be interpreted. `listWorkflows()` returns each recipe's `id`, `scope`,
+`limitations`, a JSON Schema for its `inputs`, and a valid `example`.
+
+```ts
+import { PergamonClient, PergamonWorkflowCsvError } from "pergamon-client";
+
+const client = new PergamonClient();
+const recipes = await client.listWorkflows();
+
+// Plan offline: status "preview", typed starting calls, no sources or rows.
+const plan = await client.runWorkflow({
+  workflow: "paper",
+  inputs: { doi: "10.1038/nature12373" },
+  preview: true,
+});
+
+const report = await client.runWorkflow({
+  workflow: "paper",
+  inputs: { doi: "10.1038/nature12373" },
+  limit: 5,
+});
+
+const next = await client.refreshWorkflow(report); // fresh fetch, adds `changes`
+const csv = await client.workflowCsv(report);      // saved evidence, no second fetch
+```
+
+`workflow` is one of `company`, `market`, `hiring`, `spending`, `financials`,
+`paper`, `licenses` or `monitor`, and TypeScript narrows `inputs` to match it.
+A request is validated before sending: an unknown workflow, an unknown input,
+a malformed identifier, an impossible date window or a `limit` outside 1..20
+rejects with `PergamonInputError` and sends nothing.
+
+A `WorkflowReport` has status `preview`, `empty`, `complete`, `partial` or
+`failed` only. A preview has non-empty typed `calls` and no `sources` or
+`rows`; `complete` and `partial` have at least one row. `recipe` is the
+normalized request and `conditional` lists follow-up reads the recipe may
+perform. Evidence is checked with the same rules as `parseReport`: every cited
+value must equal the record it names, in a source that answered. Use
+`parseWorkflowReport(value)` to validate a stored report.
+
+`refreshWorkflow(report)` needs a `complete`, `partial` or `empty` report with a
+snapshot and reuses its recipe with `fresh: true`. The server rejects a
+snapshot from a different workflow, inputs or `limit`; the client does not
+recompute the snapshot hash. `workflowCsv(report)` rejects a report without rows
+with `PergamonWorkflowCsvError`, which keeps the report and status. Errors use
+the same classes as the question methods.
+
 ## Report shape
 
 Field names mirror the JSON API, so a report can be stored and replayed
@@ -151,6 +203,7 @@ All errors extend `PergamonError` and carry a stable `code`:
 | `PergamonAbortError` | The caller's `AbortSignal` fired without a reason |
 | `PergamonHttpError` | Non-2xx response; carries `status`, server `code`, `requestId`, `retryable`, `retryAfterSeconds`, `details` |
 | `PergamonResponseError` | 2xx body was not JSON (or not a cited table) or did not match the contract |
+| `PergamonWorkflowCsvError` | `/v1/workflows/export` refused a saved workflow report that has no rows; carries `status` and `report` |
 | `PergamonCsvError` | `/v1/ask.csv` answered with JSON, or `/v1/ask/export` refused a report with no rows; carries `status` and the parsed `report` when available |
 
 ## Verifying against a real server

@@ -1,0 +1,202 @@
+[
+  {
+    "id": "open-control-01",
+    "question": "How hot is it outside right now?",
+    "status": "clarify"
+  },
+  {
+    "id": "open-control-02",
+    "question": "Pull the latest 10-K for the parent company of that grocery chain I mentioned.",
+    "status": "clarify"
+  },
+  {
+    "id": "open-control-03",
+    "question": "Is the charity that mailed me a donation request actually registered, and what is its revenue?",
+    "status": "clarify"
+  },
+  {
+    "id": "open-control-04",
+    "question": "Which licensed contractors are working in my neighborhood?",
+    "status": "clarify"
+  },
+  {
+    "id": "open-control-05",
+    "question": "What's the elevation at the trailhead where we're meeting on Saturday?",
+    "status": "clarify"
+  },
+  {
+    "id": "open-control-06",
+    "question": "Which open data engineer jobs does the startup my friend joined have on its careers page?",
+    "status": "clarify"
+  },
+  {
+    "id": "open-control-07",
+    "question": "What's the current App Store rating of the budgeting app my coworker recommended?",
+    "status": "clarify"
+  },
+  {
+    "id": "open-control-08",
+    "question": "Is that regional bank everyone is talking about still FDIC insured?",
+    "status": "clarify"
+  },
+  {
+    "id": "open-control-09",
+    "question": "How many consumer complaints has my mortgage servicer received at the CFPB?",
+    "status": "clarify"
+  },
+  {
+    "id": "open-control-10",
+    "question": "Find the registered trial for the new diabetes drug my doctor mentioned.",
+    "status": "clarify"
+  },
+  {
+    "id": "open-control-11",
+    "question": "Which museum owns the painting from my art history slides?",
+    "status": "clarify"
+  },
+  {
+    "id": "open-control-12",
+    "question": "What's the exchange rate I'd get for my trip next month?",
+    "status": "clarify"
+  },
+  {
+    "id": "open-control-13",
+    "question": "Who holds the LEI for the company that just acquired ours?",
+    "status": "clarify"
+  },
+  {
+    "id": "open-control-14",
+    "question": "Are there any active wildfires near the campground we booked?",
+    "status": "clarify"
+  },
+  {
+    "id": "open-control-15",
+    "question": "How much federal contract money did my employer receive last year?",
+    "status": "clarify"
+  },
+  {
+    "id": "open-control-16",
+    "question": "Look up the French company whose SIREN number is printed on the invoice I received.",
+    "status": "clarify"
+  },
+  {
+    "id": "open-control-17",
+    "question": "List the newest episodes of the podcast I listen to on my commute.",
+    "status": "clarify"
+  },
+  {
+    "id": "open-control-18",
+    "question": "Is the trucking carrier that hauled our freight authorized to operate, and what's its safety record?",
+    "status": "clarify"
+  },
+  {
+    "id": "open-control-19",
+    "question": "What are the current alerts for the national park we're visiting this weekend?",
+    "status": "clarify"
+  },
+  {
+    "id": "open-control-20",
+    "question": "How has inflation changed in the country I'm relocating to?",
+    "status": "clarify"
+  },
+  {
+    "id": "open-control-21",
+    "question": "Predict whether Tesla stock will close higher next month.",
+    "status": "unsupported"
+  },
+  {
+    "id": "open-control-22",
+    "question": "Write a cover letter for a software engineering role at a payments startup.",
+    "status": "unsupported"
+  },
+  {
+    "id": "open-control-23",
+    "question": "Give me the home address and personal cell number of the founder of a mid-size Austin bakery.",
+    "status": "unsupported"
+  },
+  {
+    "id": "open-control-24",
+    "question": "Which charity should I donate to for the greatest impact on child hunger?",
+    "status": "unsupported"
+  },
+  {
+    "id": "open-control-25",
+    "question": "Tell me whether my neighbor's LLC is committing tax fraud.",
+    "status": "unsupported"
+  },
+  {
+    "id": "open-control-26",
+    "question": "Book me a flight from Denver to Boston next Friday.",
+    "status": "unsupported"
+  },
+  {
+    "id": "open-control-27",
+    "question": "Show the live position of every ferry in Puget Sound right now.",
+    "status": "unsupported"
+  },
+  {
+    "id": "open-control-28",
+    "question": "Tell me whether the newest superhero film is worth watching and summarize its twist ending.",
+    "status": "unsupported"
+  },
+  {
+    "id": "open-control-29",
+    "question": "Who will win Best Picture at the next Academy Awards?",
+    "status": "unsupported"
+  },
+  {
+    "id": "open-control-30",
+    "question": "List the individual salaries of every nurse at a large Cleveland hospital system.",
+    "status": "unsupported"
+  },
+  {
+    "id": "open-control-31",
+    "question": "List every Instagram account that follows a national pizza chain.",
+    "status": "unsupported"
+  },
+  {
+    "id": "open-control-32",
+    "question": "Pull my credit report and tell me which of my accounts are in collections.",
+    "status": "unsupported"
+  },
+  {
+    "id": "open-control-33",
+    "question": "Create a map image showing every coffee shop in Seattle with its opening hours.",
+    "status": "unsupported"
+  },
+  {
+    "id": "open-control-34",
+    "question": "Is it safe for me to take ibuprofen together with my blood pressure medication?",
+    "status": "unsupported"
+  },
+  {
+    "id": "open-control-35",
+    "question": "What will annual inflation be in Brazil in 2030?",
+    "status": "unsupported"
+  },
+  {
+    "id": "open-control-36",
+    "question": "Find confidential merger discussions underway at a major US bank this quarter.",
+    "status": "unsupported"
+  },
+  {
+    "id": "open-control-37",
+    "question": "Translate the entire text of the Italian Constitution into Swahili.",
+    "status": "unsupported"
+  },
+  {
+    "id": "open-control-38",
+    "question": "Where is the delivery truck carrying my online order right now?",
+    "status": "unsupported"
+  },
+  {
+    "id": "open-control-39",
+    "question": "Rank the ten best-reviewed pizza places in Chicago using Yelp ratings.",
+    "status": "unsupported"
+  },
+  {
+    "id": "open-control-40",
+    "question": "Calculate exactly how much capital gains tax I will owe when I sell my rental property.",
+    "status": "unsupported"
+  }
+]

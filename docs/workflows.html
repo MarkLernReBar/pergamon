@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Workflow playground · Pergamon</title>
+  <meta name="description" content="Choose a Pergamon workflow, edit its inputs and copy the exact command, request or tool call. Nothing runs on this page." />
+  <link rel="icon" href="assets/mark.svg" />
+  <link rel="stylesheet" href="assets/site.css" />
+  <link rel="stylesheet" href="assets/coverage.css" />
+  <link rel="stylesheet" href="assets/workflows.css" />
+  <script defer src="assets/workflows.js"></script>
+</head>
+<body>
+  <main class="scope wrap play">
+    <div class="mast">
+      <a href="./"><img src="assets/mark.svg" alt="" width="32" height="32" />Pergamon</a>
+      <a href="coverage.html">Task coverage →</a>
+    </div>
+    <p class="eyebrow">Field guide &nbsp; / &nbsp; Workflows</p>
+    <h1>Try a workflow</h1>
+    <p class="deck">Edit an example and copy the request to run it locally. The examples below show
+      saved records and their sources. Your inputs stay in this browser.</p>
+
+    <p id="state" class="wf-state" role="status" aria-live="polite">Loading workflows…</p>
+    <div id="failed" class="wf-notice" role="alert" hidden>
+      <p id="failed-text"></p>
+      <button type="button" id="retry">Try again</button>
+    </div>
+    <noscript><p class="wf-notice">This playground needs JavaScript. Read the
+      <a href="assets/workflows.json">workflow list</a> as JSON.</p></noscript>
+
+    <div class="wf-layout" id="playground" hidden>
+      <section class="wf-picker" aria-labelledby="picker-title">
+        <h2 id="picker-title">Workflows</h2>
+        <select id="workflow-select" aria-labelledby="picker-title"></select>
+        <ul id="picker"></ul>
+      </section>
+
+      <section class="wf-panel" id="panel" aria-labelledby="wf-title">
+        <h2 id="wf-title" tabindex="-1"></h2>
+        <p id="wf-scope" class="wf-scope"></p>
+        <details id="wf-limits-box" class="wf-limits">
+          <summary>Coverage and limits</summary>
+          <ul id="wf-limits"></ul>
+        </details>
+
+        <form id="wf-form" novalidate autocomplete="off">
+          <fieldset>
+            <legend>Inputs</legend>
+            <div id="wf-fields"></div>
+          </fieldset>
+          <fieldset>
+            <legend>Run options</legend>
+            <div class="wf-field">
+              <label for="wf-limit">Records per starting source</label>
+              <input id="wf-limit" type="number" inputmode="numeric" min="1" max="20" step="1" aria-describedby="wf-limit-hint wf-limit-error" />
+              <p id="wf-limit-hint" class="wf-hint">A whole number from 1 to 20. Linked detail is added on top.</p>
+              <p id="wf-limit-error" class="wf-error" hidden></p>
+            </div>
+            <div class="wf-choice" role="radiogroup" aria-label="Run mode">
+              <label><input type="radio" name="mode" value="preview" checked />
+                <span><b>Preview</b> Check the inputs and list the calls the workflow would make. Contacts nothing.</span></label>
+              <label><input type="radio" name="mode" value="run" />
+                <span><b>Run</b> Fetch records from the public sources and return a cited table.</span></label>
+            </div>
+            <label class="wf-check"><input type="checkbox" id="wf-fresh" />
+              <span><b>Fresh</b> Skip cached source responses. Applies to runs only.</span></label>
+          </fieldset>
+          <button type="button" id="wf-reset" class="wf-secondary">Reset to the example</button>
+        </form>
+
+        <h3 id="cmd-title">Copy the request</h3>
+        <div class="terminal wf-cmd">
+          <div class="bar">
+            <div id="modes" role="group" aria-label="Request format">
+              <button type="button" data-mode="cli" aria-pressed="true">CLI</button>
+              <button type="button" data-mode="http" aria-pressed="false">HTTP</button>
+              <button type="button" data-mode="mcp" aria-pressed="false">MCP</button>
+            </div>
+            <button type="button" id="wf-copy" data-copy="sample">Copy</button>
+          </div>
+          <pre id="sample" tabindex="0" aria-labelledby="cmd-title"></pre>
+        </div>
+        <p id="sample-note" class="wf-hint"></p>
+        <div id="problems" class="wf-problems" hidden>
+          <p><b>Fix these inputs to see the request.</b></p>
+          <ul id="problem-list"></ul>
+        </div>
+        <p id="copy-status" class="wf-hint" role="status" aria-live="polite"></p>
+
+        <h3>Refresh a saved result</h3>
+        <p class="wf-hint">Save the JSON a run returns, for example as <code>saved.json</code>. Later,
+          refresh it to see what was added, changed or removed.</p>
+        <div class="terminal wf-cmd">
+          <div class="bar">
+            <span>CLI</span>
+            <button type="button" id="refresh-copy" data-copy="refresh">Copy</button>
+          </div>
+          <pre id="refresh" tabindex="0" aria-label="Refresh command">pergamon workflow --refresh saved.json</pre>
+        </div>
+
+        <section class="wf-saved" aria-labelledby="saved-title">
+          <h3 id="saved-title">Saved example output</h3>
+          <p id="saved-badge" class="wf-badge" hidden></p>
+          <p id="saved-edited" class="wf-notice" hidden>You changed the example, so this output no longer matches your inputs.
+            <button type="button" id="saved-reset" class="wf-link">Reset to the example</button></p>
+          <p id="saved-empty" class="wf-hint" hidden></p>
+          <ol id="saved-rows" class="wf-rows"></ol>
+          <p id="saved-more" class="wf-hint" hidden></p>
+          <details id="saved-sources-box" class="wf-sources" hidden>
+            <summary id="saved-sources-title"></summary>
+            <ul id="saved-sources"></ul>
+          </details>
+        </section>
+      </section>
+    </div>
+    <p class="key">Check which public records can answer a task in the <a href="coverage.html">coverage guide</a>.
+      <a href="assets/workflows.json">Get the workflow list as JSON</a>.</p>
+  </main>
+</body>
+</html>

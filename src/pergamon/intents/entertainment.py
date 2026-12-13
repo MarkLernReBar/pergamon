@@ -203,7 +203,9 @@ _LEAD_ARTIST = re.compile(
 _DESCRIBES = re.compile(
     r"\b(?:follows?|followed|about|cent(?:ers?|res?)|revolv(?:es?|ing)|focus(?:es|ed)?|"
     r"chronicl(?:es?|ing)|look(?:s|ed|ing)?\s+at|examines?|depicts?|starring|features?|tells?)\b"
-    r"|\bset\s+in\b",
+    # A work placed in a setting ("set around a study group", "set at a college")
+    # is described by that setting as clearly as by a plot verb.
+    r"|\bsets?\s+(?:in|at|on|around|during)\b|\btakes?\s+place\b",
     re.I,
 )
 _TV_NOUN = re.compile(r"\b(?:series|show|sitcom|episodes?|seasons?|television|tv)\b", re.I)
@@ -220,6 +222,14 @@ _ROUNDS: dict[str, int] = {"bl1": 34, "bl2": 34, "bl3": 38}
 _MATCHDAY = re.compile(
     r"\b(?:match\s?day|spieltag)\s*(?:number\s*)?(\d{1,2})\b"
     r"|\b(\d{1,2})(?:st|nd|rd|th)?\s+(?:match\s?day|spieltag)\b",
+    re.I,
+)
+# Competitions whose matchdays this fixture feed does not publish. Naming one
+# keeps a question out of the German leagues rather than reading it as one.
+_OTHER_COMPETITION = re.compile(
+    r"\b(?:premier\s+league|epl|la\s+liga|serie\s+a|ligue\s+1|champions\s+league|"
+    r"europa\s+league|mls|eredivisie|primeira\s+liga|world\s+cup|copa|dfb-?pokal|"
+    r"baseball|basketball|hockey|cricket|rugby|tennis|golf|mlb|nhl|nba)\b",
     re.I,
 )
 
@@ -270,7 +280,9 @@ _PLAYS_AT = re.compile(
 _CITY = re.compile(
     r"\b(?:in|at|from|near)\s+"
     r"(?P<city>[A-Z][\w'’.-]*(?:\s+[A-Z][\w'’.-]*){0,2})"
-    r"(?=[?!,.;:]|\s+(?:and|which|who|that|on|with|for|to)\b|$)"
+    # A city may close a clause with a dash or parenthesis, not only a stop or a
+    # following conjunction: "... in Boston — which one?".
+    r"(?=[?!,.;:—–)]|\s*[—–-]|\s+(?:and|which|who|that|on|with|for|to)\b|$)"
 )
 _PROPER_RUN = re.compile(r"\b[A-Z][\w'’&.-]*(?:\s+(?:[A-Z][\w'’&.-]*|\d{1,2}))*")
 _PLAYERS = re.compile(
@@ -278,9 +290,14 @@ _PLAYERS = re.compile(
     r"does\s+[\w'’.-]+(?:\s+[\w'’.-]+){0,3}\s+play)\b",
     re.I,
 )
-_SIDE_HOME = re.compile(r"\b(?:hosted|hosts?|hosting|home\s+fixture|at\s+home)\b", re.I)
+_SIDE_HOME = re.compile(
+    r"\b(?:hosted|hosts?|hosting|home\s+(?:fixtures?|games?|matches?|tie|leg)|at\s+home)\b",
+    re.I,
+)
 _SIDE_AWAY = re.compile(
-    r"\b(?:away\s+from\s+home|away\s+fixture|on\s+the\s+road|visited|visiting)\b", re.I
+    r"\b(?:away\s+from\s+home|away\s+(?:fixtures?|games?|matches?)|on\s+the\s+road|"
+    r"visited|visiting)\b",
+    re.I,
 )
 
 _YEAR = re.compile(r"\b((?:1[89]|20)\d{2})(?:\s*[-/]\s*(?:\d{2}|\d{4}))?\b")
@@ -312,6 +329,9 @@ def _proper_names(text: str) -> list[str]:
 def _named_run(text: str, found: list[str]) -> None:
     for match in _PROPER_RUN.finditer(text):
         name = match.group(0).strip(" ,;:.").rstrip("'’").strip()
+        # A club named in the possessive ("Leverkusen's last home game") still
+        # names the club, not the club plus a stray genitive.
+        name = re.sub(r"['’]s$", "", name).strip()
         tokens = _normal(name).split()
         if not tokens or all(token in _STOP for token in tokens):
             continue
@@ -546,20 +566,40 @@ def _matchday(text: str, league: str) -> int | None:
     return _ROUNDS[league] if _FINAL_ROUND.search(text) else None
 
 
+def _german_leagues(text: str) -> list[str]:
+    """Only search unnamed divisions for an identifiable football fixture."""
+    if _LIGA2.search(text):
+        return ["bl2"]
+    if _BUNDESLIGA.search(text):
+        return ["bl1"]
+    if _LIGA3.search(text):
+        return ["bl3"]
+    if _OTHER_COMPETITION.search(text) or not re.search(
+        r"\b(?:football|soccer|spieltag|match\s?day)\b", text, re.I
+    ):
+        return []
+    return ["bl1", "bl2", "bl3"]
+
+
 def _bundesliga(text: str) -> EntertainmentRoute | None:
     if _AMERICAN_FOOTBALL.search(text):
         return None
-    if _LIGA2.search(text):
-        league = "bl2"
-    elif _BUNDESLIGA.search(text):
-        league = "bl1"
-    elif _LIGA3.search(text):
-        league = "bl3"
+    leagues = _german_leagues(text)
+    if not leagues:
+        return None
+    clubs = _proper_names(text)
+    if len(leagues) > 1:
+        # Without a league, only a stated final round of a named club's season
+        # has a round to ask each league for. A bare matchday number would be
+        # three different rounds, so that stays a clarification elsewhere.
+        if not clubs or not _FINAL_ROUND.search(text):
+            return None
+        matchdays = {league: _ROUNDS[league] for league in leagues}
     else:
-        return None
-    matchday = _matchday(text, league)
-    if matchday is None:
-        return None
+        matchday = _matchday(text, leagues[0])
+        if matchday is None:
+            return None
+        matchdays = {leagues[0]: matchday}
     date = _iso_date(text)
     span = _YEAR.search(text)
     if span and re.search(r"\b(?:1[89]|20)\d{2}\s*[-/]", text):
@@ -573,7 +613,6 @@ def _bundesliga(text: str) -> EntertainmentRoute | None:
         return None
     weekday = _weekday(text)
     kickoff = _kickoff(text)
-    clubs = _proper_names(text)
     if not (clubs or date or weekday or kickoff):
         return None
     if _SIDE_AWAY.search(text):
@@ -583,25 +622,26 @@ def _bundesliga(text: str) -> EntertainmentRoute | None:
     else:
         side = None
     target = clubs[0] if clubs else None
+    rounds = sorted(set(matchdays.values()))
+    calls = [
+        call("openliga", "matches.matchday", league=league, season=season, matchday=day)
+        for league, day in matchdays.items()
+    ]
+    if len(matchdays) > 1:
+        scope = f"Fixtures for the final matchday of the {season} German league season"
+    else:
+        scope = f"Fixtures for matchday {rounds[0]} of the {season} {leagues[0]} season"
     return EntertainmentRoute(
         medium="bundesliga",
         target=target,
         season=season,
-        matchday=matchday,
+        matchday=rounds[0] if len(rounds) == 1 else None,
         side=side,
         date=date,
         weekday=weekday,
         kickoff=kickoff,
-        calls=[
-            call(
-                "openliga",
-                "matches.matchday",
-                league=league,
-                season=season,
-                matchday=matchday,
-            )
-        ],
-        scope=f"Fixtures for matchday {matchday} of the {season} {league} season",
+        calls=calls,
+        scope=scope,
         subject=target,
     )
 
@@ -1283,10 +1323,20 @@ def _kickoff_weekday(value: str) -> int | None:
 
 
 async def _bundesliga_rows(run: Run, route: EntertainmentRoute) -> list[Row]:
-    assert route.matchday is not None
-    picks = await run.read(route.calls[0], 10, columns=_MATCH_COLUMNS)
-    day = route.matchday
-    picks = [pick for pick in picks if str(pick.record.facts.get("matchday") or day) == str(day)]
+    groups = (
+        await run.read_many(route.calls, 10, columns=_MATCH_COLUMNS)
+        if len(route.calls) > 1
+        else [await run.read(route.calls[0], 10, columns=_MATCH_COLUMNS)]
+    )
+    picks: list[Pick] = []
+    for item, group in zip(route.calls, groups, strict=False):
+        # Each league publishes its own final round, so the round belongs to the
+        # call that asked for it; only a named league has one round for all rows.
+        asked = str(item.options.get("matchday") or route.matchday or "")
+        picks.extend(
+            pick for pick in group if str(pick.record.facts.get("matchday") or asked) == asked
+        )
+    rounds = ", ".join(sorted({str(item.options.get("matchday") or "") for item in route.calls}))
     if route.date is not None:
         picks = [pick for pick in picks if _kickoff_date(_kickoff_stamp(pick)) == route.date]
     if route.weekday is not None:
@@ -1308,9 +1358,9 @@ async def _bundesliga_rows(run: Run, route: EntertainmentRoute) -> list[Row]:
             shared = max(_club_overlap(route.target, home), _club_overlap(route.target, away))
             scored.append((shared, pick))
     description = (
-        f"club {route.target!r} on matchday {day}"
+        f"club {route.target!r} on matchday {rounds}"
         if route.target
-        else f"a fixture on matchday {day}"
+        else f"a fixture on matchday {rounds}"
     )
     return _rows(run, _best(scored), description)
 

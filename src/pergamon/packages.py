@@ -225,10 +225,27 @@ def _binds_other(pick: Pick) -> bool:
     return any(_names_other(match["name"], own) for match in _HOST_ARTIFACT.finditer(summary))
 
 
+# Wording that asks which project practitioners adopt, rather than which one
+# happens to publish the words of the description.  The answer then rests on the
+# published usage evidence - download activity - instead of description overlap.
 _STANDARD = re.compile(
     r"\bde[- ]facto\b|\bcommunity default\b|\b(?:most|more) popular\b|\bwidely used\b|"
     r"\bmost often\b|\boverwhelmingly\b|\bmore than any other\b|\bmature (?:library|package)\b|"
-    r"\bdefault (?:choice|package|crate|library|gem)\b|\bmost\b[^.?!]{0,40}\bbuilt\b"
+    r"\bdefault (?:choice|package|crate|library|gem)\b|\bmost\b[^.?!]{0,40}\bbuilt\b|"
+    r"\b(?:usually|typically|generally|commonly)\b[^.?!;]{0,60}\b(?:use[sd]?|install\w*|"
+    r"pull\w*\s+in|adopt\w*|rel(?:y|ies|ied)|depend\w*|cho(?:ose|oses)|pick\w*)\b|"
+    r"\b(?:most|more)\b[^.?!;]{0,40}\b(?:use[sd]?|install\w*|pull\w*|adopt\w*|rel(?:y|ies|ied)|"
+    r"depend\w*|cho(?:ose|oses)|pick\w*|teams?|projects?|scientists?|developers?)\b|"
+    r"\b(?:rely|relies|relied)\s+on\s+(?:the\s+)?(?:most|widely)\b|"
+    r"\bmost\s+(?:common|prevalent|usual)\b|\bprevalent\b"
+)
+
+# A blend clue only searches the registry when the question reports where the
+# name came from.  "Which library fuses the words A and B into one name" asks the
+# reader to invent the spelling, so it stays a clarification.
+_NAME_ORIGIN = re.compile(
+    r"\b(?:took|takes|got|gets|gained|gains|deriv\w+|coin\w*|form\w*)\b[^.?!;]{0,25}\bname\b|"
+    r"\bname\b[^.?!;]{0,25}\b(?:comes?\s+from|is\s+derived|deriv\w+|coined)\b"
 )
 
 
@@ -255,6 +272,18 @@ _CONCEPTS: tuple[_Concept, ...] = (
         terms="serialization",
         anchor=r"seriali[sz]|deseriali[sz]",
         shape=r"\bframework\b|\bgeneric\b",
+        general=True,
+    ),
+    _Concept(
+        # A data structure converted to JSON and back is a serialization job; the
+        # format is the example the request uses, not the project it asks for.
+        trigger=re.compile(
+            r"\b(?:structs?|data structures?)\b[^.?!;]{0,40}\bjson\b"
+            r"|\bjson\b[^.?!;]{0,40}\b(?:structs?|data structures?)\b"
+        ),
+        terms="serialization",
+        anchor=r"seriali[sz]|deseriali[sz]|marshal|\bjson\b",
+        shape=r"\bframework\b|\bgeneric\b|\bserializ",
         general=True,
     ),
     _Concept(
@@ -304,7 +333,8 @@ _CONCEPTS: tuple[_Concept, ...] = (
     _Concept(
         trigger=re.compile(r"\b(?:web|http)\s+(?:framework|server|service|application|api)\b"),
         terms="web framework",
-        anchor=r"web framework|\bhttp\b|middleware",
+        # "web application framework" is the same claim as "web framework".
+        anchor=r"\bweb\b[^.?!;]{0,20}\bframework\b|\bhttp\b|middleware",
         shape=r"\bframework\b|\bserver\b",
     ),
     _Concept(
@@ -393,7 +423,12 @@ def _mentions(pick: Pick, constraints: list[str]) -> bool:
 
 
 def _named_project(question: str) -> str | None:
-    """A project the question already names is left to exact lookup."""
+    """A project the question already names is left to exact lookup.
+
+    A quoted phrase is not a name: no registry identifier contains a space, so a
+    multi-word quotation after a category noun is a description the record is
+    expected to publish, and the request still has to be resolved by its job.
+    """
     for pattern in (
         software_media._SCOPED,
         software_media._COORDINATE,
@@ -401,7 +436,9 @@ def _named_project(question: str) -> str | None:
         _QUOTED_AFTER_KIND,
     ):
         if match := pattern.search(question):
-            return str(match.group("name"))
+            name = " ".join(str(match.group("name")).split())
+            if name and " " not in name:
+                return name
     return software_media._quoted_name(question)
 
 
@@ -427,6 +464,26 @@ def _query(terms: str, describing: list[str], registry: str) -> str:
         if noun not in words:
             words.append(noun)
     return " ".join(words[:room])
+
+
+def _role_question(question: str) -> bool:
+    """Whether the request describes a job in one ecosystem and names no project.
+
+    The suggestion gate closes on any word its own extraction reads as a project
+    name, and ordinary connectives ("before", "took", "people", "advertises")
+    are read that way.  A request that names no identifier and describes a job
+    instead is a registry clue, so the task vocabulary below decides it.
+    """
+    text = question.casefold()
+    if (
+        "://" in text
+        or software_media._SECURITY.search(text)
+        or software_media._ACADEMIC.search(text)
+    ):
+        return False
+    if len(software_media._ecosystems(question)) != 1:
+        return False
+    return bool(_KIND.search(text)) and _named_project(question) is None
 
 
 def _task_clue(question: str) -> PackageClue | None:
@@ -481,7 +538,7 @@ def _task_clue(question: str) -> PackageClue | None:
 def interpret(question: str) -> PackageClue | None:
     if (clue := _task_clue(question)) is not None:
         return clue
-    if not software_media.wants_package_suggestion(question):
+    if not (software_media.wants_package_suggestion(question) or _role_question(question)):
         return None
     choices = software_media._ecosystems(question)
     if len(choices) != 1:
@@ -493,6 +550,7 @@ def interpret(question: str) -> PackageClue | None:
         ecosystem == "node"
         and len(quoted) == 2
         and re.search(r"\b(?:combin\w*|fus\w+|blend\w+|merg\w+|portmanteau)\b", text)
+        and _NAME_ORIGIN.search(text)
     ):
         first, second = quoted
         if all(re.fullmatch("[a-z]{3,30}", part) for part in quoted):
@@ -519,10 +577,20 @@ def interpret(question: str) -> PackageClue | None:
         )
     ):
         phrase = topic[1]
+        # The reference page has to carry the job vocabulary itself; the index
+        # then confirms the project name.  Without this the words are matched
+        # against a lead paragraph that often never uses them.  Connectives are
+        # not vocabulary, and a plural in the page still states the same job.
+        vocabulary = [
+            word
+            for word in re.findall(r"[a-z0-9-]{3,}", phrase)
+            if word not in _FILLER and word not in _ECOSYSTEM_WORDS
+        ]
         return PackageClue(
             calls=[call("wikipedia", "pages.search", query=f"Python {phrase}", limit=8)],
             phrase=phrase,
             registry="pypi",
+            anchor="|".join(rf"\b{re.escape(word)}(?:s|es)?\b" for word in vocabulary) or None,
             scope="Project descriptions cross-checked against the Python package index",
         )
     if ecosystem == "node" and (

@@ -1023,7 +1023,42 @@ def _page_title(value: str) -> str | None:
     return title
 
 
-async def _described_title(run: Run, route: HoldingsRoute) -> tuple[str, Pick] | None:
+def _joint_art_credit(
+    route: HoldingsRoute, title: str, lead: str, reference_words: set[str], catalog: list[Pick]
+) -> list[Pick]:
+    """Join complementary subject clues only on an exact title and full artist credit."""
+    artist = _norm(route.creator or "")
+    if route.collection != "art" or len(artist.split()) < 2:
+        return []
+    credit = re.search(
+        rf"\bby ((?:\w+ ){{0,5}}){re.escape(artist)}\b", _norm(_first_sentence(lead))
+    )
+    if not credit or set(credit[1].split()) & {"of", "and", "about", "showing", "depicting"}:
+        return []
+    wanted = {clue_word(term) for term in route.terms} - set(artist.split())
+    if not wanted.intersection(reference_words):
+        return []
+    exact = route.model_copy(update={"title": title, "creator_strict": True})
+    matches = []
+    for pick in catalog:
+        if _norm(pick.record.title) != _norm(title) or not _eligible(pick, exact, ()):
+            continue
+        if not any(_norm(name.split("(")[0].split(",")[0]) == artist for name in _names(pick)):
+            continue
+        labels = pick.record.facts.get("labels")
+        if not isinstance(labels, list):
+            continue
+        tags = {clue_word(w) for tag in labels if isinstance(tag, str) for w in _tokens(tag)}
+        # Count the creator once. A repeated topic does not add another clue.
+        combined = wanted & (tags | reference_words)
+        if wanted & (tags - reference_words) and len(combined) + 1 >= _MIN_CLUES:
+            matches.append(pick)
+    return matches
+
+
+async def _described_title(
+    run: Run, route: HoldingsRoute, catalog: list[Pick] | None = None
+) -> tuple[str | Pick, Pick] | None:
     """Propose a title for a description, never as a fact and never alone."""
     if not route.terms or not run.remaining:
         return None
@@ -1040,6 +1075,7 @@ async def _described_title(run: Run, route: HoldingsRoute) -> tuple[str, Pick] |
         call("wikipedia", "pages.search", query=query, limit=10), 10, columns=("extract",)
     )
     scored: list[tuple[tuple[int, int, int], str, Pick]] = []
+    corroborated: list[tuple[Pick, Pick]] = []
     for page in pages:
         title = _page_title(page.record.title)
         if title is None:
@@ -1069,6 +1105,9 @@ async def _described_title(run: Run, route: HoldingsRoute) -> tuple[str, Pick] |
         # An explicitly credited work can be a candidate for a second lookup.
         # Publisher confirmation below still requires evidence for its subject.
         if not attributed and (not hits or hits + credit + dated < _MIN_CLUES):
+            if hits and catalog:
+                for item in _joint_art_credit(route, title, body, folded, catalog):
+                    corroborated.append((item, page))
             continue
         # A later paragraph can refer to a different work. Give priority to
         # clues in the page's own title and introduction.
@@ -1078,6 +1117,11 @@ async def _described_title(run: Run, route: HoldingsRoute) -> tuple[str, Pick] |
         # One shared title word does not disambiguate equally plausible descriptions.
         evidence = (lead_hits + credit + dated, hits, named if named > 1 else 0)
         scored.append((evidence, title, page))
+    if corroborated:
+        if len(corroborated) == 1 and not scored:
+            return corroborated[0]
+        run.note("Multiple works have supporting subject clues.", incomplete=True)
+        return None
     if not scored:
         return None
     scored.sort(key=lambda entry: entry[0], reverse=True)
@@ -1147,10 +1191,13 @@ def _book_record(run: Run, picks: list[Pick], route: HoldingsRoute, page: Pick) 
 
 
 async def _confirm_title(
-    run: Run, route: HoldingsRoute, found: tuple[str, Pick]
+    run: Run, route: HoldingsRoute, found: tuple[str | Pick, Pick]
 ) -> tuple[Pick, Pick] | None:
     """Ask the publisher for the proposed title and keep only its own record."""
     title, page = found
+    if isinstance(title, Pick):
+        run.note("The museum and reference agree on title and artist and supply distinct clues.")
+        return title, page
     if not run.remaining:
         run.note("Call budget reached before the catalog could confirm the title.", incomplete=True)
         return None
@@ -1312,7 +1359,7 @@ async def collect(run: Run, route: Route) -> list[Row]:
     if selected is None and route.artwork_type:
         selected = await _museum_detail(run, route, picks)
     if selected is None and not route.title and route.collection in ("book", "art"):
-        found = await _described_title(run, route)
+        found = await _described_title(run, route, picks)
         if found is not None:
             confirmed = await _confirm_title(run, route, found)
             if confirmed is not None:

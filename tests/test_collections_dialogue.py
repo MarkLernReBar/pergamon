@@ -436,3 +436,35 @@ async def test_one_book_by_the_author_still_needs_the_described_subject():
     catalog = _pick("openlibrary:OL42W", "The Salt Almanac", authors=["Ilse Marchetti"])
     run = Stub([("openlibrary:", []), ("wikipedia:", [page]), ("openlibrary:", [catalog])])
     assert await collect(run, route) == []
+
+
+@pytest.mark.parametrize(
+    ("catalog_name", "catalog_title", "tag", "matched"),
+    [
+        ("Lucia Basso (Italian, 1898–1980)", "The Crossing", "harbor life", True),
+        ("Rita Basso", "The Crossing", "harbor life", False),
+        ("Lucia Basso", "Different Crossing", "harbor life", False),
+        ("Lucia Basso", "The Crossing", "lantern", False),
+    ],
+)
+def test_museum_and_reference_can_contribute_distinct_clues_only_for_the_same_work(
+    catalog_name, catalog_title, tag, matched
+):
+    route = HoldingsRoute(
+        collection="art",
+        creator="Lucia Basso",
+        creator_strict=False,
+        terms=("lantern", "harbor"),
+        calls=[call("artic", "artworks.search", query="Lucia Basso lantern harbor")],
+    )
+    museum = _pick("artic:8741", catalog_title, authors=[catalog_name], labels=[tag])
+    page = _work_page(
+        "The Crossing",
+        "The Crossing is a 1931 painting by the Italian artist Lucia Basso depicting a lantern.",
+    )
+    run = Stub([("artic:", [museum]), ("wikipedia:", [page])])
+    rows = asyncio.run(collect(run, route))  # type: ignore[arg-type]
+    assert [row.key for row in rows] == ([museum.record.id] if matched else [])
+    if matched:
+        assert rows[0].fields["reference_summary"].record_id == page.record.id
+        assert len(run.queries) == 2

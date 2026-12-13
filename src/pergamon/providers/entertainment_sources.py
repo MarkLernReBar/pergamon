@@ -250,10 +250,63 @@ class ItunesSearchOptions(BaseModel, extra="forbid"):
     limit: int = Field(default=5, ge=1, le=25)
 
 
+_APP_ENTITIES = {"iphone": "software", "ipad": "iPadSoftware", "mac": "macSoftware"}
+_APP_KINDS = {"software", "mac-software"}
+
+
+def _store_country(value: str) -> str:
+    if len(value) != 2 or not value.isascii() or not value.isalpha():
+        raise ValueError("country must be a two-letter App Store country code such as us or gb")
+    return value.upper()
+
+
+class ItunesAppSearchOptions(BaseModel, extra="forbid"):
+    query: str = Field(min_length=1, max_length=120)
+    country: str = Field(default="us", min_length=2, max_length=2)
+    platform: Literal["iphone", "ipad", "mac"] = "iphone"
+    limit: int = Field(default=5, ge=1, le=25)
+
+    @model_validator(mode="after")
+    def _normalise_country(self) -> ItunesAppSearchOptions:
+        self.country = _store_country(self.country)
+        return self
+
+
+class ItunesAppGetOptions(BaseModel, extra="forbid"):
+    app_id: int = Field(ge=1, le=10**15)
+    country: str = Field(default="us", min_length=2, max_length=2)
+
+    @model_validator(mode="after")
+    def _normalise_country(self) -> ItunesAppGetOptions:
+        self.country = _store_country(self.country)
+        return self
+
+
+class ItunesEpisodesOptions(BaseModel, extra="forbid"):
+    podcast_id: int = Field(ge=1, le=10**15)
+    country: str = Field(default="us", min_length=2, max_length=2)
+    limit: int = Field(default=10, ge=1, le=50)
+
+    @model_validator(mode="after")
+    def _normalise_country(self) -> ItunesEpisodesOptions:
+        self.country = _store_country(self.country)
+        return self
+
+
+def _result_rows(result: HttpResult, context: str) -> list[dict[str, JsonValue]]:
+    body = as_object(result.json(), context=f"{context} response")
+    return [
+        as_object(item, context=f"{context} result")
+        for item in as_list(body.get("results"), context=f"{context} results")
+    ]
+
+
 class ItunesAdapter(_EntitySearchAdapter):
     provider_id = "itunes"
     display_name = "iTunes Search"
-    description_text = "Apple iTunes Search API for music, films, podcasts, books and TV."
+    description_text = (
+        "Apple iTunes Search API for music, films, podcasts, books, TV and App Store software."
+    )
     homepage_url = "https://performance-partners.apple.com/search-api"
     license_text = "Apple iTunes Search API under Apple Media Services terms; content (c) Apple"
     attribution_text = "Apple iTunes Search"
@@ -305,6 +358,235 @@ class ItunesAdapter(_EntitySearchAdapter):
                 )
             )
         return self._finish(records, primitives, result.url, result.status_code)
+
+    def describe(self) -> ProviderDescriptor:
+        base = super().describe()
+        return base.model_copy(
+            update={
+                "capabilities": (
+                    *base.capabilities,
+                    CapabilityDescriptor(
+                        id="apps.search",
+                        summary=(
+                            "Search App Store software by title in one store country; returns "
+                            "app ID, publisher, ratings, price and store URL."
+                        ),
+                        input_model=ItunesAppSearchOptions,
+                    ),
+                    CapabilityDescriptor(
+                        id="apps.get",
+                        summary=(
+                            "Look up one App Store app by numeric ID in one store country; "
+                            "returns publisher, ratings, version, price and store URL."
+                        ),
+                        input_model=ItunesAppGetOptions,
+                    ),
+                    CapabilityDescriptor(
+                        id="podcasts.episodes",
+                        summary=(
+                            "List recent episodes of one podcast by its numeric iTunes ID in "
+                            "one store country."
+                        ),
+                        input_model=ItunesEpisodesOptions,
+                    ),
+                )
+            }
+        )
+
+    def primitive_capabilities(self) -> set[str]:
+        return {self.capability_id, "apps.search", "apps.get", "podcasts.episodes"}
+
+    async def execute(
+        self, capability_id: str, options: BaseModel, *, request_id: str
+    ) -> AdapterResult:
+        if capability_id == "apps.search":
+            return await self._apps_search(cast(ItunesAppSearchOptions, options))
+        if capability_id == "apps.get":
+            return await self._apps_get(cast(ItunesAppGetOptions, options))
+        if capability_id == "podcasts.episodes":
+            return await self._podcast_episodes(cast(ItunesEpisodesOptions, options))
+        return await super().execute(capability_id, options, request_id=request_id)
+
+    async def _apps_search(self, opts: ItunesAppSearchOptions) -> AdapterResult:
+        result = await self._get(
+            "https://itunes.apple.com/search",
+            params={
+                "term": opts.query,
+                "media": "software",
+                "entity": _APP_ENTITIES[opts.platform],
+                "country": opts.country,
+                "limit": opts.limit,
+            },
+        )
+        ensure_success(result, provider=self.provider_id)
+        records: list[dict[str, JsonValue]] = []
+        primitives: list[Primitive] = []
+        for row in _result_rows(result, "iTunes app"):
+            built = self._app_record(row, opts.country)
+            if built is None:
+                continue
+            records.append(built[0])
+            primitives.append(built[1])
+        return self._keyed("apps", records, primitives, result, opts.country)
+
+    async def _apps_get(self, opts: ItunesAppGetOptions) -> AdapterResult:
+        result = await self._get(
+            "https://itunes.apple.com/lookup",
+            params={"id": opts.app_id, "country": opts.country},
+        )
+        ensure_success(result, provider=self.provider_id)
+        for row in _result_rows(result, "iTunes app"):
+            built = self._app_record(row, opts.country)
+            if built is not None and built[0]["id"] == opts.app_id:
+                return self._keyed("apps", [built[0]], [built[1]], result, opts.country)
+        raise ResourceNotFound(
+            f"No App Store software with ID {opts.app_id} in the {opts.country} store"
+        )
+
+    def _app_record(
+        self, row: dict[str, JsonValue], country: str
+    ) -> tuple[dict[str, JsonValue], Entity] | None:
+        app_id = int_value(row.get("trackId"))
+        name = text_value(row.get("trackName"))
+        kind = text_value(row.get("kind"))
+        if app_id is None or name is None or (kind or "").lower() not in _APP_KINDS:
+            return None
+        url = text_value(row.get("trackViewUrl"))
+        description = text_value(row.get("description"))
+        genre = text_value(row.get("primaryGenreName"))
+        genres = row.get("genres")
+        record: dict[str, JsonValue] = {
+            "id": app_id,
+            "name": name,
+            "kind": kind,
+            "bundle_id": text_value(row.get("bundleId")),
+            "publisher": _text(row, "sellerName", "artistName"),
+            "developer": text_value(row.get("artistName")),
+            "developer_id": int_value(row.get("artistId")),
+            "publisher_url": text_value(row.get("sellerUrl")),
+            "average_rating": _number(row, "averageUserRating"),
+            "rating_count": int_value(row.get("userRatingCount")),
+            "current_version_average_rating": _number(row, "averageUserRatingForCurrentVersion"),
+            "current_version_rating_count": int_value(row.get("userRatingCountForCurrentVersion")),
+            "version": text_value(row.get("version")),
+            "genre": genre,
+            "genres": [g for g in genres if isinstance(g, str)] if isinstance(genres, list) else [],
+            "price": _number(row, "price"),
+            "formatted_price": text_value(row.get("formattedPrice")),
+            "currency": text_value(row.get("currency")),
+            "released_at": text_value(row.get("releaseDate")),
+            "current_version_released_at": text_value(row.get("currentVersionReleaseDate")),
+            "minimum_os_version": text_value(row.get("minimumOsVersion")),
+            "content_rating": text_value(row.get("contentAdvisoryRating")),
+            "description": description,
+            "url": url,
+            "artwork_url": text_value(row.get("artworkUrl100")),
+            "country": country,
+        }
+        entity = self._entity(
+            f"app/{country.lower()}/{app_id}",
+            name,
+            url=url,
+            summary=description,
+            labels=[genre] if genre else None,
+            identifiers={"itunes_id": str(app_id), "store_country": country},
+            attributes=record,
+        )
+        return record, entity
+
+    async def _podcast_episodes(self, opts: ItunesEpisodesOptions) -> AdapterResult:
+        result = await self._get(
+            "https://itunes.apple.com/lookup",
+            params={
+                "id": opts.podcast_id,
+                "entity": "podcastEpisode",
+                "country": opts.country,
+                "limit": opts.limit,
+            },
+        )
+        ensure_success(result, provider=self.provider_id)
+        show: dict[str, JsonValue] | None = None
+        records: list[dict[str, JsonValue]] = []
+        primitives: list[Primitive] = []
+        for row in _result_rows(result, "iTunes podcast"):
+            kind = text_value(row.get("kind"))
+            if int_value(row.get("collectionId")) != opts.podcast_id:
+                continue
+            if kind == "podcast":
+                show = row
+                continue
+            episode_id = int_value(row.get("trackId"))
+            name = text_value(row.get("trackName"))
+            if kind != "podcast-episode" or episode_id is None or name is None:
+                continue
+            url = _text(row, "trackViewUrl", "episodeUrl")
+            description = text_value(row.get("description"))
+            record: dict[str, JsonValue] = {
+                "id": episode_id,
+                "name": name,
+                "podcast_id": int_value(row.get("collectionId")),
+                "podcast_name": text_value(row.get("collectionName")),
+                "publisher": text_value(row.get("artistName"))
+                or (text_value(show.get("artistName")) if show else None),
+                "guid": text_value(row.get("episodeGuid")),
+                "released_at": text_value(row.get("releaseDate")),
+                "duration_ms": int_value(row.get("trackTimeMillis")),
+                "description": description,
+                "url": url,
+                "audio_url": text_value(row.get("episodeUrl")),
+                "country": opts.country,
+            }
+            records.append(record)
+            primitives.append(
+                self._entity(
+                    f"episode/{opts.country.lower()}/{episode_id}",
+                    name,
+                    url=url,
+                    summary=description,
+                    identifiers={"itunes_id": str(episode_id), "store_country": opts.country},
+                    attributes=record,
+                )
+            )
+        if show is None and not records:
+            raise ResourceNotFound(
+                f"No podcast with ID {opts.podcast_id} in the {opts.country} store"
+            )
+        podcast: dict[str, JsonValue] = {
+            "id": opts.podcast_id,
+            "name": text_value(show.get("collectionName")) if show else None,
+            "publisher": text_value(show.get("artistName")) if show else None,
+            "url": text_value(show.get("collectionViewUrl")) if show else None,
+            "episode_count": int_value(show.get("trackCount")) if show else None,
+        }
+        return self._keyed(
+            "episodes", records, primitives, result, opts.country, extra={"podcast": podcast}
+        )
+
+    def _keyed(
+        self,
+        key: str,
+        records: list[dict[str, JsonValue]],
+        primitives: list[Primitive],
+        result: HttpResult,
+        country: str,
+        *,
+        extra: dict[str, JsonValue] | None = None,
+    ) -> AdapterResult:
+        data: dict[str, JsonValue] = {
+            key: cast(JsonValue, records),
+            "count": len(primitives),
+            "store_country": country,
+        }
+        if extra:
+            data.update(extra)
+        return AdapterResult(
+            data=data,
+            source_urls=[result.url],
+            upstream_status=result.status_code,
+            primitives=primitives,
+            license=self.license_text,
+            attribution=self.attribution_text,
+        )
 
 
 class MusicBrainzSearchOptions(BaseModel, extra="forbid"):

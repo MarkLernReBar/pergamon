@@ -79,10 +79,15 @@
     byId("clear-task").click();
     check(cards.textContent === initialTasks && !taskInput.value, "Task filters did not clear");
 
+    const secOptions = search("SEC").map(q => [q.get("provider"), q.get("operation")]);
+    check(JSON.stringify(secOptions) === JSON.stringify([
+      ["sec", "filings.search"], ["edgar-snapshot", "financials.concept"]
+    ]), "SEC search should show direct filings followed by the independent snapshot");
     for (const [term, provider, operation] of [
-      ["SEC", "sec", "filings.search"],
+      ["historical XBRL", "edgar-snapshot", "financials.concept"],
       ["company filings", "sec", "filings.search"],
       ["EIN", "propublica-nonprofits", "organizations.get"],
+      ["HUD ZIP code", "listed-homes", "reo.search"],
       ["ZIP code", "zippopotam", "postal.lookup"],
     ]) {
       const matches = search(term);
@@ -90,13 +95,64 @@
       check(matches[0].get("provider") === provider && matches[0].get("operation") === operation,
         "Wrong destination for " + term);
     }
+    // A pasted publisher link opens the registered source and never enters a URL.
+    const panel = byId("publisher");
+    const before = win.location.href;
+    for (const text of ["data.cityofnewyork.us", "https://WWW.data.cityofnewyork.us/resource/8wbx-tsch.json?$limit=1#x"]) {
+      search(text);
+      check(!panel.hidden && cards.hidden && byId("topics").hidden, "No publisher panel for " + text);
+      check(byId("publisher-name").textContent === "NYC Open Data Portal" &&
+        byId("publisher-note").textContent.endsWith("data.cityofnewyork.us"), "Wrong matched source");
+    }
+    check(doc.body.scrollWidth <= win.innerWidth && panel.scrollWidth <= panel.clientWidth, "Publisher panel overflows on mobile");
+    const ops = byId("publisher-ops");
+    check(ops.value === "datasets.search" && byId("publisher-fields").textContent.includes("None"), "Missing default operation");
+    ops.value = "records.query";
+    ops.dispatchEvent(new Event("change"));
+    check(byId("publisher-fields").textContent.includes("dataset_id") &&
+      byId("publisher-sample").textContent.includes("8wbx-tsch") &&
+      byId("publisher-access").textContent.includes("No API key") &&
+      byId("publisher-terms").textContent.length > 0, "Publisher inputs, example or terms missing");
+    doc.querySelector('#publisher-modes button:nth-child(2)').click();
+    const [pubCall] = JSON.parse(byId("publisher-sample").textContent).calls;
+    check(pubCall.provider === "portal-data-cityofnewyork-us" && pubCall.capability === "records.query" &&
+      byId("sample").textContent.includes("calls"), "Publisher example does not follow the format switch");
+    doc.querySelector('#publisher-modes button:first-child').click();
+    check(byId("publisher-mcp").textContent ===
+      "uvx --from git+https://github.com/MarkLernReBar/pergamon pergamon mcp --compact", "Wrong MCP command");
+    const openLink = new URL(byId("publisher-open").href);
+    check([...openLink.searchParams.keys()].sort().join() === "format,operation,provider" &&
+      !/8wbx|%24|WWW|resource/i.test(byId("publisher-open").href),
+      "Publisher link carries pasted data");
+    check(win.location.href === before, "Pasted link changed the page URL");
+    taskInput.dispatchEvent(new KeyboardEvent("keydown", {key: "Enter"}));
+    check(byId("mobile").value === "portal-data-cityofnewyork-us" && byId("operations").value === "records.query" &&
+      !/8wbx-tsch\.json|%24limit|WWW/i.test(win.location.href),
+      "Enter did not open the publisher source");
+    search("data.cityofnewyork.us.evil.example");
+    check(panel.hidden, "Look-alike host matched a publisher");
+    for (const text of ["https://data.cityofnewyork.us.evil.example/", "https://pypi.org.evil.example/", "https://user@data.cityofnewyork.us/"]) {
+      search(text);
+      check(panel.hidden && !byId("task-empty").hidden && !byId("task-empty-note").hidden, "Near-miss host matched: " + text);
+    }
+    search("https://data.sec.gov/submissions/CIK0000320193.json");
+    check(!panel.hidden && byId("publisher-name").textContent.includes("SEC"), "SEC data host missing");
+    search("pypi.org");
+    check(!panel.hidden && byId("publisher-name").textContent.includes("PyPI"), "Bare host missing");
+    search("github.com");
+    check(byId("publisher-sources").children.length === 2 && !byId("publisher-sources").hidden, "Shared host lost a source");
+    search("Nager.Date");
+    check(panel.hidden && !cards.hidden && cards.children.length > 0, "Dotted task name no longer searches tasks");
+    byId("clear-task").click();
+    check(panel.hidden && !cards.hidden && !byId("topics").hidden && cards.textContent === initialTasks, "Publisher state leaked");
+
     search("PubMed");
     cards.firstElementChild.click();
     check(byId("mobile").value === "pubmed" && byId("mobile").length > 1, "Task ignored requested provider");
     check(!win.location.href.includes("PubMed"), "Search text leaked into URL");
     check(!byId("scope").hidden && byId("category").hidden, "Task filter missing");
     byId("scope").querySelector("button").click();
-    check(byId("mobile").length === 1435 && byId("scope").hidden, "All providers did not reset");
+    check(byId("mobile").length === 1444 && byId("scope").hidden, "All providers did not reset");
     const service = byId("service");
     check(service.options.length === 107, "Missing alternative");
     service.value = "apollo";
@@ -170,7 +226,31 @@
     const study = await openExplorer("../docs/index.html#study");
     const heading = study.byId("case-title").getBoundingClientRect();
     check(heading.top >= 0 && heading.bottom < study.win.innerHeight, "Direct link missed the case study");
-    status.textContent = "PASS · Task search, paging, evidence, quick start, source filters, links and connection methods";
+    await checkCoverage();
+    status.textContent = "PASS · Coverage, task search, paging, evidence, quick start, source filters, links and connection methods";
+  }
+
+  async function checkCoverage() {
+    const opened = new Promise(resolve => page.addEventListener("load", resolve, {once: true}));
+    page.src = "../docs/coverage.html";
+    await opened;
+    const guide = page.contentDocument;
+    const results = guide.getElementById("results");
+    if (!results.children.length) {
+      await new Promise(resolve => {
+        const observer = new MutationObserver(() => { observer.disconnect(); resolve(); });
+        observer.observe(results, {childList: true});
+      });
+    }
+    check(results.children.length === 56, "Task coverage missing");
+    const query = guide.getElementById("filter");
+    query.value = "DOI";
+    query.dispatchEvent(new Event("input"));
+    check(results.children.length === 1, "Evidence text search missed the DOI task");
+    const target = results.querySelector('a[href*="works.updates"]');
+    check(target, "Missing Crossref notice lookup");
+    const source = await openExplorer(target.href);
+    check(source.byId("operations").value === "works.updates", "Wrong operation after task link");
   }
 
   try {

@@ -123,6 +123,11 @@ _OBJECT_NUMBER_RE = re.compile(
 )
 _CREATOR_YEAR_RE = re.compile(r"(?:'s|’s)\s*((?:1[0-9]{3}|20[0-9]{2}))\b")
 _YEAR_RE = re.compile(r"\b(1[0-9]{3}|20[0-9]{2})\b")
+_DATE_ASK_RE = re.compile(
+    r"\b(?:year|date|dated|when|publi(?:shed|cation)|appeared|released?|printed|issued|"
+    r"first\s+edition)\b",
+    re.I,
+)
 _ARTICLE_START_RE = re.compile(r"^(?:a|an|the)\s+")
 _CAPITAL_START_RE = re.compile(r"^[A-Z0-9]")
 # A contrast excludes a variant: "not the smaller oil sketch", "excluding study".
@@ -229,7 +234,8 @@ _FRAMING_WORDS = frozenset(
     recounted recount retells retell retold retelling narrates narrated traces traced
     trace introduction coined popularised popularized popularises popularizes ignited
     sparked spurred shaped shaping idea ideas notion notions rather instead
-    piece pieces signature
+    piece pieces signature wrote writes write written authored penned includes include included
+    contains contain contained
     """.split()
 )
 
@@ -261,8 +267,14 @@ class HoldingsRoute(Route):
     museum: Museum | None = None
     artwork_type: str | None = None
     terms: tuple[str, ...] = ()
+    # Every description word in rank order. `terms` is the few that drive the search;
+    # these rank the candidate pages the search returns.
+    clues: tuple[str, ...] = ()
     exclude: tuple[str, ...] = ()
     exact: bool = False
+    # Whether the question asks for a date. A disagreement over the year only
+    # makes the answer partial when the requested fields include it.
+    asks_date: bool = True
 
 
 def _norm(value: str) -> str:
@@ -286,6 +298,7 @@ def _content_terms(
     *,
     creator_is_field: bool = True,
     exclude: tuple[str, ...] = (),
+    limit: int = 4,
 ) -> tuple[str, ...]:
     """Clue words for a search, most distinctive first.
 
@@ -326,7 +339,7 @@ def _content_terms(
     # Preserve four subject clues even when a possessive name is a search term.
     words = [entry[3] for entry in ranked]
     additional = int(bool(names) and names[-1] in words[:4])
-    return tuple(words[: 4 + additional])
+    return tuple(words[: limit + additional])
 
 
 def _negation_tokens(text: str) -> tuple[str, ...]:
@@ -446,6 +459,9 @@ _WORK_HEAD = (
 )
 
 
+# How many description words rank candidate pages, beyond the few that drive the search.
+_WIDE_CLUES = 10
+
 _PLACES = frozenset({"chicago", "cleveland", "illinois", "ohio", "art institute"})
 
 
@@ -477,6 +493,30 @@ _YEAR_AFTER_RE = re.compile(r"^\s*(?:1[0-9]{3}|20[0-9]{2})\b")
 _NOT_A_NAME_BEFORE = frozenset(
     "on of in at by for from with about whose its their".split()
 )
+
+
+# "<Name> wrote a novel about ...": the subject of an authoring verb is the maker.
+_AUTHORED_BY_VERB_RE = re.compile(
+    rf"(?P<name>{_NAME})\s+(?:wrote|authored|penned|has written|had written)\s+"
+    rf"(?:an?|the)\s+(?:[\w'\u2019-]+\s+){{0,2}}"
+    rf"(?:books?|novels?|novellas?|memoirs?|biograph(?:y|ies)|monographs?|treatises?)\b"
+)
+
+
+def _author_by_verb(text: str, title: str | None) -> str | None:
+    """The maker who is the grammatical subject of an authoring verb before a work noun."""
+    for match in _AUTHORED_BY_VERB_RE.finditer(text):
+        words = match["name"].split()
+        # A capitalized sentence opener ("Today", "Last") is not part of the name.
+        while len(words) > 2 and _norm(words[0]) in _STOPWORDS | _FRAMING_WORDS:
+            words.pop(0)
+        name = _clean_creator(" ".join(words))
+        if not name or len(name.split()) < 2:
+            continue
+        if title and set(_tokens(name)).intersection(_tokens(title)):
+            continue
+        return name
+    return None
 
 
 def _author_first(text: str, title: str | None) -> str | None:
@@ -532,7 +572,7 @@ def _creator_facts(
     explicit = _clean_creator(_author(text))
     if explicit:
         return explicit, True
-    if author_first and (named := _author_first(text, title)):
+    if author_first and (named := _author_by_verb(text, title) or _author_first(text, title)):
         return named, True
     name = _possessive_creator(text)
     if not name:
@@ -994,9 +1034,24 @@ _WORK_STATEMENT_RES = {
 }
 
 
+# A full stop after one of these ends an abbreviation, not the sentence: "2nd ed. 1970",
+# "Vol. 2", "Dr. Smith". A single capital letter is an initial ("Thomas S. Kuhn").
+_ABBREVIATIONS = frozenset(
+    "ed eds vol vols no nos pt pp ch rev repr trans dr mr mrs ms st mt jr sr vs etc ca "
+    "approx".split()
+)
+_SENTENCE_END = re.compile(r"(\w+)?[.!?]\s+(?=[A-Z0-9\u00c0-\u00de])")
+
+
 def _first_sentence(text: str) -> str:
-    split = re.search(r"[.!?]\s+[A-Z0-9\u00c0-\u00de]", text)
-    return text[: split.start() + 1] if split else text[:300]
+    for match in _SENTENCE_END.finditer(text):
+        word = match[1] or ""
+        if match.group()[len(word)] == "." and (
+            word.casefold() in _ABBREVIATIONS or (len(word) == 1 and word.isupper())
+        ):
+            continue
+        return text[: match.end() - len(match.group()) + len(word) + 1]
+    return text[:300]
 
 
 def _work_kind_hits(text: str, collection: Collection) -> int:
@@ -1070,12 +1125,51 @@ async def _described_title(
     # Full-text search wants a few distinctive words, not the whole description.
     parts = [surname] if surname else []
     parts.extend(route.terms[:2] if surname else route.terms[:3])
-    query = " ".join(parts)[:300]
-    pages = await run.read(
-        call("wikipedia", "pages.search", query=query, limit=10), 10, columns=("extract",)
-    )
+    queries = [" ".join(parts)[:300]]
+    # Full-text search requires every word. When the leading clues share no page,
+    # the next clues may still find it; try them once, never more.
+    spare = route.terms[2:4] if surname else route.terms[1:4]
+    if len(spare) >= 2:
+        queries.append(" ".join([*([surname] if surname else []), *spare])[:300])
     scored: list[tuple[tuple[int, int, int], str, Pick]] = []
     corroborated: list[tuple[Pick, Pick]] = []
+    for query in queries:
+        if not run.remaining:
+            break
+        pages = await run.read(
+            call("wikipedia", "pages.search", query=query, limit=10), 10, columns=("extract",)
+        )
+        _score_pages(run, route, pages, names, attributed, parts, catalog, scored, corroborated)
+        if scored or corroborated:
+            break
+    if corroborated:
+        if len(corroborated) == 1 and not scored:
+            return corroborated[0]
+        run.note("Multiple works have supporting subject clues.", incomplete=True)
+        return None
+    if not scored:
+        return None
+    scored.sort(key=lambda entry: entry[0], reverse=True)
+    top = scored[0]
+    if any(entry[0] >= top[0] and _norm(entry[1]) != _norm(top[1]) for entry in scored[1:]):
+        run.note("The description fits several works equally well.", incomplete=True)
+        return None
+    return top[1], top[2]
+
+
+def _score_pages(
+    run: Run,
+    route: HoldingsRoute,
+    pages: list[Pick],
+    names: list[str],
+    attributed: bool,
+    parts: list[str],
+    catalog: list[Pick] | None,
+    scored: list[tuple[tuple[int, int, int], str, Pick]],
+    corroborated: list[tuple[Pick, Pick]],
+) -> None:
+    """Add the pages that read as the described work, with the evidence for each."""
+    wide = route.clues or route.terms
     for page in pages:
         title = _page_title(page.record.title)
         if title is None:
@@ -1112,24 +1206,19 @@ async def _described_title(
         # A later paragraph can refer to a different work. Give priority to
         # clues in the page's own title and introduction.
         lead = {clue_word(w) for w in _tokens(title + " " + body)}
-        lead_hits = sum(1 for term in route.terms if clue_word(term) in lead)
         named = len(set(_tokens(title)).intersection(parts))
+        # The search carries only the few longest clues, which may be common words. Rank
+        # the pages that passed above against every clue the description gave, so a page
+        # that reflects the whole description outranks one matching a generic word twice.
+        wide_lead = sum(1 for term in wide if clue_word(term) in lead)
+        wide_all = sum(1 for term in wide if clue_word(term) in folded)
         # One shared title word does not disambiguate equally plausible descriptions.
-        evidence = (lead_hits + credit + dated, hits, named if named > 1 else 0)
+        evidence = (
+            wide_all + credit + dated,
+            wide_lead,
+            named if named > 1 else 0,
+        )
         scored.append((evidence, title, page))
-    if corroborated:
-        if len(corroborated) == 1 and not scored:
-            return corroborated[0]
-        run.note("Multiple works have supporting subject clues.", incomplete=True)
-        return None
-    if not scored:
-        return None
-    scored.sort(key=lambda entry: entry[0], reverse=True)
-    top = scored[0]
-    if any(entry[0] >= top[0] and _norm(entry[1]) != _norm(top[1]) for entry in scored[1:]):
-        run.note("The description fits several works equally well.", incomplete=True)
-        return None
-    return top[1], top[2]
 
 
 def _creator_in_lead(pick: Pick, page: Pick) -> bool:
@@ -1371,10 +1460,11 @@ async def collect(run: Run, route: Route) -> list[Row]:
                     years = set(_YEAR_RE.findall(_first_sentence(summary)))
                     catalog_year = row.fields["first_publish_year"]
                     if len(years) == 1 and str(catalog_year.value) not in years:
-                        row.conflicts["first_publish_year"] = [
-                            catalog_year,
-                            row.fields["reference_summary"],
-                        ]
+                        if route.asks_date:
+                            row.conflicts["first_publish_year"] = [
+                                catalog_year,
+                                row.fields["reference_summary"],
+                            ]
                         run.note(
                             "The catalog's first publication year differs from the date in "
                             "the reference lead. Check the edition before citing a date."
@@ -1483,6 +1573,7 @@ def _interpret_art(text: str, suggestion: str | None) -> Route | None:
         creator, strict = name, True
         subject = artist["subject"]
     terms = _content_terms(subject, title, creator, year, exclude=exclude)
+    clues = _content_terms(subject, title, creator, year, exclude=exclude, limit=_WIDE_CLUES)
     # An implied museum is still a geographical constraint, and a possession
     # clause describes a work even when its title words are buried.
     named_place = bool(named or _SUPPORTED_COLLECTION_RE.search(text) or implied)
@@ -1523,6 +1614,7 @@ def _interpret_art(text: str, suggestion: str | None) -> Route | None:
         creator_strict=strict,
         year=year,
         terms=terms,
+        clues=clues,
         exclude=exclude,
         calls=calls,
         alternatives=[item for item in alternatives if item not in calls],
@@ -1543,6 +1635,9 @@ def _interpret_book(text: str, suggestion: str | None) -> Route | None:
     exclude = _negation_tokens(text)
     terms = _content_terms(
         text, title, creator, year, creator_is_field=strict, exclude=exclude
+    )
+    clues = _content_terms(
+        text, title, creator, year, creator_is_field=strict, exclude=exclude, limit=_WIDE_CLUES
     )
     # A request for several works is a list, not a description of one work.
     listing = _asks_for_list(text)
@@ -1578,7 +1673,9 @@ def _interpret_book(text: str, suggestion: str | None) -> Route | None:
         creator=creator,
         creator_strict=strict,
         year=year,
+        asks_date=year is not None or bool(_DATE_ASK_RE.search(text)),
         terms=terms,
+        clues=clues,
         exclude=exclude,
         calls=calls,
         alternatives=alternatives,

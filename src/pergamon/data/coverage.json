@@ -1,0 +1,492 @@
+[
+  {
+    "task": "Professional profiles",
+    "fit": "partial",
+    "operations": [
+      "orcid:people.get"
+    ],
+    "verify": "One known researcher ID can yield a profile. An employer and a job title do not give us a staff directory."
+  },
+  {
+    "task": "Business contacts",
+    "fit": "gap",
+    "operations": [],
+    "verify": "Measure whether a named employer publishes a contact for a particular person and whether the address can be confirmed. Domain checks alone cannot do this."
+  },
+  {
+    "task": "Company profiles",
+    "fit": "partial",
+    "operations": [
+      "gleif:lei-records.get",
+      "sec:companies.get"
+    ],
+    "verify": "Check legal identity and address. A website, workforce size and industry still need independent evidence and dates."
+  },
+  {
+    "task": "Building company lists",
+    "fit": "partial",
+    "operations": [
+      "business-licenses:businesses.search",
+      "fr-recherche-entreprises:companies.search"
+    ],
+    "verify": "Reproduce a city’s qualifying businesses from dated records. Measure missing locations and duplicate names against a separate list."
+  },
+  {
+    "task": "Hiring activity",
+    "fit": "partial",
+    "operations": [
+      "greenhouse:jobs.list",
+      "employer-pages:jobs.list"
+    ],
+    "verify": "Starting with a company name, find its official board and verify dated roles. A known board identifier removes the hardest step."
+  },
+  {
+    "task": "Homes for rent or sale",
+    "fit": "partial",
+    "operations": [
+      "listed-homes:housing-lotteries.search",
+      "listed-homes:reo.search"
+    ],
+    "verify": "NYC lotteries have application deadlines. HUD property records show acquisition dates. Neither confirms a current unit price or immediate availability."
+  },
+  {
+    "task": "Overnight stays",
+    "fit": "partial",
+    "operations": [
+      "odh-stays:accommodations.search",
+      "odh-stays:accommodations.detail"
+    ],
+    "verify": "Confirm the location, category and published attributes. The directory does not expose reservations, room availability or prices."
+  },
+  {
+    "task": "Transport status",
+    "fit": "partial",
+    "operations": [
+      "mbta:vehicles.by_route",
+      "tfl:lines.status"
+    ],
+    "verify": "Check actual vehicles on a Boston route or disruptions in London. Flight tracking by itinerary requires a separate source."
+  },
+  {
+    "task": "Events and admissions",
+    "fit": "partial",
+    "operations": [
+      "launchlibrary:events.upcoming"
+    ],
+    "verify": "Spaceflight events have a source. Test a different type of event for venue, date and tickets."
+  },
+  {
+    "task": "Social posts",
+    "fit": "partial",
+    "operations": [
+      "lemmy:posts.search",
+      "mastodon:trends.tags"
+    ],
+    "verify": "Separate matching posts on one network from a trend on another. Coverage differs by network."
+  },
+  {
+    "task": "Online video",
+    "fit": "partial",
+    "operations": [
+      "internetarchive:items.search"
+    ],
+    "verify": "Identify an archived video and its author. Contemporary channel performance needs other evidence."
+  },
+  {
+    "task": "Creator discovery",
+    "fit": "direct",
+    "operations": [
+      "bluesky:profiles.search",
+      "bluesky:profiles.get"
+    ],
+    "verify": "Check the topic against the account’s own profile. Confirm the DID and date the follower count. A profile alone does not establish current posting activity."
+  },
+  {
+    "task": "Legal entities",
+    "fit": "direct",
+    "operations": [
+      "gleif:lei-records.search",
+      "brreg-enhetsregisteret:companies.get"
+    ],
+    "verify": "Resolve similarly named companies to distinct identifiers. Check jurisdiction, legal name and parent separately."
+  },
+  {
+    "task": "Intellectual property",
+    "fit": "partial",
+    "operations": [
+      "epo-patents:patents.get",
+      "epo-patents:patents.by_applicant"
+    ],
+    "verify": "Identify an EP publication, applicant and recorded grant date. The linked data is for occasional use. It cannot prove current ownership or legal status."
+  },
+  {
+    "task": "Public purchasing",
+    "fit": "direct",
+    "operations": [
+      "usaspending:awards.get",
+      "ted:notices.search"
+    ],
+    "verify": "Distinguish a tender from an award. Verify recipient and dates against the original award before associating it with a company."
+  },
+  {
+    "task": "Legislation and rules",
+    "fit": "direct",
+    "operations": [
+      "federalregister:documents.get",
+      "ireland-oireachtas:legislation.list"
+    ],
+    "verify": "Verify the document identifier, date and stage. Keep proposals separate from effective rules."
+  },
+  {
+    "task": "Local licensing",
+    "fit": "direct",
+    "operations": [
+      "business-licenses:businesses.search",
+      "socrata:records.query"
+    ],
+    "verify": "Identify operators in a named category on a given date. Reconcile to the underlying register, including multiple sites per operator."
+  },
+  {
+    "task": "Government datasets",
+    "fit": "direct",
+    "operations": [
+      "ckan:datastore.search",
+      "socrata:records.query"
+    ],
+    "verify": "Go from a question to the right table, apply filters and check the result count against the publisher."
+  },
+  {
+    "task": "Regulatory screening",
+    "fit": "partial",
+    "operations": [
+      "cpsc:recalls.search"
+    ],
+    "verify": "Consumer recalls cover one specific task. They cannot clear an organization against sanctions lists."
+  },
+  {
+    "task": "Case law",
+    "fit": "partial",
+    "operations": [
+      "courtlistener:opinions.search"
+    ],
+    "verify": "Prove a cited opinion with the required free credentials. Live verification needs a configured token."
+  },
+  {
+    "task": "Political data",
+    "fit": "partial",
+    "operations": [
+      "uk-parliament:members.search",
+      "canada-openparliament:votes.list"
+    ],
+    "verify": "Verify parliamentary membership and recorded votes. Election returns and campaign finance need separate evidence."
+  },
+  {
+    "task": "Property history",
+    "fit": "partial",
+    "operations": [
+      "uk-land-registry:house_prices.search"
+    ],
+    "verify": "Check sales by postcode against the register. A past sale alone cannot establish current ownership or availability."
+  },
+  {
+    "task": "Keyword demand",
+    "fit": "gap",
+    "operations": [],
+    "verify": "Measure actual search volume by place and time. Article readership measures a different activity."
+  },
+  {
+    "task": "Advertising activity",
+    "fit": "gap",
+    "operations": [],
+    "verify": "Locate a dated ad from the named advertiser with a verifiable creative and placement."
+  },
+  {
+    "task": "Website audiences",
+    "fit": "partial",
+    "operations": [
+      "tranco:domains.ranks",
+      "wikimedia-pageviews:articles.pageviews"
+    ],
+    "verify": "Domain ranks and Wikipedia pageviews are available. General website visitor counts remain a gap."
+  },
+  {
+    "task": "Retail prices",
+    "fit": "direct",
+    "operations": [
+      "open-prices:prices.search",
+      "openfoodfacts:products.get"
+    ],
+    "verify": "Match an exact product code to a dated price. Check currency, location and package size."
+  },
+  {
+    "task": "Resale transactions",
+    "fit": "gap",
+    "operations": [],
+    "verify": "Distinguish final sale price from asking price and match the exact item variant."
+  },
+  {
+    "task": "Corporate filings",
+    "fit": "direct",
+    "operations": [
+      "edgar-snapshot:issuers.search",
+      "edgar-snapshot:filings.history",
+      "edgar-snapshot:financials.concept",
+      "sec:filings.search",
+      "sec:filings.history",
+      "sec:financials.concept",
+      "sec:companies.search",
+      "sec:companies.get"
+    ],
+    "verify": "Verify the issuer, reporting period, form type and exact primary document. Check the snapshot cutoff for imported records. Use SEC with an operator contact for current data. Compare figures only within the same unit and period."
+  },
+  {
+    "task": "Market quotes",
+    "fit": "direct",
+    "operations": [
+      "frankfurter:rates.latest",
+      "kraken:crypto.ticker"
+    ],
+    "verify": "Verify time, unit and currency direction. Equity quotes require separate coverage."
+  },
+  {
+    "task": "Economic series",
+    "fit": "direct",
+    "operations": [
+      "worldbank:indicators.series",
+      "bls:series.observations"
+    ],
+    "verify": "Return the right series, geography, period and unit. Preserve revisions when refreshing."
+  },
+  {
+    "task": "Banking data",
+    "fit": "partial",
+    "operations": [
+      "fdic-banks:institutions.get",
+      "fdic-banks:financials.get"
+    ],
+    "verify": "Check the bank and holding company separately. Current retail offers require product-specific evidence."
+  },
+  {
+    "task": "News coverage",
+    "fit": "direct",
+    "operations": [
+      "gdelt:news.search",
+      "public-news:news.search"
+    ],
+    "verify": "Verify that each article concerns the right subject in the time window. Identify wire duplicates."
+  },
+  {
+    "task": "Search visibility",
+    "fit": "partial",
+    "operations": [
+      "govuk-search:pages.rank"
+    ],
+    "verify": "Check a page’s position on GOV.UK for this query. Rankings apply to that index at the time of retrieval. Result counts do not measure search volume."
+  },
+  {
+    "task": "Scholarly literature",
+    "fit": "direct",
+    "operations": [
+      "crossref:works.get",
+      "crossref:works.updates",
+      "crossref:works.references",
+      "crossref:journals.works",
+      "openalex:works.get",
+      "pubmed:articles.get"
+    ],
+    "verify": "Resolve a paper by topic and authors. Deduplicate by DOI, retain conflicting metadata and identify corrections."
+  },
+  {
+    "task": "Reference material",
+    "fit": "direct",
+    "operations": [
+      "wikidata:entities.get",
+      "wikipedia:pages.get"
+    ],
+    "verify": "Distinguish two similarly named subjects using stable identifiers and preserve source attribution."
+  },
+  {
+    "task": "Software releases",
+    "fit": "direct",
+    "operations": [
+      "npmjs:packages.get",
+      "pypi:packages.get"
+    ],
+    "verify": "Identify the intended project, registry and version. Reject similarly named packages in a different ecosystem."
+  },
+  {
+    "task": "App marketplaces",
+    "fit": "direct",
+    "operations": [
+      "itunes:apps.search",
+      "itunes:apps.get"
+    ],
+    "verify": "Use the numeric Apple app ID and the same storefront for follow-up reads. Ratings vary by country and retrieval time."
+  },
+  {
+    "task": "Technical documentation",
+    "fit": "direct",
+    "operations": [
+      "version-docs:readthedocs.resolve",
+      "version-docs:readthedocs.versions",
+      "version-docs:python.resolve"
+    ],
+    "verify": "Check the project and built version on Read the Docs or the release and module on docs.python.org. Preserve the resolved version when using a moving alias."
+  },
+  {
+    "task": "Software advisories",
+    "fit": "unrated",
+    "operations": [],
+    "verify": "The catalog lists software advisory data. Check the publisher's scope before use."
+  },
+  {
+    "task": "Businesses and locations",
+    "fit": "partial",
+    "operations": [
+      "photon:places.search",
+      "business-licenses:businesses.search"
+    ],
+    "verify": "Match the correct branch to a legal operator. A geocoded point alone cannot establish that the business is open."
+  },
+  {
+    "task": "Customer feedback",
+    "fit": "partial",
+    "operations": [
+      "steam-reviews:reviews.app"
+    ],
+    "verify": "Compare recent reviews and aggregate votes for a Steam app ID. Reviews of a particular store location require a different source."
+  },
+  {
+    "task": "Geographic layers",
+    "fit": "direct",
+    "operations": [
+      "arcgis:catalog.search",
+      "arcgis:layers.query"
+    ],
+    "verify": "Locate a boundary layer and verify that a point falls inside the correct version of it."
+  },
+  {
+    "task": "Food and dining",
+    "fit": "partial",
+    "operations": [
+      "openfoodfacts:products.search",
+      "openbrewerydb:breweries.search"
+    ],
+    "verify": "Check packaged food and breweries. Menus and bookable tables need different data."
+  },
+  {
+    "task": "AI model catalogs",
+    "fit": "direct",
+    "operations": [
+      "huggingface:models.search",
+      "openrouter:models.list"
+    ],
+    "verify": "Reconcile model identifiers, versions and listed prices with a timestamp."
+  },
+  {
+    "task": "Creative assets",
+    "fit": "partial",
+    "operations": [
+      "openverse:audio.search"
+    ],
+    "verify": "Return an audio item with creator and usage terms. Expand to additional media formats separately."
+  },
+  {
+    "task": "Books and screen titles",
+    "fit": "direct",
+    "operations": [
+      "openlibrary:works.get",
+      "tvmaze:shows.search"
+    ],
+    "verify": "Select the requested work or series despite reused titles. Keep editions and adaptations separate."
+  },
+  {
+    "task": "Podcast discovery",
+    "fit": "partial",
+    "operations": [
+      "itunes:media.search",
+      "itunes:podcasts.episodes"
+    ],
+    "verify": "Match the series identifier before listing recent episodes. Transcripts and sponsors need separate evidence."
+  },
+  {
+    "task": "Recorded music",
+    "fit": "direct",
+    "operations": [
+      "musicbrainz:artists.search",
+      "deezer:tracks.search"
+    ],
+    "verify": "Distinguish artists with similar names and disambiguate a track by credit and release."
+  },
+  {
+    "task": "Sports results",
+    "fit": "direct",
+    "operations": [
+      "openliga:matches.matchday",
+      "jolpica-f1:drivers.standings"
+    ],
+    "verify": "Verify the team, competition, matchday or season alongside the result."
+  },
+  {
+    "task": "Fantasy leagues",
+    "fit": "partial",
+    "operations": [
+      "sleeper:leagues.scoring_settings",
+      "sleeper:leagues.weekly_matchups"
+    ],
+    "verify": "Compare actual points and scoring rules in Sleeper’s two documented example leagues. No projections. Free for noncommercial use only."
+  },
+  {
+    "task": "Vehicle data",
+    "fit": "direct",
+    "operations": [
+      "nhtsa:vehicles.decode_vin",
+      "nhtsa:recalls.by_vehicle"
+    ],
+    "verify": "Confirm the vehicle configuration and distinguish a model recall from a repair record."
+  },
+  {
+    "task": "Weather and hazards",
+    "fit": "direct",
+    "operations": [
+      "openmeteo:forecast.get",
+      "nws:alerts.active"
+    ],
+    "verify": "Validate place, time, forecast grid and alert window against contemporaneous evidence."
+  },
+  {
+    "task": "Energy markets",
+    "fit": "partial",
+    "operations": [
+      "portal-openenergyhub-ornl-gov:datasets.search"
+    ],
+    "verify": "Find an energy dataset, then establish whether a specific regional price series is retrievable and current."
+  },
+  {
+    "task": "Trial and drug records",
+    "fit": "direct",
+    "operations": [
+      "clinicaltrials:studies.get",
+      "openfda:drug.labels.search"
+    ],
+    "verify": "Retrieve the requested registration or label by identifier and check its revision date."
+  },
+  {
+    "task": "Healthcare directories",
+    "fit": "direct",
+    "operations": [
+      "npi:providers.get",
+      "npi:providers.search"
+    ],
+    "verify": "Disambiguate an organization and an individual by NPI and location. Verify record dates."
+  },
+  {
+    "task": "Life sciences reference",
+    "fit": "direct",
+    "operations": [
+      "uniprot:proteins.get",
+      "gbif:species.get"
+    ],
+    "verify": "Resolve a specific reference accession and preserve source and taxonomy version."
+  }
+]

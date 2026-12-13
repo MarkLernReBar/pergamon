@@ -65,7 +65,7 @@ class Gateway:
 
         ttl = self._resolve_ttl(request.cache_ttl_seconds)
         cache_key = self._cache_key(request.provider, request.capability, request.options)
-        if ttl > 0:
+        if adapter.cacheable and ttl > 0:
             cached = await self._cache.get(cache_key)
             if cached is not None:
                 response = ExecuteResponse.model_validate(cached)
@@ -109,7 +109,7 @@ class Gateway:
             if request.cache_ttl_seconds is not None
             else result.cache_ttl_seconds
         )
-        if result_ttl > 0:
+        if adapter.cacheable and result_ttl > 0:
             await self._cache.set(
                 cache_key,
                 response.model_dump(mode="json"),

@@ -31,6 +31,8 @@ _STOP = frozenset(
 _LEAGUE_WORDS = frozenset(
     "baseball hockey soccer football bundesliga liga mlb nhl german germany deutsch".split()
 )
+# A sentence may open with a count ("One fixture ..."); that capital is grammar.
+_NUMBER_WORDS = frozenset("one two three four five six seven eight nine ten".split())
 # Clock labels are units, never a subject.
 _ZONES = frozenset("utc gmt cet cest bst est edt".split())
 
@@ -71,6 +73,7 @@ _QUERY_FRAME = (
     | _LEAGUE_WORDS
     | frozenset(
         """
+        identify identifies entry entries artist artists
         genre genres tag tags style styles episode episodes guide identifier id numeric
         name title release released album songs song track tracks attach attaches attached
         label labels set discography formation formed founded founding retired retirement
@@ -86,8 +89,10 @@ _QUERY_FRAME = (
         first second third fourth fifth sixth seventh eighth ninth tenth
         over under during between within after before whose while also only just
         several former current currently home away who which what
+        spent spend spends devoted
         """.split()
     )
+    | _NUMBER_WORDS
 )
 
 
@@ -174,9 +179,13 @@ _MUSIC_NOUN = re.compile(
 )
 _MUSIC_DESCRIPTION = re.compile(
     r"\b(?:quartet|trio|duo|band|group|singer|songwriter|musician|dj)\b"
-    r"[^.!?]{0,60}\b(?:behind|recorded|released|sang|sings|performed|formed|founded|"
-    r"called it a day|called it quits|split up|broke up|broken up|disbanded|retired|"
-    r"hung up|went their separate ways)\b",
+    r"[^.!?]{0,60}\b(?:behind|recorded|released|sang|sings|performed|performing|formed|founded|"
+    r"called it a day|called it quits|split up|splitting up|broke up|breaking up|"
+    r"broken up|disbanded|disbanding|dissolved|retired|retiring|"
+    r"hung up|went their separate ways|parted ways|called time)\b"
+    # An act's retirement can be announced after a long gloss on the act.
+    r"|\b(?:quartet|trio|duo|band|group|singer|songwriter|musician|dj)\b"
+    r"[^.!?]{0,120}\bannounc\w*\b[^.!?]{0,60}\b(?:retir\w+|split\w*|disband\w*|farewell)\b",
     re.I,
 )
 _MUSIC_ELSEWHERE = re.compile(
@@ -205,7 +214,10 @@ _DESCRIBES = re.compile(
     r"chronicl(?:es?|ing)|look(?:s|ed|ing)?\s+at|examines?|depicts?|starring|features?|tells?)\b"
     # A work placed in a setting ("set around a study group", "set at a college")
     # is described by that setting as clearly as by a plot verb.
-    r"|\bsets?\s+(?:in|at|on|around|during)\b|\btakes?\s+place\b",
+    r"|\bsets?\s+(?:in|at|on|around|during)\b|\btakes?\s+place\b"
+    # "Baltimore-set" places a work as plainly as "set in Baltimore", and a run
+    # "spent five seasons on <subject>" says what the seasons covered.
+    r"|\w-set\b|\b(?:spent|spends|devoted)\s+(?:\w+\s+){0,3}seasons?\s+(?:on|with|covering|exploring)\b",
     re.I,
 )
 _TV_NOUN = re.compile(r"\b(?:series|show|sitcom|episodes?|seasons?|television|tv)\b", re.I)
@@ -224,6 +236,9 @@ _MATCHDAY = re.compile(
     r"|\b(\d{1,2})(?:st|nd|rd|th)?\s+(?:match\s?day|spieltag)\b",
     re.I,
 )
+_ROUND_LABEL = re.compile(
+    r"(?:match\s?day|spieltag|game\s?week|round|week|season)\s+\d{1,4}"
+)
 # Competitions whose matchdays this fixture feed does not publish. Naming one
 # keeps a question out of the German leagues rather than reading it as one.
 _OTHER_COMPETITION = re.compile(
@@ -237,9 +252,12 @@ _MLB = re.compile(r"\b(?:mlb|major\s+league\s+baseball)\b", re.I)
 _NHL = re.compile(r"\b(?:nhl|national\s+hockey\s+league)\b", re.I)
 _TEAM_FRAME = re.compile(
     r"\b(?:(?:did|does|for|of|named|called|about)\s+(?:the\s+)?"
-    r"|(?:division|league|conference)\s+(?:were|are|was|is|did|do|does)\s+(?:the\s+)?)"
+    r"|(?:division|league|conference)\s+(?:were|are|was|is|did|do|does|housed|held|included|"
+    r"contained|carried|had|has)\s+(?:the\s+)?"
+    r"|(?:division|league|conference)\s+the\s+)"
     r"(?P<name>[A-Z][\w'’&.-]*(?:\s+(?:[A-Z0-9][\w'’&.-]*|\d{1,2}))*)"
-    r"(?=[,.;:!?]|\s+(?:compete|play|plays|carry|carries|assign|assigned|"
+    r"(?=[,.;:!?]|\s+(?:compete|competed|competes|play|plays|played|carry|carries|assign|assigned|"
+    r"belong|belongs|belonged|sit|sits|sat|finish|finished|appear|appeared|"
     r"list|listed|record|records|host|hosted|which|who|and|that|in|during)\b|$)"
 )
 # What a league directory is being asked for. Without one of these a directory
@@ -253,10 +271,9 @@ _TEAM_FEED = re.compile(
 # club name alone choose the league.
 _TEAM_ATTR = re.compile(_TEAM_FEED.pattern + r"|\bdivision\b", re.I)
 _RELOCATION = re.compile(
-    r"\b(?:relocat\w*|moved|moves|moving|transferred?|shifted)\s+(?:the\s+\w+\s+)?"
-    r"(?:from\s+)?(?P<origin>[A-Z][\w'’.-]*(?:\s+[A-Z][\w'’.-]*){0,2})\s+"
-    r"(?:to|into)\s+(?P<destination>[A-Z][\w'’.-]*(?:\s+[A-Z][\w'’.-]*){0,2})",
-    re.I,
+    r"\b(?i:relocat\w*|moved|moves|moving|transferred?|shifted)\s+(?i:(?:the\s+\w+\s+)?(?:from\s+)?)"
+    r"(?P<origin>[A-Z][\w'’.-]*(?:\s+[A-Z][\w'’.-]*){0,2})\s+"
+    r"(?i:to|into)\s+(?P<destination>[A-Z][\w'’.-]*(?:\s+[A-Z][\w'’.-]*){0,2})"
 )
 _HOME_PARK = re.compile(
     r"\b(?:calls?|called|named)\s+"
@@ -285,6 +302,10 @@ _CITY = re.compile(
     r"(?=[?!,.;:—–)]|\s*[—–-]|\s+(?:and|which|who|that|on|with|for|to)\b|$)"
 )
 _PROPER_RUN = re.compile(r"\b[A-Z][\w'’&.-]*(?:\s+(?:[A-Z][\w'’&.-]*|\d{1,2}))*")
+# A sentence may open with the club and gloss it afterwards: "<Club>, 2023 season: ...".
+_LEAD_TEAM = re.compile(
+    r"^(?P<name>[A-Z][\w'’&.-]*(?:\s+[A-Z0-9][\w'’&.-]*){0,3})\s*[,:–—]\s"
+)
 _PLAYERS = re.compile(
     r"\b(?:players?|pitchers?|goaltenders?|rosters?|coaches?|manager|"
     r"does\s+[\w'’.-]+(?:\s+[\w'’.-]+){0,3}\s+play)\b",
@@ -333,7 +354,10 @@ def _named_run(text: str, found: list[str]) -> None:
         # names the club, not the club plus a stray genitive.
         name = re.sub(r"['’]s$", "", name).strip()
         tokens = _normal(name).split()
-        if not tokens or all(token in _STOP for token in tokens):
+        if not tokens or all(token in _STOP | _NUMBER_WORDS for token in tokens):
+            continue
+        if _ROUND_LABEL.fullmatch(" ".join(tokens)):
+            # "Matchday 5" is a round, not a club that merely has a capital letter.
             continue
         if any(token in _LEAGUE_WORDS or token in _CALENDAR or token in _ZONES for token in tokens):
             continue
@@ -679,6 +703,8 @@ def _team(text: str) -> EntertainmentRoute | None:
     if target is None and venue is None and city is None and leagues and wants_attribute:
         names = [name for name in _proper_names(text) if not _is_league_name(name)]
         target = names[-1] if names else None
+    if target is None and venue is None and city is None and _TEAM_FEED.search(text):
+        target = _framed_name(_LEAD_TEAM, text, reject=_is_league_name)
     if target is None and venue is None and city is None:
         # A directory or league-wide request stays with the older rules.
         return None
@@ -748,6 +774,14 @@ def _music_described(text: str) -> bool:
     return re.search(rf"(?<!\w)[{_QUOTES}].+?[{_QUOTES}](?!\w)", text) is None
 
 
+# The work may come first: "<Title> came out in 1977 from a ... band".
+_RELEASE_FIRST = re.compile(
+    r"(?:^|[.!?]\s+)[\"'“]?([A-Z][\w-]*(?:\s+[A-Z][\w-]*){0,5})[\"'”]?\s+"
+    r"(?i:came\s+out|was\s+(?:released|issued|recorded|put\s+out|brought\s+out)|dropped)\s+"
+    r"(?i:in|during)\s+((?:19|20)\d{2})\b"
+)
+
+
 def _described_route(text: str) -> EntertainmentRoute | None:
     """A description with no title: the encyclopedia supplies the candidate name."""
     terms = _query_terms(text)
@@ -768,7 +802,7 @@ def _described_route(text: str) -> EntertainmentRoute | None:
             r"[\"'“]?([A-Z][\w-]*(?:\s+[A-Z][\w-]*){0,5})[\"'”]?\s+"
             r"(?i:in|during)\s+((?:19|20)\d{2})\b",
             text,
-        )
+        ) or _RELEASE_FIRST.search(text)
         if release and (act := _ACT_NOUN.search(text)):
             query = f"{act[0]} {release[1]} {release[2]}"
         return EntertainmentRoute(

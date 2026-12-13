@@ -35,6 +35,7 @@ from pergamon.contracts import (
     ProviderListResponse,
     ProviderSummary,
 )
+from pergamon.coverage import TaskCoverage, task_coverage
 from pergamon.errors import InvalidOptions, PergamonError
 from pergamon.gateway import Gateway
 from pergamon.guides import Skill, SkillSummary, get_skill, list_skills
@@ -190,6 +191,11 @@ def create_app(
             "version": __version__,
             "providers": len(registry.all()),
         }
+
+    @app.get("/v1/coverage", tags=["catalog"])
+    async def coverage(q: str = "") -> list[TaskCoverage]:
+        """Potential starting operations and evidence to verify. No publisher requests."""
+        return task_coverage(q)
 
     @app.get("/v1/providers", response_model=ProviderListResponse, tags=["providers"])
     async def list_providers() -> ProviderListResponse:

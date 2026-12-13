@@ -16,6 +16,7 @@ from pergamon.config import Settings
 from pergamon.http import HttpGateway
 from pergamon.manifest import load_manifests
 from pergamon.providers.factory import build_adapters
+from pergamon.providers.public_filings import STORE_FILE, FilingsStore
 from pergamon.registry import ProviderRegistry
 from pergamon.research import Evidence, RecordCall, RecordsRequest
 
@@ -44,8 +45,8 @@ async def test_explorer_covers_every_registered_capability(exporter: ModuleType)
 
     sources = await exporter.directory()
     examples = [(s.id, op.id) for s in sources for op in s.operations]
-    assert len(registered) == len(examples) == 1872
-    assert len({provider for provider, _ in registered}) == len(sources) == 1435
+    assert len(registered) == len(examples) == 1900
+    assert len({provider for provider, _ in registered}) == len(sources) == 1444
     assert set(examples) == registered
     for source in sources:
         for op in source.operations:
@@ -80,10 +81,11 @@ def _refuse_network(request: httpx.Request) -> httpx.Response:
 
 @pytest.mark.parametrize("configured", [False, True])
 async def test_preview_enforces_published_requirements(
-    exporter: ModuleType, monkeypatch: pytest.MonkeyPatch, configured: bool
+    exporter: ModuleType, monkeypatch: pytest.MonkeyPatch, configured: bool, tmp_path: Path
 ) -> None:
     sources = await exporter.directory()
     required = {m.id: m.auth.env for m in load_manifests() if m.auth and m.auth.required}
+    required["edgar-snapshot"] = "PERGAMON_FILINGS_DIR"
     required["sec"] = "PERGAMON_CONTACT_EMAIL"
     assert {s.id: s.setting for s in sources if s.setting} == required
     for key in required.values():
@@ -91,7 +93,12 @@ async def test_preview_enforces_published_requirements(
             monkeypatch.setenv(key, "test-value")
         else:
             monkeypatch.delenv(key, raising=False)
-    settings = Settings.model_construct(contact_email="test@example.org" if configured else None)
+    if configured:
+        FilingsStore(tmp_path / STORE_FILE, create=True).close()
+    settings = Settings.model_construct(
+        contact_email="test@example.org" if configured else None,
+        filings_dir=tmp_path if configured else None,
+    )
     app = create_app(
         settings, http_transport=httpx.MockTransport(_refuse_network), resolve_dns=False
     )
@@ -100,7 +107,7 @@ async def test_preview_enforces_published_requirements(
         for s in sources
         for op in s.operations
     ]
-    assert len(examples) == 1872
+    assert len(examples) == 1900
     async with httpx.AsyncClient(
         transport=httpx.ASGITransport(app=app), base_url="http://testserver"
     ) as client:

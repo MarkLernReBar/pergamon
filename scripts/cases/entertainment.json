@@ -1,4 +1,7 @@
 [
+  {"provider": "itunes", "capability": "apps.search", "options": {"query": "Duolingo", "country": "gb", "limit": 3}},
+  {"provider": "itunes", "capability": "apps.get", "options": {"app_id": 570060128, "country": "us"}},
+  {"provider": "itunes", "capability": "podcasts.episodes", "options": {"podcast_id": 1200361736, "country": "us", "limit": 3}},
   {"provider": "tvmaze", "capability": "shows.search", "options": {"query": "community", "limit": 3}},
   {"provider": "itunes", "capability": "media.search", "options": {"query": "daft punk", "media": "music", "limit": 3}},
   {"provider": "musicbrainz", "capability": "artists.search", "options": {"query": "radiohead", "limit": 3}},

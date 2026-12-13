@@ -49,6 +49,11 @@ _WORK = re.compile(
     r"address(?:es)?|reports?|thes(?:is|es)|monographs?|manuscripts?|memoirs?)\b",
     re.I,
 )
+# "the 1905 Einstein article": a surname placed directly before the work noun credits it.
+_PRENOMINAL = re.compile(
+    r"(?<![\w'’-])([A-Z][\w'’-]{2,30})\s+"
+    r"(?:papers?|articles?|notes?|essays?|memoirs?|lectures?|manuscripts?|monographs?)\b"
+)
 _PREPRINT = re.compile(r"\b(?:preprints?|arxiv|e-?prints?)\b", re.I)
 
 # The noun a possessive byline introduces ("Shannon's paper", "Codd's case").
@@ -109,7 +114,19 @@ _SCAFFOLDING = frozenset(
 # Words that shape the request rather than the work, so they would dilute a search query.
 _QUERY_NOISE = frozenset(
     "version versions month months indexed assigned filed book books reprint reprints later "
-    "two three four five six seven eight nine ten".split()
+    "two three four five six seven eight nine ten one dealing launched ran".split()
+)
+
+# How the question words the claim ("presented") and the request ("how was it classified")
+# is not how the abstract words the contribution ("we propose"), so neither is a clue.
+_CONTRIBUTION_NOISE = frozenset(
+    """
+    present presents presented presenting propose proposes proposed proposing describe
+    describes described describing unveil unveils unveiled outline outlines outlined
+    demonstrate demonstrates demonstrated develop develops developed developing
+    announce announces announced reveal reveals revealed classify classifies classified
+    carries carry
+    """.split()
 )
 
 # How far after a possessive to look for the noun it introduces.
@@ -314,7 +331,22 @@ def _authors(text: str) -> list[str]:
             continue
         if _person(surname):
             names.append(surname)
+    if not names:
+        # The least specific shape, so it only names an author when nothing else does.
+        names.extend(_prenominal_surnames(text))
     return list(dict.fromkeys(name for name in names if name))
+
+
+def _prenominal_surnames(text: str) -> list[str]:
+    """A capitalized word before a work noun, when words (not a sentence start) precede it."""
+    surnames: list[str] = []
+    for match in _PRENOMINAL.finditer(text):
+        before = text[: match.start()].rstrip()
+        if not before or before[-1] in ".!?:;" or _quoted_span(text, match.start()):
+            continue
+        if _person(match[1]) and _folded_words(match[1])[-1] not in _SCAFFOLDING:
+            surnames.append(match[1])
+    return surnames
 
 
 def _inside_identifier(text: str, start: int, end: int) -> bool:
@@ -416,6 +448,7 @@ def interpret(text: str) -> Route | None:
         return None
     content = _query_words(text)
     if preprint and published and not (subject or surnames):
+        content = [word for word in content if word not in _CONTRIBUTION_NOISE] or content
         return PaperRoute(
             calls=[
                 call(

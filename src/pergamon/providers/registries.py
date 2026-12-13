@@ -42,7 +42,10 @@ class WorldBankAdapter(SourceAdapter):
             capabilities=(
                 CapabilityDescriptor(
                     id="indicators.series",
-                    summary="Get one country/indicator time series.",
+                    summary=(
+                        "Get a country indicator time series by year, such as GDP growth "
+                        "or population."
+                    ),
                     input_model=WorldBankSeriesOptions,
                 ),
                 CapabilityDescriptor(

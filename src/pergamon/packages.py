@@ -116,6 +116,9 @@ _QUOTED_AFTER_KIND = re.compile(
 _BROAD = re.compile(
     r"\b(?:general[- ]purpose|generic|all[- ]in[- ]one|standalone|niche|speciali[sz]ed|"
     r"single[- ]purpose|single[- ]transport|single[- ]format)\b"
+    # An explicit exclusion of the narrow variant: "not a format-specific one".
+    r"|\b(?:not|rather\s+than|instead\s+of|as\s+opposed\s+to)\s+(?:an?\s+|the\s+)?"
+    r"[a-z]+[- ]specific\b"
 )
 
 # A record that exists to serve another artifact - another library, a host SDK, a
@@ -236,7 +239,10 @@ _STANDARD = re.compile(
     r"\b(?:usually|typically|generally|commonly)\b[^.?!;]{0,60}\b(?:use[sd]?|install\w*|"
     r"pull\w*\s+in|adopt\w*|rel(?:y|ies|ied)|depend\w*|cho(?:ose|oses)|pick\w*)\b|"
     r"\b(?:most|more)\b[^.?!;]{0,40}\b(?:use[sd]?|install\w*|pull\w*|adopt\w*|rel(?:y|ies|ied)|"
-    r"depend\w*|cho(?:ose|oses)|pick\w*|teams?|projects?|scientists?|developers?)\b|"
+    r"depend\w*|cho(?:ose|oses)|pick\w*|default\w*\s+to|build\w*\s+(?:on|upon|atop)|"
+    r"teams?|projects?|scientists?|developers?|people|users)\b|"
+    # "the go-to crate" and "the standard choice" ask for the adopted default.
+    r"\bgo-to\b|\bstandard\s+(?:choice|pick|option)\b|"
     # The audience, not the verb, is what makes this a usage claim: "PHP projects
     # usually reach for one package" states adoption whatever verb follows, and
     # the audience may be named before the adverb as well as after it.
@@ -732,6 +738,26 @@ def _rank(
     return (covered, shaped, -specific, downloads)
 
 
+def _family_members(picks: list[Pick]) -> list[Pick]:
+    """Records named as a suffixed part of another candidate in the same result set.
+
+    A split-out part of a project (``root-core``, ``root_macros``) publishes much
+    of the root's wording and is installed whenever the root is, so on usage or
+    wording alone it can outrank the project it belongs to.  The naming relation
+    is the evidence: it only counts when the root is itself a candidate.
+    """
+    names = {pick.record.title.lower() for pick in picks}
+    return [
+        pick
+        for pick in picks
+        if any(
+            pick.record.title.lower().startswith(root + separator)
+            for root in names
+            for separator in "-_."
+        )
+    ]
+
+
 def _basis(route: PackageClue) -> str:
     if route.standard:
         return (
@@ -771,6 +797,10 @@ async def _select(run: Run, route: PackageClue, picks: list[Pick]) -> list[Row]:
         standalone := [p for p in matched if not _binds_other(p)]
     ):
         matched = standalone
+    if route.broad or route.standard:
+        parts = _family_members(matched)
+        if len(parts) < len(matched):
+            matched = [p for p in matched if p not in parts]
     shape = re.compile(route.shape) if route.shape else None
     ordered = sorted(
         matched, key=lambda p: _rank(p, route, run.request.question, shape), reverse=True

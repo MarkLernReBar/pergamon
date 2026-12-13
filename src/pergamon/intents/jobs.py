@@ -224,9 +224,11 @@ _REMOTE = _rx(
     r"\b(?:remote(?:ly)?|work\s+from\s+(?:home|anywhere)|wfh|telecommut\w*|distributed\s+teams?|"
     r"anywhere|remote[- ]first|fully\s+remote)\b"
 )
+# "posting a parcel" is the verb (to mail), not a job posting.
+_VERB_OBJECT = r"(?!\s+(?:a|an|the|my|our|your|his|her|their|this|that|these|those|it|them)\b)"
 _JOBS = _rx(
-    r"\b(?:jobs?|postings?|openings?|vacanc(?:y|ies)|hiring|recruiting|recruitment|"
-    r"careers?(?:\s+page)?|employment\s+opportunit(?:y|ies)|(?:open|available)\s+"
+    r"\b(?:jobs?|posting" + _VERB_OBJECT + r"|postings|openings?|vacanc(?:y|ies)|hiring|"
+    r"recruiting|recruitment|careers?(?:\s+page)?|employment\s+opportunit(?:y|ies)|(?:open|available)\s+"
     r"(?:roles?|positions?)|(?:roles?|positions?)\s+(?:are|is)\s+(?:open|available))\b"
 )
 _ROLE_NOUN = _rx(rf"\b(?:{_ROLE}|board|careers?)")

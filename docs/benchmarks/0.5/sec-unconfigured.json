@@ -1,0 +1,42 @@
+[
+  {
+    "provider": "sec",
+    "capability": "companies.search",
+    "options": {
+      "query": "Apple",
+      "limit": 5
+    },
+    "passed": false,
+    "records": 0,
+    "hosts": [],
+    "error": "HTTP 503"
+  },
+  {
+    "provider": "sec",
+    "capability": "financials.concept",
+    "options": {
+      "cik": "320193",
+      "taxonomy": "us-gaap",
+      "concept": "AccountsPayableCurrent",
+      "unit": "USD",
+      "form": "10-K",
+      "limit": 5
+    },
+    "passed": false,
+    "records": 0,
+    "hosts": [],
+    "error": "HTTP 503"
+  },
+  {
+    "provider": "sec",
+    "capability": "filings.history",
+    "options": {
+      "identifier": "320193",
+      "limit": 5
+    },
+    "passed": false,
+    "records": 0,
+    "hosts": [],
+    "error": "HTTP 503"
+  }
+]

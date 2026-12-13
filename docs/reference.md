@@ -53,6 +53,7 @@ Inspect `data` for the upstream fields, `primitives` for normalized records and 
 - `GET /v1/providers`
 - `GET /v1/providers/{provider}`
 - `GET /v1/providers/{provider}/capabilities`
+- `GET /v1/coverage?q=…` lists task scope, starting operations and evidence requirements
 - `POST /v1/plan` with `{task, inputs?, candidates?}` prepares calls without contacting providers
 - `POST /v1/research` with `{topic, query, limit?, providers?, preview?, fresh?}`
 - `POST /v1/records` with `{calls, limit?, preview?}`

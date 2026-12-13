@@ -5,7 +5,6 @@ from __future__ import annotations
 import re
 from collections import defaultdict
 from datetime import date
-from typing import NamedTuple
 
 from pergamon.federal import federal, requested
 from pergamon.intents import call
@@ -19,6 +18,9 @@ from pergamon.intents.contractors import (
     LicenseCohort,
     city_query,
 )
+from pergamon.municipal import HIRING, Operator, new_york
+from pergamon.municipal import fields as _fields
+from pergamon.municipal import value as _value
 from pergamon.providers.careers import NOTICES, SITES, CareerSite, NoticeSite
 from pergamon.providers.opendata import SocrataAdapter
 from pergamon.questions import Fact, Investigation, Link, Row
@@ -42,20 +44,6 @@ SITE_FIELDS = (
     "expiration_date",
     "license_status",
 )
-
-
-class Operator(NamedTuple):
-    license: Pick
-    row: Row
-
-
-def _value(p: Pick, name: str) -> str:
-    value = p.record.facts.get(name)
-    return value.strip() if isinstance(value, str) else ""
-
-
-def _fields(pick: Pick, names: tuple[str, ...], prefix: str = "") -> dict[str, Fact]:
-    return {prefix + k: pick.fact(f"facts.{k}") for k in names if _value(pick, k)}
 
 
 def _current(pick: Pick, day: date, local: bool) -> bool:
@@ -448,9 +436,7 @@ async def _jobs(run: Run, ops: list[Operator], day: date) -> None:
 
 def followup_providers(route: LicenseCohort, question: str) -> set[str]:
     providers = set()
-    if re.search(
-        r"\b(hiring|jobs?|careers?|openings?|vacanc(?:y|ies)|recruiting)\b", question, re.I
-    ):
+    if route.market == "chicago" and re.search(HIRING, question, re.I):
         providers.add("employer-pages")
     if requested(question) and route.local_only:
         providers.add("usaspending")
@@ -458,6 +444,8 @@ def followup_providers(route: LicenseCohort, question: str) -> set[str]:
 
 
 async def contractors(run: Run, route: LicenseCohort) -> list[Row]:
+    if route.market == "new-york":
+        return await new_york(run, route)
     adapter = run.service.registry.get("socrata")
     if not isinstance(adapter, SocrataAdapter) or adapter.publisher_origin("chicago") != CITY:
         run.note("The Chicago alias must point to the City of Chicago.", incomplete=True)

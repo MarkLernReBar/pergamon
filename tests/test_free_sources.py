@@ -105,7 +105,7 @@ def test_live_receipts_cover_published_examples():
     }
     assert portal_examples == proofs["publishers"]
     assert proofs["alternatives"] == {_key(r.provider, r.capability, r.example) for r in routes()}
-    assert len({k[:2] for k in proofs["specialty"]}) == 69
+    assert len({k[:2] for k in proofs["specialty"]}) == 72
     for fname in (
         "accounts",
         "charters",

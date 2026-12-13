@@ -46,6 +46,9 @@ async def test_health_and_provider_catalog(settings) -> None:
         "works.search",
         "works.get",
         "journals.get",
+        "journals.works",
+        "works.updates",
+        "works.references",
     }
     assert missing.status_code == 404
     assert missing.json()["error"]["code"] == "provider_not_found"

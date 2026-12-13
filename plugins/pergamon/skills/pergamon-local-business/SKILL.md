@@ -17,6 +17,11 @@ show the license count separately, and keep records with ambiguous addresses apa
 For Austin, the same facility may appear across inspection pages. Deduplicate by
 facility ID and compare inspection dates. Never infer private contacts or revenue.
 
+For New York City home improvement contractors, preview the question with
+`pergamon ask`. Keep license and operator counts separate. State whether addresses
+are inside the requested borough and distinguish Active from Ready for Renewal.
+A registered address does not establish the operator's service area.
+
 ## Runnable example
 
 Adapt the example to the user's public inputs. Use the equivalent Pergamon MCP tool

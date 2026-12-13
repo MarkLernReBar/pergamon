@@ -48,6 +48,9 @@ class ResearchRequest(BaseModel):
     providers: list[str] | None = Field(default=None, min_length=1)
     preview: bool = Field(default=False, description="Show exact calls without contacting sources")
     fresh: bool = Field(default=False, description="Bypass cache reads and writes")
+    first_available: bool = Field(
+        default=False, description="Try indexes in order until one returns a matching record."
+    )
 
 
 class RecordCall(ExecuteRequest):
@@ -64,6 +67,9 @@ class RecordsRequest(BaseModel):
     calls: list[RecordCall] = Field(min_length=1, max_length=20)
     limit: Limit = Field(default=3, description="Maximum records per call")
     preview: bool = False
+    first_available: bool = Field(
+        default=False, description="Treat calls as alternatives. Stop after the first match."
+    )
 
 
 class Record(BaseModel):
@@ -240,11 +246,15 @@ def plan(request: ResearchRequest) -> RecordsRequest:
         )
         for s in (by_id[key] for key in selected)
     ]
-    return RecordsRequest(calls=calls, limit=request.limit, preview=request.preview)
+    return RecordsRequest(
+        calls=calls, limit=request.limit, preview=request.preview,
+        first_available=request.first_available,
+    )
 
 
 # Only follow published identifiers. Names, title similarities and search ranks are not IDs.
 _DETAILS = {
+    ("bluesky", "profiles.search"): ("profiles.get", "bluesky_did", "actor"),
     ("feeds", "feeds.list"): ("feed.read", "alias", "feed"),
     ("oai", "repository.identify"): ("records.list", "site", "site"),
     ("fr-recherche-entreprises", "companies.search"): ("companies.get", "siren", "siren"),
@@ -267,6 +277,10 @@ _DETAILS = {
     ("doaj", "articles.search"): ("articles.get", "source_id", "id"),
     ("hal", "publications.search"): ("publications.get", "source_id", "id"),
     ("nasa-ntrs", "citations.search"): ("citations.get", "source_id", "id"),
+    ("sec", "companies.search"): ("companies.get", "cik", "identifier"),
+    ("crossref", "journals.works"): ("works.get", "doi", "doi"),
+    ("crossref", "works.references"): ("works.get", "doi", "doi"),
+    ("crossref", "works.updates"): ("works.get", "doi", "doi"),
     ("crossref", "works.search"): ("works.get", "doi", "doi"),
     ("pubmed", "articles.search"): ("articles.get", "pmid", "pmid"),
     ("gleif", "lei-records.search"): ("lei-records.get", "lei", "lei"),
@@ -283,6 +297,14 @@ def _detail(call: RecordCall, item: Primitive) -> ExecuteRequest | None:
             provider=call.provider,
             capability="records.query",
             options={"dataset_id": key, "limit": 3},
+        )
+    if (call.provider, call.capability) == ("itunes", "apps.search"):
+        return ExecuteRequest(
+            provider="itunes", capability="apps.get",
+            options={
+                "app_id": int(item.identifiers["itunes_id"]),
+                "country": item.identifiers["store_country"],
+            },
         )
     if call.provider == "greenhouse" and call.capability == "jobs.list":
         job_id = item.attributes.get("id")
@@ -318,6 +340,11 @@ def _detail(call: RecordCall, item: Primitive) -> ExecuteRequest | None:
 
 
 def _related(item: Primitive) -> list[ExecuteRequest]:
+    if item.provider == "crossref" and (doi := canonical_doi(item.identifiers.get("doi", ""))):
+        return [
+            ExecuteRequest(provider="crossref", capability=cap, options={"doi": doi})
+            for cap in ("works.updates", "works.references")
+        ]
     if item.provider == "eonet" and (category := item.identifiers.get("category")):
         return [
             ExecuteRequest(
@@ -371,6 +398,14 @@ def _related(item: Primitive) -> list[ExecuteRequest]:
                 options={"cert": cert, "limit": 3},
             )
         ]
+    if item.provider == "sec" and item.kind == "organization":
+        if cik := item.identifiers.get("cik"):
+            return [
+                ExecuteRequest(
+                    provider="sec", capability=operation, options={"identifier": cik, "limit": 3}
+                )
+                for operation in ("filings.search", "filings.history")
+            ]
     if item.provider != "wikidata":
         return []
     calls = []
@@ -389,6 +424,20 @@ def _related(item: Primitive) -> list[ExecuteRequest]:
 
 # Promote only named, decision-relevant fields. Keep arbitrary upstream attributes out.
 _SOURCE_FACTS = {
+    "govuk-search": ("rank", "organisations", "es_score", "public_timestamp"),
+    "listed-homes": ("date_acquired", "applications_open", "applications_close", "status",
+                     "unit_count", "addresses", "development_type"),
+    "epo-patents": ("applicants", "publication_date", "grant_date", "filing_date", "citation"),
+    "odh-stays": ("city", "category", "max_persons", "license", "start", "stop", "overlaps_window"),
+    "version-docs": ("module", "version", "release", "commit_or_ref", "requested_version"),
+    "bluesky": ("followers_count", "counts_retrieved_at", "posts_count", "topic_evidence"),
+    "steam-reviews": ("total_reviews", "total_positive", "total_negative", "review_score_desc",
+                      "voted_up", "language", "created_at"),
+    "edgar-snapshot": ("snapshot_revision",),
+    "sec": ("match", "tickers", "filed", "form", "start", "end", "accession_number"),
+    "crossref": (
+        "subject_doi", "direction", "source", "found_in", "cited_by_doi", "doi_asserted_by",
+    ),
     "employer-pages": (
         "organization", "trading_name",
         "business_city", "business_street", "business_postal_code", "application_url", "office_url",
@@ -414,7 +463,10 @@ _SOURCE_FACTS = {
         "temperature_c", "dewpoint_c", "wind_speed_kt", "wind_direction_deg", "visibility",
         "altimeter_hpa", "latitude", "longitude",
     ),
-    "itunes": ("artist", "album", "released_at"),
+    "itunes": (
+        "artist", "album", "released_at", "publisher", "version", "bundle_id", "average_rating",
+        "rating_count", "price", "currency", "podcast_name", "podcast_id", "guid", "duration_ms",
+    ),
     "jolpica-f1": ("points", "position", "team"),
     "contracts-finder": ("buyer", "deadline", "status", "region"),
     "ted": ("buyer", "buyer_country", "deadline", "publication_number"),
@@ -683,6 +735,16 @@ class Research:
             page = matches[call.start : call.start + request.limit]
             records = [_compact(call, item, columns) for item in page]
             limits = response.data.get("limitations") if isinstance(response.data, dict) else None
+            if isinstance(limits, list):
+                limits = " ".join(note for note in limits if isinstance(note, str))
+            if call.provider == "sleeper" and isinstance(response.data, dict):
+                limits = response.data.get("limits")
+            if call.provider == "odh-stays":
+                limits = (
+                    "Activity seasons do not establish lodging availability."
+                    if call.capability == "operating_seasons.search"
+                    else "Directory record only. No availability or prices."
+                )
             if call.provider == "gleif" and not limits:
                 limits = "Registry matches do not establish branch coverage or an employee roster."
             return SourceResult(
@@ -730,14 +792,22 @@ class Research:
     async def read(
         self, request: RecordsRequest, request_id: str, *, columns: tuple[str, ...] = ()
     ) -> Evidence:
-        sources = list(
-            await asyncio.gather(
-                *(
-                    self._one(call, request, f"{request_id}:{index}", columns)
-                    for index, call in enumerate(request.calls)
+        sources: list[SourceResult] = []
+        if request.first_available and not request.preview:
+            for index, call in enumerate(request.calls):
+                source = await self._one(call, request, f"{request_id}:{index}", columns)
+                sources.append(source)
+                if source.records:
+                    break
+        else:
+            sources = list(
+                await asyncio.gather(
+                    *(
+                        self._one(call, request, f"{request_id}:{index}", columns)
+                        for index, call in enumerate(request.calls)
+                    )
                 )
             )
-        )
         count = sum(len(s.records) for s in sources)
         errors = sum(s.status == "error" for s in sources)
         status: Literal["preview", "complete", "partial", "empty", "failed"]

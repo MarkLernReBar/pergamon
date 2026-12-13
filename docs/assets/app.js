@@ -32,27 +32,49 @@ function shellQuote(value) {
   return "'" + JSON.stringify(value).replaceAll("'", "'\\''") + "'";
 }
 
+function formatRequest(call) {
+  const body = { calls: [call] };
+  if (mode === "CLI") {
+    return {
+      text: "uv run --frozen pergamon records " + shellQuote(call),
+      hint: "Run in the checkout with uv. Append --preview to validate locally.",
+    };
+  }
+  if (mode === "MCP") {
+    return {
+      text: JSON.stringify(body, null, 2),
+      hint: "Pass these arguments to read_records on the Pergamon MCP server.",
+    };
+  }
+  return {
+    text:
+      "curl -sS http://127.0.0.1:8000/v1/records \\\n  -H 'Content-Type: application/json' \\\n  -d " +
+      shellQuote(body),
+    hint: "Start the local server with uv run --frozen pergamon serve.",
+  };
+}
+
 function showRequest() {
   const call = { provider: source.id, capability: operation.id, options: matchedRoute()?.example || operation.example };
-  const body = { calls: [call] };
-  const sample = byId("sample");
-  const hint = byId("hint");
-  if (mode === "CLI") {
-    sample.textContent = "uv run --frozen pergamon records " + shellQuote(call);
-    hint.textContent = "Run in the checkout with uv. Append --preview to validate locally.";
-  } else if (mode === "MCP") {
-    sample.textContent = JSON.stringify(body, null, 2);
-    hint.textContent = "Pass these arguments to read_records on the Pergamon MCP server.";
-  } else {
-    sample.textContent =
-      "curl -sS http://127.0.0.1:8000/v1/records \\\n  -H 'Content-Type: application/json' \\\n  -d " +
-      shellQuote(body);
-    hint.textContent = "Start the local server with uv run --frozen pergamon serve.";
-  }
+  const request = formatRequest(call);
+  byId("sample").textContent = request.text;
+  byId("hint").textContent = request.hint;
   for (const button of modes.children) {
     button.setAttribute("aria-pressed", String(button.textContent === mode));
   }
   document.querySelector('[data-copy="sample"]').textContent = "Copy";
+}
+
+function fillFields(target, op, showNone) {
+  target.replaceChildren();
+  for (const kind of ["required", "optional"]) {
+    if (op[kind].length === 0 && !(showNone && kind === "required")) continue;
+    const name = document.createElement("dt");
+    name.textContent = kind === "required" ? "Required" : "Optional";
+    const value = document.createElement("dd");
+    value.textContent = op[kind].join(", ") || "None";
+    target.append(name, value);
+  }
 }
 
 function selectOperation(id) {
@@ -60,16 +82,7 @@ function selectOperation(id) {
   operations.value = operation.id;
   const route = matchedRoute();
   byId("summary").textContent = route ? route.value + " " + route.missing : operation.summary;
-  const fields = byId("fields");
-  fields.replaceChildren();
-  for (const kind of ["required", "optional"]) {
-    if (operation[kind].length === 0) continue;
-    const name = document.createElement("dt");
-    name.textContent = kind === "required" ? "Required" : "Optional";
-    const value = document.createElement("dd");
-    value.textContent = operation[kind].join(", ");
-    fields.append(name, value);
-  }
+  fillFields(byId("fields"), operation);
   showRequest();
 }
 
@@ -374,8 +387,11 @@ function taskMatch(task, words) {
     const remaining = words.filter((term) => !contains(shared, term) && !contains(names, term));
     const operations = item.operations.filter((op) => {
       if (!remaining.length) return true;
-      const fields = tokens([op.id, op.summary, ...op.required, ...op.optional].join(" "));
-      return remaining.every((term) => contains(fields, term));
+      const subject = tokens([op.id, op.summary, ...op.required].join(" "));
+      const filters = tokens(op.optional.join(" "));
+      // Optional filters can narrow a topic, but a ZIP lookup alone isn't a home search.
+      const relevant = remaining.length < words.length || remaining.some(term => contains(subject, term));
+      return relevant && remaining.every(term => contains(subject, term) || contains(filters, term));
     });
     if (!operations.length) continue;
     const exact = operations.find((op) => op.required.some((key) => words.includes(key)));
@@ -426,9 +442,111 @@ function taskCard({ task, item, op }) {
   return card;
 }
 
+// A pasted publisher link only selects a registered host. Its path, query and text are never kept.
+const hostText = /^(?:https?:\/\/)?((?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,})(?:[/?#]\S*)?$/i;
+const withScheme = /^[a-z][a-z0-9+.-]*:\/\//i;
+const hosts = new Map();
+const publisher = { host: "", sources: [], source: null, operation: null };
+
+function bareHost(host) {
+  return host.toLowerCase().replace(/^www\./, "");
+}
+
+function indexHosts() {
+  for (const item of providers) {
+    for (const name of [new URL(item.website).hostname, ...(item.discovery_hosts || [])]) {
+      const host = bareHost(name);
+      hosts.set(host, [...(hosts.get(host) || []), item]);
+    }
+  }
+}
+
+// Returns null for ordinary task text. A link with a scheme that names no registered host is a miss.
+function publisherMatch(text) {
+  const value = text.trim();
+  const found = value.match(hostText);
+  const sources = found && hosts.get(bareHost(found[1]));
+  if (sources) return { host: bareHost(found[1]), sources };
+  return withScheme.test(value) ? { host: "", sources: [] } : null;
+}
+
+function publisherRequest() {
+  const { source: item, operation: op } = publisher;
+  const request = formatRequest({ provider: item.id, capability: op.id, options: op.example });
+  byId("publisher-sample").textContent = request.text;
+  byId("publisher-hint").textContent = request.hint;
+  for (const button of byId("publisher-modes").children) {
+    button.setAttribute("aria-pressed", String(button.textContent === mode));
+  }
+  document.querySelector('[data-copy="publisher-sample"]').textContent = "Copy";
+  const url = new URL(location.href);
+  url.search = new URLSearchParams({ provider: item.id, operation: op.id, format: mode });
+  url.hash = "sources";
+  byId("publisher-open").href = url;
+}
+
+function publisherOperation(id) {
+  const { source: item } = publisher;
+  publisher.operation = item.operations.find((op) => op.id === id) || item.operations[0];
+  byId("publisher-ops").value = publisher.operation.id;
+  byId("publisher-summary").textContent = publisher.operation.summary;
+  fillFields(byId("publisher-fields"), publisher.operation, true);
+  publisherRequest();
+}
+
+function publisherSource(item) {
+  publisher.source = item;
+  for (const button of byId("publisher-sources").children) {
+    button.setAttribute("aria-pressed", String(button.value === item.id));
+  }
+  byId("publisher-name").textContent = item.name;
+  byId("publisher-site").href = item.website;
+  byId("publisher-access").textContent =
+    item.category + " · " + (item.setting ? "Set " + item.setting : "No API key required");
+  byId("publisher-terms").textContent =
+    (item.license || "Check the provider’s terms.") + (item.credit ? " · Credit " + item.credit : "");
+  byId("publisher-ops").replaceChildren(...item.operations.map((op) => new Option(op.id, op.id)));
+  publisherOperation(item.operations[0].id);
+}
+
+function showPublisher(match) {
+  const found = !!match?.sources.length;
+  byId("publisher").hidden = !found;
+  byId("topics").hidden = byId("cards").hidden = document.querySelector(".pager").hidden = !!match;
+  byId("task-empty-title").textContent = match ? "No registered publisher" : "No tasks found";
+  byId("task-empty-note").hidden = !match;
+  if (!found) {
+    publisher.host = "";
+    return;
+  }
+  if (publisher.host === match.host) return;
+  publisher.host = match.host;
+  publisher.sources = match.sources;
+  byId("publisher-note").textContent = "Registered publisher · " + match.host;
+  const group = byId("publisher-sources");
+  group.hidden = match.sources.length < 2;
+  group.replaceChildren(
+    ...match.sources.map((item) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.value = item.id;
+      button.textContent = shortNames[item.id] || item.name;
+      button.addEventListener("click", () => publisherSource(item));
+      return button;
+    }),
+  );
+  publisherSource(match.sources[0]);
+}
+
 const filler = new Set("a an the for and find get in on show me look up to is of".split(" "));
 
 function renderTasks() {
+  const match = publisherMatch(taskQuery.value);
+  showPublisher(match);
+  if (match) {
+    byId("task-empty").hidden = !!match.sources.length;
+    return;
+  }
   const words = tokens(taskQuery.value);
   const terms = words.filter((word) => !filler.has(word));
   const queryTerms = terms.length ? terms : words;
@@ -480,10 +598,19 @@ function mountTasks(groups) {
     });
     byId("topics").append(button);
   }
+  for (const button of byId("publisher-modes").children) {
+    button.addEventListener("click", () => {
+      mode = button.textContent;
+      publisherRequest();
+      if (source) showRequest();
+    });
+  }
+  byId("publisher-ops").addEventListener("change", () => publisherOperation(byId("publisher-ops").value));
   taskQuery.disabled = false;
   taskQuery.addEventListener("input", firstPage);
   taskQuery.addEventListener("keydown", (event) => {
-    if (event.key === "Enter" && !event.isComposing) byId("cards").firstElementChild?.click();
+    if (event.key !== "Enter" || event.isComposing) return;
+    (publisher.host ? byId("publisher-open") : byId("cards").firstElementChild)?.click();
   });
   byId("clear-task").addEventListener("click", () => {
     taskQuery.value = topic = "";
@@ -658,6 +785,7 @@ async function load() {
   const response = await fetch("assets/providers.json");
   if (!response.ok) throw new Error("Source index unavailable");
   providers = await response.json();
+  indexHosts();
   for (const name of [...new Set(providers.map((item) => item.category))].sort()) {
     category.add(new Option(name, name));
   }
@@ -715,9 +843,15 @@ async function load() {
     button.addEventListener("click", () => {
       mode = button.textContent;
       showRequest();
+      if (publisher.host) publisherRequest();
       saveSelection();
     });
   }
+  byId("publisher-open").addEventListener("click", (event) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    openSources(new URL(event.currentTarget.href));
+  });
   byId("reset").addEventListener("click", reset);
 }
 

@@ -6,12 +6,23 @@ from pathlib import Path
 
 from pergamon.app import create_app
 from pergamon.config import Settings
+from pergamon.coverage import task_coverage
 
 
 async def main() -> None:
     app = create_app(Settings.model_construct(enable_ask=False))
     try:
         registry = app.state.registry
+        coverage = task_coverage()
+        for task in coverage:
+            for op in task.operations:
+                if not registry.exact_capability(op):
+                    raise ValueError(f"{task.task} references unknown operation {op}")
+        await asyncio.to_thread(
+            Path("docs/assets/coverage.json").write_text,
+            json.dumps([c.model_dump(mode="json") for c in coverage], ensure_ascii=False, indent=2)
+            + "\n",
+        )
         lines = [
             "# Pergamon provider catalog",
             "",

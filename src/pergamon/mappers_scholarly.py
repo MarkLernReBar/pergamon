@@ -153,6 +153,96 @@ def crossref_journal(
     ]
 
 
+def crossref_journal_works(
+    provider: str, capability: str, data: JsonValue, options: Mapping[str, JsonValue]
+) -> list[Primitive]:
+    payload = _require_dict(data, "Crossref journal works data")
+    items = _require_list(payload.get("items"), "Crossref journal works items")
+    return [_crossref_publication(provider, _require_dict(item, "Crossref item")) for item in items]
+
+
+def crossref_work_updates(
+    provider: str, capability: str, data: JsonValue, options: Mapping[str, JsonValue]
+) -> list[Primitive]:
+    """One publication per recorded notice or update target, with the relation as labels."""
+    payload = _require_dict(data, "Crossref updates data")
+    subject = string_value(payload.get("doi"))
+    primitives: list[Primitive] = []
+    for field in ("updated_by", "update_to"):
+        for value in _require_list(payload.get(field, []), f"Crossref {field}"):
+            notice = _require_dict(value, "Crossref update notice")
+            related = string_value(notice.get("related_doi"))
+            if not related:
+                continue
+            kind = string_value(notice.get("type"))
+            label = string_value(notice.get("label")) or kind or "Update"
+            direction = string_value(notice.get("direction")) or field.replace("_", "-")
+            updated = parse_datetime(notice.get("updated"))
+            attributes = dict(notice)
+            attributes["subject_doi"] = subject
+            primitives.append(
+                Publication(
+                    id=primitive_id(provider, "update", subject, direction, related, kind),
+                    provider=provider,
+                    title=string_value(notice.get("title")) or f"{label}: {related}",
+                    url=f"https://doi.org/{related}",
+                    identifiers={"doi": related},
+                    labels=[x for x in (kind, direction) if x],
+                    published_at=updated,
+                    doi=related,
+                    attributes=attributes,
+                )
+            )
+    return primitives
+
+
+def _reference_year(value: JsonValue | None) -> datetime | None:
+    text = string_value(value)
+    if text and len(text) >= 4 and text[:4].isdigit() and 1 <= int(text[:4]) <= 9999:
+        return datetime(int(text[:4]), 1, 1, tzinfo=UTC)
+    return None
+
+
+def crossref_work_references(
+    provider: str, capability: str, data: JsonValue, options: Mapping[str, JsonValue]
+) -> list[Primitive]:
+    payload = _require_dict(data, "Crossref references data")
+    citing = string_value(payload.get("doi"))
+    primitives: list[Primitive] = []
+    for value in _require_list(payload.get("items", []), "Crossref references"):
+        ref = _require_dict(value, "Crossref reference")
+        doi = string_value(ref.get("doi"))
+        key = string_value(ref.get("key"))
+        title = (
+            string_value(ref.get("article_title"))
+            or string_value(ref.get("volume_title"))
+            or string_value(ref.get("series_title"))
+            or string_value(ref.get("unstructured"))
+            or doi
+            or key
+            or "Untitled reference"
+        )
+        author = string_value(ref.get("author"))
+        attributes = dict(ref)
+        attributes["cited_by_doi"] = citing
+        primitives.append(
+            Publication(
+                id=primitive_id(provider, "reference", citing, doi or key or title),
+                provider=provider,
+                title=title,
+                url=f"https://doi.org/{doi}" if doi else None,
+                identifiers={"doi": doi} if doi else {},
+                labels=["cited-reference"],
+                published_at=_reference_year(ref.get("year")),
+                authors=[author] if author else [],
+                venue=string_value(ref.get("journal_title")),
+                doi=doi,
+                attributes=attributes,
+            )
+        )
+    return primitives
+
+
 def _pubmed_publication(
     provider: str, record: dict[str, JsonValue], abstract: str | None = None
 ) -> Publication:
@@ -439,6 +529,9 @@ def register(registry: PrimitiveMapperRegistry) -> None:
     registry.register("crossref", "works.search", crossref_works_search)
     registry.register("crossref", "works.get", crossref_work)
     registry.register("crossref", "journals.get", crossref_journal)
+    registry.register("crossref", "works.updates", crossref_work_updates)
+    registry.register("crossref", "works.references", crossref_work_references)
+    registry.register("crossref", "journals.works", crossref_journal_works)
     registry.register("pubmed", "articles.search", pubmed_search)
     registry.register("pubmed", "articles.get", pubmed_get)
     registry.register("europepmc", "articles.search", europepmc_search)

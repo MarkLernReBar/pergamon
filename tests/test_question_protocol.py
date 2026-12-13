@@ -54,3 +54,20 @@ def test_ready_operations_survive_guard_against_weak_discovery(settings):
                 elif hits:
                     wrong += 1
     assert correct >= 36 and wrong <= 2, (correct, wrong)
+
+
+def test_new_wording_control_outcomes(settings, tmp_path, monkeypatch):
+    monkeypatch.syspath_prepend(str(SUITE))
+    from rephrase import rebuild
+
+    target = tmp_path / "transfer"
+    rebuild("transfer", target)
+    controls = json.loads((target / "controls.json").read_text())
+    settings.enable_ask = True
+    with TestClient(create_app(settings)) as client:
+        for case in controls:
+            result = client.post("/v1/ask", json={
+                "question": case["question"], "preview": True
+            }).raise_for_status().json()
+            assert result["status"] == case["status"], case["id"]
+            assert not result["calls"] and not result["sources"]

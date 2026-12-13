@@ -21,6 +21,10 @@ ownership source for that question, or mark it unresolved.
 Give the selected legal name, jurisdiction, registry ID and evidence for rejecting
 near matches. If no legal identifier links two sources, explain the remaining ambiguity.
 
+Use `sec:companies.search` for a listed issuer. Match its CIK to the filing.
+Check recent submissions before `sec:filings.history`. For `sec:financials.concept`,
+cite the unit, reporting period, accession and filing date. SEC requires a contact email.
+
 ## Runnable example
 
 Adapt the example to the user's public inputs. Use the equivalent Pergamon MCP tool

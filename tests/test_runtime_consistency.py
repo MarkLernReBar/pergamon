@@ -206,6 +206,8 @@ def test_explicit_source_deadline_wins(settings):
     defaults = Settings.model_construct()
     assert defaults.timeout_for("europepmc") == 35
     assert defaults.timeout_for("crossref") == 20
+    assert defaults.timeout_for("swiss-transport") == 35
+    assert settings.timeout_for("swiss-transport") == settings.request_timeout_seconds
     assert settings.timeout_for("europepmc") == settings.request_timeout_seconds
 
 
@@ -215,3 +217,26 @@ def test_personal_wording_is_not_an_automatic_abstention(settings):
         assert registry.search_capabilities("weather forecast for my city")
         assert not registry.search_capabilities("translate my contract into French")
         assert not registry.search_capabilities("draft an article about company earnings")
+
+
+def test_station_read_uses_source_timeout_and_reuses_the_exact_result():
+    from pergamon.config import Settings
+
+    settings = Settings.model_construct(enable_ask=True)
+    seen = []
+
+    def station(request):
+        seen.append((request.url.params["query"], request.extensions["timeout"]["read"]))
+        return httpx.Response(200, json={"stations": [{
+            "id": "8507000", "name": "Bern", "coordinate": {"x": 46.949, "y": 7.439}
+        }]})
+
+    with TestClient(
+        create_app(settings, http_transport=httpx.MockTransport(station), resolve_dns=False)
+    ) as api:
+        query = {"question": "Give the UIC station code for Bern and the latitude recorded for it."}
+        first = api.post("/v1/ask", json=query).raise_for_status().json()
+        again = api.post("/v1/ask", json=query).raise_for_status().json()
+    assert first["status"] == "complete" and first["rows"] == again["rows"]
+    assert again["sources"][0]["provenance"]["cache_hit"]
+    assert seen == [("Bern", 35.0)]

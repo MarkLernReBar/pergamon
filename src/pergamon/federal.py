@@ -1,9 +1,10 @@
-"""Add federal prime-contract corroboration to the Chicago operator workflow.
+"""Add federal prime-contract corroboration to a municipal license operator workflow.
 
 Federal awards are an addition to a confirmed municipal award and a listed role,
-never a replacement: the City of Chicago evidence keeps its own fields, and a
-federal award is linked only when the award's own recipient record corroborates
-the legal name, street, city and ZIP, never on a name similarity.
+never a replacement: the city evidence keeps its own fields, and a federal award
+is linked only when the award's own recipient record corroborates the legal name,
+street, city and ZIP, never on a name similarity. A ``Scope`` names the recipient
+geography searched and how the street line is read from the city's license record.
 
 A recipient search reads its first page, then follows only the later pages
 USAspending hands back as cursors, after every search has had its first page and
@@ -15,7 +16,7 @@ from __future__ import annotations
 
 import re
 from collections import Counter
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from typing import NamedTuple, Protocol
 
 from pergamon.intents import call
@@ -28,21 +29,18 @@ from pergamon.run import Pick, Run
 AWARD_TYPES = ("A", "B", "C", "D")
 START = "2007-10-01"
 LOCATION = {"country": "USA", "state": "IL", "city": "CHICAGO"}
+NEW_YORK_LOCATION = {"country": "USA", "state": "NY"}
 PAGE = 20  # Run caps one read at 20 rows. A later page needs the server's own cursor.
 MAX_QUERIES = 3
 MAX_DETAILS = 3
 
-GAP = (
-    "No federal prime award corroborated. USAspending checks Chicago recipients, "
-    "contract award types A-D and awards from fiscal year 2008 onward only."
-)
 NO_NAME = (
     "The legal name carries no distinctive company or industry word, so no "
     "federal recipient search ran."
 )
 ACRONYM = (
     "The legal name is a short initialism that asserts an incorporated form. The "
-    "suffix alone matches unrelated Chicago recipients, so no federal recipient "
+    "suffix alone matches unrelated recipients in the searched area, so no federal recipient "
     "search ran."
 )
 # Why a recipient search stops before its last server-returned page. Each is a
@@ -103,7 +101,9 @@ _TRADE = frozenset(
     {
         "air",
         "boiler",
+        "builders",
         "building",
+        "carpentry",
         "climate",
         "comfort",
         "commercial",
@@ -142,7 +142,12 @@ _TRADE = frozenset(
         "products",
         "properties",
         "refrigeration",
+        "remodeling",
+        "renovation",
+        "renovations",
         "repair",
+        "restoration",
+        "roofing",
         "residential",
         "service",
         "services",
@@ -201,6 +206,44 @@ class Confirmed(Protocol):
 
     @property
     def row(self) -> Row: ...
+
+
+class Scope(NamedTuple):
+    """Where recipients are searched and how a license record's street line is read."""
+
+    recipients: str
+    location: dict[str, str]
+    street: Callable[[Pick], str]
+
+
+def _chicago_street(pick: Pick) -> str:
+    return _street(_value(pick, "address"))
+
+
+def _new_york_street(pick: Pick) -> str:
+    parts = (_value(pick, "address_building"), _value(pick, "address_street_name"))
+    return " ".join(part for part in parts if part)
+
+
+CHICAGO = Scope("Chicago recipients", LOCATION, _chicago_street)
+# USAspending matches a recipient city by its postal spelling, and New York City
+# recipients are written under many of them. Search the state, then require the
+# street, city and ZIP of the license on the award's own recipient record.
+NEW_YORK = Scope("New York State recipients", NEW_YORK_LOCATION, _new_york_street)
+
+
+def _area(scope: Scope) -> str:
+    return scope.recipients.removesuffix(" recipients")
+
+
+def _gap(scope: Scope) -> str:
+    return (
+        f"No federal prime award corroborated. USAspending checks {scope.recipients}, "
+        "contract award types A-D and awards from fiscal year 2008 onward only."
+    )
+
+
+GAP = _gap(CHICAGO)
 
 
 class Query(NamedTuple):
@@ -273,9 +316,7 @@ def _name_query(name: str) -> str | None:
 def _classify(name: str) -> tuple[str | None, str]:
     """Keep company searches narrow and never send person-only recipient names."""
     tokens = _tokens(name)
-    if any(t.lower() in _TRADE for t in tokens) and any(
-        t.lower() not in _GENERIC for t in tokens
-    ):
+    if any(t.lower() in _TRADE for t in tokens) and any(t.lower() not in _GENERIC for t in tokens):
         return " ".join(tokens)[:100].strip(), ""
 
     written = re.findall(r"[A-Z0-9]+", name.upper())
@@ -305,8 +346,8 @@ def _street(address: str) -> str:
     return address
 
 
-def _operator(op: Confirmed) -> EntityInput:
-    street = _street(_value(op.license, "address"))
+def _operator(op: Confirmed, scope: Scope = CHICAGO) -> EntityInput:
+    street = scope.street(op.license)
     city, state, postal = [_value(op.license, k) for k in ("city", "state", "zip_code")]
     return EntityInput(
         name=_value(op.license, "legal_name"),
@@ -370,12 +411,12 @@ def _queries(names: list[str]) -> list[Query]:
     return chosen
 
 
-def _search(query: Query) -> RecordCall:
+def _search(query: Query, scope: Scope = CHICAGO) -> RecordCall:
     return call(
         "usaspending",
         "awards.search",
         recipient_search_text=[query.token],
-        locations=[dict(LOCATION)],
+        locations=[dict(scope.location)],
         award_type_codes=list(AWARD_TYPES),
         start_date=START,
         sort="Award Amount",
@@ -385,7 +426,11 @@ def _search(query: Query) -> RecordCall:
 
 
 async def _page(
-    run: Run, ops: list[Confirmed], query: Query, cursor: RecordCall | None = None
+    run: Run,
+    ops: list[Confirmed],
+    query: Query,
+    cursor: RecordCall | None = None,
+    scope: Scope = CHICAGO,
 ) -> ServerPage:
     """One server page of one recipient search, then an exact trade-name prefilter.
 
@@ -393,7 +438,7 @@ async def _page(
     server itself returned. A prefiltered name is a candidate for a detail lookup,
     not an identity.
     """
-    pages = await run.read_many([_search(query) if cursor is None else cursor], PAGE)
+    pages = await run.read_many([_search(query, scope) if cursor is None else cursor], PAGE)
     if not pages:
         return ServerPage(False, False, None, {})
     source = run.report.sources[-1]
@@ -415,7 +460,7 @@ async def _page(
     return ServerPage(True, True, source.next_call, found)
 
 
-def _corroborate(op: Confirmed, award_id: str, record: Pick) -> bool:
+def _corroborate(op: Confirmed, award_id: str, record: Pick, scope: Scope = CHICAGO) -> bool:
     """Judge one award record against one operator; cite it only on an exact match."""
     if (
         record.record.identifiers.get("generated_internal_id") != award_id
@@ -427,10 +472,10 @@ def _corroborate(op: Confirmed, award_id: str, record: Pick) -> bool:
     recipient = _recipient(record)
     if recipient is None:
         op.row.gaps["federal_award"] = (
-            "Federal award detail has no recipient street address. " + GAP
+            "Federal award detail has no recipient street address. " + _gap(scope)
         )
         return False
-    decision = compare(_operator(op), recipient)
+    decision = compare(_operator(op, scope), recipient)
     if decision.status != "match":
         basis = (
             "Federal recipient rejected. "
@@ -493,6 +538,7 @@ async def _harvest(
     found: dict[int, list[Candidate]],
     tally: Tally,
     cache: dict[str, Pick | None],
+    scope: Scope = CHICAGO,
 ) -> None:
     """Read affordable candidates for detail, once per award, and judge each operator."""
     for i, candidates in found.items():
@@ -535,7 +581,7 @@ async def _harvest(
                 cache[candidate.award_id] = record
                 if record is None:
                     continue
-            if _corroborate(op, candidate.award_id, record):
+            if _corroborate(op, candidate.award_id, record, scope):
                 step.verified += 1
                 break
 
@@ -548,9 +594,10 @@ async def _screen(
     cursor: RecordCall | None,
     tally: Tally,
     cache: dict[str, Pick | None],
+    scope: Scope = CHICAGO,
 ) -> ServerPage:
     """Read one page, credit its names only on success, then judge its candidates."""
-    page = await _page(run, ops, query, cursor)
+    page = await _page(run, ops, query, cursor, scope)
     if not page.ran:
         return page
     source = run.report.sources[-1]
@@ -562,16 +609,17 @@ async def _screen(
     if not page.ok:
         return page
     tally.screened.update(_value(ops[i].license, "account_number") for i in query.operators)
-    await _harvest(run, ops, step, page.found, tally, cache)
+    await _harvest(run, ops, step, page.found, tally, cache, scope)
     return page
 
 
-async def federal(run: Run, ops: Sequence[Confirmed]) -> set[str]:
+async def federal(run: Run, ops: Sequence[Confirmed], scope: Scope = CHICAGO) -> set[str]:
     """Corroborate one federal award per operator, bounded by calls and by evidence."""
+    gap = _gap(scope)
     eligible = [op for op in ops if not op.row.conflicts]
     step = Investigation(
         universe=(
-            "USAspending prime contract awards to Chicago recipients from fiscal year 2008, "
+            f"USAspending prime contract awards to {scope.recipients} from fiscal year 2008, "
             "matched to each operator by legal name, street, city and ZIP on the award record"
         ),
         considered=len(eligible),
@@ -587,7 +635,7 @@ async def federal(run: Run, ops: Sequence[Confirmed]) -> set[str]:
         "The example can be historical and may concern a different line of work."
     )
     for op in eligible:
-        op.row.gaps["federal_award"] = GAP
+        op.row.gaps["federal_award"] = gap
     queries = _queries([_value(op.license, "legal_name") for op in eligible])
     if not queries:
         run.note(
@@ -605,7 +653,7 @@ async def federal(run: Run, ops: Sequence[Confirmed]) -> set[str]:
         if not run.remaining:
             run.note(FIRST, incomplete=True)
             break
-        page = await _screen(run, eligible, step, query, None, tally, cache)
+        page = await _screen(run, eligible, step, query, None, tally, cache, scope)
         if page.ran:
             attempted.add(query.token.casefold())
         if page.cursor is not None:
@@ -636,7 +684,7 @@ async def federal(run: Run, ops: Sequence[Confirmed]) -> set[str]:
             run.note(FIRST, incomplete=True)
             break
         query = Query(text, indices)
-        page = await _screen(run, eligible, step, query, None, tally, cache)
+        page = await _screen(run, eligible, step, query, None, tally, cache, scope)
         if page.ran:
             attempted.add(text.casefold())
         if page.cursor is not None:
@@ -661,7 +709,7 @@ async def federal(run: Run, ops: Sequence[Confirmed]) -> set[str]:
                     tally.unfollowed.setdefault(i, BUDGET)
             run.note(PAGES, incomplete=True)
             break
-        page = await _screen(run, eligible, step, query, cursor, tally, cache)
+        page = await _screen(run, eligible, step, query, cursor, tally, cache, scope)
         if page.ran and not page.ok:
             for i in query.operators:
                 tally.unfollowed.setdefault(i, FAILED)
@@ -678,7 +726,7 @@ async def federal(run: Run, ops: Sequence[Confirmed]) -> set[str]:
     for op in eligible:
         if (
             _value(op.license, "account_number") not in tally.screened
-            and op.row.gaps.get("federal_award") == GAP
+            and op.row.gaps.get("federal_award") == gap
         ):
             op.row.gaps["federal_award"] = (
                 "This name was not covered by a successful federal search."
@@ -690,14 +738,14 @@ async def federal(run: Run, ops: Sequence[Confirmed]) -> set[str]:
         op = eligible[i]
         if "federal_award" in op.row.fields:
             continue
-        gap = op.row.gaps.get("federal_award", GAP)
+        current = op.row.gaps.get("federal_award", gap)
         op.row.gaps["federal_award"] = (
-            f"{gap} {reason}" if gap.endswith(".") else f"{gap}. {reason}"
+            f"{current} {reason}" if current.endswith(".") else f"{current}. {reason}"
         )
     run.note(
         f"Examined {tally.searches} recipient searches over {tally.pages} recipient pages, "
         f"{tally.examined} recipient rows examined, {tally.details} award detail lookups. "
-        "Sub-awards, grants and recipients outside Chicago were not checked. "
+        f"Sub-awards, grants and recipients outside {_area(scope)} were not checked. "
         "This is not complete federal coverage.",
         incomplete=True,
     )

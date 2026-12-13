@@ -21,12 +21,29 @@ Start with the question you need answered. A topic search selects a small set of
 
 Use `uv run` in front of each command from a checkout. These searches send the terms to public sources. Keep private information out. Append `--preview` to inspect calls locally, then select sources with repeated `--provider` flags. `--fresh` bypasses the cache. Preview checks the registered schema, configured aliases and local prerequisites. Remote availability and credentials can only be confirmed by execution.
 
+## Specialist lookups
+
+Read `pergamon coverage hiring` or `GET /v1/coverage?q=hiring` to check scope. In MCP, read `pergamon://coverage` and match a task locally. A direct match means a dedicated lookup exists. Check credentials and inspect the returned evidence before relying on it.
+
+- **Corporate filings.** Set `PERGAMON_CONTACT_EMAIL` to your operator contact for SEC requests. Try `pergamon ask "Find the latest 10-K for AAPL"`. With a ticker or exact company name, the run checks `sec:companies.search` and matches the issuer's CIK to the filing in recent submissions. A prefix can return candidates. Specify the annual form (10-K, 20-F or 40-F). A generic annual report request needs clarification. For an older period choose a file from the issuer's submissions via `sec:filings.history`. To compare XBRL facts from `sec:financials.concept`, match the taxonomy, concept, period, form and unit. Use the fact’s `start` and `end` for the period measured. The `filing_fiscal_year` and `filing_fiscal_period` fields describe the report that included it. A later report can repeat earlier values. Retain filing dates to distinguish revisions.
+- **Publications.** Use `crossref:journals.works` with an ISSN, then inspect notices for a DOI with `crossref:works.updates`. Check which paper the notice concerns and distinguish a correction from a retraction. Follow `crossref:works.references` for outgoing citations. Publishers may omit references and notices.
+- **App Store and podcasts.** Select a country and use `itunes:apps.search`, then `itunes:apps.get` with the same storefront and numeric ID. Check bundle ID and publisher before comparing ratings. For podcasts use `itunes:media.search` to identify the show and `itunes:podcasts.episodes` to retrieve its episodes. Keep each episode's GUID.
+- **Local licenses.** Try `pergamon ask "List New York City's licensed home improvement contractors in Brooklyn" --limit 5`. Expect a partial answer (exit code 3) for a limited sample. Check the operator count separately from the license count. In-term licenses include both Active and Ready for Renewal records with unexpired dates. The borough filter describes the registered address. It cannot determine the operator's service area.
+
+```sh
+pergamon records '{"provider":"crossref","capability":"works.updates","options":{"doi":"10.1016/S0140-6736(97)11096-0"}}'
+pergamon records '{"provider":"itunes","capability":"apps.get","options":{"country":"us","app_id":570060128}}'
+```
+
+See the [individual checks and limits](benchmarks/0.5/README.md).
+
 ## Follow evidence
 
 The CLI, HTTP and MCP share the same calls and evidence format.
 
 | Task | CLI | HTTP | MCP |
 |---|---|---|---|
+| Check task scope | `coverage` | `GET /v1/coverage?q=…` | `pergamon://coverage` |
 | Prepare validated requests | `plan` | `POST /v1/plan` | `plan` |
 | Discover executable tools | `search` | `GET /v1/capabilities/search?q=…` | `search_capabilities` |
 | Research a topic | `research` | `POST /v1/research` | `research` |
@@ -61,7 +78,7 @@ For research, pass a topic and a subject. A single request can be copied between
 {"topic":"company","query":"Apple Inc.","limit":2,"providers":["gleif","wikidata"]}
 ```
 
-Read the candidate names and jurisdictions first. Use the returned `detail` on the intended Wikidata record. If it supplies an unambiguous LEI or CIK, `related` contains the exact calls for GLEIF or SEC. Only a subsequent call contacts them. Compare the registry results before attributing any claim. Some companies lack these identifiers. SEC requires a contact address and accepts a ticker or CIK. Name search alone cannot select an SEC registrant. USAspending search is keyword-based and awards can belong to another organization.
+Read the candidate names and jurisdictions first. Use the returned `detail` on the intended Wikidata record. If it supplies an unambiguous LEI or CIK, `related` contains the exact calls for GLEIF or SEC. Only a subsequent call contacts them. Compare the registry results before attributing any claim. Some companies lack these identifiers. SEC requires a contact address and accepts a ticker or CIK. Resolve an exact issuer and compare its CIK before attributing a filing. USAspending search is keyword-based and awards can belong to another organization.
 
 The following example starts with a known Wikidata identifier. It uses jq only to move JSON between commands.
 

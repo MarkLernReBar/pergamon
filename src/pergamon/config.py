@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Literal
 
 from pydantic import Field
@@ -16,7 +17,8 @@ class Settings(BaseSettings):
 
     env: Literal["development", "production"] = "development"
     log_level: str = "INFO"
-    user_agent: str = "Pergamon/0.4"
+    user_agent: str = "Pergamon/0.5"
+    filings_dir: Path | None = None
     contact_email: str | None = None
 
     request_timeout_seconds: float = Field(default=20.0, gt=0, le=120)
@@ -42,7 +44,10 @@ class Settings(BaseSettings):
         }
     )
     socrata_sites: dict[str, str] = Field(
-        default_factory=lambda: {"chicago": "https://data.cityofchicago.org"}
+        default_factory=lambda: {
+            "chicago": "https://data.cityofchicago.org",
+            "new-york": "https://data.cityofnewyork.us",
+        }
     )
     ckan_sites: dict[str, str] = Field(
         default_factory=lambda: {"sanjose": "https://data.sanjoseca.gov"}
@@ -65,8 +70,10 @@ class Settings(BaseSettings):
     enable_ask: bool = False
 
     def timeout_for(self, provider: str) -> float:
-        # Some exact Europe PMC lookups take over 25s. An operator-set timeout wins.
-        if provider == "europepmc" and "request_timeout_seconds" not in self.model_fields_set:
+        # Both publishers have exceeded 20s on exact reads. An operator-set timeout wins.
+        if provider in {"europepmc", "swiss-transport"} and (
+            "request_timeout_seconds" not in self.model_fields_set
+        ):
             return 35.0
         return self.request_timeout_seconds
 

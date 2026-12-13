@@ -1,0 +1,111 @@
+[
+  {
+    "provider": "itunes",
+    "capability": "apps.search",
+    "options": {
+      "query": "Duolingo",
+      "country": "gb",
+      "limit": 3
+    },
+    "passed": true,
+    "records": 3,
+    "hosts": [
+      "itunes.apple.com"
+    ],
+    "fetched_at": "2026-12-13T15:34:04.960224Z",
+    "kind": "entity",
+    "body_sha256": "ee926fceac7d725ca675e1e5298e5da19f7d2a3cd252a1d41994de8c76d69c40",
+    "elapsed_ms": 77,
+    "cached_ms": 2
+  },
+  {
+    "provider": "itunes",
+    "capability": "apps.get",
+    "options": {
+      "app_id": 570060128,
+      "country": "us"
+    },
+    "passed": true,
+    "records": 1,
+    "hosts": [
+      "itunes.apple.com"
+    ],
+    "fetched_at": "2026-12-13T15:34:05.034998Z",
+    "kind": "entity",
+    "body_sha256": "814c4b8e26023cc403031f3cde63876abfb2f64299d798570e244bd0dca9316b",
+    "elapsed_ms": 72,
+    "cached_ms": 1
+  },
+  {
+    "provider": "itunes",
+    "capability": "podcasts.episodes",
+    "options": {
+      "podcast_id": 1200361736,
+      "country": "us",
+      "limit": 3
+    },
+    "passed": true,
+    "records": 3,
+    "hosts": [
+      "itunes.apple.com"
+    ],
+    "fetched_at": "2026-12-13T15:34:05.143264Z",
+    "kind": "entity",
+    "body_sha256": "3cc33c33aa012d50106a0b022acf3f68d89248d096d30998add6a67cbc05bb45",
+    "elapsed_ms": 107,
+    "cached_ms": 2
+  },
+  {
+    "provider": "crossref",
+    "capability": "journals.works",
+    "options": {
+      "issn": "0140-6736",
+      "limit": 2
+    },
+    "passed": true,
+    "records": 2,
+    "hosts": [
+      "api.crossref.org"
+    ],
+    "fetched_at": "2026-12-13T15:34:05.705144Z",
+    "kind": "publication",
+    "body_sha256": "8126dd466e20a0089b94989d5adf9ed3eb7ddb1572a65a88569aae5bcf76006d",
+    "elapsed_ms": 561,
+    "cached_ms": 1
+  },
+  {
+    "provider": "crossref",
+    "capability": "works.updates",
+    "options": {
+      "doi": "10.1016/S0140-6736(97)11096-0"
+    },
+    "passed": true,
+    "records": 2,
+    "hosts": [
+      "api.crossref.org"
+    ],
+    "fetched_at": "2026-12-13T15:34:05.950994Z",
+    "kind": "publication",
+    "body_sha256": "82b2360cd9a8decb7572a186a28810c7dcf05168a7c411610939ac906af4dd0f",
+    "elapsed_ms": 244,
+    "cached_ms": 1
+  },
+  {
+    "provider": "crossref",
+    "capability": "works.references",
+    "options": {
+      "doi": "10.1038/nature12373",
+      "limit": 3
+    },
+    "passed": true,
+    "records": 3,
+    "hosts": [
+      "api.crossref.org"
+    ],
+    "fetched_at": "2026-12-13T15:34:05.988633Z",
+    "kind": "publication",
+    "body_sha256": "d48747a6a4595dee8e5046f2b50650ab723771e08fce14ad5005e1dc6da7d182",
+    "elapsed_ms": 36,
+    "cached_ms": 1
+  }
+]

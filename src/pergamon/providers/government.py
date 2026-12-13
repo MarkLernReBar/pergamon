@@ -17,6 +17,22 @@ from pergamon.sec_filings import (
     older_filings_available,
     recent_filing_rows,
 )
+from pergamon.sec_financials import (
+    SEC_CONCEPT_ROOT,
+    SEC_SUBMISSIONS_ROOT,
+    SEC_TICKERS_URL,
+    SECCompanySearchOptions,
+    SECConceptOptions,
+    SECFilingsHistoryOptions,
+    observation_primitive,
+    older_file_listing,
+    older_filing_primitives,
+    older_filing_rows,
+    organization_primitive,
+    parse_concept,
+    search_companies,
+    select_older_file,
+)
 
 
 class StudySearchOptions(BaseModel):
@@ -649,6 +665,7 @@ class SECFilingsSearchOptions(BaseModel):
 
 class SECAdapter(SourceAdapter):
     provider_id = "sec"
+    discovery_hosts = ("data.sec.gov",)
 
     def check_configuration(self) -> None:
         if not self._settings.contact_email:
@@ -681,21 +698,63 @@ class SECAdapter(SourceAdapter):
                 CapabilityDescriptor(
                     id="filings.search",
                     summary=(
-                        "List recent SEC filings by ticker or CIK with the exact primary "
+                        "List recent SEC filings and filed forms by ticker or CIK with the primary "
                         "document URL; newest first, offset paging over the recent "
                         "submissions block only."
                     ),
                     input_model=SECFilingsSearchOptions,
                 ),
+                CapabilityDescriptor(
+                    id="companies.search",
+                    summary=(
+                        "Find SEC registrants and their CIKs by company name or ticker "
+                        "from the SEC company tickers file; one Organization per CIK."
+                    ),
+                    input_model=SECCompanySearchOptions,
+                ),
+                CapabilityDescriptor(
+                    id="financials.concept",
+                    summary=(
+                        "List every XBRL fact a company reported for one concept, taxonomy "
+                        "and unit (e.g. us-gaap AccountsPayableCurrent in USD), newest "
+                        "period first, optionally for one form, with offset paging. One "
+                        "Observation per fact, linked to its filing."
+                    ),
+                    input_model=SECConceptOptions,
+                ),
+                CapabilityDescriptor(
+                    id="filings.history",
+                    summary=(
+                        "List historical filings from an archived "
+                        "submissions file named by the same company's current feed; "
+                        "returns the other files so paging can continue."
+                    ),
+                    input_model=SECFilingsHistoryOptions,
+                ),
             ),
         )
+
+    def primitive_capabilities(self) -> set[str]:
+        return {"companies.search", "financials.concept", "filings.history"}
 
     async def execute(
         self, capability_id: str, options: BaseModel, *, request_id: str
     ) -> AdapterResult:
-        if capability_id not in ("companies.get", "filings.search"):
+        if capability_id not in (
+            "companies.get",
+            "filings.search",
+            "companies.search",
+            "financials.concept",
+            "filings.history",
+        ):
             raise UpstreamError(f"Unsupported capability: {capability_id}")
         self.check_configuration()
+        if capability_id == "companies.search":
+            return await self._company_search(cast(SECCompanySearchOptions, options))
+        if capability_id == "financials.concept":
+            return await self._concept(cast(SECConceptOptions, options))
+        if capability_id == "filings.history":
+            return await self._history(cast(SECFilingsHistoryOptions, options))
         if capability_id == "filings.search":
             return await self._filings(cast(SECFilingsSearchOptions, options))
         company = cast(SECCompanyOptions, options)
@@ -746,9 +805,132 @@ class SECAdapter(SourceAdapter):
             attribution="U.S. Securities and Exchange Commission",
         )
 
+    async def _company_search(self, options: SECCompanySearchOptions) -> AdapterResult:
+        tickers = await self._http.get(SEC_TICKERS_URL, allowed_hosts=("www.sec.gov",))
+        ensure_success(tickers, provider=self.provider_id)
+        ticker_map = as_object(tickers.json(), context="SEC ticker map")
+        matches = search_companies(ticker_map, options.query)
+        window = matches[options.offset : options.offset + options.limit]
+        end = options.offset + len(window)
+        data: dict[str, JsonValue] = {
+            "query": options.query,
+            "companies": cast(JsonValue, window),
+            "count": len(window),
+            "total": len(matches),
+            "offset": options.offset,
+            "limit": options.limit,
+            "scope": "company_tickers_file",
+        }
+        return AdapterResult(
+            data=data,
+            source_urls=[tickers.url],
+            page=Page(next_cursor=str(end) if end < len(matches) else None, total=len(matches)),
+            primitives=[organization_primitive(self.provider_id, row) for row in window],
+            attribution="U.S. Securities and Exchange Commission",
+        )
+
+    async def _concept(self, options: SECConceptOptions) -> AdapterResult:
+        url = (
+            f"{SEC_CONCEPT_ROOT}/CIK{options.cik}/{quote(options.taxonomy)}/"
+            f"{quote(options.concept)}.json"
+        )
+        result = await self._http.get(url, allowed_hosts=("data.sec.gov",))
+        if result.status_code == 404:
+            raise ResourceNotFound(
+                f"SEC has no {options.taxonomy}:{options.concept} facts for CIK {options.cik}"
+            )
+        ensure_success(result, provider=self.provider_id)
+        concept = parse_concept(
+            as_object(result.json(), context="SEC concept"),
+            cik=options.cik,
+            taxonomy=options.taxonomy,
+            concept=options.concept,
+            unit=options.unit,
+        )
+        facts = concept.facts
+        if options.form is not None:
+            facts = [fact for fact in facts if self._matches_form(fact, options.form)]
+        window = facts[options.offset : options.offset + options.limit]
+        end = options.offset + len(window)
+        data: dict[str, JsonValue] = {
+            "company": {"cik": concept.cik, "name": concept.entity_name},
+            "concept": {
+                "taxonomy": concept.taxonomy,
+                "name": concept.concept,
+                "label": concept.label,
+                "description": concept.description,
+            },
+            "unit": concept.unit,
+            "available_units": cast(JsonValue, concept.available_units),
+            "form": options.form,
+            "observations": cast(JsonValue, window),
+            "count": len(window),
+            "total": len(facts),
+            "unfiltered_total": len(concept.facts),
+            "unusable_fact_count": concept.unusable_fact_count,
+            "offset": options.offset,
+            "limit": options.limit,
+        }
+        return AdapterResult(
+            data=data,
+            source_urls=[result.url],
+            page=Page(next_cursor=str(end) if end < len(facts) else None, total=len(facts)),
+            primitives=[observation_primitive(self.provider_id, concept, row) for row in window],
+            attribution="U.S. Securities and Exchange Commission",
+        )
+
+    async def _history(self, options: SECFilingsHistoryOptions) -> AdapterResult:
+        cik, payload, source_urls = await self._submissions(options.identifier)
+        listing = older_file_listing(payload)
+        chosen, following = select_older_file(listing, options.file, cik=cik)
+        name = str(chosen["name"])
+        if not name.startswith(f"CIK{cik}-"):
+            raise UpstreamError(f"SEC listed {name} for CIK {cik}")
+        result = await self._http.get(
+            f"{SEC_SUBMISSIONS_ROOT}/{name}", allowed_hosts=("data.sec.gov",)
+        )
+        ensure_success(result, provider=self.provider_id)
+        source_urls.append(result.url)
+        entity_name = payload.get("name")
+        rows = older_filing_rows(
+            as_object(result.json(), context="SEC older submissions file"),
+            cik=cik,
+            entity_name=entity_name if isinstance(entity_name, str) else None,
+        )
+        if options.form is not None:
+            rows = [row for row in rows if self._matches_form(row, options.form)]
+        window = rows[options.offset : options.offset + options.limit]
+        end = options.offset + len(window)
+        raw_tickers = payload.get("tickers")
+        tickers = (
+            [item for item in raw_tickers if isinstance(item, str)]
+            if isinstance(raw_tickers, list)
+            else []
+        )
+        data: dict[str, JsonValue] = {
+            "company": {"cik": cik, "name": entity_name, "tickers": cast(JsonValue, tickers)},
+            "file": chosen,
+            "next_file": following,
+            "available_files": cast(JsonValue, listing),
+            "filings": cast(JsonValue, window),
+            "count": len(window),
+            "total": len(rows),
+            "form": options.form,
+            "offset": options.offset,
+            "limit": options.limit,
+            "scope": "older_submissions_file",
+        }
+        return AdapterResult(
+            data=data,
+            source_urls=source_urls,
+            page=Page(next_cursor=str(end) if end < len(rows) else None, total=len(rows)),
+            primitives=list(older_filing_primitives(self.provider_id, window, tickers=tickers)),
+            attribution="U.S. Securities and Exchange Commission",
+        )
+
     @staticmethod
     def _matches_form(row: dict[str, JsonValue], form: str) -> bool:
-        value = row.get("form_type")
+        value = row.get("form_type", row.get("form"))
         return isinstance(value, str) and value.upper() == form
 
     async def _submissions(
@@ -780,6 +962,8 @@ class SECAdapter(SourceAdapter):
         ensure_success(result, provider=self.provider_id)
         source_urls.append(result.url)
         payload = as_object(result.json(), context="SEC company")
+        if str(payload.get("cik", "")).zfill(10) != cik:
+            raise UpstreamError("SEC submissions returned a different or missing CIK")
         return cik, payload, source_urls
 
     @staticmethod

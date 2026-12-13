@@ -23,7 +23,7 @@ from questions import Receipt, summarize  # noqa: E402
 from rephrase import rebuild  # noqa: E402
 
 
-def review_run(suite, receipt):
+def verified_rows(suite, receipt):
     cases, controls, _ = load_suite(suite)
     rows = TypeAdapter(list[Receipt]).validate_python(receipt["results"])
     warm = TypeAdapter(list[Receipt]).validate_python(receipt["warm_results"])
@@ -33,7 +33,7 @@ def review_run(suite, receipt):
             (suite / "questions.json").read_bytes() + (suite / "controls.json").read_bytes()
         ).hexdigest()
     )
-    assert receipt["assessment"] == "bound-rows-v2" and receipt["encoding"] == "o200k_base"
+    assert receipt["assessment"] == "bound-rows-v2"
     assert [row.id for row in rows] == [q.id for q in [*cases, *controls]]
     asked, decisions = rows[: len(cases)], rows[len(cases) :]
     success = [row for row in asked if not row.issues]
@@ -51,6 +51,12 @@ def review_run(suite, receipt):
         assert not row.hosts and row.domain == "control"
         if not row.issues:
             assert row.status == control.status
+    return rows, success, decisions, warm
+
+
+def review_run(suite, receipt):
+    rows, success, decisions, warm = verified_rows(suite, receipt)
+    assert receipt["encoding"] == "o200k_base"
     assert len(success) >= 90 and sum(not r.issues for r in decisions) >= 38
     assert len(warm) == len(success)
     for first, repeat in zip(success, warm, strict=True):
@@ -306,3 +312,67 @@ def test_each_live_catalog_follow_up_keeps_the_initial_miss(earlier, follow_up, 
         assert row.status == replay.status == "complete"
         assert row.id == replay.id and row.evidence_hash == replay.evidence_hash
         assert not row.issues and not replay.issues and not replay.hosts
+
+
+def test_specialist_checks_have_fresh_and_cached_evidence():
+    from additions import FILINGS, LIBRARY
+
+    directory = DATA.parent / "0.5"
+    live = TypeAdapter(list[Check]).validate_json((directory / "library.json").read_bytes())
+    assert {(r.provider, r.capability) for r in live} == LIBRARY
+    for row in live:
+        assert row.passed and row.records and row.fetched_at and row.hosts and row.body_sha256
+        assert row.elapsed_ms is not None and row.cached_ms is not None
+    blocked = TypeAdapter(list[Check]).validate_json(
+        (directory / "sec-unconfigured.json").read_bytes()
+    )
+    assert {(r.provider, r.capability) for r in blocked} == FILINGS
+    assert all(not r.passed and r.error == "HTTP 503" and not r.hosts for r in blocked)
+
+
+@pytest.mark.parametrize(
+    ("panel", "filename"),
+    [
+        ("transfer", "first-wording"),
+        ("transfer", "transfer-replay"),
+        ("validation", "validation-first"),
+        ("validation", "validation-replay"),
+        ("validation", "verified-replay"),
+        ("publication", "publication-first"),
+        ("publication", "publication-replay"),
+    ],
+)
+def test_wording_reports_keep_the_original_answer_keys_and_failures(tmp_path, panel, filename):
+    suite = tmp_path / panel
+    rebuild(panel, suite)
+    report = json.loads((DATA.parent / "0.5" / f"{filename}.json").read_text())
+    rows, correct, controls, warm = verified_rows(suite, report)
+    assert not report["baseline"] and report["encoding"] is None
+    assert len(rows) == 140 and len(controls) == 40
+    assert [r.id for r in warm] == [r.id for r in correct]
+    for first, again in zip(correct, warm, strict=True):
+        if not again.issues:
+            assert not again.hosts and again.status == "complete"
+            assert again.evidence_hash == first.evidence_hash
+            assert again.answer_ids == first.answer_ids
+    assert report["passed"] == (
+        len(correct) >= 90
+        and sum(not r.issues for r in controls) >= 38
+        and not any(r.issues for r in warm)
+        and not any(i.startswith("bad-citation:") for r in rows for i in r.issues)
+    )
+
+
+def test_published_check_snapshot_requires_real_unique_results():
+    from monitor import Report
+    from pydantic import ValidationError
+
+    raw = json.loads((ROOT / "docs/assets/checks.json").read_text())
+    report = Report.model_validate(raw)
+    assert len(report.checks) == 12 and all(r.passed for r in report.checks)
+    raw["checks"][0]["records"] = 0
+    with pytest.raises(ValidationError):
+        Report.model_validate(raw)
+    raw["checks"][0] = raw["checks"][1]
+    with pytest.raises(ValidationError, match="duplicate"):
+        Report.model_validate(raw)

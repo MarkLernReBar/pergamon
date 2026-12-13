@@ -1,6 +1,6 @@
 ---
 name: pergamon
-description: Use Pergamon, the self-hosted public/open data gateway, to search and fetch records from 1,435 built-in providers (Crossref, PubMed, arXiv, SEC, USAspending, World Bank, job boards, Socrata, CKAN, GBIF, Open-Meteo, UniProt, and more) over HTTP or MCP. Covers provider discovery, capability schemas, execution, provenance handling, error retry rules, and the hard limits on unsafe or paid sources.
+description: Use Pergamon, the self-hosted public/open data gateway, to search and fetch records from 1,444 built-in providers (Crossref, PubMed, arXiv, SEC, USAspending, World Bank, job boards, Socrata, CKAN, GBIF, Open-Meteo, UniProt, and more) over HTTP or MCP. Covers provider discovery, capability schemas, execution, provenance handling, error retry rules, and the hard limits on unsafe or paid sources.
 ---
 
 # Pergamon
@@ -10,6 +10,10 @@ normalized JSON with provenance and shared primitives. Never construct arbitrary
 not an open proxy; it executes only registered provider capabilities.
 
 ## Start with the user's task
+
+Check `pergamon://coverage` or `pergamon coverage hiring` for a task's scope and evidence
+requirements. Use `search_capabilities` with a publisher domain to narrow the choices.
+Pass a supported record link such as `https://pypi.org/project/httpx/` to `plan` before a read.
 
 Use `pergamon skills` or the MCP resource `pergamon://skills` to find a task guide. Read
 just one with `pergamon skills pergamon-company` or `pergamon://skills/pergamon-company`.

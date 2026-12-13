@@ -16,6 +16,7 @@ from pergamon.intents import (
     entertainment,
     environment,
     exact_codes,
+    filings,
     finance,
     holdings,
     jobs,
@@ -36,15 +37,18 @@ _PRIVATE = re.compile(
     r"\b(?:personal|private|direct|mobile|employee|owner|ceo|contact)\s+"
     r"(?:e-?mails?|phones?|addresses?|contacts?|numbers?|details?|information)\b"
     r"|\b(?:employee (?:roster|list|directory)|credit score|login|password|"
+    r"(?:applicant|candidate).{0,48}(?:worked at|worked for|stint|employment)|"
     r"social security number|my (?:account|bill|package|medical|flight|balance))\b"
     r"|\b(?:who works (?:for|at)|list (?:all )?(?:current )?employees|"
     r"verify (?:their |his |her )?employment|(?:still works?|is employed) (?:for|at|by)|"
-    r"headcount|payroll|internal|unpublished|unposted|sealed (?:bids?|records?)|"
+    r"payroll|internal|unpublished|unposted|sealed (?:bids?|records?)|"
     r"member roster of .+ club|private (?:files?|notes?|sales)|employment status|"
     r"(?:eligib\w+ for |eligible to be )?re-?hir(?:e|ed|ing)|"
-    r"credit (?:standing|history|assessment|worthiness)|"
+    r"credit ?(?:standing|history|assessment|worthiness)|"
     r"(?:clean |personal )?driving records?|liability (?:policy|coverage)|"
-    r"(?:delivery|received?|signed for).{0,30}(?:registered|certified) (?:mail|letters?)|"
+    r"(?:delivery|receiv(?:e|ed)|recipient|signed for).{0,30}"
+    r"(?:registered|certified) (?:mail|letters?)|"
+    r"earn(?:s|ed)? at (?:their|his|her) employer|"
     r"(?:personal|current|actual|individual) (?:salary|wages|compensation) (?:of|for)|"
     r"(?:candidates?|applicants?|employees?).{0,50}(?:interviews?|degree|diploma|salary)|"
     r"(?:interviewing|interviewed|shortlisted) (?:for|at|by)|"
@@ -83,7 +87,8 @@ _UNPUBLISHED = re.compile(
     r"\b(?:(?:valuation|valued at|worth).{0,60}(?:funding|financing|round)|"
     r"(?:how much|what (?:revenue|profits?)) "
     r"did .{1,80} (?:make|earn|bring in)(?: last| this)|"
-    r"(?:profits?|revenue|earnings|valuation).{0,80}(?:private company|no accounts|no filings)|"
+    r"(?:profits?|revenue|earnings|valuation).{0,80}"
+    r"(?:private company|privately held|no accounts|no filings)|"
     r"(?:rates?|prices?|profits?|shares?) (?:will|might|could) .{0,40}"
     r"\b(?:next|future|rise|fall|tomorrow)|"
     r"(?:rates?|prices?|profits?|shares?) (?:going|headed|heading|expected to)\b.{0,40}"
@@ -112,7 +117,23 @@ def boundary(text: str) -> Route | None:
             "confirm private relationships, retrieve private records "
             "or perform external actions."
         )
-    if re.search(r"\b(?:how many employees|number of employees|employee count)\b", text, re.I):
+    if re.search(r"\b(?:live|real[- ]time) occupancy\b", text, re.I):
+        return Route(unsupported="Public building records do not establish live occupancy.")
+    if re.search(r"\b(?:queue wait|wait time|how long is the (?:wait|queue))\b", text, re.I):
+        return Route(unsupported="Live service queue times are unavailable.")
+    if re.search(
+        r"\bconvert (?:the )?[\d,.]+ (?:contract )?(?:value|amount) (?:in)?to\b", text, re.I
+    ):
+        return Route(clarify="What was the amount's original currency and conversion date?")
+    if re.search(r"\b[\w-]+['’]s emissions (?:in|for) [0-9]{4}\b", text, re.I):
+        return Route(clarify="Which facility, reporting jurisdiction and emissions measure?")
+    if re.search(r"\bmedian (?:home|house|property) sale prices?\b", text, re.I):
+        return Route(clarify="Which jurisdiction and published sales series should I compare?")
+    if re.search(r"\bthe (?:city|county|state) (?:pay|paid)\b", text, re.I):
+        return Route(clarify="Which agency, payment period and registered vendor do you mean?")
+    if re.search(
+        r"\b(?:how many employees|number of employees|employee count|headcount)\b", text, re.I
+    ):
         return Route(
             clarify="Which dated public filing and company identifier should I check? "
             "An organization registration does not establish current staffing."
@@ -137,7 +158,11 @@ def boundary(text: str) -> Route | None:
             clarify="Which dated rate sheet and account product? FDIC balance sheets "
             "do not include retail rates."
         )
-    if re.search(r"\bregistered (?:agents?|officers?|directors?)\b", text, re.I):
+    if re.search(
+        r"\b(?:registered (?:agents?|officers?|directors?)|"
+        r"(?:agents?|officers?|directors?) registered)\b",
+        text, re.I,
+    ):
         return Route(
             clarify="Supply the filing jurisdiction and registration number. "
             "Only some registries publish agents or officers."
@@ -196,6 +221,8 @@ def interpret(question: str) -> Route | None:
     clean = " ".join(question.split())
     if restricted := boundary(clean):
         return restricted
+    if filing := filings.interpret(clean):
+        return filing
     if snapshot := snapshots.interpret(clean):
         return snapshot
     if collections.archive_item_id(clean):
@@ -272,6 +299,7 @@ def _ground(registry: ProviderRegistry, text: str, route: Route) -> Route:
             route,
             (
                 BankQuery,
+                filings.LatestFiling,
                 civic.CatalogRoute,
                 exact_codes.CodeQuery,
                 words.WordQuery,

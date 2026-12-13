@@ -23,6 +23,19 @@ from pergamon.primitives import PRIMITIVE_ADAPTER
 from pergamon.providers.portals import publishers
 
 AUTH_CASES = {
+    ("edgar-snapshot", "issuers.search"): {
+        "env": "PERGAMON_FILINGS_DIR",
+        "options": {"ticker": "AAPL"},
+    },
+    ("edgar-snapshot", "filings.history"): {
+        "env": "PERGAMON_FILINGS_DIR",
+        "options": {"cik": "320193", "form": "10-K", "filed_to": "2002-12-31", "limit": 5},
+    },
+    ("edgar-snapshot", "financials.concept"): {
+        "env": "PERGAMON_FILINGS_DIR",
+        "options": {"cik": "320193", "concept": "AccountsPayableCurrent", "unit": "USD",
+                    "form": "10-K", "limit": 5},
+    },
     ("courtlistener", "opinions.search"): {
         "env": "PERGAMON_COURTLISTENER_TOKEN",
         "options": {"query": "privacy"},
@@ -513,9 +526,28 @@ def cases() -> list[Case]:
     return [
         *expansion_cases(),
         *portal_cases(),
+        Case("sleeper", "leagues.weekly_matchups", {"league_id": "289646328504385536", "week": 1}),
+        Case("sleeper", "leagues.scoring_settings", {"league_id": "289646328504385536"}),
+        Case("govuk-search", "pages.rank", {"query": "universal credit", "count": 3}),
+        Case("odh-stays", "operating_seasons.search", {"limit": 5}),
+        Case("odh-stays", "accommodations.detail", {"accommodation_id": "E93170F2FFF8459DEA805D5B7E696DA1"}),
+        Case("odh-stays", "accommodations.search", {"query": "Bolzano", "limit": 3}),
+        Case("listed-homes", "housing-lotteries.search", {"status": "Active", "limit": 3}),
+        Case("listed-homes", "reo.search", {"state": "TX", "city": "Houston", "limit": 2}),
+        Case("epo-patents", "patents.by_applicant", {"applicant": "Beheermaatschappij De Boer Nijmegen B.V.", "page": 1}),
+        Case("epo-patents", "patents.get", {"publication": "EP 1000000 B1"}),
+        Case("version-docs", "python.resolve", {"version": "3.12", "module": "json"}),
+        Case("version-docs", "readthedocs.versions", {"project": "requests", "limit": 3}),
+        Case("version-docs", "readthedocs.resolve", {"project": "requests", "version": "2.9.1"}),
+        Case("steam-reviews", "reviews.app", {"app_id": 620, "limit": 3}),
+        Case("bluesky", "profiles.get", {"actor": "did:plc:d4c7w7xvtklwi2mq22xbgny5"}),
+        Case("bluesky", "profiles.search", {"query": "indie game developer", "limit": 5}),
         Case("crossref", "works.search", {"query": "retrieval augmented generation", "limit": 2}),
         Case("crossref", "works.get", resolve=resolve_crossref_work),
         Case("crossref", "journals.get", {"issn": "0028-0836"}),
+        Case("crossref", "journals.works", {"issn": "0140-6736", "limit": 2}),
+        Case("crossref", "works.updates", {"doi": "10.1016/S0140-6736(97)11096-0"}),
+        Case("crossref", "works.references", {"doi": "10.1038/nature12373", "limit": 3}),
         Case("hackernews", "feed.list", {"feed": "top", "limit": 2}),
         Case("hackernews", "items.get", resolve=resolve_hn_item),
         Case("hackernews", "users.get", resolve=resolve_hn_user),
@@ -538,6 +570,12 @@ def cases() -> list[Case]:
         Case("npi", "providers.search", {"last_name": "Smith", "state": "CA", "limit": 2}),
         Case("npi", "providers.get", resolve=resolve_npi_get),
         Case("sec", "companies.get", {"identifier": "AAPL"}),
+        Case("sec", "companies.search", {"query": "Apple", "limit": 5}),
+        Case("sec", "financials.concept", {
+            "cik": "320193", "taxonomy": "us-gaap", "concept": "AccountsPayableCurrent",
+            "unit": "USD", "form": "10-K", "limit": 5,
+        }),
+        Case("sec", "filings.history", {"identifier": "320193", "limit": 5}),
         Case("sec", "filings.search", {"identifier": "AAPL", "form": "10-K", "limit": 2}),
         Case("dbnomics", "observations.get", {"series_id": "LNS14000000", "month": "2023-11"}),
         Case("dbnomics", "observations.get", {"series_id": "CUUR0000SA0", "month": "2023-11"}),

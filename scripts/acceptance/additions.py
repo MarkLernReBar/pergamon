@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import sys
+import time
 from datetime import datetime
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -29,6 +30,27 @@ OPERATIONS = {
 }
 
 
+LIBRARY = {
+    ("crossref", "journals.works"),
+    ("crossref", "works.updates"),
+    ("crossref", "works.references"),
+    ("itunes", "apps.get"),
+    ("itunes", "apps.search"),
+    ("itunes", "podcasts.episodes"),
+}
+
+PUBLIC = {
+    ("version-docs", "python.resolve"),
+    ("version-docs", "readthedocs.versions"),
+    ("version-docs", "readthedocs.resolve"),
+    ("bluesky", "profiles.search"),
+    ("bluesky", "profiles.get"),
+    ("steam-reviews", "reviews.app"),
+}
+
+FILINGS = {("sec", "financials.concept"), ("sec", "filings.history"), ("sec", "companies.search")}
+
+
 class Check(BaseModel, extra="forbid"):
     provider: str
     capability: str
@@ -40,6 +62,8 @@ class Check(BaseModel, extra="forbid"):
     kind: str | None = None
     body_sha256: str | None = None
     error: str | None = None
+    elapsed_ms: int | None = None
+    cached_ms: int | None = None
 
 
 def require(ok: bool, message: str) -> None:
@@ -54,7 +78,102 @@ def verify(case: Case, result: ExecuteResponse) -> None:
     require(len({p.id for p in rows}) == len(rows), "Repeated record ID")
     require(all(p.provider == case.provider for p in rows), "Wrong provider")
     first = rows[0]
-    if case.provider == "dbnomics":
+    if case.provider == "version-docs":
+        if case.capability == "python.resolve":
+            release = first.identifiers.get("python_release", "")
+            require(release.startswith(str(case.options["version"]) + "."), "Wrong release")
+            require(first.attributes.get("module") == case.options["module"], "Wrong module")
+        else:
+            require(all(r.identifiers["readthedocs_project"] == case.options["project"]
+                        for r in rows), "Wrong documentation project")
+            if case.capability == "readthedocs.resolve":
+                require(first.identifiers["version"].lstrip("v") == case.options["version"],
+                        "Wrong documentation version")
+    elif case.provider == "bluesky":
+        require(all(isinstance(r.attributes.get("followers_count"), int) for r in rows),
+                "Missing follower count")
+        if case.capability == "profiles.get":
+            require(first.identifiers["bluesky_did"] == case.options["actor"], "Wrong DID")
+        else:
+            for r in rows:
+                hit = r.attributes.get("topic_evidence")
+                require(isinstance(hit, dict) and bool(hit.get("matched_terms")), "No topic match")
+    elif case.provider == "steam-reviews":
+        require(all(r.identifiers.get("steam_app_id") == str(case.options["app_id"]) for r in rows),
+                "Wrong Steam app")
+        require(first.kind == "observation" and first.value > 0 and len(rows) > 1, "No reviews")
+    elif case.provider == "crossref":
+        if case.capability == "works.updates":
+            notices = {(row.identifiers.get("doi"), row.attributes.get("type")) for row in rows}
+            require(
+                ("10.1016/s0140-6736(10)60175-4", "retraction") in notices
+                and ("10.1016/s0140-6736(04)15715-2", "correction") in notices,
+                "Missing correction or retraction",
+            )
+            require(
+                all(row.attributes.get("subject_doi") == case.options["doi"] for row in rows),
+                "Update about a different paper",
+            )
+        elif case.capability == "works.references":
+            require(
+                all(row.attributes.get("cited_by_doi") == case.options["doi"] for row in rows),
+                "Wrong citing paper",
+            )
+            require(bool(result.page and result.page.next_cursor), "Expected another page")
+        else:
+            for row in rows:
+                issns = row.attributes.get("ISSN")
+                require(isinstance(issns, list) and case.options["issn"] in issns, "Wrong journal")
+    elif case.provider == "itunes":
+        require(
+            all(
+                row.identifiers.get("store_country") == str(case.options["country"]).upper()
+                for row in rows
+            ),
+            "Wrong storefront",
+        )
+        if case.capability == "podcasts.episodes":
+            require(
+                all(
+                    row.attributes.get("podcast_id") == case.options["podcast_id"]
+                    and row.attributes.get("guid")
+                    for row in rows
+                ),
+                "Wrong show or missing GUID",
+            )
+        else:
+            require(
+                any(
+                    row.identifiers.get("itunes_id") == "570060128"
+                    and row.attributes.get("bundle_id") == "com.duolingo.DuolingoMobile"
+                    and row.attributes.get("publisher")
+                    for row in rows
+                ),
+                "Missing exact app",
+            )
+    elif case.provider == "sec":
+        if case.capability == "companies.search":
+            require(
+                any(
+                    row.identifiers.get("cik") == "0000320193"
+                    and row.identifiers.get("ticker") == "AAPL"
+                    for row in rows
+                ),
+                "Wrong issuer",
+            )
+        else:
+            for row in rows:
+                require(row.identifiers.get("cik") == "0000320193", "Wrong issuer")
+                if case.capability == "financials.concept":
+                    require(
+                        row.kind == "observation"
+                        and row.unit == case.options["unit"]
+                        and str(case.options["concept"]) in row.metric,
+                        "Wrong fact",
+                    )
+                else:
+                    require(row.kind == "filing" and bool(row.accession_number), "Missing filing")
+    elif case.provider == "dbnomics":
         if first.kind != "observation" or len(rows) != 1:
             raise ValueError("Expected a monthly observation")
         code = case.options["series_id"]
@@ -133,7 +252,9 @@ def check(client: httpx.Client, case: Case) -> Check:
     report = Check(provider=case.provider, capability=case.capability, options=case.options)
     request = {"provider": case.provider, "capability": case.capability, "options": case.options}
     try:
+        started = time.monotonic()
         full = client.post("/v1/scrape", json=request).raise_for_status()
+        report.elapsed_ms = round((time.monotonic() - started) * 1000)
         result = ExecuteResponse.model_validate_json(full.content)
         receipt = result.provenance
         report.records = len(result.primitives)
@@ -149,9 +270,11 @@ def check(client: httpx.Client, case: Case) -> Check:
             all(u.startswith("https://") for u in receipt.source_urls), "Expected HTTPS sources"
         )
         verify(case, result)
+        started = time.monotonic()
         compact = client.post(
             "/v1/records", json={"calls": [request], "limit": 3}
         ).raise_for_status()
+        report.cached_ms = round((time.monotonic() - started) * 1000)
         source = Evidence.model_validate_json(compact.content).sources[0]
         require(
             source.status == "ok"
@@ -177,9 +300,12 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=8000)
     parser.add_argument("--output", type=Path, required=True)
+    groups = {"0.4": OPERATIONS, "library": LIBRARY, "sec": FILINGS, "public": PUBLIC}
+    parser.add_argument("--group", choices=groups, default="0.4")
     args = parser.parse_args()
-    selected = [c for c in cases() if (c.provider, c.capability) in OPERATIONS]
-    require({(c.provider, c.capability) for c in selected} == OPERATIONS, "Missing live case")
+    operations = groups[args.group]
+    selected = [c for c in cases() if (c.provider, c.capability) in operations]
+    require({(c.provider, c.capability) for c in selected} == operations, "Missing live case")
     with httpx.Client(base_url=f"http://127.0.0.1:{args.port}", timeout=100) as client:
         reports = [check(client, c) for c in selected]
     args.output.write_bytes(

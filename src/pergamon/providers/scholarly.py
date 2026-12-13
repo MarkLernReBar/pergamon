@@ -76,7 +76,7 @@ class PubMedAdapter(SourceAdapter):
             capabilities=(
                 CapabilityDescriptor(
                     id="articles.search",
-                    summary="Search PubMed and hydrate document summaries.",
+                    summary="Search PubMed biomedical literature and return article summaries.",
                     input_model=PubMedSearchOptions,
                 ),
                 CapabilityDescriptor(

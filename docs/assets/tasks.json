@@ -1,5 +1,6 @@
 [
   {"id":"filings","title":"Read company filings","terms":"company corporate financial statements annual reports SEC 10-K 10-Q ticker CIK","providers":["sec"],"operation":"filings.search"},
+  {"id":"snapshot","title":"Explore historical XBRL facts","terms":"archived issuer dataset offline financial reporting CIK","providers":["edgar-snapshot"],"operation":"financials.concept"},
   {"id":"papers","title":"Find research papers","terms":"academic journals scientific scholarly articles citations DOI PMID","providers":["crossref","pubmed","openalex","arxiv","europepmc","doaj","hal","nasa-ntrs"]},
   {"id":"openings","title":"Explore job openings","terms":"hiring careers vacancies employer company recruiting job boards","providers":["greenhouse","employer-pages","lever","ashby","workday","smartrecruiters","workable","bamboohr","breezy","pinpoint"]},
   {"id":"contracts","title":"Find public contracts","terms":"government tenders procurement notices bids opportunities","providers":["ted","contracts-finder","worldbank-procurement"]},
@@ -161,5 +162,17 @@
   {"id":"portals-south-africa","title":"Datasets · South Africa","terms":"public open data portals catalogs ckan","providers":["portal-saeoss-sansa-org-za"]},
   {"id":"portals-south-korea","title":"Datasets · South Korea","terms":"public open data portals catalogs ckan","providers":["portal-bridge-inu-ac-kr"]},
   {"id":"portals-turks-and-caicos-islands","title":"Datasets · Turks and Caicos Islands","terms":"public open data portals catalogs ckan","providers":["portal-dataportal-gov-tc"]},
-  {"id":"portals-united-arab-emirates","title":"Datasets · United Arab Emirates","terms":"public open data portals catalogs opendatasoft","providers":["portal-data-ajman-ae"]}
+  {"id":"portals-united-arab-emirates","title":"Datasets · United Arab Emirates","terms":"public open data portals catalogs opendatasoft","providers":["portal-data-ajman-ae"]},
+  {"id":"find-apps","title":"Find an App Store listing","terms":"apple iphone developer publisher pricing ratings storefront","providers":["itunes"],"operation":"apps.search"},
+  {"id":"episodes","title":"Find podcast episodes","terms":"recent podcast show episode id country","providers":["itunes"],"operation":"podcasts.episodes"},
+  {"id":"check-paper","title":"Check a paper for updates","terms":"research DOI retraction correction scholarly metadata","providers":["crossref"],"operation":"works.updates"},
+  {"id":"references","title":"Read cited references","terms":"scholarly citations bibliography references cited DOI","providers":["crossref"],"operation":"works.references"},
+  {"id":"creators","title":"Find creators by topic","terms":"public Bluesky profiles followers social bio","providers":["bluesky"]},
+  {"id":"reviews","title":"Compare Steam reviews","terms":"feedback customer satisfaction game rating","providers":["steam-reviews"]},
+  {"id":"docs","title":"Locate versioned documentation","terms":"manual Python Read the Docs library release","providers":["version-docs"]},
+  {"id":"patents","title":"Check a European patent publication","terms":"EPO applicants invention grant patent registration","providers":["epo-patents"]},
+  {"id":"housing","title":"Check a housing lottery","terms":"rental home affordable lottery HUD","providers":["listed-homes"],"operation":"housing-lotteries.search"},
+  {"id":"lodging","title":"Find accommodation in South Tyrol","terms":"camping lodging hotel room Bolzano","providers":["odh-stays"]},
+  {"id":"visibility","title":"Check a GOV.UK search position","terms":"rank visibility search result","providers":["govuk-search"]},
+  {"id":"matchups","title":"Compare fantasy football scores","terms":"historical league games points scoring rules","providers":["sleeper"]}
 ]

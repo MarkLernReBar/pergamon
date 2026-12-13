@@ -515,8 +515,10 @@ _CLAUSE_HEAD = frozenset(
     check list name quote explain describe compare cite report
     for from with by about on at in into over under between among after before during
     and or but also however additionally furthermore please note see use using according
+    regarding concerning regards re per verifying
     """.split()
 )
+_IMPERATIVE = frozenset("take consider".split())
 # Words that introduce a named subject: "the ROR of X", "held by X", "X is ...".
 _FRAME = frozenset(
     "of for by as from is was are were named called registered filed known trading".split()
@@ -725,6 +727,16 @@ def _possessive(token: str) -> bool:
     return token.endswith(("'s", "’s"))
 
 
+def _place_abbreviation(token: str) -> bool:
+    letters = token.replace(".", "")
+    return 2 <= len(letters) <= 3 and letters.isupper() and _geographic(token.rstrip("."))
+
+
+def _closes_name(token: str) -> bool:
+    base = re.sub(r"['’]s$", "", token)
+    return _form_key(base) is not None or base.strip(".").casefold() in _ENTITY_SUFFIX
+
+
 def _geographic(token: str) -> bool:
     base = re.sub(r"['’]s$", "", token)
     return _country_code(base) is not None or _state_code(base) is not None
@@ -749,6 +761,18 @@ def _runs(tokens: list[tuple[str, int]]) -> list[list[int]]:
                 continue
             current.append(index)
             if _COMPOUND.match(token):
+                runs.append(current)
+                current = []
+            elif (
+                len(current) > 1
+                and _possessive(token)
+                and _closes_name(token)
+                and index + 1 < len(tokens)
+                and _place_abbreviation(tokens[index + 1][0])
+            ):
+                # "the Mozilla Foundation's U.S. status": the possessive of a name that
+                # ends in its own kind of body, followed by a place abbreviation, closes
+                # the name. A spelled-out place ("Danish parent") stays with the run.
                 runs.append(current)
                 current = []
             continue
@@ -836,6 +860,11 @@ def _candidate_name(
             indices.pop(0)
     if not words:
         return None
+    # An imperative that opens the sentence ("Take Acme Society Inc, ...") is not part of a
+    # multi-word name; a lone capitalized word is left for the other rules to judge.
+    if len(words) > 1 and words[0].casefold() in _IMPERATIVE:
+        words.pop(0)
+        indices.pop(0)
     # A possessive place or person in front of a run is a qualifier, not the name.
     if _possessive(words[0]) and sum(word[0].isupper() for word in words) > 2:
         words.pop(0)
@@ -844,12 +873,19 @@ def _candidate_name(
         return None
     last = words[-1]
     if _possessive(last):
-        if len(words) > 1 and _form_key(words[-2]) is not None:
-            words[-1] = re.sub(r"['’]s$", "", last)
-        elif len(words) == 1:
-            following = _neighbour(tokens, indices[-1], 1)
-            if following and _LABEL.fullmatch(following[0].strip(".,;:?!\"“”")):
-                words[-1] = re.sub(r"['’]s$", "", last)
+        base = re.sub(r"['’]s$", "", last)
+        if len(words) > 1 and (
+            _form_key(words[-2]) is not None
+            # "Siemens AG's" and "Mozilla Foundation's" end in the organization's own
+            # legal form or kind of body, so the possessive is grammar, not the name.
+            or _form_key(base) is not None
+            or base.strip(".").casefold() in _ENTITY_SUFFIX
+        ):
+            words[-1] = base
+        elif following := _neighbour(tokens, indices[-1], 1):
+            field = following[0].strip(".,;:?!\"“”")
+            if field.casefold() in {"entry", "record"} or _LABEL.fullmatch(field):
+                words[-1] = base
     name = " ".join(words).strip(" \t,;:?!\"“”")
     while name.endswith(".") and name.split()[-1].count(".") < 2:
         name = name[:-1].rstrip(" \t,;:?!")

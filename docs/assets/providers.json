@@ -1967,7 +1967,7 @@
     "operations": [
       {
         "id": "preprints.list",
-        "summary": "List bioRxiv or medRxiv preprints submitted in a date window.",
+        "summary": "List biology (bioRxiv) or medical (medRxiv) preprints posted within a date window.",
         "required": [
           "from_date",
           "to_date"
@@ -2104,6 +2104,42 @@
         "example": {
           "dataset_id": "sustainability-live",
           "limit": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "bluesky",
+    "name": "Bluesky public profiles",
+    "category": "Web & data",
+    "website": "https://docs.bsky.app/docs/api/app-bsky-actor-search-actors",
+    "license": "Public profile data; Bluesky Terms of Service apply (https://bsky.social/about/support/tos)",
+    "credit": "Bluesky public AppView API (public.api.bsky.app)",
+    "operations": [
+      {
+        "id": "profiles.search",
+        "summary": "Search public Bluesky profiles and return follower counts and the profile-text terms that match the topic.",
+        "required": [
+          "query"
+        ],
+        "optional": [
+          "limit",
+          "require_topic_evidence"
+        ],
+        "example": {
+          "query": "indie game developer",
+          "limit": 5
+        }
+      },
+      {
+        "id": "profiles.get",
+        "summary": "One public Bluesky profile by DID or handle, with follower counts.",
+        "required": [
+          "actor"
+        ],
+        "optional": [],
+        "example": {
+          "actor": "did:plc:d4c7w7xvtklwi2mq22xbgny5"
         }
       }
     ]
@@ -7151,7 +7187,7 @@
       },
       {
         "id": "works.get",
-        "summary": "Retrieve one Crossref work by DOI.",
+        "summary": "Retrieve citation metadata for one Crossref work by DOI.",
         "required": [
           "doi"
         ],
@@ -7169,6 +7205,52 @@
         "optional": [],
         "example": {
           "issn": "0028-0836"
+        }
+      },
+      {
+        "id": "works.updates",
+        "summary": "List Crossref corrections, retractions and other updates recorded for a DOI, in both directions. Absence is not proof of no update.",
+        "required": [
+          "doi"
+        ],
+        "optional": [
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "doi": "10.1016/S0140-6736(97)11096-0"
+        }
+      },
+      {
+        "id": "works.references",
+        "summary": "List the references a publisher deposited for a DOI, with paging.",
+        "required": [
+          "doi"
+        ],
+        "optional": [
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "doi": "10.1038/nature12373",
+          "limit": 3
+        }
+      },
+      {
+        "id": "journals.works",
+        "summary": "List works in a journal by ISSN, with optional filter and paging.",
+        "required": [
+          "issn"
+        ],
+        "optional": [
+          "query",
+          "filter",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "issn": "0140-6736",
+          "limit": 2
         }
       }
     ]
@@ -12373,6 +12455,41 @@
     ]
   },
   {
+    "id": "epo-patents",
+    "name": "EPO linked open data (EP patent publications)",
+    "category": "Government",
+    "website": "https://www.epo.org/en/searching-for-patents/data/linked-open-data",
+    "license": "CC BY 4.0, fair use policy. https://www.epo.org/en/searching-for-patents/data/linked-open-data",
+    "credit": "Contains data from the European Patent Office linked open EP data, licensed CC BY 4.0. Not an official EPO publication.",
+    "operations": [
+      {
+        "id": "patents.get",
+        "summary": "Read one EP patent publication by number, such as EP1000000 or EP 1000000 B1. Returns title, applicants, dates, grant evidence and cited publications.",
+        "required": [
+          "publication"
+        ],
+        "optional": [],
+        "example": {
+          "publication": "EP 1000000 B1"
+        }
+      },
+      {
+        "id": "patents.by_applicant",
+        "summary": "List EP publications for an applicant name written exactly as printed on the publication. Newest first, 25 per page.",
+        "required": [
+          "applicant"
+        ],
+        "optional": [
+          "page"
+        ],
+        "example": {
+          "applicant": "Beheermaatschappij De Boer Nijmegen B.V.",
+          "page": 1
+        }
+      }
+    ]
+  },
+  {
     "id": "portal-catalog-eppo-go-th",
     "name": "EPPO Data Catalog",
     "category": "Web & data",
@@ -13922,6 +14039,32 @@
         ],
         "example": {
           "limit": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "govuk-search",
+    "name": "GOV.UK Search",
+    "category": "Web & data",
+    "website": "https://docs.publishing.service.gov.uk/repos/search-api.html",
+    "license": "Open Government Licence v3.0 (GOV.UK content; logos and crests are excluded)",
+    "credit": "Contains public sector information licensed under the Open Government Licence v3.0. GOV.UK, Government Digital Service.",
+    "operations": [
+      {
+        "id": "pages.rank",
+        "summary": "Rank GOV.UK pages for a query. Search visibility, not query demand.",
+        "required": [
+          "query"
+        ],
+        "optional": [
+          "count",
+          "start",
+          "organisation"
+        ],
+        "example": {
+          "query": "universal credit",
+          "count": 3
         }
       }
     ]
@@ -16013,6 +16156,53 @@
         "example": {
           "query": "daft punk",
           "media": "music",
+          "limit": 3
+        }
+      },
+      {
+        "id": "apps.search",
+        "summary": "Search App Store software by title in one store country; returns app ID, publisher, ratings, price and store URL.",
+        "required": [
+          "query"
+        ],
+        "optional": [
+          "country",
+          "platform",
+          "limit"
+        ],
+        "example": {
+          "query": "Duolingo",
+          "country": "gb",
+          "limit": 3
+        }
+      },
+      {
+        "id": "apps.get",
+        "summary": "Look up one App Store app by numeric ID in one store country; returns publisher, ratings, version, price and store URL.",
+        "required": [
+          "app_id"
+        ],
+        "optional": [
+          "country"
+        ],
+        "example": {
+          "app_id": 570060128,
+          "country": "us"
+        }
+      },
+      {
+        "id": "podcasts.episodes",
+        "summary": "List recent episodes of one podcast by its numeric iTunes ID in one store country.",
+        "required": [
+          "podcast_id"
+        ],
+        "optional": [
+          "country",
+          "limit"
+        ],
+        "example": {
+          "podcast_id": 1200361736,
+          "country": "us",
           "limit": 3
         }
       }
@@ -22415,6 +22605,49 @@
         ],
         "example": {
           "limit": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "listed-homes",
+    "name": "Official public home listings",
+    "category": "Places & nature",
+    "website": "https://www.hud.gov/program_offices/housing/sfh/reo",
+    "license": "HUD open data (no warranty; see HUD terms) and NYC Open Data Terms of Use. Check each before reuse.",
+    "credit": "U.S. Department of Housing and Urban Development; NYC Department of Housing Preservation and Development",
+    "operations": [
+      {
+        "id": "reo.search",
+        "summary": "HUD FHA single family REO homes: address, case number, coordinates. US-wide snapshot, no price.",
+        "required": [],
+        "optional": [
+          "state",
+          "city",
+          "zip_code",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "state": "TX",
+          "city": "Houston",
+          "limit": 2
+        }
+      },
+      {
+        "id": "housing-lotteries.search",
+        "summary": "NYC Housing Connect lotteries: name, address, unit mix, application window. Defaults to open (Active) lotteries.",
+        "required": [],
+        "optional": [
+          "status",
+          "development_type",
+          "borough",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "status": "Active",
+          "limit": 3
         }
       }
     ]
@@ -30385,7 +30618,7 @@
     "operations": [
       {
         "id": "articles.search",
-        "summary": "Search PubMed and hydrate document summaries.",
+        "summary": "Search PubMed biomedical literature and return article summaries.",
         "required": [
           "query"
         ],
@@ -33715,6 +33948,9 @@
     "name": "SEC EDGAR",
     "category": "Business",
     "website": "https://www.sec.gov/edgar",
+    "discovery_hosts": [
+      "data.sec.gov"
+    ],
     "license": "U.S. Government public records; SEC fair-access terms apply",
     "credit": "U.S. Securities and Exchange Commission",
     "setting": "PERGAMON_CONTACT_EMAIL",
@@ -33732,7 +33968,7 @@
       },
       {
         "id": "filings.search",
-        "summary": "List recent SEC filings by ticker or CIK with the exact primary document URL; newest first, offset paging over the recent submissions block only.",
+        "summary": "List recent SEC filings and filed forms by ticker or CIK with the primary document URL; newest first, offset paging over the recent submissions block only.",
         "required": [
           "identifier"
         ],
@@ -33745,6 +33981,128 @@
           "identifier": "AAPL",
           "form": "10-K",
           "limit": 2
+        }
+      },
+      {
+        "id": "companies.search",
+        "summary": "Find SEC registrants and their CIKs by company name or ticker from the SEC company tickers file; one Organization per CIK.",
+        "required": [
+          "query"
+        ],
+        "optional": [
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "query": "Apple",
+          "limit": 5
+        }
+      },
+      {
+        "id": "financials.concept",
+        "summary": "List every XBRL fact a company reported for one concept, taxonomy and unit (e.g. us-gaap AccountsPayableCurrent in USD), newest period first, optionally for one form, with offset paging. One Observation per fact, linked to its filing.",
+        "required": [
+          "cik",
+          "concept",
+          "unit"
+        ],
+        "optional": [
+          "taxonomy",
+          "form",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "cik": "320193",
+          "taxonomy": "us-gaap",
+          "concept": "AccountsPayableCurrent",
+          "unit": "USD",
+          "form": "10-K",
+          "limit": 5
+        }
+      },
+      {
+        "id": "filings.history",
+        "summary": "List historical filings from an archived submissions file named by the same company's current feed; returns the other files so paging can continue.",
+        "required": [
+          "identifier"
+        ],
+        "optional": [
+          "file",
+          "form",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "identifier": "320193",
+          "limit": 5
+        }
+      }
+    ]
+  },
+  {
+    "id": "edgar-snapshot",
+    "name": "SEC EDGAR snapshot (independent)",
+    "category": "Finance",
+    "website": "https://huggingface.co/datasets/syncster-data/economic-data",
+    "license": "U.S. Government public-domain data (SEC EDGAR bulk files) as re-hosted by syncster-data on Hugging Face; the dataset card declares license 'other'",
+    "credit": "Source: U.S. Securities and Exchange Commission (EDGAR bulk data), re-hosted unchanged except for conversion to Parquet by syncster-data/economic-data on Hugging Face. Not affiliated with or endorsed by the SEC or syncster-data.",
+    "setting": "PERGAMON_FILINGS_DIR",
+    "operations": [
+      {
+        "id": "issuers.search",
+        "summary": "Find imported SEC issuers by name, ticker or CIK. Covers only issuers imported into the store; the answer says how many that is.",
+        "required": [],
+        "optional": [
+          "query",
+          "cik",
+          "ticker",
+          "limit"
+        ],
+        "example": {
+          "ticker": "AAPL"
+        }
+      },
+      {
+        "id": "filings.history",
+        "summary": "List every imported filing for a CIK, newest first, including old ones, with optional form and filing-date filters and offset paging.",
+        "required": [
+          "cik"
+        ],
+        "optional": [
+          "form",
+          "filed_from",
+          "filed_to",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "cik": "320193",
+          "form": "10-K",
+          "filed_to": "2002-12-31",
+          "limit": 5
+        }
+      },
+      {
+        "id": "financials.concept",
+        "summary": "List the XBRL facts a CIK reported for one taxonomy concept and unit, newest period first. One Observation per fact, linked to its filing.",
+        "required": [
+          "cik",
+          "concept"
+        ],
+        "optional": [
+          "taxonomy",
+          "unit",
+          "form",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "cik": "320193",
+          "concept": "AccountsPayableCurrent",
+          "unit": "USD",
+          "form": "10-K",
+          "limit": 5
         }
       }
     ]
@@ -33995,6 +34353,41 @@
     ]
   },
   {
+    "id": "sleeper",
+    "name": "Sleeper fantasy football",
+    "category": "Culture",
+    "website": "https://docs.sleeper.com",
+    "license": "Sleeper API terms: free for non-commercial use; contact Sleeper to license commercial use",
+    "credit": "Sleeper (docs.sleeper.com); free for non-commercial use",
+    "operations": [
+      {
+        "id": "leagues.scoring_settings",
+        "summary": "Scoring settings and roster slots of a Sleeper-published example league season.",
+        "required": [],
+        "optional": [
+          "league_id"
+        ],
+        "example": {
+          "league_id": "289646328504385536"
+        }
+      },
+      {
+        "id": "leagues.weekly_matchups",
+        "summary": "Team points and winners for one past week of a Sleeper-published example league. No players, owners or rosters.",
+        "required": [
+          "week"
+        ],
+        "optional": [
+          "league_id"
+        ],
+        "example": {
+          "league_id": "289646328504385536",
+          "week": 1
+        }
+      }
+    ]
+  },
+  {
     "id": "portal-opendata-hameln-pyrmont-de",
     "name": "Smart City Open Data Portal Landkreis Hameln-Pyrmont",
     "category": "Web & data",
@@ -34183,6 +34576,68 @@
         ],
         "example": {
           "limit": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "odh-stays",
+    "name": "South Tyrol Open Data Hub Stays",
+    "category": "Places & nature",
+    "website": "https://docs.opendatahub.com/use-data/content-api/reference/",
+    "discovery_hosts": [
+      "tourism.api.opendatahub.com"
+    ],
+    "license": "Per record: CC0 for LTS South Tyrol records; discoverswiss records are CC BY or CC BY-SA",
+    "credit": "Open Data Hub South Tyrol (NOI Techpark), data from LTS and other tourism sources",
+    "operations": [
+      {
+        "id": "accommodations.search",
+        "summary": "Search accommodations by name, type or location with address, coordinates, category, features and licence. Not availability or prices.",
+        "required": [],
+        "optional": [
+          "query",
+          "accommodation_type",
+          "latitude",
+          "longitude",
+          "radius_m",
+          "source",
+          "language",
+          "limit",
+          "page"
+        ],
+        "example": {
+          "query": "Bolzano",
+          "limit": 3
+        }
+      },
+      {
+        "id": "accommodations.detail",
+        "summary": "Read one accommodation record by its Open Data Hub id.",
+        "required": [
+          "accommodation_id"
+        ],
+        "optional": [
+          "language"
+        ],
+        "example": {
+          "accommodation_id": "E93170F2FFF8459DEA805D5B7E696DA1"
+        }
+      },
+      {
+        "id": "operating_seasons.search",
+        "summary": "List published operating seasons (start and stop dates) for South Tyrol lifts, slopes and activities, flagged against an optional date range.",
+        "required": [],
+        "optional": [
+          "query",
+          "window_start",
+          "window_end",
+          "language",
+          "limit",
+          "page"
+        ],
+        "example": {
+          "limit": 5
         }
       }
     ]
@@ -34552,6 +35007,32 @@
         ],
         "example": {
           "limit": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "steam-reviews",
+    "name": "Steam public reviews",
+    "category": "Culture",
+    "website": "https://partner.steamgames.com/doc/webapi/IUserReviewsService",
+    "license": "Public Steam review data; Steam Web API Terms of Use apply (https://steamcommunity.com/dev/apiterms)",
+    "credit": "Valve Steam Web API (IUserReviewsService/GetAppReviews)",
+    "operations": [
+      {
+        "id": "reviews.app",
+        "summary": "Total, positive and negative public review counts and the newest review IDs, timestamps and vote counts for a Steam app ID.",
+        "required": [
+          "app_id"
+        ],
+        "optional": [
+          "limit",
+          "language",
+          "sort"
+        ],
+        "example": {
+          "app_id": 620,
+          "limit": 3
         }
       }
     ]
@@ -37616,6 +38097,58 @@
     ]
   },
   {
+    "id": "version-docs",
+    "name": "Version-specific official documentation",
+    "category": "Technology",
+    "website": "https://docs.readthedocs.com/platform/stable/api/v3.html",
+    "license": "Documentation URLs and build metadata; each docs site keeps its own licence",
+    "credit": "Read the Docs; Python Software Foundation (docs.python.org)",
+    "operations": [
+      {
+        "id": "readthedocs.resolve",
+        "summary": "Resolve a Read the Docs project and release to its verified, built documentation URL.",
+        "required": [
+          "project",
+          "version"
+        ],
+        "optional": [],
+        "example": {
+          "project": "requests",
+          "version": "2.9.1"
+        }
+      },
+      {
+        "id": "readthedocs.versions",
+        "summary": "List the active, built, public documentation versions of a project.",
+        "required": [
+          "project"
+        ],
+        "optional": [
+          "limit",
+          "cursor"
+        ],
+        "example": {
+          "project": "requests",
+          "limit": 3
+        }
+      },
+      {
+        "id": "python.resolve",
+        "summary": "Verify docs.python.org for a Python minor release, optionally one standard library module page.",
+        "required": [
+          "version"
+        ],
+        "optional": [
+          "module"
+        ],
+        "example": {
+          "version": "3.12",
+          "module": "json"
+        }
+      }
+    ]
+  },
+  {
     "id": "portal-vital-healthdata-org",
     "name": "VIA Data",
     "category": "Web & data",
@@ -38711,7 +39244,7 @@
     "operations": [
       {
         "id": "indicators.series",
-        "summary": "Get one country/indicator time series.",
+        "summary": "Get a country indicator time series by year, such as GDP growth or population.",
         "required": [
           "indicator"
         ],

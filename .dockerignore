@@ -10,3 +10,4 @@ research
 docs
 .github
 .env
+public_filings.sqlite*

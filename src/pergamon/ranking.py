@@ -154,6 +154,12 @@ _IDENTIFIER_RE = re.compile(r"^(?=.*[a-z])(?=.*\d)[a-z0-9]{8,}$")
 # own wording for it and is weighted slightly lower.  An empty value means the
 # phrase is a proper name carried by the source itself and adds no vocabulary.
 PHRASES: dict[tuple[str, ...], tuple[str, ...]] = {
+    ("before", "journal", "publication"): ("preprints", "arxiv"),
+    ("citation", "metadata"): ("metadata", "crossref", "doi"),
+    ("annual", "report"): ("filing", "sec", "submissions"),
+    ("annual", "reports"): ("filings", "sec", "submissions"),
+    ("securities", "regulator"): ("sec", "edgar"),
+    ("peer", "reviewed"): ("literature", "article", "publication"),
     ("sea", "level"): ("elevation", "altitude", "terrain"),
     ("federal", "register"): ("federalregister",),
     ("security", "fixes"): ("eol", "endoflife"),

@@ -15,3 +15,4 @@ build/
 research/.firecrawl/
 
 .live/
+public_filings.sqlite*

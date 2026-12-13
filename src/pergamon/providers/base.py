@@ -13,6 +13,8 @@ class EmptyOptions(BaseModel):
 
 class SourceAdapter(ABC):
     provider_id: str
+    cacheable: bool = True
+    discovery_hosts: tuple[str, ...] = ()
     descriptor: ProviderDescriptor
 
     def __init__(self) -> None:

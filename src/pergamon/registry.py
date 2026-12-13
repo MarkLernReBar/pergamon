@@ -1,7 +1,9 @@
 from __future__ import annotations
 
+import re
 from collections.abc import Iterable
 from functools import cached_property
+from urllib.parse import urlsplit
 
 from pydantic import BaseModel, JsonValue
 
@@ -134,6 +136,28 @@ class ProviderRegistry:
             ],
         )
 
+    @cached_property
+    def _domains(self) -> dict[str, list[str]]:
+        hosts: dict[str, list[str]] = {}
+        for adapter in self.all():
+            host = urlsplit(adapter.descriptor.homepage).hostname
+            for name in (host, *adapter.discovery_hosts):
+                if name:
+                    hosts.setdefault(name.removeprefix("www."), []).append(adapter.provider_id)
+        return hosts
+
+    def domain_sources(self, query: str) -> list[str] | None:
+        """A publisher link restricts discovery to registered domains, without a fetch."""
+        match = re.fullmatch(
+            r"(?:https?://)?([a-z0-9.-]+[.][a-z]+)(?:[/?#]\S*)?", query.strip(), re.I | re.ASCII
+        )
+        if match:
+            found = self._domains.get(match[1].lower().removeprefix("www."))
+            if found:
+                return found
+        # Dotted operation names still go through normal text discovery.
+        return [] if "://" in query else None
+
     def search(self, query: str, *, limit: int = 20) -> list[ProviderSummary]:
         """Rank providers for a task description, identifier or name.
 
@@ -141,6 +165,8 @@ class ProviderRegistry:
         in name order; an exact provider (or capability) identifier always wins
         over lexical relevance.
         """
+        if (sources := self.domain_sources(query)) is not None:
+            return [self._summaries[pid] for pid in sources[:limit]]
         summaries = self.summaries()
         if not _key(query):
             return sorted(summaries, key=lambda summary: summary.name.casefold())[:limit]
@@ -174,6 +200,12 @@ class ProviderRegistry:
         if not _key(query):
             return list(self._capability_keys.values())[:limit]
 
+        if (sources := self.domain_sources(query)) is not None:
+            return [
+                (pid, cap.id)
+                for pid in sources
+                for cap in self.get(pid).descriptor.capabilities
+            ][:limit]
         scores = dict(self._rank(query, operations=True))
         direct = self._direct_capability_keys(query)
         for pid in self._provider_names.get(_key(query), ()):

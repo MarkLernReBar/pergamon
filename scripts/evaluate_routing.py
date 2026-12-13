@@ -55,7 +55,7 @@ def main() -> None:
     args = parser.parse_args()
     suites = {}
     with httpx.Client(base_url=args.base_url, timeout=30) as client:
-        for name in ("field", "blind"):
+        for name in ("field", "blind", "specialist"):
             rows = evaluate(client, HERE / f"discovery_{name}.json")
             supported = [r for r in rows if r.expected != ["none"]]
             unsupported = [r for r in rows if r.expected == ["none"]]

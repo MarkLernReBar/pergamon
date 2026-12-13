@@ -572,15 +572,21 @@ def _bank_name(text: str) -> str | None:
         if all(token.isupper() for token in name.split()) and len(name) <= 6:
             continue
         before = text[max(0, match.start() - 10) : match.start()].lower()
-        after = text[match.end() : match.end() + 20].lower()
+        after = text[match.end() : match.end() + 32].lower()
         morpheme = bool(_BANK_MORPHEME.search(lowered))
+        # A capitalised word the question itself calls a name: "the X name", "X in its
+        # name", "named X".
         cue = bool(
             re.search(
                 r"^\s*(?:['’]s\s+)?(?:name|brand)\b"
+                r"|^\s*in\s+(?:its|their|the)\s+(?:\w+\s+)?name\b"
+                r"|^\s+(?:is|was)\s+(?:part|a\s+word|one\s+word)\s+of\s+(?:the|its|their)\s+"
+                r"(?:\w+\s+)?name\b"
                 r"|['’]s?\s*(?:fdic|cert|headquarter|branches?|financial|assets|deposits|"
                 r"active|operating|status|closed|failed|charter|hq\b)",
                 after,
             )
+            or re.search(r"\b(?:named|called)\s+$", before)
         )
         if re.search(r"\b(in|at|near|from|across|throughout)\s+$", before) and not morpheme:
             continue
@@ -669,6 +675,12 @@ def _bank_metric(lowered: str) -> str | None:
     return None
 
 
+_HELD_DEPOSITS = re.compile(
+    r"\b(?:hold|holds|holding|held|keep|keeps|keeping|kept)\s+(?:the\s+|its\s+|their\s+)?"
+    r"(?:\w+\s+)?deposits\b"
+)
+
+
 def _fdic(question: str) -> Route | None:
     lowered = question.lower()
     if any(noise in lowered for noise in _BANK_NOISE):
@@ -697,12 +709,14 @@ def _fdic(question: str) -> Route | None:
     street = branch_street(question)
     branches = bool(re.search(r"\bbranch(?:es)?\b", lowered))
     # A report is a reported balance-sheet figure, not a deposit the user holds.
+    # "holds the deposits of a customer" names the customer's money, not a reported total.
+    deposit_context = _HELD_DEPOSITS.sub(" ", lowered)
     report = bool(
         re.search(
             r"financial report|financials|call report|balance sheet|net income|equity capital|"
             r"total assets|total deposits|deposits (?:of|for|in)\b|reported? .{0,24}deposits|"
             r"reported (?:total )?(?:assets|net income)",
-            lowered,
+            deposit_context,
         )
     )
     charter = bool(

@@ -9,6 +9,7 @@ from pydantic import BaseModel, ConfigDict, Field, JsonValue, ValidationError
 
 from pergamon.alternatives import Alternative, alternative_name, requested_alternative
 from pergamon.errors import PergamonError, ProviderNotConfigured
+from pergamon.providers.portals import publishers
 from pergamon.registry import ProviderRegistry
 from pergamon.research import (
     Limit,
@@ -89,9 +90,46 @@ _IDENTIFIERS = (
 )
 
 
+_RECORD_LINKS = (
+    (r"pypi[.]org/project/([A-Za-z0-9][A-Za-z0-9._-]*)", "pypi", "packages.get", "project"),
+    (r"crates[.]io/crates/([A-Za-z0-9_-]+)", "crates", "crates.get", "crate"),
+    (r"www[.]npmjs[.]com/package/([a-z0-9][a-z0-9._-]*)", "npmjs", "packages.get", "package"),
+    (r"jobs[.]lever[.]co/([a-z0-9-]+)", "lever", "postings.list", "site"),
+    (r"jobs[.]ashbyhq[.]com/([A-Za-z0-9_-]+)", "ashby", "board.get", "board_name"),
+    (r"apply[.]workable[.]com/([a-z0-9-]+)", "workable", "jobs.list", "account"),
+    (
+        r"www[.]usaspending[.]gov/award/([A-Za-z0-9_-]+)",
+        "usaspending", "awards.get", "award_id",
+    ),
+)
+
+
+def _portal_record(task: str) -> RecordCall | None:
+    for pub in publishers():
+        if not pub.sample or not task.startswith(pub.base + "/"):
+            continue
+        if pub.platform == "socrata":
+            pattern = r"/resource/([a-z0-9]{4}-[a-z0-9]{4})[.]json"
+        elif pub.platform == "opendatasoft":
+            pattern = r"/(?:api/explore/v2[.]1/catalog/datasets/([a-zA-Z0-9_-]+)/records)"
+        else:
+            continue
+        if match := re.fullmatch(pattern, task[len(pub.base):]):
+            return RecordCall(
+                provider=pub.id, capability="records.query", options={"dataset_id": match[1]}
+            )
+    return None
+
+
 def _reference(task: str) -> list[RecordCall]:
     if doi := canonical_doi(task):
         return plan(ResearchRequest(topic="papers", query=doi)).calls
+    if task.startswith("https://"):
+        for pattern, provider, cap, field in _RECORD_LINKS:
+            if found := re.fullmatch(pattern + "/?", task.removeprefix("https://")):
+                return [RecordCall(provider=provider, capability=cap, options={field: found[1]})]
+        if record := _portal_record(task):
+            return [record]
     for regex, provider, cap, field in _IDENTIFIERS:
         if found := re.fullmatch(regex, task, re.I | re.ASCII):
             value = found[1].lower() if field == "ror_id" else found[1].upper()

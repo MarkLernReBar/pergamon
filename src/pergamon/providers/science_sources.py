@@ -358,7 +358,8 @@ class BiorxivAdapter(SourceAdapter):
             capabilities=(
                 CapabilityDescriptor(
                     id="preprints.list",
-                    summary="List bioRxiv or medRxiv preprints submitted in a date window.",
+                    summary="List biology (bioRxiv) or medical (medRxiv) preprints posted "
+                    "within a date window.",
                     input_model=BiorxivListOptions,
                 ),
             ),

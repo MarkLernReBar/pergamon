@@ -157,3 +157,17 @@ Experiments that missed a release check. Keep the original measurement when a la
 - **Context:** The [second panel](docs/benchmarks/0.4/field.json) and two reworded panels exercised questions with plural subjects and possessive author names.
 - **Failing check:** A geocoder received a painting description. Two book prompts stopped for clarification. Another queried an author with an extra possessive suffix.
 - **Next time, try:** Preserve plural list requests while recognizing a single requested ID. Keep apostrophes within surnames. The [four live follow-ups](docs/benchmarks/0.4/README.md#what-changed-after-the-last-full-runs) passed separately from the full runs.
+
+## [2026-12-13] Transfer to independently reworded questions
+
+The [0.5 evaluation](docs/benchmarks/0.5/README.md) kept the same subjects
+and reference facts. The first attempts on three new sets of wording returned
+76, 89 and 85 answers out of 100. The target is 90 on unfamiliar questions.
+The third set also missed five of 40 controls. Its first attempt included
+misread bank requests, place names and creator descriptions. Changes to those
+routes improved the replay to 97 answers and 39 controls, with no calls on
+controls. The replay still missed a bank, two transport cases and a control.
+
+Keep question mode opt-in. A further transfer test needs independently chosen
+subjects and verified record keys, with the first runs preserved even if a
+publisher is unavailable. A replay cannot settle this question.

@@ -35,6 +35,7 @@ class Source(BaseModel):
     name: str
     category: str
     website: str
+    discovery_hosts: tuple[str, ...] | None = None
     license: str | None
     credit: str | None
     setting: str | None
@@ -45,9 +46,9 @@ GROUPS = {
     "Business": "business-licenses brasilapi eu-vies finland-prh opencharities uk-findthatcharity finra-brokercheck cnac "
     "brreg-enhetsregisteret fr-recherche-entreprises gleif propublica-nonprofits "
     "ror sec openbrewerydb",
-    "Finance": "coinbase-exchange coingecko coinpaprika comtrade defillama eurostat kraken open-prices uk-land-registry "
+    "Finance": "edgar-snapshot coinbase-exchange coingecko coinpaprika comtrade defillama eurostat kraken open-prices uk-land-registry "
     "bls dbnomics cfpb-complaints fdic-banks us-bank-charters frankfurter treasury-fiscaldata worldbank",
-    "Government": "brazil-camara canada-openparliament eu-parliament ireland-oireachtas scotland-parliament uk-parliament cpsc nhtsa "
+    "Government": "epo-patents brazil-camara canada-openparliament eu-parliament ireland-oireachtas scotland-parliament uk-parliament cpsc nhtsa "
     "courtlistener federalregister openstates regulations usaspending "
     "contracts-finder ted worldbank-procurement",
     "Jobs": "employer-pages ashby bamboohr breezy greenhouse jobicy lever pinpoint remoteok smartrecruiters "
@@ -58,16 +59,16 @@ GROUPS = {
     "Science & health": "openbeautyfacts who-gho "
     "alphafold chembl clinicaltrials gbif inaturalist npi openfda "
     "openfoodfacts pubchem uniprot",
-    "Places & nature": "adsb-lol aviationweather citybikes mbta tfl swiss-transport "
+    "Places & nature": "odh-stays listed-homes adsb-lol aviationweather citybikes mbta tfl swiss-transport "
     "arcgis eonet nagerdate noaa-coops nps nws openmeteo opentopodata "
     "photon usgs usgs-water zippopotam",
-    "Culture": "chess deezer itunes jolpica-f1 mlb-stats musicbrainz nhl openliga radio-browser tvmaze "
+    "Culture": "sleeper steam-reviews chess deezer itunes jolpica-f1 mlb-stats musicbrainz nhl openliga radio-browser tvmaze "
     "artic clevelandart datamuse dictionaryapi gutendex internetarchive loc "
     "nasaimages openlibrary openverse pokeapi wikidata wikipedia",
-    "Technology": "openrouter disposable-domains "
+    "Technology": "version-docs openrouter disposable-domains "
     "cisa crates dockerhub endoflife firstepss github huggingface maven npmjs "
     "nuget osv packagist pypi rubygems stackexchange",
-    "Web & data": "gdelt lemmy lobsters mastodon public-news tranco wikimedia-pageviews "
+    "Web & data": "govuk-search bluesky gdelt lemmy lobsters mastodon public-news tranco wikimedia-pageviews "
     "ckan devto feeds hackernews launchlibrary oai socrata spaceflightnews "
     "wheretheiss wordpress",
 }
@@ -147,6 +148,7 @@ async def directory() -> list[Source]:
         groups = {name: group for group, names in GROUPS.items() for name in names.split()}
         groups.update({pub.id: "Web & data" for pub in publishers()})
         needs = {m.id: m.auth.env for m in load_manifests() if m.auth and m.auth.required}
+        needs["edgar-snapshot"] = "PERGAMON_FILINGS_DIR"
         needs["sec"] = "PERGAMON_CONTACT_EMAIL"
         options = examples()
         sources = []
@@ -177,6 +179,7 @@ async def directory() -> list[Source]:
                     credit=p.attribution,
                     setting=needs.get(p.id),
                     website=p.homepage,
+                    discovery_hosts=adapter.discovery_hosts or None,
                     operations=operations,
                 )
             )

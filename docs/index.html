@@ -6,12 +6,12 @@
     <title>Pergamon — Public data for AI agents</title>
     <meta
       name="description"
-      content="Ask a question, inspect the sources and refresh the results. Connect your agent to 1,435 providers with an open-source research workspace."
+      content="Ask a question, inspect the sources and refresh the results. Connect your agent to 1,444 providers with an open-source research workspace."
     />
     <meta property="og:title" content="Pergamon — Public data for AI agents" />
     <meta
       property="og:description"
-      content="Give your agent access to 1,435 public data providers through one open-source gateway. Browse tasks, try an example or connect via MCP."
+      content="Give your agent access to 1,444 public data providers through one open-source gateway. Browse tasks, try an example or connect via MCP."
     />
     <meta
       property="og:image"
@@ -22,8 +22,8 @@
     <meta name="theme-color" content="#0d2060" />
     <link rel="icon" href="assets/mark.svg" />
     <link rel="preload" as="font" href="assets/newsreader.woff2" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="assets/site.css?v=7ebcafb2df" />
-    <script src="assets/app.js?v=ee90bb2a5d" defer></script>
+    <link rel="stylesheet" href="assets/site.css?v=7bfa85208f" />
+    <script src="assets/app.js?v=ff2926ccb6" defer></script>
   </head>
   <body>
     <a class="skip" href="#tasks">Skip to tasks</a>
@@ -58,7 +58,7 @@
           <p class="overline"><span></span> Open source &nbsp; / &nbsp; Apache 2.0</p>
           <h1>Public data your<br />agent can cite<span>.</span></h1>
           <p class="intro">
-            Ask a question in plain English. Get a table with sources for each fact. Run it yourself with access to 1,435 public data providers.
+            Ask a question in plain English. Get a table with sources for each fact. Run it yourself with access to 1,444 public data providers.
           </p>
           <div class="actions">
             <a class="primary" href="#study">See an example <span aria-hidden="true">↓</span></a>
@@ -82,15 +82,60 @@
               type="search"
               id="find-task"
               aria-label="Search tasks and providers"
-              placeholder="Try filings, jobs or ZIP code"
+              placeholder="Try filings, jobs, ZIP code or a publisher link"
               disabled
             />
           </label>
         </div>
+        <div id="publisher" hidden>
+          <p class="label" id="publisher-note" role="status"></p>
+          <div id="publisher-sources" role="group" aria-label="Sources at this host" hidden></div>
+          <div class="line">
+            <h3 id="publisher-name"></h3>
+            <a id="publisher-site" rel="noreferrer">Source website ↗</a>
+          </div>
+          <p id="publisher-access"></p>
+          <label class="label" for="publisher-ops">Operation</label>
+          <select id="publisher-ops"></select>
+          <p id="publisher-summary"></p>
+          <dl id="publisher-fields"></dl>
+          <div class="terminal">
+            <div class="bar">
+              <div id="publisher-modes" role="group" aria-label="Request format">
+                <button type="button" aria-pressed="true">CLI</button>
+                <button type="button" aria-pressed="false">MCP</button>
+                <button type="button" aria-pressed="false">HTTP</button>
+              </div>
+              <button type="button" data-copy="publisher-sample" aria-live="polite">Copy</button>
+            </div>
+            <pre><code id="publisher-sample"></code></pre>
+          </div>
+          <p class="note" id="publisher-hint"></p>
+          <details open>
+            <summary>Source terms and attribution</summary>
+            <p id="publisher-terms"></p>
+          </details>
+          <div class="terminal">
+            <div class="bar">
+              <span>Connect over MCP · No clone</span>
+              <button type="button" data-copy="publisher-mcp" aria-live="polite">Copy</button>
+            </div>
+            <pre><code id="publisher-mcp">uvx --from git+https://github.com/MarkLernReBar/pergamon pergamon mcp --compact</code></pre>
+          </div>
+          <p class="note">
+            Needs <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a> and Git.
+            Add it to your MCP client, then pass the example to read_records. The call contacts
+            the publisher from your machine.
+          </p>
+          <a class="arrow" id="publisher-open" href="#sources">Open in source explorer →</a>
+        </div>
         <div id="topics" role="group" aria-label="Filter tasks by category"></div>
         <div id="cards"></div>
         <div id="task-empty" hidden>
-          <h3>No tasks found</h3>
+          <h3 id="task-empty-title">No tasks found</h3>
+          <p id="task-empty-note" hidden>
+            Only exact hosts of registered publishers are recognized. Search by topic or request the source below.
+          </p>
           <button type="button" id="clear-task">Clear search and filters</button>
         </div>
         <div class="line task-foot">
@@ -99,7 +144,8 @@
             <span id="range" role="status"></span>
             <button type="button" id="next" aria-label="Next tasks">→</button>
           </div>
-          <a class="arrow" href="#sources" data-all>Browse all 1,435 providers →</a>
+          <a class="arrow" href="coverage.html">Check coverage for 56 tasks →</a>
+          <a class="arrow" href="#sources" data-all>Browse all 1,444 providers →</a>
         </div>
         <div id="alternatives" hidden>
           <div class="alt-head">
@@ -118,7 +164,7 @@
           <a href="https://github.com/MarkLernReBar/pergamon/blob/main/docs/providers.md"
             >provider directory ↗</a
           >
-          for all 1,872 operations.
+          for all 1,900 operations.
         </p>
       </section>
       <section id="study" aria-labelledby="case-title">
@@ -201,7 +247,7 @@ uv run --frozen pergamon research papers 10.1038/nature12373 --provider crossref
       <section class="wrap" id="sources" aria-labelledby="heading">
         <div class="line">
           <h2 id="heading" tabindex="-1">Source explorer</h2>
-          <p id="tally" role="status">1,435 providers · 1,872 operations</p>
+          <p id="tally" role="status">1,444 providers · 1,900 operations</p>
         </div>
         <p id="scope" hidden>
           <a href="#tasks">← Back to tasks</a
@@ -271,7 +317,7 @@ uv run --frozen pergamon research papers 10.1038/nature12373 --provider crossref
           on GitHub.
         </p>
         <p class="note">
-          Browse 168 specialist providers and 1,267 open data catalogs. Directory searches stay in your browser.
+          Browse 177 specialist providers and 1,267 open data catalogs. Directory searches stay in your browser.
           Examples run on your machine and contact the selected publishers.
         </p>
       </section>

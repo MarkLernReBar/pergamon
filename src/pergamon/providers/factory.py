@@ -10,18 +10,26 @@ from pergamon.providers import (
     charters,
     civic_sources,
     commerce_sources,
+    creator_sources,
     culture_sources,
     earth_sources,
     entertainment_sources,
+    fantasy,
     finance_sources,
     hiring_sources,
     knowledge_sources,
     licenses_sources,
+    listed_homes,
     markets_sources,
     news_sources,
+    public_filings,
+    public_search_metrics,
+    registration_rights,
     science_sources,
     signals_sources,
+    stays,
     transit_sources,
+    version_docs,
 )
 from pergamon.providers.base import SourceAdapter
 from pergamon.providers.careers import CareerPages
@@ -104,6 +112,7 @@ def build_adapters(settings: Settings, http: HttpGateway) -> list[SourceAdapter]
         OpenMeteoAdapter(http),
         OpenTopoDataAdapter(http),
         PinpointAdapter(http),
+        public_filings.PublicFilingsAdapter(settings.filings_dir),
         PubChemAdapter(http),
         PubMedAdapter(http),
         SECAdapter(settings, http),
@@ -122,7 +131,16 @@ def build_adapters(settings: Settings, http: HttpGateway) -> list[SourceAdapter]
     adapters.extend(accounts_sources.build_adapters(http))
     adapters.extend(markets_sources.build_adapters(http))
     adapters.extend(commerce_sources.build_adapters(http))
-    adapters.extend(transit_sources.build_adapters(http))
+    adapters.extend(creator_sources.build_adapters(http))
+    adapters.extend(version_docs.build_adapters(http))
+    adapters.append(registration_rights.EpoPatentRegister(http))
+    adapters.extend(listed_homes.build_adapters(http))
+    adapters.extend(stays.build_adapters(http))
+    adapters.append(public_search_metrics.GovUkSearchAdapter(http))
+    adapters.extend(fantasy.build_adapters(http))
+    adapters.extend(
+        transit_sources.build_adapters(http, swiss_timeout=settings.timeout_for("swiss-transport"))
+    )
     adapters.extend(licenses_sources.build_adapters(http))
     adapters.extend(civic_sources.build_adapters(http))
     adapters.append(news_sources.PublicNewsAdapter(http))

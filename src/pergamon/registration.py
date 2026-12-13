@@ -21,6 +21,11 @@ _PREFIX = re.compile(
     r"^(?:(?:A|An|Find|Give|Check|For|Look|Show|The|Which|What|Is|Does|Brazilian|"
     r"Brazil|England|Wales|UK|CNPJ|CNAE|Please|Tell|Identify|Verify|How|I|for|the|of)\s+)+"
 )
+_JURISDICTION = re.compile(
+    r"\b(?:England\s+and\s+Wales|Northern\s+Ireland)\b(?!\s+(?!(?:Charity|Charities|Commission|"
+    r"Register)\b)[A-ZÀ-Ý])"
+)
+_PARTICIPLE = re.compile(r"[A-Z][a-z]{3,}(?:ed|ing)")
 _SUFFIX = re.compile(r"\s+(?:S\.?A\.?|LTDA\.?|Limitada)$", re.I)
 _CONTEXT = {
     "charity commission",
@@ -57,12 +62,24 @@ def _key(value: str) -> str:
     return "".join(re.findall(r"\w+", plain.casefold().removeprefix("the ")))
 
 
+def _opens_sentence(text: str, match: re.Match[str]) -> bool:
+    return match.start() == 0 or text[: match.start()].endswith(".|")
+
+
 def _subject(text: str, brazil: bool) -> str | None:
     names: list[str] = []
     text = re.sub(r"\.\s+(?=[A-Z][a-z])", ".|", text)
     text = re.sub(r"\b(?:UK|CNPJ|CNAE)\b", " ", text)
+    # The jurisdiction of a register is not a second name, but "England and Wales Cricket
+    # Board" is a name, so only drop it when a register word or lowercase text follows.
+    text = re.sub(r"^Looking at\s+", "", text, flags=re.I)
+    text = _JURISDICTION.sub(" ", text)
     for match in _SPAN.finditer(text):
         phrase = re.sub(r"['’]s$", "", match[0])
+        if _opens_sentence(text, match) and _PARTICIPLE.fullmatch(phrase):
+            # "Registered in England and Wales as a charity, the X ...": the capital is
+            # sentence case on a participle, not a second name.
+            continue
         if phrase.casefold() in _CONTEXT:
             continue
         name = _PREFIX.sub("", phrase).strip()

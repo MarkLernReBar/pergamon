@@ -362,3 +362,51 @@ def test_sec_document_urls_reject_missing_parts() -> None:
     assert filing_index_url("320193", "0000320193-26-000026") == (
         "https://www.sec.gov/Archives/edgar/data/320193/000032019326000026/"
     )
+
+
+@pytest.mark.parametrize("issuer", ["AAPL", "Apple Inc.", "CIK 320193"])
+async def test_ask_selects_latest_form_for_the_verified_issuer(settings, issuer):
+    requests: list[httpx.Request] = []
+    config = _configured(settings).model_copy(update={"enable_ask": True})
+    app = create_app(config, http_transport=_handler(requests), resolve_dns=False)
+    async with app.router.lifespan_context(app), httpx.AsyncClient(
+        transport=httpx.ASGITransport(app=app), base_url="http://testserver"
+    ) as client:
+        question = {"question": f"Find the latest 10-K for {issuer}"}
+        preview = await client.post("/v1/ask", json={**question, "preview": True})
+        assert preview.json()["coverage"]["possible_providers"] == ["sec"] and not requests
+        report = (await client.post("/v1/ask", json=question)).raise_for_status().json()
+        assert report["status"] == "complete", report["coverage"]
+        row, = report["rows"]
+        assert row["fields"]["url"]["value"] == PRIMARY_10K_2026
+        assert row["fields"]["form_type"]["value"] == "10-K"
+        if issuer.startswith("CIK"):
+            assert len(requests) == 1
+        else:
+            assert row["links"]["issuer"]["status"] == "match"
+            assert row["fields"]["issuer_cik"]["source"] != row["fields"]["url"]["source"]
+
+
+async def test_company_prefix_stays_a_candidate_without_a_filing(settings):
+    requests: list[httpx.Request] = []
+    config = _configured(settings).model_copy(update={"enable_ask": True})
+    app = create_app(config, http_transport=_handler(requests), resolve_dns=False)
+    async with app.router.lifespan_context(app), httpx.AsyncClient(
+        transport=httpx.ASGITransport(app=app), base_url="http://testserver"
+    ) as client:
+        result = await client.post("/v1/ask", json={"question": "Apple's latest 10-K"})
+        report = result.raise_for_status().json()
+        assert report["status"] == "partial"
+        assert report["rows"][0]["fields"]["title"]["confidence"] == "candidate"
+        assert len(requests) == 1
+
+
+def test_unspecified_annual_report_does_not_assume_a_us_10k():
+    from pergamon.intent import interpret
+
+    for question in ("Oxfam's latest annual report", "Find the latest annual report for Barclays"):
+        route = interpret(question)
+        assert route and route.clarify and not route.calls
+    for form in ("10-K", "20-F", "40-F"):
+        route = interpret(f"Find the latest {form} for CIK:320193")
+        assert route and route.calls[0].options["form"] == form

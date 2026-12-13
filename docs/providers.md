@@ -14,6 +14,7 @@ Generated from the live provider registry. Do not edit by hand.
 | **BambooHR job boards** (`bamboohr`) | `jobs.list`, `jobs.get` | Public job-board data; employer content terms apply — BambooHR / hiring employer |
 | **bioRxiv / medRxiv** (`biorxiv`) | `preprints.list` | Preprint metadata; bioRxiv/medRxiv content under the authors' chosen licenses — Cold Spring Harbor Laboratory bioRxiv / medRxiv preprint servers |
 | **U.S. Bureau of Labor Statistics** (`bls`) | `series.observations` | U.S. federal government public data, in the public domain; BLS asks for attribution of the Bureau of Labor Statistics as the source — U.S. Bureau of Labor Statistics |
+| **Bluesky public profiles** (`bluesky`) | `profiles.search`, `profiles.get` | Public profile data; Bluesky Terms of Service apply (https://bsky.social/about/support/tos) — Bluesky public AppView API (public.api.bsky.app) |
 | **BrasilAPI (Receita Federal CNPJ)** (`brasilapi`) | `companies.get` | Community aggregation of Receita Federal open data; BrasilAPI MIT — BrasilAPI / Receita Federal do Brasil |
 | **Câmara dos Deputados (Brazil)** (`brazil-camara`) | `deputies.search` | Open data terms of the Câmara dos Deputados (Dados Abertos) — Câmara dos Deputados (Brazil) |
 | **Breezy HR job boards** (`breezy`) | `jobs.list` | Public job-board data; employer content terms apply — Breezy HR / hiring employer |
@@ -37,7 +38,7 @@ Generated from the live provider registry. Do not edit by hand.
 | **CourtListener** (`courtlistener`) | `opinions.search` | CourtListener terms; court records are public — Free Law Project / CourtListener |
 | **CPSC Recalls** (`cpsc`) | `recalls.search` | U.S. Government work in the public domain — U.S. Consumer Product Safety Commission |
 | **crates.io** (`crates`) | `crates.search`, `crates.get` | crates.io terms; crate licenses vary — crates.io |
-| **Crossref** (`crossref`) | `works.search`, `works.get`, `journals.get` | CC0 metadata; individual content licenses vary — Crossref |
+| **Crossref** (`crossref`) | `works.search`, `works.get`, `journals.get`, `works.updates`, `works.references`, `journals.works` | CC0 metadata; individual content licenses vary — Crossref |
 | **DataCite** (`datacite`) | `dois.search`, `dois.get` | DataCite terms; DOI metadata is generally factual — DataCite |
 | **Datamuse** (`datamuse`) | `words.meanings`, `words.rhymes`, `words.suggestions` | Datamuse API terms — Datamuse |
 | **DBnomics** (`dbnomics`) | `observations.get` | DBnomics aggregate under ODbL. BLS source terms apply. — Bureau of Labor Statistics via DBnomics |
@@ -48,9 +49,11 @@ Generated from the live provider registry. Do not edit by hand.
 | **Disposable Email Domains** (`disposable-domains`) | `domains.check` | CC0 — Disposable Email Domains contributors |
 | **DOAJ** (`doaj`) | `articles.search`, `articles.get` | Article metadata CC0 1.0; DOAJ site content CC BY-SA 4.0 — Directory of Open Access Journals |
 | **Docker Hub** (`dockerhub`) | `repositories.search`, `tags.list` | Docker Hub terms; image licenses vary — Docker Hub |
+| **SEC EDGAR snapshot (independent)** (`edgar-snapshot`) | `issuers.search`, `filings.history`, `financials.concept` | U.S. Government public-domain data (SEC EDGAR bulk files) as re-hosted by syncster-data on Hugging Face; the dataset card declares license 'other' — Source: U.S. Securities and Exchange Commission (EDGAR bulk data), re-hosted unchanged except for conversion to Parquet by syncster-data/economic-data on Hugging Face. Not affiliated with or endorsed by the SEC or syncster-data. |
 | **Employer careers pages** (`employer-pages`) | `jobs.list`, `hiring.notice` | Employer website terms. Link to the original posting. — Employer careers page |
 | **endoflife.date** (`endoflife`) | `products.get` | endoflife.date data and API terms — endoflife.date |
 | **NASA EONET** (`eonet`) | `events.list`, `categories.list` | NASA Earth Observatory public data; NASA data are not copyrighted — NASA Earth Observatory Natural Event Tracker |
+| **EPO linked open data (EP patent publications)** (`epo-patents`) | `patents.get`, `patents.by_applicant` | CC BY 4.0, fair use policy. https://www.epo.org/en/searching-for-patents/data/linked-open-data — Contains data from the European Patent Office linked open EP data, licensed CC BY 4.0. Not an official EPO publication. |
 | **European Parliament (MEPs)** (`eu-parliament`) | `meps.search` | CC BY 4.0 — © European Union (European Parliament open data portal) |
 | **VIES VAT validation (European Commission)** (`eu-vies`) | `companies.vat_check` | European Commission public service information — European Commission (VIES) |
 | **Europe PMC** (`europepmc`) | `articles.search`, `articles.get` | Europe PMC terms; article licenses vary — Europe PMC / EMBL-EBI |
@@ -67,6 +70,7 @@ Generated from the live provider registry. Do not edit by hand.
 | **GDELT 2.0 Doc API** (`gdelt`) | `news.search`, `news.volume` | GDELT data provided for research use; GDELT Project terms apply — The GDELT Project |
 | **GitHub** (`github`) | `repos.get`, `users.get` | GitHub terms; repository licenses vary — GitHub |
 | **GLEIF Legal Entities** (`gleif`) | `lei-records.search`, `lei-records.get` | GLEIF terms; LEI data is public — Global Legal Entity Identifier Foundation |
+| **GOV.UK Search** (`govuk-search`) | `pages.rank` | Open Government Licence v3.0 (GOV.UK content; logos and crests are excluded) — Contains public sector information licensed under the Open Government Licence v3.0. GOV.UK, Government Digital Service. |
 | **Greenhouse job boards** (`greenhouse`) | `jobs.list`, `jobs.get` | Public job-board data; employer content terms apply — Greenhouse / hiring employer |
 | **Gutendex (Project Gutenberg)** (`gutendex`) | `books.search` | Project Gutenberg public-domain terms; verify per-book rights — Project Gutenberg / Gutendex |
 | **Hacker News** (`hackernews`) | `feed.list`, `items.get`, `users.get`, `search` | Public API access; content rights remain with authors — Hacker News / Y Combinator |
@@ -76,13 +80,14 @@ Generated from the live provider registry. Do not edit by hand.
 | **iNaturalist** (`inaturalist`) | `taxa.search`, `observations.search` | iNaturalist terms; observation and media licenses vary — iNaturalist |
 | **Internet Archive** (`internetarchive`) | `items.search`, `items.get` | Internet Archive item metadata; Internet Archive asserts no new rights, per-item licenses and access status vary — Internet Archive |
 | **Houses of the Oireachtas (Ireland)** (`ireland-oireachtas`) | `members.list`, `legislation.list`, `divisions.list` | CC BY 4.0 — Houses of the Oireachtas |
-| **iTunes Search** (`itunes`) | `media.search` | Apple iTunes Search API under Apple Media Services terms; content (c) Apple — Apple iTunes Search |
+| **iTunes Search** (`itunes`) | `media.search`, `apps.search`, `apps.get`, `podcasts.episodes` | Apple iTunes Search API under Apple Media Services terms; content (c) Apple — Apple iTunes Search |
 | **Jobicy remote jobs** (`jobicy`) | `jobs.search` | Jobicy API public feed; credit Jobicy with a direct link to the source — Jobicy |
 | **Jolpica F1 (Ergast)** (`jolpica-f1`) | `drivers.standings` | Ergast-compatible data as published by Jolpica; FIA timing data (c) Formula One — Jolpica F1 / ergast |
 | **Kraken** (`kraken`) | `crypto.ticker` | Kraken public market data under Kraken API terms — Kraken Exchange |
 | **Launch Library 2** (`launchlibrary`) | `launches.upcoming`, `events.upcoming` | The Space Devs API terms — The Space Devs |
 | **Lemmy (lemmy.world)** (`lemmy`) | `posts.search` | Community content per forum rules; Lemmy is AGPLv3 — lemmy.world public API |
 | **Lever job boards** (`lever`) | `postings.list`, `postings.get` | Public job-board data; employer content terms apply — Lever / hiring employer |
+| **Official public home listings** (`listed-homes`) | `reo.search`, `housing-lotteries.search` | HUD open data (no warranty; see HUD terms) and NYC Open Data Terms of Use. Check each before reuse. — U.S. Department of Housing and Urban Development; NYC Department of Housing Preservation and Development |
 | **Lobsters** (`lobsters`) | `stories.list` | Story content rights remain with authors; Lobsters site terms apply — Lobsters JSON feed |
 | **Library of Congress** (`loc`) | `items.search`, `items.get` | Library of Congress metadata; most loc.gov content is a U.S. Government work in the public domain, individual items may carry third-party rights — Library of Congress |
 | **Mastodon (mastodon.social)** (`mastodon`) | `trends.tags` | Content rights remain with authors; Mastodon public API terms apply — mastodon.social public API |
@@ -104,6 +109,7 @@ Generated from the live provider registry. Do not edit by hand.
 | **NuGet** (`nuget`) | `packages.search` | NuGet terms; package licenses vary — NuGet |
 | **National Weather Service** (`nws`) | `alerts.active` | U.S. Government public data; NWS terms apply — NOAA / National Weather Service |
 | **OAI-PMH repositories** (`oai`) | `repository.identify`, `records.list`, `records.get` | Repository and record-level licenses vary — OAI-PMH repository publisher |
+| **South Tyrol Open Data Hub Stays** (`odh-stays`) | `accommodations.search`, `accommodations.detail`, `operating_seasons.search` | Per record: CC0 for LTS South Tyrol records; discoverswiss records are CC BY or CC BY-SA — Open Data Hub South Tyrol (NOI Techpark), data from LTS and other tourism sources |
 | **Open Prices** (`open-prices`) | `prices.search` | ODbL (Open Prices / Open Food Facts) — Open Prices contributors |
 | **OpenAIRE Graph** (`openaire`) | `research.search` | CC BY 4.0 / NC (OpenAIRE Graph metadata) — OpenAIRE Graph |
 | **OpenAlex** (`openalex`) | `works.search`, `works.get` | CC0 1.0 metadata; linked full text keeps its own licence — OpenAlex (OurResearch) |
@@ -1408,11 +1414,13 @@ Generated from the live provider registry. Do not edit by hand.
 | **Research Organization Registry (ROR)** (`ror`) | `organizations.search`, `organizations.get` | CC0 1.0 — Research Organization Registry (ROR) |
 | **RubyGems** (`rubygems`) | `gems.search` | RubyGems terms; gem licenses vary — RubyGems |
 | **Scottish Parliament (MSPs)** (`scotland-parliament`) | `members.search` | Scottish Parliamentary Corporate Body open data terms — Scottish Parliament (data.parliament.scot open data) |
-| **SEC EDGAR** (`sec`) | `companies.get`, `filings.search` | U.S. Government public records; SEC fair-access terms apply — U.S. Securities and Exchange Commission |
+| **SEC EDGAR** (`sec`) | `companies.get`, `filings.search`, `companies.search`, `financials.concept`, `filings.history` | U.S. Government public records; SEC fair-access terms apply — U.S. Securities and Exchange Commission |
+| **Sleeper fantasy football** (`sleeper`) | `leagues.scoring_settings`, `leagues.weekly_matchups` | Sleeper API terms: free for non-commercial use; contact Sleeper to license commercial use — Sleeper (docs.sleeper.com); free for non-commercial use |
 | **SmartRecruiters** (`smartrecruiters`) | `postings.list`, `postings.get` | Public job-board data; employer content terms apply — SmartRecruiters / hiring employer |
 | **Socrata open-data portals** (`socrata`) | `records.query`, `datasets.search` | Dataset-specific licenses; Socrata API terms apply — Socrata portal publisher |
 | **Spaceflight News API** (`spaceflightnews`) | `articles.search`, `blogs.search` | Spaceflight News API terms; article rights remain with publishers — The Space Devs |
 | **Stack Exchange** (`stackexchange`) | `questions.search` | CC BY-SA; Stack Exchange API terms — Stack Exchange contributors |
+| **Steam public reviews** (`steam-reviews`) | `reviews.app` | Public Steam review data; Steam Web API Terms of Use apply (https://steamcommunity.com/dev/apiterms) — Valve Steam Web API (IUserReviewsService/GetAppReviews) |
 | **Swiss Transport OpenData** (`swiss-transport`) | `locations.search` | Swiss transport open data; free keyless API tier — transport.opendata.ch (Swiss Transport Data) |
 | **Tenders Electronic Daily (TED)** (`ted`) | `notices.search` | TED notice data reuse permitted with attribution (EU Decision 2011/833/EU) — Tenders Electronic Daily, Publications Office of the European Union |
 | **Transport for London** (`tfl`) | `lines.status`, `bikepoints.search` | Transport for London open data; free keyless access subject to TfL API terms — Transport for London |
@@ -1427,6 +1435,7 @@ Generated from the live provider registry. Do not edit by hand.
 | **USAspending** (`usaspending`) | `awards.search`, `awards.get` | U.S. Government public data; USAspending terms apply — USAspending.gov / U.S. Department of the Treasury |
 | **USGS Earthquake Catalog** (`usgs`) | `earthquakes.search` | U.S. Government public data; USGS terms apply — U.S. Geological Survey |
 | **USGS Water Data** (`usgs-water`) | `sites.nearby`, `readings.latest` | U.S. Government public domain data; USGS terms apply — U.S. Geological Survey |
+| **Version-specific official documentation** (`version-docs`) | `readthedocs.resolve`, `readthedocs.versions`, `python.resolve` | Documentation URLs and build metadata; each docs site keeps its own licence — Read the Docs; Python Software Foundation (docs.python.org) |
 | **Where the ISS at?** (`wheretheiss`) | `satellites.get`, `positions.list` | Where the ISS at? API terms — wheretheiss.at |
 | **WHO Global Health Observatory** (`who-gho`) | `indicators.list` | WHO data terms of use (aggregated public health statistics) — World Health Organization Global Health Observatory |
 | **Wikidata** (`wikidata`) | `entities.search`, `entities.get` | CC0 structured data — Wikidata contributors |

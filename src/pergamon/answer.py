@@ -22,6 +22,7 @@ from pergamon.intent import decide
 from pergamon.intents import (
     Route,
     entertainment,
+    filings,
     holdings,
     organizations,
     snapshots,
@@ -273,6 +274,8 @@ async def ask(service: Research, request: AskRequest, request_id: str) -> Report
     run = Run(service, request, report, request_id)
     if isinstance(route, WordQuery):
         rows = await language.collect(run, route)
+    elif isinstance(route, filings.LatestFiling):
+        rows = await filings.collect(run, route)
     elif isinstance(route, snapshots.MarketSnapshot):
         rows = await snapshots.collect(run, route)
     elif isinstance(route, CatalogRoute) and route.country:

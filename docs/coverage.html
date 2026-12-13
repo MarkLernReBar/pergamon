@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Task coverage · Pergamon</title>
+  <link rel="icon" href="assets/mark.svg" />
+  <link rel="stylesheet" href="assets/site.css" />
+  <link rel="stylesheet" href="assets/coverage.css" />
+  <script defer src="assets/coverage.js"></script>
+</head>
+<body>
+  <main class="scope wrap">
+    <div class="mast">
+      <a href="./"><img src="assets/mark.svg" alt="" width="32" height="32" />Pergamon</a>
+      <a href="./#tasks">Explore tasks →</a>
+    </div>
+    <p class="eyebrow">Field guide &nbsp; / &nbsp; 0.5</p>
+    <h1>What can I verify?</h1>
+    <p class="deck">Choose a task to see which public records can answer it. Open an operation for
+      its inputs, publisher terms and a request you can run locally.</p>
+    <details class="samples">
+      <summary>Publisher checks <span id="check-date"></span></summary>
+      <p>These measurements come from a single test run. Times include the gateway request.
+        <a href="https://github.com/MarkLernReBar/pergamon/actions/workflows/provider-checks.yml">View daily runs ↗</a>
+        · <a href="assets/checks.json">Download the sample</a></p>
+      <table>
+        <thead><tr><th>Operation</th><th>Records</th><th>Fresh</th><th>Cached</th></tr></thead>
+        <tbody id="checks"></tbody>
+      </table>
+    </details>
+    <div class="controls">
+      <label>Find a task or provider
+        <input id="filter" type="search" placeholder="Try hiring, SEC or DOI" />
+      </label>
+      <label>Coverage
+        <select id="scope">
+          <option value="">All tasks</option>
+          <option value="direct">Direct</option>
+          <option value="partial">Partial</option>
+          <option value="gap">Gap</option>
+          <option value="unrated">Unrated</option>
+        </select>
+      </label>
+    </div>
+    <p class="key"><b>Direct</b> covers a core lookup. <b>Partial</b> covers a narrower question or
+      requires another source. A <b>gap</b> has no suitable dedicated lookup.
+      <b>Unrated</b> means we haven't assessed the task. Coverage does not guarantee availability.</p>
+    <div class="mast results">
+      <output id="count" role="status">Loading coverage…</output>
+      <a href="https://github.com/MarkLernReBar/pergamon/tree/main/docs/benchmarks/0.5">Test results ↗</a>
+    </div>
+    <div id="results"></div>
+    <noscript>Read the <a href="assets/coverage.json">task directory</a> as JSON.</noscript>
+    <p class="key">Check from an agent with <code>pergamon coverage hiring</code> or
+      <code>pergamon://coverage</code> over MCP. <a href="assets/coverage.json">Get the JSON</a>.</p>
+  </main>
+</body>
+</html>

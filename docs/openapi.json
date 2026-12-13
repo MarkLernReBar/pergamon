@@ -3509,6 +3509,12 @@
             "title": "Calls",
             "type": "array"
           },
+          "first_available": {
+            "default": false,
+            "description": "Treat calls as alternatives. Stop after the first match.",
+            "title": "First Available",
+            "type": "boolean"
+          },
           "limit": {
             "default": 3,
             "description": "Maximum records per call",
@@ -3532,6 +3538,12 @@
       "ResearchRequest": {
         "additionalProperties": false,
         "properties": {
+          "first_available": {
+            "default": false,
+            "description": "Try indexes in order until one returns a matching record.",
+            "title": "First Available",
+            "type": "boolean"
+          },
           "fresh": {
             "default": false,
             "description": "Bypass cache reads and writes",
@@ -3999,6 +4011,46 @@
         "title": "Study",
         "type": "object"
       },
+      "TaskCoverage": {
+        "additionalProperties": false,
+        "properties": {
+          "fit": {
+            "enum": [
+              "direct",
+              "partial",
+              "gap",
+              "unrated"
+            ],
+            "title": "Fit",
+            "type": "string"
+          },
+          "operations": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Operations",
+            "type": "array"
+          },
+          "task": {
+            "minLength": 1,
+            "title": "Task",
+            "type": "string"
+          },
+          "verify": {
+            "minLength": 1,
+            "title": "Verify",
+            "type": "string"
+          }
+        },
+        "required": [
+          "task",
+          "fit",
+          "operations",
+          "verify"
+        ],
+        "title": "TaskCoverage",
+        "type": "object"
+      },
       "TaskPlan": {
         "properties": {
           "alternative": {
@@ -4228,7 +4280,7 @@
   "info": {
     "description": "The open-source data library you can run yourself.",
     "title": "Pergamon",
-    "version": "0.4.0"
+    "version": "0.5.0"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -4511,6 +4563,54 @@
           }
         },
         "summary": "Get Catalog Entry",
+        "tags": [
+          "catalog"
+        ]
+      }
+    },
+    "/v1/coverage": {
+      "get": {
+        "description": "Potential starting operations and evidence to verify. No publisher requests.",
+        "operationId": "coverage_v1_coverage_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "default": "",
+              "title": "Q",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/TaskCoverage"
+                  },
+                  "title": "Response Coverage V1 Coverage Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Coverage",
         "tags": [
           "catalog"
         ]

@@ -112,8 +112,8 @@
         ],
         "results": [
           "sec/filings.search",
-          "sec/companies.get",
-          "kraken/crypto.ticker"
+          "sec/financials.concept",
+          "edgar-snapshot/filings.history"
         ],
         "rank": 1,
         "correct": true
@@ -124,11 +124,11 @@
           "sec/companies.get"
         ],
         "results": [
+          "sec/companies.search",
           "sec/filings.search",
-          "sec/companies.get",
-          "kraken/crypto.ticker"
+          "sec/companies.get"
         ],
-        "rank": 2,
+        "rank": 3,
         "correct": true
       },
       {
@@ -151,8 +151,8 @@
         ],
         "results": [
           "business-licenses/businesses.search",
-          "eu-vies/companies.vat_check",
-          "brreg-enhetsregisteret/companies.search"
+          "brreg-enhetsregisteret/companies.search",
+          "brreg-enhetsregisteret/companies.get"
         ],
         "rank": 1,
         "correct": true
@@ -175,8 +175,7 @@
         ],
         "results": [
           "openbrewerydb/breweries.search",
-          "openbrewerydb/breweries.get",
-          "uk-land-registry/house_prices.search"
+          "openbrewerydb/breweries.get"
         ],
         "rank": 1,
         "correct": true
@@ -429,7 +428,7 @@
         "results": [
           "musicbrainz/artists.search",
           "deezer/tracks.search",
-          "itunes/media.search"
+          "itunes/apps.search"
         ],
         "rank": 1,
         "correct": true
@@ -454,7 +453,8 @@
         ],
         "results": [
           "itunes/media.search",
-          "openverse/audio.search"
+          "itunes/apps.search",
+          "itunes/podcasts.episodes"
         ],
         "rank": 1,
         "correct": true
@@ -527,7 +527,7 @@
         "results": [
           "internetarchive/items.search",
           "internetarchive/items.get",
-          "hal/publications.get"
+          "edgar-snapshot/issuers.search"
         ],
         "rank": 1,
         "correct": true
@@ -580,7 +580,7 @@
         "results": [
           "pokeapi/pokemon.get",
           "pokeapi/types.get",
-          "nhtsa/vehicles.decode_vin"
+          "odh-stays/accommodations.detail"
         ],
         "rank": 1,
         "correct": true
@@ -636,6 +636,7 @@
         ],
         "results": [
           "chess/players.get",
+          "bluesky/profiles.get",
           "orcid/people.get"
         ],
         "rank": 1,
@@ -751,7 +752,7 @@
         "results": [
           "bls/series.observations",
           "dbnomics/observations.get",
-          "eurostat/cost_of_living.index"
+          "worldbank/indicators.series"
         ],
         "rank": 1,
         "correct": true
@@ -788,7 +789,8 @@
           "treasury-fiscaldata/debt_to_penny.series"
         ],
         "results": [
-          "treasury-fiscaldata/debt_to_penny.series"
+          "treasury-fiscaldata/debt_to_penny.series",
+          "steam-reviews/reviews.app"
         ],
         "rank": 1,
         "correct": true
@@ -814,7 +816,7 @@
         "results": [
           "coingecko/crypto.price",
           "open-prices/prices.search",
-          "uk-land-registry/house_prices.search"
+          "openbeautyfacts/products.get"
         ],
         "rank": 1,
         "correct": true
@@ -850,7 +852,9 @@
           "uk-land-registry/house_prices.search"
         ],
         "results": [
-          "uk-land-registry/house_prices.search"
+          "uk-land-registry/house_prices.search",
+          "listed-homes/housing-lotteries.search",
+          "listed-homes/reo.search"
         ],
         "rank": 1,
         "correct": true
@@ -1073,11 +1077,11 @@
           "crossref/works.get"
         ],
         "results": [
-          "opencitations/citations.list",
           "crossref/journals.get",
-          "crossref/works.get"
+          "crossref/works.get",
+          "crossref/works.references"
         ],
-        "rank": 3,
+        "rank": 2,
         "correct": true
       },
       {
@@ -1087,8 +1091,8 @@
         ],
         "results": [
           "opencitations/citations.list",
-          "crossref/works.get",
-          "crossref/works.search"
+          "crossref/works.references",
+          "crossref/works.updates"
         ],
         "rank": 1,
         "correct": true
@@ -1100,7 +1104,8 @@
         ],
         "results": [
           "datacite/dois.get",
-          "datacite/dois.search"
+          "datacite/dois.search",
+          "crossref/works.references"
         ],
         "rank": 1,
         "correct": true
@@ -1122,7 +1127,9 @@
           "pypi/packages.get"
         ],
         "results": [
-          "pypi/packages.get"
+          "pypi/packages.get",
+          "version-docs/python.resolve",
+          "version-docs/readthedocs.resolve"
         ],
         "rank": 1,
         "correct": true
@@ -1220,7 +1227,7 @@
         "results": [
           "dockerhub/repositories.search",
           "dockerhub/tags.list",
-          "nasaimages/media.search"
+          "oai/repository.identify"
         ],
         "rank": 1,
         "correct": true
@@ -1245,7 +1252,7 @@
         ],
         "results": [
           "endoflife/products.get",
-          "pypi/packages.get"
+          "odh-stays/operating_seasons.search"
         ],
         "rank": 1,
         "correct": true
@@ -1307,6 +1314,7 @@
         ],
         "results": [
           "tranco/domains.ranks",
+          "govuk-search/pages.rank",
           "wikimedia-pageviews/articles.pageviews"
         ],
         "rank": 1,
@@ -1345,8 +1353,8 @@
         ],
         "results": [
           "usgs/earthquakes.search",
-          "usgs-water/readings.latest",
-          "usgs-water/sites.nearby"
+          "sleeper/leagues.weekly_matchups",
+          "usgs-water/readings.latest"
         ],
         "rank": 1,
         "correct": true
@@ -1569,9 +1577,7 @@
           "swiss-transport/locations.search"
         ],
         "results": [
-          "swiss-transport/locations.search",
-          "noaa-coops/stations.list",
-          "radio-browser/stations.search"
+          "swiss-transport/locations.search"
         ],
         "rank": 1,
         "correct": true
@@ -1620,8 +1626,7 @@
         ],
         "results": [
           "biorxiv/preprints.list",
-          "arxiv/papers.search",
-          "arxiv/papers.get"
+          "sleeper/leagues.weekly_matchups"
         ],
         "rank": 1,
         "correct": true
@@ -1693,7 +1698,9 @@
           "openreview/notes.search"
         ],
         "results": [
-          "openreview/notes.search"
+          "openreview/notes.search",
+          "steam-reviews/reviews.app",
+          "uk-parliament/members.search"
         ],
         "rank": 1,
         "correct": true
@@ -1707,7 +1714,7 @@
         "results": [
           "crossref/works.search",
           "openalex/works.search",
-          "crossref/works.get"
+          "crossref/journals.works"
         ],
         "rank": 1,
         "correct": true
@@ -2063,7 +2070,8 @@
         ],
         "results": [
           "sec/filings.search",
-          "sec/companies.get"
+          "sec/filings.history",
+          "sec/financials.concept"
         ],
         "rank": 1,
         "correct": true
@@ -2089,7 +2097,7 @@
         "results": [
           "fr-recherche-entreprises/companies.search",
           "fr-recherche-entreprises/companies.get",
-          "business-licenses/businesses.search"
+          "sec/filings.history"
         ],
         "rank": 1,
         "correct": true
@@ -2200,8 +2208,8 @@
         ],
         "results": [
           "crossref/works.search",
-          "crossref/works.get",
-          "crossref/journals.get"
+          "crossref/journals.works",
+          "crossref/works.references"
         ],
         "rank": 1,
         "correct": true
@@ -2213,6 +2221,8 @@
           "europepmc/articles.search"
         ],
         "results": [
+          "arxiv/papers.search",
+          "arxiv/papers.get",
           "plos/articles.search"
         ],
         "rank": null,
@@ -2616,7 +2626,8 @@
         ],
         "results": [
           "gdelt/news.search",
-          "gdelt/news.volume"
+          "gdelt/news.volume",
+          "spaceflightnews/articles.search"
         ],
         "rank": 1,
         "correct": true
@@ -2640,8 +2651,7 @@
         ],
         "results": [
           "openbrewerydb/breweries.search",
-          "openbrewerydb/breweries.get",
-          "uk-land-registry/house_prices.search"
+          "openbrewerydb/breweries.get"
         ],
         "rank": 1,
         "correct": true
@@ -2771,6 +2781,397 @@
         ],
         "results": [],
         "rank": null,
+        "correct": true
+      }
+    ]
+  },
+  "specialist": {
+    "supported": 30,
+    "top1": 26,
+    "top3": 30,
+    "unsupported": 0,
+    "abstained": 0,
+    "questions": [
+      {
+        "query": "Which federal agencies have awarded contracts to Lockheed Martin recently, and for how much?",
+        "expected": [
+          "usaspending/awards.search"
+        ],
+        "results": [
+          "usaspending/awards.search",
+          "usaspending/awards.get",
+          "federalregister/agencies.list"
+        ],
+        "rank": 1,
+        "correct": true
+      },
+      {
+        "query": "List the most recent annual reports Tesla has filed with the US securities regulator.",
+        "expected": [
+          "sec/filings.search"
+        ],
+        "results": [
+          "sec/filings.search",
+          "sec/filings.history",
+          "sec/financials.concept"
+        ],
+        "rank": 1,
+        "correct": true
+      },
+      {
+        "query": "What is the legal entity identifier registered for Siemens AG?",
+        "expected": [
+          "gleif/lei-records.search"
+        ],
+        "results": [
+          "gleif/lei-records.search",
+          "gleif/lei-records.get",
+          "opencharities/organizations.search"
+        ],
+        "rank": 1,
+        "correct": true
+      },
+      {
+        "query": "Which NIH-funded grants are studying CRISPR gene therapy for sickle cell disease?",
+        "expected": [
+          "nih-reporter/projects.search"
+        ],
+        "results": [
+          "nih-reporter/projects.search"
+        ],
+        "rank": 1,
+        "correct": true
+      },
+      {
+        "query": "Find newly published US federal rules and notices about commercial drone operations.",
+        "expected": [
+          "federalregister/documents.search",
+          "regulations/documents.search"
+        ],
+        "results": [
+          "employer-pages/hiring.notice",
+          "federalregister/agencies.list",
+          "federalregister/documents.search"
+        ],
+        "rank": 3,
+        "correct": true
+      },
+      {
+        "query": "Which EU-wide public tenders are looking for cybersecurity consulting services?",
+        "expected": [
+          "ted/notices.search"
+        ],
+        "results": [
+          "ted/notices.search"
+        ],
+        "rank": 1,
+        "correct": true
+      },
+      {
+        "query": "Are there UK government contract opportunities for road resurfacing and maintenance?",
+        "expected": [
+          "contracts-finder/notices.search"
+        ],
+        "results": [
+          "contracts-finder/notices.search",
+          "usaspending/awards.search",
+          "usaspending/awards.get"
+        ],
+        "rank": 1,
+        "correct": true
+      },
+      {
+        "query": "Which projects financed by the World Bank are currently inviting bids for rural water supply?",
+        "expected": [
+          "worldbank-procurement/notices.search"
+        ],
+        "results": [
+          "worldbank-procurement/notices.search",
+          "worldbank/countries.list",
+          "worldbank/indicators.list"
+        ],
+        "rank": 1,
+        "correct": true
+      },
+      {
+        "query": "Which FDIC-insured banks are headquartered in Montana?",
+        "expected": [
+          "fdic-banks/institutions.search"
+        ],
+        "results": [
+          "fdic-banks/institutions.search",
+          "fdic-banks/locations.search",
+          "fdic-banks/financials.get"
+        ],
+        "rank": 1,
+        "correct": true
+      },
+      {
+        "query": "Which companies drew the most consumer complaints about mortgages in Texas during 2024?",
+        "expected": [
+          "cfpb-complaints/complaints.aggregate"
+        ],
+        "results": [
+          "cfpb-complaints/complaints.aggregate",
+          "cfpb-complaints/complaints.search"
+        ],
+        "rank": 1,
+        "correct": true
+      },
+      {
+        "query": "What warnings does the official drug label for metformin carry?",
+        "expected": [
+          "openfda/drug.labels.search"
+        ],
+        "results": [
+          "openfda/drug.labels.search",
+          "openfda/recalls.search",
+          "wikidata/entities.search"
+        ],
+        "rank": 1,
+        "correct": true
+      },
+      {
+        "query": "Which clinical trials are recruiting patients for pancreatic cancer immunotherapy?",
+        "expected": [
+          "clinicaltrials/studies.search"
+        ],
+        "results": [
+          "clinicaltrials/studies.search",
+          "clinicaltrials/studies.get"
+        ],
+        "rank": 1,
+        "correct": true
+      },
+      {
+        "query": "Decode the vehicle identification number 1HGCM82633A004352: what make, model and engine is it?",
+        "expected": [
+          "nhtsa/vehicles.decode_vin"
+        ],
+        "results": [
+          "nhtsa/vehicles.decode_vin",
+          "nhtsa/recalls.by_vehicle"
+        ],
+        "rank": 1,
+        "correct": true
+      },
+      {
+        "query": "What revenue and assets did the American Red Cross report on its tax filings?",
+        "expected": [
+          "propublica-nonprofits/organizations.search"
+        ],
+        "results": [
+          "propublica-nonprofits/organizations.search",
+          "propublica-nonprofits/organizations.get",
+          "sec/financials.concept"
+        ],
+        "rank": 1,
+        "correct": true
+      },
+      {
+        "query": "Find the French business register entry for Dassault Systèmes.",
+        "expected": [
+          "fr-recherche-entreprises/companies.search"
+        ],
+        "results": [
+          "fr-recherche-entreprises/companies.search",
+          "fr-recherche-entreprises/companies.get",
+          "business-licenses/businesses.search"
+        ],
+        "rank": 1,
+        "correct": true
+      },
+      {
+        "query": "Which Norwegian registered companies have Equinor in their name?",
+        "expected": [
+          "brreg-enhetsregisteret/companies.search"
+        ],
+        "results": [
+          "brreg-enhetsregisteret/companies.search",
+          "brreg-enhetsregisteret/companies.get",
+          "finland-prh/companies.search"
+        ],
+        "rank": 1,
+        "correct": true
+      },
+      {
+        "query": "Which medical preprints were posted in the last week of September 2024?",
+        "expected": [
+          "biorxiv/preprints.list"
+        ],
+        "results": [
+          "biorxiv/preprints.list"
+        ],
+        "rank": 1,
+        "correct": true
+      },
+      {
+        "query": "Find peer-reviewed biomedical studies on GLP-1 drugs and kidney outcomes.",
+        "expected": [
+          "pubmed/articles.search",
+          "europepmc/articles.search"
+        ],
+        "results": [
+          "pubmed/articles.search",
+          "europepmc/articles.search",
+          "europepmc/articles.get"
+        ],
+        "rank": 1,
+        "correct": true
+      },
+      {
+        "query": "Find recent papers on quantum error correction codes posted before journal publication.",
+        "expected": [
+          "arxiv/papers.search"
+        ],
+        "results": [
+          "biorxiv/preprints.list",
+          "arxiv/papers.search",
+          "arxiv/papers.get"
+        ],
+        "rank": 2,
+        "correct": true
+      },
+      {
+        "query": "What are the latitude and longitude of the city of Ouagadougou?",
+        "expected": [
+          "photon/places.search",
+          "openmeteo/geocoding.search"
+        ],
+        "results": [
+          "photon/places.reverse",
+          "openmeteo/geocoding.search",
+          "photon/places.search"
+        ],
+        "rank": 2,
+        "correct": true
+      },
+      {
+        "query": "How high above sea level is the point at latitude 46.8523, longitude -121.7603?",
+        "expected": [
+          "opentopodata/elevation.get"
+        ],
+        "results": [
+          "opentopodata/elevation.get",
+          "adsb-lol/aircraft.nearby",
+          "photon/places.reverse"
+        ],
+        "rank": 1,
+        "correct": true
+      },
+      {
+        "query": "Which earthquakes of magnitude 6.5 or greater struck anywhere in the world during 2023?",
+        "expected": [
+          "usgs/earthquakes.search"
+        ],
+        "results": [
+          "usgs/earthquakes.search",
+          "usgs-water/readings.latest",
+          "usgs-water/sites.nearby"
+        ],
+        "rank": 1,
+        "correct": true
+      },
+      {
+        "query": "Which natural hazards such as wildfires or volcanic eruptions are currently active around the world?",
+        "expected": [
+          "eonet/events.list"
+        ],
+        "results": [
+          "eonet/categories.list",
+          "eonet/events.list"
+        ],
+        "rank": 2,
+        "correct": true
+      },
+      {
+        "query": "Find open remote jobs for Python developers.",
+        "expected": [
+          "remoteok/jobs.search",
+          "jobicy/jobs.search"
+        ],
+        "results": [
+          "remoteok/jobs.search",
+          "jobicy/jobs.search",
+          "employer-pages/jobs.list"
+        ],
+        "rank": 1,
+        "correct": true
+      },
+      {
+        "query": "What was the total US public debt outstanding on each day in January 2024?",
+        "expected": [
+          "treasury-fiscaldata/debt_to_penny.series"
+        ],
+        "results": [
+          "treasury-fiscaldata/debt_to_penny.series",
+          "treasury-fiscaldata/avg_interest_rates.series",
+          "treasury-fiscaldata/rates_of_exchange.series"
+        ],
+        "rank": 1,
+        "correct": true
+      },
+      {
+        "query": "How did Brazil's GDP growth rate change each year over the last two decades?",
+        "expected": [
+          "worldbank/indicators.series"
+        ],
+        "results": [
+          "worldbank/indicators.series"
+        ],
+        "rank": 1,
+        "correct": true
+      },
+      {
+        "query": "What was the daily euro to Japanese yen exchange rate throughout March 2024?",
+        "expected": [
+          "frankfurter/rates.range"
+        ],
+        "results": [
+          "frankfurter/rates.range",
+          "frankfurter/rates.latest",
+          "frankfurter/currencies.list"
+        ],
+        "rank": 1,
+        "correct": true
+      },
+      {
+        "query": "What prices were recorded for home sales at the postcode SW1A 2AA in England?",
+        "expected": [
+          "uk-land-registry/house_prices.search"
+        ],
+        "results": [
+          "uk-land-registry/house_prices.search",
+          "listed-homes/reo.search",
+          "listed-homes/housing-lotteries.search"
+        ],
+        "rank": 1,
+        "correct": true
+      },
+      {
+        "query": "How did consumer price inflation in Germany and France move month by month during 2023?",
+        "expected": [
+          "eurostat/cost_of_living.index"
+        ],
+        "results": [
+          "eurostat/cost_of_living.index",
+          "cfpb-complaints/complaints.aggregate",
+          "cfpb-complaints/complaints.search"
+        ],
+        "rank": 1,
+        "correct": true
+      },
+      {
+        "query": "What is the current water level reading at the Battery tide station in New York harbor?",
+        "expected": [
+          "noaa-coops/stations.list",
+          "noaa-coops/water_level.observations"
+        ],
+        "results": [
+          "noaa-coops/water_level.observations",
+          "noaa-coops/stations.list"
+        ],
+        "rank": 1,
         "correct": true
       }
     ]

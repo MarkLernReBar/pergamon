@@ -1,0 +1,352 @@
+[
+  {
+    "question": "Which federal agencies have awarded contracts to Lockheed Martin recently, and for how much?",
+    "expected": [
+      "usaspending:awards.search"
+    ],
+    "returned": [
+      "usaspending:awards.search",
+      "usaspending:awards.get",
+      "federalregister:agencies.list"
+    ],
+    "passed": true
+  },
+  {
+    "question": "List the most recent annual reports Tesla has filed with the US securities regulator.",
+    "expected": [
+      "sec:filings.search"
+    ],
+    "returned": [
+      "treasury-fiscaldata:avg_interest_rates.series",
+      "treasury-fiscaldata:rates_of_exchange.series",
+      "treasury-fiscaldata:debt_to_penny.series"
+    ],
+    "passed": false
+  },
+  {
+    "question": "What is the legal entity identifier registered for Siemens AG?",
+    "expected": [
+      "gleif:lei-records.search"
+    ],
+    "returned": [
+      "gleif:lei-records.search",
+      "gleif:lei-records.get",
+      "opencharities:organizations.search"
+    ],
+    "passed": true
+  },
+  {
+    "question": "Which NIH-funded grants are studying CRISPR gene therapy for sickle cell disease?",
+    "expected": [
+      "nih-reporter:projects.search"
+    ],
+    "returned": [
+      "nih-reporter:projects.search"
+    ],
+    "passed": true
+  },
+  {
+    "question": "Find newly published US federal rules and notices about commercial drone operations.",
+    "expected": [
+      "federalregister:documents.search",
+      "regulations:documents.search"
+    ],
+    "returned": [
+      "federalregister:agencies.list",
+      "federalregister:documents.search",
+      "federalregister:documents.get"
+    ],
+    "passed": true
+  },
+  {
+    "question": "Which EU-wide public tenders are looking for cybersecurity consulting services?",
+    "expected": [
+      "ted:notices.search"
+    ],
+    "returned": [
+      "ted:notices.search",
+      "eu-vies:companies.vat_check"
+    ],
+    "passed": true
+  },
+  {
+    "question": "Are there UK government contract opportunities for road resurfacing and maintenance?",
+    "expected": [
+      "contracts-finder:notices.search"
+    ],
+    "returned": [
+      "contracts-finder:notices.search",
+      "usaspending:awards.search",
+      "usaspending:awards.get"
+    ],
+    "passed": true
+  },
+  {
+    "question": "Which projects financed by the World Bank are currently inviting bids for rural water supply?",
+    "expected": [
+      "worldbank-procurement:notices.search"
+    ],
+    "returned": [
+      "worldbank-procurement:notices.search",
+      "worldbank:countries.list",
+      "worldbank:indicators.list"
+    ],
+    "passed": true
+  },
+  {
+    "question": "Which FDIC-insured banks are headquartered in Montana?",
+    "expected": [
+      "fdic-banks:institutions.search"
+    ],
+    "returned": [
+      "fdic-banks:institutions.search",
+      "fdic-banks:locations.search",
+      "fdic-banks:financials.get"
+    ],
+    "passed": true
+  },
+  {
+    "question": "Which companies drew the most consumer complaints about mortgages in Texas during 2024?",
+    "expected": [
+      "cfpb-complaints:complaints.aggregate"
+    ],
+    "returned": [
+      "cfpb-complaints:complaints.aggregate",
+      "cfpb-complaints:complaints.search"
+    ],
+    "passed": true
+  },
+  {
+    "question": "What warnings does the official drug label for metformin carry?",
+    "expected": [
+      "openfda:drug.labels.search"
+    ],
+    "returned": [
+      "openfda:drug.labels.search",
+      "openfda:recalls.search",
+      "wikidata:entities.search"
+    ],
+    "passed": true
+  },
+  {
+    "question": "Which clinical trials are recruiting patients for pancreatic cancer immunotherapy?",
+    "expected": [
+      "clinicaltrials:studies.search"
+    ],
+    "returned": [
+      "clinicaltrials:studies.search",
+      "clinicaltrials:studies.get"
+    ],
+    "passed": true
+  },
+  {
+    "question": "Decode the vehicle identification number 1HGCM82633A004352: what make, model and engine is it?",
+    "expected": [
+      "nhtsa:vehicles.decode_vin"
+    ],
+    "returned": [
+      "nhtsa:vehicles.decode_vin",
+      "nhtsa:recalls.by_vehicle"
+    ],
+    "passed": true
+  },
+  {
+    "question": "What revenue and assets did the American Red Cross report on its tax filings?",
+    "expected": [
+      "propublica-nonprofits:organizations.search"
+    ],
+    "returned": [
+      "propublica-nonprofits:organizations.search",
+      "propublica-nonprofits:organizations.get"
+    ],
+    "passed": true
+  },
+  {
+    "question": "Find the French business register entry for Dassault Syst\u00e8mes.",
+    "expected": [
+      "fr-recherche-entreprises:companies.search"
+    ],
+    "returned": [
+      "fr-recherche-entreprises:companies.search",
+      "fr-recherche-entreprises:companies.get",
+      "business-licenses:businesses.search"
+    ],
+    "passed": true
+  },
+  {
+    "question": "Which Norwegian registered companies have Equinor in their name?",
+    "expected": [
+      "brreg-enhetsregisteret:companies.search"
+    ],
+    "returned": [
+      "brreg-enhetsregisteret:companies.search",
+      "brreg-enhetsregisteret:companies.get",
+      "finland-prh:companies.search"
+    ],
+    "passed": true
+  },
+  {
+    "question": "Which medical preprints were posted in the last week of September 2024?",
+    "expected": [
+      "biorxiv:preprints.list"
+    ],
+    "returned": [
+      "biorxiv:preprints.list",
+      "clinicaltrials:studies.search",
+      "pubmed:articles.search"
+    ],
+    "passed": true
+  },
+  {
+    "question": "Find peer-reviewed biomedical studies on GLP-1 drugs and kidney outcomes.",
+    "expected": [
+      "pubmed:articles.search",
+      "europepmc:articles.search"
+    ],
+    "returned": [
+      "openreview:notes.search"
+    ],
+    "passed": false
+  },
+  {
+    "question": "Find recent papers on quantum error correction codes posted before journal publication.",
+    "expected": [
+      "arxiv:papers.search"
+    ],
+    "returned": [
+      "arxiv:papers.search",
+      "arxiv:papers.get",
+      "crossref:works.search"
+    ],
+    "passed": true
+  },
+  {
+    "question": "What are the latitude and longitude of the city of Ouagadougou?",
+    "expected": [
+      "photon:places.search",
+      "openmeteo:geocoding.search"
+    ],
+    "returned": [
+      "photon:places.reverse",
+      "openmeteo:geocoding.search",
+      "photon:places.search"
+    ],
+    "passed": true
+  },
+  {
+    "question": "How high above sea level is the point at latitude 46.8523, longitude -121.7603?",
+    "expected": [
+      "opentopodata:elevation.get"
+    ],
+    "returned": [
+      "opentopodata:elevation.get",
+      "adsb-lol:aircraft.nearby",
+      "photon:places.reverse"
+    ],
+    "passed": true
+  },
+  {
+    "question": "Which earthquakes of magnitude 6.5 or greater struck anywhere in the world during 2023?",
+    "expected": [
+      "usgs:earthquakes.search"
+    ],
+    "returned": [
+      "usgs:earthquakes.search",
+      "usgs-water:readings.latest",
+      "usgs-water:sites.nearby"
+    ],
+    "passed": true
+  },
+  {
+    "question": "Which natural hazards such as wildfires or volcanic eruptions are currently active around the world?",
+    "expected": [
+      "eonet:events.list"
+    ],
+    "returned": [
+      "eonet:categories.list",
+      "eonet:events.list"
+    ],
+    "passed": true
+  },
+  {
+    "question": "Find open remote jobs for Python developers.",
+    "expected": [
+      "remoteok:jobs.search",
+      "jobicy:jobs.search"
+    ],
+    "returned": [
+      "remoteok:jobs.search",
+      "jobicy:jobs.search",
+      "employer-pages:jobs.list"
+    ],
+    "passed": true
+  },
+  {
+    "question": "What was the total US public debt outstanding on each day in January 2024?",
+    "expected": [
+      "treasury-fiscaldata:debt_to_penny.series"
+    ],
+    "returned": [
+      "treasury-fiscaldata:debt_to_penny.series",
+      "treasury-fiscaldata:avg_interest_rates.series",
+      "treasury-fiscaldata:rates_of_exchange.series"
+    ],
+    "passed": true
+  },
+  {
+    "question": "How did Brazil's GDP growth rate change each year over the last two decades?",
+    "expected": [
+      "worldbank:indicators.series"
+    ],
+    "returned": [
+      "eurostat:cost_of_living.index"
+    ],
+    "passed": false
+  },
+  {
+    "question": "What was the daily euro to Japanese yen exchange rate throughout March 2024?",
+    "expected": [
+      "frankfurter:rates.range"
+    ],
+    "returned": [
+      "frankfurter:rates.range",
+      "frankfurter:rates.latest",
+      "frankfurter:currencies.list"
+    ],
+    "passed": true
+  },
+  {
+    "question": "What prices were recorded for home sales at the postcode SW1A 2AA in England?",
+    "expected": [
+      "uk-land-registry:house_prices.search"
+    ],
+    "returned": [
+      "uk-land-registry:house_prices.search"
+    ],
+    "passed": true
+  },
+  {
+    "question": "How did consumer price inflation in Germany and France move month by month during 2023?",
+    "expected": [
+      "eurostat:cost_of_living.index"
+    ],
+    "returned": [
+      "eurostat:cost_of_living.index",
+      "cfpb-complaints:complaints.aggregate",
+      "cfpb-complaints:complaints.search"
+    ],
+    "passed": true
+  },
+  {
+    "question": "What is the current water level reading at the Battery tide station in New York harbor?",
+    "expected": [
+      "noaa-coops:stations.list",
+      "noaa-coops:water_level.observations"
+    ],
+    "returned": [
+      "noaa-coops:water_level.observations",
+      "noaa-coops:stations.list"
+    ],
+    "passed": true
+  }
+]

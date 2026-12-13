@@ -501,6 +501,15 @@ _GENERIC = {
     "lake",
     "river",
     "port",
+    # A pronoun refers back to a place named elsewhere; it is never the name searched.
+    "it",
+    "its",
+    "they",
+    "them",
+    "this",
+    "that",
+    "there",
+    "here",
 }
 # Administrative areas a question can ask about for a named place.
 _ADMIN = (
@@ -705,6 +714,8 @@ def _finish(value: str) -> tuple[str, str | None, bool] | None:
             value = f"{value}, {_country_name(names[0])}"
     if not value or len(value) > 200 or re.fullmatch(r"[\d\s.,+\-°nsew]+", value.casefold()):
         return None
+    if re.match(r"(?i)^(?:it|they)\s+(?:registered|based|located|recorded)\b", value):
+        return None
     if value.casefold() in _GENERIC or (_PLACE_SKIP.search(value) and not _POI.search(value)):
         return None
     low = value.casefold()
@@ -887,6 +898,33 @@ def _subject_after_aux(clause: str) -> str | None:
     return phrase if _name_like(phrase) else None
 
 
+# A statement can open with the place it is about and carry no locating cue: "Barcelona
+# has a public bike-share system", "Montreal's bike-share: which network is it".
+_OPENING_TAIL = re.compile(
+    r"(?i)^(?:['’]s)?(?:\s+(?:stations?|stops?|bike[\s-]*share|bike[\s-]*sharing))?"
+    r"\s*(?:[:,;]|$|\s+" + _PREDICATE + r"\b)"
+)
+
+
+def _opening_name(clause: str, edge: str) -> str | None:
+    """The name a clause opens with when a punctuation mark or predicate follows it.
+
+    A capitalised first word is only a name when the clause goes on to say something
+    about it; an imperative or a question word followed by a domain noun is not.
+    """
+    phrase = leading_phrase(clause)
+    if phrase is None:
+        return None
+    rest = clause.strip()[len(phrase) :]
+    if phrase.endswith(("'s", "’s")):
+        rest = phrase[-2:] + rest
+        phrase = phrase[:-2]
+    if not _OPENING_TAIL.match(rest) or not _name_like(phrase):
+        return None
+    name = _trim(phrase, edge)
+    return name or None
+
+
 def _subject(text: str, edge: str) -> str | None:
     """The place or station named after the last locating cue in a question clause.
 
@@ -904,6 +942,8 @@ def _subject(text: str, edge: str) -> str | None:
         after = _subject_after_aux(clause)
         if after:
             value = _trim(after, edge)
+    if not value:
+        value = _opening_name(clause, edge) or ""
     value = re.sub(r"(?i)['’]s$", "", value).strip(" ,;:-")
     if _cluttered(value):
         head = _after_predicate(value)
@@ -1014,8 +1054,54 @@ def _record_object(part: str) -> str | None:
     return _normalize_place(phrase)
 
 
+_ITSELF = re.compile(r"(?i)\bthe\s+([a-z][a-z-]+)\s+(?:itself|proper)\b")
+_CAPITAL_RUN = re.compile(
+    r"[A-Z][\w'’.-]*(?:\s+(?:of|the|de|del|di|da|van|von|der|la|le|el|al|and|&)?"
+    r"\s*[A-Z0-9][\w'’.-]*)*"
+)
+_DESCRIBED_NAME = re.compile(
+    r"^(?:The|An?)\s+(?:[a-z][\w'’-]*\s+){1,4}"
+    r"([A-Z][\w'’.-]*(?:\s+[A-Z][\w'’.-]*){0,3})\s+" + _PREDICATE + r"\b"
+)
+
+
+def _place_noun(word: str) -> bool:
+    """Whether a type word names a kind of place ("island", "city", "waterfall")."""
+    return bool(
+        _POI.search(word)
+        or re.fullmatch(
+            r"(?i)(?:city|town|village|municipality|region|country|state|province|county|"
+            r"waterfall|falls|valley|peninsula|volcano|glacier|desert|canyon|forest)",
+            word,
+        )
+    )
+
+
+def _identified_place(question: str) -> str | None:
+    """A place the question points back to as "the island itself", named earlier.
+
+    The type word picks the capitalised phrase that carries it ("Mackinac Island"),
+    so a capitalised first word of another clause is not taken for the place.
+    """
+    for noun in (found[1].casefold() for found in _ITSELF.finditer(question)):
+        for run in _CAPITAL_RUN.finditer(question):
+            words = run.group(0).split()
+            if len(words) > 1 and noun in (word.casefold() for word in words):
+                return _normalize_place(run.group(0))
+    return None
+
+
+def _described_name(part: str) -> str | None:
+    """The name inside a statement's subject: "The two-tiered waterfall Gullfoss is ..."."""
+    match = _DESCRIBED_NAME.match(part.strip())
+    return _normalize_place(match.group(1)) if match else None
+
+
 def _asked_place(question: str) -> str | None:
     """The place a long question names, whether in its request clause or its framing."""
+    identified = _identified_place(question)
+    if identified:
+        return identified
     parts = clauses(_norm(question))
     for part in parts:
         if not _ASK_START.match(part):
@@ -1028,6 +1114,7 @@ def _asked_place(question: str) -> str | None:
             continue
         for candidate in (
             leading_phrase(part),
+            _described_name(part),
             focus_phrase(part, _STATEMENT_CUE, proper=True),
         ):
             value = _normalize_place(candidate) if candidate else None
@@ -1740,7 +1827,7 @@ _MODEL_STOP = frozenset(
     will shall may might must about at by for from in into of off on onto over to
     under up via with without i we you he she it they me us them
     please tell show list give find return check provide need want looking
-    recall recalls recalled subject subjected safety vehicle vehicles car cars
+    recall recalls recalled get got subject subjected safety vehicle vehicles car cars
     truck trucks suv suvs auto automobile pickup pickups model year years
     """.split()
 )
@@ -1834,6 +1921,30 @@ def _concern(question: str, avoid: set[str]) -> tuple[str, ...]:
     return tuple(terms[:6])
 
 
+# The vehicle's own maker is ruled out as the filer ("rather than Ford", "and not by Ford",
+# "other than Ford") or implied out by naming a supplier as the filer.
+_FILER_NEGATION = (
+    r"(?:rather\s+than|instead\s+of|other\s+than|apart\s+from|aside\s+from|except(?:\s+for)?|"
+    r"excluding|besides|not\s+(?:(?:filed|issued|made|reported|submitted|initiated)\s+)?"
+    r"(?:by|from))"
+)
+_SUPPLIER_FILER = re.compile(
+    r"(?i)\b(?:filed|issued|made|reported|submitted|initiated|recalled)\s+by\s+(?:an?\s+|the\s+)?"
+    r"(?:(?:parts?|component|equipment|tire|tyre|brake|airbag|seat)\s+)?"
+    r"(?:suppliers?|vendors?|sub-?contractors?|third[\s-]party)\b"
+)
+
+
+def _excluded_filer(question: str, spelled: str, make: str) -> tuple[str, ...]:
+    """The make a recall question rules out as its filer, or nothing."""
+    if re.search(
+        r"(?i)\b" + _FILER_NEGATION + r"\s+(?:[a-z]+\s+){0,3}" + re.escape(spelled) + r"\b",
+        question,
+    ):
+        return (fold(make),)
+    return (fold(make),) if _SUPPLIER_FILER.search(question) else ()
+
+
 def _recalls(question: str) -> Route | None:
     if not _RECALL.search(question):
         return None
@@ -1884,14 +1995,10 @@ def _recalls(question: str) -> Route | None:
     fetch = min(max(20, limit or 0), 100)
     avoid = {make.casefold(), *(part.casefold() for part in model.split()), *(map(str, years))}
     demand = _concern(question, avoid)
-    exclude: tuple[str, ...] = ()
-    if make_match and re.search(
-        r"(?i)\b(?:rather\s+than|instead\s+of)\s+(?:[a-z]+\s+){0,3}"
-        + re.escape(make_match.group(0))
-        + r"\b",
-        question,
-    ):
-        exclude = (fold(make),)
+    exclude = _excluded_filer(question, make_match.group(0), make) if make_match else ()
+    if exclude:
+        # The filer is judged after reading, so the whole record set has to be read.
+        fetch = 100
     return _selected(
         Route(
             calls=[
@@ -2020,6 +2127,12 @@ def _rail(question: str) -> Route | None:
         return None
     if _RADIUS.search(question):
         return Route(unsupported="radius-constrained rail station search is not available.")
+    subject_clause = re.split(
+        r"(?i)\s+and\s+(?:the\s+)?(?:latitude|longitude|coordinates?)\b"
+        r"(?:\s+recorded)?\s+(?:for|of)\s+it\b|\s*\(not\s+",
+        question,
+        maxsplit=1,
+    )[0]
     possessive = re.search(
         r"(?i)\b(?:code|identifier|number|id)\s+does\s+([^,?]+?)\s+"
         r"(?:have|carry|use)\b", question
@@ -2027,10 +2140,10 @@ def _rail(question: str) -> Route | None:
     query = (
         _trim(_named_as(possessive[1]) or possessive[1], _RAIL_EDGE)
         if possessive
-        else _subject(question, _RAIL_EDGE)
+        else _subject(subject_clause, _RAIL_EDGE)
     )
     if not query or re.fullmatch(
-        r"(?i)(?:me|here|my\s+(?:location|area)|switzerland|swiss)", query
+        r"(?i)(?:me|here|it|them|my\s+(?:location|area)|switzerland|swiss)", query
     ):
         return Route(
             clarify="Which city or station? Rail station records cover Switzerland.",
@@ -2185,6 +2298,25 @@ def _water_sites(question: str) -> Route | None:
     )
 
 
+def _states_settlement(question: str, target: str) -> bool:
+    """Whether the question itself says the target is a city, town or village.
+
+    "the city of Kanazawa", "Kanazawa is a Japanese city" and "Kanazawa, a city in
+    Japan" all say so; a settlement is then matched through its translated name.
+    """
+    name = re.escape(target)
+    kind = r"(?:city|town|village|municipality)"
+    return bool(
+        re.search(
+            rf"^{name}:.*\b(?:of|for) the {kind}\b|"
+            rf"\b{kind}\s+of\s+{name}\b|"
+            rf"\b{name}\s*(?:,|\s+(?:is|was))\s+(?:an?|the)\s+(?:[\w'’-]+\s+){{0,3}}{kind}\b",
+            question,
+            re.I,
+        )
+    )
+
+
 def _place(question: str) -> Route | None:
     if re.search(r"(?i)\b(?:artifact|maven|dependency|package) coordinates?\b", question):
         return None
@@ -2201,6 +2333,13 @@ def _place(question: str) -> Route | None:
             if parsed is not None:
                 break
     if parsed is None and (coordinates or _MAP_CUE.search(question) or _POSTAL.search(question)):
+        pointed = _ITSELF.search(question)
+        if pointed and _place_noun(pointed[1]) and _identified_place(question) is None:
+            # "The island itself" points back to a name that was never stated.
+            return Route(
+                clarify=f"Which {pointed[1].lower()} do you mean?",
+                scope="Place lookup needs the named place",
+            )
         phrase = _asked_place(question)
         if phrase:
             parsed = _finish(phrase)
@@ -2212,6 +2351,8 @@ def _place(question: str) -> Route | None:
             )
         return None
     query, subject, unique = parsed
+    # "The island itself" asks about one place, whatever type word its name carries.
+    unique = unique or bool(_ITSELF.search(question) and subject)
     if _PLACE_SKIP.search(query):
         return None
     name = _canonical(query)
@@ -2252,11 +2393,7 @@ def _place(question: str) -> Route | None:
         unique=unique,
         limit=_limit(question),
         target=target,
-        settlement=bool(
-            re.search(
-                rf"\b(?:city|town|village|municipality) of\s+{re.escape(target)}\b", question, re.I
-            )
-        ),
+        settlement=_states_settlement(question, target),
         region=region,
         region_codes=region_codes,
         fields=_PLACE_FIELDS,

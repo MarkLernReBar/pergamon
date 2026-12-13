@@ -17,6 +17,7 @@ from pergamon.brief import brief
 from pergamon.cache import build_cache
 from pergamon.config import Settings
 from pergamon.contracts import ErrorDetail, ExecuteRequest
+from pergamon.coverage import task_coverage
 from pergamon.errors import PergamonError
 from pergamon.exports import (
     ExportError,
@@ -62,6 +63,8 @@ def _parser() -> argparse.ArgumentParser:
     serve.add_argument("--host", default="127.0.0.1")
     serve.add_argument("--port", type=int, default=8000)
 
+    coverage = subparsers.add_parser("coverage", help="Check which parts of a task are covered")
+    coverage.add_argument("query", nargs="?", default="", help="Task, fit or provider keywords")
     guides = subparsers.add_parser("skills", help="List offline skills or read one by name")
     guides.add_argument("name", nargs="?", help="Full skill name, e.g. pergamon-company")
     providers = subparsers.add_parser("providers", help="List registered providers")
@@ -143,6 +146,10 @@ def _parser() -> argparse.ArgumentParser:
     records.add_argument("--record", help="Select one exact record ID for detail or related")
     records.add_argument("--match-title", help="Match a title substring on the current source page")
     for command in (research, records):
+        command.add_argument(
+            "--first-available", action="store_true",
+            help="Try alternatives in order until a source returns matching records",
+        )
         command.add_argument("--limit", type=int, default=3, help="Records per source")
         command.add_argument("--preview", action="store_true", help="Validate without network")
 
@@ -313,6 +320,7 @@ async def _call(args: argparse.Namespace) -> int:
                         query=args.query,
                         limit=args.limit,
                         providers=args.providers,
+                        first_available=args.first_available,
                         preview=args.preview,
                         fresh=args.fresh,
                     ),
@@ -352,6 +360,8 @@ async def _call(args: argparse.Namespace) -> int:
                     payload["limit"] = args.limit
                 if args.preview:
                     payload["preview"] = True
+                if args.first_available:
+                    payload["first_available"] = True
                 request = RecordsRequest.model_validate(payload)
                 if getattr(args, "match_title", None):
                     request.calls = [
@@ -385,6 +395,10 @@ async def _call(args: argparse.Namespace) -> int:
 
 def main(argv: Sequence[str] | None = None) -> int:
     args = _parser().parse_args(argv)
+    if args.command == "coverage":
+        rows = task_coverage(args.query)
+        print(json.dumps([row.model_dump(mode="json") for row in rows], indent=2))
+        return 0 if rows else 1
     if args.command == "skills":
         if not args.name:
             for skill in list_skills():

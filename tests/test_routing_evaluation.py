@@ -16,7 +16,7 @@ from evaluate_routing import evaluate  # noqa: E402
 def test_published_routing_results_match_registry(settings):
     scores = json.loads((ROOT / "docs/routing-evaluation.json").read_text())
     with TestClient(create_app(settings)) as client:
-        for name in ("field", "blind"):
+        for name in ("field", "blind", "specialist"):
             actual = evaluate(client, ROOT / "scripts" / f"discovery_{name}.json")
             assert [r.model_dump() for r in actual] == scores[name]["questions"]
             supported = [r for r in actual if r.expected != ["none"]]

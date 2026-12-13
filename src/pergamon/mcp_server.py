@@ -25,6 +25,7 @@ from pergamon.contracts import (
     ErrorDetail,
     ExecuteRequest,
 )
+from pergamon.coverage import task_coverage
 from pergamon.errors import PergamonError
 from pergamon.exports import next_recipe
 from pergamon.gateway import Gateway
@@ -93,6 +94,11 @@ def build_mcp_server(
     def skill(name: str) -> str:
         """Read one task guide without making upstream requests."""
         return get_skill(name).instructions
+
+    @server.resource("pergamon://coverage", mime_type="application/json")
+    def coverage() -> str:
+        """Check task fit and limits locally before selecting providers."""
+        return json.dumps([row.model_dump(mode="json") for row in task_coverage()])
 
     @server.resource("pergamon://topics", mime_type="application/json")
     def topics() -> str:
@@ -172,7 +178,7 @@ def build_mcp_server(
     @server.tool(
         name="search_capabilities",
         annotations=local,
-        description="Search executable capabilities across all providers.",
+        description="Find tools by task, publisher domain or URL. Returns local input schemas.",
     )
     async def search_capabilities(query: str = "", limit: int = 3) -> list[JsonValue]:
         return [
@@ -350,7 +356,8 @@ def build_mcp_server(
             "One question across multiple sources. Pass a subject, company name or keywords as "
             "query. See pergamon://topics for source groups. Jobs takes one tag. "
             "limit is per source. preview lists exact "
-            "calls locally. providers restricts sources. Returns compact cited records."
+            "calls locally. providers restricts sources. first_available tries sources in order "
+            "and stops at the first nonempty match. Omit it for corroboration."
         ),
     )
     async def research(
@@ -360,6 +367,7 @@ def build_mcp_server(
         providers: list[str] | None = None,
         preview: bool = False,
         fresh: bool = False,
+        first_available: bool = False,
     ) -> dict[str, JsonValue]:
         try:
             result = await service.search(
@@ -368,6 +376,7 @@ def build_mcp_server(
                     query=query,
                     limit=limit,
                     providers=providers,
+                    first_available=first_available,
                     preview=preview,
                     fresh=fresh,
                 ),
@@ -386,15 +395,20 @@ def build_mcp_server(
             "Read up to 20 independent calls in compact form with evidence. Use "
             "plan for calls, or pass returned detail, related, next_calls or retry_calls "
             "in calls. Honor error.retry_after_seconds before retrying. "
-            "match_title filters one page before limit. preview validates locally."
+            "match_title filters one page before limit. preview validates locally. "
+            "Use first_available only for alternatives. It stops on the first nonempty result."
         ),
     )
     async def read_records(
-        calls: list[RecordCall], limit: Limit = 3, preview: bool = False
+        calls: list[RecordCall], limit: Limit = 3, preview: bool = False,
+        first_available: bool = False,
     ) -> dict[str, JsonValue]:
         try:
             result = await service.read(
-                RecordsRequest(calls=calls, limit=limit, preview=preview), str(uuid.uuid4())
+                RecordsRequest(
+                    calls=calls, limit=limit, preview=preview, first_available=first_available
+                ),
+                str(uuid.uuid4()),
             )
             return result.model_dump(mode="json", exclude_none=True)
         except ValidationError as exc:

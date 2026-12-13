@@ -7,7 +7,7 @@
 
 **Pergamon turns public records into cited answers and refreshable tables.** Ask in plain English, inspect the sources before a run, then follow any field back to the record that supplied it. Self-hosted, open source and usable without a model key.
 
-**[See a real investigation ↗](https://marklernrebar.github.io/pergamon/#study)** &nbsp; · &nbsp; [Try it locally](#get-your-first-record) &nbsp; · &nbsp; [Browse by task](https://marklernrebar.github.io/pergamon/#tasks) &nbsp; · &nbsp; [All 1,435 providers](https://marklernrebar.github.io/pergamon/#sources) &nbsp; · &nbsp; [Connect an agent](#connect-an-agent) &nbsp; · &nbsp; [17 skills](docs/skills.md) &nbsp; · &nbsp; [Evidence](docs/benchmarks/0.4/README.md)
+**[See a real investigation ↗](https://marklernrebar.github.io/pergamon/#study)** &nbsp; · &nbsp; [Try it locally](#get-your-first-record) &nbsp; · &nbsp; [Browse by task](https://marklernrebar.github.io/pergamon/#tasks) &nbsp; · &nbsp; [All 1,444 providers](https://marklernrebar.github.io/pergamon/#sources) &nbsp; · &nbsp; [Connect an agent](#connect-an-agent) &nbsp; · &nbsp; [17 skills](docs/skills.md) &nbsp; · &nbsp; [Evidence](docs/benchmarks/0.5/README.md)
 
 ## Get your first record
 
@@ -43,6 +43,26 @@ The first call plans offline. The second resolves the ZIP code, passes the coord
 | **8 roles at 3 employers** | The job listings were undated. A fourth employer posted a separate hiring notice. For the other 46, hiring remained unknown. |
 
 The result is **partial**. [Run the investigation, export the same evidence as CSV and check what changed](docs/questions.md#repeat-the-chicago-investigation). Follow the [field-level checks](docs/benchmarks/0.4/README.md) to see how the records were reconciled.
+
+## Find the right public record
+
+Start with a task, a publisher or a record link. These three commands work offline.
+
+```sh
+uv run --frozen pergamon coverage hiring
+uv run --frozen pergamon search data.cityofnewyork.us
+uv run --frozen pergamon plan https://pypi.org/project/httpx/
+```
+
+For hiring, a known employer board can show openings. It cannot confirm a hire. The [task directory](docs/assets/coverage.json) lists the starting operations and what to verify across 56 tasks. In MCP, read `pergamon://coverage`.
+
+To fetch the package and its source citation, pass the plan to the gateway.
+
+```sh
+uv run --frozen pergamon plan https://pypi.org/project/httpx/ | uv run --frozen pergamon records -
+```
+
+[Follow a filing, check a correction, or list podcast episodes](docs/agent-workflows.md#specialist-lookups).
 
 ## Check agreement across sources
 
@@ -116,13 +136,25 @@ Run Pergamon on your own infrastructure without signing up, buying credits or pr
 
 ## Coverage and verification
 
-The [registry](docs/providers.md) contains **1,435 providers and 1,872 operations**. That includes **168 specialist providers** and **1,267 public data catalogs**. Every catalog offers dataset search. **331** also support direct row queries.
+The [registry](docs/providers.md) contains **1,444 providers and 1,900 operations**. That includes **302 operations from 177 specialist providers** and **1,598 operations from 1,267 public data catalogs**. Every catalog offers dataset search. **331** also support direct row queries.
 
 [Find a free alternative](https://marklernrebar.github.io/pergamon/#alternatives) to a service you know. See the exact request, what it can establish and where coverage stops. [Read the examples and live checks](docs/free-sources.md).
 
 ```sh
 uv run --frozen pergamon plan 'alternative to Apollo' --inputs '{"query":"Microsoft Corporation","limit":3}'
 ```
+
+The [0.5 checks](docs/benchmarks/0.5/README.md) found a suitable tool in the first three suggestions for **27 of 30** new research tasks. Three first attempts on independently reworded questions scored **76, 89 and 85 out of 100**. The most recent replay scored 97 after fixes. Review the sources before relying on an answer. [Compare recorded runs](docs/comparison.md) or [inspect daily publisher checks](https://github.com/MarkLernReBar/pergamon/actions/workflows/provider-checks.yml).
+
+For US companies, [import a filing snapshot](docs/public-filings.md) to search by ticker, read historical forms and retrieve XBRL figures offline. Current EDGAR requests need an operator contact. The independent snapshot reports its own coverage and dates.
+
+To try alternate indexes for the same paper in order, stop after the first matching DOI.
+
+```sh
+uv run --frozen pergamon research papers 10.1038/nature12373 --provider crossref --provider europepmc --first-available
+```
+
+`--first-available` also works with `records`. Set `first_available: true` on research or record requests in HTTP and MCP. Preview still shows all candidates. The response retains earlier failures and marks a successful recovery as partial. Leave the flag off to compare sources.
 
 The [0.4 evaluation](docs/benchmarks/0.4/README.md) checks answers, identity evidence and citations. Across three live runs, Pergamon answered **96, 96 and 95 of 100 familiar questions**. In an earlier [blind test with fresh wording](docs/benchmarks/0.4/first-attempts/confirmation.json), it answered **74 of 100** and handled **35 of 40** ambiguous or unsupported requests correctly. The evaluator blocked two attempted lookups. A real source can still describe the wrong subject.
 

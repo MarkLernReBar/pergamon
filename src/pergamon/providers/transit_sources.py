@@ -618,8 +618,9 @@ class MbtaAdapter(SourceAdapter):
 class SwissTransportAdapter(SourceAdapter):
     provider_id = "swiss-transport"
 
-    def __init__(self, http: HttpGateway) -> None:
+    def __init__(self, http: HttpGateway, *, timeout_seconds: float | None = None) -> None:
         self._http = http
+        self._timeout_seconds = timeout_seconds
         super().__init__()
 
     def describe(self) -> ProviderDescriptor:
@@ -651,6 +652,7 @@ class SwissTransportAdapter(SourceAdapter):
         result = await self._http.get(
             "https://transport.opendata.ch/v1/locations",
             allowed_hosts=SWISS_HOSTS,
+            timeout_seconds=self._timeout_seconds,
             params={"query": swiss.query, "limit": swiss.limit},
         )
         ensure_success(result, provider=self.provider_id)
@@ -903,13 +905,15 @@ class AdsbLolAdapter(SourceAdapter):
         )
 
 
-def build_adapters(http: HttpGateway) -> list[SourceAdapter]:
+def build_adapters(
+    http: HttpGateway, *, swiss_timeout: float | None = None
+) -> list[SourceAdapter]:
     return [
         NhtsaAdapter(http),
         AviationWeatherAdapter(http),
         TflAdapter(http),
         MbtaAdapter(http),
-        SwissTransportAdapter(http),
+        SwissTransportAdapter(http, timeout_seconds=swiss_timeout),
         CityBikesAdapter(http),
         AdsbLolAdapter(http),
     ]

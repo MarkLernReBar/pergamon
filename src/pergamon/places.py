@@ -100,7 +100,8 @@ def leading_phrase(clause: str) -> str | None:
     if not match:
         return None
     phrase = match.group(1).strip(" ,;:-")
-    head = phrase.split()[0].casefold()
+    # A contraction ("I'm", "we've", "that's") opens a statement the same way its stem does.
+    head = re.split(r"['’]", phrase.split()[0].casefold())[0]
     if head in _LEADING_SKIP or len(phrase) < 3:
         return None
     return phrase

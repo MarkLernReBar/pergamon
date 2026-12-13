@@ -15,6 +15,10 @@ preprint or version with a different DOI deserves an explicit note. Describe con
 in date, edition or authorship instead of voting across sources. Abstracts and metadata
 alone cannot establish a paper's full conclusions.
 
+Use `crossref:works.updates` to check corrections and retractions against the subject
+DOI. Follow `crossref:works.references` for outgoing references. An empty list cannot
+rule out a correction or prove the paper cited no other work.
+
 ## Runnable example
 
 Adapt the example to the user's public inputs. Use the equivalent Pergamon MCP tool

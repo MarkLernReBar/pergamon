@@ -482,7 +482,7 @@ _NOT_A_NAME_BEFORE = frozenset(
 def _author_first(text: str, title: str | None) -> str | None:
     """The maker named before a work noun, when a year anchors the phrase."""
     for match in _AUTHOR_FIRST_RE.finditer(text):
-        name = _clean_creator(match["name"])
+        name = _clean_creator(re.sub(r"['’]s$", "", match["name"]))
         if not name:
             continue
         if not (
@@ -1399,6 +1399,22 @@ async def collect(run: Run, route: Route) -> list[Row]:
     return [_row(selected, route)]
 
 
+def _asks_for_list(text: str) -> bool:
+    """A plural subject can describe one catalog object, such as a book about prints."""
+    plural = _LIST_RE.search(text)
+    if plural is None:
+        return False
+    if re.search(r"\b(?:each|every|both|all|multiple|several|list|enumerate)\b", text, re.I):
+        return True
+    if re.search(r"\b(?:which|what|how many)\s+$", text[:plural.start()], re.I):
+        return True
+    return not re.search(
+        r"\b(?:work|artwork|object|catalog(?:ue)?|accession|item|book) (?:identifier|number|id)\b",
+        text,
+        re.I,
+    )
+
+
 def _interpret_art(text: str, suggestion: str | None) -> Route | None:
     named = _named_museums(text)
     if _UNSUPPORTED_MUSEUM_RE.search(text) and not named:
@@ -1470,7 +1486,7 @@ def _interpret_art(text: str, suggestion: str | None) -> Route | None:
     # An implied museum is still a geographical constraint, and a possession
     # clause describes a work even when its title words are buried.
     named_place = bool(named or _SUPPORTED_COLLECTION_RE.search(text) or implied)
-    listing = bool(_LIST_RE.search(text))
+    listing = _asks_for_list(text)
     described = (
         artist is not None or _work_topic(text) or _HOLDING_FRAME_RE.search(text)
     ) and not listing
@@ -1529,7 +1545,7 @@ def _interpret_book(text: str, suggestion: str | None) -> Route | None:
         text, title, creator, year, creator_is_field=strict, exclude=exclude
     )
     # A request for several works is a list, not a description of one work.
-    listing = bool(_LIST_RE.search(text))
+    listing = _asks_for_list(text)
     described = (
         _work_topic(text) or _HOLDING_FRAME_RE.search(text)
     ) and not listing

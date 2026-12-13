@@ -241,3 +241,40 @@ def test_collect_reports_uncertainty_when_only_the_excluded_variant_is_returned(
     run = Stub()
     assert asyncio.run(collect(run, route)) == []  # type: ignore[arg-type]
     assert run.notes and run.notes[-1][1]
+
+
+def test_a_plural_in_the_description_does_not_make_one_catalog_id_a_list() -> None:
+    from pergamon.intent import interpret as route_question
+
+    for question, provider in (
+        (
+            "A book that compares a poet's letters with a painter's prints is in the "
+            "catalog. What work identifier does it have?",
+            "openlibrary",
+        ),
+        (
+            "A winter harbor with ships and fog is among the familiar works in the "
+            "Chicago collection. What object number does the museum give it?",
+            "artic",
+        ),
+    ):
+        route = route_question(question)
+        assert isinstance(route, HoldingsRoute)
+        assert route.calls[0].provider == provider
+
+
+def test_an_identifier_for_each_work_still_requires_list_support() -> None:
+    assert interpret(
+        "List the prints of old ships in the Chicago museum. Give the object number for each."
+    ) is None
+    assert interpret("Which books about ships have a catalog identifier?") is None
+
+
+def test_author_possessive_is_not_part_of_the_catalog_query() -> None:
+    for suffix in ("'s", "’s"):
+        route = _route(
+            f"Marie O'Neill{suffix} 1981 book about songbirds is in the book catalog. "
+            "What work identifier does it have?"
+        )
+        assert route.creator == "Marie O'Neill" and route.creator_strict
+        assert 'author:"Marie O\'Neill"' in str(route.calls[0].options["query"])

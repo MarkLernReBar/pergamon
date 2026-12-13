@@ -79,6 +79,18 @@ def test_explicit_archive_item_stays_an_exact_lookup(private):
     assert call["options"] == {"identifier": "SummerTour1984"}
 
 
+def test_requested_identifier_is_not_a_supplied_identifier(private):
+    api, contacts = private
+    question = (
+        "Clara Blake's 1913 silent film about a railway journey is in a public archive. "
+        "Find it and give the archive item identifier and the catalog title."
+    )
+    result = api.post("/v1/ask", json={"question": question, "preview": True}).json()
+    assert not contacts
+    assert result["calls"][0]["capability"] == "items.search"
+    assert "Clara Blake" in result["calls"][0]["options"]["query"]
+
+
 def test_zip_weather_input_chooses_real_first_hop(private):
     api, contacts = private
     inputs = {"country": "us", "postal_code": "02139"}

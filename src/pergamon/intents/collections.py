@@ -796,7 +796,14 @@ def archive_item_id(text: str) -> str | None:
     for regex in (_IA_URL_RE, _IA_ID_RE, _GENERIC_ARCHIVE_ID_RE):
         match = regex.search(text)
         if match:
-            return match[1].rstrip(".,;:?!")
+            value = match[1].rstrip(".,;:?!")
+            # A request for "the item identifier and title" supplies no code.
+            explicit = text[: match.start(1)].rstrip().endswith((":", "#", "'", '"'))
+            if regex is not _IA_URL_RE and not explicit and value.casefold() in {
+                "and", "or", "of", "for", "from", "in", "on", "is", "does", "did", "the",
+            }:
+                continue
+            return value
     for regex in (_IA_ITEM_RE, _GENERIC_ARCHIVE_CODE_RE):
         match = regex.search(text)
         if match:

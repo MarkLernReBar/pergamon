@@ -27,10 +27,11 @@ publisher requests. Each run passed on its own.
 | [Run 2](run-2.json) | 96 / 100 | 40 / 40 | 0 | [Four confirmed](run-2.audit.json) |
 | [Run 3](run-3.json) | 95 / 100 | 40 / 40 | 0 | [Four confirmed](run-3.audit.json) |
 
-**Four questions missed the frozen key in all three runs.** A separate audit checked
-two weather readings, the bank and the population value. It confirmed the
-values at the time of each run. It did not change any score. One of the
-two weather readings, Pittsburgh, already fell within the original tolerance.
+**Four questions missed the frozen key in all three runs.** A separate audit
+confirmed the Seattle and Pittsburgh temperatures, the bank identifier and
+the population value at the time of each run. Pittsburgh already fell within
+the original tolerance. The audit did not assess the Kyoto coordinates or
+change any score.
 
 - **Seattle temperature.** The key expects 1.9 °C within half a degree.
   At the first read the publisher reported 4.5 °C for the selected grid and time.
@@ -160,9 +161,9 @@ we compared the interpreted route, preview calls, status and guidance for
 original 140 changed.
 
 The [two second-panel questions](single-objects.json), [reworded book](single-book.json)
-and [possessive byline](single-byline.json) all passed fresh and warm checks,
-with 66 cited fields. These are targeted follow-ups. We did not repeat the
-entire evaluation after this correction or change the earlier scores.
+and [possessive byline](single-byline.json) all passed fresh and warm checks.
+We limited follow-ups to the changed routes to respect publisher quotas.
+The full runs predate this correction. Their scores remain unchanged.
 
 ### Reading latency and cost
 
@@ -227,12 +228,17 @@ story URLs. Historical and filtered questions cannot use these defaults.
 | [First](identities.json) | 34 | 0 | 16 | 26 | 100% | 68% |
 | [Second](field-identities.json) | 45 | 0 | 5 | 23 | 100% | 90% |
 
-Each panel has 50 positive and 50 negative constructed examples. Unresolved
-positives count as misses. Unresolved negatives are counted among pairs left
-unlinked. The unresolved column overlaps those categories. Aggregate precision
-is 79 correct out of 79 asserted matches. Recall is 79 of 100 known matches.
-These figures describe the labeled pairs only. Real-world links need their own
-checks.
+Each panel has 50 positive and 50 negative constructed examples. Of 100 labeled
+matches, Pergamon linked 79, left 18 unresolved and classified three as
+different (`pair-10`, `pair-33`, `pair-85`). Of 100 labeled nonmatches it
+classified 69 as different and left 31 unresolved. The 49 unresolved pairs
+therefore overlap the other counts.
+
+Two [first-panel examples](../../../scripts/acceptance/cases/identities.json)
+contain identifiers with invalid check digits. The resolver rejected the LEI
+in `pair-10` and the CNPJ in `pair-85` as evidence. Both misses remain in the
+score. Precision was 79/79 and recall was 79/100 on these constructed pairs.
+Real-world links need their own checks.
 
 ## Chicago, from license to evidence
 
@@ -248,8 +254,8 @@ logical calls completed. **The result is partial.**
 - All 50 operators entered the municipal vendor search. A unique matching
   vendor leads to at most 20 dated records, newest first. The example links
   Anchor Mechanical to purchase order 40897. Approval does not prove payment.
-- Federal recipient checks covered 44 operators. The run read 18 pages from
-  17 searches. A separate recipient and address check on the award linked one
+- Federal recipient checks covered 44 operators. A separate recipient and
+  address check on the award linked one
   operator to contract 36C25221P0708. The contract ended in 2021. Its value
   is USD 94,562. A historical contract cannot establish present demand.
 - Four employer pages were checked. Three listed eight roles without posting

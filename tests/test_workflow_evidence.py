@@ -9,7 +9,7 @@ from datetime import datetime
 from pathlib import Path
 
 import pytest
-from pydantic import BaseModel, TypeAdapter
+from pydantic import BaseModel, TypeAdapter, ValidationError
 
 from pergamon.providers.public_filings import DATASET_URL, README_URL
 from pergamon.research import RecordCall
@@ -26,6 +26,40 @@ ASSETS = ROOT / "docs/assets"
 def scripts_on_path(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.syspath_prepend(str(SCRIPTS))
     monkeypatch.syspath_prepend(str(SUITES))
+
+
+def test_published_gallery_runs_match_the_downloadable_recipes():
+    from recipes import Results, gallery_items
+
+    report = Results.model_validate_json((DATA.parent / "0.8/gallery.json").read_bytes())
+    items = {item.id: item for item in gallery_items()}
+    assert report.version == "0.8.0"
+    assert len(report.runs) == len({r.workflow for r in report.runs}) == 7
+    for run in report.runs:
+        assert run.recipe_sha256 == items[run.workflow].example.query_hash()
+        assert run.rows == run.csv_rows == run.refreshed_rows == run.changes.unchanged > 0
+        assert run.source_calls > 0 and run.publisher_requests >= run.source_calls
+        assert run.preview_requests == run.export_requests == run.snapshot_sources == 0
+        assert not any(
+            (run.changes.changed, run.changes.removed, run.changes.added, run.changes.unobserved)
+        )
+
+
+def test_gallery_selects_one_recipe_and_rejects_duplicate_ids_or_execution_flags(tmp_path):
+    from recipes import gallery_items
+
+    assert [item.id for item in gallery_items(only="hospital-beds")] == ["hospital-beds"]
+    with pytest.raises(ValueError, match="Unknown gallery recipe"):
+        gallery_items(only="unknown")
+    entry = json.loads((ASSETS / "recipes.json").read_bytes())[0]
+    path = tmp_path / "recipes.json"
+    path.write_text(json.dumps([entry, entry]))
+    with pytest.raises(ValueError, match="unique"):
+        gallery_items(path)
+    entry["recipe"]["fresh"] = False
+    path.write_text(json.dumps([entry]))
+    with pytest.raises(ValidationError, match="only set workflow"):
+        gallery_items(path)
 
 
 def test_public_examples_have_checked_rows_citations_and_refreshes():

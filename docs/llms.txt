@@ -4,6 +4,7 @@
 
 ## Repeatable jobs
 
+- [Reviewed watchlists](https://marklernrebar.github.io/pergamon/assets/recipes.json) — select an entry by ID and pass just its `recipe` to the workflow API with `preview: true`. Inspect the calls before running them. [Read the 0.8 examples](https://raw.githubusercontent.com/MarkLernReBar/pergamon/main/docs/benchmarks/0.8/README.md).
 - [Portable recipes](https://raw.githubusercontent.com/MarkLernReBar/pergamon/main/docs/workflows.md#share-a-watchlist) — open a file with workflow, inputs and optional limit. Use `pergamon workflow --recipe FILE --preview` before running it.
 - [Operation checks](https://raw.githubusercontent.com/MarkLernReBar/pergamon/main/docs/operation-checks.md) — inspect the dated sample in `check` separately from the current `configuration_error`. A past success cannot guarantee a fresh answer.
 - [Workflows](https://raw.githubusercontent.com/MarkLernReBar/pergamon/main/docs/workflows.md) — read `pergamon://workflows`, then call `research` with `topic=workflow`, the recipe name as `query` and its `inputs`. Use `preview:true` first. Use `previous` for the returned snapshot when refreshing.

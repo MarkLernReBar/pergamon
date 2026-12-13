@@ -5,6 +5,7 @@ from datetime import UTC, datetime
 
 from pydantic import JsonValue
 
+from pergamon.crossref_details import work_date
 from pergamon.errors import PrimitiveMappingError
 from pergamon.primitive_utils import (
     PrimitiveMapperRegistry,
@@ -30,35 +31,6 @@ def _require_list(value: JsonValue | None, context: str) -> list[JsonValue]:
     if result is None:
         raise PrimitiveMappingError(f"Expected array for {context}")
     return result
-
-
-def _date_parts(
-    record: Mapping[str, JsonValue], *keys: str
-) -> tuple[datetime | None, str | None]:
-    for key in keys:
-        container = as_dict(record.get(key))
-        if container is None:
-            continue
-        parts = as_list(container.get("date-parts"))
-        if not parts:
-            continue
-        first = as_list(parts[0])
-        if not first:
-            continue
-        if any(type(part) is not int for part in first[:3]):
-            continue
-        values = [part for part in first[:3] if isinstance(part, int)]
-        if values:
-            year = values[0]
-            month = values[1] if len(values) > 1 else 1
-            day = values[2] if len(values) > 2 else 1
-            try:
-                value = datetime(year, month, day, tzinfo=UTC)
-            except ValueError:
-                return None, None
-            length = (4, 7, 10)[len(values) - 1]
-            return value, value.date().isoformat()[:length]
-    return None, None
 
 
 def _crossref_publication(provider: str, record: dict[str, JsonValue]) -> Publication:
@@ -94,7 +66,7 @@ def _crossref_publication(provider: str, record: dict[str, JsonValue]) -> Public
         first_issn = string_value(issn[0])
         if first_issn:
             identifiers["issn"] = first_issn
-    published_at, display = _date_parts(record, "published", "issued", "created")
+    published_at, display, _ = work_date(record)
     attributes = dict(record)
     if display:
         attributes["date_display"] = display
@@ -120,6 +92,26 @@ def crossref_works_search(
     payload = _require_dict(data, "Crossref search data")
     items = _require_list(payload.get("items"), "Crossref items")
     return [_crossref_publication(provider, _require_dict(item, "Crossref item")) for item in items]
+
+
+def crossref_articles(
+    provider: str, capability: str, data: JsonValue, options: Mapping[str, JsonValue]
+) -> list[Primitive]:
+    payload = _require_dict(data, "Crossref article search")
+    items = _require_list(payload.get("items"), "Crossref works")
+    articles = _require_list(payload.get("articles"), "Crossref article metadata")
+    if len(items) != len(articles):
+        raise PrimitiveMappingError("Crossref article and work counts differ")
+    records: list[Primitive] = []
+    for item, article in zip(items, articles, strict=True):
+        paper = _crossref_publication(provider, _require_dict(item, "Crossref work"))
+        fields = _require_dict(article, "Crossref article")
+        if not paper.doi or paper.doi != fields["doi"]:
+            raise PrimitiveMappingError("Missing or inconsistent Crossref article DOI")
+        for key in ("year", "date_source", "date_precision", "cited_by_count"):
+            paper.attributes[key] = fields[key]
+        records.append(paper)
+    return records
 
 
 def crossref_work(
@@ -527,6 +519,7 @@ def zenodo_get(
 
 def register(registry: PrimitiveMapperRegistry) -> None:
     registry.register("crossref", "works.search", crossref_works_search)
+    registry.register("crossref", "articles.search", crossref_articles)
     registry.register("crossref", "works.get", crossref_work)
     registry.register("crossref", "journals.get", crossref_journal)
     registry.register("crossref", "works.updates", crossref_work_updates)

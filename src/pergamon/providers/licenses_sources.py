@@ -13,13 +13,15 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Literal, cast
+from urllib.parse import quote
 
 from pydantic import BaseModel, Field, JsonValue, model_validator
 
 from pergamon.contracts import AdapterResult, CapabilityDescriptor, Page, ProviderDescriptor
 from pergamon.errors import UpstreamError
 from pergamon.http import HttpGateway, ensure_success
-from pergamon.primitive_utils import string_value
+from pergamon.primitive_utils import primitive_id, string_value
+from pergamon.primitives import Organization
 from pergamon.providers.base import SourceAdapter
 from pergamon.providers.business_sources import _organization, _record
 from pergamon.providers.utils import as_list, as_object
@@ -51,6 +53,30 @@ class BusinessesSearchOptions(BaseModel, extra="forbid"):
             if not _SITES_BY_KEY[self.site].industry_column:
                 raise ValueError(f"Site '{self.site}' does not support an industry filter")
             _like_literal(self.industry)
+        return self
+
+
+class WashingtonContractorsOptions(BaseModel, extra="forbid"):
+    """Look up one license number or search part of the business name."""
+
+    license_number: str | None = Field(
+        default=None, min_length=6, max_length=20, pattern=r"^[A-Za-z0-9*&#-]+$"
+    )
+    query: str | None = Field(default=None, min_length=1, max_length=120, pattern=r"^[\x20-\x7E]+$")
+    license_type: str | None = Field(
+        default=None, min_length=2, max_length=2, pattern=r"^[A-Za-z]{2}$"
+    )
+    limit: int = Field(default=25, ge=1, le=200)
+    offset: int = Field(default=0, ge=0)
+
+    @model_validator(mode="after")
+    def check_lookup(self) -> WashingtonContractorsOptions:
+        if (self.license_number is None) == (self.query is None):
+            raise ValueError("Provide exactly one of license_number or query")
+        if self.query is not None:
+            self.query = self.query.strip()
+            if not self.query or "%" in self.query or "_" in self.query:
+                raise ValueError("Supply a business name without wildcard characters")
         return self
 
 
@@ -456,6 +482,89 @@ _SITE_ATTRIBUTION: dict[str, str] = {
 }
 
 
+_WA_HOST = "data.wa.gov"
+_WA_DATASET = "m8qx-ubtq"
+_WA_NUMBER = "contractorlicensenumber"
+_WA_NAME = "businessname"
+_WA_TYPE = "contractorlicensetypecode"
+# Business and license fields only: owner/principal, phone and mailing address are never selected.
+_WA_COLUMNS: tuple[str, ...] = (
+    _WA_NUMBER,
+    _WA_NAME,
+    "ubi",
+    _WA_TYPE,
+    "contractorlicensetypecodedesc",
+    "contractorlicensestatus",
+    "statuscode",
+    "licenseeffectivedate",
+    "licenseexpirationdate",
+    "contractorlicensesuspenddate",
+    "specialtycode1",
+    "specialtycode1desc",
+    "businesstypecodedesc",
+)
+_WA_SOURCE = {
+    "dataset": "L&I Contractor License Data - General",
+    "id": _WA_DATASET,
+    "publisher": "Washington State Department of Labor & Industries",
+    "page": "https://data.wa.gov/d/m8qx-ubtq",
+    "authoritative_lookup": "https://secure.lni.wa.gov/verify/",
+}
+_WA_CAVEAT = (
+    "L&I reports status and expiration dates. A match is not an official verification. "
+    "Confirm the license number with L&I. Similar names and separate reissued licenses can appear."
+)
+_WA_LICENSE = "Open Data Commons Public Domain Dedication and License (ODC PDDL)"
+_WA_ATTRIBUTION = "Washington State Department of Labor & Industries (data.wa.gov)"
+
+
+def _wa_license(row: dict[str, JsonValue]) -> tuple[dict[str, JsonValue], Organization]:
+    number = _pick(row, _WA_NUMBER)
+    name = _pick(row, _WA_NAME)
+    if not number or not name:
+        raise UpstreamError("Washington contractor row is missing a license number or name")
+    ubi = _pick(row, "ubi")
+    fields: dict[str, JsonValue] = {
+        "license_number": number,
+        "business_name": name,
+        "ubi": ubi,
+        "license_type_code": _pick(row, _WA_TYPE),
+        "license_type": _pick(row, "contractorlicensetypecodedesc"),
+        "status": _pick(row, "contractorlicensestatus"),
+        "status_code": _pick(row, "statuscode"),
+        "effective_date": _day(row, "licenseeffectivedate"),
+        "expiration_date": _day(row, "licenseexpirationdate"),
+        "suspend_date": _day(row, "contractorlicensesuspenddate"),
+        "specialty_code": _pick(row, "specialtycode1"),
+        "specialty": _pick(row, "specialtycode1desc"),
+        "business_type": _pick(row, "businesstypecodedesc"),
+    }
+    present = {key: value for key, value in fields.items() if value is not None}
+    url = (
+        f"https://{_WA_HOST}/resource/{_WA_DATASET}.json?{_WA_NUMBER}={quote(number, safe='')}"
+        f"&$select={','.join(_WA_COLUMNS)}"
+    )
+    organization = Organization(
+        id=primitive_id("business-licenses", "washington-contractor", number),
+        provider="business-licenses",
+        title=name,
+        name=name,
+        url=url,
+        identifiers={
+            "contractor_license_number": number,
+            **({"ubi": ubi} if ubi else {}),
+        },
+        jurisdiction="Washington, United States",
+        industry=_pick(row, "contractorlicensetypecodedesc"),
+        attributes={
+            key: value
+            for key, value in present.items()
+            if key not in ("license_number", "business_name", "ubi")
+        },
+    )
+    return {**present, "record_url": url}, organization
+
+
 def _like_literal(value: str) -> str:
     """Reduce a query to a literal fragment safe inside a single-quoted SoQL LIKE."""
     cleaned = value
@@ -508,17 +617,28 @@ class BusinessLicensesAdapter(SourceAdapter):
                     ),
                     input_model=BusinessesSearchOptions,
                 ),
+                CapabilityDescriptor(
+                    id="contractors.washington",
+                    summary=(
+                        "Search Washington contractor licenses by number or business name. "
+                        "Filter by license type (EC for electrical). Read L&I status, specialty "
+                        "and expiration date for each distinct license."
+                    ),
+                    input_model=WashingtonContractorsOptions,
+                ),
             ),
         )
 
     def primitive_capabilities(self) -> set[str]:
-        return {"businesses.search"}
+        return {"businesses.search", "contractors.washington"}
 
     async def execute(
         self, capability_id: str, options: BaseModel, *, request_id: str
     ) -> AdapterResult:
         if capability_id == "businesses.search":
             return await self._search(cast(BusinessesSearchOptions, options))
+        if capability_id == "contractors.washington":
+            return await self._contractors(cast(WashingtonContractorsOptions, options))
         raise UpstreamError(f"Unsupported capability: {capability_id}")
 
     async def _search(self, options: BusinessesSearchOptions) -> AdapterResult:
@@ -567,6 +687,57 @@ class BusinessLicensesAdapter(SourceAdapter):
             primitives=primitives,
             license=_SITE_LICENSES[spec.key],
             attribution=_SITE_ATTRIBUTION[spec.key],
+        )
+
+    async def _contractors(self, options: WashingtonContractorsOptions) -> AdapterResult:
+        clauses = []
+        if options.license_number is not None:
+            clauses.append(f"upper({_WA_NUMBER}) = upper('{options.license_number}')")
+        if options.query is not None:
+            name = options.query.replace("'", "''")
+            clauses.append(f"upper({_WA_NAME}) like upper('%{name}%')")
+        if options.license_type is not None:
+            clauses.append(f"{_WA_TYPE} = '{options.license_type.upper()}'")
+        result = await self._http.get(
+            f"https://{_WA_HOST}/resource/{_WA_DATASET}.json",
+            allowed_hosts=(_WA_HOST,),
+            params={
+                "$select": ",".join(_WA_COLUMNS),
+                "$where": " and ".join(clauses),
+                "$order": _WA_NUMBER,
+                "$limit": options.limit,
+                "$offset": options.offset,
+            },
+        )
+        ensure_success(result, provider=self.provider_id)
+        payload = as_list(result.json(), context="Washington L&I contractor licenses")
+        licenses = [_wa_license(as_object(row)) for row in payload]
+        for fields, _ in licenses:
+            if options.license_number and str(fields["license_number"]).upper() != (
+                options.license_number.upper()
+            ):
+                raise UpstreamError("Washington returned a different license number")
+            if options.license_type and (
+                fields.get("license_type_code") != options.license_type.upper()
+            ):
+                raise UpstreamError("Washington returned a different license type")
+        next_cursor = str(options.offset + len(payload)) if len(payload) == options.limit else None
+        return AdapterResult(
+            data={
+                "source": _WA_SOURCE,
+                "limitations": _WA_CAVEAT,
+                "license_number": options.license_number,
+                "query": options.query,
+                "license_type": options.license_type.upper() if options.license_type else None,
+                "count": len(licenses),
+                "licenses": [lic for lic, _ in licenses],
+            },
+            source_urls=[result.source_url()],
+            upstream_status=result.status_code,
+            page=Page(next_cursor=next_cursor),
+            primitives=[primitive for _, primitive in licenses],
+            license=_WA_LICENSE,
+            attribution=_WA_ATTRIBUTION,
         )
 
 

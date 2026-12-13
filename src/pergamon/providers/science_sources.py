@@ -609,7 +609,7 @@ class PlosAdapter(SourceAdapter):
             capabilities=(
                 CapabilityDescriptor(
                     id="articles.search",
-                    summary="Search PLOS article metadata by title or keyword query.",
+                    summary="Search articles from open-access publisher PLOS by title or keyword.",
                     input_model=PlosSearchOptions,
                 ),
             ),

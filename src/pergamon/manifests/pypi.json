@@ -74,6 +74,82 @@
           }
         }
       }
+    },
+    {
+      "id": "releases.get",
+      "summary": "Get metadata and distribution files for one PyPI project version. Use the PyPI release feed to find recent versions.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9]([A-Za-z0-9._-]{0,98}[A-Za-z0-9])?$"
+          },
+          "version": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._!+-]*$"
+          }
+        },
+        "required": [
+          "project",
+          "version"
+        ]
+      },
+      "request": {
+        "method": "GET",
+        "path": "/{project}/{version}/json"
+      },
+      "response": {
+        "data": {
+          "release": {
+            "$path": "$"
+          }
+        }
+      },
+      "primitive": {
+        "kind": "entity",
+        "items_path": "$",
+        "id": {
+          "$path": "info.release_url"
+        },
+        "title": {
+          "$concat": [
+            {
+              "$path": "info.name"
+            },
+            " ",
+            {
+              "$path": "info.version"
+            }
+          ]
+        },
+        "fields": {
+          "name": {
+            "$path": "info.name"
+          },
+          "entity_type": "pypi_release",
+          "url": {
+            "$path": "info.release_url"
+          },
+          "summary": {
+            "$path": "info.summary"
+          },
+          "attributes": {
+            "version": {
+              "$path": "info.version"
+            },
+            "requires_python": {
+              "$path": "info.requires_python"
+            },
+            "license_expression": {
+              "$path": "info.license_expression"
+            },
+            "yanked": {
+              "$path": "info.yanked"
+            }
+          }
+        }
+      }
     }
   ],
   "cache_ttl_seconds": 3600

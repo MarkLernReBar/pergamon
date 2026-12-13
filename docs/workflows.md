@@ -2,6 +2,21 @@
 
 [Edit the examples in your browser](https://marklernrebar.github.io/pergamon/workflows.html) or run `pergamon workflows` from an installed copy. The editor builds commands on your device. The example rows are [saved excerpts](assets/workflow-results.json). Only your running gateway can fetch new records.
 
+## Start with a reviewed watchlist
+
+Open [Compare bank branches](https://marklernrebar.github.io/pergamon/workflows.html#recipe/branch-deposits). The editor shows the bank certificate, state, year and per-source limit. Choose **Save recipe**. In the directory containing the download, run the installed CLI.
+
+```sh
+pergamon workflow --recipe pergamon-branch-deposits.json --preview
+pergamon workflow --recipe pergamon-branch-deposits.json > branches.json
+pergamon workflow --export branches.json > branches.csv
+pergamon workflow --refresh branches.json > changes.json
+```
+
+Check that the institution and offices have the same FDIC certificate. Each branch amount is in thousands of US dollars. Use the survey date on the branch row when citing it. A new year or bank needs a fresh baseline.
+
+The [gallery](assets/recipes.json) stores a title, summary, stable link ID and portable `recipe`. Send only that last object to the gateway. Opening a link or editing a file never runs a query. The [field notes](benchmarks/0.8/README.md) link to all seven examples and explain how to repeat the checks.
+
 ## Track a hiring board
 
 Start in a checkout with [uv installed](https://docs.astral.sh/uv/getting-started/installation/). Review where a request will go, save a result, export that exact result and check for changes later.

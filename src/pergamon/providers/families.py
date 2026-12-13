@@ -43,6 +43,13 @@ class FeedReadOptions(BaseModel):
     limit: int = Field(default=20, ge=1, le=100)
 
 
+class PypiReleasesOptions(BaseModel, extra="forbid"):
+    # Python project-name rule (PEP 508): ASCII letters/digits, with ., _ and -
+    # allowed only between them.
+    project: str = Field(pattern=r"^[A-Za-z0-9]([A-Za-z0-9._-]{0,98}[A-Za-z0-9])?$", max_length=100)
+    limit: int = Field(default=20, ge=1, le=100)
+
+
 class OAIRecordsOptions(BaseModel):
     site: str = Field(pattern=r"^[a-z0-9-]+$", max_length=120)
     limit: int = Field(default=20, ge=1, le=100)
@@ -273,7 +280,7 @@ class FeedAdapter(SourceAdapter):
         super().__init__()
 
     def primitive_capabilities(self) -> set[str]:
-        return {"feeds.list", "feed.read"}
+        return {"feeds.list", "feed.read", "pypi.releases"}
 
     def configured_options(self) -> dict[str, list[str]]:
         return {"feed": sorted(self._settings.feed_sites)}
@@ -282,7 +289,7 @@ class FeedAdapter(SourceAdapter):
         return ProviderDescriptor(
             id=self.provider_id,
             name="RSS and Atom feeds",
-            description="Read configured RSS 1.0/2.0 and Atom feeds as normalized documents.",
+            description="Read configured RSS and Atom feeds or a Python project’s PyPI releases.",
             homepage="https://www.rssboard.org/rss-specification",
             license="Feed content terms apply",
             attribution="Feed publisher",
@@ -297,12 +304,22 @@ class FeedAdapter(SourceAdapter):
                     summary="Read one configured feed.",
                     input_model=FeedReadOptions,
                 ),
+                CapabilityDescriptor(
+                    id="pypi.releases",
+                    summary=(
+                        "Recent releases of one Python project from the PyPI release feed. "
+                        "Results can include prereleases and yanked uploads."
+                    ),
+                    input_model=PypiReleasesOptions,
+                ),
             ),
         )
 
     async def execute(
         self, capability_id: str, options: BaseModel, *, request_id: str
     ) -> AdapterResult:
+        if capability_id == "pypi.releases":
+            return await self._pypi_releases(cast(PypiReleasesOptions, options))
         if capability_id == "feeds.list":
             feeds = [
                 {"alias": alias, "url": url}
@@ -333,6 +350,75 @@ class FeedAdapter(SourceAdapter):
             page=Page(next_cursor=None, total=len(entries)),
             primitives=[self._document(entry, feed.feed) for entry in limited],
             attribution=f"Feed: {feed.feed}",
+        )
+
+    async def _pypi_releases(self, options: PypiReleasesOptions) -> AdapterResult:
+        project = re.sub(r"[-_.]+", "-", options.project).lower()
+        url = f"https://pypi.org/rss/project/{project}/releases.xml"
+        result = await self._http.get(url, allowed_hosts=("pypi.org",))
+        ensure_success(result, provider=self.provider_id)
+        try:
+            root = SafeElementTree.fromstring(result.content)
+        except (ParseError, ValueError, DefusedXmlException) as exc:
+            raise UpstreamError(f"PyPI release feed returned invalid XML: {project}") from exc
+        channel = root.find("channel") if root.tag == "rss" else None
+        if channel is None:
+            raise UpstreamError(f"PyPI release feed is not an RSS channel: {project}")
+        releases: list[tuple[dict[str, JsonValue], datetime]] = []
+        for item in channel.findall("item"):
+            version = self._child_text(item, "title")
+            link = self._child_text(item, "link")
+            published = feed_timestamp(self._child_text(item, "pubDate") or "")
+            if (
+                not version
+                or published is None
+                or link != f"https://pypi.org/project/{project}/{version}/"
+            ):
+                raise UpstreamError(f"PyPI release feed has a malformed release item: {project}")
+            releases.append(
+                (
+                    {
+                        "project": project,
+                        "version": version,
+                        "url": link,
+                        "published_at": published.isoformat(),
+                    },
+                    published,
+                )
+            )
+        limited = releases[: options.limit]
+        return AdapterResult(
+            data={
+                "project": project,
+                "releases": [release for release, _ in limited],
+                "count": len(limited),
+                "scope": (
+                    "PyPI lists recent uploads in feed order, including possible prereleases. "
+                    "Check each version for withdrawal and compatibility before use."
+                ),
+            },
+            source_urls=[result.source_url()],
+            upstream_status=result.status_code,
+            license="PyPI terms; package licenses vary",
+            page=Page(next_cursor=None, total=len(releases)),
+            primitives=[
+                Document(
+                    id=f"feeds:pypi.releases:{project}/{release['version']}",
+                    provider="feeds",
+                    title=f"{project} {release['version']}",
+                    url=str(release["url"]),
+                    document_type="package_release",
+                    identifiers={
+                        "project": project,
+                        "version": str(release["version"]),
+                        "release": f"{project}/{release['version']}",
+                    },
+                    published_at=published,
+                    attributes=dict(release),
+                )
+                for release, published in limited
+            ],
+            attribution="PyPI release feed",
         )
 
     @staticmethod

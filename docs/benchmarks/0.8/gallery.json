@@ -1,0 +1,153 @@
+{
+  "version": "0.8.0",
+  "checked_at": "2026-12-13T20:56:18.412166Z",
+  "runs": [
+    {
+      "workflow": "software-releases",
+      "recipe_sha256": "cb74e6a24426b3fb5fba64162452628eb565a990fd2176de9713d78966ce37e6",
+      "rows": 4,
+      "csv_rows": 4,
+      "csv_sha256": "92d2c2291c7ac5f3aa24ee986d165ed6a7f3d71bc1c7efe07e996dc5de2a57b3",
+      "response_sha256": "69654e1bb9c76d5a8bc59142964763650810f8a0940c824ea73ae6ef00fb5d4b",
+      "preview_requests": 0,
+      "export_requests": 0,
+      "publisher_requests": 2,
+      "source_calls": 2,
+      "snapshot_sources": 0,
+      "refreshed_rows": 4,
+      "changes": {
+        "added": [],
+        "changed": [],
+        "removed": [],
+        "unobserved": [],
+        "unchanged": 4
+      }
+    },
+    {
+      "workflow": "branch-deposits",
+      "recipe_sha256": "ada4736dc833d1e3c3b34c6de4008c132245c2ef96684786e9ca50971ecd4220",
+      "rows": 11,
+      "csv_rows": 11,
+      "csv_sha256": "6a7bd141d4d81e3b705e19297aa2e87e767e01cd313f5bef28e4df5cd5c0fa56",
+      "response_sha256": "f220aa6f280eeb32bc334da546ed5ec937e4437b4541a87d0b9c84dabd9a8acb",
+      "preview_requests": 0,
+      "export_requests": 0,
+      "publisher_requests": 2,
+      "source_calls": 2,
+      "snapshot_sources": 0,
+      "refreshed_rows": 11,
+      "changes": {
+        "added": [],
+        "changed": [],
+        "removed": [],
+        "unobserved": [],
+        "unchanged": 11
+      }
+    },
+    {
+      "workflow": "monthly-unemployment",
+      "recipe_sha256": "a2953883a79554ab18f83055186cd24cab6b6437f3d0ccecfe72947cd69066fe",
+      "rows": 6,
+      "csv_rows": 6,
+      "csv_sha256": "6b3107b08a878d107eb19841cca6ca792a176c0613de7577010337dca762de0f",
+      "response_sha256": "35dec7d46b17b2d53807223072267cc51afa0203612dacc9f26879d6f247a757",
+      "preview_requests": 0,
+      "export_requests": 0,
+      "publisher_requests": 2,
+      "source_calls": 2,
+      "snapshot_sources": 0,
+      "refreshed_rows": 6,
+      "changes": {
+        "added": [],
+        "changed": [],
+        "removed": [],
+        "unobserved": [],
+        "unchanged": 6
+      }
+    },
+    {
+      "workflow": "solar-research",
+      "recipe_sha256": "81b662a2987cdc11e6959134d92800f711e883cff968c7ee7167f59647712003",
+      "rows": 5,
+      "csv_rows": 5,
+      "csv_sha256": "a8299b146ab14104c5c3d59caeab79263dd739b22e1706e4caf387a0d3e0bb53",
+      "response_sha256": "7f88847cdb917c730b40a872ac9af7f98dd88abebf1ad068d0a5fde0e42e031a",
+      "preview_requests": 0,
+      "export_requests": 0,
+      "publisher_requests": 1,
+      "source_calls": 1,
+      "snapshot_sources": 0,
+      "refreshed_rows": 5,
+      "changes": {
+        "added": [],
+        "changed": [],
+        "removed": [],
+        "unobserved": [],
+        "unchanged": 5
+      }
+    },
+    {
+      "workflow": "photo-credits",
+      "recipe_sha256": "922c229af88b7a8ae4c789c9d344dc206adb132b79b04305dc82afd95b0122a4",
+      "rows": 2,
+      "csv_rows": 2,
+      "csv_sha256": "174c8b90ab5a8f97d88229f34563843aed6c216b5acae2ff1fc3971169880cbb",
+      "response_sha256": "e2b3a57127f60cc6df189c8faefaa98eb8e9c50ece701f9bca24d3090ae8eda5",
+      "preview_requests": 0,
+      "export_requests": 0,
+      "publisher_requests": 1,
+      "source_calls": 1,
+      "snapshot_sources": 0,
+      "refreshed_rows": 2,
+      "changes": {
+        "added": [],
+        "changed": [],
+        "removed": [],
+        "unobserved": [],
+        "unchanged": 2
+      }
+    },
+    {
+      "workflow": "contractor-licenses",
+      "recipe_sha256": "f97701cbf4d3bbc151ec5dd9a7848f04bc2f59fb5476e76cb72486703a90346f",
+      "rows": 2,
+      "csv_rows": 2,
+      "csv_sha256": "1f4a85c391cdc9f045f604e201196a2dcec89f349bb460f23a8cd0967f6841aa",
+      "response_sha256": "bbb5a746459c2e65d4bc1c876d1fcf4d37dd3917333a1e8a75d3b19bd36dacf1",
+      "preview_requests": 0,
+      "export_requests": 0,
+      "publisher_requests": 1,
+      "source_calls": 1,
+      "snapshot_sources": 0,
+      "refreshed_rows": 2,
+      "changes": {
+        "added": [],
+        "changed": [],
+        "removed": [],
+        "unobserved": [],
+        "unchanged": 2
+      }
+    },
+    {
+      "workflow": "hospital-beds",
+      "recipe_sha256": "db28e94f85d7a0c5e63a1e4b4b6e5eae949a4620b4ffbea651fb5dc30895f98f",
+      "rows": 10,
+      "csv_rows": 10,
+      "csv_sha256": "d19eee142089e3bf5d2f2ae95bd4fda5f644acabec0297cd12df3cf20fba5c3b",
+      "response_sha256": "3c20761bbb37593709006b520801ed9c295a5af61738f28b19cdd8d0c31ff73d",
+      "preview_requests": 0,
+      "export_requests": 0,
+      "publisher_requests": 2,
+      "source_calls": 1,
+      "snapshot_sources": 0,
+      "refreshed_rows": 10,
+      "changes": {
+        "added": [],
+        "changed": [],
+        "removed": [],
+        "unobserved": [],
+        "unchanged": 10
+      }
+    }
+  ]
+}

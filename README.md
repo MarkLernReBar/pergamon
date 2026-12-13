@@ -7,7 +7,7 @@
 
 **Pergamon turns public records into cited answers and refreshable tables.** Ask in plain English, inspect the sources before a run, then follow any field back to the record that supplied it. Self-hosted, open source and usable without a model key.
 
-**[See a real investigation ↗](https://marklernrebar.github.io/pergamon/#study)** &nbsp; · &nbsp; [Try it locally](#get-your-first-record) &nbsp; · &nbsp; [Browse by task](https://marklernrebar.github.io/pergamon/#tasks) &nbsp; · &nbsp; [All 1,447 providers](https://marklernrebar.github.io/pergamon/#sources) &nbsp; · &nbsp; [Connect an agent](#connect-an-agent) &nbsp; · &nbsp; [17 skills](docs/skills.md) &nbsp; · &nbsp; [Workflows](https://marklernrebar.github.io/pergamon/workflows.html) &nbsp; · &nbsp; [Evidence](docs/benchmarks/0.6/README.md)
+**[See a real investigation ↗](https://marklernrebar.github.io/pergamon/#study)** &nbsp; · &nbsp; [Try it locally](#get-your-first-record) &nbsp; · &nbsp; [Browse by task](https://marklernrebar.github.io/pergamon/#tasks) &nbsp; · &nbsp; [All 1,448 providers](https://marklernrebar.github.io/pergamon/#sources) &nbsp; · &nbsp; [Connect an agent](#connect-an-agent) &nbsp; · &nbsp; [17 skills](docs/skills.md) &nbsp; · &nbsp; [Workflows](https://marklernrebar.github.io/pergamon/workflows.html) &nbsp; · &nbsp; [Evidence](docs/benchmarks/0.6/README.md)
 
 ## Get your first record
 
@@ -33,6 +33,8 @@ The first call plans offline. The second resolves the ZIP code, passes the coord
 ## Run a workflow again tomorrow
 
 [Choose a workflow](https://marklernrebar.github.io/pergamon/workflows.html), edit its inputs, then copy the CLI command, HTTP request or MCP tool call. **Save recipe** downloads the inputs as JSON. Open the file in the editor or preview it locally with `pergamon workflow --recipe pergamon-hiring.json --preview`. Eight workflows cover company records, local markets, jobs, public spending, financial history, papers, licenses and change tracking.
+
+[Open a ready-made watchlist](https://marklernrebar.github.io/pergamon/workflows.html#recipe/branch-deposits) to compare one bank’s branches, or try software releases, unemployment, journal articles, photo credits, contractor licenses or hospital beds. The [0.8 field notes](docs/benchmarks/0.8/README.md) show what each returned and how to repeat the checks.
 
 For example, save a sample of openings and check it again later.
 
@@ -150,9 +152,9 @@ Run Pergamon on your own infrastructure without signing up, buying credits or pr
 
 ## Coverage and verification
 
-The [registry](docs/providers.md) contains **1,447 providers and 1,907 operations**. That includes **309 operations from 180 specialist providers** and **1,598 operations from 1,267 public data catalogs**. Every catalog offers dataset search. **331** also support direct row queries.
+The [registry](docs/providers.md) contains **1,448 providers and 1,916 operations**. That includes **318 operations from 181 specialist providers** and **1,598 operations from 1,267 public data catalogs**. Every catalog offers dataset search. **331** also support direct row queries.
 
-The [source explorer](https://marklernrebar.github.io/pergamon/#sources) and agent discovery show each operation’s latest [published sample](docs/operation-checks.md). Across checks from December 11–13, 2026, **1,898** operations returned publisher records, **three** read an imported archive, **one** listed local feeds and **five** required missing configuration. Each check covers a specific example on the date shown. See the [0.7 results](docs/benchmarks/0.7/README.md) for slow sources, failures and rechecks.
+The [source explorer](https://marklernrebar.github.io/pergamon/#sources) and agent discovery show each operation’s latest [published sample](docs/operation-checks.md). Across checks from December 11–13, 2026, **1,907** operations returned publisher records, **three** read an imported archive, **one** listed local feeds and **five** required missing configuration. Each check covers a specific example on the date shown. See the [0.7 results](docs/benchmarks/0.7/README.md) for slow sources, failures and rechecks.
 
 [Find a free alternative](https://marklernrebar.github.io/pergamon/#alternatives) to a service you know. See the exact request, what it can establish and where coverage stops. [Read the examples and live checks](docs/free-sources.md).
 
@@ -160,7 +162,7 @@ The [source explorer](https://marklernrebar.github.io/pergamon/#sources) and age
 uv run --frozen pergamon plan 'alternative to Apollo' --inputs '{"query":"Microsoft Corporation","limit":3}'
 ```
 
-The [task guide](https://marklernrebar.github.io/pergamon/coverage.html) maps 56 research tasks to 107 distinct operations. Public sources directly cover 26 tasks and cover part of 29. One remains unrated. The [0.6 evaluation](docs/benchmarks/0.6/README.md) separates new questions from replays, tests all eight workflows and reports every miss. Check the [publisher history](docs/quality-history.md) for the sample sizes behind the rankings.
+The [task guide](https://marklernrebar.github.io/pergamon/coverage.html) maps 56 research tasks to 116 distinct operations. Public sources directly cover 27 tasks and cover part of 28. One remains unrated. The [0.6 evaluation](docs/benchmarks/0.6/README.md) separates new questions from replays, tests all eight workflows and reports every miss. Check the [publisher history](docs/quality-history.md) for the sample sizes behind the rankings.
 
 In a [record-selection trial](https://marklernrebar.github.io/pergamon/results.html), agents using a limited set of providers selected the right record for **100 of 100** questions and handled **35 of 40** ambiguous or unsupported requests correctly. We checked IDs, fields and publishers. We did not grade written explanations. The standalone interpreter answered **59 of 100** on its first run with an earlier build. These separate trials cannot isolate the effect of adding an agent.
 

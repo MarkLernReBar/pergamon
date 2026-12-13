@@ -48,7 +48,7 @@ def capability(
     body: Any = None,
     data: Any = None,
     total_path: str | None = None,
-    next_path: str | None = None,
+    next_path: str | dict[str, str] | None = None,
     primitive: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     request: dict[str, Any] = {"method": method, "path": path}
@@ -614,7 +614,61 @@ MANIFESTS = [
                         "url": item("url"),
                     },
                 ),
-            )
+            ),
+            capability(
+                id="images.search",
+                summary=(
+                    "Find openly licensed images and photographs by topic, with creator, "
+                    "credit line, license and the original source page."
+                ),
+                properties={
+                    "query": {"type": "string", "pattern": r"\S"},
+                    "category": {
+                        "type": "string", "pattern": "^[a-z_]+$", "description": "For example, photograph."
+                    },
+                    "license": {
+                        "type": "string",
+                        "enum": ["by", "by-sa", "by-nd", "by-nc", "by-nc-sa", "by-nc-nd", "cc0", "pdm"],
+                    },
+                    "page_size": {"type": "integer", "minimum": 1, "maximum": 50, "default": 20},
+                    "page": {"type": "integer", "minimum": 1, "default": 1},
+                },
+                required=["query"],
+                path="/images/",
+                query={
+                    "q": "{query}", "category": "{category}", "license": "{license}",
+                    "page_size": "{page_size}", "page": "{page}",
+                },
+                data={
+                    "results": path("results"),
+                    "count": {"$length": path("results")},
+                    "total": path("result_count"),
+                },
+                total_path="result_count",
+                next_path={"current": "page", "count": "page_count"},
+                primitive=primitive(
+                    kind="document",
+                    items_path="results",
+                    id=item("id"),
+                    title=item("title"),
+                    fields={
+                        "document_type": "image",
+                        "url": item("foreign_landing_url"),
+                        "authors": {"$list": item("creator")},
+                        "attributes": {
+                            "creator_url": item("creator_url"),
+                            "license": item("license"),
+                            "license_version": item("license_version"),
+                            "license_url": item("license_url"),
+                            "attribution": item("attribution"),
+                            "source": item("source"),
+                            "image_url": item("url"),
+                            "width": item("width"),
+                            "height": item("height"),
+                        },
+                    },
+                ),
+            ),
         ],
     ),
     manifest(
@@ -661,7 +715,7 @@ MANIFESTS = [
     manifest(
         id="github",
         name="GitHub",
-        description="Read public repositories and users from GitHub.",
+        description="Read public repositories, software releases and users from GitHub.",
         homepage="https://github.com",
         license="GitHub terms; repository licenses vary",
         attribution="GitHub",
@@ -696,6 +750,17 @@ MANIFESTS = [
                         "url": item("html_url"),
                         "summary": item("description"),
                         "labels": item("topics"),
+                        "attributes": {
+                            "stargazers_count": item("stargazers_count"),
+                            "forks_count": item("forks_count"),
+                            "open_issues_count": item("open_issues_count"),
+                            "language": item("language"),
+                            "default_branch": item("default_branch"),
+                            "archived": item("archived"),
+                            "license_spdx": item("license.spdx_id"),
+                            "created_at": item("created_at"),
+                            "pushed_at": item("pushed_at"),
+                        },
                     },
                 ),
             ),
@@ -716,6 +781,36 @@ MANIFESTS = [
                         "entity_type": "github_user",
                         "url": item("html_url"),
                         "summary": item("bio"),
+                    },
+                ),
+            ),
+            capability(
+                id="releases.latest",
+                summary=(
+                    "Read a GitHub project's latest published release with version tag, "
+                    "publication date and release notes. Excludes drafts and prereleases."
+                ),
+                properties={
+                    "owner": {"type": "string", "pattern": "^[a-zA-Z0-9_-]+$"},
+                    "repo": {"type": "string", "pattern": "^[.]*[a-zA-Z0-9_-][a-zA-Z0-9_.-]*$"},
+                },
+                required=["owner", "repo"],
+                path="/repos/{owner}/{repo}/releases/latest",
+                data={"release": path("$")},
+                primitive=primitive(
+                    kind="document",
+                    items_path="$",
+                    id=item("id"),
+                    title=item("tag_name"),
+                    fields={
+                        "document_type": "software_release",
+                        "url": item("html_url"),
+                        "content": item("body"),
+                        "published_at": item("published_at"),
+                        "attributes": {
+                            "release_name": item("name"),
+                            "tag_name": item("tag_name"),
+                        },
                     },
                 ),
             ),
@@ -809,9 +904,49 @@ MANIFESTS = [
                         "url": item("info.home_page"),
                         "summary": item("info.summary"),
                         "labels": {"$list": item("info.keywords")},
+                        "attributes": {
+                            "version": item("info.version"),
+                            "requires_python": item("info.requires_python"),
+                            "license_expression": item("info.license_expression"),
+                        },
                     },
                 ),
-            )
+            ),
+            capability(
+                id="releases.get",
+                summary=(
+                    "Get metadata and distribution files for one PyPI project version. "
+                    "Use the PyPI release feed to find recent versions."
+                ),
+                properties={
+                    "project": {
+                        "type": "string",
+                        "pattern": r"^[A-Za-z0-9]([A-Za-z0-9._-]{0,98}[A-Za-z0-9])?$",
+                    },
+                    "version": {"type": "string", "pattern": r"^[A-Za-z0-9][A-Za-z0-9._!+-]*$"},
+                },
+                required=["project", "version"],
+                path="/{project}/{version}/json",
+                data={"release": path("$")},
+                primitive=primitive(
+                    kind="entity",
+                    items_path="$",
+                    id=item("info.release_url"),
+                    title={"$concat": [item("info.name"), " ", item("info.version")]},
+                    fields={
+                        "name": item("info.name"),
+                        "entity_type": "pypi_release",
+                        "url": item("info.release_url"),
+                        "summary": item("info.summary"),
+                        "attributes": {
+                            "version": item("info.version"),
+                            "requires_python": item("info.requires_python"),
+                            "license_expression": item("info.license_expression"),
+                            "yanked": item("info.yanked"),
+                        },
+                    },
+                ),
+            ),
         ],
     ),
     manifest(

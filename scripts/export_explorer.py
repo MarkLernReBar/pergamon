@@ -67,7 +67,7 @@ GROUPS = {
     "arxiv crossref datacite doaj europepmc hal harvarddataverse nasa-ntrs "
     "nobelprize openalex openreview orcid pubmed zenodo",
     "Science & health": "openbeautyfacts who-gho "
-    "alphafold chembl clinicaltrials gbif inaturalist npi openfda "
+    "alphafold chembl clinicaltrials gbif inaturalist npi cms-hospitals openfda "
     "openfoodfacts pubchem uniprot",
     "Places & nature": "odh-stays listed-homes adsb-lol aviationweather citybikes mbta tfl swiss-transport "
     "arcgis eonet nagerdate noaa-coops nps nws openmeteo opentopodata "

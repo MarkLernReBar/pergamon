@@ -1,9 +1,12 @@
 from __future__ import annotations
 
+import calendar
+import re
+from datetime import date
 from typing import cast
 from urllib.parse import quote
 
-from pydantic import BaseModel, Field, JsonValue
+from pydantic import BaseModel, Field, JsonValue, field_validator, model_validator
 
 from pergamon.contracts import AdapterResult, CapabilityDescriptor, Page, ProviderDescriptor
 from pergamon.crossref_details import (
@@ -14,6 +17,7 @@ from pergamon.crossref_details import (
     notices_from_filter_items,
     parse_references,
     parse_update_entries,
+    work_date,
     work_title,
 )
 from pergamon.errors import ResourceNotFound, UpstreamError
@@ -22,6 +26,58 @@ from pergamon.providers.base import SourceAdapter
 from pergamon.providers.utils import as_list, as_object, optional_int
 
 CROSSREF_HOSTS = ("api.crossref.org",)
+
+_PARTIAL_DATE = re.compile(r"^(\d{4})(?:-(\d{2})(?:-(\d{2}))?)?$")
+_ARTICLE_SELECT = (
+    "DOI,title,container-title,ISSN,publisher,type,URL,author,issued,published,"
+    "is-referenced-by-count"
+)
+ARTICLES_CAVEAT = (
+    "Crossref records publication type. Verify whether a work was peer reviewed. "
+    "cited_by_count counts incoming citations matched by Crossref. Coverage varies by publisher. "
+    "An absent count means it was unavailable. Zero means Crossref reported none."
+)
+
+
+def _date_bounds(value: str) -> tuple[date, date]:
+    """First and last calendar day covered by a YYYY, YYYY-MM or YYYY-MM-DD string."""
+    match = _PARTIAL_DATE.match(value)
+    if match is None:
+        raise ValueError("Use YYYY, YYYY-MM or YYYY-MM-DD.")
+    year = int(match.group(1))
+    month = int(match.group(2)) if match.group(2) else None
+    day = int(match.group(3)) if match.group(3) else None
+    try:
+        if month is None:
+            return date(year, 1, 1), date(year, 12, 31)
+        last = calendar.monthrange(year, month)[1]
+        if day is None:
+            return date(year, month, 1), date(year, month, last)
+        return date(year, month, day), date(year, month, day)
+    except (ValueError, calendar.IllegalMonthError) as exc:
+        raise ValueError(f"{value} is not a real calendar date.") from exc
+
+
+class ArticlesSearchOptions(BaseModel, extra="forbid", str_strip_whitespace=True):
+    topic: str = Field(min_length=1, max_length=500)
+    from_date: str | None = Field(default=None, max_length=10)
+    until_date: str | None = Field(default=None, max_length=10)
+    limit: int = Field(default=20, ge=1, le=100)
+    offset: int = Field(default=0, ge=0, le=10_000)
+
+    @field_validator("from_date", "until_date")
+    @classmethod
+    def _check_date(cls, value: str | None) -> str | None:
+        if value is not None:
+            _date_bounds(value)
+        return value
+
+    @model_validator(mode="after")
+    def _check_order(self) -> ArticlesSearchOptions:
+        if self.from_date and self.until_date:
+            if _date_bounds(self.from_date)[0] > _date_bounds(self.until_date)[1]:
+                raise ValueError("from_date must not be after until_date.")
+        return self
 
 
 class WorksSearchOptions(BaseModel):
@@ -86,6 +142,16 @@ class CrossrefAdapter(SourceAdapter):
                     input_model=WorksSearchOptions,
                 ),
                 CapabilityDescriptor(
+                    id="articles.search",
+                    summary=(
+                        "Search Crossref journal articles by topic with optional inclusive "
+                        "publication dates (YYYY, YYYY-MM or YYYY-MM-DD); returns DOI, title, "
+                        "journal, date precision and Crossref's incoming citation count. "
+                        "Journal-article type is not proof of peer review."
+                    ),
+                    input_model=ArticlesSearchOptions,
+                ),
+                CapabilityDescriptor(
                     id="works.get",
                     summary="Retrieve citation metadata for one Crossref work by DOI.",
                     input_model=WorkOptions,
@@ -125,6 +191,8 @@ class CrossrefAdapter(SourceAdapter):
     ) -> AdapterResult:
         if capability_id == "works.search":
             return await self._search_works(cast(WorksSearchOptions, options))
+        if capability_id == "articles.search":
+            return await self._search_articles(cast(ArticlesSearchOptions, options))
         if capability_id == "works.get":
             return await self._get_work(cast(WorkOptions, options))
         if capability_id == "journals.get":
@@ -171,6 +239,51 @@ class CrossrefAdapter(SourceAdapter):
         return AdapterResult(
             data=data,
             source_urls=[result.url],
+            page=Page(next_cursor=next_cursor, total=total),
+            license="CC0 metadata; individual content licenses vary",
+            attribution="Crossref",
+        )
+
+    async def _search_articles(self, options: ArticlesSearchOptions) -> AdapterResult:
+        filters = ["type:journal-article"]
+        if options.from_date:
+            filters.append(f"from-pub-date:{options.from_date}")
+        if options.until_date:
+            filters.append(f"until-pub-date:{options.until_date}")
+        result = await self._http.get(
+            "https://api.crossref.org/works",
+            allowed_hosts=CROSSREF_HOSTS,
+            params={
+                "query": options.topic,
+                "filter": ",".join(filters),
+                "select": _ARTICLE_SELECT,
+                "rows": options.limit,
+                "offset": options.offset,
+            },
+        )
+        ensure_success(result, provider=self.provider_id)
+        payload = as_object(result.json(), context="Crossref articles response")
+        message = as_object(payload.get("message"), context="Crossref message")
+        items = as_list(message.get("items"), context="Crossref items")
+        total = optional_int(message.get("total-results"))
+        next_cursor = None
+        if items and total is not None and options.offset + len(items) < total:
+            next_cursor = str(options.offset + len(items))
+        data: dict[str, JsonValue] = {
+            "topic": options.topic,
+            "from_date": options.from_date,
+            "until_date": options.until_date,
+            "articles": [_article_row(item) for item in items],
+            "items": items,
+            "count": len(items),
+            "total": total,
+            "caveat": ARTICLES_CAVEAT,
+            "limitations": ARTICLES_CAVEAT,
+        }
+        return AdapterResult(
+            data=data,
+            source_urls=[result.source_url()],
+            upstream_status=result.status_code,
             page=Page(next_cursor=next_cursor, total=total),
             license="CC0 metadata; individual content licenses vary",
             attribution="Crossref",
@@ -360,3 +473,32 @@ class CrossrefAdapter(SourceAdapter):
             license="CC0 metadata; individual content licenses vary",
             attribution="Crossref",
         )
+
+
+def _first_text(value: JsonValue | None) -> str | None:
+    values = value if isinstance(value, list) else [value]
+    for item in values:
+        if isinstance(item, str) and item.strip():
+            return item.strip()
+    return None
+
+
+def _article_row(item: JsonValue) -> dict[str, JsonValue]:
+    record = as_object(item, context="Crossref article")
+    _, text, source = work_date(record)
+    precision = {4: "year", 7: "month", 10: "day"}.get(len(text)) if text else None
+    count = record.get("is-referenced-by-count")
+    cited_by = count if type(count) is int else None
+    return {
+        "doi": _first_text(record.get("DOI")),
+        "title": _first_text(record.get("title")),
+        "journal": _first_text(record.get("container-title")),
+        "publisher": _first_text(record.get("publisher")),
+        "type": _first_text(record.get("type")),
+        "url": _first_text(record.get("URL")),
+        "date": text,
+        "year": int(text[:4]) if text else None,
+        "date_precision": precision,
+        "date_source": source,
+        "cited_by_count": cited_by,
+    }

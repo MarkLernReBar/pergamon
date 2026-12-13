@@ -43,6 +43,7 @@ async def test_health_and_provider_catalog(settings) -> None:
     } <= provider_ids
     assert detail.status_code == 200
     assert {item["id"] for item in detail.json()["capability_schemas"]} == {
+        "articles.search",
         "works.search",
         "works.get",
         "journals.get",

@@ -36,13 +36,13 @@ def test_directory_matches_the_latest_observed_sample_for_each_operation():
         for provider in directory
         for op in provider["operations"]
     }
-    assert len(checks) == 1907
+    assert len(checks) == 1916
     for key, row in checks.items():
         assert operations[key] == row.model_dump(mode="json")
         assert (DOCS / row.report).is_file()
     assert all(value is None for key, value in operations.items() if key not in checks)
     assert Counter((c.kind, c.status) for c in checks.values()) == {
-        ("publisher", "passed"): 1898,
+        ("publisher", "passed"): 1907,
         ("publisher", "blocked"): 5,
         ("snapshot", "passed"): 3,
         ("local", "passed"): 1,
@@ -91,6 +91,22 @@ def test_trials_retain_failures_and_require_actual_retrieval():
     snapshot = next(r for r in rows if r.passed and r.mode == "snapshot")
     with pytest.raises(ValidationError, match="Offline"):
         Trial.model_validate({**snapshot.model_dump(), "requests": 1})
+
+
+def test_new_operation_trials_replay_the_examples_in_the_directory(monkeypatch):
+    monkeypatch.syspath_prepend(str(ROOT / "scripts/acceptance"))
+    from recheck_operations import INPUTS, TRIALS
+
+    trials = TRIALS.validate_json(INPUTS["0.8"].read_bytes())
+    examples = {
+        f"{p['id']}:{op['id']}": op["example"]
+        for p in json.loads((DOCS / "assets/providers.json").read_bytes())
+        for op in p["operations"]
+    }
+    assert len(trials) == len({t.key for t in trials}) == 9
+    for trial in trials:
+        assert trial.mode == "publisher" and trial.passed and trial.http == 200
+        assert trial.options == examples[trial.key]
 
 
 def test_discovery_separates_local_settings_from_published_evidence():

@@ -50,6 +50,14 @@ the same set of twelve operations over time. The index describes individual
 examples from different versions and environments. It cannot estimate uptime,
 indicate whether the publisher is online now, or establish general answer accuracy.
 
+## Recheck one operation
+
+The [0.8 trials](benchmarks/0.8/README.md) include the exact request options. Run the following command from a checkout to fetch one fresh sample and check the cached response. Change `--release` to use another published set of examples.
+
+```sh
+uv run --frozen python scripts/acceptance/recheck_operations.py --release 0.8 --only fdic-banks:deposits.branches --output /tmp/branch-check.json
+```
+
 ## Add evidence for a new operation
 
 Use the [provider guide](adding-a-provider.md) to add a reproducible live example.

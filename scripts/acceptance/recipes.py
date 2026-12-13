@@ -13,18 +13,45 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 import httpx
-from pydantic import BaseModel, ConfigDict, JsonValue, TypeAdapter
+from pydantic import BaseModel, ConfigDict, Field, JsonValue, TypeAdapter, field_validator
 from questions import Wire, server
 
 from pergamon import __version__
 from pergamon.providers.public_filings import DATASET_URL, README_URL
 from pergamon.questions import Changes, Fact, Row
 from pergamon.research import RecordCall
-from pergamon.workflow_models import WorkflowInfo, WorkflowReport
+from pergamon.workflow_models import WorkflowInfo, WorkflowReport, WorkflowRequest
+
+GALLERY = Path(__file__).resolve().parents[2] / "docs/assets/recipes.json"
 
 
 class Strict(BaseModel):
     model_config = ConfigDict(extra="forbid")
+
+
+class GalleryItem(Strict):
+    id: str = Field(pattern=r"^[a-z][a-z0-9-]*$")
+    title: str = Field(pattern=r"\S")
+    summary: str = Field(pattern=r"\S")
+    example: WorkflowRequest = Field(alias="recipe")
+
+    @field_validator("example")
+    @classmethod
+    def portable(cls, value: WorkflowRequest) -> WorkflowRequest:
+        if value.model_fields_set - {"workflow", "inputs", "limit"}:
+            raise ValueError("A recipe can only set workflow, inputs and limit.")
+        return value
+
+
+def gallery_items(path: Path = GALLERY, *, only: str | None = None) -> list[GalleryItem]:
+    entries = TypeAdapter(list[GalleryItem]).validate_json(path.read_bytes())
+    if not entries or len({e.id for e in entries}) != len(entries):
+        raise ValueError("Expected a nonempty gallery with unique recipe IDs")
+    if only is not None:
+        entries = [entry for entry in entries if entry.id == only]
+        if not entries:
+            raise ValueError(f"Unknown gallery recipe {only}")
+    return entries
 
 
 class Citation(Strict):
@@ -48,6 +75,7 @@ class Excerpt(Strict):
 
 class Run(Strict):
     workflow: str
+    recipe_sha256: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
     rows: int
     csv_rows: int
     csv_sha256: str
@@ -161,10 +189,16 @@ def check_rows(name: str, rows: list[Row]) -> None:
         raise ValueError("Unknown recipe")
 
 
-def sample(report: WorkflowReport, wire: Wire) -> Excerpt:
+def sample(report: WorkflowReport, wire: Wire, item: WorkflowInfo | GalleryItem) -> Excerpt:
     name = report.recipe.workflow
     require(report.status == "complete", f"{name} returned {report.status}")
-    check_rows(name, report.rows)
+    require(report.recipe.query_hash() == item.example.query_hash(), "Recipe inputs changed")
+    if isinstance(item, WorkflowInfo):
+        check_rows(name, report.rows)
+    else:
+        require(report.rows and report.sources, f"No rows for {item.id}")
+        if name == "monitor":
+            require(all(s.records for s in report.sources), "Empty watchlist source")
     sources: list[Source] = []
     revisions = {
         r.facts.get("snapshot_revision")
@@ -227,7 +261,7 @@ def sample(report: WorkflowReport, wire: Wire) -> Excerpt:
 async def exercise(
     client: httpx.AsyncClient,
     wire: Wire,
-    item: WorkflowInfo,
+    item: WorkflowInfo | GalleryItem,
 ) -> tuple[Run, Excerpt]:
     path = "/v1/workflows/run"
     payload = item.example.model_dump(mode="json", exclude_none=True)
@@ -241,7 +275,7 @@ async def exercise(
     response = (await client.post(path, json=payload)).raise_for_status()
     report = WorkflowReport.model_validate_json(response.content)
     require(plan.calls == report.calls and plan.alternatives == report.alternatives, "Plan drift")
-    public = sample(report, wire)
+    public = sample(report, wire, item)
     count = len(wire.hosts) - start
     wire.guard = True
     exported = (await client.post("/v1/workflows/export", json=response.json())).raise_for_status()
@@ -264,7 +298,7 @@ async def exercise(
     again = report.refresh().model_dump(mode="json", exclude_none=True)
     next_response = (await client.post(path, json=again)).raise_for_status()
     refreshed = WorkflowReport.model_validate_json(next_response.content)
-    sample(refreshed, wire)
+    sample(refreshed, wire, item)
     require(
         not any(s.provenance and s.provenance.cache_hit for s in refreshed.sources),
         "Refresh reused a cached answer",
@@ -275,6 +309,7 @@ async def exercise(
     require(count or source_count == len(report.sources), "No wire evidence")
     receipt = Run(
         workflow=item.id,
+        recipe_sha256=report.recipe.query_hash(),
         rows=len(report.rows),
         csv_rows=len(rows),
         csv_sha256=hashlib.sha256(exported.content).hexdigest(),
@@ -290,13 +325,18 @@ async def exercise(
     return receipt, public
 
 
-async def main(output: Path, examples: Path) -> int:
+async def main(
+    output: Path, examples: Path | None, gallery: bool = False, only: str | None = None
+) -> int:
     results: list[Run] = []
     samples: dict[str, Excerpt] = {}
     async with server(False) as (client, wire):
-        directory = (await client.get("/v1/workflows")).raise_for_status()
-        entries = TypeAdapter(list[WorkflowInfo]).validate_json(directory.content)
-        require({e.id for e in entries} == set(FIELDS), "Missing workflow")
+        if gallery:
+            entries = gallery_items(only=only)
+        else:
+            directory = (await client.get("/v1/workflows")).raise_for_status()
+            entries = TypeAdapter(list[WorkflowInfo]).validate_json(directory.content)
+            require({e.id for e in entries} == set(FIELDS), "Missing workflow")
         for item in entries:
             try:
                 receipt, example = await exercise(client, wire, item)
@@ -306,20 +346,26 @@ async def main(output: Path, examples: Path) -> int:
             print(item.id, receipt.rows, "rows checked, exported and refreshed", flush=True)
             results.append(receipt)
             samples[item.id] = example
-    if len(samples) != len(FIELDS):
+    if len(samples) != len(entries):
         return 1
     report = Results(version=__version__, checked_at=datetime.now(UTC), runs=results)
     await asyncio.to_thread(output.write_text, report.model_dump_json(indent=2) + "\n")
-    await asyncio.to_thread(
-        examples.write_bytes,
-        TypeAdapter(dict[str, Excerpt]).dump_json(samples, indent=2, exclude_none=True) + b"\n",
-    )
+    if examples:
+        await asyncio.to_thread(
+            examples.write_bytes,
+            TypeAdapter(dict[str, Excerpt]).dump_json(samples, indent=2, exclude_none=True) + b"\n",
+        )
     return 0
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--examples", type=Path, required=True)
+    target = parser.add_mutually_exclusive_group(required=True)
+    target.add_argument("--examples", type=Path, help="Write the eight built-in workflow excerpts")
+    target.add_argument("--gallery", action="store_true", help="Exercise the public recipe gallery")
+    parser.add_argument("--only", metavar="ID", help="Exercise one recipe from --gallery")
     args = parser.parse_args()
-    raise SystemExit(asyncio.run(main(args.output, args.examples)))
+    if args.only is not None and not args.gallery:
+        parser.error("--only requires --gallery")
+    raise SystemExit(asyncio.run(main(args.output, args.examples, args.gallery, args.only)))

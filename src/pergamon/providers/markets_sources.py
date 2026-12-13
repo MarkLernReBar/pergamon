@@ -576,6 +576,32 @@ class EurostatDataOptions(BaseModel, extra="forbid"):
         return self
 
 
+_MONTH = r"^\d{4}-(0[1-9]|1[0-2])$"
+_UNEMPLOYMENT_DATASET = "une_rt_m"
+# The one series this operation reads: monthly, seasonally adjusted, total sex,
+# ages 15-74 (code TOTAL), percentage of the labour force.
+_UNEMPLOYMENT_SERIES = {
+    "freq": "M",
+    "s_adj": "SA",
+    "age": "TOTAL",
+    "unit": "PC_ACT",
+    "sex": "T",
+}
+
+
+class EurostatUnemploymentOptions(BaseModel, extra="forbid"):
+    geo: str = Field(pattern=r"^[A-Za-z][A-Za-z0-9_]{1,9}$")
+    start: str = Field(pattern=_MONTH)
+    end: str | None = Field(default=None, pattern=_MONTH)
+
+    @model_validator(mode="after")
+    def _normalize(self) -> EurostatUnemploymentOptions:
+        self.geo = self.geo.upper()
+        if self.end is not None and self.end < self.start:
+            raise ValueError("end must not be before start")
+        return self
+
+
 class EurostatAdapter(InflationAdapter):
     provider_id = "eurostat"
 
@@ -593,19 +619,55 @@ class EurostatAdapter(InflationAdapter):
                     summary="Filtered slice of an allowlisted Eurostat dataset.",
                     input_model=EurostatDataOptions,
                 ),
+                CapabilityDescriptor(
+                    id="unemployment.monthly",
+                    summary=(
+                        "Monthly seasonally adjusted unemployment rate (total, ages 15-74, "
+                        "percent of labour force) for one country or aggregate over a month range."
+                    ),
+                    input_model=EurostatUnemploymentOptions,
+                ),
                 *super().describe().capabilities,
             ),
         )
 
     def primitive_capabilities(self) -> set[str]:
-        return {"macro.dataset", *super().primitive_capabilities()}
+        return {"macro.dataset", "unemployment.monthly", *super().primitive_capabilities()}
 
     async def execute(
         self, capability_id: str, options: BaseModel, *, request_id: str
     ) -> AdapterResult:
+        if capability_id == "unemployment.monthly":
+            return await self._unemployment(cast(EurostatUnemploymentOptions, options))
         if capability_id != "macro.dataset":
             return await super().execute(capability_id, options, request_id=request_id)
         return await self._dataset(cast(EurostatDataOptions, options))
+
+    async def _unemployment(self, options: EurostatUnemploymentOptions) -> AdapterResult:
+        params: dict[str, str] = {
+            "format": "JSON",
+            "lang": "EN",
+            **_UNEMPLOYMENT_SERIES,
+            "geo": options.geo,
+            "sinceTimePeriod": options.start,
+        }
+        if options.end is not None:
+            params["untilTimePeriod"] = options.end
+        result = await self._http.get(
+            f"https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/{_UNEMPLOYMENT_DATASET}",
+            allowed_hosts=EUROSTAT_HOSTS,
+            params=params,
+        )
+        ensure_success(result, provider=self.provider_id)
+        body = as_object(result.json(), context="Eurostat response")
+        data, observations = _eurostat_unemployment(body, options)
+        return AdapterResult(
+            data=data,
+            source_urls=[result.url],
+            primitives=observations,
+            attribution="Eurostat / European Commission",
+            cache_ttl_seconds=86_400,
+        )
 
     async def _dataset(self, options: EurostatDataOptions) -> AdapterResult:
         params: dict[str, str] = {
@@ -717,6 +779,127 @@ def _eurostat_observations(
             )
         )
     return rows, observations
+
+
+def _eurostat_categories(
+    dimension: dict[str, JsonValue], name: str
+) -> tuple[dict[str, int], dict[str, str]]:
+    info = as_object(dimension.get(name), context=f"Eurostat dimension {name}")
+    categories = as_object(info.get("category"), context=f"Eurostat category {name}")
+    raw_index = as_object(categories.get("index"), context=f"Eurostat index {name}")
+    raw_labels = as_object(categories.get("label"), context=f"Eurostat label {name}")
+    index = {
+        code: int(position)
+        for code, raw in raw_index.items()
+        if (position := number_value(raw)) is not None
+    }
+    return index, {code: text_value(raw_labels.get(code)) or code for code in index}
+
+
+def _eurostat_unemployment(
+    body: dict[str, JsonValue], options: EurostatUnemploymentOptions
+) -> tuple[JsonValue, list[Observation]]:
+    dims = [name for name in as_list(body.get("id")) or [] if isinstance(name, str)]
+    sizes = [size for size in as_list(body.get("size")) or [] if isinstance(size, int)]
+    expected_dims = {"geo", "time", *_UNEMPLOYMENT_SERIES}
+    if len(dims) != len(sizes) or len(dims) != len(expected_dims) or set(dims) != expected_dims:
+        raise UpstreamError("Eurostat response has unexpected JSON-stat dimensions")
+    dimension = as_object(body.get("dimension"), context="Eurostat dimensions")
+    size_of = dict(zip(dims, sizes, strict=True))
+    if size_of["geo"] == 0:
+        raise ResourceNotFound(f"Unknown Eurostat geography {options.geo}")
+    if any(size != 1 for name, size in size_of.items() if name != "time"):
+        raise UpstreamError("Eurostat response holds more than one series; expected one")
+    # Every non-time dimension has exactly one category, so the flat value key is the time index.
+    fixed: dict[str, tuple[str, str]] = {}
+    for name in dims:
+        if name == "time":
+            continue
+        index, labels = _eurostat_categories(dimension, name)
+        code = next(iter(index), "")
+        expected = options.geo if name == "geo" else _UNEMPLOYMENT_SERIES[name]
+        if code != expected:
+            raise UpstreamError(f"Eurostat returned {name}={code}, expected {expected}")
+        fixed[name] = (code, labels[code])
+    time_index, _ = _eurostat_categories(dimension, "time")
+    periods = {position: code for code, position in time_index.items()}
+    raw_values = body.get("value")
+    values: dict[str, JsonValue] = (
+        {str(i): item for i, item in enumerate(raw_values) if item is not None}
+        if isinstance(raw_values, list)
+        else as_object(raw_values, context="Eurostat values")
+    )
+    raw_status = body.get("status")
+    flags = raw_status if isinstance(raw_status, dict) else {}
+    extension = body.get("extension")
+    flag_labels: dict[str, JsonValue] = {}
+    if isinstance(extension, dict) and isinstance(extension.get("status"), dict):
+        status_ext = cast(dict[str, JsonValue], extension["status"])
+        if isinstance(status_ext.get("label"), dict):
+            flag_labels = cast(dict[str, JsonValue], status_ext["label"])
+    dataset_label = text_value(body.get("label")) or _UNEMPLOYMENT_DATASET
+    geo_code, geo_label = fixed["geo"]
+    unit_label = fixed["unit"][1]
+    rows: list[dict[str, JsonValue]] = []
+    observations: list[Observation] = []
+    for position in sorted(periods):
+        period = periods[position]
+        value = number_value(values.get(str(position)))
+        if value is None:
+            continue
+        flag = text_value(flags.get(str(position)))
+        flag_label = text_value(flag_labels.get(flag)) if flag else None
+        rows.append(
+            {
+                "period": period,
+                "date": f"{period}-01",
+                "value": value,
+                "unit": unit_label,
+                "flag": flag,
+                "flag_label": flag_label,
+            }
+        )
+        dimensions: dict[str, JsonValue] = {
+            "dataset": _UNEMPLOYMENT_DATASET,
+            "geo": geo_code,
+            "geo_label": geo_label,
+            "period": period,
+            "flag": flag,
+            "flag_label": flag_label,
+            **{name: code for name, (code, _) in fixed.items() if name != "geo"},
+        }
+        observations.append(
+            _observation(
+                "eurostat",
+                f"{_UNEMPLOYMENT_DATASET}/{geo_code}/{period}",
+                metric="unemployment_rate_monthly_sa",
+                value=value,
+                unit=unit_label,
+                title=f"{geo_label} unemployment rate {period}",
+                observed_at=datetime(int(period[:4]), int(period[5:7]), 1, tzinfo=UTC),
+                dimensions=dimensions,
+            )
+        )
+    if not rows:
+        raise ResourceNotFound(
+            f"No Eurostat unemployment values for {options.geo} from {options.start}"
+            + (f" to {options.end}" if options.end else "")
+        )
+    covered = {row["period"] for row in rows}
+    data: dict[str, JsonValue] = {
+        "dataset": _UNEMPLOYMENT_DATASET,
+        "label": dataset_label,
+        "updated": text_value(body.get("updated")),
+        "geo": geo_code,
+        "geo_label": geo_label,
+        "series": {name: {"code": code, "label": label} for name, (code, label) in fixed.items()},
+        "start": options.start,
+        "end": options.end,
+        "observations": cast(JsonValue, rows),
+        "count": len(rows),
+        "periods_without_values": [p for _, p in sorted(periods.items()) if p not in covered],
+    }
+    return data, observations
 
 
 class TradePreviewOptions(BaseModel, extra="forbid"):

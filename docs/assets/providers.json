@@ -7806,6 +7806,42 @@
     ]
   },
   {
+    "id": "cms-hospitals",
+    "name": "CMS Hospital Provider Cost Report",
+    "category": "Science & health",
+    "website": "https://data.cms.gov/provider-compliance/cost-reports/hospital-provider-cost-report",
+    "license": "U.S. Government public data; data.cms.gov terms apply",
+    "credit": "Centers for Medicare & Medicaid Services (CMS), Hospital Cost Report",
+    "operations": [
+      {
+        "id": "hospitals.search",
+        "summary": "Find hospitals by US state and minimum reported bed count. Each cost report includes the facility address, CMS number and reporting dates.",
+        "required": [
+          "state"
+        ],
+        "optional": [
+          "min_beds",
+          "bed_measure",
+          "report_year",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "state": "OR",
+          "min_beds": 301,
+          "report_year": 2024,
+          "limit": 3
+        },
+        "check": {
+          "status": "passed",
+          "kind": "publisher",
+          "checked_on": "2026-12-13",
+          "report": "benchmarks/0.8/operation-trials.json"
+        }
+      }
+    ]
+  },
+  {
     "id": "portal-catalogodatos-cnmc-es",
     "name": "CNMC Data",
     "category": "Web & data",
@@ -9308,6 +9344,31 @@
           "kind": "publisher",
           "checked_on": "2026-12-11",
           "report": "live-verification.json"
+        }
+      },
+      {
+        "id": "articles.search",
+        "summary": "Search Crossref journal articles by topic with optional inclusive publication dates (YYYY, YYYY-MM or YYYY-MM-DD); returns DOI, title, journal, date precision and Crossref's incoming citation count. Journal-article type is not proof of peer review.",
+        "required": [
+          "topic"
+        ],
+        "optional": [
+          "from_date",
+          "until_date",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "topic": "solar cell stability",
+          "from_date": "2020",
+          "until_date": "2022",
+          "limit": 3
+        },
+        "check": {
+          "status": "passed",
+          "kind": "publisher",
+          "checked_on": "2026-12-13",
+          "report": "benchmarks/0.8/operation-trials.json"
         }
       },
       {
@@ -15042,7 +15103,7 @@
     "operations": [
       {
         "id": "articles.search",
-        "summary": "Keyword search over DOAJ articles with page-based paging.",
+        "summary": "Search open-access journal articles by keyword in DOAJ, one page at a time.",
         "required": [
           "query"
         ],
@@ -16375,8 +16436,30 @@
         }
       },
       {
+        "id": "unemployment.monthly",
+        "summary": "Monthly seasonally adjusted unemployment rate (total, ages 15-74, percent of labour force) for one country or aggregate over a month range.",
+        "required": [
+          "geo",
+          "start"
+        ],
+        "optional": [
+          "end"
+        ],
+        "example": {
+          "geo": "DE",
+          "start": "2023-01",
+          "end": "2023-03"
+        },
+        "check": {
+          "status": "passed",
+          "kind": "publisher",
+          "checked_on": "2026-12-13",
+          "report": "benchmarks/0.8/operation-trials.json"
+        }
+      },
+      {
         "id": "cost_of_living.index",
-        "summary": "Get annual HICP inflation rates by country and month for a COICOP basket category.",
+        "summary": "Get annual HICP inflation rates by country or eurozone (EA) and month. Select a COICOP basket, such as food and non-alcoholic beverages (CP01).",
         "required": [
           "countries",
           "year"
@@ -16746,6 +16829,30 @@
           "kind": "publisher",
           "checked_on": "2026-12-11",
           "report": "source-expansion.json"
+        }
+      },
+      {
+        "id": "deposits.branches",
+        "summary": "List branch offices and their reported domestic deposits for a state and June 30 Summary of Deposits survey year.",
+        "required": [
+          "state",
+          "year"
+        ],
+        "optional": [
+          "cert",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "state": "MT",
+          "year": 2024,
+          "limit": 3
+        },
+        "check": {
+          "status": "passed",
+          "kind": "publisher",
+          "checked_on": "2026-12-13",
+          "report": "benchmarks/0.8/operation-trials.json"
         }
       }
     ]
@@ -18054,6 +18161,25 @@
           "kind": "publisher",
           "checked_on": "2026-12-11",
           "report": "live-verification.json"
+        }
+      },
+      {
+        "id": "releases.latest",
+        "summary": "Read a GitHub project's latest published release with version tag, publication date and release notes. Excludes drafts and prereleases.",
+        "required": [
+          "owner",
+          "repo"
+        ],
+        "optional": [],
+        "example": {
+          "owner": "astral-sh",
+          "repo": "uv"
+        },
+        "check": {
+          "status": "passed",
+          "kind": "publisher",
+          "checked_on": "2026-12-13",
+          "report": "benchmarks/0.8/operation-trials.json"
         }
       }
     ]
@@ -25722,6 +25848,29 @@
           "kind": "publisher",
           "checked_on": "2026-12-12",
           "report": "verification/alternatives-20261212T162058936208.jsonl"
+        }
+      },
+      {
+        "id": "contractors.washington",
+        "summary": "Search Washington contractor licenses by number or business name. Filter by license type (EC for electrical). Read L&I status, specialty and expiration date for each distinct license.",
+        "required": [],
+        "optional": [
+          "license_number",
+          "query",
+          "license_type",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "query": "A & J Electric",
+          "license_type": "EC",
+          "limit": 2
+        },
+        "check": {
+          "status": "passed",
+          "kind": "publisher",
+          "checked_on": "2026-12-13",
+          "report": "benchmarks/0.8/operation-trials.json"
         }
       }
     ]
@@ -35185,7 +35334,7 @@
     "operations": [
       {
         "id": "notes.search",
-        "summary": "Search public OpenReview notes and peer review discussions.",
+        "summary": "Search public OpenReview submissions and peer review discussions.",
         "required": [
           "term"
         ],
@@ -35275,6 +35424,31 @@
           "kind": "publisher",
           "checked_on": "2026-12-11",
           "report": "live-verification.json"
+        }
+      },
+      {
+        "id": "images.search",
+        "summary": "Find openly licensed images and photographs by topic, with creator, credit line, license and the original source page.",
+        "required": [
+          "query"
+        ],
+        "optional": [
+          "category",
+          "license",
+          "page_size",
+          "page"
+        ],
+        "example": {
+          "query": "redwood forest",
+          "category": "photograph",
+          "license": "by",
+          "page_size": 2
+        },
+        "check": {
+          "status": "passed",
+          "kind": "publisher",
+          "checked_on": "2026-12-13",
+          "report": "benchmarks/0.8/operation-trials.json"
         }
       }
     ]
@@ -36421,7 +36595,7 @@
     "operations": [
       {
         "id": "articles.search",
-        "summary": "Search PLOS article metadata by title or keyword query.",
+        "summary": "Search articles from open-access publisher PLOS by title or keyword.",
         "required": [
           "query"
         ],
@@ -39524,6 +39698,25 @@
           "checked_on": "2026-12-11",
           "report": "live-verification.json"
         }
+      },
+      {
+        "id": "releases.get",
+        "summary": "Get metadata and distribution files for one PyPI project version. Use the PyPI release feed to find recent versions.",
+        "required": [
+          "project",
+          "version"
+        ],
+        "optional": [],
+        "example": {
+          "project": "uv",
+          "version": "0.13.15"
+        },
+        "check": {
+          "status": "passed",
+          "kind": "publisher",
+          "checked_on": "2026-12-13",
+          "report": "benchmarks/0.8/operation-trials.json"
+        }
       }
     ]
   },
@@ -41671,6 +41864,26 @@
           "kind": "publisher",
           "checked_on": "2026-12-11",
           "report": "live-verification.json"
+        }
+      },
+      {
+        "id": "pypi.releases",
+        "summary": "Recent releases of one Python project from the PyPI release feed. Results can include prereleases and yanked uploads.",
+        "required": [
+          "project"
+        ],
+        "optional": [
+          "limit"
+        ],
+        "example": {
+          "project": "uv",
+          "limit": 3
+        },
+        "check": {
+          "status": "passed",
+          "kind": "publisher",
+          "checked_on": "2026-12-13",
+          "report": "benchmarks/0.8/operation-trials.json"
         }
       }
     ]
@@ -47500,7 +47713,7 @@
     "operations": [
       {
         "id": "series.observations",
-        "summary": "US unemployment, payrolls and CPI. Fetch up to 10 BLS series over up to 10 years.",
+        "summary": "US civilian unemployment, payrolls and CPI. Fetch up to 10 BLS series over up to 10 years.",
         "required": [
           "series_ids",
           "start_year",

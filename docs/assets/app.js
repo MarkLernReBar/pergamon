@@ -544,15 +544,8 @@ function indexTopics(groups) {
       if (best) ranked.push(best);
     }
     ranked.sort((a, b) => Number(b.primary) - Number(a.primary) || b.score - a.score);
-    // Different tasks can lead to the same operation. Show its scope once.
-    const seen = new Set();
     const cutoff = Math.max(0, ...ranked.map((row) => row.score)) * 0.30;
-    return ranked.filter((row) => {
-      const key = row.item.id + ":" + row.op;
-      if (seen.has(key) || (!row.primary && row.score < cutoff)) return false;
-      seen.add(key);
-      return true;
-    });
+    return ranked.filter((row) => row.primary || row.score >= cutoff);
   };
 }
 
@@ -719,15 +712,25 @@ function renderTasks() {
     relatedTasks ??= indexTopics(tasks);
     matches = relatedTasks(taskQuery.value);
   }
+  // Different tasks can lead to the same operation. Keep the best match in each view.
+  function inCategory(category) {
+    const seen = new Set();
+    return matches.filter(({task, item, op}) => {
+      if (category && task.category !== category) return false;
+      if (!queryTerms.length) return true;
+      const key = item.id + ":" + op;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+  }
   for (const button of byId("topics").children) {
     button.setAttribute("aria-pressed", String(button.value === topic));
-    const count = matches.filter(
-      ({ task }) => !button.value || task.category === button.value,
-    ).length;
+    const count = inCategory(button.value).length;
     button.querySelector("span").textContent = count;
     button.disabled = !count && button.value !== topic && button.value !== "";
   }
-  const filtered = matches.filter(({ task }) => !topic || task.category === topic);
+  const filtered = inCategory(topic);
   const start = page * perPage;
   const row = filtered.slice(start, start + perPage);
   byId("related-note").hidden = !row[0]?.summary;

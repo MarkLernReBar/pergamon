@@ -538,7 +538,10 @@ class DOAJAdapter(SourceAdapter):
             capabilities=(
                 CapabilityDescriptor(
                     id="articles.search",
-                    summary="Keyword search over DOAJ articles with page-based paging.",
+                    summary=(
+                        "Search open-access journal articles by keyword in DOAJ, "
+                        "one page at a time."
+                    ),
                     input_model=DOAJArticlesSearchOptions,
                 ),
                 CapabilityDescriptor(
@@ -839,7 +842,7 @@ class OpenReviewAdapter(SourceAdapter):
             capabilities=(
                 CapabilityDescriptor(
                     id="notes.search",
-                    summary="Search public OpenReview notes and peer review discussions.",
+                    summary="Search public OpenReview submissions and peer review discussions.",
                     input_model=OpenReviewNotesSearchOptions,
                 ),
                 CapabilityDescriptor(

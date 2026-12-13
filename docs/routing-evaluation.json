@@ -1,7 +1,7 @@
 {
   "field": {
     "supported": 143,
-    "top1": 126,
+    "top1": 127,
     "top3": 139,
     "unsupported": 11,
     "abstained": 11,
@@ -14,7 +14,7 @@
         "results": [
           "finra-brokercheck/companies.search",
           "brreg-enhetsregisteret/companies.search",
-          "gleif/lei-records.search"
+          "brreg-enhetsregisteret/companies.get"
         ],
         "rank": 1,
         "correct": true
@@ -63,7 +63,7 @@
         "results": [
           "finland-prh/companies.search",
           "business-licenses/businesses.search",
-          "fr-recherche-entreprises/companies.search"
+          "business-licenses/contractors.washington"
         ],
         "rank": 1,
         "correct": true
@@ -86,8 +86,8 @@
         ],
         "results": [
           "fdic-banks/institutions.search",
-          "fdic-banks/locations.search",
-          "fdic-banks/financials.get"
+          "fdic-banks/deposits.branches",
+          "fdic-banks/locations.search"
         ],
         "rank": 1,
         "correct": true
@@ -151,8 +151,8 @@
         ],
         "results": [
           "business-licenses/businesses.search",
-          "fr-recherche-entreprises/companies.search",
-          "brreg-enhetsregisteret/companies.search"
+          "business-licenses/contractors.washington",
+          "fr-recherche-entreprises/companies.search"
         ],
         "rank": 1,
         "correct": true
@@ -368,7 +368,7 @@
         "results": [
           "portal-data-wa-gov/datasets.search",
           "us-bank-charters/institutions.search",
-          "business-licenses/businesses.search"
+          "business-licenses/contractors.washington"
         ],
         "rank": 1,
         "correct": true
@@ -479,7 +479,8 @@
         ],
         "results": [
           "nasaimages/media.search",
-          "loc/items.search"
+          "loc/items.search",
+          "openverse/images.search"
         ],
         "rank": 1,
         "correct": true
@@ -491,8 +492,8 @@
         ],
         "results": [
           "openverse/audio.search",
-          "itunes/media.search",
-          "nasaimages/media.search"
+          "openverse/images.search",
+          "itunes/media.search"
         ],
         "rank": 1,
         "correct": true
@@ -638,7 +639,7 @@
         "results": [
           "chess/players.get",
           "bluesky/profiles.get",
-          "orcid/people.get"
+          "bluesky/profiles.search"
         ],
         "rank": 1,
         "correct": true
@@ -739,11 +740,11 @@
           "worldbank/indicators.series"
         ],
         "results": [
+          "eurostat/unemployment.monthly",
           "worldbank/indicators.series",
-          "dbnomics/observations.get",
-          "bls/series.observations"
+          "dbnomics/observations.get"
         ],
-        "rank": 1,
+        "rank": 2,
         "correct": true
       },
       {
@@ -752,11 +753,11 @@
           "bls/series.observations"
         ],
         "results": [
-          "dbnomics/observations.get",
           "bls/series.observations",
-          "worldbank/indicators.series"
+          "eurostat/unemployment.monthly",
+          "dbnomics/observations.get"
         ],
-        "rank": 2,
+        "rank": 1,
         "correct": true
       },
       {
@@ -792,6 +793,7 @@
         ],
         "results": [
           "treasury-fiscaldata/debt_to_penny.series",
+          "eurostat/unemployment.monthly",
           "steam-reviews/reviews.app"
         ],
         "rank": 1,
@@ -1081,7 +1083,7 @@
         "results": [
           "crossref/journals.get",
           "crossref/works.get",
-          "crossref/works.references"
+          "crossref/articles.search"
         ],
         "rank": 2,
         "correct": true
@@ -1093,8 +1095,8 @@
         ],
         "results": [
           "opencitations/citations.list",
-          "crossref/works.references",
-          "crossref/works.updates"
+          "crossref/articles.search",
+          "crossref/works.references"
         ],
         "rank": 1,
         "correct": true
@@ -1130,7 +1132,7 @@
         ],
         "results": [
           "pypi/packages.get",
-          "version-docs/python.resolve",
+          "pypi/releases.get",
           "contracts-finder/notices.buyer_contacts"
         ],
         "rank": 1,
@@ -1229,7 +1231,7 @@
         "results": [
           "dockerhub/repositories.search",
           "dockerhub/tags.list",
-          "oai/repository.identify"
+          "openverse/images.search"
         ],
         "rank": 1,
         "correct": true
@@ -1242,7 +1244,7 @@
         "results": [
           "github/repos.get",
           "github/users.get",
-          "dockerhub/repositories.search"
+          "github/releases.latest"
         ],
         "rank": 1,
         "correct": true
@@ -1433,7 +1435,7 @@
         "results": [
           "mbta/vehicles.by_route",
           "tfl/lines.status",
-          "tfl/bikepoints.search"
+          "openverse/images.search"
         ],
         "rank": 1,
         "correct": true
@@ -1493,7 +1495,8 @@
         ],
         "results": [
           "adsb-lol/aircraft.nearby",
-          "business-licenses/businesses.search"
+          "business-licenses/businesses.search",
+          "business-licenses/contractors.washington"
         ],
         "rank": 1,
         "correct": true
@@ -1591,6 +1594,7 @@
         ],
         "results": [
           "tfl/lines.status",
+          "openverse/images.search",
           "tfl/bikepoints.search"
         ],
         "rank": 1,
@@ -1615,8 +1619,8 @@
         ],
         "results": [
           "doaj/articles.search",
-          "doaj/articles.get",
-          "plos/articles.search"
+          "plos/articles.search",
+          "doaj/articles.get"
         ],
         "rank": 1,
         "correct": true
@@ -1652,11 +1656,11 @@
           "plos/articles.search"
         ],
         "results": [
+          "plos/articles.search",
           "doaj/articles.search",
-          "doaj/articles.get",
-          "plos/articles.search"
+          "doaj/articles.get"
         ],
-        "rank": 3,
+        "rank": 1,
         "correct": true
       },
       {
@@ -1701,8 +1705,8 @@
         ],
         "results": [
           "openreview/notes.search",
-          "steam-reviews/reviews.app",
-          "uk-parliament/members.search"
+          "crossref/articles.search",
+          "steam-reviews/reviews.app"
         ],
         "rank": 1,
         "correct": true
@@ -1768,7 +1772,7 @@
         "results": [
           "gdelt/news.search",
           "spaceflightnews/articles.search",
-          "devto/articles.search"
+          "crossref/articles.search"
         ],
         "rank": 1,
         "correct": true
@@ -2173,7 +2177,8 @@
         ],
         "results": [
           "eurostat/cost_of_living.index",
-          "eurostat/macro.dataset"
+          "eurostat/macro.dataset",
+          "eurostat/unemployment.monthly"
         ],
         "rank": 1,
         "correct": true
@@ -2225,7 +2230,7 @@
         "results": [
           "arxiv/papers.search",
           "arxiv/papers.get",
-          "plos/articles.search"
+          "crossref/articles.search"
         ],
         "rank": null,
         "correct": false
@@ -2554,7 +2559,9 @@
           "pypi/packages.get"
         ],
         "results": [
-          "pypi/packages.get"
+          "pypi/packages.get",
+          "pypi/releases.get",
+          "feeds/pypi.releases"
         ],
         "rank": 1,
         "correct": true
@@ -2591,7 +2598,7 @@
         "results": [
           "github/repos.get",
           "github/users.get",
-          "dockerhub/repositories.search"
+          "github/releases.latest"
         ],
         "rank": 1,
         "correct": true
@@ -2642,7 +2649,8 @@
         ],
         "results": [
           "gdelt/news.volume",
-          "gdelt/news.search"
+          "gdelt/news.search",
+          "doaj/articles.search"
         ],
         "rank": 1,
         "correct": true
@@ -2903,8 +2911,8 @@
         ],
         "results": [
           "fdic-banks/institutions.search",
-          "fdic-banks/locations.search",
-          "fdic-banks/financials.get"
+          "fdic-banks/deposits.branches",
+          "fdic-banks/locations.search"
         ],
         "rank": 1,
         "correct": true
@@ -3158,8 +3166,8 @@
         ],
         "results": [
           "eurostat/cost_of_living.index",
-          "cfpb-complaints/complaints.aggregate",
-          "cfpb-complaints/complaints.search"
+          "eurostat/unemployment.monthly",
+          "cfpb-complaints/complaints.aggregate"
         ],
         "rank": 1,
         "correct": true

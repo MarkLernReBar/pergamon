@@ -42,6 +42,17 @@ Useful commands while you work.
 
 For explorer changes, run `python -m http.server 8747 --bind 127.0.0.1` in a clean checkout, then open [the browser test](http://127.0.0.1:8747/tests/explorer.html). It checks mobile layout, deep links, filters and agreement between CLI, MCP and HTTP examples without calling providers.
 
+## Share a watchlist
+
+Add an entry to [the recipe gallery](docs/assets/recipes.json). Give it a unique lowercase slug, a title, a summary that states its scope and a `recipe` containing only `workflow`, `inputs` and an optional `limit`. Use public example inputs. Keep credentials, result data, prior snapshots and execution flags out of the file. Preserve the inputs of published examples so their dated checks remain reproducible.
+
+Open `docs/workflows.html#recipe/<slug>` on the local site and check preview, save and reopen. Run the [workflow browser test](http://127.0.0.1:8747/tests/workflows.html) and the following commands. The second command contacts publishers. Replace `branch-deposits` with your ID and include the result counts and limitations in your pull request.
+
+```sh
+uv run --extra dev pytest tests/test_workflows.py tests/test_workflow_evidence.py
+uv run --frozen python scripts/acceptance/recipes.py --gallery --only branch-deposits --output /tmp/recipe-check.json
+```
+
 ## Add a provider
 
 The full steps live in [docs/adding-a-provider.md](docs/adding-a-provider.md). The short version follows.

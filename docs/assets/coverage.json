@@ -148,9 +148,10 @@
     "fit": "direct",
     "operations": [
       "business-licenses:businesses.search",
-      "socrata:records.query"
+      "socrata:records.query",
+      "business-licenses:contractors.washington"
     ],
-    "verify": "Identify operators in a named category on a given date. Reconcile to the underlying register, including multiple sites per operator."
+    "verify": "For Washington contractors, match the license number and type. Compare agency status and expiration for each license, including numbers that were reissued. Other local registers vary by site."
   },
   {
     "task": "Government datasets",
@@ -266,18 +267,20 @@
     "fit": "direct",
     "operations": [
       "worldbank:indicators.series",
-      "bls:series.observations"
+      "bls:series.observations",
+      "eurostat:unemployment.monthly"
     ],
-    "verify": "Return the right series, geography, period and unit. Preserve revisions when refreshing."
+    "verify": "Match geography, units, reporting periods and seasonal adjustment. Eurostat reports monthly labour force percentages. Check revision flags and gaps before aggregating."
   },
   {
     "task": "Banking data",
     "fit": "partial",
     "operations": [
       "fdic-banks:institutions.get",
-      "fdic-banks:financials.get"
+      "fdic-banks:financials.get",
+      "fdic-banks:deposits.branches"
     ],
-    "verify": "Check the bank and holding company separately. Current retail offers require product-specific evidence."
+    "verify": "FDIC branch deposits are reported in thousands of US dollars on June 30. Reconcile all pages by certificate and year. Current retail offers require separate product evidence."
   },
   {
     "task": "News coverage",
@@ -305,9 +308,10 @@
       "crossref:works.references",
       "crossref:journals.works",
       "openalex:works.get",
-      "pubmed:articles.get"
+      "pubmed:articles.get",
+      "crossref:articles.search"
     ],
-    "verify": "Resolve a paper by topic and authors. Deduplicate by DOI, retain conflicting metadata and identify corrections."
+    "verify": "Search by topic and publication window, then deduplicate by DOI. Incoming citation counts depend on deposited links. Verify peer review with the journal."
   },
   {
     "task": "Reference material",
@@ -323,9 +327,12 @@
     "fit": "direct",
     "operations": [
       "npmjs:packages.get",
-      "pypi:packages.get"
+      "pypi:packages.get",
+      "github:releases.latest",
+      "feeds:pypi.releases",
+      "pypi:releases.get"
     ],
-    "verify": "Identify the intended project, registry and version. Reject similarly named packages in a different ecosystem."
+    "verify": "Check the repository, version and publication date. GitHub releases can differ from registry uploads. The PyPI feed may include prereleases. Read the exact version to check for withdrawal."
   },
   {
     "task": "App marketplaces",
@@ -398,11 +405,12 @@
   },
   {
     "task": "Creative assets",
-    "fit": "partial",
+    "fit": "direct",
     "operations": [
-      "openverse:audio.search"
+      "openverse:audio.search",
+      "openverse:images.search"
     ],
-    "verify": "Return an audio item with creator and usage terms. Expand to additional media formats separately."
+    "verify": "Search for audio or images. For a photograph, inspect its credit line, creator and license at the original source before reuse. Terms vary by item."
   },
   {
     "task": "Books and screen titles",
@@ -489,9 +497,10 @@
     "fit": "direct",
     "operations": [
       "npi:providers.get",
-      "npi:providers.search"
+      "npi:providers.search",
+      "cms-hospitals:hospitals.search"
     ],
-    "verify": "Disambiguate an organization and an individual by NPI and location. Verify record dates."
+    "verify": "Use an NPI for a provider. Identify each hospital cost report by CMS number and reporting period. A reported bed count does not establish current capacity."
   },
   {
     "task": "Life sciences reference",

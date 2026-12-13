@@ -1,0 +1,103 @@
+[
+  {
+    "id": "software-releases",
+    "title": "Track a software release",
+    "summary": "Compare the latest GitHub release of uv with recent PyPI uploads. The feed can include prereleases.",
+    "recipe": {
+      "workflow": "monitor",
+      "inputs": {
+        "calls": [
+          {"provider": "github", "capability": "releases.latest", "options": {"owner": "astral-sh", "repo": "uv"}},
+          {"provider": "feeds", "capability": "pypi.releases", "options": {"project": "uv", "limit": 3}}
+        ]
+      },
+      "limit": 3
+    }
+  },
+  {
+    "id": "branch-deposits",
+    "title": "Compare bank branches",
+    "summary": "Read one Montana bank’s profile and its June 2024 branch deposits. Amounts are in thousands of US dollars. The current profile may have changed since the survey.",
+    "recipe": {
+      "workflow": "monitor",
+      "inputs": {
+        "calls": [
+          {"provider": "fdic-banks", "capability": "institutions.get", "options": {"cert": 342}},
+          {"provider": "fdic-banks", "capability": "deposits.branches", "options": {"state": "MT", "year": 2024, "cert": 342, "limit": 20}}
+        ]
+      },
+      "limit": 20
+    }
+  },
+  {
+    "id": "monthly-unemployment",
+    "title": "Compare unemployment rates",
+    "summary": "Compare Germany and France over the same quarter. The monthly rates are seasonally adjusted percentages of the labour force.",
+    "recipe": {
+      "workflow": "monitor",
+      "inputs": {
+        "calls": [
+          {"provider": "eurostat", "capability": "unemployment.monthly", "options": {"geo": "DE", "start": "2024-01", "end": "2024-03"}},
+          {"provider": "eurostat", "capability": "unemployment.monthly", "options": {"geo": "FR", "start": "2024-01", "end": "2024-03"}}
+        ]
+      },
+      "limit": 3
+    }
+  },
+  {
+    "id": "solar-research",
+    "title": "Follow solar research",
+    "summary": "Watch for journal articles on solar cell stability, with publication dates and incoming citation counts. Check peer review with the journal.",
+    "recipe": {
+      "workflow": "monitor",
+      "inputs": {
+        "calls": [
+          {"provider": "crossref", "capability": "articles.search", "options": {"topic": "perovskite solar cell stability", "from_date": "2023", "limit": 5}}
+        ]
+      },
+      "limit": 5
+    }
+  },
+  {
+    "id": "photo-credits",
+    "title": "Find photos with credits",
+    "summary": "Search Openverse for redwood photographs under CC BY. Check the original page and license terms before reuse.",
+    "recipe": {
+      "workflow": "monitor",
+      "inputs": {
+        "calls": [
+          {"provider": "openverse", "capability": "images.search", "options": {"query": "redwood forest", "category": "photograph", "license": "by", "page_size": 2}}
+        ]
+      },
+      "limit": 2
+    }
+  },
+  {
+    "id": "contractor-licenses",
+    "title": "Check a contractor’s licenses",
+    "summary": "Look up an electrical contractor in Washington. Compare individual license numbers, statuses and dates, then confirm the current record with Labor & Industries.",
+    "recipe": {
+      "workflow": "monitor",
+      "inputs": {
+        "calls": [
+          {"provider": "business-licenses", "capability": "contractors.washington", "options": {"query": "A & J Electric", "license_type": "EC", "limit": 5}}
+        ]
+      },
+      "limit": 5
+    }
+  },
+  {
+    "id": "hospital-beds",
+    "title": "Check hospital bed counts",
+    "summary": "Find Oregon cost reports with more than 300 reported beds including subproviders. Check each reporting period. Current capacity may differ.",
+    "recipe": {
+      "workflow": "monitor",
+      "inputs": {
+        "calls": [
+          {"provider": "cms-hospitals", "capability": "hospitals.search", "options": {"state": "OR", "min_beds": 301, "bed_measure": "total", "report_year": 2024, "limit": 20}}
+        ]
+      },
+      "limit": 20
+    }
+  }
+]

@@ -33,6 +33,8 @@ Use `HttpGateway` with an explicit host allow-list. Do not construct an arbitrar
 
 For upstream non-2xx responses, call `ensure_success()`. Convert a genuine missing record to `ResourceNotFound` only when that is the upstream's meaning.
 
+For manifest pagination, set `response.next_path` to the path of a publisher cursor. When a publisher returns one-based page numbers and a page count, use `"next_path": {"current": "page", "count": "page_count"}` as in [Openverse](../src/pergamon/manifests/openverse.json). Both paths must resolve to integers. The adapter emits the next page only while the current page is below the count.
+
 ## 5. Register it
 
 Add the adapter to `build_adapters()` in `src/pergamon/providers/factory.py`. Manifests are loaded automatically from `src/pergamon/manifests/`; do not register them individually. If it needs settings, accept `Settings` in its constructor. Multi-site adapters must use configured aliases (for example `wordpress_sites`, `socrata_sites`, or `ckan_sites`) rather than accepting arbitrary hosts.

@@ -330,6 +330,17 @@ PYPI_PAGE = {
     }
 }
 
+PYPI_RELEASE = {
+    "info": {
+        "name": "uv",
+        "version": "0.13.15",
+        "release_url": "https://pypi.org/project/uv/0.13.15/",
+        "requires_python": ">=3.8",
+        "yanked": False,
+    },
+    "urls": [],
+}
+
 
 def _transport(handler: Callable[[httpx.Request], httpx.Response]) -> httpx.MockTransport:
     return httpx.MockTransport(handler)
@@ -342,7 +353,13 @@ async def test_live_check_passes_when_the_gateway_returns_typed_records(settings
 
     def handler(request: httpx.Request) -> httpx.Response:
         seen.append(str(request.url))
-        return httpx.Response(200, json=PYPI_PAGE)
+        return httpx.Response(
+            200,
+            json={
+                "/pypi/requests/json": PYPI_PAGE,
+                "/pypi/uv/0.13.15/json": PYPI_RELEASE,
+            }[request.url.path],
+        )
 
     report = await cs.run(
         "pypi", live=True, settings=settings, http_transport=_transport(handler), resolve_dns=False
@@ -350,25 +367,32 @@ async def test_live_check_passes_when_the_gateway_returns_typed_records(settings
     assert report is not None
     assert not report.failed(strict=False), report.results
     live = [r for r in report.results if r.check == "live"]
-    assert [r.status for r in live] == ["ok"]
-    assert (
-        "'requests'" in live[0].message and "https://pypi.org/pypi/requests/json" in live[0].message
-    )
-    assert set(seen) == {"https://pypi.org/pypi/requests/json"}
+    assert [(r.operation, r.status) for r in live] == [
+        ("packages.get", "ok"),
+        ("releases.get", "ok"),
+    ]
+    assert "'requests'" in live[0].message
+    assert "https://pypi.org/pypi/requests/json" in live[0].message
+    assert "'uv 0.13.15'" in live[1].message
+    assert "https://pypi.org/pypi/uv/0.13.15/json" in live[1].message
+    assert sorted(seen) == [
+        "https://pypi.org/pypi/requests/json",
+        "https://pypi.org/pypi/uv/0.13.15/json",
+    ]
 
 
 @pytest.mark.parametrize(
-    ("response", "fragment"),
+    ("response", "package_reason", "release_reason"),
     [
-        (httpx.Response(404, json={"message": "Not Found"}), "404"),
-        (httpx.Response(500, json={}), "500"),
-        (httpx.Response(429, headers={"Retry-After": "2700"}, json={}), "429"),
-        (httpx.Response(200, json={"info": {}}), "title"),
-        (httpx.Response(200, text="<html>blocked</html>"), "upstream"),
+        (httpx.Response(404, json={"message": "Not Found"}), "404", "404"),
+        (httpx.Response(500, json={}), "500", "500"),
+        (httpx.Response(429, headers={"Retry-After": "2700"}, json={}), "429", "429"),
+        (httpx.Response(200, json={"info": {}}), "title", "['entity', 'name']"),
+        (httpx.Response(200, text="<html>blocked</html>"), "upstream", "upstream"),
     ],
 )
 async def test_live_check_fails_with_a_readable_reason(
-    settings: Settings, response: httpx.Response, fragment: str
+    settings: Settings, response: httpx.Response, package_reason: str, release_reason: str
 ) -> None:
     import check_source as cs
 
@@ -382,9 +406,13 @@ async def test_live_check_fails_with_a_readable_reason(
     assert report is not None
     assert report.failed(strict=False)
     live = [r for r in report.results if r.check == "live"]
-    assert [r.status for r in live] == ["error"]
-    assert fragment in live[0].message
-    assert "Traceback" not in live[0].message
+    assert [(r.operation, r.status) for r in live] == [
+        ("packages.get", "error"),
+        ("releases.get", "error"),
+    ]
+    for result, fragment in zip(live, (package_reason, release_reason), strict=True):
+        assert fragment in result.message
+        assert "Traceback" not in result.message
 
 
 async def test_live_check_marks_a_missing_credential_unverified_and_never_calls_out(
@@ -418,7 +446,7 @@ def test_command_line_reports_a_passing_offline_check(capsys: pytest.CaptureFixt
 
     assert cs.main(["crossref"]) == 0
     out = capsys.readouterr().out
-    assert "crossref (Crossref): 6 operations, offline" in out
+    assert "crossref (Crossref): 7 operations, offline" in out
     assert "passed: 0 error" in out and "--live" in out
 
 

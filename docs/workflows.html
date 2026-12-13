@@ -8,8 +8,8 @@
   <link rel="icon" href="assets/mark.svg" />
   <link rel="stylesheet" href="assets/site.css" />
   <link rel="stylesheet" href="assets/coverage.css" />
-  <link rel="stylesheet" href="assets/workflows.css?v=fca238d286" />
-  <script defer src="assets/workflows.js?v=699f2d9435"></script>
+  <link rel="stylesheet" href="assets/workflows.css?v=334b5f202c" />
+  <script defer src="assets/workflows.js?v=74025dc287"></script>
 </head>
 <body>
   <main class="scope wrap play">
@@ -19,8 +19,9 @@
     </div>
     <p class="eyebrow">Field guide &nbsp; / &nbsp; Workflows</p>
     <h1>Try a workflow</h1>
-    <p class="deck">Edit an example and copy the request to run it locally. The examples below show
-      saved records and their sources. Your inputs stay in this browser.</p>
+    <p class="deck">Start with a recipe or build a request in the editor. Your inputs stay in
+      this browser. Run the saved request on your own gateway.</p>
+    <button type="button" id="jump-editor" hidden>Jump to the workflow editor ↓</button>
 
     <p id="state" class="wf-state" role="status" aria-live="polite">Loading workflows…</p>
     <div id="failed" class="wf-notice" role="alert" hidden>
@@ -30,6 +31,13 @@
     <noscript><p class="wf-notice">This playground needs JavaScript. Read the
       <a href="assets/workflows.json">workflow list</a> as JSON.</p></noscript>
 
+    <section class="wf-recipes" id="recipes" aria-labelledby="recipes-title" hidden>
+      <h2 id="recipes-title">Reviewed recipes</h2>
+      <p class="wf-hint">Choose a starting point. Each recipe opens in preview mode.</p>
+      <p id="recipes-notice" class="wf-notice" role="status" hidden></p>
+      <ul id="recipe-list" class="wf-gallery"></ul>
+    </section>
+
     <div class="wf-layout" id="playground" hidden>
       <section class="wf-picker" aria-labelledby="picker-title">
         <h2 id="picker-title">Workflows</h2>
@@ -38,6 +46,13 @@
       </section>
 
       <section class="wf-panel" id="panel" aria-labelledby="wf-title">
+        <div id="recipe-banner" class="wf-recipe-banner" hidden>
+          <p class="wf-kicker">Reviewed recipe · <span id="rb-workflow"></span></p>
+          <p id="rb-summary"></p>
+          <p class="wf-hint"><span id="rb-mode"></span>
+            <span id="rb-edited" hidden>You have changed it from the reviewed version.</span>
+            <a id="rb-back" href="#">Open the workflow example</a></p>
+        </div>
         <h2 id="wf-title" tabindex="-1"></h2>
         <p id="wf-scope" class="wf-scope"></p>
         <details id="wf-limits-box" class="wf-limits">

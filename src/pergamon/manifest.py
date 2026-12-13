@@ -46,10 +46,15 @@ class ManifestRequest(BaseModel):
     headers: dict[str, str] = Field(default_factory=dict)
 
 
+class NumberedPages(BaseModel, extra="forbid"):
+    current: str = Field(min_length=1)
+    count: str = Field(min_length=1)
+
+
 class ManifestResponse(BaseModel):
     data: JsonValue = Field(default_factory=lambda: cast(JsonValue, {"$path": "$"}))
     total_path: str | None = None
-    next_path: str | None = None
+    next_path: str | NumberedPages | None = None
 
 
 class ManifestPrimitive(BaseModel):
@@ -479,11 +484,17 @@ class DeclarativeAdapter(SourceAdapter):
             if capability.response.total_path
             else None
         )
-        next_cursor = (
-            string_value(_resolve_path(payload, capability.response.next_path))
-            if capability.response.next_path
-            else None
-        )
+        paging = capability.response.next_path
+        next_cursor = None
+        if isinstance(paging, NumberedPages):
+            current = _resolve_path(payload, paging.current)
+            count = _resolve_path(payload, paging.count)
+            if type(current) is not int or type(count) is not int or current < 1 or count < 0:
+                raise PrimitiveMappingError(f"{self.provider_id}: invalid page number or count")
+            if current < count:
+                next_cursor = str(current + 1)
+        elif paging:
+            next_cursor = string_value(_resolve_path(payload, paging))
         primitives: list[Primitive] = []
         if capability.primitive is not None:
             items_value = _resolve_path(payload, capability.primitive.items_path)

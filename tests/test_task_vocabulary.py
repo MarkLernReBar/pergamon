@@ -47,6 +47,34 @@ def _capabilities(registry: ProviderRegistry, task: str) -> list[str]:
 @pytest.mark.parametrize(
     ("task", "expected"),
     (
+        (
+            "Who holds the largest bank deposits by branch in Montana?",
+            "fdic-banks:deposits.branches",
+        ),
+        ("What was monthly unemployment in France last year?", "eurostat:unemployment.monthly"),
+        (
+            "Which Washington contractors have an electrical license and when does it expire?",
+            "business-licenses:contractors.washington",
+        ),
+        (
+            "Find licensed photos with attribution and a link to the original",
+            "openverse:images.search",
+        ),
+        ("Compare hospitals in Oregon with at least 250 beds", "cms-hospitals:hospitals.search"),
+        ("Look up recent Python package releases on PyPI", "feeds:pypi.releases"),
+        ("Fetch metadata for a specific PyPI version", "pypi:releases.get"),
+        ("track the version of our packages on PyPI", "pypi:releases.get"),
+        ("track my package versions on PyPI", "pypi:releases.get"),
+        ("where are my packages published on npm", "npmjs:packages.get"),
+        ("track our orders of federal contracts", "usaspending:awards.search"),
+        (
+            "Get the latest published software release notes for a GitHub repository",
+            "github:releases.latest",
+        ),
+        (
+            "Find academic journal articles by topic with publication dates and citation counts",
+            "crossref:articles.search",
+        ),
         # Vocabulary: how people name the subject, not just the provider's words.
         ("find a band in the music database", "musicbrainz:artists.search"),
         ("search music tracks by an artist", "deezer:tracks.search"),
@@ -89,6 +117,10 @@ def test_task_vocabulary_reaches_the_serving_capability(
     "task",
     (
         "where can I track my package with tracking number AB123456789CD",
+        "where is the courier bringing our online order",
+        "where on earth is the package I ordered last week",
+        "track my packages",
+        "where is my order from last week",
         "how much is my 2016 car worth if I sell it today",
         "what are the showtimes for a new movie at my local cinema",
         "how much is a round-trip flight from chicago to seattle next friday",

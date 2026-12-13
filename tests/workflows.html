@@ -71,9 +71,9 @@
       .filter(([k, v]) => v !== null && k !== "previous").map(([k, v]) => [k, strip(v)])) : value;
 
   // Unset and default-valued optional fields stay out of the command.
-  function expected(info) {
+  function expected(info, inputs = info.example.inputs) {
     const schema = info.input_schema;
-    return Object.fromEntries(Object.entries(strip(info.example.inputs)).filter(([key, value]) => {
+    return Object.fromEntries(Object.entries(strip(inputs)).filter(([key, value]) => {
       const spec = schema.properties[key];
       return (schema.required || []).includes(key) || !(spec && "default" in spec &&
         JSON.stringify(spec.default) === JSON.stringify(value));
@@ -398,6 +398,181 @@
     click(target, target.byId("wf-reset"));
     check(target.byId("recipe-cmd").textContent === "pergamon workflow --recipe pergamon-hiring.json --preview", "Reset did not restore the command");
 
+
+    // Reviewed recipes: the gallery lists whatever assets/recipes.json holds, and each one opens in preview.
+    const reviewed = await (await fetch(new URL("assets/recipes.json", docs))).json();
+    check(Array.isArray(reviewed) && reviewed.length > 0, "assets/recipes.json should list at least one recipe");
+    const cardsOf = view => [...view.byId("recipe-list").querySelectorAll("a")];
+    // The page under test sits behind a <base> tag, so follow the card's link inside the frame instead of leaving it.
+    const choose = (view, card) => {
+      card.addEventListener("click", event => { event.preventDefault(); view.win.location.hash = card.getAttribute("href").slice(1); }, {once: true});
+      click(view, card);
+    };
+    const infoOf = item => catalog.find(w => w.id === item.recipe.workflow);
+    const recipeLimit = item => item.recipe.limit ?? 5;
+    const plain = await open("");
+    await ready(plain);
+    check(!plain.byId("recipes").hidden && plain.byId("recipe-banner").hidden && plain.byId("recipes-notice").hidden,
+      "A plain page should list the recipes without opening one");
+    check(cardsOf(plain).map(a => a.dataset.id).join() === reviewed.map(r => r.id).join(), "The gallery lost or reordered a recipe");
+    for (const [index, card] of cardsOf(plain).entries()) {
+      const item = reviewed[index];
+      check(card.getAttribute("href") === "#recipe/" + item.id && card.tabIndex === 0 &&
+        card.textContent.includes(item.title) && card.textContent.includes(item.summary) && !card.hasAttribute("aria-current"),
+        "Gallery card is wrong for " + item.id);
+    }
+    for (const width of [320, 390, 900]) {
+      page.width = width;
+      await frames();
+      check(plain.doc.body.scrollWidth <= plain.win.innerWidth, "The gallery overflows at " + width);
+    }
+    page.width = 390;
+
+    // A direct link opens that recipe in preview mode, apart from the generic saved example.
+    for (const item of reviewed) {
+      const view = await open("#recipe/" + item.id);
+      await ready(view);
+      const info = infoOf(item);
+      const command = cli(view);
+      check(view.byId("wf-title").textContent === item.title && !view.byId("recipe-banner").hidden &&
+        view.byId("rb-summary").textContent === item.summary && view.byId("rb-workflow").textContent.includes(info.title),
+        "Direct link did not open the recipe " + item.id);
+      check(command.id === info.id && command.limit === recipeLimit(item) && command.flags.join() === "--preview" &&
+        JSON.stringify(command.inputs) === JSON.stringify(expected(info, item.recipe.inputs)),
+        "Recipe " + item.id + " did not open as its saved inputs in preview mode: " + command.text);
+      check(view.doc.querySelector('input[name="mode"][value="preview"]').checked && view.byId("wf-fresh").disabled &&
+        !view.byId("wf-copy").disabled && view.byId("problems").hidden, item.id + " is not a clean preview");
+      check(view.win.location.hash === "#recipe/" + item.id, "Opening a recipe rewrote the link");
+      check(view.byId("saved-badge").hidden && view.byId("saved-rows").children.length === 0 &&
+        /no saved output/.test(view.byId("saved-empty").textContent) && view.byId("saved-edited").hidden &&
+        view.byId("saved-sources-box").hidden, "A saved example was shown as the evidence of recipe " + item.id);
+      check(view.byId("recipe-cmd").textContent === `pergamon workflow --recipe pergamon-${item.id}.json --preview`,
+        "Recipe command names the wrong file for " + item.id);
+      check(cardsOf(view).filter(a => a.getAttribute("aria-current") === "page").map(a => a.dataset.id).join() === item.id &&
+        !view.byId("picker").querySelector("[aria-current]") && view.byId("recipe-banner").textContent.includes("Preview mode"),
+        "Only the open recipe should be marked");
+      check(view.win.performance.getEntriesByType("resource").every(entry => entry.name.startsWith(docs.origin)) &&
+        view.win.performance.getEntriesByType("resource").some(entry => entry.name.endsWith("assets/recipes.json")),
+        "Recipes were not read from the same origin file");
+      for (const width of [320, 390, 900]) {
+        page.width = width;
+        await frames();
+        check(view.doc.body.scrollWidth <= view.win.innerWidth, "Recipe " + item.id + " overflows at " + width);
+      }
+      page.width = 390;
+      for (const control of view.doc.querySelectorAll("#panel input:not([type=radio]), #panel select, #panel textarea")) {
+        check(control.labels && control.labels.length, "Unlabelled control in recipe " + item.id + ": " + control.id);
+      }
+    }
+
+    // Choose a card, edit, save, switch away and back. Each recipe keeps its own edits and its own output.
+    const flow = await open("");
+    await ready(flow);
+    watch(flow);
+    const [one, two] = reviewed;
+    choose(flow, cardsOf(flow)[0]);
+    await until(() => flow.byId("wf-title").textContent === one.title, "Choosing a card did not open the recipe");
+    await frames();
+    check(flow.win.location.hash === "#recipe/" + one.id && flow.doc.activeElement === flow.byId("wf-title"),
+      "Choosing a card did not move the link and focus to the recipe");
+    const top = flow.byId("recipe-banner").getBoundingClientRect().top;
+    check(top >= 0 && top < flow.win.innerHeight, "The recipe banner is outside the viewport");
+    check(flow.byId("rb-edited").hidden && flow.byId("wf-reset").textContent === "Reset to this recipe", "Unedited recipe flagged as edited");
+    const href = flow.win.location.href;
+    flow.doc.querySelector('input[name="mode"][value="run"]').click();
+    check(flow.byId("rb-mode").textContent.includes("Run mode") && !cli(flow).flags.includes("--preview"),
+      "The reviewed recipe still promises a preview when the command would run");
+    flow.doc.querySelector('input[name="mode"][value="preview"]').click();
+    check(flow.byId("rb-mode").textContent.includes("Preview mode") && cli(flow).flags.includes("--preview"),
+      "Switching back to preview left the banner out of sync");
+    const editedLimit = recipeLimit(one) === 3 ? 2 : 3;
+    type(flow, flow.byId("wf-limit"), String(editedLimit));
+    check(cli(flow).limit === editedLimit && cli(flow).id === one.recipe.workflow && !flow.byId("rb-edited").hidden &&
+      flow.byId("saved-edited").hidden && flow.win.location.href === href, "Editing a recipe did not update the request, or touched the link");
+    const edited = await saveText(flow);
+    const editedFile = JSON.parse(edited.text);
+    check(edited.name === `pergamon-${one.id}.json` && Object.keys(editedFile).join() === "workflow,inputs,limit" &&
+      editedFile.workflow === one.recipe.workflow && editedFile.limit === editedLimit &&
+      JSON.stringify(editedFile.inputs) === JSON.stringify(cli(flow).inputs), "A recipe did not save as its edited self: " + edited.text);
+    if (two) {
+      choose(flow, cardsOf(flow)[1]);
+      await until(() => flow.byId("wf-title").textContent === two.title, "Switching recipes did not open the second recipe");
+      check(cli(flow).limit === recipeLimit(two) && flow.byId("rb-edited").hidden && flow.byId("rb-summary").textContent === two.summary &&
+        JSON.stringify(cli(flow).inputs) === JSON.stringify(expected(infoOf(two), two.recipe.inputs)) &&
+        flow.byId("saved-rows").children.length === 0, "The first recipe's edits or output leaked into the second");
+      choose(flow, cardsOf(flow)[0]);
+      await until(() => flow.byId("wf-title").textContent === one.title, "Switching back did not open the first recipe");
+      check(cli(flow).limit === editedLimit && !flow.byId("rb-edited").hidden, "Switching back lost the edit");
+    }
+    const generic = infoOf(one);
+    flow.win.location.hash = generic.id;
+    await until(() => flow.byId("wf-title").textContent === generic.title, "The generic example did not open");
+    check(flow.byId("recipe-banner").hidden && JSON.stringify(cli(flow).inputs) === JSON.stringify(expected(generic)) &&
+      cli(flow).limit === generic.example.limit && flow.byId("picker").querySelector('[aria-current="page"]').dataset.id === generic.id &&
+      !cardsOf(flow).some(a => a.hasAttribute("aria-current")), "A recipe leaked into the generic example");
+    if (saved && saved[generic.id]) {
+      check(!flow.byId("saved-badge").hidden, "The generic example lost its saved output");
+    }
+    flow.win.location.hash = "recipe/" + one.id;
+    await until(() => flow.byId("wf-title").textContent === one.title, "Returning to the recipe failed");
+    check(flow.byId("saved-badge").hidden && cli(flow).limit === editedLimit, "Returning to a recipe showed the generic saved output");
+    click(flow, flow.byId("wf-reset"));
+    check(cli(flow).limit === recipeLimit(one) && flow.byId("rb-edited").hidden && flow.byId("wf-title").textContent === one.title,
+      "Reset did not restore the recipe");
+    choose(flow, flow.byId("rb-back"));
+    await until(() => flow.byId("wf-title").textContent === generic.title, "The back link did not open the generic example");
+    flow.win.location.hash = "recipe/" + one.id;
+    await until(() => flow.byId("wf-title").textContent === one.title, "Returning to the recipe failed again");
+    await load(flow, edited.name, edited.text);
+    check(flow.byId("wf-title").textContent === generic.title && flow.byId("recipe-banner").hidden &&
+      cli(flow).limit === editedLimit && /Opened pergamon-.*in preview mode/.test(flow.byId("recipe-status").textContent),
+      "A saved recipe file did not reopen through the file path");
+
+    // A missing, malformed or partly bad recipe file is explained, and the editor still works.
+    const stubRecipes = (body, status = 200) => 'const real=window.fetch.bind(window);window.fetch=(u,...a)=>String(u).includes("recipes.json")?' +
+      "Promise.resolve(new Response(" + JSON.stringify(body) + ",{status:" + status + "})):real(u,...a)";
+    const usable = view => !view.byId("playground").hidden && !view.byId("sample").hidden && view.byId("recipe-banner").hidden &&
+      view.byId("wf-title").textContent === catalog[0].title;
+    const unknown = await open("#recipe/nope");
+    await ready(unknown);
+    check(!unknown.byId("recipes-notice").hidden && /no reviewed recipe called “nope”/.test(unknown.byId("recipes-notice").textContent) &&
+      usable(unknown) && cardsOf(unknown).length === reviewed.length, "An unknown recipe link was not explained");
+    for (const [body, status, pattern, reason] of [
+      ["", 404, /could not be loaded \(HTTP 404\)/, "A missing recipe file"],
+      ["{oops", 200, /not valid JSON/, "A malformed recipe file"],
+      ["{}", 200, /not a list/, "A recipe file that is not a list"],
+    ]) {
+      const broken = await open("#recipe/" + one.id, stubRecipes(body, status));
+      await ready(broken);
+      const note = broken.byId("recipes-notice").textContent;
+      check(pattern.test(note) && /not opened because/.test(note) && /editor below still works/.test(note) &&
+        cardsOf(broken).length === 0 && usable(broken), reason + " was not explained: " + note);
+      const plainBroken = await open("", stubRecipes(body, status));
+      await ready(plainBroken);
+      check(pattern.test(plainBroken.byId("recipes-notice").textContent) && plainBroken.byId("sample").textContent !== "",
+        reason + " broke the plain editor");
+    }
+    const mixed = JSON.stringify([
+      one,
+      {...one, id: "bad-workflow", recipe: {...one.recipe, workflow: "nope"}},
+      {...one, id: "too-many", recipe: {...one.recipe, limit: 99}},
+      {...one, id: "bad-input", recipe: {...one.recipe, inputs: {...one.recipe.inputs, extra_field: 1}}},
+      {...one},
+      {id: "no-recipe", title: "No recipe", summary: ""},
+    ]);
+    const partial = await open("#recipe/bad-workflow", stubRecipes(mixed));
+    await ready(partial);
+    const partialNote = partial.byId("recipes-notice").textContent;
+    check(cardsOf(partial).map(a => a.dataset.id).join() === one.id && usable(partial) &&
+      /was not opened\. This page does not know the workflow "nope"/.test(partialNote) &&
+      /too-many: Use a whole number from 1 to 20/.test(partialNote) && /bad-input: Unknown input "extra_field"/.test(partialNote) &&
+      new RegExp(one.id + ": Another recipe already uses this id").test(partialNote) && /no-recipe: It has no recipe object/.test(partialNote),
+      "Bad recipe entries were not skipped with a reason: " + partialNote);
+    const survivor = await open("#recipe/" + one.id, stubRecipes(mixed));
+    await ready(survivor);
+    check(survivor.byId("wf-title").textContent === one.title && !survivor.byId("recipe-banner").hidden &&
+      /not shown/.test(survivor.byId("recipes-notice").textContent), "A good recipe did not open beside bad entries");
+
     // Failure states explain themselves and offer a way forward.
     const down = await open("", 'window.fetch=()=>Promise.reject(new Error("offline"))');
     await ready(down);
@@ -417,7 +592,7 @@
     check(bare.byId("picker").querySelector("a").getAttribute("aria-current") === "page", "Unknown anchor did not fall back");
 
     check(!window.workflowErrors.length, window.workflowErrors.join(" / "));
-    status.textContent = "PASS · Anchors, preview and run, CLI, HTTP and MCP requests, quoting, validation, monitor JSON, recipe download and reopen, refused recipe files, saved examples, failure states and mobile layout";
+    status.textContent = "PASS · Anchors, preview and run, CLI, HTTP and MCP requests, quoting, validation, monitor JSON, recipe download and reopen, refused recipe files, reviewed recipe gallery and direct links, saved examples, failure states and mobile layout";
   }
 
   try {

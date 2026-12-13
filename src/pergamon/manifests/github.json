@@ -1,7 +1,7 @@
 {
   "id": "github",
   "name": "GitHub",
-  "description": "Read public repositories and users from GitHub.",
+  "description": "Read public repositories, software releases and users from GitHub.",
   "homepage": "https://github.com",
   "license": "GitHub terms; repository licenses vary",
   "attribution": "GitHub",
@@ -141,6 +141,68 @@
           },
           "summary": {
             "$path": "bio"
+          }
+        }
+      }
+    },
+    {
+      "id": "releases.latest",
+      "summary": "Read a GitHub project's latest published release with version tag, publication date and release notes. Excludes drafts and prereleases.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "owner": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9_-]+$"
+          },
+          "repo": {
+            "type": "string",
+            "pattern": "^[.]*[a-zA-Z0-9_-][a-zA-Z0-9_.-]*$"
+          }
+        },
+        "required": [
+          "owner",
+          "repo"
+        ]
+      },
+      "request": {
+        "method": "GET",
+        "path": "/repos/{owner}/{repo}/releases/latest"
+      },
+      "response": {
+        "data": {
+          "release": {
+            "$path": "$"
+          }
+        }
+      },
+      "primitive": {
+        "kind": "document",
+        "items_path": "$",
+        "id": {
+          "$path": "id"
+        },
+        "title": {
+          "$path": "tag_name"
+        },
+        "fields": {
+          "document_type": "software_release",
+          "url": {
+            "$path": "html_url"
+          },
+          "content": {
+            "$path": "body"
+          },
+          "published_at": {
+            "$path": "published_at"
+          },
+          "attributes": {
+            "release_name": {
+              "$path": "name"
+            },
+            "tag_name": {
+              "$path": "tag_name"
+            }
           }
         }
       }

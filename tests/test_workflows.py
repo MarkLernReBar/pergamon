@@ -6,6 +6,7 @@ import csv
 import io
 import json
 from collections.abc import Callable
+from pathlib import Path
 
 import httpx
 import pytest
@@ -36,6 +37,21 @@ def api(settings: Settings, handler: Callable[[httpx.Request], httpx.Response]) 
 
 def offline(request: httpx.Request) -> httpx.Response:
     pytest.fail(f"Unexpected publisher request to {request.url.host}")
+
+
+def test_downloadable_watchlists_preview_the_published_calls_offline(settings):
+    gallery = Path(__file__).resolve().parents[1] / "docs/assets/recipes.json"
+    with api(settings, offline) as client:
+        for entry in json.loads(gallery.read_bytes()):
+            recipe = entry["recipe"]
+            preview = client.post(RUN, json={**recipe, "preview": True}).raise_for_status()
+            report = WorkflowReport.model_validate_json(preview.content)
+            assert report.status == "preview" and not report.sources
+            assert report.recipe.query_hash() == parse_workflow_request(recipe).query_hash()
+            if recipe["workflow"] == "monitor":
+                assert [c.model_dump(exclude_defaults=True) for c in report.calls] == recipe[
+                    "inputs"
+                ]["calls"]
 
 
 def test_directory_preview_and_validation_are_offline(settings, tmp_path):

@@ -75,6 +75,132 @@
           }
         }
       }
+    },
+    {
+      "id": "images.search",
+      "summary": "Find openly licensed images and photographs by topic, with creator, credit line, license and the original source page.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "category": {
+            "type": "string",
+            "pattern": "^[a-z_]+$",
+            "description": "For example, photograph."
+          },
+          "license": {
+            "type": "string",
+            "enum": [
+              "by",
+              "by-sa",
+              "by-nd",
+              "by-nc",
+              "by-nc-sa",
+              "by-nc-nd",
+              "cc0",
+              "pdm"
+            ]
+          },
+          "page_size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 20
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          }
+        },
+        "required": [
+          "query"
+        ]
+      },
+      "request": {
+        "method": "GET",
+        "path": "/images/",
+        "query": {
+          "q": "{query}",
+          "category": "{category}",
+          "license": "{license}",
+          "page_size": "{page_size}",
+          "page": "{page}"
+        }
+      },
+      "response": {
+        "data": {
+          "results": {
+            "$path": "results"
+          },
+          "count": {
+            "$length": {
+              "$path": "results"
+            }
+          },
+          "total": {
+            "$path": "result_count"
+          }
+        },
+        "total_path": "result_count",
+        "next_path": {
+          "current": "page",
+          "count": "page_count"
+        }
+      },
+      "primitive": {
+        "kind": "document",
+        "items_path": "results",
+        "id": {
+          "$path": "id"
+        },
+        "title": {
+          "$path": "title"
+        },
+        "fields": {
+          "document_type": "image",
+          "url": {
+            "$path": "foreign_landing_url"
+          },
+          "authors": {
+            "$list": {
+              "$path": "creator"
+            }
+          },
+          "attributes": {
+            "creator_url": {
+              "$path": "creator_url"
+            },
+            "license": {
+              "$path": "license"
+            },
+            "license_version": {
+              "$path": "license_version"
+            },
+            "license_url": {
+              "$path": "license_url"
+            },
+            "attribution": {
+              "$path": "attribution"
+            },
+            "source": {
+              "$path": "source"
+            },
+            "image_url": {
+              "$path": "url"
+            },
+            "width": {
+              "$path": "width"
+            },
+            "height": {
+              "$path": "height"
+            }
+          }
+        }
+      }
     }
   ],
   "cache_ttl_seconds": 3600

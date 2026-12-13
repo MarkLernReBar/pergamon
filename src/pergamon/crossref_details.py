@@ -9,9 +9,13 @@ means "no update metadata was returned", never "the work is clean".
 from __future__ import annotations
 
 import re
+from collections.abc import Mapping
+from datetime import UTC, datetime
 from typing import Literal
 
 from pydantic import BaseModel, Field, JsonValue
+
+from pergamon.primitive_utils import as_dict, as_list
 
 UpdateDirection = Literal["updated-by", "update-to"]
 
@@ -23,6 +27,36 @@ ABSENCE_CAVEAT = (
     "An empty list does not show that the work was never corrected or retracted; check the "
     "publisher page before treating it as unchanged."
 )
+
+
+def work_date(
+    record: Mapping[str, JsonValue]
+) -> tuple[datetime | None, str | None, str | None]:
+    """Return the publication timestamp, the date at its original precision, and its source."""
+    for key in ("published", "issued", "created"):
+        container = as_dict(record.get(key))
+        if container is None:
+            continue
+        parts = as_list(container.get("date-parts"))
+        if not parts:
+            continue
+        first = as_list(parts[0])
+        if not first:
+            continue
+        if any(type(part) is not int for part in first[:3]):
+            continue
+        values = [part for part in first[:3] if isinstance(part, int)]
+        if values:
+            year = values[0]
+            month = values[1] if len(values) > 1 else 1
+            day = values[2] if len(values) > 2 else 1
+            try:
+                value = datetime(year, month, day, tzinfo=UTC)
+            except ValueError:
+                return None, None, None
+            length = (4, 7, 10)[len(values) - 1]
+            return value, value.date().isoformat()[:length], key
+    return None, None, None
 
 
 def normalize_doi(value: str) -> str:

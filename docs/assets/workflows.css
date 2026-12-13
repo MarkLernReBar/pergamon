@@ -21,9 +21,28 @@
 .wf-picker a[aria-current="page"] { background: var(--navy); }
 .wf-picker a[aria-current="page"] b, .wf-picker a[aria-current="page"] span { color: white; }
 
+/* reviewed recipes */
+.wf-recipes { margin-top: 32px; }
+#jump-editor { background: transparent; color: var(--navy); font: 600 15px/1.45 Inter, system-ui, sans-serif; cursor: pointer; padding: 0; border: none; }
+#jump-editor:hover { text-decoration: underline; }
+.wf-layout, .wf-panel { scroll-margin-top: 20px; }
+.wf-recipes h2 { font: 600 12px Inter, system-ui, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin: 0 0 6px; }
+.wf-gallery { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+.scope .wf-gallery a { display: block; height: 100%; padding: 14px 16px; background: var(--white); border: 1px solid var(--border); border-top: 3px solid var(--navy); border-radius: 7px; text-decoration: none; }
+.wf-gallery a b { display: block; color: var(--navy); font: 600 18px/1.2 var(--serif); }
+.wf-gallery a span { display: block; margin-top: 4px; font-size: 13px; line-height: 1.45; color: var(--muted); }
+.scope .wf-gallery a:hover { background: var(--cream); text-decoration: none; }
+.scope .wf-gallery a[aria-current="page"] { background: var(--navy); border-color: var(--navy); }
+.wf-gallery a[aria-current="page"] b, .wf-gallery a[aria-current="page"] span { color: white; }
+.wf-recipe-banner { margin: 0 0 18px; padding: 14px 16px; background: var(--cream); border-left: 4px solid var(--navy); border-radius: 0 7px 7px 0; }
+.wf-recipe-banner p { margin: 0; }
+.wf-recipe-banner p + p { margin-top: 4px; }
+.wf-kicker { font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--navy); }
+.wf-recipe-banner a { color: var(--navy); font-weight: 600; }
+
 /* panel */
 .wf-panel { min-width: 0; }
-.wf-panel > h2 { color: var(--navy); font: 500 clamp(32px, 4vw, 46px)/1.1 var(--serif); letter-spacing: -.035em; margin: 0 0 10px; }
+.wf-panel > h2 { display: block; width: fit-content; max-width: 100%; color: var(--navy); font: 500 clamp(32px, 4vw, 46px)/1.1 var(--serif); letter-spacing: -.035em; margin: 0 0 16px; }
 .wf-panel > h2:focus-visible { outline-offset: 6px; }
 .wf-scope { max-width: 64ch; font-size: 17px; }
 .wf-limits { margin: 14px 0 24px; }
@@ -87,6 +106,7 @@ fieldset > .wf-field { margin-bottom: 18px; max-width: 220px; }
   .scope .wf-picker h2 { display: block; margin-bottom: 8px; }
   #workflow-select { display: block; width: 100%; height: 46px; padding: 0 12px; background: var(--white); color: var(--navy); border: 1px solid var(--border); border-radius: 6px; font: 600 16px/1.25 Inter, sans-serif; }
   .play .deck { margin-bottom: 24px; }
+  .wf-gallery { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 630px) {
   #wf-fields { grid-template-columns: 1fr; }

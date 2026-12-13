@@ -605,8 +605,8 @@ class InflationAdapter(SourceAdapter):
                 CapabilityDescriptor(
                     id="cost_of_living.index",
                     summary=(
-                        "Get annual HICP inflation rates by country and month "
-                        "for a COICOP basket category."
+                        "Get annual HICP inflation rates by country or eurozone (EA) and month. "
+                        "Select a COICOP basket, such as food and non-alcoholic beverages (CP01)."
                     ),
                     input_model=CostOfLivingOptions,
                 ),

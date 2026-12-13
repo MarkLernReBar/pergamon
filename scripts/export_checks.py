@@ -84,11 +84,14 @@ class MonitorRun(BaseModel):
     checks: list[Example]
 
 
-class Trial(Operation, extra="forbid"):
-    version: str
-    checked_at: AwareDatetime
+class TrialInput(Operation, extra="forbid"):
     options: dict[str, JsonValue]
     mode: Literal["publisher", "snapshot"]
+
+
+class Trial(TrialInput):
+    version: str
+    checked_at: AwareDatetime
     route: Literal["full", "compact"]
     total_ms: int = Field(ge=0)
     requests: int = Field(ge=0)

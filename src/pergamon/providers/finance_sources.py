@@ -32,6 +32,10 @@ FDIC_INSTITUTION_FIELDS = (
 )
 FDIC_FINANCIAL_FIELDS = "CERT,REPDTE,ASSET,DEP,NETINC,LNLSNET,EQ"
 FDIC_LOCATION_FIELDS = "CERT,NAME,CITY,STALP,ZIP,ADDRESS,COUNTY,MAINOFF"
+FDIC_BRANCH_DEPOSIT_FIELDS = (
+    "YEAR,CERT,RSSDID,NAMEFULL,NAMEHCR,RSSDHCR,UNINUMBR,BRNUM,NAMEBR,BKMO,BRSERTYP,"
+    "ADDRESBR,CITYBR,STALPBR,ZIPBR,CNTYNAMB,STCNTYBR,SIMS_LATITUDE,SIMS_LONGITUDE,DEPSUMBR"
+)
 FDIC_INSTITUTION_URL = "https://banks.data.fdic.gov/bankfind-suite/bankfind/details/{cert}"
 CFPB_COMPLAINT_URL = (
     "https://www.consumerfinance.gov/data-research/consumer-complaints/search/detail/{id}"
@@ -124,6 +128,14 @@ class FDICLocationsOptions(BaseModel, extra="forbid"):
     offset: int = Field(default=0, ge=0, le=10_000)
 
 
+class FDICBranchDepositsOptions(BaseModel, extra="forbid"):
+    state: str = Field(pattern=r"^[A-Za-z]{2}$")
+    year: int = Field(ge=1994)
+    cert: int | None = Field(default=None, ge=1, le=999_999)
+    limit: int = Field(default=100, ge=1, le=500)
+    offset: int = Field(default=0, ge=0, le=10_000)
+
+
 class FDICAdapter(SourceAdapter):
     provider_id = "fdic-banks"
 
@@ -132,7 +144,13 @@ class FDICAdapter(SourceAdapter):
         super().__init__()
 
     def primitive_capabilities(self) -> set[str]:
-        return {"institutions.search", "institutions.get", "locations.search", "financials.get"}
+        return {
+            "institutions.search",
+            "institutions.get",
+            "locations.search",
+            "financials.get",
+            "deposits.branches",
+        }
 
     def describe(self) -> ProviderDescriptor:
         return ProviderDescriptor(
@@ -166,6 +184,14 @@ class FDICAdapter(SourceAdapter):
                     summary="List branch offices reported for a certificate number.",
                     input_model=FDICLocationsOptions,
                 ),
+                CapabilityDescriptor(
+                    id="deposits.branches",
+                    summary=(
+                        "List branch offices and their reported domestic deposits for a state "
+                        "and June 30 Summary of Deposits survey year."
+                    ),
+                    input_model=FDICBranchDepositsOptions,
+                ),
             ),
         )
 
@@ -180,6 +206,8 @@ class FDICAdapter(SourceAdapter):
             return await self._get_financials(cast(FDICFinancialsOptions, options))
         if capability_id == "locations.search":
             return await self._search_locations(cast(FDICLocationsOptions, options))
+        if capability_id == "deposits.branches":
+            return await self._branch_deposits(cast(FDICBranchDepositsOptions, options))
         raise UpstreamError(f"Unsupported capability: {capability_id}")
 
     async def _get(self, path: str, params: dict[str, str | int]) -> HttpResult:
@@ -450,6 +478,168 @@ class FDICAdapter(SourceAdapter):
                     if options.offset + options.limit < total
                     else None
                 ),
+                total=total,
+            ),
+            cache_ttl_seconds=43_200,
+        )
+
+    async def _branch_deposits(self, options: FDICBranchDepositsOptions) -> AdapterResult:
+        state = options.state.upper()
+        filters = f'STALPBR:"{state}" AND YEAR:{options.year}'
+        if options.cert is not None:
+            filters += f" AND CERT:{options.cert}"
+        result = await self._get(
+            "sod",
+            {
+                "filters": filters,
+                "fields": FDIC_BRANCH_DEPOSIT_FIELDS,
+                "sort_by": "UNINUMBR",
+                "sort_order": "ASC",
+                "limit": options.limit,
+                "offset": options.offset,
+                "format": "json",
+            },
+        )
+        payload = as_object(result.json(), context="FDIC summary of deposits")
+        meta = as_dict(payload.get("meta"))
+        total = optional_int(meta.get("total")) if meta else None
+        raw_rows = as_list(payload.get("data"))
+        if total is None or total < 0 or raw_rows is None:
+            raise UpstreamError("FDIC summary of deposits response has no usable total or data")
+        rows: list[dict[str, JsonValue]] = []
+        for entry in raw_rows:
+            wrapper = as_dict(entry)
+            row = as_dict(wrapper.get("data")) if wrapper else None
+            if not row:
+                raise UpstreamError("FDIC summary of deposits returned an unreadable row")
+            rows.append(row)
+        if len(rows) > options.limit:
+            raise UpstreamError("FDIC summary of deposits returned more rows than the limit")
+        if not rows and options.offset < total:
+            raise UpstreamError("FDIC summary of deposits returned no rows inside its own total")
+        report_date = f"{options.year:04d}-06-30"
+        branches: list[dict[str, JsonValue]] = []
+        primitives: list[Primitive] = []
+        for row in rows:
+            bank_cert = optional_int(row.get("CERT"))
+            office = string_value(row.get("UNINUMBR"))
+            institution = text_value(row.get("NAMEFULL"))
+            if bank_cert is None or not office or not institution:
+                raise UpstreamError(
+                    "FDIC summary of deposits row lacks CERT, UNINUMBR or institution name"
+                )
+            if optional_int(row.get("YEAR")) != options.year:
+                raise UpstreamError("FDIC summary of deposits row is not for the asked YEAR")
+            if (text_value(row.get("STALPBR")) or "").upper() != state:
+                raise UpstreamError("FDIC summary of deposits row is not in the asked state")
+            if options.cert is not None and bank_cert != options.cert:
+                raise UpstreamError("FDIC summary of deposits row is not for the asked CERT")
+            deposits = number_value(row.get("DEPSUMBR"))
+            amount = int(deposits) if deposits is not None and deposits.is_integer() else deposits
+            main_flag = optional_int(row.get("BKMO"))
+            main_office = main_flag == 1 if main_flag in (0, 1) else None
+            branch_name = text_value(row.get("NAMEBR"))
+            branch: dict[str, JsonValue] = {
+                "year": options.year,
+                "report_date": report_date,
+                "cert": bank_cert,
+                "rssd_id": string_value(row.get("RSSDID")),
+                "institution_name": institution,
+                "holding_company": text_value(row.get("NAMEHCR")),
+                "holding_company_rssd_id": string_value(row.get("RSSDHCR")),
+                "branch_unique_id": office,
+                "branch_number": _int_from(row.get("BRNUM")),
+                "branch_name": branch_name,
+                # null when the source gives no BKMO flag; never inferred as a branch.
+                "main_office": main_office,
+                "service_type_code": _int_from(row.get("BRSERTYP")),
+                "address": text_value(row.get("ADDRESBR")),
+                "city": text_value(row.get("CITYBR")),
+                "state": state,
+                "zip": text_value(row.get("ZIPBR")),
+                "county": text_value(row.get("CNTYNAMB")),
+                "county_fips": string_value(row.get("STCNTYBR")),
+                "latitude": number_value(row.get("SIMS_LATITUDE")),
+                "longitude": number_value(row.get("SIMS_LONGITUDE")),
+                # Whole thousands of US dollars. Absent = not reported, 0 = reported zero.
+                "domestic_deposits_thousand_usd": amount,
+            }
+            branches.append(branch)
+            attributes: dict[str, JsonValue] = {
+                "institution_name": institution,
+                "report_date": report_date,
+                "year": options.year,
+                "state": state,
+                "deposits_units": "thousand_usd",
+            }
+            if amount is not None:
+                attributes["domestic_deposits_thousand_usd"] = amount
+            if main_office is not None:
+                attributes["main_office"] = main_office
+            address = ", ".join(
+                part
+                for part in (
+                    string_value(branch["address"]),
+                    string_value(branch["city"]),
+                    state,
+                    string_value(branch["zip"]),
+                )
+                if part
+            )
+            primitives.append(
+                Place(
+                    id=primitive_id(self.provider_id, "sod", options.year, bank_cert, office),
+                    provider=self.provider_id,
+                    title=branch_name or institution,
+                    name=branch_name or institution,
+                    place_type=(
+                        None
+                        if main_office is None
+                        else "bank main office"
+                        if main_office
+                        else "bank branch"
+                    ),
+                    address=address or None,
+                    latitude=number_value(branch["latitude"]),
+                    longitude=number_value(branch["longitude"]),
+                    identifiers=_identifiers(
+                        ("fdic_cert", str(bank_cert)),
+                        ("fdic_rssd_id", string_value(branch["rssd_id"])),
+                        ("fdic_branch_unique_id", office),
+                        ("fdic_branch_number", string_value(branch["branch_number"])),
+                    ),
+                    url=FDIC_INSTITUTION_URL.format(cert=bank_cert),
+                    attributes=attributes,
+                )
+            )
+        if len({place.id for place in primitives}) != len(primitives):
+            raise UpstreamError("FDIC summary of deposits returned a repeated branch identifier")
+        next_offset = options.offset + len(rows)
+        complete = options.offset == 0 and len(rows) == total
+        return AdapterResult(
+            data={
+                "state": state,
+                "year": options.year,
+                "report_date": report_date,
+                "deposits_units": "thousand_usd",
+                "sort": "UNINUMBR ASC",
+                "offset": options.offset,
+                "count": len(branches),
+                "total": total,
+                "complete": complete,
+                "branches": branches,
+                "coverage": (
+                    f"All {total} {state} branch offices for {options.year}."
+                    if complete
+                    else f"Partial: {len(branches)} of {total} {state} branch offices for "
+                    f"{options.year} (offset {options.offset}); not all branches."
+                ),
+            },
+            primitives=primitives,
+            source_urls=[result.source_url()],
+            upstream_status=result.status_code,
+            page=Page(
+                next_cursor=str(next_offset) if next_offset < total else None,
                 total=total,
             ),
             cache_ttl_seconds=43_200,
@@ -1276,7 +1466,7 @@ class BLSAdapter(SourceAdapter):
                 CapabilityDescriptor(
                     id="series.observations",
                     summary=(
-                        "US unemployment, payrolls and CPI. "
+                        "US civilian unemployment, payrolls and CPI. "
                         "Fetch up to 10 BLS series over up to 10 years."
                     ),
                     input_model=BLSSeriesOptions,

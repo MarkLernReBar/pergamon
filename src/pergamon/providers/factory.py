@@ -49,6 +49,7 @@ from pergamon.providers.government import (
     USAspendingAdapter,
 )
 from pergamon.providers.hackernews import HackerNewsAdapter
+from pergamon.providers.hospital_costs import CMSHospitalsAdapter
 from pergamon.providers.jobs import (
     AshbyAdapter,
     GreenhouseAdapter,
@@ -100,6 +101,7 @@ def build_adapters(settings: Settings, http: HttpGateway) -> list[SourceAdapter]
         CKANAdapter(settings, http),
         DataCiteAdapter(http),
         ClinicalTrialsAdapter(http),
+        CMSHospitalsAdapter(http),
         CrossrefAdapter(http),
         DBnomicsAdapter(http),
         EuropePMCAdapter(http, timeout_seconds=settings.timeout_for("europepmc")),

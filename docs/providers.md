@@ -20,7 +20,7 @@ Generated from the live provider registry. Do not edit by hand.
 | **Câmara dos Deputados (Brazil)** (`brazil-camara`) | `deputies.search` | Open data terms of the Câmara dos Deputados (Dados Abertos) — Câmara dos Deputados (Brazil) |
 | **Breezy HR job boards** (`breezy`) | `jobs.list` | Public job-board data; employer content terms apply — Breezy HR / hiring employer |
 | **Brønnøysund Register Centre (Norway)** (`brreg-enhetsregisteret`) | `companies.search`, `companies.get` | Norwegian Licence for Open Government Data (NLOD) — Brønnøysund Register Centre (Brønnøysundregistrene) |
-| **Municipal business-license registers** (`business-licenses`) | `businesses.search` | Dataset-specific portal terms of use; see source_urls per call — City and state open-data publishers |
+| **Municipal business-license registers** (`business-licenses`) | `businesses.search`, `contractors.washington` | Dataset-specific portal terms of use; see source_urls per call — City and state open-data publishers |
 | **openparliament.ca (Canada)** (`canada-openparliament`) | `politicians.list`, `votes.list` | Data from House of Commons of Canada records as republished by openparliament.ca — openparliament.ca, sourced from House of Commons of Canada records |
 | **CFPB Consumer Complaint Database** (`cfpb-complaints`) | `complaints.search`, `complaints.aggregate` | CC0 public domain (CFPB Consumer Complaint Database); no complaint narratives are returned — Consumer Financial Protection Bureau |
 | **ChEMBL** (`chembl`) | `molecules.search`, `molecules.get` | CC BY-SA 3.0 — ChEMBL / EMBL-EBI |
@@ -30,6 +30,7 @@ Generated from the live provider registry. Do not edit by hand.
 | **CKAN open-data portals** (`ckan`) | `packages.search`, `packages.get`, `datastore.search` | Dataset-specific licenses; CKAN portal terms apply — CKAN portal publisher |
 | **Cleveland Museum of Art** (`clevelandart`) | `artworks.search`, `artworks.get` | CC0 1.0 dataset; per-record share_license_status marks image rights — Cleveland Museum of Art |
 | **ClinicalTrials.gov** (`clinicaltrials`) | `studies.search`, `studies.get` | U.S. Government public registry; terms apply — ClinicalTrials.gov / U.S. National Library of Medicine |
+| **CMS Hospital Provider Cost Report** (`cms-hospitals`) | `hospitals.search` | U.S. Government public data; data.cms.gov terms apply — Centers for Medicare & Medicaid Services (CMS), Hospital Cost Report |
 | **Canadian Numbering Administrator** (`cnac`) | `prefixes.get` | CNA numbering reports. Check terms before reuse. — Canadian Numbering Administrator |
 | **Coinbase Exchange** (`coinbase-exchange`) | `crypto.spot` | Coinbase Exchange public market data under Coinbase Exchange API terms — Coinbase Exchange |
 | **CoinGecko** (`coingecko`) | `crypto.price` | CoinGecko free public API; attribution required — CoinGecko |
@@ -39,7 +40,7 @@ Generated from the live provider registry. Do not edit by hand.
 | **CourtListener** (`courtlistener`) | `opinions.search` | CourtListener terms; court records are public — Free Law Project / CourtListener |
 | **CPSC Recalls** (`cpsc`) | `recalls.search` | U.S. Government work in the public domain — U.S. Consumer Product Safety Commission |
 | **crates.io** (`crates`) | `crates.search`, `crates.get` | crates.io terms; crate licenses vary — crates.io |
-| **Crossref** (`crossref`) | `works.search`, `works.get`, `journals.get`, `works.updates`, `works.references`, `journals.works` | CC0 metadata; individual content licenses vary — Crossref |
+| **Crossref** (`crossref`) | `works.search`, `articles.search`, `works.get`, `journals.get`, `works.updates`, `works.references`, `journals.works` | CC0 metadata; individual content licenses vary — Crossref |
 | **DataCite** (`datacite`) | `dois.search`, `dois.get` | DataCite terms; DOI metadata is generally factual — DataCite |
 | **Datamuse** (`datamuse`) | `words.meanings`, `words.rhymes`, `words.suggestions` | Datamuse API terms — Datamuse |
 | **DBnomics** (`dbnomics`) | `observations.get` | DBnomics aggregate under ODbL. BLS source terms apply. — Bureau of Labor Statistics via DBnomics |
@@ -58,10 +59,10 @@ Generated from the live provider registry. Do not edit by hand.
 | **European Parliament (MEPs)** (`eu-parliament`) | `meps.search` | CC BY 4.0 — © European Union (European Parliament open data portal) |
 | **VIES VAT validation (European Commission)** (`eu-vies`) | `companies.vat_check` | European Commission public service information — European Commission (VIES) |
 | **Europe PMC** (`europepmc`) | `articles.search`, `articles.get` | Europe PMC terms; article licenses vary — Europe PMC / EMBL-EBI |
-| **Eurostat** (`eurostat`) | `macro.dataset`, `cost_of_living.index` | Eurostat statistics reusable under CC BY 4.0 — Eurostat / European Commission |
-| **FDIC BankFind Suite** (`fdic-banks`) | `institutions.search`, `institutions.get`, `financials.get`, `locations.search` | FDIC public data via the BankFind Suite API; no registration or key required — Federal Deposit Insurance Corporation (FDIC) |
+| **Eurostat** (`eurostat`) | `macro.dataset`, `unemployment.monthly`, `cost_of_living.index` | Eurostat statistics reusable under CC BY 4.0 — Eurostat / European Commission |
+| **FDIC BankFind Suite** (`fdic-banks`) | `institutions.search`, `institutions.get`, `financials.get`, `locations.search`, `deposits.branches` | FDIC public data via the BankFind Suite API; no registration or key required — Federal Deposit Insurance Corporation (FDIC) |
 | **Federal Register** (`federalregister`) | `documents.search`, `documents.get`, `agencies.list` | U.S. Government public data; Federal Register terms apply — Office of the Federal Register / NARA |
-| **RSS and Atom feeds** (`feeds`) | `feeds.list`, `feed.read` | Feed content terms apply — Feed publisher |
+| **RSS and Atom feeds** (`feeds`) | `feeds.list`, `feed.read`, `pypi.releases` | Feed content terms apply — Feed publisher |
 | **PRH YTJ Open Data (Finland)** (`finland-prh`) | `companies.search` | CC BY 4.0 (PRH open data) — Finnish Patent and Registration Centre (PRH), YTJ open data |
 | **FINRA BrokerCheck (United States)** (`finra-brokercheck`) | `companies.search` | Public regulatory disclosure data; FINRA terms apply — FINRA BrokerCheck |
 | **FIRST EPSS** (`firstepss`) | `scores.get` | FIRST EPSS terms — FIRST.org |
@@ -70,7 +71,7 @@ Generated from the live provider registry. Do not edit by hand.
 | **Frankfurter exchange rates** (`frankfurter`) | `rates.range`, `rates.latest`, `currencies.list` | Frankfurter is open source (MIT); rates come from official central-bank sources published on frankfurter.dev/providers — Frankfurter (frankfurter.dev); ECB and other official sources |
 | **GBIF** (`gbif`) | `species.search`, `species.get`, `occurrences.search`, `occurrences.get` | GBIF terms; dataset licenses vary — Global Biodiversity Information Facility |
 | **GDELT 2.0 Doc API** (`gdelt`) | `news.search`, `news.volume` | GDELT data provided for research use; GDELT Project terms apply — The GDELT Project |
-| **GitHub** (`github`) | `repos.get`, `users.get` | GitHub terms; repository licenses vary — GitHub |
+| **GitHub** (`github`) | `repos.get`, `users.get`, `releases.latest` | GitHub terms; repository licenses vary — GitHub |
 | **GLEIF Legal Entities** (`gleif`) | `lei-records.search`, `lei-records.get`, `lei-records.parents` | GLEIF terms; LEI data is public — Global Legal Entity Identifier Foundation |
 | **Google Trends trending searches (RSS)** (`google-trends-rss`) | `searches.trending` | Google Trends data from the public RSS export that Google documents at https://support.google.com/trends/answer/3076011. Use is governed by the Google Terms of Service (https://policies.google.com/terms). Google does not guarantee that the data may be redistributed. — Source: Google Trends, trends.google.com. Terms: https://policies.google.com/terms |
 | **GOV.UK Search** (`govuk-search`) | `pages.rank` | Open Government Licence v3.0 (GOV.UK content; logos and crests are excluded) — Contains public sector information licensed under the Open Government Licence v3.0. GOV.UK, Government Digital Service. |
@@ -129,7 +130,7 @@ Generated from the live provider registry. Do not edit by hand.
 | **OpenRouter model catalog** (`openrouter`) | `models.list` | Model metadata via OpenRouter public API — OpenRouter |
 | **Open States** (`openstates`) | `bills.search` | Open States terms; source legislature terms vary — Open States |
 | **Open Topo Data** (`opentopodata`) | `elevation.get` | Open Topo Data terms; DEM dataset licenses vary — Open Topo Data |
-| **Openverse** (`openverse`) | `audio.search` | Per-item CC licenses; Openverse API terms — Openverse / WordPress Foundation |
+| **Openverse** (`openverse`) | `audio.search`, `images.search` | Per-item CC licenses; Openverse API terms — Openverse / WordPress Foundation |
 | **ORCID** (`orcid`) | `people.get` | ORCID public data terms; record-level visibility applies — ORCID |
 | **Open Science Framework** (`osf`) | `projects.search` | OSF project metadata; individual projects under their own licenses — Center for Open Science - Open Science Framework |
 | **DOE OSTI** (`osti`) | `records.search` | U.S. Government public domain metadata; OSTI terms apply — U.S. Department of Energy Office of Scientific and Technical Information |
@@ -1410,7 +1411,7 @@ Generated from the live provider registry. Do not edit by hand.
 | **PubChem** (`pubchem`) | `compounds.search`, `compounds.get` | NCBI data use policies; source annotations vary — PubChem / U.S. National Library of Medicine |
 | **Public newsroom headlines** (`public-news`) | `news.search` | Publisher copyright; headlines, short summaries and links only; no article redistribution — Each item is attributed to its publishing newsroom |
 | **PubMed and PMC** (`pubmed`) | `articles.search`, `articles.get` | NCBI data use policies; article licenses vary — U.S. National Library of Medicine |
-| **PyPI** (`pypi`) | `packages.get` | PyPI terms; package licenses vary — Python Package Index |
+| **PyPI** (`pypi`) | `packages.get`, `releases.get` | PyPI terms; package licenses vary — Python Package Index |
 | **radio-browser.info** (`radio-browser`) | `stations.search` | Community data under CC BY 4.0 per radio-browser.info — radio-browser.info community |
 | **Regulations.gov** (`regulations`) | `documents.search` | U.S. Government public data; Regulations.gov terms apply — Regulations.gov |
 | **Remote OK jobs** (`remoteok`) | `jobs.search` | Remote OK API terms: link back to the posting and credit Remote OK as source — Remote OK |

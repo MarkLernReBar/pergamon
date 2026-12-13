@@ -923,11 +923,21 @@ class LexicalIndex:
             normalized,
         ):
             return []
-        # A package shipment, cinema screening or used-car valuation needs a
-        # different source than developer packages, media metadata or VIN decoding.
+        # A developer tracking package versions needs the registry. A person
+        # tracking a delivery needs their carrier.
+        if re.search(r"\b(?:track|trace|where)\b", normalized) and re.search(
+            r"\b(?:(?:my|our) (?:online orders?|shipments?|deliveries|delivery|parcels?)|"
+            r"packages? (?:i|we) ordered|where (?:is|are) (?:my|our) orders?)\b",
+            normalized,
+        ):
+            return []
         if re.search(
-            r"\b(?:tracking number|(?:track|trace) (?:my |a )?(?:package|parcel)|"
-            r"showtimes?|(?:car|vehicle) worth|worth if i sell|used car (?:value|valuation))\b",
+            r"\b(?:track|trace) (?:my |our |a )?(?:packages?|parcels?)\b", normalized
+        ) and not re.search(r"\b(?:versions?|releases?|licenses?|npm|pypi)\b", normalized):
+            return []
+        if re.search(
+            r"\b(?:tracking number|showtimes?|(?:car|vehicle) worth|worth if i sell|"
+            r"used car (?:value|valuation))\b",
             normalized,
         ):
             return []

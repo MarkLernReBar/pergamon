@@ -1,8 +1,9 @@
 "use strict";
 
 // Builds a request for a named workflow from its published input schema.
-// Reads two same-origin files and makes no other request: assets/workflows.json
-// (an array of WorkflowInfo) and the optional assets/workflow-results.json.
+// Reads three same-origin files and makes no other request: assets/workflows.json
+// (an array of WorkflowInfo), the optional assets/workflow-results.json and the optional
+// assets/recipes.json (reviewed recipes, each checked by the same reader as an opened file).
 
 const HTTP_URL = "http://127.0.0.1:8000/v1/workflows/run";
 const REFRESH = "pergamon workflow --refresh saved.json";
@@ -16,6 +17,12 @@ const DEFAULT_LIMIT = 5;
  * @typedef {{workflow: string, inputs: Record<string, unknown>, limit?: number}} Recipe
  */
 const RECIPE_KEYS = ["workflow", "inputs", "limit"];
+
+/**
+ * One reviewed recipe in assets/recipes.json. `recipe` is exactly the file a person could save.
+ * @typedef {{id: string, title: string, summary: string, recipe: Recipe}} ReviewedRecipe
+ */
+const RECIPE_HASH = "recipe/";
 
 const byId = (id) => document.getElementById(id);
 const dom = {
@@ -33,6 +40,9 @@ const dom = {
   dropUnknown: byId("drop-unknown"), recipeSave: byId("recipe-save"), recipeFile: byId("recipe-file"),
   recipeNote: byId("recipe-note"), recipeError: byId("recipe-error"), recipeStatus: byId("recipe-status"),
   recipeCopy: byId("recipe-copy"), recipeCmd: byId("recipe-cmd"),
+  gallery: byId("recipes"), galleryNotice: byId("recipes-notice"), galleryList: byId("recipe-list"),
+  banner: byId("recipe-banner"), bannerWorkflow: byId("rb-workflow"), bannerSummary: byId("rb-summary"),
+  bannerEdited: byId("rb-edited"), bannerBack: byId("rb-back"), reset: byId("wf-reset"),
 };
 
 function el(tag, attrs = {}, ...children) {
@@ -329,6 +339,12 @@ function renderSaved(view, saved) {
   const {savedBadge, savedEmpty, savedRows, savedMore, savedSourcesBox} = dom;
   savedRows.replaceChildren();
   savedMore.hidden = savedBadge.hidden = savedSourcesBox.hidden = savedEmpty.hidden = true;
+  if (view.recipe) {
+    // The saved example answers the workflow's own example inputs, not this recipe's.
+    savedEmpty.textContent = "This recipe has no saved output. The saved example for the generic workflow answers different inputs, so it is not shown here.";
+    savedEmpty.hidden = false;
+    return;
+  }
   if (saved === undefined) {
     savedEmpty.textContent = "Loading the saved example…";
     savedEmpty.hidden = false;
@@ -382,7 +398,7 @@ function renderSaved(view, saved) {
 
 /* ---------- saving and opening a recipe ---------- */
 
-const recipeName = (view) => `pergamon-${view.info.id}.json`;
+const recipeName = (view) => `pergamon-${view.recipe ? view.recipe.id : view.info.id}.json`;
 const isObject = (value) => Boolean(value) && typeof value === "object" && !Array.isArray(value);
 
 /** @returns {string} the text of the file to save */
@@ -483,6 +499,10 @@ const views = new Map();
 let current = null;
 let format = "cli";
 let savedValue; // undefined while loading, null when absent, an Error on failure
+/** @type {undefined | {error: string} | {entries: {item: ReviewedRecipe, read: object}[], skipped: {id: string, reason: string}[]}} */
+let recipes; // undefined while loading
+let routeProblem = "";
+const recipeViews = new Map();
 
 function makeView(info) {
   const specs = fieldSpecs(info);
@@ -583,19 +603,34 @@ function refresh() {
     : "Fix the inputs listed above to save this recipe.";
   const edited = !same(result.inputs, view.original.inputs) || String(result.count) !== view.original.limit
     || !result.ok;
-  dom.savedEdited.hidden = !(edited && savedValue && !(savedValue instanceof Error) && savedValue[view.info.id]);
+  dom.savedEdited.hidden = !(edited && !view.recipe && savedValue && !(savedValue instanceof Error) && savedValue[view.info.id]);
+  dom.bannerEdited.hidden = !(view.recipe && edited);
+  if (view.recipe) byId("rb-mode").textContent = view.mode === "preview"
+    ? "Preview mode. No publisher will be contacted."
+    : "Run mode. Running this request on your gateway will contact publishers.";
 }
 
-function select(id) {
-  const info = workflows.find((item) => item.id === id) || workflows[0];
-  if (!views.has(info.id)) views.set(info.id, makeView(info));
-  current = views.get(info.id);
-  byId("workflow-select").value = info.id;
-  for (const link of dom.picker.querySelectorAll("a")) {
-    if (link.dataset.id === info.id) link.setAttribute("aria-current", "page");
+function mark(links, id) {
+  for (const link of links) {
+    if (id !== null && link.dataset.id === id) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
   }
-  dom.title.textContent = info.title;
+}
+
+function show(view) {
+  const info = view.info;
+  current = view;
+  byId("workflow-select").value = info.id;
+  mark(dom.picker.querySelectorAll("a"), view.recipe ? null : info.id);
+  mark(dom.galleryList.querySelectorAll("a"), view.recipe ? view.recipe.id : null);
+  dom.banner.hidden = !view.recipe;
+  dom.reset.textContent = view.recipe ? "Reset to this recipe" : "Reset to the example";
+  if (view.recipe) {
+    dom.bannerWorkflow.textContent = info.title;
+    dom.bannerSummary.textContent = view.recipe.summary;
+    dom.bannerBack.setAttribute("href", "#" + info.id);
+  }
+  dom.title.textContent = view.recipe ? view.recipe.title : info.title;
   dom.scope.textContent = info.scope;
   dom.limits.replaceChildren(...(info.limitations || []).map((text) => el("li", {text})));
   dom.limitsBox.hidden = !(info.limitations || []).length;
@@ -608,13 +643,114 @@ function select(id) {
   return info.id;
 }
 
-function fromHash() {
-  let wanted = "";
-  try { wanted = decodeURIComponent(location.hash.slice(1)); } catch { /* malformed link: use the first workflow */ }
-  return workflows.some((item) => item.id === wanted) ? wanted : workflows[0].id;
+function select(id) {
+  const info = workflows.find((item) => item.id === id) || workflows[0];
+  if (!views.has(info.id)) views.set(info.id, makeView(info));
+  return show(views.get(info.id));
+}
+
+/* ---------- reviewed recipes ---------- */
+
+// A reviewed recipe is read by the same reader as a file a person opens. It is listed only if it
+// also builds a valid request, so nothing in the gallery opens already broken.
+function readReviewed(list) {
+  const entries = [];
+  const skipped = [];
+  const seen = new Set();
+  for (const [index, item] of list.entries()) {
+    const id = isObject(item) && typeof item.id === "string" ? item.id : `entry ${index + 1}`;
+    const reason = (() => {
+      if (!isObject(item) || !ID.test(String(item.id))) return "It has no usable id.";
+      if (seen.has(item.id)) return "Another recipe already uses this id.";
+      if (typeof item.title !== "string" || !item.title.trim()) return "It has no title.";
+      if (typeof item.summary !== "string") return "It has no summary.";
+      if (!isObject(item.recipe)) return "It has no recipe object.";
+      const read = readRecipe(JSON.stringify(item.recipe));
+      if (read.error) return read.error;
+      const result = evaluate(viewFromRead(read, item));
+      const first = [...Object.values(result.errors), result.limitError, ...result.rules, ...result.unknown].find(Boolean);
+      if (first) return first;
+      entries.push({item, read});
+      return "";
+    })();
+    if (reason) skipped.push({id, reason});
+    else seen.add(item.id);
+  }
+  return {entries, skipped};
+}
+
+function viewFromRead(read, item) {
+  const view = makeView(read.info);
+  Object.assign(view, {values: {...read.values}, limit: read.limit, extra: {...read.extra},
+    recipe: {id: item.id, title: item.title, summary: item.summary}});
+  view.original = {limit: view.limit, inputs: evaluate(view).inputs};
+  return view;
+}
+
+async function loadRecipes() {
+  try {
+    const response = await fetch("assets/recipes.json");
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    const list = await response.json();
+    if (!Array.isArray(list)) throw new Error("it is not a list of recipes");
+    recipes = readReviewed(list);
+  } catch (error) {
+    recipes = {error: error instanceof SyntaxError ? "it is not valid JSON" : error.message};
+  }
+  dom.galleryList.replaceChildren(...(recipes.entries || []).map(({item}) => el("li", {},
+    el("a", {href: "#" + RECIPE_HASH + item.id, "data-id": item.id}, el("b", {text: item.title}),
+      el("span", {text: item.summary})))));
+}
+
+function renderGallery() {
+  const parts = [routeProblem];
+  if (recipes && recipes.error) {
+    parts.push(`The reviewed recipes could not be loaded (${recipes.error}). The workflow editor below still works.`);
+  } else if (recipes && recipes.skipped.length) {
+    parts.push(`${recipes.skipped.length} reviewed recipe${recipes.skipped.length === 1 ? " was" : "s were"} not shown. ` +
+      recipes.skipped.map((entry) => `${entry.id}: ${entry.reason}`).join(" "));
+  }
+  dom.galleryNotice.textContent = parts.filter(Boolean).join(" ");
+  dom.galleryNotice.hidden = !dom.galleryNotice.textContent;
+  dom.gallery.hidden = !recipes || (dom.galleryNotice.hidden && !dom.galleryList.children.length);
+}
+
+const hashText = () => {
+  try { return decodeURIComponent(location.hash.slice(1)); } catch { return ""; } // malformed link: first workflow
+};
+const wantsRecipe = () => hashText().startsWith(RECIPE_HASH);
+
+function route() {
+  const text = hashText();
+  routeProblem = "";
+  if (!text.startsWith(RECIPE_HASH)) {
+    select(workflows.some((item) => item.id === text) ? text : workflows[0].id);
+    renderGallery();
+    return;
+  }
+  if (!recipes) return; // loadRecipes routes again once the file has been read
+  const slug = text.slice(RECIPE_HASH.length);
+  const found = recipes.entries && recipes.entries.find((entry) => entry.item.id === slug);
+  if (found) {
+    if (!recipeViews.has(slug)) recipeViews.set(slug, viewFromRead(found.read, found.item));
+    show(recipeViews.get(slug));
+  } else {
+    const skipped = recipes.skipped && recipes.skipped.find((entry) => entry.id === slug);
+    routeProblem = recipes.error ? `The recipe “${slug}” was not opened because the reviewed recipes could not be loaded.`
+      : skipped ? `The recipe “${slug}” was not opened. ${skipped.reason}`
+        : `There is no reviewed recipe called “${slug}”.`;
+    routeProblem += " Showing the generic editor instead.";
+    select(workflows[0].id);
+  }
+  renderGallery();
 }
 
 function reset() {
+  if (current.recipe) {
+    recipeViews.delete(current.recipe.id);
+    route();
+    return;
+  }
   views.delete(current.info.id);
   select(current.info.id);
 }
@@ -678,8 +814,27 @@ byId("workflow-select").addEventListener("change", (event) => {
 dom.picker.addEventListener("click", (event) => {
   if (event.target.closest("a")) setTimeout(() => dom.title.focus({preventScroll: true}), 0);
 });
+byId("jump-editor").addEventListener("click", () => {
+  const picker = byId("workflow-select");
+  const choice = picker.getClientRects().length ? picker : dom.picker.querySelector("a");
+  choice.focus({preventScroll: true});
+  dom.playground.scrollIntoView();
+});
+function focusRecipe() {
+  dom.title.focus({preventScroll: true});
+  dom.panel.scrollIntoView();
+}
+dom.galleryList.addEventListener("click", (event) => {
+  // Selecting the current recipe again does not fire hashchange.
+  if (current?.recipe && event.target.closest("a")?.dataset.id === current.recipe.id &&
+      !event.ctrlKey && !event.metaKey && !event.shiftKey) {
+    focusRecipe();
+  }
+});
 window.addEventListener("hashchange", () => {
-  if (workflows.length) select(fromHash());
+  if (!workflows.length) return;
+  route();
+  if (current?.recipe) focusRecipe();
 });
 
 for (const button of document.querySelectorAll("[data-copy]")) {
@@ -739,9 +894,18 @@ async function start() {
   dom.picker.replaceChildren(...workflows.map((info) => el("li", {},
     el("a", {href: "#" + info.id, "data-id": info.id}, el("b", {text: info.title}),
       el("span", {text: info.scope})))));
+  const loading = loadRecipes();
+  if (wantsRecipe()) await loading; // a direct recipe link opens its recipe, not the generic editor first
   dom.state.hidden = true;
   dom.playground.hidden = false;
-  select(fromHash());
+  byId("jump-editor").hidden = false;
+  route();
+  if (current.recipe) dom.panel.scrollIntoView();
+  loading.then(() => {
+    if (wantsRecipe() && !current.recipe) route();
+    else renderGallery();
+    if (hashText() === current.info.id) dom.playground.scrollIntoView();
+  });
   loadSaved().then((value) => { savedValue = value; }, (error) => { savedValue = error; })
     .then(() => renderSaved(current, savedValue))
     .then(refresh);

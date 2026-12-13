@@ -83,6 +83,24 @@
     check(JSON.stringify(secOptions) === JSON.stringify([
       ["sec", "filings.search"], ["edgar-snapshot", "financials.concept"]
     ]), "SEC search should show direct filings followed by the independent snapshot");
+    for (const [term, operation] of [
+      ["monthly unemployment", "eurostat:unemployment.monthly"],
+      ["contractor licenses", "business-licenses:contractors.washington"],
+      ["hospital bed counts", "cms-hospitals:hospitals.search"],
+      ["journal articles", "crossref:articles.search"],
+      ["licensed photos", "openverse:images.search"],
+      ["Find photos of redwood forest CC BY", "openverse:images.search"],
+      ["Find openly licensed recordings of birds singing", "openverse:audio.search"],
+      ["I need historical photographs from a lunar mission", "nasaimages:media.search"],
+      ["bank branch deposits", "fdic-banks:deposits.branches"],
+      ["Python package releases", "feeds:pypi.releases"],
+      ["latest GitHub release", "github:releases.latest"],
+      ["version of a Python package", "pypi:releases.get"],
+    ]) {
+      const links = search(term).map(q => q.get("provider") + ":" + q.get("operation"));
+      check(links[0] === operation, "Wrong first operation for " + term);
+      check(new Set(links).size === links.length, "Repeated operation for " + term);
+    }
     for (const [term, provider, operation] of [
       ["historical XBRL", "edgar-snapshot", "financials.concept"],
       ["company filings", "sec", "filings.search"],
@@ -190,7 +208,7 @@
     check(!win.location.href.includes("PubMed"), "Search text leaked into URL");
     check(!byId("scope").hidden && byId("category").hidden, "Task filter missing");
     byId("scope").querySelector("button").click();
-    check(byId("mobile").length === 1447 && byId("scope").hidden, "All providers did not reset");
+    check(byId("mobile").length === 1448 && byId("scope").hidden, "All providers did not reset");
     const service = byId("service");
     check(service.options.length === 107, "Missing alternative");
     service.value = "apollo";

@@ -270,6 +270,7 @@ _DETAILS = {
     ("opencharities", "organizations.search"): ("organizations.get", "orgid", "orgid"),
     ("uk-findthatcharity", "organizations.search"): ("organizations.get", "orgid", "orgid"),
     ("fdic-banks", "institutions.search"): ("institutions.get", "fdic_cert", "cert"),
+    ("fdic-banks", "deposits.branches"): ("institutions.get", "fdic_cert", "cert"),
     ("openlibrary", "books.search"): ("works.get", "openlibrary_work", "work_id"),
     ("loc", "items.search"): ("items.get", "loc_item", "item_id"),
     ("internetarchive", "items.search"): ("items.get", "internet_archive", "identifier"),
@@ -280,6 +281,7 @@ _DETAILS = {
     ("hal", "publications.search"): ("publications.get", "source_id", "id"),
     ("nasa-ntrs", "citations.search"): ("citations.get", "source_id", "id"),
     ("sec", "companies.search"): ("companies.get", "cik", "identifier"),
+    ("crossref", "articles.search"): ("works.get", "doi", "doi"),
     ("crossref", "journals.works"): ("works.get", "doi", "doi"),
     ("crossref", "works.references"): ("works.get", "doi", "doi"),
     ("crossref", "works.updates"): ("works.get", "doi", "doi"),
@@ -299,6 +301,12 @@ def _detail(call: RecordCall, item: Primitive) -> ExecuteRequest | None:
             provider=call.provider,
             capability="records.query",
             options={"dataset_id": key, "limit": 3},
+        )
+    if (call.provider, call.capability) == ("feeds", "pypi.releases"):
+        return ExecuteRequest(
+            provider="pypi",
+            capability="releases.get",
+            options={key: item.identifiers[key] for key in ("project", "version")},
         )
     if (call.provider, call.capability) == ("itunes", "apps.search"):
         return ExecuteRequest(
@@ -446,9 +454,23 @@ _SOURCE_FACTS = {
     "steam-reviews": ("total_reviews", "total_positive", "total_negative", "review_score_desc",
                       "voted_up", "language", "created_at"),
     "edgar-snapshot": ("snapshot_revision",),
+    "business-licenses": (
+        "status", "legal_form", "registration_date", "status_code", "license_type_code",
+        "license_type", "effective_date", "expiration_date", "suspend_date", "specialty",
+        "specialty_code", "business_type",
+    ),
+    "cms-hospitals": (
+        "beds", "bed_measure", "beds_total", "beds_hospital", "beds_adults_peds",
+        "fiscal_year_begin", "fiscal_year_end", "report_year", "facility_type", "county",
+    ),
+    "fdic-banks": (
+        "institution_name", "report_date", "year", "state", "main_office",
+        "deposits_units", "domestic_deposits_thousand_usd",
+    ),
     "sec": ("match", "tickers", "filed", "form", "start", "end", "accession_number"),
     "crossref": (
         "subject_doi", "direction", "source", "found_in", "cited_by_doi", "doi_asserted_by",
+        "year", "date_source", "date_precision", "cited_by_count",
     ),
     "employer-pages": (
         "organization", "trading_name",
@@ -458,13 +480,17 @@ _SOURCE_FACTS = {
     "openrouter": ("context_length", "prompt_price", "completion_price"),
     "github": (
         "stargazers_count", "forks_count", "open_issues_count", "language", "default_branch",
-        "archived", "license_spdx", "created_at", "pushed_at",
+        "archived", "license_spdx", "created_at", "pushed_at", "release_name", "tag_name",
+    ),
+    "openverse": (
+        "creator_url", "license", "license_version", "license_url", "attribution", "source",
+        "image_url", "width", "height",
     ),
     "npmjs": ("version", "license", "maintainer_handles"),
     "dictionaryapi": ("meanings", "phonetic", "sourceUrls"),
     "gutendex": ("epub", "media_type", "copyright", "languages"),
     "pokeapi": ("types", "abilities", "height_dm", "weight_hg", "stats"),
-    "pypi": ("version", "license_expression", "requires_python"),
+    "pypi": ("version", "license_expression", "requires_python", "yanked"),
     "crates": ("max_version", "max_stable_version", "downloads", "updated_at"),
     "openfoodfacts": (
         "ingredients_text", "ingredients_analysis_tags", "labels_tags", "lang", "allergens_tags",
@@ -554,7 +580,6 @@ _SOURCE_FACTS = {
         p: ("status", "legal_form", "registration_date")
         for p in (
             "brasilapi",
-            "business-licenses",
             "eu-vies",
             "finland-prh",
             "finra-brokercheck",
@@ -624,7 +649,9 @@ def _compact(call: RecordCall, item: Primitive, columns: tuple[str, ...] = ()) -
         exclude_defaults=True,
         exclude={"attributes", "id", "kind", "provider", "title", "identifiers", "url"},
     )
-    if "date_display" in columns:
+    if "date_display" in columns or (
+        call.provider == "crossref" and call.capability == "articles.search"
+    ):
         display = item.attributes.get("date_display")
         if item.provider == "datacite":
             display = item.attributes.get("publicationYear")
@@ -814,8 +841,12 @@ class Research:
             incomplete = False
             excluded = before_doi - len(matches)
             if isinstance(response.data, dict):
-                if call.provider in {"google-trends-rss", "fleet-sales"}:
+                if call.provider in {"google-trends-rss", "fleet-sales"} or (
+                    call.provider == "feeds" and call.capability == "pypi.releases"
+                ):
                     limits = response.data.get("scope")
+                elif (call.provider, call.capability) == ("fdic-banks", "deposits.branches"):
+                    limits = response.data.get("coverage")
                 elif call.provider == "adviews":
                     limits = response.data.get("notes")
                 elif (call.provider, call.capability) == ("gleif", "lei-records.parents"):

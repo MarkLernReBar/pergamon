@@ -1,0 +1,191 @@
+[
+  {
+    "provider": "eurostat",
+    "capability": "unemployment.monthly",
+    "options": {
+      "geo": "DE",
+      "start": "2023-01",
+      "end": "2023-03"
+    },
+    "mode": "publisher",
+    "version": "0.8.0",
+    "checked_at": "2026-12-13T20:16:00.100951Z",
+    "route": "compact",
+    "total_ms": 797,
+    "requests": 1,
+    "passed": true,
+    "records": 3,
+    "first_id_sha256": "0250314389691448a70c9e21cd46e2c63b8a8c693e73f2e38840de6a10e45358",
+    "fetched_at": "2026-12-13T20:16:00.889936Z",
+    "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/une_rt_m?format=JSON&lang=EN&freq=M&s_adj=SA&age=TOTAL&unit=PC_ACT&sex=T&geo=DE&sinceTimePeriod=2023-01&untilTimePeriod=2023-03",
+    "http": 200
+  },
+  {
+    "provider": "fdic-banks",
+    "capability": "deposits.branches",
+    "options": {
+      "state": "MT",
+      "year": 2024,
+      "limit": 3
+    },
+    "mode": "publisher",
+    "version": "0.8.0",
+    "checked_at": "2026-12-13T20:16:00.898316Z",
+    "route": "compact",
+    "total_ms": 425,
+    "requests": 1,
+    "passed": true,
+    "records": 3,
+    "first_id_sha256": "54fa826ef6ae9c7d4e9d0c6e673c4b5512a0793d9b0f5ee3d1dc5e44448b4ff3",
+    "fetched_at": "2026-12-13T20:16:01.318519Z",
+    "url": "https://api.fdic.gov/banks/sod?filters=STALPBR%3A%22MT%22+AND+YEAR%3A2024&fields=YEAR%2CCERT%2CRSSDID%2CNAMEFULL%2CNAMEHCR%2CRSSDHCR%2CUNINUMBR%2CBRNUM%2CNAMEBR%2CBKMO%2CBRSERTYP%2CADDRESBR%2CCITYBR%2CSTALPBR%2CZIPBR%2CCNTYNAMB%2CSTCNTYBR%2CSIMS_LATITUDE%2CSIMS_LONGITUDE%2CDEPSUMBR&sort_by=UNINUMBR&sort_order=ASC&limit=3&offset=0&format=json",
+    "http": 200
+  },
+  {
+    "provider": "crossref",
+    "capability": "articles.search",
+    "options": {
+      "topic": "solar cell stability",
+      "from_date": "2020",
+      "until_date": "2022",
+      "limit": 3
+    },
+    "mode": "publisher",
+    "version": "0.8.0",
+    "checked_at": "2026-12-13T20:16:01.323107Z",
+    "route": "compact",
+    "total_ms": 448,
+    "requests": 1,
+    "passed": true,
+    "records": 3,
+    "first_id_sha256": "127c4c4a7ac10683452e426f11d2d1ed9058f4ba5230608fe07cf77ada3af0de",
+    "fetched_at": "2026-12-13T20:16:01.768070Z",
+    "url": "https://api.crossref.org/works?query=solar+cell+stability&filter=type%3Ajournal-article%2Cfrom-pub-date%3A2020%2Cuntil-pub-date%3A2022&select=DOI%2Ctitle%2Ccontainer-title%2CISSN%2Cpublisher%2Ctype%2CURL%2Cauthor%2Cissued%2Cpublished%2Cis-referenced-by-count&rows=3&offset=0",
+    "http": 200
+  },
+  {
+    "provider": "openverse",
+    "capability": "images.search",
+    "options": {
+      "query": "redwood forest",
+      "category": "photograph",
+      "license": "by",
+      "page_size": 2
+    },
+    "mode": "publisher",
+    "version": "0.8.0",
+    "checked_at": "2026-12-13T20:16:01.771627Z",
+    "route": "compact",
+    "total_ms": 492,
+    "requests": 1,
+    "passed": true,
+    "records": 2,
+    "first_id_sha256": "5a6d45dc216e12e9d1883c51673e03411ecd0d758e7ccf505c4143ba6744b5d0",
+    "fetched_at": "2026-12-13T20:16:02.257754Z",
+    "url": "https://api.openverse.org/v1/images/?q=redwood+forest&category=photograph&license=by&page_size=2&page=1",
+    "http": 200
+  },
+  {
+    "provider": "github",
+    "capability": "releases.latest",
+    "options": {
+      "owner": "astral-sh",
+      "repo": "uv"
+    },
+    "mode": "publisher",
+    "version": "0.8.0",
+    "checked_at": "2026-12-13T20:16:02.263652Z",
+    "route": "compact",
+    "total_ms": 225,
+    "requests": 1,
+    "passed": true,
+    "records": 1,
+    "first_id_sha256": "8bb1ca9bc49ae0e9c52f485434dd59cdcc89d3613b6ae8ee725b56efd6f1413d",
+    "fetched_at": "2026-12-13T20:16:02.481431Z",
+    "url": "https://api.github.com/repos/astral-sh/uv/releases/latest",
+    "http": 200
+  },
+  {
+    "provider": "business-licenses",
+    "capability": "contractors.washington",
+    "options": {
+      "query": "A & J Electric",
+      "license_type": "EC",
+      "limit": 2
+    },
+    "mode": "publisher",
+    "version": "0.8.0",
+    "checked_at": "2026-12-13T20:21:00.006406Z",
+    "route": "compact",
+    "total_ms": 246,
+    "requests": 1,
+    "passed": true,
+    "records": 2,
+    "first_id_sha256": "a9428adbefa49d15defa88021784b3657fb2f561c9a424ec420cf5c333736259",
+    "fetched_at": "2026-12-13T20:21:00.250275Z",
+    "url": "https://data.wa.gov/resource/m8qx-ubtq.json?%24select=contractorlicensenumber%2Cbusinessname%2Cubi%2Ccontractorlicensetypecode%2Ccontractorlicensetypecodedesc%2Ccontractorlicensestatus%2Cstatuscode%2Clicenseeffectivedate%2Clicenseexpirationdate%2Ccontractorlicensesuspenddate%2Cspecialtycode1%2Cspecialtycode1desc%2Cbusinesstypecodedesc&%24where=upper%28businessname%29+like+upper%28%27%25A+%26+J+Electric%25%27%29+and+contractorlicensetypecode+%3D+%27EC%27&%24order=contractorlicensenumber&%24limit=2&%24offset=0",
+    "http": 200
+  },
+  {
+    "provider": "cms-hospitals",
+    "capability": "hospitals.search",
+    "options": {
+      "state": "OR",
+      "min_beds": 301,
+      "report_year": 2024,
+      "limit": 3
+    },
+    "mode": "publisher",
+    "version": "0.8.0",
+    "checked_at": "2026-12-13T20:56:12.455152Z",
+    "route": "compact",
+    "total_ms": 431,
+    "requests": 2,
+    "passed": true,
+    "records": 3,
+    "first_id_sha256": "fcaf9c80e7083c6ad2c1bde23871c0e93466c5e5978b0dca35643319b0a1f69d",
+    "fetched_at": "2026-12-13T20:56:12.883249Z",
+    "url": "https://data.cms.gov/data-api/v1/dataset/bcddce31-68ff-4475-9024-77f6eb3a1e96/data?filter%5Bc0%5D%5Bcondition%5D%5Bpath%5D=State+Code&filter%5Bc0%5D%5Bcondition%5D%5Boperator%5D=%3D&filter%5Bc0%5D%5Bcondition%5D%5Bvalue%5D=OR&filter%5Bc1%5D%5Bcondition%5D%5Bpath%5D=Number+of+Beds+%2B+Total+for+all+Subproviders&filter%5Bc1%5D%5Bcondition%5D%5Boperator%5D=%3E%3D&filter%5Bc1%5D%5Bcondition%5D%5Bvalue%5D=301&filter%5Bc2%5D%5Bcondition%5D%5Bpath%5D=Number+of+Beds+%2B+Total+for+all+Subproviders&filter%5Bc2%5D%5Bcondition%5D%5Boperator%5D=%3C%3E&filter%5Bc2%5D%5Bcondition%5D%5Bvalue%5D=&column=rpt_rec_num%2CProvider+CCN%2CHospital+Name%2CStreet+Address%2CCity%2CState+Code%2CZip+Code%2CCounty%2CCCN+Facility+Type%2CProvider+Type%2CType+of+Control%2CRural+Versus+Urban%2CFiscal+Year+Begin+Date%2CFiscal+Year+End+Date%2CNumber+of+Beds+%2B+Total+for+all+Subproviders%2CNumber+of+Beds%2CHospital+Number+of+Beds+For+Adults+%26+Peds&sort=-Number+of+Beds+%2B+Total+for+all+Subproviders%2Crpt_rec_num&size=3&offset=0",
+    "http": 200
+  },
+  {
+    "provider": "pypi",
+    "capability": "releases.get",
+    "options": {
+      "project": "uv",
+      "version": "0.13.15"
+    },
+    "mode": "publisher",
+    "version": "0.8.0",
+    "checked_at": "2026-12-13T20:28:52.930141Z",
+    "route": "compact",
+    "total_ms": 74,
+    "requests": 1,
+    "passed": true,
+    "records": 1,
+    "first_id_sha256": "4525e651e69316e7ece8ef28fd21c6bd8ab0f6838872f8dfe3c742a0b71926c3",
+    "fetched_at": "2026-12-13T20:28:53.001474Z",
+    "url": "https://pypi.org/pypi/uv/0.13.15/json",
+    "http": 200
+  },
+  {
+    "provider": "feeds",
+    "capability": "pypi.releases",
+    "options": {
+      "project": "uv",
+      "limit": 3
+    },
+    "mode": "publisher",
+    "version": "0.8.0",
+    "checked_at": "2026-12-13T20:28:53.004484Z",
+    "route": "compact",
+    "total_ms": 73,
+    "requests": 1,
+    "passed": true,
+    "records": 3,
+    "first_id_sha256": "04d1ce60c35e740f5b73743ed875d2ee3b826130b303ef5ae0d0a54f08c8beec",
+    "fetched_at": "2026-12-13T20:28:53.075049Z",
+    "url": "https://pypi.org/rss/project/uv/releases.xml",
+    "http": 200
+  }
+]

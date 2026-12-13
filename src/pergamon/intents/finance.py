@@ -22,6 +22,7 @@ from pergamon.banks import (
     branch_street,
     core_name,
     label_name,
+    possessive_state,
 )
 from pergamon.intents import Route, call
 from pergamon.providers.dbnomics import SERIES as ARCHIVED_MONTHLY
@@ -691,6 +692,8 @@ def _fdic(question: str) -> Route | None:
     name, period = _bank_name(question), _period(question)
     domain, host = _website(question)
     head_city, head_state, branch_city, branch_state = bank_geography(question, name)
+    if name:
+        _, name = possessive_state(name)
     street = branch_street(question)
     branches = bool(re.search(r"\bbranch(?:es)?\b", lowered))
     # A report is a reported balance-sheet figure, not a deposit the user holds.

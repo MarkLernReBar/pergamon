@@ -93,6 +93,18 @@ def core_name(text: str) -> str:
     return re.sub(r"^\s*(?:the|a|an)\s+", "", text.strip(), flags=re.I).strip(" ,")
 
 
+def possessive_state(text: str) -> tuple[str | None, str]:
+    """Separate a possessive state qualifier from the institution name."""
+    match = re.match(r"\s*([A-Za-z]+(?:[ .][A-Za-z]+)*)['\u2019]s\s+", text)
+    if match is None:
+        return None, text
+    code = _state_code(match[1])
+    if code is None:
+        return None, text
+    rest = text[match.end() :].strip(" ,")
+    return (code, rest) if rest else (None, text)
+
+
 def _state_code(value: str) -> str | None:
     key = value.strip(" ,.;:?").casefold()
     if key in {"d.c.", "dc"}:
@@ -245,6 +257,26 @@ def _actor_owns_place(question: str, index: int) -> bool:
     return bool(heads) and max(heads)[1] == 0
 
 
+def _state_topic(question: str, name: str) -> bool:
+    """Recognize a clause about the banks in a state."""
+    pattern = re.compile(rf"(?:^|[.;:!?]\s)\s*{re.escape(name)}\b", re.I)
+    for match in pattern.finditer(question):
+        start = match.end() - len(name)
+        sentence = re.split(r"[.;?!]", question[match.end() :], maxsplit=1)[0]
+        if _BANKISH.search(sentence) and not _actor_owns_place(question, start):
+            return True
+    return False
+
+
+def _states_named(question: str) -> frozenset[str]:
+    """Every state the question names, whatever role it gives it."""
+    return frozenset(
+        US_STATES[name]
+        for name in _STATE_NAMES
+        if re.search(rf"\b{re.escape(name)}\b", question, re.I)
+    )
+
+
 def branch_street(question: str) -> str | None:
     """The street a branch question attaches to one of the institution's offices."""
     match = _STREET.search(question)
@@ -266,6 +298,7 @@ def bank_geography(
     Place names inside the bank's own name are not geography, and a place attached
     to a branch is never used to filter the institution's head office.
     """
+    own_state, stem = possessive_state(subject or "")
     head_city, head_state = _anchored_place(question, _HQ_ANCHOR)
     branch_city, branch_state = _anchored_place(question, _BRANCH_ANCHOR)
     branch_zone = len(question)
@@ -279,13 +312,19 @@ def bank_geography(
             if city and state:
                 head_city, head_state = city, state
                 break
-    inside = " " + normalized(subject or "") + " "
     if head_state is None:
+        head_state = own_state
+    inside = " " + normalized(stem) + " "
+    if head_state is None:
+        named_states = _states_named(question)
         for name in _STATE_NAMES:
             if " " + name + " " in inside:
                 continue
             qualifier = re.search(rf"\b{re.escape(name)}\s+banks?\b", question, re.I)
             if qualifier and not _actor_owns_place(question, qualifier.start()):
+                head_state = US_STATES[name]
+                break
+            if named_states == {US_STATES[name]} and _state_topic(question, name):
                 head_state = US_STATES[name]
                 break
             located = re.search(rf"\bin\s+{re.escape(name)}\b", question, re.I)

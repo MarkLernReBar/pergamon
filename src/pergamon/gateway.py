@@ -197,6 +197,8 @@ class Gateway:
                     "hal",
                     "fdic-banks",
                     "openmeteo",
+                    "zippopotam",
+                    "hackernews",
                     "openbeautyfacts",
                     "github",
                     "pypi",

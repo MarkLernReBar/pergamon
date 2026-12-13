@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+from collections import Counter
 from datetime import UTC, date, datetime, timedelta
 from typing import Literal, cast
 from urllib.parse import quote
@@ -19,6 +20,7 @@ from pergamon.primitive_utils import (
     number_value,
     parse_datetime,
     primitive_id,
+    stable_id,
     text_value,
 )
 from pergamon.primitives import Entity, Event, Observation, Place, Primitive
@@ -375,8 +377,21 @@ class ZippopotamAdapter(SourceAdapter):
 
 
 def _postal_primitives(records: list[dict[str, JsonValue]], country: str) -> list[Primitive]:
+    # A postal code can cover several localities. Preserve unambiguous legacy keys.
+    bases = [
+        primitive_id("zippopotam", country, r.get("postal_code") or r.get("place_name"))
+        for r in records
+    ]
+    counts = Counter(bases)
+    keys = [
+        stable_id(base, [r.get("place_name"), r.get("state_code"), r.get("state")])
+        if counts[base] > 1
+        else base
+        for base, r in zip(bases, records, strict=True)
+    ]
+    localities = Counter(keys)
     primitives: list[Primitive] = []
-    for record in records:
+    for key, record in zip(keys, records, strict=True):
         postal_code = record.get("postal_code")
         place_name = record.get("place_name")
         state = record.get("state")
@@ -385,9 +400,11 @@ def _postal_primitives(records: list[dict[str, JsonValue]], country: str) -> lis
         title = ", ".join(
             str(part) for part in (place_name, state, postal_code, country) if part is not None
         )
+        if localities[key] > 1:
+            key = stable_id(key, [record.get("latitude"), record.get("longitude")])
         primitives.append(
             Place(
-                id=primitive_id("zippopotam", country, postal_code or place_name),
+                id=key,
                 provider="zippopotam",
                 title=title,
                 name=str(place_name or postal_code),

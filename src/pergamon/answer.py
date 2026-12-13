@@ -142,7 +142,18 @@ async def _lookup(run: Run, route: Route) -> list[Row]:
     ambiguous = route.unique or (
         route.kind == "weather" and report.calls[0].capability == "geocoding.search"
     )
-    if ambiguous and len(records) > 1:
+    locator = report.sources[records[0].source]
+    shared_code = (
+        route.kind == "weather"
+        and locator.call.capability == "postal.lookup"
+        and (locator.page_records or 0) > 1
+    )
+    if shared_code:
+        run.note(
+            "Several localities share this postal code. Supply a city or coordinates for weather.",
+            incomplete=True,
+        )
+    if shared_code or (ambiguous and len(records) > 1):
         candidates = [item.row() for item in records]
         for row in candidates:
             for f in row.fields.values():

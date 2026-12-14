@@ -473,6 +473,12 @@
     "checked_on": "2026-12-11",
     "report": "live-verification.json"
   },
+  "digitalnz:records.search": {
+    "status": "passed",
+    "kind": "publisher",
+    "checked_on": "2026-12-14",
+    "report": "verification/adapters-20261214T184500000000.jsonl"
+  },
   "disposable-domains:domains.check": {
     "status": "passed",
     "kind": "publisher",
@@ -928,6 +934,18 @@
     "kind": "publisher",
     "checked_on": "2026-12-11",
     "report": "source-expansion.json"
+  },
+  "iapd:firms.search": {
+    "status": "passed",
+    "kind": "publisher",
+    "checked_on": "2026-12-14",
+    "report": "verification/adapters-20261214T184500000000.jsonl"
+  },
+  "iapd:individuals.search": {
+    "status": "passed",
+    "kind": "publisher",
+    "checked_on": "2026-12-14",
+    "report": "verification/adapters-20261214T184500000000.jsonl"
   },
   "inaturalist:observations.search": {
     "status": "passed",

@@ -111,6 +111,24 @@ class MonitorInputs(_Inputs):
     calls: list[RecordCall] = Field(min_length=1, max_length=20)
 
 
+class GrowthSignalsInputs(_Inputs):
+    license_type: str = Field(default="AIRREF", pattern=r"^[A-Z0-9_-]{1,40}$")
+    name: str = Field(min_length=2, max_length=60)
+
+
+class CounterpartyRiskInputs(_Inputs):
+    carrier_usdot: str = Field(pattern=r"^\d{1,8}$")
+    name: str = Field(min_length=2, max_length=200)
+
+
+class PropertyRiskInputs(_Inputs):
+    latitude: float = Field(ge=-90, le=90)
+    longitude: float = Field(ge=-180, le=180)
+    year: int = Field(default=2025, ge=1950, le=2026)
+    state: str = Field(min_length=2, max_length=50)
+    event_type: str | None = Field(default=None, min_length=2, max_length=80)
+
+
 class _Request(BaseModel):
     model_config = ConfigDict(extra="forbid")
     limit: Limit = Field(default=5, description="Records per starting source, before linked detail")
@@ -168,8 +186,33 @@ class Monitor(_Request):
     inputs: MonitorInputs
 
 
+class GrowthSignals(_Request):
+    workflow: Literal["growth-signals"]
+    inputs: GrowthSignalsInputs
+
+
+class CounterpartyRisk(_Request):
+    workflow: Literal["counterparty-risk"]
+    inputs: CounterpartyRiskInputs
+
+
+class PropertyRisk(_Request):
+    workflow: Literal["property-risk"]
+    inputs: PropertyRiskInputs
+
+
 WorkflowRequest = Annotated[
-    Company | Market | Hiring | Spending | Financials | Paper | Licenses | Monitor,
+    Company
+    | Market
+    | Hiring
+    | Spending
+    | Financials
+    | Paper
+    | Licenses
+    | Monitor
+    | GrowthSignals
+    | CounterpartyRisk
+    | PropertyRisk,
     Field(discriminator="workflow"),
 ]
 

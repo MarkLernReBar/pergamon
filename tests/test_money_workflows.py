@@ -9,7 +9,7 @@ import httpx
 import pytest
 
 from pergamon.config import Settings
-from pergamon.errors import UpstreamError
+from pergamon.errors import InvalidOptions, UpstreamError
 from pergamon.http import HttpGateway
 from pergamon.providers.nonapi import (
     FemaFloodAdapter,
@@ -17,6 +17,8 @@ from pergamon.providers.nonapi import (
     FmcsaCarrierOptions,
     FmcsaSaferAdapter,
     TDLRLicenseOptions,
+    TexasComptrollerAdapter,
+    TexasComptrollerOptions,
     TexasTDLRAdapter,
 )
 
@@ -80,6 +82,28 @@ async def test_nonapi_sources_fail_honestly_and_reject_empty_filters() -> None:
     )
     await http.close()
     assert result.data["count"] == 0 and result.data["total"] == 0 and result.primitives == []
+
+
+async def test_comptroller_413_returns_actionable_refinement_error() -> None:
+    def too_broad(request: httpx.Request) -> httpx.Response:
+        assert request.url.host == "comptroller.texas.gov"
+        return httpx.Response(
+            413,
+            json={
+                "success": False,
+                "error": "Search will return 296 entries. Please refine search by Entity Name.",
+            },
+        )
+
+    settings = Settings.model_construct()
+    http = HttpGateway(settings, transport=httpx.MockTransport(too_broad), resolve_dns=False)
+    with pytest.raises(InvalidOptions, match="narrower search"):
+        await TexasComptrollerAdapter(http).execute(
+            "account_status.search",
+            TexasComptrollerOptions(name="Carrier", limit=2),
+            request_id="test",
+        )
+    await http.close()
 
 
 def test_tdlr_requires_a_bounded_filter() -> None:

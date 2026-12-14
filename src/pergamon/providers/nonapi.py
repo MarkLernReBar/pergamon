@@ -17,7 +17,7 @@ from urllib.parse import urljoin
 from pydantic import BaseModel, Field, JsonValue, model_validator
 
 from pergamon.contracts import AdapterResult, CapabilityDescriptor, Page, ProviderDescriptor
-from pergamon.errors import UpstreamError
+from pergamon.errors import InvalidOptions, UpstreamError
 from pergamon.http import HttpGateway, ensure_success
 from pergamon.primitive_utils import primitive_id
 from pergamon.primitives import Entity, Event, Organization, Primitive
@@ -260,6 +260,13 @@ class TexasComptrollerAdapter(SourceAdapter):
             allowed_hosts=("comptroller.texas.gov",),
             params=params,
         )
+        if result.status_code == 413:
+            try:
+                rejected = as_object(result.json(), context="Texas Comptroller response")
+            except Exception:
+                rejected = {}
+            reason = str(rejected.get("error") or "Search returned too many entries.")
+            raise InvalidOptions(f"Texas Comptroller requires a narrower search: {reason}")
         ensure_success(result, provider=self.provider_id)
         payload = as_object(result.json(), context="Texas Comptroller response")
         if payload.get("success") is not True:

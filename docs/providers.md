@@ -56,6 +56,7 @@ Generated from the live provider registry. Do not edit by hand.
 | **DeFiLlama** (`defillama`) | `defi.chain` | DeFiLlama open API data — DefiLlama |
 | **DEV Community** (`devto`) | `articles.search`, `articles.get` | DEV Community terms; author content licenses vary — DEV Community / Forem |
 | **Free Dictionary API** (`dictionaryapi`) | `entries.get` | Dictionary API terms; source dictionary rights vary — Free Dictionary API |
+| **DigitalNZ** (`digitalnz`) | `records.search` | DigitalNZ metadata and item licences vary; check each record — DigitalNZ / National Library of New Zealand |
 | **Disposable Email Domains** (`disposable-domains`) | `domains.check` | CC0 — Disposable Email Domains contributors |
 | **DOAJ** (`doaj`) | `articles.search`, `articles.get` | Article metadata CC0 1.0; DOAJ site content CC BY-SA 4.0 — Directory of Open Access Journals |
 | **Docker Hub** (`dockerhub`) | `repositories.search`, `tags.list` | Docker Hub terms; image licenses vary — Docker Hub |
@@ -94,6 +95,7 @@ Generated from the live provider registry. Do not edit by hand.
 | **HAL Open Archive** (`hal`) | `publications.search`, `publications.get` | HAL metadata CC0 1.0; deposit full text keeps its own licence — HAL (CCSD) |
 | **Harvard Dataverse** (`harvarddataverse`) | `datasets.search` | Dataverse terms; dataset licenses vary — Harvard Dataverse |
 | **Hugging Face Hub** (`huggingface`) | `models.search`, `datasets.search`, `spaces.search` | Hub terms apply. Check the repository license and gating before reuse. — Hugging Face Hub and repository authors |
+| **SEC IAPD Investment Adviser Search** (`iapd`) | `firms.search`, `individuals.search` | U.S. Government public disclosure data; verify registration status and disclosures on IAPD — U.S. Securities and Exchange Commission (SEC) / FINRA IAPD |
 | **iNaturalist** (`inaturalist`) | `taxa.search`, `observations.search` | iNaturalist terms; observation and media licenses vary — iNaturalist |
 | **Internet Archive** (`internetarchive`) | `items.search`, `items.get`, `captures.search` | Internet Archive item metadata; Internet Archive asserts no new rights, per-item licenses and access status vary — Internet Archive |
 | **Houses of the Oireachtas (Ireland)** (`ireland-oireachtas`) | `members.list`, `legislation.list`, `divisions.list` | CC BY 4.0 — Houses of the Oireachtas |

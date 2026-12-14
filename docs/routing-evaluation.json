@@ -14,7 +14,7 @@
         "results": [
           "finra-brokercheck/companies.search",
           "brreg-enhetsregisteret/companies.search",
-          "brreg-enhetsregisteret/companies.get"
+          "iapd/firms.search"
         ],
         "rank": 1,
         "correct": true

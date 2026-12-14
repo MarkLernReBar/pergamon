@@ -8,6 +8,10 @@ description: Use Pergamon for revenue-bearing public-record workflows that ordin
 Start with the decision, not the provider list. Pick one workflow, query the
 fixed-host sources, and keep the raw evidence next to every selected field.
 
+Three of these are also named workflows: run `pergamon workflow growth-signals`,
+`pergamon workflow counterparty-risk` or `pergamon workflow property-risk` with
+their inputs to get the combined cited table in one call.
+
 - **Growth signals** (`growth-signals` task): search Texas TDLR active licenses
   (`texas-tdlr-licenses:licenses.search`) and Texas Comptroller franchise tax
   accounts (`texas-comptroller-franchise-tax:account_status.search`) to find
@@ -32,7 +36,7 @@ Adapt the example to the user's public inputs. Use the equivalent Pergamon MCP
 tool (`read_records` or `research`) or the CLI.
 
 ```sh
-pergamon records '{"provider":"texas-tdlr-licenses","capability":"licenses.search","options":{"license_type":"AIRREF","name":"Carrier","limit":2}}'
+pergamon records '{"provider":"texas-tdlr-licenses","capability":"licenses.search","options":{"license_type":"AIRREF","name":"Daikin","limit":2}}'
 ```
 
 Inspect each source's status before using records. Cite the record URL or

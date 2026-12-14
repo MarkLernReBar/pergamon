@@ -7,7 +7,7 @@
 
 **Pergamon turns public records into cited answers and refreshable tables.** Ask in plain English, inspect the sources before a run, then follow any field back to the record that supplied it. Self-hosted, open source and usable without a model key.
 
-**[See a real investigation ↗](https://marklernrebar.github.io/pergamon/#study)** &nbsp; · &nbsp; [Try it locally](#get-your-first-record) &nbsp; · &nbsp; [Browse by task](https://marklernrebar.github.io/pergamon/#tasks) &nbsp; · &nbsp; [All 1,789 providers](https://marklernrebar.github.io/pergamon/#sources) &nbsp; · &nbsp; [Connect an agent](#connect-an-agent) &nbsp; · &nbsp; [19 skills](docs/skills.md) &nbsp; · &nbsp; [Workflows](https://marklernrebar.github.io/pergamon/workflows.html) &nbsp; · &nbsp; [Evidence](docs/benchmarks/0.9/README.md)
+**[See a real investigation ↗](https://marklernrebar.github.io/pergamon/#study)** &nbsp; · &nbsp; [Try it locally](#get-your-first-record) &nbsp; · &nbsp; [Browse by task](https://marklernrebar.github.io/pergamon/#tasks) &nbsp; · &nbsp; [All 1,791 providers](https://marklernrebar.github.io/pergamon/#sources) &nbsp; · &nbsp; [Connect an agent](#connect-an-agent) &nbsp; · &nbsp; [19 skills](docs/skills.md) &nbsp; · &nbsp; [Workflows](https://marklernrebar.github.io/pergamon/workflows.html) &nbsp; · &nbsp; [Evidence](docs/benchmarks/0.9/README.md)
 
 ## Get your first record
 
@@ -42,7 +42,7 @@ The first call plans offline. The second resolves the ZIP code, passes the coord
 
 ## Run a workflow again tomorrow
 
-[Choose a workflow](https://marklernrebar.github.io/pergamon/workflows.html), edit its inputs, then copy the CLI command, HTTP request or MCP tool call. **Save recipe** downloads the inputs as JSON. Open the file in the editor or preview it locally with `pergamon workflow --recipe pergamon-hiring.json --preview`. Eight workflows cover company records, local markets, jobs, public spending, financial history, papers, licenses and change tracking.
+[Choose a workflow](https://marklernrebar.github.io/pergamon/workflows.html), edit its inputs, then copy the CLI command, HTTP request or MCP tool call. **Save recipe** downloads the inputs as JSON. Open the file in the editor or preview it locally with `pergamon workflow --recipe pergamon-hiring.json --preview`. Eleven workflows cover company records, local markets, jobs, public spending, financial history, papers, licenses, change tracking, licensed growth signals, counterparty screening and property risk.
 
 [Open a ready-made watchlist](https://marklernrebar.github.io/pergamon/workflows.html#recipe/branch-deposits) to compare one bank’s branches, or try software releases, unemployment, journal articles, photo credits, contractor licenses or hospital beds. The [0.8 field notes](docs/benchmarks/0.8/README.md) show what each returned and how to repeat the checks.
 
@@ -162,7 +162,7 @@ Run Pergamon on your own infrastructure without signing up, buying credits or pr
 
 ## Coverage and verification
 
-The [registry](docs/providers.md) contains **1,789 providers and 2,837 operations**. That includes **350 operations from 203 specialist providers** and **2,487 operations from 1,586 public data catalogs**. Every catalog offers dataset search. **901** also support direct row queries.
+The [registry](docs/providers.md) contains **1,791 providers and 2,840 operations**. That includes **353 operations from 205 specialist providers** and **2,487 operations from 1,586 public data catalogs**. Every catalog offers dataset search. **901** also support direct row queries.
 
 The [source explorer](https://marklernrebar.github.io/pergamon/#sources) and agent discovery show each operation’s latest [published sample](docs/operation-checks.md). Across checks from December 11–13, 2026, **1,915** operations returned publisher records, **three** read an imported archive, **one** listed local feeds and **five** required missing configuration. Each check covers a specific example on the date shown. See the [0.7 results](docs/benchmarks/0.7/README.md) for slow sources, failures and rechecks.
 

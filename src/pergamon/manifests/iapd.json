@@ -1,0 +1,213 @@
+{
+  "id": "iapd",
+  "name": "SEC IAPD Investment Adviser Search",
+  "description": "Search SEC Investment Adviser Public Disclosure firm and individual representative records.",
+  "homepage": "https://adviserinfo.sec.gov",
+  "license": "U.S. Government public disclosure data; verify registration status and disclosures on IAPD",
+  "attribution": "U.S. Securities and Exchange Commission (SEC) / FINRA IAPD",
+  "base_url": "https://api.adviserinfo.sec.gov",
+  "allowed_hosts": [
+    "api.adviserinfo.sec.gov"
+  ],
+  "capabilities": [
+    {
+      "id": "firms.search",
+      "summary": "Search investment adviser and broker-dealer firms by name.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 200
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20
+          },
+          "start": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000,
+            "default": 0
+          }
+        },
+        "required": [
+          "query"
+        ]
+      },
+      "request": {
+        "method": "GET",
+        "path": "/search/firm",
+        "query": {
+          "query": "{query}",
+          "hl": "true",
+          "nrows": "{limit}",
+          "start": "{start}"
+        }
+      },
+      "response": {
+        "data": {
+          "firms": {
+            "$path": "hits.hits"
+          },
+          "count": {
+            "$length": {
+              "$path": "hits.hits"
+            }
+          }
+        },
+        "total_path": "hits.total"
+      },
+      "primitive": {
+        "kind": "organization",
+        "items_path": "hits.hits",
+        "id": {
+          "$path": "_source.firm_source_id"
+        },
+        "title": {
+          "$path": "_source.firm_name"
+        },
+        "fields": {
+          "name": {
+            "$path": "_source.firm_name"
+          },
+          "legal_name": {
+            "$path": "_source.firm_name"
+          },
+          "entity_type": "investment_adviser_firm",
+          "identifiers": {
+            "iapd_firm_id": {
+              "$path": "_source.firm_source_id"
+            }
+          },
+          "url": {
+            "$concat": [
+              "https://adviserinfo.sec.gov/firm/summary/",
+              {
+                "$path": "_source.firm_source_id"
+              }
+            ]
+          },
+          "labels": {
+            "$path": "_source.firm_other_names"
+          }
+        }
+      }
+    },
+    {
+      "id": "individuals.search",
+      "summary": "Search investment adviser representatives and registered individuals by name.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 200
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20
+          },
+          "start": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000,
+            "default": 0
+          }
+        },
+        "required": [
+          "query"
+        ]
+      },
+      "request": {
+        "method": "GET",
+        "path": "/search/individual",
+        "query": {
+          "query": "{query}",
+          "hl": "true",
+          "nrows": "{limit}",
+          "start": "{start}"
+        }
+      },
+      "response": {
+        "data": {
+          "individuals": {
+            "$path": "hits.hits"
+          },
+          "count": {
+            "$length": {
+              "$path": "hits.hits"
+            }
+          }
+        },
+        "total_path": "hits.total"
+      },
+      "primitive": {
+        "kind": "person",
+        "items_path": "hits.hits",
+        "id": {
+          "$path": "_source.ind_source_id"
+        },
+        "title": {
+          "$concat": [
+            {
+              "$path": "_source.ind_firstname"
+            },
+            " ",
+            {
+              "$path": "_source.ind_middlename"
+            },
+            " ",
+            {
+              "$path": "_source.ind_lastname"
+            }
+          ]
+        },
+        "fields": {
+          "name": {
+            "$concat": [
+              {
+                "$path": "_source.ind_firstname"
+              },
+              " ",
+              {
+                "$path": "_source.ind_middlename"
+              },
+              " ",
+              {
+                "$path": "_source.ind_lastname"
+              }
+            ]
+          },
+          "given_name": {
+            "$path": "_source.ind_firstname"
+          },
+          "family_name": {
+            "$path": "_source.ind_lastname"
+          },
+          "identifiers": {
+            "iapd_individual_id": {
+              "$path": "_source.ind_source_id"
+            }
+          },
+          "url": {
+            "$concat": [
+              "https://adviserinfo.sec.gov/individual/summary/",
+              {
+                "$path": "_source.ind_source_id"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "cache_ttl_seconds": 86400,
+  "timeout_seconds": 30
+}

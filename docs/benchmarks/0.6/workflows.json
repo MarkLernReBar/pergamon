@@ -1,9 +1,10 @@
 {
-  "version": "0.6.0",
-  "checked_at": "2026-12-13T17:51:47.301134Z",
+  "version": "0.9.1",
+  "checked_at": "2026-12-14T23:35:57.969338Z",
   "runs": [
     {
       "workflow": "company",
+      "recipe_sha256": null,
       "rows": 3,
       "csv_rows": 3,
       "csv_sha256": "579692a52faf4536d3ddf7d8a6005bffb6b5d3158e66dc1d0d100ec6bc508165",
@@ -24,6 +25,7 @@
     },
     {
       "workflow": "market",
+      "recipe_sha256": null,
       "rows": 2,
       "csv_rows": 2,
       "csv_sha256": "00058d49ea77a988f70375010366d563d2d28225c2e5ba8ae76d42011745900f",
@@ -44,6 +46,7 @@
     },
     {
       "workflow": "hiring",
+      "recipe_sha256": null,
       "rows": 3,
       "csv_rows": 3,
       "csv_sha256": "253281bbda556949c81a5f454aef876549ff75cb4796905ef34f623e6ccd3fdb",
@@ -64,6 +67,7 @@
     },
     {
       "workflow": "spending",
+      "recipe_sha256": null,
       "rows": 3,
       "csv_rows": 3,
       "csv_sha256": "56526128b0c326fc63f0462449dfb0fb47b108c9d962b770cf3cd16606e29121",
@@ -84,6 +88,7 @@
     },
     {
       "workflow": "financials",
+      "recipe_sha256": null,
       "rows": 3,
       "csv_rows": 3,
       "csv_sha256": "5b217b148ea65cc979398c9c962bc9e8ec226710e98149e95d45a743584322aa",
@@ -104,6 +109,7 @@
     },
     {
       "workflow": "paper",
+      "recipe_sha256": null,
       "rows": 4,
       "csv_rows": 4,
       "csv_sha256": "336a454371ecacff0c0ed5a7420b599b944ef9228cbd3f325dcd22f426488368",
@@ -124,6 +130,7 @@
     },
     {
       "workflow": "licenses",
+      "recipe_sha256": null,
       "rows": 3,
       "csv_rows": 3,
       "csv_sha256": "027647a48336ced239995fa948d6373ea3226cc186bcc931197d31baf32170e5",
@@ -143,7 +150,71 @@
       }
     },
     {
+      "workflow": "growth-signals",
+      "recipe_sha256": "3194bddb97529b99be8659fdb9c641ccc0ee1ddbf83b5bc762cc2214fc4e3b11",
+      "rows": 6,
+      "csv_rows": 6,
+      "csv_sha256": "63fe1a5f497f70a2241cdd841349d3f70290f677e343476d06a089f6f1cb3728",
+      "response_sha256": "127561930e33fd3c2cf4e5f3d8f6bc2b2abb1321fbebb3d6a5b74363e31bdaff",
+      "preview_requests": 0,
+      "export_requests": 0,
+      "publisher_requests": 2,
+      "source_calls": 2,
+      "snapshot_sources": 0,
+      "refreshed_rows": 6,
+      "changes": {
+        "added": [],
+        "changed": [],
+        "removed": [],
+        "unobserved": [],
+        "unchanged": 6
+      }
+    },
+    {
+      "workflow": "counterparty-risk",
+      "recipe_sha256": "b31d9f2f902ec04ceb53adb16b6636d3214e424891f89c27345180824073225c",
+      "rows": 2,
+      "csv_rows": 2,
+      "csv_sha256": "c07b8ec16f86d5ca923b33c00e62a01fac3c1d286564928965f23b6422c2f519",
+      "response_sha256": "de3d0ba5dcf2957b4520449b6e75067c0da7c69c1734e0024c83ff6d76cc8185",
+      "preview_requests": 0,
+      "export_requests": 0,
+      "publisher_requests": 2,
+      "source_calls": 2,
+      "snapshot_sources": 0,
+      "refreshed_rows": 2,
+      "changes": {
+        "added": [],
+        "changed": [],
+        "removed": [],
+        "unobserved": [],
+        "unchanged": 2
+      }
+    },
+    {
+      "workflow": "property-risk",
+      "recipe_sha256": "1e046acf817d3ff2c80d407a93ee24277ddddf43515044a7b524afa01df7c7d6",
+      "rows": 4,
+      "csv_rows": 4,
+      "csv_sha256": "7fec606f1cefdb83fcc463ea3bc5b331d387dd0db4393e4f6761d3c1b50cbef1",
+      "response_sha256": "9b1e6cd9cea6cd0ac6422eb14fae64f0e472b9ea9f5ea352fb5f9607c81b5e0c",
+      "preview_requests": 0,
+      "export_requests": 0,
+      "publisher_requests": 3,
+      "source_calls": 2,
+      "snapshot_sources": 0,
+      "refreshed_rows": 4,
+      "changes": {
+        "added": [],
+        "changed": [],
+        "removed": [],
+        "unobserved": [],
+        "unchanged": 4
+      }
+    },
+    {
       "workflow": "monitor",
+      "recipe_sha256": null,
       "rows": 2,
       "csv_rows": 2,
       "csv_sha256": "44f2bb269b480985142e779a73222227a876171776c456d65c9ccbbd04431b0c",

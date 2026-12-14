@@ -461,6 +461,157 @@
     }
   },
   {
+    "id": "growth-signals",
+    "title": "Find licensed business signals",
+    "scope": "Search Texas TDLR active licensees and Texas Comptroller franchise tax accounts by name.",
+    "limitations": [
+      "A matching name does not establish identity, current operations or a reason to contact. Confirm license status, jurisdiction and taxpayer number before using a signal."
+    ],
+    "input_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "license_type": {
+          "default": "AIRREF",
+          "pattern": "^[A-Z0-9_-]{1,40}$",
+          "title": "License Type",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 60,
+          "minLength": 2,
+          "title": "Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "GrowthSignalsInputs",
+      "type": "object"
+    },
+    "example": {
+      "limit": 3,
+      "preview": false,
+      "fresh": false,
+      "workflow": "growth-signals",
+      "inputs": {
+        "license_type": "AIRREF",
+        "name": "Daikin"
+      }
+    }
+  },
+  {
+    "id": "counterparty-risk",
+    "title": "Screen a counterparty",
+    "scope": "Read one FMCSA carrier snapshot and search the U.S. Consolidated Screening List by name.",
+    "limitations": [
+      "A carrier snapshot is a point-in-time record. A screening name hit is a lead for review, not a determination of identity, sanctions status or legal risk."
+    ],
+    "input_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "carrier_usdot": {
+          "pattern": "^\\d{1,8}$",
+          "title": "Carrier Usdot",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 200,
+          "minLength": 2,
+          "title": "Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "carrier_usdot",
+        "name"
+      ],
+      "title": "CounterpartyRiskInputs",
+      "type": "object"
+    },
+    "example": {
+      "limit": 3,
+      "preview": false,
+      "fresh": false,
+      "workflow": "counterparty-risk",
+      "inputs": {
+        "carrier_usdot": "264184",
+        "name": "Supachoke"
+      }
+    }
+  },
+  {
+    "id": "property-risk",
+    "title": "Assess a property point",
+    "scope": "Look up FEMA flood zones at a WGS84 coordinate and nearby NOAA storm events for a year.",
+    "limitations": [
+      "Flood-zone and storm records are historical or advisory. They do not establish current insurance pricing, structural condition or a legal flood determination."
+    ],
+    "input_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "latitude": {
+          "maximum": 90,
+          "minimum": -90,
+          "title": "Latitude",
+          "type": "number"
+        },
+        "longitude": {
+          "maximum": 180,
+          "minimum": -180,
+          "title": "Longitude",
+          "type": "number"
+        },
+        "year": {
+          "default": 2025,
+          "maximum": 2026,
+          "minimum": 1950,
+          "title": "Year",
+          "type": "integer"
+        },
+        "state": {
+          "maxLength": 50,
+          "minLength": 2,
+          "title": "State",
+          "type": "string"
+        },
+        "event_type": {
+          "anyOf": [
+            {
+              "maxLength": 80,
+              "minLength": 2,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Event Type"
+        }
+      },
+      "required": [
+        "latitude",
+        "longitude",
+        "state"
+      ],
+      "title": "PropertyRiskInputs",
+      "type": "object"
+    },
+    "example": {
+      "limit": 3,
+      "preview": false,
+      "fresh": false,
+      "workflow": "property-risk",
+      "inputs": {
+        "latitude": 25.7617,
+        "longitude": -80.1918,
+        "year": 2025,
+        "state": "Georgia"
+      }
+    }
+  },
+  {
     "id": "monitor",
     "title": "Compare a saved watchlist",
     "scope": "Repeat up to 20 registered lookups and compare the returned records by source.",

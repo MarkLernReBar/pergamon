@@ -20098,6 +20098,37 @@
     ]
   },
   {
+    "id": "digitalnz",
+    "name": "DigitalNZ",
+    "category": "Culture",
+    "website": "https://digitalnz.org",
+    "license": "DigitalNZ metadata and item licences vary; check each record",
+    "credit": "DigitalNZ / National Library of New Zealand",
+    "operations": [
+      {
+        "id": "records.search",
+        "summary": "Search DigitalNZ records by keyword.",
+        "required": [
+          "query"
+        ],
+        "optional": [
+          "limit",
+          "page"
+        ],
+        "example": {
+          "query": "climate",
+          "limit": 2
+        },
+        "check": {
+          "status": "passed",
+          "kind": "publisher",
+          "checked_on": "2026-12-14",
+          "report": "verification/adapters-20261214T184500000000.jsonl"
+        }
+      }
+    ]
+  },
+  {
     "id": "portal-digitizationknowledge-org",
     "name": "Digitization Knowledge",
     "category": "Web & data",
@@ -62987,6 +63018,58 @@
           "kind": "snapshot",
           "checked_on": "2026-12-13",
           "report": "benchmarks/0.7/operation-trials.json"
+        }
+      }
+    ]
+  },
+  {
+    "id": "iapd",
+    "name": "SEC IAPD Investment Adviser Search",
+    "category": "Business",
+    "website": "https://adviserinfo.sec.gov",
+    "license": "U.S. Government public disclosure data; verify registration status and disclosures on IAPD",
+    "credit": "U.S. Securities and Exchange Commission (SEC) / FINRA IAPD",
+    "operations": [
+      {
+        "id": "firms.search",
+        "summary": "Search investment adviser and broker-dealer firms by name.",
+        "required": [
+          "query"
+        ],
+        "optional": [
+          "limit",
+          "start"
+        ],
+        "example": {
+          "query": "Edward Jones",
+          "limit": 2
+        },
+        "check": {
+          "status": "passed",
+          "kind": "publisher",
+          "checked_on": "2026-12-14",
+          "report": "verification/adapters-20261214T184500000000.jsonl"
+        }
+      },
+      {
+        "id": "individuals.search",
+        "summary": "Search investment adviser representatives and registered individuals by name.",
+        "required": [
+          "query"
+        ],
+        "optional": [
+          "limit",
+          "start"
+        ],
+        "example": {
+          "query": "Ronald Smith",
+          "limit": 2
+        },
+        "check": {
+          "status": "passed",
+          "kind": "publisher",
+          "checked_on": "2026-12-14",
+          "report": "verification/adapters-20261214T184500000000.jsonl"
         }
       }
     ]

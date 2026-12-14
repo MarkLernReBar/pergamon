@@ -20,12 +20,15 @@ from pergamon.run import Pick, TableRun
 from pergamon.tables import finish_table
 from pergamon.workflow_models import (
     Company,
+    CounterpartyRisk,
     Financials,
+    GrowthSignals,
     Hiring,
     Licenses,
     Market,
     Monitor,
     Paper,
+    PropertyRisk,
     Spending,
     WorkflowInfo,
     WorkflowReport,
@@ -112,6 +115,30 @@ _DIRECTORY = [
         "A registration or license does not establish that a business is currently operating. "
         "Check each record's status, dates and jurisdiction.",
         {"site": "chicago", "query": "Starbuck"},
+    ),
+    _entry(
+        "growth-signals",
+        "Find licensed business signals",
+        "Search Texas TDLR active licensees and Texas Comptroller franchise tax accounts by name.",
+        "A matching name does not establish identity, current operations or a reason to contact. "
+        "Confirm license status, jurisdiction and taxpayer number before using a signal.",
+        {"license_type": "AIRREF", "name": "Daikin"},
+    ),
+    _entry(
+        "counterparty-risk",
+        "Screen a counterparty",
+        "Read one FMCSA carrier snapshot and search the U.S. Consolidated Screening List by name.",
+        "A carrier snapshot is a point-in-time record. A screening name hit is a lead for review, "
+        "not a determination of identity, sanctions status or legal risk.",
+        {"carrier_usdot": "264184", "name": "Supachoke"},
+    ),
+    _entry(
+        "property-risk",
+        "Assess a property point",
+        "Look up FEMA flood zones at a WGS84 coordinate and nearby NOAA storm events for a year.",
+        "Flood-zone and storm records are historical or advisory. They do not establish current "
+        "insurance pricing, structural condition or a legal flood determination.",
+        {"latitude": 25.7617, "longitude": -80.1918, "year": 2025, "state": "Georgia"},
     ),
     _entry(
         "monitor",
@@ -248,6 +275,66 @@ def _plan(request: WorkflowRequest) -> tuple[list[RecordCall], list[str]]:
                 "business-licenses", "businesses.search", **request.inputs.model_dump(), limit=limit
             )
         ], []
+    if isinstance(request, GrowthSignals):
+        growth = request.inputs
+        return [
+            _call(
+                "texas-tdlr-licenses",
+                "licenses.search",
+                license_type=growth.license_type,
+                name=growth.name,
+                limit=limit,
+            ),
+            _call(
+                "texas-comptroller-franchise-tax",
+                "account_status.search",
+                name=growth.name,
+                limit=limit,
+            ),
+        ], [
+            "Treat every row as a candidate. Confirm the legal entity and current status at the "
+            "publisher before acting on a license or registration."
+        ]
+    if isinstance(request, CounterpartyRisk):
+        counterparty = request.inputs
+        return [
+            _call(
+                "fmcsa-safer",
+                "carriers.get",
+                query=counterparty.carrier_usdot,
+                kind="USDOT",
+            ),
+            _call(
+                "consolidated-screening-list",
+                "entities.search",
+                query=counterparty.name,
+                limit=limit,
+            ),
+        ], [
+            "A name-only screening match is not an identity match. Review aliases, dates of birth, "
+            "citizenships and source list before escalating."
+        ]
+    if isinstance(request, PropertyRisk):
+        property_risk = request.inputs
+        return [
+            _call(
+                "fema-nfhl",
+                "flood_zones.lookup",
+                latitude=property_risk.latitude,
+                longitude=property_risk.longitude,
+            ),
+            _call(
+                "noaa-storm-events",
+                "events.search",
+                year=property_risk.year,
+                state=property_risk.state,
+                event_type=property_risk.event_type,
+                limit=limit,
+            ),
+        ], [
+            "Flood-zone and storm records are context, not a property inspection or an insurance "
+            "quote. Check the effective FIRM panel and event date before relying on them."
+        ]
     return request.inputs.calls, []
 
 
@@ -608,6 +695,8 @@ async def run_workflow(
                 row = pick.row()
                 row.key = f"{index + 1}:{row.key}"
                 rows.append(row)
+    elif isinstance(request, (GrowthSignals, CounterpartyRisk, PropertyRisk)):
+        rows = [pick.row() for group in groups for pick in group]
     else:
         rows = [pick.row() for pick in groups[0]]
         if isinstance(request, Hiring):

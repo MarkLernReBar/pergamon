@@ -103,6 +103,9 @@ FIELDS = {
     "financials": ("title", "observed_at", "value", "unit", "identifiers"),
     "paper": ("title", "doi", "venue", "europepmc.doi", "cited_by_doi"),
     "licenses": ("title", "jurisdiction", "industry", "status"),
+    "growth-signals": ("title", "identifiers", "entity_type", "url"),
+    "counterparty-risk": ("title", "identifiers", "headquarters", "entity_type", "url"),
+    "property-risk": ("title", "identifiers", "entity_type", "start_at", "location", "organizer"),
     "monitor": ("title", "identifiers", "jurisdiction", "venue"),
 }
 
@@ -178,6 +181,39 @@ def check_rows(name: str, rows: list[Row]) -> None:
                 identifier(row, "license_id") and "Chicago" in str(value(row, "jurisdiction")),
                 "License or jurisdiction",
             )
+    elif name == "growth-signals":
+        keys = {
+            key
+            for row in rows
+            for key in (
+                value(row, "identifiers").keys()
+                if isinstance(value(row, "identifiers"), dict)
+                else ()
+            )
+        }
+        require({"license_number", "taxpayer_id"} <= keys, "Growth-signal identifiers missing")
+    elif name == "counterparty-risk":
+        keys = {
+            key
+            for row in rows
+            for key in (
+                value(row, "identifiers").keys()
+                if isinstance(value(row, "identifiers"), dict)
+                else ()
+            )
+        }
+        require({"usdot_number", "source"} <= keys, "Counterparty identifiers missing")
+    elif name == "property-risk":
+        keys = {
+            key
+            for row in rows
+            for key in (
+                value(row, "identifiers").keys()
+                if isinstance(value(row, "identifiers"), dict)
+                else ()
+            )
+        }
+        require({"dfirm_id", "flood_zone", "event_id"} <= keys, "Property-risk identifiers missing")
     elif name == "monitor":
         require(
             len(rows) == 2
@@ -362,7 +398,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
     target = parser.add_mutually_exclusive_group(required=True)
-    target.add_argument("--examples", type=Path, help="Write the eight built-in workflow excerpts")
+    target.add_argument("--examples", type=Path, help="Write the eleven built-in workflow excerpts")
     target.add_argument("--gallery", action="store_true", help="Exercise the public recipe gallery")
     parser.add_argument("--only", metavar="ID", help="Exercise one recipe from --gallery")
     args = parser.parse_args()

@@ -1288,5 +1288,601 @@
       "Each run is on demand. Missing records from a bounded window are unobserved. Keep the last good baseline when a source fails.",
       "Registry matches do not establish branch coverage or an employee roster."
     ]
+  },
+  "growth-signals": {
+    "status": "complete",
+    "rows": [
+      {
+        "key": "texas-tdlr-licenses:TACLA00027174E",
+        "fields": {
+          "title": {
+            "value": "RODRIGUEZ, MANUEL A (DAIKIN APPLIED AMERICAS INC)",
+            "source": 0,
+            "record_id": "texas-tdlr-licenses:TACLA00027174E",
+            "path": "title",
+            "confidence": "direct"
+          },
+          "identifiers": {
+            "value": {
+              "license_number": "TACLA00027174E"
+            },
+            "source": 0,
+            "record_id": "texas-tdlr-licenses:TACLA00027174E",
+            "path": "identifiers",
+            "confidence": "direct"
+          },
+          "entity_type": {
+            "value": "tdlr_licensee",
+            "source": 0,
+            "record_id": "texas-tdlr-licenses:TACLA00027174E",
+            "path": "facts.entity_type",
+            "confidence": "direct"
+          },
+          "url": {
+            "value": "https://www.tdlr.texas.gov/LicenseSearch/SearchResultDetail.asp?1=AIRREF00027174",
+            "source": 0,
+            "record_id": "texas-tdlr-licenses:TACLA00027174E",
+            "path": "url",
+            "confidence": "direct"
+          }
+        },
+        "gaps": {},
+        "conflicts": {},
+        "links": {}
+      },
+      {
+        "key": "texas-tdlr-licenses:TACLA00055755E",
+        "fields": {
+          "title": {
+            "value": "WISE, JOHN JAMES (DAIKIN APPLIED AMERICAS INC.)",
+            "source": 0,
+            "record_id": "texas-tdlr-licenses:TACLA00055755E",
+            "path": "title",
+            "confidence": "direct"
+          },
+          "identifiers": {
+            "value": {
+              "license_number": "TACLA00055755E"
+            },
+            "source": 0,
+            "record_id": "texas-tdlr-licenses:TACLA00055755E",
+            "path": "identifiers",
+            "confidence": "direct"
+          },
+          "entity_type": {
+            "value": "tdlr_licensee",
+            "source": 0,
+            "record_id": "texas-tdlr-licenses:TACLA00055755E",
+            "path": "facts.entity_type",
+            "confidence": "direct"
+          },
+          "url": {
+            "value": "https://www.tdlr.texas.gov/LicenseSearch/SearchResultDetail.asp?1=AIRREF00055755",
+            "source": 0,
+            "record_id": "texas-tdlr-licenses:TACLA00055755E",
+            "path": "url",
+            "confidence": "direct"
+          }
+        },
+        "gaps": {},
+        "conflicts": {},
+        "links": {}
+      },
+      {
+        "key": "texas-tdlr-licenses:TACLA00064701C",
+        "fields": {
+          "title": {
+            "value": "TODD, CORLEY BROWN (DAIKIN APPLIED)",
+            "source": 0,
+            "record_id": "texas-tdlr-licenses:TACLA00064701C",
+            "path": "title",
+            "confidence": "direct"
+          },
+          "identifiers": {
+            "value": {
+              "license_number": "TACLA00064701C"
+            },
+            "source": 0,
+            "record_id": "texas-tdlr-licenses:TACLA00064701C",
+            "path": "identifiers",
+            "confidence": "direct"
+          },
+          "entity_type": {
+            "value": "tdlr_licensee",
+            "source": 0,
+            "record_id": "texas-tdlr-licenses:TACLA00064701C",
+            "path": "facts.entity_type",
+            "confidence": "direct"
+          },
+          "url": {
+            "value": "https://www.tdlr.texas.gov/LicenseSearch/SearchResultDetail.asp?1=AIRREF00064701",
+            "source": 0,
+            "record_id": "texas-tdlr-licenses:TACLA00064701C",
+            "path": "url",
+            "confidence": "direct"
+          }
+        },
+        "gaps": {},
+        "conflicts": {},
+        "links": {}
+      },
+      {
+        "key": "texas-comptroller-franchise-tax:11334914477",
+        "fields": {
+          "title": {
+            "value": "DAIKIN AC (AMERICAS), INC.",
+            "source": 1,
+            "record_id": "texas-comptroller-franchise-tax:11334914477",
+            "path": "title",
+            "confidence": "direct"
+          },
+          "identifiers": {
+            "value": {
+              "taxpayer_id": "11334914477"
+            },
+            "source": 1,
+            "record_id": "texas-comptroller-franchise-tax:11334914477",
+            "path": "identifiers",
+            "confidence": "direct"
+          },
+          "url": {
+            "value": "https://mycpa.cpa.state.tx.us/coa/Index.html",
+            "source": 1,
+            "record_id": "texas-comptroller-franchise-tax:11334914477",
+            "path": "url",
+            "confidence": "direct"
+          }
+        },
+        "gaps": {},
+        "conflicts": {},
+        "links": {}
+      },
+      {
+        "key": "texas-comptroller-franchise-tax:12036402274",
+        "fields": {
+          "title": {
+            "value": "DAIKIN HOLDINGS (USA) INC",
+            "source": 1,
+            "record_id": "texas-comptroller-franchise-tax:12036402274",
+            "path": "title",
+            "confidence": "direct"
+          },
+          "identifiers": {
+            "value": {
+              "taxpayer_id": "12036402274"
+            },
+            "source": 1,
+            "record_id": "texas-comptroller-franchise-tax:12036402274",
+            "path": "identifiers",
+            "confidence": "direct"
+          },
+          "url": {
+            "value": "https://mycpa.cpa.state.tx.us/coa/Index.html",
+            "source": 1,
+            "record_id": "texas-comptroller-franchise-tax:12036402274",
+            "path": "url",
+            "confidence": "direct"
+          }
+        },
+        "gaps": {},
+        "conflicts": {},
+        "links": {}
+      },
+      {
+        "key": "texas-comptroller-franchise-tax:14104042305",
+        "fields": {
+          "title": {
+            "value": "DAIKIN APPLIED AMERICAS INC.",
+            "source": 1,
+            "record_id": "texas-comptroller-franchise-tax:14104042305",
+            "path": "title",
+            "confidence": "direct"
+          },
+          "identifiers": {
+            "value": {
+              "taxpayer_id": "14104042305"
+            },
+            "source": 1,
+            "record_id": "texas-comptroller-franchise-tax:14104042305",
+            "path": "identifiers",
+            "confidence": "direct"
+          },
+          "url": {
+            "value": "https://mycpa.cpa.state.tx.us/coa/Index.html",
+            "source": 1,
+            "record_id": "texas-comptroller-franchise-tax:14104042305",
+            "path": "url",
+            "confidence": "direct"
+          }
+        },
+        "gaps": {},
+        "conflicts": {},
+        "links": {}
+      }
+    ],
+    "sources": [
+      {
+        "call": {
+          "provider": "texas-tdlr-licenses",
+          "capability": "licenses.search",
+          "options": {
+            "license_type": "AIRREF",
+            "name": "Daikin",
+            "limit": 3
+          },
+          "start": 0
+        },
+        "provenance": {
+          "source_urls": [
+            "https://www.tdlr.texas.gov/LicenseSearch/SearchResultsListBrowse.asp?from=search"
+          ],
+          "fetched_at": "2026-12-14T23:35:51.100643Z",
+          "attribution": "Texas Department of Licensing and Regulation (TDLR)",
+          "license": "Texas public record; verify current status before relying on a row"
+        }
+      },
+      {
+        "call": {
+          "provider": "texas-comptroller-franchise-tax",
+          "capability": "account_status.search",
+          "options": {
+            "name": "Daikin",
+            "limit": 3
+          },
+          "start": 0
+        },
+        "provenance": {
+          "source_urls": [
+            "https://comptroller.texas.gov/data-search/franchise-tax?name=Daikin"
+          ],
+          "fetched_at": "2026-12-14T23:35:49.366954Z",
+          "attribution": "Texas Comptroller of Public Accounts",
+          "license": "Texas public record; verify account status on the official page"
+        }
+      }
+    ],
+    "limitations": [
+      "A matching name does not establish identity, current operations or a reason to contact. Confirm license status, jurisdiction and taxpayer number before using a signal."
+    ]
+  },
+  "counterparty-risk": {
+    "status": "complete",
+    "rows": [
+      {
+        "key": "fmcsa-safer:264184",
+        "fields": {
+          "title": {
+            "value": "SCHNEIDER NATIONAL CARRIERS INC",
+            "source": 0,
+            "record_id": "fmcsa-safer:264184",
+            "path": "title",
+            "confidence": "direct"
+          },
+          "identifiers": {
+            "value": {
+              "usdot_number": "264184"
+            },
+            "source": 0,
+            "record_id": "fmcsa-safer:264184",
+            "path": "identifiers",
+            "confidence": "direct"
+          },
+          "headquarters": {
+            "value": "3101 SOUTH PACKERLAND DRIVE GREEN BAY, WI 54313",
+            "source": 0,
+            "record_id": "fmcsa-safer:264184",
+            "path": "facts.headquarters",
+            "confidence": "direct"
+          },
+          "url": {
+            "value": "https://safer.fmcsa.dot.gov/query.asp",
+            "source": 0,
+            "record_id": "fmcsa-safer:264184",
+            "path": "url",
+            "confidence": "direct"
+          }
+        },
+        "gaps": {},
+        "conflicts": {},
+        "links": {}
+      },
+      {
+        "key": "consolidated-screening-list:2446250b546e45b90dd23fc576a4f02f49339d19d9b2f08f26674679",
+        "fields": {
+          "title": {
+            "value": "SPC Supachoke",
+            "source": 1,
+            "record_id": "consolidated-screening-list:2446250b546e45b90dd23fc576a4f02f49339d19d9b2f08f26674679",
+            "path": "title",
+            "confidence": "direct"
+          },
+          "identifiers": {
+            "value": {
+              "source": "Nonproliferation Sanctions (ACN) - State Department"
+            },
+            "source": 1,
+            "record_id": "consolidated-screening-list:2446250b546e45b90dd23fc576a4f02f49339d19d9b2f08f26674679",
+            "path": "identifiers",
+            "confidence": "direct"
+          },
+          "entity_type": {
+            "value": "screened_party",
+            "source": 1,
+            "record_id": "consolidated-screening-list:2446250b546e45b90dd23fc576a4f02f49339d19d9b2f08f26674679",
+            "path": "facts.entity_type",
+            "confidence": "direct"
+          },
+          "url": {
+            "value": "https://www.state.gov/bureau-of-arms-control-and-nonproliferation/nonproliferation-sanctions",
+            "source": 1,
+            "record_id": "consolidated-screening-list:2446250b546e45b90dd23fc576a4f02f49339d19d9b2f08f26674679",
+            "path": "url",
+            "confidence": "direct"
+          }
+        },
+        "gaps": {},
+        "conflicts": {},
+        "links": {}
+      }
+    ],
+    "sources": [
+      {
+        "call": {
+          "provider": "fmcsa-safer",
+          "capability": "carriers.get",
+          "options": {
+            "query": "264184",
+            "kind": "USDOT"
+          },
+          "start": 0
+        },
+        "provenance": {
+          "source_urls": [
+            "https://safer.fmcsa.dot.gov/query.asp"
+          ],
+          "fetched_at": "2026-12-14T23:35:52.919252Z",
+          "attribution": "Federal Motor Carrier Safety Administration (FMCSA)",
+          "license": "U.S. Government public data; verify authority and insurance on FMCSA before relying on it"
+        }
+      },
+      {
+        "call": {
+          "provider": "consolidated-screening-list",
+          "capability": "entities.search",
+          "options": {
+            "query": "Supachoke",
+            "limit": 3
+          },
+          "start": 0
+        },
+        "provenance": {
+          "source_urls": [
+            "https://data.trade.gov/downloadable_consolidated_screening_list/v1/consolidated.csv"
+          ],
+          "fetched_at": "2026-12-14T23:35:54.528026Z",
+          "attribution": "U.S. Department of Commerce, International Trade Administration",
+          "license": "U.S. Government public data; screening hits require review before any action"
+        }
+      }
+    ],
+    "limitations": [
+      "A carrier snapshot is a point-in-time record. A screening name hit is a lead for review, not a determination of identity, sanctions status or legal risk."
+    ]
+  },
+  "property-risk": {
+    "status": "complete",
+    "rows": [
+      {
+        "key": "fema-nfhl:12086C:AE:25.7617:-80.1918",
+        "fields": {
+          "title": {
+            "value": "Flood zone AE (12086C)",
+            "source": 0,
+            "record_id": "fema-nfhl:12086C:AE:25.7617:-80.1918",
+            "path": "title",
+            "confidence": "direct"
+          },
+          "identifiers": {
+            "value": {
+              "dfirm_id": "12086C",
+              "flood_zone": "AE"
+            },
+            "source": 0,
+            "record_id": "fema-nfhl:12086C:AE:25.7617:-80.1918",
+            "path": "identifiers",
+            "confidence": "direct"
+          },
+          "entity_type": {
+            "value": "flood_hazard_zone",
+            "source": 0,
+            "record_id": "fema-nfhl:12086C:AE:25.7617:-80.1918",
+            "path": "facts.entity_type",
+            "confidence": "direct"
+          }
+        },
+        "gaps": {},
+        "conflicts": {},
+        "links": {}
+      },
+      {
+        "key": "noaa-storm-events:1252415:31-MAR-25 11:04:00",
+        "fields": {
+          "title": {
+            "value": "Thunderstorm Wind — Carroll, Georgia",
+            "source": 1,
+            "record_id": "noaa-storm-events:1252415:31-MAR-25 11:04:00",
+            "path": "title",
+            "confidence": "direct"
+          },
+          "identifiers": {
+            "value": {
+              "event_id": "1252415"
+            },
+            "source": 1,
+            "record_id": "noaa-storm-events:1252415:31-MAR-25 11:04:00",
+            "path": "identifiers",
+            "confidence": "direct"
+          },
+          "start_at": {
+            "value": "2025-03-31T11:04:00Z",
+            "source": 1,
+            "record_id": "noaa-storm-events:1252415:31-MAR-25 11:04:00",
+            "path": "facts.start_at",
+            "confidence": "direct"
+          },
+          "location": {
+            "value": "Carroll, Georgia",
+            "source": 1,
+            "record_id": "noaa-storm-events:1252415:31-MAR-25 11:04:00",
+            "path": "facts.location",
+            "confidence": "direct"
+          },
+          "organizer": {
+            "value": "FFC",
+            "source": 1,
+            "record_id": "noaa-storm-events:1252415:31-MAR-25 11:04:00",
+            "path": "facts.organizer",
+            "confidence": "direct"
+          }
+        },
+        "gaps": {},
+        "conflicts": {},
+        "links": {}
+      },
+      {
+        "key": "noaa-storm-events:1295940:06-SEP-25 13:25:00",
+        "fields": {
+          "title": {
+            "value": "Hail — Cherokee, Georgia",
+            "source": 1,
+            "record_id": "noaa-storm-events:1295940:06-SEP-25 13:25:00",
+            "path": "title",
+            "confidence": "direct"
+          },
+          "identifiers": {
+            "value": {
+              "event_id": "1295940"
+            },
+            "source": 1,
+            "record_id": "noaa-storm-events:1295940:06-SEP-25 13:25:00",
+            "path": "identifiers",
+            "confidence": "direct"
+          },
+          "start_at": {
+            "value": "2025-09-06T13:25:00Z",
+            "source": 1,
+            "record_id": "noaa-storm-events:1295940:06-SEP-25 13:25:00",
+            "path": "facts.start_at",
+            "confidence": "direct"
+          },
+          "location": {
+            "value": "Cherokee, Georgia",
+            "source": 1,
+            "record_id": "noaa-storm-events:1295940:06-SEP-25 13:25:00",
+            "path": "facts.location",
+            "confidence": "direct"
+          },
+          "organizer": {
+            "value": "FFC",
+            "source": 1,
+            "record_id": "noaa-storm-events:1295940:06-SEP-25 13:25:00",
+            "path": "facts.organizer",
+            "confidence": "direct"
+          }
+        },
+        "gaps": {},
+        "conflicts": {},
+        "links": {}
+      },
+      {
+        "key": "noaa-storm-events:1295941:06-SEP-25 13:34:00",
+        "fields": {
+          "title": {
+            "value": "Hail — Cobb, Georgia",
+            "source": 1,
+            "record_id": "noaa-storm-events:1295941:06-SEP-25 13:34:00",
+            "path": "title",
+            "confidence": "direct"
+          },
+          "identifiers": {
+            "value": {
+              "event_id": "1295941"
+            },
+            "source": 1,
+            "record_id": "noaa-storm-events:1295941:06-SEP-25 13:34:00",
+            "path": "identifiers",
+            "confidence": "direct"
+          },
+          "start_at": {
+            "value": "2025-09-06T13:34:00Z",
+            "source": 1,
+            "record_id": "noaa-storm-events:1295941:06-SEP-25 13:34:00",
+            "path": "facts.start_at",
+            "confidence": "direct"
+          },
+          "location": {
+            "value": "Cobb, Georgia",
+            "source": 1,
+            "record_id": "noaa-storm-events:1295941:06-SEP-25 13:34:00",
+            "path": "facts.location",
+            "confidence": "direct"
+          },
+          "organizer": {
+            "value": "FFC",
+            "source": 1,
+            "record_id": "noaa-storm-events:1295941:06-SEP-25 13:34:00",
+            "path": "facts.organizer",
+            "confidence": "direct"
+          }
+        },
+        "gaps": {},
+        "conflicts": {},
+        "links": {}
+      }
+    ],
+    "sources": [
+      {
+        "call": {
+          "provider": "fema-nfhl",
+          "capability": "flood_zones.lookup",
+          "options": {
+            "latitude": 25.7617,
+            "longitude": -80.1918
+          },
+          "start": 0
+        },
+        "provenance": {
+          "source_urls": [
+            "https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer/28/query?f=json&geometry=-80.1918%2C25.7617&geometryType=esriGeometryPoint&inSR=4326&outFields=DFIRM_ID%2CFLD_ZONE%2CZONE_SUBTY&returnGeometry=false"
+          ],
+          "fetched_at": "2026-12-14T23:35:54.812066Z",
+          "attribution": "Federal Emergency Management Agency (FEMA), National Flood Hazard Layer",
+          "license": "FEMA public data; verify the effective FIRM panel before relying on a flood determination"
+        }
+      },
+      {
+        "call": {
+          "provider": "noaa-storm-events",
+          "capability": "events.search",
+          "options": {
+            "year": 2025,
+            "state": "Georgia",
+            "limit": 3
+          },
+          "start": 0
+        },
+        "provenance": {
+          "source_urls": [
+            "https://www.ncei.noaa.gov/pub/data/swdi/stormevents/csvfiles/StormEvents_details-ftp_v1.0_d2025_c20261119.csv.gz"
+          ],
+          "fetched_at": "2026-12-14T23:35:57.765529Z",
+          "attribution": "NOAA National Centers for Environmental Information (NCEI), Storm Events Database",
+          "license": "U.S. Government public data; event reports are preliminary and revisable"
+        }
+      }
+    ],
+    "limitations": [
+      "Flood-zone and storm records are historical or advisory. They do not establish current insurance pricing, structural condition or a legal flood determination."
+    ]
   }
 }

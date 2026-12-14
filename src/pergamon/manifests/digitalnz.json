@@ -1,0 +1,84 @@
+{
+  "id": "digitalnz",
+  "name": "DigitalNZ",
+  "description": "Search New Zealand's DigitalNZ catalogue of digitised books, archives, photographs and research records.",
+  "homepage": "https://digitalnz.org",
+  "license": "DigitalNZ metadata and item licences vary; check each record",
+  "attribution": "DigitalNZ / National Library of New Zealand",
+  "base_url": "https://api.digitalnz.org/v3",
+  "allowed_hosts": [
+    "api.digitalnz.org"
+  ],
+  "capabilities": [
+    {
+      "id": "records.search",
+      "summary": "Search DigitalNZ records by keyword.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000,
+            "default": 1
+          }
+        },
+        "required": [
+          "query"
+        ]
+      },
+      "request": {
+        "method": "GET",
+        "path": "/records.json",
+        "query": {
+          "text": "{query}",
+          "per_page": "{limit}",
+          "page": "{page}"
+        }
+      },
+      "response": {
+        "data": {
+          "records": {
+            "$path": "search.results"
+          },
+          "count": {
+            "$length": {
+              "$path": "search.results"
+            }
+          }
+        },
+        "total_path": "search.result_count"
+      },
+      "primitive": {
+        "kind": "document",
+        "items_path": "search.results",
+        "id": {
+          "$path": "id"
+        },
+        "title": {
+          "$path": "title"
+        },
+        "fields": {
+          "content": {
+            "$path": "description"
+          },
+          "url": {
+            "$path": "landing_url"
+          }
+        }
+      }
+    }
+  ],
+  "cache_ttl_seconds": 3600
+}

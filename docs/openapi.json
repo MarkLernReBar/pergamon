@@ -939,6 +939,75 @@
         "title": "Compound",
         "type": "object"
       },
+      "CounterpartyRisk": {
+        "additionalProperties": false,
+        "properties": {
+          "fresh": {
+            "default": false,
+            "title": "Fresh",
+            "type": "boolean"
+          },
+          "inputs": {
+            "$ref": "#/components/schemas/CounterpartyRiskInputs"
+          },
+          "limit": {
+            "default": 5,
+            "description": "Records per starting source, before linked detail",
+            "maximum": 20.0,
+            "minimum": 1.0,
+            "title": "Limit",
+            "type": "integer"
+          },
+          "preview": {
+            "default": false,
+            "title": "Preview",
+            "type": "boolean"
+          },
+          "previous": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Snapshot"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "workflow": {
+            "const": "counterparty-risk",
+            "title": "Workflow",
+            "type": "string"
+          }
+        },
+        "required": [
+          "workflow",
+          "inputs"
+        ],
+        "title": "CounterpartyRisk",
+        "type": "object"
+      },
+      "CounterpartyRiskInputs": {
+        "additionalProperties": false,
+        "properties": {
+          "carrier_usdot": {
+            "pattern": "^\\d{1,8}$",
+            "title": "Carrier Usdot",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 2,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "carrier_usdot",
+          "name"
+        ],
+        "title": "CounterpartyRiskInputs",
+        "type": "object"
+      },
       "Coverage": {
         "additionalProperties": false,
         "properties": {
@@ -2304,6 +2373,75 @@
           "inputs"
         ],
         "title": "Financials",
+        "type": "object"
+      },
+      "GrowthSignals": {
+        "additionalProperties": false,
+        "properties": {
+          "fresh": {
+            "default": false,
+            "title": "Fresh",
+            "type": "boolean"
+          },
+          "inputs": {
+            "$ref": "#/components/schemas/GrowthSignalsInputs"
+          },
+          "limit": {
+            "default": 5,
+            "description": "Records per starting source, before linked detail",
+            "maximum": 20.0,
+            "minimum": 1.0,
+            "title": "Limit",
+            "type": "integer"
+          },
+          "preview": {
+            "default": false,
+            "title": "Preview",
+            "type": "boolean"
+          },
+          "previous": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Snapshot"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "workflow": {
+            "const": "growth-signals",
+            "title": "Workflow",
+            "type": "string"
+          }
+        },
+        "required": [
+          "workflow",
+          "inputs"
+        ],
+        "title": "GrowthSignals",
+        "type": "object"
+      },
+      "GrowthSignalsInputs": {
+        "additionalProperties": false,
+        "properties": {
+          "license_type": {
+            "default": "AIRREF",
+            "pattern": "^[A-Z0-9_-]{1,40}$",
+            "title": "License Type",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 60,
+            "minLength": 2,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "GrowthSignalsInputs",
         "type": "object"
       },
       "HTTPValidationError": {
@@ -3881,6 +4019,103 @@
         "title": "Product",
         "type": "object"
       },
+      "PropertyRisk": {
+        "additionalProperties": false,
+        "properties": {
+          "fresh": {
+            "default": false,
+            "title": "Fresh",
+            "type": "boolean"
+          },
+          "inputs": {
+            "$ref": "#/components/schemas/PropertyRiskInputs"
+          },
+          "limit": {
+            "default": 5,
+            "description": "Records per starting source, before linked detail",
+            "maximum": 20.0,
+            "minimum": 1.0,
+            "title": "Limit",
+            "type": "integer"
+          },
+          "preview": {
+            "default": false,
+            "title": "Preview",
+            "type": "boolean"
+          },
+          "previous": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Snapshot"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "workflow": {
+            "const": "property-risk",
+            "title": "Workflow",
+            "type": "string"
+          }
+        },
+        "required": [
+          "workflow",
+          "inputs"
+        ],
+        "title": "PropertyRisk",
+        "type": "object"
+      },
+      "PropertyRiskInputs": {
+        "additionalProperties": false,
+        "properties": {
+          "event_type": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "minLength": 2,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Event Type"
+          },
+          "latitude": {
+            "maximum": 90.0,
+            "minimum": -90.0,
+            "title": "Latitude",
+            "type": "number"
+          },
+          "longitude": {
+            "maximum": 180.0,
+            "minimum": -180.0,
+            "title": "Longitude",
+            "type": "number"
+          },
+          "state": {
+            "maxLength": 50,
+            "minLength": 2,
+            "title": "State",
+            "type": "string"
+          },
+          "year": {
+            "default": 2025,
+            "maximum": 2026.0,
+            "minimum": 1950.0,
+            "title": "Year",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "latitude",
+          "longitude",
+          "state"
+        ],
+        "title": "PropertyRiskInputs",
+        "type": "object"
+      },
       "ProviderDetail": {
         "properties": {
           "attribution": {
@@ -5414,12 +5649,15 @@
             "discriminator": {
               "mapping": {
                 "company": "#/components/schemas/Company",
+                "counterparty-risk": "#/components/schemas/CounterpartyRisk",
                 "financials": "#/components/schemas/Financials",
+                "growth-signals": "#/components/schemas/GrowthSignals",
                 "hiring": "#/components/schemas/Hiring",
                 "licenses": "#/components/schemas/Licenses",
                 "market": "#/components/schemas/Market",
                 "monitor": "#/components/schemas/Monitor",
                 "paper": "#/components/schemas/Paper",
+                "property-risk": "#/components/schemas/PropertyRisk",
                 "spending": "#/components/schemas/Spending"
               },
               "propertyName": "workflow"
@@ -5448,6 +5686,15 @@
               },
               {
                 "$ref": "#/components/schemas/Monitor"
+              },
+              {
+                "$ref": "#/components/schemas/GrowthSignals"
+              },
+              {
+                "$ref": "#/components/schemas/CounterpartyRisk"
+              },
+              {
+                "$ref": "#/components/schemas/PropertyRisk"
               }
             ],
             "title": "Example"
@@ -5536,12 +5783,15 @@
             "discriminator": {
               "mapping": {
                 "company": "#/components/schemas/Company",
+                "counterparty-risk": "#/components/schemas/CounterpartyRisk",
                 "financials": "#/components/schemas/Financials",
+                "growth-signals": "#/components/schemas/GrowthSignals",
                 "hiring": "#/components/schemas/Hiring",
                 "licenses": "#/components/schemas/Licenses",
                 "market": "#/components/schemas/Market",
                 "monitor": "#/components/schemas/Monitor",
                 "paper": "#/components/schemas/Paper",
+                "property-risk": "#/components/schemas/PropertyRisk",
                 "spending": "#/components/schemas/Spending"
               },
               "propertyName": "workflow"
@@ -5570,6 +5820,15 @@
               },
               {
                 "$ref": "#/components/schemas/Monitor"
+              },
+              {
+                "$ref": "#/components/schemas/GrowthSignals"
+              },
+              {
+                "$ref": "#/components/schemas/CounterpartyRisk"
+              },
+              {
+                "$ref": "#/components/schemas/PropertyRisk"
               }
             ],
             "title": "Recipe"
@@ -5668,12 +5927,15 @@
             "discriminator": {
               "mapping": {
                 "company": "#/components/schemas/Company",
+                "counterparty-risk": "#/components/schemas/CounterpartyRisk",
                 "financials": "#/components/schemas/Financials",
+                "growth-signals": "#/components/schemas/GrowthSignals",
                 "hiring": "#/components/schemas/Hiring",
                 "licenses": "#/components/schemas/Licenses",
                 "market": "#/components/schemas/Market",
                 "monitor": "#/components/schemas/Monitor",
                 "paper": "#/components/schemas/Paper",
+                "property-risk": "#/components/schemas/PropertyRisk",
                 "spending": "#/components/schemas/Spending"
               },
               "propertyName": "workflow"
@@ -5702,6 +5964,15 @@
               },
               {
                 "$ref": "#/components/schemas/Monitor"
+              },
+              {
+                "$ref": "#/components/schemas/GrowthSignals"
+              },
+              {
+                "$ref": "#/components/schemas/CounterpartyRisk"
+              },
+              {
+                "$ref": "#/components/schemas/PropertyRisk"
               }
             ],
             "title": "Recipe"
@@ -6797,12 +7068,15 @@
                 "discriminator": {
                   "mapping": {
                     "company": "#/components/schemas/Company",
+                    "counterparty-risk": "#/components/schemas/CounterpartyRisk",
                     "financials": "#/components/schemas/Financials",
+                    "growth-signals": "#/components/schemas/GrowthSignals",
                     "hiring": "#/components/schemas/Hiring",
                     "licenses": "#/components/schemas/Licenses",
                     "market": "#/components/schemas/Market",
                     "monitor": "#/components/schemas/Monitor",
                     "paper": "#/components/schemas/Paper",
+                    "property-risk": "#/components/schemas/PropertyRisk",
                     "spending": "#/components/schemas/Spending"
                   },
                   "propertyName": "workflow"
@@ -6831,6 +7105,15 @@
                   },
                   {
                     "$ref": "#/components/schemas/Monitor"
+                  },
+                  {
+                    "$ref": "#/components/schemas/GrowthSignals"
+                  },
+                  {
+                    "$ref": "#/components/schemas/CounterpartyRisk"
+                  },
+                  {
+                    "$ref": "#/components/schemas/PropertyRisk"
                   }
                 ],
                 "title": "Request"

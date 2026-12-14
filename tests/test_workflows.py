@@ -69,6 +69,9 @@ def test_directory_preview_and_validation_are_offline(settings, tmp_path):
             "paper",
             "licenses",
             "monitor",
+            "growth-signals",
+            "counterparty-risk",
+            "property-risk",
         }
         for item in listing:
             example = item["example"]

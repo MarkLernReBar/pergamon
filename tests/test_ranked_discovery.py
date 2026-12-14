@@ -271,6 +271,25 @@ def test_task_finds_a_relevant_provider(registry: ProviderRegistry, task, expect
     assert set(found) & set(expected), f"{task!r} -> {found}"
 
 
+def test_state_bill_suggestions_require_a_matching_jurisdiction(registry):
+    other = "Find bills in the Oregon legislature about water rights"
+    choices = registry.rank_capabilities(other, limit=5)
+    assert choices[0] == ("openstates", "bills.search")
+    assert not any(provider == "wa-bills" for provider, _ in choices)
+    assert "wa-bills" not in {item.id for item in registry.search(other, limit=5)}
+    assert registry.rank_capabilities("WA legislative bill history", limit=1) == [
+        ("wa-bills", "bills.history")
+    ]
+
+
+def test_rank_the_resource_requested_after_a_description_of_the_project(registry):
+    query = (
+        "I'm writing a blog post about Iceland and need a photograph of a glacier "
+        "with a Creative Commons license and artist attribution."
+    )
+    assert registry.rank_capabilities(query, limit=1) == [("openverse", "images.search")]
+
+
 def test_provider_ranking_beats_the_literal_baseline(registry: ProviderRegistry) -> None:
     new_rows: list[tuple[list[str], set[str]]] = []
     baseline_rows: list[tuple[list[str], set[str]]] = []
@@ -420,7 +439,7 @@ def test_punctuation_and_whitespace_are_ignored(registry: ProviderRegistry) -> N
 
 def test_empty_query_lists_every_provider_in_name_order(registry: ProviderRegistry) -> None:
     everything = registry.search("", limit=2000)
-    assert len(everything) == 1448
+    assert len(everything) == 1452
     assert {summary.id for summary in everything} == {
         adapter.provider_id for adapter in registry.all()
     }
@@ -439,7 +458,7 @@ def test_empty_capability_query_lists_capabilities_in_registry_order(
         for capability in adapter.descriptor.capabilities
     ]
     assert [(match.provider, match.capability) for match in listed] == expected
-    assert len(listed) == 1916
+    assert len(listed) == 1924
     assert [
         (match.provider, match.capability) for match in registry.search_capabilities("", limit=3)
     ] == expected[:3]

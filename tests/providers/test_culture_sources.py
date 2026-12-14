@@ -295,6 +295,7 @@ async def test_artic_search_marks_index_total(settings) -> None:
                 "data": [
                     {
                         "id": 16568,
+                        "main_reference_number": "1933.1157",
                         "title": "Water Lilies",
                         "date_display": "1906",
                         "artist_display": "Claude Monet (French, 1840-1926)",
@@ -314,6 +315,9 @@ async def test_artic_search_marks_index_total(settings) -> None:
 
     assert result.data["total"] is None
     assert result.data["index_total"] == 133418
+    assert result.primitives[0].identifiers == {
+        "artic_artwork": "16568", "artic_accession": "1933.1157"
+    }
     item = result.data["items"][0]
     assert item["kind"] == "artwork"
     assert item["classification"] == "oil on canvas"

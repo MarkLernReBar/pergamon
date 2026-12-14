@@ -139,9 +139,11 @@
     "fit": "direct",
     "operations": [
       "federalregister:documents.get",
-      "ireland-oireachtas:legislation.list"
+      "ireland-oireachtas:legislation.list",
+      "wa-bills:bills.get",
+      "wa-bills:bills.history"
     ],
-    "verify": "Verify the document identifier, date and stage. Keep proposals separate from effective rules."
+    "verify": "Check the jurisdiction, date, bill version and action. A Washington State bill can have several version labels and repeated actions. Verify enactment separately."
   },
   {
     "task": "Local licensing",
@@ -174,18 +176,21 @@
     "task": "Case law",
     "fit": "partial",
     "operations": [
+      "us-reports:cases.search",
+      "us-reports:cases.get",
       "courtlistener:opinions.search"
     ],
-    "verify": "Prove a cited opinion with the required free credentials. Live verification needs a configured token."
+    "verify": "Check the volume, opening page, case ID and court against the scanned US Reports. Historical volumes need no key. Broader CourtListener search requires a token."
   },
   {
     "task": "Political data",
     "fit": "partial",
     "operations": [
       "uk-parliament:members.search",
-      "canada-openparliament:votes.list"
+      "canada-openparliament:votes.list",
+      "fec-committees:totals.search"
     ],
-    "verify": "Verify parliamentary membership and recorded votes. Election returns and campaign finance need separate evidence."
+    "verify": "For US PACs and party committees, verify the FEC ID, two-year cycle and coverage date. These totals do not provide individual donations or election returns. Check parliamentary votes separately."
   },
   {
     "task": "Property history",
@@ -381,9 +386,10 @@
     "fit": "direct",
     "operations": [
       "arcgis:catalog.search",
-      "arcgis:layers.query"
+      "arcgis:layers.query",
+      "census-boundaries:boundaries.get"
     ],
-    "verify": "Locate a boundary layer and verify that a point falls inside the correct version of it."
+    "verify": "Check the layer vintage and area code. Use TIGERweb state or county GeoJSON for US boundaries. The internal point alone cannot establish containment."
   },
   {
     "task": "Food and dining",
@@ -435,9 +441,11 @@
     "fit": "direct",
     "operations": [
       "musicbrainz:artists.search",
-      "deezer:tracks.search"
+      "deezer:tracks.search",
+      "musicbrainz:releases.search",
+      "musicbrainz:releases.get"
     ],
-    "verify": "Distinguish artists with similar names and disambiguate a track by credit and release."
+    "verify": "Match the artist, album and release ID before using track order or duration. Different editions can contain different recordings."
   },
   {
     "task": "Sports results",

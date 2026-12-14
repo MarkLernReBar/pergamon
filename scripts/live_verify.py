@@ -567,6 +567,22 @@ def declared_cases() -> list[Case]:
             {"query": "A & J Electric", "license_type": "EC", "limit": 2},
         ),
         Case("fdic-banks", "deposits.branches", {"state": "MT", "year": 2024, "limit": 3}),
+        Case("census-boundaries", "boundaries.get", {"geoid": "36061"}),
+        Case("wa-bills", "bills.get", {"biennium": "2025-26", "bill_number": 1217}),
+        Case(
+            "wa-bills", "bills.history",
+            {"biennium": "2025-26", "bill_number": 1217, "bill_id": "EHB 1217", "limit": 3},
+        ),
+        Case("fec-committees", "totals.search", {"committee_id": "C00004275", "cycle": 2024}),
+        Case("us-reports", "cases.search", {"volume": 347, "first_page": 483}),
+        Case("us-reports", "cases.get", {"volume": 347, "case_file_id": "0483-01"}),
+        Case(
+            "musicbrainz", "releases.search",
+            {"artist": "Radiohead", "album": "OK Computer", "country": "US", "limit": 3},
+        ),
+        Case(
+            "musicbrainz", "releases.get", {"mbid": "6a09041b-0f79-3278-88d9-0552dd28d37f"},
+        ),
         Case(
             "crossref",
             "articles.search",

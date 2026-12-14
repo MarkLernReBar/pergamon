@@ -1,7 +1,7 @@
 {
   "field": {
     "supported": 143,
-    "top1": 127,
+    "top1": 128,
     "top3": 139,
     "unsupported": 11,
     "abstained": 11,
@@ -367,8 +367,8 @@
         ],
         "results": [
           "portal-data-wa-gov/datasets.search",
-          "us-bank-charters/institutions.search",
-          "business-licenses/contractors.washington"
+          "wa-bills/bills.get",
+          "wa-bills/bills.history"
         ],
         "rank": 1,
         "correct": true
@@ -417,7 +417,8 @@
         ],
         "results": [
           "clevelandart/artworks.search",
-          "clevelandart/artworks.get"
+          "clevelandart/artworks.get",
+          "artic/artworks.get"
         ],
         "rank": 1,
         "correct": true
@@ -430,7 +431,7 @@
         "results": [
           "musicbrainz/artists.search",
           "deezer/tracks.search",
-          "itunes/apps.search"
+          "musicbrainz/releases.search"
         ],
         "rank": 1,
         "correct": true
@@ -443,7 +444,7 @@
         "results": [
           "deezer/tracks.search",
           "portal-dataportal-eu-interact-org/datasets.search",
-          "itunes/media.search"
+          "musicbrainz/releases.get"
         ],
         "rank": 1,
         "correct": true
@@ -479,8 +480,7 @@
         ],
         "results": [
           "nasaimages/media.search",
-          "loc/items.search",
-          "openverse/images.search"
+          "loc/items.search"
         ],
         "rank": 1,
         "correct": true
@@ -553,11 +553,11 @@
           "wikimedia-pageviews/articles.pageviews"
         ],
         "results": [
-          "wikimedia-pageviews/articles.top",
           "wikimedia-pageviews/articles.pageviews",
+          "wikimedia-pageviews/articles.top",
           "wikipedia/pages.search"
         ],
-        "rank": 2,
+        "rank": 1,
         "correct": true
       },
       {
@@ -793,8 +793,8 @@
         ],
         "results": [
           "treasury-fiscaldata/debt_to_penny.series",
-          "eurostat/unemployment.monthly",
-          "steam-reviews/reviews.app"
+          "fec-committees/totals.search",
+          "eurostat/unemployment.monthly"
         ],
         "rank": 1,
         "correct": true
@@ -1033,9 +1033,7 @@
           "openstates/bills.search"
         ],
         "results": [
-          "openstates/bills.search",
-          "brazil-camara/deputies.search",
-          "ireland-oireachtas/legislation.list"
+          "openstates/bills.search"
         ],
         "rank": 1,
         "correct": true
@@ -1046,7 +1044,9 @@
           "courtlistener/opinions.search"
         ],
         "results": [
-          "courtlistener/opinions.search"
+          "courtlistener/opinions.search",
+          "us-reports/cases.get",
+          "us-reports/cases.search"
         ],
         "rank": 1,
         "correct": true
@@ -1319,7 +1319,7 @@
         "results": [
           "tranco/domains.ranks",
           "govuk-search/pages.rank",
-          "wikimedia-pageviews/articles.pageviews"
+          "version-docs/python.resolve"
         ],
         "rank": 1,
         "correct": true
@@ -2228,9 +2228,9 @@
           "europepmc/articles.search"
         ],
         "results": [
+          "crossref/articles.search",
           "arxiv/papers.search",
-          "arxiv/papers.get",
-          "crossref/articles.search"
+          "arxiv/papers.get"
         ],
         "rank": null,
         "correct": false
@@ -2445,7 +2445,9 @@
           "musicbrainz/artists.search"
         ],
         "results": [
-          "musicbrainz/artists.search"
+          "musicbrainz/artists.search",
+          "musicbrainz/releases.search",
+          "musicbrainz/releases.get"
         ],
         "rank": 1,
         "correct": true
@@ -2937,7 +2939,7 @@
         "results": [
           "openfda/drug.labels.search",
           "openfda/recalls.search",
-          "wikidata/entities.search"
+          "musicbrainz/releases.search"
         ],
         "rank": 1,
         "correct": true

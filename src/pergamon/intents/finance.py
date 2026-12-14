@@ -1471,6 +1471,10 @@ def _worldbank(question: str) -> Route | None:
         ),
         None,
     )
+    if indicator is None and re.search(
+        r"\blabou?r force\b.*\bunemployed\b|\bunemployed\b.*\blabou?r force\b", lowered
+    ):
+        indicator = ("unemployment", "SL.UEM.TOTL.ZS")
     if indicator is None and _PEOPLE_COUNT.search(question):
         indicator = ("population", "SP.POP.TOTL")
     if not (explicit or code_match or indicator):

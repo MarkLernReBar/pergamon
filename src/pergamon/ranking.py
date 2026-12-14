@@ -111,7 +111,7 @@ STOPWORDS = frozenset(
     a about above after again all also am an and any are as at be been before
     being between both but by can could did do does doing done down during each
     either else few for from further had has have having he her here hers him
-    his how i if in into is it its itself just me might more most much must my
+    his how i if in into is it its itself just many me might more most much must my
     need no nor not now of off on once only or other our ours out over own same
     shall she should so some such than that the their theirs them then there
     these they this those through to too under until up us very was we were
@@ -154,6 +154,7 @@ _IDENTIFIER_RE = re.compile(r"^(?=.*[a-z])(?=.*\d)[a-z0-9]{8,}$")
 # own wording for it and is weighted slightly lower.  An empty value means the
 # phrase is a proper name carried by the source itself and adds no vocabulary.
 PHRASES: dict[tuple[str, ...], tuple[str, ...]] = {
+    ("page", "views"): ("pageview", "view"),
     ("before", "journal", "publication"): ("preprints", "arxiv"),
     ("citation", "metadata"): ("metadata", "crossref", "doi"),
     ("annual", "report"): ("filing", "sec", "submissions"),
@@ -842,7 +843,8 @@ def query_terms(query: str) -> QueryTerms:
         ):
             continue
         surface = stem(token)
-        is_verb = token in REQUEST_VERBS or surface in REQUEST_VERBS
+        # "View an article" is a request. "Article views" names a measurable quantity.
+        is_verb = token in REQUEST_VERBS or (surface in REQUEST_VERBS and token != "views")
         add(
             (token, surface),
             ALIASES.get(surface, ()) + ALIASES.get(token, ()),
@@ -948,6 +950,10 @@ class LexicalIndex:
         if re.search(r"^send (?:an? |the )?(?:email|message)\b", normalized):
             return []
         head, _, tail = normalized.partition(" about ")
+        # A new request after the topic can name the actual resource being sought.
+        if tail and (request := re.search(r"\band (?:(?:i|we) )?(?:need|want)\s+", tail)):
+            query = tail[request.end():]
+            head, _, tail = query.partition(" about ")
         qualifiers: list[Concept] = []
         if tail and any(not c.weak and self._known_terms(c) for c in query_terms(head).concepts):
             query = head

@@ -376,8 +376,8 @@ class ItunesAdapter(_EntitySearchAdapter):
                     CapabilityDescriptor(
                         id="apps.get",
                         summary=(
-                            "Look up one App Store app by numeric ID in one store country; "
-                            "returns publisher, ratings, version, price and store URL."
+                            "Look up an App Store ID for publisher, ratings, price and URL. "
+                            "Confirm the storefront country first. The API defaults to US."
                         ),
                         input_model=ItunesAppGetOptions,
                     ),
@@ -594,6 +594,231 @@ class MusicBrainzSearchOptions(BaseModel, extra="forbid"):
     limit: int = Field(default=5, ge=1, le=25)
 
 
+class MusicBrainzReleaseSearchOptions(BaseModel, extra="forbid"):
+    artist: str = Field(min_length=1, max_length=120)
+    album: str = Field(min_length=1, max_length=120)
+    country: str | None = Field(default=None, min_length=2, max_length=2)
+    limit: int = Field(default=10, ge=1, le=25)
+
+    @model_validator(mode="after")
+    def _normalise(self) -> MusicBrainzReleaseSearchOptions:
+        self.artist = self.artist.strip()
+        self.album = self.album.strip()
+        if not self.artist or not self.album:
+            raise ValueError("artist and album must not be blank")
+        if self.country is not None:
+            if not self.country.isascii() or not self.country.isalpha():
+                raise ValueError("country must be a two-letter MusicBrainz release country code")
+            self.country = self.country.upper()
+        return self
+
+
+_MBID_PATTERN = re.compile(r"^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$")
+
+
+class MusicBrainzReleaseGetOptions(BaseModel, extra="forbid"):
+    mbid: str = Field(min_length=36, max_length=36)
+
+    @model_validator(mode="after")
+    def _normalise(self) -> MusicBrainzReleaseGetOptions:
+        self.mbid = self.mbid.strip().lower()
+        if not _MBID_PATTERN.match(self.mbid):
+            raise ValueError("mbid must be a MusicBrainz release UUID")
+        return self
+
+
+_RELEASE_INCLUDES = "artist-credits+recordings+labels+isrcs+release-groups"
+_DATE_PRECISION = (
+    (re.compile(r"^\d{4}$"), "year"),
+    (re.compile(r"^\d{4}-\d{2}$"), "month"),
+    (re.compile(r"^\d{4}-\d{2}-\d{2}$"), "day"),
+)
+
+
+def _mb_date(value: JsonValue | None) -> tuple[str | None, str | None]:
+    """The date exactly as MusicBrainz states it, with the precision it states."""
+    text = text_value(value)
+    if text is None:
+        return None, None
+    for pattern, precision in _DATE_PRECISION:
+        if pattern.match(text):
+            return text, precision
+    return text, None
+
+
+def _mb_object(value: JsonValue | None) -> dict[str, JsonValue] | None:
+    return value if isinstance(value, dict) else None
+
+
+def _mb_rows(value: JsonValue | None) -> list[dict[str, JsonValue]]:
+    return [row for row in value if isinstance(row, dict)] if isinstance(value, list) else []
+
+
+def _mb_credit(value: JsonValue | None) -> tuple[str | None, list[JsonValue]]:
+    """Credited names joined with their join phrases, plus the credited artists."""
+    credit = ""
+    artists: list[JsonValue] = []
+    for part in _mb_rows(value):
+        artist = _mb_object(part.get("artist"))
+        credited = _text(part, "name")
+        canonical = _text(artist, "name")
+        join = part.get("joinphrase")
+        credit += (credited or canonical or "") + (join if isinstance(join, str) else "")
+        artists.append(
+            {
+                "mbid": _text(artist, "id"),
+                "name": canonical,
+                "credited_as": credited,
+                "join_phrase": join if isinstance(join, str) and join else None,
+            }
+        )
+    return (credit.strip() or None), artists
+
+
+def _mb_events(value: JsonValue | None) -> list[JsonValue]:
+    events: list[JsonValue] = []
+    for event in _mb_rows(value):
+        date, precision = _mb_date(event.get("date"))
+        area = _mb_object(event.get("area"))
+        codes = area.get("iso-3166-1-codes") if area else None
+        first = codes[0] if isinstance(codes, list) and codes else None
+        events.append(
+            {
+                "date": date,
+                "date_precision": precision,
+                "country_code": first if isinstance(first, str) else None,
+                "area": _text(area, "name"),
+            }
+        )
+    return events
+
+
+def _mb_release_core(row: dict[str, JsonValue], mbid: str) -> dict[str, JsonValue]:
+    """Edition fields shared by a search row and a release lookup."""
+    credit, artists = _mb_credit(row.get("artist-credit"))
+    date, precision = _mb_date(row.get("date"))
+    group = _mb_object(row.get("release-group"))
+    group_types = group.get("secondary-types") if group else None
+    group_first, group_first_precision = _mb_date(
+        group.get("first-release-date") if group else None
+    )
+    language = _mb_object(row.get("text-representation"))
+    labels: list[JsonValue] = []
+    for info in _mb_rows(row.get("label-info")):
+        label = _mb_object(info.get("label"))
+        catalog = _text(info, "catalog-number")
+        if label is None and catalog is None:
+            continue
+        labels.append(
+            {"name": _text(label, "name"), "mbid": _text(label, "id"), "catalog_number": catalog}
+        )
+    formats = [fmt for fmt in (_text(m, "format") for m in _mb_rows(row.get("media"))) if fmt]
+    return {
+        "mbid": mbid,
+        "url": f"https://musicbrainz.org/release/{mbid}",
+        "title": text_value(row.get("title")),
+        "disambiguation": text_value(row.get("disambiguation")),
+        "artist_credit": credit,
+        "artists": cast(JsonValue, artists),
+        "status": text_value(row.get("status")),
+        "date": date,
+        "date_precision": precision,
+        "country": text_value(row.get("country")),
+        "release_events": cast(JsonValue, _mb_events(row.get("release-events"))),
+        "barcode": text_value(row.get("barcode")),
+        "asin": text_value(row.get("asin")),
+        "packaging": text_value(row.get("packaging")),
+        "language": _text(language, "language"),
+        "script": _text(language, "script"),
+        "labels": cast(JsonValue, labels),
+        "formats": cast(JsonValue, formats),
+        "release_group": {
+            "mbid": _text(group, "id"),
+            "title": _text(group, "title"),
+            "primary_type": _text(group, "primary-type"),
+            "secondary_types": [t for t in group_types if isinstance(t, str)]
+            if isinstance(group_types, list)
+            else [],
+            "first_release_date": group_first,
+            "first_release_date_precision": group_first_precision,
+        },
+    }
+
+
+def _mb_track_context(release: dict[str, JsonValue]) -> dict[str, JsonValue]:
+    """Release fields repeated on every track so each track record stands alone."""
+    group = release["release_group"]
+    return {
+        "release_mbid": release["mbid"],
+        "release_url": release["url"],
+        "release_title": release["title"],
+        "release_disambiguation": release["disambiguation"],
+        "release_artist_credit": release["artist_credit"],
+        "release_status": release["status"],
+        "release_date": release["date"],
+        "release_date_precision": release["date_precision"],
+        "release_country": release["country"],
+        "release_barcode": release["barcode"],
+        "release_group_mbid": group.get("mbid") if isinstance(group, dict) else None,
+    }
+
+
+def _mb_length(value: JsonValue | None) -> int | None:
+    return value if isinstance(value, int) and not isinstance(value, bool) else None
+
+
+def _mb_track(
+    track: dict[str, JsonValue],
+    disc: dict[str, JsonValue],
+    disc_position: int,
+    index: int,
+) -> dict[str, JsonValue]:
+    recording = _mb_object(track.get("recording"))
+    credit, artists = _mb_credit(
+        track.get("artist-credit") or (recording.get("artist-credit") if recording else None)
+    )
+    isrcs = recording.get("isrcs") if recording else None
+    track_ms = _mb_length(track.get("length"))
+    recording_ms = _mb_length(recording.get("length") if recording else None)
+    return {
+        "track_index": index,
+        "disc_position": disc_position,
+        "disc_format": text_value(disc.get("format")),
+        "disc_title": text_value(disc.get("title")),
+        "track_position": int_value(track.get("position")),
+        "track_number": text_value(track.get("number")),
+        "title": _text(track, "title") or _text(recording, "title"),
+        "track_mbid": text_value(track.get("id")),
+        "recording_mbid": _text(recording, "id"),
+        "artist_credit": credit,
+        "artists": cast(JsonValue, artists),
+        "isrcs": [i for i in isrcs if isinstance(i, str)] if isinstance(isrcs, list) else [],
+        "duration_ms": track_ms,
+        "recording_duration_ms": recording_ms,
+        "duration_status": (
+            "track_length"
+            if track_ms is not None
+            else "recording_length_only"
+            if recording_ms is not None
+            else "missing"
+        ),
+    }
+
+
+def _mb_group_mbid(record: dict[str, JsonValue]) -> str | None:
+    group = record.get("release_group")
+    return text_value(group.get("mbid")) if isinstance(group, dict) else None
+
+
+def _mb_primary_type(record: dict[str, JsonValue]) -> str | None:
+    group = record.get("release_group")
+    return text_value(group.get("primary_type")) if isinstance(group, dict) else None
+
+
+def _mb_phrase(value: str) -> str:
+    return '"' + value.replace("\\", "\\\\").replace('"', '\\"') + '"'
+
+
 class MusicBrainzAdapter(_EntitySearchAdapter):
     provider_id = "musicbrainz"
     display_name = "MusicBrainz"
@@ -659,6 +884,212 @@ class MusicBrainzAdapter(_EntitySearchAdapter):
                 )
             )
         return self._finish(records, primitives, result.url, result.status_code)
+
+    def describe(self) -> ProviderDescriptor:
+        base = super().describe()
+        return base.model_copy(
+            update={
+                "capabilities": (
+                    *base.capabilities,
+                    CapabilityDescriptor(
+                        id="releases.search",
+                        summary=(
+                            "Search album editions by artist and album title, optionally in one "
+                            "release country; one row per edition with MBID, date at stated "
+                            "precision, country, status, barcode, label, format and track count."
+                        ),
+                        input_model=MusicBrainzReleaseSearchOptions,
+                    ),
+                    CapabilityDescriptor(
+                        id="releases.get",
+                        summary=(
+                            "Fetch one album edition by exact release MBID: artist credits, "
+                            "release date at stated precision, discs, and one record per track "
+                            "with title, position, identifiers and duration in ms."
+                        ),
+                        input_model=MusicBrainzReleaseGetOptions,
+                    ),
+                )
+            }
+        )
+
+    def primitive_capabilities(self) -> set[str]:
+        return {self.capability_id, "releases.search", "releases.get"}
+
+    async def execute(
+        self, capability_id: str, options: BaseModel, *, request_id: str
+    ) -> AdapterResult:
+        if capability_id == "releases.search":
+            return await self._releases_search(cast(MusicBrainzReleaseSearchOptions, options))
+        if capability_id == "releases.get":
+            return await self._releases_get(cast(MusicBrainzReleaseGetOptions, options))
+        return await super().execute(capability_id, options, request_id=request_id)
+
+    def _release_entity(self, record: dict[str, JsonValue]) -> Entity:
+        mbid = str(record["mbid"])
+        title = str(record["title"])
+        return Entity(
+            id=primitive_id(self.provider_id, f"release/{mbid}"),
+            provider=self.provider_id,
+            title=title,
+            name=title,
+            url=str(record["url"]),
+            summary=text_value(record.get("disambiguation")),
+            labels=[
+                label
+                for label in (text_value(record.get("status")), _mb_primary_type(record))
+                if label
+            ],
+            entity_type="release",
+            identifiers={
+                key: value
+                for key, value in (
+                    ("mbid", mbid),
+                    ("barcode", text_value(record.get("barcode"))),
+                    ("release_group_mbid", _mb_group_mbid(record)),
+                )
+                if value
+            },
+            attributes=record,
+        )
+
+    async def _releases_search(self, opts: MusicBrainzReleaseSearchOptions) -> AdapterResult:
+        query = f"artist:{_mb_phrase(opts.artist)} AND release:{_mb_phrase(opts.album)}"
+        if opts.country:
+            query += f" AND country:{opts.country}"
+        result = await self._get(
+            "https://musicbrainz.org/ws/2/release",
+            params={"query": query, "fmt": "json", "limit": opts.limit},
+        )
+        ensure_success(result, provider=self.provider_id)
+        body = as_object(result.json(), context="MusicBrainz response")
+        rows = as_list(body.get("releases"), context="MusicBrainz releases")
+        records: list[dict[str, JsonValue]] = []
+        primitives: list[Primitive] = []
+        seen: set[str] = set()
+        for item in rows:
+            row = as_object(item, context="MusicBrainz release")
+            mbid = text_value(row.get("id"))
+            if mbid is None or mbid in seen or text_value(row.get("title")) is None:
+                continue
+            seen.add(mbid)
+            record = _mb_release_core(row, mbid)
+            record["score"] = int_value(row.get("score"))
+            record["track_count"] = int_value(row.get("track-count"))
+            records.append(record)
+            primitives.append(self._release_entity(record))
+        total = int_value(body.get("count"))
+        return self._keyed_releases(
+            "releases",
+            records,
+            primitives,
+            result,
+            {"query": query, "total_matches": total, "truncated": (total or 0) > len(records)},
+        )
+
+    async def _releases_get(self, opts: MusicBrainzReleaseGetOptions) -> AdapterResult:
+        result = await self._get(
+            f"https://musicbrainz.org/ws/2/release/{opts.mbid}",
+            params={"inc": _RELEASE_INCLUDES, "fmt": "json"},
+        )
+        if result.status_code == 404:
+            raise ResourceNotFound(f"No MusicBrainz release with MBID {opts.mbid}")
+        ensure_success(result, provider=self.provider_id)
+        row = as_object(result.json(), context="MusicBrainz release")
+        mbid = text_value(row.get("id"))
+        if mbid is None or text_value(row.get("title")) is None:
+            raise UpstreamError("MusicBrainz release response has no id or title")
+        release = _mb_release_core(row, mbid)
+        if mbid != opts.mbid:
+            release["requested_mbid"] = opts.mbid
+        shared = _mb_track_context(release)
+        media: list[JsonValue] = []
+        tracks: list[dict[str, JsonValue]] = []
+        upstream_total = 0
+        for disc_index, disc in enumerate(_mb_rows(row.get("media")), start=1):
+            listed = _mb_rows(disc.get("tracks"))
+            declared = int_value(disc.get("track-count"))
+            upstream_total += declared if declared is not None else len(listed)
+            disc_position = int_value(disc.get("position")) or disc_index
+            media.append(
+                {
+                    "position": disc_position,
+                    "format": text_value(disc.get("format")),
+                    "title": text_value(disc.get("title")),
+                    "track_count": declared,
+                    "tracks_listed": len(listed),
+                }
+            )
+            for track in listed:
+                tracks.append(shared | _mb_track(track, disc, disc_position, len(tracks) + 1))
+        with_duration = sum(1 for t in tracks if t["duration_ms"] is not None)
+        release["track_count"] = upstream_total
+        release["tracks_listed"] = len(tracks)
+        release["tracks_complete"] = bool(tracks) and len(tracks) == upstream_total
+        release["tracks_without_track_duration"] = len(tracks) - with_duration
+        release["total_duration_ms"] = (
+            sum(cast(int, t["duration_ms"]) for t in tracks)
+            if tracks and with_duration == len(tracks) == upstream_total
+            else None
+        )
+        release["media"] = media
+        primitives: list[Primitive] = [self._track_entity(t) for t in tracks]
+        if not primitives:
+            primitives.append(self._release_entity(release))
+        return self._keyed_releases(
+            "tracks", tracks, primitives, result, {"release": cast(JsonValue, release)}
+        )
+
+    def _track_entity(self, track: dict[str, JsonValue]) -> Entity:
+        release = str(track["release_mbid"])
+        key = (
+            text_value(track.get("track_mbid"))
+            or f"{track['disc_position']}-{track['track_position']}"
+        )
+        title = text_value(track.get("title")) or f"Track {track['track_index']}"
+        recording = text_value(track.get("recording_mbid"))
+        return Entity(
+            id=primitive_id(self.provider_id, f"release/{release}/track/{key}"),
+            provider=self.provider_id,
+            title=title,
+            name=title,
+            url=f"https://musicbrainz.org/recording/{recording}"
+            if recording
+            else str(track["release_url"]),
+            entity_type="track",
+            identifiers={
+                name: value
+                for name, value in (
+                    ("release_mbid", release),
+                    ("track_mbid", text_value(track.get("track_mbid"))),
+                    ("recording_mbid", recording),
+                )
+                if value
+            },
+            attributes=track,
+        )
+
+    def _keyed_releases(
+        self,
+        key: str,
+        records: list[dict[str, JsonValue]],
+        primitives: list[Primitive],
+        result: HttpResult,
+        extra: dict[str, JsonValue],
+    ) -> AdapterResult:
+        data: dict[str, JsonValue] = {
+            key: cast(JsonValue, records),
+            "count": len(primitives),
+        }
+        data.update(extra)
+        return AdapterResult(
+            data=data,
+            source_urls=[result.url],
+            upstream_status=result.status_code,
+            primitives=primitives,
+            license=self.license_text,
+            attribution=self.attribution_text,
+        )
 
 
 class RadioSearchOptions(BaseModel, extra="forbid"):

@@ -37,6 +37,10 @@ class OrganizationRoute(Route):
     operator was meant, so more than one match stays a candidate.
     """
     banking: bool = False
+    # The jurisdiction and the places the question names, kept to choose between records
+    # that carry the same name.
+    region: str | None = None
+    places: list[str] = []
 
 
 # --------------------------------------------------------------------------- lexicons
@@ -1070,6 +1074,21 @@ def _get(provider: str, capability: str, scope: str, **options: JsonValue) -> Ro
     return Route(calls=[call(provider, capability, **options)], scope=scope)
 
 
+def cnpj_route(text: str) -> Route | None:
+    """A CNPJ typed in the question names one Brazilian registration, whatever else is asked.
+
+    Its digits can also read as a postcode, so a caller that sees a CNPJ should route here
+    before any place lookup.
+    """
+    for pattern in (_CNPJ_VALUE, _CNPJ_FORMATTED, _CNPJ_CONTEXT):
+        if found := pattern.search(text):
+            return _get(
+                "brasilapi", "companies.get", "Brazilian company registration by CNPJ",
+                cnpj=_digits(found[found.lastindex or 0]),
+            )
+    return None
+
+
 def _identifier_route(text: str) -> Route | None:
     ror_url = _ROR_URL_VALUE.search(text)
     ror_labelled = _ROR_LABEL_VALUE.search(text)
@@ -1120,24 +1139,8 @@ def _identifier_route(text: str) -> Route | None:
             "Norwegian company registration by organisation number",
             organisation_number=value,
         )
-    cnpj_value = _CNPJ_VALUE.search(text)
-    if cnpj_value:
-        return _get(
-            "brasilapi", "companies.get", "Brazilian company registration by CNPJ",
-            cnpj=_digits(cnpj_value.group(1)),
-        )
-    cnpj_formatted = _CNPJ_FORMATTED.search(text)
-    if cnpj_formatted:
-        return _get(
-            "brasilapi", "companies.get", "Brazilian company registration by CNPJ",
-            cnpj=_digits(cnpj_formatted.group(0)),
-        )
-    cnpj_context = _CNPJ_CONTEXT.search(text)
-    if cnpj_context:
-        return _get(
-            "brasilapi", "companies.get", "Brazilian company registration by CNPJ",
-            cnpj=cnpj_context.group(1),
-        )
+    if cnpj := cnpj_route(text):
+        return cnpj
     if regional := registration.regional_charity(text):
         return regional
     if uk_charity := _UK_CHARITY_ID.search(text):
@@ -1279,7 +1282,7 @@ def _named_route(text: str) -> Route | None:
         if _FINLAND_REQUEST.search(text):
             return _local("FI", name, limit, unique)
         if _LEI_REQUEST.search(text):
-            return _gleif_search(name, limit, unique)
+            return _gleif_search(name, limit, unique, region, _places(text, name))
         if _ROR_REQUEST.search(text) and not research:
             return _ror_search(name, region, limit, unique)
         if _EIN_REQUEST.search(text):
@@ -1358,7 +1361,7 @@ def _named_route(text: str) -> Route | None:
         return None
 
     if source == "gleif":
-        return _gleif_search(name, limit, unique)
+        return _gleif_search(name, limit, unique, region, _places(text, name))
     if source == "ror":
         return _ror_search(name, region, limit, unique)
     if source == "us-nonprofit":
@@ -1378,7 +1381,7 @@ def _named_route(text: str) -> Route | None:
             "does not identify a domestic registration."
         )
     if company or _LEGAL_TASK.search(text) or registry_search or country_action:
-        return _gleif_search(name, limit, unique)
+        return _gleif_search(name, limit, unique, region, _places(text, name))
     return None
 
 
@@ -1422,7 +1425,27 @@ def _propublica_search(
     )
 
 
-def _gleif_search(name: str, limit: int | None, unique: bool) -> Route:
+_LOCATIVE = re.compile(r"\b(?i:in|at|near|from)\s+((?:[A-ZÀ-Ý][\w’'.-]*)(?:\s+[A-ZÀ-Ý][\w’'.-]*)*)")
+
+
+def _places(text: str, name: str) -> list[str]:
+    """Places the question introduces with "in" or "at", other than words of the name."""
+    named = set(_flat(name).split())
+    found: list[str] = []
+    for match in _LOCATIVE.finditer(text):
+        place = _flat(match.group(1))
+        if place and not set(place.split()) <= named and place not in found:
+            found.append(place)
+    return found
+
+
+def _gleif_search(
+    name: str,
+    limit: int | None,
+    unique: bool,
+    region: str | None = None,
+    places: list[str] | None = None,
+) -> Route:
     alternatives = []
     expanded = _expanded_form(name)
     if expanded:
@@ -1447,6 +1470,8 @@ def _gleif_search(name: str, limit: int | None, unique: bool) -> Route:
         unique=unique,
         kind="company" if unique else "lookup",
         limit=limit,
+        region=region,
+        places=places or [],
     )
 
 
@@ -1527,7 +1552,10 @@ _PARENTHETICAL = re.compile(r"\([^)]*\)|\[[^\]]*\]")
 
 def _names(pick: Pick) -> set[str]:
     record = pick.record
-    values = (record.title, record.facts.get("name"), record.facts.get("legal_name"))
+    values = [record.title, record.facts.get("name"), record.facts.get("legal_name")]
+    aliases = record.facts.get("alternative_legal_names")
+    if isinstance(aliases, list):
+        values.extend(value for value in aliases if isinstance(value, str))
     names: set[str] = set()
     for value in values:
         if not isinstance(value, str):
@@ -1643,6 +1671,18 @@ async def _corroborate(
     return (matching[0], named[0]) if len(matching) == 1 else None
 
 
+def _registered_in(pick: Pick, place: str) -> bool:
+    """Whether the record's own registered (legal) address names the place."""
+    address = pick.record.facts.get("location") or pick.record.facts.get("address")
+    return isinstance(address, str) and f" {place} " in f" {_flat(address)} "
+
+
+def _local_script(title: str) -> bool:
+    """A title written wholly outside the Latin script cannot be compared with a Latin name."""
+    letters = [ch for ch in title if ch.isalpha()]
+    return bool(letters) and not any("LATIN" in unicodedata.name(ch, "") for ch in letters)
+
+
 def _mentioned(pick: Pick, target: str) -> bool:
     padded = " " + target + " "
     return any(padded in " " + name + " " for name in _names(pick))
@@ -1721,6 +1761,25 @@ async def collect(run: Run, route: Route) -> list[Row]:
                 records.append(pick)
     exact = [pick for pick in records if target and _carries(pick, target)]
     selected = exact or [pick for pick in records if target and _mentioned(pick, target)]
+    local: list[Pick] = []
+    if not selected and target and route.region:
+        # A register can hold the entity under its legal name in another script, which its
+        # full-text index still finds by the Latin name. One such record in the
+        # jurisdiction the question names is a candidate, never a confirmed name match.
+        local = [
+            pick
+            for pick in records
+            if _local_script(pick.record.title)
+            and pick.record.facts.get("jurisdiction") == route.region
+        ]
+        if len(local) == 1:
+            selected = local
+            run.note(
+                "The register lists this entity under a legal name in another script, so the "
+                "requested name could not be compared with it. It is the only record its "
+                f"search returned for {route.region}.",
+                incomplete=True,
+            )
     if len(selected) > 1:
         # The register's own record for the named entity leads; a fuller record breaks ties.
         selected.sort(key=lambda pick: _rank(pick, target))
@@ -1736,7 +1795,20 @@ async def collect(run: Run, route: Route) -> list[Row]:
         if (match := await _corroborate(run, route, selected, target)) is not None:
             selected, bridged = [match[0]], match[1]
             exact = selected
-    if len(selected) == 1:
+    if len(selected) > 1 and route.places:
+        # The question says where the registered address is. Branch and other-address
+        # records of the same name rarely share it with the entity itself.
+        for place in route.places:
+            there = [pick for pick in selected if _registered_in(pick, place)]
+            if len(there) == 1 and _carries(there[0], target):
+                run.note(
+                    f"{len(selected)} records carry this name. Only one has its registered "
+                    f"address in {place.title()}, the place the question names; the others "
+                    "are set aside."
+                )
+                selected, exact = there, there
+                break
+    if len(selected) == 1 and local != selected:
         detailed = await _detail(run, route, selected[0], target)
         if detailed is not None:
             selected = [detailed]

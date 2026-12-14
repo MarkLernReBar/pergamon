@@ -8,6 +8,7 @@ from pergamon.providers import (
     advertising_archive,
     audience_sources,
     business_sources,
+    census_boundaries,
     charters,
     civic_sources,
     commerce_sources,
@@ -16,6 +17,7 @@ from pergamon.providers import (
     earth_sources,
     entertainment_sources,
     fantasy,
+    fec_committees,
     finance_sources,
     fleet_sales,
     hiring_sources,
@@ -32,7 +34,9 @@ from pergamon.providers import (
     stays,
     transit_sources,
     trending_searches,
+    us_reports,
     version_docs,
+    washington_bills,
 )
 from pergamon.providers.base import SourceAdapter
 from pergamon.providers.careers import CareerPages
@@ -153,6 +157,10 @@ def build_adapters(settings: Settings, http: HttpGateway) -> list[SourceAdapter]
     )
     adapters.extend(licenses_sources.build_adapters(http))
     adapters.extend(civic_sources.build_adapters(http))
+    adapters.append(washington_bills.WashingtonBillsAdapter(http))
+    adapters.append(us_reports.USReportsAdapter(http))
+    adapters.extend(fec_committees.build_adapters(http))
+    adapters.extend(census_boundaries.build_adapters(http))
     adapters.append(news_sources.PublicNewsAdapter(http))
     adapters.extend(science_sources.build_adapters(http))
     adapters.extend(audience_sources.build_adapters(http))

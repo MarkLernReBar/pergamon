@@ -3,7 +3,7 @@
 <meta charset="utf-8" />
 <title>Pergamon results browser test</title>
 <h1 id="status">Checking the study…</h1>
-<iframe src="../docs/results.html" title="Research results" width="390" height="844"></iframe>
+<iframe src="../docs/results.html?release=0.6" title="Research results" width="390" height="844"></iframe>
 <script>
   const status = document.getElementById("status");
   const frame = document.querySelector("iframe");
@@ -42,6 +42,23 @@
     check(visible().length === 2, "Search did not match both registry records");
     visible()[0].querySelector("summary").click();
     check(doc.documentElement.scrollWidth <= frame.clientWidth, "Horizontal overflow");
+    field("transfer").click();
+    await until(() => frame.contentDocument.getElementById("transfer-culture-02"));
+    const latest = frame.contentDocument;
+    check(latest.querySelectorAll("#cases details").length === 140, "New panel incomplete");
+    check(latest.querySelectorAll("#cases pre").length === 98, "Missing or invented read");
+    const miss = latest.getElementById("transfer-culture-02");
+    check(miss.textContent.includes("No record selected") && !miss.querySelector("pre"),
+      "A missed selection must not offer a replay");
+    const filter = latest.getElementById("outcome");
+    filter.value = "agent";
+    filter.dispatchEvent(new Event("change"));
+    check(latest.querySelectorAll("#cases details:not([hidden])").length === 5, "Missing failures");
+    check(latest.getElementById("agent-link").href.endsWith("/0.9/agent-records.json"),
+      "Stale evidence link");
+    const bars = latest.querySelectorAll(".scoreboard .track");
+    check(bars[0].offsetTop === bars[1].offsetTop, "Score bars are not aligned");
+    check(latest.documentElement.scrollWidth <= frame.clientWidth, "Latest panel overflow");
     status.textContent = "PASS · Questions, misses, source links, filters and shared links";
   }
   verify().catch((error) => {

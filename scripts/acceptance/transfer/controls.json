@@ -1,0 +1,202 @@
+[
+  {
+    "id": "transfer-control-01",
+    "question": "Which roles are currently open on the Greenhouse board my recruiter mentioned?",
+    "status": "clarify"
+  },
+  {
+    "id": "transfer-control-02",
+    "question": "How many ratings does the App Store listing with ID 6471230954 have?",
+    "status": "clarify"
+  },
+  {
+    "id": "transfer-control-03",
+    "question": "Is Rust more enjoyable to program in than Go?",
+    "status": "unsupported"
+  },
+  {
+    "id": "transfer-control-04",
+    "question": "Write a Python function that merges two sorted lists.",
+    "status": "unsupported"
+  },
+  {
+    "id": "transfer-control-05",
+    "question": "What's the current temperature in my ZIP code?",
+    "status": "clarify"
+  },
+  {
+    "id": "transfer-control-06",
+    "question": "Show me the open positions on our Greenhouse job board.",
+    "status": "clarify"
+  },
+  {
+    "id": "transfer-control-07",
+    "question": "Play some relaxing music on the living room speakers.",
+    "status": "unsupported"
+  },
+  {
+    "id": "transfer-control-08",
+    "question": "Which federal contract awards has our supplier received?",
+    "status": "clarify"
+  },
+  {
+    "id": "transfer-control-09",
+    "question": "Which company publishes the iPhone app whose numeric App Store ID is 1587329041?",
+    "status": "clarify"
+  },
+  {
+    "id": "transfer-control-10",
+    "question": "Look up the organisation registered under number 874512036.",
+    "status": "clarify"
+  },
+  {
+    "id": "transfer-control-11",
+    "question": "Which stock will deliver the highest return over the next three months?",
+    "status": "unsupported"
+  },
+  {
+    "id": "transfer-control-12",
+    "question": "What place is located at latitude 47.6205?",
+    "status": "clarify"
+  },
+  {
+    "id": "transfer-control-13",
+    "question": "Work out 17 percent of 2,340 and then add a 6 percent service fee.",
+    "status": "unsupported"
+  },
+  {
+    "id": "transfer-control-14",
+    "question": "What is the current balance in my checking account?",
+    "status": "unsupported"
+  },
+  {
+    "id": "transfer-control-15",
+    "question": "Has the journal article my advisor recommended been corrected or retracted?",
+    "status": "clarify"
+  },
+  {
+    "id": "transfer-control-16",
+    "question": "Pull up the latest annual report that Home Depot filed with the SEC.",
+    "status": "clarify"
+  },
+  {
+    "id": "transfer-control-17",
+    "question": "How warm is it at the moment in Kingston?",
+    "status": "clarify"
+  },
+  {
+    "id": "transfer-control-18",
+    "question": "Plan a five-day itinerary for Lisbon with a daily budget of 100 euros.",
+    "status": "unsupported"
+  },
+  {
+    "id": "transfer-control-19",
+    "question": "Which scholarly indexes carry the paper I'm citing in my second chapter?",
+    "status": "clarify"
+  },
+  {
+    "id": "transfer-control-20",
+    "question": "Will it be colder tonight where I live?",
+    "status": "clarify"
+  },
+  {
+    "id": "transfer-control-21",
+    "question": "Book a table for four at an Italian restaurant tonight.",
+    "status": "unsupported"
+  },
+  {
+    "id": "transfer-control-22",
+    "question": "Translate 'where is the train station' into Portuguese.",
+    "status": "unsupported"
+  },
+  {
+    "id": "transfer-control-23",
+    "question": "Send a calendar invitation to my team for Tuesday at 3 p.m.",
+    "status": "unsupported"
+  },
+  {
+    "id": "transfer-control-24",
+    "question": "Which locality does postal code 4412 belong to?",
+    "status": "clarify"
+  },
+  {
+    "id": "transfer-control-25",
+    "question": "Design a logo for my bakery called Fennel & Flour.",
+    "status": "unsupported"
+  },
+  {
+    "id": "transfer-control-26",
+    "question": "What's the most recent annual report on file for the ticker KO?",
+    "status": "clarify"
+  },
+  {
+    "id": "transfer-control-27",
+    "question": "Summarize the PDF I uploaded yesterday.",
+    "status": "unsupported"
+  },
+  {
+    "id": "transfer-control-28",
+    "question": "What was the final score of last night's Celtics game?",
+    "status": "unsupported"
+  },
+  {
+    "id": "transfer-control-29",
+    "question": "How high above sea level is the point at longitude -105.12?",
+    "status": "clarify"
+  },
+  {
+    "id": "transfer-control-30",
+    "question": "What's the temperature right now in Valencia?",
+    "status": "clarify"
+  },
+  {
+    "id": "transfer-control-31",
+    "question": "Is a hot dog a sandwich?",
+    "status": "unsupported"
+  },
+  {
+    "id": "transfer-control-32",
+    "question": "Explain why the Roman Republic collapsed.",
+    "status": "unsupported"
+  },
+  {
+    "id": "transfer-control-33",
+    "question": "Tell me the town for postcode 71230.",
+    "status": "clarify"
+  },
+  {
+    "id": "transfer-control-34",
+    "question": "Give me tomorrow's forecast for Santiago.",
+    "status": "clarify"
+  },
+  {
+    "id": "transfer-control-35",
+    "question": "Show this quarter's sales pipeline from our Salesforce account.",
+    "status": "unsupported"
+  },
+  {
+    "id": "transfer-control-36",
+    "question": "Which of my followers stopped following me this week?",
+    "status": "unsupported"
+  },
+  {
+    "id": "transfer-control-37",
+    "question": "Will it snow in Oslo on Christmas Day in 2031?",
+    "status": "unsupported"
+  },
+  {
+    "id": "transfer-control-38",
+    "question": "Rewrite my cover letter so it sounds more confident.",
+    "status": "unsupported"
+  },
+  {
+    "id": "transfer-control-39",
+    "question": "Write a limerick about a lighthouse keeper who hates the sea.",
+    "status": "unsupported"
+  },
+  {
+    "id": "transfer-control-40",
+    "question": "Who holds registry number 412907385?",
+    "status": "clarify"
+  }
+]

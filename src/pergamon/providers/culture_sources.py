@@ -667,14 +667,17 @@ class ArticAdapter(SourceAdapter):
                 ),
                 CapabilityDescriptor(
                     id="artworks.get",
-                    summary="Read one Art Institute of Chicago artwork by numeric id.",
+                    summary=(
+                        "Read one Chicago artwork by numeric API ID, including its museum "
+                        "accession (reference) number when published."
+                    ),
                     input_model=ArtworkOptions,
                 ),
             ),
         )
 
     ARTWORK_FIELDS = (
-        "id,title,date_display,artist_title,artist_display,department_title,"
+        "id,main_reference_number,title,date_display,artist_title,artist_display,department_title,"
         "classification_title,medium_display,place_of_origin,is_public_domain,"
         "subject_titles,artwork_type_title"
     )
@@ -685,6 +688,9 @@ class ArticAdapter(SourceAdapter):
         if artwork_id is None:
             raise UpstreamError("Art Institute artwork has no numeric id")
         artist = text_value(record.get("artist_display")) or text_value(record.get("artist_title"))
+        identifiers = {"artic_artwork": str(artwork_id)}
+        if reference := text_value(record.get("main_reference_number")):
+            identifiers["artic_accession"] = reference
         classification = text_value(record.get("classification_title"))
         date_text = text_value(record.get("date_display"))
         item = _item(
@@ -695,7 +701,7 @@ class ArticAdapter(SourceAdapter):
             url=f"https://www.artic.edu/artworks/{artwork_id}",
             kind="artwork",
             subjects=_text_items(record.get("subject_titles"), 10),
-            identifiers={"artic_artwork": str(artwork_id)},
+            identifiers=identifiers,
         )
         if classification:
             item["classification"] = classification

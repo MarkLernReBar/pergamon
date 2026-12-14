@@ -115,6 +115,7 @@ _COUNTRY_ALIASES_LONGEST = sorted(
     reverse=True,
 )
 _DEMONYM_SUFFIX = frozenset({"n", "an", "ian", "ean", "ese", "ish", "i", "ic", "er"})
+_VOWEL_ENDINGS = frozenset({"an", "ean"})
 _COUNTRY_PATTERN = re.compile(
     r"(?<![a-z0-9])("
     + "|".join(re.escape(name) for name in sorted(_COUNTRY_ALIAS, key=len, reverse=True))
@@ -257,8 +258,8 @@ _MAKE = re.compile(
 )
 _WEATHER = re.compile(
     r"\b(?:weather|forecast|temperature|temperatures|rain|raining|rainy|snow|snowing|snowy|"
-    r"wind|windy|humidity|humid|sunny|cloudy|storm|stormy|precipitation|how hot|how cold|"
-    r"\bhot\b|\bcold\b)\b",
+    r"wind|windy|humidity|humid|sunny|cloudy|storm|stormy|precipitation|"
+    r"how (?:hot|cold|warm)|(?:hot|cold|warm)(?=\s+(?:in|at|outside|today|tomorrow)\b|[?.!]*$))\b",
     re.I,
 )
 _WEATHER_SKIP = re.compile(
@@ -592,6 +593,10 @@ def _demonym(word: str) -> str | None:
     """A nationality adjective whose country name it starts with ("Chilean" -> Chile)."""
     for alias, code in _COUNTRY_ALIASES_LONGEST:
         if word.startswith(alias) and word[len(alias) :] in _DEMONYM_SUFFIX:
+            return code
+        # A final vowel gives way to the ending ("Morocco" -> "Moroccan", "Chile" -> "Chilean").
+        stem = alias[:-1]
+        if alias[-1] in "aeiou" and word.startswith(stem) and word[len(stem) :] in _VOWEL_ENDINGS:
             return code
     return None
 
@@ -1910,10 +1915,13 @@ def _weather(question: str) -> Route | None:
             return postal
     marker = re.search(
         r"(?i)\b(?:weather|forecast|temperatures?|rain|raining|snow|snowing|wind|humidity|"
-        r"sunny|cloudy|storm|precipitation|hot|cold)\b",
+        r"sunny|cloudy|storm|precipitation|hot|cold|warm)\b",
         question,
     )
     rest = question[marker.end() :] if marker else question
+    rest = re.sub(
+        r"(?i)\b(?:at the moment|right now|currently)\s+(?=(?:in|at|near)\b)", "", rest
+    )
     rest = forecast.strip_period(rest)
     rest = re.sub(
         r"(?i)^\s*(?:will it (?:get|be)|(?:should|can|could) (?:i|we) expect)\b", "", rest
@@ -2485,6 +2493,26 @@ def _station_name(question: str) -> str | None:
     return adjacent[1] if adjacent else None
 
 
+# "the station entry named just Sion" states the record's own name, so a place named earlier in
+# the question ("In the Valais capital Sion, ...") only says where it is.
+_STATION_NAMED = re.compile(
+    r"(?i:\b(?:station|stop|halt)s?(?:\s+(?:entry|record|listing|row))?\s+"
+    r"(?:named|called|titled|labell?ed)\s+"
+    r"(?:(?:just|simply|only|exactly|plainly)\s+)?)"
+    r"([^\W\d_a-z][^,;?!]*?)"
+    r"(?=\s*(?:[,;?!]|$)|(?i:\s+(?:and|with|in|at|on|that|which|where|for)\b))"
+)
+
+
+def _named_station(clause: str) -> str | None:
+    """The station name a clause spells out, with its accents, brackets and slashes intact."""
+    for match in _STATION_NAMED.finditer(clause):
+        name = match[1].strip()
+        if name.count("(") == name.count(")") and not _ANAPHOR.match(name):
+            return name
+    return None
+
+
 def _rail(question: str) -> Route | None:
     # A UIC station code is a rail reference; the same letters alone are not.
     uic = bool(re.search(r"(?i)\buic\b", question)) and bool(
@@ -2517,7 +2545,7 @@ def _rail(question: str) -> Route | None:
         else _subject(subject_clause, _RAIL_EDGE)
     )
     query = _anchored(query, subject_clause, _RAIL_EDGE)
-    query = _station_name(subject_clause) or query
+    query = _named_station(subject_clause) or _station_name(subject_clause) or query
     # The feed is one country's, so a country after the station name qualifies the name.
     for code in _countries(query or ""):
         query = _strip_country(query or "", code) or query

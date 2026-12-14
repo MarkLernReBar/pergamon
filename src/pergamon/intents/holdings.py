@@ -199,7 +199,9 @@ _LIST_RE = re.compile(
     r"novels|films|movies|works)\b",
     re.I,
 )
-_OBJECT_TITLE_RE = re.compile(rf"\b{_WORK_NOUN}\b", re.I)
+# A literary form names a work as well: "Woolf's essay A Room of One's Own".
+_LITERARY_FORM = r"(?:essays?|poems?|plays?|short stor(?:y|ies)|novellas?)"
+_OBJECT_TITLE_RE = re.compile(rf"\b(?:{_WORK_NOUN}|{_LITERARY_FORM})\b", re.I)
 _ATTR_RE = re.compile(r"^(?:titled|called|named|entitled)\s+", re.I)
 
 _STOPWORDS = frozenset(
@@ -490,6 +492,27 @@ def explicit_title(text: str) -> str | None:
         cleaned = _clean_title(rest)
         if cleaned:
             return cleaned
+    return None
+
+
+def _possessed_title(text: str) -> str | None:
+    """A capitalised phrase the question gives as a museum's own object.
+
+    "The Cleveland Museum of Art's Krishna Lifting Mount Govardhan" names an object
+    in that collection without a work noun.  The phrase is only a candidate: the
+    caller keeps it when the museum's own record carries the same title.
+    """
+    for pattern in (_ARTIC_NAMED_RE, _CLEVELAND_NAMED_RE):
+        for match in pattern.finditer(text):
+            tail = re.match(r"['\u2019]s\s+(?=\S)", text[match.end() :])
+            if not tail:
+                continue
+            rest = text[match.end() + tail.end() :]
+            rest = re.split(_TITLE_STOP, rest, maxsplit=1, flags=re.I)[0]
+            cleaned = _clean_title(rest)
+            # A lower-case work noun at the end describes an object ("Mary Cassatt print").
+            if cleaned and not re.search(rf"(?-i:\b{_WORK_NOUN}$)", cleaned):
+                return cleaned
     return None
 
 
@@ -1191,14 +1214,80 @@ def _row(pick: Pick, route: HoldingsRoute) -> Row:
     return row
 
 
+# The leading fields of `_ranked`: title, spelling, year, description words and creator.
+# What follows them (credit, date) only orders duplicates of one work.
+_IDENTITY_FIELDS = 5
+
+
+def _object_class(pick: Pick) -> str:
+    kind = pick.record.facts.get("artwork_type") or pick.record.facts.get("object_type")
+    return _norm(kind) if isinstance(kind, str) else ""
+
+
+def _credit_names(pick: Pick) -> frozenset[str]:
+    return frozenset(_norm(name) for name in _names(pick) if _norm(name))
+
+
+def _same_title(
+    picks: list[Pick], route: HoldingsRoute, terms: tuple[str, ...]
+) -> list[Pick]:
+    """Eligible art records that equal the requested title in every identifying field.
+
+    Records that tie there differ only in how complete the publisher's credit and
+    date are, which says which duplicate is richer and not which object was meant.
+    """
+    if route.collection != "art" or not route.title:
+        return []
+    ranked = [(_ranked(p, route, terms), p) for p in picks if _eligible(p, route, terms)]
+    if not ranked:
+        return []
+    best = max(score[:_IDENTITY_FIELDS] for score, _ in ranked)
+    return [p for score, p in ranked if score[:_IDENTITY_FIELDS] == best]
+
+
+def _distinct_objects(group: list[Pick]) -> bool:
+    """True when records sharing one title are different kinds of object or maker."""
+    classes = {value for value in map(_object_class, group) if value}
+    credits = {value for value in map(_credit_names, group) if value}
+    return len(classes) > 1 or len(credits) > 1
+
+
 def _select(picks: list[Pick], route: HoldingsRoute, terms: tuple[str, ...]) -> Pick | None:
     eligible = [pick for pick in picks if _eligible(pick, route, terms)]
     if not eligible:
+        return None
+    # A title shared by a painting and a sculpture does not say which was meant, and
+    # a fuller credit or an earlier date does not either.
+    if _distinct_objects(_same_title(picks, route, terms)):
         return None
     ranked = [(_ranked(p, route, terms), p) for p in eligible]
     best = max(score for score, _ in ranked)
     hits = [p for score, p in ranked if score == best]
     return hits[0] if len(hits) == 1 else None
+
+
+def _title_candidates(run: Run, route: HoldingsRoute, picks: list[Pick]) -> list[Row]:
+    """Label every record that answers to the requested title, when they are different objects."""
+    group = _same_title(picks, route, ())
+    if not _distinct_objects(group):
+        return []
+    rows = []
+    for pick in group:
+        row = _row(pick, route)
+        for cell in row.fields.values():
+            cell.confidence = "candidate"
+        row.gaps["ambiguous"] = (
+            f"Several different objects share the title {route.title}; "
+            "name the kind of object, the maker or the date to select one."
+        )
+        rows.append(row)
+    run.note(
+        f"{len(group)} catalog records share the title {route.title} but are different "
+        "objects (" + ", ".join(sorted({_object_class(p) or "unclassified" for p in group}))
+        + "). None was selected; each is listed as a candidate.",
+        incomplete=True,
+    )
+    return rows
 
 
 async def _reference(run: Run, route: HoldingsRoute, picks: list[Pick]) -> tuple[Pick, Pick] | None:
@@ -2039,6 +2128,8 @@ async def collect(run: Run, route: Route) -> list[Row]:
         if chosen is not None:
             run.note("The title phrase in the question matches the publisher's own record title.")
             return [_row(chosen, titled)]
+        if rows := _title_candidates(run, titled, picks):
+            return rows
         if route.described_calls:
             groups = await run.read_many(
                 route.described_calls, size, columns=_COLUMNS[route.collection]
@@ -2046,6 +2137,8 @@ async def collect(run: Run, route: Route) -> list[Row]:
             picks = [pick for group in groups for pick in group]
             route = _confirmed_creator(run, route, picks)
     selected = _settle(picks, route)
+    if selected is None and (rows := _title_candidates(run, route, picks)):
+        return rows
     if picks and not route.title and route.collection == "film":
         comparison = await _reference(run, route, picks)
         if comparison:
@@ -2170,7 +2263,7 @@ def _interpret_art(text: str, suggestion: str | None) -> Route | None:
     inferred = False
     if not strict and (maker := _maker_first(text, title, _ART_HEAD)):
         creator, strict, inferred = maker, True, True
-    candidate = None if title else _appositive_title(text, creator)
+    candidate = None if title else _appositive_title(text, creator) or _possessed_title(text)
     year = _year(text, title)
     exclude = _negation_tokens(text)
     subject = text

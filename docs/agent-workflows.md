@@ -1,5 +1,26 @@
 # Research with Pergamon
 
+## Direct public lookups
+
+Each example reads a public publisher directly. They work without a model account, intermediary subscription or publisher key. Run the commands from the checkout or use the same provider, capability and options with `read_records`. For an ambiguous prompt, [check it offline](mcp.md#check-a-question-offline) before sending a request.
+
+```sh
+uv run --frozen pergamon plan "347 U.S. 483" | uv run --frozen pergamon records -
+uv run --frozen pergamon call wa-bills bills.get --options '{"biennium":"2025-26","bill_number":1217}' --compact
+uv run --frozen pergamon call fec-committees totals.search --options '{"committee_id":"C00004275","cycle":2024}' --compact
+uv run --frozen pergamon call census-boundaries boundaries.get --options '{"geoid":"36061"}'
+uv run --frozen pergamon call musicbrainz releases.search --options '{"artist":"Radiohead","album":"OK Computer","country":"US","limit":3}' --compact
+```
+
+- **Case citations.** [Harvard’s archive](https://case.law/) covers historical volumes. A reporter page can contain several cases. Check the case name and court. Follow `detail` to read the selected file. If only file names are available, inspect the case before citing it. Check OCR text against the scanned page.
+- **Washington legislation.** Read each bill version and `status_conflict` before requesting `bills.history` through `detail`. The Legislature can repeat actions across versions. Confirm enactment in the session laws.
+- **Committee finances.** The [FEC files](https://www.fec.gov/data/browse-data/?tab=bulk-data) report PAC and party totals. Match the committee ID, two-year cycle and reporting end date. Amounts are decimal USD strings. A blank value remains unknown. An ambiguous name returns identities and a follow-up call for each, without totals.
+- **State and county shapes.** Keep leading zeroes in the Census GEOID. The full result contains GeoJSON. The compact version gives a summary, coordinate settings and dataset vintage. The internal point alone cannot establish whether another location lies inside.
+- **Album tracks.** Compare edition, date, country and barcode. Follow `detail` for the selected release, then `next_call` for later tracks. The full response distinguishes track time from recording time and withholds total duration for incomplete listings.
+- **Museum records.** On Chicago artworks, `artic_artwork` is the API ID and `artic_accession` is the museum reference assigned at acquisition. An unpublished reference stays absent.
+
+## Choose a starting point
+
 If you already know the job and its inputs, [choose a named workflow](workflows.md). Preview it, keep the report and compare the rows on a later run. For example, use `pergamon workflows company` to inspect the supported company identifiers.
 
 Start with the question you need answered. A topic search selects a small set of sources and translates the query to each provider's own arguments. Tool discovery uses a local lexical index of provider metadata, synonyms and task phrases. No model key is involved.

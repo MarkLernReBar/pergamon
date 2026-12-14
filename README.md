@@ -7,11 +7,21 @@
 
 **Pergamon turns public records into cited answers and refreshable tables.** Ask in plain English, inspect the sources before a run, then follow any field back to the record that supplied it. Self-hosted, open source and usable without a model key.
 
-**[See a real investigation ↗](https://marklernrebar.github.io/pergamon/#study)** &nbsp; · &nbsp; [Try it locally](#get-your-first-record) &nbsp; · &nbsp; [Browse by task](https://marklernrebar.github.io/pergamon/#tasks) &nbsp; · &nbsp; [All 1,448 providers](https://marklernrebar.github.io/pergamon/#sources) &nbsp; · &nbsp; [Connect an agent](#connect-an-agent) &nbsp; · &nbsp; [17 skills](docs/skills.md) &nbsp; · &nbsp; [Workflows](https://marklernrebar.github.io/pergamon/workflows.html) &nbsp; · &nbsp; [Evidence](docs/benchmarks/0.6/README.md)
+**[See a real investigation ↗](https://marklernrebar.github.io/pergamon/#study)** &nbsp; · &nbsp; [Try it locally](#get-your-first-record) &nbsp; · &nbsp; [Browse by task](https://marklernrebar.github.io/pergamon/#tasks) &nbsp; · &nbsp; [All 1,452 providers](https://marklernrebar.github.io/pergamon/#sources) &nbsp; · &nbsp; [Connect an agent](#connect-an-agent) &nbsp; · &nbsp; [17 skills](docs/skills.md) &nbsp; · &nbsp; [Workflows](https://marklernrebar.github.io/pergamon/workflows.html) &nbsp; · &nbsp; [Evidence](docs/benchmarks/0.9/README.md)
 
 ## Get your first record
 
-With [uv](https://docs.astral.sh/uv/getting-started/installation/) and Git installed, start the local research workspace.
+Try a historical US Supreme Court citation with [uv](https://docs.astral.sh/uv/getting-started/installation/) and Git. No account, model or publisher key is needed for this example.
+
+```sh
+uvx --from git+https://github.com/MarkLernReBar/pergamon pergamon call us-reports cases.search --options '{"volume":347,"first_page":483}' --compact
+```
+
+Look for *Brown v. Board of Education* and the decision date. The record links to the report and includes a `detail` call to read the selected opinion. [Try more public sources](docs/agent-workflows.md#direct-public-lookups).
+
+### Use the local workspace
+
+To preview and run plain-English questions in your browser, start the optional local workspace.
 
 ```sh
 uvx --from git+https://github.com/MarkLernReBar/pergamon pergamon serve --ask
@@ -152,9 +162,9 @@ Run Pergamon on your own infrastructure without signing up, buying credits or pr
 
 ## Coverage and verification
 
-The [registry](docs/providers.md) contains **1,448 providers and 1,916 operations**. That includes **318 operations from 181 specialist providers** and **1,598 operations from 1,267 public data catalogs**. Every catalog offers dataset search. **331** also support direct row queries.
+The [registry](docs/providers.md) contains **1,452 providers and 1,924 operations**. That includes **326 operations from 185 specialist providers** and **1,598 operations from 1,267 public data catalogs**. Every catalog offers dataset search. **331** also support direct row queries.
 
-The [source explorer](https://marklernrebar.github.io/pergamon/#sources) and agent discovery show each operation’s latest [published sample](docs/operation-checks.md). Across checks from December 11–13, 2026, **1,907** operations returned publisher records, **three** read an imported archive, **one** listed local feeds and **five** required missing configuration. Each check covers a specific example on the date shown. See the [0.7 results](docs/benchmarks/0.7/README.md) for slow sources, failures and rechecks.
+The [source explorer](https://marklernrebar.github.io/pergamon/#sources) and agent discovery show each operation’s latest [published sample](docs/operation-checks.md). Across checks from December 11–13, 2026, **1,915** operations returned publisher records, **three** read an imported archive, **one** listed local feeds and **five** required missing configuration. Each check covers a specific example on the date shown. See the [0.7 results](docs/benchmarks/0.7/README.md) for slow sources, failures and rechecks.
 
 [Find a free alternative](https://marklernrebar.github.io/pergamon/#alternatives) to a service you know. See the exact request, what it can establish and where coverage stops. [Read the examples and live checks](docs/free-sources.md).
 
@@ -162,9 +172,11 @@ The [source explorer](https://marklernrebar.github.io/pergamon/#sources) and age
 uv run --frozen pergamon plan 'alternative to Apollo' --inputs '{"query":"Microsoft Corporation","limit":3}'
 ```
 
-The [task guide](https://marklernrebar.github.io/pergamon/coverage.html) maps 56 research tasks to 116 distinct operations. Public sources directly cover 27 tasks and cover part of 28. One remains unrated. The [0.6 evaluation](docs/benchmarks/0.6/README.md) separates new questions from replays, tests all eight workflows and reports every miss. Check the [publisher history](docs/quality-history.md) for the sample sizes behind the rankings.
+The [task guide](https://marklernrebar.github.io/pergamon/coverage.html) maps 56 research tasks to 124 distinct operations. Public sources directly cover 27 tasks and cover part of 28. One remains unrated. The [0.6 evaluation](docs/benchmarks/0.6/README.md) separates new questions from replays, tests all eight workflows and reports every miss. Check the [publisher history](docs/quality-history.md) for the sample sizes behind the rankings.
 
-In a [record-selection trial](https://marklernrebar.github.io/pergamon/results.html), agents using a limited set of providers selected the right record for **100 of 100** questions and handled **35 of 40** ambiguous or unsupported requests correctly. We checked IDs, fields and publishers. We did not grade written explanations. The standalone interpreter answered **59 of 100** on its first run with an earlier build. These separate trials cannot isolate the effect of adding an agent.
+In the [0.9 first trial](https://marklernrebar.github.io/pergamon/results.html), we asked agents to run Pergamon’s offline question check (`plan --ask`) before looking up each record. With that guidance available, agents selected the right record with all required fields in **98 of 100** cases and correctly handled **37 of 40** ambiguous or unsupported requests. The separate question interpreter answered **67 of 100** on its first run. These are measurements on one panel and a limited set of sources. The trial evaluated record selection, not generated prose. [Inspect the method, misses and replays](docs/benchmarks/0.9/README.md) or [explore the earlier panel](https://marklernrebar.github.io/pergamon/results.html?release=0.6).
+
+On the [same questions after fixes](docs/benchmarks/0.9/README.md#replay-after-fixes), fresh agents matched 100 of 100 target records and handled 39 of 40 controls. The built-in interpreter scored 97 and 40 respectively. Neither made a publisher request on a control.
 
 The [0.5 checks](docs/benchmarks/0.5/README.md) found a suitable tool in the first three suggestions for **27 of 30** new research tasks. Three first attempts on independently reworded questions scored **76, 89 and 85 out of 100**. The most recent replay scored 97 after fixes. Review the sources before relying on an answer. [Compare recorded runs](docs/comparison.md) or [inspect daily publisher checks](https://github.com/MarkLernReBar/pergamon/actions/workflows/provider-checks.yml).
 

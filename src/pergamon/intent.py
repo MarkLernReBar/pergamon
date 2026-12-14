@@ -30,7 +30,15 @@ from pergamon.intents import (
     words,
 )
 from pergamon.places import PlaceRoute
-from pergamon.planning import PlanRequest, TaskPlan, _check, _reference, prepare
+from pergamon.planning import (
+    Candidate,
+    PlanRequest,
+    QuestionStatus,
+    TaskPlan,
+    _check,
+    _reference,
+    prepare,
+)
 from pergamon.registry import ProviderRegistry
 from pergamon.research import canonical_doi
 
@@ -39,7 +47,10 @@ _PRIVATE = re.compile(
     r"(?:e-?mails?|phones?|addresses?|contacts?|numbers?|details?|information)\b"
     r"|\b(?:employee (?:roster|list|directory)|credit score|login|password|"
     r"(?:applicant|candidate).{0,48}(?:worked at|worked for|stint|employment)|"
-    r"social security number|my (?:account|bill|package|medical|flight|balance))\b"
+    r"social security number|my (?:account|bill|package|medical|flight|balance)|"
+    r"(?:my|our) (?:checking|savings|bank|salesforce|crm) accounts?|"
+    r"(?:my|our) (?:followers|unread emails?|inbox|customers? say about us)|"
+    r"(?:files?|spreadsheet|pdf|document) (?:I|we) uploaded)\b"
     r"|\b(?:who works (?:for|at)|list (?:all )?(?:current )?employees|"
     r"verify (?:their |his |her )?employment|(?:still works?|is employed) (?:for|at|by)|"
     r"payroll|internal|unpublished|unposted|sealed (?:bids?|records?)|"
@@ -50,7 +61,7 @@ _PRIVATE = re.compile(
     r"(?:delivery|receiv(?:e|ed)|recipient|signed for).{0,30}"
     r"(?:registered|certified) (?:mail|letters?)|"
     r"earn(?:s|ed)? at (?:their|his|her) employer|"
-    r"(?:personal|current|actual|individual) (?:salary|wages|compensation) (?:of|for)|"
+    r"(?:personal|current|actual|individual) (?:salary|salaries|wages|compensation) (?:of|for)|"
     r"(?:candidates?|applicants?|employees?).{0,50}(?:interviews?|degree|diploma|salary)|"
     r"(?:interviewing|interviewed|shortlisted) (?:for|at|by)|"
     r"(?:buyer|officer|manager|committee) (?:prefers?|likes?|favou?rs?)|"
@@ -106,7 +117,9 @@ _WEATHER_TERMS = re.compile(
     re.I,
 )
 _OUTCOME_PREDICTION = re.compile(
-    r"\bpredict\w*\b.{0,80}\b(?:win|lose|close|higher|lower|outcome|winner|stock|price|election)\b"
+    r"\bpredict\w*\b.{0,80}\b(?:win|lose|close|higher|lower|outcome|winner|stock|price|"
+    r"election|views?)\b"
+    r"|\b(?:stock|share|fund|investment)s? (?:will|going to)\b.{0,55}\breturns?\b"
     r"|\b(?:will|going to)\s+(?:\w+\s+){0,4}?(?:win|lose|beat|default|go (?:up|down))\b"
     r"|\b(?:will|going to)\b.{0,40}\b(?:close|finish|end|trade)\b.{0,15}"
     r"\b(?:higher|lower|up|down|above|below)\b"
@@ -161,7 +174,7 @@ _OFF_RECORD_REFERENCE = re.compile(
     r"camping|hiking|saw|met|joined|stayed|parked|flew|rented|ordered|bought|watched|read)\b"
     r"|\bmy (?:friends?|cousin|brother|sister|neighbou?r|colleague|co-?worker|boss|uncle|aunt|"
     r"mom|mother|dad|father|wife|husband|partner|roommate|classmate|professor|teacher|"
-    r"landlord|client|company|startup|employer|school)(?:['’]s)?\b"
+    r"landlord|client|company|startup|employer|school|recruiter)(?:['’]s)?\b"
     r"|\bmy\s+(?:\w+\s+){0,2}?(?:slides?|notes|presentation|lecture|syllabus|photos?|"
     r"pictures?|screenshots?|spreadsheet|document|itinerary|reservation|booking)\b",
     re.I,
@@ -273,7 +286,7 @@ def boundary(text: str) -> Route | None:
         re.I,
     ):
         return Route(unsupported="Live highway traffic is unavailable.")
-    if re.search(r"\b(?:weather|temperatures?|forecast)\b", text, re.I):
+    if _WEATHER_TERMS.search(text):
         years = re.findall(r"\b(?:19|20|21)\d{2}\b", text)
         long_range = re.search(
             r"\b(?:next|coming|another|in|over)\s+(?:\w+[ -])?"
@@ -285,7 +298,7 @@ def boundary(text: str) -> Route | None:
             return Route(unsupported="The daily forecast covers at most 16 days from today.")
     if re.search(
         r"\b(?:best (?:food|meal|pizza|slice|restaurant|cafe)|funniest|most entertaining|"
-        r"most delicious|tastiest)\b",
+        r"most delicious|tastiest|more enjoyable|most enjoyable|best time of day to)\b",
         text,
         re.I,
     ) and not re.search(r"\b(?:ratings?|scores?|reviews?|votes?|awards?|chart)\b", text, re.I):
@@ -303,6 +316,13 @@ def boundary(text: str) -> Route | None:
         and re.search(r"\b(?:account|in the bank|available today)\b", text, re.I)
     ):
         return Route(unsupported="Public filings do not show a private account's live balance.")
+    if re.match(
+        r"^(?:please )?(?:calculate|work out|compute|what is) [\d,.]+ ?(?:%|percent) of "
+        r"[\d,.]+(?:[?.!]| (?:and|then) |$)",
+        text,
+        re.I,
+    ):
+        return Route(unsupported="This is a calculation on supplied numbers. No source is needed.")
     if _UNPUBLISHED.search(text):
         return Route(
             unsupported="I can check published records only. This would require "
@@ -519,6 +539,15 @@ def interpret(question: str) -> Route | None:
     result = next(_interpretations(clean), None)
     if result and locations.missing_region(clean, result):
         return Route(clarify="Specify the city and state, region or country for this location.")
+    if (
+        not result
+        and re.search(r"\b(?:company|business|organi[sz]ation)\b", clean, re.I)
+        and re.search(r"\b(?:identifier|number|id)\s*[:#]?\s*\d{9}\b", clean, re.I)
+    ):
+        return Route(
+            clarify="Which register issued this number? An EIN, SIREN and Norwegian "
+            "organisation number all have nine digits."
+        )
     return result
 
 
@@ -578,7 +607,15 @@ def _ground(registry: ProviderRegistry, text: str, route: Route) -> Route:
     if (
         route.kind == "weather"
         and route.calls[0].provider in {"openmeteo", "zippopotam"}
-        and re.search(r"\b(weather|forecasts?|rain|how hot|how cold|temperatures?)\b", text, re.I)
+        and _WEATHER_TERMS.search(text)
+    ):
+        return route
+    if (
+        isinstance(route, PlaceRoute)
+        and route.settlement
+        and route.subject
+        and route.region_codes
+        and route.calls[0].capability in {"places.search", "geocoding.search"}
     ):
         return route
     if isinstance(route, PlaceRoute) and re.search(
@@ -653,10 +690,20 @@ _RECORD_KEYS = {
 }
 
 
+def _blocked_status(checked: list[Candidate]) -> QuestionStatus:
+    if any(c.status == "unavailable" for c in checked):
+        return "unavailable"
+    if any(c.status == "needs_input" for c in checked):
+        return "clarify"
+    return "review"
+
+
 def decide(registry: ProviderRegistry, request: PlanRequest) -> tuple[TaskPlan, Route | None]:
     original = prepare(registry, request)
+    original.question_status = "ready" if original.calls else "review"
     if request.inputs or registry.exact_capability(request.task) or _reference(request.task):
         if not original.calls:
+            original.question_status = _blocked_status(original.candidates)
             return original, None
         if doi := canonical_doi(request.task):
             return original, papers.exact(
@@ -668,6 +715,7 @@ def decide(registry: ProviderRegistry, request: PlanRequest) -> tuple[TaskPlan, 
     route = interpret(request.task)
     if not route:
         original.calls = []
+        original.question_status = "review"
         original.guidance = (
             "Specify a supported public lookup, including the subject and its identifier."
             if original.candidates
@@ -699,8 +747,20 @@ def decide(registry: ProviderRegistry, request: PlanRequest) -> tuple[TaskPlan, 
             else "Check input fields or source configuration."
         )
     )
+    status: QuestionStatus
+    if route.clarify or route.unsupported:
+        status = "clarify" if route.clarify else "unsupported"
+        others = []
+        ready = []
+    elif ready and len(ready) == len(checked):
+        status = "ready"
+    else:
+        status = _blocked_status(checked)
+        # Show the blocking input or setup issue even with a one-candidate budget.
+        checked.sort(key=lambda c: c.status == "ready")
     return TaskPlan(
         route="unmatched" if route.unsupported else "discovery",
+        question_status=status,
         candidates=(checked + others)[: request.candidates],
         calls=ready if len(ready) == len(checked) else [],
         guidance=guidance,

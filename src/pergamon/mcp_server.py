@@ -11,7 +11,7 @@ from weakref import WeakKeyDictionary
 from mcp.server.fastmcp import FastMCP
 from mcp.server.session import ServerSession
 from mcp.types import ToolAnnotations
-from pydantic import JsonValue, ValidationError
+from pydantic import JsonValue, StrictBool, ValidationError
 
 from pergamon.answer import ask as run_question
 from pergamon.brief import brief
@@ -31,7 +31,7 @@ from pergamon.exports import next_recipe
 from pergamon.gateway import Gateway
 from pergamon.guides import get_skill, list_skills
 from pergamon.http import HttpGateway
-from pergamon.planning import PlanRequest, TaskPlan, prepare
+from pergamon.planning import PlanRequest, TaskPlan, build_plan
 from pergamon.primitives import primitive_catalog
 from pergamon.providers.factory import build_adapters
 from pergamon.questions import AskRequest, Question, Report, Snapshot
@@ -141,16 +141,18 @@ def build_mcp_server(
             "Prepare calls locally. Supply a task with inputs (exact capability options), a DOI, "
             "PMID, NCT, LEI, CIK, ORCID, Wikidata ID, GitHub repo or Greenhouse URL. "
             "Ask for 'alternative to Apollo' to inspect free substitutes, limits and examples. "
-            "Inspect missing inputs and configuration. Pass selected calls to read_records."
+            "Use as_question=true before routing a user question. Check question_status and "
+            "guidance for missing details or scope. Only send selected calls to read_records."
         ),
     )
     async def plan_task(
-        task: Query, inputs: dict[str, JsonValue] | None = None, candidates: Limit = 1
+        task: Query, inputs: dict[str, JsonValue] | None = None, candidates: Limit = 1,
+        as_question: StrictBool = False,
     ) -> TaskPlan:
-        from pergamon.intent import plan_question
-
-        planner = plan_question if settings.enable_ask else prepare
-        return planner(registry, PlanRequest(task=task, inputs=inputs or {}, candidates=candidates))
+        request = PlanRequest(
+            task=task, inputs=inputs or {}, candidates=candidates, as_question=as_question
+        )
+        return build_plan(registry, request, enable_ask=settings.enable_ask)
 
     @server.tool(
         name="list_providers",

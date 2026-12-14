@@ -305,6 +305,11 @@ _OUTPUT_DATASET = re.compile(
     r"(?:(?:it|them|the (?:result|record)s?)\s+)?(?:as\s+)?|(?:as|into)\s+)"
     r"(?:a\s+)?(?:(?:single|deduplicated|deduped|cited|structured|csv|json)\s+)*dataset\b"
 )
+# "The postal dataset puts it there" names a source inside another question. A catalog request
+# has the dataset as its object, followed by a connector, a topic or nothing.
+_SOURCE_SUBJECT = re.compile(
+    r"(?i:\b(?:the|that|this|its|their)\s+(?:[\w'-]+\s+){0,2}?data\s?set)\s+([a-z]+)\b"
+)
 _MUNICIPAL = re.compile(
     r"(?i)\b(?:city|cities|municipal(?:ity|ities)?|county|town|village|borough|"
     r"local\s+government|open[\s-]?data\s+portal)\b"
@@ -697,9 +702,18 @@ class CatalogRoute(Route):
     country: str = ""
 
 
+def _without_source_subject(question: str) -> str:
+    def drop(match: re.Match[str]) -> str:
+        word = match[1]
+        request = _TRAIL_WORDS | _COMMAND_WORDS | _ADJECTIVE_WORDS | {"search", "listing"}
+        return match[0] if word in request else " "
+
+    return _SOURCE_SUBJECT.sub(drop, question)
+
+
 def catalog(question: str) -> Route | None:
     # An output format alone says nothing about which catalog to query.
-    question = _OUTPUT_DATASET.sub(" ", question)
+    question = _without_source_subject(_OUTPUT_DATASET.sub(" ", question))
     if not _DATASET.search(question):
         return None
     # These research repositories publish DOIs in DataCite. They are not place names.

@@ -18,6 +18,7 @@ from pydantic import JsonValue
 
 from pergamon.intents import Route, call
 from pergamon.questions import Fact, Link, Row
+from pergamon.research import RecordCall
 from pergamon.run import Pick, Run
 
 STATE_TEXT = (
@@ -42,6 +43,8 @@ _SUFFIX = frozenset(
 )
 # A leading article is never part of a registered name.
 _ARTICLES = frozenset({"the", "a", "an"})
+# "FDIC-insured Foo Bank" describes the bank's status; "FDIC-insured" is not part of its name.
+_STATUS_DESCRIPTOR = re.compile(r"^\s*(?:fdic|federally)[\s-]+insured\b[\s,-]*", re.I)
 # A domain label drops the spaces of the name it stands for, so compare compacted forms.
 _COMPACT_SUFFIX = frozenset(
     (
@@ -77,8 +80,11 @@ def normalized(text: str) -> str:
 
 
 def _named(text: str) -> list[str]:
-    """Tokens of a name, without a leading article."""
-    tokens = normalized(text).split()
+    """Tokens of a name, without a leading status descriptor or article.
+
+    An ampersand reads as "and": publishers spell the same name both ways.
+    """
+    tokens = normalized(_STATUS_DESCRIPTOR.sub("", text).replace("&", " and ")).split()
     while tokens and tokens[0] in _ARTICLES:
         tokens.pop(0)
     return tokens
@@ -89,8 +95,9 @@ def _compact(text: str) -> str:
 
 
 def core_name(text: str) -> str:
-    """The name without a leading article, keeping its published letter case."""
-    return re.sub(r"^\s*(?:the|a|an)\s+", "", text.strip(), flags=re.I).strip(" ,")
+    """The name without a status descriptor or leading article, keeping its letter case."""
+    bare = _STATUS_DESCRIPTOR.sub("", text.strip()).strip()
+    return re.sub(r"^\s*(?:the|a|an)\s+", "", bare, flags=re.I).strip(" ,") or text.strip(" ,")
 
 
 def possessive_state(text: str) -> tuple[str | None, str]:
@@ -115,18 +122,44 @@ def _state_code(value: str) -> str | None:
     return upper if upper in STATE_CODES else None
 
 
-def matches_name(title: str, subject: str) -> bool:
-    """True only when the publisher title is the subject or adds a corporate suffix."""
+_STATE_NAME_BY_CODE = {code: name for name, code in US_STATES.items()}
+
+
+def _place_qualifier(tail: list[str], city: str | None, state: str | None) -> bool:
+    """True when the tail is corporate words plus "of <city>[, <state>]" of the record's office."""
+    place = normalized(city or "").split()
+    if not place:
+        return False
+    allowed = [place]
+    if state:
+        allowed.append([*place, state.casefold()])
+        if state in _STATE_NAME_BY_CODE:
+            allowed.append([*place, *normalized(_STATE_NAME_BY_CODE[state]).split()])
+    return any(
+        tail[at] == "of"
+        and all(word in _SUFFIX for word in tail[:at])
+        and tail[at + 1 :] in allowed
+        for at in range(len(tail))
+    )
+
+
+def matches_name(
+    title: str, subject: str, *, city: str | None = None, state: str | None = None
+) -> bool:
+    """True only when the publisher title is the subject or adds a corporate suffix.
+
+    A publisher can also append "of <City>, <State>" naming its own head office; that
+    qualifier counts only when it is the place the same record publishes.
+    """
     title_tokens, subject_tokens = _named(title), _named(subject)
     if not subject_tokens:
         return False
     if title_tokens == subject_tokens:
         return True
-    return (
-        title_tokens[: len(subject_tokens)] == subject_tokens
-        and len(title_tokens) > len(subject_tokens)
-        and all(word in _SUFFIX for word in title_tokens[len(subject_tokens) :])
-    )
+    tail = title_tokens[len(subject_tokens) :]
+    if title_tokens[: len(subject_tokens)] != subject_tokens or not tail:
+        return False
+    return all(word in _SUFFIX for word in tail) or _place_qualifier(tail, city, state)
 
 
 def matches_label(title: str, label: str) -> bool:
@@ -256,9 +289,11 @@ _BANKISH = re.compile(
 )
 _LOCATED = re.compile(r"\b(?:in|at|near)\s+")
 # A branch location may precede the word "branch" and the bank name.
+# A place name can join capitalised words with a lowercase connector ("Truth or Consequences").
+_PLACE_WORD = r"(?:(?:or|of|the|de|del|la|le|du|and|on|upon|by)\s+){0,2}[A-Z][\w.'\u2019-]*"
 _PLACE_BEFORE = re.compile(
-    r"\b((?:[A-Z][\w.'\u2019-]*)(?:\s+[A-Z][\w.'\u2019-]*){0,2}"
-    r"(?:,\s*[A-Z][\w.'\u2019-]*(?:\s+[A-Z][\w.'\u2019-]*){0,2})?)\s+(?:branch|office)\b"
+    rf"\b((?:[A-Z][\w.'\u2019-]*)(?:\s+{_PLACE_WORD}){{0,2}}"
+    rf"(?:,\s*[A-Z][\w.'\u2019-]*(?:\s+{_PLACE_WORD}){{0,2}})?)\s+(?:branch|office)\b"
 )
 _STREET = re.compile(
     r"\b(?:on|at)\s+((?:\d{1,6}\s+)?[A-Z][\w.'-]*(?:\s+[A-Z][\w.'-]*){0,4}\s+"
@@ -423,6 +458,20 @@ class BankQuery(Route):
     rssd: bool = False
 
 
+def _other_spelling(call_: RecordCall) -> RecordCall | None:
+    """The same search with "&" and "and" swapped, for a name the publisher spells the other way."""
+    name = call_.options.get("name")
+    if not isinstance(name, str):
+        return None
+    if "&" in name:
+        swapped = re.sub(r"\s*&\s*", " and ", name)
+    elif re.search(r"\band\b", name, re.I):
+        swapped = re.sub(r"\s+and\s+", " & ", name, flags=re.I)
+    else:
+        return None
+    return call_.model_copy(update={"options": {**call_.options, "name": swapped}})
+
+
 def _cert(pick: Pick) -> int | None:
     value = pick.record.identifiers.get("fdic_cert")
     return int(value) if value and value.isdigit() else None
@@ -452,6 +501,11 @@ def _has_website(pick: Pick, requested: str) -> bool:
     return bool(host and host.removeprefix("www.") == requested)
 
 
+def _named_at_office(pick: Pick, wanted: str) -> bool:
+    city, state = _headquarters(pick.record.facts)
+    return matches_name(pick.record.title, wanted, city=city, state=state)
+
+
 def _select_institution(picks: list[Pick], route: BankQuery) -> tuple[list[Pick], str | None]:
     subject = route.subject or ""
     if route.host:
@@ -465,7 +519,7 @@ def _select_institution(picks: list[Pick], route: BankQuery) -> tuple[list[Pick]
             return [], "No institution had the requested head-office location."
     names = [subject, f"{subject} of {route.name_place}"] if route.name_place else [subject]
     named = [
-        pick for pick in picks if any(matches_name(pick.record.title, wanted) for wanted in names)
+        pick for pick in picks if any(_named_at_office(pick, wanted) for wanted in names)
     ] if subject else []
     if not named and route.domain:
         named = [pick for pick in picks if matches_label(pick.record.title, route.domain)]
@@ -500,6 +554,8 @@ def _institution_row(
     }
     if pick.record.facts.get("headquarters"):
         fields["headquarters"] = _fact(pick, "facts.headquarters", confidence)
+    if pick.record.facts.get("location"):
+        fields["location"] = _fact(pick, "facts.location", confidence)
     if pick.record.facts.get("jurisdiction"):
         fields["headquarters_state"] = _fact(pick, "facts.jurisdiction", confidence)
     if pick.record.facts.get("website"):
@@ -705,10 +761,19 @@ async def collect(run: Run, route: Route) -> list[Row]:
         chosen = institution = picks[0]
     else:
         picks = await run.read(route.calls[0], 20)
+        named, problem = _select_institution(picks, route) if picks else ([], None)
+        if not named and (other := _other_spelling(route.calls[0])) is not None:
+            # The registry spells "&" and "and" differently from bank to bank, and a search
+            # for one spelling never returns the other.
+            other_picks = await run.read(other, 20)
+            other_named, other_problem = (
+                _select_institution(other_picks, route) if other_picks else ([], None)
+            )
+            if other_named:
+                picks, named, problem = other_picks, other_named, other_problem
         if not picks:
             run.note(f"No active FDIC institution matched {route.subject or 'the requested name'}.")
             return []
-        named, problem = _select_institution(picks, route)
         if problem and not named:
             run.note(problem)
             return []

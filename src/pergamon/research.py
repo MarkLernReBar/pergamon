@@ -255,6 +255,7 @@ def plan(request: ResearchRequest) -> RecordsRequest:
 
 # Only follow published identifiers. Names, title similarities and search ranks are not IDs.
 _DETAILS = {
+    ("musicbrainz", "releases.search"): ("releases.get", "mbid", "mbid"),
     ("adviews", "commercials.search"): ("commercials.get", "internet_archive", "identifier"),
     ("bluesky", "profiles.search"): ("profiles.get", "bluesky_did", "actor"),
     ("feeds", "feeds.list"): ("feed.read", "alias", "feed"),
@@ -296,6 +297,28 @@ _DETAILS = {
 
 
 def _detail(call: RecordCall, item: Primitive) -> ExecuteRequest | None:
+    if (call.provider, call.capability) == ("us-reports", "cases.search"):
+        return ExecuteRequest(
+            provider=call.provider, capability="cases.get",
+            options={k: item.attributes[k] for k in ("volume", "case_file_id")},
+        )
+    if (call.provider, call.capability) == ("wa-bills", "bills.get"):
+        return ExecuteRequest(
+            provider=call.provider, capability="bills.history",
+            options={
+                "biennium": item.identifiers["biennium"],
+                "bill_number": int(item.identifiers["bill_number"]),
+                "bill_id": item.identifiers["bill_id"],
+            },
+        )
+    if call.provider == "fec-committees" and "totals_reported" not in item.attributes:
+        return ExecuteRequest(
+            provider=call.provider, capability="totals.search",
+            options={
+                "committee_id": item.identifiers["fec_committee_id"],
+                "cycle": item.attributes["cycle"],
+            },
+        )
     if call.provider.startswith("portal-") and (key := item.identifiers.get("row_dataset")):
         return ExecuteRequest(
             provider=call.provider,
@@ -444,6 +467,29 @@ def _related(item: Primitive) -> list[ExecuteRequest]:
 
 # Promote only named, decision-relevant fields. Keep arbitrary upstream attributes out.
 _SOURCE_FACTS = {
+    "census-boundaries": (
+        "land_area_square_meters", "water_area_square_meters", "geometry_type",
+        "geometry_summary", "geometry_request", "vintage_note",
+    ),
+    "fec-committees": (
+        "committee_type", "committee_type_label", "cycle", "coverage_end_date", "currency",
+        "totals_reported", "total_receipts", "total_disbursements", "cash_close_of_period",
+    ),
+    "musicbrainz": (
+        "artist_credit", "date", "date_precision", "country", "formats", "labels", "track_count",
+        "release_title", "release_date", "release_date_precision", "release_country",
+        "disc_position", "track_number", "track_position", "duration_ms", "duration_status",
+        "recording_duration_ms", "tracks_listed", "tracks_complete",
+    ),
+    "us-reports": (
+        "court", "is_us_supreme_court", "decision_date", "decision_date_precision",
+        "official_citation", "official_citation_matches_opening_page", "same_opening_page_count",
+        "case_file_id", "first_page", "volume", "metadata_available", "pdf_url",
+    ),
+    "wa-bills": (
+        "status", "status_action_date", "status_history_line", "status_conflict",
+        "active", "introduced_date", "action_date", "sequence",
+    ),
     "govuk-search": ("rank", "organisations", "es_score", "public_timestamp"),
     "listed-homes": ("date_acquired", "applications_open", "applications_close", "status",
                      "unit_count", "addresses", "development_type"),
@@ -491,6 +537,7 @@ _SOURCE_FACTS = {
     "gutendex": ("epub", "media_type", "copyright", "languages"),
     "pokeapi": ("types", "abilities", "height_dm", "weight_hg", "stats"),
     "pypi": ("version", "license_expression", "requires_python", "yanked"),
+    "nuget": ("downloads",),
     "crates": ("max_version", "max_stable_version", "downloads", "updated_at"),
     "openfoodfacts": (
         "ingredients_text", "ingredients_analysis_tags", "labels_tags", "lang", "allergens_tags",
@@ -529,6 +576,7 @@ _SOURCE_FACTS = {
         "source_archive",
     ),
     "gleif": (
+        "alternative_legal_names",
         "role",
         "status",
         "child_lei",
@@ -847,8 +895,28 @@ class Research:
                     limits = response.data.get("scope")
                 elif (call.provider, call.capability) == ("fdic-banks", "deposits.branches"):
                     limits = response.data.get("coverage")
-                elif call.provider == "adviews":
+                elif call.provider in {"adviews", "us-reports"}:
                     limits = response.data.get("notes")
+                    if call.provider == "us-reports":
+                        incomplete = response.data.get("metadata_available") is False
+                elif call.provider == "census-boundaries":
+                    limits = response.data.get("caveats")
+                elif (call.provider, call.capability) == ("wa-bills", "bills.history"):
+                    limits = response.data.get("scope")
+                elif call.provider == "fec-committees":
+                    limits = response.data.get("scope")
+                    lookup = response.data.get("lookup")
+                    if isinstance(lookup, dict) and lookup.get("reason"):
+                        limits = f"{lookup['reason']} {limits}"
+                        incomplete = lookup.get("status") == "ambiguous"
+                elif (call.provider, call.capability) == ("musicbrainz", "releases.get"):
+                    album = response.data.get("release")
+                    if isinstance(album, dict) and album.get("tracks_complete") is False:
+                        limits = "The publisher did not supply a complete track list."
+                        incomplete = True
+                elif (call.provider, call.capability) == ("musicbrainz", "releases.search"):
+                    if response.data.get("truncated"):
+                        limits = "First matching editions only. Confirm the release ID."
                 elif (call.provider, call.capability) == ("gleif", "lei-records.parents"):
                     limits = response.data.get("scope")
                     incomplete = response.data.get("complete") is False

@@ -35,10 +35,11 @@ A hit means the expected provider and operation appeared in the search results. 
 | --- | ---: | ---: | ---: |
 | Field set before changes | 113 / 143 | 125 / 143 | 5 / 11 |
 | Field set after tuning | 127 / 143 | 139 / 143 | 11 / 11 |
+| Field set on the 0.9 replay | 128 / 143 | 139 / 143 | 11 / 11 |
 | Separately authored set on first exposure | 53 / 63 | 62 / 63 | 6 / 10 |
 | Same set after correcting unrelated action requests | 53 / 63 | 62 / 63 | 10 / 10 |
 
-The 0.8 replay also put the expected operation first for 26 of 30 specialist questions and in the first three for all 30. The [original questions](../scripts/discovery_specialist.json) and expected operations stayed fixed.
+The 0.8 and 0.9 replays both put the expected operation first for 26 of 30 specialist questions and in the first three for all 30. The [original questions](../scripts/discovery_specialist.json) and expected operations stayed fixed.
 
 Only the first run of the separately authored set was blind. The field baseline used the in-process registry. The final measurements use the HTTP search endpoint. Five supported questions still missed the top three, including a remote job search and a biomedical literature query. Use a specific provider or operation when you know it. [First results](verification/routing-first.json) and [final rankings](routing-evaluation.json) include the misses.
 

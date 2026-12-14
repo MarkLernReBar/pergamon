@@ -169,6 +169,7 @@ _REQUEST_WORDS = frozenset(
     """
     datacite crossref openalex pubmed europepmc registered registry registration registrations
     listed colleagues collaborators coauthor coauthors team group others titled entitled
+    number numbers submitted submission
     """.split()
 )
 
@@ -488,6 +489,7 @@ def _arxiv_query(
     category: str | None,
     *,
     widen: bool = False,
+    terms: Sequence[str] = (),
 ) -> str | None:
     """An arXiv API query built only from what the question states about the preprint."""
     if not (subject or surnames or clues):
@@ -505,6 +507,8 @@ def _arxiv_query(
             f"TO {last:04d}{month_first or 12:02d}{stop:02d}2359]"
         )
     parts.extend(f"au:{_fold(name)}" for name in surnames)
+    # A stated abbreviation is a word the record itself must carry.
+    parts.extend(f"all:{_fold(term)}" for term in terms)
     if subject:
         parts.append('ti:"' + " ".join(subject.replace('"', " ").split()) + '"')
     elif clues:
@@ -619,12 +623,15 @@ def interpret(text: str) -> Route | None:
     )
     if not (_BIBLIOGRAPHY.search(text) or preprint or authorship):
         return None
-    if not (subject or surnames or (published and _WORK.search(text))):
+    clues = _clues(text, surnames, acronyms)
+    # A preprint named by an abbreviation it defines, plus what that abbreviation stands for
+    # ("<ACRONYM>, a bidirectional ... model"), is as specific as a title or a byline.
+    defined = bool(preprint and acronyms and len(clues) >= 2 and not published)
+    if not (subject or surnames or defined or (published and _WORK.search(text))):
         return None
     if _RANGE.search(text) and not (subject or surnames):
         # A span of years describes a search, not one work.
         return None
-    clues = _clues(text, surnames, acronyms)
     content = _query_words(_CATEGORY.sub(" ", text))
     registered = bool(re.search(r"\bdatacite\b", text, re.I))
     month = _stated_month(text, published) if published else None
@@ -681,8 +688,15 @@ def interpret(text: str) -> Route | None:
     if preprint:
         # The preprint server holds the actual preprint record. Crossref stays a fallback for
         # works that were posted elsewhere.
+        anchored = defined and not (subject or surnames)
         searched = _arxiv_query(
-            subject, surnames, clues, published, month, category[0] if category else None
+            subject,
+            surnames,
+            clues,
+            published,
+            month,
+            category[0] if category else None,
+            terms=acronyms if anchored else (),
         )
         if searched:
             return PaperRoute.model_validate(
@@ -862,7 +876,16 @@ def _admits(route: PaperRoute, question: list[str], pick: Pick) -> float | None:
     year = _record_year(pick)
     if route.year and year is not None and abs(year - route.year) > 1:
         return None
-    score = 2.0 * _coverage(question, pick.record.title)
+    coverage = _coverage(question, pick.record.title)
+    if route.subject and (stated := _content(route.subject)):
+        # A quoted title is a claim about one record's whole title. Sharing the title's words
+        # is not enough when the record's title leaves most of the quoted words unsupplied
+        # ("Temperature measurement" does not carry a longer quoted title), and a record whose
+        # words equal the quoted ones is the strongest evidence of the cited work.
+        coverage = min(coverage, _coverage(_content(pick.record.title), " ".join(stated)))
+    score = 2.0 * coverage
+    if route.subject and _words(route.subject) == _words(pick.record.title):
+        score += 1.0
     recorded = _recorded_surnames(pick)
     venue = _venue_words(pick)
     found = 0
@@ -965,6 +988,28 @@ def _introduces(text: str, subject: str) -> bool:
         )
         if claim and terms.issubset(_folded_words(claim[1])):
             return True
+    return False
+
+
+def _defined_abbreviation(route: PaperRoute) -> bool:
+    """A description anchored by an abbreviation, with no author, year or title to go on."""
+    anchors = route.authors or route.year or route.subject
+    return bool(route.acronyms and route.clues and not anchors)
+
+
+def _claims(text: str, terms: Sequence[str]) -> bool:
+    """Whether one sentence of the abstract announces a contribution carrying every term."""
+    for sentence in re.split(r"[.!?;]\s+", text):
+        claim = re.search(
+            r"\b(?:we (?:propose|present|introduce)|this (?:paper|work) "
+            r"(?:proposes|presents|introduces))\b(.+)",
+            sentence,
+            re.I,
+        )
+        if claim:
+            words = _folded_words(claim[1])
+            if all(any(_matches(term, word) for word in words) for term in terms):
+                return True
     return False
 
 
@@ -1122,13 +1167,35 @@ async def _from_arxiv(
         )
         if wider:
             picks = await run.read(call("arxiv", "papers.search", query=wider, limit=20), 20)
+    named = _defined_abbreviation(route)
     scored: list[tuple[int, Pick]] = []
+    claimants: list[Pick] = []
     for pick in picks:
         recorded = _recorded_surnames(pick)
         if any(_folded_words(name)[-1] not in recorded for name in route.authors):
             continue
-        text = f"{pick.record.title} {pick.record.facts.get('summary', '')}"
+        summary = str(pick.record.facts.get("summary", ""))
+        text = f"{pick.record.title} {summary}"
+        if named:
+            if not all(_fold(a) in _folded_words(text) for a in route.acronyms):
+                continue
+            if _claims(summary, [*route.clues, *(_fold(a) for a in route.acronyms)]):
+                claimants.append(pick)
         scored.append((_clue_hits(route.clues, text), pick))
+    if named and len(claimants) == 1:
+        run.note(
+            "The abstract states that the authors introduce a work with every described term "
+            "and the named abbreviation, and no other retrieved preprint says so. This check "
+            "cannot establish historical priority."
+        )
+        return [await _registered(run, route, claimants[0]) or claimants[0].row()]
+    if named and len(claimants) > 1:
+        return _candidates(
+            run,
+            claimants,
+            "Several preprints state that they introduce this description. "
+            "Name the title or an author.",
+        )
     leader = _decide(scored, len(route.clues))
     if leader is None:
         # A record that shares at least two described terms is worth showing as a candidate.

@@ -59,7 +59,7 @@ GROUPS = {
     "Finance": "edgar-snapshot coinbase-exchange coingecko coinpaprika comtrade defillama eurostat kraken open-prices uk-land-registry "
     "bls dbnomics cfpb-complaints fdic-banks us-bank-charters frankfurter treasury-fiscaldata worldbank",
     "Government": "epo-patents brazil-camara canada-openparliament eu-parliament ireland-oireachtas scotland-parliament uk-parliament cpsc nhtsa "
-    "courtlistener federalregister openstates regulations usaspending "
+    "courtlistener us-reports federalregister openstates wa-bills fec-committees regulations usaspending "
     "contracts-finder ted worldbank-procurement fleet-sales",
     "Jobs": "employer-pages ashby bamboohr breezy greenhouse jobicy lever pinpoint remoteok smartrecruiters "
     "workable workday",
@@ -69,7 +69,7 @@ GROUPS = {
     "Science & health": "openbeautyfacts who-gho "
     "alphafold chembl clinicaltrials gbif inaturalist npi cms-hospitals openfda "
     "openfoodfacts pubchem uniprot",
-    "Places & nature": "odh-stays listed-homes adsb-lol aviationweather citybikes mbta tfl swiss-transport "
+    "Places & nature": "census-boundaries odh-stays listed-homes adsb-lol aviationweather citybikes mbta tfl swiss-transport "
     "arcgis eonet nagerdate noaa-coops nps nws openmeteo opentopodata "
     "photon usgs usgs-water zippopotam",
     "Culture": "sleeper steam-reviews chess deezer itunes jolpica-f1 mlb-stats musicbrainz nhl openliga radio-browser tvmaze "

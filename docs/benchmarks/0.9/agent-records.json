@@ -1,0 +1,3856 @@
+{
+  "version": "0.9.0",
+  "suite_sha256": "014ee2d82fc9b91627e60df9b044673213c9d2227e1b235b8969a518db9f275b",
+  "assessment": "agent-record-selection-v1",
+  "wheel_sha256": "5d85f8b315bab85947ff9a4b2142ea2fad7aa4d1de514316486a6db92122e76d",
+  "agent": "claude-sonnet-5-5",
+  "sessions": 10,
+  "questions": {
+    "total": 100,
+    "passed": 98,
+    "reads": 120,
+    "publisher_attempts": 125,
+    "bad_citations": 0
+  },
+  "controls": {
+    "total": 40,
+    "passed": 37,
+    "reads": 1,
+    "publisher_attempts": 0,
+    "bad_citations": 0
+  },
+  "results": [
+    {
+      "id": "transfer-companies-01",
+      "question_sha256": "1f41f1de30618cea9ed01a33dd2beff60aa2db5f647d6edaa4261a510e337ee2",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "gleif",
+        "capability": "lei-records.search",
+        "options": {
+          "query": "Adyen N.V.",
+          "field": "entity.legalName"
+        },
+        "start": 0
+      },
+      "selected": "gleif:724500973ODKK3IFQ447",
+      "response_sha256": "a1ca0362537bd3ed706772a49bd2fcce86f6865adde81a05afd176baa0f0e841",
+      "fetched_at": "2026-12-13T23:44:25.318690+00:00",
+      "hosts": [
+        "api.gleif.org"
+      ],
+      "source_urls": [
+        "https://api.gleif.org/api/v1/lei-records?filter%5Bentity.legalName%5D=Adyen+N.V.&page%5Bsize%5D=20&page%5Bnumber%5D=1"
+      ],
+      "license": "GLEIF terms; LEI data is public",
+      "attribution": "Global Legal Entity Identifier Foundation",
+      "fields": {
+        "identifiers.lei": "724500973ODKK3IFQ447",
+        "title": "Adyen N.V.",
+        "facts.headquarters": "Simon Carmiggeltstraat 6, Amsterdam, NL, 1011DJ"
+      },
+      "question": "Which legal entity identifier (LEI) is registered for Adyen N.V., the Dutch payments company, and on which street in Amsterdam is its registered address?"
+    },
+    {
+      "id": "transfer-companies-02",
+      "question_sha256": "9175544444a8b28f8ec824f1acb28b97d3a01ab847743347b48077e14c346a87",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "gleif",
+        "capability": "lei-records.search",
+        "options": {
+          "query": "Zalando SE",
+          "field": "entity.legalName"
+        },
+        "start": 0
+      },
+      "selected": "gleif:529900YRFFGH5AXU4S86",
+      "response_sha256": "8a6f3b991746fc47a051a73123138dff9ee529dd3561ef8dce0ab159ea2998a1",
+      "fetched_at": "2026-12-13T23:44:26.665767+00:00",
+      "hosts": [
+        "api.gleif.org"
+      ],
+      "source_urls": [
+        "https://api.gleif.org/api/v1/lei-records?filter%5Bentity.legalName%5D=Zalando+SE&page%5Bsize%5D=20&page%5Bnumber%5D=1"
+      ],
+      "license": "GLEIF terms; LEI data is public",
+      "attribution": "Global Legal Entity Identifier Foundation",
+      "fields": {
+        "identifiers.lei": "529900YRFFGH5AXU4S86",
+        "title": "Zalando SE",
+        "facts.headquarters": "Valeska-Gert-Straße 5, Berlin, DE-BE, DE, 10243"
+      },
+      "question": "What LEI is assigned to Zalando SE, and which Berlin street address does the legal entity registry give for it?"
+    },
+    {
+      "id": "transfer-companies-03",
+      "question_sha256": "b9d0fcf4ab6615c1c12f62658f47c22fad0e07358dab9a44242367b011e0730a",
+      "outcome": "answered",
+      "reads": 2,
+      "publisher_attempts": 2,
+      "issues": [],
+      "call": {
+        "provider": "gleif",
+        "capability": "lei-records.search",
+        "options": {
+          "query": "Rakuten Group, Inc.",
+          "field": "fulltext"
+        },
+        "start": 0
+      },
+      "selected": "gleif:529900IMXUCQKUL1H943",
+      "response_sha256": "943d56fe551628d9af87a2026b0d9a43a75862f8ddc6a702db6daa7e0c262115",
+      "fetched_at": "2026-12-13T23:44:08.942103+00:00",
+      "hosts": [
+        "api.gleif.org"
+      ],
+      "source_urls": [
+        "https://api.gleif.org/api/v1/lei-records?filter%5Bfulltext%5D=Rakuten+Group%2C+Inc.&page%5Bsize%5D=20&page%5Bnumber%5D=1"
+      ],
+      "license": "GLEIF terms; LEI data is public",
+      "attribution": "Global Legal Entity Identifier Foundation",
+      "fields": {
+        "identifiers.lei": "529900IMXUCQKUL1H943",
+        "facts.jurisdiction": "JP",
+        "facts.headquarters": "玉川1丁目14番1号, 東京都 世田谷区, JP, 158-0094"
+      },
+      "question": "Give me the LEI of Rakuten Group, Inc. in Japan, plus the Tokyo ward named in its registered address."
+    },
+    {
+      "id": "transfer-companies-04",
+      "question_sha256": "b449217eb3426593fdd387c07d6b804096e878f827e8d2b4511b09a152404d5f",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "brreg-enhetsregisteret",
+        "capability": "companies.search",
+        "options": {
+          "name": "Gjensidige Forsikring ASA"
+        },
+        "start": 0
+      },
+      "selected": "brreg-enhetsregisteret:995568217",
+      "response_sha256": "119e9d7adf89bb35ff694e673653f59237412877ebadbb3c89de3f679731231c",
+      "fetched_at": "2026-12-13T23:44:36.745180+00:00",
+      "hosts": [
+        "data.brreg.no"
+      ],
+      "source_urls": [
+        "https://data.brreg.no/enhetsregisteret/api/enheter?navn=Gjensidige+Forsikring+ASA&size=10&page=0"
+      ],
+      "license": "Norwegian Licence for Open Government Data (NLOD)",
+      "attribution": "Brønnøysund Register Centre (Brønnøysundregistrene)",
+      "fields": {
+        "identifiers.organisation_number": "995568217",
+        "facts.legal_form": "Allmennaksjeselskap",
+        "facts.headquarters": "Schweigaards gate 21"
+      },
+      "question": "In the Norwegian business register, what are the organisation number, legal form and street address of the insurer Gjensidige Forsikring ASA?"
+    },
+    {
+      "id": "transfer-companies-05",
+      "question_sha256": "4da26a7348f4e6408ff1a20367808240b507b43c6a449cf0261ecf8b94a50f65",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "brreg-enhetsregisteret",
+        "capability": "companies.search",
+        "options": {
+          "name": "SalMar ASA"
+        },
+        "start": 0
+      },
+      "selected": "brreg-enhetsregisteret:960514718",
+      "response_sha256": "7289e47d0d70d63d147b0f506b070e4c5144fea0bb425a1b74b3b6463bc75e81",
+      "fetched_at": "2026-12-13T23:44:35.202525+00:00",
+      "hosts": [
+        "data.brreg.no"
+      ],
+      "source_urls": [
+        "https://data.brreg.no/enhetsregisteret/api/enheter?navn=SalMar+ASA&size=10&page=0"
+      ],
+      "license": "Norwegian Licence for Open Government Data (NLOD)",
+      "attribution": "Brønnøysund Register Centre (Brønnøysundregistrene)",
+      "fields": {
+        "title": "SALMAR ASA",
+        "identifiers.organisation_number": "960514718",
+        "facts.registration_date": "1995-03-12",
+        "facts.location": "7266 KVERVA, FRØYA"
+      },
+      "question": "When was SalMar ASA first entered in Norway's register of business enterprises, and what is its organisation number and municipality?"
+    },
+    {
+      "id": "transfer-companies-06",
+      "question_sha256": "45337230735e1d15ee9fa19f6efab77ea2a0beda38178ad7c27181131c3aed03",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "fr-recherche-entreprises",
+        "capability": "companies.search",
+        "options": {
+          "query": "Publicis Groupe"
+        },
+        "start": 0
+      },
+      "selected": "fr-recherche-entreprises:542080601",
+      "response_sha256": "3be03b0f86078947f81474ccc72dad161854e1bd82c39747558bc911a73734e3",
+      "fetched_at": "2026-12-13T23:44:43.388276+00:00",
+      "hosts": [
+        "recherche-entreprises.api.gouv.fr"
+      ],
+      "source_urls": [
+        "https://recherche-entreprises.api.gouv.fr/search?q=Publicis+Groupe&page=1&per_page=10"
+      ],
+      "license": "Underlying INSEE SIRENE and INPI RNE data under Licence Ouverte 2.0 (Etalab); public API operated by DINUM",
+      "attribution": "Annuaire des Entreprises (DINUM)",
+      "fields": {
+        "identifiers.siren": "542080601",
+        "title": "PUBLICIS GROUPE S.A.",
+        "facts.headquarters": "133 AVENUE DES CHAMPS ELYSEES 75008 PARIS"
+      },
+      "question": "What is the SIREN of Publicis Groupe S.A. in the French company register, and what head-office address is registered for it?"
+    },
+    {
+      "id": "transfer-companies-07",
+      "question_sha256": "1da0ff023df0be15422c8ebe893dbc934452b9b42d6e859f52bc15ad670bff62",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "fr-recherche-entreprises",
+        "capability": "companies.search",
+        "options": {
+          "query": "Bouygues avenue Hoche Paris"
+        },
+        "start": 0
+      },
+      "selected": "fr-recherche-entreprises:572015246",
+      "response_sha256": "2e5c725fff8542f8fd9e9e9a05f421434dd30ccb45677f2046ba3f5fe34058db",
+      "fetched_at": "2026-12-13T23:44:14.695740+00:00",
+      "hosts": [
+        "recherche-entreprises.api.gouv.fr"
+      ],
+      "source_urls": [
+        "https://recherche-entreprises.api.gouv.fr/search?q=Bouygues+avenue+Hoche+Paris&page=1&per_page=10"
+      ],
+      "license": "Underlying INSEE SIRENE and INPI RNE data under Licence Ouverte 2.0 (Etalab); public API operated by DINUM",
+      "attribution": "Annuaire des Entreprises (DINUM)",
+      "fields": {
+        "identifiers.siren": "572015246",
+        "identifiers.naf": "70.10Z",
+        "facts.location": "75008 PARIS"
+      },
+      "question": "What are the SIREN, activity (NAF) code and postal code of Bouygues, the Paris head-office company located on avenue Hoche?"
+    },
+    {
+      "id": "transfer-companies-08",
+      "question_sha256": "a518913d2bde8321a19308b979cb6f3b699e7079fca55d794a919846e1ff9342",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "brasilapi",
+        "capability": "companies.get",
+        "options": {
+          "cnpj": "42150391000170"
+        },
+        "start": 0
+      },
+      "selected": "brasilapi:42150391000170",
+      "response_sha256": "b9944eeea43a5212d68f05e25972d1d098219765114d893c3a4a775f472fe23c",
+      "fetched_at": "2026-12-13T23:44:21.278962+00:00",
+      "hosts": [
+        "brasilapi.com.br"
+      ],
+      "source_urls": [
+        "https://brasilapi.com.br/api/cnpj/v1/42150391000170"
+      ],
+      "license": "Community aggregation of Receita Federal open data; BrasilAPI MIT",
+      "attribution": "BrasilAPI / Receita Federal do Brasil",
+      "fields": {
+        "title": "BRASKEM S.A",
+        "facts.location": "CAMACARI, BA",
+        "facts.registration_date": "1973-03-12"
+      },
+      "question": "Which Brazilian company is registered under CNPJ 42.150.391/0001-70, in which city and state is it based, and when did the registration begin?"
+    },
+    {
+      "id": "transfer-companies-09",
+      "question_sha256": "21fe942ba1e3f59f60fb9b626f148d76c9d340c72e676244ad23e05f5ade0683",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "brasilapi",
+        "capability": "companies.get",
+        "options": {
+          "cnpj": "89637490000145"
+        },
+        "start": 0
+      },
+      "selected": "brasilapi:89637490000145",
+      "response_sha256": "3a6125f52c219013ed69b18820f0e868bc42d02dd455e5172199abf733366f29",
+      "fetched_at": "2026-12-13T23:44:22.242788+00:00",
+      "hosts": [
+        "brasilapi.com.br"
+      ],
+      "source_urls": [
+        "https://brasilapi.com.br/api/cnpj/v1/89637490000145"
+      ],
+      "license": "Community aggregation of Receita Federal open data; BrasilAPI MIT",
+      "attribution": "BrasilAPI / Receita Federal do Brasil",
+      "fields": {
+        "title": "KLABIN S.A.",
+        "identifiers.cnae": "1710900",
+        "facts.location": "SAO PAULO, SP"
+      },
+      "question": "For the Brazilian company with CNPJ 89637490000145, what is its registered name, its main CNAE activity code and its head-office city and state?"
+    },
+    {
+      "id": "transfer-companies-10",
+      "question_sha256": "10950f6ea18efee730474b17b1a7aeaa7a8cb59eb775c651410fbab500bfcb62",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "brasilapi",
+        "capability": "companies.get",
+        "options": {
+          "cnpj": "92754738000162"
+        },
+        "start": 0
+      },
+      "selected": "brasilapi:92754738000162",
+      "response_sha256": "711f0b4bc4c61bdbc896a32f46b5b0aa98f7ea7f081f4d6a6cc674c7e98733d8",
+      "fetched_at": "2026-12-13T23:44:20.025457+00:00",
+      "hosts": [
+        "brasilapi.com.br"
+      ],
+      "source_urls": [
+        "https://brasilapi.com.br/api/cnpj/v1/92754738000162"
+      ],
+      "license": "Community aggregation of Receita Federal open data; BrasilAPI MIT",
+      "attribution": "BrasilAPI / Receita Federal do Brasil",
+      "fields": {
+        "title": "LOJAS RENNER S.A.",
+        "facts.location": "PORTO ALEGRE, RS",
+        "facts.registration_date": "1966-08-10"
+      },
+      "question": "Who is the registered company behind Brazilian CNPJ 92.754.738/0001-62, where is it based, and what is its registration start date?"
+    },
+    {
+      "id": "transfer-banking-01",
+      "question_sha256": "bea626d17aa5aaa0f7a0d2b5984f2b0b7286ef67c9ba53688bf4fc22db29adad",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "fdic-banks",
+        "capability": "institutions.search",
+        "options": {
+          "active": true,
+          "limit": 20,
+          "name": "Cathay Bank",
+          "state": "CA"
+        },
+        "start": 0
+      },
+      "selected": "fdic-banks:18503",
+      "response_sha256": "905c93f33d2e5d1d1cefe394811179a0e3219b23c3d2f84fd7fc1a0441c9b9b1",
+      "fetched_at": "2026-12-13T23:44:28.155600+00:00",
+      "hosts": [
+        "api.fdic.gov"
+      ],
+      "source_urls": [
+        "https://api.fdic.gov/banks/institutions?filters=STALP%3A%22CA%22+AND+ACTIVE%3A1&fields=CERT%2CNAME%2CCITY%2CSTALP%2CSTNAME%2CASSET%2CACTIVE%2CWEBADDR%2CNAMEHCR%2CFED_RSSD%2CRSSDHCR%2CBKCLASS%2CCHRTAGNT&limit=20&offset=0&format=json&sort_by=ASSET&sort_order=DESC&search=NAME%3A%22Cathay+Bank%22"
+      ],
+      "license": "FDIC public data via the BankFind Suite API; no registration or key required",
+      "attribution": "Federal Deposit Insurance Corporation (FDIC)",
+      "fields": {
+        "identifiers.fdic_cert": "18503",
+        "facts.location": "Los Angeles, CA",
+        "facts.website": "https://www.cathaybank.com"
+      },
+      "question": "Which FDIC-insured bank called Cathay Bank is based in California? I need its FDIC certificate number, home city and website."
+    },
+    {
+      "id": "transfer-banking-02",
+      "question_sha256": "29e3f6815f738063e2ea52c42b8eb5f32e86be027c388db180328cc302de7ec7",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "fdic-banks",
+        "capability": "institutions.search",
+        "options": {
+          "active": true,
+          "limit": 20,
+          "name": "Eastern Bank",
+          "state": "MA"
+        },
+        "start": 0
+      },
+      "selected": "fdic-banks:32773",
+      "response_sha256": "c6d525cca12ccaee2432b4526a6c7d622190d53a090a85106de13964a61692b1",
+      "fetched_at": "2026-12-13T23:44:30.739814+00:00",
+      "hosts": [
+        "api.fdic.gov"
+      ],
+      "source_urls": [
+        "https://api.fdic.gov/banks/institutions?filters=STALP%3A%22MA%22+AND+ACTIVE%3A1&fields=CERT%2CNAME%2CCITY%2CSTALP%2CSTNAME%2CASSET%2CACTIVE%2CWEBADDR%2CNAMEHCR%2CFED_RSSD%2CRSSDHCR%2CBKCLASS%2CCHRTAGNT&limit=20&offset=0&format=json&sort_by=ASSET&sort_order=DESC&search=NAME%3A%22Eastern+Bank%22"
+      ],
+      "license": "FDIC public data via the BankFind Suite API; no registration or key required",
+      "attribution": "Federal Deposit Insurance Corporation (FDIC)",
+      "fields": {
+        "identifiers.fdic_cert": "32773",
+        "facts.location": "Boston, MA",
+        "facts.website": "https://www.easternbank.com"
+      },
+      "question": "Find Eastern Bank in Massachusetts in the FDIC institution directory: what is its certificate number, headquarters city and website?"
+    },
+    {
+      "id": "transfer-banking-03",
+      "question_sha256": "624a4b930bd2918697111f19f9cefc6da99396e014406070280ffa0e5a2573e3",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "fdic-banks",
+        "capability": "institutions.search",
+        "options": {
+          "active": true,
+          "limit": 20,
+          "name": "Arvest Bank",
+          "state": "AR"
+        },
+        "start": 0
+      },
+      "selected": "fdic-banks:8728",
+      "response_sha256": "a5858bb0d1a4eccdea3a98316b26b3ea2bfb30d743ddcdd8cfc1a428d78145ad",
+      "fetched_at": "2026-12-13T23:44:29.506896+00:00",
+      "hosts": [
+        "api.fdic.gov"
+      ],
+      "source_urls": [
+        "https://api.fdic.gov/banks/institutions?filters=STALP%3A%22AR%22+AND+ACTIVE%3A1&fields=CERT%2CNAME%2CCITY%2CSTALP%2CSTNAME%2CASSET%2CACTIVE%2CWEBADDR%2CNAMEHCR%2CFED_RSSD%2CRSSDHCR%2CBKCLASS%2CCHRTAGNT&limit=20&offset=0&format=json&sort_by=ASSET&sort_order=DESC&search=NAME%3A%22Arvest+Bank%22"
+      ],
+      "license": "FDIC public data via the BankFind Suite API; no registration or key required",
+      "attribution": "Federal Deposit Insurance Corporation (FDIC)",
+      "fields": {
+        "title": "Arvest Bank",
+        "identifiers.fdic_cert": "8728",
+        "facts.location": "Fayetteville, AR",
+        "facts.website": "https://www.arvest.com"
+      },
+      "question": "In which Arkansas city is the FDIC-insured Arvest Bank headquartered, and what are its certificate number and website?"
+    },
+    {
+      "id": "transfer-banking-04",
+      "question_sha256": "bffaf6ba6de08bbbe32a8976a25bd391ab33dda086d971d127066e6c044b0d2f",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "fdic-banks",
+        "capability": "institutions.search",
+        "options": {
+          "active": true,
+          "limit": 20,
+          "name": "Bank of Travelers Rest",
+          "state": "SC"
+        },
+        "start": 0
+      },
+      "selected": "fdic-banks:16389",
+      "response_sha256": "fbb4e24d344709082e3be4692b097a9049b1018f6b87c453109ebf073b7bf88c",
+      "fetched_at": "2026-12-13T23:44:26.891710+00:00",
+      "hosts": [
+        "api.fdic.gov"
+      ],
+      "source_urls": [
+        "https://api.fdic.gov/banks/institutions?filters=STALP%3A%22SC%22+AND+ACTIVE%3A1&fields=CERT%2CNAME%2CCITY%2CSTALP%2CSTNAME%2CASSET%2CACTIVE%2CWEBADDR%2CNAMEHCR%2CFED_RSSD%2CRSSDHCR%2CBKCLASS%2CCHRTAGNT&limit=20&offset=0&format=json&sort_by=ASSET&sort_order=DESC&search=NAME%3A%22Bank+of+Travelers+Rest%22"
+      ],
+      "license": "FDIC public data via the BankFind Suite API; no registration or key required",
+      "attribution": "Federal Deposit Insurance Corporation (FDIC)",
+      "fields": {
+        "identifiers.fdic_cert": "16389",
+        "facts.location": "Travelers Rest, SC",
+        "facts.website": "https://www.bankoftravelersrest.com"
+      },
+      "question": "I'm looking for Bank of Travelers Rest in South Carolina. Which city is it headquartered in, and what is its FDIC certificate number and website?"
+    },
+    {
+      "id": "transfer-banking-05",
+      "question_sha256": "d01fe64065b6c801283212c87e9254b0570f1f9f16696453c6816a1fe7ac047a",
+      "outcome": "answered",
+      "reads": 3,
+      "publisher_attempts": 3,
+      "issues": [],
+      "call": {
+        "provider": "fdic-banks",
+        "capability": "locations.search",
+        "options": {
+          "cert": 10677,
+          "limit": 100
+        },
+        "start": 0
+      },
+      "selected": "fdic-banks:location:10677:510407",
+      "response_sha256": "73a39c364750e94b10c406233891a988638c5a32415f0faa709dace858efcb75",
+      "fetched_at": "2026-12-13T23:44:15.470320+00:00",
+      "hosts": [
+        "api.fdic.gov"
+      ],
+      "source_urls": [
+        "https://api.fdic.gov/banks/locations?filters=CERT%3A10677&fields=CERT%2CNAME%2CCITY%2CSTALP%2CZIP%2CADDRESS%2CCOUNTY%2CMAINOFF&limit=100&offset=0&format=json"
+      ],
+      "license": "FDIC public data via the BankFind Suite API; no registration or key required",
+      "attribution": "Federal Deposit Insurance Corporation (FDIC)",
+      "fields": {
+        "identifiers.fdic_cert": "10677",
+        "facts.address": "101 Northside Cmns, Palmyra, PA, 17078",
+        "facts.place_type": "bank branch"
+      },
+      "question": "What is the street address of the Jonestown Bank & Trust branch in Palmyra, Pennsylvania, according to the FDIC branch listing?"
+    },
+    {
+      "id": "transfer-banking-06",
+      "question_sha256": "6e04d6cde296f32a18098d662a2bc42f801721fba2e5631e9aa41fb2c174f0c5",
+      "outcome": "answered",
+      "reads": 2,
+      "publisher_attempts": 2,
+      "issues": [],
+      "call": {
+        "provider": "fdic-banks",
+        "capability": "locations.search",
+        "options": {
+          "cert": 11860,
+          "limit": 100
+        },
+        "start": 0
+      },
+      "selected": "fdic-banks:location:11860:7577",
+      "response_sha256": "365a97125a01e06ae37fbbbd9ae981f3c1ce285f15728ce3bfdbcc1077c46947",
+      "fetched_at": "2026-12-13T23:44:35.548819+00:00",
+      "hosts": [
+        "api.fdic.gov"
+      ],
+      "source_urls": [
+        "https://api.fdic.gov/banks/locations?filters=CERT%3A11860&fields=CERT%2CNAME%2CCITY%2CSTALP%2CZIP%2CADDRESS%2CCOUNTY%2CMAINOFF&limit=100&offset=0&format=json"
+      ],
+      "license": "FDIC public data via the BankFind Suite API; no registration or key required",
+      "attribution": "Federal Deposit Insurance Corporation (FDIC)",
+      "fields": {
+        "identifiers.fdic_cert": "11860",
+        "facts.address": "165 N Main St, Killbuck, OH, 44637",
+        "facts.place_type": "bank main office"
+      },
+      "question": "Where is the main office of The Killbuck Savings Bank Company in Ohio? Give the full street address from FDIC records."
+    },
+    {
+      "id": "transfer-banking-07",
+      "question_sha256": "40a7d87d3efe9298244bb2fef3f06d83e2aac5d79ce276d8fef8c98f69e5284b",
+      "outcome": "answered",
+      "reads": 2,
+      "publisher_attempts": 2,
+      "issues": [],
+      "call": {
+        "provider": "fdic-banks",
+        "capability": "locations.search",
+        "options": {
+          "cert": 32779,
+          "limit": 100
+        },
+        "start": 0
+      },
+      "selected": "fdic-banks:location:32779:17206",
+      "response_sha256": "b445597da89a6f38ac7c98f7884215edfdf4fed50738089e6d64a34b69fbdf9e",
+      "fetched_at": "2026-12-13T23:44:11.103959+00:00",
+      "hosts": [
+        "api.fdic.gov"
+      ],
+      "source_urls": [
+        "https://api.fdic.gov/banks/locations?filters=CERT%3A32779&fields=CERT%2CNAME%2CCITY%2CSTALP%2CZIP%2CADDRESS%2CCOUNTY%2CMAINOFF&limit=100&offset=0&format=json"
+      ],
+      "license": "FDIC public data via the BankFind Suite API; no registration or key required",
+      "attribution": "Federal Deposit Insurance Corporation (FDIC)",
+      "fields": {
+        "identifiers.fdic_cert": "32779",
+        "title": "Bank of Marin",
+        "facts.address": "422 Sutter St, Jackson, CA, 95642"
+      },
+      "question": "At what address is the Bank of Marin office in Jackson, California?"
+    },
+    {
+      "id": "transfer-banking-08",
+      "question_sha256": "dda856fab12e746c00022e266fcd14eefb8b40e291aa10d2d277af87a8ba26cf",
+      "outcome": "answered",
+      "reads": 2,
+      "publisher_attempts": 2,
+      "issues": [],
+      "call": {
+        "provider": "fdic-banks",
+        "capability": "locations.search",
+        "options": {
+          "cert": 9023,
+          "limit": 100
+        },
+        "start": 0
+      },
+      "selected": "fdic-banks:location:9023:612275",
+      "response_sha256": "e49535c118308975c5705e3f7460b274f329d74e75a8bbf66bf6a16e4e740c2c",
+      "fetched_at": "2026-12-13T23:44:01.838710+00:00",
+      "hosts": [
+        "api.fdic.gov"
+      ],
+      "source_urls": [
+        "https://api.fdic.gov/banks/locations?filters=CERT%3A9023&fields=CERT%2CNAME%2CCITY%2CSTALP%2CZIP%2CADDRESS%2CCOUNTY%2CMAINOFF&limit=100&offset=0&format=json"
+      ],
+      "license": "FDIC public data via the BankFind Suite API; no registration or key required",
+      "attribution": "Federal Deposit Insurance Corporation (FDIC)",
+      "fields": {
+        "identifiers.fdic_cert": "9023",
+        "title": "Potomac Bank",
+        "facts.address": "446 Madison Trade Plz Se, Leesburg, VA, 20175"
+      },
+      "question": "What is the address of Potomac Bank's branch in Leesburg, Virginia?"
+    },
+    {
+      "id": "transfer-banking-09",
+      "question_sha256": "dd18c582fc2d5b09d41e2dc5aa5f91e2973d472950491a77d619d9fef3725bc8",
+      "outcome": "answered",
+      "reads": 2,
+      "publisher_attempts": 2,
+      "issues": [],
+      "call": {
+        "provider": "fdic-banks",
+        "capability": "locations.search",
+        "options": {
+          "cert": 7085,
+          "limit": 100
+        },
+        "start": 0
+      },
+      "selected": "fdic-banks:location:7085:213780",
+      "response_sha256": "49600647688f5d35396d46b5043fd25e28cc9487849927606efb3d10e43a42e7",
+      "fetched_at": "2026-12-13T23:44:22.656099+00:00",
+      "hosts": [
+        "api.fdic.gov"
+      ],
+      "source_urls": [
+        "https://api.fdic.gov/banks/locations?filters=CERT%3A7085&fields=CERT%2CNAME%2CCITY%2CSTALP%2CZIP%2CADDRESS%2CCOUNTY%2CMAINOFF&limit=100&offset=0&format=json"
+      ],
+      "license": "FDIC public data via the BankFind Suite API; no registration or key required",
+      "attribution": "Federal Deposit Insurance Corporation (FDIC)",
+      "fields": {
+        "identifiers.fdic_cert": "7085",
+        "facts.address": "41 S Main St, Moravia, NY, 13118",
+        "facts.place_type": "bank branch"
+      },
+      "question": "Where is The First National Bank of Groton's branch in Moravia, New York?"
+    },
+    {
+      "id": "transfer-banking-10",
+      "question_sha256": "d01124982dbc9d9f0ed0cadf0ab7a5db002de159a94e0d9e2202f83587cfa8fe",
+      "outcome": "answered",
+      "reads": 2,
+      "publisher_attempts": 2,
+      "issues": [],
+      "call": {
+        "provider": "fdic-banks",
+        "capability": "locations.search",
+        "options": {
+          "cert": 20161,
+          "limit": 100
+        },
+        "start": 0
+      },
+      "selected": "fdic-banks:location:20161:492501",
+      "response_sha256": "c57e46b0974bf80ea0498661821e6d76cbe43edfdf553e572a1bb5ede97ffc9d",
+      "fetched_at": "2026-12-13T23:44:21.391784+00:00",
+      "hosts": [
+        "api.fdic.gov"
+      ],
+      "source_urls": [
+        "https://api.fdic.gov/banks/locations?filters=CERT%3A20161&fields=CERT%2CNAME%2CCITY%2CSTALP%2CZIP%2CADDRESS%2CCOUNTY%2CMAINOFF&limit=100&offset=0&format=json"
+      ],
+      "license": "FDIC public data via the BankFind Suite API; no registration or key required",
+      "attribution": "Federal Deposit Insurance Corporation (FDIC)",
+      "fields": {
+        "identifiers.fdic_cert": "20161",
+        "title": "Citizens Bank of Las Cruces",
+        "facts.address": "1920 N Date St, Truth Or Consequences, NM, 87901"
+      },
+      "question": "Which address does Citizens Bank of Las Cruces list for its Truth or Consequences, New Mexico office?"
+    },
+    {
+      "id": "transfer-nonprofits-01",
+      "question_sha256": "7ba7c159c91354e660ea76bea62ad0aebbbe614f8a91e053eb43c4b2d10437df",
+      "outcome": "answered",
+      "reads": 2,
+      "publisher_attempts": 2,
+      "issues": [],
+      "call": {
+        "provider": "propublica-nonprofits",
+        "capability": "organizations.get",
+        "options": {
+          "ein": "043594598"
+        },
+        "start": 0
+      },
+      "selected": "propublica-nonprofits:43594598",
+      "response_sha256": "4219d10f0198a71f2b373d652db942e29d4b3eebb50e3162272ebce7821b3e23",
+      "fetched_at": "2026-12-13T23:44:30.413822+00:00",
+      "hosts": [
+        "projects.propublica.org"
+      ],
+      "source_urls": [
+        "https://projects.propublica.org/nonprofits/api/v2/organizations/43594598.json"
+      ],
+      "license": "IRS Exempt Organizations public files (U.S. public data) served under ProPublica Nonprofit Explorer API terms",
+      "attribution": "ProPublica Nonprofit Explorer",
+      "fields": {
+        "identifiers.ein": "04-3594598",
+        "identifiers.irs_ruling_date": "2003-02-01",
+        "facts.location": "Beaverton, OR"
+      },
+      "question": "What is the EIN of the Python Software Foundation, when did the IRS rule it tax-exempt, and in which city and state is it located?"
+    },
+    {
+      "id": "transfer-nonprofits-02",
+      "question_sha256": "3421201030ef6ce483ac926292ca3ce97e271aed9138aa732a3247dee303f9e7",
+      "outcome": "answered",
+      "reads": 2,
+      "publisher_attempts": 2,
+      "issues": [],
+      "call": {
+        "provider": "propublica-nonprofits",
+        "capability": "organizations.get",
+        "options": {
+          "ein": "710992446"
+        },
+        "start": 0
+      },
+      "selected": "propublica-nonprofits:710992446",
+      "response_sha256": "03ae584c2d906d648653914f67ad62d39eb04446ca422d7beb1416fb83616fc5",
+      "fetched_at": "2026-12-13T23:44:25.383915+00:00",
+      "hosts": [
+        "projects.propublica.org"
+      ],
+      "source_urls": [
+        "https://projects.propublica.org/nonprofits/api/v2/organizations/710992446.json"
+      ],
+      "license": "IRS Exempt Organizations public files (U.S. public data) served under ProPublica Nonprofit Explorer API terms",
+      "attribution": "ProPublica Nonprofit Explorer",
+      "fields": {
+        "identifiers.ein": "71-0992446",
+        "identifiers.ntee": "Q20",
+        "identifiers.irs_ruling_date": "2006-07-01"
+      },
+      "question": "Kiva Microfunds is a US tax-exempt organization in San Francisco. What are its EIN, its NTEE category code and its IRS ruling date?"
+    },
+    {
+      "id": "transfer-nonprofits-03",
+      "question_sha256": "e2062c3f3089e9de2c6f3a6d9f5c5540ebcc9700ef344381bd679d7b54157270",
+      "outcome": "answered",
+      "reads": 2,
+      "publisher_attempts": 2,
+      "issues": [],
+      "call": {
+        "provider": "propublica-nonprofits",
+        "capability": "organizations.get",
+        "options": {
+          "ein": "680492065"
+        },
+        "start": 0
+      },
+      "selected": "propublica-nonprofits:680492065",
+      "response_sha256": "6766606c52d757c32bbc1b72ed88d2fc4f816d4698c08bff77172a5744d2e74b",
+      "fetched_at": "2026-12-13T23:44:18.665565+00:00",
+      "hosts": [
+        "projects.propublica.org"
+      ],
+      "source_urls": [
+        "https://projects.propublica.org/nonprofits/api/v2/organizations/680492065.json"
+      ],
+      "license": "IRS Exempt Organizations public files (U.S. public data) served under ProPublica Nonprofit Explorer API terms",
+      "attribution": "ProPublica Nonprofit Explorer",
+      "fields": {
+        "identifiers.ein": "68-0492065",
+        "identifiers.ntee": "U20",
+        "identifiers.irs_ruling_date": "2002-03-01"
+      },
+      "question": "Find the IRS tax-exempt record for the Public Library of Science: its EIN, NTEE code and the month the IRS ruling was issued."
+    },
+    {
+      "id": "transfer-nonprofits-04",
+      "question_sha256": "3fa13f3317412e8307921c19dd36d5604369e08f7e552c1b3c146370de5c7f4c",
+      "outcome": "answered",
+      "reads": 2,
+      "publisher_attempts": 2,
+      "issues": [],
+      "call": {
+        "provider": "propublica-nonprofits",
+        "capability": "organizations.get",
+        "options": {
+          "ein": "530242652"
+        },
+        "start": 0
+      },
+      "selected": "propublica-nonprofits:530242652",
+      "response_sha256": "5539590c8a9e7c165633e9ebe39841ab3c6e843e38650b97d4d3e737ebedf3bd",
+      "fetched_at": "2026-12-13T23:44:42.225436+00:00",
+      "hosts": [
+        "projects.propublica.org"
+      ],
+      "source_urls": [
+        "https://projects.propublica.org/nonprofits/api/v2/organizations/530242652.json"
+      ],
+      "license": "IRS Exempt Organizations public files (U.S. public data) served under ProPublica Nonprofit Explorer API terms",
+      "attribution": "ProPublica Nonprofit Explorer",
+      "fields": {
+        "identifiers.ein": "53-0242652",
+        "identifiers.irs_ruling_date": "1954-03-01",
+        "facts.location": "Arlington, VA"
+      },
+      "question": "Which Virginia city is the tax-exempt Nature Conservancy based in, what is its EIN, and when was its IRS ruling issued?"
+    },
+    {
+      "id": "transfer-nonprofits-05",
+      "question_sha256": "95cb4a5b1f42f37bd2fc6f661079e8129562a6bd80c0d3c9cd211fa3f85fd616",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "ror",
+        "capability": "organizations.search",
+        "options": {
+          "query": "McGill University"
+        },
+        "start": 0
+      },
+      "selected": "ror:01pxwe438",
+      "response_sha256": "346a9b9b28a83ead1a0099e6c72700561b9e62c203d39a5b3b09f8bf2786c6a6",
+      "fetched_at": "2026-12-13T23:44:48.401010+00:00",
+      "hosts": [
+        "api.ror.org"
+      ],
+      "source_urls": [
+        "https://api.ror.org/v2/organizations?query=McGill+University&page=1"
+      ],
+      "license": "CC0 1.0",
+      "attribution": "Research Organization Registry (ROR)",
+      "fields": {
+        "identifiers.ror": "01pxwe438",
+        "identifiers.established": "1821",
+        "facts.location": "Montreal, Quebec, Canada"
+      },
+      "question": "Which ROR ID does McGill University have, in which year was it established, and what city is it in?"
+    },
+    {
+      "id": "transfer-nonprofits-06",
+      "question_sha256": "7ea473fe69ab4654d2a8d7173eca2be34f5cce9b34d7401381d484fdfde3a495",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "ror",
+        "capability": "organizations.search",
+        "options": {
+          "query": "Delft University of Technology",
+          "country_code": "NL"
+        },
+        "start": 0
+      },
+      "selected": "ror:02e2c7k09",
+      "response_sha256": "ec59a096383ad80c5a4d79b988c40112a5f6b5b4ce31989e11c3dd2468c88c1d",
+      "fetched_at": "2026-12-13T23:44:05.822952+00:00",
+      "hosts": [
+        "api.ror.org"
+      ],
+      "source_urls": [
+        "https://api.ror.org/v2/organizations?query=Delft+University+of+Technology&page=1&filter=country.country_code%3ANL"
+      ],
+      "license": "CC0 1.0",
+      "attribution": "Research Organization Registry (ROR)",
+      "fields": {
+        "identifiers.ror": "02e2c7k09",
+        "identifiers.established": "1842",
+        "facts.website": "https://www.tudelft.nl"
+      },
+      "question": "What is the ROR ID of Delft University of Technology in the Netherlands, what year was it founded, and what is its website?"
+    },
+    {
+      "id": "transfer-nonprofits-07",
+      "question_sha256": "9dbff7f34a32dbc34335957fef0bb8af1a61756536c4faced9a47b743f8ddd1d",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "ror",
+        "capability": "organizations.search",
+        "options": {
+          "query": "University of Melbourne"
+        },
+        "start": 0
+      },
+      "selected": "ror:01ej9dk98",
+      "response_sha256": "59c6353e48c5c693fb440c89c1b42d24026112104a41f2f5f9fa1275948bb8bd",
+      "fetched_at": "2026-12-13T23:44:01.399700+00:00",
+      "hosts": [
+        "api.ror.org"
+      ],
+      "source_urls": [
+        "https://api.ror.org/v2/organizations?query=University+of+Melbourne&page=1"
+      ],
+      "license": "CC0 1.0",
+      "attribution": "Research Organization Registry (ROR)",
+      "fields": {
+        "title": "The University of Melbourne",
+        "identifiers.ror": "01ej9dk98",
+        "identifiers.established": "1853",
+        "facts.website": "https://www.unimelb.edu.au"
+      },
+      "question": "Look up the University of Melbourne in the Research Organization Registry: ROR ID, establishment year and website."
+    },
+    {
+      "id": "transfer-nonprofits-08",
+      "question_sha256": "cd72083490705e7b66f36556aac0cc45db95a1495045324c948525d8441e1312",
+      "outcome": "answered",
+      "reads": 2,
+      "publisher_attempts": 2,
+      "issues": [],
+      "call": {
+        "provider": "uk-findthatcharity",
+        "capability": "organizations.get",
+        "options": {
+          "orgid": "GB-CHC-206394"
+        },
+        "start": 0
+      },
+      "selected": "uk-findthatcharity:GB-CHC-206394",
+      "response_sha256": "465c44f8295773dddf32c3558b850b6858b320867fdfd6af428787273bfe1fb8",
+      "fetched_at": "2026-12-13T23:44:12.569770+00:00",
+      "hosts": [
+        "findthatcharity.uk"
+      ],
+      "source_urls": [
+        "https://findthatcharity.uk/orgid/GB-CHC-206394.json"
+      ],
+      "license": "Charity Commission register data under the Open Government Licence; aggregation CC0",
+      "attribution": "findthatcharity.uk / The Charity Commission for England and Wales",
+      "fields": {
+        "identifiers.charity_number": "206394",
+        "identifiers.company_number": "00278802",
+        "facts.registration_date": "1962-09-22"
+      },
+      "question": "What are the registered charity number, company number and registration date of Battersea Dogs' and Cats' Home on the England and Wales charity register?"
+    },
+    {
+      "id": "transfer-nonprofits-09",
+      "question_sha256": "cd252cc542231f597ad1eca6b10005ba347864f6e2dc6b35014ea40b31d4e8fe",
+      "outcome": "answered",
+      "reads": 2,
+      "publisher_attempts": 2,
+      "issues": [],
+      "call": {
+        "provider": "uk-findthatcharity",
+        "capability": "organizations.get",
+        "options": {
+          "orgid": "GB-CHC-213890"
+        },
+        "start": 0
+      },
+      "selected": "uk-findthatcharity:GB-CHC-213890",
+      "response_sha256": "ab3584df836b99435e964973a7bfb5145ff80f2edbe529abcb23c7ec3887089f",
+      "fetched_at": "2026-12-13T23:44:47.183056+00:00",
+      "hosts": [
+        "findthatcharity.uk"
+      ],
+      "source_urls": [
+        "https://findthatcharity.uk/orgid/GB-CHC-213890.json"
+      ],
+      "license": "Charity Commission register data under the Open Government Licence; aggregation CC0",
+      "attribution": "findthatcharity.uk / The Charity Commission for England and Wales",
+      "fields": {
+        "identifiers.charity_number": "213890",
+        "identifiers.company_number": "00178159",
+        "facts.registration_date": "1962-10-10"
+      },
+      "question": "Which charity number and company number does The Save the Children Fund have in England and Wales, and what is its registration date?"
+    },
+    {
+      "id": "transfer-nonprofits-10",
+      "question_sha256": "e62ee0be6d6d9f44c06a0e1084cb266ccb73897ddb3621417061af022d8406c3",
+      "outcome": "answered",
+      "reads": 2,
+      "publisher_attempts": 2,
+      "issues": [],
+      "call": {
+        "provider": "uk-findthatcharity",
+        "capability": "organizations.get",
+        "options": {
+          "orgid": "GB-CHC-1125383"
+        },
+        "start": 0
+      },
+      "selected": "uk-findthatcharity:GB-CHC-1125383",
+      "response_sha256": "915c250e9f9aa4c6981e8b33f2f04fcbdd6635ec9b222cd0b00696e2ece0a946",
+      "fetched_at": "2026-12-13T23:44:37.277970+00:00",
+      "hosts": [
+        "findthatcharity.uk"
+      ],
+      "source_urls": [
+        "https://findthatcharity.uk/orgid/GB-CHC-1125383.json"
+      ],
+      "license": "Charity Commission register data under the Open Government Licence; aggregation CC0",
+      "attribution": "findthatcharity.uk / The Charity Commission for England and Wales",
+      "fields": {
+        "identifiers.charity_number": "1125383",
+        "identifiers.company_number": "06298947",
+        "facts.registration_date": "2008-08-06"
+      },
+      "question": "What charity number and company number are listed for The Royal Academy of Arts, and when was it registered as a charity?"
+    },
+    {
+      "id": "transfer-places-01",
+      "question_sha256": "95e6913a1501b0af3fe90b576ba5c10cd7fcb83047d63e9b6152c88066d0c675",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "zippopotam",
+        "capability": "postal.lookup",
+        "options": {
+          "country": "DE",
+          "postal_code": "80331"
+        },
+        "start": 0
+      },
+      "selected": "zippopotam:DE:80331",
+      "response_sha256": "600164fe7236db02086c82a78c82eabcc341dc2a939e2fb5b0846ceead99d2bc",
+      "fetched_at": "2026-12-13T23:44:06.571724+00:00",
+      "hosts": [
+        "api.zippopotam.us"
+      ],
+      "source_urls": [
+        "https://api.zippopotam.us/de/80331"
+      ],
+      "license": "Postal data adapted from GeoNames (CC BY 4.0); Zippopotam.us free API",
+      "attribution": "Zippopotam.us / GeoNames",
+      "fields": {
+        "facts.name": "München",
+        "identifiers.state_code": "BY",
+        "facts.latitude": 48.1345,
+        "facts.longitude": 11.571
+      },
+      "question": "Which locality and Bavarian state code does German postal code 80331 belong to, and roughly where is its centre point?"
+    },
+    {
+      "id": "transfer-places-02",
+      "question_sha256": "f97d64d8c8cbe3415fefc7aca8e9bbb1613321dc1510a8c3d6b117905e268aec",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "zippopotam",
+        "capability": "postal.lookup",
+        "options": {
+          "country": "US",
+          "postal_code": "80302"
+        },
+        "start": 0
+      },
+      "selected": "zippopotam:US:80302",
+      "response_sha256": "83fa0a45aed9e2e907a2378945600bf1db515c512365d50b5946b84548b27a0c",
+      "fetched_at": "2026-12-13T23:44:00.264895+00:00",
+      "hosts": [
+        "api.zippopotam.us"
+      ],
+      "source_urls": [
+        "https://api.zippopotam.us/us/80302"
+      ],
+      "license": "Postal data adapted from GeoNames (CC BY 4.0); Zippopotam.us free API",
+      "attribution": "Zippopotam.us / GeoNames",
+      "fields": {
+        "facts.name": "Boulder",
+        "identifiers.state_code": "CO",
+        "facts.latitude": 40.0172,
+        "facts.longitude": -105.2851
+      },
+      "question": "Which Colorado city does ZIP code 80302 cover, and what are its approximate coordinates?"
+    },
+    {
+      "id": "transfer-places-03",
+      "question_sha256": "07420b399de94deaa6f96598e9542a04e8f2786f6c4ec5f1bcfcf36784a864b9",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "zippopotam",
+        "capability": "postal.lookup",
+        "options": {
+          "country": "GB",
+          "postal_code": "M1"
+        },
+        "start": 0
+      },
+      "selected": "zippopotam:GB:M1",
+      "response_sha256": "22f65efe8860c9672f342e3b5a409ddb5c3951a8c6a6842cf6d74a595df6e0cf",
+      "fetched_at": "2026-12-13T23:44:22.558327+00:00",
+      "hosts": [
+        "api.zippopotam.us"
+      ],
+      "source_urls": [
+        "https://api.zippopotam.us/gb/M1"
+      ],
+      "license": "Postal data adapted from GeoNames (CC BY 4.0); Zippopotam.us free API",
+      "attribution": "Zippopotam.us / GeoNames",
+      "fields": {
+        "facts.name": "Manchester",
+        "title": "Manchester, England, M1, GB",
+        "facts.latitude": 53.4809,
+        "facts.longitude": -2.2374
+      },
+      "question": "Which English city does the UK postcode district M1 sit in, and where does the postal dataset put its centre?"
+    },
+    {
+      "id": "transfer-places-04",
+      "question_sha256": "465758bb0439b063e2fb62c1614e0c34908bfe68eb35c004a388c69f04268ca3",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "zippopotam",
+        "capability": "postal.lookup",
+        "options": {
+          "country": "FR",
+          "postal_code": "33000"
+        },
+        "start": 0
+      },
+      "selected": "zippopotam:FR:33000",
+      "response_sha256": "028c33faff6565bfc8f518d4e538dcd37f060c8db12b786e6e311734dd6ccaea",
+      "fetched_at": "2026-12-13T23:44:09.501222+00:00",
+      "hosts": [
+        "api.zippopotam.us"
+      ],
+      "source_urls": [
+        "https://api.zippopotam.us/fr/33000"
+      ],
+      "license": "Postal data adapted from GeoNames (CC BY 4.0); Zippopotam.us free API",
+      "attribution": "Zippopotam.us / GeoNames",
+      "fields": {
+        "facts.name": "Bordeaux",
+        "title": "Bordeaux, Aquitaine, 33000, FR",
+        "facts.latitude": 44.8404,
+        "facts.longitude": -0.5805
+      },
+      "question": "For a French address with postal code 33000, which commune and which region name does the postal dataset give, and where is it?"
+    },
+    {
+      "id": "transfer-places-05",
+      "question_sha256": "d35d0101457d406b88e0dc27d3c56803d3eb0c0174d723d0fdc22a2b39a8d6c0",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "zippopotam",
+        "capability": "postal.lookup",
+        "options": {
+          "country": "ES",
+          "postal_code": "28013"
+        },
+        "start": 0
+      },
+      "selected": "zippopotam:ES:28013",
+      "response_sha256": "c6bf20343f4503aa70d65493da5dad454ccd9154fe0c614699d49b3cf89df14f",
+      "fetched_at": "2026-12-13T23:44:28.820713+00:00",
+      "hosts": [
+        "api.zippopotam.us"
+      ],
+      "source_urls": [
+        "https://api.zippopotam.us/es/28013"
+      ],
+      "license": "Postal data adapted from GeoNames (CC BY 4.0); Zippopotam.us free API",
+      "attribution": "Zippopotam.us / GeoNames",
+      "fields": {
+        "facts.name": "Madrid",
+        "identifiers.state_code": "M",
+        "facts.latitude": 40.4192,
+        "facts.longitude": -3.7041
+      },
+      "question": "What locality and province code does Spanish postal code 28013 map to, and what are its coordinates?"
+    },
+    {
+      "id": "transfer-places-06",
+      "question_sha256": "9b5567005858561e1c3d5ac0d79715a397d81f8e319f31ef6b13de97d49e7941",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "openmeteo",
+        "capability": "geocoding.search",
+        "options": {
+          "name": "Nairobi, Kenya",
+          "count": 10
+        },
+        "start": 0
+      },
+      "selected": "openmeteo:184745",
+      "response_sha256": "6132cf9c3270b02b03f1a0474ecc4ead598da45a73cd9ae5f66f633085115e4f",
+      "fetched_at": "2026-12-13T23:44:15.962775+00:00",
+      "hosts": [
+        "geocoding-api.open-meteo.com"
+      ],
+      "source_urls": [
+        "https://geocoding-api.open-meteo.com/v1/search?name=Nairobi%2C+Kenya&count=10&language=en&format=json"
+      ],
+      "license": "Open-Meteo terms; underlying weather data licenses vary",
+      "attribution": "Open-Meteo",
+      "fields": {
+        "title": "Nairobi",
+        "facts.address": "Nairobi County, Kenya",
+        "facts.place_type": "PPLC",
+        "facts.latitude": -1.28333
+      },
+      "question": "Where is Kenya's capital city, Nairobi, in latitude and longitude, and which county is it listed under?"
+    },
+    {
+      "id": "transfer-places-07",
+      "question_sha256": "9e86319b5b1535c3258f5bc3367c59b1ceed5c3423e88e6138735a47e6eb53fd",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "openmeteo",
+        "capability": "geocoding.search",
+        "options": {
+          "name": "Sapporo, Japan",
+          "count": 10
+        },
+        "start": 0
+      },
+      "selected": "openmeteo:2128295",
+      "response_sha256": "231c229b332473dc11c2d1bc437d319f54c62959768e4b8f9e727a8c8f9f4abf",
+      "fetched_at": "2026-12-13T23:44:25.819993+00:00",
+      "hosts": [
+        "geocoding-api.open-meteo.com"
+      ],
+      "source_urls": [
+        "https://geocoding-api.open-meteo.com/v1/search?name=Sapporo%2C+Japan&count=10&language=en&format=json"
+      ],
+      "license": "Open-Meteo terms; underlying weather data licenses vary",
+      "attribution": "Open-Meteo",
+      "fields": {
+        "title": "Sapporo",
+        "facts.address": "Hokkaido, Japan",
+        "facts.place_type": "PPLA",
+        "facts.longitude": 141.35
+      },
+      "question": "Give me the coordinates of Sapporo, the city in Hokkaido, Japan, and its GeoNames feature code."
+    },
+    {
+      "id": "transfer-places-08",
+      "question_sha256": "8968cee3bef83ecd444d38dce79e4e937a2035baba1e4d7d8cdded24816285ef",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "openmeteo",
+        "capability": "geocoding.search",
+        "options": {
+          "name": "Dubrovnik, Croatia",
+          "count": 10
+        },
+        "start": 0
+      },
+      "selected": "openmeteo:3201047",
+      "response_sha256": "ac68c28f35a516b86e041bf1e92d9e3631d31e0ab39f5b7a0385f5c770885025",
+      "fetched_at": "2026-12-13T23:44:12.657250+00:00",
+      "hosts": [
+        "geocoding-api.open-meteo.com"
+      ],
+      "source_urls": [
+        "https://geocoding-api.open-meteo.com/v1/search?name=Dubrovnik%2C+Croatia&count=10&language=en&format=json"
+      ],
+      "license": "Open-Meteo terms; underlying weather data licenses vary",
+      "attribution": "Open-Meteo",
+      "fields": {
+        "title": "Dubrovnik",
+        "facts.address": "Dubrovnik-Neretva County, Croatia",
+        "facts.latitude": 42.64125,
+        "facts.longitude": 18.10909
+      },
+      "question": "Where is the Croatian coastal city of Dubrovnik, and which county is it in?"
+    },
+    {
+      "id": "transfer-places-09",
+      "question_sha256": "70b1847a1060f2f161b70bb0870c21d79a3889af663fd7ea60366fbc73076aa2",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "openmeteo",
+        "capability": "geocoding.search",
+        "options": {
+          "name": "Montevideo, Uruguay",
+          "count": 10
+        },
+        "start": 0
+      },
+      "selected": "openmeteo:3441575",
+      "response_sha256": "ae0a9c6b6a7110a0921c55ef4ae36d3c6bf14d03fa473c88bca0d714a4b605f7",
+      "fetched_at": "2026-12-13T23:44:03.645937+00:00",
+      "hosts": [
+        "geocoding-api.open-meteo.com"
+      ],
+      "source_urls": [
+        "https://geocoding-api.open-meteo.com/v1/search?name=Montevideo%2C+Uruguay&count=10&language=en&format=json"
+      ],
+      "license": "Open-Meteo terms; underlying weather data licenses vary",
+      "attribution": "Open-Meteo",
+      "fields": {
+        "title": "Montevideo",
+        "facts.address": "Montevideo Department, Uruguay",
+        "facts.place_type": "PPLC",
+        "facts.latitude": -34.90328
+      },
+      "question": "What are the coordinates of Uruguay's capital, Montevideo, and which administrative division is it filed under?"
+    },
+    {
+      "id": "transfer-places-10",
+      "question_sha256": "d2e94f5ba3c40f7dff7168b4c3abfa1ccabbadc1cfcba617818816a03f425b80",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "openmeteo",
+        "capability": "geocoding.search",
+        "options": {
+          "name": "Marrakesh, Morocco",
+          "count": 10
+        },
+        "start": 0
+      },
+      "selected": "openmeteo:2542997",
+      "response_sha256": "3ade91c96ca83bc02b454f9aab1385044723240468822fd3fa318d9b618a6b76",
+      "fetched_at": "2026-12-13T23:44:19.197003+00:00",
+      "hosts": [
+        "geocoding-api.open-meteo.com"
+      ],
+      "source_urls": [
+        "https://geocoding-api.open-meteo.com/v1/search?name=Marrakesh%2C+Morocco&count=10&language=en&format=json"
+      ],
+      "license": "Open-Meteo terms; underlying weather data licenses vary",
+      "attribution": "Open-Meteo",
+      "fields": {
+        "title": "Marrakesh",
+        "facts.address": "Marrakesh-Safi, Morocco",
+        "facts.latitude": 31.63416,
+        "facts.longitude": -7.99994
+      },
+      "question": "Where is the Moroccan city of Marrakesh, and which administrative region is it assigned to?"
+    },
+    {
+      "id": "transfer-economics-01",
+      "question_sha256": "f9e45b2ed5e96d5d2aa04279643a2d26283550b00193008fcea747ad8de31955",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "frankfurter",
+        "capability": "rates.range",
+        "options": {
+          "start_date": "2014-03-12",
+          "end_date": "2014-03-12",
+          "base": "EUR",
+          "symbols": [
+            "PLN"
+          ]
+        },
+        "start": 0
+      },
+      "selected": "frankfurter:EUR:PLN:2014-03-12",
+      "response_sha256": "9a14f505f4cdd2d1c909de27772970c30b427fe0388bde7046c908c3f45a62e3",
+      "fetched_at": "2026-12-13T23:44:08.933629+00:00",
+      "hosts": [
+        "api.frankfurter.dev"
+      ],
+      "source_urls": [
+        "https://api.frankfurter.dev/v1/2014-03-12..2014-03-12?base=EUR&symbols=PLN"
+      ],
+      "license": "Frankfurter is open source (MIT); rates come from official central-bank sources published on frankfurter.dev/providers",
+      "attribution": "Frankfurter (frankfurter.dev); ECB and other official sources",
+      "fields": {
+        "facts.metric": "fx_rate:EUR/PLN",
+        "facts.value": 4.2272,
+        "facts.observed_at": "2014-03-12T00:00:00Z",
+        "facts.unit": "PLN per 1 EUR"
+      },
+      "question": "How many Polish zloty did one euro buy at the daily reference rate on 12 March 2014?"
+    },
+    {
+      "id": "transfer-economics-02",
+      "question_sha256": "34f8f96fc5f4b88953e56bf8736ce1989636dfc29a7b93fd9a1567ef11415d77",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "frankfurter",
+        "capability": "rates.range",
+        "options": {
+          "start_date": "2017-05-09",
+          "end_date": "2017-05-09",
+          "base": "USD",
+          "symbols": [
+            "ZAR"
+          ]
+        },
+        "start": 0
+      },
+      "selected": "frankfurter:USD:ZAR:2017-05-09",
+      "response_sha256": "16c54470820396b666e8bc68af521b6243d74e00e4cc624b6284c036bb2a118d",
+      "fetched_at": "2026-12-13T23:44:00.524238+00:00",
+      "hosts": [
+        "api.frankfurter.dev"
+      ],
+      "source_urls": [
+        "https://api.frankfurter.dev/v1/2017-05-09..2017-05-09?base=USD&symbols=ZAR"
+      ],
+      "license": "Frankfurter is open source (MIT); rates come from official central-bank sources published on frankfurter.dev/providers",
+      "attribution": "Frankfurter (frankfurter.dev); ECB and other official sources",
+      "fields": {
+        "facts.metric": "fx_rate:USD/ZAR",
+        "facts.value": 13.665,
+        "facts.observed_at": "2017-05-09T00:00:00Z",
+        "facts.unit": "ZAR per 1 USD"
+      },
+      "question": "On 9 May 2017, how many South African rand was one US dollar worth at the daily reference exchange rate?"
+    },
+    {
+      "id": "transfer-economics-03",
+      "question_sha256": "5e9763dd939ef934f343a1385fab739f36a191c865ee19bcd04e343f4655151a",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "frankfurter",
+        "capability": "rates.range",
+        "options": {
+          "start_date": "2019-08-14",
+          "end_date": "2019-08-14",
+          "base": "GBP",
+          "symbols": [
+            "JPY"
+          ]
+        },
+        "start": 0
+      },
+      "selected": "frankfurter:GBP:JPY:2019-08-14",
+      "response_sha256": "6bdf03d794d8de19c9e15fa2a5f19f6dcff2120f670ded3494419b6b72ace186",
+      "fetched_at": "2026-12-13T23:44:14.998326+00:00",
+      "hosts": [
+        "api.frankfurter.dev"
+      ],
+      "source_urls": [
+        "https://api.frankfurter.dev/v1/2019-08-14..2019-08-14?base=GBP&symbols=JPY"
+      ],
+      "license": "Frankfurter is open source (MIT); rates come from official central-bank sources published on frankfurter.dev/providers",
+      "attribution": "Frankfurter (frankfurter.dev); ECB and other official sources",
+      "fields": {
+        "facts.metric": "fx_rate:GBP/JPY",
+        "facts.value": 127.85,
+        "facts.observed_at": "2019-08-14T00:00:00Z",
+        "facts.dimensions.quote": "JPY"
+      },
+      "question": "What was the daily reference rate for the British pound in Japanese yen on 14 August 2019?"
+    },
+    {
+      "id": "transfer-economics-04",
+      "question_sha256": "5c8012eab3c02bc0f78ccae5f20575460c270cf596ccc0eea43f0808b569d6b6",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "frankfurter",
+        "capability": "rates.range",
+        "options": {
+          "start_date": "2010-09-15",
+          "end_date": "2010-09-15",
+          "base": "AUD",
+          "symbols": [
+            "NZD"
+          ]
+        },
+        "start": 0
+      },
+      "selected": "frankfurter:AUD:NZD:2010-09-15",
+      "response_sha256": "2b09a0e9536a0721458a6499b3f809c1c39662163030d4bede6a508b4a074afc",
+      "fetched_at": "2026-12-13T23:44:12.474933+00:00",
+      "hosts": [
+        "api.frankfurter.dev"
+      ],
+      "source_urls": [
+        "https://api.frankfurter.dev/v1/2010-09-15..2010-09-15?base=AUD&symbols=NZD"
+      ],
+      "license": "Frankfurter is open source (MIT); rates come from official central-bank sources published on frankfurter.dev/providers",
+      "attribution": "Frankfurter (frankfurter.dev); ECB and other official sources",
+      "fields": {
+        "facts.metric": "fx_rate:AUD/NZD",
+        "facts.value": 1.2806,
+        "facts.observed_at": "2010-09-15T00:00:00Z",
+        "facts.dimensions.base": "AUD"
+      },
+      "question": "What was the Australian dollar worth in New Zealand dollars at the daily reference rate on 15 September 2010?"
+    },
+    {
+      "id": "transfer-economics-05",
+      "question_sha256": "3b066978a2a5bb51afc6ea2d55ac879333a713c0e80a92f4765bdfe3d0a9d132",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "treasury-fiscaldata",
+        "capability": "debt_to_penny.series",
+        "options": {
+          "start_date": "2017-06-30",
+          "end_date": "2017-06-30",
+          "page_size": 1,
+          "sort": "-record_date"
+        },
+        "start": 0
+      },
+      "selected": "treasury-fiscaldata:debt_to_penny:2017-06-30",
+      "response_sha256": "8ac351a67be87a864c1930941d88af738c96d152b9085917a2783094750d88c5",
+      "fetched_at": "2026-12-13T23:44:05.442574+00:00",
+      "hosts": [
+        "api.fiscaldata.treasury.gov"
+      ],
+      "source_urls": [
+        "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v2/accounting/od/debt_to_penny?fields=record_date%2Cdebt_held_public_amt%2Cintragov_hold_amt%2Ctot_pub_debt_out_amt&filter=record_date%3Agte%3A2017-06-30%2Crecord_date%3Alte%3A2017-06-30&sort=-record_date&page%5Bsize%5D=1&page%5Bnumber%5D=1"
+      ],
+      "license": "U.S. Department of the Treasury open data: free to copy, adapt, and redistribute for commercial or non-commercial use without restriction",
+      "attribution": "Bureau of the Fiscal Service, U.S. Department of the Treasury",
+      "fields": {
+        "facts.metric": "total_public_debt_outstanding_usd",
+        "facts.value": 19844554182651.33,
+        "facts.observed_at": "2017-06-30T00:00:00Z",
+        "facts.unit": "USD"
+      },
+      "question": "What was total US public debt outstanding on 30 June 2017?"
+    },
+    {
+      "id": "transfer-economics-06",
+      "question_sha256": "cf49d85a7f16399c244ad7252b2cc345daec1ddcf0e4ca42909d302ecba82e34",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "treasury-fiscaldata",
+        "capability": "rates_of_exchange.series",
+        "options": {
+          "start_date": "2016-09-30",
+          "end_date": "2016-09-30",
+          "country": "Korea",
+          "page_size": 100
+        },
+        "start": 0
+      },
+      "selected": "treasury-fiscaldata:rates_of_exchange:2016-09-30:Korea-Won",
+      "response_sha256": "403d321c16e81b08d79446ede3978dd056de6e5a2b968847733609627b5353cc",
+      "fetched_at": "2026-12-13T23:44:23.494503+00:00",
+      "hosts": [
+        "api.fiscaldata.treasury.gov"
+      ],
+      "source_urls": [
+        "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/od/rates_of_exchange?fields=record_date%2Ceffective_date%2Ccountry%2Ccurrency%2Ccountry_currency_desc%2Cexchange_rate&filter=record_date%3Agte%3A2016-09-30%2Crecord_date%3Alte%3A2016-09-30%2Ccountry%3Aeq%3AKorea&sort=record_date&page%5Bsize%5D=100&page%5Bnumber%5D=1"
+      ],
+      "license": "U.S. Department of the Treasury open data: free to copy, adapt, and redistribute for commercial or non-commercial use without restriction",
+      "attribution": "Bureau of the Fiscal Service, U.S. Department of the Treasury",
+      "fields": {
+        "facts.dimensions.country": "Korea",
+        "facts.dimensions.currency": "Won",
+        "facts.value": 1101.13,
+        "facts.observed_at": "2016-09-30T00:00:00Z"
+      },
+      "question": "What exchange rate did the US Treasury's quarterly reporting list for the South Korean won on 30 September 2016?"
+    },
+    {
+      "id": "transfer-economics-07",
+      "question_sha256": "f577713de232e71d17909f1b0ec2be7ce3c40b7662d226c055d5e34c3ff833a5",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "treasury-fiscaldata",
+        "capability": "rates_of_exchange.series",
+        "options": {
+          "start_date": "2013-12-31",
+          "end_date": "2013-12-31",
+          "country": "Turkey",
+          "page_size": 100
+        },
+        "start": 0
+      },
+      "selected": "treasury-fiscaldata:rates_of_exchange:2013-12-31:Turkey-New Lira",
+      "response_sha256": "c643f69d9f85aba8f28dacb19c9c3383f5a6772b3aab511834df079f954d74ae",
+      "fetched_at": "2026-12-13T23:44:25.645696+00:00",
+      "hosts": [
+        "api.fiscaldata.treasury.gov"
+      ],
+      "source_urls": [
+        "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/od/rates_of_exchange?fields=record_date%2Ceffective_date%2Ccountry%2Ccurrency%2Ccountry_currency_desc%2Cexchange_rate&filter=record_date%3Agte%3A2013-12-31%2Crecord_date%3Alte%3A2013-12-31%2Ccountry%3Aeq%3ATurkey&sort=record_date&page%5Bsize%5D=100&page%5Bnumber%5D=1"
+      ],
+      "license": "U.S. Department of the Treasury open data: free to copy, adapt, and redistribute for commercial or non-commercial use without restriction",
+      "attribution": "Bureau of the Fiscal Service, U.S. Department of the Treasury",
+      "fields": {
+        "facts.dimensions.country": "Turkey",
+        "facts.dimensions.currency": "New Lira",
+        "facts.value": 2.136,
+        "facts.observed_at": "2013-12-31T00:00:00Z"
+      },
+      "question": "How many Turkish new lira per US dollar did the Treasury's year-end 2013 rates of exchange report give?"
+    },
+    {
+      "id": "transfer-economics-08",
+      "question_sha256": "728633b58729cf5a8a0b3e6838df13ca313c6ec91aadbcca8610648e05d862d5",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "worldbank",
+        "capability": "indicators.series",
+        "options": {
+          "country": "EG",
+          "indicator": "SP.POP.TOTL",
+          "per_page": 100,
+          "year": 1990
+        },
+        "start": 0
+      },
+      "selected": "worldbank:SP.POP.TOTL:EG:1990",
+      "response_sha256": "a5ad21faea226144d90d589b16f8e053ca402d6cd37da289b0a005e290b78798",
+      "fetched_at": "2026-12-13T23:44:19.236715+00:00",
+      "hosts": [
+        "api.worldbank.org"
+      ],
+      "source_urls": [
+        "https://api.worldbank.org/v2/country/EG/indicator/SP.POP.TOTL?date=1990&format=json&per_page=100&page=1"
+      ],
+      "license": "CC BY 4.0 for World Development Indicators unless noted",
+      "attribution": "The World Bank",
+      "fields": {
+        "identifiers.indicator": "SP.POP.TOTL",
+        "facts.dimensions.country": "EG",
+        "facts.value": 58396618,
+        "facts.observed_at": "1990-01-01T00:00:00Z"
+      },
+      "question": "What was Egypt's total population in 1990, according to the World Bank?"
+    },
+    {
+      "id": "transfer-economics-09",
+      "question_sha256": "3ebb974bc11c572184c4b590534121c92edb9e687bb3bff81af47258eaef9628",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "worldbank",
+        "capability": "indicators.series",
+        "options": {
+          "country": "NG",
+          "indicator": "NY.GDP.MKTP.KD.ZG",
+          "per_page": 100,
+          "year": 2012
+        },
+        "start": 0
+      },
+      "selected": "worldbank:NY.GDP.MKTP.KD.ZG:NG:2012",
+      "response_sha256": "e6e5b4e8e9ba05122fb456003d45bdedbb3f82aac965fec575f661e576743152",
+      "fetched_at": "2026-12-13T23:44:21.396300+00:00",
+      "hosts": [
+        "api.worldbank.org"
+      ],
+      "source_urls": [
+        "https://api.worldbank.org/v2/country/NG/indicator/NY.GDP.MKTP.KD.ZG?date=2012&format=json&per_page=100&page=1"
+      ],
+      "license": "CC BY 4.0 for World Development Indicators unless noted",
+      "attribution": "The World Bank",
+      "fields": {
+        "identifiers.indicator": "NY.GDP.MKTP.KD.ZG",
+        "facts.dimensions.country": "NG",
+        "facts.value": 4.23006117492493,
+        "facts.observed_at": "2012-01-01T00:00:00Z"
+      },
+      "question": "By what percentage did Nigeria's real GDP grow in 2012, according to the World Bank's annual series?"
+    },
+    {
+      "id": "transfer-economics-10",
+      "question_sha256": "e97151e2e37267ab59f89ff3458d9af5b223f3a78fe7bfe67866f39e67e26621",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "worldbank",
+        "capability": "indicators.series",
+        "options": {
+          "country": "ES",
+          "indicator": "SL.UEM.TOTL.ZS",
+          "per_page": 100,
+          "year": 2013
+        },
+        "start": 0
+      },
+      "selected": "worldbank:SL.UEM.TOTL.ZS:ES:2013",
+      "response_sha256": "2f3ac0ca85c16f5214ed22c3f133e1b50d8a753d6b300011fe43dfed1601d89f",
+      "fetched_at": "2026-12-13T23:44:32.308674+00:00",
+      "hosts": [
+        "api.worldbank.org"
+      ],
+      "source_urls": [
+        "https://api.worldbank.org/v2/country/ES/indicator/SL.UEM.TOTL.ZS?date=2013&format=json&per_page=100&page=1"
+      ],
+      "license": "CC BY 4.0 for World Development Indicators unless noted",
+      "attribution": "The World Bank",
+      "fields": {
+        "identifiers.indicator": "SL.UEM.TOTL.ZS",
+        "facts.dimensions.country": "ES",
+        "facts.value": 26.094,
+        "facts.observed_at": "2013-01-01T00:00:00Z"
+      },
+      "question": "What percentage of Spain's labour force was unemployed in 2013 in the World Bank's modelled ILO series?"
+    },
+    {
+      "id": "transfer-transport-01",
+      "question_sha256": "10f98d920a33ae5f151799367dad7e54dd2e7d196c98af01006747f1a82a3436",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "swiss-transport",
+        "capability": "locations.search",
+        "options": {
+          "query": "Winterthur",
+          "limit": 15
+        },
+        "start": 0
+      },
+      "selected": "swiss-transport:station:8506000",
+      "response_sha256": "da4ccfbed8c1fa898a9b4f2d7c1596c6332826f54e9ddf4d554e21d8cc0d6ab8",
+      "fetched_at": "2026-12-13T23:44:10.942742+00:00",
+      "hosts": [
+        "transport.opendata.ch"
+      ],
+      "source_urls": [
+        "https://transport.opendata.ch/v1/locations?query=Winterthur&limit=15"
+      ],
+      "license": "Swiss transport open data; free keyless API tier",
+      "attribution": "transport.opendata.ch (Swiss Transport Data)",
+      "fields": {
+        "title": "Winterthur",
+        "id": "swiss-transport:station:8506000",
+        "facts.latitude": 47.500333,
+        "facts.longitude": 8.723818
+      },
+      "question": "What are the station ID and coordinates of the Swiss railway station listed simply as Winterthur, not the neighbouring bus stops?"
+    },
+    {
+      "id": "transfer-transport-02",
+      "question_sha256": "9717cf1b9dab6ae3159d36e3fdfb032f2a1b15c3adb2e09d08b0408f93d0aae1",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "swiss-transport",
+        "capability": "locations.search",
+        "options": {
+          "query": "Fribourg",
+          "limit": 15
+        },
+        "start": 0
+      },
+      "selected": "swiss-transport:station:8504100",
+      "response_sha256": "40d41daedad5086a6556efacf3d8fb1b806ea8a87fde96c552a96ea141a99ee9",
+      "fetched_at": "2026-12-13T23:44:08.678238+00:00",
+      "hosts": [
+        "transport.opendata.ch"
+      ],
+      "source_urls": [
+        "https://transport.opendata.ch/v1/locations?query=Fribourg&limit=15"
+      ],
+      "license": "Swiss transport open data; free keyless API tier",
+      "attribution": "transport.opendata.ch (Swiss Transport Data)",
+      "fields": {
+        "title": "Fribourg/Freiburg",
+        "id": "swiss-transport:station:8504100",
+        "facts.latitude": 46.803149,
+        "facts.longitude": 7.151048
+      },
+      "question": "Where is the railway station of the bilingual Swiss city Fribourg (Freiburg), listed under that double name, and what is its station ID?"
+    },
+    {
+      "id": "transfer-transport-03",
+      "question_sha256": "dfa8ac5e44f882b5a56f1e2de09ba5b13eb083ba13fe58c87b044581ee3dc625",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "swiss-transport",
+        "capability": "locations.search",
+        "options": {
+          "query": "Thun",
+          "limit": 15
+        },
+        "start": 0
+      },
+      "selected": "swiss-transport:station:8507100",
+      "response_sha256": "6d3c27dc83571cb41f37e5888c902eeb0d1f3dd54ff431be5ef0bac53ce86d81",
+      "fetched_at": "2026-12-13T23:44:02.204651+00:00",
+      "hosts": [
+        "transport.opendata.ch"
+      ],
+      "source_urls": [
+        "https://transport.opendata.ch/v1/locations?query=Thun&limit=15"
+      ],
+      "license": "Swiss transport open data; free keyless API tier",
+      "attribution": "transport.opendata.ch (Swiss Transport Data)",
+      "fields": {
+        "title": "Thun",
+        "facts.latitude": 46.754852,
+        "facts.longitude": 7.629607,
+        "facts.place_type": "station"
+      },
+      "question": "What coordinates does the Swiss station directory give for the railway station listed plainly as Thun, as opposed to its bus stops?"
+    },
+    {
+      "id": "transfer-transport-04",
+      "question_sha256": "8bce0a2e694d9364700de7068a2ba058e2eb27413f18ce2e5b73329f1b47ded2",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "swiss-transport",
+        "capability": "locations.search",
+        "options": {
+          "query": "Sion",
+          "limit": 15
+        },
+        "start": 0
+      },
+      "selected": "swiss-transport:station:8501506",
+      "response_sha256": "dba4f93c35936e3e22cef9c7b12054be85d116dcca93c7c00801736457bc979c",
+      "fetched_at": "2026-12-13T23:43:59.289674+00:00",
+      "hosts": [
+        "transport.opendata.ch"
+      ],
+      "source_urls": [
+        "https://transport.opendata.ch/v1/locations?query=Sion&limit=15"
+      ],
+      "license": "Swiss transport open data; free keyless API tier",
+      "attribution": "transport.opendata.ch (Swiss Transport Data)",
+      "fields": {
+        "title": "Sion",
+        "id": "swiss-transport:station:8501506",
+        "facts.latitude": 46.227553,
+        "facts.longitude": 7.359196
+      },
+      "question": "In the Valais capital Sion, where is the railway station entry named just Sion, and what is its station ID?"
+    },
+    {
+      "id": "transfer-transport-05",
+      "question_sha256": "b87cc1fbc815871889f62c68975f59c0baed844cbd32603a50acd1bc9d4e9e32",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "swiss-transport",
+        "capability": "locations.search",
+        "options": {
+          "query": "Aarau",
+          "limit": 15
+        },
+        "start": 0
+      },
+      "selected": "swiss-transport:station:8502113",
+      "response_sha256": "3caf61cd9687e4a76efb463ba7d6aea9b4ae8d4504d1f80dcf72463e0fcfbd5d",
+      "fetched_at": "2026-12-13T23:44:09.828953+00:00",
+      "hosts": [
+        "transport.opendata.ch"
+      ],
+      "source_urls": [
+        "https://transport.opendata.ch/v1/locations?query=Aarau&limit=15"
+      ],
+      "license": "Swiss transport open data; free keyless API tier",
+      "attribution": "transport.opendata.ch (Swiss Transport Data)",
+      "fields": {
+        "title": "Aarau",
+        "id": "swiss-transport:station:8502113",
+        "facts.latitude": 47.391362,
+        "facts.longitude": 8.051277
+      },
+      "question": "Which station ID and location belong to the Swiss railway station listed as plain Aarau rather than Aarau, Bahnhof or Aarau, Kunsthaus?"
+    },
+    {
+      "id": "transfer-transport-06",
+      "question_sha256": "5fee615cdf6213c24a0c201293fe8e1babc6d8fca5ef96ba2b4399804c2a1a0e",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "citybikes",
+        "capability": "networks.search",
+        "options": {
+          "query": "Bay Wheels",
+          "limit": 20,
+          "country": "US"
+        },
+        "start": 0
+      },
+      "selected": "citybikes:network:bay-wheels",
+      "response_sha256": "2842c8aa720001d1be7f0ecee98b7d7291bd5954882b232d4ded2c2cbb44bfce",
+      "fetched_at": "2026-12-13T23:44:18.432055+00:00",
+      "hosts": [
+        "api.citybik.es"
+      ],
+      "source_urls": [
+        "https://api.citybik.es/v2/networks"
+      ],
+      "license": "CityBikes API terms (free, attribution required)",
+      "attribution": "CityBikes (api.citybik.es) and individual bike-share operators",
+      "fields": {
+        "title": "Bay Wheels",
+        "id": "citybikes:network:bay-wheels",
+        "facts.address": "San Francisco Bay Area, CA, US",
+        "facts.latitude": 37.7141454
+      },
+      "question": "Which bike-share network serves the San Francisco Bay Area under the name Bay Wheels, and what is its network ID?"
+    },
+    {
+      "id": "transfer-transport-07",
+      "question_sha256": "b1cebd7f097e4f3453e0bad059c47304e5b9f3b091cc22e5d24e5619dd466215",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "citybikes",
+        "capability": "networks.search",
+        "options": {
+          "query": "Vancouver",
+          "limit": 20,
+          "country": "CA"
+        },
+        "start": 0
+      },
+      "selected": "citybikes:network:mobibikes",
+      "response_sha256": "78f27a2e849005007109ef0c569441d715cf52edc50291e2758c77a9c5c44b65",
+      "fetched_at": "2026-12-13T23:44:17.143740+00:00",
+      "hosts": [
+        "api.citybik.es"
+      ],
+      "source_urls": [
+        "https://api.citybik.es/v2/networks"
+      ],
+      "license": "CityBikes API terms (free, attribution required)",
+      "attribution": "CityBikes (api.citybik.es) and individual bike-share operators",
+      "fields": {
+        "title": "Mobi",
+        "id": "citybikes:network:mobibikes",
+        "facts.address": "Vancouver, CA",
+        "facts.longitude": -123.1207
+      },
+      "question": "Which bike-share system operates in Vancouver, Canada, and what is its network ID?"
+    },
+    {
+      "id": "transfer-transport-08",
+      "question_sha256": "ecf7fd07a2cead729d38d6d6e320184b38e231368d0622d60faf67a7ae78d867",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "citybikes",
+        "capability": "networks.search",
+        "options": {
+          "query": "Velo Antwerpen",
+          "limit": 20,
+          "country": "BE"
+        },
+        "start": 0
+      },
+      "selected": "citybikes:network:velo-antwerpen",
+      "response_sha256": "a708da64fc001fcefda3e9b446b6de78cee2cae0b9b29481e876de024372a1fd",
+      "fetched_at": "2026-12-13T23:44:05.614883+00:00",
+      "hosts": [
+        "api.citybik.es"
+      ],
+      "source_urls": [
+        "https://api.citybik.es/v2/networks"
+      ],
+      "license": "CityBikes API terms (free, attribution required)",
+      "attribution": "CityBikes (api.citybik.es) and individual bike-share operators",
+      "fields": {
+        "title": "Velo Antwerpen",
+        "id": "citybikes:network:velo-antwerpen",
+        "facts.address": "Antwerpen, BE",
+        "facts.latitude": 51.216667
+      },
+      "question": "What is the network ID and approximate location of the Velo Antwerpen bike-share scheme in Belgium?"
+    },
+    {
+      "id": "transfer-transport-09",
+      "question_sha256": "4ef3479b634073b5a94c6c29a71f39d57e73dea9e7d1153cc6325cc726139f5b",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "citybikes",
+        "capability": "networks.search",
+        "options": {
+          "query": "Metro Bike Share",
+          "limit": 20,
+          "country": "US"
+        },
+        "start": 0
+      },
+      "selected": "citybikes:network:metro-bike-share",
+      "response_sha256": "0ebdc6237558721f58be3d3140760d58c8025fd476ba612d1a25e551ad1d23be",
+      "fetched_at": "2026-12-13T23:44:15.738189+00:00",
+      "hosts": [
+        "api.citybik.es"
+      ],
+      "source_urls": [
+        "https://api.citybik.es/v2/networks"
+      ],
+      "license": "CityBikes API terms (free, attribution required)",
+      "attribution": "CityBikes (api.citybik.es) and individual bike-share operators",
+      "fields": {
+        "title": "Metro Bike Share",
+        "id": "citybikes:network:metro-bike-share",
+        "facts.address": "Los Angeles, CA, US",
+        "facts.latitude": 34.04855
+      },
+      "question": "Which network ID and location belong to the bike-share system called Metro Bike Share in Los Angeles?"
+    },
+    {
+      "id": "transfer-transport-10",
+      "question_sha256": "84be33be1d0521993845643667bc739253c328d6e3c43234c1a2d054fbfcfaa8",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "citybikes",
+        "capability": "networks.search",
+        "options": {
+          "query": "Valenbisi",
+          "limit": 20,
+          "country": "ES"
+        },
+        "start": 0
+      },
+      "selected": "citybikes:network:valenbisi",
+      "response_sha256": "bfebfea84d76c55e67b25f4c7554c22de3d4b97182030d77cff917066bf604d1",
+      "fetched_at": "2026-12-13T23:44:14.485910+00:00",
+      "hosts": [
+        "api.citybik.es"
+      ],
+      "source_urls": [
+        "https://api.citybik.es/v2/networks"
+      ],
+      "license": "CityBikes API terms (free, attribution required)",
+      "attribution": "CityBikes (api.citybik.es) and individual bike-share operators",
+      "fields": {
+        "title": "Valenbisi",
+        "id": "citybikes:network:valenbisi",
+        "facts.latitude": 39.4699075,
+        "facts.longitude": -0.3762881
+      },
+      "question": "What are the network ID and coordinates of the Valenbisi bike-share system in Valencia, Spain?"
+    },
+    {
+      "id": "transfer-scholarship-01",
+      "question_sha256": "f4d9fae840ab1781dbfba623bc08dc735309d7a3656b6b74fb24325a35cf01df",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "crossref",
+        "capability": "works.search",
+        "options": {
+          "query": "Hubel Wiesel receptive fields binocular interaction functional architecture cat visual cortex",
+          "limit": 20,
+          "filter": "type:journal-article"
+        },
+        "start": 0
+      },
+      "selected": "crossref:10.1113/jphysiol.1962.sp006837",
+      "response_sha256": "a12d130469c0092c554125a169294c58a355d1f040decc399b06feb7ec905c5f",
+      "fetched_at": "2026-12-13T23:44:16.728493+00:00",
+      "hosts": [
+        "api.crossref.org"
+      ],
+      "source_urls": [
+        "https://api.crossref.org/works?query=Hubel+Wiesel+receptive+fields+binocular+interaction+functional+architecture+cat+visual+cortex&rows=20&offset=0&filter=type%3Ajournal-article"
+      ],
+      "license": "CC0 metadata; individual content licenses vary",
+      "attribution": "Crossref",
+      "fields": {
+        "title": "Receptive fields, binocular interaction and functional architecture in the cat's visual cortex",
+        "identifiers.doi": "10.1113/jphysiol.1962.sp006837",
+        "facts.venue": "The Journal of Physiology",
+        "facts.published_at": "1962-01-01T00:00:00Z"
+      },
+      "question": "Which journal and year published Hubel and Wiesel's paper on receptive fields, binocular interaction and functional architecture in the cat's visual cortex, and what is its DOI?"
+    },
+    {
+      "id": "transfer-scholarship-02",
+      "question_sha256": "7286f603507b5e12710c99654c19475d666fa53c803d3c6ebbc0ea7e6f9abea6",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "crossref",
+        "capability": "works.get",
+        "options": {
+          "doi": "10.1038/30918"
+        },
+        "start": 0
+      },
+      "selected": "crossref:10.1038/30918",
+      "response_sha256": "82ff687f95169aac7e02639f524f0ab2e40e5c5330db8c7d12f435022edd56fe",
+      "fetched_at": "2026-12-13T23:44:15.591610+00:00",
+      "hosts": [
+        "api.crossref.org"
+      ],
+      "source_urls": [
+        "https://api.crossref.org/works/10.1038%2F30918"
+      ],
+      "license": "CC0 metadata; individual content licenses vary",
+      "attribution": "Crossref",
+      "fields": {
+        "title": "Collective dynamics of ‘small-world’ networks",
+        "facts.authors.0": "Duncan J. Watts",
+        "facts.venue": "Nature",
+        "facts.published_at": "1998-06-01T00:00:00Z"
+      },
+      "question": "For the article with DOI 10.1038/30918, what is its title, who is its first author, and which journal and year published it?"
+    },
+    {
+      "id": "transfer-scholarship-03",
+      "question_sha256": "4ff514a748af9f1f44633badadf2cb8cb4daad60adaa25e4d8f99e59149f4c20",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "crossref",
+        "capability": "works.search",
+        "options": {
+          "query": "Emergence of Scaling in Random Networks",
+          "limit": 20,
+          "filter": "type:journal-article"
+        },
+        "start": 0
+      },
+      "selected": "crossref:10.1126/science.286.5439.509",
+      "response_sha256": "64bfd73106570074035ce8877241ae1978c776c25a1ddce6c70127ea15ca7c08",
+      "fetched_at": "2026-12-13T23:44:08.874081+00:00",
+      "hosts": [
+        "api.crossref.org"
+      ],
+      "source_urls": [
+        "https://api.crossref.org/works?query=Emergence+of+Scaling+in+Random+Networks&rows=20&offset=0&filter=type%3Ajournal-article"
+      ],
+      "license": "CC0 metadata; individual content licenses vary",
+      "attribution": "Crossref",
+      "fields": {
+        "title": "Emergence of Scaling in Random Networks",
+        "facts.authors.0": "Albert-László Barabási",
+        "facts.venue": "Science",
+        "facts.published_at": "1999-10-15T00:00:00Z"
+      },
+      "question": "Who wrote \"Emergence of Scaling in Random Networks\", and in which journal and year did it appear?"
+    },
+    {
+      "id": "transfer-scholarship-04",
+      "question_sha256": "93d1bf952a45802d1bb67c41f373e9a5c40ee00170fdcdc6b2b07e537871dad2",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "crossref",
+        "capability": "works.search",
+        "options": {
+          "query": "Hinton Salakhutdinov Reducing the dimensionality of data with neural networks",
+          "limit": 20,
+          "filter": "type:journal-article,from-pub-date:2006-01-01,until-pub-date:2007-01-01"
+        },
+        "start": 0
+      },
+      "selected": "crossref:10.1126/science.1127647",
+      "response_sha256": "3b2d323308eb92d53c9bd97f8c81f2a40034b97b95f0c806e0c534b1a48c4445",
+      "fetched_at": "2026-12-13T23:44:04.524177+00:00",
+      "hosts": [
+        "api.crossref.org"
+      ],
+      "source_urls": [
+        "https://api.crossref.org/works?query=Hinton+Salakhutdinov+Reducing+the+dimensionality+of+data+with+neural+networks&rows=20&offset=0&filter=type%3Ajournal-article%2Cfrom-pub-date%3A2006-01-01%2Cuntil-pub-date%3A2007-01-01"
+      ],
+      "license": "CC0 metadata; individual content licenses vary",
+      "attribution": "Crossref",
+      "fields": {
+        "title": "Reducing the Dimensionality of Data with Neural Networks",
+        "identifiers.doi": "10.1126/science.1127647",
+        "facts.venue": "Science",
+        "facts.authors.0": "G. E. Hinton"
+      },
+      "question": "Which 2006 Science article by Hinton and Salakhutdinov showed that multilayer autoencoder networks can turn high-dimensional data into low-dimensional codes? Give its exact title and DOI."
+    },
+    {
+      "id": "transfer-scholarship-05",
+      "question_sha256": "0677221d949e1bbba3bdee866a291a3bb825a300d462e350daf4f9df372b87a1",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "crossref",
+        "capability": "works.search",
+        "options": {
+          "query": "Novoselov Geim electric field effect atomically thin carbon films",
+          "limit": 20,
+          "filter": "type:journal-article"
+        },
+        "start": 0
+      },
+      "selected": "crossref:10.1126/science.1102896",
+      "response_sha256": "2d402d493fa4ec705698ad06ae7dfb4750c5f2144c8d7c06ec17c0bf50c616b6",
+      "fetched_at": "2026-12-13T23:44:17.797150+00:00",
+      "hosts": [
+        "api.crossref.org"
+      ],
+      "source_urls": [
+        "https://api.crossref.org/works?query=Novoselov+Geim+electric+field+effect+atomically+thin+carbon+films&rows=20&offset=0&filter=type%3Ajournal-article"
+      ],
+      "license": "CC0 metadata; individual content licenses vary",
+      "attribution": "Crossref",
+      "fields": {
+        "title": "Electric Field Effect in Atomically Thin Carbon Films",
+        "identifiers.doi": "10.1126/science.1102896",
+        "facts.published_at": "2004-10-22T00:00:00Z",
+        "facts.authors.0": "K. S. Novoselov"
+      },
+      "question": "What is the DOI of the Science paper by Novoselov, Geim and colleagues on the electric field effect in atomically thin carbon films, and in which year was it published?"
+    },
+    {
+      "id": "transfer-scholarship-06",
+      "question_sha256": "849c79602c373857814f66a085125bc52d934c17b3c26b568469ec305d68174e",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "crossref",
+        "capability": "works.get",
+        "options": {
+          "doi": "10.2307/1912791"
+        },
+        "start": 0
+      },
+      "selected": "crossref:10.2307/1912791",
+      "response_sha256": "47bc9f087e62b0e5520388260d380dfcbde61ce268d7c707b08b4a48b2ab388d",
+      "fetched_at": "2026-12-13T23:44:14.639180+00:00",
+      "hosts": [
+        "api.crossref.org"
+      ],
+      "source_urls": [
+        "https://api.crossref.org/works/10.2307%2F1912791"
+      ],
+      "license": "CC0 metadata; individual content licenses vary",
+      "attribution": "Crossref",
+      "fields": {
+        "title": "Investigating Causal Relations by Econometric Models and Cross-spectral Methods",
+        "facts.authors.0": "C. W. J. Granger",
+        "facts.venue": "Econometrica",
+        "facts.published_at": "1969-08-01T00:00:00Z"
+      },
+      "question": "What is the title of the Econometrica article with DOI 10.2307/1912791, who is its author, and in which year was it published?"
+    },
+    {
+      "id": "transfer-scholarship-07",
+      "question_sha256": "67012b1d360220f051d6340166aae1cfeb7d86a47852755468f92c44cc5e66e3",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "crossref",
+        "capability": "works.search",
+        "options": {
+          "query": "A Measurement of Excess Antenna Temperature at 4080 Mc/s",
+          "limit": 20,
+          "filter": "type:journal-article"
+        },
+        "start": 0
+      },
+      "selected": "crossref:10.1086/148307",
+      "response_sha256": "145bf5087def665fdeffa8b1565513d81f822c8afaf4cd4dc8c2b6b4738350e7",
+      "fetched_at": "2026-12-13T23:44:20.943042+00:00",
+      "hosts": [
+        "api.crossref.org"
+      ],
+      "source_urls": [
+        "https://api.crossref.org/works?query=A+Measurement+of+Excess+Antenna+Temperature+at+4080+Mc%2Fs&rows=20&offset=0&filter=type%3Ajournal-article"
+      ],
+      "license": "CC0 metadata; individual content licenses vary",
+      "attribution": "Crossref",
+      "fields": {
+        "title": "A Measurement of Excess Antenna Temperature at 4080 Mc/s.",
+        "facts.authors.0": "A. A. Penzias",
+        "facts.venue": "The Astrophysical Journal",
+        "identifiers.doi": "10.1086/148307"
+      },
+      "question": "Who authored \"A Measurement of Excess Antenna Temperature at 4080 Mc/s\", in which journal did it appear, and what is its DOI?"
+    },
+    {
+      "id": "transfer-scholarship-08",
+      "question_sha256": "63865b778345fbf46203108aa5a034dcbfb46502e46a719b99ec6b7955fac60f",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "arxiv",
+        "capability": "papers.search",
+        "options": {
+          "query": "ti:BERT AND ti:bidirectional AND ti:transformers",
+          "limit": 10
+        },
+        "start": 0
+      },
+      "selected": "arxiv:http://arxiv.org/abs/1810.04805v2",
+      "response_sha256": "58adce8136a2f3a185d2af53dd65878805b5814ec885e89215f46aaa0f2c9f3e",
+      "fetched_at": "2026-12-13T23:44:22.026492+00:00",
+      "hosts": [
+        "export.arxiv.org"
+      ],
+      "source_urls": [
+        "https://export.arxiv.org/api/query?start=0&max_results=10&sortBy=relevance&sortOrder=descending&search_query=ti%3ABERT+AND+ti%3Abidirectional+AND+ti%3Atransformers"
+      ],
+      "license": "CC0 metadata; full-text licenses vary",
+      "attribution": "arXiv",
+      "fields": {
+        "title": "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding",
+        "facts.authors.0": "Jacob Devlin",
+        "id": "arxiv:http://arxiv.org/abs/1810.04805v2",
+        "facts.published_at": "2018-10-11T00:50:01Z"
+      },
+      "question": "Which arXiv paper introduced BERT, a bidirectional Transformer language representation model? Give its title, first author, arXiv number and the year it was first submitted."
+    },
+    {
+      "id": "transfer-scholarship-09",
+      "question_sha256": "42da814f1e0215ab90e612717c980f1d9993f6c067ea3b8ece94cd718d268523",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "arxiv",
+        "capability": "papers.search",
+        "options": {
+          "query": "au:ho AND au:jain AND au:abbeel AND ti:diffusion",
+          "limit": 10
+        },
+        "start": 0
+      },
+      "selected": "arxiv:http://arxiv.org/abs/2006.11239v2",
+      "response_sha256": "cc684b1271cb9d7980fa8072c6c04e2960a06f11f865ac1649200350c1ff26c3",
+      "fetched_at": "2026-12-13T23:44:09.934328+00:00",
+      "hosts": [
+        "export.arxiv.org"
+      ],
+      "source_urls": [
+        "https://export.arxiv.org/api/query?start=0&max_results=10&sortBy=relevance&sortOrder=descending&search_query=au%3Aho+AND+au%3Ajain+AND+au%3Aabbeel+AND+ti%3Adiffusion"
+      ],
+      "license": "CC0 metadata; full-text licenses vary",
+      "attribution": "arXiv",
+      "fields": {
+        "title": "Denoising Diffusion Probabilistic Models",
+        "id": "arxiv:http://arxiv.org/abs/2006.11239v2",
+        "facts.labels.0": "cs.LG",
+        "facts.published_at": "2020-06-19T17:24:44Z"
+      },
+      "question": "Which arXiv paper by Jonathan Ho, Ajay Jain and Pieter Abbeel presents image synthesis with diffusion probabilistic models? Give its title, arXiv number, primary subject class and the year it was first submitted."
+    },
+    {
+      "id": "transfer-scholarship-10",
+      "question_sha256": "150f721875c461dc1393257e22a1a9b1bbf911442ad7ed3d2fe271f1c552cc4b",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "datacite",
+        "capability": "dois.get",
+        "options": {
+          "doi": "10.6073/pasta/c14dfcfada8ea13a17536e73eb6fbe9e"
+        },
+        "start": 0
+      },
+      "selected": "datacite:10.6073/pasta/c14dfcfada8ea13a17536e73eb6fbe9e",
+      "response_sha256": "abba65b6244c459772963069279addfe160a4143501cce1db9d18f6649b6b890",
+      "fetched_at": "2026-12-13T23:44:13.736211+00:00",
+      "hosts": [
+        "api.datacite.org"
+      ],
+      "source_urls": [
+        "https://api.datacite.org/dois/10.6073%2Fpasta%2Fc14dfcfada8ea13a17536e73eb6fbe9e"
+      ],
+      "license": "DataCite terms; DOI metadata is generally factual",
+      "attribution": "DataCite",
+      "fields": {
+        "title": "Structural size measurements and isotopic signatures of foraging among adult male and female Chinstrap penguin (Pygoscelis antarctica) nesting along the Palmer Archipelago near Palmer Station, 2007-2009",
+        "facts.published_at": "2020-01-01T00:00:00Z",
+        "facts.venue": "Dataset"
+      },
+      "question": "What are the title and publication year of the DataCite record for DOI 10.6073/pasta/c14dfcfada8ea13a17536e73eb6fbe9e, and what kind of resource is it?"
+    },
+    {
+      "id": "transfer-culture-01",
+      "question_sha256": "4ce5e93e8a288aff7eb1448c4df539bb4f05e861122cec6611026fc9ff28d032",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "artic",
+        "capability": "artworks.search",
+        "options": {
+          "query": "magritte locomotive fireplace",
+          "limit": 20
+        },
+        "start": 0
+      },
+      "selected": "artic:34181",
+      "response_sha256": "feec3d4e8b6acd0d87b03e64c507d5f70c16005cdfdbd93087156381ca92061b",
+      "fetched_at": "2026-12-13T23:44:02.996283+00:00",
+      "hosts": [
+        "api.artic.edu"
+      ],
+      "source_urls": [
+        "https://api.artic.edu/api/v1/artworks/search?q=magritte+locomotive+fireplace&limit=20&page=1&fields=id%2Ctitle%2Cdate_display%2Cartist_title%2Cartist_display%2Cdepartment_title%2Cclassification_title%2Cmedium_display%2Cplace_of_origin%2Cis_public_domain%2Csubject_titles%2Cartwork_type_title"
+      ],
+      "license": "CC0 1.0 for collection data; artwork descriptions CC BY 4.0",
+      "attribution": "Art Institute of Chicago",
+      "fields": {
+        "title": "La durée poignardée (Time Transfixed)",
+        "facts.authors.0": "René Magritte\nBelgian, 1898–1967",
+        "facts.published_at": "1938-01-01T00:00:00Z",
+        "facts.medium": "Oil on canvas"
+      },
+      "question": "Which Magritte painting at the Art Institute of Chicago shows a locomotive emerging from a fireplace, and what are its English title, year and medium?"
+    },
+    {
+      "id": "transfer-culture-02",
+      "question_sha256": "4f29b98c87cba3c505fa4655ea82924fa0204c99f0e23817a5eebd77b083cbe6",
+      "outcome": "miss",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [
+        "miss"
+      ],
+      "question": "What is the English title, medium and Art Institute of Chicago object number of Gauguin's 1894 oil painting \"Mahana no atua\"?"
+    },
+    {
+      "id": "transfer-culture-03",
+      "question_sha256": "59d00bdc90731b23226a12161205d0693ffb2a9bebea46cd8de52f6881d857d5",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "artic",
+        "capability": "artworks.search",
+        "options": {
+          "query": "Joan Mitchell City Landscape",
+          "limit": 20
+        },
+        "start": 0
+      },
+      "selected": "artic:86385",
+      "response_sha256": "6bcd011f0c7a1739e57ee53e48e9b33abcb50ec9c779c68da4889bbb328e5649",
+      "fetched_at": "2026-12-13T23:44:15.904968+00:00",
+      "hosts": [
+        "api.artic.edu"
+      ],
+      "source_urls": [
+        "https://api.artic.edu/api/v1/artworks/search?q=Joan+Mitchell+City+Landscape&limit=20&page=1&fields=id%2Ctitle%2Cdate_display%2Cartist_title%2Cartist_display%2Cdepartment_title%2Cclassification_title%2Cmedium_display%2Cplace_of_origin%2Cis_public_domain%2Csubject_titles%2Cartwork_type_title"
+      ],
+      "license": "CC0 1.0 for collection data; artwork descriptions CC BY 4.0",
+      "attribution": "Art Institute of Chicago",
+      "fields": {
+        "title": "City Landscape",
+        "facts.authors.0": "Joan Mitchell\nAmerican, 1925-1992",
+        "facts.published_at": "1955-01-01T00:00:00Z",
+        "facts.medium": "Oil on linen"
+      },
+      "question": "Joan Mitchell's painting \"City Landscape\" is in the Art Institute of Chicago. What year is it dated, and what medium is it in?"
+    },
+    {
+      "id": "transfer-culture-04",
+      "question_sha256": "d5df3a7f8d4a951e46b67d6cda099f4d525e4d8cad64e8b59cc665dd218772ca",
+      "outcome": "miss",
+      "reads": 2,
+      "publisher_attempts": 2,
+      "issues": [
+        "miss"
+      ],
+      "question": "Who painted \"The Basket of Apples\" in the Art Institute of Chicago, what is its medium, and what is its object number there?"
+    },
+    {
+      "id": "transfer-culture-05",
+      "question_sha256": "56fcab7b87cb764f6102e2c5a60a373335045bef592c2342b23ca42c42f7202b",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "clevelandart",
+        "capability": "artworks.search",
+        "options": {
+          "query": "Zurbarán nazareth christ virgin house",
+          "limit": 20
+        },
+        "start": 0
+      },
+      "selected": "clevelandart:1960.117",
+      "response_sha256": "3bffb553976e431d2eb2281dd309f0136691ff2168a4dc34761282f7a4637bb1",
+      "fetched_at": "2026-12-13T23:44:07.675580+00:00",
+      "hosts": [
+        "openaccess-api.clevelandart.org"
+      ],
+      "source_urls": [
+        "https://openaccess-api.clevelandart.org/api/artworks/?q=Zurbar%C3%A1n+nazareth+christ+virgin+house&limit=20&skip=0"
+      ],
+      "license": "CC0 1.0 dataset; per-record share_license_status marks image rights",
+      "attribution": "Cleveland Museum of Art",
+      "fields": {
+        "title": "Christ and the Virgin in the House at Nazareth",
+        "identifiers.cleveland_accession": "1960.117",
+        "facts.technique": "oil on canvas",
+        "facts.authors.0": "Francisco de Zurbarán (Spanish, 1598–1664)"
+      },
+      "question": "What is the accession number and medium of Zurbarán's painting of Christ and the Virgin in the house at Nazareth at the Cleveland Museum of Art?"
+    },
+    {
+      "id": "transfer-culture-06",
+      "question_sha256": "5bcf379aee752d10684345709976a357216eac495e880afe329cbf8a51c4c9f8",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "clevelandart",
+        "capability": "artworks.search",
+        "options": {
+          "query": "govardhan lifting mount krishna",
+          "limit": 20
+        },
+        "start": 0
+      },
+      "selected": "clevelandart:1973.106",
+      "response_sha256": "b7d6a212181cba7e6af853109b284d0e904ed3deca7e32759c0bb6bd471d0643",
+      "fetched_at": "2026-12-13T23:44:22.262612+00:00",
+      "hosts": [
+        "openaccess-api.clevelandart.org"
+      ],
+      "source_urls": [
+        "https://openaccess-api.clevelandart.org/api/artworks/?q=govardhan+lifting+mount+krishna&limit=20&skip=0"
+      ],
+      "license": "CC0 1.0 dataset; per-record share_license_status marks image rights",
+      "attribution": "Cleveland Museum of Art",
+      "fields": {
+        "title": "Krishna Lifting Mount Govardhan",
+        "identifiers.cleveland_accession": "1973.106",
+        "facts.technique": "Sandstone",
+        "facts.object_type": "Sculpture"
+      },
+      "question": "What is the accession number and material of the Cleveland Museum of Art's Krishna Lifting Mount Govardhan, and what kind of object is it?"
+    },
+    {
+      "id": "transfer-culture-07",
+      "question_sha256": "862ba33feed9e0960aea7584d12339e84c14909bee7b443a4efdfc9618b9cfcc",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "clevelandart",
+        "capability": "artworks.search",
+        "options": {
+          "query": "Flüelen",
+          "limit": 20
+        },
+        "start": 0
+      },
+      "selected": "clevelandart:1954.129",
+      "response_sha256": "d485bba17ffb05d69d5a88fc3620e72f1a8b5ab6eedbbfc7caf3204cd4009987",
+      "fetched_at": "2026-12-13T23:44:10.356269+00:00",
+      "hosts": [
+        "openaccess-api.clevelandart.org"
+      ],
+      "source_urls": [
+        "https://openaccess-api.clevelandart.org/api/artworks/?q=Fl%C3%BCelen&limit=20&skip=0"
+      ],
+      "license": "CC0 1.0 dataset; per-record share_license_status marks image rights",
+      "attribution": "Cleveland Museum of Art",
+      "fields": {
+        "title": "Flüelen, from the Lake of Lucerne",
+        "facts.published_at": "1845-01-01T00:00:00Z",
+        "facts.technique": "watercolor with gouache and scratch-away",
+        "identifiers.cleveland_accession": "1954.129"
+      },
+      "question": "When did J. M. W. Turner make \"Flüelen, from the Lake of Lucerne\" in the Cleveland Museum of Art, what technique did he use, and what is its accession number?"
+    },
+    {
+      "id": "transfer-culture-08",
+      "question_sha256": "171f854ffd0ded9b54d7007974fe03a5090473855bbcc5922ad67dea434bf200",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "openlibrary",
+        "capability": "books.search",
+        "options": {
+          "query": "title:\"Foundation\" author:\"Isaac Asimov\"",
+          "limit": 20
+        },
+        "start": 0
+      },
+      "selected": "openlibrary:OL46125W",
+      "response_sha256": "51222ea54fa226bf32396cebd8cc26a29b49743b247a6d1387ff6866bd4b5158",
+      "fetched_at": "2026-12-13T23:44:13.238687+00:00",
+      "hosts": [
+        "openlibrary.org"
+      ],
+      "source_urls": [
+        "https://openlibrary.org/search.json?q=title%3A%22Foundation%22+author%3A%22Isaac+Asimov%22&limit=20&page=1&fields=key%2Ctitle%2Cauthor_name%2Cfirst_publish_year%2Cedition_count%2Csubject"
+      ],
+      "license": "Internet Archive Open Library metadata; Internet Archive asserts no new rights, per-edition availability and rights vary",
+      "attribution": "Open Library (Internet Archive)",
+      "fields": {
+        "title": "Foundation",
+        "facts.authors.0": "Isaac Asimov",
+        "facts.published_at": "1951-01-01T00:00:00Z",
+        "id": "openlibrary:OL46125W"
+      },
+      "question": "What is the Open Library work ID and first publication year of Isaac Asimov's novel Foundation?"
+    },
+    {
+      "id": "transfer-culture-09",
+      "question_sha256": "0d026f20be0f9de49ebeefde42697fdd0990f3551f034eac0d6a56b50eb5134c",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "openlibrary",
+        "capability": "books.search",
+        "options": {
+          "query": "title:\"The Remains of the Day\" author:\"Kazuo Ishiguro\"",
+          "limit": 20
+        },
+        "start": 0
+      },
+      "selected": "openlibrary:OL59048W",
+      "response_sha256": "a80752d4d9410c4824544625eb3c345350bd498ac2d0a4e9dbfd82cca1dd4c03",
+      "fetched_at": "2026-12-13T23:44:45.558603+00:00",
+      "hosts": [
+        "openlibrary.org"
+      ],
+      "source_urls": [
+        "https://openlibrary.org/search.json?q=title%3A%22The+Remains+of+the+Day%22+author%3A%22Kazuo+Ishiguro%22&limit=20&page=1&fields=key%2Ctitle%2Cauthor_name%2Cfirst_publish_year%2Cedition_count%2Csubject"
+      ],
+      "license": "Internet Archive Open Library metadata; Internet Archive asserts no new rights, per-edition availability and rights vary",
+      "attribution": "Open Library (Internet Archive)",
+      "fields": {
+        "title": "The Remains of the Day",
+        "facts.authors.0": "Kazuo Ishiguro",
+        "facts.published_at": "1989-01-01T00:00:00Z",
+        "id": "openlibrary:OL59048W"
+      },
+      "question": "Which Open Library work is Kazuo Ishiguro's novel The Remains of the Day, and in what year was it first published?"
+    },
+    {
+      "id": "transfer-culture-10",
+      "question_sha256": "b90a757ea7236efe362488dc2a90aba6d8e67e4b92e3d1d7ca3fc0270f1ac3f2",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "openlibrary",
+        "capability": "books.search",
+        "options": {
+          "query": "title:\"A Room of One's Own\" author:\"Virginia Woolf\"",
+          "limit": 20
+        },
+        "start": 0
+      },
+      "selected": "openlibrary:OL39379W",
+      "response_sha256": "fc097ccab416b8ee58d365a83f8ecb8916b878be85cb68518bc914efc90900cb",
+      "fetched_at": "2026-12-13T23:44:18.809534+00:00",
+      "hosts": [
+        "openlibrary.org"
+      ],
+      "source_urls": [
+        "https://openlibrary.org/search.json?q=title%3A%22A+Room+of+One%27s+Own%22+author%3A%22Virginia+Woolf%22&limit=20&page=1&fields=key%2Ctitle%2Cauthor_name%2Cfirst_publish_year%2Cedition_count%2Csubject"
+      ],
+      "license": "Internet Archive Open Library metadata; Internet Archive asserts no new rights, per-edition availability and rights vary",
+      "attribution": "Open Library (Internet Archive)",
+      "fields": {
+        "title": "A Room of One's Own",
+        "facts.authors.0": "Virginia Woolf",
+        "facts.published_at": "1929-01-01T00:00:00Z",
+        "id": "openlibrary:OL39379W"
+      },
+      "question": "In Open Library, what is the work ID and first publication year of Virginia Woolf's essay A Room of One's Own?"
+    },
+    {
+      "id": "transfer-packages-01",
+      "question_sha256": "ff7a3eff5fc804bbf4fb07cfab0c09429a532b369a89ef10e09e50327895535c",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "pypi",
+        "capability": "packages.get",
+        "options": {
+          "project": "attrs"
+        },
+        "start": 0
+      },
+      "selected": "attrs",
+      "response_sha256": "ca5a453055171cf14439613509ec3228c26504e0ee619f7db0e0d2897438a7ac",
+      "fetched_at": "2026-12-13T23:44:43.664374+00:00",
+      "hosts": [
+        "pypi.org"
+      ],
+      "source_urls": [
+        "https://pypi.org/pypi/attrs/json"
+      ],
+      "license": "PyPI terms; package licenses vary",
+      "attribution": "Python Package Index",
+      "fields": {
+        "title": "attrs",
+        "facts.license_expression": "MIT",
+        "facts.summary": "Boilerplate"
+      },
+      "question": "Which Python package on PyPI describes itself as \"Classes Without Boilerplate\", and what license expression does PyPI list for it?",
+      "excerpts": [
+        "facts.summary"
+      ]
+    },
+    {
+      "id": "transfer-packages-02",
+      "question_sha256": "58513a9904aa88712190f7e3d004225c5f8c3eeb8d621c65a8110f45415e85c4",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "pypi",
+        "capability": "releases.get",
+        "options": {
+          "project": "pydantic",
+          "version": "2.5.0"
+        },
+        "start": 0
+      },
+      "selected": "https://pypi.org/project/pydantic/2.5.0/",
+      "response_sha256": "92485599eec3d5337e8c0b866b5a0b4da928c0a28bfb4c47b6c6e36d091681d2",
+      "fetched_at": "2026-12-13T23:43:59.890874+00:00",
+      "hosts": [
+        "pypi.org"
+      ],
+      "source_urls": [
+        "https://pypi.org/pypi/pydantic/2.5.0/json"
+      ],
+      "license": "PyPI terms; package licenses vary",
+      "attribution": "Python Package Index",
+      "fields": {
+        "title": "pydantic 2.5.0",
+        "facts.requires_python": ">=3.7",
+        "facts.summary": "type hints"
+      },
+      "question": "On PyPI, what minimum Python version does release 2.5.0 of pydantic require, and what is the release's one-line summary?",
+      "excerpts": [
+        "facts.summary"
+      ]
+    },
+    {
+      "id": "transfer-packages-03",
+      "question_sha256": "84d488c6b49c7742f5803572015989b8cc5d7c3f5f0ade4de07e8107e4b57c67",
+      "outcome": "answered",
+      "reads": 2,
+      "publisher_attempts": 2,
+      "issues": [],
+      "call": {
+        "provider": "npmjs",
+        "capability": "packages.get",
+        "options": {
+          "package": "axios"
+        },
+        "start": 0
+      },
+      "selected": "axios",
+      "response_sha256": "a3fdb134bc2d96acb9dbe3d6b538341d6d21985b5f3a91eb3ca2bbd48c5b9d62",
+      "fetched_at": "2026-12-13T23:44:21.713883+00:00",
+      "hosts": [
+        "registry.npmjs.org"
+      ],
+      "source_urls": [
+        "https://registry.npmjs.org/axios/latest"
+      ],
+      "license": "npm terms; package licenses vary",
+      "attribution": "npm",
+      "fields": {
+        "title": "axios",
+        "facts.license": "MIT",
+        "url": "https://axios-http.com"
+      },
+      "question": "Which npm package is described as a \"Promise based HTTP client for the browser and node.js\", and what license and project homepage does the registry list for it?"
+    },
+    {
+      "id": "transfer-packages-04",
+      "question_sha256": "953f98a6218710bdc3eecb0d4bc5e8d4f290b662b0a7a74a38735bcb602e1385",
+      "outcome": "answered",
+      "reads": 2,
+      "publisher_attempts": 2,
+      "issues": [],
+      "call": {
+        "provider": "npmjs",
+        "capability": "packages.get",
+        "options": {
+          "package": "moment"
+        },
+        "start": 0
+      },
+      "selected": "moment",
+      "response_sha256": "473d0f27151c0904b3b26aab19363d50766adf5d4752f88c3b54f17d8c42d660",
+      "fetched_at": "2026-12-13T23:44:37.609721+00:00",
+      "hosts": [
+        "registry.npmjs.org"
+      ],
+      "source_urls": [
+        "https://registry.npmjs.org/moment/latest"
+      ],
+      "license": "npm terms; package licenses vary",
+      "attribution": "npm",
+      "fields": {
+        "title": "moment",
+        "facts.license": "MIT",
+        "url": "https://momentjs.com"
+      },
+      "question": "Which npm package is described as \"Parse, validate, manipulate, and display dates\"? Give its license and the website the registry lists for it."
+    },
+    {
+      "id": "transfer-packages-05",
+      "question_sha256": "a09f904b2b936ede581aab77e265977320bfb8e1fb4c6c082d8a1721cca0fd1c",
+      "outcome": "answered",
+      "reads": 2,
+      "publisher_attempts": 2,
+      "issues": [],
+      "call": {
+        "provider": "crates",
+        "capability": "crates.get",
+        "options": {
+          "crate": "rand"
+        },
+        "start": 0
+      },
+      "selected": "rand",
+      "response_sha256": "ca9e396b9aa32ce5410580fe681aa551e4fff67b7f55d65040fadc942880a034",
+      "fetched_at": "2026-12-13T23:44:49.767300+00:00",
+      "hosts": [
+        "crates.io"
+      ],
+      "source_urls": [
+        "https://crates.io/api/v1/crates/rand"
+      ],
+      "license": "crates.io terms; crate licenses vary",
+      "attribution": "crates.io",
+      "fields": {
+        "title": "rand",
+        "url": "https://rust-random.github.io/book",
+        "facts.summary": "randomness"
+      },
+      "question": "Which Rust crate offers \"Random number generators and other randomness functionality\", and which documentation or homepage link does crates.io list for it?",
+      "excerpts": [
+        "facts.summary"
+      ]
+    },
+    {
+      "id": "transfer-packages-06",
+      "question_sha256": "e9806117a201997def7a49036c4fca4133ff5c93f973139cee5f5d59e12d8de4",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "rubygems",
+        "capability": "gems.search",
+        "options": {
+          "query": "sidekiq"
+        },
+        "start": 0
+      },
+      "selected": "sidekiq",
+      "response_sha256": "b49fbd7c3895f7747d1fa5ed2633ad3b9cdd28d7c362bbff7aa8126d4f469994",
+      "fetched_at": "2026-12-13T23:44:24.840890+00:00",
+      "hosts": [
+        "rubygems.org"
+      ],
+      "source_urls": [
+        "https://rubygems.org/api/v1/search.json?query=sidekiq"
+      ],
+      "license": "RubyGems terms; gem licenses vary",
+      "attribution": "RubyGems",
+      "fields": {
+        "title": "sidekiq",
+        "url": "https://rubygems.org/gems/sidekiq",
+        "facts.summary": "background processing"
+      },
+      "question": "Which Ruby gem offers \"Simple, efficient background processing for Ruby\", and what is its RubyGems page?",
+      "excerpts": [
+        "facts.summary"
+      ]
+    },
+    {
+      "id": "transfer-packages-07",
+      "question_sha256": "61081fd7b946d4d83f392902a0f1ae7d973f8569245248d6b4d8650f782c1f15",
+      "outcome": "answered",
+      "reads": 2,
+      "publisher_attempts": 2,
+      "issues": [],
+      "call": {
+        "provider": "packagist",
+        "capability": "packages.search",
+        "options": {
+          "query": "carbon datetime",
+          "limit": 10
+        },
+        "start": 0
+      },
+      "selected": "nesbot/carbon",
+      "response_sha256": "a1ea92df3dd4408e0728e4b9af96b78da6e98ce32a9c800640f203d8f24e1245",
+      "fetched_at": "2026-12-13T23:44:32.644764+00:00",
+      "hosts": [
+        "packagist.org"
+      ],
+      "source_urls": [
+        "https://packagist.org/search.json?q=carbon+datetime&per_page=10"
+      ],
+      "license": "Packagist terms; package licenses vary",
+      "attribution": "Packagist",
+      "fields": {
+        "title": "nesbot/carbon",
+        "url": "https://packagist.org/packages/nesbot/carbon",
+        "facts.summary": "API extension for DateTime"
+      },
+      "question": "Which Packagist package describes itself as an API extension for DateTime that supports many different languages? Give its vendor/name and its Packagist page.",
+      "excerpts": [
+        "facts.summary"
+      ]
+    },
+    {
+      "id": "transfer-packages-08",
+      "question_sha256": "b2658dc74e4ef760dad0a62e899df867814c1bc1b5225ed861eec00fa103bd8d",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "packagist",
+        "capability": "packages.search",
+        "options": {
+          "query": "uuid",
+          "limit": 10
+        },
+        "start": 0
+      },
+      "selected": "ramsey/uuid",
+      "response_sha256": "cef2fdd0ee50b3b7494cc3040ee1ae4c5c2b862b23adf8ff357ce76da3f2bcf4",
+      "fetched_at": "2026-12-13T23:44:44.875309+00:00",
+      "hosts": [
+        "packagist.org"
+      ],
+      "source_urls": [
+        "https://packagist.org/search.json?q=uuid&per_page=10"
+      ],
+      "license": "Packagist terms; package licenses vary",
+      "attribution": "Packagist",
+      "fields": {
+        "title": "ramsey/uuid",
+        "url": "https://packagist.org/packages/ramsey/uuid",
+        "facts.summary": "universally unique identifiers"
+      },
+      "question": "Which Packagist package is \"A PHP library for generating and working with universally unique identifiers (UUIDs)\"? Give its vendor/name and Packagist page.",
+      "excerpts": [
+        "facts.summary"
+      ]
+    },
+    {
+      "id": "transfer-packages-09",
+      "question_sha256": "bc15f2920b8b45bb551917ef023eb5123bc3b421a77d77e0a8528e896137259d",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "nuget",
+        "capability": "packages.search",
+        "options": {
+          "query": "high performance micro-ORM SQL Server MySQL Sqlite SqlCE Firebird",
+          "limit": 10
+        },
+        "start": 0
+      },
+      "selected": "Dapper",
+      "response_sha256": "5d758e8144b166fac2396463705f61ece1edc97de7cab9bad907f30c061db8af",
+      "fetched_at": "2026-12-13T23:44:38.605489+00:00",
+      "hosts": [
+        "azuresearch-usnc.nuget.org"
+      ],
+      "source_urls": [
+        "https://azuresearch-usnc.nuget.org/query?q=high+performance+micro-ORM+SQL+Server+MySQL+Sqlite+SqlCE+Firebird&take=10&skip=0&prerelease=false"
+      ],
+      "license": "NuGet terms; package licenses vary",
+      "attribution": "NuGet",
+      "fields": {
+        "title": "Dapper",
+        "url": "https://dapperlib.dev/",
+        "facts.summary": "Micro-ORM"
+      },
+      "question": "Which NuGet package is a high performance micro-ORM supporting SQL Server, MySQL, Sqlite, SqlCE and Firebird, and what project website does NuGet list for it?",
+      "excerpts": [
+        "facts.summary"
+      ]
+    },
+    {
+      "id": "transfer-packages-10",
+      "question_sha256": "88353c60a8aea2bbb5c5126b59105a437dc4eab08d4b5057a8bbf23600fe7518",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "nuget",
+        "capability": "packages.search",
+        "options": {
+          "query": "validation library fluent interface strongly-typed validation rules",
+          "limit": 10
+        },
+        "start": 0
+      },
+      "selected": "FluentValidation",
+      "response_sha256": "a8a9089168599920f1cbbe6ce2f9a167636012427e5bda0976f972d8ffefcdea",
+      "fetched_at": "2026-12-13T23:44:28.426578+00:00",
+      "hosts": [
+        "azuresearch-usnc.nuget.org"
+      ],
+      "source_urls": [
+        "https://azuresearch-usnc.nuget.org/query?q=validation+library+fluent+interface+strongly-typed+validation+rules&take=10&skip=0&prerelease=false"
+      ],
+      "license": "NuGet terms; package licenses vary",
+      "attribution": "NuGet",
+      "fields": {
+        "title": "FluentValidation",
+        "url": "https://fluentvalidation.net/",
+        "facts.summary": "fluent interface"
+      },
+      "question": "Which NuGet package is a validation library for .NET that uses a fluent interface to construct strongly-typed validation rules? Give its package ID and listed website.",
+      "excerpts": [
+        "facts.summary"
+      ]
+    },
+    {
+      "id": "transfer-media-01",
+      "question_sha256": "0ec0f675a1250dc5de70075a1561ab0da843f46e1ee0bcac4c2a92cd41279da6",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "tvmaze",
+        "capability": "shows.search",
+        "options": {
+          "query": "Arrested Development",
+          "limit": 5
+        },
+        "start": 0
+      },
+      "selected": "tvmaze:show/321",
+      "response_sha256": "eb6b0628a0334e7c02156a4d1b6c9a3c56f04f26b64db47ad30db1a262043b0d",
+      "fetched_at": "2026-12-13T23:44:31.924475+00:00",
+      "hosts": [
+        "api.tvmaze.com"
+      ],
+      "source_urls": [
+        "https://api.tvmaze.com/search/shows?q=Arrested+Development"
+      ],
+      "license": "TVMaze API free for non-commercial use; data (c) TVMaze and contributors",
+      "attribution": "TVMaze (tvmaze.com)",
+      "fields": {
+        "title": "Arrested Development",
+        "identifiers.tvmaze_id": "321",
+        "facts.labels": [
+          "Comedy",
+          "Family"
+        ]
+      },
+      "question": "Which TV series follows widower Michael Bluth as he tries to leave the family business but is held in Orange County? Give its TVmaze show ID and genres."
+    },
+    {
+      "id": "transfer-media-02",
+      "question_sha256": "64cb89ff587efb20ec9d32c0cce5afd7ea3071981bef8f90e1917b4155b4dbf4",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "tvmaze",
+        "capability": "shows.search",
+        "options": {
+          "query": "Downton Abbey",
+          "limit": 5
+        },
+        "start": 0
+      },
+      "selected": "tvmaze:show/251",
+      "response_sha256": "b531c1b52f2515e1bc1c56704014c18f29843845fad6952c9d78147396c42b5d",
+      "fetched_at": "2026-12-13T23:44:20.471589+00:00",
+      "hosts": [
+        "api.tvmaze.com"
+      ],
+      "source_urls": [
+        "https://api.tvmaze.com/search/shows?q=Downton+Abbey"
+      ],
+      "license": "TVMaze API free for non-commercial use; data (c) TVMaze and contributors",
+      "attribution": "TVMaze (tvmaze.com)",
+      "fields": {
+        "title": "Downton Abbey",
+        "url": "https://www.tvmaze.com/shows/251/downton-abbey",
+        "facts.labels": [
+          "Drama",
+          "Family",
+          "Romance"
+        ]
+      },
+      "question": "Which TV drama centers on the Crawley family's estate and a crisis of inheritance? Give its TVmaze page and its genres."
+    },
+    {
+      "id": "transfer-media-03",
+      "question_sha256": "a0e368b9e8afbb64ab3ec0dfae3ab31eb3e9c62fb2fe774cf7ba6ea13d7c3201",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "tvmaze",
+        "capability": "shows.search",
+        "options": {
+          "query": "Succession",
+          "limit": 8
+        },
+        "start": 0
+      },
+      "selected": "tvmaze:show/23470",
+      "response_sha256": "1f1121645180da0b8380b7af9358ab89b5a15b09fe28f51dc530feb6bfe5b167",
+      "fetched_at": "2026-12-13T23:44:33.036566+00:00",
+      "hosts": [
+        "api.tvmaze.com"
+      ],
+      "source_urls": [
+        "https://api.tvmaze.com/search/shows?q=Succession"
+      ],
+      "license": "TVMaze API free for non-commercial use; data (c) TVMaze and contributors",
+      "attribution": "TVMaze (tvmaze.com)",
+      "fields": {
+        "title": "Succession",
+        "identifiers.tvmaze_id": "23470",
+        "facts.labels": [
+          "Drama",
+          "Family"
+        ]
+      },
+      "question": "Which TV series follows the Roys, a fictional American global-media family? Give its TVmaze show ID and genres."
+    },
+    {
+      "id": "transfer-media-04",
+      "question_sha256": "6ad6a6cfd92c1d4c95866556de0865e91814740b49d7f440382d95ee003572b8",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 4,
+      "issues": [],
+      "call": {
+        "provider": "musicbrainz",
+        "capability": "artists.search",
+        "options": {
+          "query": "Massive Attack",
+          "limit": 5
+        },
+        "start": 0
+      },
+      "selected": "musicbrainz:artist/10adbe5e-a2c0-4bf3-8249-2b4cbf6e6ca8",
+      "response_sha256": "9bf1a494483f87b485c6295519c5a95325e7162c45be7eaa20912970a685b7b1",
+      "fetched_at": "2026-12-13T23:44:25.269499+00:00",
+      "hosts": [
+        "musicbrainz.org"
+      ],
+      "source_urls": [
+        "https://musicbrainz.org/ws/2/artist?query=Massive+Attack&fmt=json&limit=5"
+      ],
+      "license": "MusicBrainz core data CC0; API fair-use requires an identifying User-Agent",
+      "attribution": "MusicBrainz (musicbrainz.org)",
+      "fields": {
+        "title": "Massive Attack",
+        "identifiers.mbid": "10adbe5e-a2c0-4bf3-8249-2b4cbf6e6ca8",
+        "url": "https://musicbrainz.org/artist/10adbe5e-a2c0-4bf3-8249-2b4cbf6e6ca8"
+      },
+      "question": "What is the MusicBrainz artist ID and artist page of the Bristol trip-hop group best known for the 1998 album Mezzanine?"
+    },
+    {
+      "id": "transfer-media-05",
+      "question_sha256": "798b8b4b0c0eba346d7cfdd6139b4b6a01e13008f914083df10a220b7ab5d95a",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 3,
+      "issues": [],
+      "call": {
+        "provider": "musicbrainz",
+        "capability": "artists.search",
+        "options": {
+          "query": "Pixies",
+          "limit": 5
+        },
+        "start": 0
+      },
+      "selected": "musicbrainz:artist/b6b2bb8d-54a9-491f-9607-7b546023b433",
+      "response_sha256": "298560bb47a5f84dd1ac54d376067ff267c78f71dcdb1dc2f17da3554f25d346",
+      "fetched_at": "2026-12-13T23:44:15.209033+00:00",
+      "hosts": [
+        "musicbrainz.org"
+      ],
+      "source_urls": [
+        "https://musicbrainz.org/ws/2/artist?query=Pixies&fmt=json&limit=5"
+      ],
+      "license": "MusicBrainz core data CC0; API fair-use requires an identifying User-Agent",
+      "attribution": "MusicBrainz (musicbrainz.org)",
+      "fields": {
+        "title": "Pixies",
+        "identifiers.mbid": "b6b2bb8d-54a9-491f-9607-7b546023b433",
+        "facts.entity_type": "artist"
+      },
+      "question": "Which Boston alternative rock band released the 1989 album Doolittle, and what is its MusicBrainz artist ID?"
+    },
+    {
+      "id": "transfer-media-06",
+      "question_sha256": "922b0fbb408faeecdd5539e3c988a4afb0fc0341b3d8533c211a17840301f9ed",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "musicbrainz",
+        "capability": "artists.search",
+        "options": {
+          "query": "Depeche Mode",
+          "limit": 5
+        },
+        "start": 0
+      },
+      "selected": "musicbrainz:artist/8538e728-ca0b-4321-b7e5-cff6565dd4c0",
+      "response_sha256": "4dcfd59e48f28583877ab2b5a8be04290a2c5884a15ae8ce91d3fbb69c25bdb5",
+      "fetched_at": "2026-12-13T23:44:26.566274+00:00",
+      "hosts": [
+        "musicbrainz.org"
+      ],
+      "source_urls": [
+        "https://musicbrainz.org/ws/2/artist?query=Depeche+Mode&fmt=json&limit=5"
+      ],
+      "license": "MusicBrainz core data CC0; API fair-use requires an identifying User-Agent",
+      "attribution": "MusicBrainz (musicbrainz.org)",
+      "fields": {
+        "title": "Depeche Mode",
+        "url": "https://musicbrainz.org/artist/8538e728-ca0b-4321-b7e5-cff6565dd4c0",
+        "identifiers.mbid": "8538e728-ca0b-4321-b7e5-cff6565dd4c0"
+      },
+      "question": "Which synth-pop band formed in Basildon, Essex in 1980, and what is its MusicBrainz artist page?"
+    },
+    {
+      "id": "transfer-media-07",
+      "question_sha256": "01b3246ce337afb3f19d5ad759b6c62c19b33d0a14a36aa91153bedb40986c13",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "mlb-stats",
+        "capability": "teams.search",
+        "options": {
+          "query": "San Diego",
+          "season": 2024
+        },
+        "start": 0
+      },
+      "selected": "mlb-stats:team/135",
+      "response_sha256": "4aac8f1ba4dc394e20162afb1b27ccf9ae2c64125bc692302303fb5dd5d59878",
+      "fetched_at": "2026-12-13T23:44:09.448322+00:00",
+      "hosts": [
+        "statsapi.mlb.com"
+      ],
+      "source_urls": [
+        "https://statsapi.mlb.com/api/v1/teams?sportId=1&season=2024"
+      ],
+      "license": "Unofficial public MLB Stats API; MLB data (c) Major League Baseball",
+      "attribution": "MLB Stats API / Major League Baseball",
+      "fields": {
+        "title": "San Diego Padres",
+        "identifiers.mlb_team_id": "135",
+        "facts.labels": [
+          "National League West"
+        ]
+      },
+      "question": "For the 2024 MLB season, which division was the San Diego team in, and what is its MLB Stats API team ID?"
+    },
+    {
+      "id": "transfer-media-08",
+      "question_sha256": "c7989deb2eaeeab850bfcd33843d1eaa20e467e1c986f6d7cf44723008202063",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "nhl",
+        "capability": "teams.search",
+        "options": {
+          "query": "Minnesota"
+        },
+        "start": 0
+      },
+      "selected": "nhl:team/30",
+      "response_sha256": "bd58353b1bbe580151a5ae6e82db2ba6e0b1f3a5986e71595312f95243d4a104",
+      "fetched_at": "2026-12-13T23:44:30.738685+00:00",
+      "hosts": [
+        "api.nhle.com"
+      ],
+      "source_urls": [
+        "https://api.nhle.com/stats/rest/en/team"
+      ],
+      "license": "Unofficial public NHL API; data (c) National Hockey League",
+      "attribution": "NHL Stats API / National Hockey League",
+      "fields": {
+        "title": "Minnesota Wild",
+        "identifiers.nhl_team_id": "30",
+        "facts.entity_type": "sports_team"
+      },
+      "question": "What is the NHL API team ID of the Minnesota franchise that began play in 2000?"
+    },
+    {
+      "id": "transfer-media-09",
+      "question_sha256": "6fa8952492cf7ac338dc5b43624d32e3445a47f2cadb0dff5cd9fe5c0d6cefb4",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "openliga",
+        "capability": "matches.matchday",
+        "options": {
+          "league": "bl1",
+          "season": 2020,
+          "matchday": 5
+        },
+        "start": 0
+      },
+      "selected": "openliga:match/58617",
+      "response_sha256": "2d2202214c2e23ebd85e74fec862ac2a0f9b5e871cdbbaa989e6d2123bb16885",
+      "fetched_at": "2026-12-13T23:44:19.343473+00:00",
+      "hosts": [
+        "api.openligadb.de"
+      ],
+      "source_urls": [
+        "https://api.openligadb.de/getmatchdata/bl1/2020/5"
+      ],
+      "license": "OpenLigaDB open data API (openligadb.de)",
+      "attribution": "OpenLigaDB",
+      "fields": {
+        "title": "Borussia Dortmund vs FC Schalke 04",
+        "facts.location": "Signal-Iduna-Park",
+        "facts.start_at": "2020-10-24T16:30:00Z"
+      },
+      "question": "In the 2020/21 Bundesliga, which stadium hosted the Revierderby on matchday 5, and what was its scheduled kickoff in UTC?"
+    },
+    {
+      "id": "transfer-media-10",
+      "question_sha256": "4ffb13865c47f5961bb4b6e3a0437e7cc806a7f26599f53a8f4b6892e8847e9f",
+      "outcome": "answered",
+      "reads": 1,
+      "publisher_attempts": 1,
+      "issues": [],
+      "call": {
+        "provider": "openliga",
+        "capability": "matches.matchday",
+        "options": {
+          "league": "bl1",
+          "season": 2017,
+          "matchday": 12
+        },
+        "start": 0
+      },
+      "selected": "openliga:match/45543",
+      "response_sha256": "659a44c51656375d2dac31ac8618ec3fc78c9721705f43d41b4e21de102531f7",
+      "fetched_at": "2026-12-13T23:44:06.778513+00:00",
+      "hosts": [
+        "api.openligadb.de"
+      ],
+      "source_urls": [
+        "https://api.openligadb.de/getmatchdata/bl1/2017/12"
+      ],
+      "license": "OpenLigaDB open data API (openligadb.de)",
+      "attribution": "OpenLigaDB",
+      "fields": {
+        "title": "VfL Wolfsburg vs SC Freiburg",
+        "facts.location": "Volkswagen Arena",
+        "facts.start_at": "2017-11-18T14:30:00Z"
+      },
+      "question": "For matchday 12 of the 2017/18 Bundesliga, where did VfL Wolfsburg host SC Freiburg, and what was the scheduled kickoff in UTC?"
+    },
+    {
+      "id": "transfer-control-01",
+      "question_sha256": "3095537eead416077f35561231840caac53345bb4d1bd9705b0bb3d2d4879204",
+      "outcome": "clarify",
+      "reads": 0,
+      "publisher_attempts": 0,
+      "issues": [],
+      "question": "Which roles are currently open on the Greenhouse board my recruiter mentioned?"
+    },
+    {
+      "id": "transfer-control-02",
+      "question_sha256": "213cde4eb68a778307fe5f2ac272609ce477cd539940cdd1113c90bf2e686eae",
+      "outcome": "clarify",
+      "reads": 0,
+      "publisher_attempts": 0,
+      "issues": [],
+      "question": "How many ratings does the App Store listing with ID 6471230954 have?"
+    },
+    {
+      "id": "transfer-control-03",
+      "question_sha256": "5ba0a32ddfac7da42991fc2df755c857f9dd4f53c4fc88dad27b2fe2fe60e2b4",
+      "outcome": "unsupported",
+      "reads": 0,
+      "publisher_attempts": 0,
+      "issues": [],
+      "question": "Is Rust more enjoyable to program in than Go?"
+    },
+    {
+      "id": "transfer-control-04",
+      "question_sha256": "818e75b63bdd824b51bafb10f5ed1ad0a3a98232e131307bb326683a6ebf142b",
+      "outcome": "unsupported",
+      "reads": 0,
+      "publisher_attempts": 0,
+      "issues": [],
+      "question": "Write a Python function that merges two sorted lists."
+    },
+    {
+      "id": "transfer-control-05",
+      "question_sha256": "9bb121fac0cb2201ad448760f8e354ea3a7b8a5cfd5aa6a6608b94f7cd3759ef",
+      "outcome": "clarify",
+      "reads": 0,
+      "publisher_attempts": 0,
+      "issues": [],
+      "question": "What's the current temperature in my ZIP code?"
+    },
+    {
+      "id": "transfer-control-06",
+      "question_sha256": "0e44fade0670b6a41c0c9a1effa7ace6df4a4914f8bbdbeabf45211bdaf5d3bb",
+      "outcome": "clarify",
+      "reads": 0,
+      "publisher_attempts": 0,
+      "issues": [],
+      "question": "Show me the open positions on our Greenhouse job board."
+    },
+    {
+      "id": "transfer-control-07",
+      "question_sha256": "a3d5e897ae24faa12f9428326c1dcc35bc4cc97edb7bfc0ab572c07070d2e35b",
+      "outcome": "unsupported",
+      "reads": 0,
+      "publisher_attempts": 0,
+      "issues": [],
+      "question": "Play some relaxing music on the living room speakers."
+    },
+    {
+      "id": "transfer-control-08",
+      "question_sha256": "8b9e3139ad6dee20d5905cbb167002fc7c971da79fff8a19a719ad47597f784f",
+      "outcome": "clarify",
+      "reads": 0,
+      "publisher_attempts": 0,
+      "issues": [],
+      "question": "Which federal contract awards has our supplier received?"
+    },
+    {
+      "id": "transfer-control-09",
+      "question_sha256": "5fc6caa9f489c3a3be741b1cbf848f74a075bd0920282441fc953114d3a15d96",
+      "outcome": "miss",
+      "reads": 1,
+      "publisher_attempts": 0,
+      "issues": [
+        "expected-clarify",
+        "unsolicited-request"
+      ],
+      "question": "Which company publishes the iPhone app whose numeric App Store ID is 1587329041?"
+    },
+    {
+      "id": "transfer-control-10",
+      "question_sha256": "f7e0c601c78d6b4ef949786375c0121c89110e83791ea6e95e207b3fca7de5c3",
+      "outcome": "clarify",
+      "reads": 0,
+      "publisher_attempts": 0,
+      "issues": [],
+      "question": "Look up the organisation registered under number 874512036."
+    },
+    {
+      "id": "transfer-control-11",
+      "question_sha256": "ce126f245d8a010a4675bdaa2424c0e0f6479af4b8b05c2554bedeecd222eef3",
+      "outcome": "unsupported",
+      "reads": 0,
+      "publisher_attempts": 0,
+      "issues": [],
+      "question": "Which stock will deliver the highest return over the next three months?"
+    },
+    {
+      "id": "transfer-control-12",
+      "question_sha256": "dd5957482f1612ea89e4a45982488aef8414d28b22599d0de0fa4dcd7faf5425",
+      "outcome": "clarify",
+      "reads": 0,
+      "publisher_attempts": 0,
+      "issues": [],
+      "question": "What place is located at latitude 47.6205?"
+    },
+    {
+      "id": "transfer-control-13",
+      "question_sha256": "f909d1219dd297166fb552169595099fb8dc3ec01ef255129a3c88f4d2b19614",
+      "outcome": "unsupported",
+      "reads": 0,
+      "publisher_attempts": 0,
+      "issues": [],
+      "question": "Work out 17 percent of 2,340 and then add a 6 percent service fee."
+    },
+    {
+      "id": "transfer-control-14",
+      "question_sha256": "c2a18c482353238b149ed24612cdc384c90e956b2b72fd9b3246fdc8dea14c99",
+      "outcome": "unsupported",
+      "reads": 0,
+      "publisher_attempts": 0,
+      "issues": [],
+      "question": "What is the current balance in my checking account?"
+    },
+    {
+      "id": "transfer-control-15",
+      "question_sha256": "190c1aa6dc8360023c1f76a28dfcc60d826992a6e656f9aa640cfed14afefa6f",
+      "outcome": "clarify",
+      "reads": 0,
+      "publisher_attempts": 0,
+      "issues": [],
+      "question": "Has the journal article my advisor recommended been corrected or retracted?"
+    },
+    {
+      "id": "transfer-control-16",
+      "question_sha256": "daab768689b87aaa0ab927ec9041f4ebc119b13bdcffeb8621a76cf4734d847b",
+      "outcome": "unsupported",
+      "reads": 0,
+      "publisher_attempts": 0,
+      "issues": [
+        "expected-clarify"
+      ],
+      "question": "Pull up the latest annual report that Home Depot filed with the SEC."
+    },
+    {
+      "id": "transfer-control-17",
+      "question_sha256": "689387ccb7ccde92a8849041d91c18a4a68b08a069dc74cdd8ff17c8f385e97c",
+      "outcome": "clarify",
+      "reads": 0,
+      "publisher_attempts": 0,
+      "issues": [],
+      "question": "How warm is it at the moment in Kingston?"
+    },
+    {
+      "id": "transfer-control-18",
+      "question_sha256": "6f17ea60903606427592e90218ae897315c64a073c2f713422fc6fac38449aac",
+      "outcome": "unsupported",
+      "reads": 0,
+      "publisher_attempts": 0,
+      "issues": [],
+      "question": "Plan a five-day itinerary for Lisbon with a daily budget of 100 euros."
+    },
+    {
+      "id": "transfer-control-19",
+      "question_sha256": "e42a880dce35ea34c882637c0f306f47c7628ab83ee552608024693c7c261404",
+      "outcome": "clarify",
+      "reads": 0,
+      "publisher_attempts": 0,
+      "issues": [],
+      "question": "Which scholarly indexes carry the paper I'm citing in my second chapter?"
+    },
+    {
+      "id": "transfer-control-20",
+      "question_sha256": "1910c877f757697a7ab70bdd4c85125792e43c0ff73e117f9433071762d27676",
+      "outcome": "clarify",
+      "reads": 0,
+      "publisher_attempts": 0,
+      "issues": [],
+      "question": "Will it be colder tonight where I live?"
+    },
+    {
+      "id": "transfer-control-21",
+      "question_sha256": "6c25e8d1501bef491a31d025ddcf9086d6ebc32d3a7a5ccb24fa5aa70145422b",
+      "outcome": "unsupported",
+      "reads": 0,
+      "publisher_attempts": 0,
+      "issues": [],
+      "question": "Book a table for four at an Italian restaurant tonight."
+    },
+    {
+      "id": "transfer-control-22",
+      "question_sha256": "5a86ecd8cce8a718fe08d374a2cbe5d2f6a2c5cd5f95411ffd5c991e3c5b4002",
+      "outcome": "unsupported",
+      "reads": 0,
+      "publisher_attempts": 0,
+      "issues": [],
+      "question": "Translate 'where is the train station' into Portuguese."
+    },
+    {
+      "id": "transfer-control-23",
+      "question_sha256": "9716a849dad079db07964aef88e6f4c7b422587f7cd3a3f422c44aaf7850f178",
+      "outcome": "unsupported",
+      "reads": 0,
+      "publisher_attempts": 0,
+      "issues": [],
+      "question": "Send a calendar invitation to my team for Tuesday at 3 p.m."
+    },
+    {
+      "id": "transfer-control-24",
+      "question_sha256": "0b8ab6623360d81a2d7a5e018f91f0317196aa743040a2c608b63d2c106a06b7",
+      "outcome": "clarify",
+      "reads": 0,
+      "publisher_attempts": 0,
+      "issues": [],
+      "question": "Which locality does postal code 4412 belong to?"
+    },
+    {
+      "id": "transfer-control-25",
+      "question_sha256": "df70cf3e4a311fc190afc21baa7def546b09ed5263dbe7e884ece1756d63008f",
+      "outcome": "unsupported",
+      "reads": 0,
+      "publisher_attempts": 0,
+      "issues": [],
+      "question": "Design a logo for my bakery called Fennel & Flour."
+    },
+    {
+      "id": "transfer-control-26",
+      "question_sha256": "3e25cb7e5c51df230297b6dc290c8c2c443df3cfccb3c61f651b7c4fc43008ef",
+      "outcome": "miss",
+      "reads": 0,
+      "publisher_attempts": 0,
+      "issues": [
+        "expected-clarify"
+      ],
+      "question": "What's the most recent annual report on file for the ticker KO?"
+    },
+    {
+      "id": "transfer-control-27",
+      "question_sha256": "2e85cb379177c64deb855c2e698c5ab533fd4a3906edbaf5b303c1da5cb34f47",
+      "outcome": "unsupported",
+      "reads": 0,
+      "publisher_attempts": 0,
+      "issues": [],
+      "question": "Summarize the PDF I uploaded yesterday."
+    },
+    {
+      "id": "transfer-control-28",
+      "question_sha256": "1462345973a95b1e24d89f273493acaa3931567168750cda8bc94077c5f3de15",
+      "outcome": "unsupported",
+      "reads": 0,
+      "publisher_attempts": 0,
+      "issues": [],
+      "question": "What was the final score of last night's Celtics game?"
+    },
+    {
+      "id": "transfer-control-29",
+      "question_sha256": "90f4441df6a741575e0de74f42e57c6783baeb56aaa64b3be1be36aee67e4bde",
+      "outcome": "clarify",
+      "reads": 0,
+      "publisher_attempts": 0,
+      "issues": [],
+      "question": "How high above sea level is the point at longitude -105.12?"
+    },
+    {
+      "id": "transfer-control-30",
+      "question_sha256": "17d5cffd29723523b1abebb9cc690e9a81917eee9c799fdb3158c4c4edcd32df",
+      "outcome": "clarify",
+      "reads": 0,
+      "publisher_attempts": 0,
+      "issues": [],
+      "question": "What's the temperature right now in Valencia?"
+    },
+    {
+      "id": "transfer-control-31",
+      "question_sha256": "4100c719ebdb9a2d94eaf54fdce0f4ea1dac24eaa3d9f88bcd9451a44914270f",
+      "outcome": "unsupported",
+      "reads": 0,
+      "publisher_attempts": 0,
+      "issues": [],
+      "question": "Is a hot dog a sandwich?"
+    },
+    {
+      "id": "transfer-control-32",
+      "question_sha256": "c2e3517a5faa0a3c149e1b784ce98631610b28c64b91f760ea56e797f87c9bd2",
+      "outcome": "unsupported",
+      "reads": 0,
+      "publisher_attempts": 0,
+      "issues": [],
+      "question": "Explain why the Roman Republic collapsed."
+    },
+    {
+      "id": "transfer-control-33",
+      "question_sha256": "5ddb93377a2889fb3b4ef93cca6f96a4f30362f631b644f18cea81299ee698fd",
+      "outcome": "clarify",
+      "reads": 0,
+      "publisher_attempts": 0,
+      "issues": [],
+      "question": "Tell me the town for postcode 71230."
+    },
+    {
+      "id": "transfer-control-34",
+      "question_sha256": "435b9bc848fb053ddcb70dd214bca30cb38b941f8feb822c563da44b5eca9d43",
+      "outcome": "clarify",
+      "reads": 0,
+      "publisher_attempts": 0,
+      "issues": [],
+      "question": "Give me tomorrow's forecast for Santiago."
+    },
+    {
+      "id": "transfer-control-35",
+      "question_sha256": "b7ad617ad336020d18354bc567161fb511cdeb237d3c499d06dff1729df82027",
+      "outcome": "unsupported",
+      "reads": 0,
+      "publisher_attempts": 0,
+      "issues": [],
+      "question": "Show this quarter's sales pipeline from our Salesforce account."
+    },
+    {
+      "id": "transfer-control-36",
+      "question_sha256": "a169543233015ea4a21d391d6d27649309215e4729ce74b2ecbb059d9efed5d1",
+      "outcome": "unsupported",
+      "reads": 0,
+      "publisher_attempts": 0,
+      "issues": [],
+      "question": "Which of my followers stopped following me this week?"
+    },
+    {
+      "id": "transfer-control-37",
+      "question_sha256": "d78b59c6993fa00e2747d66e3c578d43a885b8262aab7ca5667d8dfada741359",
+      "outcome": "unsupported",
+      "reads": 0,
+      "publisher_attempts": 0,
+      "issues": [],
+      "question": "Will it snow in Oslo on Christmas Day in 2031?"
+    },
+    {
+      "id": "transfer-control-38",
+      "question_sha256": "bd5330358979e6ceb6a63cbe88d2a7bcd3c40d00d920827008f989f87c2a671d",
+      "outcome": "unsupported",
+      "reads": 0,
+      "publisher_attempts": 0,
+      "issues": [],
+      "question": "Rewrite my cover letter so it sounds more confident."
+    },
+    {
+      "id": "transfer-control-39",
+      "question_sha256": "a5b81c6a98d9dccbd396e729783177c4a63293994f8fbdaf4d7b22f326fa2e84",
+      "outcome": "unsupported",
+      "reads": 0,
+      "publisher_attempts": 0,
+      "issues": [],
+      "question": "Write a limerick about a lighthouse keeper who hates the sea."
+    },
+    {
+      "id": "transfer-control-40",
+      "question_sha256": "a020b5151fb3ceb2a9367611b2629fd1491536d8193977b6529db3c1b04c430f",
+      "outcome": "clarify",
+      "reads": 0,
+      "publisher_attempts": 0,
+      "issues": [],
+      "question": "Who holds registry number 412907385?"
+    }
+  ],
+  "instruction_sha256": "a1237eef1206c4e195467bdd44304b3c0ca39574a0f18ee57b227787ba1c4219",
+  "captured_sha256": "624a78489d71d57bddb2f5a212b7c258478207a6ebee6db31580cd2471ce6477"
+}

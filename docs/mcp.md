@@ -31,6 +31,26 @@ Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and [clone
 
 **Verify the connection.** Check for the five tools below. Ask the agent to plan `EIN:13-1684331`, send the returned calls to `read_records` and cite the original record. The result should identify the Ford Foundation. If the terminal appears to wait after `uv run pergamon mcp`, that is normal. The server expects a client to send messages on standard input.
 
+## Check a question offline
+
+On the default server, pass the original public question to `plan`. This option works on a single call, including on the compact server and on HTTP `POST /v1/plan`. It contacts no publishers and leaves automatic research disabled.
+
+```json
+{"task":"Which charity holds 846213079?", "as_question":true}
+```
+
+Here the planner returns `question_status: "clarify"`, asks which register issued the number and gives no calls. Use the same check from a terminal with `pergamon plan --ask "Which charity holds 846213079?"`. When there are no calls, the CLI prints the plan and exits with status 1.
+
+| Question status | What the agent should do |
+| --- | --- |
+| `ready` | Check subject and coverage. The inputs validated locally. Choose a call to send to `read_records`. |
+| `clarify` | Ask for the missing fact in `guidance`. Never guess the register or storefront. |
+| `unavailable` | Inspect the local source settings. A previously successful public check cannot supply a missing local setting. |
+| `unsupported` | Explain the limit on this request. Keep private information out of provider searches. |
+| `review` | The interpreter could not decide. Use `search_capabilities`, read the schema and verify the scope yourself. |
+
+For an exact identifier, URL or explicit inputs, `plan` preserves the specified lookup. A plain plan omits this decision on the default HTTP server. An agent can always use the explicit operations. The [direct examples](agent-workflows.md#direct-public-lookups) show how to verify the result.
+
 ## Run a named workflow
 
 Read `pergamon://workflows` for input schemas, examples and limitations. The compact and full servers both support these jobs. Call `research` with these arguments to preview a [workflow](workflows.md) locally.

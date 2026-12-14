@@ -33,6 +33,13 @@ def one(route: Route | None, capability: str) -> dict:
     return matches[0].options
 
 
+def test_world_bank_labor_force_unemployed_percentage():
+    route = interpret("World Bank: What percent of Italy's labor force was unemployed in 2019?")
+    options = one(route, "indicators.series")
+    assert options["country"] == "IT" and options["indicator"] == "SL.UEM.TOTL.ZS"
+    assert options["year"] == 2019
+
+
 ROUTES = [
     "Where is First Citizens Bank headquartered?",
     "Which bank has FDIC certificate 3510?",

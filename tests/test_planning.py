@@ -37,6 +37,68 @@ def test_planning_repairs_and_executes_only_valid_inputs(local):
 
 
 @pytest.mark.parametrize(
+    ("task", "status", "hint"),
+    [
+        ("Find the latest annual report filing for MSFT.", "clarify", "form"),
+        ("Get the most recent annual filing for Nike.", "clarify", "form"),
+        ("Pull the latest annual report for Costco.", "clarify", "form"),
+        ("Show the latest annual report that IBM filed with the SEC.", "clarify", "form"),
+        ("What's the latest annual report on file for the ticker V?", "clarify", "form"),
+        ("Who publishes the app whose App Store ID is 570060128?", "clarify", "country"),
+        ("Which charity holds 846213079?", "clarify", "register"),
+        ("Which company is registered under number 407318295?", "clarify", "register"),
+        ("Look up the organization with identifier 923456781.", "clarify", "register"),
+        ("How many stars does the app with ID 570060128 have in the App Store?",
+         "clarify", "country"),
+        ("Give me my bank account balance.", "unsupported", "public"),
+        ("CIK:789019", "unavailable", "configuration"),
+        ("Who made a zindle?", "review", "lookup"),
+    ],
+)
+def test_local_decisions_preserve_reason_without_offering_a_read(local, task, status, hint):
+    result = local.post("/v1/plan", json={"task": task, "as_question": True})
+    plan = result.raise_for_status().json()
+    assert plan["question_status"] == status and not plan["calls"]
+    assert hint in plan["guidance"].lower()
+    if status in {"clarify", "unsupported"}:
+        assert not plan["candidates"]
+    if status == "unavailable":
+        assert "PERGAMON_CONTACT_EMAIL" in str(plan["candidates"])
+
+
+def test_per_request_question_opt_in_does_not_enable_execution(local):
+    query = {"task": "EIN:13-1684331"}
+    default = local.post("/v1/plan", json=query).raise_for_status().json()
+    assert "question_status" not in default
+    response = local.post("/v1/plan", json={**query, "as_question": True})
+    annotated = response.raise_for_status().json()
+    assert annotated.pop("question_status") == "ready"
+    assert annotated == default and annotated["calls"][0]["options"]["ein"] == "131684331"
+    assert local.post("/v1/plan", json=query).json() == default
+    assert local.post("/v1/plan", json={**query, "as_question": "false"}).status_code == 422
+    assert local.post("/v1/ask", json={"question": query["task"]}).status_code == 404
+
+
+def test_app_publisher_lookup_preserves_the_named_country(local):
+    request = {"task": "Who publishes App Store ID 570060128 in Canada?", "as_question": True}
+    plan = local.post("/v1/plan", json=request).raise_for_status().json()
+    (app,) = plan["calls"]
+    assert plan["question_status"] == "ready" and app["provider"] == "itunes"
+    assert app["options"] == {"country": "CA", "app_id": 570060128}
+
+
+def test_cli_local_question_status_and_ready_plan_roundtrip(tmp_path, capsys):
+    assert main(["plan", "--ask", "Which charity holds 846213079?"]) == 1
+    assert json.loads(capsys.readouterr().out)["question_status"] == "clarify"
+    assert main(["plan", "--ask", "Q312"]) == 0
+    path = tmp_path / "plan.json"
+    path.write_text(capsys.readouterr().out)
+    assert json.loads(path.read_text())["question_status"] == "ready"
+    assert main(["records", str(path), "--preview"]) == 0
+    assert json.loads(capsys.readouterr().out)["sources"][0]["status"] == "ready"
+
+
+@pytest.mark.parametrize(
     ("reference", "provider", "field", "expected"),
     [
         ("https://github.com/astral-sh/uv", "github", "repo", "uv"),
@@ -59,12 +121,26 @@ def test_prepare_reference_roundtrips(local, reference, provider, field, expecte
     )
 
 
+def test_plan_identifies_the_reporter_and_edition_without_guessing_the_record(local):
+    cases = local.post("/v1/plan", json={"task": "347 U.S. 483"}).raise_for_status().json()
+    assert cases["route"] == "identifier"
+    (call,) = cases["calls"]
+    assert (call["provider"], call["capability"]) == ("us-reports", "cases.search")
+    assert call["options"] == {"volume": 347, "first_page": 483}
+    edition = "6a09041b-0f79-3278-88d9-0552dd28d37f"
+    record = local.post("/v1/plan", json={"task": f"https://musicbrainz.org/release/{edition}"})
+    (release,) = record.raise_for_status().json()["calls"]
+    assert (release["provider"], release["capability"]) == ("musicbrainz", "releases.get")
+    assert release["options"] == {"mbid": edition}
+
+
 def test_no_url_proxy_or_ambiguous_identifiers(local):
     for value in [
         "https://github.com.invalid/org/repo",
         "https://github.com/org/repo?key=x",
         "123456",
         "https://unknown.test/doi",
+        "https://musicbrainz.org/release/6a09041b-0f79-3278-88d9-0552dd28d37f?track=1",
         "PMID:abc",
         "book a flight to Lisbon",
     ]:

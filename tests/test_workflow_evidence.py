@@ -135,7 +135,7 @@ def test_independent_subject_sets_cover_different_records():
     from checks import load_suite
 
     seen: set[str] = set()
-    for panel in ("open", "unseen", "holdout"):
+    for panel in ("open", "unseen", "holdout", "transfer"):
         suite = SUITES / panel
         prompts, _, _ = load_suite(suite)
         targets = TypeAdapter(list[Target]).validate_json((suite / "proof.json").read_bytes())
@@ -160,6 +160,8 @@ def test_independent_subject_sets_cover_different_records():
         ("holdout", "holdout-first"),
         ("holdout", "holdout-replay"),
         ("holdout", "holdout-final"),
+        ("transfer", "transfer-first"),
+        ("transfer", "transfer-replay"),
     ],
 )
 def test_all_attempts_reconcile_with_the_frozen_subjects_and_controls(panel, run, tmp_path):
@@ -168,7 +170,8 @@ def test_all_attempts_reconcile_with_the_frozen_subjects_and_controls(panel, run
 
     suite = SUITES / panel
     cases, controls, _ = load_suite(suite)
-    data = json.loads((DATA / f"{run}.json").read_bytes())
+    root = DATA.parent / "0.9" if panel == "transfer" else DATA
+    data = json.loads((root / f"{run}.json").read_bytes())
     rows = TypeAdapter(list[Receipt]).validate_python(data["results"])
     warm = TypeAdapter(list[Receipt]).validate_python(data["warm_results"])
     assert [r.id for r in rows] == [q.id for q in [*cases, *controls]]
@@ -197,6 +200,68 @@ def test_all_attempts_reconcile_with_the_frozen_subjects_and_controls(panel, run
     generated = json.loads(args.output.read_bytes())
     for key in generated.keys() - {"version", "completed_at"}:
         assert data[key] == generated[key]
+
+
+def test_transfer_panel_requires_original_inputs_and_records_every_miss():
+    from hashlib import sha256
+
+    from verify_selections import PANELS, Trial, verify
+
+    suite, report = PANELS["0.9"]
+    names = set()
+    for line in (suite / "SHA256SUMS").read_text().splitlines():
+        digest, name = line.split()
+        assert sha256((suite / name).read_bytes()).hexdigest() == digest
+        names.add(name)
+    assert names == {"questions.json", "controls.json", "identities.json", "proof.json"}
+    run = Trial.model_validate_json(report.read_bytes())
+    instructions = report.with_name("agent-instructions.txt").read_bytes()
+    assert run.instruction_sha256 == sha256(instructions).hexdigest()
+    checked = verify(run, suite)
+    assert len(checked) == len({row.response_sha256 for _, row in checked.values()}) == 98
+    assert sum(len(row.fields) for _, row in checked.values()) == 344
+    assert run.controls.passed == 37
+    assert run.controls.reads == 1 and run.controls.publisher_attempts == 0
+    assert not run.questions.bad_citations
+    with pytest.raises(ValueError, match="Suite changed"):
+        verify(run, PANELS["0.6"][0])
+
+
+def test_replayed_agent_decisions_cover_the_same_targets_and_count_all_attempts():
+    from agent_trial import Report
+    from checks import Case, load_suite
+    from compare_runs import question_sha256, suite_sha256
+    from verify_selections import PANELS, counts
+
+    suite, original = PANELS["0.9"]
+    cases, controls, _ = load_suite(suite)
+    targets = TypeAdapter(list[Target]).validate_json((suite / "proof.json").read_bytes())
+    expected = {target.id: target.record_id for target in targets}
+    run = Report.model_validate_json(original.with_name("agent-replay.json").read_bytes())
+    assert run.suite_sha256 == suite_sha256(suite)
+    assert run.questions == counts(run.results[: len(cases)])
+    assert run.controls == counts(run.results[len(cases) :])
+    for item, result in zip([*cases, *controls], run.results, strict=True):
+        assert (result.id, result.question) == (item.id, item.question)
+        assert result.question_sha256 == question_sha256(item.question)
+        if isinstance(item, Case):
+            if not result.issues:
+                assert result.outcome == "answered" and result.selected == expected[item.id]
+                assert result.read and result.reads > 0 and result.publisher_attempts > 0
+                assert result.capture_sha256 and re.fullmatch("[a-f0-9]{64}", result.capture_sha256)
+        else:
+            if result.reads or result.publisher_attempts:
+                assert "unsolicited-request" in result.issues
+            if not result.issues:
+                assert result.outcome == item.status
+    assert run.passed == (
+        run.questions.passed >= 90
+        and run.controls.passed >= 38
+        and not run.controls.reads
+        and not run.controls.publisher_attempts
+        and not run.questions.bad_citations
+        and not run.controls.bad_citations
+    )
 
 
 def test_agent_results_require_witnessed_targets_and_report_the_control_misses():
@@ -230,12 +295,13 @@ def test_selection_checker_rejects_a_different_subject_field_or_publisher():
             verify(changed)
 
 
-@pytest.mark.parametrize("panel", ["unseen", "holdout"])
+@pytest.mark.parametrize("panel", ["unseen", "holdout", "transfer"])
 def test_independent_identity_results_keep_every_pair(panel):
     from checks import load_suite
     from identities import score
 
     _, _, pairs = load_suite(SUITES / panel)
-    published = json.loads((DATA / f"{panel}-identity.json").read_bytes())
+    root = DATA.parent / "0.9" if panel == "transfer" else DATA
+    published = json.loads((root / f"{panel}-identity.json").read_bytes())
     assert len(pairs) == len(published["results"]) == 100
     assert score(pairs) == published

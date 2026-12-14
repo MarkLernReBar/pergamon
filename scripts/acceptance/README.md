@@ -1,5 +1,7 @@
 # Can the gateway answer a question on its own?
 
+The [0.9 study](../../docs/benchmarks/0.9/README.md) compares a calling agent with the standalone interpreter. It includes an offline verifier, public examples and instructions for running the selection exercise with a local agent.
+
 An agent knows what it needs, but may not know a provider name, a board token or a record ID. This benchmark starts with that agent's question and tests the returned evidence against specific facts.
 
 **In the 0.3 baseline, selecting a source and getting an executable plan were very different outcomes.** In 206 supported requests, the expected operation appeared among the first three suggestions 201 times. The plan actually supplied a ready call to an expected operation 36 times. In 29 other plans every executable call was for a different operation. See the [per-question plans](../../docs/benchmarks/0.3/planning.json).

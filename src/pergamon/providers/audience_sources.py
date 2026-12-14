@@ -136,7 +136,7 @@ class WikimediaPageviewsAdapter(SourceAdapter):
             capabilities=(
                 CapabilityDescriptor(
                     id="articles.pageviews",
-                    summary="Daily pageviews for one Wikipedia article over a date range.",
+                    summary="Count views of one Wikipedia article by day over a date range.",
                     input_model=PageviewsOptions,
                 ),
                 CapabilityDescriptor(

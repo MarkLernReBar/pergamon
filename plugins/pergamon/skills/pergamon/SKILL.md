@@ -1,6 +1,6 @@
 ---
 name: pergamon
-description: Use Pergamon, the self-hosted public/open data gateway, to search and fetch records from 1,448 built-in providers (Crossref, PubMed, arXiv, SEC, USAspending, World Bank, job boards, Socrata, CKAN, GBIF, Open-Meteo, UniProt, and more) over HTTP or MCP. Covers provider discovery, capability schemas, execution, provenance handling, error retry rules, and the hard limits on unsafe or paid sources.
+description: Use Pergamon, the self-hosted public/open data gateway, to search and fetch records from 1,452 built-in providers (Crossref, PubMed, arXiv, SEC, USAspending, World Bank, job boards, Socrata, CKAN, GBIF, Open-Meteo, UniProt, and more) over HTTP or MCP. Covers provider discovery, capability schemas, execution, provenance handling, error retry rules, and the hard limits on unsafe or paid sources.
 ---
 
 # Pergamon
@@ -27,7 +27,19 @@ Clarify missing context before searching. A number alone does not identify a cha
 register. A ticker alone does not choose a filing form or reporting authority. Ratings
 depend on the App Store country. Ask for the missing information if several answers
 could be correct. A default in an API schema cannot resolve that choice for the user.
-For plain English use `pergamon ask "..." --preview` for an offline check.
+Before choosing a source, check the public question locally with `plan` and
+`as_question=true`, or `pergamon plan --ask "..."`. Read `question_status` and `guidance`.
+For `clarify`, ask for the missing detail. For `unsupported`, explain the coverage limit.
+For `unavailable`, check source setup or find an equivalent public source. For `review`,
+search the directory yourself. A `ready` call has valid inputs only. Verify that the
+source covers the requested subject, period and jurisdiction before any read.
+Never send guessed identifiers or private questions to a publisher.
+
+For a US Reports citation such as `347 U.S. 483`, use `plan` to search the opening page.
+Compare the case name and court before reading `detail`. For a Washington State bill,
+use the biennium and number, then check the version before following its action history.
+For a music release, match the edition before using track durations. For a US committee,
+check the FEC ID, cycle and coverage date before comparing dollar amounts.
 
 ## Start with the user's task
 

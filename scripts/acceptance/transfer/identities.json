@@ -1,0 +1,1813 @@
+[
+  {
+    "id": "transfer-identity-001",
+    "left": {
+      "name": "Juniperdale Electric SARL",
+      "address": "3 rue du Moulin, 26111 Valcombrette",
+      "jurisdiction": "France",
+      "identifiers": {
+        "siren": "722201126"
+      }
+    },
+    "right": {
+      "name": "Juniperdale Electric SARL",
+      "address": "24 avenue des Tilleuls, 56748 Port-Verdelle",
+      "jurisdiction": "France",
+      "identifiers": {
+        "siren": "249 224 452"
+      }
+    },
+    "same": false,
+    "reason": "Same name in two different French communes with two different SIREN numbers; separate companies."
+  },
+  {
+    "id": "transfer-identity-002",
+    "left": {
+      "name": "Kestrelley Roofing Co.",
+      "address": "148 Gilded Oak Lane, Norvelmere, PA 86918",
+      "jurisdiction": "PA"
+    },
+    "right": {
+      "name": "Kestrelhaven Roofing Co.",
+      "address": "148 Gilded Oak Lane, Wendlewick, PA 90749",
+      "jurisdiction": "Pennsylvania"
+    },
+    "same": false,
+    "reason": "The distinctive word in the name differs, and the same street name and number sit in two different towns."
+  },
+  {
+    "id": "transfer-identity-003",
+    "left": {
+      "name": "Cinderley Brewing Ltd.",
+      "address": "5492 Hazel Brake Dr, Ste 239, Brindleport, MO 10056",
+      "jurisdiction": "MO"
+    },
+    "right": {
+      "name": "Cinderley Brewing Ltd",
+      "address": "5492 Hazel Brake Drive, Suite 239, Brindleport, MO 10056",
+      "jurisdiction": "MO"
+    },
+    "same": true,
+    "reason": "Identical name apart from a trailing period on the legal form, at the same full street address."
+  },
+  {
+    "id": "transfer-identity-004",
+    "left": {
+      "name": "Mallowridge Surveying Corp.",
+      "address": "3325 Fallow Avenue, Vandeldale, AZ 93608",
+      "jurisdiction": "AZ",
+      "identifiers": {
+        "uei": "SR2E5CWLDJG8"
+      }
+    },
+    "right": {
+      "name": "Mallowridge Surveying Inc.",
+      "address": "8279 Millrace Boulevard, Zellingport, OH 29894",
+      "jurisdiction": "OH",
+      "identifiers": {
+        "uei": "5XSBJ86M5ZC2"
+      }
+    },
+    "same": false,
+    "reason": "Same words but different legal forms, in different states and with different UEI values; separate legal entities."
+  },
+  {
+    "id": "transfer-identity-005",
+    "left": {
+      "name": "Pippinbrook and Ospreyridge Plumbing LLC",
+      "address": "9221 North Sparrow Drive, Mordanport, OH 18386",
+      "jurisdiction": "Ohio",
+      "identifiers": {
+        "uei": "P18EAQP365M0"
+      }
+    },
+    "right": {
+      "name": "Pippinbrook & Ospreyridge Plumbing LLC",
+      "address": "9221 N Sparrow Dr, Mordanport, OH 18386",
+      "jurisdiction": "OH",
+      "identifiers": {
+        "uei": "P18EAQP365M0"
+      }
+    },
+    "same": true,
+    "reason": "Same UEI and the same street address; the name writes the connective as an ampersand on one record and as a word on the other."
+  },
+  {
+    "id": "transfer-identity-006",
+    "left": {
+      "name": "Tansyley Staffing Inc.",
+      "address": "7518 Furrow Avenue, Merrinburn, CO 18438",
+      "jurisdiction": "CO",
+      "identifiers": {
+        "ein": "20-0640921"
+      }
+    },
+    "right": {
+      "name": "Tansyley Staffing Corp.",
+      "address": "3305 Cinder Hill Parkway, Kelbyford, NC 67340",
+      "jurisdiction": "NC",
+      "identifiers": {
+        "ein": "44-2300412"
+      }
+    },
+    "same": false,
+    "reason": "Same words but different legal forms, in different states and with different EIN values; separate legal entities."
+  },
+  {
+    "id": "transfer-identity-007",
+    "left": {
+      "name": "Orchidbrook Analytics LLC",
+      "address": "180 Drover Lane, Dunnockwick, WI 63280",
+      "jurisdiction": "WI"
+    },
+    "right": {
+      "name": "Orchidgate Analytics LLC",
+      "address": "180 Drover Lane, Havervale, WI 64043",
+      "jurisdiction": "Wisconsin"
+    },
+    "same": false,
+    "reason": "The distinctive word in the name differs, and the same street name and number sit in two different towns."
+  },
+  {
+    "id": "transfer-identity-008",
+    "left": {
+      "name": "Thistlegate Savings Bank",
+      "address": "5410 Teasel Avenue, Corvinport, IN 72126",
+      "jurisdiction": "IN",
+      "identifiers": {
+        "fdic_cert": "9695"
+      }
+    },
+    "right": {
+      "name": "Thistlegate Savings Bank",
+      "address": "8528 Tallow Lane, Wendlemere, MN 31005",
+      "jurisdiction": "MN",
+      "identifiers": {
+        "fdic_cert": "20888"
+      }
+    },
+    "same": false,
+    "reason": "Same bank name in two states with two different FDIC certificate numbers; two separate institutions."
+  },
+  {
+    "id": "transfer-identity-009",
+    "left": {
+      "name": "Ivoryvale's Pottery LLC",
+      "address": "1660 South Harvest Moon Court, Kelbyport, WA 86442",
+      "jurisdiction": "WA"
+    },
+    "right": {
+      "name": "Ivoryvales Pottery LLC",
+      "address": "1660 S Harvest Moon Ct, Kelbyport, WA 86442",
+      "jurisdiction": "WA"
+    },
+    "same": true,
+    "reason": "Identical name apart from a possessive apostrophe, at the same full street address."
+  },
+  {
+    "id": "transfer-identity-010",
+    "left": {
+      "name": "Fifth Dappledale Plumbing LLC",
+      "address": "1046 Whistler Court, Zellington, TX 48271",
+      "jurisdiction": "TX"
+    },
+    "right": {
+      "name": "Third Dappledale Plumbing LLC",
+      "address": "7397 Bellwether Road, Zellington, TX 48187",
+      "jurisdiction": "TX"
+    },
+    "same": false,
+    "reason": "The names differ in a numbered ordinal word that is not a spelling variant of the other, and the street addresses differ."
+  },
+  {
+    "id": "transfer-identity-011",
+    "left": {
+      "name": "Yarrowdale Salvage Ltd",
+      "jurisdiction": "Ontario",
+      "identifiers": {
+        "lei": "2N6Y00CDNKLSC5G8P542"
+      }
+    },
+    "right": {
+      "name": "Yarrowdale Salvage Ltd",
+      "jurisdiction": "British Columbia",
+      "identifiers": {
+        "lei": "G92D00IGBSQ27XWM5443"
+      }
+    },
+    "same": false,
+    "reason": "Same name in two provinces with two different LEIs; separate legal entities."
+  },
+  {
+    "id": "transfer-identity-012",
+    "left": {
+      "name": "Yarrowthorpe Brasserie SAS",
+      "address": "6 rue des Tisserands, 74330 Marenvelle",
+      "jurisdiction": "France",
+      "identifiers": {
+        "siren": "621852482"
+      }
+    },
+    "right": {
+      "name": "Les Yarrowthorpe Brasserie SAS",
+      "jurisdiction": "France",
+      "identifiers": {
+        "siren": "621852482"
+      }
+    },
+    "same": true,
+    "reason": "Same SIREN; one record carries a leading article and no address, the other has an address."
+  },
+  {
+    "id": "transfer-identity-013",
+    "left": {
+      "name": "7th Yarrowcroft Distributing LLC",
+      "address": "7514 Bellwether Parkway, Ullenton, UT 69389",
+      "jurisdiction": "UT"
+    },
+    "right": {
+      "name": "2nd Yarrowcroft Distributing LLC",
+      "address": "5557 Tamarack Mill Avenue, Ullenton, UT 61817",
+      "jurisdiction": "UT"
+    },
+    "same": false,
+    "reason": "The names differ in a numbered ordinal word that is not a spelling variant of the other, and the street addresses differ."
+  },
+  {
+    "id": "transfer-identity-014",
+    "left": {
+      "name": "Yarrowmere Bakery Ltda",
+      "jurisdiction": "Bahia",
+      "identifiers": {
+        "cnpj": "92587471000166"
+      }
+    },
+    "right": {
+      "name": "Yarrowmere Bakery Ltda",
+      "jurisdiction": "Paraná",
+      "identifiers": {
+        "cnpj": "89.392.842/0001-40"
+      }
+    },
+    "same": false,
+    "reason": "Same name in two Brazilian states with two different CNPJ roots; separate companies."
+  },
+  {
+    "id": "transfer-identity-015",
+    "left": {
+      "name": "Rowanmere Packaging Inc.",
+      "address": "9644 Cinder Hill Dr, Merrinwick, MI 70030",
+      "jurisdiction": "MI",
+      "identifiers": {
+        "ein": "68-7302559"
+      }
+    },
+    "right": {
+      "name": "Rowanmere Packaging Inc.",
+      "address": "4895 Drover Parkway, Vandelfield, MI 17394",
+      "jurisdiction": "MI",
+      "identifiers": {
+        "ein": "68-7302559"
+      }
+    },
+    "same": true,
+    "reason": "Same EIN and identical name; the records give two different establishment addresses of one operator."
+  },
+  {
+    "id": "transfer-identity-016",
+    "left": {
+      "name": "Plovercroft Mechanical Inc.",
+      "address": "4061 Windlass Drive, Mordanby, IN 87772",
+      "jurisdiction": "IN",
+      "identifiers": {
+        "ein": "59-5788087"
+      }
+    },
+    "right": {
+      "name": "Yarrowfell Electric LLC",
+      "address": "239 Drover Road, Hollinwick, PA 26216",
+      "jurisdiction": "PA",
+      "identifiers": {
+        "ein": "59-5788082"
+      }
+    },
+    "same": false,
+    "reason": "Different names, addresses and states, and EIN values that differ in the last character; separate entities."
+  },
+  {
+    "id": "transfer-identity-017",
+    "left": {
+      "name": "Industria Zephyrholt Ltda",
+      "jurisdiction": "Brazil",
+      "identifiers": {
+        "cnpj": "46.808.962/0001-72"
+      }
+    },
+    "right": {
+      "name": "Indústria Zephyrholt Ltda",
+      "jurisdiction": "Brazil",
+      "identifiers": {
+        "cnpj": "46808962000172"
+      }
+    },
+    "same": true,
+    "reason": "Same CNPJ and country; one record drops the accent in the first word."
+  },
+  {
+    "id": "transfer-identity-018",
+    "left": {
+      "name": "Menuiserie Quillstead Société à responsabilité limitée",
+      "jurisdiction": "France",
+      "identifiers": {
+        "siren": "455 817 064"
+      }
+    },
+    "right": {
+      "name": "Menuiserie Quillstead SARL",
+      "jurisdiction": "France",
+      "identifiers": {
+        "siren": "455817064"
+      }
+    },
+    "same": true,
+    "reason": "Same SIREN and name; the legal form is abbreviated on one record and written out on the other."
+  },
+  {
+    "id": "transfer-identity-019",
+    "left": {
+      "name": "Café Emberholt SAS",
+      "jurisdiction": "France",
+      "identifiers": {
+        "lei": "X03N00H4S5TQGSYRG858"
+      }
+    },
+    "right": {
+      "name": "Cafe Emberholt SAS",
+      "jurisdiction": "France",
+      "identifiers": {
+        "lei": "X03N00H4S5TQGSYRG858"
+      }
+    },
+    "same": true,
+    "reason": "Same LEI and jurisdiction; one record drops the accent in the first word."
+  },
+  {
+    "id": "transfer-identity-020",
+    "left": {
+      "name": "FLINTFELL BAKERY, INC.",
+      "address": "3699 KILN LANE, ULLENWICK, WA 76631",
+      "jurisdiction": "WA"
+    },
+    "right": {
+      "name": "Flintfell Bakery Inc.",
+      "address": "3699 Kiln Lane, Ullenwick, WA 76631",
+      "jurisdiction": "Washington"
+    },
+    "same": true,
+    "reason": "Identical name and address; one record is in capitals with a comma before the legal form."
+  },
+  {
+    "id": "transfer-identity-021",
+    "left": {
+      "name": "Yarrowvale Fiskeri ASA",
+      "jurisdiction": "Norway",
+      "identifiers": {
+        "orgnr": "807249266"
+      }
+    },
+    "right": {
+      "name": "YARROWVALE FISKERI ASA",
+      "jurisdiction": "Norway",
+      "identifiers": {
+        "orgnr": "807 249 266"
+      }
+    },
+    "same": true,
+    "reason": "Same organisation number and country; only letter case and number spacing differ."
+  },
+  {
+    "id": "transfer-identity-022",
+    "left": {
+      "name": "Moellerstein Werkzeugbau AG",
+      "jurisdiction": "Germany",
+      "identifiers": {
+        "lei": "JVV500YRE0ER19HPOT52"
+      }
+    },
+    "right": {
+      "name": "Möllerstein Werkzeugbau AG",
+      "jurisdiction": "Germany",
+      "identifiers": {
+        "lei": "JVV500YRE0ER19HPOT52"
+      }
+    },
+    "same": true,
+    "reason": "Same LEI and jurisdiction; the umlaut is written once with the diacritic and once as its standard digraph."
+  },
+  {
+    "id": "transfer-identity-023",
+    "left": {
+      "name": "Fennelridge Timberworks Inc.",
+      "address": "3670 West Dovecote Road, Suite 299, Jessupburn, GA 94981",
+      "jurisdiction": "GA"
+    },
+    "right": {
+      "name": "Cindermere Laundry Corp.",
+      "address": "3670 W Dovecote Rd, Ste 299, Jessupburn, GA 94981",
+      "jurisdiction": "GA"
+    },
+    "same": false,
+    "reason": "Two businesses with entirely different legal names that share one building address; a shared address does not make them the same operator."
+  },
+  {
+    "id": "transfer-identity-024",
+    "left": {
+      "name": "Pippinmoor Orchards Inc.",
+      "address": "3521 Larkin Lane, Orrinvale, MO 70952",
+      "jurisdiction": "MO",
+      "identifiers": {
+        "ein": "14-1960178"
+      }
+    },
+    "right": {
+      "name": "Pippinmoor Orchards LLC",
+      "address": "5400 Whistler Avenue, Ravenby, TN 84410",
+      "jurisdiction": "TN",
+      "identifiers": {
+        "ein": "39-3840798"
+      }
+    },
+    "same": false,
+    "reason": "Same words but different legal forms, in different states and with different EIN values; separate legal entities."
+  },
+  {
+    "id": "transfer-identity-025",
+    "left": {
+      "name": "Bramblegate Insulation LLC",
+      "address": "5449 S Teasel Dr, Ste 137, Vandelmere, KY 88535",
+      "jurisdiction": "KY",
+      "identifiers": {
+        "ein": "44-8619220"
+      }
+    },
+    "right": {
+      "name": "Bramblegate Insulation Limited Liability Company",
+      "address": "5449 South Teasel Drive, Suite 137, Vandelmere, KY 88535",
+      "jurisdiction": "Kentucky",
+      "identifiers": {
+        "ein": "44-8619220"
+      }
+    },
+    "same": true,
+    "reason": "Same EIN, same street address and state; the legal form is abbreviated on one record and written out on the other."
+  },
+  {
+    "id": "transfer-identity-026",
+    "left": {
+      "name": "Brambleford & Tansycombe Brewing Inc.",
+      "address": "1099 Sable Rd, Ste 29, Aldousby, WI 88221",
+      "jurisdiction": "WI"
+    },
+    "right": {
+      "name": "Brambleford and Tansycombe Brewing Inc.",
+      "address": "1099 Sable Road, Suite 29, Aldousby, WI 88221",
+      "jurisdiction": "WI"
+    },
+    "same": true,
+    "reason": "Identical name apart from an ampersand versus 'and', at the same full street address."
+  },
+  {
+    "id": "transfer-identity-027",
+    "left": {
+      "name": "Ospreyholt Foundry Inc.",
+      "address": "2707 Tinderbox Avenue, Dunnockport, GA 53389",
+      "jurisdiction": "GA"
+    },
+    "right": {
+      "name": "Ospreymere Foundry Inc.",
+      "address": "2709 Tinderbox Avenue, Dunnockport, GA 53389",
+      "jurisdiction": "GA"
+    },
+    "same": false,
+    "reason": "The names differ in one distinctive word and the street numbers differ; they are neighbouring but separate businesses."
+  },
+  {
+    "id": "transfer-identity-028",
+    "left": {
+      "name": "Cinderford Millwork Limited",
+      "jurisdiction": "ON",
+      "identifiers": {
+        "lei": "omnb00fsk1s3moete527"
+      }
+    },
+    "right": {
+      "name": "The Cinderford Millwork Ltd",
+      "jurisdiction": "Ontario",
+      "identifiers": {
+        "lei": "OMNB00FSK1S3MOETE527"
+      }
+    },
+    "same": true,
+    "reason": "Same LEI (one copy lower-case) and province; a leading article and the written-out legal form differ."
+  },
+  {
+    "id": "transfer-identity-029",
+    "left": {
+      "name": "Harrowgate Staffing Corp.",
+      "address": "3127 Furrow Blvd, Ste 639, Ullenby, VA 43149",
+      "jurisdiction": "VA"
+    },
+    "right": {
+      "name": "Harrowgate Staffing Corp.",
+      "address": "3127 Furrow Boulevard, Suite 639, Ullenby, VA 43149",
+      "jurisdiction": "VA"
+    },
+    "same": true,
+    "reason": "Identical name; the suite and boulevard words are spelled out versus abbreviated at the same address."
+  },
+  {
+    "id": "transfer-identity-030",
+    "left": {
+      "name": "St. Sorrelstead Roofing Inc.",
+      "address": "5052 Quoin Parkway, Kelbyburn, TX 64571",
+      "jurisdiction": "TX"
+    },
+    "right": {
+      "name": "Saint Sorrelstead Roofing Inc.",
+      "address": "5052 Quoin Parkway, Kelbyburn, TX 64571",
+      "jurisdiction": "TX"
+    },
+    "same": true,
+    "reason": "Identical name apart from 'St.' versus 'Saint', at the same full street address."
+  },
+  {
+    "id": "transfer-identity-031",
+    "left": {
+      "name": "Sedgethorpe Brewing AG",
+      "jurisdiction": "Germany",
+      "identifiers": {
+        "lei": "NXPQ00JSLTV5K95QOP51"
+      }
+    },
+    "right": {
+      "name": "Sedgethorpe Brewing GmbH",
+      "jurisdiction": "Germany",
+      "identifiers": {
+        "lei": "EW7X0097NB8VB2LWNZ86"
+      }
+    },
+    "same": false,
+    "reason": "Same words but a GmbH and an AG with two different LEIs; separate legal entities."
+  },
+  {
+    "id": "transfer-identity-032",
+    "left": {
+      "name": "Lanternbrook & Fennelthorpe Cold Storage LLC",
+      "address": "7308 Bellwether Pkwy, Ste 15, Brindledale, OR 10726",
+      "jurisdiction": "OR"
+    },
+    "right": {
+      "name": "Lanternbrook and Fennelthorpe Cold Storage LLC",
+      "address": "7308 Bellwether Parkway, Suite 15, Brindledale, OR 10726",
+      "jurisdiction": "OR"
+    },
+    "same": true,
+    "reason": "Identical name apart from an ampersand versus 'and', at the same full street address."
+  },
+  {
+    "id": "transfer-identity-033",
+    "left": {
+      "name": "Tansymere Print Shop Inc.",
+      "jurisdiction": "VA",
+      "identifiers": {
+        "lei": "5K0J00NN7U62T5TPOO62"
+      }
+    },
+    "right": {
+      "name": "Tansyfell Print Shop Inc.",
+      "jurisdiction": "Virginia",
+      "identifiers": {
+        "lei": "H1U4009ETYXODZYIJ993"
+      }
+    },
+    "same": false,
+    "reason": "Similar names with one distinctive word changed and two different LEI values; separate entities."
+  },
+  {
+    "id": "transfer-identity-034",
+    "left": {
+      "name": "Pippinford Salvage Incorporated",
+      "address": "110 Tallow Dr, Aldousdale, BC E0P5S9",
+      "jurisdiction": "BC"
+    },
+    "right": {
+      "name": "Pippinford Salvage Inc.",
+      "address": "110 Tallow Drive, Aldousdale, BC E0P 5S9",
+      "jurisdiction": "British Columbia"
+    },
+    "same": true,
+    "reason": "Identical name apart from the legal form being abbreviated versus written out; the same Canadian street address and province."
+  },
+  {
+    "id": "transfer-identity-035",
+    "left": {
+      "name": "St. Zephyrwick Cabinetry Inc.",
+      "address": "637 Cooper Row Street, Norvelby, TN 93284",
+      "jurisdiction": "TN"
+    },
+    "right": {
+      "name": "St. Zephyrley Cabinetry Inc.",
+      "address": "8092 Sparrow Boulevard, Norvelby, TN 52749",
+      "jurisdiction": "TN"
+    },
+    "same": false,
+    "reason": "Both names begin with 'St.' but the following distinctive words are different, and the addresses differ."
+  },
+  {
+    "id": "transfer-identity-036",
+    "left": {
+      "name": "Flintmere Hydronics LLC",
+      "address": "1438 Bobbin Drive, Kelbymere, GA 60724",
+      "jurisdiction": "GA"
+    },
+    "right": {
+      "name": "Flintcombe Hydronics LLC",
+      "address": "1436 Bobbin Drive, Kelbymere, GA 60724",
+      "jurisdiction": "GA"
+    },
+    "same": false,
+    "reason": "The names differ in one distinctive word and the street numbers differ; they are neighbouring but separate businesses."
+  },
+  {
+    "id": "transfer-identity-037",
+    "left": {
+      "name": "Junipergate Timberworks Corp.",
+      "address": "9691 Cobble Run Pkwy, Wexelby, UT 80600",
+      "jurisdiction": "UT",
+      "identifiers": {
+        "ein": "16-2440909"
+      }
+    },
+    "right": {
+      "name": "Junipergate Timberworks Corp.",
+      "address": "4329 Cobble Run Road, Pennelport, UT 70034",
+      "jurisdiction": "UT",
+      "identifiers": {
+        "ein": "16-2440909"
+      }
+    },
+    "same": true,
+    "reason": "Same EIN and identical name; the records give two different establishment addresses of one operator."
+  },
+  {
+    "id": "transfer-identity-038",
+    "left": {
+      "name": "The Umberford Orchards LLC",
+      "address": "1893 Lantern Wick Parkway, Orrinfield, TX 53804",
+      "jurisdiction": "Texas"
+    },
+    "right": {
+      "name": "Umberford Orchards LLC",
+      "address": "1893 Lantern Wick Pkwy, Orrinfield, TX 53804",
+      "jurisdiction": "TX"
+    },
+    "same": true,
+    "reason": "Identical name apart from a leading 'The', at the same full street address."
+  },
+  {
+    "id": "transfer-identity-039",
+    "left": {
+      "name": "Quillwick & Kestrelford Packaging Ltd.",
+      "address": "226 Foxglove Parkway, Penneldale, PA 38319",
+      "jurisdiction": "PA"
+    },
+    "right": {
+      "name": "Quillwick & Flintgate Packaging Ltd.",
+      "address": "6755 Tinderbox Road, Penneldale, PA 22013",
+      "jurisdiction": "PA"
+    },
+    "same": false,
+    "reason": "The two names share their first partner but have a different second partner around the ampersand; the addresses differ."
+  },
+  {
+    "id": "transfer-identity-040",
+    "left": {
+      "name": "Vesperholt Printing Inc.",
+      "address": "6675 Harvest Moon Road, Ullenport, WI 97548",
+      "jurisdiction": "WI"
+    },
+    "right": {
+      "name": "Vesperholt Printing Inc.",
+      "address": "6675 Harvest Moon Road, Ullenport, WI 97548-6558",
+      "jurisdiction": "WI"
+    },
+    "same": true,
+    "reason": "Identical name and street address; one record adds the four-digit ZIP extension."
+  },
+  {
+    "id": "transfer-identity-041",
+    "left": {
+      "name": "Ploverhaven Freight Inc.",
+      "address": "4763 Bobbin Ln, Dunnockton, UT 85660",
+      "jurisdiction": "UT"
+    },
+    "right": {
+      "name": "Ploverhaven Freight Inc.",
+      "address": "4763 Bobbin Lane, Dunnockton, UT 85660",
+      "jurisdiction": "UT"
+    },
+    "same": true,
+    "reason": "Identical name; the street type is written out on one record and abbreviated on the other at the same address."
+  },
+  {
+    "id": "transfer-identity-042",
+    "left": {
+      "name": "Sedgemoor Cold Storage LLC",
+      "address": "511 W Whistler Rd, Ste 377, Jessupdale, OR 90101",
+      "jurisdiction": "OR"
+    },
+    "right": {
+      "name": "Ivoryhaven Bindery Corp.",
+      "address": "511 West Whistler Road, Suite 377, Jessupdale, OR 90101",
+      "jurisdiction": "OR"
+    },
+    "same": false,
+    "reason": "Two businesses with entirely different legal names that share one building address; a shared address does not make them the same operator."
+  },
+  {
+    "id": "transfer-identity-043",
+    "left": {
+      "name": "Kestrelgate Millwork Inc.",
+      "jurisdiction": "KY",
+      "identifiers": {
+        "ein": "92-0080174"
+      }
+    },
+    "right": {
+      "name": "Kestrelholt Millwork Inc.",
+      "jurisdiction": "Kentucky",
+      "identifiers": {
+        "ein": "65-3981087"
+      }
+    },
+    "same": false,
+    "reason": "Similar names with one distinctive word changed and two different EIN values; separate entities."
+  },
+  {
+    "id": "transfer-identity-044",
+    "left": {
+      "name": "Ploverfell Tooling Inc.",
+      "address": "116 Cobble Run Avenue, Ravenwick, ON J5C 6Z0",
+      "jurisdiction": "Ontario"
+    },
+    "right": {
+      "name": "Ploverfell Tooling Incorporated",
+      "address": "116 Cobble Run Ave, Ravenwick, ON J5C 6Z0",
+      "jurisdiction": "ON"
+    },
+    "same": true,
+    "reason": "Identical name apart from the legal form being abbreviated versus written out; the same Canadian street address and province."
+  },
+  {
+    "id": "transfer-identity-045",
+    "left": {
+      "name": "Kestrelvale Staffing LLC",
+      "address": "4455 Kiln Parkway, Zellingdale, VA 14069",
+      "jurisdiction": "VA",
+      "identifiers": {
+        "ein": "48-6016855"
+      }
+    },
+    "right": {
+      "name": "Fennelfield Paving Inc.",
+      "address": "555 Kiln Lane, Ravenport, NC 62419",
+      "jurisdiction": "NC",
+      "identifiers": {
+        "ein": "48-6016854"
+      }
+    },
+    "same": false,
+    "reason": "Different names, addresses and states, and EIN values that differ in the last character; separate entities."
+  },
+  {
+    "id": "transfer-identity-046",
+    "left": {
+      "name": "Sedgewold Fencing Co.",
+      "address": "5492 Ropewalk Parkway, Wexelburn, IN 86391",
+      "jurisdiction": "IN",
+      "identifiers": {
+        "ein": "32-3593653",
+        "uei": "JBY1L8BGD937"
+      }
+    },
+    "right": {
+      "name": "SEDGEWOLD FENCING, COMPANY",
+      "address": "5492 ROPEWALK PARKWAY, WEXELBURN, IN 86391",
+      "jurisdiction": "Indiana",
+      "identifiers": {
+        "uei": "JBY1L8BGD937",
+        "ein": "32-3593653"
+      }
+    },
+    "same": true,
+    "reason": "Both the EIN and the UEI agree and the address is the same; only case, a comma and the written-out legal form differ."
+  },
+  {
+    "id": "transfer-identity-047",
+    "left": {
+      "name": "Tesselmoor Insulation Inc.",
+      "address": "127 Larkin Avenue, Sutterburn, OR 57437",
+      "jurisdiction": "Oregon"
+    },
+    "right": {
+      "name": "Tesselcroft Insulation Inc.",
+      "address": "127 Larkin Avenue, Brindlevale, OR 71806",
+      "jurisdiction": "OR"
+    },
+    "same": false,
+    "reason": "The distinctive word in the name differs, and the same street name and number sit in two different towns."
+  },
+  {
+    "id": "transfer-identity-048",
+    "left": {
+      "name": "Aldermere Packaging Company",
+      "address": "6580 East Quoin Lane, Suite 276, Aldouston, KY 85191",
+      "jurisdiction": "Kentucky",
+      "identifiers": {
+        "ein": "56-5806413"
+      }
+    },
+    "right": {
+      "name": "Aldermere Packaging Co.",
+      "address": "6580 E Quoin Ln, Ste 276, Aldouston, KY 85191",
+      "jurisdiction": "KY",
+      "identifiers": {
+        "ein": "56-5806413"
+      }
+    },
+    "same": true,
+    "reason": "Same EIN, same street address and state; the legal form is abbreviated on one record and written out on the other."
+  },
+  {
+    "id": "transfer-identity-049",
+    "left": {
+      "name": "Cobbledale Glassworks LLC",
+      "address": "7235 West Pennant Road, Suite 243, Kelbyvale, NC 92562",
+      "jurisdiction": "NC",
+      "identifiers": {
+        "ein": "77-3166621"
+      }
+    },
+    "right": {
+      "name": "Fennelmont Cycleworks Corp.",
+      "address": "7235 West Pennant Road, Suite 243, Kelbyvale, NC 92562",
+      "jurisdiction": "NC",
+      "identifiers": {
+        "ein": "74-8534483"
+      }
+    },
+    "same": false,
+    "reason": "Two businesses with entirely different legal names that share one building address; a shared address does not make them the same operator."
+  },
+  {
+    "id": "transfer-identity-050",
+    "left": {
+      "name": "Quillfell Brewing Inc.",
+      "address": "2102 Harvest Moon Road, Sutterford, PA 18625",
+      "jurisdiction": "PA",
+      "identifiers": {
+        "uei": "GYAT92FS6QHW"
+      }
+    },
+    "right": {
+      "name": "Ospreymoor Textiles LLC",
+      "address": "7052 Bobbin Drive, Sutterport, WI 67219",
+      "jurisdiction": "WI",
+      "identifiers": {
+        "uei": "GYAT92FS6QHJ"
+      }
+    },
+    "same": false,
+    "reason": "Different names, addresses and states, and UEI values that differ in the last character; separate entities."
+  },
+  {
+    "id": "transfer-identity-051",
+    "left": {
+      "name": "Alderdale Printing LLC",
+      "address": "9882 Saltmarsh Lane, Brindlefield, MN 96160",
+      "jurisdiction": "MN"
+    },
+    "right": {
+      "name": "Alderdale Printing L.L.C.",
+      "address": "9882 Saltmarsh Lane, Brindlefield, MN 96160",
+      "jurisdiction": "MN"
+    },
+    "same": true,
+    "reason": "Identical name apart from punctuation in the legal form, at the same full street address."
+  },
+  {
+    "id": "transfer-identity-052",
+    "left": {
+      "name": "Cindervale Distributing GmbH",
+      "jurisdiction": "Germany",
+      "identifiers": {
+        "lei": "MCF900CB8FHUA7E6BV78"
+      }
+    },
+    "right": {
+      "name": "Ivorybrook Textiles LLC",
+      "jurisdiction": "Ohio",
+      "identifiers": {
+        "ein": "83-7950065"
+      }
+    },
+    "same": false,
+    "reason": "Entirely different names and jurisdictions, with identifiers from different authorities; no shared evidence of identity."
+  },
+  {
+    "id": "transfer-identity-053",
+    "left": {
+      "name": "Umberwick Glassworks Inc.",
+      "jurisdiction": "Colorado",
+      "identifiers": {
+        "uei": "D296T53SGLY4"
+      }
+    },
+    "right": {
+      "name": "Umberbrook Glassworks Inc.",
+      "jurisdiction": "CO",
+      "identifiers": {
+        "uei": "R1GS6K27VA0C"
+      }
+    },
+    "same": false,
+    "reason": "Similar names with one distinctive word changed and two different UEI values; separate entities."
+  },
+  {
+    "id": "transfer-identity-054",
+    "left": {
+      "name": "Atelier Eclat Wickerbrook SARL",
+      "jurisdiction": "France",
+      "identifiers": {
+        "siren": "311374771"
+      }
+    },
+    "right": {
+      "name": "Atelier Éclat Wickerbrook SARL",
+      "jurisdiction": "France",
+      "identifiers": {
+        "siren": "311 374 771"
+      }
+    },
+    "same": true,
+    "reason": "Same SIREN, one printed with group spacing; the name differs only by an accent."
+  },
+  {
+    "id": "transfer-identity-055",
+    "left": {
+      "name": "Tesselfell Embalagens Ltda.",
+      "address": "Rua das Jacarandás, 220, Sala 3, Centro, Vila Serrana - SP, 13999-000",
+      "jurisdiction": "SP"
+    },
+    "right": {
+      "name": "Tesselfell Embalagens Ltda",
+      "address": "R. das Jacarandas, 220 - Sala 3, Centro, Vila Serrana/SP, 13999000",
+      "jurisdiction": "São Paulo"
+    },
+    "same": true,
+    "reason": "Identical name apart from final punctuation; the same Brazilian street address written in two common styles."
+  },
+  {
+    "id": "transfer-identity-056",
+    "left": {
+      "name": "Gorsedale Glassworks Corp.",
+      "address": "198 Cooper Row Lane, Kelbyfield, KY 56832",
+      "jurisdiction": "Kentucky"
+    },
+    "right": {
+      "name": "Gorseridge Glassworks Corp.",
+      "address": "198 Cooper Row Lane, Pennelfield, KY 25434",
+      "jurisdiction": "KY"
+    },
+    "same": false,
+    "reason": "The distinctive word in the name differs, and the same street name and number sit in two different towns."
+  },
+  {
+    "id": "transfer-identity-057",
+    "left": {
+      "name": "Gorsemoor Machining Inc.",
+      "address": "9213 E Hazel Brake Ave, Ste 161, Wexelfield, CO 12945",
+      "jurisdiction": "CO"
+    },
+    "right": {
+      "name": "Quarrystead Surveying LLC",
+      "address": "9213 East Hazel Brake Avenue, Suite 161, Wexelfield, CO 12945",
+      "jurisdiction": "CO"
+    },
+    "same": false,
+    "reason": "Two businesses with entirely different legal names that share one building address; a shared address does not make them the same operator."
+  },
+  {
+    "id": "transfer-identity-058",
+    "left": {
+      "name": "Tesselridge Serralheria Ltda",
+      "jurisdiction": "Minas Gerais",
+      "identifiers": {
+        "cnpj": "84.524.987/0001-33"
+      }
+    },
+    "right": {
+      "name": "TESSELRIDGE SERRALHERIA LTDA",
+      "jurisdiction": "MG",
+      "identifiers": {
+        "cnpj": "84524987000133"
+      }
+    },
+    "same": true,
+    "reason": "Same CNPJ and state; letter case and state notation differ."
+  },
+  {
+    "id": "transfer-identity-059",
+    "left": {
+      "name": "Yarrowgate Laundry Inc.",
+      "address": "6568 Fallow Street, Ingleburn, WI 56425",
+      "jurisdiction": "WI",
+      "identifiers": {
+        "ein": "14-8371025"
+      }
+    },
+    "right": {
+      "name": "Yarrowgate Laundry Inc.",
+      "address": "5297 Wheelwright Parkway, Haverdale, MI 45442",
+      "jurisdiction": "MI",
+      "identifiers": {
+        "ein": "72-5758528"
+      }
+    },
+    "same": false,
+    "reason": "Same published name in two different states, each record carrying a different EIN; these are separate registrations."
+  },
+  {
+    "id": "transfer-identity-060",
+    "left": {
+      "name": "Corbelwick Seed Supply Corp.",
+      "address": "1636 Windlass Court, Corvinmere, GA 28083",
+      "jurisdiction": "GA"
+    },
+    "right": {
+      "name": "Corbelhaven Seed Supply Corp.",
+      "address": "1638 Windlass Court, Corvinmere, GA 28083",
+      "jurisdiction": "GA"
+    },
+    "same": false,
+    "reason": "The names differ in one distinctive word and the street numbers differ; they are neighbouring but separate businesses."
+  },
+  {
+    "id": "transfer-identity-061",
+    "left": {
+      "name": "Nettlecombe Maskin Aksjeselskap",
+      "jurisdiction": "Norway",
+      "identifiers": {
+        "orgnr": "858732123"
+      }
+    },
+    "right": {
+      "name": "Nettlecombe Maskin AS",
+      "jurisdiction": "Norway",
+      "identifiers": {
+        "orgnr": "858 732 123"
+      }
+    },
+    "same": true,
+    "reason": "Same organisation number, one printed with spacing; the legal form is abbreviated versus written out."
+  },
+  {
+    "id": "transfer-identity-062",
+    "left": {
+      "name": "Embermont Orchards Inc.",
+      "address": "307 North Sable Drive, Suite 348, Hollinford, UT 11945",
+      "jurisdiction": "UT",
+      "identifiers": {
+        "ein": "64-1066722"
+      }
+    },
+    "right": {
+      "name": "Emberwold Cycleworks Corp.",
+      "address": "307 North Sable Drive, Suite 348, Hollinford, UT 11945",
+      "jurisdiction": "UT",
+      "identifiers": {
+        "ein": "87-0783713"
+      }
+    },
+    "same": false,
+    "reason": "Two businesses with entirely different legal names that share one building address; a shared address does not make them the same operator."
+  },
+  {
+    "id": "transfer-identity-063",
+    "left": {
+      "name": "Brackenmont Landscaping SARL",
+      "jurisdiction": "France",
+      "identifiers": {
+        "siren": "915580203"
+      }
+    },
+    "right": {
+      "name": "Ospreybrook Paving AS",
+      "jurisdiction": "Norway",
+      "identifiers": {
+        "orgnr": "901804214"
+      }
+    },
+    "same": false,
+    "reason": "Entirely different names and jurisdictions, with identifiers from different authorities; no shared evidence of identity."
+  },
+  {
+    "id": "transfer-identity-064",
+    "left": {
+      "name": "Ostlermoor Signage AS",
+      "jurisdiction": "Norway",
+      "identifiers": {
+        "orgnr": "832838756"
+      }
+    },
+    "right": {
+      "name": "Ostlermoor Signage AS",
+      "jurisdiction": "Norway",
+      "identifiers": {
+        "orgnr": "986 365 486"
+      }
+    },
+    "same": false,
+    "reason": "Same name with two different organisation numbers; the registry numbers identify two separate entities."
+  },
+  {
+    "id": "transfer-identity-065",
+    "left": {
+      "name": "Heroncroft Cartage Corporation",
+      "address": "3727 South Pennant Boulevard, Suite 284, Pennelburn, OH 68499",
+      "jurisdiction": "Ohio",
+      "identifiers": {
+        "ein": "12-2548240"
+      }
+    },
+    "right": {
+      "name": "Heroncroft Cartage Corp.",
+      "address": "3727 S Pennant Blvd, Ste 284, Pennelburn, OH 68499",
+      "jurisdiction": "OH",
+      "identifiers": {
+        "ein": "12-2548240"
+      }
+    },
+    "same": true,
+    "reason": "Same EIN, same street address and state; the legal form is abbreviated on one record and written out on the other."
+  },
+  {
+    "id": "transfer-identity-066",
+    "left": {
+      "name": "ROWANVALE CARTAGE, INC.",
+      "address": "6088 North Fallow Boulevard, Pennelby, MO 32074",
+      "jurisdiction": "MO",
+      "identifiers": {
+        "usdot": "2640789"
+      }
+    },
+    "right": {
+      "name": "Rowanvale Cartage Inc",
+      "address": "6088 N Fallow Blvd, Pennelby, MO 32074",
+      "jurisdiction": "MO",
+      "identifiers": {
+        "usdot": "2640789"
+      }
+    },
+    "same": true,
+    "reason": "Same USDOT number and street address; capitalization and punctuation of the name differ."
+  },
+  {
+    "id": "transfer-identity-067",
+    "left": {
+      "name": "Bramblemoor Cabinetry Inc.",
+      "address": "3795 Cinder Hill Boulevard, Hollinton, VA 96567",
+      "jurisdiction": "VA",
+      "identifiers": {
+        "ein": "98-2007080"
+      }
+    },
+    "right": {
+      "name": "Bramblemoor Cabinetry Inc.",
+      "address": "5707 Heron Reach Road, Orrinby, UT 33083",
+      "jurisdiction": "UT",
+      "identifiers": {
+        "ein": "43-4845184"
+      }
+    },
+    "same": false,
+    "reason": "Same published name in two different states, each record carrying a different EIN; these are separate registrations."
+  },
+  {
+    "id": "transfer-identity-068",
+    "left": {
+      "name": "Yarrowwick Savings Bank, N.A.",
+      "address": "4096 Tamarack Mill Boulevard, Wexelwick, WI 35209",
+      "jurisdiction": "WI",
+      "identifiers": {
+        "fdic_cert": "18919"
+      }
+    },
+    "right": {
+      "name": "Yarrowwick Savings Bank, National Association",
+      "address": "4096 Tamarack Mill Blvd, Wexelwick, WI 35209",
+      "jurisdiction": "Wisconsin",
+      "identifiers": {
+        "fdic_cert": "18919"
+      }
+    },
+    "same": true,
+    "reason": "Same FDIC certificate number and street address; the national-association suffix is abbreviated on one record."
+  },
+  {
+    "id": "transfer-identity-069",
+    "left": {
+      "name": "The Sedgemere Textiles Inc.",
+      "address": "4098 Foxglove Street, Elleryvale, TX 88733",
+      "jurisdiction": "Texas"
+    },
+    "right": {
+      "name": "Sedgemere Textiles Inc.",
+      "address": "4098 Foxglove St, Elleryvale, TX 88733",
+      "jurisdiction": "TX"
+    },
+    "same": true,
+    "reason": "Identical name apart from a leading 'The', at the same full street address."
+  },
+  {
+    "id": "transfer-identity-070",
+    "left": {
+      "name": "IVORYMERE FOUNDRY, CORP.",
+      "address": "8337 SPARROW COURT, TARROWBURN, OR 30554",
+      "jurisdiction": "OR"
+    },
+    "right": {
+      "name": "Ivorymere Foundry Corp.",
+      "address": "8337 Sparrow Court, Tarrowburn, OR 30554",
+      "jurisdiction": "Oregon"
+    },
+    "same": true,
+    "reason": "Identical name and address; one record is in capitals with a comma before the legal form."
+  },
+  {
+    "id": "transfer-identity-071",
+    "left": {
+      "name": "Quillley Textiles",
+      "jurisdiction": "Tennessee",
+      "identifiers": {
+        "ein": "73-1844380"
+      }
+    },
+    "right": {
+      "name": "Quillley Textiles LLC",
+      "address": "6727 Furrow Court, Norvelwick, TN 23445",
+      "jurisdiction": "TN",
+      "identifiers": {
+        "ein": "73-1844380"
+      }
+    },
+    "same": true,
+    "reason": "Same EIN and same name; one record omits the legal form and the street address."
+  },
+  {
+    "id": "transfer-identity-072",
+    "left": {
+      "name": "Flintford Roofing Ltda",
+      "jurisdiction": "Rio Grande do Sul",
+      "identifiers": {
+        "cnpj": "27101858000107"
+      }
+    },
+    "right": {
+      "name": "Ostlermont Glassworks Inc.",
+      "jurisdiction": "Texas",
+      "identifiers": {
+        "ein": "65-4359308"
+      }
+    },
+    "same": false,
+    "reason": "Entirely different names and jurisdictions, with identifiers from different authorities; no shared evidence of identity."
+  },
+  {
+    "id": "transfer-identity-073",
+    "left": {
+      "name": "Tesselfield Mechanical Inc.",
+      "address": "7186 Gilded Oak Road, Wendlevale, MN 37225",
+      "jurisdiction": "MN",
+      "identifiers": {
+        "ein": "10-9503733"
+      }
+    },
+    "right": {
+      "name": "Tesselfield Mechanical",
+      "jurisdiction": "Minnesota",
+      "identifiers": {
+        "ein": "10-9503733"
+      }
+    },
+    "same": true,
+    "reason": "Same EIN and same name; one record omits the legal form and the street address."
+  },
+  {
+    "id": "transfer-identity-074",
+    "left": {
+      "name": "Sedgevale Fencing SAS",
+      "jurisdiction": "France",
+      "identifiers": {
+        "siren": "680 153 160"
+      }
+    },
+    "right": {
+      "name": "Sedgevale Fencing SARL",
+      "jurisdiction": "France",
+      "identifiers": {
+        "siren": "447439076"
+      }
+    },
+    "same": false,
+    "reason": "Same words but a SARL and a SAS with two different SIREN numbers; separate legal entities."
+  },
+  {
+    "id": "transfer-identity-075",
+    "left": {
+      "name": "Zephyrmont Landscaping Inc.",
+      "address": "6085 W Dovecote Dr, Ste 241, Merrinton, NC 41542",
+      "jurisdiction": "NC"
+    },
+    "right": {
+      "name": "Sorrelmere Signage LLC",
+      "address": "6085 West Dovecote Drive, Suite 241, Merrinton, NC 41542",
+      "jurisdiction": "NC"
+    },
+    "same": false,
+    "reason": "Two businesses with entirely different legal names that share one building address; a shared address does not make them the same operator."
+  },
+  {
+    "id": "transfer-identity-076",
+    "left": {
+      "name": "Cobblefell Print Shop Inc.",
+      "address": "2258 Millrace Street, Jessupmere, KY 53899",
+      "jurisdiction": "KY",
+      "identifiers": {
+        "uei": "V1U84AAP4RSU"
+      }
+    },
+    "right": {
+      "name": "Cobblefell Print Shop Inc.",
+      "address": "7906 Saltmarsh Avenue, Norvelfield, AZ 76827",
+      "jurisdiction": "AZ",
+      "identifiers": {
+        "uei": "KU8KV1ZKZH1Y"
+      }
+    },
+    "same": false,
+    "reason": "Same published name in two different states, each record carrying a different UEI; these are separate registrations."
+  },
+  {
+    "id": "transfer-identity-077",
+    "left": {
+      "name": "Nutmegford Freight L.L.C.",
+      "address": "414 Sable Blvd., Inglewick, VA 38403",
+      "jurisdiction": "VA",
+      "identifiers": {
+        "usdot": "1913337"
+      }
+    },
+    "right": {
+      "name": "Nutmegford Freight LLC",
+      "address": "414 Sable Boulevard, Inglewick, VA 38403",
+      "jurisdiction": "VA",
+      "identifiers": {
+        "usdot": "1913337"
+      }
+    },
+    "same": true,
+    "reason": "Same USDOT number and street address; the legal form is punctuated differently."
+  },
+  {
+    "id": "transfer-identity-078",
+    "left": {
+      "name": "Gorsegate Mechanical LLC",
+      "address": "9657 North Saltmarsh Court, Suite 496, Garnetby, TX 16138",
+      "jurisdiction": "TX",
+      "identifiers": {
+        "uei": "JQ0G129AE38B"
+      }
+    },
+    "right": {
+      "name": "Corbelmere Cartage Inc.",
+      "address": "9657 North Saltmarsh Court, Suite 496, Garnetby, TX 16138",
+      "jurisdiction": "TX",
+      "identifiers": {
+        "uei": "PLNTK88390Z6"
+      }
+    },
+    "same": false,
+    "reason": "Two businesses with entirely different legal names that share one building address; a shared address does not make them the same operator."
+  },
+  {
+    "id": "transfer-identity-079",
+    "left": {
+      "name": "Truebenhof Mechanik GmbH",
+      "jurisdiction": "Germany",
+      "identifiers": {
+        "lei": "FZR6002CTCTZGNZF2K63"
+      }
+    },
+    "right": {
+      "name": "Trübenhof Mechanik GmbH",
+      "jurisdiction": "Germany",
+      "identifiers": {
+        "lei": "FZR6002CTCTZGNZF2K63"
+      }
+    },
+    "same": true,
+    "reason": "Same LEI and jurisdiction; the umlaut is written once with the diacritic and once as its standard digraph."
+  },
+  {
+    "id": "transfer-identity-080",
+    "left": {
+      "name": "Corbelmoor Analytics LLC",
+      "address": "4821 Heron Reach Boulevard, Zellingfield, MO 73084",
+      "jurisdiction": "MO",
+      "identifiers": {
+        "ein": "86-5142546"
+      }
+    },
+    "right": {
+      "name": "Corbelmoor Analytics LLC",
+      "address": "6676 Chandler Hook Lane, Vandelport, IN 60661",
+      "jurisdiction": "IN",
+      "identifiers": {
+        "ein": "43-6429660"
+      }
+    },
+    "same": false,
+    "reason": "Same published name in two different states, each record carrying a different EIN; these are separate registrations."
+  },
+  {
+    "id": "transfer-identity-081",
+    "left": {
+      "name": "Emberdale Seed Supply LLC",
+      "address": "3556 North Cooper Row Avenue, Tarrowfield, CO 85861",
+      "jurisdiction": "CO"
+    },
+    "right": {
+      "name": "Emberdale Seed Supply LLC",
+      "address": "3556 N. Cooper Row Ave., Tarrowfield, CO 85861",
+      "jurisdiction": "CO"
+    },
+    "same": true,
+    "reason": "Identical name; the direction and street type are spelled out versus abbreviated at the same address."
+  },
+  {
+    "id": "transfer-identity-082",
+    "left": {
+      "name": "Atelier Éclat Ploverwick SARL",
+      "address": "14 rue des Cormiers, 38999 Saint-Orvelle",
+      "jurisdiction": "France"
+    },
+    "right": {
+      "name": "Atelier Eclat Ploverwick SARL",
+      "address": "14, Rue des Cormiers, 38999 Saint-Orvelle",
+      "jurisdiction": "France"
+    },
+    "same": true,
+    "reason": "Identical name apart from an accent; the same French street address with a different comma and capitalization."
+  },
+  {
+    "id": "transfer-identity-083",
+    "left": {
+      "name": "St. Sedgebrook Machining Corp.",
+      "address": "5118 Pennant Road, Haverford, OR 51377",
+      "jurisdiction": "OR"
+    },
+    "right": {
+      "name": "Saint Sedgebrook Machining Corp.",
+      "address": "5118 Pennant Road, Haverford, OR 51377",
+      "jurisdiction": "OR"
+    },
+    "same": true,
+    "reason": "Identical name apart from 'St.' versus 'Saint', at the same full street address."
+  },
+  {
+    "id": "transfer-identity-084",
+    "left": {
+      "name": "Flintdale Mechanical Co.",
+      "address": "7325 West Tamarack Mill Street, Suite 13, Merrinvale, MI 77332",
+      "jurisdiction": "Michigan"
+    },
+    "right": {
+      "name": "Flintdale Mechanical Co.",
+      "address": "7325 W. TAMARACK MILL ST., STE 13, MERRINVALE, MI 77332",
+      "jurisdiction": "MI"
+    },
+    "same": true,
+    "reason": "Identical name; the second record writes the same address in capitals with abbreviations."
+  },
+  {
+    "id": "transfer-identity-085",
+    "left": {
+      "name": "Lanternmere Packaging LLC",
+      "address": "2823 Quoin Street, Merrindale, MN 42980",
+      "jurisdiction": "MN"
+    },
+    "right": {
+      "name": "Lanternholt Packaging LLC",
+      "address": "2825 Quoin Street, Merrindale, MN 42980",
+      "jurisdiction": "MN"
+    },
+    "same": false,
+    "reason": "The names differ in one distinctive word and the street numbers differ; they are neighbouring but separate businesses."
+  },
+  {
+    "id": "transfer-identity-086",
+    "left": {
+      "name": "Thistlewick Dairy Corp.",
+      "address": "7506 North Lantern Wick Avenue, Suite 204, Tarrowport, MN 14778",
+      "jurisdiction": "MN",
+      "identifiers": {
+        "ein": "22-7381565"
+      }
+    },
+    "right": {
+      "name": "Yarrowmoor Insulation Inc.",
+      "address": "7506 North Lantern Wick Avenue, Suite 204, Tarrowport, MN 14778",
+      "jurisdiction": "MN",
+      "identifiers": {
+        "ein": "24-0281672"
+      }
+    },
+    "same": false,
+    "reason": "Two businesses with entirely different legal names that share one building address; a shared address does not make them the same operator."
+  },
+  {
+    "id": "transfer-identity-087",
+    "left": {
+      "name": "Ivorycombe Freight Ltd",
+      "jurisdiction": "Ontario",
+      "identifiers": {
+        "lei": "SH9F00BVQR62Z6RLTQ19"
+      }
+    },
+    "right": {
+      "name": "Ivorycombe Freight Ltd",
+      "jurisdiction": "British Columbia",
+      "identifiers": {
+        "lei": "KL6G00PDZLL3JK0Z9E73"
+      }
+    },
+    "same": false,
+    "reason": "Same name in two provinces with two different LEIs; separate legal entities."
+  },
+  {
+    "id": "transfer-identity-088",
+    "left": {
+      "name": "3rd Kestrelmont Cartage LLC",
+      "address": "6941 Windlass Court, Orrinburn, WA 88744",
+      "jurisdiction": "WA"
+    },
+    "right": {
+      "name": "Third Kestrelmont Cartage LLC",
+      "address": "6941 Windlass Court, Orrinburn, WA 88744",
+      "jurisdiction": "WA"
+    },
+    "same": true,
+    "reason": "Identical name apart from a written ordinal versus its digit form, at the same full street address."
+  },
+  {
+    "id": "transfer-identity-089",
+    "left": {
+      "name": "Pippinwick and Harrowcombe Cycleworks Inc.",
+      "address": "7494 South Millrace Lane, Ullendale, MO 82747",
+      "jurisdiction": "Missouri",
+      "identifiers": {
+        "uei": "7DF78VEB82NZ"
+      }
+    },
+    "right": {
+      "name": "Pippinwick & Harrowcombe Cycleworks Inc.",
+      "address": "7494 S Millrace Ln, Ullendale, MO 82747",
+      "jurisdiction": "MO",
+      "identifiers": {
+        "uei": "7DF78VEB82NZ"
+      }
+    },
+    "same": true,
+    "reason": "Same UEI and the same street address; the name writes the connective as an ampersand on one record and as a word on the other."
+  },
+  {
+    "id": "transfer-identity-090",
+    "left": {
+      "name": "8th Quarrywold Fencing LLC",
+      "address": "531 Tinderbox Parkway, Jessupford, WA 44200",
+      "jurisdiction": "WA"
+    },
+    "right": {
+      "name": "Eighth Quarrywold Fencing LLC",
+      "address": "531 Tinderbox Parkway, Jessupford, WA 44200",
+      "jurisdiction": "WA"
+    },
+    "same": true,
+    "reason": "Identical name apart from a written ordinal versus its digit form, at the same full street address."
+  },
+  {
+    "id": "transfer-identity-091",
+    "left": {
+      "name": "Tansyholt Courier Inc.",
+      "address": "3474 Chandler Hook Drive, Elleryby, OR 46935",
+      "jurisdiction": "OR",
+      "identifiers": {
+        "ein": "56-9383397"
+      }
+    },
+    "right": {
+      "name": "Tansyholt Courier Corp.",
+      "address": "7750 Teasel Drive, Brindlemere, UT 84368",
+      "jurisdiction": "UT",
+      "identifiers": {
+        "ein": "83-7500661"
+      }
+    },
+    "same": false,
+    "reason": "Same words but different legal forms, in different states and with different EIN values; separate legal entities."
+  },
+  {
+    "id": "transfer-identity-092",
+    "left": {
+      "name": "Corbelmont Cold Storage Inc.",
+      "address": "9861 N Lantern Wick Pkwy, Ste 105, Ullenburn, TN 36240",
+      "jurisdiction": "TN",
+      "identifiers": {
+        "ein": "26-1159797"
+      }
+    },
+    "right": {
+      "name": "Corbelmont Cold Storage Incorporated",
+      "address": "9861 North Lantern Wick Parkway, Suite 105, Ullenburn, TN 36240",
+      "jurisdiction": "Tennessee",
+      "identifiers": {
+        "ein": "26-1159797"
+      }
+    },
+    "same": true,
+    "reason": "Same EIN, same street address and state; the legal form is abbreviated on one record and written out on the other."
+  },
+  {
+    "id": "transfer-identity-093",
+    "left": {
+      "name": "Umberstead Machining Corp.",
+      "address": "1248 Hazel Brake Court, Garnetford, OH 97955",
+      "jurisdiction": "OH",
+      "identifiers": {
+        "ein": "56-8676304"
+      }
+    },
+    "right": {
+      "name": "Umberstead Machining Corp.",
+      "address": "4924 Ropewalk Parkway, Corvinby, PA 70632",
+      "jurisdiction": "PA",
+      "identifiers": {
+        "ein": "83-3706149"
+      }
+    },
+    "same": false,
+    "reason": "Same published name in two different states, each record carrying a different EIN; these are separate registrations."
+  },
+  {
+    "id": "transfer-identity-094",
+    "left": {
+      "name": "Thistlemoor Fabrication LLC",
+      "address": "2855 Wheelwright Boulevard, Aldousvale, AZ 49948",
+      "jurisdiction": "AZ",
+      "identifiers": {
+        "ein": "71-9193178"
+      }
+    },
+    "right": {
+      "name": "Thistlemoor Fabrication LLC",
+      "address": "7326 Gilded Oak Drive, Pennelvale, NC 54274",
+      "jurisdiction": "NC",
+      "identifiers": {
+        "ein": "75-9372183"
+      }
+    },
+    "same": false,
+    "reason": "Same published name in two different states, each record carrying a different EIN; these are separate registrations."
+  },
+  {
+    "id": "transfer-identity-095",
+    "left": {
+      "name": "Quillmoor Embalagens Limitada",
+      "jurisdiction": "SP",
+      "identifiers": {
+        "cnpj": "70664469000100"
+      }
+    },
+    "right": {
+      "name": "Quillmoor Embalagens Ltda.",
+      "jurisdiction": "São Paulo",
+      "identifiers": {
+        "cnpj": "70.664.469/0001-00"
+      }
+    },
+    "same": true,
+    "reason": "Same CNPJ, one with punctuation; the state is spelled out versus abbreviated and the legal form is written differently."
+  },
+  {
+    "id": "transfer-identity-096",
+    "left": {
+      "name": "Yarrowbrook Dairy SARL",
+      "address": "92 avenue des Tilleuls, 56376 Port-Verdelle",
+      "jurisdiction": "France",
+      "identifiers": {
+        "siren": "691 361 026"
+      }
+    },
+    "right": {
+      "name": "Yarrowbrook Dairy SARL",
+      "address": "16 rue du Moulin, 26584 Valcombrette",
+      "jurisdiction": "France",
+      "identifiers": {
+        "siren": "177960770"
+      }
+    },
+    "same": false,
+    "reason": "Same name in two different French communes with two different SIREN numbers; separate companies."
+  },
+  {
+    "id": "transfer-identity-097",
+    "left": {
+      "name": "Emberwicks Surveying Inc.",
+      "address": "4693 E Ropewalk Ln, Wendleton, MI 94481",
+      "jurisdiction": "MI"
+    },
+    "right": {
+      "name": "Emberwick's Surveying Inc.",
+      "address": "4693 East Ropewalk Lane, Wendleton, MI 94481",
+      "jurisdiction": "MI"
+    },
+    "same": true,
+    "reason": "Identical name apart from a possessive apostrophe, at the same full street address."
+  },
+  {
+    "id": "transfer-identity-098",
+    "left": {
+      "name": "Brackenstead and Sorrelmont Printing Corp.",
+      "address": "4913 Foxglove Drive, Suite 12, Aldousburn, MN 33450",
+      "jurisdiction": "MN"
+    },
+    "right": {
+      "name": "Brackenstead & Sorrelmont Printing Corp.",
+      "address": "4913 Foxglove Dr, Ste 12, Aldousburn, MN 33450",
+      "jurisdiction": "MN"
+    },
+    "same": true,
+    "reason": "Identical name apart from an ampersand versus 'and', at the same full street address."
+  },
+  {
+    "id": "transfer-identity-099",
+    "left": {
+      "name": "Corbelridge Millwork Inc.",
+      "jurisdiction": "GA",
+      "identifiers": {
+        "ein": "44-2464958"
+      }
+    },
+    "right": {
+      "name": "Corbelvale Millwork Inc.",
+      "jurisdiction": "Georgia",
+      "identifiers": {
+        "ein": "83-5106875"
+      }
+    },
+    "same": false,
+    "reason": "Similar names with one distinctive word changed and two different EIN values; separate entities."
+  },
+  {
+    "id": "transfer-identity-100",
+    "left": {
+      "name": "Umberhaven Machining LLC",
+      "address": "2705 Heron Reach Avenue, Corvinburn, MO 90240",
+      "jurisdiction": "MO",
+      "identifiers": {
+        "uei": "J6XFYCXSS22R"
+      }
+    },
+    "right": {
+      "name": "Umberhaven Machining LLC",
+      "address": "8666 Chandler Hook Court, Tarrowmere, KY 22988",
+      "jurisdiction": "KY",
+      "identifiers": {
+        "uei": "VP6QRPH1A86Z"
+      }
+    },
+    "same": false,
+    "reason": "Same published name in two different states, each record carrying a different UEI; these are separate registrations."
+  }
+]

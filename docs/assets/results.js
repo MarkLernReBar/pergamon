@@ -5,6 +5,11 @@ const search = byId("search");
 const domain = byId("domain");
 const outcome = byId("outcome");
 const count = byId("total");
+const earlier = location.hash.startsWith("#holdout-") ||
+  (!location.hash.startsWith("#transfer-") && new URLSearchParams(location.search).get("release") === "0.6");
+const panel = earlier ? "holdout" : "transfer";
+const release = earlier ? "0.6" : "0.9";
+const base = "benchmarks/" + release + "/";
 
 function element(tag, value, kind) {
   const item = document.createElement(tag);
@@ -14,7 +19,7 @@ function element(tag, value, kind) {
 }
 
 async function load(name) {
-  const response = await fetch("benchmarks/0.6/" + name + ".json");
+  const response = await fetch(base + name + ".json");
   if (!response.ok) throw new Error("Cannot load " + name);
   return response.json();
 }
@@ -66,6 +71,11 @@ function showEvidence(section, agent, item) {
     );
     return;
   }
+  if (!agent.selected) {
+    section.append(element("p", "No record selected. The agent made " +
+      agent.reads + (agent.reads === 1 ? " read." : " reads.")));
+    return;
+  }
   section.append(element("p", "Agent selection · " + agent.selected));
   const values = element("dl");
   for (const [path, value] of Object.entries(agent.fields)) {
@@ -114,7 +124,11 @@ function entry(agent, item, label) {
 }
 
 async function start() {
-  const [assisted, first] = await Promise.all([load("agent-records"), load("holdout-first")]);
+  byId(panel).setAttribute("aria-current", "page");
+  byId("method-link").href = "https://github.com/MarkLernReBar/pergamon/blob/main/docs/" + base + "README.md";
+  byId("agent-link").href = base + "agent-records.json";
+  byId("question-link").href = base + panel + "-first.json";
+  const [assisted, first] = await Promise.all([load("agent-records"), load(panel + "-first")]);
   if (assisted.suite_sha256 !== first.suite_sha256 || !first.results.length ||
       assisted.results.length !== first.results.length) throw new Error("Different question sets");
   const domains = new Map();
@@ -160,6 +174,10 @@ async function start() {
   outcome.addEventListener("change", filter);
   filter();
   function openLinkedCase() {
+    if (location.hash.startsWith(earlier ? "#transfer-" : "#holdout-")) {
+      location.reload();
+      return;
+    }
     const linked = cases.find((row) => "#" + row.el.id === location.hash);
     if (!linked) return;
     if (linked.el.hidden) {

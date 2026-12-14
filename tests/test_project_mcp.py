@@ -32,6 +32,13 @@ async def test_checkout_server_prepares_a_registry_read_without_network(checkout
             "execute",
         }
         assert all(t.annotations and t.annotations.readOnlyHint for t in tools)
+        check = await client.call_tool(
+            "plan", {"task": "Which charity holds 846213079?", "as_question": True}
+        )
+        assert not check.isError and check.structuredContent
+        assert check.structuredContent["question_status"] == "clarify"
+        assert not check.structuredContent["calls"]
+        assert "register" in check.structuredContent["guidance"]
         plan = await client.call_tool("plan", {"task": "EIN:13-1684331"})
         assert not plan.isError and plan.structuredContent
         (call,) = plan.structuredContent["calls"]

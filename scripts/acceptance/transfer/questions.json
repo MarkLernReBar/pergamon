@@ -1,0 +1,3022 @@
+[
+  {
+    "id": "transfer-companies-01",
+    "question": "Which legal entity identifier (LEI) is registered for Adyen N.V., the Dutch payments company, and on which street in Amsterdam is its registered address?",
+    "domain": "companies",
+    "expect": [
+      {
+        "host": "api.gleif.org",
+        "checks": [
+          {
+            "path": "identifiers.lei",
+            "op": "eq",
+            "value": "724500973ODKK3IFQ447"
+          },
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Adyen N.V."
+          },
+          {
+            "path": "facts.headquarters",
+            "op": "contains",
+            "value": "Simon Carmiggeltstraat"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transfer-companies-02",
+    "question": "What LEI is assigned to Zalando SE, and which Berlin street address does the legal entity registry give for it?",
+    "domain": "companies",
+    "expect": [
+      {
+        "host": "api.gleif.org",
+        "checks": [
+          {
+            "path": "identifiers.lei",
+            "op": "eq",
+            "value": "529900YRFFGH5AXU4S86"
+          },
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Zalando SE"
+          },
+          {
+            "path": "facts.headquarters",
+            "op": "contains",
+            "value": "Valeska-Gert-Straße 5"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transfer-companies-03",
+    "question": "Give me the LEI of Rakuten Group, Inc. in Japan, plus the Tokyo ward named in its registered address.",
+    "domain": "companies",
+    "expect": [
+      {
+        "host": "api.gleif.org",
+        "checks": [
+          {
+            "path": "identifiers.lei",
+            "op": "eq",
+            "value": "529900IMXUCQKUL1H943"
+          },
+          {
+            "path": "facts.jurisdiction",
+            "op": "eq",
+            "value": "JP"
+          },
+          {
+            "path": "facts.headquarters",
+            "op": "contains",
+            "value": "世田谷区"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transfer-companies-04",
+    "question": "In the Norwegian business register, what are the organisation number, legal form and street address of the insurer Gjensidige Forsikring ASA?",
+    "domain": "companies",
+    "expect": [
+      {
+        "host": "data.brreg.no",
+        "checks": [
+          {
+            "path": "identifiers.organisation_number",
+            "op": "eq",
+            "value": "995568217"
+          },
+          {
+            "path": "facts.legal_form",
+            "op": "eq",
+            "value": "Allmennaksjeselskap"
+          },
+          {
+            "path": "facts.headquarters",
+            "op": "contains",
+            "value": "Schweigaards gate"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transfer-companies-05",
+    "question": "When was SalMar ASA first entered in Norway's register of business enterprises, and what is its organisation number and municipality?",
+    "domain": "companies",
+    "expect": [
+      {
+        "host": "data.brreg.no",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "SALMAR ASA"
+          },
+          {
+            "path": "identifiers.organisation_number",
+            "op": "eq",
+            "value": "960514718"
+          },
+          {
+            "path": "facts.registration_date",
+            "op": "eq",
+            "value": "1995-03-12"
+          },
+          {
+            "path": "facts.location",
+            "op": "contains",
+            "value": "FRØYA"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transfer-companies-06",
+    "question": "What is the SIREN of Publicis Groupe S.A. in the French company register, and what head-office address is registered for it?",
+    "domain": "companies",
+    "expect": [
+      {
+        "host": "recherche-entreprises.api.gouv.fr",
+        "checks": [
+          {
+            "path": "identifiers.siren",
+            "op": "eq",
+            "value": "542080601"
+          },
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "PUBLICIS GROUPE S.A."
+          },
+          {
+            "path": "facts.headquarters",
+            "op": "contains",
+            "value": "CHAMPS ELYSEES"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transfer-companies-07",
+    "question": "What are the SIREN, activity (NAF) code and postal code of Bouygues, the Paris head-office company located on avenue Hoche?",
+    "domain": "companies",
+    "expect": [
+      {
+        "host": "recherche-entreprises.api.gouv.fr",
+        "checks": [
+          {
+            "path": "identifiers.siren",
+            "op": "eq",
+            "value": "572015246"
+          },
+          {
+            "path": "identifiers.naf",
+            "op": "eq",
+            "value": "70.10Z"
+          },
+          {
+            "path": "facts.location",
+            "op": "contains",
+            "value": "75008"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transfer-companies-08",
+    "question": "Which Brazilian company is registered under CNPJ 42.150.391/0001-70, in which city and state is it based, and when did the registration begin?",
+    "domain": "companies",
+    "expect": [
+      {
+        "host": "brasilapi.com.br",
+        "checks": [
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "BRASKEM"
+          },
+          {
+            "path": "facts.location",
+            "op": "eq",
+            "value": "CAMACARI, BA"
+          },
+          {
+            "path": "facts.registration_date",
+            "op": "eq",
+            "value": "1973-03-12"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transfer-companies-09",
+    "question": "For the Brazilian company with CNPJ 89637490000145, what is its registered name, its main CNAE activity code and its head-office city and state?",
+    "domain": "companies",
+    "expect": [
+      {
+        "host": "brasilapi.com.br",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "KLABIN S.A."
+          },
+          {
+            "path": "identifiers.cnae",
+            "op": "eq",
+            "value": "1710900"
+          },
+          {
+            "path": "facts.location",
+            "op": "eq",
+            "value": "SAO PAULO, SP"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transfer-companies-10",
+    "question": "Who is the registered company behind Brazilian CNPJ 92.754.738/0001-62, where is it based, and what is its registration start date?",
+    "domain": "companies",
+    "expect": [
+      {
+        "host": "brasilapi.com.br",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "LOJAS RENNER S.A."
+          },
+          {
+            "path": "facts.location",
+            "op": "eq",
+            "value": "PORTO ALEGRE, RS"
+          },
+          {
+            "path": "facts.registration_date",
+            "op": "eq",
+            "value": "1966-08-10"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transfer-banking-01",
+    "question": "Which FDIC-insured bank called Cathay Bank is based in California? I need its FDIC certificate number, home city and website.",
+    "domain": "banking",
+    "expect": [
+      {
+        "host": "api.fdic.gov",
+        "checks": [
+          {
+            "path": "identifiers.fdic_cert",
+            "op": "eq",
+            "value": "18503"
+          },
+          {
+            "path": "facts.location",
+            "op": "eq",
+            "value": "Los Angeles, CA"
+          },
+          {
+            "path": "facts.website",
+            "op": "contains",
+            "value": "cathaybank.com"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transfer-banking-02",
+    "question": "Find Eastern Bank in Massachusetts in the FDIC institution directory: what is its certificate number, headquarters city and website?",
+    "domain": "banking",
+    "expect": [
+      {
+        "host": "api.fdic.gov",
+        "checks": [
+          {
+            "path": "identifiers.fdic_cert",
+            "op": "eq",
+            "value": "32773"
+          },
+          {
+            "path": "facts.location",
+            "op": "eq",
+            "value": "Boston, MA"
+          },
+          {
+            "path": "facts.website",
+            "op": "contains",
+            "value": "easternbank.com"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transfer-banking-03",
+    "question": "In which Arkansas city is the FDIC-insured Arvest Bank headquartered, and what are its certificate number and website?",
+    "domain": "banking",
+    "expect": [
+      {
+        "host": "api.fdic.gov",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Arvest Bank"
+          },
+          {
+            "path": "identifiers.fdic_cert",
+            "op": "eq",
+            "value": "8728"
+          },
+          {
+            "path": "facts.location",
+            "op": "eq",
+            "value": "Fayetteville, AR"
+          },
+          {
+            "path": "facts.website",
+            "op": "contains",
+            "value": "arvest.com"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transfer-banking-04",
+    "question": "I'm looking for Bank of Travelers Rest in South Carolina. Which city is it headquartered in, and what is its FDIC certificate number and website?",
+    "domain": "banking",
+    "expect": [
+      {
+        "host": "api.fdic.gov",
+        "checks": [
+          {
+            "path": "identifiers.fdic_cert",
+            "op": "eq",
+            "value": "16389"
+          },
+          {
+            "path": "facts.location",
+            "op": "eq",
+            "value": "Travelers Rest, SC"
+          },
+          {
+            "path": "facts.website",
+            "op": "contains",
+            "value": "bankoftravelersrest.com"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transfer-banking-05",
+    "question": "What is the street address of the Jonestown Bank & Trust branch in Palmyra, Pennsylvania, according to the FDIC branch listing?",
+    "domain": "banking",
+    "expect": [
+      {
+        "host": "api.fdic.gov",
+        "checks": [
+          {
+            "path": "identifiers.fdic_cert",
+            "op": "eq",
+            "value": "10677"
+          },
+          {
+            "path": "facts.address",
+            "op": "eq",
+            "value": "101 Northside Cmns, Palmyra, PA, 17078"
+          },
+          {
+            "path": "facts.place_type",
+            "op": "eq",
+            "value": "bank branch"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transfer-banking-06",
+    "question": "Where is the main office of The Killbuck Savings Bank Company in Ohio? Give the full street address from FDIC records.",
+    "domain": "banking",
+    "expect": [
+      {
+        "host": "api.fdic.gov",
+        "checks": [
+          {
+            "path": "identifiers.fdic_cert",
+            "op": "eq",
+            "value": "11860"
+          },
+          {
+            "path": "facts.address",
+            "op": "eq",
+            "value": "165 N Main St, Killbuck, OH, 44637"
+          },
+          {
+            "path": "facts.place_type",
+            "op": "eq",
+            "value": "bank main office"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transfer-banking-07",
+    "question": "At what address is the Bank of Marin office in Jackson, California?",
+    "domain": "banking",
+    "expect": [
+      {
+        "host": "api.fdic.gov",
+        "checks": [
+          {
+            "path": "identifiers.fdic_cert",
+            "op": "eq",
+            "value": "32779"
+          },
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Bank of Marin"
+          },
+          {
+            "path": "facts.address",
+            "op": "eq",
+            "value": "422 Sutter St, Jackson, CA, 95642"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transfer-banking-08",
+    "question": "What is the address of Potomac Bank's branch in Leesburg, Virginia?",
+    "domain": "banking",
+    "expect": [
+      {
+        "host": "api.fdic.gov",
+        "checks": [
+          {
+            "path": "identifiers.fdic_cert",
+            "op": "eq",
+            "value": "9023"
+          },
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Potomac Bank"
+          },
+          {
+            "path": "facts.address",
+            "op": "eq",
+            "value": "446 Madison Trade Plz Se, Leesburg, VA, 20175"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transfer-banking-09",
+    "question": "Where is The First National Bank of Groton's branch in Moravia, New York?",
+    "domain": "banking",
+    "expect": [
+      {
+        "host": "api.fdic.gov",
+        "checks": [
+          {
+            "path": "identifiers.fdic_cert",
+            "op": "eq",
+            "value": "7085"
+          },
+          {
+            "path": "facts.address",
+            "op": "eq",
+            "value": "41 S Main St, Moravia, NY, 13118"
+          },
+          {
+            "path": "facts.place_type",
+            "op": "eq",
+            "value": "bank branch"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transfer-banking-10",
+    "question": "Which address does Citizens Bank of Las Cruces list for its Truth or Consequences, New Mexico office?",
+    "domain": "banking",
+    "expect": [
+      {
+        "host": "api.fdic.gov",
+        "checks": [
+          {
+            "path": "identifiers.fdic_cert",
+            "op": "eq",
+            "value": "20161"
+          },
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Citizens Bank of Las Cruces"
+          },
+          {
+            "path": "facts.address",
+            "op": "eq",
+            "value": "1920 N Date St, Truth Or Consequences, NM, 87901"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transfer-nonprofits-01",
+    "question": "What is the EIN of the Python Software Foundation, when did the IRS rule it tax-exempt, and in which city and state is it located?",
+    "domain": "nonprofits",
+    "expect": [
+      {
+        "host": "projects.propublica.org",
+        "checks": [
+          {
+            "path": "identifiers.ein",
+            "op": "eq",
+            "value": "04-3594598"
+          },
+          {
+            "path": "identifiers.irs_ruling_date",
+            "op": "eq",
+            "value": "2003-02-01"
+          },
+          {
+            "path": "facts.location",
+            "op": "eq",
+            "value": "Beaverton, OR"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transfer-nonprofits-02",
+    "question": "Kiva Microfunds is a US tax-exempt organization in San Francisco. What are its EIN, its NTEE category code and its IRS ruling date?",
+    "domain": "nonprofits",
+    "expect": [
+      {
+        "host": "projects.propublica.org",
+        "checks": [
+          {
+            "path": "identifiers.ein",
+            "op": "eq",
+            "value": "71-0992446"
+          },
+          {
+            "path": "identifiers.ntee",
+            "op": "eq",
+            "value": "Q20"
+          },
+          {
+            "path": "identifiers.irs_ruling_date",
+            "op": "eq",
+            "value": "2006-07-01"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transfer-nonprofits-03",
+    "question": "Find the IRS tax-exempt record for the Public Library of Science: its EIN, NTEE code and the month the IRS ruling was issued.",
+    "domain": "nonprofits",
+    "expect": [
+      {
+        "host": "projects.propublica.org",
+        "checks": [
+          {
+            "path": "identifiers.ein",
+            "op": "eq",
+            "value": "68-0492065"
+          },
+          {
+            "path": "identifiers.ntee",
+            "op": "eq",
+            "value": "U20"
+          },
+          {
+            "path": "identifiers.irs_ruling_date",
+            "op": "eq",
+            "value": "2002-03-01"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transfer-nonprofits-04",
+    "question": "Which Virginia city is the tax-exempt Nature Conservancy based in, what is its EIN, and when was its IRS ruling issued?",
+    "domain": "nonprofits",
+    "expect": [
+      {
+        "host": "projects.propublica.org",
+        "checks": [
+          {
+            "path": "identifiers.ein",
+            "op": "eq",
+            "value": "53-0242652"
+          },
+          {
+            "path": "identifiers.irs_ruling_date",
+            "op": "eq",
+            "value": "1954-03-01"
+          },
+          {
+            "path": "facts.location",
+            "op": "eq",
+            "value": "Arlington, VA"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transfer-nonprofits-05",
+    "question": "Which ROR ID does McGill University have, in which year was it established, and what city is it in?",
+    "domain": "nonprofits",
+    "expect": [
+      {
+        "host": "api.ror.org",
+        "checks": [
+          {
+            "path": "identifiers.ror",
+            "op": "eq",
+            "value": "01pxwe438"
+          },
+          {
+            "path": "identifiers.established",
+            "op": "eq",
+            "value": "1821"
+          },
+          {
+            "path": "facts.location",
+            "op": "contains",
+            "value": "Montreal"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transfer-nonprofits-06",
+    "question": "What is the ROR ID of Delft University of Technology in the Netherlands, what year was it founded, and what is its website?",
+    "domain": "nonprofits",
+    "expect": [
+      {
+        "host": "api.ror.org",
+        "checks": [
+          {
+            "path": "identifiers.ror",
+            "op": "eq",
+            "value": "02e2c7k09"
+          },
+          {
+            "path": "identifiers.established",
+            "op": "eq",
+            "value": "1842"
+          },
+          {
+            "path": "facts.website",
+            "op": "contains",
+            "value": "tudelft.nl"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transfer-nonprofits-07",
+    "question": "Look up the University of Melbourne in the Research Organization Registry: ROR ID, establishment year and website.",
+    "domain": "nonprofits",
+    "expect": [
+      {
+        "host": "api.ror.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "The University of Melbourne"
+          },
+          {
+            "path": "identifiers.ror",
+            "op": "eq",
+            "value": "01ej9dk98"
+          },
+          {
+            "path": "identifiers.established",
+            "op": "eq",
+            "value": "1853"
+          },
+          {
+            "path": "facts.website",
+            "op": "contains",
+            "value": "unimelb.edu.au"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transfer-nonprofits-08",
+    "question": "What are the registered charity number, company number and registration date of Battersea Dogs' and Cats' Home on the England and Wales charity register?",
+    "domain": "nonprofits",
+    "expect": [
+      {
+        "host": "findthatcharity.uk",
+        "checks": [
+          {
+            "path": "identifiers.charity_number",
+            "op": "eq",
+            "value": "206394"
+          },
+          {
+            "path": "identifiers.company_number",
+            "op": "eq",
+            "value": "00278802"
+          },
+          {
+            "path": "facts.registration_date",
+            "op": "eq",
+            "value": "1962-09-22"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transfer-nonprofits-09",
+    "question": "Which charity number and company number does The Save the Children Fund have in England and Wales, and what is its registration date?",
+    "domain": "nonprofits",
+    "expect": [
+      {
+        "host": "findthatcharity.uk",
+        "checks": [
+          {
+            "path": "identifiers.charity_number",
+            "op": "eq",
+            "value": "213890"
+          },
+          {
+            "path": "identifiers.company_number",
+            "op": "eq",
+            "value": "00178159"
+          },
+          {
+            "path": "facts.registration_date",
+            "op": "eq",
+            "value": "1962-10-10"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transfer-nonprofits-10",
+    "question": "What charity number and company number are listed for The Royal Academy of Arts, and when was it registered as a charity?",
+    "domain": "nonprofits",
+    "expect": [
+      {
+        "host": "findthatcharity.uk",
+        "checks": [
+          {
+            "path": "identifiers.charity_number",
+            "op": "eq",
+            "value": "1125383"
+          },
+          {
+            "path": "identifiers.company_number",
+            "op": "eq",
+            "value": "06298947"
+          },
+          {
+            "path": "facts.registration_date",
+            "op": "eq",
+            "value": "2008-08-06"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transfer-places-01",
+    "question": "Which locality and Bavarian state code does German postal code 80331 belong to, and roughly where is its centre point?",
+    "domain": "places",
+    "expect": [
+      {
+        "host": "api.zippopotam.us",
+        "checks": [
+          {
+            "path": "facts.name",
+            "op": "eq",
+            "value": "München"
+          },
+          {
+            "path": "identifiers.state_code",
+            "op": "eq",
+            "value": "BY"
+          },
+          {
+            "path": "facts.latitude",
+            "op": "near",
+            "value": 48.1345,
+            "tolerance": 0.02
+          },
+          {
+            "path": "facts.longitude",
+            "op": "near",
+            "value": 11.571,
+            "tolerance": 0.02
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transfer-places-02",
+    "question": "Which Colorado city does ZIP code 80302 cover, and what are its approximate coordinates?",
+    "domain": "places",
+    "expect": [
+      {
+        "host": "api.zippopotam.us",
+        "checks": [
+          {
+            "path": "facts.name",
+            "op": "eq",
+            "value": "Boulder"
+          },
+          {
+            "path": "identifiers.state_code",
+            "op": "eq",
+            "value": "CO"
+          },
+          {
+            "path": "facts.latitude",
+            "op": "near",
+            "value": 40.0172,
+            "tolerance": 0.02
+          },
+          {
+            "path": "facts.longitude",
+            "op": "near",
+            "value": -105.2851,
+            "tolerance": 0.02
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transfer-places-03",
+    "question": "Which English city does the UK postcode district M1 sit in, and where does the postal dataset put its centre?",
+    "domain": "places",
+    "expect": [
+      {
+        "host": "api.zippopotam.us",
+        "checks": [
+          {
+            "path": "facts.name",
+            "op": "eq",
+            "value": "Manchester"
+          },
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "England"
+          },
+          {
+            "path": "facts.latitude",
+            "op": "near",
+            "value": 53.4809,
+            "tolerance": 0.02
+          },
+          {
+            "path": "facts.longitude",
+            "op": "near",
+            "value": -2.2374,
+            "tolerance": 0.02
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transfer-places-04",
+    "question": "For a French address with postal code 33000, which commune and which region name does the postal dataset give, and where is it?",
+    "domain": "places",
+    "expect": [
+      {
+        "host": "api.zippopotam.us",
+        "checks": [
+          {
+            "path": "facts.name",
+            "op": "eq",
+            "value": "Bordeaux"
+          },
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "Aquitaine"
+          },
+          {
+            "path": "facts.latitude",
+            "op": "near",
+            "value": 44.8404,
+            "tolerance": 0.02
+          },
+          {
+            "path": "facts.longitude",
+            "op": "near",
+            "value": -0.5805,
+            "tolerance": 0.02
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transfer-places-05",
+    "question": "What locality and province code does Spanish postal code 28013 map to, and what are its coordinates?",
+    "domain": "places",
+    "expect": [
+      {
+        "host": "api.zippopotam.us",
+        "checks": [
+          {
+            "path": "facts.name",
+            "op": "eq",
+            "value": "Madrid"
+          },
+          {
+            "path": "identifiers.state_code",
+            "op": "eq",
+            "value": "M"
+          },
+          {
+            "path": "facts.latitude",
+            "op": "near",
+            "value": 40.4192,
+            "tolerance": 0.02
+          },
+          {
+            "path": "facts.longitude",
+            "op": "near",
+            "value": -3.7041,
+            "tolerance": 0.02
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transfer-places-06",
+    "question": "Where is Kenya's capital city, Nairobi, in latitude and longitude, and which county is it listed under?",
+    "domain": "places",
+    "expect": [
+      {
+        "host": "geocoding-api.open-meteo.com",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Nairobi"
+          },
+          {
+            "path": "facts.address",
+            "op": "contains",
+            "value": "Nairobi County, Kenya"
+          },
+          {
+            "path": "facts.place_type",
+            "op": "eq",
+            "value": "PPLC"
+          },
+          {
+            "path": "facts.latitude",
+            "op": "near",
+            "value": -1.28333,
+            "tolerance": 0.05
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transfer-places-07",
+    "question": "Give me the coordinates of Sapporo, the city in Hokkaido, Japan, and its GeoNames feature code.",
+    "domain": "places",
+    "expect": [
+      {
+        "host": "geocoding-api.open-meteo.com",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Sapporo"
+          },
+          {
+            "path": "facts.address",
+            "op": "contains",
+            "value": "Hokkaido, Japan"
+          },
+          {
+            "path": "facts.place_type",
+            "op": "eq",
+            "value": "PPLA"
+          },
+          {
+            "path": "facts.longitude",
+            "op": "near",
+            "value": 141.35,
+            "tolerance": 0.05
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transfer-places-08",
+    "question": "Where is the Croatian coastal city of Dubrovnik, and which county is it in?",
+    "domain": "places",
+    "expect": [
+      {
+        "host": "geocoding-api.open-meteo.com",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Dubrovnik"
+          },
+          {
+            "path": "facts.address",
+            "op": "contains",
+            "value": "Dubrovnik-Neretva County, Croatia"
+          },
+          {
+            "path": "facts.latitude",
+            "op": "near",
+            "value": 42.64125,
+            "tolerance": 0.05
+          },
+          {
+            "path": "facts.longitude",
+            "op": "near",
+            "value": 18.10909,
+            "tolerance": 0.05
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transfer-places-09",
+    "question": "What are the coordinates of Uruguay's capital, Montevideo, and which administrative division is it filed under?",
+    "domain": "places",
+    "expect": [
+      {
+        "host": "geocoding-api.open-meteo.com",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Montevideo"
+          },
+          {
+            "path": "facts.address",
+            "op": "contains",
+            "value": "Montevideo Department, Uruguay"
+          },
+          {
+            "path": "facts.place_type",
+            "op": "eq",
+            "value": "PPLC"
+          },
+          {
+            "path": "facts.latitude",
+            "op": "near",
+            "value": -34.90328,
+            "tolerance": 0.05
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transfer-places-10",
+    "question": "Where is the Moroccan city of Marrakesh, and which administrative region is it assigned to?",
+    "domain": "places",
+    "expect": [
+      {
+        "host": "geocoding-api.open-meteo.com",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Marrakesh"
+          },
+          {
+            "path": "facts.address",
+            "op": "contains",
+            "value": "Marrakesh-Safi, Morocco"
+          },
+          {
+            "path": "facts.latitude",
+            "op": "near",
+            "value": 31.63416,
+            "tolerance": 0.05
+          },
+          {
+            "path": "facts.longitude",
+            "op": "near",
+            "value": -7.99994,
+            "tolerance": 0.05
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transfer-economics-01",
+    "question": "How many Polish zloty did one euro buy at the daily reference rate on 12 March 2014?",
+    "domain": "economics",
+    "expect": [
+      {
+        "host": "api.frankfurter.dev",
+        "checks": [
+          {
+            "path": "facts.metric",
+            "op": "eq",
+            "value": "fx_rate:EUR/PLN"
+          },
+          {
+            "path": "facts.value",
+            "op": "near",
+            "value": 4.2272,
+            "tolerance": 0.0005
+          },
+          {
+            "path": "facts.observed_at",
+            "op": "eq",
+            "value": "2014-03-12T00:00:00Z"
+          },
+          {
+            "path": "facts.unit",
+            "op": "eq",
+            "value": "PLN per 1 EUR"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transfer-economics-02",
+    "question": "On 9 May 2017, how many South African rand was one US dollar worth at the daily reference exchange rate?",
+    "domain": "economics",
+    "expect": [
+      {
+        "host": "api.frankfurter.dev",
+        "checks": [
+          {
+            "path": "facts.metric",
+            "op": "eq",
+            "value": "fx_rate:USD/ZAR"
+          },
+          {
+            "path": "facts.value",
+            "op": "near",
+            "value": 13.665,
+            "tolerance": 0.0005
+          },
+          {
+            "path": "facts.observed_at",
+            "op": "eq",
+            "value": "2017-05-09T00:00:00Z"
+          },
+          {
+            "path": "facts.unit",
+            "op": "eq",
+            "value": "ZAR per 1 USD"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transfer-economics-03",
+    "question": "What was the daily reference rate for the British pound in Japanese yen on 14 August 2019?",
+    "domain": "economics",
+    "expect": [
+      {
+        "host": "api.frankfurter.dev",
+        "checks": [
+          {
+            "path": "facts.metric",
+            "op": "eq",
+            "value": "fx_rate:GBP/JPY"
+          },
+          {
+            "path": "facts.value",
+            "op": "near",
+            "value": 127.85,
+            "tolerance": 0.005
+          },
+          {
+            "path": "facts.observed_at",
+            "op": "eq",
+            "value": "2019-08-14T00:00:00Z"
+          },
+          {
+            "path": "facts.dimensions.quote",
+            "op": "eq",
+            "value": "JPY"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transfer-economics-04",
+    "question": "What was the Australian dollar worth in New Zealand dollars at the daily reference rate on 15 September 2010?",
+    "domain": "economics",
+    "expect": [
+      {
+        "host": "api.frankfurter.dev",
+        "checks": [
+          {
+            "path": "facts.metric",
+            "op": "eq",
+            "value": "fx_rate:AUD/NZD"
+          },
+          {
+            "path": "facts.value",
+            "op": "near",
+            "value": 1.2806,
+            "tolerance": 0.0005
+          },
+          {
+            "path": "facts.observed_at",
+            "op": "eq",
+            "value": "2010-09-15T00:00:00Z"
+          },
+          {
+            "path": "facts.dimensions.base",
+            "op": "eq",
+            "value": "AUD"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transfer-economics-05",
+    "question": "What was total US public debt outstanding on 30 June 2017?",
+    "domain": "economics",
+    "expect": [
+      {
+        "host": "api.fiscaldata.treasury.gov",
+        "checks": [
+          {
+            "path": "facts.metric",
+            "op": "eq",
+            "value": "total_public_debt_outstanding_usd"
+          },
+          {
+            "path": "facts.value",
+            "op": "near",
+            "value": 19844554182651.33,
+            "tolerance": 1
+          },
+          {
+            "path": "facts.observed_at",
+            "op": "eq",
+            "value": "2017-06-30T00:00:00Z"
+          },
+          {
+            "path": "facts.unit",
+            "op": "eq",
+            "value": "USD"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transfer-economics-06",
+    "question": "What exchange rate did the US Treasury's quarterly reporting list for the South Korean won on 30 September 2016?",
+    "domain": "economics",
+    "expect": [
+      {
+        "host": "api.fiscaldata.treasury.gov",
+        "checks": [
+          {
+            "path": "facts.dimensions.country",
+            "op": "eq",
+            "value": "Korea"
+          },
+          {
+            "path": "facts.dimensions.currency",
+            "op": "eq",
+            "value": "Won"
+          },
+          {
+            "path": "facts.value",
+            "op": "near",
+            "value": 1101.13,
+            "tolerance": 0.005
+          },
+          {
+            "path": "facts.observed_at",
+            "op": "eq",
+            "value": "2016-09-30T00:00:00Z"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transfer-economics-07",
+    "question": "How many Turkish new lira per US dollar did the Treasury's year-end 2013 rates of exchange report give?",
+    "domain": "economics",
+    "expect": [
+      {
+        "host": "api.fiscaldata.treasury.gov",
+        "checks": [
+          {
+            "path": "facts.dimensions.country",
+            "op": "eq",
+            "value": "Turkey"
+          },
+          {
+            "path": "facts.dimensions.currency",
+            "op": "eq",
+            "value": "New Lira"
+          },
+          {
+            "path": "facts.value",
+            "op": "near",
+            "value": 2.136,
+            "tolerance": 0.0005
+          },
+          {
+            "path": "facts.observed_at",
+            "op": "eq",
+            "value": "2013-12-31T00:00:00Z"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transfer-economics-08",
+    "question": "What was Egypt's total population in 1990, according to the World Bank?",
+    "domain": "economics",
+    "expect": [
+      {
+        "host": "api.worldbank.org",
+        "checks": [
+          {
+            "path": "identifiers.indicator",
+            "op": "eq",
+            "value": "SP.POP.TOTL"
+          },
+          {
+            "path": "facts.dimensions.country",
+            "op": "eq",
+            "value": "EG"
+          },
+          {
+            "path": "facts.value",
+            "op": "near",
+            "value": 58396618,
+            "tolerance": 600000
+          },
+          {
+            "path": "facts.observed_at",
+            "op": "eq",
+            "value": "1990-01-01T00:00:00Z"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transfer-economics-09",
+    "question": "By what percentage did Nigeria's real GDP grow in 2012, according to the World Bank's annual series?",
+    "domain": "economics",
+    "expect": [
+      {
+        "host": "api.worldbank.org",
+        "checks": [
+          {
+            "path": "identifiers.indicator",
+            "op": "eq",
+            "value": "NY.GDP.MKTP.KD.ZG"
+          },
+          {
+            "path": "facts.dimensions.country",
+            "op": "eq",
+            "value": "NG"
+          },
+          {
+            "path": "facts.value",
+            "op": "near",
+            "value": 4.23,
+            "tolerance": 0.1
+          },
+          {
+            "path": "facts.observed_at",
+            "op": "eq",
+            "value": "2012-01-01T00:00:00Z"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transfer-economics-10",
+    "question": "What percentage of Spain's labour force was unemployed in 2013 in the World Bank's modelled ILO series?",
+    "domain": "economics",
+    "expect": [
+      {
+        "host": "api.worldbank.org",
+        "checks": [
+          {
+            "path": "identifiers.indicator",
+            "op": "eq",
+            "value": "SL.UEM.TOTL.ZS"
+          },
+          {
+            "path": "facts.dimensions.country",
+            "op": "eq",
+            "value": "ES"
+          },
+          {
+            "path": "facts.value",
+            "op": "near",
+            "value": 26.094,
+            "tolerance": 0.3
+          },
+          {
+            "path": "facts.observed_at",
+            "op": "eq",
+            "value": "2013-01-01T00:00:00Z"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transfer-transport-01",
+    "question": "What are the station ID and coordinates of the Swiss railway station listed simply as Winterthur, not the neighbouring bus stops?",
+    "domain": "transport",
+    "expect": [
+      {
+        "host": "transport.opendata.ch",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Winterthur"
+          },
+          {
+            "path": "id",
+            "op": "eq",
+            "value": "swiss-transport:station:8506000"
+          },
+          {
+            "path": "facts.latitude",
+            "op": "near",
+            "value": 47.500333,
+            "tolerance": 0.002
+          },
+          {
+            "path": "facts.longitude",
+            "op": "near",
+            "value": 8.723818,
+            "tolerance": 0.002
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transfer-transport-02",
+    "question": "Where is the railway station of the bilingual Swiss city Fribourg (Freiburg), listed under that double name, and what is its station ID?",
+    "domain": "transport",
+    "expect": [
+      {
+        "host": "transport.opendata.ch",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Fribourg/Freiburg"
+          },
+          {
+            "path": "id",
+            "op": "eq",
+            "value": "swiss-transport:station:8504100"
+          },
+          {
+            "path": "facts.latitude",
+            "op": "near",
+            "value": 46.803149,
+            "tolerance": 0.002
+          },
+          {
+            "path": "facts.longitude",
+            "op": "near",
+            "value": 7.151048,
+            "tolerance": 0.002
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transfer-transport-03",
+    "question": "What coordinates does the Swiss station directory give for the railway station listed plainly as Thun, as opposed to its bus stops?",
+    "domain": "transport",
+    "expect": [
+      {
+        "host": "transport.opendata.ch",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Thun"
+          },
+          {
+            "path": "facts.latitude",
+            "op": "near",
+            "value": 46.754852,
+            "tolerance": 0.002
+          },
+          {
+            "path": "facts.longitude",
+            "op": "near",
+            "value": 7.629607,
+            "tolerance": 0.002
+          },
+          {
+            "path": "facts.place_type",
+            "op": "eq",
+            "value": "station"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transfer-transport-04",
+    "question": "In the Valais capital Sion, where is the railway station entry named just Sion, and what is its station ID?",
+    "domain": "transport",
+    "expect": [
+      {
+        "host": "transport.opendata.ch",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Sion"
+          },
+          {
+            "path": "id",
+            "op": "eq",
+            "value": "swiss-transport:station:8501506"
+          },
+          {
+            "path": "facts.latitude",
+            "op": "near",
+            "value": 46.227553,
+            "tolerance": 0.002
+          },
+          {
+            "path": "facts.longitude",
+            "op": "near",
+            "value": 7.359196,
+            "tolerance": 0.002
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transfer-transport-05",
+    "question": "Which station ID and location belong to the Swiss railway station listed as plain Aarau rather than Aarau, Bahnhof or Aarau, Kunsthaus?",
+    "domain": "transport",
+    "expect": [
+      {
+        "host": "transport.opendata.ch",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Aarau"
+          },
+          {
+            "path": "id",
+            "op": "eq",
+            "value": "swiss-transport:station:8502113"
+          },
+          {
+            "path": "facts.latitude",
+            "op": "near",
+            "value": 47.391362,
+            "tolerance": 0.002
+          },
+          {
+            "path": "facts.longitude",
+            "op": "near",
+            "value": 8.051277,
+            "tolerance": 0.002
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transfer-transport-06",
+    "question": "Which bike-share network serves the San Francisco Bay Area under the name Bay Wheels, and what is its network ID?",
+    "domain": "transport",
+    "expect": [
+      {
+        "host": "api.citybik.es",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Bay Wheels"
+          },
+          {
+            "path": "id",
+            "op": "eq",
+            "value": "citybikes:network:bay-wheels"
+          },
+          {
+            "path": "facts.address",
+            "op": "contains",
+            "value": "San Francisco Bay Area"
+          },
+          {
+            "path": "facts.latitude",
+            "op": "near",
+            "value": 37.7141,
+            "tolerance": 0.1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transfer-transport-07",
+    "question": "Which bike-share system operates in Vancouver, Canada, and what is its network ID?",
+    "domain": "transport",
+    "expect": [
+      {
+        "host": "api.citybik.es",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Mobi"
+          },
+          {
+            "path": "id",
+            "op": "eq",
+            "value": "citybikes:network:mobibikes"
+          },
+          {
+            "path": "facts.address",
+            "op": "contains",
+            "value": "Vancouver"
+          },
+          {
+            "path": "facts.longitude",
+            "op": "near",
+            "value": -123.1207,
+            "tolerance": 0.1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transfer-transport-08",
+    "question": "What is the network ID and approximate location of the Velo Antwerpen bike-share scheme in Belgium?",
+    "domain": "transport",
+    "expect": [
+      {
+        "host": "api.citybik.es",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Velo Antwerpen"
+          },
+          {
+            "path": "id",
+            "op": "eq",
+            "value": "citybikes:network:velo-antwerpen"
+          },
+          {
+            "path": "facts.address",
+            "op": "contains",
+            "value": "BE"
+          },
+          {
+            "path": "facts.latitude",
+            "op": "near",
+            "value": 51.2167,
+            "tolerance": 0.1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transfer-transport-09",
+    "question": "Which network ID and location belong to the bike-share system called Metro Bike Share in Los Angeles?",
+    "domain": "transport",
+    "expect": [
+      {
+        "host": "api.citybik.es",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Metro Bike Share"
+          },
+          {
+            "path": "id",
+            "op": "eq",
+            "value": "citybikes:network:metro-bike-share"
+          },
+          {
+            "path": "facts.address",
+            "op": "contains",
+            "value": "Los Angeles"
+          },
+          {
+            "path": "facts.latitude",
+            "op": "near",
+            "value": 34.04855,
+            "tolerance": 0.1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transfer-transport-10",
+    "question": "What are the network ID and coordinates of the Valenbisi bike-share system in Valencia, Spain?",
+    "domain": "transport",
+    "expect": [
+      {
+        "host": "api.citybik.es",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Valenbisi"
+          },
+          {
+            "path": "id",
+            "op": "eq",
+            "value": "citybikes:network:valenbisi"
+          },
+          {
+            "path": "facts.latitude",
+            "op": "near",
+            "value": 39.4699,
+            "tolerance": 0.1
+          },
+          {
+            "path": "facts.longitude",
+            "op": "near",
+            "value": -0.3763,
+            "tolerance": 0.1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transfer-scholarship-01",
+    "domain": "scholarship",
+    "question": "Which journal and year published Hubel and Wiesel's paper on receptive fields, binocular interaction and functional architecture in the cat's visual cortex, and what is its DOI?",
+    "expect": [
+      {
+        "host": "api.crossref.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "binocular interaction"
+          },
+          {
+            "path": "identifiers.doi",
+            "op": "eq",
+            "value": "10.1113/jphysiol.1962.sp006837"
+          },
+          {
+            "path": "facts.venue",
+            "op": "eq",
+            "value": "The Journal of Physiology"
+          },
+          {
+            "path": "facts.published_at",
+            "op": "contains",
+            "value": "1962"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transfer-scholarship-02",
+    "domain": "scholarship",
+    "question": "For the article with DOI 10.1038/30918, what is its title, who is its first author, and which journal and year published it?",
+    "expect": [
+      {
+        "host": "api.crossref.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "small-world"
+          },
+          {
+            "path": "facts.authors.0",
+            "op": "eq",
+            "value": "Duncan J. Watts"
+          },
+          {
+            "path": "facts.venue",
+            "op": "eq",
+            "value": "Nature"
+          },
+          {
+            "path": "facts.published_at",
+            "op": "contains",
+            "value": "1998"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transfer-scholarship-03",
+    "domain": "scholarship",
+    "question": "Who wrote \"Emergence of Scaling in Random Networks\", and in which journal and year did it appear?",
+    "expect": [
+      {
+        "host": "api.crossref.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Emergence of Scaling in Random Networks"
+          },
+          {
+            "path": "facts.authors.0",
+            "op": "contains",
+            "value": "Barab"
+          },
+          {
+            "path": "facts.venue",
+            "op": "eq",
+            "value": "Science"
+          },
+          {
+            "path": "facts.published_at",
+            "op": "contains",
+            "value": "1999"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transfer-scholarship-04",
+    "domain": "scholarship",
+    "question": "Which 2006 Science article by Hinton and Salakhutdinov showed that multilayer autoencoder networks can turn high-dimensional data into low-dimensional codes? Give its exact title and DOI.",
+    "expect": [
+      {
+        "host": "api.crossref.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "Dimensionality of Data"
+          },
+          {
+            "path": "identifiers.doi",
+            "op": "eq",
+            "value": "10.1126/science.1127647"
+          },
+          {
+            "path": "facts.venue",
+            "op": "eq",
+            "value": "Science"
+          },
+          {
+            "path": "facts.authors.0",
+            "op": "contains",
+            "value": "Hinton"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transfer-scholarship-05",
+    "domain": "scholarship",
+    "question": "What is the DOI of the Science paper by Novoselov, Geim and colleagues on the electric field effect in atomically thin carbon films, and in which year was it published?",
+    "expect": [
+      {
+        "host": "api.crossref.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "Atomically Thin Carbon Films"
+          },
+          {
+            "path": "identifiers.doi",
+            "op": "eq",
+            "value": "10.1126/science.1102896"
+          },
+          {
+            "path": "facts.published_at",
+            "op": "contains",
+            "value": "2004"
+          },
+          {
+            "path": "facts.authors.0",
+            "op": "contains",
+            "value": "Novoselov"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transfer-scholarship-06",
+    "domain": "scholarship",
+    "question": "What is the title of the Econometrica article with DOI 10.2307/1912791, who is its author, and in which year was it published?",
+    "expect": [
+      {
+        "host": "api.crossref.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "Causal Relations"
+          },
+          {
+            "path": "facts.authors.0",
+            "op": "contains",
+            "value": "Granger"
+          },
+          {
+            "path": "facts.venue",
+            "op": "eq",
+            "value": "Econometrica"
+          },
+          {
+            "path": "facts.published_at",
+            "op": "contains",
+            "value": "1969"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transfer-scholarship-07",
+    "domain": "scholarship",
+    "question": "Who authored \"A Measurement of Excess Antenna Temperature at 4080 Mc/s\", in which journal did it appear, and what is its DOI?",
+    "expect": [
+      {
+        "host": "api.crossref.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "Excess Antenna Temperature"
+          },
+          {
+            "path": "facts.authors.0",
+            "op": "contains",
+            "value": "Penzias"
+          },
+          {
+            "path": "facts.venue",
+            "op": "eq",
+            "value": "The Astrophysical Journal"
+          },
+          {
+            "path": "identifiers.doi",
+            "op": "eq",
+            "value": "10.1086/148307"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transfer-scholarship-08",
+    "domain": "scholarship",
+    "question": "Which arXiv paper introduced BERT, a bidirectional Transformer language representation model? Give its title, first author, arXiv number and the year it was first submitted.",
+    "expect": [
+      {
+        "host": "export.arxiv.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "BERT: Pre-training of Deep Bidirectional Transformers"
+          },
+          {
+            "path": "facts.authors.0",
+            "op": "eq",
+            "value": "Jacob Devlin"
+          },
+          {
+            "path": "id",
+            "op": "contains",
+            "value": "1810.04805"
+          },
+          {
+            "path": "facts.published_at",
+            "op": "contains",
+            "value": "2018"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transfer-scholarship-09",
+    "domain": "scholarship",
+    "question": "Which arXiv paper by Jonathan Ho, Ajay Jain and Pieter Abbeel presents image synthesis with diffusion probabilistic models? Give its title, arXiv number, primary subject class and the year it was first submitted.",
+    "expect": [
+      {
+        "host": "export.arxiv.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Denoising Diffusion Probabilistic Models"
+          },
+          {
+            "path": "id",
+            "op": "contains",
+            "value": "2006.11239"
+          },
+          {
+            "path": "facts.labels.0",
+            "op": "eq",
+            "value": "cs.LG"
+          },
+          {
+            "path": "facts.published_at",
+            "op": "contains",
+            "value": "2020"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transfer-scholarship-10",
+    "domain": "scholarship",
+    "question": "What are the title and publication year of the DataCite record for DOI 10.6073/pasta/c14dfcfada8ea13a17536e73eb6fbe9e, and what kind of resource is it?",
+    "expect": [
+      {
+        "host": "api.datacite.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "Chinstrap penguin"
+          },
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "Palmer Station, 2007-2009"
+          },
+          {
+            "path": "facts.published_at",
+            "op": "contains",
+            "value": "2020"
+          },
+          {
+            "path": "facts.venue",
+            "op": "eq",
+            "value": "Dataset"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transfer-culture-01",
+    "domain": "culture",
+    "question": "Which Magritte painting at the Art Institute of Chicago shows a locomotive emerging from a fireplace, and what are its English title, year and medium?",
+    "expect": [
+      {
+        "host": "api.artic.edu",
+        "checks": [
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "Time Transfixed"
+          },
+          {
+            "path": "facts.authors.0",
+            "op": "contains",
+            "value": "Magritte"
+          },
+          {
+            "path": "facts.published_at",
+            "op": "contains",
+            "value": "1938"
+          },
+          {
+            "path": "facts.medium",
+            "op": "eq",
+            "value": "Oil on canvas"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transfer-culture-02",
+    "domain": "culture",
+    "question": "What is the English title, medium and Art Institute of Chicago object number of Gauguin's 1894 oil painting \"Mahana no atua\"?",
+    "expect": [
+      {
+        "host": "api.artic.edu",
+        "checks": [
+          {
+            "path": "title",
+            "op": "contains",
+            "value": "Day of the God"
+          },
+          {
+            "path": "identifiers.artic_artwork",
+            "op": "eq",
+            "value": "27943"
+          },
+          {
+            "path": "facts.medium",
+            "op": "contains",
+            "value": "linen"
+          },
+          {
+            "path": "facts.authors.0",
+            "op": "contains",
+            "value": "Gauguin"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transfer-culture-03",
+    "domain": "culture",
+    "question": "Joan Mitchell's painting \"City Landscape\" is in the Art Institute of Chicago. What year is it dated, and what medium is it in?",
+    "expect": [
+      {
+        "host": "api.artic.edu",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "City Landscape"
+          },
+          {
+            "path": "facts.authors.0",
+            "op": "contains",
+            "value": "Joan Mitchell"
+          },
+          {
+            "path": "facts.published_at",
+            "op": "contains",
+            "value": "1955"
+          },
+          {
+            "path": "facts.medium",
+            "op": "eq",
+            "value": "Oil on linen"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transfer-culture-04",
+    "domain": "culture",
+    "question": "Who painted \"The Basket of Apples\" in the Art Institute of Chicago, what is its medium, and what is its object number there?",
+    "expect": [
+      {
+        "host": "api.artic.edu",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "The Basket of Apples"
+          },
+          {
+            "path": "facts.authors.0",
+            "op": "contains",
+            "value": "Cezanne"
+          },
+          {
+            "path": "facts.medium",
+            "op": "eq",
+            "value": "Oil on canvas"
+          },
+          {
+            "path": "identifiers.artic_artwork",
+            "op": "eq",
+            "value": "111436"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transfer-culture-05",
+    "domain": "culture",
+    "question": "What is the accession number and medium of Zurbarán's painting of Christ and the Virgin in the house at Nazareth at the Cleveland Museum of Art?",
+    "expect": [
+      {
+        "host": "openaccess-api.clevelandart.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Christ and the Virgin in the House at Nazareth"
+          },
+          {
+            "path": "identifiers.cleveland_accession",
+            "op": "eq",
+            "value": "1960.117"
+          },
+          {
+            "path": "facts.technique",
+            "op": "eq",
+            "value": "oil on canvas"
+          },
+          {
+            "path": "facts.authors.0",
+            "op": "contains",
+            "value": "Zurbar"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transfer-culture-06",
+    "domain": "culture",
+    "question": "What is the accession number and material of the Cleveland Museum of Art's Krishna Lifting Mount Govardhan, and what kind of object is it?",
+    "expect": [
+      {
+        "host": "openaccess-api.clevelandart.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Krishna Lifting Mount Govardhan"
+          },
+          {
+            "path": "identifiers.cleveland_accession",
+            "op": "eq",
+            "value": "1973.106"
+          },
+          {
+            "path": "facts.technique",
+            "op": "eq",
+            "value": "Sandstone"
+          },
+          {
+            "path": "facts.object_type",
+            "op": "eq",
+            "value": "Sculpture"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transfer-culture-07",
+    "domain": "culture",
+    "question": "When did J. M. W. Turner make \"Flüelen, from the Lake of Lucerne\" in the Cleveland Museum of Art, what technique did he use, and what is its accession number?",
+    "expect": [
+      {
+        "host": "openaccess-api.clevelandart.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Flüelen, from the Lake of Lucerne"
+          },
+          {
+            "path": "facts.published_at",
+            "op": "contains",
+            "value": "1845"
+          },
+          {
+            "path": "facts.technique",
+            "op": "contains",
+            "value": "watercolor"
+          },
+          {
+            "path": "identifiers.cleveland_accession",
+            "op": "eq",
+            "value": "1954.129"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transfer-culture-08",
+    "domain": "culture",
+    "question": "What is the Open Library work ID and first publication year of Isaac Asimov's novel Foundation?",
+    "expect": [
+      {
+        "host": "openlibrary.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Foundation"
+          },
+          {
+            "path": "facts.authors.0",
+            "op": "eq",
+            "value": "Isaac Asimov"
+          },
+          {
+            "path": "facts.published_at",
+            "op": "contains",
+            "value": "1951"
+          },
+          {
+            "path": "id",
+            "op": "contains",
+            "value": "OL46125W"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transfer-culture-09",
+    "domain": "culture",
+    "question": "Which Open Library work is Kazuo Ishiguro's novel The Remains of the Day, and in what year was it first published?",
+    "expect": [
+      {
+        "host": "openlibrary.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "The Remains of the Day"
+          },
+          {
+            "path": "facts.authors.0",
+            "op": "eq",
+            "value": "Kazuo Ishiguro"
+          },
+          {
+            "path": "facts.published_at",
+            "op": "contains",
+            "value": "1989"
+          },
+          {
+            "path": "id",
+            "op": "contains",
+            "value": "OL59048W"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transfer-culture-10",
+    "domain": "culture",
+    "question": "In Open Library, what is the work ID and first publication year of Virginia Woolf's essay A Room of One's Own?",
+    "expect": [
+      {
+        "host": "openlibrary.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "A Room of One's Own"
+          },
+          {
+            "path": "facts.authors.0",
+            "op": "eq",
+            "value": "Virginia Woolf"
+          },
+          {
+            "path": "facts.published_at",
+            "op": "contains",
+            "value": "1929"
+          },
+          {
+            "path": "id",
+            "op": "contains",
+            "value": "OL39379W"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transfer-packages-01",
+    "domain": "packages",
+    "question": "Which Python package on PyPI describes itself as \"Classes Without Boilerplate\", and what license expression does PyPI list for it?",
+    "expect": [
+      {
+        "host": "pypi.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "attrs"
+          },
+          {
+            "path": "facts.license_expression",
+            "op": "eq",
+            "value": "MIT"
+          },
+          {
+            "path": "facts.summary",
+            "op": "contains",
+            "value": "Boilerplate"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transfer-packages-02",
+    "domain": "packages",
+    "question": "On PyPI, what minimum Python version does release 2.5.0 of pydantic require, and what is the release's one-line summary?",
+    "expect": [
+      {
+        "host": "pypi.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "pydantic 2.5.0"
+          },
+          {
+            "path": "facts.requires_python",
+            "op": "eq",
+            "value": ">=3.7"
+          },
+          {
+            "path": "facts.summary",
+            "op": "contains",
+            "value": "type hints"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transfer-packages-03",
+    "domain": "packages",
+    "question": "Which npm package is described as a \"Promise based HTTP client for the browser and node.js\", and what license and project homepage does the registry list for it?",
+    "expect": [
+      {
+        "host": "registry.npmjs.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "axios"
+          },
+          {
+            "path": "facts.license",
+            "op": "eq",
+            "value": "MIT"
+          },
+          {
+            "path": "url",
+            "op": "eq",
+            "value": "https://axios-http.com"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transfer-packages-04",
+    "domain": "packages",
+    "question": "Which npm package is described as \"Parse, validate, manipulate, and display dates\"? Give its license and the website the registry lists for it.",
+    "expect": [
+      {
+        "host": "registry.npmjs.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "moment"
+          },
+          {
+            "path": "facts.license",
+            "op": "eq",
+            "value": "MIT"
+          },
+          {
+            "path": "url",
+            "op": "eq",
+            "value": "https://momentjs.com"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transfer-packages-05",
+    "domain": "packages",
+    "question": "Which Rust crate offers \"Random number generators and other randomness functionality\", and which documentation or homepage link does crates.io list for it?",
+    "expect": [
+      {
+        "host": "crates.io",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "rand"
+          },
+          {
+            "path": "url",
+            "op": "eq",
+            "value": "https://rust-random.github.io/book"
+          },
+          {
+            "path": "facts.summary",
+            "op": "contains",
+            "value": "randomness"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transfer-packages-06",
+    "domain": "packages",
+    "question": "Which Ruby gem offers \"Simple, efficient background processing for Ruby\", and what is its RubyGems page?",
+    "expect": [
+      {
+        "host": "rubygems.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "sidekiq"
+          },
+          {
+            "path": "url",
+            "op": "eq",
+            "value": "https://rubygems.org/gems/sidekiq"
+          },
+          {
+            "path": "facts.summary",
+            "op": "contains",
+            "value": "background processing"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transfer-packages-07",
+    "domain": "packages",
+    "question": "Which Packagist package describes itself as an API extension for DateTime that supports many different languages? Give its vendor/name and its Packagist page.",
+    "expect": [
+      {
+        "host": "packagist.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "nesbot/carbon"
+          },
+          {
+            "path": "url",
+            "op": "eq",
+            "value": "https://packagist.org/packages/nesbot/carbon"
+          },
+          {
+            "path": "facts.summary",
+            "op": "contains",
+            "value": "API extension for DateTime"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transfer-packages-08",
+    "domain": "packages",
+    "question": "Which Packagist package is \"A PHP library for generating and working with universally unique identifiers (UUIDs)\"? Give its vendor/name and Packagist page.",
+    "expect": [
+      {
+        "host": "packagist.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "ramsey/uuid"
+          },
+          {
+            "path": "url",
+            "op": "eq",
+            "value": "https://packagist.org/packages/ramsey/uuid"
+          },
+          {
+            "path": "facts.summary",
+            "op": "contains",
+            "value": "universally unique identifiers"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transfer-packages-09",
+    "domain": "packages",
+    "question": "Which NuGet package is a high performance micro-ORM supporting SQL Server, MySQL, Sqlite, SqlCE and Firebird, and what project website does NuGet list for it?",
+    "expect": [
+      {
+        "host": "azuresearch-usnc.nuget.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Dapper"
+          },
+          {
+            "path": "url",
+            "op": "eq",
+            "value": "https://dapperlib.dev/"
+          },
+          {
+            "path": "facts.summary",
+            "op": "contains",
+            "value": "Micro-ORM"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transfer-packages-10",
+    "domain": "packages",
+    "question": "Which NuGet package is a validation library for .NET that uses a fluent interface to construct strongly-typed validation rules? Give its package ID and listed website.",
+    "expect": [
+      {
+        "host": "azuresearch-usnc.nuget.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "FluentValidation"
+          },
+          {
+            "path": "url",
+            "op": "eq",
+            "value": "https://fluentvalidation.net/"
+          },
+          {
+            "path": "facts.summary",
+            "op": "contains",
+            "value": "fluent interface"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transfer-media-01",
+    "domain": "media",
+    "question": "Which TV series follows widower Michael Bluth as he tries to leave the family business but is held in Orange County? Give its TVmaze show ID and genres.",
+    "expect": [
+      {
+        "host": "api.tvmaze.com",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Arrested Development"
+          },
+          {
+            "path": "identifiers.tvmaze_id",
+            "op": "eq",
+            "value": "321"
+          },
+          {
+            "path": "facts.labels",
+            "op": "eq",
+            "value": [
+              "Comedy",
+              "Family"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transfer-media-02",
+    "domain": "media",
+    "question": "Which TV drama centers on the Crawley family's estate and a crisis of inheritance? Give its TVmaze page and its genres.",
+    "expect": [
+      {
+        "host": "api.tvmaze.com",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Downton Abbey"
+          },
+          {
+            "path": "url",
+            "op": "eq",
+            "value": "https://www.tvmaze.com/shows/251/downton-abbey"
+          },
+          {
+            "path": "facts.labels",
+            "op": "eq",
+            "value": [
+              "Drama",
+              "Family",
+              "Romance"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transfer-media-03",
+    "domain": "media",
+    "question": "Which TV series follows the Roys, a fictional American global-media family? Give its TVmaze show ID and genres.",
+    "expect": [
+      {
+        "host": "api.tvmaze.com",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Succession"
+          },
+          {
+            "path": "identifiers.tvmaze_id",
+            "op": "eq",
+            "value": "23470"
+          },
+          {
+            "path": "facts.labels",
+            "op": "eq",
+            "value": [
+              "Drama",
+              "Family"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transfer-media-04",
+    "domain": "media",
+    "question": "What is the MusicBrainz artist ID and artist page of the Bristol trip-hop group best known for the 1998 album Mezzanine?",
+    "expect": [
+      {
+        "host": "musicbrainz.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Massive Attack"
+          },
+          {
+            "path": "identifiers.mbid",
+            "op": "eq",
+            "value": "10adbe5e-a2c0-4bf3-8249-2b4cbf6e6ca8"
+          },
+          {
+            "path": "url",
+            "op": "eq",
+            "value": "https://musicbrainz.org/artist/10adbe5e-a2c0-4bf3-8249-2b4cbf6e6ca8"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transfer-media-05",
+    "domain": "media",
+    "question": "Which Boston alternative rock band released the 1989 album Doolittle, and what is its MusicBrainz artist ID?",
+    "expect": [
+      {
+        "host": "musicbrainz.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Pixies"
+          },
+          {
+            "path": "identifiers.mbid",
+            "op": "eq",
+            "value": "b6b2bb8d-54a9-491f-9607-7b546023b433"
+          },
+          {
+            "path": "facts.entity_type",
+            "op": "eq",
+            "value": "artist"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transfer-media-06",
+    "domain": "media",
+    "question": "Which synth-pop band formed in Basildon, Essex in 1980, and what is its MusicBrainz artist page?",
+    "expect": [
+      {
+        "host": "musicbrainz.org",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Depeche Mode"
+          },
+          {
+            "path": "url",
+            "op": "eq",
+            "value": "https://musicbrainz.org/artist/8538e728-ca0b-4321-b7e5-cff6565dd4c0"
+          },
+          {
+            "path": "identifiers.mbid",
+            "op": "eq",
+            "value": "8538e728-ca0b-4321-b7e5-cff6565dd4c0"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transfer-media-07",
+    "domain": "media",
+    "question": "For the 2024 MLB season, which division was the San Diego team in, and what is its MLB Stats API team ID?",
+    "expect": [
+      {
+        "host": "statsapi.mlb.com",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "San Diego Padres"
+          },
+          {
+            "path": "identifiers.mlb_team_id",
+            "op": "eq",
+            "value": "135"
+          },
+          {
+            "path": "facts.labels",
+            "op": "eq",
+            "value": [
+              "National League West"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transfer-media-08",
+    "domain": "media",
+    "question": "What is the NHL API team ID of the Minnesota franchise that began play in 2000?",
+    "expect": [
+      {
+        "host": "api.nhle.com",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Minnesota Wild"
+          },
+          {
+            "path": "identifiers.nhl_team_id",
+            "op": "eq",
+            "value": "30"
+          },
+          {
+            "path": "facts.entity_type",
+            "op": "eq",
+            "value": "sports_team"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transfer-media-09",
+    "domain": "media",
+    "question": "In the 2020/21 Bundesliga, which stadium hosted the Revierderby on matchday 5, and what was its scheduled kickoff in UTC?",
+    "expect": [
+      {
+        "host": "api.openligadb.de",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "Borussia Dortmund vs FC Schalke 04"
+          },
+          {
+            "path": "facts.location",
+            "op": "eq",
+            "value": "Signal-Iduna-Park"
+          },
+          {
+            "path": "facts.start_at",
+            "op": "eq",
+            "value": "2020-10-24T16:30:00Z"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transfer-media-10",
+    "domain": "media",
+    "question": "For matchday 12 of the 2017/18 Bundesliga, where did VfL Wolfsburg host SC Freiburg, and what was the scheduled kickoff in UTC?",
+    "expect": [
+      {
+        "host": "api.openligadb.de",
+        "checks": [
+          {
+            "path": "title",
+            "op": "eq",
+            "value": "VfL Wolfsburg vs SC Freiburg"
+          },
+          {
+            "path": "facts.location",
+            "op": "eq",
+            "value": "Volkswagen Arena"
+          },
+          {
+            "path": "facts.start_at",
+            "op": "eq",
+            "value": "2017-11-18T14:30:00Z"
+          }
+        ]
+      }
+    ]
+  }
+]

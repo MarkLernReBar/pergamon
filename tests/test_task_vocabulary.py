@@ -145,3 +145,12 @@ def test_values_do_not_dilute_the_subject(registry: ProviderRegistry) -> None:
 def test_vocab_rules_are_deterministic(registry: ProviderRegistry) -> None:
     task = "what do shopper price scans say a grocery product costs"
     assert _capabilities(registry, task) == _capabilities(registry, task)
+
+
+def test_page_views_and_article_popularity_are_different_tasks(registry: ProviderRegistry):
+    assert _capabilities(registry, "Page views by Wikipedia article")[0] == (
+        "wikimedia-pageviews:articles.pageviews"
+    )
+    assert _capabilities(registry, "Top viewed Wikipedia articles")[0] == (
+        "wikimedia-pageviews:articles.top"
+    )

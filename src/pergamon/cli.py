@@ -30,7 +30,7 @@ from pergamon.exports import (
 from pergamon.gateway import Gateway
 from pergamon.guides import get_skill, list_skills
 from pergamon.http import HttpGateway
-from pergamon.planning import PlanRequest, TaskPlan, prepare
+from pergamon.planning import PlanRequest, TaskPlan, build_plan
 from pergamon.providers.factory import build_adapters
 from pergamon.questions import AskRequest, CitedTable, Report
 from pergamon.registry import ProviderRegistry
@@ -88,7 +88,10 @@ def _parser() -> argparse.ArgumentParser:
     planner.add_argument("task")
     planner.add_argument("--inputs", default="{}", help="JSON object of known capability options")
     planner.add_argument("--candidates", type=int, default=1, help="Text alternatives to inspect")
-    for interface in (serve, planner, mcp):
+    planner.add_argument(
+        "--ask", action="store_true", help="Get a local question_status without any source reads"
+    )
+    for interface in (serve, mcp):
         interface.add_argument("--ask", action="store_true", help="Enable question workflows")
     question = subparsers.add_parser(
         "ask",
@@ -374,13 +377,13 @@ async def _call(args: argparse.Namespace) -> int:
             report = await ask(Research(registry, gateway, settings.timeout_for), question, "cli")
             return _print_table(report, csv=args.format == "csv")
         if args.command == "plan":
-            from pergamon.intent import plan_question
-            planner = plan_question if args.ask or settings.enable_ask else prepare
-            prepared = planner(
+            prepared = build_plan(
                 registry,
                 PlanRequest(
-                    task=args.task, inputs=json.loads(args.inputs), candidates=args.candidates
+                    task=args.task, inputs=json.loads(args.inputs), candidates=args.candidates,
+                    as_question=args.ask,
                 ),
+                enable_ask=settings.enable_ask,
             )
             print(prepared.model_dump_json(indent=2, exclude_none=True))
             return 0 if prepared.calls else 1

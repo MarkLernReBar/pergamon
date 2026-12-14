@@ -173,7 +173,11 @@ def interpret(text: str) -> Route | None:
     )
     if brazil:
         if re.search(r"(?:\d[. /-]*){14}", text):
-            return None
+            # A CNPJ is a typed registration number. Without this, a question that also asks
+            # for a city or a start date reads its tail ("0001-70") as a postcode.
+            from pergamon.intents import organizations
+
+            return organizations.cnpj_route(text)
     elif not (
         (
             re.search(r"\b(?:England and Wales|UK|United Kingdom|British)\b", text, re.I)

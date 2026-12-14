@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, JsonValue, ValidationError
+from pydantic import BaseModel, ConfigDict, Field, JsonValue, StrictBool, ValidationError
 
 from pergamon.alternatives import Alternative, alternative_name, requested_alternative
 from pergamon.errors import PergamonError, ProviderNotConfigured
@@ -27,6 +27,9 @@ class PlanRequest(BaseModel):
     task: Query
     inputs: dict[str, JsonValue] = Field(default_factory=dict)
     candidates: Limit = Field(default=1, description="Ranked alternatives for a text task")
+    as_question: StrictBool = Field(
+        default=False, description="Interpret a question locally for this plan only."
+    )
 
 
 class Candidate(BaseModel):
@@ -40,12 +43,28 @@ class Candidate(BaseModel):
     input_schema: dict[str, JsonValue] | None = None
 
 
+QuestionStatus = Literal["ready", "clarify", "unsupported", "unavailable", "review"]
+
+
 class TaskPlan(BaseModel):
     route: Literal["identifier", "discovery", "unmatched", "alternative"]
+    question_status: QuestionStatus | None = Field(
+        default=None, description="Local decision when question interpretation is enabled."
+    )
     alternative: Alternative | None = None
     candidates: list[Candidate]
     calls: list[RecordCall]
     guidance: str
+
+
+def build_plan(
+    registry: ProviderRegistry, request: PlanRequest, *, enable_ask: bool
+) -> TaskPlan:
+    if enable_ask or request.as_question:
+        from pergamon.intent import plan_question
+
+        return plan_question(registry, request)
+    return prepare(registry, request)
 
 
 # Match the entire input. URLs are recognized locally, never fetched or forwarded.
@@ -91,6 +110,10 @@ _IDENTIFIERS = (
 
 
 _RECORD_LINKS = (
+    (
+        r"musicbrainz[.]org/release/([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})",
+        "musicbrainz", "releases.get", "mbid",
+    ),
     (r"pypi[.]org/project/([A-Za-z0-9][A-Za-z0-9._-]*)", "pypi", "packages.get", "project"),
     (r"crates[.]io/crates/([A-Za-z0-9_-]+)", "crates", "crates.get", "crate"),
     (r"www[.]npmjs[.]com/package/([a-z0-9][a-z0-9._-]*)", "npmjs", "packages.get", "package"),
@@ -122,6 +145,15 @@ def _portal_record(task: str) -> RecordCall | None:
 
 
 def _reference(task: str) -> list[RecordCall]:
+    if citation := re.fullmatch(
+        r"([1-9]\d{0,2})\s+U\.?\s*S\.?\s+([1-9]\d{0,3})", task, re.I | re.ASCII
+    ):
+        return [
+            RecordCall(
+                provider="us-reports", capability="cases.search",
+                options={"volume": int(citation[1]), "first_page": int(citation[2])},
+            )
+        ]
     if doi := canonical_doi(task):
         return plan(ResearchRequest(topic="papers", query=doi)).calls
     if task.startswith("https://"):

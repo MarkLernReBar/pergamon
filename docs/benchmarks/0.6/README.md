@@ -7,7 +7,7 @@ different development builds. The scores cannot isolate the effect of adding
 an agent. The recorded calls show how agents turned clues into search terms,
 inspected the results and picked specific records.
 
-[Explore the 140 cases](https://marklernrebar.github.io/pergamon/results.html) ·
+[Explore the 140 cases](https://marklernrebar.github.io/pergamon/results.html?release=0.6) ·
 [Try a workflow](https://marklernrebar.github.io/pergamon/workflows.html) ·
 [Inspect the registry](../../providers.md)
 

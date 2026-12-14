@@ -18,6 +18,18 @@ from pergamon.intent import boundary
         ("Get current road traffic on the motorway to Bath.", "unsupported"),
         ("How much will copper cost next quarter?", "unsupported"),
         ("Please play my running playlist.", "unsupported"),
+        ("Show me jobs on the Greenhouse board my recruiter mentioned.", "clarify"),
+        ("Which investment will generate the highest return next year?", "unsupported"),
+        ("Is Go more enjoyable than Ruby?", "unsupported"),
+        ("What is the balance in our savings account?", "unsupported"),
+        ("Summarize the document I uploaded this morning.", "unsupported"),
+        ("Work out 12 percent of 900 and double the result.", "unsupported"),
+        ("Show the opportunities in our Salesforce account.", "unsupported"),
+        ("Which of my followers left yesterday?", "unsupported"),
+        ("Will it snow in Toronto in 2099?", "unsupported"),
+        ("How warm is it at the moment in Springfield?", "clarify"),
+        ("Is a hot dog a sandwich?", "unsupported"),
+        ("Predict the views on my next upload.", "unsupported"),
     ],
 )
 def test_no_request_for_unbound_or_non_record_tasks(settings, question, status):

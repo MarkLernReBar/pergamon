@@ -1,7 +1,12 @@
 .trial .deck { max-width: 72ch; }
 .trial section { padding-block: 0; }
+.trial .panels { display: flex; flex-wrap: wrap; gap: 10px; margin: 24px 0 10px; }
+.trial .panels a { padding: 9px 14px; border: 1px solid var(--border); border-radius: 6px; text-decoration: none; font: 600 14px/1.4 Inter, sans-serif; }
+.trial .panels a[aria-current] { color: var(--white); background: var(--navy); border-color: var(--navy); }
+.trial .panels a:hover { text-decoration: underline; }
+.trial .trial-scope { color: var(--muted); font-size: 14px; }
 .scoreboard { display: grid; grid-template-columns: repeat(2, 1fr); gap: clamp(12px, 3vw, 40px); margin: 32px 0 16px; }
-.scoreboard section { border-top: 2px solid var(--navy); padding-top: 15px; }
+.scoreboard section { display: grid; grid-row: span 5; grid-template-rows: subgrid; row-gap: 0; border-top: 2px solid var(--navy); padding-top: 15px; }
 .scoreboard h2 { font: 600 15px/1.4 Inter, sans-serif; margin: 0 0 14px; }
 .scoreboard p { font-size: 14px; color: var(--muted); }
 .scoreboard strong { font: 500 46px/1 var(--serif); color: var(--navy); letter-spacing: -.04em; }
@@ -33,6 +38,8 @@
 #cases .receipt { color: var(--muted); font-size: 13px; }
 @media (max-width: 740px) {
   .trial .deck { font-size: 16px; }
+  .trial .panels { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .trial .panels a { padding: 10px 2px; text-align: center; font-size: 13px; }
   .trial .eyebrow { margin-top: 30px; }
   .scoreboard { margin: 24px 0 8px; }
   .method { margin-bottom: 14px; }

@@ -22,6 +22,7 @@ Generated from the live provider registry. Do not edit by hand.
 | **Brønnøysund Register Centre (Norway)** (`brreg-enhetsregisteret`) | `companies.search`, `companies.get` | Norwegian Licence for Open Government Data (NLOD) — Brønnøysund Register Centre (Brønnøysundregistrene) |
 | **Municipal business-license registers** (`business-licenses`) | `businesses.search`, `contractors.washington` | Dataset-specific portal terms of use; see source_urls per call — City and state open-data publishers |
 | **openparliament.ca (Canada)** (`canada-openparliament`) | `politicians.list`, `votes.list` | Data from House of Commons of Canada records as republished by openparliament.ca — openparliament.ca, sourced from House of Commons of Canada records |
+| **U.S. Census TIGERweb boundaries** (`census-boundaries`) | `boundaries.get` | U.S. Census Bureau data (U.S. federal government work); see Census Bureau website policies and terms of service — Source: U.S. Census Bureau, TIGERweb |
 | **CFPB Consumer Complaint Database** (`cfpb-complaints`) | `complaints.search`, `complaints.aggregate` | CC0 public domain (CFPB Consumer Complaint Database); no complaint narratives are returned — Consumer Financial Protection Bureau |
 | **ChEMBL** (`chembl`) | `molecules.search`, `molecules.get` | CC BY-SA 3.0 — ChEMBL / EMBL-EBI |
 | **Chess.com** (`chess`) | `players.get` | Chess.com Published-Data API terms; public profile data — Chess.com |
@@ -61,6 +62,7 @@ Generated from the live provider registry. Do not edit by hand.
 | **Europe PMC** (`europepmc`) | `articles.search`, `articles.get` | Europe PMC terms; article licenses vary — Europe PMC / EMBL-EBI |
 | **Eurostat** (`eurostat`) | `macro.dataset`, `unemployment.monthly`, `cost_of_living.index` | Eurostat statistics reusable under CC BY 4.0 — Eurostat / European Commission |
 | **FDIC BankFind Suite** (`fdic-banks`) | `institutions.search`, `institutions.get`, `financials.get`, `locations.search`, `deposits.branches` | FDIC public data via the BankFind Suite API; no registration or key required — Federal Deposit Insurance Corporation (FDIC) |
+| **FEC PAC and Party Committee Totals** (`fec-committees`) | `totals.search` | U.S. Federal Election Commission public record. The FEC states that the names and addresses of individual contributors may not be sold or used for commercial purposes or to solicit contributions or donations (https://www.fec.gov/updates/sale-or-use-contributor-information/). This file holds committee-level summaries only and contains no contributor names or addresses. — Federal Election Commission, PAC and party summary file |
 | **Federal Register** (`federalregister`) | `documents.search`, `documents.get`, `agencies.list` | U.S. Government public data; Federal Register terms apply — Office of the Federal Register / NARA |
 | **RSS and Atom feeds** (`feeds`) | `feeds.list`, `feed.read`, `pypi.releases` | Feed content terms apply — Feed publisher |
 | **PRH YTJ Open Data (Finland)** (`finland-prh`) | `companies.search` | CC BY 4.0 (PRH open data) — Finnish Patent and Registration Centre (PRH), YTJ open data |
@@ -98,7 +100,7 @@ Generated from the live provider registry. Do not edit by hand.
 | **Maven Central** (`maven`) | `artifacts.search` | Maven Central terms; artifact licenses vary — Maven Central / Sonatype |
 | **MBTA** (`mbta`) | `vehicles.by_route` | Massachusetts Bay Transportation Authority open data; free keyless API tier — Massachusetts Bay Transportation Authority |
 | **MLB Stats API** (`mlb-stats`) | `teams.search` | Unofficial public MLB Stats API; MLB data (c) Major League Baseball — MLB Stats API / Major League Baseball |
-| **MusicBrainz** (`musicbrainz`) | `artists.search` | MusicBrainz core data CC0; API fair-use requires an identifying User-Agent — MusicBrainz (musicbrainz.org) |
+| **MusicBrainz** (`musicbrainz`) | `artists.search`, `releases.search`, `releases.get` | MusicBrainz core data CC0; API fair-use requires an identifying User-Agent — MusicBrainz (musicbrainz.org) |
 | **Nager.Date Public Holidays** (`nagerdate`) | `holidays.list`, `countries.list` | Nager.Date API terms — Nager.Date |
 | **NASA NTRS** (`nasa-ntrs`) | `citations.search`, `citations.get` | NASA public domain; some records include third-party material — NASA Scientific and Technical Information Program |
 | **NASA Image and Video Library** (`nasaimages`) | `media.search` | NASA media usage guidelines; third-party content may differ — NASA |
@@ -1436,10 +1438,12 @@ Generated from the live provider registry. Do not edit by hand.
 | **UK Parliament Members** (`uk-parliament`) | `members.search`, `members.get` | Open Parliament Licence v3.0 — UK Parliament (members data service) |
 | **UniProt** (`uniprot`) | `proteins.search`, `proteins.get` | CC BY 4.0 — UniProt Consortium |
 | **State Bank Charters (WA, ND)** (`us-bank-charters`) | `institutions.search` | State regulator public directory. Check the regulator's licence and terms before redistribution. — Washington State Department of Financial Institutions; North Dakota Department of Financial Institutions |
+| **US Reports (Caselaw Access Project)** (`us-reports`) | `cases.search`, `cases.get` | Caselaw Access Project data and metadata are released by the President and Fellows of Harvard College under CC0 1.0 Universal (see https://case.law/terms/). The text is raw OCR provided as is, without warranty. — Caselaw Access Project, Harvard Law School Library Innovation Lab (https://case.law/). Harvard asks that the project be credited and that improvements stay freely available. |
 | **USAspending** (`usaspending`) | `awards.search`, `awards.get` | U.S. Government public data; USAspending terms apply — USAspending.gov / U.S. Department of the Treasury |
 | **USGS Earthquake Catalog** (`usgs`) | `earthquakes.search` | U.S. Government public data; USGS terms apply — U.S. Geological Survey |
 | **USGS Water Data** (`usgs-water`) | `sites.nearby`, `readings.latest` | U.S. Government public domain data; USGS terms apply — U.S. Geological Survey |
 | **Version-specific official documentation** (`version-docs`) | `readthedocs.resolve`, `readthedocs.versions`, `python.resolve` | Documentation URLs and build metadata; each docs site keeps its own licence — Read the Docs; Python Software Foundation (docs.python.org) |
+| **Washington State Legislature bills** (`wa-bills`) | `bills.get`, `bills.history` | Washington State Legislature public information; see https://leg.wa.gov/pages/disclaimer.aspx for the publisher's terms and disclaimer — Washington State Legislature, Legislative Information (leg.wa.gov) |
 | **Where the ISS at?** (`wheretheiss`) | `satellites.get`, `positions.list` | Where the ISS at? API terms — wheretheiss.at |
 | **WHO Global Health Observatory** (`who-gho`) | `indicators.list` | WHO data terms of use (aggregated public health statistics) — World Health Organization Global Health Observatory |
 | **Wikidata** (`wikidata`) | `entities.search`, `entities.get` | CC0 structured data — Wikidata contributors |

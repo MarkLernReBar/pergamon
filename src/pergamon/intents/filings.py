@@ -13,13 +13,29 @@ class LatestFiling(Route):
     form: str
 
 
-_FORM = r"(?:SEC )?(?:form )?(10-K|10-Q|8-K|20-F|40-F|annual report)"
-_PREFIX = r"(?:(?:show me|find|get|give me|I need|what is|where is|link to) )?(?:the )?"
+_FORM = r"(?:SEC )?(?:form )?(10-K|10-Q|8-K|20-F|40-F|annual (?:report|filing))"
+_PREFIX = (
+    r"(?:(?:show me|find|get|give me|pull(?: up)?|I need|what is|what['’]s|"
+    r"where is|link to) )?(?:the )?"
+)
 _LATEST = r"(?:latest|newest|most recent)"
+
+
+def _annual_form() -> Route:
+    return Route(
+        clarify="Which register and annual form do you need? For SEC reports, specify "
+        "10-K, 20-F or 40-F and the issuer's ticker, registered name or CIK.",
+        scope="Annual reports can refer to different registries and forms.",
+    )
 
 
 def interpret(text: str) -> Route | None:
     text = text.rstrip("?.")
+    # The issuer alone cannot distinguish an annual report from a particular filing form.
+    if re.search(_LATEST + r" annual (?:report|filing)\b", text, re.I) and not re.search(
+        r"\b(?:10-K|20-F|40-F)\b", text, re.I
+    ) and re.search(r"\b(?:SEC|filed|ticker|on file)\b", text, re.I):
+        return _annual_form()
     match = re.fullmatch(
         _PREFIX + _LATEST + " " + _FORM + r"(?: filing)? (?:for|from|of) (.{1,120})", text, re.I
     )
@@ -32,12 +48,8 @@ def interpret(text: str) -> Route | None:
     else:
         return None
     form = form.upper()
-    if form == "ANNUAL REPORT":
-        return Route(
-            clarify="Which register and annual form do you need? For SEC reports, specify "
-            "10-K, 20-F or 40-F and the issuer's ticker, registered name or CIK.",
-            scope="Annual reports can refer to different registries and forms.",
-        )
+    if form in {"ANNUAL REPORT", "ANNUAL FILING"}:
+        return _annual_form()
     scope = f"Most recent {form} in the SEC recent submissions block, with its primary document."
     if cik := re.fullmatch(r"CIK[: ]+([0-9]{1,10})", issuer, re.I):
         first = call("sec", "filings.search", identifier=cik[1].zfill(10), form=form, limit=1)

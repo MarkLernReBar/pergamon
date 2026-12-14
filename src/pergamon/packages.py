@@ -1005,6 +1005,8 @@ class _Subject(NamedTuple):
     clauses: tuple[tuple[str, ...], ...]  # content tokens of each descriptive clause
     excluded: frozenset[str]  # identifiers the request rules out
     kinds: frozenset[str]  # stems of the kind of project asked for: parser, client, ...
+    quotes: tuple[str, ...] = ()  # multi-word phrases the request quotes as a description
+    reach: frozenset[str] = frozenset()  # stems of every content word the request states
 
 
 _ECOSYSTEM_KEY = {
@@ -1084,8 +1086,15 @@ _IDENTIFIER_SHAPE = re.compile(
     r"\b(?:[a-z]+\d+[a-z\d]*|[a-z0-9]+(?:_[a-z0-9]+)+|[a-z]+[A-Z][A-Za-z]*)\b"
 )
 _VENDOR_SLASH = re.compile(r"(?<![\w@/.-])[a-z0-9][\w.-]*/[a-z0-9][\w.-]*(?![\w/])")
+# The words a request uses for the parts of a coordinate: "give its vendor/name" asks
+# for the answer's shape and names no project.
+_SLOT = frozenset(
+    "vendor name owner repo repository group artifact namespace package project org "
+    "organization organisation scope user author publisher id".split()
+)
 _PLURAL_REQUEST = re.compile(
-    r"\b(?:packages|libraries|crates|gems|modules|alternatives|options|candidates)\b"
+    # "crates.io" names the registry; only the bare plural asks for several projects.
+    r"\b(?:packages|libraries|crates|gems|modules|alternatives|options|candidates)\b(?!\.\w)"
     r"|\b(?:recommend|browse|compare|top|best|rank)\b",
     re.I,
 )
@@ -1100,7 +1109,7 @@ def _stop(token: str) -> bool:
         or folded in _FUNCTION
         or folded in software_media._CONNECTIVE
         or folded in _ECOSYSTEM_WORDS
-        or folded.removesuffix(".js") in _ECOSYSTEM_WORDS
+        or folded.removesuffix(".js").removesuffix(".io") in _ECOSYSTEM_WORDS
         or len(folded) < 3
         or folded.isdigit()
     )
@@ -1181,12 +1190,16 @@ def _names(positive: str, registry: str) -> list[_Name]:
     return sorted(found.values(), key=lambda name: name.cue)[:4]
 
 
-def _clauses(positive: str, names: list[_Name]) -> tuple[tuple[str, ...], ...]:
+def _clauses(
+    positive: str, names: list[_Name]
+) -> tuple[tuple[tuple[str, ...], ...], tuple[str, ...]]:
     """The descriptive clauses of a request, with the project's own name taken out.
 
     Only a name the request states unmistakably - a naming act or an apposition -
     leaves the description: a capitalised word may equally belong to the
-    description itself ("Unit Testing framework").
+    description itself ("Unit Testing framework"). A single word between commas
+    ("SQL Server, MySQL, Sqlite") is no clause but still part of what the request
+    says, so it is returned apart as a loose word.
     """
     stated = {
         token.casefold()
@@ -1195,6 +1208,7 @@ def _clauses(positive: str, names: list[_Name]) -> tuple[tuple[str, ...], ...]:
         for token in re.findall(r"[\w.+#@/-]+", name.text)
     }
     found: list[tuple[str, ...]] = []
+    loose: list[str] = []
     introduced = False
     # A quoted phrase is one description: its commas separate adjectives of the same
     # project, not clauses, and a phrase of several words can only be a description.
@@ -1218,7 +1232,9 @@ def _clauses(positive: str, names: list[_Name]) -> tuple[tuple[str, ...], ...]:
         if len(content) >= 2:
             found.append(content)
             introduced |= clause in quotes or _INTRODUCES.search(clause) is not None
-    return tuple(found) if introduced else ()
+        elif content:
+            loose.extend(content)
+    return (tuple(found), tuple(loose)) if introduced else ((), ())
 
 
 def _stated_name(positive: str) -> bool:
@@ -1228,7 +1244,10 @@ def _stated_name(positive: str) -> bool:
         or software_media._SCOPED.search(positive)
         or software_media._COORDINATE.search(positive)
         or software_media._NAMED.search(positive)
-        or _VENDOR_SLASH.search(positive)
+        or any(
+            not all(part in _SLOT for part in match.group(0).casefold().split("/"))
+            for match in _VENDOR_SLASH.finditer(positive)
+        )
         or software_media._quoted_name(positive)
     )
 
@@ -1259,12 +1278,16 @@ def _subject(question: str) -> _Subject | None:
     ):
         return None
     names = _names(positive, registry)
-    clauses = _clauses(positive, names)
+    clauses, loose = _clauses(positive, names)
     if not clauses or (registry not in _SEARCH and not names):
         return None
     spoken = " ".join(token for clause in clauses for token in clause).casefold()
     kinds = frozenset(_words(" ".join(_describing_kinds(spoken))))
-    return _Subject(registry, tuple(names), clauses, excluded, kinds)
+    quotes = tuple(phrase for phrase in _quoted(positive) if len(phrase.split()) >= 3)
+    reach = frozenset(
+        _words(" ".join([*(token for clause in clauses for token in clause), *loose]))
+    )
+    return _Subject(registry, tuple(names), clauses, excluded, kinds, quotes, reach)
 
 
 def _search_texts(subject: _Subject) -> list[str]:
@@ -1307,6 +1330,9 @@ def _first_reads(subject: _Subject) -> list[RecordCall]:
     """Stated names, then the descriptions that need no further evidence to try."""
     calls = _name_calls(subject, strong=True, variants=1)[:2]
     if subject.registry in _SEARCH:
+        # A published description is indexed as written. Its punctuation carries
+        # the phrase boundaries that a bag of its words loses.
+        calls.extend(_search_call(subject.registry, phrase) for phrase in subject.quotes[:1])
         clauses = _search_texts(subject)[: len(subject.clauses)]
         calls.extend(_search_call(subject.registry, text) for text in clauses[:2])
         if subject.registry == "crates":
@@ -1406,12 +1432,19 @@ class _Fit(NamedTuple):
     coverage: float  # share of the request's words the record's text carries
     hits: int
     tight: float  # share of the record's own words the request carries
+    reach: int = 0  # distinct request words the record's text carries
+    verbatim: bool = False  # the record publishes a quoted description as written
 
     @property
     def score(self) -> float:
         """Harmonic mean: a long description that mentions everything is not a better match."""
         both = self.coverage + self.tight
         return 2 * self.coverage * self.tight / both if both else 0.0
+
+
+def _fold(value: str) -> str:
+    """Words only: case, punctuation and spacing do not change what a text says."""
+    return " ".join(re.findall(r"[a-z0-9]+", value.casefold()))
 
 
 def _slug(value: str) -> str:
@@ -1432,12 +1465,15 @@ def _fit(pick: Pick, subject: _Subject) -> _Fit:
         best = max(best, (hits / len(stems), hits)) if stems else best
     summary = {stem for stem in _words(_summary(pick)) if stem not in software_media._CONNECTIVE}
     slugs = {_slug(variant) for name in subject.names for variant in name.variants}
+    published = _fold(_summary(pick))
     return _Fit(
         _slug(_bare(pick.record.title)) in slugs,
         all(_seen(kind, present) for kind in subject.kinds),
         best[0],
         best[1],
         best[1] / max(len(summary), 1),
+        sum(1 for stem in subject.reach if _seen(stem, present)),
+        any(_fold(phrase) in published for phrase in subject.quotes),
     )
 
 
@@ -1456,7 +1492,8 @@ def _derives(record: str, root: str) -> bool:
     name, base = _bare(record).casefold(), _bare(root).casefold()
     if name == base:
         return "/" in record and "/" not in root
-    return bool(re.search(r"(?:^|[-_.])" + re.escape(base) + r"(?:[-_.]|$)", name))
+    # A republished copy may carry a release number on the root's name: FluentValidation9.
+    return bool(re.search(r"(?:^|[-_.])" + re.escape(base) + r"\d*(?:[-_.]|$)", name))
 
 
 # How far ahead of every other supported record a match must be to stand alone: a
@@ -1476,16 +1513,45 @@ def _settle(picks: dict[str, Pick], subject: _Subject) -> tuple[list[Pick], str]
     ]
     if not scored:
         return [], "none"
-    scored.sort(key=lambda item: (item[1].named, item[1].kind, item[1].score), reverse=True)
+    if verbatim := [item for item in scored if item[1].verbatim]:
+        # The request quotes a description: a record that publishes it as written
+        # outranks records that only share some of its words.
+        scored = verbatim
+    scored.sort(
+        key=lambda item: (item[1].named, item[1].kind, item[1].reach, item[1].score), reverse=True
+    )
     lead = scored[0][1]
     margin = _MARGIN_FULL if lead.coverage >= 0.8 else _MARGIN_PARTIAL
     tied = [
         (p, f)
         for p, f in scored
-        if f.named == lead.named and f.kind == lead.kind and f.score >= lead.score - margin
+        if f.named == lead.named
+        and f.kind == lead.kind
+        and f.reach == lead.reach
+        and f.score >= lead.score - margin
     ]
     if len(tied) == 1:
         return [tied[0][0]], "unique"
+    picked, how = _separate(tied)
+    if how == "ambiguous":
+        # A longer description scores lower than shorter copies of it, yet says as much
+        # of what the request states. Those records are equal evidence, so the original
+        # or the one in far wider use may stand among them.
+        wide = [
+            (p, f)
+            for p, f in scored
+            if (f.named, f.kind, f.reach) == (lead.named, lead.kind, lead.reach)
+            and f.coverage >= lead.coverage
+        ]
+        if len(wide) > len(tied):
+            # Even unresolved, the candidates are the roots of those families, not
+            # the copies that the shorter descriptions happen to favour.
+            return _separate(wide)
+    return picked, how
+
+
+def _separate(tied: list[tuple[Pick, _Fit]]) -> tuple[list[Pick], str]:
+    """Separate records of equal support by naming lineage, then by usage."""
     roots = [p for p, _ in tied]
     tied = [
         (p, f)
@@ -1496,7 +1562,7 @@ def _settle(picks: dict[str, Pick], subject: _Subject) -> tuple[list[Pick], str]
         return [tied[0][0]], "lineage"
     ordered = sorted(tied, key=lambda item: _downloads(item[0]), reverse=True)
     top, second = _downloads(ordered[0][0]), _downloads(ordered[1][0])
-    if top > 0 and top >= 10 * max(second, 0):
+    if top > 0 and _downloads(ordered[-1][0]) >= 0 and top >= 10 * second:
         return [ordered[0][0]], "usage"
     return [p for p, _ in ordered[:3]], "ambiguous"
 
@@ -1552,6 +1618,7 @@ async def _identify(run: Run, route: PackageIdentity) -> list[Row]:
             (fit := _fit(p, subject)).kind
             and _qualified(fit, subject)
             and fit.coverage >= 0.8
+            and (fit.verbatim or not subject.quotes)
             for p in picks
         ):
             # Its own text repeats nearly all of the description.  A partial match
@@ -1598,6 +1665,15 @@ async def _identify(run: Run, route: PackageIdentity) -> list[Row]:
             )
         return _doubtful(rows)
     rows = [pick.row() for pick in chosen]
+    if how != "ambiguous" and subject.quotes and not any(
+        _fit(pick, subject).verbatim for pick in chosen
+    ):
+        run.note(
+            "The request quotes a description, and no retrieved record publishes it as "
+            "written. The closest records by wording are candidates.",
+            incomplete=True,
+        )
+        return _doubtful(rows)
     if how == "ambiguous":
         run.note(
             "Several records publish equally good support for the request, and none is "

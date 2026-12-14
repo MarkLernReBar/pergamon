@@ -22,6 +22,10 @@ from pergamon.tables import record_row
 HERE = Path(__file__).parent
 SUITE = HERE / "holdout"
 DATA = HERE.parents[1] / "docs/benchmarks/0.6/agent-records.json"
+PANELS = {
+    "0.6": (SUITE, DATA),
+    "0.9": (HERE / "transfer", DATA.parents[1] / "0.9/agent-records.json"),
+}
 Digest = Annotated[str, Field(pattern="^[a-f0-9]{64}$")]
 
 
@@ -108,11 +112,11 @@ def problems(prompt: Case | Control, row: Decision) -> list[str]:
     return []
 
 
-def verify(trial: Trial) -> dict[str, tuple[Case, Choice]]:
-    cases, controls, _ = load_suite(SUITE)
-    if trial.suite_sha256 != suite_sha256(SUITE):
+def verify(trial: Trial, suite: Path = SUITE) -> dict[str, tuple[Case, Choice]]:
+    cases, controls, _ = load_suite(suite)
+    if trial.suite_sha256 != suite_sha256(suite):
         raise ValueError("Suite changed")
-    targets = {p["id"]: p["record_id"] for p in json.loads((SUITE / "proof.json").read_bytes())}
+    targets = {p["id"]: p["record_id"] for p in json.loads((suite / "proof.json").read_bytes())}
     selected = {}
     for q, r in zip([*cases, *controls], trial.results, strict=True):
         if (
@@ -164,9 +168,11 @@ async def repeat(selected: dict[str, tuple[Case, Choice]], ids: list[str]) -> bo
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--live", nargs="+", metavar="CASE", help="Re-read these published calls")
+    parser.add_argument("--release", choices=PANELS, default="0.6")
     args = parser.parse_args()
-    run = Trial.model_validate_json(DATA.read_bytes())
-    verified = verify(run)
+    suite, report = PANELS[args.release]
+    run = Trial.model_validate_json(report.read_bytes())
+    verified = verify(run, suite)
     print("Research", run.questions)
     print("Controls", run.controls)
     if args.live:

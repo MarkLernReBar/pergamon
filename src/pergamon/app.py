@@ -40,7 +40,7 @@ from pergamon.errors import InvalidOptions, PergamonError
 from pergamon.gateway import Gateway
 from pergamon.guides import Skill, SkillSummary, get_skill, list_skills
 from pergamon.http import HttpGateway
-from pergamon.planning import PlanRequest, TaskPlan, prepare
+from pergamon.planning import PlanRequest, TaskPlan, build_plan
 from pergamon.primitive_mappers import build_primitive_mappers
 from pergamon.primitive_utils import PrimitiveMapperRegistry
 from pergamon.primitives import primitive_catalog
@@ -304,11 +304,7 @@ def create_app(
     @app.post("/v1/plan", tags=["research"], response_model_exclude_none=True)
     async def plan_task(request: PlanRequest) -> TaskPlan:
         """Prepare validated record calls locally, without contacting any upstream."""
-        if settings.enable_ask:
-            from pergamon.intent import plan_question
-
-            return plan_question(registry, request)
-        return prepare(registry, request)
+        return build_plan(registry, request, enable_ask=settings.enable_ask)
 
     @app.post("/v1/research", tags=["research"], response_model_exclude_none=True)
     async def search_sources(request: ResearchRequest, http_request: Request) -> Evidence:

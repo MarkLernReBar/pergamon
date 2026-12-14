@@ -564,6 +564,16 @@ def _gleif_organization(provider: str, record: dict[str, JsonValue]) -> Organiza
         ]
         return ", ".join(part for v in values if (part := string_value(v))) or None
 
+    aliases = [
+        name_value
+        for entry in as_list(entity.get("otherNames")) or []
+        if (other := as_dict(entry))
+        and other.get("type") == "ALTERNATIVE_LANGUAGE_LEGAL_NAME"
+        and (name_value := string_value(other.get("name")))
+    ]
+    fields = dict(record)
+    if aliases:
+        fields["alternative_legal_names"] = [*aliases]
     registration = as_dict(attributes.get("registration")) or {}
     status = string_value(entity.get("status"))
     jurisdiction = string_value(entity.get("jurisdiction"))
@@ -591,7 +601,7 @@ def _gleif_organization(provider: str, record: dict[str, JsonValue]) -> Organiza
         identifiers=identifiers,
         labels=[value for value in (status, jurisdiction) if value],
         published_at=parse_datetime(registration.get("initialRegistrationDate")),
-        attributes=dict(record),
+        attributes=fields,
     )
 
 

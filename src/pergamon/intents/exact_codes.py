@@ -22,7 +22,7 @@ from typing import Literal
 
 from pergamon.intents import Route, call, locations
 
-IdentifierKind = Literal["product_barcode", "repository", "metar_station", "app_rating"]
+IdentifierKind = Literal["product_barcode", "repository", "metar_station", "app_rating", "app"]
 
 _BARCODE_NOUN = re.compile(
     r"\b(?:bar\s?codes?|upc(?:-?[ae])?|ean(?:-?(?:8|13|14))?|gtin(?:-?\d{1,2})?|"
@@ -165,18 +165,19 @@ def interpret(question: str) -> CodeQuery | None:
             unsupported="Use a record identifier such as owner/repository, a barcode "
             "or an ICAO station code. Arbitrary URLs are not read."
         )
-    for handler in (_store_rating, _barcode, _repository, _metar):
+    for handler in (_store_listing, _barcode, _repository, _metar):
         if parsed := handler(text):
             return parsed
     return None
 
 
-def _store_rating(text: str) -> CodeQuery | None:
-    if not re.search(r"\bapp store\b", text, re.I) or not re.search(
-        r"\b(?:stars?|ratings?|rated)\b", text, re.I
-    ):
+def _store_listing(text: str) -> CodeQuery | None:
+    if not re.search(r"\bapp store\b", text, re.I):
         return None
-    ids = set(re.findall(r"\b(?:app\s+)?id\s*[:#]?\s*([1-9]\d{0,14})\b", text, re.I))
+    rating = bool(re.search(r"\b(?:stars?|ratings?|rated)\b", text, re.I))
+    ids = set(re.findall(r"\bid\s*(?:is\s+|[:#]\s*)?([1-9]\d{0,14})\b", text, re.I))
+    if not rating and not ids:
+        return None
     if len(ids) != 1:
         return CodeQuery(clarify="Which numeric app ID and App Store country should I check?")
     stores = set(locations._countries(text))
@@ -185,14 +186,14 @@ def _store_rating(text: str) -> CodeQuery | None:
         if country in locations._COUNTRY_ALIAS.values()
     )
     if len(stores) != 1:
-        return CodeQuery(clarify="Which App Store country? Counts and ratings vary by storefront.")
+        return CodeQuery(clarify="Which App Store country? The listing varies by storefront.")
     country = stores.pop()
     identifier = ids.pop()
     return CodeQuery(
         identifier=identifier,
-        identifier_kind="app_rating",
+        identifier_kind="app_rating" if rating else "app",
         calls=[call("itunes", "apps.get", app_id=int(identifier), country=country)],
-        scope=f"App Store ratings in {country} for the specified app ID",
+        scope=f"App Store listing in {country} for the specified app ID",
         unique=True,
     )
 
@@ -255,6 +256,9 @@ def _pairs(text: str) -> list[tuple[str, str]]:
 
 def _repository(text: str) -> CodeQuery | None:
     pairs = _pairs(text)
+    if not _GITHUB.search(text) and re.search(r"\b(?:Packagist|Composer)\b", text, re.I):
+        # PHP package coordinates share the owner/name syntax with GitHub repositories.
+        return None
     unserved = bool(_REPOSITORY_UNSERVED.search(text))
     private = bool(_REPOSITORY_PRIVATE.search(text))
     named = bool(_GITHUB.search(text) or _REPOSITORY_WORD.search(text))

@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 import unicodedata
 from collections.abc import Callable
+from dataclasses import dataclass
 from datetime import datetime
 from typing import Literal
 
@@ -204,7 +205,8 @@ _MUSIC_DESCRIPTION = re.compile(
     r"[^.!?]{0,60}\b(?:behind|recorded|released|sang|sings|performed|performing|formed|founded|"
     r"called it a day|called it quits|split up|splitting up|broke up|breaking up|"
     r"broken up|disbanded|disbanding|dissolved|retired|retiring|"
-    r"hung up|went their separate ways|parted ways|called time)\b"
+    r"hung up|went their separate ways|parted ways|called time|"
+    r"(?:known|famous|noted|remembered|celebrated)\s+for)\b"
     # An act's retirement can be announced after a long gloss on the act.
     r"|\b(?:quartet|trio|duo|band|group|singer|songwriter|musician|dj)\b"
     r"[^.!?]{0,120}\bannounc\w*\b[^.!?]{0,60}\b(?:retir\w+|split\w*|disband\w*|farewell)\b",
@@ -387,6 +389,18 @@ _YEAR = re.compile(r"\b((?:1[89]|20)\d{2})(?:\s*[-/]\s*(?:\d{2}|\d{4}))?\b")
 _DAY_MONTH = re.compile(r"\b(\d{1,2})(?:st|nd|rd|th)?\s+([A-Za-z]+)\.?,?\s+((?:1[89]|20)\d{2})\b")
 _MONTH_DAY = re.compile(r"\b([A-Za-z]+)\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+((?:1[89]|20)\d{2})\b")
 _ISO_DATE = re.compile(r"\b((?:1[89]|20)\d{2})-(\d{2})-(\d{2})\b")
+# "... that began play in 2000": the year says when a club started, not which
+# season of a feed is wanted, and only a publisher's own account can confirm it.
+_START_FAMILIES: dict[str, tuple[str, ...]] = {
+    "began": ("began", "begin", "begins", "start", "started", "starts", "commenced", "debuted"),
+    "joined": ("joined", "entered", "admitted"),
+    "founded": ("founded", "established", "created", "formed"),
+}
+_STARTED = re.compile(
+    r"\b(?P<verb>" + "|".join(v for verbs in _START_FAMILIES.values() for v in verbs) + r")\b"
+    r"[^.,;?!]{0,24}?\b(?:in|during|from|by)\s+(?:the\s+)?(?P<year>(?:1[89]|20)\d{2})\b",
+    re.I,
+)
 _CLOCK = re.compile(r"\b(\d{1,2}):(\d{2})\s*(UTC|GMT|Z|CET|CEST|BST|EST|EDT)\b", re.I)
 _OFFSETS = {"utc": 0, "gmt": 0, "z": 0, "cet": 1, "cest": 2, "bst": 1, "est": -5, "edt": -4}
 
@@ -618,6 +632,20 @@ def _kickoff(text: str) -> str | None:
     return f"{minutes // 60:02d}:{minutes % 60:02d}"
 
 
+def _start_query(club: str, started: tuple[str, int]) -> str:
+    return f"{club[:80]} {_START_FAMILIES[started[0]][0]} {started[1]}"
+
+
+def _started(text: str) -> tuple[str, int] | None:
+    """The start verb's family and the year a question says a club started."""
+    match = _STARTED.search(text)
+    if match is None:
+        return None
+    verb = match.group("verb").casefold()
+    family = next(name for name, verbs in _START_FAMILIES.items() if verb in verbs)
+    return family, int(match.group("year"))
+
+
 # --------------------------------------------------------------------------- routes
 
 
@@ -651,6 +679,8 @@ class EntertainmentRoute(Route):
     weekday: int | None = None
     kickoff: str | None = None
     decade: int | None = None
+    # When the question says a club started ("began play in 2000"): verb family and year.
+    started: tuple[str, int] | None = None
 
 
 # A title is a run of capitalised words; a lower-case connector joins them only
@@ -900,6 +930,11 @@ def _bundesliga(text: str) -> EntertainmentRoute | None:
         weekday=weekday,
         kickoff=kickoff,
         calls=calls,
+        # A name that is no club's (a derby) is read from the encyclopedia afterwards;
+        # naming that source here discloses it with the plan.
+        alternatives=(
+            [call("wikipedia", "pages.search", query=target[:120], limit=8)] if target else []
+        ),
         scope=scope,
         subject=target,
     )
@@ -950,7 +985,8 @@ def _team(text: str) -> EntertainmentRoute | None:
         if not (_TEAM_FEED.search(text) and target is not None):
             return None
         leagues = ["mlb", "nhl"]
-    season = _season(text) if "mlb" in leagues else None
+    started = _started(text)
+    season = _season(_STARTED.sub(" ", text)) if "mlb" in leagues else None
     calls = []
     for league in leagues:
         options: dict[str, JsonValue] = {}
@@ -973,7 +1009,14 @@ def _team(text: str) -> EntertainmentRoute | None:
         city=city,
         division=_division(text),
         season=season,
+        started=started,
         calls=calls,
+        # Clubs sharing a name are told apart by the encyclopedia's account of their start.
+        alternatives=(
+            [call("wikipedia", "pages.search", query=_start_query(target, started), limit=5)]
+            if started and target
+            else []
+        ),
         scope=scope,
         subject=target or venue or city,
         unique=True,
@@ -1020,6 +1063,15 @@ _RELEASE_FIRST = re.compile(
 )
 
 
+# The year may come before the kind of release: "the 1998 album <Title>".
+_RELEASE_YEAR_FIRST = re.compile(
+    r"\b((?:19|20)\d{2})\s+(?i:album|single|song|EP|LP|record|release|mixtape)\s+"
+    r"[\"'“]?([A-Z][\w-]*(?:\s+[A-Z][\w-]*){0,5})[\"'”]?"
+    # Without a year after it, only a clause end shows where the title stops.
+    r"(?=\s*(?:[,.;:!?)]|$)|\s+(?i:and|which|that|who)\b)"
+)
+
+
 def _described_route(text: str) -> EntertainmentRoute | None:
     """A description with no title: the encyclopedia supplies the candidate name."""
     terms = _query_terms(text)
@@ -1045,11 +1097,14 @@ def _described_route(text: str) -> EntertainmentRoute | None:
             r"(?i:in|during)\s+((?:19|20)\d{2})\b",
             text,
         ) or _RELEASE_FIRST.search(text)
-        if release and (act := _ACT_NOUN.search(text)):
-            first = f"{act[0]} {release[1]} {release[2]}"
+        titled = (release[1], release[2]) if release else None
+        if titled is None and (early := _RELEASE_YEAR_FIRST.search(text)):
+            titled = (early[2], early[1])
+        if titled and (act := _ACT_NOUN.search(text)):
+            first = f"{act[0]} {titled[0]} {titled[1]}"
         return EntertainmentRoute(
             medium="music",
-            release=(release[1], release[2]) if release else None,
+            release=titled,
             queries=later,
             calls=[call("wikipedia", "pages.search", query=first, limit=8)],
             scope="Artist described in the encyclopedia, checked against music catalog records",
@@ -1186,7 +1241,8 @@ def _series_page(page: Pick) -> bool:
     title = page.record.title
     if _TV_PAGE_EXCLUDE.search(title):
         return False
-    if re.search(r"\b(?:tv|television)\b", title, re.I):
+    # "Name (American TV series)" says the page is a series; "Daystar Television Network" does not.
+    if re.search(r"\([^)]*\b(?:tv|television)\b[^)]*\)", title, re.I):
         return True
     sentence = _first_sentence(_summary(page))
     return bool(_SERIES_MARK.search(sentence)) and not re.search(
@@ -1411,6 +1467,69 @@ def _artist_candidates(
 
 
 _CANDIDATES_PER_SEARCH = 4
+_SERIES_NAMED = re.compile(
+    r"\b(?i:(?:tv|television)\s+(?:series|sitcom|miniseries|serial))\s+(?P<tail>[A-Z0-9][^;!?]*)"
+)
+_ABBREVIATION = 4
+
+
+def _parent_series(page: Pick) -> str | None:
+    """The series an encyclopedia page about one of its parts says it belongs to.
+
+    An episode or character page names its series in its first sentence ("... of the
+    American television series <Name>."). The name is a nomination only: the TV
+    catalog still has to carry that exact title with the question's wording.
+    """
+    match = _SERIES_NAMED.search(_first_sentence(_summary(page)))
+    if match is None:
+        return None
+    run: list[str] = []
+    for token in match.group("tail").split():
+        word = token.rstrip(",.:;)")
+        if word[:1].isupper() or word[:1].isdigit():
+            run.append(word)
+        elif word.casefold() in _NAME_JOIN and run:
+            run.append(word)
+        else:
+            break
+        # A stop ends the name, except the full stop of an abbreviation ("Mrs.").
+        if token.endswith((",", ":", ";", ")")) or (
+            token.endswith(".") and len(word) > _ABBREVIATION
+        ):
+            break
+    while run and run[-1].casefold() in _NAME_JOIN:
+        run.pop()
+    name = _clean(" ".join(run))
+    return name if name and _normal(name) != _normal(_title_of(page)) else None
+
+
+@dataclass
+class _Nominee:
+    title: str
+    pages: int = 0
+    score: int = 0
+    series_page: Pick | None = None
+
+
+def _nominees(question: str, pages: list[Pick]) -> list[_Nominee]:
+    """Series titles the search results agree on, best supported first.
+
+    A series page nominates its own title; an episode or character page nominates
+    the series it belongs to. A title more result pages name ranks higher, then
+    the one whose page answers more of the question's wording.
+    """
+    found: dict[str, _Nominee] = {}
+    for page in pages:
+        series = _series_page(page)
+        title = _title_of(page) if series else _parent_series(page)
+        if title is None:
+            continue
+        nominee = found.setdefault(_normal(title), _Nominee(title))
+        nominee.pages += 1
+        nominee.score = max(nominee.score, _page_score(question, page))
+        if series and nominee.series_page is None:
+            nominee.series_page = page
+    return sorted(found.values(), key=lambda n: (-n.pages, -n.score))
 
 
 async def _described_series(run: Run, route: EntertainmentRoute) -> list[Row]:
@@ -1422,7 +1541,7 @@ async def _described_series(run: Run, route: EntertainmentRoute) -> list[Row]:
     shares the question's wording, and the nominee sharing most of it wins.
     """
     question = _split_exclusion(run.request.question)[0]
-    checked: dict[str, tuple[int, Pick, list[Pick]]] = {}
+    checked: dict[str, tuple[int, Pick | None, list[Pick]]] = {}
     tied = False
     for index in range(1 + len(route.queries)):
         pages = await _search_pages(run, route, index)
@@ -1436,21 +1555,28 @@ async def _described_series(run: Run, route: EntertainmentRoute) -> list[Row]:
             # encyclopedia cannot name one; the catalog is not asked to guess.
             tied = True
             break
-        nominees = [page for _, page in fresh[:_CANDIDATES_PER_SEARCH]]
+        nominees = [
+            nominee
+            for nominee in _nominees(question, pages)
+            if _normal(nominee.title) not in checked
+        ][:_CANDIDATES_PER_SEARCH]
         shown = await run.read_many(
-            [call("tvmaze", "shows.search", query=_title_of(page), limit=10) for page in nominees],
+            [call("tvmaze", "shows.search", query=n.title, limit=10) for n in nominees],
             10,
             columns=_TV_COLUMNS,
         )
-        for page, shows in zip(nominees, shown, strict=False):
-            title = _title_of(page)
+        for nominee, shows in zip(nominees, shown, strict=False):
             clues = {
                 pick.record.id: len(_clues(question, _summary(pick)))
                 for pick in shows
-                if _same_title(title, pick)
+                if _same_title(nominee.title, pick)
             }
             matched = [pick for pick in shows if clues.get(pick.record.id, 0) >= 2]
-            checked[_normal(title)] = (max(clues.values(), default=0), page, matched)
+            checked[_normal(nominee.title)] = (
+                max(clues.values(), default=0),
+                nominee.series_page,
+                matched,
+            )
         if any(matched for _, _, matched in checked.values()):
             break
     best = max((score for score, _, matched in checked.values() if matched), default=0)
@@ -1468,7 +1594,8 @@ async def _described_series(run: Run, route: EntertainmentRoute) -> list[Row]:
     rows: list[Row] = []
     for page, matched in winners:
         for row in _rows(run, matched, "the same title and plot clues in both catalogs"):
-            row.fields.update({"reference_" + k: cell for k, cell in page.row().fields.items()})
+            if page is not None:
+                row.fields.update({"reference_" + k: cell for k, cell in page.row().fields.items()})
             rows.append(row)
     if len(rows) > 1:
         run.note(
@@ -1498,6 +1625,7 @@ async def _described_entity(run: Run, route: EntertainmentRoute) -> list[Row]:
     question = _split_exclusion(asked_in_full)[0]
     page: Pick | None = None
     credited: str | None = None
+    sole = False
     for index in range(1 + len(route.queries)):
         pages = await _search_pages(run, route, index)
         selected, credits = _artist_candidates(question, pages, route)
@@ -1533,6 +1661,12 @@ async def _described_entity(run: Run, route: EntertainmentRoute) -> list[Row]:
         relevant = named
     else:
         relevant = [pick for pick in named if _context_score(asked_in_full, pick) >= 2]
+        if not relevant and len(named) == 1:
+            # The encyclopedia page already answers the question's wording. Catalog
+            # metadata is thin (a type, a country, a few tags), so a sole artist of
+            # that exact name is the page's subject rather than a namesake.
+            relevant = named
+            sole = True
     if len(relevant) > 1:
         context = {p.record.id: _context_score(asked_in_full, p) for p in relevant}
         best = max(context.values())
@@ -1545,6 +1679,12 @@ async def _described_entity(run: Run, route: EntertainmentRoute) -> list[Row]:
             "The artist is the one credited on the encyclopedia page for that titled, "
             "dated release; the music catalog was searched by that name, and its "
             "release records were not consulted."
+        )
+    elif rows and sole:
+        run.note(
+            "The artist is the one the encyclopedia page describes; the music catalog lists "
+            "only one artist of that exact name, and its own metadata does not repeat the "
+            "question's wording."
         )
     elif rows:
         run.note("The entry matches the artist name and description in two catalog records.")
@@ -1658,27 +1798,94 @@ def _club_description(route: EntertainmentRoute) -> str:
 
 
 def _note_partial_name(
-    run: Run, route: EntertainmentRoute, rows: list[Row], scored: list[tuple[int, Pick]]
+    run: Run,
+    route: EntertainmentRoute,
+    rows: list[Row],
+    scored: list[tuple[int, Pick]],
+    *,
+    start_checked: bool = False,
 ) -> None:
     """Say when a club was reached through only part of its name."""
     if rows and route.target and not route.venue and not route.city:
         if max((score for score, _ in scored), default=0) == 1:
+            unchecked = (
+                ""
+                if start_checked or route.started is None
+                else "; other wording in the question (such as when a club began play) "
+                "was not checked"
+            )
             run.note(
-                f"{route.target!r} matched a city or nickname, not a full club name; other "
-                "wording in the question (such as when a club began play) was not checked."
+                f"{route.target!r} matched a city or nickname, not a full club name{unchecked}."
             )
 
 
-def _club_rows(run: Run, picks: list[Pick], route: EntertainmentRoute) -> list[Row]:
-    scored = _club_scores(picks, route)
-    rows = _rows(run, _best(scored), _club_description(route))
-    _note_partial_name(run, route, rows, scored)
+def _start_stated(pick: Pick, route: EntertainmentRoute) -> bool:
+    """Whether the encyclopedia's account of a club says it started in the asked year."""
+    assert route.started is not None
+    family, year = route.started
+    verbs = "|".join(_START_FAMILIES[family])
+    text = f"{_summary(pick)} {pick.record.facts.get('extract') or ''}"
+    return any(
+        re.search(rf"\b(?:{verbs})\b[^.!?]{{0,80}}\b{year}\b", sentence, re.I)
+        for sentence in re.split(r"(?<=[.!?])\s", text)
+    )
+
+
+async def _by_start(
+    run: Run, route: EntertainmentRoute, picks: list[Pick]
+) -> tuple[list[Pick], bool]:
+    """Tell clubs of one name apart by when each says it started.
+
+    The team feeds carry no start year, so the encyclopedia page of each tied
+    club is asked. Clubs whose page does not state the year are dropped only when
+    at least one that does remains; otherwise every candidate stays.
+    """
+    assert route.started is not None
+    family, year = route.started
+    verb = _START_FAMILIES[family][0]
+    searches = [
+        call(
+            "wikipedia",
+            "pages.search",
+            query=_start_query(pick.record.title, route.started),
+            limit=5,
+        )
+        for pick in picks
+    ]
+    groups = await run.read_many(searches, 5, columns=("extract",))
+    stated: list[Pick] = []
+    for pick, pages in zip(picks, groups, strict=False):
+        page = next((p for p in pages if _name_score(pick.record.title, p.record.title) >= 3), None)
+        if page is not None and _start_stated(page, route):
+            stated.append(pick)
+    if not stated:
+        run.note(
+            f"No encyclopedia page confirmed which club {verb} in {year}; the candidates "
+            "are listed without that check."
+        )
+        return picks, False
+    run.note(
+        f"The team feed has no start year; the encyclopedia page of each club was read, and "
+        f"{'the club' if len(stated) == 1 else 'these clubs'} stated a start in {year}."
+    )
+    return stated, True
+
+
+async def _rows_for_clubs(
+    run: Run, scored: list[tuple[int, Pick]], route: EntertainmentRoute
+) -> list[Row]:
+    chosen = _best(scored)
+    checked = False
+    if route.started is not None and len(chosen) > 1:
+        chosen, checked = await _by_start(run, route, chosen)
+    rows = _rows(run, chosen, _club_description(route))
+    _note_partial_name(run, route, rows, scored, start_checked=checked)
     return rows
 
 
 async def _mlb_rows(run: Run, route: EntertainmentRoute) -> list[Row]:
     picks = await run.read(route.calls[0], _DIRECTORY_SIZE, columns=_MLB_COLUMNS)
-    rows = _club_rows(run, picks, route)
+    rows = await _rows_for_clubs(run, _club_scores(picks, route), route)
     if rows and route.venue is not None:
         run.note("The home ground was matched against the venue field of the same feed.")
     return rows
@@ -1686,7 +1893,7 @@ async def _mlb_rows(run: Run, route: EntertainmentRoute) -> list[Row]:
 
 async def _nhl_rows(run: Run, route: EntertainmentRoute) -> list[Row]:
     picks = await run.read(route.calls[0], _DIRECTORY_SIZE, columns=_NHL_COLUMNS)
-    rows = _club_rows(run, picks, route)
+    rows = await _rows_for_clubs(run, _club_scores(picks, route), route)
     if route.venue is not None and not rows:
         run.note(
             "The NHL team directory states no home venue, so a ground name cannot "
@@ -1700,8 +1907,7 @@ async def _team_rows(run: Run, route: EntertainmentRoute) -> list[Row]:
     """One question, both league directories: whichever publisher carries the club."""
     groups = await run.read_many(route.calls, _DIRECTORY_SIZE, columns=_TEAM_COLUMNS)
     scored = [entry for group in groups for entry in _club_scores(group, route)]
-    rows = _rows(run, _best(scored), _club_description(route))
-    _note_partial_name(run, route, rows, scored)
+    rows = await _rows_for_clubs(run, scored, route)
     if rows and route.venue is not None and any(c.provider == "nhl" for c in route.calls):
         run.note("Only the MLB feed states a home venue; the NHL directory has none.")
     if rows:
@@ -1804,6 +2010,31 @@ def _kickoff_weekday(value: str) -> int | None:
         return None
 
 
+async def _named_fixtures(run: Run, route: EntertainmentRoute, picks: list[Pick]) -> list[Pick]:
+    """Fixtures of the round between two clubs whose encyclopedia pages use the name.
+
+    A name that matches no club of the round (a derby's name, not a club's) is
+    searched in the encyclopedia. A club's page that mentions the name ties that
+    club to it, and the name selects a fixture only when both sides of it are so
+    tied; one tied club alone is not a fixture.
+    """
+    assert route.target is not None
+    name = f" {_normal(route.target)} "
+    pages = await run.read(
+        call("wikipedia", "pages.search", query=route.target, limit=8), 8, columns=("extract",)
+    )
+    users = [
+        page.record.title
+        for page in pages
+        if name in f" {_normal(_summary(page) + ' ' + str(page.record.facts.get('extract', '')))} "
+    ]
+
+    def tied(club: str) -> bool:
+        return any(_name_score(club, title) >= 2 for title in users)
+
+    return [pick for pick in picks if all(tied(club) for club in _sides(pick))]
+
+
 async def _bundesliga_rows(run: Run, route: EntertainmentRoute) -> list[Row]:
     groups = (
         await run.read_many(route.calls, 10, columns=_MATCH_COLUMNS)
@@ -1843,7 +2074,16 @@ async def _bundesliga_rows(run: Run, route: EntertainmentRoute) -> list[Row]:
         else f"a fixture on matchday {rounds}"
     )
     chosen = _best(scored)
-    if route.target and route.opponent and chosen:
+    named = False
+    if route.target and not chosen and picks:
+        chosen = await _named_fixtures(run, route, picks)
+        named = bool(chosen)
+        if named:
+            run.note(
+                f"{route.target!r} matches no club of the round; the encyclopedia pages of "
+                "both clubs of the fixture mention it."
+            )
+    if route.target and route.opponent and chosen and not named:
         # A club plays once per round, so its own name selects the fixture; a
         # second named club can only confirm it. A different opponent means the
         # question and the publisher disagree, and neither is silently preferred.

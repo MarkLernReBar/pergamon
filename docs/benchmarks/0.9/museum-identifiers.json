@@ -1,0 +1,76 @@
+[
+  {
+    "call": {
+      "provider": "artic",
+      "capability": "artworks.search",
+      "options": {
+        "query": "Mahana no atua",
+        "limit": 5
+      }
+    },
+    "id": "artic:27943",
+    "identifiers": {
+      "artic_artwork": "27943",
+      "artic_accession": "1926.198"
+    },
+    "source_urls": [
+      "https://api.artic.edu/api/v1/artworks/search?q=Mahana+no+atua&limit=5&page=1&fields=id%2Cmain_reference_number%2Ctitle%2Cdate_display%2Cartist_title%2Cartist_display%2Cdepartment_title%2Cclassification_title%2Cmedium_display%2Cplace_of_origin%2Cis_public_domain%2Csubject_titles%2Cartwork_type_title"
+    ],
+    "fetched_at": "2026-12-13T23:50:55.781781+00:00"
+  },
+  {
+    "call": {
+      "provider": "artic",
+      "capability": "artworks.get",
+      "options": {
+        "artwork_id": 27943
+      }
+    },
+    "id": "artic:27943",
+    "identifiers": {
+      "artic_artwork": "27943",
+      "artic_accession": "1926.198"
+    },
+    "source_urls": [
+      "https://api.artic.edu/api/v1/artworks/27943?fields=id%2Cmain_reference_number%2Ctitle%2Cdate_display%2Cartist_title%2Cartist_display%2Cdepartment_title%2Cclassification_title%2Cmedium_display%2Cplace_of_origin%2Cis_public_domain%2Csubject_titles%2Cartwork_type_title"
+    ],
+    "fetched_at": "2026-12-13T23:50:55.962491+00:00"
+  },
+  {
+    "call": {
+      "provider": "artic",
+      "capability": "artworks.search",
+      "options": {
+        "query": "The Basket of Apples",
+        "limit": 5
+      }
+    },
+    "id": "artic:111436",
+    "identifiers": {
+      "artic_artwork": "111436",
+      "artic_accession": "1926.252"
+    },
+    "source_urls": [
+      "https://api.artic.edu/api/v1/artworks/search?q=The+Basket+of+Apples&limit=5&page=1&fields=id%2Cmain_reference_number%2Ctitle%2Cdate_display%2Cartist_title%2Cartist_display%2Cdepartment_title%2Cclassification_title%2Cmedium_display%2Cplace_of_origin%2Cis_public_domain%2Csubject_titles%2Cartwork_type_title"
+    ],
+    "fetched_at": "2026-12-13T23:50:56.175496+00:00"
+  },
+  {
+    "call": {
+      "provider": "artic",
+      "capability": "artworks.get",
+      "options": {
+        "artwork_id": 111436
+      }
+    },
+    "id": "artic:111436",
+    "identifiers": {
+      "artic_artwork": "111436",
+      "artic_accession": "1926.252"
+    },
+    "source_urls": [
+      "https://api.artic.edu/api/v1/artworks/111436?fields=id%2Cmain_reference_number%2Ctitle%2Cdate_display%2Cartist_title%2Cartist_display%2Cdepartment_title%2Cclassification_title%2Cmedium_display%2Cplace_of_origin%2Cis_public_domain%2Csubject_titles%2Cartwork_type_title"
+    ],
+    "fetched_at": "2026-12-13T23:50:56.351716+00:00"
+  }
+]

@@ -77,6 +77,11 @@
           "summary": {
             "$path": "description"
           },
+          "attributes": {
+            "downloads": {
+              "$path": "totalDownloads"
+            }
+          },
           "labels": {
             "$path": "tags"
           }

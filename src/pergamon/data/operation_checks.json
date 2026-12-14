@@ -161,6 +161,12 @@
     "checked_on": "2026-12-12",
     "report": "verification/adapters-20261212T161207594689.jsonl"
   },
+  "census-boundaries:boundaries.get": {
+    "status": "passed",
+    "kind": "publisher",
+    "checked_on": "2026-12-13",
+    "report": "benchmarks/0.9/operation-trials.json"
+  },
   "cfpb-complaints:complaints.aggregate": {
     "status": "passed",
     "kind": "publisher",
@@ -586,6 +592,12 @@
     "kind": "publisher",
     "checked_on": "2026-12-11",
     "report": "source-expansion.json"
+  },
+  "fec-committees:totals.search": {
+    "status": "passed",
+    "kind": "publisher",
+    "checked_on": "2026-12-13",
+    "report": "benchmarks/0.9/operation-trials.json"
   },
   "federalregister:agencies.list": {
     "status": "passed",
@@ -1018,6 +1030,18 @@
     "kind": "publisher",
     "checked_on": "2026-12-12",
     "report": "verification/adapters-20261212T161207594689.jsonl"
+  },
+  "musicbrainz:releases.get": {
+    "status": "passed",
+    "kind": "publisher",
+    "checked_on": "2026-12-13",
+    "report": "benchmarks/0.9/operation-trials.json"
+  },
+  "musicbrainz:releases.search": {
+    "status": "passed",
+    "kind": "publisher",
+    "checked_on": "2026-12-13",
+    "report": "benchmarks/0.9/operation-trials.json"
   },
   "nagerdate:countries.list": {
     "status": "passed",
@@ -11291,6 +11315,18 @@
     "checked_on": "2026-12-12",
     "report": "benchmarks/0.4/new-operations.json"
   },
+  "us-reports:cases.get": {
+    "status": "passed",
+    "kind": "publisher",
+    "checked_on": "2026-12-13",
+    "report": "benchmarks/0.9/operation-trials.json"
+  },
+  "us-reports:cases.search": {
+    "status": "passed",
+    "kind": "publisher",
+    "checked_on": "2026-12-13",
+    "report": "benchmarks/0.9/operation-trials.json"
+  },
   "usaspending:awards.get": {
     "status": "passed",
     "kind": "publisher",
@@ -11338,6 +11374,18 @@
     "kind": "publisher",
     "checked_on": "2026-12-13",
     "report": "assets/checks.json"
+  },
+  "wa-bills:bills.get": {
+    "status": "passed",
+    "kind": "publisher",
+    "checked_on": "2026-12-13",
+    "report": "benchmarks/0.9/operation-trials.json"
+  },
+  "wa-bills:bills.history": {
+    "status": "passed",
+    "kind": "publisher",
+    "checked_on": "2026-12-13",
+    "report": "benchmarks/0.9/operation-trials.json"
   },
   "wheretheiss:positions.list": {
     "status": "passed",

@@ -1,0 +1,614 @@
+{
+  "passed": true,
+  "pairs": 100,
+  "counts": {
+    "true_negative": 50,
+    "true_positive": 47,
+    "false_negative": 3
+  },
+  "precision": 1.0,
+  "recall": 0.94,
+  "abstained": 3,
+  "results": [
+    {
+      "id": "transfer-identity-001",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: siren"
+    },
+    {
+      "id": "transfer-identity-002",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "different normalized legal names; both records assert a legal form"
+    },
+    {
+      "id": "transfer-identity-003",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "transfer-identity-004",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: uei"
+    },
+    {
+      "id": "transfer-identity-005",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (uei) and a compatible normalized legal name"
+    },
+    {
+      "id": "transfer-identity-006",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: ein"
+    },
+    {
+      "id": "transfer-identity-007",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "different normalized legal names; both records assert a legal form"
+    },
+    {
+      "id": "transfer-identity-008",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: cert"
+    },
+    {
+      "id": "transfer-identity-009",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "transfer-identity-010",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "different normalized legal names; both records assert a legal form"
+    },
+    {
+      "id": "transfer-identity-011",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: lei"
+    },
+    {
+      "id": "transfer-identity-012",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (siren) and a compatible normalized legal name"
+    },
+    {
+      "id": "transfer-identity-013",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "different normalized legal names; both records assert a legal form"
+    },
+    {
+      "id": "transfer-identity-014",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: cnpj"
+    },
+    {
+      "id": "transfer-identity-015",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (ein) and a compatible normalized legal name"
+    },
+    {
+      "id": "transfer-identity-016",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: ein"
+    },
+    {
+      "id": "transfer-identity-017",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (cnpj) and a compatible normalized legal name"
+    },
+    {
+      "id": "transfer-identity-018",
+      "category": "false_negative",
+      "status": "unresolved",
+      "reason": "authoritative identifier agreement (siren) but the names do not establish a compatible legal identity"
+    },
+    {
+      "id": "transfer-identity-019",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (lei) and a compatible normalized legal name"
+    },
+    {
+      "id": "transfer-identity-020",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "transfer-identity-021",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (orgnr) and a compatible normalized legal name"
+    },
+    {
+      "id": "transfer-identity-022",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (lei) and a compatible normalized legal name"
+    },
+    {
+      "id": "transfer-identity-023",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "different normalized legal names; both records assert a legal form"
+    },
+    {
+      "id": "transfer-identity-024",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: ein"
+    },
+    {
+      "id": "transfer-identity-025",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (ein) and a compatible normalized legal name"
+    },
+    {
+      "id": "transfer-identity-026",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "transfer-identity-027",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "different normalized legal names; both records assert a legal form"
+    },
+    {
+      "id": "transfer-identity-028",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (lei) and a compatible normalized legal name"
+    },
+    {
+      "id": "transfer-identity-029",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "transfer-identity-030",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "transfer-identity-031",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: lei"
+    },
+    {
+      "id": "transfer-identity-032",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "transfer-identity-033",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: lei"
+    },
+    {
+      "id": "transfer-identity-034",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "transfer-identity-035",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "different normalized legal names; both records assert a legal form"
+    },
+    {
+      "id": "transfer-identity-036",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "different normalized legal names; both records assert a legal form"
+    },
+    {
+      "id": "transfer-identity-037",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (ein) and a compatible normalized legal name"
+    },
+    {
+      "id": "transfer-identity-038",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "transfer-identity-039",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "different normalized legal names; both records assert a legal form"
+    },
+    {
+      "id": "transfer-identity-040",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "transfer-identity-041",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "transfer-identity-042",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "different normalized legal names; both records assert a legal form"
+    },
+    {
+      "id": "transfer-identity-043",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: ein"
+    },
+    {
+      "id": "transfer-identity-044",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "transfer-identity-045",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: ein"
+    },
+    {
+      "id": "transfer-identity-046",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (ein, uei) and a compatible normalized legal name"
+    },
+    {
+      "id": "transfer-identity-047",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "different normalized legal names; both records assert a legal form"
+    },
+    {
+      "id": "transfer-identity-048",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (ein) and a compatible normalized legal name"
+    },
+    {
+      "id": "transfer-identity-049",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: ein"
+    },
+    {
+      "id": "transfer-identity-050",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: uei"
+    },
+    {
+      "id": "transfer-identity-051",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "transfer-identity-052",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "different normalized legal names; both records assert a legal form"
+    },
+    {
+      "id": "transfer-identity-053",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: uei"
+    },
+    {
+      "id": "transfer-identity-054",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (siren) and a compatible normalized legal name"
+    },
+    {
+      "id": "transfer-identity-055",
+      "category": "false_negative",
+      "status": "unresolved",
+      "reason": "same normalized name but full street addresses differ; different establishments are not resolved on names alone"
+    },
+    {
+      "id": "transfer-identity-056",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "different normalized legal names; both records assert a legal form"
+    },
+    {
+      "id": "transfer-identity-057",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "different normalized legal names; both records assert a legal form"
+    },
+    {
+      "id": "transfer-identity-058",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (cnpj) and a compatible normalized legal name"
+    },
+    {
+      "id": "transfer-identity-059",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: ein"
+    },
+    {
+      "id": "transfer-identity-060",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "different normalized legal names; both records assert a legal form"
+    },
+    {
+      "id": "transfer-identity-061",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (orgnr) and a compatible normalized legal name"
+    },
+    {
+      "id": "transfer-identity-062",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: ein"
+    },
+    {
+      "id": "transfer-identity-063",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "different normalized legal names; both records assert a legal form"
+    },
+    {
+      "id": "transfer-identity-064",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: orgnr"
+    },
+    {
+      "id": "transfer-identity-065",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (ein) and a compatible normalized legal name"
+    },
+    {
+      "id": "transfer-identity-066",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (usdot) and a compatible normalized legal name"
+    },
+    {
+      "id": "transfer-identity-067",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: ein"
+    },
+    {
+      "id": "transfer-identity-068",
+      "category": "false_negative",
+      "status": "unresolved",
+      "reason": "authoritative identifier agreement (cert) but the names do not establish a compatible legal identity"
+    },
+    {
+      "id": "transfer-identity-069",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "transfer-identity-070",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "transfer-identity-071",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (ein) and a compatible normalized legal name"
+    },
+    {
+      "id": "transfer-identity-072",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "different normalized legal names; both records assert a legal form"
+    },
+    {
+      "id": "transfer-identity-073",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (ein) and a compatible normalized legal name"
+    },
+    {
+      "id": "transfer-identity-074",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: siren"
+    },
+    {
+      "id": "transfer-identity-075",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "different normalized legal names; both records assert a legal form"
+    },
+    {
+      "id": "transfer-identity-076",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: uei"
+    },
+    {
+      "id": "transfer-identity-077",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (usdot) and a compatible normalized legal name"
+    },
+    {
+      "id": "transfer-identity-078",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: uei"
+    },
+    {
+      "id": "transfer-identity-079",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (lei) and a compatible normalized legal name"
+    },
+    {
+      "id": "transfer-identity-080",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: ein"
+    },
+    {
+      "id": "transfer-identity-081",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "transfer-identity-082",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "transfer-identity-083",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "transfer-identity-084",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "transfer-identity-085",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "different normalized legal names; both records assert a legal form"
+    },
+    {
+      "id": "transfer-identity-086",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: ein"
+    },
+    {
+      "id": "transfer-identity-087",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: lei"
+    },
+    {
+      "id": "transfer-identity-088",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "transfer-identity-089",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (uei) and a compatible normalized legal name"
+    },
+    {
+      "id": "transfer-identity-090",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "transfer-identity-091",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: ein"
+    },
+    {
+      "id": "transfer-identity-092",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (ein) and a compatible normalized legal name"
+    },
+    {
+      "id": "transfer-identity-093",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: ein"
+    },
+    {
+      "id": "transfer-identity-094",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: ein"
+    },
+    {
+      "id": "transfer-identity-095",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "authoritative identifier agreement (cnpj) and a compatible normalized legal name"
+    },
+    {
+      "id": "transfer-identity-096",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: siren"
+    },
+    {
+      "id": "transfer-identity-097",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "transfer-identity-098",
+      "category": "true_positive",
+      "status": "match",
+      "reason": "same normalized legal name and a corroborating full street address; no common authoritative identifier"
+    },
+    {
+      "id": "transfer-identity-099",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: ein"
+    },
+    {
+      "id": "transfer-identity-100",
+      "category": "true_negative",
+      "status": "different",
+      "reason": "conflicting authoritative identifiers: uei"
+    }
+  ]
+}

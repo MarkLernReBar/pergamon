@@ -256,6 +256,9 @@ class ProviderRegistry:
             return []
         words = set(normalize(query).split())
         ranked = (self._capability_index if operations else self._providers_index).rank(query)
+        # Shared legislative terms cannot establish Washington as the jurisdiction.
+        if words.isdisjoint({"wa", "washington", "wsl"}):
+            ranked = [(k, s) for k, s in ranked if k.partition(":")[0] != "wa-bills"]
         if not {"open", "data"} <= words and not words.intersection(
             {
                 "catalog",

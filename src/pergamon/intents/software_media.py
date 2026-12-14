@@ -207,6 +207,7 @@ _NAME_STOP = frozenset(
     "related index record records entry entries catalog catalogue registry directory "
     "result results first second third more most less least many few several particular "
     "specific certain another other same different various declare declared define defines "
+    "release releases crates.io "
     "specify specifies got bill bills "
     "give gives describe describes carry carries point points reach reaches rely relies "
     "turn turns pull pulls fuse fuses join joins combine combines merge merges form forms "
@@ -355,8 +356,42 @@ _ASKS_WHICH = re.compile(
 )
 
 
+_VERSION = r"v?\d+(?:\.\d+)+(?:[.-]?(?:a|b|c|rc|alpha|beta|dev|post)\d*)?"
+_RELEASE_FRAMES = (
+    # "release 2.5.0 of pydantic", "version 2.5.0 for pydantic"
+    re.compile(
+        rf"\b(?:release|version|v)\s+(?P<version>{_VERSION})\s+(?:of|for)\s+(?:the\s+)?"
+        rf"(?P<name>{_NAME})",
+        re.I,
+    ),
+    # "pydantic==2.5.0", "pydantic version 2.5.0", "pydantic 2.5.0 release"
+    re.compile(
+        rf"(?<![\w.])(?P<name>[A-Za-z0-9][\w.-]{{1,79}})\s*(?:==|\s+(?:release\s+|version\s+)?)"
+        rf"(?P<version>{_VERSION})\b",
+        re.I,
+    ),
+    re.compile(
+        rf"(?<![\w.])(?P<name>[A-Za-z0-9][\w.-]{{1,79}})['’]s\s+(?:release\s+|version\s+)?"
+        rf"(?P<version>{_VERSION})\b",
+        re.I,
+    ),
+)
+
+
+def _release(question: str) -> tuple[str, str] | None:
+    """The project and the exact version a question asks about, when it states both."""
+    for frame in _RELEASE_FRAMES:
+        for match in frame.finditer(question):
+            name = _name(match.group("name"))
+            if name and not _prose(name) and not _abbreviation(name):
+                return name, match.group("version").lstrip("vV")
+    return None
+
+
 def _explicit_name(question: str) -> str | None:
     """A project the question names itself, never a broad descriptive clue."""
+    if release := _release(question):
+        return release[0]
     for pattern in (_INSTALL_TARGET, _SCOPED, _COORDINATE, _VENDOR, _NAMED):
         if (match := pattern.search(question)) and (name := _name(match.group("name"))):
             return name
@@ -375,6 +410,14 @@ def _explicit_name(question: str) -> str | None:
                 and not (
                     not _identifier(name)
                     and re.match(r"\s+as\s+(?:an?|the)\b", question[match.end("name") :], re.I)
+                )
+                # "is a validation library for ..." describes the kind of project; an
+                # indefinite article introduces a description, not a registry name.
+                and not (
+                    not _identifier(name)
+                    and re.search(
+                        r"\b(?:a|an)\s+(?:[\w-]+\s+){0,2}$", question[: match.start("name")], re.I
+                    )
                 )
                 and name.casefold() not in _VENDOR_STOP
                 and not _prose(name)
@@ -406,7 +449,10 @@ def _topical_query(question: str) -> str | None:
         flags=re.I,
     )
     query = re.sub(r"^(?:parses?|handles?|supports?|implements?)\s+", "", query)
-    query = query.strip(" ,;:!?)]}\"'`")
+    query = query.strip(" ,;:!?]}\"'`")
+    # A closing bracket belongs to the query when it closes one the query opened.
+    while query.endswith(")") and query.count(")") > query.count("("):
+        query = query[:-1].rstrip()
     return query if 2 <= len(query) <= 120 and query.casefold() not in _NAME_STOP else None
 
 
@@ -425,7 +471,15 @@ def _package_context(question: str) -> bool:
     registry = _REGISTRY.search(question)
     scoped = _SCOPED.search(question)
     return bool(
-        (registry and (noun or metadata or re.search(r"\bproject\b", question, re.I)))
+        (
+            registry
+            and (
+                noun
+                or metadata
+                or re.search(r"\bproject\b", question, re.I)
+                or _release(question)
+            )
+        )
         or (noun and (metadata or _INSTALL.search(question) or _DISCOVERY.search(question)))
         or (ecosystems and noun and metadata)
         or (scoped and metadata)
@@ -492,6 +546,17 @@ def _package_route(question: str, suggestion: str | None = None) -> Route | None
     if len(ecosystems) > 3:
         return Route(clarify="Which up to three package ecosystems should I check?")
     limit = _limit(question)
+    release = _release(question)
+    if release and ecosystems == ["python"]:
+        project = _normalize(release[0], "python")
+        if project:
+            # Only PyPI publishes a record per version; a request for one release is
+            # answered from that release, never from the project's latest record.
+            return _route(
+                [call("pypi", "releases.get", project=project, version=release[1])],
+                "PyPI release metadata",
+                unique=True,
+            )
     named = _explicit_name(question)
     candidate = named
     if candidate is None and (query := _topic_request(question)):

@@ -533,6 +533,7 @@ function indexTopics(groups) {
       let best;
       for (const {item, op, name, required, hasSearch, keys, words} of choices) {
         if (portal && !score(name)) continue;
+        if (item.id === "wa-bills" && !terms.some((w) => ["wa", "washington", "wsl"].includes(w))) continue;
         // Prefer a way to find the identifier over a detail read that already needs it.
         const preferred = item === task.sources[0] && op.id === task.operation;
         if (!preferred && hasSearch && op.required.length && /\.(?:get|detail)$/.test(op.id) && !score(required)) continue;

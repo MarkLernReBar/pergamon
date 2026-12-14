@@ -8,8 +8,8 @@
   <link rel="icon" href="assets/mark.svg" />
   <link rel="stylesheet" href="assets/site.css" />
   <link rel="stylesheet" href="assets/coverage.css" />
-  <link rel="stylesheet" href="assets/results.css" />
-  <script defer src="assets/results.js"></script>
+  <link rel="stylesheet" href="assets/results.css?v=eca2726415" />
+  <script defer src="assets/results.js?v=dc311d5c8c"></script>
 </head>
 <body>
   <main class="scope wrap trial">
@@ -17,25 +17,33 @@
       <a href="./"><img src="assets/mark.svg" alt="" width="32" height="32" />Pergamon</a>
       <a href="coverage.html">Task coverage →</a>
     </div>
-    <p class="eyebrow">Research results &nbsp; / &nbsp; 0.6 &nbsp; / &nbsp; 13 Dec 2026</p>
+    <p class="eyebrow">Research results &nbsp; / &nbsp; 13 Dec 2026</p>
     <h1>What did Pergamon find?</h1>
-    <p class="deck">Agents picked records from a limited set of sources. We checked IDs, fields
-      and publishers. Question mode interpreted the same prompts on an earlier build.
-      These separate trials cannot tell us how much an agent improves accuracy.</p>
+    <p class="deck">We gave agents and Pergamon’s question mode the same research tasks.
+      See the evidence they found, which requests needed clarification and where they missed.</p>
+    <nav class="panels" aria-label="Question set">
+      <a id="transfer" href="?release=0.9">0.9 · New questions</a>
+      <a id="holdout" href="?release=0.6">0.6 · Earlier questions</a>
+    </nav>
+    <p class="trial-scope" id="panel-scope">Each set has its own questions. Scores are not directly comparable across sets.</p>
     <div class="scoreboard" id="scores" hidden></div>
     <details class="method">
       <summary>How we checked the results</summary>
       <p>Ten sessions of Claude Sonnet 5.5 used a clean installation, local discovery and recorded
-        public API reads. Each session received one subject area and a mix of controls, without
+        public API reads on a limited set of providers. Each session received one subject area and a mix of controls, without
         the answer keys. Agents could read up to 20 times per question. They selected a record
         by ID. We checked the publisher and the requested fields. We did not grade prose.</p>
+      <p>For 0.9 we asked agents to run <code>plan --ask</code> on each prompt before reading
+        records. This let them consult the same offline interpreter that powers question mode.
+        They could follow its guidance or make a different choice. The earlier 0.6 agents
+        worked without that check.</p>
       <p>The question-mode results come from the first run on these subjects. Later replays use
         familiar questions. A control asks for clarification or a limit on what can be answered.
         Requests on controls were intercepted before reaching publishers. A correct decision must
         have no lookup attempt. These scores describe this panel and cannot predict every lookup.</p>
-      <p><a href="https://github.com/MarkLernReBar/pergamon/blob/main/docs/benchmarks/0.6/README.md">Full method and replays ↗</a>
-        · <a href="benchmarks/0.6/agent-records.json">Agent records</a>
-        · <a href="benchmarks/0.6/holdout-first.json">Question results</a></p>
+      <p><a id="method-link" href="https://github.com/MarkLernReBar/pergamon/blob/main/docs/benchmarks/0.9/README.md">Full method and replays ↗</a>
+        · <a id="agent-link" href="benchmarks/0.9/agent-records.json">Agent records</a>
+        · <a id="question-link" href="benchmarks/0.9/transfer-first.json">Question results</a></p>
     </details>
     <div class="chooser" id="choices" hidden>
       <label>Search questions and records

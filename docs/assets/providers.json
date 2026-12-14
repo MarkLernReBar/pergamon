@@ -1351,7 +1351,7 @@
       },
       {
         "id": "artworks.get",
-        "summary": "Read one Art Institute of Chicago artwork by numeric id.",
+        "summary": "Read one Chicago artwork by numeric API ID, including its museum accession (reference) number when published.",
         "required": [
           "artwork_id"
         ],
@@ -16858,6 +16858,37 @@
     ]
   },
   {
+    "id": "fec-committees",
+    "name": "FEC PAC and Party Committee Totals",
+    "category": "Government",
+    "website": "https://www.fec.gov/campaign-finance-data/pac-and-party-summary-file-description/",
+    "license": "U.S. Federal Election Commission public record. The FEC states that the names and addresses of individual contributors may not be sold or used for commercial purposes or to solicit contributions or donations (https://www.fec.gov/updates/sale-or-use-contributor-information/). This file holds committee-level summaries only and contains no contributor names or addresses.",
+    "credit": "Federal Election Commission, PAC and party summary file",
+    "operations": [
+      {
+        "id": "totals.search",
+        "summary": "Look up a PAC or party committee's published total receipts, total disbursements and coverage end date for cycle 2020, 2022, 2024 or 2026, by full committee ID or unambiguous name.",
+        "required": [],
+        "optional": [
+          "committee_id",
+          "name",
+          "cycle",
+          "limit"
+        ],
+        "example": {
+          "committee_id": "C00004275",
+          "cycle": 2024
+        },
+        "check": {
+          "status": "passed",
+          "kind": "publisher",
+          "checked_on": "2026-12-13",
+          "report": "benchmarks/0.9/operation-trials.json"
+        }
+      }
+    ]
+  },
+  {
     "id": "portal-catalog-data-faa-gov",
     "name": "Federal Aviation Administration Open Data Portal",
     "category": "Web & data",
@@ -21057,7 +21088,7 @@
       },
       {
         "id": "apps.get",
-        "summary": "Look up one App Store app by numeric ID in one store country; returns publisher, ratings, version, price and store URL.",
+        "summary": "Look up an App Store ID for publisher, ratings, price and URL. Confirm the storefront country first. The API defaults to US.",
         "required": [
           "app_id"
         ],
@@ -25930,6 +25961,47 @@
           "kind": "publisher",
           "checked_on": "2026-12-12",
           "report": "verification/adapters-20261212T161207594689.jsonl"
+        }
+      },
+      {
+        "id": "releases.search",
+        "summary": "Search album editions by artist and album title, optionally in one release country; one row per edition with MBID, date at stated precision, country, status, barcode, label, format and track count.",
+        "required": [
+          "artist",
+          "album"
+        ],
+        "optional": [
+          "country",
+          "limit"
+        ],
+        "example": {
+          "artist": "Radiohead",
+          "album": "OK Computer",
+          "country": "US",
+          "limit": 3
+        },
+        "check": {
+          "status": "passed",
+          "kind": "publisher",
+          "checked_on": "2026-12-13",
+          "report": "benchmarks/0.9/operation-trials.json"
+        }
+      },
+      {
+        "id": "releases.get",
+        "summary": "Fetch one album edition by exact release MBID: artist credits, release date at stated precision, discs, and one record per track with title, position, identifiers and duration in ms.",
+        "required": [
+          "mbid"
+        ],
+        "optional": [],
+        "example": {
+          "mbid": "6a09041b-0f79-3278-88d9-0552dd28d37f"
+        },
+        "check": {
+          "status": "passed",
+          "kind": "publisher",
+          "checked_on": "2026-12-13",
+          "report": "benchmarks/0.9/operation-trials.json"
         }
       }
     ]
@@ -47738,6 +47810,37 @@
     ]
   },
   {
+    "id": "census-boundaries",
+    "name": "U.S. Census TIGERweb boundaries",
+    "category": "Places & nature",
+    "website": "https://www.census.gov/data/developers/data-sets/TIGERweb-map-service.html",
+    "license": "U.S. Census Bureau data (U.S. federal government work); see Census Bureau website policies and terms of service",
+    "credit": "Source: U.S. Census Bureau, TIGERweb",
+    "operations": [
+      {
+        "id": "boundaries.get",
+        "summary": "Get a U.S. state (2-digit GEOID) or county (5-digit GEOID) with its codes, areas and GeoJSON boundary.",
+        "required": [
+          "geoid"
+        ],
+        "optional": [
+          "include_geometry",
+          "coordinate_decimals",
+          "simplify_degrees"
+        ],
+        "example": {
+          "geoid": "36061"
+        },
+        "check": {
+          "status": "passed",
+          "kind": "publisher",
+          "checked_on": "2026-12-13",
+          "report": "benchmarks/0.9/operation-trials.json"
+        }
+      }
+    ]
+  },
+  {
     "id": "treasury-fiscaldata",
     "name": "U.S. Treasury Fiscal Data",
     "category": "Finance",
@@ -48715,6 +48818,61 @@
           "kind": "publisher",
           "checked_on": "2026-12-12",
           "report": "verification/portals-20261212T160504886772.jsonl"
+        }
+      }
+    ]
+  },
+  {
+    "id": "us-reports",
+    "name": "US Reports (Caselaw Access Project)",
+    "category": "Government",
+    "website": "https://case.law/",
+    "license": "Caselaw Access Project data and metadata are released by the President and Fellows of Harvard College under CC0 1.0 Universal (see https://case.law/terms/). The text is raw OCR provided as is, without warranty.",
+    "credit": "Caselaw Access Project, Harvard Law School Library Innovation Lab (https://case.law/). Harvard asks that the project be credited and that improvements stay freely available.",
+    "operations": [
+      {
+        "id": "cases.search",
+        "summary": "Find cases in one US Reports volume by case-name words or official opening page, with every same-page case and its case file ID.",
+        "required": [
+          "volume"
+        ],
+        "optional": [
+          "name",
+          "first_page",
+          "include_other_courts",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "volume": 347,
+          "first_page": 483
+        },
+        "check": {
+          "status": "passed",
+          "kind": "publisher",
+          "checked_on": "2026-12-13",
+          "report": "benchmarks/0.9/operation-trials.json"
+        }
+      },
+      {
+        "id": "cases.get",
+        "summary": "Read one US Reports case by volume and case file ID: citation, exact name, decision date, court, source document links and opinion excerpts.",
+        "required": [
+          "volume",
+          "case_file_id"
+        ],
+        "optional": [
+          "excerpt_chars"
+        ],
+        "example": {
+          "volume": 347,
+          "case_file_id": "0483-01"
+        },
+        "check": {
+          "status": "passed",
+          "kind": "publisher",
+          "checked_on": "2026-12-13",
+          "report": "benchmarks/0.9/operation-trials.json"
         }
       }
     ]
@@ -49890,6 +50048,60 @@
     ]
   },
   {
+    "id": "wa-bills",
+    "name": "Washington State Legislature bills",
+    "category": "Government",
+    "website": "https://app.leg.wa.gov/billsummary",
+    "license": "Washington State Legislature public information; see https://leg.wa.gov/pages/disclaimer.aspx for the publisher's terms and disclaimer",
+    "credit": "Washington State Legislature, Legislative Information (leg.wa.gov)",
+    "operations": [
+      {
+        "id": "bills.get",
+        "summary": "Get every published version of a Washington bill for a biennium: status text, last action date, description, fiscal-note flags, companion bills and the official bill page.",
+        "required": [
+          "biennium",
+          "bill_number"
+        ],
+        "optional": [],
+        "example": {
+          "biennium": "2025-26",
+          "bill_number": 1217
+        },
+        "check": {
+          "status": "passed",
+          "kind": "publisher",
+          "checked_on": "2026-12-13",
+          "report": "benchmarks/0.9/operation-trials.json"
+        }
+      },
+      {
+        "id": "bills.history",
+        "summary": "List the dated legislative history lines of one Washington bill number in a biennium, in published order, optionally for one version.",
+        "required": [
+          "biennium",
+          "bill_number"
+        ],
+        "optional": [
+          "bill_id",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "biennium": "2025-26",
+          "bill_number": 1217,
+          "bill_id": "EHB 1217",
+          "limit": 3
+        },
+        "check": {
+          "status": "passed",
+          "kind": "publisher",
+          "checked_on": "2026-12-13",
+          "report": "benchmarks/0.9/operation-trials.json"
+        }
+      }
+    ]
+  },
+  {
     "id": "portal-data-wa-gov",
     "name": "Washington State Open Data Portal",
     "category": "Web & data",
@@ -50365,7 +50577,7 @@
     "operations": [
       {
         "id": "articles.pageviews",
-        "summary": "Daily pageviews for one Wikipedia article over a date range.",
+        "summary": "Count views of one Wikipedia article by day over a date range.",
         "required": [
           "article"
         ],

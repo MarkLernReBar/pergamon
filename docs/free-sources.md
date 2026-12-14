@@ -59,8 +59,8 @@ The registry counts each addressable publisher once, even if it offers thousands
 | [Substitute examples](alternatives-checks.jsonl), overlapping the registry | 33 | 33 | 35 |
 
 The table describes the expansion from 106 providers to 1,431 in 0.3.
-The 0.9 registry has **192 specialist providers** and **1,586 catalogs** for a
-total of **1,778 providers and 2,825 operations**. [Twelve live examples](benchmarks/0.4/new-operations.json)
+The 0.9 registry has **193 specialist providers** and **1,586 catalogs** for a
+total of **1,779 providers and 2,827 operations**. [Twelve live examples](benchmarks/0.4/new-operations.json)
 cover the seven operations added in 0.4, including a new search on an existing provider.
 
 Of the catalogs, 939 use CKAN, 323 OpenDataSoft, 168 Dataverse and 156 Socrata.

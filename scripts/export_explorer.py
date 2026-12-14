@@ -78,7 +78,7 @@ GROUPS = {
     "Technology": "version-docs openrouter disposable-domains "
     "cisa crates dockerhub endoflife firstepss github huggingface maven npmjs "
     "nuget osv packagist pypi rubygems stackexchange",
-    "Web & data": "govuk-search bluesky gdelt lemmy lobsters mastodon public-news tranco wikimedia-pageviews "
+    "Web & data": "govuk-search stac bluesky gdelt lemmy lobsters mastodon public-news tranco wikimedia-pageviews "
     "ckan devto feeds google-trends-rss hackernews launchlibrary oai socrata spaceflightnews "
     "wheretheiss wordpress",
 }
@@ -152,6 +152,10 @@ def examples() -> dict[tuple[str, str], dict[str, JsonValue]]:
         ("oai", "records.get"): {
             "site": "oapen",
             "identifier": "oai:library.oapen.org:20.500.12657/60401",
+        },
+        ("stac", "collections.get"): {
+            "site": "planetarycomputer-microsoft-com-api-stac-v1",
+            "collection_id": "sentinel-2-l2a",
         },
     }
     for example in publication().examples:

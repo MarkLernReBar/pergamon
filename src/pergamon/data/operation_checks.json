@@ -16601,6 +16601,18 @@
     "checked_on": "2026-12-11",
     "report": "live-verification.json"
   },
+  "stac:collections.get": {
+    "status": "passed",
+    "kind": "publisher",
+    "checked_on": "2026-12-14",
+    "report": "verification/adapters-20261214T185141972155.jsonl"
+  },
+  "stac:collections.list": {
+    "status": "passed",
+    "kind": "publisher",
+    "checked_on": "2026-12-14",
+    "report": "verification/adapters-20261214T185141972155.jsonl"
+  },
   "stackexchange:questions.search": {
     "status": "passed",
     "kind": "publisher",

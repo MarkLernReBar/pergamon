@@ -86,6 +86,7 @@ from pergamon.providers.opendata import (
 from pergamon.providers.portals import PortalAdapter, publishers
 from pergamon.providers.registries import GLEIFAdapter, WorldBankAdapter
 from pergamon.providers.scholarly import ArxivAdapter, EuropePMCAdapter, PubMedAdapter
+from pergamon.providers.stac import StacAdapter
 from pergamon.providers.uk_charities import OpenCharitiesAdapter
 
 
@@ -132,6 +133,7 @@ def build_adapters(settings: Settings, http: HttpGateway) -> list[SourceAdapter]
         SocrataAdapter(settings, http),
         UniProtAdapter(http),
         USAspendingAdapter(http),
+        StacAdapter(http),
         WikidataAdapter(http),
         WikipediaAdapter(settings, http),
         WordPressAdapter(settings, http),

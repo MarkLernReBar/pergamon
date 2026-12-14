@@ -516,7 +516,8 @@
         ],
         "results": [
           "loc/items.search",
-          "loc/items.get"
+          "loc/items.get",
+          "stac/collections.list"
         ],
         "rank": 1,
         "correct": true

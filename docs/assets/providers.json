@@ -64290,6 +64290,55 @@
     ]
   },
   {
+    "id": "stac",
+    "name": "STAC catalogs",
+    "category": "Web & data",
+    "website": "https://stacspec.org",
+    "license": "Catalog and collection licenses vary",
+    "credit": "STAC catalog publisher",
+    "operations": [
+      {
+        "id": "collections.list",
+        "summary": "List collections in a configured STAC API catalog.",
+        "required": [
+          "site"
+        ],
+        "optional": [
+          "limit"
+        ],
+        "example": {
+          "site": "planetarycomputer-microsoft-com-api-stac-v1",
+          "limit": 2
+        },
+        "check": {
+          "status": "passed",
+          "kind": "publisher",
+          "checked_on": "2026-12-14",
+          "report": "verification/adapters-20261214T185141972155.jsonl"
+        }
+      },
+      {
+        "id": "collections.get",
+        "summary": "Get one STAC collection by id.",
+        "required": [
+          "site",
+          "collection_id"
+        ],
+        "optional": [],
+        "example": {
+          "site": "planetarycomputer-microsoft-com-api-stac-v1",
+          "collection_id": "sentinel-2-l2a"
+        },
+        "check": {
+          "status": "passed",
+          "kind": "publisher",
+          "checked_on": "2026-12-14",
+          "report": "verification/adapters-20261214T185141972155.jsonl"
+        }
+      }
+    ]
+  },
+  {
     "id": "stackexchange",
     "name": "Stack Exchange",
     "category": "Technology",

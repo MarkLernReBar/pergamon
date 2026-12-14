@@ -1751,6 +1751,7 @@ Generated from the live provider registry. Do not edit by hand.
 | **SmartRecruiters** (`smartrecruiters`) | `postings.list`, `postings.get` | Public job-board data; employer content terms apply — SmartRecruiters / hiring employer |
 | **Socrata open-data portals** (`socrata`) | `records.query`, `datasets.search` | Dataset-specific licenses; Socrata API terms apply — Socrata portal publisher |
 | **Spaceflight News API** (`spaceflightnews`) | `articles.search`, `blogs.search` | Spaceflight News API terms; article rights remain with publishers — The Space Devs |
+| **STAC catalogs** (`stac`) | `collections.list`, `collections.get` | Catalog and collection licenses vary — STAC catalog publisher |
 | **Stack Exchange** (`stackexchange`) | `questions.search` | CC BY-SA; Stack Exchange API terms — Stack Exchange contributors |
 | **Steam public reviews** (`steam-reviews`) | `reviews.app` | Public Steam review data; Steam Web API Terms of Use apply (https://steamcommunity.com/dev/apiterms) — Valve Steam Web API (IUserReviewsService/GetAppReviews) |
 | **Swiss Transport OpenData** (`swiss-transport`) | `locations.search` | Swiss transport open data; free keyless API tier — transport.opendata.ch (Swiss Transport Data) |

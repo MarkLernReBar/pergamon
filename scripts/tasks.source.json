@@ -32,7 +32,7 @@
   {"id":"launches","title":"Follow space missions","terms":"ISS satellite launches news rocket","subjects":"space satellite rocket","providers":["launchlibrary","wheretheiss","spaceflightnews"]},
   {"id":"repos","title":"Inspect repositories","terms":"developer code repos users git container image tags","subjects":"repository github git developer","providers":["github","dockerhub"]},
   {"id":"software-releases","title":"Read software release notes","terms":"latest version published changelog GitHub project","subjects":"release changelog github","providers":["github"],"operation":"releases.latest"},
-  {"id":"public-data","title":"Explore open data portals","terms":"government municipal datasets city tables","subjects":"dataset catalog portal dataverse socrata ckan","providers":["socrata","ckan"]},
+  {"id":"public-data","title":"Explore open data portals","terms":"government municipal datasets city tables","subjects":"dataset catalog portal dataverse socrata ckan","providers":["socrata","ckan","stac"]},
   {"id":"regulations","title":"Track federal rules","terms":"regulation policy agencies documents public comments notices","subjects":"regulation policy notice","providers":["federalregister","regulations"]},
   {"id":"cases","title":"Read court opinions","terms":"legal law justice case rulings judgments","subjects":"court opinion judgment lawsuit ruling","providers":["courtlistener"]},
   {"id":"debt","title":"Track US public debt","terms":"fiscal treasury interest rates","subjects":"debt treasury","providers":["treasury-fiscaldata"]},

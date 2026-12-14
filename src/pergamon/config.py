@@ -1,10 +1,18 @@
 from __future__ import annotations
 
+import json
+from importlib import resources
 from pathlib import Path
 from typing import Literal
 
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+def _bundled_oai_sites() -> dict[str, str]:
+    path = resources.files("pergamon.data").joinpath("oai_sites.json")
+    values = json.loads(path.read_bytes())
+    return {str(key): str(value) for key, value in values.items()}
 
 # Uncached World Bank indicator reads took up to 67 seconds in publisher checks.
 WORLDBANK_TIMEOUT_SECONDS = 70.0
@@ -62,12 +70,7 @@ class Settings(BaseSettings):
             "bank-of-canada": "https://www.bankofcanada.ca/content_type/press-releases/feed/",
         }
     )
-    oai_sites: dict[str, str] = Field(
-        default_factory=lambda: {
-            "oapen": "https://library.oapen.org/oai/request",
-            "arxiv": "https://oaipmh.arxiv.org/oai",
-        }
-    )
+    oai_sites: dict[str, str] = Field(default_factory=_bundled_oai_sites)
 
     enable_docs: bool = True
     enable_ask: bool = False

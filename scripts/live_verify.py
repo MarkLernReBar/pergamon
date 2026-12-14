@@ -806,6 +806,19 @@ def declared_cases() -> list[Case]:
         Case("oai", "repository.identify", {"site": "oapen"}),
         Case("oai", "records.list", {"site": "oapen", "limit": 2}),
         Case("oai", "records.get", resolve=resolve_oai_record),
+        Case(
+            "stac",
+            "collections.list",
+            {"site": "planetarycomputer-microsoft-com-api-stac-v1", "limit": 2},
+        ),
+        Case(
+            "stac",
+            "collections.get",
+            {
+                "site": "planetarycomputer-microsoft-com-api-stac-v1",
+                "collection_id": "sentinel-2-l2a",
+            },
+        ),
         Case("arcgis", "catalog.search", {"query": "wildfire", "limit": 2}),
         Case(
             "arcgis",

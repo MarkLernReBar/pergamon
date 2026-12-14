@@ -1,0 +1,419 @@
+{
+  "generated_at": "2026-12-14T22:15:27.606292+00:00",
+  "records": [
+    {
+      "workflow": "growth-signals",
+      "provider": "texas-tdlr-licenses",
+      "key": "TACLA00001392C",
+      "fields": {
+        "license_number": "TACLA00001392C",
+        "name": "CORNISH, RALPH EDWARD (CARRIER CORPORATION)",
+        "county": "DALLAS",
+        "expiration_date": "05/30/2027"
+      }
+    },
+    {
+      "workflow": "growth-signals",
+      "provider": "texas-tdlr-licenses",
+      "key": "TACLA00002910C",
+      "fields": {
+        "license_number": "TACLA00002910C",
+        "name": "BILLINGS, ALVIN LINDY JR (CARRIER GLOBAL CORPORATION)",
+        "county": "DALLAS",
+        "expiration_date": "01/12/2028"
+      }
+    },
+    {
+      "workflow": "growth-signals",
+      "provider": "texas-tdlr-licenses",
+      "key": "TACLA00010991C",
+      "fields": {
+        "license_number": "TACLA00010991C",
+        "name": "MONSON, ROBERT BRIAN (CARRIER CORPORATION)",
+        "county": "TARRANT",
+        "expiration_date": "01/19/2027"
+      }
+    },
+    {
+      "workflow": "growth-signals",
+      "provider": "texas-tdlr-licenses",
+      "key": "TACLA00012106C",
+      "fields": {
+        "license_number": "TACLA00012106C",
+        "name": "CHENAULT, DONALD G (CARRIER CORPORATION)",
+        "county": "OUT OF STATE",
+        "expiration_date": "04/04/2027"
+      }
+    },
+    {
+      "workflow": "growth-signals",
+      "provider": "texas-tdlr-licenses",
+      "key": "TACLA00013380C",
+      "fields": {
+        "license_number": "TACLA00013380C",
+        "name": "MCBRANNON, KENNETH W (CARRIER CORPORATION)",
+        "county": "DALLAS",
+        "expiration_date": "06/24/2026 Expired"
+      }
+    },
+    {
+      "workflow": "growth-signals",
+      "provider": "texas-tdlr-licenses",
+      "key": "TACLA00059534C",
+      "fields": {
+        "license_number": "TACLA00059534C",
+        "name": "HOLMES, DAVE W (CARRIER CORPORATION)",
+        "county": "WILLIAMSON",
+        "expiration_date": "05/15/2027"
+      }
+    },
+    {
+      "workflow": "growth-signals",
+      "provider": "texas-tdlr-licenses",
+      "key": "TACLA00080786C",
+      "fields": {
+        "license_number": "TACLA00080786C",
+        "name": "HIGGINS, CHRIS BRENT (CARRIER GLOBAL CORPORATION)",
+        "county": "DALLAS",
+        "expiration_date": "05/19/2027"
+      }
+    },
+    {
+      "workflow": "growth-signals",
+      "provider": "texas-tdlr-licenses",
+      "key": "TACLA00087131C",
+      "fields": {
+        "license_number": "TACLA00087131C",
+        "name": "CARRIERE, MICHAEL T (CARRIERE HVAC)",
+        "county": "FORT BEND",
+        "expiration_date": "03/23/2027"
+      }
+    },
+    {
+      "workflow": "growth-signals",
+      "provider": "texas-tdlr-licenses",
+      "key": "TACLA00164297C",
+      "fields": {
+        "license_number": "TACLA00164297C",
+        "name": "RUBIO, FIDEL C (CARRIER CORPORATION)",
+        "county": "FORT BEND",
+        "expiration_date": "05/22/2027"
+      }
+    },
+    {
+      "workflow": "growth-signals",
+      "provider": "texas-comptroller-franchise-tax",
+      "key": "12009321865",
+      "fields": {
+        "name": "TESLA LOUISIANA INC",
+        "taxpayerId": "12009321865"
+      }
+    },
+    {
+      "workflow": "growth-signals",
+      "provider": "texas-comptroller-franchise-tax",
+      "key": "12009563417",
+      "fields": {
+        "name": "TESLA EXPLORATION USA LTD",
+        "taxpayerId": "12009563417"
+      }
+    },
+    {
+      "workflow": "growth-signals",
+      "provider": "texas-comptroller-franchise-tax",
+      "key": "12608947789",
+      "fields": {
+        "name": "TESLA, LP",
+        "taxpayerId": "12608947789"
+      }
+    },
+    {
+      "workflow": "growth-signals",
+      "provider": "texas-comptroller-franchise-tax",
+      "key": "14212107396",
+      "fields": {
+        "name": "TESLAA TRUCKING LTD",
+        "taxpayerId": "14212107396"
+      }
+    },
+    {
+      "workflow": "growth-signals",
+      "provider": "texas-comptroller-franchise-tax",
+      "key": "14709374855",
+      "fields": {
+        "name": "TESLA - CONQUEST INC.",
+        "taxpayerId": "14709374855"
+      }
+    },
+    {
+      "workflow": "growth-signals",
+      "provider": "texas-comptroller-franchise-tax",
+      "key": "14723818044",
+      "fields": {
+        "name": "TESLA TRUCKING SERVICES, LLC",
+        "taxpayerId": "14723818044"
+      }
+    },
+    {
+      "workflow": "growth-signals",
+      "provider": "texas-comptroller-franchise-tax",
+      "key": "15104947070",
+      "fields": {
+        "name": "TESLA TOURING INC",
+        "taxpayerId": "15104947070"
+      }
+    },
+    {
+      "workflow": "growth-signals",
+      "provider": "texas-comptroller-franchise-tax",
+      "key": "17210719815",
+      "fields": {
+        "name": "TESLA RESOURCES INC",
+        "taxpayerId": "17210719815"
+      }
+    },
+    {
+      "workflow": "growth-signals",
+      "provider": "texas-comptroller-franchise-tax",
+      "key": "17424204679",
+      "fields": {
+        "name": "TESLATRONICS INC",
+        "taxpayerId": "17424204679"
+      }
+    },
+    {
+      "workflow": "growth-signals",
+      "provider": "texas-comptroller-franchise-tax",
+      "key": "17518678952",
+      "fields": {
+        "name": "TESLA PROPERTIES LLC",
+        "taxpayerId": "17518678952"
+      }
+    },
+    {
+      "workflow": "growth-signals",
+      "provider": "texas-comptroller-franchise-tax",
+      "key": "17602389219",
+      "fields": {
+        "name": "TESLA POWER AND AUTOMATION INC",
+        "taxpayerId": "17602389219"
+      }
+    },
+    {
+      "workflow": "growth-signals",
+      "provider": "texas-comptroller-franchise-tax",
+      "key": "17605923501",
+      "fields": {
+        "name": "TESLA POWER G.P. INC",
+        "taxpayerId": "17605923501"
+      }
+    },
+    {
+      "workflow": "growth-signals",
+      "provider": "texas-comptroller-franchise-tax",
+      "key": "17605923519",
+      "fields": {
+        "name": "TESLA POWER AND AUTOMATION L. P.",
+        "taxpayerId": "17605923519"
+      }
+    },
+    {
+      "workflow": "growth-signals",
+      "provider": "texas-comptroller-franchise-tax",
+      "key": "17606048761",
+      "fields": {
+        "name": "TESLA POWER G P INC",
+        "taxpayerId": "17606048761"
+      }
+    },
+    {
+      "workflow": "growth-signals",
+      "provider": "texas-comptroller-franchise-tax",
+      "key": "18105764619",
+      "fields": {
+        "name": "TESLA ELECTRIC INC",
+        "taxpayerId": "18105764619"
+      }
+    },
+    {
+      "workflow": "counterparty-risk",
+      "provider": "fmcsa-safer",
+      "key": "264184",
+      "fields": {
+        "legal_name": "SCHNEIDER NATIONAL CARRIERS INC",
+        "usdot_number": "264184",
+        "usdot_status": "ACTIVE",
+        "drivers": "11,335",
+        "power_units": "9,866"
+      }
+    },
+    {
+      "workflow": "property-risk",
+      "provider": "fema-nfhl",
+      "key": "12086C|AE",
+      "fields": {
+        "dfirm_id": "12086C",
+        "flood_zone": "AE"
+      }
+    },
+    {
+      "workflow": "counterparty-risk",
+      "provider": "consolidated-screening-list",
+      "key": "Supachoke",
+      "fields": {
+        "name": "SPC Supachoke",
+        "source": "Nonproliferation Sanctions (ACN) - State Department"
+      }
+    },
+    {
+      "workflow": "property-risk",
+      "provider": "noaa-storm-events",
+      "key": "1252415",
+      "fields": {
+        "EVENT_ID": "1252415",
+        "STATE": "GEORGIA",
+        "EVENT_TYPE": "Thunderstorm Wind"
+      }
+    },
+    {
+      "workflow": "property-risk",
+      "provider": "noaa-storm-events",
+      "key": "1277621",
+      "fields": {
+        "EVENT_ID": "1277621",
+        "STATE": "GEORGIA",
+        "EVENT_TYPE": "Thunderstorm Wind"
+      }
+    },
+    {
+      "workflow": "property-risk",
+      "provider": "noaa-storm-events",
+      "key": "1234145",
+      "fields": {
+        "EVENT_ID": "1234145",
+        "STATE": "GEORGIA",
+        "EVENT_TYPE": "Thunderstorm Wind"
+      }
+    },
+    {
+      "workflow": "property-risk",
+      "provider": "noaa-storm-events",
+      "key": "1234144",
+      "fields": {
+        "EVENT_ID": "1234144",
+        "STATE": "GEORGIA",
+        "EVENT_TYPE": "Thunderstorm Wind"
+      }
+    },
+    {
+      "workflow": "property-risk",
+      "provider": "noaa-storm-events",
+      "key": "1234236",
+      "fields": {
+        "EVENT_ID": "1234236",
+        "STATE": "GEORGIA",
+        "EVENT_TYPE": "Thunderstorm Wind"
+      }
+    },
+    {
+      "workflow": "property-risk",
+      "provider": "noaa-storm-events",
+      "key": "1234237",
+      "fields": {
+        "EVENT_ID": "1234237",
+        "STATE": "GEORGIA",
+        "EVENT_TYPE": "Thunderstorm Wind"
+      }
+    },
+    {
+      "workflow": "property-risk",
+      "provider": "noaa-storm-events",
+      "key": "1234238",
+      "fields": {
+        "EVENT_ID": "1234238",
+        "STATE": "GEORGIA",
+        "EVENT_TYPE": "Thunderstorm Wind"
+      }
+    },
+    {
+      "workflow": "property-risk",
+      "provider": "noaa-storm-events",
+      "key": "1245490",
+      "fields": {
+        "EVENT_ID": "1245490",
+        "STATE": "GEORGIA",
+        "EVENT_TYPE": "Thunderstorm Wind"
+      }
+    },
+    {
+      "workflow": "property-risk",
+      "provider": "noaa-storm-events",
+      "key": "1252420",
+      "fields": {
+        "EVENT_ID": "1252420",
+        "STATE": "GEORGIA",
+        "EVENT_TYPE": "Thunderstorm Wind"
+      }
+    },
+    {
+      "workflow": "property-risk",
+      "provider": "noaa-storm-events",
+      "key": "1249876",
+      "fields": {
+        "EVENT_ID": "1249876",
+        "STATE": "GEORGIA",
+        "EVENT_TYPE": "Thunderstorm Wind"
+      }
+    },
+    {
+      "workflow": "property-risk",
+      "provider": "noaa-storm-events",
+      "key": "1252422",
+      "fields": {
+        "EVENT_ID": "1252422",
+        "STATE": "GEORGIA",
+        "EVENT_TYPE": "Thunderstorm Wind"
+      }
+    },
+    {
+      "workflow": "property-risk",
+      "provider": "noaa-storm-events",
+      "key": "1249893",
+      "fields": {
+        "EVENT_ID": "1249893",
+        "STATE": "GEORGIA",
+        "EVENT_TYPE": "Thunderstorm Wind"
+      }
+    },
+    {
+      "workflow": "property-risk",
+      "provider": "noaa-storm-events",
+      "key": "1249877",
+      "fields": {
+        "EVENT_ID": "1249877",
+        "STATE": "GEORGIA",
+        "EVENT_TYPE": "Thunderstorm Wind"
+      }
+    },
+    {
+      "workflow": "property-risk",
+      "provider": "noaa-storm-events",
+      "key": "1249895",
+      "fields": {
+        "EVENT_ID": "1249895",
+        "STATE": "GEORGIA",
+        "EVENT_TYPE": "Thunderstorm Wind"
+      }
+    },
+    {
+      "workflow": "property-risk",
+      "provider": "noaa-storm-events",
+      "key": "1249897",
+      "fields": {
+        "EVENT_ID": "1249897",
+        "STATE": "GEORGIA",
+        "EVENT_TYPE": "Thunderstorm Wind"
+      }
+    }
+  ]
+}

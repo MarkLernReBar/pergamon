@@ -1,0 +1,801 @@
+"""Typed adapters for high-value public sources that have no official API.
+
+The layer covers three acquisition patterns: fixed-host HTML form portals,
+undocumented XHR/ArcGIS endpoints used by public search pages, and bounded bulk
+CSV snapshots. Every adapter keeps the original source URL and emits shared
+primitives with the raw evidence attached.
+"""
+
+from __future__ import annotations
+
+import re
+from datetime import UTC, datetime
+from html import unescape
+from typing import Literal, cast
+from urllib.parse import urljoin
+
+from pydantic import BaseModel, Field, JsonValue, model_validator
+
+from pergamon.contracts import AdapterResult, CapabilityDescriptor, Page, ProviderDescriptor
+from pergamon.errors import UpstreamError
+from pergamon.http import HttpGateway, ensure_success
+from pergamon.primitive_utils import primitive_id
+from pergamon.primitives import Entity, Event, Organization, Primitive
+from pergamon.providers.base import SourceAdapter
+from pergamon.providers.snapshots import load_csv_snapshot
+from pergamon.providers.utils import as_list, as_object
+
+
+def _clean(value: str) -> str:
+    return re.sub(r"\s+", " ", unescape(re.sub(r"<[^>]+>", " ", value))).strip()
+
+
+def _visible_text(html: str) -> str:
+    without_scripts = re.sub(r"<(script|style)\b.*?</\1>", " ", html, flags=re.S | re.I)
+    return _clean(without_scripts)
+
+
+def _labeled(text: str, start: str, end: str | None) -> str:
+    if end is None:
+        pattern = re.compile(re.escape(start) + r"\s*(.*)$", re.S)
+    else:
+        pattern = re.compile(re.escape(start) + r"\s*(.*?)\s*" + re.escape(end), re.S)
+    match = pattern.search(text)
+    return match.group(1).strip() if match else ""
+
+
+# ------------------------------------------------------------------ TDLR licenses
+
+
+class TDLRLicenseOptions(BaseModel, extra="forbid"):
+    license_type: str | None = Field(
+        default=None,
+        pattern=r"^[A-Z0-9_-]{1,40}$",
+        description="TDLR license type code, e.g. AIRREF.",
+    )
+    name: str | None = Field(default=None, min_length=2, max_length=60)
+    license_number: str | None = Field(default=None, pattern=r"^[A-Za-z0-9-]{1,20}$")
+    city: str | None = Field(default=None, min_length=2, max_length=50)
+    county: str | None = Field(default=None, min_length=2, max_length=50)
+    zip_code: str | None = Field(default=None, pattern=r"^\d{5}$")
+    limit: int = Field(default=20, ge=1, le=100)
+
+    @model_validator(mode="after")
+    def require_filter(self) -> TDLRLicenseOptions:
+        if not any(
+            (
+                self.license_type,
+                self.name,
+                self.license_number,
+                self.city,
+                self.county,
+                self.zip_code,
+            )
+        ):
+            raise ValueError(
+                "Provide at least one filter: license_type, name, license_number, "
+                "city, county or zip_code"
+            )
+        return self
+
+
+class TexasTDLRAdapter(SourceAdapter):
+    provider_id = "texas-tdlr-licenses"
+
+    def __init__(self, http: HttpGateway) -> None:
+        self._http = http
+        super().__init__()
+
+    def primitive_capabilities(self) -> set[str]:
+        return {"licenses.search"}
+
+    def describe(self) -> ProviderDescriptor:
+        return ProviderDescriptor(
+            id=self.provider_id,
+            name="Texas TDLR Active Licenses",
+            description=(
+                "Search the Texas Department of Licensing and Regulation active license list "
+                "by type, name, number, city, county or ZIP."
+            ),
+            homepage="https://www.tdlr.texas.gov/LicenseSearch/",
+            license="Texas public record; verify current status before relying on a row",
+            attribution="Texas Department of Licensing and Regulation (TDLR)",
+            capabilities=(
+                CapabilityDescriptor(
+                    id="licenses.search",
+                    summary="Search active TDLR licenses returned by the public HTML search form.",
+                    input_model=TDLRLicenseOptions,
+                ),
+            ),
+        )
+
+    @staticmethod
+    def _rows(html: str) -> tuple[list[dict[str, JsonValue]], int | None]:
+        rows: list[dict[str, JsonValue]] = []
+        for row_html in re.split(r"(?i)<tr\b", html)[1:]:
+            cells = re.split(r"(?i)<td\b[^>]*>", row_html)[1:]
+            texts = [_clean(re.split(r"(?i)</td>", cell, maxsplit=1)[0]) for cell in cells]
+            if (
+                len(texts) < 7
+                or not texts[0]
+                or not re.search(r"SearchResultDetail", row_html, re.I)
+            ):
+                continue
+            href_match = re.search(r'href="([^"]*SearchResultDetail[^"]*)"', row_html, re.I)
+            href = unescape(href_match.group(1)) if href_match else ""
+            rows.append(
+                {
+                    "license_number": texts[0],
+                    "expiration_date": texts[1],
+                    "name": texts[2],
+                    "city": texts[3],
+                    "zip": texts[4],
+                    "county": texts[5],
+                    "phone": texts[6],
+                    "detail_url": href,
+                }
+            )
+        total_match = re.search(r"([\d,]+)\s+Records?\s+Found", _visible_text(html), re.I)
+        total = int(total_match.group(1).replace(",", "")) if total_match else None
+        return rows, total
+
+    async def execute(
+        self, capability_id: str, options: BaseModel, *, request_id: str
+    ) -> AdapterResult:
+        if capability_id != "licenses.search":
+            raise UpstreamError(f"Unsupported capability: {capability_id}")
+        opts = cast(TDLRLicenseOptions, options)
+        form = {
+            "tdlr_status": opts.license_type or "",
+            "pht_lic": opts.license_number or "",
+            "pht_expdt": "",
+            "pht_oth_name": opts.name or "",
+            "Select_name_search_type": "",
+            "phy_city": opts.city or "",
+            "phy_cnty": opts.county or "",
+            "phy_zip": opts.zip_code or "",
+            "B1": "Search",
+        }
+        result = await self._http.post_form(
+            "https://www.tdlr.texas.gov/LicenseSearch/SearchResultsListBrowse.asp?from=search",
+            allowed_hosts=("www.tdlr.texas.gov",),
+            form=form,
+        )
+        ensure_success(result, provider=self.provider_id)
+        rows, total = self._rows(result.text)
+        limited = rows[: opts.limit]
+        primitives: list[Primitive] = []
+        for row in limited:
+            license_number = str(row["license_number"])
+            name = str(row["name"]) or license_number
+            detail_url = str(row.get("detail_url") or "")
+            url = (
+                urljoin("https://www.tdlr.texas.gov/LicenseSearch/", detail_url)
+                if detail_url
+                else None
+            )
+            primitives.append(
+                Entity(
+                    id=primitive_id(self.provider_id, license_number),
+                    provider=self.provider_id,
+                    title=name[:300],
+                    name=name[:300],
+                    entity_type="tdlr_licensee",
+                    url=url,
+                    identifiers={"license_number": license_number},
+                    attributes={key: row[key] for key in row if key != "detail_url"},
+                )
+            )
+        return AdapterResult(
+            data={"licenses": cast(JsonValue, limited), "count": len(limited), "total": total},
+            source_urls=[result.url],
+            page=Page(next_cursor=None, total=total),
+            primitives=primitives,
+            cache_ttl_seconds=3600,
+        )
+
+
+# ------------------------------------------------------- Texas Comptroller status
+
+
+class TexasComptrollerOptions(BaseModel, extra="forbid"):
+    name: str | None = Field(default=None, min_length=2, max_length=60)
+    taxpayer_id: str | None = Field(default=None, pattern=r"^\d{9}(\d{2})?$")
+    file_number: str | None = Field(default=None, pattern=r"^\d{1,20}$")
+    limit: int = Field(default=20, ge=1, le=100)
+
+    @model_validator(mode="after")
+    def one_identifier(self) -> TexasComptrollerOptions:
+        supplied = sum(bool(value) for value in (self.name, self.taxpayer_id, self.file_number))
+        if supplied != 1:
+            raise ValueError("Provide exactly one of name, taxpayer_id or file_number")
+        return self
+
+
+class TexasComptrollerAdapter(SourceAdapter):
+    provider_id = "texas-comptroller-franchise-tax"
+
+    def __init__(self, http: HttpGateway) -> None:
+        self._http = http
+        super().__init__()
+
+    def primitive_capabilities(self) -> set[str]:
+        return {"account_status.search"}
+
+    def describe(self) -> ProviderDescriptor:
+        return ProviderDescriptor(
+            id=self.provider_id,
+            name="Texas Comptroller Franchise Tax Account Status",
+            description=(
+                "Search the Texas Comptroller public franchise tax account status lookup "
+                "by entity name, taxpayer number or file number."
+            ),
+            homepage="https://mycpa.cpa.state.tx.us/coa/Index.html",
+            license="Texas public record; verify account status on the official page",
+            attribution="Texas Comptroller of Public Accounts",
+            capabilities=(
+                CapabilityDescriptor(
+                    id="account_status.search",
+                    summary="Search Texas franchise tax account status records.",
+                    input_model=TexasComptrollerOptions,
+                ),
+            ),
+        )
+
+    async def execute(
+        self, capability_id: str, options: BaseModel, *, request_id: str
+    ) -> AdapterResult:
+        if capability_id != "account_status.search":
+            raise UpstreamError(f"Unsupported capability: {capability_id}")
+        opts = cast(TexasComptrollerOptions, options)
+        params: dict[str, str] = {}
+        if opts.name:
+            params["name"] = opts.name
+        elif opts.taxpayer_id:
+            params["taxpayerId"] = opts.taxpayer_id
+        else:
+            params["fileNumber"] = opts.file_number or ""
+        result = await self._http.get(
+            "https://comptroller.texas.gov/data-search/franchise-tax",
+            allowed_hosts=("comptroller.texas.gov",),
+            params=params,
+        )
+        ensure_success(result, provider=self.provider_id)
+        payload = as_object(result.json(), context="Texas Comptroller response")
+        if payload.get("success") is not True:
+            raise UpstreamError(f"Texas Comptroller search rejected: {payload.get('error')}")
+        raw_rows = as_list(payload.get("data"), context="Texas Comptroller data") or []
+        rows = [as_object(item, context="Texas Comptroller record") for item in raw_rows][
+            : opts.limit
+        ]
+        primitives: list[Primitive] = []
+        for row in rows:
+            name = str(row.get("name") or "").strip()
+            taxpayer_id = str(row.get("taxpayerId") or "").strip()
+            if not name:
+                continue
+            primitives.append(
+                Organization(
+                    id=primitive_id(self.provider_id, taxpayer_id or name),
+                    provider=self.provider_id,
+                    title=name[:300],
+                    name=name[:300],
+                    legal_name=name[:300],
+                    identifiers={"taxpayer_id": taxpayer_id} if taxpayer_id else {},
+                    url=self.descriptor.homepage,
+                    attributes=dict(row),
+                )
+            )
+        return AdapterResult(
+            data={"organizations": cast(JsonValue, rows), "count": len(rows)},
+            source_urls=[result.url],
+            primitives=primitives,
+            cache_ttl_seconds=3600,
+        )
+
+
+# --------------------------------------------------------------- FMCSA SAFER
+
+
+class FmcsaCarrierOptions(BaseModel, extra="forbid"):
+    query: str = Field(min_length=1, max_length=60)
+    kind: Literal["USDOT", "MC_MX", "NAME"] = "USDOT"
+
+
+class FmcsaSaferAdapter(SourceAdapter):
+    provider_id = "fmcsa-safer"
+
+    def __init__(self, http: HttpGateway) -> None:
+        self._http = http
+        super().__init__()
+
+    def primitive_capabilities(self) -> set[str]:
+        return {"carriers.get"}
+
+    def describe(self) -> ProviderDescriptor:
+        return ProviderDescriptor(
+            id=self.provider_id,
+            name="FMCSA SAFER Carrier Snapshot",
+            description=(
+                "Read a motor carrier company snapshot from FMCSA SAFER by USDOT number, "
+                "MC/MX number or legal name."
+            ),
+            homepage="https://safer.fmcsa.dot.gov/CompanySnapshot.aspx",
+            license=(
+                "U.S. Government public data; verify authority and insurance on FMCSA "
+                "before relying on it"
+            ),
+            attribution="Federal Motor Carrier Safety Administration (FMCSA)",
+            capabilities=(
+                CapabilityDescriptor(
+                    id="carriers.get",
+                    summary="Read one FMCSA SAFER Company Snapshot record.",
+                    input_model=FmcsaCarrierOptions,
+                ),
+            ),
+        )
+
+    @staticmethod
+    def _cells(html: str) -> dict[str, str]:
+        values: dict[str, str] = {}
+        for match in re.finditer(r"<TH[^>]*>(.*?)</TH>\s*<TD[^>]*>(.*?)</TD>", html, re.S | re.I):
+            label = _clean(match.group(1)).rstrip(":").strip()
+            value = _clean(re.sub(r"<br\s*/?>", " ", match.group(2), flags=re.I))
+            if label and label not in values:
+                values[label] = value
+        return values
+
+    @classmethod
+    def _parse(cls, html: str, raw_query: str) -> dict[str, JsonValue]:
+        values = cls._cells(html)
+        legal_name = values.get("Legal Name", "")
+        if not legal_name:
+            raise UpstreamError("FMCSA SAFER returned no carrier record")
+        fields: dict[str, JsonValue] = {
+            "query": raw_query,
+            "usdot_number": values.get("USDOT Number", ""),
+            "legal_name": legal_name,
+            "dba_name": values.get("DBA Name", ""),
+            "physical_address": values.get("Physical Address", ""),
+            "phone": values.get("Phone", ""),
+            "mailing_address": values.get("Mailing Address", ""),
+            "duns_number": values.get("DUNS Number", ""),
+            "power_units": values.get("Power Units", ""),
+            "drivers": values.get("Drivers", ""),
+            "usdot_status": values.get("USDOT Status", ""),
+            "mcs150_form_date": values.get("MCS-150 Form Date", ""),
+            "mcs150_mileage": values.get("MCS-150 Mileage (Year)", ""),
+            "operating_authority_status": values.get("Operating Authority Status", ""),
+        }
+        return fields
+
+    async def execute(
+        self, capability_id: str, options: BaseModel, *, request_id: str
+    ) -> AdapterResult:
+        if capability_id != "carriers.get":
+            raise UpstreamError(f"Unsupported capability: {capability_id}")
+        opts = cast(FmcsaCarrierOptions, options)
+        result = await self._http.post_form(
+            "https://safer.fmcsa.dot.gov/query.asp",
+            allowed_hosts=("safer.fmcsa.dot.gov",),
+            form={
+                "searchtype": "ANY",
+                "query_type": "queryCarrierSnapshot",
+                "query_param": opts.kind,
+                "query_string": opts.query,
+            },
+        )
+        ensure_success(result, provider=self.provider_id)
+        fields = self._parse(result.text, opts.query)
+        identifiers = {key: str(fields[key]) for key in ("usdot_number",) if fields.get(key)}
+        name = str(fields["legal_name"])
+        primitive = Organization(
+            id=primitive_id(self.provider_id, identifiers.get("usdot_number") or name),
+            provider=self.provider_id,
+            title=name[:300],
+            name=name[:300],
+            legal_name=name[:300],
+            headquarters=str(fields.get("physical_address") or "") or None,
+            identifiers=identifiers,
+            url=result.url,
+            attributes=fields,
+        )
+        return AdapterResult(
+            data={"carrier": cast(JsonValue, fields), "count": 1},
+            source_urls=[result.url],
+            primitives=[primitive],
+            cache_ttl_seconds=86400,
+        )
+
+
+# ---------------------------------------------------------------- FEMA NFHL
+
+
+class FemaFloodOptions(BaseModel, extra="forbid"):
+    latitude: float = Field(ge=-90, le=90)
+    longitude: float = Field(ge=-180, le=180)
+
+
+class FemaFloodAdapter(SourceAdapter):
+    provider_id = "fema-nfhl"
+
+    def __init__(self, http: HttpGateway) -> None:
+        self._http = http
+        super().__init__()
+
+    def primitive_capabilities(self) -> set[str]:
+        return {"flood_zones.lookup"}
+
+    def describe(self) -> ProviderDescriptor:
+        return ProviderDescriptor(
+            id=self.provider_id,
+            name="FEMA National Flood Hazard Layer",
+            description=(
+                "Look up FEMA flood hazard zones at a latitude and longitude through the "
+                "public NFHL MapServer."
+            ),
+            homepage="https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer",
+            license=(
+                "FEMA public data; verify the effective FIRM panel before relying on a "
+                "flood determination"
+            ),
+            attribution="Federal Emergency Management Agency (FEMA), National Flood Hazard Layer",
+            capabilities=(
+                CapabilityDescriptor(
+                    id="flood_zones.lookup",
+                    summary="Return FEMA flood hazard zones intersecting one WGS84 point.",
+                    input_model=FemaFloodOptions,
+                ),
+            ),
+        )
+
+    async def execute(
+        self, capability_id: str, options: BaseModel, *, request_id: str
+    ) -> AdapterResult:
+        if capability_id != "flood_zones.lookup":
+            raise UpstreamError(f"Unsupported capability: {capability_id}")
+        opts = cast(FemaFloodOptions, options)
+        result = await self._http.get(
+            "https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer/28/query",
+            allowed_hosts=("hazards.fema.gov",),
+            params={
+                "f": "json",
+                "geometry": f"{opts.longitude},{opts.latitude}",
+                "geometryType": "esriGeometryPoint",
+                "inSR": 4326,
+                "outFields": "DFIRM_ID,FLD_ZONE,ZONE_SUBTY",
+                "returnGeometry": "false",
+            },
+        )
+        ensure_success(result, provider=self.provider_id)
+        payload = as_object(result.json(), context="FEMA NFHL response")
+        raw_features = as_list(payload.get("features"), context="FEMA NFHL features") or []
+        zones: list[dict[str, JsonValue]] = []
+        primitives: list[Primitive] = []
+        for raw in raw_features:
+            feature = as_object(raw, context="FEMA NFHL feature")
+            attributes = as_object(feature.get("attributes"), context="FEMA NFHL attributes")
+            zone = str(attributes.get("FLD_ZONE") or "").strip()
+            dfirm = str(attributes.get("DFIRM_ID") or "").strip()
+            if not zone and not dfirm:
+                continue
+            row: dict[str, JsonValue] = {
+                "dfirm_id": dfirm,
+                "flood_zone": zone,
+                "zone_subtype": attributes.get("ZONE_SUBTY"),
+            }
+            zones.append(row)
+            title = f"Flood zone {zone or 'unknown'}"
+            if dfirm:
+                title += f" ({dfirm})"
+            primitives.append(
+                Entity(
+                    id=primitive_id(self.provider_id, dfirm, zone, opts.latitude, opts.longitude),
+                    provider=self.provider_id,
+                    title=title,
+                    name=title,
+                    entity_type="flood_hazard_zone",
+                    identifiers={
+                        key: value
+                        for key, value in (("dfirm_id", dfirm), ("flood_zone", zone))
+                        if value
+                    },
+                    attributes={
+                        "latitude": opts.latitude,
+                        "longitude": opts.longitude,
+                        **row,
+                    },
+                )
+            )
+        return AdapterResult(
+            data={
+                "latitude": opts.latitude,
+                "longitude": opts.longitude,
+                "zones": cast(JsonValue, zones),
+                "count": len(zones),
+            },
+            source_urls=[result.url],
+            primitives=primitives,
+            cache_ttl_seconds=86400,
+        )
+
+
+# --------------------------------------------------- Consolidated Screening List
+
+
+CSL_URL = "https://data.trade.gov/downloadable_consolidated_screening_list/v1/consolidated.csv"
+CSL_HOSTS = ("data.trade.gov",)
+CSL_COLUMNS = (
+    "_id",
+    "source",
+    "entity_number",
+    "type",
+    "programs",
+    "name",
+    "title",
+    "addresses",
+    "alt_names",
+    "citizenships",
+    "dates_of_birth",
+    "nationalities",
+    "places_of_birth",
+    "source_list_url",
+    "ids",
+    "remarks",
+)
+
+
+class ScreeningSearchOptions(BaseModel, extra="forbid"):
+    query: str = Field(min_length=2, max_length=200)
+    limit: int = Field(default=10, ge=1, le=100)
+
+
+class ConsolidatedScreeningAdapter(SourceAdapter):
+    provider_id = "consolidated-screening-list"
+
+    def __init__(self, http: HttpGateway) -> None:
+        self._http = http
+        super().__init__()
+
+    def primitive_capabilities(self) -> set[str]:
+        return {"entities.search"}
+
+    def describe(self) -> ProviderDescriptor:
+        return ProviderDescriptor(
+            id=self.provider_id,
+            name="Consolidated Screening List",
+            description=(
+                "Search the U.S. trade.gov Consolidated Screening List downloaded as a "
+                "bulk CSV snapshot."
+            ),
+            homepage="https://www.trade.gov/consolidated-screening-list",
+            license="U.S. Government public data; screening hits require review before any action",
+            attribution="U.S. Department of Commerce, International Trade Administration",
+            capabilities=(
+                CapabilityDescriptor(
+                    id="entities.search",
+                    summary="Search screened parties by name or alias.",
+                    input_model=ScreeningSearchOptions,
+                ),
+            ),
+        )
+
+    async def execute(
+        self, capability_id: str, options: BaseModel, *, request_id: str
+    ) -> AdapterResult:
+        if capability_id != "entities.search":
+            raise UpstreamError(f"Unsupported capability: {capability_id}")
+        opts = cast(ScreeningSearchOptions, options)
+        table = await load_csv_snapshot(
+            self._http,
+            provider=self.provider_id,
+            url=CSL_URL,
+            allowed_hosts=CSL_HOSTS,
+            columns=CSL_COLUMNS,
+        )
+        needle = opts.query.casefold()
+        matches: list[tuple[int, dict[str, str]]] = []
+        for row in table.rows:
+            name = row.get("name", "")
+            aliases = row.get("alt_names", "")
+            haystack = f"{name} {aliases}".casefold()
+            if needle not in haystack:
+                continue
+            score = 2 if needle in name.casefold() else 1
+            matches.append((score, row))
+        matches.sort(key=lambda item: (-item[0], item[1].get("name", "")))
+        total = len(matches)
+        limited = [row for _, row in matches[: opts.limit]]
+        primitives: list[Primitive] = []
+        for row in limited:
+            name = row.get("name", "").strip()
+            if not name:
+                continue
+            key = row.get("_id") or row.get("entity_number") or name
+            identifiers = {
+                key_: value
+                for key_, value in (
+                    ("entity_number", row.get("entity_number", "")),
+                    ("source", row.get("source", "")),
+                )
+                if value
+            }
+            primitives.append(
+                Entity(
+                    id=primitive_id(self.provider_id, key),
+                    provider=self.provider_id,
+                    title=name[:300],
+                    name=name[:300],
+                    entity_type="screened_party",
+                    url=row.get("source_list_url") or None,
+                    identifiers=identifiers,
+                    attributes=dict(row),
+                )
+            )
+        return AdapterResult(
+            data={
+                "query": opts.query,
+                "entities": cast(JsonValue, limited),
+                "count": len(limited),
+                "total": total,
+                "snapshot_fetched_at": table.fetched_at.isoformat(),
+            },
+            source_urls=[table.source_url],
+            page=Page(total=total, next_cursor=None),
+            primitives=primitives,
+            cache_ttl_seconds=86400,
+        )
+
+
+# ------------------------------------------------------ NOAA Storm Events
+
+
+STORM_DIR = "https://www.ncei.noaa.gov/pub/data/swdi/stormevents/csvfiles/"
+STORM_HOSTS = ("www.ncei.noaa.gov",)
+STORM_COLUMNS = (
+    "EVENT_ID",
+    "STATE",
+    "CZ_NAME",
+    "EVENT_TYPE",
+    "BEGIN_DATE_TIME",
+    "END_DATE_TIME",
+    "DEATHS_DIRECT",
+    "INJURIES_DIRECT",
+    "DAMAGE_PROPERTY",
+    "BEGIN_LAT",
+    "BEGIN_LON",
+    "WFO",
+)
+_STORM_INDEX: dict[int, str] = {}
+_STORM_INDEX_AT: float = 0.0
+
+
+class StormEventOptions(BaseModel, extra="forbid"):
+    year: int = Field(default=2025, ge=1950, le=2026)
+    state: str | None = Field(default=None, min_length=2, max_length=50)
+    event_type: str | None = Field(default=None, min_length=2, max_length=80)
+    limit: int = Field(default=20, ge=1, le=100)
+
+
+class NoaaStormEventsAdapter(SourceAdapter):
+    provider_id = "noaa-storm-events"
+
+    def __init__(self, http: HttpGateway) -> None:
+        self._http = http
+        super().__init__()
+
+    def primitive_capabilities(self) -> set[str]:
+        return {"events.search"}
+
+    def describe(self) -> ProviderDescriptor:
+        return ProviderDescriptor(
+            id=self.provider_id,
+            name="NOAA Storm Events Database",
+            description="Search NOAA NCEI Storm Events detail files by year, state and event type.",
+            homepage="https://www.ncei.noaa.gov/pub/data/swdi/stormevents/csvfiles/",
+            license="U.S. Government public data; event reports are preliminary and revisable",
+            attribution=(
+                "NOAA National Centers for Environmental Information (NCEI), "
+                "Storm Events Database"
+            ),
+            capabilities=(
+                CapabilityDescriptor(
+                    id="events.search",
+                    summary="Search storm events for a year, state and event type.",
+                    input_model=StormEventOptions,
+                ),
+            ),
+        )
+
+    async def _file_url(self, year: int) -> str:
+        global _STORM_INDEX_AT
+        import time
+
+        now = time.monotonic()
+        if not _STORM_INDEX or now - _STORM_INDEX_AT > 86_400:
+            result = await self._http.get(STORM_DIR, allowed_hosts=STORM_HOSTS, timeout_seconds=30)
+            ensure_success(result, provider=self.provider_id)
+            candidates: dict[int, tuple[str, str]] = {}
+            for href in re.findall(r'href="([^"]+)"', result.text):
+                match = re.search(r"StormEvents_details-ftp_v1\.0_d(\d{4})_c(\d{8})\.csv\.gz", href)
+                if match:
+                    y, version = int(match.group(1)), match.group(2)
+                    if y not in candidates or version > candidates[y][1]:
+                        candidates[y] = (href, version)
+            _STORM_INDEX.clear()
+            for y, (href, _version) in candidates.items():
+                _STORM_INDEX[y] = urljoin(STORM_DIR, href)
+            _STORM_INDEX_AT = now
+        if year not in _STORM_INDEX:
+            raise UpstreamError(f"NOAA Storm Events has no detail file for {year}")
+        return _STORM_INDEX[year]
+
+    async def execute(
+        self, capability_id: str, options: BaseModel, *, request_id: str
+    ) -> AdapterResult:
+        if capability_id != "events.search":
+            raise UpstreamError(f"Unsupported capability: {capability_id}")
+        opts = cast(StormEventOptions, options)
+        url = await self._file_url(opts.year)
+        table = await load_csv_snapshot(
+            self._http,
+            provider=self.provider_id,
+            url=url,
+            allowed_hosts=STORM_HOSTS,
+            gzip_encoded=True,
+            encoding="latin-1",
+            columns=STORM_COLUMNS,
+        )
+        state_filter = opts.state.casefold() if opts.state else None
+        type_filter = opts.event_type.casefold() if opts.event_type else None
+        matches = []
+        for row in table.rows:
+            if state_filter and state_filter not in row.get("STATE", "").casefold():
+                continue
+            if type_filter and type_filter not in row.get("EVENT_TYPE", "").casefold():
+                continue
+            matches.append(row)
+        total = len(matches)
+        limited = matches[: opts.limit]
+        primitives: list[Primitive] = []
+        for row in limited:
+            event_id = row.get("EVENT_ID", "")
+            state = row.get("STATE", "")
+            event_type = row.get("EVENT_TYPE", "")
+            county = row.get("CZ_NAME", "")
+            title = f"{event_type} — {county.title()}, {state.title()}".strip(" —,")
+            started = None
+            raw_date = row.get("BEGIN_DATE_TIME", "")
+            if raw_date:
+                try:
+                    started = datetime.strptime(raw_date, "%d-%b-%y %H:%M:%S").replace(tzinfo=UTC)
+                except ValueError:
+                    started = None
+            primitives.append(
+                Event(
+                    id=primitive_id(
+                        self.provider_id, event_id or title, row.get("BEGIN_DATE_TIME") or ""
+                    ),
+                    provider=self.provider_id,
+                    title=title[:300],
+                    name=title[:300],
+                    start_at=started,
+                    location=f"{county.title()}, {state.title()}" if county or state else None,
+                    organizer=row.get("WFO") or None,
+                    identifiers={"event_id": event_id} if event_id else {},
+                    attributes=dict(row),
+                )
+            )
+        return AdapterResult(
+            data={
+                "year": opts.year,
+                "events": cast(JsonValue, limited),
+                "count": len(limited),
+                "total": total,
+                "snapshot_fetched_at": table.fetched_at.isoformat(),
+            },
+            source_urls=[table.source_url],
+            page=Page(total=total, next_cursor=None),
+            primitives=primitives,
+            cache_ttl_seconds=86400,
+        )

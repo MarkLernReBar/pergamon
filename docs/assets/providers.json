@@ -11237,6 +11237,36 @@
     ]
   },
   {
+    "id": "consolidated-screening-list",
+    "name": "Consolidated Screening List",
+    "category": "Business",
+    "website": "https://www.trade.gov/consolidated-screening-list",
+    "license": "U.S. Government public data; screening hits require review before any action",
+    "credit": "U.S. Department of Commerce, International Trade Administration",
+    "operations": [
+      {
+        "id": "entities.search",
+        "summary": "Search screened parties by name or alias.",
+        "required": [
+          "query"
+        ],
+        "optional": [
+          "limit"
+        ],
+        "example": {
+          "query": "Supachoke",
+          "limit": 2
+        },
+        "check": {
+          "status": "passed",
+          "kind": "publisher",
+          "checked_on": "2026-12-14",
+          "report": "verification/adapters-20261214T185141972155.jsonl"
+        }
+      }
+    ]
+  },
+  {
     "id": "portal-opendata-constitutionalcourt-or-th",
     "name": "Constitutional Court Open Data",
     "category": "Web & data",
@@ -22998,6 +23028,35 @@
     ]
   },
   {
+    "id": "fema-nfhl",
+    "name": "FEMA National Flood Hazard Layer",
+    "category": "Places & nature",
+    "website": "https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer",
+    "license": "FEMA public data; verify the effective FIRM panel before relying on a flood determination",
+    "credit": "Federal Emergency Management Agency (FEMA), National Flood Hazard Layer",
+    "operations": [
+      {
+        "id": "flood_zones.lookup",
+        "summary": "Return FEMA flood hazard zones intersecting one WGS84 point.",
+        "required": [
+          "latitude",
+          "longitude"
+        ],
+        "optional": [],
+        "example": {
+          "latitude": 25.7617,
+          "longitude": -80.1918
+        },
+        "check": {
+          "status": "passed",
+          "kind": "publisher",
+          "checked_on": "2026-12-14",
+          "report": "verification/adapters-20261214T185141972155.jsonl"
+        }
+      }
+    ]
+  },
+  {
     "id": "portal-dataverse-fgcu-edu",
     "name": "FGCU Research Data Repository",
     "category": "Web & data",
@@ -23324,6 +23383,36 @@
           "kind": "publisher",
           "checked_on": "2026-12-12",
           "report": "verification/portals-20261212T160504886772.jsonl"
+        }
+      }
+    ]
+  },
+  {
+    "id": "fmcsa-safer",
+    "name": "FMCSA SAFER Carrier Snapshot",
+    "category": "Business",
+    "website": "https://safer.fmcsa.dot.gov/CompanySnapshot.aspx",
+    "license": "U.S. Government public data; verify authority and insurance on FMCSA before relying on it",
+    "credit": "Federal Motor Carrier Safety Administration (FMCSA)",
+    "operations": [
+      {
+        "id": "carriers.get",
+        "summary": "Read one FMCSA SAFER Company Snapshot record.",
+        "required": [
+          "query"
+        ],
+        "optional": [
+          "kind"
+        ],
+        "example": {
+          "query": "264184",
+          "kind": "USDOT"
+        },
+        "check": {
+          "status": "passed",
+          "kind": "publisher",
+          "checked_on": "2026-12-14",
+          "report": "verification/adapters-20261214T185141972155.jsonl"
         }
       }
     ]
@@ -38582,6 +38671,39 @@
           "kind": "publisher",
           "checked_on": "2026-12-11",
           "report": "source-expansion.json"
+        }
+      }
+    ]
+  },
+  {
+    "id": "noaa-storm-events",
+    "name": "NOAA Storm Events Database",
+    "category": "Places & nature",
+    "website": "https://www.ncei.noaa.gov/pub/data/swdi/stormevents/csvfiles/",
+    "license": "U.S. Government public data; event reports are preliminary and revisable",
+    "credit": "NOAA National Centers for Environmental Information (NCEI), Storm Events Database",
+    "operations": [
+      {
+        "id": "events.search",
+        "summary": "Search storm events for a year, state and event type.",
+        "required": [],
+        "optional": [
+          "year",
+          "state",
+          "event_type",
+          "limit"
+        ],
+        "example": {
+          "year": 2025,
+          "state": "Georgia",
+          "event_type": "Thunderstorm Wind",
+          "limit": 2
+        },
+        "check": {
+          "status": "passed",
+          "kind": "publisher",
+          "checked_on": "2026-12-14",
+          "report": "verification/adapters-20261214T185141972155.jsonl"
         }
       }
     ]
@@ -65967,6 +66089,37 @@
     ]
   },
   {
+    "id": "texas-comptroller-franchise-tax",
+    "name": "Texas Comptroller Franchise Tax Account Status",
+    "category": "Business",
+    "website": "https://mycpa.cpa.state.tx.us/coa/Index.html",
+    "license": "Texas public record; verify account status on the official page",
+    "credit": "Texas Comptroller of Public Accounts",
+    "operations": [
+      {
+        "id": "account_status.search",
+        "summary": "Search Texas franchise tax account status records.",
+        "required": [],
+        "optional": [
+          "name",
+          "taxpayer_id",
+          "file_number",
+          "limit"
+        ],
+        "example": {
+          "name": "Tesla",
+          "limit": 2
+        },
+        "check": {
+          "status": "passed",
+          "kind": "publisher",
+          "checked_on": "2026-12-14",
+          "report": "verification/adapters-20261214T185141972155.jsonl"
+        }
+      }
+    ]
+  },
+  {
     "id": "portal-data-texas-gov",
     "name": "Texas Open Data Portal",
     "category": "Web & data",
@@ -66012,6 +66165,41 @@
           "kind": "publisher",
           "checked_on": "2026-12-12",
           "report": "verification/portals-20261212T160504886772.jsonl"
+        }
+      }
+    ]
+  },
+  {
+    "id": "texas-tdlr-licenses",
+    "name": "Texas TDLR Active Licenses",
+    "category": "Business",
+    "website": "https://www.tdlr.texas.gov/LicenseSearch/",
+    "license": "Texas public record; verify current status before relying on a row",
+    "credit": "Texas Department of Licensing and Regulation (TDLR)",
+    "operations": [
+      {
+        "id": "licenses.search",
+        "summary": "Search active TDLR licenses returned by the public HTML search form.",
+        "required": [],
+        "optional": [
+          "license_type",
+          "name",
+          "license_number",
+          "city",
+          "county",
+          "zip_code",
+          "limit"
+        ],
+        "example": {
+          "license_type": "AIRREF",
+          "name": "Carrier",
+          "limit": 2
+        },
+        "check": {
+          "status": "passed",
+          "kind": "publisher",
+          "checked_on": "2026-12-14",
+          "report": "verification/adapters-20261214T185141972155.jsonl"
         }
       }
     ]

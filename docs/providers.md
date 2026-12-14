@@ -38,6 +38,7 @@ Generated from the live provider registry. Do not edit by hand.
 | **CoinGecko** (`coingecko`) | `crypto.price` | CoinGecko free public API; attribution required — CoinGecko |
 | **Coinpaprika** (`coinpaprika`) | `crypto.global` | Coinpaprika public API; attribution required — Coinpaprika |
 | **UN Comtrade** (`comtrade`) | `trade.preview` | UN Comtrade data under UN terms; public preview limited — United Nations Comtrade |
+| **Consolidated Screening List** (`consolidated-screening-list`) | `entities.search` | U.S. Government public data; screening hits require review before any action — U.S. Department of Commerce, International Trade Administration |
 | **UK Contracts Finder** (`contracts-finder`) | `notices.search`, `notices.buyer_contacts` | UK public sector information; notice text under Open Government Licence — Contracts Finder (UK Cabinet Office) |
 | **CourtListener** (`courtlistener`) | `opinions.search` | CourtListener terms; court records are public — Free Law Project / CourtListener |
 | **CPSC Recalls** (`cpsc`) | `recalls.search` | U.S. Government work in the public domain — U.S. Consumer Product Safety Commission |
@@ -72,11 +73,13 @@ Generated from the live provider registry. Do not edit by hand.
 | **FEC PAC and Party Committee Totals** (`fec-committees`) | `totals.search` | U.S. Federal Election Commission public record. The FEC states that the names and addresses of individual contributors may not be sold or used for commercial purposes or to solicit contributions or donations (https://www.fec.gov/updates/sale-or-use-contributor-information/). This file holds committee-level summaries only and contains no contributor names or addresses. — Federal Election Commission, PAC and party summary file |
 | **Federal Register** (`federalregister`) | `documents.search`, `documents.get`, `agencies.list` | U.S. Government public data; Federal Register terms apply — Office of the Federal Register / NARA |
 | **RSS and Atom feeds** (`feeds`) | `feeds.list`, `feed.read`, `pypi.releases` | Feed content terms apply — Feed publisher |
+| **FEMA National Flood Hazard Layer** (`fema-nfhl`) | `flood_zones.lookup` | FEMA public data; verify the effective FIRM panel before relying on a flood determination — Federal Emergency Management Agency (FEMA), National Flood Hazard Layer |
 | **Figshare** (`figshare`) | `articles.search` | Figshare terms; item licenses vary — Figshare and item authors |
 | **PRH YTJ Open Data (Finland)** (`finland-prh`) | `companies.search` | CC BY 4.0 (PRH open data) — Finnish Patent and Registration Centre (PRH), YTJ open data |
 | **FINRA BrokerCheck (United States)** (`finra-brokercheck`) | `companies.search` | Public regulatory disclosure data; FINRA terms apply — FINRA BrokerCheck |
 | **FIRST EPSS** (`firstepss`) | `scores.get` | FIRST EPSS terms — FIRST.org |
 | **Seattle sold fleet equipment** (`fleet-sales`) | `equipment-sales.search` | Public Domain (City of Seattle open data, Socrata license id PUBLIC_DOMAIN) — City of Seattle |
+| **FMCSA SAFER Carrier Snapshot** (`fmcsa-safer`) | `carriers.get` | U.S. Government public data; verify authority and insurance on FMCSA before relying on it — Federal Motor Carrier Safety Administration (FMCSA) |
 | **Recherche d'entreprises (France)** (`fr-recherche-entreprises`) | `companies.search`, `companies.get`, `companies.market` | Underlying INSEE SIRENE and INPI RNE data under Licence Ouverte 2.0 (Etalab); public API operated by DINUM — Annuaire des Entreprises (DINUM) |
 | **Frankfurter exchange rates** (`frankfurter`) | `rates.range`, `rates.latest`, `currencies.list` | Frankfurter is open source (MIT); rates come from official central-bank sources published on frankfurter.dev/providers — Frankfurter (frankfurter.dev); ECB and other official sources |
 | **GBIF** (`gbif`) | `species.search`, `species.get`, `occurrences.search`, `occurrences.get` | GBIF terms; dataset licenses vary — Global Biodiversity Information Facility |
@@ -116,6 +119,7 @@ Generated from the live provider registry. Do not edit by hand.
 | **NHTSA Vehicle Safety** (`nhtsa`) | `vehicles.decode_vin`, `recalls.by_vehicle` | U.S. Government public domain data — National Highway Traffic Safety Administration (NHTSA) |
 | **NIH RePORTER** (`nih-reporter`) | `projects.search` | U.S. Government public domain metadata; NIH RePORTER terms apply — NIH Research Portfolio Online Reporting Tools (RePORTER) |
 | **NOAA CO-OPS** (`noaa-coops`) | `stations.list`, `water_level.observations` | U.S. Government public domain data; NOAA CO-OPS terms apply — NOAA Center for Operational Oceanographic Products and Services |
+| **NOAA Storm Events Database** (`noaa-storm-events`) | `events.search` | U.S. Government public data; event reports are preliminary and revisable — NOAA National Centers for Environmental Information (NCEI), Storm Events Database |
 | **Nobel Prize Archive** (`nobelprize`) | `laureates.search`, `prizes.search` | Nobel Prize API terms — Nobel Prize Outreach |
 | **NPI Registry** (`npi`) | `providers.search`, `providers.get` | U.S. Government public data; NPPES terms apply — Centers for Medicare & Medicaid Services |
 | **npm** (`npmjs`) | `packages.get`, `packages.search` | npm terms; package licenses vary — npm |
@@ -1760,6 +1764,8 @@ Generated from the live provider registry. Do not edit by hand.
 | **Steam public reviews** (`steam-reviews`) | `reviews.app` | Public Steam review data; Steam Web API Terms of Use apply (https://steamcommunity.com/dev/apiterms) — Valve Steam Web API (IUserReviewsService/GetAppReviews) |
 | **Swiss Transport OpenData** (`swiss-transport`) | `locations.search` | Swiss transport open data; free keyless API tier — transport.opendata.ch (Swiss Transport Data) |
 | **Tenders Electronic Daily (TED)** (`ted`) | `notices.search` | TED notice data reuse permitted with attribution (EU Decision 2011/833/EU) — Tenders Electronic Daily, Publications Office of the European Union |
+| **Texas Comptroller Franchise Tax Account Status** (`texas-comptroller-franchise-tax`) | `account_status.search` | Texas public record; verify account status on the official page — Texas Comptroller of Public Accounts |
+| **Texas TDLR Active Licenses** (`texas-tdlr-licenses`) | `licenses.search` | Texas public record; verify current status before relying on a row — Texas Department of Licensing and Regulation (TDLR) |
 | **Transport for London** (`tfl`) | `lines.status`, `bikepoints.search` | Transport for London open data; free keyless access subject to TfL API terms — Transport for London |
 | **Tranco** (`tranco`) | `domains.ranks` | Check Tranco and constituent list terms. — Tranco, Le Pochat et al. |
 | **U.S. Treasury Fiscal Data** (`treasury-fiscaldata`) | `debt_to_penny.series`, `avg_interest_rates.series`, `rates_of_exchange.series` | U.S. Department of the Treasury open data: free to copy, adapt, and redistribute for commercial or non-commercial use without restriction — Bureau of the Fiscal Service, U.S. Department of the Treasury |

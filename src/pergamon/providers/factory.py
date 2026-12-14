@@ -73,6 +73,14 @@ from pergamon.providers.lifescience import (
     PubChemAdapter,
     UniProtAdapter,
 )
+from pergamon.providers.nonapi import (
+    ConsolidatedScreeningAdapter,
+    FemaFloodAdapter,
+    FmcsaSaferAdapter,
+    NoaaStormEventsAdapter,
+    TexasComptrollerAdapter,
+    TexasTDLRAdapter,
+)
 from pergamon.providers.opendata import (
     CKANAdapter,
     DataCiteAdapter,
@@ -134,6 +142,12 @@ def build_adapters(settings: Settings, http: HttpGateway) -> list[SourceAdapter]
         UniProtAdapter(http),
         USAspendingAdapter(http),
         StacAdapter(http),
+        TexasTDLRAdapter(http),
+        TexasComptrollerAdapter(http),
+        FmcsaSaferAdapter(http),
+        ConsolidatedScreeningAdapter(http),
+        FemaFloodAdapter(http),
+        NoaaStormEventsAdapter(http),
         WikidataAdapter(http),
         WikipediaAdapter(settings, http),
         WordPressAdapter(settings, http),

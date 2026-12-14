@@ -33,7 +33,7 @@ class Settings(BaseSettings):
     contact_email: str | None = None
 
     request_timeout_seconds: float = Field(default=20.0, gt=0, le=120)
-    max_response_bytes: int = Field(default=5_000_000, ge=64_000, le=50_000_000)
+    max_response_bytes: int = Field(default=25_000_000, ge=64_000, le=50_000_000)
     max_concurrency_per_host: int = Field(default=4, ge=1, le=32)
     min_host_interval_seconds: float = Field(default=0.11, ge=0, le=10)
 

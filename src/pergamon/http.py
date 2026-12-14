@@ -198,6 +198,7 @@ class HttpGateway:
         params: Mapping[str, str | int | float | bool | None] | None,
         headers: Mapping[str, str] | None,
         json_body: JsonValue | None,
+        form_body: Mapping[str, str] | None,
         allowed_hosts: tuple[str, ...],
         timeout_seconds: float | None = None,
     ) -> HttpResult:
@@ -217,7 +218,8 @@ class HttpGateway:
             url,
             params=params,
             headers=request_headers,
-            json=json_body,
+            json=json_body if form_body is None else None,
+            data=form_body,
         )
         if timeout_seconds is not None:
             request.extensions["timeout"] = httpx.Timeout(timeout_seconds).as_dict()
@@ -265,12 +267,14 @@ class HttpGateway:
         params: Mapping[str, str | int | float | bool | None] | None = None,
         headers: Mapping[str, str] | None = None,
         json_body: JsonValue | None = None,
+        form_body: Mapping[str, str] | None = None,
         max_redirects: int = 3,
         timeout_seconds: float | None = None,
     ) -> HttpResult:
         current_method = method.upper()
         current_url = url
         current_body = json_body
+        current_form = form_body
         attempts = 4 if current_method in {"GET", "HEAD"} else 1
 
         for redirect_index in range(max_redirects + 1):
@@ -283,6 +287,7 @@ class HttpGateway:
                         params=params if redirect_index == 0 else None,
                         headers=headers,
                         json_body=current_body,
+                        form_body=current_form,
                         allowed_hosts=allowed_hosts,
                         timeout_seconds=timeout_seconds,
                     )
@@ -324,6 +329,7 @@ class HttpGateway:
             ):
                 current_method = "GET"
                 current_body = None
+                current_form = None
                 attempts = 4
 
         raise UpstreamError("Upstream request failed")
@@ -383,6 +389,26 @@ class HttpGateway:
             params=params,
             headers=headers,
             json_body=json_body,
+            timeout_seconds=timeout_seconds,
+        )
+
+    async def post_form(
+        self,
+        url: str,
+        *,
+        allowed_hosts: tuple[str, ...],
+        form: Mapping[str, str],
+        params: Mapping[str, str | int | float | bool | None] | None = None,
+        headers: Mapping[str, str] | None = None,
+        timeout_seconds: float | None = None,
+    ) -> HttpResult:
+        return await self.request(
+            "POST",
+            url,
+            allowed_hosts=allowed_hosts,
+            params=params,
+            headers=headers,
+            form_body=form,
             timeout_seconds=timeout_seconds,
         )
 

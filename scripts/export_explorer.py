@@ -55,7 +55,7 @@ class Source(BaseModel):
 GROUPS = {
     "Business": "business-licenses brasilapi eu-vies finland-prh opencharities uk-findthatcharity finra-brokercheck cnac "
     "brreg-enhetsregisteret fr-recherche-entreprises gleif propublica-nonprofits "
-    "ror sec openbrewerydb",
+    "ror sec openbrewerydb texas-tdlr-licenses texas-comptroller-franchise-tax fmcsa-safer consolidated-screening-list",
     "Finance": "edgar-snapshot coinbase-exchange coingecko coinpaprika comtrade defillama eurostat kraken open-prices uk-land-registry "
     "bls dbnomics cfpb-complaints fdic-banks us-bank-charters frankfurter treasury-fiscaldata worldbank",
     "Government": "epo-patents brazil-camara canada-openparliament eu-parliament ireland-oireachtas scotland-parliament uk-parliament cpsc nhtsa "
@@ -71,7 +71,7 @@ GROUPS = {
     "openfoodfacts pubchem uniprot",
     "Places & nature": "census-boundaries odh-stays listed-homes adsb-lol aviationweather citybikes mbta tfl swiss-transport "
     "arcgis eonet nagerdate noaa-coops nps nws openmeteo opentopodata "
-    "photon usgs usgs-water zippopotam",
+    "photon usgs usgs-water zippopotam fema-nfhl noaa-storm-events",
     "Culture": "sleeper steam-reviews chess deezer itunes jolpica-f1 mlb-stats musicbrainz nhl openliga radio-browser tvmaze "
     "artic clevelandart datamuse dictionaryapi gutendex internetarchive loc "
     "nasaimages openlibrary openverse pokeapi wikidata wikipedia adviews",

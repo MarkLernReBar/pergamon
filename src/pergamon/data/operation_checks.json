@@ -293,6 +293,12 @@
     "checked_on": "2026-12-12",
     "report": "verification/alternatives-20261212T162058936208.jsonl"
   },
+  "consolidated-screening-list:entities.search": {
+    "status": "passed",
+    "kind": "publisher",
+    "checked_on": "2026-12-14",
+    "report": "verification/adapters-20261214T185141972155.jsonl"
+  },
   "contracts-finder:notices.buyer_contacts": {
     "status": "passed",
     "kind": "publisher",
@@ -683,6 +689,12 @@
     "checked_on": "2026-12-13",
     "report": "benchmarks/0.8/operation-trials.json"
   },
+  "fema-nfhl:flood_zones.lookup": {
+    "status": "passed",
+    "kind": "publisher",
+    "checked_on": "2026-12-14",
+    "report": "verification/adapters-20261214T185141972155.jsonl"
+  },
   "figshare:articles.search": {
     "status": "passed",
     "kind": "publisher",
@@ -712,6 +724,12 @@
     "kind": "publisher",
     "checked_on": "2026-12-13",
     "report": "benchmarks/0.6/operations.json"
+  },
+  "fmcsa-safer:carriers.get": {
+    "status": "passed",
+    "kind": "publisher",
+    "checked_on": "2026-12-14",
+    "report": "verification/adapters-20261214T185141972155.jsonl"
   },
   "fr-recherche-entreprises:companies.get": {
     "status": "passed",
@@ -1168,6 +1186,12 @@
     "kind": "publisher",
     "checked_on": "2026-12-11",
     "report": "source-expansion.json"
+  },
+  "noaa-storm-events:events.search": {
+    "status": "passed",
+    "kind": "publisher",
+    "checked_on": "2026-12-14",
+    "report": "verification/adapters-20261214T185141972155.jsonl"
   },
   "nobelprize:laureates.search": {
     "status": "passed",
@@ -16660,6 +16684,18 @@
     "kind": "publisher",
     "checked_on": "2026-12-11",
     "report": "source-expansion.json"
+  },
+  "texas-comptroller-franchise-tax:account_status.search": {
+    "status": "passed",
+    "kind": "publisher",
+    "checked_on": "2026-12-14",
+    "report": "verification/adapters-20261214T185141972155.jsonl"
+  },
+  "texas-tdlr-licenses:licenses.search": {
+    "status": "passed",
+    "kind": "publisher",
+    "checked_on": "2026-12-14",
+    "report": "verification/adapters-20261214T185141972155.jsonl"
   },
   "tfl:bikepoints.search": {
     "status": "passed",

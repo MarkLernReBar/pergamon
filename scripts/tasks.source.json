@@ -210,5 +210,8 @@
   {"id":"portals-bhutan","title":"Datasets · Bhutan","terms":"public open data portals catalogs ckan dataverse opendatasoft socrata","providers":["portal-admin-data-gov-bt"]},
   {"id":"portals-nepal","title":"Datasets · Nepal","terms":"public open data portals catalogs ckan dataverse opendatasoft socrata","providers":["portal-api-opendatanepal-com"]},
   {"id":"portals-azerbaijan","title":"Datasets · Azerbaijan","terms":"public open data portals catalogs ckan dataverse opendatasoft socrata","providers":["portal-admin-opendata-az"]},
-  {"id":"disasters","title":"Track natural hazards","terms":"disaster emergency declaration fire flood storm hurricane earthquake","subjects":"disaster emergency declaration hazard fire flood storm","providers":["eonet"]}
+  {"id":"disasters","title":"Track natural hazards","terms":"disaster emergency declaration fire flood storm hurricane earthquake","subjects":"disaster emergency declaration hazard fire flood storm","providers":["eonet"]},
+  {"id":"growth-signals","title":"Find new business signals","terms":"new license business registration expansion trigger sales lead","subjects":"license registration permit expansion growth signal","providers":["texas-tdlr-licenses","texas-comptroller-franchise-tax"]},
+  {"id":"counterparty-risk","title":"Screen counterparties","terms":"FMCSA carrier sanctions watchlist vendor risk screening compliance","subjects":"carrier sanctions screening vendor risk compliance fmcsa","providers":["fmcsa-safer","consolidated-screening-list"]},
+  {"id":"property-risk","title":"Assess property risk","terms":"flood hazard FEMA storm events property insurance underwriting","subjects":"flood hazard storm property insurance underwriting","providers":["fema-nfhl","noaa-storm-events"]}
 ]

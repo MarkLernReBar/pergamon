@@ -819,6 +819,12 @@ def declared_cases() -> list[Case]:
                 "collection_id": "sentinel-2-l2a",
             },
         ),
+        Case("texas-tdlr-licenses", "licenses.search", {"license_type": "AIRREF", "name": "Carrier", "limit": 2}),
+        Case("texas-comptroller-franchise-tax", "account_status.search", {"name": "Tesla", "limit": 2}),
+        Case("fmcsa-safer", "carriers.get", {"query": "264184", "kind": "USDOT"}),
+        Case("consolidated-screening-list", "entities.search", {"query": "Supachoke", "limit": 2}),
+        Case("fema-nfhl", "flood_zones.lookup", {"latitude": 25.7617, "longitude": -80.1918}),
+        Case("noaa-storm-events", "events.search", {"year": 2025, "state": "Georgia", "event_type": "Thunderstorm Wind", "limit": 2}),
         Case("arcgis", "catalog.search", {"query": "wildfire", "limit": 2}),
         Case(
             "arcgis",

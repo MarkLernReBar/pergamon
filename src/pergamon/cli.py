@@ -391,20 +391,17 @@ async def _call(args: argparse.Namespace) -> int:
             hits = registry.search_capabilities(args.query, limit=max(1, min(100, args.limit)))
             print(json.dumps([hit.model_dump(mode="json") for hit in hits], indent=2))
             return 0 if hits else 1
-        if args.command == "call" and args.compact:
-            args.command = "records"
-            args.preview = False
-            args.calls = json.dumps(
-                {
-                    "provider": args.provider,
-                    "capability": args.capability,
-                    "options": json.loads(args.options),
-                    "cache_ttl_seconds": args.cache_ttl,
-                }
-            )
-        if args.command in ("research", "records"):
+        if args.command in ("research", "records") or (args.command == "call" and args.compact):
             service = Research(registry, gateway, settings.timeout_for)
-            if args.command == "research":
+            if args.command == "call":
+                call = RecordCall(
+                    provider=args.provider,
+                    capability=args.capability,
+                    options=json.loads(args.options),
+                    cache_ttl_seconds=args.cache_ttl,
+                )
+                result = await service.read(RecordsRequest(calls=[call], limit=args.limit), "cli")
+            elif args.command == "research":
                 result = await service.search(
                     ResearchRequest(
                         topic=args.topic,
@@ -430,9 +427,9 @@ async def _call(args: argparse.Namespace) -> int:
                             "Supply a call, array, readable JSON file or - for stdin"
                         ) from exc
                     raw = json.loads(text)
-                if getattr(args, "follow", None):
+                if args.follow:
                     raw = _follow(Evidence.model_validate(raw), args.follow, args.record)
-                elif getattr(args, "record", None):
+                elif args.record:
                     raise ValueError("Use --record with --follow detail or related")
                 elif isinstance(raw, dict) and "sources" in raw:
                     raise ValueError(
@@ -454,7 +451,7 @@ async def _call(args: argparse.Namespace) -> int:
                 if args.first_available:
                     payload["first_available"] = True
                 request = RecordsRequest.model_validate(payload)
-                if getattr(args, "match_title", None):
+                if args.match_title:
                     request.calls = [
                         RecordCall.model_validate(
                             {**c.model_dump(), "match_title": args.match_title, "start": 0}

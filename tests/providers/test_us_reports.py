@@ -1,10 +1,13 @@
 from __future__ import annotations
 
+import json
+
 import httpx
 import pytest
 from conftest import call_adapter
 from pydantic import ValidationError
 
+from pergamon import cli
 from pergamon.config import Settings
 from pergamon.errors import ResourceNotFound, UpstreamError, UpstreamResponseTooLarge
 from pergamon.http import HttpGateway
@@ -121,6 +124,26 @@ def router(cases: list[dict[str, object]], seen: list[httpx.Request] | None = No
         return httpx.Response(404, text="Not Found")
 
     return handler
+
+
+def test_readme_compact_call_returns_a_cited_record(monkeypatch, capsys) -> None:
+    seen: list[httpx.Request] = []
+    handler = router([BROWN], seen)
+    monkeypatch.setattr(cli, "HttpGateway", lambda settings: gateway(settings, handler))
+    exit_code = cli.main([
+        "call", "us-reports", "cases.search", "--options", '{"volume":347,"first_page":483}',
+        "--compact",
+    ])
+    assert exit_code == 0
+    result = json.loads(capsys.readouterr().out)
+    assert result["status"] == "complete"
+    [source] = result["sources"]
+    [record] = source["records"]
+    assert record["title"] == "Brown v. Board of Education"
+    assert record["facts"]["decision_date"] == "1954-05-17"
+    assert record["detail"]["options"] == {"volume": 347, "case_file_id": "0483-01"}
+    assert len(seen) == 2
+    assert source["provenance"]["source_urls"] == [str(req.url) for req in seen]
 
 
 async def test_search_by_opening_page_returns_the_cited_case(settings) -> None:

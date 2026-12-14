@@ -1,0 +1,83 @@
+{
+  "id": "ecfr",
+  "name": "eCFR (Code of Federal Regulations)",
+  "description": "List CFR titles and search current and historical eCFR changes.",
+  "homepage": "https://www.ecfr.gov",
+  "license": "U.S. Government public data; eCFR terms apply",
+  "attribution": "eCFR / U.S. National Archives and Records Administration",
+  "base_url": "https://www.ecfr.gov/api",
+  "allowed_hosts": ["www.ecfr.gov"],
+  "capabilities": [
+    {
+      "id": "titles.list",
+      "summary": "List the 50 CFR titles with latest amendment dates.",
+      "input": {"type": "object", "properties": {}, "required": []},
+      "request": {"method": "GET", "path": "/versioner/v1/titles.json"},
+      "response": {
+        "data": {"titles": {"$path": "titles"}, "count": {"$length": {"$path": "titles"}}}
+      },
+      "primitive": {
+        "kind": "entity",
+        "items_path": "titles",
+        "id": {"$path": "number"},
+        "title": {"$path": "name"},
+        "fields": {
+          "name": {"$path": "name"},
+          "entity_type": "cfr_title",
+          "published_at": {"$path": "latest_issue_date"},
+          "updated_at": {"$path": "latest_amended_on"}
+        }
+      }
+    },
+    {
+      "id": "documents.search",
+      "summary": "Search eCFR sections and appendices for changes matching keywords.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "query": {"type": "string", "minLength": 1, "maxLength": 200},
+          "limit": {"type": "integer", "minimum": 1, "maximum": 100, "default": 10},
+          "page": {"type": "integer", "minimum": 1, "maximum": 1000, "default": 1}
+        },
+        "required": ["query"]
+      },
+      "request": {
+        "method": "GET",
+        "path": "/search/v1/results",
+        "query": {"query": "{query}", "per_page": "{limit}", "page": "{page}"}
+      },
+      "response": {
+        "data": {"results": {"$path": "results"}, "count": {"$length": {"$path": "results"}}},
+        "total_path": "meta.total_count"
+      },
+      "primitive": {
+        "kind": "document",
+        "items_path": "results",
+        "id": {
+          "$concat": [
+            {"$path": "starts_on"},
+            "-",
+            {"$path": "hierarchy.title"},
+            {"$path": "hierarchy.part"},
+            {"$path": "hierarchy.section"},
+            {"$path": "type"}
+          ]
+        },
+        "title": {"$path": "hierarchy_headings.part"},
+        "fields": {
+          "document_type": {"$path": "type"},
+          "content": {"$path": "full_text_excerpt"},
+          "url": {"$path": "hierarchy_headings.title"}
+        }
+      }
+    }
+  ],
+  "cache_ttl_seconds": 3600,
+  "publication": {
+    "task": "regulations",
+    "examples": [
+      {"capability": "titles.list", "options": {}},
+      {"capability": "documents.search", "options": {"query": "asbestos", "limit": 2}}
+    ]
+  }
+}

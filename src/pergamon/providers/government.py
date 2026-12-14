@@ -140,6 +140,12 @@ class OpenFDARecallsOptions(BaseModel):
     skip: int = Field(default=0, ge=0, le=25_000)
 
 
+class OpenFDAEndpointOptions(BaseModel):
+    search: str = Field(min_length=1, max_length=1_000)
+    limit: int = Field(default=10, ge=1, le=100)
+    skip: int = Field(default=0, ge=0, le=25_000)
+
+
 class OpenFDAAdapter(SourceAdapter):
     provider_id = "openfda"
 
@@ -152,7 +158,10 @@ class OpenFDAAdapter(SourceAdapter):
         return ProviderDescriptor(
             id=self.provider_id,
             name="openFDA",
-            description="Search FDA drug labels and food, drug, and device enforcement reports.",
+            description=(
+                "Search FDA drug labels, drug NDC listings, device 510(k) clearances, "
+                "and food, drug, and device enforcement reports."
+            ),
             homepage="https://open.fda.gov",
             license="U.S. Government public data; openFDA terms apply",
             attribution="U.S. Food and Drug Administration / openFDA",
@@ -166,6 +175,16 @@ class OpenFDAAdapter(SourceAdapter):
                     id="recalls.search",
                     summary="Search food, drug, or device enforcement reports.",
                     input_model=OpenFDARecallsOptions,
+                ),
+                CapabilityDescriptor(
+                    id="drug.ndc.search",
+                    summary="Search the FDA drug NDC directory.",
+                    input_model=OpenFDAEndpointOptions,
+                ),
+                CapabilityDescriptor(
+                    id="device.510k.search",
+                    summary="Search FDA device 510(k) premarket notifications.",
+                    input_model=OpenFDAEndpointOptions,
                 ),
             ),
         )
@@ -188,6 +207,22 @@ class OpenFDAAdapter(SourceAdapter):
                 search=recalls.search,
                 limit=recalls.limit,
                 skip=recalls.skip,
+            )
+        if capability_id == "drug.ndc.search":
+            ndc = cast(OpenFDAEndpointOptions, options)
+            return await self._query(
+                "https://api.fda.gov/drug/ndc.json",
+                search=ndc.search,
+                limit=ndc.limit,
+                skip=ndc.skip,
+            )
+        if capability_id == "device.510k.search":
+            device = cast(OpenFDAEndpointOptions, options)
+            return await self._query(
+                "https://api.fda.gov/device/510k.json",
+                search=device.search,
+                limit=device.limit,
+                skip=device.skip,
             )
         raise UpstreamError(f"Unsupported capability: {capability_id}")
 

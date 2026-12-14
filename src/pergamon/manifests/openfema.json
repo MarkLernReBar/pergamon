@@ -1,0 +1,55 @@
+{
+  "id": "openfema",
+  "name": "OpenFEMA",
+  "description": "Search FEMA federal disaster declarations and assistance data.",
+  "homepage": "https://www.fema.gov/about/openfema",
+  "license": "U.S. Government public data; OpenFEMA terms apply",
+  "attribution": "Federal Emergency Management Agency (FEMA)",
+  "base_url": "https://www.fema.gov/api/open/v2",
+  "allowed_hosts": ["www.fema.gov"],
+  "capabilities": [
+    {
+      "id": "declarations.search",
+      "summary": "List federal disaster declarations for a state or territory.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "state": {"type": "string", "pattern": "^[A-Za-z]{2}$"},
+          "limit": {"type": "integer", "minimum": 1, "maximum": 100, "default": 10}
+        },
+        "required": ["state"]
+      },
+      "request": {
+        "method": "GET",
+        "path": "/DisasterDeclarationsSummaries",
+        "query": {
+          "$filter": "state eq '{state}'",
+          "$top": "{limit}",
+          "$orderby": "declarationDate desc"
+        }
+      },
+      "response": {
+        "data": {"declarations": {"$path": "DisasterDeclarationsSummaries"}, "count": {"$length": {"$path": "DisasterDeclarationsSummaries"}}}
+      },
+      "primitive": {
+        "kind": "event",
+        "items_path": "DisasterDeclarationsSummaries",
+        "id": {"$path": "femaDeclarationString"},
+        "title": {"$path": "declarationTitle"},
+        "fields": {
+          "name": {"$path": "declarationTitle"},
+          "start_at": {"$path": "declarationDate"},
+          "location": {"$path": "state"},
+          "organizer": {"$path": "incidentType"}
+        }
+      }
+    }
+  ],
+  "cache_ttl_seconds": 3600,
+  "publication": {
+    "task": "disasters",
+    "examples": [
+      {"capability": "declarations.search", "options": {"state": "WA", "limit": 2}}
+    ]
+  }
+}

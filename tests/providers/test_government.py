@@ -13,6 +13,7 @@ from pergamon.providers.government import (
     NPIAdapter,
     NPISearchOptions,
     OpenFDAAdapter,
+    OpenFDAEndpointOptions,
     OpenFDALabelsOptions,
     SECAdapter,
     SECCompanyOptions,
@@ -163,3 +164,55 @@ async def test_sec_requires_contact_email(settings) -> None:
             request_id="test",
         )
     await http.close()
+
+
+async def test_openfda_ndc_and_510k_use_generic_search_options(settings) -> None:
+    seen: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(request.url.path)
+        if request.url.path == "/drug/ndc.json":
+            return httpx.Response(
+                200,
+                json={
+                    "meta": {"results": {"total": 1}},
+                    "results": [
+                        {
+                            "product_ndc": "29485-7533",
+                            "brand_name": "Bayer Genuine Aspirin",
+                            "generic_name": "Bayer Genuine Aspirin",
+                        }
+                    ],
+                },
+            )
+        assert request.url.path == "/device/510k.json"
+        return httpx.Response(
+            200,
+            json={
+                "meta": {"results": {"total": 1}},
+                "results": [
+                    {
+                        "k_number": "K232410",
+                        "device_name": "SmartChest",
+                        "applicant": "Milvue",
+                    }
+                ],
+            },
+        )
+
+    http = HttpGateway(settings, transport=httpx.MockTransport(handler), resolve_dns=False)
+    adapter = OpenFDAAdapter(settings, http)
+    ndc = await adapter.execute(
+        "drug.ndc.search",
+        OpenFDAEndpointOptions(search="brand_name:aspirin", limit=1),
+        request_id="test",
+    )
+    device = await adapter.execute(
+        "device.510k.search",
+        OpenFDAEndpointOptions(search="product_code:QFM", limit=1),
+        request_id="test",
+    )
+    await http.close()
+    assert seen == ["/drug/ndc.json", "/device/510k.json"]
+    assert ndc.data["results"][0]["product_ndc"] == "29485-7533"
+    assert device.data["results"][0]["k_number"] == "K232410"

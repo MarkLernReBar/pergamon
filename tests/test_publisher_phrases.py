@@ -122,7 +122,7 @@ def test_a_repository_subject_drops_catalog_filler(registry: ProviderRegistry) -
     ("question", "place"),
     (
         ("Datasets in Chattanooga about permit volumes", "Chattanooga"),
-        ("Which Chicago open data datasets cover air quality?", "Chicago"),
+        ("Which Spokane open data datasets cover air quality?", "Spokane"),
     ),
 )
 def test_a_place_the_registry_does_not_hold_is_reported_not_guessed(

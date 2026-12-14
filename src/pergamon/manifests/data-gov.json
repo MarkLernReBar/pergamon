@@ -1,0 +1,56 @@
+{
+  "id": "data-gov",
+  "name": "Data.gov (United States)",
+  "description": "Search the U.S. federal open-data catalog through its DCAT search API.",
+  "homepage": "https://data.gov",
+  "license": "U.S. Government public data; dataset licenses vary",
+  "attribution": "Data.gov / U.S. General Services Administration",
+  "base_url": "https://catalog.data.gov/api/v1",
+  "allowed_hosts": ["catalog.data.gov"],
+  "capabilities": [
+    {
+      "id": "datasets.search",
+      "summary": "Search federal open datasets.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "query": {"type": "string", "minLength": 1, "maxLength": 200},
+          "limit": {"type": "integer", "minimum": 1, "maximum": 100, "default": 10},
+          "after": {"type": "string", "minLength": 1, "maxLength": 2000}
+        },
+        "required": ["query"]
+      },
+      "request": {
+        "method": "GET",
+        "path": "/search",
+        "query": {"q": "{query}", "per_page": "{limit}", "after": "{after}"}
+      },
+      "response": {
+        "data": {
+          "datasets": {"$path": "results"},
+          "count": {"$length": {"$path": "results"}}
+        },
+        "next_path": "after"
+      },
+      "primitive": {
+        "kind": "dataset",
+        "items_path": "results",
+        "id": {"$path": "slug"},
+        "title": {"$path": "title"},
+        "fields": {
+          "name": {"$path": "title"},
+          "description": {"$path": "description"},
+          "url": {"$path": "landingPage"},
+          "publisher": {"$path": "publisher"}
+        }
+      }
+    }
+  ],
+  "cache_ttl_seconds": 3600,
+  "publication": {
+    "task": "public-data",
+    "examples": [
+      {"capability": "datasets.search", "options": {"query": "climate", "limit": 2}}
+    ]
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "id": "data-europa",
+  "name": "data.europa.eu",
+  "description": "Search the European open-data portal's dataset catalog.",
+  "homepage": "https://data.europa.eu",
+  "license": "European Union open data; dataset licenses vary",
+  "attribution": "data.europa.eu / Publications Office of the European Union",
+  "base_url": "https://data.europa.eu/api/hub/search",
+  "allowed_hosts": ["data.europa.eu"],
+  "capabilities": [
+    {
+      "id": "datasets.search",
+      "summary": "Search European open datasets.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "query": {"type": "string", "minLength": 1, "maxLength": 200},
+          "limit": {"type": "integer", "minimum": 1, "maximum": 100, "default": 10},
+          "page": {"type": "integer", "minimum": 1, "maximum": 1000, "default": 1}
+        },
+        "required": ["query"]
+      },
+      "request": {
+        "method": "GET",
+        "path": "/search",
+        "query": {"q": "{query}", "limit": "{limit}", "page": "{page}"}
+      },
+      "response": {
+        "data": {
+          "datasets": {"$path": "result.results"},
+          "count": {"$length": {"$path": "result.results"}}
+        },
+        "total_path": "result.count"
+      },
+      "primitive": {
+        "kind": "dataset",
+        "items_path": "result.results",
+        "id": {"$path": "id"},
+        "title": {"$path": "title.en"},
+        "fields": {
+          "name": {"$path": "identifier.0"},
+          "description": {"$path": "description.en"},
+          "url": {"$path": "landing_page.0.resource"},
+          "publisher": {"$path": "catalog.id"}
+        }
+      }
+    }
+  ],
+  "cache_ttl_seconds": 3600,
+  "publication": {
+    "task": "public-data",
+    "examples": [
+      {"capability": "datasets.search", "options": {"query": "climate", "limit": 2}}
+    ]
+  }
+}

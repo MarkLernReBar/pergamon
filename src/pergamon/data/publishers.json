@@ -6,34 +6,46 @@
     "country": "Spain"
   },
   {
+    "base": "https://achat-public.data.bretagne.bzh",
+    "platform": "opendatasoft",
+    "name": "Observatory on Procurement",
+    "country": "France",
+    "sample": "objectifs-spaser-copie"
+  },
+  {
     "base": "https://acikveri.bizizmir.com",
     "platform": "ckan",
     "name": "İzmir Büyükşehir Belediyesi Açık Veri Portalı",
-    "country": "Turkey"
+    "country": "Turkey",
+    "sample": "f35a9255-1018-45e9-ad95-2ad6ae439714"
   },
   {
     "base": "https://acikveri.canakkale.bel.tr",
     "platform": "ckan",
     "name": "Çanakkale Belediyesi Open Data Platform",
-    "country": "Turkey"
+    "country": "Turkey",
+    "sample": "ba21d01c-40d8-4803-9bb4-8a101892813f"
   },
   {
     "base": "https://acikveri.gaziantep.bel.tr",
     "platform": "ckan",
     "name": "Gaziantep Metropolitan Municipality's Open Data Portal",
-    "country": "Turkey"
+    "country": "Turkey",
+    "sample": "0a44f3ea-ce68-4d58-beab-a67868835fb3"
   },
   {
     "base": "https://acikveri.kadikoy.bel.tr",
     "platform": "ckan",
     "name": "Kadıköy Belediyesi open data portal",
-    "country": "Turkey"
+    "country": "Turkey",
+    "sample": "0db5e327-365f-484b-9f7f-9603d4ad9550"
   },
   {
     "base": "https://acikveri.konya.bel.tr",
     "platform": "ckan",
     "name": "Konya Metropolitan Municipality open data portal",
-    "country": "Turkey"
+    "country": "Turkey",
+    "sample": "4ec03b18-72ef-48f1-8a09-f040b2ef4a66"
   },
   {
     "base": "https://acikveri.kutahya.bel.tr",
@@ -45,13 +57,15 @@
     "base": "https://acikveri.marmaris.bel.tr",
     "platform": "ckan",
     "name": "Marmaris Açık Veri Platformu",
-    "country": "Turkey"
+    "country": "Turkey",
+    "sample": "d69e7699-9745-4390-a82e-c8d6fac1e926"
   },
   {
     "base": "https://acikveri.uskudar.bel.tr",
     "platform": "ckan",
     "name": "Üsküdar Belediyesi Açık Veri Platformu",
-    "country": "Turkey"
+    "country": "Turkey",
+    "sample": "c5bb28e6-8cc3-4de5-a6cb-d32c67636808"
   },
   {
     "base": "https://acikyesil.bursa.bel.tr",
@@ -66,10 +80,51 @@
     "country": "Hungary"
   },
   {
+    "base": "https://admin.data.gov.bt",
+    "platform": "ckan",
+    "name": "Bhutan Data Sharing Platform",
+    "country": "Bhutan",
+    "sample": "f3b6e7c4-9d55-4acd-b1d9-a269bbe1a867"
+  },
+  {
+    "base": "https://admin.opendata.az",
+    "platform": "ckan",
+    "name": "Open Data Portal of Azerbaijan",
+    "country": "Azerbaijan"
+  },
+  {
+    "base": "https://admin.opendata.dk",
+    "platform": "ckan",
+    "name": "Open Data DK",
+    "country": "Denmark",
+    "sample": "2dfaa3b5-e498-4fdb-803b-10bc6bf465e1"
+  },
+  {
+    "base": "https://admin.opendatani.gov.uk",
+    "platform": "ckan",
+    "name": "Northern Ireland Open Data - Open Data Portal",
+    "country": "United Kingdom",
+    "sample": "74a36cbd-3a12-496a-bac1-ee0e53a6d303"
+  },
+  {
     "base": "https://adr.unaids.org",
     "platform": "ckan",
     "name": "AIDS Data Repository",
     "country": "World"
+  },
+  {
+    "base": "https://afd.opendatasoft.com",
+    "platform": "opendatasoft",
+    "name": "Agence Française de Développement Open data portal",
+    "country": "France",
+    "sample": "liste-des-beneficiaires-deuriz-donnees-du-31052023"
+  },
+  {
+    "base": "https://agefmad-backoffice.data4citizen.com",
+    "platform": "ckan",
+    "name": "AGEFMA - Open Data Formation et Emploi Martinique",
+    "country": "France",
+    "sample": "94e938f0-1659-4c09-bdc3-06bc1220e037"
   },
   {
     "base": "https://agh.rodbuk.pl",
@@ -88,6 +143,12 @@
     "platform": "ckan",
     "name": "KISTI-BUU CKAN Platform",
     "country": "Thailand"
+  },
+  {
+    "base": "https://aidata.nchu.edu.tw/smarter",
+    "platform": "ckan",
+    "name": "NCHU Open AI Model and Dataset Platform",
+    "country": "Taiwan"
   },
   {
     "base": "https://aigc.opendatasoft.com",
@@ -157,7 +218,8 @@
     "base": "https://angthong.gdcatalog.go.th",
     "platform": "ckan",
     "name": "Ang Thong Provincial Open Data Portal",
-    "country": "Thailand"
+    "country": "Thailand",
+    "sample": "986572e0-5560-432c-8755-7894c2fd2f8d"
   },
   {
     "base": "https://anruopendata.opendatasoft.com",
@@ -176,7 +238,8 @@
     "base": "https://apgc.awi.de",
     "platform": "ckan",
     "name": "Arctic Permafrost Geospatial Centre (APGC)",
-    "country": "Germany"
+    "country": "Germany",
+    "sample": "de390e4f-1749-41b4-9d39-e6042b26d153"
   },
   {
     "base": "https://api-lannuaire.service-public.fr",
@@ -184,6 +247,20 @@
     "name": "API Annuaire de l'administration et des services publics",
     "country": "France",
     "sample": "api-lannuaire-administration"
+  },
+  {
+    "base": "https://api.neso.energy",
+    "platform": "ckan",
+    "name": "NESO Data Portal",
+    "country": "United Kingdom",
+    "sample": "769ec53a-9940-4df3-a867-6fa62d483097"
+  },
+  {
+    "base": "https://api.opendatanepal.com",
+    "platform": "ckan",
+    "name": "Open Data Nepal",
+    "country": "Nepal",
+    "sample": "865376b3-3be1-4e1c-bfa5-3cab5c9d5759"
   },
   {
     "base": "https://arcadados.fiocruz.br",
@@ -207,7 +284,8 @@
     "base": "https://archive-cete.tiss.ac.in",
     "platform": "ckan",
     "name": "TISS CETE Data Archive",
-    "country": "India"
+    "country": "India",
+    "sample": "2ff7573d-0570-4eae-93dd-0fc44c7fd210"
   },
   {
     "base": "https://archivo.ues.edu.sv",
@@ -226,7 +304,8 @@
     "base": "https://aspal-opendata.consulmedia.it",
     "platform": "ckan",
     "name": "ASPAL Open Data",
-    "country": "Italy"
+    "country": "Italy",
+    "sample": "5f8853bc-b701-4549-94bf-679a68d3caab"
   },
   {
     "base": "https://atlanta.data.socrata.com",
@@ -240,6 +319,13 @@
     "platform": "ckan",
     "name": "B2FIND",
     "country": "European Union"
+  },
+  {
+    "base": "https://babel.opendatasoft.com",
+    "platform": "opendatasoft",
+    "name": "Babel - Opendatasoft",
+    "country": "France",
+    "sample": "restaurants-besancon"
   },
   {
     "base": "https://backoffice-gis.visitgreece.gr",
@@ -267,10 +353,30 @@
     "country": "Colombia"
   },
   {
+    "base": "https://birdz.opendatasoft.com",
+    "platform": "opendatasoft",
+    "name": "Birdz by Veolia",
+    "country": "France"
+  },
+  {
+    "base": "https://boamp-datadila.opendatasoft.com",
+    "platform": "opendatasoft",
+    "name": "Boamp Datadila Opendatasoft Open Data Portal",
+    "country": "France",
+    "sample": "liste-des-departements-recette"
+  },
+  {
     "base": "https://bochum.opendata.ruhr",
     "platform": "ckan",
     "name": "Open Data Portal der Stadt Bochum",
-    "country": "Germany"
+    "country": "Germany",
+    "sample": "f4abb484-a0c9-4466-bf6b-48f4336fc719"
+  },
+  {
+    "base": "https://bondoufle-grandparissud.opendatasoft.com",
+    "platform": "opendatasoft",
+    "name": "Bondoufle",
+    "country": "France"
   },
   {
     "base": "https://bonndata.uni-bonn.de",
@@ -302,7 +408,15 @@
     "base": "https://bridge.inu.ac.kr",
     "platform": "ckan",
     "name": "INU Bigdata Bridge Portal",
-    "country": "South Korea"
+    "country": "South Korea",
+    "sample": "c4ecf7e0-3a76-4582-8ab1-d92dd636d0a8"
+  },
+  {
+    "base": "https://bridgeportct.data.socrata.com",
+    "platform": "socrata",
+    "name": "Open Bridgeport",
+    "country": "United States",
+    "sample": "pnny-fta8"
   },
   {
     "base": "https://bronx.lehman.cuny.edu",
@@ -315,13 +429,22 @@
     "base": "https://buengkan.gdcatalog.go.th",
     "platform": "ckan",
     "name": "Bueng Kan Provincial Open Data Portal",
-    "country": "Thailand"
+    "country": "Thailand",
+    "sample": "986572e0-5560-432c-8755-7894c2fd2f8d"
   },
   {
     "base": "https://buriram.gdcatalog.go.th",
     "platform": "ckan",
     "name": "Buri Ram Provincial Open Data Portal",
-    "country": "Thailand"
+    "country": "Thailand",
+    "sample": "986572e0-5560-432c-8755-7894c2fd2f8d"
+  },
+  {
+    "base": "https://bythenumbers.sco.ca.gov",
+    "platform": "socrata",
+    "name": "By The Numbers - CA Local Government Financial Data",
+    "country": "United States",
+    "sample": "ew9v-kudu"
   },
   {
     "base": "https://cachan.opendatasoft.com",
@@ -331,10 +454,17 @@
     "sample": "pharmacies-de-cachan"
   },
   {
+    "base": "https://cadentgas.opendatasoft.com",
+    "platform": "opendatasoft",
+    "name": "Cadent Gas Open Data Portal",
+    "country": "United Kingdom"
+  },
+  {
     "base": "https://canwin-datahub.ad.umanitoba.ca/data",
     "platform": "ckan",
     "name": "Canadian Watershed Information Network",
-    "country": "Canada"
+    "country": "Canada",
+    "sample": "fda255e2-d881-4741-b92e-1e7380343cad"
   },
   {
     "base": "https://capecoral.data.socrata.com",
@@ -366,7 +496,8 @@
     "base": "https://catalog-cpd.data.go.th",
     "platform": "ckan",
     "name": "ศูนย์เทคโนโลยีสารสนเทศและการสื่อสาร/กลุ่มฐานข้อมูลสารสนเทศ Open Data Portal",
-    "country": "Thailand"
+    "country": "Thailand",
+    "sample": "18eca0a8-c147-4eaa-8326-39e10faa69eb"
   },
   {
     "base": "https://catalog-das.nersc.no",
@@ -378,7 +509,15 @@
     "base": "https://catalog-data.city.kanazawa.ishikawa.jp",
     "platform": "ckan",
     "name": "Kanazawa City Open Data Portal",
-    "country": "Japan"
+    "country": "Japan",
+    "sample": "a65a835b-428c-4ca4-bb20-31259fafcf71"
+  },
+  {
+    "base": "https://catalog-data.nrct.go.th",
+    "platform": "ckan",
+    "name": "Open data National Research Agency (NRCT)",
+    "country": "Thailand",
+    "sample": "06822478-643a-4e12-849e-c50c800ee7ec"
   },
   {
     "base": "https://catalog-intaros.nersc.no",
@@ -393,10 +532,18 @@
     "country": "Japan"
   },
   {
+    "base": "https://catalog.city.kobe.lg.jp",
+    "platform": "ckan",
+    "name": "Kobe City Open Data Catalog",
+    "country": "Japan",
+    "sample": "363f46c4-e240-4868-94ab-313a4bfc9f12"
+  },
+  {
     "base": "https://catalog.city.utsunomiya.tochigi.jp",
     "platform": "ckan",
     "name": "Utsunomiya city Open Data Portal",
-    "country": "Japan"
+    "country": "Japan",
+    "sample": "4a93d27b-c8bb-49a3-8a04-537f34695175"
   },
   {
     "base": "https://catalog.data.faa.gov",
@@ -408,19 +555,22 @@
     "base": "https://catalog.data.metro.tokyo.lg.jp",
     "platform": "ckan",
     "name": "Tokyo Open Data",
-    "country": "Japan"
+    "country": "Japan",
+    "sample": "946c45d1-04cd-403b-a3ca-567675fe4cdf"
   },
   {
     "base": "https://catalog.data.patras.gr",
     "platform": "ckan",
     "name": "Open Data Portal of the Municipality of Patras",
-    "country": "Greece"
+    "country": "Greece",
+    "sample": "ece91119-7171-4af9-9ab5-90c1d851d436"
   },
   {
     "base": "https://catalog.dataplatform-yamanashi.jp",
     "platform": "ckan",
     "name": "Yamanashi Data Platform Catalog",
-    "country": "Japan"
+    "country": "Japan",
+    "sample": "bed5301d-75b2-4976-8687-2b2721ae143a"
   },
   {
     "base": "https://catalog.digitraffic.fi",
@@ -429,22 +579,45 @@
     "country": "Finland"
   },
   {
+    "base": "https://catalog.dmf.go.th",
+    "platform": "ckan",
+    "name": "กรมเชื้อเพลิงธรรมชาติ (Department of Mineral Fuels)",
+    "country": "Thailand",
+    "sample": "67d7ab62-7fe2-43e6-a681-705b3b438747"
+  },
+  {
+    "base": "https://catalog.eef.or.th",
+    "platform": "ckan",
+    "name": "EEF Data Catalog",
+    "country": "Thailand"
+  },
+  {
     "base": "https://catalog.eppo.go.th",
     "platform": "ckan",
     "name": "EPPO Data Catalog",
-    "country": "Thailand"
+    "country": "Thailand",
+    "sample": "3dfc7126-4a1c-4446-8e34-4ae82dcc1b70"
   },
   {
     "base": "https://catalog.fda.moph.go.th",
     "platform": "ckan",
     "name": "THFDA Data Catalog",
-    "country": "Thailand"
+    "country": "Thailand",
+    "sample": "f2034384-7f76-4e80-87ee-3689b75804f7"
   },
   {
     "base": "https://catalog.fpo.go.th",
     "platform": "ckan",
     "name": "Data catalog system Fiscal Policy Office",
-    "country": "Thailand"
+    "country": "Thailand",
+    "sample": "cd6c7ed9-62de-4ec7-a964-f42657f54050"
+  },
+  {
+    "base": "https://catalog.growthfund.gr",
+    "platform": "ckan",
+    "name": "Open Data Hub Growthfund",
+    "country": "Greece",
+    "sample": "7deec407-6799-4975-beb2-af983e454e02"
   },
   {
     "base": "https://catalog.ibe.cnr.it",
@@ -462,13 +635,15 @@
     "base": "https://catalog.mof.go.th",
     "platform": "ckan",
     "name": "ระบบบัญชีข้อมูลสำนักงานปลัดกระทรวงการคลัง (Ministry of Finance Data Catalog)",
-    "country": "Thailand"
+    "country": "Thailand",
+    "sample": "57cbd31f-28d9-434b-99cf-8e501f96449e"
   },
   {
     "base": "https://catalog.newmexicowaterdata.org",
     "platform": "ckan",
     "name": "New Mexico Water Data Initiative Open Data Portal",
-    "country": "United States"
+    "country": "United States",
+    "sample": "9269ac36-a7b6-4ceb-a41b-0af463963350"
   },
   {
     "base": "https://catalog.oae.go.th",
@@ -480,13 +655,15 @@
     "base": "https://catalog.ocsb.go.th",
     "platform": "ckan",
     "name": "Office of the Cane and Sugar Board, Thailand Open Data Portal",
-    "country": "Thailand"
+    "country": "Thailand",
+    "sample": "72facff6-395a-4969-91a8-87ad5dff6a34"
   },
   {
     "base": "https://catalog.opendata.pref.kanagawa.jp",
     "platform": "ckan",
     "name": "Kanagawa Prefecture Open Data Catalog",
-    "country": "Japan"
+    "country": "Japan",
+    "sample": "8b2b507e-57e8-4a26-b513-94c27f902801"
   },
   {
     "base": "https://catalog.qsds.go.th",
@@ -510,7 +687,8 @@
     "base": "https://catalog.sintetic.iit.cnr.it",
     "platform": "ckan",
     "name": "SINTETIC Project Data Catalog",
-    "country": "Italy"
+    "country": "Italy",
+    "sample": "0741841a-c712-49fb-8ae0-3cfd0e5aa766"
   },
   {
     "base": "https://catalog.sso.go.th",
@@ -525,16 +703,25 @@
     "country": "Croatia"
   },
   {
+    "base": "https://catalogo.datos.gba.gob.ar",
+    "platform": "ckan",
+    "name": "Catalog requirements schema",
+    "country": "Argentina",
+    "sample": "1d91d865-411b-4551-bb44-f3a10c0d96d7"
+  },
+  {
     "base": "https://catalogo.datosabiertos.gob.pe",
     "platform": "ckan",
     "name": "Plataforma Nacional de Datos Abiertos del Perú",
-    "country": "Peru"
+    "country": "Peru",
+    "sample": "32544dea-e758-4634-8fa7-f35d30a1fdae"
   },
   {
     "base": "https://catalogodatos.cnmc.es",
     "platform": "ckan",
     "name": "CNMC Data",
-    "country": "Spain"
+    "country": "Spain",
+    "sample": "17063580-1e92-49ad-bd39-bfd80f65e38f"
   },
   {
     "base": "https://catalogodatos.gub.uy",
@@ -570,13 +757,15 @@
     "base": "https://catalogue.data.gov.bc.ca",
     "platform": "ckan",
     "name": "BC Data Catalogue",
-    "country": "Canada"
+    "country": "Canada",
+    "sample": "42f7ca99-e7f3-40f7-93d7-f2500cccc315"
   },
   {
     "base": "https://catalogue.data.wa.gov.au",
     "platform": "ckan",
     "name": "Data WA Catalogue",
-    "country": "Australia"
+    "country": "Australia",
+    "sample": "036e531d-5166-4a22-b9ae-1f3d66fe2515"
   },
   {
     "base": "https://catalogue.eidf.ac.uk",
@@ -606,7 +795,8 @@
     "base": "https://cbadatos.com.ar",
     "platform": "ckan",
     "name": "Córdoba Datos",
-    "country": "Argentina"
+    "country": "Argentina",
+    "sample": "ee753999-7ca6-4129-80c6-a36c934ad6cc"
   },
   {
     "base": "https://cceg-loireatlantique.opendatasoft.com",
@@ -636,16 +826,31 @@
     "sample": "6bpk-rt68"
   },
   {
+    "base": "https://centroservizi-opendata.arionline.cloud",
+    "platform": "ckan",
+    "name": "Centro Servizi Open Data Arionline",
+    "country": "Italy",
+    "sample": "feea8ee0-9499-481a-9eca-9e9fa0384ecf"
+  },
+  {
+    "base": "https://cesson-grandparissud.opendatasoft.com",
+    "platform": "opendatasoft",
+    "name": "Cesson",
+    "country": "France"
+  },
+  {
     "base": "https://chachoengsao.gdcatalog.go.th",
     "platform": "ckan",
     "name": "Chachoengsao Provincial Open Data Portal",
-    "country": "Thailand"
+    "country": "Thailand",
+    "sample": "986572e0-5560-432c-8755-7894c2fd2f8d"
   },
   {
     "base": "https://chainat.gdcatalog.go.th",
     "platform": "ckan",
     "name": "Chai Nat Provincial Open Data Portal",
-    "country": "Thailand"
+    "country": "Thailand",
+    "sample": "986572e0-5560-432c-8755-7894c2fd2f8d"
   },
   {
     "base": "https://chaiyaphum-local.gdcatalog.go.th",
@@ -657,13 +862,29 @@
     "base": "https://chaiyaphum.gdcatalog.go.th",
     "platform": "ckan",
     "name": "Chaiyaphum Provincial Open Data Portal",
-    "country": "Thailand"
+    "country": "Thailand",
+    "sample": "6e009001-1816-425d-af94-04595a09c89d"
   },
   {
     "base": "https://chanthaburi-local.gdcatalog.go.th",
     "platform": "ckan",
     "name": "Chanthaburi Local Government Open Data Portal",
-    "country": "Thailand"
+    "country": "Thailand",
+    "sample": "e83947bd-d644-418d-b98e-a8acfc9f5d31"
+  },
+  {
+    "base": "https://chanthaburi.gdcatalog.go.th",
+    "platform": "ckan",
+    "name": "Chanthaburi Provincial Open Data Portal",
+    "country": "Thailand",
+    "sample": "986572e0-5560-432c-8755-7894c2fd2f8d"
+  },
+  {
+    "base": "https://chaville-seineouest.opendatasoft.com",
+    "platform": "opendatasoft",
+    "name": "Portail Open Data de Chaville",
+    "country": "France",
+    "sample": "jardins-cultives"
   },
   {
     "base": "https://chiangmai-local.gdcatalog.go.th",
@@ -687,19 +908,22 @@
     "base": "https://chiangrai.gdcatalog.go.th",
     "platform": "ckan",
     "name": "Chiang Rai Provincial Open Data Portal",
-    "country": "Thailand"
+    "country": "Thailand",
+    "sample": "986572e0-5560-432c-8755-7894c2fd2f8d"
   },
   {
     "base": "https://chonburi-local.gdcatalog.go.th",
     "platform": "ckan",
     "name": "Chon Buri Local Government Open Data Portal",
-    "country": "Thailand"
+    "country": "Thailand",
+    "sample": "c2e4be1e-947e-4b70-9ff3-eefef27ccb6b"
   },
   {
     "base": "https://chonburi.gdcatalog.go.th",
     "platform": "ckan",
     "name": "Chon Buri Provincial Open Data Portal",
-    "country": "Thailand"
+    "country": "Thailand",
+    "sample": "0b21fe61-7a41-467d-b5e1-1543170cdc81"
   },
   {
     "base": "https://chorizo.marinespeed.org",
@@ -717,7 +941,8 @@
     "base": "https://chumphon.gdcatalog.go.th",
     "platform": "ckan",
     "name": "Chumphon Provincial Open Data Portal",
-    "country": "Thailand"
+    "country": "Thailand",
+    "sample": "986572e0-5560-432c-8755-7894c2fd2f8d"
   },
   {
     "base": "https://cities2030-repository.gisai.eu",
@@ -730,6 +955,13 @@
     "platform": "ckan",
     "name": "City Data",
     "country": "Australia"
+  },
+  {
+    "base": "https://citydata.mesaaz.gov",
+    "platform": "socrata",
+    "name": "City of Mesa Internal Performance Portal",
+    "country": "United States",
+    "sample": "2gkz-7z4f"
   },
   {
     "base": "https://cityoflaramie.data.socrata.com",
@@ -746,6 +978,19 @@
     "sample": "natural-pervious-surface-2023"
   },
   {
+    "base": "https://civicdata.com",
+    "platform": "ckan",
+    "name": "CivicData/Accela Open Data Portal",
+    "country": "United States",
+    "sample": "6dccaac0-8fb5-441e-81e9-f9c6f04d2c5d"
+  },
+  {
+    "base": "https://ckan-acc.healthdata.nl",
+    "platform": "ckan",
+    "name": "Health Data Netherlands CKAN",
+    "country": "Netherlands"
+  },
+  {
     "base": "https://ckan-stella-pss.greensupplychain.eu",
     "platform": "ckan",
     "name": "Stella CKAN",
@@ -758,10 +1003,31 @@
     "country": "United States"
   },
   {
+    "base": "https://ckan.casaccia.enea.it",
+    "platform": "ckan",
+    "name": "ENEA Casaccia Open Data",
+    "country": "Italy",
+    "sample": "82564375-0df4-457c-9bc5-92a5d749cda8"
+  },
+  {
+    "base": "https://ckan.cfhn.it",
+    "platform": "ckan",
+    "name": "Code for Heilbronn - CKAN",
+    "country": "Germany"
+  },
+  {
+    "base": "https://ckan.ciudaddemendoza.gob.ar",
+    "platform": "ckan",
+    "name": "Portal de Datos Abiertos de la Ciudad de Mendoza",
+    "country": "Argentina",
+    "sample": "dcf90a38-7e93-435d-960e-6d908ef64246"
+  },
+  {
     "base": "https://ckan.demia-ds.bisite.es",
     "platform": "ckan",
     "name": "DEMIA Data Space CKAN",
-    "country": "Spain"
+    "country": "Spain",
+    "sample": "9c1a19f6-cdbe-47e8-a5fd-41e496e1d94e"
   },
   {
     "base": "https://ckan.emac.gsfc.nasa.gov",
@@ -776,16 +1042,35 @@
     "country": "Germany"
   },
   {
+    "base": "https://ckan.geomaster.pt",
+    "platform": "ckan",
+    "name": "GeoMaster CKAN",
+    "country": "Portugal"
+  },
+  {
     "base": "https://ckan.halal.go.id",
     "platform": "ckan",
     "name": "CKAN Badan Penyelengara Jaminan Produk Halal",
     "country": "Indonesia"
   },
   {
+    "base": "https://ckan.healthdata.nl",
+    "platform": "ckan",
+    "name": "National Health Data Catalogue",
+    "country": "Netherlands"
+  },
+  {
+    "base": "https://ckan.hidalgo2.eu",
+    "platform": "ckan",
+    "name": "HiDALGO2 CKAN",
+    "country": "European Union"
+  },
+  {
     "base": "https://ckan.himdataportal.com",
     "platform": "ckan",
     "name": "Himachal Pradesh data catalog",
-    "country": "India"
+    "country": "India",
+    "sample": "94cd2188-9420-46f5-9d1d-51fe4fc750e4"
   },
   {
     "base": "https://ckan.hoda.jp",
@@ -797,13 +1082,21 @@
     "base": "https://ckan.indiadataportal.com",
     "platform": "ckan",
     "name": "India Data Portal",
-    "country": "India"
+    "country": "India",
+    "sample": "f00b1bbb-7483-4607-b566-7f5d5a1527f4"
+  },
+  {
+    "base": "https://ckan.iotlab.com",
+    "platform": "ckan",
+    "name": "IoT Lab CKAN",
+    "country": "World"
   },
   {
     "base": "https://ckan.ipp.ufrn.br",
     "platform": "ckan",
     "name": "UFRN IPP Open Data",
-    "country": "Brazil"
+    "country": "Brazil",
+    "sample": "1ff07a2e-d9df-4394-97ab-3cf9e516e22d"
   },
   {
     "base": "https://ckan.island.is",
@@ -815,7 +1108,14 @@
     "base": "https://ckan.jbrj.gov.br",
     "platform": "ckan",
     "name": "Portal de dados estruturados do Instituto de Pesquisas Jardim Botânico do Rio de Janeiro",
-    "country": "Brazil"
+    "country": "Brazil",
+    "sample": "02334059-a38a-408b-8b85-44905cbe426e"
+  },
+  {
+    "base": "https://ckan.kdbs.ng",
+    "platform": "ckan",
+    "name": "Kaduna State Open Data Portal",
+    "country": "Nigeria"
   },
   {
     "base": "https://ckan.madiphs.org",
@@ -824,10 +1124,17 @@
     "country": "Malawi"
   },
   {
+    "base": "https://ckan.mba.ac.uk",
+    "platform": "ckan",
+    "name": "MBA Data Catalogue",
+    "country": "United Kingdom"
+  },
+  {
     "base": "https://ckan.meghalayadataportal.com",
     "platform": "ckan",
     "name": "Meghalaya Data Portal",
-    "country": "India"
+    "country": "India",
+    "sample": "c0c57ded-d115-40af-85a4-b5c22709b86c"
   },
   {
     "base": "https://ckan.mmhk.cz",
@@ -845,19 +1152,34 @@
     "base": "https://ckan.mots.go.th",
     "platform": "ckan",
     "name": "inistry of Tourism and Sports data catalog (Thailand)",
-    "country": "Thailand"
+    "country": "Thailand",
+    "sample": "f0ca2984-dca6-408d-b1a2-448c7fbe401c"
   },
   {
     "base": "https://ckan.multimediagdansk.pl",
     "platform": "ckan",
     "name": "CKAN Multimedia Gdansk",
-    "country": "Poland"
+    "country": "Poland",
+    "sample": "26467014-699a-46e1-8569-ce9a615bb5cb"
   },
   {
     "base": "https://ckan.nishiawakura-mulabo.jp",
     "platform": "ckan",
     "name": "Nishiawakura Village Data Catalog",
+    "country": "Japan",
+    "sample": "93979a27-434a-4d56-b08d-3f138dffe977"
+  },
+  {
+    "base": "https://ckan.odp.jig.jp",
+    "platform": "ckan",
+    "name": "Jig group open data platform",
     "country": "Japan"
+  },
+  {
+    "base": "https://ckan.opendata.swiss",
+    "platform": "ckan",
+    "name": "Swiss Open Government Data Portal",
+    "country": "Switzerland"
   },
   {
     "base": "https://ckan.opendatacorfu.gr",
@@ -875,25 +1197,34 @@
     "base": "https://ckan.pepr-mobidec.fr",
     "platform": "ckan",
     "name": "PEPR MOBIDEC CKAN",
-    "country": "France"
+    "country": "France",
+    "sample": "9c2b9b31-239c-4e88-a3f2-3f1271b50c63"
   },
   {
     "base": "https://ckan.pf-sapporo.jp",
     "platform": "ckan",
     "name": "Data smart city Sapporo",
-    "country": "Japan"
+    "country": "Japan",
+    "sample": "e534813c-caaf-4a2a-86ea-63a2e92a8d50"
   },
   {
     "base": "https://ckan.pref.akita.lg.jp",
     "platform": "ckan",
     "name": "Akita prefecture open data",
-    "country": "Japan"
+    "country": "Japan",
+    "sample": "9b0f8a42-0f62-4575-ba17-284221087e89"
   },
   {
     "base": "https://ckan.pref.miyazaki.lg.jp",
     "platform": "ckan",
     "name": "Miyazaki Prefecture Disaster Prevention Clearing House",
     "country": "Japan"
+  },
+  {
+    "base": "https://ckan.publishing.service.gov.uk",
+    "platform": "ckan",
+    "name": "UK Open data portal",
+    "country": "United Kingdom"
   },
   {
     "base": "https://ckan.puertosdetenerife.org",
@@ -920,6 +1251,13 @@
     "country": "Indonesia"
   },
   {
+    "base": "https://ckan.scoda.co.za",
+    "platform": "ckan",
+    "name": "SCODA Open Data Portal",
+    "country": "South Africa",
+    "sample": "e00107b8-8ff3-4865-a55d-feb33912d387"
+  },
+  {
     "base": "https://ckan.tacc.utexas.edu",
     "platform": "ckan",
     "name": "TACC DSO Data Discovery",
@@ -929,13 +1267,22 @@
     "base": "https://ckan.tirana.al",
     "platform": "ckan",
     "name": "Open Data Tirana",
-    "country": "Albania"
+    "country": "Albania",
+    "sample": "fa726ecf-58b0-482b-bec8-5be05d577b6c"
+  },
+  {
+    "base": "https://ckan.transport-data.org",
+    "platform": "ckan",
+    "name": "Transport Data Commons",
+    "country": "World",
+    "sample": "449f6dec-6520-4b0c-afa7-391b697feb1e"
   },
   {
     "base": "https://ckan.urbanstack.de",
     "platform": "ckan",
     "name": "CKAN UrbanStack",
-    "country": "Germany"
+    "country": "Germany",
+    "sample": "6cf21d7b-7a27-486f-9035-be2e8c90646a"
   },
   {
     "base": "https://ckan.ymparisto.fi",
@@ -944,10 +1291,18 @@
     "country": "Finland"
   },
   {
+    "base": "https://ckan0.cf.opendata.inter.prod-toronto.ca",
+    "platform": "ckan",
+    "name": "City of Toronto Open Data Portal",
+    "country": "Canada",
+    "sample": "7a0ac637-43da-4e42-a79c-6d8279e21d85"
+  },
+  {
     "base": "https://ckan2.data.arnia-bfc.fr",
     "platform": "ckan",
     "name": "DataBFC - Plateforme CKAN",
-    "country": "France"
+    "country": "France",
+    "sample": "a2bf778c-7792-4a0c-ae49-2ddc61657c25"
   },
   {
     "base": "https://ckanfeo.ymparisto.fi",
@@ -996,6 +1351,19 @@
     "sample": "e4v6-qrrq"
   },
   {
+    "base": "https://combslaville-grandparissud.opendatasoft.com",
+    "platform": "opendatasoft",
+    "name": "Combs-la-Ville",
+    "country": "France"
+  },
+  {
+    "base": "https://connecteddata.nationalgrid.co.uk",
+    "platform": "ckan",
+    "name": "National Grid Electricity Distribution Connected Data Portal",
+    "country": "United Kingdom",
+    "sample": "d6672e1e-c684-4cea-bb78-c7e5248b62a2"
+  },
+  {
     "base": "https://controllerdata.lacity.org",
     "platform": "socrata",
     "name": "Los Angeles Open Data - Controller Data",
@@ -1015,6 +1383,13 @@
     "name": "Corbeil-Essonnes Grand Paris Sud Open Data",
     "country": "France",
     "sample": "bureaux-de-vote"
+  },
+  {
+    "base": "https://corona-open-data.ckan.de",
+    "platform": "ckan",
+    "name": "Corona-Open Data",
+    "country": "Germany",
+    "sample": "6e7ec05a-6c05-4679-87b7-501f22a0933f"
   },
   {
     "base": "https://corstat.coronaca.gov",
@@ -1064,7 +1439,8 @@
     "base": "https://d4c.agglo-larochelle.fr",
     "platform": "ckan",
     "name": "Local Government of Agglo Larochelle Open data portal",
-    "country": "France"
+    "country": "France",
+    "sample": "5abf904f-38c3-4fae-b510-49ce1a60f7bd"
   },
   {
     "base": "https://d4w-digitalwallonia.opendatasoft.com",
@@ -1084,7 +1460,8 @@
     "base": "https://dadesobertes.valls.cat",
     "platform": "ckan",
     "name": "Portal de Dades Obertes de l'Ajuntament de Valls",
-    "country": "Spain"
+    "country": "Spain",
+    "sample": "56f4e926-b7b9-4b2b-a973-91f07addbb1f"
   },
   {
     "base": "https://dados.ac.gov.br",
@@ -1093,16 +1470,24 @@
     "country": "Brazil"
   },
   {
+    "base": "https://dados.agricultura.gov.br",
+    "platform": "ckan",
+    "name": "Portal de Dados Abertos do Ministério da Agricultura, Pecuária e Abastecimento",
+    "country": "Brazil"
+  },
+  {
     "base": "https://dados.antt.gov.br",
     "platform": "ckan",
     "name": "Portal de Dados Abertos ANTT",
-    "country": "Brazil"
+    "country": "Brazil",
+    "sample": "b70d9f13-5729-4423-a700-98929b933666"
   },
   {
     "base": "https://dados.cefet-rj.br",
     "platform": "ckan",
     "name": "Dados Abertos do CEFET/RJ",
-    "country": "Brazil"
+    "country": "Brazil",
+    "sample": "2f16f108-75bb-4ac9-a4f2-48e3ecb0085e"
   },
   {
     "base": "https://dados.ciga.sc.gov.br",
@@ -1126,13 +1511,15 @@
     "base": "https://dados.emel.pt",
     "platform": "ckan",
     "name": "EMEL Data Platform",
-    "country": "Portugal"
+    "country": "Portugal",
+    "sample": "b452cd49-791b-4164-8eac-5b71b6facadd"
   },
   {
     "base": "https://dados.es.gov.br",
     "platform": "ckan",
     "name": "Dados Abertos Espírito Santo",
-    "country": "Brazil"
+    "country": "Brazil",
+    "sample": "36f4bfc0-48f2-4cf9-a812-5249724da742"
   },
   {
     "base": "https://dados.face.ufg.br",
@@ -1144,7 +1531,8 @@
     "base": "https://dados.florestal.gov.br",
     "platform": "ckan",
     "name": "Portal de Dados Abertos de Serviço Florestal Brasileiro",
-    "country": "Brazil"
+    "country": "Brazil",
+    "sample": "baa69398-e6d0-4214-b22b-460d64dfeb54"
   },
   {
     "base": "https://dados.fortaleza.ce.gov.br",
@@ -1156,7 +1544,8 @@
     "base": "https://dados.ibict.br",
     "platform": "ckan",
     "name": "Dados Abertos do Ibict",
-    "country": "Brazil"
+    "country": "Brazil",
+    "sample": "af6611cf-8645-4adf-b63f-78166892cdd6"
   },
   {
     "base": "https://dados.iff.edu.br",
@@ -1168,7 +1557,8 @@
     "base": "https://dados.ifrn.edu.br",
     "platform": "ckan",
     "name": "Portal de Dados Abertos do IFRN",
-    "country": "Brazil"
+    "country": "Brazil",
+    "sample": "288bbf74-7b3a-4230-9285-d0242d202d1f"
   },
   {
     "base": "https://dados.ifrr.edu.br",
@@ -1180,7 +1570,8 @@
     "base": "https://dados.ifrs.edu.br",
     "platform": "ckan",
     "name": "Portal de Dados Abertos do IFRS",
-    "country": "Brazil"
+    "country": "Brazil",
+    "sample": "c2857fb2-9215-458e-a226-d405d4fe88bd"
   },
   {
     "base": "https://dados.ifsc.edu.br",
@@ -1222,6 +1613,13 @@
     "base": "https://dados.mogidascruzes.sp.gov.br",
     "platform": "ckan",
     "name": "Portal de Dados Abertos da Prefeitura de Mogi das Cruzes",
+    "country": "Brazil",
+    "sample": "fa5ba58d-b655-4133-9aa9-06a6f4d3a56b"
+  },
+  {
+    "base": "https://dados.ons.org.br",
+    "platform": "ckan",
+    "name": "Dados Abertos ONS",
     "country": "Brazil"
   },
   {
@@ -1246,13 +1644,15 @@
     "base": "https://dados.pe.gov.br",
     "platform": "ckan",
     "name": "Portal de Dados Abertos de Pernambuco",
-    "country": "Brazil"
+    "country": "Brazil",
+    "sample": "0fad561c-e79b-40c4-babf-b0b8189273ec"
   },
   {
     "base": "https://dados.prefeitura.sp.gov.br",
     "platform": "ckan",
     "name": "Portal de Dados Abertos da Cidade de São Paulo",
-    "country": "Brazil"
+    "country": "Brazil",
+    "sample": "43c29c50-d891-4fb5-8409-51b33ea35785"
   },
   {
     "base": "https://dados.rs.gov.br",
@@ -1279,6 +1679,12 @@
     "country": "Brazil"
   },
   {
+    "base": "https://dados.turismo.gov.br",
+    "platform": "ckan",
+    "name": "Dados Abertos do Ministério do Turismo",
+    "country": "Brazil"
+  },
+  {
     "base": "https://dados.ufba.br",
     "platform": "ckan",
     "name": "Dados Abertos da UFBA",
@@ -1294,25 +1700,29 @@
     "base": "https://dados.ufcspa.edu.br",
     "platform": "ckan",
     "name": "Dados Abertos UFCSPA",
-    "country": "Brazil"
+    "country": "Brazil",
+    "sample": "b227bb63-04c1-48b0-8eda-a759ef50ce87"
   },
   {
     "base": "https://dados.ufes.br",
     "platform": "ckan",
     "name": "Portal de Dados Abertos da UFES",
-    "country": "Brazil"
+    "country": "Brazil",
+    "sample": "3e0c2b10-259f-4cdf-acd2-78497f09d441"
   },
   {
     "base": "https://dados.uff.br",
     "platform": "ckan",
     "name": "Dados UFF",
-    "country": "Brazil"
+    "country": "Brazil",
+    "sample": "5c219fb6-4449-48c5-a6e1-062e4c6dc096"
   },
   {
     "base": "https://dados.uffs.edu.br",
     "platform": "ckan",
     "name": "Portal de Dados Abertos da UFFS",
-    "country": "Brazil"
+    "country": "Brazil",
+    "sample": "a5116f75-c1b1-4039-ba7b-7c1209c162be"
   },
   {
     "base": "https://dados.ufg.br",
@@ -1324,25 +1734,29 @@
     "base": "https://dados.ufjf.br",
     "platform": "ckan",
     "name": "Portal de Dados da Universidade Federal de Juiz de Fora",
-    "country": "Brazil"
+    "country": "Brazil",
+    "sample": "35fdc87a-bf3c-468c-890c-d1031397c0fe"
   },
   {
     "base": "https://dados.ufmg.br",
     "platform": "ckan",
     "name": "Dados Abertos da UFMG",
-    "country": "Brazil"
+    "country": "Brazil",
+    "sample": "f622d9bf-31dd-4eda-ac27-456e3d21e427"
   },
   {
     "base": "https://dados.ufpa.br",
     "platform": "ckan",
     "name": "Dados Abertos da UFPA",
-    "country": "Brazil"
+    "country": "Brazil",
+    "sample": "b9fb6149-d382-4062-99b8-1bdf2eb9a93e"
   },
   {
     "base": "https://dados.ufpe.br",
     "platform": "ckan",
     "name": "Dados Abertos da UFPE",
-    "country": "Brazil"
+    "country": "Brazil",
+    "sample": "03344230-8523-443f-a724-fb68a53177fe"
   },
   {
     "base": "https://dados.ufrb.edu.br",
@@ -1360,19 +1774,35 @@
     "base": "https://dados.ufscar.br",
     "platform": "ckan",
     "name": "Dados Abertos - UFSCar",
-    "country": "Brazil"
+    "country": "Brazil",
+    "sample": "54fcd990-39ef-49cc-80f8-5745f5264844"
   },
   {
     "base": "https://dados.ufv.br",
     "platform": "ckan",
     "name": "Dados Abertos da UFV",
+    "country": "Brazil",
+    "sample": "63d77b96-c0a6-4e2c-8bdc-190da492b44d"
+  },
+  {
+    "base": "https://dados.unb.br",
+    "platform": "ckan",
+    "name": "Dados Abertos da UnB",
     "country": "Brazil"
+  },
+  {
+    "base": "https://dadosabertos.aneel.gov.br",
+    "platform": "ckan",
+    "name": "Dados Abertos - Agência Nacional de Energia Elétrica (ANEEL)",
+    "country": "Brazil",
+    "sample": "beefe870-7452-4830-a7b0-6611e3d5eff6"
   },
   {
     "base": "https://dadosabertos.artesp.sp.gov.br",
     "platform": "ckan",
     "name": "ARTESP Portal de Dados Abertos",
-    "country": "Brazil"
+    "country": "Brazil",
+    "sample": "63017848-7c66-4a35-9c9a-ad4ef855b9c2"
   },
   {
     "base": "https://dadosabertos.bcb.gov.br",
@@ -1381,16 +1811,31 @@
     "country": "Brazil"
   },
   {
+    "base": "https://dadosabertos.bndes.gov.br",
+    "platform": "ckan",
+    "name": "Portal de Dados Abertos do BNDES",
+    "country": "Brazil",
+    "sample": "d496b3be-e4be-405e-b7fe-4fca53fa9dbb"
+  },
+  {
     "base": "https://dadosabertos.cascais.pt",
     "platform": "ckan",
     "name": "Bem-vindo - CascaisData - Câmara Municipal de Cascais",
-    "country": "Portugal"
+    "country": "Portugal",
+    "sample": "f7ec947d-63cd-4574-b6ef-41102734431e"
   },
   {
     "base": "https://dadosabertos.cimvdl.pt",
     "platform": "ckan",
     "name": "Dados Abertos CIMVDL",
     "country": "Portugal"
+  },
+  {
+    "base": "https://dadosabertos.cm-porto.pt",
+    "platform": "ckan",
+    "name": "Portal de Dados Abertos - Portal do Munícipe (Porto)",
+    "country": "Portugal",
+    "sample": "539db002-9e19-11f1-84ed-6abdb6d5cf34"
   },
   {
     "base": "https://dadosabertos.embratur.com.br",
@@ -1423,10 +1868,24 @@
     "country": "Brazil"
   },
   {
+    "base": "https://dadosabertos.iftm.edu.br",
+    "platform": "ckan",
+    "name": "Portal de Dados Abertos do IFTM",
+    "country": "Brazil",
+    "sample": "fc1675cf-ce91-4094-907b-6e0bc0cd5eb9"
+  },
+  {
+    "base": "https://dadosabertos.inss.gov.br",
+    "platform": "ckan",
+    "name": "Portal de Dados Abertos do Instituto Nacional do Seguro Social - INSS",
+    "country": "Brazil"
+  },
+  {
     "base": "https://dadosabertos.mme.gov.br",
     "platform": "ckan",
     "name": "Dados Abertos do Ministério de Minas e Energia",
-    "country": "Brazil"
+    "country": "Brazil",
+    "sample": "8a198783-6b4a-4be3-9068-a2e1890db329"
   },
   {
     "base": "https://dadosabertos.mt.gov.br",
@@ -1438,7 +1897,8 @@
     "base": "https://dadosabertos.poa.br",
     "platform": "ckan",
     "name": "Dados Abertos - POA",
-    "country": "Brazil"
+    "country": "Brazil",
+    "sample": "6ee76b32-a6b8-4822-9889-e44135cdd7a5"
   },
   {
     "base": "https://dadosabertos.sp.gov.br",
@@ -1462,31 +1922,36 @@
     "base": "https://dadosabertos.ufdpar.edu.br",
     "platform": "ckan",
     "name": "Dados Abertos UFDPar",
-    "country": "Brazil"
+    "country": "Brazil",
+    "sample": "79729ac7-f932-4ea5-8515-0253f34dc91f"
   },
   {
     "base": "https://dadosabertos.ufersa.edu.br",
     "platform": "ckan",
     "name": "Dados Abertos UFERSA",
-    "country": "Brazil"
+    "country": "Brazil",
+    "sample": "92fe0dd2-92d8-41f9-96e9-5bc835b1cb86"
   },
   {
     "base": "https://dadosabertos.ufgd.edu.br",
     "platform": "ckan",
     "name": "Dados Abertos UFGD",
-    "country": "Brazil"
+    "country": "Brazil",
+    "sample": "bb203017-0e0e-4190-9228-91c18bc7a438"
   },
   {
     "base": "https://dadosabertos.ufma.br",
     "platform": "ckan",
     "name": "Portal de Dados Abertos da UFMA",
-    "country": "Brazil"
+    "country": "Brazil",
+    "sample": "2b28ec4b-8f55-4af8-affb-d5a892a32737"
   },
   {
     "base": "https://dadosabertos.ufms.br",
     "platform": "ckan",
     "name": "Dados Abertos da UFMS",
-    "country": "Brazil"
+    "country": "Brazil",
+    "sample": "7ad9c1cd-6b22-4066-899a-788c27baa128"
   },
   {
     "base": "https://dadosabertos.ufpb.br",
@@ -1498,6 +1963,18 @@
     "base": "https://dadosabertos.urbis.prefeitura.sp.gov.br",
     "platform": "ckan",
     "name": "Portal URBIS de Dados Abertos da Prefeitura de São Paulo",
+    "country": "Brazil"
+  },
+  {
+    "base": "https://dadosabertos.web.stj.jus.br",
+    "platform": "ckan",
+    "name": "Portal de Dados Abertos do STJ",
+    "country": "Brazil"
+  },
+  {
+    "base": "https://dadosdepesquisa.ufg.br",
+    "platform": "dataverse",
+    "name": "Repositório de Dados de Pesquisa da UFG",
     "country": "Brazil"
   },
   {
@@ -1516,7 +1993,8 @@
     "base": "https://dani.kolrada.gov.ua",
     "platform": "ckan",
     "name": "Портал відкритих даних міста Коломия",
-    "country": "Ukraine"
+    "country": "Ukraine",
+    "sample": "71923f75-5903-452b-9edd-962ee1b0cb70"
   },
   {
     "base": "https://danube-data.eu",
@@ -1528,6 +2006,12 @@
     "base": "https://dare.uol.de",
     "platform": "dataverse",
     "name": "/dare/ Research Data Repository",
+    "country": "Germany"
+  },
+  {
+    "base": "https://darus.uni-stuttgart.de",
+    "platform": "dataverse",
+    "name": "DaRUS - Data Repository of the University of Stuttgart",
     "country": "Germany"
   },
   {
@@ -1545,6 +2029,12 @@
     "sample": "26i3-3s7m"
   },
   {
+    "base": "https://data-api.ssen.co.uk",
+    "platform": "ckan",
+    "name": "SSEN Data Portal",
+    "country": "United Kingdom"
+  },
+  {
     "base": "https://data-catalogue.operandum-project.eu",
     "platform": "ckan",
     "name": "Open data for nature-based solutions to hydro-meteo risks (Operandum project open data)",
@@ -1560,7 +2050,8 @@
     "base": "https://data-portal.climatecentre.be",
     "platform": "ckan",
     "name": "Belgian climate data portal",
-    "country": "Belgium"
+    "country": "Belgium",
+    "sample": "228422d5-e117-4975-a677-1393ee0488e7"
   },
   {
     "base": "https://data.82amenagement.fr",
@@ -1573,37 +2064,49 @@
     "base": "https://data.acehbaratkab.go.id",
     "platform": "ckan",
     "name": "Pemerintah Kabupaten Aceh Barat Open Data Portal",
-    "country": "Indonesia"
+    "country": "Indonesia",
+    "sample": "781a5f1a-1e3a-4967-a7a0-d65830190f01"
   },
   {
     "base": "https://data.acehjayakab.go.id",
     "platform": "ckan",
     "name": "Pemerintah Kabupaten Aceh Jaya Open Data Portal",
-    "country": "Indonesia"
+    "country": "Indonesia",
+    "sample": "2a59816b-cc3c-4833-bda1-8872c2ca9e62"
   },
   {
     "base": "https://data.acehprov.go.id",
     "platform": "ckan",
     "name": "OpenData Aceh",
-    "country": "Indonesia"
+    "country": "Indonesia",
+    "sample": "c4071e1e-0596-46b2-8b2a-f16cd4531c37"
   },
   {
     "base": "https://data.acehselatankab.go.id",
     "platform": "ckan",
     "name": "Open Data Aceh Selatan",
-    "country": "Indonesia"
+    "country": "Indonesia",
+    "sample": "0dd6dcb5-65e1-4ef6-b598-d28866c32f09"
   },
   {
     "base": "https://data.acehtamiangkab.go.id",
     "platform": "ckan",
     "name": "Open Data Aceh Tamiang",
-    "country": "Indonesia"
+    "country": "Indonesia",
+    "sample": "159d8217-894b-4ede-a92a-c107c3049174"
   },
   {
     "base": "https://data.acehtimurkab.go.id",
     "platform": "ckan",
     "name": "Open Data Aceh Timur",
-    "country": "Indonesia"
+    "country": "Indonesia",
+    "sample": "b72c24ad-0220-4ebd-86c7-6a2824dde11b"
+  },
+  {
+    "base": "https://data.aeronomie.be",
+    "platform": "ckan",
+    "name": "Data repository of BIRA-IASB",
+    "country": "Belgium"
   },
   {
     "base": "https://data.agamkab.go.id",
@@ -1628,7 +2131,8 @@
     "base": "https://data.agglo-royan.fr",
     "platform": "ckan",
     "name": "Open Data CARA - Agglomération Royan Atlantique",
-    "country": "France"
+    "country": "France",
+    "sample": "2b47fa06-eddf-4373-a5ad-81f1923fbb22"
   },
   {
     "base": "https://data.agriculturelittorale.fr",
@@ -1655,6 +2159,12 @@
     "name": "Data ameli catalog",
     "country": "France",
     "sample": "medecins-optam-infra-annuelle"
+  },
+  {
+    "base": "https://data.amerigeoss.org",
+    "platform": "ckan",
+    "name": "AmeriGEOSS Community Platform DataHub. (BETA)",
+    "country": "United States"
   },
   {
     "base": "https://data.ampmetropole.fr",
@@ -1689,6 +2199,13 @@
     "country": "Norway"
   },
   {
+    "base": "https://data.assuranceretraite.fr",
+    "platform": "opendatasoft",
+    "name": "Caisse Nationale d'Assurance Vieillesse (CNAV) Open data portal",
+    "country": "France",
+    "sample": "montant-global-de-la-retraite-au-31-decembre-par-type-de-droit"
+  },
+  {
     "base": "https://data.auburnwa.gov",
     "platform": "socrata",
     "name": "Auburn Open Data",
@@ -1705,7 +2222,8 @@
     "base": "https://data.balikpapan.go.id",
     "platform": "ckan",
     "name": "Satu Data Balikpapan",
-    "country": "Indonesia"
+    "country": "Indonesia",
+    "sample": "f3b4eb94-4c66-40cb-a542-cd8b618a4ab2"
   },
   {
     "base": "https://data.ballarat.vic.gov.au",
@@ -1746,16 +2264,25 @@
     "country": "Thailand"
   },
   {
+    "base": "https://data.belitung.go.id",
+    "platform": "ckan",
+    "name": "Portal Belitung Satu Data",
+    "country": "Indonesia",
+    "sample": "b368e57c-d9f3-482c-82a4-4ba548dc49d1"
+  },
+  {
     "base": "https://data.beltim.go.id",
     "platform": "ckan",
     "name": "Data Belitung Timur",
-    "country": "Indonesia"
+    "country": "Indonesia",
+    "sample": "f18f1065-1c92-4a39-82c4-ee455f63382f"
   },
   {
     "base": "https://data.bengkuluprov.go.id",
     "platform": "ckan",
     "name": "Bengkulu Satu Data",
-    "country": "Indonesia"
+    "country": "Indonesia",
+    "sample": "cdef1596-8063-40f6-b706-86608c3ceca7"
   },
   {
     "base": "https://data.bep.be",
@@ -1771,10 +2298,17 @@
     "country": "New Zealand"
   },
   {
+    "base": "https://data.bioplatforms.com",
+    "platform": "ckan",
+    "name": "Bioplatforms Australia Data Portal",
+    "country": "Australia"
+  },
+  {
     "base": "https://data.birminghamal.gov",
     "platform": "ckan",
     "name": "City of Birmingham Open Data",
-    "country": "United States"
+    "country": "United States",
+    "sample": "b3fab069-4df4-4335-b972-eb2fef7ce218"
   },
   {
     "base": "https://data.bl.ch",
@@ -1807,13 +2341,21 @@
     "base": "https://data.bnpb.go.id",
     "platform": "ckan",
     "name": "BNPB Data Catalog",
-    "country": "Indonesia"
+    "country": "Indonesia",
+    "sample": "6b286993-68cd-5579-b993-f29a2b59b2f2"
+  },
+  {
+    "base": "https://data.bodik.jp",
+    "platform": "ckan",
+    "name": "吉野ヶ里町オープンデータサイト",
+    "country": "Japan"
   },
   {
     "base": "https://data.boston.gov",
     "platform": "ckan",
     "name": "Analyze Boston",
-    "country": "United States"
+    "country": "United States",
+    "sample": "7344db71-87f6-4598-8d20-edbcaad4b9b2"
   },
   {
     "base": "https://data.bourgesplus.fr",
@@ -1826,7 +2368,8 @@
     "base": "https://data.bpip.go.id",
     "platform": "ckan",
     "name": "Badan Pembinaan Ideologi Pancasila Open Data",
-    "country": "Indonesia"
+    "country": "Indonesia",
+    "sample": "2fca91df-90ad-4f6d-bc54-754394de4794"
   },
   {
     "base": "https://data.bretagne.bzh",
@@ -1849,6 +2392,13 @@
     "sample": "fabb-cnnu"
   },
   {
+    "base": "https://data.brugge.be",
+    "platform": "opendatasoft",
+    "name": "Open Data Portaal - Stad Brugge",
+    "country": "Belgium",
+    "sample": "subsidieregister"
+  },
+  {
     "base": "https://data.bs.ch",
     "platform": "opendatasoft",
     "name": "Datenportal Basel-Stadt",
@@ -1869,10 +2419,18 @@
     "country": "Argentina"
   },
   {
+    "base": "https://data.buffalony.gov",
+    "platform": "socrata",
+    "name": "Open Data Portal | OpenData Buffalo",
+    "country": "United States",
+    "sample": "2hu2-7cik"
+  },
+  {
     "base": "https://data.ca.gov",
     "platform": "ckan",
     "name": "California Open Data Portal",
-    "country": "United States"
+    "country": "United States",
+    "sample": "cc4d7d32-10f4-4d78-b84c-8a109005e6d6"
   },
   {
     "base": "https://data.caf.fr",
@@ -1889,6 +2447,13 @@
     "sample": "c2es-76ed"
   },
   {
+    "base": "https://data.cambridgema.gov",
+    "platform": "socrata",
+    "name": "City of Cambridge, MA Open Data Catalog",
+    "country": "United States",
+    "sample": "inw8-ircw"
+  },
+  {
     "base": "https://data.camden.nsw.gov.au",
     "platform": "opendatasoft",
     "name": "Camden City Council Open Data Portal",
@@ -1901,6 +2466,13 @@
     "name": "Campbelltown City Council Open Data Portal",
     "country": "Australia",
     "sample": "campbelltown-heat-aggregated-measures"
+  },
+  {
+    "base": "https://data.cannes.com",
+    "platform": "opendatasoft",
+    "name": "CANNES DATA catalog",
+    "country": "France",
+    "sample": "photographie-aerienne"
   },
   {
     "base": "https://data.cannes.fr",
@@ -1983,13 +2555,21 @@
     "base": "https://data.chhs.ca.gov",
     "platform": "ckan",
     "name": "California Health and Human Services Open Data Portal",
-    "country": "United States"
+    "country": "United States",
+    "sample": "fc35be35-be26-4862-853a-4b82050ff3d4"
   },
   {
     "base": "https://data.chrr.ohio-state.edu",
     "platform": "ckan",
     "name": "CHRR CKAN",
-    "country": "United States"
+    "country": "United States",
+    "sample": "0e2d3808-a374-4196-9ace-143ecb7cfe23"
+  },
+  {
+    "base": "https://data.cifor-icraf.org",
+    "platform": "dataverse",
+    "name": "Center for International Forestry Research (CIFOR) Data Catalog",
+    "country": "Indonesia"
   },
   {
     "base": "https://data.cincinnati-oh.gov",
@@ -2002,19 +2582,22 @@
     "base": "https://data.city.fukuyama.hiroshima.jp",
     "platform": "ckan",
     "name": "Fukuyama City Open Data Portal",
-    "country": "Japan"
+    "country": "Japan",
+    "sample": "f6242af5-08f2-458b-a55c-452db7a8c967"
   },
   {
     "base": "https://data.city.sendai.jp",
     "platform": "ckan",
     "name": "Sendai Data Dashboard",
-    "country": "Japan"
+    "country": "Japan",
+    "sample": "db534256-0b57-4367-886c-ba08c95156aa"
   },
   {
     "base": "https://data.city.sumoto.lg.jp",
     "platform": "ckan",
     "name": "洲本市オープンデータポータル",
-    "country": "Japan"
+    "country": "Japan",
+    "sample": "a8ecac53-eb87-43f9-b1f1-cec96aaa7758"
   },
   {
     "base": "https://data.city.yokohama.lg.jp",
@@ -2030,10 +2613,18 @@
     "sample": "rwnf-bu3w"
   },
   {
+    "base": "https://data.cityofchicago.org",
+    "platform": "socrata",
+    "name": "Chicago, Il Open Data",
+    "country": "United States",
+    "sample": "ydr8-5enu"
+  },
+  {
     "base": "https://data.cityofdenton.com",
     "platform": "ckan",
     "name": "City of Denton Open Data",
-    "country": "United States"
+    "country": "United States",
+    "sample": "0a2dd52c-dbdd-4082-bce6-42420ac08b4b"
   },
   {
     "base": "https://data.cityofgainesville.org",
@@ -2065,7 +2656,8 @@
     "base": "https://data.cnra.ca.gov",
     "platform": "ckan",
     "name": "California Natural Resources Agency Open Data",
-    "country": "United States"
+    "country": "United States",
+    "sample": "05041838-896f-4d1a-beff-0fd43b5a3e0f"
   },
   {
     "base": "https://data.coat.no",
@@ -2139,7 +2731,8 @@
     "base": "https://data.dairikab.go.id",
     "platform": "ckan",
     "name": "Open Data Pemerintah Kabupaten Dairi",
-    "country": "Indonesia"
+    "country": "Indonesia",
+    "sample": "458eccc7-5088-41f8-bea2-206878840b5d"
   },
   {
     "base": "https://data.danubius-ri.eu",
@@ -2164,7 +2757,8 @@
     "base": "https://data.data4citizen.jp",
     "platform": "ckan",
     "name": "Data4Citizen open data",
-    "country": "Japan"
+    "country": "Japan",
+    "sample": "e9ff8758-56cb-41f8-8b68-a8a9baf3a8a3"
   },
   {
     "base": "https://data.datacenterresearch.org",
@@ -2197,7 +2791,8 @@
     "base": "https://data.depositar.io",
     "platform": "ckan",
     "name": "depositar.io Open Data Portal",
-    "country": "Taiwan"
+    "country": "Taiwan",
+    "sample": "9f16cbf4-f87a-47d9-9c36-0519de367806"
   },
   {
     "base": "https://data.drees.solidarites-sante.gouv.fr",
@@ -2234,6 +2829,12 @@
     "sample": "plf-2012-nomenclature-operateurs-de-letat"
   },
   {
+    "base": "https://data.ecosis.org",
+    "platform": "ckan",
+    "name": "EcoSIS Spectral Library",
+    "country": "United States"
+  },
+  {
     "base": "https://data.edmonton.ca",
     "platform": "socrata",
     "name": "City of Edmonton Open Data Portal",
@@ -2264,6 +2865,13 @@
     "platform": "ckan",
     "name": "EKT Open Data Portal",
     "country": "Greece"
+  },
+  {
+    "base": "https://data.endeavourenergy.com.au",
+    "platform": "opendatasoft",
+    "name": "Endeavour Energy Open Data",
+    "country": "Australia",
+    "sample": "networkassets_otherassets"
   },
   {
     "base": "https://data.energystar.gov",
@@ -2357,7 +2965,8 @@
     "base": "https://data.genderdatalab.org",
     "platform": "ckan",
     "name": "Gender Data Lab Data Catalog",
-    "country": "Spain"
+    "country": "Spain",
+    "sample": "104d87dd-5982-4230-9288-376dc58660b2"
   },
   {
     "base": "https://data.gers.fr",
@@ -2392,40 +3001,59 @@
     "country": "Greece"
   },
   {
+    "base": "https://data.gov.hk/en-data",
+    "platform": "ckan",
+    "name": "Hong Kong Open Data Portal",
+    "country": "Hong Kong"
+  },
+  {
+    "base": "https://data.gov.hr/ckan",
+    "platform": "ckan",
+    "name": "Croatia Open Data Portal",
+    "country": "Croatia",
+    "sample": "6b428719-307f-453e-a398-5ce174996a97"
+  },
+  {
     "base": "https://data.gov.il",
     "platform": "ckan",
     "name": "Israel Government Open Data Portal",
-    "country": "Israel"
+    "country": "Israel",
+    "sample": "3dfc6b2a-bc1d-4770-8d5f-457ce50a73b3"
   },
   {
     "base": "https://data.gov.kg",
     "platform": "ckan",
     "name": "Open Data Portal of the Kyrgyz Republic",
-    "country": "Kyrgyzstan"
+    "country": "Kyrgyzstan",
+    "sample": "204ca28f-28cc-41fe-9fae-cb5984ee8313"
   },
   {
     "base": "https://data.gov.lv",
     "platform": "ckan",
     "name": "Latvijas Atvērto datu portāls",
-    "country": "Latvia"
+    "country": "Latvia",
+    "sample": "40d80be5-0c09-47c4-80f3-fad4bec19f33"
   },
   {
     "base": "https://data.gov.mk",
     "platform": "ckan",
     "name": "Open Data Portal of North Macedonia",
-    "country": "Republic of North Macedonia"
+    "country": "Republic of North Macedonia",
+    "sample": "69725b5e-9729-4a5d-aa70-5b88d41de5b4"
   },
   {
     "base": "https://data.gov.ua",
     "platform": "ckan",
     "name": "Портал відкритих даних",
-    "country": "Ukraine"
+    "country": "Ukraine",
+    "sample": "dbfff194-ca0c-47e8-9434-6670236894a1"
   },
   {
     "base": "https://data.govmu.org",
     "platform": "ckan",
     "name": "opendata Mauritius",
-    "country": "Mauritius"
+    "country": "Mauritius",
+    "sample": "ca802593-048c-4734-8ae8-ec8b01c2a379"
   },
   {
     "base": "https://data.gr.ch",
@@ -2449,6 +3077,12 @@
     "sample": "fonds-solidarite-volet1-naf-dep7791"
   },
   {
+    "base": "https://data.grobogan.go.id",
+    "platform": "ckan",
+    "name": "Open Data Grobogan",
+    "country": "Indonesia"
+  },
+  {
     "base": "https://data.gss.stonybrook.edu",
     "platform": "ckan",
     "name": "Geospatial Center Data Hub",
@@ -2464,7 +3098,8 @@
     "base": "https://data.ha.or.th",
     "platform": "ckan",
     "name": "Accounting System for Healthcare Accreditation Institute (Public Organization)",
-    "country": "Thailand"
+    "country": "Thailand",
+    "sample": "cdda3969-3f3e-4e92-b934-3bb44fd4dc36"
   },
   {
     "base": "https://data.haiphong.gov.vn",
@@ -2482,7 +3117,8 @@
     "base": "https://data.harvestportal.org",
     "platform": "ckan",
     "name": "NASA Harvest Portal Data Catalog",
-    "country": "United States"
+    "country": "United States",
+    "sample": "c592cdcc-6e6c-4fff-bc5d-dd160d021d0d"
   },
   {
     "base": "https://data.haute-garonne.fr",
@@ -2506,6 +3142,12 @@
     "sample": "economy-and-industry-by-lga-abs-data-2011-2016-2022"
   },
   {
+    "base": "https://data.hkppdb.org",
+    "platform": "ckan",
+    "name": "Hong Kong Public Policy Database",
+    "country": "Hong Kong"
+  },
+  {
     "base": "https://data.honolulu.gov",
     "platform": "socrata",
     "name": "Honolulu County, Hi Open Data",
@@ -2516,7 +3158,8 @@
     "base": "https://data.houstontx.gov",
     "platform": "ckan",
     "name": "Houston - Texas Open Data Portal",
-    "country": "United States"
+    "country": "United States",
+    "sample": "461b9e59-60d0-4fea-8fb2-9a89a5514414"
   },
   {
     "base": "https://data.hub.geosphere.at",
@@ -2534,13 +3177,20 @@
     "base": "https://data.iaea.org",
     "platform": "ckan",
     "name": "IAEA Data Platform",
-    "country": "World"
+    "country": "World",
+    "sample": "62358dd9-48b0-4149-a10e-1caa675ddd04"
   },
   {
     "base": "https://data.idelis.fr",
     "platform": "opendatasoft",
     "name": "IDELIS catalog",
     "country": "France"
+  },
+  {
+    "base": "https://data.iita.org",
+    "platform": "ckan",
+    "name": "IITA Datasets",
+    "country": "World"
   },
   {
     "base": "https://data.iledefrance-mobilites.fr",
@@ -2557,10 +3207,23 @@
     "sample": "schemas-de-coherence-territoriale-en-ile-de-france1"
   },
   {
+    "base": "https://data.indores.fr",
+    "platform": "dataverse",
+    "name": "InDoRES Biodiversity and Ecology Data",
+    "country": "France"
+  },
+  {
     "base": "https://data.inhilkab.go.id",
     "platform": "ckan",
     "name": "ISTAKA - Inhil Satu Data Medeka",
-    "country": "Indonesia"
+    "country": "Indonesia",
+    "sample": "4bbc2168-ed3d-42fe-b1d1-368767b2feb4"
+  },
+  {
+    "base": "https://data.ioos.us",
+    "platform": "ckan",
+    "name": "IOOS Catalog",
+    "country": "United States"
   },
   {
     "base": "https://data.issy.com",
@@ -2572,7 +3235,8 @@
     "base": "https://data.jatengprov.go.id",
     "platform": "ckan",
     "name": "Jawa Tengah Open data",
-    "country": "Indonesia"
+    "country": "Indonesia",
+    "sample": "e60c35ff-846a-4188-aea7-96d388b85840"
   },
   {
     "base": "https://data.jerseycitynj.gov",
@@ -2596,6 +3260,12 @@
     "base": "https://data.kaltimprov.go.id",
     "platform": "ckan",
     "name": "Portal Satu Data Kalimantan Timur",
+    "country": "Indonesia"
+  },
+  {
+    "base": "https://data.kamparkab.go.id",
+    "platform": "ckan",
+    "name": "Pemerintah Kabupaten Kampar Open Data Portal",
     "country": "Indonesia"
   },
   {
@@ -2634,7 +3304,8 @@
     "base": "https://data.kyivcity.gov.ua",
     "platform": "ckan",
     "name": "Портал даних Києва",
-    "country": "Ukraine"
+    "country": "Ukraine",
+    "sample": "64b2cf08-5ea3-429a-912c-74634d46e64d"
   },
   {
     "base": "https://data.lacity.org",
@@ -2661,7 +3332,8 @@
     "base": "https://data.langsakota.go.id",
     "platform": "ckan",
     "name": "Open Data Kota Langsa",
-    "country": "Indonesia"
+    "country": "Indonesia",
+    "sample": "87347ed4-243b-45d4-8a07-56fd33ed0ac2"
   },
   {
     "base": "https://data.laregion.fr",
@@ -2700,13 +3372,15 @@
     "base": "https://data.lhokseumawekota.go.id",
     "platform": "ckan",
     "name": "Satu Data Kota Lhokseumawe",
-    "country": "Indonesia"
+    "country": "Indonesia",
+    "sample": "a3c7b826-294e-4164-b04e-5db3a374076f"
   },
   {
     "base": "https://data.library.tu.ac.th",
     "platform": "ckan",
     "name": "Thammasat University Library Data",
-    "country": "Thailand"
+    "country": "Thailand",
+    "sample": "6b0619ff-38a5-4e53-9933-b38e86398f6e"
   },
   {
     "base": "https://data.liverpool.nsw.gov.au",
@@ -2733,7 +3407,8 @@
     "base": "https://data.lutskrada.gov.ua",
     "platform": "ckan",
     "name": "Портал відкритих даних Луцької міської ради",
-    "country": "Ukraine"
+    "country": "Ukraine",
+    "sample": "996c09f8-c888-47a0-98ca-536909dbffed"
   },
   {
     "base": "https://data.macoupincountyil.gov",
@@ -2750,6 +3425,13 @@
     "sample": "224900019_conteneurs-reemploi-en-maine-et-loire"
   },
   {
+    "base": "https://data.mairie-ris-orangis.fr",
+    "platform": "opendatasoft",
+    "name": "Local Government of Mairie Ris Orangis Open data portal",
+    "country": "France",
+    "sample": "equipement-sport-loisir-par-communes-2014"
+  },
+  {
     "base": "https://data.mait.ai.in.th",
     "platform": "ckan",
     "name": "Medical AI Data Sharing Platform",
@@ -2763,10 +3445,17 @@
     "sample": "bird_survey_particpation_summary"
   },
   {
+    "base": "https://data.malangkota.go.id",
+    "platform": "ckan",
+    "name": "Satu Data Kota Malang",
+    "country": "Indonesia"
+  },
+  {
     "base": "https://data.malevizi.gov.gr",
     "platform": "ckan",
     "name": "Municipality of Malevizi Open Data",
-    "country": "Greece"
+    "country": "Greece",
+    "sample": "5684b98a-beb2-4cf1-99e0-8187c33003f8"
   },
   {
     "base": "https://data.manggaraikab.go.id",
@@ -2827,10 +3516,18 @@
     "country": "Ukraine"
   },
   {
+    "base": "https://data.mesaaz.gov",
+    "platform": "socrata",
+    "name": "City of Mesa GIS Data Portal",
+    "country": "United States",
+    "sample": "4zia-e23b"
+  },
+  {
     "base": "https://data.metroideas.org",
     "platform": "ckan",
     "name": "Metro Ideas Data",
-    "country": "United States"
+    "country": "United States",
+    "sample": "53248884-4c8a-4ab9-bc48-4796869e9f81"
   },
   {
     "base": "https://data.metropole-rouen-normandie.fr",
@@ -2850,13 +3547,15 @@
     "base": "https://data.mhesi.go.th",
     "platform": "ckan",
     "name": "Open Data Center (MHESI Open Data)",
-    "country": "Thailand"
+    "country": "Thailand",
+    "sample": "a8726e2c-b20a-4223-b3c7-281a638697c5"
   },
   {
     "base": "https://data.milwaukee.gov",
     "platform": "ckan",
     "name": "City of Milwaukee Open Data Portal",
-    "country": "United States"
+    "country": "United States",
+    "sample": "1399bac2-cd16-49aa-9caa-a3d884b1210e"
   },
   {
     "base": "https://data.mmcp.ms.gov",
@@ -2910,7 +3609,8 @@
     "base": "https://data.mukachevo-rada.gov.ua",
     "platform": "ckan",
     "name": "Місцевий портал відкритих даних Мукачівської міської ради",
-    "country": "Ukraine"
+    "country": "Ukraine",
+    "sample": "c02efbc9-9021-40e2-b4da-3a0d6bd72a96"
   },
   {
     "base": "https://data.mulhouse-alsace.fr",
@@ -2968,13 +3668,15 @@
     "base": "https://data.neolaiacampus.eu",
     "platform": "ckan",
     "name": "NEOLAiA Open Data Repository",
-    "country": "European Union"
+    "country": "European Union",
+    "sample": "91a6f950-384c-4364-941a-e28051a51020"
   },
   {
     "base": "https://data.nhm.ac.uk",
     "platform": "ckan",
     "name": "National history museum. Data Portal",
-    "country": "United Kingdom"
+    "country": "United Kingdom",
+    "sample": "56e711e6-c847-4f99-915a-6894bb5c5dea"
   },
   {
     "base": "https://data.nimes-metropole.fr",
@@ -3101,25 +3803,29 @@
     "base": "https://data.ok.gov",
     "platform": "ckan",
     "name": "Oklahoma Data Catalog",
-    "country": "United States"
+    "country": "United States",
+    "sample": "773f41e7-a38c-4c68-a0d7-25965c4b8951"
   },
   {
     "base": "https://data.ombudsman.go.th",
     "platform": "ckan",
     "name": "Ombudsman Data Catalog",
-    "country": "Thailand"
+    "country": "Thailand",
+    "sample": "d4f28925-5f11-46ff-a119-46e889552ba2"
   },
   {
     "base": "https://data.ontario.ca",
     "platform": "ckan",
     "name": "Ontario Data Catalogue",
-    "country": "Canada"
+    "country": "Canada",
+    "sample": "38ddc983-1bf0-4bee-ad18-07dac8cfe884"
   },
   {
     "base": "https://data.opcina-tesanj.ba",
     "platform": "ckan",
     "name": "Portal otvorenih podataka Općine Tešanj",
-    "country": "Bosnia and Herzegovina"
+    "country": "Bosnia and Herzegovina",
+    "sample": "ce8a2b8b-bf77-498d-8ef3-a9d252e35f27"
   },
   {
     "base": "https://data.opendata.am",
@@ -3128,10 +3834,17 @@
     "country": "Armenia"
   },
   {
+    "base": "https://data.opendatasoft.com",
+    "platform": "opendatasoft",
+    "name": "Data Catalog at Opendatasoft",
+    "country": "World"
+  },
+  {
     "base": "https://data.openstate.eu",
     "platform": "ckan",
     "name": "Open State Foundation Open Data Portal",
-    "country": "Netherlands"
+    "country": "Netherlands",
+    "sample": "65e088d0-d5af-49be-aaed-076d89dc870c"
   },
   {
     "base": "https://data.orcities.org",
@@ -3154,6 +3867,12 @@
     "sample": "administratif_adm_mairie_quartier"
   },
   {
+    "base": "https://data.overheid.nl/data",
+    "platform": "ckan",
+    "name": "Open data van de Overheid",
+    "country": "Netherlands"
+  },
+  {
     "base": "https://data.pa.gov",
     "platform": "socrata",
     "name": "Open Data Pennsylvania",
@@ -3170,13 +3889,21 @@
     "base": "https://data.parigimoutongkab.go.id",
     "platform": "ckan",
     "name": "Kabupaten Parigi Moutong Open Data",
-    "country": "Indonesia"
+    "country": "Indonesia",
+    "sample": "cb2247aa-8b75-4f3b-84a0-8901306fb3dd"
   },
   {
     "base": "https://data.pasamankab.go.id",
     "platform": "ckan",
     "name": "Satu Data Kabupaten Pasaman",
     "country": "Indonesia"
+  },
+  {
+    "base": "https://data.pattaya.go.th",
+    "platform": "ckan",
+    "name": "Pattaya Data Platform",
+    "country": "Thailand",
+    "sample": "d1c7c326-fe72-4ee2-be77-9227a97d393f"
   },
   {
     "base": "https://data.payakumbuhkota.go.id",
@@ -3192,6 +3919,13 @@
     "sample": "234400034_lignes-regulieres-de-transports-regionaux-arrets"
   },
   {
+    "base": "https://data.peclet.com.au",
+    "platform": "opendatasoft",
+    "name": "Peclet Technology data portal",
+    "country": "Australia",
+    "sample": "address-western-parklands"
+  },
+  {
     "base": "https://data.permits.performance.gov",
     "platform": "socrata",
     "name": "Open Data Portal – FPISC Reports – Permitting Data Platform",
@@ -3202,19 +3936,22 @@
     "base": "https://data.pesisirselatankab.go.id",
     "platform": "ckan",
     "name": "Pesisir Selatan Regency Government Open Data Portal",
-    "country": "Indonesia"
+    "country": "Indonesia",
+    "sample": "de8d409e-13b4-46c8-baf9-9c2687c376a6"
   },
   {
     "base": "https://data.pidiekab.go.id",
     "platform": "ckan",
     "name": "Pidie Regency Government (Pemerintah Kabupaten Pidie) Open Data Portal",
-    "country": "Indonesia"
+    "country": "Indonesia",
+    "sample": "43633ee0-2d4d-4c79-8ef9-8ca4e431bf4b"
   },
   {
     "base": "https://data.pompanobeachfl.gov",
     "platform": "ckan",
     "name": "City of Pompano Beach Open Data Portal",
-    "country": "United States"
+    "country": "United States",
+    "sample": "128d4ca2-fa77-4e49-9eea-02dbb0363dac"
   },
   {
     "base": "https://data.presov.sk",
@@ -3252,7 +3989,8 @@
     "base": "https://data.rada-uzhgorod.gov.ua",
     "platform": "ckan",
     "name": "Портал відкритих даних Ужгородської міської ради",
-    "country": "Ukraine"
+    "country": "Ukraine",
+    "sample": "8cdd8448-f01c-454d-96b7-51a3ee967ffa"
   },
   {
     "base": "https://data.ratp.fr",
@@ -3284,7 +4022,15 @@
     "base": "https://data.rembangkab.go.id",
     "platform": "ckan",
     "name": "Kabupaten Rembang Open Data",
-    "country": "Indonesia"
+    "country": "Indonesia",
+    "sample": "362c9496-aaf5-4fb9-a052-2b1967248043"
+  },
+  {
+    "base": "https://data.renfe.com",
+    "platform": "ckan",
+    "name": "RENFE Data Catalog",
+    "country": "Spain",
+    "sample": "ed3d44e5-1d04-41d6-9aa5-396442bf3e07"
   },
   {
     "base": "https://data.rennesmetropole.fr",
@@ -3297,7 +4043,8 @@
     "base": "https://data.researchdatafinder.qut.edu.au",
     "platform": "ckan",
     "name": "QUT Research Data Repository",
-    "country": "Australia"
+    "country": "Australia",
+    "sample": "37bad4eb-9680-4b12-9549-e6241970271b"
   },
   {
     "base": "https://data.richmondgov.com",
@@ -3320,6 +4067,13 @@
     "country": "Netherlands"
   },
   {
+    "base": "https://data.sa.gov.au/data",
+    "platform": "ckan",
+    "name": "South Australian Government Data Directory",
+    "country": "Australia",
+    "sample": "dffb4ff1-c4ee-4fcc-97ec-9a5205e9de3f"
+  },
+  {
     "base": "https://data.saint-maur.com",
     "platform": "opendatasoft",
     "name": "Saint-Maur",
@@ -3327,22 +4081,52 @@
     "sample": "arbres-fruitiers"
   },
   {
+    "base": "https://data.saint-pierre-du-perray.fr",
+    "platform": "opendatasoft",
+    "name": "Open Data - Saint-Pierre-du-Perray catalog",
+    "country": "France",
+    "sample": "commercesouverts-novembre2020"
+  },
+  {
+    "base": "https://data.saintnazaireagglo.fr",
+    "platform": "opendatasoft",
+    "name": "Saint-Nazaire Agglo - Open Data",
+    "country": "France"
+  },
+  {
     "base": "https://data.salatiga.go.id",
     "platform": "ckan",
     "name": "Kota Salatiga Open Data",
-    "country": "Indonesia"
+    "country": "Indonesia",
+    "sample": "94fa18b9-ebdf-4c33-b740-adb67644d255"
   },
   {
     "base": "https://data.sanantonio.gov",
     "platform": "ckan",
     "name": "City of San Antonio Open Data",
-    "country": "United States"
+    "country": "United States",
+    "sample": "be7ce8f9-b77e-4d2a-b24b-1db74de4da59"
+  },
+  {
+    "base": "https://data.sandiegocounty.gov",
+    "platform": "socrata",
+    "name": "San Diego County Data Portal",
+    "country": "United States",
+    "sample": "dg7q-pn9q"
+  },
+  {
+    "base": "https://data.sanjoseca.gov",
+    "platform": "ckan",
+    "name": "San Jose Open Data Portal",
+    "country": "United States",
+    "sample": "8160209b-6da1-44d2-802b-c156a4b6feaf"
   },
   {
     "base": "https://data.santamonica.gov",
     "platform": "ckan",
     "name": "Santa Monica Open Data",
-    "country": "United States"
+    "country": "United States",
+    "sample": "334e8eaa-411c-4974-a78d-67c83589cb92"
   },
   {
     "base": "https://data.sarthe.fr",
@@ -3363,6 +4147,13 @@
     "platform": "ckan",
     "name": "Satu Data Kota Sawahlunto",
     "country": "Indonesia"
+  },
+  {
+    "base": "https://data.sbb.ch",
+    "platform": "opendatasoft",
+    "name": "Open Data - working together for an attractive public transport Switzerland",
+    "country": "Switzerland",
+    "sample": "larmschutzwall"
   },
   {
     "base": "https://data.sccgov.org",
@@ -3405,6 +4196,13 @@
     "sample": "jardins-cultives"
   },
   {
+    "base": "https://data.sf.gov",
+    "platform": "socrata",
+    "name": "San Francisco Open Data Portal",
+    "country": "United States",
+    "sample": "sfnk-6tdn"
+  },
+  {
     "base": "https://data.sicoval.fr",
     "platform": "opendatasoft",
     "name": "OpenData Sicoval",
@@ -3415,13 +4213,15 @@
     "base": "https://data.simeuluekab.go.id",
     "platform": "ckan",
     "name": "Open Data Kab. Simeulue",
-    "country": "Indonesia"
+    "country": "Indonesia",
+    "sample": "44fb1fec-5aa1-4077-bdd7-ae75c1d003bb"
   },
   {
     "base": "https://data.sintang.go.id",
     "platform": "ckan",
     "name": "Satu Data Kabupaten Sintang",
-    "country": "Indonesia"
+    "country": "Indonesia",
+    "sample": "0bab2f1c-4452-4e76-8d17-698b93ac7517"
   },
   {
     "base": "https://data.skeenasalmon.info",
@@ -3442,6 +4242,13 @@
     "name": "San Mateo County, Ca Open Data",
     "country": "United States",
     "sample": "g5sj-6zp8"
+  },
+  {
+    "base": "https://data.sncf.com",
+    "platform": "opendatasoft",
+    "name": "SNCF Open data portal",
+    "country": "France",
+    "sample": "paniers-fraicheur"
   },
   {
     "base": "https://data.somervillema.gov",
@@ -3473,7 +4280,8 @@
     "base": "https://data.stadt-zuerich.ch",
     "platform": "ckan",
     "name": "Stadt Zürich Open Data",
-    "country": "Switzerland"
+    "country": "Switzerland",
+    "sample": "67996c3a-7edc-4833-a8ec-ce8a6958ca6c"
   },
   {
     "base": "https://data.stat.pref.miyazaki.lg.jp",
@@ -3499,7 +4307,8 @@
     "base": "https://data.sugarlandtx.gov",
     "platform": "ckan",
     "name": "Sugar Land Insights",
-    "country": "United States"
+    "country": "United States",
+    "sample": "62b4b0d1-6173-4673-b0c1-7c5e2f94515b"
   },
   {
     "base": "https://data.sukoharjokab.go.id",
@@ -3518,7 +4327,8 @@
     "base": "https://data.svk.se",
     "platform": "ckan",
     "name": "Svenska kraftnät Data Service",
-    "country": "Sweden"
+    "country": "Sweden",
+    "sample": "c3c20e0b-9b38-44b3-b289-b3ea26d266fb"
   },
   {
     "base": "https://data.sz.ch",
@@ -3531,7 +4341,8 @@
     "base": "https://data.tangerangselatankota.go.id",
     "platform": "ckan",
     "name": "Portal Data Kota Tangerang Selatan",
-    "country": "Indonesia"
+    "country": "Indonesia",
+    "sample": "79755383-103b-4a0e-bed0-6363fc30313d"
   },
   {
     "base": "https://data.tanjabbarkab.go.id",
@@ -3596,7 +4407,8 @@
     "base": "https://data.tobakab.go.id",
     "platform": "ckan",
     "name": "Satu Data Kabupaten Toba",
-    "country": "Indonesia"
+    "country": "Indonesia",
+    "sample": "958a4a13-15b8-4f51-b655-009b0c5556a1"
   },
   {
     "base": "https://data.toll.no",
@@ -3626,10 +4438,25 @@
     "sample": "resultats-du-2eme-tour-des-elections-municipales-2026-tours"
   },
   {
+    "base": "https://data.townofcary.org",
+    "platform": "opendatasoft",
+    "name": "Cary NC Open Data Portal",
+    "country": "United States",
+    "sample": "cassi-in-cary-s-bond-park-stops"
+  },
+  {
+    "base": "https://data.transportation.gov",
+    "platform": "socrata",
+    "name": "Department of Transportation Open Data Portal",
+    "country": "United States",
+    "sample": "buxa-ujat"
+  },
+  {
     "base": "https://data.trca.ca",
     "platform": "ckan",
     "name": "Toronto and Region Conservation Authority (TRCA) open data",
-    "country": "Canada"
+    "country": "Canada",
+    "sample": "1785e637-6a45-4de0-8375-1116ffd05b2d"
   },
   {
     "base": "https://data.treasury.ri.gov",
@@ -3641,7 +4468,8 @@
     "base": "https://data.tsri.or.th",
     "platform": "ckan",
     "name": "TSRI Data Catalog",
-    "country": "Thailand"
+    "country": "Thailand",
+    "sample": "3d391822-c162-4852-81f6-53025c11ac6d"
   },
   {
     "base": "https://data.tu-dortmund.de",
@@ -3679,7 +4507,8 @@
     "base": "https://data.uni-hannover.de",
     "platform": "ckan",
     "name": "Leibniz University Hannover Data Catalog",
-    "country": "Germany"
+    "country": "Germany",
+    "sample": "3fa6d795-d4b3-44b6-9e32-504d026e96ec"
   },
   {
     "base": "https://data.val2c.fr",
@@ -3752,7 +4581,15 @@
     "base": "https://data.waarismijnstemlokaal.nl",
     "platform": "ckan",
     "name": "Waar is mijn stemlokaal dataportaal",
-    "country": "Netherlands"
+    "country": "Netherlands",
+    "sample": "7f991709-00b6-4c7c-aa44-40b1f75d1755"
+  },
+  {
+    "base": "https://data.waterpathogens.org",
+    "platform": "ckan",
+    "name": "The Global Water Pathogens Project (GWPP) Open Data Portal",
+    "country": "United States",
+    "sample": "eda3c64c-479e-4177-869c-93b3dc247a10"
   },
   {
     "base": "https://data.waterpointdata.org",
@@ -3790,10 +4627,18 @@
     "sample": "open-space-data"
   },
   {
+    "base": "https://data.wpcouncils.nsw.gov.au",
+    "platform": "opendatasoft",
+    "name": "Western Parkland Councils Open Data Portal",
+    "country": "Australia",
+    "sample": "catchment-areas-for-nsw-government-schools"
+  },
+  {
     "base": "https://data.wprdc.org",
     "platform": "ckan",
     "name": "data.wprdc.org (Western Pennsylvania Regional Data Center)",
-    "country": "United States"
+    "country": "United States",
+    "sample": "faf19fe1-4f68-4b2c-a166-31e6613531f4"
   },
   {
     "base": "https://data.wto.org",
@@ -3805,7 +4650,8 @@
     "base": "https://data.wu.ac.at/portal",
     "platform": "ckan",
     "name": "data.wu.ac.at Portal",
-    "country": "Austria"
+    "country": "Austria",
+    "sample": "d7e57258-5b16-4338-855c-ef70b7f42951"
   },
   {
     "base": "https://data.yorkopendata.org",
@@ -3817,7 +4663,8 @@
     "base": "https://data.zagreb.hr",
     "platform": "ckan",
     "name": "Open Data Zagreb",
-    "country": "Croatia"
+    "country": "Croatia",
+    "sample": "7ff5514d-0a1f-4f6c-86bd-8ed9a3c55eee"
   },
   {
     "base": "https://data4research.unimas.my",
@@ -3849,7 +4696,8 @@
     "base": "https://datacatalog.ditp.go.th",
     "platform": "ckan",
     "name": "DITP Data Catalog",
-    "country": "Thailand"
+    "country": "Thailand",
+    "sample": "dd633f3a-3f44-45a7-929c-13bc80d003bf"
   },
   {
     "base": "https://datacatalog.regione.emilia-romagna.it/catalogCTA",
@@ -3861,7 +4709,8 @@
     "base": "https://datacatalog.tat.or.th",
     "platform": "ckan",
     "name": "TAT Data Catalog",
-    "country": "Thailand"
+    "country": "Thailand",
+    "sample": "ff37619a-1c05-43c8-bbef-575ff4bd8fa8"
   },
   {
     "base": "https://datacatalogue.gov.ie",
@@ -3898,7 +4747,8 @@
     "base": "https://datagov.mot.go.th",
     "platform": "ckan",
     "name": "Transportation accounting system. MOT Data Catalog",
-    "country": "Thailand"
+    "country": "Thailand",
+    "sample": "6979a255-1cd2-4239-a20e-3433f9fad152"
   },
   {
     "base": "https://datahub.austintexas.gov",
@@ -3950,7 +4800,8 @@
     "base": "https://datalatih.siat.web.id",
     "platform": "ckan",
     "name": "Open Data Latih di Aceh",
-    "country": "Indonesia"
+    "country": "Indonesia",
+    "sample": "1b3653db-8311-4ca4-9611-398fb2180849"
   },
   {
     "base": "https://datamidsouth.opendatasoft.com",
@@ -3958,6 +4809,13 @@
     "name": "Data Midsouth",
     "country": "United States",
     "sample": "prek_capacity_2024"
+  },
+  {
+    "base": "https://datamx.io",
+    "platform": "ckan",
+    "name": "DataMX Open Data Portal",
+    "country": "Mexico",
+    "sample": "924b0ba9-38cf-46d9-a152-c31779a424f6"
   },
   {
     "base": "https://dataplatform.knmi.nl",
@@ -3975,7 +4833,8 @@
     "base": "https://dataportal.gov.tc",
     "platform": "ckan",
     "name": "Turks and Caicos Data Portal",
-    "country": "Turks and Caicos Islands"
+    "country": "Turks and Caicos Islands",
+    "sample": "555d3c9a-c58c-4edb-a7f1-763d693957ba"
   },
   {
     "base": "https://dataportal.ing.pan.pl",
@@ -3987,19 +4846,47 @@
     "base": "https://dataportal.material-digital.de",
     "platform": "ckan",
     "name": "PMD Dataportal",
-    "country": "Germany"
+    "country": "Germany",
+    "sample": "b0400b4d-1589-41a3-8603-1186055fcd13"
   },
   {
     "base": "https://dataportal.ponderful.eu",
     "platform": "ckan",
     "name": "PONDERFUL Information Platform",
-    "country": "European Union"
+    "country": "European Union",
+    "sample": "1023b3f1-2bf1-44c5-bc15-969117722c99"
+  },
+  {
+    "base": "https://dataportal.saeri.org",
+    "platform": "ckan",
+    "name": "Falkland Islands Data Portal",
+    "country": "Falkland Islands"
   },
   {
     "base": "https://dataportal.senckenberg.de",
     "platform": "ckan",
     "name": "Senckenberg (meta) data catalog",
     "country": "Germany"
+  },
+  {
+    "base": "https://dataratp.opendatasoft.com",
+    "platform": "opendatasoft",
+    "name": "RATP Open Data",
+    "country": "France",
+    "sample": "qualite-de-lair-mesuree-dans-la-gare-luxembourg"
+  },
+  {
+    "base": "https://dataratp2.opendatasoft.com",
+    "platform": "opendatasoft",
+    "name": "Not explicitly stated on provided page Open data portal",
+    "country": "France",
+    "sample": "qualite-de-lair-mesuree-dans-la-gare-luxembourg"
+  },
+  {
+    "base": "https://datarepo.mathso-srv.sze.hu",
+    "platform": "ckan",
+    "name": "MATHSO SZE Data Repository",
+    "country": "Hungary"
   },
   {
     "base": "https://datarepositorium.uminho.pt",
@@ -4011,7 +4898,8 @@
     "base": "https://datarepository.cabi.org",
     "platform": "ckan",
     "name": "CABI Data Repository",
-    "country": "United Kingdom"
+    "country": "United Kingdom",
+    "sample": "c91d3a96-6b2f-45ba-8c4b-955aaad497eb"
   },
   {
     "base": "https://datarepository.unive.it",
@@ -4029,6 +4917,13 @@
     "base": "https://dataset.jogjakota.go.id",
     "platform": "ckan",
     "name": "Open Data Kota Yogyakarta",
+    "country": "Indonesia",
+    "sample": "7413e69e-90ae-476f-9485-e0c674c18e4a"
+  },
+  {
+    "base": "https://dataset.lumbung.hutanharapan.id",
+    "platform": "ckan",
+    "name": "Hutan Harapan Lumbung Data",
     "country": "Indonesia"
   },
   {
@@ -4050,6 +4945,12 @@
     "country": "Indonesia"
   },
   {
+    "base": "https://datasets.lib.berkeley.edu",
+    "platform": "dataverse",
+    "name": "UC Berkeley Library Dataverse",
+    "country": "United States"
+  },
+  {
     "base": "https://datasets.up.edu.pe",
     "platform": "dataverse",
     "name": "Repositorio de Datos de la Universidad del Pacífico (DatasetsUP)",
@@ -4068,16 +4969,29 @@
     "country": "Saudi Arabia"
   },
   {
+    "base": "https://dataspace.hkust.edu.hk",
+    "platform": "dataverse",
+    "name": "DataSpace@HKUST",
+    "country": "Hong Kong"
+  },
+  {
     "base": "https://datastore.landcareresearch.co.nz",
     "platform": "ckan",
     "name": "Manaaki Whenua - Landcare Research DataStore",
-    "country": "New Zealand"
+    "country": "New Zealand",
+    "sample": "e24b14b1-49f9-4b6d-9553-b154b8bf2748"
   },
   {
     "base": "https://dataut.vegvesen.no",
     "platform": "ckan",
     "name": "Statens vegvesen dataportal",
     "country": "Norway"
+  },
+  {
+    "base": "https://datav.udec.cl",
+    "platform": "dataverse",
+    "name": "Repositorio de datos de la Universidad de Concepción",
+    "country": "Chile"
   },
   {
     "base": "https://datavaccin-covid.ameli.fr",
@@ -4153,6 +5067,12 @@
     "country": "United States"
   },
   {
+    "base": "https://dataverse.data-ai-lab.nl",
+    "platform": "dataverse",
+    "name": "Data+AI Lab Dataverse",
+    "country": "Netherlands"
+  },
+  {
     "base": "https://dataverse.datascience.insper.edu.br",
     "platform": "dataverse",
     "name": "Repositório de Dados Centro de Ciência de Dados Insper",
@@ -4219,6 +5139,12 @@
     "country": "United States"
   },
   {
+    "base": "https://dataverse.iit.it",
+    "platform": "dataverse",
+    "name": "Italian Institute of Technology (IIT)",
+    "country": "Italy"
+  },
+  {
     "base": "https://dataverse.ird.fr",
     "platform": "dataverse",
     "name": "IRD Data Catalog",
@@ -4261,6 +5187,18 @@
     "country": "Canada"
   },
   {
+    "base": "https://dataverse.lib.virginia.edu",
+    "platform": "dataverse",
+    "name": "LibraData (University of Virginia Dataverse)",
+    "country": "United States"
+  },
+  {
+    "base": "https://dataverse.ln.edu.hk",
+    "platform": "dataverse",
+    "name": "Lingnan Data Repository",
+    "country": "Hong Kong"
+  },
+  {
     "base": "https://dataverse.nl",
     "platform": "dataverse",
     "name": "DataverseNL Research Data Repository",
@@ -4271,6 +5209,12 @@
     "platform": "dataverse",
     "name": "Open Forest Data Dataverse",
     "country": "Poland"
+  },
+  {
+    "base": "https://dataverse.orc.gmu.edu",
+    "platform": "dataverse",
+    "name": "George Mason University Dataverse",
+    "country": "United States"
   },
   {
     "base": "https://dataverse.pushdom.ru",
@@ -4297,6 +5241,12 @@
     "country": "United States"
   },
   {
+    "base": "https://dataverse.uclouvain.be",
+    "platform": "dataverse",
+    "name": "Open Data @ UCLouvain",
+    "country": "Belgium"
+  },
+  {
     "base": "https://dataverse.udel.edu",
     "platform": "dataverse",
     "name": "UD Dataverse",
@@ -4321,10 +5271,22 @@
     "country": "Italy"
   },
   {
+    "base": "https://dataverse.unisimon.edu.co",
+    "platform": "dataverse",
+    "name": "UNISIMON Dataverse",
+    "country": "Colombia"
+  },
+  {
     "base": "https://dataverse.unr.edu.ar",
     "platform": "dataverse",
     "name": "Repositorio de Datos Académicos RDA-UNR",
     "country": "Argentina"
+  },
+  {
+    "base": "https://dataverse.up.edu.ph",
+    "platform": "dataverse",
+    "name": "University of the Philippines Dataverse",
+    "country": "Philippines"
   },
   {
     "base": "https://dataverse.vtti.vt.edu",
@@ -4351,6 +5313,13 @@
     "country": "Germany"
   },
   {
+    "base": "https://daten.greenpeace.de",
+    "platform": "ckan",
+    "name": "Greenpeace Datenportal",
+    "country": "Germany",
+    "sample": "c7d101dd-87b5-4f5a-916a-baa0842f960a"
+  },
+  {
     "base": "https://daten.sg.ch",
     "platform": "opendatasoft",
     "name": "Open Data Portal des Kantons St.Gallen und seiner Gemeinden",
@@ -4366,25 +5335,35 @@
     "base": "https://dati-coll.dfp.gov.it",
     "platform": "ckan",
     "name": "Open Data Ministro per la Pubblica Amministrazione",
-    "country": "Italy"
+    "country": "Italy",
+    "sample": "870ac35a-2ba0-4cf9-b3a8-3e01adc39a7e"
   },
   {
     "base": "https://dati.agcm.it",
     "platform": "ckan",
     "name": "Portale Open Data AGCM",
+    "country": "Italy",
+    "sample": "9bfe8fda-34ca-4ec5-bf11-ecd03ab6165a"
+  },
+  {
+    "base": "https://dati.agenziaitaliameteo.it",
+    "platform": "ckan",
+    "name": "Agenzia ItaliaMeteo Catalogo Open Data",
     "country": "Italy"
   },
   {
     "base": "https://dati.comune.deliceto.fg.it",
     "platform": "ckan",
     "name": "Portale dei Dati Aperti Comune di Deliceto",
-    "country": "Italy"
+    "country": "Italy",
+    "sample": "aed55591-69c7-42fd-b96a-1590c58e8117"
   },
   {
     "base": "https://dati.comune.fe.it",
     "platform": "ckan",
     "name": "Comune di Ferrara Open Data Portal",
-    "country": "Italy"
+    "country": "Italy",
+    "sample": "b45d3eab-4457-4dc4-b4fe-886fffd7e3e0"
   },
   {
     "base": "https://dati.comune.genova.it",
@@ -4408,25 +5387,36 @@
     "base": "https://dati.comune.milano.it",
     "platform": "ckan",
     "name": "OpenData Milano",
-    "country": "Italy"
+    "country": "Italy",
+    "sample": "f471dff0-d7a6-4616-9d66-b0348064da04"
   },
   {
     "base": "https://dati.comune.napoli.it",
     "platform": "ckan",
     "name": "Open Data Comune di Napoli",
-    "country": "Italy"
+    "country": "Italy",
+    "sample": "10623174-4d3e-47aa-bbc5-ca037bfe2def"
   },
   {
     "base": "https://dati.comune.rimini.it",
     "platform": "ckan",
     "name": "Comune di Rimini Open Data Portal",
-    "country": "Italy"
+    "country": "Italy",
+    "sample": "c830d028-5479-4716-86ea-4e33e355a3d4"
+  },
+  {
+    "base": "https://dati.comune.roma.it/catalog",
+    "platform": "ckan",
+    "name": "Roma Capitale Open Data Catalog",
+    "country": "Italy",
+    "sample": "de455e3a-d8ef-48a0-a725-832234c7217c"
   },
   {
     "base": "https://dati.consip.it",
     "platform": "ckan",
     "name": "Consip Opendata",
-    "country": "Italy"
+    "country": "Italy",
+    "sample": "eb8e938f-1b54-4d9f-8ac6-f9df9f541746"
   },
   {
     "base": "https://dati.emilia-romagna.it",
@@ -4438,7 +5428,8 @@
     "base": "https://dati.enea.it",
     "platform": "ckan",
     "name": "Open Data ENEA",
-    "country": "Italy"
+    "country": "Italy",
+    "sample": "82564375-0df4-457c-9bc5-92a5d749cda8"
   },
   {
     "base": "https://dati.lamma.toscana.it",
@@ -4450,7 +5441,8 @@
     "base": "https://dati.lazio.it",
     "platform": "ckan",
     "name": "Regione Lazio Open Data",
-    "country": "Italy"
+    "country": "Italy",
+    "sample": "d0bf6f6f-67ce-44b1-b5fa-a57ff654902e"
   },
   {
     "base": "https://dati.lnb.lv",
@@ -4462,43 +5454,82 @@
     "base": "https://dati.port.taranto.it",
     "platform": "ckan",
     "name": "Open Data Porto di Taranto",
+    "country": "Italy",
+    "sample": "bebfd6d2-22b8-4ba1-9a3b-de6f957fd20d"
+  },
+  {
+    "base": "https://dati.regione.liguria.it",
+    "platform": "ckan",
+    "name": "Open Data Regione Liguria",
     "country": "Italy"
+  },
+  {
+    "base": "https://dati.retecivica.bz.it",
+    "platform": "ckan",
+    "name": "Open Data Rete Civica Bolzano",
+    "country": "Italy"
+  },
+  {
+    "base": "https://dati.sian.it",
+    "platform": "ckan",
+    "name": "SIAN Open Data",
+    "country": "Italy",
+    "sample": "56afa60a-33bb-45b8-909b-38bf60085bf1"
   },
   {
     "base": "https://dati.toscana.it",
     "platform": "ckan",
     "name": "OpenData - Regione Toscana",
-    "country": "Italy"
+    "country": "Italy",
+    "sample": "c9e1897d-c18e-4a9f-a35c-e3fa8f6b7eb9"
   },
   {
     "base": "https://dati.trentino.it",
     "platform": "ckan",
     "name": "Trentino Open Data Portal",
-    "country": "Italy"
+    "country": "Italy",
+    "sample": "8b35c872-3613-4769-bf6b-ff87f3c28221"
   },
   {
     "base": "https://dati.unibo.it",
     "platform": "ckan",
     "name": "UniBo Data Catalog",
-    "country": "Italy"
+    "country": "Italy",
+    "sample": "8cbba6bd-1686-4828-b223-6f4dab477434"
   },
   {
     "base": "https://dati.unionevallesavio.it",
     "platform": "ckan",
     "name": "Unione dei Comuni Valle del Savio Data catalog",
+    "country": "Italy",
+    "sample": "05701242-df8f-43a5-bd7e-86a60eef9630"
+  },
+  {
+    "base": "https://dati.veneto.it/SpodCkanApi",
+    "platform": "ckan",
+    "name": "Open Data Veneto",
     "country": "Italy"
   },
   {
     "base": "https://datos-abiertos.venadotuerto.gob.ar",
     "platform": "ckan",
     "name": "Datos Abiertos Venado Tuerto",
-    "country": "Argentina"
+    "country": "Argentina",
+    "sample": "e153090f-1afd-4b27-a697-fcd4c617eead"
   },
   {
     "base": "https://datos-ckan.vigo.org",
     "platform": "ckan",
     "name": "Portal de Datos Abiertos del Ayuntamiento de Vigo",
-    "country": "Spain"
+    "country": "Spain",
+    "sample": "4bffcd20-f5e1-4a04-89b7-3cf45795f283"
+  },
+  {
+    "base": "https://datos.acumar.gob.ar",
+    "platform": "ckan",
+    "name": "Autoridad de Cuenca Matanza Riachuelo (ACUMAR) Data Catalog",
+    "country": "Argentina",
+    "sample": "38d673e6-2b9c-4e05-a9d2-d0c3b669d647"
   },
   {
     "base": "https://datos.alcobendas.org",
@@ -4507,22 +5538,43 @@
     "country": "Spain"
   },
   {
+    "base": "https://datos.avellaneda.gob.ar",
+    "platform": "ckan",
+    "name": "Portal de Datos Abiertos de Avellaneda",
+    "country": "Argentina"
+  },
+  {
     "base": "https://datos.aviles.es",
     "platform": "ckan",
     "name": "Datos Abiertos Ayuntamiento de Avilés",
-    "country": "Spain"
+    "country": "Spain",
+    "sample": "6e562933-a441-436c-9e07-7da7496340f3"
+  },
+  {
+    "base": "https://datos.bahia.gob.ar",
+    "platform": "ckan",
+    "name": "Open data portal - Municipio de Bahía Blanca",
+    "country": "Argentina"
   },
   {
     "base": "https://datos.cali.gov.co",
     "platform": "ckan",
     "name": "Datos Abiertos Cali",
-    "country": "Colombia"
+    "country": "Colombia",
+    "sample": "af1e2491-434f-4019-bf0d-20b94e8291df"
   },
   {
     "base": "https://datos.canarias.es/catalogos/general",
     "platform": "ckan",
     "name": "Open Data del Gobierno de Canarias",
-    "country": "Spain"
+    "country": "Spain",
+    "sample": "b0123b00-7ecb-44d5-aedd-5e4470fa5e04"
+  },
+  {
+    "base": "https://datos.catamarcaciudad.gob.ar",
+    "platform": "ckan",
+    "name": "Datos Abiertos Catamarca Capital",
+    "country": "Argentina"
   },
   {
     "base": "https://datos.cchs.csic.es",
@@ -4534,13 +5586,29 @@
     "base": "https://datos.chduero.es",
     "platform": "ckan",
     "name": "Datos abiertos Confederación Hidrográfica del Duero",
-    "country": "Spain"
+    "country": "Spain",
+    "sample": "05988b20-50e9-4306-961b-95a0d11f138e"
+  },
+  {
+    "base": "https://datos.ciudaddemendoza.gob.ar",
+    "platform": "ckan",
+    "name": "Data catalog of the City of Mendoza",
+    "country": "Argentina",
+    "sample": "dcf90a38-7e93-435d-960e-6d908ef64246"
   },
   {
     "base": "https://datos.cnbs.gob.hn",
     "platform": "ckan",
     "name": "Datos Abiertos CNBS",
-    "country": "Honduras"
+    "country": "Honduras",
+    "sample": "611f0b53-823e-4ea7-a503-63e167585996"
+  },
+  {
+    "base": "https://datos.comunidad.madrid",
+    "platform": "ckan",
+    "name": "Portal de Datos Abiertos de la Comunidad de Madrid",
+    "country": "Spain",
+    "sample": "3dacd589-ecca-485c-81b9-a61606b7199f"
   },
   {
     "base": "https://datos.conred.gob.gt",
@@ -4558,7 +5626,14 @@
     "base": "https://datos.emtmadrid.es",
     "platform": "ckan",
     "name": "Open Data EMT",
-    "country": "Spain"
+    "country": "Spain",
+    "sample": "5fcc0945-2cbd-46c3-801a-6a83f4167c11"
+  },
+  {
+    "base": "https://datos.entrerios.gov.ar",
+    "platform": "ckan",
+    "name": "Datos abiertos de Entre Rios",
+    "country": "Argentina"
   },
   {
     "base": "https://datos.go.cr",
@@ -4570,7 +5645,8 @@
     "base": "https://datos.gob.cl",
     "platform": "ckan",
     "name": "Portal de Datos Abiertos Chile",
-    "country": "Chile"
+    "country": "Chile",
+    "sample": "934b4b83-4fd4-476f-b8b4-ec5aa7e9157f"
   },
   {
     "base": "https://datos.gob.do",
@@ -4585,34 +5661,64 @@
     "country": "Spain"
   },
   {
+    "base": "https://datos.ine.gob.gt",
+    "platform": "ckan",
+    "name": "Datos Abiertos INE Guatemala",
+    "country": "Guatemala"
+  },
+  {
+    "base": "https://datos.jesusmaria.gov.ar",
+    "platform": "ckan",
+    "name": "Datos Jesús María",
+    "country": "Argentina"
+  },
+  {
     "base": "https://datos.jus.gob.ar",
     "platform": "ckan",
     "name": "Portal de Datos Justicia Argentina",
+    "country": "Argentina",
+    "sample": "da045e06-35cb-4bdd-9b5e-ddee6712c86c"
+  },
+  {
+    "base": "https://datos.loberia.gov.ar",
+    "platform": "ckan",
+    "name": "DATOS - Municipalidad de Lobería",
     "country": "Argentina"
   },
   {
     "base": "https://datos.madrid.es",
     "platform": "ckan",
     "name": "Portal de datos abiertos del Ayuntamiento de Madrid",
-    "country": "Spain"
+    "country": "Spain",
+    "sample": "50055-0-fuentes-mascotas"
+  },
+  {
+    "base": "https://datos.magyp.gob.ar",
+    "platform": "ckan",
+    "name": "Datos Agricultura, Ganaderia y Pesca",
+    "country": "Argentina",
+    "sample": "8fbbf6a5-44c9-4e89-895f-445f821e7029"
   },
   {
     "base": "https://datos.minfin.gob.gt",
     "platform": "ckan",
     "name": "Datos Abiertos Ministerio de Finanzas Públicas Guatemala",
-    "country": "Guatemala"
+    "country": "Guatemala",
+    "sample": "c4f9a2e2-df34-4f87-962a-4c4c34389aa1"
   },
   {
     "base": "https://datos.mininterior.gob.ar",
     "platform": "ckan",
     "name": "Datos Abiertos del Ministerio del Interior",
-    "country": "Argentina"
+    "country": "Argentina",
+    "sample": "0266261c-bf23-4c82-8581-03f7317ff501"
   },
   {
     "base": "https://datos.odepa.gob.cl",
     "platform": "ckan",
     "name": "ODEPA - Portal de Datos Abiertos",
-    "country": "Chile"
+    "country": "Chile",
+    "sample": "33f10516-acbe-4446-b633-68244b9b6b26"
   },
   {
     "base": "https://datos.parcan.es",
@@ -4621,16 +5727,36 @@
     "country": "Spain"
   },
   {
+    "base": "https://datos.produccion.gob.ar",
+    "platform": "ckan",
+    "name": "Datos Abiertos de Desarrollo Productivo",
+    "country": "Argentina",
+    "sample": "e9ffbef0-c8a3-4d7d-9c50-ae55a2a8f98e"
+  },
+  {
     "base": "https://datos.pucp.edu.pe",
     "platform": "dataverse",
     "name": "Portal de Datos Abiertos de la Pontificia Universidad Católica del Perú",
     "country": "Peru"
   },
   {
+    "base": "https://datos.riotercero.gob.ar",
+    "platform": "ckan",
+    "name": "Datos Abiertos Río Tercero",
+    "country": "Argentina"
+  },
+  {
     "base": "https://datos.slp.gob.mx",
     "platform": "ckan",
     "name": "Portal de Datos Abiertos del Estado de SLP",
     "country": "Mexico"
+  },
+  {
+    "base": "https://datos.transporte.gob.ar",
+    "platform": "ckan",
+    "name": "Datos abiertos de la Secretaría de Transporte",
+    "country": "Argentina",
+    "sample": "58873535-ff10-42bd-8db8-72f8ae15960f"
   },
   {
     "base": "https://datos.tsjbaires.gov.ar",
@@ -4657,6 +5783,12 @@
     "country": "Chile"
   },
   {
+    "base": "https://datos.ucn.cl",
+    "platform": "dataverse",
+    "name": "Repositorio de Datos UCN",
+    "country": "Chile"
+  },
+  {
     "base": "https://datos.uexternado.edu.co",
     "platform": "dataverse",
     "name": "Repositorio de Datos de Investigación Externado",
@@ -4678,7 +5810,8 @@
     "base": "https://datos.usinatandil.com.ar",
     "platform": "ckan",
     "name": "Usina Popular y Municipal de Tandil S.E.M.",
-    "country": "Argentina"
+    "country": "Argentina",
+    "sample": "b0977e2e-878f-4735-84e3-e8075f0f81ca"
   },
   {
     "base": "https://datos.veracruzmunicipio.gob.mx",
@@ -4687,22 +5820,43 @@
     "country": "Mexico"
   },
   {
+    "base": "https://datosabiertos-back.aguasdealicante.es",
+    "platform": "ckan",
+    "name": "Portal de Datos Abiertos - Aguas de Alicante",
+    "country": "Spain"
+  },
+  {
+    "base": "https://datosabiertos-chiclana.ogovsystem.com",
+    "platform": "ckan",
+    "name": "Portal de Datos Abiertos Chiclana",
+    "country": "Spain"
+  },
+  {
+    "base": "https://datosabiertos.apc.gob.es",
+    "platform": "ckan",
+    "name": "Datos Abiertos Autoridad Portuaria de Cartagena",
+    "country": "Spain"
+  },
+  {
     "base": "https://datosabiertos.ayto-alcorcon.es",
     "platform": "ckan",
     "name": "Ayuntamiento de Alcorcón Open Data Portal",
-    "country": "Spain"
+    "country": "Spain",
+    "sample": "3bd9b77d-51f4-45f1-b508-333b665a902e"
   },
   {
     "base": "https://datosabiertos.aytosanlorenzo.es",
     "platform": "ckan",
     "name": "Datos abiertos - San Lorenzo de El Escorial",
-    "country": "Spain"
+    "country": "Spain",
+    "sample": "875bcf7c-e3e7-49a7-aea2-02b7c58c7923"
   },
   {
     "base": "https://datosabiertos.bcie.org",
     "platform": "ckan",
     "name": "Datos Abiertos BCIE",
-    "country": "Honduras"
+    "country": "Honduras",
+    "sample": "a34382f2-9052-426d-97a9-20111d3dcd99"
   },
   {
     "base": "https://datosabiertos.bogota.gov.co",
@@ -4717,6 +5871,19 @@
     "country": "Ecuador"
   },
   {
+    "base": "https://datosabiertos.chiclana.es",
+    "platform": "ckan",
+    "name": "Datos Abiertos Chiclana",
+    "country": "Spain"
+  },
+  {
+    "base": "https://datosabiertos.dip-badajoz.es",
+    "platform": "ckan",
+    "name": "Portal de Datos Abiertos Diputación de Badajoz",
+    "country": "Spain",
+    "sample": "279515e0-9f86-45a4-88c8-a3b06db6802e"
+  },
+  {
     "base": "https://datosabiertos.dipcas.es",
     "platform": "opendatasoft",
     "name": "Open data portal Castellón Provincial Council",
@@ -4727,19 +5894,34 @@
     "base": "https://datosabiertos.elhierro.es",
     "platform": "ckan",
     "name": "Data catalog for El Hierro",
-    "country": "Spain"
+    "country": "Spain",
+    "sample": "659fad0d-7450-424e-b818-3acf0ad1613d"
+  },
+  {
+    "base": "https://datosabiertos.gob.go.cr",
+    "platform": "ckan",
+    "name": "Portal de Datos Abiertos",
+    "country": "Costa Rica"
+  },
+  {
+    "base": "https://datosabiertos.gualeguaychu.gov.ar",
+    "platform": "ckan",
+    "name": "Portal de Datos Abiertos - Municipalidad de Gualeguaychú",
+    "country": "Argentina"
   },
   {
     "base": "https://datosabiertos.infocdmx.org.mx",
     "platform": "ckan",
     "name": "Portal de Datos Abiertos INFOCDMX",
-    "country": "Mexico"
+    "country": "Mexico",
+    "sample": "1c67a43d-9db7-4cce-ab52-0ff5a11a4670"
   },
   {
     "base": "https://datosabiertos.ingenieria.usac.edu.gt",
     "platform": "ckan",
     "name": "Datos abiertos - Facultad de Ingeniería USAC",
-    "country": "Guatemala"
+    "country": "Guatemala",
+    "sample": "53732177-7cb8-4e0b-9af7-494505abe1b1"
   },
   {
     "base": "https://datosabiertos.lastorresdecotillas.es",
@@ -4751,7 +5933,15 @@
     "base": "https://datosabiertos.malaga.eu",
     "platform": "ckan",
     "name": "Datos abiertos Ayuntamiento de Málaga",
-    "country": "Spain"
+    "country": "Spain",
+    "sample": "6774b754-c0f7-4bf8-8c55-84a5d747084a"
+  },
+  {
+    "base": "https://datosabiertos.mendoza.gov.ar",
+    "platform": "ckan",
+    "name": "Datos Abiertos Mendoza",
+    "country": "Argentina",
+    "sample": "b888aa3d-c5ef-49ed-963c-4262315d1e88"
   },
   {
     "base": "https://datosabiertos.mspas.gob.gt",
@@ -4766,6 +5956,13 @@
     "country": "Costa Rica"
   },
   {
+    "base": "https://datosabiertos.navarra.es",
+    "platform": "ckan",
+    "name": "Portal de Gobierno Abierto de la Comunidad Foral de Navarra",
+    "country": "Spain",
+    "sample": "2f191abb-e1b8-4a96-a40a-26ac97b434b2"
+  },
+  {
     "base": "https://datosabiertos.puertollano.es",
     "platform": "ckan",
     "name": "Portal de Datos Abiertos Puertollano",
@@ -4775,31 +5972,36 @@
     "base": "https://datosabiertos.regiondemurcia.es",
     "platform": "ckan",
     "name": "Región de Murcia datos abiertos",
-    "country": "Spain"
+    "country": "Spain",
+    "sample": "61253e06-6721-42f7-a6dc-9f4af83d1d0a"
   },
   {
     "base": "https://datosabiertos.santaana.go.cr",
     "platform": "ckan",
     "name": "Portal de datos abiertos Santa Ana (CR)",
-    "country": "Costa Rica"
+    "country": "Costa Rica",
+    "sample": "d5da71bc-0b08-4423-bfa7-57a3978e6b4c"
   },
   {
     "base": "https://datosabiertos.unc.edu.ar",
     "platform": "ckan",
     "name": "UNCKAN - Universidad Nacional de Córdoba",
-    "country": "Argentina"
+    "country": "Argentina",
+    "sample": "200a30c2-62c7-40d9-9acf-ca41b58087fa"
   },
   {
     "base": "https://datosabiertos.valledelcauca.gov.co",
     "platform": "ckan",
     "name": "Datos Abiertos Valle del Cauca",
-    "country": "Colombia"
+    "country": "Colombia",
+    "sample": "84ee15db-daa2-430a-8b01-9ddea2826a65"
   },
   {
     "base": "https://datosabiertossalamanca.es",
     "platform": "ckan",
     "name": "Diputación de Salamanca Datos",
-    "country": "Spain"
+    "country": "Spain",
+    "sample": "c914b1a6-4673-4288-8613-d077f6d5b619"
   },
   {
     "base": "https://datosinvestigacion.repositorio.uc.cl",
@@ -4823,13 +6025,20 @@
     "base": "https://datosretc.mma.gob.cl",
     "platform": "ckan",
     "name": "El Registro de Emisiones y Transferencias de Contaminantes (RETC)",
-    "country": "Chile"
+    "country": "Chile",
+    "sample": "0a035936-aecc-42e7-bed0-1400f6234c01"
   },
   {
     "base": "https://db.sproutopencontent.com",
     "platform": "ckan",
     "name": "Sprout Open Content Agriculture Platform",
     "country": "Nigeria"
+  },
+  {
+    "base": "https://dcor.mpl.mpg.de",
+    "platform": "ckan",
+    "name": "DCOR Open Data Portal",
+    "country": "Germany"
   },
   {
     "base": "https://dedhamma.data.socrata.com",
@@ -4858,10 +6067,24 @@
     "country": "Brazil"
   },
   {
+    "base": "https://desq.quescren.ca",
+    "platform": "ckan",
+    "name": "Data Portal on English-Speaking Quebec",
+    "country": "Canada"
+  },
+  {
     "base": "https://detroitdata.org",
     "platform": "ckan",
     "name": "DetroitData",
-    "country": "United States"
+    "country": "United States",
+    "sample": "ebb9fc55-8545-4b7d-ab48-83e8b78b0036"
+  },
+  {
+    "base": "https://dgal.opendatasoft.com",
+    "platform": "opendatasoft",
+    "name": "MINISTERE DE L’AGRICULTURE, DE L’AGROALIMENTAIRE ET DE LA FORÊT",
+    "country": "France",
+    "sample": "export_alimconfiance"
   },
   {
     "base": "https://dgefp.opendatasoft.com",
@@ -4871,10 +6094,23 @@
     "sample": "annuaire-du-spe"
   },
   {
+    "base": "https://digitalwallonia.opendatasoft.com",
+    "platform": "opendatasoft",
+    "name": "Open Data Wallonie-Bruxelles (ODWB)",
+    "country": "Belgium",
+    "sample": "stat_mouvements_mutationssor_2017"
+  },
+  {
     "base": "https://digitizationknowledge.org",
     "platform": "ckan",
     "name": "Digitization Knowledge",
     "country": "United States"
+  },
+  {
+    "base": "https://digitwin.geoecomar.ro",
+    "platform": "ckan",
+    "name": "The Digital Twin of Romania's Coastal Zone",
+    "country": "Romania"
   },
   {
     "base": "https://dipucordoba-opendata.e-admin.es",
@@ -4886,19 +6122,33 @@
     "base": "https://discover.data.vic.gov.au",
     "platform": "ckan",
     "name": "Victoria open data platform",
-    "country": "Australia"
+    "country": "Australia",
+    "sample": "8a1ad782-3d60-4c34-8cd8-f11c031947b7"
+  },
+  {
+    "base": "https://discovery.opendatasoft.com",
+    "platform": "opendatasoft",
+    "name": "Opendatasoft Discovery Catalog",
+    "country": "World"
   },
   {
     "base": "https://diw-dataset.diw.go.th",
     "platform": "ckan",
     "name": "Department of Industrial Works Data Catalog",
-    "country": "Thailand"
+    "country": "Thailand",
+    "sample": "2271d6e9-cac4-4473-bf2b-e948b4ea2d36"
   },
   {
     "base": "https://dmportal.biodata.pt",
     "platform": "dataverse",
     "name": "BioData.pt Data Management Portal",
     "country": "Portugal"
+  },
+  {
+    "base": "https://dms.hiv.health.gov.mw",
+    "platform": "ckan",
+    "name": "Department of HIV and AIDS Document Management System",
+    "country": "Malawi"
   },
   {
     "base": "https://do101mtl.opendatasoft.com",
@@ -4910,13 +6160,22 @@
     "base": "https://doi.nioz.nl",
     "platform": "ckan",
     "name": "NIOZ Data Repository",
-    "country": "Netherlands"
+    "country": "Netherlands",
+    "sample": "3ce9f982-32ed-4476-8f93-4a2d6f8f7e6d"
+  },
+  {
+    "base": "https://donnees.hydroquebec.com",
+    "platform": "opendatasoft",
+    "name": "Données ouvertes Hydro-Québec",
+    "country": "Canada",
+    "sample": "donnees-hydrometriques"
   },
   {
     "base": "https://donnees.montreal.ca",
     "platform": "ckan",
     "name": "Ville de Montréal Open Data",
-    "country": "Canada"
+    "country": "Canada",
+    "sample": "3e9f7b96-3f25-4404-a5ad-22d9a31060e6"
   },
   {
     "base": "https://donnees.onicse.uqat.ca",
@@ -4928,7 +6187,8 @@
     "base": "https://donneesquebec.ca",
     "platform": "ckan",
     "name": "Données Québec",
-    "country": "Canada"
+    "country": "Canada",
+    "sample": "061c8cb7-ca4e-45be-a990-61fce7e7d2dc"
   },
   {
     "base": "https://dp.lmtgtm.org",
@@ -4947,13 +6207,28 @@
     "base": "https://dulieumo.caobang.gov.vn",
     "platform": "ckan",
     "name": "Cổng dữ liệu mở Cao Bằng",
-    "country": "Vietnam"
+    "country": "Vietnam",
+    "sample": "237cd661-f4a5-4662-a472-2b140945334b"
   },
   {
     "base": "https://dv.dataverse.lv",
     "platform": "dataverse",
     "name": "DataverseLV",
     "country": "Latvia"
+  },
+  {
+    "base": "https://e-agre.opendatasoft.com",
+    "platform": "opendatasoft",
+    "name": "Ministere de l'Agriculture",
+    "country": "France",
+    "sample": "e-agre-agrements-test"
+  },
+  {
+    "base": "https://e-redes.opendatasoft.com",
+    "platform": "opendatasoft",
+    "name": "E-REDES Open Data Portal",
+    "country": "Portugal",
+    "sample": "consumos-faturados-por-periodo-de-consumo-ea-por-setor-atividade"
   },
   {
     "base": "https://edatos.consorciomadrono.es",
@@ -4994,6 +6269,12 @@
     "country": "Indonesia"
   },
   {
+    "base": "https://electricitynorthwest.opendatasoft.com",
+    "platform": "opendatasoft",
+    "name": "SP Electricity North West Open Data Portal",
+    "country": "United Kingdom"
+  },
+  {
     "base": "https://embed.aging-research.group",
     "platform": "ckan",
     "name": "Analytics Core - Cancer and Aging Research Group",
@@ -5009,7 +6290,8 @@
     "base": "https://energydata.info",
     "platform": "ckan",
     "name": "World Bank Group Open Data Portal",
-    "country": "World"
+    "country": "World",
+    "sample": "d84c8a33-1d3f-4eb6-81b8-844017d79345"
   },
   {
     "base": "https://enseignement-agricole.opendatasoft.com",
@@ -5047,7 +6329,15 @@
     "base": "https://espaidedades.dadess.cat",
     "platform": "ckan",
     "name": "Espai de dades de l'ESS",
-    "country": "Spain"
+    "country": "Spain",
+    "sample": "553ff19f-b314-4910-8e54-e1e1293e5923"
+  },
+  {
+    "base": "https://etiolles-grandparissud.opendatasoft.com",
+    "platform": "opendatasoft",
+    "name": "Etiolles",
+    "country": "France",
+    "sample": "sans-nomequipements-publics-de-grand-paris-sud"
   },
   {
     "base": "https://eurobodalla.opendatasoft.com",
@@ -5057,10 +6347,18 @@
     "sample": "bin-sensors-ubidots-historical"
   },
   {
+    "base": "https://evrycourcouronnes-grandparissud.opendatasoft.com",
+    "platform": "opendatasoft",
+    "name": "GPS - Grand Paris Sud Open data portal",
+    "country": "France",
+    "sample": "cartographie-acteurs-inclusion-numerique-grand-paris-sud-authorisation-dapparait"
+  },
+  {
     "base": "https://fair3r.fr",
     "platform": "ckan",
     "name": "Fair3R",
-    "country": "France"
+    "country": "France",
+    "sample": "55720f60-fb96-46cf-b4dd-36dcd1a17cde"
   },
   {
     "base": "https://fiscalfocus.pittsburghpa.gov",
@@ -5096,6 +6394,13 @@
     "country": "United States"
   },
   {
+    "base": "https://fusioncenter.nhit.org",
+    "platform": "socrata",
+    "name": "NHIT Data Fusion Center®",
+    "country": "United States",
+    "sample": "au6i-gcx8"
+  },
+  {
     "base": "https://gagnis.hi.is",
     "platform": "dataverse",
     "name": "DATICE Dataverse",
@@ -5108,22 +6413,57 @@
     "country": "Thailand"
   },
   {
+    "base": "https://gdcatalog.codi.or.th",
+    "platform": "ckan",
+    "name": "Community Organization Development Institute open data``",
+    "country": "Thailand",
+    "sample": "ca1a1246-e586-49d7-90de-97bda629592b"
+  },
+  {
+    "base": "https://gdcatalog.dlt.go.th",
+    "platform": "ckan",
+    "name": "Department of Land Transport Government Data Catalog",
+    "country": "Thailand",
+    "sample": "73b73498-7507-41cd-b704-3b87ec3d23a3"
+  },
+  {
+    "base": "https://gdcatalog.egat.co.th",
+    "platform": "ckan",
+    "name": "EGAT Government Data Catalog",
+    "country": "Thailand",
+    "sample": "efaef744-0262-4543-98b4-23ef5658b1e6"
+  },
+  {
     "base": "https://gdcatalog.go.th",
     "platform": "ckan",
     "name": "Government Data Catalog (GD Catalog)",
     "country": "Thailand"
   },
   {
+    "base": "https://gdcatalog.m-culture.go.th",
+    "platform": "ckan",
+    "name": "Ministry of Culture Government Data Catalog",
+    "country": "Thailand"
+  },
+  {
     "base": "https://gdcatalog.nha.co.th",
     "platform": "ckan",
     "name": "National Housing Authority data portal",
-    "country": "Thailand"
+    "country": "Thailand",
+    "sample": "7a2cf22a-1a7a-4af7-bd72-34394d68eb9b"
   },
   {
     "base": "https://gdcatalog.nxpo.or.th",
     "platform": "ckan",
     "name": "NXPO Data Catalog",
     "country": "Thailand"
+  },
+  {
+    "base": "https://geocatalogus.nl",
+    "platform": "ckan",
+    "name": "Geocatalogus Open Data Portal",
+    "country": "Netherlands",
+    "sample": "6cc9f044-14f0-45fd-8801-5608731a416c"
   },
   {
     "base": "https://geodata.katrineholm.se",
@@ -5153,7 +6493,8 @@
     "base": "https://gifu-opendata.pref.gifu.lg.jp",
     "platform": "ckan",
     "name": "Gifu prefecture open data",
-    "country": "Japan"
+    "country": "Japan",
+    "sample": "5c7f9036-002c-4a4a-b26e-e0aff95b2ebf"
   },
   {
     "base": "https://gnb.socrata.com",
@@ -5180,7 +6521,8 @@
     "base": "https://guideorientation.spot.mq",
     "platform": "ckan",
     "name": "Guide Orientation SPOT Martinique",
-    "country": "France"
+    "country": "France",
+    "sample": "48fc2764-78cc-4521-ae95-cf8d63832d7c"
   },
   {
     "base": "https://hardmin.heal-link.gr",
@@ -5189,10 +6531,25 @@
     "country": "Greece"
   },
   {
+    "base": "https://hautespyrenees.opendatasoft.com",
+    "platform": "opendatasoft",
+    "name": "OpenData du Département des Hautes-Pyrénées",
+    "country": "France",
+    "sample": "departementdeshautespyrenees_leg2024-r-definitifs-1ertour-par-commune-hp65"
+  },
+  {
+    "base": "https://hauts-de-france-dataeducation.opendatasoft.com",
+    "platform": "opendatasoft",
+    "name": "Open Data de la région académique Hauts-de-France",
+    "country": "France",
+    "sample": "indices-de-position-sociale-des-colleges-a-partir-de-2023"
+  },
+  {
     "base": "https://hcs.chrr.ohio-state.edu",
     "platform": "ckan",
     "name": "CHRR HCS Repository",
-    "country": "United States"
+    "country": "United States",
+    "sample": "3f952b00-60dc-44c5-8f32-8cbfa8b2f588"
   },
   {
     "base": "https://health.data.ny.gov",
@@ -5252,19 +6609,28 @@
     "base": "https://hrdi.gdcatalog.go.th",
     "platform": "ckan",
     "name": "HRDI Data Catalog",
-    "country": "Thailand"
+    "country": "Thailand",
+    "sample": "fec39546-0341-4d2a-9a29-d0ab2d233cd0"
   },
   {
     "base": "https://hub.mph.in.gov",
     "platform": "ckan",
     "name": "Indiana Data Hub",
-    "country": "United States"
+    "country": "United States",
+    "sample": "2f29f743-ecbf-412c-873b-7657139ff9e8"
+  },
+  {
+    "base": "https://iatiregistry.org",
+    "platform": "ckan",
+    "name": "IATI Registry",
+    "country": "World"
   },
   {
     "base": "https://ibestat.es/edatos/apps/catalogo",
     "platform": "ckan",
     "name": "Catálogo de datos abiertos del IBESTAT",
-    "country": "Spain"
+    "country": "Spain",
+    "sample": "6109440c-ae86-4c0e-a3d6-63e46e15288c"
   },
   {
     "base": "https://ifj.rodbuk.pl",
@@ -5286,6 +6652,12 @@
     "sample": "upy9-6ni8"
   },
   {
+    "base": "https://indata.cedia.edu.ec",
+    "platform": "dataverse",
+    "name": "CEDIA Research Data Repository",
+    "country": "Ecuador"
+  },
+  {
     "base": "https://india.climateverse.net",
     "platform": "dataverse",
     "name": "Climateverse India",
@@ -5295,7 +6667,8 @@
     "base": "https://indicepa.gov.it/ipa-dati",
     "platform": "ckan",
     "name": "Indice dei domicili digitali della pubblica amministrazione e dei Gestori del pubblici servizi",
-    "country": "Italy"
+    "country": "Italy",
+    "sample": "6d82313c-bcdc-4eb3-ba63-7bc6de644726"
   },
   {
     "base": "https://indio.data.socrata.com",
@@ -5303,6 +6676,13 @@
     "name": "City of Indio Open Finance",
     "country": "United States",
     "sample": "3tyh-g5za"
+  },
+  {
+    "base": "https://info-financiere.gouv.fr",
+    "platform": "opendatasoft",
+    "name": "info-financiere catalog",
+    "country": "France",
+    "sample": "sous-type-dinformation"
   },
   {
     "base": "https://inforepositorio.se.df.gov.br",
@@ -5315,6 +6695,13 @@
     "platform": "dataverse",
     "name": "KEEN Data Management Platform",
     "country": "Germany"
+  },
+  {
+    "base": "https://internal.open.piercecountywa.gov",
+    "platform": "socrata",
+    "name": "Pierce County, WA Data Catalog",
+    "country": "United States",
+    "sample": "3t8d-kwda"
   },
   {
     "base": "https://investigacionartes.mincultura.gov.co",
@@ -5339,13 +6726,22 @@
     "base": "https://jaljulia.datacity.org.il",
     "platform": "ckan",
     "name": "Jaljulia Open Data Portal",
-    "country": "Israel"
+    "country": "Israel",
+    "sample": "8ad46762-a1cf-4e24-b7bc-b0e765970f9c"
   },
   {
     "base": "https://jerusalem.datacity.org.il",
     "platform": "ckan",
     "name": "Jerusalem Open Data Portal",
-    "country": "Israel"
+    "country": "Israel",
+    "sample": "769995eb-5c11-4aef-8951-03d79c4ee41d"
+  },
+  {
+    "base": "https://journal-officiel-datadila.opendatasoft.com",
+    "platform": "opendatasoft",
+    "name": "Journal officiel data DILA",
+    "country": "France",
+    "sample": "departements_academies_list"
   },
   {
     "base": "https://journaldata.zbw.eu",
@@ -5357,7 +6753,8 @@
     "base": "https://justicehub.in",
     "platform": "ckan",
     "name": "Justice Hub Legal & Justice Data",
-    "country": "India"
+    "country": "India",
+    "sample": "f38b750b-399a-4bd3-80e8-d98b0091a3f3"
   },
   {
     "base": "https://kalasin.gdcatalog.go.th",
@@ -5366,34 +6763,59 @@
     "country": "Thailand"
   },
   {
+    "base": "https://kamphaengphet.gdcatalog.go.th",
+    "platform": "ckan",
+    "name": "Kamphaeng Phet Provincial Open Data Portal",
+    "country": "Thailand",
+    "sample": "986572e0-5560-432c-8755-7894c2fd2f8d"
+  },
+  {
     "base": "https://kanchanaburi.gdcatalog.go.th",
     "platform": "ckan",
     "name": "Kanchanaburi Provincial Open Data Portal",
-    "country": "Thailand"
+    "country": "Thailand",
+    "sample": "1b693e24-0ddf-47b8-8d0f-420a0bc8c5b2"
   },
   {
     "base": "https://katalog.data.gorontalokota.go.id",
     "platform": "ckan",
     "name": "Satu Data Kota Gorontalo",
-    "country": "Indonesia"
+    "country": "Indonesia",
+    "sample": "4faeaadc-d459-4150-a339-69b7fb829a32"
+  },
+  {
+    "base": "https://katalog.rundertischgis.de",
+    "platform": "ckan",
+    "name": "Runder Tisch GIS Open Data Portal",
+    "country": "Germany"
   },
   {
     "base": "https://katalogdata.cilegon.go.id",
     "platform": "ckan",
     "name": "Katalogdata Cilegon",
-    "country": "Indonesia"
+    "country": "Indonesia",
+    "sample": "ae202650-9366-4fbb-ab04-46bcae0eb036"
   },
   {
     "base": "https://katalogdata.kemenpar.go.id",
     "platform": "ckan",
     "name": "Satu Data Pariwisata",
-    "country": "Indonesia"
+    "country": "Indonesia",
+    "sample": "1cd276de-6748-4814-bca8-86832310e738"
   },
   {
     "base": "https://kfar-saba.datacity.org.il",
     "platform": "ckan",
     "name": "Kfar Saba Open Data Portal",
-    "country": "Israel"
+    "country": "Israel",
+    "sample": "a0a72d56-efeb-4895-b274-ba33f2e08299"
+  },
+  {
+    "base": "https://khonkaen.gdcatalog.go.th",
+    "platform": "ckan",
+    "name": "Khon Kaen Provincial Open Data Portal",
+    "country": "Thailand",
+    "sample": "986572e0-5560-432c-8755-7894c2fd2f8d"
   },
   {
     "base": "https://kirklandwa.data.socrata.com",
@@ -5418,7 +6840,8 @@
     "base": "https://krabi.gdcatalog.go.th",
     "platform": "ckan",
     "name": "Krabi Provincial Open Data Portal",
-    "country": "Thailand"
+    "country": "Thailand",
+    "sample": "986572e0-5560-432c-8755-7894c2fd2f8d"
   },
   {
     "base": "https://kumedata.ulagos.cl",
@@ -5436,19 +6859,29 @@
     "base": "https://lampang-local.gdcatalog.go.th",
     "platform": "ckan",
     "name": "Lampang Local Government Open Data Portal",
-    "country": "Thailand"
+    "country": "Thailand",
+    "sample": "81f3c1dc-d9ef-450f-afb9-bc29793f59e8"
   },
   {
     "base": "https://lampang.gdcatalog.go.th",
     "platform": "ckan",
     "name": "Lampang Provincial Open Data Portal",
-    "country": "Thailand"
+    "country": "Thailand",
+    "sample": "986572e0-5560-432c-8755-7894c2fd2f8d"
   },
   {
     "base": "https://lamphun-local.gdcatalog.go.th",
     "platform": "ckan",
     "name": "Lamphun Local Government Open Data Portal",
-    "country": "Thailand"
+    "country": "Thailand",
+    "sample": "951e056f-5cbb-4ebd-9b59-b38b1007a03d"
+  },
+  {
+    "base": "https://lamphun.gdcatalog.go.th",
+    "platform": "ckan",
+    "name": "Lamphun Provincial Open Data Portal",
+    "country": "Thailand",
+    "sample": "2446c264-3f68-4c79-ac44-dd9db8f07ebf"
   },
   {
     "base": "https://landuseopportunities.nz",
@@ -5466,13 +6899,35 @@
     "base": "https://lcrdigitalcommons.com",
     "platform": "ckan",
     "name": "Liverpool Digital Commons",
-    "country": "United Kingdom"
+    "country": "United Kingdom",
+    "sample": "4feb37a1-73e7-42e6-81b0-9f0f40145c1a"
+  },
+  {
+    "base": "https://lddcatalog.ldd.go.th",
+    "platform": "ckan",
+    "name": "Department of Land Development Accounting System",
+    "country": "Thailand",
+    "sample": "fb224ee3-0523-4caa-b6b1-49bc5f16e2d3"
+  },
+  {
+    "base": "https://lguerriero.opendatasoft.com",
+    "platform": "opendatasoft",
+    "name": "OpenDataSoft Open Data Portal",
+    "country": "World",
+    "sample": "abondance-relative-des-elements-chimiques-sur-terre-et-dans-lunivers"
   },
   {
     "base": "https://lida.dataverse.lt",
     "platform": "dataverse",
     "name": "Lithuanian Data Archive for Social Sciences and Humanities (LiDA)",
     "country": "Lithuania"
+  },
+  {
+    "base": "https://lieusaint-grandparissud.opendatasoft.com",
+    "platform": "opendatasoft",
+    "name": "Lieusaint",
+    "country": "France",
+    "sample": "effectifs-ecoles-elementaires-2019-2020-ville-de-lieusaint"
   },
   {
     "base": "https://lifesciences.datastations.nl",
@@ -5503,13 +6958,15 @@
     "base": "https://loei.gdcatalog.go.th",
     "platform": "ckan",
     "name": "Loei Provincial Open Data Portal",
-    "country": "Thailand"
+    "country": "Thailand",
+    "sample": "f9c20e17-17db-4cf3-8868-b1b66795227f"
   },
   {
     "base": "https://lopburi.gdcatalog.go.th",
     "platform": "ckan",
     "name": "Lop Buri Provincial Open Data Portal",
-    "country": "Thailand"
+    "country": "Thailand",
+    "sample": "986572e0-5560-432c-8755-7894c2fd2f8d"
   },
   {
     "base": "https://lore.list.lu",
@@ -5521,19 +6978,28 @@
     "base": "https://maale-adummim.datacity.org.il",
     "platform": "ckan",
     "name": "Ma'ale Adumim Open Data Portal",
-    "country": "Israel"
+    "country": "Israel",
+    "sample": "07b77d4e-bc7b-4d2b-b9df-b2a9cf116110"
   },
   {
     "base": "https://maehongson.gdcatalog.go.th",
     "platform": "ckan",
     "name": "Mae Hong Son Provincial Open Data Portal",
-    "country": "Thailand"
+    "country": "Thailand",
+    "sample": "8785fd19-204d-42ff-b42d-87852c19e7db"
   },
   {
     "base": "https://mahasarakham.gdcatalog.go.th",
     "platform": "ckan",
     "name": "Maha Sarakham Provincial Open Data Portal",
-    "country": "Thailand"
+    "country": "Thailand",
+    "sample": "29a5867a-19aa-4171-b768-9258a6992d92"
+  },
+  {
+    "base": "https://makerere-university-ai4d-hub.emergentai.ug",
+    "platform": "ckan",
+    "name": "Makerere University Data Platform",
+    "country": "Uganda"
   },
   {
     "base": "https://manajemen-satudata.bangka.go.id",
@@ -5564,7 +7030,8 @@
     "base": "https://mental-data.datacity.org.il",
     "platform": "ckan",
     "name": "Mental Health Data Portal",
-    "country": "Israel"
+    "country": "Israel",
+    "sample": "0d8b779b-6fda-4a50-95f7-bc366e5b0062"
   },
   {
     "base": "https://metadata.macmatlas.net",
@@ -5577,6 +7044,20 @@
     "platform": "ckan",
     "name": "MPCDF Metadata",
     "country": "Germany"
+  },
+  {
+    "base": "https://metroairports.data.socrata.com",
+    "platform": "socrata",
+    "name": "MAC Sustainability | Sustainability - Metro Airports",
+    "country": "United States",
+    "sample": "wk4f-seet"
+  },
+  {
+    "base": "https://meudon-seineouest.opendatasoft.com",
+    "platform": "opendatasoft",
+    "name": "Meudon",
+    "country": "France",
+    "sample": "horodateurs"
   },
   {
     "base": "https://mhridataverse.medstar.net",
@@ -5592,6 +7073,19 @@
     "sample": "nz55-nag5"
   },
   {
+    "base": "https://microdatos.sunat.gob.pe",
+    "platform": "dataverse",
+    "name": "Repositorio de Datos de Investigación SUNAT",
+    "country": "Peru"
+  },
+  {
+    "base": "https://midas.hsl.harvard.edu",
+    "platform": "ckan",
+    "name": "Marcus Institute Data Archive",
+    "country": "United States",
+    "sample": "9e706155-cc91-4509-aa3f-4da9228b5875"
+  },
+  {
     "base": "https://mischooldata.data.socrata.com",
     "platform": "socrata",
     "name": "MI School Data Open Data Portal",
@@ -5605,11 +7099,30 @@
     "country": "Italy"
   },
   {
+    "base": "https://mldata.opendata.ai",
+    "platform": "ckan",
+    "name": "mldata.opendata.ai: The Provenance Sandbox",
+    "country": "World"
+  },
+  {
+    "base": "https://mobidata-bw.de",
+    "platform": "ckan",
+    "name": "MobiData BW®",
+    "country": "Germany",
+    "sample": "c150f434-a792-401d-a81c-40af4da06323"
+  },
+  {
     "base": "https://moenchengladbach.opendatasoft.com",
     "platform": "opendatasoft",
     "name": "OpenData Stadt Mönchengladbach",
     "country": "Germany",
     "sample": "bevoelkerung-alter-staatsangehoerigkeit-20211231"
+  },
+  {
+    "base": "https://montilla-opendata.e-admin.es",
+    "platform": "ckan",
+    "name": "Datos abiertos Montilla",
+    "country": "Spain"
   },
   {
     "base": "https://montoro-opendata.e-admin.es",
@@ -5618,10 +7131,18 @@
     "country": "Spain"
   },
   {
+    "base": "https://moreno-valley.data.socrata.com",
+    "platform": "socrata",
+    "name": "Open Data | City of Moreno Valley",
+    "country": "United States",
+    "sample": "qpw5-2938"
+  },
+  {
     "base": "https://mukdahan.gdcatalog.go.th",
     "platform": "ckan",
     "name": "Mukdahan Provincial Open Data Portal",
-    "country": "Thailand"
+    "country": "Thailand",
+    "sample": "986572e0-5560-432c-8755-7894c2fd2f8d"
   },
   {
     "base": "https://mxrdr.icm.edu.pl",
@@ -5630,16 +7151,25 @@
     "country": "Poland"
   },
   {
+    "base": "https://nakhonnayok.gdcatalog.go.th",
+    "platform": "ckan",
+    "name": "Nakhon Nayok Provincial Open Data Portal",
+    "country": "Thailand",
+    "sample": "986572e0-5560-432c-8755-7894c2fd2f8d"
+  },
+  {
     "base": "https://nakhonpathom.gdcatalog.go.th",
     "platform": "ckan",
     "name": "Nakhon Pathom Provincial Open Data Portal",
-    "country": "Thailand"
+    "country": "Thailand",
+    "sample": "986572e0-5560-432c-8755-7894c2fd2f8d"
   },
   {
     "base": "https://nakhonphanom.gdcatalog.go.th",
     "platform": "ckan",
     "name": "Nakhon Phanom Provincial Open Data Portal",
-    "country": "Thailand"
+    "country": "Thailand",
+    "sample": "af9a3547-507a-485d-88de-858d7bc25d37"
   },
   {
     "base": "https://nakhonratchasima-local.gdcatalog.go.th",
@@ -5663,13 +7193,15 @@
     "base": "https://nakhonsawan.gdcatalog.go.th",
     "platform": "ckan",
     "name": "Nakhon Sawan Provincial Open Data Portal",
-    "country": "Thailand"
+    "country": "Thailand",
+    "sample": "0072dbe3-f9d0-4b1f-a3e9-345572fe3fce"
   },
   {
     "base": "https://nakhonsithammarat.gdcatalog.go.th",
     "platform": "ckan",
     "name": "Nakhon Si Thammarat Provincial Open Data Portal",
-    "country": "Thailand"
+    "country": "Thailand",
+    "sample": "9c1a9558-1341-47ea-ab79-b2ef89ed0b7e"
   },
   {
     "base": "https://nan-local.gdcatalog.go.th",
@@ -5681,7 +7213,8 @@
     "base": "https://nan.gdcatalog.go.th",
     "platform": "ckan",
     "name": "Nan Provincial Open Data Portal",
-    "country": "Thailand"
+    "country": "Thailand",
+    "sample": "986572e0-5560-432c-8755-7894c2fd2f8d"
   },
   {
     "base": "https://nandy-grandparissud.opendatasoft.com",
@@ -5693,7 +7226,8 @@
     "base": "https://narathiwat.gdcatalog.go.th",
     "platform": "ckan",
     "name": "Narathiwat Provincial Open Data Portal",
-    "country": "Thailand"
+    "country": "Thailand",
+    "sample": "3d54c585-26fe-4cf9-b50e-c0c64b352523"
   },
   {
     "base": "https://national-cycling-data-exchange.ncdap.org",
@@ -5702,22 +7236,43 @@
     "country": "Australia"
   },
   {
+    "base": "https://natwork-data-portal.iti.gr",
+    "platform": "ckan",
+    "name": "NATWORK Data Portal",
+    "country": "Greece",
+    "sample": "ff293242-dc9a-4e25-8670-6cb2f550d475"
+  },
+  {
     "base": "https://ndotdata.nebraska.gov",
     "platform": "ckan",
     "name": "Nebraska Department of Transportation Open Data",
-    "country": "United States"
+    "country": "United States",
+    "sample": "70218a10-cb51-4382-bed7-d1916b5e3230"
   },
   {
     "base": "https://netanya.datacity.org.il",
     "platform": "ckan",
     "name": "Netanya Open Data Portal",
-    "country": "Israel"
+    "country": "Israel",
+    "sample": "a7c2e3e2-1d3a-4acd-a342-0928f6eaadc4"
+  },
+  {
+    "base": "https://nfdirepo.fokus.fraunhofer.de",
+    "platform": "dataverse",
+    "name": "NFDI Repo (Fraunhofer FOKUS)",
+    "country": "Germany"
   },
   {
     "base": "https://ngodata.ru",
     "platform": "ckan",
     "name": "Данные НКО",
     "country": "Russian Federation"
+  },
+  {
+    "base": "https://nienetworks.opendatasoft.com",
+    "platform": "opendatasoft",
+    "name": "NIE Networks Open Data Hub",
+    "country": "United Kingdom"
   },
   {
     "base": "https://nihr.opendatasoft.com",
@@ -5730,19 +7285,22 @@
     "base": "https://nongbualamphu-local.gdcatalog.go.th",
     "platform": "ckan",
     "name": "Nong Bua Lam Phu Local Government Open Data Portal",
-    "country": "Thailand"
+    "country": "Thailand",
+    "sample": "6f89442c-0002-4455-8a9b-a41016e894dd"
   },
   {
     "base": "https://nongbualamphu.gdcatalog.go.th",
     "platform": "ckan",
     "name": "Nong Bua Lam Phu Provincial Open Data Portal",
-    "country": "Thailand"
+    "country": "Thailand",
+    "sample": "b6e48d21-26d3-464f-b275-93a1060732eb"
   },
   {
     "base": "https://nongkhai.gdcatalog.go.th",
     "platform": "ckan",
     "name": "Nong Khai Provincial Open Data Portal",
-    "country": "Thailand"
+    "country": "Thailand",
+    "sample": "986572e0-5560-432c-8755-7894c2fd2f8d"
   },
   {
     "base": "https://nonthaburi-local.gdcatalog.go.th",
@@ -5754,13 +7312,35 @@
     "base": "https://nonthaburi.gdcatalog.go.th",
     "platform": "ckan",
     "name": "Nonthaburi Provincial Open Data Portal",
-    "country": "Thailand"
+    "country": "Thailand",
+    "sample": "986572e0-5560-432c-8755-7894c2fd2f8d"
+  },
+  {
+    "base": "https://northernpowergrid.opendatasoft.com",
+    "platform": "opendatasoft",
+    "name": "Northern Powergrid Open Data Portal",
+    "country": "United Kingdom"
+  },
+  {
+    "base": "https://nterpolilli.opendatasoft.com",
+    "platform": "opendatasoft",
+    "name": "nterpolilli Open Data Portal",
+    "country": "World",
+    "sample": "euskal-hondartza"
+  },
+  {
+    "base": "https://nvof-open.data.socrata.com",
+    "platform": "socrata",
+    "name": "Nevada Open Finance",
+    "country": "United States",
+    "sample": "wzmk-n3ya"
   },
   {
     "base": "https://nwdp.nwic.gov.in",
     "platform": "ckan",
     "name": "National Water Data Portal",
-    "country": "India"
+    "country": "India",
+    "sample": "1eb293f9-ab01-4cd6-bc3d-4447ca24ffe8"
   },
   {
     "base": "https://observatoire-climat.toulouse-metropole.fr",
@@ -5777,6 +7357,13 @@
     "sample": "toutes-prestations-repartition-des-allocataires-selon-la-prestation-et-l-age-seine-saint-denis"
   },
   {
+    "base": "https://occitanie-dataeducation.opendatasoft.com",
+    "platform": "opendatasoft",
+    "name": "Open Data de la région académique Occitanie",
+    "country": "France",
+    "sample": "effectifs-dans-les-enseignements-de-specialites-en-terminale-generale-national"
+  },
+  {
     "base": "https://ocpb.gdcatalog.go.th",
     "platform": "ckan",
     "name": "Office of the Consumer Protection Board (OCPB), Thailand Open Data Portal",
@@ -5786,7 +7373,8 @@
     "base": "https://odata.udg.edu",
     "platform": "ckan",
     "name": "Universitat de Girona Open Data Portal",
-    "country": "Spain"
+    "country": "Spain",
+    "sample": "549ed009-bd73-4e46-afd9-a68d7927291d"
   },
   {
     "base": "https://odisse.santepubliquefrance.fr",
@@ -5796,16 +7384,31 @@
     "sample": "prev_group_issue_rapport"
   },
   {
+    "base": "https://odre.opendatasoft.com",
+    "platform": "opendatasoft",
+    "name": "Open Data Réseaux Énergies (ODRÉ)",
+    "country": "France",
+    "sample": "injections-quotidiennes-provisoires-rpt"
+  },
+  {
+    "base": "https://offenedaten.aachen.de",
+    "platform": "ckan",
+    "name": "Open Data Portal Aachen",
+    "country": "Germany"
+  },
+  {
     "base": "https://omlp.sedici.unlp.edu.ar",
     "platform": "ckan",
     "name": "Observatorio Medioambiental La Plata",
-    "country": "Argentina"
+    "country": "Argentina",
+    "sample": "0f64f3cb-09f8-4dea-b03d-7f530cc70270"
   },
   {
     "base": "https://onderwijsdata.duo.nl",
     "platform": "ckan",
     "name": "DUO Open Onderwijsdata",
-    "country": "Netherlands"
+    "country": "Netherlands",
+    "sample": "c416acd1-e083-4ec6-9203-3b20f98fe143"
   },
   {
     "base": "https://opdt.city.toyama.lg.jp",
@@ -5817,7 +7420,8 @@
     "base": "https://open-data.ble.de",
     "platform": "ckan",
     "name": "Open Data from the Federal Agency for Agriculture and Food (Germany)",
-    "country": "Germany"
+    "country": "Germany",
+    "sample": "90e68c72-8a64-4e89-b4dd-c753db987405"
   },
   {
     "base": "https://open-data.dortmund.de",
@@ -5826,16 +7430,30 @@
     "country": "Germany"
   },
   {
+    "base": "https://open-data.unibw.de",
+    "platform": "dataverse",
+    "name": "Open Data UniBw M",
+    "country": "Germany"
+  },
+  {
     "base": "https://open.africa",
     "platform": "ckan",
     "name": "openAFRICA Open Data Portal",
-    "country": "Africa"
+    "country": "Africa",
+    "sample": "44359020-b2b0-4b66-af09-3de18d6519dc"
   },
   {
     "base": "https://open.alberta.ca",
     "platform": "ckan",
     "name": "Government of Alberta open datasets",
     "country": "Canada"
+  },
+  {
+    "base": "https://open.canada.ca/data",
+    "platform": "ckan",
+    "name": "Open Government Portal - Canada.ca",
+    "country": "Canada",
+    "sample": "2916fad5-ebcc-4c86-b0f3-4f619b29f412"
   },
   {
     "base": "https://open.nrw",
@@ -5854,7 +7472,8 @@
     "base": "https://open.scayle.es",
     "platform": "ckan",
     "name": "SCAYLE Open Data",
-    "country": "Spain"
+    "country": "Spain",
+    "sample": "b587818a-16f4-46e7-ace7-9ffe8a9b60ef"
   },
   {
     "base": "https://open.urssaf.fr",
@@ -5864,28 +7483,58 @@
     "sample": "particuliers-employeurs-en-2020"
   },
   {
+    "base": "https://open.yukon.ca",
+    "platform": "ckan",
+    "name": "Open Data Government of Yukon",
+    "country": "Canada"
+  },
+  {
     "base": "https://opencom.no",
     "platform": "ckan",
     "name": "Open Data Portal of Stavanger Municipality",
-    "country": "Norway"
+    "country": "Norway",
+    "sample": "36ceda99-bbc3-4909-bc52-b05a6d634b3f"
   },
   {
     "base": "https://opend-portal.nectec.or.th",
     "platform": "ckan",
     "name": "NECTEC Data Catalog",
-    "country": "Thailand"
+    "country": "Thailand",
+    "sample": "838c5618-f14c-4f3b-8411-067eb40c743b"
+  },
+  {
+    "base": "https://opendata-ajuntament.barcelona.cat/data",
+    "platform": "ckan",
+    "name": "Open Data Barcelona",
+    "country": "Spain",
+    "sample": "1412100d-b0cd-4894-ae1e-d7ca9417b453"
   },
   {
     "base": "https://opendata-bc.gov.ua",
     "platform": "ckan",
     "name": "Портал відкритих даних Білоцерківської міської ради",
-    "country": "Ukraine"
+    "country": "Ukraine",
+    "sample": "8533b4ca-a7b4-4c98-801b-e0de1afc7f79"
   },
   {
     "base": "https://opendata-ercolano.cultura.gov.it",
     "platform": "ckan",
     "name": "Portale Open Data del Parco Archeologico di Ercolano",
     "country": "Italy"
+  },
+  {
+    "base": "https://opendata-groupemaif.opendatasoft.com",
+    "platform": "opendatasoft",
+    "name": "OpenData MAIF",
+    "country": "France",
+    "sample": "liste-des-guichets-maif"
+  },
+  {
+    "base": "https://opendata-valencia.iotplatform.telefonica.com",
+    "platform": "ckan",
+    "name": "Plataforma VLCi",
+    "country": "Spain",
+    "sample": "ffa5b2a9-e899-4fd0-adc1-693600ff64e3"
   },
   {
     "base": "https://opendata.afd.fr",
@@ -5898,13 +7547,29 @@
     "base": "https://opendata.agriculture.gov.ie",
     "platform": "ckan",
     "name": "Department of Agriculture, Food and the Marine Open Data Portal",
-    "country": "Ireland"
+    "country": "Ireland",
+    "sample": "e5336b6a-c472-473c-acf1-50edc4885366"
   },
   {
     "base": "https://opendata.agrinio.gov.gr",
     "platform": "ckan",
     "name": "Open Data Portal of the Municipality of Agrinio",
-    "country": "Greece"
+    "country": "Greece",
+    "sample": "ef64b0f3-c283-49fe-bf31-0f5e6cd47090"
+  },
+  {
+    "base": "https://opendata.aiguesmanresa.cat",
+    "platform": "ckan",
+    "name": "Aigües de Manresa Open Data",
+    "country": "Spain",
+    "sample": "2bbc99d2-14b2-4482-97b1-1dfc92da6525"
+  },
+  {
+    "base": "https://opendata.alcoi.org/data",
+    "platform": "ckan",
+    "name": "Datos abiertos e información interesante de Alcoy",
+    "country": "Spain",
+    "sample": "aeb2deb0-8fcf-4f8e-96fb-77b4c10e4cfc"
   },
   {
     "base": "https://opendata.alro.go.th",
@@ -5916,7 +7581,15 @@
     "base": "https://opendata.aragon.es",
     "platform": "ckan",
     "name": "Open Data Aragon",
-    "country": "Spain"
+    "country": "Spain",
+    "sample": "0494375b-b879-444a-ae0c-a8456a010f7d"
+  },
+  {
+    "base": "https://opendata.asmenet.it",
+    "platform": "ckan",
+    "name": "ASMENET OPENDATA",
+    "country": "Italy",
+    "sample": "acd89d8f-cf43-47ee-a9cd-2c77d7a3d846"
   },
   {
     "base": "https://opendata.aude.fr",
@@ -5948,7 +7621,8 @@
     "base": "https://opendata.blitarkab.go.id",
     "platform": "ckan",
     "name": "Blitar Regency Open Data",
-    "country": "Indonesia"
+    "country": "Indonesia",
+    "sample": "cdb2f7ff-9dab-4a59-a6fd-ab4e0b12fa6a"
   },
   {
     "base": "https://opendata.bolmongkab.go.id",
@@ -6013,13 +7687,21 @@
     "base": "https://opendata.cifs.go.th",
     "platform": "ckan",
     "name": "CIFS Data Catalog",
-    "country": "Thailand"
+    "country": "Thailand",
+    "sample": "e4bc0e49-672d-4748-92d6-b4806447a5c3"
+  },
+  {
+    "base": "https://opendata.cittametropolitanaroma.it",
+    "platform": "ckan",
+    "name": "OpenData della Città metropolitana di Roma Capitale",
+    "country": "Italy"
   },
   {
     "base": "https://opendata.city.imizu.toyama.jp",
     "platform": "ckan",
     "name": "Open Data Imizu City",
-    "country": "Japan"
+    "country": "Japan",
+    "sample": "dadcc58b-d4fb-4eae-9c30-612a41b08c0b"
   },
   {
     "base": "https://opendata.city.machida.tokyo.jp",
@@ -6031,7 +7713,8 @@
     "base": "https://opendata.city.minato.tokyo.jp",
     "platform": "ckan",
     "name": "Minato City Open Data Portal",
-    "country": "Japan"
+    "country": "Japan",
+    "sample": "14400aa6-4ce3-4ac1-8807-43c04ec7b43b"
   },
   {
     "base": "https://opendata.city.sagamihara.kanagawa.jp",
@@ -6043,7 +7726,8 @@
     "base": "https://opendata.cityofathens.gr",
     "platform": "ckan",
     "name": "Athens Open Data Portal",
-    "country": "Greece"
+    "country": "Greece",
+    "sample": "b2be99cc-0668-4c33-abe9-dad0ec139dfb"
   },
   {
     "base": "https://opendata.cityofmesquite.com",
@@ -6077,19 +7761,29 @@
     "base": "https://opendata.cmu.ac.th",
     "platform": "ckan",
     "name": "Chiang Mai University Open Data",
-    "country": "Thailand"
+    "country": "Thailand",
+    "sample": "261defe5-dad8-48f2-abb1-948e066e6375"
+  },
+  {
+    "base": "https://opendata.coj.go.th",
+    "platform": "ckan",
+    "name": "Courts of Justice Data Catalog",
+    "country": "Thailand",
+    "sample": "91f85cd2-88be-460a-998a-bd3c60a7ad99"
   },
   {
     "base": "https://opendata.com.pk",
     "platform": "ckan",
     "name": "Open Data Pakistan",
-    "country": "Pakistan"
+    "country": "Pakistan",
+    "sample": "abb8ae41-2002-4dda-a58f-9df50045daa2"
   },
   {
     "base": "https://opendata.comune.bari.it",
     "platform": "ckan",
     "name": "Opendata Comune di Bari",
-    "country": "Italy"
+    "country": "Italy",
+    "sample": "a12ebb9d-f7e8-4be7-8905-9272bac777ff"
   },
   {
     "base": "https://opendata.comune.bologna.it",
@@ -6108,25 +7802,49 @@
     "base": "https://opendata.comune.forli.fc.it",
     "platform": "ckan",
     "name": "Opendata del Comune di Forlì",
-    "country": "Italy"
+    "country": "Italy",
+    "sample": "23affaea-6871-465a-9465-07bb153ae9e7"
   },
   {
     "base": "https://opendata.comune.re.it",
     "platform": "ckan",
     "name": "Open Data Comune di Reggio Emilia",
-    "country": "Italy"
+    "country": "Italy",
+    "sample": "7dbd6ccd-dbe1-4cf0-bd74-6c564bf5f1c5"
+  },
+  {
+    "base": "https://opendata.comune.rimini.it",
+    "platform": "ckan",
+    "name": "OpenData Rimini - Comune di Rimini",
+    "country": "Italy",
+    "sample": "c830d028-5479-4716-86ea-4e33e355a3d4"
   },
   {
     "base": "https://opendata.constitutionalcourt.or.th",
     "platform": "ckan",
     "name": "Constitutional Court Open Data",
-    "country": "Thailand"
+    "country": "Thailand",
+    "sample": "1cce445d-d0c8-4ab2-bb37-468489543cc1"
+  },
+  {
+    "base": "https://opendata.datainfogreffe.fr",
+    "platform": "opendatasoft",
+    "name": "Infogreffe Open data portal",
+    "country": "France"
+  },
+  {
+    "base": "https://opendata.datalab.unisalento.it",
+    "platform": "ckan",
+    "name": "UniSalento Datalab Open Data",
+    "country": "Italy",
+    "sample": "9f8388f2-5201-4838-8ccf-0c74f8849255"
   },
   {
     "base": "https://opendata.depa.or.th",
     "platform": "ckan",
     "name": "depa Open Data",
-    "country": "Thailand"
+    "country": "Thailand",
+    "sample": "23cb1d6b-4a06-46e8-ab84-33330a693971"
   },
   {
     "base": "https://opendata.dival.es",
@@ -6138,7 +7856,8 @@
     "base": "https://opendata.dla.go.th",
     "platform": "ckan",
     "name": "DLA Open Data",
-    "country": "Thailand"
+    "country": "Thailand",
+    "sample": "abf78009-36c6-41df-9e99-7e0b356f690e"
   },
   {
     "base": "https://opendata.doubs.fr",
@@ -6151,7 +7870,28 @@
     "base": "https://opendata.eawag.ch",
     "platform": "ckan",
     "name": "Eawag Open Data Portal",
-    "country": "Switzerland"
+    "country": "Switzerland",
+    "sample": "d4b2fee5-74f4-4513-8cd3-cfb957d84eb1"
+  },
+  {
+    "base": "https://opendata.electricitedemayotte.com",
+    "platform": "opendatasoft",
+    "name": "Open Data EDM catalog",
+    "country": "France",
+    "sample": "lignes-aeriennes-haute-tension-htb"
+  },
+  {
+    "base": "https://opendata.elia.be",
+    "platform": "opendatasoft",
+    "name": "Elia Open Data Portal",
+    "country": "Belgium",
+    "sample": "ods134"
+  },
+  {
+    "base": "https://opendata.etda.or.th",
+    "platform": "ckan",
+    "name": "Electronic Transactions Development Agency (ETDA), Thailand Open Data Portal",
+    "country": "Thailand"
   },
   {
     "base": "https://opendata.euroinfosicilia.it",
@@ -6173,6 +7913,13 @@
     "country": "Greece"
   },
   {
+    "base": "https://opendata.fluvius.be",
+    "platform": "opendatasoft",
+    "name": "Open Data Fluvius",
+    "country": "Belgium",
+    "sample": "1-25-plug-and-play-installaties"
+  },
+  {
     "base": "https://opendata.fr.ch",
     "platform": "opendatasoft",
     "name": "Portail de donnees Fribourg",
@@ -6186,6 +7933,12 @@
     "country": "Germany"
   },
   {
+    "base": "https://opendata.gia.gov.ly/dashboard",
+    "platform": "ckan",
+    "name": "Libya Open Data Portal",
+    "country": "Libya"
+  },
+  {
     "base": "https://opendata.gistda.or.th",
     "platform": "ckan",
     "name": "GISTDA Open Data",
@@ -6195,13 +7948,22 @@
     "base": "https://opendata.gov.nt.ca",
     "platform": "ckan",
     "name": "GNWT Open Data Portal",
-    "country": "Canada"
+    "country": "Canada",
+    "sample": "a2232255-a4c3-4bdb-b992-f60ac5c4266f"
+  },
+  {
+    "base": "https://opendata.grdf.fr",
+    "platform": "opendatasoft",
+    "name": "GRDF Open Data catalog",
+    "country": "France",
+    "sample": "repartition-des-potentiels-de-gaz-verts-a-horizon-2050-par-departement"
   },
   {
     "base": "https://opendata.greifswald.de",
     "platform": "ckan",
     "name": "Open Data Greifswald",
-    "country": "Germany"
+    "country": "Germany",
+    "sample": "e4b7794e-a69b-4aea-b454-b3a0914db4d5"
   },
   {
     "base": "https://opendata.ha-py.fr",
@@ -6214,13 +7976,15 @@
     "base": "https://opendata.hameln-pyrmont.de",
     "platform": "ckan",
     "name": "Smart City Open Data Portal Landkreis Hameln-Pyrmont",
-    "country": "Germany"
+    "country": "Germany",
+    "sample": "0fa03566-7fec-4d93-b560-e9aa6d5fcadb"
   },
   {
     "base": "https://opendata.hasadna.org.il",
     "platform": "ckan",
     "name": "The Public Knowledge Workshop Data Portal",
-    "country": "Israel"
+    "country": "Israel",
+    "sample": "6a69fbfb-d382-4a9f-bfdf-def163c1e51c"
   },
   {
     "base": "https://opendata.hauts-de-seine.fr",
@@ -6233,7 +7997,8 @@
     "base": "https://opendata.hawaii.gov",
     "platform": "ckan",
     "name": "Hawaii Open Data",
-    "country": "United States"
+    "country": "United States",
+    "sample": "5436e6b7-7feb-4c9e-9f43-9ced8a76c4fd"
   },
   {
     "base": "https://opendata.hessen.de",
@@ -6252,7 +8017,8 @@
     "base": "https://opendata.hsri.or.th",
     "platform": "ckan",
     "name": "HSRI Open Data",
-    "country": "Thailand"
+    "country": "Thailand",
+    "sample": "0b1617bc-9175-4ae0-b8da-984af1898967"
   },
   {
     "base": "https://opendata.hu",
@@ -6271,6 +8037,19 @@
     "platform": "ckan",
     "name": "IDE Gran Canaria Open Data",
     "country": "Spain"
+  },
+  {
+    "base": "https://opendata.iledefrance.fr",
+    "platform": "opendatasoft",
+    "name": "La plateforme open data de la Région Île-de-France",
+    "country": "France",
+    "sample": "elections-regionales-2015-resultats"
+  },
+  {
+    "base": "https://opendata.infrabel.be",
+    "platform": "opendatasoft",
+    "name": "Infrabel - Open Data",
+    "country": "Belgium"
   },
   {
     "base": "https://opendata.ingenium-university.eu",
@@ -6309,22 +8088,31 @@
     "country": "European Union"
   },
   {
+    "base": "https://opendata.kreis-guetersloh.de",
+    "platform": "ckan",
+    "name": "OpenData Kreis Gütersloh",
+    "country": "Germany"
+  },
+  {
     "base": "https://opendata.kuburayakab.go.id",
     "platform": "ckan",
     "name": "Open Data Kubu Raya",
-    "country": "Indonesia"
+    "country": "Indonesia",
+    "sample": "b1b5db53-efa4-4653-b203-7d60006a5088"
   },
   {
     "base": "https://opendata.led.go.th",
     "platform": "ckan",
     "name": "LED Open Data",
-    "country": "Thailand"
+    "country": "Thailand",
+    "sample": "5ce113ea-b508-41fc-9996-8a7584584b42"
   },
   {
     "base": "https://opendata.leipzig.de",
     "platform": "ckan",
     "name": "Open Data-Portal der Stadt Leipzig",
-    "country": "Germany"
+    "country": "Germany",
+    "sample": "e1b381f0-4b57-4f0d-86cd-a4bb423894da"
   },
   {
     "base": "https://opendata.liege.be",
@@ -6334,10 +8122,17 @@
     "sample": "velocite-abris-velos"
   },
   {
+    "base": "https://opendata.logrono.es",
+    "platform": "ckan",
+    "name": "Logroño SmartCity Open Data",
+    "country": "Spain"
+  },
+  {
     "base": "https://opendata.magelangkab.go.id",
     "platform": "ckan",
     "name": "Portal Data Kabupaten Magelang",
-    "country": "Indonesia"
+    "country": "Indonesia",
+    "sample": "ab7e8204-2ee7-478e-a1bc-069cdb8c4662"
   },
   {
     "base": "https://opendata.malinau.go.id",
@@ -6351,6 +8146,24 @@
     "name": "Open Data – opendata.maryland.gov",
     "country": "United States",
     "sample": "pgna-cxjh"
+  },
+  {
+    "base": "https://opendata.mea.or.th",
+    "platform": "ckan",
+    "name": "MEA Open Data",
+    "country": "Thailand"
+  },
+  {
+    "base": "https://opendata.metropoleruhr.de",
+    "platform": "ckan",
+    "name": "Open Data Portal Ruhr",
+    "country": "Germany"
+  },
+  {
+    "base": "https://opendata.mkdc.vn",
+    "platform": "ckan",
+    "name": "Mekong Delta Data Center Open Data",
+    "country": "Vietnam"
   },
   {
     "base": "https://opendata.mons.be",
@@ -6394,24 +8207,59 @@
     "base": "https://opendata.nia.or.th",
     "platform": "ckan",
     "name": "NIA National Innovation Agency's open data (Thailand)",
-    "country": "Thailand"
+    "country": "Thailand",
+    "sample": "954991ed-ec83-4711-a53a-9d52d8a9ee8d"
+  },
+  {
+    "base": "https://opendata.nicecotedazur.org/data",
+    "platform": "ckan",
+    "name": "Portail Open data mutualisé de Nice Côte d'Azur",
+    "country": "France"
   },
   {
     "base": "https://opendata.nikaia-rentis.gov.gr",
     "platform": "ckan",
     "name": "Nikaia-Agios Ioannis Rentis Open Data Portal",
-    "country": "Greece"
+    "country": "Greece",
+    "sample": "04c54c62-86cc-421a-a564-45c9fa47bb5e"
+  },
+  {
+    "base": "https://opendata.nu.ac.th",
+    "platform": "ckan",
+    "name": "Naresuan University Open Data",
+    "country": "Thailand"
   },
   {
     "base": "https://opendata.obec.go.th",
     "platform": "ckan",
     "name": "Office of the Basic Education Commission Ministry of Education data catalog",
-    "country": "Thailand"
+    "country": "Thailand",
+    "sample": "6e78590d-b963-4827-8fdc-fcd21039f9b5"
+  },
+  {
+    "base": "https://opendata.ocsb.go.th",
+    "platform": "ckan",
+    "name": "Open Data Office of the Council of State (OCSB), Thailand",
+    "country": "Thailand",
+    "sample": "72facff6-395a-4969-91a8-87ad5dff6a34"
+  },
+  {
+    "base": "https://opendata.olpe.de",
+    "platform": "ckan",
+    "name": "Open Data Portal Stadt Olpe",
+    "country": "Germany"
   },
   {
     "base": "https://opendata.pacitankab.go.id",
     "platform": "ckan",
     "name": "SATU DATA KABUPATEN PACITAN",
+    "country": "Indonesia",
+    "sample": "59a9b760-cd18-41d4-abc7-1c1113d4d172"
+  },
+  {
+    "base": "https://opendata.pandeglangkab.go.id",
+    "platform": "ckan",
+    "name": "Pandeglang Open Data Portal",
     "country": "Indonesia"
   },
   {
@@ -6437,7 +8285,8 @@
     "base": "https://opendata.ponferrada.org",
     "platform": "ckan",
     "name": "Ponferrada 3.0 Open Data Catalog",
-    "country": "Spain"
+    "country": "Spain",
+    "sample": "a7fcb6b3-408c-4fef-ab2b-79d5c0b37a66"
   },
   {
     "base": "https://opendata.potsdam.de",
@@ -6452,6 +8301,13 @@
     "name": "Open mobiliteitsdata",
     "country": "Netherlands",
     "sample": "a34c-vvps"
+  },
+  {
+    "base": "https://opendata.readi.de",
+    "platform": "ckan",
+    "name": "re@di OpenDataPortal",
+    "country": "Germany",
+    "sample": "0a34fcd9-3e92-45c4-8105-0668ae7cd5c9"
   },
   {
     "base": "https://opendata.rhein-kreis-neuss.de",
@@ -6474,10 +8330,24 @@
     "country": "Germany"
   },
   {
+    "base": "https://opendata.rvr.ruhr",
+    "platform": "ckan",
+    "name": "Open Data Portal Ruhr",
+    "country": "Germany"
+  },
+  {
+    "base": "https://opendata.saemes.fr",
+    "platform": "opendatasoft",
+    "name": "Saemes Open data portal",
+    "country": "France",
+    "sample": "referentiel-parkings-saemes"
+  },
+  {
     "base": "https://opendata.samarindakota.go.id",
     "platform": "ckan",
     "name": "Open Data Pemerintah Kota Samarinda",
-    "country": "Indonesia"
+    "country": "Indonesia",
+    "sample": "153c9bd6-bd5e-11f1-92f1-1866dab29db7"
   },
   {
     "base": "https://opendata.sbcountyatc.gov",
@@ -6501,7 +8371,8 @@
     "base": "https://opendata.sidoarjokab.go.id",
     "platform": "ckan",
     "name": "Open Data Sidoarjo",
-    "country": "Indonesia"
+    "country": "Indonesia",
+    "sample": "bd75df99-fe4a-4a68-afc0-b3b1f5c8478e"
   },
   {
     "base": "https://opendata.sissa.it",
@@ -6513,19 +8384,34 @@
     "base": "https://opendata.sjgov.org",
     "platform": "ckan",
     "name": "San Joaquin County Open Data",
-    "country": "United States"
+    "country": "United States",
+    "sample": "4687d129-07e0-4573-bdb6-1f4504e2378d"
   },
   {
     "base": "https://opendata.slavuta-mvk.gov.ua",
     "platform": "ckan",
     "name": "Портал відкритих даних Славутської міської ради",
-    "country": "Ukraine"
+    "country": "Ukraine",
+    "sample": "f3c8a637-c595-4cba-9ce4-bf0875fb3ff3"
+  },
+  {
+    "base": "https://opendata.smartmannheim.de",
+    "platform": "ckan",
+    "name": "Open Data Smart Mannheim",
+    "country": "Germany"
   },
   {
     "base": "https://opendata.sobranie.mk",
     "platform": "ckan",
     "name": "Open Data Portal - Assembly of the Republic of North Macedonia",
     "country": "Republic of North Macedonia"
+  },
+  {
+    "base": "https://opendata.soregies.fr",
+    "platform": "opendatasoft",
+    "name": "SOREGIES OpenData catalog",
+    "country": "France",
+    "sample": "nombre-de-clients-gaz-consommateurs-raccordes-au-reseau-soregies-par-maille-iris"
   },
   {
     "base": "https://opendata.srd-energies.fr",
@@ -6544,7 +8430,15 @@
     "base": "https://opendata.tampa.gov",
     "platform": "ckan",
     "name": "City of Tampa FL Open Data",
-    "country": "United States"
+    "country": "United States",
+    "sample": "7fcf1412-a683-48da-af2b-40b6960b6de4"
+  },
+  {
+    "base": "https://opendata.townofmorrisville.org",
+    "platform": "opendatasoft",
+    "name": "Morrisville Open Data",
+    "country": "United States",
+    "sample": "fire-incidents"
   },
   {
     "base": "https://opendata.tpg.ch",
@@ -6557,25 +8451,29 @@
     "base": "https://opendata.transport.nsw.gov.au",
     "platform": "ckan",
     "name": "Transport for NSW Open Data Hub",
-    "country": "Australia"
+    "country": "Australia",
+    "sample": "4253a054-b377-4b5b-83d1-71385bb6ff33"
   },
   {
     "base": "https://opendata.transport.vic.gov.au",
     "platform": "ckan",
     "name": "Transport Victoria Open Data Portal",
-    "country": "Australia"
+    "country": "Australia",
+    "sample": "bb77800e-1857-4edc-bf9e-e188437a1c8e"
   },
   {
     "base": "https://opendata.ual.es",
     "platform": "ckan",
     "name": "Open Data - Universidad de Almeria",
-    "country": "Spain"
+    "country": "Spain",
+    "sample": "188ecfd4-52b8-44ea-b3e3-35188b284e9a"
   },
   {
     "base": "https://opendata.ugr.es",
     "platform": "ckan",
     "name": "La Universidad de Granada Open Data Portal",
-    "country": "Spain"
+    "country": "Spain",
+    "sample": "c5c1bf36-261a-408a-a4bc-534198bc960e"
   },
   {
     "base": "https://opendata.umea.se",
@@ -6594,7 +8492,8 @@
     "base": "https://opendata.uniba.it",
     "platform": "ckan",
     "name": "OpenData UniBa",
-    "country": "Italy"
+    "country": "Italy",
+    "sample": "453c8c2b-0639-47cb-aa71-8a0047ea1b6b"
   },
   {
     "base": "https://opendata.unifg.it",
@@ -6606,7 +8505,8 @@
     "base": "https://opendata.upplandsvasby.se",
     "platform": "ckan",
     "name": "Upplands Väsby kommun - Öppen dataportal",
-    "country": "Sweden"
+    "country": "Sweden",
+    "sample": "950ab0e6-1928-45a3-9cee-9acbca8e90c1"
   },
   {
     "base": "https://opendata.vag.de",
@@ -6621,10 +8521,18 @@
     "country": "Canada"
   },
   {
+    "base": "https://opendata.vert-saint-denis.fr",
+    "platform": "opendatasoft",
+    "name": "Ville de Vert-Saint-Denis catalog",
+    "country": "France",
+    "sample": "arrets-transporteurs-idf-mobilites-gps"
+  },
+  {
     "base": "https://opendata.vlci.valencia.es",
     "platform": "ckan",
     "name": "Valencia City Council Open Data Portal",
-    "country": "Spain"
+    "country": "Spain",
+    "sample": "ffa5b2a9-e899-4fd0-adc1-693600ff64e3"
   },
   {
     "base": "https://opendata.westofengland-ca.gov.uk",
@@ -6644,7 +8552,8 @@
     "base": "https://opendata.winchesterva.gov",
     "platform": "ckan",
     "name": "Winchester VA",
-    "country": "United States"
+    "country": "United States",
+    "sample": "2eba3930-c478-472c-953b-880a7fbbf4c7"
   },
   {
     "base": "https://opendata.wonosobokab.go.id",
@@ -6674,6 +8583,13 @@
     "sample": "20190906-bal-grand-besancon"
   },
   {
+    "base": "https://opendataprijedor.ba",
+    "platform": "ckan",
+    "name": "Otvoreni podaci Grada Prijedor",
+    "country": "Bosnia and Herzegovina",
+    "sample": "73c228da-067f-467c-ab2d-496321a06140"
+  },
+  {
     "base": "https://openenergyhub.ornl.gov",
     "platform": "opendatasoft",
     "name": "OpenEnergy Hub",
@@ -6683,19 +8599,40 @@
     "base": "https://openga.giustizia-amministrativa.it",
     "platform": "ckan",
     "name": "OpenGA - Portale dei Dati Aperti della Giustizia Amministrativa",
-    "country": "Italy"
+    "country": "Italy",
+    "sample": "e7317478-beb6-4dca-ad5e-16930ec8ef22"
+  },
+  {
+    "base": "https://openinformation.novascotia.ca",
+    "platform": "socrata",
+    "name": "Information Access | Nova Scotia",
+    "country": "Canada",
+    "sample": "rms3-4yx6"
   },
   {
     "base": "https://opentreebase.datacity.org.il",
     "platform": "ckan",
     "name": "Open Tree Base",
-    "country": "Israel"
+    "country": "Israel",
+    "sample": "7257fd58-9304-4347-afb4-e07ff427c135"
+  },
+  {
+    "base": "https://oscar.open.unsa.ba",
+    "platform": "dataverse",
+    "name": "Oscar — Istraživački podaci Univerziteta u Sarajevu",
+    "country": "Bosnia and Herzegovina"
   },
   {
     "base": "https://osmdatacatalog.alberta.ca",
     "platform": "ckan",
     "name": "Oil Sands Monitoring Data Catalogue",
     "country": "Canada"
+  },
+  {
+    "base": "https://osnadata.ub.uni-osnabrueck.de",
+    "platform": "dataverse",
+    "name": "OsnaData – Universität Osnabrück Data Catalog",
+    "country": "Germany"
   },
   {
     "base": "https://ot-fmc.unison.mx",
@@ -6707,19 +8644,28 @@
     "base": "https://otwartedane.gdynia.pl",
     "platform": "ckan",
     "name": "Otwarte Dane Gdynia",
-    "country": "Poland"
+    "country": "Poland",
+    "sample": "a07e2f7c-088a-4e0f-8328-b4c4cc167851"
   },
   {
     "base": "https://otwartedane.metropoliagzm.pl",
     "platform": "ckan",
     "name": "Górnośląsko-Zagłębiowska Metropolia open data portal",
-    "country": "Poland"
+    "country": "Poland",
+    "sample": "ec5db676-46b8-4d97-9275-c65b4773dbcc"
   },
   {
     "base": "https://otwartedane.umrajgrod.pl",
     "platform": "ckan",
     "name": "Portal Otwartych Danych Urzędu Miejskiego w Rajgrodzie",
     "country": "Poland"
+  },
+  {
+    "base": "https://pacificspatial.opendatasoft.com",
+    "platform": "opendatasoft",
+    "name": "Pacific Spatial Solutions",
+    "country": "Japan",
+    "sample": "huo-wu-zi-dong-che-yun-song-shi-ye-deta2025nian-du-"
   },
   {
     "base": "https://parkeronline.data.socrata.com",
@@ -6729,10 +8675,30 @@
     "sample": "f6vi-7y2m"
   },
   {
+    "base": "https://pathumthani-local.gdcatalog.go.th",
+    "platform": "ckan",
+    "name": "Pathum Thani Local Government Open Data Portal",
+    "country": "Thailand"
+  },
+  {
+    "base": "https://pathumthani.gdcatalog.go.th",
+    "platform": "ckan",
+    "name": "Pathum Thani Provincial Open Data Portal",
+    "country": "Thailand",
+    "sample": "986572e0-5560-432c-8755-7894c2fd2f8d"
+  },
+  {
     "base": "https://pattani-local.gdcatalog.go.th",
     "platform": "ckan",
     "name": "Pattani Local Government Open Data Portal",
     "country": "Thailand"
+  },
+  {
+    "base": "https://pattani.gdcatalog.go.th",
+    "platform": "ckan",
+    "name": "Pattani Provincial Open Data Portal",
+    "country": "Thailand",
+    "sample": "986572e0-5560-432c-8755-7894c2fd2f8d"
   },
   {
     "base": "https://pays-de-la-loire-dataeducation.opendatasoft.com",
@@ -6745,13 +8711,15 @@
     "base": "https://pda.ifpa.edu.br",
     "platform": "ckan",
     "name": "Portal de Dados Abertos do IFPA",
-    "country": "Brazil"
+    "country": "Brazil",
+    "sample": "c5cde5c0-e1b0-4ecf-a7d7-706844972f52"
   },
   {
     "base": "https://pei.dede.go.th",
     "platform": "ckan",
     "name": "PEI DEDE Catalog",
-    "country": "Thailand"
+    "country": "Thailand",
+    "sample": "e4fe65b5-0caf-48fc-aa27-13e5ed54b3bf"
   },
   {
     "base": "https://performance.ci.janesville.wi.us",
@@ -6818,7 +8786,8 @@
     "base": "https://phatthalung.gdcatalog.go.th",
     "platform": "ckan",
     "name": "Phatthalung Provincial Open Data Portal",
-    "country": "Thailand"
+    "country": "Thailand",
+    "sample": "adcd1243-6c94-49d4-a7c6-5cee40bf6004"
   },
   {
     "base": "https://phayao-local.gdcatalog.go.th",
@@ -6830,7 +8799,22 @@
     "base": "https://phayao.gdcatalog.go.th",
     "platform": "ckan",
     "name": "Phayao Provincial Open Data Portal",
-    "country": "Thailand"
+    "country": "Thailand",
+    "sample": "986572e0-5560-432c-8755-7894c2fd2f8d"
+  },
+  {
+    "base": "https://phetchabun.gdcatalog.go.th",
+    "platform": "ckan",
+    "name": "Phetchabun Provincial Open Data Portal",
+    "country": "Thailand",
+    "sample": "3acce288-2675-46fd-b86b-3c4962c51df6"
+  },
+  {
+    "base": "https://phetchaburi.gdcatalog.go.th",
+    "platform": "ckan",
+    "name": "Phetchaburi Provincial Open Data Portal",
+    "country": "Thailand",
+    "sample": "8396d660-9939-4aa4-9b73-127f5a6e8303"
   },
   {
     "base": "https://phichit.gdcatalog.go.th",
@@ -6842,19 +8826,22 @@
     "base": "https://phitsanulok.gdcatalog.go.th",
     "platform": "ckan",
     "name": "Phitsanulok Provincial Open Data Portal",
-    "country": "Thailand"
+    "country": "Thailand",
+    "sample": "f0e7e2a0-8cee-498b-a5b1-bcef531c15a8"
   },
   {
     "base": "https://phoenixopendata.com",
     "platform": "ckan",
     "name": "City of Phoenix Open Data",
-    "country": "United States"
+    "country": "United States",
+    "sample": "64a60154-3b2d-4583-8fb5-6d5e1b469c28"
   },
   {
     "base": "https://phrae.gdcatalog.go.th",
     "platform": "ckan",
     "name": "Phrae Provincial Open Data Portal",
-    "country": "Thailand"
+    "country": "Thailand",
+    "sample": "986572e0-5560-432c-8755-7894c2fd2f8d"
   },
   {
     "base": "https://phranakhonsiayutthaya-local.gdcatalog.go.th",
@@ -6866,13 +8853,15 @@
     "base": "https://phranakhonsiayutthaya.gdcatalog.go.th",
     "platform": "ckan",
     "name": "Phra Nakhon Si Ayutthaya Provincial Open Data Portal",
-    "country": "Thailand"
+    "country": "Thailand",
+    "sample": "7afc8ea3-c6d8-41c2-a10d-c76413056c28"
   },
   {
     "base": "https://phuket.gdcatalog.go.th",
     "platform": "ckan",
     "name": "Phuket Provincial Open Data Portal",
-    "country": "Thailand"
+    "country": "Thailand",
+    "sample": "986572e0-5560-432c-8755-7894c2fd2f8d"
   },
   {
     "base": "https://phys-techsciences.datastations.nl",
@@ -6884,7 +8873,8 @@
     "base": "https://pilot.data.gov.la",
     "platform": "ckan",
     "name": "Pilot Data Portal - Laos",
-    "country": "Laos"
+    "country": "Laos",
+    "sample": "d185a084-c0bf-4610-9fb0-19a77cfc3575"
   },
   {
     "base": "https://pk.rodbuk.pl",
@@ -6902,25 +8892,35 @@
     "base": "https://platform.alternative-project.eu",
     "platform": "ckan",
     "name": "ALTERNATIVE - Environmental Toxicity Chemical Mixtures Platform",
-    "country": "European Union"
+    "country": "European Union",
+    "sample": "16499996-b404-4661-9401-8f4f58cda2cd"
   },
   {
     "base": "https://plymouth.thedata.place",
     "platform": "ckan",
     "name": "Plymouth Data Place - Open Data Portal",
-    "country": "United Kingdom"
+    "country": "United Kingdom",
+    "sample": "ece0ce26-9d4f-4ee8-b054-783d6097a250"
+  },
+  {
+    "base": "https://pndb.opendatasoft.com",
+    "platform": "opendatasoft",
+    "name": "Pôle National de Données de Biodiversité",
+    "country": "France"
   },
   {
     "base": "https://podatki.gov.si",
     "platform": "ckan",
     "name": "Odprti podatki Slovenije",
-    "country": "Slovenia"
+    "country": "Slovenia",
+    "sample": "f0b72b9c-35e2-41bb-8491-14be33b138fc"
   },
   {
     "base": "https://polar.cenagis.edu.pl",
     "platform": "ckan",
     "name": "Polish Polar Data Base",
-    "country": "Poland"
+    "country": "Poland",
+    "sample": "46a79f7b-1ce9-4868-90ea-cd8b3a5a5a57"
   },
   {
     "base": "https://policedata.coloradosprings.gov",
@@ -6940,7 +8940,8 @@
     "base": "https://portal-data.kemenkum.go.id",
     "platform": "ckan",
     "name": "Portal Data Kementerian Hukum",
-    "country": "Indonesia"
+    "country": "Indonesia",
+    "sample": "a119a4e9-6649-4442-a4f3-9ce7b4b10b26"
   },
   {
     "base": "https://portal-yoda.dit.upm.es",
@@ -6974,10 +8975,25 @@
     "country": "Spain"
   },
   {
+    "base": "https://prachinburi.gdcatalog.go.th",
+    "platform": "ckan",
+    "name": "Prachin Buri Provincial Open Data Portal",
+    "country": "Thailand",
+    "sample": "986572e0-5560-432c-8755-7894c2fd2f8d"
+  },
+  {
     "base": "https://prachuapkhirikhan.gdcatalog.go.th",
     "platform": "ckan",
     "name": "Prachuap Khiri Khan Provincial Open Data Portal",
-    "country": "Thailand"
+    "country": "Thailand",
+    "sample": "986572e0-5560-432c-8755-7894c2fd2f8d"
+  },
+  {
+    "base": "https://prc-digitalwallonia.opendatasoft.com",
+    "platform": "opendatasoft",
+    "name": "Digital Wallonia Regional Connectivity Platform",
+    "country": "Belgium",
+    "sample": "statbel-evolution-population-wallonie-1992-2021"
   },
   {
     "base": "https://prc.digitalwallonia.be",
@@ -6985,6 +9001,13 @@
     "name": "Plateforme Regionale de Connectivite Digital Wallonia",
     "country": "Belgium",
     "sample": "statbel-evolution-population-wallonie-1992-2021"
+  },
+  {
+    "base": "https://prd.ckan-normandie.data4citizen.com",
+    "platform": "ckan",
+    "name": "DataNormandie",
+    "country": "France",
+    "sample": "2cc2cb35-400e-4417-a484-4ca16463d6f9"
   },
   {
     "base": "https://processosorganizacionais.ufs.br",
@@ -7003,6 +9026,13 @@
     "platform": "opendatasoft",
     "name": "Brisbane City Council Open Data (OpenDataSoft)",
     "country": "Australia"
+  },
+  {
+    "base": "https://public.opendatasoft.com",
+    "platform": "opendatasoft",
+    "name": "Public by Opendatasoft",
+    "country": "World",
+    "sample": "osm-new-zealand-bank"
   },
   {
     "base": "https://qhdb.hku.hk",
@@ -7027,13 +9057,22 @@
     "base": "https://ranong.gdcatalog.go.th",
     "platform": "ckan",
     "name": "Ranong Provincial Open Data Portal",
-    "country": "Thailand"
+    "country": "Thailand",
+    "sample": "7ad7808f-58b0-4c55-a5a7-fed0960b71c7"
+  },
+  {
+    "base": "https://ratchaburi.gdcatalog.go.th",
+    "platform": "ckan",
+    "name": "Ratchaburi Provincial Open Data Portal",
+    "country": "Thailand",
+    "sample": "986572e0-5560-432c-8755-7894c2fd2f8d"
   },
   {
     "base": "https://rayong.gdcatalog.go.th",
     "platform": "ckan",
     "name": "Rayong Provincial Open Data Portal",
-    "country": "Thailand"
+    "country": "Thailand",
+    "sample": "986572e0-5560-432c-8755-7894c2fd2f8d"
   },
   {
     "base": "https://rdb.p.lodz.pl",
@@ -7046,6 +9085,18 @@
     "platform": "ckan",
     "name": "INESC TEC research data repository",
     "country": "Portugal"
+  },
+  {
+    "base": "https://rdpcidat.rub.de",
+    "platform": "ckan",
+    "name": "Science Hub Plasma Research Data Repository",
+    "country": "Germany"
+  },
+  {
+    "base": "https://rdpcidat.ruhr-uni-bochum.de",
+    "platform": "ckan",
+    "name": "Research Data Repository - Ruhr-University Bochum (Plasmas with Complex Interactions)",
+    "country": "Germany"
   },
   {
     "base": "https://rdr.aau.edu.et",
@@ -7067,6 +9118,12 @@
     "sample": "b2b-mqtt"
   },
   {
+    "base": "https://redata.anii.org.uy",
+    "platform": "dataverse",
+    "name": "Repositorio de Datos Abiertos de Investigación (Redata)",
+    "country": "Uruguay"
+  },
+  {
     "base": "https://redesdevalor-bogota-laburbano.opendatasoft.com",
     "platform": "opendatasoft",
     "name": "LabUrbano Bogotá — Redes de Valor",
@@ -7079,9 +9136,36 @@
     "country": "Brazil"
   },
   {
+    "base": "https://regionguadeloupe.opendatasoft.com",
+    "platform": "opendatasoft",
+    "name": "KaruData - Opendatasoft - Guadeloupe",
+    "country": "France",
+    "sample": "donnees_principales_emc-vehicule"
+  },
+  {
+    "base": "https://rehovot.datacity.org.il",
+    "platform": "ckan",
+    "name": "Rehovot Open Data Portal",
+    "country": "Israel",
+    "sample": "bac4ceed-5c52-42c3-8302-2d31560302b0"
+  },
+  {
     "base": "https://repo.dainst.org",
     "platform": "ckan",
     "name": "German Archaeological Institute Open Data Portal",
+    "country": "Germany",
+    "sample": "3f3dccff-3020-4caa-8c13-b6932e888085"
+  },
+  {
+    "base": "https://repo.researchdata.hu",
+    "platform": "dataverse",
+    "name": "ARP Research Data Repository",
+    "country": "Hungary"
+  },
+  {
+    "base": "https://repo4bascat.fokus.fraunhofer.de",
+    "platform": "dataverse",
+    "name": "Repo4BASCAT",
     "country": "Germany"
   },
   {
@@ -7094,7 +9178,8 @@
     "base": "https://repositorio.observatoriogeo.mx",
     "platform": "ckan",
     "name": "Repositorio del Observatorio Metropolitano CentroGeo",
-    "country": "Mexico"
+    "country": "Mexico",
+    "sample": "b299c44f-3ebe-4e4a-a285-5ef82942e0e8"
   },
   {
     "base": "https://repositorio.soildata.mapbiomas.org",
@@ -7115,10 +9200,29 @@
     "country": "Brazil"
   },
   {
+    "base": "https://repository.dataera.ru",
+    "platform": "ckan",
+    "name": "Репозиторий НЦСЭД",
+    "country": "Russian Federation"
+  },
+  {
+    "base": "https://repository.duchennedatafoundation.org",
+    "platform": "ckan",
+    "name": "Duchenne Data Repository",
+    "country": "Netherlands",
+    "sample": "a87f0de0-812e-4473-be81-67df2781cefd"
+  },
+  {
     "base": "https://repository.nfdi4cat.org",
     "platform": "dataverse",
     "name": "Repo4Cat",
     "country": "Germany"
+  },
+  {
+    "base": "https://repository.participatorylab.org",
+    "platform": "ckan",
+    "name": "ParticipatoryLab Repository",
+    "country": "Greece"
   },
   {
     "base": "https://researchdata.cuhk.edu.hk",
@@ -7151,6 +9255,13 @@
     "country": "Malaysia"
   },
   {
+    "base": "https://ressources.data.sncf.com",
+    "platform": "opendatasoft",
+    "name": "SNCF Open Data catalog",
+    "country": "France",
+    "sample": "paniers-fraicheur"
+  },
+  {
     "base": "https://ricg.ccg.unam.mx",
     "platform": "dataverse",
     "name": "Repositorio Institucional de Conocimiento Genómico",
@@ -7160,7 +9271,15 @@
     "base": "https://rishonlezion.datacity.org.il",
     "platform": "ckan",
     "name": "Rishon LeZion Open Data Portal",
-    "country": "Israel"
+    "country": "Israel",
+    "sample": "b2f26f62-95b1-46e3-835b-e1de5cd0886d"
+  },
+  {
+    "base": "https://risorangis-grandparissud.opendatasoft.com",
+    "platform": "opendatasoft",
+    "name": "Ris Orangis",
+    "country": "France",
+    "sample": "equipement-sport-loisir-par-communes-2014"
   },
   {
     "base": "https://rodbuk.pl",
@@ -7172,7 +9291,8 @@
     "base": "https://roiet.gdcatalog.go.th",
     "platform": "ckan",
     "name": "Roiet Open Data Portal",
-    "country": "Thailand"
+    "country": "Thailand",
+    "sample": "3c1e5670-a923-430e-b8d9-f166b912af07"
   },
   {
     "base": "https://sadakala.lamandaukab.go.id",
@@ -7209,13 +9329,42 @@
     "base": "https://sakaeo.gdcatalog.go.th",
     "platform": "ckan",
     "name": "Sa Kaeo Provincial Open Data Portal",
-    "country": "Thailand"
+    "country": "Thailand",
+    "sample": "ee9bcdd0-dda7-49a3-9204-37c3f65e1a0e"
+  },
+  {
+    "base": "https://sakonnakhon.gdcatalog.go.th",
+    "platform": "ckan",
+    "name": "Sakon Nakhon Provincial Open Data Portal",
+    "country": "Thailand",
+    "sample": "ce916aa1-882b-459c-9e96-61568be28030"
   },
   {
     "base": "https://samutprakan-local.gdcatalog.go.th",
     "platform": "ckan",
     "name": "Samut Prakan Local Government Open Data Portal",
     "country": "Thailand"
+  },
+  {
+    "base": "https://samutprakan.gdcatalog.go.th",
+    "platform": "ckan",
+    "name": "Samut Prakan Provincial Open Data Portal",
+    "country": "Thailand",
+    "sample": "986572e0-5560-432c-8755-7894c2fd2f8d"
+  },
+  {
+    "base": "https://samutsakhon.gdcatalog.go.th",
+    "platform": "ckan",
+    "name": "Samut Sakhon Provincial Open Data Portal",
+    "country": "Thailand",
+    "sample": "986572e0-5560-432c-8755-7894c2fd2f8d"
+  },
+  {
+    "base": "https://samutsongkhram.gdcatalog.go.th",
+    "platform": "ckan",
+    "name": "Samut Songkhram Provincial Open Data Portal",
+    "country": "Thailand",
+    "sample": "150f8a15-5975-4f8c-b63a-db017d5b2a14"
   },
   {
     "base": "https://sano.rodbuk.pl",
@@ -7227,25 +9376,29 @@
     "base": "https://saraburi-local.gdcatalog.go.th",
     "platform": "ckan",
     "name": "Saraburi Local Government Open Data Portal",
-    "country": "Thailand"
+    "country": "Thailand",
+    "sample": "e566957b-2e3a-4309-8781-9b1b780782c1"
   },
   {
     "base": "https://saraburi.gdcatalog.go.th",
     "platform": "ckan",
     "name": "Saraburi Provincial Open Data Portal",
-    "country": "Thailand"
+    "country": "Thailand",
+    "sample": "f1fec9d4-49e0-453e-a970-155f4102bb05"
   },
   {
     "base": "https://satudata.acehutara.go.id",
     "platform": "ckan",
     "name": "Satu Data Aceh Utara",
-    "country": "Indonesia"
+    "country": "Indonesia",
+    "sample": "5052b3d1-6b39-4488-b849-666e785ae4f5"
   },
   {
     "base": "https://satudata.denpasarkota.go.id",
     "platform": "ckan",
     "name": "Portal Satu Data Denpasar",
-    "country": "Indonesia"
+    "country": "Indonesia",
+    "sample": "1092976a-6edb-42e7-b3e9-59d345c3c214"
   },
   {
     "base": "https://satudata.dharmasrayakab.go.id",
@@ -7263,7 +9416,8 @@
     "base": "https://satudata.ikn.go.id",
     "platform": "ckan",
     "name": "Satu Data OIKN",
-    "country": "Indonesia"
+    "country": "Indonesia",
+    "sample": "f124e821-2fdb-443b-8418-59368fb03f3f"
   },
   {
     "base": "https://satudata.kapuaskab.go.id",
@@ -7275,13 +9429,15 @@
     "base": "https://satudata.kemenperin.go.id",
     "platform": "ckan",
     "name": "Portal Satu Data Kemenperin",
-    "country": "Indonesia"
+    "country": "Indonesia",
+    "sample": "08b729b7-caf4-4614-9d93-756ab5547338"
   },
   {
     "base": "https://satudata.kendarikota.go.id",
     "platform": "ckan",
     "name": "Satu Data Kota Kendari",
-    "country": "Indonesia"
+    "country": "Indonesia",
+    "sample": "93f7640d-7794-4950-8aa2-9909fb8217e2"
   },
   {
     "base": "https://satudata.konawekab.go.id",
@@ -7317,19 +9473,36 @@
     "base": "https://satudata.okutimurkab.go.id",
     "platform": "ckan",
     "name": "Satu Data OKU Timur",
-    "country": "Indonesia"
+    "country": "Indonesia",
+    "sample": "67f509df-8c29-4e42-8b97-9ca09884cdd2"
   },
   {
     "base": "https://satudata.padang.go.id",
     "platform": "ckan",
     "name": "Padang City Government Open Data Portal",
-    "country": "Indonesia"
+    "country": "Indonesia",
+    "sample": "43c79c5c-668d-4733-80e1-221a14d8f1fe"
+  },
+  {
+    "base": "https://satudata.palembang.go.id",
+    "platform": "ckan",
+    "name": "Satu Data Palembang",
+    "country": "Indonesia",
+    "sample": "f84ad2df-2fb9-42e0-8829-695a32bada2c"
+  },
+  {
+    "base": "https://satudata.palikab.go.id",
+    "platform": "ckan",
+    "name": "Satu Data Kabupaten Penukal Abab Lematang Ilir",
+    "country": "Indonesia",
+    "sample": "0f44c688-198d-450e-be5e-3bf50c5f0757"
   },
   {
     "base": "https://satudata.probolinggokab.go.id",
     "platform": "ckan",
     "name": "Satu Data portal for Probolinggo Regency",
-    "country": "Indonesia"
+    "country": "Indonesia",
+    "sample": "6e426f32-afa1-4b4a-8caf-3cd640b383a7"
   },
   {
     "base": "https://satudata.rejanglebongkab.go.id",
@@ -7341,7 +9514,22 @@
     "base": "https://satudata.solokkab.go.id",
     "platform": "ckan",
     "name": "Satu Data Solok Kabupaten",
-    "country": "Indonesia"
+    "country": "Indonesia",
+    "sample": "c44bc5be-b387-445c-bc60-41b3fb2bd2c7"
+  },
+  {
+    "base": "https://satun.gdcatalog.go.th",
+    "platform": "ckan",
+    "name": "Satun Provincial Open Data Portal",
+    "country": "Thailand",
+    "sample": "986572e0-5560-432c-8755-7894c2fd2f8d"
+  },
+  {
+    "base": "https://savignyletemple-grandparissud.opendatasoft.com",
+    "platform": "opendatasoft",
+    "name": "Savigny-le-Temple",
+    "country": "France",
+    "sample": "commerces-covid19-savigny-le-temple"
   },
   {
     "base": "https://scidm.nchc.org.tw",
@@ -7350,10 +9538,18 @@
     "country": "Taiwan"
   },
   {
+    "base": "https://scnbdx.opendatasoft.com",
+    "platform": "opendatasoft",
+    "name": "Bordeaux Métropole DataHub",
+    "country": "France",
+    "sample": "naissances-statistiques-2009-2020"
+  },
+  {
     "base": "https://sdi.katingankab.go.id",
     "platform": "ckan",
     "name": "Satu Data Katingan",
-    "country": "Indonesia"
+    "country": "Indonesia",
+    "sample": "216c168a-2e31-405f-96de-0c70c883f43a"
   },
   {
     "base": "https://sdi.palukota.go.id",
@@ -7375,6 +9571,20 @@
     "sample": "qualite-commune"
   },
   {
+    "base": "https://sep.tucuman.gob.ar",
+    "platform": "ckan",
+    "name": "SEP Tucumán Data Catalog",
+    "country": "Argentina",
+    "sample": "78919099-d0e2-4335-be17-237a96245836"
+  },
+  {
+    "base": "https://sevres-seineouest.opendatasoft.com",
+    "platform": "opendatasoft",
+    "name": "Grand Paris Seine Ouest",
+    "country": "France",
+    "sample": "arbres-remarquables"
+  },
+  {
     "base": "https://sharefulton.fultoncountyga.gov",
     "platform": "socrata",
     "name": "Fulton County Open Data",
@@ -7382,10 +9592,17 @@
     "sample": "ey9v-j62i"
   },
   {
+    "base": "https://sihote-alin.ru",
+    "platform": "ckan",
+    "name": "Геопортал Приморского края «Сихотэ-Алинь»",
+    "country": "Russian Federation"
+  },
+  {
     "base": "https://singburi.gdcatalog.go.th",
     "platform": "ckan",
     "name": "Sing Buri Provincial Open Data Portal",
-    "country": "Thailand"
+    "country": "Thailand",
+    "sample": "c8dc9fd3-09f2-469d-9a4e-1fb4da3e2d96"
   },
   {
     "base": "https://siouxfalls.data.socrata.com",
@@ -7398,13 +9615,15 @@
     "base": "https://sisada.pematangsiantar.go.id",
     "platform": "ckan",
     "name": "Portal SISADA (Sistem Informasi Satu Data) Kota Pematangsiantar",
-    "country": "Indonesia"
+    "country": "Indonesia",
+    "sample": "6a379292-815e-4f84-9d8f-67c5d608c818"
   },
   {
     "base": "https://sisaket.gdcatalog.go.th",
     "platform": "ckan",
     "name": "Si Sa Ket Provincial Open Data Portal",
-    "country": "Thailand"
+    "country": "Thailand",
+    "sample": "63ae46a6-408f-48d2-8cc4-0514ffb4dc2d"
   },
   {
     "base": "https://smart.darwin.nt.gov.au",
@@ -7417,7 +9636,21 @@
     "base": "https://songkhla-local.gdcatalog.go.th",
     "platform": "ckan",
     "name": "Songkhla Local Government Open Data Portal",
-    "country": "Thailand"
+    "country": "Thailand",
+    "sample": "2d967188-f036-4e49-9923-60621ca1eb16"
+  },
+  {
+    "base": "https://songkhla.gdcatalog.go.th",
+    "platform": "ckan",
+    "name": "Songkhla Provincial Open Data Portal",
+    "country": "Thailand",
+    "sample": "99e61fcb-7d97-42be-a684-ad9af64c317a"
+  },
+  {
+    "base": "https://spenergynetworks.opendatasoft.com",
+    "platform": "opendatasoft",
+    "name": "SP Energy Networks Open Data",
+    "country": "United Kingdom"
   },
   {
     "base": "https://spi-digitalwallonia.opendatasoft.com",
@@ -7427,11 +9660,31 @@
     "sample": "nbr_vehicules_2010_2023_par_entites"
   },
   {
+    "base": "https://sport-education-sgsocialgouv.opendatasoft.com",
+    "platform": "opendatasoft",
+    "name": "Sport Education (SGSocialGouv OpenDataSoft)",
+    "country": "France",
+    "sample": "passsport_fede"
+  },
+  {
+    "base": "https://sports-sgsocialgouv.opendatasoft.com",
+    "platform": "opendatasoft",
+    "name": "Ministère des Affaires Sociales et de la Santé",
+    "country": "France",
+    "sample": "aaq_piscines_v2"
+  },
+  {
     "base": "https://springfield.data.socrata.com",
     "platform": "socrata",
     "name": "Springfield Open Data",
     "country": "United States",
     "sample": "mrfe-5gzq"
+  },
+  {
+    "base": "https://ssentransmission.opendatasoft.com",
+    "platform": "opendatasoft",
+    "name": "SSEN Transmission Open Data Portal",
+    "country": "United Kingdom"
   },
   {
     "base": "https://ssh.datastations.nl",
@@ -7447,10 +9700,23 @@
     "sample": "qdjq-crxc"
   },
   {
+    "base": "https://statistik.merantikab.go.id",
+    "platform": "ckan",
+    "name": "Statistik Kabupaten Kepulauan Meranti",
+    "country": "Indonesia"
+  },
+  {
     "base": "https://statistik.ponorogo.go.id",
     "platform": "ckan",
     "name": "Data Statistik Sektoral Ponorogo",
     "country": "Indonesia"
+  },
+  {
+    "base": "https://stpdp-grandparissud.opendatasoft.com",
+    "platform": "opendatasoft",
+    "name": "Grand Paris Sud Open Data",
+    "country": "France",
+    "sample": "commercesouverts-novembre2020"
   },
   {
     "base": "https://stutsman.data.socrata.com",
@@ -7466,10 +9732,30 @@
     "country": "Germany"
   },
   {
+    "base": "https://sukhothai-local.gdcatalog.go.th",
+    "platform": "ckan",
+    "name": "Sukhothai Local Government Open Data Portal",
+    "country": "Thailand"
+  },
+  {
+    "base": "https://sukhothai.gdcatalog.go.th",
+    "platform": "ckan",
+    "name": "Sukhothai Provincial Open Data Portal",
+    "country": "Thailand",
+    "sample": "986572e0-5560-432c-8755-7894c2fd2f8d"
+  },
+  {
     "base": "https://suphanburi-local.gdcatalog.go.th",
     "platform": "ckan",
     "name": "Suphan Buri Local Government Open Data Portal",
     "country": "Thailand"
+  },
+  {
+    "base": "https://suphanburi.gdcatalog.go.th",
+    "platform": "ckan",
+    "name": "Suphan Buri Provincial Open Data Portal",
+    "country": "Thailand",
+    "sample": "d4b3285c-ffbb-4d65-a59a-9af50f7fefdf"
   },
   {
     "base": "https://suratthani-local.gdcatalog.go.th",
@@ -7478,22 +9764,32 @@
     "country": "Thailand"
   },
   {
+    "base": "https://suratthani.gdcatalog.go.th",
+    "platform": "ckan",
+    "name": "Surat Thani Provincial Open Data Portal",
+    "country": "Thailand",
+    "sample": "986572e0-5560-432c-8755-7894c2fd2f8d"
+  },
+  {
     "base": "https://surin.gdcatalog.go.th",
     "platform": "ckan",
     "name": "Surin Provincial Open Data Portal",
-    "country": "Thailand"
+    "country": "Thailand",
+    "sample": "b6e48d21-26d3-464f-b275-93a1060732eb"
   },
   {
     "base": "https://tak.gdcatalog.go.th",
     "platform": "ckan",
     "name": "Tak Provincial Open Data Portal",
-    "country": "Thailand"
+    "country": "Thailand",
+    "sample": "b6e48d21-26d3-464f-b275-93a1060732eb"
   },
   {
     "base": "https://tdata.dlsi.ua.es",
     "platform": "ckan",
     "name": "TData - Turismo Open Data UA",
-    "country": "Spain"
+    "country": "Spain",
+    "sample": "f0b6c10e-c34b-44b0-b315-69cafed9cd77"
   },
   {
     "base": "https://tne25.opendatasoft.com",
@@ -7526,7 +9822,8 @@
     "base": "https://trang.gdcatalog.go.th",
     "platform": "ckan",
     "name": "Trang Provincial Open Data Portal",
-    "country": "Thailand"
+    "country": "Thailand",
+    "sample": "d6d2af4d-fd9d-46cc-ba24-f5372e243c10"
   },
   {
     "base": "https://transparence.sante.gouv.fr",
@@ -7534,6 +9831,13 @@
     "name": "Transparence Santé",
     "country": "France",
     "sample": "entreprises-recette-copie"
+  },
+  {
+    "base": "https://transparencia.enargas.gob.ar",
+    "platform": "ckan",
+    "name": "Datos Abiertos del Ente Nacional Regulador del Gas",
+    "country": "Argentina",
+    "sample": "b4d85de6-21f0-4597-998f-5dd69c82c54f"
   },
   {
     "base": "https://transparencia.sns.gov.pt",
@@ -7553,7 +9857,15 @@
     "base": "https://transparenz.karlsruhe.de",
     "platform": "ckan",
     "name": "Transparenzportal der Stadt Karlsruhe",
-    "country": "Germany"
+    "country": "Germany",
+    "sample": "cc50eb96-6c3d-4d6f-9dcd-c56c4969ff59"
+  },
+  {
+    "base": "https://transport.opendatasoft.com",
+    "platform": "opendatasoft",
+    "name": "Transport by OpenDataSoft",
+    "country": "World",
+    "sample": "cantidad-de-vehiculos-por-status-2008-2015"
   },
   {
     "base": "https://transportdata.be",
@@ -7565,13 +9877,34 @@
     "base": "https://trat.gdcatalog.go.th",
     "platform": "ckan",
     "name": "Trat Provincial Open Data Portal",
-    "country": "Thailand"
+    "country": "Thailand",
+    "sample": "986572e0-5560-432c-8755-7894c2fd2f8d"
   },
   {
     "base": "https://trouver.crige-paca.org",
     "platform": "ckan",
     "name": "Portail OpenData Tefenua",
     "country": "France"
+  },
+  {
+    "base": "https://ubonratchathani-local.gdcatalog.go.th",
+    "platform": "ckan",
+    "name": "Ubon Ratchathani Local Government Open Data Portal",
+    "country": "Thailand"
+  },
+  {
+    "base": "https://ubonratchathani.gdcatalog.go.th",
+    "platform": "ckan",
+    "name": "Ubon Ratchathani Provincial Open Data Portal",
+    "country": "Thailand",
+    "sample": "986572e0-5560-432c-8755-7894c2fd2f8d"
+  },
+  {
+    "base": "https://udonthani.gdcatalog.go.th",
+    "platform": "ckan",
+    "name": "Udon Thani Provincial Open Data Portal",
+    "country": "Thailand",
+    "sample": "2446c264-3f68-4c79-ac44-dd9db8f07ebf"
   },
   {
     "base": "https://uek.rodbuk.pl",
@@ -7607,7 +9940,8 @@
     "base": "https://urbandata.sofia.bg",
     "platform": "ckan",
     "name": "Данните на София",
-    "country": "Bulgaria"
+    "country": "Bulgaria",
+    "sample": "7a1500d0-59b8-4582-965a-0fe2bbdbe8f4"
   },
   {
     "base": "https://userclub.opendatasoft.com",
@@ -7615,6 +9949,13 @@
     "name": "User Club Opendatasoft Data Catalog",
     "country": "World",
     "sample": "base-sirene-chartres"
+  },
+  {
+    "base": "https://uthaithani.gdcatalog.go.th",
+    "platform": "ckan",
+    "name": "Uthai Thani Provincial Open Data Portal",
+    "country": "Thailand",
+    "sample": "986572e0-5560-432c-8755-7894c2fd2f8d"
   },
   {
     "base": "https://uttaradit-local.gdcatalog.go.th",
@@ -7626,7 +9967,8 @@
     "base": "https://uttaradit.gdcatalog.go.th",
     "platform": "ckan",
     "name": "Uttaradit Provincial Open Data Portal",
-    "country": "Thailand"
+    "country": "Thailand",
+    "sample": "c4f56310-0e09-4a83-9838-36bdf9ad163e"
   },
   {
     "base": "https://uwr.rodbuk.pl",
@@ -7661,10 +10003,32 @@
     "country": "Turkey"
   },
   {
+    "base": "https://veri.tuzla.bel.tr",
+    "platform": "ckan",
+    "name": "Tuzla municipality Open Data Portal",
+    "country": "Turkey",
+    "sample": "0e291c4d-499e-4282-b27f-449092095b19"
+  },
+  {
+    "base": "https://villedavray-seineouest.opendatasoft.com",
+    "platform": "opendatasoft",
+    "name": "Ville d'Avray",
+    "country": "France",
+    "sample": "localisation-des-enclos-a-sapin"
+  },
+  {
     "base": "https://vital-healthdata.org",
     "platform": "ckan",
     "name": "VIA Data",
-    "country": "World"
+    "country": "World",
+    "sample": "33e60811-ec42-4c01-887c-f6089eb3da02"
+  },
+  {
+    "base": "https://waketechanalytics.opendatasoft.com",
+    "platform": "opendatasoft",
+    "name": "Waketech Analytics OpenDataSoft Catalog",
+    "country": "World",
+    "sample": "wake-county-restaurant-reviews"
   },
   {
     "base": "https://washoe.data.socrata.com",
@@ -7678,6 +10042,13 @@
     "platform": "opendatasoft",
     "name": "Webstat",
     "country": "France"
+  },
+  {
+    "base": "https://wicomicocountymd.data.socrata.com",
+    "platform": "socrata",
+    "name": "Wicomico County Open Expenditures",
+    "country": "United States",
+    "sample": "pvbu-2w6e"
   },
   {
     "base": "https://wifire-data.sdsc.edu",
@@ -7710,7 +10081,8 @@
     "base": "https://www.dados.ms.gov.br",
     "platform": "ckan",
     "name": "Portal de Dados Abertos de Mato Grosso do Sul",
-    "country": "Brazil"
+    "country": "Brazil",
+    "sample": "20024783-3682-4de7-9536-971e35c84d31"
   },
   {
     "base": "https://www.dadosabertos.rj.gov.br",
@@ -7733,6 +10105,12 @@
     "sample": "426s-vdu4"
   },
   {
+    "base": "https://www.data.gov.ma/data",
+    "platform": "ckan",
+    "name": "Portail Open Data - Données ouvertes du Maroc",
+    "country": "Morocco"
+  },
+  {
     "base": "https://www.data.gov.qa",
     "platform": "opendatasoft",
     "name": "Qatar Open Data Portal",
@@ -7753,6 +10131,13 @@
     "sample": "insee-recensement-evolution-de-la-population-dans-les-communes-de-gps"
   },
   {
+    "base": "https://www.data.qld.gov.au",
+    "platform": "ckan",
+    "name": "Open Data Portal | Queensland Government",
+    "country": "Australia",
+    "sample": "e9a4670f-4d1f-4c56-9855-dbcb103cebfd"
+  },
+  {
     "base": "https://www.datastro.eu",
     "platform": "opendatasoft",
     "name": "Datastro, an open data portal about astronomy",
@@ -7760,11 +10145,24 @@
     "sample": "nasa-facilities"
   },
   {
+    "base": "https://www.daten-bw.de/ckan",
+    "platform": "ckan",
+    "name": "daten.bw - Das Datenportal für Baden-Württemberg",
+    "country": "Germany"
+  },
+  {
     "base": "https://www.dati.friuliveneziagiulia.it",
     "platform": "socrata",
     "name": "Open Data FVG - Regione Autonoma Friuli Venezia Giulia",
     "country": "Italy",
     "sample": "vny3-2fkg"
+  },
+  {
+    "base": "https://www.dati.lombardia.it",
+    "platform": "socrata",
+    "name": "Open Data Lombardia",
+    "country": "Italy",
+    "sample": "avft-pty4"
   },
   {
     "base": "https://www.datos.gov.co",
@@ -7777,19 +10175,22 @@
     "base": "https://www.datos.misiones.gob.ar",
     "platform": "ckan",
     "name": "Portal de Datos Abiertos del Gobierno de Misiones",
-    "country": "Argentina"
+    "country": "Argentina",
+    "sample": "0bacf90e-bcf8-4a8c-9623-992d4208683f"
   },
   {
     "base": "https://www.datosabiertos.gob.pa",
     "platform": "ckan",
     "name": "Datos Abiertos de Panamá",
-    "country": "Panama"
+    "country": "Panama",
+    "sample": "eb5d6b07-4726-4e08-900f-92fb3fefe4d1"
   },
   {
     "base": "https://www.donostia.eus/datuirekiak",
     "platform": "ckan",
     "name": "Donostia.eus Datuirekiak",
-    "country": "Spain"
+    "country": "Spain",
+    "sample": "4aa7588f-21e5-445f-aa3d-7c57c8716b86"
   },
   {
     "base": "https://www.e-zybw.be",
@@ -7812,10 +10213,28 @@
     "sample": "barwon-water-decommissioned-gravity-sewer-pipes"
   },
   {
+    "base": "https://www.geospatial.jp/ckan",
+    "platform": "ckan",
+    "name": "Japan Geospatial Information Center",
+    "country": "Japan"
+  },
+  {
     "base": "https://www.girona.cat/opendata",
     "platform": "ckan",
     "name": "Girona Open Data",
     "country": "Spain"
+  },
+  {
+    "base": "https://www.govdata.de/ckan",
+    "platform": "ckan",
+    "name": "Das Datenportal für Deutschland Open Government",
+    "country": "Germany"
+  },
+  {
+    "base": "https://www.guyane-sig.fr/fr/indexer/service/ckan",
+    "platform": "ckan",
+    "name": "Guyane SIG catalog",
+    "country": "France"
   },
   {
     "base": "https://www.herault-data.eu",
@@ -7823,6 +10242,20 @@
     "name": "Department Herault Open data portal",
     "country": "France",
     "sample": "les_10_remunerations_les_plus_elevees_cahm"
+  },
+  {
+    "base": "https://www.herault-data.fr",
+    "platform": "opendatasoft",
+    "name": "Hérault Data catalog",
+    "country": "France",
+    "sample": "prenoms-de-marseillan"
+  },
+  {
+    "base": "https://www.inptdat.de",
+    "platform": "ckan",
+    "name": "INPTDAT The Data Platform for Plasma Technology",
+    "country": "Germany",
+    "sample": "4955b752-4fc5-4eb8-90b4-8e8a9f296451"
   },
   {
     "base": "https://www.journal-officiel.gouv.fr",
@@ -7835,13 +10268,21 @@
     "base": "https://www.juntadeandalucia.es/datosabiertos/portal",
     "platform": "ckan",
     "name": "Portal de datos abiertos - Junta de Andalucía",
-    "country": "Spain"
+    "country": "Spain",
+    "sample": "4540753e-0033-48b9-8aa4-41e377a10cfd"
   },
   {
     "base": "https://www.karudata.com",
     "platform": "opendatasoft",
     "name": "KaruData",
     "country": "France"
+  },
+  {
+    "base": "https://www.odata.org.il",
+    "platform": "ckan",
+    "name": "Octopus Open Data",
+    "country": "Israel",
+    "sample": "1a6aad28-24b5-4240-a21d-c3fbffddfe3f"
   },
   {
     "base": "https://www.odwb.be",
@@ -7854,7 +10295,8 @@
     "base": "https://www.offenesdatenportal.de",
     "platform": "ckan",
     "name": "OffenesDatenPortal Open Data Portal",
-    "country": "Germany"
+    "country": "Germany",
+    "sample": "b0c59d2d-0489-4892-8589-013059b317fe"
   },
   {
     "base": "https://www.opendata-hro.de",
@@ -7863,10 +10305,37 @@
     "country": "Germany"
   },
   {
+    "base": "https://www.opendata-infogreffe.com",
+    "platform": "opendatasoft",
+    "name": "Infogreffe (under oversight of French Ministry of Justice) Open data portal",
+    "country": "France"
+  },
+  {
+    "base": "https://www.opendata-oepnv.de",
+    "platform": "ckan",
+    "name": "Open Data OEPNV",
+    "country": "Germany",
+    "sample": "4306890a-ef3b-4589-be93-9351613fbc11"
+  },
+  {
+    "base": "https://www.opendata.maggioli.cloud",
+    "platform": "ckan",
+    "name": "Portale Dati Aperti Maggioli",
+    "country": "Italy",
+    "sample": "15c9401a-5943-4557-bf0d-a8c5675a4b83"
+  },
+  {
     "base": "https://www.opendata.nhs.scot",
     "platform": "ckan",
     "name": "Scottish Health and Social Care Open Data",
-    "country": "United Kingdom"
+    "country": "United Kingdom",
+    "sample": "49dc2d88-1cb0-4420-a5ea-d1bbada62fb2"
+  },
+  {
+    "base": "https://www.opentourism.net",
+    "platform": "ckan",
+    "name": "Outdooractive Open Data Portal",
+    "country": "Germany"
   },
   {
     "base": "https://www.pndb.fr",
@@ -7880,6 +10349,12 @@
     "name": "État (France) Open data portal",
     "country": "France",
     "sample": "sico_to_ods"
+  },
+  {
+    "base": "https://www.publications.qld.gov.au",
+    "platform": "ckan",
+    "name": "Publications | Queensland Government",
+    "country": "Australia"
   },
   {
     "base": "https://www.regafi.fr",
@@ -7915,6 +10390,13 @@
     "sample": "k4y4-5quj"
   },
   {
+    "base": "https://xtoria.grupoxcaret.com",
+    "platform": "ckan",
+    "name": "Repositorio Institucional de Grupo Xcaret",
+    "country": "Mexico",
+    "sample": "32c22f8a-8cfb-4dde-92fa-e04423d3ad35"
+  },
+  {
     "base": "https://yala-local.gdcatalog.go.th",
     "platform": "ckan",
     "name": "Yala Local Government Open Data Portal",
@@ -7924,12 +10406,14 @@
     "base": "https://yala.gdcatalog.go.th",
     "platform": "ckan",
     "name": "Yala Provincial Open Data Portal",
-    "country": "Thailand"
+    "country": "Thailand",
+    "sample": "986572e0-5560-432c-8755-7894c2fd2f8d"
   },
   {
     "base": "https://yasothon.gdcatalog.go.th",
     "platform": "ckan",
     "name": "Yasothon Provincial Open Data Portal",
-    "country": "Thailand"
+    "country": "Thailand",
+    "sample": "cb0953fa-7f04-4fd8-a985-3d86db104747"
   }
 ]

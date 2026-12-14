@@ -8,6 +8,7 @@ from pydantic import ValidationError
 from pergamon.errors import ResourceNotFound
 from pergamon.http import HttpGateway
 from pergamon.providers.culture_sources import (
+    ArchiveCapturesOptions,
     ArchiveItemOptions,
     ArticAdapter,
     ArtworkOptions,
@@ -383,3 +384,45 @@ async def test_cleveland_missing_artwork_is_not_found(settings) -> None:
             ClevelandArtAdapter(http), "artworks.get", {"artwork_id": "1958.39"}
         )
     await http.close()
+
+
+async def test_internet_archive_cdx_lists_web_captures(settings) -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        assert request.url.host == "web.archive.org"
+        assert request.url.path == "/cdx/search/cdx"
+        assert request.url.params["url"] == "example.com"
+        assert request.url.params["output"] == "json"
+        assert request.url.params["limit"] == "2"
+        return httpx.Response(
+            200,
+            json=[
+                ["urlkey", "timestamp", "original", "mimetype", "statuscode", "digest", "length"],
+                [
+                    "com,example)/",
+                    "20240102030405",
+                    "http://example.com/",
+                    "text/html",
+                    "200",
+                    "ABC",
+                    "1234",
+                ],
+            ],
+        )
+
+    http = gateway(settings, handler)
+    result = await call_adapter(
+        InternetArchiveAdapter(http), "captures.search", {"url": "example.com", "limit": 2}
+    )
+    await http.close()
+    assert result.data["count"] == 1
+    assert result.data["captures"][0]["timestamp"] == "20240102030405"
+    assert result.primitives[0].kind == "document"
+    assert result.primitives[0].identifiers["status_code"] == "200"
+    assert result.primitives[0].published_at.year == 2024
+
+
+def test_archive_captures_options_require_bounded_input() -> None:
+    with pytest.raises(ValidationError):
+        ArchiveCapturesOptions(url="bad url", limit=2)
+    with pytest.raises(ValidationError):
+        ArchiveCapturesOptions(url="example.com", limit=101)

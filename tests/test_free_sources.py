@@ -16,7 +16,7 @@ from pergamon.catalog import Catalog
 from pergamon.errors import UpstreamError
 from pergamon.http import HttpGateway
 from pergamon.planning import PlanRequest, prepare
-from pergamon.providers.portals import CatalogQuery, PortalAdapter, Publisher, publishers
+from pergamon.providers.portals import CatalogQuery, PortalAdapter, Publisher, RowQuery, publishers
 from pergamon.providers.signals_sources import Domain, Prefix
 from pergamon.research import validate_call
 
@@ -84,7 +84,7 @@ def test_live_receipts_cover_published_examples():
     assert len(declared) <= 256 and declared == sorted(set(declared))
     published = (plugin / "publisher-hosts.txt").read_text().splitlines()
     locations = {p.id: p.host for p in publishers()}
-    assert len(locations) == len(set(locations.values())) == 1267
+    assert len(locations) == len(set(locations.values())) == 1586
     assert published == sorted(locations.values())
     proofs = {}
     for group in ("publishers", "specialty", "alternatives"):
@@ -202,3 +202,53 @@ def test_phone_and_domain_inputs_never_accept_full_contacts():
             Domain(domain=domain)
     with pytest.raises(ValidationError):
         Prefix(area_code="416", exchange="2011234")
+
+
+async def test_ckan_datastore_rows_resolve_resource_from_package(settings) -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        assert request.url.host == "example.org"
+        if request.url.path == "/api/3/action/package_show":
+            assert request.url.params["id"] == "pkg-1"
+            return httpx.Response(
+                200,
+                json={
+                    "success": True,
+                    "result": {
+                        "id": "pkg-1",
+                        "resources": [
+                            {"id": "res-0", "datastore_active": False},
+                            {"id": "res-1", "datastore_active": True},
+                        ],
+                    },
+                },
+            )
+        assert request.url.path == "/api/3/action/datastore_search"
+        assert request.url.params["resource_id"] == "res-1"
+        assert request.url.params["limit"] == "2"
+        assert request.url.params["offset"] == "0"
+        return httpx.Response(
+            200,
+            json={
+                "success": True,
+                "result": {"total": 1, "records": [{"code": "A1", "label": "first"}]},
+            },
+        )
+
+    http = HttpGateway(settings, transport=httpx.MockTransport(handler), resolve_dns=False)
+    adapter = PortalAdapter(
+        http,
+        Publisher(
+            base="https://example.org",
+            platform="ckan",
+            name="Test CKAN",
+            country="US",
+            sample="pkg-1",
+        ),
+    )
+    result = await adapter.execute(
+        "records.query", RowQuery(dataset_id="pkg-1", limit=2), request_id="unit"
+    )
+    await http.close()
+    assert result.data["resource_id"] == "res-1"
+    assert result.data["records"] == [{"code": "A1", "label": "first"}]
+    assert result.primitives[0].attributes["columns"]["label"] == "first"

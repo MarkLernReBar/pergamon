@@ -78,3 +78,39 @@ async def test_wikidata_get_returns_entity(settings) -> None:
     result = await call_adapter(WikidataAdapter(http), "entities.get", {"id": "Q7259"})
     await http.close()
     assert result.data["entity"]["id"] == "Q7259"
+
+
+async def test_wikidata_sparql_returns_bindings_and_primitives(settings) -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        assert request.url.host == "query.wikidata.org"
+        assert request.url.params["query"].startswith("SELECT")
+        assert request.url.params["format"] == "json"
+        return httpx.Response(
+            200,
+            json={
+                "head": {"vars": ["item", "itemLabel"]},
+                "results": {
+                    "bindings": [
+                        {
+                            "item": {
+                                "type": "uri",
+                                "value": "http://www.wikidata.org/entity/Q42",
+                            },
+                            "itemLabel": {"type": "literal", "value": "Douglas Adams"},
+                        }
+                    ]
+                },
+            },
+        )
+
+    http = HttpGateway(settings, transport=httpx.MockTransport(handler), resolve_dns=False)
+    result = await call_adapter(
+        WikidataAdapter(http),
+        "sparql.query",
+        {"query": "SELECT ?item ?itemLabel WHERE { ?item wdt:P31 wd:Q5 } LIMIT 1"},
+    )
+    await http.close()
+    assert result.data["count"] == 1
+    assert result.data["bindings"][0]["itemLabel"]["value"] == "Douglas Adams"
+    assert result.primitives[0].title == "http://www.wikidata.org/entity/Q42"
+    assert result.primitives[0].attributes["binding"]["itemLabel"]["value"] == "Douglas Adams"

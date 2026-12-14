@@ -196,9 +196,9 @@ def test_dataset_routes_only_promise_what_the_catalog_registers(
     def capabilities(provider: str) -> set[str]:
         return {capability.id for capability in registry.get(provider).descriptor.capabilities}
 
-    # Not every catalog can read rows, so the route is a catalog search that leaves the
-    # follow-up to whatever the returned dataset record actually offers.
-    assert capabilities(BOSTON) == {"datasets.search"}
+    # The catalog lists its registered operations and leaves row reads to the
+    # dataset records returned by search.
+    assert capabilities(BOSTON) == {"datasets.search", "records.query"}
     assert "records.query" in capabilities(NEW_YORK)
     for question, provider in (
         ("Show me Boston's open data catalog", BOSTON),
@@ -253,9 +253,9 @@ def test_missing_subject_is_a_specific_clarification() -> None:
 
 
 def test_an_unregistered_city_reports_coverage_not_absence() -> None:
-    route = _route("Datasets in Chicago about crime")
+    route = _route("Datasets in Spokane about crime")
     assert route.unsupported
-    assert "Chicago" in route.unsupported and "registered" in route.unsupported
+    assert "Spokane" in route.unsupported and "registered" in route.unsupported
     assert not route.calls
 
 

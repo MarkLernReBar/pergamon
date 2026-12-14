@@ -303,7 +303,7 @@
         "results": [
           "portal-data-cityofnewyork-us/datasets.search",
           "socrata/datasets.search",
-          "eurostat/macro.dataset"
+          "data-europa/datasets.search"
         ],
         "rank": 1,
         "correct": true
@@ -315,7 +315,7 @@
         ],
         "results": [
           "portal-data-texas-gov/datasets.search",
-          "socrata/datasets.search",
+          "data-europa/datasets.search",
           "portal-opendata-cityofmesquite-com/datasets.search"
         ],
         "rank": 1,
@@ -355,7 +355,7 @@
         "results": [
           "portal-data-calgary-ca/datasets.search",
           "socrata/datasets.search",
-          "arcgis/catalog.search"
+          "data-europa/datasets.search"
         ],
         "rank": 1,
         "correct": true
@@ -528,8 +528,8 @@
         ],
         "results": [
           "internetarchive/items.search",
-          "internetarchive/items.get",
-          "edgar-snapshot/issuers.search"
+          "internetarchive/captures.search",
+          "internetarchive/items.get"
         ],
         "rank": 1,
         "correct": true
@@ -542,7 +542,7 @@
         "results": [
           "wikidata/entities.search",
           "wikidata/entities.get",
-          "wikipedia/pages.search"
+          "wikidata/sparql.query"
         ],
         "rank": 1,
         "correct": true
@@ -959,8 +959,8 @@
         ],
         "results": [
           "ireland-oireachtas/members.list",
-          "scotland-parliament/members.search",
-          "ireland-oireachtas/divisions.list"
+          "ireland-oireachtas/divisions.list",
+          "scotland-parliament/members.search"
         ],
         "rank": 1,
         "correct": true
@@ -1546,7 +1546,8 @@
         ],
         "results": [
           "zippopotam/city.postal_codes",
-          "zippopotam/postal.lookup"
+          "zippopotam/postal.lookup",
+          "cnac/prefixes.get"
         ],
         "rank": 2,
         "correct": true
@@ -2063,7 +2064,7 @@
         ],
         "results": [
           "arcgis/catalog.search",
-          "portal-data-ha-or-th/datasets.search",
+          "portal-achat-public-data-bretagne-bzh/datasets.search",
           "arcgis/layers.query"
         ],
         "rank": 1,
@@ -2304,8 +2305,7 @@
         ],
         "results": [
           "harvarddataverse/datasets.search",
-          "portal-data-mel-cgiar-org/datasets.search",
-          "portal-dataverse-adp-fdv-uni-lj-si/datasets.search"
+          "portal-midas-hsl-harvard-edu/datasets.search"
         ],
         "rank": 1,
         "correct": true
@@ -2420,8 +2420,7 @@
         ],
         "results": [
           "openlibrary/works.get",
-          "openlibrary/books.search",
-          "ckan/packages.search"
+          "openlibrary/books.search"
         ],
         "rank": 2,
         "correct": true
@@ -2433,10 +2432,10 @@
         ],
         "results": [
           "radio-browser/stations.search",
-          "internetarchive/items.search",
-          "internetarchive/items.get"
+          "internetarchive/captures.search",
+          "internetarchive/items.search"
         ],
-        "rank": 2,
+        "rank": 3,
         "correct": true
       },
       {
@@ -2473,7 +2472,7 @@
         "results": [
           "wikidata/entities.search",
           "wikidata/entities.get",
-          "gleif/lei-records.search"
+          "wikidata/sparql.query"
         ],
         "rank": 1,
         "correct": true
@@ -2651,8 +2650,7 @@
         ],
         "results": [
           "gdelt/news.volume",
-          "gdelt/news.search",
-          "doaj/articles.search"
+          "gdelt/news.search"
         ],
         "rank": 1,
         "correct": true
@@ -2687,8 +2685,8 @@
         ],
         "results": [
           "portal-data-boston-gov/datasets.search",
-          "socrata/datasets.search",
-          "harvarddataverse/datasets.search"
+          "data-europa/datasets.search",
+          "data-gouv-fr/datasets.search"
         ],
         "rank": 1,
         "correct": true
@@ -2701,7 +2699,7 @@
         "results": [
           "socrata/datasets.search",
           "portal-www-data-act-gov-au/records.query",
-          "eurostat/macro.dataset"
+          "data-gouv-fr/datasets.search"
         ],
         "rank": 2,
         "correct": true
@@ -2800,8 +2798,8 @@
   },
   "specialist": {
     "supported": 30,
-    "top1": 26,
-    "top3": 30,
+    "top1": 25,
+    "top3": 28,
     "unsupported": 0,
     "abstained": 0,
     "questions": [
@@ -2862,12 +2860,12 @@
           "regulations/documents.search"
         ],
         "results": [
-          "federalregister/agencies.list",
-          "federalregister/documents.search",
-          "federalregister/documents.get"
+          "contracts-finder/notices.buyer_contacts",
+          "employer-pages/hiring.notice",
+          "federalregister/agencies.list"
         ],
-        "rank": 2,
-        "correct": true
+        "rank": null,
+        "correct": false
       },
       {
         "query": "Which EU-wide public tenders are looking for cybersecurity consulting services?",
@@ -2938,8 +2936,8 @@
         ],
         "results": [
           "openfda/drug.labels.search",
-          "openfda/recalls.search",
-          "musicbrainz/releases.search"
+          "openfda/drug.ndc.search",
+          "openfda/recalls.search"
         ],
         "rank": 1,
         "correct": true
@@ -3129,11 +3127,9 @@
         "expected": [
           "worldbank/indicators.series"
         ],
-        "results": [
-          "worldbank/indicators.series"
-        ],
-        "rank": 1,
-        "correct": true
+        "results": [],
+        "rank": null,
+        "correct": false
       },
       {
         "query": "What was the daily euro to Japanese yen exchange rate throughout March 2024?",

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import UTC, datetime
 from typing import Literal, cast
 from urllib.parse import quote
 
@@ -22,7 +23,7 @@ from pergamon.providers.utils import as_list as require_list
 from pergamon.providers.utils import as_object, optional_int
 
 OPENLIBRARY_HOSTS = ("openlibrary.org",)
-INTERNETARCHIVE_HOSTS = ("archive.org",)
+INTERNETARCHIVE_HOSTS = ("archive.org", "web.archive.org")
 LOC_HOSTS = ("www.loc.gov",)
 ARTIC_HOSTS = ("api.artic.edu",)
 CLEVELANDART_HOSTS = ("openaccess-api.clevelandart.org",)
@@ -50,6 +51,11 @@ class WorkOptions(_Options):
 
 class ArchiveItemOptions(_Options):
     identifier: str = Field(pattern=r"^[A-Za-z0-9][A-Za-z0-9._-]{0,199}$")
+
+
+class ArchiveCapturesOptions(_Options):
+    url: str = Field(min_length=1, max_length=500, pattern=r"^[^\s]+$")
+    limit: int = Field(default=20, ge=1, le=100)
 
 
 class LocItemOptions(_Options):
@@ -344,13 +350,16 @@ class InternetArchiveAdapter(SourceAdapter):
         super().__init__()
 
     def primitive_capabilities(self) -> set[str]:
-        return {"items.search", "items.get"}
+        return {"items.search", "items.get", "captures.search"}
 
     def describe(self) -> ProviderDescriptor:
         return ProviderDescriptor(
             id=self.provider_id,
             name="Internet Archive",
-            description="Search public Internet Archive item metadata and read one item record.",
+            description=(
+                "Search public Internet Archive item metadata, read one item record, "
+                "or list historical web captures through the Wayback CDX API."
+            ),
             homepage="https://archive.org",
             license=(
                 "Internet Archive item metadata; Internet Archive asserts no new rights, "
@@ -368,6 +377,11 @@ class InternetArchiveAdapter(SourceAdapter):
                     summary="Read metadata for one Internet Archive item by identifier.",
                     input_model=ArchiveItemOptions,
                 ),
+                CapabilityDescriptor(
+                    id="captures.search",
+                    summary="List Wayback Machine captures for a URL or hostname.",
+                    input_model=ArchiveCapturesOptions,
+                ),
             ),
         )
 
@@ -378,7 +392,74 @@ class InternetArchiveAdapter(SourceAdapter):
             return await self._search(cast(SearchOptions, options))
         if capability_id == "items.get":
             return await self._get(cast(ArchiveItemOptions, options))
+        if capability_id == "captures.search":
+            return await self._captures(cast(ArchiveCapturesOptions, options))
         raise UpstreamError(f"Unsupported capability: {capability_id}")
+
+    async def _captures(self, options: ArchiveCapturesOptions) -> AdapterResult:
+        result = await self._http.get(
+            "https://web.archive.org/cdx/search/cdx",
+            allowed_hosts=("web.archive.org",),
+            params={
+                "url": options.url,
+                "output": "json",
+                "limit": options.limit,
+            },
+        )
+        ensure_success(result, provider=self.provider_id)
+        payload = result.json()
+        rows = payload if isinstance(payload, list) else []
+        headers: list[str] = []
+        if rows and isinstance(rows[0], list):
+            headers = [str(value) for value in rows[0]]
+            rows = rows[1:]
+        captures: list[dict[str, JsonValue]] = []
+        primitives: list[Primitive] = []
+        for raw in rows:
+            if not isinstance(raw, list) or len(raw) != len(headers):
+                continue
+            capture = {key: value for key, value in zip(headers, raw, strict=True)}
+            captures.append(capture)
+            original = str(capture.get("original") or options.url)
+            timestamp = str(capture.get("timestamp") or "")
+            parsed_at = None
+            if len(timestamp) >= 8 and timestamp[:8].isdigit():
+                try:
+                    parsed_at = datetime.strptime(timestamp[:8], "%Y%m%d").replace(tzinfo=UTC)
+                except ValueError:
+                    parsed_at = None
+            primitives.append(
+                Document(
+                    id=primitive_id(self.provider_id, "cdx", timestamp or "capture", original),
+                    provider=self.provider_id,
+                    title=f"{original} at {timestamp}"[:300],
+                    url=original if original.startswith(("http://", "https://")) else None,
+                    document_type="web_archive_capture",
+                    identifiers={
+                        key: value
+                        for key, value in (
+                            ("timestamp", timestamp),
+                            ("original", original),
+                            ("status_code", str(capture.get("statuscode") or "")),
+                            ("digest", str(capture.get("digest") or "")),
+                        )
+                        if value
+                    },
+                    published_at=parsed_at,
+                    attributes=dict(capture),
+                )
+            )
+        return AdapterResult(
+            data={
+                "url": options.url,
+                "captures": cast(JsonValue, captures),
+                "count": len(captures),
+            },
+            source_urls=[result.url],
+            page=Page(total=None),
+            primitives=primitives,
+            cache_ttl_seconds=3600,
+        )
 
     @staticmethod
     def _item_from_metadata(metadata: dict[str, JsonValue]) -> dict[str, JsonValue]:

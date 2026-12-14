@@ -122,22 +122,64 @@ class PortalAdapter(SourceAdapter):
     async def _rows(self, opts: RowQuery) -> AdapterResult:
         pub = self.publisher
         key = opts.dataset_id
+        total: int | None = None
+        resource_id: str | None = None
         if pub.platform == "socrata":
             url = f"{pub.base}/resource/{key}.json"
             params = {"$limit": opts.limit, "$offset": opts.offset}
+            response = await self.http.get(url, params=params, allowed_hosts=(pub.host,))
+            ensure_success(response, provider=pub.id)
+            payload = response.json()
         elif pub.platform == "opendatasoft":
             url = f"{pub.base}/api/explore/v2.1/catalog/datasets/{key}/records"
             params = {"limit": opts.limit, "offset": opts.offset}
-        else:
-            raise UpstreamError("No record reader for this publisher")
-        response = await self.http.get(url, params=params, allowed_hosts=(pub.host,))
-        ensure_success(response, provider=pub.id)
-        payload = response.json()
-        total = None
-        if pub.platform == "opendatasoft":
+            response = await self.http.get(url, params=params, allowed_hosts=(pub.host,))
+            ensure_success(response, provider=pub.id)
+            payload = response.json()
             envelope = as_object(payload)
             total = optional_int(envelope.get("total_count"))
             payload = envelope.get("results")
+        elif pub.platform == "ckan":
+            package = await self.http.get(
+                f"{pub.base}/api/3/action/package_show",
+                params={"id": key},
+                allowed_hosts=(pub.host,),
+                timeout_seconds=self._timeout_seconds,
+            )
+            ensure_success(package, provider=pub.id)
+            package_payload = as_object(package.json(), context="CKAN package")
+            if package_payload.get("success") is not True:
+                raise UpstreamError("CKAN package lookup failed")
+            package_result = as_object(package_payload.get("result"), context="CKAN package result")
+            resources = require_list(package_result.get("resources"), context="CKAN resources")
+            resource_id = next(
+                (
+                    value
+                    for raw in resources
+                    if isinstance(raw, dict)
+                    and raw.get("datastore_active") is True
+                    and (value := string_value(raw.get("id")))
+                ),
+                None,
+            )
+            if not resource_id:
+                raise UpstreamError("Dataset has no datastore resource")
+            response = await self.http.get(
+                f"{pub.base}/api/3/action/datastore_search",
+                params={"resource_id": resource_id, "limit": opts.limit, "offset": opts.offset},
+                allowed_hosts=(pub.host,),
+                timeout_seconds=self._timeout_seconds,
+            )
+            ensure_success(response, provider=pub.id)
+            payload = response.json()
+            envelope = as_object(payload, context="CKAN datastore")
+            if envelope.get("success") is not True:
+                raise UpstreamError("CKAN datastore query failed")
+            result = as_object(envelope.get("result"), context="CKAN datastore result")
+            total = optional_int(result.get("total"))
+            payload = result.get("records")
+        else:
+            raise UpstreamError("No record reader for this publisher")
         rows = require_list(payload)
         if len(rows) > opts.limit:
             raise UpstreamError("Invalid row count")
@@ -167,8 +209,11 @@ class PortalAdapter(SourceAdapter):
             )
         end = opts.offset + len(rows)
         more = len(rows) == opts.limit and (total is None or end < total) and end <= 9975
+        data = {"dataset_id": key, "records": rows, "count": len(rows)}
+        if resource_id is not None:
+            data["resource_id"] = resource_id
         return AdapterResult(
-            data={"dataset_id": key, "records": rows, "count": len(rows)},
+            data=data,
             primitives=items,
             source_urls=[response.url],
             upstream_status=response.status_code,

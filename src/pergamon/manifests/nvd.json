@@ -1,0 +1,62 @@
+{
+  "id": "nvd",
+  "name": "NVD CVE API",
+  "description": "Search the U.S. National Vulnerability Database CVE records.",
+  "homepage": "https://nvd.nist.gov",
+  "license": "U.S. Government public data; NVD terms apply",
+  "attribution": "National Institute of Standards and Technology (NIST)",
+  "base_url": "https://services.nvd.nist.gov/rest/json",
+  "allowed_hosts": ["services.nvd.nist.gov"],
+  "capabilities": [
+    {
+      "id": "vulnerabilities.search",
+      "summary": "Search CVE records by keyword or exact CVE identifier.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "query": {"type": "string", "minLength": 1, "maxLength": 200},
+          "cve_id": {"type": "string", "pattern": "^CVE-\\d{4}-\\d{4,7}$"},
+          "limit": {"type": "integer", "minimum": 1, "maximum": 100, "default": 10},
+          "offset": {"type": "integer", "minimum": 0, "maximum": 1000, "default": 0}
+        },
+        "required": []
+      },
+      "request": {
+        "method": "GET",
+        "path": "/cves/2.0",
+        "query": {
+          "keywordSearch": "{query}",
+          "cveId": "{cve_id}",
+          "resultsPerPage": "{limit}",
+          "startIndex": "{offset}"
+        }
+      },
+      "response": {
+        "data": {"vulnerabilities": {"$path": "vulnerabilities"}, "count": {"$length": {"$path": "vulnerabilities"}}},
+        "total_path": "totalResults"
+      },
+      "primitive": {
+        "kind": "entity",
+        "items_path": "vulnerabilities",
+        "id": {"$path": "cve.id"},
+        "title": {"$path": "cve.id"},
+        "fields": {
+          "name": {"$path": "cve.id"},
+          "entity_type": "cve",
+          "summary": {"$path": "cve.descriptions.0.value"},
+          "url": {"$path": "cve.references.0.url"},
+          "published_at": {"$path": "cve.published"},
+          "updated_at": {"$path": "cve.lastModified"}
+        }
+      }
+    }
+  ],
+  "cache_ttl_seconds": 3600,
+  "timeout_seconds": 30,
+  "publication": {
+    "task": "advisories",
+    "examples": [
+      {"capability": "vulnerabilities.search", "options": {"query": "log4j", "limit": 2}}
+    ]
+  }
+}

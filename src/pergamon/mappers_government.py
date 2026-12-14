@@ -115,47 +115,81 @@ def openfda_records(
     payload = _require_dict(data, "openFDA data")
     results = _require_list(payload.get("results"), "openFDA results")
     category = string_value(options.get("category")) if isinstance(options, dict) else None
-    entity_type = (
-        "fda_drug_label"
-        if capability == "drug.labels.search"
-        else f"fda_{category or 'drug'}_recall"
-    )
+    if capability == "drug.labels.search":
+        entity_type = "fda_drug_label"
+    elif capability == "drug.ndc.search":
+        entity_type = "fda_drug_ndc"
+    elif capability == "device.510k.search":
+        entity_type = "fda_device_510k"
+    else:
+        entity_type = f"fda_{category or 'drug'}_recall"
     primitives: list[Primitive] = []
     for item in results:
         record = _require_dict(item, "openFDA record")
         openfda = as_dict(record.get("openfda")) or {}
         brand_names = as_list(openfda.get("brand_name")) or []
         generic_names = as_list(openfda.get("generic_name")) or []
-        title = (
-            (string_value(brand_names[0]) if brand_names else None)
-            or (string_value(generic_names[0]) if generic_names else None)
-            or string_value(record.get("reason_for_recall"))
-            or string_value(record.get("id"))
-            or string_value(record.get("recall_number"))
-            or "FDA record"
-        )
+        if capability == "drug.ndc.search":
+            title = (
+                string_value(record.get("brand_name"))
+                or string_value(record.get("generic_name"))
+                or string_value(record.get("labeler_name"))
+                or string_value(record.get("product_ndc"))
+            )
+        elif capability == "device.510k.search":
+            title = (
+                string_value(record.get("device_name"))
+                or string_value(record.get("applicant"))
+                or string_value(record.get("k_number"))
+            )
+        else:
+            title = (
+                (string_value(brand_names[0]) if brand_names else None)
+                or (string_value(generic_names[0]) if generic_names else None)
+                or string_value(record.get("reason_for_recall"))
+                or string_value(record.get("id"))
+                or string_value(record.get("recall_number"))
+            )
+        title = title or "FDA record"
         identifiers: dict[str, str] = {}
-        for key in ("id", "set_id", "recall_number", "application_number"):
+        for key in (
+            "id",
+            "set_id",
+            "recall_number",
+            "application_number",
+            "product_ndc",
+            "product_id",
+            "k_number",
+            "product_code",
+        ):
             value = string_value(record.get(key))
             if value:
                 identifiers[key] = value
         primitives.append(
             Entity(
                 id=primitive_id(
-                    provider, identifiers.get("id") or identifiers.get("set_id") or title
+                    provider,
+                    identifiers.get("id")
+                    or identifiers.get("set_id")
+                    or identifiers.get("product_ndc")
+                    or identifiers.get("k_number")
+                    or identifiers.get("recall_number")
+                    or title,
                 ),
                 provider=provider,
                 title=title,
                 name=title,
                 entity_type=entity_type,
                 summary=string_value(record.get("purpose"))
-                or string_value(record.get("product_description")),
+                or string_value(record.get("product_description"))
+                or string_value(record.get("generic_name")),
                 identifiers=identifiers,
                 labels=[
                     value
                     for value in (
                         string_value(record.get("product_type")),
                         string_value(record.get("classification")),
+                        string_value(record.get("decision_code")),
                     )
                     if value
                 ],
@@ -620,6 +654,8 @@ def register(registry: PrimitiveMapperRegistry) -> None:
     registry.register("clinicaltrials", "studies.get", clinicaltrials_studies)
     registry.register("openfda", "drug.labels.search", openfda_records)
     registry.register("openfda", "recalls.search", openfda_records)
+    registry.register("openfda", "drug.ndc.search", openfda_records)
+    registry.register("openfda", "device.510k.search", openfda_records)
     registry.register("federalregister", "documents.search", federalregister_documents)
     registry.register("federalregister", "documents.get", federalregister_documents)
     registry.register("federalregister", "agencies.list", federalregister_agencies)

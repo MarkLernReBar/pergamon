@@ -3,12 +3,14 @@ from __future__ import annotations
 from typing import Literal, cast
 from urllib.parse import urlsplit
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, JsonValue
 
 from pergamon.config import Settings
 from pergamon.contracts import AdapterResult, CapabilityDescriptor, Page, ProviderDescriptor
 from pergamon.errors import InvalidOptions, ResourceNotFound, UpstreamError
 from pergamon.http import HttpGateway, ensure_allowed_url, ensure_success
+from pergamon.primitive_utils import stable_id
+from pergamon.primitives import Entity, Primitive
 from pergamon.providers.base import SourceAdapter
 from pergamon.providers.utils import as_list, as_object, optional_int, optional_object
 
@@ -58,6 +60,10 @@ class WikidataSearchOptions(BaseModel):
 class WikidataEntityOptions(BaseModel):
     id: str = Field(pattern=r"^[Qq]\d+$")
     language: str = Field(default="en", pattern=r"^[a-z-]{2,12}$")
+
+
+class WikidataSparqlOptions(BaseModel):
+    query: str = Field(min_length=1, max_length=4000)
 
 
 class WordPressAdapter(SourceAdapter):
@@ -391,11 +397,16 @@ class WikidataAdapter(SourceAdapter):
         self._http = http
         super().__init__()
 
+    def primitive_capabilities(self) -> set[str]:
+        return {"sparql.query"}
+
     def describe(self) -> ProviderDescriptor:
         return ProviderDescriptor(
             id=self.provider_id,
             name="Wikidata",
-            description="Search Wikidata entities and retrieve structured entity records.",
+            description=(
+                "Search Wikidata entities, retrieve structured records, and run SPARQL queries."
+            ),
             homepage="https://www.wikidata.org",
             license="CC0 structured data",
             attribution="Wikidata contributors",
@@ -410,6 +421,11 @@ class WikidataAdapter(SourceAdapter):
                     summary="Get one Wikidata entity by Q id.",
                     input_model=WikidataEntityOptions,
                 ),
+                CapabilityDescriptor(
+                    id="sparql.query",
+                    summary="Run a read-only SPARQL query against Wikidata.",
+                    input_model=WikidataSparqlOptions,
+                ),
             ),
         )
 
@@ -420,6 +436,8 @@ class WikidataAdapter(SourceAdapter):
             return await self._search(cast(WikidataSearchOptions, options))
         if capability_id == "entities.get":
             return await self._get(cast(WikidataEntityOptions, options))
+        if capability_id == "sparql.query":
+            return await self._sparql(cast(WikidataSparqlOptions, options))
         raise UpstreamError(f"Unsupported capability: {capability_id}")
 
     async def _search(self, options: WikidataSearchOptions) -> AdapterResult:
@@ -480,4 +498,50 @@ class WikidataAdapter(SourceAdapter):
             source_urls=[result.url],
             license="CC0 structured data",
             attribution="Wikidata contributors",
+        )
+
+    async def _sparql(self, options: WikidataSparqlOptions) -> AdapterResult:
+        result = await self._http.get(
+            "https://query.wikidata.org/sparql",
+            allowed_hosts=("query.wikidata.org",),
+            params={"query": options.query, "format": "json"},
+        )
+        ensure_success(result, provider=self.provider_id)
+        payload = as_object(result.json(), context="Wikidata SPARQL response")
+        head = as_object(payload.get("head"), context="Wikidata SPARQL head")
+        variables = [str(item) for item in (as_list(head.get("vars")) or [])]
+        results = as_object(payload.get("results"), context="Wikidata SPARQL results")
+        bindings = as_list(results.get("bindings"), context="Wikidata SPARQL bindings")
+        primitives: list[Primitive] = []
+        rows: list[dict[str, JsonValue]] = []
+        for item in bindings:
+            binding = as_object(item, context="Wikidata SPARQL binding")
+            row = {key: value for key, value in binding.items()}
+            rows.append(row)
+            first = next(iter(row.values()), None)
+            title = (
+                str(first.get("value"))
+                if isinstance(first, dict) and first.get("value")
+                else "SPARQL row"
+            )
+            primitives.append(
+                Entity(
+                    id=stable_id(self.provider_id, row),
+                    provider=self.provider_id,
+                    title=title[:300],
+                    name=title[:300],
+                    entity_type="wikidata_sparql_row",
+                    attributes={"binding": dict(row)},
+                )
+            )
+        return AdapterResult(
+            data={
+                "variables": cast(JsonValue, variables),
+                "bindings": cast(JsonValue, rows),
+                "count": len(rows),
+            },
+            source_urls=[result.url],
+            license="CC0 structured data",
+            attribution="Wikidata contributors",
+            primitives=primitives,
         )

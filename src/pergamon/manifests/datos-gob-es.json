@@ -1,0 +1,54 @@
+{
+  "id": "datos-gob-es",
+  "name": "datos.gob.es",
+  "description": "Search Spain's national open-data catalog.",
+  "homepage": "https://datos.gob.es",
+  "license": "Spanish public-sector information terms; dataset licenses vary",
+  "attribution": "datos.gob.es",
+  "base_url": "https://datos.gob.es/apidata",
+  "allowed_hosts": ["datos.gob.es"],
+  "capabilities": [
+    {
+      "id": "datasets.search",
+      "summary": "Search Spanish public datasets by title.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "query": {"type": "string", "minLength": 1, "maxLength": 120},
+          "limit": {"type": "integer", "minimum": 1, "maximum": 50, "default": 10}
+        },
+        "required": ["query"]
+      },
+      "request": {
+        "method": "GET",
+        "path": "/catalog/dataset/title/{query}",
+        "query": {"_pageSize": "{limit}"}
+      },
+      "response": {
+        "data": {
+          "datasets": {"$path": "result.items"},
+          "count": {"$length": {"$path": "result.items"}}
+        }
+      },
+      "primitive": {
+        "kind": "dataset",
+        "items_path": "result.items",
+        "id": {"$path": "_about"},
+        "title": {"$path": "title.0._value"},
+        "fields": {
+          "name": {"$path": "title.0._value"},
+          "description": {"$path": "description.0._value"},
+          "url": {"$path": "_about"},
+          "publisher": {"$path": "publisher"}
+        }
+      }
+    }
+  ],
+  "cache_ttl_seconds": 3600,
+  "publication": {
+    "task": "public-data",
+    "examples": [
+      {"capability": "datasets.search", "options": {"query": "clima", "limit": 2}}
+    ]
+  }
+}

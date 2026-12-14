@@ -63,7 +63,7 @@
         "results": [
           "finland-prh/companies.search",
           "business-licenses/businesses.search",
-          "business-licenses/contractors.washington"
+          "ares-cz/organizations.get"
         ],
         "rank": 1,
         "correct": true
@@ -152,7 +152,7 @@
         "results": [
           "business-licenses/businesses.search",
           "business-licenses/contractors.washington",
-          "fr-recherche-entreprises/companies.search"
+          "ares-cz/organizations.get"
         ],
         "rank": 1,
         "correct": true
@@ -2230,9 +2230,9 @@
           "europepmc/articles.search"
         ],
         "results": [
-          "crossref/articles.search",
           "arxiv/papers.search",
-          "arxiv/papers.get"
+          "arxiv/papers.get",
+          "crossref/articles.search"
         ],
         "rank": null,
         "correct": false
@@ -2837,8 +2837,8 @@
         ],
         "results": [
           "gleif/lei-records.search",
-          "gleif/lei-records.parents",
-          "gleif/lei-records.get"
+          "ares-cz/organizations.get",
+          "gleif/lei-records.parents"
         ],
         "rank": 1,
         "correct": true
@@ -2938,7 +2938,7 @@
         "results": [
           "openfda/drug.labels.search",
           "openfda/drug.ndc.search",
-          "openfda/recalls.search"
+          "dailymed/labels.search"
         ],
         "rank": 1,
         "correct": true

@@ -1655,6 +1655,33 @@
     ]
   },
   {
+    "id": "ares-cz",
+    "name": "ARES Czech Business Register",
+    "category": "Business",
+    "website": "https://ares.gov.cz",
+    "license": "Czech public register data; terms apply",
+    "credit": "ARES / Czech Ministry of Finance",
+    "operations": [
+      {
+        "id": "organizations.get",
+        "summary": "Get one Czech economic subject by IČO.",
+        "required": [
+          "ico"
+        ],
+        "optional": [],
+        "example": {
+          "ico": "27074358"
+        },
+        "check": {
+          "status": "passed",
+          "kind": "publisher",
+          "checked_on": "2026-12-14",
+          "report": "verification/adapters-20261214T185141972155.jsonl"
+        }
+      }
+    ]
+  },
+  {
     "id": "portal-repo-researchdata-hu",
     "name": "ARP Research Data Repository",
     "category": "Web & data",
@@ -14056,6 +14083,37 @@
     ]
   },
   {
+    "id": "dailymed",
+    "name": "DailyMed",
+    "category": "Science & health",
+    "website": "https://dailymed.nlm.nih.gov",
+    "license": "U.S. Government public data; DailyMed terms apply",
+    "credit": "DailyMed / U.S. National Library of Medicine",
+    "operations": [
+      {
+        "id": "labels.search",
+        "summary": "Search DailyMed drug labels by drug name.",
+        "required": [
+          "query"
+        ],
+        "optional": [
+          "limit",
+          "page"
+        ],
+        "example": {
+          "query": "aspirin",
+          "limit": 2
+        },
+        "check": {
+          "status": "passed",
+          "kind": "publisher",
+          "checked_on": "2026-12-14",
+          "report": "verification/adapters-20261214T185141972155.jsonl"
+        }
+      }
+    ]
+  },
+  {
     "id": "portal-dalia-bo-cnr-it",
     "name": "DALIA - Dati Aperti bibLIoteca Area bologna",
     "category": "Web & data",
@@ -23022,6 +23080,37 @@
           "kind": "publisher",
           "checked_on": "2026-12-12",
           "report": "verification/portals-20261212T162434927209.jsonl"
+        }
+      }
+    ]
+  },
+  {
+    "id": "figshare",
+    "name": "Figshare",
+    "category": "Research",
+    "website": "https://figshare.com",
+    "license": "Figshare terms; item licenses vary",
+    "credit": "Figshare and item authors",
+    "operations": [
+      {
+        "id": "articles.search",
+        "summary": "Search Figshare research outputs by keyword.",
+        "required": [
+          "query"
+        ],
+        "optional": [
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "query": "climate",
+          "limit": 2
+        },
+        "check": {
+          "status": "passed",
+          "kind": "publisher",
+          "checked_on": "2026-12-14",
+          "report": "verification/adapters-20261214T185141972155.jsonl"
         }
       }
     ]
@@ -56915,6 +57004,33 @@
           "kind": "publisher",
           "checked_on": "2026-12-14",
           "report": "publishers-checks.jsonl"
+        }
+      }
+    ]
+  },
+  {
+    "id": "rcsb-pdb",
+    "name": "RCSB Protein Data Bank",
+    "category": "Science & health",
+    "website": "https://www.rcsb.org",
+    "license": "CC0 public domain structure data",
+    "credit": "RCSB Protein Data Bank",
+    "operations": [
+      {
+        "id": "entries.get",
+        "summary": "Get one RCSB PDB entry record by four-character PDB id.",
+        "required": [
+          "pdb_id"
+        ],
+        "optional": [],
+        "example": {
+          "pdb_id": "1ATP"
+        },
+        "check": {
+          "status": "passed",
+          "kind": "publisher",
+          "checked_on": "2026-12-14",
+          "report": "verification/adapters-20261214T185141972155.jsonl"
         }
       }
     ]

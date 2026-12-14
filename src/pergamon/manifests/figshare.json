@@ -1,0 +1,56 @@
+{
+  "id": "figshare",
+  "name": "Figshare",
+  "description": "Search public research outputs published through Figshare.",
+  "homepage": "https://figshare.com",
+  "license": "Figshare terms; item licenses vary",
+  "attribution": "Figshare and item authors",
+  "base_url": "https://api.figshare.com/v2",
+  "allowed_hosts": ["api.figshare.com"],
+  "capabilities": [
+    {
+      "id": "articles.search",
+      "summary": "Search Figshare research outputs by keyword.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "query": {"type": "string", "minLength": 1, "maxLength": 200},
+          "limit": {"type": "integer", "minimum": 1, "maximum": 50, "default": 10},
+          "offset": {"type": "integer", "minimum": 0, "maximum": 1000, "default": 0}
+        },
+        "required": ["query"]
+      },
+      "request": {
+        "method": "POST",
+        "path": "/articles/search",
+        "body": {
+          "search_for": "{query}",
+          "limit": "{limit}",
+          "offset": "{offset}"
+        }
+      },
+      "response": {
+        "data": {"articles": {"$path": "$"}, "count": {"$length": {"$path": "$"}}}
+      },
+      "primitive": {
+        "kind": "publication",
+        "items_path": "$",
+        "id": {"$path": "id"},
+        "title": {"$path": "title"},
+        "fields": {
+          "url": {"$path": "url_public_html"},
+          "doi": {"$path": "resource_doi"},
+          "venue": {"$path": "defined_type_name"},
+          "published_at": {"$path": "published_date"}
+        }
+      }
+    }
+  ],
+  "cache_ttl_seconds": 3600,
+  "publication": {
+    "task": "datasets",
+    "examples": [
+      {"capability": "articles.search", "options": {"query": "climate", "limit": 2}}
+    ]
+  }
+}

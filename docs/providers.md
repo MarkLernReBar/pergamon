@@ -8,6 +8,7 @@ Generated from the live provider registry. Do not edit by hand.
 | **AdViews television commercials** (`adviews`) | `commercials.search`, `commercials.get` | Catalog metadata published by Internet Archive for the Duke University Libraries AdViews collection. The commercials are third-party advertising and rights vary, so this provider links to them and does not copy them. — AdViews, D'Arcy Masius Benton & Bowles Archives, Hartman Center, Duke University Libraries, via Internet Archive |
 | **AlphaFold Protein Structure Database** (`alphafold`) | `predictions.get` | CC BY 4.0 — AlphaFold DB / EMBL-EBI and Google DeepMind |
 | **ArcGIS public GIS layers** (`arcgis`) | `layers.query`, `catalog.search` | Dataset-specific licenses; ArcGIS terms apply — ArcGIS publisher |
+| **ARES Czech Business Register** (`ares-cz`) | `organizations.get` | Czech public register data; terms apply — ARES / Czech Ministry of Finance |
 | **Art Institute of Chicago** (`artic`) | `artworks.search`, `artworks.get` | CC0 1.0 for collection data; artwork descriptions CC BY 4.0 — Art Institute of Chicago |
 | **arXiv** (`arxiv`) | `papers.search`, `papers.get` | CC0 metadata; full-text licenses vary — arXiv |
 | **Ashby job boards** (`ashby`) | `board.get` | Public job-board data; employer content terms apply — Ashby / hiring employer |
@@ -42,6 +43,7 @@ Generated from the live provider registry. Do not edit by hand.
 | **CPSC Recalls** (`cpsc`) | `recalls.search` | U.S. Government work in the public domain — U.S. Consumer Product Safety Commission |
 | **crates.io** (`crates`) | `crates.search`, `crates.get` | crates.io terms; crate licenses vary — crates.io |
 | **Crossref** (`crossref`) | `works.search`, `articles.search`, `works.get`, `journals.get`, `works.updates`, `works.references`, `journals.works` | CC0 metadata; individual content licenses vary — Crossref |
+| **DailyMed** (`dailymed`) | `labels.search` | U.S. Government public data; DailyMed terms apply — DailyMed / U.S. National Library of Medicine |
 | **data.europa.eu** (`data-europa`) | `datasets.search` | European Union open data; dataset licenses vary — data.europa.eu / Publications Office of the European Union |
 | **data.gouv.fr** (`data-gouv-fr`) | `datasets.search` | Licence Ouverte 2.0 / dataset licenses vary — data.gouv.fr / Etalab |
 | **Data.gov (United States)** (`data-gov`) | `datasets.search` | U.S. Government public data; dataset licenses vary — Data.gov / U.S. General Services Administration |
@@ -70,6 +72,7 @@ Generated from the live provider registry. Do not edit by hand.
 | **FEC PAC and Party Committee Totals** (`fec-committees`) | `totals.search` | U.S. Federal Election Commission public record. The FEC states that the names and addresses of individual contributors may not be sold or used for commercial purposes or to solicit contributions or donations (https://www.fec.gov/updates/sale-or-use-contributor-information/). This file holds committee-level summaries only and contains no contributor names or addresses. — Federal Election Commission, PAC and party summary file |
 | **Federal Register** (`federalregister`) | `documents.search`, `documents.get`, `agencies.list` | U.S. Government public data; Federal Register terms apply — Office of the Federal Register / NARA |
 | **RSS and Atom feeds** (`feeds`) | `feeds.list`, `feed.read`, `pypi.releases` | Feed content terms apply — Feed publisher |
+| **Figshare** (`figshare`) | `articles.search` | Figshare terms; item licenses vary — Figshare and item authors |
 | **PRH YTJ Open Data (Finland)** (`finland-prh`) | `companies.search` | CC BY 4.0 (PRH open data) — Finnish Patent and Registration Centre (PRH), YTJ open data |
 | **FINRA BrokerCheck (United States)** (`finra-brokercheck`) | `companies.search` | Public regulatory disclosure data; FINRA terms apply — FINRA BrokerCheck |
 | **FIRST EPSS** (`firstepss`) | `scores.get` | FIRST EPSS terms — FIRST.org |
@@ -1741,6 +1744,7 @@ Generated from the live provider registry. Do not edit by hand.
 | **PubMed and PMC** (`pubmed`) | `articles.search`, `articles.get` | NCBI data use policies; article licenses vary — U.S. National Library of Medicine |
 | **PyPI** (`pypi`) | `packages.get`, `releases.get` | PyPI terms; package licenses vary — Python Package Index |
 | **radio-browser.info** (`radio-browser`) | `stations.search` | Community data under CC BY 4.0 per radio-browser.info — radio-browser.info community |
+| **RCSB Protein Data Bank** (`rcsb-pdb`) | `entries.get` | CC0 public domain structure data — RCSB Protein Data Bank |
 | **Regulations.gov** (`regulations`) | `documents.search` | U.S. Government public data; Regulations.gov terms apply — Regulations.gov |
 | **Remote OK jobs** (`remoteok`) | `jobs.search` | Remote OK API terms: link back to the posting and credit Remote OK as source — Remote OK |
 | **Research Organization Registry (ROR)** (`ror`) | `organizations.search`, `organizations.get` | CC0 1.0 — Research Organization Registry (ROR) |

@@ -35,6 +35,12 @@
     "checked_on": "2026-12-11",
     "report": "live-verification.json"
   },
+  "ares-cz:organizations.get": {
+    "status": "passed",
+    "kind": "publisher",
+    "checked_on": "2026-12-14",
+    "report": "verification/adapters-20261214T185141972155.jsonl"
+  },
   "artic:artworks.get": {
     "status": "passed",
     "kind": "publisher",
@@ -365,6 +371,12 @@
     "checked_on": "2026-12-13",
     "report": "assets/checks.json"
   },
+  "dailymed:labels.search": {
+    "status": "passed",
+    "kind": "publisher",
+    "checked_on": "2026-12-14",
+    "report": "verification/adapters-20261214T185141972155.jsonl"
+  },
   "data-europa:datasets.search": {
     "status": "passed",
     "kind": "publisher",
@@ -670,6 +682,12 @@
     "kind": "publisher",
     "checked_on": "2026-12-13",
     "report": "benchmarks/0.8/operation-trials.json"
+  },
+  "figshare:articles.search": {
+    "status": "passed",
+    "kind": "publisher",
+    "checked_on": "2026-12-14",
+    "report": "verification/adapters-20261214T185141972155.jsonl"
   },
   "finland-prh:companies.search": {
     "status": "passed",
@@ -16486,6 +16504,12 @@
     "kind": "publisher",
     "checked_on": "2026-12-12",
     "report": "verification/adapters-20261212T161207594689.jsonl"
+  },
+  "rcsb-pdb:entries.get": {
+    "status": "passed",
+    "kind": "publisher",
+    "checked_on": "2026-12-14",
+    "report": "verification/adapters-20261214T185141972155.jsonl"
   },
   "regulations:documents.search": {
     "status": "passed",

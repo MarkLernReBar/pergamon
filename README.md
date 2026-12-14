@@ -7,7 +7,7 @@
 
 **Pergamon turns public records into cited answers and refreshable tables.** Ask in plain English, inspect the sources before a run, then follow any field back to the record that supplied it. Self-hosted, open source and usable without a model key.
 
-**[See a real investigation ↗](https://marklernrebar.github.io/pergamon/#study)** &nbsp; · &nbsp; [Try it locally](#get-your-first-record) &nbsp; · &nbsp; [Browse by task](https://marklernrebar.github.io/pergamon/#tasks) &nbsp; · &nbsp; [All 1,779 providers](https://marklernrebar.github.io/pergamon/#sources) &nbsp; · &nbsp; [Connect an agent](#connect-an-agent) &nbsp; · &nbsp; [17 skills](docs/skills.md) &nbsp; · &nbsp; [Workflows](https://marklernrebar.github.io/pergamon/workflows.html) &nbsp; · &nbsp; [Evidence](docs/benchmarks/0.9/README.md)
+**[See a real investigation ↗](https://marklernrebar.github.io/pergamon/#study)** &nbsp; · &nbsp; [Try it locally](#get-your-first-record) &nbsp; · &nbsp; [Browse by task](https://marklernrebar.github.io/pergamon/#tasks) &nbsp; · &nbsp; [All 1,783 providers](https://marklernrebar.github.io/pergamon/#sources) &nbsp; · &nbsp; [Connect an agent](#connect-an-agent) &nbsp; · &nbsp; [18 skills](docs/skills.md) &nbsp; · &nbsp; [Workflows](https://marklernrebar.github.io/pergamon/workflows.html) &nbsp; · &nbsp; [Evidence](docs/benchmarks/0.9/README.md)
 
 ## Get your first record
 
@@ -140,7 +140,7 @@ Give your agent a [task-specific skill](docs/skills.md) for company verification
 npx skills add MarkLernReBar/pergamon
 ```
 
-Skills guide the research. Connect the MCP server or install the CLI to fetch records. The CLI includes all 17 guides offline. Run `uv run --frozen pergamon skills pergamon-company` in a checkout to read one.
+Skills guide the research. Connect the MCP server or install the CLI to fetch records. The CLI includes all 18 guides offline. Run `uv run --frozen pergamon skills pergamon-company` in a checkout to read one.
 
 Open the checkout in a client that supports project [`.mcp.json`](.mcp.json) and enable Pergamon. For another working directory, use the [MCP setup guide](docs/mcp.md). Try this prompt.
 
@@ -162,7 +162,7 @@ Run Pergamon on your own infrastructure without signing up, buying credits or pr
 
 ## Coverage and verification
 
-The [registry](docs/providers.md) contains **1,779 providers and 2,827 operations**. That includes **340 operations from 193 specialist providers** and **2,487 operations from 1,586 public data catalogs**. Every catalog offers dataset search. **901** also support direct row queries.
+The [registry](docs/providers.md) contains **1,783 providers and 2,831 operations**. That includes **344 operations from 197 specialist providers** and **2,487 operations from 1,586 public data catalogs**. Every catalog offers dataset search. **901** also support direct row queries.
 
 The [source explorer](https://marklernrebar.github.io/pergamon/#sources) and agent discovery show each operation’s latest [published sample](docs/operation-checks.md). Across checks from December 11–13, 2026, **1,915** operations returned publisher records, **three** read an imported archive, **one** listed local feeds and **five** required missing configuration. Each check covers a specific example on the date shown. See the [0.7 results](docs/benchmarks/0.7/README.md) for slow sources, failures and rechecks.
 

@@ -1,0 +1,57 @@
+{
+  "id": "dailymed",
+  "name": "DailyMed",
+  "description": "Search FDA Structured Product Labeling records from DailyMed.",
+  "homepage": "https://dailymed.nlm.nih.gov",
+  "license": "U.S. Government public data; DailyMed terms apply",
+  "attribution": "DailyMed / U.S. National Library of Medicine",
+  "base_url": "https://dailymed.nlm.nih.gov/dailymed/services/v2",
+  "allowed_hosts": ["dailymed.nlm.nih.gov"],
+  "capabilities": [
+    {
+      "id": "labels.search",
+      "summary": "Search DailyMed drug labels by drug name.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "query": {"type": "string", "minLength": 1, "maxLength": 200},
+          "limit": {"type": "integer", "minimum": 1, "maximum": 100, "default": 10},
+          "page": {"type": "integer", "minimum": 1, "maximum": 1000, "default": 1}
+        },
+        "required": ["query"]
+      },
+      "request": {
+        "method": "GET",
+        "path": "/spls.json",
+        "query": {"drug_name": "{query}", "pagesize": "{limit}", "page": "{page}"}
+      },
+      "response": {
+        "data": {"labels": {"$path": "data"}, "count": {"$length": {"$path": "data"}}},
+        "total_path": "metadata.total_elements"
+      },
+      "primitive": {
+        "kind": "document",
+        "items_path": "data",
+        "id": {"$path": "setid"},
+        "title": {"$path": "title"},
+        "fields": {
+          "document_type": "drug_label",
+          "identifiers": {"setid": {"$path": "setid"}},
+          "url": {
+            "$concat": [
+              "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=",
+              {"$path": "setid"}
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "cache_ttl_seconds": 3600,
+  "publication": {
+    "task": "drugs",
+    "examples": [
+      {"capability": "labels.search", "options": {"query": "aspirin", "limit": 2}}
+    ]
+  }
+}

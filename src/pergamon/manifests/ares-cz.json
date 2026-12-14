@@ -1,0 +1,56 @@
+{
+  "id": "ares-cz",
+  "name": "ARES Czech Business Register",
+  "description": "Look up Czech legal entities by eight-digit IČO identifier.",
+  "homepage": "https://ares.gov.cz",
+  "license": "Czech public register data; terms apply",
+  "attribution": "ARES / Czech Ministry of Finance",
+  "base_url": "https://ares.gov.cz/ekonomicke-subjekty-v-be/rest",
+  "allowed_hosts": ["ares.gov.cz"],
+  "capabilities": [
+    {
+      "id": "organizations.get",
+      "summary": "Get one Czech economic subject by IČO.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ico": {"type": "string", "pattern": "^\\d{8}$"}
+        },
+        "required": ["ico"]
+      },
+      "request": {
+        "method": "GET",
+        "path": "/ekonomicke-subjekty/{ico}"
+      },
+      "response": {
+        "data": {"organization": {"$path": "$"}}
+      },
+      "primitive": {
+        "kind": "organization",
+        "items_path": "$",
+        "id": {"$path": "ico"},
+        "title": {"$path": "obchodniJmeno"},
+        "fields": {
+          "name": {"$path": "obchodniJmeno"},
+          "legal_name": {"$path": "obchodniJmeno"},
+          "headquarters": {"$path": "sidlo.textovaAdresa"},
+          "jurisdiction": "CZ",
+          "identifiers": {"ico": {"$path": "ico"}},
+          "url": {
+            "$concat": [
+              "https://ares.gov.cz/ekonomicke-subjekty/",
+              {"$path": "ico"}
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "cache_ttl_seconds": 86400,
+  "publication": {
+    "task": "registry",
+    "examples": [
+      {"capability": "organizations.get", "options": {"ico": "27074358"}}
+    ]
+  }
+}

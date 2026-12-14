@@ -1,0 +1,54 @@
+{
+  "id": "rcsb-pdb",
+  "name": "RCSB Protein Data Bank",
+  "description": "Look up experimental protein and macromolecular structures by PDB id.",
+  "homepage": "https://www.rcsb.org",
+  "license": "CC0 public domain structure data",
+  "attribution": "RCSB Protein Data Bank",
+  "base_url": "https://data.rcsb.org",
+  "allowed_hosts": ["data.rcsb.org"],
+  "capabilities": [
+    {
+      "id": "entries.get",
+      "summary": "Get one RCSB PDB entry record by four-character PDB id.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "pdb_id": {"type": "string", "pattern": "^[0-9A-Za-z]{4}$"}
+        },
+        "required": ["pdb_id"]
+      },
+      "request": {
+        "method": "GET",
+        "path": "/rest/v1/core/entry/{pdb_id}"
+      },
+      "response": {
+        "data": {"entry": {"$path": "$"}}
+      },
+      "primitive": {
+        "kind": "entity",
+        "items_path": "$",
+        "id": {"$path": "rcsb_entry_container_identifiers.entry_id"},
+        "title": {"$path": "struct.title"},
+        "fields": {
+          "name": {"$path": "rcsb_entry_container_identifiers.entry_id"},
+          "entity_type": "pdb_entry",
+          "summary": {"$path": "struct.title"},
+          "url": {
+            "$concat": [
+              "https://www.rcsb.org/structure/",
+              {"$path": "rcsb_entry_container_identifiers.entry_id"}
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "cache_ttl_seconds": 86400,
+  "publication": {
+    "task": "proteins",
+    "examples": [
+      {"capability": "entries.get", "options": {"pdb_id": "1ATP"}}
+    ]
+  }
+}

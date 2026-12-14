@@ -15,7 +15,7 @@ from pergamon.manifest import (
 
 def test_manifest_pack_is_unique_and_complete() -> None:
     manifests = load_manifests()
-    assert len(manifests) == 44
+    assert len(manifests) == 48
     assert len({manifest.id for manifest in manifests}) == len(manifests)
     for manifest in manifests:
         assert manifest.capabilities
@@ -119,8 +119,8 @@ async def test_manifest_adapter_factory_returns_all_manifests(settings) -> None:
     )
     adapters = build_manifest_adapters(http)
     await http.close()
-    assert len(adapters) == 44
-    assert len({adapter.provider_id for adapter in adapters}) == 44
+    assert len(adapters) == 48
+    assert len({adapter.provider_id for adapter in adapters}) == 48
 
 
 async def test_manifest_cache_ttl_and_timeout_are_applied(settings) -> None:

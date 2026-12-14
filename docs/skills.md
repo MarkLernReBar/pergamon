@@ -8,7 +8,7 @@ A good answer identifies the company and jurisdiction, distinguishes its headqua
 
 ## Install only what you need
 
-For an agent that supports the [skills installer](https://github.com/vercel-labs/skills), run the following from your project with Node.js and Git available. Omit the last two arguments to choose from all 17 guides.
+For an agent that supports the [skills installer](https://github.com/vercel-labs/skills), run the following from your project with Node.js and Git available. Omit the last two arguments to choose from all 18 guides.
 
 ```sh
 npx skills add MarkLernReBar/pergamon --skill pergamon-company
@@ -47,6 +47,7 @@ From a clone, prefix each `pergamon` command with `uv run --frozen`. Listing ski
 | Date a public announcement and link the original | [News](../skills/pergamon-news/SKILL.md) |
 | Check one publication across multiple indexes | [Paper](../skills/pergamon-paper/SKILL.md) |
 | Identify a specific artwork, book or archive item | [Collections](../skills/pergamon-collections/SKILL.md) |
+| Find research datasets, repository records, structures or STAC collections | [Research data](../skills/pergamon-research-data/SKILL.md) |
 | Add a new source to the gateway | [Provider builder](../skills/pergamon-provider-builder/SKILL.md) |
 
 ## Carry the result forward

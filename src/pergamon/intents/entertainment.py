@@ -305,6 +305,13 @@ _OTHER_COMPETITION = re.compile(
 
 _MLB = re.compile(r"\b(?:mlb|major\s+league\s+baseball)\b", re.I)
 _NHL = re.compile(r"\b(?:nhl|national\s+hockey\s+league)\b", re.I)
+# A relocation is about clubs only when the question carries a sport signal. Company
+# questions such as "who is moving from HubSpot to Salesforce" share the wording and
+# must not reach a team directory.
+_SPORT_HINT = re.compile(
+    r"\b(?:hockey|baseball|basketball|football|soccer|cricket|rugby|tennis|golf|sport\w*)\b",
+    re.I,
+)
 # A league or its feed named in a question is context; a club's name may sit right beside it.
 _LEAGUE_PHRASE = re.compile(
     r"\b(?:(?:mlb|nhl)\s+)?stats\s+api\b|" + _MLB.pattern + "|" + _NHL.pattern, re.I
@@ -956,7 +963,12 @@ def _team(text: str) -> EntertainmentRoute | None:
     if moved is not None:
         origin = _clean(moved.group("origin"))
         destination = _clean(moved.group("destination"))
-        if origin and destination and not (leagues and "nhl" not in leagues):
+        if (
+            origin
+            and destination
+            and not (leagues and "nhl" not in leagues)
+            and (leagues or _SPORT_HINT.search(text))
+        ):
             return EntertainmentRoute(
                 medium="nhl",
                 origin=origin,

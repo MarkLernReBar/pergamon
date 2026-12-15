@@ -9,9 +9,21 @@
 
 [**Explore 30 Texas internet requests**](https://marklernrebar.github.io/pergamon/#texas-bids) · [**Find the migration in a job ad**](https://marklernrebar.github.io/pergamon/#crm-migration) · [**Check your own list**](#use-the-local-workspace)
 
-The Texas example connects 30 filings to 56 earlier funding records. Open a school's original request, check the prior providers or download the filtered CSV. The hiring example shows why the wording matters. Six Docplanner postings mentioned both systems. One described the switch. Both examples were saved on December 15, 2026. [Inspect the data](docs/assets/fieldwork.json).
+The Texas example connects 30 filings to 54 bid documents and 56 earlier funding records. Those records report $2.31 million in prior-year pre-discount costs. The new bids have no value assigned here. Open the solicitation, inspect a cost or download the filtered CSV. The hiring example shows why the wording matters. Six Docplanner postings mentioned both systems. One described the switch. Both examples were saved on December 15, 2026. [Inspect the data](docs/assets/fieldwork.json).
 
 [Connect an agent](#connect-an-agent) · [Browse 1,794 providers](https://marklernrebar.github.io/pergamon/#sources) · [Choose a workflow](https://marklernrebar.github.io/pergamon/workflows.html) · [20 agent skills](docs/skills.md) · [See a real investigation](https://marklernrebar.github.io/pergamon/#study) · [Evidence](docs/benchmarks/0.9/README.md)
+
+## Install it once
+
+With [uv](https://docs.astral.sh/uv/getting-started/installation/) and Git installed, run the following commands.
+
+```sh
+uv tool install git+https://github.com/MarkLernReBar/pergamon
+pergamon doctor
+pergamon setup codex
+```
+
+The last command previews the configuration. Run `pergamon setup codex --apply` to install it. [Claude Code and Cursor](docs/setup.md) work the same way. [Run Python in-process](docs/python-client.md) with `Local` or `AsyncLocal`. [Install the TypeScript client](clients/typescript/README.md) against your own gateway.
 
 ## Get your first record
 
@@ -46,7 +58,20 @@ uv run --frozen pergamon ask "What is the current temperature in US ZIP code 021
 
 The first call plans offline. The second resolves the ZIP code, passes the coordinates to a weather service and returns the place and the reading with separate citations. The [question guide](docs/questions.md) covers the CLI, MCP, HTTP, Python and TypeScript.
 
+## Follow a filing into the documents
+
+[Download the Texas recipe](https://marklernrebar.github.io/pergamon/recipes/texas-internet.json) into your working directory. This narrower example covers December 11 and reads Klein ISD’s attachments.
+
+```sh
+pergamon investigate texas-internet.json --preview
+pergamon investigate texas-internet.json --fresh > findings.json
+```
+
+The original district documents give January 15, 2027 as the proposal deadline. The January 8 field concerns when a contract can be signed. The [saved investigation](docs/benchmarks/0.10/README.md) explains how to check both dates and why the overall result was partial. [Write your own recipe](docs/investigations.md).
+
 ## Run a workflow again tomorrow
+
+Run `pergamon watch recipe.json --state baseline.json --interval 3600` for hourly comparisons while the command is running. Omit the interval for a single check. [See what changed, with sources](docs/monitoring.md).
 
 [Choose a workflow](https://marklernrebar.github.io/pergamon/workflows.html), edit its inputs, then use **Copy for agent** or copy the CLI command, HTTP request or MCP tool call. **Save recipe** downloads the inputs as JSON. Open the file in the editor or preview it locally with `pergamon workflow --recipe pergamon-hiring.json --preview`. Twelve workflows cover E-rate requests, company records, local markets, jobs, public spending, financial history, papers, licenses, change tracking, licensed growth signals, counterparty screening and property risk.
 
@@ -211,3 +236,5 @@ The [0.3 reliability report](docs/reliability.md) covers the earlier provider sw
 Run `uv sync --locked --extra dev` and `make check` to get started. [Add a keyless JSON source with a manifest](docs/adding-a-provider.md#8-publish-the-example), [read the contribution guide](CONTRIBUTING.md), [request a provider](https://github.com/MarkLernReBar/pergamon/issues/new?template=provider.yml) or [report a bug](https://github.com/MarkLernReBar/pergamon/issues/new?template=bug.yml).
 
 Pergamon code is available under [Apache 2.0](LICENSE). Upstream data retains its own terms. See [source attribution](docs/providers.md) and [asset credits](docs/assets/README.md).
+
+<!-- mcp-name: io.github.MarkLernReBar/pergamon -->

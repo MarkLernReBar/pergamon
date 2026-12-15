@@ -436,14 +436,40 @@
     byId("story-more").click();
     check(doc.querySelectorAll(".story-row strong").length === 30 &&
       doc.querySelectorAll(".prior a").length === 56, "Applications or funding records missing");
+    const klein = [...doc.querySelectorAll(".story-row")].slice(1)[0];
+    check(klein.textContent.includes("Klein ISD") && klein.textContent.includes("$379,276.44") &&
+      klein.querySelectorAll(".cost").length === 1 && klein.querySelectorAll(".docs a").length === 9,
+      "Klein prior cost or bid documents missing or duplicated");
+    const feature = doc.querySelector(".story-feature");
+    const pages = feature ? [...feature.querySelectorAll("a")] : [];
+    check(feature && !feature.hidden && feature.textContent.includes("15 January 2027, 2:00 PM") &&
+      feature.textContent.includes("8 January 2027") && pages.some(a => a.hash === "#page=3") &&
+      pages.some(a => a.hash === "#page=1") &&
+      feature.querySelectorAll("a[href*='bonfirehub']").length === 1 &&
+      feature.querySelector('a[download="texas-internet.json"]').href.endsWith("/recipes/texas-internet.json"),
+      "Klein deadline feature lost its page citations or amendment link");
+    const scope = byId("story-scope");
+    scope.selectedIndex = 1;
+    scope.dispatchEvent(new Event("change"));
+    check(byId("story-count").textContent === "20 of 30 applicants",
+      "Document filter missed the applicants with bid documents");
+    scope.selectedIndex = 0;
+    scope.dispatchEvent(new Event("change"));
     const filter = byId("story-filter");
     filter.value = "Waco";
     filter.dispatchEvent(new Event("input"));
     check(byId("story-count").textContent === "1 of 30 applicants" &&
-      doc.querySelector(".prior summary").textContent.includes("Southwestern Bell") &&
+      feature.hidden && doc.querySelector(".prior summary").textContent.includes("Southwestern Bell") &&
       doc.querySelector(".prior a").href.includes("2699002050"), "Prior provider citation drift");
     check(!win.location.href.includes("Waco") && !byId("story-run").href.includes("Waco"),
       "Private filter leaked into links");
+    byId("story-agent").click();
+    check(byId("agent-dialog").open &&
+      byId("agent-prompt").textContent.includes('research(topic="document"') &&
+      byId("agent-prompt").textContent.includes("Submission Deadline") &&
+      byId("agent-prompt").textContent.includes('query="deadline for"'),
+      "Texas agent handoff lost the document research step");
+    byId("agent-dialog").close();
     query("Texas internet contracts ending June 30, 2027");
     check(byId("story-count").textContent === "23 of 30 applicants" &&
       byId("story-run").hash === "#erate", "Texas question missed its matching records");

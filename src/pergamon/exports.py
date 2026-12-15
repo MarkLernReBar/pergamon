@@ -6,7 +6,7 @@ from typing import Literal
 
 from pydantic import BaseModel
 
-from pergamon.questions import AskRequest, Changes, Coverage, Report, Row, Snapshot
+from pergamon.questions import AskRequest, Changes, CitedTable, Coverage, Report, Row, Snapshot
 from pergamon.research import SourceResult
 
 ExportStatus = Literal["complete", "partial", "empty"]
@@ -59,7 +59,7 @@ class ExportRejected(Exception):
         self.message = message
 
 
-def result_status(report: Report, operation: str) -> ExportStatus:
+def result_status(report: CitedTable, operation: str) -> ExportStatus:
     if report.status == "complete":
         return "complete"
     if report.status == "partial":
@@ -90,7 +90,7 @@ def next_recipe(report: Report) -> ExportRecipe:
     return ExportRecipe(operation=operation, request=strict)
 
 
-def cited_rows(report: Report, selected: list[Row]) -> tuple[list[Row], list[SourceResult]]:
+def cited_rows(report: CitedTable, selected: list[Row]) -> tuple[list[Row], list[SourceResult]]:
     """Keep selected rows and only the sources they cite, renumbered to match."""
     order: dict[int, int] = {}
     for row in selected:

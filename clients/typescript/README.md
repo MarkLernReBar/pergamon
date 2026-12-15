@@ -5,8 +5,10 @@ inspect the plan before any source is contacted, re-run a saved report and
 compare rows, and export a cited CSV.
 
 The client has no runtime dependencies and uses the standard `fetch` and
-`AbortController` available in Node 18.17+ and modern browsers. It does not
-publish to npm from this repository. Install it by path or build it locally.
+`AbortController` available in Node 18.17+ and modern browsers. It is not
+published to a registry from this repository. Install it from a packed
+tarball, from this git repository's `clients/typescript` subfolder, or by
+building it locally.
 
 ## Server prerequisite
 
@@ -31,11 +33,57 @@ npm run build                   # emits dist/
 npm test                        # builds, then runs the socket-level tests
 ```
 
-Consume it from another project in this repo:
+### Install the packed tarball (no local build)
+
+`npm pack` runs the `prepare` build first, so the tarball ships compiled
+`dist/` files and a consumer needs neither TypeScript nor a build step:
 
 ```sh
-npm install /path/to/pergamon/clients/typescript
+cd clients/typescript
+npm pack                        # pergamon-client-0.2.0.tgz
+
+mkdir /tmp/pergamon-smoke && cd /tmp/pergamon-smoke
+npm init -y
+npm install /path/to/pergamon/clients/typescript/pergamon-client-0.2.0.tgz
+cp /path/to/pergamon/clients/typescript/example/pack-consumer.mjs .
+PERGAMON_URL=http://127.0.0.1:8000 node pack-consumer.mjs
 ```
+
+`example/pack-consumer.mjs` is the packaged consumption example: it imports
+the installed `pergamon-client`, lists the server's workflow directory, runs
+the real `erate` workflow in preview, and checks that every input the client
+refuses locally (reversed dates, `funding_year` below 2016, `page` above
+10000, `end_date` `9999-12-31`) is refused by the running server too, with
+422 `invalid_request` and the same schema message. It exits 0 only when all
+of that passes against the tarball-installed package.
+
+### Install from this git repository
+
+The package lives in the `clients/typescript` subfolder of
+[MarkLernReBar/pergamon](https://github.com/MarkLernReBar/pergamon). npm
+cannot install a git subdirectory — it either fails on the missing root
+`package.json` or, when a root manifest exists, silently installs the wrong
+(root) package — so use a package manager that supports subfolder git
+dependencies, or a plain clone:
+
+```sh
+# pnpm reads the #path: selector. pnpm 10 refuses to run the git dep's
+# prepare build until the exact resolved specifier is allowlisted in
+# pnpm-workspace.yaml — pnpm's own error message names the line to add:
+#
+#   onlyBuiltDependencies:
+#     - "pergamon-client@github:MarkLernReBar/pergamon#<commit>&path:clients/typescript"
+pnpm add "github:MarkLernReBar/pergamon#path:clients/typescript"
+
+# or clone and install the subfolder with npm:
+git clone https://github.com/MarkLernReBar/pergamon
+cd pergamon/clients/typescript && npm install && npm run build
+```
+
+The package's `prepare` script runs `npm run build`, so installs that
+execute lifecycle scripts (a plain clone with npm, pnpm 9 and below)
+produce `dist/` without extra steps. bun and npm do not resolve the
+`#path:` subfolder selector; for those, use the tarball or a clone.
 
 ## Ask, preview, refresh, CSV
 

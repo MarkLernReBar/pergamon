@@ -2,9 +2,19 @@
 
 Pergamon exposes the same registry and gateway through a Model Context Protocol stdio server.
 
+[Set up Claude Code, Codex or Cursor](setup.md) · [Run a portable investigation](investigations.md)
+
+## Start with a small response
+
+Pass `view="brief"` to `research` or `read_records` to get up to five rows at a time. The default stays `full`. Pass `next_page` unchanged to `research` to read more of the same evidence. A workflow can also supply `next_search` for another publisher page. Those two actions have different costs.
+
+Use `resources.report` to save full JSON. A workflow with rows also returns `resources.csv`. The recipe resource supplies workflow refresh arguments, a portable investigation run or the original record/search request. Only the latest successful research or record brief is held per MCP session. Read or save it before replacing it or disconnecting. An optional `ask` brief has its own slot.
+
+Clients without resource support can pass `{"topic":"evidence","query":"TOKEN","inputs":{"part":"report"}}` to `research`, substituting the returned token. Use `part="recipe"` to recover the next request. Neither read contacts a publisher.
+
 ## Read a guide
 
-Read `pergamon://skills` for the local directory, then use a returned resource URI such as `pergamon://skills/pergamon-company`. Both modes include [all 17 guides](skills.md). In clients without MCP resources, run `uv run --frozen pergamon skills pergamon-company` in the checkout. Check [live results and failure handling](reliability.md) before automating retries.
+Read `pergamon://skills` for the local directory, then use a returned resource URI such as `pergamon://skills/pergamon-company`. Both modes include [all 20 guides](skills.md). In clients without MCP resources, run `uv run --frozen pergamon skills pergamon-company` in the checkout. Check [live results and failure handling](reliability.md) before automating retries.
 
 Read `pergamon://coverage` to find the scope, operation IDs and evidence requirements for 56 tasks. Both server modes expose this local resource. Call `search_capabilities` with a publisher domain such as `data.cityofnewyork.us` or pass a supported record URL such as `https://pypi.org/project/httpx/` to `plan`. Pass the resulting calls to `read_records`. Planning never downloads a pasted link.
 

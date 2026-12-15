@@ -36,10 +36,12 @@ from pergamon.contracts import (
     ProviderSummary,
 )
 from pergamon.coverage import TaskCoverage, task_coverage
+from pergamon.documents import DocumentReport, DocumentRequest, read_document
 from pergamon.errors import InvalidOptions, PergamonError
 from pergamon.gateway import Gateway
 from pergamon.guides import Skill, SkillSummary, get_skill, list_skills
 from pergamon.http import HttpGateway
+from pergamon.investigations import InvestigationRecipe, InvestigationReport, investigate
 from pergamon.planning import PlanRequest, TaskPlan, build_plan
 from pergamon.primitive_mappers import build_primitive_mappers
 from pergamon.primitive_utils import PrimitiveMapperRegistry
@@ -243,6 +245,22 @@ def create_app(
         )
 
     research = Research(registry, gateway, settings.timeout_for)
+
+    @app.post("/v1/investigations/run", tags=["research"], response_model_exclude_none=True)
+    async def investigation(
+        request: InvestigationRecipe, http_request: Request,
+        preview: bool = False, fresh: bool = False,
+    ) -> InvestigationReport:
+        """Preview or run a portable investigation with selected evidence follow-ups."""
+        return await investigate(
+            research, http, request, preview=preview, fresh=fresh,
+            request_id=http_request.state.request_id,
+        )
+
+    @app.post("/v1/documents/read", tags=["research"], response_model_exclude_none=True)
+    async def document(request: DocumentRequest) -> DocumentReport:
+        """Find a phrase in a public USAC Form 470 attachment with precise citations."""
+        return await read_document(http, request)
 
     @app.get("/v1/workflows", tags=["research"], response_model_exclude_none=True)
     async def workflows() -> list[WorkflowInfo]:

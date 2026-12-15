@@ -1290,7 +1290,7 @@
     ]
   },
   "growth-signals": {
-    "status": "complete",
+    "status": "partial",
     "rows": [
       {
         "key": "texas-tdlr-licenses:TACLA00027174E",
@@ -1324,11 +1324,29 @@
             "record_id": "texas-tdlr-licenses:TACLA00027174E",
             "path": "url",
             "confidence": "direct"
+          },
+          "comptroller.identifiers": {
+            "value": {
+              "taxpayer_id": "14104042305"
+            },
+            "source": 1,
+            "record_id": "texas-comptroller-franchise-tax:14104042305",
+            "path": "identifiers",
+            "confidence": "direct"
           }
         },
         "gaps": {},
         "conflicts": {},
-        "links": {}
+        "links": {
+          "comptroller": {
+            "status": "unresolved",
+            "reason": "The franchise-tax account 'DAIKIN APPLIED AMERICAS INC.' carries a corresponding name, but the two publishers share no identifier, so the records are not confirmed to be one entity.",
+            "fields": [
+              "identifiers",
+              "comptroller.identifiers"
+            ]
+          }
+        }
       },
       {
         "key": "texas-tdlr-licenses:TACLA00055755E",
@@ -1364,7 +1382,9 @@
             "confidence": "direct"
           }
         },
-        "gaps": {},
+        "gaps": {
+          "identity": "Name-only candidate for 'Daikin'. No Comptroller account shares an identifier with this license, so no cross-source identity was attributed."
+        },
         "conflicts": {},
         "links": {}
       },
@@ -1402,7 +1422,9 @@
             "confidence": "direct"
           }
         },
-        "gaps": {},
+        "gaps": {
+          "identity": "Name-only candidate for 'Daikin'. No Comptroller account shares an identifier with this license, so no cross-source identity was attributed."
+        },
         "conflicts": {},
         "links": {}
       },
@@ -1433,7 +1455,9 @@
             "confidence": "direct"
           }
         },
-        "gaps": {},
+        "gaps": {
+          "identity": "Name-only candidate for 'Daikin'. No TDLR license shares an identifier with this account, so no cross-source identity was attributed."
+        },
         "conflicts": {},
         "links": {}
       },
@@ -1464,7 +1488,9 @@
             "confidence": "direct"
           }
         },
-        "gaps": {},
+        "gaps": {
+          "identity": "Name-only candidate for 'Daikin'. No TDLR license shares an identifier with this account, so no cross-source identity was attributed."
+        },
         "conflicts": {},
         "links": {}
       },
@@ -1493,11 +1519,29 @@
             "record_id": "texas-comptroller-franchise-tax:14104042305",
             "path": "url",
             "confidence": "direct"
+          },
+          "tdlr.identifiers": {
+            "value": {
+              "license_number": "TACLA00027174E"
+            },
+            "source": 0,
+            "record_id": "texas-tdlr-licenses:TACLA00027174E",
+            "path": "identifiers",
+            "confidence": "direct"
           }
         },
         "gaps": {},
         "conflicts": {},
-        "links": {}
+        "links": {
+          "tdlr": {
+            "status": "unresolved",
+            "reason": "The TDLR licensee 'RODRIGUEZ, MANUEL A (DAIKIN APPLIED AMERICAS INC)' carries a corresponding name, but the two publishers share no identifier, so the records are not confirmed to be one entity.",
+            "fields": [
+              "identifiers",
+              "tdlr.identifiers"
+            ]
+          }
+        }
       }
     ],
     "sources": [
@@ -1516,7 +1560,7 @@
           "source_urls": [
             "https://www.tdlr.texas.gov/LicenseSearch/SearchResultsListBrowse.asp?from=search"
           ],
-          "fetched_at": "2026-12-14T23:35:51.100643Z",
+          "fetched_at": "2026-12-15T15:18:59.375878Z",
           "attribution": "Texas Department of Licensing and Regulation (TDLR)",
           "license": "Texas public record; verify current status before relying on a row"
         }
@@ -1535,18 +1579,19 @@
           "source_urls": [
             "https://comptroller.texas.gov/data-search/franchise-tax?name=Daikin"
           ],
-          "fetched_at": "2026-12-14T23:35:49.366954Z",
+          "fetched_at": "2026-12-15T15:18:55.120069Z",
           "attribution": "Texas Comptroller of Public Accounts",
           "license": "Texas public record; verify account status on the official page"
         }
       }
     ],
     "limitations": [
-      "A matching name does not establish identity, current operations or a reason to contact. Confirm license status, jurisdiction and taxpayer number before using a signal."
+      "A matching name does not establish identity, current operations or a reason to contact. TDLR and Comptroller rows are separate candidates that share no identifier. Confirm license status, jurisdiction and taxpayer number before using a signal.",
+      "A name search returned several distinct names; each row is a separate candidate until an identifier confirms otherwise."
     ]
   },
   "counterparty-risk": {
-    "status": "complete",
+    "status": "partial",
     "rows": [
       {
         "key": "fmcsa-safer:264184",
@@ -1582,45 +1627,9 @@
             "confidence": "direct"
           }
         },
-        "gaps": {},
-        "conflicts": {},
-        "links": {}
-      },
-      {
-        "key": "consolidated-screening-list:2446250b546e45b90dd23fc576a4f02f49339d19d9b2f08f26674679",
-        "fields": {
-          "title": {
-            "value": "SPC Supachoke",
-            "source": 1,
-            "record_id": "consolidated-screening-list:2446250b546e45b90dd23fc576a4f02f49339d19d9b2f08f26674679",
-            "path": "title",
-            "confidence": "direct"
-          },
-          "identifiers": {
-            "value": {
-              "source": "Nonproliferation Sanctions (ACN) - State Department"
-            },
-            "source": 1,
-            "record_id": "consolidated-screening-list:2446250b546e45b90dd23fc576a4f02f49339d19d9b2f08f26674679",
-            "path": "identifiers",
-            "confidence": "direct"
-          },
-          "entity_type": {
-            "value": "screened_party",
-            "source": 1,
-            "record_id": "consolidated-screening-list:2446250b546e45b90dd23fc576a4f02f49339d19d9b2f08f26674679",
-            "path": "facts.entity_type",
-            "confidence": "direct"
-          },
-          "url": {
-            "value": "https://www.state.gov/bureau-of-arms-control-and-nonproliferation/nonproliferation-sanctions",
-            "source": 1,
-            "record_id": "consolidated-screening-list:2446250b546e45b90dd23fc576a4f02f49339d19d9b2f08f26674679",
-            "path": "url",
-            "confidence": "direct"
-          }
+        "gaps": {
+          "screening": "The screening search returned no matching records. This cannot establish clearance."
         },
-        "gaps": {},
         "conflicts": {},
         "links": {}
       }
@@ -1640,7 +1649,7 @@
           "source_urls": [
             "https://safer.fmcsa.dot.gov/query.asp"
           ],
-          "fetched_at": "2026-12-14T23:35:52.919252Z",
+          "fetched_at": "2026-12-15T15:19:01.979966Z",
           "attribution": "Federal Motor Carrier Safety Administration (FMCSA)",
           "license": "U.S. Government public data; verify authority and insurance on FMCSA before relying on it"
         }
@@ -1650,7 +1659,7 @@
           "provider": "consolidated-screening-list",
           "capability": "entities.search",
           "options": {
-            "query": "Supachoke",
+            "query": "Schneider National Carriers",
             "limit": 3
           },
           "start": 0
@@ -1659,18 +1668,18 @@
           "source_urls": [
             "https://data.trade.gov/downloadable_consolidated_screening_list/v1/consolidated.csv"
           ],
-          "fetched_at": "2026-12-14T23:35:54.528026Z",
+          "fetched_at": "2026-12-15T15:19:03.596368Z",
           "attribution": "U.S. Department of Commerce, International Trade Administration",
           "license": "U.S. Government public data; screening hits require review before any action"
         }
       }
     ],
     "limitations": [
-      "A carrier snapshot is a point-in-time record. A screening name hit is a lead for review, not a determination of identity, sanctions status or legal risk."
+      "A carrier snapshot is a point-in-time record. A screening name hit is a lead for review, not a determination of identity, sanctions status or legal risk. Screening rows answer the queried name and are not attributed to the carrier without a corresponding name."
     ]
   },
   "property-risk": {
-    "status": "complete",
+    "status": "partial",
     "rows": [
       {
         "key": "fema-nfhl:12086C:AE:25.7617:-80.1918",
@@ -1705,139 +1714,223 @@
         "links": {}
       },
       {
-        "key": "noaa-storm-events:1252415:31-MAR-25 11:04:00",
+        "key": "noaa-storm-events:1268575:01-MAY-25 00:00:00",
         "fields": {
           "title": {
-            "value": "Thunderstorm Wind — Carroll, Georgia",
+            "value": "Drought — Metro Palm Beach County, Florida",
             "source": 1,
-            "record_id": "noaa-storm-events:1252415:31-MAR-25 11:04:00",
+            "record_id": "noaa-storm-events:1268575:01-MAY-25 00:00:00",
             "path": "title",
             "confidence": "direct"
           },
           "identifiers": {
             "value": {
-              "event_id": "1252415"
+              "event_id": "1268575"
             },
             "source": 1,
-            "record_id": "noaa-storm-events:1252415:31-MAR-25 11:04:00",
+            "record_id": "noaa-storm-events:1268575:01-MAY-25 00:00:00",
             "path": "identifiers",
             "confidence": "direct"
           },
           "start_at": {
-            "value": "2025-03-31T11:04:00Z",
+            "value": "2025-05-01T00:00:00Z",
             "source": 1,
-            "record_id": "noaa-storm-events:1252415:31-MAR-25 11:04:00",
+            "record_id": "noaa-storm-events:1268575:01-MAY-25 00:00:00",
             "path": "facts.start_at",
             "confidence": "direct"
           },
           "location": {
-            "value": "Carroll, Georgia",
+            "value": "Metro Palm Beach County, Florida",
             "source": 1,
-            "record_id": "noaa-storm-events:1252415:31-MAR-25 11:04:00",
+            "record_id": "noaa-storm-events:1268575:01-MAY-25 00:00:00",
             "path": "facts.location",
             "confidence": "direct"
           },
           "organizer": {
-            "value": "FFC",
+            "value": "MFL",
             "source": 1,
-            "record_id": "noaa-storm-events:1252415:31-MAR-25 11:04:00",
+            "record_id": "noaa-storm-events:1268575:01-MAY-25 00:00:00",
             "path": "facts.organizer",
+            "confidence": "direct"
+          },
+          "point.identifiers": {
+            "value": {
+              "dfirm_id": "12086C",
+              "flood_zone": "AE"
+            },
+            "source": 0,
+            "record_id": "fema-nfhl:12086C:AE:25.7617:-80.1918",
+            "path": "identifiers",
+            "confidence": "direct"
+          },
+          "STATE": {
+            "value": "FLORIDA",
+            "source": 1,
+            "record_id": "noaa-storm-events:1268575:01-MAY-25 00:00:00",
+            "path": "facts.STATE",
             "confidence": "direct"
           }
         },
-        "gaps": {},
+        "gaps": {
+          "scope": "Statewide Florida storm report, not a search around the point."
+        },
         "conflicts": {},
-        "links": {}
+        "links": {
+          "point": {
+            "status": "match",
+            "reason": "The storm row's state (Florida) matches the state FIPS prefix of flood panel 12086C at the point.",
+            "fields": [
+              "identifiers",
+              "point.identifiers"
+            ]
+          }
+        }
       },
       {
-        "key": "noaa-storm-events:1295940:06-SEP-25 13:25:00",
+        "key": "noaa-storm-events:1268576:01-MAY-25 00:00:00",
         "fields": {
           "title": {
-            "value": "Hail — Cherokee, Georgia",
+            "value": "Drought — Coastal Palm Beach County, Florida",
             "source": 1,
-            "record_id": "noaa-storm-events:1295940:06-SEP-25 13:25:00",
+            "record_id": "noaa-storm-events:1268576:01-MAY-25 00:00:00",
             "path": "title",
             "confidence": "direct"
           },
           "identifiers": {
             "value": {
-              "event_id": "1295940"
+              "event_id": "1268576"
             },
             "source": 1,
-            "record_id": "noaa-storm-events:1295940:06-SEP-25 13:25:00",
+            "record_id": "noaa-storm-events:1268576:01-MAY-25 00:00:00",
             "path": "identifiers",
             "confidence": "direct"
           },
           "start_at": {
-            "value": "2025-09-06T13:25:00Z",
+            "value": "2025-05-01T00:00:00Z",
             "source": 1,
-            "record_id": "noaa-storm-events:1295940:06-SEP-25 13:25:00",
+            "record_id": "noaa-storm-events:1268576:01-MAY-25 00:00:00",
             "path": "facts.start_at",
             "confidence": "direct"
           },
           "location": {
-            "value": "Cherokee, Georgia",
+            "value": "Coastal Palm Beach County, Florida",
             "source": 1,
-            "record_id": "noaa-storm-events:1295940:06-SEP-25 13:25:00",
+            "record_id": "noaa-storm-events:1268576:01-MAY-25 00:00:00",
             "path": "facts.location",
             "confidence": "direct"
           },
           "organizer": {
-            "value": "FFC",
+            "value": "MFL",
             "source": 1,
-            "record_id": "noaa-storm-events:1295940:06-SEP-25 13:25:00",
+            "record_id": "noaa-storm-events:1268576:01-MAY-25 00:00:00",
             "path": "facts.organizer",
+            "confidence": "direct"
+          },
+          "point.identifiers": {
+            "value": {
+              "dfirm_id": "12086C",
+              "flood_zone": "AE"
+            },
+            "source": 0,
+            "record_id": "fema-nfhl:12086C:AE:25.7617:-80.1918",
+            "path": "identifiers",
+            "confidence": "direct"
+          },
+          "STATE": {
+            "value": "FLORIDA",
+            "source": 1,
+            "record_id": "noaa-storm-events:1268576:01-MAY-25 00:00:00",
+            "path": "facts.STATE",
             "confidence": "direct"
           }
         },
-        "gaps": {},
+        "gaps": {
+          "scope": "Statewide Florida storm report, not a search around the point."
+        },
         "conflicts": {},
-        "links": {}
+        "links": {
+          "point": {
+            "status": "match",
+            "reason": "The storm row's state (Florida) matches the state FIPS prefix of flood panel 12086C at the point.",
+            "fields": [
+              "identifiers",
+              "point.identifiers"
+            ]
+          }
+        }
       },
       {
-        "key": "noaa-storm-events:1295941:06-SEP-25 13:34:00",
+        "key": "noaa-storm-events:1268578:01-MAY-25 00:00:00",
         "fields": {
           "title": {
-            "value": "Hail — Cobb, Georgia",
+            "value": "Drought — Inland Broward County, Florida",
             "source": 1,
-            "record_id": "noaa-storm-events:1295941:06-SEP-25 13:34:00",
+            "record_id": "noaa-storm-events:1268578:01-MAY-25 00:00:00",
             "path": "title",
             "confidence": "direct"
           },
           "identifiers": {
             "value": {
-              "event_id": "1295941"
+              "event_id": "1268578"
             },
             "source": 1,
-            "record_id": "noaa-storm-events:1295941:06-SEP-25 13:34:00",
+            "record_id": "noaa-storm-events:1268578:01-MAY-25 00:00:00",
             "path": "identifiers",
             "confidence": "direct"
           },
           "start_at": {
-            "value": "2025-09-06T13:34:00Z",
+            "value": "2025-05-01T00:00:00Z",
             "source": 1,
-            "record_id": "noaa-storm-events:1295941:06-SEP-25 13:34:00",
+            "record_id": "noaa-storm-events:1268578:01-MAY-25 00:00:00",
             "path": "facts.start_at",
             "confidence": "direct"
           },
           "location": {
-            "value": "Cobb, Georgia",
+            "value": "Inland Broward County, Florida",
             "source": 1,
-            "record_id": "noaa-storm-events:1295941:06-SEP-25 13:34:00",
+            "record_id": "noaa-storm-events:1268578:01-MAY-25 00:00:00",
             "path": "facts.location",
             "confidence": "direct"
           },
           "organizer": {
-            "value": "FFC",
+            "value": "MFL",
             "source": 1,
-            "record_id": "noaa-storm-events:1295941:06-SEP-25 13:34:00",
+            "record_id": "noaa-storm-events:1268578:01-MAY-25 00:00:00",
             "path": "facts.organizer",
+            "confidence": "direct"
+          },
+          "point.identifiers": {
+            "value": {
+              "dfirm_id": "12086C",
+              "flood_zone": "AE"
+            },
+            "source": 0,
+            "record_id": "fema-nfhl:12086C:AE:25.7617:-80.1918",
+            "path": "identifiers",
+            "confidence": "direct"
+          },
+          "STATE": {
+            "value": "FLORIDA",
+            "source": 1,
+            "record_id": "noaa-storm-events:1268578:01-MAY-25 00:00:00",
+            "path": "facts.STATE",
             "confidence": "direct"
           }
         },
-        "gaps": {},
+        "gaps": {
+          "scope": "Statewide Florida storm report, not a search around the point."
+        },
         "conflicts": {},
-        "links": {}
+        "links": {
+          "point": {
+            "status": "match",
+            "reason": "The storm row's state (Florida) matches the state FIPS prefix of flood panel 12086C at the point.",
+            "fields": [
+              "identifiers",
+              "point.identifiers"
+            ]
+          }
+        }
       }
     ],
     "sources": [
@@ -1855,7 +1948,7 @@
           "source_urls": [
             "https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer/28/query?f=json&geometry=-80.1918%2C25.7617&geometryType=esriGeometryPoint&inSR=4326&outFields=DFIRM_ID%2CFLD_ZONE%2CZONE_SUBTY&returnGeometry=false"
           ],
-          "fetched_at": "2026-12-14T23:35:54.812066Z",
+          "fetched_at": "2026-12-15T15:19:06.381426Z",
           "attribution": "Federal Emergency Management Agency (FEMA), National Flood Hazard Layer",
           "license": "FEMA public data; verify the effective FIRM panel before relying on a flood determination"
         }
@@ -1866,7 +1959,7 @@
           "capability": "events.search",
           "options": {
             "year": 2025,
-            "state": "Georgia",
+            "state": "Florida",
             "limit": 3
           },
           "start": 0
@@ -1875,14 +1968,14 @@
           "source_urls": [
             "https://www.ncei.noaa.gov/pub/data/swdi/stormevents/csvfiles/StormEvents_details-ftp_v1.0_d2025_c20261119.csv.gz"
           ],
-          "fetched_at": "2026-12-14T23:35:57.765529Z",
+          "fetched_at": "2026-12-15T15:19:06.248559Z",
           "attribution": "NOAA National Centers for Environmental Information (NCEI), Storm Events Database",
           "license": "U.S. Government public data; event reports are preliminary and revisable"
         }
       }
     ],
     "limitations": [
-      "Flood-zone and storm records are historical or advisory. They do not establish current insurance pricing, structural condition or a legal flood determination."
+      "Flood-zone and storm records are historical or advisory. Storm rows are statewide reports, not a search around the point. They do not establish current insurance pricing, structural condition or a legal flood determination."
     ]
   },
   "erate": {
@@ -1919,6 +2012,13 @@
             "path": "facts.certified_date_time",
             "confidence": "direct"
           },
+          "allowable_contract_date": {
+            "value": "2027-01-11T00:00:00.000",
+            "source": 0,
+            "record_id": "socrata:270007901",
+            "path": "facts.allowable_contract_date",
+            "confidence": "direct"
+          },
           "form_pdf": {
             "value": {
               "url": "https://publicdata.usac.org/EPC/Prd/Form470/270007901/221768/23069998-USAC_FCC_FORM_470_APPLICATION_270007901_CERTIFIED.pdf"
@@ -1936,6 +2036,20 @@
       {
         "key": "frn:2699044486",
         "fields": {
+          "total_pre_discount_costs": {
+            "value": "7800",
+            "source": 2,
+            "record_id": "socrata:2699044486",
+            "path": "facts.total_pre_discount_costs",
+            "confidence": "direct"
+          },
+          "funding_commitment_request": {
+            "value": "5460",
+            "source": 2,
+            "record_id": "socrata:2699044486",
+            "path": "facts.funding_commitment_request",
+            "confidence": "direct"
+          },
           "funding_request_number": {
             "value": "2699044486",
             "source": 2,
@@ -2014,6 +2128,13 @@
             "path": "facts.certified_date_time",
             "confidence": "direct"
           },
+          "allowable_contract_date": {
+            "value": "2027-01-11T00:00:00.000",
+            "source": 0,
+            "record_id": "socrata:270008382",
+            "path": "facts.allowable_contract_date",
+            "confidence": "direct"
+          },
           "form_pdf": {
             "value": {
               "url": "https://publicdata.usac.org/EPC/Prd/Form470/270008382/140635/23068734-USAC_FCC_FORM_470_APPLICATION_270008382_CERTIFIED.pdf"
@@ -2031,6 +2152,20 @@
       {
         "key": "frn:2699021380",
         "fields": {
+          "total_pre_discount_costs": {
+            "value": "32052",
+            "source": 2,
+            "record_id": "socrata:2699021380",
+            "path": "facts.total_pre_discount_costs",
+            "confidence": "direct"
+          },
+          "funding_commitment_request": {
+            "value": "28846.8",
+            "source": 2,
+            "record_id": "socrata:2699021380",
+            "path": "facts.funding_commitment_request",
+            "confidence": "direct"
+          },
           "funding_request_number": {
             "value": "2699021380",
             "source": 2,
@@ -2081,6 +2216,20 @@
       {
         "key": "frn:2699021382",
         "fields": {
+          "total_pre_discount_costs": {
+            "value": "29400",
+            "source": 2,
+            "record_id": "socrata:2699021382",
+            "path": "facts.total_pre_discount_costs",
+            "confidence": "direct"
+          },
+          "funding_commitment_request": {
+            "value": "26460",
+            "source": 2,
+            "record_id": "socrata:2699021382",
+            "path": "facts.funding_commitment_request",
+            "confidence": "direct"
+          },
           "funding_request_number": {
             "value": "2699021382",
             "source": 2,
@@ -2159,6 +2308,13 @@
             "path": "facts.certified_date_time",
             "confidence": "direct"
           },
+          "allowable_contract_date": {
+            "value": "2027-01-11T00:00:00.000",
+            "source": 0,
+            "record_id": "socrata:270007470",
+            "path": "facts.allowable_contract_date",
+            "confidence": "direct"
+          },
           "form_pdf": {
             "value": {
               "url": "https://publicdata.usac.org/EPC/Prd/Form470/270007470/141137/23068620-USAC_FCC_FORM_470_APPLICATION_270007470_CERTIFIED.pdf"
@@ -2174,8 +2330,112 @@
         "links": {}
       },
       {
+        "key": "rfp:270007470:23067656-Waco%20McLennan%20County%20Library%20FY2027%20Service%20Specifications%20DIA%20and%20WAN.pdf",
+        "fields": {
+          "application_number": {
+            "value": "270007470",
+            "source": 3,
+            "record_id": "socrata:row-db9g.54ts.ni9r",
+            "path": "facts.application_number",
+            "confidence": "direct"
+          },
+          "billed_entity_number": {
+            "value": "141137",
+            "source": 3,
+            "record_id": "socrata:row-db9g.54ts.ni9r",
+            "path": "facts.billed_entity_number",
+            "confidence": "direct"
+          },
+          "rfp_documents": {
+            "value": {
+              "url": "https://publicdata.usac.org/EPC/Prd/Form470/270007470/141137/23067656-Waco%20McLennan%20County%20Library%20FY2027%20Service%20Specifications%20DIA%20and%20WAN.pdf"
+            },
+            "source": 3,
+            "record_id": "socrata:row-db9g.54ts.ni9r",
+            "path": "facts.rfp_documents",
+            "confidence": "direct"
+          },
+          "rfp_upload_date": {
+            "value": "2026-12-14T14:12:31.000",
+            "source": 3,
+            "record_id": "socrata:row-db9g.54ts.ni9r",
+            "path": "facts.rfp_upload_date",
+            "confidence": "direct"
+          },
+          "application.application_number": {
+            "value": "270007470",
+            "source": 0,
+            "record_id": "socrata:270007470",
+            "path": "facts.application_number",
+            "confidence": "direct"
+          }
+        },
+        "gaps": {},
+        "conflicts": {},
+        "links": {}
+      },
+      {
+        "key": "rfp:270007470:23067659-Waco%20Mclennan%20County%20Library%20FY2027%20C1%20DIA%20and%20WAN%20Pricing%20Attachment.xlsx",
+        "fields": {
+          "application_number": {
+            "value": "270007470",
+            "source": 3,
+            "record_id": "socrata:row-rdtq_qp78-zjrn",
+            "path": "facts.application_number",
+            "confidence": "direct"
+          },
+          "billed_entity_number": {
+            "value": "141137",
+            "source": 3,
+            "record_id": "socrata:row-rdtq_qp78-zjrn",
+            "path": "facts.billed_entity_number",
+            "confidence": "direct"
+          },
+          "rfp_documents": {
+            "value": {
+              "url": "https://publicdata.usac.org/EPC/Prd/Form470/270007470/141137/23067659-Waco%20Mclennan%20County%20Library%20FY2027%20C1%20DIA%20and%20WAN%20Pricing%20Attachment.xlsx"
+            },
+            "source": 3,
+            "record_id": "socrata:row-rdtq_qp78-zjrn",
+            "path": "facts.rfp_documents",
+            "confidence": "direct"
+          },
+          "rfp_upload_date": {
+            "value": "2026-12-14T14:12:31.000",
+            "source": 3,
+            "record_id": "socrata:row-rdtq_qp78-zjrn",
+            "path": "facts.rfp_upload_date",
+            "confidence": "direct"
+          },
+          "application.application_number": {
+            "value": "270007470",
+            "source": 0,
+            "record_id": "socrata:270007470",
+            "path": "facts.application_number",
+            "confidence": "direct"
+          }
+        },
+        "gaps": {},
+        "conflicts": {},
+        "links": {}
+      },
+      {
         "key": "frn:2699002048",
         "fields": {
+          "total_pre_discount_costs": {
+            "value": "22980",
+            "source": 2,
+            "record_id": "socrata:2699002048",
+            "path": "facts.total_pre_discount_costs",
+            "confidence": "direct"
+          },
+          "funding_commitment_request": {
+            "value": "20682",
+            "source": 2,
+            "record_id": "socrata:2699002048",
+            "path": "facts.funding_commitment_request",
+            "confidence": "direct"
+          },
           "funding_request_number": {
             "value": "2699002048",
             "source": 2,
@@ -2226,6 +2486,20 @@
       {
         "key": "frn:2699002050",
         "fields": {
+          "total_pre_discount_costs": {
+            "value": "27865.56",
+            "source": 2,
+            "record_id": "socrata:2699002050",
+            "path": "facts.total_pre_discount_costs",
+            "confidence": "direct"
+          },
+          "funding_commitment_request": {
+            "value": "25079",
+            "source": 2,
+            "record_id": "socrata:2699002050",
+            "path": "facts.funding_commitment_request",
+            "confidence": "direct"
+          },
           "funding_request_number": {
             "value": "2699002050",
             "source": 2,
@@ -2282,7 +2556,7 @@
           "options": {
             "site": "usac",
             "dataset_id": "jt8s-3q52",
-            "select": "distinct application_number,billed_entity_number,billed_entity_name,billed_entity_city,billed_entity_state,applicant_type,certified_date_time,form_version,form_pdf",
+            "select": "distinct application_number,billed_entity_number,billed_entity_name,billed_entity_city,billed_entity_state,applicant_type,certified_date_time,allowable_contract_date,rfp_identifier,form_version,form_pdf",
             "where": "funding_year='2027' AND billed_entity_state='TX' AND certified_date_time >= '2026-12-08T00:00:00' AND certified_date_time < '2026-12-15T00:00:00' AND fcc_form_470_status='Certified' AND service_category='Category 1' AND lower(function)='internet access and data transmission service'",
             "order": "certified_date_time DESC,application_number DESC",
             "limit": 3,
@@ -2292,9 +2566,9 @@
         },
         "provenance": {
           "source_urls": [
-            "https://datahub.usac.org/resource/jt8s-3q52.json?%24limit=3&%24offset=0&%24select=distinct+application_number%2Cbilled_entity_number%2Cbilled_entity_name%2Cbilled_entity_city%2Cbilled_entity_state%2Capplicant_type%2Ccertified_date_time%2Cform_version%2Cform_pdf&%24where=funding_year%3D%272027%27+AND+billed_entity_state%3D%27TX%27+AND+certified_date_time+%3E%3D+%272026-12-08T00%3A00%3A00%27+AND+certified_date_time+%3C+%272026-12-15T00%3A00%3A00%27+AND+fcc_form_470_status%3D%27Certified%27+AND+service_category%3D%27Category+1%27+AND+lower%28function%29%3D%27internet+access+and+data+transmission+service%27&%24order=certified_date_time+DESC%2Capplication_number+DESC"
+            "https://datahub.usac.org/resource/jt8s-3q52.json?%24limit=3&%24offset=0&%24select=distinct+application_number%2Cbilled_entity_number%2Cbilled_entity_name%2Cbilled_entity_city%2Cbilled_entity_state%2Capplicant_type%2Ccertified_date_time%2Callowable_contract_date%2Crfp_identifier%2Cform_version%2Cform_pdf&%24where=funding_year%3D%272027%27+AND+billed_entity_state%3D%27TX%27+AND+certified_date_time+%3E%3D+%272026-12-08T00%3A00%3A00%27+AND+certified_date_time+%3C+%272026-12-15T00%3A00%3A00%27+AND+fcc_form_470_status%3D%27Certified%27+AND+service_category%3D%27Category+1%27+AND+lower%28function%29%3D%27internet+access+and+data+transmission+service%27&%24order=certified_date_time+DESC%2Capplication_number+DESC"
           ],
-          "fetched_at": "2026-12-15T13:53:28.834449Z",
+          "fetched_at": "2026-12-15T15:19:50.917973Z",
           "attribution": "Socrata site: usac",
           "license": "Dataset-specific licenses; Socrata API terms apply"
         }
@@ -2316,7 +2590,7 @@
           "source_urls": [
             "https://datahub.usac.org/resource/jt8s-3q52.json?%24limit=2&%24offset=0&%24select=count%28distinct+application_number%29+as+applications&%24where=funding_year%3D%272027%27+AND+billed_entity_state%3D%27TX%27+AND+certified_date_time+%3E%3D+%272026-12-08T00%3A00%3A00%27+AND+certified_date_time+%3C+%272026-12-15T00%3A00%3A00%27+AND+fcc_form_470_status%3D%27Certified%27+AND+service_category%3D%27Category+1%27+AND+lower%28function%29%3D%27internet+access+and+data+transmission+service%27"
           ],
-          "fetched_at": "2026-12-15T13:53:28.531457Z",
+          "fetched_at": "2026-12-15T15:19:50.997842Z",
           "attribution": "Socrata site: usac",
           "license": "Dataset-specific licenses; Socrata API terms apply"
         }
@@ -2328,7 +2602,7 @@
           "options": {
             "site": "usac",
             "dataset_id": "qdmp-ygft",
-            "select": "distinct funding_request_number,ben,organization_name,funding_year,form_version,form_471_frn_status_name,form_471_service_type_name,spin_name,service_start_date,contract_expiration_date,has_voluntary_extension",
+            "select": "distinct funding_request_number,ben,organization_name,funding_year,form_version,form_471_frn_status_name,form_471_service_type_name,spin_name,service_start_date,contract_expiration_date,has_voluntary_extension,total_pre_discount_costs,funding_commitment_request",
             "where": "ben in ('140635','141137','221768') AND form_version='Current' AND funding_year='2026' AND form_471_frn_status_name='Funded' AND form_471_service_type_name='Data Transmission and/or Internet Access'",
             "order": "ben,funding_request_number",
             "limit": 20
@@ -2337,17 +2611,41 @@
         },
         "provenance": {
           "source_urls": [
-            "https://datahub.usac.org/resource/qdmp-ygft.json?%24limit=20&%24offset=0&%24select=distinct+funding_request_number%2Cben%2Corganization_name%2Cfunding_year%2Cform_version%2Cform_471_frn_status_name%2Cform_471_service_type_name%2Cspin_name%2Cservice_start_date%2Ccontract_expiration_date%2Chas_voluntary_extension&%24where=ben+in+%28%27140635%27%2C%27141137%27%2C%27221768%27%29+AND+form_version%3D%27Current%27+AND+funding_year%3D%272026%27+AND+form_471_frn_status_name%3D%27Funded%27+AND+form_471_service_type_name%3D%27Data+Transmission+and%2For+Internet+Access%27&%24order=ben%2Cfunding_request_number"
+            "https://datahub.usac.org/resource/qdmp-ygft.json?%24limit=20&%24offset=0&%24select=distinct+funding_request_number%2Cben%2Corganization_name%2Cfunding_year%2Cform_version%2Cform_471_frn_status_name%2Cform_471_service_type_name%2Cspin_name%2Cservice_start_date%2Ccontract_expiration_date%2Chas_voluntary_extension%2Ctotal_pre_discount_costs%2Cfunding_commitment_request&%24where=ben+in+%28%27140635%27%2C%27141137%27%2C%27221768%27%29+AND+form_version%3D%27Current%27+AND+funding_year%3D%272026%27+AND+form_471_frn_status_name%3D%27Funded%27+AND+form_471_service_type_name%3D%27Data+Transmission+and%2For+Internet+Access%27&%24order=ben%2Cfunding_request_number"
           ],
-          "fetched_at": "2026-12-15T13:53:28.978538Z",
+          "fetched_at": "2026-12-15T15:19:51.387845Z",
+          "attribution": "Socrata site: usac",
+          "license": "Dataset-specific licenses; Socrata API terms apply"
+        }
+      },
+      {
+        "call": {
+          "provider": "socrata",
+          "capability": "records.query",
+          "options": {
+            "site": "usac",
+            "dataset_id": "jt8s-3q52",
+            "select": "distinct application_number,billed_entity_number,rfp_documents,rfp_upload_date,:id",
+            "where": "application_number in ('270007470','270007901','270008382') AND billed_entity_number in ('140635','141137','221768')",
+            "order": "application_number,rfp_upload_date,:id",
+            "limit": 20
+          },
+          "start": 0
+        },
+        "provenance": {
+          "source_urls": [
+            "https://datahub.usac.org/resource/jt8s-3q52.json?%24limit=20&%24offset=0&%24select=distinct+application_number%2Cbilled_entity_number%2Crfp_documents%2Crfp_upload_date%2C%3Aid&%24where=application_number+in+%28%27270007470%27%2C%27270007901%27%2C%27270008382%27%29+AND+billed_entity_number+in+%28%27140635%27%2C%27141137%27%2C%27221768%27%29&%24order=application_number%2Crfp_upload_date%2C%3Aid"
+          ],
+          "fetched_at": "2026-12-15T15:19:51.632153Z",
           "attribution": "Socrata site: usac",
           "license": "Dataset-specific licenses; Socrata API terms apply"
         }
       }
     ],
     "limitations": [
-      "A certified Form 470 is a request for bids, not an award or a deadline. Prior-year funding is historical context and does not bind a future award.",
-      "Continue with inputs.page=2 and limit=3."
+      "Check the solicitation and amendments for deadlines. The allowable contract date concerns signing. Prior-year costs cannot establish a payment or future bid value.",
+      "Continue with inputs.page=2 and limit=3.",
+      "The publisher listed the same bid attachment more than once."
     ]
   }
 }

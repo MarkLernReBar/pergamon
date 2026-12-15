@@ -322,7 +322,7 @@ function loadSaved() {
 
 const SAVED_STATUS = {
   complete: "The saved run found records for every source.",
-  partial: "The saved run returned some records. At least one source did not answer.",
+  partial: "Review the gaps and links before drawing conclusions.",
   empty: "The saved run found no matching records.",
   failed: "The saved run failed. No records were returned.",
   preview: "This was a preview, so it fetched nothing.",
@@ -355,6 +355,12 @@ function sourceDate(source) {
 
 function renderRow(row, sources) {
   const list = el("dl");
+  for (const [name, gap] of Object.entries(row.gaps || {})) {
+    list.append(el("dt", {text: name.replaceAll("_", " ")}), el("dd", {text: gap}));
+  }
+  for (const [name, link] of Object.entries(row.links || {})) {
+    list.append(el("dt", {text: name + " · " + link.status}), el("dd", {text: link.reason}));
+  }
   for (const [name, fact] of Object.entries(row.fields || {})) {
     const source = sources[fact?.source];
     const urls = source?.provenance?.source_urls || [];

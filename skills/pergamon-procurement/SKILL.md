@@ -21,7 +21,11 @@ Pass `workflow.research` to `research` for preview. Run with `preview=false`.
 Count Form 470 applications separately from prior funded requests. Increment
 `inputs.page` with the same limit until the application count reaches
 `coverage.total`. Retain the PDF and prior provider records. Contract expiry
-does not establish a bid deadline or supplier change.
+does not establish a bid deadline or supplier change. Count each FRN once. Its
+pre-discount cost is historical. Follow an rfp_documents.url from an rfp: row
+with research(topic="document", query="deadline for", inputs={"url": URL}).
+Read all matching pages, distinguish question dates from proposal deadlines,
+and check amendments. Compare cited dates and digests before resolving a conflict.
 
 ## Runnable example
 

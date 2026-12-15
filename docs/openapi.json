@@ -56,6 +56,63 @@
         "title": "Alternative",
         "type": "object"
       },
+      "AttachmentFinding": {
+        "additionalProperties": false,
+        "properties": {
+          "application": {
+            "title": "Application",
+            "type": "string"
+          },
+          "document": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DocumentReport"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ErrorDetail"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "phrase": {
+            "title": "Phrase",
+            "type": "string"
+          },
+          "proposal_dates": {
+            "items": {
+              "format": "date",
+              "type": "string"
+            },
+            "title": "Proposal Dates",
+            "type": "array"
+          },
+          "row": {
+            "title": "Row",
+            "type": "string"
+          },
+          "step": {
+            "title": "Step",
+            "type": "string"
+          }
+        },
+        "required": [
+          "step",
+          "row",
+          "application",
+          "phrase"
+        ],
+        "title": "AttachmentFinding",
+        "type": "object"
+      },
       "Award": {
         "properties": {
           "amount": {
@@ -806,6 +863,60 @@
           }
         },
         "title": "CompanyInputs",
+        "type": "object"
+      },
+      "CompanyLink": {
+        "additionalProperties": false,
+        "properties": {
+          "decision": {
+            "$ref": "#/components/schemas/Resolution"
+          },
+          "identifier": {
+            "enum": [
+              "lei",
+              "cik"
+            ],
+            "title": "Identifier",
+            "type": "string"
+          },
+          "row": {
+            "title": "Row",
+            "type": "string"
+          },
+          "step": {
+            "title": "Step",
+            "type": "string"
+          },
+          "target": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "step",
+          "row",
+          "identifier",
+          "decision"
+        ],
+        "title": "CompanyLink",
         "type": "object"
       },
       "Compensation": {
@@ -1587,6 +1698,227 @@
           "title"
         ],
         "title": "Document",
+        "type": "object"
+      },
+      "DocumentCitation": {
+        "additionalProperties": false,
+        "description": "A verbatim excerpt with its location and the fetch provenance of the file.",
+        "properties": {
+          "cell": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cell"
+          },
+          "digest": {
+            "title": "Digest",
+            "type": "string"
+          },
+          "excerpt": {
+            "maxLength": 450,
+            "minLength": 1,
+            "title": "Excerpt",
+            "type": "string"
+          },
+          "fetched_at": {
+            "format": "date-time",
+            "title": "Fetched At",
+            "type": "string"
+          },
+          "page": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page"
+          },
+          "paragraph": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paragraph"
+          },
+          "sheet": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sheet"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "excerpt",
+          "fetched_at",
+          "digest"
+        ],
+        "title": "DocumentCitation",
+        "type": "object"
+      },
+      "DocumentReport": {
+        "additionalProperties": false,
+        "description": "What one published document contains, with citations for what was found.",
+        "properties": {
+          "digest": {
+            "title": "Digest",
+            "type": "string"
+          },
+          "fetched_at": {
+            "format": "date-time",
+            "title": "Fetched At",
+            "type": "string"
+          },
+          "format": {
+            "enum": [
+              "pdf",
+              "xlsx",
+              "docx"
+            ],
+            "title": "Format",
+            "type": "string"
+          },
+          "matches": {
+            "items": {
+              "$ref": "#/components/schemas/DocumentCitation"
+            },
+            "title": "Matches",
+            "type": "array"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "paragraph_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paragraph Count"
+          },
+          "pdf_pages": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pdf Pages"
+          },
+          "sheets": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sheets"
+          },
+          "size_bytes": {
+            "minimum": 0.0,
+            "title": "Size Bytes",
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "matched",
+              "not_found",
+              "no_text"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "truncated": {
+            "default": false,
+            "title": "Truncated",
+            "type": "boolean"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "format",
+          "status",
+          "fetched_at",
+          "digest",
+          "size_bytes"
+        ],
+        "title": "DocumentReport",
+        "type": "object"
+      },
+      "DocumentRequest": {
+        "additionalProperties": false,
+        "description": "One grounded USAC Form 470 attachment URL and what to look for in it.",
+        "properties": {
+          "max_matches": {
+            "default": 8,
+            "maximum": 20.0,
+            "minimum": 1.0,
+            "title": "Max Matches",
+            "type": "integer"
+          },
+          "phrase": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phrase"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "title": "DocumentRequest",
         "type": "object"
       },
       "Entity": {
@@ -2522,6 +2854,43 @@
         "title": "Financials",
         "type": "object"
       },
+      "FollowCompany": {
+        "additionalProperties": false,
+        "properties": {
+          "filings": {
+            "anyOf": [
+              {
+                "enum": [
+                  "sec",
+                  "edgar-snapshot"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Filings"
+          },
+          "row": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Row",
+            "type": "string"
+          },
+          "step": {
+            "pattern": "^[a-z][a-z0-9_-]*$",
+            "title": "Step",
+            "type": "string"
+          }
+        },
+        "required": [
+          "step",
+          "row"
+        ],
+        "title": "FollowCompany",
+        "type": "object"
+      },
       "GrowthSignals": {
         "additionalProperties": false,
         "properties": {
@@ -2755,6 +3124,204 @@
           "verified"
         ],
         "title": "Investigation",
+        "type": "object"
+      },
+      "InvestigationRecipe-Input": {
+        "additionalProperties": false,
+        "properties": {
+          "attachments": {
+            "items": {
+              "$ref": "#/components/schemas/ReadAttachments"
+            },
+            "maxItems": 20,
+            "title": "Attachments",
+            "type": "array"
+          },
+          "companies": {
+            "items": {
+              "$ref": "#/components/schemas/FollowCompany"
+            },
+            "maxItems": 20,
+            "title": "Companies",
+            "type": "array"
+          },
+          "steps": {
+            "maxProperties": 20,
+            "minProperties": 1,
+            "patternProperties": {
+              "^[a-z][a-z0-9_-]*$": {
+                "discriminator": {
+                  "mapping": {
+                    "company": "#/components/schemas/Company",
+                    "counterparty-risk": "#/components/schemas/CounterpartyRisk",
+                    "erate": "#/components/schemas/Erate",
+                    "financials": "#/components/schemas/Financials",
+                    "growth-signals": "#/components/schemas/GrowthSignals",
+                    "hiring": "#/components/schemas/Hiring",
+                    "licenses": "#/components/schemas/Licenses",
+                    "market": "#/components/schemas/Market",
+                    "monitor": "#/components/schemas/Monitor",
+                    "paper": "#/components/schemas/Paper",
+                    "property-risk": "#/components/schemas/PropertyRisk",
+                    "spending": "#/components/schemas/Spending"
+                  },
+                  "propertyName": "workflow"
+                },
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/Company"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Market"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Hiring"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Spending"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Financials"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Paper"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Licenses"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Monitor"
+                  },
+                  {
+                    "$ref": "#/components/schemas/GrowthSignals"
+                  },
+                  {
+                    "$ref": "#/components/schemas/CounterpartyRisk"
+                  },
+                  {
+                    "$ref": "#/components/schemas/PropertyRisk"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Erate"
+                  }
+                ]
+              }
+            },
+            "title": "Steps",
+            "type": "object"
+          },
+          "version": {
+            "const": 1,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version",
+          "steps"
+        ],
+        "title": "InvestigationRecipe",
+        "type": "object"
+      },
+      "InvestigationRecipe-Output": {
+        "additionalProperties": false,
+        "properties": {
+          "attachments": {
+            "items": {
+              "$ref": "#/components/schemas/ReadAttachments"
+            },
+            "maxItems": 20,
+            "title": "Attachments",
+            "type": "array"
+          },
+          "companies": {
+            "items": {
+              "$ref": "#/components/schemas/FollowCompany"
+            },
+            "maxItems": 20,
+            "title": "Companies",
+            "type": "array"
+          },
+          "steps": {
+            "additionalProperties": {
+              "additionalProperties": {
+                "$ref": "#/components/schemas/JsonValue"
+              },
+              "type": "object"
+            },
+            "title": "Steps",
+            "type": "object"
+          },
+          "version": {
+            "const": 1,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version",
+          "steps"
+        ],
+        "title": "InvestigationRecipe",
+        "type": "object"
+      },
+      "InvestigationReport": {
+        "additionalProperties": false,
+        "properties": {
+          "documents": {
+            "items": {
+              "$ref": "#/components/schemas/AttachmentFinding"
+            },
+            "title": "Documents",
+            "type": "array"
+          },
+          "gaps": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Gaps",
+            "type": "array"
+          },
+          "guidance": {
+            "default": "Cite each step separately. A shared identifier supports a link, not every assertion about the linked company. Check original documents and amendments for current dates.",
+            "title": "Guidance",
+            "type": "string"
+          },
+          "links": {
+            "items": {
+              "$ref": "#/components/schemas/CompanyLink"
+            },
+            "title": "Links",
+            "type": "array"
+          },
+          "recipe": {
+            "$ref": "#/components/schemas/InvestigationRecipe-Output"
+          },
+          "reports": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/WorkflowReport-Output"
+            },
+            "title": "Reports",
+            "type": "object"
+          },
+          "status": {
+            "enum": [
+              "preview",
+              "complete",
+              "partial",
+              "empty",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "recipe",
+          "reports"
+        ],
+        "title": "InvestigationReport",
         "type": "object"
       },
       "JobPosting": {
@@ -4618,6 +5185,47 @@
         "title": "Publication",
         "type": "object"
       },
+      "ReadAttachments": {
+        "additionalProperties": false,
+        "properties": {
+          "application": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9]+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Application"
+          },
+          "max_files": {
+            "default": 5,
+            "maximum": 20.0,
+            "minimum": 1.0,
+            "title": "Max Files",
+            "type": "integer"
+          },
+          "phrase": {
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Phrase",
+            "type": "string"
+          },
+          "step": {
+            "pattern": "^[a-z][a-z0-9_-]*$",
+            "title": "Step",
+            "type": "string"
+          }
+        },
+        "required": [
+          "step",
+          "phrase"
+        ],
+        "title": "ReadAttachments",
+        "type": "object"
+      },
       "Record": {
         "properties": {
           "detail": {
@@ -4951,6 +5559,31 @@
           "query"
         ],
         "title": "ResearchRequest",
+        "type": "object"
+      },
+      "Resolution": {
+        "additionalProperties": false,
+        "description": "Typed comparison result.  ``reason`` names the evidence basis.",
+        "properties": {
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "match",
+              "different",
+              "unresolved"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "reason"
+        ],
+        "title": "Resolution",
         "type": "object"
       },
       "Row-Input": {
@@ -6431,7 +7064,7 @@
   "info": {
     "description": "The open-source data library you can run yourself.",
     "title": "Pergamon",
-    "version": "0.9.1"
+    "version": "0.10.0"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -6790,6 +7423,112 @@
         "summary": "Coverage",
         "tags": [
           "catalog"
+        ]
+      }
+    },
+    "/v1/documents/read": {
+      "post": {
+        "description": "Find a phrase in a public USAC Form 470 attachment with precise citations.",
+        "operationId": "document_v1_documents_read_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DocumentRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentReport"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Document",
+        "tags": [
+          "research"
+        ]
+      }
+    },
+    "/v1/investigations/run": {
+      "post": {
+        "description": "Preview or run a portable investigation with selected evidence follow-ups.",
+        "operationId": "investigation_v1_investigations_run_post",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "preview",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Preview",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "fresh",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Fresh",
+              "type": "boolean"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InvestigationRecipe-Input"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvestigationReport"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Investigation",
+        "tags": [
+          "research"
         ]
       }
     },

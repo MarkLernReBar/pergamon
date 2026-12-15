@@ -55,6 +55,25 @@
 .prior details summary { cursor: pointer; }
 .prior summary small { padding-left: 17px; }
 .prior p { margin: 12px 0 0 17px; font-size: 14px; }
+.prior .cost { margin: 0; font-size: 14px; }
+.prior .cost b { font-variant-numeric: tabular-nums; }
+.docs summary { cursor: pointer; }
+.docs summary small { padding-left: 17px; }
+.docs p { margin: 12px 0 0 17px; font-size: 14px; }
+.story-feature {
+  margin-block: 18px 4px;
+  padding: 18px 22px;
+  border-left: 4px solid var(--orange);
+  background: var(--white);
+  box-shadow: 0 4px 14px #101f4a12;
+  overflow-wrap: anywhere;
+}
+.story-feature h3 { margin: 0; font-size: 19px; }
+.story-feature p { margin: 10px 0 0; font-size: 15px; }
+.story-feature ul { margin: 10px 0 0; padding-left: 22px; font-size: 15px; }
+.story-feature li + li { margin-top: 4px; }
+.story-feature .note { color: var(--muted); font-size: 13px; }
+.story-feature a { color: var(--ink); font-weight: 600; }
 .story-columns {
   font-weight: 600;
   padding-block: 8px;
@@ -100,6 +119,8 @@
 }
 @media (max-width: 600px) {
   .find-links { gap: 14px; font-size: clamp(11px, 3.25vw, 14px); margin-top: 6px; justify-content: space-between; }
+  .story-feature { padding: 14px 16px; }
+  .docs summary::before { content: "Documents · "; color: var(--muted); }
   #examples { padding-block: 12px 26px; }
   .example-nav { gap: 4px; flex-wrap: wrap; }
   #story-switch { gap: 20px; }

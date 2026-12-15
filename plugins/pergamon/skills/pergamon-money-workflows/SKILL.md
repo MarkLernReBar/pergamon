@@ -22,8 +22,7 @@ their inputs to get the combined cited table in one call.
   review, never an automated adverse decision.
 - **Property risk** (`property-risk` task): call
   `fema-nfhl:flood_zones.lookup` for a WGS84 point and
-  `noaa-storm-events:events.search` for historical hazard events near the
-  property. A missing flood feature is not proof of no flood risk.
+  `noaa-storm-events:events.search` for historical statewide events. Check the panel state, event coordinates and distance from the property. A missing flood feature is not proof of no flood risk.
 
 Non-API sources are fixed-host adapters with live receipts; bulk files are
 cached snapshots with `snapshot_fetched_at` in the response. Confirm the

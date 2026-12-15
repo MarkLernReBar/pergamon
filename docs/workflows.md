@@ -1,6 +1,6 @@
 # Run a repeatable research workflow
 
-[Edit the examples in your browser](https://marklernrebar.github.io/pergamon/workflows.html) or run `pergamon workflows` from an installed copy. The editor builds commands on your device. The example rows are [saved excerpts](assets/workflow-results.json). Only your running gateway can fetch new records.
+[Edit the examples in your browser](https://marklernrebar.github.io/pergamon/workflows.html) or run `pergamon workflows` from an installed copy. The editor builds commands on your device. The example rows are [saved excerpts](assets/workflow-results.json). Run new requests in your own CLI, Python process or gateway.
 
 ## Check a company list
 
@@ -29,7 +29,9 @@ pergamon workflow --recipe texas.json --fresh > page-1.json
 pergamon workflow --export page-1.json > page-1.csv
 ```
 
-The date window includes both endpoints. Raise `inputs.page` by one per run and keep the limit constant. Save each report separately. Count `form470:` rows against `coverage.total`. Each `frn:` row is a prior-year funded request linked by billed entity number. A partial report still preserves applicants without a funding match. The [Form 470 data](https://datahub.usac.org/d/jt8s-3q52) and [funding records](https://datahub.usac.org/d/qdmp-ygft) can change. Review the actual bid documents for deadlines, amendments and terms. [Check the recorded run](benchmarks/erate.json).
+The date window includes both endpoints. Raise `inputs.page` by one per run and keep the limit constant. Save each report separately. Count `form470:` rows against `coverage.total`. Each `frn:` row is a prior-year funded request linked by billed entity number. A partial report still preserves applicants without a funding match. The [Form 470 data](https://datahub.usac.org/d/jt8s-3q52) and [funding records](https://datahub.usac.org/d/qdmp-ygft) can change. Review the actual bid documents for deadlines, amendments and terms. [Check the recorded run](benchmarks/0.10/workflows.json).
+
+Each `rfp:` row points to an attachment and the original application. Keep these separate from applicants and prior funded requests when totaling costs. [Inspect the documents](documents.md), [compose a reusable investigation](investigations.md) or [watch for changes](monitoring.md).
 
 ## Find an explicit migration
 

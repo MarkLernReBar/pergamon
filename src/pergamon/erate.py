@@ -1,9 +1,11 @@
-"""FCC E-rate Form 470 requests and each applicant's prior funded FRNs, from USAC Data Hub.
+"""FCC E-rate Form 470 requests with bid attachments and prior funded FRNs, from USAC.
 
 One Socrata query on the Form 470 line-level view returns exactly one row per application
 (distinct application with its entity, certification and PDF), because the eligibility
 filters - Category 1 internet-access lines on a Certified form - collapse service lines.
-A second query joins the same billing entity numbers to prior-year funded FRN lines.
+Two follow-up queries fill in the page: one reads each application's uploaded bid
+attachments by application number and billing entity number, and one joins the same
+billing entity numbers to prior-year funded FRN lines.
 """
 
 from __future__ import annotations
@@ -31,17 +33,24 @@ _FUNDED_WINDOW = 20
 # Snapshot.entries holds at most 1,000 cited rows, including the applicants.
 MAX_ROWS = 1_000
 FUNDING_CALLS = MAX_ROWS // _FUNDED_WINDOW
+# A page's bid attachments paginate in the same window. The limit must stay at the
+# follow-up page size: the publisher reads larger limits but each read surfaces at
+# most 20 records, so a wider window would skip rows between offsets.
+_RFP_WINDOW = 20
+RFP_CALLS = MAX_ROWS // _RFP_WINDOW
 
 # Safe projection only: the dataset also carries contact and address fields that stay out.
 _APPLICATION_SELECT = (
     "distinct application_number,billed_entity_number,billed_entity_name,billed_entity_city,"
-    "billed_entity_state,applicant_type,certified_date_time,form_version,form_pdf"
+    "billed_entity_state,applicant_type,certified_date_time,allowable_contract_date,"
+    "rfp_identifier,form_version,form_pdf"
 )
 _COUNT_SELECT = "count(distinct application_number) as applications"
 _FUNDED_SELECT = (
     "distinct funding_request_number,ben,organization_name,funding_year,form_version,"
     "form_471_frn_status_name,form_471_service_type_name,spin_name,service_start_date,"
-    "contract_expiration_date,has_voluntary_extension"
+    "contract_expiration_date,has_voluntary_extension,total_pre_discount_costs,"
+    "funding_commitment_request"
 )
 RECORD_COLUMNS = (
     "application_number",
@@ -51,6 +60,8 @@ RECORD_COLUMNS = (
     "billed_entity_state",
     "applicant_type",
     "certified_date_time",
+    "allowable_contract_date",
+    "rfp_identifier",
     "form_version",
     "form_pdf",
     "applications",
@@ -64,7 +75,15 @@ RECORD_COLUMNS = (
     "service_start_date",
     "contract_expiration_date",
     "has_voluntary_extension",
+    "total_pre_discount_costs",
+    "funding_commitment_request",
 )
+# The requested bid cost before discounts. Deliberately not a disbursement field: a
+# prior-year FRN's authorized payments say nothing about the bids this request invites.
+# The row identifier :id keeps each attachment its own record; without it the publisher
+# maps every attachment of one application onto one record under the application number.
+_RFP_SELECT = "distinct application_number,billed_entity_number,rfp_documents,rfp_upload_date,:id"
+RFP_COLUMNS = (*RECORD_COLUMNS, "rfp_documents", "rfp_upload_date")
 
 
 def _applications_where(f: ErateInputs) -> str:
@@ -131,6 +150,25 @@ def funded_call(bens: list[str], prior_year: int) -> RecordCall:
     )
 
 
+def rfp_documents_call(application_numbers: list[str], bens: list[str]) -> RecordCall:
+    """One page of a page's bid attachments, keyed by application number and BEN."""
+    apps = ",".join(f"'{number}'" for number in sorted(application_numbers))
+    listed = ",".join(f"'{ben}'" for ben in sorted(bens))
+    return RecordCall(
+        provider="socrata",
+        capability="records.query",
+        options={
+            "site": SITE,
+            "dataset_id": APPLICATIONS_DATASET,
+            "select": _RFP_SELECT,
+            "where": (f"application_number in ({apps}) AND billed_entity_number in ({listed})"),
+            # A repeated identical order keeps offset paging stable between fetches.
+            "order": "application_number,rfp_upload_date,:id",
+            "limit": _RFP_WINDOW,
+        },
+    )
+
+
 def _count(values: list[JsonValue]) -> int | None:
     for value in values:
         if isinstance(value, int) or (isinstance(value, str) and value.isdigit()):
@@ -138,10 +176,18 @@ def _count(values: list[JsonValue]) -> int | None:
     return None
 
 
+def _exact_url(application_number: str, value: JsonValue) -> str | None:
+    """The cited attachment must be a publisher link that names this application."""
+    url = value.get("url") if isinstance(value, dict) else None
+    prefix = f"{PDF_ORIGIN}EPC/Prd/Form470/{application_number}/"
+    if not isinstance(url, str) or not url.startswith(prefix):
+        return None
+    return url
+
+
 def _pdf_gap(application_number: str, value: JsonValue) -> str | None:
     """The cited PDF must be a publisher link that names this application."""
-    url = value.get("url") if isinstance(value, dict) else None
-    if not isinstance(url, str) or not url.startswith(PDF_ORIGIN) or application_number not in url:
+    if _exact_url(application_number, value) is None:
         return "The publisher's Form 470 PDF link did not match this application."
     return None
 
@@ -217,6 +263,59 @@ async def page_rows(
                 continue
             by_ben.setdefault(ben, []).append(pick)
 
+    doc_apps = [app for app in leads if re.fullmatch(r"[0-9]+", app)]
+    if len(doc_apps) < len(leads):
+        run.note(
+            "Could not read bid documents for an application with an unexpected number.",
+            incomplete=True,
+        )
+    documents: list[Pick] = []
+    documents_ok = False
+    if doc_apps and bens:
+        # Bid attachments share the snapshot budget with the funded FRN lines.
+        docs_size = MAX_ROWS - len(leads) - sum(len(picks) for picks in by_ben.values())
+        if run.remaining > 0 and docs_size > 0:
+            documents = await run.read(
+                rfp_documents_call(doc_apps, bens), docs_size, columns=RFP_COLUMNS
+            )
+            last = run.report.sources[-1]
+            documents_ok = not (last.error or last.incomplete or last.next_call)
+            if not documents_ok:
+                run.note("Could not read all bid documents for this page.", incomplete=True)
+        else:
+            run.note(
+                "The call or row budget was reached before this page's bid documents.",
+                incomplete=True,
+            )
+    by_app: dict[str, dict[str, Pick]] = {}
+    for pick in documents:
+        application_number = pick.record.facts.get("application_number")
+        if not isinstance(application_number, str) or application_number not in leads:
+            run.note(
+                "Excluded a bid attachment without a valid application number.", incomplete=True
+            )
+            continue
+        if pick.record.facts.get("rfp_documents") is None:
+            # The publisher lists one row per service line even when nothing is attached.
+            continue
+        url = _exact_url(application_number, pick.record.facts.get("rfp_documents"))
+        ben = pick.record.facts.get("billed_entity_number")
+        expected_ben = leads[application_number].record.facts.get("billed_entity_number")
+        prefix = f"{PDF_ORIGIN}EPC/Prd/Form470/{application_number}/{expected_ben}/"
+        if url is None or ben != expected_ben or not url.startswith(prefix):
+            run.note(
+                "Excluded a bid attachment whose link did not match its application.",
+                incomplete=True,
+            )
+            continue
+        listed = by_app.setdefault(application_number, {})
+        if url in listed:
+            # The publisher repeats an attachment once per service line. The rows are
+            # identical apart from the row identifier, so listing it once loses nothing.
+            run.note("The publisher listed the same bid attachment more than once.")
+            continue
+        listed[url] = pick
+
     rows: list[Row] = []
     emitted: set[str] = set()
     verified = 0
@@ -236,7 +335,39 @@ async def page_rows(
                 f"No funded {f.funding_year - 1} FRN for this billed entity in the "
                 "funding-request source."
             )
+        attachments = by_app.get(application_number, {})
+        if pick.record.facts.get("rfp_identifier") is True and (
+            not documents_ok or application_number not in doc_apps
+        ):
+            lead.gaps["bid_documents"] = "Could not confirm this application's bid documents."
+        elif pick.record.facts.get("rfp_identifier") is True and not attachments:
+            lead.gaps["bid_documents"] = (
+                "The publisher listed no readable bid attachment for this application."
+            )
         rows.append(lead)
+        for url, doc_pick in attachments.items():
+            child = doc_pick.row()
+            child.key = f"rfp:{application_number}:{url.rsplit('/', 1)[-1]}"
+            if child.key in emitted:
+                run.note(
+                    "Two bid attachments resolved to one listing. It is listed once.",
+                    incomplete=True,
+                )
+                continue
+            emitted.add(child.key)
+            for name in ("application_number", "billed_entity_number", "billed_entity_name"):
+                cell = lead.fields.get(name)
+                if cell is not None:
+                    child.fields["application." + name] = cell
+            child.links["application"] = Link(
+                status="match",
+                reason=(
+                    f"The publisher uploaded this attachment to Form 470 application "
+                    f"{application_number}."
+                ),
+                fields=["application_number", "application.application_number"],
+            )
+            rows.append(child)
         if not funded_picks:
             continue
         verified += 1

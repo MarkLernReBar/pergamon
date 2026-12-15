@@ -1,0 +1,25 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.MarkLernReBar/pergamon",
+  "title": "Pergamon",
+  "description": "Run cited public-record investigations locally with five read-only tools.",
+  "version": "0.10.0",
+  "repository": {
+    "url": "https://github.com/MarkLernReBar/pergamon",
+    "source": "github"
+  },
+  "websiteUrl": "https://marklernrebar.github.io/pergamon/",
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "pergamon",
+      "version": "0.10.0",
+      "runtimeHint": "uvx",
+      "transport": {"type": "stdio"},
+      "packageArguments": [
+        {"type": "positional", "value": "mcp"},
+        {"type": "named", "name": "--compact", "isRequired": true}
+      ]
+    }
+  ]
+}

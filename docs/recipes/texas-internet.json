@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "steps": {
+    "requests": {
+      "workflow": "erate",
+      "inputs": {
+        "state": "TX",
+        "funding_year": 2027,
+        "start_date": "2026-12-11",
+        "end_date": "2026-12-11"
+      },
+      "limit": 20
+    }
+  },
+  "attachments": [
+    {
+      "step": "requests",
+      "application": "270000466",
+      "phrase": "deadline for",
+      "max_files": 20
+    }
+  ]
+}

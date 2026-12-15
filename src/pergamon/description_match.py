@@ -9,6 +9,7 @@ from, which keeps the reported excerpt exact even when casefolding changes lengt
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from typing import NamedTuple
 
 _RADIUS = 70
@@ -79,11 +80,16 @@ def search_description(description: object, phrase: str) -> DescriptionSearch:
     """Search one description for a phrase and quote the first match verbatim."""
     if not isinstance(description, str) or not description.strip():
         return DescriptionSearch(excerpt=None, searchable=False)
-    folded, origins = _fold(description)
+    return DescriptionSearch(excerpt=next(excerpts(description, phrase), None), searchable=True)
+
+
+def excerpts(text: str, phrase: str) -> Iterator[str]:
+    """Keep later occurrences when different requirements share a page."""
+    folded, origins = _fold(text)
     needle = " ".join(phrase.split()).casefold()
-    at = folded.find(needle)
-    if at < 0 or not origins:
-        return DescriptionSearch(excerpt=None, searchable=True)
-    start = origins[at]
-    end = origins[at + len(needle) - 1] + 1
-    return DescriptionSearch(excerpt=_excerpt(description, start, end), searchable=True)
+    if not needle:
+        return
+    start = 0
+    while (at := folded.find(needle, start)) >= 0:
+        start = at + len(needle)
+        yield _excerpt(text, origins[at], origins[start - 1] + 1)

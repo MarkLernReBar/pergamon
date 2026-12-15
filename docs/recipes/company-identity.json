@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "steps": {
+    "directory": {
+      "workflow": "monitor",
+      "inputs": {
+        "calls": [
+          {"provider": "wikidata", "capability": "entities.get", "options": {"id": "Q2283"}}
+        ]
+      }
+    }
+  },
+  "companies": [{"step": "directory", "row": "1:wikidata:Q2283"}]
+}

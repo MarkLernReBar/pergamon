@@ -6,6 +6,7 @@ import re
 
 from pydantic import JsonValue, ValidationError
 
+from pergamon import associations as assoc
 from pergamon import erate as erate_flow
 from pergamon.errors import InvalidOptions
 from pergamon.questions import Coverage, Investigation, Link, Row
@@ -123,7 +124,8 @@ _DIRECTORY = [
         "Find licensed business signals",
         "Search Texas TDLR active licensees and Texas Comptroller franchise tax accounts by name.",
         "A matching name does not establish identity, current operations or a reason to contact. "
-        "Confirm license status, jurisdiction and taxpayer number before using a signal.",
+        "TDLR and Comptroller rows are separate candidates that share no identifier. Confirm "
+        "license status, jurisdiction and taxpayer number before using a signal.",
         {"license_type": "AIRREF", "name": "Daikin"},
     ),
     _entry(
@@ -131,16 +133,19 @@ _DIRECTORY = [
         "Screen a counterparty",
         "Read one FMCSA carrier snapshot and search the U.S. Consolidated Screening List by name.",
         "A carrier snapshot is a point-in-time record. A screening name hit is a lead for review, "
-        "not a determination of identity, sanctions status or legal risk.",
-        {"carrier_usdot": "264184", "name": "Supachoke"},
+        "not a determination of identity, sanctions status or legal risk. Screening rows answer "
+        "the queried name and are not attributed to the carrier without a corresponding name.",
+        {"carrier_usdot": "264184", "name": "Schneider National Carriers"},
     ),
     _entry(
         "property-risk",
         "Assess a property point",
-        "Look up FEMA flood zones at a WGS84 coordinate and nearby NOAA storm events for a year.",
-        "Flood-zone and storm records are historical or advisory. They do not establish current "
-        "insurance pricing, structural condition or a legal flood determination.",
-        {"latitude": 25.7617, "longitude": -80.1918, "year": 2025, "state": "Georgia"},
+        "Look up FEMA flood zones at a WGS84 coordinate and NOAA storm events reported for one "
+        "state in a year.",
+        "Flood-zone and storm records are historical or advisory. Storm rows are statewide "
+        "reports, not a search around the point. They do not establish current insurance "
+        "pricing, structural condition or a legal flood determination.",
+        {"latitude": 25.7617, "longitude": -80.1918, "year": 2025, "state": "Florida"},
     ),
     _entry(
         "monitor",
@@ -167,10 +172,9 @@ _DIRECTORY = [
         "erate",
         "Track E-rate requests",
         "One page of certified FCC Form 470 internet-access requests for a state and funding "
-        "year, each with the applicant's prior funded FRNs, service providers and contract "
-        "expiries.",
-        "A certified Form 470 is a request for bids, not an award or a deadline. Prior-year "
-        "funding is historical context and does not bind a future award.",
+        "year with bid attachments, prior funded requests, pre-discount costs and providers.",
+        "Check the solicitation and amendments for deadlines. The allowable contract date "
+        "concerns signing. Prior-year costs cannot establish a payment or future bid value.",
         {
             "state": "TX",
             "funding_year": 2027,
@@ -367,7 +371,7 @@ def plan_workflow(request: WorkflowRequest) -> tuple[list[RecordCall], list[str]
         ], [
             "Then read prior funding in batches of 20 for this page's billed "
             "entity numbers, filtered to Current, Funded, prior-year data transmission or "
-            "internet access."
+            "internet access. List bid attachments by application without opening the files."
         ]
     return request.inputs.calls, []
 
@@ -544,6 +548,250 @@ async def _spending(run: _Work, awards: list[Pick]) -> list[Row]:
     return rows
 
 
+def _growth_rows(run: _Work, request: GrowthSignals, groups: list[list[Pick]]) -> list[Row]:
+    """License and franchise-tax candidates stay separate unless names correspond."""
+    license_picks, account_picks = groups[0], groups[1]
+    license_rows = [pick.row() for pick in license_picks]
+    license_names = [assoc.name_variants(pick.record.title) for pick in license_picks]
+    account_rows = [pick.row() for pick in account_picks]
+    account_names = [assoc.name_variants(pick.record.title) for pick in account_picks]
+    linked_licenses: set[int] = set()
+    linked_accounts: set[int] = set()
+    for index, (row, names) in enumerate(zip(license_rows, license_names, strict=True)):
+        for other_index, (other_row, other_names) in enumerate(
+            zip(account_rows, account_names, strict=True)
+        ):
+            if other_index in linked_accounts:
+                continue
+            if not any(
+                assoc.same_organization_name(name, other) for name in names for other in other_names
+            ):
+                continue
+            other_title = str(other_row.fields["title"].value)
+            assoc.link_record(
+                row,
+                account_picks[other_index],
+                "comptroller",
+                status="unresolved",
+                reason=(
+                    f"The franchise-tax account '{other_title}' carries a corresponding name, "
+                    "but the two publishers share no identifier, so the records are not "
+                    "confirmed to be one entity."
+                ),
+            )
+            lic_title = str(row.fields["title"].value)
+            assoc.link_record(
+                other_row,
+                license_picks[index],
+                "tdlr",
+                status="unresolved",
+                reason=(
+                    f"The TDLR licensee '{lic_title}' carries a corresponding name, but the "
+                    "two publishers share no identifier, so the records are not confirmed to "
+                    "be one entity."
+                ),
+            )
+            linked_licenses.add(index)
+            linked_accounts.add(other_index)
+            break
+    rows: list[Row] = []
+    query = request.inputs.name
+    for index, row in enumerate(license_rows):
+        if index not in linked_licenses:
+            row.gaps["identity"] = (
+                f"Name-only candidate for '{query}'. No Comptroller account shares an "
+                "identifier with this license, so no cross-source identity was attributed."
+            )
+        rows.append(row)
+    for index, row in enumerate(account_rows):
+        if index not in linked_accounts:
+            row.gaps["identity"] = (
+                f"Name-only candidate for '{query}'. No TDLR license shares an identifier "
+                "with this account, so no cross-source identity was attributed."
+            )
+        rows.append(row)
+
+    def distinct(names: list[tuple[str, ...]]) -> int:
+        return len({assoc.canonical_tokens(name[0]) for name in names if name})
+
+    if distinct(license_names) > 1 or distinct(account_names) > 1:
+        run.note(
+            "A name search returned several distinct names; each row is a separate candidate "
+            "until an identifier confirms otherwise."
+        )
+    return rows
+
+
+def _counterparty_rows(
+    run: _Work, request: CounterpartyRisk, groups: list[list[Pick]]
+) -> list[Row]:
+    """Keep screening hits tied to their queried name, not to an unrelated carrier."""
+    carrier_picks, hits = groups[0], groups[1]
+    if not carrier_picks:
+        rows = []
+        for pick in hits:
+            row = pick.row()
+            row.gaps["carrier"] = (
+                "The FMCSA snapshot was unavailable, so no screening row can be tied to a "
+                "carrier subject."
+            )
+            rows.append(row)
+        return rows
+    carrier = carrier_picks[0]
+    carrier_names = list(assoc.name_variants(carrier.record.title))
+    dba = carrier.record.facts.get("dba_name")
+    if isinstance(dba, str) and dba.strip():
+        carrier_names.append(dba.strip())
+    query = request.inputs.name
+    rows = [carrier.row()]
+    query_is_carrier = any(assoc.same_organization_name(query, name) for name in carrier_names)
+    if query_is_carrier and not hits:
+        rows[0].gaps["screening"] = (
+            "The screening search returned no matching records. This cannot establish clearance."
+            if run.report.sources[1].status == "empty"
+            else "No usable screening result was available for this carrier."
+        )
+    if not query_is_carrier:
+        rows[0].gaps["screening"] = (
+            f"The screening query '{query}' does not correspond to this carrier's legal "
+            "name, so screening rows below answer the queried name, not this carrier."
+        )
+        run.note(
+            f"The screening query '{query}' does not correspond to the carrier's legal name; "
+            "screening rows are leads for the queried name only."
+        )
+    for pick in hits:
+        row = pick.row()
+        hit_names = list(assoc.name_variants(pick.record.title))
+        aliases = pick.record.facts.get("alt_names")
+        if isinstance(aliases, str):
+            hit_names.extend(assoc.screening_aliases(aliases))
+        if any(
+            assoc.same_organization_name(name, hit) for hit in hit_names for name in carrier_names
+        ):
+            assoc.link_record(
+                row,
+                carrier,
+                "carrier",
+                status="unresolved",
+                reason=(
+                    "The screening name corresponds to the FMCSA legal name, but the sources "
+                    "publish no shared identifier, so identity is unresolved."
+                ),
+            )
+        elif query_is_carrier:
+            assoc.link_record(
+                row,
+                carrier,
+                "carrier",
+                status="different",
+                reason=(
+                    "The screening name and the carrier's legal name do not correspond; "
+                    "review this hit as a different party."
+                ),
+            )
+        else:
+            usdot = carrier.record.identifiers.get("usdot_number", "")
+            row.gaps["carrier"] = (
+                f"Screening hit for the queried name '{query}'. It shares no identifier with "
+                f"USDOT {usdot} ({carrier.record.title}) and the names do not correspond, so "
+                "it is not attributed to the carrier."
+            )
+        rows.append(row)
+    return rows
+
+
+def _property_rows(run: _Work, request: PropertyRisk, groups: list[list[Pick]]) -> list[Row]:
+    """Anchor storm rows to the point's panel state and keep statewide honesty."""
+    zones, storms = groups[0], groups[1]
+    point = request.inputs
+    point_state: str | None = None
+    point_pick: Pick | None = None
+    for pick in zones:
+        code = assoc.state_from_dfirm(pick.record.identifiers.get("dfirm_id", ""))
+        if code:
+            point_state, point_pick = code, pick
+            break
+    requested = assoc.state_code_for_name(point.state)
+    if not zones:
+        run.note(
+            "The NFHL returned no flood-zone record at this point, so the point's state "
+            "was not confirmed from a panel identifier."
+        )
+    elif requested and point_state and requested != point_state:
+        run.note(
+            f"The requested state ({assoc.state_name(requested)}) does not match the flood "
+            f"panel's state ({assoc.state_name(point_state)}) at this point; storm rows for "
+            f"{assoc.state_name(requested)} were excluded.",
+            incomplete=True,
+        )
+    rows: list[Row] = [pick.row() for pick in zones]
+    excluded = 0
+    verified = 0
+    for pick in storms:
+        facts = pick.record.facts
+        row_state = assoc.state_code_for_name(str(facts.get("STATE") or ""))
+        if point_state and row_state and row_state != point_state:
+            excluded += 1
+            continue
+        row = pick.row()
+        if point_pick is not None:
+            if point_state and row_state == point_state:
+                assoc.link_record(
+                    row,
+                    point_pick,
+                    "point",
+                    status="match",
+                    reason=(
+                        f"The storm row's state ({assoc.state_name(row_state)}) matches the "
+                        "state FIPS prefix of flood panel "
+                        f"{point_pick.record.identifiers.get('dfirm_id', '')} at the point."
+                    ),
+                )
+                verified += 1
+            else:
+                missing = (
+                    "the flood panel at the point"
+                    if point_state is None
+                    else "the storm row's state"
+                )
+                assoc.link_record(
+                    row,
+                    point_pick,
+                    "point",
+                    status="unresolved",
+                    reason=(
+                        f"The state fit is unresolved: {missing} carries no comparable "
+                        "state identifier."
+                    ),
+                )
+        where = (
+            "Statewide "
+            f"{assoc.state_name(row_state) or point.state} storm report, not a search "
+            "around the point"
+        )
+        span = assoc.distance_km(
+            point.latitude, point.longitude, facts.get("BEGIN_LAT"), facts.get("BEGIN_LON")
+        )
+        if span is not None:
+            where += f"; event center {span:,.0f} km from the point"
+        row.gaps["scope"] = where + "."
+        rows.append(row)
+    if excluded:
+        run.note(
+            f"Excluded {excluded} storm rows for other states: the flood panel at the point "
+            f"identifies {assoc.state_name(point_state)}.",
+            incomplete=True,
+        )
+    run.report.coverage.investigations["storm_state_fit"] = Investigation(
+        universe="Returned storm rows",
+        considered=len(storms),
+        checked=len(storms),
+        verified=verified,
+    )
+    return rows
+
+
 def _financials(
     run: _Work, request: Financials, issuers: list[Pick], facts: list[Pick]
 ) -> list[Row]:
@@ -693,7 +941,7 @@ async def run_workflow(
     elif isinstance(request, Company) and request.inputs.legal_name:
         budget += 1
     elif isinstance(request, Erate):
-        budget += erate_flow.FUNDING_CALLS
+        budget += erate_flow.FUNDING_CALLS + erate_flow.RFP_CALLS
     run = TableRun(service, report, request_id, max_calls=budget, fresh=bypass)
     window = 5 if isinstance(request, Company) and request.inputs.lei else request.limit
     columns: tuple[str, ...] = ()
@@ -709,6 +957,10 @@ async def run_workflow(
             "is-referenced-by-count",
             "references-count",
         )
+    elif isinstance(request, CounterpartyRisk):
+        columns = ("dba_name", "alt_names")
+    elif isinstance(request, PropertyRisk):
+        columns = ("STATE", "BEGIN_LAT", "BEGIN_LON", "CZ_NAME")
     elif isinstance(request, Erate):
         columns = erate_flow.RECORD_COLUMNS
     results = await run.read_many(calls, window, columns=columns)
@@ -733,8 +985,12 @@ async def run_workflow(
                 row = pick.row()
                 row.key = f"{index + 1}:{row.key}"
                 rows.append(row)
-    elif isinstance(request, (GrowthSignals, CounterpartyRisk, PropertyRisk)):
-        rows = [pick.row() for group in groups for pick in group]
+    elif isinstance(request, GrowthSignals):
+        rows = _growth_rows(run, request, groups)
+    elif isinstance(request, CounterpartyRisk):
+        rows = _counterparty_rows(run, request, groups)
+    elif isinstance(request, PropertyRisk):
+        rows = _property_rows(run, request, groups)
     else:
         rows = [pick.row() for pick in groups[0]]
         if isinstance(request, Hiring):

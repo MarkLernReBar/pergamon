@@ -103,12 +103,15 @@ FIELDS = {
     "financials": ("title", "observed_at", "value", "unit", "identifiers"),
     "paper": ("title", "doi", "venue", "europepmc.doi", "cited_by_doi"),
     "licenses": ("title", "jurisdiction", "industry", "status"),
-    "growth-signals": ("title", "identifiers", "entity_type", "url"),
+    "growth-signals": ("title", "identifiers", "entity_type", "url", "comptroller.identifiers",
+                       "license.identifiers", "tdlr.identifiers"),
     "counterparty-risk": ("title", "identifiers", "headquarters", "entity_type", "url"),
-    "property-risk": ("title", "identifiers", "entity_type", "start_at", "location", "organizer"),
+    "property-risk": ("title", "identifiers", "entity_type", "start_at", "location", "organizer",
+                      "point.identifiers", "STATE"),
     "erate": (
         "application_number", "billed_entity_number", "billed_entity_name", "certified_date_time",
-        "form_pdf", "funding_request_number", "ben", "spin_name", "contract_expiration_date",
+        "allowable_contract_date", "rfp_documents", "rfp_upload_date", "total_pre_discount_costs",
+        "funding_commitment_request", "form_pdf", "funding_request_number", "ben", "spin_name", "contract_expiration_date",
         "has_voluntary_extension", "application.application_number",
     ),
     "monitor": ("title", "identifiers", "jurisdiction", "venue"),
@@ -207,7 +210,8 @@ def check_rows(name: str, rows: list[Row]) -> None:
                 else ()
             )
         }
-        require({"usdot_number", "source"} <= keys, "Counterparty identifiers missing")
+        require("usdot_number" in keys and value(rows[0], "title"), "Carrier missing")
+        require("screening" in rows[0].gaps, "Missing qualification on the empty search")
     elif name == "property-risk":
         keys = {
             key
@@ -242,7 +246,23 @@ def check_rows(name: str, rows: list[Row]) -> None:
 
 def sample(report: WorkflowReport, wire: Wire, item: WorkflowInfo | GalleryItem) -> Excerpt:
     name = report.recipe.workflow
-    require(report.status == "complete", f"{name} returned {report.status}")
+    qualified = {"property-risk", "growth-signals", "counterparty-risk"}
+    expected = "partial" if name in qualified else "complete"
+    require(report.status == expected, f"{name} returned {report.status}")
+    if name in qualified:
+        require(len(report.sources) == 2 and all(not s.error for s in report.sources),
+                "Both sources must respond")
+        if name == "counterparty-risk":
+            require(report.sources[1].status == "empty" and
+                    report.sources[1].call.options.get("name", report.sources[1].call.options.get("query"))
+                    == "Schneider National Carriers", "Unexpected screening result or query")
+        if name == "property-risk":
+            require(report.coverage.investigations["storm_state_fit"].verified > 0 and
+                    all("scope" in r.gaps and r.links["point"].status == "match"
+                        for r in report.rows if "point" in r.links), "Missing state fit")
+        if name == "growth-signals":
+            require(all(r.gaps or any(link.status == "unresolved" for link in r.links.values())
+                        for r in report.rows), "Unqualified name association")
     require(report.recipe.query_hash() == item.example.query_hash(), "Recipe inputs changed")
     if isinstance(item, WorkflowInfo):
         check_rows(name, report.rows)
@@ -303,7 +323,10 @@ def sample(report: WorkflowReport, wire: Wire, item: WorkflowInfo | GalleryItem)
     rows = []
     for row in report.rows:
         fields: dict[str, Fact] = {k: row.fields[k] for k in FIELDS[name] if k in row.fields}
-        rows.append(Row(key=row.key, fields=fields))
+        if name in qualified:
+            rows.append(Row(key=row.key, fields=fields, gaps=row.gaps, links=row.links))
+        else:
+            rows.append(Row(key=row.key, fields=fields))
     return Excerpt(
         status=report.status, rows=rows, sources=sources, limitations=report.coverage.limitations
     )

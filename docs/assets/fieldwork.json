@@ -43,668 +43,1071 @@
   ],
   "requests": [
     {
-      "applicant": "Katherine Anne Porter School",
-      "kind": "School",
-      "ben": "221768",
-      "certified": "2026-12-14",
-      "application": "270007901",
-      "version": "Original",
-      "url": "https://publicdata.usac.org/EPC/Prd/Form470/270007901/221768/23069998-USAC_FCC_FORM_470_APPLICATION_270007901_CERTIFIED.pdf"
-    },
-    {
-      "applicant": "Liberty-Eylau Indep Sch Dist",
-      "kind": "School District",
-      "ben": "140635",
-      "certified": "2026-12-14",
-      "application": "270008382",
-      "version": "Original",
-      "url": "https://publicdata.usac.org/EPC/Prd/Form470/270008382/140635/23068734-USAC_FCC_FORM_470_APPLICATION_270008382_CERTIFIED.pdf"
-    },
-    {
-      "applicant": "Waco-Mclennan County Library",
-      "kind": "Library System",
-      "ben": "141137",
-      "certified": "2026-12-14",
-      "application": "270007470",
-      "version": "Original",
-      "url": "https://publicdata.usac.org/EPC/Prd/Form470/270007470/141137/23068620-USAC_FCC_FORM_470_APPLICATION_270007470_CERTIFIED.pdf"
-    },
-    {
-      "applicant": "Hooks Indep School District",
-      "kind": "School District",
-      "ben": "140646",
-      "certified": "2026-12-14",
-      "application": "270008379",
-      "version": "Original",
-      "url": "https://publicdata.usac.org/EPC/Prd/Form470/270008379/140646/23068367-USAC_FCC_FORM_470_APPLICATION_270008379_CERTIFIED.pdf"
-    },
-    {
-      "applicant": "St Patrick Catholic School",
-      "kind": "School",
-      "ben": "222238",
-      "certified": "2026-12-14",
-      "application": "270008327",
-      "version": "Original",
-      "url": "https://publicdata.usac.org/EPC/Prd/Form470/270008327/222238/23067166-USAC_FCC_FORM_470_APPLICATION_270008327_CERTIFIED.pdf"
-    },
-    {
-      "applicant": "Bellville Indep School Dist",
-      "kind": "School District",
-      "ben": "141277",
-      "certified": "2026-12-14",
-      "application": "270004483",
-      "version": "Original",
-      "url": "https://publicdata.usac.org/EPC/Prd/Form470/270004483/141277/23066049-USAC_FCC_FORM_470_APPLICATION_270004483_CERTIFIED.pdf"
-    },
-    {
-      "applicant": "Harts Bluff School District",
-      "kind": "School District",
-      "ben": "140597",
-      "certified": "2026-12-12",
-      "application": "270008160",
-      "version": "Original",
-      "url": "https://publicdata.usac.org/EPC/Prd/Form470/270008160/140597/23063139-USAC_FCC_FORM_470_APPLICATION_270008160_CERTIFIED.pdf"
-    },
-    {
-      "applicant": "Bethesda Christian School",
-      "kind": "School",
-      "ben": "87615",
-      "certified": "2026-12-11",
-      "application": "270007939",
-      "version": "Original",
-      "url": "https://publicdata.usac.org/EPC/Prd/Form470/270007939/87615/23062118-USAC_FCC_FORM_470_APPLICATION_270007939_CERTIFIED.pdf"
-    },
-    {
-      "applicant": "Abilene Indep School District",
-      "kind": "School District",
-      "ben": "142041",
-      "certified": "2026-12-11",
-      "application": "270007829",
-      "version": "Current",
-      "url": "https://publicdata.usac.org/EPC/Prd/Form470/270007829/142041/23062822-USAC_FCC_FORM_470_APPLICATION_270007829_CERTIFIED.pdf"
-    },
-    {
-      "applicant": "Klein Isd",
+      "applicant": "Klein ISD",
       "kind": "School District",
       "ben": "141269",
-      "certified": "2026-12-11",
       "application": "270000466",
-      "version": "Original",
-      "url": "https://publicdata.usac.org/EPC/Prd/Form470/270000466/141269/23060615-USAC_FCC_FORM_470_APPLICATION_270000466_CERTIFIED.pdf"
-    },
-    {
-      "applicant": "Joe Barnhart Bee County Library",
-      "kind": "Library",
-      "ben": "141505",
       "certified": "2026-12-11",
-      "application": "270007987",
-      "version": "Original",
-      "url": "https://publicdata.usac.org/EPC/Prd/Form470/270007987/141505/23058451-USAC_FCC_FORM_470_APPLICATION_270007987_CERTIFIED.pdf"
-    },
-    {
-      "applicant": "Southwest Indep School Dist",
-      "kind": "School District",
-      "ben": "141556",
-      "certified": "2026-12-11",
-      "application": "270007184",
-      "version": "Original",
-      "url": "https://publicdata.usac.org/EPC/Prd/Form470/270007184/141556/23057859-USAC_FCC_FORM_470_APPLICATION_270007184_CERTIFIED.pdf"
-    },
-    {
-      "applicant": "Jacksboro Indep School Dist",
-      "kind": "School District",
-      "ben": "141025",
-      "certified": "2026-12-11",
-      "application": "270007964",
-      "version": "Original",
-      "url": "https://publicdata.usac.org/EPC/Prd/Form470/270007964/141025/23057784-USAC_FCC_FORM_470_APPLICATION_270007964_CERTIFIED.pdf"
+      "url": "https://publicdata.usac.org/EPC/Prd/Form470/270000466/141269/23060615-USAC_FCC_FORM_470_APPLICATION_270000466_CERTIFIED.pdf",
+      "allowable": "2027-01-08",
+      "documents": [
+        {
+          "file": "Bid Solicitation.pdf",
+          "posted": "2026-12-11",
+          "url": "https://publicdata.usac.org/EPC/Prd/Form470/270000466/141269/23058249-Bid%20Solicitation.pdf"
+        },
+        {
+          "file": "Klein ISD IA and Bundled Transport Scope of Work KCHS Final.pdf",
+          "posted": "2026-12-11",
+          "url": "https://publicdata.usac.org/EPC/Prd/Form470/270000466/141269/23058250-Klein%20ISD%20IA%20and%20Bundled%20Transport%20Scope%20of%20Work%20KCHS%20Final.pdf"
+        },
+        {
+          "file": "27_Klein_C1 Pricing Attachment Internet_KCHS.xlsx",
+          "posted": "2026-12-11",
+          "url": "https://publicdata.usac.org/EPC/Prd/Form470/270000466/141269/23058253-27_Klein_C1%20Pricing%20Attachment%20Internet_KCHS.xlsx"
+        },
+        {
+          "file": "Required Klein ISD Forms 10.2.26.pdf",
+          "posted": "2026-12-11",
+          "url": "https://publicdata.usac.org/EPC/Prd/Form470/270000466/141269/23058255-Required%20Klein%20ISD%20Forms%2010.2.26.pdf"
+        },
+        {
+          "file": "Form 1295_Vendor Instructions.pdf",
+          "posted": "2026-12-11",
+          "url": "https://publicdata.usac.org/EPC/Prd/Form470/270000466/141269/23058257-Form%201295_Vendor%20Instructions.pdf"
+        },
+        {
+          "file": "KISD Terms and Conditions.pdf",
+          "posted": "2026-12-11",
+          "url": "https://publicdata.usac.org/EPC/Prd/Form470/270000466/141269/23058258-KISD%20Terms%20and%20Conditions.pdf"
+        },
+        {
+          "file": "Klein ISD District Map.pdf",
+          "posted": "2026-12-11",
+          "url": "https://publicdata.usac.org/EPC/Prd/Form470/270000466/141269/23058259-Klein%20ISD%20District%20Map.pdf"
+        },
+        {
+          "file": "References_Q_45OS.xlsx",
+          "posted": "2026-12-11",
+          "url": "https://publicdata.usac.org/EPC/Prd/Form470/270000466/141269/23058264-References_Q_45OS.xlsx"
+        },
+        {
+          "file": "Terms_Catalog Discount_CTPA Q_12TX.xlsx",
+          "posted": "2026-12-11",
+          "url": "https://publicdata.usac.org/EPC/Prd/Form470/270000466/141269/23058269-Terms_Catalog%20Discount_CTPA%20Q_12TX.xlsx"
+        }
+      ],
+      "cost": "379276.44",
+      "timeline": {
+        "questions_due": "2026-12-17T17:00:00-06:00",
+        "proposals_due": "2027-01-15T14:00:00-06:00",
+        "evidence": [
+          "https://publicdata.usac.org/EPC/Prd/Form470/270000466/141269/23058249-Bid%20Solicitation.pdf#page=3",
+          "https://publicdata.usac.org/EPC/Prd/Form470/270000466/141269/23058250-Klein%20ISD%20IA%20and%20Bundled%20Transport%20Scope%20of%20Work%20KCHS%20Final.pdf#page=1"
+        ],
+        "check_amendments_at": "https://kleinisd.bonfirehub.com/"
+      }
     },
     {
       "applicant": "Corpus Christi Indep Sch Dist",
       "kind": "School District",
       "ben": "141625",
-      "certified": "2026-12-10",
       "application": "270005454",
-      "version": "Original",
-      "url": "https://publicdata.usac.org/EPC/Prd/Form470/270005454/141625/23055503-USAC_FCC_FORM_470_APPLICATION_270005454_CERTIFIED.pdf"
-    },
-    {
-      "applicant": "Reeves County Library",
-      "kind": "Library",
-      "ben": "142080",
       "certified": "2026-12-10",
-      "application": "270007234",
-      "version": "Original",
-      "url": "https://publicdata.usac.org/EPC/Prd/Form470/270007234/142080/23055130-USAC_FCC_FORM_470_APPLICATION_270007234_CERTIFIED.pdf"
+      "url": "https://publicdata.usac.org/EPC/Prd/Form470/270005454/141625/23055503-USAC_FCC_FORM_470_APPLICATION_270005454_CERTIFIED.pdf",
+      "allowable": "2027-01-07",
+      "documents": [
+        {
+          "file": "FY27_P_0009 Internet Service Primary and  Secondary_RFP_ERate Year 2027.pdf",
+          "posted": "2026-12-10",
+          "url": "https://publicdata.usac.org/EPC/Prd/Form470/270005454/141625/23048877-FY27_P_0009%20Internet%20Service%20Primary%20and%20%20Secondary_RFP_ERate%20Year%202027.pdf"
+        }
+      ],
+      "cost": "359013.00"
     },
     {
-      "applicant": "Godley Indep School District",
+      "applicant": "Southwest Indep School Dist",
       "kind": "School District",
-      "ben": "140856",
-      "certified": "2026-12-10",
-      "application": "270007593",
-      "version": "Original",
-      "url": "https://publicdata.usac.org/EPC/Prd/Form470/270007593/140856/23054911-USAC_FCC_FORM_470_APPLICATION_270007593_CERTIFIED.pdf"
+      "ben": "141556",
+      "application": "270007184",
+      "certified": "2026-12-11",
+      "url": "https://publicdata.usac.org/EPC/Prd/Form470/270007184/141556/23057859-USAC_FCC_FORM_470_APPLICATION_270007184_CERTIFIED.pdf",
+      "allowable": "2027-01-08",
+      "documents": [
+        {
+          "file": "SWTX C1 RFP 2728 INT.pdf",
+          "posted": "2026-12-11",
+          "url": "https://publicdata.usac.org/EPC/Prd/Form470/270007184/141556/23057159-SWTX%20C1%20RFP%202728%20INT.pdf"
+        },
+        {
+          "file": "SWTX Attachment A Internet Pricing Sheet.xlsx",
+          "posted": "2026-12-11",
+          "url": "https://publicdata.usac.org/EPC/Prd/Form470/270007184/141556/23057170-SWTX%20Attachment%20A%20Internet%20Pricing%20Sheet.xlsx"
+        }
+      ],
+      "cost": "328070.52"
     },
     {
-      "applicant": "Elysian Fields School District",
+      "applicant": "Abilene Indep School District",
       "kind": "School District",
-      "ben": "140671",
-      "certified": "2026-12-10",
-      "application": "270007722",
-      "version": "Original",
-      "url": "https://publicdata.usac.org/EPC/Prd/Form470/270007722/140671/23053244-USAC_FCC_FORM_470_APPLICATION_270007722_CERTIFIED.pdf"
-    },
-    {
-      "applicant": "Connally Independent School District",
-      "kind": "School District",
-      "ben": "141140",
-      "certified": "2026-12-10",
-      "application": "270007500",
-      "version": "Original",
-      "url": "https://publicdata.usac.org/EPC/Prd/Form470/270007500/141140/23053023-USAC_FCC_FORM_470_APPLICATION_270007500_CERTIFIED.pdf"
-    },
-    {
-      "applicant": "Dawson Indep School District",
-      "kind": "School District",
-      "ben": "141101",
-      "certified": "2026-12-10",
-      "application": "270006584",
-      "version": "Original",
-      "url": "https://publicdata.usac.org/EPC/Prd/Form470/270006584/141101/23052826-USAC_FCC_FORM_470_APPLICATION_270006584_CERTIFIED.pdf"
-    },
-    {
-      "applicant": "Clarksville Indep School Dist",
-      "kind": "School District",
-      "ben": "140573",
-      "certified": "2026-12-10",
-      "application": "270007164",
-      "version": "Original",
-      "url": "https://publicdata.usac.org/EPC/Prd/Form470/270007164/140573/23051337-USAC_FCC_FORM_470_APPLICATION_270007164_CERTIFIED.pdf"
-    },
-    {
-      "applicant": "Floydada Indep School District",
-      "kind": "School District",
-      "ben": "141905",
-      "certified": "2026-12-10",
-      "application": "270007667",
-      "version": "Original",
-      "url": "https://publicdata.usac.org/EPC/Prd/Form470/270007667/141905/23050785-USAC_FCC_FORM_470_APPLICATION_270007667_CERTIFIED.pdf"
+      "ben": "142041",
+      "application": "270007829",
+      "certified": "2026-12-11",
+      "url": "https://publicdata.usac.org/EPC/Prd/Form470/270007829/142041/23062822-USAC_FCC_FORM_470_APPLICATION_270007829_CERTIFIED.pdf",
+      "allowable": "2027-01-09",
+      "documents": [
+        {
+          "file": "Bid Invitation _2026_12_10T140117.752.pdf",
+          "posted": "2026-12-11",
+          "url": "https://publicdata.usac.org/EPC/Prd/Form470/270007829/142041/23059252-Bid%20Invitation%20_2026_12_10T140117.752.pdf"
+        },
+        {
+          "file": "Conflict of Interest Disclosure Statement_002.pdf",
+          "posted": "2026-12-11",
+          "url": "https://publicdata.usac.org/EPC/Prd/Form470/270007829/142041/23059256-Conflict%20of%20Interest%20Disclosure%20Statement_002.pdf"
+        },
+        {
+          "file": "Conflict of Interest Form CIQ.pdf",
+          "posted": "2026-12-11",
+          "url": "https://publicdata.usac.org/EPC/Prd/Form470/270007829/142041/23059261-Conflict%20of%20Interest%20Form%20CIQ.pdf"
+        },
+        {
+          "file": "Terms and Conditions for Standard RFPs 9_1_2025A.pdf",
+          "posted": "2026-12-11",
+          "url": "https://publicdata.usac.org/EPC/Prd/Form470/270007829/142041/23059266-Terms%20and%20Conditions%20for%20Standard%20RFPs%209_1_2025A.pdf"
+        },
+        {
+          "file": "Exhibit 1 _ 2 ERate MSA.pdf",
+          "posted": "2026-12-11",
+          "url": "https://publicdata.usac.org/EPC/Prd/Form470/270007829/142041/23059272-Exhibit%201%20_%202%20ERate%20MSA.pdf"
+        },
+        {
+          "file": "Form C1 Pricing.pdf",
+          "posted": "2026-12-11",
+          "url": "https://publicdata.usac.org/EPC/Prd/Form470/270007829/142041/23059275-Form%20C1%20Pricing.pdf"
+        },
+        {
+          "file": "Form C2 Transit Network Description.pdf",
+          "posted": "2026-12-11",
+          "url": "https://publicdata.usac.org/EPC/Prd/Form470/270007829/142041/23059281-Form%20C2%20Transit%20Network%20Description.pdf"
+        },
+        {
+          "file": "Form C3.pdf",
+          "posted": "2026-12-11",
+          "url": "https://publicdata.usac.org/EPC/Prd/Form470/270007829/142041/23059284-Form%20C3.pdf"
+        },
+        {
+          "file": "Form C4 Service Questionaire.pdf",
+          "posted": "2026-12-11",
+          "url": "https://publicdata.usac.org/EPC/Prd/Form470/270007829/142041/23059287-Form%20C4%20Service%20Questionaire.pdf"
+        },
+        {
+          "file": "Form D Deviations_Exceptions.pdf",
+          "posted": "2026-12-11",
+          "url": "https://publicdata.usac.org/EPC/Prd/Form470/270007829/142041/23059294-Form%20D%20Deviations_Exceptions.pdf"
+        },
+        {
+          "file": "Form E General Representations.pdf",
+          "posted": "2026-12-11",
+          "url": "https://publicdata.usac.org/EPC/Prd/Form470/270007829/142041/23059296-Form%20E%20General%20Representations.pdf"
+        },
+        {
+          "file": "Form W_9.pdf",
+          "posted": "2026-12-11",
+          "url": "https://publicdata.usac.org/EPC/Prd/Form470/270007829/142041/23059301-Form%20W_9.pdf"
+        },
+        {
+          "file": "Form F Proposers ERate.pdf",
+          "posted": "2026-12-11",
+          "url": "https://publicdata.usac.org/EPC/Prd/Form470/270007829/142041/23059304-Form%20F%20Proposers%20ERate.pdf"
+        },
+        {
+          "file": "Abilene ISD_Bid Invitation_Addendum_1.pdf",
+          "posted": "2026-12-12",
+          "url": "https://publicdata.usac.org/EPC/Prd/Form470/270007829/142041/23062820-Abilene%20ISD_Bid%20Invitation_Addendum_1.pdf"
+        }
+      ],
+      "cost": "291280.80"
     },
     {
       "applicant": "Daingerfield Lone Star Ind S D",
       "kind": "School District",
       "ben": "140669",
-      "certified": "2026-12-10",
       "application": "270006995",
-      "version": "Original",
-      "url": "https://publicdata.usac.org/EPC/Prd/Form470/270006995/140669/23050481-USAC_FCC_FORM_470_APPLICATION_270006995_CERTIFIED.pdf"
+      "certified": "2026-12-10",
+      "url": "https://publicdata.usac.org/EPC/Prd/Form470/270006995/140669/23050481-USAC_FCC_FORM_470_APPLICATION_270006995_CERTIFIED.pdf",
+      "allowable": "2027-01-07",
+      "documents": [
+        {
+          "file": "RFP 270006995_FINAL.pdf",
+          "posted": "2026-12-10",
+          "url": "https://publicdata.usac.org/EPC/Prd/Form470/270006995/140669/23045127-RFP%20270006995_FINAL.pdf"
+        },
+        {
+          "file": "DFLS_2027_C1 Vendor Response Template_DSL.xlsx",
+          "posted": "2026-12-10",
+          "url": "https://publicdata.usac.org/EPC/Prd/Form470/270006995/140669/23045128-DFLS_2027_C1%20Vendor%20Response%20Template_DSL.xlsx"
+        }
+      ],
+      "cost": "178848.00"
     },
     {
-      "applicant": "Lohn Indep School District",
+      "applicant": "Bellville Indep School Dist",
       "kind": "School District",
-      "ben": "141164",
-      "certified": "2026-12-09",
-      "application": "270006542",
-      "version": "Original",
-      "url": "https://publicdata.usac.org/EPC/Prd/Form470/270006542/141164/23050022-USAC_FCC_FORM_470_APPLICATION_270006542_CERTIFIED.pdf"
-    },
-    {
-      "applicant": "Brock Indep School District",
-      "kind": "School District",
-      "ben": "140881",
-      "certified": "2026-12-09",
-      "application": "270007597",
-      "version": "Original",
-      "url": "https://publicdata.usac.org/EPC/Prd/Form470/270007597/140881/23048591-USAC_FCC_FORM_470_APPLICATION_270007597_CERTIFIED.pdf"
+      "ben": "141277",
+      "application": "270004483",
+      "certified": "2026-12-14",
+      "url": "https://publicdata.usac.org/EPC/Prd/Form470/270004483/141277/23066049-USAC_FCC_FORM_470_APPLICATION_270004483_CERTIFIED.pdf",
+      "allowable": "2027-01-11",
+      "documents": [
+        {
+          "file": "Bellville_IA_C1 Vendor attachment.xlsx",
+          "posted": "2026-12-14",
+          "url": "https://publicdata.usac.org/EPC/Prd/Form470/270004483/141277/23052115-Bellville_IA_C1%20Vendor%20attachment.xlsx"
+        },
+        {
+          "file": "Bellville_LLF WAN BHS SAS OBP_C1 Vendor attachment.xlsx",
+          "posted": "2026-12-14",
+          "url": "https://publicdata.usac.org/EPC/Prd/Form470/270004483/141277/23052117-Bellville_LLF%20WAN%20BHS%20SAS%20OBP_C1%20Vendor%20attachment.xlsx"
+        },
+        {
+          "file": "Bellville_LLF WAN BHS to BOS_C1 Vendor attachment.xlsx",
+          "posted": "2026-12-14",
+          "url": "https://publicdata.usac.org/EPC/Prd/Form470/270004483/141277/23052121-Bellville_LLF%20WAN%20BHS%20to%20BOS_C1%20Vendor%20attachment.xlsx"
+        },
+        {
+          "file": "RFP 270004483_REV.pdf",
+          "posted": "2026-12-14",
+          "url": "https://publicdata.usac.org/EPC/Prd/Form470/270004483/141277/23065805-RFP%20270004483_REV.pdf"
+        }
+      ],
+      "cost": "122194.96"
     },
     {
       "applicant": "Big Springs Charter School",
       "kind": "School District",
       "ben": "229034",
-      "certified": "2026-12-09",
       "application": "270000878",
-      "version": "Original",
-      "url": "https://publicdata.usac.org/EPC/Prd/Form470/270000878/229034/23048033-USAC_FCC_FORM_470_APPLICATION_270000878_CERTIFIED.pdf"
+      "certified": "2026-12-09",
+      "url": "https://publicdata.usac.org/EPC/Prd/Form470/270000878/229034/23048033-USAC_FCC_FORM_470_APPLICATION_270000878_CERTIFIED.pdf",
+      "allowable": "2027-01-06",
+      "cost": "72763.88"
     },
     {
-      "applicant": "Seymour Indep School District",
+      "applicant": "Liberty-Eylau Indep Sch Dist",
       "kind": "School District",
-      "ben": "140982",
-      "certified": "2026-12-09",
-      "application": "270007567",
-      "version": "Original",
-      "url": "https://publicdata.usac.org/EPC/Prd/Form470/270007567/140982/23047774-USAC_FCC_FORM_470_APPLICATION_270007567_CERTIFIED.pdf"
-    },
-    {
-      "applicant": "Magellan International School",
-      "kind": "School",
-      "ben": "17003563",
-      "certified": "2026-12-09",
-      "application": "270007577",
-      "version": "Original",
-      "url": "https://publicdata.usac.org/EPC/Prd/Form470/270007577/17003563/23047189-USAC_FCC_FORM_470_APPLICATION_270007577_CERTIFIED.pdf"
-    },
-    {
-      "applicant": "Princeton Indep School Dist",
-      "kind": "School District",
-      "ben": "140562",
-      "certified": "2026-12-09",
-      "application": "270004473",
-      "version": "Original",
-      "url": "https://publicdata.usac.org/EPC/Prd/Form470/270004473/140562/23046508-USAC_FCC_FORM_470_APPLICATION_270004473_CERTIFIED.pdf"
+      "ben": "140635",
+      "application": "270008382",
+      "certified": "2026-12-14",
+      "url": "https://publicdata.usac.org/EPC/Prd/Form470/270008382/140635/23068734-USAC_FCC_FORM_470_APPLICATION_270008382_CERTIFIED.pdf",
+      "allowable": "2027-01-11",
+      "cost": "61452.00"
     },
     {
       "applicant": "Schulenburg Indep School Dist",
       "kind": "School District",
       "ben": "141796",
-      "certified": "2026-12-09",
       "application": "270004494",
-      "version": "Original",
-      "url": "https://publicdata.usac.org/EPC/Prd/Form470/270004494/141796/23045244-USAC_FCC_FORM_470_APPLICATION_270004494_CERTIFIED.pdf"
+      "certified": "2026-12-09",
+      "url": "https://publicdata.usac.org/EPC/Prd/Form470/270004494/141796/23045244-USAC_FCC_FORM_470_APPLICATION_270004494_CERTIFIED.pdf",
+      "allowable": "2027-01-06",
+      "documents": [
+        {
+          "file": "RFP 270004494.pdf",
+          "posted": "2026-12-09",
+          "url": "https://publicdata.usac.org/EPC/Prd/Form470/270004494/141796/23035406-RFP%20270004494.pdf"
+        },
+        {
+          "file": "Schulenburg ISD_C1 Vendor attachment.xlsx",
+          "posted": "2026-12-09",
+          "url": "https://publicdata.usac.org/EPC/Prd/Form470/270004494/141796/23035408-Schulenburg%20ISD_C1%20Vendor%20attachment.xlsx"
+        }
+      ],
+      "cost": "60000.00"
+    },
+    {
+      "applicant": "Elysian Fields School District",
+      "kind": "School District",
+      "ben": "140671",
+      "application": "270007722",
+      "certified": "2026-12-10",
+      "url": "https://publicdata.usac.org/EPC/Prd/Form470/270007722/140671/23053244-USAC_FCC_FORM_470_APPLICATION_270007722_CERTIFIED.pdf",
+      "allowable": "2027-01-07",
+      "documents": [
+        {
+          "file": "Elysian Fields ISD Category 1 RFP FY2027.pdf",
+          "posted": "2026-12-10",
+          "url": "https://publicdata.usac.org/EPC/Prd/Form470/270007722/140671/23052924-Elysian%20Fields%20ISD%20Category%201%20RFP%20FY2027.pdf"
+        }
+      ],
+      "cost": "53285.40"
+    },
+    {
+      "applicant": "Waco-Mclennan County Library",
+      "kind": "Library System",
+      "ben": "141137",
+      "application": "270007470",
+      "certified": "2026-12-14",
+      "url": "https://publicdata.usac.org/EPC/Prd/Form470/270007470/141137/23068620-USAC_FCC_FORM_470_APPLICATION_270007470_CERTIFIED.pdf",
+      "allowable": "2027-01-11",
+      "documents": [
+        {
+          "file": "Waco McLennan County Library FY2027 Service Specifications DIA and WAN.pdf",
+          "posted": "2026-12-14",
+          "url": "https://publicdata.usac.org/EPC/Prd/Form470/270007470/141137/23067656-Waco%20McLennan%20County%20Library%20FY2027%20Service%20Specifications%20DIA%20and%20WAN.pdf"
+        },
+        {
+          "file": "Waco Mclennan County Library FY2027 C1 DIA and WAN Pricing Attachment.xlsx",
+          "posted": "2026-12-14",
+          "url": "https://publicdata.usac.org/EPC/Prd/Form470/270007470/141137/23067659-Waco%20Mclennan%20County%20Library%20FY2027%20C1%20DIA%20and%20WAN%20Pricing%20Attachment.xlsx"
+        }
+      ],
+      "cost": "50845.56"
+    },
+    {
+      "applicant": "Floydada Indep School District",
+      "kind": "School District",
+      "ben": "141905",
+      "application": "270007667",
+      "certified": "2026-12-10",
+      "url": "https://publicdata.usac.org/EPC/Prd/Form470/270007667/141905/23050785-USAC_FCC_FORM_470_APPLICATION_270007667_CERTIFIED.pdf",
+      "allowable": "2027-01-07",
+      "cost": "46032.00"
     },
     {
       "applicant": "Etoile Academy Charter School District",
       "kind": "School District",
       "ben": "17034093",
-      "certified": "2026-12-08",
       "application": "270007432",
-      "version": "Original",
-      "url": "https://publicdata.usac.org/EPC/Prd/Form470/270007432/17034093/23042794-USAC_FCC_FORM_470_APPLICATION_270007432_CERTIFIED.pdf"
+      "certified": "2026-12-08",
+      "url": "https://publicdata.usac.org/EPC/Prd/Form470/270007432/17034093/23042794-USAC_FCC_FORM_470_APPLICATION_270007432_CERTIFIED.pdf",
+      "allowable": "2027-01-05",
+      "cost": "35386.20"
+    },
+    {
+      "applicant": "Dawson Indep School District",
+      "kind": "School District",
+      "ben": "141101",
+      "application": "270006584",
+      "certified": "2026-12-10",
+      "url": "https://publicdata.usac.org/EPC/Prd/Form470/270006584/141101/23052826-USAC_FCC_FORM_470_APPLICATION_270006584_CERTIFIED.pdf",
+      "allowable": "2027-01-07",
+      "documents": [
+        {
+          "file": "RFP 270006584.pdf",
+          "posted": "2026-12-10",
+          "url": "https://publicdata.usac.org/EPC/Prd/Form470/270006584/141101/23051133-RFP%20270006584.pdf"
+        },
+        {
+          "file": "Dawson_C1 Vendor attachment.xlsx",
+          "posted": "2026-12-10",
+          "url": "https://publicdata.usac.org/EPC/Prd/Form470/270006584/141101/23051135-Dawson_C1%20Vendor%20attachment.xlsx"
+        }
+      ],
+      "cost": "34137.00"
+    },
+    {
+      "applicant": "Connally Independent School District",
+      "kind": "School District",
+      "ben": "141140",
+      "application": "270007500",
+      "certified": "2026-12-10",
+      "url": "https://publicdata.usac.org/EPC/Prd/Form470/270007500/141140/23053023-USAC_FCC_FORM_470_APPLICATION_270007500_CERTIFIED.pdf",
+      "allowable": "2027-01-07",
+      "documents": [
+        {
+          "file": "RFP 270007500.pdf",
+          "posted": "2026-12-10",
+          "url": "https://publicdata.usac.org/EPC/Prd/Form470/270007500/141140/23052960-RFP%20270007500.pdf"
+        }
+      ],
+      "cost": "31737.24"
+    },
+    {
+      "applicant": "Clarksville Indep School Dist",
+      "kind": "School District",
+      "ben": "140573",
+      "application": "270007164",
+      "certified": "2026-12-10",
+      "url": "https://publicdata.usac.org/EPC/Prd/Form470/270007164/140573/23051337-USAC_FCC_FORM_470_APPLICATION_270007164_CERTIFIED.pdf",
+      "allowable": "2027-01-07",
+      "documents": [
+        {
+          "file": "RFP 270007164.pdf",
+          "posted": "2026-12-10",
+          "url": "https://publicdata.usac.org/EPC/Prd/Form470/270007164/140573/23051289-RFP%20270007164.pdf"
+        },
+        {
+          "file": "Clarksville_2027_C1 Vendor Attachment.xlsx",
+          "posted": "2026-12-10",
+          "url": "https://publicdata.usac.org/EPC/Prd/Form470/270007164/140573/23051290-Clarksville_2027_C1%20Vendor%20Attachment.xlsx"
+        }
+      ],
+      "cost": "29363.04"
+    },
+    {
+      "applicant": "Hooks Indep School District",
+      "kind": "School District",
+      "ben": "140646",
+      "application": "270008379",
+      "certified": "2026-12-14",
+      "url": "https://publicdata.usac.org/EPC/Prd/Form470/270008379/140646/23068367-USAC_FCC_FORM_470_APPLICATION_270008379_CERTIFIED.pdf",
+      "allowable": "2027-01-11",
+      "cost": "26856.00"
+    },
+    {
+      "applicant": "Seymour Indep School District",
+      "kind": "School District",
+      "ben": "140982",
+      "application": "270007567",
+      "certified": "2026-12-09",
+      "url": "https://publicdata.usac.org/EPC/Prd/Form470/270007567/140982/23047774-USAC_FCC_FORM_470_APPLICATION_270007567_CERTIFIED.pdf",
+      "allowable": "2027-01-06",
+      "documents": [
+        {
+          "file": "Seymour ISD RFP FY2027 Erate Cat1.pdf",
+          "posted": "2026-12-09",
+          "url": "https://publicdata.usac.org/EPC/Prd/Form470/270007567/140982/23046762-Seymour%20ISD%20RFP%20FY2027%20Erate%20Cat1.pdf"
+        },
+        {
+          "file": "SeymourISD RFP FY2027 Erate Cat1 Vendor Attachment.xlsx",
+          "posted": "2026-12-09",
+          "url": "https://publicdata.usac.org/EPC/Prd/Form470/270007567/140982/23046764-SeymourISD%20RFP%20FY2027%20Erate%20Cat1%20Vendor%20Attachment.xlsx"
+        }
+      ],
+      "cost": "26363.88"
+    },
+    {
+      "applicant": "Harts Bluff School District",
+      "kind": "School District",
+      "ben": "140597",
+      "application": "270008160",
+      "certified": "2026-12-12",
+      "url": "https://publicdata.usac.org/EPC/Prd/Form470/270008160/140597/23063139-USAC_FCC_FORM_470_APPLICATION_270008160_CERTIFIED.pdf",
+      "allowable": "2027-01-09",
+      "documents": [
+        {
+          "file": "Harts Bluff ISD DIA RFP 2027.16 rev1e.docx",
+          "posted": "2026-12-12",
+          "url": "https://publicdata.usac.org/EPC/Prd/Form470/270008160/140597/23063131-Harts%20Bluff%20ISD%20DIA%20RFP%202027.16%20rev1e.docx"
+        }
+      ],
+      "cost": "25200.00"
+    },
+    {
+      "applicant": "Brock Indep School District",
+      "kind": "School District",
+      "ben": "140881",
+      "application": "270007597",
+      "certified": "2026-12-09",
+      "url": "https://publicdata.usac.org/EPC/Prd/Form470/270007597/140881/23048591-USAC_FCC_FORM_470_APPLICATION_270007597_CERTIFIED.pdf",
+      "allowable": "2027-01-06",
+      "cost": "20400.00"
+    },
+    {
+      "applicant": "Magellan International School",
+      "kind": "School District",
+      "ben": "17003563",
+      "application": "270007577",
+      "certified": "2026-12-09",
+      "url": "https://publicdata.usac.org/EPC/Prd/Form470/270007577/17003563/23047189-USAC_FCC_FORM_470_APPLICATION_270007577_CERTIFIED.pdf",
+      "allowable": "2027-01-06",
+      "documents": [
+        {
+          "file": "Magellan International School _ 270007577.pdf",
+          "posted": "2026-12-09",
+          "url": "https://publicdata.usac.org/EPC/Prd/Form470/270007577/17003563/23046883-Magellan%20International%20School%20_%20270007577.pdf"
+        }
+      ],
+      "cost": "16104.00"
+    },
+    {
+      "applicant": "Jacksboro Indep School Dist",
+      "kind": "School District",
+      "ben": "141025",
+      "application": "270007964",
+      "certified": "2026-12-11",
+      "url": "https://publicdata.usac.org/EPC/Prd/Form470/270007964/141025/23057784-USAC_FCC_FORM_470_APPLICATION_270007964_CERTIFIED.pdf",
+      "allowable": "2027-01-08",
+      "documents": [
+        {
+          "file": "JISD_Cat1_RFP2627.pdf",
+          "posted": "2026-12-11",
+          "url": "https://publicdata.usac.org/EPC/Prd/Form470/270007964/141025/23057698-JISD_Cat1_RFP2627.pdf"
+        }
+      ],
+      "cost": "14400.00"
+    },
+    {
+      "applicant": "Lohn Indep School District",
+      "kind": "School District",
+      "ben": "141164",
+      "application": "270006542",
+      "certified": "2026-12-09",
+      "url": "https://publicdata.usac.org/EPC/Prd/Form470/270006542/141164/23050022-USAC_FCC_FORM_470_APPLICATION_270006542_CERTIFIED.pdf",
+      "allowable": "2027-01-06",
+      "cost": "12804.00"
+    },
+    {
+      "applicant": "Bethesda Christian School",
+      "kind": "School",
+      "ben": "87615",
+      "application": "270007939",
+      "certified": "2026-12-11",
+      "url": "https://publicdata.usac.org/EPC/Prd/Form470/270007939/87615/23062118-USAC_FCC_FORM_470_APPLICATION_270007939_CERTIFIED.pdf",
+      "allowable": "2027-01-08",
+      "cost": "11316.60"
+    },
+    {
+      "applicant": "St Patrick Catholic School",
+      "kind": "School",
+      "ben": "222238",
+      "application": "270008327",
+      "certified": "2026-12-14",
+      "url": "https://publicdata.usac.org/EPC/Prd/Form470/270008327/222238/23067166-USAC_FCC_FORM_470_APPLICATION_270008327_CERTIFIED.pdf",
+      "allowable": "2027-01-11",
+      "documents": [
+        {
+          "file": "2027 St Patricks Cat 1 RFP.pdf",
+          "posted": "2026-12-14",
+          "url": "https://publicdata.usac.org/EPC/Prd/Form470/270008327/222238/23066941-2027%20St%20Patricks%20Cat%201%20RFP.pdf"
+        }
+      ],
+      "cost": "11004.00"
+    },
+    {
+      "applicant": "Katherine Anne Porter School",
+      "kind": "School",
+      "ben": "221768",
+      "application": "270007901",
+      "certified": "2026-12-14",
+      "url": "https://publicdata.usac.org/EPC/Prd/Form470/270007901/221768/23069998-USAC_FCC_FORM_470_APPLICATION_270007901_CERTIFIED.pdf",
+      "allowable": "2027-01-11",
+      "cost": "7800.00"
+    },
+    {
+      "applicant": "Godley Indep School District",
+      "kind": "School District",
+      "ben": "140856",
+      "application": "270007593",
+      "certified": "2026-12-10",
+      "url": "https://publicdata.usac.org/EPC/Prd/Form470/270007593/140856/23054911-USAC_FCC_FORM_470_APPLICATION_270007593_CERTIFIED.pdf",
+      "allowable": "2027-01-07",
+      "documents": [
+        {
+          "file": "2027 RFP WORKSHEET  GODLEY ISD TX.pdf",
+          "posted": "2026-12-10",
+          "url": "https://publicdata.usac.org/EPC/Prd/Form470/270007593/140856/23054789-2027%20RFP%20WORKSHEET%20%20GODLEY%20ISD%20TX.pdf"
+        }
+      ],
+      "cost": "5759.88"
+    },
+    {
+      "applicant": "Reeves County Library",
+      "kind": "Library",
+      "ben": "142080",
+      "application": "270007234",
+      "certified": "2026-12-10",
+      "url": "https://publicdata.usac.org/EPC/Prd/Form470/270007234/142080/23055130-USAC_FCC_FORM_470_APPLICATION_270007234_CERTIFIED.pdf",
+      "allowable": "2027-01-07",
+      "documents": [
+        {
+          "file": "2027_Reeves County Library_Cat1_Service Specs.pdf",
+          "posted": "2026-12-10",
+          "url": "https://publicdata.usac.org/EPC/Prd/Form470/270007234/142080/23054774-2027_Reeves%20County%20Library_Cat1_Service%20Specs.pdf"
+        }
+      ],
+      "cost": "1200.00"
+    },
+    {
+      "applicant": "Joe Barnhart Bee County Library",
+      "kind": "Library",
+      "ben": "141505",
+      "application": "270007987",
+      "certified": "2026-12-11",
+      "url": "https://publicdata.usac.org/EPC/Prd/Form470/270007987/141505/23058451-USAC_FCC_FORM_470_APPLICATION_270007987_CERTIFIED.pdf",
+      "allowable": "2027-01-08"
+    },
+    {
+      "applicant": "Princeton Indep School Dist",
+      "kind": "School District",
+      "ben": "140562",
+      "application": "270004473",
+      "certified": "2026-12-09",
+      "url": "https://publicdata.usac.org/EPC/Prd/Form470/270004473/140562/23046508-USAC_FCC_FORM_470_APPLICATION_270004473_CERTIFIED.pdf",
+      "allowable": "2027-01-06",
+      "documents": [
+        {
+          "file": "RFP 270004473.pdf",
+          "posted": "2026-12-09",
+          "url": "https://publicdata.usac.org/EPC/Prd/Form470/270004473/140562/23037116-RFP%20270004473.pdf"
+        },
+        {
+          "file": "Princeton ISD_Canup Hub_C1 Vendor attachment.xlsx",
+          "posted": "2026-12-09",
+          "url": "https://publicdata.usac.org/EPC/Prd/Form470/270004473/140562/23037117-Princeton%20ISD_Canup%20Hub_C1%20Vendor%20attachment.xlsx"
+        },
+        {
+          "file": "Princeton ISD_Canup to Harper_C1 Vendor attachment.xlsx",
+          "posted": "2026-12-09",
+          "url": "https://publicdata.usac.org/EPC/Prd/Form470/270004473/140562/23037118-Princeton%20ISD_Canup%20to%20Harper_C1%20Vendor%20attachment.xlsx"
+        },
+        {
+          "file": "Princeton ISD_Harper Hub_C1 Vendor attachment.xlsx",
+          "posted": "2026-12-09",
+          "url": "https://publicdata.usac.org/EPC/Prd/Form470/270004473/140562/23037119-Princeton%20ISD_Harper%20Hub_C1%20Vendor%20attachment.xlsx"
+        }
+      ]
     }
   ],
   "funding": [
-    {
-      "ben": "142041",
-      "provider": "Cebridge Telecom TX, LP",
-      "expiration": "2029-06-30",
-      "extension": "No",
-      "frn": "2699049478"
-    },
-    {
-      "ben": "142041",
-      "provider": "Cebridge Telecom TX, LP",
-      "expiration": "2027-06-30",
-      "extension": "No",
-      "frn": "2699051467"
-    },
-    {
-      "ben": "142041",
-      "provider": "Cebridge Telecom TX, LP",
-      "expiration": "2027-06-30",
-      "extension": "Yes",
-      "frn": "2699051873"
-    },
-    {
-      "ben": "141277",
-      "provider": "Cable One, Inc.",
-      "expiration": "2027-06-30",
-      "extension": "Yes",
-      "frn": "2699042597"
-    },
-    {
-      "ben": "141277",
-      "provider": "Cable One, Inc.",
-      "expiration": "2027-06-30",
-      "extension": "Yes",
-      "frn": "2699042637"
-    },
-    {
-      "ben": "141277",
-      "provider": "Cable One, Inc",
-      "expiration": "2027-06-30",
-      "extension": "Yes",
-      "frn": "2699042692"
-    },
-    {
-      "ben": "141277",
-      "provider": "Industry Telephone Company",
-      "expiration": "2029-06-30",
-      "extension": "No",
-      "frn": "2699043026"
-    },
-    {
-      "ben": "141277",
-      "provider": "SKYRIDER COMMUNICATIONS LLC",
-      "expiration": "2027-06-30",
-      "extension": "No",
-      "frn": "2699043039"
-    },
-    {
-      "ben": "141277",
-      "provider": "SKYRIDER COMMUNICATIONS LLC",
-      "expiration": "2027-06-30",
-      "extension": "No",
-      "frn": "2699043057"
-    },
-    {
-      "ben": "141277",
-      "provider": "SKYRIDER COMMUNICATIONS LLC",
-      "expiration": "2027-06-30",
-      "extension": "Yes",
-      "frn": "2699043083"
-    },
-    {
-      "ben": "87615",
-      "provider": "AT&T Enterprises, LLC",
-      "expiration": "2027-06-30",
-      "extension": "Yes",
-      "frn": "2699060867"
-    },
-    {
-      "ben": "229034",
-      "provider": "Hill Country Telecommunications LLC",
-      "expiration": "2027-06-30",
-      "extension": "No",
-      "frn": "2699013317"
-    },
-    {
-      "ben": "229034",
-      "provider": "Bandera Electric Cooperative, Inc.",
-      "expiration": "2027-06-30",
-      "extension": "No",
-      "frn": "2699046219"
-    },
-    {
-      "ben": "140881",
-      "provider": "AMG Technology Investment Group LLC",
-      "expiration": "2029-06-30",
-      "extension": "Yes",
-      "frn": "2699024607"
-    },
-    {
-      "ben": "140573",
-      "provider": "Cebridge Telecom TX, LP",
-      "expiration": "2027-06-30",
-      "extension": "Yes",
-      "frn": "2699034682"
-    },
-    {
-      "ben": "140573",
-      "provider": "Cebridge Telecom TX, LP",
-      "expiration": "2029-06-30",
-      "extension": "Yes",
-      "frn": "2699035710"
-    },
-    {
-      "ben": "141140",
-      "provider": "Vero Fiber Networks",
-      "expiration": "2027-06-30",
-      "extension": "Yes",
-      "frn": "2699011894"
-    },
-    {
-      "ben": "141140",
-      "provider": "Charter Communications Operating, LLC",
-      "expiration": "2029-06-30",
-      "extension": "Yes",
-      "frn": "2699036639"
-    },
-    {
-      "ben": "141625",
-      "provider": "Foremost Telecommunications Corporation",
-      "expiration": "2027-06-30",
-      "extension": "Yes",
-      "frn": "2699029884"
-    },
-    {
-      "ben": "141625",
-      "provider": "SmartCom Telephone, LLC",
-      "expiration": "2027-06-30",
-      "extension": "Yes",
-      "frn": "2699029925"
-    },
-    {
-      "ben": "141625",
-      "provider": "SmartCom Telephone, LLC",
-      "expiration": "2034-06-30",
-      "extension": "Yes",
-      "frn": "2699029942"
-    },
-    {
-      "ben": "141625",
-      "provider": "SmartCom Telephone, LLC",
-      "expiration": "2034-06-30",
-      "extension": "Yes",
-      "frn": "2699029967"
-    },
-    {
-      "ben": "140669",
-      "provider": "ETEX Communications, LLC",
-      "expiration": "2027-06-30",
-      "extension": "Yes",
-      "frn": "2699025209"
-    },
-    {
-      "ben": "140669",
-      "provider": "ETEX Communications, LLC",
-      "expiration": "2027-06-30",
-      "extension": "Yes",
-      "frn": "2699025212"
-    },
-    {
-      "ben": "140669",
-      "provider": "Media Link Telecom, LLC",
-      "expiration": "2031-06-30",
-      "extension": "Yes",
-      "frn": "2699045393"
-    },
-    {
-      "ben": "140669",
-      "provider": "Cebridge Telecom TX, LP",
-      "expiration": "2027-06-30",
-      "extension": "No",
-      "frn": "2699045451"
-    },
-    {
-      "ben": "141101",
-      "provider": "EM3 Networks LLC",
-      "expiration": "2027-06-30",
-      "extension": "Yes",
-      "frn": "2699012022"
-    },
-    {
-      "ben": "140671",
-      "provider": "Eastex Telephone Cooperative Inc.",
-      "expiration": "2027-06-30",
-      "extension": "No",
-      "frn": "2699061813"
-    },
-    {
-      "ben": "17034093",
-      "provider": "Comcast Business Communications",
-      "expiration": "2027-06-30",
-      "extension": "No",
-      "frn": "2699021402"
-    },
-    {
-      "ben": "17034093",
-      "provider": "AT&T Enterprises, LLC",
-      "expiration": "2029-06-30",
-      "extension": "Yes",
-      "frn": "2699021409"
-    },
-    {
-      "ben": "141905",
-      "provider": "Education Service Center Region 17",
-      "expiration": "2027-06-30",
-      "extension": "No",
-      "frn": "2699024579"
-    },
-    {
-      "ben": "141905",
-      "provider": "Cebridge Telecom TX, LP",
-      "expiration": "2029-06-30",
-      "extension": "No",
-      "frn": "2699024596"
-    },
-    {
-      "ben": "140856",
-      "provider": "United Cooperative Services",
-      "expiration": "2027-10-28",
-      "extension": "Yes",
-      "frn": "2699009759"
-    },
-    {
-      "ben": "140597",
-      "provider": "Peoples Communication, LLC",
-      "expiration": "2027-06-30",
-      "extension": "Yes",
-      "frn": "2699023970"
-    },
-    {
-      "ben": "140646",
-      "provider": "Windstream Communications, LLC",
-      "expiration": "2027-06-30",
-      "extension": "No",
-      "frn": "2699056221"
-    },
-    {
-      "ben": "141025",
-      "provider": "Syntrio Solutions, LLC",
-      "expiration": "2027-06-30",
-      "extension": "Yes",
-      "frn": "2699000285"
-    },
-    {
-      "ben": "221768",
-      "provider": "Charter Communications Operating, LLC",
-      "expiration": "2027-06-30",
-      "extension": "Yes",
-      "frn": "2699044486"
-    },
     {
       "ben": "141269",
       "provider": "PS LIGHTWAVE, INC",
       "expiration": "2027-06-30",
       "extension": "Yes",
-      "frn": "2699008509"
+      "frn": "2699008509",
+      "cost": "233283"
     },
     {
       "ben": "141269",
       "provider": "Crown Castle Fiber LLC",
       "expiration": "2027-06-30",
       "extension": "No",
-      "frn": "2699008520"
+      "frn": "2699008520",
+      "cost": "67008"
     },
     {
       "ben": "141269",
       "provider": "PS LIGHTWAVE, LLC",
       "expiration": "2028-06-30",
       "extension": "Yes",
-      "frn": "2699008523"
+      "frn": "2699008523",
+      "cost": "78985.44"
     },
     {
-      "ben": "140635",
-      "provider": "Cable One, Inc.",
-      "expiration": "2028-06-30",
-      "extension": "Yes",
-      "frn": "2699021380"
-    },
-    {
-      "ben": "140635",
-      "provider": "Network USA LLC",
-      "expiration": "2028-06-30",
-      "extension": "Yes",
-      "frn": "2699021382"
-    },
-    {
-      "ben": "141164",
-      "provider": "Central Texas Communications, Inc.",
-      "expiration": "2027-06-30",
-      "extension": "No",
-      "frn": "2699005679"
-    },
-    {
-      "ben": "17003563",
-      "provider": "Charter Communications Operating, LLC",
+      "ben": "141625",
+      "provider": "Foremost Telecommunications Corporation",
       "expiration": "2027-06-30",
       "extension": "Yes",
-      "frn": "2699015375"
+      "frn": "2699029884",
+      "cost": "29427"
     },
     {
-      "ben": "17003563",
-      "provider": "Charter Communications Operating, LLC",
-      "expiration": "2028-06-30",
-      "extension": "No",
-      "frn": "2699015379"
-    },
-    {
-      "ben": "17003563",
-      "provider": "T-Mobile USA, Inc.",
-      "expiration": "2027-06-30",
-      "extension": "No",
-      "frn": "2699062991"
-    },
-    {
-      "ben": "142080",
-      "provider": "Delcom, Inc.",
-      "expiration": "2027-06-30",
-      "extension": "No",
-      "frn": "2699001845"
-    },
-    {
-      "ben": "141796",
-      "provider": "Education Service Center, Region 13",
+      "ben": "141625",
+      "provider": "SmartCom Telephone, LLC",
       "expiration": "2027-06-30",
       "extension": "Yes",
-      "frn": "2699017402"
+      "frn": "2699029925",
+      "cost": "35928"
     },
     {
-      "ben": "140982",
-      "provider": "Syntrio Solutions, LLC",
-      "expiration": "2027-07-01",
-      "extension": "No",
-      "frn": "2699009684"
+      "ben": "141625",
+      "provider": "SmartCom Telephone, LLC",
+      "expiration": "2034-06-30",
+      "extension": "Yes",
+      "frn": "2699029942",
+      "cost": "280014"
+    },
+    {
+      "ben": "141625",
+      "provider": "SmartCom Telephone, LLC",
+      "expiration": "2034-06-30",
+      "extension": "Yes",
+      "frn": "2699029967",
+      "cost": "13644"
     },
     {
       "ben": "141556",
       "provider": "AT&T Corp.",
       "expiration": "2028-06-30",
       "extension": "No",
-      "frn": "2699017041"
+      "frn": "2699017041",
+      "cost": "38362.08"
     },
     {
       "ben": "141556",
       "provider": "ENA Services, LLC",
       "expiration": "2029-06-30",
       "extension": "No",
-      "frn": "2699017047"
+      "frn": "2699017047",
+      "cost": "22592.16"
     },
     {
       "ben": "141556",
       "provider": "Southwestern Bell Telephone Company",
       "expiration": "2028-06-30",
       "extension": "No",
-      "frn": "2699017835"
+      "frn": "2699017835",
+      "cost": "144579.12"
     },
     {
       "ben": "141556",
       "provider": "Charter Communications Operating, LLC",
       "expiration": "2030-06-30",
       "extension": "No",
-      "frn": "2699020039"
+      "frn": "2699020039",
+      "cost": "122537.16"
     },
     {
-      "ben": "222238",
+      "ben": "142041",
+      "provider": "Cebridge Telecom TX, LP",
+      "expiration": "2029-06-30",
+      "extension": "No",
+      "frn": "2699049478",
+      "cost": "244792.8"
+    },
+    {
+      "ben": "142041",
       "provider": "Cebridge Telecom TX, LP",
       "expiration": "2027-06-30",
       "extension": "No",
-      "frn": "2699002533"
+      "frn": "2699051467",
+      "cost": "25200"
+    },
+    {
+      "ben": "142041",
+      "provider": "Cebridge Telecom TX, LP",
+      "expiration": "2027-06-30",
+      "extension": "Yes",
+      "frn": "2699051873",
+      "cost": "21288"
+    },
+    {
+      "ben": "140669",
+      "provider": "ETEX Communications, LLC",
+      "expiration": "2027-06-30",
+      "extension": "Yes",
+      "frn": "2699025209",
+      "cost": "54000"
+    },
+    {
+      "ben": "140669",
+      "provider": "ETEX Communications, LLC",
+      "expiration": "2027-06-30",
+      "extension": "Yes",
+      "frn": "2699025212",
+      "cost": "54000"
+    },
+    {
+      "ben": "140669",
+      "provider": "Media Link Telecom, LLC",
+      "expiration": "2031-06-30",
+      "extension": "Yes",
+      "frn": "2699045393",
+      "cost": "64728"
+    },
+    {
+      "ben": "140669",
+      "provider": "Cebridge Telecom TX, LP",
+      "expiration": "2027-06-30",
+      "extension": "No",
+      "frn": "2699045451",
+      "cost": "6120"
+    },
+    {
+      "ben": "141277",
+      "provider": "Cable One, Inc.",
+      "expiration": "2027-06-30",
+      "extension": "Yes",
+      "frn": "2699042597",
+      "cost": "28500"
+    },
+    {
+      "ben": "141277",
+      "provider": "Cable One, Inc.",
+      "expiration": "2027-06-30",
+      "extension": "Yes",
+      "frn": "2699042637",
+      "cost": "23400"
+    },
+    {
+      "ben": "141277",
+      "provider": "Cable One, Inc",
+      "expiration": "2027-06-30",
+      "extension": "Yes",
+      "frn": "2699042692",
+      "cost": "10800"
+    },
+    {
+      "ben": "141277",
+      "provider": "Industry Telephone Company",
+      "expiration": "2029-06-30",
+      "extension": "No",
+      "frn": "2699043026",
+      "cost": "6996"
+    },
+    {
+      "ben": "141277",
+      "provider": "SKYRIDER COMMUNICATIONS LLC",
+      "expiration": "2027-06-30",
+      "extension": "No",
+      "frn": "2699043039",
+      "cost": "45999"
+    },
+    {
+      "ben": "141277",
+      "provider": "SKYRIDER COMMUNICATIONS LLC",
+      "expiration": "2027-06-30",
+      "extension": "No",
+      "frn": "2699043057",
+      "cost": "4000"
+    },
+    {
+      "ben": "141277",
+      "provider": "SKYRIDER COMMUNICATIONS LLC",
+      "expiration": "2027-06-30",
+      "extension": "Yes",
+      "frn": "2699043083",
+      "cost": "2499.96"
+    },
+    {
+      "ben": "229034",
+      "provider": "Hill Country Telecommunications LLC",
+      "expiration": "2027-06-30",
+      "extension": "No",
+      "frn": "2699013317",
+      "cost": "29520"
+    },
+    {
+      "ben": "229034",
+      "provider": "Bandera Electric Cooperative, Inc.",
+      "expiration": "2027-06-30",
+      "extension": "No",
+      "frn": "2699046219",
+      "cost": "43243.88"
+    },
+    {
+      "ben": "140635",
+      "provider": "Cable One, Inc.",
+      "expiration": "2028-06-30",
+      "extension": "Yes",
+      "frn": "2699021380",
+      "cost": "32052"
+    },
+    {
+      "ben": "140635",
+      "provider": "Network USA LLC",
+      "expiration": "2028-06-30",
+      "extension": "Yes",
+      "frn": "2699021382",
+      "cost": "29400"
+    },
+    {
+      "ben": "141796",
+      "provider": "Education Service Center, Region 13",
+      "expiration": "2027-06-30",
+      "extension": "Yes",
+      "frn": "2699017402",
+      "cost": "60000"
+    },
+    {
+      "ben": "140671",
+      "provider": "Eastex Telephone Cooperative Inc.",
+      "expiration": "2027-06-30",
+      "extension": "No",
+      "frn": "2699061813",
+      "cost": "53285.4"
     },
     {
       "ben": "141137",
       "provider": "Grande Communications Networks, LLC",
       "expiration": "2030-06-30",
       "extension": "Yes",
-      "frn": "2699002048"
+      "frn": "2699002048",
+      "cost": "22980"
     },
     {
       "ben": "141137",
       "provider": "Southwestern Bell Telephone Company",
       "expiration": "2027-06-30",
       "extension": "Yes",
-      "frn": "2699002050"
+      "frn": "2699002050",
+      "cost": "27865.56"
+    },
+    {
+      "ben": "141905",
+      "provider": "Education Service Center Region 17",
+      "expiration": "2027-06-30",
+      "extension": "No",
+      "frn": "2699024579",
+      "cost": "31200"
+    },
+    {
+      "ben": "141905",
+      "provider": "Cebridge Telecom TX, LP",
+      "expiration": "2029-06-30",
+      "extension": "No",
+      "frn": "2699024596",
+      "cost": "14832"
+    },
+    {
+      "ben": "17034093",
+      "provider": "Comcast Business Communications",
+      "expiration": "2027-06-30",
+      "extension": "No",
+      "frn": "2699021402",
+      "cost": "19620.6"
+    },
+    {
+      "ben": "17034093",
+      "provider": "AT&T Enterprises, LLC",
+      "expiration": "2029-06-30",
+      "extension": "Yes",
+      "frn": "2699021409",
+      "cost": "15765.6"
+    },
+    {
+      "ben": "141101",
+      "provider": "EM3 Networks LLC",
+      "expiration": "2027-06-30",
+      "extension": "Yes",
+      "frn": "2699012022",
+      "cost": "34137"
+    },
+    {
+      "ben": "141140",
+      "provider": "Vero Fiber Networks",
+      "expiration": "2027-06-30",
+      "extension": "Yes",
+      "frn": "2699011894",
+      "cost": "20880.24"
+    },
+    {
+      "ben": "141140",
+      "provider": "Charter Communications Operating, LLC",
+      "expiration": "2029-06-30",
+      "extension": "Yes",
+      "frn": "2699036639",
+      "cost": "10857"
+    },
+    {
+      "ben": "140573",
+      "provider": "Cebridge Telecom TX, LP",
+      "expiration": "2027-06-30",
+      "extension": "Yes",
+      "frn": "2699034682",
+      "cost": "12947.04"
+    },
+    {
+      "ben": "140573",
+      "provider": "Cebridge Telecom TX, LP",
+      "expiration": "2029-06-30",
+      "extension": "Yes",
+      "frn": "2699035710",
+      "cost": "16416"
+    },
+    {
+      "ben": "140646",
+      "provider": "Windstream Communications, LLC",
+      "expiration": "2027-06-30",
+      "extension": "No",
+      "frn": "2699056221",
+      "cost": "26856"
+    },
+    {
+      "ben": "140982",
+      "provider": "Syntrio Solutions, LLC",
+      "expiration": "2027-07-01",
+      "extension": "No",
+      "frn": "2699009684",
+      "cost": "26363.88"
+    },
+    {
+      "ben": "140597",
+      "provider": "Peoples Communication, LLC",
+      "expiration": "2027-06-30",
+      "extension": "Yes",
+      "frn": "2699023970",
+      "cost": "25200"
+    },
+    {
+      "ben": "140881",
+      "provider": "AMG Technology Investment Group LLC",
+      "expiration": "2029-06-30",
+      "extension": "Yes",
+      "frn": "2699024607",
+      "cost": "20400"
+    },
+    {
+      "ben": "17003563",
+      "provider": "Charter Communications Operating, LLC",
+      "expiration": "2027-06-30",
+      "extension": "Yes",
+      "frn": "2699015375",
+      "cost": "7800"
+    },
+    {
+      "ben": "17003563",
+      "provider": "Charter Communications Operating, LLC",
+      "expiration": "2028-06-30",
+      "extension": "No",
+      "frn": "2699015379",
+      "cost": "6912"
+    },
+    {
+      "ben": "17003563",
+      "provider": "T-Mobile USA, Inc.",
+      "expiration": "2027-06-30",
+      "extension": "No",
+      "frn": "2699062991",
+      "cost": "1392"
+    },
+    {
+      "ben": "141025",
+      "provider": "Syntrio Solutions, LLC",
+      "expiration": "2027-06-30",
+      "extension": "Yes",
+      "frn": "2699000285",
+      "cost": "14400"
+    },
+    {
+      "ben": "141164",
+      "provider": "Central Texas Communications, Inc.",
+      "expiration": "2027-06-30",
+      "extension": "No",
+      "frn": "2699005679",
+      "cost": "12804"
+    },
+    {
+      "ben": "87615",
+      "provider": "AT&T Enterprises, LLC",
+      "expiration": "2027-06-30",
+      "extension": "Yes",
+      "frn": "2699060867",
+      "cost": "11316.6"
+    },
+    {
+      "ben": "222238",
+      "provider": "Cebridge Telecom TX, LP",
+      "expiration": "2027-06-30",
+      "extension": "No",
+      "frn": "2699002533",
+      "cost": "11004"
+    },
+    {
+      "ben": "221768",
+      "provider": "Charter Communications Operating, LLC",
+      "expiration": "2027-06-30",
+      "extension": "Yes",
+      "frn": "2699044486",
+      "cost": "7800"
+    },
+    {
+      "ben": "140856",
+      "provider": "United Cooperative Services",
+      "expiration": "2027-10-28",
+      "extension": "Yes",
+      "frn": "2699009759",
+      "cost": "5759.88"
+    },
+    {
+      "ben": "142080",
+      "provider": "Delcom, Inc.",
+      "expiration": "2027-06-30",
+      "extension": "No",
+      "frn": "2699001845",
+      "cost": "1200"
     }
   ]
 }

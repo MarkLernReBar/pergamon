@@ -480,7 +480,7 @@
     "title": "Find licensed business signals",
     "scope": "Search Texas TDLR active licensees and Texas Comptroller franchise tax accounts by name.",
     "limitations": [
-      "A matching name does not establish identity, current operations or a reason to contact. Confirm license status, jurisdiction and taxpayer number before using a signal."
+      "A matching name does not establish identity, current operations or a reason to contact. TDLR and Comptroller rows are separate candidates that share no identifier. Confirm license status, jurisdiction and taxpayer number before using a signal."
     ],
     "input_schema": {
       "additionalProperties": false,
@@ -520,7 +520,7 @@
     "title": "Screen a counterparty",
     "scope": "Read one FMCSA carrier snapshot and search the U.S. Consolidated Screening List by name.",
     "limitations": [
-      "A carrier snapshot is a point-in-time record. A screening name hit is a lead for review, not a determination of identity, sanctions status or legal risk."
+      "A carrier snapshot is a point-in-time record. A screening name hit is a lead for review, not a determination of identity, sanctions status or legal risk. Screening rows answer the queried name and are not attributed to the carrier without a corresponding name."
     ],
     "input_schema": {
       "additionalProperties": false,
@@ -551,16 +551,16 @@
       "workflow": "counterparty-risk",
       "inputs": {
         "carrier_usdot": "264184",
-        "name": "Supachoke"
+        "name": "Schneider National Carriers"
       }
     }
   },
   {
     "id": "property-risk",
     "title": "Assess a property point",
-    "scope": "Look up FEMA flood zones at a WGS84 coordinate and nearby NOAA storm events for a year.",
+    "scope": "Look up FEMA flood zones at a WGS84 coordinate and NOAA storm events reported for one state in a year.",
     "limitations": [
-      "Flood-zone and storm records are historical or advisory. They do not establish current insurance pricing, structural condition or a legal flood determination."
+      "Flood-zone and storm records are historical or advisory. Storm rows are statewide reports, not a search around the point. They do not establish current insurance pricing, structural condition or a legal flood determination."
     ],
     "input_schema": {
       "additionalProperties": false,
@@ -622,7 +622,7 @@
         "latitude": 25.7617,
         "longitude": -80.1918,
         "year": 2025,
-        "state": "Georgia"
+        "state": "Florida"
       }
     }
   },
@@ -782,9 +782,9 @@
   {
     "id": "erate",
     "title": "Track E-rate requests",
-    "scope": "One page of certified FCC Form 470 internet-access requests for a state and funding year, each with the applicant's prior funded FRNs, service providers and contract expiries.",
+    "scope": "One page of certified FCC Form 470 internet-access requests for a state and funding year with bid attachments, prior funded requests, pre-discount costs and providers.",
     "limitations": [
-      "A certified Form 470 is a request for bids, not an award or a deadline. Prior-year funding is historical context and does not bind a future award."
+      "Check the solicitation and amendments for deadlines. The allowable contract date concerns signing. Prior-year costs cannot establish a payment or future bid value."
     ],
     "input_schema": {
       "additionalProperties": false,

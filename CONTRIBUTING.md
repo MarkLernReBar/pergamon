@@ -42,13 +42,33 @@ Useful commands while you work.
 
 For explorer changes, run `python -m http.server 8747 --bind 127.0.0.1` in a clean checkout, then open [the browser test](http://127.0.0.1:8747/tests/explorer.html). It checks mobile layout, deep links, filters and agreement between CLI, MCP and HTTP examples without calling providers.
 
+## Check a contribution offline
+
+`scripts/check_contribution.py` checks contributions against the parsers, registry and conventions CI uses, before you open a pull request. It contacts nothing and writes nothing. Exit 0 means passed, 1 means a check failed and names what to change, 2 means the target is not a registered provider.
+
+```sh
+uv run --frozen python scripts/check_contribution.py recipe docs/recipes/company-identity.json
+uv run --frozen python scripts/check_contribution.py gallery my-entry.json          # a gallery entry, or a whole recipes.json
+uv run --frozen python scripts/check_contribution.py manifest src/pergamon/manifests/ares-cz.json
+uv run --frozen python scripts/check_contribution.py provider gleif                  # the offline pass of scripts/check_source.py
+uv run --frozen python scripts/check_contribution.py mapping gleif                   # plus where each operation's entity mapping comes from
+```
+
+- An [investigation](docs/investigations.md) can combine named workflows. A single workflow recipe holds only `workflow`, `inputs` and `limit`. The check parses it with the model the CLI uses and validates every provider call it names against the registry, options included.
+- A gallery entry must parse the same way the site loads it, and every provider it cites must record a license and an attribution. An id that already exists in the published gallery is a warning: published inputs are preserved so their dated checks stay reproducible.
+- A manifest is parsed by the manifest loader. A `publication` block is checked against the build's placement rules: an existing task card, one example per capability, and no example replacing a live case. Run it on the file inside `src/pergamon/manifests/` and the full provider pass runs too.
+- The mapping check reports, per operation, whether an adapter or a registered mapper supplies structured records. A generic `Entity` fallback is an error.
+
+Offline checks do not replace `make check`, the mocked tests or the live verification below.
+
 ## Share a watchlist
 
 Add an entry to [the recipe gallery](docs/assets/recipes.json). Give it a unique lowercase slug, a title, a summary that states its scope and a `recipe` containing only `workflow`, `inputs` and an optional `limit`. Use public example inputs. Keep credentials, result data, prior snapshots and execution flags out of the file. Preserve the inputs of published examples so their dated checks remain reproducible.
 
-Open `docs/workflows.html#recipe/<slug>` on the local site and check preview, save and reopen. Run the [workflow browser test](http://127.0.0.1:8747/tests/workflows.html) and the following commands. The second command contacts publishers. Replace `branch-deposits` with your ID and include the result counts and limitations in your pull request.
+Open `docs/workflows.html#recipe/<slug>` on the local site and check preview, save and reopen. Run the [workflow browser test](http://127.0.0.1:8747/tests/workflows.html) and the following commands. Only the final command contacts publishers. Replace `branch-deposits` with your ID and include the result counts and limitations in your pull request.
 
 ```sh
+uv run --frozen python scripts/check_contribution.py gallery my-entry.json
 uv run --extra dev pytest tests/test_workflows.py tests/test_workflow_evidence.py
 uv run --frozen python scripts/acceptance/recipes.py --gallery --only branch-deposits --output /tmp/recipe-check.json
 ```

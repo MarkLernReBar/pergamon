@@ -1,8 +1,25 @@
 {
   "name": "pergamon-client",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "TypeScript client for Pergamon's named workflows and opt-in question API",
   "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MarkLernReBar/pergamon.git",
+    "directory": "clients/typescript"
+  },
+  "bugs": {
+    "url": "https://github.com/MarkLernReBar/pergamon/issues"
+  },
+  "homepage": "https://github.com/MarkLernReBar/pergamon/tree/main/clients/typescript#readme",
+  "keywords": [
+    "pergamon",
+    "api-client",
+    "citations",
+    "evidence",
+    "research",
+    "workflows"
+  ],
   "type": "module",
   "engines": {
     "node": ">=18.17"
@@ -22,6 +39,7 @@
   "sideEffects": false,
   "scripts": {
     "build": "tsc -p tsconfig.json",
+    "prepare": "npm run build",
     "test": "tsc -p tsconfig.json && node --test test/*.test.mjs",
     "test:live": "node test/live.mjs"
   },

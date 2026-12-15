@@ -26,6 +26,13 @@ unknown. Use `pergamon workflow --export report.json` for an offline CSV.
 To share a workflow, save only `workflow`, `inputs` and `limit`. Review the inputs and use
 `pergamon workflow --recipe FILE --preview` before running a downloaded recipe.
 
+For a small first response use `view="brief"` with research or read_records. Pass
+`next_page` to research to read held rows offline. `next_search` contacts the publisher.
+Save the full evidence before disconnecting or requesting another brief. Use
+`pergamon://investigations` to chain workflows with register or attachment checks.
+For a local recurring check run `pergamon watch FILE --state STATE --interval SECONDS`.
+Keep the previous baseline when a publisher fails.
+
 ## Before contacting a publisher
 
 Clarify missing context before searching. A number alone does not identify a charity

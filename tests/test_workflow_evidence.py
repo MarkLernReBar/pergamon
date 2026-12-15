@@ -81,9 +81,32 @@ def test_public_examples_have_checked_rows_citations_and_refreshes():
     ]
     assert [run.workflow for run in report.runs] == [e.id for e in entries]
     assert examples.keys() == FIELDS.keys() == {entry.id for entry in entries}
-    for run in report.runs:
+    updated = Results.model_validate_json((DATA.parent / "0.10/workflows.json").read_bytes())
+    latest = {r.workflow: r for r in updated.runs}
+    assert set(latest) == {"growth-signals", "counterparty-risk", "property-risk", "erate"}
+    for original, entry in zip(report.runs, entries, strict=True):
+        run = latest.get(entry.id, original)
         example = examples[run.workflow]
-        assert example.status == "complete"
+        if entry.id in latest:
+            assert run.recipe_sha256 == entry.example.query_hash()
+        if entry.id == "growth-signals":
+            assert example.status == "partial"
+            assert all(r.gaps or r.links for r in example.rows)
+            links = [link for r in example.rows for link in r.links.values()]
+            assert links and all(link.status == "unresolved" for link in links)
+        elif entry.id == "property-risk":
+            assert example.status == "partial"
+            storms = [r for r in example.rows if "point" in r.links]
+            assert storms and all(r.links["point"].status == "match" for r in storms)
+            assert all(r.fields["STATE"].value == "FLORIDA" and r.gaps["scope"] for r in storms)
+        elif entry.id == "counterparty-risk":
+            assert example.status == "partial" and example.rows[0].gaps["screening"]
+            assert example.sources[1].call.options["query"] == "Schneider National Carriers"
+        else:
+            assert example.status == "complete"
+        if entry.id == "erate":
+            assert any("rfp_documents" in r.fields for r in example.rows)
+            assert any("total_pre_discount_costs" in r.fields for r in example.rows)
         assert run.preview_requests == run.export_requests == 0
         assert run.rows == run.csv_rows == len(example.rows) > 0
         assert len({row.key for row in example.rows}) == run.rows

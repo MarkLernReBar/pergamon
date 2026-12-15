@@ -2,6 +2,9 @@
 
 `pergamon.client` supports [named workflows](workflows.md) and natural-language questions.
 
+Prefer no server at all? `pergamon.local` runs the same services inside your
+process — see [Run in-process without a server](#run-in-process-without-a-server).
+
 ## Run a named workflow
 
 Start `pergamon serve` with its default settings. Both `Client` and `AsyncClient` support the same workflow methods.
@@ -150,3 +153,69 @@ with Client(transport=httpx.MockTransport(handler)) as client:
 
 `tests/test_question_client.py` starts a temporary loopback `uvicorn` server on a
 real app for the end-to-end path, and uses transports for the error paths.
+
+## Run in-process without a server
+
+`pergamon.local` builds the same provider registry, gateway, cache and research
+service the server uses, inside your process. Nothing listens on a port, and the
+methods return exactly the reports, citations and errors the `/v1` routes
+produce. Use either class as a context manager so the shared provider stack
+closes cleanly:
+
+```python
+from pathlib import Path
+
+from pergamon.local import Local
+
+with Local() as local:
+    plan = local.plan("workflow hiring", inputs={"provider": "greenhouse", "board": "stripe"})
+    assert plan.route == "workflow"
+    hiring = next(item for item in local.list_workflows() if item.id == "hiring")
+    preview = local.run_workflow(hiring.example.model_copy(update={"preview": True}))
+    print(preview.coverage.possible_providers)
+    report = local.run_workflow(hiring.example)
+    follow_up = local.refresh_workflow(report)
+    print(follow_up.status, follow_up.changes)
+    Path("jobs.csv").write_text(local.workflow_csv(report), encoding="utf-8")
+```
+
+`AsyncLocal` is the asynchronous twin with the same methods as coroutines:
+
+```python
+from pergamon.local import AsyncLocal
+
+async with AsyncLocal() as local:
+    report = await local.run_workflow({"workflow": "hiring", "inputs": {"provider": "greenhouse", "board": "stripe"}})
+```
+
+Both sessions build one shared provider stack. `Local` runs that stack on a
+dedicated event-loop thread, so its live methods (`read_records`,
+`run_workflow`, `refresh_workflow`, `ask`, `preview`, `refresh`) block like
+ordinary calls and re-raise the service's real errors.
+
+Methods beyond the HTTP client:
+
+- `plan(task, inputs=..., candidates=..., as_question=...)` routes a task,
+  identifier or URL to calls or a workflow plan, entirely offline. Pass
+  `as_question=True` for a local question interpretation without `--ask`.
+- `read_records(calls, limit=...)` reads cited records for one or more validated
+  `RecordCall` objects and returns `Evidence`.
+- `list_workflows()` returns the same directory as `GET /v1/workflows`, offline.
+
+`plan`, `list_workflows`, `csv` and `workflow_csv` never touch the network;
+`preview` and a workflow request with `preview: True` report their calls without
+contacting a publisher. Question workflows (`ask`, `preview`, `refresh`) require
+`Settings(enable_ask=True)` and raise `AskUnavailable` with that guidance
+otherwise:
+
+```python
+from pergamon.config import Settings
+from pergamon.local import Local
+
+with Local(settings=Settings(enable_ask=True)) as local:
+    report = local.ask("Which charity holds EIN 13-1684331?")
+```
+
+Both classes accept `settings`, `transport` (useful with `httpx.MockTransport`
+in tests) and `resolve_dns`. Errors are the service's own `PergamonError`
+subclasses, so the table above applies without an HTTP layer in between.

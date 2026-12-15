@@ -79,6 +79,15 @@ def build_plan(
             else:
                 details = [*proposal.required, *proposal.problems]
                 guidance = "Resolve " + ", ".join(details) + " and plan again with inputs."
+                if name == "hiring" and "board" in proposal.required:
+                    guidance += " Name the employer's own board or paste its board URL."
+                elif (
+                    name == "erate"
+                    and "state" in fields
+                    and "state" not in request.inputs
+                    and "state" not in proposal.required
+                ):
+                    guidance = f"State {fields['state']} is set. " + guidance
             return TaskPlan(
                 route="workflow", workflow=proposal, question_status=proposal.status,
                 calls=[], candidates=[], guidance=guidance,
@@ -87,6 +96,49 @@ def build_plan(
             route="unmatched", question_status="unsupported", calls=[], candidates=[],
             guidance="Choose a workflow from pergamon://workflows or GET /v1/workflows.",
         )
+    if not request.inputs and not links:
+        award = re.fullmatch(
+            r"(?:who received|who won|find|look up)\s+(?:(?:the|federal|[A-Z]{2,})\s+)?"
+            r"(?:award|contract)\s+(?:number\s+|#)?([A-Z0-9-]*[0-9][A-Z0-9-]{4,})[?.]?",
+            request.task, re.I,
+        )
+        if award and re.search(r"[A-Za-z]", award[1]):
+            search = RecordCall(
+                provider="usaspending", capability="awards.search",
+                options={"query": award[1].upper(), "limit": 3},
+            )
+            candidate = _check(registry, search)
+            ready = candidate.status == "ready"
+            return TaskPlan(
+                route="discovery", candidates=[candidate], calls=[search] if ready else [],
+                question_status="ready" if ready else "unavailable",
+                guidance=(
+                    "Search US federal awards. Verify the exact award ID and agency before "
+                    "following the generated detail ID to cite the recipient."
+                ),
+            )
+        if re.search(r"\bcsv\b", request.task, re.I) and re.search(
+            r"\b(?:watch|compare|change[ds]?)\b", request.task, re.I
+        ):
+            return TaskPlan(
+                route="unmatched", question_status="clarify", calls=[], candidates=[],
+                guidance=(
+                    "Open /ask/watch.html after pergamon serve --ask. Load the CSV locally, "
+                    "review its targets, and compare with a saved baseline. For a single "
+                    "workflow use pergamon watch RECIPE.json --state FILE."
+                ),
+            )
+        if re.match(
+            r"how many (?:people work at|employees (?:work at|does))\b", request.task, re.I
+        ):
+            return TaskPlan(
+                route="unmatched", question_status="unsupported", calls=[], candidates=[],
+                guidance=(
+                    "Current headcount needs a dated employer disclosure. For a public issuer "
+                    "supply a CIK and filing source to workflow company. Job openings and "
+                    "individual profiles cannot establish headcount."
+                ),
+            )
     if enable_ask or request.as_question:
         from pergamon.intent import plan_question
 

@@ -10,6 +10,7 @@ from pydantic import BaseModel
 from pergamon.contracts import ErrorDetail, SourceProvenance
 from pergamon.exports import ExportRejected, ExportStatus, cited_rows, result_status
 from pergamon.questions import Changes, Coverage, Report, Row
+from pergamon.workflow_models import WorkflowReport
 
 PAGE_SIZE = 5
 
@@ -59,7 +60,9 @@ def _priority(row: Row) -> int:
     return 1 if row.conflicts else 2
 
 
-def brief(report: Report, page: int = 1, *, token: str | None = None) -> Brief:
+def brief(
+    report: Report | WorkflowReport, page: int = 1, *, token: str | None = None
+) -> Brief:
     """Retain exact facts and page-local citations without copying all publisher records."""
     status = result_status(report, "a brief")
     pages = max(1, ceil(len(report.rows) / PAGE_SIZE))
@@ -80,7 +83,8 @@ def brief(report: Report, page: int = 1, *, token: str | None = None) -> Brief:
         )
     resources = None
     if token:
-        base = f"pergamon://reports/{token}"
+        namespace = "reports" if isinstance(report, Report) else "evidence"
+        base = f"pergamon://{namespace}/{token}"
         resources = Resources(
             report=f"{base}/report.json",
             recipe=f"{base}/recipe.json",
@@ -88,7 +92,7 @@ def brief(report: Report, page: int = 1, *, token: str | None = None) -> Brief:
             next=f"{base}/pages/{page + 1}" if page < pages else None,
         )
     return Brief(
-        question=report.question,
+        question=report.question if isinstance(report, Report) else report.recipe.workflow,
         status=status,
         guidance=report.guidance,
         coverage=report.coverage,

@@ -18,6 +18,7 @@ from pergamon.cache import build_cache
 from pergamon.config import Settings
 from pergamon.contracts import ErrorDetail, ExecuteRequest
 from pergamon.coverage import task_coverage
+from pergamon.documents import DocumentRequest, read_document
 from pergamon.errors import PergamonError
 from pergamon.exports import (
     ExportError,
@@ -30,6 +31,7 @@ from pergamon.exports import (
 from pergamon.gateway import Gateway
 from pergamon.guides import get_skill, list_skills
 from pergamon.http import HttpGateway
+from pergamon.investigations import InvestigationRecipe, investigate
 from pergamon.planning import PlanRequest, TaskPlan, build_plan
 from pergamon.providers.factory import build_adapters
 from pergamon.questions import AskRequest, CitedTable, Report
@@ -44,6 +46,7 @@ from pergamon.research import (
 )
 from pergamon.tables import csv_lines, query_digest
 from pergamon.taxonomy import category_summaries
+from pergamon.watch import watch_once
 from pergamon.workflow_models import (
     WorkflowReport,
     WorkflowRequest,
@@ -65,6 +68,27 @@ def _parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     subparsers = parser.add_subparsers(dest="command", required=True)
+
+    subparsers.add_parser("doctor", help="Check the install and available sources offline")
+    setup = subparsers.add_parser("setup", help="Preview the local MCP configuration")
+    setup.add_argument("client", choices=["claude", "codex", "cursor"])
+    setup.add_argument("--apply", action="store_true", help="Install the previewed entry")
+    watch = subparsers.add_parser("watch", help="Compare a workflow against a private baseline")
+    watch.add_argument("recipe", help="Workflow recipe file or - for stdin")
+    watch.add_argument("--state", required=True, type=Path, help="One state file per recipe")
+    watch.add_argument("--interval", type=int, help="Repeat every N seconds until stopped")
+    watch.set_defaults(name=None, inputs=None, limit=None, preview=False, fresh=True)
+    book = subparsers.add_parser("investigate", help="Run a portable investigation recipe")
+    book.add_argument("file", help="JSON file or - for stdin")
+    book.add_argument("--preview", action="store_true", help="Validate offline")
+    book.add_argument("--fresh", action="store_true", help="Bypass cached responses")
+    book.add_argument("--csv", metavar="STEP", help="Export one step with citations")
+
+    doc = subparsers.add_parser("document", help="Read a USAC Form 470 attachment")
+    doc.add_argument("url")
+    doc.add_argument("--phrase")
+    doc.add_argument("--limit", type=int, default=8)
+    doc.add_argument("--preview", action="store_true")
 
     serve = subparsers.add_parser("serve", help="Run the HTTP API")
     serve.add_argument("--host", default="127.0.0.1")
@@ -369,6 +393,47 @@ async def _call(args: argparse.Namespace) -> int:
     try:
         registry = ProviderRegistry(build_adapters(settings, http))
         gateway = Gateway(settings=settings, registry=registry, http=http, cache=cache)
+        if args.command == "investigate":
+            data = await asyncio.to_thread(
+                sys.stdin.read if args.file == "-" else Path(args.file).read_bytes
+            )
+            book = InvestigationRecipe.model_validate_json(data)
+            if args.csv and (args.preview or args.csv not in book.steps):
+                raise ValueError("Choose a named starting step to export from a live run.")
+            findings = await investigate(
+                Research(registry, gateway, settings.timeout_for), http, book,
+                preview=args.preview, fresh=args.fresh, request_id="cli",
+            )
+            if args.csv:
+                for line in csv_lines(findings.reports[args.csv]):
+                    print(line, end="")
+                print(findings.model_dump_json(exclude_none=True), file=sys.stderr)
+            else:
+                print(findings.model_dump_json(indent=2, exclude_none=True))
+            return {"complete": 0, "preview": 0, "partial": 3, "failed": 1, "empty": 4}[
+                findings.status
+            ]
+        if args.command == "document":
+            doc = DocumentRequest(url=args.url, phrase=args.phrase, max_matches=args.limit)
+            if args.preview:
+                print(json.dumps({"status": "preview", "request": doc.model_dump()}))
+                return 0
+            reading = await read_document(http, doc)
+            print(reading.model_dump_json(indent=2, exclude_none=True))
+            return {"matched": 0, "not_found": 4, "no_text": 3}[reading.status]
+        if args.command == "watch":
+            if args.interval is not None and args.interval < 1:
+                raise ValueError("--interval must be a positive number of seconds.")
+            recipe = await asyncio.to_thread(_recipe_request, args)
+            watcher = Research(registry, gateway, settings.timeout_for)
+            while True:
+                observation = await watch_once(watcher, recipe, args.state)
+                print(observation.model_dump_json(exclude_none=True), flush=True)
+                if args.interval is None:
+                    return {"complete": 0, "partial": 3, "failed": 1, "empty": 4}[
+                        observation.status
+                    ]
+                await asyncio.sleep(args.interval)
         if args.command == "workflow":
             return await _workflow(args, Research(registry, gateway, settings.timeout_for))
         if args.command in ("ask", "refresh"):
@@ -504,6 +569,16 @@ async def _call(args: argparse.Namespace) -> int:
 
 def main(argv: Sequence[str] | None = None) -> int:
     args = _parser().parse_args(argv)
+    if args.command in ("doctor", "setup"):
+        from pergamon.onboarding import doctor, setup
+
+        try:
+            check = doctor() if args.command == "doctor" else setup(args.client, apply=args.apply)
+        except (ValueError, OSError) as exc:
+            print(json.dumps({"code": "configuration_error", "message": str(exc)}), file=sys.stderr)
+            return 1
+        print(check.model_dump_json(indent=2, exclude_none=True))
+        return 0 if check.ok else 1
     if args.command == "workflows":
         listing = list_workflows()
         if args.name:
@@ -621,7 +696,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             print(broken.model_dump_json(), file=sys.stderr)
             return 2
     if args.command in (
-        "call", "research", "search", "records", "plan", "ask", "refresh", "workflow"
+        "call", "research", "search", "records", "plan", "ask", "refresh", "workflow",
+        "watch", "document", "investigate",
     ):
         try:
             if args.command == "workflow" and args.export is not None:
@@ -632,6 +708,11 @@ def main(argv: Sequence[str] | None = None) -> int:
                     raise ValueError("This workflow has no rows to export.")
                 return _print_table(saved_report, csv=True)
             return asyncio.run(_call(args))
+        except KeyboardInterrupt:
+            return 130
+        except OSError as exc:
+            print(json.dumps({"code": "local_io_error", "message": str(exc)}), file=sys.stderr)
+            return 1
         except PergamonError as exc:
             error = ErrorDetail.from_exception(exc)
             print(error.model_dump_json(exclude_none=True), file=sys.stderr)

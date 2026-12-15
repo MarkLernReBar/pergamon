@@ -1,0 +1,90 @@
+{
+  "version": "0.10.0",
+  "checked_at": "2026-12-15T15:23:49.649193+00:00",
+  "runs": [
+    {
+      "workflow": "growth-signals",
+      "recipe_sha256": "3194bddb97529b99be8659fdb9c641ccc0ee1ddbf83b5bc762cc2214fc4e3b11",
+      "rows": 6,
+      "csv_rows": 6,
+      "csv_sha256": "d09ca9490cbcfbf6c3a220215debfaab63529eef63b4a436f851f5f135acb142",
+      "response_sha256": "9ef34fbf3200c6964fd32b5c58e57d221a93f3144b5880978df84e8246ba0098",
+      "preview_requests": 0,
+      "export_requests": 0,
+      "publisher_requests": 2,
+      "source_calls": 2,
+      "snapshot_sources": 0,
+      "refreshed_rows": 6,
+      "changes": {
+        "added": [],
+        "changed": [],
+        "removed": [],
+        "unobserved": [],
+        "unchanged": 6
+      }
+    },
+    {
+      "workflow": "counterparty-risk",
+      "recipe_sha256": "bde7ea54c79e6ecfe3d14a45b1ac97bde748a7ebdd0ca2dd4517575181e7a907",
+      "rows": 1,
+      "csv_rows": 1,
+      "csv_sha256": "ab2c6143f44f961ace9e91b51e4cef979937459a12f1a23b1d5b1dd23abedfda",
+      "response_sha256": "f7a142c22f736f571d814a53c1d7d6e5d1b17f5a73a52f50f4d8448a2e11939a",
+      "preview_requests": 0,
+      "export_requests": 0,
+      "publisher_requests": 2,
+      "source_calls": 2,
+      "snapshot_sources": 0,
+      "refreshed_rows": 1,
+      "changes": {
+        "added": [],
+        "changed": [],
+        "removed": [],
+        "unobserved": [],
+        "unchanged": 1
+      }
+    },
+    {
+      "workflow": "property-risk",
+      "recipe_sha256": "c8c950d505608c5a80dd80d481d1d4fbd2b0a9b2b8992a21c595089ddaab7548",
+      "rows": 4,
+      "csv_rows": 4,
+      "csv_sha256": "28e5f8e13d630d0923a3ebcaf5d2800911d0abc5bee092bd8e0d66f542adbe3d",
+      "response_sha256": "bab12115ea7e3bcb24dbafb7ef1f13e907101dbfe4891e2d0c87cce794c17b05",
+      "preview_requests": 0,
+      "export_requests": 0,
+      "publisher_requests": 5,
+      "source_calls": 2,
+      "snapshot_sources": 0,
+      "refreshed_rows": 4,
+      "changes": {
+        "added": [],
+        "changed": [],
+        "removed": [],
+        "unobserved": [],
+        "unchanged": 4
+      }
+    },
+    {
+      "workflow": "erate",
+      "recipe_sha256": "cc34ebb42a9a595053d73e5f2a0eb4cfd721df463e34eec5d36ae644ab66d51f",
+      "rows": 10,
+      "csv_rows": 10,
+      "csv_sha256": "5ba172e4bb1f213396f9de6b01124c95e83919e8a787f81314bc32185b0f8c09",
+      "response_sha256": "2980b2fbb0b64cf7f92b7c21fd1ab0cadc0e2b4ad47514a804942fcafc472d3e",
+      "preview_requests": 0,
+      "export_requests": 0,
+      "publisher_requests": 4,
+      "source_calls": 4,
+      "snapshot_sources": 0,
+      "refreshed_rows": 10,
+      "changes": {
+        "added": [],
+        "changed": [],
+        "removed": [],
+        "unobserved": [],
+        "unchanged": 10
+      }
+    }
+  ]
+}

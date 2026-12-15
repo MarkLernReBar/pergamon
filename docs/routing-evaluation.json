@@ -638,8 +638,8 @@
         ],
         "results": [
           "chess/players.get",
-          "bluesky/profiles.get",
-          "bluesky/profiles.search"
+          "allbiz/profiles.get",
+          "bluesky/profiles.get"
         ],
         "rank": 1,
         "correct": true
@@ -959,8 +959,8 @@
         ],
         "results": [
           "ireland-oireachtas/members.list",
-          "ireland-oireachtas/divisions.list",
-          "scotland-parliament/members.search"
+          "scotland-parliament/members.search",
+          "ireland-oireachtas/divisions.list"
         ],
         "rank": 1,
         "correct": true

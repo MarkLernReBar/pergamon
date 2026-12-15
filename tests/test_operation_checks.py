@@ -36,13 +36,13 @@ def test_directory_matches_the_latest_observed_sample_for_each_operation():
         for provider in directory
         for op in provider["operations"]
     }
-    assert len(checks) == 2840
+    assert len(checks) == 2842
     for key, row in checks.items():
         assert operations[key] == row.model_dump(mode="json")
         assert (DOCS / row.report).is_file()
     assert all(value is None for key, value in operations.items() if key not in checks)
     assert Counter((c.kind, c.status) for c in checks.values()) == {
-        ("publisher", "passed"): 2831,
+        ("publisher", "passed"): 2833,
         ("publisher", "blocked"): 5,
         ("snapshot", "passed"): 3,
         ("local", "passed"): 1,

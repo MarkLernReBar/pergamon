@@ -12,10 +12,11 @@ from contextlib import asynccontextmanager
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from email.utils import parsedate_to_datetime
-from typing import cast
+from typing import Any, cast
 from urllib.parse import urljoin, urlsplit
 
 import httpx
+from curl_cffi.requests import AsyncSession
 from pydantic import JsonValue
 
 from pergamon.config import Settings
@@ -143,6 +144,8 @@ class HttpGateway:
     ) -> None:
         self._settings = settings
         self._resolve_dns = resolve_dns
+        self._transport = transport
+        self._browser: AsyncSession[Any] | None = None
         self._dns_cache: dict[str, float] = {}
         self._cooldown_until: dict[str, float] = {}
         self._limiter = HostLimiter(
@@ -159,6 +162,9 @@ class HttpGateway:
         )
 
     async def close(self) -> None:
+        if self._browser is not None:
+            await self._browser.close()
+            self._browser = None
         await self._client.aclose()
 
     async def _check_dns(self, host: str) -> None:
@@ -258,6 +264,71 @@ class HttpGateway:
             finally:
                 await response.aclose()
 
+    async def _browser_request_once(
+        self,
+        method: str,
+        url: str,
+        *,
+        params: Mapping[str, str | int | float | bool | None] | None,
+        headers: Mapping[str, str] | None,
+        allowed_hosts: tuple[str, ...],
+        timeout_seconds: float | None = None,
+    ) -> HttpResult:
+        """Fetch public HTML with a browser TLS stack when plain httpx is challenged.
+
+        The same fixed-host allow-list, DNS check, host limiter, cooldown and byte
+        budget apply. Redirects remain disabled and are handled by ``request``.
+        """
+        from curl_cffi.requests.exceptions import RequestException
+        from curl_cffi.requests.exceptions import Timeout as CurlTimeout
+
+        ensure_allowed_url(url, allowed_hosts)
+        host = urlsplit(url).hostname or ""
+        await self._check_dns(host)
+        request_headers = dict(headers or {})
+        if host in {"www.sec.gov", "data.sec.gov"}:
+            request_headers.update(self._settings.contact_headers)
+        publisher = _publisher(host)
+        if self._browser is None:
+            self._browser = AsyncSession(impersonate="chrome")
+        async with self._limiter.slot(publisher):
+            remaining = self._cooldown_remaining(publisher)
+            if remaining:
+                raise UpstreamRateLimited(
+                    f"Upstream host is inside an explicit Retry-After cooldown: {host}",
+                    retry_after=math.ceil(remaining),
+                )
+            if method != "GET":
+                raise UpstreamError("Browser upstream requests support GET only")
+            browser_params = (
+                {key: str(value) for key, value in params.items() if value is not None}
+                if params
+                else None
+            )
+            try:
+                response = await self._browser.request(
+                    "GET",
+                    url,
+                    params=browser_params,
+                    headers=request_headers,
+                    timeout=timeout_seconds or self._settings.request_timeout_seconds,
+                    allow_redirects=False,
+                )
+            except CurlTimeout as exc:
+                raise httpx.TimeoutException("Browser upstream request timed out") from exc
+            except RequestException as exc:
+                raise httpx.NetworkError("Browser upstream request failed") from exc
+        content = response.content or b""
+        if len(content) > self._settings.max_response_bytes:
+            raise UpstreamResponseTooLarge("Upstream response exceeds the size limit")
+        return HttpResult(
+            url=str(response.url),
+            status_code=response.status_code,
+            headers={key.lower(): value for key, value in response.headers.items()},
+            content=content,
+            encoding=getattr(response, "encoding", None) or "utf-8",
+        )
+
     async def request(
         self,
         method: str,
@@ -270,6 +341,7 @@ class HttpGateway:
         form_body: Mapping[str, str] | None = None,
         max_redirects: int = 3,
         timeout_seconds: float | None = None,
+        browser: bool = False,
     ) -> HttpResult:
         current_method = method.upper()
         current_url = url
@@ -281,16 +353,26 @@ class HttpGateway:
             result: HttpResult | None = None
             for attempt in range(attempts):
                 try:
-                    result = await self._request_once(
-                        current_method,
-                        current_url,
-                        params=params if redirect_index == 0 else None,
-                        headers=headers,
-                        json_body=current_body,
-                        form_body=current_form,
-                        allowed_hosts=allowed_hosts,
-                        timeout_seconds=timeout_seconds,
-                    )
+                    if browser and self._transport is None:
+                        result = await self._browser_request_once(
+                            current_method,
+                            current_url,
+                            params=params if redirect_index == 0 else None,
+                            headers=headers,
+                            allowed_hosts=allowed_hosts,
+                            timeout_seconds=timeout_seconds,
+                        )
+                    else:
+                        result = await self._request_once(
+                            current_method,
+                            current_url,
+                            params=params if redirect_index == 0 else None,
+                            headers=headers,
+                            json_body=current_body,
+                            form_body=current_form,
+                            allowed_hosts=allowed_hosts,
+                            timeout_seconds=timeout_seconds,
+                        )
                 except (
                     httpx.TimeoutException,
                     httpx.NetworkError,
@@ -362,6 +444,7 @@ class HttpGateway:
         params: Mapping[str, str | int | float | bool | None] | None = None,
         headers: Mapping[str, str] | None = None,
         timeout_seconds: float | None = None,
+        browser: bool = False,
     ) -> HttpResult:
         return await self.request(
             "GET",
@@ -370,6 +453,7 @@ class HttpGateway:
             params=params,
             headers=headers,
             timeout_seconds=timeout_seconds,
+            browser=browser,
         )
 
     async def post_json(

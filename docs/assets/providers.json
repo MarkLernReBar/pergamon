@@ -931,6 +931,55 @@
     ]
   },
   {
+    "id": "allbiz",
+    "name": "AllBiz Business Directory",
+    "category": "Business",
+    "website": "https://www.allbiz.com",
+    "license": "AllBiz public directory listings; verify current terms and treat listed contacts and firmographics as directory claims, not independently verified facts",
+    "credit": "AllBiz",
+    "operations": [
+      {
+        "id": "businesses.search",
+        "summary": "Search one page of public AllBiz business listings by name and location.",
+        "required": [
+          "query"
+        ],
+        "optional": [
+          "location",
+          "limit"
+        ],
+        "example": {
+          "query": "Magnetic Ticket",
+          "location": "Dallas, TX",
+          "limit": 2
+        },
+        "check": {
+          "status": "passed",
+          "kind": "publisher",
+          "checked_on": "2026-12-15",
+          "report": "verification/adapters-20261215015132000000.jsonl"
+        }
+      },
+      {
+        "id": "profiles.get",
+        "summary": "Read an AllBiz business profile and its listed contacts by exact URL.",
+        "required": [
+          "url"
+        ],
+        "optional": [],
+        "example": {
+          "url": "https://www.allbiz.com/business/magnetic-ticket-label-corporation_1i-214-634-8600"
+        },
+        "check": {
+          "status": "passed",
+          "kind": "publisher",
+          "checked_on": "2026-12-15",
+          "report": "verification/adapters-20261215015132000000.jsonl"
+        }
+      }
+    ]
+  },
+  {
     "id": "alphafold",
     "name": "AlphaFold Protein Structure Database",
     "category": "Science & health",

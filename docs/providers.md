@@ -6,6 +6,7 @@ Generated from the live provider registry. Do not edit by hand.
 |---|---|---|
 | **adsb.lol** (`adsb-lol`) | `aircraft.nearby` | adsb.lol open data terms (community ADS-B feeders) — adsb.lol community ADS-B feeders |
 | **AdViews television commercials** (`adviews`) | `commercials.search`, `commercials.get` | Catalog metadata published by Internet Archive for the Duke University Libraries AdViews collection. The commercials are third-party advertising and rights vary, so this provider links to them and does not copy them. — AdViews, D'Arcy Masius Benton & Bowles Archives, Hartman Center, Duke University Libraries, via Internet Archive |
+| **AllBiz Business Directory** (`allbiz`) | `businesses.search`, `profiles.get` | AllBiz public directory listings; verify current terms and treat listed contacts and firmographics as directory claims, not independently verified facts — AllBiz |
 | **AlphaFold Protein Structure Database** (`alphafold`) | `predictions.get` | CC BY 4.0 — AlphaFold DB / EMBL-EBI and Google DeepMind |
 | **ArcGIS public GIS layers** (`arcgis`) | `layers.query`, `catalog.search` | Dataset-specific licenses; ArcGIS terms apply — ArcGIS publisher |
 | **ARES Czech Business Register** (`ares-cz`) | `organizations.get` | Czech public register data; terms apply — ARES / Czech Ministry of Finance |

@@ -825,6 +825,8 @@ def declared_cases() -> list[Case]:
         Case("consolidated-screening-list", "entities.search", {"query": "Supachoke", "limit": 2}),
         Case("fema-nfhl", "flood_zones.lookup", {"latitude": 25.7617, "longitude": -80.1918}),
         Case("noaa-storm-events", "events.search", {"year": 2025, "state": "Georgia", "event_type": "Thunderstorm Wind", "limit": 2}),
+        Case("allbiz", "businesses.search", {"query": "Magnetic Ticket", "location": "Dallas, TX", "limit": 2}),
+        Case("allbiz", "profiles.get", {"url": "https://www.allbiz.com/business/magnetic-ticket-label-corporation_1i-214-634-8600"}),
         Case("iapd", "firms.search", {"query": "Edward Jones", "limit": 2}),
         Case("iapd", "individuals.search", {"query": "Ronald Smith", "limit": 2}),
         Case("digitalnz", "records.search", {"query": "climate", "limit": 2}),

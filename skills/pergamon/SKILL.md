@@ -1,6 +1,6 @@
 ---
 name: pergamon
-description: Use Pergamon, the self-hosted public/open data gateway, to search and fetch records from 1,791 built-in providers (Crossref, PubMed, arXiv, SEC, USAspending, World Bank, job boards, Socrata, CKAN, GBIF, Open-Meteo, UniProt, and more) over HTTP or MCP. Covers provider discovery, capability schemas, execution, provenance handling, error retry rules, and the hard limits on unsafe or paid sources.
+description: Use Pergamon, the self-hosted public/open data gateway, to search and fetch records from 1,792 built-in providers (Crossref, PubMed, arXiv, SEC, USAspending, World Bank, job boards, Socrata, CKAN, GBIF, Open-Meteo, UniProt, and more) over HTTP or MCP. Covers provider discovery, capability schemas, execution, provenance handling, error retry rules, and the hard limits on unsafe or paid sources.
 ---
 
 # Pergamon
@@ -49,7 +49,7 @@ Check `configuration_error` on this gateway. Treat `check` as a dated sample for
 operation. Check the original identifiers, publication date and sources on the actual result.
 Pass a supported record link such as `https://pypi.org/project/httpx/` to `plan` before a read.
 
-Use `pergamon skills` or the MCP resource `pergamon://skills` to find a task guide. Read
+Use `pergamon skills` or the MCP resource `pergamon://skills` to find a task guide. For business directory profiles and listed contacts, read `pergamon-account-research`. Read
 just one with `pergamon skills pergamon-company` or `pergamon://skills/pergamon-company`.
 Without a local checkout, use `uvx --from git+https://github.com/MarkLernReBar/pergamon.git pergamon`
 in place of `uv run pergamon`. A local plan does not confirm remote availability.

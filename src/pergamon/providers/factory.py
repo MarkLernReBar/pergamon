@@ -38,6 +38,7 @@ from pergamon.providers import (
     version_docs,
     washington_bills,
 )
+from pergamon.providers.allbiz import AllBizAdapter
 from pergamon.providers.base import SourceAdapter
 from pergamon.providers.careers import CareerPages
 from pergamon.providers.cms import WikidataAdapter, WikipediaAdapter, WordPressAdapter
@@ -100,6 +101,7 @@ from pergamon.providers.uk_charities import OpenCharitiesAdapter
 
 def build_adapters(settings: Settings, http: HttpGateway) -> list[SourceAdapter]:
     adapters: list[SourceAdapter] = [
+        AllBizAdapter(http),
         advertising_archive.AdViewsAdapter(http),
         fleet_sales.FleetSalesAdapter(http),
         trending_searches.TrendingSearchesAdapter(http),

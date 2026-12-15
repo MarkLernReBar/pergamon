@@ -17,6 +17,18 @@
     "checked_on": "2026-12-13",
     "report": "benchmarks/0.6/operations.json"
   },
+  "allbiz:businesses.search": {
+    "status": "passed",
+    "kind": "publisher",
+    "checked_on": "2026-12-15",
+    "report": "verification/adapters-20261215015132000000.jsonl"
+  },
+  "allbiz:profiles.get": {
+    "status": "passed",
+    "kind": "publisher",
+    "checked_on": "2026-12-15",
+    "report": "verification/adapters-20261215015132000000.jsonl"
+  },
   "alphafold:predictions.get": {
     "status": "passed",
     "kind": "publisher",

@@ -40,7 +40,6 @@
   .trial .deck { font-size: 16px; }
   .trial .panels { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
   .trial .panels a { padding: 10px 2px; text-align: center; font-size: 13px; }
-  .trial .eyebrow { margin-top: 30px; }
   .scoreboard { margin: 24px 0 8px; }
   .method { margin-bottom: 14px; }
   .chooser { grid-template-columns: 1fr 1.1fr; gap: 10px; }

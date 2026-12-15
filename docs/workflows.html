@@ -6,9 +6,9 @@
   <title>Workflow playground · Pergamon</title>
   <meta name="description" content="Choose a Pergamon workflow, edit its inputs and copy the exact command, request or tool call. Nothing runs on this page." />
   <link rel="icon" href="assets/mark.svg" />
-  <link rel="stylesheet" href="assets/site.css?v=6314315555" />
-  <link rel="stylesheet" href="assets/coverage.css?v=80ec7366ec" />
-  <link rel="stylesheet" href="assets/workflows.css?v=334b5f202c" />
+  <link rel="stylesheet" href="assets/site.css?v=dfbb3760fd" />
+  <link rel="stylesheet" href="assets/coverage.css?v=e9d38b5bf2" />
+  <link rel="stylesheet" href="assets/workflows.css?v=122aef0849" />
   <script defer src="assets/workflows.js?v=a5852b245d"></script>
 </head>
 <body>
@@ -20,11 +20,10 @@
       <a href="coverage.html">Coverage</a>
       <a href="results.html">Benchmarks</a>
     </nav>
-    <p class="eyebrow">Field guide &nbsp; / &nbsp; Workflows</p>
     <h1>Build a repeatable lookup</h1>
     <p class="deck">See a saved result, edit the inputs and copy a request for your agent or terminal.
       This page builds requests locally. Run them on your own machine to get fresh records.</p>
-    <button type="button" id="jump-editor" hidden>Jump to the workflow editor ↓</button>
+    <button type="button" id="jump-editor" hidden>Open workflow editor</button>
 
     <p id="state" class="wf-state" role="status" aria-live="polite">Loading workflows…</p>
     <div id="failed" class="wf-notice" role="alert" hidden>
@@ -50,7 +49,7 @@
 
       <section class="wf-panel" id="panel" aria-labelledby="wf-title">
         <div id="recipe-banner" class="wf-recipe-banner" hidden>
-          <p class="wf-kicker">Reviewed recipe · <span id="rb-workflow"></span></p>
+          <p><strong>Reviewed recipe · <span id="rb-workflow"></span></strong></p>
           <p id="rb-summary"></p>
           <p class="wf-hint"><span id="rb-mode"></span>
             <span id="rb-edited" hidden>You have changed it from the reviewed version.</span>
@@ -59,58 +58,61 @@
         <h2 id="wf-title" tabindex="-1"></h2>
         <p id="wf-scope" class="wf-scope"></p>
         <div class="wf-actions">
-          <button type="button" class="wf-link" data-jump="saved-title" id="jump-saved" hidden>See saved result ↓</button>
-          <button type="button" class="wf-link" data-jump="cmd-title">Get request ↓</button>
+          <button type="button" class="wf-link" data-jump="saved-title" id="jump-saved" hidden>See saved result</button>
+          <button type="button" class="wf-link" data-jump="cmd-title">Get request</button>
         </div>
         <details id="wf-limits-box" class="wf-limits">
           <summary>Coverage and limits</summary>
           <ul id="wf-limits"></ul>
         </details>
 
-        <form id="wf-form" novalidate autocomplete="off">
-          <fieldset>
-            <legend>Inputs</legend>
-            <div id="wf-fields"></div>
-          </fieldset>
-          <fieldset>
-            <legend>Run options</legend>
-            <div class="wf-field">
-              <label for="wf-limit">Records per starting source</label>
-              <input id="wf-limit" type="number" inputmode="numeric" min="1" max="20" step="1" aria-describedby="wf-limit-hint wf-limit-error" />
-              <p id="wf-limit-hint" class="wf-hint">A whole number from 1 to 20. Linked detail is added on top.</p>
-              <p id="wf-limit-error" class="wf-error" hidden></p>
+        <div class="wf-build">
+          <form id="wf-form" novalidate autocomplete="off">
+            <fieldset>
+              <legend>Inputs</legend>
+              <div id="wf-fields"></div>
+            </fieldset>
+            <fieldset>
+              <legend>Run options</legend>
+              <div class="wf-field">
+                <label for="wf-limit">Records per starting source</label>
+                <input id="wf-limit" type="number" inputmode="numeric" min="1" max="20" step="1" aria-describedby="wf-limit-hint wf-limit-error" />
+                <p id="wf-limit-hint" class="wf-hint">A whole number from 1 to 20. Linked detail is added on top.</p>
+                <p id="wf-limit-error" class="wf-error" hidden></p>
+              </div>
+              <div class="wf-choice" role="radiogroup" aria-label="Run mode">
+                <label><input type="radio" name="mode" value="preview" checked />
+                  <span><b>Preview</b> Check the inputs and list the calls the workflow would make. Contacts nothing.</span></label>
+                <label><input type="radio" name="mode" value="run" />
+                  <span><b>Run</b> Fetch records from the public sources and return a cited table.</span></label>
+              </div>
+              <label class="wf-check"><input type="checkbox" id="wf-fresh" />
+                <span><b>Fresh</b> Skip cached source responses. Applies to runs only.</span></label>
+            </fieldset>
+            <button type="button" id="wf-reset" class="wf-secondary">Reset to the example</button>
+          </form>
+          <div class="wf-preview">
+            <h3 id="cmd-title" tabindex="-1">Copy the request</h3>
+            <div class="terminal wf-cmd">
+              <div class="bar">
+                <div id="modes" role="group" aria-label="Request format">
+                  <button type="button" data-mode="cli" aria-pressed="true">CLI</button>
+                  <button type="button" data-mode="http" aria-pressed="false">HTTP</button>
+                  <button type="button" data-mode="mcp" aria-pressed="false">MCP</button>
+                </div>
+                <button type="button" id="wf-copy" data-copy="sample">Copy</button>
+              </div>
+              <pre id="sample" tabindex="0" aria-labelledby="cmd-title"></pre>
             </div>
-            <div class="wf-choice" role="radiogroup" aria-label="Run mode">
-              <label><input type="radio" name="mode" value="preview" checked />
-                <span><b>Preview</b> Check the inputs and list the calls the workflow would make. Contacts nothing.</span></label>
-              <label><input type="radio" name="mode" value="run" />
-                <span><b>Run</b> Fetch records from the public sources and return a cited table.</span></label>
+            <p id="sample-note" class="wf-hint"></p>
+            <div id="problems" class="wf-problems" hidden>
+              <p><b>Fix these inputs to see the request.</b></p>
+              <ul id="problem-list"></ul>
+              <button type="button" id="drop-unknown" class="wf-link" hidden>Remove the unknown inputs</button>
             </div>
-            <label class="wf-check"><input type="checkbox" id="wf-fresh" />
-              <span><b>Fresh</b> Skip cached source responses. Applies to runs only.</span></label>
-          </fieldset>
-          <button type="button" id="wf-reset" class="wf-secondary">Reset to the example</button>
-        </form>
-
-        <h3 id="cmd-title" tabindex="-1">Copy the request</h3>
-        <div class="terminal wf-cmd">
-          <div class="bar">
-            <div id="modes" role="group" aria-label="Request format">
-              <button type="button" data-mode="cli" aria-pressed="true">CLI</button>
-              <button type="button" data-mode="http" aria-pressed="false">HTTP</button>
-              <button type="button" data-mode="mcp" aria-pressed="false">MCP</button>
-            </div>
-            <button type="button" id="wf-copy" data-copy="sample">Copy</button>
+            <p id="copy-status" class="wf-hint" role="status" aria-live="polite"></p>
           </div>
-          <pre id="sample" tabindex="0" aria-labelledby="cmd-title"></pre>
         </div>
-        <p id="sample-note" class="wf-hint"></p>
-        <div id="problems" class="wf-problems" hidden>
-          <p><b>Fix these inputs to see the request.</b></p>
-          <ul id="problem-list"></ul>
-          <button type="button" id="drop-unknown" class="wf-link" hidden>Remove the unknown inputs</button>
-        </div>
-        <p id="copy-status" class="wf-hint" role="status" aria-live="polite"></p>
 
         <h3 id="recipe-title">Save or open a recipe</h3>
         <p class="wf-hint">A recipe is a small JSON file holding the workflow, its inputs and the record limit. It never
@@ -154,7 +156,7 @@
             <summary id="saved-sources-title"></summary>
             <ul id="saved-sources"></ul>
           </details>
-          <button type="button" class="wf-link" data-jump="wf-title">Back to inputs ↑</button>
+          <button type="button" class="wf-link" data-jump="wf-title">Back to inputs</button>
         </section>
       </section>
     </div>

@@ -16,6 +16,23 @@ let selectedAlternative;
 let categoryMeta = new Map();
 let categoryRows = [];
 
+// Each featured answer has its own publisher records and the matching workflow.
+const specimens = byId("specimens");
+for (const button of specimens.children) {
+  button.addEventListener("click", () => {
+    if (button.getAttribute("aria-pressed") === "true") return;
+    byId("answer").classList.add("changed");
+    for (const choice of specimens.children) {
+      const selected = choice === button;
+      choice.setAttribute("aria-pressed", String(selected));
+      byId(choice.value + "-answer").hidden = !selected;
+      byId(choice.value + "-proof").hidden = !selected;
+    }
+    byId("show-proof").textContent = button.dataset.label;
+    byId("example-flow").hash = byId("proof-flow").hash = button.value;
+  });
+}
+specimens.hidden = false;
 byId("show-proof").addEventListener("click", () => byId("proof").showModal());
 const menu = byId("menu");
 const navigation = byId("navigation");
@@ -85,7 +102,7 @@ function selectedCall() {
 function showRequest() {
   const request = formatRequest(selectedCall());
   byId("request-setup").dataset.connect = mode;
-  byId("request-setup").textContent = "Set up " + mode + " ↗";
+  byId("request-setup").textContent = "Set up " + mode;
   byId("sample").textContent = request.text;
   byId("hint").textContent = request.hint;
   for (const button of modes.children) {
@@ -164,9 +181,14 @@ function selectOperation(id) {
 function selectProvider(provider, operationId) {
   source = provider;
   mobile.value = source.id;
-  for (const button of list.children) {
-    button.setAttribute("aria-pressed", String(button.value === source.id));
+  const previous = list.querySelector('[aria-pressed="true"]');
+  if (previous) {
+    previous.tabIndex = -1;
+    previous.setAttribute("aria-pressed", "false");
   }
+  const current = list.children[mobile.selectedIndex];
+  current.tabIndex = 0;
+  current.setAttribute("aria-pressed", "true");
   byId("provider").textContent = source.name;
   byId("website").href = source.website;
   byId("access").textContent =
@@ -183,33 +205,46 @@ function selectProvider(provider, operationId) {
   selectOperation(operationId);
 }
 
+// Index the directory once. Keep short identifiers whole, as in task search.
+const operationTerms = new Map();
+const providerNames = new Map();
+function indexOperations() {
+  for (const item of providers) {
+    const name = [item.id, item.name, shortNames[item.id]].join(" ");
+    providerNames.set(item, tokens(name));
+    for (const op of item.operations) {
+      const subject = [op.id, op.summary, ...op.required].join(" ");
+      const filters = op.optional.join(" ");
+      operationTerms.set(op, {
+        subject: tokens(subject),
+        filters: tokens(filters),
+        directory: tokens([name, item.category, subject, filters].join(" ").replaceAll("-", " ")),
+      });
+    }
+  }
+}
+
 function filter(initial) {
-  const words = query.value.toLowerCase().trim().split(/\s+/);
+  const text = query.value.trim().toLowerCase();
+  const publisherHit = publisherMatch(text);
+  const words = publisherHit ? [] : tokens(text.replaceAll("-", " "));
   const matches = new Map();
   for (const item of activeTask?.sources || providers) {
     if (category.value && item.category !== category.value) continue;
     if (keyless.checked && item.setting) continue;
-    const match = item.operations.find((op) => {
-      const text = [
-        item.id,
-        item.name,
-        item.category,
-        op.id,
-        op.summary,
-        ...op.required,
-        ...op.optional,
-      ]
-        .join(" ")
-        .toLowerCase();
-      return words.every((word) => text.includes(word));
-    });
-    if (match) {
-      const defaultOp =
-        !query.value.trim() && item === activeTask?.sources[0] && activeTask.operation;
-      matches.set(item, defaultOp || match.id);
-    }
+    if (publisherHit && !publisherHit.sources.includes(item)) continue;
+    const accepts = (op) => words.every((word) => contains(operationTerms.get(op).directory, word));
+    const match = item.operations.find(accepts);
+    if (!match) continue;
+    const keep = !initial && item === source && accepts(operation);
+    const primary = !text && item === activeTask?.sources[0] && activeTask.operation;
+    matches.set(item, keep ? operation.id : primary || match.id);
   }
   const visible = [...matches.keys()];
+  const exact = (item) => item.id === text || item.name.toLowerCase() === text ||
+    shortNames[item.id]?.toLowerCase() === text;
+  const named = text && visible.find(exact);
+  if (named) visible.sort((a, b) => Number(b === named) - Number(a === named));
   const count = visible.length;
   const total = visible.reduce((sum, item) => sum + item.operations.length, 0);
   byId("tally").textContent =
@@ -220,29 +255,29 @@ function filter(initial) {
     (total === 1 ? " operation" : " operations");
   byId("empty").hidden = count !== 0;
   byId("results").hidden = count === 0;
-  list.replaceChildren();
-  mobile.replaceChildren();
-  if (!count) return;
+  const buttons = document.createDocumentFragment();
+  const options = document.createDocumentFragment();
   for (const item of visible) {
     const button = document.createElement("button");
     button.type = "button";
     button.value = item.id;
+    button.tabIndex = -1;
     button.append(item.name);
+    button.setAttribute("aria-pressed", "false");
     const size = document.createElement("small");
     size.textContent = item.operations.length;
     button.append(size);
-    button.addEventListener("click", () => {
-      selectProvider(item, matches.get(item));
-      saveSelection();
-    });
-    list.append(button);
+    buttons.append(button);
     const option = new Option(item.name, item.id);
     option.dataset.operation = matches.get(item);
-    mobile.add(option);
+    options.append(option);
   }
+  list.replaceChildren(buttons);
+  mobile.replaceChildren(options);
+  if (!count) return;
   const preferred = initial
     ? initial.get("provider") || activeTask?.providers[0] || "crossref"
-    : source?.id;
+    : named?.id || source?.id;
   const selected = visible.find((item) => item.id === preferred) || visible[0];
   const op =
     initial?.get("operation") ||
@@ -265,6 +300,7 @@ function reset() {
 
 for (const button of document.querySelectorAll("[data-copy]")) {
   const caption = button.textContent;
+  let resetCaption;
   button.addEventListener("click", async () => {
     const block = byId(button.dataset.copy);
     try {
@@ -277,7 +313,8 @@ for (const button of document.querySelectorAll("[data-copy]")) {
       getSelection().addRange(range);
       button.textContent = "Selected · copy manually";
     }
-    setTimeout(() => {
+    clearTimeout(resetCaption);
+    resetCaption = setTimeout(() => {
       button.textContent = caption;
     }, 2400);
   });
@@ -329,7 +366,7 @@ function selectClient(client) {
   byId("setup").textContent = entry.command;
   byId("instructions").textContent = entry.text;
   byId("guide").href = docs + entry.guide;
-  byId("guide").textContent = "Read the " + client + " guide ↗";
+  byId("guide").textContent = "Read the " + client + " guide";
   for (const option of byId("clients").children) {
     option.setAttribute("aria-pressed", String(option.textContent === client));
   }
@@ -413,9 +450,10 @@ moreTopics.addEventListener("click", () => expandTopics(moreTopics.getAttribute(
 let tasks = [];
 let activeTask;
 let page = 0;
+let matchCount = 0;
 let topic = "";
 
-// Use common short names in the small cards. The explorer shows full provider names.
+// Use common short names in the task list. The explorer shows full provider names.
 const shortNames = {
   allbiz: "AllBiz",
   iapd: "SEC IAPD",
@@ -483,16 +521,15 @@ function taskMatch(task, words) {
   // A category names a family of tasks. Matching "contacts" against every
   // business registry would imply they all provide contact details.
   const categoryQuery = taskQuery.value.trim().toLowerCase() === task.category.toLowerCase() ||
-    (words.length === 1 && words[0] === tokens(task.category)[0]);
-  const shared = tokens([task.title, task.terms, categoryQuery ? task.category : ""].join(" "));
+    (words.length === 1 && words[0] === task.categoryWords[0]);
+  const shared = categoryQuery ? task.withCategory : task.keywords;
   let first;
   for (const item of task.sources) {
-    const names = tokens([item.id, item.name, shortNames[item.id]].join(" "));
+    const names = providerNames.get(item);
     const remaining = words.filter((term) => !contains(shared, term) && !contains(names, term));
     const operations = item.operations.filter((op) => {
       if (!remaining.length) return true;
-      const subject = tokens([op.id, op.summary, ...op.required].join(" "));
-      const filters = tokens(op.optional.join(" "));
+      const {subject, filters} = operationTerms.get(op);
       // Optional filters can narrow a topic, but a ZIP lookup alone isn't a home search.
       const relevant = remaining.length < words.length || remaining.some(term => contains(subject, term));
       return relevant && remaining.every(term => contains(subject, term) || contains(filters, term));
@@ -615,6 +652,13 @@ function indexTopics(groups) {
 
 let relatedTasks;
 
+function accessLabel(item) {
+  if (!item.setting) return "No API key";
+  if (item.setting === "PERGAMON_CONTACT_EMAIL") return "Contact email";
+  if (item.setting === "PERGAMON_FILINGS_DIR") return "Local import";
+  return item.setting.endsWith("_TOKEN") ? "Token required" : "API key required";
+}
+
 function taskCard({ task, item, op, summary }) {
   const card = document.createElement("a");
   card.className = "task";
@@ -637,25 +681,32 @@ function taskCard({ task, item, op, summary }) {
   const title = document.createElement("strong");
   title.textContent = task.title;
   const sources = document.createElement("span");
-  const names = [item, ...task.sources.filter((s) => s !== item)].map(
-    (s) => shortNames[s.id] || s.name,
-  );
-  const visible = names.slice(0, 2).join(" · ").length > 27 ? 1 : 2;
-  sources.textContent = names.slice(0, visible).join(" · ");
-  if (names.length > visible) {
+  sources.textContent = shortNames[item.id] || item.name;
+  if (task.sources.length > 1) {
     const more = document.createElement("small");
-    more.textContent = "+" + (names.length - visible);
+    more.textContent = "+" + (task.sources.length - 1);
+    more.title = "Other providers for this task";
     sources.append(more);
   }
-  card.append(icon, title);
+  const description = document.createElement("div");
+  description.append(title);
   if (summary || taskQuery.value.trim()) {
     const detail = document.createElement("p");
     detail.className = "suggested-operation";
     detail.textContent = summary || item.operations.find((entry) => entry.id === op).summary;
-    card.append(detail);
-    sources.textContent = item.name + " · " + (item.setting ? "Setup required" : "No API key");
+    description.append(detail);
   }
-  card.append(sources);
+  sources.className = "task-source";
+  const access = document.createElement("span");
+  access.className = "task-access";
+  access.textContent = accessLabel(item);
+  const arrow = document.createElementNS(icon.namespaceURI, "svg");
+  arrow.setAttribute("class", "icon");
+  arrow.setAttribute("aria-hidden", "true");
+  const use = document.createElementNS(icon.namespaceURI, "use");
+  use.setAttribute("href", "#forward");
+  arrow.append(use);
+  card.append(icon, description, sources, access, arrow);
   return card;
 }
 
@@ -673,7 +724,10 @@ function indexHosts() {
   for (const item of providers) {
     for (const name of [new URL(item.website).hostname, ...(item.discovery_hosts || [])]) {
       const host = bareHost(name);
-      hosts.set(host, [...(hosts.get(host) || []), item]);
+      const sources = hosts.get(host) || [];
+      if (item.id === host.split(".")[0]) sources.unshift(item);
+      else sources.push(item);
+      hosts.set(host, sources);
     }
   }
 }
@@ -733,6 +787,7 @@ function showPublisher(match) {
   byId("topics").hidden = byId("cards").hidden = document.querySelector(".pager").hidden = !!match;
   document.querySelector(".topic-bar").hidden = !!match;
   byId("empty-advice").hidden = !!match;
+  byId("reset-topic").hidden = true;
   byId("browse").textContent = match ? "Publisher lookup" : taskQuery.value.trim() ? "Matching tasks" : "Explore by task";
   byId("task-empty-title").textContent = match ? "No registered publisher" : "No tasks found";
   byId("task-empty-note").hidden = !match;
@@ -743,7 +798,9 @@ function showPublisher(match) {
   if (publisher.host === match.host) return;
   publisher.host = match.host;
   publisher.sources = match.sources;
-  byId("publisher-note").textContent = "Registered publisher · " + match.host;
+  byId("publisher-note").textContent = match.sources.length > 1
+    ? "Choose a source on " + match.host
+    : "Matched " + match.host;
   const group = byId("publisher-sources");
   group.hidden = match.sources.length < 2;
   group.replaceChildren(
@@ -782,7 +839,7 @@ function renderTasks() {
   let matches = tasks.map((task) => taskMatch(task, queryTerms)).filter(Boolean);
   // A request for a bank should put a banking task ahead of World Bank procurement.
   const titleHits = ({ task }) =>
-    queryTerms.filter((word) => contains(tokens(task.title), word)).length;
+    queryTerms.filter((word) => contains(task.titleWords, word)).length;
   if (queryTerms.length) {
     matches.sort((a, b) => titleHits(b) - titleHits(a));
   } else if (!topic) {
@@ -797,24 +854,29 @@ function renderTasks() {
     matches = relatedTasks(taskQuery.value);
   }
   // Different tasks can lead to the same operation. Keep the best match in each view.
-  function inCategory(category) {
-    const seen = new Set();
-    return matches.filter(({task, item, op}) => {
-      if (category && task.category !== category) return false;
-      if (!queryTerms.length) return true;
-      const key = item.id + ":" + op;
-      if (seen.has(key)) return false;
-      seen.add(key);
-      return true;
-    });
+  const views = new Map();
+  for (const button of byId("topics").children) views.set(button.value, new Map());
+  for (const hit of matches) {
+    const key = queryTerms.length ? hit.item.id + ":" + hit.op : hit.task.id;
+    for (const category of ["", hit.task.category]) {
+      const view = views.get(category);
+      if (!view.has(key)) view.set(key, hit);
+    }
   }
   for (const button of byId("topics").children) {
     button.setAttribute("aria-pressed", String(button.value === topic));
-    const count = inCategory(button.value).length;
+    const count = views.get(button.value).size;
     button.querySelector("span").textContent = count;
     button.disabled = !count && button.value !== topic && button.value !== "";
   }
-  const filtered = inCategory(topic);
+  byId("topics").classList.toggle("filtered", !!queryTerms.length);
+  const filtered = [...views.get(topic).values()];
+  matchCount = filtered.length;
+  const outside = topic && !matchCount && matches.length;
+  byId("reset-topic").hidden = !outside;
+  byId("empty-advice").textContent = outside
+    ? "This search has matches in other categories."
+    : "Try a provider like PubMed or a topic like company filings.";
   const start = page * perPage;
   const row = filtered.slice(start, start + perPage);
   byId("related-note").hidden = !row[0]?.summary;
@@ -836,7 +898,12 @@ function mountTasks(groups) {
   const index = new Map(providers.map((item) => [item.id, item]));
   tasks = groups.map((group) => {
     const sources = group.providers.map((id) => index.get(id));
-    return { ...group, sources, category: sources[0].category };
+    const category = sources[0].category;
+    const titleWords = tokens(group.title);
+    const keywords = [...titleWords, ...tokens(group.terms || "")];
+    const categoryWords = tokens(category);
+    return { ...group, sources, category, titleWords, keywords, categoryWords,
+      withCategory: [...keywords, ...categoryWords] };
   });
   const categories = [...new Set(tasks.map((task) => task.category))];
   const ordered = [
@@ -848,33 +915,37 @@ function mountTasks(groups) {
   for (const name of ["", ...first, ...ordered.filter((name) => !first.includes(name))]) {
     const button = document.createElement("button");
     button.value = name;
-    button.append(name || "All", document.createElement("span"));
+    button.append(name || "All tasks", document.createElement("span"));
     const meta = categoryMeta.get(name);
     if (meta) button.title = meta.description;
     button.addEventListener("click", () => {
       topic = name;
       expandTopics(false);
       firstPage();
-      if (button.getBoundingClientRect().top < 0) byId("tasks").scrollIntoView();
+      byId("topics").scrollTop = 0;
+      if (byId("browse").getBoundingClientRect().top < 0) byId("tasks").scrollIntoView();
     });
     byId("topics").append(button);
   }
-  for (const button of byId("publisher-modes").children) {
-    button.addEventListener("click", () => {
-      mode = button.textContent;
-      publisherRequest();
-      if (source) showRequest();
-    });
-  }
   byId("publisher-ops").addEventListener("change", () => publisherOperation(byId("publisher-ops").value));
-  taskQuery.addEventListener("input", firstPage);
+  function browseTasks() {
+    if (byId("tasks").hidden) {
+      history.pushState(null, "", location.pathname + "#tasks");
+      setDirectory(false);
+    }
+  }
+  taskQuery.addEventListener("input", () => {
+    browseTasks();
+    firstPage();
+  });
   taskQuery.addEventListener("keydown", (event) => {
-    if (event.key === "Enter" && !event.isComposing && publisher.host) {
+    if (event.key === "Enter" && !event.isComposing) {
       event.preventDefault();
-      byId("publisher-open").click();
+      byId("task-search").requestSubmit();
     }
   });
   function showMatches() {
+    browseTasks();
     expandTopics(false);
     byId("browse").focus({ preventScroll: true });
     byId("tasks").scrollIntoView();
@@ -884,7 +955,7 @@ function mountTasks(groups) {
     const cards = byId("cards");
     if (publisher.host && publisher.sources.length === 1) {
       byId("publisher-open").click();
-    } else if (!cards.hidden && cards.childElementCount === 1 && taskQuery.value.trim() && byId("related-note").hidden) {
+    } else if (!cards.hidden && matchCount === 1 && taskQuery.value.trim() && byId("related-note").hidden) {
       cards.firstElementChild.click();
     } else {
       showMatches();
@@ -898,6 +969,11 @@ function mountTasks(groups) {
       showMatches();
     });
   }
+  byId("reset-topic").addEventListener("click", () => {
+    topic = "";
+    firstPage();
+    showMatches();
+  });
   byId("clear-task").addEventListener("click", () => {
     taskQuery.value = topic = "";
     firstPage();
@@ -910,6 +986,7 @@ function mountTasks(groups) {
     byId(id).addEventListener("click", () => {
       page += delta;
       renderTasks();
+      byId("browse").focus({ preventScroll: true });
       if (byId("cards").getBoundingClientRect().top < 0) byId("tasks").scrollIntoView();
     });
   }
@@ -917,12 +994,19 @@ function mountTasks(groups) {
   byId("tasks-fallback").hidden = true;
 }
 
+function setDirectory(showSources) {
+  byId("tasks").hidden = showSources;
+  byId("sources").hidden = !showSources;
+}
+
 function readSelection() {
+  setDirectory(location.hash === "#sources");
   const params = new URLSearchParams(location.search);
   selectedAlternative = params.get("alternative");
   byId("service").value = selectedAlternative || "";
   showComparison();
   mode = ["CLI", "MCP", "HTTP"].includes(params.get("format")) ? params.get("format") : "CLI";
+  if (publisher.host) publisherRequest();
   activeTask = tasks.find((task) => task.id === params.get("task"));
   byId("heading").textContent = activeTask?.title || "Source explorer";
   byId("scope").hidden = !activeTask;
@@ -978,7 +1062,7 @@ async function loadAlternatives() {
     url.searchParams.set("format", mode);
     openSources(url);
   });
-  byId("alternatives").hidden = false;
+  byId("alternatives").hidden = !providers;
 }
 
 async function loadStudy() {
@@ -1068,19 +1152,24 @@ async function loadStudy() {
 
 async function load() {
   byId("search-state").hidden = false;
-  try {
-    const categoryResponse = await fetch("assets/categories.json");
-    if (categoryResponse.ok) {
-      categoryRows = await categoryResponse.json();
-      categoryMeta = new Map(categoryRows.map((row) => [row.name, row]));
-    }
-  } catch (error) {
-    console.error(error);
+  setDirectory(location.hash === "#sources");
+  const [catalog, groups, categories] = await Promise.allSettled(
+    ["providers", "tasks", "categories"].map(async (name) => {
+      const response = await fetch("assets/" + name + ".json");
+      if (!response.ok) throw new Error(name + " directory unavailable");
+      return response.json();
+    }),
+  );
+  if (catalog.status === "rejected") throw catalog.reason;
+  providers = catalog.value;
+  if (categories.status === "fulfilled") {
+    categoryRows = categories.value;
+    categoryMeta = new Map(categoryRows.map((row) => [row.name, row]));
+  } else {
+    console.error(categories.reason);
   }
-  const response = await fetch("assets/providers.json");
-  if (!response.ok) throw new Error("Source index unavailable");
-  providers = await response.json();
   indexHosts();
+  indexOperations();
   if (!categoryRows.length) {
     categoryRows = [...new Set(providers.map((item) => item.category))]
       .sort()
@@ -1091,24 +1180,17 @@ async function load() {
     category.add(new Option(label, row.name));
   }
   try {
-    const response = await fetch("assets/tasks.json");
-    if (!response.ok) throw new Error("Task directory unavailable");
-    mountTasks(await response.json());
+    if (groups.status === "rejected") throw groups.reason;
+    mountTasks(groups.value);
   } catch (error) {
     byId("search-state").textContent = "Task search unavailable. Browse providers below.";
     byId("tasks-fallback").prepend("Task list unavailable. ");
     console.error(error);
   }
-  try {
-    await loadAlternatives();
-  } catch (error) {
-    byId("alternatives").hidden = false;
-    byId("service").disabled = true;
-    byId("alternatives").prepend("Free alternative examples could not load. ");
-    console.error(error);
-  }
-  await study;
+  // An alternative link needs its own example inputs before the first render.
+  if (new URLSearchParams(location.search).has("alternative")) await services;
   byId("explorer").hidden = false;
+  if (alternatives.size) byId("alternatives").hidden = false;
   readSelection();
   byId("cards").addEventListener("click", (event) => {
     const card = event.target.closest("a");
@@ -1122,7 +1204,12 @@ async function load() {
     link.addEventListener("click", (event) => {
       if (link.href && (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)) return;
       event.preventDefault();
-      openSources("?format=" + mode + "#sources");
+      const params = new URLSearchParams({format: mode});
+      if (link.closest("#scope") && source) {
+        params.set("provider", source.id);
+        params.set("operation", operation.id);
+      }
+      openSources("?" + params + "#sources");
     });
   }
   if (byId("tasks-fallback").hidden) {
@@ -1131,30 +1218,75 @@ async function load() {
     byId("search-state").hidden = true;
     byId("suggestions").hidden = false;
   }
-  window.addEventListener("popstate", readSelection);
+  window.addEventListener("popstate", () => {
+    if (location.hash === "#sources") readSelection();
+    else setDirectory(false);
+  });
+  for (const back of document.querySelectorAll('a[href="#tasks"]')) {
+    back.addEventListener("click", (event) => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      if (location.hash !== "#tasks") history.pushState(null, "", location.pathname + "#tasks");
+      setDirectory(false);
+      byId("browse").focus({ preventScroll: true });
+      byId("tasks").scrollIntoView();
+    });
+  }
   byId("fallback").hidden = true;
-  // The task cards load after the browser's first fragment scroll.
-  if (["#sources", "#start", "#tasks", "#alternatives", "#study"].includes(location.hash))
-    byId(location.hash.slice(1)).scrollIntoView();
+  // Wait only for content above the requested anchor, never for unrelated
+  // sections before enabling the directory.
+  const fragment = location.hash;
+  if (["#sources", "#start", "#tasks", "#alternatives", "#study"].includes(fragment)) {
+    const dependencies = [];
+    if (["#alternatives", "#study", "#start"].includes(fragment)) dependencies.push(services);
+    if (["#study", "#start"].includes(fragment)) dependencies.push(study);
+    Promise.all(dependencies).then(() => {
+      if (location.hash === fragment) byId(fragment.slice(1)).scrollIntoView();
+    });
+  }
   query.addEventListener("input", () => filter());
   category.addEventListener("change", () => filter());
   keyless.addEventListener("change", () => filter());
-  mobile.addEventListener("change", () => {
-    const item = providers.find((provider) => provider.id === mobile.value);
+  function chooseProvider(id) {
+    mobile.value = id;
+    const item = providers.find((provider) => provider.id === id);
     selectProvider(item, mobile.selectedOptions[0].dataset.operation);
     saveSelection();
+  }
+  mobile.addEventListener("change", () => chooseProvider(mobile.value));
+  list.addEventListener("click", (event) => {
+    const button = event.target.closest("button");
+    if (button) chooseProvider(button.value);
+  });
+  // Tab crosses the directory in one step. Arrow keys browse the current results.
+  list.addEventListener("keydown", (event) => {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    const current = event.target;
+    const next = {
+      ArrowUp: current.previousElementSibling,
+      ArrowDown: current.nextElementSibling,
+      Home: list.firstElementChild,
+      End: list.lastElementChild,
+    }[event.key];
+    if (!next || next === current) return;
+    event.preventDefault();
+    chooseProvider(next.value);
+    next.focus();
   });
   operations.addEventListener("change", () => {
     selectOperation(operations.value);
     saveSelection();
   });
-  for (const button of modes.children) {
-    button.addEventListener("click", () => {
-      mode = button.textContent;
-      showRequest();
-      if (publisher.host) publisherRequest();
-      saveSelection();
-    });
+  for (const group of [modes, byId("publisher-modes")]) {
+    for (const button of group.children) {
+      button.addEventListener("click", () => {
+        mode = button.textContent;
+        showRequest();
+        if (publisher.host) publisherRequest();
+        // The publisher preview shares via its Open link. Keep discovery off the page URL.
+        if (group === modes) saveSelection();
+      });
+    }
   }
   byId("publisher-open").addEventListener("click", (event) => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -1164,11 +1296,19 @@ async function load() {
   byId("reset").addEventListener("click", reset);
 }
 
+const services = loadAlternatives().catch((error) => {
+  byId("alternatives").hidden = false;
+  byId("service").disabled = true;
+  byId("alternatives").prepend("Free alternative examples could not load. ");
+  console.error(error);
+});
 const study = loadStudy().catch((error) => console.error(error));
 load().catch((error) => {
+  byId("sources").hidden = false;
   byId("explorer").hidden = true;
   byId("fallback").hidden = false;
   byId("search-state").textContent = "Search unavailable. See the directory link below.";
+  byId("alternatives").hidden = true;
   byId("tally").textContent = "Source index could not load.";
   console.error(error);
 });

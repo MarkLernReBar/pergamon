@@ -145,8 +145,16 @@
     byId("wf-fresh").checked = true;
     byId("wf-fresh").dispatchEvent(new win.Event("change", {bubbles: true}));
     check(cli(first).flags.join() === "--fresh", "Fresh flag missing");
+    page.width = 1360;
+    await frames();
+    byId("wf-limit").scrollIntoView({block: "center"});
     type(first, byId("wf-limit"), "12");
     check(cli(first).limit === 12, "Limit not applied");
+    const sample = byId("sample").getBoundingClientRect();
+    check(sample.left >= byId("wf-form").getBoundingClientRect().right &&
+      sample.top >= 0 && sample.bottom <= win.innerHeight, "Desktop edits lost the adjacent request");
+    page.width = 390;
+    await frames();
 
     // HTTP and MCP carry the same request as the CLI.
     format(first, 1);

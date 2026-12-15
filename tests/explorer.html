@@ -48,10 +48,24 @@
     check(!byId("empty").hidden && byId("results").hidden, "Stale result for empty search");
     byId("reset").click();
     check(!byId("results").hidden && !query.value, "Reset did not restore sources");
+    for (const [term, provider, count] of [
+      ["EIN", "propublica-nonprofits", 1], ["SEC", "sec", 3],
+      ["US Treasury", "treasury-fiscaldata", 1], ["data.sec.gov", "sec", 1],
+    ]) {
+      query.value = term;
+      query.dispatchEvent(new Event("input"));
+      check(byId("mobile").value === provider && byId("mobile").length === count,
+        "Provider search lost the exact match or included unrelated sources for " + term);
+    }
+    byId("reset").click();
     byId("mobile").value = "crossref";
     byId("mobile").dispatchEvent(new Event("change"));
     byId("operations").value = "works.get";
     byId("operations").dispatchEvent(new Event("change"));
+    byId("keyless").click();
+    check(byId("operations").value === "works.get", "Provider filter discarded a matching operation");
+    byId("reset").click();
+    check(byId("operations").value === "works.get", "Reset discarded a matching operation");
     const [cli, mcp, http] = byId("modes").children;
     mcp.click();
     const [call] = JSON.parse(byId("sample").textContent).calls;
@@ -69,7 +83,8 @@
       return Array.from(cards.children, card => new URL(card.href).searchParams);
     };
     const initialTasks = cards.textContent;
-    const saved = (await (await fetch("../docs/assets/workflow-results.json")).json()).company;
+    const recordings = await (await fetch("../docs/assets/workflow-results.json")).json();
+    const saved = recordings.company;
     const direct = saved.rows.find(row => row.fields.role.value === "direct").fields;
     const record = saved.sources[direct["parent.title"].source];
     const example = doc.querySelector(".example");
@@ -87,6 +102,30 @@
       links[0].endsWith("/" + record.call.options.lei) && links[1] === links[0] + "/direct-parent-relationship" &&
       links[2].endsWith("/" + direct.parent_lei.value), "The proof must link the child, relationship and parent");
     proof.close();
+    const award = recordings.spending.rows[0].fields;
+    const paper = recordings.paper.rows[0].fields;
+    for (const [id, value, identifier, sources] of [
+      ["spending", award.recipient_name, award.title.value.split(" ").pop(), [1]],
+      ["paper", paper.venue, paper.doi.value, [paper.doi.source, paper["europepmc.doi"].source]],
+    ]) {
+      const records = recordings[id].sources;
+      const height = example.offsetHeight;
+      byId("specimens").querySelector('button[value="' + id + '"]').click();
+      const answer = byId(id + "-answer");
+      check(answer.offsetHeight && answer.querySelector("strong").textContent.toUpperCase() === value.value.toUpperCase() &&
+        answer.textContent.includes(identifier) && example.offsetHeight === height &&
+        example.querySelector("time").dateTime === records[value.source].provenance.fetched_at.slice(0, 10),
+        "Answer, date or layout drifted for " + id);
+      byId("show-proof").click();
+      const evidence = byId(id + "-proof");
+      const urls = [...evidence.querySelectorAll("a[rel=noreferrer]")].map(a => a.href);
+      check(proof.open && evidence.offsetHeight && !byId("company-proof").offsetHeight &&
+        byId("example-flow").hash === "#" + id && byId("proof-flow").hash === "#" + id &&
+        urls.length === sources.length && sources.every((source, i) => records[source].provenance.source_urls.includes(urls[i])),
+        "Proof and workflow links lost their source for " + id);
+      proof.close();
+    }
+    byId("specimens").firstElementChild.click();
     byId("menu").click();
     check(byId("navigation").getBoundingClientRect().height > 0, "Mobile navigation did not open");
     byId("menu").dispatchEvent(new win.KeyboardEvent("keydown", {key:"Escape", bubbles:true}));
@@ -116,9 +155,19 @@
     byId("topics").querySelector('button[value="Jobs & careers"]').click();
     check(cards.children.length === 2 && search("papers").length === 0, "Category filtered incorrectly");
     check(!byId("task-empty").hidden, "Empty search retained cards");
+    check(!byId("reset-topic").hidden, "A category hid results with no way to widen the search");
+    byId("reset-topic").click();
+    check(cards.children.length && taskInput.value === "papers", "Widening the category lost the query");
     byId("clear-task").click();
     check(cards.textContent === initialTasks && !taskInput.value, "Task filters did not clear");
 
+    search("finance");
+    byId("next").click();
+    byId("next").click();
+    check(cards.children.length === 1, "Expected one visible result on the last finance page");
+    byId("task-search").requestSubmit();
+    check(!byId("tasks").hidden && win.location.href === startUrl,
+      "Search treated the last visible row as the only match in the directory");
     const secOptions = search("SEC").map(q => [q.get("provider"), q.get("operation")]);
     check(JSON.stringify(secOptions) === JSON.stringify([
       ["sec", "filings.search"], ["edgar-snapshot", "financials.concept"], ["iapd", "firms.search"]
@@ -223,6 +272,8 @@
     const [pubCall] = JSON.parse(byId("publisher-sample").textContent).calls;
     check(pubCall.provider === "portal-data-cityofnewyork-us" && pubCall.capability === "records.query" &&
       byId("sample").textContent.includes("calls"), "Publisher example does not follow the format switch");
+    check(new URL(byId("publisher-open").href).searchParams.get("format") === "MCP" &&
+      win.location.href === before, "The publisher format must travel with the link, leaving discovery private");
     doc.querySelector('#publisher-modes button:first-child').click();
     check(byId("publisher-mcp").textContent ===
       "uvx --from git+https://github.com/MarkLernReBar/pergamon pergamon mcp --compact", "Wrong MCP command");
@@ -247,6 +298,12 @@
     check(!panel.hidden && byId("publisher-name").textContent.includes("PyPI"), "Bare host missing");
     search("github.com");
     check(byId("publisher-sources").children.length === 2 && !byId("publisher-sources").hidden, "Shared host lost a source");
+    check(new URL(byId("publisher-open").href).searchParams.get("provider") === "github",
+      "A hosted project took priority over the publisher itself");
+    const sharedURL = win.location.href;
+    taskInput.dispatchEvent(new win.KeyboardEvent("keydown", {key: "Enter", bubbles: true}));
+    check(win.location.href === sharedURL && doc.activeElement === byId("browse") && !panel.hidden,
+      "Enter silently chose one of several publishers");
     search("Nager.Date");
     check(panel.hidden && !cards.hidden && cards.children.length > 0, "Dotted task name no longer searches tasks");
     byId("clear-task").click();
@@ -268,6 +325,26 @@
     check(!byId("scope").hidden && byId("category").hidden, "Task filter missing");
     byId("scope").querySelector("button").click();
     check(byId("mobile").length === 1794 && byId("scope").hidden, "All providers did not reset");
+    check(byId("mobile").value === "pubmed", "Leaving task scope lost the provider");
+    byId("back-tasks").click();
+    check(byId("sources").hidden && !byId("tasks").hidden && taskInput.value === "PubMed" &&
+      win.location.hash === "#tasks" && !win.location.search, "Back to tasks lost the original results");
+    search("Washington State bill history");
+    cards.firstElementChild.click();
+    byId("scope").querySelector("button").click();
+    check(byId("mobile").value === "wa-bills" && byId("operations").value === "bills.history" &&
+      !new URL(win.location.href).searchParams.has("task"), "Show all providers changed the request");
+    page.width = 1280;
+    await new Promise(resolve => win.requestAnimationFrame(resolve));
+    const current = doc.querySelector('#list button[aria-pressed="true"]');
+    current.focus();
+    current.dispatchEvent(new win.KeyboardEvent("keydown", {key:"ArrowUp", bubbles:true}));
+    check(doc.activeElement === current.previousElementSibling && doc.activeElement.value === byId("mobile").value &&
+      doc.querySelectorAll('#list button:not([tabindex="-1"])').length === 1 &&
+      new URL(win.location.href).searchParams.get("provider") === byId("mobile").value,
+      "Keyboard navigation must keep one tab stop and move the current request");
+    page.width = 390;
+    await new Promise(resolve => win.requestAnimationFrame(resolve));
     const service = byId("service");
     check(service.options.length === 107, "Missing alternative");
     service.value = "apollo";

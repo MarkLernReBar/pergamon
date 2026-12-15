@@ -115,6 +115,9 @@ def test_a_reviewed_manifest_publishes_with_no_python_edit() -> None:
 async def test_every_build_step_picks_the_manifest_up(
     monkeypatch: pytest.MonkeyPatch, scripts: SimpleNamespace, settings: Settings
 ) -> None:
+    # Both builds must sample the ISS position at the same instant, even across a second boundary.
+    instant = scripts.live_verify.time.time()
+    monkeypatch.setattr(scripts.live_verify, "time", SimpleNamespace(time=lambda: instant))
     before_sources = {s.id: s for s in await scripts.export_explorer.directory()}
     before_tasks = scripts.export_explorer.publication().tasks
     before_cases = scripts.live_verify.cases()

@@ -6,21 +6,24 @@
   <title>Workflow playground · Pergamon</title>
   <meta name="description" content="Choose a Pergamon workflow, edit its inputs and copy the exact command, request or tool call. Nothing runs on this page." />
   <link rel="icon" href="assets/mark.svg" />
-  <link rel="stylesheet" href="assets/site.css" />
-  <link rel="stylesheet" href="assets/coverage.css" />
+  <link rel="stylesheet" href="assets/site.css?v=6314315555" />
+  <link rel="stylesheet" href="assets/coverage.css?v=80ec7366ec" />
   <link rel="stylesheet" href="assets/workflows.css?v=334b5f202c" />
-  <script defer src="assets/workflows.js?v=74025dc287"></script>
+  <script defer src="assets/workflows.js?v=a5852b245d"></script>
 </head>
 <body>
   <main class="scope wrap play">
-    <div class="mast">
+    <nav class="mast" aria-label="Library">
       <a href="./"><img src="assets/mark.svg" alt="" width="32" height="32" />Pergamon</a>
-      <a href="coverage.html">Task coverage →</a>
-    </div>
+      <a href="./#tasks">Explore</a>
+      <a href="workflows.html" aria-current="page">Workflows</a>
+      <a href="coverage.html">Coverage</a>
+      <a href="results.html">Benchmarks</a>
+    </nav>
     <p class="eyebrow">Field guide &nbsp; / &nbsp; Workflows</p>
-    <h1>Try a workflow</h1>
-    <p class="deck">Start with a recipe or build a request in the editor. Your inputs stay in
-      this browser. Run the saved request on your own gateway.</p>
+    <h1>Build a repeatable lookup</h1>
+    <p class="deck">See a saved result, edit the inputs and copy a request for your agent or terminal.
+      This page builds requests locally. Run them on your own machine to get fresh records.</p>
     <button type="button" id="jump-editor" hidden>Jump to the workflow editor ↓</button>
 
     <p id="state" class="wf-state" role="status" aria-live="polite">Loading workflows…</p>
@@ -55,6 +58,10 @@
         </div>
         <h2 id="wf-title" tabindex="-1"></h2>
         <p id="wf-scope" class="wf-scope"></p>
+        <div class="wf-actions">
+          <button type="button" class="wf-link" data-jump="saved-title" id="jump-saved" hidden>See saved result ↓</button>
+          <button type="button" class="wf-link" data-jump="cmd-title">Get request ↓</button>
+        </div>
         <details id="wf-limits-box" class="wf-limits">
           <summary>Coverage and limits</summary>
           <ul id="wf-limits"></ul>
@@ -85,7 +92,7 @@
           <button type="button" id="wf-reset" class="wf-secondary">Reset to the example</button>
         </form>
 
-        <h3 id="cmd-title">Copy the request</h3>
+        <h3 id="cmd-title" tabindex="-1">Copy the request</h3>
         <div class="terminal wf-cmd">
           <div class="bar">
             <div id="modes" role="group" aria-label="Request format">
@@ -136,7 +143,7 @@
         </div>
 
         <section class="wf-saved" aria-labelledby="saved-title">
-          <h3 id="saved-title">Saved example output</h3>
+          <h3 id="saved-title" tabindex="-1">Saved example output</h3>
           <p id="saved-badge" class="wf-badge" hidden></p>
           <p id="saved-edited" class="wf-notice" hidden>You changed the example, so this output no longer matches your inputs.
             <button type="button" id="saved-reset" class="wf-link">Reset to the example</button></p>
@@ -147,6 +154,7 @@
             <summary id="saved-sources-title"></summary>
             <ul id="saved-sources"></ul>
           </details>
+          <button type="button" class="wf-link" data-jump="wf-title">Back to inputs ↑</button>
         </section>
       </section>
     </div>

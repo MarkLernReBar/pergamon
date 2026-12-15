@@ -6,7 +6,7 @@
     <title>Pergamon — Public data for AI agents</title>
     <meta
       name="description"
-      content="Ask a question, inspect the sources and refresh the results. Connect your agent to 1,794 providers with an open-source research workspace."
+      content="Search 1,794 public data providers, trace answers to the original records and refresh tables locally with Pergamon. Open source, with MCP, CLI and HTTP support."
     />
     <meta property="og:title" content="Pergamon — Public data for AI agents" />
     <meta
@@ -22,49 +22,68 @@
     <meta name="theme-color" content="#0d2060" />
     <link rel="icon" href="assets/mark.svg" />
     <link rel="preload" as="font" href="assets/newsreader.woff2" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="assets/site.css?v=ebf050776b" />
-    <script src="assets/app.js?v=taxonomy20261215" defer></script>
+    <link rel="stylesheet" href="assets/site.css?v=6314315555" />
+    <script src="assets/app.js?v=ece5d8fd03" defer></script>
   </head>
   <body>
     <a class="skip" href="#tasks">Skip to tasks</a>
     <header>
       <nav class="wrap" aria-label="Main">
-        <a class="brand" href="./"
-          ><img width="33" height="33" src="assets/mark.svg" alt="" />Pergamon</a
-        >
-        <a class="nav-secondary" href="workflows.html">Workflows</a>
-        <a class="nav-secondary" href="#sources" data-all>Providers</a>
-        <a class="nav-secondary" href="#start">Quick start</a>
-        <a
-          class="nav-docs"
-          href="https://github.com/MarkLernReBar/pergamon/blob/main/docs/reference.md"
-          >Docs ↗</a
-        >
-        <a class="github" href="https://github.com/MarkLernReBar/pergamon">GitHub ↗</a>
-        <button class="git" data-connect aria-haspopup="dialog">
-          Connect <span aria-hidden="true">↗</span>
+        <a class="brand" href="./"><img width="33" height="33" src="assets/mark.svg" alt="" />Pergamon</a>
+        <button id="menu" aria-expanded="false" aria-controls="navigation" aria-label="Menu">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h20M2 12h20M2 18h20"/></svg>
         </button>
+        <div id="navigation">
+          <a href="#tasks">Explore</a>
+          <a href="workflows.html">Workflows</a>
+          <a href="./#sources" data-all>Providers</a>
+          <a href="#study">Case study</a>
+          <a href="#start">Quick start</a>
+          <a href="https://github.com/MarkLernReBar/pergamon/blob/main/docs/reference.md">Docs ↗</a>
+          <a class="github" href="https://github.com/MarkLernReBar/pergamon">GitHub ↗</a>
+        </div>
+        <button class="git" data-connect aria-haspopup="dialog">Connect<span> an agent</span> ↗</button>
       </nav>
       <div class="hero">
-        <img
-          class="scene"
-          src="assets/library.webp"
-          width="1536"
-          height="1024"
-          alt=""
-          fetchpriority="high"
-        />
+        <img class="scene" src="assets/library.webp" width="1536" height="1024" alt="" fetchpriority="high" />
         <div class="wrap">
-          <p class="overline"><span></span> Open source &nbsp; / &nbsp; Apache 2.0</p>
-          <h1>Public data your<br />agent can cite<span>.</span></h1>
-          <p class="intro">
-            Give your agent access to 1,794 public data providers. Browse by data type, run a workflow, check the source of each fact and refresh the results on your own machine.
-          </p>
-          <div class="actions">
-            <a class="primary" href="workflows.html">Try a workflow <span aria-hidden="true">→</span></a>
-            <button data-connect aria-haspopup="dialog">
-              Connect an agent <span aria-hidden="true">↗</span>
-            </button>
+          <div class="pitch">
+            <p class="overline"><span></span> Open source &nbsp; / &nbsp; Self-hosted</p>
+            <h1>Public data your<br />agent can cite<span>.</span></h1>
+            <p class="intro">
+              One connection to 1,794 public data providers. Verify each field, export a table and refresh it locally.
+            </p>
+          </div>
+          <div class="example">
+            <div class="stamp">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18l-7-5-7 5Z"/></svg>
+              Saved result <span>·</span> <time datetime="2026-12-13">13 Dec 2026</time>
+            </div>
+            <p>Who is GitHub’s direct accounting parent?</p>
+            <strong>Microsoft Corporation</strong>
+            <div class="evidence-links">
+              <button id="show-proof" aria-haspopup="dialog">GLEIF sources</button>
+              <a href="workflows.html#company">Open workflow →</a>
+            </div>
+          </div>
+          <div class="discovery">
+            <form class="query" role="search" id="task-search" autocomplete="off">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="10" cy="10" r="7" />
+                <path d="m15 15 6 6" />
+              </svg>
+              <input type="search" id="find-task" aria-label="Search tasks and providers"
+                placeholder="Task, provider or URL" aria-controls="cards publisher" disabled />
+              <button type="submit" class="primary" aria-label="Search" disabled>Search <span aria-hidden="true">→</span></button>
+            </form>
+            <div id="suggestions" hidden>
+              Try
+              <button>Company filings</button>
+              <button>Job openings</button>
+              <button>Clinical trials</button>
+            </div>
+            <p id="search-state" role="status" hidden>Loading the directory…</p>
+            <noscript><a href="https://github.com/MarkLernReBar/pergamon/blob/main/docs/providers.md">Browse the provider directory ↗</a></noscript>
           </div>
         </div>
       </div>
@@ -72,20 +91,12 @@
     <main>
       <section id="tasks" class="wrap" aria-labelledby="browse">
         <div class="task-head">
-          <h2 id="browse">Browse by task</h2>
-          <label class="query">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <circle cx="10" cy="10" r="7" />
-              <path d="m15 15 6 6" />
-            </svg>
-            <input
-              type="search"
-              id="find-task"
-              aria-label="Search tasks and providers"
-              placeholder="Try a question, a topic or a publisher link"
-              disabled
-            />
-          </label>
+          <h2 id="browse" tabindex="-1">Explore by task</h2>
+          <div class="pager" hidden>
+            <span id="range" role="status"></span>
+            <button type="button" id="previous" aria-label="Previous tasks">←</button>
+            <button type="button" id="next" aria-label="Next tasks">→</button>
+          </div>
         </div>
         <div id="publisher" hidden>
           <p class="label" id="publisher-note" role="status"></p>
@@ -130,7 +141,10 @@
           </p>
           <a class="arrow" id="publisher-open" href="#sources">Open in source explorer →</a>
         </div>
-        <div id="topics" role="group" aria-label="Filter tasks by category"></div>
+        <div class="topic-bar" hidden>
+          <button id="more-topics" aria-expanded="false" aria-controls="topics">All categories</button>
+          <div id="topics" role="group" aria-label="Filter tasks by category"></div>
+        </div>
         <p id="topic-note" class="note" hidden></p>
         <p id="related-note" role="status" hidden>
           Related tasks. Check the source, location and required inputs before using a result.
@@ -141,18 +155,14 @@
           <p id="task-empty-note" hidden>
             Only exact hosts of registered publishers are recognized. Search by topic or request the source below.
           </p>
+          <p id="empty-advice">Try a provider like PubMed or a topic like company filings.</p>
           <button type="button" id="clear-task">Clear search and filters</button>
         </div>
         <div class="line task-foot">
-          <div class="pager" hidden>
-            <button type="button" id="previous" aria-label="Previous tasks">←</button>
-            <span id="range" role="status"></span>
-            <button type="button" id="next" aria-label="Next tasks">→</button>
-          </div>
-          <a class="arrow" href="coverage.html">Check coverage for 56 tasks →</a>
-          <a class="arrow" href="results.html">Explore test results →</a>
-          <a class="arrow" href="categories.md">Browse data categories →</a>
-          <a class="arrow" href="#sources" data-all>Browse all 1,794 providers →</a>
+          <a href="./#sources" data-all>Browse all 1,794 providers →</a>
+          <a href="coverage.html">Task coverage →</a>
+          <a href="results.html">Benchmark results →</a>
+          <a href="#study">See a real investigation ↓</a>
         </div>
         <div id="alternatives" hidden>
           <div class="alt-head">
@@ -176,8 +186,8 @@
       </section>
       <section id="study" aria-labelledby="case-title">
         <div class="wrap">
-          <div class="overline"><span></span> Field report &nbsp; / &nbsp; Chicago, Illinois</div>
-          <h2 id="case-title">Which contractors are hiring?</h2>
+          <div class="overline"><span></span> Case study &nbsp; / &nbsp; Commercial HVAC</div>
+          <h2 id="case-title">Which Chicago contractors listed jobs?</h2>
           <div id="case-panel" hidden>
             <div class="case-copy">
               <blockquote id="question"></blockquote>
@@ -257,8 +267,8 @@ uv run --frozen pergamon research papers 10.1038/nature12373 --provider crossref
           <p id="tally" role="status">1,794 providers · 2,846 operations</p>
         </div>
         <p id="scope" hidden>
-          <a href="#tasks">← Back to tasks</a
-          ><button type="button" data-all>Show all providers</button>
+          <a href="#tasks">← Back to tasks</a>
+          <button type="button" data-all>Show all providers</button>
         </p>
         <div id="explorer" hidden>
           <div class="filters">
@@ -288,7 +298,6 @@ uv run --frozen pergamon research papers 10.1038/nature12373 --provider crossref
                 <a id="website" rel="noreferrer">Source website ↗</a>
               </div>
               <p id="access"></p>
-              <p id="category-note" class="note"></p>
               <label class="label" for="operations">Operation</label>
               <select id="operations"></select>
               <p id="summary"></p>
@@ -306,9 +315,17 @@ uv run --frozen pergamon research papers 10.1038/nature12373 --provider crossref
                 <pre><code id="sample"></code></pre>
               </div>
               <p class="note" id="hint"></p>
-              <details>
+              <div class="request-actions">
+                <button class="arrow" data-connect aria-haspopup="dialog" id="request-setup">Set up the CLI ↗</button>
+                <a href="#tasks">Back to search ↑</a>
+              </div>
+              <details id="source-terms">
                 <summary>Source terms and attribution</summary>
                 <p id="terms"></p>
+              </details>
+              <details id="category-guide">
+                <summary>About this category</summary>
+                <p id="category-note"></p>
               </details>
             </article>
           </div>
@@ -353,6 +370,23 @@ uv run --frozen pergamon research papers 10.1038/nature12373 --provider crossref
         </div>
       </section>
     </main>
+    <dialog id="proof" aria-labelledby="proof-title">
+      <div class="line">
+        <h2 id="proof-title">Trace the answer</h2>
+        <form method="dialog"><button aria-label="Close" autofocus>×</button></form>
+      </div>
+      <p>The Global Legal Entity Identifier Foundation (GLEIF) links companies through their legal entity identifiers (LEIs).</p>
+      <ol>
+        <li><a href="https://api.gleif.org/api/v1/lei-records/6354003LMZZAKOPXLX69" rel="noreferrer">GitHub Inc. ↗</a>
+          <code>6354003LMZZAKOPXLX69</code></li>
+        <li><a href="https://api.gleif.org/api/v1/lei-records/6354003LMZZAKOPXLX69/direct-parent-relationship" rel="noreferrer">Direct parent relationship ↗</a>
+          <span>GitHub reports the parent LEI below for accounting consolidation.</span></li>
+        <li><a href="https://api.gleif.org/api/v1/lei-records/INR2EJN1ERAN0W5ZP974" rel="noreferrer">Microsoft Corporation ↗</a>
+          <code>INR2EJN1ERAN0W5ZP974</code></li>
+      </ol>
+      <p class="note">This relationship alone cannot establish beneficial ownership. The links open current records, which may differ from the <a href="assets/workflow-results.json">saved data</a>.</p>
+      <a href="workflows.html#company" class="arrow">Try the company workflow →</a>
+    </dialog>
     <dialog id="connect" aria-labelledby="connect-title">
       <div class="line">
         <h2 id="connect-title">Connect Pergamon</h2>
@@ -388,6 +422,7 @@ uv run --frozen pergamon research papers 10.1038/nature12373 --provider crossref
         >Verification ↗</a
       >
       <a href="https://github.com/MarkLernReBar/pergamon/blob/main/docs/reference.md">Docs ↗</a>
+      <a href="https://github.com/MarkLernReBar/pergamon/blob/main/docs/categories.md">Categories ↗</a>
       <a href="llms.txt">llms.txt</a>
       <a href="openapi.json">OpenAPI</a>
       <a href="https://github.com/MarkLernReBar/pergamon/blob/main/CONTRIBUTING.md"

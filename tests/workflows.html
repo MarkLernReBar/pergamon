@@ -99,7 +99,9 @@
 
   async function verify() {
     const catalog = await (await fetch(new URL("assets/workflows.json", docs))).json();
-    check(catalog.length === 8, "Expected eight workflows");
+    const expectedIds = ["company", "market", "hiring", "spending", "financials", "paper", "licenses",
+      "monitor", "growth-signals", "counterparty-risk", "property-risk"];
+    check(catalog.map(w => w.id).sort().join() === expectedIds.sort().join(), "Unexpected workflow catalog");
     let saved = null;
     const savedResponse = await fetch(new URL("assets/workflow-results.json", docs));
     if (savedResponse.ok) saved = await savedResponse.json();
@@ -239,12 +241,31 @@
       await ready(view);
       await until(() => view.byId("saved-badge").hidden === false || view.byId("saved-empty").hidden === false &&
         !view.byId("saved-empty").textContent.startsWith("Loading"), "Saved section never settled");
+      if (info.id === "property-risk") {
+        for (const key of ["latitude", "longitude"]) {
+          const coordinate = view.byId("in-" + key);
+          check(coordinate.validity.valid && coordinate.inputMode === "decimal" &&
+            cli(view).inputs[key] === info.example.inputs[key], "Invalid example coordinate: " + key);
+        }
+        const year = view.byId("in-year");
+        type(view, year, "2025.5");
+        check(year.validity.stepMismatch && !view.byId("problems").hidden, "Fractional year accepted");
+        type(view, year, String(info.example.inputs.year));
+      }
       const entry = saved && saved[info.id];
       if (entry) {
         check(/Saved example/.test(view.byId("saved-badge").textContent) &&
           /not a live result/.test(view.byId("saved-badge").textContent), "Saved output not marked for " + info.id);
         check(view.byId("saved-rows").children.length === Math.min(entry.rows.length, 8), "Saved rows wrong for " + info.id);
         if (entry.rows.length) {
+          const previousHash = view.win.location.hash;
+          for (const id of ["saved-title", "wf-title", "cmd-title"]) {
+            const link = view.doc.querySelector('[data-jump="' + id + '"]');
+            check(link.offsetWidth > 0, "Missing workflow shortcut to " + id);
+            link.click();
+            check(view.win.location.hash === previousHash && view.doc.activeElement === view.byId(id),
+              "Workflow shortcut lost selection or focus at " + id);
+          }
           const row = view.byId("saved-rows").firstElementChild;
           check(row.querySelector("dt") && row.querySelector(".wf-cite"), "Saved row lacks field or citation");
           for (const link of row.querySelectorAll("a")) check(link.protocol === "https:", "Unsafe saved link");
@@ -337,7 +358,7 @@
     type(target, target.byId("in-title"), "recruiter");
     check((await saveText(target)).text.includes('"recruiter"'), "A modified recipe was not saved as modified");
     await load(target, monitorFile.name, monitorFile.text);
-    check(target.byId("wf-title").textContent === catalog[7].title &&
+    check(target.byId("wf-title").textContent === catalog.find(w => w.id === "monitor").title &&
       JSON.stringify(cli(target).inputs) === JSON.stringify(JSON.parse(monitorFile.text).inputs) &&
       cli(target).limit === 3, "A JSON-editor recipe did not round trip");
     check(target.win.performance.getEntriesByType("resource").every(entry => entry.name.startsWith(docs.origin)),
@@ -443,7 +464,7 @@
       check(view.doc.querySelector('input[name="mode"][value="preview"]').checked && view.byId("wf-fresh").disabled &&
         !view.byId("wf-copy").disabled && view.byId("problems").hidden, item.id + " is not a clean preview");
       check(view.win.location.hash === "#recipe/" + item.id, "Opening a recipe rewrote the link");
-      check(view.byId("saved-badge").hidden && view.byId("saved-rows").children.length === 0 &&
+      check(view.byId("jump-saved").hidden && view.byId("saved-badge").hidden && view.byId("saved-rows").children.length === 0 &&
         /no saved output/.test(view.byId("saved-empty").textContent) && view.byId("saved-edited").hidden &&
         view.byId("saved-sources-box").hidden, "A saved example was shown as the evidence of recipe " + item.id);
       check(view.byId("recipe-cmd").textContent === `pergamon workflow --recipe pergamon-${item.id}.json --preview`,

@@ -3,7 +3,6 @@
 const byId = (id) => document.getElementById(id);
 const query = byId("query");
 const category = byId("category");
-const categoryNote = byId("category-note");
 const topicNote = byId("topic-note");
 const keyless = byId("keyless");
 const mobile = byId("mobile");
@@ -16,6 +15,27 @@ const alternatives = new Map();
 let selectedAlternative;
 let categoryMeta = new Map();
 let categoryRows = [];
+
+byId("show-proof").addEventListener("click", () => byId("proof").showModal());
+const menu = byId("menu");
+const navigation = byId("navigation");
+function showMenu(open) {
+  menu.setAttribute("aria-expanded", String(open));
+  navigation.classList.toggle("open", open);
+}
+menu.addEventListener("click", () => showMenu(menu.getAttribute("aria-expanded") !== "true"));
+document.addEventListener("click", (event) => {
+  if (!menu.contains(event.target)) showMenu(false);
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && navigation.classList.contains("open")) {
+    showMenu(false);
+    menu.focus();
+  }
+});
+menu.closest("nav").addEventListener("focusout", (event) => {
+  if (!event.currentTarget.contains(event.relatedTarget)) showMenu(false);
+});
 
 function matchedRoute() {
   const route = alternatives.get(selectedAlternative);
@@ -36,15 +56,15 @@ function shellQuote(value) {
   return "'" + JSON.stringify(value).replaceAll("'", "'\\''") + "'";
 }
 
-function formatRequest(call) {
+function formatRequest(call, format = mode) {
   const body = { calls: [call] };
-  if (mode === "CLI") {
+  if (format === "CLI") {
     return {
       text: "uv run --frozen pergamon records " + shellQuote(call),
       hint: "Run in the checkout with uv. Append --preview to validate locally.",
     };
   }
-  if (mode === "MCP") {
+  if (format === "MCP") {
     return {
       text: JSON.stringify(body, null, 2),
       hint: "Pass these arguments to read_records on the Pergamon MCP server.",
@@ -58,9 +78,14 @@ function formatRequest(call) {
   };
 }
 
+function selectedCall() {
+  return { provider: source.id, capability: operation.id, options: matchedRoute()?.example || operation.example };
+}
+
 function showRequest() {
-  const call = { provider: source.id, capability: operation.id, options: matchedRoute()?.example || operation.example };
-  const request = formatRequest(call);
+  const request = formatRequest(selectedCall());
+  byId("request-setup").dataset.connect = mode;
+  byId("request-setup").textContent = "Set up " + mode + " ↗";
   byId("sample").textContent = request.text;
   byId("hint").textContent = request.hint;
   for (const button of modes.children) {
@@ -146,16 +171,14 @@ function selectProvider(provider, operationId) {
   byId("website").href = source.website;
   byId("access").textContent =
     source.category + " · " + (source.setting ? "Set " + source.setting : "No API key required");
-  const meta = categoryMeta.get(source.category);
-  if (categoryNote) {
-    categoryNote.textContent = meta
-      ? meta.description + " Example: " + meta.example_question
-      : "";
-  }
   byId("terms").textContent =
     (source.license || "Check the provider’s terms.") +
     (source.credit ? " · Credit " + source.credit : "");
-  document.querySelector("#detail details").open = false;
+  const meta = categoryMeta.get(source.category);
+  byId("category-guide").hidden = !meta;
+  byId("category-guide").open = false;
+  byId("category-note").textContent = meta ? meta.description + " " + meta.example_question : "";
+  byId("source-terms").open = false;
   operations.replaceChildren(...source.operations.map((op) => new Option(op.id, op.id)));
   selectOperation(operationId);
 }
@@ -296,8 +319,13 @@ const connection = {
   },
 };
 
+let setupForRequest = false;
 function selectClient(client) {
-  const entry = connection[client];
+  const entry = setupForRequest && client === "CLI" ? {
+    command: [...checkout.slice(0, 2), formatRequest(selectedCall(), "CLI").text + " --preview"].join("\n"),
+    text: "Run in a new directory to preview this request locally. Remove --preview to fetch records after checking the source requirements.",
+    guide: "reference.md",
+  } : connection[client];
   byId("setup").textContent = entry.command;
   byId("instructions").textContent = entry.text;
   byId("guide").href = docs + entry.guide;
@@ -310,6 +338,7 @@ function selectClient(client) {
 
 for (const button of document.querySelectorAll("[data-connect]")) {
   button.addEventListener("click", () => {
+    setupForRequest = button.id === "request-setup";
     selectClient(button.dataset.connect || "MCP");
     byId("connect").showModal();
   });
@@ -370,7 +399,17 @@ picks.forEach((button, index) => {
 });
 
 const taskQuery = byId("find-task");
+// Show a mix of tasks on the first page without changing search ranking.
+const featured = ["account-research", "filings", "papers", "openings", "spending", "trials", "weather", "repos"];
 const perPage = 8;
+const moreTopics = byId("more-topics");
+
+function expandTopics(open) {
+  moreTopics.setAttribute("aria-expanded", String(open));
+  moreTopics.textContent = open ? "Fewer categories" : "All categories";
+}
+moreTopics.addEventListener("click", () => expandTopics(moreTopics.getAttribute("aria-expanded") !== "true"));
+
 let tasks = [];
 let activeTask;
 let page = 0;
@@ -378,6 +417,8 @@ let topic = "";
 
 // Use common short names in the small cards. The explorer shows full provider names.
 const shortNames = {
+  allbiz: "AllBiz",
+  iapd: "SEC IAPD",
   gleif: "GLEIF",
   "fr-recherche-entreprises": "France",
   "brreg-enhetsregisteret": "Brønnøysund",
@@ -436,7 +477,14 @@ function contains(words, term) {
 }
 
 function taskMatch(task, words) {
-  const shared = tokens([task.title, task.terms, task.category].join(" "));
+  if (task.id === "prefix" && words.includes("phone") && !words.some((word) =>
+    ["prefix", "prefixes", "area", "cnac", "carrier", "canadian", "exchange"].includes(word)
+  )) return;
+  // A category names a family of tasks. Matching "contacts" against every
+  // business registry would imply they all provide contact details.
+  const categoryQuery = taskQuery.value.trim().toLowerCase() === task.category.toLowerCase() ||
+    (words.length === 1 && words[0] === tokens(task.category)[0]);
+  const shared = tokens([task.title, task.terms, categoryQuery ? task.category : ""].join(" "));
   let first;
   for (const item of task.sources) {
     const names = tokens([item.id, item.name, shortNames[item.id]].join(" "));
@@ -536,6 +584,11 @@ function indexTopics(groups) {
     const ranked = [];
     for (const {task, title, subjects, choices, portal} of entries) {
       if (portal && !catalogs) continue;
+      // A request for someone's phone or email alone gives no business context.
+      if (task.id === "account-research" && !terms.some((word) =>
+        ["business", "company", "firm", "directory", "account", "enrichment"].includes(word) ||
+        choices.some(({name}) => name.has(word))
+      )) continue;
       const subject = score(subjects);
       if (!subject) continue;
       const base = subject + score(title);
@@ -595,12 +648,12 @@ function taskCard({ task, item, op, summary }) {
     sources.append(more);
   }
   card.append(icon, title);
-  if (summary) {
+  if (summary || taskQuery.value.trim()) {
     const detail = document.createElement("p");
     detail.className = "suggested-operation";
-    detail.textContent = summary;
+    detail.textContent = summary || item.operations.find((entry) => entry.id === op).summary;
     card.append(detail);
-    sources.textContent = item.name;
+    sources.textContent = item.name + " · " + (item.setting ? "Setup required" : "No API key");
   }
   card.append(sources);
   return card;
@@ -678,6 +731,9 @@ function showPublisher(match) {
   const found = !!match?.sources.length;
   byId("publisher").hidden = !found;
   byId("topics").hidden = byId("cards").hidden = document.querySelector(".pager").hidden = !!match;
+  document.querySelector(".topic-bar").hidden = !!match;
+  byId("empty-advice").hidden = !!match;
+  byId("browse").textContent = match ? "Publisher lookup" : taskQuery.value.trim() ? "Matching tasks" : "Explore by task";
   byId("task-empty-title").textContent = match ? "No registered publisher" : "No tasks found";
   byId("task-empty-note").hidden = !match;
   if (!found) {
@@ -710,7 +766,7 @@ function renderTasks() {
   showPublisher(match);
   const selectedMeta = topic ? categoryMeta.get(topic) : null;
   if (topicNote) {
-    topicNote.hidden = !selectedMeta;
+    topicNote.hidden = !selectedMeta || !!match;
     topicNote.textContent = selectedMeta
       ? selectedMeta.description + " Example: " + selectedMeta.example_question
       : "";
@@ -720,14 +776,22 @@ function renderTasks() {
     byId("task-empty").hidden = !!match.sources.length;
     return;
   }
-  const words = tokens(taskQuery.value);
+  const words = tokens(taskQuery.value.replace(/\bphone numbers?\b/gi, "phone"));
   const terms = words.filter((word) => !filler.has(word));
   const queryTerms = terms.length ? terms : words;
   let matches = tasks.map((task) => taskMatch(task, queryTerms)).filter(Boolean);
   // A request for a bank should put a banking task ahead of World Bank procurement.
   const titleHits = ({ task }) =>
     queryTerms.filter((word) => contains(tokens(task.title), word)).length;
-  if (queryTerms.length) matches.sort((a, b) => titleHits(b) - titleHits(a));
+  if (queryTerms.length) {
+    matches.sort((a, b) => titleHits(b) - titleHits(a));
+  } else if (!topic) {
+    const order = ({task}) => {
+      const rank = featured.indexOf(task.id);
+      return rank < 0 ? featured.length : rank;
+    };
+    matches.sort((a, b) => order(a) - order(b));
+  }
   if (!matches.length && queryTerms.length && !hostText.test(taskQuery.value.trim())) {
     relatedTasks ??= indexTopics(tasks);
     matches = relatedTasks(taskQuery.value);
@@ -756,9 +820,8 @@ function renderTasks() {
   byId("related-note").hidden = !row[0]?.summary;
   byId("cards").replaceChildren(...row.map(taskCard));
   byId("task-empty").hidden = !!row.length;
-  byId("range").textContent = row.length
-    ? start + 1 + "–" + (start + row.length) + " of " + filtered.length + " tasks"
-    : "0 tasks";
+  const range = filtered.length > perPage ? (start + 1) + "–" + (start + row.length) + " of " : "";
+  byId("range").textContent = range + filtered.length + (filtered.length === 1 ? " task" : " tasks");
   byId("previous").disabled = page === 0;
   byId("next").disabled = start + perPage >= filtered.length;
   byId("previous").hidden = byId("next").hidden = filtered.length <= perPage;
@@ -780,7 +843,9 @@ function mountTasks(groups) {
     ...categoryRows.map((row) => row.name).filter((name) => categories.includes(name)),
     ...categories.filter((name) => !categoryMeta.has(name)).sort(),
   ];
-  for (const name of ["", ...ordered]) {
+  const primary = ["Business & contacts", "Finance & markets", "Research & academia", "Government & law", "Jobs & careers"];
+  const first = primary.filter((name) => ordered.includes(name));
+  for (const name of ["", ...first, ...ordered.filter((name) => !first.includes(name))]) {
     const button = document.createElement("button");
     button.value = name;
     button.append(name || "All", document.createElement("span"));
@@ -788,7 +853,9 @@ function mountTasks(groups) {
     if (meta) button.title = meta.description;
     button.addEventListener("click", () => {
       topic = name;
+      expandTopics(false);
       firstPage();
+      if (button.getBoundingClientRect().top < 0) byId("tasks").scrollIntoView();
     });
     byId("topics").append(button);
   }
@@ -800,12 +867,37 @@ function mountTasks(groups) {
     });
   }
   byId("publisher-ops").addEventListener("change", () => publisherOperation(byId("publisher-ops").value));
-  taskQuery.disabled = false;
   taskQuery.addEventListener("input", firstPage);
   taskQuery.addEventListener("keydown", (event) => {
-    if (event.key !== "Enter" || event.isComposing) return;
-    (publisher.host ? byId("publisher-open") : byId("cards").firstElementChild)?.click();
+    if (event.key === "Enter" && !event.isComposing && publisher.host) {
+      event.preventDefault();
+      byId("publisher-open").click();
+    }
   });
+  function showMatches() {
+    expandTopics(false);
+    byId("browse").focus({ preventScroll: true });
+    byId("tasks").scrollIntoView();
+  }
+  byId("task-search").addEventListener("submit", (event) => {
+    event.preventDefault();
+    const cards = byId("cards");
+    if (publisher.host && publisher.sources.length === 1) {
+      byId("publisher-open").click();
+    } else if (!cards.hidden && cards.childElementCount === 1 && taskQuery.value.trim() && byId("related-note").hidden) {
+      cards.firstElementChild.click();
+    } else {
+      showMatches();
+    }
+  });
+  for (const button of byId("suggestions").children) {
+    button.addEventListener("click", () => {
+      taskQuery.value = button.textContent;
+      topic = "";
+      firstPage();
+      showMatches();
+    });
+  }
   byId("clear-task").addEventListener("click", () => {
     taskQuery.value = topic = "";
     firstPage();
@@ -821,9 +913,8 @@ function mountTasks(groups) {
       if (byId("cards").getBoundingClientRect().top < 0) byId("tasks").scrollIntoView();
     });
   }
-  byId("tasks-fallback").hidden = true;
-  document.querySelector(".pager").hidden = false;
   firstPage();
+  byId("tasks-fallback").hidden = true;
 }
 
 function readSelection() {
@@ -976,6 +1067,7 @@ async function loadStudy() {
 }
 
 async function load() {
+  byId("search-state").hidden = false;
   try {
     const categoryResponse = await fetch("assets/categories.json");
     if (categoryResponse.ok) {
@@ -1003,6 +1095,7 @@ async function load() {
     if (!response.ok) throw new Error("Task directory unavailable");
     mountTasks(await response.json());
   } catch (error) {
+    byId("search-state").textContent = "Task search unavailable. Browse providers below.";
     byId("tasks-fallback").prepend("Task list unavailable. ");
     console.error(error);
   }
@@ -1027,9 +1120,16 @@ async function load() {
   });
   for (const link of document.querySelectorAll("[data-all]")) {
     link.addEventListener("click", (event) => {
+      if (link.href && (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)) return;
       event.preventDefault();
       openSources("?format=" + mode + "#sources");
     });
+  }
+  if (byId("tasks-fallback").hidden) {
+    taskQuery.disabled = false;
+    byId("task-search").querySelector("button").disabled = false;
+    byId("search-state").hidden = true;
+    byId("suggestions").hidden = false;
   }
   window.addEventListener("popstate", readSelection);
   byId("fallback").hidden = true;
@@ -1068,6 +1168,7 @@ const study = loadStudy().catch((error) => console.error(error));
 load().catch((error) => {
   byId("explorer").hidden = true;
   byId("fallback").hidden = false;
+  byId("search-state").textContent = "Search unavailable. See the directory link below.";
   byId("tally").textContent = "Source index could not load.";
   console.error(error);
 });

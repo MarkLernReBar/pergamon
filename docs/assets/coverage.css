@@ -1,8 +1,14 @@
 .scope { max-width: 980px; padding: 28px 0 60px; }
-.scope .mast { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; font-size:14px; }
-.scope .mast:first-child a:first-child { display:flex; align-items:center; gap:10px; font:600 28px var(--serif); }
+.scope .mast { gap:12px 24px; flex-wrap:wrap; font-size:14px; border-bottom:1px solid var(--border); padding-bottom:16px; }
+.scope .mast a:first-child { margin-right:auto; display:flex; align-items:center; gap:10px; font:600 28px var(--serif); }
 .scope a { color: var(--navy); text-decoration: underline; text-underline-offset:4px; }
 .scope .mast a { text-decoration:none; }
+.scope .mast img { padding:4px; background:var(--navy); border-radius:5px; }
+.scope .mast a[aria-current] { text-decoration:underline 3px var(--orange); text-underline-offset:7px; }
+@media (max-width:630px) {
+  .scope .mast { justify-content:space-between; gap:16px 6px; font-size:clamp(11px,3.4vw,14px); }
+  .scope .mast a:first-child { width:100%; }
+}
 .scope a:hover { text-decoration:underline; }
 .scope .eyebrow { font-size:12px; margin:56px 0 14px; text-transform:uppercase; letter-spacing:.14em; color:var(--muted); }
 .scope h1 { color: var(--navy); font:500 clamp(42px,6vw,74px)/1.1 var(--serif); letter-spacing:-.045em; }

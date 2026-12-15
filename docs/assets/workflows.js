@@ -337,6 +337,7 @@ function renderRow(row, sources) {
 
 function renderSaved(view, saved) {
   const {savedBadge, savedEmpty, savedRows, savedMore, savedSourcesBox} = dom;
+  byId("jump-saved").hidden = true;
   savedRows.replaceChildren();
   savedMore.hidden = savedBadge.hidden = savedSourcesBox.hidden = savedEmpty.hidden = true;
   if (view.recipe) {
@@ -370,6 +371,7 @@ function renderSaved(view, saved) {
   const date = sources.map(sourceDate).find(Boolean);
   savedBadge.textContent = `Saved example${date ? ", recorded " + date : ""}. This is not a live result. Status: ${entry.status}.`;
   savedBadge.hidden = false;
+  byId("jump-saved").hidden = !entry.rows.length;
   if (!entry.rows.length) {
     savedEmpty.textContent = SAVED_STATUS[entry.status] || "The saved run returned no rows.";
     savedEmpty.hidden = false;
@@ -529,9 +531,13 @@ function control(spec, view) {
   } else if (spec.kind === "checkbox") {
     input = el("input", {id, type: "checkbox"});
   } else {
-    input = el("input", {id, type: spec.kind === "number" ? "number" : spec.kind === "date" ? "date" : "text",
-      inputmode: spec.kind === "number" ? "numeric" : false, autocapitalize: "off", spellcheck: "false",
-      min: spec.schema.minimum, max: spec.schema.maximum, step: spec.schema.type === "integer" ? "1" : false});
+    input = el("input", {id, type: spec.kind, autocapitalize: "off", spellcheck: "false",
+      min: spec.schema.minimum, max: spec.schema.maximum});
+    if (spec.kind === "number") {
+      const integer = spec.schema.type === "integer";
+      input.inputMode = integer ? "numeric" : "decimal";
+      input.step = integer ? "1" : "any";
+    }
   }
   if (spec.kind === "checkbox") input.checked = view.values[spec.key];
   else input.value = view.values[spec.key];
@@ -911,5 +917,13 @@ async function start() {
     .then(refresh);
 }
 
+// Keep the workflow or recipe in the URL while moving within its editor.
+for (const link of document.querySelectorAll("[data-jump]")) {
+  link.addEventListener("click", () => {
+    const target = byId(link.dataset.jump);
+    target.focus({ preventScroll: true });
+    target.scrollIntoView();
+  });
+}
 byId("retry").addEventListener("click", start);
 start();

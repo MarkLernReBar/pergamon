@@ -69,6 +69,46 @@
       return Array.from(cards.children, card => new URL(card.href).searchParams);
     };
     const initialTasks = cards.textContent;
+    const saved = (await (await fetch("../docs/assets/workflow-results.json")).json()).company;
+    const direct = saved.rows.find(row => row.fields.role.value === "direct").fields;
+    const record = saved.sources[direct["parent.title"].source];
+    const example = doc.querySelector(".example");
+    check(example.querySelector("strong").textContent.toUpperCase() === direct["parent.title"].value &&
+      example.querySelector("time").dateTime === record.provenance.fetched_at.slice(0, 10),
+      "The homepage answer must match the saved record and date");
+    const workflows = await (await fetch("../docs/assets/workflows.json")).json();
+    const workflow = workflows.find(w => "#" + w.id === example.querySelector("a").hash);
+    check(workflow.id === "company" && workflow.example.inputs.lei === record.call.options.lei,
+      "The example opens a different workflow or company");
+    byId("show-proof").click();
+    const proof = byId("proof");
+    const links = [...proof.querySelectorAll("li a")].map(a => a.href);
+    check(proof.open && links.length === 3 && links.every(url => record.provenance.source_urls.includes(url)) &&
+      links[0].endsWith("/" + record.call.options.lei) && links[1] === links[0] + "/direct-parent-relationship" &&
+      links[2].endsWith("/" + direct.parent_lei.value), "The proof must link the child, relationship and parent");
+    proof.close();
+    byId("menu").click();
+    check(byId("navigation").getBoundingClientRect().height > 0, "Mobile navigation did not open");
+    byId("menu").dispatchEvent(new win.KeyboardEvent("keydown", {key:"Escape", bubbles:true}));
+    check(byId("navigation").getBoundingClientRect().height === 0 && doc.activeElement === byId("menu"),
+      "Closing mobile navigation lost focus");
+    const startUrl = win.location.href;
+    for (const [index, provider] of ["sec", "greenhouse", "clinicaltrials"].entries()) {
+      byId("suggestions").children[index].click();
+      check(new URL(cards.firstElementChild.href).searchParams.get("provider") === provider &&
+        win.location.href === startUrl && byId("browse").getBoundingClientRect().top >= 0,
+        "Example search missed its records or changed the URL");
+    }
+    byId("clear-task").click();
+    byId("more-topics").click();
+    const topics = Array.from(byId("topics").children);
+    check(topics.length === 21 && topics.every(button => button.offsetWidth), "Not all categories can be reached");
+    topics.find(button => button.value === "Health & medicine").click();
+    check(byId("more-topics").getAttribute("aria-expanded") === "false" && !byId("topic-note").hidden &&
+      cards.textContent.includes("clinical trials"), "Category selection or scope lost");
+    search("pypi.org");
+    check(byId("topic-note").hidden && !byId("publisher").hidden, "Publisher lookup kept a stale category");
+    byId("clear-task").click();
     byId("next").click();
     check(cards.textContent !== initialTasks, "Next page did not change tasks");
     byId("previous").click();
@@ -81,9 +121,14 @@
 
     const secOptions = search("SEC").map(q => [q.get("provider"), q.get("operation")]);
     check(JSON.stringify(secOptions) === JSON.stringify([
-      ["sec", "filings.search"], ["edgar-snapshot", "financials.concept"]
-    ]), "SEC search should show direct filings followed by the independent snapshot");
+      ["sec", "filings.search"], ["edgar-snapshot", "financials.concept"], ["iapd", "firms.search"]
+    ]), "SEC search should show direct filings, the independent snapshot and the adviser directory");
+    byId("task-search").requestSubmit();
+    check(doc.activeElement === byId("browse") && win.location.href === startUrl,
+      "Search opened an arbitrary provider for an ambiguous request");
     for (const [term, operation] of [
+      ["company phone number", "allbiz:businesses.search"],
+      ["phone prefix", "cnac:prefixes.get"],
       ["monthly unemployment", "eurostat:unemployment.monthly"],
       ["contractor licenses", "business-licenses:contractors.washington"],
       ["hospital bed counts", "cms-hospitals:hospitals.search"],
@@ -207,9 +252,18 @@
     byId("clear-task").click();
     check(panel.hidden && !cards.hidden && !byId("topics").hidden && cards.textContent === initialTasks, "Publisher state leaked");
 
+    check(search("business contacts").length === 1, "A category name leaked into unrelated task matches");
+    search("company filings");
+    byId("task-search").requestSubmit();
+    check(byId("mobile").value === "sec" && byId("operations").value === "filings.search",
+      "A single direct match did not open its request");
     search("PubMed");
     cards.firstElementChild.click();
     check(byId("mobile").value === "pubmed" && byId("mobile").length > 1, "Task ignored requested provider");
+    byId("request-setup").click();
+    check(byId("connect").open && byId("setup").textContent.endsWith(byId("sample").textContent + " --preview"),
+      "CLI setup lost the selected request");
+    byId("connect").close();
     check(!win.location.href.includes("PubMed"), "Search text leaked into URL");
     check(!byId("scope").hidden && byId("category").hidden, "Task filter missing");
     byId("scope").querySelector("button").click();
@@ -274,7 +328,7 @@
     const dialog = byId("connect");
     check(dialog.scrollWidth <= dialog.clientWidth, "Skills dialog overflow");
     dialog.close();
-    for (const width of [320, 855]) {
+    for (const width of [320, 855, 1041, 1191]) {
       page.width = width;
       await new Promise(resolve => win.requestAnimationFrame(resolve));
       const nav = doc.querySelector("nav");

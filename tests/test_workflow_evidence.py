@@ -35,7 +35,10 @@ def test_published_gallery_runs_match_the_downloadable_recipes():
     items = {item.id: item for item in gallery_items()}
     assert report.version == "0.8.0"
     assert len(report.runs) == len({r.workflow for r in report.runs}) == 7
-    for run in report.runs:
+    migration = Results.model_validate_json((DATA.parent / "crm-migration.json").read_bytes())
+    assert [item.workflow for item in migration.runs] == ["crm-migration"]
+    assert {run.workflow for run in report.runs + migration.runs} == items.keys()
+    for run in report.runs + migration.runs:
         assert run.recipe_sha256 == items[run.workflow].example.query_hash()
         assert run.rows == run.csv_rows == run.refreshed_rows == run.changes.unchanged > 0
         assert run.source_calls > 0 and run.publisher_requests >= run.source_calls
@@ -66,7 +69,10 @@ def test_public_examples_have_checked_rows_citations_and_refreshes():
     from recipes import FIELDS, Excerpt, Results
 
     report = Results.model_validate_json((DATA / "workflows.json").read_bytes())
+    erate = Results.model_validate_json((DATA.parent / "erate.json").read_bytes())
+    report.runs.extend(erate.runs)
     entries = list_workflows()
+    assert erate.runs[0].recipe_sha256 == entries[-1].example.query_hash()
     examples = TypeAdapter(dict[str, Excerpt]).validate_json(
         (ASSETS / "workflow-results.json").read_bytes()
     )
@@ -104,6 +110,28 @@ def test_public_examples_have_checked_rows_citations_and_refreshes():
                     urls = [url for url in p.source_urls if url != README_URL]
                     pattern = re.escape(DATASET_URL) + "/(tree|blob)/[a-f0-9]{40}/sec/"
                     assert urls and all(re.match(pattern, url) for url in urls)
+
+
+def test_public_examples_count_distinct_applicants_and_keep_citations():
+    data = json.loads((ASSETS / "fieldwork.json").read_text())
+    applications = data["requests"]
+    funding = data["funding"]
+    applicants = {row["ben"] for row in applications}
+    assert len(applicants) == len({row["application"] for row in applications}) == 30
+    assert len(funding) == len({line["frn"] for line in funding}) == 56
+    prior = {line["ben"] for line in funding}
+    assert prior <= applicants and len(prior) == 28
+    assert len({line["ben"] for line in funding if line["expiration"] == "2027-06-30"}) == 23
+    for row in applications:
+        assert "2026-12-08" <= row["certified"] <= "2026-12-14"
+        assert row["url"].startswith("https://publicdata.usac.org/")
+        assert row["application"] in row["url"] and row["url"].endswith(".pdf")
+    assert data["listings"] == 28 and len(data["jobs"]) == 6
+    [migration] = [job for job in data["jobs"] if job["migration"]]
+    assert migration["role"] == "Global CS Operations Manager"
+    assert all(
+        job["url"].startswith("https://jobs.ashbyhq.com/docplanner/") for job in data["jobs"]
+    )
 
 
 def test_new_specialist_checks_and_comparison_reproduce():

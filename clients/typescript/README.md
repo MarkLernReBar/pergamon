@@ -148,7 +148,8 @@ const csv = await client.workflowCsv(report);      // saved evidence, no second 
 ```
 
 `workflow` is one of `company`, `market`, `hiring`, `spending`, `financials`,
-`paper`, `licenses` or `monitor`, and TypeScript narrows `inputs` to match it.
+`paper`, `licenses`, `monitor`, `growth-signals`, `counterparty-risk`,
+`property-risk` or `erate`, and TypeScript narrows `inputs` to match it.
 A request is validated before sending: an unknown workflow, an unknown input,
 a malformed identifier, an impossible date window or a `limit` outside 1..20
 rejects with `PergamonInputError` and sends nothing.

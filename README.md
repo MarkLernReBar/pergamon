@@ -5,9 +5,13 @@
 [![Python 3.11 or later](https://img.shields.io/badge/Python-3.11%2B-102561.svg)](pyproject.toml)
 [![MCP](https://img.shields.io/badge/MCP-5_read--only_tools-102561.svg)](docs/mcp.md#five-tool-mode)
 
-**Pergamon turns public records into cited answers and refreshable tables.** Ask in plain English, inspect the sources before a run, then follow any field back to the record that supplied it. Self-hosted, open source and usable without a model key.
+**Which schools are looking for a new internet contract? Which company is moving from HubSpot to Salesforce?** Pergamon gives your agent public records it can cite, export and check again. It runs on your machine without a model key.
 
-**[See a real investigation ↗](https://marklernrebar.github.io/pergamon/#study)** &nbsp; · &nbsp; [Try it locally](#get-your-first-record) &nbsp; · &nbsp; [Browse by task](https://marklernrebar.github.io/pergamon/#tasks) &nbsp; · &nbsp; [All 1,794 providers](https://marklernrebar.github.io/pergamon/#sources) &nbsp; · &nbsp; [Connect an agent](#connect-an-agent) &nbsp; · &nbsp; [20 skills](docs/skills.md) &nbsp; · &nbsp; [Workflows](https://marklernrebar.github.io/pergamon/workflows.html) &nbsp; · &nbsp; [Evidence](docs/benchmarks/0.9/README.md)
+[**Explore 30 Texas internet requests**](https://marklernrebar.github.io/pergamon/#texas-bids) · [**Find the migration in a job ad**](https://marklernrebar.github.io/pergamon/#crm-migration) · [**Check your own list**](#use-the-local-workspace)
+
+The Texas example connects 30 filings to 56 earlier funding records. Open a school's original request, check the prior providers or download the filtered CSV. The hiring example shows why the wording matters. Six Docplanner postings mentioned both systems. One described the switch. Both examples were saved on December 15, 2026. [Inspect the data](docs/assets/fieldwork.json).
+
+[Connect an agent](#connect-an-agent) · [Browse 1,794 providers](https://marklernrebar.github.io/pergamon/#sources) · [Choose a workflow](https://marklernrebar.github.io/pergamon/workflows.html) · [20 agent skills](docs/skills.md) · [See a real investigation](https://marklernrebar.github.io/pergamon/#study) · [Evidence](docs/benchmarks/0.9/README.md)
 
 ## Get your first record
 
@@ -21,13 +25,15 @@ Look for *Brown v. Board of Education* and the decision date. The record links t
 
 ### Use the local workspace
 
-To preview and run plain-English questions in your browser, start the optional local workspace.
+Start the workspace with uv and Git.
 
 ```sh
 uvx --from git+https://github.com/MarkLernReBar/pergamon pergamon serve --ask
 ```
 
-Open [the local workspace](http://127.0.0.1:8000/ask/). Try **Which charity holds EIN 13-1684331?** Preview shows where the question will go. Run it to see the Ford Foundation, the register entry and the retrieval time. This example needs no API key.
+Open the [company watchlist](http://127.0.0.1:8000/ask/watch.html) and choose **Load starter list** or paste your own CSV. Review the targets offline. Running sends individual lookups through your gateway to the listed publishers. Save the watchlist in this browser, reopen it later and choose **Refresh & compare**. [Follow the walkthrough](docs/workflows.md#check-a-company-list).
+
+For one question, open [the local workspace](http://127.0.0.1:8000/ask/). Try **Which charity holds EIN 13-1684331?** Preview shows where the question will go. Run it to see the Ford Foundation, the register entry and the retrieval time. This example needs no API key.
 
 Prefer a terminal? The checkout uses the locked dependencies.
 
@@ -42,7 +48,7 @@ The first call plans offline. The second resolves the ZIP code, passes the coord
 
 ## Run a workflow again tomorrow
 
-[Choose a workflow](https://marklernrebar.github.io/pergamon/workflows.html), edit its inputs, then copy the CLI command, HTTP request or MCP tool call. **Save recipe** downloads the inputs as JSON. Open the file in the editor or preview it locally with `pergamon workflow --recipe pergamon-hiring.json --preview`. Eleven workflows cover company records, local markets, jobs, public spending, financial history, papers, licenses, change tracking, licensed growth signals, counterparty screening and property risk.
+[Choose a workflow](https://marklernrebar.github.io/pergamon/workflows.html), edit its inputs, then use **Copy for agent** or copy the CLI command, HTTP request or MCP tool call. **Save recipe** downloads the inputs as JSON. Open the file in the editor or preview it locally with `pergamon workflow --recipe pergamon-hiring.json --preview`. Twelve workflows cover E-rate requests, company records, local markets, jobs, public spending, financial history, papers, licenses, change tracking, licensed growth signals, counterparty screening and property risk.
 
 [Open a ready-made watchlist](https://marklernrebar.github.io/pergamon/workflows.html#recipe/branch-deposits) to compare one bank’s branches, or try software releases, unemployment, journal articles, photo credits, contractor licenses or hospital beds. The [0.8 field notes](docs/benchmarks/0.8/README.md) show what each returned and how to repeat the checks.
 
@@ -133,6 +139,8 @@ uv run --frozen pergamon plan EIN:13-1684331 | uv run --frozen pergamon records 
 Agents can reuse a returned `detail`, `related` or `next_call` without guessing an endpoint. [Try all 13 research topics](docs/agent-workflows.md) or [see the end-to-end results](docs/expanded-workflows.json).
 
 ## Connect an agent
+
+With Pergamon connected, try *Search job descriptions for "HubSpot to Salesforce" on https://jobs.ashbyhq.com/docplanner. Quote the passage and link the posting.* The agent can call `plan` with the question, pass `workflow.research` to `research` for a preview, then run and save the returned snapshot. [See the exact exchange](docs/mcp.md#run-a-named-workflow).
 
 Give your agent a [task-specific skill](docs/skills.md) for company verification, hiring, public spending, research papers, weather and more. With Node.js and Git installed, choose the guides you want.
 

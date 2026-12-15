@@ -1,8 +1,11 @@
 # Pergamon
 
-> A self-hosted public data gateway for agents. Discover and validate calls locally, then fetch from the selected sources. The website serves documentation only.
+> A self-hosted public data gateway for agents. Discover and validate calls locally, then fetch from the selected sources. The website serves static examples. Live reads use your gateway.
 
 ## Repeatable jobs
+
+- Start locally with `plan` and `{"task":"workflow NAME","inputs":{...}}`. For `route=workflow`, resolve `workflow.required` and `workflow.problems`. Pass `workflow.research` unchanged to `research` for a preview. Set `preview=false` to run. Get one schema at `pergamon://workflows/NAME`.
+- [Inspect the saved examples](https://marklernrebar.github.io/pergamon/assets/fieldwork.json). Use `erate` with state, funding_year and the certification date window to connect requests to prior funding. Use `hiring` with a confirmed provider, board and description phrase to quote a posting. [Follow both examples](https://raw.githubusercontent.com/MarkLernReBar/pergamon/main/docs/workflows.md).
 
 - [Reviewed watchlists](https://marklernrebar.github.io/pergamon/assets/recipes.json) — select an entry by ID and pass just its `recipe` to the workflow API with `preview: true`. Inspect the calls before running them. [Read the 0.8 examples](https://raw.githubusercontent.com/MarkLernReBar/pergamon/main/docs/benchmarks/0.8/README.md).
 - [Portable recipes](https://raw.githubusercontent.com/MarkLernReBar/pergamon/main/docs/workflows.md#share-a-watchlist) — open a file with workflow, inputs and optional limit. Use `pergamon workflow --recipe FILE --preview` before running it.

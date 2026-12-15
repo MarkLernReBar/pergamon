@@ -3,15 +3,15 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Pergamon — Public data for AI agents</title>
+    <title>Pergamon — Find buyers and track changes in public records</title>
     <meta
       name="description"
-      content="Search 1,794 public data providers, trace answers to the original records and refresh tables locally with Pergamon. Open source, with MCP, CLI and HTTP support."
+      content="Explore Texas internet bids, spot CRM migrations in job ads and build a cited watchlist with an AI agent. Free, open source and self-hosted."
     />
-    <meta property="og:title" content="Pergamon — Public data for AI agents" />
+    <meta property="og:title" content="Pergamon — Find buyers and track changes in public records" />
     <meta
       property="og:description"
-      content="Give your agent access to 1,794 public data providers through one open-source gateway. Browse data types, tasks, examples or connect via MCP."
+      content="See 30 Texas school and library applicants seeking internet service, the providers named in earlier filings and the sources behind every row."
     />
     <meta
       property="og:image"
@@ -23,7 +23,9 @@
     <link rel="icon" href="assets/mark.svg" />
     <link rel="preload" as="font" href="assets/newsreader.woff2" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="assets/site.css?v=dfbb3760fd" />
-    <script src="assets/app.js?v=81584d9b54" defer></script>
+    <link rel="stylesheet" href="assets/fieldwork.css?v=a8b98a6504" />
+    <script src="assets/fieldwork.js?v=7433612829" defer></script>
+    <script src="assets/app.js?v=d07a9999cf" defer></script>
   </head>
   <body>
     <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -39,10 +41,10 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h20M2 12h20M2 18h20"/></svg>
         </button>
         <div id="navigation">
-          <a href="#tasks">Explore</a>
+          <a href="#examples">Examples</a>
+          <a href="#tasks">Directory</a>
           <a href="workflows.html">Workflows</a>
-          <a href="./#sources" data-all>Providers</a>
-          <a href="#study">Case study</a>
+          <a href="#watchlist">Watchlists</a>
           <a href="#start">Quick start</a>
           <a href="https://github.com/MarkLernReBar/pergamon/blob/main/docs/reference.md">Docs <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
           <a class="github" href="https://github.com/MarkLernReBar/pergamon">GitHub <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
@@ -53,36 +55,10 @@
         <img class="scene" src="assets/library.webp" width="1536" height="1024" alt="" fetchpriority="high" />
         <div class="wrap">
           <div class="pitch">
-            <h1>Public data your<br />agent can cite<span>.</span></h1>
+            <h1>Who’s buying?<br />Who’s switching<span>?</span></h1>
             <p class="intro">
-              One open-source connection to 1,794 providers. Trace each field to its source, export a table and refresh it locally.
+              Find buyers in public bids and software changes in job ads. Build lists your agent can verify and refresh across 1,794 public sources.
             </p>
-          </div>
-          <div class="example" role="group" aria-label="Saved workflow results">
-            <div id="specimens" role="group" aria-label="Choose a saved result" hidden>
-              <button aria-pressed="true" value="company" data-label="GLEIF sources">Companies</button>
-              <button aria-pressed="false" value="spending" data-label="USAspending source">Contracts</button>
-              <button aria-pressed="false" value="paper" data-label="Paper sources">Papers</button>
-            </div>
-            <div id="answer" aria-live="polite" aria-atomic="true">
-              <div id="company-answer">
-                <p>Who is GitHub’s direct accounting parent?</p>
-                <strong>Microsoft Corporation</strong>
-              </div>
-              <div id="spending-answer" hidden>
-                <p>Who received NASA award 80LARC21CA006?</p>
-                <strong>Honeybee Robotics LLC</strong>
-              </div>
-              <div id="paper-answer" hidden>
-                <p>Which journal published 10.1038/nature12373?</p>
-                <strong>Nature</strong>
-              </div>
-              <div class="stamp">Saved result · <time datetime="2026-12-13">13 Dec 2026</time></div>
-            </div>
-            <div class="evidence-links">
-              <button id="show-proof" aria-haspopup="dialog">GLEIF sources</button>
-              <a id="example-flow" href="workflows.html#company">Open workflow <svg class="icon" aria-hidden="true"><use href="#forward"/></svg></a>
-            </div>
           </div>
           <div class="discovery">
             <form class="query" role="search" id="task-search" autocomplete="off">
@@ -90,8 +66,8 @@
                 <circle cx="10" cy="10" r="7" />
                 <path d="m15 15 6 6" />
               </svg>
-              <input type="search" id="find-task" aria-label="Search tasks and providers"
-                placeholder="Task, provider or URL" aria-controls="cards publisher" disabled />
+              <input type="search" id="find-task" aria-label="Ask about an example or search tasks and providers"
+                placeholder="Try “Texas internet bids”" aria-controls="examples cards publisher" disabled />
               <button type="submit" class="primary" aria-label="Search" disabled>Search <svg class="icon" aria-hidden="true"><use href="#forward"/></svg></button>
             </form>
             <div id="suggestions" hidden>
@@ -101,12 +77,49 @@
               <button>Clinical trials</button>
             </div>
             <p id="search-state" role="status" hidden>Loading the directory…</p>
+            <div class="find-links"><a href="#watchlist">Check a company list</a><a href="#tasks">Browse the directory</a></div>
             <noscript><a href="https://github.com/MarkLernReBar/pergamon/blob/main/docs/providers.md">Browse the provider directory <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a></noscript>
           </div>
         </div>
       </div>
     </header>
     <main>
+      <section id="examples" class="wrap" aria-labelledby="example-title">
+        <div class="example-nav">
+          <div id="story-switch" role="group" aria-label="Choose an investigation">
+            <button value="texas-bids" aria-pressed="true">Internet bids</button>
+            <button value="crm-migration" aria-pressed="false">CRM migrations</button>
+          </div>
+          <span id="story-date">Saved on 15 Dec 2026</span>
+        </div>
+        <div class="story-head">
+          <div>
+            <h2 id="example-title" tabindex="-1">Who asked for internet service in Texas?</h2>
+            <p id="story-answer">30 applicants filed requests from December 8 to 14. See who provided service in earlier filings.</p>
+          </div>
+          <a class="primary" id="story-run" href="workflows.html#erate">Change state or dates <svg class="icon" aria-hidden="true"><use href="#forward"/></svg></a>
+        </div>
+        <div id="story-data" hidden>
+          <div class="story-tools">
+            <label class="query"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+              <input type="search" id="story-filter" autocomplete="off" aria-label="Filter saved results" placeholder="Applicant, provider or filing number" /></label>
+            <select id="story-scope" aria-label="Narrow these results"></select>
+            <span id="story-count" role="status"></span>
+          </div>
+          <div id="story-table"></div>
+          <div class="story-end">
+            <div class="story-tools">
+              <button id="story-csv">Download CSV</button>
+              <button id="story-agent" aria-haspopup="dialog">Use with an agent</button>
+              <button id="story-share">Copy example link</button>
+            </div>
+            <button id="story-more">Show all applicants</button>
+          </div>
+          <p class="note" id="story-limit"></p>
+          <p id="story-feedback" role="status"></p>
+        </div>
+        <p class="note" id="story-loading">Open the <a href="assets/fieldwork.json">saved records</a> or <a href="workflows.html#erate">build your own request</a>.</p>
+      </section>
       <section id="tasks" class="wrap" aria-labelledby="browse">
         <div class="task-head">
           <h2 id="browse" tabindex="-1">Explore by task</h2>
@@ -292,6 +305,45 @@
           Examples run on your machine and contact the selected publishers.
         </p>
       </section>
+      <section id="watchlist" aria-labelledby="watch-title">
+        <div class="wrap">
+          <div class="watch-copy">
+            <h2 id="watch-title">Check your own companies</h2>
+            <p>Start the free, open-source workspace on your computer. Paste a list or open a CSV, review which publishers will receive each lookup, then save the results to compare next time.</p>
+            <div class="terminal">
+              <div class="bar"><span>Terminal</span><button data-copy="watch-command" aria-live="polite">Copy</button></div>
+              <pre><code id="watch-command">uvx --from git+https://github.com/MarkLernReBar/pergamon pergamon serve --ask</code></pre>
+            </div>
+            <p class="note">Needs <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a> and Git. Once running, <a href="http://127.0.0.1:8000/ask/watch.html">open your local watchlist</a>.</p>
+          </div>
+          <div class="example" role="group" aria-label="Saved workflow results">
+            <div id="specimens" role="group" aria-label="Choose a saved result" hidden>
+              <button aria-pressed="true" value="company" data-label="GLEIF sources">Companies</button>
+              <button aria-pressed="false" value="spending" data-label="USAspending source">Contracts</button>
+              <button aria-pressed="false" value="paper" data-label="Paper sources">Papers</button>
+            </div>
+            <div id="answer" aria-live="polite" aria-atomic="true">
+              <div id="company-answer">
+                <p>Who is GitHub’s direct accounting parent?</p>
+                <strong>Microsoft Corporation</strong>
+              </div>
+              <div id="spending-answer" hidden>
+                <p>Who received NASA award 80LARC21CA006?</p>
+                <strong>Honeybee Robotics LLC</strong>
+              </div>
+              <div id="paper-answer" hidden>
+                <p>Which journal published 10.1038/nature12373?</p>
+                <strong>Nature</strong>
+              </div>
+              <div class="stamp">Saved result · <time datetime="2026-12-13">13 Dec 2026</time></div>
+            </div>
+            <div class="evidence-links">
+              <button id="show-proof" aria-haspopup="dialog">GLEIF sources</button>
+              <a id="example-flow" href="workflows.html#company">Open workflow <svg class="icon" aria-hidden="true"><use href="#forward"/></svg></a>
+            </div>
+          </div>
+        </div>
+      </section>
       <section id="study" aria-labelledby="case-title">
         <div class="wrap">
           <h2 id="case-title">Which Chicago contractors listed jobs?</h2>
@@ -388,6 +440,17 @@ uv run --frozen pergamon research papers 10.1038/nature12373 --provider crossref
         </div>
       </section>
     </main>
+    <dialog id="agent-dialog" aria-labelledby="agent-heading">
+      <div class="line"><h2 id="agent-heading">Give this to your agent</h2>
+        <form method="dialog"><button aria-label="Close" autofocus><svg class="icon" aria-hidden="true"><use href="#close"/></svg></button></form>
+      </div>
+      <p>Use an agent connected to Pergamon. A fresh run can differ from the saved example.</p>
+      <div class="terminal">
+        <div class="bar"><span>Agent prompt</span><button data-copy="agent-prompt" aria-live="polite">Copy</button></div>
+        <pre><code id="agent-prompt"></code></pre>
+      </div>
+      <p class="note">First time? <button id="agent-setup">Connect an agent</button></p>
+    </dialog>
     <dialog id="proof" aria-labelledby="proof-title">
       <div class="line">
         <h2 id="proof-title">Trace the answer</h2>

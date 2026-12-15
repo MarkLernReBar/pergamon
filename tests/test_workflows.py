@@ -69,6 +69,7 @@ def test_directory_preview_and_validation_are_offline(settings, tmp_path):
             "paper",
             "licenses",
             "monitor",
+            "erate",
             "growth-signals",
             "counterparty-risk",
             "property-risk",
@@ -342,7 +343,15 @@ async def test_compact_mcp_runs_and_lists_workflows_without_extra_tools(settings
         assert len(await server.list_tools()) == 5
         listing = list(await server.read_resource("pergamon://workflows"))
         assert len(json.loads(listing[0].content)) == len(list_workflows())
-        args = {"topic": "workflow", "query": "hiring", "inputs": HIRING["inputs"]}
+        schema = list(await server.read_resource("pergamon://workflows/hiring"))
+        assert json.loads(schema[0].content)["id"] == "hiring"
+        plan = await server.call_tool(
+            "plan", {"task": "workflow hiring", "inputs": HIRING["inputs"]}
+        )
+        action = plan[1]["workflow"]["research"]
+        preview = await server.call_tool("research", action)
+        assert preview[1]["status"] == "preview" and not preview[1]["sources"]
+        args = {**action, "preview": False}
         result = await server.call_tool("research", args)
         assert isinstance(result, tuple)
         report = WorkflowReport.model_validate(result[1])

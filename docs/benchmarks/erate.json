@@ -1,0 +1,27 @@
+{
+  "version": "0.9.1",
+  "checked_at": "2026-12-15T13:53:29.434766Z",
+  "runs": [
+    {
+      "workflow": "erate",
+      "recipe_sha256": "cc34ebb42a9a595053d73e5f2a0eb4cfd721df463e34eec5d36ae644ab66d51f",
+      "rows": 8,
+      "csv_rows": 8,
+      "csv_sha256": "0d67d2cc385da3c1d95a7b036c63d45f3d77107ba1cc6517d304e358106cad88",
+      "response_sha256": "4c60e2c340402df5eeb858b232c194534bff009e987c233a2202737d7df8dfae",
+      "preview_requests": 0,
+      "export_requests": 0,
+      "publisher_requests": 3,
+      "source_calls": 3,
+      "snapshot_sources": 0,
+      "refreshed_rows": 8,
+      "changes": {
+        "added": [],
+        "changed": [],
+        "removed": [],
+        "unobserved": [],
+        "unchanged": 8
+      }
+    }
+  ]
+}

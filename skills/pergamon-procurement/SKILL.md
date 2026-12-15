@@ -15,6 +15,14 @@ original notice. A pipeline or award notice is not an open solicitation. Mark
 missing deadlines as unknown. Distinguish lots and amendments using the notice ID
 and revision. Report the original notice URL and any page or coverage limits.
 
+For US school and library internet bids, plan `workflow erate` with two-letter
+`state`, `funding_year`, `start_date` and `end_date` for the certification window.
+Pass `workflow.research` to `research` for preview. Run with `preview=false`.
+Count Form 470 applications separately from prior funded requests. Increment
+`inputs.page` with the same limit until the application count reaches
+`coverage.total`. Retain the PDF and prior provider records. Contract expiry
+does not establish a bid deadline or supplier change.
+
 ## Runnable example
 
 Adapt the example to the user's public inputs. Use the equivalent Pergamon MCP tool

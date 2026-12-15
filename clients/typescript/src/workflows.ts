@@ -1,21 +1,26 @@
 import { PergamonResponseError } from "./errors.js";
 import {
   boolAt,
+  floatAt,
   intAt,
   isRecord,
   jsonValueAt,
   listAt,
   literalAt,
   mapAt,
+  maybeAt,
   objectAt,
   stringAt,
 } from "./parse.js";
 import { parseCitedTable, parseRecordCall, parseSnapshot } from "./report.js";
 import type {
   CompanyInputs,
+  CounterpartyRiskInputs,
+  ErateInputs,
   FinancialInputs,
   FinancialSource,
   FinancialTaxonomy,
+  GrowthSignalsInputs,
   HiringInputs,
   HiringProvider,
   LicenseInputs,
@@ -23,6 +28,7 @@ import type {
   MarketInputs,
   MonitorInputs,
   PaperInputs,
+  PropertyRiskInputs,
   Row,
   Snapshot,
   SpendingInputs,
@@ -42,6 +48,10 @@ export const WORKFLOW_IDS: readonly WorkflowId[] = [
   "paper",
   "licenses",
   "monitor",
+  "growth-signals",
+  "counterparty-risk",
+  "property-risk",
+  "erate",
 ];
 
 const WORKFLOW_STATUSES: readonly WorkflowStatus[] = [
@@ -76,6 +86,9 @@ const CIK = /^[0-9]{1,10}$/;
 const CONCEPT = /^[A-Za-z][A-Za-z0-9_]{0,199}$/;
 const UNIT = /^[A-Za-z0-9_./-]{1,40}$/;
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+const LICENSE_TYPE = /^[A-Z0-9_-]{1,40}$/;
+const USDOT = /^\d{1,8}$/;
+const STATE_CODE = /^[A-Z]{2}$/;
 
 export function isWorkflowStatus(value: unknown): value is WorkflowStatus {
   return WORKFLOW_STATUSES.some((candidate) => candidate === value);
@@ -172,7 +185,7 @@ function parseMarket(value: unknown, path: string): MarketInputs {
 
 function parseHiring(value: unknown, path: string): HiringInputs {
   const source = objectAt(value, path);
-  onlyKeys(source, path, ["provider", "board", "title"]);
+  onlyKeys(source, path, ["provider", "board", "title", "description"]);
   const inputs: HiringInputs = {
     provider: literalAt(source["provider"], `${path}.provider`, HIRING_PROVIDERS),
     board: textAt(source["board"], `${path}.board`, { min: 1, max: 120 }, BOARD),
@@ -180,6 +193,11 @@ function parseHiring(value: unknown, path: string): HiringInputs {
   const title = optional(source["title"], `${path}.title`, query);
   if (title !== undefined) {
     inputs.title = title;
+  }
+  // A request may carry an explicit `null` description; the server treats it like absence.
+  const description = maybeAt(source["description"], `${path}.description`, query);
+  if (description !== undefined) {
+    inputs.description = description;
   }
   return inputs;
 }
@@ -265,6 +283,70 @@ function parseMonitor(value: unknown, path: string): MonitorInputs {
   return { calls: [first, ...rest] };
 }
 
+function parseGrowthSignals(value: unknown, path: string): GrowthSignalsInputs {
+  const source = objectAt(value, path);
+  onlyKeys(source, path, ["license_type", "name"]);
+  const inputs: GrowthSignalsInputs = {
+    name: textAt(source["name"], `${path}.name`, { min: 2, max: 60 }),
+  };
+  const licenseType = optional(source["license_type"], `${path}.license_type`, (item, at) =>
+    textAt(item, at, { min: 1, max: 40 }, LICENSE_TYPE),
+  );
+  if (licenseType !== undefined) {
+    inputs.license_type = licenseType;
+  }
+  return inputs;
+}
+
+function parseCounterpartyRisk(value: unknown, path: string): CounterpartyRiskInputs {
+  const source = objectAt(value, path);
+  onlyKeys(source, path, ["carrier_usdot", "name"]);
+  return {
+    carrier_usdot: textAt(source["carrier_usdot"], `${path}.carrier_usdot`, { min: 1, max: 8 }, USDOT),
+    name: textAt(source["name"], `${path}.name`, { min: 2, max: 200 }),
+  };
+}
+
+function parsePropertyRisk(value: unknown, path: string): PropertyRiskInputs {
+  const source = objectAt(value, path);
+  onlyKeys(source, path, ["latitude", "longitude", "year", "state", "event_type"]);
+  const inputs: PropertyRiskInputs = {
+    latitude: floatAt(source["latitude"], `${path}.latitude`, { min: -90, max: 90 }),
+    longitude: floatAt(source["longitude"], `${path}.longitude`, { min: -180, max: 180 }),
+    state: textAt(source["state"], `${path}.state`, { min: 2, max: 50 }),
+  };
+  const year = optional(source["year"], `${path}.year`, (item, at) => intAt(item, at, { min: 1950, max: 2026 }));
+  if (year !== undefined) {
+    inputs.year = year;
+  }
+  const eventType = optional(source["event_type"], `${path}.event_type`, (item, at) =>
+    textAt(item, at, { min: 2, max: 80 }),
+  );
+  if (eventType !== undefined) {
+    inputs.event_type = eventType;
+  }
+  return inputs;
+}
+
+function parseErate(value: unknown, path: string): ErateInputs {
+  const source = objectAt(value, path);
+  onlyKeys(source, path, ["state", "funding_year", "start_date", "end_date", "page"]);
+  const inputs: ErateInputs = {
+    state: textAt(source["state"], `${path}.state`, { min: 2, max: 2 }, STATE_CODE),
+    funding_year: intAt(source["funding_year"], `${path}.funding_year`, { min: 2016, max: 9999 }),
+    start_date: dateAt(source["start_date"], `${path}.start_date`),
+    end_date: dateAt(source["end_date"], `${path}.end_date`),
+  };
+  if (inputs.start_date > inputs.end_date || inputs.end_date === "9999-12-31") {
+    throw new PergamonResponseError(`Invalid response at ${path}: invalid E-rate date window`);
+  }
+  const page = optional(source["page"], `${path}.page`, (item, at) => intAt(item, at, { min: 1, max: 10000 }));
+  if (page !== undefined) {
+    inputs.page = page;
+  }
+  return inputs;
+}
+
 /**
  * Validate a workflow request or recipe. Unknown fields, unknown workflows and
  * inputs that break the published constraints are refused, so the same check
@@ -310,6 +392,14 @@ export function parseWorkflowRequest(value: unknown, path = "request"): Workflow
       return { workflow, inputs: parseLicenses(inputs, at), ...options };
     case "monitor":
       return { workflow, inputs: parseMonitor(inputs, at), ...options };
+    case "growth-signals":
+      return { workflow, inputs: parseGrowthSignals(inputs, at), ...options };
+    case "counterparty-risk":
+      return { workflow, inputs: parseCounterpartyRisk(inputs, at), ...options };
+    case "property-risk":
+      return { workflow, inputs: parsePropertyRisk(inputs, at), ...options };
+    case "erate":
+      return { workflow, inputs: parseErate(inputs, at), ...options };
   }
 }
 

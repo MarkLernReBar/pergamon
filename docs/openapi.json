@@ -1695,6 +1695,97 @@
         "title": "Entity",
         "type": "object"
       },
+      "Erate": {
+        "additionalProperties": false,
+        "properties": {
+          "fresh": {
+            "default": false,
+            "title": "Fresh",
+            "type": "boolean"
+          },
+          "inputs": {
+            "$ref": "#/components/schemas/ErateInputs"
+          },
+          "limit": {
+            "default": 5,
+            "description": "Records per starting source, before linked detail",
+            "maximum": 20.0,
+            "minimum": 1.0,
+            "title": "Limit",
+            "type": "integer"
+          },
+          "preview": {
+            "default": false,
+            "title": "Preview",
+            "type": "boolean"
+          },
+          "previous": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Snapshot"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "workflow": {
+            "const": "erate",
+            "title": "Workflow",
+            "type": "string"
+          }
+        },
+        "required": [
+          "workflow",
+          "inputs"
+        ],
+        "title": "Erate",
+        "type": "object"
+      },
+      "ErateInputs": {
+        "additionalProperties": false,
+        "description": "One page of certified Form 470 requests for a state, with prior funded FRNs.",
+        "properties": {
+          "end_date": {
+            "format": "date",
+            "title": "End Date",
+            "type": "string"
+          },
+          "funding_year": {
+            "description": "E-rate funding year",
+            "maximum": 9999.0,
+            "minimum": 2016.0,
+            "title": "Funding Year",
+            "type": "integer"
+          },
+          "page": {
+            "default": 1,
+            "maximum": 10000.0,
+            "minimum": 1.0,
+            "title": "Page",
+            "type": "integer"
+          },
+          "start_date": {
+            "format": "date",
+            "title": "Start Date",
+            "type": "string"
+          },
+          "state": {
+            "description": "Two-letter US state or territory",
+            "pattern": "^[A-Z]{2}$",
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "state",
+          "funding_year",
+          "start_date",
+          "end_date"
+        ],
+        "title": "ErateInputs",
+        "type": "object"
+      },
       "ErrorDetail": {
         "properties": {
           "code": {
@@ -2569,6 +2660,20 @@
             "pattern": "^[A-Za-z0-9_-]+$",
             "title": "Board",
             "type": "string"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Phrase to find in the full job description before limiting rows",
+            "title": "Description"
           },
           "provider": {
             "enum": [
@@ -4628,6 +4733,20 @@
             "title": "Capability",
             "type": "string"
           },
+          "match_description": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Find a phrase in full descriptions before slicing. Returns a cited excerpt.",
+            "title": "Match Description"
+          },
           "match_title": {
             "anyOf": [
               {
@@ -4720,6 +4839,41 @@
           "calls"
         ],
         "title": "RecordsRequest",
+        "type": "object"
+      },
+      "ResearchAction": {
+        "additionalProperties": false,
+        "description": "Arguments that can be passed directly to the MCP research tool.",
+        "properties": {
+          "inputs": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
+            "title": "Inputs",
+            "type": "object"
+          },
+          "preview": {
+            "const": true,
+            "default": true,
+            "title": "Preview",
+            "type": "boolean"
+          },
+          "query": {
+            "title": "Query",
+            "type": "string"
+          },
+          "topic": {
+            "const": "workflow",
+            "default": "workflow",
+            "title": "Topic",
+            "type": "string"
+          }
+        },
+        "required": [
+          "query",
+          "inputs"
+        ],
+        "title": "ResearchAction",
         "type": "object"
       },
       "ResearchRequest": {
@@ -5172,6 +5326,13 @@
             ],
             "title": "Status",
             "type": "string"
+          },
+          "unsearched": {
+            "default": 0,
+            "description": "Records missing a description to search.",
+            "minimum": 0.0,
+            "title": "Unsearched",
+            "type": "integer"
           }
         },
         "required": [
@@ -5531,10 +5692,21 @@
               "identifier",
               "discovery",
               "unmatched",
-              "alternative"
+              "alternative",
+              "workflow"
             ],
             "title": "Route",
             "type": "string"
+          },
+          "workflow": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WorkflowPlan"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -5728,6 +5900,7 @@
               "mapping": {
                 "company": "#/components/schemas/Company",
                 "counterparty-risk": "#/components/schemas/CounterpartyRisk",
+                "erate": "#/components/schemas/Erate",
                 "financials": "#/components/schemas/Financials",
                 "growth-signals": "#/components/schemas/GrowthSignals",
                 "hiring": "#/components/schemas/Hiring",
@@ -5773,6 +5946,9 @@
               },
               {
                 "$ref": "#/components/schemas/PropertyRisk"
+              },
+              {
+                "$ref": "#/components/schemas/Erate"
               }
             ],
             "title": "Example"
@@ -5813,6 +5989,75 @@
           "example"
         ],
         "title": "WorkflowInfo",
+        "type": "object"
+      },
+      "WorkflowPlan": {
+        "additionalProperties": false,
+        "properties": {
+          "input_schema": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/JsonValue"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Input Schema"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "problems": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Problems",
+            "type": "array"
+          },
+          "required": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Required",
+            "type": "array"
+          },
+          "research": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ResearchAction"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "scope": {
+            "title": "Scope",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "ready",
+              "clarify",
+              "unavailable"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "scope",
+          "status"
+        ],
+        "title": "WorkflowPlan",
         "type": "object"
       },
       "WorkflowReport-Input": {
@@ -5862,6 +6107,7 @@
               "mapping": {
                 "company": "#/components/schemas/Company",
                 "counterparty-risk": "#/components/schemas/CounterpartyRisk",
+                "erate": "#/components/schemas/Erate",
                 "financials": "#/components/schemas/Financials",
                 "growth-signals": "#/components/schemas/GrowthSignals",
                 "hiring": "#/components/schemas/Hiring",
@@ -5907,6 +6153,9 @@
               },
               {
                 "$ref": "#/components/schemas/PropertyRisk"
+              },
+              {
+                "$ref": "#/components/schemas/Erate"
               }
             ],
             "title": "Recipe"
@@ -6006,6 +6255,7 @@
               "mapping": {
                 "company": "#/components/schemas/Company",
                 "counterparty-risk": "#/components/schemas/CounterpartyRisk",
+                "erate": "#/components/schemas/Erate",
                 "financials": "#/components/schemas/Financials",
                 "growth-signals": "#/components/schemas/GrowthSignals",
                 "hiring": "#/components/schemas/Hiring",
@@ -6051,6 +6301,9 @@
               },
               {
                 "$ref": "#/components/schemas/PropertyRisk"
+              },
+              {
+                "$ref": "#/components/schemas/Erate"
               }
             ],
             "title": "Recipe"
@@ -7195,6 +7448,7 @@
                   "mapping": {
                     "company": "#/components/schemas/Company",
                     "counterparty-risk": "#/components/schemas/CounterpartyRisk",
+                    "erate": "#/components/schemas/Erate",
                     "financials": "#/components/schemas/Financials",
                     "growth-signals": "#/components/schemas/GrowthSignals",
                     "hiring": "#/components/schemas/Hiring",
@@ -7240,6 +7494,9 @@
                   },
                   {
                     "$ref": "#/components/schemas/PropertyRisk"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Erate"
                   }
                 ],
                 "title": "Request"

@@ -145,7 +145,7 @@
   {
     "id": "hiring",
     "title": "Track a hiring board",
-    "scope": "Public jobs on one employer's board, optionally filtered by words in the title.",
+    "scope": "Public jobs on one employer's board, filter by title or a phrase in the description.",
     "limitations": [
       "The board identifier selects the publisher. It does not verify the employer's legal identity. Listings are not a measure of hires."
     ],
@@ -182,6 +182,21 @@
           ],
           "default": null,
           "title": "Title"
+        },
+        "description": {
+          "anyOf": [
+            {
+              "maxLength": 300,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Phrase to find in the full job description before limiting rows",
+          "title": "Description"
         }
       },
       "required": [
@@ -688,6 +703,21 @@
               "description": "Case-insensitive substring on this provider page before slicing",
               "title": "Match Title"
             },
+            "match_description": {
+              "anyOf": [
+                {
+                  "maxLength": 300,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Find a phrase in full descriptions before slicing. Returns a cited excerpt.",
+              "title": "Match Description"
+            },
             "start": {
               "default": 0,
               "description": "Index within the matching provider page",
@@ -746,6 +776,71 @@
             "start": 0
           }
         ]
+      }
+    }
+  },
+  {
+    "id": "erate",
+    "title": "Track E-rate requests",
+    "scope": "One page of certified FCC Form 470 internet-access requests for a state and funding year, each with the applicant's prior funded FRNs, service providers and contract expiries.",
+    "limitations": [
+      "A certified Form 470 is a request for bids, not an award or a deadline. Prior-year funding is historical context and does not bind a future award."
+    ],
+    "input_schema": {
+      "additionalProperties": false,
+      "description": "One page of certified Form 470 requests for a state, with prior funded FRNs.",
+      "properties": {
+        "state": {
+          "description": "Two-letter US state or territory",
+          "pattern": "^[A-Z]{2}$",
+          "title": "State",
+          "type": "string"
+        },
+        "funding_year": {
+          "description": "E-rate funding year",
+          "maximum": 9999,
+          "minimum": 2016,
+          "title": "Funding Year",
+          "type": "integer"
+        },
+        "start_date": {
+          "format": "date",
+          "title": "Start Date",
+          "type": "string"
+        },
+        "end_date": {
+          "format": "date",
+          "title": "End Date",
+          "type": "string"
+        },
+        "page": {
+          "default": 1,
+          "maximum": 10000,
+          "minimum": 1,
+          "title": "Page",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "state",
+        "funding_year",
+        "start_date",
+        "end_date"
+      ],
+      "title": "ErateInputs",
+      "type": "object"
+    },
+    "example": {
+      "limit": 3,
+      "preview": false,
+      "fresh": false,
+      "workflow": "erate",
+      "inputs": {
+        "state": "TX",
+        "funding_year": 2027,
+        "start_date": "2026-12-08",
+        "end_date": "2026-12-14",
+        "page": 1
       }
     }
   }

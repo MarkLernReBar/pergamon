@@ -106,6 +106,11 @@ FIELDS = {
     "growth-signals": ("title", "identifiers", "entity_type", "url"),
     "counterparty-risk": ("title", "identifiers", "headquarters", "entity_type", "url"),
     "property-risk": ("title", "identifiers", "entity_type", "start_at", "location", "organizer"),
+    "erate": (
+        "application_number", "billed_entity_number", "billed_entity_name", "certified_date_time",
+        "form_pdf", "funding_request_number", "ben", "spin_name", "contract_expiration_date",
+        "has_voluntary_extension", "application.application_number",
+    ),
     "monitor": ("title", "identifiers", "jurisdiction", "venue"),
 }
 
@@ -214,6 +219,16 @@ def check_rows(name: str, rows: list[Row]) -> None:
             )
         }
         require({"dfirm_id", "flood_zone", "event_id"} <= keys, "Property-risk identifiers missing")
+    elif name == "erate":
+        leads = [row for row in rows if row.key.startswith("form470:")]
+        funded = [row for row in rows if row.key.startswith("frn:")]
+        require(len(leads) == 3 and funded, "Missing applications or prior funding")
+        for lead in leads:
+            require(value(lead, "billed_entity_state") == "TX", "Wrong state")
+            require(value(lead, "application_number") in value(lead, "form_pdf")["url"], "PDF")
+        for frn in funded:
+            require(value(frn, "ben") == value(frn, "application.billed_entity_number"), "BEN")
+            require(value(frn, "funding_year") == "2026" and value(frn, "spin_name"), "Funding")
     elif name == "monitor":
         require(
             len(rows) == 2
@@ -398,7 +413,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
     target = parser.add_mutually_exclusive_group(required=True)
-    target.add_argument("--examples", type=Path, help="Write the eleven built-in workflow excerpts")
+    target.add_argument("--examples", type=Path, help="Write the twelve built-in workflow excerpts")
     target.add_argument("--gallery", action="store_true", help="Exercise the public recipe gallery")
     parser.add_argument("--only", metavar="ID", help="Exercise one recipe from --gallery")
     args = parser.parse_args()

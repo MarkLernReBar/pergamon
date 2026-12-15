@@ -20,6 +20,7 @@ from pergamon.research import (
     plan,
     validate_call,
 )
+from pergamon.workflow_plans import WorkflowPlan, propose, workflow_intent
 
 
 class PlanRequest(BaseModel):
@@ -47,7 +48,8 @@ QuestionStatus = Literal["ready", "clarify", "unsupported", "unavailable", "revi
 
 
 class TaskPlan(BaseModel):
-    route: Literal["identifier", "discovery", "unmatched", "alternative"]
+    route: Literal["identifier", "discovery", "unmatched", "alternative", "workflow"]
+    workflow: WorkflowPlan | None = None
     question_status: QuestionStatus | None = Field(
         default=None, description="Local decision when question interpretation is enabled."
     )
@@ -60,6 +62,31 @@ class TaskPlan(BaseModel):
 def build_plan(
     registry: ProviderRegistry, request: PlanRequest, *, enable_ask: bool
 ) -> TaskPlan:
+    links = re.findall(r"https://[^\s]+", request.task)
+    board = _reference(links[0].rstrip(".,?")) if len(links) == 1 else []
+    if intent := workflow_intent(request.task, request.inputs, board):
+        name, fields = intent
+        proposal = propose(
+            registry, name, fields,
+            need_phrase=name == "hiring" and not request.task.lower().startswith("workflow"),
+        )
+        if proposal:
+            if proposal.research:
+                guidance = (
+                    "Pass workflow.research to research for a local preview. "
+                    "Set preview=false to run after checking the inputs and sources."
+                )
+            else:
+                details = [*proposal.required, *proposal.problems]
+                guidance = "Resolve " + ", ".join(details) + " and plan again with inputs."
+            return TaskPlan(
+                route="workflow", workflow=proposal, question_status=proposal.status,
+                calls=[], candidates=[], guidance=guidance,
+            )
+        return TaskPlan(
+            route="unmatched", question_status="unsupported", calls=[], candidates=[],
+            guidance="Choose a workflow from pergamon://workflows or GET /v1/workflows.",
+        )
     if enable_ask or request.as_question:
         from pergamon.intent import plan_question
 

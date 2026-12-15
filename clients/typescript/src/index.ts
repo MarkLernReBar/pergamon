@@ -13,7 +13,7 @@ export {
 } from "./errors.js";
 export type { HttpErrorInit } from "./errors.js";
 export { isReportStatus, parseReport, parseSnapshot } from "./report.js";
-export { isWorkflowStatus, parseWorkflowReport, parseWorkflowRequest } from "./workflows.js";
+export { isWorkflowStatus, parseWorkflowInfos, parseWorkflowReport, parseWorkflowRequest } from "./workflows.js";
 export type {
   AskRequest,
   Changes,
@@ -21,7 +21,11 @@ export type {
   CompanyInputs,
   CompanyWorkflow,
   Confidence,
+  CounterpartyRiskInputs,
+  CounterpartyRiskWorkflow,
   Coverage,
+  ErateInputs,
+  ErateWorkflow,
   ErrorDetail,
   ExecuteRequest,
   Fact,
@@ -29,6 +33,8 @@ export type {
   FinancialSource,
   FinancialTaxonomy,
   FinancialsWorkflow,
+  GrowthSignalsInputs,
+  GrowthSignalsWorkflow,
   HiringInputs,
   HiringProvider,
   HiringWorkflow,
@@ -46,6 +52,8 @@ export type {
   Page,
   PaperInputs,
   PaperWorkflow,
+  PropertyRiskInputs,
+  PropertyRiskWorkflow,
   SourceRecord,
   RecordCall,
   Report,

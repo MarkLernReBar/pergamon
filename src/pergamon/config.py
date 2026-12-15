@@ -58,6 +58,7 @@ class Settings(BaseSettings):
         default_factory=lambda: {
             "chicago": "https://data.cityofchicago.org",
             "new-york": "https://data.cityofnewyork.us",
+            "usac": "https://datahub.usac.org",
         }
     )
     ckan_sites: dict[str, str] = Field(

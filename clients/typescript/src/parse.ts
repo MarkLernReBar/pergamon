@@ -87,6 +87,24 @@ export function intAt(
   return value;
 }
 
+export function floatAt(
+  value: unknown,
+  path: string,
+  bounds: { min?: number; max?: number } = {},
+): number {
+  if (typeof value !== "number" || !Number.isFinite(value)) {
+    throw new PergamonResponseError(`Invalid response at ${path}: expected a number`);
+  }
+  const min = bounds.min ?? Number.NEGATIVE_INFINITY;
+  const max = bounds.max ?? Number.POSITIVE_INFINITY;
+  if (value < min || value > max) {
+    throw new PergamonResponseError(
+      `Invalid response at ${path}: expected a number in ${min}..${max}`,
+    );
+  }
+  return value;
+}
+
 export function boolAt(value: unknown, path: string): boolean {
   if (typeof value !== "boolean") {
     throw new PergamonResponseError(`Invalid response at ${path}: expected a boolean`);

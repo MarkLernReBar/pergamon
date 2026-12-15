@@ -39,11 +39,11 @@ On the default server, pass the original public question to `plan`. This option 
 {"task":"Which charity holds 846213079?", "as_question":true}
 ```
 
-Here the planner returns `question_status: "clarify"`, asks which register issued the number and gives no calls. Use the same check from a terminal with `pergamon plan --ask "Which charity holds 846213079?"`. When there are no calls, the CLI prints the plan and exits with status 1.
+Here the planner returns `question_status: "clarify"`, asks which register issued the number and gives no calls. Use the same check from a terminal with `pergamon plan --ask "Which charity holds 846213079?"`. When there are no calls or workflow action, the CLI prints the plan and exits with status 1.
 
 | Question status | What the agent should do |
 | --- | --- |
-| `ready` | Check subject and coverage. The inputs validated locally. Choose a call to send to `read_records`. |
+| `ready` | Check subject and coverage. The inputs validated locally. Pass `workflow.research` to `research` for workflow plans. Otherwise choose a call to send to `read_records`. |
 | `clarify` | Ask for the missing fact in `guidance`. Never guess the register or storefront. |
 | `unavailable` | Inspect the local source settings. A previously successful public check cannot supply a missing local setting. |
 | `unsupported` | Explain the limit on this request. Keep private information out of provider searches. |
@@ -52,6 +52,20 @@ Here the planner returns `question_status: "clarify"`, asks which register issue
 For an exact identifier, URL or explicit inputs, `plan` preserves the specified lookup. A plain plan omits this decision on the default HTTP server. An agent can always use the explicit operations. The [direct examples](agent-workflows.md#direct-public-lookups) show how to verify the result.
 
 ## Run a named workflow
+
+Start with `plan` on the default compact server. No model, key or opt-in question interpreter is required for these requests.
+
+```json
+{"task":"Search job descriptions for “HubSpot to Salesforce” on https://jobs.ashbyhq.com/docplanner"}
+```
+
+```json
+{"task":"workflow erate","inputs":{"state":"TX","funding_year":2027,"start_date":"2026-12-08","end_date":"2026-12-14"}}
+```
+
+For `route=workflow`, check `workflow.status`. Resolve `required` fields or `problems` before proceeding. Read `pergamon://workflows/erate` for the inputs of a single workflow. When ready, pass the entire `workflow.research` object to `research`. Preview is already enabled. The empty `calls` array belongs to the separate `read_records` route. After reviewing the preview, set `preview=false` and `fresh=true` for a live check.
+
+The hiring result cites the matching passage under `description_match`. E-rate results include the application PDF, prior providers matched by billed entity number and any missing funding records. Keep the page size fixed, increment `inputs.page` and compare the number of distinct applications with `coverage.total`. Keep one snapshot per page.
 
 Read `pergamon://workflows` for input schemas, examples and limitations. The compact and full servers both support these jobs. Call `research` with these arguments to preview a [workflow](workflows.md) locally.
 

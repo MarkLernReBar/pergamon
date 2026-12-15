@@ -99,5 +99,15 @@
       },
       "limit": 20
     }
+  },
+  {
+    "id": "crm-migration",
+    "title": "Find a CRM migration in job ads",
+    "summary": "Look for the phrase “HubSpot to Salesforce” on Docplanner’s Ashby board. Inspect the posting for timing and scope.",
+    "recipe": {
+      "workflow": "hiring",
+      "inputs": {"provider": "ashby", "board": "docplanner", "description": "HubSpot to Salesforce"},
+      "limit": 3
+    }
   }
 ]

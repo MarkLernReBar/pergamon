@@ -33,6 +33,7 @@ const dom = {
   limit: byId("wf-limit"), limitError: byId("wf-limit-error"), fresh: byId("wf-fresh"),
   sample: byId("sample"), note: byId("sample-note"), problems: byId("problems"),
   problemList: byId("problem-list"), copy: byId("wf-copy"), copyStatus: byId("copy-status"),
+  agentCopy: byId("agent-copy"), agentBrief: byId("agent-brief"),
   modes: byId("modes"), savedBadge: byId("saved-badge"), savedEdited: byId("saved-edited"),
   savedEmpty: byId("saved-empty"), savedRows: byId("saved-rows"), savedMore: byId("saved-more"),
   savedSourcesBox: byId("saved-sources-box"), savedSourcesTitle: byId("saved-sources-title"),
@@ -199,6 +200,14 @@ const RULES = {
     }
     return found;
   },
+  erate: (inputs) => {
+    const found = [];
+    if (inputs.end_date === "9999-12-31") found.push("Choose an earlier end date.");
+    if (inputs.start_date && inputs.end_date && inputs.start_date > inputs.end_date) {
+      found.push("The start date must not follow the end date.");
+    }
+    return found;
+  },
 };
 
 function evaluate(view) {
@@ -267,6 +276,32 @@ const FORMATS = {
     }, null, 2),
   },
 };
+
+/* ---------- agent handoff ---------- */
+
+// A plain-language brief an agent can act on: the inputs as edited right now, the workflow's
+// scope, and the exact MCP arguments the page already builds. It never carries the saved example
+// output, which answers the published example rather than these inputs.
+function agentBriefText(view, result) {
+  const mode = view.mode === "preview"
+    ? "This is a preview: it checks the inputs and lists the calls it would make. It contacts nothing."
+    : "This is a run: it fetches records from the public sources and returns a cited table.";
+  return [
+    "Please run this Pergamon lookup for me.",
+    "",
+    `Workflow: ${view.recipe ? view.recipe.title : view.info.title} (${view.info.id})`,
+    `What it covers: ${view.info.scope}`,
+    "",
+    "Inputs to use:",
+    ...Object.entries(result.inputs).map(([key, value]) => `- ${key}: ${shown(value)}`),
+    `Records per starting source: ${result.count}`,
+    mode,
+    "",
+    "Pass these exact arguments to the research tool on a connected Pergamon MCP server:",
+    "",
+    FORMATS.mcp.text(requestFor(view, result)),
+  ].join("\n");
+}
 
 /* ---------- saved example output ---------- */
 
@@ -531,8 +566,10 @@ function control(spec, view) {
   } else if (spec.kind === "checkbox") {
     input = el("input", {id, type: "checkbox"});
   } else {
+    const sample = view.info.example?.inputs?.[spec.key];
     input = el("input", {id, type: spec.kind, autocapitalize: "off", spellcheck: "false",
-      min: spec.schema.minimum, max: spec.schema.maximum});
+      min: spec.schema.minimum, max: spec.schema.maximum,
+      placeholder: (typeof sample === "string" || typeof sample === "number") ? String(sample) : undefined});
     if (spec.kind === "number") {
       const integer = spec.schema.type === "integer";
       input.inputMode = integer ? "numeric" : "decimal";
@@ -550,7 +587,8 @@ function renderFields(view) {
     const input = control(spec, view);
     const hint = el("p", {id: `hint-${spec.key}`, class: "wf-hint"});
     const example = view.info.example?.inputs?.[spec.key];
-    const parts = [spec.hint];
+    const head = spec.hint && !/[.!?:…]$/.test(spec.hint.trimEnd()) ? spec.hint.trimEnd() + "." : spec.hint;
+    const parts = [head];
     if (spec.kind === "text" && typeof example === "string") parts.push(`For example ${example}`);
     hint.textContent = parts.filter(Boolean).join(" ");
     hint.hidden = !hint.textContent;
@@ -597,6 +635,8 @@ function refresh() {
   dom.copyStatus.textContent = "";
   dom.sample.textContent = result.ok ? FORMATS[format].text(requestFor(view, result)) : "";
   dom.sample.hidden = !result.ok;
+  dom.agentBrief.textContent = result.ok ? agentBriefText(view, result) : "";
+  dom.agentCopy.hidden = !result.ok;
   dom.note.textContent = FORMATS[format].note +
     (view.mode === "preview" ? " This is a preview, so no source is contacted." : "");
   dom.fresh.disabled = view.mode === "preview";
@@ -852,6 +892,7 @@ for (const button of document.querySelectorAll("[data-copy]")) {
       button.textContent = "Copied";
       dom.copyStatus.textContent = "Copied to the clipboard.";
     } catch {
+      if (block.hidden) block.hidden = false;
       const range = document.createRange();
       range.selectNodeContents(block);
       getSelection().removeAllRanges();

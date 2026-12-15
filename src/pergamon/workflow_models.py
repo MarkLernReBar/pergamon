@@ -61,6 +61,9 @@ class HiringInputs(_Inputs):
     provider: Literal["greenhouse", "lever", "ashby", "workable"]
     board: str = Field(min_length=1, max_length=120, pattern=r"^[A-Za-z0-9_-]+$")
     title: Query | None = None
+    description: Query | None = Field(
+        default=None, description="Phrase to find in the full job description before limiting rows"
+    )
 
 
 class SpendingInputs(_Inputs):
@@ -129,6 +132,22 @@ class PropertyRiskInputs(_Inputs):
     event_type: str | None = Field(default=None, min_length=2, max_length=80)
 
 
+class ErateInputs(_Inputs):
+    """One page of certified Form 470 requests for a state, with prior funded FRNs."""
+
+    state: str = Field(pattern=r"^[A-Z]{2}$", description="Two-letter US state or territory")
+    funding_year: int = Field(ge=2016, le=9999, description="E-rate funding year")
+    start_date: date
+    end_date: date = Field(lt=date.max)
+    page: int = Field(default=1, ge=1, le=10_000)
+
+    @model_validator(mode="after")
+    def boundaries(self) -> Self:
+        if self.start_date > self.end_date:
+            raise ValueError("start_date must not follow end_date.")
+        return self
+
+
 class _Request(BaseModel):
     model_config = ConfigDict(extra="forbid")
     limit: Limit = Field(default=5, description="Records per starting source, before linked detail")
@@ -137,7 +156,16 @@ class _Request(BaseModel):
     previous: Snapshot | None = None
 
     def query_hash(self) -> str:
-        return digest(self.model_dump(mode="json", exclude={"preview", "fresh", "previous"}))
+        payload = self.model_dump(mode="json", exclude={"preview", "fresh", "previous"})
+        # Preserve saved recipes made before description filters were available.
+        inputs = payload["inputs"]
+        if isinstance(self, Hiring) and self.inputs.description is None:
+            inputs.pop("description")
+        elif isinstance(self, Monitor):
+            for call in inputs["calls"]:
+                if call.get("match_description") is None:
+                    call.pop("match_description", None)
+        return digest(payload)
 
     @model_validator(mode="after")
     def same_recipe(self) -> Self:
@@ -201,6 +229,11 @@ class PropertyRisk(_Request):
     inputs: PropertyRiskInputs
 
 
+class Erate(_Request):
+    workflow: Literal["erate"]
+    inputs: ErateInputs
+
+
 WorkflowRequest = Annotated[
     Company
     | Market
@@ -212,7 +245,8 @@ WorkflowRequest = Annotated[
     | Monitor
     | GrowthSignals
     | CounterpartyRisk
-    | PropertyRisk,
+    | PropertyRisk
+    | Erate,
     Field(discriminator="workflow"),
 ]
 

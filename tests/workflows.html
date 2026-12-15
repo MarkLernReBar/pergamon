@@ -100,7 +100,8 @@
   async function verify() {
     const catalog = await (await fetch(new URL("assets/workflows.json", docs))).json();
     const expectedIds = ["company", "market", "hiring", "spending", "financials", "paper", "licenses",
-      "monitor", "growth-signals", "counterparty-risk", "property-risk"];
+      "monitor", "erate", "growth-signals", "counterparty-risk", "property-risk"];
+    check(catalog.length === 12, "The catalog should hold all 12 workflows");
     check(catalog.map(w => w.id).sort().join() === expectedIds.sort().join(), "Unexpected workflow catalog");
     let saved = null;
     const savedResponse = await fetch(new URL("assets/workflow-results.json", docs));
@@ -243,6 +244,31 @@
     type(monitor, calls, JSON.stringify([{provider: "crossref", capability: "works.get", options: {doi: "10.1/x"}}]));
     check(monitor.byId("problems").hidden && cli(monitor).inputs.calls[0].options.doi === "10.1/x", "Valid calls rejected");
 
+    // E-Rate inputs: an uppercase two-letter state, a whole funding year, an ordered date window
+    // and an optional page that stays out of the request while it holds its default.
+    const erateInfo = catalog.find(w => w.id === "erate");
+    check(erateInfo, "The erate workflow is missing");
+    const erate = await open("#erate");
+    await ready(erate);
+    check(erate.byId("in-state") && erate.byId("in-funding_year") && erate.byId("in-start_date") &&
+      erate.byId("in-end_date") && erate.byId("in-page"), "E-Rate inputs missing");
+    check(erate.byId("in-state").placeholder === erateInfo.example.inputs.state, "E-Rate state placeholder missing");
+    type(erate, erate.byId("in-state"), "tx");
+    check(!erate.byId("problems").hidden && erate.byId("sample").textContent === "", "Lowercase state was accepted");
+    type(erate, erate.byId("in-state"), "TX");
+    type(erate, erate.byId("in-funding_year"), "2027.5");
+    check(!erate.byId("problems").hidden, "Fractional funding year was accepted");
+    type(erate, erate.byId("in-funding_year"), "2027");
+    type(erate, erate.byId("in-start_date"), "2026-12-14");
+    type(erate, erate.byId("in-end_date"), "2026-12-08");
+    check(!erate.byId("problems").hidden && /start date/i.test(erate.byId("problem-list").textContent),
+      "A reversed date window was accepted");
+    type(erate, erate.byId("in-start_date"), "2026-12-08");
+    type(erate, erate.byId("in-end_date"), "2026-12-14");
+    check(erate.byId("problems").hidden && cli(erate).inputs.state === "TX" &&
+      !("page" in cli(erate).inputs) &&
+      JSON.stringify(cli(erate).inputs) === JSON.stringify(expected(erateInfo)), "E-Rate request drifted");
+
     // Saved examples are labelled as saved, and stay put when inputs change.
     for (const info of catalog) {
       const view = await open("#" + info.id);
@@ -345,6 +371,44 @@
       JSON.stringify(file.inputs) === JSON.stringify(cli(hiring).inputs),
       "Saved recipe is not workflow, inputs and limit only: " + made.text);
 
+    // A description input rides along as plain text; the saved file above predates it.
+    check(hiring.byId("in-description") && hiring.byId("in-description").labels.length &&
+      !("description" in file.inputs), "The hiring description input is missing");
+    type(hiring, hiring.byId("in-description"), "HubSpot to Salesforce");
+    check(cli(hiring).inputs.description === "HubSpot to Salesforce", "The description did not join the request");
+
+    // Copy for agent: the edited inputs, the workflow scope and the exact MCP arguments, with
+    // the run mode honoured. It never presents the saved example as the result of these inputs.
+    const brief = hiring.byId("agent-brief");
+    const agentCopy = hiring.byId("agent-copy");
+    const hiringInfo = catalog.find(w => w.id === "hiring");
+    check(!agentCopy.hidden && brief.textContent.includes(hiringInfo.title) &&
+      brief.textContent.includes(hiringInfo.scope), "Agent brief lost the workflow and scope");
+    check(brief.textContent.includes("title: staff engineer") &&
+      brief.textContent.includes("description: HubSpot to Salesforce") &&
+      brief.textContent.includes("Records per starting source: 7"), "Agent brief missed the edited inputs");
+    check(brief.textContent.includes("fetches records from the public sources"), "Agent brief did not describe a run");
+    check(!brief.textContent.includes("Saved example"), "Agent brief confused saved output with the request");
+    let args = JSON.parse(brief.textContent.slice(brief.textContent.indexOf("{")));
+    check(args.topic === "workflow" && args.query === "hiring" && args.preview === false && args.fresh === true &&
+      args.limit === 7 && args.inputs.title === "staff engineer" &&
+      args.inputs.description === "HubSpot to Salesforce", "Agent brief MCP arguments drifted");
+    hiring.doc.querySelector('input[name="mode"][value="preview"]').checked = true;
+    hiring.doc.querySelector('input[name="mode"][value="preview"]').dispatchEvent(new hiring.win.Event("change", {bubbles: true}));
+    args = JSON.parse(brief.textContent.slice(brief.textContent.indexOf("{")));
+    check(args.preview === true && args.fresh === false && brief.textContent.includes("contacts nothing"),
+      "Agent brief ignored preview mode");
+    let handed = null;
+    if (hiring.win.navigator.clipboard) {
+      hiring.win.navigator.clipboard.writeText = value => { handed = value; return Promise.resolve(); };
+    }
+    click(hiring, agentCopy);
+    await until(() => /Copied|Selected/.test(agentCopy.textContent), "Copy for agent gave no feedback");
+    check(handed === null || handed === brief.textContent, "Copy for agent wrote something else");
+    type(hiring, hiring.byId("in-board"), "");
+    check(hiring.byId("agent-copy").hidden && hiring.byId("agent-brief").textContent === "",
+      "Copy for agent offered an invalid request");
+
     // Another recipe, opened by a recipient on a different workflow: it switches, previews and can be modified.
     const monitorPage = await open("#monitor");
     await ready(monitorPage);
@@ -393,6 +457,11 @@
     await refused(withInputs({provider: "taleo"}), /Provider must be one of the listed values/, "A value outside an enum");
     await refused(withInputs({title: null}), /Title must be text/, "A null input");
 
+    // A description input round trips through a recipe file as plain text.
+    await load(target, "description.json", withInputs({description: "HubSpot to Salesforce"}));
+    check(target.byId("in-description").value === "HubSpot to Salesforce" && target.byId("problems").hidden &&
+      cli(target).inputs.description === "HubSpot to Salesforce", "A description input did not round trip");
+
     // Values that parse but break the schema open for repair; nothing is replaced with a default.
     await load(target, "limit.json", JSON.stringify({...good, limit: 99}));
     check(target.byId("wf-limit").value === "99" && !target.byId("wf-limit-error").hidden && target.byId("sample").textContent === "" &&
@@ -431,6 +500,13 @@
     // Reviewed recipes: the gallery lists whatever assets/recipes.json holds, and each one opens in preview.
     const reviewed = await (await fetch(new URL("assets/recipes.json", docs))).json();
     check(Array.isArray(reviewed) && reviewed.length > 0, "assets/recipes.json should list at least one recipe");
+    check(reviewed.length === 8 && [...reviewed.map(r => r.id)].sort().join() ===
+      "branch-deposits,contractor-licenses,crm-migration,hospital-beds,monthly-unemployment,photo-credits,software-releases,solar-research",
+      "The reviewed recipes should keep the original seven plus crm-migration");
+    const migration = reviewed.find(r => r.id === "crm-migration");
+    check(migration && migration.recipe.workflow === "hiring" && migration.recipe.inputs.provider === "ashby" &&
+      migration.recipe.inputs.board === "docplanner" && migration.recipe.inputs.description === "HubSpot to Salesforce" &&
+      migration.recipe.limit === 3, "The crm-migration recipe drifted from the reviewed brief");
     const cardsOf = view => [...view.byId("recipe-list").querySelectorAll("a")];
     // The page under test sits behind a <base> tag, so follow the card's link inside the frame instead of leaving it.
     const choose = (view, card) => {
@@ -443,6 +519,8 @@
     await ready(plain);
     check(!plain.byId("recipes").hidden && plain.byId("recipe-banner").hidden && plain.byId("recipes-notice").hidden,
       "A plain page should list the recipes without opening one");
+    check(plain.doc.querySelector('.deck a[href="./#examples"]')?.textContent === "See public examples",
+      "The public examples link is missing");
     check(cardsOf(plain).map(a => a.dataset.id).join() === reviewed.map(r => r.id).join(), "The gallery lost or reordered a recipe");
     for (const [index, card] of cardsOf(plain).entries()) {
       const item = reviewed[index];
@@ -621,7 +699,7 @@
     check(bare.byId("picker").querySelector("a").getAttribute("aria-current") === "page", "Unknown anchor did not fall back");
 
     check(!window.workflowErrors.length, window.workflowErrors.join(" / "));
-    status.textContent = "PASS · Anchors, preview and run, CLI, HTTP and MCP requests, quoting, validation, monitor JSON, recipe download and reopen, refused recipe files, reviewed recipe gallery and direct links, saved examples, failure states and mobile layout";
+    status.textContent = "PASS · Anchors, preview and run, CLI, HTTP and MCP requests, quoting, validation, monitor JSON, E-Rate inputs, hiring description, copy for agent, recipe download and reopen, refused recipe files, reviewed recipe gallery and direct links, saved examples, failure states and mobile layout";
   }
 
   try {

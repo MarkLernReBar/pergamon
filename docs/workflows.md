@@ -2,6 +2,46 @@
 
 [Edit the examples in your browser](https://marklernrebar.github.io/pergamon/workflows.html) or run `pergamon workflows` from an installed copy. The editor builds commands on your device. The example rows are [saved excerpts](assets/workflow-results.json). Only your running gateway can fetch new records.
 
+## Check a company list
+
+Run `pergamon serve --ask` and open [Company watchlist](http://127.0.0.1:8000/ask/watch.html). Paste a CSV or open a file. To try the same posting as the [migration example](https://marklernrebar.github.io/pergamon/#crm-migration), paste these rows and set **Job description filter** to **HubSpot to Salesforce**.
+
+```csv
+company,provider,board,lei
+Docplanner,ashby,docplanner,
+GitHub,,,6354003LMZZAKOPXLX69
+```
+
+The company header is required. Add an LEI (Legal Entity Identifier) for an exact company lookup. Supply a verified board and provider for hiring. Name matches are candidates. For federal awards, turn on the USAspending option and set the award dates.
+
+**Review targets offline** shows which lookups will run. The file is parsed in the browser. **Run watchlist** sends each lookup through your gateway. Company names or LEIs go to GLEIF, board IDs go to the named job publisher and optional recipient searches go to USAspending. The gateway checks the phrase locally. Review the gaps and source links. Download the CSV for individual records and save the watchlist in this browser to retain the snapshots. Browser storage can be cleared or fill up.
+
+Reopen a saved list and choose **Refresh & compare**. Refresh is manual. A missing row in a bounded result is unobserved. Review failed lookups before saving a new baseline. Editing the inputs starts a separate comparison.
+
+## Follow the Texas filings
+
+[Change the state and dates](https://marklernrebar.github.io/pergamon/workflows.html#erate) or start from the installed CLI.
+
+```sh
+pergamon plan "workflow erate" --inputs '{"state":"TX","funding_year":2027,"start_date":"2026-12-08","end_date":"2026-12-14"}' --recipe > texas.json
+pergamon workflow --recipe texas.json --preview
+pergamon workflow --recipe texas.json --fresh > page-1.json
+pergamon workflow --export page-1.json > page-1.csv
+```
+
+The date window includes both endpoints. Raise `inputs.page` by one per run and keep the limit constant. Save each report separately. Count `form470:` rows against `coverage.total`. Each `frn:` row is a prior-year funded request linked by billed entity number. A partial report still preserves applicants without a funding match. The [Form 470 data](https://datahub.usac.org/d/jt8s-3q52) and [funding records](https://datahub.usac.org/d/qdmp-ygft) can change. Review the actual bid documents for deadlines, amendments and terms. [Check the recorded run](benchmarks/erate.json).
+
+## Find an explicit migration
+
+```sh
+pergamon plan 'Search job descriptions for "HubSpot to Salesforce" on https://jobs.ashbyhq.com/docplanner' --recipe > migration.json
+pergamon workflow --recipe migration.json --preview
+pergamon workflow --recipe migration.json --fresh > postings.json
+pergamon workflow --refresh postings.json > comparison.json
+```
+
+The filter checks a case-insensitive phrase before limiting results. It normalizes whitespace and returns an excerpt in `description_match`. Inspect the original posting and `sources[].unsearched` before drawing conclusions. The [saved example](assets/fieldwork.json) includes five other postings that named both products. The [recorded run](benchmarks/crm-migration.json) checked the single phrase match. A future run can differ as listings change.
+
 ## Start with a reviewed watchlist
 
 Open [Compare bank branches](https://marklernrebar.github.io/pergamon/workflows.html#recipe/branch-deposits). The editor shows the bank certificate, state, year and per-source limit. Choose **Save recipe**. In the directory containing the download, run the installed CLI.
@@ -15,7 +55,7 @@ pergamon workflow --refresh branches.json > changes.json
 
 Check that the institution and offices have the same FDIC certificate. Each branch amount is in thousands of US dollars. Use the survey date on the branch row when citing it. A new year or bank needs a fresh baseline.
 
-The [gallery](assets/recipes.json) stores a title, summary, stable link ID and portable `recipe`. Send only that last object to the gateway. Opening a link or editing a file never runs a query. The [field notes](benchmarks/0.8/README.md) link to all seven examples and explain how to repeat the checks.
+The [gallery](assets/recipes.json) stores a title, summary, stable link ID and portable `recipe`. Send only that last object to the gateway. Opening a link or editing a file never runs a query. The [field notes](benchmarks/0.8/README.md) link to the seven original examples and explain how to repeat the checks.
 
 ## Track a hiring board
 
@@ -37,11 +77,15 @@ Use a new output file for a refresh. Shell redirection can truncate the input if
 | --- | --- | --- |
 | `company` | An LEI, a legal name with optional jurisdiction, or a CIK with an explicit filing source | One exact legal name in an exhaustive search can lead to a parent lookup. Select a candidate by LEI if the name is ambiguous. GLEIF reports accounting parents. A CIK selects issuer and filing records. |
 | `market` | A French NAF activity code and department | Each row identifies an active legal entity and an open establishment in the department. Sole traders and other pages are outside this sample. |
-| `hiring` | A publisher, employer board ID and optional title words | Greenhouse, Lever, Ashby and Workable publish vacancies. Confirm the board belongs to the employer. Job advertisements cannot establish actual hires. |
+| `hiring` | A publisher, employer board ID and optional title and description filters | Greenhouse, Lever, Ashby and Workable publish vacancies. Confirm the board belongs to the employer. Job advertisements cannot establish actual hires. |
 | `spending` | Keywords or a recipient name, plus start and end dates | Check the USAspending award identifier and recipient UEI. Award amounts can change and need separate evidence of payment. |
 | `financials` | A filing source, CIK, taxonomy, concept, unit and form | A later filing can report the same period. Retain the accession and period when comparing figures. The default taxonomy is us-gaap. |
 | `paper` | A DOI or doi.org URL | Crossref and Europe PMC are checked first. If needed, the workflow tries OpenAlex and, when Crossref lacks an exact match, DataCite. Only an exact DOI can link indexes. Reference and update coverage depends on the deposits. |
 | `licenses` | A supported local register, business name and optional industry | Check jurisdiction, status and dates. A registration alone cannot establish that premises are operating. |
+| `erate` | State, funding year and certification dates | Match prior funding by billed entity. A prior end date cannot establish a bid deadline. |
+| `growth-signals` | Texas business name and optional license type | Check the identity and license status. |
+| `counterparty-risk` | US DOT number and name | Confirm the entity for each possible name match. |
+| `property-risk` | Latitude, longitude and state | Check the flood panel and storm dates for the location. |
 | `monitor` | A list of 1–20 registered record calls | Each call has its own row keys. Preserve the order when reusing the recipe. Monitoring happens when you request a refresh. |
 
 See [all input schemas and runnable examples](assets/workflows.json) and the [live checks](benchmarks/0.6/README.md). For US issuer and financial workflows, choose `edgar-snapshot` after [importing an archive](public-filings.md) or `sec` with a configured operator contact. Check the import dates before using the archive.

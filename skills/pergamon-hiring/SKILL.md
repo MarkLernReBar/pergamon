@@ -20,6 +20,13 @@ Group by board and posting ID. Two openings can share a title and location.
 Distinguish publication and update dates. State the board, observation date
 and number examined. Open listings are a hiring signal, not confirmed hires.
 
+For evidence inside a posting, use `plan` with `task="workflow hiring"` and
+`inputs` containing the confirmed `provider`, `board` and a literal `description` phrase.
+Pass `workflow.research` to `research` for a preview, then run with `preview=false`.
+Cite `description_match` and the individual job URL. Report missing descriptions
+from `sources[].unsearched`. The presence of two product names alone cannot
+establish a migration.
+
 ## Runnable example
 
 Adapt the example to the user's public inputs. Use the equivalent Pergamon MCP tool

@@ -367,3 +367,68 @@ def test_registry_live_cases_cover_every_capability_and_configured_alias(monkeyp
         (call,) = plan["calls"]
         assert call["provider"] == case.provider and call["capability"] == case.capability
         assert call["options"] == case.options
+
+
+def test_plan_prepares_an_offline_workflow_or_names_what_is_missing(local):
+    def plan(task, **inputs):
+        return (
+            local.post("/v1/plan", json={"task": task, "inputs": inputs}).raise_for_status().json()
+        )
+
+    bids = plan("E-rate internet bids", state="TX")
+    assert bids["route"] == "workflow" and bids["question_status"] == "clarify"
+    assert set(bids["workflow"]["required"]) == {"funding_year", "start_date", "end_date"}
+    assert "research" not in bids["workflow"] and bids["calls"] == []
+    invalid = plan("workflow erate", state="tx")
+    assert "state" in invalid["workflow"]["problems"][0]
+    assert "research" not in invalid["workflow"]
+    ready = plan(
+        "workflow erate",
+        state="TX",
+        funding_year=2027,
+        start_date="2026-12-08",
+        end_date="2026-12-14",
+    )
+    assert ready["workflow"]["research"]["inputs"]["page"] == 1
+    assert ready["workflow"]["research"]["preview"] is True
+    assert plan("workflow unknown")["route"] == "unmatched"
+
+
+def test_hiring_workflow_never_guesses_a_board_or_phrase(local):
+    def plan(task, **inputs):
+        data = (
+            local.post("/v1/plan", json={"task": task, "inputs": inputs}).raise_for_status().json()
+        )
+        return data["workflow"]
+
+    task = 'Search job descriptions for "HubSpot to Salesforce"'
+    assert set(plan(task + " at Docplanner")["required"]) == {"provider", "board"}
+    board = " on https://jobs.ashbyhq.com/docplanner"
+    assert plan("Search job descriptions" + board)["required"] == ["description"]
+    ambiguous = plan(task + board, provider="ashby", board="another")
+    assert "research" not in ambiguous and "board" in ambiguous["required"]
+    assert plan(task + board)["research"] == {
+        "topic": "workflow",
+        "query": "hiring",
+        "preview": True,
+        "inputs": {
+            "provider": "ashby",
+            "board": "docplanner",
+            "description": "HubSpot to Salesforce",
+        },
+    }
+
+
+def test_cli_prepares_portable_recipe_for_preview(monkeypatch, capsys):
+    import io
+    import sys
+
+    task = (
+        'Search job descriptions for "HubSpot to Salesforce" on https://jobs.ashbyhq.com/docplanner'
+    )
+    assert main(["plan", task, "--recipe"]) == 0
+    monkeypatch.setattr(sys, "stdin", io.StringIO(capsys.readouterr().out))
+    assert main(["workflow", "--recipe", "-", "--preview"]) == 0
+    preview = json.loads(capsys.readouterr().out)
+    assert preview["status"] == "preview" and preview["sources"] == []
+    assert preview["calls"][0]["match_description"] == "HubSpot to Salesforce"

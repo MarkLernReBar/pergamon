@@ -14,6 +14,7 @@ from typing import Annotated, Literal, NamedTuple
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, StringConstraints, ValidationError
 
 from pergamon.contracts import ErrorDetail, ExecuteRequest, ExecuteResponse, Page, SourceProvenance
+from pergamon.description_match import search_description
 from pergamon.errors import InvalidOptions, PergamonError
 from pergamon.gateway import Gateway
 from pergamon.primitives import Place, Primitive, PrimitiveKind
@@ -59,6 +60,10 @@ class RecordCall(ExecuteRequest):
     match_title: Query | None = Field(
         default=None, description="Case-insensitive substring on this provider page before slicing"
     )
+    match_description: Query | None = Field(
+        default=None,
+        description="Find a phrase in full descriptions before slicing. Returns a cited excerpt.",
+    )
     start: int = Field(default=0, ge=0, description="Index within the matching provider page")
 
 
@@ -94,6 +99,7 @@ class SourceResult(BaseModel):
     page_records: int | None = None
     matched_records: int | None = None
     limitations: str | None = None
+    unsearched: int = Field(default=0, ge=0, description="Records missing a description to search.")
     excluded: int = 0
     incomplete: bool = False
     scope: Literal["recent_submissions"] | None = None
@@ -876,6 +882,21 @@ class Research:
             if call.match_title:
                 needle = call.match_title.casefold()
                 matches = [item for item in matches if needle in item.title.casefold()]
+            unsearched = 0
+            excerpts: dict[int, str] = {}
+            considered = len(matches)
+            if call.match_description:
+                found: list[Primitive] = []
+                for item in matches:
+                    match = search_description(
+                        getattr(item, "description", None), call.match_description
+                    )
+                    if not match.searchable:
+                        unsearched += 1
+                    elif match.excerpt:
+                        found.append(item)
+                        excerpts[id(item)] = match.excerpt
+                matches = found
             before_doi = len(matches)
             if call.require_doi:
                 expected = canonical_doi(call.require_doi) or call.require_doi.casefold()
@@ -885,6 +906,9 @@ class Research:
                 ]
             page = matches[call.start : call.start + request.limit]
             records = [_compact(call, item, columns) for item in page]
+            for item, record in zip(page, records, strict=True):
+                if id(item) in excerpts:
+                    record.facts["description_match"] = excerpts[id(item)]
             limits = response.data.get("limitations") if isinstance(response.data, dict) else None
             incomplete = False
             excluded = before_doi - len(matches)
@@ -946,6 +970,15 @@ class Research:
                 )
             if call.provider == "gleif" and not limits:
                 limits = "Registry matches do not establish branch coverage or an employee roster."
+            if unsearched:
+                note = (
+                    "No listing exposes a description. The phrase could not be checked."
+                    if unsearched == considered
+                    else f"The phrase was checked in {considered - unsearched} of {considered} "
+                    "listings. The rest expose no description."
+                )
+                limits = f"{limits} {note}" if isinstance(limits, str) else note
+                incomplete = True
             return SourceResult(
                 limitations=limits if isinstance(limits, str) else None,
                 call=call,
@@ -954,7 +987,13 @@ class Research:
                 provenance=response.provenance,
                 page=response.page,
                 page_records=len(response.primitives),
-                matched_records=len(matches) if call.match_title or call.require_doi else None,
+                matched_records=(
+                    len(matches)
+                    if (call.match_title or call.match_description or call.require_doi)
+                    and not (unsearched and unsearched == considered)
+                    else None
+                ),
+                unsearched=unsearched,
                 excluded=excluded,
                 incomplete=incomplete,
                 scope="recent_submissions"

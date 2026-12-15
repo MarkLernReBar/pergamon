@@ -418,9 +418,52 @@
     const study = await openExplorer("../docs/index.html#study");
     const heading = study.byId("case-title").getBoundingClientRect();
     check(heading.top >= 0 && heading.bottom < study.win.innerHeight, "Direct link missed the case study");
+    await checkInvestigations();
     await checkEvidence();
     await checkCoverage();
     status.textContent = "PASS · Operation checks, coverage, task search, paging, evidence, quick start, source filters, links and connection methods";
+  }
+
+  async function checkInvestigations() {
+    const {win, doc, byId} = await openExplorer("../docs/#texas-bids");
+    const search = byId("find-task");
+    const query = value => {
+      search.value = value;
+      search.dispatchEvent(new Event("input"));
+      byId("task-search").requestSubmit();
+    };
+    check(byId("story-count").textContent === "30 of 30 applicants", "Missing saved applicants");
+    byId("story-more").click();
+    check(doc.querySelectorAll(".story-row strong").length === 30 &&
+      doc.querySelectorAll(".prior a").length === 56, "Applications or funding records missing");
+    const filter = byId("story-filter");
+    filter.value = "Waco";
+    filter.dispatchEvent(new Event("input"));
+    check(byId("story-count").textContent === "1 of 30 applicants" &&
+      doc.querySelector(".prior summary").textContent.includes("Southwestern Bell") &&
+      doc.querySelector(".prior a").href.includes("2699002050"), "Prior provider citation drift");
+    check(!win.location.href.includes("Waco") && !byId("story-run").href.includes("Waco"),
+      "Private filter leaked into links");
+    query("Texas internet contracts ending June 30, 2027");
+    check(byId("story-count").textContent === "23 of 30 applicants" &&
+      byId("story-run").hash === "#erate", "Texas question missed its matching records");
+    query("Who is moving from HubSpot to Salesforce?");
+    check(byId("story-count").textContent === "1 of 6 postings" &&
+      byId("story-table").textContent.includes("Global CS Operations Manager") &&
+      byId("story-run").hash === "#recipe/crm-migration", "Migration question or recipe drift");
+    byId("story-agent").click();
+    check(byId("agent-dialog").open && byId("agent-prompt").textContent.includes('"board":"docplanner"') &&
+      !byId("agent-prompt").textContent.includes("Waco"), "Agent handoff contains wrong inputs");
+    byId("agent-setup").click();
+    check(!byId("agent-dialog").open && byId("connect").open, "Agent setup failed");
+    byId("connect").close();
+    check(win.innerWidth >= doc.documentElement.scrollWidth, "Saved example overflow");
+    query("clinical trials");
+    check(byId("examples").hidden && !byId("sources").hidden && byId("mobile").value === "clinicaltrials",
+      "Single-result search did not take the reader from the example to the clinical trials source");
+    const shared = await openExplorer("../docs/#crm-migration");
+    check(shared.byId("story-count").textContent === "6 of 6 postings" &&
+      !shared.byId("story-filter").value, "Shared example inherited a private filter");
   }
 
   // Each operation shows its latest published check, or says plainly that none exists.

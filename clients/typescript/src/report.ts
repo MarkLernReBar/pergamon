@@ -155,6 +155,12 @@ export function parseRecordCall(value: unknown, path: string): RecordCall {
   if (title !== undefined) {
     call.match_title = title;
   }
+  const description = maybeAt(source["match_description"], `${path}.match_description`, (item, itemPath) =>
+    stringAt(item, itemPath, { min: 1, max: 300 }),
+  );
+  if (description !== undefined) {
+    call.match_description = description;
+  }
   const start = maybeAt(source["start"], `${path}.start`, (item, itemPath) =>
     intAt(item, itemPath, { min: 0 }),
   );
@@ -442,6 +448,9 @@ function parseSourceResult(value: unknown, path: string): SourceResult {
   );
   if (pageRecords !== undefined) {
     result.page_records = pageRecords;
+  }
+  if (source["unsearched"] !== undefined) {
+    result.unsearched = intAt(source["unsearched"], `${path}.unsearched`, { min: 0 });
   }
   const matched = maybeAt(source["matched_records"], `${path}.matched_records`, (item, itemPath) =>
     intAt(item, itemPath, { min: 0 }),

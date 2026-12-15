@@ -1884,5 +1884,470 @@
     "limitations": [
       "Flood-zone and storm records are historical or advisory. They do not establish current insurance pricing, structural condition or a legal flood determination."
     ]
+  },
+  "erate": {
+    "status": "complete",
+    "rows": [
+      {
+        "key": "form470:270007901",
+        "fields": {
+          "application_number": {
+            "value": "270007901",
+            "source": 0,
+            "record_id": "socrata:270007901",
+            "path": "facts.application_number",
+            "confidence": "direct"
+          },
+          "billed_entity_number": {
+            "value": "221768",
+            "source": 0,
+            "record_id": "socrata:270007901",
+            "path": "facts.billed_entity_number",
+            "confidence": "direct"
+          },
+          "billed_entity_name": {
+            "value": "KATHERINE ANNE PORTER SCHOOL",
+            "source": 0,
+            "record_id": "socrata:270007901",
+            "path": "facts.billed_entity_name",
+            "confidence": "direct"
+          },
+          "certified_date_time": {
+            "value": "2026-12-14T16:44:33.000",
+            "source": 0,
+            "record_id": "socrata:270007901",
+            "path": "facts.certified_date_time",
+            "confidence": "direct"
+          },
+          "form_pdf": {
+            "value": {
+              "url": "https://publicdata.usac.org/EPC/Prd/Form470/270007901/221768/23069998-USAC_FCC_FORM_470_APPLICATION_270007901_CERTIFIED.pdf"
+            },
+            "source": 0,
+            "record_id": "socrata:270007901",
+            "path": "facts.form_pdf",
+            "confidence": "direct"
+          }
+        },
+        "gaps": {},
+        "conflicts": {},
+        "links": {}
+      },
+      {
+        "key": "frn:2699044486",
+        "fields": {
+          "funding_request_number": {
+            "value": "2699044486",
+            "source": 2,
+            "record_id": "socrata:2699044486",
+            "path": "facts.funding_request_number",
+            "confidence": "direct"
+          },
+          "ben": {
+            "value": "221768",
+            "source": 2,
+            "record_id": "socrata:2699044486",
+            "path": "facts.ben",
+            "confidence": "direct"
+          },
+          "spin_name": {
+            "value": "Charter Communications Operating, LLC",
+            "source": 2,
+            "record_id": "socrata:2699044486",
+            "path": "facts.spin_name",
+            "confidence": "direct"
+          },
+          "contract_expiration_date": {
+            "value": "2027-06-30T00:00:00.000",
+            "source": 2,
+            "record_id": "socrata:2699044486",
+            "path": "facts.contract_expiration_date",
+            "confidence": "direct"
+          },
+          "has_voluntary_extension": {
+            "value": "Yes",
+            "source": 2,
+            "record_id": "socrata:2699044486",
+            "path": "facts.has_voluntary_extension",
+            "confidence": "direct"
+          },
+          "application.application_number": {
+            "value": "270007901",
+            "source": 0,
+            "record_id": "socrata:270007901",
+            "path": "facts.application_number",
+            "confidence": "direct"
+          }
+        },
+        "gaps": {},
+        "conflicts": {},
+        "links": {}
+      },
+      {
+        "key": "form470:270008382",
+        "fields": {
+          "application_number": {
+            "value": "270008382",
+            "source": 0,
+            "record_id": "socrata:270008382",
+            "path": "facts.application_number",
+            "confidence": "direct"
+          },
+          "billed_entity_number": {
+            "value": "140635",
+            "source": 0,
+            "record_id": "socrata:270008382",
+            "path": "facts.billed_entity_number",
+            "confidence": "direct"
+          },
+          "billed_entity_name": {
+            "value": "LIBERTY-EYLAU INDEP SCH DIST",
+            "source": 0,
+            "record_id": "socrata:270008382",
+            "path": "facts.billed_entity_name",
+            "confidence": "direct"
+          },
+          "certified_date_time": {
+            "value": "2026-12-14T14:57:45.000",
+            "source": 0,
+            "record_id": "socrata:270008382",
+            "path": "facts.certified_date_time",
+            "confidence": "direct"
+          },
+          "form_pdf": {
+            "value": {
+              "url": "https://publicdata.usac.org/EPC/Prd/Form470/270008382/140635/23068734-USAC_FCC_FORM_470_APPLICATION_270008382_CERTIFIED.pdf"
+            },
+            "source": 0,
+            "record_id": "socrata:270008382",
+            "path": "facts.form_pdf",
+            "confidence": "direct"
+          }
+        },
+        "gaps": {},
+        "conflicts": {},
+        "links": {}
+      },
+      {
+        "key": "frn:2699021380",
+        "fields": {
+          "funding_request_number": {
+            "value": "2699021380",
+            "source": 2,
+            "record_id": "socrata:2699021380",
+            "path": "facts.funding_request_number",
+            "confidence": "direct"
+          },
+          "ben": {
+            "value": "140635",
+            "source": 2,
+            "record_id": "socrata:2699021380",
+            "path": "facts.ben",
+            "confidence": "direct"
+          },
+          "spin_name": {
+            "value": "Cable One, Inc.",
+            "source": 2,
+            "record_id": "socrata:2699021380",
+            "path": "facts.spin_name",
+            "confidence": "direct"
+          },
+          "contract_expiration_date": {
+            "value": "2028-06-30T00:00:00.000",
+            "source": 2,
+            "record_id": "socrata:2699021380",
+            "path": "facts.contract_expiration_date",
+            "confidence": "direct"
+          },
+          "has_voluntary_extension": {
+            "value": "Yes",
+            "source": 2,
+            "record_id": "socrata:2699021380",
+            "path": "facts.has_voluntary_extension",
+            "confidence": "direct"
+          },
+          "application.application_number": {
+            "value": "270008382",
+            "source": 0,
+            "record_id": "socrata:270008382",
+            "path": "facts.application_number",
+            "confidence": "direct"
+          }
+        },
+        "gaps": {},
+        "conflicts": {},
+        "links": {}
+      },
+      {
+        "key": "frn:2699021382",
+        "fields": {
+          "funding_request_number": {
+            "value": "2699021382",
+            "source": 2,
+            "record_id": "socrata:2699021382",
+            "path": "facts.funding_request_number",
+            "confidence": "direct"
+          },
+          "ben": {
+            "value": "140635",
+            "source": 2,
+            "record_id": "socrata:2699021382",
+            "path": "facts.ben",
+            "confidence": "direct"
+          },
+          "spin_name": {
+            "value": "Network USA LLC",
+            "source": 2,
+            "record_id": "socrata:2699021382",
+            "path": "facts.spin_name",
+            "confidence": "direct"
+          },
+          "contract_expiration_date": {
+            "value": "2028-06-30T00:00:00.000",
+            "source": 2,
+            "record_id": "socrata:2699021382",
+            "path": "facts.contract_expiration_date",
+            "confidence": "direct"
+          },
+          "has_voluntary_extension": {
+            "value": "Yes",
+            "source": 2,
+            "record_id": "socrata:2699021382",
+            "path": "facts.has_voluntary_extension",
+            "confidence": "direct"
+          },
+          "application.application_number": {
+            "value": "270008382",
+            "source": 0,
+            "record_id": "socrata:270008382",
+            "path": "facts.application_number",
+            "confidence": "direct"
+          }
+        },
+        "gaps": {},
+        "conflicts": {},
+        "links": {}
+      },
+      {
+        "key": "form470:270007470",
+        "fields": {
+          "application_number": {
+            "value": "270007470",
+            "source": 0,
+            "record_id": "socrata:270007470",
+            "path": "facts.application_number",
+            "confidence": "direct"
+          },
+          "billed_entity_number": {
+            "value": "141137",
+            "source": 0,
+            "record_id": "socrata:270007470",
+            "path": "facts.billed_entity_number",
+            "confidence": "direct"
+          },
+          "billed_entity_name": {
+            "value": "WACO-MCLENNAN COUNTY LIBRARY",
+            "source": 0,
+            "record_id": "socrata:270007470",
+            "path": "facts.billed_entity_name",
+            "confidence": "direct"
+          },
+          "certified_date_time": {
+            "value": "2026-12-14T14:51:30.000",
+            "source": 0,
+            "record_id": "socrata:270007470",
+            "path": "facts.certified_date_time",
+            "confidence": "direct"
+          },
+          "form_pdf": {
+            "value": {
+              "url": "https://publicdata.usac.org/EPC/Prd/Form470/270007470/141137/23068620-USAC_FCC_FORM_470_APPLICATION_270007470_CERTIFIED.pdf"
+            },
+            "source": 0,
+            "record_id": "socrata:270007470",
+            "path": "facts.form_pdf",
+            "confidence": "direct"
+          }
+        },
+        "gaps": {},
+        "conflicts": {},
+        "links": {}
+      },
+      {
+        "key": "frn:2699002048",
+        "fields": {
+          "funding_request_number": {
+            "value": "2699002048",
+            "source": 2,
+            "record_id": "socrata:2699002048",
+            "path": "facts.funding_request_number",
+            "confidence": "direct"
+          },
+          "ben": {
+            "value": "141137",
+            "source": 2,
+            "record_id": "socrata:2699002048",
+            "path": "facts.ben",
+            "confidence": "direct"
+          },
+          "spin_name": {
+            "value": "Grande Communications Networks, LLC",
+            "source": 2,
+            "record_id": "socrata:2699002048",
+            "path": "facts.spin_name",
+            "confidence": "direct"
+          },
+          "contract_expiration_date": {
+            "value": "2030-06-30T00:00:00.000",
+            "source": 2,
+            "record_id": "socrata:2699002048",
+            "path": "facts.contract_expiration_date",
+            "confidence": "direct"
+          },
+          "has_voluntary_extension": {
+            "value": "Yes",
+            "source": 2,
+            "record_id": "socrata:2699002048",
+            "path": "facts.has_voluntary_extension",
+            "confidence": "direct"
+          },
+          "application.application_number": {
+            "value": "270007470",
+            "source": 0,
+            "record_id": "socrata:270007470",
+            "path": "facts.application_number",
+            "confidence": "direct"
+          }
+        },
+        "gaps": {},
+        "conflicts": {},
+        "links": {}
+      },
+      {
+        "key": "frn:2699002050",
+        "fields": {
+          "funding_request_number": {
+            "value": "2699002050",
+            "source": 2,
+            "record_id": "socrata:2699002050",
+            "path": "facts.funding_request_number",
+            "confidence": "direct"
+          },
+          "ben": {
+            "value": "141137",
+            "source": 2,
+            "record_id": "socrata:2699002050",
+            "path": "facts.ben",
+            "confidence": "direct"
+          },
+          "spin_name": {
+            "value": "Southwestern Bell Telephone Company",
+            "source": 2,
+            "record_id": "socrata:2699002050",
+            "path": "facts.spin_name",
+            "confidence": "direct"
+          },
+          "contract_expiration_date": {
+            "value": "2027-06-30T00:00:00.000",
+            "source": 2,
+            "record_id": "socrata:2699002050",
+            "path": "facts.contract_expiration_date",
+            "confidence": "direct"
+          },
+          "has_voluntary_extension": {
+            "value": "Yes",
+            "source": 2,
+            "record_id": "socrata:2699002050",
+            "path": "facts.has_voluntary_extension",
+            "confidence": "direct"
+          },
+          "application.application_number": {
+            "value": "270007470",
+            "source": 0,
+            "record_id": "socrata:270007470",
+            "path": "facts.application_number",
+            "confidence": "direct"
+          }
+        },
+        "gaps": {},
+        "conflicts": {},
+        "links": {}
+      }
+    ],
+    "sources": [
+      {
+        "call": {
+          "provider": "socrata",
+          "capability": "records.query",
+          "options": {
+            "site": "usac",
+            "dataset_id": "jt8s-3q52",
+            "select": "distinct application_number,billed_entity_number,billed_entity_name,billed_entity_city,billed_entity_state,applicant_type,certified_date_time,form_version,form_pdf",
+            "where": "funding_year='2027' AND billed_entity_state='TX' AND certified_date_time >= '2026-12-08T00:00:00' AND certified_date_time < '2026-12-15T00:00:00' AND fcc_form_470_status='Certified' AND service_category='Category 1' AND lower(function)='internet access and data transmission service'",
+            "order": "certified_date_time DESC,application_number DESC",
+            "limit": 3,
+            "offset": 0
+          },
+          "start": 0
+        },
+        "provenance": {
+          "source_urls": [
+            "https://datahub.usac.org/resource/jt8s-3q52.json?%24limit=3&%24offset=0&%24select=distinct+application_number%2Cbilled_entity_number%2Cbilled_entity_name%2Cbilled_entity_city%2Cbilled_entity_state%2Capplicant_type%2Ccertified_date_time%2Cform_version%2Cform_pdf&%24where=funding_year%3D%272027%27+AND+billed_entity_state%3D%27TX%27+AND+certified_date_time+%3E%3D+%272026-12-08T00%3A00%3A00%27+AND+certified_date_time+%3C+%272026-12-15T00%3A00%3A00%27+AND+fcc_form_470_status%3D%27Certified%27+AND+service_category%3D%27Category+1%27+AND+lower%28function%29%3D%27internet+access+and+data+transmission+service%27&%24order=certified_date_time+DESC%2Capplication_number+DESC"
+          ],
+          "fetched_at": "2026-12-15T13:53:28.834449Z",
+          "attribution": "Socrata site: usac",
+          "license": "Dataset-specific licenses; Socrata API terms apply"
+        }
+      },
+      {
+        "call": {
+          "provider": "socrata",
+          "capability": "records.query",
+          "options": {
+            "site": "usac",
+            "dataset_id": "jt8s-3q52",
+            "select": "count(distinct application_number) as applications",
+            "where": "funding_year='2027' AND billed_entity_state='TX' AND certified_date_time >= '2026-12-08T00:00:00' AND certified_date_time < '2026-12-15T00:00:00' AND fcc_form_470_status='Certified' AND service_category='Category 1' AND lower(function)='internet access and data transmission service'",
+            "limit": 2
+          },
+          "start": 0
+        },
+        "provenance": {
+          "source_urls": [
+            "https://datahub.usac.org/resource/jt8s-3q52.json?%24limit=2&%24offset=0&%24select=count%28distinct+application_number%29+as+applications&%24where=funding_year%3D%272027%27+AND+billed_entity_state%3D%27TX%27+AND+certified_date_time+%3E%3D+%272026-12-08T00%3A00%3A00%27+AND+certified_date_time+%3C+%272026-12-15T00%3A00%3A00%27+AND+fcc_form_470_status%3D%27Certified%27+AND+service_category%3D%27Category+1%27+AND+lower%28function%29%3D%27internet+access+and+data+transmission+service%27"
+          ],
+          "fetched_at": "2026-12-15T13:53:28.531457Z",
+          "attribution": "Socrata site: usac",
+          "license": "Dataset-specific licenses; Socrata API terms apply"
+        }
+      },
+      {
+        "call": {
+          "provider": "socrata",
+          "capability": "records.query",
+          "options": {
+            "site": "usac",
+            "dataset_id": "qdmp-ygft",
+            "select": "distinct funding_request_number,ben,organization_name,funding_year,form_version,form_471_frn_status_name,form_471_service_type_name,spin_name,service_start_date,contract_expiration_date,has_voluntary_extension",
+            "where": "ben in ('140635','141137','221768') AND form_version='Current' AND funding_year='2026' AND form_471_frn_status_name='Funded' AND form_471_service_type_name='Data Transmission and/or Internet Access'",
+            "order": "ben,funding_request_number",
+            "limit": 20
+          },
+          "start": 0
+        },
+        "provenance": {
+          "source_urls": [
+            "https://datahub.usac.org/resource/qdmp-ygft.json?%24limit=20&%24offset=0&%24select=distinct+funding_request_number%2Cben%2Corganization_name%2Cfunding_year%2Cform_version%2Cform_471_frn_status_name%2Cform_471_service_type_name%2Cspin_name%2Cservice_start_date%2Ccontract_expiration_date%2Chas_voluntary_extension&%24where=ben+in+%28%27140635%27%2C%27141137%27%2C%27221768%27%29+AND+form_version%3D%27Current%27+AND+funding_year%3D%272026%27+AND+form_471_frn_status_name%3D%27Funded%27+AND+form_471_service_type_name%3D%27Data+Transmission+and%2For+Internet+Access%27&%24order=ben%2Cfunding_request_number"
+          ],
+          "fetched_at": "2026-12-15T13:53:28.978538Z",
+          "attribution": "Socrata site: usac",
+          "license": "Dataset-specific licenses; Socrata API terms apply"
+        }
+      }
+    ],
+    "limitations": [
+      "A certified Form 470 is a request for bids, not an award or a deadline. Prior-year funding is historical context and does not bind a future award.",
+      "Continue with inputs.page=2 and limit=3."
+    ]
   }
 }

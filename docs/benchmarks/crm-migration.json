@@ -1,0 +1,27 @@
+{
+  "version": "0.9.1",
+  "checked_at": "2026-12-15T14:03:46.346267Z",
+  "runs": [
+    {
+      "workflow": "crm-migration",
+      "recipe_sha256": "1bd4892e6ca2207f626cec5c9a904f5f6e87d53791bfcb1694c9958583e3e651",
+      "rows": 1,
+      "csv_rows": 1,
+      "csv_sha256": "e8f74b0be339ab81c3248f26d429414ae122acd416e4c983e480167f0b37e331",
+      "response_sha256": "ad085ccef62b60616a2a45b6d11793ca977d29b32bba23e3dfed2416f2192f0f",
+      "preview_requests": 0,
+      "export_requests": 0,
+      "publisher_requests": 1,
+      "source_calls": 1,
+      "snapshot_sources": 0,
+      "refreshed_rows": 1,
+      "changes": {
+        "added": [],
+        "changed": [],
+        "removed": [],
+        "unobserved": [],
+        "unchanged": 1
+      }
+    }
+  ]
+}

@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { test } from "node:test";
 
@@ -9,6 +10,7 @@ import {
   PergamonInputError,
   PergamonResponseError,
   PergamonWorkflowCsvError,
+  parseWorkflowInfos,
   parseWorkflowReport,
   parseWorkflowRequest,
 } from "../dist/index.js";
@@ -542,4 +544,182 @@ test("non-JSON and malformed 2xx bodies are rejected as response errors", async 
     () => json({ ...completeReport(), question: "stray" }),
     async (client) => assert.doesNotReject(() => client.runWorkflow(REQUEST)),
   );
+});
+
+test("the client parses the server's actual 12-workflow directory, examples included", () => {
+  const directory = JSON.parse(readFileSync(new URL("../../../docs/assets/workflows.json", import.meta.url), "utf8"));
+  const infos = parseWorkflowInfos(directory, "workflows");
+  assert.deepEqual(
+    infos.map((info) => info.id),
+    [
+      "company",
+      "market",
+      "hiring",
+      "spending",
+      "financials",
+      "paper",
+      "licenses",
+      "growth-signals",
+      "counterparty-risk",
+      "property-risk",
+      "monitor",
+      "erate",
+    ],
+  );
+  for (const info of infos) {
+    const example = parseWorkflowRequest(info.example, "example");
+    assert.equal(example.workflow, info.id);
+  }
+  const risk = infos.find((info) => info.id === "property-risk");
+  assert.equal(typeof risk.example.inputs.latitude, "number");
+  assert.equal(typeof risk.example.inputs.state, "string");
+  const growth = infos.find((info) => info.id === "growth-signals");
+  assert.equal(typeof growth.example.inputs.name, "string");
+  const counterparty = infos.find((info) => info.id === "counterparty-risk");
+  assert.match(counterparty.example.inputs.carrier_usdot, /^\d{1,8}$/);
+});
+
+test("newer workflows accept their documented inputs and refuse broken ones", async () => {
+  const growth = { workflow: "growth-signals", inputs: { name: " Spirit Aero ", license_type: "AIRREF" } };
+  assert.equal(parseWorkflowRequest(growth).inputs.name, "Spirit Aero");
+  assert.equal(parseWorkflowRequest({ workflow: "growth-signals", inputs: { name: "Acme" } }).inputs.license_type, undefined);
+  assert.equal(
+    parseWorkflowRequest({ workflow: "counterparty-risk", inputs: { carrier_usdot: "1234567", name: "Acme Freight" } }).inputs.name,
+    "Acme Freight",
+  );
+  const property = parseWorkflowRequest({
+    workflow: "property-risk",
+    inputs: { latitude: 29.76, longitude: -95.37, state: "TX", event_type: "hurricane" },
+  });
+  assert.equal(property.inputs.year, undefined);
+  assert.equal(
+    parseWorkflowRequest({ workflow: "property-risk", inputs: { latitude: 29, longitude: -95, year: 2026, state: "tx" } }).inputs.year,
+    2026,
+  );
+  const erate = parseWorkflowRequest({
+    workflow: "erate",
+    inputs: { state: " TX ", funding_year: 2026, start_date: "2026-01-01", end_date: "2026-12-31", page: 2 },
+  });
+  assert.equal(erate.inputs.state, "TX");
+  assert.equal(erate.inputs.page, 2);
+  assert.equal(
+    parseWorkflowRequest({ workflow: "erate", inputs: { state: "TX", funding_year: 2026, start_date: "2026-01-01", end_date: "2026-12-31" } }).inputs.page,
+    undefined,
+  );
+  const bad = [
+    [{ workflow: "growth-signals", inputs: { name: "A" } }, /inputs\.name/],
+    [{ workflow: "growth-signals", inputs: { name: "Acme", license_type: "air ref" } }, /inputs\.license_type/],
+    [{ workflow: "counterparty-risk", inputs: { carrier_usdot: "12345678901", name: "Acme" } }, /inputs\.carrier_usdot/],
+    [{ workflow: "counterparty-risk", inputs: { carrier_usdot: "123", name: "A" } }, /inputs\.name/],
+    [{ workflow: "property-risk", inputs: { latitude: 91, longitude: 0, state: "TX" } }, /inputs\.latitude/],
+    [{ workflow: "property-risk", inputs: { latitude: 0, longitude: -181, state: "TX" } }, /inputs\.longitude/],
+    [{ workflow: "property-risk", inputs: { latitude: 0, longitude: 0, year: 1949, state: "TX" } }, /inputs\.year/],
+    [{ workflow: "erate", inputs: { state: "tx", funding_year: 2026, start_date: "2026-01-01", end_date: "2026-12-31" } }, /inputs\.state/],
+    [{ workflow: "erate", inputs: { state: "TEX", funding_year: 2026, start_date: "2026-01-01", end_date: "2026-12-31" } }, /inputs\.state/],
+    [{ workflow: "erate", inputs: { state: "TX", funding_year: 2026.5, start_date: "2026-01-01", end_date: "2026-12-31" } }, /inputs\.funding_year/],
+    [{ workflow: "erate", inputs: { state: "TX", funding_year: 2026, start_date: "2026-02-30", end_date: "2026-12-31" } }, /not a calendar date/],
+    [{ workflow: "erate", inputs: { state: "TX", funding_year: 2026, start_date: "2026-01-01", end_date: "2026-12-31", page: 0 } }, /inputs\.page/],
+    [{ workflow: "erate", inputs: { state: "TX", funding_year: 2026, start_date: "2026-01-01", end_date: "2026-12-31", extra: true } }, /unexpected field "extra"/],
+  ];
+  for (const [request, pattern] of bad) {
+    assert.throws(() => parseWorkflowRequest(request), pattern, JSON.stringify(request));
+  }
+  await withServer(
+    () =>
+      json({
+        ...completeReport(),
+        recipe: {
+          workflow: "erate",
+          inputs: { state: "TX", funding_year: 2026, start_date: "2026-01-01", end_date: "2026-12-31" },
+          limit: 5,
+          preview: false,
+          fresh: false,
+        },
+      }),
+    async (client, state) => {
+      const valid = {
+        workflow: "erate",
+        inputs: { state: "TX", funding_year: 2026, start_date: "2026-01-01", end_date: "2026-12-31" },
+      };
+      const report = await client.runWorkflow(valid);
+      assert.deepEqual(state.calls[0].body.inputs, valid.inputs);
+      assert.equal(report.recipe.workflow, "erate");
+      await assert.rejects(
+        () => client.runWorkflow({ ...valid, inputs: { ...valid.inputs, page: 0 } }),
+        (error) => error instanceof PergamonInputError && /inputs\.page/.test(error.message),
+      );
+      assert.equal(state.calls.length, 1);
+    },
+  );
+});
+
+test("hiring descriptions and monitor match descriptions may be present, absent or null", async () => {
+  const described = parseWorkflowRequest({
+    workflow: "hiring",
+    inputs: { provider: "lever", board: "acme", title: "engineer", description: " Satellite ground software " },
+  });
+  assert.equal(described.inputs.description, "Satellite ground software");
+  const cleared = parseWorkflowRequest({
+    workflow: "hiring",
+    inputs: { provider: "lever", board: "acme", description: null },
+  });
+  assert.equal("description" in cleared.inputs, false);
+  assert.equal(
+    "match_description" in parseWorkflowRequest({
+      workflow: "monitor",
+      inputs: { calls: [{ provider: "crossref", capability: "works.get", options: {}, match_description: null }] },
+    }).inputs.calls[0],
+    false,
+  );
+  assert.equal(
+    parseWorkflowRequest({
+      workflow: "monitor",
+      inputs: { calls: [{ provider: "crossref", capability: "works.get", options: {}, match_description: "survey" }] },
+    }).inputs.calls[0].match_description,
+    "survey",
+  );
+  assert.throws(
+    () =>
+      parseWorkflowRequest({
+        workflow: "hiring",
+        inputs: { provider: "lever", board: "acme", description: "   " },
+      }),
+    /inputs\.description/,
+  );
+  await withServer(
+    () =>
+      json({
+        ...completeReport(),
+        recipe: {
+          workflow: "hiring",
+          inputs: { provider: "lever", board: "acme", description: "satellite" },
+          limit: 5,
+          preview: false,
+          fresh: false,
+        },
+      }),
+    async (client, state) => {
+      const report = await client.runWorkflow({
+        workflow: "hiring",
+        inputs: { provider: "lever", board: "acme", description: "satellite" },
+      });
+      assert.deepEqual(state.calls[0].body.inputs, { provider: "lever", board: "acme", description: "satellite" });
+      assert.equal(report.recipe.workflow, "hiring");
+    },
+  );
+});
+
+test("a report whose recipe uses a newer workflow parses through the report path", () => {
+  const report = { ...completeReport(), snapshot: undefined };
+  delete report.snapshot;
+  report.recipe = {
+    workflow: "erate",
+    inputs: { state: "TX", funding_year: 2026, start_date: "2026-01-01", end_date: "2026-12-31" },
+    limit: 5,
+    preview: false,
+    fresh: false,
+  };
+  const parsed = parseWorkflowReport(report);
+  assert.equal(parsed.recipe.workflow, "erate");
+  assert.equal(parsed.recipe.inputs.state, "TX");
 });

@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#0d2060" />
+    <meta
+      name="description"
+      content="Watch a saved list of companies: resolve identity, read public hiring boards and federal awards, and review the targets offline before any publisher is contacted."
+    />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'"
+    />
+    <title>Company watchlist · Pergamon</title>
+    <link rel="icon" href="mark.svg" type="image/svg+xml" />
+    <link rel="preload" as="font" href="inter.woff2" type="font/woff2" crossorigin />
+    <link rel="preload" as="font" href="newsreader.woff2" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="workbench.css" />
+    <link rel="stylesheet" href="watch.css" />
+    <script src="watch.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to the watchlist</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="./" aria-label="Pergamon research workspace">
+          <img src="mark.svg" width="34" height="34" alt="" />
+          <span class="brand-name">Pergamon</span>
+          <span class="brand-sub">Company watchlist</span>
+        </a>
+        <nav class="utility" aria-label="Workspace">
+          <a class="utility-link" href="./">Workspace</a>
+          <button
+            class="saved-button"
+            id="watch-open"
+            type="button"
+            aria-haspopup="dialog"
+            aria-controls="watch-dialog"
+          >
+            Saved <span class="saved-count" id="watch-count">0</span>
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main" class="wrap">
+      <section class="ask-section">
+        <div class="intro">
+          <p class="overline"><span class="dot" aria-hidden="true"></span>Company watchlist</p>
+          <h1 id="watch-title">
+            What changed at your companies?
+          </h1>
+          <p class="lead">
+            Paste your list to check company identities, hiring plans and federal awards.
+            Review the lookups offline. When you run, your server sends individual searches to the
+            listed publishers. Save results in this browser to compare next time.
+          </p>
+        </div>
+
+        <form id="watch-form" class="ask-form" aria-label="Company watchlist" novalidate>
+          <div class="form-head">
+            <label class="form-label" for="paste">Company list (CSV)</label>
+            <span class="question-count" id="paste-count">0 rows</span>
+          </div>
+          <textarea
+            id="paste"
+            name="paste"
+            rows="4"
+            spellcheck="false"
+            aria-describedby="paste-help paste-error"
+            placeholder="company,provider,board,lei&#10;Docplanner,ashby,docplanner,&#10;GitHub,,,6354003LMZZAKOPXLX69"
+          ></textarea>
+          <p class="help" id="paste-help">
+            Include a <code>company</code> header. To check vacancies, add <code>provider</code>
+            (greenhouse, lever, ashby or workable) and <code>board</code>. Add <code>lei</code> for an exact company lookup.
+          </p>
+          <p class="field-error" id="paste-error" hidden></p>
+
+          <div class="watch-input-actions">
+            <button class="button tertiary" id="choose-file" type="button">Choose CSV file…</button>
+            <input id="csv-file" type="file" accept=".csv,text/csv" hidden />
+            <button class="button tertiary" id="load-starter" type="button">Load starter list</button>
+            <a class="button tertiary" id="download-starter" download="pergamon-watch-starter.csv" href="#">Download starter CSV</a>
+            <button class="button tertiary" id="clear-input" type="button">Clear</button>
+          </div>
+
+          <details class="search-options" id="watch-options">
+            <summary>Job description, federal awards and result limits</summary>
+            <div class="option-grid">
+              <div class="option-field">
+                <label class="option-label" for="watch-limit">
+                  Records per call <span class="optional">1–20</span>
+                </label>
+                <input
+                  id="watch-limit"
+                  name="watch_limit"
+                  type="number"
+                  min="1"
+                  max="20"
+                  step="1"
+                  inputmode="numeric"
+                  value="5"
+                  aria-describedby="watch-limit-help watch-limit-error"
+                />
+                <p class="help" id="watch-limit-help">
+                  Rows each call returns, such as job listings per board. Lower it to bound the
+                  work on long lists.
+                </p>
+                <p class="field-error" id="watch-limit-error" hidden></p>
+              </div>
+              <div class="option-field">
+                <label class="option-label" for="description-filter">
+                  Job description filter <span class="optional">optional</span>
+                </label>
+                <input
+                  id="description-filter"
+                  name="description"
+                  type="text"
+                  maxlength="300"
+                  aria-describedby="description-help description-error"
+                  placeholder="e.g. HubSpot to Salesforce"
+                />
+                <p class="help" id="description-help">
+                  A phrase to find inside each job description.
+                  Left empty, the watchlist reports the boards as posted.
+                </p>
+                <p class="field-error" id="description-error" hidden></p>
+              </div>
+              <div class="option-field">
+                <label class="option-label option-check">
+                  <input id="check-spending" name="check_spending" type="checkbox" />
+                  Also check federal contract awards
+                </label>
+                <div class="option-pair" id="spending-dates">
+                  <div>
+                    <label class="option-label" for="spending-start">Award window start</label>
+                    <input id="spending-start" name="spending_start" type="date" />
+                  </div>
+                  <div>
+                    <label class="option-label" for="spending-end">Award window end</label>
+                    <input id="spending-end" name="spending_end" type="date" />
+                  </div>
+                </div>
+                <p class="help" id="spending-help">
+                  Searches USAspending by the recipient name in your list. A name match is a
+                  lead that needs an identity check.
+                </p>
+                <p class="field-error" id="spending-error" hidden></p>
+              </div>
+            </div>
+          </details>
+
+          <div class="form-actions">
+            <button class="button primary" id="review-button" type="button">
+              Review targets offline
+            </button>
+            <button class="button primary" id="run-button" type="button" disabled>
+              Run watchlist
+            </button>
+            <button class="button secondary" id="refresh-button" type="button" disabled>
+              Refresh &amp; compare
+            </button>
+            <button class="button secondary" id="stop-button" type="button" hidden>Stop</button>
+          </div>
+          <p class="form-note" id="form-note">
+            Review shows who will receive each lookup. Run checks one company at a time. Refresh compares
+            the new records with the previous snapshot.
+          </p>
+          <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
+        </form>
+
+        <div
+          class="alert alert-error"
+          id="request-error"
+          role="alert"
+          aria-labelledby="request-error-title"
+          hidden
+        >
+          <p class="alert-title" id="request-error-title"></p>
+          <p class="alert-message" id="request-error-message"></p>
+          <p class="alert-meta" id="request-error-meta" hidden></p>
+          <details class="alert-details" id="request-error-details" hidden>
+            <summary>Technical details</summary>
+            <pre id="request-error-json"></pre>
+          </details>
+        </div>
+
+        <section id="plan-panel" class="watch-panel" aria-labelledby="plan-title" hidden>
+          <div class="section-heading">
+            <h2 id="plan-title">Review of targets</h2>
+            <p id="plan-summary"></p>
+          </div>
+          <ul class="warning-list" id="plan-warnings" hidden></ul>
+          <div class="table-scroll">
+            <table class="watch-table">
+              <caption class="sr-only">Planned public-source calls per row</caption>
+              <thead>
+                <tr>
+                  <th scope="col">#</th>
+                  <th scope="col">Company</th>
+                  <th scope="col">Identity call</th>
+                  <th scope="col">Hiring call</th>
+                  <th scope="col">Awards call</th>
+                  <th scope="col">Row state</th>
+                </tr>
+              </thead>
+              <tbody id="plan-body"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="results-panel" class="watch-panel" aria-labelledby="results-title" hidden>
+          <div class="section-heading">
+            <h2 id="results-title">Watchlist results</h2>
+            <p id="results-summary"></p>
+          </div>
+          <div class="result-actions" id="result-actions"></div>
+          <p class="result-message" id="result-message" role="status" aria-live="polite" hidden></p>
+          <div id="row-cards" class="row-cards"></div>
+        </section>
+
+        <noscript>
+          <p class="noscript">
+            This page needs JavaScript to build the watchlist locally. The same workflow calls
+            are available with <code>pergamon</code> in a terminal.
+          </p>
+        </noscript>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Pergamon</strong> · Company watchlist</p>
+        <p>
+          Review first, then run. Saved watchlists stay in this browser; opening one contacts no
+          publisher. The page never messages a publisher on its own.
+        </p>
+      </div>
+    </footer>
+
+    <dialog
+      class="saved-dialog"
+      id="watch-dialog"
+      aria-labelledby="watch-dialog-title"
+      aria-describedby="watch-dialog-note"
+    >
+      <div class="dialog-panel">
+        <div class="dialog-head">
+          <div>
+            <p class="overline"><span class="dot" aria-hidden="true"></span>Local library</p>
+            <h2 id="watch-dialog-title">Saved watchlists</h2>
+          </div>
+          <button
+            class="dialog-close"
+            id="watch-close"
+            type="button"
+            aria-label="Close saved watchlists"
+          >
+            ×
+          </button>
+        </div>
+        <p class="dialog-note" id="watch-dialog-note">
+          A saved watchlist keeps your inputs, options and the last snapshot for each call, so a
+          fresh refresh can compare changes. Opening one makes no requests to publishers.
+        </p>
+        <p class="dialog-message" id="watch-message" role="status" aria-live="polite" hidden></p>
+        <ul class="saved-list" id="watch-list"></ul>
+        <p class="saved-empty" id="watch-empty" hidden>
+          No saved watchlists yet. Run or review a list, then choose <strong>Save watchlist</strong>.
+        </p>
+        <p class="storage-note" id="watch-storage" hidden></p>
+      </div>
+    </dialog>
+
+    <p class="sr-only" id="app-status" role="status" aria-live="polite"></p>
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  </body>
+</html>

@@ -819,6 +819,7 @@ function showPublisher(match) {
 const filler = new Set("a an the for and find get in on show me look up to is of".split(" "));
 
 function renderTasks() {
+  const example = window.fieldwork?.search(taskQuery.value, byId("tasks").hidden);
   const match = publisherMatch(taskQuery.value);
   showPublisher(match);
   const selectedMeta = topic ? categoryMeta.get(topic) : null;
@@ -833,7 +834,8 @@ function renderTasks() {
     byId("task-empty").hidden = !!match.sources.length;
     return;
   }
-  const words = tokens(taskQuery.value.replace(/\bphone numbers?\b/gi, "phone"));
+  const words = example ? [] : tokens(taskQuery.value.replace(/\bphone numbers?\b/gi, "phone"));
+  if (example) byId("browse").textContent = "Explore other tasks";
   const terms = words.filter((word) => !filler.has(word));
   const queryTerms = terms.length ? terms : words;
   let matches = tasks.map((task) => taskMatch(task, queryTerms)).filter(Boolean);
@@ -952,6 +954,7 @@ function mountTasks(groups) {
   }
   byId("task-search").addEventListener("submit", (event) => {
     event.preventDefault();
+    if (window.fieldwork?.openQuestion(taskQuery.value)) return;
     const cards = byId("cards");
     if (publisher.host && publisher.sources.length === 1) {
       byId("publisher-open").click();
@@ -995,6 +998,7 @@ function mountTasks(groups) {
 }
 
 function setDirectory(showSources) {
+  window.fieldwork?.search(taskQuery.value, showSources);
   byId("tasks").hidden = showSources;
   byId("sources").hidden = !showSources;
 }
@@ -1236,7 +1240,7 @@ async function load() {
   // Wait only for content above the requested anchor, never for unrelated
   // sections before enabling the directory.
   const fragment = location.hash;
-  if (["#sources", "#start", "#tasks", "#alternatives", "#study"].includes(fragment)) {
+  if (["#sources", "#start", "#tasks", "#alternatives", "#study", "#watchlist"].includes(fragment)) {
     const dependencies = [];
     if (["#alternatives", "#study", "#start"].includes(fragment)) dependencies.push(services);
     if (["#study", "#start"].includes(fragment)) dependencies.push(study);

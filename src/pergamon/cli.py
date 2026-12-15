@@ -94,6 +94,10 @@ def _parser() -> argparse.ArgumentParser:
         epilog='Try pergamon plan "alternative to Apollo" or pipe a validated plan to records -',
     )
     planner.add_argument("task")
+    planner.add_argument(
+        "--recipe", action="store_true",
+        help="Emit portable workflow JSON for workflow --recipe - (no publisher calls)",
+    )
     planner.add_argument("--inputs", default="{}", help="JSON object of known capability options")
     planner.add_argument("--candidates", type=int, default=1, help="Text alternatives to inspect")
     planner.add_argument(
@@ -393,8 +397,17 @@ async def _call(args: argparse.Namespace) -> int:
                 ),
                 enable_ask=settings.enable_ask,
             )
+            action = prepared.workflow.research if prepared.workflow else None
+            if args.recipe:
+                if not action:
+                    raise ValueError(
+                        prepared.guidance if prepared.workflow else
+                        "A recipe needs a workflow plan. Try plan 'workflow hiring' with --inputs."
+                    )
+                print(json.dumps({"workflow": action.query, "inputs": action.inputs}, indent=2))
+                return 0
             print(prepared.model_dump_json(indent=2, exclude_none=True))
-            return 0 if prepared.calls else 1
+            return 0 if prepared.calls or action else 1
         if args.command == "search":
             hits = registry.search_capabilities(args.query, limit=max(1, min(100, args.limit)))
             print(json.dumps([hit.model_dump(mode="json") for hit in hits], indent=2))

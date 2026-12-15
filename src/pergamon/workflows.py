@@ -6,6 +6,7 @@ import re
 
 from pydantic import JsonValue, ValidationError
 
+from pergamon import erate as erate_flow
 from pergamon.errors import InvalidOptions
 from pergamon.questions import Coverage, Investigation, Link, Row
 from pergamon.research import (
@@ -21,6 +22,7 @@ from pergamon.tables import finish_table
 from pergamon.workflow_models import (
     Company,
     CounterpartyRisk,
+    Erate,
     Financials,
     GrowthSignals,
     Hiring,
@@ -72,7 +74,7 @@ _DIRECTORY = [
     _entry(
         "hiring",
         "Track a hiring board",
-        "Public jobs on one employer's board, optionally filtered by words in the title.",
+        "Public jobs on one employer's board, filter by title or a phrase in the description.",
         "The board identifier selects the publisher. It does not verify the employer's legal "
         "identity. Listings are not a measure of hires.",
         {"provider": "greenhouse", "board": "stripe", "title": "engineer"},
@@ -161,6 +163,21 @@ _DIRECTORY = [
             ]
         },
     ),
+    _entry(
+        "erate",
+        "Track E-rate requests",
+        "One page of certified FCC Form 470 internet-access requests for a state and funding "
+        "year, each with the applicant's prior funded FRNs, service providers and contract "
+        "expiries.",
+        "A certified Form 470 is a request for bids, not an award or a deadline. Prior-year "
+        "funding is historical context and does not bind a future award.",
+        {
+            "state": "TX",
+            "funding_year": 2027,
+            "start_date": "2026-12-08",
+            "end_date": "2026-12-14",
+        },
+    ),
 ]
 
 
@@ -186,7 +203,7 @@ def _issuer(source: str, cik: str) -> RecordCall:
     return _call(source, "issuers.search", cik=cik, limit=1)
 
 
-def _plan(request: WorkflowRequest) -> tuple[list[RecordCall], list[str]]:
+def plan_workflow(request: WorkflowRequest) -> tuple[list[RecordCall], list[str]]:
     limit = request.limit
     if isinstance(request, Company):
         if request.inputs.cik and request.inputs.source:
@@ -223,15 +240,23 @@ def _plan(request: WorkflowRequest) -> tuple[list[RecordCall], list[str]]:
     if isinstance(request, Hiring):
         board = request.inputs.board
         provider = request.inputs.provider
+        description = request.inputs.description
         if provider == "greenhouse":
-            call = _call(provider, "jobs.list", board_token=board, include_content=False)
+            # Full text is optional upstream; fetch it only when a phrase must match it.
+            call = _call(
+                provider, "jobs.list", board_token=board, include_content=bool(description)
+            )
         elif provider == "ashby":
             call = _call(provider, "board.get", board_name=board)
         elif provider == "workable":
             call = _call(provider, "jobs.list", account=board)
         else:
             call = _call(provider, "postings.list", site=board, limit=limit)
-        return [call.model_copy(update={"match_title": request.inputs.title})], []
+        return [
+            call.model_copy(
+                update={"match_title": request.inputs.title, "match_description": description}
+            )
+        ], []
     if isinstance(request, Spending):
         filters = request.inputs
         return [
@@ -334,6 +359,15 @@ def _plan(request: WorkflowRequest) -> tuple[list[RecordCall], list[str]]:
         ], [
             "Flood-zone and storm records are context, not a property inspection or an insurance "
             "quote. Check the effective FIRM panel and event date before relying on them."
+        ]
+    if isinstance(request, Erate):
+        return [
+            erate_flow.applications_call(request.inputs, limit),
+            erate_flow.applications_count_call(request.inputs),
+        ], [
+            "Then read prior funding in batches of 20 for this page's billed "
+            "entity numbers, filtered to Current, Funded, prior-year data transmission or "
+            "internet access."
         ]
     return request.inputs.calls, []
 
@@ -621,7 +655,7 @@ async def run_workflow(
     service: Research, request: WorkflowRequest, request_id: str
 ) -> WorkflowReport:
     info = next(info for info in _DIRECTORY if info.id == request.workflow)
-    calls, conditional = _plan(request)
+    calls, conditional = plan_workflow(request)
     alternatives = _fallbacks(request.inputs.doi) if isinstance(request, Paper) else []
     # Validate the entire starting plan before contacting even the first publisher.
     for call in [*calls, *alternatives]:
@@ -658,10 +692,13 @@ async def run_workflow(
         budget += 1 + request.limit
     elif isinstance(request, Company) and request.inputs.legal_name:
         budget += 1
+    elif isinstance(request, Erate):
+        budget += erate_flow.FUNDING_CALLS
     run = TableRun(service, report, request_id, max_calls=budget, fresh=bypass)
     window = 5 if isinstance(request, Company) and request.inputs.lei else request.limit
-    columns = (
-        (
+    columns: tuple[str, ...] = ()
+    if isinstance(request, Paper):
+        columns = (
             "subject_doi",
             "direction",
             "related_doi",
@@ -672,9 +709,8 @@ async def run_workflow(
             "is-referenced-by-count",
             "references-count",
         )
-        if (isinstance(request, Paper))
-        else ()
-    )
+    elif isinstance(request, Erate):
+        columns = erate_flow.RECORD_COLUMNS
     results = await run.read_many(calls, window, columns=columns)
     groups = [_unique(run, group) for group in results]
     if isinstance(request, Company):
@@ -688,6 +724,8 @@ async def run_workflow(
         rows = _financials(run, request, *groups)
     elif isinstance(request, Paper):
         rows = await _paper(run, request, groups)
+    elif isinstance(request, Erate):
+        rows = await erate_flow.page_rows(run, request, groups)
     elif isinstance(request, Monitor):
         rows = []
         for index, group in enumerate(groups):
@@ -701,16 +739,20 @@ async def run_workflow(
         rows = [pick.row() for pick in groups[0]]
         if isinstance(request, Hiring):
             source = report.sources[0]
-            report.coverage.exhaustive = _complete_page(source) and len(groups[0]) == len(
-                source.records
+            report.coverage.exhaustive = (
+                _complete_page(source)
+                and not source.unsearched
+                and len(groups[0]) == len(source.records)
             )
             if source.page and source.page.total == source.page_records:
                 report.coverage.total = (
-                    source.matched_records if request.inputs.title else source.page.total
+                    source.matched_records
+                    if request.inputs.title or request.inputs.description
+                    else source.page.total
                 )
     if any(source.error for source in report.sources):
         run.incomplete = True
-    if any(source.next_call for source in report.sources):
+    if not isinstance(request, Erate) and any(source.next_call for source in report.sources):
         run.note("More records may be available. Use the continuation in sources[].next_call.")
     run.conclude(rows)
     if isinstance(request, Company) and any("selection" in r.gaps for r in rows):

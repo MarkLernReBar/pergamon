@@ -113,6 +113,8 @@ export interface ExecuteRequest {
 export interface RecordCall extends ExecuteRequest {
   require_doi?: string;
   match_title?: string;
+  /** Case-insensitive substring on the record description before slicing. */
+  match_description?: string | null;
   start?: number;
 }
 
@@ -162,6 +164,7 @@ export interface SourceResult {
   page?: Page;
   page_records?: number;
   matched_records?: number;
+  unsearched?: number;
   limitations?: string;
   excluded: number;
   /** A linked lookup failed even though the source returned some evidence. */
@@ -205,7 +208,11 @@ export type WorkflowId =
   | "financials"
   | "paper"
   | "licenses"
-  | "monitor";
+  | "monitor"
+  | "growth-signals"
+  | "counterparty-risk"
+  | "property-risk"
+  | "erate";
 
 /** Workflows never answer `clarify` or `unsupported`: their inputs are validated first. */
 export type WorkflowStatus = "preview" | "empty" | "complete" | "partial" | "failed";
@@ -245,6 +252,8 @@ export interface HiringInputs {
   provider: HiringProvider;
   board: string;
   title?: string;
+  /** Free-text role context used to rank postings. Absent means no hint. */
+  description?: string | null;
 }
 
 /** A contract keyword, a recipient name, or both, within an inclusive date window. */
@@ -283,6 +292,42 @@ export interface LicenseInputs {
 
 export interface MonitorInputs {
   calls: [RecordCall, ...RecordCall[]];
+}
+
+export interface GrowthSignalsInputs {
+  /** License category code, for example `AIRREF`. Server default `AIRREF`. */
+  license_type?: string;
+  /** Organization or person name, 2..60 characters. */
+  name: string;
+}
+
+export interface CounterpartyRiskInputs {
+  /** US DOT number of the motor carrier, 1..8 digits. */
+  carrier_usdot: string;
+  /** Carrier name, 2..200 characters. */
+  name: string;
+}
+
+export interface PropertyRiskInputs {
+  latitude: number;
+  longitude: number;
+  /** Assessment year. Server default 2025, 1950..2026. */
+  year?: number;
+  state: string;
+  /** Event filter, 2..80 characters. */
+  event_type?: string;
+}
+
+export interface ErateInputs {
+  /** Two uppercase letters, for example `TX`. */
+  state: string;
+  funding_year: number;
+  /** `YYYY-MM-DD`. */
+  start_date: string;
+  /** `YYYY-MM-DD`. */
+  end_date: string;
+  /** Result page. Server default 1. */
+  page?: number;
 }
 
 interface WorkflowOptions {
@@ -336,6 +381,26 @@ export interface MonitorWorkflow extends WorkflowOptions {
   inputs: MonitorInputs;
 }
 
+export interface GrowthSignalsWorkflow extends WorkflowOptions {
+  workflow: "growth-signals";
+  inputs: GrowthSignalsInputs;
+}
+
+export interface CounterpartyRiskWorkflow extends WorkflowOptions {
+  workflow: "counterparty-risk";
+  inputs: CounterpartyRiskInputs;
+}
+
+export interface PropertyRiskWorkflow extends WorkflowOptions {
+  workflow: "property-risk";
+  inputs: PropertyRiskInputs;
+}
+
+export interface ErateWorkflow extends WorkflowOptions {
+  workflow: "erate";
+  inputs: ErateInputs;
+}
+
 /** A named recipe and its inputs, discriminated by `workflow`. */
 export type WorkflowRequest =
   | CompanyWorkflow
@@ -345,7 +410,11 @@ export type WorkflowRequest =
   | FinancialsWorkflow
   | PaperWorkflow
   | LicensesWorkflow
-  | MonitorWorkflow;
+  | MonitorWorkflow
+  | GrowthSignalsWorkflow
+  | CounterpartyRiskWorkflow
+  | PropertyRiskWorkflow
+  | ErateWorkflow;
 
 export interface WorkflowInfo {
   id: WorkflowId;

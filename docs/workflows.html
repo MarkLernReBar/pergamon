@@ -8,8 +8,8 @@
   <link rel="icon" href="assets/mark.svg" />
   <link rel="stylesheet" href="assets/site.css?v=dfbb3760fd" />
   <link rel="stylesheet" href="assets/coverage.css?v=e9d38b5bf2" />
-  <link rel="stylesheet" href="assets/workflows.css?v=122aef0849" />
-  <script defer src="assets/workflows.js?v=a5852b245d"></script>
+  <link rel="stylesheet" href="assets/workflows.css?v=bb37784219" />
+  <script defer src="assets/workflows.js?v=05f7550fc0"></script>
 </head>
 <body>
   <main class="scope wrap play">
@@ -22,7 +22,8 @@
     </nav>
     <h1>Build a repeatable lookup</h1>
     <p class="deck">See a saved result, edit the inputs and copy a request for your agent or terminal.
-      This page builds requests locally. Run them on your own machine to get fresh records.</p>
+      This page builds requests locally. Run them on your own machine to get fresh records.
+      <a href="./#examples">See public examples</a>.</p>
     <button type="button" id="jump-editor" hidden>Open workflow editor</button>
 
     <p id="state" class="wf-state" role="status" aria-live="polite">Loading workflows…</p>
@@ -59,6 +60,7 @@
         <p id="wf-scope" class="wf-scope"></p>
         <div class="wf-actions">
           <button type="button" class="wf-link" data-jump="saved-title" id="jump-saved" hidden>See saved result</button>
+          <button type="button" class="wf-link" id="agent-copy" data-copy="agent-brief" hidden>Copy for agent</button>
           <button type="button" class="wf-link" data-jump="cmd-title">Get request</button>
         </div>
         <details id="wf-limits-box" class="wf-limits">
@@ -111,6 +113,7 @@
               <button type="button" id="drop-unknown" class="wf-link" hidden>Remove the unknown inputs</button>
             </div>
             <p id="copy-status" class="wf-hint" role="status" aria-live="polite"></p>
+            <pre id="agent-brief" tabindex="0" aria-label="Brief for an agent" hidden></pre>
           </div>
         </div>
 

@@ -1,0 +1,599 @@
+[
+  {
+    "name": "Business & contacts",
+    "icon": "business",
+    "description": "Company directories, legal-entity registries, listed contacts, nonprofit records and professional registrations.",
+    "keywords": [
+      "company",
+      "business",
+      "directory",
+      "contacts",
+      "email",
+      "phone",
+      "address",
+      "registry",
+      "LEI",
+      "VAT",
+      "CNPJ",
+      "nonprofit",
+      "charity",
+      "officers",
+      "professionals",
+      "screening",
+      "carrier",
+      "broker"
+    ],
+    "example_question": "Find a company's public directory profile, phone and listed contacts.",
+    "provider_count": 20,
+    "operation_count": 34,
+    "task_count": 10,
+    "sample_providers": [
+      "allbiz",
+      "ares-cz",
+      "bbb",
+      "brasilapi",
+      "brreg-enhetsregisteret"
+    ]
+  },
+  {
+    "name": "Licensing & compliance",
+    "icon": "licensing",
+    "description": "Occupational and business licenses, franchise-tax account status and local permit registers.",
+    "keywords": [
+      "license",
+      "licence",
+      "permit",
+      "contractor",
+      "franchise tax",
+      "account status",
+      "occupational",
+      "registration",
+      "compliance"
+    ],
+    "example_question": "Check whether a contractor or business holds an active license in Texas or a supported city.",
+    "provider_count": 3,
+    "operation_count": 4,
+    "task_count": 3,
+    "sample_providers": [
+      "business-licenses",
+      "texas-comptroller-franchise-tax",
+      "texas-tdlr-licenses"
+    ]
+  },
+  {
+    "name": "Finance & markets",
+    "icon": "finance",
+    "description": "Company filings and financial statements, banks, exchange rates, crypto, macro statistics and consumer complaints.",
+    "keywords": [
+      "filings",
+      "SEC",
+      "EDGAR",
+      "XBRL",
+      "financial statements",
+      "stock",
+      "crypto",
+      "exchange rate",
+      "bank",
+      "FDIC",
+      "inflation",
+      "unemployment",
+      "GDP",
+      "trade",
+      "consumer complaints"
+    ],
+    "example_question": "Read a company's SEC filing or check bank, exchange-rate or macro statistics.",
+    "provider_count": 19,
+    "operation_count": 38,
+    "task_count": 13,
+    "sample_providers": [
+      "cfpb-complaints",
+      "coinbase-exchange",
+      "coingecko",
+      "coinpaprika",
+      "dbnomics"
+    ]
+  },
+  {
+    "name": "Government & law",
+    "icon": "government",
+    "description": "Legislation, parliaments, courts, regulations, recalls, patents, elections and government publications.",
+    "keywords": [
+      "law",
+      "legislation",
+      "bill",
+      "parliament",
+      "congress",
+      "court",
+      "opinion",
+      "regulation",
+      "eCFR",
+      "Federal Register",
+      "recall",
+      "patent",
+      "election",
+      "campaign finance",
+      "safety"
+    ],
+    "example_question": "Find a court opinion, regulation, patent or parliamentary record.",
+    "provider_count": 17,
+    "operation_count": 28,
+    "task_count": 11,
+    "sample_providers": [
+      "courtlistener",
+      "cpsc",
+      "brazil-camara",
+      "ecfr",
+      "epo-patents"
+    ]
+  },
+  {
+    "name": "Procurement & spending",
+    "icon": "procurement",
+    "description": "Public contracts, tenders, awards, recipients and government spending.",
+    "keywords": [
+      "procurement",
+      "tender",
+      "contract",
+      "award",
+      "grant",
+      "spending",
+      "recipient",
+      "buyer",
+      "notice",
+      "equipment sale"
+    ],
+    "example_question": "Find a federal contract award or public procurement notice.",
+    "provider_count": 5,
+    "operation_count": 7,
+    "task_count": 4,
+    "sample_providers": [
+      "fleet-sales",
+      "ted",
+      "contracts-finder",
+      "usaspending",
+      "worldbank-procurement"
+    ]
+  },
+  {
+    "name": "Jobs & careers",
+    "icon": "jobs",
+    "description": "Public job boards and employer vacancy pages.",
+    "keywords": [
+      "jobs",
+      "job",
+      "vacancy",
+      "career",
+      "hiring",
+      "posting",
+      "employer",
+      "board"
+    ],
+    "example_question": "Find current job openings at a company or on a public job board.",
+    "provider_count": 12,
+    "operation_count": 20,
+    "task_count": 2,
+    "sample_providers": [
+      "ashby",
+      "bamboohr",
+      "breezy",
+      "employer-pages",
+      "greenhouse"
+    ]
+  },
+  {
+    "name": "Research & academia",
+    "icon": "research",
+    "description": "Scholarly papers, preprints, citations, research profiles and repositories.",
+    "keywords": [
+      "paper",
+      "article",
+      "preprint",
+      "citation",
+      "DOI",
+      "journal",
+      "study",
+      "research",
+      "academic",
+      "author",
+      "ORCID",
+      "repository"
+    ],
+    "example_question": "Look up a DOI, paper, preprint or researcher profile.",
+    "provider_count": 22,
+    "operation_count": 39,
+    "task_count": 11,
+    "sample_providers": [
+      "arxiv",
+      "biorxiv",
+      "crossref",
+      "datacite",
+      "doaj"
+    ]
+  },
+  {
+    "name": "Health & medicine",
+    "icon": "health",
+    "description": "Clinical trials, healthcare providers, hospitals, drug labels, recalls and global health statistics.",
+    "keywords": [
+      "health",
+      "medical",
+      "doctor",
+      "physician",
+      "NPI",
+      "provider",
+      "clinical trial",
+      "hospital",
+      "drug",
+      "label",
+      "FDA",
+      "recall",
+      "medicine",
+      "WHO"
+    ],
+    "example_question": "Find a clinician's NPI record, a clinical trial or a drug label.",
+    "provider_count": 6,
+    "operation_count": 11,
+    "task_count": 5,
+    "sample_providers": [
+      "clinicaltrials",
+      "cms-hospitals",
+      "dailymed",
+      "npi",
+      "openfda"
+    ]
+  },
+  {
+    "name": "Science & biotech",
+    "icon": "science",
+    "description": "Biodiversity, proteins, molecules, structures, species and consumer product composition.",
+    "keywords": [
+      "science",
+      "biology",
+      "biodiversity",
+      "species",
+      "protein",
+      "molecule",
+      "compound",
+      "structure",
+      "chemistry",
+      "genome",
+      "food",
+      "cosmetics"
+    ],
+    "example_question": "Look up a species, protein, molecule or biochemical structure.",
+    "provider_count": 9,
+    "operation_count": 17,
+    "task_count": 6,
+    "sample_providers": [
+      "alphafold",
+      "chembl",
+      "gbif",
+      "inaturalist",
+      "openbeautyfacts"
+    ]
+  },
+  {
+    "name": "Science & space",
+    "icon": "space",
+    "description": "Space launches, missions, satellites and orbital positions.",
+    "keywords": [
+      "space",
+      "launch",
+      "rocket",
+      "mission",
+      "satellite",
+      "ISS",
+      "orbit",
+      "NASA"
+    ],
+    "example_question": "Find upcoming space launches or the current position of the International Space Station.",
+    "provider_count": 3,
+    "operation_count": 6,
+    "task_count": 1,
+    "sample_providers": [
+      "launchlibrary",
+      "spaceflightnews",
+      "wheretheiss"
+    ]
+  },
+  {
+    "name": "Environment & weather",
+    "icon": "environment",
+    "description": "Weather, forecasts, floods, storms, earthquakes, fires, elevation, water and environmental hazards.",
+    "keywords": [
+      "weather",
+      "forecast",
+      "rain",
+      "temperature",
+      "flood",
+      "storm",
+      "hurricane",
+      "earthquake",
+      "wildfire",
+      "hazard",
+      "elevation",
+      "water",
+      "park",
+      "disaster"
+    ],
+    "example_question": "Check weather, flood risk, storm events or a natural hazard.",
+    "provider_count": 10,
+    "operation_count": 15,
+    "task_count": 6,
+    "sample_providers": [
+      "fema-nfhl",
+      "eonet",
+      "nps",
+      "nws",
+      "noaa-coops"
+    ]
+  },
+  {
+    "name": "Maps & geospatial",
+    "icon": "maps",
+    "description": "Geocoding, boundaries, addresses, elevation and public GIS layers.",
+    "keywords": [
+      "map",
+      "maps",
+      "geocode",
+      "address",
+      "ZIP",
+      "boundary",
+      "polygon",
+      "GIS",
+      "ArcGIS",
+      "elevation",
+      "place"
+    ],
+    "example_question": "Geocode an address, query a boundary polygon or look up an elevation.",
+    "provider_count": 5,
+    "operation_count": 8,
+    "task_count": 3,
+    "sample_providers": [
+      "arcgis",
+      "opentopodata",
+      "photon",
+      "census-boundaries",
+      "zippopotam"
+    ]
+  },
+  {
+    "name": "Places & travel",
+    "icon": "places",
+    "description": "Transit, flights, aircraft, lodging, public housing listings and holidays.",
+    "keywords": [
+      "transit",
+      "bus",
+      "train",
+      "flight",
+      "aircraft",
+      "travel",
+      "hotel",
+      "lodging",
+      "housing",
+      "holiday",
+      "location"
+    ],
+    "example_question": "Check flights or vehicles a nearby aircraft, transit vehicles, lodging or public housing.",
+    "provider_count": 9,
+    "operation_count": 14,
+    "task_count": 5,
+    "sample_providers": [
+      "adsb-lol",
+      "citybikes",
+      "mbta",
+      "nagerdate",
+      "aviationweather"
+    ]
+  },
+  {
+    "name": "News & social",
+    "icon": "news",
+    "description": "News coverage, RSS feeds, search trends, community discussions, blogs and social posts.",
+    "keywords": [
+      "news",
+      "press",
+      "headline",
+      "feed",
+      "RSS",
+      "trending",
+      "social",
+      "discussion",
+      "forum",
+      "blog",
+      "post",
+      "Bluesky",
+      "Mastodon"
+    ],
+    "example_question": "Track news coverage, trending searches or public social discussions.",
+    "provider_count": 11,
+    "operation_count": 23,
+    "task_count": 6,
+    "sample_providers": [
+      "bluesky",
+      "devto",
+      "gdelt",
+      "google-trends-rss",
+      "hackernews"
+    ]
+  },
+  {
+    "name": "Culture & arts",
+    "icon": "culture",
+    "description": "Museum artworks, music, television, historical advertising and image collections.",
+    "keywords": [
+      "art",
+      "artwork",
+      "museum",
+      "music",
+      "album",
+      "track",
+      "television",
+      "show",
+      "advertising",
+      "commercial",
+      "image",
+      "photo",
+      "culture"
+    ],
+    "example_question": "Find an artwork, music release, television episode or historical advertisement.",
+    "provider_count": 10,
+    "operation_count": 19,
+    "task_count": 10,
+    "sample_providers": [
+      "adviews",
+      "artic",
+      "clevelandart",
+      "deezer",
+      "itunes"
+    ]
+  },
+  {
+    "name": "Books & libraries",
+    "icon": "books",
+    "description": "Library catalogues, digitised books, archives and bibliographic records.",
+    "keywords": [
+      "book",
+      "library",
+      "archive",
+      "catalog",
+      "digitised",
+      "manuscript",
+      "edition",
+      "author",
+      "ISBN",
+      "OCLC"
+    ],
+    "example_question": "Find a book, library item or digitised archive record.",
+    "provider_count": 5,
+    "operation_count": 9,
+    "task_count": 1,
+    "sample_providers": [
+      "digitalnz",
+      "gutendex",
+      "internetarchive",
+      "loc",
+      "openlibrary"
+    ]
+  },
+  {
+    "name": "Sports & games",
+    "icon": "sports",
+    "description": "Sports standings, game statistics, fantasy leagues, chess and game data.",
+    "keywords": [
+      "sport",
+      "scores",
+      "standings",
+      "team",
+      "player",
+      "football",
+      "baseball",
+      "hockey",
+      "F1",
+      "chess",
+      "game",
+      "Pokemon"
+    ],
+    "example_question": "Check sports standings, game statistics, fantasy leagues or chess data.",
+    "provider_count": 8,
+    "operation_count": 10,
+    "task_count": 4,
+    "sample_providers": [
+      "chess",
+      "jolpica-f1",
+      "mlb-stats",
+      "nhl",
+      "openliga"
+    ]
+  },
+  {
+    "name": "Technology & software",
+    "icon": "technology",
+    "description": "Software packages, repositories, vulnerabilities, releases, models and AI services.",
+    "keywords": [
+      "software",
+      "package",
+      "library",
+      "version",
+      "release",
+      "repository",
+      "GitHub",
+      "vulnerability",
+      "CVE",
+      "security",
+      "Docker",
+      "model",
+      "AI"
+    ],
+    "example_question": "Check a package version, vulnerability, repository or release.",
+    "provider_count": 19,
+    "operation_count": 30,
+    "task_count": 12,
+    "sample_providers": [
+      "cisa",
+      "crates",
+      "disposable-domains",
+      "dockerhub",
+      "endoflife"
+    ]
+  },
+  {
+    "name": "Web & reference",
+    "icon": "web",
+    "description": "Encyclopaedias, structured knowledge, dictionaries, web rankings and pageviews.",
+    "keywords": [
+      "reference",
+      "encyclopedia",
+      "Wikipedia",
+      "Wikidata",
+      "dictionary",
+      "word",
+      "rhyme",
+      "web traffic",
+      "rank",
+      "pageviews",
+      "encyclopedic"
+    ],
+    "example_question": "Look up a Wikipedia page, Wikidata entity, dictionary word or web ranking.",
+    "provider_count": 7,
+    "operation_count": 13,
+    "task_count": 4,
+    "sample_providers": [
+      "datamuse",
+      "dictionaryapi",
+      "govuk-search",
+      "tranco",
+      "wikidata"
+    ]
+  },
+  {
+    "name": "Data catalogs",
+    "icon": "data",
+    "description": "Open-data portals and catalog adapters for finding dataset metadata and, where supported, rows.",
+    "keywords": [
+      "datasets",
+      "dataset",
+      "catalog",
+      "portal",
+      "open data",
+      "CKAN",
+      "Socrata",
+      "Dataverse",
+      "OpenDataSoft",
+      "STAC",
+      "OAI",
+      "government data"
+    ],
+    "example_question": "Find a government or open-data dataset, then follow its detail for metadata or rows.",
+    "provider_count": 1594,
+    "operation_count": 2501,
+    "task_count": 99,
+    "sample_providers": [
+      "portal-dare-uol-de",
+      "portal-data-ha-or-th",
+      "portal-data-maine-et-loire-fr",
+      "portal-data-gers-fr",
+      "portal-catalog-acfs-data-go-th"
+    ]
+  }
+]

@@ -643,6 +643,62 @@
         "title": "CatalogResponse",
         "type": "object"
       },
+      "CategorySummary": {
+        "properties": {
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "example_question": {
+            "title": "Example Question",
+            "type": "string"
+          },
+          "icon": {
+            "title": "Icon",
+            "type": "string"
+          },
+          "keywords": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Keywords",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "operation_count": {
+            "minimum": 0.0,
+            "title": "Operation Count",
+            "type": "integer"
+          },
+          "provider_count": {
+            "minimum": 0.0,
+            "title": "Provider Count",
+            "type": "integer"
+          },
+          "sample_providers": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Sample Providers",
+            "type": "array"
+          }
+        },
+        "required": [
+          "name",
+          "icon",
+          "description",
+          "keywords",
+          "example_question",
+          "provider_count",
+          "operation_count",
+          "sample_providers"
+        ],
+        "title": "CategorySummary",
+        "type": "object"
+      },
       "Changes": {
         "additionalProperties": false,
         "properties": {
@@ -4203,6 +4259,17 @@
             "title": "Capability Schemas",
             "type": "array"
           },
+          "category": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category"
+          },
           "description": {
             "title": "Description",
             "type": "string"
@@ -4315,6 +4382,17 @@
             },
             "title": "Capabilities",
             "type": "array"
+          },
+          "category": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category"
           },
           "description": {
             "title": "Description",
@@ -6758,6 +6836,32 @@
         ]
       }
     },
+    "/v1/categories": {
+      "get": {
+        "description": "Browse the shared data-domain taxonomy with provider and operation counts.",
+        "operationId": "categories_v1_categories_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CategorySummary"
+                  },
+                  "title": "Response Categories V1 Categories Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Categories",
+        "tags": [
+          "providers"
+        ]
+      }
+    },
     "/v1/coverage": {
       "get": {
         "description": "Potential starting operations and evidence to verify. No publisher requests.",
@@ -6901,6 +7005,18 @@
     "/v1/providers": {
       "get": {
         "operationId": "list_providers_v1_providers_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "category",
+            "required": false,
+            "schema": {
+              "default": "",
+              "title": "Category",
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "content": {
@@ -6911,6 +7027,16 @@
               }
             },
             "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
           }
         },
         "summary": "List Providers",

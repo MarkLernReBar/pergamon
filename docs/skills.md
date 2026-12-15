@@ -8,7 +8,7 @@ A good answer identifies the company and jurisdiction, distinguishes its headqua
 
 ## Install only what you need
 
-For an agent that supports the [skills installer](https://github.com/vercel-labs/skills), run the following from your project with Node.js and Git available. Omit the last two arguments to choose from all 19 guides.
+For an agent that supports the [skills installer](https://github.com/vercel-labs/skills), run the following from your project with Node.js and Git available. Omit the last two arguments to choose from all 20 guides.
 
 ```sh
 npx skills add MarkLernReBar/pergamon --skill pergamon-company

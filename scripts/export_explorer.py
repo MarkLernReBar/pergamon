@@ -25,6 +25,11 @@ from pergamon.operation_checks import OperationCheck, operation_check
 from pergamon.providers.factory import build_adapters
 from pergamon.providers.portals import publishers
 from pergamon.registry import ProviderRegistry
+from pergamon.taxonomy import (
+    PORTAL_CATEGORY,
+    provider_categories,
+)
+from pergamon.taxonomy import categories as taxonomy_categories
 from pergamon.workflows import list_workflows
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -52,42 +57,18 @@ class Source(BaseModel):
     operations: list[Operation]
 
 
-GROUPS = {
-    "Business": "allbiz yellowpages bbb business-licenses brasilapi eu-vies finland-prh opencharities uk-findthatcharity finra-brokercheck cnac "
-    "brreg-enhetsregisteret fr-recherche-entreprises gleif propublica-nonprofits "
-    "ror sec openbrewerydb texas-tdlr-licenses texas-comptroller-franchise-tax fmcsa-safer consolidated-screening-list iapd",
-    "Finance": "edgar-snapshot coinbase-exchange coingecko coinpaprika comtrade defillama eurostat kraken open-prices uk-land-registry "
-    "bls dbnomics cfpb-complaints fdic-banks us-bank-charters frankfurter treasury-fiscaldata worldbank",
-    "Government": "epo-patents brazil-camara canada-openparliament eu-parliament ireland-oireachtas scotland-parliament uk-parliament cpsc nhtsa "
-    "courtlistener us-reports federalregister openstates wa-bills fec-committees regulations usaspending "
-    "contracts-finder ted worldbank-procurement fleet-sales",
-    "Jobs": "employer-pages ashby bamboohr breezy greenhouse jobicy lever pinpoint remoteok smartrecruiters "
-    "workable workday",
-    "Research": "biorxiv nih-reporter openaire opencitations osf osti plos "
-    "arxiv crossref datacite doaj europepmc hal harvarddataverse nasa-ntrs "
-    "nobelprize openalex openreview orcid pubmed zenodo",
-    "Science & health": "openbeautyfacts who-gho "
-    "alphafold chembl clinicaltrials gbif inaturalist npi cms-hospitals openfda "
-    "openfoodfacts pubchem uniprot",
-    "Places & nature": "census-boundaries odh-stays listed-homes adsb-lol aviationweather citybikes mbta tfl swiss-transport "
-    "arcgis eonet nagerdate noaa-coops nps nws openmeteo opentopodata "
-    "photon usgs usgs-water zippopotam fema-nfhl noaa-storm-events",
-    "Culture": "sleeper steam-reviews chess deezer itunes jolpica-f1 mlb-stats musicbrainz nhl openliga radio-browser tvmaze digitalnz "
-    "artic clevelandart datamuse dictionaryapi gutendex internetarchive loc "
-    "nasaimages openlibrary openverse pokeapi wikidata wikipedia adviews",
-    "Technology": "version-docs openrouter disposable-domains "
-    "cisa crates dockerhub endoflife firstepss github huggingface maven npmjs "
-    "nuget osv packagist pypi rubygems stackexchange",
-    "Web & data": "govuk-search stac bluesky gdelt lemmy lobsters mastodon public-news tranco wikimedia-pageviews "
-    "ckan devto feeds google-trends-rss hackernews launchlibrary oai socrata spaceflightnews "
-    "wheretheiss wordpress",
-}
+GROUPS = {category.name: " ".join(category.providers) for category in taxonomy_categories()}
 
 
 def categories() -> dict[str, str]:
-    """The explorer category of every provider that is listed by hand."""
-    found = {name: group for group, names in GROUPS.items() for name in names.split()}
-    found.update({pub.id: "Web & data" for pub in publishers()})
+    """Provider categories already listed, excluding manifests that publish themselves."""
+    published = {manifest.id for manifest in load_manifests() if manifest.publication is not None}
+    found = {
+        provider: category
+        for provider, category in provider_categories().items()
+        if provider not in published
+    }
+    found.update({pub.id: PORTAL_CATEGORY for pub in publishers()})
     return found
 
 
@@ -253,5 +234,74 @@ if __name__ == "__main__":
     (ROOT / "plugins/pergamon/publisher-hosts.txt").write_text(
         "".join(host + "\n" for host in sorted(p.host for p in publishers()))
     )
+    from collections import Counter
+
+    from pergamon.taxonomy import categories as category_definitions
+    from pergamon.taxonomy import category_for
+
+    task_cards = publication().tasks
+    task_counts = Counter(
+        category_for(task.providers[0]) or "Uncategorized" for task in task_cards
+    )
+    tasks_by_category: dict[str, list[str]] = {}
+    for task in task_cards:
+        category = category_for(task.providers[0]) or "Uncategorized"
+        tasks_by_category.setdefault(category, []).append(task.title)
+    summaries = []
+    for category in category_definitions():
+        members = [source for source in providers if source.category == category.name]
+        summaries.append(
+            {
+                "name": category.name,
+                "icon": category.icon,
+                "description": category.description,
+                "keywords": list(category.keywords),
+                "example_question": category.example_question,
+                "provider_count": len(members),
+                "operation_count": sum(len(source.operations) for source in members),
+                "task_count": task_counts[category.name],
+                "sample_providers": [source.id for source in members[:5]],
+            }
+        )
+    (OUTPUT.parent / "categories.json").write_text(
+        json.dumps(summaries, ensure_ascii=False, indent=2) + "\n"
+    )
+    lines = [
+        "# Pergamon data categories",
+        "",
+        "Generated from the shared provider taxonomy. Use `pergamon categories` or",
+        "`pergamon://categories` for the live JSON directory. The explorer filters providers",
+        "and task cards by these categories.",
+        "",
+        "| Category | Providers | Operations | Task cards | What it covers |",
+        "|---|---:|---:|---:|---|",
+    ]
+    for row in summaries:
+        lines.append(
+            f"| **{row['name']}** | {row['provider_count']:,} | "
+            f"{row['operation_count']:,} | {row['task_count']} | {row['description']} |"
+        )
+    lines += ["", "## Category guide", ""]
+    for category, row in zip(category_definitions(), summaries, strict=True):
+        lines += [
+            f"### {category.name}",
+            "",
+            category.description,
+            "",
+            f"**Example question:** {category.example_question}",
+            "",
+            f"**Keywords:** {', '.join(category.keywords)}",
+            "",
+        ]
+        task_names = tasks_by_category.get(category.name, [])
+        if task_names:
+            lines.append(f"**Task cards:** {' · '.join(task_names[:12])}"
+                         + (" · …" if len(task_names) > 12 else ""))
+            lines.append("")
+        samples = row["sample_providers"]
+        if samples:
+            lines.append("**Provider examples:** " + ", ".join(f"`{p}`" for p in samples))
+            lines.append("")
+    Path("docs/categories.md").write_text("\n".join(lines) + "\n")
     count = sum(len(p.operations) for p in providers)
     print(f"Exported {len(providers)} providers and {count} operations")

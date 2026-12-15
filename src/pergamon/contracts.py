@@ -56,6 +56,7 @@ class ProviderSummary(BaseModel):
     name: str
     description: str
     homepage: str
+    category: str | None = None
     license: str | None
     attribution: str | None
     capabilities: list[str]

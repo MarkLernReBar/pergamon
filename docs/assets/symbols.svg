@@ -31,4 +31,31 @@
   <symbol id="web" viewBox="0 0 24 24">
     <ellipse cx="12" cy="6" rx="9" ry="3.5"/><path d="M3 6v12a9 3.5 0 0 0 18 0V6M3 12a9 3.5 0 0 0 18 0"/>
   </symbol>
+  <symbol id="licensing" viewBox="0 0 24 24">
+    <rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h6M8 15h2m6 2 2.5 2.5L21 17"/>
+  </symbol>
+  <symbol id="procurement" viewBox="0 0 24 24">
+    <path d="M3 7h18v13H3zM7 7V4h10v3M3 11h18M8 15h8"/>
+  </symbol>
+  <symbol id="health" viewBox="0 0 24 24">
+    <path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/>
+  </symbol>
+  <symbol id="environment" viewBox="0 0 24 24">
+    <path d="M4 15c2-7 8-11 15-11 0 7-3 13-10 15M4 21c2-5 5-8 10-10M8 17l-3 4"/>
+  </symbol>
+  <symbol id="maps" viewBox="0 0 24 24">
+    <path d="m3 6 6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/>
+  </symbol>
+  <symbol id="news" viewBox="0 0 24 24">
+    <path d="M4 4h16v16H4zM7 8h10M7 12h10M7 16h5"/>
+  </symbol>
+  <symbol id="books" viewBox="0 0 24 24">
+    <path d="M5 3h14v18H5zM8 3v18M12 8h4M12 12h4"/>
+  </symbol>
+  <symbol id="sports" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="9"/><path d="M12 3c3 3 3 15 0 18M3 12c3-3 15-3 18 0M6 6l2 2m8 8 2 2M18 6l-2 2M8 16l-2 2"/>
+  </symbol>
+  <symbol id="data" viewBox="0 0 24 24">
+    <ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v7c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12v7c0 1.7 3.6 3 8 3s8-1.3 8-3v-7"/>
+  </symbol>
 </svg>

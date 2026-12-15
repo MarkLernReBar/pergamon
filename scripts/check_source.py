@@ -304,7 +304,8 @@ class _Offline:
         if category is None:
             self.failed(
                 "catalog",
-                f"{self.pid} has no category: add it to GROUPS in scripts/export_explorer.py",
+                f"{self.pid} has no category: add it to src/pergamon/data/categories.json "
+                f"(GROUPS in scripts/export_explorer.py)",
             )
             return
         groups = [group for group in self.conv.task_groups if self.pid in group]

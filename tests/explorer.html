@@ -73,7 +73,7 @@
     check(cards.textContent !== initialTasks, "Next page did not change tasks");
     byId("previous").click();
     check(cards.textContent === initialTasks, "Previous page lost tasks");
-    byId("topics").querySelector('button[value="Jobs"]').click();
+    byId("topics").querySelector('button[value="Jobs & careers"]').click();
     check(cards.children.length === 2 && search("papers").length === 0, "Category filtered incorrectly");
     check(!byId("task-empty").hidden, "Empty search retained cards");
     byId("clear-task").click();

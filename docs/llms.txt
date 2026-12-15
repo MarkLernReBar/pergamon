@@ -30,7 +30,8 @@
 - [MCP](https://raw.githubusercontent.com/MarkLernReBar/pergamon/main/docs/mcp.md) — start the stdio server from the checkout with `uv run --frozen pergamon mcp --compact`.
 - [Task coverage](https://marklernrebar.github.io/pergamon/assets/coverage.json) — search locally with `pergamon coverage DOI`, or read `pergamon://coverage`. Check the evidence requirements and the [0.6 results](https://github.com/MarkLernReBar/pergamon/blob/main/docs/benchmarks/0.9/README.md).
 - [Task directory](https://marklernrebar.github.io/pergamon/assets/tasks.json) — task names and matching provider IDs. Use the operation directory to check inputs before calling a provider.
-- [Operation directory](https://marklernrebar.github.io/pergamon/assets/providers.json) — registered providers, required configuration, argument names, examples and terms. Only these providers are executable.
+- [Data categories](https://raw.githubusercontent.com/MarkLernReBar/pergamon/main/docs/categories.md) — browse the shared taxonomy by data type, with counts, keywords and example questions. Read `pergamon://categories` or run `pergamon categories [query]`.
+- [Operation directory](https://marklernrebar.github.io/pergamon/assets/providers.json) — registered providers, each with its `category`, required configuration, argument names, examples and terms. Only these providers are executable.
 - [OpenAPI](https://marklernrebar.github.io/pergamon/openapi.json) — HTTP contract for a local instance. Start with `uv run --frozen pergamon serve`.
 - [Research workflows](https://raw.githubusercontent.com/MarkLernReBar/pergamon/main/docs/agent-workflows.md) — topics, identifier routing and follow-up calls.
 

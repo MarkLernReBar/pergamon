@@ -84,7 +84,7 @@ Run `make catalog` and commit `docs/providers.md`, `docs/openapi.json`, `docs/as
 
 ### An adapter
 
-Add the provider id to its category in `GROUPS` in `scripts/export_explorer.py`. The explorer takes its example from the live case. For a lookup that gets its id from an earlier call or the system clock, include a concrete public example in `examples()`. Check that it still returns a record.
+Add the provider id to its category in `src/pergamon/data/categories.json` (the shared taxonomy). `GROUPS` in `scripts/export_explorer.py` and the explorer category dropdown are derived from that file, and `scripts/export_explorer.py` writes `docs/categories.md` and `docs/assets/categories.json`. The explorer takes its example from the live case. For a lookup that gets its id from an earlier call or the system clock, include a concrete public example in `examples()`. Check that it still returns a record.
 
 List the provider in the relevant card in `scripts/tasks.source.json`. `docs/assets/tasks.json` is generated from that file and the manifests, so do not edit it by hand. The first provider supplies the default example. Set `operation` to open a specific capability of that provider. Each card belongs to one category.
 
@@ -108,7 +108,7 @@ The offline pass reads the registry, manifests, primitive mappers, live cases an
 - every operation has explicit primitives, from a manifest `primitive` block, the adapter, or a mapper in `src/pergamon/mappers_*.py`. The generic `Entity` fallback is an error;
 - every operation is covered by a `Case` in `scripts/live_verify.py` or `scripts/cases/`, or by `AUTH_CASES`, and no case, example or mapper points at an operation that does not exist;
 - a credential is reported as `provider_not_configured` and listed in `.env.example` and `AUTH_CASES`;
-- the provider has a category (in `GROUPS`, or inherited from the task named by its manifest `publication`) and is listed in a task card in the generated `docs/assets/tasks.json`.
+- the provider has a category (in `src/pergamon/data/categories.json`, or inherited from the task named by its manifest `publication`) and is listed in a task card in the generated `docs/assets/tasks.json`.
 
 `--live` sends each operation's published example through the gateway to the real upstream once, using the configured gateway retry policy. It reuses the `live_verify.py` checks (non-empty data, 2xx upstream status, provenance, typed records, cache and `/v1/plan` agreement) and adds three more: records that came from the generic fallback or have a blank id or title, source URLs that are not https or carry a credential-like parameter, and a missing license or attribution in the provenance. The report shows the first record id and title, the source URL and the attribution, which is what the pull request needs. It writes nothing to disk.
 

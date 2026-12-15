@@ -43,6 +43,7 @@ from pergamon.research import (
     Topic,
 )
 from pergamon.tables import csv_lines, query_digest
+from pergamon.taxonomy import category_summaries
 from pergamon.workflow_models import (
     WorkflowReport,
     WorkflowRequest,
@@ -73,8 +74,15 @@ def _parser() -> argparse.ArgumentParser:
     coverage.add_argument("query", nargs="?", default="", help="Task, fit or provider keywords")
     guides = subparsers.add_parser("skills", help="List offline skills or read one by name")
     guides.add_argument("name", nargs="?", help="Full skill name, e.g. pergamon-company")
+    categories = subparsers.add_parser(
+        "categories", help="List data categories and provider counts"
+    )
+    categories.add_argument(
+        "query", nargs="?", default="", help="Filter by category name, description or keyword"
+    )
     providers = subparsers.add_parser("providers", help="List registered providers")
     providers.add_argument("--count", action="store_true", help="Show exact totals only")
+    providers.add_argument("--category", help="Only providers in this category")
     mcp = subparsers.add_parser("mcp", help="Run the MCP stdio server")
     mcp.add_argument("--compact", action="store_true", help="Expose only five core tools")
     search = subparsers.add_parser("search", help="Find tools by task with input schemas")
@@ -495,6 +503,29 @@ def main(argv: Sequence[str] | None = None) -> int:
             print(json.dumps([i.model_dump(mode="json", exclude_none=True) for i in listing],
                              indent=2))
         return 0
+    if args.command == "categories":
+        settings = Settings()
+        http = HttpGateway(settings)
+        try:
+            registry = ProviderRegistry(build_adapters(settings, http))
+            category_rows = category_summaries(registry.all())
+            terms = args.query.casefold().split()
+            if terms:
+                category_rows = [
+                    row
+                    for row in category_rows
+                    if all(
+                        term
+                        in " ".join(
+                            [row.name, row.description, row.example_question, *row.keywords]
+                        ).casefold()
+                        for term in terms
+                    )
+                ]
+            print(json.dumps([row.model_dump(mode="json") for row in category_rows], indent=2))
+            return 0 if category_rows else 1
+        finally:
+            asyncio.run(http.close())
     if args.command == "coverage":
         rows = task_coverage(args.query)
         print(json.dumps([row.model_dump(mode="json") for row in rows], indent=2))
@@ -539,8 +570,19 @@ def main(argv: Sequence[str] | None = None) -> int:
                     "publisher_catalogs": sum(s.id.startswith("portal-") for s in sources),
                 }))
                 return 0
-            for summary in registry.summaries():
-                print(f"{summary.id}\t{summary.name}\t{', '.join(summary.capabilities)}")
+            summaries = registry.summaries()
+            if args.category:
+                wanted = args.category.casefold()
+                summaries = [
+                    summary
+                    for summary in summaries
+                    if summary.category and wanted in summary.category.casefold()
+                ]
+            for summary in summaries:
+                print(
+                    f"{summary.id}\t{summary.name}\t{summary.category or 'Uncategorized'}"
+                    f"\t{', '.join(summary.capabilities)}"
+                )
             return 0
         finally:
             asyncio.run(http.close())

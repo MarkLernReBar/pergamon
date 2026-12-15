@@ -3,6 +3,8 @@
 const byId = (id) => document.getElementById(id);
 const query = byId("query");
 const category = byId("category");
+const categoryNote = byId("category-note");
+const topicNote = byId("topic-note");
 const keyless = byId("keyless");
 const mobile = byId("mobile");
 const operations = byId("operations");
@@ -12,6 +14,8 @@ let mode = "CLI";
 let providers, source, operation;
 const alternatives = new Map();
 let selectedAlternative;
+let categoryMeta = new Map();
+let categoryRows = [];
 
 function matchedRoute() {
   const route = alternatives.get(selectedAlternative);
@@ -142,6 +146,12 @@ function selectProvider(provider, operationId) {
   byId("website").href = source.website;
   byId("access").textContent =
     source.category + " · " + (source.setting ? "Set " + source.setting : "No API key required");
+  const meta = categoryMeta.get(source.category);
+  if (categoryNote) {
+    categoryNote.textContent = meta
+      ? meta.description + " Example: " + meta.example_question
+      : "";
+  }
   byId("terms").textContent =
     (source.license || "Check the provider’s terms.") +
     (source.credit ? " · Credit " + source.credit : "");
@@ -256,7 +266,7 @@ const launch = ["--from", "git+" + github, "pergamon"];
 const connection = {
   Skills: {
     command: "npx skills add MarkLernReBar/pergamon",
-    text: "Use Node.js to choose from 17 skills. Connect the MCP server or run the CLI for live data. Try asking your agent to verify a company’s legal name and registry ID.",
+    text: "Use Node.js to choose from 20 skills. Connect the MCP server or run the CLI for live data. Try asking your agent to verify a company’s legal name and registry ID.",
     guide: "skills.md",
   },
   MCP: {
@@ -567,7 +577,9 @@ function taskCard({ task, item, op, summary }) {
   const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   icon.setAttribute("aria-hidden", "true");
   const symbol = document.createElementNS(icon.namespaceURI, "use");
-  symbol.setAttribute("href", "assets/symbols.svg#" + task.category.split(" ")[0].toLowerCase());
+  const categoryIcon =
+    categoryMeta.get(task.category)?.icon || task.category.split(" ")[0].toLowerCase();
+  symbol.setAttribute("href", "assets/symbols.svg#" + categoryIcon);
   icon.append(symbol);
   const title = document.createElement("strong");
   title.textContent = task.title;
@@ -696,6 +708,13 @@ const filler = new Set("a an the for and find get in on show me look up to is of
 function renderTasks() {
   const match = publisherMatch(taskQuery.value);
   showPublisher(match);
+  const selectedMeta = topic ? categoryMeta.get(topic) : null;
+  if (topicNote) {
+    topicNote.hidden = !selectedMeta;
+    topicNote.textContent = selectedMeta
+      ? selectedMeta.description + " Example: " + selectedMeta.example_question
+      : "";
+  }
   byId("related-note").hidden = true;
   if (match) {
     byId("task-empty").hidden = !!match.sources.length;
@@ -757,10 +776,16 @@ function mountTasks(groups) {
     return { ...group, sources, category: sources[0].category };
   });
   const categories = [...new Set(tasks.map((task) => task.category))];
-  for (const name of ["", ...categories]) {
+  const ordered = [
+    ...categoryRows.map((row) => row.name).filter((name) => categories.includes(name)),
+    ...categories.filter((name) => !categoryMeta.has(name)).sort(),
+  ];
+  for (const name of ["", ...ordered]) {
     const button = document.createElement("button");
     button.value = name;
     button.append(name || "All", document.createElement("span"));
+    const meta = categoryMeta.get(name);
+    if (meta) button.title = meta.description;
     button.addEventListener("click", () => {
       topic = name;
       firstPage();
@@ -951,12 +976,27 @@ async function loadStudy() {
 }
 
 async function load() {
+  try {
+    const categoryResponse = await fetch("assets/categories.json");
+    if (categoryResponse.ok) {
+      categoryRows = await categoryResponse.json();
+      categoryMeta = new Map(categoryRows.map((row) => [row.name, row]));
+    }
+  } catch (error) {
+    console.error(error);
+  }
   const response = await fetch("assets/providers.json");
   if (!response.ok) throw new Error("Source index unavailable");
   providers = await response.json();
   indexHosts();
-  for (const name of [...new Set(providers.map((item) => item.category))].sort()) {
-    category.add(new Option(name, name));
+  if (!categoryRows.length) {
+    categoryRows = [...new Set(providers.map((item) => item.category))]
+      .sort()
+      .map((name) => ({ name, provider_count: 0, icon: name.split(" ")[0].toLowerCase() }));
+  }
+  for (const row of categoryRows) {
+    const label = row.provider_count ? row.name + " (" + row.provider_count + ")" : row.name;
+    category.add(new Option(label, row.name));
   }
   try {
     const response = await fetch("assets/tasks.json");

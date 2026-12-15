@@ -33,6 +33,7 @@ from pergamon.ranking import (
     normalize,
     query_terms,
 )
+from pergamon.taxonomy import category_for
 
 # An exact identifier or display-name hit outranks any lexical score.
 _DIRECT_MATCH_SCORE = float("inf")
@@ -116,6 +117,7 @@ class ProviderRegistry:
                 name=adapter.descriptor.name,
                 description=adapter.descriptor.description,
                 homepage=adapter.descriptor.homepage,
+                category=category_for(adapter.provider_id),
                 license=adapter.descriptor.license,
                 attribution=adapter.descriptor.attribution,
                 capabilities=[capability.id for capability in adapter.descriptor.capabilities],

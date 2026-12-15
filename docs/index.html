@@ -11,7 +11,7 @@
     <meta property="og:title" content="Pergamon — Public data for AI agents" />
     <meta
       property="og:description"
-      content="Give your agent access to 1,780 public data providers through one open-source gateway. Browse tasks, try an example or connect via MCP."
+      content="Give your agent access to 1,794 public data providers through one open-source gateway. Browse data types, tasks, examples or connect via MCP."
     />
     <meta
       property="og:image"
@@ -23,7 +23,7 @@
     <link rel="icon" href="assets/mark.svg" />
     <link rel="preload" as="font" href="assets/newsreader.woff2" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="assets/site.css?v=ebf050776b" />
-    <script src="assets/app.js?v=e552d7b0dd" defer></script>
+    <script src="assets/app.js?v=taxonomy20261215" defer></script>
   </head>
   <body>
     <a class="skip" href="#tasks">Skip to tasks</a>
@@ -58,7 +58,7 @@
           <p class="overline"><span></span> Open source &nbsp; / &nbsp; Apache 2.0</p>
           <h1>Public data your<br />agent can cite<span>.</span></h1>
           <p class="intro">
-            Give your agent access to 1,780 public data providers. Run a workflow, check the source of each fact and refresh the results on your own machine.
+            Give your agent access to 1,794 public data providers. Browse by data type, run a workflow, check the source of each fact and refresh the results on your own machine.
           </p>
           <div class="actions">
             <a class="primary" href="workflows.html">Try a workflow <span aria-hidden="true">→</span></a>
@@ -131,6 +131,7 @@
           <a class="arrow" id="publisher-open" href="#sources">Open in source explorer →</a>
         </div>
         <div id="topics" role="group" aria-label="Filter tasks by category"></div>
+        <p id="topic-note" class="note" hidden></p>
         <p id="related-note" role="status" hidden>
           Related tasks. Check the source, location and required inputs before using a result.
         </p>
@@ -150,6 +151,7 @@
           </div>
           <a class="arrow" href="coverage.html">Check coverage for 56 tasks →</a>
           <a class="arrow" href="results.html">Explore test results →</a>
+          <a class="arrow" href="categories.md">Browse data categories →</a>
           <a class="arrow" href="#sources" data-all>Browse all 1,794 providers →</a>
         </div>
         <div id="alternatives" hidden>
@@ -286,6 +288,7 @@ uv run --frozen pergamon research papers 10.1038/nature12373 --provider crossref
                 <a id="website" rel="noreferrer">Source website ↗</a>
               </div>
               <p id="access"></p>
+              <p id="category-note" class="note"></p>
               <label class="label" for="operations">Operation</label>
               <select id="operations"></select>
               <p id="summary"></p>

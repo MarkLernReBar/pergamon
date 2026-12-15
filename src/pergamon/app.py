@@ -49,6 +49,7 @@ from pergamon.questions import AskRequest, Report
 from pergamon.registry import ProviderRegistry
 from pergamon.research import Evidence, RecordsRequest, Research, ResearchRequest
 from pergamon.tables import csv_lines
+from pergamon.taxonomy import CategorySummary, category_summaries
 from pergamon.workflow_models import WorkflowInfo, WorkflowReport, WorkflowRequest
 from pergamon.workflows import list_workflows, run_workflow
 
@@ -123,7 +124,7 @@ def create_app(
     ) -> Response:
         response = await call_next(request)
         if request.method == "GET" and request.url.path.startswith(
-            ("/v1/providers", "/v1/primitives", "/v1/catalog")
+            ("/v1/providers", "/v1/categories", "/v1/primitives", "/v1/catalog")
         ):
             response.headers["Cache-Control"] = "public, max-age=300"
         elif request.url.path.startswith(("/v1/ask", "/v1/workflows/")):
@@ -194,14 +195,27 @@ def create_app(
             "providers": len(registry.all()),
         }
 
+    @app.get("/v1/categories", tags=["providers"], response_model=list[CategorySummary])
+    async def categories() -> list[CategorySummary]:
+        """Browse the shared data-domain taxonomy with provider and operation counts."""
+        return category_summaries(registry.all())
+
     @app.get("/v1/coverage", tags=["catalog"])
     async def coverage(q: str = "") -> list[TaskCoverage]:
         """Potential starting operations and evidence to verify. No publisher requests."""
         return task_coverage(q)
 
     @app.get("/v1/providers", response_model=ProviderListResponse, tags=["providers"])
-    async def list_providers() -> ProviderListResponse:
-        return ProviderListResponse(providers=registry.summaries())
+    async def list_providers(category: str = "") -> ProviderListResponse:
+        summaries = registry.summaries()
+        if category:
+            wanted = category.casefold()
+            summaries = [
+                summary
+                for summary in summaries
+                if summary.category and wanted in summary.category.casefold()
+            ]
+        return ProviderListResponse(providers=summaries)
 
     @app.get(
         "/v1/providers/search",

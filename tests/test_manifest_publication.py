@@ -131,7 +131,7 @@ async def test_every_build_step_picks_the_manifest_up(
 
     # Explorer: category inherited from the lead of the "packages" task, example validated.
     after_sources = {s.id: s for s in await scripts.export_explorer.directory()}
-    assert after_sources[NEW].category == after_sources["pypi"].category == "Technology"
+    assert after_sources[NEW].category == after_sources["pypi"].category == "Technology & software"
     assert {op.id: op.example for op in after_sources[NEW].operations} == {
         "crates.search": {"query": "serde", "limit": 2},
         "crates.get": {"crate": "serde"},

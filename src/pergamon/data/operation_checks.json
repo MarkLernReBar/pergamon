@@ -101,6 +101,18 @@
     "checked_on": "2026-12-11",
     "report": "live-verification.json"
   },
+  "bbb:businesses.search": {
+    "status": "passed",
+    "kind": "publisher",
+    "checked_on": "2026-12-15",
+    "report": "verification/adapters-20261215020921000000.jsonl"
+  },
+  "bbb:profiles.get": {
+    "status": "passed",
+    "kind": "publisher",
+    "checked_on": "2026-12-15",
+    "report": "verification/adapters-20261215020921000000.jsonl"
+  },
   "biorxiv:preprints.list": {
     "status": "passed",
     "kind": "publisher",
@@ -17026,6 +17038,18 @@
     "kind": "publisher",
     "checked_on": "2026-12-12",
     "report": "verification/alternatives-20261212T162058936208.jsonl"
+  },
+  "yellowpages:businesses.search": {
+    "status": "passed",
+    "kind": "publisher",
+    "checked_on": "2026-12-15",
+    "report": "verification/adapters-20261215020921000000.jsonl"
+  },
+  "yellowpages:profiles.get": {
+    "status": "passed",
+    "kind": "publisher",
+    "checked_on": "2026-12-15",
+    "report": "verification/adapters-20261215020921000000.jsonl"
   },
   "zenodo:records.get": {
     "status": "passed",

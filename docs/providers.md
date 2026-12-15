@@ -15,6 +15,7 @@ Generated from the live provider registry. Do not edit by hand.
 | **Ashby job boards** (`ashby`) | `board.get` | Public job-board data; employer content terms apply — Ashby / hiring employer |
 | **NOAA Aviation Weather** (`aviationweather`) | `metar.current` | U.S. Government public domain data — NOAA Aviation Weather Center |
 | **BambooHR job boards** (`bamboohr`) | `jobs.list`, `jobs.get` | Public job-board data; employer content terms apply — BambooHR / hiring employer |
+| **Better Business Bureau Directory** (`bbb`) | `businesses.search`, `profiles.get` | Better Business Bureau public directory listings; verify current terms and treat ratings, accreditation and listed contacts as directory claims — Better Business Bureau (BBB) |
 | **bioRxiv / medRxiv** (`biorxiv`) | `preprints.list` | Preprint metadata; bioRxiv/medRxiv content under the authors' chosen licenses — Cold Spring Harbor Laboratory bioRxiv / medRxiv preprint servers |
 | **U.S. Bureau of Labor Statistics** (`bls`) | `series.observations` | U.S. federal government public data, in the public domain; BLS asks for attribution of the Bureau of Labor Statistics as the source — U.S. Bureau of Labor Statistics |
 | **Bluesky public profiles** (`bluesky`) | `profiles.search`, `profiles.get` | Public profile data; Bluesky Terms of Service apply (https://bsky.social/about/support/tos) — Bluesky public AppView API (public.api.bsky.app) |
@@ -1794,5 +1795,6 @@ Generated from the live provider registry. Do not edit by hand.
 | **Workday career sites** (`workday`) | `jobs.search`, `jobs.get` | Public job-board data; employer content terms apply — Workday / hiring employer |
 | **World Bank Data** (`worldbank`) | `indicators.series`, `countries.list`, `indicators.list` | CC BY 4.0 for World Development Indicators unless noted — The World Bank |
 | **World Bank procurement notices** (`worldbank-procurement`) | `notices.search` | World Bank open data; attribution to the World Bank required — World Bank Group |
+| **Yellow Pages Business Directory** (`yellowpages`) | `businesses.search`, `profiles.get` | Yellow Pages public directory listings; verify current terms and treat listed details as directory claims, not independently verified facts — Yellow Pages |
 | **Zenodo** (`zenodo`) | `records.search`, `records.get` | Record-specific licenses; Zenodo terms apply — Zenodo / CERN |
 | **Zippopotam.us** (`zippopotam`) | `postal.lookup`, `city.postal_codes` | Postal data adapted from GeoNames (CC BY 4.0); Zippopotam.us free API — Zippopotam.us / GeoNames |

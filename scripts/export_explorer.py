@@ -53,7 +53,7 @@ class Source(BaseModel):
 
 
 GROUPS = {
-    "Business": "allbiz business-licenses brasilapi eu-vies finland-prh opencharities uk-findthatcharity finra-brokercheck cnac "
+    "Business": "allbiz yellowpages bbb business-licenses brasilapi eu-vies finland-prh opencharities uk-findthatcharity finra-brokercheck cnac "
     "brreg-enhetsregisteret fr-recherche-entreprises gleif propublica-nonprofits "
     "ror sec openbrewerydb texas-tdlr-licenses texas-comptroller-franchise-tax fmcsa-safer consolidated-screening-list iapd",
     "Finance": "edgar-snapshot coinbase-exchange coingecko coinpaprika comtrade defillama eurostat kraken open-prices uk-land-registry "

@@ -290,7 +290,7 @@ class HttpGateway:
             request_headers.update(self._settings.contact_headers)
         publisher = _publisher(host)
         if self._browser is None:
-            self._browser = AsyncSession(impersonate="chrome")
+            self._browser = AsyncSession(impersonate="safari")
         async with self._limiter.slot(publisher):
             remaining = self._cooldown_remaining(publisher)
             if remaining:

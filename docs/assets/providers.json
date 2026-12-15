@@ -3229,6 +3229,55 @@
     ]
   },
   {
+    "id": "bbb",
+    "name": "Better Business Bureau Directory",
+    "category": "Business",
+    "website": "https://www.bbb.org",
+    "license": "Better Business Bureau public directory listings; verify current terms and treat ratings, accreditation and listed contacts as directory claims",
+    "credit": "Better Business Bureau (BBB)",
+    "operations": [
+      {
+        "id": "businesses.search",
+        "summary": "Search one page of BBB business listings by name or category.",
+        "required": [
+          "query"
+        ],
+        "optional": [
+          "location",
+          "limit"
+        ],
+        "example": {
+          "query": "coffee",
+          "location": "Austin, TX",
+          "limit": 2
+        },
+        "check": {
+          "status": "passed",
+          "kind": "publisher",
+          "checked_on": "2026-12-15",
+          "report": "verification/adapters-20261215020921000000.jsonl"
+        }
+      },
+      {
+        "id": "profiles.get",
+        "summary": "Read a BBB business profile by exact URL.",
+        "required": [
+          "url"
+        ],
+        "optional": [],
+        "example": {
+          "url": "https://www.bbb.org/us/tx/austin/profile/coffee-and-tea/ryze-inc-0825-1000235729"
+        },
+        "check": {
+          "status": "passed",
+          "kind": "publisher",
+          "checked_on": "2026-12-15",
+          "report": "verification/adapters-20261215020921000000.jsonl"
+        }
+      }
+    ]
+  },
+  {
     "id": "portal-admin-data-gov-bt",
     "name": "Bhutan Data Sharing Platform",
     "category": "Web & data",
@@ -72919,6 +72968,55 @@
           "kind": "publisher",
           "checked_on": "2026-12-14",
           "report": "publishers-checks.jsonl"
+        }
+      }
+    ]
+  },
+  {
+    "id": "yellowpages",
+    "name": "Yellow Pages Business Directory",
+    "category": "Business",
+    "website": "https://www.yellowpages.com",
+    "license": "Yellow Pages public directory listings; verify current terms and treat listed details as directory claims, not independently verified facts",
+    "credit": "Yellow Pages",
+    "operations": [
+      {
+        "id": "businesses.search",
+        "summary": "Search one page of Yellow Pages business listings by name or category.",
+        "required": [
+          "query"
+        ],
+        "optional": [
+          "location",
+          "limit"
+        ],
+        "example": {
+          "query": "coffee",
+          "location": "Austin, TX",
+          "limit": 2
+        },
+        "check": {
+          "status": "passed",
+          "kind": "publisher",
+          "checked_on": "2026-12-15",
+          "report": "verification/adapters-20261215020921000000.jsonl"
+        }
+      },
+      {
+        "id": "profiles.get",
+        "summary": "Read a Yellow Pages business profile by exact URL.",
+        "required": [
+          "url"
+        ],
+        "optional": [],
+        "example": {
+          "url": "https://www.yellowpages.com/austin-tx/mip/summer-moon-coffee-south-1st-9992223"
+        },
+        "check": {
+          "status": "passed",
+          "kind": "publisher",
+          "checked_on": "2026-12-15",
+          "report": "verification/adapters-20261215020921000000.jsonl"
         }
       }
     ]

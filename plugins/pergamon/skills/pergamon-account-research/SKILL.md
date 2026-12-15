@@ -9,6 +9,10 @@ Start with the company name and a city, state or ZIP when the name is ambiguous.
 Use `allbiz:businesses.search` to find the public listing, then pass the returned
 business URL to `allbiz:profiles.get`. The profile returns the organization plus
 one `person` record per listed contact, with their listed roles and emails.
+`yellowpages:businesses.search` / `profiles.get` add phone, address, website,
+categories, hours and ratings. `bbb:businesses.search` / `profiles.get` add BBB
+rating, accreditation, complaints/reviews and listed principals. All three
+providers use fixed hosts and fail honestly if a directory returns a challenge.
 
 AllBiz listings are directory claims, not independent verification. Contacts and
 emails may be stale, patterned or attributed to the wrong person; never label a

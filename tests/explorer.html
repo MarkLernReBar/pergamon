@@ -213,7 +213,7 @@
     check(!win.location.href.includes("PubMed"), "Search text leaked into URL");
     check(!byId("scope").hidden && byId("category").hidden, "Task filter missing");
     byId("scope").querySelector("button").click();
-    check(byId("mobile").length === 1792 && byId("scope").hidden, "All providers did not reset");
+    check(byId("mobile").length === 1794 && byId("scope").hidden, "All providers did not reset");
     const service = byId("service");
     check(service.options.length === 107, "Missing alternative");
     service.value = "apollo";

@@ -44,6 +44,7 @@ from pergamon.providers.careers import CareerPages
 from pergamon.providers.cms import WikidataAdapter, WikipediaAdapter, WordPressAdapter
 from pergamon.providers.crossref import CrossrefAdapter
 from pergamon.providers.dbnomics import DBnomicsAdapter
+from pergamon.providers.directories import BBBAdapter, YellowPagesAdapter
 from pergamon.providers.families import ArcGISAdapter, FeedAdapter, OAIAdapter
 from pergamon.providers.government import (
     ClinicalTrialsAdapter,
@@ -102,6 +103,8 @@ from pergamon.providers.uk_charities import OpenCharitiesAdapter
 def build_adapters(settings: Settings, http: HttpGateway) -> list[SourceAdapter]:
     adapters: list[SourceAdapter] = [
         AllBizAdapter(http),
+        BBBAdapter(http),
+        YellowPagesAdapter(http),
         advertising_archive.AdViewsAdapter(http),
         fleet_sales.FleetSalesAdapter(http),
         trending_searches.TrendingSearchesAdapter(http),

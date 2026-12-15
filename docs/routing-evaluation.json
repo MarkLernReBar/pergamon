@@ -14,7 +14,7 @@
         "results": [
           "finra-brokercheck/companies.search",
           "brreg-enhetsregisteret/companies.search",
-          "iapd/firms.search"
+          "brreg-enhetsregisteret/companies.get"
         ],
         "rank": 1,
         "correct": true
@@ -638,8 +638,8 @@
         ],
         "results": [
           "chess/players.get",
-          "allbiz/profiles.get",
-          "bluesky/profiles.get"
+          "orcid/people.get",
+          "allbiz/profiles.get"
         ],
         "rank": 1,
         "correct": true

@@ -28,6 +28,8 @@ import type {
   MarketInputs,
   MonitorInputs,
   PaperInputs,
+  ProspectInputs,
+  ProspectMode,
   PropertyRiskInputs,
   Row,
   Snapshot,
@@ -52,6 +54,7 @@ export const WORKFLOW_IDS: readonly WorkflowId[] = [
   "counterparty-risk",
   "property-risk",
   "erate",
+  "prospect",
 ];
 
 const WORKFLOW_STATUSES: readonly WorkflowStatus[] = [
@@ -76,6 +79,7 @@ const LICENSE_SITES: readonly LicenseSite[] = [
   "seattle",
   "washington",
 ];
+const PROSPECT_MODES: readonly ProspectMode[] = ["company", "market", "new_licenses", "moves"];
 
 const LEI = /^[A-Za-z0-9]{20}$/;
 const JURISDICTION = /^[A-Z]{2}(-[A-Z0-9]{1,3})?$/;
@@ -347,6 +351,61 @@ function parseErate(value: unknown, path: string): ErateInputs {
   return inputs;
 }
 
+function parseProspect(value: unknown, path: string): ProspectInputs {
+  const source = objectAt(value, path);
+  onlyKeys(source, path, ["query", "location", "mode", "website", "phone", "start_date", "end_date"]);
+  const inputs: ProspectInputs = {
+    query: textAt(source["query"], `${path}.query`, { min: 2, max: 120 }),
+    location: textAt(source["location"], `${path}.location`, { min: 2, max: 80 }),
+  };
+  const mode = optional(source["mode"], `${path}.mode`, (item, at) => literalAt(item, at, PROSPECT_MODES));
+  if (mode !== undefined) {
+    inputs.mode = mode;
+  }
+  // An explicit null anchor or date bound means absence, like the hiring description.
+  const website = maybeAt(source["website"], `${path}.website`, (item, at) => textAt(item, at, { min: 1, max: 500 }));
+  const phone = maybeAt(source["phone"], `${path}.phone`, (item, at) => textAt(item, at, { min: 1, max: 60 }));
+  const startDate = maybeAt(source["start_date"], `${path}.start_date`, dateAt);
+  const endDate = maybeAt(source["end_date"], `${path}.end_date`, dateAt);
+  if (mode === undefined || mode === "company") {
+    if (startDate !== undefined || endDate !== undefined) {
+      throw new PergamonResponseError(
+        `Invalid response at ${path}: start_date and end_date require the new_licenses or moves mode`,
+      );
+    }
+    if (website !== undefined) {
+      inputs.website = website;
+    }
+    if (phone !== undefined) {
+      inputs.phone = phone;
+    }
+    return inputs;
+  }
+  if (website !== undefined || phone !== undefined) {
+    throw new PergamonResponseError(`Invalid response at ${path}: website and phone require the company mode`);
+  }
+  if (mode === "market") {
+    if (startDate !== undefined || endDate !== undefined) {
+      throw new PergamonResponseError(
+        `Invalid response at ${path}: start_date and end_date require the new_licenses or moves mode`,
+      );
+    }
+    return inputs;
+  }
+  if (startDate === undefined || endDate === undefined) {
+    throw new PergamonResponseError(
+      `Invalid response at ${path}: start_date and end_date must both be present for ${mode}`,
+    );
+  }
+  if (startDate > endDate || endDate === "9999-12-31") {
+    throw new PergamonResponseError(`Invalid response at ${path}: invalid prospect date window`);
+  }
+  if (inputs.location.toLowerCase() !== "chicago, il") {
+    throw new PergamonResponseError(`Invalid response at ${path}: ${mode} requires the location Chicago, IL`);
+  }
+  return { ...inputs, start_date: startDate, end_date: endDate };
+}
+
 /**
  * Validate a workflow request or recipe. Unknown fields, unknown workflows and
  * inputs that break the published constraints are refused, so the same check
@@ -400,6 +459,8 @@ export function parseWorkflowRequest(value: unknown, path = "request"): Workflow
       return { workflow, inputs: parsePropertyRisk(inputs, at), ...options };
     case "erate":
       return { workflow, inputs: parseErate(inputs, at), ...options };
+    case "prospect":
+      return { workflow, inputs: parseProspect(inputs, at), ...options };
   }
 }
 

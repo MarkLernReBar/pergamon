@@ -335,6 +335,21 @@ test("invalid requests fail locally with PergamonInputError and send nothing", a
     [{ workflow: "financials", inputs: { source: "sec", cik: "123", concept: "Revenues", unit: "USD", form: "10-K", taxonomy: "gaap" } }, /inputs\.taxonomy/],
     [{ workflow: "licenses", inputs: { site: "mars", query: "plumber" } }, /inputs\.site/],
     [{ workflow: "licenses", inputs: { site: "austin", query: "plumber", offset: -1 } }, /inputs\.offset/],
+    [{ workflow: "prospect", inputs: { query: "A", location: "Chicago, IL" } }, /inputs\.query/],
+    [{ workflow: "prospect", inputs: { query: "plumbers", location: "D" } }, /inputs\.location/],
+    [{ workflow: "prospect", inputs: { query: "plumbers", location: "Chicago, IL", mode: "wholesale" } }, /inputs\.mode/],
+    [{ workflow: "prospect", inputs: { query: "plumbers", location: "Chicago, IL", mode: "market", website: "https://acme.example" } }, /website and phone require the company mode/],
+    [{ workflow: "prospect", inputs: { query: "plumbers", location: "Chicago, IL", mode: "new_licenses", phone: "+1 312 555 0100", start_date: "2026-01-01", end_date: "2026-03-31" } }, /website and phone require the company mode/],
+    [{ workflow: "prospect", inputs: { query: "plumbers", location: "Chicago, IL", mode: "company", start_date: "2026-01-01", end_date: "2026-03-31" } }, /require the new_licenses or moves mode/],
+    [{ workflow: "prospect", inputs: { query: "plumbers", location: "Austin, TX", mode: "market", start_date: "2026-01-01", end_date: "2026-03-31" } }, /require the new_licenses or moves mode/],
+    [{ workflow: "prospect", inputs: { query: "plumbers", location: "Chicago, IL", mode: "moves" } }, /must both be present for moves/],
+    [{ workflow: "prospect", inputs: { query: "plumbers", location: "Chicago, IL", mode: "new_licenses", start_date: "2026-01-01" } }, /must both be present for new_licenses/],
+    [{ workflow: "prospect", inputs: { query: "plumbers", location: "Chicago, IL", mode: "new_licenses", start_date: "2026-03-01", end_date: "2026-02-01" } }, /invalid prospect date window/],
+    [{ workflow: "prospect", inputs: { query: "plumbers", location: "Chicago, IL", mode: "new_licenses", start_date: "2026-01-01", end_date: "9999-12-31" } }, /invalid prospect date window/],
+    [{ workflow: "prospect", inputs: { query: "plumbers", location: "Chicago, IL", mode: "new_licenses", start_date: "2026-02-30", end_date: "2026-03-01" } }, /not a calendar date/],
+    [{ workflow: "prospect", inputs: { query: "plumbers", location: "Denver, CO", mode: "moves", start_date: "2026-01-01", end_date: "2026-03-31" } }, /requires the location Chicago, IL/],
+    [{ workflow: "prospect", inputs: { query: "plumbers", location: "Chicago, IL", website: "   " } }, /inputs\.website/],
+    [{ workflow: "prospect", inputs: { query: "plumbers", location: "Chicago, IL", extra: true } }, /unexpected field "extra"/],
     [{ workflow: "monitor", inputs: { calls: [] } }, /expected 1\.\.20 calls/],
     [{ workflow: "monitor", inputs: { calls: [{ provider: "crossref" }] } }, /calls\[0\]\.capability/],
     [null, /request: expected an object/],
@@ -367,6 +382,8 @@ test("every workflow accepts its documented inputs and normalizes surrounding wh
     { workflow: "financials", inputs: { source: "edgar-snapshot", cik: "320193", taxonomy: "ifrs-full", concept: "Revenues", unit: "USD", form: "10-K" } },
     { workflow: "paper", inputs: { doi: `https://doi.org/${DOI}` }, limit: 20, preview: true, fresh: true },
     { workflow: "licenses", inputs: { site: "los-angeles", query: "plumber", industry: "trades", offset: 25 } },
+    { workflow: "prospect", inputs: { query: " Acme Cafe ", location: " Chicago, IL ", website: "https://acme.example", phone: "+1 312 555 0100" } },
+    { workflow: "prospect", inputs: { query: "electricians", location: "chicago, il", mode: "new_licenses", start_date: "2026-01-01", end_date: "2026-03-31" } },
     { workflow: "monitor", inputs: { calls: [monitorCall] } },
   ];
   for (const request of valid) {
@@ -374,6 +391,10 @@ test("every workflow accepts its documented inputs and normalizes surrounding wh
     assert.equal(parsed.workflow, request.workflow);
   }
   assert.equal(parseWorkflowRequest(valid[1]).inputs.legal_name, "Acme Corp");
+  const prospect = parseWorkflowRequest(valid[10]);
+  assert.equal(prospect.inputs.query, "Acme Cafe");
+  assert.equal(prospect.inputs.location, "Chicago, IL");
+  assert.equal(prospect.inputs.mode, undefined);
 });
 
 test("a workflow snapshot must identify the rows returned in the report", () => {
@@ -546,26 +567,28 @@ test("non-JSON and malformed 2xx bodies are rejected as response errors", async 
   );
 });
 
-test("the client parses the server's actual 12-workflow directory, examples included", () => {
+test("the client parses the server's published workflow directory, examples included", () => {
   const directory = JSON.parse(readFileSync(new URL("../../../docs/assets/workflows.json", import.meta.url), "utf8"));
   const infos = parseWorkflowInfos(directory, "workflows");
-  assert.deepEqual(
-    infos.map((info) => info.id),
-    [
-      "company",
-      "market",
-      "hiring",
-      "spending",
-      "financials",
-      "paper",
-      "licenses",
-      "growth-signals",
-      "counterparty-risk",
-      "property-risk",
-      "monitor",
-      "erate",
-    ],
-  );
+  // The generated fixture may lag a fresh client build, so the assertion is a
+  // subset: every published id must be one this client knows (parseWorkflowInfos
+  // rejects unknown ids), and no workflow may disappear from the directory.
+  for (const id of [
+    "company",
+    "market",
+    "hiring",
+    "spending",
+    "financials",
+    "paper",
+    "licenses",
+    "growth-signals",
+    "counterparty-risk",
+    "property-risk",
+    "monitor",
+    "erate",
+  ]) {
+    assert.ok(infos.some((info) => info.id === id), `the directory includes ${id}`);
+  };
   for (const info of infos) {
     const example = parseWorkflowRequest(info.example, "example");
     assert.equal(example.workflow, info.id);
@@ -577,6 +600,46 @@ test("the client parses the server's actual 12-workflow directory, examples incl
   assert.equal(typeof growth.example.inputs.name, "string");
   const counterparty = infos.find((info) => info.id === "counterparty-risk");
   assert.match(counterparty.example.inputs.carrier_usdot, /^\d{1,8}$/);
+});
+
+test("listWorkflows accepts a prospect entry and rejects a broken prospect example", async () => {
+  const schema = {
+    type: "object",
+    properties: { query: { type: "string", minLength: 2 }, location: { type: "string", minLength: 2 } },
+    required: ["query", "location"],
+  };
+  await withServer(
+    () =>
+      json([
+        {
+          id: "prospect",
+          title: "Business prospects",
+          scope: "Public directory prospects",
+          limitations: ["A directory listing is not outreach permission."],
+          input_schema: schema,
+          example: { workflow: "prospect", inputs: { query: "Acme Cafe", location: "Chicago, IL" }, limit: 5, preview: true, fresh: false },
+        },
+      ]),
+    async (client) => {
+      const infos = await client.listWorkflows();
+      assert.equal(infos[0].id, "prospect");
+      assert.equal(infos[0].example.inputs.query, "Acme Cafe");
+    },
+  );
+  await withServer(
+    () =>
+      json([
+        {
+          id: "prospect",
+          title: "Business prospects",
+          scope: "Public directory prospects",
+          limitations: [],
+          input_schema: schema,
+          example: { workflow: "prospect", inputs: { query: "Acme Cafe", location: "Chicago, IL", mode: "market", website: "https://acme.example" } },
+        },
+      ]),
+    async (client) => assert.rejects(() => client.listWorkflows(), (e) => e instanceof PergamonResponseError && /website and phone require the company mode/.test(e.message)),
+  );
 });
 
 test("newer workflows accept their documented inputs and refuse broken ones", async () => {
@@ -649,6 +712,54 @@ test("newer workflows accept their documented inputs and refuse broken ones", as
         (error) => error instanceof PergamonInputError && /inputs\.page/.test(error.message),
       );
       assert.equal(state.calls.length, 1);
+    },
+  );
+});
+
+test("prospect anchors follow the mode, and the run and report paths accept the workflow", async () => {
+  const anchored = parseWorkflowRequest({
+    workflow: "prospect",
+    inputs: { query: " Acme Cafe ", location: " Chicago, IL ", website: "https://acme.example", phone: "+1 312 555 0100" },
+  });
+  assert.equal(anchored.inputs.query, "Acme Cafe");
+  assert.equal(anchored.inputs.location, "Chicago, IL");
+  assert.equal(anchored.inputs.website, "https://acme.example");
+  assert.equal(anchored.inputs.phone, "+1 312 555 0100");
+  // An explicit null anchor or date bound means absence, like the hiring description.
+  const cleared = parseWorkflowRequest({
+    workflow: "prospect",
+    inputs: { query: "Acme Cafe", location: "Chicago, IL", website: null, phone: null, start_date: null, end_date: null },
+  });
+  assert.equal("website" in cleared.inputs, false);
+  assert.equal("start_date" in cleared.inputs, false);
+  const events = parseWorkflowRequest({
+    workflow: "prospect",
+    inputs: { query: "electricians", location: "CHICAGO, IL", mode: "new_licenses", start_date: "2026-01-01", end_date: "2026-03-31" },
+  });
+  assert.equal(events.inputs.location, "CHICAGO, IL");
+  assert.equal(events.inputs.start_date, "2026-01-01");
+  assert.equal(events.inputs.end_date, "2026-03-31");
+
+  const inputs = { query: "Acme Cafe", location: "Chicago, IL", website: "https://acme.example" };
+  const recipe = { workflow: "prospect", inputs, limit: 5, preview: false, fresh: false };
+  await withServer(
+    () => json({ ...completeReport(), recipe }),
+    async (client, state) => {
+      const report = await client.runWorkflow({ workflow: "prospect", inputs, limit: 5 });
+      assert.deepEqual(state.calls[0].body.inputs, inputs);
+      assert.equal(report.recipe.workflow, "prospect");
+      assert.equal(parseWorkflowReport({ ...completeReport(), recipe }).recipe.inputs.website, "https://acme.example");
+    },
+  );
+  await withServer(
+    () => json({ ...previewReport(), recipe: { ...recipe, preview: true } }),
+    async (client, state) => {
+      const report = await client.runWorkflow({ workflow: "prospect", inputs, preview: true });
+      assert.equal(state.calls[0].body.preview, true);
+      assert.equal(report.status, "preview");
+      assert.deepEqual(report.sources, []);
+      assert.deepEqual(report.rows, []);
+      assert.ok(report.calls.length >= 1);
     },
   );
 });

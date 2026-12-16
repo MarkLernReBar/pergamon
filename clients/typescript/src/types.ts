@@ -212,7 +212,8 @@ export type WorkflowId =
   | "growth-signals"
   | "counterparty-risk"
   | "property-risk"
-  | "erate";
+  | "erate"
+  | "prospect";
 
 /** Workflows never answer `clarify` or `unsupported`: their inputs are validated first. */
 export type WorkflowStatus = "preview" | "empty" | "complete" | "partial" | "failed";
@@ -318,6 +319,25 @@ export interface PropertyRiskInputs {
   event_type?: string;
 }
 
+export type ProspectMode = "company" | "market" | "new_licenses" | "moves";
+
+export interface ProspectInputs {
+  /** A business name, a category, or a substring of a license description. */
+  query: string;
+  /** A US city with state, or a postal code. */
+  location: string;
+  /** Server default `company`. */
+  mode?: ProspectMode;
+  /** A company anchor. Only permitted when `mode` is `company`; `null` means absent. */
+  website?: string | null;
+  /** A company anchor. Only permitted when `mode` is `company`; `null` means absent. */
+  phone?: string | null;
+  /** `YYYY-MM-DD`. Both bounds, only for `new_licenses` and `moves`, which also require `location` `Chicago, IL`. */
+  start_date?: string | null;
+  /** `YYYY-MM-DD`, not before `start_date` and before `9999-12-31`. */
+  end_date?: string | null;
+}
+
 export interface ErateInputs {
   /** Two uppercase letters, for example `TX`. */
   state: string;
@@ -401,6 +421,11 @@ export interface ErateWorkflow extends WorkflowOptions {
   inputs: ErateInputs;
 }
 
+export interface ProspectWorkflow extends WorkflowOptions {
+  workflow: "prospect";
+  inputs: ProspectInputs;
+}
+
 /** A named recipe and its inputs, discriminated by `workflow`. */
 export type WorkflowRequest =
   | CompanyWorkflow
@@ -414,7 +439,8 @@ export type WorkflowRequest =
   | GrowthSignalsWorkflow
   | CounterpartyRiskWorkflow
   | PropertyRiskWorkflow
-  | ErateWorkflow;
+  | ErateWorkflow
+  | ProspectWorkflow;
 
 export interface WorkflowInfo {
   id: WorkflowId;

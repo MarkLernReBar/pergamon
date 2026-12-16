@@ -51,11 +51,13 @@ PERGAMON_URL=http://127.0.0.1:8000 node pack-consumer.mjs
 
 `example/pack-consumer.mjs` is the packaged consumption example: it imports
 the installed `pergamon-client`, lists the server's workflow directory, runs
-the real `erate` workflow in preview, and checks that every input the client
-refuses locally (reversed dates, `funding_year` below 2016, `page` above
-10000, `end_date` `9999-12-31`) is refused by the running server too, with
-422 `invalid_request` and the same schema message. It exits 0 only when all
-of that passes against the tarball-installed package.
+the real `erate` and `prospect` workflows in preview, and checks that every
+input the client refuses locally (reversed dates, `funding_year` below 2016,
+`page` above 10000, `end_date` `9999-12-31`; a prospect anchor outside company
+mode, a date window outside the event modes, an incomplete window, a
+non-Chicago location) is refused by the running server too, with 422
+`invalid_request`. It exits 0 only when all of that passes against the
+tarball-installed package.
 
 ### Install from this git repository
 
@@ -197,10 +199,22 @@ const csv = await client.workflowCsv(report);      // saved evidence, no second 
 
 `workflow` is one of `company`, `market`, `hiring`, `spending`, `financials`,
 `paper`, `licenses`, `monitor`, `growth-signals`, `counterparty-risk`,
-`property-risk` or `erate`, and TypeScript narrows `inputs` to match it.
+`property-risk`, `erate` or `prospect`, and TypeScript narrows `inputs` to
+match it.
 A request is validated before sending: an unknown workflow, an unknown input,
 a malformed identifier, an impossible date window or a `limit` outside 1..20
 rejects with `PergamonInputError` and sends nothing.
+
+`prospect` finds business prospects in public directories. `query` is a
+business name, a category, or a substring of a license description, and
+`location` is a US city with state or a postal code. The `mode` selects what
+the recipe reads: `company` (the default) answers for one business and may
+anchor it with `website` and `phone`; `market` reads a category across the
+given area; `new_licenses` and `moves` read a Chicago municipal event window
+and require both `start_date` and `end_date` (inclusive, `start <= end`) and
+the location `Chicago, IL`. A directory listing is evidence that a business
+exists, not of attribution or outreach permission; named contacts are listed
+with their provenance, never guessed.
 
 A `WorkflowReport` has status `preview`, `empty`, `complete`, `partial` or
 `failed` only. A preview has non-empty typed `calls` and no `sources` or

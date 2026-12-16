@@ -1,0 +1,687 @@
+"""Compact answer pages over a validated workflow report. No publisher access.
+
+``answers`` projects the rows a caller can act on: one E-rate application per row with
+its linked prior funding and bid documents, one company per row with its parent
+evidence, and one concise row per record for the other named workflows. ``detail``
+reopens the original cited rows for one answer. The caller validates the report first
+(see :meth:`pergamon.workflow_models.WorkflowReport.revalidated`); these functions read
+saved rows only and never claim a page is the whole answer — coverage, limitations and
+every gap or conflict stay visible.
+"""
+
+from __future__ import annotations
+
+import csv
+import io
+import json
+from collections import Counter
+from dataclasses import dataclass, field
+from decimal import Decimal, InvalidOperation
+from math import ceil
+from typing import Literal
+
+from pydantic import BaseModel, Field, JsonValue
+
+from pergamon.brief import PAGE_SIZE
+from pergamon.errors import InvalidOptions
+from pergamon.exports import ExportRejected, ExportStatus, cited_rows, result_status
+from pergamon.questions import Coverage, Fact, Row
+from pergamon.research import SourceResult
+from pergamon.tables import _csv_text, csv_lines
+from pergamon.workflow_models import Erate, WorkflowReport
+
+ANSWER_PAGE_SIZE = PAGE_SIZE  # Five answers first; the detail stays one call away.
+
+# Company rows embed a confirmed parent or issuer record under this relation prefix.
+_ATTACHED_RELATIONS = ("child", "issuer")
+
+# Concise per-workflow field picks, in display order, from existing row facts.
+_WORKFLOW_FACTS: dict[str, tuple[str, ...]] = {
+    "company": (
+        "legal_name",
+        "jurisdiction",
+        "headquarters",
+        "status",
+        "child_lei",
+        "parent_lei",
+        "category",
+        "relationship_status",
+        "exception_reason",
+    ),
+    "erate": (
+        "billed_entity_number",
+        "billed_entity_city",
+        "billed_entity_state",
+        "applicant_type",
+        "certified_date_time",
+        "allowable_contract_date",
+        "form_version",
+    ),
+    "hiring": (
+        "organization",
+        "locations",
+        "employment_type",
+        "workplace_type",
+        "compensation",
+        "posted_at",
+        "valid_through",
+    ),
+    "spending": (
+        "recipient_name",
+        "recipient_location",
+        "amount",
+        "currency",
+        "awarding_agency",
+        "start_date",
+        "end_date",
+    ),
+}
+_GENERIC_FACTS = ("identifiers", "kind", "published_at", "updated_at")
+_GENERIC_SKIP = frozenset(
+    {"id", "title", "url", "summary", "description", "description_match", "entity_type", "labels"}
+)
+_FACT_LIMIT = 10
+_FACT_CHARS = 240
+
+
+class AnswerRow(BaseModel, extra="forbid"):
+    """One concise answer. ``flags`` carries every gap or disagreement the reader must see."""
+
+    key: str = Field(min_length=1, description="Stable primary row key; pass it to detail().")
+    name: str | None = Field(default=None, description="Buyer, company, job or record name.")
+    url: str | None = Field(default=None, description="Usable publisher link for this answer.")
+    facts: dict[str, JsonValue] = Field(
+        default_factory=dict,
+        description="A bounded set of cited values. This is not the full record; use detail().",
+    )
+    providers: list[str] = Field(
+        default_factory=list,
+        description="Distinct prior service provider names from linked E-rate FRN records.",
+    )
+    prior_cost_usd: str | None = Field(
+        default=None,
+        description="Summed unique FRN pre-discount costs in USD, two decimals. Absent when "
+        "no linked FRN reported a usable cost; the flags say why.",
+    )
+    prior_funding_records: int | None = Field(
+        default=None, description="Linked prior FRN rows, counted once each (E-rate)."
+    )
+    documents: int | None = Field(default=None, description="Linked bid document rows (E-rate).")
+    flags: dict[str, str] = Field(
+        default_factory=dict,
+        description="Missing checks, conflicts and caveats. Keys prefixed with a row key "
+        "belong to that linked row.",
+    )
+
+
+class AnswerPage(BaseModel, extra="forbid"):
+    """One page of answer rows over a saved workflow report."""
+
+    kind: Literal["answers"] = "answers"
+    status: ExportStatus
+    workflow: str
+    page: int = Field(ge=1)
+    pages: int = Field(ge=1)
+    total: int = Field(ge=0, description="Answer rows in this report, across all pages.")
+    rows: list[AnswerRow]
+    coverage: Coverage = Field(
+        description="The report's own coverage. Its total is the publisher's count for the "
+        "whole query window, not this report or this page."
+    )
+    next_search: JsonValue | None = Field(
+        default=None, description="Next E-rate page request while the query window continues."
+    )
+    unlinked: list[str] = Field(
+        default_factory=list,
+        description="Row keys that declare a link but attach to no answer. None of them is "
+        "counted in any answer.",
+    )
+
+
+class RowDetail(BaseModel, extra="forbid"):
+    """The original cited rows behind one answer, with sources renumbered to match."""
+
+    kind: Literal["detail"] = "detail"
+    status: ExportStatus
+    workflow: str
+    key: str = Field(description="Primary answer key of the group.")
+    requested: str = Field(description="Exactly the key the caller asked for.")
+    rows: list[Row] = Field(description="Original rows, citations reindexed onto sources.")
+    sources: list[SourceResult]
+    coverage: Coverage
+
+
+@dataclass(frozen=True)
+class _Group:
+    primary: Row
+    children: list[Row] = field(default_factory=list)
+
+
+@dataclass(frozen=True)
+class _Layout:
+    workflow: str
+    groups: list[_Group]
+    unlinked: list[str]
+
+
+def _text(cell: Fact | None) -> str | None:
+    if cell is not None and isinstance(cell.value, str) and cell.value.strip():
+        return cell.value
+    return None
+
+
+def _url_of(cell: Fact | None) -> str | None:
+    if cell is not None and isinstance(cell.value, dict):
+        url = cell.value.get("url")
+        if isinstance(url, str) and url:
+            return url
+    return None
+
+
+def _money(value: JsonValue) -> Decimal | None:
+    if value is None or isinstance(value, bool):
+        return None
+    if isinstance(value, int | float):
+        return Decimal(str(value))
+    if isinstance(value, str):
+        try:
+            return Decimal(value.strip())
+        except InvalidOperation:
+            return None
+    return None
+
+
+def _short(value: JsonValue) -> bool:
+    try:
+        return len(json.dumps(value, ensure_ascii=False)) <= _FACT_CHARS
+    except (TypeError, ValueError):
+        return False
+
+
+def _gaps(entries: list[tuple[Row, str]]) -> dict[str, str]:
+    merged: dict[str, str] = {}
+    for row, prefix in entries:
+        for name, message in row.gaps.items():
+            merged[prefix + name] = message
+    return merged
+
+
+def _conflict_flags(entries: list[tuple[Row, str]]) -> dict[str, str]:
+    flags: dict[str, str] = {}
+    for row, prefix in entries:
+        for name, cells in row.conflicts.items():
+            flags[f"conflicts:{prefix}{name}"] = (
+                f"{len(cells)} cited values disagree; open the row detail for each."
+            )
+    return flags
+
+
+def _row_flags(entries: list[tuple[Row, str]]) -> dict[str, str]:
+    return {**_gaps(entries), **_conflict_flags(entries)}
+
+
+def _facts(row: Row, workflow: str) -> dict[str, JsonValue]:
+    facts: dict[str, JsonValue] = {}
+    for name in (*_WORKFLOW_FACTS.get(workflow, ()), *_GENERIC_FACTS):
+        cell = row.fields.get(name)
+        if cell is not None and name not in facts and _short(cell.value):
+            facts[name] = cell.value
+    if len(facts) < _FACT_LIMIT:
+        for name in sorted(row.fields):
+            if name in facts or name in _GENERIC_SKIP:
+                continue
+            cell = row.fields[name]
+            if _short(cell.value):
+                facts[name] = cell.value
+            if len(facts) >= _FACT_LIMIT:
+                break
+    return facts
+
+
+def _shared_bens(groups: list[_Group]) -> dict[str, int]:
+    counts: Counter[str] = Counter()
+    for group in groups:
+        ben = _text(group.primary.fields.get("billed_entity_number"))
+        if ben:
+            counts[ben] += 1
+    return {ben: count for ben, count in counts.items() if count > 1}
+
+
+def _erate_layout(report: WorkflowReport) -> _Layout:
+    """Group E-rate rows per application: confirmed links only, one FRN row counted once."""
+    primaries = [row for row in report.rows if row.key.startswith("form470:")]
+    waiting: dict[str, list[Row]] = {}
+    unlinked: list[str] = []
+    for row in report.rows:
+        if row.key.startswith("form470:"):
+            continue
+        link = row.links.get("application")
+        cell = row.fields.get("application.application_number")
+        number = cell.value if cell is not None and isinstance(cell.value, str) else ""
+        if link is None or link.status != "match" or not number:
+            unlinked.append(row.key)
+            continue
+        waiting.setdefault(number, []).append(row)
+    groups: list[_Group] = []
+    for primary in primaries:
+        cell = primary.fields.get("application_number")
+        number = cell.value if cell is not None and isinstance(cell.value, str) else ""
+        children = waiting.pop(number, []) if number else []
+        groups.append(_Group(primary=primary, children=children))
+    unlinked.extend(row.key for pending in waiting.values() for row in pending)
+    return _Layout(workflow="erate", groups=groups, unlinked=unlinked)
+
+
+def _embedded_refs(row: Row) -> frozenset[tuple[int, str]] | None:
+    """Identity of the record a confirmed company-style link embeds, else None."""
+    for relation in _ATTACHED_RELATIONS:
+        link = row.links.get(relation)
+        if link is None or link.status != "match":
+            continue
+        refs = frozenset(
+            (cell.source, cell.record_id)
+            for name, cell in row.fields.items()
+            if name.startswith(relation + ".")
+        )
+        if refs:
+            return refs
+    return None
+
+
+def _attach_to_primaries(
+    primaries: list[Row], attached: list[tuple[Row, frozenset[tuple[int, str]]]], workflow: str
+) -> _Layout:
+    groups: list[_Group] = []
+    remaining = attached
+    for primary in primaries:
+        keys = {(cell.source, cell.record_id) for cell in primary.fields.values()}
+        mine = [entry for entry in remaining if entry[1] & keys]
+        remaining = [entry for entry in remaining if not (entry[1] & keys)]
+        groups.append(_Group(primary=primary, children=[row for row, _ in mine]))
+    return _Layout(workflow=workflow, groups=groups, unlinked=[row.key for row, _ in remaining])
+
+
+def _company_layout(report: WorkflowReport) -> _Layout:
+    """Group parent evidence under the requested company; keep candidates as flat rows."""
+    primaries = [row for row in report.rows if _text(row.fields.get("role")) == "child"]
+    if not primaries:
+        primaries = []
+        attached: list[tuple[Row, frozenset[tuple[int, str]]]] = []
+        for row in report.rows:
+            refs = _embedded_refs(row)
+            if refs is None:
+                primaries.append(row)
+            else:
+                attached.append((row, refs))
+        return _attach_to_primaries(primaries, attached, "company")
+    attached = []
+    unlinked: list[str] = []
+    for row in report.rows:
+        if _text(row.fields.get("role")) == "child":
+            continue
+        refs = _embedded_refs(row)
+        if refs is None:
+            unlinked.append(row.key)
+        else:
+            attached.append((row, refs))
+    layout = _attach_to_primaries(primaries, attached, "company")
+    return _Layout(workflow="company", groups=layout.groups, unlinked=unlinked + layout.unlinked)
+
+
+def _layout(report: WorkflowReport) -> _Layout:
+    if isinstance(report.recipe, Erate):
+        return _erate_layout(report)
+    if report.recipe.workflow == "company":
+        return _company_layout(report)
+    return _Layout(
+        workflow=report.recipe.workflow,
+        groups=[_Group(primary=row) for row in report.rows],
+        unlinked=[],
+    )
+
+
+def _next_search(report: WorkflowReport) -> JsonValue | None:
+    recipe = report.recipe
+    if not isinstance(recipe, Erate):
+        return None
+    total = report.coverage.total
+    current = recipe.inputs.page
+    if total is not None and current * recipe.limit < total and current < 10_000:
+        return {
+            "topic": "workflow",
+            "query": recipe.workflow,
+            "view": "answers",
+            "inputs": {**recipe.inputs.model_dump(mode="json"), "page": current + 1},
+            "limit": recipe.limit,
+            "fresh": recipe.fresh,
+        }
+    return None
+
+
+def _erate_answer(group: _Group, shared: dict[str, int]) -> AnswerRow:
+    primary = group.primary
+    facts = _facts(primary, "erate")
+    providers: set[str] = set()
+    total = Decimal(0)
+    counted: set[str] = set()
+    frn_count = 0
+    documents = 0
+    usable = False
+    flags: dict[str, str] = {}
+    entries: list[tuple[Row, str]] = [(primary, "")]
+    for child in group.children:
+        entries.append((child, f"{child.key}:"))
+        if child.key in counted:
+            continue  # One linked row is counted once, even if a merge repeats it.
+        counted.add(child.key)
+        if child.key.startswith("frn:"):
+            frn_count += 1
+            spin = _text(child.fields.get("spin_name"))
+            if spin:
+                providers.add(spin)
+            cell = child.fields.get("total_pre_discount_costs")
+            cost = _money(cell.value) if cell is not None else None
+            if cost is None:
+                flags[f"{child.key}:prior_cost"] = (
+                    "No usable total_pre_discount_costs value was published for this FRN; "
+                    "it is excluded from the summed prior cost."
+                )
+            else:
+                total += cost
+                usable = True
+        elif child.key.startswith("rfp:"):
+            documents += 1
+    flags.update(_row_flags(entries))
+    ben = _text(primary.fields.get("billed_entity_number"))
+    if ben is not None and (count := shared.get(ben)):
+        flags["shared_ben"] = (
+            f"Billed entity {ben} has {count} applications in this result. Prior funding is "
+            "matched per billed entity, so its FRN records are listed under one application."
+        )
+    return AnswerRow(
+        key=primary.key,
+        name=_text(primary.fields.get("billed_entity_name")),
+        url=_url_of(primary.fields.get("form_pdf")),
+        facts=facts,
+        providers=sorted(providers),
+        prior_cost_usd=f"{total:.2f}" if usable else None,
+        prior_funding_records=frn_count,
+        documents=documents,
+        flags=flags,
+    )
+
+
+def _company_answer(group: _Group) -> AnswerRow:
+    primary = group.primary
+    parents: dict[str, JsonValue] = {}
+    for child in group.children:
+        role = _text(child.fields.get("role"))
+        if role not in ("direct", "ultimate") or role in parents:
+            continue
+        entry: dict[str, JsonValue] = {}
+        for cell_name, target in (
+            ("status", "status"),
+            ("exception_reason", "exception_reason"),
+            ("parent.title", "name"),
+            ("parent_lei", "lei"),
+        ):
+            value = _text(child.fields.get(cell_name))
+            if value:
+                entry[target] = value
+        parents[role] = entry
+    facts = _facts(primary, "company")
+    if parents:
+        facts = {**facts, "parents": parents}
+    return AnswerRow(
+        key=primary.key,
+        name=_text(primary.fields.get("legal_name")) or _text(primary.fields.get("title")),
+        url=_text(primary.fields.get("url")),
+        facts=facts,
+        flags=_row_flags([(primary, ""), *[(child, f"{child.key}:") for child in group.children]]),
+    )
+
+
+def _record_answer(row: Row, workflow: str) -> AnswerRow:
+    return AnswerRow(
+        key=row.key,
+        name=_text(row.fields.get("title")),
+        url=_text(row.fields.get("url")),
+        facts=_facts(row, workflow),
+        flags=_row_flags([(row, "")]),
+    )
+
+
+def _status(report: WorkflowReport, operation: str) -> ExportStatus:
+    try:
+        return result_status(report, operation)
+    except ExportRejected as error:
+        raise InvalidOptions(error.message) from error
+
+
+def answers(report: WorkflowReport, page: int = 1) -> AnswerPage:
+    """Project a validated report into one page of concise answers.
+
+    The report must already be validated (``WorkflowReport.revalidated``); no publisher
+    is contacted. ``total`` counts the answers in this report only. Every unattached
+    linked row is named in ``unlinked`` and counted nowhere.
+    """
+    status = _status(report, "an answer page")
+    layout = _layout(report)
+    shared = _shared_bens(layout.groups) if layout.workflow == "erate" else {}
+    rows = [
+        _erate_answer(group, shared)
+        if layout.workflow == "erate"
+        else _company_answer(group)
+        if layout.workflow == "company"
+        else _record_answer(group.primary, layout.workflow)
+        for group in layout.groups
+    ]
+    total = len(rows)
+    pages = max(1, ceil(total / PAGE_SIZE))
+    if not 1 <= page <= pages:
+        raise InvalidOptions(f"Page must be between 1 and {pages}.")
+    start = (page - 1) * PAGE_SIZE
+    return AnswerPage(
+        status=status,
+        workflow=layout.workflow,
+        page=page,
+        pages=pages,
+        total=total,
+        rows=rows[start : start + PAGE_SIZE],
+        coverage=report.coverage,
+        next_search=_next_search(report),
+        unlinked=layout.unlinked,
+    )
+
+
+def _citations(report: WorkflowReport, rows: list[Row]) -> dict[str, JsonValue]:
+    citations: dict[str, JsonValue] = {}
+    for row in rows:
+        grouped: dict[tuple[int, str], tuple[dict[str, JsonValue], dict[str, JsonValue]]] = {}
+        for name, cell in row.fields.items():
+            identity = (cell.source, cell.record_id)
+            found = grouped.get(identity)
+            if found is None:
+                source = report.sources[cell.source]
+                provenance = source.provenance
+                urls: list[JsonValue] = (
+                    list[JsonValue](provenance.source_urls) if provenance else []
+                )
+                entry: dict[str, JsonValue] = {
+                    "provider": source.call.provider,
+                    "source_urls": urls,
+                    "record_id": cell.record_id,
+                }
+                paths: dict[str, JsonValue] = {}
+                grouped[identity] = (entry, paths)
+            else:
+                entry, paths = found
+            paths[name] = cell.path
+        citations[row.key] = [{**entry, "fields": paths} for entry, paths in grouped.values()]
+    return citations
+
+
+def _detailed_conflicts(
+    report: WorkflowReport, entries: list[tuple[Row, str]]
+) -> dict[str, JsonValue]:
+    out: dict[str, JsonValue] = {}
+    for row, prefix in entries:
+        for name, cells in row.conflicts.items():
+            detailed: list[JsonValue] = []
+            for cell in cells:
+                provenance = report.sources[cell.source].provenance
+                urls: list[JsonValue] = (
+                    list[JsonValue](provenance.source_urls) if provenance else []
+                )
+                detailed.append(
+                    {
+                        "value": cell.value,
+                        "provider": report.sources[cell.source].call.provider,
+                        "record_id": cell.record_id,
+                        "path": cell.path,
+                        "source_urls": urls,
+                    }
+                )
+            out[prefix + name] = detailed
+    return out
+
+
+def _document_urls(children: list[Row]) -> list[str]:
+    urls: list[str] = []
+    for child in children:
+        if child.key.startswith("rfp:") and (url := _url_of(child.fields.get("rfp_documents"))):
+            urls.append(url)
+    return urls
+
+
+def _erate_csv(report: WorkflowReport, recipe: Erate, layout: _Layout) -> str:
+    shared = _shared_bens(layout.groups)
+    prior_year = recipe.inputs.funding_year - 1
+    buffer = io.StringIO(newline="")
+    writer = csv.writer(buffer)
+
+    def line(cells: list[str]) -> str:
+        buffer.seek(0)
+        buffer.truncate(0)
+        writer.writerow(cells)
+        return buffer.getvalue()
+
+    parts = [
+        line(
+            [
+                "application_number",
+                "application_key",
+                "billed_entity_name",
+                "billed_entity_number",
+                "billed_entity_city",
+                "billed_entity_state",
+                "applicant_type",
+                "certified_date_time",
+                "allowable_contract_date",
+                "filing_link",
+                "prior_funding_year",
+                "prior_providers",
+                "prior_cost_usd_before_discounts",
+                "prior_funding_records",
+                "bid_documents",
+                "bid_document_links",
+                "missing_evidence",
+                "conflicting_evidence",
+                "flags",
+                "record_citations",
+                "research_status",
+                "scope",
+                "limitations",
+            ]
+        )
+    ]
+    for group in layout.groups:
+        answer = _erate_answer(group, shared)
+        primary = group.primary
+        entries = [(primary, ""), *[(child, f"{child.key}:") for child in group.children]]
+        facts = answer.facts
+        number = _text(primary.fields.get("application_number")) or ""
+        parts.append(
+            line(
+                [
+                    _csv_text(number),
+                    _csv_text(primary.key),
+                    _csv_text(answer.name),
+                    _csv_text(facts.get("billed_entity_number")),
+                    _csv_text(facts.get("billed_entity_city")),
+                    _csv_text(facts.get("billed_entity_state")),
+                    _csv_text(facts.get("applicant_type")),
+                    _csv_text(facts.get("certified_date_time")),
+                    _csv_text(facts.get("allowable_contract_date")),
+                    _csv_text(answer.url),
+                    _csv_text(str(prior_year)),
+                    _csv_text("; ".join(answer.providers)),
+                    _csv_text(answer.prior_cost_usd),
+                    _csv_text(answer.prior_funding_records),
+                    _csv_text(answer.documents),
+                    _csv_text("; ".join(_document_urls(group.children))),
+                    _csv_text(json.dumps(_gaps(entries), ensure_ascii=False)),
+                    _csv_text(json.dumps(_detailed_conflicts(report, entries), ensure_ascii=False)),
+                    _csv_text(json.dumps(answer.flags, ensure_ascii=False)),
+                    _csv_text(json.dumps(_citations(report, [primary, *group.children]))),
+                    _csv_text(report.status),
+                    _csv_text(report.coverage.scope),
+                    _csv_text(json.dumps(report.coverage.limitations, ensure_ascii=False)),
+                ]
+            )
+        )
+    return "".join(parts)
+
+
+def answer_csv(report: WorkflowReport) -> str:
+    """Full-file CSV over a validated report: one row per E-rate application, or the
+    normal cited CSV for the other named workflows. Spreadsheet-safe cells; citations,
+    gaps and flags stay on the row."""
+    if not isinstance(report.recipe, Erate):
+        return "".join(csv_lines(report))
+    layout = _erate_layout(report)
+    if not layout.groups:
+        raise InvalidOptions(
+            "No Form 470 application rows to export. Inspect the JSON result for details."
+        )
+    return _erate_csv(report, report.recipe, layout)
+
+
+def detail(report: WorkflowReport, key: str) -> RowDetail:
+    """Reopen the original cited rows behind one answer.
+
+    ``key`` is an answer's primary row key or a linked evidence row key, in which case
+    the whole group returns. An unknown key is refused; a linked row that attaches to no
+    answer returns on its own so nothing is hidden.
+    """
+    status = _status(report, "a detail")
+    layout = _layout(report)
+    requested = key
+    group = next((item for item in layout.groups if item.primary.key == key), None)
+    if group is None:
+        group = next(
+            (item for item in layout.groups if any(child.key == key for child in item.children)),
+            None,
+        )
+    if group is not None:
+        selected = [group.primary, *group.children]
+        primary_key = group.primary.key
+    else:
+        row = next((item for item in report.rows if item.key == key), None)
+        if row is None:
+            raise InvalidOptions(
+                f"Unknown detail key {key!r}. Use a key from answers() rows, a linked "
+                "evidence row, or the report's rows[].key."
+            )
+        selected = [row]
+        primary_key = row.key
+    rows, sources = cited_rows(report, selected)
+    return RowDetail(
+        status=status,
+        workflow=layout.workflow,
+        key=primary_key,
+        requested=requested,
+        rows=rows,
+        sources=sources,
+        coverage=report.coverage,
+    )

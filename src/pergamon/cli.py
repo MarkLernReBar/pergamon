@@ -452,9 +452,8 @@ async def _agent(args: argparse.Namespace, service: Research, settings: Settings
         preview=not args.run, fresh=args.fresh, limit=args.limit, max_pages=args.max_pages,
     )
     if args.csv:
-        if (args.part not in (None, "show", "continue", "refresh") or
-                (not args.run and (args.session is None or args.part in ("continue", "refresh")))):
-            raise ValueError("Use --csv with a run or a saved session's answers.")
+        if args.part not in (None, "show", "continue", "refresh"):
+            raise ValueError("Use --csv with a task or a saved session's answers.")
         if args.csv.exists() or args.csv.is_symlink():
             raise ValueError("Choose a new CSV filename. The destination exists.")
     reply = await run_agent(service, store, request)
@@ -464,13 +463,23 @@ async def _agent(args: argparse.Namespace, service: Research, settings: Settings
         return code
     payload = reply.model_dump(mode="json", exclude_none=True)
     if reply.run:
-        payload["guidance"] = "No publisher contacted. Check the preview and repeat with --run."
+        payload["guidance"] = (
+            "Offline preview. No publisher contacted or file written. "
+            f"Check preview.calls. The publisher page budget is {args.max_pages}. "
+            "Use --max-pages to change the budget, --csv FILE to export and "
+            "--session-dir DIR to save evidence. Execute run_argv to run. "
+            "Use the saved result's reopen_argv to inspect it offline."
+        )
         payload["run_argv"] = ["pergamon", "agent", *args.agent_argv, "--run"]
     if reply.session:
         if directory:
             payload["evidence_file"] = str(directory / f"{reply.session}.json")
-            payload["reopen_argv"] = ["pergamon", "agent", "--session-dir", str(directory),
-                                      "--session", reply.session]
+            reopen = ["pergamon", "agent", "--session-dir", str(directory),
+                      "--session", reply.session]
+            payload["reopen_argv"] = reopen
+            if reply.next_search:
+                payload["continue_argv"] = [*reopen, "--part", "continue", "--run"]
+                payload["guidance"] += " Use continue_argv to fetch the next publisher window."
         else:
             for name in ("session", "storage", "citation", "next_page", "next_search",
                          "refresh", "export"):

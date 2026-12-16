@@ -9,7 +9,7 @@ task='Which Texas schools and libraries requested internet service for FY 2027 f
 pergamon agent "$task" --max-pages 2
 ```
 
-The preview interprets the question, validates inputs and shows the starting calls and conditional steps. It makes no publisher requests. If dates or identifiers are missing, supply them with `--inputs` as a JSON object. With a ready preview, check the scope and use its `run_argv` or choose where to keep the evidence.
+You can include `--csv buyers.csv` and `--session-dir DIR` in this preview. The returned `run_argv` preserves both options without creating either path. The preview interprets the question, validates inputs and shows the starting calls and conditional steps. It makes no publisher requests. If dates or identifiers are missing, supply them with `--inputs` as a JSON object. With a ready preview, check the scope and use its `run_argv` or choose where to keep the evidence.
 
 ```sh
 export PERGAMON_SESSION_DIR="$HOME/.local/share/pergamon/texas"
@@ -42,7 +42,7 @@ pergamon agent --session "$id" --part continue --run --max-pages 1
 pergamon agent --session "$id" --part refresh --run --max-pages 2
 ```
 
-Continue uses the next confirmed publisher window. Refresh starts again from the original request with fresh reads. Both return a new ID and leave the old evidence intact. Refresh reports added, changed, unchanged, removed and unobserved row keys, including supporting rows. Read the comparison again with `--part changes` on the new ID. Missing rows outside a complete, exhaustive view remain unobserved. A failed later page leaves earlier successful pages available.
+For a saved result with another publisher page, `continue_argv` contains the exact live command. Continue uses the next confirmed publisher window. Refresh starts again from the original request with fresh reads. Both return a new ID and leave the old evidence intact. Refresh reports added, changed, unchanged, removed and unobserved row keys, including supporting rows. Read the comparison again with `--part changes` on the new ID. Missing rows outside a complete, exhaustive view remain unobserved. A failed later page leaves earlier successful pages available.
 
 `--limit` sets records per starting source (default 20). `--max-pages` bounds publisher windows per invocation (default one). Each window may require several requests for linked evidence. Automatic continuation uses verified paging for E-Rate, market, spending and licenses. Check coverage and source errors even when there is no next action. Local answer pages contain up to five subjects and consume no publisher budget.
 

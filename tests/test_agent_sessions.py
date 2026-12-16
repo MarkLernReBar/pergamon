@@ -49,6 +49,21 @@ def test_agent_resolves_or_clarifies_locally(settings, tmp_path, capsys):
     preview = json.loads(capsys.readouterr().out)
     assert preview["run_argv"] == ["pergamon", "agent", TASK, "--max-pages", "2", "--run"]
     assert preview["preview"]["recipe"]["limit"] == 20
+    export = [
+        "agent",
+        TASK,
+        "--session-dir",
+        str(tmp_path / "private"),
+        "--max-pages",
+        "2",
+        "--csv",
+        str(tmp_path / "buyers.csv"),
+    ]
+    assert main(export) == 0
+    prepared = json.loads(capsys.readouterr().out)
+    assert prepared["run_argv"] == ["pergamon", *export, "--run"]
+    assert "--csv" in prepared["guidance"] and "reopen_argv" in prepared["guidance"]
+    assert not list(tmp_path.iterdir())
 
 
 def test_resume_branch_and_export_offline(settings, tmp_path, capsys):
@@ -92,6 +107,9 @@ def test_resume_branch_and_export_offline(settings, tmp_path, capsys):
                     "preview": False,
                 }
             )
+    assert main(["agent", "--session-dir", str(directory), "--session", first.session]) == 3
+    early = json.loads(capsys.readouterr().out)
+    assert early["continue_argv"] == [*early["reopen_argv"], "--part", "continue", "--run"]
     destination = tmp_path / "buyers.csv"
     read = ["agent", "--session-dir", str(directory), "--session", second.session]
     assert main([*read, "--csv", str(destination)]) in (0, 3)

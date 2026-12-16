@@ -15,7 +15,7 @@ from pydantic import BaseModel, ConfigDict, Field, JsonValue, StringConstraints,
 
 from pergamon.contracts import ErrorDetail, ExecuteRequest, ExecuteResponse, Page, SourceProvenance
 from pergamon.description_match import search_description
-from pergamon.errors import InvalidOptions, PergamonError
+from pergamon.errors import CapabilityNotFound, InvalidOptions, PergamonError
 from pergamon.gateway import Gateway
 from pergamon.primitives import Place, Primitive, PrimitiveKind
 from pergamon.registry import ProviderRegistry
@@ -302,7 +302,42 @@ _DETAILS = {
 }
 
 
-def _detail(call: RecordCall, item: Primitive) -> ExecuteRequest | None:
+_DIRECTORY_PROFILE_PROVIDERS = frozenset({"allbiz", "bbb", "yellowpages"})
+
+
+def _directory_detail(
+    registry: ProviderRegistry | None, call: RecordCall, item: Primitive
+) -> ExecuteRequest | None:
+    """One profiles.get follow-up by the exact published URL of the same directory.
+
+    The URL is validated against the registered profile options, so a search card
+    whose link cannot be read as a profile of that directory is never followed.
+    """
+    if (
+        registry is None
+        or call.provider not in _DIRECTORY_PROFILE_PROVIDERS
+        or item.provider != call.provider
+        or call.capability != "businesses.search"
+        or not isinstance(item.url, str)
+    ):
+        return None
+    try:
+        _, descriptor = registry.capability(call.provider, "profiles.get")
+        options = descriptor.input_model.model_validate({"url": item.url})
+    except (CapabilityNotFound, ValidationError):
+        return None
+    return ExecuteRequest(
+        provider=call.provider,
+        capability="profiles.get",
+        options=options.model_dump(mode="json"),
+    )
+
+
+def _detail(
+    call: RecordCall, item: Primitive, registry: ProviderRegistry | None = None
+) -> ExecuteRequest | None:
+    if (directory := _directory_detail(registry, call, item)) is not None:
+        return directory
     if (call.provider, call.capability) == ("us-reports", "cases.search"):
         return ExecuteRequest(
             provider=call.provider, capability="cases.get",
@@ -630,6 +665,27 @@ _SOURCE_FACTS = {
     "openalex": ("cited_by_count",),
     "noaa-coops": ("distance_km",),
     "usgs-water": ("distance_km", "site_type_code"),
+    "allbiz": (
+        "phone", "phones", "raw_phones", "fax", "toll_free", "emails", "position",
+        "address", "city", "state", "country", "postal_code",
+        "primary_category", "categories", "naics_codes",
+        "employee_range", "annual_sales_range", "founded", "business_age",
+        "rating", "review_count", "is_verified", "active", "distance",
+        "social_links", "hours", "additional_information", "source_url",
+    ),
+    "bbb": (
+        "phone", "email", "position", "address", "city", "state", "postal_code",
+        "country", "latitude", "longitude", "legal_name", "categories",
+        "category_slug", "rating", "accredited", "accreditation_status",
+        "accreditation_valid_from", "complaints_last_3_years", "customer_reviews",
+        "founding_date", "service_areas", "social_links", "source_url",
+    ),
+    "yellowpages": (
+        "phone", "phones", "emails", "address", "city", "state", "postal_code",
+        "country", "latitude", "longitude", "categories", "rating",
+        "review_count", "reviews", "years_in_business", "founding_date",
+        "hours", "social_links", "source_url",
+    ),
     **{
         p: ("status", "legal_form", "registration_date")
         for p in (
@@ -681,7 +737,35 @@ def _passage(text: str, query: str) -> str | None:
     return best
 
 
-def _compact(call: RecordCall, item: Primitive, columns: tuple[str, ...] = ()) -> Record:
+_MAILBOX_KEYS = frozenset({"email", "emails"})
+_MAILBOX_MAX_LENGTH = 254
+_MAILBOX_LIMIT = 5
+
+
+def _bound_mailboxes(key: str, value: JsonValue, shortened: list[str]) -> JsonValue | None:
+    """Keep mailboxes whole; slicing an address could leave a plausible fake."""
+    if isinstance(value, str):
+        if len(value) <= _MAILBOX_MAX_LENGTH:
+            return value
+        shortened.append(key)
+        return None
+    if isinstance(value, list):
+        keep: list[JsonValue] = [
+            v for v in value if isinstance(v, str) and len(v) <= _MAILBOX_MAX_LENGTH
+        ]
+        if len(keep) != len(value) or len(keep) > _MAILBOX_LIMIT:
+            shortened.append(key)
+        return keep[:_MAILBOX_LIMIT] if keep else None
+    return None
+
+
+def _compact(
+    call: RecordCall,
+    item: Primitive,
+    columns: tuple[str, ...] = (),
+    *,
+    registry: ProviderRegistry | None = None,
+) -> Record:
     shortened: list[str] = []
 
     def clip(name: str, value: JsonValue) -> JsonValue:
@@ -743,6 +827,11 @@ def _compact(call: RecordCall, item: Primitive, columns: tuple[str, ...] = ()) -
             facts["collection"] = "gutenberg"
     for key in (*_SOURCE_FACTS.get(item.provider, ()), *columns):
         if (value := item.attributes.get(key)) is not None:
+            if key in _MAILBOX_KEYS:
+                if (bounded := _bound_mailboxes(key, value, shortened)) is None:
+                    continue
+                facts[key] = bounded
+                continue
             if item.provider == "pokeapi" and key == "stats" and isinstance(value, list):
                 value = {
                     str(stat["name"]): score
@@ -792,7 +881,7 @@ def _compact(call: RecordCall, item: Primitive, columns: tuple[str, ...] = ()) -
         identifiers=item.identifiers,
         facts=facts,
         shortened=list(dict.fromkeys(shortened)),
-        detail=_detail(call, item),
+        detail=_detail(call, item, registry),
         related=_related(item),
     )
 
@@ -905,7 +994,9 @@ class Research:
                     if canonical_doi(item.identifiers.get("doi", "")) == expected
                 ]
             page = matches[call.start : call.start + request.limit]
-            records = [_compact(call, item, columns) for item in page]
+            records = [
+                _compact(call, item, columns, registry=self.registry) for item in page
+            ]
             for item, record in zip(page, records, strict=True):
                 if id(item) in excerpts:
                     record.facts["description_match"] = excerpts[id(item)]

@@ -77,6 +77,7 @@ Use a new output file for a refresh. Shell redirection can truncate the input if
 
 | Name | Give it | Check before acting |
 | --- | --- | --- |
+| [`prospect`](prospecting.md) | Business name or category and city, or dated Chicago license events | Compare the site, named principals and conflicting directory claims. Review a local CSV with `pergamon prospects FILE`. |
 | `company` | An LEI, a legal name with optional jurisdiction, or a CIK with an explicit filing source | One exact legal name in an exhaustive search can lead to a parent lookup. Select a candidate by LEI if the name is ambiguous. GLEIF reports accounting parents. A CIK selects issuer and filing records. |
 | `market` | A French NAF activity code and department | Each row identifies an active legal entity and an open establishment in the department. Sole traders and other pages are outside this sample. |
 | `hiring` | A publisher, employer board ID and optional title and description filters | Greenhouse, Lever, Ashby and Workable publish vacancies. Confirm the board belongs to the employer. Job advertisements cannot establish actual hires. |

@@ -148,6 +148,57 @@ class ErateInputs(_Inputs):
         return self
 
 
+class ProspectInputs(_Inputs):
+    query: str = Field(
+        min_length=2,
+        max_length=120,
+        description="Company or category. Events search name, license or activity.",
+    )
+    location: str = Field(
+        min_length=2,
+        max_length=80,
+        description="US city and state or ZIP. License events cover Chicago, IL.",
+    )
+    mode: Literal["company", "market", "new_licenses", "moves"] = "company"
+    website: str | None = Field(
+        default=None,
+        min_length=1,
+        max_length=500,
+        description="Known company website to match locally. Never fetched.",
+    )
+    phone: str | None = Field(
+        default=None,
+        min_length=1,
+        max_length=60,
+        description="Known business phone to match locally.",
+    )
+    start_date: date | None = Field(
+        default=None, description="First issue date for license events."
+    )
+    end_date: date | None = Field(
+        default=None, lt=date.max, description="Last issue date for license events."
+    )
+
+    page: int = Field(default=1, ge=1, le=10_000, description="License event page, starting at 1.")
+
+    @model_validator(mode="after")
+    def scope(self) -> Self:
+        if self.page != 1 and self.mode not in ("new_licenses", "moves"):
+            raise ValueError("Only license events have numbered pages.")
+        if self.mode != "company" and (self.website or self.phone):
+            raise ValueError("Only company lookups accept website or phone hints.")
+        if self.mode in ("new_licenses", "moves"):
+            if self.location.casefold() != "chicago, il":
+                raise ValueError("License events require Chicago, IL.")
+            if not self.start_date or not self.end_date:
+                raise ValueError("Supply start_date and end_date for the license issue window.")
+            if self.start_date > self.end_date:
+                raise ValueError("start_date must not follow end_date.")
+        elif self.start_date or self.end_date:
+            raise ValueError("Only license events accept a date window.")
+        return self
+
+
 class _Request(BaseModel):
     model_config = ConfigDict(extra="forbid")
     limit: Limit = Field(default=5, description="Records per starting source, before linked detail")
@@ -234,6 +285,11 @@ class Erate(_Request):
     inputs: ErateInputs
 
 
+class Prospect(_Request):
+    workflow: Literal["prospect"]
+    inputs: ProspectInputs
+
+
 WorkflowRequest = Annotated[
     Company
     | Market
@@ -246,7 +302,8 @@ WorkflowRequest = Annotated[
     | GrowthSignals
     | CounterpartyRisk
     | PropertyRisk
-    | Erate,
+    | Erate
+    | Prospect,
     Field(discriminator="workflow"),
 ]
 

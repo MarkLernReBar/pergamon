@@ -72,7 +72,10 @@ def test_public_examples_have_checked_rows_citations_and_refreshes():
     erate = Results.model_validate_json((DATA.parent / "erate.json").read_bytes())
     report.runs.extend(erate.runs)
     entries = list_workflows()
-    assert erate.runs[0].recipe_sha256 == entries[-1].example.query_hash()
+    assert erate.runs[0].recipe_sha256 == entries[-2].example.query_hash()
+    prospect = Results.model_validate_json((DATA.parent / "prospect.json").read_bytes())
+    assert prospect.runs[0].recipe_sha256 == entries[-1].example.query_hash()
+    report.runs.extend(prospect.runs)
     examples = TypeAdapter(dict[str, Excerpt]).validate_json(
         (ASSETS / "workflow-results.json").read_bytes()
     )
@@ -89,7 +92,13 @@ def test_public_examples_have_checked_rows_citations_and_refreshes():
         example = examples[run.workflow]
         if entry.id in latest:
             assert run.recipe_sha256 == entry.example.query_hash()
-        if entry.id == "growth-signals":
+        if entry.id == "prospect":
+            assert example.status == "partial"
+            [site] = example.rows
+            assert site.links["yellowpages"].status == "match"
+            assert site.fields["allbiz.url"].source != site.fields["yellowpages.url"].source
+            assert not any("contact." in k or "email" in k for k in site.fields)
+        elif entry.id == "growth-signals":
             assert example.status == "partial"
             assert all(r.gaps or r.links for r in example.rows)
             links = [link for r in example.rows for link in r.links.values()]

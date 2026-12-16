@@ -44,7 +44,7 @@ pergamon agent --session "$id" --part refresh --run --max-pages 2
 
 For a saved result with another publisher page, `continue_argv` contains the exact live command. Continue uses the next confirmed publisher window. Refresh starts again from the original request with fresh reads. Both return a new ID and leave the old evidence intact. Refresh reports added, changed, unchanged, removed and unobserved row keys, including supporting rows. Read the comparison again with `--part changes` on the new ID. Missing rows outside a complete, exhaustive view remain unobserved. A failed later page leaves earlier successful pages available.
 
-`--limit` sets records per starting source (default 20). `--max-pages` bounds publisher windows per invocation (default one). Each window may require several requests for linked evidence. Automatic continuation uses verified paging for E-Rate, market, spending and licenses. Check coverage and source errors even when there is no next action. Local answer pages contain up to five subjects and consume no publisher budget.
+`--limit` sets records per starting source (default 20, or 3 for [business prospects](prospecting.md)). `--max-pages` bounds publisher windows per invocation (default one). Each window may require several requests for linked evidence. Automatic continuation uses verified paging for E-Rate, market, spending, licenses and Chicago prospect events. Check coverage and source errors even when there is no next action. Local answer pages contain up to five subjects and consume no publisher budget.
 
 ## MCP and Python
 

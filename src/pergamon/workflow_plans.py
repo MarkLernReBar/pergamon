@@ -177,12 +177,61 @@ def _board_reference(reference: list[RecordCall], fields: dict[str, JsonValue]) 
     return True
 
 
+def _prospecting(task: str, inputs: dict[str, JsonValue]) -> dict[str, JsonValue] | None:
+    """Select only explicit business searches. General place and job queries stay separate."""
+    text = task.strip().rstrip("?.")
+    event = re.fullmatch(
+        r"(?:find|list|show)(?: me)? (new|relocated|moved) (.+?) "
+        r"(?:business )?licenses? in ([^,]+, [A-Za-z]{2})(?: (?:from|between) (.+))?",
+        text,
+        re.I,
+    )
+    if event:
+        fields: dict[str, JsonValue] = {
+            "mode": "new_licenses" if event[1].lower() == "new" else "moves",
+            "query": event[2].strip(),
+            "location": event[3].strip(),
+        }
+        dates = _windows(text)
+        if len(dates) == 1:
+            fields.update(start_date=dates[0][0], end_date=dates[0][1])
+        return {**fields, **inputs}
+    target = re.fullmatch(
+        r"(enrich|prospect for|find contacts (?:at|for)|find|list|show)(?: me)? (.+?)"
+        r"(?: in (.+))?",
+        text,
+        re.I,
+    )
+    if not target:
+        return None
+    verb, query, location = target.groups()
+    mode = "company"
+    if verb.casefold() in {"find", "show", "list", "prospect for"}:
+        category = re.fullmatch(r"(.+?) (?:businesses|prospects|companies|leads)", query, re.I)
+        if category:
+            query = category[1]
+        elif verb.casefold() != "prospect for" and not re.fullmatch(
+            r"(?:plumbers|electricians|roofers|hvac contractors|landscapers|dentists|"
+            r"auto repair shops|coffee shops)",
+            query,
+            re.I,
+        ):
+            return None
+        mode = "market"
+    fields = {"query": query.strip(' "“”'), "mode": mode}
+    if location:
+        fields["location"] = location.strip()
+    return {**fields, **inputs}
+
+
 def workflow_intent(
     task: str, inputs: dict[str, JsonValue], reference: list[RecordCall]
 ) -> tuple[str, dict[str, JsonValue]] | None:
     """Require an explicit workflow name or a distinctive task with a bounded scope."""
     if named := re.fullmatch(r"workflow[: ]+([\w-]+)", task, re.I):
         return named[1].lower(), inputs
+    if prospects := _prospecting(task, inputs):
+        return "prospect", prospects
     identifiers = re.findall(r"\bLEI[: ]+([a-z0-9]{20})\b", task, re.I)
     if identifiers and re.search(r"\b(?:accounting parent|parent company|who owns)\b", task, re.I):
         fields = dict(inputs)
@@ -238,6 +287,8 @@ def propose(
     if not info:
         return None
     result = WorkflowPlan(name=name, scope=info.scope, status="clarify")
+    if name == "prospect" and inputs.get("mode") in ("new_licenses", "moves"):
+        result.required.extend(k for k in ("start_date","end_date") if not inputs.get(k))
     if need_phrase and not inputs.get("description"):
         result.required.append("description")
     try:

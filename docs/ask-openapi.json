@@ -3308,6 +3308,7 @@
                     "monitor": "#/components/schemas/Monitor",
                     "paper": "#/components/schemas/Paper",
                     "property-risk": "#/components/schemas/PropertyRisk",
+                    "prospect": "#/components/schemas/Prospect",
                     "spending": "#/components/schemas/Spending"
                   },
                   "propertyName": "workflow"
@@ -3348,6 +3349,9 @@
                   },
                   {
                     "$ref": "#/components/schemas/Erate"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Prospect"
                   }
                 ]
               }
@@ -4987,6 +4991,151 @@
           "state"
         ],
         "title": "PropertyRiskInputs",
+        "type": "object"
+      },
+      "Prospect": {
+        "additionalProperties": false,
+        "properties": {
+          "fresh": {
+            "default": false,
+            "title": "Fresh",
+            "type": "boolean"
+          },
+          "inputs": {
+            "$ref": "#/components/schemas/ProspectInputs"
+          },
+          "limit": {
+            "default": 5,
+            "description": "Records per starting source, before linked detail",
+            "maximum": 20.0,
+            "minimum": 1.0,
+            "title": "Limit",
+            "type": "integer"
+          },
+          "preview": {
+            "default": false,
+            "title": "Preview",
+            "type": "boolean"
+          },
+          "previous": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Snapshot"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "workflow": {
+            "const": "prospect",
+            "title": "Workflow",
+            "type": "string"
+          }
+        },
+        "required": [
+          "workflow",
+          "inputs"
+        ],
+        "title": "Prospect",
+        "type": "object"
+      },
+      "ProspectInputs": {
+        "additionalProperties": false,
+        "properties": {
+          "end_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Last issue date for license events.",
+            "title": "End Date"
+          },
+          "location": {
+            "description": "US city and state or ZIP. License events cover Chicago, IL.",
+            "maxLength": 80,
+            "minLength": 2,
+            "title": "Location",
+            "type": "string"
+          },
+          "mode": {
+            "default": "company",
+            "enum": [
+              "company",
+              "market",
+              "new_licenses",
+              "moves"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "page": {
+            "default": 1,
+            "description": "License event page, starting at 1.",
+            "maximum": 10000.0,
+            "minimum": 1.0,
+            "title": "Page",
+            "type": "integer"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Known business phone to match locally.",
+            "title": "Phone"
+          },
+          "query": {
+            "description": "Company or category. Events search name, license or activity.",
+            "maxLength": 120,
+            "minLength": 2,
+            "title": "Query",
+            "type": "string"
+          },
+          "start_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "First issue date for license events.",
+            "title": "Start Date"
+          },
+          "website": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Known company website to match locally. Never fetched.",
+            "title": "Website"
+          }
+        },
+        "required": [
+          "query",
+          "location"
+        ],
+        "title": "ProspectInputs",
         "type": "object"
       },
       "ProviderDetail": {
@@ -6880,6 +7029,7 @@
                 "monitor": "#/components/schemas/Monitor",
                 "paper": "#/components/schemas/Paper",
                 "property-risk": "#/components/schemas/PropertyRisk",
+                "prospect": "#/components/schemas/Prospect",
                 "spending": "#/components/schemas/Spending"
               },
               "propertyName": "workflow"
@@ -6920,6 +7070,9 @@
               },
               {
                 "$ref": "#/components/schemas/Erate"
+              },
+              {
+                "$ref": "#/components/schemas/Prospect"
               }
             ],
             "title": "Example"
@@ -7087,6 +7240,7 @@
                 "monitor": "#/components/schemas/Monitor",
                 "paper": "#/components/schemas/Paper",
                 "property-risk": "#/components/schemas/PropertyRisk",
+                "prospect": "#/components/schemas/Prospect",
                 "spending": "#/components/schemas/Spending"
               },
               "propertyName": "workflow"
@@ -7127,6 +7281,9 @@
               },
               {
                 "$ref": "#/components/schemas/Erate"
+              },
+              {
+                "$ref": "#/components/schemas/Prospect"
               }
             ],
             "title": "Recipe"
@@ -7235,6 +7392,7 @@
                 "monitor": "#/components/schemas/Monitor",
                 "paper": "#/components/schemas/Paper",
                 "property-risk": "#/components/schemas/PropertyRisk",
+                "prospect": "#/components/schemas/Prospect",
                 "spending": "#/components/schemas/Spending"
               },
               "propertyName": "workflow"
@@ -7275,6 +7433,9 @@
               },
               {
                 "$ref": "#/components/schemas/Erate"
+              },
+              {
+                "$ref": "#/components/schemas/Prospect"
               }
             ],
             "title": "Recipe"
@@ -8665,6 +8826,7 @@
                     "monitor": "#/components/schemas/Monitor",
                     "paper": "#/components/schemas/Paper",
                     "property-risk": "#/components/schemas/PropertyRisk",
+                    "prospect": "#/components/schemas/Prospect",
                     "spending": "#/components/schemas/Spending"
                   },
                   "propertyName": "workflow"
@@ -8705,6 +8867,9 @@
                   },
                   {
                     "$ref": "#/components/schemas/Erate"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Prospect"
                   }
                 ],
                 "title": "Request"

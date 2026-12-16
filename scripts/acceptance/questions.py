@@ -11,11 +11,13 @@ import socket
 import statistics
 import time
 from collections import Counter
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import ParamSpec
+from urllib.parse import urlsplit
 
 import httpx
 import uvicorn
@@ -25,6 +27,7 @@ from pydantic import BaseModel, Field, ValidationError
 from pergamon import __version__
 from pergamon.app import create_app
 from pergamon.config import Settings
+from pergamon.http import HttpResult
 from pergamon.planning import TaskPlan
 from pergamon.research import Evidence
 
@@ -62,6 +65,24 @@ class Wire:
             raise RuntimeError("Control attempted to contact a publisher")
 
 
+_Args = ParamSpec("_Args")
+
+
+def _observe_html(
+    request: Callable[_Args, Awaitable[HttpResult]], wire: Wire
+) -> Callable[_Args, Awaitable[HttpResult]]:
+    """Directory reads use the browser transport and bypass httpx event hooks."""
+    async def observed(*args: _Args.args, **kwargs: _Args.kwargs) -> HttpResult:
+        if wire.guard:
+            raise RuntimeError("Control attempted to contact a publisher")
+        result = await request(*args, **kwargs)
+        wire.hosts.append(urlsplit(result.url).hostname or "")
+        if 200 <= result.status_code < 300:
+            wire.successful.add((result.url, result.status_code))
+        return result
+    return observed
+
+
 @asynccontextmanager
 async def server(baseline: bool) -> AsyncIterator[tuple[httpx.AsyncClient, Wire]]:
     settings = Settings(_env_file=None, redis_url=None, default_cache_ttl_seconds=600)
@@ -71,6 +92,10 @@ async def server(baseline: bool) -> AsyncIterator[tuple[httpx.AsyncClient, Wire]
     tracker = Wire()
     app.state.http._client.event_hooks["request"].append(tracker.count)
     app.state.http._client.event_hooks["response"].append(tracker.received)
+    if hasattr(app.state.http, "_browser_request_once"):
+        app.state.http._browser_request_once = _observe_html(
+            app.state.http._browser_request_once, tracker
+        )
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
         port = sock.getsockname()[1]

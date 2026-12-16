@@ -843,5 +843,127 @@
         "page": 1
       }
     }
+  },
+  {
+    "id": "prospect",
+    "title": "Find and enrich business prospects",
+    "scope": "Search US directory listings for one company or a local market, or find dated Chicago license issues and moves with city-listed principals.",
+    "limitations": [
+      "Directory contacts, roles and size ranges are published claims. Check conflicting fields and confirm the business before use. A license event cannot establish a new company, a purchase, or consent to outreach."
+    ],
+    "input_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "query": {
+          "description": "Company or category. Events search name, license or activity.",
+          "maxLength": 120,
+          "minLength": 2,
+          "title": "Query",
+          "type": "string"
+        },
+        "location": {
+          "description": "US city and state or ZIP. License events cover Chicago, IL.",
+          "maxLength": 80,
+          "minLength": 2,
+          "title": "Location",
+          "type": "string"
+        },
+        "mode": {
+          "default": "company",
+          "enum": [
+            "company",
+            "market",
+            "new_licenses",
+            "moves"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
+        "website": {
+          "anyOf": [
+            {
+              "maxLength": 500,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Known company website to match locally. Never fetched.",
+          "title": "Website"
+        },
+        "phone": {
+          "anyOf": [
+            {
+              "maxLength": 60,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Known business phone to match locally.",
+          "title": "Phone"
+        },
+        "start_date": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "First issue date for license events.",
+          "title": "Start Date"
+        },
+        "end_date": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Last issue date for license events.",
+          "title": "End Date"
+        },
+        "page": {
+          "default": 1,
+          "description": "License event page, starting at 1.",
+          "maximum": 10000,
+          "minimum": 1,
+          "title": "Page",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "query",
+        "location"
+      ],
+      "title": "ProspectInputs",
+      "type": "object"
+    },
+    "example": {
+      "limit": 3,
+      "preview": false,
+      "fresh": false,
+      "workflow": "prospect",
+      "inputs": {
+        "query": "Magnetic Ticket",
+        "location": "Dallas, TX",
+        "mode": "company",
+        "page": 1
+      }
+    }
   }
 ]

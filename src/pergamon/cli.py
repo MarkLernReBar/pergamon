@@ -85,7 +85,8 @@ def _parser() -> argparse.ArgumentParser:
     target.add_argument("--session", help="ID of a saved local session")
     agent.add_argument("--inputs", help="Additional task inputs as a JSON object")
     agent.add_argument("--run", action="store_true", help="Allow publisher reads")
-    agent.add_argument("--limit", type=int, help="Records per starting source, default 20")
+    agent.add_argument("--limit", type=int,
+                       help="Records per source, default 20. Prospect defaults to 3 sites.")
     agent.add_argument("--max-pages", type=int, default=1,
                        help="Maximum publisher windows this run, default 1")
     agent.add_argument("--session-dir", type=Path, help="Private directory for local evidence")
@@ -94,6 +95,15 @@ def _parser() -> argparse.ArgumentParser:
     agent.add_argument("--key", help="Answer key for detail")
     agent.add_argument("--fresh", action="store_true", help="Bypass cached results")
     agent.add_argument("--csv", type=Path, help="Save the accumulated table to a new file")
+    prospects = subparsers.add_parser(
+        "prospects", help="Enrich a local CSV list of companies with directory evidence",
+        description="Use a license export or name, location and optional id, website and phone. "
+        "Preview locally before --run. Only the name and location go to the directories.",
+    )
+    prospects.add_argument("file", type=Path, help="CSV with one header row")
+    prospects.add_argument("--run", action="store_true", help="Read public directories")
+    prospects.add_argument("--limit", type=int, default=3, help="Candidate sites per input")
+    prospects.add_argument("--csv", type=Path, help="Write a new cited CSV with every input row")
     subparsers.add_parser("doctor", help="Check the install and available sources offline")
     setup = subparsers.add_parser("setup", help="Preview the local MCP configuration")
     setup.add_argument("client", choices=["claude", "codex", "cursor"])
@@ -504,6 +514,30 @@ async def _call(args: argparse.Namespace) -> int:
     try:
         registry = ProviderRegistry(build_adapters(settings, http))
         gateway = Gateway(settings=settings, registry=registry, http=http, cache=cache)
+        if args.command == "prospects":
+            from pergamon.prospect_batch import batch
+
+            if args.csv and (args.csv.exists() or args.csv.is_symlink()):
+                raise ValueError("Choose a new CSV filename. The destination exists.")
+            result_list = await batch(
+                Research(registry, gateway, settings.timeout_for), args.file,
+                run=args.run, limit=args.limit,
+            )
+            receipt = result_list.model_dump(
+                mode="json", exclude_none=True,
+                exclude={"rows": {"__all__": {"candidates"}}} if args.csv else None,
+            )
+            if args.csv and args.run and result_list.rows:
+                write_private(args.csv, result_list.csv(), replace=False)
+                receipt["csv_file"] = str(args.csv)
+            if not args.run:
+                receipt["guidance"] = (
+                    "No publisher contacted or file written. Check each input first. "
+                    "Use --run to search AllBiz, BBB and Yellow Pages and --csv FILE to export."
+                )
+            print(json.dumps(receipt, ensure_ascii=False))
+            return {"complete": 0, "preview": 0, "partial": 3,
+                    "empty": 4}.get(result_list.status, 1)
         if args.command == "agent":
             return await _agent(args, Research(registry, gateway, settings.timeout_for), settings)
         if args.command == "investigate":
@@ -825,7 +859,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             return 2
     if args.command in (
         "call", "research", "search", "records", "plan", "ask", "refresh", "workflow",
-        "watch", "document", "investigate", "agent",
+        "watch", "document", "investigate", "agent", "prospects",
     ):
         try:
             if args.command == "workflow" and args.export is not None:

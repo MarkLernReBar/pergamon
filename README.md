@@ -25,6 +25,17 @@ pergamon setup codex
 
 The last command previews the configuration. Run `pergamon setup codex --apply` to install it. [Claude Code and Cursor](docs/setup.md) work the same way. [Run Python in-process](docs/python-client.md) with `Local` or `AsyncLocal`. [Install the TypeScript client](clients/typescript/README.md) against your own gateway.
 
+## Find prospects from public records
+
+Which Chicago businesses just received a retail food license? Start with a city record and its listed principals. Then compare business profiles from AllBiz, BBB and Yellow Pages. The local CSV keeps the original event ID and flags conflicting addresses.
+
+```sh
+pergamon agent "Find new retail food licenses in Chicago, IL from 2026-11-01 to 2026-12-14" --limit 20 --run --csv events.csv
+pergamon prospects events.csv
+```
+
+The second command previews directory searches offline. [Check selected rows, enrich your own CSV or search a local market](docs/prospecting.md) · [Edit a request](https://marklernrebar.github.io/pergamon/workflows.html#prospect)
+
 ## Ask once and keep the evidence
 
 Give the agent a question. The first command previews the exact sources offline. The second checks up to two pages of filings and writes a cited spreadsheet.

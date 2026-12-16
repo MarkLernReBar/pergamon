@@ -8,6 +8,7 @@ from pydantic import JsonValue, ValidationError
 
 from pergamon import associations as assoc
 from pergamon import erate as erate_flow
+from pergamon import prospect as prospect_flow
 from pergamon.errors import InvalidOptions
 from pergamon.questions import Coverage, Investigation, Link, Row
 from pergamon.research import (
@@ -32,6 +33,7 @@ from pergamon.workflow_models import (
     Monitor,
     Paper,
     PropertyRisk,
+    Prospect,
     Spending,
     WorkflowInfo,
     WorkflowReport,
@@ -181,6 +183,16 @@ _DIRECTORY = [
             "start_date": "2026-12-08",
             "end_date": "2026-12-14",
         },
+    ),
+    _entry(
+        "prospect",
+        "Find and enrich business prospects",
+        "Search US directory listings for one company or a local market, or find dated "
+        "Chicago license issues and moves with city-listed principals.",
+        "Directory contacts, roles and size ranges are published claims. Check conflicting "
+        "fields and confirm the business before use. A license event cannot establish "
+        "a new company, a purchase, or consent to outreach.",
+        {"query": "Magnetic Ticket", "location": "Dallas, TX", "mode": "company"},
     ),
 ]
 
@@ -373,6 +385,8 @@ def plan_workflow(request: WorkflowRequest) -> tuple[list[RecordCall], list[str]
             "entity numbers, filtered to Current, Funded, prior-year data transmission or "
             "internet access. List bid attachments by application without opening the files."
         ]
+    if isinstance(request, Prospect):
+        return prospect_flow.plan(request)
     return request.inputs.calls, []
 
 
@@ -942,6 +956,8 @@ async def run_workflow(
         budget += 1
     elif isinstance(request, Erate):
         budget += erate_flow.FUNDING_CALLS + erate_flow.RFP_CALLS
+    elif isinstance(request, Prospect):
+        budget += prospect_flow.followup_budget(request)
     run = TableRun(service, report, request_id, max_calls=budget, fresh=bypass)
     window = 5 if isinstance(request, Company) and request.inputs.lei else request.limit
     columns: tuple[str, ...] = ()
@@ -963,9 +979,14 @@ async def run_workflow(
         columns = ("STATE", "BEGIN_LAT", "BEGIN_LON", "CZ_NAME")
     elif isinstance(request, Erate):
         columns = erate_flow.RECORD_COLUMNS
+    elif isinstance(request, Prospect):
+        columns = prospect_flow.columns(request)
+        window = prospect_flow.search_size(request)
     results = await run.read_many(calls, window, columns=columns)
-    groups = [_unique(run, group) for group in results]
-    if isinstance(request, Company):
+    groups = results if isinstance(request, Prospect) else [_unique(run, g) for g in results]
+    if isinstance(request, Prospect):
+        rows = await prospect_flow.rows(run, request, groups)
+    elif isinstance(request, Company):
         if request.inputs.cik:
             rows = _issuer_rows(run, request.inputs.cik, groups[0], groups[1])
         else:
@@ -1008,7 +1029,13 @@ async def run_workflow(
                 )
     if any(source.error for source in report.sources):
         run.incomplete = True
-    if not isinstance(request, Erate) and any(source.next_call for source in report.sources):
+    if isinstance(request, Prospect) and request.inputs.mode in ("new_licenses", "moves"):
+        if (
+            report.coverage.total is not None
+            and request.inputs.page * request.limit < report.coverage.total
+        ):
+            run.note("More license events are available. Continue with the next numbered page.")
+    elif not isinstance(request, Erate) and any(source.next_call for source in report.sources):
         run.note("More records may be available. Use the continuation in sources[].next_call.")
     run.conclude(rows)
     if isinstance(request, Company) and any("selection" in r.gaps for r in rows):

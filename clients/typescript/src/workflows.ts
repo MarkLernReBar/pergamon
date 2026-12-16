@@ -353,7 +353,7 @@ function parseErate(value: unknown, path: string): ErateInputs {
 
 function parseProspect(value: unknown, path: string): ProspectInputs {
   const source = objectAt(value, path);
-  onlyKeys(source, path, ["query", "location", "mode", "website", "phone", "start_date", "end_date"]);
+  onlyKeys(source, path, ["query", "location", "mode", "website", "phone", "start_date", "end_date", "page"]);
   const inputs: ProspectInputs = {
     query: textAt(source["query"], `${path}.query`, { min: 2, max: 120 }),
     location: textAt(source["location"], `${path}.location`, { min: 2, max: 80 }),
@@ -361,6 +361,13 @@ function parseProspect(value: unknown, path: string): ProspectInputs {
   const mode = optional(source["mode"], `${path}.mode`, (item, at) => literalAt(item, at, PROSPECT_MODES));
   if (mode !== undefined) {
     inputs.mode = mode;
+  }
+  const page = optional(source["page"], `${path}.page`, (item, at) => intAt(item, at, { min: 1, max: 10_000 }));
+  if (page !== undefined) {
+    if (page !== 1 && mode !== "new_licenses" && mode !== "moves") {
+      throw new PergamonResponseError(`Invalid response at ${path}.page: only license events have numbered pages`);
+    }
+    inputs.page = page;
   }
   // An explicit null anchor or date bound means absence, like the hiring description.
   const website = maybeAt(source["website"], `${path}.website`, (item, at) => textAt(item, at, { min: 1, max: 500 }));

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import csv
+import io
 import os
 import re
 from collections.abc import Callable
@@ -12,6 +14,7 @@ import pytest
 
 from pergamon.app import create_app
 from pergamon.config import Settings
+from pergamon.local import Local
 from pergamon.prospect_signals import (
     _CATEGORY_FIELDS,
     _NAME_FIELDS,
@@ -29,15 +32,13 @@ from pergamon.run import TableRun
 from pergamon.tables import finish_table
 from pergamon.workflow_models import WorkflowReport, parse_workflow_request
 
-# A standalone existing recipe: the new prospect model is not in this base, so tests
-# build the TableRun against an already-published envelope. The parent integrates the
-# new workflow model and dispatch; this module is called the same way as erate.
-DUMMY_RECIPE = {
-    "workflow": "erate",
+RECIPE = {
+    "workflow": "prospect",
     "inputs": {
-        "state": "IL",
-        "funding_year": 2027,
-        "start_date": "2026-12-08",
+        "query": "perfume don group",
+        "location": "Chicago, IL",
+        "mode": MODE_NEW_LICENSES,
+        "start_date": "2026-12-14",
         "end_date": "2026-12-14",
     },
 }
@@ -182,7 +183,7 @@ def make_run(
         status="empty",
         guidance="",
         calls=plan or calls(**{**INPUTS, "limit": limit}),
-        recipe=parse_workflow_request(DUMMY_RECIPE),
+        recipe=parse_workflow_request(RECIPE),
         coverage=Coverage(scope="Chicago dated license events", possible_providers=["socrata"]),
     )
     return TableRun(service, report, "test", max_calls=max_calls or 2 + OWNER_CALLS, fresh=False)
@@ -283,6 +284,9 @@ async def test_rows_publishes_one_row_per_license_event_with_listed_owners(setti
     assert first.fields["contact.1.name"].value == "CASEY M ELLIS"
     assert first.fields["contact.1.roles"].value == "MANAGING MEMBER"
     assert first.fields["contact.1.name"].source == 2
+    assert first.links["contact.1.listing"].status == "match"
+    assert first.fields["contact.1.account_number"].source == 2
+    assert first.fields["contact.1.account_number"].value == first.fields["account_number"].value
     assert first.fields["contact.2.name"].value == "RILEY QUINN"
     assert "contact.2.roles" not in first.fields
     assert not first.gaps
@@ -414,7 +418,7 @@ async def test_live_chicago_portal_samples_both_event_modes():
                 status="empty",
                 guidance="",
                 calls=[],
-                recipe=parse_workflow_request(DUMMY_RECIPE),
+                recipe=parse_workflow_request(RECIPE),
                 coverage=Coverage(
                     scope="Chicago dated license events", possible_providers=["socrata"]
                 ),
@@ -457,3 +461,49 @@ async def test_live_chicago_portal_samples_both_event_modes():
             assert row.fields["application_type"].value == "C_LOC"
             assert str(row.fields["event_date"].value).startswith("2026-12-14")
         assert "owners" in moves_run.report.coverage.investigations
+
+
+def test_agent_can_continue_to_the_counted_last_license_and_preview_its_directory_lookup(
+    settings, tmp_path
+):
+    handler = chicago_handler(LICENSES, OWNERS)
+    with Local(
+        settings=settings, transport=httpx.MockTransport(handler), resolve_dns=False
+    ) as client:
+        first = client.agent(
+            {
+                "query": "workflow prospect",
+                "inputs": RECIPE["inputs"],
+                "preview": False,
+                "limit": 1,
+            }
+        )
+        assert first.status == "partial" and first.next_search
+        assert first.result.rows[0].facts["event_date"] == LICENSES[0]["date_issued"]
+        follow = first.result.rows[0].directory_preview
+        preview = client.agent(follow.model_dump(exclude={"topic"}))
+        assert preview.status == "preview" and not preview.preview.sources
+        assert preview.preview.recipe.inputs.query == LICENSES[0]["doing_business_as_name"]
+        second = client.agent(first.next_search)
+        assert second.publisher_pages == 2 and not second.next_search
+        assert second.result.prospect_totals.rows == 2
+        assert len({r.key for r in second.result.rows}) == 2
+        assert second.result.prospect_totals.with_named_people > 0
+        report = client.agent(
+            {"topic": "session", "query": second.session, "inputs": {"part": "report"}}
+        ).report
+        assert report.coverage.total == 2
+        for row in report.rows:
+            if "contact.1.name" in row.fields:
+                source = report.sources[row.fields["contact.1.name"].source]
+                assert source.call.options["dataset_id"] == "ezma-pppn"
+        path = tmp_path / "events.csv"
+        path.write_text(client.agent(second.export).csv)
+        batch = client.prospects(path)
+        assert batch.status == "preview"
+        assert batch.rows[0].site.address == LICENSES[0]["address"]
+        assert batch.rows[0].name == LICENSES[0]["doing_business_as_name"]
+        assert batch.rows[0].location == "CHICAGO, IL"
+        preview_rows = list(csv.DictReader(io.StringIO(batch.csv())))
+        assert preview_rows[0]["input_id"] == "chicago-license:3114114"
+        assert preview_rows[1]["input_account_number"] == LICENSES[1]["account_number"]

@@ -96,6 +96,11 @@ class Results(Strict):
 
 
 FIELDS = {
+    "prospect": (
+        "title", "headquarters", "website", "annual_sales_range", "employee_range",
+        "allbiz.title", "yellowpages.title", "allbiz.url", "yellowpages.url",
+        "allbiz.headquarters", "yellowpages.headquarters", "allbiz.website", "yellowpages.website",
+    ),
     "company": ("title", "jurisdiction", "role", "parent.title", "parent_lei"),
     "market": ("title", "naf", "department", "local_siret", "local_commune"),
     "hiring": ("title", "organization", "locations", "posted_at"),
@@ -223,6 +228,14 @@ def check_rows(name: str, rows: list[Row]) -> None:
             )
         }
         require({"dfirm_id", "flood_zone", "event_id"} <= keys, "Property-risk identifiers missing")
+    elif name == "prospect":
+        require(len(rows) == 1, "Expected a single site shared by the two directories")
+        lead = rows[0]
+        require("magnetic ticket" in str(value(lead, "title")).casefold(), "Wrong business")
+        require("magticket.com" in str(value(lead, "website")), "Wrong business website")
+        require(value(lead, "contact.1.name"), "Missing listed principal")
+        require("yellowpages" in lead.links and lead.links["yellowpages"].status == "match",
+                "Missing directory match")
     elif name == "erate":
         leads = [row for row in rows if row.key.startswith("form470:")]
         funded = [row for row in rows if row.key.startswith("frn:")]
@@ -247,7 +260,7 @@ def check_rows(name: str, rows: list[Row]) -> None:
 def sample(report: WorkflowReport, wire: Wire, item: WorkflowInfo | GalleryItem) -> Excerpt:
     name = report.recipe.workflow
     qualified = {"property-risk", "growth-signals", "counterparty-risk"}
-    expected = "partial" if name in qualified else "complete"
+    expected = "partial" if name in qualified or name == "prospect" else "complete"
     require(report.status == expected, f"{name} returned {report.status}")
     if name in qualified:
         require(len(report.sources) == 2 and all(not s.error for s in report.sources),
@@ -281,7 +294,10 @@ def sample(report: WorkflowReport, wire: Wire, item: WorkflowInfo | GalleryItem)
     for source in report.sources:
         p = source.provenance
         if not p or not p.source_urls or not 200 <= p.upstream_status < 300:
-            raise ValueError("Missing source receipt")
+            raise ValueError(
+                f"Missing source receipt for {source.call.provider} {source.call.capability} "
+                f"({source.error.code if source.error else source.status})"
+            )
         require(all(url.startswith("https://") for url in p.source_urls), "Non-public source")
         if source.call.provider == "edgar-snapshot":
             # The import records a publisher README alongside the immutable data URLs.
@@ -323,7 +339,14 @@ def sample(report: WorkflowReport, wire: Wire, item: WorkflowInfo | GalleryItem)
     rows = []
     for row in report.rows:
         fields: dict[str, Fact] = {k: row.fields[k] for k in FIELDS[name] if k in row.fields}
-        if name in qualified:
+        if name == "prospect":
+            # Keep contact details off the public site. Publish the two profile links.
+            association = row.links["yellowpages"].model_copy(
+                update={"fields": [key for key in row.links["yellowpages"].fields if key in fields]}
+            )
+            rows.append(Row(key=row.key, fields=fields, gaps=row.gaps,
+                            links={"yellowpages": association}))
+        elif name in qualified:
             rows.append(Row(key=row.key, fields=fields, gaps=row.gaps, links=row.links))
         else:
             rows.append(Row(key=row.key, fields=fields))
@@ -411,6 +434,9 @@ async def main(
             directory = (await client.get("/v1/workflows")).raise_for_status()
             entries = TypeAdapter(list[WorkflowInfo]).validate_json(directory.content)
             require({e.id for e in entries} == set(FIELDS), "Missing workflow")
+            if only:
+                entries = [e for e in entries if e.id == only]
+                require(entries, "Unknown workflow")
         for item in entries:
             try:
                 receipt, example = await exercise(client, wire, item)
@@ -436,10 +462,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
     target = parser.add_mutually_exclusive_group(required=True)
-    target.add_argument("--examples", type=Path, help="Write the twelve built-in workflow excerpts")
+    target.add_argument("--examples", type=Path, help="Write built-in workflow excerpts")
     target.add_argument("--gallery", action="store_true", help="Exercise the public recipe gallery")
-    parser.add_argument("--only", metavar="ID", help="Exercise one recipe from --gallery")
+    parser.add_argument("--only", metavar="ID", help="Exercise one workflow or gallery recipe")
     args = parser.parse_args()
-    if args.only is not None and not args.gallery:
-        parser.error("--only requires --gallery")
     raise SystemExit(asyncio.run(main(args.output, args.examples, args.gallery, args.only)))

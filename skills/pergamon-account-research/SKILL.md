@@ -5,7 +5,17 @@ description: Research a company's public directory profile, contacts, phones, em
 
 # Research an account and its contacts
 
-Start with the company name and a city, state or ZIP when the name is ambiguous.
+Start with `research(topic="agent", query="workflow prospect", inputs={"mode":"company","query":"Magnetic Ticket","location":"Dallas, TX"})`.
+Preview offline. Check the terms, then pass the returned `run` to research. Use `market`
+with a category to discover sites. Use `new_licenses` or `moves` with a search term,
+location Chicago, IL and ISO `start_date` and `end_date` for dated license events.
+Use `directory_preview` on one event to review a proposed company lookup.
+Read `citation` to check the original fields and conflicting evidence. Match names
+and addresses before joining to a license. Keep branches separate. A license cannot
+establish purchase intent. Preview a local list or event export with `pergamon prospects FILE`.
+Use `--run --csv NEW_FILE` to collect the selected list. Never infer a missing email.
+
+For a single directory, start with the company name and a city, state or ZIP when the name is ambiguous.
 Use `allbiz:businesses.search` to find the public listing, then pass the returned
 business URL to `allbiz:profiles.get`. The profile returns the organization plus
 one `person` record per listed contact, with their listed roles and emails.

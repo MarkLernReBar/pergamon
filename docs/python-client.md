@@ -7,6 +7,8 @@ process — see [Run in-process without a server](#run-in-process-without-a-serv
 
 Use [Local.agent or AsyncLocal.agent](agent-sessions.md#mcp-and-python) to preview a question, collect a cited table and inspect a saved answer in Python.
 
+[Preview a CSV of companies](prospecting.md) with `Local.prospects(path)` or `await client.prospects(path)` on an `AsyncLocal` instance. Pass `run=True` to check the rows and call `report.csv()` on the batch result.
+
 ## Run a named workflow
 
 Start `pergamon serve` with its default settings. Both `Client` and `AsyncClient` support the same workflow methods.

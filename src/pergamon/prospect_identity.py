@@ -53,6 +53,7 @@ from urllib.parse import urlparse
 
 from pydantic import BaseModel, ConfigDict, field_validator
 
+from pergamon.associations import state_code_for_name
 from pergamon.resolution import (
     Resolution,
     _Address,
@@ -211,7 +212,10 @@ def host(value: str) -> str | None:
         return None
     if "://" not in candidate:
         candidate = "//" + candidate
-    parsed_hostname = urlparse(candidate).hostname
+    try:
+        parsed_hostname = urlparse(candidate).hostname
+    except ValueError:
+        return None
     if not parsed_hostname:
         return None
     hostname = parsed_hostname.rstrip(".").lower()
@@ -308,7 +312,14 @@ def _composed_address(record: ListingRecord) -> str | None:
     names its city is parsed once instead of doubled.
     """
     text = record.address or ""
-    for piece in (record.city, record.state, record.country):
+    # Directory profiles often split the same state into "TX" and "Texas".
+    # Appending it again after the ZIP would shift the city into the street.
+    state = record.state
+    if state and (code := state_code_for_name(state)):
+        parsed = _parse_address(text)
+        if parsed and parsed.region == f"state:{code.lower()}":
+            state = None
+    for piece in (record.city, state, record.country):
         if not piece or _contains_phrase(
             _fold(text, ampersand_as_and=False).split(),
             tuple(_fold(piece, ampersand_as_and=False).split()),

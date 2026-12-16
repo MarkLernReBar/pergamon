@@ -152,7 +152,7 @@ async def test_preview_keeps_every_input_without_publisher_calls(
 
     text = report.csv()
     assert text.splitlines()[0] == (
-        "input_row,input_id,input_name,input_location,input_website,input_phone"
+        "input_row,input_id,input_name,input_location,input_website,input_phone,input_status,input_errors"
     )
     rows = list(csv.reader(io.StringIO(text)))
     assert [row[:3] for row in rows[1:]] == [
@@ -214,7 +214,8 @@ async def test_live_run_exports_cited_candidates_with_prefixed_columns(
         "input_website",
         "input_phone",
     ]
-    assert header[6:] == [
+    assert header[6:8] == ["input_status", "input_errors"]
+    assert header[8:] == [
         "prospect_citations",
         "prospect_limitations",
         "prospect_row_key",
@@ -232,7 +233,8 @@ async def test_live_run_exports_cited_candidates_with_prefixed_columns(
     # The failed row keeps its input line with empty cited cells, after both candidates.
     second = rows[3]
     assert second[:6] == ["3", "", "No Location Towing", "", "", ""]
-    assert second[6:] == [""] * 7
+    assert second[6] == "failed" and "location" in second[7]
+    assert second[8:] == [""] * 7
 
 
 def test_report_csv_cells_are_spreadsheet_safe() -> None:
@@ -250,8 +252,8 @@ def test_report_csv_cells_are_spreadsheet_safe() -> None:
         ],
     )
     assert report.csv() == (
-        "input_row,input_id,input_name,input_location,input_website,input_phone\r\n"
-        "2,'=cmd,'-Add Towing,\"Austin, TX\",,\r\n"
+        "input_row,input_id,input_name,input_location,input_website,input_phone,input_status,input_errors\r\n"
+        "2,'=cmd,'-Add Towing,\"Austin, TX\",,,preview,\r\n"
     )
 
 

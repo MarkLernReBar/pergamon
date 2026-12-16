@@ -57,6 +57,7 @@ WORKFLOW_SKILLS = {
     "property-risk": "pergamon-money-workflows",
     "monitor": "pergamon-ask",
     "erate": "pergamon-procurement",
+    "prospect": "pergamon-account-research",
 }
 
 

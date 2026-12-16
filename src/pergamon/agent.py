@@ -128,7 +128,7 @@ def _planned(plan: TaskPlan, request: AgentRequest) -> WorkflowRequest | None:
         {
             "workflow": workflow,
             "inputs": inputs,
-            "limit": request.limit or 20,
+            "limit": request.limit or (3 if workflow == "prospect" else 20),
             "preview": request.preview,
             "fresh": request.fresh,
         }

@@ -51,7 +51,16 @@ def test_host_normalizes_spellings() -> None:
 
 @pytest.mark.parametrize(
     "value",
-    ["", "   ", "https://", "localhost", "tel:3125550142", "192.168.1.1", "not a url"],
+    [
+        "",
+        "   ",
+        "https://",
+        "localhost",
+        "https://[invalid",
+        "tel:3125550142",
+        "192.168.1.1",
+        "not a url",
+    ],
 )
 def test_host_rejects_non_domains(value: str) -> None:
     assert host(value) is None
@@ -360,3 +369,16 @@ def test_local_foreign_spellings_never_fabricate_agreement() -> None:
     )
     assert result.status == "unresolved"
     assert "phone numbers differ" in result.reason
+
+
+def test_spelled_out_state_does_not_move_the_city_into_the_street() -> None:
+    allbiz = row(
+        address="8719 Diplomacy Row, Dallas, TX 75247",
+        city="Dallas",
+        state="Texas",
+        country="United States",
+    )
+    directory = row(
+        address="8719 Diplomacy Row, Dallas, TX, 75247, US", city="Dallas", state="TX", country="US"
+    )
+    assert compare_listings(allbiz, directory).status == "match"

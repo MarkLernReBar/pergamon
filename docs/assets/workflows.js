@@ -218,6 +218,7 @@ const RULES = {
       found.push("A website or phone anchor applies only to the company mode.");
     }
     if (!events) {
+      if (inputs.page > 1) found.push("Only license events have numbered pages.");
       if (inputs.start_date || inputs.end_date) {
         found.push("Start and end dates apply only to the new_licenses and moves modes.");
       }

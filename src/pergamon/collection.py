@@ -12,7 +12,7 @@ from typing import Literal, NamedTuple
 
 from pydantic import ValidationError
 
-from pergamon import erate
+from pergamon import erate, prospect
 from pergamon.errors import InvalidOptions
 from pergamon.providers.france_market import RESULT_WINDOW
 from pergamon.questions import Coverage, Fact, Investigation, Row
@@ -24,6 +24,8 @@ from pergamon.workflow_models import (
     Licenses,
     Market,
     MarketInputs,
+    Prospect,
+    ProspectInputs,
     Spending,
     SpendingInputs,
     WorkflowReport,
@@ -45,6 +47,7 @@ _PAGED: dict[str, tuple[str, str]] = {
 # The typed input field one page advances, per workflow.
 _PAGE_FIELD: dict[str, str] = {
     "erate": "page",
+    "prospect": "page",
     "market": "page",
     "spending": "page",
     "licenses": "offset",
@@ -142,7 +145,7 @@ def _checked(reports: list[WorkflowReport]) -> list[WorkflowReport]:
     first = reports[0]
     workflow = first.recipe.workflow
     limit = first.recipe.limit
-    page_field = _PAGE_FIELD.get(workflow)
+    page_field = _PAGE_FIELD.get(workflow) if _has_pages(first.recipe) else None
     origin: dict[str, object] | None = None
     hashes: set[str] = set()
     previous: int | None = None
@@ -176,11 +179,17 @@ def _checked(reports: list[WorkflowReport]) -> list[WorkflowReport]:
     return reports
 
 
+def _has_pages(recipe: WorkflowRequest) -> bool:
+    if isinstance(recipe, Prospect):
+        return recipe.inputs.mode in ("new_licenses", "moves")
+    return recipe.workflow in _PAGE_FIELD
+
+
 def _continuation(reports: list[WorkflowReport]) -> tuple[WorkflowRequest | None, str | None]:
     """The next typed request, and why the collection stops when it does."""
     last = reports[-1]
     recipe = last.recipe
-    if not isinstance(recipe, (Erate, Market, Spending, Licenses)):
+    if not _has_pages(recipe):
         return None, None
     if any(source.error or source.incomplete for source in last.sources):
         return None, (
@@ -188,7 +197,7 @@ def _continuation(reports: list[WorkflowReport]) -> tuple[WorkflowRequest | None
             "page is not confirmed; re-run that page to repair the collection."
         )
     if (
-        isinstance(recipe, Erate)
+        isinstance(recipe, (Erate, Prospect))
         and last.coverage.total is not None
         and recipe.inputs.page * recipe.limit >= last.coverage.total
     ):
@@ -214,8 +223,12 @@ def _continuation(reports: list[WorkflowReport]) -> tuple[WorkflowRequest | None
 def _paging_source(report: WorkflowReport) -> SourceResult | None:
     """The one source whose result defines a page of this workflow."""
     recipe = report.recipe
-    if isinstance(recipe, Erate):
-        call = erate.applications_call(recipe.inputs, recipe.limit)
+    if isinstance(recipe, (Erate, Prospect)):
+        call = (
+            prospect.plan(recipe)[0][0]
+            if isinstance(recipe, Prospect)
+            else erate.applications_call(recipe.inputs, recipe.limit)
+        )
         return next((source for source in report.sources if _same_call(source.call, call)), None)
     if (target := _PAGED.get(recipe.workflow)) is not None:
         return next(
@@ -246,7 +259,7 @@ def _advanced(recipe: WorkflowRequest, source: SourceResult) -> WorkflowRequest 
     step = _step(source.call, following)
     if step is None:
         return None
-    if isinstance(recipe, Erate):
+    if isinstance(recipe, (Erate, Prospect)):
         limit = source.call.options.get("limit")
         page = recipe.inputs.page
         if (
@@ -325,7 +338,7 @@ def _refused(recipe: WorkflowRequest, source: SourceResult) -> str:
             "The publisher's own continuation does not advance by one numbered page or "
             "offset window, so the next page is not confirmed."
         )
-    if isinstance(recipe, Erate):
+    if isinstance(recipe, (Erate, Prospect)):
         bound = "inputs.page at or below 10000"
     elif isinstance(recipe, Market):
         bound = f"inputs.page times limit within the publisher's {RESULT_WINDOW}-result window"
@@ -478,6 +491,19 @@ def _merged_coverage(
                 f"The count reported {coverage.total} matching applications and the collected "
                 f"pages deliver {delivered} distinct ones."
             )
+    first = pages[0].recipe
+    if (
+        isinstance(first, Prospect)
+        and _has_pages(first)
+        and first.inputs.page == 1
+        and coverage.total is not None
+        and following is None
+        and len(rows) != coverage.total
+    ):
+        drift = True
+        notes.append(
+            f"The city counted {coverage.total} license events. Collected {len(rows)}."
+        )
     for note in [*problems, *notes]:
         if note not in limitations:
             limitations.append(note)
@@ -532,7 +558,7 @@ def _pending(
     """Whether more publisher rows are readable: confirmed, refused, or cursor-held."""
     if following is not None or stop is not None:
         return True
-    if not isinstance(pages[0].recipe, (Erate, Market, Spending, Licenses)):
+    if not _has_pages(pages[0].recipe):
         # Other workflows stay single results, but say partial when a source
         # itself offers more than it returned.
         return any(source.next_call for page in pages for source in page.sources)
@@ -558,7 +584,7 @@ def _merged_status(
 def _continuation_text(request: WorkflowRequest) -> str:
     """How to read the next page, in the workflow's own inputs."""
     inputs = request.inputs
-    if isinstance(inputs, (ErateInputs, MarketInputs, SpendingInputs)):
+    if isinstance(inputs, (ErateInputs, MarketInputs, SpendingInputs, ProspectInputs)):
         return f"Continue with inputs.page={inputs.page} and limit={request.limit}."
     if isinstance(inputs, LicenseInputs):
         return f"Continue with inputs.offset={inputs.offset} and limit={request.limit}."

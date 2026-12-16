@@ -335,6 +335,7 @@ test("invalid requests fail locally with PergamonInputError and send nothing", a
     [{ workflow: "financials", inputs: { source: "sec", cik: "123", concept: "Revenues", unit: "USD", form: "10-K", taxonomy: "gaap" } }, /inputs\.taxonomy/],
     [{ workflow: "licenses", inputs: { site: "mars", query: "plumber" } }, /inputs\.site/],
     [{ workflow: "licenses", inputs: { site: "austin", query: "plumber", offset: -1 } }, /inputs\.offset/],
+    [{ workflow: "prospect", inputs: { query: "Coffee", location: "Chicago, IL", page: 2 } }, /inputs\.page/],
     [{ workflow: "prospect", inputs: { query: "A", location: "Chicago, IL" } }, /inputs\.query/],
     [{ workflow: "prospect", inputs: { query: "plumbers", location: "D" } }, /inputs\.location/],
     [{ workflow: "prospect", inputs: { query: "plumbers", location: "Chicago, IL", mode: "wholesale" } }, /inputs\.mode/],
@@ -570,25 +571,24 @@ test("non-JSON and malformed 2xx bodies are rejected as response errors", async 
 test("the client parses the server's published workflow directory, examples included", () => {
   const directory = JSON.parse(readFileSync(new URL("../../../docs/assets/workflows.json", import.meta.url), "utf8"));
   const infos = parseWorkflowInfos(directory, "workflows");
-  // The generated fixture may lag a fresh client build, so the assertion is a
-  // subset: every published id must be one this client knows (parseWorkflowInfos
-  // rejects unknown ids), and no workflow may disappear from the directory.
-  for (const id of [
-    "company",
-    "market",
-    "hiring",
-    "spending",
-    "financials",
-    "paper",
-    "licenses",
-    "growth-signals",
-    "counterparty-risk",
-    "property-risk",
-    "monitor",
-    "erate",
-  ]) {
-    assert.ok(infos.some((info) => info.id === id), `the directory includes ${id}`);
-  };
+  assert.deepEqual(
+    infos.map((info) => info.id),
+    [
+      "company",
+      "market",
+      "hiring",
+      "spending",
+      "financials",
+      "paper",
+      "licenses",
+      "growth-signals",
+      "counterparty-risk",
+      "property-risk",
+      "monitor",
+      "erate",
+      "prospect",
+    ],
+  );
   for (const info of infos) {
     const example = parseWorkflowRequest(info.example, "example");
     assert.equal(example.workflow, info.id);

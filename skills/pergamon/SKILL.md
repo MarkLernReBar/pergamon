@@ -30,7 +30,7 @@ Read `pergamon://workflows/NAME` for just that schema. When ready, pass
 `workflow.research` directly to `research` to preview. This route has no record calls.
 
 Use `pergamon workflows` or read `pergamon://workflows` for company, market, hiring, spending,
-financials, paper, licenses, monitor, growth-signals, counterparty-risk, property-risk and erate. Check the schema and scope before using an example.
+financials, paper, licenses, monitor, growth-signals, counterparty-risk, property-risk, erate and prospect. Check the schema and scope before using an example.
 Call `research` with `topic="workflow"`, the workflow name as `query`, its `inputs` and
 `preview=true`. Check possible providers and conditional reads. Drop preview to run.
 Keep the result, check status and gaps, and cite the original fields. To refresh, pass the

@@ -91,6 +91,27 @@ def build_plan(
 ) -> TaskPlan:
     links = re.findall(r"https://[^\s]+", request.task)
     board = _reference(links[0].rstrip(".,?")) if len(links) == 1 else []
+    # A local list is never a company category or a publisher search location.
+    if not links and not request.inputs and re.search(r"\bcsv\b", request.task, re.I):
+        if re.search(r"\b(?:watch|compare|change[ds]?)\b", request.task, re.I):
+            return TaskPlan(
+                route="unmatched", question_status="clarify", calls=[], candidates=[],
+                guidance=(
+                    "Open /ask/watch.html after pergamon serve --ask. Load the CSV locally, "
+                    "review its targets, and compare with a saved baseline. For a single "
+                    "workflow use pergamon watch RECIPE.json --state FILE."
+                ),
+            )
+        if re.search(
+            r"\b(?:enrich|prospects?|contacts?|businesses|companies)\b", request.task, re.I
+        ):
+            return TaskPlan(
+                route="unmatched", question_status="clarify", calls=[], candidates=[],
+                guidance=(
+                    "Use pergamon prospects FILE locally to preview a license export or a CSV "
+                    "with name and location. Review the rows before using --run --csv NEW_FILE."
+                ),
+            )
     if intent := workflow_intent(request.task, request.inputs, board):
         name, fields = intent
         proposal = propose(
@@ -146,17 +167,6 @@ def build_plan(
                     "following the generated detail ID to cite the recipient."
                 ),
             ))
-        if re.search(r"\bcsv\b", request.task, re.I) and re.search(
-            r"\b(?:watch|compare|change[ds]?)\b", request.task, re.I
-        ):
-            return TaskPlan(
-                route="unmatched", question_status="clarify", calls=[], candidates=[],
-                guidance=(
-                    "Open /ask/watch.html after pergamon serve --ask. Load the CSV locally, "
-                    "review its targets, and compare with a saved baseline. For a single "
-                    "workflow use pergamon watch RECIPE.json --state FILE."
-                ),
-            )
         if re.match(
             r"how many (?:people work at|employees (?:work at|does))\b", request.task, re.I
         ):

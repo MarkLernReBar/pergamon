@@ -2647,5 +2647,226 @@
       "Continue with inputs.page=2 and limit=3.",
       "The publisher listed the same bid attachment more than once."
     ]
+  },
+  "prospect": {
+    "status": "partial",
+    "rows": [
+      {
+        "key": "allbiz:magnetic-ticket-label-corporation_1i-214-634-8600",
+        "fields": {
+          "title": {
+            "value": "Magnetic Ticket & Label Corporation",
+            "source": 3,
+            "record_id": "allbiz:magnetic-ticket-label-corporation_1i-214-634-8600",
+            "path": "title",
+            "confidence": "direct"
+          },
+          "headquarters": {
+            "value": "8719 Diplomacy Row, Dallas, TX 75247",
+            "source": 3,
+            "record_id": "allbiz:magnetic-ticket-label-corporation_1i-214-634-8600",
+            "path": "facts.headquarters",
+            "confidence": "direct"
+          },
+          "website": {
+            "value": "http://www.magticket.com",
+            "source": 3,
+            "record_id": "allbiz:magnetic-ticket-label-corporation_1i-214-634-8600",
+            "path": "facts.website",
+            "confidence": "corroborated"
+          },
+          "annual_sales_range": {
+            "value": "$25,000,000 - 74,990,000",
+            "source": 3,
+            "record_id": "allbiz:magnetic-ticket-label-corporation_1i-214-634-8600",
+            "path": "facts.annual_sales_range",
+            "confidence": "candidate"
+          },
+          "employee_range": {
+            "value": "100-250",
+            "source": 3,
+            "record_id": "allbiz:magnetic-ticket-label-corporation_1i-214-634-8600",
+            "path": "facts.employee_range",
+            "confidence": "candidate"
+          },
+          "allbiz.title": {
+            "value": "Magnetic Ticket & Label Corporation",
+            "source": 3,
+            "record_id": "allbiz:magnetic-ticket-label-corporation_1i-214-634-8600",
+            "path": "title",
+            "confidence": "direct"
+          },
+          "yellowpages.title": {
+            "value": "Magnetic Ticket & Label Corp",
+            "source": 4,
+            "record_id": "yellowpages:magnetic-ticket-label-corp-1689153",
+            "path": "title",
+            "confidence": "direct"
+          },
+          "allbiz.url": {
+            "value": "https://www.allbiz.com/business/magnetic-ticket-label-corporation_1i-214-634-8600",
+            "source": 3,
+            "record_id": "allbiz:magnetic-ticket-label-corporation_1i-214-634-8600",
+            "path": "url",
+            "confidence": "direct"
+          },
+          "yellowpages.url": {
+            "value": "https://www.yellowpages.com/dallas-tx/mip/magnetic-ticket-label-corp-1689153",
+            "source": 4,
+            "record_id": "yellowpages:magnetic-ticket-label-corp-1689153",
+            "path": "url",
+            "confidence": "direct"
+          },
+          "allbiz.headquarters": {
+            "value": "8719 Diplomacy Row, Dallas, TX 75247",
+            "source": 3,
+            "record_id": "allbiz:magnetic-ticket-label-corporation_1i-214-634-8600",
+            "path": "facts.headquarters",
+            "confidence": "direct"
+          },
+          "yellowpages.headquarters": {
+            "value": "8719 Diplomacy Row, Dallas, TX, 75247, US",
+            "source": 4,
+            "record_id": "yellowpages:magnetic-ticket-label-corp-1689153",
+            "path": "facts.headquarters",
+            "confidence": "direct"
+          },
+          "allbiz.website": {
+            "value": "http://www.magticket.com",
+            "source": 3,
+            "record_id": "allbiz:magnetic-ticket-label-corporation_1i-214-634-8600",
+            "path": "facts.website",
+            "confidence": "direct"
+          },
+          "yellowpages.website": {
+            "value": "http://magticket.com",
+            "source": 4,
+            "record_id": "yellowpages:magnetic-ticket-label-corp-1689153",
+            "path": "facts.website",
+            "confidence": "direct"
+          }
+        },
+        "gaps": {
+          "name": "Partial business name. Check this candidate against the intended company.",
+          "allbiz.shortened": "Clipped fields: social_links, hours"
+        },
+        "conflicts": {},
+        "links": {
+          "yellowpages": {
+            "status": "match",
+            "reason": "compatible names and a matching full site address (8719 diplomacy row, dallas, state:tx)",
+            "fields": [
+              "title",
+              "yellowpages.title",
+              "allbiz.headquarters",
+              "yellowpages.headquarters",
+              "allbiz.website",
+              "yellowpages.website"
+            ]
+          }
+        }
+      }
+    ],
+    "sources": [
+      {
+        "call": {
+          "provider": "allbiz",
+          "capability": "businesses.search",
+          "options": {
+            "query": "Magnetic Ticket",
+            "location": "Dallas, TX",
+            "limit": 5
+          },
+          "start": 0
+        },
+        "provenance": {
+          "source_urls": [
+            "https://www.allbiz.com/search?ss=Magnetic+Ticket&searchcity=Dallas%2C+TX"
+          ],
+          "fetched_at": "2026-12-16T12:06:05.103306Z",
+          "attribution": "AllBiz",
+          "license": "AllBiz public directory listings; verify current terms and treat listed contacts and firmographics as directory claims, not independently verified facts"
+        }
+      },
+      {
+        "call": {
+          "provider": "bbb",
+          "capability": "businesses.search",
+          "options": {
+            "query": "Magnetic Ticket",
+            "location": "Dallas, TX",
+            "limit": 5
+          },
+          "start": 0
+        },
+        "provenance": {
+          "source_urls": [
+            "https://www.bbb.org/search?find_text=Magnetic%20Ticket&find_loc=Dallas%2C%20TX&find_country=USA&page=1&nl=1&nlq=Magnetic%20Ticket&nlo=cached&nlms=10&nlrms=6"
+          ],
+          "fetched_at": "2026-12-16T12:06:05.146414Z",
+          "attribution": "Better Business Bureau (BBB)",
+          "license": "Better Business Bureau public directory listings; verify current terms and treat ratings, accreditation and listed contacts as directory claims"
+        }
+      },
+      {
+        "call": {
+          "provider": "yellowpages",
+          "capability": "businesses.search",
+          "options": {
+            "query": "Magnetic Ticket",
+            "location": "Dallas, TX",
+            "limit": 5
+          },
+          "start": 0
+        },
+        "provenance": {
+          "source_urls": [
+            "https://www.yellowpages.com/search?search_terms=Magnetic+Ticket&geo_location_terms=Dallas%2C+TX"
+          ],
+          "fetched_at": "2026-12-16T12:06:05.278161Z",
+          "attribution": "Yellow Pages",
+          "license": "Yellow Pages public directory listings; verify current terms and treat listed details as directory claims, not independently verified facts"
+        }
+      },
+      {
+        "call": {
+          "provider": "allbiz",
+          "capability": "profiles.get",
+          "options": {
+            "url": "https://www.allbiz.com/business/magnetic-ticket-label-corporation_1i-214-634-8600"
+          },
+          "start": 0
+        },
+        "provenance": {
+          "source_urls": [
+            "https://www.allbiz.com/business/magnetic-ticket-label-corporation_1i-214-634-8600"
+          ],
+          "fetched_at": "2026-12-16T12:06:05.426860Z",
+          "attribution": "AllBiz",
+          "license": "AllBiz public directory listings; verify current terms and treat listed contacts and firmographics as directory claims, not independently verified facts"
+        }
+      },
+      {
+        "call": {
+          "provider": "yellowpages",
+          "capability": "profiles.get",
+          "options": {
+            "url": "https://www.yellowpages.com/dallas-tx/mip/magnetic-ticket-label-corp-1689153"
+          },
+          "start": 0
+        },
+        "provenance": {
+          "source_urls": [
+            "https://www.yellowpages.com/dallas-tx/mip/magnetic-ticket-label-corp-1689153"
+          ],
+          "fetched_at": "2026-12-16T12:06:07.116864Z",
+          "attribution": "Yellow Pages",
+          "license": "Yellow Pages public directory listings; verify current terms and treat listed details as directory claims, not independently verified facts"
+        }
+      }
+    ],
+    "limitations": [
+      "Directory contacts, roles and size ranges are published claims. Check conflicting fields and confirm the business before use. A license event cannot establish a new company, a purchase, or consent to outreach."
+    ]
   }
 }

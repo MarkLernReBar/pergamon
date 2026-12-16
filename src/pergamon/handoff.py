@@ -36,6 +36,7 @@ _WORKFLOW_SKILLS: dict[str, str] = {
     "property-risk": "pergamon-money-workflows",
     "monitor": "pergamon-ask",
     "erate": "pergamon-procurement",
+    "prospect": "pergamon-account-research",
 }
 
 # Provider and identifier guides where the installed catalog matches the records

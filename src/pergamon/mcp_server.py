@@ -166,7 +166,9 @@ def build_mcp_server(
         name="plan",
         annotations=local,
         description=(
-            "Plan locally. Try 'workflow hiring' with provider, board and description, or "
+            "Plan locally. For prospects use 'workflow prospect' with query, location and mode "
+            "(company, market, new_licenses or moves). "
+            "Try 'workflow hiring' with provider, board and description, or "
             "'workflow erate' with state, funding_year, start_date and end_date. "
             "If workflow.required is present, get those inputs and plan again. "
             "Otherwise supply a task with inputs (exact capability options), a DOI, "

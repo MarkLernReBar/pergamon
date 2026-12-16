@@ -57,8 +57,8 @@ def error(capsys: pytest.CaptureFixture[str]) -> dict[str, str]:
     return result
 
 
-def test_there_are_twelve_real_examples():
-    assert len(INFOS) == 12
+def test_there_are_thirteen_real_examples():
+    assert len(INFOS) == 13
 
 
 @pytest.mark.parametrize("info", INFOS, ids=lambda info: info.id)

@@ -205,16 +205,12 @@ A request is validated before sending: an unknown workflow, an unknown input,
 a malformed identifier, an impossible date window or a `limit` outside 1..20
 rejects with `PergamonInputError` and sends nothing.
 
-`prospect` finds business prospects in public directories. `query` is a
-business name, a category, or a substring of a license description, and
-`location` is a US city with state or a postal code. The `mode` selects what
-the recipe reads: `company` (the default) answers for one business and may
-anchor it with `website` and `phone`; `market` reads a category across the
-given area; `new_licenses` and `moves` read a Chicago municipal event window
-and require both `start_date` and `end_date` (inclusive, `start <= end`) and
-the location `Chicago, IL`. A directory listing is evidence that a business
-exists, not of attribution or outreach permission; named contacts are listed
-with their provenance, never guessed.
+[`prospect`](../../docs/prospecting.md) accepts a query and US location. Use
+`company` for a business name and optional website or phone hints, or
+`market` for a local category. Use `new_licenses` or `moves` with location
+`Chicago, IL`, inclusive `start_date` and `end_date` and an optional
+one-based `page` for city records. Check the site and the original
+evidence before attributing any directory contact to a business.
 
 A `WorkflowReport` has status `preview`, `empty`, `complete`, `partial` or
 `failed` only. A preview has non-empty typed `calls` and no `sources` or

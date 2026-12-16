@@ -328,6 +328,8 @@ export interface ProspectInputs {
   location: string;
   /** Server default `company`. */
   mode?: ProspectMode;
+  /** One-based license event page. Directory lookups only accept 1. */
+  page?: number;
   /** A company anchor. Only permitted when `mode` is `company`; `null` means absent. */
   website?: string | null;
   /** A company anchor. Only permitted when `mode` is `company`; `null` means absent. */

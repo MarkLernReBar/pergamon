@@ -23,7 +23,7 @@ from __future__ import annotations
 import re
 from datetime import date, timedelta
 
-from pergamon.questions import Fact, Investigation, Row
+from pergamon.questions import Fact, Investigation, Link, Row
 from pergamon.research import RecordCall
 from pergamon.run import Pick, TableRun
 from pergamon.workflow_models import WorkflowReport
@@ -117,12 +117,11 @@ OWNER_COLUMNS: tuple[str, ...] = (
     "owner_title",
     "contact_name",
 )
-# Owner lookups read up to this many account numbers per request.
+# The adapter returns at most 20 owner records per request.
 OWNER_BATCH = 20
-# The parent adds this to the run budget: at most 20 further requests for owners.
-OWNER_CALLS = 20
 # Owner rows read per request, including continuation pages.
 OWNER_ROWS = 100
+OWNER_CALLS = OWNER_ROWS // OWNER_BATCH
 # Stable key prefix: one row per distinct license event.
 KEY_PREFIX = "chicago-license"
 
@@ -164,7 +163,7 @@ def _where(query: str, start_date: date, end_date: date, mode: str) -> str:
 
 
 def calls(
-    *, query: str, start_date: date, end_date: date, mode: str, limit: int
+    *, query: str, start_date: date, end_date: date, mode: str, limit: int, page: int = 1
 ) -> list[RecordCall]:
     """The starting license-event page and the count of matching events, where possible."""
     if not 1 <= limit <= 20:
@@ -181,7 +180,7 @@ def calls(
                 "where": where,
                 "order": "date_issued DESC,license_id DESC",
                 "limit": limit,
-                "offset": 0,
+                "offset": (page - 1) * limit,
             },
         ),
         RecordCall(
@@ -286,22 +285,14 @@ async def rows(run: TableRun[WorkflowReport], groups: list[list[Pick]]) -> list[
                 incomplete=True,
             )
 
-    # Owner follow-ups: batches of account numbers, at most OWNER_CALLS requests.
+    # A page of at most 20 licenses fits one owner query.
     by_account: dict[str, list[Pick]] = {}
     owners_ok = False
     listed = sorted(set(accounts.values()))
     if not listed:
         run.note("No license event on this page has a readable account number.", incomplete=True)
     elif run.remaining > 0:
-        batches = [
-            listed[order : order + OWNER_BATCH] for order in range(0, len(listed), OWNER_BATCH)
-        ]
-        if len(batches) > run.remaining:
-            run.note(
-                "The call budget was reached before every account's listed owners.",
-                incomplete=True,
-            )
-        owners = await run.read(owners_call(batches[0]), OWNER_ROWS, columns=OWNER_COLUMNS)
+        owners = await run.read(owners_call(listed), OWNER_ROWS, columns=OWNER_COLUMNS)
         last = run.report.sources[-1]
         owners_ok = not (last.error or last.incomplete or last.next_call)
         if not owners_ok:
@@ -379,6 +370,13 @@ async def rows(run: TableRun[WorkflowReport], groups: list[list[Pick]]) -> list[
                 record_id=owner_pick.record.id,
                 path=name_path,
             )
+            account_key = f"contact.{contacts}.account_number"
+            lead.fields[account_key] = owner_pick.row().fields["account_number"]
+            lead.links[f"contact.{contacts}.listing"] = Link(
+                status="match",
+                reason="The city lists this principal on the same business account as the license.",
+                fields=["account_number", account_key, f"contact.{contacts}.name"],
+            )
             if role is not None:
                 lead.fields[f"contact.{contacts}.roles"] = Fact(
                     value=role,
@@ -386,6 +384,8 @@ async def rows(run: TableRun[WorkflowReport], groups: list[list[Pick]]) -> list[
                     record_id=owner_pick.record.id,
                     path="facts.owner_title",
                 )
+        if not contacts and "owners" not in lead.gaps:
+            lead.gaps["owners"] = "The owner records have no readable name for this account."
         if contacts and owners_ok:
             verified += 1
         rows.append(lead)

@@ -32,6 +32,7 @@ from __future__ import annotations
 import asyncio
 import threading
 from collections.abc import Coroutine, Mapping, Sequence
+from pathlib import Path
 from types import TracebackType
 from typing import Self, TypeVar
 
@@ -49,6 +50,7 @@ from pergamon.gateway import Gateway
 from pergamon.http import HttpGateway
 from pergamon.investigations import InvestigationRecipe, InvestigationReport, investigate
 from pergamon.planning import PlanRequest, TaskPlan, build_plan
+from pergamon.prospect_batch import BatchReport, batch
 from pergamon.providers.factory import build_adapters
 from pergamon.questions import AskRequest, Report
 from pergamon.registry import ProviderRegistry
@@ -333,6 +335,11 @@ class AsyncLocal:
         self._require_open()
         return await investigate(self._service, self._http, recipe, preview=preview, fresh=fresh)
 
+    async def prospects(self, path: Path, *, run: bool = False, limit: int = 3) -> BatchReport:
+        """Preview or enrich a local CSV of business names and locations, retaining each row."""
+        self._require_open()
+        return await batch(self._service, path, run=run, limit=limit)
+
     async def agent(self, request: AgentRequest | Mapping[str, JsonValue]) -> AgentReply:
         """Preview a task, collect a bounded result, or reopen a session."""
         self._require_open()
@@ -483,6 +490,10 @@ class Local:
         self, recipe: InvestigationRecipe, *, preview: bool = False, fresh: bool = False
     ) -> InvestigationReport:
         return self._call(self._core.investigate(recipe, preview=preview, fresh=fresh))
+
+    def prospects(self, path: Path, *, run: bool = False, limit: int = 3) -> BatchReport:
+        """Process a local business CSV through the same prospecting workflow."""
+        return self._call(self._core.prospects(path, run=run, limit=limit))
 
     def agent(self, request: AgentRequest | Mapping[str, JsonValue]) -> AgentReply:
         """Pass an AgentRequest or the same arguments as the research tool."""

@@ -28,7 +28,7 @@ from pergamon.exports import ExportRejected, ExportStatus, cited_rows, result_st
 from pergamon.questions import Coverage, Fact, Row
 from pergamon.research import SourceResult
 from pergamon.tables import _csv_text, csv_lines
-from pergamon.workflow_models import Erate, WorkflowReport
+from pergamon.workflow_models import Erate, Prospect, WorkflowReport
 
 ANSWER_PAGE_SIZE = PAGE_SIZE  # Five answers first; the detail stays one call away.
 
@@ -85,6 +85,24 @@ _FACT_LIMIT = 10
 _FACT_CHARS = 240
 
 
+class DirectoryPreview(BaseModel, extra="forbid"):
+    """Send to research to preview possible directory matches for a license holder."""
+
+    topic: Literal["agent"] = "agent"
+    query: Literal["workflow prospect"] = "workflow prospect"
+    inputs: dict[str, str]
+    preview: Literal[True] = True
+
+
+class ProspectTotals(BaseModel, extra="forbid"):
+    rows: int
+    with_named_people: int
+    with_listed_email: int
+    with_phone: int
+    multiple_directories: int
+    conflicting_fields: int
+
+
 class AnswerRow(BaseModel, extra="forbid"):
     """One concise answer. ``flags`` carries every gap or disagreement the reader must see."""
 
@@ -95,6 +113,9 @@ class AnswerRow(BaseModel, extra="forbid"):
         default_factory=dict,
         description="A bounded set of cited values. This is not the full record; use detail().",
     )
+    directories: list[str] | None = None
+    directory_preview: DirectoryPreview | None = None
+    listed_people: int | None = None
     providers: list[str] = Field(
         default_factory=list,
         description="Distinct prior service provider names from linked E-rate FRN records.",
@@ -137,6 +158,7 @@ class AnswerPage(BaseModel, extra="forbid"):
     page: int = Field(ge=1)
     pages: int = Field(ge=1)
     total: int = Field(ge=0, description="Answer rows in this report, across all pages.")
+    prospect_totals: ProspectTotals | None = None
     erate_totals: ErateTotals | None = None
     rows: list[AnswerRow]
     coverage: Coverage = Field(
@@ -462,6 +484,66 @@ def _company_answer(group: _Group) -> AnswerRow:
     )
 
 
+def _prospect_answer(row: Row, recipe: Prospect) -> AnswerRow:
+    name = _text(row.fields.get("title")) or _text(row.fields.get("legal_name"))
+    keys = (
+        "address",
+        "headquarters",
+        "event_date",
+        "license_description",
+        "license_number",
+        "account_number",
+        "legal_name",
+        "website",
+        "phone",
+        "emails",
+        "employee_range",
+        "annual_sales_range",
+        "industry",
+        "bbb.rating",
+        "accredited",
+        "complaints_last_3_years",
+        "contact.1.name",
+        "contact.1.roles",
+        "contact.1.emails",
+        "contact.1.email",
+    )
+    facts = {
+        k: row.fields[k].value for k in keys if k in row.fields and _short(row.fields[k].value)
+    }
+    directories = [p for p in ("allbiz", "bbb", "yellowpages") if p + ".title" in row.fields]
+    follow = None
+    if recipe.inputs.mode in ("new_licenses", "moves") and name and 2 <= len(name) <= 120:
+        follow = DirectoryPreview(inputs={"query": name, "location": recipe.inputs.location})
+    return AnswerRow(
+        key=row.key,
+        name=name,
+        url=_text(row.fields.get("url")),
+        facts=facts,
+        directories=directories,
+        directory_preview=follow,
+        listed_people=sum(k.startswith("contact.") and k.endswith(".name") for k in row.fields),
+        flags=_row_flags([(row, "")]),
+    )
+
+
+def _prospect_totals(rows: list[Row], answers: list[AnswerRow]) -> ProspectTotals:
+    def has_email(row: Row) -> bool:
+        return any(
+            (k == "emails" or k.endswith((".emails", ".email"))) and bool(v.value)
+            for k, v in row.fields.items()
+        )
+
+    return ProspectTotals(
+        rows=len(rows),
+        with_named_people=sum(bool(a.listed_people) for a in answers),
+        with_listed_email=sum(has_email(row) for row in rows),
+        with_phone=sum("phone" in row.fields for row in rows),
+        multiple_directories=sum(len(a.directories or []) > 1 for a in answers),
+        conflicting_fields=sum(len(row.conflicts) for row in rows),
+    )
+
+
 def _record_answer(row: Row, workflow: str) -> AnswerRow:
     return AnswerRow(
         key=row.key,
@@ -494,6 +576,8 @@ def answers(report: WorkflowReport, page: int = 1) -> AnswerPage:
         if layout.workflow == "erate"
         else _company_answer(group)
         if layout.workflow == "company"
+        else _prospect_answer(group.primary, report.recipe)
+        if isinstance(report.recipe, Prospect)
         else _record_answer(group.primary, layout.workflow)
         for group in layout.groups
     ]
@@ -521,6 +605,9 @@ def answers(report: WorkflowReport, page: int = 1) -> AnswerPage:
         pages=pages,
         total=total,
         erate_totals=totals,
+        prospect_totals=_prospect_totals(report.rows, rows)
+        if isinstance(report.recipe, Prospect)
+        else None,
         rows=rows[start : start + PAGE_SIZE],
         coverage=report.coverage,
         next_search=_next_search(report),

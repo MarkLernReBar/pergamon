@@ -25,6 +25,7 @@ from pydantic import BaseModel, Field, JsonValue, TypeAdapter, ValidationError
 
 from pergamon.agent import AgentRequest, run_agent
 from pergamon.errors import InvalidOptions
+from pergamon.prospect_identity import ListingRecord, compare_listings
 from pergamon.research import Limit, Research
 from pergamon.sessions import SessionStore
 from pergamon.tables import _csv_text
@@ -39,6 +40,8 @@ _INPUT_COLUMNS = (
     "input_location",
     "input_website",
     "input_phone",
+    "input_status",
+    "input_errors",
 )
 
 BatchStatus = Literal["complete", "partial", "failed", "preview", "empty"]
@@ -60,6 +63,14 @@ RowStatus = Literal[
 _LIMIT = TypeAdapter(Limit)
 
 
+class LicenseSite(BaseModel, extra="forbid"):
+    """Fields from a local license export. The event's row_key remains the input ID."""
+
+    event_date: str
+    address: str
+    account_number: str
+
+
 class BatchRow(BaseModel, extra="forbid"):
     """One input row and everything the batch observed for it, in input order."""
 
@@ -74,7 +85,8 @@ class BatchRow(BaseModel, extra="forbid"):
     )
     website: str | None = Field(default=None, description="Optional company website hint.")
     phone: str | None = Field(default=None, description="Optional company phone hint.")
-    status: RowStatus = Field(description="The agent reply status for this row.")
+    site: LicenseSite | None = None
+    status: RowStatus = Field(description="The agent reply status including any site mismatch.")
     errors: list[str] = Field(
         default_factory=list,
         description="Validation reasons and source failures, preserved verbatim.",
@@ -93,7 +105,7 @@ class BatchReport(BaseModel, extra="forbid"):
     """Typed batch outcome. ``failed`` and ``empty`` are never success."""
 
     status: BatchStatus = Field(
-        description="complete when every row returned candidates, partial when some did, "
+        description="complete when all rows completed, partial with gaps or conflicts, "
         "failed when none did and any row failed, empty when no row found anything, and "
         "preview when nothing ran."
     )
@@ -114,7 +126,14 @@ class BatchReport(BaseModel, extra="forbid"):
         )
         stream = io.StringIO(newline="")
         writer = csv.writer(stream)
-        writer.writerow([*_INPUT_COLUMNS, *(_PREFIX + column for column in returned)])
+        extra = list(LicenseSite.model_fields) if any(row.site for row in self.rows) else []
+        writer.writerow(
+            [
+                *_INPUT_COLUMNS,
+                *("input_" + k for k in extra),
+                *(_PREFIX + column for column in returned),
+            ]
+        )
         for row in self.rows:
             inputs = [
                 str(row.row),
@@ -123,6 +142,9 @@ class BatchReport(BaseModel, extra="forbid"):
                 _csv_text(row.location),
                 _csv_text(row.website),
                 _csv_text(row.phone),
+                row.status,
+                _csv_text(" | ".join(row.errors)),
+                *(_csv_text(getattr(row.site, k)) if row.site else "" for k in extra),
             ]
             if not row.candidates:
                 writer.writerow([*inputs, *("" for _ in returned)])
@@ -144,6 +166,7 @@ class _Parsed(NamedTuple):
     website: str | None
     phone: str | None
     errors: list[str]
+    site: LicenseSite | None
 
 
 class _Table(NamedTuple):
@@ -179,6 +202,32 @@ def _read_table(path: Path) -> _Table:
 def _parsed(number: int, record: list[str], columns: dict[str, int]) -> _Parsed:
     name = _cell(record, columns.get("name"))
     location = _cell(record, columns.get("location"))
+    event = None
+    identifier = _cell(record, columns.get("id"))
+    if (
+        not {"name", "location"} & columns.keys()
+        and {
+            "row_key",
+            "title",
+            "city",
+            "state",
+            "address",
+            "event_date",
+            "license_id",
+            "account_number",
+        }
+        <= columns.keys()
+    ):
+        identifier = _cell(record, columns["row_key"])
+        name = _cell(record, columns["title"])
+        city, state = _cell(record, columns["city"]), _cell(record, columns["state"])
+        if city and state:
+            location = f"{city}, {state}"
+        event = LicenseSite(
+            event_date=_cell(record, columns["event_date"]) or "",
+            address=_cell(record, columns["address"]) or "",
+            account_number=_cell(record, columns["account_number"]) or "",
+        )
     errors: list[str] = []
     if name is None:
         errors.append("A company name is required in the 'name' column.")
@@ -186,11 +235,12 @@ def _parsed(number: int, record: list[str], columns: dict[str, int]) -> _Parsed:
         errors.append("A location is required in the 'location' column.")
     return _Parsed(
         row=number,
-        id=_cell(record, columns.get("id")),
+        id=identifier,
+        site=event,
         name=name,
         location=location,
-        website=_cell(record, columns.get("website")),
-        phone=_cell(record, columns.get("phone")),
+        website=None if event else _cell(record, columns.get("website")),
+        phone=None if event else _cell(record, columns.get("phone")),
         errors=errors,
     )
 
@@ -198,8 +248,24 @@ def _parsed(number: int, record: list[str], columns: dict[str, int]) -> _Parsed:
 def _row(
     parsed: _Parsed, *, status: RowStatus, errors: list[str], candidates: list[dict[str, str]]
 ) -> BatchRow:
+    if parsed.site and candidates:
+        # A directory candidate needs a matching site before linking it to an event.
+        city, _, state = (parsed.location or "").partition(",")
+        origin = ListingRecord(
+            name=parsed.name or "", address=parsed.site.address, city=city, state=state
+        )
+        for candidate in candidates:
+            listing = ListingRecord(
+                name=candidate.get("title", ""), address=candidate.get("headquarters")
+            )
+            decision = compare_listings(origin, listing)
+            candidate["site_match"] = decision.status
+            candidate["site_reason"] = decision.reason
+            if decision.status != "match" and status == "complete":
+                status = "partial"
     return BatchRow(
         row=parsed.row,
+        site=parsed.site,
         id=parsed.id,
         name=parsed.name,
         location=parsed.location,
@@ -260,6 +326,8 @@ async def _run_row(service: Research, parsed: _Parsed, *, run: bool, limit: int)
     errors: list[str] = []
     if status not in ("complete", "partial", "empty", "preview"):
         errors.append(reply.guidance)
+    if reply.result is not None and status in ("empty", "partial"):
+        errors.extend(reply.result.coverage.limitations)
     if reply.failure is not None:
         errors.extend(_source_failures(reply.failure))
     candidates: list[dict[str, str]] = []
@@ -287,9 +355,9 @@ def _aggregate(rows: list[BatchRow], *, run: bool) -> BatchStatus:
     if not rows:
         return "empty"
     if not run:
-        return "preview"
+        return "preview" if any(r.status == "preview" for r in rows) else "failed"
     good = ("complete", "partial")
-    if all(row.status in good for row in rows):
+    if all(row.status == "complete" for row in rows):
         return "complete"
     if any(row.status in good for row in rows):
         return "partial"

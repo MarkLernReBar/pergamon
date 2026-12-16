@@ -290,6 +290,10 @@
       type(prospect, prospect.byId("in-" + key), "");
     }
     // The default company request leaves the default mode and the empty anchors out.
+    type(prospect, prospect.byId("in-page"), "2");
+    check(!prospect.byId("problems").hidden && /numbered pages/.test(prospect.byId("problem-list").textContent),
+      "A numbered directory page was accepted");
+    type(prospect, prospect.byId("in-page"), "");
     type(prospect, prospect.byId("in-query"), "coffee shop");
     type(prospect, prospect.byId("in-location"), "Chicago, IL");
     check(prospect.byId("problems").hidden && !("mode" in cli(prospect).inputs) &&
@@ -338,7 +342,9 @@
     check(prospect.byId("problems").hidden && cli(prospect).inputs.location === "chicago, il",
       "A lowercase Chicago location was refused");
     // The same request carries across formats unchanged.
+    type(prospect, prospect.byId("in-page"), "2");
     const windowCli = cli(prospect);
+    check(windowCli.inputs.page === 2, "License page missing");
     format(prospect, 2);
     const prospectMcp = JSON.parse(prospect.byId("sample").textContent);
     check(prospectMcp.topic === "workflow" && prospectMcp.query === "prospect" && prospectMcp.preview === true &&

@@ -684,3 +684,28 @@ def test_combine_names_orphan_problems() -> None:
         for note in merged.coverage.limitations
     )
     assert merged.status == "partial"
+
+
+def test_conflicting_cost_on_later_page_survives_refresh_and_stays_out_of_totals():
+    from pergamon.answers import answers
+    from pergamon.sessions import Session
+
+    applicant = _application("A1", "B1", "PORTER SCHOOL")
+    first = _erate_page(
+        1,
+        [applicant, _application("A2", "B2", "LIBERTY-EYLAU ISD")],
+        total=3,
+        funding=[_funded("F1", "B1", "PORTER SCHOOL", "1000")],
+    )
+    overlap = _erate_page(
+        2, [applicant], total=3, funding=[_funded("F1", "B1", "PORTER SCHOOL", "1500")]
+    )
+    before = Session(pages=[first])
+    after = Session(pages=[first, overlap])
+    assert "frn:F1" in after.changes_since(before).changed
+    result = answers(after.report())
+    assert result.erate_totals.prior_funding_records == 1
+    assert result.erate_totals.observed_pre_discount_cost_usd is None
+    assert result.erate_totals.records_without_usable_cost == 1
+    assert result.rows[0].prior_cost_usd is None
+    assert "Conflicting" in result.rows[0].flags["frn:F1:prior_cost"]

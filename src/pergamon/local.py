@@ -38,6 +38,7 @@ from typing import Self, TypeVar
 import httpx
 from pydantic import BaseModel, JsonValue, ValidationError
 
+from pergamon.agent import AgentReply, AgentRequest, run_agent
 from pergamon.answer import ask
 from pergamon.cache import build_cache
 from pergamon.client import AskUnavailable
@@ -52,6 +53,7 @@ from pergamon.providers.factory import build_adapters
 from pergamon.questions import AskRequest, Report
 from pergamon.registry import ProviderRegistry
 from pergamon.research import Evidence, RecordCall, RecordsRequest, Research
+from pergamon.sessions import SessionStore
 from pergamon.tables import csv_lines
 from pergamon.workflow_models import (
     WorkflowInfo,
@@ -203,6 +205,7 @@ class AsyncLocal:
             cache=self._cache,
         )
         self._registry = registry
+        self._sessions = SessionStore(self._settings.session_dir)
         self._service = Research(registry, gateway, self._settings.timeout_for)
         self._closed = False
 
@@ -329,6 +332,12 @@ class AsyncLocal:
     ) -> InvestigationReport:
         self._require_open()
         return await investigate(self._service, self._http, recipe, preview=preview, fresh=fresh)
+
+    async def agent(self, request: AgentRequest | Mapping[str, JsonValue]) -> AgentReply:
+        """Preview a task, collect a bounded result, or reopen a session."""
+        self._require_open()
+        payload = request.model_dump() if isinstance(request, AgentRequest) else request
+        return await run_agent(self._service, self._sessions, AgentRequest.model_validate(payload))
 
     async def run_workflow(
         self, request: WorkflowRequest | Mapping[str, JsonValue]
@@ -474,6 +483,10 @@ class Local:
         self, recipe: InvestigationRecipe, *, preview: bool = False, fresh: bool = False
     ) -> InvestigationReport:
         return self._call(self._core.investigate(recipe, preview=preview, fresh=fresh))
+
+    def agent(self, request: AgentRequest | Mapping[str, JsonValue]) -> AgentReply:
+        """Pass an AgentRequest or the same arguments as the research tool."""
+        return self._call(self._core.agent(request))
 
     def run_workflow(self, request: WorkflowRequest | Mapping[str, JsonValue]) -> WorkflowReport:
         """Run one named workflow. Pass a typed request or a dict; both are checked locally."""

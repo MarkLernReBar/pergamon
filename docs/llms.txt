@@ -5,6 +5,8 @@
 ## Start here
 
 - [Install locally and verify the configuration](https://raw.githubusercontent.com/MarkLernReBar/pergamon/main/docs/setup.md). The Python library runs in-process with `from pergamon.local import Local, AsyncLocal`.
+- [Ask for a cited table](https://raw.githubusercontent.com/MarkLernReBar/pergamon/main/docs/agent-sessions.md). Use `pergamon agent "TASK"` or `research(topic="agent", query=task)` for an offline preview. Check the scope before using `--run` or passing `run`. `citation`, `next_page` and `export` read saved evidence. `next_search` and `refresh` contact publishers.
+
 - Use `plan` with the task in plain language. For tools `research` and `read_records`, add `view="brief"`. Pass `next_page` to `research` to read more evidence locally. Use `next_search` for another publisher request. Save `resources.report` before the next brief or disconnect.
 - [Investigations](https://raw.githubusercontent.com/MarkLernReBar/pergamon/main/docs/investigations.md) accept versioned recipes. To preview, call `research` with `topic="investigation"`, `query="run"`, `preview=true` and the [Klein recipe](https://marklernrebar.github.io/pergamon/recipes/texas-internet.json) as `inputs`. Check document locations and amendments before citing a date.
 - [Watch a workflow](https://raw.githubusercontent.com/MarkLernReBar/pergamon/main/docs/monitoring.md) and keep a private local baseline.

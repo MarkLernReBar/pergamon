@@ -12,7 +12,9 @@ import uvicorn
 from pydantic import JsonValue, ValidationError
 
 from pergamon import __version__
+from pergamon.agent import AgentRequest, Part, run_agent, search_tasks
 from pergamon.answer import ask
+from pergamon.answers import answer_csv
 from pergamon.brief import brief
 from pergamon.cache import build_cache
 from pergamon.config import Settings
@@ -33,6 +35,7 @@ from pergamon.guides import get_skill, list_skills
 from pergamon.http import HttpGateway
 from pergamon.investigations import InvestigationRecipe, investigate
 from pergamon.planning import PlanRequest, TaskPlan, build_plan
+from pergamon.private_files import write_private
 from pergamon.providers.factory import build_adapters
 from pergamon.questions import AskRequest, CitedTable, Report
 from pergamon.registry import ProviderRegistry
@@ -44,6 +47,7 @@ from pergamon.research import (
     ResearchRequest,
     Topic,
 )
+from pergamon.sessions import SessionStore
 from pergamon.tables import csv_lines, query_digest
 from pergamon.taxonomy import category_summaries
 from pergamon.watch import watch_once
@@ -62,13 +66,34 @@ def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="pergamon",
         description=f"Pergamon {__version__} · Search public sources and follow evidence.",
-        epilog="Start with ask 'Which charity holds EIN 13-1684331?' or research papers <DOI>. "
+        epilog="Start with agent 'TASK' to preview a cited table offline. "
+        "Use ask 'Which charity holds EIN 13-1684331?' or research papers <DOI>. "
         "Use plan for tasks, IDs or URLs. Pass detail, next_call or related to records. "
         "Use call only for full upstream data.",
     )
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     subparsers = parser.add_subparsers(dest="command", required=True)
 
+    agent = subparsers.add_parser(
+        "agent", help="Preview a task, collect answers or reopen a cited table",
+        epilog="Preview is offline. Only --run reads publishers. For example, pergamon agent "
+        "'Which charity holds EIN 13-1684331?'. "
+        "Use --session-dir DIR to save evidence. Reopen with --session ID --part show.",
+    )
+    target = agent.add_mutually_exclusive_group(required=True)
+    target.add_argument("task", nargs="?", help="Question, identifier or workflow NAME")
+    target.add_argument("--session", help="ID of a saved local session")
+    agent.add_argument("--inputs", help="Additional task inputs as a JSON object")
+    agent.add_argument("--run", action="store_true", help="Allow publisher reads")
+    agent.add_argument("--limit", type=int, help="Records per starting source, default 20")
+    agent.add_argument("--max-pages", type=int, default=1,
+                       help="Maximum publisher windows this run, default 1")
+    agent.add_argument("--session-dir", type=Path, help="Private directory for local evidence")
+    agent.add_argument("--part", choices=get_args(Part), help="What to read from --session")
+    agent.add_argument("--page", type=int, help="Local answer page for show")
+    agent.add_argument("--key", help="Answer key for detail")
+    agent.add_argument("--fresh", action="store_true", help="Bypass cached results")
+    agent.add_argument("--csv", type=Path, help="Save the accumulated table to a new file")
     subparsers.add_parser("doctor", help="Check the install and available sources offline")
     setup = subparsers.add_parser("setup", help="Preview the local MCP configuration")
     setup.add_argument("client", choices=["claude", "codex", "cursor"])
@@ -111,6 +136,8 @@ def _parser() -> argparse.ArgumentParser:
     mcp.add_argument("--compact", action="store_true", help="Expose only five core tools")
     search = subparsers.add_parser("search", help="Find tools by task with input schemas")
     search.add_argument("query")
+    search.add_argument("--capabilities-only", action="store_true",
+                        help="Return only individual provider operations")
     search.add_argument("--limit", type=int, default=3)
     planner = subparsers.add_parser(
         "plan",
@@ -407,6 +434,60 @@ async def _workflow(args: argparse.Namespace, service: Research) -> int:
     return _print_table(report, csv=args.format == "csv")
 
 
+async def _agent(args: argparse.Namespace, service: Research, settings: Settings) -> int:
+    directory = args.session_dir or settings.session_dir
+    store = SessionStore(directory)
+    if args.session is not None:
+        if directory is None or args.inputs is not None:
+            raise ValueError("Reopen with --session-dir or PERGAMON_SESSION_DIR and no --inputs.")
+        inputs = {k: v for k, v in (("part", args.part), ("page", args.page),
+                                     ("key", args.key)) if v is not None}
+    else:
+        if any(v is not None for v in (args.part, args.page, args.key)):
+            raise ValueError("--part, --page and --key require --session.")
+        inputs = json.loads(args.inputs if args.inputs is not None else "{}")
+    request = AgentRequest(
+        topic="session" if args.session is not None else "agent",
+        query=args.task if args.session is None else args.session, inputs=inputs,
+        preview=not args.run, fresh=args.fresh, limit=args.limit, max_pages=args.max_pages,
+    )
+    if args.csv:
+        if (args.part not in (None, "show", "continue", "refresh") or
+                (not args.run and (args.session is None or args.part in ("continue", "refresh")))):
+            raise ValueError("Use --csv with a run or a saved session's answers.")
+        if args.csv.exists() or args.csv.is_symlink():
+            raise ValueError("Choose a new CSV filename. The destination exists.")
+    reply = await run_agent(service, store, request)
+    code = {"complete": 0, "preview": 0, "partial": 3, "empty": 4}.get(reply.status, 1)
+    if reply.csv is not None:
+        sys.stdout.write(reply.csv)
+        return code
+    payload = reply.model_dump(mode="json", exclude_none=True)
+    if reply.run:
+        payload["guidance"] = "No publisher contacted. Check the preview and repeat with --run."
+        payload["run_argv"] = ["pergamon", "agent", *args.agent_argv, "--run"]
+    if reply.session:
+        if directory:
+            payload["evidence_file"] = str(directory / f"{reply.session}.json")
+            payload["reopen_argv"] = ["pergamon", "agent", "--session-dir", str(directory),
+                                      "--session", reply.session]
+        else:
+            for name in ("session", "storage", "citation", "next_page", "next_search",
+                         "refresh", "export"):
+                payload.pop(name, None)
+            payload["storage"] = "unsaved"
+            payload["guidance"] += " Use --session-dir on a run to retain citations and resume."
+        if args.csv and reply.result and reply.result.total:
+            merged = (await store.load(reply.session)).report()
+            table = answer_csv(merged)
+            write_private(args.csv, table, replace=False)
+            payload["csv_file"] = str(args.csv)
+            payload["csv_rows"] = (reply.result.total if merged.recipe.workflow == "erate"
+                                   else len(merged.rows))
+    print(json.dumps(payload, ensure_ascii=False))
+    return code
+
+
 async def _call(args: argparse.Namespace) -> int:
     settings = Settings()
     http = HttpGateway(settings)
@@ -414,6 +495,8 @@ async def _call(args: argparse.Namespace) -> int:
     try:
         registry = ProviderRegistry(build_adapters(settings, http))
         gateway = Gateway(settings=settings, registry=registry, http=http, cache=cache)
+        if args.command == "agent":
+            return await _agent(args, Research(registry, gateway, settings.timeout_for), settings)
         if args.command == "investigate":
             data = await asyncio.to_thread(
                 sys.stdin.read if args.file == "-" else Path(args.file).read_bytes
@@ -497,8 +580,9 @@ async def _call(args: argparse.Namespace) -> int:
             print(prepared.model_dump_json(indent=2, exclude_none=True))
             return 0 if prepared.calls or action else 1
         if args.command == "search":
-            hits = registry.search_capabilities(args.query, limit=max(1, min(100, args.limit)))
-            print(json.dumps([hit.model_dump(mode="json") for hit in hits], indent=2))
+            hits = search_tasks(registry, args.query, args.limit,
+                                capabilities_only=args.capabilities_only)
+            print(json.dumps(hits, indent=2))
             return 0 if hits else 1
         if args.command in ("research", "records") or (args.command == "call" and args.compact):
             service = Research(registry, gateway, settings.timeout_for)
@@ -602,6 +686,8 @@ async def _call(args: argparse.Namespace) -> int:
 
 def main(argv: Sequence[str] | None = None) -> int:
     args = _parser().parse_args(argv)
+    if args.command == "agent":
+        args.agent_argv = list(sys.argv[2:] if argv is None else argv[1:])
     if args.command in ("doctor", "setup"):
         from pergamon.onboarding import doctor, setup
 
@@ -730,7 +816,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             return 2
     if args.command in (
         "call", "research", "search", "records", "plan", "ask", "refresh", "workflow",
-        "watch", "document", "investigate",
+        "watch", "document", "investigate", "agent",
     ):
         try:
             if args.command == "workflow" and args.export is not None:

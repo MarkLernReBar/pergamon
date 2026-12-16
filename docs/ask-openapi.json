@@ -3030,6 +3030,94 @@
         "title": "HTTPValidationError",
         "type": "object"
       },
+      "Handoff": {
+        "additionalProperties": false,
+        "description": "The next action for a plan plus the guide that explains the records involved.\n\n``cli_argv`` is a subprocess argument list and ``mcp`` the equivalent MCP tool\ncall, both offline previews. Fields left unset disappear under\n``model_dump(mode=\"json\", exclude_none=True)``.",
+        "properties": {
+          "cli_argv": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cli Argv"
+          },
+          "guidance": {
+            "title": "Guidance",
+            "type": "string"
+          },
+          "mcp": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HandoffAction"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "skill": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Skill"
+          },
+          "skill_uri": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Skill Uri"
+          }
+        },
+        "required": [
+          "guidance"
+        ],
+        "title": "Handoff",
+        "type": "object"
+      },
+      "HandoffAction": {
+        "additionalProperties": false,
+        "description": "One MCP tool call that previews offline. Never a live read.",
+        "properties": {
+          "arguments": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
+            "title": "Arguments",
+            "type": "object"
+          },
+          "tool": {
+            "enum": [
+              "research",
+              "read_records"
+            ],
+            "title": "Tool",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tool",
+          "arguments"
+        ],
+        "title": "HandoffAction",
+        "type": "object"
+      },
       "Hiring": {
         "additionalProperties": false,
         "properties": {
@@ -6539,6 +6627,17 @@
           "guidance": {
             "title": "Guidance",
             "type": "string"
+          },
+          "handoff": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Handoff"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Offline next action in the caller's language, with the installed guide. Absent for unmatched plans and never executable with missing inputs."
           },
           "question_status": {
             "anyOf": [

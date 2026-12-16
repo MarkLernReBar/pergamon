@@ -4,6 +4,10 @@ Pergamon exposes the same registry and gateway through a Model Context Protocol 
 
 [Set up Claude Code, Codex or Cursor](setup.md) · [Run a portable investigation](investigations.md)
 
+## Ask for a table
+
+Start with `research(topic="agent", query=task)`. It previews offline. Check the inputs and pass the returned `run` to `research`. The first five answers group supporting records by application, job or company. Use `citation` to inspect the first answer and `export` for the accumulated CSV. Pass `next_page` to read locally and `next_search` to contact the publisher again. Configure `PERGAMON_SESSION_DIR` on the host to reopen across connections. [Scope, comparisons and examples](agent-sessions.md).
+
 ## Start with a small response
 
 Pass `view="brief"` to `research` or `read_records` to get up to five rows at a time. The default stays `full`. Pass `next_page` unchanged to `research` to read more of the same evidence. A workflow can also supply `next_search` for another publisher page. Those two actions have different costs.

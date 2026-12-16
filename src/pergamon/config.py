@@ -30,6 +30,7 @@ class Settings(BaseSettings):
     log_level: str = "INFO"
     user_agent: str = "Pergamon/0.6"
     filings_dir: Path | None = None
+    session_dir: Path | None = None
     contact_email: str | None = None
 
     request_timeout_seconds: float = Field(default=20.0, gt=0, le=120)

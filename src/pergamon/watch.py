@@ -10,9 +10,6 @@ research run itself, and nothing leaves this machine.
 from __future__ import annotations
 
 import asyncio
-import contextlib
-import os
-import tempfile
 from datetime import datetime
 from pathlib import Path
 from typing import Literal
@@ -20,6 +17,7 @@ from typing import Literal
 from pydantic import BaseModel, Field, JsonValue, ValidationError
 
 from pergamon.errors import InvalidOptions
+from pergamon.private_files import write_private
 from pergamon.questions import Changes, Digest, Fact, Row
 from pergamon.research import Research
 from pergamon.tables import difference
@@ -211,23 +209,6 @@ def _load_state(path: Path, recipe: WorkflowRequest) -> WatchState | None:
     return state
 
 
-def _save_state(path: Path, state: WatchState) -> None:
-    directory = path.parent
-    directory.mkdir(parents=True, exist_ok=True)
-    fd, temporary = tempfile.mkstemp(prefix=".pergamon-watch-", suffix=".json", dir=directory)
-    try:
-        with os.fdopen(fd, "w", encoding="utf-8") as handle:
-            handle.write(state.model_dump_json())
-            handle.flush()
-            os.fsync(handle.fileno())
-        os.chmod(temporary, 0o600)
-        os.replace(temporary, path)
-    except BaseException:
-        with contextlib.suppress(OSError):
-            os.unlink(temporary)
-        raise
-
-
 async def watch_once(service: Research, recipe: WorkflowRequest, path: Path) -> WatchResult:
     """Run the recipe fresh, compare it to the stored baseline and keep the state current."""
     prior = await asyncio.to_thread(_load_state, path, recipe)
@@ -244,11 +225,11 @@ async def watch_once(service: Research, recipe: WorkflowRequest, path: Path) -> 
         )
     state = WatchState(query_hash=report.recipe.query_hash(), report=report)
     if prior is None:
-        await asyncio.to_thread(_save_state, path, state)
+        await asyncio.to_thread(write_private, path, state.model_dump_json())
         return WatchResult(baseline=True, status=report.status, failures=failures)
     diff = compare_reports(prior.report, report)
     if not failures:
-        await asyncio.to_thread(_save_state, path, state)
+        await asyncio.to_thread(write_private, path, state.model_dump_json())
     return WatchResult(
         baseline=False,
         preserved=bool(failures),

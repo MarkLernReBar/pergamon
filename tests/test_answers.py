@@ -338,6 +338,9 @@ def test_erate_shared_ben_flags_and_never_double_counts() -> None:
         (Decimal(row.prior_cost_usd) for row in page.rows if row.prior_cost_usd), Decimal(0)
     )
     assert total == Decimal("3000.25")
+    assert page.erate_totals.applications == 2
+    assert page.erate_totals.applications_with_linked_funding == 1
+    assert page.erate_totals.observed_pre_discount_cost_usd == "3000.25"
 
 
 def test_erate_excludes_unlinked_children_but_reports_them() -> None:
@@ -368,6 +371,7 @@ def test_erate_missing_cost_stays_unknown_and_flagged() -> None:
     report = fixture.build()
 
     row = answers(report).rows[0]
+    assert answers(report).erate_totals.records_without_usable_cost == 1
     assert row.prior_cost_usd == "1000.25"
     assert row.prior_funding_records == 2
     assert row.flags["frn:2699021380:prior_cost"] == (

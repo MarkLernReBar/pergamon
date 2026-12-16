@@ -58,6 +58,7 @@ _WORKFLOW_FACTS: dict[str, tuple[str, ...]] = {
         "form_version",
     ),
     "hiring": (
+        "description_match",
         "organization",
         "locations",
         "employment_type",
@@ -106,12 +107,25 @@ class AnswerRow(BaseModel, extra="forbid"):
     prior_funding_records: int | None = Field(
         default=None, description="Linked prior FRN rows, counted once each (E-rate)."
     )
+    records_without_usable_cost: int | None = None
     documents: int | None = Field(default=None, description="Linked bid document rows (E-rate).")
     flags: dict[str, str] = Field(
         default_factory=dict,
         description="Missing checks, conflicts and caveats. Keys prefixed with a row key "
         "belong to that linked row.",
     )
+
+
+class ErateTotals(BaseModel, extra="forbid"):
+    """Only confirmed links and observed amounts across all collected answers."""
+
+    applications: int
+    applications_with_linked_funding: int
+    prior_funding_records: int
+    prior_funding_year: int
+    observed_pre_discount_cost_usd: str | None
+    records_without_usable_cost: int
+    bid_documents: int
 
 
 class AnswerPage(BaseModel, extra="forbid"):
@@ -123,6 +137,7 @@ class AnswerPage(BaseModel, extra="forbid"):
     page: int = Field(ge=1)
     pages: int = Field(ge=1)
     total: int = Field(ge=0, description="Answer rows in this report, across all pages.")
+    erate_totals: ErateTotals | None = None
     rows: list[AnswerRow]
     coverage: Coverage = Field(
         description="The report's own coverage. Its total is the publisher's count for the "
@@ -179,16 +194,13 @@ def _url_of(cell: Fact | None) -> str | None:
 
 
 def _money(value: JsonValue) -> Decimal | None:
-    if value is None or isinstance(value, bool):
+    if value is None or isinstance(value, bool) or not isinstance(value, int | float | str):
         return None
-    if isinstance(value, int | float):
-        return Decimal(str(value))
-    if isinstance(value, str):
-        try:
-            return Decimal(value.strip())
-        except InvalidOperation:
-            return None
-    return None
+    try:
+        amount = Decimal(str(value).strip())
+    except InvalidOperation:
+        return None
+    return amount if amount.is_finite() else None
 
 
 def _short(value: JsonValue) -> bool:
@@ -224,7 +236,11 @@ def _facts(row: Row, workflow: str) -> dict[str, JsonValue]:
     facts: dict[str, JsonValue] = {}
     for name in (*_WORKFLOW_FACTS.get(workflow, ()), *_GENERIC_FACTS):
         cell = row.fields.get(name)
-        if cell is not None and name not in facts and _short(cell.value):
+        if (
+            cell is not None
+            and name not in facts
+            and (name == "description_match" or _short(cell.value))
+        ):
             facts[name] = cell.value
     if len(facts) < _FACT_LIMIT:
         for name in sorted(row.fields):
@@ -348,9 +364,9 @@ def _next_search(report: WorkflowReport) -> JsonValue | None:
     current = recipe.inputs.page
     if total is not None and current * recipe.limit < total and current < 10_000:
         return {
-            "topic": "workflow",
-            "query": recipe.workflow,
-            "view": "answers",
+            "topic": "agent",
+            "query": f"workflow {recipe.workflow}",
+            "preview": True,
             "inputs": {**recipe.inputs.model_dump(mode="json"), "page": current + 1},
             "limit": recipe.limit,
             "fresh": recipe.fresh,
@@ -366,7 +382,7 @@ def _erate_answer(group: _Group, shared: dict[str, int]) -> AnswerRow:
     counted: set[str] = set()
     frn_count = 0
     documents = 0
-    usable = False
+    priced = 0
     flags: dict[str, str] = {}
     entries: list[tuple[Row, str]] = [(primary, "")]
     for child in group.children:
@@ -381,14 +397,18 @@ def _erate_answer(group: _Group, shared: dict[str, int]) -> AnswerRow:
                 providers.add(spin)
             cell = child.fields.get("total_pre_discount_costs")
             cost = _money(cell.value) if cell is not None else None
-            if cost is None:
+            if "total_pre_discount_costs" in child.conflicts:
+                flags[f"{child.key}:prior_cost"] = (
+                    "Conflicting pre-discount costs. Excluded from the observed sum."
+                )
+            elif cost is None:
                 flags[f"{child.key}:prior_cost"] = (
                     "No usable total_pre_discount_costs value was published for this FRN; "
                     "it is excluded from the summed prior cost."
                 )
             else:
                 total += cost
-                usable = True
+                priced += 1
         elif child.key.startswith("rfp:"):
             documents += 1
     flags.update(_row_flags(entries))
@@ -404,7 +424,8 @@ def _erate_answer(group: _Group, shared: dict[str, int]) -> AnswerRow:
         url=_url_of(primary.fields.get("form_pdf")),
         facts=facts,
         providers=sorted(providers),
-        prior_cost_usd=f"{total:.2f}" if usable else None,
+        prior_cost_usd=f"{total:.2f}" if priced else None,
+        records_without_usable_cost=frn_count - priced,
         prior_funding_records=frn_count,
         documents=documents,
         flags=flags,
@@ -476,6 +497,18 @@ def answers(report: WorkflowReport, page: int = 1) -> AnswerPage:
         else _record_answer(group.primary, layout.workflow)
         for group in layout.groups
     ]
+    totals = None
+    if isinstance(report.recipe, Erate):
+        amounts = [Decimal(r.prior_cost_usd) for r in rows if r.prior_cost_usd is not None]
+        totals = ErateTotals(
+            applications=len(rows),
+            applications_with_linked_funding=sum(bool(r.prior_funding_records) for r in rows),
+            prior_funding_records=sum(r.prior_funding_records or 0 for r in rows),
+            prior_funding_year=report.recipe.inputs.funding_year - 1,
+            observed_pre_discount_cost_usd=f"{sum(amounts):.2f}" if amounts else None,
+            records_without_usable_cost=sum(r.records_without_usable_cost or 0 for r in rows),
+            bid_documents=sum(r.documents or 0 for r in rows),
+        )
     total = len(rows)
     pages = max(1, ceil(total / PAGE_SIZE))
     if not 1 <= page <= pages:
@@ -487,6 +520,7 @@ def answers(report: WorkflowReport, page: int = 1) -> AnswerPage:
         page=page,
         pages=pages,
         total=total,
+        erate_totals=totals,
         rows=rows[start : start + PAGE_SIZE],
         coverage=report.coverage,
         next_search=_next_search(report),

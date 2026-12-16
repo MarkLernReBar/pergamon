@@ -10,12 +10,13 @@ from __future__ import annotations
 
 import json
 from collections.abc import Sequence
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, JsonValue
 
 from pergamon.guides import list_skills
 from pergamon.research import RecordCall
-from pergamon.workflow_plans import ResearchAction, WorkflowPlan
+from pergamon.workflow_plans import WorkflowPlan
 
 _SKILL_URI = "pergamon://skills/{}"
 
@@ -84,7 +85,7 @@ class HandoffAction(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
-    tool: str
+    tool: Literal["research", "read_records"]
     arguments: dict[str, JsonValue]
 
 
@@ -124,8 +125,15 @@ def for_workflow(plan: WorkflowPlan) -> Handoff | None:
         **plan.research.model_dump(mode="json", exclude_none=True),
         "view": "brief",
     }
+    guidance = _PREVIEW_GUIDANCE
+    if plan.name == "erate":
+        guidance += (
+            " Count applications separately from prior funding. Pre-discount costs are"
+            " historical. Check the solicitation and amendments for a proposal deadline."
+            " The allowable contract date concerns signing."
+        )
     return Handoff(
-        guidance=_PREVIEW_GUIDANCE,
+        guidance=guidance,
         skill=guide[0] if guide else None,
         skill_uri=guide[1] if guide else None,
         cli_argv=[
@@ -159,8 +167,3 @@ def for_calls(calls: Sequence[RecordCall], *, skill: str | None) -> Handoff | No
             arguments={"calls": payload, "preview": True, "view": "brief"},
         ),
     )
-
-
-def research_arguments(action: ResearchAction) -> dict[str, JsonValue]:
-    """The MCP research arguments that preview one workflow action, brief view."""
-    return {**action.model_dump(mode="json", exclude_none=True), "view": "brief"}

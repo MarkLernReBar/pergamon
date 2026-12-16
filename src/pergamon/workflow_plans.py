@@ -183,6 +183,12 @@ def workflow_intent(
     """Require an explicit workflow name or a distinctive task with a bounded scope."""
     if named := re.fullmatch(r"workflow[: ]+([\w-]+)", task, re.I):
         return named[1].lower(), inputs
+    identifiers = re.findall(r"\bLEI[: ]+([a-z0-9]{20})\b", task, re.I)
+    if identifiers and re.search(r"\b(?:accounting parent|parent company|who owns)\b", task, re.I):
+        fields = dict(inputs)
+        if len(set(identifiers)) == 1 and not fields.keys() & {"lei", "legal_name", "cik"}:
+            fields["lei"] = identifiers[0].upper()
+        return "company", fields
     parent = re.fullmatch(
         r"(?:who|what) is ([^?/:]+?)[’']s (?:direct |ultimate )?accounting parent[?.]?",
         task, re.I,

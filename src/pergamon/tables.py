@@ -79,18 +79,26 @@ def _fingerprint(row: Row) -> str:
     )
 
 
+def row_fingerprints(report: CitedTable) -> dict[str, str]:
+    return {row.key: _fingerprint(row) for row in report.rows}
+
+
 def difference(before: Snapshot, after: Snapshot) -> Changes:
     if before.query_hash != after.query_hash:
         raise InvalidOptions("Cannot compare snapshots of different research questions.")
-    old, new = before.entries, after.entries
+    return compare_entries(before.entries, after.entries, exhaustive=after.exhaustive)
+
+
+def compare_entries(old: dict[str, str], new: dict[str, str], *, exhaustive: bool) -> Changes:
+    """Compare stable identities, including across multiple bounded snapshots."""
     shared = new.keys() & old.keys()
     changed = sorted(key for key in shared if old[key] != new[key])
     missing = sorted(old.keys() - new.keys())
     return Changes(
         added=sorted(new.keys() - old.keys()),
         changed=changed,
-        removed=missing if after.exhaustive else [],
-        unobserved=[] if after.exhaustive else missing,
+        removed=missing if exhaustive else [],
+        unobserved=[] if exhaustive else missing,
         unchanged=len(shared) - len(changed),
     )
 
@@ -106,7 +114,7 @@ def finish_table(report: _Table, query_hash: str, previous: Snapshot | None) -> 
     if report.status in ("complete", "partial", "empty", "failed"):
         current = Snapshot(
             query_hash=query_hash,
-            entries={row.key: _fingerprint(row) for row in report.rows},
+            entries=row_fingerprints(report),
             exhaustive=report.coverage.exhaustive and report.status in ("complete", "empty"),
         )
         if previous:

@@ -13,6 +13,7 @@ from mcp.server.session import ServerSession
 from mcp.types import ToolAnnotations
 from pydantic import JsonValue, StrictBool, ValidationError
 
+from pergamon.agent import AgentRequest, run_agent, search_tasks
 from pergamon.answer import ask as run_question
 from pergamon.brief import brief
 from pergamon.cache import CacheStore, build_cache
@@ -51,6 +52,7 @@ from pergamon.research import (
     ResearchRequest,
     Topic,
 )
+from pergamon.sessions import SessionStore
 from pergamon.tables import csv_lines
 from pergamon.taxonomy import category_summaries
 from pergamon.workflow_models import WorkflowReport, parse_workflow_request
@@ -80,7 +82,9 @@ def build_mcp_server(
         instructions=(
             "Pergamon is a self-hosted gateway to public and open data sources. "
             "Use pergamon://skills for task guides and pergamon://categories to browse data types. "
-            "Start with plan. For a repeatable task use 'workflow NAME' and any known inputs. "
+            "For a cited table start with research(topic='agent', query=task). "
+            "Review the offline preview before passing run. For individual operations use plan. "
+            "For a repeatable task use 'workflow NAME' and any known inputs. "
             "Pass workflow.research directly to research, or calls to read_records. "
             "A preview contacts no publisher. Keep the snapshot for comparisons. "
             "Use view='brief' on research or read_records for five findings and evidence links. "
@@ -215,15 +219,15 @@ def build_mcp_server(
         name="search_capabilities",
         annotations=local,
         description=(
-            "Find tools by task, publisher domain or URL. Returns input schemas, "
+            "Find tools by task, publisher domain or URL. A kind=workflow result includes "
+            "a plan and guide. Use capabilities_only for operations. Returns input schemas, "
             "local setup requirements and dated sample outcomes when available."
         ),
     )
-    async def search_capabilities(query: str = "", limit: int = 3) -> list[JsonValue]:
-        return [
-            match.model_dump(mode="json")
-            for match in registry.search_capabilities(query, limit=max(1, min(limit, 100)))
-        ]
+    async def search_capabilities(
+        query: str = "", limit: int = 3, capabilities_only: bool = False
+    ) -> list[JsonValue]:
+        return search_tasks(registry, query, limit, capabilities_only=capabilities_only)
 
     @server.tool(
         name="discover",
@@ -324,6 +328,21 @@ def build_mcp_server(
             return _validation_error(exc)
 
     service = Research(registry, gateway, settings.timeout_for)
+
+    sessions: WeakKeyDictionary[ServerSession, SessionStore] = WeakKeyDictionary()
+
+    def session_store() -> SessionStore:
+        client = server.get_context().request_context.session
+        return sessions.setdefault(client, SessionStore(settings.session_dir))
+
+    @server.resource("pergamon://sessions/{token}/table.csv", mime_type="text/csv")
+    async def session_csv(token: str) -> str:
+        """Accumulated table for an agent run. No publisher calls."""
+        result = await run_agent(service, session_store(), AgentRequest(
+            topic="session", query=token, inputs={"part": "csv"}
+        ))
+        assert result.csv is not None
+        return result.csv
 
     evidence: WeakKeyDictionary[ServerSession, Held] = WeakKeyDictionary()
 
@@ -435,8 +454,15 @@ def build_mcp_server(
 
     @server.tool(
         name="research",
-        annotations=read,
+        annotations=read if settings.session_dir is None else ToolAnnotations(
+            readOnlyHint=False, destructiveHint=False, openWorldHint=True
+        ),
         description=(
+            "Use topic=agent, query=a task for an offline preview. Pass run unchanged to "
+            "collect answers, max_pages bounds publisher windows (default 1). "
+            "Pass next_page, citation or export for offline reads, next_search or refresh "
+            "for publisher reads. topic=session, query=ID, inputs={part:detail,key:row.key} "
+            "opens citations. Other parts: show, csv, report, changes, continue, refresh. "
             "One question across multiple sources. Pass a subject, company name or keywords as "
             "query. See pergamon://topics for source groups. Jobs takes one tag. "
             "limit is per source. preview lists exact "
@@ -453,18 +479,39 @@ def build_mcp_server(
         ),
     )
     async def research(
-        topic: Topic | Literal["workflow", "document", "evidence", "investigation"],
+        topic: Topic | Literal[
+            "workflow", "document", "evidence", "investigation", "agent", "session"
+        ],
         query: Query,
         limit: Limit | None = None,
         providers: list[str] | None = None,
-        preview: bool = False,
+        preview: StrictBool | None = None,
         fresh: bool = False,
         first_available: bool = False,
         inputs: dict[str, JsonValue] | None = None,
         previous: Snapshot | None = None,
         view: Literal["full", "brief"] = "full",
+        max_pages: int | None = None,
     ) -> dict[str, JsonValue]:
         try:
+            if topic in ("agent", "session"):
+                if (providers is not None or previous is not None
+                        or first_available or view != "full"):
+                    raise InvalidOptions("Agent tasks choose sources and return grouped answers.")
+                task = AgentRequest(
+                    topic=topic, query=query, inputs=inputs or {}, limit=limit, fresh=fresh,
+                    preview=True if preview is None else preview,
+                    max_pages=1 if max_pages is None else max_pages,
+                )
+                store = (SessionStore() if topic == "agent" and task.preview else session_store())
+                reply = await run_agent(service, store, task)
+                payload = reply.model_dump(mode="json", exclude_none=True)
+                if reply.export:
+                    payload["csv_uri"] = f"pergamon://sessions/{reply.session}/table.csv"
+                return payload
+            if max_pages is not None:
+                raise InvalidOptions("max_pages requires topic=agent or session.")
+            preview = bool(preview)
             if topic in ("evidence", "document", "investigation"):
                 if providers is not None or previous is not None or first_available:
                     raise InvalidOptions("Provider and snapshot options require a search.")
@@ -506,6 +553,8 @@ def build_mcp_server(
             )
             result = await service.search(search, str(uuid.uuid4()))
             return render(result, view, search)
+        except OSError:
+            return _error(InvalidOptions("Could not save evidence. Check the session directory."))
         except PergamonError as exc:
             return _error(exc)
         except ValidationError as exc:

@@ -9,6 +9,19 @@ Pergamon is a self-hosted gateway to public and open data sources. Every capabil
 normalized JSON with provenance and shared primitives. Never construct arbitrary upstream URLs yourself — Pergamon is
 not an open proxy; it executes only registered provider capabilities.
 
+## Ask for a table
+
+Start with `research(topic="agent", query=task)` or `pergamon agent "TASK"` for an offline preview.
+Resolve missing inputs and check the scope before passing `run` to research or using `--run`.
+The first five answers group records by subject. Follow `citation` with the selected row key
+to check the original fields. Use `next_page` and `export` to read the saved result.
+Only `next_search` and `refresh` authorize more publisher reads. Bound them with `max_pages`.
+Check gaps and coverage before reporting a total. Save the session ID privately. Reopening
+across processes needs a host-configured `PERGAMON_SESSION_DIR` or CLI `--session-dir`.
+
+For individual operations, `plan` can return `handoff.skill_uri`, `handoff.cli_argv` and
+`handoff.mcp`. Search results with `kind="workflow"` are plans.
+
 ## Repeat a job
 
 For a named job start with `plan` using `task="workflow NAME"` and the known `inputs`.

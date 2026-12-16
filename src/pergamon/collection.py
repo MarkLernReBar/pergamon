@@ -108,6 +108,8 @@ def combine(reports: list[WorkflowReport]) -> WorkflowReport:
     ]
     collected = _merged_coverage(pages, rows, following, stop, failures, problems)
     status = _merged_status(pages, rows, following, stop, failures, problems)
+    if status == "complete" and (collected.drift or collected.budgets):
+        status = "partial"
     guidance = _guidance(
         pages, rows, sources, status, following, stop, failures, collected, problems
     )
@@ -185,6 +187,13 @@ def _continuation(reports: list[WorkflowReport]) -> tuple[WorkflowRequest | None
             "The last collected page keeps a failed or incomplete source read, so the next "
             "page is not confirmed; re-run that page to repair the collection."
         )
+    if (
+        isinstance(recipe, Erate)
+        and last.coverage.total is not None
+        and recipe.inputs.page * recipe.limit >= last.coverage.total
+    ):
+        # Socrata suggests another offset on any full page, including an exact final page.
+        return None, None
     source = _paging_source(last)
     if source is None:
         return None, (
@@ -287,6 +296,8 @@ def _advanced(recipe: WorkflowRequest, source: SourceResult) -> WorkflowRequest 
 
 def _step(call: RecordCall, following: RecordCall) -> _Step | None:
     """The numbered page or offset the publisher's own continuation advances."""
+    if (call.provider, call.capability) != (following.provider, following.capability):
+        return None
     changed = {
         key
         for key in call.options.keys() | following.options.keys()
@@ -295,8 +306,8 @@ def _step(call: RecordCall, following: RecordCall) -> _Step | None:
     if changed not in ({"page"}, {"offset"}):
         return None
     field = next(iter(changed))
-    current = call.options[field]
-    confirmed = following.options[field]
+    current = call.options.get(field)
+    confirmed = following.options.get(field)
     if isinstance(current, bool) or not isinstance(current, int):
         return None
     if isinstance(confirmed, bool) or not isinstance(confirmed, int):
@@ -390,6 +401,11 @@ def _absorb(kept: Row, later: Row) -> None:
                 kept.conflicts[name] = [current, cell]
             else:
                 listed.append(cell)
+    for name, cells in later.conflicts.items():
+        existing = kept.conflicts.setdefault(name, [])
+        for cited in cells:
+            if cited not in existing:
+                existing.append(cited)
     for name, link in later.links.items():
         kept.links.setdefault(name, link)
     for name, gap in later.gaps.items():
@@ -423,9 +439,13 @@ def _merged_coverage(
 ) -> _Collected:
     """Merge coverage, preserving every note and reporting drift and shortfalls."""
     coverage = pages[0].coverage.model_copy(deep=True)
+    if len(pages) > 1:
+        coverage.scope = coverage.scope.replace("One page of ", f"{len(pages)} pages of ", 1)
     limitations: list[str] = []
     for page in pages:
         for note in page.coverage.limitations:
+            if page is not pages[-1] and note.startswith("Continue with inputs."):
+                continue
             if note not in limitations:
                 limitations.append(note)
     notes: list[str] = []
@@ -556,10 +576,13 @@ def _guidance(
     collected: _Collected,
     problems: list[str],
 ) -> str:
-    sentences = [
-        f"Collected {len(pages)} consecutive {pages[0].recipe.workflow} pages with "
-        f"{len(rows)} merged rows and {len(sources)} logical source reads."
-    ]
+    workflow = pages[0].recipe.workflow
+    windows = (
+        f"{len(pages)} consecutive {workflow} pages" if len(pages) > 1 else f"one {workflow} page"
+    )
+    count = f"{len(rows)} evidence rows" if len(rows) != 1 else "one evidence row"
+    reads = f"{len(sources)} source reads" if len(sources) != 1 else "one source read"
+    sentences = [f"Collected {windows} with {count} from {reads}."]
     if following is not None:
         sentences.append(_continuation_text(following))
     elif stop is not None:

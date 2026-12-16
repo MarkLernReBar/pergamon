@@ -15,6 +15,14 @@ original notice. A pipeline or award notice is not an open solicitation. Mark
 missing deadlines as unknown. Distinguish lots and amendments using the notice ID
 and revision. Report the original notice URL and any page or coverage limits.
 
+For a cited Form 470 spreadsheet, preview `research(topic="agent", query=task)`.
+Include the state, funding year and certification dates. Set `max_pages` to the allowed
+number of publisher windows and check the preview before passing `run`. Use `next_search`
+only if more publisher reads are authorized. Use `export` to get one row per collected
+application and `citation` with its row key to inspect the original evidence. Check prior
+funding gaps separately from the number of applications. The allowable contract date
+concerns signing. Verify proposal deadlines in the solicitation and amendments.
+
 For US school and library internet bids, plan `workflow erate` with two-letter
 `state`, `funding_year`, `start_date` and `end_date` for the certification window.
 Pass `workflow.research` to `research` for preview. Run with `preview=false`.

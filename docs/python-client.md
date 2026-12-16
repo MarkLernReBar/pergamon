@@ -5,6 +5,8 @@
 Prefer no server at all? `pergamon.local` runs the same services inside your
 process — see [Run in-process without a server](#run-in-process-without-a-server).
 
+Use [Local.agent or AsyncLocal.agent](agent-sessions.md#mcp-and-python) to preview a question, collect a cited table and inspect a saved answer in Python.
+
 ## Run a named workflow
 
 Start `pergamon serve` with its default settings. Both `Client` and `AsyncClient` support the same workflow methods.

@@ -25,6 +25,18 @@ pergamon setup codex
 
 The last command previews the configuration. Run `pergamon setup codex --apply` to install it. [Claude Code and Cursor](docs/setup.md) work the same way. [Run Python in-process](docs/python-client.md) with `Local` or `AsyncLocal`. [Install the TypeScript client](clients/typescript/README.md) against your own gateway.
 
+## Ask once and keep the evidence
+
+Give the agent a question. The first command previews the exact sources offline. The second checks up to two pages of filings and writes a cited spreadsheet.
+
+```sh
+task='Which Texas schools and libraries requested internet service for FY 2027 from Dec 8 to 14, 2026?'
+pergamon agent "$task" --max-pages 2
+pergamon agent "$task" --run --max-pages 2 --session-dir "$HOME/.local/share/pergamon/texas" --csv buyers.csv
+```
+
+The first five answers show the applicants, prior providers, historical costs and document counts. The file includes every collected application. In the saved example two applicants had no prior funding match, so the command reports partial coverage (exit 3). Use the returned session ID to check a citation, resume or compare a fresh run. [CLI, Python and MCP examples](docs/agent-sessions.md).
+
 ## Get your first record
 
 Try a historical US Supreme Court citation with [uv](https://docs.astral.sh/uv/getting-started/installation/) and Git. No account, model or publisher key is needed for this example.

@@ -6,29 +6,52 @@ from typing import Literal, Self
 
 from pydantic import BaseModel, Field, JsonValue, StrictBool, model_validator
 
-from pergamon.answers import AnswerPage, RowDetail, answer_csv, answers, detail
+from pergamon.answers import AnswerPage, RowDetail, answers, detail
+from pergamon.assessment import Assessment, assess, export_answers, focus
 from pergamon.collection import next_request
 from pergamon.errors import InvalidOptions
+from pergamon.evidence_view import EvidenceView, project
+from pergamon.objectives import WebRead
 from pergamon.planning import PlanRequest, TaskPlan, build_plan
 from pergamon.questions import Changes, RowKey
 from pergamon.registry import ProviderRegistry
 from pergamon.research import Limit, Query, Research
 from pergamon.sessions import Handle, Session, SessionStore
+from pergamon.web_evidence import WebObservation
 from pergamon.workflow_models import WorkflowReport, WorkflowRequest, parse_workflow_request
 from pergamon.workflows import run_workflow
 
-Part = Literal["show", "detail", "csv", "report", "changes", "continue", "refresh"]
+Part = Literal[
+    "show",
+    "detail",
+    "csv",
+    "report",
+    "changes",
+    "continue",
+    "refresh",
+    "evidence",
+    "attach",
+    "observations",
+]
 
 
 class Selection(BaseModel, extra="forbid"):
     part: Part = "show"
     key: RowKey | None = None
+    person_name: Query | None = None
+    record_id: Query | None = None
+    fields: list[Query] | None = Field(default=None, min_length=1, max_length=50)
+    observation: WebObservation | None = None
     page: int = Field(default=1, ge=1, strict=True)
 
     @model_validator(mode="after")
     def check(self) -> Self:
-        if (self.part == "detail") != (self.key is not None):
-            raise ValueError("Supply a row key only for detail.")
+        if (self.part in ("detail", "evidence")) != (self.key is not None):
+            raise ValueError("Supply a row key only for detail or evidence.")
+        if (self.person_name or self.record_id or self.fields) and self.part != "evidence":
+            raise ValueError("Use selectors only with evidence.")
+        if (self.part == "attach") != (self.observation is not None):
+            raise ValueError("Supply one observation with attach.")
         if self.page != 1 and self.part != "show":
             raise ValueError("Use page with show to read saved answers.")
         return self
@@ -84,6 +107,11 @@ class AgentReply(BaseModel, extra="forbid"):
     refresh: AgentRequest | None = None
     changes: Changes | None = None
     detail: RowDetail | None = None
+    evidence: EvidenceView | None = None
+    assessment: Assessment | None = None
+    web_reader: WebRead | None = None
+    observations: list[WebObservation] | None = None
+    follow_up: AgentRequest | None = None
     csv: str | None = None
     report: WorkflowReport | None = None
     failure: WorkflowReport | None = None
@@ -97,14 +125,16 @@ def search_tasks(
     hits: list[JsonValue] = []
     if not capabilities_only and 0 < len(query.strip()) <= 300:
         plan = build_plan(registry, PlanRequest(task=query), enable_ask=False)
-        if plan.workflow:
+        if plan.workflow or plan.objective:
             hits.append(
                 {
-                    "kind": "workflow",
+                    "kind": "workflow" if plan.workflow else "objective",
                     "plan": plan.model_dump(mode="json", exclude_none=True),
                     "preview": {"topic": "agent", "query": query},
                 }
             )
+            if plan.objective:
+                return hits
     if len(hits) < limit:
         hits.extend(
             hit.model_dump(mode="json")
@@ -136,14 +166,45 @@ def _planned(plan: TaskPlan, request: AgentRequest) -> WorkflowRequest | None:
 
 
 async def _read(
-    store: SessionStore, saved: Session, selection: Selection, failure: WorkflowReport | None = None
+    store: SessionStore,
+    saved: Session,
+    selection: Selection,
+    registry: ProviderRegistry,
+    failure: WorkflowReport | None = None,
 ) -> AgentReply:
+    storage: Literal["directory", "memory"] = "directory" if store.directory else "memory"
+    goal = saved.objective
+    if not saved.pages or selection.part == "observations":
+        if selection.part not in ("show", "attach", "observations") or selection.page != 1:
+            raise InvalidOptions("This session has no publisher table. Use show or attach.")
+        if not goal:
+            raise InvalidOptions("No objective in this session.")
+        return AgentReply(
+            status="review",
+            session=saved.id,
+            storage=storage,
+            publisher_pages=len(saved.pages),
+            assessment=assess(goal, saved.report() if saved.pages else None, saved.observations),
+            observations=saved.observations if selection.part == "observations" else None,
+            web_reader=WebRead(objective=goal),
+            guidance=(
+                "Review the supplied passages with part=observations. External evidence "
+                "does not verify identity or mailbox ownership."
+                if saved.observations
+                else "No publisher contacted. Attach one original passage with part=attach, "
+                "observation={url, observed_at, excerpt} and preview=false."
+            ),
+        )
     report = saved.report()
     reply = AgentReply(
         status="partial" if failure else report.status,
         guidance=report.guidance,
         session=saved.id,
-        storage="directory" if store.directory else "memory",
+        storage=storage,
+        assessment=assess(goal, report, saved.observations) if goal else None,
+        web_reader=WebRead(objective=goal)
+        if goal and goal.kind in ("person", "position")
+        else None,
         publisher_pages=len(saved.pages),
         evidence_rows=len(report.rows),
         failure=failure,
@@ -155,21 +216,60 @@ async def _read(
             "Publisher read failed. Earlier pages are still available. " + failure.guidance
         )
     part = selection.part
-    if part == "report":
+    if part == "evidence" and selection.key is not None:
+        # This view must not also carry other people from the original objective.
+        reply.assessment = None
+        reply.web_reader = None
+        reply.evidence = project(
+            report,
+            selection.key,
+            person_name=selection.person_name,
+            record_id=selection.record_id,
+            fields=selection.fields,
+        )
+        reply.citation = AgentRequest(
+            topic="session",
+            query=saved.id,
+            inputs={"part": "detail", "key": selection.key},
+        )
+    elif part == "report":
         reply.report = report
     elif part == "detail" and selection.key is not None:
         reply.detail = detail(report, selection.key)
     elif part == "csv":
-        reply.csv = answer_csv(report)
+        reply.csv = export_answers(report, reply.assessment)
     elif part == "changes":
         if not saved.baseline:
             raise InvalidOptions("Refresh this session before asking for changes.")
         reply.changes = saved.changes_since(await store.load(saved.baseline))
     else:
-        view = answers(report, selection.page)
+        view = answers(report, selection.page, registry=registry)
         # Only the collected chain can authorize another window. Never reuse page one's cursor.
         view.next_search = None
+        if goal:
+            focus(view, report, goal)
         reply.result = view
+        if goal and goal.kind == "notice":
+            calls: list[JsonValue] = []
+            for row in view.rows:
+                for action in row.actions:
+                    linked = action.inputs["calls"]
+                    if not isinstance(linked, list):
+                        continue
+                    for call in linked:
+                        if (
+                            isinstance(call, dict)
+                            and call.get("provider") == "contracts-finder"
+                            and call.get("capability") == "notices.buyer_contacts"
+                            and call not in calls
+                        ):
+                            calls.append(call)
+            if calls:
+                reply.follow_up = AgentRequest(query="workflow monitor", inputs={"calls": calls})
+                reply.guidance = (
+                    "Preview follow_up to read buyer contacts for the visible notices. "
+                    "The notice list alone cannot answer the contact question."
+                )
 
         def follow(part: Part, *, budget: int = 1, **fields: JsonValue) -> AgentRequest:
             return AgentRequest(
@@ -186,6 +286,13 @@ async def _read(
             reply.next_search = follow("continue")
         if view.rows:
             reply.citation = follow("detail", key=view.rows[0].key)
+            if goal and goal.person_name:
+                reply.citation = follow(
+                    "evidence",
+                    key=view.rows[0].key,
+                    person_name=goal.person_name,
+                    record_id=goal.record_id,
+                )
             reply.export = follow("csv")
         reply.refresh = follow("refresh", budget=len(saved.pages))
         if part in ("refresh", "continue") and saved.baseline:
@@ -201,6 +308,28 @@ async def run_agent(service: Research, store: SessionStore, request: AgentReques
     if request.topic == "session":
         prior = await store.load(request.query)
         selection = Selection.model_validate(request.inputs)
+        if selection.part == "attach":
+            if not prior.objective or prior.objective.kind not in (
+                "page",
+                "person",
+                "organization",
+                "position",
+            ):
+                raise InvalidOptions("Start with a web or contact objective to attach a passage.")
+            assert selection.observation is not None
+            if prior.objective.url and prior.objective.url != selection.observation.url:
+                raise InvalidOptions("The observation must cite the requested page URL.")
+            if request.preview:
+                return AgentReply(
+                    status="preview",
+                    session=prior.id,
+                    guidance="Save one external passage in a new local session. No publisher read.",
+                    run=request.model_copy(update={"preview": False}),
+                )
+            branch = await store.checkpoint(prior.objective, prior, selection.observation)
+            return await _read(store, branch, selection, service.registry)
+        if not prior.pages:
+            return await _read(store, prior, selection, service.registry)
         if selection.part == "continue":
             following = next_request(prior.pages)
             if following is None:
@@ -211,7 +340,7 @@ async def run_agent(service: Research, store: SessionStore, request: AgentReques
                 update={"fresh": True, "previous": None, "preview": request.preview}
             )
         else:
-            return await _read(store, prior, selection)
+            return await _read(store, prior, selection, service.registry)
     else:
         plan = build_plan(
             service.registry,
@@ -220,7 +349,13 @@ async def run_agent(service: Research, store: SessionStore, request: AgentReques
         )
         ready = _planned(plan, request)
         if ready is None:
+            if plan.web_reader and plan.objective and not request.preview:
+                question = await store.checkpoint(plan.objective)
+                return await _read(store, question, selection, service.registry)
             return AgentReply(
+                assessment=assess(plan.objective) if plan.objective else None,
+                web_reader=plan.web_reader,
+                run=request.model_copy(update={"preview": False}) if plan.web_reader else None,
                 status="review"
                 if plan.question_status in (None, "ready")
                 else plan.question_status,
@@ -234,11 +369,17 @@ async def run_agent(service: Research, store: SessionStore, request: AgentReques
             status="preview",
             plan=plan,
             preview=preview,
+            assessment=assess(plan.objective) if plan and plan.objective else None,
             guidance="No publisher contacted. Check the scope and pass run to research.",
             run=request.model_copy(update={"preview": False}),
         )
     saved, failure = await store.collect(
-        service, workflow, request.max_pages, prior=prior, refresh=selection.part == "refresh"
+        service,
+        workflow,
+        request.max_pages,
+        prior=prior,
+        refresh=selection.part == "refresh",
+        objective=plan.objective if plan else None,
     )
     if saved is None:
         assert failure is not None
@@ -246,6 +387,7 @@ async def run_agent(service: Research, store: SessionStore, request: AgentReques
             status="failed",
             guidance=failure.guidance,
             failure=failure,
+            assessment=assess(plan.objective) if plan and plan.objective else None,
             session=prior.id if prior else None,
         )
-    return await _read(store, saved, selection, failure)
+    return await _read(store, saved, selection, service.registry, failure)

@@ -8,8 +8,16 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, StrictBool, ValidationError
 
 from pergamon.alternatives import Alternative, alternative_name, requested_alternative
-from pergamon.errors import PergamonError, ProviderNotConfigured
-from pergamon.handoff import _ALTERNATIVES_SKILL, _PROVIDER_SKILLS, Handoff, for_calls, for_workflow
+from pergamon.errors import InvalidOptions, PergamonError, ProviderNotConfigured
+from pergamon.handoff import (
+    _ALTERNATIVES_SKILL,
+    _PROVIDER_SKILLS,
+    Handoff,
+    for_calls,
+    for_workflow,
+    keep_objective,
+)
+from pergamon.objectives import Objective, WebRead, buyer_options, objective_for, page_objective
 from pergamon.providers.portals import publishers
 from pergamon.registry import ProviderRegistry
 from pergamon.research import (
@@ -50,6 +58,8 @@ QuestionStatus = Literal["ready", "clarify", "unsupported", "unavailable", "revi
 
 class TaskPlan(BaseModel):
     route: Literal["identifier", "discovery", "unmatched", "alternative", "workflow"]
+    objective: Objective | None = None
+    web_reader: WebRead | None = None
     workflow: WorkflowPlan | None = None
     question_status: QuestionStatus | None = Field(
         default=None, description="Local decision when question interpretation is enabled."
@@ -87,6 +97,100 @@ def _with_handoff(plan: TaskPlan) -> TaskPlan:
 
 
 def build_plan(
+    registry: ProviderRegistry, request: PlanRequest, *, enable_ask: bool
+) -> TaskPlan:
+    original = request
+    try:
+        goal, inputs = objective_for(request.task, request.inputs)
+    except InvalidOptions as exc:
+        return TaskPlan(
+            route="unmatched", question_status="clarify", calls=[], candidates=[],
+            guidance=exc.message,
+        )
+    except ValidationError as exc:
+        return TaskPlan(
+            route="unmatched", question_status="clarify", calls=[], candidates=[],
+            guidance="Check the requested subject and fields. " + ". ".join(
+                ".".join(map(str, error["loc"])) + " " + error["msg"] for error in exc.errors()
+            ),
+        )
+    if (options := buyer_options(request.task, inputs)) is not None:
+        call = RecordCall(provider="contracts-finder", capability="notices.search", options=options)
+        candidate = _check(registry, call)
+        ready = candidate.status == "ready"
+        result = _with_handoff(TaskPlan(
+            route="discovery", candidates=[candidate], calls=[call] if ready else [],
+            objective=goal, question_status="ready" if ready else "clarify",
+            guidance=(
+                "Search UK Contracts Finder. Preview the returned actions for buyer contacts. "
+                "Each address is scoped to the organization and notice."
+                if ready else "Check the Contracts Finder keyword, size and status."
+            ),
+        ))
+        if ready and result.handoff:
+            keep_objective(result.handoff, request.task, request.inputs)
+        return result
+    if goal and goal.kind in ("person", "organization", "position"):
+        if goal.role and goal.role.casefold() == "superintendent" and not (
+            goal.location or goal.domain or goal.url
+        ):
+            return TaskPlan(
+                route="unmatched", question_status="clarify", objective=goal,
+                calls=[], candidates=[],
+                guidance="Which district? Supply its city and state in location or its domain.",
+            )
+        if (goal.url or not (goal.company and goal.location)
+                or goal.role and goal.role.casefold() == "superintendent"):
+            return _external(goal)
+        hints: dict[str, JsonValue] = {"query": goal.company, "location": goal.location}
+        if goal.domain:
+            hints["website"] = goal.domain
+        if any(k in inputs and inputs[k] != v for k, v in hints.items()) or (
+            inputs.get("mode", "company") != "company"
+        ):
+            return TaskPlan(
+                route="unmatched", question_status="clarify", objective=goal,
+                calls=[], candidates=[], guidance="Resolve the conflicting company inputs.",
+            )
+        request = request.model_copy(
+            update={"task": "workflow prospect", "inputs": {**inputs, **hints}}
+        )
+    elif goal and goal.kind == "page":
+        return _external(goal)
+    elif goal:
+        request = request.model_copy(update={"inputs": inputs})
+    result = _route(registry, request, enable_ask=enable_ask)
+    if result.route == "unmatched" and not request.inputs and not goal:
+        if page := page_objective(request.task):
+            return _external(page)
+    if result.workflow and result.workflow.research and result.workflow.name == "monitor":
+        calls = result.workflow.research.inputs["calls"]
+        if not goal and isinstance(calls, list) and calls and all(
+            isinstance(c, dict) and c.get("provider") == "contracts-finder"
+            and c.get("capability") == "notices.buyer_contacts" for c in calls
+        ):
+            goal = Objective(kind="notice", fields=["contact_email"])
+    result.objective = goal
+    if goal and result.handoff and result.question_status in ("ready", None):
+        keep_objective(result.handoff, original.task, original.inputs)
+        result.guidance = "Preview with handoff.mcp or handoff.cli_argv to keep the objective."
+    return result
+
+
+def _external(goal: Objective) -> TaskPlan:
+    return TaskPlan(
+        route="unmatched", question_status="review", calls=[], candidates=[], objective=goal,
+        web_reader=WebRead(objective=goal),
+        guidance=(
+            "Use an authorized web reader for the original publication. Pergamon will not "
+            "fetch the page. Run to save the question locally, then attach a cited passage."
+            + (" For a directory search supply company and location (US city and state)."
+               if goal.kind in ("organization", "person") and not goal.url else "")
+        ),
+    )
+
+
+def _route(
     registry: ProviderRegistry, request: PlanRequest, *, enable_ask: bool
 ) -> TaskPlan:
     links = re.findall(r"https://[^\s]+", request.task)

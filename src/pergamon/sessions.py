@@ -11,10 +11,12 @@ from pydantic import BaseModel, Field, StringConstraints, ValidationError, model
 
 from pergamon.collection import combine, next_request
 from pergamon.errors import InvalidOptions
+from pergamon.objectives import Objective
 from pergamon.private_files import write_private
 from pergamon.questions import Changes
 from pergamon.research import Research
 from pergamon.tables import compare_entries, row_fingerprints
+from pergamon.web_evidence import WebObservation
 from pergamon.workflow_models import WorkflowReport, WorkflowRequest
 from pergamon.workflows import run_workflow
 
@@ -22,13 +24,23 @@ Handle = Annotated[str, StringConstraints(pattern=r"^[a-f0-9]{32}$")]
 
 
 class Session(BaseModel, extra="forbid"):
-    version: Literal[1] = 1
+    version: Literal[1, 2] = 1
     id: Handle = Field(default_factory=lambda: uuid4().hex)
     baseline: Handle | None = None
-    pages: list[WorkflowReport] = Field(min_length=1)
+    pages: list[WorkflowReport]
+    objective: Objective | None = None
+    observations: list[WebObservation] | None = None
 
     @model_validator(mode="after")
     def check_chain(self) -> Self:
+        if self.version == 1 and (
+            not self.pages or self.objective or self.observations is not None
+        ):
+            raise ValueError("Version 1 requires a publisher report and no external evidence.")
+        if self.version == 2 and self.objective is None:
+            raise ValueError("Research sessions require an objective.")
+        if not self.pages and self.baseline:
+            raise ValueError("A web handoff has no publisher baseline.")
         previous: WorkflowRequest | None = None
         for i, page in enumerate(self.pages):
             if page.snapshot is None or page.status not in ("complete", "partial", "empty"):
@@ -39,9 +51,13 @@ class Session(BaseModel, extra="forbid"):
         return self
 
     def report(self) -> WorkflowReport:
+        if not self.pages:
+            raise InvalidOptions("No publisher table in this session. Use show or attach.")
         return combine(self.pages)
 
     def changes_since(self, before: Session) -> Changes:
+        if not before.pages or not self.pages:
+            raise InvalidOptions("Only publisher tables can be compared.")
         if before.pages[0].recipe.query_hash() != self.pages[0].recipe.query_hash():
             raise InvalidOptions("Compare only the same original query and limits.")
 
@@ -92,6 +108,26 @@ class SessionStore:
         else:
             write_private(self.directory / f"{session.id}.json", payload)
 
+    async def checkpoint(
+        self,
+        objective: Objective,
+        prior: Session | None = None,
+        observation: WebObservation | None = None,
+    ) -> Session:
+        """Save a question or branch on a supplied passage, without changing publisher rows."""
+        observations = list(prior.observations or []) if prior else []
+        if observation and observation not in observations:
+            observations.append(observation)
+        session = Session(
+            version=2,
+            objective=objective,
+            observations=observations,
+            pages=prior.pages if prior else [],
+            baseline=prior.baseline if prior else None,
+        )
+        await asyncio.to_thread(self._save, session)
+        return session
+
     async def collect(
         self,
         service: Research,
@@ -99,11 +135,13 @@ class SessionStore:
         max_pages: int,
         *,
         prior: Session | None = None,
+        objective: Objective | None = None,
         refresh: bool = False,
     ) -> tuple[Session | None, WorkflowReport | None]:
         """Branch on resume so parallel readers never replace another agent's evidence."""
         if max_pages < 1 or request.preview:
             raise InvalidOptions("Collection requires a live request and a positive page budget.")
+        objective = prior.objective if prior else objective
         token = uuid4().hex
         pages = list(prior.pages) if prior and not refresh else []
         baseline = (prior.id if refresh else prior.baseline) if prior else None
@@ -113,7 +151,14 @@ class SessionStore:
             if page.status == "failed":
                 return session or (prior if not refresh else None), page
             pages.append(page)
-            session = Session(id=token, baseline=baseline, pages=pages)
+            session = Session(
+                id=token,
+                baseline=baseline,
+                pages=pages,
+                version=2 if objective else 1,
+                objective=objective,
+                observations=prior.observations if prior else None,
+            )
             await asyncio.to_thread(self._save, session)
             following = next_request(pages)
             if following is None:

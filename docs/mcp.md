@@ -8,6 +8,8 @@ Pergamon exposes the same registry and gateway through a Model Context Protocol 
 
 Start with `research(topic="agent", query=task)`. It previews offline. Check the inputs and pass the returned `run` to `research`. The first five answers group supporting records by application, job or company. Use `citation` to inspect the first answer and `export` for the accumulated CSV. Pass `next_page` to read locally and `next_search` to contact the publisher again. Configure `PERGAMON_SESSION_DIR` on the host to reopen across connections. [Scope, comparisons and examples](agent-sessions.md).
 
+Check `assessment` for the requested fact. Preview `follow_up` or one of `result.rows[].actions` before authorizing another read. [Select a person or field, or attach a supplied passage](agent-evidence.md).
+
 For [business prospects](prospecting.md), try `research(topic="agent", query="Find plumbers in Austin, TX")`. Directory comparisons stay with the business site. Chicago license events also offer a separate `directory_preview` action.
 
 ## Start with a small response

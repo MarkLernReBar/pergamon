@@ -15,6 +15,14 @@ and addresses before joining to a license. Keep branches separate. A license can
 establish purchase intent. Preview a local list or event export with `pergamon prospects FILE`.
 Use `--run --csv NEW_FILE` to collect the selected list. Never infer a missing email.
 
+Use `person_name` inside agent inputs to narrow a company lookup. Inspect `assessment` even
+when the publisher read is complete. Use `topic="session", query=id` with
+`inputs={"part":"evidence","key":key,"person_name":name}` for one person's cited fields.
+Keep all alternatives. For a `web_reader` request, use your authorized reader. Preview
+`part="attach"` with one `observation` containing `url`, `observed_at` and verbatim
+`excerpt`. Save only with permission and use the new session ID. A shared domain or a
+printed address cannot verify identity, current employment or mailbox ownership.
+
 For a single directory, start with the company name and a city, state or ZIP when the name is ambiguous.
 Use `allbiz:businesses.search` to find the public listing, then pass the returned
 business URL to `allbiz:profiles.get`. The profile returns the organization plus

@@ -41,6 +41,7 @@ from pydantic import BaseModel, JsonValue, ValidationError
 
 from pergamon.agent import AgentReply, AgentRequest, run_agent
 from pergamon.answer import ask
+from pergamon.answers import DirectoryPreview, RecordAction
 from pergamon.cache import build_cache
 from pergamon.client import AskUnavailable
 from pergamon.config import Settings
@@ -340,10 +341,15 @@ class AsyncLocal:
         self._require_open()
         return await batch(self._service, path, run=run, limit=limit)
 
-    async def agent(self, request: AgentRequest | Mapping[str, JsonValue]) -> AgentReply:
+    async def agent(
+        self, request: AgentRequest | RecordAction | DirectoryPreview | Mapping[str, JsonValue]
+    ) -> AgentReply:
         """Preview a task, collect a bounded result, or reopen a session."""
         self._require_open()
-        payload = request.model_dump() if isinstance(request, AgentRequest) else request
+        payload = (
+            request.model_dump()
+            if isinstance(request, (AgentRequest, RecordAction, DirectoryPreview)) else request
+        )
         return await run_agent(self._service, self._sessions, AgentRequest.model_validate(payload))
 
     async def run_workflow(
@@ -495,7 +501,9 @@ class Local:
         """Process a local business CSV through the same prospecting workflow."""
         return self._call(self._core.prospects(path, run=run, limit=limit))
 
-    def agent(self, request: AgentRequest | Mapping[str, JsonValue]) -> AgentReply:
+    def agent(
+        self, request: AgentRequest | RecordAction | DirectoryPreview | Mapping[str, JsonValue]
+    ) -> AgentReply:
         """Pass an AgentRequest or the same arguments as the research tool."""
         return self._call(self._core.agent(request))
 

@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import csv
+import io
 import json
 import sys
 from collections.abc import Sequence
@@ -14,7 +16,7 @@ from pydantic import JsonValue, ValidationError
 from pergamon import __version__
 from pergamon.agent import AgentRequest, Part, run_agent, search_tasks
 from pergamon.answer import ask
-from pergamon.answers import answer_csv
+from pergamon.assessment import export_answers
 from pergamon.brief import brief
 from pergamon.cache import build_cache
 from pergamon.config import Settings
@@ -83,7 +85,7 @@ def _parser() -> argparse.ArgumentParser:
     target = agent.add_mutually_exclusive_group(required=True)
     target.add_argument("task", nargs="?", help="Question, identifier or workflow NAME")
     target.add_argument("--session", help="ID of a saved local session")
-    agent.add_argument("--inputs", help="Additional task inputs as a JSON object")
+    agent.add_argument("--inputs", help="JSON task inputs or saved selectors. Use - for stdin.")
     agent.add_argument("--run", action="store_true", help="Allow publisher reads")
     agent.add_argument("--limit", type=int,
                        help="Records per source, default 20. Prospect defaults to 3 sites.")
@@ -92,7 +94,10 @@ def _parser() -> argparse.ArgumentParser:
     agent.add_argument("--session-dir", type=Path, help="Private directory for local evidence")
     agent.add_argument("--part", choices=get_args(Part), help="What to read from --session")
     agent.add_argument("--page", type=int, help="Local answer page for show")
-    agent.add_argument("--key", help="Answer key for detail")
+    agent.add_argument("--key", help="Answer key for detail or evidence")
+    agent.add_argument("--person-name", help="Exact full name for --part evidence")
+    agent.add_argument("--record-id", help="Publisher record for --part evidence")
+    agent.add_argument("--field", action="append", help="Field for --part evidence (repeatable)")
     agent.add_argument("--fresh", action="store_true", help="Bypass cached results")
     agent.add_argument("--csv", type=Path, help="Save the accumulated table to a new file")
     prospects = subparsers.add_parser(
@@ -447,22 +452,31 @@ async def _workflow(args: argparse.Namespace, service: Research) -> int:
 async def _agent(args: argparse.Namespace, service: Research, settings: Settings) -> int:
     directory = args.session_dir or settings.session_dir
     store = SessionStore(directory)
-    if args.session is not None:
-        if directory is None or args.inputs is not None:
-            raise ValueError("Reopen with --session-dir or PERGAMON_SESSION_DIR and no --inputs.")
-        inputs = {k: v for k, v in (("part", args.part), ("page", args.page),
-                                     ("key", args.key)) if v is not None}
-    else:
-        if any(v is not None for v in (args.part, args.page, args.key)):
-            raise ValueError("--part, --page and --key require --session.")
-        inputs = json.loads(args.inputs if args.inputs is not None else "{}")
+    raw = sys.stdin.read() if args.inputs == "-" else args.inputs
+    inputs = json.loads(raw if raw is not None else "{}")
+    if not isinstance(inputs, dict):
+        raise ValueError("--inputs must be a JSON object.")
+    selectors = {
+        "part": args.part, "page": args.page, "key": args.key, "person_name": args.person_name,
+        "record_id": args.record_id, "fields": args.field,
+    }
+    for name, value in selectors.items():
+        if value is None:
+            continue
+        if args.session is None:
+            raise ValueError("Saved answer selectors require --session.")
+        if name in inputs:
+            raise ValueError(f"Specify {name} only once.")
+        inputs[name] = value
+    if args.session is not None and directory is None:
+        raise ValueError("Reopen with --session-dir or PERGAMON_SESSION_DIR.")
     request = AgentRequest(
         topic="session" if args.session is not None else "agent",
         query=args.task if args.session is None else args.session, inputs=inputs,
         preview=not args.run, fresh=args.fresh, limit=args.limit, max_pages=args.max_pages,
     )
     if args.csv:
-        if args.part not in (None, "show", "continue", "refresh"):
+        if args.session and inputs.get("part") not in (None, "show", "continue", "refresh"):
             raise ValueError("Use --csv with a task or a saved session's answers.")
         if args.csv.exists() or args.csv.is_symlink():
             raise ValueError("Choose a new CSV filename. The destination exists.")
@@ -472,7 +486,7 @@ async def _agent(args: argparse.Namespace, service: Research, settings: Settings
         sys.stdout.write(reply.csv)
         return code
     payload = reply.model_dump(mode="json", exclude_none=True)
-    if reply.run:
+    if reply.run and reply.preview and args.inputs != "-":
         payload["guidance"] = (
             "Offline preview. No publisher contacted or file written. "
             f"Check preview.calls. The publisher page budget is {args.max_pages}. "
@@ -480,6 +494,8 @@ async def _agent(args: argparse.Namespace, service: Research, settings: Settings
             "--session-dir DIR to save evidence. Execute run_argv to run. "
             "Use the saved result's reopen_argv to inspect it offline."
         )
+        payload["run_argv"] = ["pergamon", "agent", *args.agent_argv, "--run"]
+    if reply.run and not reply.preview and args.inputs != "-":
         payload["run_argv"] = ["pergamon", "agent", *args.agent_argv, "--run"]
     if reply.session:
         if directory:
@@ -498,11 +514,10 @@ async def _agent(args: argparse.Namespace, service: Research, settings: Settings
             payload["guidance"] += " Use --session-dir on a run to retain citations and resume."
         if args.csv and reply.result and reply.result.total:
             merged = (await store.load(reply.session)).report()
-            table = answer_csv(merged)
+            table = export_answers(merged, reply.assessment)
             write_private(args.csv, table, replace=False)
             payload["csv_file"] = str(args.csv)
-            payload["csv_rows"] = (reply.result.total if merged.recipe.workflow == "erate"
-                                   else len(merged.rows))
+            payload["csv_rows"] = sum(1 for _ in csv.DictReader(io.StringIO(table)))
     print(json.dumps(payload, ensure_ascii=False))
     return code
 

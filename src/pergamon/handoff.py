@@ -107,6 +107,14 @@ class Handoff(BaseModel):
     mcp: HandoffAction | None = None
 
 
+def keep_objective(handoff: Handoff, task: str, inputs: dict[str, JsonValue]) -> None:
+    """A raw workflow call only carries publisher inputs. Replay the full task instead."""
+    handoff.cli_argv = ["pergamon", "agent", task, "--inputs", json.dumps(inputs)]
+    handoff.mcp = HandoffAction(
+        tool="research", arguments={"topic":"agent", "query":task, "inputs":inputs, "preview":True}
+    )
+
+
 def _skill(name: str | None) -> tuple[str, str] | None:
     """The name and URI only when that guide exists in the installed catalog."""
     if name and any(entry.name == name for entry in list_skills()):

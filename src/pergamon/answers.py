@@ -3,7 +3,9 @@
 ``answers`` projects the rows a caller can act on: one E-rate application per row with
 its linked prior funding and bid documents, one company per row with its parent
 evidence, and one concise row per record for the other named workflows. ``detail``
-reopens the original cited rows for one answer. The caller validates the report first
+reopens the original cited rows for one answer. Every answer also carries compact
+provenance for its supporting records and, when those records publish follow-up
+reads, the reads as preview agent requests. The caller validates the report first
 (see :meth:`pergamon.workflow_models.WorkflowReport.revalidated`); these functions read
 saved rows only and never claim a page is the whole answer — coverage, limitations and
 every gap or conflict stay visible.
@@ -23,10 +25,13 @@ from typing import Literal
 from pydantic import BaseModel, Field, JsonValue
 
 from pergamon.brief import PAGE_SIZE
-from pergamon.errors import InvalidOptions
+from pergamon.contracts import ExecuteRequest
+from pergamon.errors import CapabilityNotFound, InvalidOptions, ProviderNotFound
 from pergamon.exports import ExportRejected, ExportStatus, cited_rows, result_status
+from pergamon.primitives import PrimitiveKind
 from pergamon.questions import Coverage, Fact, Row
-from pergamon.research import SourceResult
+from pergamon.registry import ProviderRegistry
+from pergamon.research import Record, SourceResult
 from pergamon.tables import _csv_text, csv_lines
 from pergamon.workflow_models import Erate, Prospect, WorkflowReport
 
@@ -84,6 +89,10 @@ _GENERIC_SKIP = frozenset(
 _FACT_LIMIT = 10
 _FACT_CHARS = 240
 
+# Follow-up reads stay bounded: one answer never carries an unbounded action list.
+_ACTION_LIMIT = 6
+_PROVENANCE_LIMIT = 8
+
 
 class DirectoryPreview(BaseModel, extra="forbid"):
     """Send to research to preview possible directory matches for a license holder."""
@@ -91,6 +100,42 @@ class DirectoryPreview(BaseModel, extra="forbid"):
     topic: Literal["agent"] = "agent"
     query: Literal["workflow prospect"] = "workflow prospect"
     inputs: dict[str, str]
+    preview: Literal[True] = True
+
+
+class RecordProvenance(BaseModel, extra="forbid"):
+    """Compact published provenance for one supporting record behind an answer."""
+
+    record_id: str
+    provider: str
+    kind: PrimitiveKind | None = Field(
+        default=None,
+        description="How the publisher models the record. A notice buyer contact point is "
+        "an organization, not a person.",
+    )
+    url: str | None = Field(default=None, description="The record's own publisher link.")
+    fetched_at: str | None = Field(
+        default=None, description="When the publisher returned the record, ISO 8601."
+    )
+    published_at: str | None = Field(
+        default=None, description="Publication date the record itself carries, when it has one."
+    )
+
+
+class RecordAction(BaseModel, extra="forbid"):
+    """One follow-up publisher read as a preview agent request, consumable verbatim.
+
+    Pass the whole object (or its ``model_dump()``) to ``AgentRequest`` unchanged: the
+    monitor workflow replays exactly the call the supporting record generated, including
+    its opaque ids. Reads stay at the grain the publisher models; a notice buyer
+    contact point is the buyer organization, not a person.
+    """
+
+    topic: Literal["agent"] = "agent"
+    query: Literal["workflow monitor"] = "workflow monitor"
+    inputs: dict[str, JsonValue] = Field(
+        description='Calls carry the read as {"provider", "capability", "options"}.'
+    )
     preview: Literal[True] = True
 
 
@@ -130,6 +175,18 @@ class AnswerRow(BaseModel, extra="forbid"):
     )
     records_without_usable_cost: int | None = None
     documents: int | None = Field(default=None, description="Linked bid document rows (E-rate).")
+    actions: list[RecordAction] = Field(
+        default_factory=list,
+        description="Deduped preview agent requests replaying the follow-up reads the "
+        "supporting records themselves publish, their related reads first then the record "
+        "detail. Bounded per answer, and restricted to registered reads when a registry "
+        "is supplied to answers().",
+    )
+    provenance: list[RecordProvenance] = Field(
+        default_factory=list,
+        description="Compact provenance for the supporting records, primary first, bounded "
+        "and deduped; the full citation stays in detail().",
+    )
     flags: dict[str, str] = Field(
         default_factory=dict,
         description="Missing checks, conflicts and caveats. Keys prefixed with a row key "
@@ -252,6 +309,89 @@ def _conflict_flags(entries: list[tuple[Row, str]]) -> dict[str, str]:
 
 def _row_flags(entries: list[tuple[Row, str]]) -> dict[str, str]:
     return {**_gaps(entries), **_conflict_flags(entries)}
+
+
+def _record_index(report: WorkflowReport) -> dict[tuple[int, str], Record]:
+    """Saved records by (source position, record id). The first copy of a record wins."""
+    index: dict[tuple[int, str], Record] = {}
+    for position, source in enumerate(report.sources):
+        for record in source.records:
+            index.setdefault((position, record.id), record)
+    return index
+
+
+def _published_at(record: Record) -> str | None:
+    value = record.facts.get("published_at")
+    return value if isinstance(value, str) else None
+
+
+def _offered(call: ExecuteRequest, registry: ProviderRegistry | None) -> bool:
+    """Offer a read only when the capability is registered in this deployment."""
+    if registry is None:
+        return True
+    try:
+        registry.capability(call.provider, call.capability)
+    except (ProviderNotFound, CapabilityNotFound):
+        return False
+    return True
+
+
+def _action(call: ExecuteRequest) -> RecordAction:
+    return RecordAction(
+        inputs={
+            "calls": [
+                {"provider": call.provider, "capability": call.capability, "options": call.options}
+            ]
+        }
+    )
+
+
+@dataclass(frozen=True)
+class _Project:
+    """Per-report cited-record lookup and the follow-up reads those records publish."""
+
+    report: WorkflowReport
+    index: dict[tuple[int, str], Record]
+    registry: ProviderRegistry | None = None
+
+    def support(
+        self, entries: list[tuple[Row, str]]
+    ) -> tuple[list[RecordProvenance], list[RecordAction]]:
+        """Compact provenance and deduped follow-up reads for the cited supporting records."""
+        provenance: list[RecordProvenance] = []
+        actions: list[RecordAction] = []
+        seen_records: set[tuple[int, str]] = set()
+        seen_actions: set[str] = set()
+        for row, _prefix in entries:
+            for cell in row.fields.values():
+                identity = (cell.source, cell.record_id)
+                if identity in seen_records or (record := self.index.get(identity)) is None:
+                    continue
+                seen_records.add(identity)
+                source = self.report.sources[cell.source]
+                if len(provenance) < _PROVENANCE_LIMIT:
+                    provenance.append(
+                        RecordProvenance(
+                            record_id=record.id,
+                            provider=source.call.provider,
+                            kind=record.kind,
+                            url=record.url,
+                            fetched_at=(
+                                source.provenance.fetched_at.isoformat()
+                                if source.provenance
+                                else None
+                            ),
+                            published_at=_published_at(record),
+                        )
+                    )
+                for call in (*record.related, *([record.detail] if record.detail else [])):
+                    key = json.dumps([call.provider, call.capability, call.options], sort_keys=True)
+                    if key in seen_actions or not _offered(call, self.registry):
+                        continue
+                    seen_actions.add(key)
+                    if len(actions) < _ACTION_LIMIT:
+                        actions.append(_action(call))
+        return provenance, actions
 
 
 def _facts(row: Row, workflow: str) -> dict[str, JsonValue]:
@@ -396,7 +536,7 @@ def _next_search(report: WorkflowReport) -> JsonValue | None:
     return None
 
 
-def _erate_answer(group: _Group, shared: dict[str, int]) -> AnswerRow:
+def _erate_answer(group: _Group, shared: dict[str, int], project: _Project) -> AnswerRow:
     primary = group.primary
     facts = _facts(primary, "erate")
     providers: set[str] = set()
@@ -434,6 +574,7 @@ def _erate_answer(group: _Group, shared: dict[str, int]) -> AnswerRow:
         elif child.key.startswith("rfp:"):
             documents += 1
     flags.update(_row_flags(entries))
+    provenance, actions = project.support(entries)
     ben = _text(primary.fields.get("billed_entity_number"))
     if ben is not None and (count := shared.get(ben)):
         flags["shared_ben"] = (
@@ -450,11 +591,13 @@ def _erate_answer(group: _Group, shared: dict[str, int]) -> AnswerRow:
         records_without_usable_cost=frn_count - priced,
         prior_funding_records=frn_count,
         documents=documents,
+        actions=actions,
+        provenance=provenance,
         flags=flags,
     )
 
 
-def _company_answer(group: _Group) -> AnswerRow:
+def _company_answer(group: _Group, project: _Project) -> AnswerRow:
     primary = group.primary
     parents: dict[str, JsonValue] = {}
     for child in group.children:
@@ -475,16 +618,20 @@ def _company_answer(group: _Group) -> AnswerRow:
     facts = _facts(primary, "company")
     if parents:
         facts = {**facts, "parents": parents}
+    entries = [(primary, ""), *[(child, f"{child.key}:") for child in group.children]]
+    provenance, actions = project.support(entries)
     return AnswerRow(
         key=primary.key,
         name=_text(primary.fields.get("legal_name")) or _text(primary.fields.get("title")),
         url=_text(primary.fields.get("url")),
         facts=facts,
-        flags=_row_flags([(primary, ""), *[(child, f"{child.key}:") for child in group.children]]),
+        actions=actions,
+        provenance=provenance,
+        flags=_row_flags(entries),
     )
 
 
-def _prospect_answer(row: Row, recipe: Prospect) -> AnswerRow:
+def _prospect_answer(row: Row, recipe: Prospect, project: _Project) -> AnswerRow:
     name = _text(row.fields.get("title")) or _text(row.fields.get("legal_name"))
     keys = (
         "address",
@@ -515,6 +662,7 @@ def _prospect_answer(row: Row, recipe: Prospect) -> AnswerRow:
     follow = None
     if recipe.inputs.mode in ("new_licenses", "moves") and name and 2 <= len(name) <= 120:
         follow = DirectoryPreview(inputs={"query": name, "location": recipe.inputs.location})
+    provenance, actions = project.support([(row, "")])
     return AnswerRow(
         key=row.key,
         name=name,
@@ -523,6 +671,8 @@ def _prospect_answer(row: Row, recipe: Prospect) -> AnswerRow:
         directories=directories,
         directory_preview=follow,
         listed_people=sum(k.startswith("contact.") and k.endswith(".name") for k in row.fields),
+        actions=actions,
+        provenance=provenance,
         flags=_row_flags([(row, "")]),
     )
 
@@ -544,12 +694,15 @@ def _prospect_totals(rows: list[Row], answers: list[AnswerRow]) -> ProspectTotal
     )
 
 
-def _record_answer(row: Row, workflow: str) -> AnswerRow:
+def _record_answer(row: Row, workflow: str, project: _Project) -> AnswerRow:
+    provenance, actions = project.support([(row, "")])
     return AnswerRow(
         key=row.key,
         name=_text(row.fields.get("title")),
         url=_text(row.fields.get("url")),
         facts=_facts(row, workflow),
+        actions=actions,
+        provenance=provenance,
         flags=_row_flags([(row, "")]),
     )
 
@@ -561,24 +714,29 @@ def _status(report: WorkflowReport, operation: str) -> ExportStatus:
         raise InvalidOptions(error.message) from error
 
 
-def answers(report: WorkflowReport, page: int = 1) -> AnswerPage:
+def answers(
+    report: WorkflowReport, page: int = 1, *, registry: ProviderRegistry | None = None
+) -> AnswerPage:
     """Project a validated report into one page of concise answers.
 
     The report must already be validated (``WorkflowReport.revalidated``); no publisher
     is contacted. ``total`` counts the answers in this report only. Every unattached
-    linked row is named in ``unlinked`` and counted nowhere.
+    linked row is named in ``unlinked`` and counted nowhere. Each row carries compact
+    provenance for its supporting records and their published follow-up reads as preview
+    agent requests; pass a ``registry`` to offer only registered reads.
     """
     status = _status(report, "an answer page")
     layout = _layout(report)
     shared = _shared_bens(layout.groups) if layout.workflow == "erate" else {}
+    project = _Project(report=report, index=_record_index(report), registry=registry)
     rows = [
-        _erate_answer(group, shared)
+        _erate_answer(group, shared, project)
         if layout.workflow == "erate"
-        else _company_answer(group)
+        else _company_answer(group, project)
         if layout.workflow == "company"
-        else _prospect_answer(group.primary, report.recipe)
+        else _prospect_answer(group.primary, report.recipe, project)
         if isinstance(report.recipe, Prospect)
-        else _record_answer(group.primary, layout.workflow)
+        else _record_answer(group.primary, layout.workflow, project)
         for group in layout.groups
     ]
     totals = None
@@ -677,6 +835,7 @@ def _document_urls(children: list[Row]) -> list[str]:
 
 def _erate_csv(report: WorkflowReport, recipe: Erate, layout: _Layout) -> str:
     shared = _shared_bens(layout.groups)
+    project = _Project(report=report, index=_record_index(report))
     prior_year = recipe.inputs.funding_year - 1
     buffer = io.StringIO(newline="")
     writer = csv.writer(buffer)
@@ -717,7 +876,7 @@ def _erate_csv(report: WorkflowReport, recipe: Erate, layout: _Layout) -> str:
         )
     ]
     for group in layout.groups:
-        answer = _erate_answer(group, shared)
+        answer = _erate_answer(group, shared, project)
         primary = group.primary
         entries = [(primary, ""), *[(child, f"{child.key}:") for child in group.children]]
         facts = answer.facts

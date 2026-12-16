@@ -2,6 +2,8 @@
 
 Use `pergamon agent` for a question you want to turn into a table. It runs locally with the [normal installation](setup.md). The same request works in Python and through the compact MCP server.
 
+For a specific fact, check the [requested fields and their evidence](agent-evidence.md). You can preview linked reads, narrow an answer to one record and resume with a passage from an authorized reader.
+
 ## Try the Texas example
 
 ```sh

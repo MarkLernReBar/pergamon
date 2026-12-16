@@ -36,6 +36,8 @@ pergamon prospects events.csv
 
 The second command previews directory searches offline. [Check selected rows, enrich your own CSV or search a local market](docs/prospecting.md) · [Edit a request](https://marklernrebar.github.io/pergamon/workflows.html#prospect)
 
+**Need the buyer's contact on an open contract?** Try `pergamon agent "Find published buyer contacts for open UK software contracts"`. The result can supply the exact next read for each notice. [Follow a record, select one person or bring back evidence from your own reader](docs/agent-evidence.md).
+
 ## Ask once and keep the evidence
 
 Give the agent a question. The first command previews the exact sources offline. The second checks up to two pages of filings and writes a cited spreadsheet.

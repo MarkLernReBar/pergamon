@@ -35,6 +35,8 @@
 
   async function verify() {
     const {win, doc, byId} = await openExplorer("../docs/index.html#start");
+    const prospectLink = doc.querySelector('.find-links a[href="workflows.html#prospect"]');
+    check(prospectLink?.textContent === "Find prospects", "Missing prospect workflow entry point");
     const box = byId("quick").getBoundingClientRect();
     check(box.top >= 0 && box.bottom < win.innerHeight, "Direct link missed the quick start");
     check(doc.body.scrollWidth <= win.innerWidth, "Mobile page overflows");

@@ -170,7 +170,7 @@ def _parser() -> argparse.ArgumentParser:
     exporter = subparsers.add_parser(
         "export",
         help="Export saved rows, a brief, the next request or changes offline",
-        description="Replay a saved report offline. Export cited CSV rows, a brief, "
+        description="Replay a question or workflow offline. Export CSV rows, a brief, "
         "the next request or the evidence changed by a saved refresh.",
         epilog="pergamon export report.json --format csv > rows.csv; "
         "pergamon export report.json --format recipe; "
@@ -262,7 +262,7 @@ def _follow(evidence: Evidence, action: str, record_id: str | None) -> list[Reco
     return calls
 
 
-def _read_report(source: str) -> Report:
+def _read_report(source: str) -> Report | WorkflowReport:
     """Load one saved report exactly as refresh would, and re-check its own snapshot."""
     try:
         raw = sys.stdin.read() if source == "-" else Path(source).read_text(encoding="utf-8")
@@ -273,6 +273,9 @@ def _read_report(source: str) -> Report:
     except json.JSONDecodeError as exc:
         raise ExportRejected("invalid_json", f"Saved report is not JSON: {exc}") from exc
     try:
+        if isinstance(document, dict) and isinstance(document.get("recipe"), dict):
+            if "workflow" in document["recipe"]:
+                return WorkflowReport.model_validate(document)
         report = Report.model_validate(document)
     except ValidationError as exc:
         detail = "; ".join(
@@ -309,9 +312,24 @@ def _export(args: argparse.Namespace) -> int:
         sys.stdout.writelines(csv_lines(report))
         return _EXPORT_EXITS[status]
     if args.format == "recipe":
+        if isinstance(report, WorkflowReport):
+            recipe_status = 0 if report.status == "preview" else _EXPORT_EXITS[
+                result_status(report, "a recipe")
+            ]
+            recipe_fields = report.recipe.model_dump_json(
+                exclude={"preview", "fresh", "previous"}, exclude_none=True
+            )
+            print(recipe_fields)
+            return recipe_status
         recipe = next_recipe(report)
         print(recipe.model_dump_json(indent=2, exclude_none=True))
         return _EXPORT_EXITS[result_status(report, "a next run")]
+    if isinstance(report, WorkflowReport):
+        if report.changes is None:
+            raise ExportRejected("no_comparison", "First run workflow --refresh on this report.")
+        status = result_status(report, "a comparison")
+        print(report.changes.model_dump_json())
+        return _EXPORT_EXITS[status]
     changes = export_changes(report)
     print(changes.model_dump_json(indent=2, exclude_none=True))
     return _EXPORT_EXITS[changes.status]
@@ -358,6 +376,9 @@ def _recipe_request(args: argparse.Namespace) -> WorkflowRequest:
         raise ValueError(f"Recipe is not JSON: {error}") from error
     if not isinstance(document, dict):
         raise ValueError("A recipe must be a JSON object with workflow, inputs and optional limit.")
+    # A report serializes these two defaults even in a portable preview.
+    if document.get("preview") is False and document.get("fresh") is False:
+        del document["preview"], document["fresh"]
     extra = sorted(set(document) - _RECIPE_KEYS)
     if extra:
         raise ValueError(
@@ -440,6 +461,8 @@ async def _call(args: argparse.Namespace) -> int:
             if args.command == "refresh":
                 try:
                     prior = await asyncio.to_thread(_read_report, args.report)
+                    if isinstance(prior, WorkflowReport):
+                        raise ValueError("Use workflow --refresh for a saved workflow report.")
                     following = next_recipe(prior)
                 except ExportRejected as exc:
                     raise ValueError(exc.message) from exc
@@ -523,6 +546,16 @@ async def _call(args: argparse.Namespace) -> int:
                     )
                 elif isinstance(raw, dict) and "route" in raw:
                     prepared = TaskPlan.model_validate(raw)
+                    if prepared.workflow and prepared.workflow.research:
+                        if args.first_available or args.match_title:
+                            raise ValueError("A named workflow has its own filters.")
+                        action = prepared.workflow.research
+                        planned = parse_workflow_request({
+                            "workflow": action.query, "inputs": action.inputs,
+                            "preview": args.preview,
+                            "limit": 5 if args.limit is None else args.limit,
+                        })
+                        return _print_table(await run_workflow(service, planned, "cli"), csv=False)
                     if not prepared.calls:
                         raise ValueError(prepared.guidance)
                     raw = prepared.calls

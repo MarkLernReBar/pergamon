@@ -9,6 +9,7 @@ from pydantic import BaseModel, ConfigDict, Field, JsonValue, StrictBool, Valida
 
 from pergamon.alternatives import Alternative, alternative_name, requested_alternative
 from pergamon.errors import PergamonError, ProviderNotConfigured
+from pergamon.handoff import _ALTERNATIVES_SKILL, _PROVIDER_SKILLS, Handoff, for_calls, for_workflow
 from pergamon.providers.portals import publishers
 from pergamon.registry import ProviderRegistry
 from pergamon.research import (
@@ -57,6 +58,32 @@ class TaskPlan(BaseModel):
     candidates: list[Candidate]
     calls: list[RecordCall]
     guidance: str
+    handoff: Handoff | None = Field(
+        default=None,
+        description=(
+            "Offline next action in the caller's language, with the installed guide. "
+            "Absent for unmatched plans and never executable with missing inputs."
+        ),
+    )
+
+
+def _with_handoff(plan: TaskPlan) -> TaskPlan:
+    """Attach the offline next action. Unmatched plans stay guidance-only."""
+    if plan.route == "unmatched":
+        return plan
+    if plan.workflow is not None:
+        plan.handoff = for_workflow(plan.workflow)
+    else:
+        provider = next((call.provider for call in plan.calls), None) or next(
+            (candidate.provider for candidate in plan.candidates), None
+        )
+        skill: str | None = None
+        if plan.route == "alternative":
+            skill = _ALTERNATIVES_SKILL
+        elif provider is not None:
+            skill = _PROVIDER_SKILLS.get(provider)
+        plan.handoff = for_calls(plan.calls, skill=skill)
+    return plan
 
 
 def build_plan(
@@ -88,9 +115,11 @@ def build_plan(
                     and "state" not in proposal.required
                 ):
                     guidance = f"State {fields['state']} is set. " + guidance
-            return TaskPlan(
-                route="workflow", workflow=proposal, question_status=proposal.status,
-                calls=[], candidates=[], guidance=guidance,
+            return _with_handoff(
+                TaskPlan(
+                    route="workflow", workflow=proposal, question_status=proposal.status,
+                    calls=[], candidates=[], guidance=guidance,
+                )
             )
         return TaskPlan(
             route="unmatched", question_status="unsupported", calls=[], candidates=[],
@@ -109,14 +138,14 @@ def build_plan(
             )
             candidate = _check(registry, search)
             ready = candidate.status == "ready"
-            return TaskPlan(
+            return _with_handoff(TaskPlan(
                 route="discovery", candidates=[candidate], calls=[search] if ready else [],
                 question_status="ready" if ready else "unavailable",
                 guidance=(
                     "Search US federal awards. Verify the exact award ID and agency before "
                     "following the generated detail ID to cite the recipient."
                 ),
-            )
+            ))
         if re.search(r"\bcsv\b", request.task, re.I) and re.search(
             r"\b(?:watch|compare|change[ds]?)\b", request.task, re.I
         ):
@@ -142,8 +171,8 @@ def build_plan(
     if enable_ask or request.as_question:
         from pergamon.intent import plan_question
 
-        return plan_question(registry, request)
-    return prepare(registry, request)
+        return _with_handoff(plan_question(registry, request))
+    return _with_handoff(prepare(registry, request))
 
 
 # Match the entire input. URLs are recognized locally, never fetched or forwarded.

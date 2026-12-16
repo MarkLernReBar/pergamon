@@ -100,8 +100,8 @@
   async function verify() {
     const catalog = await (await fetch(new URL("assets/workflows.json", docs))).json();
     const expectedIds = ["company", "market", "hiring", "spending", "financials", "paper", "licenses",
-      "monitor", "erate", "growth-signals", "counterparty-risk", "property-risk"];
-    check(catalog.length === 12, "The catalog should hold all 12 workflows");
+      "monitor", "erate", "growth-signals", "counterparty-risk", "property-risk", "prospect"];
+    check(catalog.length === 13, "The catalog should hold all 13 workflows");
     check(catalog.map(w => w.id).sort().join() === expectedIds.sort().join(), "Unexpected workflow catalog");
     let saved = null;
     const savedResponse = await fetch(new URL("assets/workflow-results.json", docs));
@@ -268,6 +268,92 @@
     check(erate.byId("problems").hidden && cli(erate).inputs.state === "TX" &&
       !("page" in cli(erate).inputs) &&
       JSON.stringify(cli(erate).inputs) === JSON.stringify(expected(erateInfo)), "E-Rate request drifted");
+
+    // Prospect inputs: the mode decides which optional fields mean anything. Company looks up
+    // one business with optional anchors, market lists a category, and the license-event
+    // modes need an ordered date window inside Chicago.
+    const prospectInfo = catalog.find(w => w.id === "prospect");
+    check(prospectInfo, "The prospect workflow is missing");
+    const prospect = await open("#prospect");
+    await ready(prospect);
+    check(prospect.byId("wf-title").textContent === prospectInfo.title, "Wrong workflow for #prospect");
+    check(prospect.byId("in-query") && prospect.byId("in-location") && prospect.byId("in-mode") &&
+      prospect.byId("in-website") && prospect.byId("in-phone") && prospect.byId("in-start_date") &&
+      prospect.byId("in-end_date"), "Prospect inputs missing");
+    check(prospect.byId("in-mode").tagName === "SELECT" &&
+      [...prospect.byId("in-mode").options].map(o => o.value).join() === ",company,market,new_licenses,moves",
+      "Prospect modes missing or mislabelled");
+    check(prospect.byId("in-start_date").type === "date" && prospect.byId("in-end_date").type === "date",
+      "Prospect dates should be date fields");
+    // Start from a bare company lookup whichever example the generated catalog ships.
+    for (const key of ["mode", "website", "phone", "start_date", "end_date"]) {
+      type(prospect, prospect.byId("in-" + key), "");
+    }
+    // The default company request leaves the default mode and the empty anchors out.
+    type(prospect, prospect.byId("in-query"), "coffee shop");
+    type(prospect, prospect.byId("in-location"), "Chicago, IL");
+    check(prospect.byId("problems").hidden && !("mode" in cli(prospect).inputs) &&
+      JSON.stringify(cli(prospect).inputs) ===
+        JSON.stringify(expected(prospectInfo, {query: "coffee shop", location: "Chicago, IL"})),
+      "Company-mode prospect request drifted");
+    // Website and phone anchors belong to the company mode.
+    type(prospect, prospect.byId("in-website"), "https://example.test/coffee");
+    type(prospect, prospect.byId("in-phone"), "312-555-0100");
+    check(prospect.byId("problems").hidden && cli(prospect).inputs.website === "https://example.test/coffee" &&
+      cli(prospect).inputs.phone === "312-555-0100", "Company anchors were dropped");
+    type(prospect, prospect.byId("in-mode"), "market");
+    check(!prospect.byId("problems").hidden && prospect.byId("sample").textContent === "" &&
+      /company/.test(prospect.byId("problem-list").textContent), "Market mode accepted an anchor");
+    type(prospect, prospect.byId("in-website"), "");
+    type(prospect, prospect.byId("in-phone"), "");
+    check(prospect.byId("problems").hidden && cli(prospect).inputs.mode === "market" &&
+      JSON.stringify(cli(prospect).inputs) === JSON.stringify(expected(prospectInfo,
+        {query: "coffee shop", location: "Chicago, IL", mode: "market"})), "Market request drifted");
+    // The license-event modes require both dates, ordered, before the end of time, and the
+    // recorded city. Dates are typed and edited like any other field.
+    type(prospect, prospect.byId("in-mode"), "new_licenses");
+    check(!prospect.byId("problems").hidden && prospect.byId("sample").textContent === "" &&
+      /both a start and an end date/i.test(prospect.byId("problem-list").textContent),
+      "A missing window was accepted");
+    type(prospect, prospect.byId("in-start_date"), "2026-12-01");
+    check(!prospect.byId("problems").hidden &&
+      /both a start and an end date/i.test(prospect.byId("problem-list").textContent),
+      "A half-open window was accepted");
+    type(prospect, prospect.byId("in-end_date"), "2026-11-30");
+    check(!prospect.byId("problems").hidden && /start date/i.test(prospect.byId("problem-list").textContent),
+      "A reversed window was accepted");
+    type(prospect, prospect.byId("in-end_date"), "9999-12-31");
+    check(!prospect.byId("problems").hidden && /earlier end date/i.test(prospect.byId("problem-list").textContent),
+      "An unbounded end date was accepted");
+    type(prospect, prospect.byId("in-end_date"), "2026-12-31");
+    const windowInputs = {query: "coffee shop", location: "Chicago, IL", mode: "new_licenses",
+      start_date: "2026-12-01", end_date: "2026-12-31"};
+    check(prospect.byId("problems").hidden &&
+      JSON.stringify(cli(prospect).inputs) === JSON.stringify(expected(prospectInfo, windowInputs)),
+      "License-window request drifted");
+    type(prospect, prospect.byId("in-location"), "austin, tx");
+    check(!prospect.byId("problems").hidden && /Chicago, IL/.test(prospect.byId("problem-list").textContent),
+      "A license window outside Chicago was accepted");
+    type(prospect, prospect.byId("in-location"), "chicago, il");
+    check(prospect.byId("problems").hidden && cli(prospect).inputs.location === "chicago, il",
+      "A lowercase Chicago location was refused");
+    // The same request carries across formats unchanged.
+    const windowCli = cli(prospect);
+    format(prospect, 2);
+    const prospectMcp = JSON.parse(prospect.byId("sample").textContent);
+    check(prospectMcp.topic === "workflow" && prospectMcp.query === "prospect" && prospectMcp.preview === true &&
+      prospectMcp.inputs.mode === "new_licenses" && prospectMcp.inputs.start_date === "2026-12-01" &&
+      prospectMcp.inputs.end_date === "2026-12-31" && prospectMcp.inputs.location === "chicago, il" &&
+      JSON.stringify(prospectMcp.inputs) === JSON.stringify(windowCli.inputs),
+      "Prospect MCP arguments drifted");
+    format(prospect, 0);
+    type(prospect, prospect.byId("in-mode"), "moves");
+    check(prospect.byId("problems").hidden && cli(prospect).inputs.mode === "moves",
+      "Moves mode rejected a valid window");
+    type(prospect, prospect.byId("in-mode"), "company");
+    check(!prospect.byId("problems").hidden && prospect.byId("sample").textContent === "" &&
+      /new_licenses and moves/.test(prospect.byId("problem-list").textContent),
+      "Company mode accepted a license window");
 
     // Saved examples are labelled as saved, and stay put when inputs change.
     for (const info of catalog) {
@@ -699,7 +785,7 @@
     check(bare.byId("picker").querySelector("a").getAttribute("aria-current") === "page", "Unknown anchor did not fall back");
 
     check(!window.workflowErrors.length, window.workflowErrors.join(" / "));
-    status.textContent = "PASS · Anchors, preview and run, CLI, HTTP and MCP requests, quoting, validation, monitor JSON, E-Rate inputs, hiring description, copy for agent, recipe download and reopen, refused recipe files, reviewed recipe gallery and direct links, saved examples, failure states and mobile layout";
+    status.textContent = "PASS · Anchors, preview and run, CLI, HTTP and MCP requests, quoting, validation, monitor JSON, E-Rate inputs, prospect modes and license windows, hiring description, copy for agent, recipe download and reopen, refused recipe files, reviewed recipe gallery and direct links, saved examples, failure states and mobile layout";
   }
 
   try {

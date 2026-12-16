@@ -208,6 +208,32 @@ const RULES = {
     }
     return found;
   },
+  // The prospect modes decide which optional inputs mean anything: anchors belong to the
+  // company mode, and the license-event modes need an ordered window inside Chicago.
+  prospect: (inputs) => {
+    const found = [];
+    const mode = inputs.mode || "company";
+    const events = mode === "new_licenses" || mode === "moves";
+    if (mode !== "company" && (inputs.website || inputs.phone)) {
+      found.push("A website or phone anchor applies only to the company mode.");
+    }
+    if (!events) {
+      if (inputs.start_date || inputs.end_date) {
+        found.push("Start and end dates apply only to the new_licenses and moves modes.");
+      }
+      return found;
+    }
+    if (!inputs.start_date || !inputs.end_date) {
+      found.push("Set both a start and an end date for this mode.");
+      return found;
+    }
+    if (inputs.start_date > inputs.end_date) found.push("The start date must not follow the end date.");
+    if (inputs.end_date === "9999-12-31") found.push("Choose an earlier end date.");
+    if (String(inputs.location).toLowerCase() !== "chicago, il") {
+      found.push("License events for this mode are recorded for Chicago, IL. Set the location to Chicago, IL.");
+    }
+    return found;
+  },
 };
 
 function evaluate(view) {

@@ -7,6 +7,7 @@ from pergamon.providers import (
     accounts_sources,
     advertising_archive,
     audience_sources,
+    b2b_intelligence,
     business_sources,
     census_boundaries,
     charters,
@@ -21,7 +22,9 @@ from pergamon.providers import (
     finance_sources,
     fleet_sales,
     hiring_sources,
+    ip_company,
     knowledge_sources,
+    lakehouse,
     licenses_sources,
     listed_homes,
     markets_sources,
@@ -32,6 +35,7 @@ from pergamon.providers import (
     science_sources,
     signals_sources,
     stays,
+    technographics,
     transit_sources,
     trending_searches,
     us_reports,
@@ -186,6 +190,10 @@ def build_adapters(settings: Settings, http: HttpGateway) -> list[SourceAdapter]
     adapters.extend(science_sources.build_adapters(http))
     adapters.extend(audience_sources.build_adapters(http))
     adapters.extend(signals_sources.build_adapters(http))
+    adapters.extend(technographics.build_adapters(http))
+    adapters.extend(ip_company.build_adapters(http))
+    adapters.extend(b2b_intelligence.build_adapters(settings, http))
+    adapters.extend(lakehouse.build_adapters(settings.lakehouse_dir))
     adapters.extend(entertainment_sources.build_adapters(http))
     adapters.extend(earth_sources.build_adapters(http))
     adapters.extend(finance_sources.build_adapters(http))

@@ -2172,6 +2172,37 @@
     ]
   },
   {
+    "id": "ats-intel",
+    "name": "ATS Technographics, Org-Chart & Hiring Signals",
+    "category": "Jobs & careers",
+    "website": "https://github.com/MarkLernReBar/pergamon",
+    "discovery_hosts": [
+      "boards-api.greenhouse.io",
+      "api.lever.co",
+      "api.ashbyhq.com"
+    ],
+    "license": "Public employer job board postings.",
+    "credit": "Public employer ATS job board",
+    "operations": [
+      {
+        "id": "board.analyze",
+        "summary": "Mine backend tech stack, org-chart edges, and department hiring counts from an ATS board.",
+        "required": [
+          "provider",
+          "board"
+        ],
+        "optional": [
+          "max_jobs"
+        ],
+        "example": {
+          "provider": "greenhouse",
+          "board": "stripe",
+          "max_jobs": 25
+        }
+      }
+    ]
+  },
+  {
     "id": "portal-datos-icane-es",
     "name": "atálogo de Información Estadística Pública de la Comunidad Autónoma de Cantabria",
     "category": "Data catalogs",
@@ -6005,6 +6036,33 @@
           "kind": "publisher",
           "checked_on": "2026-12-14",
           "report": "publishers-checks.jsonl"
+        }
+      }
+    ]
+  },
+  {
+    "id": "ct-logs",
+    "name": "Certificate Transparency Logs (crt.sh)",
+    "category": "Technology & software",
+    "website": "https://crt.sh",
+    "discovery_hosts": [
+      "crt.sh"
+    ],
+    "license": "Public Certificate Transparency log data via Sectigo crt.sh.",
+    "credit": "crt.sh / Certificate Transparency Logs",
+    "operations": [
+      {
+        "id": "subdomains.search",
+        "summary": "Enumerate issued subdomains and operational surfaces for a domain.",
+        "required": [
+          "domain"
+        ],
+        "optional": [
+          "limit"
+        ],
+        "example": {
+          "domain": "stripe.com",
+          "limit": 20
         }
       }
     ]
@@ -20491,6 +20549,30 @@
     ]
   },
   {
+    "id": "dns-tech",
+    "name": "DNS Technographics (DoH)",
+    "category": "Technology & software",
+    "website": "https://developers.cloudflare.com/1.1.1.1/encryption/dns-over-https/",
+    "discovery_hosts": [
+      "cloudflare-dns.com"
+    ],
+    "license": "Public DNS protocol data via Cloudflare 1.1.1.1 DoH.",
+    "credit": "Public DNS records queried via Cloudflare DoH",
+    "operations": [
+      {
+        "id": "records.inspect",
+        "summary": "Inspect domain TXT/SPF/MX/NS/DMARC records for technology signals.",
+        "required": [
+          "domain"
+        ],
+        "optional": [],
+        "example": {
+          "domain": "stripe.com"
+        }
+      }
+    ]
+  },
+  {
     "id": "portal-do101mtl-opendatasoft-com",
     "name": "DO101Mtl - gracieuseté de OpenDataSoft catalog",
     "category": "Data catalogs",
@@ -20650,6 +20732,34 @@
           "kind": "publisher",
           "checked_on": "2026-12-12",
           "report": "verification/adapters-20261212T161207594689.jsonl"
+        }
+      }
+    ]
+  },
+  {
+    "id": "dol-form5500",
+    "name": "DOL Form 5500 Benefit Plans (Local Lakehouse)",
+    "category": "Business & contacts",
+    "website": "https://www.dol.gov/agencies/ebsa/about-ebsa/our-activities/public-disclosure/foia/form-5500-datasets",
+    "license": "U.S. Government public-domain data (DOL EBSA).",
+    "credit": "U.S. Department of Labor — EBSA Form 5500",
+    "setting": "PERGAMON_LAKEHOUSE_DIR",
+    "operations": [
+      {
+        "id": "plans.search",
+        "summary": "Search imported DOL Form 5500 employer plans and participant counts.",
+        "required": [],
+        "optional": [
+          "query",
+          "ein",
+          "state",
+          "min_participants",
+          "limit"
+        ],
+        "example": {
+          "query": "Acme",
+          "state": "TX",
+          "limit": 5
         }
       }
     ]
@@ -23576,6 +23686,38 @@
     ]
   },
   {
+    "id": "foursquare-places",
+    "name": "Foursquare Open Source Places (Parquet Lakehouse)",
+    "category": "Business & contacts",
+    "website": "https://huggingface.co/datasets/foursquare/fsq-os-places",
+    "license": "Apache-2.0",
+    "credit": "Foursquare Open Source Places",
+    "operations": [
+      {
+        "id": "places.search",
+        "summary": "Search Foursquare OS Places within a bounding box.",
+        "required": [
+          "min_lon",
+          "max_lon",
+          "min_lat",
+          "max_lat"
+        ],
+        "optional": [
+          "query",
+          "limit",
+          "country"
+        ],
+        "example": {
+          "min_lon": -97.76,
+          "max_lon": -97.73,
+          "min_lat": 30.26,
+          "max_lat": 30.28,
+          "limit": 5
+        }
+      }
+    ]
+  },
+  {
     "id": "frankfurter",
     "name": "Frankfurter exchange rates",
     "category": "Finance & markets",
@@ -24113,6 +24255,29 @@
           "kind": "publisher",
           "checked_on": "2026-12-12",
           "report": "verification/adapters-20261212T161207594689.jsonl"
+        }
+      }
+    ]
+  },
+  {
+    "id": "trust-center",
+    "name": "GDPR Subprocessor & Trust Center Parser",
+    "category": "Technology & software",
+    "website": "https://github.com/MarkLernReBar/pergamon",
+    "license": "Publicly published GDPR compliance disclosures.",
+    "credit": "Target company public subprocessor disclosure",
+    "operations": [
+      {
+        "id": "subprocessors.inspect",
+        "summary": "Extract declared backend subprocessors from a public disclosure.",
+        "required": [
+          "domain"
+        ],
+        "optional": [
+          "url"
+        ],
+        "example": {
+          "domain": "stripe.com"
         }
       }
     ]
@@ -28474,6 +28639,31 @@
           "kind": "publisher",
           "checked_on": "2026-12-14",
           "report": "publishers-checks.jsonl"
+        }
+      }
+    ]
+  },
+  {
+    "id": "ip-company",
+    "name": "IP-to-Company Resolution (RIPEstat + PeeringDB)",
+    "category": "Business & contacts",
+    "website": "https://stat.ripe.net/",
+    "discovery_hosts": [
+      "stat.ripe.net",
+      "www.peeringdb.com"
+    ],
+    "license": "Public RIPEstat and PeeringDB routing/registry metadata.",
+    "credit": "RIPE NCC RIPEstat & PeeringDB",
+    "operations": [
+      {
+        "id": "ip.lookup",
+        "summary": "Attribute a public IPv4/IPv6 address to its operating organization.",
+        "required": [
+          "ip"
+        ],
+        "optional": [],
+        "example": {
+          "ip": "17.253.144.10"
         }
       }
     ]
@@ -49704,6 +49894,34 @@
     ]
   },
   {
+    "id": "osha-ita",
+    "name": "OSHA ITA Establishment Headcounts (Local Lakehouse)",
+    "category": "Business & contacts",
+    "website": "https://www.osha.gov/establishment-specific-data",
+    "license": "U.S. Government public-domain data (OSHA).",
+    "credit": "U.S. Occupational Safety and Health Administration (ITA)",
+    "setting": "PERGAMON_LAKEHOUSE_DIR",
+    "operations": [
+      {
+        "id": "establishments.search",
+        "summary": "Search imported OSHA ITA sites and annual average employee counts.",
+        "required": [],
+        "optional": [
+          "query",
+          "state",
+          "naics_prefix",
+          "min_employees",
+          "limit"
+        ],
+        "example": {
+          "query": "Acme",
+          "state": "TX",
+          "limit": 5
+        }
+      }
+    ]
+  },
+  {
     "id": "portal-osnadata-ub-uni-osnabrueck-de",
     "name": "OsnaData – Universität Osnabrück Data Catalog",
     "category": "Data catalogs",
@@ -49905,6 +50123,39 @@
           "kind": "publisher",
           "checked_on": "2026-12-14",
           "report": "publishers-checks.jsonl"
+        }
+      }
+    ]
+  },
+  {
+    "id": "overture-places",
+    "name": "Overture Maps Places (Parquet Lakehouse)",
+    "category": "Business & contacts",
+    "website": "https://overturemaps.org/",
+    "license": "CDLA-Permissive-2.0 / ODbL (see Overture Maps attribution).",
+    "credit": "Overture Maps Foundation (AWS Registry of Open Data)",
+    "operations": [
+      {
+        "id": "places.search",
+        "summary": "Search Overture Places within a bounding box by name or category.",
+        "required": [
+          "min_lon",
+          "max_lon",
+          "min_lat",
+          "max_lat"
+        ],
+        "optional": [
+          "query",
+          "limit",
+          "category",
+          "release"
+        ],
+        "example": {
+          "min_lon": -97.76,
+          "max_lon": -97.73,
+          "min_lat": 30.26,
+          "max_lat": 30.28,
+          "limit": 5
         }
       }
     ]
@@ -63121,6 +63372,33 @@
     ]
   },
   {
+    "id": "sec-form-d",
+    "name": "SEC Form D Private Funding Filings",
+    "category": "Finance & markets",
+    "website": "https://efts.sec.gov/",
+    "discovery_hosts": [
+      "efts.sec.gov"
+    ],
+    "license": "U.S. Government public-domain SEC EDGAR filings.",
+    "credit": "U.S. Securities and Exchange Commission (EDGAR EFTS)",
+    "operations": [
+      {
+        "id": "offerings.search",
+        "summary": "Search Reg D private funding filings by issuer name.",
+        "required": [
+          "query"
+        ],
+        "optional": [
+          "limit"
+        ],
+        "example": {
+          "query": "Stripe",
+          "limit": 5
+        }
+      }
+    ]
+  },
+  {
     "id": "iapd",
     "name": "SEC IAPD Investment Adviser Search",
     "category": "Business & contacts",
@@ -71706,6 +71984,27 @@
           "kind": "publisher",
           "checked_on": "2026-12-12",
           "report": "verification/portals-20261212T160504886772.jsonl"
+        }
+      }
+    ]
+  },
+  {
+    "id": "web-tech",
+    "name": "Web Stack Fingerprinting",
+    "category": "Technology & software",
+    "website": "https://github.com/MarkLernReBar/pergamon",
+    "license": "Public HTTP response metadata from target website.",
+    "credit": "Target website public HTTP response",
+    "operations": [
+      {
+        "id": "stack.detect",
+        "summary": "Detect technologies and trust/careers links from a domain homepage.",
+        "required": [
+          "domain"
+        ],
+        "optional": [],
+        "example": {
+          "domain": "stripe.com"
         }
       }
     ]

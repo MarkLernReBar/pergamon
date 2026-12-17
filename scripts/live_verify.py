@@ -38,6 +38,14 @@ AUTH_CASES = {
         "options": {"cik": "320193", "concept": "AccountsPayableCurrent", "unit": "USD",
                     "form": "10-K", "limit": 5},
     },
+    ("dol-form5500", "plans.search"): {
+        "env": "PERGAMON_LAKEHOUSE_DIR",
+        "options": {"query": "Acme", "state": "TX", "limit": 5},
+    },
+    ("osha-ita", "establishments.search"): {
+        "env": "PERGAMON_LAKEHOUSE_DIR",
+        "options": {"query": "Acme", "state": "TX", "limit": 5},
+    },
     ("courtlistener", "opinions.search"): {
         "env": "PERGAMON_COURTLISTENER_TOKEN",
         "options": {"query": "privacy"},

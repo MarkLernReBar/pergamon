@@ -23,6 +23,7 @@ dependencies = [
 
 [project.optional-dependencies]
 filings = ["pyarrow>=26,<27"]  # read compressed Parquet during snapshot import
+lakehouse = ["duckdb>=1.1,<2"]  # remote Parquet range reads and local bulk lakehouse queries
 dev = [
   "mypy>=1.13,<2",
   "pytest>=8,<9",

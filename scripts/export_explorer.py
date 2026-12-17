@@ -158,6 +158,8 @@ async def directory() -> list[Source]:
         groups.update(publication().categories)
         needs = {m.id: m.auth.env for m in load_manifests() if m.auth and m.auth.required}
         needs["edgar-snapshot"] = "PERGAMON_FILINGS_DIR"
+        needs["dol-form5500"] = "PERGAMON_LAKEHOUSE_DIR"
+        needs["osha-ita"] = "PERGAMON_LAKEHOUSE_DIR"
         needs["sec"] = "PERGAMON_CONTACT_EMAIL"
         options = examples()
         sources = []

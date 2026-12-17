@@ -5,7 +5,6 @@ from __future__ import annotations
 import zipfile
 from pathlib import Path
 
-import duckdb
 import pytest
 
 from pergamon.errors import ProviderNotConfigured
@@ -35,6 +34,7 @@ def test_bbox_validation_rejects_oversized_or_inverted_boxes() -> None:
 
 @pytest.mark.asyncio
 async def test_overture_adapter_queries_parquet_and_excludes_emails(tmp_path: Path) -> None:
+    duckdb = pytest.importorskip("duckdb")
     parquet_file = tmp_path / "overture.parquet"
     con = duckdb.connect()
     try:
@@ -88,6 +88,7 @@ async def test_overture_adapter_queries_parquet_and_excludes_emails(tmp_path: Pa
 
 @pytest.mark.asyncio
 async def test_foursquare_adapter_queries_local_parquet(tmp_path: Path) -> None:
+    duckdb = pytest.importorskip("duckdb")
     parquet_file = tmp_path / "fsq.parquet"
     con = duckdb.connect()
     try:
@@ -133,6 +134,7 @@ async def test_foursquare_adapter_queries_local_parquet(tmp_path: Path) -> None:
 
 @pytest.mark.asyncio
 async def test_dol_form5500_import_and_query(tmp_path: Path) -> None:
+    pytest.importorskip("duckdb")
     csv_text = (
         "ACK_ID,SPONSOR_DFE_NAME,SPONS_DFE_EIN,PLAN_NAME,FORM_PLAN_YEAR_BEGIN_DATE,"
         "SPONS_DFE_MAIL_US_CITY,SPONS_DFE_MAIL_US_STATE,SPONS_DFE_MAIL_US_ZIP,"
@@ -167,6 +169,7 @@ async def test_dol_form5500_import_and_query(tmp_path: Path) -> None:
 
 @pytest.mark.asyncio
 async def test_osha_ita_import_and_query(tmp_path: Path) -> None:
+    pytest.importorskip("duckdb")
     csv_path = tmp_path / "ita_2025.csv"
     csv_path.write_text(
         "id,company_name,establishment_name,street_address,city,state,zip_code,"

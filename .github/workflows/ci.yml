@@ -12,8 +12,8 @@ jobs:
       - uses: astral-sh/setup-uv@v5
         with:
           python-version: "3.12"
-      - run: uv sync --extra dev --extra filings
+      - run: uv sync --extra dev --extra filings --extra lakehouse
       - run: uv run ruff check src tests
       - run: uv run mypy src
-      - run: uv run --extra filings pytest
+      - run: uv run --extra filings --extra lakehouse pytest
       - run: docker build -t pergamon:ci .

@@ -4,12 +4,12 @@ Generated from the live provider registry. Do not edit by hand. Browse the [data
 
 | Category | Providers | Operations | What it covers |
 |---|---:|---:|---|
-| [Business & contacts](#business-contacts) | 20 | 34 | Company directories, legal-entity registries, listed contacts, nonprofit records and professional registrations. |
+| [Business & contacts](#business-contacts) | 25 | 39 | Company directories, legal-entity registries, listed contacts, nonprofit records and professional registrations. |
 | [Licensing & compliance](#licensing-compliance) | 3 | 4 | Occupational and business licenses, franchise-tax account status and local permit registers. |
-| [Finance & markets](#finance-markets) | 19 | 38 | Company filings and financial statements, banks, exchange rates, crypto, macro statistics and consumer complaints. |
+| [Finance & markets](#finance-markets) | 20 | 39 | Company filings and financial statements, banks, exchange rates, crypto, macro statistics and consumer complaints. |
 | [Government & law](#government-law) | 17 | 28 | Legislation, parliaments, courts, regulations, recalls, patents, elections and government publications. |
 | [Procurement & spending](#procurement-spending) | 5 | 7 | Public contracts, tenders, awards, recipients and government spending. |
-| [Jobs & careers](#jobs-careers) | 12 | 20 | Public job boards and employer vacancy pages. |
+| [Jobs & careers](#jobs-careers) | 13 | 21 | Public job boards and employer vacancy pages. |
 | [Research & academia](#research-academia) | 22 | 39 | Scholarly papers, preprints, citations, research profiles and repositories. |
 | [Health & medicine](#health-medicine) | 6 | 11 | Clinical trials, healthcare providers, hospitals, drug labels, recalls and global health statistics. |
 | [Science & biotech](#science-biotech) | 9 | 17 | Biodiversity, proteins, molecules, structures, species and consumer product composition. |
@@ -21,7 +21,7 @@ Generated from the live provider registry. Do not edit by hand. Browse the [data
 | [Culture & arts](#culture-arts) | 10 | 19 | Museum artworks, music, television, historical advertising and image collections. |
 | [Books & libraries](#books-libraries) | 5 | 9 | Library catalogues, digitised books, archives and bibliographic records. |
 | [Sports & games](#sports-games) | 8 | 10 | Sports standings, game statistics, fantasy leagues, chess and game data. |
-| [Technology & software](#technology-software) | 19 | 30 | Software packages, repositories, vulnerabilities, releases, models and AI services. |
+| [Technology & software](#technology-software) | 23 | 34 | Software packages, repositories, vulnerabilities, releases, models and AI services. |
 | [Web & reference](#web-reference) | 7 | 13 | Encyclopaedias, structured knowledge, dictionaries, web rankings and pageviews. |
 | [Data catalogs](#data-catalogs) | 1,594 | 2,501 | Open-data portals and catalog adapters for finding dataset metadata and, where supported, rows. |
 
@@ -38,12 +38,17 @@ Company directories, legal-entity registries, listed contacts, nonprofit records
 | **Brønnøysund Register Centre (Norway)** (`brreg-enhetsregisteret`) | `companies.search`, `companies.get` | Norwegian Licence for Open Government Data (NLOD) — Brønnøysund Register Centre (Brønnøysundregistrene) |
 | **Canadian Numbering Administrator** (`cnac`) | `prefixes.get` | CNA numbering reports. Check terms before reuse. — Canadian Numbering Administrator |
 | **Consolidated Screening List** (`consolidated-screening-list`) | `entities.search` | U.S. Government public data; screening hits require review before any action — U.S. Department of Commerce, International Trade Administration |
+| **DOL Form 5500 Benefit Plans (Local Lakehouse)** (`dol-form5500`) | `plans.search` | U.S. Government public-domain data (DOL EBSA). — U.S. Department of Labor — EBSA Form 5500 |
 | **findthatcharity.uk (UK charities)** (`uk-findthatcharity`) | `organizations.get`, `organizations.search` | Charity Commission register data under the Open Government Licence; aggregation CC0 — findthatcharity.uk / The Charity Commission for England and Wales |
 | **FINRA BrokerCheck (United States)** (`finra-brokercheck`) | `companies.search` | Public regulatory disclosure data; FINRA terms apply — FINRA BrokerCheck |
 | **FMCSA SAFER Carrier Snapshot** (`fmcsa-safer`) | `carriers.get` | U.S. Government public data; verify authority and insurance on FMCSA before relying on it — Federal Motor Carrier Safety Administration (FMCSA) |
+| **Foursquare Open Source Places (Parquet Lakehouse)** (`foursquare-places`) | `places.search` | Apache-2.0 — Foursquare Open Source Places |
 | **GLEIF Legal Entities** (`gleif`) | `lei-records.search`, `lei-records.get`, `lei-records.parents` | GLEIF terms; LEI data is public — Global Legal Entity Identifier Foundation |
+| **IP-to-Company Resolution (RIPEstat + PeeringDB)** (`ip-company`) | `ip.lookup` | Public RIPEstat and PeeringDB routing/registry metadata. — RIPE NCC RIPEstat & PeeringDB |
 | **Open Brewery DB** (`openbrewerydb`) | `breweries.search`, `breweries.get` | Open Brewery DB terms; verify redistribution rights — Open Brewery DB |
 | **OpenCharities** (`opencharities`) | `organizations.search`, `organizations.get` | Check the relevant regulator's terms before republishing register data. — OpenCharities. Registers of the Charity Commission for England and Wales, the Scottish Charity Regulator and the Charity Commission for Northern Ireland. |
+| **OSHA ITA Establishment Headcounts (Local Lakehouse)** (`osha-ita`) | `establishments.search` | U.S. Government public-domain data (OSHA). — U.S. Occupational Safety and Health Administration (ITA) |
+| **Overture Maps Places (Parquet Lakehouse)** (`overture-places`) | `places.search` | CDLA-Permissive-2.0 / ODbL (see Overture Maps attribution). — Overture Maps Foundation (AWS Registry of Open Data) |
 | **PRH YTJ Open Data (Finland)** (`finland-prh`) | `companies.search` | CC BY 4.0 (PRH open data) — Finnish Patent and Registration Centre (PRH), YTJ open data |
 | **ProPublica Nonprofit Explorer** (`propublica-nonprofits`) | `organizations.search`, `organizations.get` | IRS Exempt Organizations public files (U.S. public data) served under ProPublica Nonprofit Explorer API terms — ProPublica Nonprofit Explorer |
 | **Recherche d'entreprises (France)** (`fr-recherche-entreprises`) | `companies.search`, `companies.get`, `companies.market` | Underlying INSEE SIRENE and INPI RNE data under Licence Ouverte 2.0 (Etalab); public API operated by DINUM — Annuaire des Entreprises (DINUM) |
@@ -82,6 +87,7 @@ Company filings and financial statements, banks, exchange rates, crypto, macro s
 | **Open Prices** (`open-prices`) | `prices.search` | ODbL (Open Prices / Open Food Facts) — Open Prices contributors |
 | **SEC EDGAR** (`sec`) | `companies.get`, `filings.search`, `companies.search`, `financials.concept`, `filings.history` | U.S. Government public records; SEC fair-access terms apply — U.S. Securities and Exchange Commission |
 | **SEC EDGAR snapshot (independent)** (`edgar-snapshot`) | `issuers.search`, `filings.history`, `financials.concept` | U.S. Government public-domain data (SEC EDGAR bulk files) as re-hosted by syncster-data on Hugging Face; the dataset card declares license 'other' — Source: U.S. Securities and Exchange Commission (EDGAR bulk data), re-hosted unchanged except for conversion to Parquet by syncster-data/economic-data on Hugging Face. Not affiliated with or endorsed by the SEC or syncster-data. |
+| **SEC Form D Private Funding Filings** (`sec-form-d`) | `offerings.search` | U.S. Government public-domain SEC EDGAR filings. — U.S. Securities and Exchange Commission (EDGAR EFTS) |
 | **State Bank Charters (WA, ND)** (`us-bank-charters`) | `institutions.search` | State regulator public directory. Check the regulator's licence and terms before redistribution. — Washington State Department of Financial Institutions; North Dakota Department of Financial Institutions |
 | **U.S. Bureau of Labor Statistics** (`bls`) | `series.observations` | U.S. federal government public data, in the public domain; BLS asks for attribution of the Bureau of Labor Statistics as the source — U.S. Bureau of Labor Statistics |
 | **U.S. Treasury Fiscal Data** (`treasury-fiscaldata`) | `debt_to_penny.series`, `avg_interest_rates.series`, `rates_of_exchange.series` | U.S. Department of the Treasury open data: free to copy, adapt, and redistribute for commercial or non-commercial use without restriction — Bureau of the Fiscal Service, U.S. Department of the Treasury |
@@ -131,6 +137,7 @@ Public job boards and employer vacancy pages.
 | Provider | Capabilities | License / attribution |
 |---|---|---|
 | **Ashby job boards** (`ashby`) | `board.get` | Public job-board data; employer content terms apply — Ashby / hiring employer |
+| **ATS Technographics, Org-Chart & Hiring Signals** (`ats-intel`) | `board.analyze` | Public employer job board postings. — Public employer ATS job board |
 | **BambooHR job boards** (`bamboohr`) | `jobs.list`, `jobs.get` | Public job-board data; employer content terms apply — BambooHR / hiring employer |
 | **Breezy HR job boards** (`breezy`) | `jobs.list` | Public job-board data; employer content terms apply — Breezy HR / hiring employer |
 | **Employer careers pages** (`employer-pages`) | `jobs.list`, `hiring.notice` | Employer website terms. Link to the original posting. — Employer careers page |
@@ -324,12 +331,15 @@ Software packages, repositories, vulnerabilities, releases, models and AI servic
 
 | Provider | Capabilities | License / attribution |
 |---|---|---|
+| **Certificate Transparency Logs (crt.sh)** (`ct-logs`) | `subdomains.search` | Public Certificate Transparency log data via Sectigo crt.sh. — crt.sh / Certificate Transparency Logs |
 | **CISA Known Exploited Vulnerabilities** (`cisa`) | `kev.list` | U.S. Government public data; CISA terms apply — Cybersecurity and Infrastructure Security Agency |
 | **crates.io** (`crates`) | `crates.search`, `crates.get` | crates.io terms; crate licenses vary — crates.io |
 | **Disposable Email Domains** (`disposable-domains`) | `domains.check` | CC0 — Disposable Email Domains contributors |
+| **DNS Technographics (DoH)** (`dns-tech`) | `records.inspect` | Public DNS protocol data via Cloudflare 1.1.1.1 DoH. — Public DNS records queried via Cloudflare DoH |
 | **Docker Hub** (`dockerhub`) | `repositories.search`, `tags.list` | Docker Hub terms; image licenses vary — Docker Hub |
 | **endoflife.date** (`endoflife`) | `products.get` | endoflife.date data and API terms — endoflife.date |
 | **FIRST EPSS** (`firstepss`) | `scores.get` | FIRST EPSS terms — FIRST.org |
+| **GDPR Subprocessor & Trust Center Parser** (`trust-center`) | `subprocessors.inspect` | Publicly published GDPR compliance disclosures. — Target company public subprocessor disclosure |
 | **GitHub** (`github`) | `repos.get`, `users.get`, `releases.latest` | GitHub terms; repository licenses vary — GitHub |
 | **Hugging Face Hub** (`huggingface`) | `models.search`, `datasets.search`, `spaces.search` | Hub terms apply. Check the repository license and gating before reuse. — Hugging Face Hub and repository authors |
 | **Maven Central** (`maven`) | `artifacts.search` | Maven Central terms; artifact licenses vary — Maven Central / Sonatype |
@@ -343,6 +353,7 @@ Software packages, repositories, vulnerabilities, releases, models and AI servic
 | **RubyGems** (`rubygems`) | `gems.search` | RubyGems terms; gem licenses vary — RubyGems |
 | **Stack Exchange** (`stackexchange`) | `questions.search` | CC BY-SA; Stack Exchange API terms — Stack Exchange contributors |
 | **Version-specific official documentation** (`version-docs`) | `readthedocs.resolve`, `readthedocs.versions`, `python.resolve` | Documentation URLs and build metadata; each docs site keeps its own licence — Read the Docs; Python Software Foundation (docs.python.org) |
+| **Web Stack Fingerprinting** (`web-tech`) | `stack.detect` | Public HTTP response metadata from target website. — Target website public HTTP response |
 
 ## Web & reference
 

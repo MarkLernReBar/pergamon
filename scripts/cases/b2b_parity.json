@@ -1,0 +1,77 @@
+[
+  {
+    "provider": "dns-tech",
+    "capability": "records.inspect",
+    "options": {
+      "domain": "stripe.com"
+    }
+  },
+  {
+    "provider": "ct-logs",
+    "capability": "subdomains.search",
+    "options": {
+      "domain": "stripe.com",
+      "limit": 20
+    }
+  },
+  {
+    "provider": "web-tech",
+    "capability": "stack.detect",
+    "options": {
+      "domain": "stripe.com"
+    }
+  },
+  {
+    "provider": "trust-center",
+    "capability": "subprocessors.inspect",
+    "options": {
+      "domain": "stripe.com"
+    }
+  },
+  {
+    "provider": "ip-company",
+    "capability": "ip.lookup",
+    "options": {
+      "ip": "17.253.144.10"
+    }
+  },
+  {
+    "provider": "sec-form-d",
+    "capability": "offerings.search",
+    "options": {
+      "query": "Stripe",
+      "limit": 5
+    }
+  },
+  {
+    "provider": "ats-intel",
+    "capability": "board.analyze",
+    "options": {
+      "provider": "greenhouse",
+      "board": "stripe",
+      "max_jobs": 25
+    }
+  },
+  {
+    "provider": "overture-places",
+    "capability": "places.search",
+    "options": {
+      "min_lon": -97.76,
+      "max_lon": -97.73,
+      "min_lat": 30.26,
+      "max_lat": 30.28,
+      "limit": 5
+    }
+  },
+  {
+    "provider": "foursquare-places",
+    "capability": "places.search",
+    "options": {
+      "min_lon": -97.76,
+      "max_lon": -97.73,
+      "min_lat": 30.26,
+      "max_lat": 30.28,
+      "limit": 5
+    }
+  }
+]

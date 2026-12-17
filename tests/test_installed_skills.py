@@ -74,8 +74,8 @@ def test_read_skill_offline_and_check_counts(capsys):
     assert "Unknown skill" in capsys.readouterr().err
     assert main(["providers", "--count"]) == 0
     assert json.loads(capsys.readouterr().out) == {
-        "providers": 1794,
-        "capabilities": 2846,
+        "providers": 1805,
+        "capabilities": 2857,
         "publisher_catalogs": 1586,
     }
 

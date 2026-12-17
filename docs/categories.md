@@ -6,12 +6,12 @@ and task cards by these categories.
 
 | Category | Providers | Operations | Task cards | What it covers |
 |---|---:|---:|---:|---|
-| **Business & contacts** | 20 | 34 | 10 | Company directories, legal-entity registries, listed contacts, nonprofit records and professional registrations. |
+| **Business & contacts** | 25 | 39 | 10 | Company directories, legal-entity registries, listed contacts, nonprofit records and professional registrations. |
 | **Licensing & compliance** | 3 | 4 | 3 | Occupational and business licenses, franchise-tax account status and local permit registers. |
-| **Finance & markets** | 19 | 38 | 13 | Company filings and financial statements, banks, exchange rates, crypto, macro statistics and consumer complaints. |
+| **Finance & markets** | 20 | 39 | 14 | Company filings and financial statements, banks, exchange rates, crypto, macro statistics and consumer complaints. |
 | **Government & law** | 17 | 28 | 11 | Legislation, parliaments, courts, regulations, recalls, patents, elections and government publications. |
 | **Procurement & spending** | 5 | 7 | 4 | Public contracts, tenders, awards, recipients and government spending. |
-| **Jobs & careers** | 12 | 20 | 2 | Public job boards and employer vacancy pages. |
+| **Jobs & careers** | 13 | 21 | 2 | Public job boards and employer vacancy pages. |
 | **Research & academia** | 22 | 39 | 11 | Scholarly papers, preprints, citations, research profiles and repositories. |
 | **Health & medicine** | 6 | 11 | 5 | Clinical trials, healthcare providers, hospitals, drug labels, recalls and global health statistics. |
 | **Science & biotech** | 9 | 17 | 6 | Biodiversity, proteins, molecules, structures, species and consumer product composition. |
@@ -23,7 +23,7 @@ and task cards by these categories.
 | **Culture & arts** | 10 | 19 | 10 | Museum artworks, music, television, historical advertising and image collections. |
 | **Books & libraries** | 5 | 9 | 1 | Library catalogues, digitised books, archives and bibliographic records. |
 | **Sports & games** | 8 | 10 | 4 | Sports standings, game statistics, fantasy leagues, chess and game data. |
-| **Technology & software** | 19 | 30 | 12 | Software packages, repositories, vulnerabilities, releases, models and AI services. |
+| **Technology & software** | 23 | 34 | 13 | Software packages, repositories, vulnerabilities, releases, models and AI services. |
 | **Web & reference** | 7 | 13 | 4 | Encyclopaedias, structured knowledge, dictionaries, web rankings and pageviews. |
 | **Data catalogs** | 1,594 | 2,501 | 99 | Open-data portals and catalog adapters for finding dataset metadata and, where supported, rows. |
 
@@ -61,7 +61,7 @@ Company filings and financial statements, banks, exchange rates, crypto, macro s
 
 **Keywords:** filings, SEC, EDGAR, XBRL, financial statements, stock, crypto, exchange rate, bank, FDIC, inflation, unemployment, GDP, trade, consumer complaints
 
-**Task cards:** Read company filings · Explore historical XBRL facts · Compare exchange rates · Check a bank’s finances · Compare bank branch deposits · Track economic indicators · Track monthly unemployment · Track US public debt · Compare bank complaints · Compare crypto markets · Track trade and inflation · Check store prices · …
+**Task cards:** Read company filings · Track private funding rounds · Explore historical XBRL facts · Compare exchange rates · Check a bank’s finances · Compare bank branch deposits · Track economic indicators · Track monthly unemployment · Track US public debt · Compare bank complaints · Compare crypto markets · Track trade and inflation · …
 
 **Provider examples:** `cfpb-complaints`, `coinbase-exchange`, `coingecko`, `coinpaprika`, `dbnomics`
 
@@ -99,7 +99,7 @@ Public job boards and employer vacancy pages.
 
 **Task cards:** Explore job openings · Search remote jobs
 
-**Provider examples:** `ashby`, `bamboohr`, `breezy`, `employer-pages`, `greenhouse`
+**Provider examples:** `ashby`, `ats-intel`, `bamboohr`, `breezy`, `employer-pages`
 
 ### Research & academia
 
@@ -241,9 +241,9 @@ Software packages, repositories, vulnerabilities, releases, models and AI servic
 
 **Keywords:** software, package, library, version, release, repository, GitHub, vulnerability, CVE, security, Docker, model, AI
 
-**Task cards:** Look up software packages · Read an npm package release · Check a Python package version · Inspect repositories · Read software release notes · Explore AI models · Check software support · Review software advisories · Find technical answers · Compare model offerings · Check temporary email domains · Locate versioned documentation
+**Task cards:** Look up software packages · Read an npm package release · Check a Python package version · Inspect repositories · Read software release notes · Explore AI models · Check software support · Review software advisories · Find technical answers · Inspect company tech stacks · Compare model offerings · Check temporary email domains · …
 
-**Provider examples:** `cisa`, `crates`, `disposable-domains`, `dockerhub`, `endoflife`
+**Provider examples:** `ct-logs`, `cisa`, `crates`, `disposable-domains`, `dns-tech`
 
 ### Web & reference
 

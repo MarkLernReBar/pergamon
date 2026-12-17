@@ -46,7 +46,12 @@
         "openbrewerydb",
         "finra-brokercheck",
         "fmcsa-safer",
-        "consolidated-screening-list"
+        "consolidated-screening-list",
+        "dol-form5500",
+        "foursquare-places",
+        "ip-company",
+        "osha-ita",
+        "overture-places"
       ]
     },
     {
@@ -95,6 +100,7 @@
       "example_question": "Read a company's SEC filing or check bank, exchange-rate or macro statistics.",
       "providers": [
         "sec",
+        "sec-form-d",
         "edgar-snapshot",
         "coinbase-exchange",
         "coingecko",
@@ -199,6 +205,7 @@
       "example_question": "Find current job openings at a company or on a public job board.",
       "providers": [
         "ashby",
+        "ats-intel",
         "bamboohr",
         "breezy",
         "employer-pages",
@@ -573,7 +580,9 @@
       "providers": [
         "cisa",
         "crates",
+        "ct-logs",
         "disposable-domains",
+        "dns-tech",
         "dockerhub",
         "endoflife",
         "firstepss",
@@ -589,7 +598,9 @@
         "pypi",
         "rubygems",
         "stackexchange",
-        "version-docs"
+        "trust-center",
+        "version-docs",
+        "web-tech"
       ]
     },
     {

@@ -16,6 +16,7 @@ from pergamon.config import Settings
 from pergamon.http import HttpGateway
 from pergamon.manifest import load_manifests
 from pergamon.providers.factory import build_adapters
+from pergamon.providers.lakehouse import FORM5500_PARQUET, OSHA_ITA_PARQUET
 from pergamon.providers.public_filings import STORE_FILE, FilingsStore
 from pergamon.registry import ProviderRegistry
 from pergamon.research import Evidence, RecordCall, RecordsRequest
@@ -45,8 +46,8 @@ async def test_explorer_covers_every_registered_capability(exporter: ModuleType)
 
     sources = await exporter.directory()
     examples = [(s.id, op.id) for s in sources for op in s.operations]
-    assert len(registered) == len(examples) == 2846
-    assert len({provider for provider, _ in registered}) == len(sources) == 1794
+    assert len(registered) == len(examples) == 2857
+    assert len({provider for provider, _ in registered}) == len(sources) == 1805
     assert set(examples) == registered
     for source in sources:
         for op in source.operations:
@@ -86,6 +87,8 @@ async def test_preview_enforces_published_requirements(
     sources = await exporter.directory()
     required = {m.id: m.auth.env for m in load_manifests() if m.auth and m.auth.required}
     required["edgar-snapshot"] = "PERGAMON_FILINGS_DIR"
+    required["dol-form5500"] = "PERGAMON_LAKEHOUSE_DIR"
+    required["osha-ita"] = "PERGAMON_LAKEHOUSE_DIR"
     required["sec"] = "PERGAMON_CONTACT_EMAIL"
     assert {s.id: s.setting for s in sources if s.setting} == required
     for key in required.values():
@@ -95,9 +98,12 @@ async def test_preview_enforces_published_requirements(
             monkeypatch.delenv(key, raising=False)
     if configured:
         FilingsStore(tmp_path / STORE_FILE, create=True).close()
+        (tmp_path / FORM5500_PARQUET).write_bytes(b"")
+        (tmp_path / OSHA_ITA_PARQUET).write_bytes(b"")
     settings = Settings.model_construct(
         contact_email="test@example.org" if configured else None,
         filings_dir=tmp_path if configured else None,
+        lakehouse_dir=tmp_path if configured else None,
     )
     app = create_app(
         settings, http_transport=httpx.MockTransport(_refuse_network), resolve_dns=False
@@ -107,7 +113,7 @@ async def test_preview_enforces_published_requirements(
         for s in sources
         for op in s.operations
     ]
-    assert len(examples) == 2846
+    assert len(examples) == 2857
     async with httpx.AsyncClient(
         transport=httpx.ASGITransport(app=app), base_url="http://testserver"
     ) as client:

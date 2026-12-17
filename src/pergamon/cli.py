@@ -38,7 +38,9 @@ from pergamon.http import HttpGateway
 from pergamon.investigations import InvestigationRecipe, investigate
 from pergamon.planning import PlanRequest, TaskPlan, build_plan
 from pergamon.private_files import write_private
+from pergamon.probe import plan_probe, run_probe
 from pergamon.providers.factory import build_adapters
+from pergamon.providers.lakehouse import import_form5500, import_osha_ita, lakehouse_status
 from pergamon.questions import AskRequest, CitedTable, Report
 from pergamon.registry import ProviderRegistry
 from pergamon.research import (
@@ -109,6 +111,31 @@ def _parser() -> argparse.ArgumentParser:
     prospects.add_argument("--run", action="store_true", help="Read public directories")
     prospects.add_argument("--limit", type=int, default=3, help="Candidate sites per input")
     prospects.add_argument("--csv", type=Path, help="Write a new cited CSV with every input row")
+    probe = subparsers.add_parser(
+        "probe",
+        help="Run zero-key account intelligence probes (DNS, CT logs, web, trust center, ATS, IP)",
+        description="Preview probes offline by default. Pass --run to query public protocol and "
+        "disclosure sources in parallel and emit a cited JSON dossier.",
+    )
+    probe.add_argument("domain", help="Bare company domain name (for example, stripe.com)")
+    probe.add_argument("--run", action="store_true", help="Execute live public probes")
+    probe.add_argument("--ats", help="Optional ATS board: provider:board (greenhouse|lever|ashby)")
+    probe.add_argument("--company", help="Optional issuer name for SEC Form D funding search")
+    probe.add_argument("--ip", help="Optional public IP address for IP-to-company attribution")
+    probe.add_argument("--trust-url", help="Optional explicit HTTPS subprocessor/trust URL")
+    probe.add_argument("--ct-limit", type=int, default=50, help="Max CT-log subdomains to return")
+    probe.add_argument("--fresh", action="store_true", help="Bypass cached results")
+    lh = subparsers.add_parser(
+        "lakehouse",
+        help="Inspect or import local Parquet lakehouse stores (Form 5500, OSHA ITA)",
+    )
+    lh_sub = lh.add_subparsers(dest="lakehouse_action", required=True)
+    lh_status = lh_sub.add_parser("status", help="Show DuckDB and local store status")
+    lh_status.add_argument("--store", type=Path, help="Override PERGAMON_LAKEHOUSE_DIR")
+    lh_imp = lh_sub.add_parser("import", help="Convert a public CSV/ZIP into local Parquet")
+    lh_imp.add_argument("dataset", choices=["form5500", "osha-ita"])
+    lh_imp.add_argument("--file", required=True, type=Path, help="Downloaded public CSV or ZIP")
+    lh_imp.add_argument("--store", type=Path, help="Target lakehouse directory")
     subparsers.add_parser("doctor", help="Check the install and available sources offline")
     setup = subparsers.add_parser("setup", help="Preview the local MCP configuration")
     setup.add_argument("client", choices=["claude", "codex", "cursor"])
@@ -553,6 +580,31 @@ async def _call(args: argparse.Namespace) -> int:
             print(json.dumps(receipt, ensure_ascii=False))
             return {"complete": 0, "preview": 0, "partial": 3,
                     "empty": 4}.get(result_list.status, 1)
+        if args.command == "probe":
+            ats_spec: tuple[str, str] | None = None
+            if args.ats:
+                if ":" not in args.ats:
+                    raise ValueError(
+                        "--ats must use provider:board (for example, greenhouse:stripe)."
+                    )
+                ats_provider, ats_board = args.ats.split(":", 1)
+                if ats_provider not in ("greenhouse", "lever", "ashby") or not ats_board.strip():
+                    raise ValueError("--ats provider must be greenhouse, lever, or ashby.")
+                ats_spec = (ats_provider, ats_board.strip())
+            preview = plan_probe(
+                args.domain,
+                ats=ats_spec,
+                company=args.company,
+                ip=args.ip,
+                trust_url=args.trust_url,
+                ct_limit=args.ct_limit,
+            )
+            if not args.run:
+                print(preview.model_dump_json(indent=2))
+                return 0
+            probe_report = await run_probe(gateway, preview, fresh=args.fresh)
+            print(probe_report.model_dump_json(indent=2, exclude_none=True))
+            return 0 if probe_report.status == "complete" else 3
         if args.command == "agent":
             return await _agent(args, Research(registry, gateway, settings.timeout_for), settings)
         if args.command == "investigate":
@@ -795,6 +847,34 @@ def main(argv: Sequence[str] | None = None) -> int:
         rows = task_coverage(args.query)
         print(json.dumps([row.model_dump(mode="json") for row in rows], indent=2))
         return 0 if rows else 1
+    if args.command == "lakehouse":
+        settings = Settings()
+        store = args.store or settings.lakehouse_dir
+        if args.lakehouse_action == "status":
+            print(json.dumps(lakehouse_status(store), indent=2))
+            return 0
+        if store is None:
+            print(
+                json.dumps(
+                    {
+                        "code": "invalid_request",
+                        "message": "Pass --store DIR or set PERGAMON_LAKEHOUSE_DIR.",
+                    }
+                ),
+                file=sys.stderr,
+            )
+            return 2
+        try:
+            receipt = (
+                import_form5500(args.file, store)
+                if args.dataset == "form5500"
+                else import_osha_ita(args.file, store)
+            )
+            print(json.dumps(receipt, indent=2))
+            return 0
+        except (PergamonError, ValueError, OSError) as exc:
+            print(json.dumps({"code": "lakehouse_error", "message": str(exc)}), file=sys.stderr)
+            return 1
     if args.command == "skills":
         if not args.name:
             for skill in list_skills():
@@ -874,7 +954,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             return 2
     if args.command in (
         "call", "research", "search", "records", "plan", "ask", "refresh", "workflow",
-        "watch", "document", "investigate", "agent", "prospects",
+        "watch", "document", "investigate", "agent", "prospects", "probe",
     ):
         try:
             if args.command == "workflow" and args.export is not None:

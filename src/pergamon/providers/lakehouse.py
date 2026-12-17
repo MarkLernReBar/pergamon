@@ -1,0 +1,992 @@
+"""DuckDB-powered zero-key bulk lakehouse adapters for B2B firmographics and headcount.
+
+Four open-data adapters (requires optional ``pergamon[lakehouse]`` extra with ``duckdb``):
+- ``overture-places``: Remote HTTP range reads over Overture Maps Places GeoParquet (AWS Open Data).
+- ``foursquare-places``: Remote or local Parquet reads over Foursquare OS Places (Apache 2.0).
+- ``dol-form5500``: Local Parquet store imported from public-domain DOL Form 5500 bulk CSV/ZIPs
+  (exact benefit-plan participant counts for ~800k US employers).
+- ``osha-ita``: Local Parquet store imported from public-domain OSHA ITA establishment CSVs
+  (exact per-site annual average employee counts for ~350k US workplaces).
+
+Work email fields are intentionally excluded from all projections.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import importlib
+import zipfile
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+from pydantic import BaseModel, Field, JsonValue, model_validator
+
+from pergamon.contracts import AdapterResult, CapabilityDescriptor, ProviderDescriptor
+from pergamon.errors import ProviderNotConfigured, UpstreamError
+from pergamon.primitives import Organization, Place, Primitive
+from pergamon.providers.base import SourceAdapter
+
+OVERTURE_DEFAULT_RELEASE = "2026-12-16.0"
+OVERTURE_BUCKET_BASE = "s3://overturemaps-us-west-2/release"
+FOURSQUARE_DEFAULT_GLOB = (
+    "hf://datasets/foursquare/fsq-os-places/release/dt=*/places/parquet/*.parquet"
+)
+FORM5500_PARQUET = "form5500.parquet"
+OSHA_ITA_PARQUET = "osha_ita.parquet"
+MAX_BBOX_SPAN_DEGREES = 2.0
+
+
+def _import_duckdb() -> Any:
+    try:
+        return importlib.import_module("duckdb")
+    except ImportError as exc:
+        raise ProviderNotConfigured(
+            "Install the optional lakehouse extra (`uv sync --extra lakehouse` or `pip install "
+            "duckdb`)."
+        ) from exc
+
+
+def _connect_httpfs() -> Any:
+    duckdb = _import_duckdb()
+    con = duckdb.connect()
+    con.execute("INSTALL httpfs; LOAD httpfs;")
+    con.execute("SET s3_region='us-west-2';")
+    return con
+
+
+def _require_store_file(lakehouse_dir: Path | None, filename: str, import_hint: str) -> Path:
+    if lakehouse_dir is None:
+        raise ProviderNotConfigured(
+            f"Set PERGAMON_LAKEHOUSE_DIR to a local directory and run: {import_hint}"
+        )
+    path = lakehouse_dir / filename
+    if not path.is_file():
+        raise ProviderNotConfigured(
+            f"Local lakehouse file not found: {path}. Import it first with: {import_hint}"
+        )
+    return path
+
+
+class BBoxPlacesInput(BaseModel, extra="forbid", str_strip_whitespace=True):
+    min_lon: float = Field(ge=-180.0, le=180.0, description="Western bounding-box longitude.")
+    max_lon: float = Field(ge=-180.0, le=180.0, description="Eastern bounding-box longitude.")
+    min_lat: float = Field(ge=-90.0, le=90.0, description="Southern bounding-box latitude.")
+    max_lat: float = Field(ge=-90.0, le=90.0, description="Northern bounding-box latitude.")
+    query: str | None = Field(
+        default=None,
+        min_length=2,
+        max_length=120,
+        description="Optional case-insensitive business name filter.",
+    )
+    limit: int = Field(default=20, ge=1, le=100, description="Maximum matching places to return.")
+
+    @model_validator(mode="after")
+    def _validate_bbox(self) -> BBoxPlacesInput:
+        if self.min_lon >= self.max_lon:
+            raise ValueError("min_lon must be less than max_lon.")
+        if self.min_lat >= self.max_lat:
+            raise ValueError("min_lat must be less than max_lat.")
+        if (self.max_lon - self.min_lon) > MAX_BBOX_SPAN_DEGREES:
+            raise ValueError(
+                f"Longitude span must be <= {MAX_BBOX_SPAN_DEGREES} degrees to bound remote reads."
+            )
+        if (self.max_lat - self.min_lat) > MAX_BBOX_SPAN_DEGREES:
+            raise ValueError(
+                f"Latitude span must be <= {MAX_BBOX_SPAN_DEGREES} degrees to bound remote reads."
+            )
+        return self
+
+
+class OverturePlacesInput(BBoxPlacesInput):
+    category: str | None = Field(
+        default=None,
+        min_length=2,
+        max_length=80,
+        description="Optional category substring (for example, 'hvac', 'plumber', 'software').",
+    )
+    release: str = Field(
+        default=OVERTURE_DEFAULT_RELEASE,
+        pattern=r"^\d{4}-\d{2}-\d{2}\.\d+$",
+        description="Overture Maps release tag on AWS Open Data.",
+    )
+
+
+class FoursquarePlacesInput(BBoxPlacesInput):
+    country: str | None = Field(
+        default=None,
+        min_length=2,
+        max_length=2,
+        pattern=r"^[A-Za-z]{2}$",
+        description="Optional ISO-2 country code filter (for example, 'US').",
+    )
+
+
+class Form5500SearchInput(BaseModel, extra="forbid", str_strip_whitespace=True):
+    query: str | None = Field(
+        default=None,
+        min_length=2,
+        max_length=120,
+        description="Case-insensitive employer/sponsor name substring.",
+    )
+    ein: str | None = Field(
+        default=None,
+        pattern=r"^\d{2}-?\d{7}$",
+        description="Optional 9-digit Employer Identification Number (with or without dash).",
+    )
+    state: str | None = Field(
+        default=None,
+        pattern=r"^[A-Za-z]{2}$",
+        description="Optional 2-letter US state code.",
+    )
+    min_participants: int | None = Field(
+        default=None,
+        ge=0,
+        description="Optional minimum active participant count.",
+    )
+    limit: int = Field(default=20, ge=1, le=100, description="Maximum matching plans to return.")
+
+    @model_validator(mode="after")
+    def _require_filter(self) -> Form5500SearchInput:
+        if not self.query and not self.ein and not self.state:
+            raise ValueError("Provide at least one of query, ein, or state.")
+        return self
+
+
+class OshaItaSearchInput(BaseModel, extra="forbid", str_strip_whitespace=True):
+    query: str | None = Field(
+        default=None,
+        min_length=2,
+        max_length=120,
+        description="Case-insensitive company or establishment name substring.",
+    )
+    state: str | None = Field(
+        default=None,
+        pattern=r"^[A-Za-z]{2}$",
+        description="Optional 2-letter US state code.",
+    )
+    naics_prefix: str | None = Field(
+        default=None,
+        pattern=r"^\d{2,6}$",
+        description="Optional NAICS industry code prefix (2 to 6 digits).",
+    )
+    min_employees: int | None = Field(
+        default=None,
+        ge=0,
+        description="Optional minimum annual average employee count.",
+    )
+    limit: int = Field(
+        default=20, ge=1, le=100, description="Maximum matching establishments to return."
+    )
+
+    @model_validator(mode="after")
+    def _require_filter(self) -> OshaItaSearchInput:
+        if not self.query and not self.state and not self.naics_prefix:
+            raise ValueError("Provide at least one of query, state, or naics_prefix.")
+        return self
+
+
+def _format_overture_address(raw_addresses: Any) -> str | None:
+    if not isinstance(raw_addresses, list) or not raw_addresses:
+        return None
+    first = raw_addresses[0]
+    if not isinstance(first, dict):
+        return None
+    parts = [
+        str(first.get(key)).strip()
+        for key in ("freeform", "locality", "region", "postcode", "country")
+        if first.get(key)
+    ]
+    return ", ".join(parts) if parts else None
+
+
+class OverturePlacesAdapter(SourceAdapter):
+    """Query Overture Maps Places GeoParquet on AWS Open Data via DuckDB range reads."""
+
+    provider_id = "overture-places"
+
+    def __init__(self, parquet_override: str | None = None) -> None:
+        self._parquet_override = parquet_override
+        super().__init__()
+
+    def describe(self) -> ProviderDescriptor:
+        return ProviderDescriptor(
+            id=self.provider_id,
+            name="Overture Maps Places (Parquet Lakehouse)",
+            description=(
+                "Query 60M+ global business locations, addresses, phones, websites, and "
+                "categories via bounded DuckDB range reads over Overture Maps Open Data."
+            ),
+            homepage="https://overturemaps.org/",
+            license="CDLA-Permissive-2.0 / ODbL (see Overture Maps attribution).",
+            attribution="Overture Maps Foundation (AWS Registry of Open Data)",
+            capabilities=(
+                CapabilityDescriptor(
+                    id="places.search",
+                    input_model=OverturePlacesInput,
+                    summary="Search Overture Places within a bounding box by name or category.",
+                ),
+            ),
+        )
+
+    def primitive_capabilities(self) -> set[str]:
+        return {"places.search"}
+
+    def _run_query(self, options: OverturePlacesInput) -> tuple[list[dict[str, Any]], str]:
+        if self._parquet_override:
+            duckdb = _import_duckdb()
+            con = duckdb.connect()
+            source = self._parquet_override
+        else:
+            con = _connect_httpfs()
+            source = (
+                f"{OVERTURE_BUCKET_BASE}/{options.release}/theme=places/type=place/*"
+            )
+        try:
+            clauses = [
+                "bbox.xmin BETWEEN ? AND ?",
+                "bbox.ymin BETWEEN ? AND ?",
+            ]
+            params: list[Any] = [
+                options.min_lon,
+                options.max_lon,
+                options.min_lat,
+                options.max_lat,
+            ]
+            if options.query:
+                clauses.append("lower(coalesce(names.primary, '')) LIKE ?")
+                params.append(f"%{options.query.lower()}%")
+            if options.category:
+                clauses.append(
+                    "(lower(coalesce(basic_category, '')) LIKE ? "
+                    "OR lower(coalesce(taxonomy.primary, '')) LIKE ?)"
+                )
+                needle = f"%{options.category.lower()}%"
+                params.extend([needle, needle])
+            params.append(options.limit)
+
+            sql = (
+                "SELECT id, names.primary AS name, "
+                "coalesce(taxonomy.primary, basic_category) AS category, "
+                "confidence, operating_status, websites, phones, socials, addresses, "
+                "bbox.xmin AS lon, bbox.ymin AS lat "
+                f"FROM read_parquet('{source}', hive_partitioning=1) "
+                f"WHERE {' AND '.join(clauses)} "
+                "ORDER BY confidence DESC NULLS LAST "
+                "LIMIT ?"
+            )
+            cursor = con.execute(sql, params)
+            cols = [desc[0] for desc in cursor.description]
+            rows = [dict(zip(cols, rec, strict=True)) for rec in cursor.fetchall()]
+            return rows, source
+        except Exception as exc:
+            raise UpstreamError(f"Overture Maps query failed: {exc}") from exc
+        finally:
+            con.close()
+
+    async def execute(
+        self, capability_id: str, options: BaseModel, *, request_id: str
+    ) -> AdapterResult:
+        if capability_id != "places.search" or not isinstance(options, OverturePlacesInput):
+            raise UpstreamError("Expected places.search with OverturePlacesInput")
+        rows, source = await asyncio.to_thread(self._run_query, options)
+        primitives: list[Primitive] = []
+        records_out: list[dict[str, JsonValue]] = []
+        for row in rows:
+            pid = str(row.get("id") or "")
+            name = str(row.get("name") or "Unnamed place")
+            category = str(row["category"]) if row.get("category") else None
+            lon = float(row["lon"]) if row.get("lon") is not None else None
+            lat = float(row["lat"]) if row.get("lat") is not None else None
+            address = _format_overture_address(row.get("addresses"))
+            websites = [str(w) for w in (row.get("websites") or []) if w]
+            phones = [str(p) for p in (row.get("phones") or []) if p]
+            socials = [str(s) for s in (row.get("socials") or []) if s]
+            confidence = float(row["confidence"]) if row.get("confidence") is not None else None
+            operating_status = (
+                str(row["operating_status"]) if row.get("operating_status") else None
+            )
+
+            primitives.append(
+                Place(
+                    provider=self.provider_id,
+                    id=f"{self.provider_id}:{pid}",
+                    title=name,
+                    name=name,
+                    latitude=lat,
+                    longitude=lon,
+                    address=address,
+                    place_type=category,
+                    url=websites[0] if websites else None,
+                    identifiers={"overture_id": pid},
+                    labels=["published_exact", "overture", *([category] if category else [])],
+                    attributes={
+                        "websites": list(websites),
+                        "phones": list(phones),
+                        "socials": list(socials),
+                        "confidence": confidence,
+                        "operating_status": operating_status,
+                        "release": options.release,
+                        "verification_tier": "published_exact",
+                    },
+                )
+            )
+            records_out.append(
+                {
+                    "id": pid,
+                    "name": name,
+                    "category": category,
+                    "address": address,
+                    "latitude": lat,
+                    "longitude": lon,
+                    "websites": list(websites),
+                    "phones": list(phones),
+                    "confidence": confidence,
+                    "operating_status": operating_status,
+                }
+            )
+
+        return AdapterResult(
+            primitives=primitives,
+            data={
+                "release": options.release,
+                "count": len(records_out),
+                "verification_tier": "published_exact",
+                "places": records_out,
+            },
+            source_urls=[source],
+            upstream_status=200,
+        )
+
+
+class FoursquarePlacesAdapter(SourceAdapter):
+    """Query Foursquare Open Source Places (Apache 2.0) Parquet via DuckDB range reads."""
+
+    provider_id = "foursquare-places"
+
+    def __init__(
+        self, lakehouse_dir: Path | None = None, parquet_override: str | None = None
+    ) -> None:
+        self._lakehouse_dir = lakehouse_dir
+        self._parquet_override = parquet_override
+        super().__init__()
+
+    def describe(self) -> ProviderDescriptor:
+        return ProviderDescriptor(
+            id=self.provider_id,
+            name="Foursquare Open Source Places (Parquet Lakehouse)",
+            description=(
+                "Query 100M+ global business POIs, addresses, phones, and websites from "
+                "Foursquare OS Places (Apache 2.0) via bounded DuckDB range reads."
+            ),
+            homepage="https://huggingface.co/datasets/foursquare/fsq-os-places",
+            license="Apache-2.0",
+            attribution="Foursquare Open Source Places",
+            capabilities=(
+                CapabilityDescriptor(
+                    id="places.search",
+                    input_model=FoursquarePlacesInput,
+                    summary="Search Foursquare OS Places within a bounding box.",
+                ),
+            ),
+        )
+
+    def primitive_capabilities(self) -> set[str]:
+        return {"places.search"}
+
+    def _run_query(self, options: FoursquarePlacesInput) -> tuple[list[dict[str, Any]], str]:
+        local_dir = self._lakehouse_dir / "foursquare" if self._lakehouse_dir is not None else None
+        if self._parquet_override:
+            duckdb = _import_duckdb()
+            con = duckdb.connect()
+            source = self._parquet_override
+        elif local_dir is not None and any(local_dir.glob("*.parquet")):
+            duckdb = _import_duckdb()
+            con = duckdb.connect()
+            source = str(local_dir / "*.parquet")
+        else:
+            con = _connect_httpfs()
+            source = FOURSQUARE_DEFAULT_GLOB
+
+        try:
+            clauses = [
+                "longitude BETWEEN ? AND ?",
+                "latitude BETWEEN ? AND ?",
+            ]
+            params: list[Any] = [
+                options.min_lon,
+                options.max_lon,
+                options.min_lat,
+                options.max_lat,
+            ]
+            if options.query:
+                clauses.append("lower(coalesce(name, '')) LIKE ?")
+                params.append(f"%{options.query.lower()}%")
+            if options.country:
+                clauses.append("upper(coalesce(country, '')) = ?")
+                params.append(options.country.upper())
+            params.append(options.limit)
+
+            sql = (
+                "SELECT fsq_place_id, name, latitude, longitude, address, locality, region, "
+                "postcode, country, tel, website, fsq_category_labels "
+                f"FROM read_parquet('{source}') "
+                f"WHERE {' AND '.join(clauses)} "
+                "LIMIT ?"
+            )
+            cursor = con.execute(sql, params)
+            cols = [desc[0] for desc in cursor.description]
+            rows = [dict(zip(cols, rec, strict=True)) for rec in cursor.fetchall()]
+            return rows, source
+        except Exception as exc:
+            msg = str(exc)
+            if "401" in msg or "Unauthorized" in msg:
+                raise ProviderNotConfigured(
+                    "Foursquare OS Places on Hugging Face requires accepting the free Apache-2.0 "
+                    "dataset terms and setting HF_TOKEN, or placing local Parquet files in "
+                    "PERGAMON_LAKEHOUSE_DIR/foursquare/. For zero-login remote reads, use "
+                    "overture-places."
+                ) from exc
+            raise UpstreamError(f"Foursquare OS Places query failed: {exc}") from exc
+        finally:
+            con.close()
+
+    async def execute(
+        self, capability_id: str, options: BaseModel, *, request_id: str
+    ) -> AdapterResult:
+        if capability_id != "places.search" or not isinstance(options, FoursquarePlacesInput):
+            raise UpstreamError("Expected places.search with FoursquarePlacesInput")
+        rows, source = await asyncio.to_thread(self._run_query, options)
+        primitives: list[Primitive] = []
+        records_out: list[dict[str, JsonValue]] = []
+        for row in rows:
+            pid = str(row.get("fsq_place_id") or "")
+            name = str(row.get("name") or "Unnamed place")
+            lat = float(row["latitude"]) if row.get("latitude") is not None else None
+            lon = float(row["longitude"]) if row.get("longitude") is not None else None
+            addr_parts = [
+                str(row.get(k)).strip()
+                for k in ("address", "locality", "region", "postcode", "country")
+                if row.get(k)
+            ]
+            address = ", ".join(addr_parts) if addr_parts else None
+            website = str(row["website"]) if row.get("website") else None
+            tel = str(row["tel"]) if row.get("tel") else None
+            raw_cats = row.get("fsq_category_labels")
+            cats = [str(c) for c in raw_cats] if isinstance(raw_cats, list) else []
+
+            primitives.append(
+                Place(
+                    provider=self.provider_id,
+                    id=f"{self.provider_id}:{pid}",
+                    title=name,
+                    name=name,
+                    latitude=lat,
+                    longitude=lon,
+                    address=address,
+                    place_type=cats[0] if cats else None,
+                    url=website,
+                    identifiers={"fsq_place_id": pid},
+                    labels=["published_exact", "foursquare"],
+                    attributes={
+                        "website": website,
+                        "phone": tel,
+                        "categories": list(cats),
+                        "country": str(row["country"]) if row.get("country") else None,
+                        "verification_tier": "published_exact",
+                    },
+                )
+            )
+            records_out.append(
+                {
+                    "fsq_place_id": pid,
+                    "name": name,
+                    "address": address,
+                    "latitude": lat,
+                    "longitude": lon,
+                    "website": website,
+                    "phone": tel,
+                    "categories": list(cats),
+                }
+            )
+
+        return AdapterResult(
+            primitives=primitives,
+            data={
+                "count": len(records_out),
+                "verification_tier": "published_exact",
+                "places": records_out,
+            },
+            source_urls=[source],
+            upstream_status=200,
+        )
+
+
+class DolForm5500Adapter(SourceAdapter):
+    """Query locally imported DOL Form 5500 benefit plans for verified US employer headcount."""
+
+    provider_id = "dol-form5500"
+
+    def __init__(self, lakehouse_dir: Path | None) -> None:
+        self._lakehouse_dir = lakehouse_dir
+        super().__init__()
+
+    def describe(self) -> ProviderDescriptor:
+        return ProviderDescriptor(
+            id=self.provider_id,
+            name="DOL Form 5500 Benefit Plans (Local Lakehouse)",
+            description=(
+                "Query locally imported U.S. Department of Labor Form 5500 bulk filings "
+                "for exact employer EINs, plan years, and active participant headcount floors."
+            ),
+            homepage="https://www.dol.gov/agencies/ebsa/about-ebsa/our-activities/public-disclosure/foia/form-5500-datasets",
+            license="U.S. Government public-domain data (DOL EBSA).",
+            attribution="U.S. Department of Labor — EBSA Form 5500",
+            capabilities=(
+                CapabilityDescriptor(
+                    id="plans.search",
+                    input_model=Form5500SearchInput,
+                    summary="Search imported DOL Form 5500 employer plans and participant counts.",
+                ),
+            ),
+        )
+
+    def primitive_capabilities(self) -> set[str]:
+        return {"plans.search"}
+
+    def check_configuration(self) -> None:
+        _require_store_file(
+            self._lakehouse_dir,
+            FORM5500_PARQUET,
+            "pergamon lakehouse import form5500 --file <f_5500.csv-or-zip>",
+        )
+
+    def _run_query(self, options: Form5500SearchInput) -> tuple[list[dict[str, Any]], str]:
+        path = _require_store_file(
+            self._lakehouse_dir,
+            FORM5500_PARQUET,
+            "pergamon lakehouse import form5500 --file <f_5500.csv-or-zip>",
+        )
+        duckdb = _import_duckdb()
+        con = duckdb.connect()
+        try:
+            clauses: list[str] = []
+            params: list[Any] = []
+            if options.query:
+                clauses.append("lower(coalesce(sponsor_name, '')) LIKE ?")
+                params.append(f"%{options.query.lower()}%")
+            if options.ein:
+                clean_ein = options.ein.replace("-", "")
+                clauses.append("replace(coalesce(ein, ''), '-', '') = ?")
+                params.append(clean_ein)
+            if options.state:
+                clauses.append("upper(coalesce(state, '')) = ?")
+                params.append(options.state.upper())
+            if options.min_participants is not None:
+                clauses.append("coalesce(active_participants, 0) >= ?")
+                params.append(options.min_participants)
+            params.append(options.limit)
+
+            sql = (
+                "SELECT ack_id, sponsor_name, ein, plan_name, plan_year, city, state, zip, "
+                "active_participants, total_participants "
+                f"FROM read_parquet('{path}') "
+                f"WHERE {' AND '.join(clauses)} "
+                "ORDER BY active_participants DESC NULLS LAST "
+                "LIMIT ?"
+            )
+            cursor = con.execute(sql, params)
+            cols = [desc[0] for desc in cursor.description]
+            rows = [dict(zip(cols, rec, strict=True)) for rec in cursor.fetchall()]
+            return rows, path.as_uri()
+        except Exception as exc:
+            raise UpstreamError(f"DOL Form 5500 query failed: {exc}") from exc
+        finally:
+            con.close()
+
+    async def execute(
+        self, capability_id: str, options: BaseModel, *, request_id: str
+    ) -> AdapterResult:
+        if capability_id != "plans.search" or not isinstance(options, Form5500SearchInput):
+            raise UpstreamError("Expected plans.search with Form5500SearchInput")
+        rows, source_uri = await asyncio.to_thread(self._run_query, options)
+        primitives: list[Primitive] = []
+        out: list[dict[str, JsonValue]] = []
+        for idx, row in enumerate(rows):
+            ack_id = str(row.get("ack_id") or idx)
+            sponsor = str(row.get("sponsor_name") or "Unknown sponsor")
+            ein = str(row["ein"]) if row.get("ein") else None
+            hq_parts = [str(row[k]) for k in ("city", "state", "zip") if row.get(k)]
+            hq = ", ".join(hq_parts) if hq_parts else None
+            active = (
+                int(row["active_participants"])
+                if row.get("active_participants") is not None
+                else None
+            )
+            total = (
+                int(row["total_participants"])
+                if row.get("total_participants") is not None
+                else None
+            )
+            plan_year = str(row["plan_year"]) if row.get("plan_year") else None
+            plan_name = str(row["plan_name"]) if row.get("plan_name") else None
+
+            primitives.append(
+                Organization(
+                    provider=self.provider_id,
+                    id=f"{self.provider_id}:{ack_id}",
+                    title=sponsor,
+                    name=sponsor,
+                    headquarters=hq,
+                    identifiers={**({"ein": ein} if ein else {}), "ack_id": ack_id},
+                    labels=["statutory", "form5500", "headcount_floor"],
+                    attributes={
+                        "plan_name": plan_name,
+                        "plan_year": plan_year,
+                        "active_participants": active,
+                        "total_participants": total,
+                        "verification_tier": "statutory",
+                    },
+                )
+            )
+            out.append(
+                {
+                    "ack_id": ack_id,
+                    "sponsor_name": sponsor,
+                    "ein": ein,
+                    "plan_name": plan_name,
+                    "plan_year": plan_year,
+                    "headquarters": hq,
+                    "active_participants": active,
+                    "total_participants": total,
+                }
+            )
+
+        return AdapterResult(
+            primitives=primitives,
+            data={
+                "count": len(out),
+                "verification_tier": "statutory",
+                "plans": out,
+            },
+            source_urls=[source_uri],
+            upstream_status=200,
+        )
+
+
+class OshaItaAdapter(SourceAdapter):
+    """Query locally imported OSHA ITA establishment data for exact site employee counts."""
+
+    provider_id = "osha-ita"
+
+    def __init__(self, lakehouse_dir: Path | None) -> None:
+        self._lakehouse_dir = lakehouse_dir
+        super().__init__()
+
+    def describe(self) -> ProviderDescriptor:
+        return ProviderDescriptor(
+            id=self.provider_id,
+            name="OSHA ITA Establishment Headcounts (Local Lakehouse)",
+            description=(
+                "Query locally imported OSHA Injury Tracking Application (ITA) summary files "
+                "for exact annual average employee counts and NAICS codes per physical site."
+            ),
+            homepage="https://www.osha.gov/establishment-specific-data",
+            license="U.S. Government public-domain data (OSHA).",
+            attribution="U.S. Occupational Safety and Health Administration (ITA)",
+            capabilities=(
+                CapabilityDescriptor(
+                    id="establishments.search",
+                    input_model=OshaItaSearchInput,
+                    summary="Search imported OSHA ITA sites and annual average employee counts.",
+                ),
+            ),
+        )
+
+    def primitive_capabilities(self) -> set[str]:
+        return {"establishments.search"}
+
+    def check_configuration(self) -> None:
+        _require_store_file(
+            self._lakehouse_dir,
+            OSHA_ITA_PARQUET,
+            "pergamon lakehouse import osha-ita --file <ita_summary.csv>",
+        )
+
+    def _run_query(self, options: OshaItaSearchInput) -> tuple[list[dict[str, Any]], str]:
+        path = _require_store_file(
+            self._lakehouse_dir,
+            OSHA_ITA_PARQUET,
+            "pergamon lakehouse import osha-ita --file <ita_summary.csv>",
+        )
+        duckdb = _import_duckdb()
+        con = duckdb.connect()
+        try:
+            clauses: list[str] = []
+            params: list[Any] = []
+            if options.query:
+                clauses.append(
+                    "(lower(coalesce(company_name, '')) LIKE ? "
+                    "OR lower(coalesce(establishment_name, '')) LIKE ?)"
+                )
+                needle = f"%{options.query.lower()}%"
+                params.extend([needle, needle])
+            if options.state:
+                clauses.append("upper(coalesce(state, '')) = ?")
+                params.append(options.state.upper())
+            if options.naics_prefix:
+                clauses.append("coalesce(naics_code, '') LIKE ?")
+                params.append(f"{options.naics_prefix}%")
+            if options.min_employees is not None:
+                clauses.append("coalesce(annual_average_employees, 0) >= ?")
+                params.append(options.min_employees)
+            params.append(options.limit)
+
+            sql = (
+                "SELECT establishment_id, company_name, establishment_name, street_address, "
+                "city, state, zip_code, naics_code, annual_average_employees, "
+                "total_hours_worked, year_filing_for "
+                f"FROM read_parquet('{path}') "
+                f"WHERE {' AND '.join(clauses)} "
+                "ORDER BY annual_average_employees DESC NULLS LAST "
+                "LIMIT ?"
+            )
+            cursor = con.execute(sql, params)
+            cols = [desc[0] for desc in cursor.description]
+            rows = [dict(zip(cols, rec, strict=True)) for rec in cursor.fetchall()]
+            return rows, path.as_uri()
+        except Exception as exc:
+            raise UpstreamError(f"OSHA ITA query failed: {exc}") from exc
+        finally:
+            con.close()
+
+    async def execute(
+        self, capability_id: str, options: BaseModel, *, request_id: str
+    ) -> AdapterResult:
+        if capability_id != "establishments.search" or not isinstance(options, OshaItaSearchInput):
+            raise UpstreamError("Expected establishments.search with OshaItaSearchInput")
+        rows, source_uri = await asyncio.to_thread(self._run_query, options)
+        primitives: list[Primitive] = []
+        out: list[dict[str, JsonValue]] = []
+        for idx, row in enumerate(rows):
+            est_id = str(row.get("establishment_id") or idx)
+            company = str(row.get("company_name") or row.get("establishment_name") or "Unknown")
+            est_name = str(row.get("establishment_name") or company)
+            hq_parts = [
+                str(row[k])
+                for k in ("street_address", "city", "state", "zip_code")
+                if row.get(k)
+            ]
+            hq = ", ".join(hq_parts) if hq_parts else None
+            naics = str(row["naics_code"]) if row.get("naics_code") else None
+            employees = (
+                int(row["annual_average_employees"])
+                if row.get("annual_average_employees") is not None
+                else None
+            )
+            hours = (
+                int(row["total_hours_worked"])
+                if row.get("total_hours_worked") is not None
+                else None
+            )
+            year = str(row["year_filing_for"]) if row.get("year_filing_for") else None
+
+            primitives.append(
+                Organization(
+                    provider=self.provider_id,
+                    id=f"{self.provider_id}:{est_id}",
+                    title=f"{company} — {est_name}",
+                    name=company,
+                    headquarters=hq,
+                    industry=naics,
+                    identifiers={
+                        "osha_establishment_id": est_id,
+                        **({"naics": naics} if naics else {}),
+                    },
+                    labels=["statutory", "osha_ita", "site_headcount"],
+                    attributes={
+                        "establishment_name": est_name,
+                        "annual_average_employees": employees,
+                        "total_hours_worked": hours,
+                        "year_filing_for": year,
+                        "naics_code": naics,
+                        "verification_tier": "statutory",
+                    },
+                )
+            )
+            out.append(
+                {
+                    "establishment_id": est_id,
+                    "company_name": company,
+                    "establishment_name": est_name,
+                    "address": hq,
+                    "naics_code": naics,
+                    "annual_average_employees": employees,
+                    "total_hours_worked": hours,
+                    "year_filing_for": year,
+                }
+            )
+
+        return AdapterResult(
+            primitives=primitives,
+            data={
+                "count": len(out),
+                "verification_tier": "statutory",
+                "establishments": out,
+            },
+            source_urls=[source_uri],
+            upstream_status=200,
+        )
+
+
+def import_form5500(source_file: Path, store_dir: Path) -> dict[str, JsonValue]:
+    """Convert a public-domain DOL Form 5500 CSV or ZIP into compressed local Parquet."""
+    duckdb = _import_duckdb()
+    store_dir.mkdir(parents=True, exist_ok=True)
+    target = store_dir / FORM5500_PARQUET
+
+    csv_path = source_file
+    extracted_tmp: Path | None = None
+    if source_file.suffix.lower() == ".zip":
+        with zipfile.ZipFile(source_file) as zf:
+            csv_names = [n for n in zf.namelist() if n.lower().endswith(".csv")]
+            if not csv_names:
+                raise ValueError("ZIP archive contains no CSV file.")
+            extracted_tmp = store_dir / "_tmp_form5500.csv"
+            with zf.open(csv_names[0]) as src, extracted_tmp.open("wb") as dst:
+                dst.write(src.read())
+            csv_path = extracted_tmp
+
+    con = duckdb.connect()
+    try:
+        raw_cols = {
+            row[0].upper(): row[0]
+            for row in con.execute(
+                f"DESCRIBE SELECT * FROM read_csv_auto('{csv_path}', ignore_errors=true)"
+            ).fetchall()
+        }
+
+        def _pick(*candidates: str, cast_int: bool = False) -> str:
+            for c in candidates:
+                if c in raw_cols:
+                    expr = f'"{raw_cols[c]}"'
+                    return f"TRY_CAST({expr} AS BIGINT)" if cast_int else f"CAST({expr} AS VARCHAR)"
+            return "NULL::BIGINT" if cast_int else "NULL::VARCHAR"
+
+        sql = (
+            f"COPY ("
+            f"SELECT {_pick('ACK_ID')} AS ack_id, "
+            f"{_pick('SPONSOR_DFE_NAME', 'SPONS_DFE_PN', 'SPONSOR_NAME')} AS sponsor_name, "
+            f"{_pick('SPONS_DFE_EIN', 'EIN')} AS ein, "
+            f"{_pick('PLAN_NAME')} AS plan_name, "
+            f"{_pick('FORM_PLAN_YEAR_BEGIN_DATE', 'PLAN_YEAR')} AS plan_year, "
+            f"{_pick('SPONS_DFE_MAIL_US_CITY', 'CITY')} AS city, "
+            f"{_pick('SPONS_DFE_MAIL_US_STATE', 'STATE')} AS state, "
+            f"{_pick('SPONS_DFE_MAIL_US_ZIP', 'ZIP')} AS zip, "
+            f"{_pick('TOT_ACTIVE_PARTCP_CNT', 'ACTIVE_PARTICIPANTS', cast_int=True)} "
+            f"AS active_participants, "
+            f"{_pick('TOT_PARTCP_BOY_CNT', 'TOTAL_PARTICIPANTS', cast_int=True)} "
+            f"AS total_participants "
+            f"FROM read_csv_auto('{csv_path}', ignore_errors=true)"
+            f") TO '{target}' (FORMAT PARQUET, COMPRESSION ZSTD)"
+        )
+        con.execute(sql)
+        count_row = con.execute(f"SELECT count(*) FROM read_parquet('{target}')").fetchone()
+        row_count = int(count_row[0]) if count_row else 0
+        return {
+            "dataset": "form5500",
+            "output_path": str(target),
+            "row_count": row_count,
+            "imported_at": datetime.now(UTC).isoformat(),
+        }
+    finally:
+        con.close()
+        if extracted_tmp is not None and extracted_tmp.exists():
+            extracted_tmp.unlink()
+
+
+def import_osha_ita(source_file: Path, store_dir: Path) -> dict[str, JsonValue]:
+    """Convert a public-domain OSHA ITA summary CSV into compressed local Parquet."""
+    duckdb = _import_duckdb()
+    store_dir.mkdir(parents=True, exist_ok=True)
+    target = store_dir / OSHA_ITA_PARQUET
+
+    con = duckdb.connect()
+    try:
+        raw_cols = {
+            row[0].lower(): row[0]
+            for row in con.execute(
+                f"DESCRIBE SELECT * FROM read_csv_auto('{source_file}', ignore_errors=true)"
+            ).fetchall()
+        }
+
+        def _pick(*candidates: str, cast_int: bool = False) -> str:
+            for c in candidates:
+                if c in raw_cols:
+                    expr = f'"{raw_cols[c]}"'
+                    return f"TRY_CAST({expr} AS BIGINT)" if cast_int else f"CAST({expr} AS VARCHAR)"
+            return "NULL::BIGINT" if cast_int else "NULL::VARCHAR"
+
+        sql = (
+            f"COPY ("
+            f"SELECT {_pick('id', 'establishment_id')} AS establishment_id, "
+            f"{_pick('company_name')} AS company_name, "
+            f"{_pick('establishment_name')} AS establishment_name, "
+            f"{_pick('street_address')} AS street_address, "
+            f"{_pick('city')} AS city, "
+            f"{_pick('state')} AS state, "
+            f"{_pick('zip_code', 'zip')} AS zip_code, "
+            f"{_pick('naics_code')} AS naics_code, "
+            f"{_pick('annual_average_employees', cast_int=True)} AS annual_average_employees, "
+            f"{_pick('total_hours_worked', cast_int=True)} AS total_hours_worked, "
+            f"{_pick('year_filing_for')} AS year_filing_for "
+            f"FROM read_csv_auto('{source_file}', ignore_errors=true)"
+            f") TO '{target}' (FORMAT PARQUET, COMPRESSION ZSTD)"
+        )
+        con.execute(sql)
+        count_row = con.execute(f"SELECT count(*) FROM read_parquet('{target}')").fetchone()
+        row_count = int(count_row[0]) if count_row else 0
+        return {
+            "dataset": "osha-ita",
+            "output_path": str(target),
+            "row_count": row_count,
+            "imported_at": datetime.now(UTC).isoformat(),
+        }
+    finally:
+        con.close()
+
+
+def lakehouse_status(store_dir: Path | None) -> dict[str, JsonValue]:
+    """Report which local lakehouse Parquet stores are present and ready."""
+    duckdb_installed = True
+    try:
+        importlib.import_module("duckdb")
+    except ImportError:
+        duckdb_installed = False
+
+    def _file_info(name: str) -> dict[str, JsonValue]:
+        if store_dir is None:
+            return {"present": False, "path": None, "size_bytes": 0}
+        p = store_dir / name
+        if not p.is_file():
+            return {"present": False, "path": str(p), "size_bytes": 0}
+        return {"present": True, "path": str(p), "size_bytes": p.stat().st_size}
+
+    return {
+        "duckdb_installed": duckdb_installed,
+        "lakehouse_dir": str(store_dir) if store_dir is not None else None,
+        "remote_providers": ["overture-places", "foursquare-places"],
+        "local_stores": {
+            "dol-form5500": _file_info(FORM5500_PARQUET),
+            "osha-ita": _file_info(OSHA_ITA_PARQUET),
+        },
+    }
+
+
+def build_adapters(lakehouse_dir: Path | None) -> list[SourceAdapter]:
+    return [
+        OverturePlacesAdapter(),
+        FoursquarePlacesAdapter(lakehouse_dir),
+        DolForm5500Adapter(lakehouse_dir),
+        OshaItaAdapter(lakehouse_dir),
+    ]

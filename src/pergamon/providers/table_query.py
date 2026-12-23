@@ -142,6 +142,10 @@ def soql_order(column: str, descending: bool, numeric: bool) -> str:
     return f"{_soql_column(column)}{cast} {'DESC' if descending else 'ASC'} NULL LAST"
 
 
+# Version 3 holds the connection open while it works, and large tables take a while.
+SODA3_TIMEOUT_SECONDS = 110.0
+
+
 def soda3_body(params: Mapping[str, str | int]) -> dict[str, JsonValue]:
     """Turn the older URL parameters into one query for Socrata's version 3 address.
 

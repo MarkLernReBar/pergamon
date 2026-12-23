@@ -11,6 +11,7 @@ import re
 from datetime import UTC, date, datetime
 from typing import Literal, cast
 
+import httpx
 from pydantic import BaseModel, Field, JsonValue, model_validator
 
 from pergamon.config import Settings
@@ -27,6 +28,7 @@ from pergamon.providers.base import SourceAdapter
 from pergamon.providers.lakehouse import FMCSA_FLEETS_PARQUET, query_fmcsa_fleets
 from pergamon.providers.portals import publishers
 from pergamon.providers.table_query import (
+    SODA3_TIMEOUT_SECONDS,
     Filter,
     duckdb_where,
     soda3_body,
@@ -228,12 +230,22 @@ class FmcsaCensusAdapter(SourceAdapter):
     async def _read(self, params: dict[str, str | int]) -> HttpResult:
         # The register refuses the older address even with a token.
         if self._token:
-            response = await self._http.post_json(
-                f"https://{self.host}/api/v3/views/{self.dataset}/query.json",
-                json_body=soda3_body(params),
-                headers={"X-App-Token": self._token},
-                allowed_hosts=(self.host,),
-            )
+            try:
+                response = await self._http.post_json(
+                    f"https://{self.host}/api/v3/views/{self.dataset}/query.json",
+                    json_body=soda3_body(params),
+                    headers={"X-App-Token": self._token},
+                    allowed_hosts=(self.host,),
+                    timeout_seconds=SODA3_TIMEOUT_SECONDS,
+                )
+            except UpstreamError as exc:
+                if not isinstance(exc.__cause__, httpx.TimeoutException):
+                    raise
+                raise UpstreamError(
+                    f"FMCSA did not answer within {SODA3_TIMEOUT_SECONDS:.0f} seconds. Its "
+                    "register is large. Import the file once with pergamon lakehouse for fast "
+                    "searches, or look up one company with fmcsa-safer:carriers.get"
+                ) from exc
         else:
             response = await self._http.get(
                 f"https://{self.host}/resource/{self.dataset}.json",
@@ -284,16 +296,18 @@ class FmcsaCensusAdapter(SourceAdapter):
                 options, cast(JsonValue, rows), matched, [self.descriptor.homepage], copied
             )
         where = soql_where(options.filters())
-        response = await self._read(
-            {
-                "$select": self._FIELDS,
-                "$where": where,
-                "$order": soql_order("power_units", True, True) + ",dot_number",
-                "$limit": options.limit,
-                "$offset": options.offset,
-            }
+        response, counted = await asyncio.gather(
+            self._read(
+                {
+                    "$select": self._FIELDS,
+                    "$where": where,
+                    "$order": soql_order("power_units", True, True) + ",dot_number",
+                    "$limit": options.limit,
+                    "$offset": options.offset,
+                }
+            ),
+            self._read({"$select": "count(*) as total", "$where": where}),
         )
-        counted = await self._read({"$select": "count(*) as total", "$where": where})
         totals = as_list(counted.json())
         total = _count(as_object(totals[0]).get("total")) if totals else None
         return self._result(options, response.json(), total, [self.descriptor.homepage], None)

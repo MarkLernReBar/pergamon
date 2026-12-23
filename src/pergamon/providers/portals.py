@@ -24,6 +24,7 @@ from pergamon.primitive_utils import as_list, stable_id, string_value
 from pergamon.primitives import Dataset, Distribution, Entity, Primitive
 from pergamon.providers.base import SourceAdapter
 from pergamon.providers.table_query import (
+    SODA3_TIMEOUT_SECONDS,
     Filter,
     ckan_exact,
     ckan_sql,
@@ -246,7 +247,7 @@ class PortalAdapter(SourceAdapter):
                 json_body=soda3_body(params or {}),
                 headers={"X-App-Token": self._token},
                 allowed_hosts=(pub.host,),
-                timeout_seconds=self._timeout_seconds,
+                timeout_seconds=SODA3_TIMEOUT_SECONDS,
             )
         try:
             ensure_success(response, provider=pub.id)

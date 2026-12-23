@@ -8,6 +8,7 @@ import httpx
 import pytest
 from pydantic import ValidationError
 
+from pergamon.errors import UpstreamError
 from pergamon.http import HttpGateway
 from pergamon.providers.b2b_intelligence import (
     FormDSearchInput,
@@ -317,3 +318,13 @@ async def test_carriers_search_sends_the_token_to_the_version_that_accepts_it(se
     result = await _run(token, FmcsaCensusAdapter, handler, "carriers.search", search)
     assert result.data["carriers"][0]["power_units"] == 12
     assert "free-token" not in result.model_dump_json()
+
+
+async def test_a_slow_fleet_register_says_so(settings) -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        assert request.extensions["timeout"]["read"] == 110
+        raise httpx.ReadTimeout("slow", request=request)
+
+    token = settings.model_copy(update={"socrata_app_token": "free-token"})
+    with pytest.raises(UpstreamError, match="did not answer within 110 seconds"):
+        await _run(token, FmcsaCensusAdapter, handler, "carriers.search", CarrierSearch(state="OH"))

@@ -789,7 +789,7 @@ class SECAdapter(SourceAdapter):
                     id="companies.revenue",
                     summary=(
                         "Get a public company's annual revenue for its latest fiscal years by "
-                        "ticker or CIK, with the filing for each figure."
+                        "ticker or CIK, with the filing behind each year."
                     ),
                     input_model=SECRevenueOptions,
                 ),

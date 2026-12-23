@@ -1,0 +1,478 @@
+{
+ "facts": [
+  {
+   "id": "fleet",
+   "label": "Trucks, drivers and cargo",
+   "ask": "Ohio plumbers with 10 or more trucks",
+   "routes": [
+    "fmcsa-census:carriers.search",
+    "fmcsa-safer:carriers.get"
+   ],
+   "needs": null,
+   "limits": "US companies registered with FMCSA. Each company files its own counts, so check counts_filed.",
+   "match": [
+    "\\b(?:trucks?|semis?|tractor[- ]trailers?|fleets?|power units|box trucks|vans|coaches|buses|cdl|haulers?|carriers?|trucking|hazmat|usdot|dot number|freight)\\b"
+   ],
+   "exclude": "\\b(?:recalls?|vin|bids?|tenders?|contracts?|complaints?|schedules?|routes?|mobile|wireless|cell|aircraft|vessels?|air|sold|auction|buying|sanction\\w*|insur\\w+|makes? and models?|software|hiring|recruit\\w*|emissions?|rules?|regulations?|federal register|papers?|museum|toy)\\b"
+  },
+  {
+   "id": "property",
+   "label": "Building size, owner, age and use",
+   "ask": "New York warehouses over 500,000 square feet",
+   "routes": [
+    "open-data-finder:datasets.find",
+    "arcgis:catalog.search"
+   ],
+   "needs": null,
+   "limits": "Published city by city and county by county. Many buildings are held by a separate LLC.",
+   "match": [
+    "\\b(?:square (?:feet|foot|footage)|sq\\.? ?(?:ft|feet)|floor ?space|building (?:size|area)|assessors?|parcels?|property (?:owners?|records?|tax|sales?)|own(?:s|er)? (?:of )?(?:this|the) (?:building|property|land)|real estate|warehouses?|distribution cent(?:er|re)s?|industrial (?:buildings?|propert\\w+)|commercial (?:buildings?|propert\\w+)|office (?:towers?|buildings?)|(?:property|building) last (?:sell|sold)|buildings?\\b.*\\b(?:built|energy))\\b",
+    "\\benergy (?:use|benchmark\\w*)\\b"
+   ],
+   "exclude": "\\b(?:uk|united kingdom|england|wales|headcount|staff|employees?|workers|permits?|code violations?|flood|rent|homes? for sale|open source|school)\\b"
+  },
+  {
+   "id": "permits",
+   "label": "Building permits and contractors on jobs",
+   "ask": "Chicago projects over $1 million permitted this month",
+   "routes": [
+    "open-data-finder:datasets.find",
+    "business-licenses:contractors.washington"
+   ],
+   "needs": null,
+   "limits": "Published city by city. A permit shows approval, not that work has started.",
+   "match": [
+    "\\b(?:permits?|permitted|new construction|construction (?:starts?|projects?|sites?)|code violations?|sidewalk caf\\w+|charging stations?|solar (?:projects?|installations?)|film shoots?|special events?)\\b"
+   ],
+   "exclude": "\\b(?:liquor|alcohol|national parks?)\\b"
+  },
+  {
+   "id": "licenses",
+   "label": "New and active business licenses",
+   "ask": "Restaurants newly licensed in Chicago this month",
+   "routes": [
+    "open-data-finder:datasets.find",
+    "business-licenses:businesses.search",
+    "texas-tdlr-licenses:licenses.search"
+   ],
+   "needs": null,
+   "limits": "Published by each city or state. A license does not prove a business is open or new.",
+   "match": [
+    "\\b(?:licen[cs]ed|licen[cs]es?|liquor|newly opened|new (?:shops?|businesses|compan\\w+)|registered in (?:new york|colorado|delaware)|short[- ]term rentals?|child ?care cent\\w+|farmers markets?)\\b"
+   ],
+   "exclude": "\\b(?:images?|photo\\w*|recordings?|sounds?|videos?|freely|openly|software|package|creative commons|data(?:set)?s?|driver|broker|adviser|npm|open source|music|patent|electrical contractors?.*washington|washington.*contractor|chicago|austin|seattle|calgary|colorado|delaware|los angeles|new york city|texas|tdlr|media|art|vehicles?|bank\\w*)\\b"
+  },
+  {
+   "id": "inspections",
+   "label": "Health and safety inspections",
+   "ask": "Restaurants that failed inspection in Chicago",
+   "routes": [
+    "open-data-finder:datasets.find"
+   ],
+   "needs": null,
+   "limits": "Published city by city.",
+   "match": [
+    "\\b(?:health inspections?|food inspections?|failed (?:a |an )?(?:\\w+ )?inspections?|health code|restaurants?\\b.*\\b(?:grades?|cuisine|violations?|owner)|(?:pool|elevator|restaurant)s?\\b.*\\binspect\\w+|cuisine)\\b"
+   ],
+   "exclude": "\\brecipes?\\b"
+  },
+  {
+   "id": "city_vendors",
+   "label": "City contracts and vendor payments",
+   "ask": "Vendors the City of Chicago pays",
+   "routes": [
+    "open-data-finder:datasets.find"
+   ],
+   "needs": null,
+   "limits": "Published by some cities and states.",
+   "match": [
+    "\\b(?:cit(?:y|ies)|count(?:y|ies)|municipal\\w*)\\b.*\\b(?:pay\\w*|vendors?|spend\\w*)\\b"
+   ],
+   "exclude": "\\b(?:federal|europe\\w*|uk|weather|bikes?|tax|cost of living)\\b"
+  },
+  {
+   "id": "revenue_public",
+   "label": "Revenue and financials of public companies",
+   "ask": "Target's revenue last year",
+   "routes": [
+    "sec:financials.concept",
+    "sec:companies.search",
+    "sec:filings.search"
+   ],
+   "needs": "PERGAMON_CONTACT_EMAIL",
+   "limits": "US public companies only. Private companies rarely publish revenue. SEC Form D may give a range.",
+   "match": [
+    "\\b(?:revenues?|annual sales|net sales|net income|profits?|financials|how much money does)\\b"
+   ],
+   "exclude": "\\b(?:nonprofits?|charit\\w+|foundation|clinic|hospitals?|food bank|tax|private round|bank'?s?|govern\\w+|country|countries|taxpayer|box office|crypto|treasury|open data|datasets?|recogni\\w+)\\b"
+  },
+  {
+   "id": "revenue_nonprofit",
+   "label": "Nonprofit and hospital revenue and assets",
+   "ask": "Cleveland Clinic's revenue",
+   "routes": [
+    "propublica-nonprofits:organizations.search",
+    "propublica-nonprofits:organizations.get",
+    "uk-findthatcharity:organizations.search"
+   ],
+   "needs": null,
+   "limits": "US groups that file Form 990. Figures lag by a year or more.",
+   "match": [
+    "\\b(?:nonprofits?|charit(?:y|ies)|foundations?|food banks?|clinics?|hospitals?|health system)\\b.*\\b(?:revenues?|income|expenses?|assets|growing|budget|operate)\\b",
+    "\\bfood banks?\\b"
+   ],
+   "exclude": "\\b(?:beds?|grants?|parent)\\b"
+  },
+  {
+   "id": "funding",
+   "label": "Private funding rounds",
+   "ask": "A startup's last round and its size",
+   "routes": [
+    "sec-form-d:offerings.search"
+   ],
+   "needs": null,
+   "limits": "US filings only. Gives the amount, date, investor count and officers. It never names investors, and some rounds are not filed.",
+   "match": [
+    "\\b(?:funding rounds?|last round|private round|series [a-e]\\b|venture capital|seed round|investment rounds?|rais(?:e|ed|ing)|form d|fundrais(?:e|ed)|who invested|investors?)\\b"
+   ],
+   "exclude": "\\b(?:nonprofits?|charit\\w+|fundraisers?|grants?|nih|crypto|protein|weather|flag|exception|errors?)\\b"
+  },
+  {
+   "id": "software",
+   "label": "Software and security tools a company uses",
+   "ask": "Security software Ramp uses",
+   "routes": [
+    "dns-tech:records.inspect",
+    "ats-intel:board.analyze",
+    "web-tech:stack.detect"
+   ],
+   "needs": null,
+   "limits": "Clues from DNS, job ads and the website. They can be out of date and miss internal tools.",
+   "match": [
+    "\\b(?:which|what|does|do)\\b.*\\b(?:software|crm|tools?|platforms?|vendors?|systems?|providers?|salesforce|hubspot|antivirus|endpoint)\\b.*\\b(?:use|uses|used|run|runs|disclose)\\b",
+    "\\b(?:tech(?:nology)? stack|technographics?|single sign[- ]on|sso|endpoint protection|uses? (?:salesforce|hubspot|okta|shopify))\\b"
+   ],
+   "exclude": "\\b(?:energy|electricity|water|subprocessors?|open source|license|point[- ]of[- ]sale|health record|core banking|weather|customer data|package)\\b"
+  },
+  {
+   "id": "hiring",
+   "label": "Open jobs and hiring by team",
+   "ask": "Roles Ramp is hiring for",
+   "routes": [
+    "ats-intel:board.analyze",
+    "greenhouse:jobs.list",
+    "ashby:board.get",
+    "lever:postings.list",
+    "workday:jobs.search"
+   ],
+   "needs": null,
+   "limits": "Needs the employer's own job board name. Small firms often have none.",
+   "match": [
+    "\\b(?:is|are|does)\\b.*\\b(?:hiring|recruiting)\\b",
+    "\\b(?:open (?:roles?|positions?)|headcount growth)\\b",
+    "\\bdepartments?\\b.*\\b(?:growing|hiring)\\b"
+   ],
+   "exclude": "\\b(?:remote|salary|schools?|https?|hiring notice|trials?|patients?|greenhouse|lever|ashby|workday|workable|smartrecruiters|bamboohr|pinpoint|breezy)\\b"
+  },
+  {
+   "id": "headcount",
+   "label": "Employee counts and workplace injuries",
+   "ask": "Michigan plants with over 500 workers",
+   "routes": [
+    "osha-ita:establishments.search",
+    "dol-form5500:plans.search"
+   ],
+   "needs": null,
+   "limits": "US sites that report to OSHA or have a benefit plan. Each needs a one-time local import.",
+   "match": [
+    "\\b(?:how many (?:people|employees|workers|staff)|(?:employee|staff|worker) (?:count|size|numbers?)|headcount|(?:over|under|more than|at least) [\\d,]+ (?:workers|employees|staff|people)|workplace injur\\w+|injuries|workers? does)\\b"
+   ],
+   "exclude": "\\b(?:live|population|dentists?|lawyers?|football|soccer|nfl|nba|traffic|vehicle)\\b"
+  },
+  {
+   "id": "benefit_plans",
+   "label": "Retirement and benefit plans",
+   "ask": "Georgia employers with a 401(k)",
+   "routes": [
+    "dol-form5500:plans.search"
+   ],
+   "needs": null,
+   "limits": "US plans that file Form 5500. Needs a one-time local import.",
+   "match": [
+    "\\b(?:401\\(?k\\)?|retirement plans?|pension plans?|benefit plans?|form 5500)\\b"
+   ],
+   "exclude": null
+  },
+  {
+   "id": "contacts",
+   "label": "Listed phones, addresses and contacts",
+   "ask": "Plumbers in Austin with a phone number",
+   "routes": [
+    "yellowpages:businesses.search",
+    "allbiz:businesses.search",
+    "bbb:businesses.search"
+   ],
+   "needs": null,
+   "limits": "Directory listings can be old. Never present an email or title from one as verified.",
+   "match": [
+    "\\b(?:phone numbers?|who should i contact|listed (?:owner|contact|phone)|owner or manager|contact (?:at|for)|bbb rating|(?:lawyers?|attorneys?)\\b.*\\b(?:firm|employ))\\b"
+   ],
+   "exclude": "\\b(?:tender|notice|federal|parliament|senator|officials?)\\b"
+  },
+  {
+   "id": "medical_practices",
+   "label": "Medical practices and clinicians",
+   "ask": "Dental practices in Phoenix",
+   "routes": [
+    "npi:providers.search"
+   ],
+   "needs": null,
+   "limits": "US registrations. A registration does not prove an office is open.",
+   "match": [
+    "\\b(?:dental|dentists?|chiropract\\w+|physical therap\\w+|medical (?:groups?|practices?)|home health|optometr\\w+|clinics?|physicians?|doctors?|veterinar\\w+|dermatolog\\w+)\\b"
+   ],
+   "exclude": "\\b(?:trials?|papers?|studies|research|revenue|own|patients?|pay|software|vendors?|hiring|drugs?|labels?|beds?|treatment|disease|licen[cs]\\w*|abstracts?)\\b"
+  },
+  {
+   "id": "hospital_beds",
+   "label": "Hospital beds",
+   "ask": "Ohio hospitals with over 500 beds",
+   "routes": [
+    "cms-hospitals:hospitals.search"
+   ],
+   "needs": null,
+   "limits": "US hospitals that file Medicare cost reports.",
+   "match": [
+    "\\bhospitals?\\b.*\\bbeds?\\b|\\bbeds?\\b.*\\bhospitals?\\b"
+   ],
+   "exclude": null
+  },
+  {
+   "id": "bank_size",
+   "label": "Bank assets, deposits, branches and owners",
+   "ask": "Texas banks by assets",
+   "routes": [
+    "fdic-banks:institutions.search",
+    "fdic-banks:financials.get",
+    "fdic-banks:locations.search"
+   ],
+   "needs": null,
+   "limits": "FDIC-insured banks. Credit unions are not covered.",
+   "match": [
+    "\\bbanks?(?:'s?)?\\b.*\\b(?:assets|deposits|branches|holding company|largest|biggest)\\b|\\b(?:largest|biggest)\\b.*\\bbanks\\b"
+   ],
+   "exclude": "\\b(?:food banks?|world bank|central bank|software|security)\\b"
+  },
+  {
+   "id": "complaints",
+   "label": "Customer complaints about lenders",
+   "ask": "What customers dislike about a lender",
+   "routes": [
+    "cfpb-complaints:complaints.aggregate",
+    "cfpb-complaints:complaints.search"
+   ],
+   "needs": null,
+   "limits": "US consumer finance companies.",
+   "match": [
+    "\\b(?:complain\\w*|complaints?)\\b.*\\b(?:lender|bank|mortgage|credit|loan)\\b|\\b(?:lender|bank|mortgage|credit|loan)\\w*\\b.*\\bcomplain\\w*\\b"
+   ],
+   "exclude": null
+  },
+  {
+   "id": "federal_contracts",
+   "label": "US federal contracts and grants won",
+   "ask": "What a company has won in federal contracts",
+   "routes": [
+    "usaspending:awards.search",
+    "usaspending:awards.get"
+   ],
+   "needs": null,
+   "limits": "Awards already made. It does not list open bids.",
+   "match": [
+    "\\b(?:federal (?:contracts?|agencies buying|grants?)|defen[cs]e contracts?|government contracts? (?:won|awarded)|won?i?n(?:ning)? .*contracts?)\\b"
+   ],
+   "exclude": "\\b(?:uk|europe\\w*|nih|open|tenders?|city)\\b"
+  },
+  {
+   "id": "tenders_eu",
+   "label": "Public tenders in Europe",
+   "ask": "European cities buying electric buses",
+   "routes": [
+    "ted:notices.search"
+   ],
+   "needs": null,
+   "limits": "Tenders above EU publication thresholds.",
+   "match": [
+    "\\beurope(?:an)?\\b.*\\b(?:buying|tenders?|procur\\w+)\\b|\\b(?:tenders?|procur\\w+)\\b.*\\b(?:europe(?:an)?|eu)\\b"
+   ],
+   "exclude": null
+  },
+  {
+   "id": "tenders_uk",
+   "label": "Public tenders in the UK",
+   "ask": "UK agencies buying software",
+   "routes": [
+    "contracts-finder:notices.search"
+   ],
+   "needs": null,
+   "limits": "UK Contracts Finder notices.",
+   "match": [
+    "\\b(?:uk|british)\\b.*\\b(?:buying|tenders?|procur\\w+)\\b"
+   ],
+   "exclude": "\\bcontact\\b"
+  },
+  {
+   "id": "sanctions",
+   "label": "Sanctions and denied-party lists",
+   "ask": "Check a vendor before a deal",
+   "routes": [
+    "consolidated-screening-list:entities.search"
+   ],
+   "needs": null,
+   "limits": "US export and sanctions lists. A name match needs an identity check. SAM.gov exclusions are separate.",
+   "match": [
+    "\\b(?:sanction(?:s|ed)?|denied[- ]party|watch ?lists?|barred|debarred|restricted part\\w+)\\b"
+   ],
+   "exclude": "\\b(?:bills?|papers?|court|sport\\w*)\\b"
+  },
+  {
+   "id": "lawsuits",
+   "label": "Court opinions that name a company",
+   "ask": "Cases that mention a vendor",
+   "routes": [
+    "courtlistener:opinions.search"
+   ],
+   "needs": "PERGAMON_COURTLISTENER_TOKEN",
+   "limits": "Published opinions only. Most lawsuits never reach one. Needs a free CourtListener token.",
+   "match": [
+    "\\b(?:sued|lawsuits?|litigation)\\b"
+   ],
+   "exclude": null
+  },
+  {
+   "id": "patents",
+   "label": "Patents a company holds",
+   "ask": "European patents by applicant",
+   "routes": [
+    "epo-patents:patents.by_applicant"
+   ],
+   "needs": null,
+   "limits": "European publications. The applicant name must match the printed one.",
+   "match": [
+    "\\bpatent(?:s|ed)\\b.*\\b(?:hold|holds|company|companies|manufacturer|applicant|own\\w*)\\b|\\b(?:company|companies|manufacturer)\\b.*\\bpatent(?:s|ed)\\b"
+   ],
+   "exclude": "\\b(?:us|uspto|american)\\b"
+  },
+  {
+   "id": "recalls",
+   "label": "Product recalls",
+   "ask": "A manufacturer's recalls this year",
+   "routes": [
+    "cpsc:recalls.search",
+    "openfda:recalls.search"
+   ],
+   "needs": null,
+   "limits": "Consumer products from CPSC. Food, drugs and devices from FDA.",
+   "match": [
+    "\\brecall(?:s|ed)?\\b.*\\b(?:manufacturer|toys?|maker|company)\\b|\\b(?:manufacturer|toy|maker|company)\\b.*\\brecall(?:s|ed)?\\b"
+   ],
+   "exclude": "\\b(?:cars?|vehicles?|drug|food|device|medicine|producer|tires?)\\b"
+  },
+  {
+   "id": "ownership",
+   "label": "Parent companies",
+   "ask": "Who owns a supplier",
+   "routes": [
+    "gleif:lei-records.parents",
+    "gleif:lei-records.search"
+   ],
+   "needs": null,
+   "limits": "Entities with a Legal Entity Identifier. Many small private firms have none.",
+   "match": [
+    "\\b(?:parent (?:compan\\w+|of)|subsidiar(?:y|ies)|(?:systems?|company|companies|who) owns? (?:this|the) (?:clinic|company|brand|business|supplier))\\b"
+   ],
+   "exclude": "\\bbank'?s?\\b"
+  },
+  {
+   "id": "subprocessors",
+   "label": "Vendors that process customer data",
+   "ask": "A SaaS company's subprocessors",
+   "routes": [
+    "trust-center:subprocessors.inspect"
+   ],
+   "needs": null,
+   "limits": "Companies that publish a subprocessor list.",
+   "match": [
+    "\\b(?:sub-?processors?|vendors? process\\w*|trust cent(?:er|re))\\b"
+   ],
+   "exclude": null
+  }
+ ],
+ "not_covered": [
+  {
+   "id": "aircraft",
+   "label": "Aircraft a company owns",
+   "source": "FAA registry"
+  },
+  {
+   "id": "vessels",
+   "label": "Vessels a company runs",
+   "source": "Coast Guard vessel records"
+  },
+  {
+   "id": "emissions",
+   "label": "Plant emissions and chemicals",
+   "source": "EPA facility data"
+  },
+  {
+   "id": "open_bids",
+   "label": "Open US federal bids and certifications",
+   "source": "SAM.gov"
+  },
+  {
+   "id": "enrollment",
+   "label": "School enrollment and budgets",
+   "source": "NCES"
+  },
+  {
+   "id": "medicare",
+   "label": "Clinic patient volume, ratings and drug company payments",
+   "source": "CMS"
+  },
+  {
+   "id": "credit_unions",
+   "label": "Credit union size",
+   "source": "NCUA call reports"
+  },
+  {
+   "id": "power_plants",
+   "label": "Power plant output and utility areas",
+   "source": "EIA"
+  },
+  {
+   "id": "liens",
+   "label": "Equipment and business liens",
+   "source": "State UCC filings"
+  },
+  {
+   "id": "imports",
+   "label": "Import shipments by company",
+   "source": "US bill-of-lading records, not free in bulk"
+  },
+  {
+   "id": "investors",
+   "label": "Names of investors in a private round",
+   "source": "Company announcements"
+  },
+  {
+   "id": "private_revenue",
+   "label": "Revenue of most private companies",
+   "source": "Not published"
+  },
+  {
+   "id": "leases",
+   "label": "Private lease dates and vacancy",
+   "source": "Not published"
+  }
+ ]
+}

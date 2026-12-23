@@ -48,6 +48,7 @@ class Settings(BaseSettings):
     github_token: str | None = None
     companies_house_api_key: str | None = None
     nps_api_key: str | None = None
+    socrata_app_token: str | None = None
 
     wikipedia_language: str = Field(default="en", pattern=r"^[a-z-]{2,12}$")
     wordpress_sites: dict[str, str] = Field(

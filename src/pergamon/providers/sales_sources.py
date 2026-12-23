@@ -1,0 +1,465 @@
+"""Company facts for sales research that need a search across a whole public register.
+
+- ``fmcsa-census``: find US companies by the trucks and drivers they report to FMCSA.
+- ``open-data-finder``: find which registered city, county or state table holds a fact.
+"""
+
+from __future__ import annotations
+
+import re
+from datetime import date
+from typing import Literal, cast
+
+from pydantic import BaseModel, Field, JsonValue, model_validator
+
+from pergamon.config import Settings
+from pergamon.contracts import AdapterResult, CapabilityDescriptor, Page, ProviderDescriptor
+from pergamon.errors import InvalidOptions, UpstreamError, UpstreamRateLimited
+from pergamon.http import HttpGateway, HttpResult, ensure_success
+from pergamon.primitives import Dataset, Organization, Primitive
+from pergamon.providers.base import SourceAdapter
+from pergamon.providers.portals import publishers
+from pergamon.providers.table_query import Filter, soql_order, soql_where
+from pergamon.providers.utils import as_list, as_object, optional_int
+
+_TOKEN_HELP = "https://dev.socrata.com/docs/app-tokens"
+
+# Readable cargo names for the register's flag columns.
+_CARGO = {
+    "general_freight": "crgo_genfreight",
+    "household_goods": "crgo_household",
+    "metal": "crgo_metalsheet",
+    "motor_vehicles": "crgo_motoveh",
+    "logs_lumber": "crgo_logpole",
+    "building_materials": "crgo_bldgmat",
+    "machinery": "crgo_machlrg",
+    "fresh_produce": "crgo_produce",
+    "liquids_gases": "crgo_liqgas",
+    "intermodal_containers": "crgo_intermodal",
+    "passengers": "crgo_passengers",
+    "oilfield_equipment": "crgo_oilfield",
+    "livestock": "crgo_livestock",
+    "grain_feed_hay": "crgo_grainfeed",
+    "coal": "crgo_coalcoke",
+    "meat": "crgo_meat",
+    "garbage": "crgo_garbage",
+    "us_mail": "crgo_usmail",
+    "chemicals": "crgo_chem",
+    "dry_bulk": "crgo_drybulk",
+    "refrigerated_food": "crgo_coldfood",
+    "beverages": "crgo_beverages",
+    "paper": "crgo_paperprod",
+    "utilities": "crgo_utility",
+    "farm_supplies": "crgo_farmsupp",
+    "construction": "crgo_construct",
+    "water_well": "crgo_waterwell",
+}
+Cargo = Literal[
+    "general_freight",
+    "household_goods",
+    "metal",
+    "motor_vehicles",
+    "logs_lumber",
+    "building_materials",
+    "machinery",
+    "fresh_produce",
+    "liquids_gases",
+    "intermodal_containers",
+    "passengers",
+    "oilfield_equipment",
+    "livestock",
+    "grain_feed_hay",
+    "coal",
+    "meat",
+    "garbage",
+    "us_mail",
+    "chemicals",
+    "dry_bulk",
+    "refrigerated_food",
+    "beverages",
+    "paper",
+    "utilities",
+    "farm_supplies",
+    "construction",
+    "water_well",
+]
+
+
+class CarrierSearch(BaseModel, extra="forbid", str_strip_whitespace=True):
+    name: str | None = Field(
+        default=None,
+        min_length=2,
+        max_length=120,
+        description="Words in the legal name, such as plumbing or a company name.",
+    )
+    state: str | None = Field(default=None, pattern=r"^[A-Za-z]{2}$")
+    city: str | None = Field(default=None, min_length=2, max_length=80)
+    zip_prefix: str | None = Field(default=None, pattern=r"^\d{3,5}$")
+    min_trucks: int | None = Field(default=None, ge=0, le=1_000_000)
+    max_trucks: int | None = Field(default=None, ge=0, le=1_000_000)
+    min_drivers: int | None = Field(default=None, ge=0, le=1_000_000)
+    cargo: Cargo | None = Field(default=None, description="Freight the company says it hauls.")
+    hazmat: bool | None = None
+    registered_since: date | None = Field(
+        default=None, description="Only companies added to the register on or after this date."
+    )
+    updated_since: date | None = Field(
+        default=None, description="Only fleet counts the company filed on or after this date."
+    )
+    active_only: bool = True
+    limit: int = Field(default=20, ge=1, le=100)
+    offset: int = Field(default=0, ge=0, le=100_000)
+
+    @model_validator(mode="after")
+    def check_scope(self) -> CarrierSearch:
+        if not any((self.name, self.state, self.city, self.zip_prefix, self.min_trucks)):
+            raise ValueError("Narrow the search with a name, state, city, ZIP or min_trucks")
+        if (
+            self.min_trucks is not None
+            and self.max_trucks is not None
+            and self.min_trucks > self.max_trucks
+        ):
+            raise ValueError("min_trucks is larger than max_trucks")
+        return self
+
+    def filters(self) -> list[Filter]:
+        out: list[Filter] = []
+
+        def add(column: str, op: str, value: str | int) -> None:
+            out.append(Filter.model_validate({"column": column, "op": op, "value": value}))
+
+        if self.active_only:
+            add("status_code", "eq", "A")
+        if self.state:
+            add("phy_state", "eq", self.state.upper())
+        if self.city:
+            add("phy_city", "eq", self.city.upper())
+        if self.zip_prefix:
+            add("phy_zip", "starts_with", self.zip_prefix)
+        for word in (self.name or "").split():
+            add("legal_name", "contains", word)
+        if self.min_trucks is not None:
+            add("power_units", "gte", self.min_trucks)
+        if self.max_trucks is not None:
+            add("power_units", "lte", self.max_trucks)
+        if self.min_drivers is not None:
+            add("total_drivers", "gte", self.min_drivers)
+        if self.cargo:
+            add(_CARGO[self.cargo], "eq", "X")
+        if self.hazmat is not None:
+            add("hm_ind", "eq", "Y" if self.hazmat else "N")
+        # The register stores dates as YYYYMMDD text, which sorts in date order.
+        if self.registered_since:
+            add("add_date", "gte", self.registered_since.strftime("%Y%m%d"))
+        if self.updated_since:
+            add("mcs150_date", "gte", self.updated_since.strftime("%Y%m%d"))
+        return out
+
+
+def _day(value: JsonValue) -> str | None:
+    match = re.match(r"(\d{4})(\d{2})(\d{2})", value) if isinstance(value, str) else None
+    return "-".join(match.groups()) if match else None
+
+
+def _count(value: JsonValue) -> int | None:
+    return int(value) if isinstance(value, str) and value.isdigit() else optional_int(value)
+
+
+def _word(value: JsonValue) -> str | None:
+    return value.strip() or None if isinstance(value, str) else None
+
+
+class FmcsaCensusAdapter(SourceAdapter):
+    provider_id = "fmcsa-census"
+    host = "data.transportation.gov"
+    dataset = "az4n-8mr2"
+    _FIELDS = (
+        "dot_number,legal_name,dba_name,phy_street,phy_city,phy_state,phy_zip,phone,"
+        "truck_units,power_units,bus_units,total_drivers,total_cdl,classdef,hm_ind,"
+        "business_org_desc,safety_rating,add_date,mcs150_date,mcs150_mileage,"
+        "mcs150_mileage_year,status_code"
+    )
+
+    def __init__(self, settings: Settings, http: HttpGateway) -> None:
+        self._http = http
+        self._token = settings.socrata_app_token
+        super().__init__()
+
+    def primitive_capabilities(self) -> set[str]:
+        return {"carriers.search"}
+
+    def describe(self) -> ProviderDescriptor:
+        return ProviderDescriptor(
+            id=self.provider_id,
+            name="FMCSA Company Census",
+            description=(
+                "Find US companies by truck and driver counts, state, city, cargo and "
+                "registration date. Covers haulers and businesses that run their own trucks."
+            ),
+            homepage=f"https://{self.host}/d/{self.dataset}",
+            license="U.S. Government public data; fleet counts are reported by each company",
+            attribution="Federal Motor Carrier Safety Administration (FMCSA)",
+            capabilities=(
+                CapabilityDescriptor(
+                    id="carriers.search",
+                    summary=(
+                        "Find companies by how many trucks and drivers they have, with a total "
+                        "count, address and phone."
+                    ),
+                    input_model=CarrierSearch,
+                ),
+            ),
+        )
+
+    async def _read(self, params: dict[str, str | int]) -> HttpResult:
+        response = await self._http.get(
+            f"https://{self.host}/resource/{self.dataset}.json",
+            params=params,
+            headers={"X-App-Token": self._token} if self._token else None,
+            allowed_hosts=(self.host,),
+        )
+        try:
+            ensure_success(response, provider=self.provider_id)
+        except UpstreamRateLimited as exc:
+            if self._token:
+                raise
+            raise UpstreamRateLimited(
+                "FMCSA's data portal is limiting anonymous requests. Set a free Socrata app "
+                "token in PERGAMON_SOCRATA_APP_TOKEN, or look up one company with "
+                "fmcsa-safer:carriers.get",
+                upstream_status=429,
+                details={"free_token_help": _TOKEN_HELP, "one_company": "fmcsa-safer:carriers.get"},
+            ) from exc
+        return response
+
+    async def execute(
+        self, capability_id: str, options: BaseModel, *, request_id: str
+    ) -> AdapterResult:
+        if capability_id != "carriers.search" or not isinstance(options, CarrierSearch):
+            raise UpstreamError("Expected carriers.search")
+        where = soql_where(options.filters())
+        response = await self._read(
+            {
+                "$select": self._FIELDS,
+                "$where": where,
+                "$order": soql_order("power_units", True, True) + ",dot_number",
+                "$limit": options.limit,
+                "$offset": options.offset,
+            }
+        )
+        counted = await self._read({"$select": "count(*) as total", "$where": where})
+        totals = as_list(counted.json())
+        total = _count(as_object(totals[0]).get("total")) if totals else None
+        carriers: list[JsonValue] = []
+        items: list[Primitive] = []
+        for raw in as_list(response.json()):
+            row = as_object(raw)
+            dot = str(row.get("dot_number") or "")
+            name = _word(row.get("legal_name"))
+            if not dot or not name:
+                continue
+            place = " ".join(
+                p for k in ("phy_city", "phy_state", "phy_zip") if (p := _word(row.get(k)))
+            )
+            address = ", ".join(p for p in (_word(row.get("phy_street")), place) if p) or None
+            facts: dict[str, JsonValue] = {
+                "legal_name": name,
+                "dba_name": _word(row.get("dba_name")),
+                "usdot_number": dot,
+                "address": address,
+                "phone": _word(row.get("phone")),
+                "power_units": _count(row.get("power_units")),
+                "straight_trucks": _count(row.get("truck_units")),
+                "buses": _count(row.get("bus_units")),
+                "drivers": _count(row.get("total_drivers")),
+                "cdl_drivers": _count(row.get("total_cdl")),
+                "operation": _word(row.get("classdef")),
+                "hazmat": row.get("hm_ind") == "Y",
+                "organization_type": _word(row.get("business_org_desc")),
+                "safety_rating": _word(row.get("safety_rating")),
+                "annual_miles": _count(row.get("mcs150_mileage")),
+                "annual_miles_year": _word(row.get("mcs150_mileage_year")),
+                "registered": _day(row.get("add_date")),
+                "counts_filed": _day(row.get("mcs150_date")),
+                "active": row.get("status_code") == "A",
+                "record_url": (
+                    "https://safer.fmcsa.dot.gov/query.asp?searchtype=ANY&query_type="
+                    f"queryCarrierSnapshot&query_param=USDOT&query_string={dot}"
+                ),
+            }
+            carriers.append(facts)
+            items.append(
+                Organization(
+                    id=f"{self.provider_id}:{dot}",
+                    provider=self.provider_id,
+                    title=name[:300],
+                    name=name[:300],
+                    legal_name=name[:300],
+                    headquarters=address,
+                    identifiers={"usdot_number": dot},
+                    url=str(facts["record_url"]),
+                    attributes=facts,
+                )
+            )
+        end = options.offset + len(carriers)
+        more = len(carriers) == options.limit and (total is None or end < total)
+        return AdapterResult(
+            data={
+                "carriers": carriers,
+                "count": len(carriers),
+                "total": total,
+                "note": (
+                    "Each company files its own counts. Check counts_filed. Power units include "
+                    "leased trucks. Local fleets outside FMCSA rules may be missing."
+                ),
+            },
+            primitives=items,
+            source_urls=[response.url, counted.url],
+            upstream_status=response.status_code,
+            page=Page(total=total, next_cursor=str(end) if more else None),
+        )
+
+
+class FindDatasets(BaseModel, extra="forbid", str_strip_whitespace=True):
+    query: str = Field(
+        min_length=2,
+        max_length=200,
+        description="The record and place, such as building permits Austin.",
+    )
+    column: str | None = Field(
+        default=None,
+        min_length=2,
+        max_length=60,
+        description="Keep tables with this word in a column name, such as contractor or area.",
+    )
+    limit: int = Field(default=10, ge=1, le=25)
+
+
+class OpenDataFinder(SourceAdapter):
+    """Search table names, descriptions and columns across every Socrata portal at once."""
+
+    provider_id = "open-data-finder"
+    host = "api.us.socrata.com"
+
+    def __init__(self, settings: Settings, http: HttpGateway) -> None:
+        self._http = http
+        self._token = settings.socrata_app_token
+        self._portals = {
+            pub.host: pub for pub in publishers() if pub.platform == "socrata" and pub.sample
+        }
+        super().__init__()
+
+    def primitive_capabilities(self) -> set[str]:
+        return {"datasets.find"}
+
+    def describe(self) -> ProviderDescriptor:
+        return ProviderDescriptor(
+            id=self.provider_id,
+            name="Open Data Finder",
+            description=(
+                "Find which city, county, state or federal table holds a fact: building "
+                "permits, property records, licenses, inspections, violations and more."
+            ),
+            homepage="https://dev.socrata.com/docs/other/discovery",
+            license="Check the license on each dataset before reuse.",
+            attribution="Socrata Discovery API and each dataset's publisher",
+            capabilities=(
+                CapabilityDescriptor(
+                    id="datasets.find",
+                    summary=(
+                        "Find tables across all Socrata portals by topic, place and column, "
+                        "ready to filter: building permits, property owners, square footage, "
+                        "business licenses, inspections."
+                    ),
+                    input_model=FindDatasets,
+                ),
+            ),
+        )
+
+    async def execute(
+        self, capability_id: str, options: BaseModel, *, request_id: str
+    ) -> AdapterResult:
+        if capability_id != "datasets.find" or not isinstance(options, FindDatasets):
+            raise InvalidOptions("Expected datasets.find")
+        response = await self._http.get(
+            f"https://{self.host}/api/catalog/v1",
+            params={"q": options.query, "only": "datasets", "limit": 60},
+            headers={"X-App-Token": self._token} if self._token else None,
+            allowed_hosts=(self.host,),
+        )
+        ensure_success(response, provider=self.provider_id)
+        payload = as_object(response.json())
+        found: list[JsonValue] = []
+        items: list[Primitive] = []
+        other = 0
+        wanted = options.column.casefold() if options.column else None
+        for raw in as_list(payload.get("results")):
+            row = as_object(raw)
+            resource = as_object(row.get("resource"))
+            host = str(as_object(row.get("metadata") or {}).get("domain") or "")
+            key, title = _word(resource.get("id")), _word(resource.get("name"))
+            if not key or not title:
+                continue
+            names = [str(n) for n in as_list(resource.get("columns_field_name") or [])]
+            labels = [str(n) for n in as_list(resource.get("columns_name") or [])]
+            kinds = [str(n) for n in as_list(resource.get("columns_datatype") or [])]
+            if wanted and not any(wanted in n.casefold() for n in [*names, *labels]):
+                continue
+            pub = self._portals.get(host)
+            if pub is None:
+                other += 1
+                continue
+            if len(found) == options.limit:
+                break
+            columns = [
+                {"id": n, "type": k}
+                for n, k in zip(names, kinds, strict=False)
+                if not n.startswith(":")
+            ]
+            updated = _word(resource.get("data_updated_at") or resource.get("updatedAt"))
+            facts: dict[str, JsonValue] = {
+                "provider": pub.id,
+                "dataset_id": key,
+                "title": title,
+                "publisher": pub.name,
+                "updated": updated[:10] if updated else None,
+                "columns": cast(JsonValue, columns[:80]),
+                "column_count": len(columns),
+                "next_call": {
+                    "provider": pub.id,
+                    "capability": "records.query",
+                    "options": {"dataset_id": key, "limit": 5},
+                },
+            }
+            found.append(facts)
+            items.append(
+                Dataset(
+                    id=f"{pub.id}:{key}",
+                    provider=self.provider_id,
+                    title=title[:300],
+                    name=title[:300],
+                    publisher=pub.name,
+                    url=f"{pub.base}/d/{key}",
+                    identifiers={"dataset_id": key, "portal": pub.id},
+                    attributes={"next_call": facts["next_call"], "updated": facts["updated"]},
+                )
+            )
+        return AdapterResult(
+            data={
+                "datasets": found,
+                "count": len(found),
+                "matches_on_unregistered_portals": other,
+                "note": (
+                    "Covers Socrata portals. Add filters to next_call using these column IDs. "
+                    "For CKAN and Opendatasoft cities, find the portal with "
+                    "search_capabilities and use its datasets.search."
+                ),
+            },
+            primitives=items,
+            source_urls=[response.url],
+            upstream_status=response.status_code,
+        )
+
+
+def build_adapters(settings: Settings, http: HttpGateway) -> list[SourceAdapter]:
+    return [FmcsaCensusAdapter(settings, http), OpenDataFinder(settings, http)]

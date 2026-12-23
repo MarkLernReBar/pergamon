@@ -1,0 +1,4518 @@
+[
+ {
+  "id": "s001",
+  "industry": "Trucking and logistics",
+  "kind": "lookup",
+  "question": "How many trucks does Schneider National run?",
+  "fact": "trucks",
+  "answer": "full",
+  "routes": [
+   "fmcsa-safer:carriers.get",
+   "fmcsa-census:carriers.search"
+  ],
+  "call": {
+   "provider": "fmcsa-safer",
+   "capability": "carriers.get",
+   "options": {
+    "query": "264184",
+    "kind": "USDOT"
+   }
+  },
+  "expect": [
+   "carrier.power_units"
+  ],
+  "note": null
+ },
+ {
+  "id": "s002",
+  "industry": "Trucking and logistics",
+  "kind": "lookup",
+  "question": "How many drivers does Werner Enterprises have?",
+  "fact": "drivers",
+  "answer": "full",
+  "routes": [
+   "fmcsa-census:carriers.search",
+   "fmcsa-safer:carriers.get"
+  ],
+  "call": {
+   "provider": "fmcsa-census",
+   "capability": "carriers.search",
+   "options": {
+    "name": "werner enterprises",
+    "state": "NE",
+    "limit": 5
+   }
+  },
+  "expect": [
+   "carriers.0.drivers"
+  ],
+  "note": null
+ },
+ {
+  "id": "s003",
+  "industry": "Trucking and logistics",
+  "kind": "find",
+  "question": "Which Ohio carriers have between 20 and 100 trucks?",
+  "fact": "trucks",
+  "answer": "full",
+  "routes": [
+   "fmcsa-census:carriers.search"
+  ],
+  "call": {
+   "provider": "fmcsa-census",
+   "capability": "carriers.search",
+   "options": {
+    "state": "OH",
+    "min_trucks": 20,
+    "max_trucks": 100,
+    "limit": 5
+   }
+  },
+  "expect": [
+   "total",
+   "carriers.0.power_units"
+  ],
+  "note": null
+ },
+ {
+  "id": "s004",
+  "industry": "Trucking and logistics",
+  "kind": "find",
+  "question": "Which new carriers registered in Texas this quarter?",
+  "fact": "registration date",
+  "answer": "full",
+  "routes": [
+   "fmcsa-census:carriers.search"
+  ],
+  "call": {
+   "provider": "fmcsa-census",
+   "capability": "carriers.search",
+   "options": {
+    "state": "TX",
+    "registered_since": "2026-10-01",
+    "limit": 5
+   }
+  },
+  "expect": [
+   "carriers.0.registered"
+  ],
+  "note": null
+ },
+ {
+  "id": "s005",
+  "industry": "Trucking and logistics",
+  "kind": "find",
+  "question": "Which refrigerated food haulers in California have 50 or more trucks?",
+  "fact": "cargo",
+  "answer": "full",
+  "routes": [
+   "fmcsa-census:carriers.search"
+  ],
+  "call": {
+   "provider": "fmcsa-census",
+   "capability": "carriers.search",
+   "options": {
+    "state": "CA",
+    "cargo": "refrigerated_food",
+    "min_trucks": 50,
+    "limit": 5
+   }
+  },
+  "expect": [
+   "carriers.0.power_units"
+  ],
+  "note": null
+ },
+ {
+  "id": "s006",
+  "industry": "Trucking and logistics",
+  "kind": "find",
+  "question": "Which hazmat carriers operate out of Louisiana?",
+  "fact": "hazmat",
+  "answer": "full",
+  "routes": [
+   "fmcsa-census:carriers.search"
+  ],
+  "call": {
+   "provider": "fmcsa-census",
+   "capability": "carriers.search",
+   "options": {
+    "state": "LA",
+    "hazmat": true,
+    "limit": 5
+   }
+  },
+  "expect": [
+   "carriers.0.hazmat"
+  ],
+  "note": null
+ },
+ {
+  "id": "s007",
+  "industry": "Trucking and logistics",
+  "kind": "lookup",
+  "question": "What is this carrier's safety rating?",
+  "fact": "safety rating",
+  "answer": "full",
+  "routes": [
+   "fmcsa-census:carriers.search",
+   "fmcsa-safer:carriers.get"
+  ],
+  "call": {
+   "provider": "fmcsa-census",
+   "capability": "carriers.search",
+   "options": {
+    "name": "schneider national carriers",
+    "limit": 5
+   }
+  },
+  "expect": [
+   "carriers.0.legal_name"
+  ],
+  "note": null
+ },
+ {
+  "id": "s008",
+  "industry": "Trucking and logistics",
+  "kind": "lookup",
+  "question": "How many miles did this fleet drive last year?",
+  "fact": "annual mileage",
+  "answer": "full",
+  "routes": [
+   "fmcsa-census:carriers.search",
+   "fmcsa-safer:carriers.get"
+  ],
+  "call": {
+   "provider": "fmcsa-census",
+   "capability": "carriers.search",
+   "options": {
+    "name": "heartland express",
+    "min_trucks": 100,
+    "limit": 5
+   }
+  },
+  "expect": [
+   "carriers.0.annual_miles"
+  ],
+  "note": null
+ },
+ {
+  "id": "s009",
+  "industry": "Trucking and logistics",
+  "kind": "lookup",
+  "question": "Which insurer covers this trucking company?",
+  "fact": "insurer",
+  "answer": "partial",
+  "routes": [
+   "open-data-finder:datasets.find"
+  ],
+  "call": {
+   "provider": "open-data-finder",
+   "capability": "datasets.find",
+   "options": {
+    "query": "carrier insurance filings motor carrier",
+    "limit": 5
+   }
+  },
+  "expect": [
+   "count"
+  ],
+  "note": "FMCSA publishes insurance filings as a table. Check that the finder returns it."
+ },
+ {
+  "id": "s010",
+  "industry": "Trucking and logistics",
+  "kind": "lookup",
+  "question": "What make and model are the trucks in this fleet?",
+  "fact": "vehicle make",
+  "answer": "gap",
+  "routes": [],
+  "call": null,
+  "expect": [],
+  "note": "Vehicle-level lists come from inspection files that Pergamon does not join yet."
+ },
+ {
+  "id": "s011",
+  "industry": "Warehousing and commercial property",
+  "kind": "lookup",
+  "question": "How many square feet is the warehouse at 526 Gulf Avenue, Staten Island?",
+  "fact": "building area",
+  "answer": "full",
+  "routes": [
+   "open-data-finder:datasets.find"
+  ],
+  "call": {
+   "provider": "portal-data-cityofnewyork-us",
+   "capability": "records.query",
+   "options": {
+    "dataset_id": "64uk-42ks",
+    "filters": [
+     {
+      "column": "address",
+      "op": "eq",
+      "value": "526 GULF AVENUE"
+     }
+    ],
+    "limit": 5,
+    "select": [
+     "address",
+     "ownername",
+     "bldgarea",
+     "bldgclass"
+    ]
+   }
+  },
+  "expect": [
+   "records.0.bldgarea"
+  ],
+  "note": null
+ },
+ {
+  "id": "s012",
+  "industry": "Warehousing and commercial property",
+  "kind": "find",
+  "question": "Which New York City warehouses are over 500,000 square feet?",
+  "fact": "building area",
+  "answer": "full",
+  "routes": [
+   "open-data-finder:datasets.find"
+  ],
+  "call": {
+   "provider": "portal-data-cityofnewyork-us",
+   "capability": "records.query",
+   "options": {
+    "dataset_id": "64uk-42ks",
+    "filters": [
+     {
+      "column": "bldgclass",
+      "op": "starts_with",
+      "value": "E"
+     },
+     {
+      "column": "bldgarea",
+      "op": "gte",
+      "value": 500000
+     }
+    ],
+    "limit": 5,
+    "include_total": true,
+    "select": [
+     "ownername",
+     "address",
+     "bldgarea"
+    ],
+    "order_by": "bldgarea",
+    "descending": true
+   }
+  },
+  "expect": [
+   "total",
+   "records.0.ownername"
+  ],
+  "note": null
+ },
+ {
+  "id": "s013",
+  "industry": "Warehousing and commercial property",
+  "kind": "lookup",
+  "question": "Who owns this building in New York?",
+  "fact": "owner",
+  "answer": "full",
+  "routes": [
+   "open-data-finder:datasets.find"
+  ],
+  "call": {
+   "provider": "portal-data-cityofnewyork-us",
+   "capability": "records.query",
+   "options": {
+    "dataset_id": "64uk-42ks",
+    "filters": [
+     {
+      "column": "address",
+      "op": "eq",
+      "value": "850 3 AVENUE"
+     }
+    ],
+    "limit": 5,
+    "select": [
+     "address",
+     "ownername"
+    ]
+   }
+  },
+  "expect": [
+   "records.0.ownername"
+  ],
+  "note": null
+ },
+ {
+  "id": "s014",
+  "industry": "Warehousing and commercial property",
+  "kind": "find",
+  "question": "Which industrial buildings in New York were built before 1950?",
+  "fact": "year built",
+  "answer": "full",
+  "routes": [
+   "open-data-finder:datasets.find"
+  ],
+  "call": {
+   "provider": "portal-data-cityofnewyork-us",
+   "capability": "records.query",
+   "options": {
+    "dataset_id": "64uk-42ks",
+    "filters": [
+     {
+      "column": "bldgclass",
+      "op": "starts_with",
+      "value": "F"
+     },
+     {
+      "column": "yearbuilt",
+      "op": "lt",
+      "value": 1950
+     },
+     {
+      "column": "yearbuilt",
+      "op": "gt",
+      "value": 1800
+     }
+    ],
+    "limit": 5,
+    "select": [
+     "ownername",
+     "address",
+     "yearbuilt",
+     "bldgarea"
+    ]
+   }
+  },
+  "expect": [
+   "records.0.yearbuilt"
+  ],
+  "note": null
+ },
+ {
+  "id": "s015",
+  "industry": "Warehousing and commercial property",
+  "kind": "find",
+  "question": "Which Cook County commercial properties are used as warehouses?",
+  "fact": "property use",
+  "answer": "full",
+  "routes": [
+   "open-data-finder:datasets.find"
+  ],
+  "call": {
+   "provider": "open-data-finder",
+   "capability": "datasets.find",
+   "options": {
+    "query": "Cook County assessor commercial valuation",
+    "limit": 5,
+    "column": "sq"
+   }
+  },
+  "expect": [
+   "datasets.0.dataset_id"
+  ],
+  "note": null
+ },
+ {
+  "id": "s016",
+  "industry": "Warehousing and commercial property",
+  "kind": "lookup",
+  "question": "How much floor space does this company have across all its sites?",
+  "fact": "total floor space",
+  "answer": "partial",
+  "routes": [
+   "open-data-finder:datasets.find"
+  ],
+  "call": {
+   "provider": "open-data-finder",
+   "capability": "datasets.find",
+   "options": {
+    "query": "assessor parcels building square footage owner",
+    "limit": 5,
+    "column": "owner"
+   }
+  },
+  "expect": [
+   "datasets.0.dataset_id"
+  ],
+  "note": "Works one county at a time. Many buildings are held by a separate LLC."
+ },
+ {
+  "id": "s017",
+  "industry": "Warehousing and commercial property",
+  "kind": "find",
+  "question": "Which large buildings in Chicago use the most energy?",
+  "fact": "energy use",
+  "answer": "full",
+  "routes": [
+   "open-data-finder:datasets.find"
+  ],
+  "call": {
+   "provider": "open-data-finder",
+   "capability": "datasets.find",
+   "options": {
+    "query": "Chicago energy benchmarking",
+    "limit": 5,
+    "column": "energy"
+   }
+  },
+  "expect": [
+   "datasets.0.dataset_id"
+  ],
+  "note": null
+ },
+ {
+  "id": "s018",
+  "industry": "Warehousing and commercial property",
+  "kind": "lookup",
+  "question": "When did this property last sell and for how much?",
+  "fact": "last sale",
+  "answer": "partial",
+  "routes": [
+   "open-data-finder:datasets.find"
+  ],
+  "call": {
+   "provider": "open-data-finder",
+   "capability": "datasets.find",
+   "options": {
+    "query": "real estate sales property transfers",
+    "limit": 5,
+    "column": "sale"
+   }
+  },
+  "expect": [
+   "datasets.0.dataset_id"
+  ],
+  "note": "Covers places that publish sales."
+ },
+ {
+  "id": "s019",
+  "industry": "Warehousing and commercial property",
+  "kind": "lookup",
+  "question": "When does this tenant's lease expire?",
+  "fact": "lease expiry",
+  "answer": "gap",
+  "routes": [],
+  "call": null,
+  "expect": [],
+  "note": "Private leases are not public. Public companies describe some leases in filings."
+ },
+ {
+  "id": "s020",
+  "industry": "Warehousing and commercial property",
+  "kind": "lookup",
+  "question": "What is the vacancy rate in this industrial park?",
+  "fact": "vacancy",
+  "answer": "gap",
+  "routes": [],
+  "call": null,
+  "expect": [],
+  "note": "Vacancy surveys are commercial data."
+ },
+ {
+  "id": "s021",
+  "industry": "Construction",
+  "kind": "find",
+  "question": "Which Chicago projects over $1 million got permits this month?",
+  "fact": "permit value",
+  "answer": "full",
+  "routes": [
+   "open-data-finder:datasets.find"
+  ],
+  "call": {
+   "provider": "portal-data-cityofchicago-org",
+   "capability": "records.query",
+   "options": {
+    "dataset_id": "ydr8-5enu",
+    "filters": [
+     {
+      "column": "issue_date",
+      "op": "gte",
+      "value": "2026-12-01"
+     },
+     {
+      "column": "reported_cost",
+      "op": "gte",
+      "value": 1000000
+     }
+    ],
+    "limit": 5,
+    "include_total": true,
+    "select": [
+     "permit_",
+     "issue_date",
+     "reported_cost",
+     "work_description"
+    ],
+    "order_by": "reported_cost",
+    "descending": true
+   }
+  },
+  "expect": [
+   "total",
+   "records.0.reported_cost"
+  ],
+  "note": null
+ },
+ {
+  "id": "s022",
+  "industry": "Construction",
+  "kind": "find",
+  "question": "Who are the contractors on new building permits in Chicago?",
+  "fact": "contractor",
+  "answer": "full",
+  "routes": [
+   "open-data-finder:datasets.find"
+  ],
+  "call": {
+   "provider": "portal-data-cityofchicago-org",
+   "capability": "records.query",
+   "options": {
+    "dataset_id": "ydr8-5enu",
+    "filters": [
+     {
+      "column": "issue_date",
+      "op": "gte",
+      "value": "2026-12-01"
+     },
+     {
+      "column": "contact_1_name",
+      "op": "not_null"
+     }
+    ],
+    "limit": 5,
+    "select": [
+     "permit_",
+     "contact_1_type",
+     "contact_1_name"
+    ]
+   }
+  },
+  "expect": [
+   "records.0.contact_1_name"
+  ],
+  "note": null
+ },
+ {
+  "id": "s023",
+  "industry": "Construction",
+  "kind": "find",
+  "question": "Which city tables list building permits with the contractor's name?",
+  "fact": "contractor",
+  "answer": "full",
+  "routes": [
+   "open-data-finder:datasets.find"
+  ],
+  "call": {
+   "provider": "open-data-finder",
+   "capability": "datasets.find",
+   "options": {
+    "query": "building permits",
+    "limit": 5,
+    "column": "contractor"
+   }
+  },
+  "expect": [
+   "datasets.0.dataset_id"
+  ],
+  "note": null
+ },
+ {
+  "id": "s024",
+  "industry": "Construction",
+  "kind": "find",
+  "question": "Which Austin homes got pool or remodel permits recently?",
+  "fact": "permit type",
+  "answer": "full",
+  "routes": [
+   "open-data-finder:datasets.find"
+  ],
+  "call": {
+   "provider": "open-data-finder",
+   "capability": "datasets.find",
+   "options": {
+    "query": "Austin issued construction permits",
+    "limit": 5
+   }
+  },
+  "expect": [
+   "datasets.0.dataset_id"
+  ],
+  "note": null
+ },
+ {
+  "id": "s025",
+  "industry": "Construction",
+  "kind": "lookup",
+  "question": "Is this electrical contractor licensed in Washington?",
+  "fact": "license status",
+  "answer": "full",
+  "routes": [
+   "business-licenses:contractors.washington"
+  ],
+  "call": {
+   "provider": "business-licenses",
+   "capability": "contractors.washington",
+   "options": {
+    "query": "electric",
+    "limit": 3
+   }
+  },
+  "expect": [
+   "count"
+  ],
+  "note": null
+ },
+ {
+  "id": "s026",
+  "industry": "Construction",
+  "kind": "lookup",
+  "question": "Is this contractor licensed in Texas?",
+  "fact": "license status",
+  "answer": "full",
+  "routes": [
+   "texas-tdlr-licenses:licenses.search"
+  ],
+  "call": {
+   "provider": "texas-tdlr-licenses",
+   "capability": "licenses.search",
+   "options": {
+    "license_type": "EC",
+    "city": "Austin",
+    "limit": 3
+   }
+  },
+  "expect": [
+   "count"
+  ],
+  "note": null
+ },
+ {
+  "id": "s027",
+  "industry": "Construction",
+  "kind": "find",
+  "question": "Which builders near Denver run 10 or more trucks?",
+  "fact": "trucks",
+  "answer": "full",
+  "routes": [
+   "fmcsa-census:carriers.search"
+  ],
+  "call": {
+   "provider": "fmcsa-census",
+   "capability": "carriers.search",
+   "options": {
+    "state": "CO",
+    "city": "Denver",
+    "min_trucks": 10,
+    "cargo": "construction",
+    "limit": 5
+   }
+  },
+  "expect": [
+   "carriers.0.power_units"
+  ],
+  "note": null
+ },
+ {
+  "id": "s028",
+  "industry": "Construction",
+  "kind": "find",
+  "question": "Which construction companies in Texas report over 250 workers?",
+  "fact": "headcount",
+  "answer": "partial",
+  "routes": [
+   "osha-ita:establishments.search"
+  ],
+  "call": null,
+  "expect": [],
+  "note": "Needs a one-time local import of the public file."
+ },
+ {
+  "id": "s029",
+  "industry": "Construction",
+  "kind": "lookup",
+  "question": "Has this builder had building code violations?",
+  "fact": "violations",
+  "answer": "partial",
+  "routes": [
+   "open-data-finder:datasets.find"
+  ],
+  "call": {
+   "provider": "open-data-finder",
+   "capability": "datasets.find",
+   "options": {
+    "query": "building code violations",
+    "limit": 5,
+    "column": "violation"
+   }
+  },
+  "expect": [
+   "datasets.0.dataset_id"
+  ],
+  "note": "Covers places that publish violations."
+ },
+ {
+  "id": "s030",
+  "industry": "Construction",
+  "kind": "lookup",
+  "question": "What cranes and excavators does this contractor own?",
+  "fact": "equipment",
+  "answer": "gap",
+  "routes": [],
+  "call": null,
+  "expect": [],
+  "note": "Equipment liens are in state UCC filings, which Pergamon does not cover."
+ },
+ {
+  "id": "s031",
+  "industry": "Home and field services",
+  "kind": "find",
+  "question": "Which Ohio plumbers have 10 or more trucks?",
+  "fact": "trucks",
+  "answer": "full",
+  "routes": [
+   "fmcsa-census:carriers.search"
+  ],
+  "call": {
+   "provider": "fmcsa-census",
+   "capability": "carriers.search",
+   "options": {
+    "name": "plumbing",
+    "state": "OH",
+    "min_trucks": 10,
+    "limit": 5
+   }
+  },
+  "expect": [
+   "total",
+   "carriers.0.power_units"
+  ],
+  "note": null
+ },
+ {
+  "id": "s032",
+  "industry": "Home and field services",
+  "kind": "find",
+  "question": "Which HVAC companies in Florida run 25 or more vehicles?",
+  "fact": "trucks",
+  "answer": "full",
+  "routes": [
+   "fmcsa-census:carriers.search"
+  ],
+  "call": {
+   "provider": "fmcsa-census",
+   "capability": "carriers.search",
+   "options": {
+    "name": "air conditioning",
+    "state": "FL",
+    "min_trucks": 25,
+    "limit": 5
+   }
+  },
+  "expect": [
+   "total"
+  ],
+  "note": null
+ },
+ {
+  "id": "s033",
+  "industry": "Home and field services",
+  "kind": "find",
+  "question": "Find plumbers in Austin with a phone number.",
+  "fact": "phone",
+  "answer": "full",
+  "routes": [
+   "yellowpages:businesses.search",
+   "allbiz:businesses.search",
+   "bbb:businesses.search"
+  ],
+  "call": {
+   "provider": "yellowpages",
+   "capability": "businesses.search",
+   "options": {
+    "query": "plumbers",
+    "location": "Austin, TX",
+    "limit": 3
+   }
+  },
+  "expect": [
+   "count"
+  ],
+  "note": null
+ },
+ {
+  "id": "s034",
+  "industry": "Home and field services",
+  "kind": "lookup",
+  "question": "What is this roofer's BBB rating?",
+  "fact": "rating",
+  "answer": "full",
+  "routes": [
+   "bbb:businesses.search",
+   "bbb:profiles.get"
+  ],
+  "call": {
+   "provider": "bbb",
+   "capability": "businesses.search",
+   "options": {
+    "query": "roofing",
+    "location": "Dallas, TX",
+    "limit": 3
+   }
+  },
+  "expect": [
+   "count"
+  ],
+  "note": null
+ },
+ {
+  "id": "s035",
+  "industry": "Home and field services",
+  "kind": "lookup",
+  "question": "Who is the listed owner or manager of this pest control company?",
+  "fact": "contact",
+  "answer": "partial",
+  "routes": [
+   "allbiz:businesses.search",
+   "allbiz:profiles.get",
+   "bbb:profiles.get"
+  ],
+  "call": {
+   "provider": "allbiz",
+   "capability": "businesses.search",
+   "options": {
+    "query": "pest control",
+    "location": "Dallas, TX",
+    "limit": 2
+   }
+  },
+  "expect": [
+   "count"
+  ],
+  "note": "Directory listings can be out of date."
+ },
+ {
+  "id": "s036",
+  "industry": "Home and field services",
+  "kind": "lookup",
+  "question": "Is this air conditioning contractor's license active in Texas?",
+  "fact": "license status",
+  "answer": "full",
+  "routes": [
+   "texas-tdlr-licenses:licenses.search"
+  ],
+  "call": {
+   "provider": "texas-tdlr-licenses",
+   "capability": "licenses.search",
+   "options": {
+    "license_type": "AIRREF",
+    "city": "Austin",
+    "limit": 3
+   }
+  },
+  "expect": [
+   "count"
+  ],
+  "note": null
+ },
+ {
+  "id": "s037",
+  "industry": "Home and field services",
+  "kind": "find",
+  "question": "Which landscaping companies in Georgia run more than 30 trucks?",
+  "fact": "trucks",
+  "answer": "full",
+  "routes": [
+   "fmcsa-census:carriers.search"
+  ],
+  "call": {
+   "provider": "fmcsa-census",
+   "capability": "carriers.search",
+   "options": {
+    "name": "landscap",
+    "state": "GA",
+    "min_trucks": 30,
+    "limit": 5
+   }
+  },
+  "expect": [
+   "total"
+  ],
+  "note": null
+ },
+ {
+  "id": "s038",
+  "industry": "Home and field services",
+  "kind": "lookup",
+  "question": "Is this HVAC company hiring technicians?",
+  "fact": "open roles",
+  "answer": "partial",
+  "routes": [
+   "ats-intel:board.analyze",
+   "greenhouse:jobs.list",
+   "ashby:board.get",
+   "lever:postings.list",
+   "workday:jobs.search",
+   "employer-pages:jobs.list",
+   "smartrecruiters:postings.list",
+   "workable:jobs.list",
+   "bamboohr:jobs.list"
+  ],
+  "call": null,
+  "expect": [],
+  "note": "Needs the employer's job board. Small firms often have none."
+ },
+ {
+  "id": "s039",
+  "industry": "Home and field services",
+  "kind": "lookup",
+  "question": "What booking or scheduling software does this service company use?",
+  "fact": "software",
+  "answer": "partial",
+  "routes": [
+   "web-tech:stack.detect",
+   "dns-tech:records.inspect"
+  ],
+  "call": {
+   "provider": "web-tech",
+   "capability": "stack.detect",
+   "options": {
+    "domain": "servicetitan.com"
+   }
+  },
+  "expect": [
+   "domain"
+  ],
+  "note": "Reads clues on the public site."
+ },
+ {
+  "id": "s040",
+  "industry": "Home and field services",
+  "kind": "lookup",
+  "question": "How many service calls does this company run per week?",
+  "fact": "job volume",
+  "answer": "gap",
+  "routes": [],
+  "call": null,
+  "expect": [],
+  "note": "Private operating data."
+ },
+ {
+  "id": "s041",
+  "industry": "Manufacturing",
+  "kind": "find",
+  "question": "Which Michigan plants report more than 500 workers?",
+  "fact": "headcount",
+  "answer": "partial",
+  "routes": [
+   "osha-ita:establishments.search"
+  ],
+  "call": null,
+  "expect": [],
+  "note": "Needs a one-time local import of the public file."
+ },
+ {
+  "id": "s042",
+  "industry": "Manufacturing",
+  "kind": "lookup",
+  "question": "How many people work at this factory?",
+  "fact": "headcount",
+  "answer": "partial",
+  "routes": [
+   "osha-ita:establishments.search"
+  ],
+  "call": null,
+  "expect": [],
+  "note": "Needs a one-time local import of the public file."
+ },
+ {
+  "id": "s043",
+  "industry": "Manufacturing",
+  "kind": "lookup",
+  "question": "How many workplace injuries did this plant report?",
+  "fact": "injuries",
+  "answer": "partial",
+  "routes": [
+   "osha-ita:establishments.search"
+  ],
+  "call": null,
+  "expect": [],
+  "note": "Needs a one-time local import of the public file."
+ },
+ {
+  "id": "s044",
+  "industry": "Manufacturing",
+  "kind": "lookup",
+  "question": "What patents does this manufacturer hold in Europe?",
+  "fact": "patents",
+  "answer": "full",
+  "routes": [
+   "epo-patents:patents.by_applicant"
+  ],
+  "call": {
+   "provider": "epo-patents",
+   "capability": "patents.by_applicant",
+   "options": {
+    "applicant": "BOSCH GMBH ROBERT"
+   }
+  },
+  "expect": [
+   "count"
+  ],
+  "note": null
+ },
+ {
+  "id": "s045",
+  "industry": "Manufacturing",
+  "kind": "lookup",
+  "question": "Has this manufacturer recalled a product this year?",
+  "fact": "recalls",
+  "answer": "full",
+  "routes": [
+   "cpsc:recalls.search"
+  ],
+  "call": {
+   "provider": "cpsc",
+   "capability": "recalls.search",
+   "options": {
+    "start_date": "2026-11-01",
+    "end_date": "2026-12-20"
+   }
+  },
+  "expect": [
+   "count"
+  ],
+  "note": null
+ },
+ {
+  "id": "s046",
+  "industry": "Manufacturing",
+  "kind": "lookup",
+  "question": "What was Caterpillar's revenue last year?",
+  "fact": "revenue",
+  "answer": "full",
+  "routes": [
+   "sec:financials.concept",
+   "sec:filings.search",
+   "sec:filings.history",
+   "sec:companies.search",
+   "sec:companies.get",
+   "edgar-snapshot:financials.concept"
+  ],
+  "call": {
+   "provider": "sec",
+   "capability": "financials.concept",
+   "options": {
+    "cik": "18230",
+    "concept": "Revenues",
+    "unit": "USD",
+    "limit": 3
+   }
+  },
+  "expect": [
+   "count"
+  ],
+  "note": null
+ },
+ {
+  "id": "s047",
+  "industry": "Manufacturing",
+  "kind": "lookup",
+  "question": "Does this manufacturer run its own trucks?",
+  "fact": "trucks",
+  "answer": "full",
+  "routes": [
+   "fmcsa-census:carriers.search"
+  ],
+  "call": {
+   "provider": "fmcsa-census",
+   "capability": "carriers.search",
+   "options": {
+    "name": "kohler",
+    "state": "WI",
+    "limit": 5
+   }
+  },
+  "expect": [
+   "carriers.0.power_units"
+  ],
+  "note": null
+ },
+ {
+  "id": "s048",
+  "industry": "Manufacturing",
+  "kind": "lookup",
+  "question": "How many people are in this manufacturer's retirement plan?",
+  "fact": "plan participants",
+  "answer": "partial",
+  "routes": [
+   "dol-form5500:plans.search"
+  ],
+  "call": null,
+  "expect": [],
+  "note": "Needs a one-time local import of the public file."
+ },
+ {
+  "id": "s049",
+  "industry": "Manufacturing",
+  "kind": "lookup",
+  "question": "What does this plant emit and which chemicals does it use?",
+  "fact": "emissions",
+  "answer": "gap",
+  "routes": [],
+  "call": null,
+  "expect": [],
+  "note": "EPA's facility and toxics data are not connected yet."
+ },
+ {
+  "id": "s050",
+  "industry": "Manufacturing",
+  "kind": "lookup",
+  "question": "Which suppliers ship parts to this factory?",
+  "fact": "imports",
+  "answer": "gap",
+  "routes": [],
+  "call": null,
+  "expect": [],
+  "note": "US bill-of-lading records are not free to query in bulk."
+ },
+ {
+  "id": "s051",
+  "industry": "Restaurants and bars",
+  "kind": "find",
+  "question": "Which restaurants got a new license in Chicago this month?",
+  "fact": "new license",
+  "answer": "full",
+  "routes": [
+   "open-data-finder:datasets.find",
+   "business-licenses:businesses.search"
+  ],
+  "call": {
+   "provider": "portal-data-cityofchicago-org",
+   "capability": "records.query",
+   "options": {
+    "dataset_id": "r5kz-chrr",
+    "filters": [
+     {
+      "column": "date_issued",
+      "op": "gte",
+      "value": "2026-12-01"
+     },
+     {
+      "column": "license_description",
+      "op": "eq",
+      "value": "Retail Food Establishment"
+     },
+     {
+      "column": "application_type",
+      "op": "eq",
+      "value": "ISSUE"
+     }
+    ],
+    "limit": 5,
+    "include_total": true,
+    "select": [
+     "legal_name",
+     "doing_business_as_name",
+     "address",
+     "date_issued"
+    ],
+    "order_by": "date_issued",
+    "descending": true
+   }
+  },
+  "expect": [
+   "total",
+   "records.0.legal_name"
+  ],
+  "note": null
+ },
+ {
+  "id": "s052",
+  "industry": "Restaurants and bars",
+  "kind": "find",
+  "question": "Which Chicago restaurants failed a health inspection this month?",
+  "fact": "inspection result",
+  "answer": "full",
+  "routes": [
+   "open-data-finder:datasets.find"
+  ],
+  "call": {
+   "provider": "portal-data-cityofchicago-org",
+   "capability": "records.query",
+   "options": {
+    "dataset_id": "4ijn-s7e5",
+    "filters": [
+     {
+      "column": "inspection_date",
+      "op": "gte",
+      "value": "2026-12-01"
+     },
+     {
+      "column": "results",
+      "op": "eq",
+      "value": "Fail"
+     }
+    ],
+    "limit": 5,
+    "select": [
+     "dba_name",
+     "address",
+     "inspection_date",
+     "results"
+    ]
+   }
+  },
+  "expect": [
+   "records.0.dba_name"
+  ],
+  "note": null
+ },
+ {
+  "id": "s053",
+  "industry": "Restaurants and bars",
+  "kind": "find",
+  "question": "Which New York restaurants have a C grade?",
+  "fact": "inspection grade",
+  "answer": "full",
+  "routes": [
+   "open-data-finder:datasets.find"
+  ],
+  "call": {
+   "provider": "portal-data-cityofnewyork-us",
+   "capability": "records.query",
+   "options": {
+    "dataset_id": "43nn-pn8j",
+    "filters": [
+     {
+      "column": "grade",
+      "op": "eq",
+      "value": "C"
+     },
+     {
+      "column": "grade_date",
+      "op": "gte",
+      "value": "2026-06-01"
+     }
+    ],
+    "limit": 5,
+    "select": [
+     "dba",
+     "boro",
+     "phone",
+     "cuisine_description",
+     "grade"
+    ]
+   }
+  },
+  "expect": [
+   "records.0.dba"
+  ],
+  "note": null
+ },
+ {
+  "id": "s054",
+  "industry": "Restaurants and bars",
+  "kind": "find",
+  "question": "Which bars in New York State hold a liquor license?",
+  "fact": "liquor license",
+  "answer": "full",
+  "routes": [
+   "open-data-finder:datasets.find"
+  ],
+  "call": {
+   "provider": "open-data-finder",
+   "capability": "datasets.find",
+   "options": {
+    "query": "liquor authority active licenses New York",
+    "limit": 5
+   }
+  },
+  "expect": [
+   "datasets.0.dataset_id"
+  ],
+  "note": null
+ },
+ {
+  "id": "s055",
+  "industry": "Restaurants and bars",
+  "kind": "find",
+  "question": "Which operators have several restaurants under one owner?",
+  "fact": "locations",
+  "answer": "full",
+  "routes": [
+   "open-data-finder:datasets.find"
+  ],
+  "call": {
+   "provider": "portal-data-cityofchicago-org",
+   "capability": "records.query",
+   "options": {
+    "dataset_id": "r5kz-chrr",
+    "filters": [
+     {
+      "column": "license_description",
+      "op": "eq",
+      "value": "Retail Food Establishment"
+     },
+     {
+      "column": "date_issued",
+      "op": "gte",
+      "value": "2026-10-01"
+     }
+    ],
+    "limit": 5,
+    "select": [
+     "account_number",
+     "legal_name",
+     "address"
+    ]
+   }
+  },
+  "expect": [
+   "records.0.account_number"
+  ],
+  "note": null
+ },
+ {
+  "id": "s056",
+  "industry": "Restaurants and bars",
+  "kind": "lookup",
+  "question": "What cuisine does this restaurant serve?",
+  "fact": "cuisine",
+  "answer": "full",
+  "routes": [
+   "open-data-finder:datasets.find"
+  ],
+  "call": {
+   "provider": "portal-data-cityofnewyork-us",
+   "capability": "records.query",
+   "options": {
+    "dataset_id": "43nn-pn8j",
+    "filters": [
+     {
+      "column": "dba",
+      "op": "contains",
+      "value": "KATZ"
+     }
+    ],
+    "limit": 5,
+    "select": [
+     "dba",
+     "cuisine_description",
+     "phone"
+    ]
+   }
+  },
+  "expect": [
+   "records.0.cuisine_description"
+  ],
+  "note": null
+ },
+ {
+  "id": "s057",
+  "industry": "Restaurants and bars",
+  "kind": "find",
+  "question": "Which sidewalk cafes were approved recently?",
+  "fact": "outdoor seating",
+  "answer": "full",
+  "routes": [
+   "open-data-finder:datasets.find"
+  ],
+  "call": {
+   "provider": "open-data-finder",
+   "capability": "datasets.find",
+   "options": {
+    "query": "sidewalk cafe permits",
+    "limit": 5
+   }
+  },
+  "expect": [
+   "datasets.0.dataset_id"
+  ],
+  "note": null
+ },
+ {
+  "id": "s058",
+  "industry": "Restaurants and bars",
+  "kind": "find",
+  "question": "Find breweries in Portland.",
+  "fact": "breweries",
+  "answer": "full",
+  "routes": [
+   "openbrewerydb:breweries.search"
+  ],
+  "call": {
+   "provider": "openbrewerydb",
+   "capability": "breweries.search",
+   "options": {
+    "query": "portland",
+    "limit": 3
+   }
+  },
+  "expect": [
+   "count"
+  ],
+  "note": null
+ },
+ {
+  "id": "s059",
+  "industry": "Restaurants and bars",
+  "kind": "lookup",
+  "question": "Which point-of-sale system does this restaurant use?",
+  "fact": "software",
+  "answer": "gap",
+  "routes": [],
+  "call": null,
+  "expect": [],
+  "note": "A private choice that leaves few public traces."
+ },
+ {
+  "id": "s060",
+  "industry": "Restaurants and bars",
+  "kind": "lookup",
+  "question": "What are this restaurant's monthly sales?",
+  "fact": "revenue",
+  "answer": "gap",
+  "routes": [],
+  "call": null,
+  "expect": [],
+  "note": "Texas publishes alcohol receipts by venue. Other states rarely publish sales."
+ },
+ {
+  "id": "s061",
+  "industry": "Retail and consumer brands",
+  "kind": "lookup",
+  "question": "How many stores does this chain have?",
+  "fact": "locations",
+  "answer": "partial",
+  "routes": [
+   "overture-places:places.search",
+   "foursquare-places:places.search"
+  ],
+  "call": null,
+  "expect": [],
+  "note": "Searches one map area at a time and needs the optional DuckDB extra."
+ },
+ {
+  "id": "s062",
+  "industry": "Retail and consumer brands",
+  "kind": "lookup",
+  "question": "What was Target's revenue last year?",
+  "fact": "revenue",
+  "answer": "full",
+  "routes": [
+   "sec:financials.concept",
+   "sec:filings.search",
+   "sec:filings.history",
+   "sec:companies.search",
+   "sec:companies.get",
+   "edgar-snapshot:financials.concept"
+  ],
+  "call": {
+   "provider": "sec",
+   "capability": "financials.concept",
+   "options": {
+    "cik": "27419",
+    "concept": "Revenues",
+    "unit": "USD",
+    "limit": 3
+   }
+  },
+  "expect": [
+   "count"
+  ],
+  "note": null
+ },
+ {
+  "id": "s063",
+  "industry": "Retail and consumer brands",
+  "kind": "lookup",
+  "question": "Which online store platform does this brand use?",
+  "fact": "software",
+  "answer": "full",
+  "routes": [
+   "web-tech:stack.detect"
+  ],
+  "call": {
+   "provider": "web-tech",
+   "capability": "stack.detect",
+   "options": {
+    "domain": "allbirds.com"
+   }
+  },
+  "expect": [
+   "domain"
+  ],
+  "note": null
+ },
+ {
+  "id": "s064",
+  "industry": "Retail and consumer brands",
+  "kind": "lookup",
+  "question": "Has this toy been recalled?",
+  "fact": "recalls",
+  "answer": "full",
+  "routes": [
+   "cpsc:recalls.search"
+  ],
+  "call": {
+   "provider": "cpsc",
+   "capability": "recalls.search",
+   "options": {
+    "start_date": "2026-10-01",
+    "end_date": "2026-12-20"
+   }
+  },
+  "expect": [
+   "count"
+  ],
+  "note": null
+ },
+ {
+  "id": "s065",
+  "industry": "Retail and consumer brands",
+  "kind": "find",
+  "question": "Which new shops got a business license in Seattle?",
+  "fact": "new license",
+  "answer": "full",
+  "routes": [
+   "open-data-finder:datasets.find",
+   "business-licenses:businesses.search"
+  ],
+  "call": {
+   "provider": "business-licenses",
+   "capability": "businesses.search",
+   "options": {
+    "site": "seattle",
+    "query": "shop",
+    "limit": 3
+   }
+  },
+  "expect": [
+   "count"
+  ],
+  "note": null
+ },
+ {
+  "id": "s066",
+  "industry": "Retail and consumer brands",
+  "kind": "lookup",
+  "question": "Is this retailer hiring store managers?",
+  "fact": "open roles",
+  "answer": "partial",
+  "routes": [
+   "ats-intel:board.analyze",
+   "greenhouse:jobs.list",
+   "ashby:board.get",
+   "lever:postings.list",
+   "workday:jobs.search",
+   "employer-pages:jobs.list",
+   "smartrecruiters:postings.list",
+   "workable:jobs.list",
+   "bamboohr:jobs.list"
+  ],
+  "call": null,
+  "expect": [],
+  "note": "Needs the employer's job board."
+ },
+ {
+  "id": "s067",
+  "industry": "Retail and consumer brands",
+  "kind": "lookup",
+  "question": "Which email marketing tool does this store use?",
+  "fact": "software",
+  "answer": "full",
+  "routes": [
+   "dns-tech:records.inspect"
+  ],
+  "call": {
+   "provider": "dns-tech",
+   "capability": "records.inspect",
+   "options": {
+    "domain": "allbirds.com"
+   }
+  },
+  "expect": [
+   "technology_count"
+  ],
+  "note": null
+ },
+ {
+  "id": "s068",
+  "industry": "Retail and consumer brands",
+  "kind": "find",
+  "question": "Which tobacco or vape shops hold licenses in this city?",
+  "fact": "license type",
+  "answer": "full",
+  "routes": [
+   "open-data-finder:datasets.find"
+  ],
+  "call": {
+   "provider": "open-data-finder",
+   "capability": "datasets.find",
+   "options": {
+    "query": "tobacco retail licenses",
+    "limit": 5
+   }
+  },
+  "expect": [
+   "datasets.0.dataset_id"
+  ],
+  "note": null
+ },
+ {
+  "id": "s069",
+  "industry": "Retail and consumer brands",
+  "kind": "lookup",
+  "question": "How much foot traffic does this store get?",
+  "fact": "foot traffic",
+  "answer": "gap",
+  "routes": [],
+  "call": null,
+  "expect": [],
+  "note": "Commercial mobile data."
+ },
+ {
+  "id": "s070",
+  "industry": "Retail and consumer brands",
+  "kind": "lookup",
+  "question": "How much does this brand spend on ads?",
+  "fact": "ad spend",
+  "answer": "gap",
+  "routes": [],
+  "call": null,
+  "expect": [],
+  "note": "Ad libraries show ads, rarely spend."
+ },
+ {
+  "id": "s071",
+  "industry": "Medical practices",
+  "kind": "find",
+  "question": "Which dental practices are in Phoenix?",
+  "fact": "providers",
+  "answer": "full",
+  "routes": [
+   "npi:providers.search"
+  ],
+  "call": {
+   "provider": "npi",
+   "capability": "providers.search",
+   "options": {
+    "taxonomy_description": "Dentist",
+    "city": "Phoenix",
+    "state": "AZ",
+    "limit": 3
+   }
+  },
+  "expect": [
+   "count"
+  ],
+  "note": null
+ },
+ {
+  "id": "s072",
+  "industry": "Medical practices",
+  "kind": "lookup",
+  "question": "What specialty is this clinic registered under?",
+  "fact": "specialty",
+  "answer": "full",
+  "routes": [
+   "npi:providers.search",
+   "npi:providers.get"
+  ],
+  "call": {
+   "provider": "npi",
+   "capability": "providers.search",
+   "options": {
+    "organization_name": "Mayo Clinic",
+    "state": "MN",
+    "limit": 3
+   }
+  },
+  "expect": [
+   "count"
+  ],
+  "note": null
+ },
+ {
+  "id": "s073",
+  "industry": "Medical practices",
+  "kind": "lookup",
+  "question": "Who is the authorized official for this medical group?",
+  "fact": "contact",
+  "answer": "full",
+  "routes": [
+   "npi:providers.search",
+   "npi:providers.get"
+  ],
+  "call": {
+   "provider": "npi",
+   "capability": "providers.search",
+   "options": {
+    "organization_name": "Kaiser",
+    "state": "CA",
+    "limit": 2
+   }
+  },
+  "expect": [
+   "count"
+  ],
+  "note": null
+ },
+ {
+  "id": "s074",
+  "industry": "Medical practices",
+  "kind": "lookup",
+  "question": "How many locations does this dental group have?",
+  "fact": "locations",
+  "answer": "partial",
+  "routes": [
+   "npi:providers.search"
+  ],
+  "call": {
+   "provider": "npi",
+   "capability": "providers.search",
+   "options": {
+    "organization_name": "Aspen Dental",
+    "limit": 10
+   }
+  },
+  "expect": [
+   "count"
+  ],
+  "note": "Counts registrations, which may not match open offices."
+ },
+ {
+  "id": "s075",
+  "industry": "Medical practices",
+  "kind": "find",
+  "question": "Which home health agencies operate in Miami?",
+  "fact": "providers",
+  "answer": "full",
+  "routes": [
+   "npi:providers.search"
+  ],
+  "call": {
+   "provider": "npi",
+   "capability": "providers.search",
+   "options": {
+    "taxonomy_description": "Home Health",
+    "city": "Miami",
+    "state": "FL",
+    "limit": 3
+   }
+  },
+  "expect": [
+   "count"
+  ],
+  "note": null
+ },
+ {
+  "id": "s076",
+  "industry": "Medical practices",
+  "kind": "lookup",
+  "question": "Is this medical practice hiring nurses?",
+  "fact": "open roles",
+  "answer": "partial",
+  "routes": [
+   "ats-intel:board.analyze",
+   "greenhouse:jobs.list",
+   "ashby:board.get",
+   "lever:postings.list",
+   "workday:jobs.search",
+   "employer-pages:jobs.list",
+   "smartrecruiters:postings.list",
+   "workable:jobs.list",
+   "bamboohr:jobs.list"
+  ],
+  "call": null,
+  "expect": [],
+  "note": "Needs the employer's job board."
+ },
+ {
+  "id": "s077",
+  "industry": "Medical practices",
+  "kind": "lookup",
+  "question": "Which patient portal vendors does this clinic disclose?",
+  "fact": "software",
+  "answer": "partial",
+  "routes": [
+   "trust-center:subprocessors.inspect",
+   "web-tech:stack.detect",
+   "dns-tech:records.inspect"
+  ],
+  "call": {
+   "provider": "dns-tech",
+   "capability": "records.inspect",
+   "options": {
+    "domain": "onemedical.com"
+   }
+  },
+  "expect": [
+   "technology_count"
+  ],
+  "note": "Shows public clues only."
+ },
+ {
+  "id": "s078",
+  "industry": "Medical practices",
+  "kind": "lookup",
+  "question": "How many patients does this practice see each year?",
+  "fact": "patient volume",
+  "answer": "gap",
+  "routes": [],
+  "call": null,
+  "expect": [],
+  "note": "Medicare publishes volumes for its own patients. Not connected yet."
+ },
+ {
+  "id": "s079",
+  "industry": "Medical practices",
+  "kind": "lookup",
+  "question": "How much did drug companies pay this doctor?",
+  "fact": "industry payments",
+  "answer": "gap",
+  "routes": [],
+  "call": null,
+  "expect": [],
+  "note": "CMS Open Payments is public and not connected yet."
+ },
+ {
+  "id": "s080",
+  "industry": "Medical practices",
+  "kind": "lookup",
+  "question": "Which electronic health record system does this practice use?",
+  "fact": "software",
+  "answer": "gap",
+  "routes": [],
+  "call": null,
+  "expect": [],
+  "note": "CMS publishes certified product use by clinician. Not connected yet."
+ },
+ {
+  "id": "s081",
+  "industry": "Hospitals and life sciences",
+  "kind": "find",
+  "question": "Which Ohio hospitals have more than 500 beds?",
+  "fact": "beds",
+  "answer": "full",
+  "routes": [
+   "cms-hospitals:hospitals.search"
+  ],
+  "call": {
+   "provider": "cms-hospitals",
+   "capability": "hospitals.search",
+   "options": {
+    "state": "OH",
+    "min_beds": 500,
+    "limit": 5
+   }
+  },
+  "expect": [
+   "count"
+  ],
+  "note": null
+ },
+ {
+  "id": "s082",
+  "industry": "Hospitals and life sciences",
+  "kind": "lookup",
+  "question": "What is Cleveland Clinic's revenue?",
+  "fact": "revenue",
+  "answer": "full",
+  "routes": [
+   "propublica-nonprofits:organizations.search",
+   "propublica-nonprofits:organizations.get",
+   "cms-hospitals:hospitals.search"
+  ],
+  "call": {
+   "provider": "propublica-nonprofits",
+   "capability": "organizations.get",
+   "options": {
+    "ein": "340714585"
+   }
+  },
+  "expect": [
+   "filings.0.totrevenue"
+  ],
+  "note": null
+ },
+ {
+  "id": "s083",
+  "industry": "Hospitals and life sciences",
+  "kind": "find",
+  "question": "Which sponsors are recruiting for a lung cancer trial?",
+  "fact": "trials",
+  "answer": "full",
+  "routes": [
+   "clinicaltrials:studies.search"
+  ],
+  "call": {
+   "provider": "clinicaltrials",
+   "capability": "studies.search",
+   "options": {
+    "query": "lung cancer recruiting",
+    "limit": 3
+   }
+  },
+  "expect": [
+   "count"
+  ],
+  "note": null
+ },
+ {
+  "id": "s084",
+  "industry": "Hospitals and life sciences",
+  "kind": "lookup",
+  "question": "Which NIH grants did this university win?",
+  "fact": "grants",
+  "answer": "full",
+  "routes": [
+   "nih-reporter:projects.search"
+  ],
+  "call": {
+   "provider": "nih-reporter",
+   "capability": "projects.search",
+   "options": {
+    "query": "Johns Hopkins oncology",
+    "limit": 3
+   }
+  },
+  "expect": [
+   "count"
+  ],
+  "note": null
+ },
+ {
+  "id": "s085",
+  "industry": "Hospitals and life sciences",
+  "kind": "lookup",
+  "question": "Which devices did this company clear with the FDA?",
+  "fact": "approvals",
+  "answer": "full",
+  "routes": [
+   "openfda:device.510k.search"
+  ],
+  "call": {
+   "provider": "openfda",
+   "capability": "device.510k.search",
+   "options": {
+    "search": "applicant:medtronic",
+    "limit": 3
+   }
+  },
+  "expect": [
+   "count"
+  ],
+  "note": null
+ },
+ {
+  "id": "s086",
+  "industry": "Hospitals and life sciences",
+  "kind": "lookup",
+  "question": "Has this drug maker had a recall?",
+  "fact": "recalls",
+  "answer": "full",
+  "routes": [
+   "openfda:recalls.search"
+  ],
+  "call": {
+   "provider": "openfda",
+   "capability": "recalls.search",
+   "options": {
+    "category": "drug",
+    "search": "recalling_firm:teva",
+    "limit": 3
+   }
+  },
+  "expect": [
+   "count"
+  ],
+  "note": null
+ },
+ {
+  "id": "s087",
+  "industry": "Hospitals and life sciences",
+  "kind": "lookup",
+  "question": "How much did this biotech raise in its last private round?",
+  "fact": "funding",
+  "answer": "full",
+  "routes": [
+   "sec-form-d:offerings.search"
+  ],
+  "call": {
+   "provider": "sec-form-d",
+   "capability": "offerings.search",
+   "options": {
+    "query": "Moderna Therapeutics",
+    "limit": 5
+   }
+  },
+  "expect": [
+   "total_hits"
+  ],
+  "note": null
+ },
+ {
+  "id": "s088",
+  "industry": "Hospitals and life sciences",
+  "kind": "lookup",
+  "question": "Which hospital systems own this clinic?",
+  "fact": "ownership",
+  "answer": "partial",
+  "routes": [
+   "gleif:lei-records.parents",
+   "gleif:lei-records.search"
+  ],
+  "call": {
+   "provider": "gleif",
+   "capability": "lei-records.search",
+   "options": {
+    "query": "Kaiser Foundation Hospitals",
+    "limit": 3
+   }
+  },
+  "expect": [
+   "count"
+  ],
+  "note": "Covers entities with an LEI."
+ },
+ {
+  "id": "s089",
+  "industry": "Hospitals and life sciences",
+  "kind": "lookup",
+  "question": "Which imaging machines does this hospital own?",
+  "fact": "equipment",
+  "answer": "gap",
+  "routes": [],
+  "call": null,
+  "expect": [],
+  "note": "Some states publish equipment inventories. Not connected yet."
+ },
+ {
+  "id": "s090",
+  "industry": "Hospitals and life sciences",
+  "kind": "lookup",
+  "question": "What is this hospital's star rating?",
+  "fact": "quality rating",
+  "answer": "gap",
+  "routes": [],
+  "call": null,
+  "expect": [],
+  "note": "CMS Care Compare is public and not connected yet."
+ },
+ {
+  "id": "s091",
+  "industry": "Banks and lenders",
+  "kind": "lookup",
+  "question": "How many branches does this bank have in Ohio?",
+  "fact": "branches",
+  "answer": "full",
+  "routes": [
+   "fdic-banks:locations.search",
+   "fdic-banks:institutions.search",
+   "fdic-banks:deposits.branches"
+  ],
+  "call": {
+   "provider": "fdic-banks",
+   "capability": "locations.search",
+   "options": {
+    "cert": 628,
+    "limit": 5
+   }
+  },
+  "expect": [
+   "count"
+  ],
+  "note": null
+ },
+ {
+  "id": "s092",
+  "industry": "Banks and lenders",
+  "kind": "find",
+  "question": "Which Texas banks are the largest by assets?",
+  "fact": "assets",
+  "answer": "full",
+  "routes": [
+   "fdic-banks:institutions.search"
+  ],
+  "call": {
+   "provider": "fdic-banks",
+   "capability": "institutions.search",
+   "options": {
+    "state": "TX",
+    "sort_by": "ASSET",
+    "sort_order": "DESC",
+    "limit": 5
+   }
+  },
+  "expect": [
+   "count"
+  ],
+  "note": null
+ },
+ {
+  "id": "s093",
+  "industry": "Banks and lenders",
+  "kind": "lookup",
+  "question": "What were this bank's total deposits last quarter?",
+  "fact": "deposits",
+  "answer": "full",
+  "routes": [
+   "fdic-banks:financials.get",
+   "fdic-banks:deposits.branches",
+   "fdic-banks:institutions.search"
+  ],
+  "call": {
+   "provider": "fdic-banks",
+   "capability": "institutions.search",
+   "options": {
+    "name": "Frost Bank",
+    "limit": 2
+   }
+  },
+  "expect": [
+   "count"
+  ],
+  "note": null
+ },
+ {
+  "id": "s094",
+  "industry": "Banks and lenders",
+  "kind": "lookup",
+  "question": "What do customers complain about at this lender?",
+  "fact": "complaints",
+  "answer": "full",
+  "routes": [
+   "cfpb-complaints:complaints.aggregate",
+   "cfpb-complaints:complaints.search"
+  ],
+  "call": {
+   "provider": "cfpb-complaints",
+   "capability": "complaints.aggregate",
+   "options": {
+    "dimension": "product",
+    "company": "WELLS FARGO & COMPANY",
+    "received_from": "2026-01-01",
+    "received_to": "2026-06-30"
+   }
+  },
+  "expect": [
+   "dimension"
+  ],
+  "note": null
+ },
+ {
+  "id": "s095",
+  "industry": "Banks and lenders",
+  "kind": "lookup",
+  "question": "Which security tools does this bank use?",
+  "fact": "security software",
+  "answer": "partial",
+  "routes": [
+   "dns-tech:records.inspect",
+   "ats-intel:board.analyze",
+   "trust-center:subprocessors.inspect"
+  ],
+  "call": {
+   "provider": "dns-tech",
+   "capability": "records.inspect",
+   "options": {
+    "domain": "frostbank.com"
+   }
+  },
+  "expect": [
+   "technology_count"
+  ],
+  "note": "Shows verified domains and mail filters. It misses internal tools."
+ },
+ {
+  "id": "s096",
+  "industry": "Banks and lenders",
+  "kind": "lookup",
+  "question": "Is this credit union hiring?",
+  "fact": "open roles",
+  "answer": "partial",
+  "routes": [
+   "ats-intel:board.analyze",
+   "greenhouse:jobs.list",
+   "ashby:board.get",
+   "lever:postings.list",
+   "workday:jobs.search",
+   "employer-pages:jobs.list",
+   "smartrecruiters:postings.list",
+   "workable:jobs.list",
+   "bamboohr:jobs.list"
+  ],
+  "call": null,
+  "expect": [],
+  "note": "Needs the employer's job board."
+ },
+ {
+  "id": "s097",
+  "industry": "Banks and lenders",
+  "kind": "lookup",
+  "question": "What is this bank's holding company?",
+  "fact": "ownership",
+  "answer": "full",
+  "routes": [
+   "fdic-banks:institutions.search",
+   "fdic-banks:institutions.get",
+   "gleif:lei-records.parents"
+  ],
+  "call": {
+   "provider": "fdic-banks",
+   "capability": "institutions.get",
+   "options": {
+    "cert": 628
+   }
+  },
+  "expect": [
+   "institution"
+  ],
+  "note": null
+ },
+ {
+  "id": "s098",
+  "industry": "Banks and lenders",
+  "kind": "find",
+  "question": "Which banks have a charter in North Dakota?",
+  "fact": "charter",
+  "answer": "full",
+  "routes": [
+   "us-bank-charters:institutions.search",
+   "fdic-banks:institutions.search"
+  ],
+  "call": {
+   "provider": "us-bank-charters",
+   "capability": "institutions.search",
+   "options": {
+    "state": "ND",
+    "name": "bank",
+    "limit": 3
+   }
+  },
+  "expect": [
+   "count"
+  ],
+  "note": null
+ },
+ {
+  "id": "s099",
+  "industry": "Banks and lenders",
+  "kind": "lookup",
+  "question": "How large is this credit union?",
+  "fact": "assets",
+  "answer": "gap",
+  "routes": [],
+  "call": null,
+  "expect": [],
+  "note": "NCUA call reports are public and not connected yet."
+ },
+ {
+  "id": "s100",
+  "industry": "Banks and lenders",
+  "kind": "lookup",
+  "question": "Which core banking system does this bank run?",
+  "fact": "software",
+  "answer": "gap",
+  "routes": [],
+  "call": null,
+  "expect": [],
+  "note": "Sometimes named in filings or press releases."
+ },
+ {
+  "id": "s101",
+  "industry": "Insurance and wealth management",
+  "kind": "lookup",
+  "question": "How large is this investment adviser?",
+  "fact": "assets managed",
+  "answer": "partial",
+  "routes": [
+   "iapd:firms.search"
+  ],
+  "call": {
+   "provider": "iapd",
+   "capability": "firms.search",
+   "options": {
+    "query": "Edelman",
+    "limit": 3
+   }
+  },
+  "expect": [
+   "count"
+  ],
+  "note": "Finds the firm. Assets are in its Form ADV."
+ },
+ {
+  "id": "s102",
+  "industry": "Insurance and wealth management",
+  "kind": "lookup",
+  "question": "Is this broker registered with FINRA?",
+  "fact": "registration",
+  "answer": "full",
+  "routes": [
+   "finra-brokercheck:companies.search"
+  ],
+  "call": {
+   "provider": "finra-brokercheck",
+   "capability": "companies.search",
+   "options": {
+    "query": "Raymond James",
+    "limit": 3
+   }
+  },
+  "expect": [
+   "count"
+  ],
+  "note": null
+ },
+ {
+  "id": "s103",
+  "industry": "Insurance and wealth management",
+  "kind": "lookup",
+  "question": "Is this adviser representative registered?",
+  "fact": "registration",
+  "answer": "full",
+  "routes": [
+   "iapd:individuals.search"
+  ],
+  "call": {
+   "provider": "iapd",
+   "capability": "individuals.search",
+   "options": {
+    "query": "John Smith",
+    "limit": 2
+   }
+  },
+  "expect": [
+   "count"
+  ],
+  "note": null
+ },
+ {
+  "id": "s104",
+  "industry": "Insurance and wealth management",
+  "kind": "lookup",
+  "question": "How much has this fund raised?",
+  "fact": "funding",
+  "answer": "full",
+  "routes": [
+   "sec-form-d:offerings.search"
+  ],
+  "call": {
+   "provider": "sec-form-d",
+   "capability": "offerings.search",
+   "options": {
+    "query": "Lightspeed Venture Partners",
+    "limit": 5
+   }
+  },
+  "expect": [
+   "total_hits"
+  ],
+  "note": null
+ },
+ {
+  "id": "s105",
+  "industry": "Insurance and wealth management",
+  "kind": "lookup",
+  "question": "Which officers signed this fund's filing?",
+  "fact": "officers",
+  "answer": "full",
+  "routes": [
+   "sec-form-d:offerings.search"
+  ],
+  "call": {
+   "provider": "sec-form-d",
+   "capability": "offerings.search",
+   "options": {
+    "query": "Sequoia Capital Fund",
+    "limit": 5
+   }
+  },
+  "expect": [
+   "total_hits"
+  ],
+  "note": null
+ },
+ {
+  "id": "s106",
+  "industry": "Insurance and wealth management",
+  "kind": "find",
+  "question": "Which companies in Ohio have a retirement plan with over 100 people?",
+  "fact": "plan participants",
+  "answer": "partial",
+  "routes": [
+   "dol-form5500:plans.search"
+  ],
+  "call": null,
+  "expect": [],
+  "note": "Needs a one-time local import of the public file."
+ },
+ {
+  "id": "s107",
+  "industry": "Insurance and wealth management",
+  "kind": "lookup",
+  "question": "Which insurers do customers complain about in this state?",
+  "fact": "complaints",
+  "answer": "partial",
+  "routes": [
+   "open-data-finder:datasets.find"
+  ],
+  "call": {
+   "provider": "open-data-finder",
+   "capability": "datasets.find",
+   "options": {
+    "query": "insurance company complaints",
+    "limit": 5
+   }
+  },
+  "expect": [
+   "datasets.0.dataset_id"
+  ],
+  "note": "Some states publish complaint tables."
+ },
+ {
+  "id": "s108",
+  "industry": "Insurance and wealth management",
+  "kind": "lookup",
+  "question": "Is this insurance agency licensed?",
+  "fact": "license status",
+  "answer": "partial",
+  "routes": [
+   "open-data-finder:datasets.find",
+   "business-licenses:businesses.search"
+  ],
+  "call": {
+   "provider": "open-data-finder",
+   "capability": "datasets.find",
+   "options": {
+    "query": "insurance agency licenses",
+    "limit": 5
+   }
+  },
+  "expect": [
+   "count"
+  ],
+  "note": "Depends on the state."
+ },
+ {
+  "id": "s109",
+  "industry": "Insurance and wealth management",
+  "kind": "lookup",
+  "question": "When does this company's insurance policy renew?",
+  "fact": "renewal date",
+  "answer": "gap",
+  "routes": [],
+  "call": null,
+  "expect": [],
+  "note": "Carrier policy dates are public for trucking only. Form 5500 schedules show benefit brokers and are not connected."
+ },
+ {
+  "id": "s110",
+  "industry": "Insurance and wealth management",
+  "kind": "lookup",
+  "question": "Who is this company's benefits broker?",
+  "fact": "broker",
+  "answer": "gap",
+  "routes": [],
+  "call": null,
+  "expect": [],
+  "note": "Form 5500 Schedule A lists it. Pergamon imports the main form only."
+ },
+ {
+  "id": "s111",
+  "industry": "Software and internet",
+  "kind": "lookup",
+  "question": "Which security software does Ramp use?",
+  "fact": "security software",
+  "answer": "partial",
+  "routes": [
+   "dns-tech:records.inspect",
+   "ats-intel:board.analyze",
+   "trust-center:subprocessors.inspect"
+  ],
+  "call": {
+   "provider": "dns-tech",
+   "capability": "records.inspect",
+   "options": {
+    "domain": "ramp.com"
+   }
+  },
+  "expect": [
+   "technology_count"
+  ],
+  "note": "Shows verified domains. It misses internal tools."
+ },
+ {
+  "id": "s112",
+  "industry": "Software and internet",
+  "kind": "lookup",
+  "question": "Is Ramp hiring, and for which teams?",
+  "fact": "open roles",
+  "answer": "full",
+  "routes": [
+   "ats-intel:board.analyze",
+   "greenhouse:jobs.list",
+   "ashby:board.get",
+   "lever:postings.list",
+   "workday:jobs.search",
+   "employer-pages:jobs.list",
+   "smartrecruiters:postings.list",
+   "workable:jobs.list",
+   "bamboohr:jobs.list"
+  ],
+  "call": {
+   "provider": "ats-intel",
+   "capability": "board.analyze",
+   "options": {
+    "provider": "ashby",
+    "board": "ramp",
+    "max_jobs": 100
+   }
+  },
+  "expect": [
+   "jobs_analyzed",
+   "department_hiring_velocity"
+  ],
+  "note": null
+ },
+ {
+  "id": "s113",
+  "industry": "Software and internet",
+  "kind": "lookup",
+  "question": "Which CRM does this company use?",
+  "fact": "software",
+  "answer": "partial",
+  "routes": [
+   "dns-tech:records.inspect",
+   "ats-intel:board.analyze",
+   "web-tech:stack.detect"
+  ],
+  "call": {
+   "provider": "dns-tech",
+   "capability": "records.inspect",
+   "options": {
+    "domain": "notion.so"
+   }
+  },
+  "expect": [
+   "technology_count"
+  ],
+  "note": "A verification record can outlast the subscription."
+ },
+ {
+  "id": "s114",
+  "industry": "Software and internet",
+  "kind": "lookup",
+  "question": "When was this startup's last funding round and how big was it?",
+  "fact": "funding",
+  "answer": "full",
+  "routes": [
+   "sec-form-d:offerings.search"
+  ],
+  "call": {
+   "provider": "sec-form-d",
+   "capability": "offerings.search",
+   "options": {
+    "query": "Anysphere",
+    "limit": 5
+   }
+  },
+  "expect": [
+   "total_hits"
+  ],
+  "note": null
+ },
+ {
+  "id": "s115",
+  "industry": "Software and internet",
+  "kind": "lookup",
+  "question": "Who invested in this startup's last round?",
+  "fact": "investors",
+  "answer": "gap",
+  "routes": [],
+  "call": null,
+  "expect": [],
+  "note": "Form D counts investors and never names them. Names come from announcements."
+ },
+ {
+  "id": "s116",
+  "industry": "Software and internet",
+  "kind": "lookup",
+  "question": "Which cloud provider does this company use?",
+  "fact": "software",
+  "answer": "partial",
+  "routes": [
+   "ats-intel:board.analyze",
+   "dns-tech:records.inspect",
+   "web-tech:stack.detect",
+   "ip-company:ip.lookup"
+  ],
+  "call": {
+   "provider": "ats-intel",
+   "capability": "board.analyze",
+   "options": {
+    "provider": "greenhouse",
+    "board": "stripe",
+    "max_jobs": 100
+   }
+  },
+  "expect": [
+   "technology_count"
+  ],
+  "note": "Read from job ads and headers."
+ },
+ {
+  "id": "s117",
+  "industry": "Software and internet",
+  "kind": "lookup",
+  "question": "Which vendors process this company's customer data?",
+  "fact": "vendors",
+  "answer": "full",
+  "routes": [
+   "trust-center:subprocessors.inspect"
+  ],
+  "call": {
+   "provider": "trust-center",
+   "capability": "subprocessors.inspect",
+   "options": {
+    "domain": "notion.so"
+   }
+  },
+  "expect": [
+   "domain"
+  ],
+  "note": null
+ },
+ {
+  "id": "s118",
+  "industry": "Software and internet",
+  "kind": "lookup",
+  "question": "How active is this company's open source project?",
+  "fact": "developer activity",
+  "answer": "full",
+  "routes": [
+   "github:repos.get",
+   "github:releases.latest"
+  ],
+  "call": {
+   "provider": "github",
+   "capability": "repos.get",
+   "options": {
+    "owner": "supabase",
+    "repo": "supabase"
+   }
+  },
+  "expect": [
+   "id"
+  ],
+  "note": null
+ },
+ {
+  "id": "s119",
+  "industry": "Software and internet",
+  "kind": "lookup",
+  "question": "What products has this company launched on subdomains?",
+  "fact": "products",
+  "answer": "partial",
+  "routes": [
+   "ct-logs:subdomains.search"
+  ],
+  "call": {
+   "provider": "ct-logs",
+   "capability": "subdomains.search",
+   "options": {
+    "domain": "ramp.com",
+    "limit": 10
+   }
+  },
+  "expect": [
+   "domain"
+  ],
+  "note": "Certificates show names that existed, not launches."
+ },
+ {
+  "id": "s120",
+  "industry": "Software and internet",
+  "kind": "lookup",
+  "question": "How many paying customers does this software company have?",
+  "fact": "customers",
+  "answer": "gap",
+  "routes": [],
+  "call": null,
+  "expect": [],
+  "note": "Private unless the company says so."
+ },
+ {
+  "id": "s121",
+  "industry": "Professional services",
+  "kind": "lookup",
+  "question": "How many lawyers does this firm employ?",
+  "fact": "headcount",
+  "answer": "partial",
+  "routes": [
+   "allbiz:businesses.search",
+   "allbiz:profiles.get",
+   "dol-form5500:plans.search"
+  ],
+  "call": {
+   "provider": "allbiz",
+   "capability": "businesses.search",
+   "options": {
+    "query": "law firm",
+    "location": "Dallas, TX",
+    "limit": 2
+   }
+  },
+  "expect": [
+   "count"
+  ],
+  "note": "Directory estimates only."
+ },
+ {
+  "id": "s122",
+  "industry": "Professional services",
+  "kind": "find",
+  "question": "Which staffing agencies in Texas have federal contracts?",
+  "fact": "contracts",
+  "answer": "full",
+  "routes": [
+   "usaspending:awards.search"
+  ],
+  "call": {
+   "provider": "usaspending",
+   "capability": "awards.search",
+   "options": {
+    "query": "staffing services Texas",
+    "start_date": "2026-01-01",
+    "end_date": "2026-12-20",
+    "limit": 5
+   }
+  },
+  "expect": [
+   "count"
+  ],
+  "note": null
+ },
+ {
+  "id": "s123",
+  "industry": "Professional services",
+  "kind": "lookup",
+  "question": "Which court opinions mention this company?",
+  "fact": "lawsuits",
+  "answer": "partial",
+  "routes": [
+   "courtlistener:opinions.search"
+  ],
+  "call": {
+   "provider": "courtlistener",
+   "capability": "opinions.search",
+   "options": {
+    "query": "\"Deloitte Consulting\""
+   }
+  },
+  "expect": [
+   "count"
+  ],
+  "note": "Covers opinions. Most lawsuits never reach one."
+ },
+ {
+  "id": "s124",
+  "industry": "Professional services",
+  "kind": "lookup",
+  "question": "Is this company registered in Colorado?",
+  "fact": "registration",
+  "answer": "full",
+  "routes": [
+   "business-licenses:businesses.search",
+   "open-data-finder:datasets.find"
+  ],
+  "call": {
+   "provider": "business-licenses",
+   "capability": "businesses.search",
+   "options": {
+    "site": "colorado",
+    "query": "consulting",
+    "limit": 3
+   }
+  },
+  "expect": [
+   "count"
+  ],
+  "note": null
+ },
+ {
+  "id": "s125",
+  "industry": "Professional services",
+  "kind": "lookup",
+  "question": "Is this Texas company in good standing on franchise tax?",
+  "fact": "tax status",
+  "answer": "full",
+  "routes": [
+   "texas-comptroller-franchise-tax:account_status.search"
+  ],
+  "call": {
+   "provider": "texas-comptroller-franchise-tax",
+   "capability": "account_status.search",
+   "options": {
+    "name": "Tesla",
+    "limit": 3
+   }
+  },
+  "expect": [
+   "count"
+  ],
+  "note": null
+ },
+ {
+  "id": "s126",
+  "industry": "Professional services",
+  "kind": "find",
+  "question": "Which companies registered in New York State this month?",
+  "fact": "new company",
+  "answer": "full",
+  "routes": [
+   "open-data-finder:datasets.find"
+  ],
+  "call": {
+   "provider": "open-data-finder",
+   "capability": "datasets.find",
+   "options": {
+    "query": "active corporations New York department of state",
+    "limit": 5
+   }
+  },
+  "expect": [
+   "datasets.0.dataset_id"
+  ],
+  "note": null
+ },
+ {
+  "id": "s127",
+  "industry": "Professional services",
+  "kind": "lookup",
+  "question": "Is this vendor on a sanctions list?",
+  "fact": "sanctions",
+  "answer": "full",
+  "routes": [
+   "consolidated-screening-list:entities.search"
+  ],
+  "call": {
+   "provider": "consolidated-screening-list",
+   "capability": "entities.search",
+   "options": {
+    "query": "Huawei",
+    "limit": 3
+   }
+  },
+  "expect": [
+   "count"
+  ],
+  "note": null
+ },
+ {
+  "id": "s128",
+  "industry": "Professional services",
+  "kind": "lookup",
+  "question": "Who is the parent of this company?",
+  "fact": "ownership",
+  "answer": "partial",
+  "routes": [
+   "gleif:lei-records.parents",
+   "gleif:lei-records.search"
+  ],
+  "call": {
+   "provider": "gleif",
+   "capability": "lei-records.search",
+   "options": {
+    "query": "Accenture",
+    "limit": 3
+   }
+  },
+  "expect": [
+   "count"
+  ],
+  "note": "Covers entities with an LEI."
+ },
+ {
+  "id": "s129",
+  "industry": "Professional services",
+  "kind": "lookup",
+  "question": "Which email provider does this firm use?",
+  "fact": "software",
+  "answer": "full",
+  "routes": [
+   "dns-tech:records.inspect"
+  ],
+  "call": {
+   "provider": "dns-tech",
+   "capability": "records.inspect",
+   "options": {
+    "domain": "lw.com"
+   }
+  },
+  "expect": [
+   "technology_count"
+  ],
+  "note": null
+ },
+ {
+  "id": "s130",
+  "industry": "Professional services",
+  "kind": "lookup",
+  "question": "Which accounting firm audits this private company?",
+  "fact": "auditor",
+  "answer": "gap",
+  "routes": [],
+  "call": null,
+  "expect": [],
+  "note": "Benefit plan filings name the plan auditor. Not connected yet."
+ },
+ {
+  "id": "s131",
+  "industry": "Nonprofits",
+  "kind": "lookup",
+  "question": "What is this nonprofit's annual revenue?",
+  "fact": "revenue",
+  "answer": "full",
+  "routes": [
+   "propublica-nonprofits:organizations.search",
+   "propublica-nonprofits:organizations.get"
+  ],
+  "call": {
+   "provider": "propublica-nonprofits",
+   "capability": "organizations.get",
+   "options": {
+    "ein": "131684331"
+   }
+  },
+  "expect": [
+   "filings.0.totrevenue"
+  ],
+  "note": null
+ },
+ {
+  "id": "s132",
+  "industry": "Nonprofits",
+  "kind": "find",
+  "question": "Which food banks operate in Ohio?",
+  "fact": "organizations",
+  "answer": "full",
+  "routes": [
+   "propublica-nonprofits:organizations.search",
+   "propublica-nonprofits:organizations.get"
+  ],
+  "call": {
+   "provider": "propublica-nonprofits",
+   "capability": "organizations.search",
+   "options": {
+    "query": "food bank",
+    "state": "OH"
+   }
+  },
+  "expect": [
+   "count"
+  ],
+  "note": null
+ },
+ {
+  "id": "s133",
+  "industry": "Nonprofits",
+  "kind": "lookup",
+  "question": "Is this nonprofit growing year over year?",
+  "fact": "revenue trend",
+  "answer": "full",
+  "routes": [
+   "propublica-nonprofits:organizations.search",
+   "propublica-nonprofits:organizations.get"
+  ],
+  "call": {
+   "provider": "propublica-nonprofits",
+   "capability": "organizations.get",
+   "options": {
+    "ein": "530196605"
+   }
+  },
+  "expect": [
+   "filings.1.totrevenue"
+  ],
+  "note": null
+ },
+ {
+  "id": "s134",
+  "industry": "Nonprofits",
+  "kind": "lookup",
+  "question": "What assets does this foundation hold?",
+  "fact": "assets",
+  "answer": "full",
+  "routes": [
+   "propublica-nonprofits:organizations.search",
+   "propublica-nonprofits:organizations.get"
+  ],
+  "call": {
+   "provider": "propublica-nonprofits",
+   "capability": "organizations.get",
+   "options": {
+    "ein": "562618866"
+   }
+  },
+  "expect": [
+   "filings.0.totassetsend"
+  ],
+  "note": null
+ },
+ {
+  "id": "s135",
+  "industry": "Nonprofits",
+  "kind": "lookup",
+  "question": "Is this UK charity registered?",
+  "fact": "registration",
+  "answer": "full",
+  "routes": [
+   "uk-findthatcharity:organizations.search",
+   "uk-findthatcharity:organizations.get"
+  ],
+  "call": {
+   "provider": "uk-findthatcharity",
+   "capability": "organizations.search",
+   "options": {
+    "query": "Oxfam"
+   }
+  },
+  "expect": [
+   "count"
+  ],
+  "note": null
+ },
+ {
+  "id": "s136",
+  "industry": "Nonprofits",
+  "kind": "lookup",
+  "question": "Which federal grants did this nonprofit receive?",
+  "fact": "grants",
+  "answer": "full",
+  "routes": [
+   "usaspending:awards.search"
+  ],
+  "call": {
+   "provider": "usaspending",
+   "capability": "awards.search",
+   "options": {
+    "recipient_search_text": [
+     "American National Red Cross"
+    ],
+    "start_date": "2024-01-01",
+    "end_date": "2026-12-20",
+    "limit": 5
+   }
+  },
+  "expect": [
+   "count"
+  ],
+  "note": null
+ },
+ {
+  "id": "s137",
+  "industry": "Nonprofits",
+  "kind": "lookup",
+  "question": "Which donation platform does this nonprofit use?",
+  "fact": "software",
+  "answer": "partial",
+  "routes": [
+   "web-tech:stack.detect",
+   "dns-tech:records.inspect"
+  ],
+  "call": {
+   "provider": "web-tech",
+   "capability": "stack.detect",
+   "options": {
+    "domain": "redcross.org"
+   }
+  },
+  "expect": [
+   "domain"
+  ],
+  "note": "Reads clues on the public site."
+ },
+ {
+  "id": "s138",
+  "industry": "Nonprofits",
+  "kind": "lookup",
+  "question": "Is this nonprofit hiring fundraisers?",
+  "fact": "open roles",
+  "answer": "partial",
+  "routes": [
+   "ats-intel:board.analyze",
+   "greenhouse:jobs.list",
+   "ashby:board.get",
+   "lever:postings.list",
+   "workday:jobs.search",
+   "employer-pages:jobs.list",
+   "smartrecruiters:postings.list",
+   "workable:jobs.list",
+   "bamboohr:jobs.list"
+  ],
+  "call": null,
+  "expect": [],
+  "note": "Needs the employer's job board."
+ },
+ {
+  "id": "s139",
+  "industry": "Nonprofits",
+  "kind": "lookup",
+  "question": "Who runs this nonprofit and what are they paid?",
+  "fact": "officers",
+  "answer": "gap",
+  "routes": [],
+  "call": null,
+  "expect": [],
+  "note": "Listed in the full Form 990, which Pergamon links to and does not read."
+ },
+ {
+  "id": "s140",
+  "industry": "Nonprofits",
+  "kind": "lookup",
+  "question": "Who are this nonprofit's largest donors?",
+  "fact": "donors",
+  "answer": "gap",
+  "routes": [],
+  "call": null,
+  "expect": [],
+  "note": "Donor names are withheld from public copies."
+ },
+ {
+  "id": "s141",
+  "industry": "Schools and universities",
+  "kind": "find",
+  "question": "Which Texas schools asked for internet service this month?",
+  "fact": "open requests",
+  "answer": "full",
+  "routes": [
+   "open-data-finder:datasets.find"
+  ],
+  "call": {
+   "provider": "portal-datahub-usac-org",
+   "capability": "records.query",
+   "options": {
+    "dataset_id": "jt8s-3q52",
+    "filters": [
+     {
+      "column": "billed_entity_state",
+      "op": "eq",
+      "value": "TX"
+     },
+     {
+      "column": "certified_date_time",
+      "op": "gte",
+      "value": "2026-12-01T00:00:00"
+     }
+    ],
+    "limit": 5,
+    "select": [
+     "billed_entity_name",
+     "billed_entity_state",
+     "certified_date_time"
+    ]
+   }
+  },
+  "expect": [
+   "records.0.billed_entity_name"
+  ],
+  "note": null
+ },
+ {
+  "id": "s142",
+  "industry": "Schools and universities",
+  "kind": "lookup",
+  "question": "Which school districts spend the most on network equipment?",
+  "fact": "spending",
+  "answer": "partial",
+  "routes": [
+   "open-data-finder:datasets.find"
+  ],
+  "call": {
+   "provider": "open-data-finder",
+   "capability": "datasets.find",
+   "options": {
+    "query": "E-rate funding requests",
+    "limit": 5,
+    "column": "amount"
+   }
+  },
+  "expect": [
+   "count"
+  ],
+  "note": "E-rate covers discounted internet and network purchases."
+ },
+ {
+  "id": "s143",
+  "industry": "Schools and universities",
+  "kind": "lookup",
+  "question": "Which research datasets has this university published?",
+  "fact": "research",
+  "answer": "full",
+  "routes": [
+   "ror:organizations.search",
+   "crossref:works.search"
+  ],
+  "call": {
+   "provider": "ror",
+   "capability": "organizations.search",
+   "options": {
+    "query": "Ohio State University"
+   }
+  },
+  "expect": [
+   "count"
+  ],
+  "note": null
+ },
+ {
+  "id": "s144",
+  "industry": "Schools and universities",
+  "kind": "lookup",
+  "question": "Is this university buying lab equipment?",
+  "fact": "tenders",
+  "answer": "partial",
+  "routes": [
+   "usaspending:awards.search",
+   "ted:notices.search"
+  ],
+  "call": {
+   "provider": "ted",
+   "capability": "notices.search",
+   "options": {
+    "keywords": "laboratory equipment university",
+    "limit": 3
+   }
+  },
+  "expect": [
+   "count"
+  ],
+  "note": "Covers European tenders. US colleges post on their own sites."
+ },
+ {
+  "id": "s145",
+  "industry": "Schools and universities",
+  "kind": "lookup",
+  "question": "Which learning software does this college use?",
+  "fact": "software",
+  "answer": "partial",
+  "routes": [
+   "dns-tech:records.inspect",
+   "web-tech:stack.detect"
+  ],
+  "call": {
+   "provider": "dns-tech",
+   "capability": "records.inspect",
+   "options": {
+    "domain": "osu.edu"
+   }
+  },
+  "expect": [
+   "technology_count"
+  ],
+  "note": "Shows public clues only."
+ },
+ {
+  "id": "s146",
+  "industry": "Schools and universities",
+  "kind": "find",
+  "question": "Which child care centers are licensed in this state?",
+  "fact": "license",
+  "answer": "full",
+  "routes": [
+   "open-data-finder:datasets.find"
+  ],
+  "call": {
+   "provider": "open-data-finder",
+   "capability": "datasets.find",
+   "options": {
+    "query": "licensed child care centers",
+    "limit": 5,
+    "column": "capacity"
+   }
+  },
+  "expect": [
+   "datasets.0.dataset_id"
+  ],
+  "note": null
+ },
+ {
+  "id": "s147",
+  "industry": "Schools and universities",
+  "kind": "lookup",
+  "question": "Which NIH money does this medical school receive?",
+  "fact": "grants",
+  "answer": "full",
+  "routes": [
+   "nih-reporter:projects.search"
+  ],
+  "call": {
+   "provider": "nih-reporter",
+   "capability": "projects.search",
+   "options": {
+    "query": "Case Western Reserve University",
+    "limit": 3
+   }
+  },
+  "expect": [
+   "count"
+  ],
+  "note": null
+ },
+ {
+  "id": "s148",
+  "industry": "Schools and universities",
+  "kind": "find",
+  "question": "Which school buildings got construction permits?",
+  "fact": "permits",
+  "answer": "full",
+  "routes": [
+   "open-data-finder:datasets.find"
+  ],
+  "call": {
+   "provider": "portal-data-cityofchicago-org",
+   "capability": "records.query",
+   "options": {
+    "dataset_id": "ydr8-5enu",
+    "filters": [
+     {
+      "column": "issue_date",
+      "op": "gte",
+      "value": "2026-09-01"
+     },
+     {
+      "column": "work_description",
+      "op": "contains",
+      "value": "school"
+     }
+    ],
+    "limit": 5,
+    "select": [
+     "permit_",
+     "issue_date",
+     "reported_cost"
+    ]
+   }
+  },
+  "expect": [
+   "records.0.permit_"
+  ],
+  "note": null
+ },
+ {
+  "id": "s149",
+  "industry": "Schools and universities",
+  "kind": "lookup",
+  "question": "How many students are enrolled in this district?",
+  "fact": "enrollment",
+  "answer": "gap",
+  "routes": [],
+  "call": null,
+  "expect": [],
+  "note": "NCES data is public and not connected yet."
+ },
+ {
+  "id": "s150",
+  "industry": "Schools and universities",
+  "kind": "lookup",
+  "question": "When does this district's software contract end?",
+  "fact": "contract end",
+  "answer": "gap",
+  "routes": [],
+  "call": null,
+  "expect": [],
+  "note": "Found in board minutes, not in one register."
+ },
+ {
+  "id": "s151",
+  "industry": "Government contractors",
+  "kind": "lookup",
+  "question": "How much has this company won in federal contracts?",
+  "fact": "contracts",
+  "answer": "full",
+  "routes": [
+   "usaspending:awards.search"
+  ],
+  "call": {
+   "provider": "usaspending",
+   "capability": "awards.search",
+   "options": {
+    "recipient_search_text": [
+     "Palantir"
+    ],
+    "start_date": "2025-10-01",
+    "end_date": "2026-09-30",
+    "sort": "Award Amount",
+    "order": "desc",
+    "limit": 5
+   }
+  },
+  "expect": [
+   "count"
+  ],
+  "note": null
+ },
+ {
+  "id": "s152",
+  "industry": "Government contractors",
+  "kind": "find",
+  "question": "Which Virginia firms won cybersecurity contracts this year?",
+  "fact": "contracts",
+  "answer": "full",
+  "routes": [
+   "usaspending:awards.search"
+  ],
+  "call": {
+   "provider": "usaspending",
+   "capability": "awards.search",
+   "options": {
+    "query": "cybersecurity",
+    "start_date": "2026-01-01",
+    "end_date": "2026-12-20",
+    "sort": "Award Amount",
+    "order": "desc",
+    "limit": 5
+   }
+  },
+  "expect": [
+   "count"
+  ],
+  "note": null
+ },
+ {
+  "id": "s153",
+  "industry": "Government contractors",
+  "kind": "lookup",
+  "question": "When does this federal contract end?",
+  "fact": "contract end",
+  "answer": "full",
+  "routes": [
+   "usaspending:awards.search",
+   "usaspending:awards.get"
+  ],
+  "call": {
+   "provider": "usaspending",
+   "capability": "awards.search",
+   "options": {
+    "recipient_search_text": [
+     "Leidos"
+    ],
+    "start_date": "2026-01-01",
+    "end_date": "2026-12-20",
+    "sort": "End Date",
+    "order": "asc",
+    "limit": 5
+   }
+  },
+  "expect": [
+   "count"
+  ],
+  "note": null
+ },
+ {
+  "id": "s154",
+  "industry": "Government contractors",
+  "kind": "find",
+  "question": "Which UK agencies are buying software now?",
+  "fact": "tenders",
+  "answer": "full",
+  "routes": [
+   "contracts-finder:notices.search"
+  ],
+  "call": {
+   "provider": "contracts-finder",
+   "capability": "notices.search",
+   "options": {
+    "keyword": "software",
+    "size": 3
+   }
+  },
+  "expect": [
+   "count"
+  ],
+  "note": null
+ },
+ {
+  "id": "s155",
+  "industry": "Government contractors",
+  "kind": "lookup",
+  "question": "Who is the buyer contact on this UK tender?",
+  "fact": "contact",
+  "answer": "partial",
+  "routes": [
+   "contracts-finder:notices.buyer_contacts"
+  ],
+  "call": null,
+  "expect": [],
+  "note": "Needs a notice ID from the search."
+ },
+ {
+  "id": "s156",
+  "industry": "Government contractors",
+  "kind": "find",
+  "question": "Which European cities are buying electric buses?",
+  "fact": "tenders",
+  "answer": "full",
+  "routes": [
+   "ted:notices.search"
+  ],
+  "call": {
+   "provider": "ted",
+   "capability": "notices.search",
+   "options": {
+    "keywords": "electric buses",
+    "limit": 3
+   }
+  },
+  "expect": [
+   "count"
+  ],
+  "note": null
+ },
+ {
+  "id": "s157",
+  "industry": "Government contractors",
+  "kind": "find",
+  "question": "Which vendors does the City of Chicago pay?",
+  "fact": "city contracts",
+  "answer": "full",
+  "routes": [
+   "open-data-finder:datasets.find"
+  ],
+  "call": {
+   "provider": "open-data-finder",
+   "capability": "datasets.find",
+   "options": {
+    "query": "Chicago contracts vendor award",
+    "limit": 5,
+    "column": "vendor"
+   }
+  },
+  "expect": [
+   "datasets.0.dataset_id"
+  ],
+  "note": null
+ },
+ {
+  "id": "s158",
+  "industry": "Government contractors",
+  "kind": "lookup",
+  "question": "Is this contractor barred or sanctioned?",
+  "fact": "sanctions",
+  "answer": "partial",
+  "routes": [
+   "consolidated-screening-list:entities.search"
+  ],
+  "call": {
+   "provider": "consolidated-screening-list",
+   "capability": "entities.search",
+   "options": {
+    "query": "Rostec",
+    "limit": 3
+   }
+  },
+  "expect": [
+   "count"
+  ],
+  "note": "Export and sanctions lists. SAM.gov exclusions are separate."
+ },
+ {
+  "id": "s159",
+  "industry": "Government contractors",
+  "kind": "find",
+  "question": "Which federal bids are open right now?",
+  "fact": "open bids",
+  "answer": "gap",
+  "routes": [],
+  "call": null,
+  "expect": [],
+  "note": "SAM.gov needs a free key and is not connected yet."
+ },
+ {
+  "id": "s160",
+  "industry": "Government contractors",
+  "kind": "lookup",
+  "question": "What small business certifications does this firm hold?",
+  "fact": "certifications",
+  "answer": "gap",
+  "routes": [],
+  "call": null,
+  "expect": [],
+  "note": "SAM.gov entity data is not connected yet."
+ },
+ {
+  "id": "s161",
+  "industry": "Energy and utilities",
+  "kind": "find",
+  "question": "Which buildings in New York got solar permits?",
+  "fact": "permits",
+  "answer": "full",
+  "routes": [
+   "open-data-finder:datasets.find"
+  ],
+  "call": {
+   "provider": "open-data-finder",
+   "capability": "datasets.find",
+   "options": {
+    "query": "solar electric projects",
+    "limit": 5,
+    "column": "capacity"
+   }
+  },
+  "expect": [
+   "datasets.0.dataset_id"
+  ],
+  "note": null
+ },
+ {
+  "id": "s162",
+  "industry": "Energy and utilities",
+  "kind": "find",
+  "question": "Which oilfield haulers in Texas have over 100 trucks?",
+  "fact": "trucks",
+  "answer": "full",
+  "routes": [
+   "fmcsa-census:carriers.search"
+  ],
+  "call": {
+   "provider": "fmcsa-census",
+   "capability": "carriers.search",
+   "options": {
+    "state": "TX",
+    "cargo": "oilfield_equipment",
+    "min_trucks": 100,
+    "limit": 5
+   }
+  },
+  "expect": [
+   "carriers.0.power_units"
+  ],
+  "note": null
+ },
+ {
+  "id": "s163",
+  "industry": "Energy and utilities",
+  "kind": "lookup",
+  "question": "What was ExxonMobil's revenue last year?",
+  "fact": "revenue",
+  "answer": "full",
+  "routes": [
+   "sec:financials.concept",
+   "sec:filings.search",
+   "sec:filings.history",
+   "sec:companies.search",
+   "sec:companies.get",
+   "edgar-snapshot:financials.concept"
+  ],
+  "call": {
+   "provider": "sec",
+   "capability": "financials.concept",
+   "options": {
+    "cik": "34088",
+    "concept": "Revenues",
+    "unit": "USD",
+    "limit": 3
+   }
+  },
+  "expect": [
+   "count"
+  ],
+  "note": null
+ },
+ {
+  "id": "s164",
+  "industry": "Energy and utilities",
+  "kind": "find",
+  "question": "Where are the public EV charging stations?",
+  "fact": "sites",
+  "answer": "full",
+  "routes": [
+   "open-data-finder:datasets.find"
+  ],
+  "call": {
+   "provider": "open-data-finder",
+   "capability": "datasets.find",
+   "options": {
+    "query": "electric vehicle charging stations",
+    "limit": 5
+   }
+  },
+  "expect": [
+   "datasets.0.dataset_id"
+  ],
+  "note": null
+ },
+ {
+  "id": "s165",
+  "industry": "Energy and utilities",
+  "kind": "find",
+  "question": "Which oil and gas wells were permitted recently?",
+  "fact": "permits",
+  "answer": "partial",
+  "routes": [
+   "open-data-finder:datasets.find"
+  ],
+  "call": {
+   "provider": "open-data-finder",
+   "capability": "datasets.find",
+   "options": {
+    "query": "oil gas wells permits",
+    "limit": 5,
+    "column": "well"
+   }
+  },
+  "expect": [
+   "count"
+  ],
+  "note": "Covers states that publish well tables on Socrata."
+ },
+ {
+  "id": "s166",
+  "industry": "Energy and utilities",
+  "kind": "lookup",
+  "question": "How many trucks does this electric utility run?",
+  "fact": "trucks",
+  "answer": "full",
+  "routes": [
+   "fmcsa-census:carriers.search",
+   "fmcsa-safer:carriers.get"
+  ],
+  "call": {
+   "provider": "fmcsa-census",
+   "capability": "carriers.search",
+   "options": {
+    "name": "duke energy",
+    "limit": 5
+   }
+  },
+  "expect": [
+   "carriers.0.power_units"
+  ],
+  "note": null
+ },
+ {
+  "id": "s167",
+  "industry": "Energy and utilities",
+  "kind": "lookup",
+  "question": "Is this solar installer licensed?",
+  "fact": "license status",
+  "answer": "partial",
+  "routes": [
+   "business-licenses:contractors.washington",
+   "texas-tdlr-licenses:licenses.search",
+   "business-licenses:businesses.search"
+  ],
+  "call": {
+   "provider": "business-licenses",
+   "capability": "contractors.washington",
+   "options": {
+    "query": "solar",
+    "limit": 3
+   }
+  },
+  "expect": [
+   "count"
+  ],
+  "note": "Depends on the state."
+ },
+ {
+  "id": "s168",
+  "industry": "Energy and utilities",
+  "kind": "lookup",
+  "question": "Is this energy company hiring engineers?",
+  "fact": "open roles",
+  "answer": "partial",
+  "routes": [
+   "ats-intel:board.analyze",
+   "greenhouse:jobs.list",
+   "ashby:board.get",
+   "lever:postings.list",
+   "workday:jobs.search",
+   "employer-pages:jobs.list",
+   "smartrecruiters:postings.list",
+   "workable:jobs.list",
+   "bamboohr:jobs.list"
+  ],
+  "call": null,
+  "expect": [],
+  "note": "Needs the employer's job board."
+ },
+ {
+  "id": "s169",
+  "industry": "Energy and utilities",
+  "kind": "lookup",
+  "question": "How much power does this plant generate?",
+  "fact": "capacity",
+  "answer": "gap",
+  "routes": [],
+  "call": null,
+  "expect": [],
+  "note": "EIA plant data is public and not connected yet."
+ },
+ {
+  "id": "s170",
+  "industry": "Energy and utilities",
+  "kind": "lookup",
+  "question": "Which utility serves this address?",
+  "fact": "utility territory",
+  "answer": "gap",
+  "routes": [],
+  "call": null,
+  "expect": [],
+  "note": "EIA service territories are not connected yet."
+ },
+ {
+  "id": "s171",
+  "industry": "Food and agriculture",
+  "kind": "find",
+  "question": "Which grain haulers in Iowa run 20 or more trucks?",
+  "fact": "trucks",
+  "answer": "full",
+  "routes": [
+   "fmcsa-census:carriers.search"
+  ],
+  "call": {
+   "provider": "fmcsa-census",
+   "capability": "carriers.search",
+   "options": {
+    "state": "IA",
+    "cargo": "grain_feed_hay",
+    "min_trucks": 20,
+    "limit": 5
+   }
+  },
+  "expect": [
+   "carriers.0.power_units"
+  ],
+  "note": null
+ },
+ {
+  "id": "s172",
+  "industry": "Food and agriculture",
+  "kind": "find",
+  "question": "Which livestock carriers operate in Nebraska?",
+  "fact": "cargo",
+  "answer": "full",
+  "routes": [
+   "fmcsa-census:carriers.search"
+  ],
+  "call": {
+   "provider": "fmcsa-census",
+   "capability": "carriers.search",
+   "options": {
+    "state": "NE",
+    "cargo": "livestock",
+    "limit": 5
+   }
+  },
+  "expect": [
+   "carriers.0.legal_name"
+  ],
+  "note": null
+ },
+ {
+  "id": "s173",
+  "industry": "Food and agriculture",
+  "kind": "lookup",
+  "question": "Has this food producer had a recall?",
+  "fact": "recalls",
+  "answer": "full",
+  "routes": [
+   "openfda:recalls.search"
+  ],
+  "call": {
+   "provider": "openfda",
+   "capability": "recalls.search",
+   "options": {
+    "category": "food",
+    "search": "recalling_firm:kraft",
+    "limit": 3
+   }
+  },
+  "expect": [
+   "count"
+  ],
+  "note": null
+ },
+ {
+  "id": "s174",
+  "industry": "Food and agriculture",
+  "kind": "find",
+  "question": "Which food processing plants are licensed in New York State?",
+  "fact": "license",
+  "answer": "full",
+  "routes": [
+   "open-data-finder:datasets.find"
+  ],
+  "call": {
+   "provider": "open-data-finder",
+   "capability": "datasets.find",
+   "options": {
+    "query": "retail food stores food processing New York agriculture",
+    "limit": 5
+   }
+  },
+  "expect": [
+   "datasets.0.dataset_id"
+  ],
+  "note": null
+ },
+ {
+  "id": "s175",
+  "industry": "Food and agriculture",
+  "kind": "find",
+  "question": "Which farmers markets operate in this state?",
+  "fact": "sites",
+  "answer": "full",
+  "routes": [
+   "open-data-finder:datasets.find"
+  ],
+  "call": {
+   "provider": "open-data-finder",
+   "capability": "datasets.find",
+   "options": {
+    "query": "farmers markets",
+    "limit": 5
+   }
+  },
+  "expect": [
+   "datasets.0.dataset_id"
+  ],
+  "note": null
+ },
+ {
+  "id": "s176",
+  "industry": "Food and agriculture",
+  "kind": "lookup",
+  "question": "What was Tyson Foods' revenue last year?",
+  "fact": "revenue",
+  "answer": "full",
+  "routes": [
+   "sec:financials.concept",
+   "sec:filings.search",
+   "sec:filings.history",
+   "sec:companies.search",
+   "sec:companies.get",
+   "edgar-snapshot:financials.concept"
+  ],
+  "call": {
+   "provider": "sec",
+   "capability": "financials.concept",
+   "options": {
+    "cik": "100493",
+    "concept": "Revenues",
+    "unit": "USD",
+    "limit": 3
+   }
+  },
+  "expect": [
+   "count"
+  ],
+  "note": null
+ },
+ {
+  "id": "s177",
+  "industry": "Food and agriculture",
+  "kind": "lookup",
+  "question": "How many workers does this meat plant report?",
+  "fact": "headcount",
+  "answer": "partial",
+  "routes": [
+   "osha-ita:establishments.search"
+  ],
+  "call": null,
+  "expect": [],
+  "note": "Needs a one-time local import of the public file."
+ },
+ {
+  "id": "s178",
+  "industry": "Food and agriculture",
+  "kind": "lookup",
+  "question": "Does this grower haul its own produce?",
+  "fact": "trucks",
+  "answer": "full",
+  "routes": [
+   "fmcsa-census:carriers.search"
+  ],
+  "call": {
+   "provider": "fmcsa-census",
+   "capability": "carriers.search",
+   "options": {
+    "state": "CA",
+    "cargo": "fresh_produce",
+    "min_trucks": 5,
+    "limit": 5
+   }
+  },
+  "expect": [
+   "carriers.0.legal_name"
+  ],
+  "note": null
+ },
+ {
+  "id": "s179",
+  "industry": "Food and agriculture",
+  "kind": "lookup",
+  "question": "How many acres does this farm have?",
+  "fact": "acreage",
+  "answer": "gap",
+  "routes": [],
+  "call": null,
+  "expect": [],
+  "note": "USDA publishes county totals. Farm-level records are limited."
+ },
+ {
+  "id": "s180",
+  "industry": "Food and agriculture",
+  "kind": "lookup",
+  "question": "Is this farm certified organic?",
+  "fact": "certification",
+  "answer": "gap",
+  "routes": [],
+  "call": null,
+  "expect": [],
+  "note": "USDA's organic database is public and not connected yet."
+ },
+ {
+  "id": "s181",
+  "industry": "Aviation and marine",
+  "kind": "lookup",
+  "question": "How many aircraft does this company own?",
+  "fact": "aircraft",
+  "answer": "gap",
+  "routes": [],
+  "call": null,
+  "expect": [],
+  "note": "The FAA registry is a public download and is not connected yet."
+ },
+ {
+  "id": "s182",
+  "industry": "Aviation and marine",
+  "kind": "find",
+  "question": "Which companies registered a new jet this year?",
+  "fact": "aircraft",
+  "answer": "gap",
+  "routes": [],
+  "call": null,
+  "expect": [],
+  "note": "The FAA registry is a public download and is not connected yet."
+ },
+ {
+  "id": "s183",
+  "industry": "Aviation and marine",
+  "kind": "lookup",
+  "question": "How many vessels does this operator run?",
+  "fact": "vessels",
+  "answer": "gap",
+  "routes": [],
+  "call": null,
+  "expect": [],
+  "note": "Coast Guard vessel records are not connected yet."
+ },
+ {
+  "id": "s184",
+  "industry": "Aviation and marine",
+  "kind": "lookup",
+  "question": "Which aircraft are near this airport now?",
+  "fact": "live positions",
+  "answer": "full",
+  "routes": [
+   "adsb-lol:aircraft.nearby"
+  ],
+  "call": {
+   "provider": "adsb-lol",
+   "capability": "aircraft.nearby",
+   "options": {
+    "latitude": 41.98,
+    "longitude": -87.9,
+    "radius_nm": 20,
+    "limit": 3
+   }
+  },
+  "expect": [
+   "count"
+  ],
+  "note": null
+ },
+ {
+  "id": "s185",
+  "industry": "Aviation and marine",
+  "kind": "lookup",
+  "question": "What was Delta's revenue last year?",
+  "fact": "revenue",
+  "answer": "full",
+  "routes": [
+   "sec:financials.concept",
+   "sec:filings.search",
+   "sec:filings.history",
+   "sec:companies.search",
+   "sec:companies.get",
+   "edgar-snapshot:financials.concept"
+  ],
+  "call": {
+   "provider": "sec",
+   "capability": "financials.concept",
+   "options": {
+    "cik": "27904",
+    "concept": "Revenues",
+    "unit": "USD",
+    "limit": 3
+   }
+  },
+  "expect": [
+   "count"
+  ],
+  "note": null
+ },
+ {
+  "id": "s186",
+  "industry": "Aviation and marine",
+  "kind": "lookup",
+  "question": "Which federal contracts did this shipyard win?",
+  "fact": "contracts",
+  "answer": "full",
+  "routes": [
+   "usaspending:awards.search"
+  ],
+  "call": {
+   "provider": "usaspending",
+   "capability": "awards.search",
+   "options": {
+    "recipient_search_text": [
+     "Huntington Ingalls"
+    ],
+    "start_date": "2026-01-01",
+    "end_date": "2026-12-20",
+    "limit": 5
+   }
+  },
+  "expect": [
+   "count"
+  ],
+  "note": null
+ },
+ {
+  "id": "s187",
+  "industry": "Aviation and marine",
+  "kind": "lookup",
+  "question": "Is this air cargo company hiring pilots?",
+  "fact": "open roles",
+  "answer": "partial",
+  "routes": [
+   "ats-intel:board.analyze",
+   "greenhouse:jobs.list",
+   "ashby:board.get",
+   "lever:postings.list",
+   "workday:jobs.search",
+   "employer-pages:jobs.list",
+   "smartrecruiters:postings.list",
+   "workable:jobs.list",
+   "bamboohr:jobs.list"
+  ],
+  "call": null,
+  "expect": [],
+  "note": "Needs the employer's job board."
+ },
+ {
+  "id": "s188",
+  "industry": "Aviation and marine",
+  "kind": "lookup",
+  "question": "How many trucks does this freight forwarder run?",
+  "fact": "trucks",
+  "answer": "full",
+  "routes": [
+   "fmcsa-census:carriers.search",
+   "fmcsa-safer:carriers.get"
+  ],
+  "call": {
+   "provider": "fmcsa-census",
+   "capability": "carriers.search",
+   "options": {
+    "name": "expeditors",
+    "limit": 5
+   }
+  },
+  "expect": [
+   "count"
+  ],
+  "note": null
+ },
+ {
+  "id": "s189",
+  "industry": "Aviation and marine",
+  "kind": "find",
+  "question": "Which intermodal carriers are based in Savannah?",
+  "fact": "cargo",
+  "answer": "full",
+  "routes": [
+   "fmcsa-census:carriers.search"
+  ],
+  "call": {
+   "provider": "fmcsa-census",
+   "capability": "carriers.search",
+   "options": {
+    "state": "GA",
+    "city": "Savannah",
+    "cargo": "intermodal_containers",
+    "limit": 5
+   }
+  },
+  "expect": [
+   "carriers.0.legal_name"
+  ],
+  "note": null
+ },
+ {
+  "id": "s190",
+  "industry": "Aviation and marine",
+  "kind": "find",
+  "question": "Which airports have hangar space for lease?",
+  "fact": "vacancy",
+  "answer": "gap",
+  "routes": [],
+  "call": null,
+  "expect": [],
+  "note": "Listed by each airport, with no shared register."
+ },
+ {
+  "id": "s191",
+  "industry": "Hotels, events and entertainment",
+  "kind": "find",
+  "question": "Which hotels are in the City of Chicago's license list?",
+  "fact": "licenses",
+  "answer": "full",
+  "routes": [
+   "open-data-finder:datasets.find",
+   "business-licenses:businesses.search"
+  ],
+  "call": {
+   "provider": "portal-data-cityofchicago-org",
+   "capability": "records.query",
+   "options": {
+    "dataset_id": "r5kz-chrr",
+    "filters": [
+     {
+      "column": "doing_business_as_name",
+      "op": "contains",
+      "value": "hotel"
+     },
+     {
+      "column": "license_status",
+      "op": "eq",
+      "value": "AAI"
+     }
+    ],
+    "limit": 5,
+    "select": [
+     "doing_business_as_name",
+     "address",
+     "license_description"
+    ]
+   }
+  },
+  "expect": [
+   "records.0.doing_business_as_name"
+  ],
+  "note": null
+ },
+ {
+  "id": "s192",
+  "industry": "Hotels, events and entertainment",
+  "kind": "find",
+  "question": "Which film shoots got permits in New York?",
+  "fact": "permits",
+  "answer": "full",
+  "routes": [
+   "open-data-finder:datasets.find"
+  ],
+  "call": {
+   "provider": "open-data-finder",
+   "capability": "datasets.find",
+   "options": {
+    "query": "film permits New York",
+    "limit": 5
+   }
+  },
+  "expect": [
+   "datasets.0.dataset_id"
+  ],
+  "note": null
+ },
+ {
+  "id": "s193",
+  "industry": "Hotels, events and entertainment",
+  "kind": "find",
+  "question": "Which special events are planned in this city?",
+  "fact": "events",
+  "answer": "full",
+  "routes": [
+   "open-data-finder:datasets.find"
+  ],
+  "call": {
+   "provider": "open-data-finder",
+   "capability": "datasets.find",
+   "options": {
+    "query": "special event permits",
+    "limit": 5
+   }
+  },
+  "expect": [
+   "datasets.0.dataset_id"
+  ],
+  "note": null
+ },
+ {
+  "id": "s194",
+  "industry": "Hotels, events and entertainment",
+  "kind": "find",
+  "question": "Which short-term rentals are licensed in this city?",
+  "fact": "licenses",
+  "answer": "full",
+  "routes": [
+   "open-data-finder:datasets.find"
+  ],
+  "call": {
+   "provider": "open-data-finder",
+   "capability": "datasets.find",
+   "options": {
+    "query": "short term rental licenses",
+    "limit": 5
+   }
+  },
+  "expect": [
+   "datasets.0.dataset_id"
+  ],
+  "note": null
+ },
+ {
+  "id": "s195",
+  "industry": "Hotels, events and entertainment",
+  "kind": "lookup",
+  "question": "Which booking system does this hotel website use?",
+  "fact": "software",
+  "answer": "partial",
+  "routes": [
+   "web-tech:stack.detect",
+   "dns-tech:records.inspect"
+  ],
+  "call": {
+   "provider": "web-tech",
+   "capability": "stack.detect",
+   "options": {
+    "domain": "acehotel.com"
+   }
+  },
+  "expect": [
+   "domain"
+  ],
+  "note": "Reads clues on the public site."
+ },
+ {
+  "id": "s196",
+  "industry": "Hotels, events and entertainment",
+  "kind": "lookup",
+  "question": "What was Marriott's revenue last year?",
+  "fact": "revenue",
+  "answer": "full",
+  "routes": [
+   "sec:financials.concept",
+   "sec:filings.search",
+   "sec:filings.history",
+   "sec:companies.search",
+   "sec:companies.get",
+   "edgar-snapshot:financials.concept"
+  ],
+  "call": {
+   "provider": "sec",
+   "capability": "financials.concept",
+   "options": {
+    "cik": "1048286",
+    "concept": "Revenues",
+    "unit": "USD",
+    "limit": 3
+   }
+  },
+  "expect": [
+   "count"
+  ],
+  "note": null
+ },
+ {
+  "id": "s197",
+  "industry": "Hotels, events and entertainment",
+  "kind": "find",
+  "question": "Which bus charter companies run 20 or more coaches?",
+  "fact": "vehicles",
+  "answer": "full",
+  "routes": [
+   "fmcsa-census:carriers.search"
+  ],
+  "call": {
+   "provider": "fmcsa-census",
+   "capability": "carriers.search",
+   "options": {
+    "cargo": "passengers",
+    "min_trucks": 20,
+    "state": "NJ",
+    "limit": 5
+   }
+  },
+  "expect": [
+   "carriers.0.buses"
+  ],
+  "note": null
+ },
+ {
+  "id": "s198",
+  "industry": "Hotels, events and entertainment",
+  "kind": "find",
+  "question": "Which swimming pools were inspected this year?",
+  "fact": "inspections",
+  "answer": "full",
+  "routes": [
+   "open-data-finder:datasets.find"
+  ],
+  "call": {
+   "provider": "open-data-finder",
+   "capability": "datasets.find",
+   "options": {
+    "query": "swimming pool inspections",
+    "limit": 5
+   }
+  },
+  "expect": [
+   "datasets.0.dataset_id"
+  ],
+  "note": null
+ },
+ {
+  "id": "s199",
+  "industry": "Hotels, events and entertainment",
+  "kind": "lookup",
+  "question": "What is this hotel's occupancy rate?",
+  "fact": "occupancy",
+  "answer": "gap",
+  "routes": [],
+  "call": null,
+  "expect": [],
+  "note": "Commercial survey data."
+ },
+ {
+  "id": "s200",
+  "industry": "Hotels, events and entertainment",
+  "kind": "lookup",
+  "question": "How many rooms does this hotel have?",
+  "fact": "rooms",
+  "answer": "gap",
+  "routes": [],
+  "call": null,
+  "expect": [],
+  "note": "Texas publishes hotel receipts with room counts. Not mapped yet."
+ }
+]

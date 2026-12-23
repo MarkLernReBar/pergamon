@@ -5,8 +5,26 @@ from pathlib import Path
 from pydantic import TypeAdapter
 
 from pergamon.guides import Skill
+from pergamon.sales_facts import fact_map
 
 ROOT = Path(__file__).resolve().parents[1]
+FACT_GUIDE = ROOT / "skills/pergamon-sales-research/SKILL.md"
+
+
+def with_facts(text: str) -> str:
+    """Fill the guide's tables from the same map that ranks search results."""
+    facts = fact_map()
+    rows = ["| Fact | Best source, then alternates | What to know |", "| --- | --- | --- |"]
+    for fact in facts.facts:
+        routes = "<br>".join(f"`{route}`" for route in fact.routes)
+        needs = f" Set `{fact.needs}`." if fact.needs else ""
+        rows.append(f"| {fact.label} | {routes} | {fact.limits}{needs} |")
+    gaps = [f"- {gap.label}: {gap.source}" for gap in facts.not_covered]
+    for name, lines in (("facts", rows), ("not-covered", gaps)):
+        start, end = f"<!-- {name} -->", f"<!-- /{name} -->"
+        before, rest = text.split(start, 1)
+        text = before + start + "\n" + "\n".join(lines) + "\n" + end + rest.split(end, 1)[1]
+    return text
 
 
 def collect() -> list[Skill]:
@@ -27,6 +45,7 @@ def collect() -> list[Skill]:
 
 
 if __name__ == "__main__":
+    FACT_GUIDE.write_text(with_facts(FACT_GUIDE.read_text(encoding="utf-8")), encoding="utf-8")
     skills = collect()
     for skill in skills:
         relative = Path("skills") / skill.name / "SKILL.md"

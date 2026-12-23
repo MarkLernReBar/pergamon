@@ -33,6 +33,7 @@ from pergamon.ranking import (
     normalize,
     query_terms,
 )
+from pergamon.sales_facts import fact_routes
 from pergamon.taxonomy import category_for
 
 # An exact identifier or display-name hit outranks any lexical score.
@@ -205,9 +206,7 @@ class ProviderRegistry:
 
         if (sources := self.domain_sources(query)) is not None:
             return [
-                (pid, cap.id)
-                for pid in sources
-                for cap in self.get(pid).descriptor.capabilities
+                (pid, cap.id) for pid in sources for cap in self.get(pid).descriptor.capabilities
             ][:limit]
         scores = dict(self._rank(query, operations=True))
         direct = self._direct_capability_keys(query)
@@ -221,7 +220,7 @@ class ProviderRegistry:
             (_DIRECT_MATCH_SCORE if key in direct else score, key) for key, score in scores.items()
         ]
         ordered.extend((_DIRECT_MATCH_SCORE, key) for key in direct if key not in scores)
-        if not ordered:
+        if not ordered and not fact_routes(query):
             if not has_subject_terms(query):
                 return self._legacy_search_capabilities(query, limit)
             return []
@@ -236,7 +235,12 @@ class ProviderRegistry:
             return -score, capability.endswith(".get"), key
 
         ordered.sort(key=priority)
-        return [self._capability_keys[key] for _, key in ordered[:limit]]
+        ranked = [key for _, key in ordered]
+        # An exact identifier wins. Otherwise a known company fact goes to the source that holds it.
+        if not direct and not requested_alternative(query) and not alternative_name(query):
+            known = [key for key in fact_routes(query) if key in self._capability_keys]
+            ranked = list(dict.fromkeys(known + ranked))
+        return [self._capability_keys[key] for key in ranked[:limit]]
 
     # -- ranking helpers ---------------------------------------------------
 

@@ -7,13 +7,17 @@
 
 from __future__ import annotations
 
+import asyncio
 import re
 from collections import Counter
 from datetime import UTC, datetime
-from typing import Literal
+from typing import Literal, cast
 from urllib.parse import quote_plus
+from xml.etree.ElementTree import Element, ParseError
 
 from bs4 import BeautifulSoup
+from defusedxml import ElementTree as SafeET
+from defusedxml.common import DefusedXmlException
 from pydantic import BaseModel, Field, JsonValue
 
 from pergamon.config import Settings
@@ -34,6 +38,13 @@ class FormDSearchInput(BaseModel, extra="forbid", str_strip_whitespace=True):
         description="Private issuer or fund name to search in SEC Reg D (Form D / D-A) filings.",
     )
     limit: int = Field(default=10, ge=1, le=50, description="Maximum Form D filings to return.")
+    include_details: bool = Field(
+        default=True,
+        description=(
+            "Open up to 10 filings for the amount raised, revenue range, investor count and "
+            "officers. Set false for a faster list of filings."
+        ),
+    )
 
 
 class AtsIntelInput(BaseModel, extra="forbid", str_strip_whitespace=True):
@@ -127,6 +138,86 @@ def _edgar_doc_url(cik: str, accession: str, filename: str) -> str:
     return f"https://www.sec.gov/Archives/edgar/data/{cik_int}/{acc_nodash}/{filename}"
 
 
+_SUFFIX = re.compile(
+    r"\b(?:inc|incorporated|corp|corporation|co|company|llc|lp|llp|ltd|limited|pbc|plc|holdings?)\b"
+)
+_DETAIL_LIMIT = 10
+_MATCH_ORDER = ("same_name", "name_inside_longer_name", "mentioned_in_filing")
+
+
+def _plain_name(name: str) -> str:
+    words = re.sub(r"[^\w\s]", " ", name.casefold().replace("&", " and "))
+    return " ".join(_SUFFIX.sub(" ", words).split())
+
+
+def _issuer_match(query: str, issuer: str) -> str:
+    """Separate the company from funds and vehicles that only borrow its name."""
+    asked, filed = _plain_name(query), _plain_name(issuer)
+    if asked and asked == filed:
+        return "same_name"
+    if asked and f" {asked} " in f" {filed} ":
+        return "name_inside_longer_name"
+    return "mentioned_in_filing"
+
+
+def _money(value: str | None) -> int | str | None:
+    if value is None:
+        return None
+    return int(value) if re.fullmatch(r"\d+", value) else value
+
+
+def parse_form_d(content: bytes) -> dict[str, JsonValue]:
+    """Read the sales facts in one Form D. The form counts investors but never names them."""
+    try:
+        root = SafeET.fromstring(content)
+    except (ParseError, DefusedXmlException) as exc:
+        raise UpstreamError("SEC returned an unreadable Form D") from exc
+
+    def text(path: str, node: Element = root) -> str | None:
+        found = node.find(path)
+        value = (found.text or "").strip() if found is not None else ""
+        return value or None
+
+    people: list[JsonValue] = []
+    for person in root.iterfind("relatedPersonsList/relatedPersonInfo"):
+        name = " ".join(
+            part
+            for tag in ("firstName", "middleName", "lastName")
+            if (part := text(f"relatedPersonName/{tag}", person)) and part != "-"
+        )
+        roles = [
+            r.text.strip()
+            for r in person.iterfind("relatedPersonRelationshipList/relationship")
+            if r.text
+        ]
+        if name:
+            people.append(
+                {
+                    "name": name,
+                    "roles": list(roles),
+                    "title": text("relationshipClarification", person),
+                }
+            )
+    investors = text("offeringData/investors/totalNumberAlreadyInvested")
+    fund = text("offeringData/industryGroup/investmentFundInfo/investmentFundType")
+    return {
+        "issuer": text("primaryIssuer/entityName"),
+        "industry": text("offeringData/industryGroup/industryGroupType"),
+        "investment_fund_type": fund,
+        "revenue_range": text("offeringData/issuerSize/revenueRange"),
+        "amount_offered_usd": _money(text("offeringData/offeringSalesAmounts/totalOfferingAmount")),
+        "amount_sold_usd": _money(text("offeringData/offeringSalesAmounts/totalAmountSold")),
+        "amount_remaining_usd": _money(text("offeringData/offeringSalesAmounts/totalRemaining")),
+        "first_sale_date": text("offeringData/typeOfFiling/dateOfFirstSale/value"),
+        "is_amendment": text("offeringData/typeOfFiling/newOrAmendment/isAmendment") == "true",
+        "investor_count": int(investors) if investors and investors.isdigit() else None,
+        "issuer_phone": text("primaryIssuer/issuerPhoneNumber"),
+        "issuer_city": text("primaryIssuer/issuerAddress/city"),
+        "issuer_state": text("primaryIssuer/issuerAddress/stateOrCountry"),
+        "officers_and_directors": people,
+    }
+
+
 class SecFormDAdapter(SourceAdapter):
     """Search SEC EDGAR Reg D private funding filings (Forms D and D/A) with zero API keys."""
 
@@ -153,13 +244,32 @@ class SecFormDAdapter(SourceAdapter):
                 CapabilityDescriptor(
                     id="offerings.search",
                     input_model=FormDSearchInput,
-                    summary="Search Reg D private funding filings by issuer name.",
+                    summary=(
+                        "Find a private company's funding round: amount raised, date, revenue "
+                        "range, investor count and officers from SEC Form D."
+                    ),
                 ),
             ),
         )
 
     def primitive_capabilities(self) -> set[str]:
         return {"offerings.search"}
+
+    async def _details(self, row: dict[str, JsonValue]) -> tuple[str | None, dict[str, JsonValue]]:
+        url = str(row["document_url"])
+        if not url.startswith("https://www.sec.gov/Archives/"):
+            return None, {}
+        try:
+            result = await self.http.get(
+                url,
+                headers={"User-Agent": self.settings.user_agent or _DEFAULT_SEC_UA},
+                allowed_hosts=("www.sec.gov",),
+            )
+            ensure_success(result, provider=self.provider_id)
+            return result.url, parse_form_d(result.content)
+        except UpstreamError as exc:
+            # One unreadable filing should not hide the rest of the list.
+            return None, {"details_error": exc.message}
 
     async def execute(
         self, capability_id: str, options: BaseModel, *, request_id: str
@@ -243,6 +353,7 @@ class SecFormDAdapter(SourceAdapter):
             filings_data.append(
                 {
                     "entity_name": entity_name,
+                    "issuer_match": _issuer_match(options.query, entity_name),
                     "cik": cik or None,
                     "form": form,
                     "file_date": file_date if isinstance(file_date, str) else None,
@@ -254,16 +365,39 @@ class SecFormDAdapter(SourceAdapter):
                 }
             )
 
+        order = sorted(
+            range(len(filings_data)),
+            key=lambda i: _MATCH_ORDER.index(str(filings_data[i]["issuer_match"])),
+        )
+        filings_data = [filings_data[i] for i in order]
+        primitives = [primitives[i] for i in order]
+        urls = [result.url]
+        if options.include_details:
+            read = await asyncio.gather(
+                *(self._details(row) for row in filings_data[:_DETAIL_LIMIT])
+            )
+            for row, primitive, (source, details) in zip(
+                filings_data, primitives, read, strict=False
+            ):
+                row |= details
+                primitive.attributes |= details
+                if source:
+                    urls.append(source)
+
         return AdapterResult(
             primitives=primitives,
             data={
                 "query": options.query,
+                "note": (
+                    "Check issuer_match before using a round. Form D counts investors and "
+                    "names officers. It never names investors."
+                ),
                 "total_hits": total_hits,
                 "returned_count": len(filings_data),
                 "verification_tier": "statutory",
-                "filings": filings_data,
+                "filings": cast(JsonValue, filings_data),
             },
-            source_urls=[result.url],
+            source_urls=urls,
             upstream_status=result.status_code,
         )
 
@@ -382,9 +516,7 @@ class AtsIntelAdapter(SourceAdapter):
             for raw in as_list(obj.get("jobs"))[: options.max_jobs]:
                 row = as_object(raw)
                 depts = as_list(row.get("departments"))
-                dept_name = (
-                    str(as_object(depts[0]).get("name") or "") if depts else ""
-                )
+                dept_name = str(as_object(depts[0]).get("name") or "") if depts else ""
                 normalized_jobs.append(
                     {
                         "title": str(row.get("title") or ""),
@@ -400,8 +532,7 @@ class AtsIntelAdapter(SourceAdapter):
                 desc = str(row.get("descriptionPlain") or row.get("description") or "")
                 lists = as_list(row.get("lists"))
                 extra = " ".join(
-                    _strip_html(str(as_object(item).get("content") or ""))
-                    for item in lists
+                    _strip_html(str(as_object(item).get("content") or "")) for item in lists
                 )
                 normalized_jobs.append(
                     {

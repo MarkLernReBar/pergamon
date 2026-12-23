@@ -198,7 +198,11 @@ def test_dataset_routes_only_promise_what_the_catalog_registers(
 
     # The catalog lists its registered operations and leaves row reads to the
     # dataset records returned by search.
-    assert capabilities(BOSTON) == {"datasets.search", "records.query"}
+    assert capabilities(BOSTON) == {
+        "datasets.search",
+        "datasets.describe",
+        "records.query",
+    }
     assert "records.query" in capabilities(NEW_YORK)
     for question, provider in (
         ("Show me Boston's open data catalog", BOSTON),

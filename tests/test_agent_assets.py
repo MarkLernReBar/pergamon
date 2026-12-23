@@ -195,7 +195,7 @@ def test_installed_plugin_runs_the_pinned_source(tmp_path: Path) -> None:
     args = result.stdout.splitlines()
     assert args[:2] == ["tool", "run"]
     assert args[args.index("--from") + 1] == f"git+https://github.com/MarkLernReBar/pergamon@{ref}"
-    assert args[-2:] == ["pergamon", "mcp"]
+    assert args[-3:] == ["pergamon", "mcp", "--compact"]
 
 
 def test_installed_plugin_accepts_another_ref(tmp_path: Path) -> None:
@@ -249,7 +249,13 @@ def test_plugin_launcher_serves_mcp_from_an_unrelated_directory() -> None:
         "tools_list": True,
         "tools_call": True,
     }
-    assert {"list_providers", "get_provider", "execute"} <= set(evidence["tools"]["names"])
+    assert set(evidence["tools"]["names"]) == {
+        "execute",
+        "plan",
+        "read_records",
+        "research",
+        "search_capabilities",
+    }
 
 
 def test_plugin_commands_and_agents_have_frontmatter() -> None:

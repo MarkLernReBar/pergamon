@@ -507,3 +507,52 @@ def test_agent_can_continue_to_the_counted_last_license_and_preview_its_director
         preview_rows = list(csv.DictReader(io.StringIO(batch.csv())))
         assert preview_rows[0]["input_id"] == "chicago-license:3114114"
         assert preview_rows[1]["input_account_number"] == LICENSES[1]["account_number"]
+
+
+def test_compact_table_groups_by_account_without_repeating_citations(settings):
+    """A month of Chicago licenses must fit in one chat reply."""
+    count = 60
+    licenses = [
+        {**LICENSES[0], "license_id": str(4000000 + i), "account_number": str(600000 + i // 2)}
+        for i in range(count)
+    ]
+    with Local(
+        settings=settings,
+        transport=httpx.MockTransport(chicago_handler(licenses, OWNERS, count=str(count))),
+        resolve_dns=False,
+    ) as client:
+        reply = client.agent(
+            {
+                "query": "workflow prospect",
+                "inputs": RECIPE["inputs"],
+                "preview": False,
+                "limit": 20,
+                "max_pages": 3,
+            }
+        )
+        full = client.agent(reply.export).csv
+        compact = client.agent(reply.table).csv
+    rows = list(csv.DictReader(io.StringIO(compact)))
+    cited = list(csv.DictReader(io.StringIO(full)))
+    assert [row["row_key"] for row in rows] == [row["row_key"] for row in cited]
+    assert len(rows) == count and len({row["account_number"] for row in rows}) == count // 2
+    assert "field_sources" not in rows[0] and "field_sources" in cited[0]
+    for row, original in zip(rows, cited, strict=True):
+        assert row["account_number"] == original["account_number"]
+        assert row["source_url"].startswith("https://data.cityofchicago.org/")
+        assert row["read_at"]
+    assert len(compact) * 5 < len(full)
+
+
+def test_compact_table_keeps_cells_spreadsheet_safe(settings):
+    risky = {**LICENSES[0], "doing_business_as_name": "=HYPERLINK(1)"}
+    with Local(
+        settings=settings,
+        transport=httpx.MockTransport(chicago_handler([risky], OWNERS)),
+        resolve_dns=False,
+    ) as client:
+        reply = client.agent(
+            {"query": "workflow prospect", "inputs": RECIPE["inputs"], "preview": False}
+        )
+        [row] = csv.DictReader(io.StringIO(client.agent(reply.table).csv))
+    assert row["title"] == "'=HYPERLINK(1)"

@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def test_distributed_skills_agree_and_examples_plan(settings, capsys):
     names = {s.name for s in list_skills()}
-    assert len(names) == 21
+    assert len(names) == 22
     plugin = ROOT / "plugins/pergamon"
     for base in (ROOT, plugin):
         assert {p.parent.name for p in (base / "skills").glob("*/SKILL.md")} == names
@@ -82,8 +82,8 @@ def test_read_skill_offline_and_check_counts(capsys):
     assert "Unknown skill" in capsys.readouterr().err
     assert main(["providers", "--count"]) == 0
     assert json.loads(capsys.readouterr().out) == {
-        "providers": 1805,
-        "capabilities": 2857,
+        "providers": 1807,
+        "capabilities": 3761,
         "publisher_catalogs": 1586,
     }
 

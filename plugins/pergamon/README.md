@@ -21,6 +21,10 @@ Restart Claude Code. The first start downloads Pergamon and its packages from Gi
 
 ## Try it
 
+> How many trucks does Schneider National run, and is Ramp hiring in sales?
+
+> Which New York warehouses are over 500,000 square feet, and who owns them?
+
 > Who got a new restaurant license in Chicago this month? Does any operator have more than one?
 
 > Which Texas schools asked for internet service last week, and who provides it now?
@@ -29,10 +33,19 @@ Restart Claude Code. The first start downloads Pergamon and its packages from Gi
 
 Claude previews which publishers it will contact before it reads anything live. Searches go from your machine to those publishers, so keep private details out of a question.
 
+## Free settings that unlock more
+
+Put these in `~/.config/pergamon/.env`, one per line, then restart Claude Code. Do not paste a token into the chat.
+
+| Setting | What it unlocks |
+|---|---|
+| `PERGAMON_SOCRATA_APP_TOKEN` | Lists by fleet size, such as *Ohio plumbers with 10 or more trucks*. [Get a free token](https://dev.socrata.com/docs/app-tokens) |
+| `PERGAMON_CONTACT_EMAIL` | Revenue and filings of public companies. The SEC asks callers for a contact address |
+
 ## What you get
 
-- **21 guides** in `skills/`, starting with [prospects](skills/pergamon-prospects/SKILL.md). [See them all](../../docs/skills.md).
-- **The Pergamon MCP server**, declared in `.mcp.json`, with 1,805 providers and 2,857 operations.
+- **22 guides** in `skills/`, starting with [sales research](skills/pergamon-sales-research/SKILL.md) and [prospects](skills/pergamon-prospects/SKILL.md). [See them all](../../docs/skills.md).
+- **The Pergamon MCP server**, declared in `.mcp.json`, with five tools to keep your context small and 1,807 providers and 3,761 operations.
 - **Commands.** `/pergamon:pergamon-research` investigates a question, `/pergamon:pergamon-providers` finds a source and `/pergamon:pergamon-execute` runs one operation.
 - **A research agent**, `pergamon-data-scout`, for longer lookups.
 

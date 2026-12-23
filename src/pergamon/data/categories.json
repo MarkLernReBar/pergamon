@@ -51,7 +51,8 @@
         "foursquare-places",
         "ip-company",
         "osha-ita",
-        "overture-places"
+        "overture-places",
+        "fmcsa-fleets"
       ]
     },
     {
@@ -658,7 +659,8 @@
         "data-europa",
         "data-gouv-fr",
         "data-gov",
-        "datos-gob-es"
+        "datos-gob-es",
+        "open-data-finder"
       ]
     }
   ]

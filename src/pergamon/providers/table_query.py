@@ -1,0 +1,343 @@
+"""One filter language for public tables, compiled to each portal platform's own query syntax.
+
+Agents write ``{"column": "units", "op": "gte", "value": 10}`` everywhere. Values are always
+sent as escaped literals and columns as quoted identifiers, so no raw query text passes through.
+"""
+
+from __future__ import annotations
+
+import json
+import math
+import re
+from collections.abc import Iterable, Mapping
+from typing import Literal
+
+from pydantic import BaseModel, Field, JsonValue, model_validator
+
+from pergamon.errors import InvalidOptions
+
+Scalar = str | int | float | bool
+Op = Literal[
+    "eq",
+    "ne",
+    "gt",
+    "gte",
+    "lt",
+    "lte",
+    "in",
+    "contains",
+    "starts_with",
+    "is_null",
+    "not_null",
+]
+_COMPARE = {"eq": "=", "ne": "!=", "gt": ">", "gte": ">=", "lt": "<", "lte": "<="}
+_RANGE = {"gt", "gte", "lt", "lte"}
+_ISO_DATE = re.compile(r"\d{4}-\d{2}-\d{2}(?:T[\d:.]+Z?)?")
+
+
+class Filter(BaseModel, extra="forbid"):
+    column: str = Field(
+        min_length=1,
+        max_length=120,
+        pattern=r"^[^\x00-\x1f`]+$",
+        description="Column ID exactly as datasets.describe returns it.",
+    )
+    op: Op = Field(
+        default="eq",
+        description=(
+            "eq, ne, gt, gte, lt, lte, in, contains, starts_with, is_null or not_null. "
+            "Send a number to compare numerically and an ISO date string to compare dates."
+        ),
+    )
+    value: Scalar | list[Scalar] | None = Field(
+        default=None, description="One value, or a list for in. Omit for is_null and not_null."
+    )
+
+    @model_validator(mode="after")
+    def check_value(self) -> Filter:
+        if self.op in ("is_null", "not_null"):
+            if self.value is not None:
+                raise ValueError(f"{self.op} takes no value")
+        elif self.op == "in":
+            if not isinstance(self.value, list) or not 1 <= len(self.value) <= 100:
+                raise ValueError("in needs a list of 1 to 100 values")
+        elif self.value is None or isinstance(self.value, list):
+            raise ValueError(f"{self.op} needs one value")
+        elif self.op in ("contains", "starts_with") and not (
+            isinstance(self.value, str) and self.value.strip()
+        ):
+            raise ValueError(f"{self.op} needs text")
+        for item in self.value if isinstance(self.value, list) else [self.value]:
+            if isinstance(item, str) and (len(item) > 300 or "\x00" in item):
+                raise ValueError("A filter value is too long")
+            if isinstance(item, float) and not math.isfinite(item):
+                raise ValueError("A filter value must be a finite number")
+        return self
+
+    @property
+    def numeric(self) -> bool:
+        """A numeric range. Portals often store numbers as text, which would sort as text."""
+        return (
+            self.op in _RANGE
+            and isinstance(self.value, (int, float))
+            and not isinstance(self.value, bool)
+        )
+
+
+def numeric_columns(filters: Iterable[Filter]) -> set[str]:
+    return {f.column for f in filters if f.numeric}
+
+
+def _values(item: Filter) -> list[Scalar]:
+    if isinstance(item.value, list):
+        return item.value
+    return [] if item.value is None else [item.value]
+
+
+# ---------------------------------------------------------------- Socrata (SoQL)
+
+
+def _soql_column(name: str) -> str:
+    if not re.fullmatch(r":?[@a-zA-Z_][a-zA-Z0-9_@:]*", name):
+        raise InvalidOptions(
+            f"{name!r} is not a column ID on this portal. Use the IDs from datasets.describe."
+        )
+    return f"`{name}`"
+
+
+def _soql_literal(value: Scalar) -> str:
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    if isinstance(value, (int, float)):
+        return repr(value)
+    return "'" + value.replace("'", "''") + "'"
+
+
+def soql_where(filters: Iterable[Filter]) -> str:
+    parts = []
+    for item in filters:
+        col = _soql_column(item.column)
+        values = [_soql_literal(v) for v in _values(item)]
+        if item.op == "is_null":
+            parts.append(f"{col} IS NULL")
+        elif item.op == "not_null":
+            parts.append(f"{col} IS NOT NULL")
+        elif item.op == "in":
+            parts.append(f"{col} in({','.join(values)})")
+        elif item.op in ("contains", "starts_with"):
+            parts.append(f"{item.op}(upper({col}),upper({values[0]}))")
+        else:
+            cast = "::number" if item.numeric else ""
+            parts.append(f"{col}{cast} {_COMPARE[item.op]} {values[0]}")
+    return " AND ".join(parts)
+
+
+def soql_select(columns: Iterable[str]) -> str:
+    return ",".join(_soql_column(c) for c in columns)
+
+
+def soql_order(column: str, descending: bool, numeric: bool) -> str:
+    # Blank cells sort first in descending order unless told otherwise.
+    cast = "::number" if numeric else ""
+    return f"{_soql_column(column)}{cast} {'DESC' if descending else 'ASC'} NULL LAST"
+
+
+# ----------------------------------------------------------- Opendatasoft (ODSQL)
+
+
+def _ods_column(name: str) -> str:
+    if not re.fullmatch(r"[a-zA-Z0-9_]+", name):
+        raise InvalidOptions(
+            f"{name!r} is not a column ID on this portal. Use the IDs from datasets.describe."
+        )
+    return f"`{name}`"
+
+
+def _ods_literal(value: Scalar, *, date: bool = False) -> str:
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    if isinstance(value, (int, float)):
+        return repr(value)
+    if date and _ISO_DATE.fullmatch(value):
+        return f"date'{value}'"
+    return '"' + value.replace("\\", "\\\\").replace('"', '\\"') + '"'
+
+
+def odsql_where(filters: Iterable[Filter], search: str | None = None) -> str:
+    parts = [f"search({_ods_literal(search)})"] if search else []
+    for item in filters:
+        col = _ods_column(item.column)
+        values = [_ods_literal(v, date=item.op in _RANGE) for v in _values(item)]
+        if item.op == "is_null":
+            parts.append(f"{col} is null")
+        elif item.op == "not_null":
+            parts.append(f"{col} is not null")
+        elif item.op == "in":
+            parts.append(f"{col} in ({','.join(values)})")
+        elif item.op == "contains":
+            parts.append(f"search({col},{values[0]})")
+        elif item.op == "starts_with":
+            parts.append(f"startswith({col},{values[0]})")
+        else:
+            parts.append(f"{col} {_COMPARE[item.op]} {values[0]}")
+    return " and ".join(parts)
+
+
+def odsql_select(columns: Iterable[str]) -> str:
+    return ",".join(_ods_column(c) for c in columns)
+
+
+def odsql_order(column: str, descending: bool) -> str:
+    return f"{_ods_column(column)} {'desc' if descending else 'asc'}"
+
+
+# ------------------------------------------------- Rows already read, no query API
+
+
+def _number(value: object) -> float | None:
+    if isinstance(value, bool):
+        return None
+    try:
+        return float(value) if isinstance(value, (int, float, str)) else None
+    except ValueError:
+        return None
+
+
+def row_matches(row: Mapping[str, object], filters: Iterable[Filter]) -> bool:
+    """Apply the same filters to a row in memory. A missing column never matches a value."""
+    for item in filters:
+        cell = row.get(item.column)
+        empty = cell is None or cell == ""
+        if item.op in ("is_null", "not_null"):
+            if empty != (item.op == "is_null"):
+                return False
+            continue
+        if empty:
+            return False
+        if item.op in ("eq", "ne", "in"):
+            texts = {str(v) for v in _values(item)}
+            numbers = {_number(v) for v in _values(item) if not isinstance(v, str)} - {None}
+            same = str(cell) in texts or _number(cell) in numbers
+            if same == (item.op == "ne"):
+                return False
+        elif item.op in ("contains", "starts_with"):
+            text, part = str(cell).casefold(), str(item.value).casefold()
+            if not (part in text if item.op == "contains" else text.startswith(part)):
+                return False
+        else:
+            left: float | str | None = _number(cell) if item.numeric else str(cell)
+            right: float | str | None = _number(item.value) if item.numeric else str(item.value)
+            if left is None or right is None or not _ordered(item.op, left, right):
+                return False
+    return True
+
+
+def _ordered(op: str, left: float | str, right: float | str) -> bool:
+    if isinstance(left, str) != isinstance(right, str):
+        return False
+    sign = (left > right) - (left < right)  # type: ignore[operator]
+    return {"gt": sign > 0, "gte": sign >= 0, "lt": sign < 0, "lte": sign <= 0}[op]
+
+
+def sort_rows(
+    rows: list[dict[str, JsonValue]], column: str, descending: bool
+) -> list[dict[str, JsonValue]]:
+    """Numbers in number order, then text, with blanks last either way."""
+    filled = [r for r in rows if r.get(column) not in (None, "")]
+    blank = [r for r in rows if r.get(column) in (None, "")]
+    if all(_number(r[column]) is not None for r in filled):
+        filled.sort(key=lambda r: _number(r[column]) or 0.0, reverse=descending)
+    else:
+        filled.sort(key=lambda r: str(r[column]), reverse=descending)
+    return filled + blank
+
+
+# ------------------------------------------------------------ DuckDB, local files
+
+
+def duckdb_where(filters: Iterable[Filter]) -> tuple[str, list[Scalar]]:
+    """Conditions with bound values, for a local file whose columns are all text."""
+    parts: list[str] = []
+    bound: list[Scalar] = []
+    for item in filters:
+        col = _pg_identifier(item.column)
+        if item.op == "is_null":
+            parts.append(f"{col} IS NULL")
+        elif item.op == "not_null":
+            parts.append(f"{col} IS NOT NULL")
+        elif item.op == "in":
+            values = _values(item)
+            parts.append(f"{col} IN ({','.join('?' * len(values))})")
+            bound += values
+        elif item.op in ("contains", "starts_with"):
+            parts.append(f"{item.op}(upper({col}), upper(?))")
+            bound += _values(item)
+        else:
+            left = f"TRY_CAST({col} AS DOUBLE)" if item.numeric else col
+            parts.append(f"{left} {_COMPARE[item.op]} ?")
+            bound += _values(item)
+    return " AND ".join(parts), bound
+
+
+# ------------------------------------------------------------------ CKAN datastore
+
+
+def _pg_identifier(name: str) -> str:
+    return '"' + name.replace('"', '""') + '"'
+
+
+def _pg_literal(value: Scalar) -> str:
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    if isinstance(value, (int, float)):
+        return repr(value)
+    return "'" + value.replace("'", "''") + "'"
+
+
+def ckan_exact(filters: Iterable[Filter]) -> str | None:
+    """The datastore_search filters object, or None when a filter needs SQL."""
+    exact: dict[str, list[Scalar]] = {}
+    for item in filters:
+        if item.op not in ("eq", "in") or item.column in exact:
+            return None
+        exact[item.column] = _values(item)
+    return json.dumps(exact, ensure_ascii=False)
+
+
+def ckan_sql(
+    resource_id: str,
+    filters: Iterable[Filter],
+    *,
+    select: list[str] | None,
+    order_by: str | None,
+    descending: bool,
+    limit: int,
+    offset: int,
+) -> str:
+    """One read-only SELECT on one resource. CKAN also enforces read-only access."""
+    if not re.fullmatch(r"[a-zA-Z0-9_-]{1,150}", resource_id):
+        raise InvalidOptions("The publisher returned an invalid resource ID")
+    parts = []
+    for item in filters:
+        col = _pg_identifier(item.column)
+        values = [_pg_literal(v) for v in _values(item)]
+        if item.op == "is_null":
+            parts.append(f"{col} IS NULL")
+        elif item.op == "not_null":
+            parts.append(f"{col} IS NOT NULL")
+        elif item.op == "in":
+            parts.append(f"{col} IN ({','.join(values)})")
+        elif item.op in ("contains", "starts_with"):
+            text = re.sub(r"([\\%_])", r"\\\1", str(item.value))
+            pattern = f"%{text}%" if item.op == "contains" else f"{text}%"
+            parts.append(f"{col} ILIKE {_pg_literal(pattern)}")
+        else:
+            parts.append(f"{col} {_COMPARE[item.op]} {values[0]}")
+    columns = ",".join(_pg_identifier(c) for c in select) if select else "*"
+    sql = f"SELECT {columns} FROM {_pg_identifier(resource_id)}"
+    if parts:
+        sql += " WHERE " + " AND ".join(parts)
+    if order_by:
+        direction = "DESC" if descending else "ASC"
+        sql += f" ORDER BY {_pg_identifier(order_by)} {direction} NULLS LAST"
+    return f"{sql} LIMIT {limit} OFFSET {offset}"

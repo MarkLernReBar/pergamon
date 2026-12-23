@@ -55,7 +55,11 @@ def test_publisher_host(api):
     registry = api.app.state.registry
     for text in ["data.cityofnewyork.us", "https://DATA.cityofnewyork.us/"]:
         result = registry.search_capabilities(text)
-        assert [r.capability for r in result] == ["datasets.search", "records.query"]
+        assert [r.capability for r in result] == [
+            "datasets.search",
+            "datasets.describe",
+            "records.query",
+        ]
         assert {r.provider for r in result} == {"portal-data-cityofnewyork-us"}
         assert [r.id for r in registry.search(text)] == ["portal-data-cityofnewyork-us"]
     assert registry.search_capabilities("https://pypi.org.evil.example/") == []

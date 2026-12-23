@@ -32,6 +32,7 @@ from pergamon.providers import (
     public_filings,
     public_search_metrics,
     registration_rights,
+    sales_sources,
     science_sources,
     signals_sources,
     stays,
@@ -193,6 +194,7 @@ def build_adapters(settings: Settings, http: HttpGateway) -> list[SourceAdapter]
     adapters.extend(technographics.build_adapters(http))
     adapters.extend(ip_company.build_adapters(http))
     adapters.extend(b2b_intelligence.build_adapters(settings, http))
+    adapters.extend(sales_sources.build_adapters(settings, http))
     adapters.extend(lakehouse.build_adapters(settings.lakehouse_dir))
     adapters.extend(entertainment_sources.build_adapters(http))
     adapters.extend(earth_sources.build_adapters(http))
@@ -204,7 +206,12 @@ def build_adapters(settings: Settings, http: HttpGateway) -> list[SourceAdapter]
     adapters.extend(knowledge_sources.build_adapters(http))
     adapters.extend(build_manifest_adapters(http))
     adapters.extend(
-        PortalAdapter(http, pub, timeout_seconds=settings.timeout_for(pub.id))
+        PortalAdapter(
+            http,
+            pub,
+            timeout_seconds=settings.timeout_for(pub.id),
+            socrata_app_token=settings.socrata_app_token,
+        )
         for pub in publishers()
     )
     return adapters

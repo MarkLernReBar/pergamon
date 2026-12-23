@@ -12,9 +12,9 @@ from pydantic import BaseModel
 from pergamon.answers import AnswerPage, answer_csv
 from pergamon.objectives import Objective
 from pergamon.questions import Row
-from pergamon.tables import _citation, _csv_text
+from pergamon.tables import _citation, _csv_text, plain_lines
 from pergamon.web_evidence import WebAssessment, WebObservation, assess_web
-from pergamon.workflow_models import WorkflowReport
+from pergamon.workflow_models import Erate, WorkflowReport
 
 State = Literal["supported", "candidate", "ambiguous", "unresolved", "partial"]
 
@@ -176,6 +176,15 @@ def assess(
         else (claims[0].state if len(states) == 1 else "partial")
     )
     return Assessment(objective=goal, state=state, claims=claims, web=web)
+
+
+def export_table(report: WorkflowReport, assessment: Assessment | None) -> str:
+    """Values and one link per row. Targeted and application exports are already compact."""
+    if isinstance(report.recipe, Erate) or (
+        assessment and assessment.objective.kind in ("person", "position", "record")
+    ):
+        return export_answers(report, assessment)
+    return "".join(plain_lines(report))
 
 
 def export_answers(report: WorkflowReport, assessment: Assessment | None) -> str:

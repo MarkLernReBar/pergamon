@@ -24,9 +24,9 @@
       "broker"
     ],
     "example_question": "Find a company's public directory profile, phone and listed contacts.",
-    "provider_count": 25,
-    "operation_count": 39,
-    "task_count": 10,
+    "provider_count": 26,
+    "operation_count": 40,
+    "task_count": 11,
     "sample_providers": [
       "allbiz",
       "ares-cz",
@@ -83,7 +83,7 @@
     ],
     "example_question": "Read a company's SEC filing or check bank, exchange-rate or macro statistics.",
     "provider_count": 20,
-    "operation_count": 39,
+    "operation_count": 40,
     "task_count": 14,
     "sample_providers": [
       "cfpb-complaints",
@@ -585,9 +585,9 @@
       "government data"
     ],
     "example_question": "Find a government or open-data dataset, then follow its detail for metadata or rows.",
-    "provider_count": 1594,
-    "operation_count": 2501,
-    "task_count": 99,
+    "provider_count": 1595,
+    "operation_count": 3403,
+    "task_count": 100,
     "sample_providers": [
       "portal-dare-uol-de",
       "portal-data-ha-or-th",

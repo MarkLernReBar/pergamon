@@ -11,7 +11,7 @@
 
 The Texas example connects 30 filings to 54 bid documents and 56 earlier funding records. Those records report $2.31 million in prior-year pre-discount costs. The new bids have no value assigned here. Open the solicitation, inspect a cost or download the filtered CSV. The hiring example shows why the wording matters. Six Docplanner postings mentioned both systems. One described the switch. Both examples were saved on December 15, 2026. [Inspect the data](docs/assets/fieldwork.json).
 
-[Connect an agent](#connect-an-agent) · [Browse 1,805 providers](https://marklernrebar.github.io/pergamon/#sources) · [Choose a workflow](https://marklernrebar.github.io/pergamon/workflows.html) · [21 agent skills](docs/skills.md) · [See a real investigation](https://marklernrebar.github.io/pergamon/#study) · [Evidence](docs/benchmarks/0.9/README.md)
+[Connect an agent](#connect-an-agent) · [Browse 1,807 providers](https://marklernrebar.github.io/pergamon/#sources) · [Choose a workflow](https://marklernrebar.github.io/pergamon/workflows.html) · [22 agent skills](docs/skills.md) · [See a real investigation](https://marklernrebar.github.io/pergamon/#study) · [Evidence](docs/benchmarks/0.9/README.md)
 
 ## Add it to Claude
 
@@ -34,6 +34,26 @@ pergamon setup codex
 ```
 
 The last command previews the configuration. Run `pergamon setup codex --apply` to install it. [Claude Code and Cursor](docs/setup.md) work the same way. [Run Python in-process](docs/python-client.md) with `Local` or `AsyncLocal`. [Install the TypeScript client](clients/typescript/README.md) against your own gateway.
+
+## Ask specific questions about companies
+
+How many trucks does it run? How big is the warehouse? When was the last round, and how much? Who is it hiring? Pergamon matches the question to the public source that holds the answer.
+
+```sh
+pergamon facts "how many trucks does a company have"
+pergamon call fmcsa-safer carriers.get --options '{"query":"264184"}'
+pergamon call sec-form-d offerings.search --options '{"query":"Space Exploration Technologies"}'
+```
+
+Lists by fleet size, such as Ohio plumbers with 10 or more trucks, use `fmcsa-fleets`. That register refuses anonymous searches, so add a [free Socrata token](https://dev.socrata.com/docs/app-tokens) to `~/.config/pergamon/.env` as `PERGAMON_SOCRATA_APP_TOKEN=...`.
+
+City and state tables can be filtered, sorted and counted. This asks New York for warehouses over 500,000 square feet.
+
+```sh
+pergamon call portal-data-cityofnewyork-us records.query --options '{"dataset_id":"64uk-42ks","filters":[{"column":"bldgclass","op":"starts_with","value":"E"},{"column":"bldgarea","op":"gte","value":500000}],"select":["ownername","address","bldgarea"],"order_by":"bldgarea","descending":true,"include_total":true}'
+```
+
+[See every fact, its source and what is not public](skills/pergamon-sales-research/SKILL.md) · [Check the 200-question test](scripts/acceptance/sales/README.md) · [Instructions for agents](AGENTS.md)
 
 ## Find prospects from public records
 
@@ -208,7 +228,7 @@ Give your agent a [task-specific skill](docs/skills.md) for company verification
 npx skills add MarkLernReBar/pergamon
 ```
 
-Skills guide the research. Connect the MCP server or install the CLI to fetch records. The CLI includes all 21 guides offline. Run `uv run --frozen pergamon skills pergamon-company` in a checkout to read one.
+Skills guide the research. Connect the MCP server or install the CLI to fetch records. The CLI includes all 22 guides offline. Run `uv run --frozen pergamon skills pergamon-company` in a checkout to read one.
 
 Open the checkout in a client that supports project [`.mcp.json`](.mcp.json) and enable Pergamon. For another working directory, use the [MCP setup guide](docs/mcp.md). Try this prompt.
 
@@ -230,7 +250,7 @@ Run Pergamon on your own infrastructure without signing up, buying credits or pr
 
 ## Coverage and verification
 
-The [registry](docs/providers.md) is grouped by [data category](docs/categories.md) and contains **1,805 providers and 2,857 operations**. That includes **370 operations from 219 specialist providers** and **2,487 operations from 1,586 public data catalogs**. Every catalog offers dataset search. **901** also support direct row queries.
+The [registry](docs/providers.md) is grouped by [data category](docs/categories.md) and contains **1,807 providers and 3,761 operations**. That includes **373 operations from 221 specialist providers** and **3,388 operations from 1,586 public data catalogs**. Every catalog offers dataset search. **901** also return rows, and [most can filter, sort and count them](scripts/acceptance/sales/README.md#filters-on-every-portal).
 
 The [source explorer](https://marklernrebar.github.io/pergamon/#sources) and agent discovery show each operation’s latest [published sample](docs/operation-checks.md). Across checks from December 11–13, 2026, **1,915** operations returned publisher records, **three** read an imported archive, **one** listed local feeds and **five** required missing configuration. Each check covers a specific example on the date shown. See the [0.7 results](docs/benchmarks/0.7/README.md) for slow sources, failures and rechecks.
 

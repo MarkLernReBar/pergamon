@@ -34,7 +34,22 @@ FOURSQUARE_DEFAULT_GLOB = (
 )
 FORM5500_PARQUET = "form5500.parquet"
 OSHA_ITA_PARQUET = "osha_ita.parquet"
+FMCSA_FLEETS_PARQUET = "fmcsa_fleets.parquet"
+FMCSA_FLEET_COLUMNS = (
+    "dot_number legal_name dba_name phy_street phy_city phy_state phy_zip phone truck_units "
+    "power_units bus_units total_drivers total_cdl classdef hm_ind business_org_desc "
+    "safety_rating add_date mcs150_date mcs150_mileage mcs150_mileage_year status_code "
+    "crgo_genfreight crgo_household crgo_metalsheet crgo_motoveh crgo_logpole crgo_bldgmat "
+    "crgo_machlrg crgo_produce crgo_liqgas crgo_intermodal crgo_passengers crgo_oilfield "
+    "crgo_livestock crgo_grainfeed crgo_coalcoke crgo_meat crgo_garbage crgo_usmail crgo_chem "
+    "crgo_drybulk crgo_coldfood crgo_beverages crgo_paperprod crgo_utility crgo_farmsupp "
+    "crgo_construct crgo_waterwell"
+).split()
 MAX_BBOX_SPAN_DEGREES = 2.0
+
+
+def _sql_path(path: Path) -> str:
+    return str(path).replace("'", "''")
 
 
 def _import_duckdb() -> Any:
@@ -956,6 +971,63 @@ def import_osha_ita(source_file: Path, store_dir: Path) -> dict[str, JsonValue]:
         con.close()
 
 
+def import_fmcsa_fleets(source_file: Path, store_dir: Path) -> dict[str, JsonValue]:
+    """Convert the FMCSA Company Census CSV into local Parquet for fleet searches."""
+    duckdb = _import_duckdb()
+    store_dir.mkdir(parents=True, exist_ok=True)
+    target = store_dir / FMCSA_FLEETS_PARQUET
+    partial = target.with_suffix(".partial")
+    con = duckdb.connect()
+    try:
+        reader = "read_csv(?, header=true, all_varchar=true, ignore_errors=true)"
+        header = con.execute(f"DESCRIBE SELECT * FROM {reader}", [str(source_file)]).fetchall()
+        present = {row[0].lower(): row[0] for row in header}
+        if missing := {"dot_number", "legal_name", "power_units", "phy_state"} - present.keys():
+            raise ValueError(f"Not the FMCSA Company Census file. Missing {sorted(missing)}")
+        # Officer names and email addresses in the file are left out of the local copy.
+        keep = [c for c in FMCSA_FLEET_COLUMNS if c in present]
+        picked = ", ".join(f'nullif(trim("{present[c]}"), \'\') AS "{c}"' for c in keep)
+        absent = ", ".join(
+            f'NULL::VARCHAR AS "{c}"' for c in FMCSA_FLEET_COLUMNS if c not in present
+        )
+        columns = f"{picked}, {absent}" if absent else picked
+        con.execute(
+            f"COPY (SELECT {columns} FROM {reader}) TO '{_sql_path(partial)}' "
+            "(FORMAT PARQUET, COMPRESSION ZSTD)",
+            [str(source_file)],
+        )
+        count_row = con.execute("SELECT count(*) FROM read_parquet(?)", [str(partial)]).fetchone()
+        partial.replace(target)
+        return {
+            "dataset": "fmcsa-fleets",
+            "output_path": str(target),
+            "row_count": int(count_row[0]) if count_row else 0,
+            "imported_at": datetime.now(UTC).isoformat(),
+        }
+    finally:
+        con.close()
+
+
+def query_fmcsa_fleets(
+    path: Path, where: str, bound: list[str | int | float | bool], limit: int, offset: int
+) -> tuple[list[dict[str, JsonValue]], int]:
+    """Rows and the full matching count from the local copy, largest fleets first."""
+    con = _import_duckdb().connect()
+    try:
+        source = f"FROM read_parquet(?) WHERE {where}"
+        cursor = con.execute(
+            f"SELECT * {source} ORDER BY TRY_CAST(power_units AS DOUBLE) DESC NULLS LAST, "
+            "dot_number LIMIT ? OFFSET ?",
+            [str(path), *bound, limit, offset],
+        )
+        names = [column[0] for column in cursor.description]
+        rows = [dict(zip(names, row, strict=True)) for row in cursor.fetchall()]
+        total = con.execute(f"SELECT count(*) {source}", [str(path), *bound]).fetchone()
+        return rows, int(total[0]) if total else 0
+    finally:
+        con.close()
+
+
 def lakehouse_status(store_dir: Path | None) -> dict[str, JsonValue]:
     """Report which local lakehouse Parquet stores are present and ready."""
     duckdb_installed = True
@@ -979,6 +1051,7 @@ def lakehouse_status(store_dir: Path | None) -> dict[str, JsonValue]:
         "local_stores": {
             "dol-form5500": _file_info(FORM5500_PARQUET),
             "osha-ita": _file_info(OSHA_ITA_PARQUET),
+            "fmcsa-fleets": _file_info(FMCSA_FLEETS_PARQUET),
         },
     }
 

@@ -1,8 +1,13 @@
 ---
 name: pergamon-data-scout
-description: Research a company, publication, dataset, public award, clinical study or software package using attributable public records from Pergamon.
+description: Research companies, lists of companies by a fact such as fleet or building size, city and state tables, publications, awards, studies or packages using attributable public records from Pergamon.
 tools: mcp__plugin_pergamon_pergamon__plan, mcp__plugin_pergamon_pergamon__research, mcp__plugin_pergamon_pergamon__search_capabilities, mcp__plugin_pergamon_pergamon__read_records, mcp__plugin_pergamon_pergamon__execute
 ---
+
+For a fact about companies, pass the plain question to `search_capabilities` and run the first
+result with `execute`. For a city, county or state table, use `open-data-finder:datasets.find`,
+then `records.query` with `filters`, `select` and `include_total`. Match companies on an ID,
+domain, phone or address. A name alone is a candidate. Say when a fact is not covered.
 
 For an identifier or a precise task use `plan` locally. Inspect the destination and supply
 missing `inputs` before passing selected `calls` into `read_records`. Use `next_calls` to

@@ -6,9 +6,9 @@ and task cards by these categories.
 
 | Category | Providers | Operations | Task cards | What it covers |
 |---|---:|---:|---:|---|
-| **Business & contacts** | 25 | 39 | 10 | Company directories, legal-entity registries, listed contacts, nonprofit records and professional registrations. |
+| **Business & contacts** | 26 | 40 | 11 | Company directories, legal-entity registries, listed contacts, nonprofit records and professional registrations. |
 | **Licensing & compliance** | 3 | 4 | 3 | Occupational and business licenses, franchise-tax account status and local permit registers. |
-| **Finance & markets** | 20 | 39 | 14 | Company filings and financial statements, banks, exchange rates, crypto, macro statistics and consumer complaints. |
+| **Finance & markets** | 20 | 40 | 14 | Company filings and financial statements, banks, exchange rates, crypto, macro statistics and consumer complaints. |
 | **Government & law** | 17 | 28 | 11 | Legislation, parliaments, courts, regulations, recalls, patents, elections and government publications. |
 | **Procurement & spending** | 5 | 7 | 4 | Public contracts, tenders, awards, recipients and government spending. |
 | **Jobs & careers** | 13 | 21 | 2 | Public job boards and employer vacancy pages. |
@@ -25,7 +25,7 @@ and task cards by these categories.
 | **Sports & games** | 8 | 10 | 4 | Sports standings, game statistics, fantasy leagues, chess and game data. |
 | **Technology & software** | 23 | 34 | 13 | Software packages, repositories, vulnerabilities, releases, models and AI services. |
 | **Web & reference** | 7 | 13 | 4 | Encyclopaedias, structured knowledge, dictionaries, web rankings and pageviews. |
-| **Data catalogs** | 1,594 | 2,501 | 99 | Open-data portals and catalog adapters for finding dataset metadata and, where supported, rows. |
+| **Data catalogs** | 1,595 | 3,403 | 100 | Open-data portals and catalog adapters for finding dataset metadata and, where supported, rows. |
 
 ## Category guide
 
@@ -37,7 +37,7 @@ Company directories, legal-entity registries, listed contacts, nonprofit records
 
 **Keywords:** company, business, directory, contacts, email, phone, address, registry, LEI, VAT, CNPJ, nonprofit, charity, officers, professionals, screening, carrier, broker
 
-**Task cards:** Verify a business · Look up a nonprofit · Find research institutions · Find breweries · Research business contacts · Check business registrations · Look up a phone prefix · Find a company's parent · List French companies by activity and department · Screen counterparties
+**Task cards:** Verify a business · Look up a nonprofit · Find research institutions · Find breweries · Research business contacts · Check business registrations · Look up a phone prefix · Find a company's parent · List French companies by activity and department · Screen counterparties · Find companies by fleet size
 
 **Provider examples:** `allbiz`, `ares-cz`, `bbb`, `brasilapi`, `brreg-enhetsregisteret`
 

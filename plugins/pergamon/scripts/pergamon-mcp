@@ -47,21 +47,21 @@ find_uv() {
 if [ -n "${PERGAMON_MCP_ENV:-}" ]; then
   [ -x "$PERGAMON_MCP_ENV/bin/pergamon" ] ||
     die "PERGAMON_MCP_ENV=$PERGAMON_MCP_ENV has no bin/pergamon; create it with: $plugin_root/scripts/install-mcp-env.sh --target $PERGAMON_MCP_ENV"
-  exec "$PERGAMON_MCP_ENV/bin/pergamon" mcp
+  exec "$PERGAMON_MCP_ENV/bin/pergamon" mcp --compact
 fi
 
 if [ -n "${PERGAMON_MCP_PYTHON:-}" ]; then
   [ -x "$PERGAMON_MCP_PYTHON" ] ||
     die "PERGAMON_MCP_PYTHON=$PERGAMON_MCP_PYTHON is not an executable interpreter"
-  exec "$PERGAMON_MCP_PYTHON" -m pergamon mcp
+  exec "$PERGAMON_MCP_PYTHON" -m pergamon mcp --compact
 fi
 
 if [ -n "${CLAUDE_PLUGIN_DATA:-}" ] && [ -x "$CLAUDE_PLUGIN_DATA/pergamon-venv/bin/pergamon" ]; then
-  exec "$CLAUDE_PLUGIN_DATA/pergamon-venv/bin/pergamon" mcp
+  exec "$CLAUDE_PLUGIN_DATA/pergamon-venv/bin/pergamon" mcp --compact
 fi
 
 if [ -x "$plugin_root/.venv/bin/pergamon" ]; then
-  exec "$plugin_root/.venv/bin/pergamon" mcp
+  exec "$plugin_root/.venv/bin/pergamon" mcp --compact
 fi
 
 # This plugin ships inside the Pergamon source checkout. Walk up to the
@@ -73,7 +73,7 @@ while [ "$dir" != "/" ]; do
     uv=$(find_uv) ||
       die "found a Pergamon checkout at $dir but uv is not on PATH; run $plugin_root/scripts/install-mcp-env.sh once"
     cd "$dir"
-    exec "$uv" run --project "$dir" --frozen pergamon mcp
+    exec "$uv" run --project "$dir" --frozen pergamon mcp --compact
   fi
   dir=$(dirname -- "$dir")
 done
@@ -90,4 +90,4 @@ if [ -z "$ref" ] && [ -r "$plugin_root/runtime-ref" ]; then
 fi
 [ -n "$ref" ] || die "$plugin_root/runtime-ref is missing; reinstall the plugin or set PERGAMON_MCP_REF"
 exec "$uv" tool run --python ">=3.11" \
-  --from "git+https://github.com/MarkLernReBar/pergamon@$ref" pergamon mcp
+  --from "git+https://github.com/MarkLernReBar/pergamon@$ref" pergamon mcp --compact

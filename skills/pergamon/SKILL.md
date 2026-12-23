@@ -1,6 +1,6 @@
 ---
 name: pergamon
-description: Use Pergamon, the self-hosted public/open data gateway, to search and fetch records from 1,794 built-in providers (Crossref, PubMed, arXiv, SEC, USAspending, World Bank, job boards, Socrata, CKAN, GBIF, Open-Meteo, UniProt, and more) over HTTP or MCP. Covers provider discovery, capability schemas, execution, provenance handling, error retry rules, and the hard limits on unsafe or paid sources.
+description: Use Pergamon, the self-hosted public and open data gateway, to search and fetch records from more than 1,800 providers over MCP, HTTP or the command line. Covers company facts, city and state tables, SEC, job boards, spending, papers and more, plus choosing a source, filtering rows, provenance, error handling and limits on unsafe or paid sources.
 ---
 
 # Pergamon
@@ -8,6 +8,19 @@ description: Use Pergamon, the self-hosted public/open data gateway, to search a
 Pergamon is a self-hosted gateway to public and open data sources. Every capability returns
 normalized JSON with provenance and shared primitives. Never construct arbitrary upstream URLs yourself — Pergamon is
 not an open proxy; it executes only registered provider capabilities.
+
+## Pick a route first
+
+| The question | Route |
+| --- | --- |
+| A fact about companies, such as trucks, building size, revenue, funding, software or hiring | Read `pergamon-sales-research`. Pass the plain question to `search_capabilities` and `execute` the first result |
+| A city, county, state or national table | `open-data-finder:datasets.find`, then filter the rows with `records.query` |
+| An identifier, a URL or a named workflow | `plan` |
+| A cited table on a supported topic | `research(topic="agent", query=task)` |
+| Any other subject | `search_capabilities`, or one guide from `pergamon://skills` |
+
+`execute` returns full rows and numbers. `read_records` shortens records for citations.
+`pergamon://facts` and `pergamon facts "QUESTION"` list company facts, their limits and known gaps.
 
 ## Ask for a table
 
@@ -275,6 +288,7 @@ a declarative manifest may be enough; otherwise use a hand-written adapter.
 
 ## Hard limits
 
+- Socrata portals share a public rate limit. A free token in `PERGAMON_SOCRATA_APP_TOKEN` raises it.
 - No arbitrary URL fetching: options never accept a raw upstream URL; multi-site providers
   (WordPress, Socrata, CKAN, openFDA) only accept hosts configured via settings aliases.
 - No paid, CAPTCHA-gated, paywalled, or anti-bot-protected sources. `skip_paid` entries in the

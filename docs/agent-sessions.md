@@ -32,6 +32,7 @@ Use the ID from `session` or start with the returned `reopen_argv`. The followin
 pergamon agent --session "$id" --page 2
 pergamon agent --session "$id" --part detail --key form470:270007901
 pergamon agent --session "$id" --part report
+pergamon agent --session "$id" --part table > compact.csv
 pergamon agent --session "$id" --csv another-copy.csv
 ```
 
@@ -60,9 +61,9 @@ For MCP, call `research` with these arguments.
 }
 ```
 
-Pass the returned `run` object to `research` after checking the preview. Use `citation` for the first answer, or replace `inputs.key` with another returned key. Pass `next_page` for local paging and `export` for CSV. Clients with resource support can fetch `csv_uri` directly. Only `next_search` and `refresh` request more publisher data. The refresh action requests up to the saved number of windows. Set `preview=true` to inspect either action first.
+Pass the returned `run` object to `research` after checking the preview. Use `citation` for the first answer, or replace `inputs.key` with another returned key. Pass `next_page` for local paging and `table` for a compact CSV of every row, with one source link and read time each. `export` returns the audit CSV. It cites every field, so a long list can exceed a chat client’s size limit. Clients with resource support can fetch `csv_uri` directly. Only `next_search` and `refresh` request more publisher data. The refresh action requests up to the saved number of windows. Set `preview=true` to inspect either action first.
 
-For a saved session, call `research` with `topic="session"`, `query` set to its ID and `inputs={"part":"show","page":1}`. Other parts are `detail`, `csv`, `report`, `changes`, `continue` and `refresh`. Omit `view` on these topics. Existing `view="brief"` results still have their own [single-slot lifetime](mcp.md#start-with-a-small-response).
+For a saved session, call `research` with `topic="session"`, `query` set to its ID and `inputs={"part":"show","page":1}`. Other parts are `detail`, `table`, `csv`, `report`, `changes`, `continue` and `refresh`. Omit `view` on these topics. Existing `view="brief"` results still have their own [single-slot lifetime](mcp.md#start-with-a-small-response).
 
 ```python
 from pergamon.local import Local

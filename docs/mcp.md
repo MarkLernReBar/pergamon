@@ -22,7 +22,7 @@ Clients without resource support can pass `{"topic":"evidence","query":"TOKEN","
 
 ## Read a guide
 
-Read `pergamon://skills` for the local directory, then use a returned resource URI such as `pergamon://skills/pergamon-company`. Both modes include [all 21 guides](skills.md). In clients without MCP resources, run `uv run --frozen pergamon skills pergamon-company` in the checkout. Check [live results and failure handling](reliability.md) before automating retries.
+Read `pergamon://skills` for the local directory, then use a returned resource URI such as `pergamon://skills/pergamon-company`. Both modes include [all 22 guides](skills.md). In clients without MCP resources, run `uv run --frozen pergamon skills pergamon-company` in the checkout. Check [live results and failure handling](reliability.md) before automating retries.
 
 Read `pergamon://coverage` to find the scope, operation IDs and evidence requirements for 56 tasks. Both server modes expose this local resource. Call `search_capabilities` with a publisher domain such as `data.cityofnewyork.us` or pass a supported record URL such as `https://pypi.org/project/httpx/` to `plan`. Pass the resulting calls to `read_records`. Planning never downloads a pasted link.
 

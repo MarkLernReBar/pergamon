@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import re
+from collections.abc import Mapping
+from datetime import UTC, datetime
 from functools import lru_cache
 from importlib import resources
 from typing import Literal
@@ -11,19 +13,67 @@ from urllib.parse import quote, urlsplit
 from pydantic import BaseModel, Field, JsonValue, TypeAdapter, model_validator
 
 from pergamon.contracts import AdapterResult, CapabilityDescriptor, Page, ProviderDescriptor
-from pergamon.errors import UpstreamError
-from pergamon.http import HttpGateway, ensure_success
+from pergamon.errors import (
+    InvalidOptions,
+    UpstreamError,
+    UpstreamRateLimited,
+    UpstreamRejected,
+)
+from pergamon.http import HttpGateway, HttpResult, ensure_success
 from pergamon.primitive_utils import as_list, stable_id, string_value
 from pergamon.primitives import Dataset, Distribution, Entity, Primitive
 from pergamon.providers.base import SourceAdapter
+from pergamon.providers.table_query import (
+    Filter,
+    ckan_exact,
+    ckan_sql,
+    numeric_columns,
+    odsql_order,
+    odsql_select,
+    odsql_where,
+    row_matches,
+    soql_order,
+    soql_select,
+    soql_where,
+    sort_rows,
+)
 from pergamon.providers.utils import as_list as require_list
 from pergamon.providers.utils import as_object, optional_int
 
 
+class DescribeQuery(BaseModel, extra="forbid"):
+    dataset_id: str = Field(pattern=r"^[a-zA-Z0-9_-]{1,150}$")
+
+
 class RowQuery(BaseModel, extra="forbid"):
     dataset_id: str = Field(pattern=r"^[a-zA-Z0-9_-]{1,150}$")
-    limit: int = Field(default=5, ge=1, le=25)
-    offset: int = Field(default=0, ge=0, le=9975)
+    resource_id: str | None = Field(
+        default=None,
+        pattern=r"^[a-zA-Z0-9_-]{1,150}$",
+        description="CKAN only. Pick one table from datasets.describe. Default: the first.",
+    )
+    search: str | None = Field(
+        default=None, min_length=1, max_length=200, description="Words to find in any column."
+    )
+    filters: list[Filter] = Field(
+        default_factory=list,
+        max_length=20,
+        description=(
+            "Conditions that must all match, such as "
+            '[{"column": "issue_date", "op": "gte", "value": "2026-12-01"}].'
+        ),
+    )
+    select: list[str] | None = Field(
+        default=None, min_length=1, max_length=60, description="Column IDs to return. Default: all."
+    )
+    order_by: str | None = Field(default=None, min_length=1, max_length=120)
+    descending: bool = False
+    include_total: bool = Field(
+        default=False,
+        description="Count every matching row. Socrata portals need one more request.",
+    )
+    limit: int = Field(default=5, ge=1, le=100)
+    offset: int = Field(default=0, ge=0, le=1_000_000)
 
 
 class Publisher(BaseModel, frozen=True, extra="forbid"):
@@ -77,13 +127,66 @@ def _link(value: JsonValue) -> str | None:
     return None
 
 
+JsonDict = dict[str, JsonValue]
+_SCAN_PAGE = 10_000
+_SCAN_LIMIT = 50_000
+
+
+def _short(value: JsonValue) -> str | None:
+    text = _text(value)
+    if text is None:
+        return None
+    text = " ".join(re.sub(r"<[^>]+>", " ", text).split())
+    return text[:600] or None
+
+
+def _column(name: str, kind: JsonValue, label: JsonValue, raw: JsonDict) -> JsonDict:
+    """Keep the ID for filters, plus the wording that says what the column means."""
+    column: JsonDict = {"id": name, "type": string_value(kind)}
+    title = _text(label)
+    if title and title != name:
+        column["label"] = title
+    if note := _short(raw.get("description") or raw.get("notes")):
+        column["description"] = note[:200]
+    return column
+
+
+def _total(payload: JsonValue) -> int | None:
+    rows = require_list(payload)
+    value = as_object(rows[0]).get("total") if rows else None
+    return int(value) if isinstance(value, str) and value.isdigit() else optional_int(value)
+
+
+def _reason(response: HttpResult) -> str | None:
+    """The publisher's own explanation, such as an unknown column."""
+    try:
+        body = response.json()
+    except (UpstreamError, ValueError):
+        return None
+    if not isinstance(body, dict):
+        return None
+    error = body.get("error")
+    message = body.get("message")
+    if message is None and isinstance(error, dict):
+        message = error.get("message") or error.get("query") or error.get("info")
+    if isinstance(message, list):
+        message = next(iter(message), None)
+    return " ".join(message.split())[:200] if isinstance(message, str) and message else None
+
+
 class PortalAdapter(SourceAdapter):
     def __init__(
-        self, http: HttpGateway, publisher: Publisher, *, timeout_seconds: float | None = None
+        self,
+        http: HttpGateway,
+        publisher: Publisher,
+        *,
+        timeout_seconds: float | None = None,
+        socrata_app_token: str | None = None,
     ) -> None:
         self.http = http
         self.publisher = publisher
         self._timeout_seconds = timeout_seconds
+        self._token = socrata_app_token if publisher.platform == "socrata" else None
         self.provider_id = publisher.id
         super().__init__()
 
@@ -106,8 +209,13 @@ class PortalAdapter(SourceAdapter):
             + (
                 (
                     CapabilityDescriptor(
+                        id="datasets.describe",
+                        summary="List one dataset's columns, types, row count and update date.",
+                        input_model=DescribeQuery,
+                    ),
+                    CapabilityDescriptor(
                         id="records.query",
-                        summary="Read public rows by dataset ID from this catalog.",
+                        summary="Filter, sort and count public rows by dataset ID.",
                         input_model=RowQuery,
                     ),
                 )
@@ -119,67 +227,307 @@ class PortalAdapter(SourceAdapter):
     def primitive_capabilities(self) -> set[str]:
         return {cap.id for cap in self.descriptor.capabilities}
 
+    async def _read(self, url: str, params: Mapping[str, str | int] | None = None) -> HttpResult:
+        """Read one page and turn a publisher refusal into something an agent can act on."""
+        pub = self.publisher
+        response = await self.http.get(
+            url,
+            params=params,
+            headers={"X-App-Token": self._token} if self._token else None,
+            allowed_hosts=(pub.host,),
+            timeout_seconds=self._timeout_seconds,
+        )
+        try:
+            ensure_success(response, provider=pub.id)
+        except UpstreamRateLimited as exc:
+            if pub.platform == "socrata" and not self._token:
+                raise UpstreamRateLimited(
+                    f"{pub.host} is limiting anonymous requests. Wait, or set a free Socrata "
+                    "app token in PERGAMON_SOCRATA_APP_TOKEN",
+                    retry_after=int(exc.headers["Retry-After"])
+                    if "Retry-After" in exc.headers
+                    else None,
+                    upstream_status=429,
+                    details={"free_token_help": "https://dev.socrata.com/docs/app-tokens"},
+                ) from exc
+            raise
+        except UpstreamRejected as exc:
+            if reason := _reason(response):
+                raise UpstreamRejected(
+                    f"{pub.id} returned HTTP {response.status_code}: {reason}",
+                    upstream_status=response.status_code,
+                    headers=exc.headers,
+                ) from exc
+            raise
+        return response
+
+    async def _ckan(self, action: str, params: dict[str, str | int]) -> tuple[HttpResult, JsonDict]:
+        response = await self._read(f"{self.publisher.base}/api/3/action/{action}", params)
+        envelope = as_object(response.json(), context="CKAN response")
+        if envelope.get("success") is not True:
+            raise UpstreamError(
+                "CKAN package lookup failed"
+                if action == "package_show"
+                else "CKAN datastore query failed"
+            )
+        return response, as_object(envelope.get("result"), context="CKAN result")
+
+    async def _scan(
+        self, resource_id: str, opts: RowQuery
+    ) -> tuple[HttpResult, JsonDict, JsonDict]:
+        """Filter rows here when the portal cannot, and say how much of the table was read."""
+        needed = {f.column for f in opts.filters} | ({opts.order_by} if opts.order_by else set())
+        params: dict[str, str | int] = {"resource_id": resource_id, "limit": _SCAN_PAGE}
+        if opts.select:
+            params["fields"] = ",".join(dict.fromkeys([*opts.select, *sorted(needed)]))
+        # Exact filters still run at the publisher, so only the rest needs reading.
+        exact = [f for f in opts.filters if f.op in ("eq", "in")]
+        if exact and (sent := ckan_exact(exact)):
+            params["filters"] = sent
+        rows: list[JsonDict] = []
+        read, size = 0, 0
+        while True:
+            response, result = await self._ckan("datastore_search", {**params, "offset": read})
+            columns = {
+                string_value(f.get("id"))
+                for f in as_list(result.get("fields")) or []
+                if isinstance(f, dict)
+            }
+            # A misspelled column would match nothing and look like an honest empty answer.
+            if columns and (unknown := needed - columns):
+                raise InvalidOptions(
+                    f"No such column: {', '.join(sorted(unknown))}",
+                    details={"columns": list(sorted(c for c in columns if c)[:80])},
+                )
+            page = [as_object(r) for r in require_list(result.get("records"))]
+            read += len(page)
+            size = optional_int(result.get("total")) or read
+            rows += [r for r in page if row_matches(r, opts.filters)]
+            if not page or read >= size or read >= _SCAN_LIMIT:
+                break
+        complete = read >= size
+        if opts.order_by:
+            rows = sort_rows(rows, opts.order_by, opts.descending)
+        window: list[JsonValue] = [
+            {k: v for k, v in r.items() if not opts.select or k in opts.select}
+            for r in rows[opts.offset : opts.offset + opts.limit]
+        ]
+        note = "This portal cannot run these filters, so Pergamon read the rows and filtered them."
+        if not complete:
+            note += " Only part of the table was read, so rows can be missing. Add an eq filter."
+        scan: JsonDict = {"rows_read": read, "rows_in_table": size, "complete": complete}
+        # A partial read cannot give a total.
+        total = len(rows) if complete else None
+        return response, {"records": window, "total": total}, {**scan, "note": note}
+
+    async def _tables(self, dataset_id: str) -> tuple[HttpResult, JsonDict, list[JsonDict]]:
+        """Read a CKAN package and the resources whose rows can be queried."""
+        response, package = await self._ckan("package_show", {"id": dataset_id})
+        tables = [
+            as_object(raw)
+            for raw in require_list(package.get("resources"), context="CKAN resources")
+            if isinstance(raw, dict)
+            and raw.get("datastore_active") is True
+            and string_value(raw.get("id"))
+        ]
+        return response, package, tables
+
+    async def _describe(self, dataset_id: str) -> AdapterResult:
+        pub = self.publisher
+        columns: list[JsonValue] = []
+        data: JsonDict = {"dataset_id": dataset_id}
+        urls: list[str] = []
+        if pub.platform == "socrata":
+            response = await self._read(f"{pub.base}/api/views/{dataset_id}.json")
+            urls.append(response.url)
+            view = as_object(response.json())
+            for raw in as_list(view.get("columns")) or []:
+                col = as_object(raw)
+                if name := string_value(col.get("fieldName")):
+                    columns.append(_column(name, col.get("dataTypeName"), col.get("name"), col))
+            epoch = view.get("rowsUpdatedAt")
+            updated = (
+                datetime.fromtimestamp(epoch, UTC).date().isoformat()
+                if isinstance(epoch, int)
+                else None
+            )
+            count = await self._read(
+                f"{pub.base}/resource/{dataset_id}.json", {"$select": "count(*) as total"}
+            )
+            urls.append(count.url)
+            data |= {
+                "title": string_value(view.get("name")),
+                "description": _short(view.get("description")),
+                "license": _text(as_object(view.get("license") or {}).get("name")),
+                "updated": updated,
+                "row_count": _total(count.json()),
+            }
+            title = string_value(view.get("name")) or dataset_id
+        elif pub.platform == "opendatasoft":
+            response = await self._read(
+                f"{pub.base}/api/explore/v2.1/catalog/datasets/{dataset_id}"
+            )
+            urls.append(response.url)
+            row = as_object(response.json())
+            for raw in as_list(row.get("fields")) or []:
+                col = as_object(raw)
+                if name := string_value(col.get("name")):
+                    columns.append(_column(name, col.get("type"), col.get("label"), col))
+            meta = as_object(as_object(row.get("metas") or {}).get("default") or {})
+            title = _text(meta.get("title")) or dataset_id
+            data |= {
+                "title": title,
+                "description": _short(meta.get("description")),
+                "license": _text(meta.get("license")),
+                "updated": string_value(meta.get("data_processed") or meta.get("modified")),
+                "row_count": optional_int(meta.get("records_count")),
+            }
+        elif pub.platform == "ckan":
+            response, package, tables = await self._tables(dataset_id)
+            urls.append(response.url)
+            title = _text(package.get("title")) or dataset_id
+            if tables:
+                key = str(tables[0]["id"])
+                rows, result = await self._ckan(
+                    "datastore_search", {"resource_id": key, "limit": 0}
+                )
+                urls.append(rows.url)
+                for raw in as_list(result.get("fields")) or []:
+                    col = as_object(raw)
+                    if (name := string_value(col.get("id"))) and name != "_id":
+                        info = as_object(col.get("info") or {})
+                        columns.append(_column(name, col.get("type"), info.get("label"), info))
+                data |= {"resource_id": key, "row_count": optional_int(result.get("total"))}
+            data |= {
+                "title": title,
+                "description": _short(package.get("notes")),
+                "license": _text(package.get("license_title")),
+                "updated": string_value(package.get("metadata_modified")),
+                "tables": [
+                    {"resource_id": str(t["id"]), "name": _text(t.get("name"))} for t in tables
+                ],
+            }
+        else:
+            raise UpstreamError("No record reader for this publisher")
+        data["columns"] = columns
+        return AdapterResult(
+            data=data,
+            primitives=[
+                Dataset(
+                    id=stable_id(pub.id, dataset_id),
+                    provider=pub.id,
+                    title=title[:300],
+                    name=title[:300],
+                    url=urls[0],
+                    identifiers={"dataset_id": dataset_id},
+                    publisher=pub.name,
+                    attributes={k: v for k, v in data.items() if k != "description"},
+                )
+            ],
+            source_urls=urls,
+            upstream_status=response.status_code,
+        )
+
     async def _rows(self, opts: RowQuery) -> AdapterResult:
         pub = self.publisher
         key = opts.dataset_id
         total: int | None = None
         resource_id: str | None = None
+        scan: JsonDict | None = None
+        urls: list[str] = []
+        params: dict[str, str | int]
+        if opts.resource_id and pub.platform != "ckan":
+            raise InvalidOptions("resource_id applies to CKAN portals only")
         if pub.platform == "socrata":
             url = f"{pub.base}/resource/{key}.json"
-            params = {"$limit": opts.limit, "$offset": opts.offset}
-            response = await self.http.get(url, params=params, allowed_hosts=(pub.host,))
-            ensure_success(response, provider=pub.id)
+            matching: dict[str, str | int] = {}
+            if opts.filters:
+                matching["$where"] = soql_where(opts.filters)
+            if opts.search:
+                matching["$q"] = opts.search
+            params = {"$limit": opts.limit, "$offset": opts.offset, **matching}
+            if opts.select:
+                params["$select"] = soql_select(opts.select)
+            if opts.order_by:
+                params["$order"] = soql_order(
+                    opts.order_by, opts.descending, opts.order_by in numeric_columns(opts.filters)
+                )
+            response = await self._read(url, params)
             payload = response.json()
+            if opts.include_total:
+                counted = await self._read(url, {"$select": "count(*) as total", **matching})
+                total = _total(counted.json())
+                urls.append(counted.url)
         elif pub.platform == "opendatasoft":
+            if opts.offset + opts.limit > 10_000:
+                raise InvalidOptions("This portal pages through 10,000 rows. Add a filter")
             url = f"{pub.base}/api/explore/v2.1/catalog/datasets/{key}/records"
             params = {"limit": opts.limit, "offset": opts.offset}
-            response = await self.http.get(url, params=params, allowed_hosts=(pub.host,))
-            ensure_success(response, provider=pub.id)
-            payload = response.json()
-            envelope = as_object(payload)
+            if where := odsql_where(opts.filters, opts.search):
+                params["where"] = where
+            if opts.select:
+                params["select"] = odsql_select(opts.select)
+            if opts.order_by:
+                params["order_by"] = odsql_order(opts.order_by, opts.descending)
+            response = await self._read(url, params)
+            envelope = as_object(response.json())
             total = optional_int(envelope.get("total_count"))
             payload = envelope.get("results")
         elif pub.platform == "ckan":
-            package = await self.http.get(
-                f"{pub.base}/api/3/action/package_show",
-                params={"id": key},
-                allowed_hosts=(pub.host,),
-                timeout_seconds=self._timeout_seconds,
-            )
-            ensure_success(package, provider=pub.id)
-            package_payload = as_object(package.json(), context="CKAN package")
-            if package_payload.get("success") is not True:
-                raise UpstreamError("CKAN package lookup failed")
-            package_result = as_object(package_payload.get("result"), context="CKAN package result")
-            resources = require_list(package_result.get("resources"), context="CKAN resources")
-            resource_id = next(
-                (
-                    value
-                    for raw in resources
-                    if isinstance(raw, dict)
-                    and raw.get("datastore_active") is True
-                    and (value := string_value(raw.get("id")))
-                ),
-                None,
-            )
-            if not resource_id:
+            _, _, tables = await self._tables(key)
+            keys = [str(t["id"]) for t in tables]
+            if not keys:
                 raise UpstreamError("Dataset has no datastore resource")
-            response = await self.http.get(
-                f"{pub.base}/api/3/action/datastore_search",
-                params={"resource_id": resource_id, "limit": opts.limit, "offset": opts.offset},
-                allowed_hosts=(pub.host,),
-                timeout_seconds=self._timeout_seconds,
-            )
-            ensure_success(response, provider=pub.id)
-            payload = response.json()
-            envelope = as_object(payload, context="CKAN datastore")
-            if envelope.get("success") is not True:
-                raise UpstreamError("CKAN datastore query failed")
-            result = as_object(envelope.get("result"), context="CKAN datastore result")
-            total = optional_int(result.get("total"))
+            if opts.resource_id and opts.resource_id not in keys:
+                raise InvalidOptions(
+                    "That resource has no queryable rows in this dataset",
+                    details={"resource_ids": list(keys)},
+                )
+            resource_id = opts.resource_id or keys[0]
+            exact = ckan_exact(opts.filters)
+            if exact is None:
+                if opts.search:
+                    raise InvalidOptions(
+                        "On CKAN portals, combine search with eq or in filters only"
+                    )
+                sql = ckan_sql(
+                    resource_id,
+                    opts.filters,
+                    select=opts.select,
+                    order_by=opts.order_by,
+                    descending=opts.descending,
+                    limit=opts.limit,
+                    offset=opts.offset,
+                )
+                try:
+                    response, result = await self._ckan("datastore_search_sql", {"sql": sql})
+                except UpstreamError as exc:
+                    if isinstance(exc, UpstreamRateLimited):
+                        raise
+                    # Many CKAN portals turn SQL off. Read the rows and filter them here instead.
+                    response, result, scan = await self._scan(resource_id, opts)
+                    total = optional_int(result.get("total"))
+            else:
+                params = {
+                    "resource_id": resource_id,
+                    "limit": opts.limit,
+                    "offset": opts.offset,
+                }
+                if opts.filters:
+                    params["filters"] = exact
+                if opts.search:
+                    params["q"] = opts.search
+                if opts.select:
+                    params["fields"] = ",".join(opts.select)
+                if opts.order_by:
+                    quoted = opts.order_by.replace('"', '""')
+                    params["sort"] = f'"{quoted}" {"desc" if opts.descending else "asc"}'
+                response, result = await self._ckan("datastore_search", params)
+                total = optional_int(result.get("total"))
             payload = result.get("records")
         else:
             raise UpstreamError("No record reader for this publisher")
+        urls.insert(0, response.url)
         rows = require_list(payload)
         if len(rows) > opts.limit:
             raise UpstreamError("Invalid row count")
@@ -208,14 +556,19 @@ class PortalAdapter(SourceAdapter):
                 )
             )
         end = opts.offset + len(rows)
-        more = len(rows) == opts.limit and (total is None or end < total) and end <= 9975
-        data = {"dataset_id": key, "records": rows, "count": len(rows)}
+        window = 10_000 - opts.limit if pub.platform == "opendatasoft" else 1_000_000
+        more = len(rows) == opts.limit and (total is None or end < total) and end <= window
+        data: JsonDict = {"dataset_id": key, "records": rows, "count": len(rows)}
+        if total is not None:
+            data["total"] = total
         if resource_id is not None:
             data["resource_id"] = resource_id
+        if scan is not None:
+            data["scan"] = scan
         return AdapterResult(
             data=data,
             primitives=items,
-            source_urls=[response.url],
+            source_urls=urls,
             upstream_status=response.status_code,
             page=Page(total=total, next_cursor=str(end) if more else None),
         )
@@ -318,6 +671,12 @@ class PortalAdapter(SourceAdapter):
             and isinstance(options, RowQuery)
         ):
             return await self._rows(options)
+        if (
+            capability_id == "datasets.describe"
+            and self.publisher.sample
+            and isinstance(options, DescribeQuery)
+        ):
+            return await self._describe(options.dataset_id)
         if capability_id != "datasets.search" or not isinstance(options, CatalogQuery):
             raise UpstreamError("Expected a dataset search")
         pub = self.publisher

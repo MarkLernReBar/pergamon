@@ -21,7 +21,8 @@ WORLDBANK_TIMEOUT_SECONDS = 70.0
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_prefix="PERGAMON_",
-        env_file=".env",
+        # A user file works wherever a client starts the server. A project file wins.
+        env_file=(Path.home() / ".config/pergamon/.env", ".env"),
         env_file_encoding="utf-8",
         extra="ignore",
     )
@@ -48,6 +49,7 @@ class Settings(BaseSettings):
     github_token: str | None = None
     companies_house_api_key: str | None = None
     nps_api_key: str | None = None
+    socrata_app_token: str | None = None
 
     wikipedia_language: str = Field(default="en", pattern=r"^[a-z-]{2,12}$")
     wordpress_sites: dict[str, str] = Field(

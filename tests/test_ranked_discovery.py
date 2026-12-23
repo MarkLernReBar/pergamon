@@ -115,7 +115,7 @@ PROVIDER_TASKS: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("spaceflight news about Starship", ("spaceflightnews",)),
     ("NASA images of the moon landing", ("nasaimages",)),
     # open data
-    ("search an open data portal for housing datasets", ("socrata", "ckan")),
+    ("search an open data portal for housing datasets", ("socrata", "ckan", "open-data-finder")),
     ("query a socrata dataset with soql", ("socrata",)),
     ("query an arcgis feature layer", ("arcgis",)),
     ("world bank gdp indicator for kenya", ("worldbank",)),
@@ -439,7 +439,7 @@ def test_punctuation_and_whitespace_are_ignored(registry: ProviderRegistry) -> N
 
 def test_empty_query_lists_every_provider_in_name_order(registry: ProviderRegistry) -> None:
     everything = registry.search("", limit=3000)
-    assert len(everything) == 1805
+    assert len(everything) == 1807
     assert {summary.id for summary in everything} == {
         adapter.provider_id for adapter in registry.all()
     }
@@ -451,14 +451,14 @@ def test_empty_query_lists_every_provider_in_name_order(registry: ProviderRegist
 def test_empty_capability_query_lists_capabilities_in_registry_order(
     registry: ProviderRegistry,
 ) -> None:
-    listed = registry.search_capabilities("", limit=3000)
+    listed = registry.search_capabilities("", limit=5000)
     expected = [
         (adapter.provider_id, capability.id)
         for adapter in registry.all()
         for capability in adapter.descriptor.capabilities
     ]
     assert [(match.provider, match.capability) for match in listed] == expected
-    assert len(listed) == 2857
+    assert len(listed) == 3761
     assert [
         (match.provider, match.capability) for match in registry.search_capabilities("", limit=3)
     ] == expected[:3]

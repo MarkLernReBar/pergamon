@@ -1,0 +1,57 @@
+name: Sales checks
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "41 10 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  questions:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - name: Ask 200 sales questions
+        env:
+          PERGAMON_CONTACT_EMAIL: MarkLernReBar@users.noreply.github.com
+        run: |
+          uv run --frozen python scripts/acceptance/sales/ask_questions.py --live --output sales.json > sales.md
+          cat sales.md >> "$GITHUB_STEP_SUMMARY"
+          python3 scripts/acceptance/sales/annotate.py sales.md
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sales-checks
+          path: sales.json
+          retention-days: 30
+
+  portals:
+    # Several requests to each of 901 publishers, so only when a person asks for it.
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - name: Filter one table on every portal
+        run: |
+          uv run --frozen python scripts/acceptance/sales/check_portals.py --output portals.jsonl > portals.md
+          cat portals.md >> "$GITHUB_STEP_SUMMARY"
+          python3 scripts/acceptance/sales/annotate.py portals.md
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: portal-checks
+          path: portals.jsonl
+          retention-days: 30

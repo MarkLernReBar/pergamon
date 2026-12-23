@@ -40,7 +40,12 @@ from pergamon.planning import PlanRequest, TaskPlan, build_plan
 from pergamon.private_files import write_private
 from pergamon.probe import plan_probe, run_probe
 from pergamon.providers.factory import build_adapters
-from pergamon.providers.lakehouse import import_form5500, import_osha_ita, lakehouse_status
+from pergamon.providers.lakehouse import (
+    import_fmcsa_fleets,
+    import_form5500,
+    import_osha_ita,
+    lakehouse_status,
+)
 from pergamon.questions import AskRequest, CitedTable, Report
 from pergamon.registry import ProviderRegistry
 from pergamon.research import (
@@ -51,6 +56,7 @@ from pergamon.research import (
     ResearchRequest,
     Topic,
 )
+from pergamon.sales_facts import fact_map, matching_facts
 from pergamon.sessions import SessionStore
 from pergamon.tables import csv_lines, query_digest
 from pergamon.taxonomy import category_summaries
@@ -127,13 +133,13 @@ def _parser() -> argparse.ArgumentParser:
     probe.add_argument("--fresh", action="store_true", help="Bypass cached results")
     lh = subparsers.add_parser(
         "lakehouse",
-        help="Inspect or import local Parquet lakehouse stores (Form 5500, OSHA ITA)",
+        help="Inspect or import local Parquet lakehouse stores (Form 5500, OSHA, FMCSA)",
     )
     lh_sub = lh.add_subparsers(dest="lakehouse_action", required=True)
     lh_status = lh_sub.add_parser("status", help="Show DuckDB and local store status")
     lh_status.add_argument("--store", type=Path, help="Override PERGAMON_LAKEHOUSE_DIR")
     lh_imp = lh_sub.add_parser("import", help="Convert a public CSV/ZIP into local Parquet")
-    lh_imp.add_argument("dataset", choices=["form5500", "osha-ita"])
+    lh_imp.add_argument("dataset", choices=["form5500", "osha-ita", "fmcsa-fleets"])
     lh_imp.add_argument("--file", required=True, type=Path, help="Downloaded public CSV or ZIP")
     lh_imp.add_argument("--store", type=Path, help="Target lakehouse directory")
     subparsers.add_parser("doctor", help="Check the install and available sources offline")
@@ -163,6 +169,10 @@ def _parser() -> argparse.ArgumentParser:
 
     coverage = subparsers.add_parser("coverage", help="Check which parts of a task are covered")
     coverage.add_argument("query", nargs="?", default="", help="Task, fit or provider keywords")
+    facts = subparsers.add_parser(
+        "facts", help="See which source holds a fact about a company, such as fleet size"
+    )
+    facts.add_argument("question", nargs="?", default="", help="Plain question. Omit to list all.")
     guides = subparsers.add_parser("skills", help="List offline skills or read one by name")
     guides.add_argument("name", nargs="?", help="Full skill name, e.g. pergamon-company")
     categories = subparsers.add_parser(
@@ -535,7 +545,7 @@ async def _agent(args: argparse.Namespace, service: Research, settings: Settings
                 payload["guidance"] += " Use continue_argv to fetch the next publisher window."
         else:
             for name in ("session", "storage", "citation", "next_page", "next_search",
-                         "refresh", "export"):
+                         "refresh", "table", "export"):
                 payload.pop(name, None)
             payload["storage"] = "unsaved"
             payload["guidance"] += " Use --session-dir on a run to retain citations and resume."
@@ -847,6 +857,15 @@ def main(argv: Sequence[str] | None = None) -> int:
         rows = task_coverage(args.query)
         print(json.dumps([row.model_dump(mode="json") for row in rows], indent=2))
         return 0 if rows else 1
+    if args.command == "facts":
+        known = fact_map()
+        matched = matching_facts(args.question) if args.question else list(known.facts)
+        fact_listing = {
+            "facts": [fact.model_dump(mode="json") for fact in matched],
+            "not_covered": [gap.model_dump(mode="json") for gap in known.not_covered],
+        }
+        print(json.dumps(fact_listing, indent=2, ensure_ascii=False))
+        return 0 if matched else 1
     if args.command == "lakehouse":
         settings = Settings()
         store = args.store or settings.lakehouse_dir
@@ -865,11 +884,12 @@ def main(argv: Sequence[str] | None = None) -> int:
             )
             return 2
         try:
-            receipt = (
-                import_form5500(args.file, store)
-                if args.dataset == "form5500"
-                else import_osha_ita(args.file, store)
-            )
+            importers = {
+                "form5500": import_form5500,
+                "osha-ita": import_osha_ita,
+                "fmcsa-fleets": import_fmcsa_fleets,
+            }
+            receipt = importers[args.dataset](args.file, store)
             print(json.dumps(receipt, indent=2))
             return 0
         except (PergamonError, ValueError, OSError) as exc:

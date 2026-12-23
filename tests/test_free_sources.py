@@ -102,6 +102,8 @@ def test_live_receipts_cover_published_examples():
         for p in data
         if p["id"] in locations
         for op in p["operations"]
+        # Column lookups and filters are checked by scripts/acceptance/sales/check_portals.py.
+        if op["id"] != "datasets.describe"
     }
     assert portal_examples == proofs["publishers"]
     assert proofs["alternatives"] == {_key(r.provider, r.capability, r.example) for r in routes()}

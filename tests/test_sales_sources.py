@@ -1,0 +1,294 @@
+"""Fleet search, dataset finding and Form D details."""
+
+from __future__ import annotations
+
+import httpx
+import pytest
+from pydantic import ValidationError
+
+from pergamon.http import HttpGateway
+from pergamon.providers.b2b_intelligence import (
+    FormDSearchInput,
+    SecFormDAdapter,
+    _issuer_match,
+    parse_form_d,
+)
+from pergamon.providers.sales_sources import (
+    CarrierSearch,
+    FindDatasets,
+    FmcsaCensusAdapter,
+    OpenDataFinder,
+)
+
+FORM_D = b"""<?xml version="1.0"?>
+<edgarSubmission>
+  <primaryIssuer>
+    <entityName>Acme Robotics, Inc.</entityName>
+    <issuerAddress><city>AUSTIN</city><stateOrCountry>TX</stateOrCountry></issuerAddress>
+    <issuerPhoneNumber>5125550100</issuerPhoneNumber>
+  </primaryIssuer>
+  <relatedPersonsList><relatedPersonInfo>
+    <relatedPersonName><firstName>Ada</firstName><lastName>Park</lastName></relatedPersonName>
+    <relatedPersonRelationshipList><relationship>Executive Officer</relationship>
+    <relationship>Director</relationship></relatedPersonRelationshipList>
+    <relationshipClarification>CEO</relationshipClarification>
+  </relatedPersonInfo></relatedPersonsList>
+  <offeringData>
+    <industryGroup><industryGroupType>Other Technology</industryGroupType></industryGroup>
+    <issuerSize><revenueRange>$1,000,001 - $5,000,000</revenueRange></issuerSize>
+    <typeOfFiling><newOrAmendment><isAmendment>false</isAmendment></newOrAmendment>
+    <dateOfFirstSale><value>2026-11-02</value></dateOfFirstSale></typeOfFiling>
+    <offeringSalesAmounts><totalOfferingAmount>Indefinite</totalOfferingAmount>
+    <totalAmountSold>12000000</totalAmountSold><totalRemaining>0</totalRemaining>
+    </offeringSalesAmounts>
+    <investors><totalNumberAlreadyInvested>9</totalNumberAlreadyInvested></investors>
+  </offeringData>
+</edgarSubmission>"""
+
+
+async def _run(settings, adapter, handler, capability, options):
+    http = HttpGateway(settings, transport=httpx.MockTransport(handler), resolve_dns=False)
+    try:
+        return await adapter(settings, http).execute(capability, options, request_id="unit")
+    finally:
+        await http.close()
+
+
+def test_form_d_facts() -> None:
+    facts = parse_form_d(FORM_D)
+    assert facts["amount_sold_usd"] == 12_000_000
+    assert facts["amount_offered_usd"] == "Indefinite"
+    assert facts["revenue_range"] == "$1,000,001 - $5,000,000"
+    assert facts["first_sale_date"] == "2026-11-02"
+    assert facts["investor_count"] == 9
+    assert facts["officers_and_directors"] == [
+        {"name": "Ada Park", "roles": ["Executive Officer", "Director"], "title": "CEO"}
+    ]
+
+
+@pytest.mark.parametrize(
+    ("issuer", "match"),
+    [
+        ("ACME ROBOTICS INC", "same_name"),
+        ("XYZ VC Acme Robotics-I, LLC", "name_inside_longer_name"),
+        ("Unrelated Fund LP", "mentioned_in_filing"),
+    ],
+)
+def test_a_fund_that_borrows_the_name_is_not_the_company(issuer: str, match: str) -> None:
+    assert _issuer_match("Acme Robotics", issuer) == match
+
+
+def _fact(value: int, start: str, end: str, filed: str = "2026-03-01") -> dict:
+    return {"value": value, "start": start, "end": end, "filed": filed, "form": "10-K"}
+
+
+def test_revenue_skips_quarters_and_labels_a_company_stopped_using() -> None:
+    from pergamon.providers.government import annual_revenue
+
+    years = annual_revenue(
+        [
+            ("Revenues", _fact(72, "2014-02-02", "2015-01-31", "2015-03-13")),
+            ("Revenues", _fact(10, "2018-10-01", "2018-12-31")),
+            ("NewLabel", _fact(106, "2025-02-02", "2026-01-31")),
+            ("NewLabel", _fact(100, "2024-02-04", "2025-02-01", "2025-03-01")),
+            ("NewLabel", _fact(101, "2024-02-04", "2025-02-01", "2026-03-01")),
+            ("Revenues", _fact(107, "2025-02-02", "2026-01-31")),
+        ]
+    )
+    assert [(y["period_end"], y["revenue"]) for y in years] == [
+        ("2026-01-31", 107),
+        ("2025-02-01", 101),
+        ("2015-01-31", 72),
+    ]
+
+
+async def test_form_d_says_when_only_outside_funds_use_the_name(settings) -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.host != "efts.sec.gov":
+            return httpx.Response(200, content=FORM_D)
+        source = {
+            "adsh": "0001-26-000001",
+            "ciks": ["0001234567"],
+            "display_names": ["ACME ROBOTICS A SERIES OF SOME FUND LLC  (CIK 0001234567)"],
+            "form": "D",
+            "file_date": "2026-01-02",
+            "biz_locations": [],
+            "inc_states": [],
+            "items": [],
+        }
+        hits = [{"_id": "0001-26-000001:primary_doc.xml", "_source": source}]
+        return httpx.Response(200, json={"hits": {"total": {"value": 1}, "hits": hits}})
+
+    query = FormDSearchInput(query="Acme Robotics")
+    result = await _run(settings, SecFormDAdapter, handler, "offerings.search", query)
+    assert result.data["filings_under_this_name"] == 0
+    assert "Do not report their amounts" in result.data["note"]
+
+
+async def test_form_d_lists_the_company_first_and_survives_one_bad_filing(settings) -> None:
+    def hit(name: str, number: int) -> dict:
+        adsh = f"0001-26-{number:06d}"
+        return {
+            "_id": f"{adsh}:primary_doc.xml",
+            "_source": {
+                "adsh": adsh,
+                "ciks": ["0001234567"],
+                "display_names": [f"{name}  (CIK 0001234567)"],
+                "form": "D",
+                "file_date": "2026-11-15",
+                "biz_locations": ["Austin, TX"],
+                "inc_states": ["DE"],
+                "items": ["06B"],
+            },
+        }
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.host == "efts.sec.gov":
+            hits = [hit("SPV Acme Robotics II, LLC", 1), hit("Acme Robotics, Inc.", 2)]
+            return httpx.Response(200, json={"hits": {"total": {"value": 2}, "hits": hits}})
+        if "000126000001" in request.url.path:
+            return httpx.Response(404)
+        return httpx.Response(200, content=FORM_D)
+
+    result = await _run(
+        settings,
+        SecFormDAdapter,
+        handler,
+        "offerings.search",
+        FormDSearchInput(query="Acme Robotics"),
+    )
+    company, vehicle = result.data["filings"]
+    assert company["issuer_match"] == "same_name"
+    assert company["amount_sold_usd"] == 12_000_000
+    assert vehicle["issuer_match"] == "name_inside_longer_name"
+    assert "details_error" in vehicle and "amount_sold_usd" not in vehicle
+    assert result.primitives[0].attributes["amount_sold_usd"] == 12_000_000
+
+
+async def test_carriers_search_builds_a_bounded_query(settings) -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        where = request.url.params["$where"]
+        assert "`phy_state` = 'OH'" in where
+        assert "`power_units`::number >= 10" in where
+        assert "`crgo_construct` = 'X'" in where
+        assert "`add_date` >= '20260101'" in where
+        if request.url.params["$select"].startswith("count"):
+            return httpx.Response(200, json=[{"total": "41"}])
+        row = {
+            "dot_number": "123",
+            "legal_name": "BUCKEYE PLUMBING LLC",
+            "phy_street": "1 MAIN ST",
+            "phy_city": "COLUMBUS",
+            "phy_state": "OH",
+            "phy_zip": "43004",
+            "power_units": "18",
+            "total_drivers": "20",
+            "hm_ind": "N",
+            "add_date": "20260214",
+            "mcs150_date": "20260809",
+            "status_code": "A",
+        }
+        return httpx.Response(200, json=[row])
+
+    result = await _run(
+        settings,
+        FmcsaCensusAdapter,
+        handler,
+        "carriers.search",
+        CarrierSearch(
+            name="plumbing",
+            state="oh",
+            min_trucks=10,
+            cargo="construction",
+            registered_since="2026-01-01",
+        ),
+    )
+    carrier = result.data["carriers"][0]
+    assert result.data["total"] == 41
+    assert (carrier["power_units"], carrier["counts_filed"]) == (18, "2026-08-09")
+    assert carrier["address"] == "1 MAIN ST, COLUMBUS OH 43004"
+
+
+@pytest.mark.parametrize("options", [{}, {"cargo": "coal"}, {"min_trucks": 9, "max_trucks": 2}])
+def test_carriers_search_needs_a_real_scope(options: dict) -> None:
+    with pytest.raises(ValidationError):
+        CarrierSearch(**options)
+
+
+async def test_finder_returns_only_tables_pergamon_can_query(settings) -> None:
+    def table(host: str, key: str, columns: list[str]) -> dict:
+        return {
+            "metadata": {"domain": host},
+            "resource": {
+                "id": key,
+                "name": "Building Permits",
+                "columns_field_name": columns,
+                "columns_name": columns,
+                "columns_datatype": ["Text"] * len(columns),
+                "updatedAt": "2026-12-23T00:00:00Z",
+            },
+        }
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(
+            200,
+            json={
+                "results": [
+                    table("data.cityofchicago.org", "ydr8-5enu", ["contractor", ":@region"]),
+                    table("data.cityofchicago.org", "aaaa-1111", ["ward"]),
+                    table("unknown.example.org", "bbbb-2222", ["contractor"]),
+                ]
+            },
+        )
+
+    result = await _run(
+        settings,
+        OpenDataFinder,
+        handler,
+        "datasets.find",
+        FindDatasets(query="building permits", column="contractor"),
+    )
+    (found,) = result.data["datasets"]
+    assert found["provider"] == "portal-data-cityofchicago-org"
+    assert found["columns"] == [{"id": "contractor", "type": "Text"}]
+    assert found["next_call"]["options"]["dataset_id"] == "ydr8-5enu"
+    assert result.data["matches_on_unregistered_portals"] == 1
+
+
+async def test_carriers_search_reads_a_local_copy_without_the_network(settings, tmp_path) -> None:
+    pytest.importorskip("duckdb")
+    from pergamon.providers.lakehouse import import_fmcsa_fleets
+
+    source = tmp_path / "it's a census.csv"
+    source.write_text(
+        "DOT_NUMBER,LEGAL_NAME,PHY_STATE,POWER_UNITS,STATUS_CODE,EMAIL_ADDRESS,CRGO_CONSTRUCT\n"
+        "1,O'BRIEN PLUMBING LLC,OH,9,A,x@example.org,X\n"
+        "2,BUCKEYE PLUMBING LLC,OH,18,A,,X\n"
+        "3,CAPITAL PLUMBING INC,OH,100,A,,\n"
+        "4,LAKE PLUMBING INC,MI,50,A,,X\n"
+        "5,OLD PLUMBING INC,OH,40,I,,X\n",
+        encoding="utf-8",
+    )
+    store = tmp_path / "store"
+    receipt = import_fmcsa_fleets(source, store)
+    assert receipt["row_count"] == 5
+
+    def offline(request: httpx.Request) -> httpx.Response:
+        raise AssertionError(f"Contacted {request.url}")
+
+    local = settings.model_copy(update={"lakehouse_dir": store})
+    search = CarrierSearch(name="plumbing", state="OH", min_trucks=10)
+    result = await _run(local, FmcsaCensusAdapter, offline, "carriers.search", search)
+    # 100 outranks 18 only when text is compared as a number.
+    assert [c["power_units"] for c in result.data["carriers"]] == [100, 18]
+    assert result.data["total"] == 2
+    assert result.data["local_copy_imported"]
+    assert "example.org" not in result.model_dump_json()
+
+    quoted = CarrierSearch(name="o'brien", state="OH")
+    found = await _run(local, FmcsaCensusAdapter, offline, "carriers.search", quoted)
+    assert found.data["total"] == 1
+
+    (tmp_path / "other.csv").write_text("a,b\n1,2\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="Not the FMCSA"):
+        import_fmcsa_fleets(tmp_path / "other.csv", store)

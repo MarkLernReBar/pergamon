@@ -326,7 +326,7 @@
     check(!win.location.href.includes("PubMed"), "Search text leaked into URL");
     check(!byId("scope").hidden && byId("category").hidden, "Task filter missing");
     byId("scope").querySelector("button").click();
-    check(byId("mobile").length === 1805 && byId("scope").hidden, "All providers did not reset");
+    check(byId("mobile").length === 1807 && byId("scope").hidden, "All providers did not reset");
     check(byId("mobile").value === "pubmed", "Leaving task scope lost the provider");
     byId("back-tasks").click();
     check(byId("sources").hidden && !byId("tasks").hidden && taskInput.value === "PubMed" &&
@@ -426,7 +426,24 @@
     status.textContent = "PASS · Operation checks, coverage, task search, paging, evidence, quick start, source filters, links and connection methods";
   }
 
+  async function checkRestaurants() {
+    const {doc, byId} = await openExplorer("../docs/index.html");
+    check(byId("story-count").textContent === "30 of 30 licenses" &&
+      byId("example-title").textContent.includes("Chicago"), "Restaurants are not the lead example");
+    byId("story-more").click();
+    check(doc.querySelectorAll(".story-row > a[href*='license_id=']").length === 30, "License citations missing");
+    const card = doc.querySelector(".story-feature:not([hidden])");
+    check(card && card.textContent.includes("KHAOSAN999 INC") && card.querySelectorAll("a").length === 2,
+      "Repeat operator callout missing");
+    const scope = byId("story-scope");
+    scope.selectedIndex = 1;
+    scope.dispatchEvent(new Event("change"));
+    check(byId("story-count").textContent === "2 of 30 licenses", "Shared account filter drift");
+    check(byId("plugin-install").textContent.startsWith("/plugin install pergamon"), "Install command missing");
+  }
+
   async function checkInvestigations() {
+    await checkRestaurants();
     const {win, doc, byId} = await openExplorer("../docs/#texas-bids");
     const search = byId("find-task");
     const query = value => {
@@ -442,7 +459,7 @@
     check(klein.textContent.includes("Klein ISD") && klein.textContent.includes("$379,276.44") &&
       klein.querySelectorAll(".cost").length === 1 && klein.querySelectorAll(".docs a").length === 9,
       "Klein prior cost or bid documents missing or duplicated");
-    const feature = doc.querySelector(".story-feature");
+    const feature = doc.querySelector(".story-feature:not([hidden])");
     const pages = feature ? [...feature.querySelectorAll("a")] : [];
     check(feature && !feature.hidden && feature.textContent.includes("15 January 2027, 2:00 PM") &&
       feature.textContent.includes("8 January 2027") && pages.some(a => a.hash === "#page=3") &&

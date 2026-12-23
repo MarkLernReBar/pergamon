@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 from datetime import date
 from typing import Literal, Self, cast
 from urllib.parse import quote
@@ -10,6 +11,7 @@ from pergamon.config import Settings
 from pergamon.contracts import AdapterResult, CapabilityDescriptor, Page, ProviderDescriptor
 from pergamon.errors import ProviderNotConfigured, ResourceNotFound, UpstreamError
 from pergamon.http import HttpGateway, ensure_success
+from pergamon.primitives import Observation
 from pergamon.providers.base import EmptyOptions, SourceAdapter
 from pergamon.providers.utils import as_list, as_object, optional_int
 from pergamon.sec_filings import (
@@ -675,6 +677,13 @@ class SECCompanyOptions(BaseModel):
     identifier: str = Field(min_length=1, max_length=80)
 
 
+class SECRevenueOptions(BaseModel):
+    identifier: str = Field(
+        min_length=1, max_length=80, description="Ticker (e.g. TGT) or numeric CIK."
+    )
+    years: int = Field(default=3, ge=1, le=10)
+
+
 class SECFilingsSearchOptions(BaseModel):
     identifier: str = Field(
         min_length=1,
@@ -696,6 +705,52 @@ class SECFilingsSearchOptions(BaseModel):
             return None
         normalized = " ".join(value.split()).upper()
         return normalized or None
+
+
+SEC_REVENUE_LABELS = (
+    "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "Revenues",
+    "RevenueFromContractWithCustomerIncludingAssessedTax",
+    "SalesRevenueNet",
+)
+
+
+def annual_revenue(
+    facts: list[tuple[str, dict[str, JsonValue]]],
+) -> list[dict[str, JsonValue]]:
+    """One full-year figure per period end, newest first. Quarters are never shown as years."""
+    best: dict[str, tuple[str, dict[str, JsonValue]]] = {}
+    for label, fact in facts:
+        start, end, value = fact.get("start"), fact.get("end"), fact.get("value")
+        if not (isinstance(start, str) and isinstance(end, str)):
+            continue
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            continue
+        # Fiscal years run 52 or 53 weeks.
+        if not 350 <= (date.fromisoformat(end) - date.fromisoformat(start)).days <= 380:
+            continue
+        held = best.get(end)
+        if held is not None:
+            held_value = held[1]["value"]
+            same = held[0] == label
+            # A later filing restates the same label. Across labels, the total is larger.
+            newer = str(fact.get("filed") or "") > str(held[1].get("filed") or "")
+            larger = isinstance(held_value, (int, float)) and value > held_value
+            if not (newer if same else larger):
+                continue
+        best[end] = (label, fact)
+    return [
+        {
+            "revenue": fact["value"],
+            "period_start": fact["start"],
+            "period_end": end,
+            "label": label,
+            "form": fact.get("form"),
+            "filed": fact.get("filed"),
+            "filing_url": fact.get("filing_index_url"),
+        }
+        for end, (label, fact) in sorted(best.items(), reverse=True)
+    ]
 
 
 class SECAdapter(SourceAdapter):
@@ -729,6 +784,14 @@ class SECAdapter(SourceAdapter):
                     id="companies.get",
                     summary="Get SEC company submissions by ticker or CIK.",
                     input_model=SECCompanyOptions,
+                ),
+                CapabilityDescriptor(
+                    id="companies.revenue",
+                    summary=(
+                        "Get a public company's annual revenue for its latest fiscal years by "
+                        "ticker or CIK, with the filing behind each year."
+                    ),
+                    input_model=SECRevenueOptions,
                 ),
                 CapabilityDescriptor(
                     id="filings.search",
@@ -770,13 +833,14 @@ class SECAdapter(SourceAdapter):
         )
 
     def primitive_capabilities(self) -> set[str]:
-        return {"companies.search", "financials.concept", "filings.history"}
+        return {"companies.search", "companies.revenue", "financials.concept", "filings.history"}
 
     async def execute(
         self, capability_id: str, options: BaseModel, *, request_id: str
     ) -> AdapterResult:
         if capability_id not in (
             "companies.get",
+            "companies.revenue",
             "filings.search",
             "companies.search",
             "financials.concept",
@@ -786,6 +850,8 @@ class SECAdapter(SourceAdapter):
         self.check_configuration()
         if capability_id == "companies.search":
             return await self._company_search(cast(SECCompanySearchOptions, options))
+        if capability_id == "companies.revenue":
+            return await self._revenue(cast(SECRevenueOptions, options))
         if capability_id == "financials.concept":
             return await self._concept(cast(SECConceptOptions, options))
         if capability_id == "filings.history":
@@ -862,6 +928,68 @@ class SECAdapter(SourceAdapter):
             page=Page(next_cursor=str(end) if end < len(matches) else None, total=len(matches)),
             primitives=[organization_primitive(self.provider_id, row) for row in window],
             attribution="U.S. Securities and Exchange Commission",
+        )
+
+    async def _revenue(self, options: SECRevenueOptions) -> AdapterResult:
+        """Companies change the label they report revenue under, so one label can be years old."""
+        cik, company, urls = await self._submissions(options.identifier)
+        cik = cik.zfill(10)
+        results = await asyncio.gather(
+            *(
+                self._http.get(
+                    f"{SEC_CONCEPT_ROOT}/CIK{cik}/us-gaap/{label}.json",
+                    allowed_hosts=("data.sec.gov",),
+                )
+                for label in SEC_REVENUE_LABELS
+            )
+        )
+        facts: list[tuple[str, dict[str, JsonValue]]] = []
+        for label, result in zip(SEC_REVENUE_LABELS, results, strict=True):
+            if result.status_code == 404:
+                continue
+            ensure_success(result, provider=self.provider_id)
+            urls.append(result.url)
+            units = as_object(as_object(result.json(), context="SEC concept").get("units"))
+            if "USD" not in units:
+                continue
+            concept = parse_concept(
+                as_object(result.json()), cik=cik, taxonomy="us-gaap", concept=label, unit="USD"
+            )
+            facts += [(label, fact) for fact in concept.facts]
+        years = annual_revenue(facts)[: options.years]
+        if not years:
+            raise ResourceNotFound(
+                f"No annual revenue in US dollars for {options.identifier} under the usual "
+                "labels. Read its latest 10-K, 20-F or 40-F with filings.search"
+            )
+        name = str(company.get("name") or options.identifier)
+        return AdapterResult(
+            data={
+                "company": {"cik": cik, "name": name},
+                "currency": "USD",
+                "annual_revenue": cast(JsonValue, years),
+                "latest_period_end": years[0]["period_end"],
+                "note": (
+                    "Fiscal years as filed, newest first. Check latest_period_end. If two labels "
+                    "report the same year, the larger total is shown."
+                ),
+            },
+            source_urls=urls,
+            attribution="U.S. Securities and Exchange Commission",
+            primitives=[
+                Observation(
+                    id=f"sec:revenue:{cik}:{year['period_end']}",
+                    provider=self.provider_id,
+                    title=f"{name} revenue, year ending {year['period_end']}",
+                    metric="annual_revenue",
+                    value=year["revenue"],
+                    unit="USD",
+                    url=str(year["filing_url"]) if year["filing_url"] else None,
+                    identifiers={"cik": cik},
+                    dimensions={"period_end": year["period_end"], "label": year["label"]},
+                )
+                for year in years
+            ],
         )
 
     async def _concept(self, options: SECConceptOptions) -> AdapterResult:

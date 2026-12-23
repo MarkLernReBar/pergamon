@@ -1,0 +1,311 @@
+{
+ "observed": "2026-12-23",
+ "source": "https://data.cityofchicago.org/resource/r5kz-chrr.json?%24limit=100&%24offset=0&%24select=account_number%2Clegal_name%2Cdoing_business_as_name%2Caddress%2Cdate_issued%2Clicense_id%2Cbusiness_activity&%24where=application_type%3D%27ISSUE%27+AND+license_status%3D%27AAI%27+AND+license_description%3D%27Retail+Food+Establishment%27+AND+date_issued+%3E%3D+%272026-12-01T00%3A00%3A00%27+AND+date_issued+%3C+%272026-12-24T00%3A00%3A00%27&%24order=account_number",
+ "window": [
+  "2026-12-09",
+  "2026-12-21"
+ ],
+ "scope": "Retail Food Establishment licenses issued on an initial application, whose activity mentions a dining area.",
+ "licenses": [
+  {
+   "license": "3082395",
+   "account": "526227",
+   "name": "De Colores Mexican Grill",
+   "legal_name": "De Colores Mexican Grill LLC",
+   "address": "5403 N CLARK ST",
+   "issued": "2026-12-09",
+   "seating": true,
+   "activity": "Preparation of Food and Dining on Premises With Seating"
+  },
+  {
+   "license": "3095627",
+   "account": "512994",
+   "name": "SeoulSpice",
+   "legal_name": "SEOULSPICE, INC",
+   "address": "233 S WACKER DR LEVEL 01 L1-B4",
+   "issued": "2026-12-09",
+   "seating": false,
+   "activity": "Sale of Food Prepared Onsite Without Dining Area"
+  },
+  {
+   "license": "3108605",
+   "account": "492687",
+   "name": "Taqueria Misantla Ver",
+   "legal_name": "TAQUERIA MISANTLA VER, INC.",
+   "address": "3233 W CERMAK RD",
+   "issued": "2026-12-09",
+   "seating": true,
+   "activity": "Sale of Food Prepared Onsite With Dining Area"
+  },
+  {
+   "license": "3109212",
+   "account": "532599",
+   "name": "Varold’s",
+   "legal_name": "VAROLDS CHICAGO LLC",
+   "address": "7167 S EXCHANGE AVE 1ST",
+   "issued": "2026-12-09",
+   "seating": false,
+   "activity": "Sale of Food Prepared Onsite Without Dining Area"
+  },
+  {
+   "license": "3113105",
+   "account": "532777",
+   "name": "Comida Chimba",
+   "legal_name": "Comida Chimba LLC",
+   "address": "5254 S ASHLAND AVE 1",
+   "issued": "2026-12-09",
+   "seating": true,
+   "activity": "Sale of Food Prepared Onsite With Dining Area"
+  },
+  {
+   "license": "3060811",
+   "account": "8636",
+   "name": "The Art of Pizza",
+   "legal_name": "THE ART OF PIZZA INC",
+   "address": "3033 -3039 N ASHLAND AVE 1ST",
+   "issued": "2026-12-10",
+   "seating": true,
+   "activity": "Preparation of Food and Dining on Premises With Seating"
+  },
+  {
+   "license": "3082898",
+   "account": "526688",
+   "name": "ATK Andys Thai Kitchen",
+   "legal_name": "KHAOSAN999 INC",
+   "address": "950 W DIVERSEY PKWY",
+   "issued": "2026-12-10",
+   "seating": true,
+   "activity": "Preparation of Food and Dining on Premises With Seating"
+  },
+  {
+   "license": "3096175",
+   "account": "81365",
+   "name": "Sodexo America",
+   "legal_name": "SODEXO AMERICA, LLC",
+   "address": "151 N FRANKLIN ST",
+   "issued": "2026-12-10",
+   "seating": true,
+   "activity": "Sale of Food Prepared Onsite With Dining Area | Preparation and Sale of Coffee and/or Drinks"
+  },
+  {
+   "license": "3099870",
+   "account": "488007",
+   "name": "Goddess and the Baker Bake House",
+   "legal_name": "JTE BAKERY LLC",
+   "address": "2032 W HUBBARD ST 1ST",
+   "issued": "2026-12-10",
+   "seating": false,
+   "activity": "Sale of Food Prepared Onsite Without Dining Area"
+  },
+  {
+   "license": "3100683",
+   "account": "530977",
+   "name": "Luxury Sweet Bakery",
+   "legal_name": "LUXURY SWEET BAKERY, INC.",
+   "address": "3339 N HARLEM AVE",
+   "issued": "2026-12-11",
+   "seating": true,
+   "activity": "Sale of Food Prepared Onsite With Dining Area"
+  },
+  {
+   "license": "3105047",
+   "account": "531901",
+   "name": "Omakai Sushi",
+   "legal_name": "Omakai Sushi Fulton LLC",
+   "address": "951 W FULTON MARKET 1ST & LL",
+   "issued": "2026-12-11",
+   "seating": true,
+   "activity": "Preparation of Food and Dining on Premises With Seating"
+  },
+  {
+   "license": "3031147",
+   "account": "517009",
+   "name": "Qamaria Yemeni Coffee",
+   "legal_name": "YEMENI COFFEE SHOP KEDZIE LLC",
+   "address": "4728-4730 N KEDZIE AVE 1",
+   "issued": "2026-12-14",
+   "seating": true,
+   "activity": "Sale of Food Prepared Onsite With Dining Area"
+  },
+  {
+   "license": "3086183",
+   "account": "527230",
+   "name": "The Original NYC Halal Eats Two",
+   "legal_name": "THE ORIGINAL NYC HALAL EATS TWO, INC.",
+   "address": "1247 S WESTERN AVE 1ST",
+   "issued": "2026-12-14",
+   "seating": false,
+   "activity": "Sale of Food Prepared Onsite Without Dining Area"
+  },
+  {
+   "license": "3086561",
+   "account": "527502",
+   "name": "Ducap",
+   "legal_name": "333 WOLF POINT LLC",
+   "address": "333 W WOLF POINT PLZ LL",
+   "issued": "2026-12-14",
+   "seating": true,
+   "activity": "Preparation of Food and Dining on Premises With Seating"
+  },
+  {
+   "license": "3104784",
+   "account": "531717",
+   "name": "Miles Tavern",
+   "legal_name": "1510 W Fulton Restaurant LLC",
+   "address": "1512-1514 W FULTON ST",
+   "issued": "2026-12-14",
+   "seating": true,
+   "activity": "Preparation of Food and Dining on Premises With Seating"
+  },
+  {
+   "license": "3108579",
+   "account": "532128",
+   "name": "Masala Bowl",
+   "legal_name": "RUKI LLC",
+   "address": "3166-3168 N CLARK ST",
+   "issued": "2026-12-14",
+   "seating": true,
+   "activity": "Preparation of Food and Dining on Premises With Seating"
+  },
+  {
+   "license": "3108737",
+   "account": "532253",
+   "name": "4 Suns Kitchen",
+   "legal_name": "JEAN-PAUL GLAPION LLC",
+   "address": "6966 N GLENWOOD AVE",
+   "issued": "2026-12-14",
+   "seating": true,
+   "activity": "Sale of Food Prepared Onsite With Dining Area"
+  },
+  {
+   "license": "3108824",
+   "account": "532322",
+   "name": "Tasty Burger & Chicken",
+   "legal_name": "TASTY BURGER & CHICKEN, INC.",
+   "address": "901 N PULASKI RD",
+   "issued": "2026-12-14",
+   "seating": false,
+   "activity": "Sale of Food Prepared Onsite Without Dining Area"
+  },
+  {
+   "license": "3113513",
+   "account": "533096",
+   "name": "Mr Pollo - Lawrence",
+   "legal_name": "MR POLLO - LAWRENCE LLC",
+   "address": "4477 W LAWRENCE AVE 1",
+   "issued": "2026-12-15",
+   "seating": true,
+   "activity": "Sale of Food Prepared Onsite With Dining Area"
+  },
+  {
+   "license": "3095746",
+   "account": "526688",
+   "name": "Chiang Mai Night Bazaar",
+   "legal_name": "KHAOSAN999 INC",
+   "address": "215 W NORTH AVE",
+   "issued": "2026-12-16",
+   "seating": true,
+   "activity": "Preparation of Food and Dining on Premises With Seating"
+  },
+  {
+   "license": "3113581",
+   "account": "533139",
+   "name": "Colombia Bonita",
+   "legal_name": "COLOMBIA BONITA LLC",
+   "address": "4612 S ASHLAND AVE 1",
+   "issued": "2026-12-16",
+   "seating": true,
+   "activity": "Sale of Food Prepared Onsite With Dining Area"
+  },
+  {
+   "license": "3113643",
+   "account": "533165",
+   "name": "El Bojaso Nica Restaurant",
+   "legal_name": "EL BOJASO NICA RESTAURANT, INC",
+   "address": "6706 W BELMONT AVE",
+   "issued": "2026-12-16",
+   "seating": true,
+   "activity": "Sale of Food Prepared Onsite With Dining Area"
+  },
+  {
+   "license": "3100334",
+   "account": "499845",
+   "name": "Amazing Lights",
+   "legal_name": "AMAZING LIGHTS INC.,",
+   "address": "225 S CANAL ST 11",
+   "issued": "2026-12-17",
+   "seating": false,
+   "activity": "Sale of Food Prepared Onsite Without Dining Area"
+  },
+  {
+   "license": "3104898",
+   "account": "531805",
+   "name": "Windy City Gyros",
+   "legal_name": "WINDY CITY GYROS LLC",
+   "address": "225 W PERSHING RD 1ST",
+   "issued": "2026-12-17",
+   "seating": true,
+   "activity": "Sale of Food Prepared Onsite With Dining Area"
+  },
+  {
+   "license": "3095766",
+   "account": "529414",
+   "name": "Molly’s Cupcakes",
+   "legal_name": "SOUTH LOOP DEVELOPMENT LLC",
+   "address": "333 N MICHIGAN AVE 140",
+   "issued": "2026-12-18",
+   "seating": false,
+   "activity": "Sale of Food Prepared Onsite Without Dining Area"
+  },
+  {
+   "license": "3108392",
+   "account": "531979",
+   "name": "Experience 868",
+   "legal_name": "Asolo LLC",
+   "address": "868 N FRANKLIN ST 1ST FL & MEZZ",
+   "issued": "2026-12-18",
+   "seating": true,
+   "activity": "Preparation of Food and Dining on Premises With Seating"
+  },
+  {
+   "license": "3113618",
+   "account": "533175",
+   "name": "Pho 891 Vietnamese Kitchen",
+   "legal_name": "Pho 891 LLC",
+   "address": "2916 W IRVING PARK RD 1",
+   "issued": "2026-12-18",
+   "seating": true,
+   "activity": "Preparation of Food and Dining on Premises With Seating"
+  },
+  {
+   "license": "3108741",
+   "account": "460764",
+   "name": "Moon Bowls",
+   "legal_name": "SALTED INC.",
+   "address": "2255 W TAYLOR ST",
+   "issued": "2026-12-21",
+   "seating": false,
+   "activity": "Sale of Food Prepared Onsite Without Dining Area"
+  },
+  {
+   "license": "3113101",
+   "account": "532774",
+   "name": "Kohinoor Bar and Grill",
+   "legal_name": "KOHINOOR BAR AND GRILL LIMITED",
+   "address": "1450 W WEBSTER AVE",
+   "issued": "2026-12-21",
+   "seating": true,
+   "activity": "Preparation of Food and Dining on Premises With Seating"
+  },
+  {
+   "license": "3113668",
+   "account": "533224",
+   "name": "Shiki Buffet",
+   "legal_name": "BUSY BUFFET INC",
+   "address": "6249 N MCCORMICK RD",
+   "issued": "2026-12-21",
+   "seating": true,
+   "activity": "Preparation of Food and Dining on Premises With Seating"
+  }
+ ]
+}

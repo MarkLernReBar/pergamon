@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
 
 import httpx
@@ -322,9 +323,41 @@ async def test_carriers_search_sends_the_token_to_the_version_that_accepts_it(se
 
 async def test_a_slow_fleet_register_says_so(settings) -> None:
     def handler(request: httpx.Request) -> httpx.Response:
-        assert request.extensions["timeout"]["read"] == 110
+        assert request.extensions["timeout"]["read"] == 240
         raise httpx.ReadTimeout("slow", request=request)
 
     token = settings.model_copy(update={"socrata_app_token": "free-token"})
-    with pytest.raises(UpstreamError, match="did not answer within 110 seconds"):
+    with pytest.raises(UpstreamError, match="did not answer within 240 seconds"):
         await _run(token, FmcsaCensusAdapter, handler, "carriers.search", CarrierSearch(state="OH"))
+
+
+async def test_a_slow_fleet_search_can_be_collected_by_asking_again(settings) -> None:
+    release = asyncio.Event()
+    sent = 0
+
+    async def handler(request: httpx.Request) -> httpx.Response:
+        nonlocal sent
+        sent += 1
+        await release.wait()
+        if json.loads(request.content)["query"].startswith("SELECT count(*)"):
+            return httpx.Response(200, json=[{"total": "1"}])
+        return httpx.Response(200, json=[{"dot_number": "7", "legal_name": "ACME"}])
+
+    patient = settings.model_copy(
+        update={"socrata_app_token": "free-token", "slow_search_wait_seconds": 0.05}
+    )
+    http = HttpGateway(patient, transport=httpx.MockTransport(handler), resolve_dns=False)
+    adapter = FmcsaCensusAdapter(patient, http)
+    search = CarrierSearch(state="OH")
+    try:
+        for _ in range(2):
+            with pytest.raises(UpstreamError, match="exactly the same options") as caught:
+                await adapter.execute("carriers.search", search, request_id="unit")
+            assert caught.value.headers["Retry-After"] == "30"
+        release.set()
+        result = await adapter.execute("carriers.search", search, request_id="unit")
+        assert result.data["total"] == 1
+        # Asking again waited on the same search and did not start another.
+        assert sent == 2
+    finally:
+        await http.close()

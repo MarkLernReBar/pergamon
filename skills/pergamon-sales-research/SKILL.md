@@ -135,6 +135,9 @@ the CLI is missing, replace `pergamon` with
 pergamon call fmcsa-fleets carriers.search --options '{"name":"plumbing","state":"OH","min_trucks":10,"limit":10}'
 ```
 
+A new fleet search can take a minute or more. If the call says FMCSA is still working, wait 30
+seconds and send exactly the same options again. Do not change them, or the search starts over.
+
 FMCSA refuses most anonymous fleet searches. If the call reports a limit, look up single companies
 with `fmcsa-safer:carriers.get`, which needs nothing. For lists, tell the user to put a
 [free Socrata app token](https://dev.socrata.com/docs/app-tokens) in `~/.config/pergamon/.env` as

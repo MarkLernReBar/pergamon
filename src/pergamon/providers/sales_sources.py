@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import asyncio
 import re
+import time
 from datetime import UTC, date, datetime
 from typing import Literal, cast
 
@@ -28,7 +29,6 @@ from pergamon.providers.base import SourceAdapter
 from pergamon.providers.lakehouse import FMCSA_FLEETS_PARQUET, query_fmcsa_fleets
 from pergamon.providers.portals import publishers
 from pergamon.providers.table_query import (
-    SODA3_TIMEOUT_SECONDS,
     Filter,
     duckdb_where,
     soda3_body,
@@ -37,6 +37,10 @@ from pergamon.providers.table_query import (
 )
 from pergamon.providers.utils import as_list, as_object, optional_int
 
+# The register has millions of rows and version 3 can take minutes on a new question.
+_FLEET_TIMEOUT_SECONDS = 240.0
+_KEEP_FINISHED_SECONDS = 900.0
+_MAX_RUNNING = 6
 _TOKEN_HELP = "https://dev.socrata.com/docs/app-tokens"
 
 # Readable cargo names for the register's flag columns.
@@ -199,6 +203,8 @@ class FmcsaCensusAdapter(SourceAdapter):
         self._http = http
         self._token = settings.socrata_app_token
         self._store = settings.lakehouse_dir
+        self._wait = settings.slow_search_wait_seconds
+        self._searches: dict[str, tuple[float, asyncio.Task[AdapterResult]]] = {}
         super().__init__()
 
     def primitive_capabilities(self) -> set[str]:
@@ -236,13 +242,13 @@ class FmcsaCensusAdapter(SourceAdapter):
                     json_body=soda3_body(params),
                     headers={"X-App-Token": self._token},
                     allowed_hosts=(self.host,),
-                    timeout_seconds=SODA3_TIMEOUT_SECONDS,
+                    timeout_seconds=_FLEET_TIMEOUT_SECONDS,
                 )
             except UpstreamError as exc:
                 if not isinstance(exc.__cause__, httpx.TimeoutException):
                     raise
                 raise UpstreamError(
-                    f"FMCSA did not answer within {SODA3_TIMEOUT_SECONDS:.0f} seconds. Its "
+                    f"FMCSA did not answer within {_FLEET_TIMEOUT_SECONDS:.0f} seconds. Its "
                     "register is large. Import the file once with pergamon lakehouse for fast "
                     "searches, or look up one company with fmcsa-safer:carriers.get"
                 ) from exc
@@ -295,6 +301,36 @@ class FmcsaCensusAdapter(SourceAdapter):
             return self._result(
                 options, cast(JsonValue, rows), matched, [self.descriptor.homepage], copied
             )
+        if self._wait is None or not self._token:
+            return await self._live(options)
+        return await self._patiently(options, self._wait)
+
+    async def _patiently(self, options: CarrierSearch, wait: float) -> AdapterResult:
+        """Hand back a slow search when it finishes, even if the first caller had to leave."""
+        now = time.monotonic()
+        for old, (started, held) in list(self._searches.items()):
+            if held.done() and now - started > _KEEP_FINISHED_SECONDS:
+                del self._searches[old]
+        key = options.model_dump_json()
+        if key not in self._searches:
+            if sum(not held.done() for _, held in self._searches.values()) >= _MAX_RUNNING:
+                raise UpstreamError(
+                    "Several fleet searches are still running. Collect one of those first",
+                    headers={"Retry-After": "30"},
+                )
+            self._searches[key] = (now, asyncio.create_task(self._live(options)))
+        task = self._searches[key][1]
+        done, _ = await asyncio.wait({task}, timeout=wait)
+        if not done:
+            raise UpstreamError(
+                "FMCSA is still working on this search. It is running in the background. Call "
+                "again with exactly the same options in 30 seconds to collect the answer",
+                headers={"Retry-After": "30"},
+            )
+        self._searches.pop(key, None)
+        return task.result()
+
+    async def _live(self, options: CarrierSearch) -> AdapterResult:
         where = soql_where(options.filters())
         response, counted = await asyncio.gather(
             self._read(

@@ -674,6 +674,8 @@ def create_server(settings: Settings | None = None, *, compact: bool = False) ->
 def main(*, compact: bool = False, enable_ask: bool = False) -> None:
     logging.getLogger("httpx").setLevel(logging.WARNING)
     settings = Settings(enable_ask=True) if enable_ask else Settings()
+    if settings.slow_search_wait_seconds is None:
+        settings.slow_search_wait_seconds = 45.0
     create_server(settings, compact=compact).run(transport="stdio")
 
 

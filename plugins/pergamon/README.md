@@ -31,8 +31,8 @@ Claude previews which publishers it will contact before it reads anything live. 
 
 ## What you get
 
-- **21 guides** in `skills/`, starting with [prospects](skills/pergamon-prospects/SKILL.md). [See them all](../../docs/skills.md).
-- **The Pergamon MCP server**, declared in `.mcp.json`, with 1,805 providers and 2,857 operations.
+- **22 guides** in `skills/`, starting with [prospects](skills/pergamon-prospects/SKILL.md). [See them all](../../docs/skills.md).
+- **The Pergamon MCP server**, declared in `.mcp.json`, with 1,807 providers and 3,760 operations.
 - **Commands.** `/pergamon:pergamon-research` investigates a question, `/pergamon:pergamon-providers` finds a source and `/pergamon:pergamon-execute` runs one operation.
 - **A research agent**, `pergamon-data-scout`, for longer lookups.
 

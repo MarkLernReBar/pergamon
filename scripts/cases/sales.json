@@ -1,0 +1,4 @@
+[
+  {"provider": "fmcsa-census", "capability": "carriers.search", "options": {"name": "plumbing", "state": "OH", "min_trucks": 10, "limit": 2}},
+  {"provider": "open-data-finder", "capability": "datasets.find", "options": {"query": "building permits", "column": "contractor", "limit": 3}}
+]

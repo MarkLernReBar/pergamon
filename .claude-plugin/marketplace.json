@@ -12,7 +12,7 @@
       "name": "pergamon",
       "source": "./plugins/pergamon",
       "displayName": "Pergamon",
-      "description": "Ask who is opening, bidding, hiring or switching software. Claude reads the public records across 1,805 sources and links every answer to its source. Free and open source.",
+      "description": "Ask who is opening, bidding, hiring or switching software. Claude reads the public records across 1,807 sources and links every answer to its source. Free and open source.",
       "category": "research",
       "keywords": ["public-records", "open-data", "prospecting", "research", "mcp"]
     }

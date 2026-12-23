@@ -73,6 +73,7 @@ class Outcome(BaseModel):
     found: bool | None
     live: Literal["passed", "empty", "failed", "not_run"] = "not_run"
     detail: str | None = None
+    value: str | None = Field(default=None, description="What came back, for a person to check")
 
 
 def load() -> list[Question]:
@@ -131,6 +132,7 @@ async def evaluate(live: bool, only: str | None = None) -> list[Outcome]:
                         data = result.model_dump(mode="json")["data"]
                         missing = [p for p in q.expect if not dig(data, p)]
                         row.live = "empty" if missing else "passed"
+                        row.value = json.dumps([dig(data, p) for p in q.expect])[:160]
                         row.detail = f"no value at {', '.join(missing)}" if missing else None
                     except (PergamonError, TimeoutError) as exc:
                         row.live = "failed"
@@ -181,6 +183,9 @@ def main() -> None:
         payload = [r.model_dump(exclude_none=True) for r in rows]
         args.output.write_text(json.dumps(payload, indent=1, ensure_ascii=False) + "\n")
     print(summary(rows))
+    if args.live:
+        print("\n### Values to check by eye\n")
+        print("\n".join(f"- {r.id} {r.question} {r.value}" for r in rows if r.value))
 
 
 if __name__ == "__main__":

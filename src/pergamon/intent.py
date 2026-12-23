@@ -642,7 +642,7 @@ def _ground(registry: ProviderRegistry, text: str, route: Route) -> Route:
         return route
     if route.calls[0].provider == "internetarchive" and route.calls[0].capability == "items.get":
         return route
-    ranked = registry.rank_capabilities(text, limit=3)
+    ranked = registry.rank_capabilities(text, limit=3, facts=False)
     if any(
         c.capability == "city.postal_codes"
         or c.capability == "places.reverse"

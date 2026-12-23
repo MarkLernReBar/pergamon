@@ -43,7 +43,7 @@ Use `execute` when you need rows or numbers. `read_records` shortens records for
 | Listed phones, addresses and contacts | `yellowpages:businesses.search`<br>`allbiz:businesses.search`<br>`bbb:businesses.search` | Directory listings can be old. Never present an email or title from one as verified. |
 | Medical practices and clinicians | `npi:providers.search` | US registrations. A registration does not prove an office is open. |
 | Hospital beds | `cms-hospitals:hospitals.search` | US hospitals that file Medicare cost reports. |
-| Bank assets, deposits, branches and owners | `fdic-banks:institutions.search`<br>`fdic-banks:financials.get`<br>`fdic-banks:locations.search` | FDIC-insured banks. Credit unions are not covered. |
+| Bank assets, deposits, branches and owners | `fdic-banks:institutions.search`<br>`fdic-banks:deposits.branches`<br>`fdic-banks:locations.search`<br>`fdic-banks:financials.get` | FDIC-insured banks. Credit unions are not covered. |
 | Customer complaints about lenders | `cfpb-complaints:complaints.aggregate`<br>`cfpb-complaints:complaints.search` | US consumer finance companies. |
 | US federal contracts and grants won | `usaspending:awards.search`<br>`usaspending:awards.get` | Awards already made. It does not list open bids. |
 | Public tenders in Europe | `ted:notices.search` | Tenders above EU publication thresholds. |

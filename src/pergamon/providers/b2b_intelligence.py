@@ -245,8 +245,8 @@ class SecFormDAdapter(SourceAdapter):
                     id="offerings.search",
                     input_model=FormDSearchInput,
                     summary=(
-                        "Find a private company's funding round: amount raised, date, revenue "
-                        "range, investor count and officers from SEC Form D."
+                        "Find private funding a company raised in SEC Form D filings: amount, "
+                        "date, revenue range, investor count and officers."
                     ),
                 ),
             ),

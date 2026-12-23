@@ -60,7 +60,7 @@
    "match": [
     "\\b(?:licen[cs]ed|licen[cs]es?|liquor|newly opened|new (?:shops?|businesses|compan\\w+)|registered in (?:new york|colorado|delaware)|short[- ]term rentals?|child ?care cent\\w+|farmers markets?)\\b"
    ],
-   "exclude": "\\b(?:images?|photo\\w*|recordings?|sounds?|videos?|freely|openly|software|package|creative commons|data(?:set)?s?|driver|broker|adviser|npm|open source|music|patent|electrical contractors?.*washington|washington.*contractor|chicago|austin|seattle|calgary|colorado|delaware|los angeles|new york city|texas|tdlr|media|art|vehicles?|bank\\w*)\\b"
+   "exclude": "\\b(?:images?|photo\\w*|recordings?|sounds?|videos?|freely|openly|software|package|creative commons|data(?:set)?s?|driver|broker|adviser|npm|open source|music|patent|washington|contractors?|chicago|austin|seattle|calgary|colorado|delaware|los angeles|new york city|texas|tdlr|media|art|vehicles?|bank\\w*)\\b"
   },
   {
    "id": "inspections",
@@ -253,8 +253,9 @@
    "ask": "Texas banks by assets",
    "routes": [
     "fdic-banks:institutions.search",
-    "fdic-banks:financials.get",
-    "fdic-banks:locations.search"
+    "fdic-banks:deposits.branches",
+    "fdic-banks:locations.search",
+    "fdic-banks:financials.get"
    ],
    "needs": null,
    "limits": "FDIC-insured banks. Credit unions are not covered.",

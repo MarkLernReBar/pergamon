@@ -199,8 +199,14 @@ class ProviderRegistry:
             for provider, capability in self.rank_capabilities(query, limit=limit)
         ]
 
-    def rank_capabilities(self, query: str, *, limit: int) -> list[tuple[str, str]]:
-        """Rank identifiers without serializing every candidate's option schema."""
+    def rank_capabilities(
+        self, query: str, *, limit: int, facts: bool = True
+    ) -> list[tuple[str, str]]:
+        """Rank identifiers without serializing every candidate's option schema.
+
+        Pass ``facts=False`` for wording alone, without the company fact map.
+        """
+        known = fact_routes(query) if facts else []
         if not _key(query):
             return list(self._capability_keys.values())[:limit]
 
@@ -220,7 +226,7 @@ class ProviderRegistry:
             (_DIRECT_MATCH_SCORE if key in direct else score, key) for key, score in scores.items()
         ]
         ordered.extend((_DIRECT_MATCH_SCORE, key) for key in direct if key not in scores)
-        if not ordered and not fact_routes(query):
+        if not ordered and not known:
             if not has_subject_terms(query):
                 return self._legacy_search_capabilities(query, limit)
             return []
@@ -238,8 +244,8 @@ class ProviderRegistry:
         ranked = [key for _, key in ordered]
         # An exact identifier wins. Otherwise a known company fact goes to the source that holds it.
         if not direct and not requested_alternative(query) and not alternative_name(query):
-            known = [key for key in fact_routes(query) if key in self._capability_keys]
-            ranked = list(dict.fromkeys(known + ranked))
+            held = [key for key in known if key in self._capability_keys]
+            ranked = list(dict.fromkeys(held + ranked))
         return [self._capability_keys[key] for key in ranked[:limit]]
 
     # -- ranking helpers ---------------------------------------------------

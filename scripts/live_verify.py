@@ -528,6 +528,7 @@ def portal_cases() -> list[Case]:
     for pub in publishers():
         tests.append(Case(pub.id, "datasets.search", {"limit": 2}))
         if pub.sample:
+            tests.append(Case(pub.id, "datasets.describe", {"dataset_id": pub.sample}))
             tests.append(Case(pub.id, "records.query", {"dataset_id": pub.sample, "limit": 2}))
     return tests
 

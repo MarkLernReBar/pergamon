@@ -1,6 +1,6 @@
 ---
 description: Execute a registered capability and return selected records with source attribution
-allowed-tools: mcp__pergamon__search_capabilities, mcp__pergamon__execute, mcp__pergamon__read_records
+allowed-tools: mcp__plugin_pergamon_pergamon__search_capabilities, mcp__plugin_pergamon_pergamon__execute, mcp__plugin_pergamon_pergamon__read_records
 argument-hint: provider:capability JSON-options
 ---
 

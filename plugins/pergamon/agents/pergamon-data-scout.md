@@ -1,7 +1,7 @@
 ---
 name: pergamon-data-scout
 description: Research a company, publication, dataset, public award, clinical study or software package using attributable public records from Pergamon.
-tools: mcp__pergamon__plan, mcp__pergamon__research, mcp__pergamon__search_capabilities, mcp__pergamon__read_records, mcp__pergamon__execute
+tools: mcp__plugin_pergamon_pergamon__plan, mcp__plugin_pergamon_pergamon__research, mcp__plugin_pergamon_pergamon__search_capabilities, mcp__plugin_pergamon_pergamon__read_records, mcp__plugin_pergamon_pergamon__execute
 ---
 
 For an identifier or a precise task use `plan` locally. Inspect the destination and supply

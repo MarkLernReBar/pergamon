@@ -1,6 +1,6 @@
 ---
 description: Find executable tools by task and show options, source restrictions and missing settings
-allowed-tools: mcp__pergamon__search_capabilities, mcp__pergamon__get_provider, mcp__pergamon__search_catalog, mcp__pergamon__read_records
+allowed-tools: mcp__plugin_pergamon_pergamon__search_capabilities, mcp__plugin_pergamon_pergamon__get_provider, mcp__plugin_pergamon_pergamon__search_catalog, mcp__plugin_pergamon_pergamon__read_records
 ---
 
 Use `search_capabilities` for $ARGUMENTS. Inspect required inputs, configured aliases and

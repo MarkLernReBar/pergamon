@@ -11,7 +11,17 @@
 
 The Texas example connects 30 filings to 54 bid documents and 56 earlier funding records. Those records report $2.31 million in prior-year pre-discount costs. The new bids have no value assigned here. Open the solicitation, inspect a cost or download the filtered CSV. The hiring example shows why the wording matters. Six Docplanner postings mentioned both systems. One described the switch. Both examples were saved on December 15, 2026. [Inspect the data](docs/assets/fieldwork.json).
 
-[Connect an agent](#connect-an-agent) · [Browse 1,805 providers](https://marklernrebar.github.io/pergamon/#sources) · [Choose a workflow](https://marklernrebar.github.io/pergamon/workflows.html) · [20 agent skills](docs/skills.md) · [See a real investigation](https://marklernrebar.github.io/pergamon/#study) · [Evidence](docs/benchmarks/0.9/README.md)
+[Connect an agent](#connect-an-agent) · [Browse 1,805 providers](https://marklernrebar.github.io/pergamon/#sources) · [Choose a workflow](https://marklernrebar.github.io/pergamon/workflows.html) · [21 agent skills](docs/skills.md) · [See a real investigation](https://marklernrebar.github.io/pergamon/#study) · [Evidence](docs/benchmarks/0.9/README.md)
+
+## Add it to Claude
+
+With [uv](https://docs.astral.sh/uv/getting-started/installation/) and Git installed, run this in Claude Code.
+
+```text
+/plugin install pergamon --marketplace MarkLernReBar/pergamon
+```
+
+Restart Claude Code, then ask *Who got a new restaurant license in Chicago this month?* [What the plugin includes](plugins/pergamon/README.md).
 
 ## Install it once
 
@@ -198,7 +208,7 @@ Give your agent a [task-specific skill](docs/skills.md) for company verification
 npx skills add MarkLernReBar/pergamon
 ```
 
-Skills guide the research. Connect the MCP server or install the CLI to fetch records. The CLI includes all 20 guides offline. Run `uv run --frozen pergamon skills pergamon-company` in a checkout to read one.
+Skills guide the research. Connect the MCP server or install the CLI to fetch records. The CLI includes all 21 guides offline. Run `uv run --frozen pergamon skills pergamon-company` in a checkout to read one.
 
 Open the checkout in a client that supports project [`.mcp.json`](.mcp.json) and enable Pergamon. For another working directory, use the [MCP setup guide](docs/mcp.md). Try this prompt.
 

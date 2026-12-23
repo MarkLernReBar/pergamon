@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def test_distributed_skills_agree_and_examples_plan(settings, capsys):
     names = {s.name for s in list_skills()}
-    assert len(names) == 20
+    assert len(names) == 21
     plugin = ROOT / "plugins/pergamon"
     for base in (ROOT, plugin):
         assert {p.parent.name for p in (base / "skills").glob("*/SKILL.md")} == names

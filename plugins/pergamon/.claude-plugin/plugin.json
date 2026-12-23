@@ -1,11 +1,22 @@
 {
   "name": "pergamon",
-  "description": "Pergamon self-hosted public/open data gateway: MCP server, provider catalog, and capability execution commands for Claude and Cursor.",
-  "version": "0.10.0",
+  "displayName": "Pergamon",
+  "description": "Ask who is opening, bidding, hiring or switching software. Claude reads the public records across 1,805 sources and links every answer to its source. Free and open source.",
+  "version": "0.11.0",
   "author": {
     "name": "RebarHQ"
   },
   "license": "Apache-2.0",
+  "homepage": "https://marklernrebar.github.io/pergamon/",
+  "repository": "https://github.com/MarkLernReBar/pergamon",
+  "keywords": [
+    "public-records",
+    "open-data",
+    "prospecting",
+    "research",
+    "mcp"
+  ],
+  "icon": "./.claude-plugin/icon.png",
   "network": {
     "hosts": [
       "127.0.0.1",

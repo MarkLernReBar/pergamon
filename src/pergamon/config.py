@@ -21,7 +21,8 @@ WORLDBANK_TIMEOUT_SECONDS = 70.0
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_prefix="PERGAMON_",
-        env_file=".env",
+        # A user file works wherever a client starts the server. A project file wins.
+        env_file=(Path.home() / ".config/pergamon/.env", ".env"),
         env_file_encoding="utf-8",
         extra="ignore",
     )

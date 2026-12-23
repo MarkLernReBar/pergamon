@@ -680,7 +680,7 @@
    "capability": "licenses.search",
    "options": {
     "license_type": "EC",
-    "city": "Austin",
+    "name": "Electric",
     "limit": 3
    }
   },
@@ -1055,7 +1055,7 @@
    "provider": "epo-patents",
    "capability": "patents.by_applicant",
    "options": {
-    "applicant": "BOSCH GMBH ROBERT"
+    "applicant": "Robert Bosch GmbH"
    }
   },
   "expect": [
@@ -1108,11 +1108,12 @@
     "cik": "18230",
     "concept": "Revenues",
     "unit": "USD",
+    "form": "10-K",
     "limit": 3
    }
   },
   "expect": [
-   "count"
+   "observations.0"
   ],
   "note": null
  },
@@ -1395,6 +1396,10 @@
       "column": "dba",
       "op": "contains",
       "value": "KATZ"
+     },
+     {
+      "column": "cuisine_description",
+      "op": "not_null"
      }
     ],
     "limit": 5,
@@ -1517,11 +1522,12 @@
     "cik": "27419",
     "concept": "Revenues",
     "unit": "USD",
+    "form": "10-K",
     "limit": 3
    }
   },
   "expect": [
-   "count"
+   "observations.0"
   ],
   "note": null
  },
@@ -2046,12 +2052,12 @@
    "provider": "sec-form-d",
    "capability": "offerings.search",
    "options": {
-    "query": "Moderna Therapeutics",
+    "query": "Generate Biomedicines",
     "limit": 5
    }
   },
   "expect": [
-   "total_hits"
+   "filings.0.amount_sold_usd"
   ],
   "note": null
  },
@@ -2290,7 +2296,7 @@
    "capability": "institutions.search",
    "options": {
     "state": "ND",
-    "name": "bank",
+    "name": "Dakota",
     "limit": 3
    }
   },
@@ -2411,7 +2417,7 @@
    }
   },
   "expect": [
-   "total_hits"
+   "filings.0.amount_sold_usd"
   ],
   "note": null
  },
@@ -2434,7 +2440,7 @@
    }
   },
   "expect": [
-   "total_hits"
+   "filings.0.officers_and_directors"
   ],
   "note": null
  },
@@ -2618,12 +2624,12 @@
    "provider": "sec-form-d",
    "capability": "offerings.search",
    "options": {
-    "query": "Anysphere",
+    "query": "Figure AI",
     "limit": 5
    }
   },
   "expect": [
-   "total_hits"
+   "filings.0.amount_sold_usd"
   ],
   "note": null
  },
@@ -2708,7 +2714,7 @@
    }
   },
   "expect": [
-   "id"
+   "repository.stargazers_count"
   ],
   "note": null
  },
@@ -2787,7 +2793,7 @@
    "provider": "usaspending",
    "capability": "awards.search",
    "options": {
-    "query": "staffing services Texas",
+    "query": "temporary staffing",
     "start_date": "2026-01-01",
     "end_date": "2026-12-20",
     "limit": 5
@@ -3286,7 +3292,7 @@
    "provider": "ted",
    "capability": "notices.search",
    "options": {
-    "keywords": "laboratory equipment university",
+    "keywords": "laboratory equipment",
     "limit": 3
    }
   },
@@ -3717,11 +3723,12 @@
     "cik": "34088",
     "concept": "Revenues",
     "unit": "USD",
+    "form": "10-K",
     "limit": 3
    }
   },
   "expect": [
-   "count"
+   "observations.0"
   ],
   "note": null
  },
@@ -4008,11 +4015,12 @@
     "cik": "100493",
     "concept": "Revenues",
     "unit": "USD",
+    "form": "10-K",
     "limit": 3
    }
   },
   "expect": [
-   "count"
+   "observations.0"
   ],
   "note": null
  },
@@ -4162,11 +4170,12 @@
     "cik": "27904",
     "concept": "Revenues",
     "unit": "USD",
+    "form": "10-K",
     "limit": 3
    }
   },
   "expect": [
-   "count"
+   "observations.0"
   ],
   "note": null
  },
@@ -4435,11 +4444,12 @@
     "cik": "1048286",
     "concept": "Revenues",
     "unit": "USD",
+    "form": "10-K",
     "limit": 3
    }
   },
   "expect": [
-   "count"
+   "observations.0"
   ],
   "note": null
  },

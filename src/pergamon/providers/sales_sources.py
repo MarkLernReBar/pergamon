@@ -6,8 +6,9 @@
 
 from __future__ import annotations
 
+import asyncio
 import re
-from datetime import date
+from datetime import UTC, date, datetime
 from typing import Literal, cast
 
 from pydantic import BaseModel, Field, JsonValue, model_validator
@@ -18,8 +19,9 @@ from pergamon.errors import InvalidOptions, UpstreamError, UpstreamRateLimited
 from pergamon.http import HttpGateway, HttpResult, ensure_success
 from pergamon.primitives import Dataset, Organization, Primitive
 from pergamon.providers.base import SourceAdapter
+from pergamon.providers.lakehouse import FMCSA_FLEETS_PARQUET, query_fmcsa_fleets
 from pergamon.providers.portals import publishers
-from pergamon.providers.table_query import Filter, soql_order, soql_where
+from pergamon.providers.table_query import Filter, duckdb_where, soql_order, soql_where
 from pergamon.providers.utils import as_list, as_object, optional_int
 
 _TOKEN_HELP = "https://dev.socrata.com/docs/app-tokens"
@@ -183,6 +185,7 @@ class FmcsaCensusAdapter(SourceAdapter):
     def __init__(self, settings: Settings, http: HttpGateway) -> None:
         self._http = http
         self._token = settings.socrata_app_token
+        self._store = settings.lakehouse_dir
         super().__init__()
 
     def primitive_capabilities(self) -> set[str]:
@@ -225,10 +228,15 @@ class FmcsaCensusAdapter(SourceAdapter):
                 raise
             raise UpstreamRateLimited(
                 "FMCSA's data portal is limiting anonymous requests. Set a free Socrata app "
-                "token in PERGAMON_SOCRATA_APP_TOKEN, or look up one company with "
-                "fmcsa-safer:carriers.get",
+                "token in PERGAMON_SOCRATA_APP_TOKEN, import the file once with pergamon "
+                "lakehouse, or look up one company with fmcsa-safer:carriers.get",
                 upstream_status=429,
-                details={"free_token_help": _TOKEN_HELP, "one_company": "fmcsa-safer:carriers.get"},
+                details={
+                    "free_token_help": _TOKEN_HELP,
+                    "file": f"https://{self.host}/d/{self.dataset}",
+                    "import": "pergamon lakehouse import fmcsa-fleets --file FILE.csv --store DIR",
+                    "one_company": "fmcsa-safer:carriers.get",
+                },
             ) from exc
         return response
 
@@ -237,6 +245,16 @@ class FmcsaCensusAdapter(SourceAdapter):
     ) -> AdapterResult:
         if capability_id != "carriers.search" or not isinstance(options, CarrierSearch):
             raise UpstreamError("Expected carriers.search")
+        local = self._store / FMCSA_FLEETS_PARQUET if self._store else None
+        if local and local.is_file():
+            condition, bound = duckdb_where(options.filters())
+            rows, matched = await asyncio.to_thread(
+                query_fmcsa_fleets, local, condition or "true", bound, options.limit, options.offset
+            )
+            copied = datetime.fromtimestamp(local.stat().st_mtime, UTC).date().isoformat()
+            return self._result(
+                options, cast(JsonValue, rows), matched, [self.descriptor.homepage], copied
+            )
         where = soql_where(options.filters())
         response = await self._read(
             {
@@ -250,9 +268,19 @@ class FmcsaCensusAdapter(SourceAdapter):
         counted = await self._read({"$select": "count(*) as total", "$where": where})
         totals = as_list(counted.json())
         total = _count(as_object(totals[0]).get("total")) if totals else None
+        return self._result(options, response.json(), total, [response.url, counted.url], None)
+
+    def _result(
+        self,
+        options: CarrierSearch,
+        rows: JsonValue,
+        total: int | None,
+        urls: list[str],
+        copied: str | None,
+    ) -> AdapterResult:
         carriers: list[JsonValue] = []
         items: list[Primitive] = []
-        for raw in as_list(response.json()):
+        for raw in as_list(rows):
             row = as_object(raw)
             dot = str(row.get("dot_number") or "")
             name = _word(row.get("legal_name"))
@@ -308,14 +336,14 @@ class FmcsaCensusAdapter(SourceAdapter):
                 "carriers": carriers,
                 "count": len(carriers),
                 "total": total,
+                "local_copy_imported": copied,
                 "note": (
                     "Each company files its own counts. Check counts_filed. Power units include "
                     "leased trucks. Local fleets outside FMCSA rules may be missing."
                 ),
             },
             primitives=items,
-            source_urls=[response.url, counted.url],
-            upstream_status=response.status_code,
+            source_urls=urls,
             page=Page(total=total, next_cursor=str(end) if more else None),
         )
 

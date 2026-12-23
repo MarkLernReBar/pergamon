@@ -206,3 +206,42 @@ async def test_finder_returns_only_tables_pergamon_can_query(settings) -> None:
     assert found["columns"] == [{"id": "contractor", "type": "Text"}]
     assert found["next_call"]["options"]["dataset_id"] == "ydr8-5enu"
     assert result.data["matches_on_unregistered_portals"] == 1
+
+
+async def test_carriers_search_reads_a_local_copy_without_the_network(settings, tmp_path) -> None:
+    pytest.importorskip("duckdb")
+    from pergamon.providers.lakehouse import import_fmcsa_fleets
+
+    source = tmp_path / "it's a census.csv"
+    source.write_text(
+        "DOT_NUMBER,LEGAL_NAME,PHY_STATE,POWER_UNITS,STATUS_CODE,EMAIL_ADDRESS,CRGO_CONSTRUCT\n"
+        "1,O'BRIEN PLUMBING LLC,OH,9,A,x@example.org,X\n"
+        "2,BUCKEYE PLUMBING LLC,OH,18,A,,X\n"
+        "3,CAPITAL PLUMBING INC,OH,100,A,,\n"
+        "4,LAKE PLUMBING INC,MI,50,A,,X\n"
+        "5,OLD PLUMBING INC,OH,40,I,,X\n",
+        encoding="utf-8",
+    )
+    store = tmp_path / "store"
+    receipt = import_fmcsa_fleets(source, store)
+    assert receipt["row_count"] == 5
+
+    def offline(request: httpx.Request) -> httpx.Response:
+        raise AssertionError(f"Contacted {request.url}")
+
+    local = settings.model_copy(update={"lakehouse_dir": store})
+    search = CarrierSearch(name="plumbing", state="OH", min_trucks=10)
+    result = await _run(local, FmcsaCensusAdapter, offline, "carriers.search", search)
+    # 100 outranks 18 only when text is compared as a number.
+    assert [c["power_units"] for c in result.data["carriers"]] == [100, 18]
+    assert result.data["total"] == 2
+    assert result.data["local_copy_imported"]
+    assert "example.org" not in result.model_dump_json()
+
+    quoted = CarrierSearch(name="o'brien", state="OH")
+    found = await _run(local, FmcsaCensusAdapter, offline, "carriers.search", quoted)
+    assert found.data["total"] == 1
+
+    (tmp_path / "other.csv").write_text("a,b\n1,2\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="Not the FMCSA"):
+        import_fmcsa_fleets(tmp_path / "other.csv", store)

@@ -390,7 +390,7 @@ class DnsTechAdapter(SourceAdapter):
         ensure_success(result, provider=self.provider_id)
         payload = as_object(result.json())
         values: list[str] = []
-        for entry in as_list(payload.get("Answer")):
+        for entry in as_list(payload.get("Answer") or []):
             row = as_object(entry)
             data = row.get("data")
             if isinstance(data, str) and data.strip():

@@ -109,9 +109,7 @@ def _mock_transport(request: httpx.Request) -> httpx.Response:
             ),
         )
     if "stat.ripe.net/data/network-info" in url:
-        return httpx.Response(
-            200, json={"data": {"asns": ["714"], "prefix": "17.253.144.0/24"}}
-        )
+        return httpx.Response(200, json={"data": {"asns": ["714"], "prefix": "17.253.144.0/24"}})
     if "stat.ripe.net/data/whois" in url:
         return httpx.Response(
             200,
@@ -265,5 +263,28 @@ async def test_individual_adapters_emit_typed_primitives() -> None:
         payload = json.loads(res.model_dump_json())
         assert payload["data"]["total_hits"] == 1
         assert payload["primitives"][0]["kind"] == "filing"
+    finally:
+        await http.close()
+
+
+async def test_a_domain_without_dmarc_still_returns_its_software() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        name = request.url.params.get("name") or ""
+        if request.url.params.get("type") == "TXT" and not name.startswith("_dmarc."):
+            return httpx.Response(
+                200, json={"Answer": [{"data": '"hubspot-domain-verification=x"'}]}
+            )
+        # DNS over HTTPS leaves Answer out when a name has no such record.
+        return httpx.Response(200, json={"Status": 3})
+
+    gateway, http = _build_gateway(httpx.MockTransport(handler))
+    try:
+        result = await gateway.execute(
+            ExecuteRequest(
+                provider="dns-tech", capability="records.inspect", options={"domain": "example.com"}
+            ),
+            request_id="test",
+        )
+        assert [t["vendor"] for t in result.data["technologies"]] == ["HubSpot"]
     finally:
         await http.close()

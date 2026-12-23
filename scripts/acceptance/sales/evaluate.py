@@ -130,7 +130,7 @@ async def evaluate(live: bool, only: str | None = None) -> list[Outcome]:
             data = result.model_dump(mode="json")["data"]
             missing = [p for p in q.expect if not dig(data, p)]
             row.live = "empty" if missing else "passed"
-            row.value = json.dumps([dig(data, p) for p in q.expect])[:160]
+            row.value = json.dumps([dig(data, p) for p in q.expect])[:420]
             row.detail = f"no value at {', '.join(missing)}" if missing else None
         except (PergamonError, TimeoutError) as exc:
             row.live = "failed"

@@ -191,6 +191,33 @@ def odsql_order(column: str, descending: bool) -> str:
     return f"{_ods_column(column)} {'desc' if descending else 'asc'}"
 
 
+# ------------------------------------------------------------ DuckDB, local files
+
+
+def duckdb_where(filters: Iterable[Filter]) -> tuple[str, list[Scalar]]:
+    """Conditions with bound values, for a local file whose columns are all text."""
+    parts: list[str] = []
+    bound: list[Scalar] = []
+    for item in filters:
+        col = _pg_identifier(item.column)
+        if item.op == "is_null":
+            parts.append(f"{col} IS NULL")
+        elif item.op == "not_null":
+            parts.append(f"{col} IS NOT NULL")
+        elif item.op == "in":
+            values = _values(item)
+            parts.append(f"{col} IN ({','.join('?' * len(values))})")
+            bound += values
+        elif item.op in ("contains", "starts_with"):
+            parts.append(f"{item.op}(upper({col}), upper(?))")
+            bound += _values(item)
+        else:
+            left = f"TRY_CAST({col} AS DOUBLE)" if item.numeric else col
+            parts.append(f"{left} {_COMPARE[item.op]} ?")
+            bound += _values(item)
+    return " AND ".join(parts), bound
+
+
 # ------------------------------------------------------------------ CKAN datastore
 
 

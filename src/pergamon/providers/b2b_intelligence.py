@@ -293,7 +293,7 @@ class SecFormDAdapter(SourceAdapter):
 
         primitives: list[Primitive] = []
         filings_data: list[dict[str, JsonValue]] = []
-        for raw_hit in as_list(hits_obj.get("hits"))[: options.limit]:
+        for raw_hit in as_list(hits_obj.get("hits")):
             hit = as_object(raw_hit)
             src = as_object(hit.get("_source"))
             hit_id = str(hit.get("_id") or "")
@@ -365,10 +365,13 @@ class SecFormDAdapter(SourceAdapter):
                 }
             )
 
+        # The company's own filings first, newest first, so the last round leads the list.
         order = sorted(
-            range(len(filings_data)),
-            key=lambda i: _MATCH_ORDER.index(str(filings_data[i]["issuer_match"])),
+            range(len(filings_data)), key=lambda i: str(filings_data[i]["file_date"]), reverse=True
         )
+        order.sort(key=lambda i: _MATCH_ORDER.index(str(filings_data[i]["issuer_match"])))
+        own = sum(row["issuer_match"] == "same_name" for row in filings_data)
+        order = order[: options.limit]
         filings_data = [filings_data[i] for i in order]
         primitives = [primitives[i] for i in order]
         urls = [result.url]
@@ -388,9 +391,13 @@ class SecFormDAdapter(SourceAdapter):
             primitives=primitives,
             data={
                 "query": options.query,
+                "filings_under_this_name": own,
                 "note": (
-                    "Check issuer_match before using a round. Form D counts investors and "
-                    "names officers. It never names investors."
+                    "Form D counts investors and names officers. It never names investors."
+                    if own
+                    else "No filing under this exact name. Any results are other issuers, often "
+                    "outside funds that use the company's name. Do not report their amounts as "
+                    "the company's round."
                 ),
                 "total_hits": total_hits,
                 "returned_count": len(filings_data),

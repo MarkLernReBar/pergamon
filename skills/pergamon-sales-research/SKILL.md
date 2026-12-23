@@ -33,7 +33,7 @@ Use `execute` when you need rows or numbers. `read_records` shortens records for
 | New and active business licenses | `open-data-finder:datasets.find`<br>`business-licenses:businesses.search`<br>`texas-tdlr-licenses:licenses.search` | Published by each city or state. A license does not prove a business is open or new. |
 | Health and safety inspections | `open-data-finder:datasets.find` | Published city by city. |
 | City contracts and vendor payments | `open-data-finder:datasets.find` | Published by some cities and states. |
-| Revenue and financials of public companies | `sec:financials.concept`<br>`sec:companies.search`<br>`sec:filings.search` | US public companies only. Private companies rarely publish revenue. SEC Form D may give a range. Set `PERGAMON_CONTACT_EMAIL`. |
+| Revenue and financials of public companies | `sec:companies.revenue`<br>`sec:financials.concept`<br>`sec:companies.search` | Public companies that file with the SEC. Use the ticker. Private companies rarely publish revenue. SEC Form D may give a range. Set `PERGAMON_CONTACT_EMAIL`. |
 | Nonprofit and hospital revenue and assets | `propublica-nonprofits:organizations.search`<br>`propublica-nonprofits:organizations.get`<br>`uk-findthatcharity:organizations.search` | US groups that file Form 990. Figures lag by a year or more. |
 | Private funding rounds | `sec-form-d:offerings.search` | US filings only. Gives the amount, date, investor count and officers. It never names investors, and some rounds are not filed. |
 | Software and security tools a company uses | `dns-tech:records.inspect`<br>`ats-intel:board.analyze`<br>`web-tech:stack.detect` | Clues from DNS, job ads and the website. They can be out of date and miss internal tools. |
@@ -82,8 +82,12 @@ city with `search_capabilities` and use that portal's `datasets.search`.
 
 ## Traps that produce wrong answers
 
-- **Funding.** Check `issuer_match`. Outside funds often use a company's name. Only
-  `same_name` is a likely match, and the address should still agree. Form D never names investors.
+- **Funding.** Check `filings_under_this_name` first. Outside funds often borrow a company's name.
+  If it is 0, say no filing was found. Only `issuer_match` of `same_name` is a likely match, and
+  the address should still agree. Form D never names investors.
+- **Revenue.** Use `sec:companies.revenue`. Companies change the label they report under, so a
+  single `financials.concept` label can return a figure that is years old or covers one quarter.
+  Always state `period_end`.
 - **Trucks.** `power_units` counts trucks and tractors the company reported. Check
   `counts_filed`, because some filings are years old. Affiliates may file separately.
 - **Property.** The owner of record is often an LLC. Do not attribute it to a tenant or brand

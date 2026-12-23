@@ -637,6 +637,7 @@ def declared_cases() -> list[Case]:
         Case("npi", "providers.search", {"last_name": "Smith", "state": "CA", "limit": 2}),
         Case("npi", "providers.get", resolve=resolve_npi_get),
         Case("sec", "companies.get", {"identifier": "AAPL"}),
+        Case("sec", "companies.revenue", {"identifier": "TGT", "years": 2}),
         Case("sec", "companies.search", {"query": "Apple", "limit": 5}),
         Case("sec", "financials.concept", {
             "cik": "320193", "taxonomy": "us-gaap", "concept": "AccountsPayableCurrent",

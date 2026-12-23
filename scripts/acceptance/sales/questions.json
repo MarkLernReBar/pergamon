@@ -1094,6 +1094,7 @@
   "fact": "revenue",
   "answer": "full",
   "routes": [
+   "sec:companies.revenue",
    "sec:financials.concept",
    "sec:filings.search",
    "sec:filings.history",
@@ -1103,17 +1104,14 @@
   ],
   "call": {
    "provider": "sec",
-   "capability": "financials.concept",
+   "capability": "companies.revenue",
    "options": {
-    "cik": "18230",
-    "concept": "Revenues",
-    "unit": "USD",
-    "form": "10-K",
-    "limit": 3
+    "identifier": "18230"
    }
   },
   "expect": [
-   "observations.0"
+   "annual_revenue.0.revenue",
+   "latest_period_end"
   ],
   "note": null
  },
@@ -1508,6 +1506,7 @@
   "fact": "revenue",
   "answer": "full",
   "routes": [
+   "sec:companies.revenue",
    "sec:financials.concept",
    "sec:filings.search",
    "sec:filings.history",
@@ -1517,17 +1516,14 @@
   ],
   "call": {
    "provider": "sec",
-   "capability": "financials.concept",
+   "capability": "companies.revenue",
    "options": {
-    "cik": "27419",
-    "concept": "Revenues",
-    "unit": "USD",
-    "form": "10-K",
-    "limit": 3
+    "identifier": "27419"
    }
   },
   "expect": [
-   "observations.0"
+   "annual_revenue.0.revenue",
+   "latest_period_end"
   ],
   "note": null
  },
@@ -2052,12 +2048,14 @@
    "provider": "sec-form-d",
    "capability": "offerings.search",
    "options": {
-    "query": "Generate Biomedicines",
+    "query": "Ginkgo Bioworks",
     "limit": 5
    }
   },
   "expect": [
-   "filings.0.amount_sold_usd"
+   "filings_under_this_name",
+   "filings.0.amount_sold_usd",
+   "filings.0.file_date"
   ],
   "note": null
  },
@@ -2417,7 +2415,8 @@
    }
   },
   "expect": [
-   "filings.0.amount_sold_usd"
+   "filings.0.amount_sold_usd",
+   "filings.0.file_date"
   ],
   "note": null
  },
@@ -2624,12 +2623,14 @@
    "provider": "sec-form-d",
    "capability": "offerings.search",
    "options": {
-    "query": "Figure AI",
+    "query": "Space Exploration Technologies",
     "limit": 5
    }
   },
   "expect": [
-   "filings.0.amount_sold_usd"
+   "filings_under_this_name",
+   "filings.0.amount_sold_usd",
+   "filings.0.file_date"
   ],
   "note": null
  },
@@ -3709,6 +3710,7 @@
   "fact": "revenue",
   "answer": "full",
   "routes": [
+   "sec:companies.revenue",
    "sec:financials.concept",
    "sec:filings.search",
    "sec:filings.history",
@@ -3718,17 +3720,14 @@
   ],
   "call": {
    "provider": "sec",
-   "capability": "financials.concept",
+   "capability": "companies.revenue",
    "options": {
-    "cik": "34088",
-    "concept": "Revenues",
-    "unit": "USD",
-    "form": "10-K",
-    "limit": 3
+    "identifier": "34088"
    }
   },
   "expect": [
-   "observations.0"
+   "annual_revenue.0.revenue",
+   "latest_period_end"
   ],
   "note": null
  },
@@ -4001,6 +4000,7 @@
   "fact": "revenue",
   "answer": "full",
   "routes": [
+   "sec:companies.revenue",
    "sec:financials.concept",
    "sec:filings.search",
    "sec:filings.history",
@@ -4010,17 +4010,14 @@
   ],
   "call": {
    "provider": "sec",
-   "capability": "financials.concept",
+   "capability": "companies.revenue",
    "options": {
-    "cik": "100493",
-    "concept": "Revenues",
-    "unit": "USD",
-    "form": "10-K",
-    "limit": 3
+    "identifier": "100493"
    }
   },
   "expect": [
-   "observations.0"
+   "annual_revenue.0.revenue",
+   "latest_period_end"
   ],
   "note": null
  },
@@ -4156,6 +4153,7 @@
   "fact": "revenue",
   "answer": "full",
   "routes": [
+   "sec:companies.revenue",
    "sec:financials.concept",
    "sec:filings.search",
    "sec:filings.history",
@@ -4165,17 +4163,14 @@
   ],
   "call": {
    "provider": "sec",
-   "capability": "financials.concept",
+   "capability": "companies.revenue",
    "options": {
-    "cik": "27904",
-    "concept": "Revenues",
-    "unit": "USD",
-    "form": "10-K",
-    "limit": 3
+    "identifier": "27904"
    }
   },
   "expect": [
-   "observations.0"
+   "annual_revenue.0.revenue",
+   "latest_period_end"
   ],
   "note": null
  },
@@ -4430,6 +4425,7 @@
   "fact": "revenue",
   "answer": "full",
   "routes": [
+   "sec:companies.revenue",
    "sec:financials.concept",
    "sec:filings.search",
    "sec:filings.history",
@@ -4439,17 +4435,14 @@
   ],
   "call": {
    "provider": "sec",
-   "capability": "financials.concept",
+   "capability": "companies.revenue",
    "options": {
-    "cik": "1048286",
-    "concept": "Revenues",
-    "unit": "USD",
-    "form": "10-K",
-    "limit": 3
+    "identifier": "1048286"
    }
   },
   "expect": [
-   "observations.0"
+   "annual_revenue.0.revenue",
+   "latest_period_end"
   ],
   "note": null
  },

@@ -77130,6 +77130,20 @@
         }
       },
       {
+        "id": "companies.revenue",
+        "summary": "Get a public company's annual revenue for its latest fiscal years by ticker or CIK, with the filing for each figure.",
+        "required": [
+          "identifier"
+        ],
+        "optional": [
+          "years"
+        ],
+        "example": {
+          "identifier": "TGT",
+          "years": 2
+        }
+      },
+      {
         "id": "filings.search",
         "summary": "List recent SEC filings and filed forms by ticker or CIK with the primary document URL; newest first, offset paging over the recent submissions block only.",
         "required": [

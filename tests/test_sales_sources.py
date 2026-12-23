@@ -78,6 +78,53 @@ def test_a_fund_that_borrows_the_name_is_not_the_company(issuer: str, match: str
     assert _issuer_match("Acme Robotics", issuer) == match
 
 
+def _fact(value: int, start: str, end: str, filed: str = "2026-03-01") -> dict:
+    return {"value": value, "start": start, "end": end, "filed": filed, "form": "10-K"}
+
+
+def test_revenue_skips_quarters_and_labels_a_company_stopped_using() -> None:
+    from pergamon.providers.government import annual_revenue
+
+    years = annual_revenue(
+        [
+            ("Revenues", _fact(72, "2014-02-02", "2015-01-31", "2015-03-13")),
+            ("Revenues", _fact(10, "2018-10-01", "2018-12-31")),
+            ("NewLabel", _fact(106, "2025-02-02", "2026-01-31")),
+            ("NewLabel", _fact(100, "2024-02-04", "2025-02-01", "2025-03-01")),
+            ("NewLabel", _fact(101, "2024-02-04", "2025-02-01", "2026-03-01")),
+            ("Revenues", _fact(107, "2025-02-02", "2026-01-31")),
+        ]
+    )
+    assert [(y["period_end"], y["revenue"]) for y in years] == [
+        ("2026-01-31", 107),
+        ("2025-02-01", 101),
+        ("2015-01-31", 72),
+    ]
+
+
+async def test_form_d_says_when_only_outside_funds_use_the_name(settings) -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.host != "efts.sec.gov":
+            return httpx.Response(200, content=FORM_D)
+        source = {
+            "adsh": "0001-26-000001",
+            "ciks": ["0001234567"],
+            "display_names": ["ACME ROBOTICS A SERIES OF SOME FUND LLC  (CIK 0001234567)"],
+            "form": "D",
+            "file_date": "2026-01-02",
+            "biz_locations": [],
+            "inc_states": [],
+            "items": [],
+        }
+        hits = [{"_id": "0001-26-000001:primary_doc.xml", "_source": source}]
+        return httpx.Response(200, json={"hits": {"total": {"value": 1}, "hits": hits}})
+
+    query = FormDSearchInput(query="Acme Robotics")
+    result = await _run(settings, SecFormDAdapter, handler, "offerings.search", query)
+    assert result.data["filings_under_this_name"] == 0
+    assert "Do not report their amounts" in result.data["note"]
+
+
 async def test_form_d_lists_the_company_first_and_survives_one_bad_filing(settings) -> None:
     def hit(name: str, number: int) -> dict:
         adsh = f"0001-26-{number:06d}"

@@ -247,7 +247,7 @@ Run Pergamon on your own infrastructure without signing up, buying credits or pr
 
 ## Coverage and verification
 
-The [registry](docs/providers.md) is grouped by [data category](docs/categories.md) and contains **1,807 providers and 3,760 operations**. That includes **372 operations from 221 specialist providers** and **3,388 operations from 1,586 public data catalogs**. Every catalog offers dataset search. **901** also describe a table's columns and filter, sort and count its rows.
+The [registry](docs/providers.md) is grouped by [data category](docs/categories.md) and contains **1,807 providers and 3,761 operations**. That includes **373 operations from 221 specialist providers** and **3,388 operations from 1,586 public data catalogs**. Every catalog offers dataset search. **901** also describe a table's columns and filter, sort and count its rows.
 
 The [source explorer](https://marklernrebar.github.io/pergamon/#sources) and agent discovery show each operation’s latest [published sample](docs/operation-checks.md). Across checks from December 11–13, 2026, **1,915** operations returned publisher records, **three** read an imported archive, **one** listed local feeds and **five** required missing configuration. Each check covers a specific example on the date shown. See the [0.7 results](docs/benchmarks/0.7/README.md) for slow sources, failures and rechecks.
 

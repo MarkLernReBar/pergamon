@@ -2,7 +2,7 @@
   "field": {
     "supported": 143,
     "top1": 127,
-    "top3": 139,
+    "top3": 138,
     "unsupported": 11,
     "abstained": 11,
     "questions": [
@@ -125,12 +125,12 @@
           "sec/companies.get"
         ],
         "results": [
+          "sec/companies.revenue",
           "sec/companies.search",
-          "sec/filings.search",
-          "sec/companies.get"
+          "sec/filings.search"
         ],
-        "rank": 3,
-        "correct": true
+        "rank": null,
+        "correct": false
       },
       {
         "query": "Is there a research organization named 'imec' in the research registry?",
@@ -2080,7 +2080,7 @@
         "results": [
           "sec/filings.search",
           "sec/filings.history",
-          "sec/financials.concept"
+          "sec/companies.revenue"
         ],
         "rank": 1,
         "correct": true
@@ -2974,11 +2974,11 @@
           "propublica-nonprofits/organizations.search"
         ],
         "results": [
+          "sec/companies.revenue",
           "sec-form-d/offerings.search",
-          "propublica-nonprofits/organizations.search",
-          "propublica-nonprofits/organizations.get"
+          "propublica-nonprofits/organizations.search"
         ],
-        "rank": 2,
+        "rank": 3,
         "correct": true
       },
       {

@@ -6,7 +6,7 @@ Generated from the live provider registry. Do not edit by hand. Browse the [data
 |---|---:|---:|---|
 | [Business & contacts](#business-contacts) | 26 | 40 | Company directories, legal-entity registries, listed contacts, nonprofit records and professional registrations. |
 | [Licensing & compliance](#licensing-compliance) | 3 | 4 | Occupational and business licenses, franchise-tax account status and local permit registers. |
-| [Finance & markets](#finance-markets) | 20 | 39 | Company filings and financial statements, banks, exchange rates, crypto, macro statistics and consumer complaints. |
+| [Finance & markets](#finance-markets) | 20 | 40 | Company filings and financial statements, banks, exchange rates, crypto, macro statistics and consumer complaints. |
 | [Government & law](#government-law) | 17 | 28 | Legislation, parliaments, courts, regulations, recalls, patents, elections and government publications. |
 | [Procurement & spending](#procurement-spending) | 5 | 7 | Public contracts, tenders, awards, recipients and government spending. |
 | [Jobs & careers](#jobs-careers) | 13 | 21 | Public job boards and employer vacancy pages. |
@@ -86,7 +86,7 @@ Company filings and financial statements, banks, exchange rates, crypto, macro s
 | **HM Land Registry Price Paid Data** (`uk-land-registry`) | `house_prices.search` | Open Government Licence v3.0 (HM Land Registry) — HM Land Registry Price Paid Data |
 | **Kraken** (`kraken`) | `crypto.ticker` | Kraken public market data under Kraken API terms — Kraken Exchange |
 | **Open Prices** (`open-prices`) | `prices.search` | ODbL (Open Prices / Open Food Facts) — Open Prices contributors |
-| **SEC EDGAR** (`sec`) | `companies.get`, `filings.search`, `companies.search`, `financials.concept`, `filings.history` | U.S. Government public records; SEC fair-access terms apply — U.S. Securities and Exchange Commission |
+| **SEC EDGAR** (`sec`) | `companies.get`, `companies.revenue`, `filings.search`, `companies.search`, `financials.concept`, `filings.history` | U.S. Government public records; SEC fair-access terms apply — U.S. Securities and Exchange Commission |
 | **SEC EDGAR snapshot (independent)** (`edgar-snapshot`) | `issuers.search`, `filings.history`, `financials.concept` | U.S. Government public-domain data (SEC EDGAR bulk files) as re-hosted by syncster-data on Hugging Face; the dataset card declares license 'other' — Source: U.S. Securities and Exchange Commission (EDGAR bulk data), re-hosted unchanged except for conversion to Parquet by syncster-data/economic-data on Hugging Face. Not affiliated with or endorsed by the SEC or syncster-data. |
 | **SEC Form D Private Funding Filings** (`sec-form-d`) | `offerings.search` | U.S. Government public-domain SEC EDGAR filings. — U.S. Securities and Exchange Commission (EDGAR EFTS) |
 | **State Bank Charters (WA, ND)** (`us-bank-charters`) | `institutions.search` | State regulator public directory. Check the regulator's licence and terms before redistribution. — Washington State Department of Financial Institutions; North Dakota Department of Financial Institutions |

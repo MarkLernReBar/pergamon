@@ -96,12 +96,12 @@
    "label": "Revenue and financials of public companies",
    "ask": "Target's revenue last year",
    "routes": [
+    "sec:companies.revenue",
     "sec:financials.concept",
-    "sec:companies.search",
-    "sec:filings.search"
+    "sec:companies.search"
    ],
    "needs": "PERGAMON_CONTACT_EMAIL",
-   "limits": "US public companies only. Private companies rarely publish revenue. SEC Form D may give a range.",
+   "limits": "Public companies that file with the SEC. Use the ticker. Private companies rarely publish revenue. SEC Form D may give a range.",
    "match": [
     "\\b(?:revenues?|annual sales|net sales|net income|profits?|financials|how much money does)\\b"
    ],

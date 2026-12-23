@@ -83,7 +83,7 @@
     ],
     "example_question": "Read a company's SEC filing or check bank, exchange-rate or macro statistics.",
     "provider_count": 20,
-    "operation_count": 39,
+    "operation_count": 40,
     "task_count": 14,
     "sample_providers": [
       "cfpb-complaints",

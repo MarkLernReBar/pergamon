@@ -33,3 +33,25 @@ jobs:
           name: sales-checks
           path: sales.json
           retention-days: 30
+
+  portals:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - name: Filter one table on every portal
+        run: |
+          uv run --frozen python scripts/acceptance/sales/check_portals.py --output portals.jsonl > portals.md
+          cat portals.md >> "$GITHUB_STEP_SUMMARY"
+          python3 scripts/acceptance/sales/annotate.py portals.md
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: portal-checks
+          path: portals.jsonl
+          retention-days: 30

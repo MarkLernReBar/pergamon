@@ -13,8 +13,8 @@
         ],
         "results": [
           "finra-brokercheck/companies.search",
-          "brreg-enhetsregisteret/companies.search",
-          "iapd/firms.search"
+          "iapd/firms.search",
+          "brreg-enhetsregisteret/companies.search"
         ],
         "rank": 1,
         "correct": true
@@ -368,8 +368,8 @@
         ],
         "results": [
           "portal-data-wa-gov/datasets.search",
-          "wa-bills/bills.get",
-          "wa-bills/bills.history"
+          "business-licenses/contractors.washington",
+          "wa-bills/bills.get"
         ],
         "rank": 1,
         "correct": true
@@ -704,8 +704,8 @@
         ],
         "results": [
           "nhtsa/vehicles.decode_vin",
-          "fleet-sales/equipment-sales.search",
-          "nhtsa/recalls.by_vehicle"
+          "faa-aircraft/aircraft.search",
+          "fleet-sales/equipment-sales.search"
         ],
         "rank": 1,
         "correct": true
@@ -743,10 +743,10 @@
         ],
         "results": [
           "eurostat/unemployment.monthly",
-          "worldbank/indicators.series",
-          "dbnomics/observations.get"
+          "dbnomics/observations.get",
+          "worldbank/indicators.series"
         ],
-        "rank": 2,
+        "rank": 3,
         "correct": true
       },
       {
@@ -1944,8 +1944,8 @@
         ],
         "results": [
           "nws/alerts.active",
-          "fdic-banks/institutions.search",
-          "nps/alerts.list"
+          "nps/alerts.list",
+          "fdic-banks/institutions.search"
         ],
         "rank": 1,
         "correct": true
@@ -2888,7 +2888,7 @@
         "results": [
           "contracts-finder/notices.search",
           "contracts-finder/notices.buyer_contacts",
-          "usaspending/awards.search"
+          "sam-gov/opportunities.search"
         ],
         "rank": 1,
         "correct": true

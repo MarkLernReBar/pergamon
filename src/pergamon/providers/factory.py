@@ -19,6 +19,7 @@ from pergamon.providers import (
     entertainment_sources,
     fantasy,
     fec_committees,
+    federal_registers,
     finance_sources,
     fleet_sales,
     hiring_sources,
@@ -195,6 +196,7 @@ def build_adapters(settings: Settings, http: HttpGateway) -> list[SourceAdapter]
     adapters.extend(ip_company.build_adapters(http))
     adapters.extend(b2b_intelligence.build_adapters(settings, http))
     adapters.extend(sales_sources.build_adapters(settings, http))
+    adapters.extend(federal_registers.build_adapters(settings, http))
     adapters.extend(lakehouse.build_adapters(settings.lakehouse_dir))
     adapters.extend(entertainment_sources.build_adapters(http))
     adapters.extend(earth_sources.build_adapters(http))

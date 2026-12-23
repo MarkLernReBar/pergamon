@@ -24,9 +24,9 @@
       "broker"
     ],
     "example_question": "Find a company's public directory profile, phone and listed contacts.",
-    "provider_count": 26,
-    "operation_count": 40,
-    "task_count": 11,
+    "provider_count": 27,
+    "operation_count": 42,
+    "task_count": 12,
     "sample_providers": [
       "allbiz",
       "ares-cz",
@@ -143,15 +143,15 @@
       "equipment sale"
     ],
     "example_question": "Find a federal contract award or public procurement notice.",
-    "provider_count": 5,
-    "operation_count": 7,
-    "task_count": 4,
+    "provider_count": 6,
+    "operation_count": 9,
+    "task_count": 5,
     "sample_providers": [
+      "sam-gov",
       "fleet-sales",
       "ted",
       "contracts-finder",
-      "usaspending",
-      "worldbank-procurement"
+      "usaspending"
     ]
   },
   {
@@ -231,15 +231,15 @@
       "WHO"
     ],
     "example_question": "Find a clinician's NPI record, a clinical trial or a drug label.",
-    "provider_count": 6,
-    "operation_count": 11,
-    "task_count": 5,
+    "provider_count": 8,
+    "operation_count": 14,
+    "task_count": 7,
     "sample_providers": [
       "clinicaltrials",
+      "cms-care-compare",
       "cms-hospitals",
-      "dailymed",
-      "npi",
-      "openfda"
+      "cms-open-payments",
+      "dailymed"
     ]
   },
   {
@@ -317,15 +317,15 @@
       "disaster"
     ],
     "example_question": "Check weather, flood risk, storm events or a natural hazard.",
-    "provider_count": 10,
-    "operation_count": 15,
-    "task_count": 6,
+    "provider_count": 11,
+    "operation_count": 18,
+    "task_count": 7,
     "sample_providers": [
+      "epa-facilities",
       "fema-nfhl",
       "eonet",
       "nps",
-      "nws",
-      "noaa-coops"
+      "nws"
     ]
   },
   {

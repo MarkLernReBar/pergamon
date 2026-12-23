@@ -6,17 +6,17 @@ and task cards by these categories.
 
 | Category | Providers | Operations | Task cards | What it covers |
 |---|---:|---:|---:|---|
-| **Business & contacts** | 26 | 40 | 11 | Company directories, legal-entity registries, listed contacts, nonprofit records and professional registrations. |
+| **Business & contacts** | 27 | 42 | 12 | Company directories, legal-entity registries, listed contacts, nonprofit records and professional registrations. |
 | **Licensing & compliance** | 3 | 4 | 3 | Occupational and business licenses, franchise-tax account status and local permit registers. |
 | **Finance & markets** | 20 | 40 | 14 | Company filings and financial statements, banks, exchange rates, crypto, macro statistics and consumer complaints. |
 | **Government & law** | 17 | 28 | 11 | Legislation, parliaments, courts, regulations, recalls, patents, elections and government publications. |
-| **Procurement & spending** | 5 | 7 | 4 | Public contracts, tenders, awards, recipients and government spending. |
+| **Procurement & spending** | 6 | 9 | 5 | Public contracts, tenders, awards, recipients and government spending. |
 | **Jobs & careers** | 13 | 21 | 2 | Public job boards and employer vacancy pages. |
 | **Research & academia** | 22 | 39 | 11 | Scholarly papers, preprints, citations, research profiles and repositories. |
-| **Health & medicine** | 6 | 11 | 5 | Clinical trials, healthcare providers, hospitals, drug labels, recalls and global health statistics. |
+| **Health & medicine** | 8 | 14 | 7 | Clinical trials, healthcare providers, hospitals, drug labels, recalls and global health statistics. |
 | **Science & biotech** | 9 | 17 | 6 | Biodiversity, proteins, molecules, structures, species and consumer product composition. |
 | **Science & space** | 3 | 6 | 1 | Space launches, missions, satellites and orbital positions. |
-| **Environment & weather** | 10 | 15 | 6 | Weather, forecasts, floods, storms, earthquakes, fires, elevation, water and environmental hazards. |
+| **Environment & weather** | 11 | 18 | 7 | Weather, forecasts, floods, storms, earthquakes, fires, elevation, water and environmental hazards. |
 | **Maps & geospatial** | 5 | 8 | 3 | Geocoding, boundaries, addresses, elevation and public GIS layers. |
 | **Places & travel** | 9 | 14 | 5 | Transit, flights, aircraft, lodging, public housing listings and holidays. |
 | **News & social** | 11 | 23 | 6 | News coverage, RSS feeds, search trends, community discussions, blogs and social posts. |
@@ -37,7 +37,7 @@ Company directories, legal-entity registries, listed contacts, nonprofit records
 
 **Keywords:** company, business, directory, contacts, email, phone, address, registry, LEI, VAT, CNPJ, nonprofit, charity, officers, professionals, screening, carrier, broker
 
-**Task cards:** Verify a business · Look up a nonprofit · Find research institutions · Find breweries · Research business contacts · Check business registrations · Look up a phone prefix · Find a company's parent · List French companies by activity and department · Screen counterparties · Find companies by fleet size
+**Task cards:** Verify a business · Look up a nonprofit · Find research institutions · Find breweries · Research business contacts · Check business registrations · Look up a phone prefix · Find a company's parent · List French companies by activity and department · Screen counterparties · Find companies by fleet size · Find companies that own aircraft
 
 **Provider examples:** `allbiz`, `ares-cz`, `bbb`, `brasilapi`, `brreg-enhetsregisteret`
 
@@ -85,9 +85,9 @@ Public contracts, tenders, awards, recipients and government spending.
 
 **Keywords:** procurement, tender, contract, award, grant, spending, recipient, buyer, notice, equipment sale
 
-**Task cards:** Find public contracts · Trace federal spending · Check fleet equipment resale prices · Find a UK buyer's published contact mailbox
+**Task cards:** Find public contracts · Trace federal spending · Check fleet equipment resale prices · Find a UK buyer's published contact mailbox · Find open US federal bids
 
-**Provider examples:** `fleet-sales`, `ted`, `contracts-finder`, `usaspending`, `worldbank-procurement`
+**Provider examples:** `sam-gov`, `fleet-sales`, `ted`, `contracts-finder`, `usaspending`
 
 ### Jobs & careers
 
@@ -121,9 +121,9 @@ Clinical trials, healthcare providers, hospitals, drug labels, recalls and globa
 
 **Keywords:** health, medical, doctor, physician, NPI, provider, clinical trial, hospital, drug, label, FDA, recall, medicine, WHO
 
-**Task cards:** Find clinical trials · Find labels & recalls · Find healthcare providers · Compare hospital bed counts · Find health indicators
+**Task cards:** Find clinical trials · Find labels & recalls · Find healthcare providers · Compare hospital bed counts · Find health indicators · Find nursing homes by beds, chain and rating · See what drug companies paid a doctor
 
-**Provider examples:** `clinicaltrials`, `cms-hospitals`, `dailymed`, `npi`, `openfda`
+**Provider examples:** `clinicaltrials`, `cms-care-compare`, `cms-hospitals`, `cms-open-payments`, `dailymed`
 
 ### Science & biotech
 
@@ -157,9 +157,9 @@ Weather, forecasts, floods, storms, earthquakes, fires, elevation, water and env
 
 **Keywords:** weather, forecast, rain, temperature, flood, storm, hurricane, earthquake, wildfire, hazard, elevation, water, park, disaster
 
-**Task cards:** Check the weather · Track natural events · Check water levels · Plan a park visit · Track natural hazards · Assess property risk
+**Task cards:** Check the weather · Track natural events · Check water levels · Plan a park visit · Track natural hazards · Assess property risk · Find factories and the chemicals they use
 
-**Provider examples:** `fema-nfhl`, `eonet`, `nps`, `nws`, `noaa-coops`
+**Provider examples:** `epa-facilities`, `fema-nfhl`, `eonet`, `nps`, `nws`
 
 ### Maps & geospatial
 

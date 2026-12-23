@@ -50,6 +50,7 @@ class Settings(BaseSettings):
     companies_house_api_key: str | None = None
     nps_api_key: str | None = None
     socrata_app_token: str | None = None
+    sam_api_key: str | None = None
     # Chat clients drop a call that runs too long. After this many seconds a slow search keeps
     # going in the background and the agent is told to ask again. None waits for the answer.
     slow_search_wait_seconds: float | None = Field(default=None, gt=0, le=600)

@@ -523,6 +523,26 @@ _SOURCE_FACTS = {
         "is_amendment", "officers_and_directors", "issuer_city", "issuer_state", "issuer_phone",
         "business_locations", "details_error",
     ),
+    "epa-facilities": (
+        "address", "parent_company", "marked_closed", "site_type", "operating_status",
+        "reporting_year", "chemicals", "epa_registry_id",
+    ),
+    "cms-care-compare": (
+        "overall_rating", "beds", "residents_per_day", "hospital_type", "ownership", "chain",
+        "homes_in_chain", "legal_name", "changed_owner_last_12_months", "staffing_rating",
+        "nursing_staff_turnover_percent", "fines", "fines_usd", "emergency_services", "phone",
+        "data_date",
+    ),
+    "faa-aircraft": (
+        "aircraft", "jets", "helicopters", "latest_registration", "owner_type", "make", "model",
+        "year_built", "aircraft_class", "seats", "registered", "registration_expires",
+    ),
+    "sam-gov": (
+        "agency", "notice_type", "posted", "deadline", "set_aside", "naics",
+        "place_of_performance", "contacts", "solicitation_number", "dba_name", "cage_code",
+        "registered", "registration_expires", "excluded_from_contracts", "website",
+        "primary_naics", "business_types", "sba_certifications",
+    ),
     "osha-ita": (
         "establishment_name", "annual_average_employees", "total_hours_worked", "year_filing_for",
     ),
@@ -1033,7 +1053,15 @@ class Research:
                     limits = response.data.get("notes")
                     if call.provider == "us-reports":
                         incomplete = response.data.get("metadata_available") is False
-                elif call.provider in {"fmcsa-fleets", "sec-form-d"}:
+                elif call.provider in {
+                    "fmcsa-fleets",
+                    "sec-form-d",
+                    "epa-facilities",
+                    "cms-care-compare",
+                    "cms-open-payments",
+                    "faa-aircraft",
+                    "sam-gov",
+                }:
                     limits = response.data.get("note")
                 elif call.provider == "census-boundaries":
                     limits = response.data.get("caveats")

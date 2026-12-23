@@ -32,6 +32,31 @@ jobs:
           path: sales.json
           retention-days: 30
 
+  registers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      PERGAMON_LAKEHOUSE_DIR: ${{ github.workspace }}/lakehouse
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - name: Import the FAA aircraft register
+        continue-on-error: true
+        run: |
+          curl -fsSL --retry 2 -A "Pergamon (+https://github.com/MarkLernReBar/pergamon)" -o faa.zip https://registry.faa.gov/database/ReleasableAircraft.zip
+          uv run --frozen --extra lakehouse pergamon lakehouse import faa-aircraft --file faa.zip
+      - name: Ask EPA, CMS and FAA
+        run: |
+          status=0
+          uv run --frozen --extra lakehouse python scripts/acceptance/sales/check_registers.py > registers.md || status=$?
+          cat registers.md >> "$GITHUB_STEP_SUMMARY"
+          python3 scripts/acceptance/sales/annotate.py registers.md
+          exit $status
+
   portals:
     # Several requests to each of 901 publishers, so only when a person asks for it.
     if: github.event_name == 'workflow_dispatch'

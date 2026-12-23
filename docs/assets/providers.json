@@ -12775,6 +12775,56 @@
     ]
   },
   {
+    "id": "cms-care-compare",
+    "name": "CMS Care Compare",
+    "category": "Health & medicine",
+    "website": "https://data.cms.gov/provider-data/",
+    "license": "U.S. Government public domain",
+    "credit": "Centers for Medicare & Medicaid Services (CMS)",
+    "operations": [
+      {
+        "id": "hospitals.ratings",
+        "summary": "Get a hospital's star rating, type, owner and phone, or list hospitals in a state by rating.",
+        "required": [],
+        "optional": [
+          "name",
+          "state",
+          "city",
+          "min_rating",
+          "max_rating",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "state": "AL",
+          "limit": 2
+        }
+      },
+      {
+        "id": "nursing-homes.search",
+        "summary": "Find nursing homes by state, chain, beds, star rating or a recent change of owner, with fines and staff turnover.",
+        "required": [],
+        "optional": [
+          "name",
+          "chain",
+          "state",
+          "city",
+          "min_beds",
+          "min_rating",
+          "max_rating",
+          "changed_owner",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "chain": "Genesis",
+          "min_beds": 100,
+          "limit": 2
+        }
+      }
+    ]
+  },
+  {
     "id": "cms-hospitals",
     "name": "CMS Hospital Provider Cost Report",
     "category": "Health & medicine",
@@ -12806,6 +12856,31 @@
           "kind": "publisher",
           "checked_on": "2026-12-13",
           "report": "benchmarks/0.8/operation-trials.json"
+        }
+      }
+    ]
+  },
+  {
+    "id": "cms-open-payments",
+    "name": "CMS Open Payments",
+    "category": "Health & medicine",
+    "website": "https://openpaymentsdata.cms.gov/",
+    "license": "U.S. Government public domain",
+    "credit": "Centers for Medicare & Medicaid Services (CMS)",
+    "operations": [
+      {
+        "id": "payments.by_clinician",
+        "summary": "Total the payments a doctor received from drug and device companies, by year. Use the doctor's NPI.",
+        "required": [],
+        "optional": [
+          "npi",
+          "first_name",
+          "last_name",
+          "year"
+        ],
+        "example": {
+          "npi": "1003020595",
+          "year": 2025
         }
       }
     ]
@@ -27336,6 +27411,67 @@
     ]
   },
   {
+    "id": "epa-facilities",
+    "name": "EPA Facilities and Toxics Release Inventory",
+    "category": "Environment & weather",
+    "website": "https://www.epa.gov/enviro",
+    "license": "U.S. Government public domain",
+    "credit": "U.S. Environmental Protection Agency (Envirofacts)",
+    "operations": [
+      {
+        "id": "plants.search",
+        "summary": "Find manufacturing plants by name, parent company, state or a chemical they reported to EPA.",
+        "required": [],
+        "optional": [
+          "name",
+          "parent",
+          "state",
+          "city",
+          "chemical",
+          "year",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "parent": "Tyson",
+          "state": "AR",
+          "limit": 2
+        }
+      },
+      {
+        "id": "plants.chemicals",
+        "summary": "List the chemicals one plant reported and the pounds it released to air, water and land in a year.",
+        "required": [
+          "tri_facility_id"
+        ],
+        "optional": [
+          "year"
+        ],
+        "example": {
+          "tri_facility_id": "16950MTLKRRTE49"
+        }
+      },
+      {
+        "id": "facilities.search",
+        "summary": "Find any EPA regulated site by company name, city or ZIP, with its address and registry ID.",
+        "required": [],
+        "optional": [
+          "name",
+          "state",
+          "city",
+          "zip_code",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "name": "Tyson",
+          "state": "AR",
+          "limit": 2
+        }
+      }
+    ]
+  },
+  {
     "id": "epo-patents",
     "name": "EPO linked open data (EP patent publications)",
     "category": "Government & law",
@@ -28048,6 +28184,63 @@
           "kind": "publisher",
           "checked_on": "2026-12-12",
           "report": "verification/portals-20261212T160504886772.jsonl"
+        }
+      }
+    ]
+  },
+  {
+    "id": "faa-aircraft",
+    "name": "FAA Aircraft Register",
+    "category": "Business & contacts",
+    "website": "https://www.faa.gov/licenses_certificates/aircraft_certification/aircraft_registry/releasable_aircraft_download",
+    "license": "U.S. Government public domain",
+    "credit": "Federal Aviation Administration (FAA)",
+    "setting": "PERGAMON_LAKEHOUSE_DIR",
+    "operations": [
+      {
+        "id": "owners.search",
+        "summary": "Find companies by how many aircraft, jets or helicopters are registered to them.",
+        "required": [],
+        "optional": [
+          "owner",
+          "state",
+          "city",
+          "aircraft_class",
+          "make",
+          "model",
+          "registered_since",
+          "built_since",
+          "limit",
+          "offset",
+          "min_aircraft"
+        ],
+        "example": {
+          "state": "TX",
+          "aircraft_class": "jet",
+          "min_aircraft": 3,
+          "limit": 5
+        }
+      },
+      {
+        "id": "aircraft.search",
+        "summary": "List aircraft registered to a company, or new jet registrations, with make, model, year and tail number.",
+        "required": [],
+        "optional": [
+          "owner",
+          "state",
+          "city",
+          "aircraft_class",
+          "make",
+          "model",
+          "registered_since",
+          "built_since",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "aircraft_class": "jet",
+          "registered_since": "2026-01-01",
+          "limit": 5
         }
       }
     ]
@@ -73953,6 +74146,50 @@
           "kind": "publisher",
           "checked_on": "2026-12-14",
           "report": "publishers-checks.jsonl"
+        }
+      }
+    ]
+  },
+  {
+    "id": "sam-gov",
+    "name": "SAM.gov",
+    "category": "Procurement & spending",
+    "website": "https://sam.gov",
+    "license": "U.S. Government public data",
+    "credit": "U.S. General Services Administration (SAM.gov)",
+    "setting": "PERGAMON_SAM_API_KEY",
+    "operations": [
+      {
+        "id": "opportunities.search",
+        "summary": "Find open US federal bids by keyword, industry code, state, set-aside and deadline, with the buyer's contact.",
+        "required": [],
+        "optional": [
+          "title",
+          "naics",
+          "state",
+          "set_aside",
+          "due_within_days",
+          "limit",
+          "page"
+        ],
+        "example": {
+          "title": "roof",
+          "limit": 3
+        }
+      },
+      {
+        "id": "contractors.search",
+        "summary": "Find companies registered to sell to the US government, with small business certifications and industry codes.",
+        "required": [],
+        "optional": [
+          "name",
+          "uei",
+          "state",
+          "primary_naics",
+          "page"
+        ],
+        "example": {
+          "name": "Leidos"
         }
       }
     ]

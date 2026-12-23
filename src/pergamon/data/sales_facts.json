@@ -408,28 +408,113 @@
     "\\b(?:sub-?processors?|vendors? process\\w*|trust cent(?:er|re))\\b"
    ],
    "exclude": null
+  },
+  {
+   "id": "plants",
+   "label": "Factories, parent companies and chemicals used",
+   "ask": "What does this plant emit and which chemicals does it use?",
+   "routes": [
+    "epa-facilities:plants.search",
+    "epa-facilities:plants.chemicals",
+    "epa-facilities:facilities.search"
+   ],
+   "needs": null,
+   "limits": "US plants that report to EPA's Toxics Release Inventory, mostly manufacturers with 10 or more workers. Plants report their own figures.",
+   "match": [
+    "\\b(?:plants?|factor(?:y|ies)|mills?|refiner(?:y|ies)|foundr(?:y|ies)|manufacturers?)\\b.*\\b(?:emit\\w*|emissions?|releases?|chemicals?|toxics?|pollut\\w+|discharg\\w+)\\b",
+    "\\b(?:emit\\w*|emissions?|chemicals?|toxics?|pollut\\w+)\\b.*\\b(?:plants?|factor(?:y|ies)|mills?|refiner(?:y|ies)|foundr(?:y|ies)|manufacturers?)\\b",
+    "\\b(?:epa|toxics? release)\\b.*\\b(?:facilit\\w+|plants?|sites?|compan\\w+|inventory)\\b",
+    "\\b(?:which|list|find|what|how many)\\b.*\\b(?:factories|manufacturing plants)\\b"
+   ],
+   "exclude": "\\b(?:plant (?:species|names?|genus)|botan\\w+|garden\\w*|federal register|rules?|regulations?|papers?|trucks?|vehicles?|recalls?|power|megawatts?|workers?|employees?|injur\\w+|hiring|jobs?)\\b"
+  },
+  {
+   "id": "care_ratings",
+   "label": "Hospital star ratings, nursing home beds, chains and fines",
+   "ask": "Texas nursing homes with over 150 beds that changed owner this year",
+   "routes": [
+    "cms-care-compare:hospitals.ratings",
+    "cms-care-compare:nursing-homes.search"
+   ],
+   "needs": null,
+   "limits": "US hospitals and nursing homes that take Medicare or Medicaid. A missing rating is not a low score.",
+   "match": [
+    "\\bhospitals?\\b.*\\b(?:star|ratings?|rated|quality)\\b",
+    "\\b(?:star|ratings?|rated)\\b.*\\bhospitals?\\b",
+    "\\b(?:nursing homes?|skilled nursing|care homes?)\\b"
+   ],
+   "exclude": "\\b(?:papers?|trials?|jobs?|hiring|wales|england|scotland|uk)\\b"
+  },
+  {
+   "id": "drug_payments",
+   "label": "Drug and device company payments to a doctor",
+   "ask": "How much did drug companies pay this doctor?",
+   "routes": [
+    "cms-open-payments:payments.by_clinician"
+   ],
+   "needs": null,
+   "limits": "US clinicians since 2019. Find the NPI first, because names repeat. Research grants are not included.",
+   "match": [
+    "\\b(?:drug|device|pharma\\w*) (?:compan\\w+|makers?|manufacturers?)\\b.*\\b(?:pay|paid|payments?)\\b",
+    "\\b(?:pay|paid|payments?)\\b.*\\b(?:drug|device|pharma\\w*) (?:compan\\w+|makers?|manufacturers?)\\b",
+    "\\bopen payments\\b"
+   ],
+   "exclude": null
+  },
+  {
+   "id": "aircraft",
+   "label": "Aircraft a company owns",
+   "ask": "Which companies registered a new jet this year?",
+   "routes": [
+    "faa-aircraft:owners.search",
+    "faa-aircraft:aircraft.search"
+   ],
+   "needs": null,
+   "limits": "US registrations held by companies. Needs a one-time local import. The registered owner is often a bank, trust or LLC.",
+   "match": [
+    "\\b(?:aircraft|airplanes?|jets?|helicopters?|planes?)\\b.*\\b(?:own(?:s|ed|ers?)?|register\\w*|registrations?|fleets?)\\b",
+    "\\b(?:own(?:s|ed|ers?)?|register\\w*|registrations?|fleets?)\\b.*\\b(?:aircraft|airplanes?|jets?|helicopters?|planes?)\\b"
+   ],
+   "exclude": "\\b(?:near|overhead|right now|live|track\\w*|flights?|papers?|toy|model kits?)\\b"
+  },
+  {
+   "id": "open_bids",
+   "label": "Open US federal bids",
+   "ask": "Which federal bids are open right now?",
+   "routes": [
+    "sam-gov:opportunities.search"
+   ],
+   "needs": "PERGAMON_SAM_API_KEY",
+   "limits": "Needs a free SAM.gov key. A personal key gets 10 requests a day, or 1,000 with a SAM.gov role.",
+   "match": [
+    "\\b(?:federal|government|sam\\.gov|agency|army|navy|air force)\\b.*\\b(?:bids?|solicitations?|rfps?|rfqs?|opportunit\\w+|set[- ]asides?)\\b",
+    "\\b(?:bids?|solicitations?|rfps?|rfqs?|set[- ]asides?)\\b.*\\b(?:federal|sam\\.gov|army|navy|air force|veterans affairs)\\b"
+   ],
+   "exclude": "\\b(?:uk|british|europe\\w*|eu|canad\\w+|city|state of|won|awarded|jobs?)\\b"
+  },
+  {
+   "id": "certifications",
+   "label": "Small business certifications and federal registration",
+   "ask": "What small business certifications does this firm hold?",
+   "routes": [
+    "sam-gov:contractors.search"
+   ],
+   "needs": "PERGAMON_SAM_API_KEY",
+   "limits": "Needs a free SAM.gov key. Covers companies registered to sell to the government. Business types are their own claims.",
+   "match": [
+    "\\b(?:small business|woman[- ]owned|women[- ]owned|veteran[- ]owned|minority[- ]owned|hubzone|8\\(?a\\)?|sba)\\b.*\\b(?:certif\\w+|status|register\\w*|firms?|contractors?)\\b",
+    "\\bcertif\\w+\\b.*\\b(?:small business|hubzone|woman[- ]owned|women[- ]owned|veteran[- ]owned|minority[- ]owned)\\b",
+    "\\b(?:uei|cage code)\\b",
+    "\\bsam\\.gov\\b.*\\bregist\\w+\\b"
+   ],
+   "exclude": "\\b(?:open|due|deadline|bids?|solicitations?|loans?|teacher|gold|platinum)\\b"
   }
  ],
  "not_covered": [
   {
-   "id": "aircraft",
-   "label": "Aircraft a company owns",
-   "source": "FAA registry"
-  },
-  {
    "id": "vessels",
    "label": "Vessels a company runs",
    "source": "Coast Guard vessel records"
-  },
-  {
-   "id": "emissions",
-   "label": "Plant emissions and chemicals",
-   "source": "EPA facility data"
-  },
-  {
-   "id": "open_bids",
-   "label": "Open US federal bids and certifications",
-   "source": "SAM.gov"
   },
   {
    "id": "enrollment",
@@ -438,7 +523,7 @@
   },
   {
    "id": "medicare",
-   "label": "Clinic patient volume, ratings and drug company payments",
+   "label": "Clinic patient volume",
    "source": "CMS"
   },
   {

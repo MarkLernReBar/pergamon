@@ -326,7 +326,7 @@
     check(!win.location.href.includes("PubMed"), "Search text leaked into URL");
     check(!byId("scope").hidden && byId("category").hidden, "Task filter missing");
     byId("scope").querySelector("button").click();
-    check(byId("mobile").length === 1807 && byId("scope").hidden, "All providers did not reset");
+    check(byId("mobile").length === 1812 && byId("scope").hidden, "All providers did not reset");
     check(byId("mobile").value === "pubmed", "Leaving task scope lost the provider");
     byId("back-tasks").click();
     check(byId("sources").hidden && !byId("tasks").hidden && taskInput.value === "PubMed" &&

@@ -54,6 +54,12 @@ Use `execute` when you need rows or numbers. `read_records` shortens records for
 | Product recalls | `cpsc:recalls.search`<br>`openfda:recalls.search` | Consumer products from CPSC. Food, drugs and devices from FDA. |
 | Parent companies | `gleif:lei-records.parents`<br>`gleif:lei-records.search` | Entities with a Legal Entity Identifier. Many small private firms have none. |
 | Vendors that process customer data | `trust-center:subprocessors.inspect` | Companies that publish a subprocessor list. |
+| Factories, parent companies and chemicals used | `epa-facilities:plants.search`<br>`epa-facilities:plants.chemicals`<br>`epa-facilities:facilities.search` | US plants that report to EPA's Toxics Release Inventory, mostly manufacturers with 10 or more workers. Plants report their own figures. |
+| Hospital star ratings, nursing home beds, chains and fines | `cms-care-compare:hospitals.ratings`<br>`cms-care-compare:nursing-homes.search` | US hospitals and nursing homes that take Medicare or Medicaid. A missing rating is not a low score. |
+| Drug and device company payments to a doctor | `cms-open-payments:payments.by_clinician` | US clinicians since 2019. Find the NPI first, because names repeat. Research grants are not included. |
+| Aircraft a company owns | `faa-aircraft:owners.search`<br>`faa-aircraft:aircraft.search` | US registrations held by companies. Needs a one-time local import. The registered owner is often a bank, trust or LLC. |
+| Open US federal bids | `sam-gov:opportunities.search` | Needs a free SAM.gov key. A personal key gets 10 requests a day, or 1,000 with a SAM.gov role. Set `PERGAMON_SAM_API_KEY`. |
+| Small business certifications and federal registration | `sam-gov:contractors.search` | Needs a free SAM.gov key. Covers companies registered to sell to the government. Business types are their own claims. Set `PERGAMON_SAM_API_KEY`. |
 <!-- /facts -->
 
 ## Find a fact in city, county and state tables
@@ -96,17 +102,19 @@ city with `search_capabilities` and use that portal's `datasets.search`.
   sells or integrates with. Say "signs of", and quote the evidence.
 - **Hiring.** A posting count is today's open jobs, not growth. Compare two dates for a trend.
 - **Permits and licenses.** They show approval, not spending, opening or intent.
+- **Factories.** `plants.search` finds plants that ever reported. Check `marked_closed` and the
+  year in `plants.chemicals` before saying a plant is running. Search `parent` as well as `name`.
+- **Aircraft.** A bank or trust is often the registered owner on behalf of someone else. Say
+  "registered to", not "operated by".
+- **Doctor payments.** Look up the NPI first. A payment does not suggest wrongdoing.
 - **Nothing found** means this source has no record. It does not mean the fact is false.
 
 ## Say when a fact is not covered
 
 <!-- not-covered -->
-- Aircraft a company owns: FAA registry
 - Vessels a company runs: Coast Guard vessel records
-- Plant emissions and chemicals: EPA facility data
-- Open US federal bids and certifications: SAM.gov
 - School enrollment and budgets: NCES
-- Clinic patient volume, ratings and drug company payments: CMS
+- Clinic patient volume: CMS
 - Credit union size: NCUA call reports
 - Power plant output and utility areas: EIA
 - Equipment and business liens: State UCC filings

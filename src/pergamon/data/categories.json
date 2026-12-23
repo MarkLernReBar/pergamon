@@ -52,7 +52,8 @@
         "ip-company",
         "osha-ita",
         "overture-places",
-        "fmcsa-fleets"
+        "fmcsa-fleets",
+        "faa-aircraft"
       ]
     },
     {
@@ -186,7 +187,8 @@
         "fleet-sales",
         "ted",
         "worldbank-procurement",
-        "usaspending"
+        "usaspending",
+        "sam-gov"
       ]
     },
     {
@@ -291,7 +293,9 @@
         "dailymed",
         "npi",
         "openfda",
-        "who-gho"
+        "who-gho",
+        "cms-care-compare",
+        "cms-open-payments"
       ]
     },
     {
@@ -377,7 +381,8 @@
         "openmeteo",
         "usgs",
         "usgs-water",
-        "nps"
+        "nps",
+        "epa-facilities"
       ]
     },
     {

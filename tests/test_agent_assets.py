@@ -120,8 +120,9 @@ def test_plugin_mcp_config_uses_plugin_relative_launcher() -> None:
     server = servers["pergamon"]
     # The client's working directory is not the plugin's: resolve the launcher
     # from the plugin root that Claude Code substitutes, never from `.`.
-    assert server["command"] == "${CLAUDE_PLUGIN_ROOT}/scripts/pergamon-mcp"
-    assert server.get("args", []) == []
+    # `sh` runs it even when an uploaded plugin file loses its executable bit.
+    assert server["command"] == "sh"
+    assert server["args"] == ["${CLAUDE_PLUGIN_ROOT}/scripts/pergamon-mcp"]
     assert "cwd" not in server, "MCP config must not pin a working directory"
     # Paths stay relative: no absolute path baked into the shipped config.
     raw = _read(PLUGIN / ".mcp.json")
@@ -241,7 +242,7 @@ def test_plugin_launcher_serves_mcp_from_an_unrelated_directory() -> None:
     assert evidence["ok"] is True
     # The child really ran outside this checkout...
     assert evidence["cwd_has_pyproject"] is False
-    assert evidence["configured_command"] == "${CLAUDE_PLUGIN_ROOT}/scripts/pergamon-mcp"
+    assert evidence["configured_command"] == "sh ${CLAUDE_PLUGIN_ROOT}/scripts/pergamon-mcp"
     # ...and the MCP surface actually answered.
     assert evidence["checks"] == {
         "initialize": True,

@@ -17,7 +17,7 @@ PLUGIN = Path(__file__).resolve().parents[1] / "plugins" / "pergamon"
 
 async def verify(plugin: Path, cwd: Path, offline: bool) -> None:
     server = json.loads((plugin / ".mcp.json").read_text())["mcpServers"]["pergamon"]
-    command = server["command"].replace("${CLAUDE_PLUGIN_ROOT}", str(plugin))
+    launch = [a.replace("${CLAUDE_PLUGIN_ROOT}", str(plugin)) for a in server["args"]]
     env = {
         k: v
         for k, v in os.environ.items()
@@ -26,7 +26,7 @@ async def verify(plugin: Path, cwd: Path, offline: bool) -> None:
         or k == "GIT_SSL_CAINFO"
     }
     env["CLAUDE_PLUGIN_ROOT"] = str(plugin)
-    params = StdioServerParameters(command=command, args=server["args"], cwd=cwd, env=env)
+    params = StdioServerParameters(command=server["command"], args=launch, cwd=cwd, env=env)
     async with stdio_client(params) as (read, write), ClientSession(read, write) as session:
         init = await session.initialize()
         assert init.serverInfo.name == "Pergamon"
@@ -54,7 +54,7 @@ async def verify(plugin: Path, cwd: Path, offline: bool) -> None:
                 {
                     "ok": True,
                     "cwd_has_pyproject": (cwd / "pyproject.toml").exists(),
-                    "configured_command": server["command"],
+                    "configured_command": " ".join([server["command"], *server["args"]]),
                     "tools": {"names": names},
                     "checks": {"initialize": True, "tools_list": True, "tools_call": True},
                     "status": body["status"],

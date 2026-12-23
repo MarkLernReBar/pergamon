@@ -508,6 +508,25 @@ def _related(item: Primitive) -> list[ExecuteRequest]:
 
 # Promote only named, decision-relevant fields. Keep arbitrary upstream attributes out.
 _SOURCE_FACTS = {
+    "fmcsa-fleets": (
+        "power_units", "count_warning", "straight_trucks", "buses", "drivers", "cdl_drivers",
+        "counts_filed", "registered", "dba_name", "phone", "operation", "hazmat", "annual_miles",
+        "annual_miles_year", "safety_rating",
+    ),
+    "fmcsa-safer": (
+        "power_units", "drivers", "mcs150_form_date", "mcs150_mileage", "usdot_status",
+        "operating_authority_status", "dba_name", "phone",
+    ),
+    "sec-form-d": (
+        "issuer_match", "amount_sold_usd", "amount_offered_usd", "amount_remaining_usd",
+        "first_sale_date", "investor_count", "revenue_range", "industry", "investment_fund_type",
+        "is_amendment", "officers_and_directors", "issuer_city", "issuer_state", "issuer_phone",
+        "business_locations", "details_error",
+    ),
+    "osha-ita": (
+        "establishment_name", "annual_average_employees", "total_hours_worked", "year_filing_for",
+    ),
+    "dol-form5500": ("active_participants", "total_participants", "plan_year", "plan_name"),
     "census-boundaries": (
         "land_area_square_meters", "water_area_square_meters", "geometry_type",
         "geometry_summary", "geometry_request", "vintage_note",
@@ -1014,6 +1033,8 @@ class Research:
                     limits = response.data.get("notes")
                     if call.provider == "us-reports":
                         incomplete = response.data.get("metadata_available") is False
+                elif call.provider in {"fmcsa-fleets", "sec-form-d"}:
+                    limits = response.data.get("note")
                 elif call.provider == "census-boundaries":
                     limits = response.data.get("caveats")
                 elif (call.provider, call.capability) == ("wa-bills", "bills.history"):

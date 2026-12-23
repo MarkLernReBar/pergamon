@@ -109,14 +109,22 @@ class CarrierSearch(BaseModel, extra="forbid", str_strip_whitespace=True):
         default=None,
         min_length=2,
         max_length=120,
-        description="Words in the legal name, such as plumbing or a company name.",
+        description=(
+            "Words in the legal name, such as plumbing or a company name. Parts of words match "
+            "too, so roofing also finds waterproofing."
+        ),
     )
     state: str | None = Field(default=None, pattern=r"^[A-Za-z]{2}$")
     city: str | None = Field(default=None, min_length=2, max_length=80)
     zip_prefix: str | None = Field(default=None, pattern=r"^\d{3,5}$")
     min_trucks: int | None = Field(default=None, ge=0, le=1_000_000)
     max_trucks: int | None = Field(default=None, ge=0, le=1_000_000)
-    min_drivers: int | None = Field(default=None, ge=0, le=1_000_000)
+    min_drivers: int | None = Field(
+        default=None,
+        ge=0,
+        le=1_000_000,
+        description="Set this with min_trucks to skip companies that mistyped their truck count.",
+    )
     cargo: Cargo | None = Field(default=None, description="Freight the company says it hauls.")
     hazmat: bool | None = None
     registered_since: date | None = Field(
@@ -182,6 +190,16 @@ def _day(value: JsonValue) -> str | None:
 
 def _count(value: JsonValue) -> int | None:
     return int(value) if isinstance(value, str) and value.isdigit() else optional_int(value)
+
+
+def _count_warning(trucks: int | None, drivers: int | None) -> str | None:
+    """Flag counts such as 100,001 trucks and 4 drivers, which small companies do file."""
+    if trucks is None or drivers is None or trucks < 30 or trucks <= 10 * max(drivers, 1):
+        return None
+    return (
+        f"{trucks:,} trucks for {drivers:,} drivers. Likely a filing error, unless the company "
+        "rents out vehicles. Do not quote the count without checking"
+    )
 
 
 def _word(value: JsonValue) -> str | None:
@@ -357,6 +375,7 @@ class FmcsaCensusAdapter(SourceAdapter):
         copied: str | None,
     ) -> AdapterResult:
         carriers: list[JsonValue] = []
+        doubtful = 0
         items: list[Primitive] = []
         for raw in as_list(rows):
             row = as_object(raw)
@@ -368,16 +387,21 @@ class FmcsaCensusAdapter(SourceAdapter):
                 p for k in ("phy_city", "phy_state", "phy_zip") if (p := _word(row.get(k)))
             )
             address = ", ".join(p for p in (_word(row.get("phy_street")), place) if p) or None
+            trucks = _count(row.get("power_units"))
+            drivers = _count(row.get("total_drivers"))
+            warning = _count_warning(trucks, drivers)
+            doubtful += warning is not None
             facts: dict[str, JsonValue] = {
                 "legal_name": name,
                 "dba_name": _word(row.get("dba_name")),
                 "usdot_number": dot,
                 "address": address,
                 "phone": _word(row.get("phone")),
-                "power_units": _count(row.get("power_units")),
+                "power_units": trucks,
+                "count_warning": warning,
                 "straight_trucks": _count(row.get("truck_units")),
                 "buses": _count(row.get("bus_units")),
-                "drivers": _count(row.get("total_drivers")),
+                "drivers": drivers,
                 "cdl_drivers": _count(row.get("total_cdl")),
                 "operation": _word(row.get("classdef")),
                 "hazmat": row.get("hm_ind") == "Y",
@@ -418,6 +442,12 @@ class FmcsaCensusAdapter(SourceAdapter):
                 "note": (
                     "Each company files its own counts. Check counts_filed. Power units include "
                     "leased trucks. Local fleets outside FMCSA rules may be missing."
+                    + (
+                        f" {doubtful} of these counts look like filing errors. See count_warning. "
+                        "Add min_drivers to skip them."
+                        if doubtful
+                        else ""
+                    )
                 ),
             },
             primitives=items,

@@ -138,6 +138,9 @@ pergamon call fmcsa-fleets carriers.search --options '{"name":"plumbing","state"
 A new fleet search can take a minute or more. If the call says FMCSA is still working, wait 30
 seconds and send exactly the same options again. Do not change them, or the search starts over.
 
+Some small companies mistype their truck count, such as 100,001 trucks with 4 drivers. Rows with a
+`count_warning` are doubtful. Add `min_drivers` to leave them out, and never quote one as fact.
+
 FMCSA refuses most anonymous fleet searches. If the call reports a limit, look up single companies
 with `fmcsa-safer:carriers.get`, which needs nothing. For lists, tell the user to put a
 [free Socrata app token](https://dev.socrata.com/docs/app-tokens) in `~/.config/pergamon/.env` as

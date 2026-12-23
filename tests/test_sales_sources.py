@@ -11,6 +11,7 @@ from pydantic import ValidationError
 
 from pergamon.errors import UpstreamError
 from pergamon.http import HttpGateway
+from pergamon.providers import sales_sources
 from pergamon.providers.b2b_intelligence import (
     FormDSearchInput,
     SecFormDAdapter,
@@ -23,6 +24,7 @@ from pergamon.providers.sales_sources import (
     FmcsaCensusAdapter,
     OpenDataFinder,
 )
+from pergamon.research import RecordCall, _compact
 
 FORM_D = b"""<?xml version="1.0"?>
 <edgarSubmission>
@@ -127,6 +129,11 @@ async def test_form_d_says_when_only_outside_funds_use_the_name(settings) -> Non
     result = await _run(settings, SecFormDAdapter, handler, "offerings.search", query)
     assert result.data["filings_under_this_name"] == 0
     assert "Do not report their amounts" in result.data["note"]
+    call = RecordCall(provider="sec-form-d", capability="offerings.search")
+    facts = _compact(call, result.primitives[0]).facts
+    # Short records must still separate the company from funds that use its name.
+    assert facts["issuer_match"] != "same_name"
+    assert facts["amount_sold_usd"]
 
 
 async def test_form_d_lists_the_company_first_and_survives_one_bad_filing(settings) -> None:
@@ -361,3 +368,30 @@ async def test_a_slow_fleet_search_can_be_collected_by_asking_again(settings) ->
         assert sent == 2
     finally:
         await http.close()
+
+
+@pytest.mark.parametrize(
+    ("trucks", "drivers", "doubtful"),
+    [(100_001, 4, True), (50_001, 0, True), (2465, 1748, False), (77, 25, False), (20, 1, False)],
+)
+def test_impossible_truck_counts_carry_a_warning(trucks, drivers, doubtful) -> None:
+    assert (sales_sources._count_warning(trucks, drivers) is not None) is doubtful
+
+
+async def test_fleet_results_say_when_counts_look_wrong(settings) -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        if "count(*)" in request.content.decode() + str(request.url):
+            return httpx.Response(200, json=[{"total": "1"}])
+        row = {"dot_number": "1", "legal_name": "TYPO LANDSCAPING", "status_code": "A"}
+        return httpx.Response(200, json=[row | {"power_units": "7000", "total_drivers": "2"}])
+
+    token = settings.model_copy(update={"socrata_app_token": "free-token"})
+    result = await _run(
+        token, FmcsaCensusAdapter, handler, "carriers.search", CarrierSearch(state="GA")
+    )
+    assert "filing error" in result.data["carriers"][0]["count_warning"]
+    assert "min_drivers" in result.data["note"]
+    call = RecordCall(provider="fmcsa-fleets", capability="carriers.search")
+    facts = _compact(call, result.primitives[0]).facts
+    assert (facts["power_units"], facts["drivers"]) == (7000, 2)
+    assert "filing error" in facts["count_warning"]

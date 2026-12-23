@@ -109,9 +109,9 @@ def build_mcp_server(
     @server.resource("pergamon://skills", mime_type="application/json")
     def skills() -> str:
         """List installed workflow guides. Fetch only the relevant skill."""
-        return json.dumps(
-            [{**s.model_dump(), "uri": f"pergamon://skills/{s.name}"} for s in list_skills()]
-        )
+        return json.dumps([
+            {**s.model_dump(), "uri": f"pergamon://skills/{s.name}"} for s in list_skills()
+        ])
 
     @server.resource("pergamon://skills/{name}", mime_type="text/markdown")
     def skill(name: str) -> str:
@@ -192,9 +192,7 @@ def build_mcp_server(
         ),
     )
     async def plan_task(
-        task: Query,
-        inputs: dict[str, JsonValue] | None = None,
-        candidates: Limit = 1,
+        task: Query, inputs: dict[str, JsonValue] | None = None, candidates: Limit = 1,
         as_question: StrictBool = False,
     ) -> TaskPlan:
         request = PlanRequest(
@@ -357,11 +355,9 @@ def build_mcp_server(
     @server.resource("pergamon://sessions/{token}/table.csv", mime_type="text/csv")
     async def session_csv(token: str) -> str:
         """Accumulated table for an agent run. No publisher calls."""
-        result = await run_agent(
-            service,
-            session_store(),
-            AgentRequest(topic="session", query=token, inputs={"part": "csv"}),
-        )
+        result = await run_agent(service, session_store(), AgentRequest(
+            topic="session", query=token, inputs={"part": "csv"}
+        ))
         assert result.csv is not None
         return result.csv
 
@@ -443,8 +439,7 @@ def build_mcp_server(
             return brief(saved(token), page, token=token).model_dump_json(exclude_none=True)
 
         @server.tool(
-            name="ask",
-            annotations=read,
+            name="ask", annotations=read,
             description=(
                 "Research a public question. Use preview for an offline plan. Read rows with "
                 "source-linked fields, coverage and gaps. Pass the same question, limits and "
@@ -455,23 +450,13 @@ def build_mcp_server(
             ),
         )
         async def ask(
-            question: Question,
-            preview: bool = False,
-            fresh: bool = False,
-            limit: int | None = None,
-            max_calls: int = 20,
-            previous: Snapshot | None = None,
+            question: Question, preview: bool = False, fresh: bool = False,
+            limit: int | None = None, max_calls: int = 20, previous: Snapshot | None = None,
             view: Literal["full", "brief"] = "full",
         ) -> dict[str, JsonValue]:
             try:
-                q = AskRequest(
-                    question=question,
-                    preview=preview,
-                    fresh=fresh,
-                    limit=limit,
-                    max_calls=max_calls,
-                    previous=previous,
-                )
+                q = AskRequest(question=question, preview=preview, fresh=fresh, limit=limit,
+                               max_calls=max_calls, previous=previous)
                 answer = await run_question(service, q, str(uuid.uuid4()))
                 if view == "brief" and answer.status in ("complete", "partial", "empty"):
                     token = uuid.uuid4().hex
@@ -486,9 +471,9 @@ def build_mcp_server(
 
     @server.tool(
         name="research",
-        annotations=read
-        if settings.session_dir is None
-        else ToolAnnotations(readOnlyHint=False, destructiveHint=False, openWorldHint=True),
+        annotations=read if settings.session_dir is None else ToolAnnotations(
+            readOnlyHint=False, destructiveHint=False, openWorldHint=True
+        ),
         description=(
             "Use topic=agent, query=a task for an offline preview. Pass run unchanged to "
             "collect answers, max_pages bounds publisher windows (default 1). "
@@ -517,8 +502,9 @@ def build_mcp_server(
         ),
     )
     async def research(
-        topic: Topic
-        | Literal["workflow", "document", "evidence", "investigation", "agent", "session"],
+        topic: Topic | Literal[
+            "workflow", "document", "evidence", "investigation", "agent", "session"
+        ],
         query: Query,
         limit: Limit | None = None,
         providers: list[str] | None = None,
@@ -532,23 +518,15 @@ def build_mcp_server(
     ) -> dict[str, JsonValue]:
         try:
             if topic in ("agent", "session"):
-                if (
-                    providers is not None
-                    or previous is not None
-                    or first_available
-                    or view != "full"
-                ):
+                if (providers is not None or previous is not None
+                        or first_available or view != "full"):
                     raise InvalidOptions("Agent tasks choose sources and return grouped answers.")
                 task = AgentRequest(
-                    topic=topic,
-                    query=query,
-                    inputs=inputs or {},
-                    limit=limit,
-                    fresh=fresh,
+                    topic=topic, query=query, inputs=inputs or {}, limit=limit, fresh=fresh,
                     preview=True if preview is None else preview,
                     max_pages=1 if max_pages is None else max_pages,
                 )
-                store = SessionStore() if topic == "agent" and task.preview else session_store()
+                store = (SessionStore() if topic == "agent" and task.preview else session_store())
                 reply = await run_agent(service, store, task)
                 payload = reply.model_dump(mode="json", exclude_none=True)
                 if reply.export:
@@ -565,11 +543,7 @@ def build_mcp_server(
                         raise InvalidOptions("Use query=run and set limits on individual steps.")
                     book = InvestigationRecipe.model_validate(inputs or {})
                     investigation = await investigate(
-                        service,
-                        http,
-                        book,
-                        preview=preview,
-                        fresh=fresh,
+                        service, http, book, preview=preview, fresh=fresh,
                         request_id=str(uuid.uuid4()),
                     )
                     return render(investigation, view)
@@ -578,13 +552,9 @@ def build_mcp_server(
                         raise InvalidOptions("Use inputs.page to read held evidence.")
                     selection = EvidenceRead.model_validate(inputs or {})
                     return held_result(query).read(selection)
-                document = DocumentRequest.model_validate(
-                    {
-                        **(inputs or {}),
-                        "phrase": query,
-                        "max_matches": limit or 8,
-                    }
-                )
+                document = DocumentRequest.model_validate({
+                    **(inputs or {}), "phrase": query, "max_matches": limit or 8,
+                })
                 if preview:
                     return {"status": "preview", "request": document.model_dump(mode="json")}
                 result_doc = await read_document(http, document)
@@ -592,28 +562,17 @@ def build_mcp_server(
             if topic == "workflow":
                 if providers is not None or first_available:
                     raise InvalidOptions("Named workflows define their own sources.")
-                request = parse_workflow_request(
-                    {
-                        "workflow": query,
-                        "inputs": inputs,
-                        "limit": limit if limit is not None else 5,
-                        "preview": preview,
-                        "fresh": fresh,
-                        "previous": previous,
-                    }
-                )
+                request = parse_workflow_request({
+                    "workflow": query, "inputs": inputs, "limit": limit if limit is not None else 5,
+                    "preview": preview, "fresh": fresh, "previous": previous,
+                })
                 report = await run_workflow(service, request, str(uuid.uuid4()))
                 return render(report, view)
             if inputs is not None or previous is not None:
                 raise InvalidOptions("Use inputs and previous with topic=workflow.")
             search = ResearchRequest(
-                topic=topic,
-                query=query,
-                limit=limit if limit is not None else 3,
-                providers=providers,
-                first_available=first_available,
-                preview=preview,
-                fresh=fresh,
+                topic=topic, query=query, limit=limit if limit is not None else 3,
+                providers=providers, first_available=first_available, preview=preview, fresh=fresh,
             )
             result = await service.search(search, str(uuid.uuid4()))
             return render(result, view, search)
@@ -636,11 +595,8 @@ def build_mcp_server(
         ),
     )
     async def read_records(
-        calls: list[RecordCall],
-        limit: Limit = 3,
-        preview: bool = False,
-        first_available: bool = False,
-        view: Literal["full", "brief"] = "full",
+        calls: list[RecordCall], limit: Limit = 3, preview: bool = False,
+        first_available: bool = False, view: Literal["full", "brief"] = "full",
     ) -> dict[str, JsonValue]:
         try:
             records = RecordsRequest(

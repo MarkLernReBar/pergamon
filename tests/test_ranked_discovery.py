@@ -451,7 +451,7 @@ def test_empty_query_lists_every_provider_in_name_order(registry: ProviderRegist
 def test_empty_capability_query_lists_capabilities_in_registry_order(
     registry: ProviderRegistry,
 ) -> None:
-    listed = registry.search_capabilities("", limit=3000)
+    listed = registry.search_capabilities("", limit=5000)
     expected = [
         (adapter.provider_id, capability.id)
         for adapter in registry.all()

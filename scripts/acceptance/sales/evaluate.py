@@ -100,47 +100,48 @@ async def evaluate(live: bool, only: str | None = None) -> list[Outcome]:
     http = HttpGateway(settings)
     registry = ProviderRegistry(build_adapters(settings, http))
     gateway = Gateway(settings=settings, registry=registry, http=http, cache=MemoryCache())
-    outcomes = []
+    slots = asyncio.Semaphore(8)
+
+    async def judge(q: Question) -> Outcome:
+        hits = [f"{p}:{c}" for p, c in registry.rank_capabilities(q.question, limit=3)]
+        row = Outcome(
+            id=q.id,
+            industry=q.industry,
+            question=q.question,
+            answer=q.answer,
+            top_three=hits,
+            found=bool(set(hits) & set(q.routes)) if q.routes else None,
+        )
+        for route in q.routes:
+            registry.capability(*route.split(":"))
+        if q.call is None:
+            return row
+        request = ExecuteRequest(**q.call.model_dump())
+        try:
+            registry.validate(request)
+        except ProviderNotConfigured as exc:
+            row.live, row.detail = "failed" if live else "not_run", exc.message
+            return row
+        if not live:
+            return row
+        try:
+            async with slots, asyncio.timeout(60):
+                result = await gateway.execute(request, request_id=q.id)
+            data = result.model_dump(mode="json")["data"]
+            missing = [p for p in q.expect if not dig(data, p)]
+            row.live = "empty" if missing else "passed"
+            row.value = json.dumps([dig(data, p) for p in q.expect])[:160]
+            row.detail = f"no value at {', '.join(missing)}" if missing else None
+        except (PergamonError, TimeoutError) as exc:
+            row.live = "failed"
+            row.detail = getattr(exc, "message", "timed out")[:300]
+        return row
+
     try:
-        for q in load():
-            if only and only not in (q.id, q.industry):
-                continue
-            hits = [f"{p}:{c}" for p, c in registry.rank_capabilities(q.question, limit=3)]
-            row = Outcome(
-                id=q.id,
-                industry=q.industry,
-                question=q.question,
-                answer=q.answer,
-                top_three=hits,
-                found=bool(set(hits) & set(q.routes)) if q.routes else None,
-            )
-            for route in q.routes:
-                provider, capability = route.split(":")
-                registry.capability(provider, capability)
-            if q.call:
-                request = ExecuteRequest(**q.call.model_dump())
-                try:
-                    registry.validate(request)
-                except ProviderNotConfigured as exc:
-                    row.live, row.detail = "failed" if live else "not_run", exc.message
-                    outcomes.append(row)
-                    continue
-                if live:
-                    try:
-                        async with asyncio.timeout(60):
-                            result = await gateway.execute(request, request_id=q.id)
-                        data = result.model_dump(mode="json")["data"]
-                        missing = [p for p in q.expect if not dig(data, p)]
-                        row.live = "empty" if missing else "passed"
-                        row.value = json.dumps([dig(data, p) for p in q.expect])[:160]
-                        row.detail = f"no value at {', '.join(missing)}" if missing else None
-                    except (PergamonError, TimeoutError) as exc:
-                        row.live = "failed"
-                        row.detail = getattr(exc, "message", "timed out")[:300]
-            outcomes.append(row)
+        chosen = [q for q in load() if not only or only in (q.id, q.industry)]
+        return list(await asyncio.gather(*(judge(q) for q in chosen)))
     finally:
         await http.close()
-    return outcomes
 
 
 def summary(rows: list[Outcome]) -> str:

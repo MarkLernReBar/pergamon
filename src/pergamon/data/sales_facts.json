@@ -5,15 +5,16 @@
    "label": "Trucks, drivers and cargo",
    "ask": "Ohio plumbers with 10 or more trucks",
    "routes": [
-    "fmcsa-census:carriers.search",
+    "fmcsa-fleets:carriers.search",
     "fmcsa-safer:carriers.get"
    ],
    "needs": null,
    "limits": "US companies registered with FMCSA. Each company files its own counts, so check counts_filed.",
    "match": [
-    "\\b(?:trucks?|semis?|tractor[- ]trailers?|fleets?|power units|box trucks|vans|coaches|buses|cdl|haulers?|carriers?|trucking|hazmat|usdot|dot number|freight)\\b"
+    "\\b(?:trucks?|semis?|tractor[- ]trailers?|fleets?|power units|box trucks|vans|coaches|buses|cdl|haulers?|carriers?|trucking|hazmat|usdot|dot number|freight)\\b",
+    "\\b(?:compan\\w+|firms?|contractors?)\\b.*\\b(?:run|runs|operates?) (?:\\w+ )?\\d+ or more vehicles\\b"
    ],
-   "exclude": "\\b(?:recalls?|vin|bids?|tenders?|contracts?|complaints?|schedules?|routes?|mobile|wireless|cell|aircraft|vessels?|air|sold|auction|buying|sanction\\w*|insur\\w+|makes? and models?|software|hiring|recruit\\w*|emissions?|rules?|regulations?|federal register|papers?|museum|toy)\\b"
+   "exclude": "\\b(?:recalls?|vin|bids?|tenders?|contracts?|complaints?|schedules?|routes?|mobile|wireless|cell|aircraft|vessels?|air|sold|auction|buying|sanction\\w*|insur\\w+|makes? and models?|software|hiring|recruit\\w*|emissions?|rules?|regulations?|federal register|papers?|museum|toy|my|order|deliver\\w*|right now)\\b"
   },
   {
    "id": "property",

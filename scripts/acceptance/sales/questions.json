@@ -8,7 +8,7 @@
   "answer": "full",
   "routes": [
    "fmcsa-safer:carriers.get",
-   "fmcsa-census:carriers.search"
+   "fmcsa-fleets:carriers.search"
   ],
   "call": {
    "provider": "fmcsa-safer",
@@ -31,11 +31,11 @@
   "fact": "drivers",
   "answer": "full",
   "routes": [
-   "fmcsa-census:carriers.search",
+   "fmcsa-fleets:carriers.search",
    "fmcsa-safer:carriers.get"
   ],
   "call": {
-   "provider": "fmcsa-census",
+   "provider": "fmcsa-fleets",
    "capability": "carriers.search",
    "options": {
     "name": "werner enterprises",
@@ -56,10 +56,10 @@
   "fact": "trucks",
   "answer": "full",
   "routes": [
-   "fmcsa-census:carriers.search"
+   "fmcsa-fleets:carriers.search"
   ],
   "call": {
-   "provider": "fmcsa-census",
+   "provider": "fmcsa-fleets",
    "capability": "carriers.search",
    "options": {
     "state": "OH",
@@ -82,10 +82,10 @@
   "fact": "registration date",
   "answer": "full",
   "routes": [
-   "fmcsa-census:carriers.search"
+   "fmcsa-fleets:carriers.search"
   ],
   "call": {
-   "provider": "fmcsa-census",
+   "provider": "fmcsa-fleets",
    "capability": "carriers.search",
    "options": {
     "state": "TX",
@@ -106,10 +106,10 @@
   "fact": "cargo",
   "answer": "full",
   "routes": [
-   "fmcsa-census:carriers.search"
+   "fmcsa-fleets:carriers.search"
   ],
   "call": {
-   "provider": "fmcsa-census",
+   "provider": "fmcsa-fleets",
    "capability": "carriers.search",
    "options": {
     "state": "CA",
@@ -131,10 +131,10 @@
   "fact": "hazmat",
   "answer": "full",
   "routes": [
-   "fmcsa-census:carriers.search"
+   "fmcsa-fleets:carriers.search"
   ],
   "call": {
-   "provider": "fmcsa-census",
+   "provider": "fmcsa-fleets",
    "capability": "carriers.search",
    "options": {
     "state": "LA",
@@ -155,11 +155,11 @@
   "fact": "safety rating",
   "answer": "full",
   "routes": [
-   "fmcsa-census:carriers.search",
+   "fmcsa-fleets:carriers.search",
    "fmcsa-safer:carriers.get"
   ],
   "call": {
-   "provider": "fmcsa-census",
+   "provider": "fmcsa-fleets",
    "capability": "carriers.search",
    "options": {
     "name": "schneider national carriers",
@@ -179,11 +179,11 @@
   "fact": "annual mileage",
   "answer": "full",
   "routes": [
-   "fmcsa-census:carriers.search",
+   "fmcsa-fleets:carriers.search",
    "fmcsa-safer:carriers.get"
   ],
   "call": {
-   "provider": "fmcsa-census",
+   "provider": "fmcsa-fleets",
    "capability": "carriers.search",
    "options": {
     "name": "heartland express",
@@ -697,10 +697,10 @@
   "fact": "trucks",
   "answer": "full",
   "routes": [
-   "fmcsa-census:carriers.search"
+   "fmcsa-fleets:carriers.search"
   ],
   "call": {
-   "provider": "fmcsa-census",
+   "provider": "fmcsa-fleets",
    "capability": "carriers.search",
    "options": {
     "state": "CO",
@@ -773,10 +773,10 @@
   "fact": "trucks",
   "answer": "full",
   "routes": [
-   "fmcsa-census:carriers.search"
+   "fmcsa-fleets:carriers.search"
   ],
   "call": {
-   "provider": "fmcsa-census",
+   "provider": "fmcsa-fleets",
    "capability": "carriers.search",
    "options": {
     "name": "plumbing",
@@ -799,10 +799,10 @@
   "fact": "trucks",
   "answer": "full",
   "routes": [
-   "fmcsa-census:carriers.search"
+   "fmcsa-fleets:carriers.search"
   ],
   "call": {
-   "provider": "fmcsa-census",
+   "provider": "fmcsa-fleets",
    "capability": "carriers.search",
    "options": {
     "name": "air conditioning",
@@ -925,10 +925,10 @@
   "fact": "trucks",
   "answer": "full",
   "routes": [
-   "fmcsa-census:carriers.search"
+   "fmcsa-fleets:carriers.search"
   ],
   "call": {
-   "provider": "fmcsa-census",
+   "provider": "fmcsa-fleets",
    "capability": "carriers.search",
    "options": {
     "name": "landscap",
@@ -1124,10 +1124,10 @@
   "fact": "trucks",
   "answer": "full",
   "routes": [
-   "fmcsa-census:carriers.search"
+   "fmcsa-fleets:carriers.search"
   ],
   "call": {
-   "provider": "fmcsa-census",
+   "provider": "fmcsa-fleets",
    "capability": "carriers.search",
    "options": {
     "name": "kohler",
@@ -3678,10 +3678,10 @@
   "fact": "trucks",
   "answer": "full",
   "routes": [
-   "fmcsa-census:carriers.search"
+   "fmcsa-fleets:carriers.search"
   ],
   "call": {
-   "provider": "fmcsa-census",
+   "provider": "fmcsa-fleets",
    "capability": "carriers.search",
    "options": {
     "state": "TX",
@@ -3780,11 +3780,11 @@
   "fact": "trucks",
   "answer": "full",
   "routes": [
-   "fmcsa-census:carriers.search",
+   "fmcsa-fleets:carriers.search",
    "fmcsa-safer:carriers.get"
   ],
   "call": {
-   "provider": "fmcsa-census",
+   "provider": "fmcsa-fleets",
    "capability": "carriers.search",
    "options": {
     "name": "duke energy",
@@ -3875,10 +3875,10 @@
   "fact": "trucks",
   "answer": "full",
   "routes": [
-   "fmcsa-census:carriers.search"
+   "fmcsa-fleets:carriers.search"
   ],
   "call": {
-   "provider": "fmcsa-census",
+   "provider": "fmcsa-fleets",
    "capability": "carriers.search",
    "options": {
     "state": "IA",
@@ -3900,10 +3900,10 @@
   "fact": "cargo",
   "answer": "full",
   "routes": [
-   "fmcsa-census:carriers.search"
+   "fmcsa-fleets:carriers.search"
   ],
   "call": {
-   "provider": "fmcsa-census",
+   "provider": "fmcsa-fleets",
    "capability": "carriers.search",
    "options": {
     "state": "NE",
@@ -4038,10 +4038,10 @@
   "fact": "trucks",
   "answer": "full",
   "routes": [
-   "fmcsa-census:carriers.search"
+   "fmcsa-fleets:carriers.search"
   ],
   "call": {
-   "provider": "fmcsa-census",
+   "provider": "fmcsa-fleets",
    "capability": "carriers.search",
    "options": {
     "state": "CA",
@@ -4227,11 +4227,11 @@
   "fact": "trucks",
   "answer": "full",
   "routes": [
-   "fmcsa-census:carriers.search",
+   "fmcsa-fleets:carriers.search",
    "fmcsa-safer:carriers.get"
   ],
   "call": {
-   "provider": "fmcsa-census",
+   "provider": "fmcsa-fleets",
    "capability": "carriers.search",
    "options": {
     "name": "expeditors",
@@ -4251,10 +4251,10 @@
   "fact": "cargo",
   "answer": "full",
   "routes": [
-   "fmcsa-census:carriers.search"
+   "fmcsa-fleets:carriers.search"
   ],
   "call": {
-   "provider": "fmcsa-census",
+   "provider": "fmcsa-fleets",
    "capability": "carriers.search",
    "options": {
     "state": "GA",
@@ -4451,10 +4451,10 @@
   "fact": "vehicles",
   "answer": "full",
   "routes": [
-   "fmcsa-census:carriers.search"
+   "fmcsa-fleets:carriers.search"
   ],
   "call": {
-   "provider": "fmcsa-census",
+   "provider": "fmcsa-fleets",
    "capability": "carriers.search",
    "options": {
     "cargo": "passengers",

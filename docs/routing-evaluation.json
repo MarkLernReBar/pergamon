@@ -1,9 +1,9 @@
 {
   "field": {
     "supported": 143,
-    "unsupported": 11,
     "top1": 127,
-    "top3": 138,
+    "top3": 139,
+    "unsupported": 11,
     "abstained": 11,
     "questions": [
       {
@@ -63,8 +63,8 @@
         ],
         "results": [
           "finland-prh/companies.search",
-          "business-licenses/businesses.search",
-          "ares-cz/organizations.get"
+          "ares-cz/organizations.get",
+          "business-licenses/businesses.search"
         ],
         "rank": 1,
         "correct": true
@@ -303,8 +303,8 @@
         ],
         "results": [
           "portal-data-cityofnewyork-us/datasets.search",
-          "socrata/datasets.search",
-          "data-europa/datasets.search"
+          "open-data-finder/datasets.find",
+          "socrata/datasets.search"
         ],
         "rank": 1,
         "correct": true
@@ -330,7 +330,7 @@
         "results": [
           "portal-dashboard-paris/datasets.search",
           "portal-opendata-paris-fr/datasets.search",
-          "overture-places/places.search"
+          "open-data-finder/datasets.find"
         ],
         "rank": 2,
         "correct": true
@@ -481,8 +481,7 @@
         ],
         "results": [
           "nasaimages/media.search",
-          "loc/items.search",
-          "openverse/images.search"
+          "loc/items.search"
         ],
         "rank": 1,
         "correct": true
@@ -530,10 +529,12 @@
           "internetarchive/items.search"
         ],
         "results": [
-          "edgar-snapshot/issuers.search"
+          "internetarchive/items.search",
+          "internetarchive/captures.search",
+          "internetarchive/items.get"
         ],
-        "rank": null,
-        "correct": false
+        "rank": 1,
+        "correct": true
       },
       {
         "query": "Look up the Wikidata item for the Eiffel Tower.",
@@ -832,10 +833,10 @@
           "cfpb-complaints/complaints.search"
         ],
         "results": [
-          "cfpb-complaints/complaints.search",
-          "cfpb-complaints/complaints.aggregate"
+          "cfpb-complaints/complaints.aggregate",
+          "cfpb-complaints/complaints.search"
         ],
-        "rank": 1,
+        "rank": 2,
         "correct": true
       },
       {
@@ -1735,7 +1736,7 @@
         "results": [
           "pubchem/compounds.get",
           "pubchem/compounds.search",
-          "uk-land-registry/house_prices.search"
+          "open-data-finder/datasets.find"
         ],
         "rank": 2,
         "correct": true
@@ -1905,9 +1906,9 @@
   },
   "blind": {
     "supported": 63,
-    "unsupported": 10,
     "top1": 53,
     "top3": 62,
+    "unsupported": 10,
     "abstained": 10,
     "questions": [
       {
@@ -2799,9 +2800,9 @@
   },
   "specialist": {
     "supported": 30,
-    "unsupported": 0,
-    "top1": 25,
+    "top1": 24,
     "top3": 28,
+    "unsupported": 0,
     "abstained": 0,
     "questions": [
       {
@@ -2973,15 +2974,15 @@
           "propublica-nonprofits/organizations.search"
         ],
         "results": [
+          "sec-form-d/offerings.search",
           "propublica-nonprofits/organizations.search",
-          "propublica-nonprofits/organizations.get",
-          "sec/financials.concept"
+          "propublica-nonprofits/organizations.get"
         ],
-        "rank": 1,
+        "rank": 2,
         "correct": true
       },
       {
-        "query": "Find the French business register entry for Dassault Syst\u00e8mes.",
+        "query": "Find the French business register entry for Dassault Systèmes.",
         "expected": [
           "fr-recherche-entreprises/companies.search"
         ],

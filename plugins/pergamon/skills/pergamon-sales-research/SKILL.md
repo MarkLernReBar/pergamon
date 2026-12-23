@@ -27,7 +27,7 @@ Use `execute` when you need rows or numbers. `read_records` shortens records for
 <!-- facts -->
 | Fact | Best source, then alternates | What to know |
 | --- | --- | --- |
-| Trucks, drivers and cargo | `fmcsa-census:carriers.search`<br>`fmcsa-safer:carriers.get` | US companies registered with FMCSA. Each company files its own counts, so check counts_filed. |
+| Trucks, drivers and cargo | `fmcsa-fleets:carriers.search`<br>`fmcsa-safer:carriers.get` | US companies registered with FMCSA. Each company files its own counts, so check counts_filed. |
 | Building size, owner, age and use | `open-data-finder:datasets.find`<br>`arcgis:catalog.search` | Published city by city and county by county. Many buildings are held by a separate LLC. |
 | Building permits and contractors on jobs | `open-data-finder:datasets.find`<br>`business-licenses:contractors.washington` | Published city by city. A permit shows approval, not that work has started. |
 | New and active business licenses | `open-data-finder:datasets.find`<br>`business-licenses:businesses.search`<br>`texas-tdlr-licenses:licenses.search` | Published by each city or state. A license does not prove a business is open or new. |
@@ -128,7 +128,7 @@ the CLI is missing, replace `pergamon` with
 `uvx --from git+https://github.com/MarkLernReBar/pergamon.git pergamon`.
 
 ```sh
-pergamon call fmcsa-census carriers.search --options '{"name":"plumbing","state":"OH","min_trucks":10,"limit":10}'
+pergamon call fmcsa-fleets carriers.search --options '{"name":"plumbing","state":"OH","min_trucks":10,"limit":10}'
 ```
 
 If FMCSA reports a rate limit, set a free Socrata app token in `PERGAMON_SOCRATA_APP_TOKEN`, or

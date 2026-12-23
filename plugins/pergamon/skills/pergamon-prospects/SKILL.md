@@ -14,12 +14,14 @@ only if the event to look for is unclear. Otherwise pick a route and preview it.
 | Schools and libraries asking for internet service | `research(topic="agent", query="Which Texas schools and libraries requested internet service for FY 2027 from Dec 8 to 14, 2026?", max_pages=2)` |
 | A company changing software | `research(topic="agent", query="Search job descriptions for \"HubSpot to Salesforce\" on https://jobs.ashbyhq.com/docplanner")` |
 | Businesses of one kind in a US city | `research(topic="agent", query="Find plumbers in Austin, TX")` |
+| Companies by size, fleet, building, funding or software | Read `pergamon-sales-research` |
+| New licenses or permits in another city | `open-data-finder:datasets.find`, then `records.query` with a date filter |
 | Contractors, tenders or awards elsewhere | `search_capabilities` with the city, state or register |
 
 Each `research` call above is an offline preview. Read the inputs, tell the user which
 publishers will be contacted, then pass the returned `run` object to `research`. Set ISO
-dates from the user's words. Dated license events cover Chicago only. For another city
-say so, then check `search_capabilities` for its register. Job ads need a named employer
+dates from the user's words. The one-step license route covers Chicago only. For another city
+use the finder route in the table. Job ads need a named employer
 board, because there is no search across all employers.
 
 ## Turn records into leads

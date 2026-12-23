@@ -80,8 +80,7 @@ def _parser() -> argparse.ArgumentParser:
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     agent = subparsers.add_parser(
-        "agent",
-        help="Preview a task, collect answers or reopen a cited table",
+        "agent", help="Preview a task, collect answers or reopen a cited table",
         epilog="Preview is offline. Only --run reads publishers. For example, pergamon agent "
         "'Which charity holds EIN 13-1684331?'. "
         "Use --session-dir DIR to save evidence. Reopen with --session ID --part show.",
@@ -91,12 +90,10 @@ def _parser() -> argparse.ArgumentParser:
     target.add_argument("--session", help="ID of a saved local session")
     agent.add_argument("--inputs", help="JSON task inputs or saved selectors. Use - for stdin.")
     agent.add_argument("--run", action="store_true", help="Allow publisher reads")
-    agent.add_argument(
-        "--limit", type=int, help="Records per source, default 20. Prospect defaults to 3 sites."
-    )
-    agent.add_argument(
-        "--max-pages", type=int, default=1, help="Maximum publisher windows this run, default 1"
-    )
+    agent.add_argument("--limit", type=int,
+                       help="Records per source, default 20. Prospect defaults to 3 sites.")
+    agent.add_argument("--max-pages", type=int, default=1,
+                       help="Maximum publisher windows this run, default 1")
     agent.add_argument("--session-dir", type=Path, help="Private directory for local evidence")
     agent.add_argument("--part", choices=get_args(Part), help="What to read from --session")
     agent.add_argument("--page", type=int, help="Local answer page for show")
@@ -107,8 +104,7 @@ def _parser() -> argparse.ArgumentParser:
     agent.add_argument("--fresh", action="store_true", help="Bypass cached results")
     agent.add_argument("--csv", type=Path, help="Save the accumulated table to a new file")
     prospects = subparsers.add_parser(
-        "prospects",
-        help="Enrich a local CSV list of companies with directory evidence",
+        "prospects", help="Enrich a local CSV list of companies with directory evidence",
         description="Use a license export or name, location and optional id, website and phone. "
         "Preview locally before --run. Only the name and location go to the directories.",
     )
@@ -187,11 +183,8 @@ def _parser() -> argparse.ArgumentParser:
     mcp.add_argument("--compact", action="store_true", help="Expose only five core tools")
     search = subparsers.add_parser("search", help="Find tools by task with input schemas")
     search.add_argument("query")
-    search.add_argument(
-        "--capabilities-only",
-        action="store_true",
-        help="Return only individual provider operations",
-    )
+    search.add_argument("--capabilities-only", action="store_true",
+                        help="Return only individual provider operations")
     search.add_argument("--limit", type=int, default=3)
     planner = subparsers.add_parser(
         "plan",
@@ -200,8 +193,7 @@ def _parser() -> argparse.ArgumentParser:
     )
     planner.add_argument("task")
     planner.add_argument(
-        "--recipe",
-        action="store_true",
+        "--recipe", action="store_true",
         help="Emit portable workflow JSON for workflow --recipe - (no publisher calls)",
     )
     planner.add_argument("--inputs", default="{}", help="JSON object of known capability options")
@@ -233,8 +225,7 @@ def _parser() -> argparse.ArgumentParser:
     workflows = subparsers.add_parser("workflows", help="List workflow inputs and examples")
     workflows.add_argument("name", nargs="?", help="Show one workflow and its input schema")
     workflow = subparsers.add_parser(
-        "workflow",
-        help="Run a named research workflow or refresh saved evidence",
+        "workflow", help="Run a named research workflow or refresh saved evidence",
         epilog="""pergamon workflow company --inputs '{"lei":"6354003LMZZAKOPXLX69"}'""",
     )
     workflow.add_argument("name", nargs="?")
@@ -247,8 +238,7 @@ def _parser() -> argparse.ArgumentParser:
     saved.add_argument("--refresh", metavar="FILE", help="Repeat a workflow report or - for stdin")
     saved.add_argument("--export", metavar="FILE", help="Export saved rows as CSV offline")
     saved.add_argument(
-        "--recipe",
-        metavar="FILE",
+        "--recipe", metavar="FILE",
         help="Run a portable request file with only workflow, inputs and limit, or - for stdin",
     )
     exporter = subparsers.add_parser(
@@ -269,9 +259,7 @@ def _parser() -> argparse.ArgumentParser:
         help="Use brief for five cited rows at a time or recipe to plan the next run.",
     )
     exporter.add_argument(
-        "--page",
-        type=int,
-        help="One-based page of saved results for --format brief",
+        "--page", type=int, help="One-based page of saved results for --format brief",
     )
     research = subparsers.add_parser("research", help="Search a subject across cited sources")
     research.add_argument("topic", choices=get_args(Topic))
@@ -297,8 +285,7 @@ def _parser() -> argparse.ArgumentParser:
     records.add_argument("--match-title", help="Match a title substring on the current source page")
     for command in (research, records):
         command.add_argument(
-            "--first-available",
-            action="store_true",
+            "--first-available", action="store_true",
             help="Try alternatives in order until a source returns matching records",
         )
         command.add_argument("--limit", type=int, default=3, help="Records per source")
@@ -400,11 +387,9 @@ def _export(args: argparse.Namespace) -> int:
         return _EXPORT_EXITS[status]
     if args.format == "recipe":
         if isinstance(report, WorkflowReport):
-            recipe_status = (
-                0
-                if report.status == "preview"
-                else _EXPORT_EXITS[result_status(report, "a recipe")]
-            )
+            recipe_status = 0 if report.status == "preview" else _EXPORT_EXITS[
+                result_status(report, "a recipe")
+            ]
             recipe_fields = report.recipe.model_dump_json(
                 exclude={"preview", "fresh", "previous"}, exclude_none=True
             )
@@ -428,18 +413,11 @@ def _print_table(report: CitedTable, *, csv: bool) -> int:
     if csv and report.rows:
         sys.stdout.writelines(csv_lines(report))
     else:
-        print(
-            report.model_dump_json(indent=2, exclude_none=True),
-            file=sys.stderr if csv else sys.stdout,
-        )
+        print(report.model_dump_json(indent=2, exclude_none=True),
+              file=sys.stderr if csv else sys.stdout)
     return {
-        "complete": 0,
-        "preview": 0,
-        "partial": 3,
-        "failed": 1,
-        "empty": 4,
-        "clarify": 2,
-        "unsupported": 2,
+        "complete": 0, "preview": 0, "partial": 3, "failed": 1, "empty": 4,
+        "clarify": 2, "unsupported": 2,
     }[report.status]
 
 
@@ -494,15 +472,11 @@ async def _workflow(args: argparse.Namespace, service: Research) -> int:
         if not args.name or not args.inputs:
             raise ValueError("Specify a workflow and --inputs. See pergamon workflows.")
         raw = sys.stdin.read() if args.inputs == "-" else args.inputs
-        request = parse_workflow_request(
-            {
-                "workflow": args.name,
-                "inputs": json.loads(raw),
-                "limit": 5 if args.limit is None else args.limit,
-                "preview": args.preview,
-                "fresh": args.fresh,
-            }
-        )
+        request = parse_workflow_request({
+            "workflow": args.name, "inputs": json.loads(raw),
+            "limit": 5 if args.limit is None else args.limit,
+            "preview": args.preview, "fresh": args.fresh,
+        })
     report = await run_workflow(service, request, "cli")
     return _print_table(report, csv=args.format == "csv")
 
@@ -515,12 +489,8 @@ async def _agent(args: argparse.Namespace, service: Research, settings: Settings
     if not isinstance(inputs, dict):
         raise ValueError("--inputs must be a JSON object.")
     selectors = {
-        "part": args.part,
-        "page": args.page,
-        "key": args.key,
-        "person_name": args.person_name,
-        "record_id": args.record_id,
-        "fields": args.field,
+        "part": args.part, "page": args.page, "key": args.key, "person_name": args.person_name,
+        "record_id": args.record_id, "fields": args.field,
     }
     for name, value in selectors.items():
         if value is None:
@@ -534,12 +504,8 @@ async def _agent(args: argparse.Namespace, service: Research, settings: Settings
         raise ValueError("Reopen with --session-dir or PERGAMON_SESSION_DIR.")
     request = AgentRequest(
         topic="session" if args.session is not None else "agent",
-        query=args.task if args.session is None else args.session,
-        inputs=inputs,
-        preview=not args.run,
-        fresh=args.fresh,
-        limit=args.limit,
-        max_pages=args.max_pages,
+        query=args.task if args.session is None else args.session, inputs=inputs,
+        preview=not args.run, fresh=args.fresh, limit=args.limit, max_pages=args.max_pages,
     )
     if args.csv:
         if args.session and inputs.get("part") not in (None, "show", "continue", "refresh"):
@@ -566,29 +532,15 @@ async def _agent(args: argparse.Namespace, service: Research, settings: Settings
     if reply.session:
         if directory:
             payload["evidence_file"] = str(directory / f"{reply.session}.json")
-            reopen = [
-                "pergamon",
-                "agent",
-                "--session-dir",
-                str(directory),
-                "--session",
-                reply.session,
-            ]
+            reopen = ["pergamon", "agent", "--session-dir", str(directory),
+                      "--session", reply.session]
             payload["reopen_argv"] = reopen
             if reply.next_search:
                 payload["continue_argv"] = [*reopen, "--part", "continue", "--run"]
                 payload["guidance"] += " Use continue_argv to fetch the next publisher window."
         else:
-            for name in (
-                "session",
-                "storage",
-                "citation",
-                "next_page",
-                "next_search",
-                "refresh",
-                "table",
-                "export",
-            ):
+            for name in ("session", "storage", "citation", "next_page", "next_search",
+                         "refresh", "table", "export"):
                 payload.pop(name, None)
             payload["storage"] = "unsaved"
             payload["guidance"] += " Use --session-dir on a run to retain citations and resume."
@@ -615,14 +567,11 @@ async def _call(args: argparse.Namespace) -> int:
             if args.csv and (args.csv.exists() or args.csv.is_symlink()):
                 raise ValueError("Choose a new CSV filename. The destination exists.")
             result_list = await batch(
-                Research(registry, gateway, settings.timeout_for),
-                args.file,
-                run=args.run,
-                limit=args.limit,
+                Research(registry, gateway, settings.timeout_for), args.file,
+                run=args.run, limit=args.limit,
             )
             receipt = result_list.model_dump(
-                mode="json",
-                exclude_none=True,
+                mode="json", exclude_none=True,
                 exclude={"rows": {"__all__": {"candidates"}}} if args.csv else None,
             )
             if args.csv and args.run and result_list.rows:
@@ -634,9 +583,8 @@ async def _call(args: argparse.Namespace) -> int:
                     "Use --run to search AllBiz, BBB and Yellow Pages and --csv FILE to export."
                 )
             print(json.dumps(receipt, ensure_ascii=False))
-            return {"complete": 0, "preview": 0, "partial": 3, "empty": 4}.get(
-                result_list.status, 1
-            )
+            return {"complete": 0, "preview": 0, "partial": 3,
+                    "empty": 4}.get(result_list.status, 1)
         if args.command == "probe":
             ats_spec: tuple[str, str] | None = None
             if args.ats:
@@ -672,12 +620,8 @@ async def _call(args: argparse.Namespace) -> int:
             if args.csv and (args.preview or args.csv not in book.steps):
                 raise ValueError("Choose a named starting step to export from a live run.")
             findings = await investigate(
-                Research(registry, gateway, settings.timeout_for),
-                http,
-                book,
-                preview=args.preview,
-                fresh=args.fresh,
-                request_id="cli",
+                Research(registry, gateway, settings.timeout_for), http, book,
+                preview=args.preview, fresh=args.fresh, request_id="cli",
             )
             if args.csv:
                 for line in csv_lines(findings.reports[args.csv]):
@@ -725,11 +669,8 @@ async def _call(args: argparse.Namespace) -> int:
                 question = following.request.model_copy(update={"preview": args.preview})
             else:
                 question = AskRequest(
-                    question=args.question,
-                    limit=args.limit,
-                    max_calls=args.max_calls,
-                    preview=args.preview,
-                    fresh=args.fresh,
+                    question=args.question, limit=args.limit, max_calls=args.max_calls,
+                    preview=args.preview, fresh=args.fresh,
                 )
             report = await ask(Research(registry, gateway, settings.timeout_for), question, "cli")
             return _print_table(report, csv=args.format == "csv")
@@ -737,9 +678,7 @@ async def _call(args: argparse.Namespace) -> int:
             prepared = build_plan(
                 registry,
                 PlanRequest(
-                    task=args.task,
-                    inputs=json.loads(args.inputs),
-                    candidates=args.candidates,
+                    task=args.task, inputs=json.loads(args.inputs), candidates=args.candidates,
                     as_question=args.ask,
                 ),
                 enable_ask=settings.enable_ask,
@@ -748,18 +687,16 @@ async def _call(args: argparse.Namespace) -> int:
             if args.recipe:
                 if not action:
                     raise ValueError(
-                        prepared.guidance
-                        if prepared.workflow
-                        else "A recipe needs a workflow plan. Try plan 'workflow hiring' with --inputs."
+                        prepared.guidance if prepared.workflow else
+                        "A recipe needs a workflow plan. Try plan 'workflow hiring' with --inputs."
                     )
                 print(json.dumps({"workflow": action.query, "inputs": action.inputs}, indent=2))
                 return 0
             print(prepared.model_dump_json(indent=2, exclude_none=True))
             return 0 if prepared.calls or action else 1
         if args.command == "search":
-            hits = search_tasks(
-                registry, args.query, args.limit, capabilities_only=args.capabilities_only
-            )
+            hits = search_tasks(registry, args.query, args.limit,
+                                capabilities_only=args.capabilities_only)
             print(json.dumps(hits, indent=2))
             return 0 if hits else 1
         if args.command in ("research", "records") or (args.command == "call" and args.compact):
@@ -812,14 +749,11 @@ async def _call(args: argparse.Namespace) -> int:
                         if args.first_available or args.match_title:
                             raise ValueError("A named workflow has its own filters.")
                         action = prepared.workflow.research
-                        planned = parse_workflow_request(
-                            {
-                                "workflow": action.query,
-                                "inputs": action.inputs,
-                                "preview": args.preview,
-                                "limit": 5 if args.limit is None else args.limit,
-                            }
-                        )
+                        planned = parse_workflow_request({
+                            "workflow": action.query, "inputs": action.inputs,
+                            "preview": args.preview,
+                            "limit": 5 if args.limit is None else args.limit,
+                        })
                         return _print_table(await run_workflow(service, planned, "cli"), csv=False)
                     if not prepared.calls:
                         raise ValueError(prepared.guidance)
@@ -888,11 +822,8 @@ def main(argv: Sequence[str] | None = None) -> int:
                 return 2
             print(info.model_dump_json(indent=2, exclude_none=True))
         else:
-            print(
-                json.dumps(
-                    [i.model_dump(mode="json", exclude_none=True) for i in listing], indent=2
-                )
-            )
+            print(json.dumps([i.model_dump(mode="json", exclude_none=True) for i in listing],
+                             indent=2))
         return 0
     if args.command == "categories":
         settings = Settings()
@@ -924,11 +855,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.command == "facts":
         known = fact_map()
         matched = matching_facts(args.question) if args.question else list(known.facts)
-        listing = {
+        fact_listing = {
             "facts": [fact.model_dump(mode="json") for fact in matched],
             "not_covered": [gap.model_dump(mode="json") for gap in known.not_covered],
         }
-        print(json.dumps(listing, indent=2, ensure_ascii=False))
+        print(json.dumps(fact_listing, indent=2, ensure_ascii=False))
         return 0 if matched else 1
     if args.command == "lakehouse":
         settings = Settings()
@@ -992,15 +923,11 @@ def main(argv: Sequence[str] | None = None) -> int:
             registry = ProviderRegistry(build_adapters(settings, http))
             if args.count:
                 sources = registry.summaries()
-                print(
-                    json.dumps(
-                        {
-                            "providers": len(sources),
-                            "capabilities": sum(len(s.capabilities) for s in sources),
-                            "publisher_catalogs": sum(s.id.startswith("portal-") for s in sources),
-                        }
-                    )
-                )
+                print(json.dumps({
+                    "providers": len(sources),
+                    "capabilities": sum(len(s.capabilities) for s in sources),
+                    "publisher_catalogs": sum(s.id.startswith("portal-") for s in sources),
+                }))
                 return 0
             summaries = registry.summaries()
             if args.category:
@@ -1040,20 +967,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             print(broken.model_dump_json(), file=sys.stderr)
             return 2
     if args.command in (
-        "call",
-        "research",
-        "search",
-        "records",
-        "plan",
-        "ask",
-        "refresh",
-        "workflow",
-        "watch",
-        "document",
-        "investigate",
-        "agent",
-        "prospects",
-        "probe",
+        "call", "research", "search", "records", "plan", "ask", "refresh", "workflow",
+        "watch", "document", "investigate", "agent", "prospects", "probe",
     ):
         try:
             if args.command == "workflow" and args.export is not None:

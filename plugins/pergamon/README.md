@@ -21,6 +21,10 @@ Restart Claude Code. The first start downloads Pergamon and its packages from Gi
 
 ## Try it
 
+> Which Ohio plumbers run 10 or more trucks?
+
+> Which New York warehouses are over 500,000 square feet, and who owns them?
+
 > Who got a new restaurant license in Chicago this month? Does any operator have more than one?
 
 > Which Texas schools asked for internet service last week, and who provides it now?
@@ -31,8 +35,8 @@ Claude previews which publishers it will contact before it reads anything live. 
 
 ## What you get
 
-- **22 guides** in `skills/`, starting with [prospects](skills/pergamon-prospects/SKILL.md). [See them all](../../docs/skills.md).
-- **The Pergamon MCP server**, declared in `.mcp.json`, with 1,807 providers and 3,760 operations.
+- **22 guides** in `skills/`, starting with [sales research](skills/pergamon-sales-research/SKILL.md) and [prospects](skills/pergamon-prospects/SKILL.md). [See them all](../../docs/skills.md).
+- **The Pergamon MCP server**, declared in `.mcp.json`, with five tools to keep your context small and 1,807 providers and 3,760 operations.
 - **Commands.** `/pergamon:pergamon-research` investigates a question, `/pergamon:pergamon-providers` finds a source and `/pergamon:pergamon-execute` runs one operation.
 - **A research agent**, `pergamon-data-scout`, for longer lookups.
 

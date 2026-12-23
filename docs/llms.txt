@@ -2,6 +2,14 @@
 
 > A self-hosted public data gateway for agents. Discover and validate calls locally, then fetch from the selected sources. The website serves static examples. Live reads use your gateway.
 
+## Pick a route
+
+- [Agent instructions](https://raw.githubusercontent.com/MarkLernReBar/pergamon/main/AGENTS.md). Connect once, then choose a route by the kind of question.
+- [Company facts for sales research](https://raw.githubusercontent.com/MarkLernReBar/pergamon/main/skills/pergamon-sales-research/SKILL.md). Trucks, building size, revenue, funding, software, hiring, permits, licenses and more, with the source of each, its limits and the facts that are not covered. Pass the plain question to `search_capabilities` and `execute` the first result. As JSON: `pergamon://facts` or `pergamon facts "QUESTION"`.
+- [Filter any city, state or national table](https://raw.githubusercontent.com/MarkLernReBar/pergamon/main/skills/pergamon-open-data/SKILL.md). Find it with `open-data-finder:datasets.find`, then use `records.query` with `filters`, `select`, `order_by` and `include_total`.
+- An identifier, a URL or a named workflow goes to `plan`. A cited table on a supported topic goes to `research` with `topic="agent"`.
+- `execute` returns full rows. `read_records` returns shortened records with citations.
+
 ## Start here
 
 - [Install locally and verify the configuration](https://raw.githubusercontent.com/MarkLernReBar/pergamon/main/docs/setup.md). The Python library runs in-process with `from pergamon.local import Local, AsyncLocal`.

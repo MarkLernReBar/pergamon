@@ -5,6 +5,9 @@ description: Research a company's public directory profile, contacts, phones, em
 
 # Research an account and its contacts
 
+For trucks, building size, revenue, funding, software or hiring, use `pergamon-sales-research`.
+This guide covers the company's listed profile, phone and contacts.
+
 Start with `research(topic="agent", query="workflow prospect", inputs={"mode":"company","query":"Magnetic Ticket","location":"Dallas, TX"})`.
 Preview offline. Check the terms, then pass the returned `run` to research. Use `market`
 with a category to discover sites. Use `new_licenses` or `moves` with a search term,

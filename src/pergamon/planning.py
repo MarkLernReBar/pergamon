@@ -486,7 +486,9 @@ def prepare(registry: ProviderRegistry, request: PlanRequest) -> TaskPlan:
         limit = request.candidates
         if request.inputs and ":" not in task:
             limit = sum(len(a.descriptor.capabilities) for a in registry.all())
-        matches = registry.rank_capabilities(task, limit=limit)
+        matches = registry.rank_capabilities(
+            task, limit=limit, facts=not request.as_question
+        )
         exact = [m for m in matches if task.lower() in {f"{m[0]}:{m[1]}", f"{m[0]}.{m[1]}"}]
         proposed = [
             RecordCall(provider=m[0], capability=m[1], options=request.inputs)

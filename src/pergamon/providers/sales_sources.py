@@ -1,6 +1,6 @@
 """Company facts for sales research that need a search across a whole public register.
 
-- ``fmcsa-census``: find US companies by the trucks and drivers they report to FMCSA.
+- ``fmcsa-fleets``: find US companies by the trucks and drivers they report to FMCSA.
 - ``open-data-finder``: find which registered city, county or state table holds a fact.
 """
 
@@ -170,7 +170,7 @@ def _word(value: JsonValue) -> str | None:
 
 
 class FmcsaCensusAdapter(SourceAdapter):
-    provider_id = "fmcsa-census"
+    provider_id = "fmcsa-fleets"
     host = "data.transportation.gov"
     dataset = "az4n-8mr2"
     _FIELDS = (
@@ -191,7 +191,7 @@ class FmcsaCensusAdapter(SourceAdapter):
     def describe(self) -> ProviderDescriptor:
         return ProviderDescriptor(
             id=self.provider_id,
-            name="FMCSA Company Census",
+            name="FMCSA Fleet Register",
             description=(
                 "Find US companies by truck and driver counts, state, city, cargo and "
                 "registration date. Covers haulers and businesses that run their own trucks."

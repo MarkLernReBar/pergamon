@@ -35,6 +35,23 @@ pergamon setup codex
 
 The last command previews the configuration. Run `pergamon setup codex --apply` to install it. [Claude Code and Cursor](docs/setup.md) work the same way. [Run Python in-process](docs/python-client.md) with `Local` or `AsyncLocal`. [Install the TypeScript client](clients/typescript/README.md) against your own gateway.
 
+## Ask specific questions about companies
+
+How many trucks does it run? How big is the warehouse? When was the last round, and how much? Who is it hiring? Pergamon matches the question to the public source that holds the answer.
+
+```sh
+pergamon facts "how many trucks does a company have"
+pergamon call fmcsa-fleets carriers.search --options '{"name":"plumbing","state":"OH","min_trucks":10}'
+```
+
+Any city or state table that returns rows can now be filtered, sorted and counted at the source. This asks New York for warehouses over 500,000 square feet.
+
+```sh
+pergamon call portal-data-cityofnewyork-us records.query --options '{"dataset_id":"64uk-42ks","filters":[{"column":"bldgclass","op":"starts_with","value":"E"},{"column":"bldgarea","op":"gte","value":500000}],"select":["ownername","address","bldgarea"],"order_by":"bldgarea","descending":true,"include_total":true}'
+```
+
+[See every fact, its source and what is not public](skills/pergamon-sales-research/SKILL.md) · [Check the 200-question test](scripts/acceptance/sales/README.md) · [Instructions for agents](AGENTS.md)
+
 ## Find prospects from public records
 
 Which Chicago businesses just received a retail food license? Start with a city record and its listed principals. Then compare business profiles from AllBiz, BBB and Yellow Pages. The local CSV keeps the original event ID and flags conflicting addresses.
@@ -230,7 +247,7 @@ Run Pergamon on your own infrastructure without signing up, buying credits or pr
 
 ## Coverage and verification
 
-The [registry](docs/providers.md) is grouped by [data category](docs/categories.md) and contains **1,807 providers and 3,760 operations**. That includes **370 operations from 219 specialist providers** and **2,487 operations from 1,586 public data catalogs**. Every catalog offers dataset search. **901** also support direct row queries.
+The [registry](docs/providers.md) is grouped by [data category](docs/categories.md) and contains **1,807 providers and 3,760 operations**. That includes **372 operations from 221 specialist providers** and **3,388 operations from 1,586 public data catalogs**. Every catalog offers dataset search. **901** also describe a table's columns and filter, sort and count its rows.
 
 The [source explorer](https://marklernrebar.github.io/pergamon/#sources) and agent discovery show each operation’s latest [published sample](docs/operation-checks.md). Across checks from December 11–13, 2026, **1,915** operations returned publisher records, **three** read an imported archive, **one** listed local feeds and **five** required missing configuration. Each check covers a specific example on the date shown. See the [0.7 results](docs/benchmarks/0.7/README.md) for slow sources, failures and rechecks.
 

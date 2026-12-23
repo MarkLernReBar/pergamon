@@ -297,7 +297,7 @@ class PortalAdapter(SourceAdapter):
             if columns and (unknown := needed - columns):
                 raise InvalidOptions(
                     f"No such column: {', '.join(sorted(unknown))}",
-                    details={"columns": sorted(c for c in columns if c)[:80]},
+                    details={"columns": list(sorted(c for c in columns if c)[:80])},
                 )
             page = [as_object(r) for r in require_list(result.get("records"))]
             read += len(page)

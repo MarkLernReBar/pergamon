@@ -21,7 +21,7 @@ Restart Claude Code. The first start downloads Pergamon and its packages from Gi
 
 ## Try it
 
-> Which Ohio plumbers run 10 or more trucks?
+> How many trucks does Schneider National run, and is Ramp hiring in sales?
 
 > Which New York warehouses are over 500,000 square feet, and who owns them?
 
@@ -32,6 +32,15 @@ Restart Claude Code. The first start downloads Pergamon and its packages from Gi
 > Do any Docplanner job ads describe a move from HubSpot to Salesforce? Quote the passage.
 
 Claude previews which publishers it will contact before it reads anything live. Searches go from your machine to those publishers, so keep private details out of a question.
+
+## Free settings that unlock more
+
+Put these in `~/.config/pergamon/.env`, one per line, then restart Claude Code. Do not paste a token into the chat.
+
+| Setting | What it unlocks |
+|---|---|
+| `PERGAMON_SOCRATA_APP_TOKEN` | Lists by fleet size, such as *Ohio plumbers with 10 or more trucks*. [Get a free token](https://dev.socrata.com/docs/app-tokens) |
+| `PERGAMON_CONTACT_EMAIL` | Revenue and filings of public companies. The SEC asks callers for a contact address |
 
 ## What you get
 

@@ -26,13 +26,17 @@ board, because there is no search across all employers.
 
 1. **Trim to the request.** A retail food license also covers grocers and shops. Keep
    rows by `business_activity`, and say what you removed.
-2. **Connect the dots.** Group Chicago rows by `account_number`. One account with two new
-   sites is one operator opening twice, and usually the best lead on the list. The
-   example below reads every license on one account.
+2. **Connect the dots.** One account with two new sites is one operator opening twice, and
+   usually the best lead on the list. To check every row at once, use `execute` on
+   `socrata:records.query` with the same `where` as the preview, `limit` 1000, and `select`
+   set to `account_number,legal_name,doing_business_as_name,address,date_issued,license_id`.
+   Count rows by `account_number`. Use `execute` here because `read_records` shortens
+   city rows to an ID.
 3. **Rank by the event.** Put several sites or the nearest deadline first. State the
    reason in one line for each lead.
-4. **Keep the receipt.** Give the record link, record ID and date with every lead. Offer
-   the `export` CSV.
+4. **Keep the receipt.** Give the record link, record ID and date with every lead. For a
+   file, write the rows you selected to a CSV. The session `export` carries every
+   citation, so even 62 licenses can be too large for a chat client to return.
 
 Lead with the count and the best two or three. Then show a table of name, address, event,
 date, reason and source.
@@ -47,12 +51,13 @@ phone or job title. This guide sends nothing to anyone.
 
 ## Runnable example
 
-Adapt the example to the user's public inputs. Use the equivalent Pergamon MCP tool
-(`research` or `read_records`) or the CLI. If the CLI is missing, replace `pergamon` with
+This reads every license on one Chicago account. Adapt it to the user's public inputs, or
+use the MCP tool `execute` with the same provider, capability and options. If the CLI is
+missing, replace `pergamon` with
 `uvx --from git+https://github.com/MarkLernReBar/pergamon.git pergamon`.
 
 ```sh
-pergamon records '{"provider":"socrata","capability":"records.query","options":{"site":"chicago","dataset_id":"r5kz-chrr","where":"account_number='"'"'526688'"'"'","limit":5}}'
+pergamon call socrata records.query --options '{"site":"chicago","dataset_id":"r5kz-chrr","select":"legal_name,doing_business_as_name,address,date_issued,license_id","where":"account_number='"'"'526688'"'"'","limit":20}'
 ```
 
 Read each source's status before using its records. Cite the record URL or

@@ -1,8 +1,10 @@
 {
   "mcpServers": {
     "pergamon": {
-      "command": "${CLAUDE_PLUGIN_ROOT}/scripts/pergamon-mcp",
-      "args": []
+      "command": "sh",
+      "args": [
+        "${CLAUDE_PLUGIN_ROOT}/scripts/pergamon-mcp"
+      ]
     }
   }
 }

@@ -42,8 +42,16 @@ def test_distributed_skills_agree_and_examples_plan(settings, capsys):
                 prepared = json.loads(capsys.readouterr().out)
                 assert prepared["status"] == "preview" and not prepared["sources"]
                 assert prepared["calls"] and prepared["recipe"]["max_calls"] == 60
-            elif args[0] == "records":
-                item = json.loads(args[1])
+            elif args[0] in {"records", "call"}:
+                item = (
+                    json.loads(args[1])
+                    if args[0] == "records"
+                    else {
+                        "provider": args[1],
+                        "capability": args[2],
+                        "options": json.loads(args[args.index("--options") + 1]),
+                    }
+                )
                 plan = client.post(
                     "/v1/plan",
                     json={

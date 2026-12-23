@@ -258,9 +258,8 @@ class EpaFacilitiesAdapter(SourceAdapter):
             filters.append(("city_name", "equals", options.city))
         if options.zip_code:
             filters.append(("postal_code", "beginsWith", options.zip_code))
-        rows, response = await self._rows(
-            f"{self._path('frs.frs_facility_site', filters)}/{_window(options)}"
-        )
+        path = self._path("frs.frs_facility_site", filters)
+        rows, response = await self._rows(f"{path}/sort/registry_id:asc/{_window(options)}")
         found: list[JsonValue] = []
         items: list[Primitive] = []
         for row in rows[: options.limit]:
@@ -313,6 +312,8 @@ class EpaFacilitiesAdapter(SourceAdapter):
         if options.city:
             filters.append(("city_name", "equals", options.city))
         path = self._path("tri.tri_facility", filters)
+        # EPA returns rows in no fixed order, so pages would overlap without a sort.
+        order = "tri_facility_id"
         year = None
         if options.chemical:
             year = options.year or _latest_tri_year(datetime.now(UTC).date())
@@ -324,7 +325,8 @@ class EpaFacilitiesAdapter(SourceAdapter):
                 ],
             )
             path = f"{path}/join/{forms}"
-        rows, response = await self._rows(f"{path}/{_window(options)}")
+            order = "tri.tri_reporting_form.doc_ctrl_num"
+        rows, response = await self._rows(f"{path}/sort/{order}:asc/{_window(options)}")
         plants: dict[str, Row] = {}
         for row in rows[: options.limit]:
             key, name = _text(row.get("tri_facility_id")), _text(row.get("facility_name"))
@@ -958,8 +960,9 @@ class FaaAircraftAdapter(SourceAdapter):
         if not local or not local.is_file():
             raise ProviderNotConfigured(
                 "Import the FAA register once. Download ReleasableAircraft.zip from "
-                f"{_FAA_PAGE}, set PERGAMON_LAKEHOUSE_DIR, then run: pergamon lakehouse import "
-                "faa-aircraft --file ReleasableAircraft.zip"
+                f"{_FAA_PAGE} in a browser, set PERGAMON_LAKEHOUSE_DIR, then run: "
+                'uvx --from "pergamon[lakehouse] @ git+https://github.com/MarkLernReBar/pergamon" '
+                "pergamon lakehouse import faa-aircraft --file ReleasableAircraft.zip"
             )
         return local
 

@@ -40,6 +40,8 @@ Put these in `~/.config/pergamon/.env`, one per line, then restart Claude Code. 
 | Setting | What it unlocks |
 |---|---|
 | `PERGAMON_SOCRATA_APP_TOKEN` | Lists by fleet size, such as *Ohio plumbers with 10 or more trucks*. [Get a free token](https://dev.socrata.com/docs/app-tokens) |
+| `PERGAMON_SAM_API_KEY` | Open federal bids and small business certifications. Sign in at [sam.gov](https://sam.gov), open Account Details and copy the Public API Key. A personal key gets 10 requests a day |
+| `PERGAMON_LAKEHOUSE_DIR` | A folder for files you import once, such as the [FAA aircraft register](../../skills/pergamon-sales-research/SKILL.md) |
 | `PERGAMON_CONTACT_EMAIL` | Revenue and filings of public companies. The SEC asks callers for a contact address |
 
 ## What you get

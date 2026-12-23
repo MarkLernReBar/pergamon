@@ -53,6 +53,13 @@ City and state tables can be filtered, sorted and counted. This asks New York fo
 pergamon call portal-data-cityofnewyork-us records.query --options '{"dataset_id":"64uk-42ks","filters":[{"column":"bldgclass","op":"starts_with","value":"E"},{"column":"bldgarea","op":"gte","value":500000}],"select":["ownername","address","bldgarea"],"order_by":"bldgarea","descending":true,"include_total":true}'
 ```
 
+Plants, hospitals, nursing homes and doctors need no key.
+
+```sh
+pergamon call epa-facilities plants.search --options '{"parent":"Tyson","state":"AR"}'
+pergamon call cms-care-compare nursing-homes.search --options '{"state":"TX","min_beds":150,"changed_owner":true}'
+```
+
 [See every fact, its source and what is not public](skills/pergamon-sales-research/SKILL.md) · [Check the 200-question test](scripts/acceptance/sales/README.md) · [Instructions for agents](AGENTS.md)
 
 ## Find prospects from public records

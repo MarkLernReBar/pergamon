@@ -44,7 +44,7 @@ async def test_plants_by_parent_and_chemical(settings) -> None:
         assert unquote(request.url.path) == (
             "/dmapservice/tri.tri_facility/standardized_parent_company/contains/a b"
             "/and/state_abbr/equals/MI/join/tri.tri_reporting_form/reporting_year/equals/2024"
-            "/and/cas_chem_name/contains/nickel/1:2/json"
+            "/and/cas_chem_name/contains/nickel/sort/tri.tri_reporting_form.doc_ctrl_num:asc/1:2/json"
         )
         chem = {"cas_chem_name": "Nickel", "reporting_year": "2024", "max_amount_of_chem": "04"}
         return httpx.Response(200, json=[PLANT | chem, PLANT | chem])

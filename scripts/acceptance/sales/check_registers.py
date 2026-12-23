@@ -1,6 +1,6 @@
 """Ask EPA, CMS and FAA real questions and print what came back.
 
-The FAA questions need a local import. SAM.gov questions run only when PERGAMON_SAM_API_KEY is set.
+Skips the FAA without its local import and SAM.gov without PERGAMON_SAM_API_KEY.
 Exits with 1 if a source fails or returns nothing.
 """
 
@@ -8,12 +8,11 @@ from __future__ import annotations
 
 import asyncio
 import json
-import os
 import time
 from datetime import UTC, datetime
 
 from pergamon.config import Settings
-from pergamon.errors import PergamonError
+from pergamon.errors import PergamonError, ProviderNotConfigured
 from pergamon.http import HttpGateway
 from pergamon.providers.federal_registers import build_adapters
 
@@ -23,7 +22,7 @@ QUESTIONS: list[tuple[str, str, dict[str, object], str, tuple[str, ...]]] = [
      "plants", ("name", "tri_facility_id", "parent_company")),
     ("epa-facilities", "plants.search", {"chemical": "nickel", "state": "MI", "limit": 3},
      "plants", ("name", "chemicals")),
-    ("epa-facilities", "plants.chemicals", {"tri_facility_id": "16950MTLKRRTE49"},
+    ("epa-facilities", "plants.chemicals", {"tri_facility_id": "72801TYSNFPOBOX"},
      "chemicals", ("chemical", "released_on_site", "by_route", "short_form")),
     ("epa-facilities", "facilities.search", {"name": "Tyson", "state": "AR", "limit": 3},
      "facilities", ("name", "address")),
@@ -58,9 +57,11 @@ async def main() -> int:
     print("| --- | --- | ---: | ---: | --- |")
     try:
         for provider, capability, options, label, columns in QUESTIONS:
-            if provider == "sam-gov" and not os.environ.get("PERGAMON_SAM_API_KEY"):
-                continue
             adapter = adapters[provider]
+            try:
+                adapter.check_configuration()
+            except ProviderNotConfigured:
+                continue
             model = adapter.capability(capability).input_model.model_validate(options)
             start = time.monotonic()
             total: object = ""

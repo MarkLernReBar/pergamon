@@ -8,22 +8,39 @@ from __future__ import annotations
 
 import asyncio
 import re
+import time
 from datetime import UTC, date, datetime
 from typing import Literal, cast
 
+import httpx
 from pydantic import BaseModel, Field, JsonValue, model_validator
 
 from pergamon.config import Settings
 from pergamon.contracts import AdapterResult, CapabilityDescriptor, Page, ProviderDescriptor
-from pergamon.errors import InvalidOptions, UpstreamError, UpstreamRateLimited
+from pergamon.errors import (
+    InvalidOptions,
+    UpstreamError,
+    UpstreamRateLimited,
+    UpstreamRejected,
+)
 from pergamon.http import HttpGateway, HttpResult, ensure_success
 from pergamon.primitives import Dataset, Organization, Primitive
 from pergamon.providers.base import SourceAdapter
 from pergamon.providers.lakehouse import FMCSA_FLEETS_PARQUET, query_fmcsa_fleets
 from pergamon.providers.portals import publishers
-from pergamon.providers.table_query import Filter, duckdb_where, soql_order, soql_where
+from pergamon.providers.table_query import (
+    Filter,
+    duckdb_where,
+    soda3_body,
+    soql_order,
+    soql_where,
+)
 from pergamon.providers.utils import as_list, as_object, optional_int
 
+# The register has millions of rows and version 3 can take minutes on a new question.
+_FLEET_TIMEOUT_SECONDS = 240.0
+_KEEP_FINISHED_SECONDS = 900.0
+_MAX_RUNNING = 6
 _TOKEN_HELP = "https://dev.socrata.com/docs/app-tokens"
 
 # Readable cargo names for the register's flag columns.
@@ -92,14 +109,22 @@ class CarrierSearch(BaseModel, extra="forbid", str_strip_whitespace=True):
         default=None,
         min_length=2,
         max_length=120,
-        description="Words in the legal name, such as plumbing or a company name.",
+        description=(
+            "Words in the legal name, such as plumbing or a company name. Parts of words match "
+            "too, so roofing also finds waterproofing."
+        ),
     )
     state: str | None = Field(default=None, pattern=r"^[A-Za-z]{2}$")
     city: str | None = Field(default=None, min_length=2, max_length=80)
     zip_prefix: str | None = Field(default=None, pattern=r"^\d{3,5}$")
     min_trucks: int | None = Field(default=None, ge=0, le=1_000_000)
     max_trucks: int | None = Field(default=None, ge=0, le=1_000_000)
-    min_drivers: int | None = Field(default=None, ge=0, le=1_000_000)
+    min_drivers: int | None = Field(
+        default=None,
+        ge=0,
+        le=1_000_000,
+        description="Set this with min_trucks to skip companies that mistyped their truck count.",
+    )
     cargo: Cargo | None = Field(default=None, description="Freight the company says it hauls.")
     hazmat: bool | None = None
     registered_since: date | None = Field(
@@ -167,6 +192,16 @@ def _count(value: JsonValue) -> int | None:
     return int(value) if isinstance(value, str) and value.isdigit() else optional_int(value)
 
 
+def _count_warning(trucks: int | None, drivers: int | None) -> str | None:
+    """Flag counts such as 100,001 trucks and 4 drivers, which small companies do file."""
+    if trucks is None or drivers is None or trucks < 30 or trucks <= 10 * max(drivers, 1):
+        return None
+    return (
+        f"{trucks:,} trucks for {drivers:,} drivers. Likely a filing error, unless the company "
+        "rents out vehicles. Do not quote the count without checking"
+    )
+
+
 def _word(value: JsonValue) -> str | None:
     return value.strip() or None if isinstance(value, str) else None
 
@@ -186,6 +221,8 @@ class FmcsaCensusAdapter(SourceAdapter):
         self._http = http
         self._token = settings.socrata_app_token
         self._store = settings.lakehouse_dir
+        self._wait = settings.slow_search_wait_seconds
+        self._searches: dict[str, tuple[float, asyncio.Task[AdapterResult]]] = {}
         super().__init__()
 
     def primitive_capabilities(self) -> set[str]:
@@ -215,17 +252,39 @@ class FmcsaCensusAdapter(SourceAdapter):
         )
 
     async def _read(self, params: dict[str, str | int]) -> HttpResult:
-        response = await self._http.get(
-            f"https://{self.host}/resource/{self.dataset}.json",
-            params=params,
-            headers={"X-App-Token": self._token} if self._token else None,
-            allowed_hosts=(self.host,),
-        )
+        # The register refuses the older address even with a token.
+        if self._token:
+            try:
+                response = await self._http.post_json(
+                    f"https://{self.host}/api/v3/views/{self.dataset}/query.json",
+                    json_body=soda3_body(params),
+                    headers={"X-App-Token": self._token},
+                    allowed_hosts=(self.host,),
+                    timeout_seconds=_FLEET_TIMEOUT_SECONDS,
+                )
+            except UpstreamError as exc:
+                if not isinstance(exc.__cause__, httpx.TimeoutException):
+                    raise
+                raise UpstreamError(
+                    f"FMCSA did not answer within {_FLEET_TIMEOUT_SECONDS:.0f} seconds. Its "
+                    "register is large. Import the file once with pergamon lakehouse for fast "
+                    "searches, or look up one company with fmcsa-safer:carriers.get"
+                ) from exc
+        else:
+            response = await self._http.get(
+                f"https://{self.host}/resource/{self.dataset}.json",
+                params=params,
+                allowed_hosts=(self.host,),
+            )
         try:
             ensure_success(response, provider=self.provider_id)
         except UpstreamRateLimited as exc:
             if self._token:
-                raise
+                raise UpstreamRateLimited(
+                    "FMCSA accepted no more requests with your app token. Wait, or look up one "
+                    "company with fmcsa-safer:carriers.get",
+                    upstream_status=429,
+                ) from exc
             raise UpstreamRateLimited(
                 "FMCSA's data portal is limiting anonymous requests. Set a free Socrata app "
                 "token in PERGAMON_SOCRATA_APP_TOKEN, import the file once with pergamon "
@@ -237,6 +296,11 @@ class FmcsaCensusAdapter(SourceAdapter):
                     "import": "pergamon lakehouse import fmcsa-fleets --file FILE.csv --store DIR",
                     "one_company": "fmcsa-safer:carriers.get",
                 },
+            ) from exc
+        except UpstreamRejected as exc:
+            reason = " ".join(response.text.split())[:300]
+            raise UpstreamRejected(
+                f"{exc.message}: {reason}", upstream_status=exc.upstream_status
             ) from exc
         return response
 
@@ -255,20 +319,52 @@ class FmcsaCensusAdapter(SourceAdapter):
             return self._result(
                 options, cast(JsonValue, rows), matched, [self.descriptor.homepage], copied
             )
+        if self._wait is None or not self._token:
+            return await self._live(options)
+        return await self._patiently(options, self._wait)
+
+    async def _patiently(self, options: CarrierSearch, wait: float) -> AdapterResult:
+        """Hand back a slow search when it finishes, even if the first caller had to leave."""
+        now = time.monotonic()
+        for old, (started, held) in list(self._searches.items()):
+            if held.done() and now - started > _KEEP_FINISHED_SECONDS:
+                del self._searches[old]
+        key = options.model_dump_json()
+        if key not in self._searches:
+            if sum(not held.done() for _, held in self._searches.values()) >= _MAX_RUNNING:
+                raise UpstreamError(
+                    "Several fleet searches are still running. Collect one of those first",
+                    headers={"Retry-After": "30"},
+                )
+            self._searches[key] = (now, asyncio.create_task(self._live(options)))
+        task = self._searches[key][1]
+        done, _ = await asyncio.wait({task}, timeout=wait)
+        if not done:
+            raise UpstreamError(
+                "FMCSA is still working on this search. It is running in the background. Call "
+                "again with exactly the same options in 30 seconds to collect the answer",
+                headers={"Retry-After": "30"},
+            )
+        self._searches.pop(key, None)
+        return task.result()
+
+    async def _live(self, options: CarrierSearch) -> AdapterResult:
         where = soql_where(options.filters())
-        response = await self._read(
-            {
-                "$select": self._FIELDS,
-                "$where": where,
-                "$order": soql_order("power_units", True, True) + ",dot_number",
-                "$limit": options.limit,
-                "$offset": options.offset,
-            }
+        response, counted = await asyncio.gather(
+            self._read(
+                {
+                    "$select": self._FIELDS,
+                    "$where": where,
+                    "$order": soql_order("power_units", True, True) + ",dot_number",
+                    "$limit": options.limit,
+                    "$offset": options.offset,
+                }
+            ),
+            self._read({"$select": "count(*) as total", "$where": where}),
         )
-        counted = await self._read({"$select": "count(*) as total", "$where": where})
         totals = as_list(counted.json())
         total = _count(as_object(totals[0]).get("total")) if totals else None
-        return self._result(options, response.json(), total, [response.url, counted.url], None)
+        return self._result(options, response.json(), total, [self.descriptor.homepage], None)
 
     def _result(
         self,
@@ -279,6 +375,7 @@ class FmcsaCensusAdapter(SourceAdapter):
         copied: str | None,
     ) -> AdapterResult:
         carriers: list[JsonValue] = []
+        doubtful = 0
         items: list[Primitive] = []
         for raw in as_list(rows):
             row = as_object(raw)
@@ -290,16 +387,21 @@ class FmcsaCensusAdapter(SourceAdapter):
                 p for k in ("phy_city", "phy_state", "phy_zip") if (p := _word(row.get(k)))
             )
             address = ", ".join(p for p in (_word(row.get("phy_street")), place) if p) or None
+            trucks = _count(row.get("power_units"))
+            drivers = _count(row.get("total_drivers"))
+            warning = _count_warning(trucks, drivers)
+            doubtful += warning is not None
             facts: dict[str, JsonValue] = {
                 "legal_name": name,
                 "dba_name": _word(row.get("dba_name")),
                 "usdot_number": dot,
                 "address": address,
                 "phone": _word(row.get("phone")),
-                "power_units": _count(row.get("power_units")),
+                "power_units": trucks,
+                "count_warning": warning,
                 "straight_trucks": _count(row.get("truck_units")),
                 "buses": _count(row.get("bus_units")),
-                "drivers": _count(row.get("total_drivers")),
+                "drivers": drivers,
                 "cdl_drivers": _count(row.get("total_cdl")),
                 "operation": _word(row.get("classdef")),
                 "hazmat": row.get("hm_ind") == "Y",
@@ -340,6 +442,12 @@ class FmcsaCensusAdapter(SourceAdapter):
                 "note": (
                     "Each company files its own counts. Check counts_filed. Power units include "
                     "leased trucks. Local fleets outside FMCSA rules may be missing."
+                    + (
+                        f" {doubtful} of these counts look like filing errors. See count_warning. "
+                        "Add min_drivers to skip them."
+                        if doubtful
+                        else ""
+                    )
                 ),
             },
             primitives=items,

@@ -343,6 +343,7 @@ class SecFormDAdapter(SourceAdapter):
                     },
                     labels=["statutory", "private_funding", f"form_{form.lower()}"],
                     attributes={
+                        "issuer_match": _issuer_match(options.query, entity_name),
                         "business_locations": biz_locations,
                         "incorporation_states": inc_states,
                         "exemption_items": items,

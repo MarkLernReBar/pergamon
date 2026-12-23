@@ -24,6 +24,7 @@ from pergamon.primitive_utils import as_list, stable_id, string_value
 from pergamon.primitives import Dataset, Distribution, Entity, Primitive
 from pergamon.providers.base import SourceAdapter
 from pergamon.providers.table_query import (
+    SODA3_TIMEOUT_SECONDS,
     Filter,
     ckan_exact,
     ckan_sql,
@@ -32,6 +33,7 @@ from pergamon.providers.table_query import (
     odsql_select,
     odsql_where,
     row_matches,
+    soda3_body,
     soql_order,
     soql_select,
     soql_where,
@@ -237,6 +239,16 @@ class PortalAdapter(SourceAdapter):
             allowed_hosts=(pub.host,),
             timeout_seconds=self._timeout_seconds,
         )
+        # Some Socrata publishers refuse the older address even with a token. Version 3 takes it.
+        table = re.fullmatch(rf"{re.escape(pub.base)}/resource/([a-z0-9-]+)\.json", url)
+        if response.status_code == 429 and self._token and table and "$q" not in (params or {}):
+            response = await self.http.post_json(
+                f"{pub.base}/api/v3/views/{table[1]}/query.json",
+                json_body=soda3_body(params or {}),
+                headers={"X-App-Token": self._token},
+                allowed_hosts=(pub.host,),
+                timeout_seconds=SODA3_TIMEOUT_SECONDS,
+            )
         try:
             ensure_success(response, provider=pub.id)
         except UpstreamRateLimited as exc:

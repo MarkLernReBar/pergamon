@@ -2,11 +2,16 @@
 
 from __future__ import annotations
 
+import asyncio
+import json
+
 import httpx
 import pytest
 from pydantic import ValidationError
 
+from pergamon.errors import UpstreamError
 from pergamon.http import HttpGateway
+from pergamon.providers import sales_sources
 from pergamon.providers.b2b_intelligence import (
     FormDSearchInput,
     SecFormDAdapter,
@@ -19,6 +24,7 @@ from pergamon.providers.sales_sources import (
     FmcsaCensusAdapter,
     OpenDataFinder,
 )
+from pergamon.research import RecordCall, _compact
 
 FORM_D = b"""<?xml version="1.0"?>
 <edgarSubmission>
@@ -123,6 +129,11 @@ async def test_form_d_says_when_only_outside_funds_use_the_name(settings) -> Non
     result = await _run(settings, SecFormDAdapter, handler, "offerings.search", query)
     assert result.data["filings_under_this_name"] == 0
     assert "Do not report their amounts" in result.data["note"]
+    call = RecordCall(provider="sec-form-d", capability="offerings.search")
+    facts = _compact(call, result.primitives[0]).facts
+    # Short records must still separate the company from funds that use its name.
+    assert facts["issuer_match"] != "same_name"
+    assert facts["amount_sold_usd"]
 
 
 async def test_form_d_lists_the_company_first_and_survives_one_bad_filing(settings) -> None:
@@ -292,3 +303,95 @@ async def test_carriers_search_reads_a_local_copy_without_the_network(settings, 
     (tmp_path / "other.csv").write_text("a,b\n1,2\n", encoding="utf-8")
     with pytest.raises(ValueError, match="Not the FMCSA"):
         import_fmcsa_fleets(tmp_path / "other.csv", store)
+
+
+async def test_carriers_search_sends_the_token_to_the_version_that_accepts_it(settings) -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        assert request.method == "POST"
+        assert request.url.path == "/api/v3/views/az4n-8mr2/query.json"
+        assert request.headers["x-app-token"] == "free-token"
+        query = json.loads(request.content)["query"]
+        if query.startswith("SELECT count(*)"):
+            assert "LIMIT" not in query
+            return httpx.Response(200, json=[{"total": "1"}])
+        assert query.endswith(
+            "WHERE `status_code` = 'A' AND `phy_state` = 'OH' AND `power_units`::number >= 10 "
+            "ORDER BY `power_units`::number DESC NULL LAST,dot_number LIMIT 5 OFFSET 5"
+        )
+        row = {"dot_number": "7", "legal_name": "ACME", "power_units": "12"}
+        return httpx.Response(200, json=[row])
+
+    token = settings.model_copy(update={"socrata_app_token": "free-token"})
+    search = CarrierSearch(state="OH", min_trucks=10, limit=5, offset=5)
+    result = await _run(token, FmcsaCensusAdapter, handler, "carriers.search", search)
+    assert result.data["carriers"][0]["power_units"] == 12
+    assert "free-token" not in result.model_dump_json()
+
+
+async def test_a_slow_fleet_register_says_so(settings) -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        assert request.extensions["timeout"]["read"] == 240
+        raise httpx.ReadTimeout("slow", request=request)
+
+    token = settings.model_copy(update={"socrata_app_token": "free-token"})
+    with pytest.raises(UpstreamError, match="did not answer within 240 seconds"):
+        await _run(token, FmcsaCensusAdapter, handler, "carriers.search", CarrierSearch(state="OH"))
+
+
+async def test_a_slow_fleet_search_can_be_collected_by_asking_again(settings) -> None:
+    release = asyncio.Event()
+    sent = 0
+
+    async def handler(request: httpx.Request) -> httpx.Response:
+        nonlocal sent
+        sent += 1
+        await release.wait()
+        if json.loads(request.content)["query"].startswith("SELECT count(*)"):
+            return httpx.Response(200, json=[{"total": "1"}])
+        return httpx.Response(200, json=[{"dot_number": "7", "legal_name": "ACME"}])
+
+    patient = settings.model_copy(
+        update={"socrata_app_token": "free-token", "slow_search_wait_seconds": 0.05}
+    )
+    http = HttpGateway(patient, transport=httpx.MockTransport(handler), resolve_dns=False)
+    adapter = FmcsaCensusAdapter(patient, http)
+    search = CarrierSearch(state="OH")
+    try:
+        for _ in range(2):
+            with pytest.raises(UpstreamError, match="exactly the same options") as caught:
+                await adapter.execute("carriers.search", search, request_id="unit")
+            assert caught.value.headers["Retry-After"] == "30"
+        release.set()
+        result = await adapter.execute("carriers.search", search, request_id="unit")
+        assert result.data["total"] == 1
+        # Asking again waited on the same search and did not start another.
+        assert sent == 2
+    finally:
+        await http.close()
+
+
+@pytest.mark.parametrize(
+    ("trucks", "drivers", "doubtful"),
+    [(100_001, 4, True), (50_001, 0, True), (2465, 1748, False), (77, 25, False), (20, 1, False)],
+)
+def test_impossible_truck_counts_carry_a_warning(trucks, drivers, doubtful) -> None:
+    assert (sales_sources._count_warning(trucks, drivers) is not None) is doubtful
+
+
+async def test_fleet_results_say_when_counts_look_wrong(settings) -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        if "count(*)" in request.content.decode() + str(request.url):
+            return httpx.Response(200, json=[{"total": "1"}])
+        row = {"dot_number": "1", "legal_name": "TYPO LANDSCAPING", "status_code": "A"}
+        return httpx.Response(200, json=[row | {"power_units": "7000", "total_drivers": "2"}])
+
+    token = settings.model_copy(update={"socrata_app_token": "free-token"})
+    result = await _run(
+        token, FmcsaCensusAdapter, handler, "carriers.search", CarrierSearch(state="GA")
+    )
+    assert "filing error" in result.data["carriers"][0]["count_warning"]
+    assert "min_drivers" in result.data["note"]
+    call = RecordCall(provider="fmcsa-fleets", capability="carriers.search")
+    facts = _compact(call, result.primitives[0]).facts
+    assert (facts["power_units"], facts["drivers"]) == (7000, 2)
+    assert "filing error" in facts["count_warning"]

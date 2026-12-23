@@ -325,3 +325,18 @@ async def test_errors_carry_the_publishers_reason_and_the_free_token(settings) -
         await _run(settings, "socrata", bad_column, "records.query", query)
     with pytest.raises(UpstreamRateLimited, match="PERGAMON_SOCRATA_APP_TOKEN"):
         await _run(settings, "socrata", throttled, "records.query", query)
+
+
+async def test_socrata_falls_back_to_version_3_when_the_older_address_refuses(settings) -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.method == "GET":
+            return httpx.Response(429, json={"message": "Too many requests"})
+        assert request.url.path == "/api/v3/views/abcd-1234/query.json"
+        assert json.loads(request.content)["query"] == "SELECT * WHERE `state` = 'OH' LIMIT 5"
+        return httpx.Response(200, json=[{"state": "OH"}])
+
+    query = RowQuery(dataset_id="abcd-1234", filters=[_filter("state", "eq", "OH")])
+    result = await _run(
+        settings, "socrata", handler, "records.query", query, socrata_app_token="free-token"
+    )
+    assert result.data["records"] == [{"state": "OH"}]

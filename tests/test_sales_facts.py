@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import json
 import re
-import sys
 from pathlib import Path
 
 import pytest
@@ -41,10 +40,10 @@ def test_every_route_exists_and_every_example_reaches_its_source(registry) -> No
 
 def test_two_hundred_questions_are_valid_and_findable(registry, monkeypatch) -> None:
     monkeypatch.syspath_prepend(str(SALES))
-    from evaluate import load
+    from ask_questions import load
 
     questions = load()
-    sys.modules.pop("evaluate", None)
+
     assert len(questions) == 200
     assert len({q.industry for q in questions}) == 20
     for q in questions:

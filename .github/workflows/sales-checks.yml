@@ -24,7 +24,7 @@ jobs:
         env:
           PERGAMON_CONTACT_EMAIL: MarkLernReBar@users.noreply.github.com
         run: |
-          uv run --frozen python scripts/acceptance/sales/evaluate.py --live --output sales.json > sales.md
+          uv run --frozen python scripts/acceptance/sales/ask_questions.py --live --output sales.json > sales.md
           cat sales.md >> "$GITHUB_STEP_SUMMARY"
           python3 scripts/acceptance/sales/annotate.py sales.md
       - uses: actions/upload-artifact@v4

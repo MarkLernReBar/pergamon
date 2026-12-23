@@ -9,10 +9,10 @@ from __future__ import annotations
 import json
 import math
 import re
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 from typing import Literal
 
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, Field, JsonValue, model_validator
 
 from pergamon.errors import InvalidOptions
 
@@ -189,6 +189,67 @@ def odsql_select(columns: Iterable[str]) -> str:
 
 def odsql_order(column: str, descending: bool) -> str:
     return f"{_ods_column(column)} {'desc' if descending else 'asc'}"
+
+
+# ------------------------------------------------- Rows already read, no query API
+
+
+def _number(value: object) -> float | None:
+    if isinstance(value, bool):
+        return None
+    try:
+        return float(value) if isinstance(value, (int, float, str)) else None
+    except ValueError:
+        return None
+
+
+def row_matches(row: Mapping[str, object], filters: Iterable[Filter]) -> bool:
+    """Apply the same filters to a row in memory. A missing column never matches a value."""
+    for item in filters:
+        cell = row.get(item.column)
+        empty = cell is None or cell == ""
+        if item.op in ("is_null", "not_null"):
+            if empty != (item.op == "is_null"):
+                return False
+            continue
+        if empty:
+            return False
+        if item.op in ("eq", "ne", "in"):
+            texts = {str(v) for v in _values(item)}
+            numbers = {_number(v) for v in _values(item) if not isinstance(v, str)} - {None}
+            same = str(cell) in texts or _number(cell) in numbers
+            if same == (item.op == "ne"):
+                return False
+        elif item.op in ("contains", "starts_with"):
+            text, part = str(cell).casefold(), str(item.value).casefold()
+            if not (part in text if item.op == "contains" else text.startswith(part)):
+                return False
+        else:
+            left: float | str | None = _number(cell) if item.numeric else str(cell)
+            right: float | str | None = _number(item.value) if item.numeric else str(item.value)
+            if left is None or right is None or not _ordered(item.op, left, right):
+                return False
+    return True
+
+
+def _ordered(op: str, left: float | str, right: float | str) -> bool:
+    if isinstance(left, str) != isinstance(right, str):
+        return False
+    sign = (left > right) - (left < right)  # type: ignore[operator]
+    return {"gt": sign > 0, "gte": sign >= 0, "lt": sign < 0, "lte": sign <= 0}[op]
+
+
+def sort_rows(
+    rows: list[dict[str, JsonValue]], column: str, descending: bool
+) -> list[dict[str, JsonValue]]:
+    """Numbers in number order, then text, with blanks last either way."""
+    filled = [r for r in rows if r.get(column) not in (None, "")]
+    blank = [r for r in rows if r.get(column) in (None, "")]
+    if all(_number(r[column]) is not None for r in filled):
+        filled.sort(key=lambda r: _number(r[column]) or 0.0, reverse=descending)
+    else:
+        filled.sort(key=lambda r: str(r[column]), reverse=descending)
+    return filled + blank
 
 
 # ------------------------------------------------------------ DuckDB, local files

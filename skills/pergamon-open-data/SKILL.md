@@ -38,8 +38,9 @@ the right one as `resource_id`.
 Send a number to compare numerically, even when the column is stored as text. Send an ISO date
 string to compare dates. `eq` is exact, including capitals. `contains` ignores case.
 
-On Opendatasoft `contains` matches whole words. Some CKAN portals allow only `eq` and `in`, and
-the error says so. If a filter returns nothing, read a few rows without it to see how the
+On Opendatasoft `contains` matches whole words. Many CKAN portals cannot run range or text
+filters. Pergamon then reads up to 50,000 rows and filters them itself, and adds a `scan` note.
+If `scan.complete` is false, some rows were not read. Say so, or add an `eq` filter. If a filter returns nothing, read a few rows without it to see how the
 publisher writes the value.
 
 Use `execute` to get whole rows. Report the filters, the total and the update date. Check units

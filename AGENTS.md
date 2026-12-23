@@ -71,5 +71,5 @@ uv run ruff check src tests && uv run mypy src && uv run pytest
   `pergamon facts`, `pergamon://facts` and the tables in the sales guide. When a source starts
   answering a new fact, add it there.
 - Run `make catalog` after changing a provider, a guide or the fact map.
-- Check sales coverage with `uv run python scripts/acceptance/sales/evaluate.py`. Add `--live` to
+- Check sales coverage with `uv run python scripts/acceptance/sales/ask_questions.py`. Add `--live` to
   contact publishers.

@@ -11,7 +11,13 @@ from pydantic import ValidationError
 from pergamon.errors import InvalidOptions, UpstreamRateLimited, UpstreamRejected
 from pergamon.http import HttpGateway
 from pergamon.providers.portals import DescribeQuery, PortalAdapter, Publisher, RowQuery
-from pergamon.providers.table_query import Filter, ckan_sql, odsql_where, soql_where
+from pergamon.providers.table_query import (
+    Filter,
+    ckan_sql,
+    odsql_where,
+    row_matches,
+    soql_where,
+)
 
 
 def _filter(column: str, op: str = "eq", value: object = None) -> Filter:
@@ -150,7 +156,7 @@ async def test_opendatasoft_rows_use_odsql(settings) -> None:
     assert result.data["total"] == 1
 
 
-def _ckan(sql_status: int = 200):
+def _ckan(sql_status: int = 200, size: int = 7):
     def handler(request: httpx.Request) -> httpx.Response:
         action = request.url.path.rsplit("/", 1)[-1]
         params = request.url.params
@@ -164,20 +170,29 @@ def _ckan(sql_status: int = 200):
                 200, json={"success": True, "result": {"title": "Permits", "resources": tables}}
             )
         if action == "datastore_search_sql":
-            body = {"success": sql_status == 200, "result": {"records": [{"cost": 5}]}}
-            if sql_status != 200:
-                body = {"success": False, "error": {"message": "Action not available"}}
-            return httpx.Response(sql_status, json=body)
+            if sql_status == 200:
+                return httpx.Response(
+                    200, json={"success": True, "result": {"records": [{"cost": 5}]}}
+                )
+            return httpx.Response(sql_status, json="Bad request - Action name not known")
         if params.get("filters"):
             assert json.loads(params["filters"]) == {"City": ["Reno"]}
+        offset, limit = int(params["offset"]) if "offset" in params else 0, int(params["limit"])
+        records = [
+            {"City": "Reno", "cost": str(i)} for i in range(offset, min(size, offset + limit))
+        ]
         return httpx.Response(
             200,
             json={
                 "success": True,
                 "result": {
-                    "total": 7,
-                    "fields": [{"id": "_id", "type": "int"}, {"id": "City", "type": "text"}],
-                    "records": [{"City": "Reno"}] if params["limit"] != "0" else [],
+                    "total": size,
+                    "fields": [
+                        {"id": "_id", "type": "int"},
+                        {"id": "City", "type": "text"},
+                        {"id": "cost", "type": "text"},
+                    ],
+                    "records": records,
                 },
             },
         )
@@ -197,11 +212,60 @@ async def test_ckan_exact_filters_use_the_simple_search(settings) -> None:
     assert result.data["total"] == 7
 
 
-async def test_ckan_says_which_filters_work_when_sql_is_off(settings) -> None:
+async def test_ckan_range_filters_use_sql_when_it_is_on(settings) -> None:
     query = RowQuery(dataset_id="permits", filters=[_filter("cost", "gt", 3)])
-    assert (await _run(settings, "ckan", _ckan(), "records.query", query)).data["count"] == 1
-    with pytest.raises(UpstreamRejected, match="Use eq or in filters"):
-        await _run(settings, "ckan", _ckan(403), "records.query", query)
+    result = await _run(settings, "ckan", _ckan(), "records.query", query)
+    assert result.data["records"] == [{"cost": 5}] and "scan" not in result.data
+
+
+async def test_ckan_reads_and_filters_rows_when_sql_is_off(settings) -> None:
+    query = RowQuery(
+        dataset_id="permits",
+        filters=[_filter("cost", "gte", 9), _filter("City", "eq", "Reno")],
+        select=["cost"],
+        order_by="cost",
+        descending=True,
+        limit=2,
+    )
+    result = await _run(settings, "ckan", _ckan(400, size=12), "records.query", query)
+    # As text, 9 would sort above 11.
+    assert result.data["records"] == [{"cost": "11"}, {"cost": "10"}]
+    assert result.data["total"] == 3
+    assert result.data["scan"]["complete"] is True
+
+
+async def test_a_misspelled_column_is_an_error_and_not_an_empty_answer(settings) -> None:
+    query = RowQuery(dataset_id="permits", filters=[_filter("costt", "gt", 1)])
+    with pytest.raises(InvalidOptions, match="No such column: costt"):
+        await _run(settings, "ckan", _ckan(400), "records.query", query)
+
+
+async def test_a_partial_read_never_claims_a_total(settings) -> None:
+    query = RowQuery(dataset_id="permits", filters=[_filter("cost", "gte", 0)], limit=1)
+    result = await _run(settings, "ckan", _ckan(403, size=60_001), "records.query", query)
+    assert result.data["scan"]["rows_read"] == 50_000
+    assert result.data["scan"]["complete"] is False
+    assert "total" not in result.data
+    assert "rows can be missing" in result.data["scan"]["note"]
+
+
+@pytest.mark.parametrize(
+    ("op", "value", "expected"),
+    [
+        ("eq", 5, True),
+        ("eq", "5", True),
+        ("ne", 5, False),
+        ("in", [4, 5], True),
+        ("gt", 10, False),
+        ("lt", 10, True),
+        ("contains", "5", True),
+        ("starts_with", "6", False),
+        ("not_null", None, True),
+    ],
+)
+def test_rows_in_memory_follow_the_same_rules(op, value, expected) -> None:
+    assert row_matches({"a": "5"}, [_filter("a", op, value)]) is expected
+    assert row_matches({}, [_filter("a", op, value)]) is False
 
 
 async def test_ckan_rejects_a_table_from_another_dataset(settings) -> None:
@@ -219,7 +283,10 @@ async def test_describe_lists_columns_and_every_ckan_table(settings) -> None:
     result = await _run(
         settings, "ckan", _ckan(), "datasets.describe", DescribeQuery(dataset_id="permits")
     )
-    assert result.data["columns"] == [{"id": "City", "type": "text"}]
+    assert result.data["columns"] == [
+        {"id": "City", "type": "text"},
+        {"id": "cost", "type": "text"},
+    ]
     assert result.data["row_count"] == 7
     assert [t["resource_id"] for t in result.data["tables"]] == ["r1", "r2"]
 

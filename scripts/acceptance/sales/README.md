@@ -4,8 +4,8 @@ Can an agent answer the questions a salesperson asks, in any industry? `question
 ten questions for each of 20 industries, from trucking to nonprofits. It is a first draft.
 
 ```sh
-uv run python scripts/acceptance/sales/evaluate.py          # offline
-uv run python scripts/acceptance/sales/evaluate.py --live   # contacts each publisher
+uv run python scripts/acceptance/sales/ask_questions.py          # offline
+uv run python scripts/acceptance/sales/ask_questions.py --live   # contacts each publisher
 ```
 
 It reports three things, because one score would hide the weak spots.

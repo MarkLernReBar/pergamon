@@ -31,9 +31,11 @@ from pergamon.providers.table_query import (
     odsql_order,
     odsql_select,
     odsql_where,
+    row_matches,
     soql_order,
     soql_select,
     soql_where,
+    sort_rows,
 )
 from pergamon.providers.utils import as_list as require_list
 from pergamon.providers.utils import as_object, optional_int
@@ -126,6 +128,8 @@ def _link(value: JsonValue) -> str | None:
 
 
 JsonDict = dict[str, JsonValue]
+_SCAN_PAGE = 10_000
+_SCAN_LIMIT = 50_000
 
 
 def _short(value: JsonValue) -> str | None:
@@ -268,6 +272,54 @@ class PortalAdapter(SourceAdapter):
             )
         return response, as_object(envelope.get("result"), context="CKAN result")
 
+    async def _scan(
+        self, resource_id: str, opts: RowQuery
+    ) -> tuple[HttpResult, JsonDict, JsonDict]:
+        """Filter rows here when the portal cannot, and say how much of the table was read."""
+        needed = {f.column for f in opts.filters} | ({opts.order_by} if opts.order_by else set())
+        params: dict[str, str | int] = {"resource_id": resource_id, "limit": _SCAN_PAGE}
+        if opts.select:
+            params["fields"] = ",".join(dict.fromkeys([*opts.select, *sorted(needed)]))
+        # Exact filters still run at the publisher, so only the rest needs reading.
+        exact = [f for f in opts.filters if f.op in ("eq", "in")]
+        if exact and (sent := ckan_exact(exact)):
+            params["filters"] = sent
+        rows: list[JsonDict] = []
+        read, size = 0, 0
+        while True:
+            response, result = await self._ckan("datastore_search", {**params, "offset": read})
+            columns = {
+                string_value(f.get("id"))
+                for f in as_list(result.get("fields")) or []
+                if isinstance(f, dict)
+            }
+            # A misspelled column would match nothing and look like an honest empty answer.
+            if columns and (unknown := needed - columns):
+                raise InvalidOptions(
+                    f"No such column: {', '.join(sorted(unknown))}",
+                    details={"columns": sorted(c for c in columns if c)[:80]},
+                )
+            page = [as_object(r) for r in require_list(result.get("records"))]
+            read += len(page)
+            size = optional_int(result.get("total")) or read
+            rows += [r for r in page if row_matches(r, opts.filters)]
+            if not page or read >= size or read >= _SCAN_LIMIT:
+                break
+        complete = read >= size
+        if opts.order_by:
+            rows = sort_rows(rows, opts.order_by, opts.descending)
+        window: list[JsonValue] = [
+            {k: v for k, v in r.items() if not opts.select or k in opts.select}
+            for r in rows[opts.offset : opts.offset + opts.limit]
+        ]
+        note = "This portal cannot run these filters, so Pergamon read the rows and filtered them."
+        if not complete:
+            note += " Only part of the table was read, so rows can be missing. Add an eq filter."
+        scan: JsonDict = {"rows_read": read, "rows_in_table": size, "complete": complete}
+        # A partial read cannot give a total.
+        total = len(rows) if complete else None
+        return response, {"records": window, "total": total}, {**scan, "note": note}
+
     async def _tables(self, dataset_id: str) -> tuple[HttpResult, JsonDict, list[JsonDict]]:
         """Read a CKAN package and the resources whose rows can be queried."""
         response, package = await self._ckan("package_show", {"id": dataset_id})
@@ -381,6 +433,7 @@ class PortalAdapter(SourceAdapter):
         key = opts.dataset_id
         total: int | None = None
         resource_id: str | None = None
+        scan: JsonDict | None = None
         urls: list[str] = []
         params: dict[str, str | int]
         if opts.resource_id and pub.platform != "ckan":
@@ -448,12 +501,12 @@ class PortalAdapter(SourceAdapter):
                 )
                 try:
                     response, result = await self._ckan("datastore_search_sql", {"sql": sql})
-                except UpstreamRejected as exc:
-                    raise UpstreamRejected(
-                        f"{exc.message}. Some CKAN portals turn off range and text filters. "
-                        "Use eq or in filters, or check column types with datasets.describe",
-                        upstream_status=exc.upstream_status,
-                    ) from exc
+                except UpstreamError as exc:
+                    if isinstance(exc, UpstreamRateLimited):
+                        raise
+                    # Many CKAN portals turn SQL off. Read the rows and filter them here instead.
+                    response, result, scan = await self._scan(resource_id, opts)
+                    total = optional_int(result.get("total"))
             else:
                 params = {
                     "resource_id": resource_id,
@@ -510,6 +563,8 @@ class PortalAdapter(SourceAdapter):
             data["total"] = total
         if resource_id is not None:
             data["resource_id"] = resource_id
+        if scan is not None:
+            data["scan"] = scan
         return AdapterResult(
             data=data,
             primitives=items,

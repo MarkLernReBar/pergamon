@@ -40,6 +40,14 @@ $ pergamon setup codex
 
 Applying never overwrites an existing entry: a conflicting `pergamon` entry, an unreadable `mcp.json`, or a failing client command leaves every file untouched and the report explains why. Entries bind the installed absolute executable, never a temporary `uvx` path. When the client's own CLI is missing, the report says so and shows the manual entry instead of writing anything.
 
+## Install the Claude plugin instead
+
+The [plugin](../plugins/pergamon/README.md) adds the guides, commands and research agent along with the server. It needs uv and Git, and no separate Pergamon install. Choose the plugin or the `claude` entry above, so the same server does not load twice.
+
+```text
+/plugin install pergamon --marketplace MarkLernReBar/pergamon
+```
+
 ## Manual entries
 
 `claude` (project `.mcp.json` or a client that reads `mcpServers` JSON):

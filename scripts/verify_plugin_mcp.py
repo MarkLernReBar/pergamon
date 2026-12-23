@@ -22,7 +22,8 @@ async def verify(plugin: Path, cwd: Path, offline: bool) -> None:
         k: v
         for k, v in os.environ.items()
         if k.startswith(("PERGAMON_MCP_", "CLAUDE_PLUGIN_"))
-        or k in ("PATH", "HOME", "UV_CACHE_DIR")
+        or k in ("PATH", "HOME", "UV_CACHE_DIR", "HTTPS_PROXY", "NO_PROXY", "SSL_CERT_FILE")
+        or k == "GIT_SSL_CAINFO"
     }
     env["CLAUDE_PLUGIN_ROOT"] = str(plugin)
     params = StdioServerParameters(command=command, args=server["args"], cwd=cwd, env=env)

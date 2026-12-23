@@ -1,6 +1,6 @@
 ---
 description: Investigate a subject across open sources and follow evidence to original records
-allowed-tools: mcp__pergamon__plan, mcp__pergamon__research, mcp__pergamon__read_records, mcp__pergamon__search_capabilities, mcp__pergamon__execute
+allowed-tools: mcp__plugin_pergamon_pergamon__plan, mcp__plugin_pergamon_pergamon__research, mcp__plugin_pergamon_pergamon__read_records, mcp__plugin_pergamon_pergamon__search_capabilities, mcp__plugin_pergamon_pergamon__execute
 ---
 
 For an identifier or a precise task use `plan` locally. Inspect the destination and supply

@@ -12,9 +12,12 @@
 #   4. <plugin root>/.venv  installer default when CLAUDE_PLUGIN_DATA is unset
 #   5. nearest ancestor checkout whose pyproject.toml names pergamon
 #                           `uv run --project <checkout> pergamon mcp`
+#   6. the commit in <plugin root>/runtime-ref, fetched from GitHub by uv
+#                           an installed plugin with no checkout; cached by uv
+#                           PERGAMON_MCP_REF names another commit, tag or branch
 #
-# Anything unresolved fails here with the installer command rather than
-# silently starting against the caller's environment.
+# Without uv this fails with an install link rather than silently starting
+# against the caller's environment.
 set -eu
 
 here=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)
@@ -25,6 +28,20 @@ unset PYTHONPATH
 die() {
   printf 'pergamon-mcp: %s\n' "$*" >&2
   exit 1
+}
+
+# Desktop apps often start without the shell's PATH, so also look where the uv
+# installer and Homebrew put it.
+find_uv() {
+  command -v uv 2>/dev/null && return
+  for candidate in "${HOME:-}/.local/bin/uv" "${HOME:-}/.cargo/bin/uv" \
+    /opt/homebrew/bin/uv /usr/local/bin/uv; do
+    if [ -x "$candidate" ]; then
+      printf '%s\n' "$candidate"
+      return
+    fi
+  done
+  return 1
 }
 
 if [ -n "${PERGAMON_MCP_ENV:-}" ]; then
@@ -53,14 +70,24 @@ dir=$plugin_root
 while [ "$dir" != "/" ]; do
   if [ -f "$dir/pyproject.toml" ] &&
     grep -qE '^name[[:space:]]*=[[:space:]]*"pergamon"[[:space:]]*$' "$dir/pyproject.toml"; then
-    command -v uv >/dev/null 2>&1 ||
+    uv=$(find_uv) ||
       die "found a Pergamon checkout at $dir but uv is not on PATH; run $plugin_root/scripts/install-mcp-env.sh once"
     cd "$dir"
-    exec uv run --project "$dir" --frozen pergamon mcp
+    exec "$uv" run --project "$dir" --frozen pergamon mcp
   fi
   dir=$(dirname -- "$dir")
 done
 
-die "no Pergamon runtime found. Install one once, then restart the client:
-  $plugin_root/scripts/install-mcp-env.sh
-or point PERGAMON_MCP_ENV at a venv that has pergamon installed."
+# An installed plugin has no checkout above it. Run the pinned source instead.
+uv=$(find_uv) ||
+  die "uv is needed to run Pergamon. Install it, then restart the client:
+  https://docs.astral.sh/uv/getting-started/installation/"
+command -v git >/dev/null 2>&1 ||
+  die "Git is needed to download Pergamon. Install it, then restart the client: https://git-scm.com/downloads"
+ref=${PERGAMON_MCP_REF:-}
+if [ -z "$ref" ] && [ -r "$plugin_root/runtime-ref" ]; then
+  read -r ref <"$plugin_root/runtime-ref" || :
+fi
+[ -n "$ref" ] || die "$plugin_root/runtime-ref is missing; reinstall the plugin or set PERGAMON_MCP_REF"
+exec "$uv" tool run --python ">=3.11" \
+  --from "git+https://github.com/MarkLernReBar/pergamon@$ref" pergamon mcp

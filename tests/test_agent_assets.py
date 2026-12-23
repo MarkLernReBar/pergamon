@@ -11,6 +11,7 @@ import importlib.util
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -145,6 +146,60 @@ def test_plugin_mcp_launcher_is_portable() -> None:
         "pyproject.toml",
     ):
         assert variable in text, f"launcher must handle {variable}"
+
+
+def test_marketplace_offers_the_plugin() -> None:
+    marketplace = json.loads(_read(REPO / ".claude-plugin" / "marketplace.json"))
+    (entry,) = marketplace["plugins"]
+    manifest = json.loads(_read(PLUGIN / ".claude-plugin" / "plugin.json"))
+    assert entry["name"] == manifest["name"]
+    assert (REPO / entry["source"]).resolve() == PLUGIN
+    # plugin.json owns the version; a second copy here would drift.
+    assert "version" not in entry
+    assert (PLUGIN / manifest["icon"]).is_file()
+
+
+def test_plugin_prompts_name_tools_as_an_installed_plugin_does() -> None:
+    for path in [*(PLUGIN / "commands").glob("*.md"), *(PLUGIN / "agents").glob("*.md")]:
+        names = re.findall(r"mcp__\w+", _read(path))
+        assert names, f"{path.name}: names no Pergamon tools"
+        for name in names:
+            assert name.startswith("mcp__plugin_pergamon_pergamon__"), f"{path.name}: {name}"
+
+
+def _launch_installed_copy(tmp_path: Path, **extra: str) -> subprocess.CompletedProcess[str]:
+    """Run the launcher from a copy with no checkout above it and a stand-in for uv."""
+    plugin = tmp_path / "installed" / "pergamon"
+    shutil.copytree(PLUGIN, plugin, ignore=shutil.ignore_patterns(".venv"))
+    tools = tmp_path / "bin"
+    tools.mkdir()
+    for name in ("uv", "git"):
+        (tools / name).write_text('#!/bin/sh\nprintf "%s\\n" "$@"\n')
+        (tools / name).chmod(0o755)
+    return subprocess.run(
+        [str(plugin / "scripts" / "pergamon-mcp")],
+        cwd=tmp_path,
+        capture_output=True,
+        text=True,
+        env={"PATH": f"{tools}:/usr/bin:/bin", "HOME": str(tmp_path), **extra},
+        check=False,
+    )
+
+
+def test_installed_plugin_runs_the_pinned_source(tmp_path: Path) -> None:
+    ref = _read(PLUGIN / "runtime-ref").strip()
+    assert re.fullmatch(r"[0-9a-f]{40}", ref), "runtime-ref must be a full commit SHA"
+    result = _launch_installed_copy(tmp_path)
+    assert result.returncode == 0, result.stderr
+    args = result.stdout.splitlines()
+    assert args[:2] == ["tool", "run"]
+    assert args[args.index("--from") + 1] == f"git+https://github.com/MarkLernReBar/pergamon@{ref}"
+    assert args[-2:] == ["pergamon", "mcp"]
+
+
+def test_installed_plugin_accepts_another_ref(tmp_path: Path) -> None:
+    result = _launch_installed_copy(tmp_path, PERGAMON_MCP_REF="main")
+    assert "git+https://github.com/MarkLernReBar/pergamon@main" in result.stdout
 
 
 def test_plugin_installer_is_present_and_valid() -> None:

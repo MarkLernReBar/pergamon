@@ -8,13 +8,13 @@ A good answer identifies the company and jurisdiction, distinguishes its headqua
 
 ## Install only what you need
 
-For an agent that supports the [skills installer](https://github.com/vercel-labs/skills), run the following from your project with Node.js and Git available. Omit the last two arguments to choose from all 20 guides.
+For an agent that supports the [skills installer](https://github.com/vercel-labs/skills), run the following from your project with Node.js and Git available. Omit the last two arguments to choose from all 21 guides.
 
 ```sh
 npx skills add MarkLernReBar/pergamon --skill pergamon-company
 ```
 
-For Claude Code the [plugin](../plugins/pergamon/README.md) includes all the guides. If you already have a Pergamon MCP connection, read the resource `pergamon://skills` and open the returned URI for a task. Both server modes expose the same directory. The compact server has five tools by default. Enable a sixth with `pergamon mcp --compact --ask`.
+For Claude Code the [plugin](../plugins/pergamon/README.md) includes all the guides. Install it with `/plugin install pergamon --marketplace MarkLernReBar/pergamon`. If you already have a Pergamon MCP connection, read the resource `pergamon://skills` and open the returned URI for a task. Both server modes expose the same directory. The compact server has five tools by default. Enable a sixth with `pergamon mcp --compact --ask`.
 
 Installing a guide alone does not start a data connection. For a standalone CLI with [uv](https://docs.astral.sh/uv/getting-started/installation/) and Git, install the gateway and try a lookup.
 
@@ -32,6 +32,7 @@ From a clone, prefix each `pergamon` command with `uv run --frozen`. Listing ski
 | When you need to… | Open this guide |
 | --- | --- |
 | Answer a question, export a cited table and compare a refresh | [Ask](../skills/pergamon-ask/SKILL.md) |
+| Find out who is opening, bidding or switching software | [Prospects](../skills/pergamon-prospects/SKILL.md) |
 | Pick an operation, inspect inputs or recover from a partial result | [Pergamon](../skills/pergamon/SKILL.md) |
 | Check which parts of a paid service a public source covers | [Alternatives](../skills/pergamon-alternatives/SKILL.md) |
 | Distinguish a parent company from a subsidiary | [Company](../skills/pergamon-company/SKILL.md) |

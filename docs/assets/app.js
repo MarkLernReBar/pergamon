@@ -324,6 +324,11 @@ const github = "https://github.com/MarkLernReBar/pergamon";
 const docs = github + "/blob/main/docs/";
 const launch = ["--from", "git+" + github, "pergamon"];
 const connection = {
+  Claude: {
+    command: "/plugin install pergamon --marketplace MarkLernReBar/pergamon",
+    text: "Run this in Claude Code, then restart it. The plugin adds the server, 21 guides and a research agent. Try asking who got a new restaurant license in Chicago this month.",
+    guide: "../plugins/pergamon/README.md",
+  },
   Skills: {
     command: "npx skills add MarkLernReBar/pergamon",
     text: "Use Node.js to choose from 21 skills. Connect the MCP server or run the CLI for live data. Try asking your agent to verify a company’s legal name and registry ID.",

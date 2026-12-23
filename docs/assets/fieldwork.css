@@ -74,6 +74,8 @@
 .story-feature li + li { margin-top: 4px; }
 .story-feature .note { color: var(--muted); font-size: 13px; }
 .story-feature a { color: var(--ink); font-weight: 600; }
+.install { max-width: 720px; }
+.install + .note { margin: 10px 0 22px; }
 .story-columns {
   font-weight: 600;
   padding-block: 8px;

@@ -6,12 +6,12 @@
     <title>Pergamon — Find buyers and track changes in public records</title>
     <meta
       name="description"
-      content="Explore Texas internet bids, spot CRM migrations in job ads and build a cited watchlist with an AI agent. Free, open source and self-hosted."
+      content="Find new restaurants in city licenses, buyers in public bids and CRM migrations in job ads with an AI agent. Free, open source and self-hosted."
     />
     <meta property="og:title" content="Pergamon — Find buyers and track changes in public records" />
     <meta
       property="og:description"
-      content="Explore 30 Texas internet requests, 54 bid attachments and $2.31 million in prior-year pre-discount costs. Check each source or take the recipe to your agent."
+      content="See 30 new Chicago restaurant licenses from 13 days and the one company that holds two. Check each city record or ask Claude yourself."
     />
     <meta
       property="og:image"
@@ -23,9 +23,9 @@
     <link rel="icon" href="assets/mark.svg" />
     <link rel="preload" as="font" href="assets/newsreader.woff2" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="assets/site.css?v=e967be09a1" />
-    <link rel="stylesheet" href="assets/fieldwork.css?v=5212373a7a" />
-    <script src="assets/fieldwork.js?v=84f7e48a72" defer></script>
-    <script src="assets/app.js?v=d07a9999cf" defer></script>
+    <link rel="stylesheet" href="assets/fieldwork.css?v=531499511a" />
+    <script src="assets/fieldwork.js?v=0c26f6d7ab" defer></script>
+    <script src="assets/app.js?v=7633fef8fd" defer></script>
   </head>
   <body>
     <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -55,9 +55,9 @@
         <img class="scene" src="assets/library.webp" width="1536" height="1024" alt="" fetchpriority="high" />
         <div class="wrap">
           <div class="pitch">
-            <h1>Who’s buying?<br />Who’s switching<span>?</span></h1>
+            <h1>Who’s opening?<br />Who’s switching<span>?</span></h1>
             <p class="intro">
-              Find buyers in public bids and software changes in job ads. Build lists your agent can verify and refresh across 1,805 public sources.
+              Find new businesses in license records, buyers in public bids and software changes in job ads. Your agent reads 1,805 public sources and links every answer.
             </p>
           </div>
           <div class="discovery">
@@ -67,7 +67,7 @@
                 <path d="m15 15 6 6" />
               </svg>
               <input type="search" id="find-task" aria-label="Ask about an example or search tasks and providers"
-                placeholder="Try “Texas internet bids”" aria-controls="examples cards publisher" disabled />
+                placeholder="Try “Chicago restaurants”" aria-controls="examples cards publisher" disabled />
               <button type="submit" class="primary" aria-label="Search" disabled>Search <svg class="icon" aria-hidden="true"><use href="#forward"/></svg></button>
             </form>
             <div id="suggestions" hidden>
@@ -91,22 +91,31 @@
       <section id="examples" class="wrap" aria-labelledby="example-title">
         <div class="example-nav">
           <div id="story-switch" role="group" aria-label="Choose an investigation">
-            <button value="texas-bids" aria-pressed="true">Internet bids</button>
+            <button value="chicago-restaurants" aria-pressed="true">New restaurants</button>
+            <button value="texas-bids" aria-pressed="false">Internet bids</button>
             <button value="crm-migration" aria-pressed="false">CRM migrations</button>
           </div>
-          <span id="story-date">Saved on 15 Dec 2026</span>
+          <span id="story-date">Saved 23 Dec 2026</span>
         </div>
         <div class="story-head">
           <div>
-            <h2 id="example-title" tabindex="-1">Who asked for internet service in Texas?</h2>
-            <p id="story-answer">30 applicants filed requests from December 8 to 14. Explore 54 bid attachments and earlier funding records.</p>
+            <h2 id="example-title" tabindex="-1">Who’s opening a restaurant in Chicago?</h2>
+            <p id="story-answer">The city issued 30 new food licenses to places that prepare food on site, December 9–21. One company holds two of them.</p>
           </div>
-          <a class="primary" id="story-run" href="workflows.html#erate">Change state or dates <svg class="icon" aria-hidden="true"><use href="#forward"/></svg></a>
+          <a class="primary" id="story-run" href="workflows.html#prospect">Change dates or search <svg class="icon" aria-hidden="true"><use href="#forward"/></svg></a>
         </div>
+        <div class="terminal install">
+          <div class="bar">
+            <span>Ask it yourself in Claude Code</span>
+            <button type="button" data-copy="plugin-install" aria-live="polite">Copy</button>
+          </div>
+          <pre><code id="plugin-install">/plugin install pergamon --marketplace MarkLernReBar/pergamon</code></pre>
+        </div>
+        <p class="note">Needs <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a> and Git. <a href="https://github.com/MarkLernReBar/pergamon/blob/main/plugins/pergamon/README.md">What the plugin includes</a></p>
         <div id="story-data" hidden>
           <div class="story-tools">
             <label class="query"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
-              <input type="search" id="story-filter" autocomplete="off" aria-label="Filter saved results" placeholder="Applicant, provider or filing number" /></label>
+              <input type="search" id="story-filter" autocomplete="off" aria-label="Filter saved results" placeholder="Business, owner company or address" /></label>
             <select id="story-scope" aria-label="Narrow these results"></select>
             <span id="story-count" role="status"></span>
           </div>
@@ -117,12 +126,12 @@
               <button id="story-agent" aria-haspopup="dialog">Use with an agent</button>
               <button id="story-share">Copy example link</button>
             </div>
-            <button id="story-more">Show all applicants</button>
+            <button id="story-more">Show all licenses</button>
           </div>
           <p class="note" id="story-limit"></p>
           <p id="story-feedback" role="status"></p>
         </div>
-        <p class="note" id="story-loading">Open the <a href="assets/fieldwork.json">saved records</a> or <a href="workflows.html#erate">build your own request</a>.</p>
+        <p class="note" id="story-loading">Open the <a href="assets/chicago-licenses.json">saved records</a> or <a href="workflows.html#prospect">build your own request</a>.</p>
       </section>
       <section id="tasks" class="wrap" aria-labelledby="browse">
         <div class="task-head">
@@ -496,6 +505,7 @@ uv run --frozen pergamon research papers 10.1038/nature12373 --provider crossref
       <div class="terminal">
         <div class="bar">
           <div id="clients" role="group" aria-label="Connection method">
+            <button type="button" aria-pressed="false">Claude</button>
             <button type="button" aria-pressed="true">MCP</button>
             <button type="button" aria-pressed="false">CLI</button>
             <button type="button" aria-pressed="false">HTTP</button>

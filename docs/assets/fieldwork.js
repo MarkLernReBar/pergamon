@@ -5,13 +5,14 @@ window.fieldwork = (() => {
   const controls = [...el("story-switch").children];
   const filter = el("story-filter");
   const scope = el("story-scope");
+  const food = "chicago-restaurants";
   const texas = "texas-bids";
   const crm = "crm-migration";
   const slug = () => location.hash.slice(1);
-  const isStory = id => id === texas || id === crm;
-  let current = isStory(slug()) ? slug() : texas;
+  const isStory = id => id === food || id === texas || id === crm;
+  let current = isStory(slug()) ? slug() : food;
   let data;
-  let featureCard;
+  const features = {};
   let expanded = false;
 
   const node = (tag, text, name) => {
@@ -61,8 +62,16 @@ window.fieldwork = (() => {
       day: "numeric", month: "long", year: "numeric", timeZone: "UTC"
     });
   }
+  const licenseURL = id => "https://data.cityofchicago.org/resource/r5kz-chrr.json?license_id=" + id;
+  const shared = row => data.licenses.filter(other => other.account === row.account).length > 1;
   const expires = row => row.lines.some(line => line.expiration === "2027-06-30");
   const scopes = {
+    [food]: [
+      ["All licenses", () => true],
+      ["More than one on the account", shared],
+      ["With a dining area", row => row.seating],
+      ["No dining area", row => !row.seating]
+    ],
     [texas]: [
       ["All applicants", () => true],
       ["With bid documents", row => (row.documents || []).length > 0],
@@ -81,16 +90,46 @@ window.fieldwork = (() => {
   function filtered() {
     const terms = filter.value.toLowerCase().trim().split(/\s+/);
     const test = scopes[current][scope.selectedIndex][1];
-    const rows = current === crm ? data.jobs : data.requests;
+    const rows = {[food]: data.licenses, [texas]: data.requests, [crm]: data.jobs}[current];
     return rows.filter(row => {
       if (!test(row)) return false;
-      const fields = current === crm
+      const fields = current === food
+        ? [row.name, row.legal_name, row.address, row.license, row.account]
+        : current === crm
         ? [data.employer, row.role, row.location, row.migration ? "explicit migration" : "mention only"]
         : [row.applicant, row.kind, row.application, row.ben, ...row.lines.flatMap(
           line => [line.provider, line.frn, line.expiration])];
       const text = fields.join(" ").toLowerCase();
       return terms.every(term => text.includes(term));
     });
+  }
+  function license(row) {
+    const entry = node("div", "", "story-row");
+    const place = node("div", "");
+    place.append(node("strong", row.name), node("small", row.address));
+    const event = node("div", "New license issued " + date(row.issued));
+    event.append(node("small", (row.seating ? "Dining area" : "No dining area") +
+      " · Licensed to " + row.legal_name + " · City account " + row.account));
+    const source = citation("City record ↗", licenseURL(row.license));
+    source.append(node("small", row.license));
+    entry.append(place, event, source);
+    return entry;
+  }
+  function operator(rows) {
+    // The one account in this window that holds two new licenses.
+    const card = node("div", "", "story-feature");
+    card.append(node("h3", "Who is opening more than one?"));
+    const lead = node("p", rows[0].legal_name + ". Both licenses sit on city account " +
+      rows[0].account + ", issued six days apart.");
+    const list = node("ul", "");
+    for (const row of rows) {
+      const item = node("li", "");
+      item.append(citation(row.name, licenseURL(row.license)), ", " + row.address + ", " + longDate(row.issued));
+      list.append(item);
+    }
+    card.append(lead, list, node("p",
+      "A shared account shows one license holder. It does not show an opening date.", "note"));
+    return card;
   }
   function job(row) {
     const entry = node("div", "", "story-row");
@@ -185,12 +224,19 @@ window.fieldwork = (() => {
     return card;
   }
   function render() {
-    const jobs = current === crm;
     const rows = filtered();
-    if (featureCard) featureCard.hidden = jobs || !rows.some(row => row.timeline);
+    const featured = {[food]: shared, [texas]: row => row.timeline, [crm]: () => false}[current];
+    for (const [id, card] of Object.entries(features)) card.hidden = id !== current || !rows.some(featured);
     const limit = 4;
-    const label = jobs ? "postings" : "applicants";
-    const total = jobs ? data.jobs.length : data.requests.length;
+    const label = {[food]: "licenses", [texas]: "applicants", [crm]: "postings"}[current];
+    const total = {[food]: data.licenses, [texas]: data.requests, [crm]: data.jobs}[current].length;
+    const draw = {[food]: license, [texas]: application, [crm]: job}[current];
+    const titles = {
+      [food]: ["Business", "What the city recorded", "Source"],
+      [texas]: ["Applicant", "Prior funding · FY 2026", "Request"],
+      [crm]: ["Docplanner role", "What the ad says", "Source"]
+    }[current];
+    el("story-date").textContent = "Saved " + date(current === food ? data.licensesObserved : data.observed);
     el("story-count").textContent = rows.length + " of " + total + " " + label;
     el("story-feedback").textContent = "";
     const table = el("story-table");
@@ -201,9 +247,8 @@ window.fieldwork = (() => {
       table.append(node("p", "No matches in this saved example."), reset);
     } else {
       const head = node("div", "", "story-row story-columns");
-      for (const title of jobs ? ["Docplanner role", "What the ad says", "Source"] :
-        ["Applicant", "Prior funding · FY 2026", "Request"]) head.append(node("span", title));
-      table.append(head, ...rows.slice(0, expanded ? rows.length : limit).map(jobs ? job : application));
+      for (const title of titles) head.append(node("span", title));
+      table.append(head, ...rows.slice(0, expanded ? rows.length : limit).map(draw));
     }
     el("story-csv").disabled = !rows.length;
     el("story-more").hidden = rows.length <= limit;
@@ -211,19 +256,36 @@ window.fieldwork = (() => {
   }
   function select(id) {
     current = id;
-    const jobs = id === crm;
     for (const button of controls) button.setAttribute("aria-pressed", button.value === id);
-    el("example-title").textContent = jobs ? "Who’s moving from HubSpot to Salesforce?"
-      : "Who asked for internet service in Texas?";
-    el("story-run").href = "workflows.html#" + (jobs ? "recipe/crm-migration" : "erate");
-    el("story-run").firstChild.textContent = jobs ? "Change board or phrase " : "Change state or dates ";
-    el("story-answer").textContent = jobs
-      ? "Docplanner. Six of its 28 postings mentioned both tools. Only one described the migration, and the clue was in the job description."
-      : "30 schools, districts and libraries filed December 8–14. Twenty posted 54 bid documents. The 28 applicants with earlier funding reported $2,312,894.40 in prior-year costs before discounts.";
-    el("story-limit").textContent = jobs
-      ? "One employer’s Ashby board, reviewed on 15 Dec 2026. The workflow searches for the phrase “HubSpot to Salesforce”. Postings can close and plans can change."
-      : "USAC · Texas FY 2027 E-rate internet requests certified 8–14 Dec 2026, matched by billed entity number. Costs count each prior funding request once, before discounts. They cannot establish payments, budgets or new bid values. We checked the original deadline for Klein ISD only. Consult amendments before relying on it.";
-    filter.placeholder = jobs ? "Role or location" : "Applicant, provider or filing number";
+    const story = {
+      [food]: {
+        title: "Who’s opening a restaurant in Chicago?",
+        run: "prospect", action: "Change dates or search ",
+        answer: "The city issued 30 new food licenses to places that prepare food on site, December 9–21. One company holds two of them.",
+        limit: "City of Chicago business licenses, read on 23 Dec 2026. Retail Food Establishment licenses on an initial application, kept when the listed activity is preparing food on site. A license does not show an opening date, a new business or an intent to buy.",
+        filter: "Business, owner company or address"
+      },
+      [texas]: {
+        title: "Who asked for internet service in Texas?",
+        run: "erate", action: "Change state or dates ",
+        answer: "30 schools, districts and libraries filed December 8–14. Twenty posted 54 bid documents. The 28 applicants with earlier funding reported $2,312,894.40 in prior-year costs before discounts.",
+        limit: "USAC · Texas FY 2027 E-rate internet requests certified 8–14 Dec 2026, matched by billed entity number. Costs count each prior funding request once, before discounts. They cannot establish payments, budgets or new bid values. We checked the original deadline for Klein ISD only. Consult amendments before relying on it.",
+        filter: "Applicant, provider or filing number"
+      },
+      [crm]: {
+        title: "Who’s moving from HubSpot to Salesforce?",
+        run: "recipe/crm-migration", action: "Change board or phrase ",
+        answer: "Docplanner. Six of its 28 postings mentioned both tools. Only one described the migration, and the clue was in the job description.",
+        limit: "One employer’s Ashby board, reviewed on 15 Dec 2026. The workflow searches for the phrase “HubSpot to Salesforce”. Postings can close and plans can change.",
+        filter: "Role or location"
+      }
+    }[id];
+    el("example-title").textContent = story.title;
+    el("story-run").href = "workflows.html#" + story.run;
+    el("story-run").firstChild.textContent = story.action;
+    el("story-answer").textContent = story.answer;
+    el("story-limit").textContent = story.limit;
+    filter.placeholder = story.filter;
     filter.value = "";
     expanded = false;
     scope.replaceChildren(...scopes[id].map(([title]) => new Option(title)));
@@ -231,11 +293,17 @@ window.fieldwork = (() => {
   }
   function download() {
     const jobs = current === crm;
-    const header = jobs ? ["Employer", "Role", "Location", "Explicit migration", "Posting", "Observed"]
+    const header = current === food
+      ? ["Business", "Licensed to", "Address", "Issued", "Dining area", "City account", "License", "Activity", "City record", "Read"]
+      : jobs ? ["Employer", "Role", "Location", "Explicit migration", "Posting", "Observed"]
       : ["Applicant", "Kind", "BEN", "Application", "Certified", "Allowable contract date",
         "FY 2026 cost (USD, pre-discount)", "Bid documents", "Prior provider", "Contract end",
         "Voluntary extension", "FRN", "Form 470", "Funding record", "Request source", "Observed"];
     const rows = filtered().flatMap(row => {
+      if (current === food) {
+        return [[row.name, row.legal_name, row.address, row.issued, row.seating ? "Yes" : "No",
+          row.account, row.license, row.activity, licenseURL(row.license), data.licensesObserved]];
+      }
       if (jobs) {
         return [[data.employer, row.role, row.location, row.migration ? "Yes" : "No", row.url, data.observed]];
       }
@@ -262,12 +330,13 @@ window.fieldwork = (() => {
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
     el("story-feedback").textContent = rows.length + " rows exported" +
-      (jobs ? "." : ". Each funding record gets a row. Cost and documents appear once per applicant. Applicants without a match are included.");
+      (current !== texas ? "." : ". Each funding record gets a row. Cost and documents appear once per applicant. Applicants without a match are included.");
   }
 
   function exampleFor(value) {
     if (/[/@]|\w\.\w/.test(value)) return null;
     if (/\b(?:crm migrations?|hubspot (?:to |and )?salesforce)\b/i.test(value)) return crm;
+    if (/\bchicago\b/i.test(value) && /\b(?:restaurants?|food|licen[cs]es?)\b/i.test(value)) return food;
     if (/\btexas\b/i.test(value) && /\b(?:internet|e-?rate|470|broadband)\b/i.test(value)) return texas;
     return null;
   }
@@ -315,6 +384,15 @@ window.fieldwork = (() => {
   };
   el("story-agent").onclick = () => {
     const jobs = current === crm;
+    if (current === food) {
+      el("agent-prompt").textContent = "Use Pergamon research with " + JSON.stringify({
+        topic: "agent", query: "Find new retail food licenses in Chicago, IL from 2026-12-09 to 2026-12-21", max_pages: 7
+      }) + ". Check the offline preview, then pass the returned run to research. Pass table to get every row. " +
+        "Keep rows whose business_activity mentions a dining area. Group them by account_number and name any " +
+        "license holder with more than one. Link each city record. A license does not show an opening date. Report any gaps.";
+      el("agent-dialog").showModal();
+      return;
+    }
     const task = jobs ? "workflow hiring" : "workflow erate";
     const inputs = jobs ? {provider:"ashby", board:"docplanner", description:"HubSpot to Salesforce"}
       : {state:"TX", funding_year:2027, start_date:"2026-12-08", end_date:"2026-12-14", page:1};
@@ -330,19 +408,18 @@ window.fieldwork = (() => {
     document.querySelector("[data-connect]").click();
   };
   select(current);
-  fetch("assets/fieldwork.json").then(response => {
+  const saved = path => fetch(path).then(response => {
     if (!response.ok) throw new Error("Saved records unavailable");
     return response.json();
-  }).then(snapshot => {
-    data = snapshot;
+  });
+  Promise.all([saved("assets/fieldwork.json"), saved("assets/chicago-licenses.json")]).then(([snapshot, city]) => {
+    data = {...snapshot, licenses: city.licenses, licensesObserved: city.observed};
     for (const row of data.requests) row.lines = data.funding.filter(line => line.ben === row.ben);
-    const featured = data.requests.find(row => row.timeline);
-    if (featured) {
-      featureCard = feature(featured);
-      featureCard.hidden = current !== texas;
-      el("story-table").before(featureCard);
-    }
-    el("story-date").textContent = "Saved " + date(data.observed);
+    const deadline = data.requests.find(row => row.timeline);
+    if (deadline) features[texas] = feature(deadline);
+    const pair = data.licenses.filter(shared);
+    if (pair.length) features[food] = operator(pair);
+    el("story-table").before(...Object.values(features));
     render();
     el("story-data").hidden = false;
     el("story-loading").hidden = true;
@@ -356,6 +433,7 @@ window.fieldwork = (() => {
       const match = exampleFor(value);
       if (!match || !data) return false;
       select(match);
+      if (match === food && /\b(?:more than one|multiple|two|same (?:owner|operator))\b/i.test(value)) scope.selectedIndex = 1;
       if (match === texas && /\bjune\s+30,?\s+2027\b/i.test(value)) scope.selectedIndex = 2;
       if (match === crm && /\b(?:switching|moving|migrating)\b/i.test(value)) scope.selectedIndex = 1;
       render();

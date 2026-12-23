@@ -535,7 +535,7 @@ async def _agent(args: argparse.Namespace, service: Research, settings: Settings
                 payload["guidance"] += " Use continue_argv to fetch the next publisher window."
         else:
             for name in ("session", "storage", "citation", "next_page", "next_search",
-                         "refresh", "export"):
+                         "refresh", "table", "export"):
                 payload.pop(name, None)
             payload["storage"] = "unsaved"
             payload["guidance"] += " Use --session-dir on a run to retain citations and resume."

@@ -198,3 +198,34 @@ def csv_lines(report: CitedTable) -> Iterable[str]:
                 json.dumps(refs, ensure_ascii=False, separators=(",", ":")),
             ]
         )
+
+
+def plain_lines(report: CitedTable) -> Iterable[str]:
+    """Emit values with one source link per row, for a spreadsheet or a chat client.
+
+    ``csv_lines`` cites every field, so its size grows with rows times fields. This keeps
+    the row key, which reopens the full citation from the same session.
+    """
+    if not report.rows:
+        raise InvalidOptions("No research rows to export. Inspect the JSON result for details.")
+    columns = list(dict.fromkeys(name for row in report.rows for name in row.fields))
+    stream = io.StringIO(newline="")
+    writer = csv.writer(stream)
+    writer.writerow(
+        ["row_key", *[_csv_text(c) for c in columns], "research_status", "source_url", "read_at"]
+    )
+    for row in report.rows:
+        first = next(iter(row.fields.values()), None)
+        origin = report.sources[first.source].provenance if first else None
+        writer.writerow(
+            [
+                _csv_text(row.key),
+                *[_csv_text(row.fields[c].value) if c in row.fields else "" for c in columns],
+                report.status,
+                _csv_text(origin.source_urls[0]) if origin and origin.source_urls else "",
+                origin.fetched_at.isoformat() if origin else "",
+            ]
+        )
+        yield stream.getvalue()
+        stream.seek(0)
+        stream.truncate(0)

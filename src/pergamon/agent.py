@@ -7,7 +7,7 @@ from typing import Literal, Self
 from pydantic import BaseModel, Field, JsonValue, StrictBool, model_validator
 
 from pergamon.answers import AnswerPage, RowDetail, answers, detail
-from pergamon.assessment import Assessment, assess, export_answers, focus
+from pergamon.assessment import Assessment, assess, export_answers, export_table, focus
 from pergamon.collection import next_request
 from pergamon.errors import InvalidOptions
 from pergamon.evidence_view import EvidenceView, project
@@ -24,6 +24,7 @@ from pergamon.workflows import run_workflow
 Part = Literal[
     "show",
     "detail",
+    "table",
     "csv",
     "report",
     "changes",
@@ -103,6 +104,7 @@ class AgentReply(BaseModel, extra="forbid"):
     next_page: AgentRequest | None = None
     next_search: AgentRequest | None = None
     citation: AgentRequest | None = None
+    table: AgentRequest | None = None
     export: AgentRequest | None = None
     refresh: AgentRequest | None = None
     changes: Changes | None = None
@@ -238,6 +240,8 @@ async def _read(
         reply.detail = detail(report, selection.key)
     elif part == "csv":
         reply.csv = export_answers(report, reply.assessment)
+    elif part == "table":
+        reply.csv = export_table(report, reply.assessment)
     elif part == "changes":
         if not saved.baseline:
             raise InvalidOptions("Refresh this session before asking for changes.")
@@ -293,6 +297,7 @@ async def _read(
                     person_name=goal.person_name,
                     record_id=goal.record_id,
                 )
+            reply.table = follow("table")
             reply.export = follow("csv")
         reply.refresh = follow("refresh", budget=len(saved.pages))
         if part in ("refresh", "continue") and saved.baseline:

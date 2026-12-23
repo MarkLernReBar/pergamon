@@ -27,16 +27,14 @@ board, because there is no search across all employers.
 1. **Trim to the request.** A retail food license also covers grocers and shops. Keep
    rows by `business_activity`, and say what you removed.
 2. **Connect the dots.** One account with two new sites is one operator opening twice, and
-   usually the best lead on the list. To check every row at once, use `execute` on
-   `socrata:records.query` with the same `where` as the preview, `limit` 1000, and `select`
-   set to `account_number,legal_name,doing_business_as_name,address,date_issued,license_id`.
-   Count rows by `account_number`. Use `execute` here because `read_records` shortens
-   city rows to an ID.
+   usually the best lead on the list. Pass the returned `table` to read every row at once,
+   then count rows by `account_number`. For an ad hoc list, `execute` on
+   `socrata:records.query` also returns whole rows. `read_records` shortens them to an ID.
 3. **Rank by the event.** Put several sites or the nearest deadline first. State the
    reason in one line for each lead.
 4. **Keep the receipt.** Give the record link, record ID and date with every lead. For a
-   file, write the rows you selected to a CSV. The session `export` carries every
-   citation, so even 62 licenses can be too large for a chat client to return.
+   spreadsheet use `table`, which has one source link per row. The session `export` cites
+   every field, so a long list can be too large for a chat client to return.
 
 Lead with the count and the best two or three. Then show a table of name, address, event,
 date, reason and source.

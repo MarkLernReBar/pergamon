@@ -15,13 +15,24 @@ from pydantic import BaseModel, Field, JsonValue, model_validator
 
 from pergamon.config import Settings
 from pergamon.contracts import AdapterResult, CapabilityDescriptor, Page, ProviderDescriptor
-from pergamon.errors import InvalidOptions, UpstreamError, UpstreamRateLimited
+from pergamon.errors import (
+    InvalidOptions,
+    UpstreamError,
+    UpstreamRateLimited,
+    UpstreamRejected,
+)
 from pergamon.http import HttpGateway, HttpResult, ensure_success
 from pergamon.primitives import Dataset, Organization, Primitive
 from pergamon.providers.base import SourceAdapter
 from pergamon.providers.lakehouse import FMCSA_FLEETS_PARQUET, query_fmcsa_fleets
 from pergamon.providers.portals import publishers
-from pergamon.providers.table_query import Filter, duckdb_where, soql_order, soql_where
+from pergamon.providers.table_query import (
+    Filter,
+    duckdb_where,
+    soda3_body,
+    soql_order,
+    soql_where,
+)
 from pergamon.providers.utils import as_list, as_object, optional_int
 
 _TOKEN_HELP = "https://dev.socrata.com/docs/app-tokens"
@@ -215,17 +226,29 @@ class FmcsaCensusAdapter(SourceAdapter):
         )
 
     async def _read(self, params: dict[str, str | int]) -> HttpResult:
-        response = await self._http.get(
-            f"https://{self.host}/resource/{self.dataset}.json",
-            params=params,
-            headers={"X-App-Token": self._token} if self._token else None,
-            allowed_hosts=(self.host,),
-        )
+        # The register refuses the older address even with a token.
+        if self._token:
+            response = await self._http.post_json(
+                f"https://{self.host}/api/v3/views/{self.dataset}/query.json",
+                json_body=soda3_body(params),
+                headers={"X-App-Token": self._token},
+                allowed_hosts=(self.host,),
+            )
+        else:
+            response = await self._http.get(
+                f"https://{self.host}/resource/{self.dataset}.json",
+                params=params,
+                allowed_hosts=(self.host,),
+            )
         try:
             ensure_success(response, provider=self.provider_id)
         except UpstreamRateLimited as exc:
             if self._token:
-                raise
+                raise UpstreamRateLimited(
+                    "FMCSA accepted no more requests with your app token. Wait, or look up one "
+                    "company with fmcsa-safer:carriers.get",
+                    upstream_status=429,
+                ) from exc
             raise UpstreamRateLimited(
                 "FMCSA's data portal is limiting anonymous requests. Set a free Socrata app "
                 "token in PERGAMON_SOCRATA_APP_TOKEN, import the file once with pergamon "
@@ -237,6 +260,11 @@ class FmcsaCensusAdapter(SourceAdapter):
                     "import": "pergamon lakehouse import fmcsa-fleets --file FILE.csv --store DIR",
                     "one_company": "fmcsa-safer:carriers.get",
                 },
+            ) from exc
+        except UpstreamRejected as exc:
+            reason = " ".join(response.text.split())[:300]
+            raise UpstreamRejected(
+                f"{exc.message}: {reason}", upstream_status=exc.upstream_status
             ) from exc
         return response
 
@@ -268,7 +296,7 @@ class FmcsaCensusAdapter(SourceAdapter):
         counted = await self._read({"$select": "count(*) as total", "$where": where})
         totals = as_list(counted.json())
         total = _count(as_object(totals[0]).get("total")) if totals else None
-        return self._result(options, response.json(), total, [response.url, counted.url], None)
+        return self._result(options, response.json(), total, [self.descriptor.homepage], None)
 
     def _result(
         self,

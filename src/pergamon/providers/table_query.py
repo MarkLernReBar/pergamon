@@ -142,6 +142,21 @@ def soql_order(column: str, descending: bool, numeric: bool) -> str:
     return f"{_soql_column(column)}{cast} {'DESC' if descending else 'ASC'} NULL LAST"
 
 
+def soda3_body(params: Mapping[str, str | int]) -> dict[str, JsonValue]:
+    """Turn the older URL parameters into one query for Socrata's version 3 address.
+
+    Version 3 only answers requests that carry an app token, and some publishers now refuse
+    the older address even when a token is sent.
+    """
+    query = f"SELECT {params.get('$select', '*')}"
+    for name, clause in (("$where", "WHERE"), ("$order", "ORDER BY"), ("$limit", "LIMIT")):
+        if params.get(name):
+            query += f" {clause} {params[name]}"
+    if params.get("$offset"):
+        query += f" OFFSET {params['$offset']}"
+    return {"query": query, "includeSystem": False, "includeSynthetic": False}
+
+
 # ----------------------------------------------------------- Opendatasoft (ODSQL)
 
 

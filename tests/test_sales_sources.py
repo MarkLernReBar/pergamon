@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import json
+
 import httpx
 import pytest
 from pydantic import ValidationError
@@ -292,3 +294,26 @@ async def test_carriers_search_reads_a_local_copy_without_the_network(settings, 
     (tmp_path / "other.csv").write_text("a,b\n1,2\n", encoding="utf-8")
     with pytest.raises(ValueError, match="Not the FMCSA"):
         import_fmcsa_fleets(tmp_path / "other.csv", store)
+
+
+async def test_carriers_search_sends_the_token_to_the_version_that_accepts_it(settings) -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        assert request.method == "POST"
+        assert request.url.path == "/api/v3/views/az4n-8mr2/query.json"
+        assert request.headers["x-app-token"] == "free-token"
+        query = json.loads(request.content)["query"]
+        if query.startswith("SELECT count(*)"):
+            assert "LIMIT" not in query
+            return httpx.Response(200, json=[{"total": "1"}])
+        assert query.endswith(
+            "WHERE `status_code` = 'A' AND `phy_state` = 'OH' AND `power_units`::number >= 10 "
+            "ORDER BY `power_units`::number DESC NULL LAST,dot_number LIMIT 5 OFFSET 5"
+        )
+        row = {"dot_number": "7", "legal_name": "ACME", "power_units": "12"}
+        return httpx.Response(200, json=[row])
+
+    token = settings.model_copy(update={"socrata_app_token": "free-token"})
+    search = CarrierSearch(state="OH", min_trucks=10, limit=5, offset=5)
+    result = await _run(token, FmcsaCensusAdapter, handler, "carriers.search", search)
+    assert result.data["carriers"][0]["power_units"] == 12
+    assert "free-token" not in result.model_dump_json()

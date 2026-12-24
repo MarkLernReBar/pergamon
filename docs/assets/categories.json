@@ -63,7 +63,7 @@
   {
     "name": "Finance & markets",
     "icon": "finance",
-    "description": "Company filings and financial statements, banks, exchange rates, crypto, macro statistics and consumer complaints.",
+    "description": "Company filings and the words inside them, financial statements, banks, exchange rates, crypto, business counts by industry, macro statistics and consumer complaints.",
     "keywords": [
       "filings",
       "SEC",
@@ -79,24 +79,27 @@
       "unemployment",
       "GDP",
       "trade",
-      "consumer complaints"
+      "consumer complaints",
+      "market size",
+      "NAICS",
+      "number of businesses"
     ],
     "example_question": "Read a company's SEC filing or check bank, exchange-rate or macro statistics.",
-    "provider_count": 20,
-    "operation_count": 40,
-    "task_count": 14,
+    "provider_count": 22,
+    "operation_count": 46,
+    "task_count": 18,
     "sample_providers": [
+      "census-business-counts",
       "cfpb-complaints",
       "coinbase-exchange",
       "coingecko",
-      "coinpaprika",
-      "dbnomics"
+      "coinpaprika"
     ]
   },
   {
     "name": "Government & law",
     "icon": "government",
-    "description": "Legislation, parliaments, courts, regulations, recalls, patents, elections and government publications.",
+    "description": "Local governments and school districts, legislation, parliaments, courts, regulations, recalls, patents, elections and government publications.",
     "keywords": [
       "law",
       "legislation",
@@ -112,24 +115,29 @@
       "patent",
       "election",
       "campaign finance",
-      "safety"
+      "safety",
+      "city",
+      "county",
+      "school district",
+      "special district",
+      ".gov"
     ],
     "example_question": "Find a court opinion, regulation, patent or parliamentary record.",
-    "provider_count": 17,
-    "operation_count": 28,
-    "task_count": 11,
+    "provider_count": 19,
+    "operation_count": 30,
+    "task_count": 13,
     "sample_providers": [
+      "dotgov-domains",
+      "census-government-units",
       "courtlistener",
       "cpsc",
-      "brazil-camara",
-      "ecfr",
-      "epo-patents"
+      "brazil-camara"
     ]
   },
   {
     "name": "Procurement & spending",
     "icon": "procurement",
-    "description": "Public contracts, tenders, awards, recipients and government spending.",
+    "description": "Open bids, public contracts, tenders, awards, recipients, government spending and cloud products cleared for federal use.",
     "keywords": [
       "procurement",
       "tender",
@@ -140,18 +148,23 @@
       "recipient",
       "buyer",
       "notice",
-      "equipment sale"
+      "equipment sale",
+      "bid",
+      "solicitation",
+      "set-aside",
+      "FedRAMP",
+      "SAM.gov"
     ],
     "example_question": "Find a federal contract award or public procurement notice.",
-    "provider_count": 5,
-    "operation_count": 7,
-    "task_count": 4,
+    "provider_count": 7,
+    "operation_count": 12,
+    "task_count": 6,
     "sample_providers": [
+      "fedramp-marketplace",
+      "sam-opportunities",
       "fleet-sales",
       "ted",
-      "contracts-finder",
-      "usaspending",
-      "worldbank-procurement"
+      "contracts-finder"
     ]
   },
   {
@@ -213,7 +226,7 @@
   {
     "name": "Health & medicine",
     "icon": "health",
-    "description": "Clinical trials, healthcare providers, hospitals, drug labels, recalls and global health statistics.",
+    "description": "Clinical trials, healthcare providers, hospitals and their owners, drug labels, recalls and global health statistics.",
     "keywords": [
       "health",
       "medical",
@@ -228,18 +241,22 @@
       "FDA",
       "recall",
       "medicine",
-      "WHO"
+      "WHO",
+      "nursing home",
+      "owner",
+      "private equity",
+      "change of ownership"
     ],
     "example_question": "Find a clinician's NPI record, a clinical trial or a drug label.",
-    "provider_count": 6,
-    "operation_count": 11,
-    "task_count": 5,
+    "provider_count": 7,
+    "operation_count": 14,
+    "task_count": 7,
     "sample_providers": [
       "clinicaltrials",
+      "cms-ownership",
       "cms-hospitals",
       "dailymed",
-      "npi",
-      "openfda"
+      "npi"
     ]
   },
   {

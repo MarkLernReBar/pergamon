@@ -1,0 +1,1358 @@
+"""FedRAMP Marketplace: cloud products for US federal use and the agencies that authorized them.
+
+FedRAMP publishes its marketplace as JSON files. Listings, status changes, agencies and
+authorization letters are exported daily. Impact level, small business status and links between
+products exist only in an older file, ``data.json``. Each answer carries the date of both.
+
+The older file also holds some authorization letters the daily export lacks. One is added only when
+the product is still listed and the daily export has no letter, active or ended, from that agency
+for the product or for the same product under a related ID. An authorization letter is not a
+purchase, a contract or a price.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import html
+import json
+import re
+from collections import Counter, defaultdict
+from collections.abc import Iterable, Sequence
+from dataclasses import dataclass
+from datetime import datetime
+from itertools import accumulate
+from typing import Any, Literal, cast
+from urllib.parse import urlsplit
+from zoneinfo import ZoneInfo
+
+from pydantic import BaseModel, Field, JsonValue, model_validator
+
+from pergamon.config import Settings
+from pergamon.contracts import AdapterResult, CapabilityDescriptor, Page, ProviderDescriptor
+from pergamon.errors import (
+    InvalidOptions,
+    ResourceNotFound,
+    UpstreamError,
+    UpstreamRejected,
+)
+from pergamon.http import HttpGateway
+from pergamon.primitives import Organization, Primitive, Product
+from pergamon.providers.base import SourceAdapter
+from pergamon.providers.bulk_files import BulkFile, Memory, read_file
+
+_HOSTS = ("raw.githubusercontent.com",)
+_REPOSITORY = "FedRAMP/marketplace-fedramp-gov-data"
+_LISTINGS = "fedramp-frc-cso-pkg.json"
+_STATUSES = "fedramp-status-changelog.json"
+_LETTERS = "fedramp-atos.json"
+_AGENCIES = "fedramp-agencies.json"
+_OLDER = "data.json"
+_MAX_FILE_BYTES = 45_000_000
+_TTL_SECONDS = 21_600
+_SHORT_DESCRIPTION = 300
+_EASTERN = ZoneInfo("America/New_York")
+# A placeholder, the retired joint board and FedRAMP's own office, which signs no agency letters.
+_NOT_AGENCIES = frozenset({"22-000", "22-001", "22-092"})
+# Other names people use, or words FedRAMP leaves out of the full name. Either name for Defense
+# works, whichever one FedRAMP lists.
+_ALSO_KNOWN = {
+    "Department of Defense": ("Department of War", "DoW"),
+    "Department of War": ("Department of Defense", "DoD", "DoW"),
+    "Federal Bureau of Prisons": ("BOP",),
+    "Comptroller of the Currency": ("Office",),
+    "Fiscal Service": ("Bureau", "BFS"),
+    "Federal Reserve System": ("Board of Governors", "FRB"),
+    "Corporation for National and Community Service": ("AmeriCorps",),
+    "Government National Mortgage Association": ("Ginnie Mae",),
+    "Federal Law Enforcement Training Center": ("Centers",),
+    "Savannah River National Lab": ("Laboratory",),
+    "Science and Technology": ("Directorate",),
+}
+# An upgraded product gets a new FedRAMP ID, which is the old one plus one of these.
+_ID_ENDING = re.compile(r"(?:A|XL|XM)$")
+_BLANKS = frozenset({"", "n/a", "na", "none", "null", "tbd", "unknown", "not active"})
+_TAG = re.compile(r"</?[a-zA-Z][^<>]{0,60}>")
+_INVISIBLE = re.compile("[\u200b-\u200f\u2060\ufeff]")
+_UEI = re.compile(r"[A-Z0-9]{12}")
+_EMAIL = re.compile(r"[^@\s]+@[^@\s]+\.[^@\s]+")
+# Vendors sometimes paste a block that names their official into the description.
+_OFFICIAL = re.compile(
+    r"[\s#*-]*\b(?:certification package metadata|accountable official)\b.*",
+    re.IGNORECASE | re.DOTALL,
+)
+_CONTACT = re.compile(
+    r"[\w.+'%-]+@[\w-]+(?:\.[\w-]+)+|\(\d{3}\) ?\d{3}-\d{4}\b|\b\d{3}-\d{3}-\d{4}\b"
+)
+_COMPANY_ENDINGS = frozenset({"co", "company", "corp", "corporation", "inc", "llc", "ltd"})
+_AGENCY_FILLERS = frozenset({"and", "for", "of", "the", "us"})
+_COMMON_AGENCY_WORDS = frozenset(
+    {"administration", "agency", "bureau", "command", "defense", "department", "national", "office"}
+)
+
+Status = Literal["authorized", "ready", "in_process", "initial_implementation", "delisted"]
+_STATUS_WORDS: dict[str, Status] = {
+    "fedramp certified": "authorized",
+    "fedramp certified (in remediation)": "authorized",
+    "fedramp authorized": "authorized",
+    "fedramp ready": "ready",
+    "agency authorization in process": "in_process",
+    "agency in process": "in_process",
+    "fedramp in process": "in_process",
+    "jab review": "in_process",
+    "initial program review": "in_process",
+    "final program review": "in_process",
+    "initial implementation": "initial_implementation",
+    "no status found (delisted)": "delisted",
+}
+_LEVELS = {
+    "high": "High",
+    "moderate": "Moderate",
+    "low": "Low",
+    "li_saas": "LI-SaaS",
+    "20x_low": "20x Low",
+    "20x_moderate": "20x Moderate",
+}
+_EXPIRED = (
+    "Some letters here are past their expiry date. FedRAMP still lists them, so they are counted."
+)
+_UNDATED = (
+    "expires_on is an agency's last expiry date on file for a product. An agency with an active "
+    "letter that has no expiry date counts as not expired."
+)
+_NOT_A_PURCHASE = (
+    "An agency authorization is permission to use a product. It does not prove a purchase, a "
+    "contract, a price or current use."
+)
+
+
+class ProductSearch(BaseModel, extra="forbid", str_strip_whitespace=True):
+    query: str | None = Field(
+        default=None,
+        min_length=2,
+        max_length=120,
+        description="Vendor or product words, such as Okta, or the vendor's web address, okta.com.",
+    )
+    agency: str | None = Field(
+        default=None,
+        min_length=2,
+        max_length=120,
+        description=(
+            "Federal agency name or its short name, such as Veterans Affairs, VA, DOJ or IRS. "
+            "A department also covers its sub-agencies."
+        ),
+    )
+    status: Status | None = Field(
+        default=None,
+        description=(
+            "authorized means cleared for federal use, which FedRAMP now calls Certified. ready "
+            "means assessed but not yet authorized. in_process means under review. "
+            "initial_implementation means the vendor has only started. delisted products are left "
+            "out unless you ask for them."
+        ),
+    )
+    impact_level: (
+        Literal["high", "moderate", "low", "li_saas", "20x_low", "20x_moderate"] | None
+    ) = Field(
+        default=None,
+        description=(
+            "How sensitive the data may be. high is the strictest. li_saas is for low-risk "
+            "software. Newer products may have only a certification_class."
+        ),
+    )
+    certification_class: Literal["A", "B", "C", "D"] | None = Field(
+        default=None,
+        description="FedRAMP's newer grade. D is the most demanding and A the least.",
+    )
+    service_model: Literal["SaaS", "PaaS", "IaaS"] | None = Field(
+        default=None,
+        description="SaaS is finished software, PaaS a platform to build on, IaaS raw computing.",
+    )
+    assessor: str | None = Field(
+        default=None,
+        min_length=2,
+        max_length=120,
+        description="Words from the name of the audit firm, such as Coalfire or Schellman.",
+    )
+    small_business: bool | None = Field(
+        default=None, description="true for vendors listed as a small business, false for others."
+    )
+    uei: str | None = Field(
+        default=None,
+        pattern=r"^[A-Za-z0-9]{12}$",
+        description="The vendor's 12-character federal Unique Entity ID.",
+    )
+    limit: int = Field(default=10, ge=1, le=100, description="How many products to return.")
+    offset: int = Field(
+        default=0, ge=0, le=100_000, description="How many matching products to skip."
+    )
+
+    @model_validator(mode="after")
+    def _narrowed(self) -> ProductSearch:
+        filters = self.model_dump(exclude={"limit", "offset"}, exclude_none=True)
+        if not filters:
+            raise ValueError("Add at least one filter, such as query, agency or status")
+        return self
+
+
+class AgencySearch(BaseModel, extra="forbid", str_strip_whitespace=True):
+    query: str | None = Field(
+        default=None,
+        min_length=2,
+        max_length=120,
+        description=(
+            "Agency name or short name, such as Energy, HHS or FBI. A department also returns its "
+            "sub-agencies. Leave out to rank every agency by number of products."
+        ),
+    )
+    limit: int = Field(default=10, ge=1, le=100, description="How many agencies to return.")
+    offset: int = Field(
+        default=0, ge=0, le=100_000, description="How many matching agencies to skip."
+    )
+
+
+class ProductGet(BaseModel, extra="forbid", str_strip_whitespace=True):
+    fedramp_id: str = Field(
+        pattern=r"^[A-Za-z0-9]{6,20}$",
+        description="The product's FedRAMP ID from products.search, such as F1512167750.",
+    )
+
+
+@dataclass(frozen=True, slots=True)
+class _Agency:
+    id: str
+    name: str
+    parent_id: str | None
+    parent: str | None
+    abbreviation: str | None
+    website: str | None
+    words: tuple[str, ...]
+
+    @property
+    def label(self) -> str:
+        """Many departments have an Office of Inspector General, so an office names its parent."""
+        office = self.parent and self.name.startswith("Office of")
+        return f"{self.parent}: {self.name}" if office else self.name
+
+
+@dataclass(frozen=True, slots=True)
+class _Letter:
+    """Every active letter one agency has for one product, merged."""
+
+    agency_id: str
+    first: str | None
+    latest: str | None
+    expires: str | None
+    undated: bool
+    as_of: str
+    older: bool = False
+    odd_date: str | None = None
+
+
+@dataclass(slots=True)
+class _Listing:
+    id: str
+    facts: dict[str, JsonValue]
+    description: str | None
+    status: Status | None
+    words: tuple[str, ...]
+    domain: str | None
+    services: tuple[str, ...]
+    history: tuple[dict[str, JsonValue], ...] = ()
+    letters: tuple[_Letter, ...] = ()
+    ended: tuple[str, ...] = ()
+    unnamed: int = 0
+    unmatched: tuple[str, ...] = ()
+    used_by: frozenset[str] | None = None
+    uses: frozenset[str] | None = None
+
+    def on_site(self, host: str) -> bool:
+        return f".{self.domain}".endswith(f".{host}")
+
+
+@dataclass(frozen=True, slots=True)
+class _Catalog:
+    products: dict[str, _Listing]
+    agencies: dict[str, _Agency]
+    exported: str
+    older: str | None
+    nameless_delisted: int
+
+    def expired(self, letter: _Letter) -> bool:
+        return not letter.undated and (letter.expires or "") < self.exported
+
+
+def _text(value: object) -> str | None:
+    """Readable text, or None for a blank or a placeholder such as TBD."""
+    if not isinstance(value, str):
+        return None
+    plain = _TAG.sub(" ", _INVISIBLE.sub("", html.unescape(value)))
+    plain = " ".join(plain.split())
+    return None if plain.casefold() in _BLANKS else plain
+
+
+def _free_text(value: object) -> str | None:
+    """Vendor prose without the people and addresses some vendors paste into it."""
+    return _CONTACT.sub("(contact removed)", _OFFICIAL.sub("", _text(value) or "")) or None
+
+
+def _day(value: object) -> str | None:
+    """The calendar day in US Eastern time. FedRAMP writes its dates as UTC times."""
+    if not isinstance(value, str):
+        return None
+    try:
+        moment = datetime.fromisoformat(value)
+        return (moment.astimezone(_EASTERN) if moment.tzinfo else moment).date().isoformat()
+    except (ValueError, OverflowError):
+        return None
+
+
+def _tokens(value: str | None) -> tuple[str, ...]:
+    plain = (value or "").casefold().replace("'", "").replace("\u2019", "")
+    return tuple(re.findall(r"[^\W_]+", plain))
+
+
+def _agency_tokens(value: str | None) -> tuple[str, ...]:
+    plain = (value or "").casefold().replace("united states", " ")
+    plain = re.sub(r"\b([a-z])\.", r"\1", plain)  # u.s. and d.o.j.
+    words = ("department" if w == "dept" else w for w in _tokens(plain))
+    return tuple(w for w in words if w not in _AGENCY_FILLERS)
+
+
+def _has_words(wanted: Sequence[str], words: Sequence[str]) -> bool:
+    """Match every whole word in any order, or the same name with different spacing."""
+    if not wanted:
+        return False
+    if set(wanted) <= set(words):
+        return True
+    joined = "".join(wanted)
+    if len(joined) < 4:
+        return False
+    for start in range(len(words)):
+        run = ""
+        for word in words[start:]:
+            run += word
+            if run == joined:
+                return True
+            if len(run) >= len(joined):
+                break
+    return False
+
+
+def _asked_agencies(agencies: dict[str, _Agency], query: str) -> list[_Agency]:
+    """A department's own name means it and its offices, not every agency that shares a word."""
+    wanted = set(_agency_tokens(query)) - {"department"}
+    for top in agencies.values():
+        names = (
+            set(_agency_tokens(name)) - {"department"} for name in (top.name, top.abbreviation)
+        )
+        if wanted and not top.parent_id and wanted in names:
+            return [a for a in agencies.values() if top.id in (a.id, a.parent_id)]
+    return [a for a in agencies.values() if _has_words(_agency_tokens(query), a.words)]
+
+
+def _listed_names(agencies: Sequence[_Agency]) -> str:
+    names = sorted((a.label for a in agencies), key=str.casefold)
+    more = f" and {len(names) - 5} more" if len(names) > 5 else ""
+    return ", ".join(names[:5]) + more
+
+
+def _company_words(query: str) -> tuple[str, ...]:
+    words = _tokens(query)
+    return tuple(w for w in words if w not in _COMPANY_ENDINGS) or words
+
+
+def _host(address: str) -> str | None:
+    try:
+        host = urlsplit(address if "//" in address else f"//{address}").hostname or ""
+    except ValueError:
+        return None
+    return host.removeprefix("www.") if re.fullmatch(r"[^\s.]+(?:\.[^\s.]+)+", host) else None
+
+
+def _named_in(host: str, provider: object) -> bool:
+    """Whether a vendor's name starts with the main word of a web address, such as zoom.us."""
+    label = "".join(_tokens(host.split(".")[-2]))
+    return label in accumulate(_tokens(str(provider)))
+
+
+def _website(value: object) -> tuple[str | None, str | None]:
+    url = _text(value) or ""
+    host = _host(url) if url.casefold().startswith(("http://", "https://")) else None
+    return (url, host) if host else (None, None)
+
+
+def _dicts(value: object) -> list[dict[str, Any]]:
+    return [row for row in value if isinstance(row, dict)] if isinstance(value, list) else []
+
+
+def _dict(value: object) -> dict[str, Any]:
+    return value if isinstance(value, dict) else {}
+
+
+def _strings(value: object) -> list[str]:
+    values = value if isinstance(value, list) else []
+    return [text for item in values if (text := _text(item))]
+
+
+def _need(rows: Iterable[dict[str, Any]], columns: Iterable[str], file: str) -> None:
+    """Some vendors leave a column out. A column that no row has was renamed or removed."""
+    seen: set[str] = set()
+    for row in rows:
+        seen.update(row)
+    if missing := [column for column in columns if column not in seen]:
+        raise UpstreamError(
+            f"FedRAMP changed {file}. These columns are missing: {', '.join(missing)}"
+        )
+
+
+def _load(file: BulkFile, name: str) -> dict[str, Any]:
+    try:
+        payload = json.loads(file.content)
+    except ValueError as exc:
+        raise UpstreamError(f"FedRAMP returned {name} in a form that is not JSON") from exc
+    if not isinstance(payload, dict) or not isinstance(payload.get("data"), dict):
+        raise UpstreamError(f"FedRAMP changed {name}. The data section is missing")
+    return payload
+
+
+def _export(file: BulkFile, name: str, table: str) -> tuple[list[dict[str, Any]], str]:
+    payload = _load(file, name)
+    rows = _dicts(payload["data"].get(table))
+    if not rows:
+        raise UpstreamError(f"FedRAMP changed {name}. The {table} table is missing or empty")
+    metadata = _dict(payload.get("metadata"))
+    promised = metadata.get("total_entries")
+    if isinstance(promised, int) and promised != len(rows):
+        raise UpstreamError(f"FedRAMP says {name} has {promised} rows, but it has {len(rows)}")
+    exported = _day(metadata.get("export_timestamp"))
+    if not exported:
+        raise UpstreamError(f"FedRAMP changed {name}. The export_timestamp date is missing")
+    return rows, exported
+
+
+def _read_agencies(file: BulkFile) -> tuple[dict[str, _Agency], str]:
+    rows, exported = _export(file, _AGENCIES, "agencies")
+    _need(
+        rows,
+        ("id", "parent_agency_id", "parent_agency_name", "sub_agency_name", "abbreviation"),
+        _AGENCIES,
+    )
+    tops = [row for row in rows if not _text(row.get("sub_agency_name"))]
+    short = {str(row.get("id")): _text(row.get("abbreviation")) for row in tops}
+    by_name = {_text(row.get("parent_agency_name")): str(row.get("id")) for row in tops}
+    found: dict[str, _Agency] = {}
+    for row in rows:
+        key, parent = _text(row.get("id")), _text(row.get("parent_agency_name"))
+        if not key or not parent or key in _NOT_AGENCIES:
+            continue
+        sub = _text(row.get("sub_agency_name"))
+        # Some offices, such as the National Guard Bureau, carry their own ID as the parent's.
+        parent_id = by_name.get(parent) or str(row.get("parent_agency_id"))
+        abbreviation = _text(row.get("abbreviation"))
+        also = [*_ALSO_KNOWN.get(parent, ()), *_ALSO_KNOWN.get(sub or "", ())]
+        words = " ".join(p for p in (parent, sub, short.get(parent_id), abbreviation, *also) if p)
+        found[key] = _Agency(
+            id=key,
+            name=sub or parent,
+            parent_id=parent_id if sub else None,
+            parent=parent if sub else None,
+            abbreviation=abbreviation,
+            website=_website(row.get("website"))[0],
+            words=_agency_tokens(words),
+        )
+    return found, exported
+
+
+def _read_letters(
+    file: BulkFile,
+    agencies: dict[str, _Agency],
+    listed: set[str],
+    upgrades: dict[str, str],
+) -> tuple[dict[str, list[_Letter]], dict[str, list[str]], dict[str, int], str]:
+    rows, exported = _export(file, _LETTERS, "atos")
+    _need(rows, ("product_id", "agency_id", "is_active", "ato_date", "exp_date"), _LETTERS)
+    active: dict[tuple[str, str], list[dict[str, Any]]] = defaultdict(list)
+    ended: set[tuple[str, str]] = set()
+    unnamed: dict[str, int] = defaultdict(int)
+    for row in rows:
+        product, agency = str(row.get("product_id")), str(row.get("agency_id"))
+        if agency not in agencies:
+            unnamed[product] += row.get("is_active") is True
+        elif row.get("is_active") is True:
+            active[product, agency].append(row)
+        else:
+            ended.add((product, agency))
+    joined = sum(len(group) for (product, _), group in active.items() if product in listed)
+    if joined * 2 <= sum(row.get("is_active") is not False for row in rows):
+        raise UpstreamError(
+            f"FedRAMP changed {_LETTERS}. Most active letters no longer match a listed product "
+            "and agency"
+        )
+    for product, agency in list(active):
+        upgraded = (upgrades.get(product, product), agency)
+        if upgraded not in active and upgraded not in ended:
+            active[upgraded] = active[product, agency]
+    letters: dict[str, list[_Letter]] = defaultdict(list)
+    for (product, agency), group in active.items():
+        dated: list[tuple[str, str | None]] = []
+        odd: str | None = None
+        for row in group:
+            day = _day(row.get("ato_date"))
+            if day and day > exported:
+                odd, day = day, None
+            dated.append((day or "", _day(row.get("exp_date"))))
+        letters[product].append(_merged(agency, dated, exported, odd=odd))
+    past: dict[str, list[str]] = defaultdict(list)
+    for product, agency in ended:
+        if (product, agency) not in active:
+            past[product].append(agency)
+    return letters, past, unnamed, exported
+
+
+def _merged(
+    agency: str,
+    dated: list[tuple[str, str | None]],
+    as_of: str,
+    *,
+    older: bool = False,
+    odd: str | None = None,
+) -> _Letter:
+    """A newer letter can end before an older one, so the last expiry of all counts."""
+    days = [day for day, _ in dated if day]
+    ends = [end for _, end in dated if end]
+    return _Letter(
+        agency_id=agency,
+        first=min(days, default=None),
+        latest=max(days, default=None),
+        expires=max(ends, default=None),
+        undated=len(ends) < len(dated),
+        as_of=as_of,
+        older=older,
+        odd_date=odd,
+    )
+
+
+def _older_letters(
+    payload: dict[str, Any], agencies: dict[str, _Agency], as_of: str, delisted: set[str]
+) -> tuple[dict[str, list[_Letter]], dict[str, set[str]]]:
+    """Letters from the older file by product, and the agency names today's list lacks."""
+    firsts = _dicts(payload["data"].get("AtoMapping"))
+    reuses = _dicts(payload["data"].get("ReuseMapping"))
+    _need(firsts, ("id", "parent", "sub", "ato_date", "exp_date"), _OLDER)
+    _need(reuses, ("id", "parent", "sub", "sub_id", "ato_date", "exp_date"), _OLDER)
+    by_name = {
+        (frozenset(_agency_tokens(a.parent)), frozenset(_agency_tokens(a.name))): a.id
+        for a in agencies.values()
+    }
+
+    def current(row: dict[str, Any], parent: str, sub: str | None) -> str | None:
+        above = parent if sub else None
+        words = frozenset(_agency_tokens(sub or parent))
+        if found := by_name.get((frozenset(_agency_tokens(above)), words)):
+            return found
+        # FedRAMP gave some old IDs to different agencies, so an ID alone is not enough.
+        agency = agencies.get(str(row.get("sub_id") or row.get("agency_id")))
+        shared = words & set(_agency_tokens(agency.name)) if agency else set()
+        return agency.id if agency and shared - _COMMON_AGENCY_WORDS else None
+
+    grouped: dict[tuple[str, str], list[tuple[str, str | None]]] = defaultdict(list)
+    unmatched: dict[str, set[str]] = defaultdict(set)
+    for row in [*firsts, *reuses]:
+        product, parent, sub = str(row.get("id")), _text(row.get("parent")), _text(row.get("sub"))
+        if not parent or product in delisted or row.get("agency_id") in _NOT_AGENCIES:
+            continue
+        if agency_id := current(row, parent, sub):
+            day = _day(row.get("ato_date")) or ""
+            grouped[product, agency_id].append((day, _day(row.get("exp_date"))))
+        else:
+            unmatched[product].add(sub or parent)
+    letters: dict[str, list[_Letter]] = defaultdict(list)
+    for (product, agency_id), dated in grouped.items():
+        letters[product].append(_merged(agency_id, dated, as_of, older=True))
+    return letters, unmatched
+
+
+def _read_statuses(file: BulkFile) -> tuple[dict[str, list[dict[str, Any]]], str]:
+    rows, exported = _export(file, _STATUSES, "certprocessstatuschangelog")
+    _need(
+        rows,
+        (
+            "product_id",
+            "to_status",
+            "transition_date",
+            "recorded_date",
+            "cert_class",
+            "cert_type",
+            "cert_path",
+        ),
+        _STATUSES,
+    )
+    changes: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    ordered = sorted(
+        rows, key=lambda r: (str(r.get("transition_date")), str(r.get("recorded_date")))
+    )
+    for row in ordered:
+        changes[str(row.get("product_id"))].append(row)
+    return changes, exported
+
+
+def _group(status: str | None) -> Status | None:
+    return _STATUS_WORDS.get(status.casefold()) if status else None
+
+
+def _status_facts(changes: list[dict[str, Any]]) -> dict[str, JsonValue]:
+    last = changes[-1] if changes else {}
+    authorized: str | None = None
+    for change in changes:
+        if _group(_text(change.get("to_status"))) == "authorized":
+            authorized = authorized or _day(change.get("transition_date"))
+        else:
+            authorized = None
+    return {
+        "status": _text(last.get("to_status")),
+        "status_since": _day(last.get("transition_date")),
+        "authorized_on": authorized,
+        "certification_class": _text(last.get("cert_class")),
+        "certification_type": _text(last.get("cert_type")),
+        "certification_path": _text(last.get("cert_path")),
+    }
+
+
+def _history(key: str, changes: list[dict[str, Any]]) -> tuple[dict[str, JsonValue], ...]:
+    return tuple(
+        {"fedramp_id": key, "status": status, "date": _day(change.get("transition_date"))}
+        for change in changes
+        if (status := _text(change.get("to_status")))
+    )
+
+
+def _impact_level(
+    older: dict[str, Any], changes: list[dict[str, Any]], older_on: str
+) -> str | None:
+    """The older file's level, unless FedRAMP graded the product again after that file."""
+    then = [c for c in changes if (_day(c.get("transition_date")) or "") <= older_on]
+    before, now = (_text(c[-1].get("cert_class")) if c else None for c in (then, changes))
+    return _text(older.get("impact_level")) if before == now else None
+
+
+def _older_row(row: dict[str, Any]) -> dict[str, Any]:
+    """Put a record that only the older file has into the shape of the daily listing."""
+    return {
+        "ZD_frid_retro": row.get("id"),
+        "serviceIdentification": {
+            "providerName": row.get("csp"),
+            "serviceName": row.get("cso"),
+            "serviceDescription": row.get("service_desc"),
+            "website": row.get("website"),
+            "ueiNumber": row.get("uei"),
+        },
+        "serviceProperties": {
+            "serviceType": row.get("service_model"),
+            "deploymentModel": row.get("deployment_model"),
+            "businessCategory": row.get("business_function"),
+        },
+        "contactInformation": [{"contactType": "Sales", "contactEmail": row.get("sales_email")}],
+        "certifiedServices": [{"serviceName": s} for s in _strings(row.get("all_others"))],
+        "assessor": {"name": row.get("independent_assessor")},
+    }
+
+
+def _sales_contact(row: dict[str, Any]) -> tuple[str | None, str | None]:
+    email: str | None = None
+    phone: str | None = None
+    for contact in _dicts(row.get("contactInformation")):
+        if (_text(contact.get("contactType")) or "").casefold() != "sales":
+            continue
+        # Some vendors follow an earlier draft of the format.
+        for key in ("contactEmail", "email", "emailAddress"):
+            address = _text(contact.get(key))
+            if address and _EMAIL.fullmatch(address):
+                email = email or address
+        phone = phone or _text(contact.get("contactPhone")) or _text(contact.get("phone"))
+    return email, phone
+
+
+def _listing(
+    row: dict[str, Any],
+    changes: list[dict[str, Any]],
+    older: dict[str, Any],
+    older_on: str | None,
+    *,
+    in_latest: bool,
+) -> _Listing | None:
+    key = _text(row.get("ZD_frid_retro"))
+    about, properties = _dict(row.get("serviceIdentification")), _dict(row.get("serviceProperties"))
+    provider, name = _text(about.get("providerName")), _text(about.get("serviceName"))
+    if not key or not provider or not name:
+        return None
+    website, domain = _website(about.get("website"))
+    uei = (_text(about.get("ueiNumber")) or "").upper()
+    email, phone = _sales_contact(row)
+    small = _text(older.get("small_business"))
+    assessor = _text(_dict(row.get("assessor")).get("name"))
+    models: list[JsonValue] = [
+        m for m in ("SaaS", "PaaS", "IaaS") if m in _strings(properties.get("serviceType"))
+    ]
+    facts: dict[str, JsonValue] = {
+        "fedramp_id": key,
+        "provider": provider,
+        "product": name,
+        **_status_facts(changes),
+        "impact_level": _impact_level(older, changes, older_on) if older_on else None,
+        "service_models": models,
+        "deployment_model": _text(properties.get("deploymentModel")),
+        "business_categories": cast(JsonValue, _strings(properties.get("businessCategory"))),
+        "assessor": assessor or _text(older.get("independent_assessor")),
+        "small_business": {"Yes": True, "No": False}.get(small or ""),
+        "uei": uei if _UEI.fullmatch(uei) else None,
+        "website": website,
+        "sales_email": email,
+        "sales_phone": phone,
+        "in_latest_export": in_latest,
+        "record_url": f"https://marketplace.fedramp.gov/products/{key}",
+    }
+    return _Listing(
+        id=key,
+        facts=facts,
+        description=_free_text(about.get("serviceDescription")),
+        status=_group(cast("str | None", facts["status"])),
+        words=_tokens(f"{provider} {name} {_text(about.get('serviceAcronym')) or ''}"),
+        domain=domain,
+        services=tuple(
+            service
+            for item in _dicts(row.get("certifiedServices"))
+            if (service := _free_text(item.get("serviceName")))
+        ),
+        history=_history(key, changes),
+    )
+
+
+def _read_older(file: BulkFile) -> tuple[dict[str, Any], dict[str, dict[str, Any]], str]:
+    payload = _load(file, _OLDER)
+    rows = _dicts(payload["data"].get("Products"))
+    _need(
+        rows,
+        ("id", "csp", "cso", "impact_level", "small_business", "leveraged_systems"),
+        _OLDER,
+    )
+    changed = _day(_dict(payload.get("meta")).get("last_change"))
+    if not changed:
+        raise UpstreamError(f"FedRAMP changed {_OLDER}. The last_change date is missing")
+    return payload, {str(row.get("id")): row for row in rows}, changed
+
+
+def _check_listings(rows: list[dict[str, Any]]) -> None:
+    _need(rows, ("ZD_frid_retro", "serviceIdentification", "serviceProperties"), _LISTINGS)
+    _need(rows, ("contactInformation", "assessor", "certifiedServices"), _LISTINGS)
+    _need(
+        (_dict(row.get("serviceIdentification")) for row in rows),
+        ("providerName", "serviceName", "serviceDescription", "website", "ueiNumber"),
+        _LISTINGS,
+    )
+    _need(
+        (_dict(row.get("serviceProperties")) for row in rows),
+        ("serviceType", "deploymentModel", "businessCategory"),
+        _LISTINGS,
+    )
+    _need(
+        (contact for row in rows for contact in _dicts(row.get("contactInformation"))),
+        ("contactType", "contactEmail"),
+        _LISTINGS,
+    )
+
+
+def _family(key: str) -> str:
+    return _ID_ENDING.sub("", key)
+
+
+def _add_older(
+    letters: dict[str, list[_Letter]], ended: dict[str, list[str]], more: dict[str, list[_Letter]]
+) -> None:
+    """Add an older letter only when the daily file says nothing about that agency."""
+    known = {(_family(key), x.agency_id) for key, group in letters.items() for x in group}
+    known |= {(_family(key), agency) for key, group in ended.items() for agency in group}
+    for key, group in more.items():
+        letters[key] += [x for x in group if (_family(key), x.agency_id) not in known]
+
+
+def _link(
+    products: dict[str, _Listing], older: dict[str, dict[str, Any]], upgrades: dict[str, str]
+) -> None:
+    """The older file lists, on each product, the other products that run on it."""
+    for key in older:
+        if item := products.get(upgrades.get(key, key)):
+            item.used_by = item.uses = frozenset()
+    for key, old in older.items():
+        platform = products.get(upgrades.get(key, key))
+        for row in _dicts(old.get("leveraged_systems")):
+            name = str(row.get("id"))
+            user = products.get(upgrades.get(name, name))
+            if platform and user and user is not platform:
+                platform.used_by = (platform.used_by or frozenset()) | {user.id}
+                user.uses = (user.uses or frozenset()) | {platform.id}
+
+
+def _build(files: dict[str, BulkFile], older_file: BulkFile | None) -> _Catalog:
+    rows, listed_on = _export(files[_LISTINGS], _LISTINGS, "frc-cso-pkg")
+    _check_listings(rows)
+    listed = {str(row.get("ZD_frid_retro")) for row in rows}
+    changes, statuses_on = _read_statuses(files[_STATUSES])
+    upgrades = {
+        old: key for key in listed if (old := _family(key)) not in listed and old in changes
+    }
+    earlier = {key: old for old, key in upgrades.items()}
+    agencies, agencies_on = _read_agencies(files[_AGENCIES])
+    letters, ended, unnamed, letters_on = _read_letters(files[_LETTERS], agencies, listed, upgrades)
+    delisted = {
+        key
+        for key, group in changes.items()
+        if _group(_text(group[-1].get("to_status"))) == "delisted"
+    }
+    older: dict[str, dict[str, Any]] = {}
+    older_on: str | None = None
+    unmatched: dict[str, set[str]] = {}
+    if older_file:
+        payload, older, older_on = _read_older(older_file)
+        more, unmatched = _older_letters(payload, agencies, older_on, delisted)
+        _add_older(letters, ended, more)
+
+    products: dict[str, _Listing] = {}
+    latest = [(row, True) for row in rows]
+    # Without a status record there is no telling whether an older listing still stands.
+    dropped = [(_older_row(row), False) for key, row in older.items() if key in changes]
+    for row, in_latest in [*latest, *dropped]:
+        key = str(row.get("ZD_frid_retro"))
+        if key in products:
+            continue
+        item = _listing(
+            row, changes.get(key, []), older.get(key, {}), older_on, in_latest=in_latest
+        )
+        if item is None:
+            continue
+        item.letters = tuple(
+            sorted(
+                letters.get(key, []),
+                key=lambda x: (agencies[x.agency_id].label.casefold(), x.agency_id),
+            )
+        )
+        item.unmatched = tuple(sorted(unmatched.get(key, ())))
+        item.ended = tuple(sorted(agencies[a].label for a in ended.get(key, [])))
+        item.unnamed = unnamed.get(key, 0)
+        before = earlier.get(key)
+        item.facts |= {"earlier_fedramp_id": before, "replaced_by_fedramp_id": upgrades.get(key)}
+        if before:
+            item.history = _history(before, changes[before]) + item.history
+        products[key] = item
+    if not any(item.status == "authorized" for item in products.values()):
+        raise UpstreamError("FedRAMP changed its status names. No product reads as authorized")
+    _link(products, older, upgrades)
+    return _Catalog(
+        products=products,
+        agencies=agencies,
+        exported=min(listed_on, agencies_on, letters_on, statuses_on),
+        older=older_on,
+        nameless_delisted=len(delisted - products.keys()),
+    )
+
+
+class FedrampMarketplaceAdapter(SourceAdapter):
+    provider_id = "fedramp-marketplace"
+
+    def __init__(self, settings: Settings, http: HttpGateway) -> None:
+        self._settings = settings
+        self._http = http
+        self._memory = Memory(_TTL_SECONDS)
+        super().__init__()
+
+    def primitive_capabilities(self) -> set[str]:
+        return {"products.search", "products.get", "agencies.search"}
+
+    def describe(self) -> ProviderDescriptor:
+        return ProviderDescriptor(
+            id=self.provider_id,
+            name="FedRAMP Marketplace",
+            description=(
+                "Find cloud software cleared for US federal use, the agencies that authorized it "
+                "and the vendor's government sales contact."
+            ),
+            homepage="https://marketplace.fedramp.gov/",
+            license=(
+                "U.S. Government public data. The repository states no license. Product "
+                "descriptions are written by the vendors"
+            ),
+            attribution="FedRAMP Marketplace, U.S. General Services Administration (GSA)",
+            capabilities=(
+                CapabilityDescriptor(
+                    id="products.search",
+                    summary=(
+                        "Find which federal agencies have authorized a cloud software vendor such "
+                        "as Okta, or which FedRAMP products an agency such as the VA has "
+                        "authorized, with impact level and government sales email."
+                    ),
+                    input_model=ProductSearch,
+                ),
+                CapabilityDescriptor(
+                    id="agencies.search",
+                    summary=(
+                        "List federal agencies by how many FedRAMP cloud products each has "
+                        "authorized, with the product and vendor names."
+                    ),
+                    input_model=AgencySearch,
+                ),
+                CapabilityDescriptor(
+                    id="products.get",
+                    summary=(
+                        "Get one FedRAMP product by ID with every agency that authorized it, "
+                        "dates, status history, sales contact and the products it runs on."
+                    ),
+                    input_model=ProductGet,
+                ),
+            ),
+        )
+
+    def _url(self, name: str) -> str:
+        return f"https://{_HOSTS[0]}/{_REPOSITORY}/main/{name}"
+
+    async def _file(self, name: str) -> BulkFile:
+        return await read_file(
+            self._http,
+            self._settings,
+            provider=self.provider_id,
+            url=self._url(name),
+            allowed_hosts=_HOSTS,
+            max_bytes=_MAX_FILE_BYTES,
+        )
+
+    async def _older_file(self) -> BulkFile | None:
+        try:
+            return await self._file(_OLDER)
+        except UpstreamRejected as exc:
+            if exc.upstream_status in (404, 410):
+                return None
+            raise
+
+    async def _fetch(self) -> _Catalog:
+        names = (_LISTINGS, _STATUSES, _LETTERS, _AGENCIES)
+        older, *daily = await asyncio.gather(
+            self._older_file(), *(self._file(name) for name in names)
+        )
+        files = {name: cast(BulkFile, file) for name, file in zip(names, daily, strict=True)}
+        return await asyncio.to_thread(_build, files, older)
+
+    async def execute(
+        self, capability_id: str, options: BaseModel, *, request_id: str
+    ) -> AdapterResult:
+        catalog = await self._memory.remember("catalog", self._fetch)
+        if capability_id == "products.search" and isinstance(options, ProductSearch):
+            return self._search_products(catalog, options)
+        if capability_id == "agencies.search" and isinstance(options, AgencySearch):
+            return self._search_agencies(catalog, options)
+        if capability_id == "products.get" and isinstance(options, ProductGet):
+            return self._get_product(catalog, options)
+        raise InvalidOptions("Expected products.search, agencies.search or products.get")
+
+    def _result(
+        self,
+        catalog: _Catalog,
+        data: dict[str, JsonValue],
+        items: list[Primitive],
+        notes: list[str],
+        page: Page | None = None,
+    ) -> AdapterResult:
+        dated = (
+            f"FedRAMP exported these records on {catalog.exported}. They may have changed since."
+        )
+        names = [_LISTINGS, _STATUSES, _LETTERS, _AGENCIES, *([_OLDER] if catalog.older else [])]
+        return AdapterResult(
+            data={
+                **data,
+                "exported_on": catalog.exported,
+                "older_file_dated": catalog.older,
+                "note": " ".join(
+                    [
+                        *notes,
+                        dated,
+                        _NOT_A_PURCHASE,
+                        "A null means FedRAMP's files leave that field blank, unusable or out of "
+                        "date.",
+                    ]
+                ),
+            },
+            primitives=items,
+            source_urls=[self.descriptor.homepage, *(self._url(name) for name in names)],
+            page=page,
+            cache_ttl_seconds=_TTL_SECONDS,
+        )
+
+    @staticmethod
+    def _product_notes(
+        catalog: _Catalog, items: Sequence[_Listing], letters: Iterable[_Letter]
+    ) -> list[str]:
+        if not items:
+            return []
+        letters = list(letters)
+        notes = []
+        if catalog.older:
+            notes.append(
+                "Impact level, small business status, product links and a few assessor names come "
+                f"from an older FedRAMP file dated {catalog.older} and may be out of date."
+            )
+            if any(letter.older for letter in letters):
+                notes.append("Some agency letters are only in that older file.")
+        else:
+            notes.append(
+                "FedRAMP no longer serves the file with impact level, small business status and "
+                "links between products, so those are null."
+            )
+        if any(item.facts["earlier_fedramp_id"] for item in items):
+            notes.append(
+                "earlier_fedramp_id is the ID a product had before FedRAMP gave it a new one. "
+                "authorized_on covers only the new ID."
+            )
+        if any(item.facts["replaced_by_fedramp_id"] for item in items):
+            notes.append("Look up replaced_by_fedramp_id for the product's current record.")
+        if any(catalog.expired(letter) for letter in letters):
+            notes.append(_EXPIRED)
+        if any(letter.undated for letter in letters):
+            notes.append(_UNDATED)
+        return notes
+
+    def _letter(self, catalog: _Catalog, letter: _Letter) -> dict[str, JsonValue]:
+        agency = catalog.agencies[letter.agency_id]
+        facts: dict[str, JsonValue] = {
+            "agency": agency.name,
+            "parent_agency": agency.parent,
+            "abbreviation": agency.abbreviation,
+            "first_authorized_on": letter.first,
+            "latest_authorized_on": letter.latest,
+            "expires_on": letter.expires,
+            "expired": catalog.expired(letter),
+            "as_of": letter.as_of,
+        }
+        if letter.odd_date:
+            facts["date_warning"] = f"The file also shows {letter.odd_date}, which is in the future"
+        return facts
+
+    def _facts(self, catalog: _Catalog, item: _Listing) -> dict[str, JsonValue]:
+        return {
+            **item.facts,
+            "agency_count": len(item.letters),
+            "expired_agency_count": sum(catalog.expired(x) for x in item.letters),
+            "agencies": [catalog.agencies[x.agency_id].label for x in item.letters],
+            "agencies_only_in_older_file": [
+                catalog.agencies[x.agency_id].label for x in item.letters if x.older
+            ],
+        }
+
+    def _product(self, item: _Listing, facts: dict[str, JsonValue]) -> Product:
+        identifiers = {
+            "fedramp_id": item.id,
+            "uei": cast("str | None", item.facts["uei"]),
+            "domain": item.domain,
+        }
+        name = str(item.facts["product"])
+        return Product(
+            id=f"{self.provider_id}:{item.id}",
+            provider=self.provider_id,
+            title=name[:300],
+            name=name[:300],
+            brand=str(item.facts["provider"]),
+            description=item.description,
+            url=str(item.facts["record_url"]),
+            identifiers={key: value for key, value in identifiers.items() if value},
+            attributes={k: v for k, v in facts.items() if k != "description"},
+        )
+
+    def _search_products(self, catalog: _Catalog, options: ProductSearch) -> AdapterResult:
+        if catalog.older is None and (options.impact_level or options.small_business is not None):
+            raise UpstreamError(
+                "FedRAMP no longer serves the file with impact level and small business status. "
+                "Search without those filters, or use certification_class"
+            )
+        notes: list[str] = []
+        wanted: set[str] | None = None
+        if options.agency:
+            asked = _asked_agencies(catalog.agencies, options.agency)
+            wanted = {agency.id for agency in asked}
+        found = self._matching(catalog, options, wanted, notes)
+        host = _host(options.query or "")
+        if options.agency and not wanted:
+            notes.append(
+                f"No agency in FedRAMP's list matches {options.agency}. Try a shorter name "
+                "or the abbreviation."
+            )
+        elif options.agency:
+            whole = any(all(top.id in (a.id, a.parent_id) for a in asked) for top in asked)
+            if not found or not whole:
+                notes.append(f"{options.agency} matched {_listed_names(asked)}.")
+            if not found:
+                notes.append(
+                    "FedRAMP has no active letter from there that fits. That does not prove the "
+                    "agency uses no cloud software."
+                )
+        elif not found and not notes:
+            retry = "Search by the vendor's name." if host else "Try fewer words."
+            notes.append(f"No product in the FedRAMP Marketplace files fits. {retry}")
+        if options.status == "delisted" and catalog.nameless_delisted:
+            notes.append(
+                f"FedRAMP delisted {catalog.nameless_delisted} more IDs, but its files no longer "
+                "name those products."
+            )
+        shown = found[options.offset : options.offset + options.limit]
+        if host and not all(item.on_site(host) for item in shown):
+            notes.append(
+                "FedRAMP does not list that web address for all products here. Some match it only "
+                "by name, so check the vendor."
+            )
+        rows: list[JsonValue] = []
+        items: list[Primitive] = []
+        for item in shown:
+            facts = self._facts(catalog, item)
+            text = item.description or ""
+            short = (
+                text[:_SHORT_DESCRIPTION].rsplit(" ", 1)[0] + "..."
+                if len(text) > _SHORT_DESCRIPTION
+                else item.description
+            )
+            facts["description"] = short
+            if wanted:
+                facts["matching_authorizations"] = [
+                    self._letter(catalog, x) for x in item.letters if x.agency_id in wanted
+                ]
+            rows.append(facts)
+            items.append(self._product(item, facts))
+        notes += self._product_notes(catalog, shown, (x for item in shown for x in item.letters))
+        return self._paged(catalog, "products", rows, items, notes, len(found), options)
+
+    def _matching(
+        self,
+        catalog: _Catalog,
+        options: ProductSearch,
+        wanted: set[str] | None,
+        notes: list[str],
+    ) -> list[_Listing]:
+        """The products that fit, most agencies first. Adds a note on what was left out."""
+        found: list[_Listing] = []
+        delisted = 0
+        blank: Counter[str] = Counter()
+        for item in catalog.products.values():
+            if not self._fits(item, options, wanted):
+                continue
+            missing = self._missing(item, options)
+            if options.status is None and item.status == "delisted":
+                delisted += not missing
+            elif missing:
+                blank[missing] += 1
+            else:
+                found.append(item)
+        if delisted:
+            notes.append(
+                f"Delisted products that also fit: {delisted}. Set status to delisted to see them."
+            )
+        unread = {
+            str(i.facts["status"] or "blank") for i in catalog.products.values() if i.status is None
+        }
+        if options.status and unread:
+            notes.append(
+                "The status filter skips products whose status this tool does not know: "
+                f"{', '.join(sorted(unread))}."
+            )
+        for name, number in blank.items():
+            notes.append(f"{number} more otherwise fit but have no known {name}.")
+        if blank["impact level"]:
+            notes.append("Try certification_class for those with no impact level.")
+        return sorted(
+            found,
+            key=lambda i: (
+                -len(i.letters),
+                str(i.facts["provider"]).casefold(),
+                str(i.facts["product"]).casefold(),
+                i.id,
+            ),
+        )
+
+    @staticmethod
+    def _missing(item: _Listing, options: ProductSearch) -> str | None:
+        """The first filtered fact that FedRAMP leaves blank for this product."""
+        filters = (
+            ("impact level", options.impact_level, item.facts["impact_level"]),
+            ("small business status", options.small_business, item.facts["small_business"]),
+            ("assessor", options.assessor, item.facts["assessor"]),
+        )
+        return next((n for n, asked, fact in filters if asked is not None and fact is None), None)
+
+    @staticmethod
+    def _fits(item: _Listing, options: ProductSearch, wanted: set[str] | None) -> bool:
+        """Whether every filter fits. A blank fact counts as fitting, see _missing."""
+        facts = item.facts
+        if options.query:
+            host = _host(options.query)
+            site = host and (item.on_site(host) or _named_in(host, facts["provider"]))
+            if not site and not _has_words(_company_words(options.query), item.words):
+                return False
+        if wanted is not None and not any(x.agency_id in wanted for x in item.letters):
+            return False
+        if options.status and item.status != options.status:
+            return False
+        if options.certification_class:
+            grade = str(facts["certification_class"] or "")
+            if not grade.startswith(f"Class {options.certification_class}"):
+                return False
+        models = facts["service_models"]
+        if options.service_model and options.service_model not in cast("list[str]", models):
+            return False
+        level, small, assessor = (facts["impact_level"], facts["small_business"], facts["assessor"])
+        if options.impact_level and level not in (None, _LEVELS[options.impact_level]):
+            return False
+        if options.small_business is not None and small not in (None, options.small_business):
+            return False
+        if options.assessor and assessor:
+            if not _has_words(_company_words(options.assessor), _tokens(str(assessor))):
+                return False
+        return not options.uei or facts["uei"] == options.uei.upper()
+
+    def _paged(
+        self,
+        catalog: _Catalog,
+        key: str,
+        rows: list[JsonValue],
+        items: list[Primitive],
+        notes: list[str],
+        total: int,
+        options: ProductSearch | AgencySearch,
+    ) -> AdapterResult:
+        end = options.offset + len(rows)
+        return self._result(
+            catalog,
+            {key: rows, "count": len(rows), "total": total},
+            items,
+            notes,
+            Page(total=total, next_cursor=str(end) if rows and end < total else None),
+        )
+
+    def _search_agencies(self, catalog: _Catalog, options: AgencySearch) -> AdapterResult:
+        signed: dict[str, list[tuple[_Listing, _Letter]]] = defaultdict(list)
+        family: dict[str, set[str]] = defaultdict(set)
+        for item in catalog.products.values():
+            if item.status == "delisted":
+                continue
+            for letter in item.letters:
+                agency = catalog.agencies[letter.agency_id]
+                signed[agency.id].append((item, letter))
+                family[agency.parent_id or agency.id].add(item.id)
+        found = list(catalog.agencies.values())
+        notes: list[str] = []
+        if options.query:
+            words = _agency_tokens(options.query)
+            found = [a for a in found if _has_words(words, a.words)]
+            if not found:
+                notes.append(
+                    f"No agency in FedRAMP's list matches {options.query}. Try a shorter name or "
+                    "the abbreviation."
+                )
+
+        def reach(agency: _Agency) -> int:
+            return len(signed[agency.id] if agency.parent_id else family[agency.id])
+
+        found.sort(key=lambda a: (-reach(a), a.parent_id is not None, a.name.casefold(), a.id))
+        shown = found[options.offset : options.offset + options.limit]
+        rows: list[JsonValue] = []
+        items: list[Primitive] = []
+        for agency in shown:
+            facts = self._agency_facts(catalog, agency, signed[agency.id], reach(agency))
+            rows.append(facts)
+            items.append(
+                Organization(
+                    id=f"{self.provider_id}:agency:{agency.id}",
+                    provider=self.provider_id,
+                    title=agency.label,
+                    name=agency.name,
+                    jurisdiction="United States",
+                    website=agency.website,
+                    url=str(facts["record_url"]),
+                    identifiers={"fedramp_agency_id": agency.id},
+                    attributes=facts,
+                )
+            )
+        if rows:
+            notes.append(
+                "product_count and products cover letters signed under that exact agency name. "
+                "product_count_with_sub_agencies counts each product once across the department. "
+                "Do not add rows together. Delisted products are left out. Zero means FedRAMP has "
+                "no active letter on file."
+            )
+        letters = [letter for agency in shown for _, letter in signed[agency.id]]
+        if any(letter.older for letter in letters):
+            notes.append(
+                "products_only_in_older_file names products whose letter appears only in an older "
+                f"FedRAMP file dated {catalog.older}. They are counted but may be out of date."
+            )
+        if any(catalog.expired(letter) for letter in letters):
+            notes.append(_EXPIRED)
+        return self._paged(catalog, "agencies", rows, items, notes, len(found), options)
+
+    @staticmethod
+    def _agency_facts(
+        catalog: _Catalog, agency: _Agency, signed: list[tuple[_Listing, _Letter]], reach: int
+    ) -> dict[str, JsonValue]:
+        def names(letters: Iterable[tuple[_Listing, _Letter]]) -> list[JsonValue]:
+            listed = (f"{item.facts['provider']}: {item.facts['product']}" for item, _ in letters)
+            return [*sorted(listed, key=str.casefold)]
+
+        return {
+            "agency_id": agency.id,
+            "agency": agency.name,
+            "abbreviation": agency.abbreviation,
+            "parent_agency": agency.parent,
+            "product_count": len(signed),
+            "expired_product_count": sum(catalog.expired(x) for _, x in signed),
+            "sub_agency_count": sum(a.parent_id == agency.id for a in catalog.agencies.values()),
+            "product_count_with_sub_agencies": reach,
+            "products": names(signed),
+            "products_only_in_older_file": names(pair for pair in signed if pair[1].older),
+            "website": agency.website,
+            "record_url": f"https://github.com/{_REPOSITORY}/blob/main/{_LETTERS}",
+        }
+
+    def _get_product(self, catalog: _Catalog, options: ProductGet) -> AdapterResult:
+        item = catalog.products.get(options.fedramp_id.upper())
+        if item is None:
+            raise ResourceNotFound(
+                f"FedRAMP's files have no product {options.fedramp_id}. Find its ID with "
+                "products.search"
+            )
+
+        def others(ids: Iterable[str] | None) -> list[JsonValue] | None:
+            if ids is None:
+                return None
+            listed = [catalog.products[i].facts for i in ids]
+            listed.sort(key=lambda f: (str(f["provider"]).casefold(), str(f["product"]).casefold()))
+            return [
+                {k: f[k] for k in ("fedramp_id", "provider", "product", "status")} for f in listed
+            ]
+
+        facts = self._facts(catalog, item)
+        del facts["agencies"], facts["agencies_only_in_older_file"]
+        facts |= {
+            "description": item.description,
+            "agency_authorizations": [self._letter(catalog, x) for x in item.letters],
+            "authorizations_without_agency_name": item.unnamed,
+            "older_agency_names_not_matched": list(item.unmatched),
+            "agencies_no_longer_active": list(item.ended),
+            "status_history": list(item.history),
+            "services_covered": list(item.services),
+            "uses_products": others(item.uses),
+            "used_by_products": others(item.used_by),
+        }
+        notes = self._product_notes(catalog, [item], item.letters)
+        linked = (item.id, item.facts["earlier_fedramp_id"], item.facts["replaced_by_fedramp_id"])
+        for key in catalog.products:
+            if _family(key) == _family(item.id) and key not in linked:
+                notes.append(f"FedRAMP also lists {key}, a related ID with its own agency letters.")
+        if item.facts["certification_path"] == "Program" and not item.letters:
+            notes.append("A program certification needs no agency, so agency_count can be zero.")
+        return self._result(catalog, {"product": facts}, [self._product(item, facts)], notes)
+
+
+def build_adapters(settings: Settings, http: HttpGateway) -> list[SourceAdapter]:
+    return [FedrampMarketplaceAdapter(settings, http)]

@@ -14,7 +14,7 @@
         "results": [
           "finra-brokercheck/companies.search",
           "brreg-enhetsregisteret/companies.search",
-          "iapd/firms.search"
+          "gleif/lei-records.search"
         ],
         "rank": 1,
         "correct": true
@@ -240,7 +240,8 @@
         ],
         "results": [
           "contracts-finder/notices.search",
-          "contracts-finder/notices.buyer_contacts"
+          "contracts-finder/notices.buyer_contacts",
+          "sam-opportunities/notices.get"
         ],
         "rank": 1,
         "correct": true
@@ -291,7 +292,7 @@
         "results": [
           "usaspending/awards.search",
           "usaspending/awards.get",
-          "nih-reporter/projects.search"
+          "sam-opportunities/notices.get"
         ],
         "rank": 1,
         "correct": true
@@ -368,8 +369,8 @@
         ],
         "results": [
           "portal-data-wa-gov/datasets.search",
-          "wa-bills/bills.get",
-          "wa-bills/bills.history"
+          "business-licenses/contractors.washington",
+          "wa-bills/bills.get"
         ],
         "rank": 1,
         "correct": true
@@ -729,9 +730,7 @@
           "eurostat/cost_of_living.index"
         ],
         "results": [
-          "eurostat/cost_of_living.index",
-          "musicbrainz/artists.search",
-          "nws/alerts.active"
+          "eurostat/cost_of_living.index"
         ],
         "rank": 1,
         "correct": true
@@ -1548,8 +1547,7 @@
         ],
         "results": [
           "zippopotam/city.postal_codes",
-          "zippopotam/postal.lookup",
-          "cnac/prefixes.get"
+          "zippopotam/postal.lookup"
         ],
         "rank": 2,
         "correct": true
@@ -1944,8 +1942,8 @@
         ],
         "results": [
           "nws/alerts.active",
-          "fdic-banks/institutions.search",
-          "nps/alerts.list"
+          "nps/alerts.list",
+          "fdic-banks/institutions.search"
         ],
         "rank": 1,
         "correct": true
@@ -2054,7 +2052,8 @@
         ],
         "results": [
           "zippopotam/postal.lookup",
-          "zippopotam/city.postal_codes"
+          "zippopotam/city.postal_codes",
+          "census-business-counts/establishments.count"
         ],
         "rank": 1,
         "correct": true
@@ -2813,7 +2812,7 @@
         "results": [
           "usaspending/awards.search",
           "usaspending/awards.get",
-          "federalregister/agencies.list"
+          "sam-opportunities/notices.search"
         ],
         "rank": 1,
         "correct": true
@@ -2862,9 +2861,9 @@
           "regulations/documents.search"
         ],
         "results": [
+          "sam-opportunities/notices.search",
           "contracts-finder/notices.buyer_contacts",
-          "employer-pages/hiring.notice",
-          "federalregister/agencies.list"
+          "employer-pages/hiring.notice"
         ],
         "rank": null,
         "correct": false
@@ -2887,8 +2886,8 @@
         ],
         "results": [
           "contracts-finder/notices.search",
-          "contracts-finder/notices.buyer_contacts",
-          "usaspending/awards.search"
+          "sam-opportunities/notices.get",
+          "sam-opportunities/notices.search"
         ],
         "rank": 1,
         "correct": true

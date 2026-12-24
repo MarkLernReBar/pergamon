@@ -80,7 +80,7 @@
     {
       "name": "Finance & markets",
       "icon": "finance",
-      "description": "Company filings and financial statements, banks, exchange rates, crypto, macro statistics and consumer complaints.",
+      "description": "Company filings and the words inside them, financial statements, banks, exchange rates, crypto, business counts by industry, macro statistics and consumer complaints.",
       "keywords": [
         "filings",
         "SEC",
@@ -96,7 +96,10 @@
         "unemployment",
         "GDP",
         "trade",
-        "consumer complaints"
+        "consumer complaints",
+        "market size",
+        "NAICS",
+        "number of businesses"
       ],
       "example_question": "Read a company's SEC filing or check bank, exchange-rate or macro statistics.",
       "providers": [
@@ -119,13 +122,15 @@
         "us-bank-charters",
         "frankfurter",
         "treasury-fiscaldata",
-        "worldbank"
+        "worldbank",
+        "sec-fulltext",
+        "census-business-counts"
       ]
     },
     {
       "name": "Government & law",
       "icon": "government",
-      "description": "Legislation, parliaments, courts, regulations, recalls, patents, elections and government publications.",
+      "description": "Local governments and school districts, legislation, parliaments, courts, regulations, recalls, patents, elections and government publications.",
       "keywords": [
         "law",
         "legislation",
@@ -141,7 +146,12 @@
         "patent",
         "election",
         "campaign finance",
-        "safety"
+        "safety",
+        "city",
+        "county",
+        "school district",
+        "special district",
+        ".gov"
       ],
       "example_question": "Find a court opinion, regulation, patent or parliamentary record.",
       "providers": [
@@ -161,13 +171,15 @@
         "scotland-parliament",
         "uk-parliament",
         "us-reports",
-        "wa-bills"
+        "wa-bills",
+        "census-government-units",
+        "dotgov-domains"
       ]
     },
     {
       "name": "Procurement & spending",
       "icon": "procurement",
-      "description": "Public contracts, tenders, awards, recipients and government spending.",
+      "description": "Open bids, public contracts, tenders, awards, recipients, government spending and cloud products cleared for federal use.",
       "keywords": [
         "procurement",
         "tender",
@@ -178,7 +190,12 @@
         "recipient",
         "buyer",
         "notice",
-        "equipment sale"
+        "equipment sale",
+        "bid",
+        "solicitation",
+        "set-aside",
+        "FedRAMP",
+        "SAM.gov"
       ],
       "example_question": "Find a federal contract award or public procurement notice.",
       "providers": [
@@ -186,7 +203,9 @@
         "fleet-sales",
         "ted",
         "worldbank-procurement",
-        "usaspending"
+        "usaspending",
+        "sam-opportunities",
+        "fedramp-marketplace"
       ]
     },
     {
@@ -267,7 +286,7 @@
     {
       "name": "Health & medicine",
       "icon": "health",
-      "description": "Clinical trials, healthcare providers, hospitals, drug labels, recalls and global health statistics.",
+      "description": "Clinical trials, healthcare providers, hospitals and their owners, drug labels, recalls and global health statistics.",
       "keywords": [
         "health",
         "medical",
@@ -282,7 +301,11 @@
         "FDA",
         "recall",
         "medicine",
-        "WHO"
+        "WHO",
+        "nursing home",
+        "owner",
+        "private equity",
+        "change of ownership"
       ],
       "example_question": "Find a clinician's NPI record, a clinical trial or a drug label.",
       "providers": [
@@ -291,7 +314,8 @@
         "dailymed",
         "npi",
         "openfda",
-        "who-gho"
+        "who-gho",
+        "cms-ownership"
       ]
     },
     {

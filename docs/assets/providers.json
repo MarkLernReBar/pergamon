@@ -1,5 +1,33 @@
 [
   {
+    "id": "dotgov-domains",
+    "name": ".gov Domain Registry",
+    "category": "Government & law",
+    "website": "https://github.com/cisagov/dotgov-data",
+    "license": "CC0-1.0",
+    "credit": "Cybersecurity and Infrastructure Security Agency (CISA), .gov registry",
+    "operations": [
+      {
+        "id": "domains.search",
+        "summary": "Find the official .gov website of a city, county, state or federal agency, or see which government owns a .gov domain.",
+        "required": [],
+        "optional": [
+          "query",
+          "domain",
+          "state",
+          "city",
+          "domain_type",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "query": "City of Philadelphia",
+          "limit": 2
+        }
+      }
+    ]
+  },
+  {
     "id": "portal-dare-uol-de",
     "name": "/dare/ Research Data Repository",
     "category": "Data catalogs",
@@ -7229,6 +7257,117 @@
     ]
   },
   {
+    "id": "census-government-units",
+    "name": "Census Bureau List of Governments",
+    "category": "Government & law",
+    "website": "https://www.census.gov/programs-surveys/gus.html",
+    "license": "U.S. Government work, public domain in the United States",
+    "credit": "U.S. Census Bureau",
+    "operations": [
+      {
+        "id": "units.search",
+        "summary": "Build a list of local governments to sell to, such as cities, counties, school districts and water or fire districts, by state, population, enrollment or name, with address and website.",
+        "required": [],
+        "optional": [
+          "query",
+          "state",
+          "unit_type",
+          "function",
+          "county",
+          "city",
+          "min_population",
+          "max_population",
+          "min_enrollment",
+          "max_enrollment",
+          "active_only",
+          "sort",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "query": "Boston Public Schools",
+          "state": "MA",
+          "limit": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "census-business-counts",
+    "name": "Census Business Counts",
+    "category": "Finance & markets",
+    "website": "https://www.census.gov/programs-surveys/cbp.html",
+    "license": "U.S. Government work, public domain in the United States",
+    "credit": "U.S. Census Bureau",
+    "operations": [
+      {
+        "id": "industries.search",
+        "summary": "Find the NAICS industry code for a kind of business, such as dentists, plumbers or software.",
+        "required": [
+          "query"
+        ],
+        "optional": [
+          "digits",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "query": "staffing agency",
+          "limit": 3
+        }
+      },
+      {
+        "id": "establishments.count",
+        "summary": "Count how many businesses of one industry are in a ZIP code, county, metro area, state or the US, by number of employees.",
+        "required": [],
+        "optional": [
+          "naics",
+          "zip",
+          "county",
+          "metro",
+          "state"
+        ],
+        "example": {
+          "naics": "621210",
+          "county": "Harris County, TX"
+        }
+      },
+      {
+        "id": "establishments.top_areas",
+        "summary": "Rank the ZIP codes, counties, metro areas or states with the most businesses in one industry, with an optional minimum employee count.",
+        "required": [
+          "naics",
+          "area"
+        ],
+        "optional": [
+          "state",
+          "min_employees",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "naics": "493110",
+          "area": "metro",
+          "min_employees": 50,
+          "limit": 3
+        }
+      },
+      {
+        "id": "firms.by_size",
+        "summary": "Count how many companies in one industry have under 5, 20 to 99, 100 to 499 or 500 or more employees, in the US or one state.",
+        "required": [],
+        "optional": [
+          "naics",
+          "state",
+          "year"
+        ],
+        "example": {
+          "naics": "332710"
+        }
+      }
+    ]
+  },
+  {
     "id": "portal-data-cifor-icraf-org",
     "name": "Center for International Forestry Research (CIFOR) Data Catalog",
     "category": "Data catalogs",
@@ -12770,6 +12909,90 @@
           "kind": "publisher",
           "checked_on": "2026-12-11",
           "report": "live-verification.json"
+        }
+      }
+    ]
+  },
+  {
+    "id": "cms-ownership",
+    "name": "CMS Health Facility Ownership",
+    "category": "Health & medicine",
+    "website": "https://data.cms.gov/provider-characteristics/hospitals-and-other-facilities/hospital-all-owners",
+    "license": "U.S. Government work; ownership facts are reported by each facility",
+    "credit": "Centers for Medicare & Medicaid Services (CMS)",
+    "operations": [
+      {
+        "id": "owners.search",
+        "summary": "Find who owns a hospital, nursing home, hospice, home health agency or clinic, its directors and officers, and every facility a company, private equity firm or REIT owns.",
+        "required": [
+          "facility_type"
+        ],
+        "optional": [
+          "facility",
+          "owner",
+          "owner_type",
+          "role",
+          "private_equity",
+          "reit",
+          "holding_company",
+          "min_percent",
+          "state",
+          "enrollment_id",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "facility_type": "hospital",
+          "facility": "mayo clinic",
+          "state": "MN",
+          "role": [
+            "owner",
+            "director"
+          ],
+          "limit": 2
+        }
+      },
+      {
+        "id": "ownership_changes.search",
+        "summary": "Find hospitals and nursing homes that were sold, bought or merged, with the buyer, seller, state and date, newest first.",
+        "required": [
+          "facility_type"
+        ],
+        "optional": [
+          "query",
+          "state",
+          "from_date",
+          "to_date",
+          "change_type",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "facility_type": "nursing_home",
+          "state": "TX",
+          "limit": 2
+        }
+      },
+      {
+        "id": "facilities.search",
+        "summary": "List hospitals, nursing homes, hospices, home health agencies and clinics by name, chain, city or state, with address, CCN and NPI.",
+        "required": [
+          "facility_type"
+        ],
+        "optional": [
+          "query",
+          "chain",
+          "state",
+          "city",
+          "ccn",
+          "npi",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "facility_type": "nursing_home",
+          "chain": "Genesis Health Care",
+          "limit": 2
         }
       }
     ]
@@ -28482,6 +28705,63 @@
           "kind": "publisher",
           "checked_on": "2026-12-11",
           "report": "live-verification.json"
+        }
+      }
+    ]
+  },
+  {
+    "id": "fedramp-marketplace",
+    "name": "FedRAMP Marketplace",
+    "category": "Procurement & spending",
+    "website": "https://marketplace.fedramp.gov/",
+    "license": "U.S. Government public data. The repository states no license. Product descriptions are written by the vendors",
+    "credit": "FedRAMP Marketplace, U.S. General Services Administration (GSA)",
+    "operations": [
+      {
+        "id": "products.search",
+        "summary": "Find which federal agencies have authorized a cloud software vendor such as Okta, or which FedRAMP products an agency such as the VA has authorized, with impact level and government sales email.",
+        "required": [],
+        "optional": [
+          "query",
+          "agency",
+          "status",
+          "impact_level",
+          "certification_class",
+          "service_model",
+          "assessor",
+          "small_business",
+          "uei",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "query": "Okta",
+          "limit": 2
+        }
+      },
+      {
+        "id": "agencies.search",
+        "summary": "List federal agencies by how many FedRAMP cloud products each has authorized, with the product and vendor names.",
+        "required": [],
+        "optional": [
+          "query",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "query": "Veterans Affairs",
+          "limit": 2
+        }
+      },
+      {
+        "id": "products.get",
+        "summary": "Get one FedRAMP product by ID with every agency that authorized it, dates, status history, sales contact and the products it runs on.",
+        "required": [
+          "fedramp_id"
+        ],
+        "optional": [],
+        "example": {
+          "fedramp_id": "F1512167750"
         }
       }
     ]
@@ -73958,6 +74238,53 @@
     ]
   },
   {
+    "id": "sam-opportunities",
+    "name": "SAM.gov Contract Opportunities",
+    "category": "Procurement & spending",
+    "website": "https://sam.gov/",
+    "license": "U.S. Government work",
+    "credit": "SAM.gov (U.S. General Services Administration)",
+    "operations": [
+      {
+        "id": "notices.search",
+        "summary": "Find open federal government bids, solicitations, RFPs and small-business set-asides by keyword, industry, state, agency and deadline, with the contracting officer's email and phone.",
+        "required": [],
+        "optional": [
+          "query",
+          "search_descriptions",
+          "naics",
+          "psc",
+          "state",
+          "include_no_state",
+          "agency",
+          "set_aside",
+          "notice_type",
+          "open_only",
+          "due_before",
+          "posted_from",
+          "include_older_postings",
+          "limit",
+          "cursor"
+        ],
+        "example": {
+          "notice_type": "solicitation",
+          "limit": 3
+        }
+      },
+      {
+        "id": "notices.get",
+        "summary": "Read one SAM.gov contract notice in full by its notice ID, with the description, buyer contacts, deadline and any award winner and amount.",
+        "required": [
+          "notice_id"
+        ],
+        "optional": [],
+        "example": {
+          "notice_id": "c28081c999444bd7aa2839d0f5dc826e"
+        }
+      }
+    ]
+  },
+  {
     "id": "portal-samutprakan-local-gdcatalog-go-th",
     "name": "Samut Prakan Local Government Open Data Portal",
     "category": "Data catalogs",
@@ -77322,6 +77649,68 @@
           "kind": "snapshot",
           "checked_on": "2026-12-13",
           "report": "benchmarks/0.7/operation-trials.json"
+        }
+      }
+    ]
+  },
+  {
+    "id": "sec-fulltext",
+    "name": "SEC Filing Text Search",
+    "category": "Finance & markets",
+    "website": "https://efts.sec.gov/LATEST/search-index",
+    "discovery_hosts": [
+      "efts.sec.gov"
+    ],
+    "license": "U.S. Government public-domain filings",
+    "credit": "U.S. Securities and Exchange Commission (EDGAR full-text search)",
+    "setting": "PERGAMON_CONTACT_EMAIL",
+    "operations": [
+      {
+        "id": "filings.search",
+        "summary": "Find public companies that mention a vendor, product, competitor or phrase in their annual reports and other SEC filings.",
+        "required": [
+          "query"
+        ],
+        "optional": [
+          "match",
+          "forms",
+          "cik",
+          "exclude_cik",
+          "from_date",
+          "to_date",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "query": "Snowflake",
+          "forms": [
+            "10-K"
+          ],
+          "from_date": "2024-01-01",
+          "to_date": "2024-12-31",
+          "limit": 2
+        }
+      },
+      {
+        "id": "events.search",
+        "summary": "Find public companies that reported an executive change, such as a CFO appointment or departure, or an acquisition, cyber incident, layoffs, borrowing or bankruptcy.",
+        "required": [
+          "event"
+        ],
+        "optional": [
+          "company",
+          "cik",
+          "state",
+          "from_date",
+          "to_date",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "event": "executive_change",
+          "from_date": "2026-12-01",
+          "to_date": "2026-12-04",
+          "limit": 2
         }
       }
     ]

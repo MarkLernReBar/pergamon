@@ -6,12 +6,12 @@ Generated from the live provider registry. Do not edit by hand. Browse the [data
 |---|---:|---:|---|
 | [Business & contacts](#business-contacts) | 26 | 40 | Company directories, legal-entity registries, listed contacts, nonprofit records and professional registrations. |
 | [Licensing & compliance](#licensing-compliance) | 3 | 4 | Occupational and business licenses, franchise-tax account status and local permit registers. |
-| [Finance & markets](#finance-markets) | 20 | 40 | Company filings and financial statements, banks, exchange rates, crypto, macro statistics and consumer complaints. |
-| [Government & law](#government-law) | 17 | 28 | Legislation, parliaments, courts, regulations, recalls, patents, elections and government publications. |
-| [Procurement & spending](#procurement-spending) | 5 | 7 | Public contracts, tenders, awards, recipients and government spending. |
+| [Finance & markets](#finance-markets) | 22 | 46 | Company filings and the words inside them, financial statements, banks, exchange rates, crypto, business counts by industry, macro statistics and consumer complaints. |
+| [Government & law](#government-law) | 19 | 30 | Local governments and school districts, legislation, parliaments, courts, regulations, recalls, patents, elections and government publications. |
+| [Procurement & spending](#procurement-spending) | 7 | 12 | Open bids, public contracts, tenders, awards, recipients, government spending and cloud products cleared for federal use. |
 | [Jobs & careers](#jobs-careers) | 13 | 21 | Public job boards and employer vacancy pages. |
 | [Research & academia](#research-academia) | 22 | 39 | Scholarly papers, preprints, citations, research profiles and repositories. |
-| [Health & medicine](#health-medicine) | 6 | 11 | Clinical trials, healthcare providers, hospitals, drug labels, recalls and global health statistics. |
+| [Health & medicine](#health-medicine) | 7 | 14 | Clinical trials, healthcare providers, hospitals and their owners, drug labels, recalls and global health statistics. |
 | [Science & biotech](#science-biotech) | 9 | 17 | Biodiversity, proteins, molecules, structures, species and consumer product composition. |
 | [Science & space](#science-space) | 3 | 6 | Space launches, missions, satellites and orbital positions. |
 | [Environment & weather](#environment-weather) | 10 | 15 | Weather, forecasts, floods, storms, earthquakes, fires, elevation, water and environmental hazards. |
@@ -70,10 +70,11 @@ Occupational and business licenses, franchise-tax account status and local permi
 
 ## Finance & markets
 
-Company filings and financial statements, banks, exchange rates, crypto, macro statistics and consumer complaints.
+Company filings and the words inside them, financial statements, banks, exchange rates, crypto, business counts by industry, macro statistics and consumer complaints.
 
 | Provider | Capabilities | License / attribution |
 |---|---|---|
+| **Census Business Counts** (`census-business-counts`) | `industries.search`, `establishments.count`, `establishments.top_areas`, `firms.by_size` | U.S. Government work, public domain in the United States — U.S. Census Bureau |
 | **CFPB Consumer Complaint Database** (`cfpb-complaints`) | `complaints.search`, `complaints.aggregate` | CC0 public domain (CFPB Consumer Complaint Database); no complaint narratives are returned — Consumer Financial Protection Bureau |
 | **Coinbase Exchange** (`coinbase-exchange`) | `crypto.spot` | Coinbase Exchange public market data under Coinbase Exchange API terms — Coinbase Exchange |
 | **CoinGecko** (`coingecko`) | `crypto.price` | CoinGecko free public API; attribution required — CoinGecko |
@@ -88,6 +89,7 @@ Company filings and financial statements, banks, exchange rates, crypto, macro s
 | **Open Prices** (`open-prices`) | `prices.search` | ODbL (Open Prices / Open Food Facts) — Open Prices contributors |
 | **SEC EDGAR** (`sec`) | `companies.get`, `companies.revenue`, `filings.search`, `companies.search`, `financials.concept`, `filings.history` | U.S. Government public records; SEC fair-access terms apply — U.S. Securities and Exchange Commission |
 | **SEC EDGAR snapshot (independent)** (`edgar-snapshot`) | `issuers.search`, `filings.history`, `financials.concept` | U.S. Government public-domain data (SEC EDGAR bulk files) as re-hosted by syncster-data on Hugging Face; the dataset card declares license 'other' — Source: U.S. Securities and Exchange Commission (EDGAR bulk data), re-hosted unchanged except for conversion to Parquet by syncster-data/economic-data on Hugging Face. Not affiliated with or endorsed by the SEC or syncster-data. |
+| **SEC Filing Text Search** (`sec-fulltext`) | `filings.search`, `events.search` | U.S. Government public-domain filings — U.S. Securities and Exchange Commission (EDGAR full-text search) |
 | **SEC Form D Private Funding Filings** (`sec-form-d`) | `offerings.search` | U.S. Government public-domain SEC EDGAR filings. — U.S. Securities and Exchange Commission (EDGAR EFTS) |
 | **State Bank Charters (WA, ND)** (`us-bank-charters`) | `institutions.search` | State regulator public directory. Check the regulator's licence and terms before redistribution. — Washington State Department of Financial Institutions; North Dakota Department of Financial Institutions |
 | **U.S. Bureau of Labor Statistics** (`bls`) | `series.observations` | U.S. federal government public data, in the public domain; BLS asks for attribution of the Bureau of Labor Statistics as the source — U.S. Bureau of Labor Statistics |
@@ -97,10 +99,12 @@ Company filings and financial statements, banks, exchange rates, crypto, macro s
 
 ## Government & law
 
-Legislation, parliaments, courts, regulations, recalls, patents, elections and government publications.
+Local governments and school districts, legislation, parliaments, courts, regulations, recalls, patents, elections and government publications.
 
 | Provider | Capabilities | License / attribution |
 |---|---|---|
+| **.gov Domain Registry** (`dotgov-domains`) | `domains.search` | CC0-1.0 — Cybersecurity and Infrastructure Security Agency (CISA), .gov registry |
+| **Census Bureau List of Governments** (`census-government-units`) | `units.search` | U.S. Government work, public domain in the United States — U.S. Census Bureau |
 | **CourtListener** (`courtlistener`) | `opinions.search` | CourtListener terms; court records are public — Free Law Project / CourtListener |
 | **CPSC Recalls** (`cpsc`) | `recalls.search` | U.S. Government work in the public domain — U.S. Consumer Product Safety Commission |
 | **Câmara dos Deputados (Brazil)** (`brazil-camara`) | `deputies.search` | Open data terms of the Câmara dos Deputados (Dados Abertos) — Câmara dos Deputados (Brazil) |
@@ -121,10 +125,12 @@ Legislation, parliaments, courts, regulations, recalls, patents, elections and g
 
 ## Procurement & spending
 
-Public contracts, tenders, awards, recipients and government spending.
+Open bids, public contracts, tenders, awards, recipients, government spending and cloud products cleared for federal use.
 
 | Provider | Capabilities | License / attribution |
 |---|---|---|
+| **FedRAMP Marketplace** (`fedramp-marketplace`) | `products.search`, `agencies.search`, `products.get` | U.S. Government public data. The repository states no license. Product descriptions are written by the vendors — FedRAMP Marketplace, U.S. General Services Administration (GSA) |
+| **SAM.gov Contract Opportunities** (`sam-opportunities`) | `notices.search`, `notices.get` | U.S. Government work — SAM.gov (U.S. General Services Administration) |
 | **Seattle sold fleet equipment** (`fleet-sales`) | `equipment-sales.search` | Public Domain (City of Seattle open data, Socrata license id PUBLIC_DOMAIN) — City of Seattle |
 | **Tenders Electronic Daily (TED)** (`ted`) | `notices.search` | TED notice data reuse permitted with attribution (EU Decision 2011/833/EU) — Tenders Electronic Daily, Publications Office of the European Union |
 | **UK Contracts Finder** (`contracts-finder`) | `notices.search`, `notices.buyer_contacts` | UK public sector information; notice text under Open Government Licence — Contracts Finder (UK Cabinet Office) |
@@ -182,11 +188,12 @@ Scholarly papers, preprints, citations, research profiles and repositories.
 
 ## Health & medicine
 
-Clinical trials, healthcare providers, hospitals, drug labels, recalls and global health statistics.
+Clinical trials, healthcare providers, hospitals and their owners, drug labels, recalls and global health statistics.
 
 | Provider | Capabilities | License / attribution |
 |---|---|---|
 | **ClinicalTrials.gov** (`clinicaltrials`) | `studies.search`, `studies.get` | U.S. Government public registry; terms apply — ClinicalTrials.gov / U.S. National Library of Medicine |
+| **CMS Health Facility Ownership** (`cms-ownership`) | `owners.search`, `ownership_changes.search`, `facilities.search` | U.S. Government work; ownership facts are reported by each facility — Centers for Medicare & Medicaid Services (CMS) |
 | **CMS Hospital Provider Cost Report** (`cms-hospitals`) | `hospitals.search` | U.S. Government public data; data.cms.gov terms apply — Centers for Medicare & Medicaid Services (CMS), Hospital Cost Report |
 | **DailyMed** (`dailymed`) | `labels.search` | U.S. Government public data; DailyMed terms apply — DailyMed / U.S. National Library of Medicine |
 | **NPI Registry** (`npi`) | `providers.search`, `providers.get` | U.S. Government public data; NPPES terms apply — Centers for Medicare & Medicaid Services |

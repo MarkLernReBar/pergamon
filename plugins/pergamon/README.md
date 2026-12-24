@@ -40,12 +40,12 @@ Put these in `~/.config/pergamon/.env`, one per line, then restart Claude Code. 
 | Setting | What it unlocks |
 |---|---|
 | `PERGAMON_SOCRATA_APP_TOKEN` | Lists by fleet size, such as *Ohio plumbers with 10 or more trucks*. [Get a free token](https://dev.socrata.com/docs/app-tokens) |
-| `PERGAMON_CONTACT_EMAIL` | Revenue and filings of public companies. The SEC asks callers for a contact address |
+| `PERGAMON_CONTACT_EMAIL` | Revenue, filings and executive changes of public companies. The SEC asks callers for a contact address |
 
 ## What you get
 
 - **22 guides** in `skills/`, starting with [sales research](skills/pergamon-sales-research/SKILL.md) and [prospects](skills/pergamon-prospects/SKILL.md). [See them all](../../docs/skills.md).
-- **The Pergamon MCP server**, declared in `.mcp.json`, with five tools to keep your context small and 1,807 providers and 3,761 operations.
+- **The Pergamon MCP server**, declared in `.mcp.json`, with five tools to keep your context small and 1,814 providers and 3,777 operations.
 - **Commands.** `/pergamon:pergamon-research` investigates a question, `/pergamon:pergamon-providers` finds a source and `/pergamon:pergamon-execute` runs one operation.
 - **A research agent**, `pergamon-data-scout`, for longer lookups.
 

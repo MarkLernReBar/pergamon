@@ -1,6 +1,6 @@
 ---
 name: pergamon-sales-research
-description: Answer specific questions about companies for sales, such as how many trucks they run, warehouse size, revenue, last funding round, software in use or who they are hiring, and build lists by those facts. Covers most industries and says what is not public.
+description: Answer specific questions about companies and markets for sales, such as how many trucks they run, warehouse size, revenue, last funding round, software in use, who they are hiring, how many businesses are in a market or which federal bids are open, and build lists by those facts. Covers most industries and says what is not public.
 ---
 
 # Research any company, or find companies by a fact
@@ -32,26 +32,33 @@ Use `execute` when you need rows or numbers. `read_records` shortens records for
 | Building permits and contractors on jobs | `open-data-finder:datasets.find`<br>`business-licenses:contractors.washington` | Published city by city. A permit shows approval, not that work has started. |
 | New and active business licenses | `open-data-finder:datasets.find`<br>`business-licenses:businesses.search`<br>`texas-tdlr-licenses:licenses.search` | Published by each city or state. A license does not prove a business is open or new. |
 | Health and safety inspections | `open-data-finder:datasets.find` | Published city by city. |
+| Cities, counties, school and special districts | `census-government-units:units.search`<br>`dotgov-domains:domains.search` | Every US local government, with city, website and either population or enrollment. Small bodies show no street address. It has no named contact, phone or budget. |
 | City contracts and vendor payments | `open-data-finder:datasets.find` | Published by some cities and states. |
 | Revenue and financials of public companies | `sec:companies.revenue`<br>`sec:financials.concept`<br>`sec:companies.search` | Public companies that file with the SEC. Use the ticker. Private companies rarely publish revenue. SEC Form D may give a range. Set `PERGAMON_CONTACT_EMAIL`. |
 | Nonprofit and hospital revenue and assets | `propublica-nonprofits:organizations.search`<br>`propublica-nonprofits:organizations.get`<br>`uk-findthatcharity:organizations.search` | US groups that file Form 990. Figures lag by a year or more. |
+| Executive changes, deals and cyber incidents at public companies | `sec-fulltext:events.search` | US public companies that filed a Form 8-K. The filing type shows that something changed, so open it for the name and details. Set `PERGAMON_CONTACT_EMAIL`. |
+| Public companies that name a vendor or topic | `sec-fulltext:filings.search` | The words inside SEC filings since 2001. A mention does not prove a customer or a contract. Set `PERGAMON_CONTACT_EMAIL`. |
 | Private funding rounds | `sec-form-d:offerings.search` | US filings only. Gives the amount, date, investor count and officers. It never names investors, and some rounds are not filed. |
+| Federal agencies that cleared a cloud product | `fedramp-marketplace:products.search`<br>`fedramp-marketplace:agencies.search`<br>`fedramp-marketplace:products.get` | US cloud products in FedRAMP, with agencies, impact level and a sales email when listed. An authorization does not prove a purchase. |
 | Software and security tools a company uses | `dns-tech:records.inspect`<br>`ats-intel:board.analyze`<br>`web-tech:stack.detect` | Clues from DNS, job ads and the website. They can be out of date and miss internal tools. |
 | Open jobs and hiring by team | `ats-intel:board.analyze`<br>`greenhouse:jobs.list`<br>`ashby:board.get`<br>`lever:postings.list`<br>`workday:jobs.search` | Needs the employer's own job board name. Small firms often have none. |
 | Employee counts and workplace injuries | `osha-ita:establishments.search`<br>`dol-form5500:plans.search` | US sites that report to OSHA or have a benefit plan. Each needs a one-time local import. |
 | Retirement and benefit plans | `dol-form5500:plans.search` | US plans that file Form 5500. Needs a one-time local import. |
 | Listed phones, addresses and contacts | `yellowpages:businesses.search`<br>`allbiz:businesses.search`<br>`bbb:businesses.search` | Directory listings can be old. Never present an email or title from one as verified. |
+| How many businesses are in a market | `census-business-counts:establishments.count`<br>`census-business-counts:establishments.top_areas`<br>`census-business-counts:firms.by_size`<br>`census-business-counts:industries.search` | US counts by industry, ZIP code, county, metro and state for 2023. It counts locations or firms and never names them. Look up the industry code first. |
 | Medical practices and clinicians | `npi:providers.search` | US registrations. A registration does not prove an office is open. |
 | Hospital beds | `cms-hospitals:hospitals.search` | US hospitals that file Medicare cost reports. |
 | Bank assets, deposits, branches and owners | `fdic-banks:institutions.search`<br>`fdic-banks:deposits.branches`<br>`fdic-banks:locations.search`<br>`fdic-banks:financials.get` | FDIC-insured banks. Credit unions are not covered. |
 | Customer complaints about lenders | `cfpb-complaints:complaints.aggregate`<br>`cfpb-complaints:complaints.search` | US consumer finance companies. |
-| US federal contracts and grants won | `usaspending:awards.search`<br>`usaspending:awards.get` | Awards already made. It does not list open bids. |
+| Open US federal bids and buyer contacts | `sam-opportunities:notices.search`<br>`sam-opportunities:notices.get` | Federal notices from SAM.gov with deadline, set-aside and the contact named on the notice. The file is up to a day old. State and city bids are not in it. |
+| US federal contracts and grants won | `usaspending:awards.search`<br>`usaspending:awards.get` | Awards already made. Open bids are in sam-opportunities. |
 | Public tenders in Europe | `ted:notices.search` | Tenders above EU publication thresholds. |
 | Public tenders in the UK | `contracts-finder:notices.search` | UK Contracts Finder notices. |
 | Sanctions and denied-party lists | `consolidated-screening-list:entities.search` | US export and sanctions lists. A name match needs an identity check. SAM.gov exclusions are separate. |
 | Court opinions that name a company | `courtlistener:opinions.search` | Published opinions only. Most lawsuits never reach one. Needs a free CourtListener token. Set `PERGAMON_COURTLISTENER_TOKEN`. |
 | Patents a company holds | `epo-patents:patents.by_applicant` | European publications. The applicant name must match the printed one. |
 | Product recalls | `cpsc:recalls.search`<br>`openfda:recalls.search` | Consumer products from CPSC. Food, drugs and devices from FDA. |
+| Owners and sales of hospitals, nursing homes and clinics | `cms-ownership:owners.search`<br>`cms-ownership:ownership_changes.search`<br>`cms-ownership:facilities.search` | US facilities enrolled in Medicare, with owners, officers and dated ownership changes. Facilities report their own owners and most stakes under 5 percent are missing. |
 | Parent companies | `gleif:lei-records.parents`<br>`gleif:lei-records.search` | Entities with a Legal Entity Identifier. Many small private firms have none. |
 | Vendors that process customer data | `trust-center:subprocessors.inspect` | Companies that publish a subprocessor list. |
 <!-- /facts -->
@@ -80,6 +87,28 @@ Send a number to compare numerically and an ISO date string to compare dates. Al
 `select`, because some tables have over 100 columns. If the finder has no match, look for the
 city with `search_capabilities` and use that portal's `datasets.search`.
 
+## Size a market, then pick territories
+
+1. `census-business-counts:industries.search` turns plain words into an industry code. Show the
+   user the code and its name, because the wrong code gives a confident wrong number.
+2. `establishments.count` counts locations in one ZIP code, county, metro or state. A county or
+   metro can be a name, such as `Harris County, TX`.
+   `establishments.top_areas` ranks areas and can require a minimum number of employees.
+3. `firms.by_size` counts companies instead of locations. A chain is one firm and many locations.
+
+These counts never name a business. To get names, search a license table or a directory next.
+
+## Sell to government and health care
+
+- **Public bodies.** `census-government-units:units.search` lists cities, counties and districts by
+  population or enrollment. Check the domain with `dotgov-domains:domains.search`.
+- **Open federal bids.** `sam-opportunities:notices.search` gives the deadline and the contact
+  named on the notice. Past winners of similar work are in `usaspending:awards.search`.
+- **Cloud vendors.** `fedramp-marketplace:products.search` shows which agencies have authorized a
+  product. Check `expired`, because some authorizations have passed their end date.
+- **Facility owners.** Use `cms-ownership:facilities.search`, then pass its `enrollment_id` to
+  `owners.search`. A recent change of ownership is a reason to call.
+
 ## Traps that produce wrong answers
 
 - **Funding.** Check `filings_under_this_name` first. Outside funds often borrow a company's name.
@@ -95,6 +124,12 @@ city with `search_capabilities` and use that portal's `datasets.search`.
 - **Software.** A DNS record can outlast a subscription. A job ad can name a tool the company
   sells or integrates with. Say "signs of", and quote the evidence.
 - **Hiring.** A posting count is today's open jobs, not growth. Compare two dates for a trend.
+- **Market counts.** Do not add areas, industries or firm sizes that overlap. A missing area can
+  still hold one or two businesses.
+- **Federal bids.** Contacts are buying staff, not end users. Open the notice before acting,
+  because the file can be a day old.
+- **Filing words.** A company that mentions a vendor may be a rival, partner or customer. Quote the
+  sentence. An 8-K filed under executive changes may report a departure or only a pay change.
 - **Permits and licenses.** They show approval, not spending, opening or intent.
 - **Nothing found** means this source has no record. It does not mean the fact is false.
 
@@ -104,8 +139,8 @@ city with `search_capabilities` and use that portal's `datasets.search`.
 - Aircraft a company owns: FAA registry
 - Vessels a company runs: Coast Guard vessel records
 - Plant emissions and chemicals: EPA facility data
-- Open US federal bids and certifications: SAM.gov
-- School enrollment and budgets: NCES
+- US small-business certifications and supplier registrations: SAM.gov entity records
+- School budgets and staffing: NCES
 - Clinic patient volume, ratings and drug company payments: CMS
 - Credit union size: NCUA call reports
 - Power plant output and utility areas: EIA

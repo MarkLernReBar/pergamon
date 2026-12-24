@@ -2067,21 +2067,24 @@
   "fact": "ownership",
   "answer": "partial",
   "routes": [
+   "cms-ownership:owners.search",
    "gleif:lei-records.parents",
    "gleif:lei-records.search"
   ],
   "call": {
-   "provider": "gleif",
-   "capability": "lei-records.search",
+   "provider": "cms-ownership",
+   "capability": "owners.search",
    "options": {
-    "query": "Kaiser Foundation Hospitals",
+    "facility_type": "rural_health_clinic",
+    "owner": "Ochsner",
+    "owner_type": "organization",
     "limit": 3
    }
   },
   "expect": [
-   "count"
+   "owners.0.owner"
   ],
-  "note": "Covers entities with an LEI."
+  "note": "Covers clinics enrolled in Medicare as rural or community health clinics. A private practice is not in the file."
  },
  {
   "id": "s089",
@@ -3416,13 +3419,25 @@
   "id": "s149",
   "industry": "Schools and universities",
   "kind": "lookup",
-  "question": "How many students are enrolled in this district?",
+  "question": "How many students are enrolled in Houston ISD?",
   "fact": "enrollment",
-  "answer": "gap",
-  "routes": [],
-  "call": null,
-  "expect": [],
-  "note": "NCES data is public and not connected yet."
+  "answer": "full",
+  "routes": [
+   "census-government-units:units.search"
+  ],
+  "call": {
+   "provider": "census-government-units",
+   "capability": "units.search",
+   "options": {
+    "query": "Houston Independent School District",
+    "state": "TX",
+    "limit": 3
+   }
+  },
+  "expect": [
+   "units.0.enrollment"
+  ],
+  "note": null
  },
  {
   "id": "s150",
@@ -3635,11 +3650,22 @@
   "kind": "find",
   "question": "Which federal bids are open right now?",
   "fact": "open bids",
-  "answer": "gap",
-  "routes": [],
-  "call": null,
-  "expect": [],
-  "note": "SAM.gov needs a free key and is not connected yet."
+  "answer": "full",
+  "routes": [
+   "sam-opportunities:notices.search"
+  ],
+  "call": {
+   "provider": "sam-opportunities",
+   "capability": "notices.search",
+   "options": {
+    "query": "janitorial",
+    "limit": 5
+   }
+  },
+  "expect": [
+   "notices.0.deadline"
+  ],
+  "note": null
  },
  {
   "id": "s160",

@@ -78,6 +78,25 @@
    "exclude": "\\brecipes?\\b"
   },
   {
+   "id": "public_bodies",
+   "label": "Cities, counties, school and special districts",
+   "ask": "Texas school districts with over 50,000 students",
+   "routes": [
+    "census-government-units:units.search",
+    "dotgov-domains:domains.search"
+   ],
+   "needs": null,
+   "limits": "Every US local government, with city, website and either population or enrollment. Small bodies show no street address. It has no named contact, phone or budget.",
+   "match": [
+    "\\b(?:school|water|fire|library|utility|transit|hospital|special|park|sewer|irrigation) districts?\\b",
+    "\\b(?:cities|towns|counties|municipalit(?:y|ies)|townships|local governments?)\\b.*\\b(?:population|residents|people|over|under|between|largest|biggest|smallest|websites?)\\b",
+    "\\b(?:largest|biggest|smallest)\\b.*\\b(?:cities|towns|counties|municipalities|townships)\\b",
+    "\\bstudents\\b.*\\b(?:enrolled|district)\\b",
+    "\\b(?:official|\\.gov)\\b.*\\b(?:website|domain)s?\\b.*\\b(?:city|county|town|agency|government|state)\\b"
+   ],
+   "exclude": "\\b(?:tables?|datasets?|open data|network equipment|spend\\w*|pay\\w*|vendors?|contracts? (?:end|expire)\\w*|permits?|bids?|weather|property|parcels?|assessors?|buying|europe\\w*|uk|crime|budget|hiring|boundar(?:y|ies)|bank\\w*|trucks?|licen[cs]\\w*|worldwide|world|internet service)\\b"
+  },
+  {
    "id": "city_vendors",
    "label": "City contracts and vendor payments",
    "ask": "Vendors the City of Chicago pays",
@@ -125,6 +144,39 @@
    "exclude": "\\b(?:beds?|grants?|parent)\\b"
   },
   {
+   "id": "company_events",
+   "label": "Executive changes, deals and cyber incidents at public companies",
+   "ask": "Which public companies announced a new CFO this week",
+   "routes": [
+    "sec-fulltext:events.search"
+   ],
+   "needs": "PERGAMON_CONTACT_EMAIL",
+   "limits": "US public companies that filed a Form 8-K. The filing type shows that something changed, so open it for the name and details.",
+   "match": [
+    "\\b(?:new|appointed|hired|named|announced|replaced|lost|changed)\\b.*\\b(?:cfo|ceo|cto|cio|coo|ciso|cmo|cro|chief \\w+(?: \\w+)? officer|executives?)\\b",
+    "\\b(?:executive|leadership|management) (?:changes?|departures?|turnover)\\b",
+    "\\b(?:cfo|ceo|cto|cio|coo|ciso|cmo)\\b.*\\b(?:left|leaving|resign\\w*|depart\\w*|step\\w* down|changes?)\\b",
+    "\\b(?:public )?compan(?:y|ies)\\b.*\\b(?:cyber ?(?:security )?(?:incidents?|attacks?)|data breach\\w*|hacked)\\b",
+    "\\bpublic compan(?:y|ies)\\b.*\\b(?:acqui\\w+|layoffs?|laying off|bankrupt\\w*|merg\\w+|restat\\w+)\\b"
+   ],
+   "exclude": "\\b(?:nonprofits?|private(?:ly)?|uk|europe\\w*|papers?|revenue|vulnerabilit\\w+|cve)\\b"
+  },
+  {
+   "id": "filing_mentions",
+   "label": "Public companies that name a vendor or topic",
+   "ask": "Which public companies mention Snowflake in annual reports",
+   "routes": [
+    "sec-fulltext:filings.search"
+   ],
+   "needs": "PERGAMON_CONTACT_EMAIL",
+   "limits": "The words inside SEC filings since 2001. A mention does not prove a customer or a contract.",
+   "match": [
+    "\\b(?:mentions?|mentioned|names?|cites?|discuss\\w*|disclos\\w+|say|says)\\b.*\\b(?:10-?ks?|8-?ks?|sec filings?|annual reports?|filings)\\b",
+    "\\b(?:10-?ks?|sec filings?|annual reports?|filings)\\b.*\\b(?:mention(?:s|ing)?|that (?:name|cite)|contain\\w*)\\b"
+   ],
+   "exclude": "\\b(?:courts?|opinions?|patents?|nonprofits?|form 990|uk|canad\\w+)\\b"
+  },
+  {
    "id": "funding",
    "label": "Private funding rounds",
    "ask": "A startup's last round and its size",
@@ -137,6 +189,24 @@
     "\\b(?:funding rounds?|last round|private round|series [a-e]\\b|venture capital|seed round|investment rounds?|rais(?:e|ed|ing)|form d|fundrais(?:e|ed)|who invested|investors?)\\b"
    ],
    "exclude": "\\b(?:nonprofits?|charit\\w+|fundraisers?|grants?|nih|crypto|protein|weather|flag|exception|errors?)\\b"
+  },
+  {
+   "id": "fedramp",
+   "label": "Federal agencies that cleared a cloud product",
+   "ask": "Which federal agencies have authorized Okta",
+   "routes": [
+    "fedramp-marketplace:products.search",
+    "fedramp-marketplace:agencies.search",
+    "fedramp-marketplace:products.get"
+   ],
+   "needs": null,
+   "limits": "US cloud products in FedRAMP, with agencies, impact level and a sales email when listed. An authorization does not prove a purchase.",
+   "match": [
+    "\\bfedramp\\b",
+    "\\b(?:which|what) (?:us |u\\.s\\. )?(?:federal |government )?agenc(?:y|ies)\\b.*\\b(?:use|uses|using|authorized|cleared|approved)\\b",
+    "\\b(?:cloud|software|saas)\\b.*\\b(?:authorized|approved|cleared) (?:for|by) (?:the )?(?:government|federal|va|dod|dhs|hhs)\\b"
+   ],
+   "exclude": "\\b(?:uk|europe\\w*|staffing|insurance|advertising)\\b"
   },
   {
    "id": "software",
@@ -221,6 +291,26 @@
    "exclude": "\\b(?:tender|notice|federal|parliament|senator|officials?)\\b"
   },
   {
+   "id": "market_size",
+   "label": "How many businesses are in a market",
+   "ask": "How many dentists are in Texas",
+   "routes": [
+    "census-business-counts:establishments.count",
+    "census-business-counts:establishments.top_areas",
+    "census-business-counts:firms.by_size",
+    "census-business-counts:industries.search"
+   ],
+   "needs": null,
+   "limits": "US counts by industry, ZIP code, county, metro and state for 2023. It counts locations or firms and never names them. Look up the industry code first.",
+   "match": [
+    "\\bhow many (?:\\w+[ -]){0,3}(?:business(?:es)?|compan(?:y|ies)|firms?|establishments?|shops?|stores?|restaurants?|offices?|dentists?|plumbers?|electricians?|contractors?|manufacturers?|agenc(?:y|ies)|salons?|gyms?|law firms|clinics?|bars|hotels?|warehouses?|roofers?|landscapers?|daycares?|dealers?(?:hips?)?|garages|bakeries|breweries|pharmacies|accountants|veterinarians|vets)\\b(?: \\w+){0,6} (?:in|across|nationwide|there|with|have|employ)\\b",
+    "\\bnumber of (?:\\w+[ -]){0,3}(?:business(?:es)?|compan(?:y|ies)|firms?|establishments?|shops?|stores?|restaurants?|offices?|dentists?|plumbers?|electricians?|contractors?|manufacturers?|agenc(?:y|ies)|salons?|gyms?|law firms|clinics?|bars|hotels?|warehouses?|roofers?|landscapers?|daycares?|dealers?(?:hips?)?|garages|bakeries|breweries|pharmacies|accountants|veterinarians|vets)\\b(?: \\w+){0,3} (?:in|by|per)\\b",
+    "\\b(?:market siz\\w+|size of the market|total addressable|addressable market|business density|naics codes?)\\b",
+    "\\b(?:zip codes?|counties|metros?|metro areas|states|territor(?:y|ies))\\b.*\\b(?:most|highest number of|densest)\\b.*\\b(?:business(?:es)?|compan(?:y|ies)|firms?|establishments?|shops?|stores?|restaurants?|offices?|dentists?|plumbers?|electricians?|contractors?|manufacturers?|agenc(?:y|ies)|salons?|gyms?|law firms|clinics?|bars|hotels?|warehouses?|roofers?|landscapers?|daycares?|dealers?(?:hips?)?|garages|bakeries|breweries|pharmacies|accountants|veterinarians|vets)\\b"
+   ],
+   "exclude": "\\b(?:does (?:this|the|a|our)|do we|this (?:company|chain|bank|group|firm)|employees does|own|licen[cs]\\w*|permits?|uk|france|french|canada|europe\\w*|publicly traded|federal agenc(?:y|ies)|trucks?|beds?|complain\\w*|fail\\w*|inspections?|filings?|hiring)\\b"
+  },
+  {
    "id": "medical_practices",
    "label": "Medical practices and clinicians",
    "ask": "Dental practices in Phoenix",
@@ -281,6 +371,24 @@
    "exclude": null
   },
   {
+   "id": "open_bids",
+   "label": "Open US federal bids and buyer contacts",
+   "ask": "Open federal bids for janitorial services in Texas",
+   "routes": [
+    "sam-opportunities:notices.search",
+    "sam-opportunities:notices.get"
+   ],
+   "needs": null,
+   "limits": "Federal notices from SAM.gov with deadline, set-aside and the contact named on the notice. The file is up to a day old. State and city bids are not in it.",
+   "match": [
+    "\\b(?:federal|sam\\.gov|us government|u\\.s\\. government|army|navy|air force|dod|va|gsa)\\b.*\\b(?:bids?|solicitations?|rfps?|rfqs?|contract opportunit(?:y|ies)|opportunit(?:y|ies)|set-?asides?|tenders?)\\b",
+    "\\b(?:bids?|solicitations?|rfps?|rfqs?|contract opportunit(?:y|ies)|opportunit(?:y|ies)|set-?asides?|tenders?)\\b.*\\b(?:federal|sam\\.gov|naics|army|navy|air force|dod|us government)\\b",
+    "\\b(?:small[- ]business|sdvosb|hubzone|8\\(?a\\)?|wosb) set-?asides?\\b",
+    "\\bcontracting officers?\\b"
+   ],
+   "exclude": "\\b(?:uk|british|europe\\w*|eu|canad\\w+|federal register|proposed rules?|won|awarded to)\\b"
+  },
+  {
    "id": "federal_contracts",
    "label": "US federal contracts and grants won",
    "ask": "What a company has won in federal contracts",
@@ -289,7 +397,7 @@
     "usaspending:awards.get"
    ],
    "needs": null,
-   "limits": "Awards already made. It does not list open bids.",
+   "limits": "Awards already made. Open bids are in sam-opportunities.",
    "match": [
     "\\b(?:federal (?:contracts?|agencies buying|grants?)|defen[cs]e contracts?|government contracts? (?:won|awarded)|won?i?n(?:ning)? .*contracts?)\\b"
    ],
@@ -381,6 +489,23 @@
    "exclude": "\\b(?:cars?|vehicles?|drug|food|device|medicine|producer|tires?)\\b"
   },
   {
+   "id": "facility_owners",
+   "label": "Owners and sales of hospitals, nursing homes and clinics",
+   "ask": "Nursing homes owned by private equity",
+   "routes": [
+    "cms-ownership:owners.search",
+    "cms-ownership:ownership_changes.search",
+    "cms-ownership:facilities.search"
+   ],
+   "needs": null,
+   "limits": "US facilities enrolled in Medicare, with owners, officers and dated ownership changes. Facilities report their own owners and most stakes under 5 percent are missing.",
+   "match": [
+    "\\b(?:owns?|owned|owners?|ownership|private equity|reits?|bought|sold|acquired|changed hands|changes? of ownership|board members|directors)\\b.*\\b(?:hospitals?|nursing homes?|skilled nursing|hospices?|home health (?:agenc(?:y|ies)|compan(?:y|ies))|surgery centers?|clinics?|health cent(?:er|re)s?)\\b",
+    "\\b(?:hospitals?|nursing homes?|skilled nursing|hospices?|home health (?:agenc(?:y|ies)|compan(?:y|ies))|surgery centers?|clinics?|health cent(?:er|re)s?)\\b.*\\b(?:owns?|owned|owners?|ownership|private equity|reits?|bought|sold|acquired|changed hands|changes? of ownership|board members|directors)\\b"
+   ],
+   "exclude": "\\b(?:beds?|equipment|imaging|machines?|devices?|software|systems? (?:does|do)|patients?|veterinar\\w+|vets?|animal|trials?|stud(?:y|ies)|building|warehouse)\\b"
+  },
+  {
    "id": "ownership",
    "label": "Parent companies",
    "ask": "Who owns a supplier",
@@ -427,13 +552,13 @@
    "source": "EPA facility data"
   },
   {
-   "id": "open_bids",
-   "label": "Open US federal bids and certifications",
-   "source": "SAM.gov"
+   "id": "certifications",
+   "label": "US small-business certifications and supplier registrations",
+   "source": "SAM.gov entity records"
   },
   {
-   "id": "enrollment",
-   "label": "School enrollment and budgets",
+   "id": "school_budgets",
+   "label": "School budgets and staffing",
    "source": "NCES"
   },
   {

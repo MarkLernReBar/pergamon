@@ -297,6 +297,8 @@ _DETAILS = {
     ("gleif", "lei-records.search"): ("lei-records.get", "lei", "lei"),
     ("wikidata", "entities.search"): ("entities.get", "wikidata", "id"),
     ("usaspending", "awards.search"): ("awards.get", "generated_internal_id", "award_id"),
+    ("sam-opportunities", "notices.search"): ("notices.get", "notice_id", "notice_id"),
+    ("fedramp-marketplace", "products.search"): ("products.get", "fedramp_id", "fedramp_id"),
     ("clinicaltrials", "studies.search"): ("studies.get", "nct", "nct_id"),
     ("datacite", "dois.search"): ("dois.get", "doi", "doi"),
 }
@@ -506,6 +508,12 @@ def _related(item: Primitive) -> list[ExecuteRequest]:
     return calls
 
 
+# These adapters say what their records cannot prove in one plain "note".
+_NOTED_SOURCES = frozenset({
+    "fmcsa-fleets", "sec-form-d", "census-business-counts", "census-government-units",
+    "dotgov-domains", "fedramp-marketplace", "cms-ownership", "sec-fulltext", "sam-opportunities",
+})
+
 # Promote only named, decision-relevant fields. Keep arbitrary upstream attributes out.
 _SOURCE_FACTS = {
     "fmcsa-fleets": (
@@ -522,6 +530,34 @@ _SOURCE_FACTS = {
         "first_sale_date", "investor_count", "revenue_range", "industry", "investment_fund_type",
         "is_amendment", "officers_and_directors", "issuer_city", "issuer_state", "issuer_phone",
         "business_locations", "details_error",
+    ),
+    "census-business-counts": (
+        "naics", "industry", "area_name", "year", "min_employees", "locations", "is_minimum",
+        "could_be_up_to", "company_employees", "overlaps_other_rows", "firms", "total_employees",
+        "annual_payroll_usd",
+    ),
+    "census-government-units": (
+        "unit_type", "state", "county", "population", "population_year", "enrollment",
+        "enrollment_year", "domain", "contact_title", "active",
+    ),
+    "dotgov-domains": ("suborganization", "domain_type", "city", "state", "listed_on"),
+    "fedramp-marketplace": (
+        "status", "authorized_on", "impact_level", "certification_class", "agency_count",
+        "expired_agency_count", "agencies", "sales_email", "small_business", "product_count",
+        "expired_product_count", "parent_agency",
+    ),
+    "cms-ownership": (
+        "facility", "facility_state", "ccn", "owner", "owner_type", "owner_title", "role_text",
+        "percent", "since", "private_equity", "reit", "effective_date", "change_type_text",
+        "buyer", "seller", "chain", "enrollment_id",
+    ),
+    "sam-opportunities": (
+        "notice_type", "solicitation_number", "department", "agency", "office", "deadline",
+        "deadline_note", "set_aside", "naics", "state", "state_note", "place_of_performance",
+        "contacts", "awardee", "awardee_note", "awardee_city", "awardee_state", "award_amount",
+    ),
+    "sec-fulltext": (
+        "ticker", "form", "filed", "period", "items", "matched_documents", "filing_index_url",
     ),
     "osha-ita": (
         "establishment_name", "annual_average_employees", "total_hours_worked", "year_filing_for",
@@ -756,7 +792,7 @@ def _passage(text: str, query: str) -> str | None:
     return best
 
 
-_MAILBOX_KEYS = frozenset({"email", "emails"})
+_MAILBOX_KEYS = frozenset({"email", "emails", "sales_email"})
 _MAILBOX_MAX_LENGTH = 254
 _MAILBOX_LIMIT = 5
 
@@ -1033,7 +1069,7 @@ class Research:
                     limits = response.data.get("notes")
                     if call.provider == "us-reports":
                         incomplete = response.data.get("metadata_available") is False
-                elif call.provider in {"fmcsa-fleets", "sec-form-d"}:
+                elif call.provider in _NOTED_SOURCES:
                     limits = response.data.get("note")
                 elif call.provider == "census-boundaries":
                     limits = response.data.get("caveats")

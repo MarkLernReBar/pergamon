@@ -8,12 +8,12 @@ and task cards by these categories.
 |---|---:|---:|---:|---|
 | **Business & contacts** | 26 | 40 | 11 | Company directories, legal-entity registries, listed contacts, nonprofit records and professional registrations. |
 | **Licensing & compliance** | 3 | 4 | 3 | Occupational and business licenses, franchise-tax account status and local permit registers. |
-| **Finance & markets** | 20 | 40 | 14 | Company filings and financial statements, banks, exchange rates, crypto, macro statistics and consumer complaints. |
-| **Government & law** | 17 | 28 | 11 | Legislation, parliaments, courts, regulations, recalls, patents, elections and government publications. |
-| **Procurement & spending** | 5 | 7 | 4 | Public contracts, tenders, awards, recipients and government spending. |
+| **Finance & markets** | 22 | 46 | 18 | Company filings and the words inside them, financial statements, banks, exchange rates, crypto, business counts by industry, macro statistics and consumer complaints. |
+| **Government & law** | 19 | 30 | 13 | Local governments and school districts, legislation, parliaments, courts, regulations, recalls, patents, elections and government publications. |
+| **Procurement & spending** | 7 | 12 | 6 | Open bids, public contracts, tenders, awards, recipients, government spending and cloud products cleared for federal use. |
 | **Jobs & careers** | 13 | 21 | 2 | Public job boards and employer vacancy pages. |
 | **Research & academia** | 22 | 39 | 11 | Scholarly papers, preprints, citations, research profiles and repositories. |
-| **Health & medicine** | 6 | 11 | 5 | Clinical trials, healthcare providers, hospitals, drug labels, recalls and global health statistics. |
+| **Health & medicine** | 7 | 14 | 7 | Clinical trials, healthcare providers, hospitals and their owners, drug labels, recalls and global health statistics. |
 | **Science & biotech** | 9 | 17 | 6 | Biodiversity, proteins, molecules, structures, species and consumer product composition. |
 | **Science & space** | 3 | 6 | 1 | Space launches, missions, satellites and orbital positions. |
 | **Environment & weather** | 10 | 15 | 6 | Weather, forecasts, floods, storms, earthquakes, fires, elevation, water and environmental hazards. |
@@ -55,39 +55,39 @@ Occupational and business licenses, franchise-tax account status and local permi
 
 ### Finance & markets
 
-Company filings and financial statements, banks, exchange rates, crypto, macro statistics and consumer complaints.
+Company filings and the words inside them, financial statements, banks, exchange rates, crypto, business counts by industry, macro statistics and consumer complaints.
 
 **Example question:** Read a company's SEC filing or check bank, exchange-rate or macro statistics.
 
-**Keywords:** filings, SEC, EDGAR, XBRL, financial statements, stock, crypto, exchange rate, bank, FDIC, inflation, unemployment, GDP, trade, consumer complaints
+**Keywords:** filings, SEC, EDGAR, XBRL, financial statements, stock, crypto, exchange rate, bank, FDIC, inflation, unemployment, GDP, trade, consumer complaints, market size, NAICS, number of businesses
 
 **Task cards:** Read company filings · Track private funding rounds · Explore historical XBRL facts · Compare exchange rates · Check a bank’s finances · Compare bank branch deposits · Track economic indicators · Track monthly unemployment · Track US public debt · Compare bank complaints · Compare crypto markets · Track trade and inflation · …
 
-**Provider examples:** `cfpb-complaints`, `coinbase-exchange`, `coingecko`, `coinpaprika`, `dbnomics`
+**Provider examples:** `census-business-counts`, `cfpb-complaints`, `coinbase-exchange`, `coingecko`, `coinpaprika`
 
 ### Government & law
 
-Legislation, parliaments, courts, regulations, recalls, patents, elections and government publications.
+Local governments and school districts, legislation, parliaments, courts, regulations, recalls, patents, elections and government publications.
 
 **Example question:** Find a court opinion, regulation, patent or parliamentary record.
 
-**Keywords:** law, legislation, bill, parliament, congress, court, opinion, regulation, eCFR, Federal Register, recall, patent, election, campaign finance, safety
+**Keywords:** law, legislation, bill, parliament, congress, court, opinion, regulation, eCFR, Federal Register, recall, patent, election, campaign finance, safety, city, county, school district, special district, .gov
 
-**Task cards:** Follow state bills · Track federal rules · Read court opinions · Explore parliaments · Check product recalls · Check a European patent publication · Find a Supreme Court case by citation · Read a historical US Reports opinion · Check a Washington State bill by number · Read the history of a Washington bill · Check a US political committee’s finances
+**Task cards:** Follow state bills · Track federal rules · Read court opinions · Explore parliaments · Check product recalls · Check a European patent publication · Find a Supreme Court case by citation · Read a historical US Reports opinion · Check a Washington State bill by number · Read the history of a Washington bill · Check a US political committee’s finances · List cities, counties and school districts · …
 
-**Provider examples:** `courtlistener`, `cpsc`, `brazil-camara`, `ecfr`, `epo-patents`
+**Provider examples:** `dotgov-domains`, `census-government-units`, `courtlistener`, `cpsc`, `brazil-camara`
 
 ### Procurement & spending
 
-Public contracts, tenders, awards, recipients and government spending.
+Open bids, public contracts, tenders, awards, recipients, government spending and cloud products cleared for federal use.
 
 **Example question:** Find a federal contract award or public procurement notice.
 
-**Keywords:** procurement, tender, contract, award, grant, spending, recipient, buyer, notice, equipment sale
+**Keywords:** procurement, tender, contract, award, grant, spending, recipient, buyer, notice, equipment sale, bid, solicitation, set-aside, FedRAMP, SAM.gov
 
-**Task cards:** Find public contracts · Trace federal spending · Check fleet equipment resale prices · Find a UK buyer's published contact mailbox
+**Task cards:** Find public contracts · Trace federal spending · Check fleet equipment resale prices · Find a UK buyer's published contact mailbox · See which agencies cleared a cloud product · Find open US federal bids
 
-**Provider examples:** `fleet-sales`, `ted`, `contracts-finder`, `usaspending`, `worldbank-procurement`
+**Provider examples:** `fedramp-marketplace`, `sam-opportunities`, `fleet-sales`, `ted`, `contracts-finder`
 
 ### Jobs & careers
 
@@ -115,15 +115,15 @@ Scholarly papers, preprints, citations, research profiles and repositories.
 
 ### Health & medicine
 
-Clinical trials, healthcare providers, hospitals, drug labels, recalls and global health statistics.
+Clinical trials, healthcare providers, hospitals and their owners, drug labels, recalls and global health statistics.
 
 **Example question:** Find a clinician's NPI record, a clinical trial or a drug label.
 
-**Keywords:** health, medical, doctor, physician, NPI, provider, clinical trial, hospital, drug, label, FDA, recall, medicine, WHO
+**Keywords:** health, medical, doctor, physician, NPI, provider, clinical trial, hospital, drug, label, FDA, recall, medicine, WHO, nursing home, owner, private equity, change of ownership
 
-**Task cards:** Find clinical trials · Find labels & recalls · Find healthcare providers · Compare hospital bed counts · Find health indicators
+**Task cards:** Find clinical trials · Find labels & recalls · Find healthcare providers · Compare hospital bed counts · Find health indicators · Find who owns a hospital or nursing home · Track hospitals and nursing homes that changed hands
 
-**Provider examples:** `clinicaltrials`, `cms-hospitals`, `dailymed`, `npi`, `openfda`
+**Provider examples:** `clinicaltrials`, `cms-ownership`, `cms-hospitals`, `dailymed`, `npi`
 
 ### Science & biotech
 

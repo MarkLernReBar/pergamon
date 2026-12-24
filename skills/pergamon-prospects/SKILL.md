@@ -15,6 +15,9 @@ only if the event to look for is unclear. Otherwise pick a route and preview it.
 | A company changing software | `research(topic="agent", query="Search job descriptions for \"HubSpot to Salesforce\" on https://jobs.ashbyhq.com/docplanner")` |
 | Businesses of one kind in a US city | `research(topic="agent", query="Find plumbers in Austin, TX")` |
 | Companies by size, fleet, building, funding or software | Read `pergamon-sales-research` |
+| Open US federal bids | `sam-opportunities:notices.search` |
+| Hospitals and nursing homes that just changed hands | `cms-ownership:ownership_changes.search` |
+| Cities, counties and school districts by size | `census-government-units:units.search` |
 | New licenses or permits in another city | `open-data-finder:datasets.find`, then `records.query` with a date filter |
 | Contractors, tenders or awards elsewhere | `search_capabilities` with the city, state or register |
 

@@ -32,7 +32,7 @@ from pydantic import (
 
 from pergamon.config import Settings
 from pergamon.contracts import AdapterResult, CapabilityDescriptor, Page, ProviderDescriptor
-from pergamon.errors import ProviderNotConfigured, UpstreamError
+from pergamon.errors import ProviderNotConfigured, UpstreamError, UpstreamRejected
 from pergamon.http import HttpGateway, ensure_success
 from pergamon.primitive_utils import parse_datetime, text_value
 from pergamon.primitives import Filing, Link, Primitive
@@ -703,6 +703,13 @@ class SecFullTextAdapter(SourceAdapter):
             },
             allowed_hosts=HOSTS,
         )
+        if response.status_code == 403:
+            raise UpstreamRejected(
+                "The SEC refused the request with HTTP 403, although it named "
+                "PERGAMON_CONTACT_EMAIL. It may not accept that address, or it may limit a shared "
+                "or cloud network. Check the address, or run Pergamon on your own network",
+                upstream_status=403,
+            )
         ensure_success(response, provider=self.provider_id)
         payload = as_object(response.json())
         shards = payload.get("_shards")

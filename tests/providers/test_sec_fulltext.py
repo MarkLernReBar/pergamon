@@ -698,7 +698,7 @@ async def test_contact_is_declared_and_refusal_is_reported(settings) -> None:
         agents.append(request.headers["user-agent"])
         return httpx.Response(403)
 
-    with pytest.raises(UpstreamRejected, match="403"):
+    with pytest.raises(UpstreamRejected, match="shared or cloud network"):
         await call_adapter(adapter_for(settings, refuse), "filings.search", {"query": "Snowflake"})
     assert agents == [f"{settings.user_agent_header} data@example.org"]
 

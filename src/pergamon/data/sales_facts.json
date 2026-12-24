@@ -86,7 +86,7 @@
     "dotgov-domains:domains.search"
    ],
    "needs": null,
-   "limits": "Every US local government, with city, website and either population or enrollment. Small bodies show no street address. It has no named contact, phone or budget.",
+   "limits": "Every US local government, with address, website and either population or enrollment. A small body may list a private home. It has no phone or budget.",
    "match": [
     "\\b(?:school|water|fire|library|utility|transit|hospital|special|park|sewer|irrigation) districts?\\b",
     "\\b(?:cities|towns|counties|municipalit(?:y|ies)|townships|local governments?)\\b.*\\b(?:population|residents|people|over|under|between|largest|biggest|smallest|websites?)\\b",
@@ -200,7 +200,7 @@
     "fedramp-marketplace:products.get"
    ],
    "needs": null,
-   "limits": "US cloud products in FedRAMP, with agencies, impact level and a sales email when listed. An authorization does not prove a purchase.",
+   "limits": "US cloud products in FedRAMP, with agencies, impact level and the sales, security and official contacts a vendor lists. An authorization does not prove a purchase.",
    "match": [
     "\\bfedramp\\b",
     "\\b(?:which|what) (?:us |u\\.s\\. )?(?:federal |government )?agenc(?:y|ies)\\b.*\\b(?:use|uses|using|authorized|cleared|approved)\\b",

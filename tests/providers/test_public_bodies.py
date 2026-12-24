@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import io
-import json
 import re
 import zipfile
 from xml.sax.saxutils import escape
@@ -318,10 +317,11 @@ async def test_a_county_row_is_normalized(settings) -> None:
             "school_level": None,
             "state": "TX",
             "county": "Travis",
-            "address": "PO BOX 10 STE B, AUSTIN, TX 78701-1748",
+            "address": "PO BOX 10, STE B, AUSTIN, TX 78701-1748",
             "address_note": None,
             "city": "Austin",
             "website": "http://www.traviscounty.example.org/",
+            "published_website": "HTTP://www.TravisCounty.example.org/",
             "domain": "traviscounty.example.org",
             "website_note": None,
             "population": 1363767,
@@ -332,6 +332,7 @@ async def test_a_county_row_is_normalized(settings) -> None:
             "contact_title_note": None,
             "active": True,
             "parent_name": None,
+            "published_parent_name": None,
             "parent_type": None,
             "parent_census_government_id": None,
             "census_government_id": "191593",
@@ -339,6 +340,7 @@ async def test_a_county_row_is_normalized(settings) -> None:
             "county_fips": "48453",
             "place_fips": None,
             "county_subdivision_fips": None,
+            "published_place_code": "99453",
             "source_sheet": "General Purpose",
             "source_url": source,
         }
@@ -346,14 +348,14 @@ async def test_a_county_row_is_normalized(settings) -> None:
     assert result.data["count"] == result.data["total"] == 1
     assert result.data["file_published"] == "2026-09-15"
     assert "2026-06-30" in result.data["file_period"]
-    assert "no phone, email or budget" in result.data["note"]
+    assert "no column for phone, email or budget" in result.data["note"]
     assert result.source_urls == [source]
     item = result.primitives[0]
     assert item.kind == "organization"
     assert item.id == "census-government-units:191593"
     assert item.legal_name is None
     assert item.location == "Austin, TX"
-    assert item.headquarters == "PO BOX 10 STE B, AUSTIN, TX 78701-1748"
+    assert item.headquarters == "PO BOX 10, STE B, AUSTIN, TX 78701-1748"
     assert item.website == "http://www.traviscounty.example.org/"
     assert item.industry == "County government"
     assert item.identifiers == {
@@ -389,23 +391,24 @@ async def test_shared_and_broken_websites_do_not_become_a_domain(census) -> None
     assert rows["200001"]["domain"] is None
     assert rows["200002"]["domain"] is None
     assert rows["200003"]["website"] is None
-    assert "http://www./lakeway.example.org" in rows["200003"]["website_note"]
+    assert rows["200003"]["published_website"] == "http://www./lakeway.example.org"
+    assert "does not read as a web address" in rows["200003"]["website_note"]
     assert rows["300001"]["domain"] == "austinschools.example.org"
     assert rows["100006"]["website"] is None
-    assert "email" in rows["100006"]["website_note"]
 
 
-async def test_people_and_mailboxes_are_left_out(census) -> None:
+async def test_people_and_mailboxes_are_shown_with_a_label(census) -> None:
     result = await census(state="TX", active_only=False, limit=100)
     rows = {row["census_government_id"]: row for row in result.data["units"]}
-    assert rows["200001"]["contact_title"] is None
-    assert "left out" in rows["200001"]["contact_title_note"]
-    assert rows["200003"]["address"] == "PO BOX 7, AUSTIN, TX 78701"
+    assert rows["200001"]["contact_title"] == "JANE EXAMPLE, TREASURER"
+    assert rows["200001"]["contact_title_note"] == "This may name a person or a firm."
+    assert rows["200003"]["address"] == "PO BOX 7 ATTN: JANE EXAMPLE, AUSTIN, TX 78701"
+    assert rows["200003"]["address_note"] == "This may be a private home or name a person."
+    assert rows["100006"]["published_website"] == "mayor@example.org"
+    assert "may be a personal mailbox" in rows["100006"]["website_note"]
     assert rows["500001"]["contact_title"] is None
     assert rows["500001"]["contact_title_note"] is None
-    printed = result.model_dump_json()
-    assert "JANE" not in printed.upper()
-    assert "@" not in printed
+    assert "left out" not in result.model_dump_json()
 
 
 async def test_blank_cells_stay_null_and_zero_stays_zero(census) -> None:
@@ -429,6 +432,7 @@ async def test_blank_cells_stay_null_and_zero_stays_zero(census) -> None:
     # The workbook holds this ZIP as a number, which loses its leading zero.
     assert pension["address"].endswith("TX 08701")
     assert (pension["parent_name"], pension["parent_type"]) == ("Texas", "state")
+    assert pension["function"] == "Public employees retirement systems"
     assert pension["county_fips"] is None
 
 
@@ -468,6 +472,7 @@ async def test_dormant_bodies_and_dependent_schools_are_announced(census) -> Non
     dependent = await census(unit_type="dependent_school_district", state="MO")
     row = dependent.data["units"][0]
     assert row["parent_name"] == "County of St Louis"
+    assert row["published_parent_name"] == "ST LOUIS"
     assert row["parent_type"] == "county"
     assert row["parent_census_government_id"] == "100004"
 
@@ -590,6 +595,8 @@ async def test_a_domain_row_is_normalized(settings) -> None:
             "city": "Washington",
             "state": "DC",
             "website": "https://cavc.gov",
+            "security_email": "soc@example.org",
+            "security_email_note": "The contact for reporting security problems with this domain.",
             "source_url": page,
         }
     ]
@@ -603,16 +610,19 @@ async def test_a_domain_row_is_normalized(settings) -> None:
     assert item.industry == "Federal - Judicial"
     assert item.location == "Washington, DC"
     assert item.attributes["suborganization"] == "Court of Appeals, Veterans"
+    assert item.attributes["security_email"] == "soc@example.org"
 
 
-async def test_no_email_ever_leaves_the_registry(dotgov) -> None:
-    found = 0
-    for kind in ("city", "county", "federal"):
-        result = await dotgov(domain_type=kind, limit=100)
-        found += result.data["count"]
-        assert "@" not in result.model_dump_json()
-    assert found == DOTGOV_CSV.count("\n") - 1
-    assert "@" not in json.dumps((await dotgov(domain="watervillewa.gov")).data)
+async def test_a_blank_security_contact_says_so(dotgov) -> None:
+    row = (await dotgov(domain="austintexas.gov")).data["domains"][0]
+    assert row["security_email"] is None
+    assert row["security_email_note"] == "The registry shows no security contact for this domain."
+    # A mailbox in a name column is shown as published too.
+    row = (await dotgov(domain="watervillewa.gov")).data["domains"][0]
+    assert (row["suborganization"], row["security_email"]) == (
+        "helpdesk@example.org",
+        "w@example.org",
+    )
 
 
 async def test_domain_filters(dotgov) -> None:
@@ -715,6 +725,9 @@ async def test_a_site_claimed_by_equals_or_hosted_elsewhere_has_no_domain(settin
     adapter = _adapters(settings, Upstream(census=_census_zip(sheets)))[0]
     result = await call_adapter(adapter, "units.search", {"unit_type": "municipality"})
     domains = {row["census_government_id"]: row["domain"] for row in result.data["units"]}
+    pages = {row["census_government_id"]: row for row in result.data["units"]}
+    assert pages["100009"]["website"] == "http://isp.example.net/~chas/"
+    assert "may be one person's" in pages["100009"]["website_note"]
     assert domains["100007"] is domains["100008"] is domains["100009"] is None
     assert domains["100010"] == "deltaville.example.net"
 
@@ -737,143 +750,91 @@ def _district(unit_id: str, name: str, code: str, **cells: object) -> dict:
 
 
 @pytest.mark.parametrize(
-    ("cells", "address"),
+    ("first", "second", "marked"),
     [
-        # The first line is a person and the second a home.
-        ({"ADDRESS1": "MARY A EXAMPLE", "ADDRESS2": "12 WOODRIDGE CIRCLE"}, ""),
-        ({"ADDRESS1": "MARY A EXAMPLE 12 WOODRIDGE CIRCLE"}, ""),
-        ({"ADDRESS1": "MARY EXAMPLE", "ADDRESS2": "PO BOX 38"}, "PO BOX 38, "),
-        ({"ADDRESS1": "C/O EXAMPLE", "ADDRESS2": "12 OAK ST"}, ""),
-        ({"ADDRESS1": "MARY EXAMPLE PO BOX 38"}, "PO BOX 38, "),
-        ({"ADDRESS1": "MARY EXAMPLE", "ADDRESS2": "100 MAIN ST STE 4"}, ""),
+        ("MARY A EXAMPLE", "12  WOODRIDGE CIRCLE", True),
+        ("MARY A EXAMPLE 12 WOODRIDGE CIRCLE", None, True),
+        ("MARY EXAMPLE", "PO BOX 38", True),
+        ("C/O EXAMPLE", "100 MAIN ST STE 4", True),
+        ("PO BOX 38 % MARY EXAMPLE", None, True),
+        ("12 WOODRIDGE CIR", "PO BOX 38", True),
+        ("PO BOX 38", None, False),
+        ("P.O. DRAWER 38-A", "BOX 4", False),
+        ("GENERAL DELIVERY", None, False),
+        ("100 MAIN ST", "STE 4", False),
+        ("ZALDA DISTRICT", "PO BOX 38", False),
+        (None, None, False),
     ],
 )
-async def test_a_name_in_the_address_is_cut(settings, cells, address) -> None:
-    unit = _district("210001", "ZALDA DISTRICT 801", "86", TITLE="PRESIDENT", **cells)
-    row = (await _rows(settings, "Special District", unit))["210001"]
-    assert row["address"] == f"{address}AUSTIN, TX 78701"
-    assert "left out" in row["address_note"]
-    assert "EXAMPLE" not in json.dumps(row)
-
-
-@pytest.mark.parametrize("line", ["PO BOX 38 ATTN MARY EXAMPLE", "PO BOX 38 % MARY EXAMPLE"])
-async def test_a_whole_box_beside_a_name_needs_no_note(settings, line) -> None:
-    unit = _district("210001", "ZALDA DISTRICT 801", "86", ADDRESS1=line)
-    row = (await _rows(settings, "Special District", unit))["210001"]
-    assert row["address"] == "PO BOX 38, AUSTIN, TX 78701"
-    assert row["address_note"] is None
+async def test_the_whole_address_is_shown(settings, first, second, marked) -> None:
+    unit = _district("210001", "ZALDA DISTRICT 801", "86", ADDRESS1=first, ADDRESS2=second)
+    row = (await _rows(settings, "Special District", unit | {"ZIP4": "1234"}))["210001"]
+    assert row["address"] == ", ".join(p for p in (first, second, "AUSTIN, TX 78701-1234") if p)
+    note = "This may be a private home or name a person."
+    assert row["address_note"] == (note if marked else None)
 
 
 OWN = {"WEB_ADDRESS": "http://www.elmwood.example.org"}
-STAFF = {"TITLE": "GENERAL MANAGER"}
+STREET = {"ADDRESS1": "12 WOODRIDGE CIR"}
 
 
 @pytest.mark.parametrize(
-    ("sheet", "row", "shown"),
+    ("sheet", "row", "marked"),
     [
-        # A county, city or school system of some size has an office.
-        ("General Purpose", _row("120001", "COUNTY OF ELMWOOD", COUNTY, POPULATION="1,500"), True),
-        ("General Purpose", _row("120001", "COUNTY OF ELMWOOD", COUNTY, POPULATION="400"), False),
-        ("General Purpose", _row("120001", "CITY OF ELMWOOD", CITY, POPULATION="1,500"), True),
-        ("General Purpose", _row("120001", "CITY OF ELMWOOD", CITY, POPULATION="1,499"), False),
+        # A site of its own, or some size, suggests an office.
+        ("General Purpose", _row("120001", "CITY OF ELMWOOD", CITY, POPULATION="1,500"), False),
+        ("General Purpose", _row("120001", "CITY OF ELMWOOD", CITY, POPULATION="1,499"), True),
+        ("General Purpose", _row("120001", "TOWN OF ELMWOOD", TOWN, OWN), False),
         (
             "School District",
             _row("120001", "ELMWOOD SCH DIST", SCHOOL, SCHOOL_ENROLLMENT="100"),
-            True,
+            False,
         ),
         (
             "School District",
             _row("120001", "ELMWOOD SCH DIST", SCHOOL, SCHOOL_ENROLLMENT="9"),
-            False,
+            True,
         ),
-        # The clerk of a small place often lists a home, even beside a site of its own.
-        ("General Purpose", _row("120001", "CITY OF ELMWOOD", CITY, OWN), False),
-        ("General Purpose", _row("120001", "CITY OF ELMWOOD", CITY, OWN, STAFF), True),
-        ("General Purpose", _row("120001", "TOWN OF ELMWOOD", TOWN, POPULATION="9,000"), False),
-        ("General Purpose", _row("120001", "TOWN OF ELMWOOD", TOWN, OWN, POPULATION="9,000"), True),
-        ("General Purpose", _row("120001", "TOWN OF ELMWOOD", TOWN, OWN, POPULATION="900"), False),
-        ("General Purpose", _row("120001", "TOWN OF ELMWOOD", TOWN, OWN, STAFF), True),
-        # A district needs a site of its own and staff, whatever it does.
-        ("Special District", _district("120001", "ELMWOOD HOUSING AGENCY", "50"), False),
-        (
-            "Special District",
-            _district("120001", "ELMWOOD AIRPORT", "01", TITLE="TREASURER"),
-            False,
-        ),
-        ("Special District", _district("120001", "ELMWOOD LIBRARY", "52", **STAFF), False),
+        ("Special District", _district("120001", "ELMWOOD LIBRARY", "52"), True),
         ("Special District", _district("120001", "ELMWOOD LIBRARY", "52", **OWN), False),
-        ("Special District", _district("120001", "ELMWOOD LIBRARY", "52", **OWN, **STAFF), True),
-        ("Special District", _district("120001", "OAK MANOR", "50", **OWN, **STAFF), False),
-        ("Special District", _district("120001", "ELMWOOD ROADS", "44", **OWN, **STAFF), False),
-        (
-            "Public Pension Sys",
-            _row("120001", "ELMWOOD PLAN", PENSION, UNIT_TYPE="0 - STATE"),
-            False,
-        ),
-        ("Public Pension Sys", _row("120001", "ELMWOOD PLAN", PENSION, OWN, STAFF), True),
+        # The site belongs to another body.
+        ("Special District", _district("120001", "OAK MANOR", "50", **OWN), True),
     ],
 )
-async def test_a_street_that_may_be_a_home_is_left_out(settings, sheet, row, shown) -> None:
-    row = {"UNIT_TYPE": "2 - MUNICIPAL"} | row | {"ADDRESS1": "12 WOODRIDGE CIR", "ZIP4": "1234"}
-    found = (await _rows(settings, sheet, row))["120001"]
-    whole, cut = "12 WOODRIDGE CIR, AUSTIN, TX 78701-1234", "AUSTIN, TX 78701"
-    assert found["address"] == (whole if shown else cut)
-    assert (found["address_note"] is None) is shown
+async def test_a_street_that_may_be_a_home_is_marked(settings, sheet, row, marked) -> None:
+    found = (await _rows(settings, sheet, row | STREET))["120001"]
+    assert found["address"] == "12 WOODRIDGE CIR, AUSTIN, TX 78701"
+    assert (found["address_note"] is not None) is marked
 
 
-async def test_a_large_city_shows_no_home_and_a_small_body_keeps_its_box(settings) -> None:
-    big = {"POPULATION": "90,000"}
-    shown = await _rows(
-        settings,
-        "General Purpose",
-        _row("120001", "CITY OF ELM", CITY, **big, ADDRESS1="12 OAK ST APT 3"),
-        _row("120002", "CITY OF ASH", CITY, **big, ADDRESS1="MARY EXAMPLE 12 OAK ST"),
-        _row("120003", "TOWN OF FIR", TOWN, ADDRESS1="12 OAK ST", ADDRESS2="PO BOX 3"),
-        # A neighbor with an office at the same street proves nothing about this one.
-        _row("120004", "CITY OF YEW", CITY, **big, ADDRESS1="7 PINE LN"),
-        _row("120005", "TOWN OF YEW", TOWN, ADDRESS1="7 PINE LN"),
-    )
-    assert [shown[f"12000{n}"]["address"] for n in range(1, 6)] == [
-        "AUSTIN, TX 78701",
-        "AUSTIN, TX 78701",
-        "PO BOX 3, AUSTIN, TX 78701",
-        "7 PINE LN, AUSTIN, TX 78701",
-        "AUSTIN, TX 78701",
-    ]
+async def test_an_apartment_is_marked_for_a_large_city(settings) -> None:
+    unit = _row("120001", "CITY OF ELM", CITY, POPULATION="90,000", ADDRESS1="12 OAK ST APT 3")
+    row = (await _rows(settings, "General Purpose", unit))["120001"]
+    assert row["address"] == "12 OAK ST APT 3, AUSTIN, TX 78701"
+    assert row["address_note"]
 
 
 @pytest.mark.parametrize(
-    "title",
+    ("title", "marked"),
     [
-        "GEN MANAGER",
-        "SUPT OF SCHS",
-        "POLICE JURY PRESIDENT",
-        "CHIEF OPERATING OFFICER",
-        "ATTORNEYS",
-        "ACCOUNTANT III",
-        "GRANTS COORDINATOR",
-        "PURCHASING MANAGER",
-        "ACCOUNTS PAYABLE",
-        "REGISTRAR",
-        "C F O",
-        "SUPERINTENDENT S OFFICE",
-        "HUMAN RESOURCES",
-        "TRAVIS COUNTY CLERK",
+        ("GEN MANAGER", False),
+        ("SUPT OF SCHS", False),
+        ("CHIEF OPERATING OFFICER", False),
+        ("ATTORNEYS", False),
+        ("ACCOUNTANT III", False),
+        ("SEC/TREAS", False),
+        ("C F O", False),
+        ("HUMAN RESOURCES", False),
+        ("TRAVIS COUNTY CLERK", False),
+        ("MARY EXAMPLE", True),
+        ("CLERK  MARY EXAMPLE", True),
+        ("EXAMPLE & EXAMPLE LLP", True),
     ],
 )
-async def test_office_titles_are_shown(settings, title) -> None:
+async def test_titles_are_shown_as_published(settings, title, marked) -> None:
     rows = await _rows(settings, "General Purpose", _row("130001", "CITY OF X", CITY, TITLE=title))
     assert rows["130001"]["contact_title"] == title
-    assert rows["130001"]["contact_title_note"] is None
-
-
-@pytest.mark.parametrize(
-    "title", ["MARY EXAMPLE", "CLERK MARY EXAMPLE", "HUMAN EXAMPLE", "TRAVIS", "M A EXAMPLE"]
-)
-async def test_other_titles_are_left_out(settings, title) -> None:
-    rows = await _rows(settings, "General Purpose", _row("130001", "CITY OF X", CITY, TITLE=title))
-    assert rows["130001"]["contact_title"] is None
-    assert "left out" in rows["130001"]["contact_title_note"]
+    assert (rows["130001"]["contact_title_note"] is not None) is marked
 
 
 @pytest.mark.parametrize(
@@ -973,14 +934,14 @@ async def test_pension_systems_and_schools_own_their_own_sites(settings) -> None
         "alpha.org.also.www.bravo.org",
         "www.alpha.com.in.progress.of.setting.up",
         "alpha.org.or.gov",
-        "http://isp.example.net/~mary/",
     ],
 )
-async def test_two_sites_and_personal_pages_are_not_a_website(settings, site) -> None:
+async def test_two_sites_are_not_a_website(settings, site) -> None:
     unit = _row("150001", "CITY OF ALPHA", CITY, WEB_ADDRESS=site)
     row = (await _rows(settings, "General Purpose", unit))["150001"]
     assert (row["website"], row["domain"]) == (None, None)
-    assert row["website_note"]
+    assert row["published_website"] == site
+    assert row["website_note"] == "The file's entry does not read as a web address."
 
 
 @pytest.mark.parametrize("site", ["co.alpha.or.us", "alpha.k12.or.us", "www.alpha.net"])
@@ -1212,7 +1173,7 @@ async def test_the_empty_note_fits_the_question(census) -> None:
     assert "name words" not in await note(state="WY")
     assert "departments of a city" in await note(state="WY")
     found = await note(query="Austin")
-    assert "Names of people are left out" in found
+    assert "left out" not in found
     assert "active" not in found
 
 

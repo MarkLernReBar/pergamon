@@ -56,6 +56,15 @@ ROWS = [
         Title="S201--JWC Janitorial Service",
         PostedDate="2026-12-22 09:41:14",
         Type="Combined Synopsis/Solicitation",
+        BaseType="Presolicitation",
+        ArchiveType="auto15",
+        ArchiveDate="2027-01-15",
+        CGAC="021",
+        OrganizationType="OFFICE",
+        ZipCode="76102-0300",
+        CountryCode="USA",
+        PrimaryContactFax="210-555-0143",
+        **{"FPDS Code": "2100", "AAC Code": "W9126G"},
         SetASideCode="SBA",
         SetASide="Small Business Set Aside - Total",
         ResponseDeadLine="2026-12-31T10:00:00-06:00",
@@ -224,20 +233,35 @@ async def test_a_search_returns_the_notice_as_published(settings) -> None:
             "title": "S201--JWC Janitorial Service",
             "notice_type": "Combined Synopsis/Solicitation",
             "solicitation_number": "SOL-1",
+            "original_notice_type": "Presolicitation",
             "department": "DEPT OF DEFENSE",
+            "department_code": "021",
             "agency": "DEPT OF THE ARMY",
+            "agency_code": "2100",
             "office": "W076 ENDIST FT WORTH",
+            "office_code": "W9126G",
+            "office_level": "OFFICE",
             "office_city": "FORT WORTH",
             "office_state": "TX",
+            "office_zip": "76102-0300",
+            "office_country": "USA",
             "state": "TX",
             "state_note": None,
             "posted": "2026-12-22T09:41:14",
             "deadline": "2026-12-31T10:00:00-06:00",
             "deadline_note": None,
             "set_aside": "Small Business Set Aside - Total",
+            "set_aside_code": "SBA",
             "naics": "561720",
             "psc": "S201",
             "place_of_performance": "100 Main St Bldg 4, San Antonio, TX, 78201, USA",
+            "place_as_published": {
+                "street": "100 Main St Bldg 4",
+                "city": "San Antonio",
+                "state": "TX",
+                "zip": "78201",
+                "country": "USA",
+            },
             "contacts": [
                 {
                     "role": "primary contact on the notice",
@@ -245,6 +269,8 @@ async def test_a_search_returns_the_notice_as_published(settings) -> None:
                     "title": "Contract Specialist",
                     "email": "avery@example.org",
                     "phone": "210-555-0142 x12",
+                    "fax": "210-555-0143",
+                    "email_as_published": "avery@example.org.",
                 },
                 {
                     "role": "secondary contact on the notice",
@@ -252,13 +278,19 @@ async def test_a_search_returns_the_notice_as_published(settings) -> None:
                     "title": None,
                     "email": None,
                     "phone": "210-555-0177",
+                    "fax": None,
                     "name_as_published": "Jordan Sample 210-555-0177",
                 },
             ],
+            "active": "Yes",
+            "archive_date": "2027-01-15",
+            "archive_type": "auto15",
+            "additional_info_link": None,
             "url": f"https://sam.gov/workspace/contract/opp/{1:032x}/view",
             "description_excerpt": (
                 'Clean the "main" hall, three floors \u2013 nightly. Bring cybersecurity badges.'
             ),
+            "description_cut": False,
         }
     ]
     event = result.primitives[0]
@@ -407,7 +439,8 @@ async def test_awards_keep_real_amounts_only(settings) -> None:
     assert first["award_date"] == "2026-12-17"
     assert result.primitives[0].identifiers["award_number"] == "W9126G27C0001"
     # Both awards share one solicitation, and neither replaces the other.
-    assert second["award_amount"] is None and second["awardee"] is None
+    assert second["award_amount"] is None and second["award_amount_as_published"] == "0.00"
+    assert second["awardee"] is None and second["awardee_text"] == "92055-5001"
     assert (
         "award_amount"
         not in (await call_adapter(adapter, "notices.search", {"psc": "S"})).data["notices"][0]
@@ -415,6 +448,9 @@ async def test_awards_keep_real_amounts_only(settings) -> None:
     text = sam._award(notice(9, **{"Award$": "$35,000,000 Ceiling for all 5"}))
     assert text["award_amount"] is None
     assert text["award_amount_as_published"] == "$35,000,000 Ceiling for all 5"
+    assert sam._award(notice(9, AwardDate="in May"))["award_date"] == "in May"
+    # A few open notices have award cells too.
+    assert sam._facts(notice(9, Awardee=" 92055-5001"))["awardee_text"] == "92055-5001"
 
 
 async def test_placeholders_are_not_contact_details(settings) -> None:
@@ -428,6 +464,8 @@ async def test_placeholders_are_not_contact_details(settings) -> None:
             "title": None,
             "email": "buyers@example.org",
             "phone": None,
+            "fax": None,
+            "phone_as_published": "0000000000",
             "name_as_published": (
                 "Questions regarding this solicitation should be emailed to the buyer."
             ),
@@ -436,6 +474,7 @@ async def test_placeholders_are_not_contact_details(settings) -> None:
     assert seen[4]["contacts"][0]["phone"] == "2155550123"
     assert seen[4]["contacts"][0]["name"] is None
     assert seen[4]["state"] is None and seen[4]["place_of_performance"] is None
+    assert seen[4]["place_as_published"]["state"] == "N/A"
 
     def contact(**cells: str):
         return sam._contact(
@@ -443,8 +482,11 @@ async def test_placeholders_are_not_contact_details(settings) -> None:
         )
 
     assert contact() is None
-    assert contact(Fullname="N/A", Phone="Not Applicable") is None
-    assert contact(Email="not an address") is None
+    blank = contact(Fullname="N/A", Phone="Not Applicable")
+    assert blank["name"] is None and blank["name_as_published"] == "N/A"
+    assert blank["phone"] is None and blank["phone_as_published"] == "Not Applicable"
+    typed = contact(Email="not an address")
+    assert typed["email"] is None and typed["email_as_published"] == "not an address"
     typed = contact(
         Fullname="AVERY EXAMPLE, N1.2, PHONE (215)555-0123, EMAIL A.EXAMPLE@EXAMPLE.ORG"
     )
@@ -665,7 +707,7 @@ async def test_get_reads_one_notice_in_full(settings) -> None:
     result = await call_adapter(adapter, "notices.get", {"notice_id": f"{1:032X}"})
     row = result.data["notices"][0]
     assert row["description"] == (
-        'Clean the "main" hall,\nthree floors \u2013 nightly.\n\nBring cybersecurity badges.'
+        'Clean the "main" hall,\r\nthree floors \u2013 nightly.\n\n\n\nBring cybersecurity badges.'
     )
     assert row["description_cut"] is False
     assert row["newer_posting"] is None
@@ -694,12 +736,19 @@ async def test_get_stops_when_found_and_reads_all_before_not_found(settings) -> 
     assert len(server.ranges) == 1 + -(-len(content) // 64_000)
 
 
-async def test_a_long_description_is_cut_and_says_so(settings) -> None:
-    adapter, _ = build(settings, body([notice(1, Description="word " * 3000)]))
-    result = await call_adapter(adapter, "notices.get", {"notice_id": f"{1:032x}"})
-    assert len(result.data["notices"][0]["description"]) == 8_000
-    assert result.data["notices"][0]["description_cut"] is True
-    assert "description is cut" in result.data["note"]
+async def test_only_the_publisher_cuts_a_description(settings) -> None:
+    whole, cut = "word " * 6_000, "\u00e2\u20ac\u2122" + "\n" * 31_996 + "b..."
+    adapter, _ = build(settings, body([notice(1, Description=whole), notice(2, Description=cut)]))
+    for number, text in ((1, whole), (2, cut)):
+        result = await call_adapter(adapter, "notices.get", {"notice_id": f"{number:032x}"})
+        assert result.data["notices"][0]["description"] == sam._tidy(text)
+        assert result.data["notices"][0]["description_cut"] is (text is cut)
+        assert ("Open url for the rest" in result.data["note"]) is (text is cut)
+
+    result = await call_adapter(adapter, "notices.search", {"query": "1 sol"})
+    row = result.data["notices"][0]
+    assert row["description_excerpt"] == whole[:300] and row["description_cut"] is True
+    assert "notices.get has the rest" in result.data["note"]
 
 
 def test_double_encoded_text_is_repaired() -> None:
@@ -886,72 +935,100 @@ async def test_a_new_cell_format_is_an_error(settings, column, value) -> None:
 
 
 @pytest.mark.parametrize(
-    ("cell", "name", "city", "state"),
+    ("cell", "name", "street", "city", "state"),
     [
         ("ACME PUMPS, LLC 12 ELM ST DAYTON OH USA 45402-1234 Dayton OH 45402-1234 USA",)
-        + ("ACME PUMPS, LLC", "Dayton", "OH"),
+        + ("ACME PUMPS, LLC", "12 ELM ST", "Dayton", "OH"),
         ("ACME PUMPS INC 12 ELM ST NEW YORK NY USA 10005 YORK NY 10005 USA",)
-        + ("ACME PUMPS INC", None, "NY"),
-        ("ACME PUMPS INC El Paso TX 79901 USA", "ACME PUMPS INC", "El Paso", "TX"),
-        ("ACME PUMPS INC PASO TX 79901 USA", "ACME PUMPS INC", None, "TX"),
-        ("AVERY EXAMPLE 41835 SAMPLE TER Aldie VA 20105-4608 USA", "AVERY EXAMPLE", None, "VA"),
-        ("Avery Example 118 Sample Road Asheville NC 288042243 USA", "Avery Example", None, "NC"),
-        ("AVERY EXAMPLE PO BOX 26 Middlesboro KY 40965 USA", "AVERY EXAMPLE", None, "KY"),
-        ("EXAMPLE, AVERY 47079 220TH AVE Chariton IA 50049 USA", "EXAMPLE, AVERY", None, "IA"),
-        ("AVERY EXAMPLE 12 COMPANY ST Aldie VA 20105 USA", "AVERY EXAMPLE", None, "VA"),
-        ("AVERY EXAMPLE Aldie VA 20105 USA", "AVERY EXAMPLE", "Aldie", "VA"),
-        ("AMERICAN PUMP CO 47061 ELM CT Sioux Falls SD 57108 USA", "AMERICAN PUMP CO", None, "SD"),
-        ("3M", "3M", None, None),
-        ("3M COMPANY Saint Paul MN 55144 USA", "3M COMPANY", "Saint Paul", "MN"),
-        ("1st Choice", "1st Choice", None, None),
-        ("1ST CHOICE LLC 5 ELM ST Reno NV 89502 USA", "1ST CHOICE LLC", None, "NV"),
-        ("CAP 360 LLC", "CAP 360 LLC", None, None),
+        + ("ACME PUMPS INC", "12 ELM ST", None, "NY"),
+        ("ACME PUMPS INC 12 KNOTS LNDG RENO NV USA 89502 Reno NV 89502 USA",)
+        + ("ACME PUMPS INC", "12 KNOTS LNDG", "Reno", "NV"),
+        # Nothing shows where this street ends.
+        ("ACME PUMPS INC 12 KNOTS LNDG NEW YORK NY USA 10005 YORK NY 10005 USA",)
+        + ("ACME PUMPS INC", None, None, "NY"),
+        ("ACME PUMPS INC 12 POST OAK PLACE DR RENO NV 89502 USA",)
+        + ("ACME PUMPS INC", None, None, "NV"),
+        ("ACME PUMPS INC 12 DR ELM JR ST N STE 200 Reno NV 89502 USA",)
+        + ("ACME PUMPS INC", "12 DR ELM JR ST N STE 200", "Reno", "NV"),
+        ("ACME PUMPS INC El Paso TX 79901 USA", "ACME PUMPS INC", None, "El Paso", "TX"),
+        ("ACME PUMPS INC PASO TX 79901 USA", "ACME PUMPS INC", None, None, "TX"),
+        ("AVERY EXAMPLE 41835 SAMPLE TER Aldie VA 20105-4608 USA",)
+        + ("AVERY EXAMPLE", "41835 SAMPLE TER", "Aldie", "VA"),
+        ("Avery Example 118 Sample Road Asheville NC 288042243 USA",)
+        + ("Avery Example", "118 Sample Road", "Asheville", "NC"),
+        ("AVERY EXAMPLE PO BOX 26 Middlesboro KY 40965 USA",)
+        + ("AVERY EXAMPLE", "PO BOX 26", "Middlesboro", "KY"),
+        ("EXAMPLE, AVERY 47079 220TH AVE Chariton IA 50049 USA",)
+        + ("EXAMPLE, AVERY", "47079 220TH AVE", "Chariton", "IA"),
+        ("AVERY EXAMPLE 12 COMPANY ST Aldie VA 20105 USA",)
+        + ("AVERY EXAMPLE", "12 COMPANY ST", "Aldie", "VA"),
+        ("AVERY EXAMPLE Aldie VA 20105 USA", "AVERY EXAMPLE", None, "Aldie", "VA"),
+        ("AMERICAN PUMP CO 47061 ELM CT Sioux Falls SD 57108 USA",)
+        + ("AMERICAN PUMP CO", "47061 ELM CT", "Sioux Falls", "SD"),
+        ("3M", "3M", None, None, None),
+        ("3M COMPANY Saint Paul MN 55144 USA", "3M COMPANY", None, "Saint Paul", "MN"),
+        ("1st Choice", "1st Choice", None, None, None),
+        ("1ST CHOICE LLC 5 ELM ST Reno NV 89502 USA",)
+        + ("1ST CHOICE LLC", "5 ELM ST", "Reno", "NV"),
+        ("CAP 360 LLC", "CAP 360 LLC", None, None, None),
         ("STAGE 4 SOLUTIONS, INCORPORATED Reno NV 89502 USA",)
-        + ("STAGE 4 SOLUTIONS, INCORPORATED", "Reno", "NV"),
-        ("TEAM 21ST CENTURY PUMPS Reno NV 89502 USA", "TEAM 21ST CENTURY PUMPS", "Reno", "NV"),
+        + ("STAGE 4 SOLUTIONS, INCORPORATED", None, "Reno", "NV"),
+        ("TEAM 21ST CENTURY PUMPS Reno NV 89502 USA",)
+        + ("TEAM 21ST CENTURY PUMPS", None, "Reno", "NV"),
         ("GALE COMPANY OF ILLINOIS LLC Joliet IL 60432 USA",)
-        + ("GALE COMPANY OF ILLINOIS LLC", "Joliet", "IL"),
-        ("SORI CO.,LTD 150, SAMPLE-GIL GUNSAN-SI", "SORI CO.,LTD", None, None),
-        ("DASIT S.P.A. Milano MI 20122 ITA", "DASIT S.P.A.", "Milano", None),
-        ("ACME PUMPS INC Reno OH 89502 USA", "ACME PUMPS INC", "Reno", None),
-        ("12 ELM ST Reno NV 89502 USA", None, None, "NV"),
+        + ("GALE COMPANY OF ILLINOIS LLC", None, "Joliet", "IL"),
+        ("SORI CO.,LTD 150, SAMPLE-GIL GUNSAN-SI", "SORI CO.,LTD", None, None, None),
+        ("DASIT S.P.A. Milano MI 20122 ITA", "DASIT S.P.A.", None, "Milano", None),
+        ("ACME PUMPS INC Reno OH 89502 USA", "ACME PUMPS INC", None, "Reno", None),
+        ("12 ELM ST Reno NV 89502 USA", None, None, None, "NV"),
         # The street type is not on any list, and CO is Colorado.
         ("AVERY EXAMPLE 12 ASPEN AV AURORA CO USA 80011-1530 AURORA 80011-1530 USA",)
-        + ("AVERY EXAMPLE", None, "CO"),
-        ("AVERY EXAMPLE 12 ASPEN RUN AURORA CO 80011 USA", "AVERY EXAMPLE", None, "CO"),
-        ("AVERY EXAMPLE 12 COMPANY RUN Aldie VA 20105 USA", "AVERY EXAMPLE", None, "VA"),
-        ("AVERY EXAMPLE N12W345 ASPEN XING Aldie VA 20105 USA", "AVERY EXAMPLE", None, "VA"),
-        ("AVERY EXAMPLE 12 Aspen Run Aldie, VA 20105 ACME LLC", "AVERY EXAMPLE", None, None),
-        ("12 ASPEN RUN Reno NV 89502 USA", None, None, "NV"),
-        ("12-34 ASPEN COMPANY Reno NV 89502 USA", None, None, "NV"),
-        ("PUMP 8, LP Austin TX 78738 USA", "PUMP 8, LP", "Austin", "TX"),
-        ("NV 89502 USA", None, None, None),
+        + ("AVERY EXAMPLE", None, None, "CO"),
+        ("AVERY EXAMPLE 12 ASPEN RUN AURORA CO 80011 USA", "AVERY EXAMPLE", None, None, "CO"),
+        ("AVERY EXAMPLE 12 COMPANY RUN Aldie VA 20105 USA",) + ("AVERY EXAMPLE", None, None, "VA"),
+        ("AVERY EXAMPLE N12W345 ASPEN XING Aldie VA 20105 USA",)
+        + ("AVERY EXAMPLE", None, None, "VA"),
+        ("AVERY EXAMPLE 12 Aspen Run Aldie, VA 20105 ACME LLC",)
+        + ("AVERY EXAMPLE", None, None, None),
+        ("12 ASPEN RUN Reno NV 89502 USA", None, None, None, "NV"),
+        ("12-34 ASPEN COMPANY Reno NV 89502 USA", None, None, None, "NV"),
+        ("PUMP 8, LP Austin TX 78738 USA", "PUMP 8, LP", None, "Austin", "TX"),
+        ("NV 89502 USA", None, None, None, None),
     ],
 )
-def test_a_winner_has_a_name_and_no_street(cell, name, city, state) -> None:
-    winner = sam._winner(cell)
-    assert (winner["awardee"], winner["awardee_city"], winner["awardee_state"]) == (
-        name,
-        city,
-        state,
-    )
+def test_an_awardee_cell_is_read_and_kept(cell, name, street, city, state) -> None:
+    winner = sam._winner(f" {cell} ")
+    assert winner["awardee_text"] == cell
+    assert (
+        winner["awardee"],
+        winner["awardee_street"],
+        winner["awardee_city"],
+        winner["awardee_state"],
+    ) == (name, street, city, state)
     if winner["awardee_note"]:
         assert re.search(r"\d", cell)
         assert "may be cut short" in winner["awardee_note"] or name is None
 
 
-async def test_an_unsure_name_says_so_and_no_street_leaves_the_connector(settings) -> None:
+def test_an_unsure_name_says_so() -> None:
     assert "may end with the city" in sam._winner("PUMP WORKS YORK NY 10005 USA")["awardee_note"]
     assert "may be cut short" in sam._winner("TEAM 360 PUMPS Reno NV 89502 USA")["awardee_note"]
-    cell = "AVERY EXAMPLE 41835 SAMPLE TER Aldie VA 20105-4608 USA"
-    adapter, _ = build(settings, body([notice(1, Type="Award Notice", Awardee=cell)]))
-    for capability, options in (
-        ("notices.search", {"notice_type": "award"}),
-        ("notices.get", {"notice_id": f"{1:032x}"}),
-    ):
-        result = await call_adapter(adapter, capability, options)
-        assert result.data["notices"][0]["awardee"] == "AVERY EXAMPLE"
-        assert "SAMPLE TER" not in result.model_dump_json()
+
+
+@pytest.mark.parametrize(
+    ("cell", "at_home"),
+    [
+        ("AVERY EXAMPLE 41835 SAMPLE TER Aldie VA 20105 USA", True),
+        ("ACME PUMPS LLC 12 ELM ST APT 3 Aldie VA 20105 USA", True),
+        ("ACME PUMPS LLC 12 ELM ST Aldie VA 20105 USA", False),
+        ("ACME PUMPS 12 ELM ST STE 3 Aldie VA 20105 USA", False),
+        ("SAMPLE UNIVERSITY 12 ELM ST Aldie VA 20105 USA", False),
+        ("AVERY EXAMPLE Aldie VA 20105 USA", False),
+    ],
+)
+def test_an_address_that_may_be_a_home_is_labeled(cell, at_home) -> None:
+    note = sam._winner(cell)["awardee_address_note"]
+    assert note == ("This may be a home address." if at_home else None)
 
 
 @pytest.mark.parametrize(
@@ -1133,27 +1210,33 @@ def test_each_agency_name_is_listed_once() -> None:
     assert len(names) == len(set(names))
 
 
-async def test_personal_mail_addresses_leave_no_trace(settings) -> None:
+async def test_addresses_and_mailboxes_come_back_as_published(settings) -> None:
+    text = "Call Avery Example, avery.example@Yahoo.com. Offers to buyer@example.org."
+    street = "Ask avery@hotmail.co.uk " + "at gate 4 " * 40
+    cell = "AVERY EXAMPLE 41835 SAMPLE TER Aldie VA 20105-4608 USA"
     rows = [
         notice(
             1,
             Title="Freezer for avery.example@gmail.com",
-            PopStreetAddress="Ask avery@hotmail.co.uk",
-            Description="Call Avery Example, avery.example@Yahoo.com. Offers to buyer@example.org.",
+            Type="Award Notice",
+            Awardee=cell,
+            PopStreetAddress=street,
+            Description=text,
         )
     ]
     adapter, _ = build(settings, body(rows))
-    for capability, options in (
-        ("notices.search", {"query": "freezer"}),
-        ("notices.get", {"notice_id": f"{1:032x}"}),
+    for capability, options, field in (
+        ("notices.search", {"query": "freezer", "open_only": False}, "description_excerpt"),
+        ("notices.get", {"notice_id": f"{1:032x}"}, "description"),
     ):
-        result = await call_adapter(adapter, capability, options)
-        text = result.model_dump_json()
-        assert not re.search("gmail|yahoo|hotmail|avery.example@", text, re.IGNORECASE)
-        assert "Avery Example, [personal address removed]. Offers to buyer@example.org." in text
+        row = (await call_adapter(adapter, capability, options)).data["notices"][0]
+        assert row["title"] == "Freezer for avery.example@gmail.com"
+        assert row["awardee_text"] == cell
+        assert row["place_of_performance"] == row["place_as_published"]["street"] == street.strip()
+        assert row[field] == text
 
 
-def test_personal_mail_and_fax_numbers_are_not_contact_details() -> None:
+def test_personal_mail_is_kept_with_a_label() -> None:
     def contact(name: str, email: str = "", phone: str = ""):
         cells = {"Fullname": name, "Email": email, "Phone": phone}
         return sam._contact(
@@ -1161,15 +1244,14 @@ def test_personal_mail_and_fax_numbers_are_not_contact_details() -> None:
         )
 
     found = contact("Avery Example", "avery.example@Gmail.com", "210-555-0142")
-    assert (found["name"], found["email"], found["phone"]) == (
-        "Avery Example",
-        None,
-        "210-555-0142",
-    )
+    assert found["email"] == "avery.example@Gmail.com"
+    assert found["email_note"] == "This may be a personal mailbox."
     found = contact("Avery Example avery@yahoo.com")
-    assert "yahoo" not in str(found) and found["name"] == "Avery Example"
-    assert contact("Avery Example", "avery@mygmail.example.org")["email"]
-    assert contact("Avery Example Fax 210-555-0142")["phone"] is None
+    assert found["name_as_published"] == "Avery Example avery@yahoo.com"
+    assert found["email"] == "avery@yahoo.com" and found["email_note"]
+    assert "email_note" not in contact("Avery Example", "avery@mygmail.example.org")
+    fax = contact("Avery Example Fax 210-555-0142")
+    assert fax["phone"] is None and "Fax 210-555-0142" in fax["name_as_published"]
     assert contact("Avery Example 210-555-0142")["phone"] == "210-555-0142"
 
 
@@ -1213,14 +1295,6 @@ async def test_every_set_aside_code_and_type_label_is_searchable(settings) -> No
         for group in groups:
             wanted = [n for n, (name, _) in enumerate(cells, 1) if name == group]
             assert await found(adapter, **{option: group}, open_only=False) == wanted
-
-
-async def test_a_description_the_publisher_cut_says_so(settings) -> None:
-    rows = [notice(1, Description="a" + "\n" * 31_998 + "b"), notice(2, Description="short")]
-    adapter, _ = build(settings, body(rows))
-    for number, cut in ((1, True), (2, False)):
-        result = await call_adapter(adapter, "notices.get", {"notice_id": f"{number:032x}"})
-        assert result.data["notices"][0]["description_cut"] is cut
 
 
 def test_a_record_that_never_ends_is_an_error() -> None:

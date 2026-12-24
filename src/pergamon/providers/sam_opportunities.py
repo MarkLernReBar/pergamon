@@ -49,44 +49,20 @@ _CACHE_SECONDS = 3_600
 _DEFAULT_DAYS = 90
 _BLOCK_ROWS = 128
 _EXCERPT_CHARS = 300
-_DESCRIPTION_CHARS = 8_000
 _PUBLISHER_DESCRIPTION_CHARS = 32_000
 
-_COLUMNS = (
-    "NoticeId",
-    "Title",
-    "Sol#",
-    "Department/Ind.Agency",
-    "Sub-Tier",
-    "Office",
-    "PostedDate",
-    "Type",
-    "SetASideCode",
-    "SetASide",
-    "ResponseDeadLine",
-    "NaicsCode",
-    "ClassificationCode",
-    "PopStreetAddress",
-    "PopCity",
-    "PopState",
-    "PopZip",
-    "PopCountry",
-    "AwardNumber",
-    "AwardDate",
-    "Award$",
-    "Awardee",
-    "PrimaryContactTitle",
-    "PrimaryContactFullname",
-    "PrimaryContactEmail",
-    "PrimaryContactPhone",
-    "SecondaryContactTitle",
-    "SecondaryContactFullname",
-    "SecondaryContactEmail",
-    "SecondaryContactPhone",
-    "State",
-    "City",
-    "Link",
-    "Description",
+# Every column of the file, in its order.
+_COLUMNS = tuple(
+    (
+        "NoticeId|Title|Sol#|Department/Ind.Agency|CGAC|Sub-Tier|FPDS Code|Office|AAC Code|"
+        "PostedDate|Type|BaseType|ArchiveType|ArchiveDate|SetASideCode|SetASide|ResponseDeadLine|"
+        "NaicsCode|ClassificationCode|PopStreetAddress|PopCity|PopState|PopZip|PopCountry|Active|"
+        "AwardNumber|AwardDate|Award$|Awardee|PrimaryContactTitle|PrimaryContactFullname|"
+        "PrimaryContactEmail|PrimaryContactPhone|PrimaryContactFax|SecondaryContactTitle|"
+        "SecondaryContactFullname|SecondaryContactEmail|SecondaryContactPhone|"
+        "SecondaryContactFax|OrganizationType|State|City|ZipCode|CountryCode|AdditionalInfoLink|"
+        "Link|Description"
+    ).split("|")
 )
 
 _DESCRIPTION = _COLUMNS.index("Description")
@@ -178,6 +154,7 @@ _POSTED = re.compile(rb'"(\d{4}-\d{2}-\d{2}) \d{2}:\d{2}:\d{2}"')
 _LONGEST_RECORDS = 200_000
 _MOST_ODD_CELLS = 20
 _CONTACT_CHARS = 500
+_MIDNIGHT = re.compile(r"T00:00:00(?:[+-]\d{2}:\d{2})?$")
 _DAY = re.compile(r"\d{4}-\d{2}-\d{2}")
 _EMAIL = re.compile(r"[\w.+'&-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}")
 _PLACEHOLDER = re.compile(r"(?:n/?a|none|null|tbd|not applicable|\W*)\.?", re.IGNORECASE)
@@ -189,11 +166,8 @@ _NAME_THEN_PHONE = re.compile(
 )
 _PHONE = re.compile(r"(?<![\d-])\(?\d{3}\)?[-. ]?\d{3}[-. ]?\d{4}(?!\d)")
 _FREE_MAIL = re.compile(
-    r"(?<![\w.+'&-])[\w.+'&-]+@(?:"
-    r"(?:gmail|googlemail|rocketmail|msn|aol|icloud|me|mac|mail|proton|protonmail|pm|zoho|juno|fastmail)"
-    r"\.(?:com|me)|(?:yahoo|ymail|hotmail|outlook|live|gmx)\.(?:com?(?:\.[a-z]{2})?|net|[a-z]{2})|"
-    r"(?:comcast|verizon|att|sbcglobal|bellsouth|charter|cox|earthlink|optonline|centurylink|windstream|"
-    r"frontier(?:net)?)\.net|[a-z]+\.rr\.com)\b",
+    r"@(?:gmail|yahoo|hotmail|outlook|live|msn|aol|icloud|me|proton|protonmail|comcast|verizon|att)"
+    r"\.(?:com|net|me)$",
     re.IGNORECASE,
 )
 _PHONE_LABEL = re.compile(r"(?:dsn|phone|tel|comm|cell|office|fax)\.?$", re.IGNORECASE)
@@ -241,6 +215,20 @@ _HOUSE_NUMBER = re.compile(
 )
 _STREET = re.compile(
     rf"\s\d\S*(?:\s\S+){{1,4}}?\s{_STREET_TYPE}|\bP\.?\s?O\.?\s?BOX\b", re.IGNORECASE
+)
+# A house number, a street and its type, with an optional direction and unit.
+_CLEAR_STREET = re.compile(
+    rf"(\d\S*(?:\s[^\s,]+){{1,4}}?\s(?!ROUTE|HIGHWAY|HWY){_STREET_TYPE}\.?(?:\s[NSEW][EW]?\b)?"
+    r"(?:,?\s(?:(?:STE|SUITE|APT|UNIT|RM)\b\.?|FL(?=\s\d{1,2}\s)|#)\s?#?\s?[\w-]+)?"
+    r"|P\.?\s?O\.?\s?BOX\s\w+),?(?:\s(.*))?",
+    re.IGNORECASE,
+)
+_UNCLEAR_CITY = re.compile(rf"\d|\b{_STREET_TYPE}|^(?:NORTH|SOUTH|EAST|WEST)\b", re.IGNORECASE)
+_ORGANIZATION = re.compile(
+    r"\b(?:UNIVERSITY|COLLEGE|INSTITUTE|ACADEMY|SOCIETY|ASSOCIATION|ASSOCIATES|DEPARTMENT|CENTER|"
+    r"GROUP|COMPANIES|INDUSTRIES|SERVICES|SYSTEMS|SOLUTIONS|TECHNOLOGIES|CONSTRUCTION|"
+    r"CONSULTING|ENGINEERS|MANAGEMENT)\b",
+    re.IGNORECASE,
 )
 _CITY = r"[A-Z][a-z][\w.'-]*(?:\s[A-Z][a-z][\w.'-]*)*"
 _CAPITALS_THEN_CITY = re.compile(rf"((?:(?![A-Z][a-z])\S+\s)+(?![A-Z][a-z])\S+)\s({_CITY})")
@@ -485,14 +473,14 @@ def _parse(data: bytes) -> list[list[str]]:
 
 
 def _tidy(text: str) -> str:
+    """The published text with letters repaired that were stored in the wrong encoding."""
+
     def repair(found: re.Match[str]) -> str:
         try:
             return found[0].encode("cp1252").decode("utf-8")
         except UnicodeError:
             return found[0]
 
-    # Titles and descriptions sometimes give a private address for a site visit or a delivery.
-    text = _FREE_MAIL.sub("[personal address removed]", text)
     return _DOUBLE_ENCODED.sub(repair, text).translate(_CONTROL)
 
 
@@ -1020,12 +1008,24 @@ def _scan(archive: _Archive, options: NoticeSearch, since: str, now: float) -> _
 
 
 def _contact(record: Record, which: str) -> dict[str, JsonValue] | None:
-    def cell(name: str) -> str | None:
+    """The contact in one set of cells. Text that does not fit its field is kept beside it."""
+    cells = {
+        key: _line(record[f"{which}Contact{column}"])
+        for key, column in (
+            ("name", "Fullname"),
+            ("title", "Title"),
+            ("email", "Email"),
+            ("phone", "Phone"),
+            ("fax", "Fax"),
+        )
+    }
+    if not any(cells.values()):
+        return None
+    published, address, phone = (
         # Agencies type this text, and a very long cell would make the patterns slow.
-        text = _line(_FREE_MAIL.sub("", record[f"{which}Contact{name}"][:_CONTACT_CHARS]))
-        return None if text is None or _PLACEHOLDER.fullmatch(text) else text
-
-    published, phone, address = cell("Fullname"), cell("Phone"), cell("Email")
+        None if text is None or _PLACEHOLDER.fullmatch(text) else text[:_CONTACT_CHARS]
+        for text in (cells["name"], cells["email"], cells["phone"])
+    )
     name = published
     if published and (_NOT_A_NAME.search(published) or len(published) > 80):
         name = None
@@ -1034,7 +1034,7 @@ def _contact(record: Record, which: str) -> dict[str, JsonValue] | None:
             name = split[1]
     if phone:
         digits = re.sub(r"\D", "", phone)
-        phone = phone[:100] if len(digits) >= 7 and len(set(digits)) > 1 else None
+        phone = phone if len(digits) >= 7 and len(set(digits)) > 1 else None
     if address:
         address = address.rstrip(".,;")
         address = address if _EMAIL.fullmatch(address) else None
@@ -1046,17 +1046,18 @@ def _contact(record: Record, which: str) -> dict[str, JsonValue] | None:
     if published and not address:
         addresses = set(_EMAIL.findall(published))
         address = addresses.pop() if len(addresses) == 1 else None
-    if not (published or phone or address):
-        return None
     contact: dict[str, JsonValue] = {
         "role": f"{which.lower()} contact on the notice",
+        **cells,
         "name": name,
-        "title": cell("Title"),
         "email": address,
         "phone": phone,
     }
-    if published != name:
-        contact["name_as_published"] = published and published[:300]
+    for key, text in cells.items():
+        if text and text != contact[key]:
+            contact[f"{key}_as_published"] = text
+    if address and _FREE_MAIL.search(address):
+        contact["email_note"] = "This may be a personal mailbox."
     return contact
 
 
@@ -1102,12 +1103,27 @@ def _agrees(state: str, code: str | None) -> bool:
     return code is None or _zip_state(code) in (state, None)
 
 
+def _street_and_city(text: str, city: str | None) -> tuple[str | None, str | None]:
+    """Split the address after a name. Both are None when the end of the street is not clear."""
+    text = text.strip(" ,")
+    if not _HOUSE_NUMBER.match(f" {text}"):
+        return None, None
+    if city and text.lower().endswith(f" {city.lower()}"):
+        return text[: -len(city)].strip(" ,"), city
+    found = _CLEAR_STREET.fullmatch(text)
+    if found and not _UNCLEAR_CITY.search(found[2] or ""):
+        return found[1], _city(found[2] or "")
+    split = _CAPITALS_THEN_CITY.fullmatch(text)
+    return (split[1], split[2]) if split else (None, None)
+
+
 def _winner(cell: str) -> dict[str, JsonValue]:
-    """The winner's name, city and state. The street that shares the cell is never returned."""
+    """The awardee cell as published, and the name, street, city and state read from it."""
     facts: dict[str, JsonValue] = dict.fromkeys(
-        ("awardee", "awardee_note", "awardee_city", "awardee_state")
+        ("awardee", "awardee_note", "awardee_street", "awardee_city", "awardee_state")
     )
     text = _line(cell)
+    facts |= {"awardee_text": text, "awardee_address_note": None}
     if text is None or _PLACEHOLDER.fullmatch(text):
         return facts
     end = _ADDRESS_END.search(text)
@@ -1122,16 +1138,35 @@ def _winner(cell: str) -> dict[str, JsonValue]:
     if full:
         state, code, head = full[1], full[2], head[: full.start()].strip()
     name, city, note = _name_and_city(head)
+    rest = head[len(name) :]
     if full:
         city = _city(full[3])
+    street = None
+    if name and not note:
+        street, street_city = _street_and_city(rest, city)
+        city = city or (None if full else street_city)
     if end is None and name == text:
         note = None
-    return {
+    # A company gives an ending such as LLC, or a suite. A person gives neither.
+    at_home = street and (
+        re.search(r"\bAPT\b", rest, re.IGNORECASE)
+        or not (
+            _LEGAL_ENDING.search(name)
+            or _ORGANIZATION.search(name)
+            or re.search(r"\b(?:STE|SUITE)\b", rest, re.IGNORECASE)
+        )
+    )
+    return facts | {
         "awardee": name.strip(" ,") or None,
         "awardee_note": note,
+        "awardee_street": street,
         "awardee_city": city,
         "awardee_state": state if state in _PLACE_CODES and _agrees(state, code) else None,
+        "awardee_address_note": "This may be a home address." if at_home else None,
     }
+
+
+_AWARD_COLUMNS = ("AwardNumber", "AwardDate", "Award$", "Awardee")
 
 
 def _award(record: Record) -> dict[str, JsonValue]:
@@ -1140,11 +1175,11 @@ def _award(record: Record) -> dict[str, JsonValue]:
     value = float(number[1].replace(",", "")) if number else 0.0
     facts: dict[str, JsonValue] = {
         "award_number": _line(record["AwardNumber"]),
-        "award_date": record["AwardDate"][:10] if _DAY.match(record["AwardDate"]) else None,
+        "award_date": _line(_MIDNIGHT.sub("", record["AwardDate"])),
         "award_amount": value if value > 0 else None,
         **_winner(record["Awardee"]),
     }
-    if amount and not number:
+    if amount and value <= 0:
         facts["award_amount_as_published"] = _line(amount)
     return facts
 
@@ -1155,7 +1190,7 @@ def _place(record: Record) -> str | None:
         for name in ("PopStreetAddress", "PopCity", "PopState", "PopZip", "PopCountry")
         if (text := _cell(record, name))
     ]
-    return ", ".join(parts)[:300] or None
+    return ", ".join(parts) or None
 
 
 def _facts(record: Record) -> dict[str, JsonValue]:
@@ -1168,11 +1203,18 @@ def _facts(record: Record) -> dict[str, JsonValue]:
         "title": _line(record["Title"]),
         "notice_type": _line(record["Type"]),
         "solicitation_number": _line(record["Sol#"]),
+        "original_notice_type": _line(record["BaseType"]),
         "department": _line(record["Department/Ind.Agency"]),
+        "department_code": _line(record["CGAC"]),
         "agency": _line(record["Sub-Tier"]),
+        "agency_code": _line(record["FPDS Code"]),
         "office": _line(record["Office"]),
+        "office_code": _line(record["AAC Code"]),
+        "office_level": _line(record["OrganizationType"]),
         "office_city": _line(record["City"]),
         "office_state": _line(record["State"]),
+        "office_zip": _line(record["ZipCode"]),
+        "office_country": _line(record["CountryCode"]),
         "state": state,
         "state_note": f"The state cell is blank. This one comes from the {source}."
         if source
@@ -1181,19 +1223,31 @@ def _facts(record: Record) -> dict[str, JsonValue]:
         "deadline": published_due if due else None,
         "deadline_note": None,
         "set_aside": _line(record["SetASide"]) or _set_aside_code(record["SetASideCode"]) or None,
+        "set_aside_code": _line(record["SetASideCode"]),
         "naics": _line(record["NaicsCode"]),
         "psc": _line(record["ClassificationCode"]),
         "place_of_performance": _place(record),
+        "place_as_published": {
+            "street": _line(record["PopStreetAddress"]),
+            "city": _line(record["PopCity"]),
+            "state": _line(record["PopState"]),
+            "zip": _line(record["PopZip"]),
+            "country": _line(record["PopCountry"]),
+        },
         "contacts": [
             contact for which in ("Primary", "Secondary") if (contact := _contact(record, which))
         ],
+        "active": _line(record["Active"]),
+        "archive_date": _line(record["ArchiveDate"]),
+        "archive_type": _line(record["ArchiveType"]),
+        "additional_info_link": _line(record["AdditionalInfoLink"]),
         "url": link if link.startswith("https://") else None,
     }
     notes = []
     if published_due is None:
         notes.append("The notice gives no deadline.")
     elif due is None:
-        notes.append(f"The notice gives an unreadable deadline: {published_due[:60]}")
+        notes.append(f"The notice gives an unreadable deadline: {published_due}")
     else:
         if _is_early(record["Type"], due.at.date().isoformat(), record["PostedDate"]):
             notes.append("The deadline is before the posting date and may be a typing error.")
@@ -1204,7 +1258,8 @@ def _facts(record: Record) -> dict[str, JsonValue]:
         elif due.at.tzinfo is None:
             notes.append("The notice gives no time zone.")
     facts["deadline_note"] = " ".join(notes) or None
-    if record["Type"] in _DECIDED:
+    # A few other notices also have award cells.
+    if record["Type"] in _DECIDED or any(record[name].strip() for name in _AWARD_COLUMNS):
         facts.update(_award(record))
     return facts
 
@@ -1363,6 +1418,7 @@ class SamOpportunities(SourceAdapter):
             facts = _facts(record)
             text = _line(record["Description"])
             facts["description_excerpt"] = text[:_EXCERPT_CHARS] if text else None
+            facts["description_cut"] = text is not None and len(text) > _EXCERPT_CHARS
             notices.append(facts)
             items.append(_event(facts, record, text))
         end = skip + len(notices)
@@ -1406,13 +1462,9 @@ class SamOpportunities(SourceAdapter):
             )
         record = await asyncio.to_thread(archive.record, index)
         facts = _facts(record)
-        text = re.sub(r"\n\s*\n+", "\n\n", _tidy(record["Description"].replace("\r\n", "\n")))
-        text = text.strip()
-        facts["description"] = text[:_DESCRIPTION_CHARS] or None
-        facts["description_cut"] = (
-            len(text) > _DESCRIPTION_CHARS
-            or len(record["Description"]) >= _PUBLISHER_DESCRIPTION_CHARS
-        )
+        text = _tidy(record["Description"])
+        facts["description"] = text if text.strip() else None
+        facts["description_cut"] = len(record["Description"]) >= _PUBLISHER_DESCRIPTION_CHARS
         facts["newer_posting"] = None
         replaced_by = archive.replaced_by(index)
         if replaced_by is not None:
@@ -1433,7 +1485,7 @@ class SamOpportunities(SourceAdapter):
                     else ""
                 )
                 + (
-                    " The description is cut. Open the notice for the rest."
+                    " GSA's file cuts this description at 32,000 characters. Open url for the rest."
                     if facts["description_cut"]
                     else ""
                 ),
@@ -1456,7 +1508,8 @@ class SamOpportunities(SourceAdapter):
         return (
             f"From GSA's daily file{dated}. Changes since then are missing, so open the notice "
             "before you act. Contacts are the people named on the notice, usually the buying "
-            "office or its broker. A null field was blank or unusable in the file."
+            "office or its broker. A null field was blank or could not be read. Text that could "
+            "not be read is in awardee_text or a field that ends in as_published."
         )
 
     def _note(
@@ -1502,6 +1555,11 @@ class SamOpportunities(SourceAdapter):
         if options.notice_type in ("award", "justification"):
             notes.append(
                 "Award amounts are typed by the agency and can be a ceiling for many winners."
+            )
+        if found.indexes:
+            notes.append(
+                f"An excerpt stops at {_EXCERPT_CHARS} characters. When description_cut is true, "
+                "notices.get has the rest."
             )
         return " ".join([*notes, self._source_note(archive)])
 

@@ -1,9 +1,11 @@
 """Public bodies in the United States and their web domains.
 
 - ``census-government-units``: the yearly Census Bureau list of counties, cities, townships,
-  special districts, school districts and public pension systems. One file, no phone or email.
-- ``dotgov-domains``: the daily list of registered .gov domains. The security contact column
-  exists for vulnerability reports, so it is dropped while the file is read.
+  special districts, school districts and public pension systems. One file, no phone column.
+- ``dotgov-domains``: the daily list of registered .gov domains, with the address that takes
+  reports of security problems.
+
+Cells come back as published. A short note marks one that may be about a person.
 """
 
 from __future__ import annotations
@@ -492,11 +494,7 @@ class _Unit(NamedTuple):
     function: str | None
     level: str | None
     title: str | None
-    title_withheld: bool
-    has_staff: bool
-    address: str
-    box: str
-    name_cut: bool
+    lines: tuple[str, ...]
     city: str | None
     mail_state: str | None
     zip: str | None
@@ -506,6 +504,7 @@ class _Unit(NamedTuple):
     county_fips: str | None
     place_fips: str | None
     county: str | None
+    web_entry: str | None
     website: str | None
     host: str | None
     web_page: str
@@ -517,6 +516,7 @@ class _Unit(NamedTuple):
     active: bool
     parent_id: str | None
     parent_name: str | None
+    parent_entry: str | None
     parent_level: str | None
 
 
@@ -528,175 +528,80 @@ class _Units(NamedTuple):
     read_on: str
 
 
-# Some entries in the title column name a person or a law firm. Only plain office titles pass.
-_OFFICE_WORDS = frozenset(
+_FORM_WORDS = frozenset(
     (
-        "account accountant accounting accounts acct acting adm admin administration "
-        "administrative administrator adminstration adminstrative adminstrator affairs agent "
-        "analyst assessor assist assistant associate asst attorney attorneys atty auditor bd "
-        "benefits billing board book bookeeper bookkeeper budget bus business cao ceo cfo chair "
-        "chairman chairperson chairwoman chancellor chancery cheif chief clerk clk collector comm "
-        "commission commissioner commissioners committee communications comptroller "
-        "conservationist consultant controller coord coordinator council counsel cpa deputy dir "
-        "director directors employee enforcement engineer ex exec executive fin finance financial "
-        "fiscal gis head hr inspector interim internal judge judges keeper law lawyer legal "
-        "librarian manager managers managing mayor member mgmt mgr office officer offices official "
-        "operations operator paralegal payable payroll person personnel planner planning pres "
-        "president presiding prin principal purchasing recorder recording records registered "
-        "registrar reporting representative sec secretary sect secty secy select selectboard "
-        "selectman selectmen selectwoman senior sexton sheriff solicitor specialist sr staff sup "
-        "superintendant superintendent superintendents supervisor supervisors support supt supv "
-        "tax technician treas treasure treasurer treasurers treasury tres tresurer trustee "
-        "trustees vice volunteer vp warden zoning"
+        "borough charter city consolidated county government municipality parish town township "
+        "unified village"
     ).split()
 )
-# Fine beside an office word, but no title on their own.
-_OTHER_TITLE_WORDS = frozenset(
-    (
-        "a airport and area at authority boro borough building cemetery city code community "
-        "conservation county court department dept dev development dist district districts div "
-        "division drainage economic ed education emergency ems fire first for fund gen general "
-        "grants health highway hospital housing human ii iii in information jury library "
-        "management municipal of on operating or parish park parks pension plan police port "
-        "program project projects property protection public recreation regional relations relief "
-        "research resource resources retirement risk road roads s safety sanitary sch school "
-        "schools schs service services sewer soil solid special state system systems tech "
-        "technology the to town township transportation twp unit util utilities utility village "
-        "waste water watershed works"
-    ).split()
+# Usual words in an office title. Any other word may be the name of a person or a firm.
+_TITLE_WORDS = frozenset(
+    _singular(word)
+    for word in (
+        *(
+            "account accountant accounting acting adm administration administrative administrator "
+            "agent analyst assessor assistant associate asst at attorney auditor billing "
+            "bookkeeper budget building bus business ceo cfo chair chairman chairperson chancellor "
+            "chief clerk clk collector commission commissioner committee comptroller "
+            "conservationist consultant controller coordinator council counsel court cpa deputy "
+            "dir director div division economic engineer ex exec executive fin finance financial "
+            "first fiscal for gen general grants hall head hr human ii iii interim judge law legal "
+            "librarian manager mayor member mgr office officer operating operations operator or "
+            "paralegal payable payroll person personnel plan planner planning pres president "
+            "presiding prin principal program project recorder recording registered registrar "
+            "relations representative resources schs sec secretary sect secty secy select "
+            "selectman selectmen senior sheriff solicitor specialist sr staff superintendent "
+            "supervisor supt supv tax technician to treas treasure treasurer tres trustee vice "
+            "warden works zoning"
+        ).split(),
+        *_KIND_WORDS,
+        *_FORM_WORDS,
+        *_FILLER,
+        *(each for short, full in _SHORT_FORMS.items() for each in (short, *full)),
+    )
 )
+_BOX = re.compile(r"\W*(?:P\W*O\W*(?:BOX|DRAWER)?|BOX|DRAWER)\b\W*[\w-]*\W*|GENERAL DELIVERY")
+_HOME_OR_NAME = re.compile(r"\b(?:APT|APARTMENT|TRLR|LOT|ATTN|C/O)\b|%")
+_OFFICE = re.compile(
+    r"\b(?:STE|SUITE|FL|FLOOR|BLDG|BUILDING|COURTHOUSE|(?:CITY|TOWN|TOWNSHIP|VILLAGE) HALL)\b"
+)
+
+
+def _may_name(text: str, unit: _Unit) -> bool:
+    """Say whether the text has a word that is not usual in a title or in this body's own name."""
+    own = _words(f"{unit.name} {unit.county or ''} {unit.city or ''}")
+    return any(
+        len(word) > 1 and word.isalpha() and _singular(word) not in _TITLE_WORDS and word not in own
+        for word in _words(text)
+    )
+
+
+def _address_note(unit: _Unit, own_site: bool) -> str | None:
+    """Mark a street that may be a home. Officers of small bodies often list their own."""
+    digit = re.compile(r"\d")
+    streets = [
+        line
+        for line in unit.lines
+        if not _BOX.fullmatch(line) and (digit.search(line) or _may_name(line, unit))
+    ]
+    text = " ".join(streets)
+    # A name stands on the first line, above the street or the box.
+    named = len(unit.lines) > 1 and unit.lines[0] in streets and not digit.search(unit.lines[0])
+    office = (
+        own_site
+        or (unit.population or 0) >= 1_500
+        or (unit.enrollment or 0) >= 100
+        or _OFFICE.search(text)
+    )
+    if streets and (named or not office or _HOME_OR_NAME.search(text)):
+        return "This may be a private home or name a person."
+    return None
+
+
 _ENDINGS = frozenset(
     "org com net gov edu mil info biz school live online travel energy health education site app "
     "church community library fire agency".split()
 )
-
-
-def _office_title(raw: str | None, own_words: frozenset[str]) -> tuple[str | None, bool]:
-    if raw is None:
-        return None, False
-    joined = re.sub(r"\b(?:[A-Z] )+[A-Z]\b", lambda m: m[0].replace(" ", ""), raw)
-    words = _words(joined.replace("'S", ""))
-    if ("human resources" in " ".join(words) or any(w in _OFFICE_WORDS for w in words)) and all(
-        w in _OFFICE_WORDS or w in _OTHER_TITLE_WORDS or w in own_words or w.isdigit()
-        for w in words
-    ):
-        return raw, False
-    return None, True
-
-
-# An address line can name a person, and a small body often lists an officer's home. A line passes
-# when each word is known here or is the name of a street behind a house number.
-_STREET_WORDS = frozenset(
-    (
-        "st street streets ave av aven avenue avenues rd road dr drive ln lane ct court cir circle "
-        "pl place blvd boulevard way pkwy pky parkway hwy highway sq square ter terr terrace trl "
-        "trail pike plz plaza loop lp rte route rt xing crossing expy expressway tpke tpk turnpike "
-        "cv cove bnd bend run aly alley pt point row path hl hill hls hills hts heights rdg ridge "
-        "ctr center centre fwy freeway mall br crk creek vw view pass brg park spur grv ext "
-        "extension cswy causeway jct walk lndg holw speedway mile isle commons broadway "
-        "mnr manor mdws gdns grn green trce trace trfy vlg str strs hwys"
-    ).split()
-)
-_UNIT_WORDS = frozenset(
-    (
-        "ste suite rm room rooms fl floor flr bldg building unit ofc office offices apt apartment "
-        "lot trlr lbby lobby frnt rear side bsmt basement uppr lowr dept department stop drop pmb "
-        "wing tower annex hall courthouse house complex"
-    ).split()
-)
-_DIRECTIONS = frozenset(
-    "n s e w ne nw se sw north south east west northeast northwest southeast southwest".split()
-)
-_OTHER_ADDRESS_WORDS = (
-    _OFFICE_WORDS
-    | _OTHER_TITLE_WORDS
-    | frozenset(
-        (
-            "bld bus business byp bypass civic delivery eight eighth fifth first five four fourth "
-            "government hcr lower mail nine ninth no number old one rfd rural second seven seventh "
-            "six sixth station ten tenth third three top two upper"
-        ).split()
-    )
-)
-_BOX = re.compile(
-    r"\bP\W*O\W*(?:B[OXC]+|DRAWER|CALLER)\b(?:\W*NO\b)?[\W_]*[\w-]*"
-    r"|\bP\W*O\W*B?(?:OX)?\W*\d[\w-]*|^(?:BOX|DRAWER)\W+[\w-]+|\bGENERAL DELIVERY\b"
-)
-_NAMED_STREETS = frozenset("avenida calle camino paseo rue via".split())
-# Classes of words: n number, d direction, u unit, s street, a street word that comes first,
-# b box, k other known word, x unknown word. An unknown word is safe only as a street name.
-_SAFE_LINE = re.compile(r"[^x]*|(?:u[nk])*d?n(?:[^b]{0,8}s|[dn]*x|[dk]*a[^nb]{0,5})[^x]*")
-_LINE_START = re.compile(r"[NSEW#]*\d|^(?:ONE|TWO)\b|\b(?:P\W?O\b|BOX|STE|SUITE|RM|ROOM|UNIT|FL)\b")
-_HOME_ADDRESS = re.compile(r"\b(?:APT|APARTMENT|TRLR|LOT)\b")
-
-_WORD_CLASS = {
-    **dict.fromkeys(_OTHER_ADDRESS_WORDS, "k"),
-    **dict.fromkeys(("box", "drawer", "pob"), "b"),
-    **dict.fromkeys(_NAMED_STREETS, "a"),
-    **dict.fromkeys(_STREET_WORDS, "s"),
-    **dict.fromkeys((*_UNIT_WORDS, *"abcdefghijklmnopqrstuvwxyz"), "u"),
-    **dict.fromkeys(_DIRECTIONS, "d"),
-    **dict.fromkeys(("one", "two"), "n"),
-}
-
-
-def _word_classes(text: str, own_words: frozenset[str]) -> str:
-    found = ""
-    for word in _words(text):
-        if kind := _WORD_CLASS.get(word):
-            found += kind
-        elif not word.isalpha():
-            found += "n"
-        else:
-            found += "k" if len(word) == 2 or word in own_words else "x"
-    return found
-
-
-def _address(lines: Sequence[str], own_words: frozenset[str]) -> tuple[str, str, bool]:
-    """Return the safe address, its post office boxes and whether a name may have been cut."""
-    safe: list[str] = []
-    boxes: list[str] = []
-    doubtful = False
-    for raw in lines:
-        line = re.split(r"\bATTN\b|\bC/O\b|%", raw)[0]
-        box = " ".join(found[0].split()) if (found := _BOX.search(line)) else ""
-        kinds = _word_classes(line, own_words)
-        if line != raw or "x" in kinds:
-            start = _LINE_START.search(line)
-            before = line[: start.start()] if start else line
-            if "x" in _word_classes(before, own_words):
-                doubtful, line = True, line[len(before) :]
-                kinds = _word_classes(line, own_words)
-        lost = doubtful and not safe and not set(kinds) & set("sxa")
-        if not _SAFE_LINE.fullmatch(kinds):
-            doubtful, line = True, box
-        elif lost or not set(kinds) & set("nub"):
-            line = box
-        if line := " ".join(line.split()).strip(" ,;:-/.("):
-            safe.append(line)
-        boxes += [box] if box else []
-    return " ".join(safe), " ".join(boxes), doubtful
-
-
-# Officers of small bodies are often volunteers who list a home. These titles belong to staff,
-# who work from an office.
-_STAFF_WORDS = frozenset(
-    (
-        "accountant accounting administration administrative administrator ceo cfo comptroller "
-        "controller coo coordinator director engineer exec executive finance hr librarian manager "
-        "mgr office payroll staff superintendent supt"
-    ).split()
-)
-# Road and lake districts are often run from a home, even by a paid manager.
-_HOME_RUN_FUNCTIONS = frozenset(("44", "59"))
-# From this many people or students up, a body has an office. A township can still have none.
-_STAFFED_SIZE: dict[UnitType, int] = {
-    "county": 1_500,
-    "municipality": 1_500,
-    "township": 5_000,
-    "school_district": 100,
-    "dependent_school_district": 100,
-}
 
 
 # A comment in the column, such as "x.com also www.y.org", loses its spaces before it is published.
@@ -704,11 +609,11 @@ _TWO_SITES = re.compile(r"\.(?:com|org|net|www|also|and|or)\.(?!us$|(?:[a-z-]+\.
 
 
 def _web(raw: str | None) -> tuple[str | None, str | None, str, str | None]:
-    """Return a clean address, its host, the page after the host and what is wrong with it."""
+    """Return a clean address, its host, the page after the host and a note."""
     if raw is None:
         return None, None, "", None
     if "@" in raw:
-        return None, None, "", "The file holds an email address here, so it is left out."
+        return None, None, "", "The file holds an email address here. It may be a personal mailbox."
     try:
         parts = urlsplit(raw if re.match(r"(?i)https?://", raw) else f"http://{raw}")
         name = (parts.hostname or "").rstrip(".")
@@ -724,26 +629,18 @@ def _web(raw: str | None) -> tuple[str | None, str | None, str, str | None]:
         and name.count(".") == 1
         or _TWO_SITES.search(name)
     ):
-        return None, None, "", f"The file's entry does not read as a web address: {raw[:200]}"
-    if "/~" in parts.path:
-        fault = "The file lists a page in a user account on another site, so it is left out."
-        return None, None, "", fault
+        return None, None, "", "The file's entry does not read as a web address."
     page = parts.path + (f"?{parts.query}" if parts.query else "")
     url = f"{parts.scheme.lower()}://{name}{port}{page}"
     url += f"#{parts.fragment}" if parts.fragment else ""
+    if "/~" in parts.path:
+        return url, None, "", "A page in a user account on another site. It may be one person's."
     plain_page = re.sub(r"(?i)^/(index|default|home)?(\.\w{3,5})?/?$", "", page)
     return url, re.sub(r"^www\d?\.", "", name), plain_page, None
 
 
 # The state, kind and place name of each county, city and township.
 _Governed = set[tuple[str | None, UnitType, str]]
-
-_FORM_WORDS = frozenset(
-    (
-        "borough charter city consolidated county government municipality parish town township "
-        "unified village"
-    ).split()
-)
 
 
 def _place_words(name: str) -> list[str]:
@@ -1002,7 +899,7 @@ _EXTRA_COLUMNS: dict[str, tuple[str, ...]] = {
         "PARENT_CENSUS_ID_PID6",
         "PARENT_UNIT_NAME",
     ),
-    "Public Pension Sys": ("PARENT_CENSUS_ID_PID6", "PARENT_UNIT_NAME"),
+    "Public Pension Sys": ("ACTIVITY_NAME", "PARENT_CENSUS_ID_PID6", "PARENT_UNIT_NAME"),
 }
 
 
@@ -1047,13 +944,8 @@ def _unit(sheet: str, cell: Callable[[str], str | None]) -> _Unit:
     if unit_type is None:
         raise UpstreamError(f"{_CENSUS} sheet {sheet} has a new UNIT_TYPE: {level}")
     website, host, web_page, web_fault = _web(cell("WEB_ADDRESS"))
-    county = cell("COUNTY_AREA_NAME")
-    own_words = frozenset(_words(f"{name} {county or ''} {cell('CITY') or ''}"))
-    title, withheld = _office_title(cell("TITLE"), own_words)
     population = _number(cell("POPULATION"))
     enrollment = _number(cell("SCHOOL_ENROLLMENT"))
-    lines = [line for column in ("ADDRESS1", "ADDRESS2") if (line := cell(column))]
-    address, box, name_cut = _address(lines, own_words)
     state_fips = _padded(cell("FIPS_STATE"), 2) or ""
     state = _STATE_FIPS.get(state_fips)
     known_as, extra = _known_as(name, unit_type, level, state)
@@ -1067,15 +959,10 @@ def _unit(sheet: str, cell: Callable[[str], str | None]) -> _Unit:
         unit_type=unit_type,
         sheet=sheet,
         form=cell("POLITICAL_CODE_DESCRIPTION"),
-        function=cell("FUNCTION_NAME"),
+        function=cell("FUNCTION_NAME") or cell("ACTIVITY_NAME"),
         level=cell("SCHOOL_LEVEL_DESCRIPTION"),
-        title=title,
-        title_withheld=withheld,
-        has_staff=not _STAFF_WORDS.isdisjoint(_words(cell("TITLE") or ""))
-        and _code_and_label(cell("FUNCTION_NAME"))[0] not in _HOME_RUN_FUNCTIONS,
-        address=address,
-        box=box,
-        name_cut=name_cut,
+        title=cell("TITLE"),
+        lines=tuple(line for name in ("ADDRESS1", "ADDRESS2") if (line := cell(name))),
         city=cell("CITY"),
         mail_state=cell("STATE"),
         zip=_padded(cell("ZIP"), 5),
@@ -1084,7 +971,8 @@ def _unit(sheet: str, cell: Callable[[str], str | None]) -> _Unit:
         state_fips=state_fips,
         county_fips=_padded(cell("FIPS_COUNTY"), 3),
         place_fips=_padded(cell("FIPS_PLACE"), 5),
-        county=county,
+        county=cell("COUNTY_AREA_NAME"),
+        web_entry=cell("WEB_ADDRESS"),
         website=website,
         host=host,
         web_page=web_page,
@@ -1096,6 +984,7 @@ def _unit(sheet: str, cell: Callable[[str], str | None]) -> _Unit:
         active=cell("ACTIVE") != "N",
         parent_id=parent,
         parent_name=cell("PARENT_UNIT_NAME"),
+        parent_entry=cell("PARENT_UNIT_NAME"),
         parent_level=_PARENT_LEVELS.get(level) if parent else None,
     )
 
@@ -1209,23 +1098,10 @@ def _label(value: str | None) -> str | None:
     return _code_and_label(value)[1].capitalize() or None
 
 
-def _shows_street(unit: _Unit, own_site: bool) -> bool:
-    """Say whether the address is an office. When that is not clear it may be a home."""
-    if unit.name_cut or _HOME_ADDRESS.search(unit.address):
-        return False
-    enough = _STAFFED_SIZE.get(unit.unit_type)
-    large = enough is not None and (unit.population or unit.enrollment or 0) >= enough
-    return (own_site and (large or unit.has_staff)) or (large and unit.unit_type != "township")
-
-
-def _shown_address(unit: _Unit, own_site: bool) -> tuple[str | None, bool]:
-    """Return the address to show, and whether part of it is left out."""
-    line = unit.address if _shows_street(unit, own_site) else unit.box
-    cut = unit.name_cut or line != unit.address
-    # The last four digits of a ZIP can stand for one house.
-    zip_code = f"{unit.zip}-{unit.zip4}" if unit.zip and unit.zip4 and not cut else unit.zip
+def _full_address(unit: _Unit) -> str | None:
+    zip_code = "-".join(p for p in (unit.zip, unit.zip4) if p)
     state_zip = " ".join(p for p in (unit.mail_state, zip_code) if p)
-    return ", ".join(p for p in (line, unit.city, state_zip) if p) or None, cut
+    return ", ".join(p for p in (*unit.lines, unit.city, state_zip) if p) or None
 
 
 def _unit_row(unit: _Unit, owners: dict[str, str], sharing: dict[str, int]) -> dict[str, JsonValue]:
@@ -1237,7 +1113,6 @@ def _unit_row(unit: _Unit, owners: dict[str, str], sharing: dict[str, int]) -> d
         if others:
             listed = "body lists" if others == 1 else "bodies list"
             web_note += f" {others:,} other public {listed} it."
-    address, address_cut = _shown_address(unit, own)
     county_fips = f"{unit.state_fips}{unit.county_fips}" if unit.county_fips else None
     place = unit.place_fips
     return {
@@ -1249,14 +1124,11 @@ def _unit_row(unit: _Unit, owners: dict[str, str], sharing: dict[str, int]) -> d
         "school_level": _label(unit.level),
         "state": unit.state,
         "county": _pretty(unit.county) if unit.county else None,
-        "address": address,
-        "address_note": (
-            "Part of the address is left out. It may name a person or be a private home."
-            if address_cut
-            else None
-        ),
+        "address": _full_address(unit),
+        "address_note": _address_note(unit, own),
         "city": _pretty(unit.city) if unit.city else None,
         "website": unit.website,
+        "published_website": unit.web_entry,
         "domain": unit.host if own else None,
         "website_note": web_note,
         "population": unit.population,
@@ -1265,12 +1137,13 @@ def _unit_row(unit: _Unit, owners: dict[str, str], sharing: dict[str, int]) -> d
         "enrollment_year": unit.enrollment_year,
         "contact_title": unit.title,
         "contact_title_note": (
-            "The file's entry was not recognized as an office title, so it is left out."
-            if unit.title_withheld
+            "This may name a person or a firm."
+            if unit.title and _may_name(unit.title, unit)
             else None
         ),
         "active": unit.active,
         "parent_name": _pretty(unit.parent_name) if unit.parent_name else None,
+        "published_parent_name": unit.parent_entry,
         "parent_type": unit.parent_level,
         "parent_census_government_id": unit.parent_id,
         "census_government_id": unit.id,
@@ -1284,6 +1157,7 @@ def _unit_row(unit: _Unit, owners: dict[str, str], sharing: dict[str, int]) -> d
             if place and county_fips and unit.unit_type == "township"
             else None
         ),
+        "published_place_code": place,
         "source_sheet": unit.sheet,
         "source_url": _CENSUS_URL,
     }
@@ -1607,7 +1481,7 @@ def _units_note(options: UnitSearch, match: _Match) -> str:
             "Population is given only for counties, cities and townships, enrollment only for "
             "school districts. A county's population includes its cities, so do not add them up. "
             "Websites are mostly self reported and some are old, so check dotgov-domains for a "
-            "newer .gov name. The file has no phone, email or budget. Names of people are left out."
+            "newer .gov name. The file has no column for phone, email or budget."
         )
     return " ".join(parts)
 
@@ -1716,10 +1590,11 @@ class DomainSearch(BaseModel, extra="forbid", str_strip_whitespace=True):
 class _Domain(NamedTuple):
     domain: str
     domain_type: str
-    organization: str
+    organization: str | None
     suborganization: str | None
     city: str | None
     state: str | None
+    security_email: str | None
     text: str
 
 
@@ -1730,6 +1605,7 @@ _DOMAIN_COLUMNS = (
     "Suborganization name",
     "City",
     "State",
+    "Security contact email",
 )
 
 
@@ -1747,12 +1623,11 @@ def _parse_domains(content: bytes) -> list[_Domain]:
                 continue
             if len(row) != len(header):
                 raise UpstreamError(f"{_DOTGOV} line {reader.line_num} has {len(row)} columns")
-            # An address typed into a name column would be a mailbox, so it is dropped as well.
             cells = [
-                None if text in ("", "(blank)") or "@" in text else text
+                None if text in ("", "(blank)") else text
                 for text in (" ".join(row[place].split()) for place in places)
             ]
-            domain, kind, organization, office, city, state = cells
+            domain, kind, organization, office, city, state, email = cells
             if not domain or not kind:
                 raise UpstreamError(f"{_DOTGOV} line {reader.line_num} has no domain or type")
             domain = domain.lower()
@@ -1761,10 +1636,11 @@ def _parse_domains(content: bytes) -> list[_Domain]:
                 _Domain(
                     domain,
                     kind,
-                    organization or domain,
+                    organization,
                     office,
                     city,
                     state,
+                    email,
                     _search_text(organization, office, extra=_words(label)),
                 )
             )
@@ -1790,7 +1666,7 @@ def _rank_domains(domains: Sequence[_Domain], query: str) -> list[_Domain]:
         label = domain.domain.removesuffix(".gov")
         if joined in ("".join(_words(label)), "".join(_full_words(label))):
             return 0
-        if sorted(_query_words(domain.organization)) == name:
+        if sorted(_query_words(domain.organization or "")) == name:
             return 1
         if (
             city
@@ -1841,7 +1717,7 @@ class DotGovAdapter(SourceAdapter):
             name=".gov Domain Registry",
             description=(
                 "Every registered .gov domain with the government organization behind it, its "
-                "city, state and kind."
+                "city, state, kind and security contact."
             ),
             homepage="https://github.com/cisagov/dotgov-data",
             license="CC0-1.0",
@@ -1880,6 +1756,11 @@ class DotGovAdapter(SourceAdapter):
         items: list[Primitive] = []
         for each in found[options.offset : options.offset + options.limit]:
             website = f"https://{each.domain}"
+            email_note = (
+                "The contact for reporting security problems with this domain."
+                if each.security_email
+                else "The registry shows no security contact for this domain."
+            )
             place = ", ".join(p for p in (each.city, each.state) if p) or None
             rows.append(
                 {
@@ -1890,6 +1771,8 @@ class DotGovAdapter(SourceAdapter):
                     "city": each.city,
                     "state": each.state,
                     "website": website,
+                    "security_email": each.security_email,
+                    "security_email_note": email_note,
                     "source_url": _DOTGOV_PAGE,
                 }
             )
@@ -1897,8 +1780,10 @@ class DotGovAdapter(SourceAdapter):
                 Organization(
                     id=f"{self.provider_id}:{each.domain}",
                     provider=self.provider_id,
-                    title=f"{each.organization} ({each.domain})",
-                    name=each.organization,
+                    title=f"{each.organization} ({each.domain})"
+                    if each.organization
+                    else each.domain,
+                    name=each.organization or each.domain,
                     location=place,
                     website=website,
                     industry=each.domain_type,
@@ -1909,6 +1794,8 @@ class DotGovAdapter(SourceAdapter):
                         "domain_type": each.domain_type,
                         "city": each.city,
                         "state": each.state,
+                        "security_email": each.security_email,
+                        "security_email_note": email_note,
                         "listed_on": read_on.isoformat(),
                     },
                 )

@@ -178,6 +178,7 @@ _PERSON_NAMES = ("FIRST NAME - OWNER", "MIDDLE NAME - OWNER", "LAST NAME - OWNER
 _SPACED_NAMES = (*_ORG_NAMES, "LAST NAME - OWNER")
 _OWNER_COLUMNS = (
     "ENROLLMENT ID",
+    "ASSOCIATE ID",
     "ORGANIZATION NAME",
     "ASSOCIATE ID - OWNER",
     "TYPE - OWNER",
@@ -227,6 +228,7 @@ _CHANGE_COLUMNS = (
             "ENROLLMENT STATE",
             "PROVIDER TYPE TEXT",
             "NPI",
+            "MULTIPLE NPI FLAG",
             "CCN",
             "ASSOCIATE ID",
             "ORGANIZATION NAME",
@@ -639,30 +641,35 @@ def _cells(row: dict[str, JsonValue]) -> dict[str, str]:
 
 
 def _text(row: dict[str, str], column: str) -> str | None:
-    value = " ".join(row.get(column, "").split())
-    return None if value.upper() in ("", "N/A") else value
+    return " ".join(row.get(column, "").split()) or None
 
 
-def _flag(row: dict[str, str], column: str) -> bool | None:
-    return {"Y": True, "N": False}.get(row.get(column, ""))
+def _name(row: dict[str, str], column: str) -> str | None:
+    """A name to use as a heading. Some filings write N/A where there is none."""
+    value = _text(row, column)
+    return None if value == "N/A" else value
+
+
+def _flag(row: dict[str, str], column: str) -> bool | str | None:
+    value = _text(row, column)
+    return {"Y": True, "N": False}.get(value or "", value)
+
+
+def _date(row: dict[str, str], column: str) -> date | None:
+    try:
+        return date.fromisoformat(row.get(column, ""))
+    except ValueError:
+        return None
 
 
 def _day(row: dict[str, str], column: str) -> str | None:
-    value = _text(row, column)
-    if value is None:
-        return None
-    try:
-        return date.fromisoformat(value).isoformat()
-    except ValueError as exc:
-        raise UpstreamError(f"CMS returned an unreadable date in {column}") from exc
+    """The date, or the published text when it is not one."""
+    return found.isoformat() if (found := _date(row, column)) else _text(row, column)
 
 
 def _percent(row: dict[str, str]) -> float | None:
-    value = _text(row, "PERCENTAGE OWNERSHIP")
-    try:
-        return None if value is None else float(value)
-    except ValueError as exc:
-        raise UpstreamError("CMS returned an unreadable number in PERCENTAGE OWNERSHIP") from exc
+    value = _text(row, "PERCENTAGE OWNERSHIP") or ""
+    return float(value) if re.fullmatch(r"\d*\.?\d+", value) else None
 
 
 def _full_zip(value: str) -> str:
@@ -681,54 +688,34 @@ def _address(row: dict[str, str], suffix: str = "") -> str | None:
     return ", ".join(p for p in (*street, _text(row, f"CITY{suffix}"), region) if p) or None
 
 
-# Words of family and personal trusts, estates, accounts and people entered as organizations.
-_PERSONAL = re.compile(
-    r"TRUST|FAMILY|REVOCABLE|(?<!REAL )\bESTATE\b|(?<![A-Z])(?:TR|TRS|TTEE|FAM|IRRV|IRREV|REV|IRA"
-    r"|DYNASTY|GRANTOR|FBO|GST|GRAT|QSST|ESBT|FLP|UTMA|UGMA|HEIRS|DESCENDANTS|GRANDCHILDREN"
-    r"|CUSTODIAN|INDIVIDUAL|PERSON|PROPRIETOR|FOUNDATION)(?![A-Z])"
+_TRUST = re.compile(r"\b(?:TRUST(?:S|EE)?|TRS?|TTEE)\b|(?<!REAL )\bESTATE\b")
+_COMPANY = re.compile(
+    r"\b(?:INC|LLC|LLP|LP|LTD|CORP|CORPORATION|CO|COMPANY|ENTERPRISES|BANK|N\.?A)\b\.?$"
+    r"|\b(?:HOSPITALS?|AUTHORITY|COUNTY|STATE|REAL ESTATE)\b"
 )
-# A holding company with a suite can still be one person's, so its name must show a trade.
-_TRADE = re.compile(
-    r"HEALTH|CARE|MEDIC|HOSPI|NURS|REHAB|THERAP|PHARMA|CLINIC|SENIOR|SERVICES|BANK|INSURANCE"
-    r"|COUNTY|AUTHORITY|UNIVERSITY"
+_ONE_PERSON = re.compile(r"(?:INDIVIDUAL|PERSON|PERSONAL|SOLE PROP\w*)\b")
+_PERSON_NAME = re.compile(
+    r"(?:[A-Z]{3,} [A-Z]\.?|JOHN|DAVID|MICHAEL|ROBERT|JAMES|WILLIAM|MARK|THOMAS|RICHARD|JENNIFER"
+    r"|DANIEL|MATTHEW|CHRISTOPHER|BRIAN|STEVEN|JOSEPH|JEFFREY|MARY|TIMOTHY|CHARLES|LISA|KEVIN"
+    r"|ANDREW|SUSAN|JASON|PAUL|ERIC|ELIZABETH|STEPHEN|GREGORY|KIMBERLY|PATRICIA|AMY|KAREN|LINDA"
+    r"|LAURA|KENNETH|RONALD|ANTHONY|BENJAMIN|PETER|BARBARA|EDWARD|MARIA|NANCY|SAMUEL|SARAH|ANDREA"
+    r") [A-Z'-]{3,}(?:,? (?:MD|DO|RN|CPA|JR|SR))?"
 )
-_SUITE = re.compile(r"\b(?:STE|SUITE)\b[\s.:#-]*(?:[A-Z]{0,2}\d|[A-Z]{1,2}\b)")
-_DWELLING = re.compile(r"\b(?:APT|APARTMENT|UNIT|LOT|SPC|TRLR)\b")
 
 
-def _shows_office(row: dict[str, str]) -> bool:
-    """True when the row itself shows a business or nonprofit office.
-
-    CMS does not say which addresses are homes, so anything less certain counts as one.
-    """
-    names = [name for column in _ORG_NAMES if (name := _text(row, column))]
-    about = _fold(" / ".join((*names, row["OTHER TYPE TEXT - OWNER"])))
-    if not names or _PERSONAL.search(about) or _flag(row, "TRUST OR TRUSTEE - OWNER"):
-        return False
-    street = _fold(f"{row['ADDRESS LINE 1 - OWNER']} / {row['ADDRESS LINE 2 - OWNER']}")
-    if _DWELLING.search(street):
-        return False
-    # A legal name with no word such as LLC can be a person's, whatever the trade name says.
-    if _SKIPPED_WORDS.isdisjoint(_words(names[0])):
-        names = names[:1]
-    if _SUITE.search(street) and _TRADE.search(_fold(" / ".join(names))):
-        return True
-    return _flag(row, "NON PROFIT - OWNER") is True and not (
-        _flag(row, "FOR PROFIT - OWNER") or _flag(row, "LLC - OWNER")
-    )
-
-
-def _owner_address(row: dict[str, str]) -> str | None:
-    """The address of an owning company, or only its city and state when it could be a home."""
+def _owner_label(row: dict[str, str]) -> str | None:
+    """Say when an organization is a trust or may be one person. CMS does not mark homes."""
     if row["TYPE - OWNER"] != "O":
         return None
-    if _shows_office(row):
-        return _address(row, " - OWNER")
-    city = _text(row, "CITY - OWNER")
-    # A few filings hold a street in the city field.
-    if city and re.search(r"\d", city):
-        city = None
-    return ", ".join(part for part in (city, _text(row, "STATE - OWNER")) if part) or None
+    name = _fold(_owner_name(row) or "")
+    other = _fold(row["OTHER TYPE TEXT - OWNER"])
+    if _COMPANY.search(name) or _flag(row, "FINANCIAL INSTITUTION - OWNER") is True:
+        return None
+    if _flag(row, "TRUST OR TRUSTEE - OWNER") is True or _TRUST.search(f"{name} / {other}"):
+        return "This owner is a trust or an estate. Its address may be a home."
+    if _ONE_PERSON.match(other) or _PERSON_NAME.fullmatch(name):
+        return "This owner may be one person. Its address may be a home."
+    return None
 
 
 def _directory(rows: list[dict[str, str]]) -> Directory:
@@ -736,8 +723,8 @@ def _directory(rows: list[dict[str, str]]) -> Directory:
     for row in rows:
         legal = _text(row, "ORGANIZATION NAME") or ""
         names = [
-            _text(row, "NURSING HOME PROVIDER NAME"),
-            _text(row, "DOING BUSINESS AS NAME"),
+            _name(row, "NURSING HOME PROVIDER NAME"),
+            _name(row, "DOING BUSINESS AS NAME"),
             legal,
         ]
         out[row["ENROLLMENT ID"]] = _Facility(
@@ -786,7 +773,7 @@ def _owner_filter(options: OwnerSearch, places: Directory) -> Callable[[dict[str
 
 def _owner_name(row: dict[str, str]) -> str | None:
     if row["TYPE - OWNER"] == "O":
-        return _text(row, _ORG_NAMES[0]) or _text(row, _ORG_NAMES[1])
+        return _name(row, _ORG_NAMES[0]) or _name(row, _ORG_NAMES[1])
     return " ".join(part for c in _PERSON_NAMES if (part := _text(row, c))) or None
 
 
@@ -828,12 +815,10 @@ def _owner_note(
         )
         if total and roles["owner"] < total:
             note += f" Only {roles['owner']:,} of these {total:,} rows are owners. See role."
-    if any(
-        _text(row, "ADDRESS LINE 1 - OWNER") and _owner_address(row) != _address(row, " - OWNER")
-        for row in chosen
-        if row["TYPE - OWNER"] == "O"
-    ):
-        note += " An owner address that could be a home shows only the city and state."
+    if any(row["TYPE - OWNER"] == "I" and not _address(row, " - OWNER") for row in chosen):
+        note += " CMS publishes no address for people, only for organizations."
+    if any(row["TYPE - OWNER"] == "O" and not _address(row, " - OWNER") for row in chosen):
+        note += " CMS left the address of some organizations here blank."
     dates = [day for row in chosen if (day := _day(row, "ASSOCIATION DATE - OWNER"))]
     file_year = str(released["file_date"] or "9999")[:4]
     if any(day < "1850" or day[:4] > file_year for day in dates):
@@ -1169,10 +1154,11 @@ class CmsOwnershipAdapter(SourceAdapter):
         role_text = _text(row, "ROLE TEXT - OWNER")
         facility = place.name if place else _text(row, "ORGANIZATION NAME")
         kinds = {**_ORG_TYPES, **_NURSING_ORG_TYPES}
-        types: list[JsonValue] = [label for c, label in kinds.items() if _flag(row, c)]
+        types: list[JsonValue] = [label for c, label in kinds.items() if _flag(row, c) is True]
         if other := _text(row, "OTHER TYPE TEXT - OWNER"):
-            types.append(other.lower())
-        address = _owner_address(row)
+            types.append(other)
+        address = _address(row, " - OWNER")
+        percent = _percent(row)
         url = table.record(enrollment=enrollment, owner=pac_id)
         facts: dict[str, JsonValue] = {
             "facility": facility,
@@ -1182,20 +1168,23 @@ class CmsOwnershipAdapter(SourceAdapter):
             "ccn": _text(place.row, "CCN") if place else None,
             "npi": _text(place.row, "NPI") if place else None,
             "enrollment_id": enrollment,
+            "facility_pac_id": _text(row, "ASSOCIATE ID"),
             "owner": name,
-            "owner_note": None if name else "CMS published this row without a name",
+            "owner_note": _owner_label(row) if name else "CMS published this row without a name.",
             "owner_type": "organization" if organization else "person",
             "owner_trade_name": _text(row, _ORG_NAMES[1]) if organization else None,
             "owner_title": _text(row, "TITLE - OWNER"),
             "role": _ROLE_OF.get(code),
+            "role_code": code,
             "role_text": role_text,
-            "percent": _percent(row),
+            "percent": _text(row, "PERCENTAGE OWNERSHIP") if percent is None else percent,
             "since": _day(row, "ASSOCIATION DATE - OWNER"),
             "owner_address": address,
             "organization_types": types,
             "private_equity": _flag(row, "PRIVATE EQUITY COMPANY - OWNER"),
             "reit": _flag(row, "REIT - OWNER"),
             "holding_company": _flag(row, "HOLDING COMPANY - OWNER"),
+            "parent_company": _flag(row, "PARENT COMPANY - OWNER"),
             "created_to_buy_facility": _flag(row, "CREATED FOR ACQUISITION - OWNER"),
             "owned_by_others": _flag(row, "OWNED BY ANOTHER ORG OR IND - OWNER"),
             "pac_id": pac_id,
@@ -1262,12 +1251,12 @@ class CmsOwnershipAdapter(SourceAdapter):
             return any(all(term.starts(side) for term in terms) for side in sides)
 
         def fits(row: dict[str, str]) -> bool:
-            day = _day(row, "EFFECTIVE DATE")
+            day = _date(row, "EFFECTIVE DATE")
             place = places.get(row["ENROLLMENT ID - BUYER"])
             return (
                 (options.state is None or self._change_state(row, place) == options.state.upper())
-                and (not options.from_date or (day or "") >= options.from_date.isoformat())
-                and (not options.to_date or (day or "9999") <= options.to_date.isoformat())
+                and (not options.from_date or (day or date.min) >= options.from_date)
+                and (not options.to_date or (day or date.max) <= options.to_date)
                 and options.change_type in (None, _CHANGE_TYPES.get(row["CHOW TYPE CODE"]))
                 and (not terms or named(row, place))
             )
@@ -1312,20 +1301,20 @@ class CmsOwnershipAdapter(SourceAdapter):
         buyer_id, seller_id = row["ENROLLMENT ID - BUYER"], row["ENROLLMENT ID - SELLER"]
         buyer = _text(row, "ORGANIZATION NAME - BUYER")
         seller = _text(row, "ORGANIZATION NAME - SELLER")
-        buyer_trade = _text(row, "DOING BUSINESS AS NAME - BUYER")
-        seller_trade = _text(row, "DOING BUSINESS AS NAME - SELLER")
+        buyer_trade = _name(row, "DOING BUSINESS AS NAME - BUYER")
+        seller_trade = _name(row, "DOING BUSINESS AS NAME - SELLER")
         # After a merger the buyer's enrollment describes the buyer's own facility.
         merged = kind in ("acquisition_merger", "consolidation")
         listed = (
             None
             if place is None
-            else _text(place.row, "NURSING HOME PROVIDER NAME")
-            or _text(place.row, "DOING BUSINESS AS NAME")
+            else _name(place.row, "NURSING HOME PROVIDER NAME")
+            or _name(place.row, "DOING BUSINESS AS NAME")
         )
         facility = seller_trade if merged else listed or buyer_trade or seller_trade
         address = _address(place.row) if place and not merged else None
         state = self._change_state(row, place)
-        day = _day(row, "EFFECTIVE DATE")
+        day, started = _day(row, "EFFECTIVE DATE"), _date(row, "EFFECTIVE DATE")
         url = table.record(buyer=buyer_id, seller=seller_id)
         new, old = buyer or "Buyer not named", seller or "seller not named"
         if merged:
@@ -1341,17 +1330,24 @@ class CmsOwnershipAdapter(SourceAdapter):
             "change_type": kind,
             "change_type_text": _text(row, "CHOW TYPE TEXT"),
             "buyer": buyer,
-            "buyer_trade_name": buyer_trade,
+            "buyer_trade_name": _text(row, "DOING BUSINESS AS NAME - BUYER"),
             "seller": seller,
-            "seller_trade_name": seller_trade,
+            "seller_trade_name": _text(row, "DOING BUSINESS AS NAME - SELLER"),
             "ccn": _text(row, "CCN - BUYER"),
             "npi": _text(row, "NPI - BUYER"),
+            "has_more_npis": _flag(row, "MULTIPLE NPI FLAG - BUYER"),
             "seller_ccn": _text(row, "CCN - SELLER"),
             "seller_npi": _text(row, "NPI - SELLER"),
+            "seller_has_more_npis": _flag(row, "MULTIPLE NPI FLAG - SELLER"),
             "facility_kind": _facility_kind(row, " - SELLER"),
+            "buyer_facility_kind": _facility_kind(row, " - BUYER"),
             "buyer_enrollment_id": buyer_id,
+            "buyer_enrollment_state": _text(row, "ENROLLMENT STATE - BUYER"),
+            "buyer_pac_id": _text(row, "ASSOCIATE ID - BUYER"),
             "buyer_still_enrolled": place is not None,
             "seller_enrollment_id": seller_id,
+            "seller_enrollment_state": _text(row, "ENROLLMENT STATE - SELLER"),
+            "seller_pac_id": _text(row, "ASSOCIATE ID - SELLER"),
             "record_url": url,
         }
         identifiers = {
@@ -1365,9 +1361,7 @@ class CmsOwnershipAdapter(SourceAdapter):
             provider=self.provider_id,
             title=name,
             name=name,
-            start_at=datetime.combine(date.fromisoformat(day), datetime.min.time(), UTC)
-            if day
-            else None,
+            start_at=datetime.combine(started, datetime.min.time(), UTC) if started else None,
             location=address or state,
             organizer=buyer,
             identifiers={key: str(value) for key, value in identifiers.items() if value},
@@ -1409,7 +1403,8 @@ class CmsOwnershipAdapter(SourceAdapter):
         note = (
             "Lists facilities with a current Medicare enrollment. One hospital can have several "
             "rows, one for each certified unit. Pass enrollment_id to owners.search to see its "
-            "owners and officers."
+            "owners and officers. CMS keeps extra NPIs and extra addresses of some facilities in "
+            "separate files that are not read here."
         )
         if options.facility_type == "nursing_home":
             note += " CMS assigns chain names by its own study of shared owners and managers."
@@ -1444,7 +1439,7 @@ class CmsOwnershipAdapter(SourceAdapter):
             if column.startswith("SUBGROUP - ") and value == "Y" and column != "SUBGROUP - OTHER"
         ]
         if other := _text(row, "SUBGROUP - OTHER TEXT"):
-            services.append(other.lower())
+            services.append(other)
         facts: dict[str, JsonValue] = {
             "name": place.name,
             "legal_name": _text(row, "ORGANIZATION NAME"),
@@ -1458,17 +1453,22 @@ class CmsOwnershipAdapter(SourceAdapter):
             "npi": _text(row, "NPI"),
             "has_more_npis": _flag(row, "MULTIPLE NPI FLAG"),
             "enrollment_id": enrollment,
+            "enrollment_state": _text(row, "ENROLLMENT STATE"),
             "pac_id": _text(row, "ASSOCIATE ID"),
             "chain": _text(row, "AFFILIATION ENTITY NAME"),
             "chain_id": _text(row, "AFFILIATION ENTITY ID"),
-            "organization_type": _text(row, "ORGANIZATION OTHER TYPE TEXT")
-            or _text(row, "ORGANIZATION TYPE STRUCTURE"),
+            "organization_type": _text(row, "ORGANIZATION TYPE STRUCTURE"),
+            "organization_type_text": _text(row, "ORGANIZATION OTHER TYPE TEXT"),
             "profit_status": {"P": "for profit", "N": "nonprofit"}.get(profit),
             "profit_code": profit or None,
             "incorporated": _day(row, "INCORPORATION DATE"),
             "incorporated_in": _text(row, "INCORPORATION STATE"),
             "location_type": _text(row, "PRACTICE LOCATION TYPE"),
+            "location_type_text": _text(row, "LOCATION OTHER TYPE TEXT"),
             "hospital_types": services,
+            "became_rural_emergency_hospital": _flag(row, "REH CONVERSION FLAG"),
+            "converted_on": _day(row, "REH CONVERSION DATE"),
+            "former_ccns": _text(row, "CAH OR HOSPITAL CCN"),
             "record_url": url,
         }
         identifiers = {

@@ -38,6 +38,7 @@ _COOLDOWN_SAFETY_SECONDS = 0.1
 # https://musicbrainz.org/doc/MusicBrainz_API/Rate_Limiting
 # https://www.mediawiki.org/wiki/Wikimedia_APIs/Rate_limits
 # Wikipedia editions and Wikidata share one client quota.
+_SEC_HOSTS = frozenset({"www.sec.gov", "data.sec.gov", "efts.sec.gov"})
 _WIKIMEDIA = "wikimedia"
 _PUBLISHER_INTERVALS = {
     "musicbrainz.org": 1.0 + _COOLDOWN_SAFETY_SECONDS,
@@ -212,7 +213,7 @@ class HttpGateway:
         host = urlsplit(url).hostname or ""
         await self._check_dns(host)
         request_headers = dict(headers or {})
-        if host in {"www.sec.gov", "data.sec.gov"}:
+        if host in _SEC_HOSTS:
             request_headers.update(self._settings.contact_headers)
         publisher = _publisher(host)
         if publisher in {"musicbrainz.org", _WIKIMEDIA}:
@@ -286,7 +287,7 @@ class HttpGateway:
         host = urlsplit(url).hostname or ""
         await self._check_dns(host)
         request_headers = dict(headers or {})
-        if host in {"www.sec.gov", "data.sec.gov"}:
+        if host in _SEC_HOSTS:
             request_headers.update(self._settings.contact_headers)
         publisher = _publisher(host)
         if self._browser is None:

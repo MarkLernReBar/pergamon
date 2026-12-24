@@ -8,16 +8,18 @@ The older file also holds some authorization letters the daily export lacks. One
 the product is still listed and the daily export has no letter, active or ended, from that agency
 for the product or for the same product under a related ID. An authorization letter is not a
 purchase, a contract or a price.
+
+Values come back as FedRAMP publishes them. ``products.get`` with ``full_record`` adds the untouched
+rows of every file.
 """
 
 from __future__ import annotations
 
 import asyncio
-import html
 import json
 import re
 from collections import Counter, defaultdict
-from collections.abc import Iterable, Sequence
+from collections.abc import Callable, Iterable, Iterator, Sequence
 from dataclasses import dataclass
 from datetime import datetime
 from itertools import accumulate
@@ -70,18 +72,29 @@ _ALSO_KNOWN = {
 }
 # An upgraded product gets a new FedRAMP ID, which is the old one plus one of these.
 _ID_ENDING = re.compile(r"(?:A|XL|XM)$")
-_BLANKS = frozenset({"", "n/a", "na", "none", "null", "tbd", "unknown", "not active"})
-_TAG = re.compile(r"</?[a-zA-Z][^<>]{0,60}>")
-_INVISIBLE = re.compile("[\u200b-\u200f\u2060\ufeff]")
 _UEI = re.compile(r"[A-Z0-9]{12}")
-_EMAIL = re.compile(r"[^@\s]+@[^@\s]+\.[^@\s]+")
-# Vendors sometimes paste a block that names their official into the description.
-_OFFICIAL = re.compile(
-    r"[\s#*-]*\b(?:certification package metadata|accountable official)\b.*",
-    re.IGNORECASE | re.DOTALL,
+# Vendors name their accountable official and lead assessor under many different sections.
+_PERSON_KEY = re.compile(
+    r"(?:responsible|accountable)\w*official|^(?:contact|leadAssessor|assessors)$", re.IGNORECASE
 )
-_CONTACT = re.compile(
-    r"[\w.+'%-]+@[\w-]+(?:\.[\w-]+)+|\(\d{3}\) ?\d{3}-\d{4}\b|\b\d{3}-\d{3}-\d{4}\b"
+# Vendors do not all follow the published format, so one fact can sit under several names.
+_CONTACT_KEYS = {
+    "name": ("contactName", "name", "fullName", "pointOfContactName"),
+    "title": ("contactTitle", "title", "contactRole", "role"),
+    "email": ("contactEmail", "email", "emailAddress"),
+    "phone": ("contactPhone", "phone"),
+}
+_OLDER_FACTS = (
+    "status",
+    "impact_level",
+    "auth_type",
+    "ready_date",
+    "auth_date",
+    "annual_assessment",
+    "partnering_agency",
+    "authorization",
+    "reuse",
+    "fedramp_msg",
 )
 _COMPANY_ENDINGS = frozenset({"co", "company", "corp", "corporation", "inc", "llc", "ltd"})
 _AGENCY_FILLERS = frozenset({"and", "for", "of", "the", "us"})
@@ -215,6 +228,14 @@ class ProductGet(BaseModel, extra="forbid", str_strip_whitespace=True):
         pattern=r"^[A-Za-z0-9]{6,20}$",
         description="The product's FedRAMP ID from products.search, such as F1512167750.",
     )
+    full_record: bool = Field(
+        default=False,
+        description=(
+            "true adds published_rows, every row FedRAMP's files hold for this product, unchanged. "
+            "That includes each letter, service descriptions and all documents the vendor lists. "
+            "It can be long."
+        ),
+    )
 
 
 @dataclass(frozen=True, slots=True)
@@ -225,6 +246,7 @@ class _Agency:
     parent: str | None
     abbreviation: str | None
     website: str | None
+    facts: dict[str, JsonValue]
     words: tuple[str, ...]
 
     @property
@@ -275,24 +297,22 @@ class _Catalog:
     agencies: dict[str, _Agency]
     exported: str
     older: str | None
-    nameless_delisted: int
+    # Each published table with the column that holds the product ID, as published.
+    tables: dict[str, tuple[str, list[dict[str, Any]]]]
+    older_agencies: dict[str, dict[str, Any]]
+    assessors: dict[str, dict[str, Any]]
 
     def expired(self, letter: _Letter) -> bool:
         return not letter.undated and (letter.expires or "") < self.exported
 
+    def rows(self, table: str, *keys: str) -> list[dict[str, Any]]:
+        column, rows = self.tables.get(table, ("", []))
+        return [row for row in rows if _text(row.get(column)) in keys]
+
 
 def _text(value: object) -> str | None:
-    """Readable text, or None for a blank or a placeholder such as TBD."""
-    if not isinstance(value, str):
-        return None
-    plain = _TAG.sub(" ", _INVISIBLE.sub("", html.unescape(value)))
-    plain = " ".join(plain.split())
-    return None if plain.casefold() in _BLANKS else plain
-
-
-def _free_text(value: object) -> str | None:
-    """Vendor prose without the people and addresses some vendors paste into it."""
-    return _CONTACT.sub("(contact removed)", _OFFICIAL.sub("", _text(value) or "")) or None
+    """The published text without the spaces around it, or None when the cell is blank."""
+    return (value.strip() or None) if isinstance(value, str) else None
 
 
 def _day(value: object) -> str | None:
@@ -304,6 +324,11 @@ def _day(value: object) -> str | None:
         return (moment.astimezone(_EASTERN) if moment.tzinfo else moment).date().isoformat()
     except (ValueError, OverflowError):
         return None
+
+
+def _shown_day(value: object) -> str | None:
+    """A date that cannot be read comes back as published."""
+    return _day(value) or _text(value)
 
 
 def _tokens(value: str | None) -> tuple[str, ...]:
@@ -375,10 +400,9 @@ def _named_in(host: str, provider: object) -> bool:
     return label in accumulate(_tokens(str(provider)))
 
 
-def _website(value: object) -> tuple[str | None, str | None]:
+def _website_host(value: object) -> str | None:
     url = _text(value) or ""
-    host = _host(url) if url.casefold().startswith(("http://", "https://")) else None
-    return (url, host) if host else (None, None)
+    return _host(url) if url.casefold().startswith(("http://", "https://")) else None
 
 
 def _dicts(value: object) -> list[dict[str, Any]]:
@@ -430,8 +454,7 @@ def _export(file: BulkFile, name: str, table: str) -> tuple[list[dict[str, Any]]
     return rows, exported
 
 
-def _read_agencies(file: BulkFile) -> tuple[dict[str, _Agency], str]:
-    rows, exported = _export(file, _AGENCIES, "agencies")
+def _read_agencies(rows: list[dict[str, Any]]) -> dict[str, _Agency]:
     _need(
         rows,
         ("id", "parent_agency_id", "parent_agency_name", "sub_agency_name", "abbreviation"),
@@ -457,19 +480,25 @@ def _read_agencies(file: BulkFile) -> tuple[dict[str, _Agency], str]:
             parent_id=parent_id if sub else None,
             parent=parent if sub else None,
             abbreviation=abbreviation,
-            website=_website(row.get("website"))[0],
+            website=_text(row.get("website")),
+            facts={
+                "omb_agency_code": _text(row.get("omb_agency_code")),
+                "omb_bureau_code": _text(row.get("omb_bureau_code")),
+                "cfo_act_agency": row.get("is_cfo_act_agency"),
+                "logo_url": _text(row.get("logo")),
+            },
             words=_agency_tokens(words),
         )
-    return found, exported
+    return found
 
 
 def _read_letters(
-    file: BulkFile,
+    rows: list[dict[str, Any]],
+    exported: str,
     agencies: dict[str, _Agency],
     listed: set[str],
     upgrades: dict[str, str],
-) -> tuple[dict[str, list[_Letter]], dict[str, list[str]], dict[str, int], str]:
-    rows, exported = _export(file, _LETTERS, "atos")
+) -> tuple[dict[str, list[_Letter]], dict[str, list[str]], dict[str, int]]:
     _need(rows, ("product_id", "agency_id", "is_active", "ato_date", "exp_date"), _LETTERS)
     active: dict[tuple[str, str], list[dict[str, Any]]] = defaultdict(list)
     ended: set[tuple[str, str]] = set()
@@ -497,16 +526,19 @@ def _read_letters(
         dated: list[tuple[str, str | None]] = []
         odd: str | None = None
         for row in group:
-            day = _day(row.get("ato_date"))
+            day, end = _day(row.get("ato_date")), _day(row.get("exp_date"))
             if day and day > exported:
                 odd, day = day, None
-            dated.append((day or "", _day(row.get("exp_date"))))
+            elif not day or not end:
+                odd = (not day and _text(row.get("ato_date"))) or odd
+                odd = (not end and _text(row.get("exp_date"))) or odd
+            dated.append((day or "", end))
         letters[product].append(_merged(agency, dated, exported, odd=odd))
     past: dict[str, list[str]] = defaultdict(list)
     for product, agency in ended:
         if (product, agency) not in active:
             past[product].append(agency)
-    return letters, past, unnamed, exported
+    return letters, past, unnamed
 
 
 def _merged(
@@ -532,36 +564,43 @@ def _merged(
     )
 
 
-def _older_letters(
-    payload: dict[str, Any], agencies: dict[str, _Agency], as_of: str, delisted: set[str]
-) -> tuple[dict[str, list[_Letter]], dict[str, set[str]]]:
-    """Letters from the older file by product, and the agency names today's list lacks."""
-    firsts = _dicts(payload["data"].get("AtoMapping"))
-    reuses = _dicts(payload["data"].get("ReuseMapping"))
-    _need(firsts, ("id", "parent", "sub", "ato_date", "exp_date"), _OLDER)
-    _need(reuses, ("id", "parent", "sub", "sub_id", "ato_date", "exp_date"), _OLDER)
+def _agency_finder(agencies: dict[str, _Agency]) -> Callable[..., str | None]:
+    """Look up today's ID for an agency named in the older file."""
     by_name = {
         (frozenset(_agency_tokens(a.parent)), frozenset(_agency_tokens(a.name))): a.id
         for a in agencies.values()
     }
 
-    def current(row: dict[str, Any], parent: str, sub: str | None) -> str | None:
+    def find(key: object, parent: str, sub: str | None) -> str | None:
         above = parent if sub else None
         words = frozenset(_agency_tokens(sub or parent))
         if found := by_name.get((frozenset(_agency_tokens(above)), words)):
             return found
         # FedRAMP gave some old IDs to different agencies, so an ID alone is not enough.
-        agency = agencies.get(str(row.get("sub_id") or row.get("agency_id")))
+        agency = agencies.get(str(key))
         shared = words & set(_agency_tokens(agency.name)) if agency else set()
         return agency.id if agency and shared - _COMMON_AGENCY_WORDS else None
 
+    return find
+
+
+def _older_letters(
+    firsts: list[dict[str, Any]],
+    reuses: list[dict[str, Any]],
+    find: Callable[..., str | None],
+    as_of: str,
+    delisted: set[str],
+) -> tuple[dict[str, list[_Letter]], dict[str, set[str]]]:
+    """Letters from the older file by product, and the agency names today's list lacks."""
+    _need(firsts, ("id", "parent", "sub", "ato_date", "exp_date"), _OLDER)
+    _need(reuses, ("id", "parent", "sub", "sub_id", "ato_date", "exp_date"), _OLDER)
     grouped: dict[tuple[str, str], list[tuple[str, str | None]]] = defaultdict(list)
     unmatched: dict[str, set[str]] = defaultdict(set)
     for row in [*firsts, *reuses]:
-        product, parent, sub = str(row.get("id")), _text(row.get("parent")), _text(row.get("sub"))
+        product, parent, sub = (_text(row.get(k)) or "" for k in ("id", "parent", "sub"))
         if not parent or product in delisted or row.get("agency_id") in _NOT_AGENCIES:
             continue
-        if agency_id := current(row, parent, sub):
+        if agency_id := find(row.get("sub_id") or row.get("agency_id"), parent, sub):
             day = _day(row.get("ato_date")) or ""
             grouped[product, agency_id].append((day, _day(row.get("exp_date"))))
         else:
@@ -572,8 +611,7 @@ def _older_letters(
     return letters, unmatched
 
 
-def _read_statuses(file: BulkFile) -> tuple[dict[str, list[dict[str, Any]]], str]:
-    rows, exported = _export(file, _STATUSES, "certprocessstatuschangelog")
+def _read_statuses(rows: list[dict[str, Any]]) -> dict[str, list[dict[str, Any]]]:
     _need(
         rows,
         (
@@ -593,7 +631,7 @@ def _read_statuses(file: BulkFile) -> tuple[dict[str, list[dict[str, Any]]], str
     )
     for row in ordered:
         changes[str(row.get("product_id"))].append(row)
-    return changes, exported
+    return changes
 
 
 def _group(status: str | None) -> Status | None:
@@ -610,7 +648,7 @@ def _status_facts(changes: list[dict[str, Any]]) -> dict[str, JsonValue]:
             authorized = None
     return {
         "status": _text(last.get("to_status")),
-        "status_since": _day(last.get("transition_date")),
+        "status_since": _shown_day(last.get("transition_date")),
         "authorized_on": authorized,
         "certification_class": _text(last.get("cert_class")),
         "certification_type": _text(last.get("cert_type")),
@@ -620,19 +658,17 @@ def _status_facts(changes: list[dict[str, Any]]) -> dict[str, JsonValue]:
 
 def _history(key: str, changes: list[dict[str, Any]]) -> tuple[dict[str, JsonValue], ...]:
     return tuple(
-        {"fedramp_id": key, "status": status, "date": _day(change.get("transition_date"))}
+        {"fedramp_id": key, "status": status, "date": _shown_day(change.get("transition_date"))}
         for change in changes
         if (status := _text(change.get("to_status")))
     )
 
 
-def _impact_level(
-    older: dict[str, Any], changes: list[dict[str, Any]], older_on: str
-) -> str | None:
-    """The older file's level, unless FedRAMP graded the product again after that file."""
+def _graded_since(changes: list[dict[str, Any]], older_on: str) -> bool:
+    """Whether FedRAMP changed the product's class after the older file's impact level."""
     then = [c for c in changes if (_day(c.get("transition_date")) or "") <= older_on]
     before, now = (_text(c[-1].get("cert_class")) if c else None for c in (then, changes))
-    return _text(older.get("impact_level")) if before == now else None
+    return before != now
 
 
 def _older_row(row: dict[str, Any]) -> dict[str, Any]:
@@ -645,31 +681,72 @@ def _older_row(row: dict[str, Any]) -> dict[str, Any]:
             "serviceDescription": row.get("service_desc"),
             "website": row.get("website"),
             "ueiNumber": row.get("uei"),
+            "logo": row.get("logo"),
         },
         "serviceProperties": {
             "serviceType": row.get("service_model"),
             "deploymentModel": row.get("deployment_model"),
             "businessCategory": row.get("business_function"),
         },
-        "contactInformation": [{"contactType": "Sales", "contactEmail": row.get("sales_email")}],
         "certifiedServices": [{"serviceName": s} for s in _strings(row.get("all_others"))],
         "assessor": {"name": row.get("independent_assessor")},
     }
 
 
-def _sales_contact(row: dict[str, Any]) -> tuple[str | None, str | None]:
-    email: str | None = None
-    phone: str | None = None
-    for contact in _dicts(row.get("contactInformation")):
-        if (_text(contact.get("contactType")) or "").casefold() != "sales":
-            continue
-        # Some vendors follow an earlier draft of the format.
-        for key in ("contactEmail", "email", "emailAddress"):
-            address = _text(contact.get(key))
-            if address and _EMAIL.fullmatch(address):
-                email = email or address
-        phone = phone or _text(contact.get("contactPhone")) or _text(contact.get("phone"))
-    return email, phone
+def _people(value: object) -> Iterator[tuple[str, object]]:
+    """Every person or mailbox a listing names, with what the vendor says it is for."""
+    if isinstance(value, list):
+        for inner in value:
+            yield from _people(inner)
+    elif isinstance(value, dict):
+        for key, inner in value.items():
+            if key == "contactInformation":
+                yield from ((str(c.get("contactType") or "Contact"), c) for c in _dicts(inner))
+            elif key == "contacts" and isinstance(inner, dict):
+                yield from inner.items()
+            elif _PERSON_KEY.search(key):
+                purpose = re.sub(r"(?<=[a-z])(?=[A-Z])", " ", key).capitalize()
+                yield from ((purpose, x) for x in (inner if isinstance(inner, list) else [inner]))
+            else:
+                yield from _people(inner)
+
+
+def _contact(purpose: str, published: object) -> dict[str, JsonValue]:
+    """One contact under plain names. Anything else the vendor wrote keeps its own name."""
+    if not isinstance(published, dict):
+        return {"purpose": purpose, "text": cast(JsonValue, published)}
+    rest = {k: v for k, v in published.items() if v not in (None, "") and k != "contactType"}
+    contact: dict[str, JsonValue] = {"purpose": purpose}
+    for name, keys in _CONTACT_KEYS.items():
+        if key := next((k for k in keys if k in rest), None):
+            contact[name] = rest.pop(key)
+    return contact | rest
+
+
+def _contacts(row: dict[str, Any], older: dict[str, Any]) -> list[dict[str, JsonValue]]:
+    found: list[dict[str, JsonValue]] = []
+    for part in ({"contactInformation": row.get("contactInformation")}, row):
+        for purpose, published in _people(part):
+            if published and (contact := _contact(purpose, published)) not in found:
+                found.append(contact)
+    known = {str(c.get("email")).strip().casefold() for c in found}
+    for purpose, column in (("Sales", "sales_email"), ("Security", "security_email")):
+        email = _text(older.get(column))
+        if email and email.casefold() not in known:
+            found.append({"purpose": purpose, "email": email, "source": "older file"})
+    return found
+
+
+def _sales(contacts: list[dict[str, JsonValue]], key: str, *, older: bool) -> JsonValue:
+    """The first sales contact's value. An older one counts only for a product no longer listed."""
+    return next(
+        (
+            c[key]
+            for c in contacts
+            if str(c["purpose"]).casefold() == "sales" and key in c and (older or "source" not in c)
+        ),
+        None,
+    )
 
 
 def _listing(
@@ -679,66 +756,68 @@ def _listing(
     older_on: str | None,
     *,
     in_latest: bool,
-) -> _Listing | None:
-    key = _text(row.get("ZD_frid_retro"))
+) -> _Listing:
+    key = str(row.get("ZD_frid_retro"))
     about, properties = _dict(row.get("serviceIdentification")), _dict(row.get("serviceProperties"))
     provider, name = _text(about.get("providerName")), _text(about.get("serviceName"))
-    if not key or not provider or not name:
-        return None
-    website, domain = _website(about.get("website"))
-    uei = (_text(about.get("ueiNumber")) or "").upper()
-    email, phone = _sales_contact(row)
-    small = _text(older.get("small_business"))
+    contacts = _contacts(row, older)
+    description = about.get("serviceDescription") or None
+    # Some vendors paste a block with their official's name into the description.
+    named = any({"name", "lastName", "text"} & contact.keys() for contact in contacts) or (
+        "accountable official" in str(description).casefold()
+    )
+    level, small = _text(older.get("impact_level")), _text(older.get("small_business"))
+    outdated = bool(level and older_on and _graded_since(changes, older_on))
     assessor = _text(_dict(row.get("assessor")).get("name"))
-    models: list[JsonValue] = [
-        m for m in ("SaaS", "PaaS", "IaaS") if m in _strings(properties.get("serviceType"))
-    ]
     facts: dict[str, JsonValue] = {
         "fedramp_id": key,
         "provider": provider,
         "product": name,
         **_status_facts(changes),
-        "impact_level": _impact_level(older, changes, older_on) if older_on else None,
-        "service_models": models,
+        "impact_level": None if outdated else level,
+        **({"impact_level_before_new_class": level} if outdated else {}),
+        "service_models": cast(JsonValue, _strings(properties.get("serviceType"))),
         "deployment_model": _text(properties.get("deploymentModel")),
         "business_categories": cast(JsonValue, _strings(properties.get("businessCategory"))),
         "assessor": assessor or _text(older.get("independent_assessor")),
-        "small_business": {"Yes": True, "No": False}.get(small or ""),
-        "uei": uei if _UEI.fullmatch(uei) else None,
-        "website": website,
-        "sales_email": email,
-        "sales_phone": phone,
+        "small_business": {"Yes": True, "No": False}.get(small or "", small),
+        "uei": _text(about.get("ueiNumber")),
+        "website": _text(about.get("website")),
+        "sales_email": _sales(contacts, "email", older=not in_latest),
+        "sales_phone": _sales(contacts, "phone", older=not in_latest),
+        "contacts": cast(JsonValue, contacts),
+        **({"names_label": "Names in this record may be people."} if named else {}),
         "in_latest_export": in_latest,
         "record_url": f"https://marketplace.fedramp.gov/products/{key}",
     }
     return _Listing(
         id=key,
         facts=facts,
-        description=_free_text(about.get("serviceDescription")),
+        description=description,
         status=_group(cast("str | None", facts["status"])),
-        words=_tokens(f"{provider} {name} {_text(about.get('serviceAcronym')) or ''}"),
-        domain=domain,
+        words=_tokens(f"{provider or ''} {name or ''} {_text(about.get('serviceAcronym')) or ''}"),
+        domain=_website_host(about.get("website")),
         services=tuple(
             service
             for item in _dicts(row.get("certifiedServices"))
-            if (service := _free_text(item.get("serviceName")))
+            if (service := _text(item.get("serviceName")))
         ),
         history=_history(key, changes),
     )
 
 
-def _read_older(file: BulkFile) -> tuple[dict[str, Any], dict[str, dict[str, Any]], str]:
+def _read_older(file: BulkFile) -> tuple[dict[str, list[dict[str, Any]]], str]:
     payload = _load(file, _OLDER)
-    rows = _dicts(payload["data"].get("Products"))
+    tables = {name: _dicts(rows) for name, rows in payload["data"].items()}
     _need(
-        rows,
+        tables.get("Products", []),
         ("id", "csp", "cso", "impact_level", "small_business", "leveraged_systems"),
         _OLDER,
     )
     changed = _day(_dict(payload.get("meta")).get("last_change"))
     if not changed:
         raise UpstreamError(f"FedRAMP changed {_OLDER}. The last_change date is missing")
-    return payload, {str(row.get("id")): row for row in rows}, changed
+    return tables, changed
 
 
 def _check_listings(rows: list[dict[str, Any]]) -> None:
@@ -796,39 +875,44 @@ def _build(files: dict[str, BulkFile], older_file: BulkFile | None) -> _Catalog:
     rows, listed_on = _export(files[_LISTINGS], _LISTINGS, "frc-cso-pkg")
     _check_listings(rows)
     listed = {str(row.get("ZD_frid_retro")) for row in rows}
-    changes, statuses_on = _read_statuses(files[_STATUSES])
+    status_rows, statuses_on = _export(files[_STATUSES], _STATUSES, "certprocessstatuschangelog")
+    changes = _read_statuses(status_rows)
     upgrades = {
         old: key for key in listed if (old := _family(key)) not in listed and old in changes
     }
     earlier = {key: old for old, key in upgrades.items()}
-    agencies, agencies_on = _read_agencies(files[_AGENCIES])
-    letters, ended, unnamed, letters_on = _read_letters(files[_LETTERS], agencies, listed, upgrades)
+    agency_rows, agencies_on = _export(files[_AGENCIES], _AGENCIES, "agencies")
+    agencies = _read_agencies(agency_rows)
+    letter_rows, letters_on = _export(files[_LETTERS], _LETTERS, "atos")
+    letters, ended, unnamed = _read_letters(letter_rows, letters_on, agencies, listed, upgrades)
     delisted = {
         key
         for key, group in changes.items()
         if _group(_text(group[-1].get("to_status"))) == "delisted"
     }
-    older: dict[str, dict[str, Any]] = {}
+    old_tables: dict[str, list[dict[str, Any]]] = {}
     older_on: str | None = None
     unmatched: dict[str, set[str]] = {}
+    find = _agency_finder(agencies)
     if older_file:
-        payload, older, older_on = _read_older(older_file)
-        more, unmatched = _older_letters(payload, agencies, older_on, delisted)
+        old_tables, older_on = _read_older(older_file)
+        firsts, reuses = (old_tables.get(name, []) for name in ("AtoMapping", "ReuseMapping"))
+        more, unmatched = _older_letters(firsts, reuses, find, older_on, delisted)
         _add_older(letters, ended, more)
+    older = {str(row.get("id")): row for row in old_tables.get("Products", [])}
 
     products: dict[str, _Listing] = {}
-    latest = [(row, True) for row in rows]
-    # Without a status record there is no telling whether an older listing still stands.
-    dropped = [(_older_row(row), False) for key, row in older.items() if key in changes]
-    for row, in_latest in [*latest, *dropped]:
+    latest = [(row, True) for row in rows if _text(row.get("ZD_frid_retro"))]
+    dropped = [(_older_row(row), False) for row in older.values()]
+    # The status file has IDs that no file names.
+    nameless = [({"ZD_frid_retro": key}, False) for key in changes]
+    for row, in_latest in [*latest, *dropped, *nameless]:
         key = str(row.get("ZD_frid_retro"))
         if key in products:
             continue
         item = _listing(
             row, changes.get(key, []), older.get(key, {}), older_on, in_latest=in_latest
         )
-        if item is None:
-            continue
         item.letters = tuple(
             sorted(
                 letters.get(key, []),
@@ -846,12 +930,30 @@ def _build(files: dict[str, BulkFile], older_file: BulkFile | None) -> _Catalog:
     if not any(item.status == "authorized" for item in products.values()):
         raise UpstreamError("FedRAMP changed its status names. No product reads as authorized")
     _link(products, older, upgrades)
+    older_agencies: dict[str, dict[str, Any]] = {}
+    for row in old_tables.get("Agencies", []):
+        if current := find(row.get("id"), str(row.get("parent")), _text(row.get("sub"))):
+            older_agencies[current] = row
     return _Catalog(
         products=products,
         agencies=agencies,
         exported=min(listed_on, agencies_on, letters_on, statuses_on),
         older=older_on,
-        nameless_delisted=len(delisted - products.keys()),
+        tables={
+            _LISTINGS: ("ZD_frid_retro", rows),
+            _STATUSES: ("product_id", status_rows),
+            _LETTERS: ("product_id", letter_rows),
+            **{
+                f"{_OLDER} {name}": ("id", old_tables.get(name, []))
+                for name in ("Products", "AtoMapping", "ReuseMapping")
+            },
+        },
+        older_agencies=older_agencies,
+        assessors={
+            str(row.get(column)): row
+            for row in old_tables.get("Assessors", [])
+            for column in ("name", "id")
+        },
     )
 
 
@@ -873,7 +975,7 @@ class FedrampMarketplaceAdapter(SourceAdapter):
             name="FedRAMP Marketplace",
             description=(
                 "Find cloud software cleared for US federal use, the agencies that authorized it "
-                "and the vendor's government sales contact."
+                "and the vendor's sales and security contacts."
             ),
             homepage="https://marketplace.fedramp.gov/",
             license=(
@@ -903,7 +1005,7 @@ class FedrampMarketplaceAdapter(SourceAdapter):
                     id="products.get",
                     summary=(
                         "Get one FedRAMP product by ID with every agency that authorized it, "
-                        "dates, status history, sales contact and the products it runs on."
+                        "dates, status history, every contact and the products it runs on."
                     ),
                     input_model=ProductGet,
                 ),
@@ -973,8 +1075,8 @@ class FedrampMarketplaceAdapter(SourceAdapter):
                         *notes,
                         dated,
                         _NOT_A_PURCHASE,
-                        "A null means FedRAMP's files leave that field blank, unusable or out of "
-                        "date.",
+                        "A null means FedRAMP's files leave that field blank or have no record "
+                        "for it.",
                     ]
                 ),
             },
@@ -1004,6 +1106,15 @@ class FedrampMarketplaceAdapter(SourceAdapter):
                 "FedRAMP no longer serves the file with impact level, small business status and "
                 "links between products, so those are null."
             )
+        if any("impact_level_before_new_class" in item.facts for item in items):
+            notes.append(
+                "impact_level is null when FedRAMP changed the product's class after that file. "
+                "impact_level_before_new_class has the older value."
+            )
+        if any(not (x.facts["status"] or x.facts["in_latest_export"]) for x in items):
+            notes.append("A product with no status is only in that file and may have left since.")
+        if any(item.facts["product"] is None for item in items):
+            notes.append("FedRAMP's files give some IDs a status but no product name.")
         if any(item.facts["earlier_fedramp_id"] for item in items):
             notes.append(
                 "earlier_fedramp_id is the ID a product had before FedRAMP gave it a new one. "
@@ -1030,7 +1141,7 @@ class FedrampMarketplaceAdapter(SourceAdapter):
             "as_of": letter.as_of,
         }
         if letter.odd_date:
-            facts["date_warning"] = f"The file also shows {letter.odd_date}, which is in the future"
+            facts["date_warning"] = f"The file also shows {letter.odd_date}, which is not usable"
         return facts
 
     def _facts(self, catalog: _Catalog, item: _Listing) -> dict[str, JsonValue]:
@@ -1045,22 +1156,25 @@ class FedrampMarketplaceAdapter(SourceAdapter):
         }
 
     def _product(self, item: _Listing, facts: dict[str, JsonValue]) -> Product:
+        uei = str(item.facts["uei"]).upper()
         identifiers = {
             "fedramp_id": item.id,
-            "uei": cast("str | None", item.facts["uei"]),
+            "uei": uei if _UEI.fullmatch(uei) else None,
             "domain": item.domain,
         }
-        name = str(item.facts["product"])
+        name = str(item.facts["product"] or f"FedRAMP ID {item.id}")
         return Product(
             id=f"{self.provider_id}:{item.id}",
             provider=self.provider_id,
             title=name[:300],
             name=name[:300],
-            brand=str(item.facts["provider"]),
+            brand=cast("str | None", item.facts["provider"]),
             description=item.description,
             url=str(item.facts["record_url"]),
             identifiers={key: value for key, value in identifiers.items() if value},
-            attributes={k: v for k, v in facts.items() if k != "description"},
+            attributes={
+                k: v for k, v in facts.items() if k not in ("description", "published_rows")
+            },
         )
 
     def _search_products(self, catalog: _Catalog, options: ProductSearch) -> AdapterResult:
@@ -1093,11 +1207,6 @@ class FedrampMarketplaceAdapter(SourceAdapter):
         elif not found and not notes:
             retry = "Search by the vendor's name." if host else "Try fewer words."
             notes.append(f"No product in the FedRAMP Marketplace files fits. {retry}")
-        if options.status == "delisted" and catalog.nameless_delisted:
-            notes.append(
-                f"FedRAMP delisted {catalog.nameless_delisted} more IDs, but its files no longer "
-                "name those products."
-            )
         shown = found[options.offset : options.offset + options.limit]
         if host and not all(item.on_site(host) for item in shown):
             notes.append(
@@ -1108,19 +1217,18 @@ class FedrampMarketplaceAdapter(SourceAdapter):
         items: list[Primitive] = []
         for item in shown:
             facts = self._facts(catalog, item)
-            text = item.description or ""
-            short = (
-                text[:_SHORT_DESCRIPTION].rsplit(" ", 1)[0] + "..."
-                if len(text) > _SHORT_DESCRIPTION
-                else item.description
-            )
-            facts["description"] = short
+            text = item.description
+            if cut := bool(text and len(text) > _SHORT_DESCRIPTION):
+                text = str(text)[:_SHORT_DESCRIPTION].rsplit(" ", 1)[0] + "..."
+            facts |= {"description": text, "description_cut": cut}
             if wanted:
                 facts["matching_authorizations"] = [
                     self._letter(catalog, x) for x in item.letters if x.agency_id in wanted
                 ]
             rows.append(facts)
             items.append(self._product(item, facts))
+        if any(cast("dict[str, JsonValue]", row)["description_cut"] for row in rows):
+            notes.append("Long descriptions are cut here. products.get has the full text.")
         notes += self._product_notes(catalog, shown, (x for item in shown for x in item.letters))
         return self._paged(catalog, "products", rows, items, notes, len(found), options)
 
@@ -1187,7 +1295,7 @@ class FedrampMarketplaceAdapter(SourceAdapter):
         facts = item.facts
         if options.query:
             host = _host(options.query)
-            site = host and (item.on_site(host) or _named_in(host, facts["provider"]))
+            site = host and (item.on_site(host) or _named_in(host, facts["provider"] or ""))
             if not site and not _has_words(_company_words(options.query), item.words):
                 return False
         if wanted is not None and not any(x.agency_id in wanted for x in item.letters):
@@ -1209,7 +1317,7 @@ class FedrampMarketplaceAdapter(SourceAdapter):
         if options.assessor and assessor:
             if not _has_words(_company_words(options.assessor), _tokens(str(assessor))):
                 return False
-        return not options.uei or facts["uei"] == options.uei.upper()
+        return not options.uei or str(facts["uei"]).upper() == options.uei.upper()
 
     def _paged(
         self,
@@ -1279,13 +1387,19 @@ class FedrampMarketplaceAdapter(SourceAdapter):
                 "product_count and products cover letters signed under that exact agency name. "
                 "product_count_with_sub_agencies counts each product once across the department. "
                 "Do not add rows together. Delisted products are left out. Zero means FedRAMP has "
-                "no active letter on file."
+                "no active letter on file. FedRAMP's placeholder agency and its retired joint "
+                "board are not agencies and have no row."
             )
         letters = [letter for agency in shown for _, letter in signed[agency.id]]
         if any(letter.older for letter in letters):
             notes.append(
                 "products_only_in_older_file names products whose letter appears only in an older "
                 f"FedRAMP file dated {catalog.older}. They are counted but may be out of date."
+            )
+        if any(agency.id in catalog.older_agencies for agency in shown):
+            notes.append(
+                "products_in_review and fedramp_contact_email come from the older file dated "
+                f"{catalog.older}."
             )
         if any(catalog.expired(letter) for letter in letters):
             notes.append(_EXPIRED)
@@ -1296,9 +1410,16 @@ class FedrampMarketplaceAdapter(SourceAdapter):
         catalog: _Catalog, agency: _Agency, signed: list[tuple[_Listing, _Letter]], reach: int
     ) -> dict[str, JsonValue]:
         def names(letters: Iterable[tuple[_Listing, _Letter]]) -> list[JsonValue]:
-            listed = (f"{item.facts['provider']}: {item.facts['product']}" for item, _ in letters)
+            listed = (
+                f"{item.facts['provider']}: {item.facts['product']}"
+                if item.facts["product"]
+                else f"FedRAMP ID {item.id}"
+                for item, _ in letters
+            )
             return [*sorted(listed, key=str.casefold)]
 
+        older = catalog.older_agencies.get(agency.id, {})
+        email = _text(older.get("email"))
         return {
             "agency_id": agency.id,
             "agency": agency.name,
@@ -1310,15 +1431,59 @@ class FedrampMarketplaceAdapter(SourceAdapter):
             "product_count_with_sub_agencies": reach,
             "products": names(signed),
             "products_only_in_older_file": names(pair for pair in signed if pair[1].older),
+            "products_in_review": [
+                {
+                    "fedramp_id": row.get("id"),
+                    "provider": row.get("csp"),
+                    "product": row.get("cso"),
+                    "stage": row.get("status"),
+                }
+                for row in _dicts(older.get("procs"))
+            ],
+            "fedramp_contact_email": email,
+            **({"fedramp_contact_label": "May be a person's mailbox."} if email else {}),
             "website": agency.website,
+            **agency.facts,
             "record_url": f"https://github.com/{_REPOSITORY}/blob/main/{_LETTERS}",
+        }
+
+    @staticmethod
+    def _details(catalog: _Catalog, item: _Listing) -> dict[str, JsonValue]:
+        """The rest of the listing that buyers and sellers use, as the vendor published it."""
+        row = next(iter(catalog.rows(_LISTINGS, item.id)), {})
+        older = next(iter(catalog.rows(f"{_OLDER} Products", item.id)), {})
+        about, more = _dict(row.get("serviceIdentification")), _dict(row.get("serviceProperties"))
+        assessor = _dict(row.get("assessor"))
+        firm = catalog.assessors.get(str(assessor.get("assessorID"))) or catalog.assessors.get(
+            str(item.facts["assessor"])
+        )
+        profile: dict[str, JsonValue] | None = None
+        if firm:
+            person = {"name": firm.get("poc"), **{k: firm.get(k) for k in ("email", "address")}}
+            repeated = ("poc", "email", "address", "csp", "clients", "filter_classes")
+            profile = {
+                **{k: v for k, v in firm.items() if k not in repeated},
+                "contact": _contact("Assessor", person),
+            }
+        return {
+            "package_id": about.get("fedRampPackageId"),
+            "acronym": about.get("serviceAcronym"),
+            "logo_url": about.get("logo") or older.get("logo") or None,
+            "trust_center": more.get("trustCenter"),
+            "secure_configuration_guide": more.get("secureConfigurationGuidance"),
+            "next_report_due": more.get("nextOngoingCertificationReportDate"),
+            "third_party_services": row.get("thirdPartyInformationResources"),
+            "advisors": row.get("advisors"),
+            "assessor_profile": profile,
+            "older_file": {k: older[k] for k in _OLDER_FACTS if k in older},
+            "listing_sections": [*row],
         }
 
     def _get_product(self, catalog: _Catalog, options: ProductGet) -> AdapterResult:
         item = catalog.products.get(options.fedramp_id.upper())
         if item is None:
             raise ResourceNotFound(
-                f"FedRAMP's files have no product {options.fedramp_id}. Find its ID with "
+                f"FedRAMP's files name no product {options.fedramp_id}. Find its ID with "
                 "products.search"
             )
 
@@ -1343,8 +1508,19 @@ class FedrampMarketplaceAdapter(SourceAdapter):
             "services_covered": list(item.services),
             "uses_products": others(item.uses),
             "used_by_products": others(item.used_by),
+            **self._details(catalog, item),
         }
+        if options.full_record:
+            keys = [item.id, str(item.facts["earlier_fedramp_id"])]
+            facts["published_rows"] = cast(
+                JsonValue, {table: catalog.rows(table, *keys) for table in catalog.tables}
+            )
         notes = self._product_notes(catalog, [item], item.letters)
+        if not options.full_record:
+            notes.append(
+                "Set full_record to true for each letter, the service descriptions and every "
+                "section named in listing_sections."
+            )
         linked = (item.id, item.facts["earlier_fedramp_id"], item.facts["replaced_by_fedramp_id"])
         for key in catalog.products:
             if _family(key) == _family(item.id) and key not in linked:

@@ -28755,11 +28755,13 @@
       },
       {
         "id": "products.get",
-        "summary": "Get one FedRAMP product by ID with every agency that authorized it, dates, status history, sales contact and the products it runs on.",
+        "summary": "Get one FedRAMP product by ID with every agency that authorized it, dates, status history, every contact and the products it runs on.",
         "required": [
           "fedramp_id"
         ],
-        "optional": [],
+        "optional": [
+          "full_record"
+        ],
         "example": {
           "fedramp_id": "F1512167750"
         }

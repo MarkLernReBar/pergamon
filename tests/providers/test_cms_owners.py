@@ -101,6 +101,7 @@ def owner(enrollment, pac_id, code, text, **over):
             p["ORGANIZATION NAME"] for p in PLACES if p["ENROLLMENT ID"] == enrollment
         ),
         "ASSOCIATE ID - OWNER": pac_id,
+        "ASSOCIATE ID": "9000000001",
         "TYPE - OWNER": "O",
         "ROLE CODE - OWNER": code,
         "ROLE TEXT - OWNER": text,
@@ -183,6 +184,9 @@ def change(buyer_id, seller_id, day, code="CH", **over):
     return dict.fromkeys(_CHANGE_COLUMNS, "") | {
         "ENROLLMENT ID - BUYER": buyer_id,
         "ENROLLMENT STATE - BUYER": "TX",
+        "PROVIDER TYPE TEXT - BUYER": "PART A PROVIDER - SKILLED NURSING FACILITY",
+        "ASSOCIATE ID - BUYER": "9000000001",
+        "MULTIPLE NPI FLAG - BUYER": "Y",
         "NPI - BUYER": "1000000001",
         "CCN - BUYER": "675001",
         "ORGANIZATION NAME - BUYER": "OAK STREET OPERATIONS LLC",
@@ -197,6 +201,8 @@ def change(buyer_id, seller_id, day, code="CH", **over):
         "ENROLLMENT STATE - SELLER": "NJ",
         "PROVIDER TYPE TEXT - SELLER": "PART A PROVIDER - SKILLED NURSING FACILITY",
         "NPI - SELLER": "1000000009",
+        "ASSOCIATE ID - SELLER": "9000000009",
+        "MULTIPLE NPI FLAG - SELLER": "N",
         "CCN - SELLER": "675009",
         "ORGANIZATION NAME - SELLER": "OLD OWNER CORP",
         **over,
@@ -344,20 +350,23 @@ async def test_company_owner_row_field_by_field(cms, settings):
         "ccn": "675001",
         "npi": "1000000001",
         "enrollment_id": OAK,
+        "facility_pac_id": "9000000001",
         "owner": "THE EXAMPLE GROUP, INC.",
         "owner_note": None,
         "owner_type": "organization",
         "owner_trade_name": "EXAMPLE NURSING HOMES",
         "owner_title": None,
         "role": "owner",
+        "role_code": "35",
         "role_text": INDIRECT,
         "percent": 62.5,
         "since": "2022-07-01",
         "owner_address": "1 MAIN ST, STE 5, PLANO, TX 75024-0001",
-        "organization_types": ["corporation", "private equity company", "chain"],
+        "organization_types": ["corporation", "private equity company", "CHAIN"],
         "private_equity": True,
         "reit": False,
         "holding_company": False,
+        "parent_company": False,
         "created_to_buy_facility": None,
         "owned_by_others": None,
         "pac_id": "200",
@@ -506,93 +515,47 @@ async def test_long_questions_still_fit_in_one_address(cms, settings):
     assert "RATIONS" not in dict(sent[0].url.params).values()
 
 
+TRUST = "This owner is a trust or an estate. Its address may be a home."
+ONE_PERSON = "This owner may be one person. Its address may be a home."
+
+
 @pytest.mark.parametrize(
-    ("name", "over"),
+    ("name", "over", "label"),
     [
-        ("DOE FAMILY TRUST", {}),
-        ("JANE DOE IRREVOCABLE TRUST DTD 2020", {}),
-        ("JANE DOE LIVING TR", {}),
-        ("DOE 2012 IRRV TR2", {}),
-        ("ESTATE OF JANE DOE", {}),
-        ("JANE DOE DYNASTY LLC", {}),
-        ("JANE DOE HEALTHCARE LLC", {"OTHER TYPE TEXT - OWNER": "GRANTOR TRUST"}),
-        ("DOE HEALTHCARE LLC", {"TRUST OR TRUSTEE - OWNER": "Y"}),
-        ("JANE DOE HEALTH SERVICES", {"OTHER TYPE TEXT - OWNER": "INDIVIDUAL"}),
-        ("DOE HEALTH FOUNDATION", {"NON PROFIT - OWNER": "Y"}),
-        ("DOE FAMILY HEALTH", {"NON PROFIT - OWNER": "Y"}),
-        ("DOE INVESTMENTS LLC", {}),
-        ("JANE DOE", {"DOING BUSINESS AS NAME - OWNER": "EXAMPLE MEDICAL SUPPLIES"}),
-        ("DOE HEALTHCARE LLC", {"ADDRESS LINE 2 - OWNER": ""}),
-        ("DOE HEALTHCARE LLC", {"ADDRESS LINE 2 - OWNER": "APT 5"}),
-        (
-            "DOE HEALTHCARE LLC",
-            {"ADDRESS LINE 1 - OWNER": "9 STE GENEVIEVE LN"} | {"ADDRESS LINE 2 - OWNER": ""},
-        ),
-        ("DOE HEALTH INC", {"NON PROFIT - OWNER": "Y", "ADDRESS LINE 2 - OWNER": "UNIT 5"}),
-        (
-            "DOE HEALTH INC",
-            {"NON PROFIT - OWNER": "Y", "FOR PROFIT - OWNER": "Y", "ADDRESS LINE 2 - OWNER": ""},
-        ),
-        (
-            "DOE HEALTH LLC",
-            {"NON PROFIT - OWNER": "Y", "LLC - OWNER": "Y", "ADDRESS LINE 2 - OWNER": ""},
-        ),
-        ("", {"NON PROFIT - OWNER": "Y"}),
+        ("DOE FAMILY TRUST", {}, TRUST),
+        ("JANE DOE LIVING TR", {}, TRUST),
+        ("ESTATE OF JANE DOE", {}, TRUST),
+        ("DOE 2012 GRAT", {"TRUST OR TRUSTEE - OWNER": "Y"}, TRUST),
+        ("DOE 2012", {"OTHER TYPE TEXT - OWNER": "GRANTOR TRUST"}, TRUST),
+        ("JANE DOE", {"OTHER TYPE TEXT - OWNER": "INDIVIDUAL"}, ONE_PERSON),
+        ("JANE Q. DOE", {}, ONE_PERSON),
+        ("MARY DOE, CPA", {}, ONE_PERSON),
+        ("DOE FAMILY HOLDINGS LLC", {}, None),
+        ("EXAMPLE TRUST COMPANY, N.A.", {"FINANCIAL INSTITUTION - OWNER": "Y"}, None),
+        ("EXAMPLE TRUST COMPANY", {"TRUST OR TRUSTEE - OWNER": "Y"}, None),
+        ("EXAMPLE REAL ESTATE INVESTMENT TRUST", {}, None),
+        ("EXAMPLE COUNTY HOSPITAL AUTHORITY", {"OTHER TYPE TEXT - OWNER": "PUBLIC TRUST"}, None),
+        ("MARY EXAMPLE HOSPITAL", {}, None),
+        ("EXAMPLE HEALTHCARE", {}, None),
     ],
 )
-async def test_an_address_that_could_be_a_home_shows_only_the_city(cms, settings, name, over):
-    street = {"ADDRESS LINE 1 - OWNER": "9 HOME LN"}
+async def test_every_address_is_shown_and_a_likely_home_is_labelled(
+    cms, settings, name, over, label
+):
+    street = {"ADDRESS LINE 1 - OWNER": "9 HOME LN", "ADDRESS LINE 2 - OWNER": "APT 5"}
     cms.tables[SNF_OWNERS] = [
         OWNERS[-1],
         company(ELM, "300", "34", DIRECT, name, **{**street, **over}),
     ]
     result = await owners(cms, settings, enrollment_id=ELM)
-    assert result.data["owners"][0]["owner_address"] == "PLANO, TX"
-    assert result.primitives[0].headquarters == "PLANO, TX"
-    assert "shows only the city and state" in result.data["note"]
-    assert not re.search(r"HOME LN|GENEVIEVE|STE 5|75024", result.model_dump_json())
+    row = result.data["owners"][0]
+    assert row["owner_address"] == "9 HOME LN, APT 5, PLANO, TX 75024-0001"
+    assert result.primitives[0].headquarters == row["owner_address"]
+    assert row["owner_note"] == label
+    assert "no address for people" not in result.data["note"]
 
 
-@pytest.mark.parametrize(
-    ("name", "over", "shown"),
-    [
-        ("EXAMPLE HEALTHCARE LLC", {}, "1 MAIN ST, STE 5, PLANO, TX 75024-0001"),
-        ("EXAMPLE REAL ESTATE SERVICES", {}, "1 MAIN ST, STE 5, PLANO, TX 75024-0001"),
-        (
-            "EXAMPLE OHIO, L.L.C.",
-            {"DOING BUSINESS AS NAME - OWNER": "EXAMPLE HOME HEALTH"},
-            "1 MAIN ST, STE 5, PLANO, TX 75024-0001",
-        ),
-        (
-            "EXAMPLE SISTERS INC",
-            {"NON PROFIT - OWNER": "Y", "ADDRESS LINE 2 - OWNER": ""},
-            "1 MAIN ST, PLANO, TX 75024-0001",
-        ),
-    ],
-)
-async def test_an_office_address_is_shown_in_full(cms, settings, name, over, shown):
-    cms.tables[SNF_OWNERS] = [OWNERS[-1], company(ELM, "300", "34", DIRECT, name, **over)]
-    result = await owners(cms, settings, enrollment_id=ELM)
-    assert result.data["owners"][0]["owner_address"] == shown
-    assert result.primitives[0].headquarters == shown
-    assert "only the city and state" not in result.data["note"]
-
-
-async def test_a_street_in_the_city_field_is_hidden_too(cms, settings):
-    odd = {"CITY - OWNER": "9 HOME LN"}
-    cms.tables[SNF_OWNERS] = [
-        OWNERS[-1],
-        company(ELM, "300", "34", DIRECT, "DOE FAMILY TRUST", **odd),
-    ]
-    result = await owners(cms, settings, enrollment_id=ELM)
-    assert result.data["owners"][0]["owner_address"] == "TX"
-
-
-async def test_people_match_whole_names_and_never_carry_an_address(cms, settings):
-    cms.tables[SNF_OWNERS] = [
-        row | {"ADDRESS LINE 1 - OWNER": "9 HOME LN"} if row["TYPE - OWNER"] == "I" else row
-        for row in OWNERS
-    ]
+async def test_people_match_whole_names_and_have_no_address_at_cms(cms, settings):
     result = await owners(cms, settings, owner="placeholder, sam")
     assert [row["owner"] for row in result.data["owners"]] == ["SAM PLACEHOLDER"]
     result = await owners(cms, settings, owner="Pat O'Example")
@@ -601,9 +564,43 @@ async def test_people_match_whole_names_and_never_carry_an_address(cms, settings
     assert person.roles == ["CORPORATE DIRECTOR", "BOARD MEMBER"]
     assert person.affiliations == ["ST MARY'S CARE CENTER OF ST JO"]
     row = result.data["owners"][0]
-    assert row["percent"] == 0.0 and row["owner_address"] is None
+    assert row["percent"] == 0.0 and row["owner_address"] is None and row["owner_note"] is None
     assert row["private_equity"] is None and row["role"] == "director"
-    assert "9 HOME LN" not in result.model_dump_json()
+    assert "CMS publishes no address for people" in result.data["note"]
+
+
+async def test_an_organization_without_an_address_is_pointed_out(cms, settings):
+    blank = {f"{c} - OWNER": "" for c in ("ADDRESS LINE 1", "ADDRESS LINE 2", "CITY", "STATE")}
+    blank["ZIP CODE - OWNER"] = ""
+    cms.tables[SNF_OWNERS] = [OWNERS[-1], company(ELM, "300", "34", DIRECT, "EXAMPLE LLC", **blank)]
+    result = await owners(cms, settings, enrollment_id=ELM)
+    assert result.data["owners"][0]["owner_address"] is None
+    assert "CMS left the address of some organizations here blank" in result.data["note"]
+    result = await owners(cms, settings, enrollment_id=OAK)
+    assert "left the address" not in result.data["note"]
+
+
+async def test_cells_that_cannot_be_read_come_back_as_text(cms, settings):
+    odd = {
+        "PERCENTAGE OWNERSHIP": "ABOUT 50",
+        "ASSOCIATION DATE - OWNER": "SPRING 2020",
+        "REIT - OWNER": "MAYBE",
+        "DOING BUSINESS AS NAME - OWNER": "N/A",
+    }
+    cms.tables[SNF_OWNERS] = [OWNERS[-1], company(ELM, "300", "34", DIRECT, "EXAMPLE LLC", **odd)]
+    row = (await owners(cms, settings, enrollment_id=ELM)).data["owners"][0]
+    assert (row["percent"], row["since"]) == ("ABOUT 50", "SPRING 2020")
+    assert (row["reit"], row["owner_trade_name"]) == ("MAYBE", "N/A")
+    cms.tables[SNF_CHANGES] = [change(OAK, "O2", "SOON")]
+    result = await changes(cms, settings)
+    assert result.data["changes"][0]["effective_date"] == "SOON"
+    assert result.primitives[0].start_at is None
+
+
+async def test_a_trade_name_of_na_is_shown_but_does_not_name_the_facility(cms, settings):
+    cms.tables[SNF_PLACES] = [PLACES[1] | {"DOING BUSINESS AS NAME": "N/A"}]
+    row = (await facilities(cms, settings, state="TX")).data["facilities"][0]
+    assert (row["name"], row["trade_name"]) == ("ELM HEALTHCARE INC", "N/A")
 
 
 async def test_one_facility_lists_owners_first(cms, settings):
@@ -896,12 +893,19 @@ async def test_changes_come_newest_first(cms, settings):
         "seller_trade_name": None,
         "ccn": "675001",
         "npi": "1000000001",
+        "has_more_npis": True,
         "seller_ccn": "675009",
         "seller_npi": "1000000009",
+        "seller_has_more_npis": False,
         "facility_kind": "skilled nursing facility",
+        "buyer_facility_kind": "skilled nursing facility",
         "buyer_enrollment_id": OAK,
+        "buyer_enrollment_state": "TX",
+        "buyer_pac_id": "9000000001",
         "buyer_still_enrolled": True,
         "seller_enrollment_id": "O2",
+        "seller_enrollment_state": "NJ",
+        "seller_pac_id": "9000000009",
     }
     assert httpx.URL(link).params["filter[ENROLLMENT ID - SELLER]"] == "O2"
     event = result.primitives[0]
@@ -988,16 +992,22 @@ async def test_facility_row_field_by_field(cms, settings):
         "npi": "1000000001",
         "has_more_npis": False,
         "enrollment_id": OAK,
+        "enrollment_state": "TX",
         "pac_id": "9000000001",
         "chain": "THE EXAMPLE GROUP",
         "chain_id": "507",
         "organization_type": "LLC",
+        "organization_type_text": None,
         "profit_status": "for profit",
         "profit_code": "P",
         "incorporated": "1969-09-01",
         "incorporated_in": "DE",
         "location_type": None,
+        "location_type_text": None,
         "hospital_types": [],
+        "became_rural_emergency_hospital": None,
+        "converted_on": None,
+        "former_ccns": None,
     }
     item = result.primitives[0]
     assert item.kind == "organization" and item.location == row["address"]
@@ -1113,12 +1123,29 @@ async def test_the_enrollment_table_is_read_once(cms, settings):
 
 
 async def test_hospital_columns_and_underscore_spelling(settings):
-    row = place(OAK, "450001", **{"SUBGROUP - PSYCHIATRIC": "Y", "SUBGROUP - GENERAL": "N"})
+    extra = {
+        "SUBGROUP - PSYCHIATRIC": "Y",
+        "SUBGROUP - GENERAL": "N",
+        "SUBGROUP - OTHER": "Y",
+        "SUBGROUP - OTHER TEXT": "BURN UNIT",
+        "LOCATION OTHER TYPE TEXT": "ANNEX",
+        "ORGANIZATION TYPE STRUCTURE": "OTHER",
+        "ORGANIZATION OTHER TYPE TEXT": "DISTRICT",
+        "REH CONVERSION FLAG": "Y",
+        "REH CONVERSION DATE": "2025-02-10",
+        "CAH OR HOSPITAL CCN": "451315|45Z315",
+    }
+    row = place(OAK, "450001", **extra)
     row["PROPRIETARY_NONPROFIT"] = row.pop("PROPRIETARY NONPROFIT").replace("P", "N")
     cms = Cms(**{_ENROLLMENTS["hospital"].uuid: [row]})
     result = await facilities(cms, settings, facility_type="hospital", state="TX")
-    assert result.data["facilities"][0]["hospital_types"] == ["psychiatric"]
-    assert result.data["facilities"][0]["profit_status"] == "nonprofit"
+    shown = result.data["facilities"][0]
+    assert shown["hospital_types"] == ["psychiatric", "BURN UNIT"]
+    assert shown["profit_status"] == "nonprofit"
+    assert (shown["organization_type"], shown["organization_type_text"]) == ("OTHER", "DISTRICT")
+    assert shown["location_type_text"] == "ANNEX"
+    assert shown["became_rural_emergency_hospital"] is True
+    assert (shown["converted_on"], shown["former_ccns"]) == ("2025-02-10", "451315|45Z315")
 
 
 @pytest.mark.parametrize(

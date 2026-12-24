@@ -315,8 +315,9 @@ async def test_a_product_row_field_by_field(settings: Settings) -> None:
     result = await call_adapter(adapter, "products.search", {"query": "okta"})
     (row,) = result.data["products"]
     description = row.pop("description")
-    assert description.startswith("Identity & access management. word")
+    assert description.startswith("Identity<br>&amp; access\u200b  management. word")
     assert description.endswith("word...") and len(description) <= 303
+    assert "Long descriptions are cut here. products.get has the full text." in result.data["note"]
     assert row == {
         "fedramp_id": "F1000000001",
         "provider": "Okta",
@@ -333,10 +334,23 @@ async def test_a_product_row_field_by_field(settings: Settings) -> None:
         "business_categories": ["Collaboration"],
         "assessor": "Coalfire Systems, Inc.",
         "small_business": False,
-        "uei": "ABC123DEF456",
+        "uei": "abc123def456",
         "website": "https://www.okta.com/",
         "sales_email": "gov-sales@example.org",
         "sales_phone": "202-555-0100",
+        "contacts": [
+            {"purpose": "Security", "name": "Sam Sample", "email": "security@example.org"},
+            {
+                "purpose": "Sales",
+                "name": "Pat Placeholder",
+                "email": "gov-sales@example.org",
+                "phone": "202-555-0100",
+            },
+            {"purpose": "Sales", "email": "older-sales@example.org", "source": "older file"},
+            {"purpose": "Security", "email": "older-security@example.org", "source": "older file"},
+        ],
+        "names_label": "Names in this record may be people.",
+        "description_cut": True,
         "in_latest_export": True,
         "record_url": "https://marketplace.fedramp.gov/products/F1000000001",
         "earlier_fedramp_id": None,
@@ -368,14 +382,52 @@ async def test_a_product_row_field_by_field(settings: Settings) -> None:
     assert result.cache_ttl_seconds == 21_600
 
 
-async def test_security_contacts_and_contact_names_are_never_returned(settings: Settings) -> None:
-    adapter, _ = _adapter(settings)
-    found = await call_adapter(adapter, "products.search", {"query": "okta"})
-    one = await call_adapter(adapter, "products.get", {"fedramp_id": "F1000000001"})
-    for result in (found, one):
-        text = result.model_dump_json()
-        assert "security@" not in text
-        assert "Placeholder" not in text and "Sample" not in text
+async def test_every_kind_of_contact_is_returned_with_its_purpose(settings: Settings) -> None:
+    files = _files()
+    row = files[LISTINGS]["data"]["frc-cso-pkg"][3]
+    row["contactInformation"] = [
+        {"contactType": "Security", "emailAddress": "safe@example.org"},
+        {"contactType": "Sales", "firstName": "Pat", "lastName": "Placeholder", "phone": None},
+        {
+            "contactType": "Billing",
+            "pointOfContactName": "Sam Sample",
+            "contactRole": "Clerk",
+            "address": "1 Sample Street",
+        },
+    ]
+    official = {"name": "Ola Official", "title": "CEO", "email": "ola@example.org"}
+    row["packageMetadata"] = {"accountableOfficial": official}
+    row["metadata"] = {"responsibleOfficial": "Rae Responsible, CISO", "version": "1"}
+    row["assessor"] = {"name": "Tester", "leadAssessor": "Lee Lead"}
+    row["contacts"] = {"support": {"name": "Help Desk", "email": "help@example.org"}}
+    expected = [
+        {"purpose": "Security", "email": "safe@example.org"},
+        {"purpose": "Sales", "firstName": "Pat", "lastName": "Placeholder"},
+        {
+            "purpose": "Billing",
+            "name": "Sam Sample",
+            "title": "Clerk",
+            "address": "1 Sample Street",
+        },
+        {"purpose": "Lead assessor", "text": "Lee Lead"},
+        {"purpose": "Accountable official", **official},
+        {"purpose": "Responsible official", "text": "Rae Responsible, CISO"},
+        {"purpose": "support", "name": "Help Desk", "email": "help@example.org"},
+    ]
+    adapter, _ = _adapter(settings, files)
+    found = await call_adapter(adapter, "products.search", {"query": "newcomer"})
+    one = await call_adapter(adapter, "products.get", {"fedramp_id": "FR2700000004"})
+    for product in (found.data["products"][0], one.data["product"]):
+        assert product["contacts"] == expected
+        assert product["names_label"] == "Names in this record may be people."
+
+
+async def test_only_records_with_names_are_labelled(settings: Settings) -> None:
+    files = _files()
+    files[LISTINGS]["data"]["frc-cso-pkg"][3]["contactInformation"] = [
+        {"contactType": "Sales", "contactEmail": "sales@example.org"}
+    ]
+    assert "names_label" not in await _get(settings, "FR2700000004", files)
 
 
 async def test_the_files_are_read_once(settings: Settings) -> None:
@@ -410,12 +462,12 @@ async def test_the_files_are_read_once(settings: Settings) -> None:
         ({"status": "initial_implementation"}, ["FR2700000005"]),
         ({"status": "delisted"}, ["F1000000006"]),
         ({"status": "ready"}, []),
-        ({"impact_level": "high"}, ["F1000000002"]),
+        ({"impact_level": "high"}, ["F1000000002", "F1000000007"]),
         ({"certification_class": "A"}, ["FR2700000004"]),
         ({"service_model": "PaaS"}, ["F1000000001"]),
         # The daily file names no assessor for the other two. The older file does.
-        ({"assessor": "coalfire"}, ["F1000000001", "F1000000002", "F1000000003"]),
-        ({"small_business": True}, ["F1000000002"]),
+        ({"assessor": "coalfire"}, ["F1000000001", "F1000000002", "F1000000003", "F1000000007"]),
+        ({"small_business": True}, ["F1000000002", "F1000000007"]),
         ({"small_business": False}, ["F1000000001", "F1000000003"]),
         ({"uei": "abc123DEF456"}, ["F1000000001"]),
         ({"agency": "HHS", "service_model": "IaaS", "impact_level": "moderate"}, ["F1000000003"]),
@@ -495,11 +547,15 @@ async def test_pages_run_to_the_end_without_repeats(settings: Settings) -> None:
     assert past.data["products"] == [] and past.page.next_cursor is None
 
 
-async def test_blank_and_unusable_cells_stay_null(settings: Settings) -> None:
+async def test_unusable_cells_come_back_as_text_and_blank_ones_as_null(settings: Settings) -> None:
     adapter, _ = _adapter(settings)
     result = await call_adapter(adapter, "products.search", {"query": "servicenow"})
     (row,) = result.data["products"]
-    assert (row["uei"], row["website"], row["sales_phone"]) == (None, None, None)
+    assert (row["uei"], row["website"], row["sales_phone"]) == (
+        "N/A",
+        "https://https:/broken",
+        None,
+    )
     assert row["business_categories"] == []
     assert row["sales_email"] == "hello@example.org"
     assert result.primitives[0].identifiers == {"fedramp_id": "F1000000002"}
@@ -508,7 +564,7 @@ async def test_blank_and_unusable_cells_stay_null(settings: Settings) -> None:
     assert (row["impact_level"], row["small_business"], row["sales_email"]) == (None, None, None)
     assert row["assessor"] is None
     starter = await call_adapter(adapter, "products.search", {"query": "starter"})
-    assert starter.data["products"][0]["certification_class"] is None
+    assert starter.data["products"][0]["certification_class"] == "Unknown"
 
 
 async def test_an_impossible_date_is_flagged_not_reported(settings: Settings) -> None:
@@ -581,11 +637,10 @@ async def test_a_delisted_product_keeps_its_older_facts(settings: Settings) -> N
     assert product["older_agency_names_not_matched"] == []
 
 
-@pytest.mark.parametrize("key", ["FR0000000000", "F1000000007"])
-async def test_an_unknown_product_is_not_found(settings: Settings, key: str) -> None:
+async def test_an_unknown_product_is_not_found(settings: Settings) -> None:
     adapter, _ = _adapter(settings)
-    with pytest.raises(ResourceNotFound, match=key):
-        await call_adapter(adapter, "products.get", {"fedramp_id": key})
+    with pytest.raises(ResourceNotFound, match="FR0000000000"):
+        await call_adapter(adapter, "products.get", {"fedramp_id": "FR0000000000"})
 
 
 async def test_agencies_count_each_product_once_per_department(settings: Settings) -> None:
@@ -603,7 +658,13 @@ async def test_agencies_count_each_product_once_per_department(settings: Setting
         "product_count_with_sub_agencies": 3,
         "products": ["Okta: Okta IDaaS Regulated Cloud"],
         "products_only_in_older_file": [],
+        "products_in_review": [],
+        "fedramp_contact_email": None,
         "website": "https://www.hhs.example.gov/",
+        "omb_agency_code": None,
+        "omb_bureau_code": None,
+        "cfo_act_agency": None,
+        "logo_url": None,
         "record_url": (
             "https://github.com/FedRAMP/marketplace-fedramp-gov-data/blob/main/fedramp-atos.json"
         ),
@@ -783,7 +844,7 @@ async def test_a_new_id_carries_on_from_the_retired_one(settings: Settings) -> N
     assert letters[DOD] == "2015-01-01"
     assert letters[HHS] == "2018-02-01"
     assert product["agencies_no_longer_active"] == ["Defense Information Systems Agency"]
-    assert [x["fedramp_id"] for x in product["used_by_products"]] == ["F1000000002"]
+    assert [x["fedramp_id"] for x in product["used_by_products"]] == ["F1000000007", "F1000000002"]
 
 
 async def test_a_retired_id_points_to_the_new_one(settings: Settings) -> None:
@@ -832,6 +893,15 @@ async def test_older_agency_names_are_matched_by_id_only_when_the_name_agrees(
     assert product["older_agency_names_not_matched"] == ["Defense Media Agency"]
 
 
+async def test_a_space_after_an_older_id_does_not_lose_the_letter(settings: Settings) -> None:
+    files = _files()
+    files[OLDER]["data"]["ReuseMapping"].append(
+        _mapping("FR2700000004 ", "22-036", VA, "", "2026-01-01", "")
+    )
+    product = await _get(settings, "FR2700000004", files)
+    assert [x["agency"] for x in product["agency_authorizations"]] == [VA]
+
+
 async def test_links_are_null_when_the_older_file_lacks_the_product(settings: Settings) -> None:
     product = await _get(settings, "FR2700000004")
     assert (product["uses_products"], product["used_by_products"]) == (None, None)
@@ -839,7 +909,7 @@ async def test_links_are_null_when_the_older_file_lacks_the_product(settings: Se
 
 async def test_a_link_to_an_unlisted_product_is_skipped(settings: Settings) -> None:
     files = _files()
-    files[OLDER]["data"]["Products"][2]["leveraged_systems"].append({"id": "F1000000007"})
+    files[OLDER]["data"]["Products"][2]["leveraged_systems"].append({"id": "F1000000099"})
     product = await _get(settings, "F1000000003", files)
     assert [x["fedramp_id"] for x in product["used_by_products"]] == ["F1000000001"]
 
@@ -917,13 +987,24 @@ async def test_expired_letters_are_mentioned_only_when_shown(settings: Settings)
     assert cloud.data["products"][0]["expired_agency_count"] == 0
 
 
-async def test_delisted_ids_without_a_name_are_counted(settings: Settings) -> None:
+async def test_ids_without_a_name_are_returned(settings: Settings) -> None:
     files = _files()
     _add(files, STATUSES, _change("F1000000009", "No Status Found (Delisted)", "2020-01-01"))
     adapter, _ = _adapter(settings, files)
     result = await call_adapter(adapter, "products.search", {"status": "delisted"})
-    assert result.data["total"] == 1
-    assert "FedRAMP delisted 1 more IDs" in result.data["note"]
+    assert result.data["total"] == 2
+    assert "give some IDs a status but no product name" in result.data["note"]
+    row = next(r for r in result.data["products"] if r["fedramp_id"] == "F1000000009")
+    assert (row["product"], row["provider"], row["status_since"]) == (None, None, "2020-01-01")
+    assert {item.name for item in result.primitives} == {"Gone Cloud", "FedRAMP ID F1000000009"}
+
+
+async def test_an_older_product_without_a_status_record_is_returned(settings: Settings) -> None:
+    product = await _get(settings, "F1000000007")
+    assert (product["provider"], product["status"]) == ("Orphan", None)
+    assert product["in_latest_export"] is False
+    assert product["older_file"]["status"] == "FedRAMP Authorized"
+    assert "A product with no status is only in that file" in product["note"]
 
 
 async def test_a_level_from_before_a_new_grade_is_not_reported(settings: Settings) -> None:
@@ -934,7 +1015,9 @@ async def test_a_level_from_before_a_new_grade_is_not_reported(settings: Setting
         _change("F1000000002", "FedRAMP Certified", "2026-11-16", "Class D"),
         _change("F1000000003", "FedRAMP Certified", "2026-11-16"),
     )
-    assert (await _get(settings, "F1000000002", files))["impact_level"] is None
+    regraded = await _get(settings, "F1000000002", files)
+    assert (regraded["impact_level"], regraded["impact_level_before_new_class"]) == (None, "High")
+    assert "impact_level_before_new_class has the older value" in regraded["note"]
     assert (await _get(settings, "F1000000003", files))["impact_level"] == "Moderate"
 
 
@@ -1032,30 +1115,12 @@ async def test_an_agency_is_expired_only_when_all_its_letters_are(
     assert result.data["agencies"][0]["expired_product_count"] == int(expired)
 
 
-@pytest.mark.parametrize(
-    ("pasted", "kept"),
-    [
-        (
-            "Care for all.\n\n### Certification Package Metadata [CPO]\n"
-            "- **Accountable Official:** Pat Placeholder, CEO (pat@example.org)\n- **Version:** 1",
-            "Care for all.",
-        ),
-        ("Care for all. **Accountable Official:** Pat Placeholder", "Care for all."),
-        ("### Accountable Official: Pat Placeholder", None),
-        (
-            "Built on EDGE@AWS. Write to pat.placeholder@mail.example.org.",
-            "Built on EDGE@AWS. Write to (contact removed).",
-        ),
-        (
-            "Call (202) 555-0100 or 202-555-0101. Meets DFARS 252.204-7012 and NIST 800-63-3.",
-            "Call (contact removed) or (contact removed). Meets DFARS 252.204-7012 and "
-            "NIST 800-63-3.",
-        ),
-    ],
-)
-async def test_people_pasted_into_a_description_are_left_out(
-    settings: Settings, pasted: str, kept: str | None
-) -> None:
+async def test_descriptions_and_service_names_come_back_as_published(settings: Settings) -> None:
+    pasted = (
+        "Care for all &amp; more.  <br>\n\n### Certification Package Metadata [CPO]\n"
+        "- **Accountable Official:** Pat Placeholder, CEO (pat@example.org)\n"
+        "Call (202) 555-0100.\n " + "word " * 100
+    )
     files = _files()
     row = _listing(
         "FR2700000008",
@@ -1064,17 +1129,134 @@ async def test_people_pasted_into_a_description_are_left_out(
         description=pasted,
         services=[{"serviceName": "Help from pat@example.org"}],
     )
+    row["contactInformation"] = [{"contactType": "Sales"}]
     _add(files, LISTINGS, row)
     adapter, _ = _adapter(settings, files)
     found = await call_adapter(adapter, "products.search", {"query": "pasted"})
     one = await call_adapter(adapter, "products.get", {"fedramp_id": "FR2700000008"})
-    assert found.data["products"][0]["description"] == kept
-    assert one.data["product"]["description"] == kept
-    assert one.data["product"]["services_covered"] == ["Help from (contact removed)"]
+    short = found.data["products"][0]
+    assert short["description_cut"] is True
+    assert pasted.startswith(short["description"].removesuffix("..."))
+    assert one.data["product"]["description"] == pasted
+    assert "Long descriptions are cut" not in one.data["note"]
+    assert one.data["product"]["services_covered"] == ["Help from pat@example.org"]
+    for product in (short, one.data["product"]):
+        assert product["names_label"] == "Names in this record may be people."
     for result in (found, one):
-        assert result.primitives[0].description == kept
-        text = result.model_dump_json().casefold()
-        assert "placeholder" not in text and "pat@" not in text and "555-" not in text
+        assert result.primitives[0].description == pasted
+
+
+async def test_the_rest_of_the_listing_is_returned(settings: Settings) -> None:
+    files = _files()
+    row = files[LISTINGS]["data"]["frc-cso-pkg"][0]
+    trust = {"url": "https://trust.example.org", "authenticationRequired": True}
+    tools = {"nonCertified": [{"name": "Sample Tool", "provider": "Sample Inc."}]}
+    row["serviceIdentification"] |= {"serviceAcronym": "OIRC", "logo": "https://example.org/l.png"}
+    row["serviceProperties"] |= {
+        "trustCenter": trust,
+        "nextOngoingCertificationReportDate": "2027-01-06",
+    }
+    row["assessor"]["assessorID"] = "42"
+    row |= {"thirdPartyInformationResources": tools, "advisors": [{"name": "Sample Advice"}]}
+    row["quarterlyReview"] = {"date": "2027-02-01"}
+    old = files[OLDER]["data"]["Products"][0]
+    old |= {"annual_assessment": "09/30", "ready_date": "No FRR Date", "fedramp_msg": "N/A"}
+    files[OLDER]["data"]["Assessors"] = [
+        {
+            "id": 42,
+            "name": "Coalfire",
+            "poc": "Pat Placeholder",
+            "email": "audit@example.org",
+            "address": "1 Sample Street",
+            "accredited_since": "2013-10-21T20:00:00.000Z",
+            "clients": [{"id": "F1000000001"}],
+        }
+    ]
+    product = await _get(settings, "F1000000001", files)
+    assert (product["package_id"], product["acronym"]) == ("TBD", "OIRC")
+    assert product["logo_url"] == "https://example.org/l.png"
+    assert (product["trust_center"], product["next_report_due"]) == (trust, "2027-01-06")
+    assert product["third_party_services"] == tools
+    assert product["advisors"] == [{"name": "Sample Advice"}]
+    assert product["assessor_profile"] == {
+        "id": 42,
+        "name": "Coalfire",
+        "accredited_since": "2013-10-21T20:00:00.000Z",
+        "contact": {
+            "purpose": "Assessor",
+            "name": "Pat Placeholder",
+            "email": "audit@example.org",
+            "address": "1 Sample Street",
+        },
+    }
+    assert product["older_file"] == {
+        "status": "FedRAMP Authorized",
+        "impact_level": "Moderate",
+        "annual_assessment": "09/30",
+        "ready_date": "No FRR Date",
+        "fedramp_msg": "N/A",
+    }
+    assert "quarterlyReview" in product["listing_sections"]
+    assert "Set full_record to true" in product["note"]
+    assert "published_rows" not in product
+
+
+async def test_the_full_record_holds_every_published_row(settings: Settings) -> None:
+    files = _files()
+    adapter, _ = _adapter(settings, files)
+    result = await call_adapter(
+        adapter, "products.get", {"fedramp_id": "F1000000001", "full_record": True}
+    )
+
+    def rows(name: str, table: str, column: str) -> list[dict[str, Any]]:
+        return [r for r in files[name]["data"][table] if r[column] == "F1000000001"]
+
+    assert result.data["product"]["published_rows"] == {
+        LISTINGS: rows(LISTINGS, "frc-cso-pkg", "ZD_frid_retro"),
+        STATUSES: rows(STATUSES, "certprocessstatuschangelog", "product_id"),
+        LETTERS: rows(LETTERS, "atos", "product_id"),
+        f"{OLDER} Products": rows(OLDER, "Products", "id"),
+        f"{OLDER} AtoMapping": [],
+        f"{OLDER} ReuseMapping": rows(OLDER, "ReuseMapping", "id"),
+    }
+    assert "published_rows" not in result.primitives[0].attributes
+    assert "Set full_record" not in result.data["note"]
+
+
+async def test_an_agency_keeps_its_contact_and_products_in_review(settings: Settings) -> None:
+    files = _files()
+    review = {"id": "F1000000002", "csp": "ServiceNow", "cso": "Gov Cloud", "status": "In Review"}
+    files[OLDER]["data"]["Agencies"] = [
+        {"id": "22-036", "parent": VA, "sub": "", "email": "pat@example.org", "procs": [review]},
+        # Today's list gives this ID to another office.
+        {
+            "id": "22-016-50",
+            "parent": DOD,
+            "sub": "Naval Systems Sea Command",
+            "email": "sea@example.org",
+        },
+    ]
+    for row in files[AGENCIES]["data"]["agencies"]:
+        row |= {"omb_agency_code": "029", "omb_bureau_code": "N/A", "is_cfo_act_agency": True}
+    adapter, _ = _adapter(settings, files)
+    result = await call_adapter(adapter, "agencies.search", {"query": "VA"})
+    (agency,) = result.data["agencies"]
+    assert agency["fedramp_contact_email"] == "pat@example.org"
+    assert agency["fedramp_contact_label"] == "May be a person's mailbox."
+    assert agency["products_in_review"] == [
+        {
+            "fedramp_id": "F1000000002",
+            "provider": "ServiceNow",
+            "product": "Gov Cloud",
+            "stage": "In Review",
+        }
+    ]
+    assert (agency["omb_agency_code"], agency["omb_bureau_code"]) == ("029", "N/A")
+    assert agency["cfo_act_agency"] is True
+    assert "come from the older file dated 2026-11-15" in result.data["note"]
+    other = await call_adapter(adapter, "agencies.search", {"query": "DCMA"})
+    assert other.data["agencies"][0]["fedramp_contact_email"] is None
+    assert "fedramp_contact_label" not in other.data["agencies"][0]
 
 
 @pytest.mark.parametrize(

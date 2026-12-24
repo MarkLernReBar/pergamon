@@ -538,23 +538,29 @@ _SOURCE_FACTS = {
     ),
     "census-government-units": (
         "unit_type", "state", "county", "population", "population_year", "enrollment",
-        "enrollment_year", "domain", "contact_title", "active",
+        "enrollment_year", "domain", "contact_title", "contact_title_note", "address",
+        "address_note", "website_note", "active",
     ),
-    "dotgov-domains": ("suborganization", "domain_type", "city", "state", "listed_on"),
+    "dotgov-domains": (
+        "suborganization", "domain_type", "city", "state", "security_email",
+        "security_email_note", "listed_on",
+    ),
     "fedramp-marketplace": (
         "status", "authorized_on", "impact_level", "certification_class", "agency_count",
         "expired_agency_count", "agencies", "sales_email", "small_business", "product_count",
-        "expired_product_count", "parent_agency",
+        "expired_product_count", "parent_agency", "contacts", "names_label",
     ),
     "cms-ownership": (
         "facility", "facility_state", "ccn", "owner", "owner_type", "owner_title", "role_text",
-        "percent", "since", "private_equity", "reit", "effective_date", "change_type_text",
+        "percent", "since", "owner_address", "owner_note", "private_equity", "reit",
+        "effective_date", "change_type_text",
         "buyer", "seller", "chain", "enrollment_id",
     ),
     "sam-opportunities": (
         "notice_type", "solicitation_number", "department", "agency", "office", "deadline",
         "deadline_note", "set_aside", "naics", "state", "state_note", "place_of_performance",
-        "contacts", "awardee", "awardee_note", "awardee_city", "awardee_state", "award_amount",
+        "contacts", "awardee", "awardee_note", "awardee_street",
+        "awardee_city", "awardee_state", "awardee_address_note", "award_amount",
     ),
     "sec-fulltext": (
         "ticker", "form", "filed", "period", "items", "matched_documents", "filing_index_url",
@@ -792,7 +798,7 @@ def _passage(text: str, query: str) -> str | None:
     return best
 
 
-_MAILBOX_KEYS = frozenset({"email", "emails", "sales_email"})
+_MAILBOX_KEYS = frozenset({"email", "emails", "sales_email", "security_email"})
 _MAILBOX_MAX_LENGTH = 254
 _MAILBOX_LIMIT = 5
 

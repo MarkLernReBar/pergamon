@@ -4,6 +4,16 @@ This directory holds Pergamon's provider research: the public integration plan w
 use to qualify a source before writing an adapter. It is planning material, not a
 runtime feature and not a data product.
 
+## Sources to add for sales and market research
+
+[`gtm-sources.md`](gtm-sources.md) ranks sources Pergamon does not have yet for company, contact
+and market research. It is generated from [`data/gtm_sources.json`](data/gtm_sources.json), where
+every entry maps to a record kind in `src/pergamon/primitives.py`. Edit the JSON, then run:
+
+```bash
+uv run python research/scripts/check_gtm_sources.py --write
+```
+
 ## `data/provider_endpoint_plan.json`
 
 1,100 rows, one per entry in the Alexandria provider directory. Each row keeps the

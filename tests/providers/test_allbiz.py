@@ -116,6 +116,29 @@ async def test_allbiz_fails_honestly_on_challenge_and_changed_layout(settings) -
     await http.close()
 
 
+    def changed_search(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, text="<html><body>Unexpected shell page</body></html>")
+
+    http = HttpGateway(settings, transport=httpx.MockTransport(changed_search), resolve_dns=False)
+    adapter = AllBizAdapter(http)
+    with pytest.raises(UpstreamError, match="search layout changed"):
+        await adapter.execute(
+            "businesses.search", AllBizSearchOptions(query="Stripe"), request_id="test"
+        )
+    await http.close()
+
+    def empty_search(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, text="<html><body><div class='x__countBand'>No results found</div></body></html>")
+
+    http = HttpGateway(settings, transport=httpx.MockTransport(empty_search), resolve_dns=False)
+    adapter = AllBizAdapter(http)
+    empty = await adapter.execute(
+        "businesses.search", AllBizSearchOptions(query="NoSuchCompanyZzz"), request_id="test"
+    )
+    assert empty.data["count"] == 0 and empty.primitives == []
+    await http.close()
+
+
 def test_allbiz_rejects_arbitrary_profile_urls() -> None:
     with pytest.raises(ValueError):
         AllBizProfileOptions(url="https://example.com/business/foo")

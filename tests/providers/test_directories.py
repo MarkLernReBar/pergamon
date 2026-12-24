@@ -5,7 +5,7 @@ from pathlib import Path
 import httpx
 import pytest
 
-from pergamon.errors import UpstreamRejected
+from pergamon.errors import UpstreamError, UpstreamRejected
 from pergamon.http import HttpGateway
 from pergamon.providers.directories import (
     BBBAdapter,
@@ -142,3 +142,45 @@ def test_directory_profile_urls_reject_other_hosts() -> None:
         YellowPagesProfileOptions(url="https://example.com/austin-tx/mip/example")
     with pytest.raises(ValueError):
         BBBProfileOptions(url="https://example.com/us/tx/austin/profile/coffee/foo")
+
+
+async def test_directory_search_fails_honestly_on_changed_layout_and_200_challenge(settings) -> None:
+    def changed(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, text="<html><body>Redesigned shell with no cards</body></html>")
+
+    http = HttpGateway(settings, transport=httpx.MockTransport(changed), resolve_dns=False)
+    with pytest.raises(UpstreamError, match="search layout changed"):
+        await YellowPagesAdapter(http).execute(
+            "businesses.search", YellowPagesSearchOptions(query="coffee"), request_id="test"
+        )
+    with pytest.raises(UpstreamError, match="search layout changed"):
+        await BBBAdapter(http).execute(
+            "businesses.search", BBBSearchOptions(query="coffee"), request_id="test"
+        )
+    await http.close()
+
+    def soft_challenge(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(
+            200,
+            text="<html><head><title>Just a moment...</title></head><body>cf-chl</body></html>",
+        )
+
+    http = HttpGateway(settings, transport=httpx.MockTransport(soft_challenge), resolve_dns=False)
+    with pytest.raises(UpstreamRejected, match="Cloudflare challenge"):
+        await BBBAdapter(http).execute(
+            "businesses.search", BBBSearchOptions(query="coffee"), request_id="test"
+        )
+    await http.close()
+
+    def genuine_empty(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, text="<html><body><div class='no-results'>0 results found</div></body></html>")
+
+    http = HttpGateway(settings, transport=httpx.MockTransport(genuine_empty), resolve_dns=False)
+    yp_empty = await YellowPagesAdapter(http).execute(
+        "businesses.search", YellowPagesSearchOptions(query="zzzznotreal"), request_id="test"
+    )
+    bbb_empty = await BBBAdapter(http).execute(
+        "businesses.search", BBBSearchOptions(query="zzzznotreal"), request_id="test"
+    )
+    assert yp_empty.data["count"] == 0 and bbb_empty.data["count"] == 0
+    await http.close()

@@ -438,6 +438,23 @@ def _normalize_profile(
     return recorded, contacts
 
 
+_EMPTY_SEARCH_RE = re.compile(
+    r"\b(?:no\s+results?|0\s+results?|no\s+businesses?\s+found|didn['’]t\s+find\s+any|couldn['’]t\s+find)\b",
+    re.IGNORECASE,
+)
+
+
+def _is_challenge_response(result: HttpResult) -> bool:
+    text = result.text.casefold()
+    if result.header("cf-mitigated") is not None:
+        return True
+    if "cf-chl" in text or "attention required! | cloudflare" in text or "verify you are human" in text:
+        return True
+    if "<title>just a moment" in text or ("just a moment" in text and ("cloudflare" in text or "enable javascript" in text)):
+        return True
+    return result.status_code == 403 and "just a moment" in text
+
+
 class AllBizAdapter(SourceAdapter):
     provider_id = "allbiz"
 
@@ -490,14 +507,10 @@ class AllBizAdapter(SourceAdapter):
             params=params,
             browser=True,
         )
-        if result.status_code == 403 and (
-            "just a moment" in result.text.casefold()
-            or "cf-chl" in result.text.casefold()
-            or result.header("cf-mitigated")
-        ):
+        if _is_challenge_response(result):
             raise UpstreamRejected(
                 "AllBiz returned a Cloudflare challenge; the page could not be read",
-                upstream_status=403,
+                upstream_status=result.status_code or 403,
             )
         ensure_success(result, provider=self.provider_id)
         return result
@@ -512,6 +525,10 @@ class AllBizAdapter(SourceAdapter):
                 params["searchcity"] = opts.location
             result = await self._fetch(ALLBIZ_SEARCH_URL, params=params)
             records, total = _search_records(result.text)
+            if not records and total is None and not _EMPTY_SEARCH_RE.search(result.text):
+                raise UpstreamError(
+                    "AllBiz search layout changed or results could not be parsed"
+                )
             limited = records[: opts.limit]
             primitives: list[Primitive] = []
             for row in limited:

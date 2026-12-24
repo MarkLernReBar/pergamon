@@ -123,13 +123,22 @@ def _is_business_ld(item: dict[str, Any]) -> bool:
     )
 
 
+_EMPTY_SEARCH_RE = re.compile(
+    r"\b(?:no\s+results?(?:\s+found)?|0\s+results?|no\s+businesses?\s+found|"
+    r"no\s+matching|didn['’]t\s+find\s+any|couldn['’]t\s+find|sorry,\s+we\s+found\s+no)\b",
+    re.IGNORECASE,
+)
+
+
 def _is_challenge(result: HttpResult) -> bool:
     text = result.text.casefold()
-    return result.status_code == 403 and (
-        "just a moment" in text
-        or "cf-chl" in text
-        or result.header("cf-mitigated") is not None
-    )
+    if result.header("cf-mitigated") is not None:
+        return True
+    if "cf-chl" in text or "attention required! | cloudflare" in text or "verify you are human" in text:
+        return True
+    if "<title>just a moment" in text or ("just a moment" in text and ("cloudflare" in text or "enable javascript" in text)):
+        return True
+    return result.status_code == 403 and "just a moment" in text
 
 
 async def _browser_get(
@@ -149,7 +158,7 @@ async def _browser_get(
     if _is_challenge(result):
         raise UpstreamRejected(
             f"{provider} returned a Cloudflare challenge; the page could not be read",
-            upstream_status=403,
+            upstream_status=result.status_code or 403,
         )
     ensure_success(result, provider=provider)
     return result
@@ -318,6 +327,15 @@ def _parse_yp_search(html: str) -> list[dict[str, Any]]:
                 "url": profile_url,
             }
         )
+    if not records:
+        explicit_empty = (
+            soup.select_one(".no-results, #no-results") is not None
+            or bool(_EMPTY_SEARCH_RE.search(soup.get_text(" ", strip=True)))
+        )
+        if not explicit_empty:
+            raise UpstreamError(
+                "Yellow Pages search layout changed or results could not be parsed"
+            )
     return records
 
 
@@ -627,6 +645,15 @@ def _parse_bbb_search(html: str) -> list[dict[str, Any]]:
                 "service_areas": service_areas,
             }
         )
+    if not records:
+        explicit_empty = (
+            soup.select_one(".no-results, [data-testid='no-results']") is not None
+            or bool(_EMPTY_SEARCH_RE.search(soup.get_text(" ", strip=True)))
+        )
+        if not explicit_empty:
+            raise UpstreamError(
+                "BBB search layout changed or results could not be parsed"
+            )
     return records
 
 

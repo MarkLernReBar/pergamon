@@ -144,6 +144,24 @@
    "exclude": "\\b(?:beds?|grants?|parent)\\b"
   },
   {
+   "id": "nonprofit_people",
+   "label": "Officers, pay, vendors and grants of a nonprofit",
+   "ask": "Who runs the American Red Cross and what are they paid",
+   "routes": [
+    "nonprofit-filings:officers.list",
+    "nonprofit-filings:contractors.list",
+    "nonprofit-filings:grants.list"
+   ],
+   "needs": null,
+   "limits": "US nonprofits that file Form 990 online. Find the EIN with filings.search first. Officers may have left since the tax year. Only vendors paid over $100,000 are listed, or $50,000 for a private foundation. No donor names.",
+   "match": [
+    "\\b(?:nonprofits?|non-profits?|charit(?:y|ies)|foundations?|form 990)\\b.*\\b(?:who runs|runs|officers?|executives?|ceo|cfo|board|trustees?|paid|pay|salar(?:y|ies)|compensation|vendors?|contractors?|grantees?|grants? to|gives? grants?|gives? money)\\b",
+    "\\b(?:who runs|officers?|executives?|ceo|cfo|board|trustees?|paid|pays?|salar(?:y|ies)|compensation|vendors?|contractors?|grantees?|(?:who|which) .*grants?)\\b.*\\b(?:nonprofits?|non-profits?|charit(?:y|ies)|foundations?|form 990)\\b",
+    "\\b(?:ford|gates|walmart|rockefeller) foundation\\b.*\\b(?:fund|give|grant)"
+   ],
+   "exclude": "\\b(?:federal|government|software|donors?|hiring|platform|nih|nsf|science foundation|papers?|uk|british|open source|repair|concrete|building)\\b"
+  },
+  {
    "id": "company_events",
    "label": "Executive changes, deals and cyber incidents at public companies",
    "ask": "Which public companies announced a new CFO this week",
@@ -454,6 +472,24 @@
    "exclude": "\\b(?:uk|europe\\w*|nih|open|tenders?|city)\\b"
   },
   {
+   "id": "federal_suppliers",
+   "label": "Federal contractor totals, parents and subcontractors",
+   "ask": "Which subcontractors does Leidos use",
+   "routes": [
+    "usaspending-recipients:subawards.search",
+    "usaspending-recipients:recipients.top",
+    "usaspending-recipients:recipients.search"
+   ],
+   "needs": null,
+   "limits": "Yearly award totals, parent and child companies, former names and reported subcontracts. Primes type subcontract amounts by hand, so read amount_check. Small subcontracts are not reported.",
+   "match": [
+    "\\b(?:subcontract(?:s|ors?|ing)?|sub-contractors?|subawards?|subawardees?|prime contractors?|primes)\\b",
+    "\\b(?:top|largest|biggest|leading)\\b.*\\bfederal\\b.*\\b(?:contractors?|vendors?|suppliers?|recipients?|grantees?)\\b",
+    "\\b(?:top|largest|biggest|leading)\\b.*\\b(?:contractors?|vendors?|suppliers?)\\b.*\\b(?:dod|dhs|hhs|va|nasa|army|navy|air force|homeland security|defense|agency)\\b"
+   ],
+   "exclude": "\\b(?:uk|europe\\w*|permits?|city|building|roof\\w*|electric\\w*|plumb\\w*|licen[cs]\\w*|osha|number theory|prime numbers?|open source)\\b"
+  },
+  {
    "id": "tenders_eu",
    "label": "Public tenders in Europe",
    "ask": "European cities buying electric buses",
@@ -571,6 +607,40 @@
    "exclude": "\\b(?:owns?|owned|owners?|private equity|software|hiring|ratings?|stars?|beds?|trials?|stud(?:y|ies)|papers?)\\b"
   },
   {
+   "id": "clinic_size",
+   "label": "Medical practice size and Medicare patient volume",
+   "ask": "Orthopedic groups in Ohio with over 20 doctors",
+   "routes": [
+    "cms-provider-metrics:practices.search",
+    "cms-provider-metrics:clinicians.search",
+    "cms-provider-metrics:practice_clinicians.list"
+   ],
+   "needs": null,
+   "limits": "US groups and clinicians that bill Original Medicare. Real patient counts are higher. Practices show office cities but no phone, so look the NPI up in npi.",
+   "match": [
+    "\\b(?:practices?|(?:medical|physician|specialty|orthop\\w+|dermatolog\\w+|cardiolog\\w+|dental|urolog\\w+|oncolog\\w+) groups?|doctors?|physicians?|clinicians?|surgeons?|\\w+ologists?)\\b.*\\b(?:how many patients|patients?|medicare|(?:over|under|more than|at least) \\d+ (?:doctors|physicians|clinicians|providers|surgeons)|largest|biggest|busiest)\\b",
+    "\\b(?:how many patients|largest|biggest|busiest|medicare)\\b.*\\b(?:practices?|doctors?|physicians?|clinicians?|surgeons?|(?:medical|physician|orthop\\w+|dermatolog\\w+|cardiolog\\w+) groups?|\\w+ologists?)\\b"
+   ],
+   "exclude": "\\b(?:trials?|papers?|studies|study|drugs?|drug companies|own|owns|owned|software|vendors?|records? systems?|veterinar\\w+|hiring|best practices?|portal|ratings?|stars?|hospitals?)\\b"
+  },
+  {
+   "id": "health_facilities",
+   "label": "Surgery centers, dialysis centers and nursing home chains",
+   "ask": "Surgery centers in Arizona with a phone number",
+   "routes": [
+    "cms-provider-metrics:facilities.search",
+    "cms-provider-metrics:nursing_home_chains.search"
+   ],
+   "needs": null,
+   "limits": "US sites certified for Medicare or Medicaid, with phone, owner type, beds, staff and services from the last survey, which can be years old. Star ratings are chain averages for nursing homes only.",
+   "match": [
+    "\\b(?:surgery centers?|surgical centers?|ambulatory surg\\w+|dialysis)\\b",
+    "\\bnursing home (?:chains?|operators?)\\b",
+    "\\b(?:nursing homes?|skilled nursing) chains?\\b"
+   ],
+   "exclude": "\\b(?:trials?|papers?|stud(?:y|ies)|own|owns|owned|owners?|sold|bought|private equity|hiring|software|accounting|pharmacy vendors?)\\b"
+  },
+  {
    "id": "ownership",
    "label": "Parent companies",
    "ask": "Who owns a supplier",
@@ -628,7 +698,7 @@
   },
   {
    "id": "medicare",
-   "label": "Clinic patient volume, ratings and drug company payments",
+   "label": "Star ratings of one health facility and drug company payments to doctors",
    "source": "CMS"
   },
   {

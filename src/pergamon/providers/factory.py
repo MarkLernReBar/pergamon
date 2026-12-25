@@ -14,6 +14,7 @@ from pergamon.providers import (
     charters,
     civic_sources,
     cms_owners,
+    cms_quality,
     commerce_sources,
     creator_sources,
     culture_sources,
@@ -22,6 +23,7 @@ from pergamon.providers import (
     entertainment_sources,
     fantasy,
     fec_committees,
+    federal_suppliers,
     fedramp,
     finance_sources,
     fleet_sales,
@@ -33,6 +35,7 @@ from pergamon.providers import (
     listed_homes,
     markets_sources,
     news_sources,
+    nonprofit_filings,
     public_bodies,
     public_filings,
     public_search_metrics,
@@ -212,6 +215,9 @@ def build_adapters(settings: Settings, http: HttpGateway) -> list[SourceAdapter]
         sam_opportunities,
         email_domains,
         startup_directory,
+        cms_quality,
+        federal_suppliers,
+        nonprofit_filings,
     ):
         adapters.extend(module.build_adapters(settings, http))
     adapters.extend(lakehouse.build_adapters(settings.lakehouse_dir))

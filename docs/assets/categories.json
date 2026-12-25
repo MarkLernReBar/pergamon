@@ -2,7 +2,7 @@
   {
     "name": "Business & contacts",
     "icon": "business",
-    "description": "Company directories, startup lists, legal-entity registries, listed contacts, nonprofit records and professional registrations.",
+    "description": "Company directories, startup lists, legal-entity registries, listed contacts, nonprofit records and tax returns, and professional registrations.",
     "keywords": [
       "company",
       "business",
@@ -23,12 +23,14 @@
       "carrier",
       "broker",
       "startup",
-      "Y Combinator"
+      "Y Combinator",
+      "Form 990",
+      "nonprofit pay"
     ],
     "example_question": "Find a company's public directory profile, phone and listed contacts.",
-    "provider_count": 27,
-    "operation_count": 42,
-    "task_count": 12,
+    "provider_count": 28,
+    "operation_count": 49,
+    "task_count": 15,
     "sample_providers": [
       "allbiz",
       "ares-cz",
@@ -139,7 +141,7 @@
   {
     "name": "Procurement & spending",
     "icon": "procurement",
-    "description": "Open bids, public contracts, tenders, awards, recipients, government spending and cloud products cleared for federal use.",
+    "description": "Open bids, public contracts, tenders, awards, recipients, subcontractors, government spending and cloud products cleared for federal use.",
     "keywords": [
       "procurement",
       "tender",
@@ -155,12 +157,14 @@
       "solicitation",
       "set-aside",
       "FedRAMP",
-      "SAM.gov"
+      "SAM.gov",
+      "subcontractor",
+      "prime contractor"
     ],
     "example_question": "Find a federal contract award or public procurement notice.",
-    "provider_count": 7,
-    "operation_count": 13,
-    "task_count": 7,
+    "provider_count": 8,
+    "operation_count": 17,
+    "task_count": 9,
     "sample_providers": [
       "fedramp-marketplace",
       "sam-opportunities",
@@ -228,7 +232,7 @@
   {
     "name": "Health & medicine",
     "icon": "health",
-    "description": "Clinical trials, healthcare providers, hospitals and their owners, drug labels, recalls and global health statistics.",
+    "description": "Clinical trials, healthcare providers, medical practices, hospitals and their owners, drug labels, recalls and global health statistics.",
     "keywords": [
       "health",
       "medical",
@@ -247,18 +251,20 @@
       "nursing home",
       "owner",
       "private equity",
-      "change of ownership"
+      "change of ownership",
+      "medical practice",
+      "patient volume"
     ],
     "example_question": "Find a clinician's NPI record, a clinical trial or a drug label.",
-    "provider_count": 7,
-    "operation_count": 15,
-    "task_count": 8,
+    "provider_count": 8,
+    "operation_count": 20,
+    "task_count": 12,
     "sample_providers": [
       "clinicaltrials",
+      "cms-provider-metrics",
       "cms-ownership",
       "cms-hospitals",
-      "dailymed",
-      "npi"
+      "dailymed"
     ]
   },
   {

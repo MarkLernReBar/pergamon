@@ -261,6 +261,13 @@ def plan(request: ResearchRequest) -> RecordsRequest:
 
 # Only follow published identifiers. Names, title similarities and search ranks are not IDs.
 _DETAILS = {
+    ("usaspending-recipients", "recipients.search"): (
+        "recipients.get", "recipient_id", "recipient_id"
+    ),
+    ("cms-provider-metrics", "practices.search"): (
+        "practice_clinicians.list", "medicare_pac_id", "pac_id"
+    ),
+    ("nonprofit-filings", "filings.search"): ("organizations.get", "ein", "ein"),
     ("musicbrainz", "releases.search"): ("releases.get", "mbid", "mbid"),
     ("adviews", "commercials.search"): ("commercials.get", "internet_archive", "identifier"),
     ("bluesky", "profiles.search"): ("profiles.get", "bluesky_did", "actor"),
@@ -512,6 +519,7 @@ def _related(item: Primitive) -> list[ExecuteRequest]:
 _NOTED_SOURCES = frozenset({
     "fmcsa-fleets", "sec-form-d", "census-business-counts", "census-government-units",
     "dotgov-domains", "fedramp-marketplace", "cms-ownership", "sec-fulltext", "sam-opportunities",
+    "nonprofit-filings", "cms-provider-metrics",
     "yc-companies", "email-domain-lists",
 })
 
@@ -575,6 +583,23 @@ _SOURCE_FACTS = {
     "email-domain-lists": (
         "kind", "personal_mail", "why", "registered_domain", "public_suffix", "subdomain",
         "suffix_operator", "platform_domain", "given",
+    ),
+    "nonprofit-filings": (
+        "title", "roles", "status", "total_pay", "pay_from_organization", "service", "amount",
+        "purpose", "relation", "ownership_share", "features", "tax_year", "tax_period_end",
+        "revenue", "expenses", "assets", "employees", "principal_officer", "phone", "website",
+        "address", "address_note", "person_note", "reported_by", "match",
+    ),
+    "cms-provider-metrics": (
+        "specialty", "medicare_patients", "services", "clinicians", "physicians",
+        "clinicians_all_states", "in_asked_specialty", "phone", "phone_label", "ownership", "beds",
+        "operating_rooms", "number_of_facilities", "average_overall_5_star_rating",
+        "total_number_of_fines",
+    ),
+    "usaspending-recipients": (
+        "rank", "amount", "amount_last_12_months", "amount_last_12_months_as_parent", "is_parent",
+        "label", "other_names", "parent_companies", "subaward_type", "fiscal_year", "amount_check",
+        "prime_recipient", "prime_award_amount", "awarding_sub_agency", "naics",
     ),
     "osha-ita": (
         "establishment_name", "annual_average_employees", "total_hours_worked", "year_filing_for",
@@ -1082,7 +1107,7 @@ class Research:
                     limits = response.data.get("scope")
                 elif (call.provider, call.capability) == ("fdic-banks", "deposits.branches"):
                     limits = response.data.get("coverage")
-                elif call.provider in {"adviews", "us-reports"}:
+                elif call.provider in {"adviews", "us-reports", "usaspending-recipients"}:
                     limits = response.data.get("notes")
                     if call.provider == "us-reports":
                         incomplete = response.data.get("metadata_available") is False

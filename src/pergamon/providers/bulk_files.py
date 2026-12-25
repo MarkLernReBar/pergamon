@@ -9,6 +9,7 @@ the publisher did not replace the file between two pieces.
 from __future__ import annotations
 
 import asyncio
+import ctypes
 import re
 import time
 from collections.abc import AsyncIterator, Awaitable, Callable
@@ -62,6 +63,14 @@ def _version(result: HttpResult) -> str | None:
     return result.header("etag") or result.header("last-modified")
 
 
+def free_memory() -> None:
+    """Python on Linux keeps freed blocks. Unpacking leaves hundreds of MB, so hand them back."""
+    try:
+        ctypes.CDLL(None).malloc_trim(0)
+    except (AttributeError, OSError, TypeError):
+        pass  # Only the C library on Linux has this call.
+
+
 async def read_pieces(
     http: HttpGateway,
     settings: Settings,
@@ -83,6 +92,8 @@ async def read_pieces(
             # A compressed reply would make byte offsets meaningless.
             headers={"Range": f"bytes={start}-{start + size - 1}", "Accept-Encoding": "identity"},
             timeout_seconds=timeout_seconds,
+            # Some publishers ignore the range and send the whole file at once.
+            max_bytes=max_bytes,
         )
         ensure_success(result, provider=provider)
         if start == 0:
@@ -95,7 +106,7 @@ async def read_pieces(
                 raise UpstreamError(f"{provider} returned a different part of the file")
             total = int(found[3])
         elif start == 0:
-            # The publisher ignored the range and sent the whole file inside the limit.
+            # The publisher ignored the range and sent the whole file.
             total = len(result.content)
         else:
             raise UpstreamError(f"{provider} stopped serving parts of the file")

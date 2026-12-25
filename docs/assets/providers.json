@@ -12914,6 +12914,131 @@
     ]
   },
   {
+    "id": "cms-provider-metrics",
+    "name": "CMS Facility, Clinician and Practice Size",
+    "category": "Health & medicine",
+    "website": "https://data.cms.gov/provider-characteristics/medicare-provider-supplier-enrollment/revalidation-clinic-group-practice-reassignment",
+    "license": "U.S. Government work (https://www.usa.gov/government-works)",
+    "credit": "Centers for Medicare & Medicaid Services (CMS)",
+    "operations": [
+      {
+        "id": "facilities.search",
+        "summary": "Find hospitals, nursing homes, dialysis centers, surgery centers, hospices and clinics by place, bed count, owner type or service, with phone, address and staff counts.",
+        "required": [
+          "facility_type"
+        ],
+        "optional": [
+          "query",
+          "chain",
+          "state",
+          "city",
+          "zip",
+          "ccn",
+          "ownership",
+          "hospital_type",
+          "service",
+          "min_beds",
+          "max_beds",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "facility_type": "hospital",
+          "query": "Cleveland Clinic",
+          "state": "OH",
+          "limit": 3
+        }
+      },
+      {
+        "id": "clinicians.search",
+        "summary": "Find doctors, nurse practitioners and therapists by name, specialty or city, with Medicare patients, services and payments for the year.",
+        "required": [],
+        "optional": [
+          "name",
+          "npi",
+          "specialty",
+          "state",
+          "city",
+          "zip",
+          "min_patients",
+          "min_services",
+          "kind",
+          "sort_by",
+          "include_details",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "specialty": "orthopedic surgery",
+          "state": "OH",
+          "min_patients": 300,
+          "limit": 3
+        }
+      },
+      {
+        "id": "practices.search",
+        "summary": "List medical group practices in a state or city by specialty and number of doctors, such as orthopedic groups in Ohio with over 20 doctors.",
+        "required": [],
+        "optional": [
+          "specialty",
+          "state",
+          "city",
+          "query",
+          "npi",
+          "pac_id",
+          "min_clinicians",
+          "max_clinicians",
+          "min_physicians",
+          "min_in_specialty",
+          "main_specialty_only",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "query": "Beacon Orthopaedics",
+          "state": "OH",
+          "limit": 3
+        }
+      },
+      {
+        "id": "practice_clinicians.list",
+        "summary": "List the doctors and other clinicians who bill through one medical group practice, with specialty and Medicare patients.",
+        "required": [
+          "pac_id"
+        ],
+        "optional": [
+          "state",
+          "specialty",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "pac_id": "0345136412",
+          "state": "OH",
+          "specialty": "orthopedic surgery",
+          "limit": 3
+        }
+      },
+      {
+        "id": "nursing_home_chains.search",
+        "summary": "Compare nursing home chains by number of homes, average star rating, staffing, fines and payment denials.",
+        "required": [],
+        "optional": [
+          "query",
+          "min_facilities",
+          "min_rating",
+          "max_rating",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "min_facilities": 100,
+          "limit": 3
+        }
+      }
+    ]
+  },
+  {
     "id": "cms-ownership",
     "name": "CMS Health Facility Ownership",
     "category": "Health & medicine",
@@ -48048,6 +48173,135 @@
           "kind": "publisher",
           "checked_on": "2026-12-14",
           "report": "publishers-checks.jsonl"
+        }
+      }
+    ]
+  },
+  {
+    "id": "nonprofit-filings",
+    "name": "Nonprofit tax returns (Form 990)",
+    "category": "Business & contacts",
+    "website": "https://990data.givingtuesday.org/",
+    "license": "Public IRS records. No separate license for GivingTuesday's copy was confirmed.",
+    "credit": "Internal Revenue Service, copy published by GivingTuesday",
+    "operations": [
+      {
+        "id": "filings.search",
+        "summary": "Find a nonprofit's Form 990 tax returns by EIN, or find the EIN from the nonprofit's name.",
+        "required": [],
+        "optional": [
+          "ein",
+          "name",
+          "state",
+          "tax_year",
+          "all_years",
+          "form_type",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "name": "American Red Cross",
+          "limit": 2
+        }
+      },
+      {
+        "id": "officers.list",
+        "summary": "See who runs a nonprofit and what it pays its executives, board members and highest paid employees, from its Form 990.",
+        "required": [],
+        "optional": [
+          "ein",
+          "object_id",
+          "tax_year",
+          "query",
+          "role",
+          "min_pay",
+          "sort",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "ein": "530196605",
+          "limit": 5
+        }
+      },
+      {
+        "id": "contractors.list",
+        "summary": "See which outside vendors a nonprofit pays most, with the service and amount, from its Form 990.",
+        "required": [],
+        "optional": [
+          "ein",
+          "object_id",
+          "tax_year",
+          "query",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "ein": "530196605"
+        }
+      },
+      {
+        "id": "grants.list",
+        "summary": "See which organizations a foundation or nonprofit gives grants to, with the amount, purpose and address, from its Form 990.",
+        "required": [],
+        "optional": [
+          "ein",
+          "object_id",
+          "tax_year",
+          "query",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "ein": "363673599",
+          "query": "akron",
+          "limit": 5
+        }
+      },
+      {
+        "id": "affiliates.list",
+        "summary": "See the companies, partnerships and nonprofits a nonprofit owns or is related to, with address and EIN, from its Form 990.",
+        "required": [],
+        "optional": [
+          "ein",
+          "object_id",
+          "tax_year",
+          "query",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "ein": "530196605"
+        }
+      },
+      {
+        "id": "facilities.list",
+        "summary": "See the hospitals, clinics and other sites a nonprofit health system runs, with address and type, from its Form 990.",
+        "required": [],
+        "optional": [
+          "ein",
+          "object_id",
+          "tax_year",
+          "query",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "ein": "941105628",
+          "limit": 5
+        }
+      },
+      {
+        "id": "organizations.get",
+        "summary": "Get a nonprofit's phone, website, mission, employee count, revenue, assets, spending by type and grant contact from its Form 990.",
+        "required": [],
+        "optional": [
+          "ein",
+          "object_id",
+          "tax_year"
+        ],
+        "example": {
+          "ein": "530196605"
         }
       }
     ]
@@ -86130,6 +86384,108 @@
           "kind": "publisher",
           "checked_on": "2026-12-11",
           "report": "live-verification.json"
+        }
+      }
+    ]
+  },
+  {
+    "id": "usaspending-recipients",
+    "name": "USAspending recipients and subawards",
+    "category": "Procurement & spending",
+    "website": "https://www.usaspending.gov",
+    "license": "U.S. Government public data. DUNS numbers come from Dun & Bradstreet, which limits their commercial and marketing use",
+    "credit": "USAspending.gov / U.S. Department of the Treasury",
+    "operations": [
+      {
+        "id": "recipients.search",
+        "summary": "Find a federal contractor or grant recipient by company name, UEI or DUNS and see its federal award total.",
+        "required": [
+          "query"
+        ],
+        "optional": [
+          "limit",
+          "offset",
+          "state",
+          "award_kind"
+        ],
+        "example": {
+          "query": "Booz Allen Hamilton Inc.",
+          "limit": 3
+        }
+      },
+      {
+        "id": "recipients.get",
+        "summary": "Look up one contractor by UEI for its yearly federal totals, parent and child companies, former names, business types and address.",
+        "required": [],
+        "optional": [
+          "limit",
+          "offset",
+          "uei",
+          "duns",
+          "recipient_id"
+        ],
+        "example": {
+          "uei": "MDSWM6MB1BH7",
+          "limit": 3
+        }
+      },
+      {
+        "id": "subawards.search",
+        "summary": "See which subcontractors a federal prime contractor uses, or which primes a subcontractor works for, with each subaward's date, amount and work.",
+        "required": [],
+        "optional": [
+          "limit",
+          "offset",
+          "keyword",
+          "agency",
+          "agency_role",
+          "naics",
+          "product_code",
+          "state",
+          "work_state",
+          "start_date",
+          "end_date",
+          "recipient",
+          "prime",
+          "award_kind",
+          "min_amount",
+          "max_amount",
+          "sort",
+          "order"
+        ],
+        "example": {
+          "recipient": "Rolls-Royce",
+          "agency": "Navy",
+          "start_date": "2020-10-01",
+          "end_date": "2023-09-30",
+          "limit": 3
+        }
+      },
+      {
+        "id": "recipients.top",
+        "summary": "Rank the companies that win the most federal contract or grant money from an agency, industry, product code, keyword or state.",
+        "required": [],
+        "optional": [
+          "limit",
+          "offset",
+          "keyword",
+          "agency",
+          "agency_role",
+          "naics",
+          "product_code",
+          "state",
+          "work_state",
+          "start_date",
+          "end_date",
+          "fiscal_year",
+          "award_kind",
+          "business_type"
+        ],
+        "example": {
+          "agency": "Homeland Security",
+          "keyword": "cybersecurity",
+          "fiscal_year": 2025,
+          "limit": 3
         }
       }
     ]

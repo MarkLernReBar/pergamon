@@ -36,6 +36,7 @@ Use `execute` when you need rows or numbers. `read_records` shortens records for
 | City contracts and vendor payments | `open-data-finder:datasets.find` | Published by some cities and states. |
 | Revenue and financials of public companies | `sec:companies.revenue`<br>`sec:financials.concept`<br>`sec:companies.search` | Public companies that file with the SEC. Use the ticker. Private companies rarely publish revenue. SEC Form D may give a range. Set `PERGAMON_CONTACT_EMAIL`. |
 | Nonprofit and hospital revenue and assets | `propublica-nonprofits:organizations.search`<br>`propublica-nonprofits:organizations.get`<br>`uk-findthatcharity:organizations.search` | US groups that file Form 990. Figures lag by a year or more. |
+| Officers, pay, vendors and grants of a nonprofit | `nonprofit-filings:officers.list`<br>`nonprofit-filings:contractors.list`<br>`nonprofit-filings:grants.list` | US nonprofits that file Form 990 online. Find the EIN with filings.search first. Officers may have left since the tax year. Only vendors paid over $100,000 are listed, or $50,000 for a private foundation. No donor names. |
 | Executive changes, deals and cyber incidents at public companies | `sec-fulltext:events.search` | US public companies that filed a Form 8-K. The filing type shows that something changed, so open it for the name and details. Set `PERGAMON_CONTACT_EMAIL`. |
 | Public companies that name a vendor or topic | `sec-fulltext:filings.search` | The words inside SEC filings since 2001. A mention does not prove a customer or a contract. Set `PERGAMON_CONTACT_EMAIL`. |
 | Private funding rounds | `sec-form-d:offerings.search` | US filings only. Gives the amount, date, investor count and officers. It never names investors, and some rounds are not filed. |
@@ -55,6 +56,7 @@ Use `execute` when you need rows or numbers. `read_records` shortens records for
 | Customer complaints about lenders | `cfpb-complaints:complaints.aggregate`<br>`cfpb-complaints:complaints.search` | US consumer finance companies. |
 | Open US federal bids and buyer contacts | `sam-opportunities:notices.search`<br>`sam-opportunities:notices.get` | Federal notices from SAM.gov with deadline, set-aside and the contact named on the notice. The file is up to a day old. State and city bids are not in it. |
 | US federal contracts and grants won | `usaspending:awards.search`<br>`usaspending:awards.get` | Awards already made. Open bids are in sam-opportunities. |
+| Federal contractor totals, parents and subcontractors | `usaspending-recipients:subawards.search`<br>`usaspending-recipients:recipients.top`<br>`usaspending-recipients:recipients.search` | Yearly award totals, parent and child companies, former names and reported subcontracts. Primes type subcontract amounts by hand, so read amount_check. Small subcontracts are not reported. |
 | Public tenders in Europe | `ted:notices.search` | Tenders above EU publication thresholds. |
 | Public tenders in the UK | `contracts-finder:notices.search` | UK Contracts Finder notices. |
 | Sanctions and denied-party lists | `consolidated-screening-list:entities.search` | US export and sanctions lists. A name match needs an identity check. SAM.gov exclusions are separate. |
@@ -63,6 +65,8 @@ Use `execute` when you need rows or numbers. `read_records` shortens records for
 | Product recalls | `cpsc:recalls.search`<br>`openfda:recalls.search` | Consumer products from CPSC. Food, drugs and devices from FDA. |
 | Owners and sales of hospitals, nursing homes and clinics | `cms-ownership:owners.search`<br>`cms-ownership:ownership_changes.search`<br>`cms-ownership:facilities.search` | US facilities enrolled in Medicare, with owners, officers and dated ownership changes. Facilities report their own owners and most stakes under 5 percent are missing. |
 | Firms that serve nursing homes | `cms-ownership:service_parties.search` | US nursing homes enrolled in Medicare, with the management, accounting, clinical and other firms each one reports. Many leave this blank. It gives no price or contract end. |
+| Medical practice size and Medicare patient volume | `cms-provider-metrics:practices.search`<br>`cms-provider-metrics:clinicians.search`<br>`cms-provider-metrics:practice_clinicians.list` | US groups and clinicians that bill Original Medicare. Real patient counts are higher. Practices show office cities but no phone, so look the NPI up in npi. |
+| Surgery centers, dialysis centers and nursing home chains | `cms-provider-metrics:facilities.search`<br>`cms-provider-metrics:nursing_home_chains.search` | US sites certified for Medicare or Medicaid, with phone, owner type, beds, staff and services from the last survey, which can be years old. Star ratings are chain averages for nursing homes only. |
 | Parent companies | `gleif:lei-records.parents`<br>`gleif:lei-records.search` | Entities with a Legal Entity Identifier. Many small private firms have none. |
 | Vendors that process customer data | `trust-center:subprocessors.inspect` | Companies that publish a subprocessor list. |
 <!-- /facts -->
@@ -116,6 +120,16 @@ These counts never name a business. To get names, search a license table or a di
 - **Facility vendors.** `cms-ownership:service_parties.search` lists the management, accounting and
   other firms a nursing home reports. Search by firm to see its clients, or by home to see its firms.
 
+## Sell to nonprofits, medical practices and federal contractors
+
+- **Nonprofits.** `nonprofit-filings:filings.search` turns a name into an EIN. Pass it to
+  `officers.list` for titles and pay, `contractors.list` for outside vendors, `grants.list` for the
+  groups it funds and `organizations.get` for phone, staff and spending.
+- **Medical practices.** `cms-provider-metrics:practices.search` filters by specialty, state, city and
+  number of doctors. Pass `pac_id` to `practice_clinicians.list` to name the doctors.
+- **Federal contractors.** `usaspending-recipients:recipients.top` ranks winners by agency, industry or
+  state. `subawards.search` shows who subcontracts to whom.
+
 ## Traps that produce wrong answers
 
 - **Funding.** Check `filings_under_this_name` first. Outside funds often borrow a company's name.
@@ -148,7 +162,7 @@ These counts never name a business. To get names, search a license table or a di
 - Plant emissions and chemicals: EPA facility data
 - US small-business certifications and supplier registrations: SAM.gov entity records
 - School budgets and staffing: NCES
-- Clinic patient volume, ratings and drug company payments: CMS
+- Star ratings of one health facility and drug company payments to doctors: CMS
 - Credit union size: NCUA call reports
 - Power plant output and utility areas: EIA
 - Equipment and business liens: State UCC filings

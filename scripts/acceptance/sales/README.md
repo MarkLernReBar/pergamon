@@ -23,13 +23,13 @@ The labels, the questions and the search map were written by the same author, so
 is likely higher than an outside set would give. `reworded.json` asks for the same facts in other
 words. It was written before the map, by the same author, and is not an independent test.
 
-## Results on December 24, 2026
+## Results on December 25, 2026
 
 | Measure | Result |
 | --- | --- |
-| Coverage | 119 full, 44 partial, 37 gaps |
-| Finding | 152 of 163. On the first set of 161, before the fact map it was 84, with the same sources |
-| Finding, reworded | 69 of 69. The first 48 found 27 before the map |
+| Coverage | 120 full, 45 partial, 35 gaps |
+| Finding | 154 of 165. On the first set of 161, before the fact map it was 84, with the same sources |
+| Finding, reworded | 87 of 87. The first 48 found 27 before the map |
 | Live, December 23 | 115 to 119 of 145 example calls, over several runs. The set now has more calls and has not been run in full since |
 
 What the live number hides:

@@ -4,14 +4,14 @@ Generated from the live provider registry. Do not edit by hand. Browse the [data
 
 | Category | Providers | Operations | What it covers |
 |---|---:|---:|---|
-| [Business & contacts](#business-contacts) | 27 | 42 | Company directories, startup lists, legal-entity registries, listed contacts, nonprofit records and professional registrations. |
+| [Business & contacts](#business-contacts) | 28 | 49 | Company directories, startup lists, legal-entity registries, listed contacts, nonprofit records and tax returns, and professional registrations. |
 | [Licensing & compliance](#licensing-compliance) | 3 | 4 | Occupational and business licenses, franchise-tax account status and local permit registers. |
 | [Finance & markets](#finance-markets) | 22 | 46 | Company filings and the words inside them, financial statements, banks, exchange rates, crypto, business counts by industry, macro statistics and consumer complaints. |
 | [Government & law](#government-law) | 19 | 30 | Local governments and school districts, legislation, parliaments, courts, regulations, recalls, patents, elections and government publications. |
-| [Procurement & spending](#procurement-spending) | 7 | 13 | Open bids, public contracts, tenders, awards, recipients, government spending and cloud products cleared for federal use. |
+| [Procurement & spending](#procurement-spending) | 8 | 17 | Open bids, public contracts, tenders, awards, recipients, subcontractors, government spending and cloud products cleared for federal use. |
 | [Jobs & careers](#jobs-careers) | 13 | 21 | Public job boards and employer vacancy pages. |
 | [Research & academia](#research-academia) | 22 | 39 | Scholarly papers, preprints, citations, research profiles and repositories. |
-| [Health & medicine](#health-medicine) | 7 | 15 | Clinical trials, healthcare providers, hospitals and their owners, drug labels, recalls and global health statistics. |
+| [Health & medicine](#health-medicine) | 8 | 20 | Clinical trials, healthcare providers, medical practices, hospitals and their owners, drug labels, recalls and global health statistics. |
 | [Science & biotech](#science-biotech) | 9 | 17 | Biodiversity, proteins, molecules, structures, species and consumer product composition. |
 | [Science & space](#science-space) | 3 | 6 | Space launches, missions, satellites and orbital positions. |
 | [Environment & weather](#environment-weather) | 10 | 15 | Weather, forecasts, floods, storms, earthquakes, fires, elevation, water and environmental hazards. |
@@ -27,7 +27,7 @@ Generated from the live provider registry. Do not edit by hand. Browse the [data
 
 ## Business & contacts
 
-Company directories, startup lists, legal-entity registries, listed contacts, nonprofit records and professional registrations.
+Company directories, startup lists, legal-entity registries, listed contacts, nonprofit records and tax returns, and professional registrations.
 
 | Provider | Capabilities | License / attribution |
 |---|---|---|
@@ -46,6 +46,7 @@ Company directories, startup lists, legal-entity registries, listed contacts, no
 | **Foursquare Open Source Places (Parquet Lakehouse)** (`foursquare-places`) | `places.search` | Apache-2.0 — Foursquare Open Source Places |
 | **GLEIF Legal Entities** (`gleif`) | `lei-records.search`, `lei-records.get`, `lei-records.parents` | GLEIF terms; LEI data is public — Global Legal Entity Identifier Foundation |
 | **IP-to-Company Resolution (RIPEstat + PeeringDB)** (`ip-company`) | `ip.lookup` | Public RIPEstat and PeeringDB routing/registry metadata. — RIPE NCC RIPEstat & PeeringDB |
+| **Nonprofit tax returns (Form 990)** (`nonprofit-filings`) | `filings.search`, `officers.list`, `contractors.list`, `grants.list`, `affiliates.list`, `facilities.list`, `organizations.get` | Public IRS records. No separate license for GivingTuesday's copy was confirmed. — Internal Revenue Service, copy published by GivingTuesday |
 | **Open Brewery DB** (`openbrewerydb`) | `breweries.search`, `breweries.get` | Open Brewery DB terms; verify redistribution rights — Open Brewery DB |
 | **OpenCharities** (`opencharities`) | `organizations.search`, `organizations.get` | Check the relevant regulator's terms before republishing register data. — OpenCharities. Registers of the Charity Commission for England and Wales, the Scottish Charity Regulator and the Charity Commission for Northern Ireland. |
 | **OSHA ITA Establishment Headcounts (Local Lakehouse)** (`osha-ita`) | `establishments.search` | U.S. Government public-domain data (OSHA). — U.S. Occupational Safety and Health Administration (ITA) |
@@ -126,7 +127,7 @@ Local governments and school districts, legislation, parliaments, courts, regula
 
 ## Procurement & spending
 
-Open bids, public contracts, tenders, awards, recipients, government spending and cloud products cleared for federal use.
+Open bids, public contracts, tenders, awards, recipients, subcontractors, government spending and cloud products cleared for federal use.
 
 | Provider | Capabilities | License / attribution |
 |---|---|---|
@@ -136,6 +137,7 @@ Open bids, public contracts, tenders, awards, recipients, government spending an
 | **Tenders Electronic Daily (TED)** (`ted`) | `notices.search` | TED notice data reuse permitted with attribution (EU Decision 2011/833/EU) — Tenders Electronic Daily, Publications Office of the European Union |
 | **UK Contracts Finder** (`contracts-finder`) | `notices.search`, `notices.buyer_contacts` | UK public sector information; notice text under Open Government Licence — Contracts Finder (UK Cabinet Office) |
 | **USAspending** (`usaspending`) | `awards.search`, `awards.get` | U.S. Government public data; USAspending terms apply — USAspending.gov / U.S. Department of the Treasury |
+| **USAspending recipients and subawards** (`usaspending-recipients`) | `recipients.search`, `recipients.get`, `subawards.search`, `recipients.top` | U.S. Government public data. DUNS numbers come from Dun & Bradstreet, which limits their commercial and marketing use — USAspending.gov / U.S. Department of the Treasury |
 | **World Bank procurement notices** (`worldbank-procurement`) | `notices.search` | World Bank open data; attribution to the World Bank required — World Bank Group |
 
 ## Jobs & careers
@@ -189,11 +191,12 @@ Scholarly papers, preprints, citations, research profiles and repositories.
 
 ## Health & medicine
 
-Clinical trials, healthcare providers, hospitals and their owners, drug labels, recalls and global health statistics.
+Clinical trials, healthcare providers, medical practices, hospitals and their owners, drug labels, recalls and global health statistics.
 
 | Provider | Capabilities | License / attribution |
 |---|---|---|
 | **ClinicalTrials.gov** (`clinicaltrials`) | `studies.search`, `studies.get` | U.S. Government public registry; terms apply — ClinicalTrials.gov / U.S. National Library of Medicine |
+| **CMS Facility, Clinician and Practice Size** (`cms-provider-metrics`) | `facilities.search`, `clinicians.search`, `practices.search`, `practice_clinicians.list`, `nursing_home_chains.search` | U.S. Government work (https://www.usa.gov/government-works) — Centers for Medicare & Medicaid Services (CMS) |
 | **CMS Health Facility Ownership** (`cms-ownership`) | `owners.search`, `ownership_changes.search`, `facilities.search`, `service_parties.search` | U.S. Government work; ownership facts are reported by each facility — Centers for Medicare & Medicaid Services (CMS) |
 | **CMS Hospital Provider Cost Report** (`cms-hospitals`) | `hospitals.search` | U.S. Government public data; data.cms.gov terms apply — Centers for Medicare & Medicaid Services (CMS), Hospital Cost Report |
 | **DailyMed** (`dailymed`) | `labels.search` | U.S. Government public data; DailyMed terms apply — DailyMed / U.S. National Library of Medicine |

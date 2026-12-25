@@ -407,100 +407,6 @@
    ]
   },
   {
-   "id": "givingtuesday-990",
-   "name": "Form 990 e-file data lake",
-   "tier": 1,
-   "value": {
-    "company": 3,
-    "contact": 3,
-    "market": 2
-   },
-   "effort": 2,
-   "integration": "new",
-   "access": "bulk_file",
-   "category": "Business & contacts",
-   "why": "Adds what the ProPublica source lacks: named officers with titles and pay, and the five highest-paid outside contractors. The index is rebuilt often and was fresh on 2026-12-18.",
-   "limits": "The index was read live. Officer and contractor paths come from the IRS schema and need one parsed return to confirm. Officers may list home addresses, so label them.",
-   "license": "IRS public returns; confirm GivingTuesday terms",
-   "evidence": "live",
-   "evidence_url": "https://gt990datalake-rawdata.s3.amazonaws.com/",
-   "facts": [
-    "revenue_nonprofit"
-   ],
-   "closes": [],
-   "new_fact": "Officers and top vendors of a nonprofit",
-   "joins": [
-    "ein",
-    "domain"
-   ],
-   "people": "named",
-   "operations": [
-    {
-     "capability": "filings.search",
-     "kind": "filing",
-     "fields": {
-      "entity_name": "OrganizationName",
-      "form_type": "FormType",
-      "filed_at": "SubmittedOn",
-      "period_end": "TaxPeriodEndDate"
-     },
-     "identifiers": {
-      "ein": "EIN",
-      "object_id": "ObjectId"
-     },
-     "attributes": {
-      "revenue": "TotalRevenueCY",
-      "expenses": "TotalExpensesCY",
-      "total_assets": "TotalAssetsBkEOY",
-      "website": "Website",
-      "year_formed": "YearFormed"
-     },
-     "sample": {
-      "OrganizationName": "MIDAS MISSIONS",
-      "FormType": "990",
-      "SubmittedOn": "2026-08-23",
-      "TaxPeriodEndDate": "2025-12-31",
-      "EIN": "871748158",
-      "ObjectId": "202642379349301309",
-      "TotalRevenueCY": 47912,
-      "TotalExpensesCY": 44086,
-      "TotalAssetsBkEOY": 15678,
-      "YearFormed": 2021
-     }
-    },
-    {
-     "capability": "officers.list",
-     "kind": "person",
-     "fields": {
-      "name": "PersonNm",
-      "roles": "TitleTxt",
-      "affiliations": "BusinessNameLine1Txt"
-     },
-     "identifiers": {
-      "ein": "EIN"
-     },
-     "attributes": {
-      "compensation": "ReportableCompFromOrgAmt"
-     }
-    },
-    {
-     "capability": "contractors.list",
-     "kind": "organization",
-     "fields": {
-      "name": "ContractorName/BusinessName/BusinessNameLine1Txt",
-      "location": "ContractorAddress"
-     },
-     "identifiers": {
-      "payer_ein": "EIN"
-     },
-     "attributes": {
-      "services": "ServicesDesc",
-      "amount_paid": "CompensationAmt"
-     }
-    }
-   ]
-  },
-  {
    "id": "pdl-free-companies",
    "name": "People Data Labs free company dataset",
    "tier": 1,
@@ -864,91 +770,6 @@
       "phone": "phone",
       "contact_email": "email_address",
       "business_type": "business_org_desc"
-     }
-    }
-   ]
-  },
-  {
-   "id": "usaspending-recipients",
-   "name": "USAspending recipient profiles and subcontracts",
-   "tier": 1,
-   "value": {
-    "company": 3,
-    "contact": 2,
-    "market": 2
-   },
-   "effort": 1,
-   "integration": "extend:usaspending",
-   "access": "keyless",
-   "category": "Procurement & spending",
-   "why": "Totals per company, parent links, every trade name the company has used, and who subcontracts to whom. Subcontracts show real supplier relationships.",
-   "limits": "Do not trust subcontract amounts on their own. The largest one read was $5,700,001,359, the same digits as its own ID, so it is a typing error. Subcontract reporting is also incomplete.",
-   "license": "US government work",
-   "evidence": "live",
-   "evidence_url": "https://api.usaspending.gov/",
-   "facts": [
-    "federal_contracts",
-    "ownership"
-   ],
-   "closes": [],
-   "new_fact": "Prime and subcontractor relationships",
-   "joins": [
-    "uei"
-   ],
-   "people": "none",
-   "operations": [
-    {
-     "capability": "recipients.get",
-     "kind": "organization",
-     "fields": {
-      "name": "name",
-      "headquarters": "location.city_name"
-     },
-     "identifiers": {
-      "uei": "uei",
-      "duns": "duns"
-     },
-     "attributes": {
-      "total_awards": "total_transaction_amount",
-      "parent": "parent_name",
-      "business_types": "business_types",
-      "alternate_names": "alternate_names"
-     },
-     "sample": {
-      "name": "LEIDOS HOLDINGS, INC.",
-      "location.city_name": "RESTON",
-      "uei": "ZL41ERXMPAR3",
-      "duns": "611641312",
-      "total_transaction_amount": 8105037982.15,
-      "parent_name": "LEIDOS HOLDINGS, INC."
-     }
-    },
-    {
-     "capability": "subawards.search",
-     "kind": "award",
-     "fields": {
-      "recipient_name": "Sub-Awardee Name",
-      "amount": "Sub-Award Amount",
-      "awarding_agency": "Awarding Agency",
-      "start_date": "Sub-Award Date"
-     },
-     "identifiers": {
-      "prime_award_id": "Prime Award ID",
-      "uei": "Sub-Recipient UEI"
-     },
-     "attributes": {
-      "prime_recipient": "Prime Recipient Name",
-      "work": "Sub-Award Description"
-     },
-     "sample": {
-      "Sub-Awardee Name": "NABTESCO AEROSPACE, INC.",
-      "Sub-Award Date": "2026-07-29",
-      "Sub-Award Amount": 5700001359.0,
-      "Awarding Agency": "Department of Defense",
-      "Prime Award ID": "FA862026FB098",
-      "Prime Recipient Name": "L-3 COMMUNICATIONS INTEGRATED SYSTEMS L.P.",
-      "Sub-Recipient UEI": "SQNAFEU6WRW3",
-      "Sub-Award Description": "MOTOR AND GENERATOR MANUFACTURING"
      }
     }
    ]
@@ -1512,8 +1333,8 @@
    ]
   },
   {
-   "id": "cms-provider-metrics",
-   "name": "CMS provider quality, volume and drug company payments",
+   "id": "cms-ratings-payments",
+   "name": "CMS star ratings and drug company payments",
    "tier": 2,
    "value": {
     "company": 3,
@@ -1524,8 +1345,8 @@
    "integration": "new",
    "access": "keyless",
    "category": "Health & medicine",
-   "why": "Ratings and phones for hospitals, nursing homes and home health, patient volume by clinician, and payments from drug and device makers.",
-   "limits": "Volume columns were read live: 1,296,739 clinicians for 2024, Medicare only. The ratings and payment files sit on two other CMS sites and were not checked.",
+   "why": "Star ratings for one hospital, nursing home or home health agency, and payments from drug and device makers to doctors.",
+   "limits": "Care Compare refused Pergamon’s requests on 2026-12-24. The payments site was not checked. Size and patient volume are already in cms-provider-metrics.",
    "license": "US government work",
    "evidence": "documented",
    "evidence_url": "https://data.cms.gov/data.json",
@@ -1557,21 +1378,6 @@
       "rating": "hospital_overall_rating",
       "ownership_type": "hospital_ownership",
       "phone": "telephone_number"
-     }
-    },
-    {
-     "capability": "clinicians.volume",
-     "kind": "observation",
-     "fields": {
-      "metric": "=Medicare services",
-      "value": "Tot_Srvcs"
-     },
-     "identifiers": {
-      "npi": "Rndrng_NPI"
-     },
-     "attributes": {
-      "beneficiaries": "Tot_Benes",
-      "specialty": "Rndrng_Prvdr_Type"
      }
     },
     {

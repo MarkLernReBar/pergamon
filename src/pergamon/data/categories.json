@@ -4,7 +4,7 @@
     {
       "name": "Business & contacts",
       "icon": "business",
-      "description": "Company directories, startup lists, legal-entity registries, listed contacts, nonprofit records and professional registrations.",
+      "description": "Company directories, startup lists, legal-entity registries, listed contacts, nonprofit records and tax returns, and professional registrations.",
       "keywords": [
         "company",
         "business",
@@ -25,7 +25,9 @@
         "carrier",
         "broker",
         "startup",
-        "Y Combinator"
+        "Y Combinator",
+        "Form 990",
+        "nonprofit pay"
       ],
       "example_question": "Find a company's public directory profile, phone and listed contacts.",
       "providers": [
@@ -55,7 +57,8 @@
         "osha-ita",
         "overture-places",
         "fmcsa-fleets",
-        "yc-companies"
+        "yc-companies",
+        "nonprofit-filings"
       ]
     },
     {
@@ -182,7 +185,7 @@
     {
       "name": "Procurement & spending",
       "icon": "procurement",
-      "description": "Open bids, public contracts, tenders, awards, recipients, government spending and cloud products cleared for federal use.",
+      "description": "Open bids, public contracts, tenders, awards, recipients, subcontractors, government spending and cloud products cleared for federal use.",
       "keywords": [
         "procurement",
         "tender",
@@ -198,7 +201,9 @@
         "solicitation",
         "set-aside",
         "FedRAMP",
-        "SAM.gov"
+        "SAM.gov",
+        "subcontractor",
+        "prime contractor"
       ],
       "example_question": "Find a federal contract award or public procurement notice.",
       "providers": [
@@ -208,7 +213,8 @@
         "worldbank-procurement",
         "usaspending",
         "sam-opportunities",
-        "fedramp-marketplace"
+        "fedramp-marketplace",
+        "usaspending-recipients"
       ]
     },
     {
@@ -289,7 +295,7 @@
     {
       "name": "Health & medicine",
       "icon": "health",
-      "description": "Clinical trials, healthcare providers, hospitals and their owners, drug labels, recalls and global health statistics.",
+      "description": "Clinical trials, healthcare providers, medical practices, hospitals and their owners, drug labels, recalls and global health statistics.",
       "keywords": [
         "health",
         "medical",
@@ -308,7 +314,9 @@
         "nursing home",
         "owner",
         "private equity",
-        "change of ownership"
+        "change of ownership",
+        "medical practice",
+        "patient volume"
       ],
       "example_question": "Find a clinician's NPI record, a clinical trial or a drug label.",
       "providers": [
@@ -318,7 +326,8 @@
         "npi",
         "openfda",
         "who-gho",
-        "cms-ownership"
+        "cms-ownership",
+        "cms-provider-metrics"
       ]
     },
     {

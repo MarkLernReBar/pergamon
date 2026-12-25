@@ -208,7 +208,9 @@ class HttpGateway:
         form_body: Mapping[str, str] | None,
         allowed_hosts: tuple[str, ...],
         timeout_seconds: float | None = None,
+        max_bytes: int | None = None,
     ) -> HttpResult:
+        limit = max_bytes or self._settings.max_response_bytes
         ensure_allowed_url(url, allowed_hosts)
         host = urlsplit(url).hostname or ""
         await self._check_dns(host)
@@ -245,13 +247,13 @@ class HttpGateway:
                     if wait is not None:
                         self._record_cooldown(publisher, wait)
                 content_length = response.headers.get("content-length")
-                if content_length and int(content_length) > self._settings.max_response_bytes:
+                if content_length and int(content_length) > limit:
                     raise UpstreamResponseTooLarge("Upstream response exceeds the size limit")
                 chunks: list[bytes] = []
                 size = 0
                 async for chunk in response.aiter_bytes():
                     size += len(chunk)
-                    if size > self._settings.max_response_bytes:
+                    if size > limit:
                         raise UpstreamResponseTooLarge("Upstream response exceeds the size limit")
                     chunks.append(chunk)
                 content = b"".join(chunks)
@@ -343,6 +345,7 @@ class HttpGateway:
         max_redirects: int = 3,
         timeout_seconds: float | None = None,
         browser: bool = False,
+        max_bytes: int | None = None,
     ) -> HttpResult:
         current_method = method.upper()
         current_url = url
@@ -373,6 +376,7 @@ class HttpGateway:
                             form_body=current_form,
                             allowed_hosts=allowed_hosts,
                             timeout_seconds=timeout_seconds,
+                            max_bytes=max_bytes,
                         )
                 except (
                     httpx.TimeoutException,
@@ -446,7 +450,9 @@ class HttpGateway:
         headers: Mapping[str, str] | None = None,
         timeout_seconds: float | None = None,
         browser: bool = False,
+        max_bytes: int | None = None,
     ) -> HttpResult:
+        """Read one address. ``max_bytes`` is for a known large file from a fixed address."""
         return await self.request(
             "GET",
             url,
@@ -455,6 +461,7 @@ class HttpGateway:
             headers=headers,
             timeout_seconds=timeout_seconds,
             browser=browser,
+            max_bytes=max_bytes,
         )
 
     async def post_json(

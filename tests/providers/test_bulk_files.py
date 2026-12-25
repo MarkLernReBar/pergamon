@@ -72,6 +72,20 @@ async def test_a_publisher_that_ignores_ranges_still_works(settings) -> None:
     assert found.content == BODY and len(seen) == 1
 
 
+async def test_ignored_ranges_use_the_limit_of_the_file(settings) -> None:
+    settings.max_response_bytes = 64_000
+    gateway = _gateway(settings, _serve([], ranges=False))
+    assert (await read_file(gateway, settings, **_options())).content == BODY
+    with pytest.raises(UpstreamResponseTooLarge):
+        await read_file(gateway, settings, **_options(max_bytes=len(BODY) - 1))
+    with pytest.raises(UpstreamResponseTooLarge):
+        await gateway.get(
+            URL,
+            allowed_hosts=("files.example.org",),
+            headers={"Range": "bytes=0-9", "Accept-Encoding": "identity"},
+        )
+
+
 async def test_a_file_replaced_during_the_read_is_refused(settings) -> None:
     settings = settings.model_copy(update={"max_response_bytes": 100_000})
     http = _gateway(settings, _serve([], versions=["v1", "v2", "v2"]))

@@ -40,7 +40,7 @@
         "results": [
           "propublica-nonprofits/organizations.search",
           "propublica-nonprofits/organizations.get",
-          "texas-comptroller-franchise-tax/account_status.search"
+          "nonprofit-filings/organizations.get"
         ],
         "rank": 1,
         "correct": true
@@ -292,7 +292,7 @@
         "results": [
           "usaspending/awards.search",
           "usaspending/awards.get",
-          "sam-opportunities/notices.get"
+          "usaspending-recipients/recipients.search"
         ],
         "rank": 1,
         "correct": true
@@ -960,8 +960,8 @@
         ],
         "results": [
           "ireland-oireachtas/members.list",
-          "scotland-parliament/members.search",
-          "ireland-oireachtas/divisions.list"
+          "ireland-oireachtas/divisions.list",
+          "scotland-parliament/members.search"
         ],
         "rank": 1,
         "correct": true
@@ -1206,9 +1206,7 @@
           "packagist/packages.search"
         ],
         "results": [
-          "packagist/packages.search",
-          "npmjs/packages.search",
-          "nuget/packages.search"
+          "packagist/packages.search"
         ],
         "rank": 1,
         "correct": true
@@ -1423,7 +1421,7 @@
         "results": [
           "openmeteo/geocoding.search",
           "photon/places.reverse",
-          "photon/places.search"
+          "openmeteo/forecast.get"
         ],
         "rank": 1,
         "correct": true
@@ -2803,7 +2801,7 @@
   "specialist": {
     "supported": 30,
     "top1": 24,
-    "top3": 28,
+    "top3": 27,
     "unsupported": 0,
     "abstained": 0,
     "questions": [
@@ -2976,12 +2974,12 @@
           "propublica-nonprofits/organizations.search"
         ],
         "results": [
+          "nonprofit-filings/organizations.get",
           "sec/companies.revenue",
-          "sec-form-d/offerings.search",
-          "propublica-nonprofits/organizations.search"
+          "nonprofit-filings/filings.search"
         ],
-        "rank": 3,
-        "correct": true
+        "rank": null,
+        "correct": false
       },
       {
         "query": "Find the French business register entry for Dassault Systèmes.",
@@ -3154,8 +3152,7 @@
           "uk-land-registry/house_prices.search"
         ],
         "results": [
-          "uk-land-registry/house_prices.search",
-          "listed-homes/reo.search"
+          "uk-land-registry/house_prices.search"
         ],
         "rank": 1,
         "correct": true

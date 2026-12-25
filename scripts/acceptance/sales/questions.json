@@ -1771,7 +1771,8 @@
   "fact": "locations",
   "answer": "partial",
   "routes": [
-   "npi:providers.search"
+   "npi:providers.search",
+   "cms-provider-metrics:practices.search"
   ],
   "call": {
    "provider": "npi",
@@ -1863,11 +1864,25 @@
   "kind": "lookup",
   "question": "How many patients does this practice see each year?",
   "fact": "patient volume",
-  "answer": "gap",
-  "routes": [],
-  "call": null,
-  "expect": [],
-  "note": "Medicare publishes volumes for its own patients. Not connected yet."
+  "answer": "partial",
+  "routes": [
+   "cms-provider-metrics:clinicians.search",
+   "cms-provider-metrics:practices.search",
+   "cms-provider-metrics:practice_clinicians.list"
+  ],
+  "call": {
+   "provider": "cms-provider-metrics",
+   "capability": "clinicians.search",
+   "options": {
+    "specialty": "orthopedic surgery",
+    "state": "OH",
+    "limit": 3
+   }
+  },
+  "expect": [
+   "clinicians.0.medicare_patients"
+  ],
+  "note": "Counts Original Medicare patients of each clinician. Other patients are not public."
  },
  {
   "id": "s079",
@@ -2108,7 +2123,7 @@
   "routes": [],
   "call": null,
   "expect": [],
-  "note": "CMS Care Compare is public and not connected yet."
+  "note": "Care Compare refuses Pergamon’s requests. Only chain averages for nursing homes are connected."
  },
  {
   "id": "s091",
@@ -3176,11 +3191,23 @@
   "kind": "lookup",
   "question": "Who runs this nonprofit and what are they paid?",
   "fact": "officers",
-  "answer": "gap",
-  "routes": [],
-  "call": null,
-  "expect": [],
-  "note": "Listed in the full Form 990, which Pergamon links to and does not read."
+  "answer": "full",
+  "routes": [
+   "nonprofit-filings:officers.list"
+  ],
+  "call": {
+   "provider": "nonprofit-filings",
+   "capability": "officers.list",
+   "options": {
+    "ein": "530196605",
+    "limit": 3
+   }
+  },
+  "expect": [
+   "officers.0.title",
+   "officers.0.total_pay"
+  ],
+  "note": null
  },
  {
   "id": "s140",

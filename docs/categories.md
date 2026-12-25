@@ -6,17 +6,17 @@ and task cards by these categories.
 
 | Category | Providers | Operations | Task cards | What it covers |
 |---|---:|---:|---:|---|
-| **Business & contacts** | 29 | 53 | 19 | Company directories, startup lists, legal-entity registries, listed contacts, nonprofit records and tax returns, and professional registrations. |
+| **Business & contacts** | 30 | 56 | 22 | Company directories, startup lists, legal-entity registries, listed contacts, nonprofit records and tax returns, and professional registrations. |
 | **Licensing & compliance** | 3 | 4 | 3 | Occupational and business licenses, franchise-tax account status and local permit registers. |
 | **Finance & markets** | 24 | 52 | 24 | Company filings and the words inside them, financial statements, banks, exchange rates, crypto, business counts by industry, macro statistics and consumer complaints. |
 | **Government & law** | 19 | 30 | 13 | Local governments and school districts, legislation, parliaments, courts, regulations, recalls, patents, elections and government publications. |
 | **Procurement & spending** | 8 | 17 | 9 | Open bids, public contracts, tenders, awards, recipients, subcontractors, government spending and cloud products cleared for federal use. |
-| **Jobs & careers** | 13 | 21 | 2 | Public job boards and employer vacancy pages. |
+| **Jobs & careers** | 14 | 24 | 5 | Public job boards and employer vacancy pages. |
 | **Research & academia** | 22 | 39 | 11 | Scholarly papers, preprints, citations, research profiles and repositories. |
 | **Health & medicine** | 8 | 20 | 12 | Clinical trials, healthcare providers, medical practices, hospitals and their owners, drug labels, recalls and global health statistics. |
 | **Science & biotech** | 9 | 17 | 6 | Biodiversity, proteins, molecules, structures, species and consumer product composition. |
 | **Science & space** | 3 | 6 | 1 | Space launches, missions, satellites and orbital positions. |
-| **Environment & weather** | 10 | 15 | 6 | Weather, forecasts, floods, storms, earthquakes, fires, elevation, water and environmental hazards. |
+| **Environment & weather** | 11 | 19 | 10 | Weather, forecasts, floods, storms, earthquakes, fires, elevation, water and environmental hazards. |
 | **Maps & geospatial** | 5 | 8 | 3 | Geocoding, boundaries, addresses, elevation and public GIS layers. |
 | **Places & travel** | 9 | 14 | 5 | Transit, flights, aircraft, lodging, public housing listings and holidays. |
 | **News & social** | 11 | 23 | 6 | News coverage, RSS feeds, search trends, community discussions, blogs and social posts. |
@@ -35,7 +35,7 @@ Company directories, startup lists, legal-entity registries, listed contacts, no
 
 **Example question:** Find a company's public directory profile, phone and listed contacts.
 
-**Keywords:** company, business, directory, contacts, email, phone, address, registry, LEI, VAT, CNPJ, nonprofit, charity, officers, professionals, screening, carrier, broker, startup, Y Combinator, Form 990, nonprofit pay, company owners, UCC, lien
+**Keywords:** company, business, directory, contacts, email, phone, address, registry, LEI, VAT, CNPJ, nonprofit, charity, officers, professionals, screening, carrier, broker, startup, Y Combinator, Form 990, nonprofit pay, company owners, UCC, lien, benefits broker, insurer, 401(k) recordkeeper
 
 **Task cards:** Verify a business · Look up a nonprofit · Find research institutions · Find breweries · Research business contacts · Check business registrations · Look up a phone prefix · Find a company's parent · List French companies by activity and department · Screen counterparties · Find companies by fleet size · Find startups by industry, size and city · …
 
@@ -95,9 +95,9 @@ Public job boards and employer vacancy pages.
 
 **Example question:** Find current job openings at a company or on a public job board.
 
-**Keywords:** jobs, job, vacancy, career, hiring, posting, employer, board
+**Keywords:** jobs, job, vacancy, career, hiring, posting, employer, board, job title, seniority, persona
 
-**Task cards:** Explore job openings · Search remote jobs
+**Task cards:** Explore job openings · Search remote jobs · Turn messy job titles into departments and seniority · See what a job does, its other titles and its software · See which jobs use a piece of software
 
 **Provider examples:** `ashby`, `ats-intel`, `bamboohr`, `breezy`, `employer-pages`
 
@@ -155,11 +155,11 @@ Weather, forecasts, floods, storms, earthquakes, fires, elevation, water and env
 
 **Example question:** Check weather, flood risk, storm events or a natural hazard.
 
-**Keywords:** weather, forecast, rain, temperature, flood, storm, hurricane, earthquake, wildfire, hazard, elevation, water, park, disaster
+**Keywords:** weather, forecast, rain, temperature, flood, storm, hurricane, earthquake, wildfire, hazard, elevation, water, park, disaster, industrial plants, plant contact, water utility
 
-**Task cards:** Check the weather · Track natural events · Check water levels · Plan a park visit · Track natural hazards · Assess property risk
+**Task cards:** Check the weather · Track natural events · Check water levels · Plan a park visit · Track natural hazards · Assess property risk · Find industrial plants by place, industry and EPA violation · See what a plant emits and its EPA record · Find the named contact at an industrial plant · Find water utilities and who runs them
 
-**Provider examples:** `fema-nfhl`, `eonet`, `nps`, `nws`, `noaa-coops`
+**Provider examples:** `epa-facilities`, `fema-nfhl`, `eonet`, `nps`, `nws`
 
 ### Maps & geospatial
 

@@ -46,9 +46,13 @@ Use `execute` when you need rows or numbers. `read_records` shortens records for
 | FedRAMP audit firms | `fedramp-marketplace:assessors.search` | The firms FedRAMP recognizes, with a contact, services and the products each assessed. The file has no website or phone. |
 | Software and security tools a company uses | `dns-tech:records.inspect`<br>`ats-intel:board.analyze`<br>`web-tech:stack.detect` | Clues from DNS, job ads and the website. They can be out of date and miss internal tools. |
 | Open jobs and hiring by team | `ats-intel:board.analyze`<br>`greenhouse:jobs.list`<br>`ashby:board.get`<br>`lever:postings.list`<br>`workday:jobs.search` | Needs the employer's own job board name. Small firms often have none. |
+| What a job title means: department, seniority and tools | `occupation-titles:titles.match`<br>`occupation-titles:occupations.get`<br>`occupation-titles:technology.occupations` | US occupations from the O*NET database, in English. Reads seniority from the words in the title. Describes a kind of job, never a named person or what one company uses. Some newer titles, such as RevOps, are not in it. |
 | Employee counts and workplace injuries | `osha-ita:establishments.search`<br>`dol-form5500:plans.search` | US sites that report to OSHA or have a benefit plan. Each needs a one-time local import. |
 | Retirement and benefit plans | `dol-form5500:plans.search` | US plans that file Form 5500. Needs a one-time local import. |
+| Benefits broker, insurers, 401(k) recordkeeper and plan auditor | `form5500-services:plans.vendors`<br>`form5500-services:vendors.clients`<br>`form5500-services:renewals.search` | US employers that file the full Form 5500, mostly plans with 100 people or more. Names vendors, what they were paid and the policy dates, usually 7 to 19 months after the plan year ends. Property, liability and vehicle policies are not in it, and the short form names no vendors. |
 | Listed phones, addresses and contacts | `yellowpages:businesses.search`<br>`allbiz:businesses.search`<br>`bbb:businesses.search` | Directory listings can be old. Never present an email or title from one as verified. |
+| Industrial plants, emissions, violations and plant contacts | `epa-facilities:facilities.search`<br>`epa-facilities:facilities.get`<br>`epa-facilities:contacts.search` | US sites that hold an EPA permit or report to it, from ECHO, with inspections, violations and penalties of the last five years and reported emissions. A named contact with phone or email exists only for plants that report toxic releases. A site can be small, such as a gas station, so filter by industry. |
+| Water utilities and who runs them | `epa-facilities:water_systems.search` | US public water systems, with people served, owner and the administrator that each one lists with phone and email. Gives no budget, software or contract dates. Sewer and private wells are not in it. |
 | Free, throwaway and school email domains | `email-domain-lists:domains.classify`<br>`disposable-domains:domains.check` | Reads domains and refuses full email addresses. The lists are checked on your machine. A domain on no list is not proven to be a company. |
 | When a web address was registered | `domain-registration:domains.get` | One .com or .net address at a time, with registrar, dates and status. It never names the owner. A domain can be older than the company that uses it. The registry forbids bulk lookups and marketing use. |
 | How popular a company's website is | `crux-popularity:sites.rank`<br>`crux-popularity:sites.compare_months` | The top million web addresses worldwide, each month since February 2021, in bands such as the top 10,000. Counts Chrome page loads on computers and Android. Never gives a number of visits, a country or the reason for a change. |
@@ -136,6 +140,17 @@ These counts never name a business. To get names, search a license table or a di
 - **Federal contractors.** `usaspending-recipients:recipients.top` ranks winners by agency, industry or
   state. `subawards.search` shows who subcontracts to whom.
 
+## Sell benefits, industrial and by job title
+
+- **Benefits and 401(k).** `form5500-services:plans.vendors` names an employer's broker, insurers,
+  recordkeeper and auditor. `renewals.search` lists employers by renewal month and
+  `vendors.clients` lists a rival's clients. It works live. `dol-form5500` needs an import and names
+  no vendors.
+- **Industrial plants.** `epa-facilities:facilities.search` finds sites by industry, place and recent
+  violation. Pass `registry_id` to `facilities.get`. `contacts.search` gives the named plant contact.
+- **Job titles.** `occupation-titles:titles.match` sorts a list of titles into departments and
+  seniority. Several candidates mean the title is unclear, so do not pick one without asking.
+
 ## Traps that produce wrong answers
 
 - **Funding.** Check `filings_under_this_name` first. Outside funds often borrow a company's name.
@@ -157,6 +172,8 @@ These counts never name a business. To get names, search a license table or a di
   because the file can be a day old.
 - **Filing words.** A company that mentions a vendor may be a rival, partner or customer. Quote the
   sentence. An 8-K filed under executive changes may report a departure or only a pay change.
+- **Benefit filings.** They describe a plan year that ended months ago. Say which year, because the
+  broker or insurer may have changed since.
 - **Permits and licenses.** They show approval, not spending, opening or intent.
 - **Nothing found** means this source has no record. It does not mean the fact is false.
 
@@ -165,7 +182,6 @@ These counts never name a business. To get names, search a license table or a di
 <!-- not-covered -->
 - Aircraft a company owns: FAA registry
 - Vessels a company runs: Coast Guard vessel records
-- Plant emissions and chemicals: EPA facility data
 - US small-business certifications and supplier registrations: SAM.gov entity records
 - School budgets and staffing: NCES
 - Star ratings of one health facility and drug company payments to doctors: CMS

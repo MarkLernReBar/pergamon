@@ -1159,11 +1159,23 @@
   "kind": "lookup",
   "question": "What does this plant emit and which chemicals does it use?",
   "fact": "emissions",
-  "answer": "gap",
-  "routes": [],
-  "call": null,
-  "expect": [],
-  "note": "EPA's facility and toxics data are not connected yet."
+  "answer": "partial",
+  "routes": [
+   "epa-facilities:facilities.search",
+   "epa-facilities:facilities.get"
+  ],
+  "call": {
+   "provider": "epa-facilities",
+   "capability": "facilities.get",
+   "options": {
+    "facility_id": "110001148598",
+    "history_limit": 2
+   }
+  },
+  "expect": [
+   "toxic_releases.0.total_lb"
+  ],
+  "note": "Shows emissions and the toxic chemicals the plant reports to the EPA. Small sites do not report."
  },
  {
   "id": "s050",
@@ -2528,11 +2540,23 @@
   "kind": "lookup",
   "question": "When does this company's insurance policy renew?",
   "fact": "renewal date",
-  "answer": "gap",
-  "routes": [],
-  "call": null,
-  "expect": [],
-  "note": "Carrier policy dates are public for trucking only. Form 5500 schedules show benefit brokers and are not connected."
+  "answer": "partial",
+  "routes": [
+   "form5500-services:plans.vendors"
+  ],
+  "call": {
+   "provider": "form5500-services",
+   "capability": "plans.vendors",
+   "options": {
+    "employer": "Dollar General",
+    "rows_per_plan": 2,
+    "limit": 2
+   }
+  },
+  "expect": [
+   "plans.0.insurance.0.insurer"
+  ],
+  "note": "Group health, dental, life and disability policies come from Form 5500. Carrier policy dates are public for trucking. Other policies are not public."
  },
  {
   "id": "s110",
@@ -2540,11 +2564,23 @@
   "kind": "lookup",
   "question": "Who is this company's benefits broker?",
   "fact": "broker",
-  "answer": "gap",
-  "routes": [],
-  "call": null,
-  "expect": [],
-  "note": "Form 5500 Schedule A lists it. Pergamon imports the main form only."
+  "answer": "full",
+  "routes": [
+   "form5500-services:plans.vendors"
+  ],
+  "call": {
+   "provider": "form5500-services",
+   "capability": "plans.vendors",
+   "options": {
+    "employer": "Dollar General",
+    "rows_per_plan": 2,
+    "limit": 2
+   }
+  },
+  "expect": [
+   "vendors.broker.0.name"
+  ],
+  "note": null
  },
  {
   "id": "s111",
@@ -2991,11 +3027,23 @@
   "kind": "lookup",
   "question": "Which accounting firm audits this private company?",
   "fact": "auditor",
-  "answer": "gap",
-  "routes": [],
-  "call": null,
-  "expect": [],
-  "note": "Benefit plan filings name the plan auditor. Not connected yet."
+  "answer": "partial",
+  "routes": [
+   "form5500-services:plans.vendors"
+  ],
+  "call": {
+   "provider": "form5500-services",
+   "capability": "plans.vendors",
+   "options": {
+    "employer": "Trader Joe's",
+    "rows_per_plan": 2,
+    "limit": 2
+   }
+  },
+  "expect": [
+   "vendors.auditor.0.name"
+  ],
+  "note": "Shows the firm that audits the benefit plan. It may differ from the firm that audits the company."
  },
  {
   "id": "s131",

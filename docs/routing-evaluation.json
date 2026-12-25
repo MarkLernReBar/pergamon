@@ -897,8 +897,8 @@
         ],
         "results": [
           "lever/postings.get",
-          "remoteok/jobs.search",
-          "lever/postings.list"
+          "lever/postings.list",
+          "remoteok/jobs.search"
         ],
         "rank": null,
         "correct": false
@@ -1218,7 +1218,7 @@
         ],
         "results": [
           "nuget/packages.search",
-          "domain-registration/domains.get"
+          "lobsters/stories.list"
         ],
         "rank": 1,
         "correct": true

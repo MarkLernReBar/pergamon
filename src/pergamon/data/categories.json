@@ -30,7 +30,10 @@
         "nonprofit pay",
         "company owners",
         "UCC",
-        "lien"
+        "lien",
+        "benefits broker",
+        "insurer",
+        "401(k) recordkeeper"
       ],
       "example_question": "Find a company's public directory profile, phone and listed contacts.",
       "providers": [
@@ -62,7 +65,8 @@
         "fmcsa-fleets",
         "yc-companies",
         "nonprofit-filings",
-        "connecticut-registry"
+        "connecticut-registry",
+        "form5500-services"
       ]
     },
     {
@@ -241,7 +245,10 @@
         "hiring",
         "posting",
         "employer",
-        "board"
+        "board",
+        "job title",
+        "seniority",
+        "persona"
       ],
       "example_question": "Find current job openings at a company or on a public job board.",
       "providers": [
@@ -257,7 +264,8 @@
         "remoteok",
         "smartrecruiters",
         "workable",
-        "workday"
+        "workday",
+        "occupation-titles"
       ]
     },
     {
@@ -412,7 +420,10 @@
         "elevation",
         "water",
         "park",
-        "disaster"
+        "disaster",
+        "industrial plants",
+        "plant contact",
+        "water utility"
       ],
       "example_question": "Check weather, flood risk, storm events or a natural hazard.",
       "providers": [
@@ -425,7 +436,8 @@
         "openmeteo",
         "usgs",
         "usgs-water",
-        "nps"
+        "nps",
+        "epa-facilities"
       ]
     },
     {

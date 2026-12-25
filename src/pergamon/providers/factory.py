@@ -8,6 +8,7 @@ from pergamon.providers import (
     advertising_archive,
     audience_sources,
     b2b_intelligence,
+    benefit_providers,
     business_dynamics,
     business_sources,
     census_boundaries,
@@ -24,6 +25,7 @@ from pergamon.providers import (
     earth_sources,
     email_domains,
     entertainment_sources,
+    epa_facilities,
     fantasy,
     fec_committees,
     federal_suppliers,
@@ -32,6 +34,7 @@ from pergamon.providers import (
     fleet_sales,
     hiring_sources,
     ip_company,
+    job_titles,
     knowledge_sources,
     lakehouse,
     licenses_sources,
@@ -228,6 +231,9 @@ def build_adapters(settings: Settings, http: HttpGateway) -> list[SourceAdapter]
         sba_loans,
         website_popularity,
         business_dynamics,
+        benefit_providers,
+        epa_facilities,
+        job_titles,
     ):
         adapters.extend(module.build_adapters(settings, http))
     adapters.extend(lakehouse.build_adapters(settings.lakehouse_dir))

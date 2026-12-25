@@ -27967,6 +27967,102 @@
     ]
   },
   {
+    "id": "epa-facilities",
+    "name": "EPA plants, violations and contacts",
+    "category": "Environment & weather",
+    "website": "https://echo.epa.gov/",
+    "license": "U.S. government work in the public domain",
+    "credit": "U.S. Environmental Protection Agency, ECHO and Envirofacts",
+    "operations": [
+      {
+        "id": "facilities.search",
+        "summary": "Which plants operate in a city, county or state and industry, and which of them had a recent EPA violation, penalty or inspection?",
+        "required": [],
+        "optional": [
+          "state",
+          "county",
+          "city",
+          "limit",
+          "offset",
+          "name",
+          "zip",
+          "industry",
+          "violation",
+          "event",
+          "within_years",
+          "penalized",
+          "program",
+          "major_only",
+          "include_inactive",
+          "sort"
+        ],
+        "example": {
+          "state": "DE",
+          "industry": "chemicals",
+          "penalized": true,
+          "limit": 2
+        }
+      },
+      {
+        "id": "facilities.get",
+        "summary": "What does this plant emit, what permits, violations and penalties does it have, and who is the contact there?",
+        "required": [
+          "facility_id"
+        ],
+        "optional": [
+          "history_limit"
+        ],
+        "example": {
+          "facility_id": "110001148598",
+          "history_limit": 2
+        }
+      },
+      {
+        "id": "contacts.search",
+        "summary": "Who is the contact or plant manager at a company's plants, with phone and email, by company, parent company, place or industry?",
+        "required": [],
+        "optional": [
+          "state",
+          "county",
+          "city",
+          "limit",
+          "offset",
+          "name",
+          "zip",
+          "industry"
+        ],
+        "example": {
+          "name": "DuPont",
+          "state": "DE",
+          "limit": 2
+        }
+      },
+      {
+        "id": "water_systems.search",
+        "summary": "Find drinking water utilities in a state, county or city by customers served, with the administrator's phone and email.",
+        "required": [],
+        "optional": [
+          "state",
+          "county",
+          "city",
+          "limit",
+          "offset",
+          "name",
+          "min_people_served",
+          "max_people_served",
+          "system_type",
+          "owner",
+          "has_email"
+        ],
+        "example": {
+          "state": "DE",
+          "min_people_served": 10000,
+          "limit": 2
+        }
+      }
+    ]
+  },
+  {
     "id": "epo-patents",
     "name": "EPO linked open data (EP patent publications)",
     "category": "Government & law",
@@ -29632,6 +29728,94 @@
           "kind": "publisher",
           "checked_on": "2026-12-14",
           "report": "verification/adapters-20261214T185141972155.jsonl"
+        }
+      }
+    ]
+  },
+  {
+    "id": "form5500-services",
+    "name": "Form 5500 benefit brokers, insurers and plan vendors",
+    "category": "Business & contacts",
+    "website": "https://www.askebsa.dol.gov/",
+    "discovery_hosts": [
+      "www.askebsa.dol.gov"
+    ],
+    "license": "U.S. Government Works, https://www.usa.gov/publicdomain/label/1.0/",
+    "credit": "U.S. Department of Labor, Form 5500 datasets",
+    "operations": [
+      {
+        "id": "plans.vendors",
+        "summary": "Who is this company's benefits broker, health insurer, 401(k) recordkeeper, investment adviser or plan auditor, what are they paid and when does the policy renew?",
+        "required": [],
+        "optional": [
+          "state",
+          "plan_year",
+          "employer",
+          "ein",
+          "rows_per_plan",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "employer": "Dollar General",
+          "rows_per_plan": 2,
+          "limit": 2
+        }
+      },
+      {
+        "id": "vendors.clients",
+        "summary": "Which employers use this benefits broker, insurer, 401(k) recordkeeper, adviser or auditor? Filter its clients by state, city, size, industry and renewal month.",
+        "required": [
+          "vendor"
+        ],
+        "optional": [
+          "state",
+          "plan_year",
+          "city",
+          "min_people",
+          "max_people",
+          "industry",
+          "naics",
+          "benefit",
+          "renewal_month",
+          "sort",
+          "limit",
+          "offset",
+          "role"
+        ],
+        "example": {
+          "vendor": "Lockton",
+          "role": "broker",
+          "state": "Missouri",
+          "min_people": 100,
+          "max_people": 500,
+          "limit": 2
+        }
+      },
+      {
+        "id": "renewals.search",
+        "summary": "Which employers renew their health, dental, life or disability insurance in a given month, by state, size and industry, and who is their insurer and broker now?",
+        "required": [],
+        "optional": [
+          "state",
+          "plan_year",
+          "city",
+          "min_people",
+          "max_people",
+          "industry",
+          "naics",
+          "benefit",
+          "renewal_month",
+          "sort",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "state": "TX",
+          "industry": "construction",
+          "benefit": "health",
+          "renewal_month": 7,
+          "limit": 2
         }
       }
     ]
@@ -36285,6 +36469,67 @@
           "kind": "publisher",
           "checked_on": "2026-12-14",
           "report": "publishers-checks.jsonl"
+        }
+      }
+    ]
+  },
+  {
+    "id": "occupation-titles",
+    "name": "Job titles and occupations (O*NET database)",
+    "category": "Jobs & careers",
+    "website": "https://www.onetcenter.org/database.html",
+    "license": "Creative Commons Attribution 4.0 International License (CC BY 4.0). Credit the O*NET Database with its version number and the U.S. Department of Labor, Employment and Training Administration, link to the license and say where changes were made. License page: https://www.onetcenter.org/license_db.html",
+    "credit": "This page includes information from the O*NET 31.1 Database by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA). Used under the CC BY 4.0 license. O*NET® is a trademark of USDOL/ETA. Pergamon has modified all or some of this information. USDOL/ETA has not approved, endorsed, or tested these modifications.",
+    "operations": [
+      {
+        "id": "titles.match",
+        "summary": "Clean up a list of job titles into departments, seniority, standard occupations and SOC codes for lead routing.",
+        "required": [
+          "titles"
+        ],
+        "optional": [
+          "limit"
+        ],
+        "example": {
+          "titles": [
+            "VP Sales",
+            "Account Executive",
+            "Head of Marketing"
+          ],
+          "limit": 3
+        }
+      },
+      {
+        "id": "occupations.get",
+        "summary": "Build a buyer persona from an occupation: its daily tasks, other titles and the tools people in it work with.",
+        "required": [
+          "occupation"
+        ],
+        "optional": [
+          "include",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "occupation": "11-2022.00",
+          "limit": 5
+        }
+      },
+      {
+        "id": "technology.occupations",
+        "summary": "Which occupations and departments work with Salesforce, QuickBooks or another product?",
+        "required": [],
+        "optional": [
+          "product",
+          "category",
+          "function",
+          "in_demand",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "product": "Salesforce",
+          "limit": 5
         }
       }
     ]

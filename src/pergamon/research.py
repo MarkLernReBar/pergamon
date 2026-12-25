@@ -522,6 +522,7 @@ def _related(item: Primitive) -> list[ExecuteRequest]:
 _NOTED_SOURCES = frozenset({
     "fmcsa-fleets", "sec-form-d", "census-business-counts", "census-government-units",
     "dotgov-domains", "fedramp-marketplace", "cms-ownership", "sec-fulltext", "sam-opportunities",
+    "form5500-services", "epa-facilities", "occupation-titles",
     "crux-popularity", "census-business-dynamics",
     "connecticut-registry", "sba-loans",
     "domain-registration",
@@ -631,6 +632,23 @@ _SOURCE_FACTS = {
         "year", "industry", "new_firms", "new_firm_share_percent", "closed_firms", "firms",
         "locations", "jobs", "net_jobs", "net_jobs_percent", "jobs_added", "jobs_lost",
         "new_locations", "closed_locations", "firm_age", "share_of_firms_percent",
+    ),
+    "form5500-services": (
+        "employer", "plan_name", "plan_types", "plan_year_start", "plan_year_end",
+        "active_participants", "industry", "address", "phone", "benefits_paid_from", "insurance",
+        "policies", "service_providers", "auditor", "signed_for_plan", "signer_label",
+        "filed_date",
+    ),
+    "epa-facilities": (
+        "status", "in_violation_now", "quarters_in_violation_of_12", "last_inspection_date",
+        "last_violation_notice_date", "last_penalty_date", "last_penalty_usd",
+        "penalties_5_years_usd", "toxic_releases_lb", "greenhouse_gas_metric_tons", "industries",
+        "parent_company", "reporting_year", "contacts", "parent_companies", "people_served_count",
+        "owner", "type", "contact", "report_url",
+    ),
+    "occupation-titles": (
+        "onet_code", "soc_code", "job_family", "function", "seniority", "description", "in_demand",
+        "products", "url",
     ),
     "osha-ita": (
         "establishment_name", "annual_average_employees", "total_hours_worked", "year_filing_for",

@@ -98,5 +98,14 @@
  {"question": "is redfin.com's website getting more popular than a year ago", "routes": ["crux-popularity:sites.compare_months"]},
  {"question": "which metro areas add the most new construction companies", "routes": ["census-business-dynamics:growth.rank"]},
  {"question": "how many new companies start in Travis County each year", "routes": ["census-business-dynamics:growth.trend"]},
- {"question": "what share of new companies in Texas survive five years", "routes": ["census-business-dynamics:firms.profile"]}
+ {"question": "what share of new companies in Texas survive five years", "routes": ["census-business-dynamics:firms.profile"]},
+ {"question": "who is this company's 401(k) recordkeeper", "routes": ["form5500-services:plans.vendors"]},
+ {"question": "which employers use Lockton as their benefits broker", "routes": ["form5500-services:vendors.clients"]},
+ {"question": "Texas construction companies whose health insurance renews in July", "routes": ["form5500-services:renewals.search"]},
+ {"question": "chemical plants in Delaware with an EPA penalty", "routes": ["epa-facilities:facilities.search"]},
+ {"question": "who is the plant manager at this factory", "routes": ["epa-facilities:contacts.search"]},
+ {"question": "what chemicals does this factory release", "routes": ["epa-facilities:facilities.get"]},
+ {"question": "water utilities in Texas serving over 10,000 people", "routes": ["epa-facilities:water_systems.search"]},
+ {"question": "sort these job titles into departments and seniority", "routes": ["occupation-titles:titles.match"]},
+ {"question": "which jobs use QuickBooks", "routes": ["occupation-titles:technology.occupations"]}
 ]

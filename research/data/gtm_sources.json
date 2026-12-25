@@ -155,54 +155,6 @@
    ]
   },
   {
-   "id": "dol-form5500-services",
-   "name": "Form 5500 brokers, insurers and service providers",
-   "tier": 1,
-   "value": {
-    "company": 3,
-    "contact": 2,
-    "market": 2
-   },
-   "effort": 2,
-   "integration": "extend:dol-form5500",
-   "access": "bulk_file",
-   "category": "Business & contacts",
-   "why": "Schedules A and C name the broker, insurer, recordkeeper and payroll vendor behind each benefit plan, and what they were paid. Pergamon already imports the main form, and ACK_ID joins them.",
-   "limits": "Schedule C covers large plans and vendors paid $5,000 or more. Confirm column names in the file layout.",
-   "license": "US government work",
-   "evidence": "documented",
-   "evidence_url": "https://www.dol.gov/agencies/ebsa/about-ebsa/our-activities/public-disclosure/foia/form-5500-datasets",
-   "facts": [
-    "benefit_plans"
-   ],
-   "closes": [],
-   "new_fact": "Benefits broker, insurer or recordkeeper a company uses",
-   "joins": [
-    "ein",
-    "ack_id"
-   ],
-   "people": "business",
-   "operations": [
-    {
-     "capability": "providers.search",
-     "kind": "organization",
-     "fields": {
-      "name": "provider_name",
-      "location": "provider_state"
-     },
-     "identifiers": {
-      "ack_id": "ack_id",
-      "ein": "provider_ein"
-     },
-     "attributes": {
-      "service_codes": "service_code",
-      "sponsor_name": "sponsor_name",
-      "commissions": "ins_broker_comm_tot_amt"
-     }
-    }
-   ]
-  },
-  {
    "id": "sbir-awards",
    "name": "SBIR and STTR awards",
    "tier": 1,
@@ -405,123 +357,6 @@
    ]
   },
   {
-   "id": "epa-echo",
-   "name": "EPA ECHO facilities and enforcement",
-   "tier": 1,
-   "value": {
-    "company": 3,
-    "contact": 0,
-    "market": 2
-   },
-   "effort": 2,
-   "integration": "new",
-   "access": "keyless",
-   "category": "Environment & weather",
-   "why": "Every regulated plant, with permits, inspections, violations and penalties. Finds industrial sites by industry and shows a compliance trigger.",
-   "limits": "Two calls per search: get a query ID, then page. Large pulls belong in the bulk files.",
-   "license": "US government work",
-   "evidence": "documented",
-   "evidence_url": "https://echo.epa.gov/tools/web-services",
-   "facts": [],
-   "closes": [
-    "emissions"
-   ],
-   "new_fact": "Industrial sites and environmental violations",
-   "joins": [
-    "epa_registry_id",
-    "naics_code",
-    "address"
-   ],
-   "people": "none",
-   "operations": [
-    {
-     "capability": "facilities.search",
-     "kind": "place",
-     "fields": {
-      "name": "FacName",
-      "address": "FacStreet",
-      "latitude": "FacLat",
-      "longitude": "FacLong",
-      "place_type": "=regulated facility"
-     },
-     "identifiers": {
-      "epa_registry_id": "RegistryID"
-     },
-     "attributes": {
-      "naics_code": "FacNAICSCodes",
-      "penalties": "FacTotalPenalties",
-      "last_inspection": "FacDateLastInspection",
-      "compliance": "FacComplianceStatus"
-     }
-    }
-   ]
-  },
-  {
-   "id": "epa-envirofacts",
-   "name": "EPA Envirofacts plant and water system contacts",
-   "tier": 1,
-   "value": {
-    "company": 2,
-    "contact": 3,
-    "market": 1
-   },
-   "effort": 2,
-   "integration": "new",
-   "access": "keyless",
-   "category": "Environment & weather",
-   "why": "Toxic Release Inventory filings carry a named plant contact with phone and email. Water system records add utility administrators. Hard-to-reach industrial buyers.",
-   "limits": "EPA states the contact fields exist. The exact column names are unconfirmed.",
-   "license": "US government work",
-   "evidence": "documented",
-   "evidence_url": "https://19january2025snapshot.epa.gov/enviro/envirofacts-data-service-api-v1",
-   "facts": [
-    "contacts"
-   ],
-   "closes": [
-    "emissions"
-   ],
-   "joins": [
-    "epa_registry_id",
-    "address"
-   ],
-   "people": "named",
-   "operations": [
-    {
-     "capability": "plants.contacts",
-     "kind": "person",
-     "fields": {
-      "name": "PREF_CONTACT_NAME",
-      "affiliations": "FACILITY_NAME",
-      "roles": "=Technical contact"
-     },
-     "identifiers": {
-      "tri_facility_id": "TRI_FACILITY_ID"
-     },
-     "attributes": {
-      "phone": "PREF_CONTACT_PHONE",
-      "contact_email": "PREF_CONTACT_EMAIL"
-     }
-    },
-    {
-     "capability": "water_systems.search",
-     "kind": "organization",
-     "fields": {
-      "name": "PWS_NAME",
-      "location": "CITY_NAME"
-     },
-     "identifiers": {
-      "pwsid": "PWSID"
-     },
-     "attributes": {
-      "population_served": "POPULATION_SERVED_COUNT",
-      "phone": "PHONE_NUMBER",
-      "contact_email": "EMAIL_ADDR",
-      "contacts": "ADMIN_NAME"
-     }
-    }
-   ]
-  },
-  {
    "id": "warn-notices",
    "name": "State WARN layoff notices",
    "tier": 1,
@@ -568,47 +403,31 @@
    ]
   },
   {
-   "id": "occupation-titles",
-   "name": "O*NET and ESCO job title maps",
-   "tier": 1,
+   "id": "esco-titles",
+   "name": "ESCO job titles in EU languages",
+   "tier": 3,
    "value": {
     "company": 0,
-    "contact": 3,
-    "market": 2
+    "contact": 2,
+    "market": 1
    },
    "effort": 1,
    "integration": "new",
    "access": "keyless",
    "category": "Jobs & careers",
-   "why": "Turns messy job titles into one standard occupation and function. RevOps can use it for lead routing, persona fields and de-duplication, and it makes hiring counts comparable across employers.",
-   "limits": "Titles only. Seniority still needs its own rule. ESCO covers EU languages and needs no key.",
-   "license": "O*NET Creative Commons (confirm version); ESCO free reuse",
+   "why": "Turns job titles in European languages into one standard occupation. English titles are already covered by O*NET.",
+   "limits": "Titles only. Its site was not reachable from the build machine.",
+   "license": "ESCO free reuse",
    "evidence": "documented",
-   "evidence_url": "https://www.onetcenter.org/database.html",
+   "evidence_url": "https://esco.ec.europa.eu/en/use-esco/esco-api",
    "facts": [
     "hiring"
    ],
    "closes": [],
-   "new_fact": "Standard occupation for a job title",
-   "joins": [
-    "soc_code"
-   ],
+   "new_fact": "Standard occupation for a job title in another language",
+   "joins": [],
    "people": "none",
    "operations": [
-    {
-     "capability": "titles.normalize",
-     "kind": "entity",
-     "fields": {
-      "entity_type": "=occupation",
-      "name": "Title"
-     },
-     "identifiers": {
-      "soc_code": "O*NET-SOC Code"
-     },
-     "attributes": {
-      "alternate_title": "Alternate Title"
-     }
-    },
     {
      "capability": "esco.search",
      "kind": "entity",
@@ -1107,7 +926,7 @@
    "integration": "new",
    "access": "keyless",
    "category": "Environment & weather",
-   "why": "Emissions by plant, with the parent company and its ownership share. For energy, carbon and industrial sellers.",
+   "why": "Emissions by plant, with the parent company and its ownership share. Plant emissions are already in epa-facilities, so this adds the ownership share.",
    "limits": "Program rules were under review. Check the latest reporting year.",
    "license": "US government work",
    "evidence": "unverified",
@@ -1115,9 +934,7 @@
    "facts": [
     "ownership"
    ],
-   "closes": [
-    "emissions"
-   ],
+   "closes": [],
    "joins": [
     "epa_registry_id"
    ],

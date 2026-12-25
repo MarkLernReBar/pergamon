@@ -4,17 +4,17 @@ Generated from the live provider registry. Do not edit by hand. Browse the [data
 
 | Category | Providers | Operations | What it covers |
 |---|---:|---:|---|
-| [Business & contacts](#business-contacts) | 29 | 53 | Company directories, startup lists, legal-entity registries, listed contacts, nonprofit records and tax returns, and professional registrations. |
+| [Business & contacts](#business-contacts) | 30 | 56 | Company directories, startup lists, legal-entity registries, listed contacts, nonprofit records and tax returns, and professional registrations. |
 | [Licensing & compliance](#licensing-compliance) | 3 | 4 | Occupational and business licenses, franchise-tax account status and local permit registers. |
 | [Finance & markets](#finance-markets) | 24 | 52 | Company filings and the words inside them, financial statements, banks, exchange rates, crypto, business counts by industry, macro statistics and consumer complaints. |
 | [Government & law](#government-law) | 19 | 30 | Local governments and school districts, legislation, parliaments, courts, regulations, recalls, patents, elections and government publications. |
 | [Procurement & spending](#procurement-spending) | 8 | 17 | Open bids, public contracts, tenders, awards, recipients, subcontractors, government spending and cloud products cleared for federal use. |
-| [Jobs & careers](#jobs-careers) | 13 | 21 | Public job boards and employer vacancy pages. |
+| [Jobs & careers](#jobs-careers) | 14 | 24 | Public job boards and employer vacancy pages. |
 | [Research & academia](#research-academia) | 22 | 39 | Scholarly papers, preprints, citations, research profiles and repositories. |
 | [Health & medicine](#health-medicine) | 8 | 20 | Clinical trials, healthcare providers, medical practices, hospitals and their owners, drug labels, recalls and global health statistics. |
 | [Science & biotech](#science-biotech) | 9 | 17 | Biodiversity, proteins, molecules, structures, species and consumer product composition. |
 | [Science & space](#science-space) | 3 | 6 | Space launches, missions, satellites and orbital positions. |
-| [Environment & weather](#environment-weather) | 10 | 15 | Weather, forecasts, floods, storms, earthquakes, fires, elevation, water and environmental hazards. |
+| [Environment & weather](#environment-weather) | 11 | 19 | Weather, forecasts, floods, storms, earthquakes, fires, elevation, water and environmental hazards. |
 | [Maps & geospatial](#maps-geospatial) | 5 | 8 | Geocoding, boundaries, addresses, elevation and public GIS layers. |
 | [Places & travel](#places-travel) | 9 | 14 | Transit, flights, aircraft, lodging, public housing listings and holidays. |
 | [News & social](#news-social) | 11 | 23 | News coverage, RSS feeds, search trends, community discussions, blogs and social posts. |
@@ -44,6 +44,7 @@ Company directories, startup lists, legal-entity registries, listed contacts, no
 | **FINRA BrokerCheck (United States)** (`finra-brokercheck`) | `companies.search` | Public regulatory disclosure data; FINRA terms apply — FINRA BrokerCheck |
 | **FMCSA Fleet Register** (`fmcsa-fleets`) | `carriers.search` | U.S. Government public data; fleet counts are reported by each company — Federal Motor Carrier Safety Administration (FMCSA) |
 | **FMCSA SAFER Carrier Snapshot** (`fmcsa-safer`) | `carriers.get` | U.S. Government public data; verify authority and insurance on FMCSA before relying on it — Federal Motor Carrier Safety Administration (FMCSA) |
+| **Form 5500 benefit brokers, insurers and plan vendors** (`form5500-services`) | `plans.vendors`, `vendors.clients`, `renewals.search` | U.S. Government Works, https://www.usa.gov/publicdomain/label/1.0/ — U.S. Department of Labor, Form 5500 datasets |
 | **Foursquare Open Source Places (Parquet Lakehouse)** (`foursquare-places`) | `places.search` | Apache-2.0 — Foursquare Open Source Places |
 | **GLEIF Legal Entities** (`gleif`) | `lei-records.search`, `lei-records.get`, `lei-records.parents` | GLEIF terms; LEI data is public — Global Legal Entity Identifier Foundation |
 | **IP-to-Company Resolution (RIPEstat + PeeringDB)** (`ip-company`) | `ip.lookup` | Public RIPEstat and PeeringDB routing/registry metadata. — RIPE NCC RIPEstat & PeeringDB |
@@ -155,6 +156,7 @@ Public job boards and employer vacancy pages.
 | **Breezy HR job boards** (`breezy`) | `jobs.list` | Public job-board data; employer content terms apply — Breezy HR / hiring employer |
 | **Employer careers pages** (`employer-pages`) | `jobs.list`, `hiring.notice` | Employer website terms. Link to the original posting. — Employer careers page |
 | **Greenhouse job boards** (`greenhouse`) | `jobs.list`, `jobs.get` | Public job-board data; employer content terms apply — Greenhouse / hiring employer |
+| **Job titles and occupations (O*NET database)** (`occupation-titles`) | `titles.match`, `occupations.get`, `technology.occupations` | Creative Commons Attribution 4.0 International License (CC BY 4.0). Credit the O*NET Database with its version number and the U.S. Department of Labor, Employment and Training Administration, link to the license and say where changes were made. License page: https://www.onetcenter.org/license_db.html — This page includes information from the O*NET 31.1 Database by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA). Used under the CC BY 4.0 license. O*NET® is a trademark of USDOL/ETA. Pergamon has modified all or some of this information. USDOL/ETA has not approved, endorsed, or tested these modifications. |
 | **Jobicy remote jobs** (`jobicy`) | `jobs.search` | Jobicy API public feed; credit Jobicy with a direct link to the source — Jobicy |
 | **Lever job boards** (`lever`) | `postings.list`, `postings.get` | Public job-board data; employer content terms apply — Lever / hiring employer |
 | **Pinpoint job boards** (`pinpoint`) | `jobs.list`, `jobs.get` | Public job-board data; employer content terms apply — Pinpoint / hiring employer |
@@ -239,6 +241,7 @@ Weather, forecasts, floods, storms, earthquakes, fires, elevation, water and env
 
 | Provider | Capabilities | License / attribution |
 |---|---|---|
+| **EPA plants, violations and contacts** (`epa-facilities`) | `facilities.search`, `facilities.get`, `contacts.search`, `water_systems.search` | U.S. government work in the public domain — U.S. Environmental Protection Agency, ECHO and Envirofacts |
 | **FEMA National Flood Hazard Layer** (`fema-nfhl`) | `flood_zones.lookup` | FEMA public data; verify the effective FIRM panel before relying on a flood determination — Federal Emergency Management Agency (FEMA), National Flood Hazard Layer |
 | **NASA EONET** (`eonet`) | `events.list`, `categories.list` | NASA Earth Observatory public data; NASA data are not copyrighted — NASA Earth Observatory Natural Event Tracker |
 | **National Park Service** (`nps`) | `parks.search`, `alerts.list` | U.S. Government public data; NPS API terms apply — National Park Service |

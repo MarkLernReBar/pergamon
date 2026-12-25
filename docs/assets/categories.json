@@ -28,12 +28,15 @@
       "nonprofit pay",
       "company owners",
       "UCC",
-      "lien"
+      "lien",
+      "benefits broker",
+      "insurer",
+      "401(k) recordkeeper"
     ],
     "example_question": "Find a company's public directory profile, phone and listed contacts.",
-    "provider_count": 29,
-    "operation_count": 53,
-    "task_count": 19,
+    "provider_count": 30,
+    "operation_count": 56,
+    "task_count": 22,
     "sample_providers": [
       "allbiz",
       "ares-cz",
@@ -194,12 +197,15 @@
       "hiring",
       "posting",
       "employer",
-      "board"
+      "board",
+      "job title",
+      "seniority",
+      "persona"
     ],
     "example_question": "Find current job openings at a company or on a public job board.",
-    "provider_count": 13,
-    "operation_count": 21,
-    "task_count": 2,
+    "provider_count": 14,
+    "operation_count": 24,
+    "task_count": 5,
     "sample_providers": [
       "ashby",
       "ats-intel",
@@ -348,18 +354,21 @@
       "elevation",
       "water",
       "park",
-      "disaster"
+      "disaster",
+      "industrial plants",
+      "plant contact",
+      "water utility"
     ],
     "example_question": "Check weather, flood risk, storm events or a natural hazard.",
-    "provider_count": 10,
-    "operation_count": 15,
-    "task_count": 6,
+    "provider_count": 11,
+    "operation_count": 19,
+    "task_count": 10,
     "sample_providers": [
+      "epa-facilities",
       "fema-nfhl",
       "eonet",
       "nps",
-      "nws",
-      "noaa-coops"
+      "nws"
     ]
   },
   {

@@ -1,0 +1,5 @@
+[
+  {"provider": "form5500-services", "capability": "plans.vendors", "options": {"employer": "Dollar General", "rows_per_plan": 2, "limit": 2}},
+  {"provider": "form5500-services", "capability": "vendors.clients", "options": {"vendor": "Lockton", "role": "broker", "state": "Missouri", "min_people": 100, "max_people": 500, "limit": 2}},
+  {"provider": "form5500-services", "capability": "renewals.search", "options": {"state": "TX", "industry": "construction", "benefit": "health", "renewal_month": 7, "limit": 2}}
+]

@@ -77,7 +77,8 @@
         "form5500-services",
         "irs-tax-preparers",
         "uk-company-lists",
-        "state-company-registers"
+        "state-company-registers",
+        "faa-aircraft"
       ]
     },
     {
@@ -253,7 +254,8 @@
         "sam-opportunities",
         "fedramp-marketplace",
         "usaspending-recipients",
-        "uk-find-a-tender"
+        "uk-find-a-tender",
+        "sam-gov"
       ]
     },
     {
@@ -373,7 +375,9 @@
         "who-gho",
         "cms-ownership",
         "cms-provider-metrics",
-        "fda-device-registrations"
+        "fda-device-registrations",
+        "cms-care-compare",
+        "cms-open-payments"
       ]
     },
     {
@@ -463,7 +467,8 @@
         "usgs",
         "usgs-water",
         "nps",
-        "epa-facilities"
+        "epa-facilities",
+        "epa-plants"
       ]
     },
     {

@@ -5,8 +5,8 @@ Provider of Services files, Medicare Physician & Other Practitioners by Provider
 Practice Reassignment list, Medicare enrollments and Nursing Home Chain Performance Measures.
 
 The CMS data service ignores a filter, column or sort it does not understand and shortens a page
-that is too big, all without an error. Each read here checks what came back. The star ratings and
-doctor directory under data.cms.gov/provider-data refuse this client, so they are not used.
+that is too big, all without an error. Each read here checks what came back. Star ratings of
+one facility are in federal_registers.py.
 """
 
 from __future__ import annotations

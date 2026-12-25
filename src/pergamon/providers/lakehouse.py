@@ -15,6 +15,9 @@ from __future__ import annotations
 
 import asyncio
 import importlib
+import re
+import shutil
+import tempfile
 import zipfile
 from datetime import UTC, datetime
 from pathlib import Path
@@ -35,6 +38,7 @@ FOURSQUARE_DEFAULT_GLOB = (
 FORM5500_PARQUET = "form5500.parquet"
 OSHA_ITA_PARQUET = "osha_ita.parquet"
 FMCSA_FLEETS_PARQUET = "fmcsa_fleets.parquet"
+FAA_AIRCRAFT_PARQUET = "faa_aircraft.parquet"
 FMCSA_FLEET_COLUMNS = (
     "dot_number legal_name dba_name phy_street phy_city phy_state phy_zip phone truck_units "
     "power_units bus_units total_drivers total_cdl classdef hm_ind business_org_desc "
@@ -45,6 +49,48 @@ FMCSA_FLEET_COLUMNS = (
     "crgo_drybulk crgo_coldfood crgo_beverages crgo_paperprod crgo_utility crgo_farmsupp "
     "crgo_construct crgo_waterwell"
 ).split()
+_FAA_COLUMNS = {
+    "master": {
+        "nnumber": "n_number",
+        "mfrmdlcode": "code",
+        "yearmfr": "year_built",
+        "typeregistrant": "owner_code",
+        "name": "owner",
+        "street": "street",
+        "city": "city",
+        "state": "state",
+        "zipcode": "zip",
+        "certissuedate": "issued",
+        "typeaircraft": "type_aircraft",
+        "typeengine": "type_engine",
+        "statuscode": "status",
+        "expirationdate": "expires",
+    },
+    "acftref": {"code": "code", "mfr": "make", "model": "model", "noseats": "seats"},
+}
+
+
+def _faa_day(column: str) -> str:
+    digits = f"regexp_replace({column}, '[^0-9]', '', 'g')"
+    return f"strftime(try_strptime({digits}, '%Y%m%d'), '%Y-%m-%d')"
+
+
+# Type 1 is a private person and type 4 is people who share an aircraft. Their home addresses are
+# in the register, so neither is copied. Status V is a valid registration.
+_FAA_SELECT = f"""
+SELECT 'N' || m.n_number AS tail_number, m.owner,
+  CASE m.owner_code WHEN '2' THEN 'partnership' WHEN '3' THEN 'corporation'
+    WHEN '5' THEN 'government' WHEN '7' THEN 'llc' ELSE 'non-citizen corporation' END AS owner_type,
+  concat_ws(', ', m.street, concat_ws(' ', m.city, m.state, m.zip)) AS address,
+  m.city, m.state, r.make, r.model, TRY_CAST(m.year_built AS INTEGER) AS year_built,
+  TRY_CAST(r.seats AS INTEGER) AS seats,
+  CASE WHEN m.type_aircraft = '6' THEN 'helicopter'
+    WHEN m.type_engine IN ('4', '5') THEN 'jet' WHEN m.type_engine = '2' THEN 'turboprop'
+    WHEN m.type_engine IN ('1', '7', '8') THEN 'piston' ELSE 'other' END AS aircraft_class,
+  {_faa_day("m.issued")} AS registered, {_faa_day("m.expires")} AS registration_expires
+FROM master m LEFT JOIN acftref r ON r.code = m.code
+WHERE m.owner IS NOT NULL AND m.owner_code IN ('2', '3', '5', '7', '8') AND m.status = 'V'
+"""
 MAX_BBOX_SPAN_DEGREES = 2.0
 
 
@@ -1028,6 +1074,103 @@ def query_fmcsa_fleets(
         con.close()
 
 
+def import_faa_aircraft(source_file: Path, store_dir: Path) -> dict[str, JsonValue]:
+    """Join the FAA register to its model list and keep aircraft owned by organizations."""
+    duckdb = _import_duckdb()
+    store_dir.mkdir(parents=True, exist_ok=True)
+    target = store_dir / FAA_AIRCRAFT_PARQUET
+    partial = target.with_suffix(".partial")
+    con = duckdb.connect()
+    try:
+        with tempfile.TemporaryDirectory(dir=store_dir) as scratch:
+            for name in ("MASTER.txt", "ACFTREF.txt"):
+                with zipfile.ZipFile(source_file) as archive:
+                    member = next(
+                        (m for m in archive.namelist() if m.upper().endswith(name.upper())), None
+                    )
+                    if member is None:
+                        raise ValueError(f"Not the FAA ReleasableAircraft.zip file. Missing {name}")
+                    with archive.open(member) as packed, (Path(scratch) / name).open("wb") as out:
+                        shutil.copyfileobj(packed, out)
+                # Fields are padded with spaces and quotes inside names are not escaped.
+                reader = (
+                    f"read_csv('{_sql_path(Path(scratch) / name)}', header=true, "
+                    "all_varchar=true, quote='', escape='', delim=',', ignore_errors=true, "
+                    "null_padding=true, strict_mode=false)"
+                )
+                table = name.split(".")[0].lower()
+                header = con.execute(f"DESCRIBE SELECT * FROM {reader}").fetchall()
+                named = {re.sub(r"[^a-z]", "", row[0].lower()): row[0] for row in header}
+                wanted = _FAA_COLUMNS[table]
+                if missing := wanted.keys() - named.keys():
+                    raise ValueError(f"The FAA file changed. {name} lacks {sorted(missing)}")
+                picked = ", ".join(
+                    f'nullif(trim("{named[key]}"), \'\') AS {alias}'
+                    for key, alias in wanted.items()
+                )
+                con.execute(f"CREATE TABLE {table} AS SELECT {picked} FROM {reader}")
+        con.execute(
+            f"COPY ({_FAA_SELECT}) TO '{_sql_path(partial)}' (FORMAT PARQUET, COMPRESSION ZSTD)"
+        )
+        count_row = con.execute("SELECT count(*) FROM read_parquet(?)", [str(partial)]).fetchone()
+        partial.replace(target)
+        return {
+            "dataset": "faa-aircraft",
+            "output_path": str(target),
+            "row_count": int(count_row[0]) if count_row else 0,
+            "imported_at": datetime.now(UTC).isoformat(),
+        }
+    finally:
+        con.close()
+
+
+def _faa_page(
+    path: Path, inner: str, bound: list[Any], order: str, limit: int, offset: int
+) -> tuple[list[dict[str, JsonValue]], int]:
+    con = _import_duckdb().connect()
+    try:
+        cursor = con.execute(
+            f"SELECT * FROM ({inner}) ORDER BY {order} LIMIT ? OFFSET ?",
+            [str(path), *bound, limit, offset],
+        )
+        names = [column[0] for column in cursor.description]
+        rows = [dict(zip(names, row, strict=True)) for row in cursor.fetchall()]
+        total = con.execute(f"SELECT count(*) FROM ({inner})", [str(path), *bound]).fetchone()
+        return rows, int(total[0]) if total else 0
+    finally:
+        con.close()
+
+
+def query_faa_aircraft(
+    path: Path, where: str, bound: list[str | int | float | bool], limit: int, offset: int
+) -> tuple[list[dict[str, JsonValue]], int]:
+    inner = f"SELECT * FROM read_parquet(?) WHERE {where}"
+    return _faa_page(
+        path, inner, list(bound), "registered DESC NULLS LAST, tail_number", limit, offset
+    )
+
+
+def query_faa_owners(
+    path: Path,
+    where: str,
+    bound: list[str | int | float | bool],
+    min_aircraft: int,
+    limit: int,
+    offset: int,
+) -> tuple[list[dict[str, JsonValue]], int]:
+    """Count matching aircraft for each owner name and address."""
+    inner = (
+        "SELECT owner, any_value(address) AS address, city, state, count(*) AS aircraft, "
+        "count(*) FILTER (WHERE aircraft_class = 'jet') AS jets, "
+        "count(*) FILTER (WHERE aircraft_class = 'helicopter') AS helicopters, "
+        "max(registered) AS latest_registration, any_value(owner_type) AS owner_type "
+        f"FROM read_parquet(?) WHERE {where} GROUP BY owner, city, state HAVING count(*) >= ?"
+    )
+    return _faa_page(
+        path, inner, [*bound, min_aircraft], "aircraft DESC, owner, city, state", limit, offset
+    )
+
+
 def lakehouse_status(store_dir: Path | None) -> dict[str, JsonValue]:
     """Report which local lakehouse Parquet stores are present and ready."""
     duckdb_installed = True
@@ -1052,6 +1195,7 @@ def lakehouse_status(store_dir: Path | None) -> dict[str, JsonValue]:
             "dol-form5500": _file_info(FORM5500_PARQUET),
             "osha-ita": _file_info(OSHA_ITA_PARQUET),
             "fmcsa-fleets": _file_info(FMCSA_FLEETS_PARQUET),
+            "faa-aircraft": _file_info(FAA_AIRCRAFT_PARQUET),
         },
     }
 

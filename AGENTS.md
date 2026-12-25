@@ -52,7 +52,8 @@ All are free. A call that needs one names it in the error.
 | `PERGAMON_CONTACT_EMAIL` | SEC company filings and SEC filing text search |
 | `PERGAMON_SOCRATA_APP_TOKEN` | Fleet searches in the FMCSA register, which refuses most anonymous requests. Raises limits on other Socrata portals. [Get one](https://dev.socrata.com/docs/app-tokens) |
 | `PERGAMON_COURTLISTENER_TOKEN` | Court opinions |
-| `PERGAMON_LAKEHOUSE_DIR` | Employee counts from OSHA and benefit plans, and a local copy of the fleet register. Import each file once with `pergamon lakehouse import` |
+| `PERGAMON_SAM_API_KEY` | Small business certifications. Open federal bids also work without it. Free at sam.gov under Account Details. A personal key gets 10 requests a day |
+| `PERGAMON_LAKEHOUSE_DIR` | Employee counts from OSHA and benefit plans, company aircraft from the FAA, and a local copy of the fleet register. Import each file once with `pergamon lakehouse import` |
 
 Put settings in `~/.config/pergamon/.env`, one `NAME=value` per line, then restart the client. Never
 ask a user to paste a token into the chat.

@@ -1,4 +1,10 @@
 [
   {"provider": "fmcsa-fleets", "capability": "carriers.search", "options": {"name": "plumbing", "state": "OH", "min_trucks": 10, "limit": 2}},
-  {"provider": "open-data-finder", "capability": "datasets.find", "options": {"query": "building permits", "column": "contractor", "limit": 3}}
+  {"provider": "open-data-finder", "capability": "datasets.find", "options": {"query": "building permits", "column": "contractor", "limit": 3}},
+  {"provider": "epa-plants", "capability": "plants.search", "options": {"parent": "Tyson", "state": "AR", "limit": 2}},
+  {"provider": "epa-plants", "capability": "plants.chemicals", "options": {"tri_facility_id": "16950MTLKRRTE49"}},
+  {"provider": "epa-plants", "capability": "facilities.search", "options": {"name": "Tyson", "state": "AR", "limit": 2}},
+  {"provider": "cms-care-compare", "capability": "hospitals.ratings", "options": {"state": "AL", "limit": 2}},
+  {"provider": "cms-care-compare", "capability": "nursing-homes.search", "options": {"chain": "Genesis", "min_beds": 100, "limit": 2}},
+  {"provider": "cms-open-payments", "capability": "payments.by_clinician", "options": {"npi": "1003020595", "year": 2025}}
 ]

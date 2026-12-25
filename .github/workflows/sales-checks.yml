@@ -32,6 +32,25 @@ jobs:
           path: sales.json
           retention-days: 30
 
+  registers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      # The FAA refuses automated downloads, so its register is checked only on a person's computer.
+      - name: Ask EPA and CMS
+        run: |
+          status=0
+          uv run --frozen python scripts/acceptance/sales/check_registers.py > registers.md || status=$?
+          cat registers.md >> "$GITHUB_STEP_SUMMARY"
+          python3 scripts/acceptance/sales/annotate.py registers.md
+          exit $status
+
   portals:
     # Several requests to each of 901 publishers, so only when a person asks for it.
     if: github.event_name == 'workflow_dispatch'

@@ -2,70 +2,6 @@
  "checked_on": "2026-12-24",
  "sources": [
   {
-   "id": "sam-entities",
-   "name": "SAM.gov registered entities and exclusions",
-   "tier": 1,
-   "value": {
-    "company": 3,
-    "contact": 2,
-    "market": 2
-   },
-   "effort": 2,
-   "integration": "new",
-   "access": "free_key",
-   "category": "Business & contacts",
-   "why": "Every active federal vendor with UEI, CAGE, NAICS, small-business certifications and website. UEI joins straight to the USAspending data already in Pergamon.",
-   "limits": "Public tier gives contact names and addresses only. Contact email and phone sit in the restricted tier, which may not be republished.",
-   "license": "US government work",
-   "evidence": "documented",
-   "evidence_url": "https://open.gsa.gov/api/entity-api",
-   "facts": [
-    "sanctions"
-   ],
-   "closes": [
-    "certifications"
-   ],
-   "joins": [
-    "uei",
-    "cage_code",
-    "domain"
-   ],
-   "people": "named",
-   "operations": [
-    {
-     "capability": "entities.search",
-     "kind": "organization",
-     "fields": {
-      "name": "entityRegistration.legalBusinessName",
-      "legal_name": "entityRegistration.legalBusinessName",
-      "website": "coreData.entityInformation.entityURL",
-      "headquarters": "coreData.physicalAddress"
-     },
-     "identifiers": {
-      "uei": "entityRegistration.ueiSAM",
-      "cage_code": "entityRegistration.cageCode"
-     },
-     "attributes": {
-      "dba_name": "entityRegistration.dbaName",
-      "naics_code": "assertions.goodsAndServices.primaryNaics",
-      "business_types": "coreData.businessTypes.businessTypeList",
-      "contacts": "pointsOfContact"
-     }
-    },
-    {
-     "capability": "exclusions.search",
-     "kind": "entity",
-     "fields": {
-      "entity_type": "classificationType",
-      "name": "exclusionName"
-     },
-     "identifiers": {
-      "uei": "ueiSAM"
-     }
-    }
-   ]
-  },
-  {
    "id": "companies-house",
    "name": "UK Companies House",
    "tier": 1,
@@ -631,52 +567,6 @@
    ]
   },
   {
-   "id": "faa-aircraft",
-   "name": "FAA aircraft registry",
-   "tier": 2,
-   "value": {
-    "company": 3,
-    "contact": 0,
-    "market": 1
-   },
-   "effort": 2,
-   "integration": "new",
-   "access": "bulk_file",
-   "category": "Places & travel",
-   "why": "Companies that own aircraft, refreshed daily. Signals wealth and travel, and is the core list for aviation sellers.",
-   "limits": "Many aircraft sit in trusts or LLCs. Label individual owners.",
-   "license": "US government work",
-   "evidence": "documented",
-   "evidence_url": "https://www.faa.gov/licenses_certificates/aircraft_certification/aircraft_registry/releasable_aircraft_download",
-   "facts": [],
-   "closes": [
-    "aircraft"
-   ],
-   "joins": [
-    "address"
-   ],
-   "people": "none",
-   "operations": [
-    {
-     "capability": "aircraft.search",
-     "kind": "product",
-     "fields": {
-      "name": "MODEL",
-      "brand": "MFR"
-     },
-     "identifiers": {
-      "tail_number": "N-NUMBER"
-     },
-     "attributes": {
-      "owner_name": "NAME",
-      "owner_type": "TYPE REGISTRANT",
-      "year": "YEAR MFR",
-      "state": "STATE"
-     }
-    }
-   ]
-  },
-  {
    "id": "lobbying-disclosure",
    "name": "US lobbying disclosures (LDA.gov)",
    "tier": 2,
@@ -863,69 +753,6 @@
      "attributes": {
       "facility_name": "facility_name",
       "parent_company": "parent_company"
-     }
-    }
-   ]
-  },
-  {
-   "id": "cms-ratings-payments",
-   "name": "CMS star ratings and drug company payments",
-   "tier": 2,
-   "value": {
-    "company": 3,
-    "contact": 1,
-    "market": 2
-   },
-   "effort": 2,
-   "integration": "new",
-   "access": "keyless",
-   "category": "Health & medicine",
-   "why": "Star ratings for one hospital, nursing home or home health agency, and payments from drug and device makers to doctors.",
-   "limits": "Care Compare refused Pergamon’s requests on 2026-12-24. The payments site was not checked. Size and patient volume are already in cms-provider-metrics.",
-   "license": "US government work",
-   "evidence": "documented",
-   "evidence_url": "https://data.cms.gov/data.json",
-   "facts": [
-    "medical_practices",
-    "hospital_beds"
-   ],
-   "closes": [
-    "medicare"
-   ],
-   "joins": [
-    "npi",
-    "ccn"
-   ],
-   "people": "named",
-   "operations": [
-    {
-     "capability": "facilities.search",
-     "kind": "organization",
-     "fields": {
-      "name": "facility_name",
-      "headquarters": "address",
-      "location": "citytown"
-     },
-     "identifiers": {
-      "ccn": "facility_id"
-     },
-     "attributes": {
-      "rating": "hospital_overall_rating",
-      "ownership_type": "hospital_ownership",
-      "phone": "telephone_number"
-     }
-    },
-    {
-     "capability": "payments.search",
-     "kind": "award",
-     "fields": {
-      "recipient_name": "covered_recipient_last_name",
-      "amount": "total_amount_of_payment_usdollars",
-      "awarding_agency": "applicable_manufacturer_or_applicable_gpo_making_payment_name",
-      "start_date": "date_of_payment"
-     },
-     "identifiers": {
-      "npi": "covered_recipient_npi"
      }
     }
    ]
@@ -4389,9 +4216,7 @@
    "facts": [
     "medical_practices"
    ],
-   "closes": [
-    "medicare"
-   ],
+   "closes": [],
    "joins": [
     "ccn",
     "phone"

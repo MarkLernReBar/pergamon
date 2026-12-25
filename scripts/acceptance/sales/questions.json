@@ -1159,23 +1159,26 @@
   "kind": "lookup",
   "question": "What does this plant emit and which chemicals does it use?",
   "fact": "emissions",
-  "answer": "partial",
+  "answer": "full",
   "routes": [
-   "epa-facilities:facilities.search",
-   "epa-facilities:facilities.get"
+   "epa-plants:plants.search",
+   "epa-plants:plants.chemicals",
+   "epa-facilities:facilities.get",
+   "epa-facilities:facilities.search"
   ],
   "call": {
-   "provider": "epa-facilities",
-   "capability": "facilities.get",
+   "provider": "epa-plants",
+   "capability": "plants.search",
    "options": {
-    "facility_id": "110001148598",
-    "history_limit": 2
+    "parent": "Tyson",
+    "state": "AR",
+    "limit": 5
    }
   },
   "expect": [
-   "toxic_releases.0.total_lb"
+   "plants.0.tri_facility_id"
   ],
-  "note": "Shows emissions and the toxic chemicals the plant reports to the EPA. Small sites do not report."
+  "note": null
  },
  {
   "id": "s050",
@@ -1904,11 +1907,22 @@
   "kind": "lookup",
   "question": "How much did drug companies pay this doctor?",
   "fact": "industry payments",
-  "answer": "gap",
-  "routes": [],
-  "call": null,
-  "expect": [],
-  "note": "CMS Open Payments is public and not connected yet."
+  "answer": "full",
+  "routes": [
+   "cms-open-payments:payments.by_clinician"
+  ],
+  "call": {
+   "provider": "cms-open-payments",
+   "capability": "payments.by_clinician",
+   "options": {
+    "npi": "1003020595",
+    "year": 2025
+   }
+  },
+  "expect": [
+   "clinicians.0.total_usd"
+  ],
+  "note": null
  },
  {
   "id": "s080",
@@ -2135,11 +2149,22 @@
   "kind": "lookup",
   "question": "What is this hospital's star rating?",
   "fact": "quality rating",
-  "answer": "gap",
-  "routes": [],
-  "call": null,
-  "expect": [],
-  "note": "Care Compare refuses Pergamon’s requests. Only chain averages for nursing homes are connected."
+  "answer": "full",
+  "routes": [
+   "cms-care-compare:hospitals.ratings"
+  ],
+  "call": {
+   "provider": "cms-care-compare",
+   "capability": "hospitals.ratings",
+   "options": {
+    "name": "Southeast Health",
+    "state": "AL"
+   }
+  },
+  "expect": [
+   "hospitals.0.overall_rating"
+  ],
+  "note": null
  },
  {
   "id": "s091",
@@ -3781,11 +3806,13 @@
   "kind": "lookup",
   "question": "What small business certifications does this firm hold?",
   "fact": "certifications",
-  "answer": "gap",
-  "routes": [],
+  "answer": "partial",
+  "routes": [
+   "sam-gov:contractors.search"
+  ],
   "call": null,
   "expect": [],
-  "note": "SAM.gov entity data is not connected yet."
+  "note": "Needs a free SAM.gov key."
  },
  {
   "id": "s161",
@@ -4224,11 +4251,14 @@
   "kind": "lookup",
   "question": "How many aircraft does this company own?",
   "fact": "aircraft",
-  "answer": "gap",
-  "routes": [],
+  "answer": "partial",
+  "routes": [
+   "faa-aircraft:owners.search",
+   "faa-aircraft:aircraft.search"
+  ],
   "call": null,
   "expect": [],
-  "note": "The FAA registry is a public download and is not connected yet."
+  "note": "Needs a one-time local import of the public file."
  },
  {
   "id": "s182",
@@ -4236,11 +4266,14 @@
   "kind": "find",
   "question": "Which companies registered a new jet this year?",
   "fact": "aircraft",
-  "answer": "gap",
-  "routes": [],
+  "answer": "partial",
+  "routes": [
+   "faa-aircraft:aircraft.search",
+   "faa-aircraft:owners.search"
+  ],
   "call": null,
   "expect": [],
-  "note": "The FAA registry is a public download and is not connected yet."
+  "note": "Needs a one-time local import of the public file."
  },
  {
   "id": "s183",

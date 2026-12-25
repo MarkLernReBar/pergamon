@@ -46,6 +46,22 @@ AUTH_CASES = {
         "env": "PERGAMON_LAKEHOUSE_DIR",
         "options": {"query": "Acme", "state": "TX", "limit": 5},
     },
+    ("faa-aircraft", "owners.search"): {
+        "env": "PERGAMON_LAKEHOUSE_DIR",
+        "options": {"state": "TX", "aircraft_class": "jet", "min_aircraft": 3, "limit": 5},
+    },
+    ("faa-aircraft", "aircraft.search"): {
+        "env": "PERGAMON_LAKEHOUSE_DIR",
+        "options": {"aircraft_class": "jet", "registered_since": "2026-01-01", "limit": 5},
+    },
+    ("sam-gov", "opportunities.search"): {
+        "env": "PERGAMON_SAM_API_KEY",
+        "options": {"title": "roof", "limit": 3},
+    },
+    ("sam-gov", "contractors.search"): {
+        "env": "PERGAMON_SAM_API_KEY",
+        "options": {"name": "Leidos"},
+    },
     ("courtlistener", "opinions.search"): {
         "env": "PERGAMON_COURTLISTENER_TOKEN",
         "options": {"query": "privacy"},

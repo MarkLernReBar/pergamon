@@ -177,17 +177,26 @@ async def test_form_d_lists_the_company_first_and_survives_one_bad_filing(settin
 
 
 async def test_carriers_search_builds_a_bounded_query(settings) -> None:
+    calls = 0
+
     def handler(request: httpx.Request) -> httpx.Response:
+        nonlocal calls
+        calls += 1
         where = request.url.params["$where"]
         assert "`phy_state` = 'OH'" in where
         assert "`power_units`::number >= 10" in where
         assert "`crgo_construct` = 'X'" in where
         assert "`add_date` >= '20260101'" in where
-        if request.url.params["$select"].startswith("count"):
-            return httpx.Response(200, json=[{"total": "41"}])
+        assert "contains(upper(`legal_name`),upper('plumbing'))" in where
+        assert "contains(upper(`dba_name`),upper('plumbing'))" in where
+        assert "$order" not in request.url.params
+        assert "email_address" not in request.url.params["$select"]
+        assert "company_officer_1" in request.url.params["$select"]
+        assert "company_officer_2" in request.url.params["$select"]
         row = {
             "dot_number": "123",
             "legal_name": "BUCKEYE PLUMBING LLC",
+            "dba_name": "BUCKEYE DRAINS",
             "phy_street": "1 MAIN ST",
             "phy_city": "COLUMBUS",
             "phy_state": "OH",
@@ -198,11 +207,14 @@ async def test_carriers_search_builds_a_bounded_query(settings) -> None:
             "add_date": "20260214",
             "mcs150_date": "20260809",
             "status_code": "A",
+            "company_officer_1": "JANE DOE",
+            "company_officer_2": "JOHN SMITH",
         }
         return httpx.Response(200, json=[row])
 
+    anon = settings.model_copy(update={"socrata_app_token": None})
     result = await _run(
-        settings,
+        anon,
         FmcsaCensusAdapter,
         handler,
         "carriers.search",
@@ -215,9 +227,13 @@ async def test_carriers_search_builds_a_bounded_query(settings) -> None:
         ),
     )
     carrier = result.data["carriers"][0]
-    assert result.data["total"] == 41
+    assert calls == 1
+    assert result.data["total"] is None
     assert (carrier["power_units"], carrier["counts_filed"]) == (18, "2026-08-09")
     assert carrier["address"] == "1 MAIN ST, COLUMBUS OH 43004"
+    assert carrier["company_officer_1"] == "JANE DOE"
+    assert carrier["company_officer_2"] == "JOHN SMITH"
+    assert carrier["dba_name"] == "BUCKEYE DRAINS"
 
 
 @pytest.mark.parametrize("options", [{}, {"cargo": "coal"}, {"min_trucks": 9, "max_trucks": 2}])
@@ -272,12 +288,12 @@ async def test_carriers_search_reads_a_local_copy_without_the_network(settings, 
 
     source = tmp_path / "it's a census.csv"
     source.write_text(
-        "DOT_NUMBER,LEGAL_NAME,PHY_STATE,POWER_UNITS,STATUS_CODE,EMAIL_ADDRESS,CRGO_CONSTRUCT\n"
-        "1,O'BRIEN PLUMBING LLC,OH,9,A,x@example.org,X\n"
-        "2,BUCKEYE PLUMBING LLC,OH,18,A,,X\n"
-        "3,CAPITAL PLUMBING INC,OH,100,A,,\n"
-        "4,LAKE PLUMBING INC,MI,50,A,,X\n"
-        "5,OLD PLUMBING INC,OH,40,I,,X\n",
+        "DOT_NUMBER,LEGAL_NAME,DBA_NAME,PHY_STATE,POWER_UNITS,STATUS_CODE,EMAIL_ADDRESS,CRGO_CONSTRUCT\n"
+        "1,O'BRIEN PLUMBING LLC,,OH,9,A,x@example.org,X\n"
+        "2,BUCKEYE PLUMBING LLC,,OH,18,A,,X\n"
+        "3,CAPITAL HOLDINGS INC,CAPITAL PLUMBING,OH,100,A,,\n"
+        "4,LAKE PLUMBING INC,,MI,50,A,,X\n"
+        "5,OLD PLUMBING INC,,OH,40,I,,X\n",
         encoding="utf-8",
     )
     store = tmp_path / "store"
@@ -306,26 +322,66 @@ async def test_carriers_search_reads_a_local_copy_without_the_network(settings, 
 
 
 async def test_carriers_search_sends_the_token_to_the_version_that_accepts_it(settings) -> None:
+    calls = 0
+
     def handler(request: httpx.Request) -> httpx.Response:
+        nonlocal calls
+        calls += 1
         assert request.method == "POST"
         assert request.url.path == "/api/v3/views/az4n-8mr2/query.json"
         assert request.headers["x-app-token"] == "free-token"
         query = json.loads(request.content)["query"]
-        if query.startswith("SELECT count(*)"):
-            assert "LIMIT" not in query
-            return httpx.Response(200, json=[{"total": "1"}])
+        assert "ORDER BY" not in query
+        assert "count(*)" not in query
+        assert "email_address" not in query.lower()
+        assert "company_officer_1" in query
+        assert "company_officer_2" in query
         assert query.endswith(
             "WHERE `status_code` = 'A' AND `phy_state` = 'OH' AND `power_units`::number >= 10 "
-            "ORDER BY `power_units`::number DESC NULL LAST,dot_number LIMIT 5 OFFSET 5"
+            "LIMIT 5 OFFSET 5"
         )
-        row = {"dot_number": "7", "legal_name": "ACME", "power_units": "12"}
+        row = {
+            "dot_number": "7",
+            "legal_name": "ACME",
+            "power_units": "12",
+            "company_officer_1": "ALEX RIVERA",
+        }
         return httpx.Response(200, json=[row])
 
     token = settings.model_copy(update={"socrata_app_token": "free-token"})
     search = CarrierSearch(state="OH", min_trucks=10, limit=5, offset=5)
     result = await _run(token, FmcsaCensusAdapter, handler, "carriers.search", search)
+    assert calls == 1
+    assert result.data["total"] is None
     assert result.data["carriers"][0]["power_units"] == 12
+    assert result.data["carriers"][0]["company_officer_1"] == "ALEX RIVERA"
     assert "free-token" not in result.model_dump_json()
+
+
+async def test_carriers_search_opt_in_sort_total_and_dba_filter(settings) -> None:
+    queries: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        query = json.loads(request.content)["query"]
+        queries.append(query)
+        if query.startswith("SELECT count(*)"):
+            assert "LIMIT" not in query
+            return httpx.Response(200, json=[{"total": "3"}])
+        assert "contains(upper(`dba_name`),upper('diesel'))" in query
+        assert "ORDER BY `power_units`::number DESC NULL LAST,dot_number" in query
+        return httpx.Response(
+            200,
+            json=[{"dot_number": "9", "legal_name": "HOLDINGS LLC", "dba_name": "OHIO DIESEL"}],
+        )
+
+    token = settings.model_copy(update={"socrata_app_token": "free-token"})
+    search = CarrierSearch(
+        dba_name="diesel", state="OH", include_total=True, sort_by_trucks=True, limit=5
+    )
+    result = await _run(token, FmcsaCensusAdapter, handler, "carriers.search", search)
+    assert len(queries) == 2
+    assert result.data["total"] == 3
+    assert result.data["carriers"][0]["dba_name"] == "OHIO DIESEL"
 
 
 async def test_a_slow_fleet_register_says_so(settings) -> None:
@@ -363,9 +419,9 @@ async def test_a_slow_fleet_search_can_be_collected_by_asking_again(settings) ->
             assert caught.value.headers["Retry-After"] == "30"
         release.set()
         result = await adapter.execute("carriers.search", search, request_id="unit")
-        assert result.data["total"] == 1
+        assert result.data["count"] == 1
         # Asking again waited on the same search and did not start another.
-        assert sent == 2
+        assert sent == 1
     finally:
         await http.close()
 

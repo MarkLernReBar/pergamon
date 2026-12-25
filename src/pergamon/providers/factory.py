@@ -31,6 +31,7 @@ from pergamon.providers import (
     epa_facilities,
     fantasy,
     fec_committees,
+    federal_registers,
     federal_suppliers,
     fedramp,
     finance_sources,
@@ -254,6 +255,7 @@ def build_adapters(settings: Settings, http: HttpGateway) -> list[SourceAdapter]
         device_makers,
         store_locations,
         wordpress_plugins,
+        federal_registers,
     ):
         adapters.extend(module.build_adapters(settings, http))
     adapters.extend(lakehouse.build_adapters(settings.lakehouse_dir))

@@ -92,18 +92,21 @@
       "number of businesses",
       "SBA loan",
       "PPP loan",
-      "small business loan"
+      "small business loan",
+      "new companies",
+      "business survival",
+      "job growth"
     ],
     "example_question": "Read a company's SEC filing or check bank, exchange-rate or macro statistics.",
-    "provider_count": 23,
-    "operation_count": 49,
-    "task_count": 21,
+    "provider_count": 24,
+    "operation_count": 52,
+    "task_count": 24,
     "sample_providers": [
       "census-business-counts",
+      "census-business-dynamics",
       "cfpb-complaints",
       "coinbase-exchange",
-      "coingecko",
-      "coinpaprika"
+      "coingecko"
     ]
   },
   {
@@ -587,18 +590,20 @@
       "email domain",
       "public suffix",
       "domain age",
-      "registrar"
+      "registrar",
+      "website popularity",
+      "web audience"
     ],
     "example_question": "Look up a Wikipedia page, Wikidata entity, dictionary word or web ranking.",
-    "provider_count": 9,
-    "operation_count": 15,
-    "task_count": 6,
+    "provider_count": 10,
+    "operation_count": 17,
+    "task_count": 8,
     "sample_providers": [
+      "crux-popularity",
       "datamuse",
       "domain-registration",
       "email-domain-lists",
-      "dictionaryapi",
-      "govuk-search"
+      "dictionaryapi"
     ]
   },
   {

@@ -93,5 +93,10 @@
  {"question": "how many employees did this company report on its PPP loan", "routes": ["sba-loans:ppp_loans.search"]},
  {"question": "new companies registered in Stamford, Connecticut with an email", "routes": ["connecticut-registry:businesses.search"]},
  {"question": "who are the principals of this Connecticut LLC", "routes": ["connecticut-registry:businesses.get", "connecticut-registry:principals.search"]},
- {"question": "who has a UCC lien on this Hartford company", "routes": ["connecticut-registry:liens.search"]}
+ {"question": "who has a UCC lien on this Hartford company", "routes": ["connecticut-registry:liens.search"]},
+ {"question": "which of these competitors has the most popular website", "routes": ["crux-popularity:sites.rank"]},
+ {"question": "is redfin.com's website getting more popular than a year ago", "routes": ["crux-popularity:sites.compare_months"]},
+ {"question": "which metro areas add the most new construction companies", "routes": ["census-business-dynamics:growth.rank"]},
+ {"question": "how many new companies start in Travis County each year", "routes": ["census-business-dynamics:growth.trend"]},
+ {"question": "what share of new companies in Texas survive five years", "routes": ["census-business-dynamics:firms.profile"]}
 ]

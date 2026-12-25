@@ -8,6 +8,7 @@ from pergamon.providers import (
     advertising_archive,
     audience_sources,
     b2b_intelligence,
+    business_dynamics,
     business_sources,
     census_boundaries,
     census_business,
@@ -56,6 +57,7 @@ from pergamon.providers import (
     us_reports,
     version_docs,
     washington_bills,
+    website_popularity,
 )
 from pergamon.providers.allbiz import AllBizAdapter
 from pergamon.providers.base import SourceAdapter
@@ -224,6 +226,8 @@ def build_adapters(settings: Settings, http: HttpGateway) -> list[SourceAdapter]
         domain_registration,
         connecticut_registry,
         sba_loans,
+        website_popularity,
+        business_dynamics,
     ):
         adapters.extend(module.build_adapters(settings, http))
     adapters.extend(lakehouse.build_adapters(settings.lakehouse_dir))

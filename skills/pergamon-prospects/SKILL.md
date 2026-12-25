@@ -20,6 +20,7 @@ only if the event to look for is unclear. Otherwise pick a route and preview it.
 | Cities, counties and school districts by size | `census-government-units:units.search` |
 | Small companies that just borrowed with an SBA loan | `sba-loans:loans.search` |
 | New Connecticut companies with an email | `connecticut-registry:businesses.search` |
+| Areas and industries that add the most new companies | `census-business-dynamics:growth.rank` |
 | Startups by industry, team size and city | `yc-companies:companies.search` |
 | New licenses or permits in another city | `open-data-finder:datasets.find`, then `records.query` with a date filter |
 | Contractors, tenders or awards elsewhere | `search_capabilities` with the city, state or register |

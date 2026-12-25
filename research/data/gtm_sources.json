@@ -2076,7 +2076,7 @@
   },
   {
    "id": "census-new-business",
-   "name": "Census firm births, sole proprietors and building permits",
+   "name": "Census sole proprietors and building permits",
    "tier": 2,
    "value": {
     "company": 0,
@@ -2087,32 +2087,20 @@
    "integration": "new",
    "access": "bulk_file",
    "category": "Finance & markets",
-   "why": "Where new firms start and die, how many have no staff, and monthly housing permits by metro. Completes market sizing.",
+   "why": "How many businesses have no staff, and monthly housing permits by metro. Completes market sizing.",
    "limits": "The files were listed live, but not parsed. Confirm column names.",
    "license": "US government work",
    "evidence": "documented",
    "evidence_url": "https://www2.census.gov/programs-surveys/bds/",
    "facts": [],
    "closes": [],
-   "new_fact": "Growth in new businesses by industry and area",
+   "new_fact": "Businesses with no employees and housing permits by area",
    "joins": [
     "naics_code",
     "fips"
    ],
    "people": "none",
    "operations": [
-    {
-     "capability": "dynamics.series",
-     "kind": "observation",
-     "fields": {
-      "metric": "=firm births and deaths",
-      "value": "estabs_entry",
-      "observed_at": "year"
-     },
-     "identifiers": {
-      "industry_code": "sector"
-     }
-    },
     {
      "capability": "nonemployers.by_area",
      "kind": "observation",
@@ -2401,49 +2389,6 @@
      "attributes": {
       "account_id": "seller_account_id",
       "relationship": "DIRECT or RESELLER"
-     }
-    }
-   ]
-  },
-  {
-   "id": "crux-popularity",
-   "name": "Chrome popular sites",
-   "tier": 2,
-   "value": {
-    "company": 2,
-    "contact": 0,
-    "market": 1
-   },
-   "effort": 1,
-   "integration": "new",
-   "access": "keyless",
-   "category": "Web & reference",
-   "why": "A monthly popularity band for a million sites based on real Chrome use. Its authors report it is more accurate than Tranco.",
-   "limits": "Bands of 1,000, 10,000 and so on, not visits.",
-   "license": "Confirm; source data is Google CrUX",
-   "evidence": "live",
-   "evidence_url": "https://github.com/zakird/crux-top-lists",
-   "facts": [],
-   "closes": [],
-   "new_fact": "Rough popularity of a website",
-   "joins": [
-    "domain"
-   ],
-   "people": "none",
-   "operations": [
-    {
-     "capability": "sites.rank",
-     "kind": "observation",
-     "fields": {
-      "metric": "=popularity bucket",
-      "value": "rank"
-     },
-     "identifiers": {
-      "domain": "origin"
-     },
-     "sample": {
-      "origin": "https://www.repubblica.it",
-      "rank": 1000
      }
     }
    ]

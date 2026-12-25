@@ -112,7 +112,10 @@
         "number of businesses",
         "SBA loan",
         "PPP loan",
-        "small business loan"
+        "small business loan",
+        "new companies",
+        "business survival",
+        "job growth"
       ],
       "example_question": "Read a company's SEC filing or check bank, exchange-rate or macro statistics.",
       "providers": [
@@ -138,7 +141,8 @@
         "worldbank",
         "sec-fulltext",
         "census-business-counts",
-        "sba-loans"
+        "sba-loans",
+        "census-business-dynamics"
       ]
     },
     {
@@ -667,7 +671,9 @@
         "email domain",
         "public suffix",
         "domain age",
-        "registrar"
+        "registrar",
+        "website popularity",
+        "web audience"
       ],
       "example_question": "Look up a Wikipedia page, Wikidata entity, dictionary word or web ranking.",
       "providers": [
@@ -679,7 +685,8 @@
         "wikidata",
         "wikipedia",
         "email-domain-lists",
-        "domain-registration"
+        "domain-registration",
+        "crux-popularity"
       ]
     },
     {

@@ -522,6 +522,7 @@ def _related(item: Primitive) -> list[ExecuteRequest]:
 _NOTED_SOURCES = frozenset({
     "fmcsa-fleets", "sec-form-d", "census-business-counts", "census-government-units",
     "dotgov-domains", "fedramp-marketplace", "cms-ownership", "sec-fulltext", "sam-opportunities",
+    "crux-popularity", "census-business-dynamics",
     "connecticut-registry", "sba-loans",
     "domain-registration",
     "nonprofit-filings", "cms-provider-metrics",
@@ -621,6 +622,15 @@ _SOURCE_FACTS = {
         "jobs_supported", "employees_reported", "loan_date", "forgiven_amount", "business_age",
         "lender", "term_months", "initial_interest_rate_percent", "borrower_label", "rank",
         "loans", "total_amount", "average_amount", "percent_of_loans", "newest_approval_date",
+    ),
+    "crux-popularity": (
+        "month", "places", "status", "change", "address", "busiest_places", "busiest_address",
+        "other_addresses_total",
+    ),
+    "census-business-dynamics": (
+        "year", "industry", "new_firms", "new_firm_share_percent", "closed_firms", "firms",
+        "locations", "jobs", "net_jobs", "net_jobs_percent", "jobs_added", "jobs_lost",
+        "new_locations", "closed_locations", "firm_age", "share_of_firms_percent",
     ),
     "osha-ita": (
         "establishment_name", "annual_average_employees", "total_hours_worked", "year_filing_for",

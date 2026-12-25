@@ -433,7 +433,7 @@
         "results": [
           "musicbrainz/artists.search",
           "deezer/tracks.search",
-          "musicbrainz/releases.search"
+          "itunes/apps.search"
         ],
         "rank": 1,
         "correct": true
@@ -806,7 +806,8 @@
           "coinpaprika/crypto.global"
         ],
         "results": [
-          "coinpaprika/crypto.global"
+          "coinpaprika/crypto.global",
+          "coingecko/crypto.price"
         ],
         "rank": 1,
         "correct": true
@@ -1318,7 +1319,7 @@
         "results": [
           "tranco/domains.ranks",
           "govuk-search/pages.rank",
-          "ats-intel/board.analyze"
+          "crux-popularity/sites.rank"
         ],
         "rank": 1,
         "correct": true
@@ -2526,7 +2527,7 @@
         "results": [
           "lever/postings.get",
           "lever/postings.list",
-          "ats-intel/board.analyze"
+          "census-business-dynamics/growth.trend"
         ],
         "rank": 2,
         "correct": true
@@ -3166,8 +3167,8 @@
         ],
         "results": [
           "eurostat/cost_of_living.index",
-          "eurostat/unemployment.monthly",
-          "cfpb-complaints/complaints.aggregate"
+          "cfpb-complaints/complaints.aggregate",
+          "cfpb-complaints/complaints.search"
         ],
         "rank": 1,
         "correct": true

@@ -8,7 +8,7 @@ and task cards by these categories.
 |---|---:|---:|---:|---|
 | **Business & contacts** | 29 | 53 | 19 | Company directories, startup lists, legal-entity registries, listed contacts, nonprofit records and tax returns, and professional registrations. |
 | **Licensing & compliance** | 3 | 4 | 3 | Occupational and business licenses, franchise-tax account status and local permit registers. |
-| **Finance & markets** | 23 | 49 | 21 | Company filings and the words inside them, financial statements, banks, exchange rates, crypto, business counts by industry, macro statistics and consumer complaints. |
+| **Finance & markets** | 24 | 52 | 24 | Company filings and the words inside them, financial statements, banks, exchange rates, crypto, business counts by industry, macro statistics and consumer complaints. |
 | **Government & law** | 19 | 30 | 13 | Local governments and school districts, legislation, parliaments, courts, regulations, recalls, patents, elections and government publications. |
 | **Procurement & spending** | 8 | 17 | 9 | Open bids, public contracts, tenders, awards, recipients, subcontractors, government spending and cloud products cleared for federal use. |
 | **Jobs & careers** | 13 | 21 | 2 | Public job boards and employer vacancy pages. |
@@ -24,7 +24,7 @@ and task cards by these categories.
 | **Books & libraries** | 5 | 9 | 1 | Library catalogues, digitised books, archives and bibliographic records. |
 | **Sports & games** | 8 | 10 | 4 | Sports standings, game statistics, fantasy leagues, chess and game data. |
 | **Technology & software** | 23 | 34 | 13 | Software packages, repositories, vulnerabilities, releases, models and AI services. |
-| **Web & reference** | 9 | 15 | 6 | Encyclopaedias, structured knowledge, dictionaries, free and throwaway email domains, web rankings and pageviews. |
+| **Web & reference** | 10 | 17 | 8 | Encyclopaedias, structured knowledge, dictionaries, free and throwaway email domains, web rankings and pageviews. |
 | **Data catalogs** | 1,595 | 3,403 | 100 | Open-data portals and catalog adapters for finding dataset metadata and, where supported, rows. |
 
 ## Category guide
@@ -59,11 +59,11 @@ Company filings and the words inside them, financial statements, banks, exchange
 
 **Example question:** Read a company's SEC filing or check bank, exchange-rate or macro statistics.
 
-**Keywords:** filings, SEC, EDGAR, XBRL, financial statements, stock, crypto, exchange rate, bank, FDIC, inflation, unemployment, GDP, trade, consumer complaints, market size, NAICS, number of businesses, SBA loan, PPP loan, small business loan
+**Keywords:** filings, SEC, EDGAR, XBRL, financial statements, stock, crypto, exchange rate, bank, FDIC, inflation, unemployment, GDP, trade, consumer complaints, market size, NAICS, number of businesses, SBA loan, PPP loan, small business loan, new companies, business survival, job growth
 
 **Task cards:** Read company filings · Track private funding rounds · Explore historical XBRL facts · Compare exchange rates · Check a bank’s finances · Compare bank branch deposits · Track economic indicators · Track monthly unemployment · Track US public debt · Compare bank complaints · Compare crypto markets · Track trade and inflation · …
 
-**Provider examples:** `census-business-counts`, `cfpb-complaints`, `coinbase-exchange`, `coingecko`, `coinpaprika`
+**Provider examples:** `census-business-counts`, `census-business-dynamics`, `cfpb-complaints`, `coinbase-exchange`, `coingecko`
 
 ### Government & law
 
@@ -251,11 +251,11 @@ Encyclopaedias, structured knowledge, dictionaries, free and throwaway email dom
 
 **Example question:** Look up a Wikipedia page, Wikidata entity, dictionary word or web ranking.
 
-**Keywords:** reference, encyclopedia, Wikipedia, Wikidata, dictionary, word, rhyme, web traffic, rank, pageviews, encyclopedic, email domain, public suffix, domain age, registrar
+**Keywords:** reference, encyclopedia, Wikipedia, Wikidata, dictionary, word, rhyme, web traffic, rank, pageviews, encyclopedic, email domain, public suffix, domain age, registrar, website popularity, web audience
 
-**Task cards:** Look up a topic · Look up a word · Compare web popularity · Check a GOV.UK search position · Tell work email domains from free and throwaway ones · Check how old a web address is
+**Task cards:** Look up a topic · Look up a word · Compare web popularity · Check a GOV.UK search position · Tell work email domains from free and throwaway ones · Check how old a web address is · See how popular a company's website is · See if a company's website is gaining or losing popularity
 
-**Provider examples:** `datamuse`, `domain-registration`, `email-domain-lists`, `dictionaryapi`, `govuk-search`
+**Provider examples:** `crux-popularity`, `datamuse`, `domain-registration`, `email-domain-lists`, `dictionaryapi`
 
 ### Data catalogs
 

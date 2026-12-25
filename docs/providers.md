@@ -6,7 +6,7 @@ Generated from the live provider registry. Do not edit by hand. Browse the [data
 |---|---:|---:|---|
 | [Business & contacts](#business-contacts) | 29 | 53 | Company directories, startup lists, legal-entity registries, listed contacts, nonprofit records and tax returns, and professional registrations. |
 | [Licensing & compliance](#licensing-compliance) | 3 | 4 | Occupational and business licenses, franchise-tax account status and local permit registers. |
-| [Finance & markets](#finance-markets) | 23 | 49 | Company filings and the words inside them, financial statements, banks, exchange rates, crypto, business counts by industry, macro statistics and consumer complaints. |
+| [Finance & markets](#finance-markets) | 24 | 52 | Company filings and the words inside them, financial statements, banks, exchange rates, crypto, business counts by industry, macro statistics and consumer complaints. |
 | [Government & law](#government-law) | 19 | 30 | Local governments and school districts, legislation, parliaments, courts, regulations, recalls, patents, elections and government publications. |
 | [Procurement & spending](#procurement-spending) | 8 | 17 | Open bids, public contracts, tenders, awards, recipients, subcontractors, government spending and cloud products cleared for federal use. |
 | [Jobs & careers](#jobs-careers) | 13 | 21 | Public job boards and employer vacancy pages. |
@@ -22,7 +22,7 @@ Generated from the live provider registry. Do not edit by hand. Browse the [data
 | [Books & libraries](#books-libraries) | 5 | 9 | Library catalogues, digitised books, archives and bibliographic records. |
 | [Sports & games](#sports-games) | 8 | 10 | Sports standings, game statistics, fantasy leagues, chess and game data. |
 | [Technology & software](#technology-software) | 23 | 34 | Software packages, repositories, vulnerabilities, releases, models and AI services. |
-| [Web & reference](#web-reference) | 9 | 15 | Encyclopaedias, structured knowledge, dictionaries, free and throwaway email domains, web rankings and pageviews. |
+| [Web & reference](#web-reference) | 10 | 17 | Encyclopaedias, structured knowledge, dictionaries, free and throwaway email domains, web rankings and pageviews. |
 | [Data catalogs](#data-catalogs) | 1,595 | 3,403 | Open-data portals and catalog adapters for finding dataset metadata and, where supported, rows. |
 
 ## Business & contacts
@@ -78,6 +78,7 @@ Company filings and the words inside them, financial statements, banks, exchange
 | Provider | Capabilities | License / attribution |
 |---|---|---|
 | **Census Business Counts** (`census-business-counts`) | `industries.search`, `establishments.count`, `establishments.top_areas`, `firms.by_size` | U.S. Government work, public domain in the United States — U.S. Census Bureau |
+| **Census Business Dynamics** (`census-business-dynamics`) | `growth.rank`, `growth.trend`, `firms.profile` | U.S. Government work, public domain in the United States — U.S. Census Bureau, Business Dynamics Statistics |
 | **CFPB Consumer Complaint Database** (`cfpb-complaints`) | `complaints.search`, `complaints.aggregate` | CC0 public domain (CFPB Consumer Complaint Database); no complaint narratives are returned — Consumer Financial Protection Bureau |
 | **Coinbase Exchange** (`coinbase-exchange`) | `crypto.spot` | Coinbase Exchange public market data under Coinbase Exchange API terms — Coinbase Exchange |
 | **CoinGecko** (`coingecko`) | `crypto.price` | CoinGecko free public API; attribution required — CoinGecko |
@@ -375,6 +376,7 @@ Encyclopaedias, structured knowledge, dictionaries, free and throwaway email dom
 
 | Provider | Capabilities | License / attribution |
 |---|---|---|
+| **Chrome website popularity** (`crux-popularity`) | `sites.rank`, `sites.compare_months` | CC BY 4.0 for the Chrome UX Report data by Google. The zakird/crux-top-lists copy states no license of its own. — Chrome UX Report by Google, copied by zakird/crux-top-lists |
 | **Datamuse** (`datamuse`) | `words.meanings`, `words.rhymes`, `words.suggestions` | Datamuse API terms — Datamuse |
 | **Domain Registration Records** (`domain-registration`) | `domains.get` | Service subject to the registry's Terms of Use: https://www.verisign.com/domain-names/registration-data-access-protocol/terms-service/index.xhtml — Verisign, the registry for .com and .net |
 | **Email domain lists** (`email-domain-lists`) | `domains.classify` | Public Suffix List MPL-2.0, Mail service catalog MIT, Site host catalog MIT, Disposable email domains blocklist CC0-1.0, FakeFilter BSD-3-Clause, University domains MIT, Free and disposable email domains MIT, Collected disposable email domains MIT — Mozilla Public Suffix List, disposable (GitHub), disposable-email-domains, FakeFilter by 7c, Hipo university domains and Microlink free-email-domains |

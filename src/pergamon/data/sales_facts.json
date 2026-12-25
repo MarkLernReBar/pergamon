@@ -61,7 +61,7 @@
    "match": [
     "\\b(?:licen[cs]ed|licen[cs]es?|liquor|newly opened|new (?:shops?|businesses|compan\\w+)|registered in (?:new york|colorado|delaware)|short[- ]term rentals?|child ?care cent\\w+|farmers markets?)\\b"
    ],
-   "exclude": "\\b(?:images?|photo\\w*|recordings?|sounds?|videos?|freely|openly|software|package|creative commons|data(?:set)?s?|driver|broker|adviser|npm|open source|music|patent|washington|contractors?|chicago|austin|seattle|calgary|colorado|delaware|los angeles|new york city|texas|tdlr|media|art|vehicles?|bank\\w*)\\b"
+   "exclude": "\\b(?:each year|every year|per year|surviv\\w*|images?|photo\\w*|recordings?|sounds?|videos?|freely|openly|software|package|creative commons|data(?:set)?s?|driver|broker|adviser|npm|open source|music|patent|washington|contractors?|chicago|austin|seattle|calgary|colorado|delaware|los angeles|new york city|texas|tdlr|media|art|vehicles?|bank\\w*)\\b"
   },
   {
    "id": "inspections",
@@ -392,6 +392,22 @@
    "exclude": "\\b(?:who (?:owns|registered)|trials?|protein|papers?|voters?|dns records?|npm|package|gov)\\b"
   },
   {
+   "id": "website_popularity",
+   "label": "How popular a company's website is",
+   "ask": "Which of these competitors has the most popular website",
+   "routes": [
+    "crux-popularity:sites.rank",
+    "crux-popularity:sites.compare_months"
+   ],
+   "needs": null,
+   "limits": "The top million web addresses worldwide, each month since February 2021, in bands such as the top 10,000. Counts Chrome page loads on computers and Android. Never gives a number of visits, a country or the reason for a change.",
+   "match": [
+    "\\b(?:website|web ?site|site|domain|web)\\b.*\\b(?:popular\\w*|audience|traffic|most visited|visitors)\\b",
+    "\\b(?:popular\\w*|audience|traffic|most visited)\\b.*\\b(?:websites?|web ?sites?|sites?|domains?)\\b"
+   ],
+   "exclude": "\\b(?:daily|interstate|right now|wikipedia|articles?|pageviews?|foot traffic|roads?|highways?|vehicles?|npm|package|papers?|parks?|camp\\w*|tourist|museums?|dns|construction|accidents?)\\b"
+  },
+  {
    "id": "market_size",
    "label": "How many businesses are in a market",
    "ask": "How many dentists are in Texas",
@@ -409,7 +425,26 @@
     "\\b(?:market siz\\w+|size of the market|total addressable|addressable market|business density|naics codes?)\\b",
     "\\b(?:zip codes?|counties|metros?|metro areas|states|territor(?:y|ies))\\b.*\\b(?:most|highest number of|densest)\\b.*\\b(?:business(?:es)?|compan(?:y|ies)|firms?|establishments?|shops?|stores?|restaurants?|offices?|dentists?|plumbers?|electricians?|contractors?|manufacturers?|agenc(?:y|ies)|salons?|gyms?|law firms|clinics?|bars|hotels?|warehouses?|roofers?|landscapers?|daycares?|dealers?(?:hips?)?|garages|bakeries|breweries|pharmacies|accountants|veterinarians|vets)\\b"
    ],
-   "exclude": "\\b(?:does (?:this|the|a|our)|do we|this (?:company|chain|bank|group|firm)|employees does|own|licen[cs]\\w*|permits?|uk|france|french|canada|europe\\w*|publicly traded|federal agenc(?:y|ies)|trucks?|beds?|complain\\w*|fail\\w*|inspections?|filings?|hiring)\\b"
+   "exclude": "\\b(?:start(?:s|ed)?|surviv\\w*|each year|every year|does (?:this|the|a|our)|do we|this (?:company|chain|bank|group|firm)|employees does|own|licen[cs]\\w*|permits?|uk|france|french|canada|europe\\w*|publicly traded|federal agenc(?:y|ies)|trucks?|beds?|complain\\w*|fail\\w*|inspections?|filings?|hiring)\\b"
+  },
+  {
+   "id": "market_growth",
+   "label": "Where companies and jobs are growing",
+   "ask": "Which metro areas add the most new construction companies",
+   "routes": [
+    "census-business-dynamics:growth.rank",
+    "census-business-dynamics:growth.trend",
+    "census-business-dynamics:firms.profile"
+   ],
+   "needs": null,
+   "limits": "US states, metros, counties and industries each year from 1978 to 2023. Gives new and closed firms and locations, jobs added and lost, firm age and size, and survival to five years for states and industries. Never names a company. Leaves out businesses with no employees.",
+   "match": [
+    "\\b(?:zip codes?|count(?:y|ies)|metros?|metro areas?|cities|states?|industr(?:y|ies)|territor(?:y|ies)|markets?|sectors?)\\b.*\\b(?:growing|growth|fastest|add(?:s|ed|ing)?|gain\\w*|losing|lost|most new|shrinking|start\\w*)\\b.*\\b(?:(?:business(?:es)?|compan(?:y|ies)|firms?|startups?|employers?|restaurants?|contractors?|shops?|stores?|clinics?)|jobs|locations)\\b",
+    "\\b(?:growing|growth|fastest|most new|shrinking)\\b.*\\b(?:business(?:es)?|compan(?:y|ies)|firms?|startups?|employers?|restaurants?|contractors?|shops?|stores?|clinics?)\\b.*\\b(?:zip codes?|count(?:y|ies)|metros?|metro areas?|cities|states?|industr(?:y|ies)|territor(?:y|ies)|markets?|sectors?)\\b",
+    "\\b(?:share|percent|percentage|how many|proportion) (?:of )?(?:new )?(?:business(?:es)?|compan(?:y|ies)|firms?|startups?|employers?|restaurants?|contractors?|shops?|stores?|clinics?)\\b.*\\b(?:surviv\\w*|fail|start|close|still open)\\b",
+    "\\b(?:business|firm|company|startup) (?:survival|formation|births?|deaths?|dynamism|failure rates?)\\b"
+   ],
+   "exclude": "\\b(?:population|licen[cs]\\w*|permits?|hiring|unemployment|wages?|salar\\w+|gdp|openings|trials?|patients?|papers?|uk|europe\\w*|canada|funding|raised|bank\\w*|weather|fleets?|trucks?)\\b"
   },
   {
    "id": "medical_practices",

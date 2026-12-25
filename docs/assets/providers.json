@@ -7368,6 +7368,74 @@
     ]
   },
   {
+    "id": "census-business-dynamics",
+    "name": "Census Business Dynamics",
+    "category": "Finance & markets",
+    "website": "https://www.census.gov/programs-surveys/bds.html",
+    "license": "U.S. Government work, public domain in the United States",
+    "credit": "U.S. Census Bureau, Business Dynamics Statistics",
+    "operations": [
+      {
+        "id": "growth.rank",
+        "summary": "Find which states, metro areas, counties or industries are growing fastest or adding the most new companies, new locations or jobs.",
+        "required": [
+          "rank"
+        ],
+        "optional": [
+          "state",
+          "metro",
+          "county",
+          "industry",
+          "rank_by",
+          "order",
+          "industry_digits",
+          "year",
+          "min_locations",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "rank": "metros",
+          "industry": "construction",
+          "limit": 3
+        }
+      },
+      {
+        "id": "growth.trend",
+        "summary": "See how many companies start, how many locations open and close and how many jobs are added each year in one state, metro area, county or industry.",
+        "required": [],
+        "optional": [
+          "state",
+          "metro",
+          "county",
+          "industry",
+          "from_year",
+          "to_year"
+        ],
+        "example": {
+          "county": "Travis County, TX",
+          "from_year": 2019
+        }
+      },
+      {
+        "id": "firms.profile",
+        "summary": "See what share of new companies survive one to five years, and how old and how large the companies in a state, metro area, county or industry are.",
+        "required": [],
+        "optional": [
+          "state",
+          "metro",
+          "county",
+          "industry",
+          "year"
+        ],
+        "example": {
+          "state": "TX",
+          "industry": "restaurants"
+        }
+      }
+    ]
+  },
+  {
     "id": "portal-data-cifor-icraf-org",
     "name": "Center for International Forestry Research (CIFOR) Data Catalog",
     "category": "Data catalogs",
@@ -8665,6 +8733,58 @@
           "kind": "publisher",
           "checked_on": "2026-12-12",
           "report": "verification/portals-20261212T160504886772.jsonl"
+        }
+      }
+    ]
+  },
+  {
+    "id": "crux-popularity",
+    "name": "Chrome website popularity",
+    "category": "Web & reference",
+    "website": "https://github.com/zakird/crux-top-lists",
+    "license": "CC BY 4.0 for the Chrome UX Report data by Google. The zakird/crux-top-lists copy states no license of its own.",
+    "credit": "Chrome UX Report by Google, copied by zakird/crux-top-lists",
+    "operations": [
+      {
+        "id": "sites.rank",
+        "summary": "How popular is this company's website? Compare competitors or keep only domains with a large or small web audience. Gives a popularity band, never a visit count.",
+        "required": [
+          "domains"
+        ],
+        "optional": [
+          "use_busiest_address",
+          "max_other_addresses",
+          "top",
+          "beyond"
+        ],
+        "example": {
+          "domains": [
+            "https://www.zillow.com/homes",
+            "redfin.com",
+            "stripe.com"
+          ]
+        }
+      },
+      {
+        "id": "sites.compare_months",
+        "summary": "Is this company's website becoming more or less popular? Compares its popularity band in two months, one year apart unless you choose.",
+        "required": [
+          "domains"
+        ],
+        "optional": [
+          "use_busiest_address",
+          "max_other_addresses",
+          "from_month",
+          "to_month",
+          "changed_only"
+        ],
+        "example": {
+          "domains": [
+            "redfin.com",
+            "claude.ai"
+          ],
+          "from_month": "2025-11",
+          "to_month": "2026-11"
         }
       }
     ]

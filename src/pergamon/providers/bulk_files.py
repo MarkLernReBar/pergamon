@@ -79,9 +79,14 @@ async def read_pieces(
     url: str,
     allowed_hosts: tuple[str, ...],
     max_bytes: int,
+    whole: bool = False,
     timeout_seconds: float = 120.0,
 ) -> AsyncIterator[FilePiece]:
-    """Yield a file from the first byte on. Stop iterating to leave the rest unread."""
+    """Yield a file from the first byte on. Stop iterating to leave the rest unread.
+
+    Set ``whole`` for a publisher that ignores ranges and always sends the entire file. Its reply
+    may then reach ``max_bytes``. Otherwise the usual response limit applies to each piece.
+    """
     size = min(PIECE_BYTES, settings.max_response_bytes)
     start = 0
     version: str | None = None
@@ -92,8 +97,7 @@ async def read_pieces(
             # A compressed reply would make byte offsets meaningless.
             headers={"Range": f"bytes={start}-{start + size - 1}", "Accept-Encoding": "identity"},
             timeout_seconds=timeout_seconds,
-            # Some publishers ignore the range and send the whole file at once.
-            max_bytes=max_bytes,
+            max_bytes=max_bytes if whole else None,
         )
         ensure_success(result, provider=provider)
         if start == 0:
@@ -129,6 +133,7 @@ async def read_file(
     url: str,
     allowed_hosts: tuple[str, ...],
     max_bytes: int,
+    whole: bool = False,
     timeout_seconds: float = 120.0,
 ) -> BulkFile:
     """Read one whole file. Parse it in a thread, then keep the result with ``remember``."""
@@ -141,6 +146,7 @@ async def read_file(
             url=url,
             allowed_hosts=allowed_hosts,
             max_bytes=max_bytes,
+            whole=whole,
             timeout_seconds=timeout_seconds,
         )
     ]

@@ -62,6 +62,7 @@ async def test_categories_api_exposes_counts_categories_and_keywords(settings) -
         "clinicaltrials",
         "cms-hospitals",
         "cms-ownership",
+        "cms-provider-metrics",
         "dailymed",
         "npi",
         "openfda",

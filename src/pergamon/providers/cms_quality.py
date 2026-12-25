@@ -1487,6 +1487,7 @@ class CmsQualityAdapter(SourceAdapter):
                         url=str(file.get("downloadURL")),
                         allowed_hosts=(HOST,),
                         max_bytes=_MAX_FILE_BYTES,
+                        whole=True,  # CMS ignores a request for a part.
                     )
                     rows = await asyncio.to_thread(_by_enrollment, found.content, columns)
                     del found

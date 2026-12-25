@@ -75,9 +75,11 @@ async def test_a_publisher_that_ignores_ranges_still_works(settings) -> None:
 async def test_ignored_ranges_use_the_limit_of_the_file(settings) -> None:
     settings.max_response_bytes = 64_000
     gateway = _gateway(settings, _serve([], ranges=False))
-    assert (await read_file(gateway, settings, **_options())).content == BODY
+    assert (await read_file(gateway, settings, whole=True, **_options())).content == BODY
     with pytest.raises(UpstreamResponseTooLarge):
-        await read_file(gateway, settings, **_options(max_bytes=len(BODY) - 1))
+        await read_file(gateway, settings, whole=True, **_options(max_bytes=len(BODY) - 1))
+    with pytest.raises(UpstreamResponseTooLarge):
+        await read_file(gateway, settings, **_options())
     with pytest.raises(UpstreamResponseTooLarge):
         await gateway.get(
             URL,

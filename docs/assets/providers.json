@@ -29435,6 +29435,86 @@
     ]
   },
   {
+    "id": "uk-find-a-tender",
+    "name": "Find a Tender (UK)",
+    "category": "Procurement & spending",
+    "website": "https://www.find-tender.service.gov.uk",
+    "license": "Open Government Licence v3.0",
+    "credit": "Contains public sector information licensed under the Open Government Licence v3.0. Source: Find a Tender, Cabinet Office.",
+    "operations": [
+      {
+        "id": "tenders.search",
+        "summary": "Which UK public tenders are open for my product or service, when do they close, what are they worth and who is the buyer contact? Also planned tenders and early market engagement.",
+        "required": [],
+        "optional": [
+          "query",
+          "buyer",
+          "cpv",
+          "region",
+          "category",
+          "min_value",
+          "max_value",
+          "days",
+          "published_to",
+          "limit",
+          "offset",
+          "stage",
+          "closing_within_days",
+          "small_business",
+          "sort"
+        ],
+        "example": {
+          "query": "cleaning",
+          "days": 2,
+          "published_to": "2026-12-22",
+          "stage": "all",
+          "limit": 2
+        }
+      },
+      {
+        "id": "awards.search",
+        "summary": "Who won UK public contracts for this service or from this buyer, for how much, and when does the contract end?",
+        "required": [],
+        "optional": [
+          "query",
+          "buyer",
+          "cpv",
+          "region",
+          "category",
+          "min_value",
+          "max_value",
+          "days",
+          "published_to",
+          "limit",
+          "offset",
+          "supplier",
+          "ends_after",
+          "ends_before",
+          "sort"
+        ],
+        "example": {
+          "query": "software",
+          "days": 2,
+          "published_to": "2026-12-22",
+          "limit": 2
+        }
+      },
+      {
+        "id": "notices.get",
+        "summary": "Show one UK tender or award notice in full, with buyer contact, lots, documents, winners and every later change or award.",
+        "required": [
+          "notice"
+        ],
+        "optional": [
+          "include_release"
+        ],
+        "example": {
+          "notice": "ocds-h6vhtk-07d11f"
+        }
+      }
+    ]
+  },
+  {
     "id": "uk-findthatcharity",
     "name": "findthatcharity.uk (UK charities)",
     "category": "Business & contacts",
@@ -85867,6 +85947,93 @@
     ]
   },
   {
+    "id": "uk-company-lists",
+    "name": "UK large employers and UK importers and exporters",
+    "category": "Business & contacts",
+    "website": "https://gender-pay-gap.service.gov.uk/viewing/download",
+    "license": "Open Government Licence v3.0 for both lists. The pay gap service applies it to all content and UK Trade Info to most of its content, unless stated otherwise.",
+    "credit": "Gender pay gap service, GOV.UK. © Crown copyright. HM Revenue and Customs, UK Trade Info. © Crown copyright",
+    "operations": [
+      {
+        "id": "employers.search",
+        "summary": "Which UK companies with 250 or more employees fit an industry, a town or a size band, and how many staff do they have?",
+        "required": [],
+        "optional": [
+          "name",
+          "industry",
+          "place",
+          "size",
+          "min_median_gap",
+          "submitted_late",
+          "year",
+          "sort",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "industry": "software",
+          "place": "Leeds",
+          "limit": 3
+        }
+      },
+      {
+        "id": "employers.get",
+        "summary": "How many employees does this UK company have, who signed its gender pay gap report and how did it change by year?",
+        "required": [],
+        "optional": [
+          "company_number",
+          "employer_id",
+          "name",
+          "from_year"
+        ],
+        "example": {
+          "company_number": "00502851"
+        }
+      },
+      {
+        "id": "traders.search",
+        "summary": "Which UK companies are importers or exporters of a given product, and where are they?",
+        "required": [],
+        "optional": [
+          "product",
+          "commodity_code",
+          "direction",
+          "name",
+          "place",
+          "months",
+          "include_tax_office_addresses",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "product": "coffee",
+          "direction": "import",
+          "place": "Harrogate",
+          "limit": 3
+        }
+      },
+      {
+        "id": "traders.get",
+        "summary": "Which products does this UK importer or exporter trade, and since when?",
+        "required": [],
+        "optional": [
+          "product",
+          "commodity_code",
+          "direction",
+          "trader_id",
+          "name",
+          "include_months",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "trader_id": 75933,
+          "product": "coffee"
+        }
+      }
+    ]
+  },
+  {
     "id": "portal-ckan-publishing-service-gov-uk",
     "name": "UK Open data portal",
     "category": "Data catalogs",
@@ -86011,7 +86178,7 @@
     "operations": [
       {
         "id": "trade.preview",
-        "summary": "Annual HS trade values by reporter, year, flow and commodity.",
+        "summary": "How much a country exports or imports of an HS commodity, such as cars, by year.",
         "required": [
           "reporter_code",
           "year"

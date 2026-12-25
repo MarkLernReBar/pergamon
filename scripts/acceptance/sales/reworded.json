@@ -114,5 +114,12 @@
  {"question": "which credit unions merged this year", "routes": ["ncua-credit-unions:institutions.changes"]},
  {"question": "CPA firms in Austin with more than 10 tax preparers", "routes": ["irs-tax-preparers:firms.search"]},
  {"question": "enrolled agents near 78701 with a phone", "routes": ["irs-tax-preparers:preparers.search"]},
- {"question": "which Texas cities have the most tax preparers", "routes": ["irs-tax-preparers:areas.rank"]}
+ {"question": "which Texas cities have the most tax preparers", "routes": ["irs-tax-preparers:areas.rank"]},
+ {"question": "British software firms with at least 1000 staff", "routes": ["uk-company-lists:employers.search"]},
+ {"question": "how big is this UK employer and who signed its pay gap report", "routes": ["uk-company-lists:employers.get"]},
+ {"question": "who imports bicycles into the UK", "routes": ["uk-company-lists:traders.search"]},
+ {"question": "what does this British company export", "routes": ["uk-company-lists:traders.get"]},
+ {"question": "open NHS tenders for cleaning", "routes": ["uk-find-a-tender:tenders.search"]},
+ {"question": "who won UK council contracts for software and when do they end", "routes": ["uk-find-a-tender:awards.search"]},
+ {"question": "was this UK tender cancelled or changed", "routes": ["uk-find-a-tender:notices.get"]}
 ]

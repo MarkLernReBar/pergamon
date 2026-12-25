@@ -6,11 +6,11 @@ and task cards by these categories.
 
 | Category | Providers | Operations | Task cards | What it covers |
 |---|---:|---:|---:|---|
-| **Business & contacts** | 31 | 59 | 25 | Company directories, startup lists, legal-entity registries, listed contacts, nonprofit records and tax returns, and professional registrations. |
+| **Business & contacts** | 32 | 63 | 29 | Company directories, startup lists, legal-entity registries, listed contacts, nonprofit records and tax returns, and professional registrations. |
 | **Licensing & compliance** | 3 | 4 | 3 | Occupational and business licenses, franchise-tax account status and local permit registers. |
 | **Finance & markets** | 25 | 56 | 28 | Company filings and the words inside them, financial statements, banks, exchange rates, crypto, business counts by industry, macro statistics and consumer complaints. |
 | **Government & law** | 19 | 30 | 13 | Local governments and school districts, legislation, parliaments, courts, regulations, recalls, patents, elections and government publications. |
-| **Procurement & spending** | 8 | 17 | 9 | Open bids, public contracts, tenders, awards, recipients, subcontractors, government spending and cloud products cleared for federal use. |
+| **Procurement & spending** | 9 | 20 | 12 | Open bids, public contracts, tenders, awards, recipients, subcontractors, government spending and cloud products cleared for federal use. |
 | **Jobs & careers** | 14 | 24 | 5 | Public job boards and employer vacancy pages. |
 | **Research & academia** | 22 | 39 | 11 | Scholarly papers, preprints, citations, research profiles and repositories. |
 | **Health & medicine** | 8 | 20 | 12 | Clinical trials, healthcare providers, medical practices, hospitals and their owners, drug labels, recalls and global health statistics. |
@@ -35,7 +35,7 @@ Company directories, startup lists, legal-entity registries, listed contacts, no
 
 **Example question:** Find a company's public directory profile, phone and listed contacts.
 
-**Keywords:** company, business, directory, contacts, email, phone, address, registry, LEI, VAT, CNPJ, nonprofit, charity, officers, professionals, screening, carrier, broker, startup, Y Combinator, Form 990, nonprofit pay, company owners, UCC, lien, benefits broker, insurer, 401(k) recordkeeper, tax preparer, CPA firm, accountant
+**Keywords:** company, business, directory, contacts, email, phone, address, registry, LEI, VAT, CNPJ, nonprofit, charity, officers, professionals, screening, carrier, broker, startup, Y Combinator, Form 990, nonprofit pay, company owners, UCC, lien, benefits broker, insurer, 401(k) recordkeeper, tax preparer, CPA firm, accountant, UK employer, importer, exporter
 
 **Task cards:** Verify a business · Look up a nonprofit · Find research institutions · Find breweries · Research business contacts · Check business registrations · Look up a phone prefix · Find a company's parent · List French companies by activity and department · Screen counterparties · Find companies by fleet size · Find startups by industry, size and city · …
 
@@ -83,11 +83,11 @@ Open bids, public contracts, tenders, awards, recipients, subcontractors, govern
 
 **Example question:** Find a federal contract award or public procurement notice.
 
-**Keywords:** procurement, tender, contract, award, grant, spending, recipient, buyer, notice, equipment sale, bid, solicitation, set-aside, FedRAMP, SAM.gov, subcontractor, prime contractor
+**Keywords:** procurement, tender, contract, award, grant, spending, recipient, buyer, notice, equipment sale, bid, solicitation, set-aside, FedRAMP, SAM.gov, subcontractor, prime contractor, UK tender, contract end date
 
-**Task cards:** Find public contracts · Trace federal spending · Check fleet equipment resale prices · Find a UK buyer's published contact mailbox · See which agencies cleared a cloud product · Find open US federal bids · Find FedRAMP audit firms · Find a federal contractor’s subcontractors · Rank the top federal contractors
+**Task cards:** Find public contracts · Trace federal spending · Check fleet equipment resale prices · Find a UK buyer's published contact mailbox · See which agencies cleared a cloud product · Find open US federal bids · Find FedRAMP audit firms · Find a federal contractor’s subcontractors · Rank the top federal contractors · Find open high-value UK tenders with the buyer contact · See who won UK public contracts and when they end · Read one UK tender notice and what happened to it
 
-**Provider examples:** `fedramp-marketplace`, `sam-opportunities`, `fleet-sales`, `ted`, `contracts-finder`
+**Provider examples:** `fedramp-marketplace`, `uk-find-a-tender`, `sam-opportunities`, `fleet-sales`, `ted`
 
 ### Jobs & careers
 

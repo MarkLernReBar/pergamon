@@ -3653,13 +3653,25 @@
   "kind": "lookup",
   "question": "Who is the buyer contact on this UK tender?",
   "fact": "contact",
-  "answer": "partial",
+  "answer": "full",
   "routes": [
+   "uk-find-a-tender:tenders.search",
    "contracts-finder:notices.buyer_contacts"
   ],
-  "call": null,
-  "expect": [],
-  "note": "Needs a notice ID from the search."
+  "call": {
+   "provider": "uk-find-a-tender",
+   "capability": "tenders.search",
+   "options": {
+    "query": "software",
+    "days": 2,
+    "published_to": "2026-12-22",
+    "limit": 2
+   }
+  },
+  "expect": [
+   "records.0.buyer_contact"
+  ],
+  "note": null
  },
  {
   "id": "s156",

@@ -4,11 +4,11 @@ Generated from the live provider registry. Do not edit by hand. Browse the [data
 
 | Category | Providers | Operations | What it covers |
 |---|---:|---:|---|
-| [Business & contacts](#business-contacts) | 31 | 59 | Company directories, startup lists, legal-entity registries, listed contacts, nonprofit records and tax returns, and professional registrations. |
+| [Business & contacts](#business-contacts) | 32 | 63 | Company directories, startup lists, legal-entity registries, listed contacts, nonprofit records and tax returns, and professional registrations. |
 | [Licensing & compliance](#licensing-compliance) | 3 | 4 | Occupational and business licenses, franchise-tax account status and local permit registers. |
 | [Finance & markets](#finance-markets) | 25 | 56 | Company filings and the words inside them, financial statements, banks, exchange rates, crypto, business counts by industry, macro statistics and consumer complaints. |
 | [Government & law](#government-law) | 19 | 30 | Local governments and school districts, legislation, parliaments, courts, regulations, recalls, patents, elections and government publications. |
-| [Procurement & spending](#procurement-spending) | 8 | 17 | Open bids, public contracts, tenders, awards, recipients, subcontractors, government spending and cloud products cleared for federal use. |
+| [Procurement & spending](#procurement-spending) | 9 | 20 | Open bids, public contracts, tenders, awards, recipients, subcontractors, government spending and cloud products cleared for federal use. |
 | [Jobs & careers](#jobs-careers) | 14 | 24 | Public job boards and employer vacancy pages. |
 | [Research & academia](#research-academia) | 22 | 39 | Scholarly papers, preprints, citations, research profiles and repositories. |
 | [Health & medicine](#health-medicine) | 8 | 20 | Clinical trials, healthcare providers, medical practices, hospitals and their owners, drug labels, recalls and global health statistics. |
@@ -59,6 +59,7 @@ Company directories, startup lists, legal-entity registries, listed contacts, no
 | **Recherche d'entreprises (France)** (`fr-recherche-entreprises`) | `companies.search`, `companies.get`, `companies.market` | Underlying INSEE SIRENE and INPI RNE data under Licence Ouverte 2.0 (Etalab); public API operated by DINUM — Annuaire des Entreprises (DINUM) |
 | **Research Organization Registry (ROR)** (`ror`) | `organizations.search`, `organizations.get` | CC0 1.0 — Research Organization Registry (ROR) |
 | **SEC IAPD Investment Adviser Search** (`iapd`) | `firms.search`, `individuals.search` | U.S. Government public disclosure data; verify registration status and disclosures on IAPD — U.S. Securities and Exchange Commission (SEC) / FINRA IAPD |
+| **UK large employers and UK importers and exporters** (`uk-company-lists`) | `employers.search`, `employers.get`, `traders.search`, `traders.get` | Open Government Licence v3.0 for both lists. The pay gap service applies it to all content and UK Trade Info to most of its content, unless stated otherwise. — Gender pay gap service, GOV.UK. © Crown copyright. HM Revenue and Customs, UK Trade Info. © Crown copyright |
 | **VIES VAT validation (European Commission)** (`eu-vies`) | `companies.vat_check` | European Commission public service information — European Commission (VIES) |
 | **Y Combinator company directory** (`yc-companies`) | `companies.search`, `companies.get` | No license is stated by the yc-oss/api repository. The records come from Y Combinator's public company directory. Check Y Combinator's terms before you republish them. — Y Combinator company directory, copied by yc-oss/api on GitHub |
 | **Yellow Pages Business Directory** (`yellowpages`) | `businesses.search`, `profiles.get` | Yellow Pages public directory listings; verify current terms and treat listed details as directory claims, not independently verified facts — Yellow Pages |
@@ -138,6 +139,7 @@ Open bids, public contracts, tenders, awards, recipients, subcontractors, govern
 | Provider | Capabilities | License / attribution |
 |---|---|---|
 | **FedRAMP Marketplace** (`fedramp-marketplace`) | `products.search`, `agencies.search`, `assessors.search`, `products.get` | U.S. Government public data. The repository states no license. Product descriptions are written by the vendors — FedRAMP Marketplace, U.S. General Services Administration (GSA) |
+| **Find a Tender (UK)** (`uk-find-a-tender`) | `tenders.search`, `awards.search`, `notices.get` | Open Government Licence v3.0 — Contains public sector information licensed under the Open Government Licence v3.0. Source: Find a Tender, Cabinet Office. |
 | **SAM.gov Contract Opportunities** (`sam-opportunities`) | `notices.search`, `notices.get` | U.S. Government work — SAM.gov (U.S. General Services Administration) |
 | **Seattle sold fleet equipment** (`fleet-sales`) | `equipment-sales.search` | Public Domain (City of Seattle open data, Socrata license id PUBLIC_DOMAIN) — City of Seattle |
 | **Tenders Electronic Daily (TED)** (`ted`) | `notices.search` | TED notice data reuse permitted with attribution (EU Decision 2011/833/EU) — Tenders Electronic Daily, Publications Office of the European Union |

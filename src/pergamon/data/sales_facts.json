@@ -346,7 +346,40 @@
    "match": [
     "\\b(?:how many (?:people|employees|workers|staff)|(?:employee|staff|worker) (?:count|size|numbers?)|headcount|(?:over|under|more than|at least) [\\d,]+ (?:workers|employees|staff|people)|workplace injur\\w+|injuries|workers? does)\\b"
    ],
-   "exclude": "\\b(?:ppp|paycheck protection|live|population|dentists?|lawyers?|football|soccer|nfl|nba|traffic|vehicle)\\b"
+   "exclude": "\\b(?:uk|british|england|scotland|wales|ppp|paycheck protection|live|population|dentists?|lawyers?|football|soccer|nfl|nba|traffic|vehicle)\\b"
+  },
+  {
+   "id": "uk_employers",
+   "label": "Size of large UK employers",
+   "ask": "UK software companies in Leeds with over 250 employees",
+   "routes": [
+    "uk-company-lists:employers.search",
+    "uk-company-lists:employers.get"
+   ],
+   "needs": null,
+   "limits": "UK employers with 250 or more staff, which must report each year. Gives a size band, not an exact count, with industry, address, signatory and pay gap. Smaller firms and Northern Ireland are mostly absent.",
+   "match": [
+    "\\b(?:uk|british|england|scotland|wales|scottish|welsh|london|leeds|manchester uk)\\b.*\\b(?:employees|employers?|staff|headcount|workers)\\b",
+    "\\b(?:employees|employers?|staff|headcount|workers)\\b.*\\b(?:uk|british|england|scotland|wales)\\b",
+    "\\bgender pay gap\\b"
+   ],
+   "exclude": "\\b(?:hiring|jobs?|vacanc\\w+|unemployment|papers?|trials?|patients?|new south wales|tenders?|connecticut|ontario|kentucky|charit\\w+|statistics|new england)\\b"
+  },
+  {
+   "id": "uk_traders",
+   "label": "UK importers and exporters by product",
+   "ask": "Which UK companies import coffee",
+   "routes": [
+    "uk-company-lists:traders.search",
+    "uk-company-lists:traders.get"
+   ],
+   "needs": null,
+   "limits": "UK goods trade by firm, product and month since 2016. HMRC gives no value, weight or country by firm. Firms selling to the EU were added in 2021 and firms buying from it in 2022.",
+   "match": [
+    "\\b(?:uk|british|england|scotland|wales|scottish|welsh)\\b.*\\b(?:imports?|exports?|importers?|exporters?|importing|exporting)\\b",
+    "\\b(?:imports?|exports?|importers?|exporters?|importing|exporting)\\b.*\\b(?:uk|british|england|scotland|wales)\\b"
+   ],
+   "exclude": "\\b(?:gdp|balance|deficit|statistics|value of|total|csv|new south wales|papers?|tariffs?)\\b"
   },
   {
    "id": "benefit_plans",
@@ -696,14 +729,33 @@
    "label": "Public tenders in the UK",
    "ask": "UK agencies buying software",
    "routes": [
-    "contracts-finder:notices.search"
+    "contracts-finder:notices.search",
+    "uk-find-a-tender:tenders.search",
+    "uk-find-a-tender:notices.get",
+    "contracts-finder:notices.buyer_contacts"
    ],
    "needs": null,
-   "limits": "UK Contracts Finder notices.",
+   "limits": "Contracts Finder for smaller English tenders and Find a Tender for high-value ones across the UK, with buyer contact, value and deadline. Find a Tender is read up to 31 days at a time. Both leave out many devolved and low-value tenders.",
    "match": [
-    "\\b(?:uk|british)\\b.*\\b(?:buying|tenders?|procur\\w+)\\b"
+    "\\b(?:uk|british|nhs)\\b.*\\b(?:buying|tenders?|procur\\w+|bids?)\\b|\\b(?:buying|tenders?|procur\\w+|bids?)\\b.*\\b(?:uk|british|nhs|england|scotland|wales)\\b"
    ],
-   "exclude": "\\bcontact\\b"
+   "exclude": "\\b(?:won|wins|winners?|awarded|contact on this uk tender)\\b"
+  },
+  {
+   "id": "awards_uk",
+   "label": "Who won UK public contracts and when they end",
+   "ask": "Who won UK public software contracts this month",
+   "routes": [
+    "uk-find-a-tender:awards.search",
+    "uk-find-a-tender:notices.get"
+   ],
+   "needs": null,
+   "limits": "High-value notices on Find a Tender since 2021, read up to 31 days at a time. Gives winner, value, end date and possible extensions. It is not a list of every live contract, and later changes show only on the notice itself.",
+   "match": [
+    "\\b(?:uk|british|nhs)\\b.*\\b(?:won|wins|winners?|awarded|contracts? (?:end|expir|renew)\\w*)\\b",
+    "\\b(?:won|wins|winners?|awarded)\\b.*\\b(?:uk|british|nhs)\\b"
+   ],
+   "exclude": "\\b(?:football|soccer|rugby|cricket|elections?|prizes?|grants?|medals?|papers?)\\b"
   },
   {
    "id": "sanctions",
@@ -928,7 +980,7 @@
   },
   {
    "id": "imports",
-   "label": "Import shipments by company",
+   "label": "Import shipments by company into the US",
    "source": "US bill-of-lading records, not free in bulk"
   },
   {

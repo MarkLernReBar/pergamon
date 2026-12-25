@@ -36,7 +36,10 @@
         "401(k) recordkeeper",
         "tax preparer",
         "CPA firm",
-        "accountant"
+        "accountant",
+        "UK employer",
+        "importer",
+        "exporter"
       ],
       "example_question": "Find a company's public directory profile, phone and listed contacts.",
       "providers": [
@@ -70,7 +73,8 @@
         "nonprofit-filings",
         "connecticut-registry",
         "form5500-services",
-        "irs-tax-preparers"
+        "irs-tax-preparers",
+        "uk-company-lists"
       ]
     },
     {
@@ -225,7 +229,9 @@
         "FedRAMP",
         "SAM.gov",
         "subcontractor",
-        "prime contractor"
+        "prime contractor",
+        "UK tender",
+        "contract end date"
       ],
       "example_question": "Find a federal contract award or public procurement notice.",
       "providers": [
@@ -236,7 +242,8 @@
         "usaspending",
         "sam-opportunities",
         "fedramp-marketplace",
-        "usaspending-recipients"
+        "usaspending-recipients",
+        "uk-find-a-tender"
       ]
     },
     {

@@ -59,6 +59,8 @@ from pergamon.providers import (
     technographics,
     transit_sources,
     trending_searches,
+    uk_company_lists,
+    uk_tenders,
     us_reports,
     version_docs,
     washington_bills,
@@ -238,6 +240,8 @@ def build_adapters(settings: Settings, http: HttpGateway) -> list[SourceAdapter]
         job_titles,
         credit_unions,
         tax_preparers,
+        uk_company_lists,
+        uk_tenders,
     ):
         adapters.extend(module.build_adapters(settings, http))
     adapters.extend(lakehouse.build_adapters(settings.lakehouse_dir))

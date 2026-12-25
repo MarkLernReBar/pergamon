@@ -7,7 +7,8 @@ description: Find public procurement notices and screen tenders for location, bu
 
 Use `research` with topic `tenders` and a concise procurement term. Separate
 Contracts Finder, TED and World Bank results. For an open UK opportunity use
-`contracts-finder:notices.search` with `status=Open`. Check CPV and publication
+`contracts-finder:notices.search` with `status=Open`. For high-value UK tenders use
+`uk-find-a-tender:tenders.search`, and `awards.search` for winners and end dates. Check CPV and publication
 filters on TED with `search_capabilities` before narrowing.
 
 For open US federal bids use `sam-opportunities:notices.search` with `execute`. Filter by words in

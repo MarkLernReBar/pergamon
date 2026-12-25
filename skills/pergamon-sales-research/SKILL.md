@@ -48,6 +48,8 @@ Use `execute` when you need rows or numbers. `read_records` shortens records for
 | Open jobs and hiring by team | `ats-intel:board.analyze`<br>`greenhouse:jobs.list`<br>`ashby:board.get`<br>`lever:postings.list`<br>`workday:jobs.search` | Needs the employer's own job board name. Small firms often have none. |
 | What a job title means: department, seniority and tools | `occupation-titles:titles.match`<br>`occupation-titles:occupations.get`<br>`occupation-titles:technology.occupations` | US occupations from the O*NET database, in English. Reads seniority from the words in the title. Describes a kind of job, never a named person or what one company uses. Some newer titles, such as RevOps, are not in it. |
 | Employee counts and workplace injuries | `osha-ita:establishments.search`<br>`dol-form5500:plans.search` | US sites that report to OSHA or have a benefit plan. Each needs a one-time local import. |
+| Size of large UK employers | `uk-company-lists:employers.search`<br>`uk-company-lists:employers.get` | UK employers with 250 or more staff, which must report each year. Gives a size band, not an exact count, with industry, address, signatory and pay gap. Smaller firms and Northern Ireland are mostly absent. |
+| UK importers and exporters by product | `uk-company-lists:traders.search`<br>`uk-company-lists:traders.get` | UK goods trade by firm, product and month since 2016. HMRC gives no value, weight or country by firm. Firms selling to the EU were added in 2021 and firms buying from it in 2022. |
 | Retirement and benefit plans | `dol-form5500:plans.search` | US plans that file Form 5500. Needs a one-time local import. |
 | Benefits broker, insurers, 401(k) recordkeeper and plan auditor | `form5500-services:plans.vendors`<br>`form5500-services:vendors.clients`<br>`form5500-services:renewals.search` | US employers that file the full Form 5500, mostly plans with 100 people or more. Names vendors, what they were paid and the policy dates, usually 7 to 19 months after the plan year ends. Property, liability and vehicle policies are not in it, and the short form names no vendors. |
 | Listed phones, addresses and contacts | `yellowpages:businesses.search`<br>`allbiz:businesses.search`<br>`bbb:businesses.search` | Directory listings can be old. Never present an email or title from one as verified. |
@@ -69,7 +71,8 @@ Use `execute` when you need rows or numbers. `read_records` shortens records for
 | US federal contracts and grants won | `usaspending:awards.search`<br>`usaspending:awards.get` | Awards already made. Open bids are in sam-opportunities. |
 | Federal contractor totals, parents and subcontractors | `usaspending-recipients:subawards.search`<br>`usaspending-recipients:recipients.top`<br>`usaspending-recipients:recipients.search` | Yearly award totals, parent and child companies, former names and reported subcontracts. Primes type subcontract amounts by hand, so read amount_check. Small subcontracts are not reported. |
 | Public tenders in Europe | `ted:notices.search` | Tenders above EU publication thresholds. |
-| Public tenders in the UK | `contracts-finder:notices.search` | UK Contracts Finder notices. |
+| Public tenders in the UK | `contracts-finder:notices.search`<br>`uk-find-a-tender:tenders.search`<br>`uk-find-a-tender:notices.get`<br>`contracts-finder:notices.buyer_contacts` | Contracts Finder for smaller English tenders and Find a Tender for high-value ones across the UK, with buyer contact, value and deadline. Find a Tender is read up to 31 days at a time. Both leave out many devolved and low-value tenders. |
+| Who won UK public contracts and when they end | `uk-find-a-tender:awards.search`<br>`uk-find-a-tender:notices.get` | High-value notices on Find a Tender since 2021, read up to 31 days at a time. Gives winner, value, end date and possible extensions. It is not a list of every live contract, and later changes show only on the notice itself. |
 | Sanctions and denied-party lists | `consolidated-screening-list:entities.search` | US export and sanctions lists. A name match needs an identity check. SAM.gov exclusions are separate. |
 | Court opinions that name a company | `courtlistener:opinions.search` | Published opinions only. Most lawsuits never reach one. Needs a free CourtListener token. Set `PERGAMON_COURTLISTENER_TOKEN`. |
 | Patents a company holds | `epo-patents:patents.by_applicant` | European publications. The applicant name must match the printed one. |
@@ -194,7 +197,7 @@ These counts never name a business. To get names, search a license table or a di
 - Star ratings of one health facility and drug company payments to doctors: CMS
 - Power plant output and utility areas: EIA
 - Equipment and business liens outside Connecticut: State UCC filings
-- Import shipments by company: US bill-of-lading records, not free in bulk
+- Import shipments by company into the US: US bill-of-lading records, not free in bulk
 - Names of investors in a private round: Company announcements
 - Revenue of most private companies: Not published
 - Private lease dates and vacancy: Not published

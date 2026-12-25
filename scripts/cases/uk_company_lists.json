@@ -1,0 +1,36 @@
+[
+  {
+    "provider": "uk-company-lists",
+    "capability": "employers.search",
+    "options": {
+      "industry": "software",
+      "place": "Leeds",
+      "limit": 3
+    }
+  },
+  {
+    "provider": "uk-company-lists",
+    "capability": "employers.get",
+    "options": {
+      "company_number": "00502851"
+    }
+  },
+  {
+    "provider": "uk-company-lists",
+    "capability": "traders.search",
+    "options": {
+      "product": "coffee",
+      "direction": "import",
+      "place": "Harrogate",
+      "limit": 3
+    }
+  },
+  {
+    "provider": "uk-company-lists",
+    "capability": "traders.get",
+    "options": {
+      "trader_id": 75933,
+      "product": "coffee"
+    }
+  }
+]

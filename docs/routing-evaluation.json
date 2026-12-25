@@ -253,7 +253,8 @@
         ],
         "results": [
           "ted/notices.search",
-          "eu-vies/companies.vat_check"
+          "eu-vies/companies.vat_check",
+          "uk-find-a-tender/tenders.search"
         ],
         "rank": 1,
         "correct": true
@@ -292,7 +293,7 @@
         "results": [
           "usaspending/awards.search",
           "usaspending/awards.get",
-          "usaspending-recipients/recipients.search"
+          "uk-find-a-tender/awards.search"
         ],
         "rank": 1,
         "correct": true
@@ -668,7 +669,7 @@
         "results": [
           "openbeautyfacts/products.get",
           "openfoodfacts/products.get",
-          "openfoodfacts/products.search"
+          "sba-loans/loans.rank"
         ],
         "rank": 1,
         "correct": true
@@ -680,6 +681,7 @@
         ],
         "results": [
           "nhtsa/recalls.by_vehicle",
+          "comtrade/trade.preview",
           "nhtsa/vehicles.decode_vin"
         ],
         "rank": null,
@@ -742,10 +744,10 @@
         ],
         "results": [
           "eurostat/unemployment.monthly",
-          "worldbank/indicators.series",
-          "dbnomics/observations.get"
+          "dbnomics/observations.get",
+          "worldbank/indicators.series"
         ],
-        "rank": 2,
+        "rank": 3,
         "correct": true
       },
       {
@@ -780,9 +782,7 @@
           "comtrade/trade.preview"
         ],
         "results": [
-          "comtrade/trade.preview",
-          "mbta/vehicles.by_route",
-          "nhtsa/recalls.by_vehicle"
+          "comtrade/trade.preview"
         ],
         "rank": 1,
         "correct": true
@@ -1344,8 +1344,7 @@
         ],
         "results": [
           "opentopodata/elevation.get",
-          "adsb-lol/aircraft.nearby",
-          "defillama/defi.chain"
+          "adsb-lol/aircraft.nearby"
         ],
         "rank": 1,
         "correct": true
@@ -1784,7 +1783,8 @@
         ],
         "results": [
           "gdelt/news.volume",
-          "gdelt/news.search"
+          "gdelt/news.search",
+          "google-trends-rss/searches.trending"
         ],
         "rank": 1,
         "correct": true
@@ -2878,7 +2878,9 @@
           "ted/notices.search"
         ],
         "results": [
-          "ted/notices.search"
+          "ted/notices.search",
+          "uk-find-a-tender/tenders.search",
+          "uk-find-a-tender/awards.search"
         ],
         "rank": 1,
         "correct": true
@@ -2891,7 +2893,7 @@
         "results": [
           "contracts-finder/notices.search",
           "sam-opportunities/notices.get",
-          "sam-opportunities/notices.search"
+          "uk-find-a-tender/awards.search"
         ],
         "rank": 1,
         "correct": true

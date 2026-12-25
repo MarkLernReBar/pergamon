@@ -1001,8 +1001,8 @@
    "access": "bulk_file",
    "category": "Finance & markets",
    "why": "Which firm and partner audits each public company, updated daily. Shows auditor changes and finance relationships.",
-   "limits": "Public companies only. Amended filings leave duplicates.",
-   "license": "PCAOB public data; confirm terms",
+   "limits": "On hold until PCAOB consents or the owner decides. Public companies only. Amended filings leave duplicates.",
+   "license": "PCAOB terms allow reuse with credit but forbid automated collection and commercial use without written consent",
    "evidence": "documented",
    "evidence_url": "https://pcaobus.org/resources/auditorsearch",
    "facts": [],
@@ -1232,53 +1232,6 @@
    ]
   },
   {
-   "id": "find-a-tender",
-   "name": "UK Find a Tender",
-   "tier": 2,
-   "value": {
-    "company": 3,
-    "contact": 3,
-    "market": 2
-   },
-   "effort": 1,
-   "integration": "new",
-   "access": "keyless",
-   "category": "Procurement & spending",
-   "why": "High-value UK tenders in the same open format as the installed Contracts Finder source, so the parser can be reused.",
-   "limits": "Documentation does not mention a key. Confirm.",
-   "license": "Open Government Licence v3.0",
-   "evidence": "documented",
-   "evidence_url": "https://www.find-tender.service.gov.uk/Developer/Documentation",
-   "facts": [
-    "tenders_uk",
-    "contacts"
-   ],
-   "closes": [],
-   "joins": [
-    "company_number"
-   ],
-   "people": "role",
-   "operations": [
-    {
-     "capability": "notices.search",
-     "kind": "event",
-     "fields": {
-      "name": "releases[].tender.title",
-      "start_at": "releases[].date",
-      "end_at": "releases[].tender.tenderPeriod.endDate",
-      "organizer": "releases[].buyer.name"
-     },
-     "identifiers": {
-      "ocid": "releases[].ocid"
-     },
-     "attributes": {
-      "value": "releases[].tender.value.amount",
-      "contacts": "releases[].parties[].contactPoint"
-     }
-    }
-   ]
-  },
-  {
    "id": "grants-gov",
    "name": "Grants.gov funding opportunities",
    "tier": 2,
@@ -1473,49 +1426,32 @@
   },
   {
    "id": "uk-employer-registers",
-   "name": "UK employer size, sponsor and payment registers",
+   "name": "UK sponsor and payment practice registers",
    "tier": 2,
    "value": {
-    "company": 3,
-    "contact": 2,
-    "market": 2
+    "company": 2,
+    "contact": 1,
+    "market": 1
    },
    "effort": 1,
    "integration": "new",
    "access": "bulk_file",
    "category": "Business & contacts",
-   "why": "Official size bands for UK employers of 250 or more, keyed to the company number, plus firms licensed to hire from abroad.",
-   "limits": "The CSV and yearly files are confirmed. The responsible person column and sponsor file are from prior knowledge.",
+   "why": "Firms licensed to hire from abroad, and how fast large UK firms pay suppliers. Employer size bands are already in uk-company-lists.",
+   "limits": "Both files are from prior knowledge. Not yet checked.",
    "license": "Open Government Licence v3.0",
    "evidence": "documented",
-   "evidence_url": "https://gender-pay-gap.service.gov.uk/viewing/download",
+   "evidence_url": "https://www.gov.uk/government/publications/register-of-licensed-sponsors-workers",
    "facts": [
-    "headcount",
     "hiring"
    ],
    "closes": [],
-   "new_fact": "UK employers by size band",
+   "new_fact": "UK firms licensed to hire from abroad",
    "joins": [
-    "company_number"
+    "address"
    ],
-   "people": "named",
+   "people": "none",
    "operations": [
-    {
-     "capability": "pay_gap.search",
-     "kind": "organization",
-     "fields": {
-      "name": "EmployerName",
-      "headquarters": "Address"
-     },
-     "identifiers": {
-      "company_number": "CompanyNumber"
-     },
-     "attributes": {
-      "employee_band": "EmployerSize",
-      "sic_codes": "SicCodes",
-      "responsible_person": "ResponsiblePerson"
-     }
-    },
     {
      "capability": "sponsors.search",
      "kind": "organization",
@@ -1525,51 +1461,6 @@
      },
      "attributes": {
       "visa_routes": "Route"
-     }
-    }
-   ]
-  },
-  {
-   "id": "uk-trade-info",
-   "name": "UK importers and exporters by product",
-   "tier": 2,
-   "value": {
-    "company": 3,
-    "contact": 0,
-    "market": 2
-   },
-   "effort": 1,
-   "integration": "new",
-   "access": "keyless",
-   "category": "Finance & markets",
-   "why": "Names UK firms that import or export a given product. The only free, named trade list found, since US bills of lading are sold.",
-   "limits": "UK goods trade only. No shipment values by company.",
-   "license": "Open Government Licence v3.0",
-   "evidence": "documented",
-   "evidence_url": "https://www.uktradeinfo.com/api-documentation",
-   "facts": [],
-   "closes": [
-    "imports"
-   ],
-   "new_fact": "UK importers and exporters of a product",
-   "joins": [
-    "address"
-   ],
-   "people": "none",
-   "operations": [
-    {
-     "capability": "traders.search",
-     "kind": "organization",
-     "fields": {
-      "name": "CompanyName",
-      "headquarters": "Address1",
-      "location": "PostCode"
-     },
-     "identifiers": {
-      "trader_id": "TraderId"
-     },
-     "attributes": {
-      "commodity_codes": "Exports[].CommodityId"
      }
     }
    ]

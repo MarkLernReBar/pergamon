@@ -23,6 +23,9 @@ only if the event to look for is unclear. Otherwise pick a route and preview it.
 | Areas and industries that add the most new companies | `census-business-dynamics:growth.rank` |
 | Employers whose health insurance renews in a month | `form5500-services:renewals.search` |
 | Industrial plants with a recent EPA violation or penalty | `epa-facilities:facilities.search` |
+| UK employers with 250 or more staff | `uk-company-lists:employers.search` |
+| UK importers and exporters of a product | `uk-company-lists:traders.search` |
+| UK contracts by winner and end date | `uk-find-a-tender:awards.search` |
 | CPA and tax firms by number of preparers | `irs-tax-preparers:firms.search` |
 | Credit unions by assets, members and growth | `ncua-credit-unions:institutions.search` |
 | Startups by industry, team size and city | `yc-companies:companies.search` |

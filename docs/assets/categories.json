@@ -34,12 +34,15 @@
       "401(k) recordkeeper",
       "tax preparer",
       "CPA firm",
-      "accountant"
+      "accountant",
+      "UK employer",
+      "importer",
+      "exporter"
     ],
     "example_question": "Find a company's public directory profile, phone and listed contacts.",
-    "provider_count": 31,
-    "operation_count": 59,
-    "task_count": 25,
+    "provider_count": 32,
+    "operation_count": 63,
+    "task_count": 29,
     "sample_providers": [
       "allbiz",
       "ares-cz",
@@ -175,18 +178,20 @@
       "FedRAMP",
       "SAM.gov",
       "subcontractor",
-      "prime contractor"
+      "prime contractor",
+      "UK tender",
+      "contract end date"
     ],
     "example_question": "Find a federal contract award or public procurement notice.",
-    "provider_count": 8,
-    "operation_count": 17,
-    "task_count": 9,
+    "provider_count": 9,
+    "operation_count": 20,
+    "task_count": 12,
     "sample_providers": [
       "fedramp-marketplace",
+      "uk-find-a-tender",
       "sam-opportunities",
       "fleet-sales",
-      "ted",
-      "contracts-finder"
+      "ted"
     ]
   },
   {

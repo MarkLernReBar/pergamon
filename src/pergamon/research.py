@@ -522,6 +522,7 @@ def _related(item: Primitive) -> list[ExecuteRequest]:
 _NOTED_SOURCES = frozenset({
     "fmcsa-fleets", "sec-form-d", "census-business-counts", "census-government-units",
     "dotgov-domains", "fedramp-marketplace", "cms-ownership", "sec-fulltext", "sam-opportunities",
+    "uk-company-lists", "uk-find-a-tender",
     "irs-tax-preparers", "ncua-credit-unions",
     "form5500-services", "epa-facilities", "occupation-titles",
     "crux-popularity", "census-business-dynamics",
@@ -661,6 +662,17 @@ _SOURCE_FACTS = {
         "employees_full_time", "branches", "asset_growth_percent", "member_growth_percent",
         "net_worth_ratio_percent", "chief_executive", "phone", "website", "vendor_sites",
         "now_at_its_address", "type", "credit_union", "street", "hours",
+    ),
+    "uk-company-lists": (
+        "size", "size_reported_for", "company_number", "industries", "address",
+        "responsible_person", "median_hourly_pay_gap_percent", "submitted_late", "reporting_year",
+        "statement_url", "imports", "exports", "products", "products_total", "trader_id",
+    ),
+    "uk-find-a-tender": (
+        "stage", "status", "organization", "buyer_contact", "contact_label", "value", "currency",
+        "deadline", "suppliers", "awarded_on", "start_date", "end_date", "latest_end_date",
+        "extension", "how_to_apply", "suitable_for_small_business", "location", "notice_type",
+        "reference",
     ),
     "osha-ita": (
         "establishment_name", "annual_average_employees", "total_hours_worked", "year_filing_for",

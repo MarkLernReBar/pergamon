@@ -522,6 +522,7 @@ def _related(item: Primitive) -> list[ExecuteRequest]:
 _NOTED_SOURCES = frozenset({
     "fmcsa-fleets", "sec-form-d", "census-business-counts", "census-government-units",
     "dotgov-domains", "fedramp-marketplace", "cms-ownership", "sec-fulltext", "sam-opportunities",
+    "us-lobbying",
     "grants-gov", "job-ad-tools",
     "france-bodacc", "census-geocoder",
     "fda-device-registrations", "all-the-places", "wordpress-plugins",
@@ -750,6 +751,10 @@ _SOURCE_FACTS = {
     "job-ad-tools": (
         "product", "vendor", "category", "how_named", "sentence", "job_title", "posted", "link",
         "company",
+    ),
+    "us-lobbying": (
+        "client", "firm", "amount", "period", "quarters", "issues", "agencies", "lobbyists",
+        "firms", "total", "state", "new_client",
     ),
     "osha-ita": (
         "establishment_name", "annual_average_employees", "total_hours_worked", "year_filing_for",

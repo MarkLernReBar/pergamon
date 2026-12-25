@@ -47,7 +47,7 @@ Put these in `~/.config/pergamon/.env`, one per line, then restart Claude Code. 
 ## What you get
 
 - **22 guides** in `skills/`, starting with [sales research](skills/pergamon-sales-research/SKILL.md) and [prospects](skills/pergamon-prospects/SKILL.md). [See them all](../../docs/skills.md).
-- **The Pergamon MCP server**, declared in `.mcp.json`, with five tools to keep your context small and 1,846 providers and 3,877 operations.
+- **The Pergamon MCP server**, declared in `.mcp.json`, with five tools to keep your context small and 1,847 providers and 3,880 operations.
 - **Commands.** `/pergamon:pergamon-research` investigates a question, `/pergamon:pergamon-providers` finds a source and `/pergamon:pergamon-execute` runs one operation.
 - **A research agent**, `pergamon-data-scout`, for longer lookups.
 

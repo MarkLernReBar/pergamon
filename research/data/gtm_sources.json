@@ -523,53 +523,6 @@
    ]
   },
   {
-   "id": "lobbying-disclosure",
-   "name": "US lobbying disclosures (LDA.gov)",
-   "tier": 2,
-   "value": {
-    "company": 3,
-    "contact": 2,
-    "market": 1
-   },
-   "effort": 1,
-   "integration": "new",
-   "access": "free_key",
-   "category": "Government & law",
-   "why": "What each company spends to influence policy, on which issues and through whom. Good for public affairs and regulated-industry accounts.",
-   "limits": "The old lda.senate.gov site closed after 2026-06-30. Confirm the lda.gov path. 15 calls a minute without a key.",
-   "license": "US government work",
-   "evidence": "documented",
-   "evidence_url": "https://lda.gov/api/tos/",
-   "facts": [],
-   "closes": [],
-   "new_fact": "Lobbying spend and issues",
-   "joins": [
-    "name"
-   ],
-   "people": "named",
-   "operations": [
-    {
-     "capability": "filings.search",
-     "kind": "filing",
-     "fields": {
-      "entity_name": "client.name",
-      "form_type": "filing_type_display",
-      "filed_at": "dt_posted"
-     },
-     "identifiers": {
-      "lda_filing_uuid": "filing_uuid"
-     },
-     "attributes": {
-      "income": "income",
-      "expenses": "expenses",
-      "registrant": "registrant.name",
-      "lobbyists": "lobbying_activities[].lobbyists",
-      "issues": "lobbying_activities[].general_issue_code_display"
-     }
-    }
-   ]
-  },
-  {
    "id": "dol-enforcement",
    "name": "US Labor Department enforcement cases",
    "tier": 2,

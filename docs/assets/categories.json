@@ -152,12 +152,13 @@
       ".gov",
       "public school",
       "college",
-      "university"
+      "university",
+      "lobbying"
     ],
     "example_question": "Find a court opinion, regulation, patent or parliamentary record.",
-    "provider_count": 20,
-    "operation_count": 34,
-    "task_count": 17,
+    "provider_count": 21,
+    "operation_count": 37,
+    "task_count": 20,
     "sample_providers": [
       "dotgov-domains",
       "census-government-units",

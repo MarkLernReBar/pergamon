@@ -897,9 +897,25 @@
     "\\b(?:open|available|upcoming|forecast(?:ed)?|new|current)\\b.*\\bgrants?\\b(?!\\s+thornton)",
     "\\bgrants?\\b.*\\b(?:open|available|apply|eligible|deadlines?|due|clos(?:e|es|ing)|pay for|forecast(?:ed)?)\\b",
     "\\bgrants\\.gov\\b",
-        "\\bgrant opportunit(?:y|ies)\\b"
+    "\\bgrant opportunit(?:y|ies)\\b"
    ],
    "exclude": "\\b(?:nih|won|winners?|received?|recipients?|thornton|stock|options?|uk|europe\\w*|canad\\w+|foundations?|papers?|patents?|nonprofits? (?:gives?|made)|who gets|hugh|cary)\\b"
+  },
+  {
+   "id": "lobbying",
+   "label": "Federal lobbying spend, issues and firms",
+   "ask": "How much does Pfizer spend on lobbying and through which firms",
+   "routes": [
+    "us-lobbying:clients.get",
+    "us-lobbying:clients.search",
+    "us-lobbying:firms.clients"
+   ],
+   "needs": null,
+   "limits": "US federal lobbying since 2008, by quarter. State lobbying is not included. Amounts under $5,000 are not shown and an amount is never split by issue. A long list needs a second call, and the note says when an answer is partial.",
+   "match": [
+    "\\blobby(?:ing|ists?|ied|ies)?\\b"
+   ],
+   "exclude": "\\b(?:hotel lobby|eu|brussels|europe\\w*|uk|papers?|stud(?:y|ies)|lobby (?:bar|furniture|design))\\b"
   },
   {
    "id": "federal_suppliers",

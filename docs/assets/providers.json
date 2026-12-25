@@ -88013,6 +88013,80 @@
     ]
   },
   {
+    "id": "us-lobbying",
+    "name": "US Lobbying Disclosures",
+    "category": "Government & law",
+    "website": "https://lda.gov/",
+    "license": "Public record. The LDA.gov API terms set no controls over end use. They ask users to give the date the data was retrieved and to state clearly that the “Senate Office of Public Records cannot vouch for the data or analyses derived from these data after the data have been retrieved from LDA.gov.” The content may not be modified and still be cited as LDA.gov, and the Senate seal may not be used. The API allows 15 requests a minute without a key. https://lda.gov/api/tos/",
+    "credit": "U.S. Senate Office of Public Records and Clerk of the House, LDA.gov",
+    "operations": [
+      {
+        "id": "clients.search",
+        "summary": "Which companies lobby on an issue such as cybersecurity or drug pricing, how much do they pay, and which companies just hired a lobbying firm?",
+        "required": [],
+        "optional": [
+          "year",
+          "quarter",
+          "issue",
+          "issue_area",
+          "company",
+          "firm",
+          "state",
+          "country",
+          "agency",
+          "former_post",
+          "new_clients",
+          "posted_from",
+          "min_amount",
+          "sort",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "issue": "drug pricing",
+          "state": "New Jersey",
+          "limit": 2
+        }
+      },
+      {
+        "id": "clients.get",
+        "summary": "How much does this company spend on lobbying each quarter, on which issues, through which lobbying firms, and who are its lobbyists?",
+        "required": [
+          "company"
+        ],
+        "optional": [
+          "year",
+          "quarter",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "company": "McDonalds",
+          "year": 2025,
+          "limit": 1
+        }
+      },
+      {
+        "id": "firms.clients",
+        "summary": "Which clients does this lobbying firm have, what does each client pay, and which clients are new this quarter?",
+        "required": [
+          "firm"
+        ],
+        "optional": [
+          "year",
+          "quarter",
+          "sort",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "firm": "Cozen OConnor",
+          "limit": 2
+        }
+      }
+    ]
+  },
+  {
     "id": "us-reports",
     "name": "US Reports (Caselaw Access Project)",
     "category": "Government & law",

@@ -196,7 +196,8 @@
         ".gov",
         "public school",
         "college",
-        "university"
+        "university",
+        "lobbying"
       ],
       "example_question": "Find a court opinion, regulation, patent or parliamentary record.",
       "providers": [
@@ -219,7 +220,8 @@
         "wa-bills",
         "census-government-units",
         "dotgov-domains",
-        "us-schools"
+        "us-schools",
+        "us-lobbying"
       ]
     },
     {

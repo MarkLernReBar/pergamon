@@ -46,6 +46,7 @@ from pergamon.providers import (
     lakehouse,
     licenses_sources,
     listed_homes,
+    lobbying,
     markets_sources,
     news_sources,
     nonprofit_filings,
@@ -264,6 +265,7 @@ def build_adapters(settings: Settings, http: HttpGateway) -> list[SourceAdapter]
         us_addresses,
         federal_grants,
         job_tools,
+        lobbying,
     ):
         adapters.extend(module.build_adapters(settings, http))
     adapters.extend(lakehouse.build_adapters(settings.lakehouse_dir))

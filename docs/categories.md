@@ -9,7 +9,7 @@ and task cards by these categories.
 | **Business & contacts** | 35 | 70 | 35 | Company directories, startup lists, legal-entity registries, listed contacts, nonprofit records and tax returns, and professional registrations. |
 | **Licensing & compliance** | 3 | 4 | 3 | Occupational and business licenses, franchise-tax account status and local permit registers. |
 | **Finance & markets** | 26 | 60 | 32 | Company filings and the words inside them, financial statements, banks, exchange rates, crypto, business counts by industry, macro statistics and consumer complaints. |
-| **Government & law** | 20 | 34 | 17 | Local governments and school districts, legislation, parliaments, courts, regulations, recalls, patents, elections and government publications. |
+| **Government & law** | 21 | 37 | 20 | Local governments and school districts, legislation, parliaments, courts, regulations, recalls, patents, elections and government publications. |
 | **Procurement & spending** | 11 | 24 | 15 | Open bids, public contracts, tenders, awards, recipients, subcontractors, government spending and cloud products cleared for federal use. |
 | **Jobs & careers** | 14 | 24 | 5 | Public job boards and employer vacancy pages. |
 | **Research & academia** | 22 | 39 | 11 | Scholarly papers, preprints, citations, research profiles and repositories. |
@@ -71,7 +71,7 @@ Local governments and school districts, legislation, parliaments, courts, regula
 
 **Example question:** Find a court opinion, regulation, patent or parliamentary record.
 
-**Keywords:** law, legislation, bill, parliament, congress, court, opinion, regulation, eCFR, Federal Register, recall, patent, election, campaign finance, safety, city, county, school district, special district, .gov, public school, college, university
+**Keywords:** law, legislation, bill, parliament, congress, court, opinion, regulation, eCFR, Federal Register, recall, patent, election, campaign finance, safety, city, county, school district, special district, .gov, public school, college, university, lobbying
 
 **Task cards:** Follow state bills · Track federal rules · Read court opinions · Explore parliaments · Check product recalls · Check a European patent publication · Find a Supreme Court case by citation · Read a historical US Reports opinion · Check a Washington State bill by number · Read the history of a Washington bill · Check a US political committee’s finances · List cities, counties and school districts · …
 

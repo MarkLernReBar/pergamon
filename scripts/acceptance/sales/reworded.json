@@ -161,5 +161,8 @@
  {"question": "who do I call about this federal grant opportunity", "routes": ["grants-gov:opportunities.get", "grants-gov:opportunities.search"]},
  {"question": "what SIEM does this bank run according to its job posts", "routes": ["job-ad-tools:tools.mentioned"]},
  {"question": "is this company moving off Splunk", "routes": ["job-ad-tools:tools.mentioned"]},
- {"question": "does this hospital's job ads mention Epic or Cerner", "routes": ["job-ad-tools:tools.mentioned"]}
+ {"question": "does this hospital's job ads mention Epic or Cerner", "routes": ["job-ad-tools:tools.mentioned"]},
+ {"question": "companies in Texas that lobby on data centers", "routes": ["us-lobbying:clients.search"]},
+ {"question": "who lobbies for this company in Washington", "routes": ["us-lobbying:clients.get", "us-lobbying:clients.search"]},
+ {"question": "client list of this lobbying firm and what they pay", "routes": ["us-lobbying:firms.clients"]}
 ]

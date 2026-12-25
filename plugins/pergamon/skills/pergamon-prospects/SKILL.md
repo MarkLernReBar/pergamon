@@ -34,6 +34,7 @@ only if the event to look for is unclear. Otherwise pick a route and preview it.
 | Companies with a newly cleared medical device | `fda-device-registrations:clearances.search` |
 | Chains that opened or closed stores | `all-the-places:brands.changes` |
 | WordPress plugin makers by installs | `wordpress-plugins:makers.search` |
+| Open federal grants and who can apply | `grants-gov:opportunities.search` |
 | French businesses that were sold or went insolvent | `france-bodacc:notices.search` |
 | CPA and tax firms by number of preparers | `irs-tax-preparers:firms.search` |
 | Credit unions by assets, members and growth | `ncua-credit-unions:institutions.search` |

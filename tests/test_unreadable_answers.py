@@ -31,8 +31,9 @@ REPLIES = {
 
 # These replies are true answers.
 ALLOWED = {
-    # Lists our own settings and contacts nobody.
+    # These list our own data and contact nobody.
     "feeds:feeds.list": {*REPLIES},
+    "job-ad-tools:tools.list": {*REPLIES},
     # These publishers send {} when nothing fits or the ID is unknown.
     "adviews:commercials.get": {"empty object"},
     "coingecko:crypto.price": {"empty object"},

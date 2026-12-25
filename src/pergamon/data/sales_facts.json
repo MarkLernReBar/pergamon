@@ -345,6 +345,24 @@
    "exclude": "\\b(?:energy|electricity|water|subprocessors?|open source|license|point[- ]of[- ]sale|health record|core banking|weather|customer data|package)\\b"
   },
   {
+   "id": "tools_in_ads",
+   "label": "SIEM, health record, ERP and other systems named in job ads",
+   "ask": "Which SIEM does this company name in its job ads",
+   "routes": [
+    "job-ad-tools:tools.mentioned",
+    "ats-intel:board.analyze"
+   ],
+   "needs": null,
+   "limits": "Reads the company's own open ads on public job boards, so it needs the board name or address. Gives the sentence, date and link. A company with no fitting ad may still use the product, and an ad can ask for experience with a tool the company does not run.",
+   "match": [
+    "\\bsiems?\\b",
+    "\\b(?:splunk|microsoft sentinel|qradar|crowdstrike|sentinelone|datadog|epic|cerner|athenahealth|netsuite|quickbooks|sage intacct|yardi|appfolio|buildium|workday)\\b.*\\b(?:job (?:ads?|posts?|postings?|listings?)|moving off|migrat\\w+|switching)\\b",
+    "\\b(?:moving off|migrating (?:from|off|to)|switching from|names?|mentions?)\\b.*\\b(?:splunk|sentinel|qradar|crowdstrike|epic|cerner|netsuite|quickbooks|yardi|appfolio|software|system)\\b.*\\b(?:ads?|jobs?|postings?)?",
+    "\\b(?:software|systems?|tools?|platforms?)\\b.*\\b(?:job (?:ads?|posts?|postings?|listings?|descriptions?))\\b"
+   ],
+   "exclude": "\\b(?:papers?|salar(?:y|ies)|engineer jobs|pay|package|vulnerabilit\\w+|cves?|stock|marketplace|apps?)\\b"
+  },
+  {
    "id": "wordpress_plugins",
    "label": "WordPress plugins, their makers and installs",
    "ask": "Which form plugins for WordPress have the most installs",
@@ -864,6 +882,24 @@
     "\\b(?:federal (?:contracts?|agencies buying|grants?)|defen[cs]e contracts?|government contracts? (?:won|awarded)|won?i?n(?:ning)? .*contracts?)\\b"
    ],
    "exclude": "\\b(?:uk|europe\\w*|nih|open|tenders?|city)\\b"
+  },
+  {
+   "id": "open_grants",
+   "label": "Open and forecast federal grants",
+   "ask": "Which open federal grants pay for school buses and who can apply",
+   "routes": [
+    "grants-gov:opportunities.search",
+    "grants-gov:opportunities.get"
+   ],
+   "needs": null,
+   "limits": "US federal grants only, with who may apply, amounts, deadlines and the agency contact. Forecasts can change. It does not say who won. Past awards are in usaspending.",
+   "match": [
+    "\\b(?:open|available|upcoming|forecast(?:ed)?|new|current)\\b.*\\bgrants?\\b(?!\\s+thornton)",
+    "\\bgrants?\\b.*\\b(?:open|available|apply|eligible|deadlines?|due|clos(?:e|es|ing)|pay for|forecast(?:ed)?)\\b",
+    "\\bgrants\\.gov\\b",
+        "\\bgrant opportunit(?:y|ies)\\b"
+   ],
+   "exclude": "\\b(?:nih|won|winners?|received?|recipients?|thornton|stock|options?|uk|europe\\w*|canad\\w+|foundations?|papers?|patents?|nonprofits? (?:gives?|made)|who gets|hugh|cary)\\b"
   },
   {
    "id": "federal_suppliers",

@@ -913,52 +913,6 @@
    ]
   },
   {
-   "id": "grants-gov",
-   "name": "Grants.gov funding opportunities",
-   "tier": 2,
-   "value": {
-    "company": 1,
-    "contact": 1,
-    "market": 2
-   },
-   "effort": 1,
-   "integration": "new",
-   "access": "keyless",
-   "category": "Procurement & spending",
-   "why": "Open federal grants. Tells sellers which nonprofits, schools and cities are about to get budget for a category.",
-   "limits": "Opportunities, not winners. USAspending has the winners.",
-   "license": "US government work",
-   "evidence": "unverified",
-   "evidence_url": "https://www.grants.gov/api",
-   "facts": [
-    "federal_contracts"
-   ],
-   "closes": [],
-   "new_fact": "Open federal grants",
-   "joins": [
-    "assistance_listing"
-   ],
-   "people": "none",
-   "operations": [
-    {
-     "capability": "opportunities.search",
-     "kind": "event",
-     "fields": {
-      "name": "title",
-      "start_at": "openDate",
-      "end_at": "closeDate",
-      "organizer": "agency"
-     },
-     "identifiers": {
-      "opportunity_id": "id"
-     },
-     "attributes": {
-      "status": "oppStatus"
-     }
-    }
-   ]
-  },
-  {
    "id": "legistar",
    "name": "City and county council agendas",
    "tier": 2,

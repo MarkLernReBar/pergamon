@@ -189,18 +189,20 @@
       "subcontractor",
       "prime contractor",
       "UK tender",
-      "contract end date"
+      "contract end date",
+      "grants",
+      "funding opportunities"
     ],
     "example_question": "Find a federal contract award or public procurement notice.",
-    "provider_count": 10,
-    "operation_count": 22,
-    "task_count": 13,
+    "provider_count": 11,
+    "operation_count": 24,
+    "task_count": 15,
     "sample_providers": [
       "fedramp-marketplace",
       "uk-find-a-tender",
+      "grants-gov",
       "sam-gov",
-      "sam-opportunities",
-      "fleet-sales"
+      "sam-opportunities"
     ]
   },
   {
@@ -593,12 +595,14 @@
       "model",
       "AI",
       "WordPress",
-      "plugin"
+      "plugin",
+      "siem",
+      "software in use"
     ],
     "example_question": "Check a package version, vulnerability, repository or release.",
-    "provider_count": 24,
-    "operation_count": 38,
-    "task_count": 15,
+    "provider_count": 25,
+    "operation_count": 40,
+    "task_count": 17,
     "sample_providers": [
       "ct-logs",
       "cisa",

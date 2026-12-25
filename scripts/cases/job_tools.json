@@ -1,0 +1,19 @@
+[
+  {
+    "provider": "job-ad-tools",
+    "capability": "tools.mentioned",
+    "options": {
+      "board": "greenhouse",
+      "account": "stripe",
+      "mentions": 1
+    }
+  },
+  {
+    "provider": "job-ad-tools",
+    "capability": "tools.list",
+    "options": {
+      "category": "siem",
+      "limit": 5
+    }
+  }
+]

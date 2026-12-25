@@ -8,7 +8,7 @@ Generated from the live provider registry. Do not edit by hand. Browse the [data
 | [Licensing & compliance](#licensing-compliance) | 3 | 4 | Occupational and business licenses, franchise-tax account status and local permit registers. |
 | [Finance & markets](#finance-markets) | 26 | 60 | Company filings and the words inside them, financial statements, banks, exchange rates, crypto, business counts by industry, macro statistics and consumer complaints. |
 | [Government & law](#government-law) | 20 | 34 | Local governments and school districts, legislation, parliaments, courts, regulations, recalls, patents, elections and government publications. |
-| [Procurement & spending](#procurement-spending) | 10 | 22 | Open bids, public contracts, tenders, awards, recipients, subcontractors, government spending and cloud products cleared for federal use. |
+| [Procurement & spending](#procurement-spending) | 11 | 24 | Open bids, public contracts, tenders, awards, recipients, subcontractors, government spending and cloud products cleared for federal use. |
 | [Jobs & careers](#jobs-careers) | 14 | 24 | Public job boards and employer vacancy pages. |
 | [Research & academia](#research-academia) | 22 | 39 | Scholarly papers, preprints, citations, research profiles and repositories. |
 | [Health & medicine](#health-medicine) | 11 | 28 | Clinical trials, healthcare providers, medical practices, hospitals and their owners, drug labels, recalls and global health statistics. |
@@ -21,7 +21,7 @@ Generated from the live provider registry. Do not edit by hand. Browse the [data
 | [Culture & arts](#culture-arts) | 10 | 19 | Museum artworks, music, television, historical advertising and image collections. |
 | [Books & libraries](#books-libraries) | 5 | 9 | Library catalogues, digitised books, archives and bibliographic records. |
 | [Sports & games](#sports-games) | 8 | 10 | Sports standings, game statistics, fantasy leagues, chess and game data. |
-| [Technology & software](#technology-software) | 24 | 38 | Software packages, repositories, vulnerabilities, releases, models and AI services. |
+| [Technology & software](#technology-software) | 25 | 40 | Software packages, repositories, vulnerabilities, releases, models and AI services. |
 | [Web & reference](#web-reference) | 10 | 17 | Encyclopaedias, structured knowledge, dictionaries, free and throwaway email domains, web rankings and pageviews. |
 | [Data catalogs](#data-catalogs) | 1,595 | 3,403 | Open-data portals and catalog adapters for finding dataset metadata and, where supported, rows. |
 
@@ -145,6 +145,7 @@ Open bids, public contracts, tenders, awards, recipients, subcontractors, govern
 |---|---|---|
 | **FedRAMP Marketplace** (`fedramp-marketplace`) | `products.search`, `agencies.search`, `assessors.search`, `products.get` | U.S. Government public data. The repository states no license. Product descriptions are written by the vendors — FedRAMP Marketplace, U.S. General Services Administration (GSA) |
 | **Find a Tender (UK)** (`uk-find-a-tender`) | `tenders.search`, `awards.search`, `notices.get` | Open Government Licence v3.0 — Contains public sector information licensed under the Open Government Licence v3.0. Source: Find a Tender, Cabinet Office. |
+| **Grants.gov funding opportunities** (`grants-gov`) | `opportunities.search`, `opportunities.get` | Records of the U.S. government. This product uses the Grants.gov API but is not endorsed or certified by the U.S. Department of Health and Human Services. Check the terms on www.grants.gov before you republish the records. — Grants.gov, U.S. Department of Health and Human Services |
 | **SAM.gov** (`sam-gov`) | `opportunities.search`, `contractors.search` | U.S. Government public data — U.S. General Services Administration (SAM.gov) |
 | **SAM.gov Contract Opportunities** (`sam-opportunities`) | `notices.search`, `notices.get` | U.S. Government work — SAM.gov (U.S. General Services Administration) |
 | **Seattle sold fleet equipment** (`fleet-sales`) | `equipment-sales.search` | Public Domain (City of Seattle open data, Socrata license id PUBLIC_DOMAIN) — City of Seattle |
@@ -386,6 +387,7 @@ Software packages, repositories, vulnerabilities, releases, models and AI servic
 | **PyPI** (`pypi`) | `packages.get`, `releases.get` | PyPI terms; package licenses vary — Python Package Index |
 | **RubyGems** (`rubygems`) | `gems.search` | RubyGems terms; gem licenses vary — RubyGems |
 | **Stack Exchange** (`stackexchange`) | `questions.search` | CC BY-SA; Stack Exchange API terms — Stack Exchange contributors |
+| **Systems mentioned in job ads** (`job-ad-tools`) | `tools.mentioned`, `tools.list` | Public job-board data. The ads belong to the employer and its content terms apply. — The hiring employer, through its public job board |
 | **Version-specific official documentation** (`version-docs`) | `readthedocs.resolve`, `readthedocs.versions`, `python.resolve` | Documentation URLs and build metadata; each docs site keeps its own licence — Read the Docs; Python Software Foundation (docs.python.org) |
 | **Web Stack Fingerprinting** (`web-tech`) | `stack.detect` | Public HTTP response metadata from target website. — Target website public HTTP response |
 | **WordPress plugin directory** (`wordpress-plugins`) | `plugins.search`, `plugins.get`, `makers.search`, `makers.get` | No terms of use or license for the data were found. api.wordpress.org/robots.txt says 'User-agent: * Disallow: /'. The API answers a bare call with a link to its public 'API Docs'. Listing text belongs to each plugin maker. Keep requests few. — WordPress.org plugin and theme directories, and the plugin makers |

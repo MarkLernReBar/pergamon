@@ -10,7 +10,7 @@ and task cards by these categories.
 | **Licensing & compliance** | 3 | 4 | 3 | Occupational and business licenses, franchise-tax account status and local permit registers. |
 | **Finance & markets** | 26 | 60 | 32 | Company filings and the words inside them, financial statements, banks, exchange rates, crypto, business counts by industry, macro statistics and consumer complaints. |
 | **Government & law** | 20 | 34 | 17 | Local governments and school districts, legislation, parliaments, courts, regulations, recalls, patents, elections and government publications. |
-| **Procurement & spending** | 10 | 22 | 13 | Open bids, public contracts, tenders, awards, recipients, subcontractors, government spending and cloud products cleared for federal use. |
+| **Procurement & spending** | 11 | 24 | 15 | Open bids, public contracts, tenders, awards, recipients, subcontractors, government spending and cloud products cleared for federal use. |
 | **Jobs & careers** | 14 | 24 | 5 | Public job boards and employer vacancy pages. |
 | **Research & academia** | 22 | 39 | 11 | Scholarly papers, preprints, citations, research profiles and repositories. |
 | **Health & medicine** | 11 | 28 | 18 | Clinical trials, healthcare providers, medical practices, hospitals and their owners, drug labels, recalls and global health statistics. |
@@ -23,7 +23,7 @@ and task cards by these categories.
 | **Culture & arts** | 10 | 19 | 10 | Museum artworks, music, television, historical advertising and image collections. |
 | **Books & libraries** | 5 | 9 | 1 | Library catalogues, digitised books, archives and bibliographic records. |
 | **Sports & games** | 8 | 10 | 4 | Sports standings, game statistics, fantasy leagues, chess and game data. |
-| **Technology & software** | 24 | 38 | 15 | Software packages, repositories, vulnerabilities, releases, models and AI services. |
+| **Technology & software** | 25 | 40 | 17 | Software packages, repositories, vulnerabilities, releases, models and AI services. |
 | **Web & reference** | 10 | 17 | 8 | Encyclopaedias, structured knowledge, dictionaries, free and throwaway email domains, web rankings and pageviews. |
 | **Data catalogs** | 1,595 | 3,403 | 100 | Open-data portals and catalog adapters for finding dataset metadata and, where supported, rows. |
 
@@ -83,11 +83,11 @@ Open bids, public contracts, tenders, awards, recipients, subcontractors, govern
 
 **Example question:** Find a federal contract award or public procurement notice.
 
-**Keywords:** procurement, tender, contract, award, grant, spending, recipient, buyer, notice, equipment sale, bid, solicitation, set-aside, FedRAMP, SAM.gov, subcontractor, prime contractor, UK tender, contract end date
+**Keywords:** procurement, tender, contract, award, grant, spending, recipient, buyer, notice, equipment sale, bid, solicitation, set-aside, FedRAMP, SAM.gov, subcontractor, prime contractor, UK tender, contract end date, grants, funding opportunities
 
 **Task cards:** Find public contracts · Trace federal spending · Check fleet equipment resale prices · Find a UK buyer's published contact mailbox · See which agencies cleared a cloud product · Find open US federal bids · Find FedRAMP audit firms · Find a federal contractor’s subcontractors · Rank the top federal contractors · Find open high-value UK tenders with the buyer contact · See who won UK public contracts and when they end · Read one UK tender notice and what happened to it · …
 
-**Provider examples:** `fedramp-marketplace`, `uk-find-a-tender`, `sam-gov`, `sam-opportunities`, `fleet-sales`
+**Provider examples:** `fedramp-marketplace`, `uk-find-a-tender`, `grants-gov`, `sam-gov`, `sam-opportunities`
 
 ### Jobs & careers
 
@@ -239,7 +239,7 @@ Software packages, repositories, vulnerabilities, releases, models and AI servic
 
 **Example question:** Check a package version, vulnerability, repository or release.
 
-**Keywords:** software, package, library, version, release, repository, GitHub, vulnerability, CVE, security, Docker, model, AI, WordPress, plugin
+**Keywords:** software, package, library, version, release, repository, GitHub, vulnerability, CVE, security, Docker, model, AI, WordPress, plugin, siem, software in use
 
 **Task cards:** Look up software packages · Read an npm package release · Check a Python package version · Inspect repositories · Read software release notes · Explore AI models · Check software support · Review software advisories · Find technical answers · Inspect company tech stacks · Compare model offerings · Check temporary email domains · …
 

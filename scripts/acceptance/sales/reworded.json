@@ -155,5 +155,11 @@
  {"question": "legal notices for a French company by SIREN", "routes": ["france-bodacc:companies.get", "france-bodacc:notices.search"]},
  {"question": "what metro area is this office address in", "routes": ["census-geocoder:addresses.match"]},
  {"question": "standardize a company address in Chicago", "routes": ["census-geocoder:addresses.match"]},
- {"question": "are these two addresses the same building", "routes": ["census-geocoder:addresses.match"]}
+ {"question": "are these two addresses the same building", "routes": ["census-geocoder:addresses.match"]},
+ {"question": "grants a small city can apply for to replace water pipes", "routes": ["grants-gov:opportunities.search"]},
+ {"question": "federal cybersecurity grants closing next month", "routes": ["grants-gov:opportunities.search"]},
+ {"question": "who do I call about this federal grant opportunity", "routes": ["grants-gov:opportunities.get", "grants-gov:opportunities.search"]},
+ {"question": "what SIEM does this bank run according to its job posts", "routes": ["job-ad-tools:tools.mentioned"]},
+ {"question": "is this company moving off Splunk", "routes": ["job-ad-tools:tools.mentioned"]},
+ {"question": "does this hospital's job ads mention Epic or Cerner", "routes": ["job-ad-tools:tools.mentioned"]}
 ]

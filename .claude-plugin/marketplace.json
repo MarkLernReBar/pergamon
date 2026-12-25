@@ -12,7 +12,7 @@
       "name": "pergamon",
       "source": "./plugins/pergamon",
       "displayName": "Pergamon",
-      "description": "Ask how many trucks a company runs, how big its warehouse is, what it raised or who it is hiring. Claude reads the public records across 1,844 sources and links every answer to its source. Free and open source.",
+      "description": "Ask how many trucks a company runs, how big its warehouse is, what it raised or who it is hiring. Claude reads the public records across 1,846 sources and links every answer to its source. Free and open source.",
       "category": "research",
       "keywords": [
         "public-records",

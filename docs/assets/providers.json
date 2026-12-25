@@ -32648,6 +32648,61 @@
     ]
   },
   {
+    "id": "grants-gov",
+    "name": "Grants.gov funding opportunities",
+    "category": "Procurement & spending",
+    "website": "https://www.grants.gov",
+    "license": "Records of the U.S. government. This product uses the Grants.gov API but is not endorsed or certified by the U.S. Department of Health and Human Services. Check the terms on www.grants.gov before you republish the records.",
+    "credit": "Grants.gov, U.S. Department of Health and Human Services",
+    "operations": [
+      {
+        "id": "opportunities.search",
+        "summary": "Which federal grants will pay for school buses, cybersecurity, water pipes or police equipment? See who can apply, how much money there is, the deadline, the agency contact and what is planned.",
+        "required": [],
+        "optional": [
+          "query",
+          "status",
+          "who_can_apply",
+          "listed_only",
+          "agency",
+          "category",
+          "funding_type",
+          "assistance_listing",
+          "closing_within_days",
+          "closes_from",
+          "closes_to",
+          "posted_within_days",
+          "min_award",
+          "max_award",
+          "min_total_funding",
+          "details",
+          "sort",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "query": "water infrastructure",
+          "who_can_apply": [
+            "city"
+          ],
+          "limit": 2
+        }
+      },
+      {
+        "id": "opportunities.get",
+        "summary": "What does this federal grant pay for, who can apply, how much is there and whom do I call? Get the full text, contacts, documents and changes for one opportunity number or ID.",
+        "required": [],
+        "optional": [
+          "opportunity_id",
+          "number"
+        ],
+        "example": {
+          "number": "EPA-OAR-OTAQ-26-01"
+        }
+      }
+    ]
+  },
+  {
     "id": "portal-opendata-grdf-fr",
     "name": "GRDF Open Data catalog",
     "category": "Data catalogs",
@@ -82864,6 +82919,50 @@
           "kind": "publisher",
           "checked_on": "2026-12-12",
           "report": "verification/portals-20261212T160504886772.jsonl"
+        }
+      }
+    ]
+  },
+  {
+    "id": "job-ad-tools",
+    "name": "Systems mentioned in job ads",
+    "category": "Technology & software",
+    "website": "https://github.com/MarkLernReBar/pergamon",
+    "license": "Public job-board data. The ads belong to the employer and its content terms apply.",
+    "credit": "The hiring employer, through its public job board",
+    "operations": [
+      {
+        "id": "tools.mentioned",
+        "summary": "Which SIEM, EHR, ERP, accounting or property management system does this company mention in its own job ads?",
+        "required": [
+          "account"
+        ],
+        "optional": [
+          "board",
+          "categories",
+          "products",
+          "mentions",
+          "max_ads",
+          "skip_ads"
+        ],
+        "example": {
+          "board": "greenhouse",
+          "account": "stripe",
+          "mentions": 1
+        }
+      },
+      {
+        "id": "tools.list",
+        "summary": "Which systems, such as SIEM, EHR and ERP products, can be recognised in a company's job ads?",
+        "required": [],
+        "optional": [
+          "query",
+          "category",
+          "limit"
+        ],
+        "example": {
+          "category": "siem",
+          "limit": 5
         }
       }
     ]

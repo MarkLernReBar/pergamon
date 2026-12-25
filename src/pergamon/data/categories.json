@@ -245,7 +245,9 @@
         "subcontractor",
         "prime contractor",
         "UK tender",
-        "contract end date"
+        "contract end date",
+        "grants",
+        "funding opportunities"
       ],
       "example_question": "Find a federal contract award or public procurement notice.",
       "providers": [
@@ -258,7 +260,8 @@
         "fedramp-marketplace",
         "usaspending-recipients",
         "uk-find-a-tender",
-        "sam-gov"
+        "sam-gov",
+        "grants-gov"
       ]
     },
     {
@@ -678,7 +681,9 @@
         "model",
         "AI",
         "WordPress",
-        "plugin"
+        "plugin",
+        "siem",
+        "software in use"
       ],
       "example_question": "Check a package version, vulnerability, repository or release.",
       "providers": [
@@ -705,7 +710,8 @@
         "trust-center",
         "version-docs",
         "web-tech",
-        "wordpress-plugins"
+        "wordpress-plugins",
+        "job-ad-tools"
       ]
     },
     {

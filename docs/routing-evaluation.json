@@ -2818,7 +2818,7 @@
         "results": [
           "usaspending/awards.search",
           "usaspending/awards.get",
-          "usaspending-recipients/recipients.top"
+          "sam-opportunities/notices.search"
         ],
         "rank": 1,
         "correct": true
@@ -2880,9 +2880,7 @@
           "ted/notices.search"
         ],
         "results": [
-          "ted/notices.search",
-          "uk-find-a-tender/tenders.search",
-          "uk-find-a-tender/awards.search"
+          "ted/notices.search"
         ],
         "rank": 1,
         "correct": true

@@ -359,6 +359,22 @@
    "exclude": "\\b(?:send|deliverab\\w+|template|campaign|verify that|papers?|laws?|spf|dmarc)\\b"
   },
   {
+   "id": "domain_age",
+   "label": "When a web address was registered",
+   "ask": "How old is stripe.com",
+   "routes": [
+    "domain-registration:domains.get"
+   ],
+   "needs": null,
+   "limits": "One .com or .net address at a time, with registrar, dates and status. It never names the owner. A domain can be older than the company that uses it. The registry forbids bulk lookups and marketing use.",
+   "match": [
+    "\\b(?:domain|website|web address|url)\\b.*\\b(?:age|old|registered|registrar|created|expires?|expir\\w+)\\b",
+    "\\b(?:how old|when was|registrar|age)\\b.*(?:\\b(?:domain|website|web address)\\b|\\.(?:com|net)\\b)",
+    "\\bwhois\\b"
+   ],
+   "exclude": "\\b(?:who (?:owns|registered)|trials?|protein|papers?|voters?|dns records?|npm|package|gov)\\b"
+  },
+  {
    "id": "market_size",
    "label": "How many businesses are in a market",
    "ask": "How many dentists are in Texas",

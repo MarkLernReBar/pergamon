@@ -1,0 +1,9 @@
+[
+ {
+  "provider": "domain-registration",
+  "capability": "domains.get",
+  "options": {
+   "domain": "stripe.com"
+  }
+ }
+]

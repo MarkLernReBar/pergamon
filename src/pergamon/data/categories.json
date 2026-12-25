@@ -657,7 +657,9 @@
         "pageviews",
         "encyclopedic",
         "email domain",
-        "public suffix"
+        "public suffix",
+        "domain age",
+        "registrar"
       ],
       "example_question": "Look up a Wikipedia page, Wikidata entity, dictionary word or web ranking.",
       "providers": [
@@ -668,7 +670,8 @@
         "wikimedia-pageviews",
         "wikidata",
         "wikipedia",
-        "email-domain-lists"
+        "email-domain-lists",
+        "domain-registration"
       ]
     },
     {

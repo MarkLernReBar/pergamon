@@ -24,7 +24,7 @@ and task cards by these categories.
 | **Books & libraries** | 5 | 9 | 1 | Library catalogues, digitised books, archives and bibliographic records. |
 | **Sports & games** | 8 | 10 | 4 | Sports standings, game statistics, fantasy leagues, chess and game data. |
 | **Technology & software** | 23 | 34 | 13 | Software packages, repositories, vulnerabilities, releases, models and AI services. |
-| **Web & reference** | 8 | 14 | 5 | Encyclopaedias, structured knowledge, dictionaries, free and throwaway email domains, web rankings and pageviews. |
+| **Web & reference** | 9 | 15 | 6 | Encyclopaedias, structured knowledge, dictionaries, free and throwaway email domains, web rankings and pageviews. |
 | **Data catalogs** | 1,595 | 3,403 | 100 | Open-data portals and catalog adapters for finding dataset metadata and, where supported, rows. |
 
 ## Category guide
@@ -251,11 +251,11 @@ Encyclopaedias, structured knowledge, dictionaries, free and throwaway email dom
 
 **Example question:** Look up a Wikipedia page, Wikidata entity, dictionary word or web ranking.
 
-**Keywords:** reference, encyclopedia, Wikipedia, Wikidata, dictionary, word, rhyme, web traffic, rank, pageviews, encyclopedic, email domain, public suffix
+**Keywords:** reference, encyclopedia, Wikipedia, Wikidata, dictionary, word, rhyme, web traffic, rank, pageviews, encyclopedic, email domain, public suffix, domain age, registrar
 
-**Task cards:** Look up a topic · Look up a word · Compare web popularity · Check a GOV.UK search position · Tell work email domains from free and throwaway ones
+**Task cards:** Look up a topic · Look up a word · Compare web popularity · Check a GOV.UK search position · Tell work email domains from free and throwaway ones · Check how old a web address is
 
-**Provider examples:** `datamuse`, `email-domain-lists`, `dictionaryapi`, `govuk-search`, `tranco`
+**Provider examples:** `datamuse`, `domain-registration`, `email-domain-lists`, `dictionaryapi`, `govuk-search`
 
 ### Data catalogs
 

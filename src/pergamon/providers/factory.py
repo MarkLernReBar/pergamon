@@ -18,6 +18,7 @@ from pergamon.providers import (
     commerce_sources,
     creator_sources,
     culture_sources,
+    domain_registration,
     earth_sources,
     email_domains,
     entertainment_sources,
@@ -218,6 +219,7 @@ def build_adapters(settings: Settings, http: HttpGateway) -> list[SourceAdapter]
         cms_quality,
         federal_suppliers,
         nonprofit_filings,
+        domain_registration,
     ):
         adapters.extend(module.build_adapters(settings, http))
     adapters.extend(lakehouse.build_adapters(settings.lakehouse_dir))

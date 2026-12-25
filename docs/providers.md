@@ -22,7 +22,7 @@ Generated from the live provider registry. Do not edit by hand. Browse the [data
 | [Books & libraries](#books-libraries) | 5 | 9 | Library catalogues, digitised books, archives and bibliographic records. |
 | [Sports & games](#sports-games) | 8 | 10 | Sports standings, game statistics, fantasy leagues, chess and game data. |
 | [Technology & software](#technology-software) | 23 | 34 | Software packages, repositories, vulnerabilities, releases, models and AI services. |
-| [Web & reference](#web-reference) | 8 | 14 | Encyclopaedias, structured knowledge, dictionaries, free and throwaway email domains, web rankings and pageviews. |
+| [Web & reference](#web-reference) | 9 | 15 | Encyclopaedias, structured knowledge, dictionaries, free and throwaway email domains, web rankings and pageviews. |
 | [Data catalogs](#data-catalogs) | 1,595 | 3,403 | Open-data portals and catalog adapters for finding dataset metadata and, where supported, rows. |
 
 ## Business & contacts
@@ -374,6 +374,7 @@ Encyclopaedias, structured knowledge, dictionaries, free and throwaway email dom
 | Provider | Capabilities | License / attribution |
 |---|---|---|
 | **Datamuse** (`datamuse`) | `words.meanings`, `words.rhymes`, `words.suggestions` | Datamuse API terms — Datamuse |
+| **Domain Registration Records** (`domain-registration`) | `domains.get` | Service subject to the registry's Terms of Use: https://www.verisign.com/domain-names/registration-data-access-protocol/terms-service/index.xhtml — Verisign, the registry for .com and .net |
 | **Email domain lists** (`email-domain-lists`) | `domains.classify` | Public Suffix List MPL-2.0, Mail service catalog MIT, Site host catalog MIT, Disposable email domains blocklist CC0-1.0, FakeFilter BSD-3-Clause, University domains MIT, Free and disposable email domains MIT, Collected disposable email domains MIT — Mozilla Public Suffix List, disposable (GitHub), disposable-email-domains, FakeFilter by 7c, Hipo university domains and Microlink free-email-domains |
 | **Free Dictionary API** (`dictionaryapi`) | `entries.get` | Dictionary API terms; source dictionary rights vary — Free Dictionary API |
 | **GOV.UK Search** (`govuk-search`) | `pages.rank` | Open Government Licence v3.0 (GOV.UK content; logos and crests are excluded) — Contains public sector information licensed under the Open Government Licence v3.0. GOV.UK, Government Digital Service. |

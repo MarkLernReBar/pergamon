@@ -85,5 +85,7 @@
  {"question": "outside vendors a nonprofit pays the most", "routes": ["nonprofit-filings:contractors.list"]},
  {"question": "who does the Ford Foundation give grants to", "routes": ["nonprofit-filings:grants.list"]},
  {"question": "subcontractors that work for Leidos", "routes": ["usaspending-recipients:subawards.search"]},
- {"question": "top cybersecurity contractors at DHS", "routes": ["usaspending-recipients:recipients.top"]}
+ {"question": "top cybersecurity contractors at DHS", "routes": ["usaspending-recipients:recipients.top"]},
+ {"question": "how old is the domain acme.com", "routes": ["domain-registration:domains.get"]},
+ {"question": "when does this website address expire", "routes": ["domain-registration:domains.get"]}
 ]

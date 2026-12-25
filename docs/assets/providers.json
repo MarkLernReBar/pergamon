@@ -25818,6 +25818,27 @@
     ]
   },
   {
+    "id": "domain-registration",
+    "name": "Domain Registration Records",
+    "category": "Web & reference",
+    "website": "https://www.verisign.com/domain-names/registration-data-access-protocol/index.xhtml",
+    "license": "Service subject to the registry's Terms of Use: https://www.verisign.com/domain-names/registration-data-access-protocol/terms-service/index.xhtml",
+    "credit": "Verisign, the registry for .com and .net",
+    "operations": [
+      {
+        "id": "domains.get",
+        "summary": "Check when a .com or .net domain name was registered, how old it is, when it expires and which registrar holds it.",
+        "required": [
+          "domain"
+        ],
+        "optional": [],
+        "example": {
+          "domain": "stripe.com"
+        }
+      }
+    ]
+  },
+  {
     "id": "portal-data-issy-com",
     "name": "Données d Issy-les-Moulineaux",
     "category": "Data catalogs",

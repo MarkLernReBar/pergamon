@@ -579,18 +579,20 @@
       "pageviews",
       "encyclopedic",
       "email domain",
-      "public suffix"
+      "public suffix",
+      "domain age",
+      "registrar"
     ],
     "example_question": "Look up a Wikipedia page, Wikidata entity, dictionary word or web ranking.",
-    "provider_count": 8,
-    "operation_count": 14,
-    "task_count": 5,
+    "provider_count": 9,
+    "operation_count": 15,
+    "task_count": 6,
     "sample_providers": [
       "datamuse",
+      "domain-registration",
       "email-domain-lists",
       "dictionaryapi",
-      "govuk-search",
-      "tranco"
+      "govuk-search"
     ]
   },
   {

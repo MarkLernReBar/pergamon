@@ -677,58 +677,6 @@
    ]
   },
   {
-   "id": "rdap",
-   "name": "Domain registration (RDAP)",
-   "tier": 1,
-   "value": {
-    "company": 2,
-    "contact": 0,
-    "market": 0
-   },
-   "effort": 1,
-   "integration": "new",
-   "access": "keyless",
-   "category": "Web & reference",
-   "why": "Domain age, registrar and expiry. A cheap check that a lead's domain is real, and a clue to a new company or rebrand.",
-   "limits": "Owner details are redacted almost everywhere. Route by top-level domain from the IANA list with a fixed host list.",
-   "license": "Registry terms; no bulk or marketing use of contact data",
-   "evidence": "live",
-   "evidence_url": "https://rdap.verisign.com/com/v1/domain/stripe.com",
-   "facts": [
-    "software"
-   ],
-   "closes": [],
-   "joins": [
-    "domain"
-   ],
-   "people": "none",
-   "operations": [
-    {
-     "capability": "domains.get",
-     "kind": "entity",
-     "fields": {
-      "entity_type": "=domain",
-      "name": "ldhName"
-     },
-     "identifiers": {
-      "domain": "ldhName"
-     },
-     "attributes": {
-      "registered_on": "events[registration]",
-      "registrar": "entities[registrar]",
-      "status": "status"
-     },
-     "sample": {
-      "ldhName": "STRIPE.COM",
-      "status": [
-       "client delete prohibited",
-       "server delete prohibited"
-      ]
-     }
-    }
-   ]
-  },
-  {
    "id": "fmcsa-contacts",
    "name": "FMCSA fleet officers and contact fields",
    "tier": 1,

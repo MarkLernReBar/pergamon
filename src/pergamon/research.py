@@ -519,6 +519,7 @@ def _related(item: Primitive) -> list[ExecuteRequest]:
 _NOTED_SOURCES = frozenset({
     "fmcsa-fleets", "sec-form-d", "census-business-counts", "census-government-units",
     "dotgov-domains", "fedramp-marketplace", "cms-ownership", "sec-fulltext", "sam-opportunities",
+    "domain-registration",
     "nonprofit-filings", "cms-provider-metrics",
     "yc-companies", "email-domain-lists",
 })
@@ -600,6 +601,10 @@ _SOURCE_FACTS = {
         "rank", "amount", "amount_last_12_months", "amount_last_12_months_as_parent", "is_parent",
         "label", "other_names", "parent_companies", "subaward_type", "fiscal_year", "amount_check",
         "prime_recipient", "prime_award_amount", "awarding_sub_agency", "naics",
+    ),
+    "domain-registration": (
+        "registered", "registered_at", "expires_at", "age_years", "age_days", "registrar",
+        "status", "status_meanings", "name_servers",
     ),
     "osha-ita": (
         "establishment_name", "annual_average_employees", "total_hours_worked", "year_filing_for",

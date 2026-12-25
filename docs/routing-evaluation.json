@@ -1217,7 +1217,8 @@
           "nuget/packages.search"
         ],
         "results": [
-          "nuget/packages.search"
+          "nuget/packages.search",
+          "domain-registration/domains.get"
         ],
         "rank": 1,
         "correct": true
@@ -1832,6 +1833,7 @@
           "none"
         ],
         "results": [
+          "domain-registration/domains.get",
           "email-domain-lists/domains.classify"
         ],
         "rank": null,
@@ -2230,9 +2232,9 @@
           "europepmc/articles.search"
         ],
         "results": [
+          "crossref/articles.search",
           "arxiv/papers.search",
-          "arxiv/papers.get",
-          "crossref/articles.search"
+          "arxiv/papers.get"
         ],
         "rank": null,
         "correct": false
@@ -2675,7 +2677,8 @@
         ],
         "results": [
           "email-domain-lists/domains.classify",
-          "disposable-domains/domains.check"
+          "disposable-domains/domains.check",
+          "domain-registration/domains.get"
         ],
         "rank": 2,
         "correct": true

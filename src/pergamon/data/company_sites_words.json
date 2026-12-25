@@ -2,12 +2,12 @@
  "numbers": {
   "units_managed": {
    "nouns": "rental units|apartment units|apartment homes|rental homes|rental properties|vacation rentals|single[- ]family homes|units|doors|homes|apartments|rentals|properties|condos|condominiums|hoas|associations|communities",
-   "needs": "manag|portfolio|oversee|under our care|rental|look(?:s|ing)? after|car(?:e|es|ing) for|units?[- ](?:portfolio|manage)",
+   "needs": "manag|portfolio|oversee|under our care|rental|look(?:s|ing)? after|car(?:e|es|ing) for|owned and operated|own and operate|units?[- ](?:portfolio|manage)",
    "adjectives": "managed|rental|residential|multifamily|multi-family|single-family|commercial|vacation|affordable|student|apartment|condo|condominium|townhome|homeowner|community|hoa|investment",
    "pages": "portfolio|property management|management services",
    "one": "unit|door|home|apartment|rental|property|association|community",
    "bodies": "portfolio",
-   "verbs": "looks? after|cares? for|look(?:ing)? after|caring for|maintains?|provid(?:es?|ing) (?:[\\w,&-]+ ){0,5}?management (?:services? )?(?:for|to|of)"
+   "verbs": "looks? after|cares for|(?:(?<![a-z] )|(?<=\\band )|(?<=\\balso )|(?<=\\bproudly )|(?<=\\bnow )|(?<=\\bcurrently )|(?<=\\bteam )|(?<=\\bstaff )|(?<=\\bmanagers )|(?<=\\bexperts )|(?<=\\bprofessionals ))care for|look(?:ing)? after|caring for|maintains?|provid(?:es?|ing) (?:(?!(?:pest|waste|trash|water|stormwater|landscap\\w*|lawn|turf|tree|vegetation|snow|pool|pond|lake|energy|construction|project|parking|risk|health|medical|pain|disease|fleet|facility|facilities|security|data|it|software|wildlife|mold|air|floor|linen|cleaning)\\b)[\\w,&-]+ ){0,5}?management (?:services? )?(?:for|to|of)|provid(?:es?|ing) (?:(?:and|the|best|expert|full|full-service|complete|professional|personal|quality|exceptional|dedicated|attentive|local|great|hands-on|on-site|round-the-clock),? ){0,5}care (?:for|to)"
   },
   "trucks": {
    "nouns": "tractor[- ]trailers|semi-trucks|semi-tractors|trucks|tractors|power units|vehicles|vans|semis|rigs",
@@ -20,7 +20,7 @@
    "bodies": "fleet"
   },
   "locations": {
-   "nouns": "locations|offices|branches|stores|showrooms|warehouses|facilities|plants|clinics|terminals|depots|shops|dealerships|restaurants|distribution centers|service centers",
+   "nouns": "locations|offices|branches|stores|showrooms|warehouses|facilities|plants|clinics|terminals|depots|shops|dealerships|restaurants|distribution centers|service centers|recycling centers|recycling facilities|transfer stations|landfills",
    "adjectives": "retail|convenient|branch|office|store|regional|local|corporate|manufacturing|distribution|company-owned|franchise|franchised|warehouse|service|production|repair|clinic|dental|medical|neighborhood|strategic|strategically|located|physical|global|nationwide",
    "pages": "locations|location|branches|offices|stores|find us",
    "one": "location|office|branch|store|showroom|warehouse|facility|plant|clinic|terminal|shop",
@@ -47,7 +47,7 @@
   "machines": {
    "nouns": "machining centers|turning centers|press brakes|injection molding machines|machines|mills|lathes|presses|robots|looms|extruders|grinders|spindles|laser cutters|lasers|welders|edms",
    "adjectives": "cnc|manual|vertical|horizontal|swiss|swiss-type|turning|milling|grinding|injection|molding|stamping|punch|laser|robotic|welding|wire|sinker|edm|multi-axis|cutting|sewing|knitting|turret|boring|machine|tools|tool",
-   "pages": "equipment(?: lists?)?|machine(?: lists?)?|machines|machinery|capabilities|facility|facilities|shop tour",
+   "pages": "equipment(?: lists?)?|machine(?: lists?)?|(?<!washing )machines|machinery|capabilities|facility|facilities|shop tour",
    "verbs": "houses?|contains?|home to|equipped with",
    "one": "machine|mill|lathe|press|robot",
    "bodies": "shop|facility|plant|machine shop|job shop"
@@ -262,8 +262,8 @@
   }
  ],
  "standard_pages": {
-  "food_safety": "quality|food safety|certifications?|certificates?|accreditations?",
-  "aerospace_quality": "quality|certifications?|certificates?|accreditations?|capabilities",
+  "food_safety": "quality(?! of| test)|food safety|certifications?|certificates?(?! of)|accreditations?",
+  "aerospace_quality": "iso|iso certifications?|quality(?! of| test)|certifications?|certificates?(?! of)|accreditations?|capabilities",
   "security_compliance": "security|(?<!zero )(?<!anti )trust|compliance|certifications?"
  },
  "software_pages": {

@@ -1913,3 +1913,269 @@ async def test_a_full_address_is_accepted(settings: Settings) -> None:
         adapter_for(web, settings), SOFTWARE, {"domain": "https://WWW.Acme.example/about?x=1"}
     )
     assert result.data["domain"] == "www.acme.example"
+
+
+# --- wording and layouts met on real websites, with made-up companies
+
+_REAL_NUMBERS = [
+    # A bare US names a country and not the company.
+    ("trucks", "Shops across the US run 45 trucks or more.", "mentions", 45),
+    ("trucks", "Call us, we run 45 trucks.", "stated", 45),
+    ("locations", "With over 200 locations nationwide you can find the right crew.", "stated", 200),
+    ("locations", "With over 200 locations, you can find savings hard to track.", "mentions", 200),
+    ("locations", "Our movers, based at over 200 locations, protect your goods.", "stated", 200),
+    ("locations", "Our kiosks are located in 300 stores.", "mentions", 300),
+    ("locations", "Our customers, based at over 200 locations, trust us.", "mentions", 200),
+    (
+        "locations",
+        "We\u2019ve grown to become one of the nation\u2019s largest moving and storage companies "
+        "with 150 locations throughout the country.",
+        "stated",
+        150,
+    ),
+    (
+        "locations",
+        "We are proud to serve one of the largest companies with 150 locations.",
+        "mentions",
+        150,
+    ),
+    ("locations", "We have 200 landfills in the USA.", "stated", 200),
+    ("locations", "We have 90 recycling facilities.", "stated", 90),
+    (
+        "units_managed",
+        "Acme is Ohio\u2019s #1 vacation rental partner, providing expert care to more than "
+        "40,000 vacation homes.",
+        "stated",
+        40000,
+    ),
+    (
+        "employees",
+        "Whether part of our IT team or our traffic group, Acme\u2019s base is comprised of more "
+        "than a hundred employees.",
+        "stated",
+        100,
+    ),
+    ("trucks", "Whether you own 3 trucks or more, we can help.", "mentions", 3),
+    ("trucks", "If you have one move or ten, our 45 trucks are ready.", "stated", 45),
+    (
+        "employees",
+        "Founded by two brothers in 1891, Acme began operations in Dayton, Ohio, with just three "
+        "horse-drawn vans and twelve employees.",
+        "past",
+        12,
+    ),
+    # Guards and cleaners stand at the sites of customers.
+    ("locations", "Our cleaners are stationed at 300 facilities.", "mentions", 300),
+    ("locations", "We are located inside 300 stores nationwide.", "mentions", 300),
+    ("locations", "Acme is one of the suppliers to companies with 150 locations.", "mentions", 150),
+    (
+        "locations",
+        "Acme is a dealer for its partner, Birch, a chain with 45 stores.",
+        "mentions",
+        45,
+    ),
+    ("locations", "Acme is your moving partner, with 45 locations.", "stated", 45),
+    (
+        "locations",
+        "With 5,000 branches in the shared network, you can find a branch near you.",
+        "mentions",
+        5000,
+    ),
+    ("employees", "With 45 employees, you can find the right office for you.", "mentions", 45),
+    ("units_managed", "We provide pest management services to 45 communities.", "mentions", 45),
+    ("units_managed", "Our crews provide tree care for 45 communities.", "mentions", 45),
+    ("units_managed", "We provide HOA management services to 45 communities.", "stated", 45),
+    ("units_managed", "45 properties owned and operated by our members", "mentions", 45),
+    ("units_managed", "1,200 units managed by Acme", "stated", 1200),
+    # The size of a firm today may follow the year of its start.
+    ("employees", "Founded in 1950, Acme has 12 offices and 200 employees.", "stated", 200),
+    (
+        "employees",
+        "Established in 1950, Acme is a family firm with 12 offices and 200 employees.",
+        "stated",
+        200,
+    ),
+    (
+        "employees",
+        "Founded in 1950, with 12 offices and 200 employees, Acme serves Ohio.",
+        "mentions",
+        200,
+    ),
+    ("employees", "Founded in 1950 with 12 trucks and 30 employees, Acme grew.", "past", 30),
+    ("employees", "Acme began as a small shop that had 12 trucks and 30 employees.", "past", 30),
+]
+
+
+@pytest.mark.parametrize(("topic", "line", "status", "count"), _REAL_NUMBERS)
+async def test_real_wording_of_numbers(
+    settings: Settings, topic: str, line: str, status: str, count: int
+) -> None:
+    found = await claims(settings, f"<p>{line}</p>", topic)
+    assert [(row["status"], row["low"]) for row in found] == [(status, count)]
+
+
+@pytest.mark.parametrize(
+    ("line", "status"),
+    [
+        ("Through hard work, Acme was born in 2005 and grew at once.", "stated"),
+        ("Our founder was born in 1950.", "mentions"),
+        ("Walt Acme was born in 1950 in Dayton.", "mentions"),
+        ("In 1960, Acme established Acme World, later known as Acme Abroad.", "mentions"),
+        ("The Acme family founded Acme in 1950.", "stated"),
+        ("In 1960, two brothers established Acme in a barn.", "stated"),
+        ("With roots dating back to 1939, see how two firms grew into Acme.", "stated"),
+        ("With roots dating back to 1939, the town is proud.", "mentions"),
+        ("With roots dating back to 1939, this town is where Acme builds homes.", "mentions"),
+        ("With roots dating back to 1720, our town is a great place to live.", "mentions"),
+        ("With roots dating back to 1939, our family company serves Ohio.", "stated"),
+        ("Since its inception in 1980, Acme has moved families.", "stated"),
+        ("We have served Ohio since our founding in 1980.", "stated"),
+        ("In 2014, Birch and Cedar combined to form Acme.", "stated"),
+        ("Birch and Cedar merged in 2014 to create our company.", "stated"),
+    ],
+)
+async def test_real_wording_of_a_start(settings: Settings, line: str, status: str) -> None:
+    found = await claims(settings, f"<p>{line}</p>", "founded")
+    assert [row["status"] for row in found] == [status]
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "Since its inception in 2015, the program has helped many.",
+        "Since its inception in 2015, Acme Cares has raised money.",
+        "In 2014, Birch and Cedar merged to form Dogwood.",
+        "In 2014, two teams combined to form Acme Labs, our research group.",
+        "Acme has sponsored the race since its inception in 1980.",
+        "Rivals united in 2014 to become the company to beat.",
+        "We have helped the Dayton Food Bank since its founding in 1980.",
+    ],
+)
+async def test_the_start_of_something_else(settings: Settings, line: str) -> None:
+    assert not await claims(settings, f"<p>{line}</p>", "founded")
+
+
+async def test_a_plain_founding_line_stands_against_many(settings: Settings) -> None:
+    lines = ("Movers since 1980.", "Family owned since 1980.", "Serving Ohio since 1980.")
+    body = "".join(f"<p>{line}</p>" for line in (*lines, "Founded in 1975, Acme serves Ohio."))
+    found = await claims(settings, body, "founded")
+    assert {(row["low"], row["status"]) for row in found} == {(1975, "stated"), (1980, "stated")}
+
+
+async def test_a_year_given_once_against_many(settings: Settings) -> None:
+    lines = ("Moving since 2002", "Acme was founded in 2002.", "We have moved homes since 2002.")
+    body = "".join(f"<p>{line}</p>" for line in (*lines, "Since 1947, we've made moving easy."))
+    found = await claims(settings, body, "founded")
+    assert {(row["low"], row["status"]) for row in found} == {(2002, "stated"), (1947, "mentions")}
+
+
+async def test_figures_of_managed_homes(settings: Settings) -> None:
+    owned = (
+        "<div><b>160+</b><p>communities owned and operated</p></div>"
+        "<div><b>56,000+</b><p>apartment homes across the US</p></div>"
+    )
+    found = await claims(settings, owned, "units_managed")
+    assert [(r["status"], r["low"]) for r in found] == [("stated", 160), ("stated", 56000)]
+    named = "<div><b>38,000+</b><p>Acme homes</p></div>"
+    found = await claims(settings, named, "units_managed", title="Acme vacation rentals")
+    assert [(r["status"], r["low"]) for r in found] == [("stated", 38000)]
+    # A builder has built its homes and a roofer has covered them.
+    assert not await claims(settings, named, "units_managed", title="Acme builds")
+    for other in ("homes built", "homes under construction", "homes in Dayton"):
+        found = await claims(
+            settings, owned.replace("apartment homes across the US", other), "units_managed"
+        )
+        assert [r["low"] for r in found if r["status"] == "stated"] == [160]
+    others = owned.replace("owned and operated", "managed by our clients")
+    found = await claims(settings, others, "units_managed")
+    assert "stated" not in {r["status"] for r in found}
+    roofs = owned.replace("communities owned and operated", "years of project management")
+    assert not await claims(settings, roofs, "units_managed")
+
+
+_SITES_TABLE = (
+    "<h2>{0}</h2><table><tr><th>Service</th><th>{1}</th><th>ISO 9001:2015</th><th>AS 9100D</th>"
+    "<th>ISO 13485</th></tr><tr><td>Milling</td><td>12 Oak Road, Dayton</td><td>\u2714</td>"
+    "<td></td><td></td></tr><tr><td>Molding</td><td>9 Elm Road, Dayton</td><td>\u2714</td>"
+    "<td>\u2714</td><td></td></tr></table>"
+)
+
+
+async def test_a_table_that_ticks_certificates(settings: Settings) -> None:
+    body = _SITES_TABLE.format("Registered Certifications", "Site")
+    rows = await claims(settings, body, "aerospace_quality")
+    held = {r["standard"]: r["quote"] for r in rows if r["status"] == "certified"}
+    assert list(held) == ["ISO 9001:2015", "AS 9100D"]
+    assert "9 Elm Road, Dayton" in held["AS 9100D"]
+    tables = (
+        ("Certifications of our partners", "Site"),
+        ("Certifications", "Plan"),
+        ("Certifications in progress", "Site"),
+        ("Certification roadmap", "Site"),
+        ("Certifications we audit", "Site"),
+    )
+    for words in tables:
+        rows = await claims(settings, _SITES_TABLE.format(*words), "aerospace_quality")
+        assert {r["status"] for r in rows} == {"mentions"}
+
+
+async def test_what_a_ticked_column_says(settings: Settings) -> None:
+    body = _SITES_TABLE.format("Certifications", "Site")
+    itar = await claims(settings, body.replace("AS 9100D", "ITAR"), "aerospace_quality")
+    assert {r["status"] for r in itar if r["standard"] == "ITAR"} == {"registered", "mentions"}
+    for label in ("AS 9100D training", "AS 9100D (planned)"):
+        rows = await claims(settings, body.replace("AS 9100D", label), "aerospace_quality")
+        assert "certified" not in {r["status"] for r in rows if r["standard"] == "AS 9100D"}
+    firms = body.replace("Service", "Supplier")
+    rows = await claims(settings, firms, "aerospace_quality")
+    assert {r["status"] for r in rows} == {"mentions"}
+
+
+async def test_registered_belongs_to_its_own_entry(settings: Settings) -> None:
+    body = "<p>ISO 9001:2015 | AS9100D | ITAR Registered</p>"
+    rows = await claims(settings, body, "aerospace_quality")
+    assert {r["standard"]: r["status"] for r in rows} == {
+        "ISO 9001:2015": "mentions",
+        "AS9100D": "mentions",
+        "ITAR": "registered",
+    }
+
+
+_OFFICES = '{"offices":[{"name":"Dayton","url":"https:\\/\\/birchpm.appfolio.com\\/connect"}]}'
+
+
+@pytest.mark.parametrize(
+    "script",
+    [
+        f"<script type='application/json'>{_OFFICES}</script>",
+        f"<script>self.__next_f.push([1,{json.dumps(_OFFICES)}])</script>",
+        f"<script>window.__NUXT__={_OFFICES}</script>",
+    ],
+)
+async def test_portal_addresses_in_page_data(settings: Settings, script: str) -> None:
+    data, _ = await ask(settings, page(script))
+    assert data["status"] == "found"
+    found = data["products"][0]
+    assert (found["account"], found["found_as"]) == ("birchpm", "page_data")
+    assert found["evidence_url"] == "https://birchpm.appfolio.com/connect"
+
+
+@pytest.mark.parametrize(
+    "script",
+    [
+        "<script>var known = ['https://birchpm.appfolio.com/connect'];</script>",
+        '<script type=\'application/json\'>{"text":"We left AppFolio"}</script>',
+        '<script type=\'application/json\'>{"url":"https://www.appfolio.com/"}</script>',
+    ],
+)
+async def test_program_code_is_no_page_data(settings: Settings, script: str) -> None:
+    data, _ = await ask(settings, page(script))
+    assert data["products"] == []
+
+
+async def test_a_page_near_the_top_goes_first(settings: Settings) -> None:
+    names = ("services/molding/quality", "certificate-of-liability", "water-quality-test", "iso")
+    nav = "".join(link(f"/{name}", "See") for name in names)
+    topics = ["aerospace_quality"]
+    _, web = await ask(settings, page("", nav=nav), CLAIMS, topics=topics)
+    assert web.asked[1:] == ["acme.example/iso", "acme.example/services/molding/quality"]

@@ -15,6 +15,7 @@ from pergamon.errors import (
     ResourceNotFound,
     UpstreamError,
     UpstreamRateLimited,
+    UpstreamResponseTooLarge,
 )
 from pergamon.http import HttpGateway
 from pergamon.primitives import JobPosting
@@ -741,7 +742,7 @@ ADS: list[tuple[str, str, dict[str, str]]] = [
     (
         "Security Engineer III",
         "<p>Your toolbox: Splunk, Tines, Okta, Wiz.</p><p>Cloud security matters here.</p>",
-        {"Splunk": NAMED, "Okta": NAMED, "Tines": NAMED},
+        {"Splunk": NAMED, "Okta": NAMED, "Tines": NAMED, "Wiz": NAMED},
     ),
     (
         "SOC Manager",
@@ -810,6 +811,8 @@ ADS: list[tuple[str, str, dict[str, str]]] = [
 ]
 
 # Sentences on their own, with what each one shows about the products it names.
+BUYING = ("SAP", "Oracle ERP", "SAP Ariba")
+RIVALS = {"Splunk": NAMED, "Datadog": NAMED}
 SENTENCES: list[tuple[str, dict[str, str]]] = [
     ("Join our hospital. We use Epic at every bedside.", {"Epic": USED}),
     ("Our hospital runs on Epic.", {"Epic": USED}),
@@ -825,6 +828,41 @@ SENTENCES: list[tuple[str, dict[str, str]]] = [
     ("We use Wiz, Duo and Toast.", {"Wiz": USED, "Duo": USED, "Toast": USED}),
     ("We use Opera and M3 at our hotel.", {"Oracle OPERA": USED, "M3": USED}),
     ("Our platform is used by Okta and Cloudflare.", {"Okta": NAMED, "Cloudflare": NAMED}),
+    ("DUTIES: Process supplier invoices in Oracle.", {"Oracle ERP": USED}),
+    ("Experience with Oracle Fusion Cloud Financials.", {"Oracle ERP": ASKED}),
+    ("Experience with procurement systems (SAP, Oracle, Ariba).", dict.fromkeys(BUYING, OPTION)),
+    ("DUTIES: Maintain employee files in Workday.", {"Workday": USED}),
+    ("DUTIES: Support SAP SuccessFactors Employee Central.", {"SAP SuccessFactors": USED}),
+    ("DUTIES: Run payroll in PeopleSoft.", {"PeopleSoft": USED}),
+    ("Secrets management with Vault and Terraform experience.", {"HashiCorp Vault": ASKED}),
+    ("Experience with a GRC tool, preferably Archer.", {"RSA Archer": ASKED}),
+    ("DUTIES: Build security automation in Tines.", {"Tines": USED}),
+    (
+        "Our stack includes Kubernetes, Kibana, Prometheus and Grafana.",
+        {"Elasticsearch": USED, "Prometheus": USED, "Grafana": USED},
+    ),
+    ("Our billing processes span Salesforce, NetSuite and Zendesk.", {"Oracle NetSuite": USED}),
+    ("DUTIES: Manage the transition out of Coupa.", {"Coupa": USED}),
+    ("Experience, not limited to NetSuite, is a plus.", {"Oracle NetSuite": ASKED}),
+    ("DUTIES: Store data in tools other than Splunk.", {"Splunk": NAMED}),
+    ("DUTIES: Review sign-in with Okta-style providers.", {"Okta": NAMED}),
+    ("DUTIES: Win deals selling against tools like Splunk and Datadog.", RIVALS),
+    ("DUTIES: Map the competitive landscape, including Splunk and Datadog.", RIVALS),
+    ("Worked at high-growth companies (Brex, Ramp).", {"Brex": NAMED}),
+    ("Experience at large orgs (ex: Brex, Stripe).", {"Brex": NAMED}),
+    (
+        "DUTIES: Integrate with accounting platforms such as NetSuite and Sage Intacct.",
+        {"Oracle NetSuite": NAMED, "Sage Intacct": NAMED},
+    ),
+    (
+        "DUTIES: Run scans. Tools may include Snyk and Semgrep.",
+        {"Snyk": OPTION, "Semgrep": OPTION},
+    ),
+    (
+        "DUTIES: Administer NetSuite and related systems such as billing tools.",
+        {"Oracle NetSuite": USED},
+    ),
+    ("DUTIES: Update NetSuite and meet the reporting requirements.", {"Oracle NetSuite": USED}),
     (
         "Our platform is trusted by security teams at Ramp, Vanta and Snyk.",
         {"Vanta": NAMED, "Snyk": NAMED},
@@ -915,6 +953,52 @@ SENTENCES: list[tuple[str, dict[str, str]]] = [
     ("Okta is our identity provider.", {"Okta": USED}),
     ("Support our internal customers with Okta issues.", {"Okta": USED}),
     ("Integrate our HR system with Okta.", {"Okta": USED}),
+    ("We use Node.js, Terraform and Splunk.", {"Splunk": USED}),
+    ("DUTIES: Apply cash in NetSuite each week.", {"Oracle NetSuite": USED}),
+    (
+        "DUTIES: You will work across tools such as NetSuite, Coupa and Zendesk.",
+        {"Oracle NetSuite": USED, "Coupa": USED},
+    ),
+    (
+        "DUTIES: Support company tools such as Okta, Slack and Jamf.",
+        {"Okta": USED, "Jamf": USED},
+    ),
+    (
+        "DUTIES: Support company tools such as Okta, Jamf or similar.",
+        {"Okta": OPTION, "Jamf": OPTION},
+    ),
+    (
+        "We look after core applications like Workday, Greenhouse and Cornerstone.",
+        {"Workday": USED},
+    ),
+    ("Worked at a software company, such as Datadog or Okta.", {"Datadog": NAMED, "Okta": NAMED}),
+    ("Background at a leading startup such as Brex or Datadog.", {"Brex": NAMED, "Datadog": NAMED}),
+    ("DUTIES: Integrate our data platform with NetSuite.", {"Oracle NetSuite": NAMED}),
+    (
+        "DUTIES: Build integrations with third-party accounting tools such as QuickBooks and Xero.",
+        {"QuickBooks": NAMED, "Xero": NAMED},
+    ),
+    (
+        "Experience with spend platforms (Coupa, Brex, Navan).",
+        {"Coupa": OPTION, "Brex": OPTION},
+    ),
+    ("Experience with company systems (NetSuite, Salesforce, Slack).", {"Oracle NetSuite": ASKED}),
+    ("Experience with NetSuite; a degree or equivalent.", {"Oracle NetSuite": ASKED}),
+    ("NetSuite experience in a similar role.", {"Oracle NetSuite": ASKED}),
+    ("Experience with NetSuite or equivalent.", {"Oracle NetSuite": OPTION}),
+    ("DUTIES: Manage Macs with Iru.", {"Kandji": USED}),
+    ("DUTIES: Manage single sign-on in Entra.", {"Microsoft Entra ID": USED}),
+]
+
+# The heading over a line says what the line means. "|" parts the heading from the line.
+UNDER_HEADINGS: list[tuple[str, dict[str, str]]] = [
+    ("Create a welcoming experience|Answer requests through Freshservice.", {"Freshservice": USED}),
+    ("Support experience|Answer requests through Freshservice.", {"Freshservice": ASKED}),
+    ("About you|Splunk and Python.", {"Splunk": ASKED}),
+    ("What will make you stand out|Splunk and Python.", {"Splunk": ASKED}),
+    ("What you'll need|Splunk and Python.", {"Splunk": ASKED}),
+    ("What you'll own|Splunk and Python.", {"Splunk": USED}),
+    ("Have a technical background|Splunk and Python.", {"Splunk": ASKED}),
 ]
 
 # Everyday words, company names and places that must not count as the product with that name.
@@ -932,6 +1016,19 @@ EVERYDAY: list[tuple[str, str]] = [
     ("Devo", "Play Devo at the party."),
     ("Panther", "Feed the Panther at noon."),
     ("Tines", "Bend the Tines of each fork."),
+    ("HashiCorp Vault", "Experience with Vault CRM is a plus."),
+    ("HashiCorp Vault", "Experience at a Vault 50 law firm."),
+    ("RSA Archer", "Experience with Archer aircraft."),
+    ("Oracle ERP", "Experience with Oracle, MySQL and SQL Server databases."),
+    ("Oracle Health (Cerner)", "Rencontrer les patients pour comprendre et cerner leurs besoins."),
+    ("SAP", "You hold an SAP clearance and know SCI rules."),
+    ("SAP", "Conduct SAP security briefings and submit investigative requests."),
+    ("athenahealth", "Our data platform uses Athena, Glue, Redshift and Spark."),
+    ("Track", "Proven Track Record in vacation rentals."),
+    ("Track", "Reporting: Track vacation rentals each week."),
+    ("Ramp", "Accounting: Ramp new suppliers quickly."),
+    ("Sentry", "Ship parts for Sentry aircraft and manage exceptions."),
+    ("Cisco security", "The Firepower of the older ship."),
     ("Torq", "Hold the Torq bar."),
     ("Swimlane", "Clean the Swimlane before noon."),
     ("Black Duck", "Eat at the Black Duck pub."),
@@ -1009,6 +1106,13 @@ EVERYDAY: list[tuple[str, str]] = [
     ("Square", "Clean 900 Square Feet around the register."),
     ("Clover", "Cut the Clover on the lawn."),
     ("SpotOn", "Give SpotOn advice."),
+    ("Microsoft Entra ID", "Entra a far parte del nostro team di sicurezza."),
+    ("NextGen", "Support the NextGen air traffic program and its records."),
+    ("Kandji", "Partner on dark fiber, IRU and wavelength deals for each device."),
+    ("Workday", "Build plans in Workday Adaptive Planning."),
+    ("Oracle ERP", "Build finance plans in Oracle Hyperion."),
+    ("SAP", "Send campaigns from SAP Customer Data Cloud."),
+    ("SAP", "Run classified servers, SAP and lab systems."),
 ]
 
 Handler = Callable[[httpx.Request], httpx.Response]
@@ -1083,10 +1187,107 @@ def test_everyday_words_are_not_products(product: str, sentence: str) -> None:
     assert product not in {m.product.name for m in job_tools._mentions(_read(sentence))}
 
 
+@pytest.mark.parametrize(
+    ("text", "expected"), UNDER_HEADINGS, ids=[each[0] for each in UNDER_HEADINGS]
+)
+def test_the_heading_says_what_a_line_means(text: str, expected: dict[str, str]) -> None:
+    heading, line = text.split("|")
+    ad = _read(f"<h3>{heading}</h3><ul><li>{line}</li></ul>")
+    assert {m.product.name: m.how for m in job_tools._mentions(ad)} == expected
+
+
+def test_a_line_with_a_label_is_not_a_heading() -> None:
+    ad = _read(
+        "<h3>Requirements</h3><ul><li>Security tools: Snyk, Semgrep</li>"
+        "<li><p>PagerDuty on call</p></li><li>Splunk</li></ul>"
+    )
+    assert {m.product.name: (m.how, m.heading) for m in job_tools._mentions(ad)} == {
+        "Snyk": (ASKED, "Requirements"),
+        "Semgrep": (ASKED, "Requirements"),
+        "PagerDuty": (ASKED, "Requirements"),
+        "Splunk": (ASKED, "Requirements"),
+    }
+
+
+async def test_a_city_is_not_shown_as_a_dropped_product(settings) -> None:
+    board = _greenhouse(("Cook", "<p>Cook lunch at our Palo Alto office.</p>"))
+    data = (await _ask(settings, board, GREENHOUSE)).data
+    assert (data["count"], data.get("unsure_names", [])) == (0, [])
+
+
+async def test_the_employers_name_stands_for_our(settings) -> None:
+    ad = ("Analyst", "<p>You join the team behind Bramblewick's finance stack: NetSuite.</p>")
+    assert _named(await _ask(settings, _greenhouse(ad), GREENHOUSE)) == {"Oracle NetSuite": USED}
+
+
+async def test_jobs_on_a_sellers_product_do_not_show_use(settings) -> None:
+    duty = "<h3>What you'll do</h3><ul><li>Configure Okta and ServiceNow.</li></ul>"
+    for title, how in (
+        ("Integrations Engineer", NAMED),
+        ("Threat Researcher", NAMED),
+        ("IT Integrations Engineer", USED),
+        ("Accountant", USED),
+    ):
+        seller = _greenhouse((title, duty), company="Splunk")
+        assert _named(await _ask(settings, seller, GREENHOUSE)) == {"Okta": how, "ServiceNow": how}
+        other = _named(await _ask(settings, _greenhouse((title, duty)), GREENHOUSE))
+        assert other == {"Okta": USED, "ServiceNow": USED}
+
+
+async def test_asking_for_the_employers_own_product_is_not_use(settings) -> None:
+    ad = ("Sales Engineer", "<p>Experience with Splunk is a plus.</p>")
+    result = await _ask(settings, _greenhouse(ad, company="Splunk"), GREENHOUSE)
+    assert _named(result) == {"Splunk": NAMED}
+
+
 def test_a_fitting_word_far_away_does_not_count() -> None:
     far = "word " * 40
     assert job_tools._mentions(_read(f"Keep the Elastic band {far} logging.")) == []
     assert job_tools._mentions(_read("Keep the Elastic agents and logging."))
+
+
+async def test_an_everyday_word_that_names_the_employer_is_not_a_product(settings) -> None:
+    ad = ("Nurse", "<p>At Epic Mills, we treat patients. Join Epic and care for them.</p>")
+    result = await _ask(settings, _greenhouse(ad, company="Epic Mills"), GREENHOUSE)
+    assert _named(result) == {}
+    ad = ("Nurse", "<p>We use Epic to care for patients.</p>")
+    result = await _ask(settings, _greenhouse(ad), GREENHOUSE)
+    assert _named(result) == {"Epic": USED}
+
+
+def test_benefits_do_not_say_what_the_work_is() -> None:
+    perks = "<h3>Benefits</h3><ul><li>Vacation rental credit and patient care cover.</li></ul>"
+    for duty in ("Use Track daily.", "Join the Epic team."):
+        assert job_tools._mentions(_read(f"<p>{duty}</p>{perks}")) == []
+
+
+def test_a_job_that_serves_customers_does_not_show_use() -> None:
+    duty = "<h3>What you'll do</h3><ul><li>Configure NetSuite and Coupa.</li>{}</ul>"
+    talk = "<li>Meet customers.</li><li>Train customers.</li><li>Call customers.</li>"
+    for title, more, how in (
+        ("Implementation Consultant", talk, NAMED),
+        ("Implementation Consultant", "", USED),
+        ("Accountant", talk, USED),
+    ):
+        found = job_tools._mentions(_read(duty.format(more), title))
+        assert {m.product.name: m.how for m in found} == {"Oracle NetSuite": how, "Coupa": how}
+        assert all(bool(m.reason) is (how == NAMED) for m in found)
+    ours = "<p>We use NetSuite in finance.</p>" + duty.format(talk)
+    found = job_tools._mentions(_read(ours, "Implementation Consultant"))
+    assert {m.product.name: m.how for m in found} == {"Oracle NetSuite": USED, "Coupa": NAMED}
+
+
+def test_a_product_manager_for_integrations_builds_them() -> None:
+    how = {
+        title: [
+            m.how
+            for m in job_tools._mentions(
+                _read(f"<p>We seek a {title}, who is responsible for quality.</p>", title)
+            )
+        ]
+        for title in ("Product Manager, SAP ERP Integrations", "SAP ERP Integrations Analyst")
+    }
+    assert list(how.values()) == [[NAMED], [USED]]
 
 
 def test_there_are_enough_ads() -> None:
@@ -1288,6 +1489,37 @@ async def test_the_seller_of_a_product_is_marked_on_that_product(settings) -> No
     )
     warned = {row["product"]: "warning" in row for row in result.data["products"]}
     assert warned == {"Splunk": False, "Datadog": True}
+
+
+async def test_a_seller_naming_its_own_product_or_a_rival_is_not_use(settings) -> None:
+    ad = ("SRE", "<p>We use Datadog. Compare it with Splunk. We use Okta.</p>")
+    result = await _ask(settings, _greenhouse(ad, company="Datadog"), GREENHOUSE)
+    rows = {row["product"]: row for row in result.data["products"]}
+    assert _named(result) == {"Datadog": NAMED, "Splunk": NAMED, "Okta": USED}
+    assert "does not show that it is used" in str(rows["Datadog"])
+    ad = ("SRE", "<p>Experience with Splunk or New Relic.</p>")
+    result = await _ask(settings, _greenhouse(ad, company="Datadog"), GREENHOUSE)
+    rows = {row["product"]: row for row in result.data["products"]}
+    assert "software of this kind" in rows["New Relic"]["warning"]
+
+
+@pytest.mark.parametrize(
+    ("sentence", "others", "warned"),
+    [
+        ("Lead several client engagements.", 19, True),
+        ("Lead several client engagements.", 20, False),
+        ("We are a leading staffing agency.", 99, True),
+        ("We are a leading staffing agency.", 100, False),
+    ],
+)
+async def test_one_ad_of_many_does_not_say_what_the_employer_is(
+    settings, sentence: str, others: int, warned: bool
+) -> None:
+    ads = [("Role", f"<p>{sentence}</p>")] + [("Cook", "<p>Cook lunch.</p>")] * others
+    result = await _ask(
+        settings, _greenhouse(*ads, first_published="2026-11-02T10:00:00Z"), GREENHOUSE
+    )
+    assert bool(result.data["employer_warnings"]) is warned
 
 
 @pytest.mark.parametrize(
@@ -1498,6 +1730,45 @@ async def test_lever_reads_lists_closing_text_and_every_page(settings) -> None:
     assert len(result.source_urls) == 2
     assert result.data["products"][1]["heading"] == "Requirements"
     assert result.data["products"][0]["posted"] == "2026-09-21"
+
+
+async def test_later_lever_pages_are_read_together_and_kept_in_order(settings) -> None:
+    waiting, most = 0, 0
+
+    async def handler(request: httpx.Request) -> httpx.Response:
+        nonlocal waiting, most
+        waiting += 1
+        most = max(most, waiting)
+        skip = int(request.url.params["skip"])
+        await asyncio.sleep(0.05 if skip == 100 else 0.01)
+        waiting -= 1
+        return httpx.Response(200, json=_lever_rows(100 if skip < 300 else 7 if skip == 300 else 0))
+
+    http = HttpGateway(settings, transport=httpx.MockTransport(handler), resolve_dns=False)
+    result = await call_adapter(
+        build_adapters(settings, http)[0], MENTIONED, {"account": "jobs.lever.co/bramblewick"}
+    )
+    await http.close()
+    assert result.data["ads_read"] == result.data["ads_open"] == 307
+    assert most == job_tools._LEVER_AT_ONCE
+    assert [url.split("skip=")[1].split("&")[0] for url in result.source_urls] == [
+        "0",
+        "100",
+        "200",
+        "300",
+    ]
+
+
+async def test_a_board_over_the_usual_size_is_read(
+    settings, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    small = settings.model_copy(update={"max_response_bytes": 2_000})
+    ad = ("SRE", "<p>We use Datadog.</p>" + "<p>Lunch is free.</p>" * 200)
+    result = await _ask(small, _greenhouse(ad), GREENHOUSE)
+    assert _named(result) == {"Datadog": USED}
+    monkeypatch.setattr(job_tools, "_BOARD_BYTES", 2_000)
+    with pytest.raises(UpstreamResponseTooLarge, match="board of bramblewick is over"):
+        await _ask(small, _greenhouse(ad), GREENHOUSE)
 
 
 async def test_lever_that_stops_halfway_says_so(settings) -> None:
@@ -1996,6 +2267,14 @@ def test_every_listed_name_is_found_in_a_plain_sentence() -> None:
         "rental_use": "software",
         "maintenance": "CMMS",
         "register": "POS",
+        "secrets": "Consul",
+        "automation": "SOAR",
+        "grc": "GRC",
+        "office": "HRIS",
+        "spend": "expense",
+        "big_erp": "ERP",
+        "devices": "MDM",
+        "directory": "SSO",
     }
     places = "hospital hotel machining vacation pool waste moving flooring"
     missed = []

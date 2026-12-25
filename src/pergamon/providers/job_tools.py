@@ -30,8 +30,14 @@ from pydantic import BaseModel, Field, JsonValue, ValidationError
 from pergamon import mappers_jobs
 from pergamon.config import Settings
 from pergamon.contracts import AdapterResult, CapabilityDescriptor, Page, ProviderDescriptor
-from pergamon.errors import InvalidOptions, PergamonError, ResourceNotFound, UpstreamError
-from pergamon.http import HttpGateway
+from pergamon.errors import (
+    InvalidOptions,
+    PergamonError,
+    ResourceNotFound,
+    UpstreamError,
+    UpstreamResponseTooLarge,
+)
+from pergamon.http import HttpGateway, HttpResult
 from pergamon.primitive_utils import parse_datetime, string_value
 from pergamon.primitives import JobPosting, Observation, Primitive
 from pergamon.providers.base import SourceAdapter
@@ -93,6 +99,8 @@ _ONE_BY_ONE = ("smartrecruiters", "workday", "bamboohr")
 _SECONDS = 11.0
 _LISTING_PAGES = 5
 _LEVER_PAGES = 10
+_LEVER_AT_ONCE = 4
+_BOARD_BYTES = 100_000_000  # A board of 3,600 ads was 43 MB in December 2026.
 _PAGE_SIZE = 100
 _WORKDAY_PAGE = 20
 _WORKDAY_SEARCHES = 8
@@ -175,7 +183,10 @@ class _Product:
     words: frozenset[str]  # A sentence without any of these cannot match.
     near: re.Pattern[str] | None
     ad_near: re.Pattern[str] | None
+    not_near: re.Pattern[str] | None
+    near_only: bool  # "Experience with Vault" is not enough. A word from near must be there.
     not_first: bool
+    is_city: bool  # "Palo Alto office" says nothing about firewalls.
     place_name: bool  # Newspapers, streets and squares carry this word too.
     caution: str | None
     caution_unless: re.Pattern[str] | None
@@ -188,6 +199,7 @@ class _Employer:
     says: str
     name: re.Pattern[str]
     text: re.Pattern[str]
+    often: re.Pattern[str] | None  # Too common a phrase to count when only a few ads have it.
 
 
 def _key(name: str) -> str:
@@ -239,6 +251,9 @@ def _products() -> tuple[_Product, ...]:
             for name in () if words else names:
                 parts = re.findall(r"\w+", name.casefold())
                 words |= {parts[0], "".join(parts), "".join(parts[:2])}
+            # A company called Archer or Vault need not be the one that sells the product.
+            sellers = [row["vendor"], *row.get("sellers", ())]
+            sellers += [] if "near" in row or "ad_near" in row else names
             pattern = (
                 re.compile(row["pattern"], re.I)
                 if "pattern" in row
@@ -254,13 +269,14 @@ def _products() -> tuple[_Product, ...]:
                     words=frozenset(words),
                     near=_near(row.get("near")),
                     ad_near=_near(row.get("ad_near")),
+                    not_near=_near(row.get("not_near")),
+                    near_only="near_only" in row,
                     not_first="not_first" in row,
+                    is_city="is_city" in row,
                     place_name="place_name" in row,
                     caution=row.get("caution"),
                     caution_unless=_near(row.get("caution_unless")),
-                    sellers=frozenset(
-                        map(_company_key, [row["vendor"], *names, *row.get("sellers", ())])
-                    ),
+                    sellers=frozenset(map(_company_key, sellers)),
                 )
             )
     return tuple(found)
@@ -283,6 +299,7 @@ def _employers() -> tuple[_Employer, ...]:
             row["says"],
             re.compile(row["name"], re.I),
             re.compile("|".join(row["text"]), re.I),
+            re.compile("|".join(row["often"]), re.I) if "often" in row else None,
         )
         for row in _data()["employers"]
     )
@@ -404,7 +421,7 @@ class _Ad:
     department: str | None
     lines: list[tuple[str, str]]  # The heading above and the sentence. The job title is first.
     has_text: bool
-    text: str = ""
+    text: str = ""  # Without benefits, which name medical care and vacations in any ad.
     unsure: dict[str, str] = field(default_factory=dict)  # Product and sentence, not counted.
 
 
@@ -425,9 +442,9 @@ _NOT_AN_END = re.compile(
 
 _HEADING = re.compile(
     r"requir|qualif|must|skills|experience|nice to have|bonus|preferred|about|who you|what you|"
-    r"you(?:'ll|\u2019ll| will)|looking for|responsib|dut(?:y|ies)|\brole\b|functions|stack|tools|"
-    r"software|systems|benefits|perks|we offer|compensation|salary|pay\b|location|summary|overview|"
-    r"why |our |day.to.day",
+    r"you(?:'ll|\u2019ll| will)|looking for|responsib|\bdut(?:y|ies)\b|\brole\b|functions|"
+    r"stack|tools|software|systems|benefits|perks|we offer|compensation|salary|pay\b|location|"
+    r"summary|overview|why |our |day.to.day|stand ?out|^(?:you )?have an?\b",
     re.I,
 )
 
@@ -437,14 +454,14 @@ def _sentences(heading: str, raw: str) -> list[tuple[str, str]]:
     text = unescape(_TAG.sub("", text))
     text = re.sub(r"[\u200b\u200c\u200d\ufeff\u00ad]", "", text)
     found = []
-    waiting = ""
+    waiting = False
     for line in text.splitlines():
-        bullet = bool(_BULLET_SIGN.match(line)) or bool(waiting)
+        bullet = bool(_BULLET_SIGN.match(line)) or line.strip() == "•" or waiting
         line = " ".join(_BULLET_SIGN.sub("", line).split())
         if line in {"", "•"}:
-            waiting = line or waiting  # <li><p>text</p></li> puts the text on the next line.
+            waiting = bullet  # <li><p>text</p></li> puts the text on the next line.
             continue
-        waiting = ""
+        waiting = False
         pieces: list[str] = []
         for piece in _SENTENCE.split(line):
             if pieces and _NOT_AN_END.search(pieces[-1]):
@@ -454,7 +471,11 @@ def _sentences(heading: str, raw: str) -> list[tuple[str, str]]:
         found += [(heading, piece) for piece in pieces]
         words = len(line.split())
         if (line.endswith(":") and words <= 25) or (
-            not bullet and words <= 8 and line[-1] not in ".!?;," and _HEADING.search(line)
+            not bullet
+            and words <= 8
+            and line[-1] not in ".!?;,"
+            and ": " not in line  # "Security tools: Snyk, Okta" is an item under a heading.
+            and _HEADING.search(line)
         ):
             heading = line.rstrip(":")
     return found
@@ -521,10 +542,24 @@ def _parts(board: str, row: dict[str, JsonValue]) -> tuple[str | None, list[tupl
     ]
 
 
+_BENEFITS = re.compile(
+    r"\b(?:insurance|401\s?\(?k|dental|vision|time off|pto|leave|benefits|perks|wellness|fsa|hsa|"
+    r"stipends?|premiums?|holidays?|medical conditions?|disabilit\w+|veterans?|accommodations?|"
+    r"vacation (?:days?|time|policy|pay))\b",
+    re.I,
+)
+_BENEFITS_HEADING = re.compile(r"\b(?:benefits|perks|compensation|rewards|we offer|pay)\b", re.I)
+
+
 def _make_ad(board: str, job: JobPosting) -> _Ad:
     department, blocks = _parts(board, job.attributes)
     body = [line for heading, raw in blocks for line in _sentences(heading.strip(" :"), raw)]
-    text = "\n".join([job.title, *(sentence for _, sentence in body)])
+    work = [
+        sentence
+        for heading, sentence in body
+        if not _BENEFITS_HEADING.search(heading) and not _BENEFITS.search(sentence)
+    ]
+    text = "\n".join([job.title, *work])
     return _Ad(job, department, [("", job.title), *body], bool(body), text)
 
 
@@ -534,18 +569,29 @@ def _make_ad(board: str, job: JobPosting) -> _Ad:
 _CAPITALS = r"[a-z]?[A-Z0-9][\w.+&-]*(?: [A-Z0-9][\w.+&-]*){0,3}"
 _LIST = rf"(?-i:(?:{_CAPITALS}(?:,? (?:and|or|&) |, ?| ?/ ?)){{0,8}})"
 _ASKS = re.compile(
-    r"(?<!customer )(?<!user )(?<!guest )(?<!patient )(?<!employee )(?<!client )\bexperiences?\b|"
+    r"(?<!customer )(?<!user )(?<!guest )(?<!patient )(?<!employee )(?<!client )"
+    r"\bexperiences?\b(?! (?:platforms?|designers?|teams?|layer)\b)|"
     r"\b(?:experienced|proficien\w+|knowledge|knows?|familiar\w*|skills?|skilled|certifi\w+|"
     r"expertise|expert|understanding|years of|"
     r"years?['\u2019]? experience|\d\+? (?:or more )?years?|background|ability to|hands-on|"
     r"must|required|requires?|"
-    r"requirements?|preferred|preferably|a plus|bonus|nice to have|desired|desirable|exposure|"
-    r"fluen\w+|competen\w+|comfortable|trained|track record|degree|ideal candidate)\b",
+    r"preferred|preferably|a plus|bonus|nice to have|desired|desirable|exposure|"
+    r"fluen\w+|competen\w+|comfortable|(?:solid|strong|working|good|firm) grasp|"
+    r"trained (?:in|on|with)|track record|degree|"
+    r"ideal candidate)\b|^\W*(?:[\w-]+ ){0,3}requirements?\b",
     re.I,
 )
 _ASKS_HEADING = re.compile(
     r"requir|qualif|you(?:'ll|\u2019ll)? (?:have|need|bring)|looking for|must|skills|experience|"
-    r"nice to have|bonus|preferred|plus\b|about you|who you are|ideal|competenc|knowledge",
+    r"nice to have|bonus|preferred|plus\b|about you\b|who you are|ideal|competenc|knowledge|"
+    r"stand ?out|^(?:you )?have an?\b|"
+    r"understanding|proficien|familiar|expertise",
+    re.I,
+)
+# "Create a welcoming experience" is work to do. "Experience" alone is a requirement.
+_TASK_HEADING = re.compile(
+    r"^(?:create|build|deliver|drive|improve|own|lead|shape|elevate|enhance|support|design|define|"
+    r"manage|run|grow|protect) (?:an?|the|our|your)\b",
     re.I,
 )
 _USES_HEADING = re.compile(
@@ -555,22 +601,28 @@ _USES_HEADING = re.compile(
     re.I,
 )
 _DUTY_HEADING = re.compile(
-    r"responsib|\bdut(?:y|ies)\b|what you(?:'ll|\u2019ll| will) (?:do|be doing|own)|day.to.day|"
-    r"\byou will\b|in this role|the role|essential functions|accountabilit",
+    r"responsib|\bdut(?:y|ies)\b|day.to.day|"
+    r"what you(?:'ll|\u2019ll| will) "
+    r"(?!(?:need|bring|have|get|gain|love|learn|enjoy|receive|find)\b)|"
+    r"\byou will\b|in this role|the role|(?:daily|your) impact|impact you|"
+    r"essential functions|accountabilit",
     re.I,
 )
+_TO_STOP = r"(?:[^.;]|\.(?=\w))"  # Up to the end of a sentence. Node.js is not the end of one.
 _WE_USE = re.compile(
     r"\b(?:we|company|teams?|department|office|clinic|hospital|hotel|shop|plant|properties|"
     r"property|locations?) (?:(?:currently|also|all|primarily|mainly|now) )?(?:uses?|using|runs?|"
     r"rel(?:y|ies) on|operates?|operate on|leverages?|utili[sz]es?|standardi[sz]ed on|"
     r"ship|send|store|"
     r"track|manage|monitor|host|log|(?:is|are) on|(?:is|are) built on|"
-    r"(?:is|are) (?:live|moving) (?:on|to)|moved to)\b",
+    r"(?:is|are) (?:live|moving) (?:on|to)|moved to)\b|"
+    rf"\bour {_TO_STOP}{{0,90}}\b(?:process(?:es)?|stack|systems?|tools?|toolset|infrastructure|"
+    r"workflows|operations) (?:spans?|includes?|consists? of|runs? (?:on|through)|lives? in)\b",
     re.I,
 )
 _OUR_BEFORE = re.compile(
     r"\bour (?!ideal|candidate|(?:clients?|customers?|partners?|investors?|competitors?)\b)"
-    r"[^.;]{0,70}$",
+    rf"{_TO_STOP}{{0,70}}$",
     re.I,
 )
 # After a break, "Cerner experience is a plus" is no longer about what is in use.
@@ -599,12 +651,14 @@ _DUTY = re.compile(
     r"complet\w+|upload(?:ing)?|pull(?:ing)?|act as|serve as|onboard(?:ing)?|handl\w+|"
     r"mov(?:e|ing)|conver(?:t|ting)|retir(?:e|ing)|"
     r"execut\w+|conduct(?:ing)?|automat\w+|migrat\w+|upgrad\w+|replac\w+|transition\w*|"
+    r"appl(?:y|ying) (?:cash|payments?)|"
     r"program(?:ming)?|draft(?:ing)?|produc\w+|audit(?:ing)?|cod(?:e|ing)|check(?:ing)?)\b",
     re.I,
 )
 _NOT_BEFORE = re.compile(
-    r"\b(?:do not|don't|don\u2019t|does not|doesn't|never|no longer|not(?! only)) (?:\w+ ){0,3}$|"
-    r"\bno (?:prior |previous |specific )?$",
+    r"\b(?:do not|don't|don\u2019t|does not|doesn't|never|no longer|"
+    r"not(?! only| limited)) (?:\w+ ){0,3}$|"
+    r"\bno (?:prior |previous |specific )?$|\bother than $",
     re.I,
 )
 _NOT_AFTER = re.compile(
@@ -612,6 +666,7 @@ _NOT_AFTER = re.compile(
     r"^[^.,;]{0,30}\bnot (?:required|needed|necessary)\b",
     re.I,
 )
+_LIKENESS = re.compile(r"^[-\u2010\u2011](?:style|like|class|type)\b", re.I)
 _WANTED = re.compile(
     r"\b(?:plus|preferred|preferable|helpful|desired|desirable|useful|beneficial|bonus|advantage|"
     r"nice to have|welcome)\b",
@@ -621,6 +676,7 @@ _FOR_CLIENTS = re.compile(
     r"\b(?:clients?|customers?)(?:'s?|\u2019s?|s['\u2019])\s+(?:[\w-]+ ){0,4}$|"
     r"\b(?:for|across) (?:our |multiple |various |several |many |external )*"
     r"(?:clients|customers)\b(?! success| service)|"
+    r"\b(?:clients?|customers?) (?:through|across)\b|"
     r"\b(?:client|customer) (?:environments?|sites?|engagements?|deployments?|implementations?)\b|"
     r"\b(?:clients?|customers?) (?:(?:who|that) (?:use|run|have|need|rely|work)|(?:to )?"
     r"(?:migrat|mov|switch|transition|adopt|deploy|implement|us)(?:e|es|ing|ion)?)\b|"
@@ -636,7 +692,10 @@ _SERVES_CLIENTS = re.compile(
     r"(?:clients|customers)\b(?! success| service)",
 )
 # The name of a company, such as a customer, investor, rival or past employer.
+_KINDS = r"(?:tools?|tooling|toolset|systems?|platforms?|software|applications?|apps?|solutions?)"
 _AS_COMPANY = re.compile(
+    rf"\b(?:compan(?:y|ies)|brands|firms|startups|orgs?|organi[sz]ations|vendors?) "
+    rf"\((?:ex\W+|e\.g\W+|such as |like |including )?{_LIST}$|"
     r"\b(?:used|trusted|backed|loved|chosen|funded|founded) by (?!(?:our|us|you|all|staff|the "
     r"(?:team|staff|company|business))\b)[^.;]*$|"
     r"\b(?!(?:look|proficien|skill|expert|good|adept|great|excel|better)\w* )[\w'\u2019]+ at "
@@ -644,12 +703,22 @@ _AS_COMPANY = re.compile(
     r"\b(?:former\w*|ex-\w+|alumni|veterans|found(?:ers?|ed)|raised|(?:team|founders|we) "
     rf"(?:includes?|comes?|came|hail)) (?:[^.;]{{0,80}} )?(?:of|from) {_LIST}$|"
     rf"\bformer {_LIST}$|"
-    r"\b(?:investors?|backers?|customers?|clients?|partners?|competitors?|rivals?|companies|brands|"
-    r"firms) (?:[\w-]+ )?"
+    r"\b(?:investors?|backers?|customers?|clients?|partners?|competitors?|rivals?|brands|firms|"
+    rf"compan(?:y|ies)(?! {_KINDS}\b)),? (?:[\w-]+ )?"
     rf"(?:include|including|are|like|such as)\b[^.;]{{0,40}} {_LIST}$|"
+    r"\b(?:background|experience|work\w*|career|tenure) at (?:(?!\b(?:us(?:e|es|ing)|with|on|runs?|"
+    r"running)\b)[^.;]){0,120}\b(?:such as|like|including|for example|e\.g\.),? "
+    rf"{_LIST}$|"
     rf"(?<!\bin )\bpartnerships? with {_LIST}$|\b(?:alternatives? to|versus|vs\.?) {_LIST}$|"
     r"\b(?:sell|sold|compet|win|won|position|displac|battl)\w*\b[^.;]{0,60}\b(?:against|with|from) "
     rf"{_LIST}$|\b(?:re)?sell(?:s|ing)? (?:our |the )?{_LIST}$",
+    re.I,
+)
+_LEAD = r"(?:[\w/&-]+,? ){0,5}\(?(?:(?:e\.g\.,?|such as|like|including|for example,?) )?"
+_AS_RIVAL = re.compile(
+    r"\b(?:competitive (?:landscape|equivalents?|products?|offerings?|platforms?|solutions?|tools?|"
+    rf"intelligence|displacements?)|competing|competitors?)\b[^.;]{{0,90}}?\W{_LIST}$|"
+    rf"\b(?:sell|sold|compet|win|won|position|displac)\w* against {_LEAD}{_LIST}$",
     re.I,
 )
 _COMPANY_AFTER = re.compile(
@@ -660,13 +729,54 @@ _COMPANY_AFTER = re.compile(
 )
 _CONNECTS = re.compile(
     r"\b(?:integrat\w+ (?:with|into|for)|connects (?:to|with)|connectors? (?:for|to)) "
-    rf"(?:systems (?:like|such as) )?{_LIST}$",
+    rf"{_LEAD}{_LIST}$|"
+    r"\b(?:integrat|connect)\w* (?:our|the) (?:[\w-]+ ){0,3}(?:products?|platform|apps?|apis?) "
+    rf"(?:with|to|into) {_LEAD}{_LIST}$|"
+    r"\b(?:integrat|connect)\w*\b[^.;]{0,60}\bthird[- ]party\b[^.;]{0,60}?"
+    rf"(?:such as|like|including|\(e\.g\.,?) {_LIST}$",
     re.I,
 )
+# "Product Manager, SAP Integrations" builds something that is sold.
+_SOLD_LINK = re.compile(
+    r"\bproduct (?:manager|marketing)\b.*\b(?:integrations?|connectors?)\b", re.I
+)
+# These lead up to a list, so they say nothing about a name that comes before them.
+_CHOICE_BEFORE = re.compile(
+    r"\be\.g\b|\bsuch as\b|\bfor example\b|\b(?:one|any) (?:or more )?of\b|\(like |"
+    r"\b(?:tool|system|software|platform|solution|provider|vendor|service|product|application|app|"
+    r"framework)s? like\b|\b(?:may|might|could|can) include\b",
+    re.I,
+)
+# "A degree or equivalent" and "a similar role" say nothing about the software.
+_NOT_SOFTWARE = (
+    r"(?! (?:[\w-]+ )?(?:experience|degree|combination|education|qualifications?|training|field|"
+    r"roles?|positions?|environments?|compan(?:y|ies)|industr(?:y|ies)|years|work|discipline)\b)"
+)
+_DEGREE = r"(?<!degree or )(?<!diploma or )(?<!ged or )(?<!education or )(?<!cpa or )"
 _CHOICE = re.compile(
-    r"\be\.g\b|\bsuch as\b|\bfor example\b|\bsimilar\b|\betc\b|\bequivalent\b|\bcomparable\b|"
-    r"\b(?:one|any) (?:or more )?of\b|\band/or\b|\(like |\btools? like\b|\bsystems? like\b|"
-    r"\bsoftware like\b|\bplatforms? like\b",
+    rf"\bsimilar\b{_NOT_SOFTWARE}|\betc\b|{_DEGREE}\bequivalent\b{_NOT_SOFTWARE}|"
+    r"\bcomparable\b|\band/or\b|\bfor example\W*$",
+    re.I,
+)
+# "You will work across tools such as A, B and C" names what is there, not examples of it.
+_WORKS_IN = re.compile(
+    r"\byou(?:'ll|\u2019ll| will) (?:use|work (?:across|in|with)) (?:[\w-]+ ){0,4}"
+    rf"{_KINDS},? (?:such as|like|including) {_LIST}$|"
+    rf"\b(?:core|company|corporate|internal) (?:[\w-]+ ){{0,3}}{_KINDS},? "
+    rf"(?:such as|like|including) {_LIST}$|"
+    r"^(?:you(?:'ll|\u2019ll| will) )?(?:help )?(?:administ|maintain|operat|support|manag)\w* "
+    r"(?:(?!\b(?:us(?:e|ing)|via|through|with|in|leverag\w+|customers?|clients?)\b)[^.;]){0,120}"
+    rf"\b{_KINDS},? (?:such as|like|including) {_LIST}$",
+    re.I,
+)
+_FULL_LIST = re.compile(r"^(?:,| and | & |/)")
+_INSTEAD = re.compile(r"\bor\b|\bsimilar\b|\bequivalent\b|\bcomparable\b|\be\.g\b", re.I)
+# "Spend platforms (A, B, C)" in a requirement gives examples.
+_IN_SET = re.compile(rf"\b{_KINDS} (?:\(|[-\u2013] )(?P<first>[^()]*)$", re.I)
+# These do other work, so a list with one of them is not a choice between rivals.
+_EVERYDAY = re.compile(
+    r"\b(?:slack|jira|confluence|atlassian|salesforce|excel|office|microsoft 365|google workspace|"
+    r"zoom|tableau|looker|power ?bi)\b",
     re.I,
 )
 _OTHER = (
@@ -687,7 +797,7 @@ _WORDS = r"(?:(?!(?:in|into|using|via|with|on|through|for|by|from|to)\b)[\w-]+ )
 _LEAVING = re.compile(
     rf"{_MOVE}[^.;]{{0,60}}\bfrom {_WORDS}{_LIST}$|"
     rf"\b(?:replac\w+|retir\w+|sunset\w*|decommission\w*) {_OLD}{_LIST}$|"
-    rf"{_MOVE} (?:off|away from) (?:of )?{_OLD}{_LIST}$",
+    rf"{_MOVE} (?:off|out|away from) (?:of )?{_OLD}{_LIST}$",
     re.I,
 )
 _JOINING = re.compile(
@@ -708,7 +818,7 @@ _THINGS_AFTER = re.compile(
 )
 
 
-@dataclass(frozen=True, slots=True)
+@dataclass(slots=True)
 class _Mention:
     product: _Product
     ad: _Ad
@@ -733,9 +843,11 @@ _PLAIN_USE = re.compile(
 )
 _PLAIN_ASK = re.compile(r"^ experience\b", re.I)
 _NAME_BEFORE = re.compile(
-    r"(?<=\S )(?!(?:With|Uses?|Using|In|And|Or|On|Of|To|Our|Microsoft|Azure|Google)\b)"
+    r"(?:(?<=\S )|(?<=[(\[]))"
+    r"(?!(?:With|Uses?|Using|In|And|Or|On|Of|To|Our|Microsoft|Azure|Google)\b)"
     r"[A-Z][a-z][\w'\u2019-]*\s+$"
 )
+_AFTER_COLON = re.compile(r"[:|]\s+$")
 _NAME_AFTER = re.compile(
     r"^ (?:Counsel?ling|Therapy|Wellness|Dental|Group|LLC|Inc|Partners|Capital|Ventures|Holdings|"
     r"Avenue|Ave|Street|St|Road|Rd|Lane|Plaza|Park|School|University|Church|Foundation|Restaurant|"
@@ -748,8 +860,13 @@ _NAME_FIRST = re.compile(
 )
 
 
-def _hits(ad: _Ad, heading: str, sentence: str, first: bool) -> list[tuple[int, int, _Product]]:
-    """Every product a sentence names. The longest name wins where two overlap."""
+def _hits(
+    ad: _Ad, heading: str, sentence: str, first: bool, own: frozenset[str] = frozenset()
+) -> list[tuple[int, int, _Product]]:
+    """Every product a sentence names. The longest name wins where two overlap.
+
+    ``own`` holds everyday words that are also the employer's own name.
+    """
     index = _by_word()
     words = re.findall(r"\w+", sentence.casefold())
     seen = dict.fromkeys(p for w in {*words} & index.keys() for p in index[w])
@@ -760,20 +877,25 @@ def _hits(ad: _Ad, heading: str, sentence: str, first: bool) -> list[tuple[int, 
         for match in product.pattern.finditer(sentence):
             start, end = match.span()
             before, after = sentence[:start], sentence[end:]
-            if everyday and _NAME_AFTER.search(after):
+            if everyday and (_NAME_AFTER.search(after) or match[0].casefold() in own):
                 continue
-            if product.not_first and start == 0 and not (first or _NAME_FIRST.search(after)):
+            opens = (start == 0 and not first) or _AFTER_COLON.search(before)
+            if product.not_first and opens and not _NAME_FIRST.search(after):
                 continue
             if product.place_name and _NAME_BEFORE.search(before):
                 continue
             around = f"{before[-_NEAR_CHARS:]} | {after[:_NEAR_CHARS]} | {heading}"
+            if product.not_near and product.not_near.search(around):
+                continue
             if product.ad_near:
                 said = _IN_IT.search(before)
+            elif product.near_only:
+                said = None
             else:
                 said = _PLAIN_USE.search(before) or _PLAIN_ASK.search(after)
             if fits_ad and (product.near is None or said or product.near.search(around)):
                 found[start, end] = product
-            elif start:
+            elif start and not product.is_city:
                 ad.unsure.setdefault(product.name, _shorten(sentence, start, end))
     return [
         (start, end, product)
@@ -797,7 +919,13 @@ def _says_use(before: str, after: str) -> bool:
 
 
 def _how_named(
-    heading: str, sentence: str, start: int, end: int, rivals: int, is_title: bool
+    heading: str,
+    sentence: str,
+    start: int,
+    end: int,
+    rivals: int,
+    is_title: bool,
+    ours: re.Pattern[str] | None = None,
 ) -> tuple[str, str | None]:
     """How the words at start:end are named, and the reason when it is only named."""
     opening = sentence[:_LONG_SENTENCE]
@@ -806,6 +934,7 @@ def _how_named(
         sentence[end:][:_LONG_SENTENCE],
     )
     sentence = f"{before}{sentence[start:end]}{after}"
+    before = ours.sub("our ", before) if ours else before
     not_needed = _NOT_AFTER.search(after)
     # "Preferred but not required" and "not required but a plus" still ask for it.
     wanted = bool(not_needed and _WANTED.search(after[: not_needed.end() + 40].split(".")[0]))
@@ -818,25 +947,52 @@ def _how_named(
         or (_FOR_CLIENTS.search(after) and not uses)
     ):
         return "named_only", "The sentence is about systems at clients or customers."
+    if _AS_RIVAL.search(before):
+        return "named_only", "The sentence is about competing products."
     if _AS_COMPANY.search(before) or _COMPANY_AFTER.search(after):
         return "named_only", "The sentence names the company behind it, not software in use here."
-    if _CONNECTS.search(before) and not _WE_USE.search(before):
+    if (_CONNECTS.search(before) and not _WE_USE.search(before)) or _SOLD_LINK.search(sentence):
         return "named_only", "The sentence is about connecting to it, so others may be the users."
+    if _LIKENESS.search(after):
+        return "named_only", "The sentence is about products like it."
     if _OR_AFTER.search(after) or _OR_BEFORE.search(before):
         return "one_option", None
     asks = wanted or bool(_ASKS.search(sentence))
     if uses or (not asks and _move(before, after)):
         return "used_here", None
-    if _CHOICE.search(sentence) or _CHOICE.search(heading):
+    if (
+        not asks
+        and not _asks_in(heading)
+        and (works := _WORKS_IN.search(before))
+        and (_FULL_LIST.search(after) or before.endswith((", ", " and ")))
+        and not _INSTEAD.search(works[0] + after)
+    ):
+        return "used_here", None
+    listed = _CHOICE_BEFORE.search(before) or _CHOICE_BEFORE.search(heading)
+    if listed or _CHOICE.search(sentence) or _CHOICE.search(heading):
         return "one_option", None
     if not asks and (_USES_HEADING.search(heading) or _USES_HEADING.search(before)):
         return "used_here", None
-    if asks or _ASKS_HEADING.search(heading):
+    if asks or _asks_in(heading):
         # Three or more rival products in a row are examples, not a list of what is in use.
-        return ("one_option" if rivals >= 2 else "experience_asked"), None
-    if is_title or _DUTY.search(opening) or _DUTY_HEADING.search(heading):
+        several = rivals >= 2 or _is_one_of_a_set(before, after)
+        return ("one_option" if several else "experience_asked"), None
+    given = _DUTY_HEADING.search(heading) or _TASK_HEADING.search(heading)
+    if is_title or _DUTY.search(opening) or given:
         return "used_here", None
     return "named_only", None
+
+
+def _is_one_of_a_set(before: str, after: str) -> bool:
+    match = _IN_SET.search(before)
+    if match is None:
+        return False
+    inside = f"{match['first']}{re.split(r'[).;]', after)[0]}"
+    return len(re.split(r"[,/]", inside)) >= 3 and not _EVERYDAY.search(inside)
+
+
+def _asks_in(heading: str) -> bool:
+    return bool(_ASKS_HEADING.search(heading)) and not _TASK_HEADING.search(heading)
 
 
 def _move(before: str, after: str) -> str | None:
@@ -860,14 +1016,57 @@ def _shorten(sentence: str, start: int, end: int) -> str:
     )
 
 
-def _mentions(ad: _Ad) -> list[_Mention]:
-    """The strongest mention of each product in one ad."""
+# Work done for the employer's customers, so the systems in it are often theirs.
+_CLIENT_ROLE = re.compile(
+    r"\b(?:account executive|sales engineer|"
+    r"solutions? (?:\w+ ){0,2}(?:engineer\w*|architect|consultant|manager)|"
+    r"pre-?sales|customer (?:success|engineer|activation|onboarding)|consult(?:ant|ing)|"
+    r"professional services|forward deployed|technical account manager|"
+    r"implementation (?:\w+ )?(?:manager|specialist|engineer|lead)|manager, implementations?|"
+    r"partner (?:engineer|manager|solutions?))\b",
+    re.I,
+)
+# At a software seller these jobs study or connect to systems that its customers run.
+_PRODUCT_ROLE = re.compile(
+    r"\bintegrations? engineer|\b(?:threat|security|vulnerability) research\w*", re.I
+)
+_INSIDE_ROLE = re.compile(
+    r"\b(?:it|hr|hris|people|finance|financial|business|enterprise|corporate|internal)\b", re.I
+)
+_CLIENTS = re.compile(r"\b(?:customers?|clients?|prospects?)\b", re.I)
+_CLIENT_WORDS = 3
+_FOR_THEM = "The job serves customers, so this may be a customer's system."
+_FOR_PRODUCT = "The job works on what the employer sells, so this may be a customer's system."
+
+
+def _mentions(
+    ad: _Ad,
+    own: frozenset[str] = frozenset(),
+    ours: re.Pattern[str] | None = None,
+    sells: bool = False,
+) -> list[_Mention]:
+    """The strongest mention of each product in one ad.
+
+    ``ours`` finds "Acme's tools", which is the same as "our tools".
+    """
     best: dict[str, _Mention] = {}
+    serves = bool(_SOLD_LINK.search(ad.job.title)) or (
+        bool(_CLIENT_ROLE.search(ad.job.title))
+        and sum(len(_CLIENTS.findall(line)) for _, line in ad.lines) >= _CLIENT_WORDS
+    )
+    builds = (
+        sells and bool(_PRODUCT_ROLE.search(ad.job.title)) and not _INSIDE_ROLE.search(ad.job.title)
+    )
     for number, (heading, sentence) in enumerate(ad.lines):
-        hits = _hits(ad, heading, sentence, number == 0)
+        hits = _hits(ad, heading, sentence, number == 0, own)
         for start, end, product in hits:
             rivals = {p.name for *_, p in hits if p.category == product.category}
-            how, reason = _how_named(heading, sentence, start, end, len(rivals) - 1, number == 0)
+            how, reason = _how_named(
+                heading, sentence, start, end, len(rivals) - 1, number == 0, ours
+            )
+            theirs = _FOR_THEM if serves else _FOR_PRODUCT if builds else None
+            if theirs and not reason and not _says_use(sentence[:start], sentence[end:]):
+                how, reason = "named_only" if how == "used_here" else how, theirs
             old = best.get(product.name)
             if old and _RANK[old.how] <= _RANK[how]:
                 continue
@@ -907,19 +1106,54 @@ def _employer_names(ads: Sequence[_Ad], account: str) -> set[str]:
     return names | {account.split(".wd")[0]}
 
 
+_SELLS_IT = "This employer appears to make or sell this product."
+_SELLS_THE_KIND = (
+    "This employer appears to sell software of this kind, so this may be named as a rival or as "
+    "something it connects to."
+)
+_OWN_PRODUCT = "The employer makes or sells it, so naming it does not show that it is used here."
+
+
+def _own_words(names: set[str], keys: set[str]) -> frozenset[str]:
+    """Everyday product words that open the name of an employer that does not sell the product."""
+    return frozenset(
+        word.casefold()
+        for product in _products()
+        if (product.near or product.ad_near) and not product.sellers & keys
+        for word in product.names
+        if any(re.match(rf"{re.escape(word)}\b", name, re.I) for name in names)
+    )
+
+
+def _acme_s(names: set[str]) -> re.Pattern[str]:
+    """The employer's name before its own systems, as in "Acme's finance tools"."""
+    spoken = {name for name in names if name}
+    spoken |= {name.split()[0] for name in spoken if len(name.split()[0]) >= 4}
+    options = "|".join(re.escape(name) for name in sorted(spoken, key=len, reverse=True))
+    return re.compile(
+        rf"\b(?:{options})(?:'s|\u2019s|'|\u2019) "
+        rf"(?=$|(?:[\w&-]+ ){{0,4}}(?:{_KINDS}|stack|environment|infrastructure|workflows)\b)",
+        re.I,
+    )
+
+
+# A sign counts when at least one ad in this many has it. One ad of 2,000 may be a slip.
+_SOME_ADS, _MANY_ADS = 100, 20
+
+
 def _employer_warnings(ads: Sequence[_Ad], names: set[str]) -> list[dict[str, JsonValue]]:
     """Signs that the software named may be someone else's, with the words that show it."""
+    lines: dict[str, list[str | None]] = {}
+    for ad in ads:
+        for line in {line for _, line in ad.lines}:
+            lines.setdefault(line, []).append(ad.job.url)
     found: list[dict[str, JsonValue]] = []
     for sort in _employers():
-        shown = next(
-            (
-                (sentence, ad.job.url)
-                for ad in ads
-                for _, sentence in ad.lines
-                if sort.text.search(sentence)
-            ),
-            None,
-        )
+        shown = None
+        for pattern, share in ((sort.text, _SOME_ADS), (sort.often, _MANY_ADS)):
+            said = [line for line in lines if pattern and pattern.search(line)]
+            if said and not shown and sum(len(lines[line]) for line in said) * share >= len(ads):
+                shown = (said[0], lines[said[0]][0])
         name = next((each for each in sorted(names) if sort.name.search(each)), None)
         if shown or name:
             found.append(
@@ -960,14 +1194,25 @@ _MAPPERS: dict[str, Callable[..., list[Primitive]]] = {
 }
 
 
+class _LargeBoards:
+    """A gateway for boards that send every ad in one answer, which can pass the usual limit."""
+
+    def __init__(self, http: HttpGateway) -> None:
+        self._http = http
+
+    async def get(self, url: str, **options: Any) -> HttpResult:
+        return await self._http.get(url, max_bytes=_BOARD_BYTES, **options)
+
+
 class JobToolsAdapter(SourceAdapter):
     provider_id = "job-ad-tools"
 
     def __init__(self, settings: Settings, http: HttpGateway) -> None:
+        whole = cast(HttpGateway, _LargeBoards(http))
         readers = (
-            GreenhouseAdapter(http),
+            GreenhouseAdapter(whole),
             LeverAdapter(http),
-            AshbyAdapter(http),
+            AshbyAdapter(whole),
             SmartRecruitersAdapter(http),
             WorkableAdapter(http),
             WorkdayAdapter(http),
@@ -1057,8 +1302,13 @@ class JobToolsAdapter(SourceAdapter):
                 "pinpoint": ("jobs.list", "tenant", {}),
             }[board]
             jobs, result = await self._jobs(board, capability, **{name: account}, **more)
-            ads = [_make_ad(board, job) for job in jobs]
+            ads = await asyncio.to_thread(lambda: [_make_ad(board, job) for job in jobs])
             return _Read(ads, len(ads), list(result.source_urls))
+        except UpstreamResponseTooLarge as exc:
+            raise UpstreamResponseTooLarge(
+                f"The {board} board of {account} is over {_BOARD_BYTES // 1_000_000} MB, which is "
+                "more than this tool reads."
+            ) from exc
         except PergamonError as exc:
             if _gone(exc):
                 raise ResourceNotFound(
@@ -1068,22 +1318,37 @@ class JobToolsAdapter(SourceAdapter):
             raise
 
     async def _read_lever(self, account: str) -> _Read:
+        """Lever can take many seconds for a page, so later pages are read a few at a time."""
         read = _Read()
-        for page in range(_LEVER_PAGES):
-            try:
-                jobs, result = await self._jobs(
-                    "lever", "postings.list", site=account, limit=_PAGE_SIZE, skip=page * _PAGE_SIZE
-                )
-            except PergamonError as exc:
-                if not page:
-                    raise
-                read.notes.append(f"Lever stopped after {len(read.ads)} ads. {exc.message}.")
-                return read
-            read.ads += [_make_ad("lever", job) for job in jobs]
-            read.urls += result.source_urls
-            if len(jobs) < _PAGE_SIZE:
-                read.total = len(read.ads)
-                return read
+        first = 0
+        while first < _LEVER_PAGES:
+            last = min(first + _LEVER_AT_ONCE, _LEVER_PAGES) if first else 1
+            pages = await asyncio.gather(
+                *(
+                    self._jobs(
+                        "lever",
+                        "postings.list",
+                        site=account,
+                        limit=_PAGE_SIZE,
+                        skip=page * _PAGE_SIZE,
+                    )
+                    for page in range(first, last)
+                ),
+                return_exceptions=True,
+            )
+            for page in pages:
+                if isinstance(page, PergamonError) and read.ads:
+                    read.notes.append(f"Lever stopped after {len(read.ads)} ads. {page.message}.")
+                    return read
+                if isinstance(page, BaseException):
+                    raise page
+                jobs, result = page
+                read.ads += [_make_ad("lever", job) for job in jobs]
+                read.urls += result.source_urls
+                if len(jobs) < _PAGE_SIZE:
+                    read.total = len(read.ads)
+                    return read
+            first = last
         read.notes.append(f"Only the first {len(read.ads)} ads were read. Lever gives no total.")
         return read
 
@@ -1254,7 +1519,18 @@ class JobToolsAdapter(SourceAdapter):
         board, account = _board_and_account(options)
         wanted = _pick_products(options.products)
         read = await self._read(board, account, options)
-        found = await asyncio.to_thread(lambda: [m for ad in read.ads for m in _mentions(ad)])
+        names = _employer_names(read.ads, account)
+        keys = {_company_key(name) for name in names}
+        own = _own_words(names, keys)
+        sold = sorted({p.name for p in _products() if p.sellers & keys})
+        # "Acme's platform" at a software seller is the product, not a system in use.
+        ours = None if sold else _acme_s(names)
+        found = await asyncio.to_thread(
+            lambda: [m for ad in read.ads for m in _mentions(ad, own, ours, bool(sold))]
+        )
+        for mention in found:
+            if mention.product.name in sold and mention.how != "named_only":
+                mention.how, mention.move, mention.reason = "named_only", None, _OWN_PRODUCT
         groups: dict[str, list[_Mention]] = {}
         others: Counter[str] = Counter()
         for mention in found:
@@ -1265,11 +1541,8 @@ class JobToolsAdapter(SourceAdapter):
             else:
                 others[product.name] += 1
 
-        names = _employer_names(read.ads, account)
         company = next((ad.job.organization for ad in read.ads if ad.job.organization), None)
-        warnings = _employer_warnings(read.ads, names)
-        keys = {_company_key(name) for name in names}
-        sold = sorted({p.name for p in _products() if p.sellers & keys})
+        warnings = await asyncio.to_thread(_employer_warnings, read.ads, names)
         if sold:
             warnings.insert(
                 0,
@@ -1282,7 +1555,20 @@ class JobToolsAdapter(SourceAdapter):
                     "products": cast(JsonValue, sold[:20]),
                 },
             )
-        rows = [self._row(group, options.mentions, name in sold) for name, group in groups.items()]
+        fields = {p.category for p in _products() if p.name in sold}
+        rows = [
+            self._row(
+                group,
+                options.mentions,
+                _SELLS_IT
+                if name in sold
+                else _SELLS_THE_KIND
+                if group[0].product.category in fields
+                and all(mention.how != "used_here" for mention in group)
+                else None,
+            )
+            for name, group in groups.items()
+        ]
         rows.sort(
             key=lambda r: (
                 _RANK[str(r["how_named"])],
@@ -1345,7 +1631,7 @@ class JobToolsAdapter(SourceAdapter):
         )
 
     @staticmethod
-    def _row(group: list[_Mention], shown: int, sold: bool) -> dict[str, JsonValue]:
+    def _row(group: list[_Mention], shown: int, warning: str | None) -> dict[str, JsonValue]:
         def newest(mention: _Mention) -> float:
             posted = mention.ad.job.posted_at
             return -posted.timestamp() if posted else 0.0
@@ -1382,8 +1668,8 @@ class JobToolsAdapter(SourceAdapter):
             "ads": len(group),
             "ads_by_how_named": dict(Counter(m.how for m in group)),
         }
-        if sold:
-            row["warning"] = "This employer appears to make or sell this product."
+        if warning:
+            row["warning"] = warning
         if more:
             row["more"] = cast(JsonValue, more)
         return row

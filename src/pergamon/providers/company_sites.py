@@ -1,8 +1,9 @@
 """One company's own public website, read on request for software signs and stated facts.
 
-Software is found only by comparing the host and path of links, forms, frames and scripts with a
-list of known customer addresses. Page text is never searched for a product name. Facts are exact
-sentences of the company, with the number it wrote and nothing worked out from it.
+Software is found only by comparing the host and path of links, forms, frames, scripts and the
+addresses in the page's own data with a list of known customer addresses. Page text is never
+searched for a product name. Facts are exact sentences of the company, with the number it wrote and
+nothing worked out from it.
 
 The reader uses its own client name, asks once for each page and stops at the first refusal. A page
 it could not read is always reported and never counts as nothing found.
@@ -16,7 +17,7 @@ import re
 import time
 from collections import Counter
 from collections.abc import Iterable, Iterator
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
 from importlib.resources import files
 from typing import Any, Literal, cast
@@ -152,7 +153,7 @@ _DEAD = frozenset({"dns", "tls", "connection_failed"})
 _SETTLED = frozenset({"not_found", "leaves_site"})
 
 _CANNOT_PROVE = (
-    "Page text and inline scripts are not searched for product names. A sign shows a public link "
+    "Page text and program code are not searched for product names. A sign shows a public link "
     "on the day of the read. It does not prove who pays for the product, and a franchise site can "
     "show the franchisor's system. A miss never means the company uses no software."
 )
@@ -270,7 +271,7 @@ class SignaturesInput(BaseModel, extra="forbid", str_strip_whitespace=True):
 
 @dataclass(frozen=True, slots=True)
 class _Link:
-    where: Literal["link", "form", "frame", "script", "link_redirect", "site_address"]
+    where: Literal["link", "form", "frame", "script", "page_data", "link_redirect", "site_address"]
     url: str
     text: str
 
@@ -286,6 +287,10 @@ class _Said:
     doubt: str | None = None
     # A row with a quantity column, so 4 may stand before the word mill.
     listed: bool = False
+    # A table of the company's sites ticks this certificate.
+    ticked: bool = False
+    # The figures beside this one, which can say that the homes are managed.
+    beside: str = ""
 
 
 @dataclass(slots=True)
@@ -416,6 +421,57 @@ def _tables(soup: BeautifulSoup) -> Iterator[tuple[Tag, list[_Said]]]:
             if at is not None and len(row) > at and _NUMBER_BLOCK.fullmatch(row[at])
         ]
         yield table, said
+
+
+_SITE_COLUMN = re.compile(
+    r"(?:our |manufacturing |production )?(?:sites?|locations?|facilit(?:y|ies)|plants?"
+    r"|address(?:es)?|factor(?:y|ies)|buildings?)",
+    re.IGNORECASE,
+)
+_TICK = re.compile(r"[\u2713\u2714\u2705]\ufe0f?|yes|certified", re.IGNORECASE)
+# Certifications by site. Certification roadmap and certifications we audit are other tables.
+_CERTIFICATE_TITLE = re.compile(
+    r"\W*(?:(?:our|current|company|registered|quality|facility|site|plant|locations?|standards?"
+    r"|management|systems?|iso|and|by|of|the|at|each|all|list)\W+)*"
+    r"(?:certifications?|certificates?|accreditations?|registrations?)"
+    r"(?:\W+(?:(?:and|by|of|for|the|at|our|each|all|list|table|certifications?|accreditations?"
+    r"|registrations?|approvals|compliance|sites?|locations?|facilit(?:y|ies)|plants?)\b\W*)+)?\W*",
+    re.IGNORECASE,
+)
+# Below an ISO 9001 training or an ISO 9001 (planned) column a tick says something else.
+_LABEL_END = re.compile(r"(?:[\W\d]|\b(?:certified|certification|certificate|[a-d]|rev))*", re.I)
+_SOMEBODY_ELSE = re.compile(
+    r"\b(?:networks?|partners?|suppliers?|vendors?|subcontractors?|compan(?:y|ies)|manufacturers?"
+    r"|mills?|customers?|clients?)\b",
+    re.IGNORECASE,
+)
+
+
+def _ticked(soup: BeautifulSoup) -> Iterator[_Said]:
+    """Certificates that a table with a column of sites ticks, one line for each."""
+    if any(_SOMEBODY_ELSE.search(tag.get_text(" ")) for tag in soup.find_all(["title", "h1"])[:3]):
+        return
+    for table in soup.find_all("table")[:50]:
+        title = table.find("caption") or table.find_previous(re.compile(r"h[1-6]"))
+        name = " ".join(title.get_text(" ").split())[:120] if title else ""
+        if not _CERTIFICATE_TITLE.fullmatch(name):
+            continue
+        rows = [
+            [" ".join(_text_blocks(cell)) for cell in row.find_all(["td", "th"])]
+            for row in table.find_all("tr")[:200]
+        ]
+        head = rows[0] if rows else []
+        site = next((i for i, cell in enumerate(head) if _SITE_COLUMN.fullmatch(cell)), None)
+        if site is None or any(_SOMEBODY_ELSE.search(cell) for cell in head):
+            continue
+        for at, label in enumerate(head):
+            standard = _ANY.match(label)
+            if not standard or not _LABEL_END.fullmatch(label, standard.end()):
+                continue
+            of = next((r for r in rows[1:] if len(r) == len(head) and _TICK.fullmatch(r[at])), None)
+            if of:
+                line = f"{name}: {of[site][:200]} | {label} {of[at]}"
+                yield _Said(line, line, "table", ticked=True)
 
 
 def _tiles(soup: BeautifulSoup) -> Iterator[_Said]:
@@ -558,6 +614,28 @@ def _opens_by_script(tag: Tag, label: str) -> bool:
     return str(menu or "modal") in ("modal", "dialog") and len(item.find_all("a", href=True)) < 2
 
 
+# Data that a page carries for its own menus, such as the portal address of each office.
+_PAGE_DATA = re.compile(
+    r"__next_f\b|__(?:NEXT|NUXT|APOLLO|INITIAL|PRELOADED|REDUX)\w*__|__remixContext\b"
+)
+_DATA_ADDRESS = re.compile(r"[\"'](https?://[^\"'\\\s<>]{4,300})(?=\\*[\"'])")
+
+
+def _data_links(tag: Tag) -> Iterator[_Link]:
+    """Known customer addresses in the data of a page. Program code is not searched."""
+    text = tag.get_text()
+    if "json" not in str(tag.get("type") or "").lower() and not _PAGE_DATA.search(text[:5000]):
+        return
+    text = re.sub(r"\\+(?:/|u002[fF])", "/", text)
+    for address in dict.fromkeys(_DATA_ADDRESS.findall(text)):
+        try:
+            link = _Link("page_data", address, "")
+            if _match(link):
+                yield link
+        except ValueError:
+            continue
+
+
 _LINKED = ["a", "area", "form", "button", "input", "iframe", "frame", "script"]
 
 
@@ -598,6 +676,8 @@ def _parse(result: HttpResult, sentences: bool) -> _Page:
             if _opens_by_script(tag, label):
                 scripted.append(label)
         elif tag.name in ("iframe", "frame", "script"):
+            if tag.name == "script" and not tag.get("src"):
+                links += _data_links(tag)
             for name in (name for name in _SOURCES if tag.get(name)):
                 where: Literal["frame", "script"] = "script" if tag.name == "script" else "frame"
                 add(where, tag[name], str(tag.get("title") or "") if where == "frame" else "")
@@ -615,8 +695,12 @@ def _parse(result: HttpResult, sentences: bool) -> _Page:
     said: list[_Said] = []
     if sentences:
         said += _speech(blocks)
-        said += _tiles(soup)
+        tiles = list(_tiles(soup))
+        for at, tile in enumerate(tiles):
+            near = " | ".join(t.quote for t in tiles[max(0, at - 2) : at + 3])
+            said.append(replace(tile, beside=near))
         alts = (" ".join(str(i["alt"]).split()) for i in soup.find_all("img", alt=True))
+        said += _ticked(soup)
         said += [_Said(alt, alt, "image label") for alt in dict.fromkeys(alts) if alt]
     return _Page(
         url=result.url,
@@ -931,7 +1015,8 @@ class _Reader:
             above = above and not re.search(rf"\b(?:{groups[value[2]][1]})\b", last)
             if not above and stem not in {u.split("?")[0].rstrip("/") for u in kept}:
                 kept[url] = value
-        ranked = sorted(kept.items(), key=lambda item: item[1][:2], reverse=True)
+        # /quality says more about the company than /services/molding/quality.
+        ranked = sorted(kept.items(), key=lambda i: (*i[1][:2], -i[0].count("/")), reverse=True)
         first = {group: url for url, (_, _, group) in reversed(ranked)}
         order = [url for url, _ in ranked if url in first.values()]
         return order + [url for url, _ in ranked if url not in order]
@@ -1021,7 +1106,8 @@ _SHARED_ACCOUNTS = frozenset(_SIGNS["shared_accounts"])
 
 def _match(link: _Link) -> tuple[dict[str, Any], str | None, str] | None:
     """The product behind an address, the account in it and the address without private parts."""
-    where = "link" if link.where in ("link_redirect", "site_address") else link.where
+    aside = ("link_redirect", "page_data", "site_address")
+    where = "link" if link.where in aside else link.where
     parts = urlsplit(link.url)
     host = (parts.hostname or "").rstrip(".")
     path = re.sub(r"/{2,}", "/", parts.path or "/")
@@ -1289,6 +1375,24 @@ def _topic_pattern(words: dict[str, str]) -> re.Pattern[str]:
 
 
 _NUMBER_TOPICS = {name: _topic_pattern(words) for name, words in _WORDS["numbers"].items()}
+_UNITS_HELD = re.compile(
+    rf"\b(?:{_WORDS['numbers']['units_managed']['nouns']}) (?:[\w-]+ ){{0,2}}?(?:owned|managed"
+    r"|under management)\b(?! (?:by|with|through|for)\b)",
+    re.IGNORECASE,
+)
+# 1,200 homes nationwide and not 1,200 homes built or 12 homes in Dayton.
+_IN_ALL = re.compile(
+    r"\W*(?:$|(?:nationwide|worldwide|coast to coast|across|throughout"
+    r"|in (?:the )?(?:\d+|over|more than|U\.?S|United|North America|Canada))\b)",
+    re.IGNORECASE,
+)
+_BY_OTHERS = re.compile(
+    r"\b(?:owned|operated|managed|run)(?: (?:and|or|&) \w+)? by (?:(?:our|the|its|their|local"
+    r"|individual|other) )*(?:members?|clients?|customers?|veterans|investors|partners?|others"
+    r"|third|residents|users|landlords|independent)\b",
+    re.IGNORECASE,
+)
+_LETS = re.compile(r"\brentals?\b|\bproperty manage|\bfor rent\b|\bapartments\b", re.IGNORECASE)
 _END = r"(?=\s*(?:$|[.,;:!)]|(?:and|to|that|who|with|in|across|is|are|at|plus|serving|strong)\b))"
 # A fleet of 45, and a fleet that has grown to 45.
 _GROUPS = {
@@ -1323,8 +1427,8 @@ _YEARS = re.compile(
 )
 _YEAR = r"(?P<year>1[7-9]\d\d|20\d\d)\b(?![\w-])"
 _FOUNDED = re.compile(
-    rf"\b(?P<verb>founded|created|established|est\b\.?|incorporated|formed|started|opened|began|launched)"
-    rf"(?P<between>[^.\d;?!]{{0,60}}?){_YEAR}",
+    rf"\b(?P<verb>founded|created|established|est\b\.?|incorporated|formed|started|opened|began"
+    rf"|launched|born)(?P<between>[^.\d;?!]{{0,60}}?){_YEAR}",
     re.IGNORECASE,
 )
 _YEAR_FIRST = re.compile(
@@ -1366,7 +1470,19 @@ _ROOTS = re.compile(
     rf"(?: back)? to (?:the year )?{_YEAR}",
     re.IGNORECASE,
 )
-_SINCE = re.compile(rf"\bsince(?: (?:our founding|opening) in)? {_YEAR}", re.IGNORECASE)
+_SINCE = re.compile(
+    r"\bsince(?: (?:(?P<start>(?:our|its|the company['\u2019]s) (?:founding|inception|establishment"
+    rf"|start|beginnings?))|opening) in)? {_YEAR}",
+    re.IGNORECASE,
+)
+# In 2014 two firms combined to form this one.
+_MERGED = re.compile(
+    r"\b(?:combined|merged|united|joined (?:forces|together)|came together)\b[^.;]{0,30}?"
+    r"\bto (?:form|create|become) ",
+    re.IGNORECASE,
+)
+_NEAR_YEAR = re.compile(r"\bin (?P<year>1[7-9]\d\d|20\d\d)\b(?![\w-])", re.IGNORECASE)
+_EXPLICIT = re.compile(r"\b(?:founded|established|incorporated|founding\s?date)\b", re.IGNORECASE)
 _SINCE_WORK = re.compile(
     r"\b(?:business|owned|operat\w+|family|trusted|serving|served|moving|building|manufacturing"
     r"|making|providing|quality|tradition)\b",
@@ -1411,12 +1527,14 @@ _THEN_ANOTHER = re.compile(
     re.IGNORECASE,
 )
 _COMPANY_WORD = re.compile(rf"\b(?:the|this) {_FIRM}(?: was| has been)?\W*$", re.IGNORECASE)
-_OWN = r"\b(?:we|our|us|ours)\b"
+# US is a country in most lines, so only us in small letters is the company.
+_OWN = r"\b(?:we|our|ours|(?-i:[Uu]s))\b"
 _OTHERS = re.compile(
     r"\b(?:you|your|yours|clients?|customers?|guests|compan(?:ies|y's)|businesses|organizations"
     r"|(?:fleets|portfolios) (?:of|with|from|up)|competitors?|others|industry|average"
     r"|suppliers?|vendors?"
-    r"|partners?|sold|sell|sale|stock|inventory|repair(?:ed)?|install(?:ed)?|delivered|completed"
+    r"|partners?|accepting|sold|sell|sale|stock|inventory|repair(?:ed)?|install(?:ed)?|delivered"
+    r"|completed"
     r"|cleaned|renovated|remodeled|moved|serviced|helped|help|hire|hiring|seek|seeking"
     r"|looking for|need(?:s|ed)?|recommend|requir\w+|want|minimum|maximum|per|each|every|send"
     r"|dispatch|hourly|hour|bedrooms?|prices?|priced|starting at|insure[ds]?|trusts?"
@@ -1446,6 +1564,15 @@ _OWN_VERBS = {
     )
     for topic in _TOPICS
 }
+# We are one of the largest companies, and Globex is your moving partner. Both are the company.
+_SELF = re.compile(
+    r"(?:\b(?:is|are|am|be|being|become|became)|['\u2019](?:re|m)) (?:now |today |proud to be )*"
+    r"(?:(?:one of|among) (?:(?!(?:to|for|of|with|that|who|by|serving|helping)\b)"
+    r"[\w'\u2019&#-]+,? ){1,12}?(?:companies|firms|providers|carriers"
+    r"|businesses|manufacturers|contractors|operators|organi[sz]ations|brands)"
+    r"|(?:(?!\b(?:our|its|their|to|of|for|with|by|and)\b)[^.;,]){0,60}?\bpartner(?=,))(?= |,)",
+    re.IGNORECASE,
+)
 _BEFORE_VERB = r"(?:\s|\w+ly\b|now|also|still|just|today|then|together|both|all|do)*"
 # We usually use 2 trucks. Our crew sends 3 trucks for a large home.
 _USUAL = re.compile(
@@ -1481,7 +1608,33 @@ _DIRECT = re.compile(
     r"| (?:[\w-]+ )?(?:\w+s|people|staff) (?:in|at|across))\W*",
     re.IGNORECASE,
 )
-_FROM_SITES = re.compile(r"\b(?:from|out of|at all|at any)(?: of)?(?: the)?\W*$", re.IGNORECASE)
+_FROM_SITES = re.compile(
+    r"\b(?:from|out of|at all|at any|(?:based|located|stationed) (?:at|in|across))(?: of)?(?: the)?"
+    r"\W*$",
+    re.IGNORECASE,
+)
+# Our movers are based at 45 locations. Our kiosks are located in 45 stores of somebody else, and
+# our guards are stationed at 45 warehouses of somebody else.
+_PLACED = re.compile(
+    r"\b(?P<how>based|located|stationed|placed|housed|embedded|deployed|assigned|present)"
+    r" (?P<at>at|in|inside|within|across)(?: [\w-]+)?\W*$",
+    re.IGNORECASE,
+)
+_ANY_SITE = re.compile(r"\b(?:locations|offices|branches)$", re.IGNORECASE)
+_PEOPLE = re.compile(
+    rf"\b(?:{_BODY}|{_FIRM}|{_WORDS['numbers']['technicians']['nouns']}"
+    rf"|{_WORDS['numbers']['employees']['nouns']}|movers|drivers|agents|experts|advisors"
+    r"|specialists|managers|crews|teams|engineers|cleaners|operators|representatives)\b",
+    re.IGNORECASE,
+)
+# With 200 locations nationwide, you can find the right crew. The number belongs to the speaker.
+_YOU_FIND = re.compile(
+    r"(?:(?!\b(?:networks?|partners?|participating|accept\w*|choose|part|join\w*)\b)[^.;]){0,50}?"
+    r",? you(?:['\u2019]ll| can| will| are sure to)(?: \w+ly)? find (?:us|one"
+    r"|(?:an?|the right|the nearest|your (?:local|nearest)) (?:[\w-]+ ){0,2}?(?:location|office"
+    r"|branch|store|shop|clinic|crew|team|technician|mover|plumber))\b",
+    re.IGNORECASE,
+)
 _WITH = re.compile(r"(?:\b[A-Z][\w.]*|\b\d{4}|\b(?:state|county|region|area)) with\W*$")
 # We move freight with a fleet of 45 trucks. We sell to carriers with 45 trucks is another matter.
 _HAULS = re.compile(
@@ -1540,13 +1693,25 @@ _WORK_DONE = re.compile(
     re.IGNORECASE,
 )
 _NO = re.compile(r"(?:\bnot\b|n['’]t\b|\bno longer\b|\bnever\b)(?! (?:only|just)\b)", re.IGNORECASE)
+# Founded in 1974, we are a family firm with 45 trucks. The number is today's.
+_NO_TURN = (
+    r"(?:(?!\b(?:is|are|has|have|now|today|currently|serves?|operates?|runs|employs?|owns"
+    r"|manages?)\b)"
+    r"[^.;])"
+)
 _PAST = re.compile(
-    r"\b(?:started|began|founded|established|grew|grown|expanded|went)\b[^.;]{0,40}"
+    rf"\b(?:started|began|founded|established|grew|grown|expanded|went)\b{_NO_TURN}{{0,40}}"
     r"\b(?:with|from|as)\b(?:(?! to )[^.;]){0,15}$"
+    rf"|\b(?:started|began|founded|established)\b{_NO_TURN}{{0,60}}\b(?:with|had) (?:just |only )?"
+    rf"(?:{_DIGITS}|{_SPELLED})(?:(?! to )[^.;]){{0,40}}\band\W*$"
     r"|\b(?:used to|once|originally|initially|formerly)\b[^.;]{0,40}$"
     r"|(?:\b(?:have|has)|['’]ve) managed\b[^.;]{0,30}$"
     r"|\bin (?:19|20)\d\d,? [^.;]{0,40}\b(?:had|was|were|operated|ran)\b[^.;]{0,20}$",
     re.IGNORECASE,
+)
+# Founded in 1974, with 45 trucks, Globex serves Ohio. Nobody can say from when the trucks are.
+_FROM_WHEN = re.compile(
+    r"\W*(?:founded|established)\b[^.,;]{0,40}\d{4}, with (?!just|only|a\b|one\b)", re.IGNORECASE
 )
 _WORK_TOTAL = re.compile(
     r"(?:(?:\b(?:have|has|had)|['’]ve) (?:\w+ly )?|^\W*)"
@@ -1576,6 +1741,12 @@ _DESCRIBES = re.compile(
     r"|meets?|aligned",
     re.IGNORECASE,
 )
+# Nobody certifies a company for these.
+_TICKED_AS = {
+    "ITAR": "registered",
+    **dict.fromkeys(("HIPAA", "GDPR", "NIST 800-171", "PCI DSS"), "compliant"),
+    **dict.fromkeys(("SOC 1", "SOC 2", "SOC 3"), "audited"),
+}
 _WORTH = "not_certified certified registered compliant audited pursuing mentions".split()
 _STANDARDS = [(s, re.compile(s["pattern"], re.IGNORECASE)) for s in _WORDS["standards"]]
 _ANY_STANDARD = "|".join(s["pattern"] for s in _WORDS["standards"])
@@ -1747,6 +1918,7 @@ _NO_NAME = re.compile(
     r"|(?:We|Our|It|Its|He|She|They|This|That|These|There|What|Today|Now|In|As|With|From|My)\b"
 )
 _SEVERAL = "The page introduces several companies."
+_OTHER_YEAR = "The site gives another year for its start in more places."
 _NAMES_OTHER = "The sentence names another company than the site."
 _NOT_THE_FIRM = "The sentence is about something other than the company itself."
 _NOT_ITS_OWN = "The sentence does not say that the company itself holds it."
@@ -1833,7 +2005,23 @@ class _Claims:
         self._was_created = re.compile(
             rf"(?:{self._name}|\bwe|\b(?:the|our|this) {_FIRM})(?: \([^)]*\))? (?:was|were) $", re.I
         )
+        self._did_it = re.compile(
+            rf"(?:{self._name}|\bit|\b(?:the|our|this) {_FIRM})"
+            r"(?: (?!family)\w+ly| also| then)?\W*$",
+            re.I,
+        )
+        self._was_born = re.compile(
+            rf"(?:^|[,;:] )(?:and )?(?:the )?(?:{self._name}|(?:our|this|the) {_FIRM}) was $", re.I
+        )
+        # Globex is a leader, our family firm serves you, and see how Globex grew.
+        self._own_clause = re.compile(
+            rf"\W*(?:(?:see|discover|learn|explore|read|find out|meet)\b[^.;]*?{self._name}"
+            rf"|{self._name}|we\b|(?:our|the|this) (?:[\w-]+ )?{_FIRM}\b)",
+            re.I,
+        )
         self._since_then = re.compile(rf",? (?:the )?(?:we|{self._name}){_HAS_DONE}", re.I)
+        # Globex Cares is a program with a start of its own.
+        self._program = re.compile(rf"\W*{self._name} (?-i:[A-Z])", re.I)
         self._names = [_same_words(label), *(_same_words(n) for n in named if len(n) > 3)]
         self._label = label
         self._bare: dict[tuple[str, str, str], list[dict[str, Any]]] = {}
@@ -1856,6 +2044,7 @@ class _Claims:
                 for row in rows:
                     row["status"], row["status_reason"] = "mentions", _UNCLEAR
         self._leave_directories()
+        self._leave_lone_years()
         # A page about one standard names it in every line.
         named: Counter[tuple[str, str]] = Counter()
         kept = []
@@ -1886,6 +2075,15 @@ class _Claims:
             if len(names) > 2 or len(names) + len(years) > 3:
                 for row in rows:
                     row["status"], row["status_reason"] = "mentions", _SEVERAL
+
+    def _leave_lone_years(self) -> None:
+        """A loose year given once is doubtful if the site gives another one again and again."""
+        years = [r for r in self.rows if r["unit"] == "year" and r["status"] == "stated"]
+        told = Counter(row["low"] for row in years)
+        for row in years:
+            sure = _EXPLICIT.search(row["quote"])
+            if not sure and told[row["low"]] == 1 and max(told.values()) > 2:
+                row["status"], row["status_reason"] = "mentions", _OTHER_YEAR
 
     def best(self, limit: int) -> list[dict[str, Any]]:
         """The rows to show. Mentions go first when there are too many."""
@@ -1935,12 +2133,19 @@ class _Claims:
         self.rows.append(row)
         return row
 
-    def _led(self, before: str, topic: Topic) -> str:
+    def _led(self, before: str, topic: Topic, counted: str) -> str:
         """The words from we, our or the company's name to a number the company calls its own."""
         for own in reversed(list(self._own.finditer(before))):
-            since = before[own.end() :]
+            since = _SELF.sub("'re a firm", before[own.end() :])
             if len(since) > 110 or _THEIRS.search(since):
                 break
+            goods = own[0].lower() == "our" or re.match(r"['\u2019]s", since)
+            if topic == "locations" and (placed := _PLACED.search(since)):
+                theirs = placed["at"].lower() in ("inside", "within") or (
+                    goods and placed["how"].lower() not in ("based", "located")
+                )
+                staff = not goods or _PEOPLE.search(since)
+                return since if staff and not theirs and _ANY_SITE.search(counted) else ""
             if _DIRECT.fullmatch(since) or (topic == "locations" and _FROM_SITES.search(since)):
                 return since or " "
             if topic == "units_managed" and _EACH_ONE.search(since):
@@ -1968,9 +2173,15 @@ class _Claims:
     def _whose(self, text: str, start: int, end: int, topic: Topic) -> tuple[str, str | None]:
         """Whether a number is the company's own, today's and a plain statement."""
         before, after = text[:start], text[end:]
-        if text.rstrip().endswith("?") or re.match(r"\W*(?:if|whether)\b", text, re.IGNORECASE):
+        condition = re.match(r"\W*(?:if|whether)\b", text, re.IGNORECASE)
+        if condition:  # whether you have one truck or ten, our 45 trucks are ready
+            mains = (own.start() for own in self._own.finditer(before))
+            main = next((at for at in mains if before[:at].rstrip().endswith(",")), None)
+            condition = condition if main is None else None
+            before = before[main:]
+        if condition or text.rstrip().endswith("?"):
             return "mentions", "The sentence is a question or a condition."
-        since = self._led(before, topic)
+        since = self._led(before, topic, text[start:end])
         plain = len(before) <= 160 and (
             _FRAGMENT.fullmatch(before)
             or (
@@ -1981,6 +2192,8 @@ class _Claims:
         )
         own_next = self._own.search(after[:80])
         introduced = plain and own_next and not _OTHERS.search(after[: own_next.start()])
+        if re.fullmatch(r"\W*with\W*", before, re.IGNORECASE) and _YOU_FIND.match(after):
+            introduced = topic == "locations" and bool(_ANY_SITE.search(text[start:end]))
         if _ANY_FIRM.match(before) and _SAYS_MORE.search(after):
             return "mentions", _UNCLEAR
         if _NO.search(before[-40:]):
@@ -1990,6 +2203,8 @@ class _Claims:
         if (
             _PAST.search(before) or re.search(r"\b(?:had|were|ran)\W*$", since)
         ) and not _NOW.search(before):
+            if _FROM_WHEN.match(before):
+                return "mentions", _UNCLEAR
             return "past", "The sentence is about an earlier time or a total over time."
         this_year = datetime.now(UTC).year
         when = re.match(r"[^.;]{0,20}\b(?:in|by) (?:the end of )?((?:19|20)\d\d)\b", after)
@@ -2001,6 +2216,8 @@ class _Claims:
         direct = since == " " or (since and re.match(r" on the (?:road|move)\b", after))
         if _OVER_TIME.match(after) and not (direct and _EVERY_DAY.match(after)):
             return "mentions", _AT_ONCE
+        if topic == "units_managed" and _BY_OTHERS.search(text[start : end + 80]):
+            return "mentions", _NOT_OURS
         done = _DONE_TO.match(after) or _WORK_DONE.search(since) or _WORK_TOTAL.search(before)
         others = _OTHERS.search(before) or _OTHERS.search(_SERVES_YOU.sub("", after))
         clear = since or introduced
@@ -2039,6 +2256,8 @@ class _Claims:
         if noun and re.fullmatch(words.get("loose", "(?!)"), noun, re.IGNORECASE):
             needs = words["needs_loose"]
         ahead = text[: found.start("low")]
+        if topic == "units_managed" and needs and self._has_units(page, said, found):
+            needs = None
         one = found.groupdict().get("one") and not said.listed
         # Our staff has grown to 45.
         grown = pattern is _GROUPS.get(topic) and " of" not in found["unit"]
@@ -2068,6 +2287,15 @@ class _Claims:
         if row and bare:
             self._bare.setdefault((page.url, topic, found["unit"].lower()), []).append(row)
 
+    def _has_units(self, page: _Page, said: _Said, found: re.Match[str]) -> bool:
+        """Whether 38,000 Globex homes, or homes beside 160 communities managed, are managed."""
+        if not _IN_ALL.match(said.text, found.end()):
+            return False
+        if _UNITS_HELD.search(said.beside):
+            return True
+        named = re.match(rf"{self._name} (?:\w+ )?\w+$", found["unit"], re.I)
+        return bool(named and _LETS.search(f"{page.title} {page.text}"))
+
     def _founded(self, page: _Page, said: _Said) -> None:
         text = _IN_YEAR.sub(r"\3 \1 \2", _YEAR_FIRST.sub(r"\2 \1", said.text))
         for found in _FOUNDED.finditer(text):
@@ -2076,7 +2304,10 @@ class _Claims:
                 status = "mentions", _NAMES_OTHER
             self._year(page, said, int(found["year"]), status, found.span())
         for found in _ROOTS.finditer(text):
+            # With roots dating back to 1939, Globex is a leader.
+            leads = re.fullmatch(r"\W*with (?:deep |proud )?", text[: found.start()], re.I)
             own = self._own.search(text[: found.end()])
+            own = own or (leads and self._own_clause.match(text, found.end()))
             told = "mentions", "The sentence does not say who was founded."
             self._year(
                 page, said, int(found["year"]), ("stated", None) if own else told, found.span()
@@ -2085,7 +2316,14 @@ class _Claims:
             before, after = text[: found.start()], text[found.end() :]
             short = len(before.split()) <= 5 and len(after.split()) <= 3
             work = _SINCE_WORK.search(before + after) or self._since_then.match(after)
-            if _SINCE_OTHER.search(f"{before}since{after[:60]}") or not (short or work):
+            if found["start"] and not before.strip():
+                if self._own_clause.match(after) and not self._program.match(after):
+                    self._year(page, said, int(found["year"]), ("stated", None), found.span())
+                continue
+            # Acme has sponsored the race since its founding in 1980.
+            its = (found["start"] or "").lower().startswith("its")
+            dated = work or (not its and (short or found["start"]))
+            if _SINCE_OTHER.search(f"{before}since{after[:60]}") or not dated:
                 continue
             status = ("stated", None)
             if self._names_other(page, text, found.end()):
@@ -2093,6 +2331,17 @@ class _Claims:
             elif self._somebody_has(before or after.lstrip(" ,")):
                 status = "mentions", _NOT_THE_FIRM
             self._year(page, said, int(found["year"]), status, found.span())
+        for found in _MERGED.finditer(text):
+            formed = text[found.end() :]
+            own = re.match(
+                rf"(?:{self._name}(?! (?-i:[A-Z]))"
+                rf"|(?:our|the|this) {_FIRM}(?=[.,;]|$| (?:in|today|now|we|you|known)\b))",
+                formed,
+                re.I,
+            )
+            years = list(_NEAR_YEAR.finditer(said.text))
+            if own and len(years) == 1:
+                self._year(page, said, int(years[0]["year"]), ("stated", None), years[0].span())
         for found in _YEARS.finditer(text):
             amount = _amount(found)
             if amount and "business" in found[0].lower():
@@ -2133,13 +2382,17 @@ class _Claims:
         other = "mentions", _NOT_THE_FIRM
         if _NOT_FOUNDING.search(before[-60:] + gap) or _THEN_ANOTHER.match(after):
             return other
+        verb = found["verb"].lower()
         if re.match(
             rf"\W*(?:(?:our|the|this|their) (?:[\w-]+ )?{_FIRM}\b|{self._name})", gap, re.I
         ):
-            return "stated", None
-        if found["verb"].lower() == "created" and not self._was_created.search(before):
+            # Globex founded Globex World in 1960 tells the start of another firm.
+            return other if self._did_it.search(before) else ("stated", None)
+        if verb == "created" and not self._was_created.search(before):
             return other
-        weak = found["verb"].lower() in ("created", "started", "opened", "began", "launched")
+        if verb == "born" and not self._was_born.search(before):
+            return other
+        weak = verb in ("created", "started", "opened", "began", "launched", "born")
         how = _STARTED.fullmatch(gap) if weak else _FOUNDED_HOW.match(gap)
         if not how or _PERSON.search(before[-40:]):
             return other
@@ -2180,7 +2433,7 @@ class _Claims:
                 if not (found := pattern.search(clause)):
                     continue
                 span = start + found.start(), start + found.end()
-                hits.append((self._held(said, clause, found), span, found[0]))
+                hits.append((self._held(said, clause, found, standard["name"]), span, found[0]))
             # We passed our SQF audit and are SQF certified is one row, and the second word counts.
             hits.sort(key=lambda hit: _WORTH.index(hit[0][0]))
             number = _CERTIFICATE_NO.search(said.text)
@@ -2196,9 +2449,13 @@ class _Claims:
                         certificate_number=number[1] if number else None,
                     )
 
-    def _held(self, said: _Said, clause: str, found: re.Match[str]) -> tuple[str, str | None]:
+    def _held(
+        self, said: _Said, clause: str, found: re.Match[str], standard: str
+    ) -> tuple[str, str | None]:
         if said.where == "image label":
             return "mentions", "Only the label of a picture or logo names it."
+        if said.ticked:
+            return _TICKED_AS.get(standard, "certified"), None
         before, after = clause[: found.start()], clause[found.end() :]
         if said.text.rstrip().endswith("?") or re.match(r"\W*(?:if|whether)\b", clause, re.I):
             return "mentions", "The sentence is a question or a condition."
@@ -2223,6 +2480,9 @@ class _Claims:
         if _PURSUING.search(before[-80:]) or coming:
             return "pursuing", None
         state = _STATE.match(after, behind)
+        # In ISO 9001 | ITAR registered the word belongs to the last entry alone.
+        if state and state["registered"] and "|" in after[: state.start()]:
+            state = None
         backward = state is None
         if state is None:
             tail = list(_STATE.finditer(before))

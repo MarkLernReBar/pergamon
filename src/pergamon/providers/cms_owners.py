@@ -5,6 +5,10 @@ nursing homes, hospices, home health agencies, rural health clinics and communit
 enrollments, owners and changes of ownership. Facilities report the facts themselves on form
 CMS-855A. The tables hold current Medicare enrollments only.
 
+Some facts are only in files that CMS lists beside a table: extra NPIs, extra addresses, the
+services that outside parties provide to nursing homes, and the changes of ownership of hospices,
+home health agencies, rural health clinics and community health centers.
+
 The CMS data service ignores a filter it does not understand and returns every row instead of an
 error. Each read here checks the rows it gets back against the filter it sent.
 """
@@ -12,8 +16,11 @@ error. Each read here checks the rows it gets back against the filter it sent.
 from __future__ import annotations
 
 import asyncio
+import csv
+import io
 import re
 import unicodedata
+import zipfile
 from collections import Counter
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
@@ -30,7 +37,7 @@ from pergamon.errors import InvalidOptions, UpstreamError
 from pergamon.http import HttpGateway, HttpResult, ensure_success
 from pergamon.primitives import Event, Organization, Person, Primitive
 from pergamon.providers.base import SourceAdapter
-from pergamon.providers.bulk_files import Memory
+from pergamon.providers.bulk_files import Memory, read_file
 from pergamon.providers.utils import as_list, as_object, optional_int
 
 HOST = "data.cms.gov"
@@ -48,6 +55,7 @@ _MAX_FACILITIES = 375
 _IDS_PER_REQUEST = 75
 # Each condition adds about 230 characters to an address that may hold about 8,000.
 _MAX_NAME_CONDITIONS = 22
+_MAX_FILE_BYTES = 100_000_000
 
 FacilityType = Literal[
     "hospital",
@@ -69,6 +77,18 @@ Role = Literal[
     "other",
 ]
 ChangeType = Literal["change_of_ownership", "acquisition_merger", "consolidation"]
+Service = Literal[
+    "operational_control",
+    "managerial_control",
+    "financial_control",
+    "policies_and_procedures",
+    "financial_services",
+    "cash_management",
+    "management_services",
+    "administrative_services",
+    "clinical_consulting",
+    "accounting",
+]
 
 
 @dataclass(frozen=True, slots=True)
@@ -131,6 +151,24 @@ _CHANGES: dict[FacilityType, _Table] = {
         "f557a6ed-95b3-4a22-8433-4175db2dec1c", "skilled-nursing-facility-change-of-ownership"
     ),
 }
+# The changes of the other kinds are only in a ZIP file listed beside their enrollments.
+_CHANGE_OWNERS: dict[FacilityType, _Table] = {
+    "hospital": _Table(
+        "60625dc8-b621-45f0-9423-077fd133b13e", "hospital-change-of-ownership-owner-information"
+    ),
+    "nursing_home": _Table(
+        "a4358712-e910-4eaf-8f24-5e90ba3cf8d0",
+        "skilled-nursing-facility-change-of-ownership-owner-information",
+    ),
+}
+_FILE_PREFIX: dict[FacilityType, str] = {
+    "hospital": "Hospital",
+    "nursing_home": "SNF",
+    "hospice": "Hospice",
+    "home_health_agency": "HHA",
+    "rural_health_clinic": "RHC",
+    "community_health_center": "FQHC",
+}
 
 # Published role codes in each plain group. Codes 63, 71, 72, 85 and 86 are for nursing homes.
 _ROLE_CODES: dict[Role, tuple[str, ...]] = {
@@ -147,6 +185,19 @@ _ROLE_CODES: dict[Role, tuple[str, ...]] = {
 _ROLE_OF = {code: role for role, codes in _ROLE_CODES.items() for code in codes}
 _ROLE_RANK = {role: rank for rank, role in enumerate(_ROLE_CODES)}
 _DIRECT = ("34", "85")
+# Published codes. CMS calls 01, 02 and 03 a type of control and the rest a type of service.
+_SERVICE_CODES: dict[str, Service] = {
+    "01": "operational_control",
+    "02": "managerial_control",
+    "03": "financial_control",
+    "04": "policies_and_procedures",
+    "05": "financial_services",
+    "06": "cash_management",
+    "07": "management_services",
+    "08": "administrative_services",
+    "09": "clinical_consulting",
+    "10": "accounting",
+}
 _CHANGE_TYPES: dict[str, ChangeType] = {
     "CH": "change_of_ownership",
     "AM": "acquisition_merger",
@@ -199,6 +250,42 @@ _OWNER_COLUMNS = (
     "OTHER TYPE TEXT - OWNER",
     "OWNED BY ANOTHER ORG OR IND - OWNER",
 )
+# The owners of buyers and sellers come without these.
+_CHANGE_OWNERS_LACK = {
+    "PRIVATE EQUITY COMPANY - OWNER": "private_equity",
+    "REIT - OWNER": "reit",
+    "CHAIN HOME OFFICE - OWNER": None,
+    "OWNED BY ANOTHER ORG OR IND - OWNER": "owned_by_others",
+    "PARENT COMPANY - OWNER": "parent_company",
+}
+_CHANGE_OWNER_COLUMNS = tuple(c for c in _OWNER_COLUMNS if c not in _CHANGE_OWNERS_LACK)
+_PARTY_COLUMNS = (
+    "ENROLLMENT ID",
+    "ASSOCIATE ID - OWNER",
+    "ORGANIZATION NAME - OWNER",
+    "FIRST NAME - OWNER",
+    "LAST NAME - OWNER",
+    "EFCTV DT",
+)
+_SERVICE_COLUMNS = (*_PARTY_COLUMNS, "ADDP SRVCS TYPE CD", "ADDP SRVCS TYPE DESC")
+_PARTY_ROLE_COLUMNS = (
+    *_PARTY_COLUMNS,
+    "SUB ROLE CD",
+    "SUB ROLE DESC",
+    "ADDP PECOS ASCT CNTL ID",
+    "ADDP SUB FIRST NAME",
+    "ADDP SUB LAST NAME",
+    "ADDP SUB ORG NAME",
+)
+_NPI_COLUMNS = ("ENROLLMENT ID", "NPI")
+_PLACE_COLUMNS = (
+    "ENROLLMENT ID",
+    "ADDRESS LINE 1",
+    "ADDRESS LINE 2",
+    "CITY",
+    "STATE",
+    "ZIP CODE",
+)
 _ENROLLMENT_COLUMNS = (
     "ENROLLMENT ID",
     "ENROLLMENT STATE",
@@ -219,10 +306,11 @@ _ENROLLMENT_COLUMNS = (
     "STATE",
     "ZIP CODE",
 )
+_SIDES = ("BUYER", "SELLER")
 _CHANGE_COLUMNS = (
     *(
         f"{column} - {side}"
-        for side in ("BUYER", "SELLER")
+        for side in _SIDES
         for column in (
             "ENROLLMENT ID",
             "ENROLLMENT STATE",
@@ -311,6 +399,13 @@ class OwnerSearch(BaseModel, extra="forbid", str_strip_whitespace=True):
         pattern=r"^[OoIi]\d{14}$",
         description="Medicare enrollment ID of one facility, from facilities.search.",
     )
+    include_details: bool = Field(
+        default=False,
+        description=(
+            "Add the services each party provides to a nursing home and its roles in other "
+            "service parties. For nursing_home only."
+        ),
+    )
     limit: int = Field(default=20, ge=1, le=100, description="Rows to return.")
     offset: int = Field(default=0, ge=0, le=100_000, description="Rows to skip, for paging.")
 
@@ -331,6 +426,8 @@ class OwnerSearch(BaseModel, extra="forbid", str_strip_whitespace=True):
                 "private_equity, reit and holding_company describe organizations. Leave them out "
                 "for owner_type person"
             )
+        if self.include_details and self.facility_type != "nursing_home":
+            raise ValueError("include_details works with nursing_home only")
         return self
 
     def role_list(self) -> list[Role]:
@@ -348,9 +445,7 @@ class OwnerSearch(BaseModel, extra="forbid", str_strip_whitespace=True):
 
 
 class OwnershipChangeSearch(BaseModel, extra="forbid", str_strip_whitespace=True):
-    facility_type: Literal["hospital", "nursing_home"] = Field(
-        description="hospital or nursing_home. CMS has no searchable sales table for other kinds."
-    )
+    facility_type: FacilityType = Field(description=_FACILITY_TYPE_HELP)
     query: str | None = Field(
         default=None,
         min_length=2,
@@ -373,6 +468,13 @@ class OwnershipChangeSearch(BaseModel, extra="forbid", str_strip_whitespace=True
             "change_of_ownership means a new company bought or leased the facility. "
             "acquisition_merger means it joined another enrolled facility. consolidation means "
             "two became one new entity and is rare."
+        ),
+    )
+    include_details: bool = Field(
+        default=False,
+        description=(
+            "Add the owners, officers and managers of each buyer and seller, and their extra NPIs. "
+            "One change can have 50 of them, so use a small limit."
         ),
     )
     limit: int = Field(default=20, ge=1, le=100, description="Rows to return, newest first.")
@@ -418,7 +520,15 @@ class FacilitySearch(BaseModel, extra="forbid", str_strip_whitespace=True):
         default=None,
         pattern=r"^\d{10}$",
         description=(
-            "10-digit National Provider Identifier. Finds only the main NPI of each enrollment."
+            "10-digit National Provider Identifier. Finds only the main NPI of each enrollment, "
+            "or any of its NPIs with include_details."
+        ),
+    )
+    include_details: bool = Field(
+        default=False,
+        description=(
+            "Add the extra NPIs and extra practice addresses of each facility, such as clinics of "
+            "a hospital. The state and city filters still look at the main address only."
         ),
     )
     limit: int = Field(default=20, ge=1, le=100, description="Rows to return.")
@@ -431,6 +541,64 @@ class FacilitySearch(BaseModel, extra="forbid", str_strip_whitespace=True):
         if self.chain and self.facility_type != "nursing_home":
             raise ValueError("chain works with nursing_home only. Use query for other facilities")
         return self
+
+
+class ServicePartySearch(BaseModel, extra="forbid", str_strip_whitespace=True):
+    party: str | None = Field(
+        default=None,
+        min_length=2,
+        max_length=120,
+        description=(
+            "Words in the legal or trade name of the firm that provides the service, such as "
+            "Example Pharmacy, or in the name of a person. Leave out middle names."
+        ),
+    )
+    party_type: Literal["organization", "person"] | None = Field(
+        default=None,
+        description="Only organizations, or only people. Parties without a name are left out.",
+    )
+    service: Service | Annotated[list[Service], Field(min_length=1, max_length=10)] | None = Field(
+        default=None,
+        description=(
+            "One service or a list. A party that provides any of them is found. "
+            "operational_control, managerial_control and financial_control are kinds of control "
+            "over the nursing home."
+        ),
+    )
+    facility: str | None = Field(
+        default=None,
+        min_length=2,
+        max_length=120,
+        description="Words in the nursing home's legal or trade name, in any order.",
+    )
+    chain: str | None = Field(
+        default=None,
+        min_length=2,
+        max_length=120,
+        description="Words in the chain name that CMS gives the nursing home.",
+    )
+    state: str | None = _STATE
+    enrollment_id: str | None = Field(
+        default=None,
+        pattern=r"^[OoIi]\d{14}$",
+        description="Medicare enrollment ID of one nursing home, from facilities.search.",
+    )
+    limit: int = Field(default=20, ge=1, le=100, description="Rows to return.")
+    offset: int = Field(default=0, ge=0, le=100_000, description="Rows to skip, for paging.")
+
+    @model_validator(mode="after")
+    def check_scope(self) -> ServicePartySearch:
+        if not any(
+            (self.party, self.service, self.facility, self.chain, self.state, self.enrollment_id)
+        ):
+            raise ValueError(
+                "Narrow the search with a party, service, facility, chain, state or enrollment_id"
+            )
+        return self
+
+    def codes(self) -> set[str]:
+        asked = [self.service] if isinstance(self.service, str) else self.service or []
+        return {code for code, service in _SERVICE_CODES.items() if service in asked}
 
 
 _SKIPPED_WORDS = frozenset(
@@ -693,6 +861,12 @@ _COMPANY = re.compile(
     r"\b(?:INC|LLC|LLP|LP|LTD|CORP|CORPORATION|CO|COMPANY|ENTERPRISES|BANK|N\.?A)\b\.?$"
     r"|\b(?:HOSPITALS?|AUTHORITY|COUNTY|STATE|REAL ESTATE)\b"
 )
+_PARTY_NOTE = (
+    "Each nursing home reports what a party does for it. A party can be a firm, an officer or a "
+    "manager. Under roles_in_service_parties CMS gives a party another party_pac_id at each "
+    "facility, so match it by name."
+)
+_NAMELESS = "CMS published this row without a name."
 _ONE_PERSON = re.compile(r"(?:INDIVIDUAL|PERSON|PERSONAL|SOLE PROP\w*)\b")
 _PERSON_NAME = re.compile(
     r"(?:[A-Z]{3,} [A-Z]\.?|JOHN|DAVID|MICHAEL|ROBERT|JAMES|WILLIAM|MARK|THOMAS|RICHARD|JENNIFER"
@@ -716,6 +890,160 @@ def _owner_label(row: dict[str, str]) -> str | None:
     if _ONE_PERSON.match(other) or _PERSON_NAME.fullmatch(name):
         return "This owner may be one person. Its address may be a home."
     return None
+
+
+@dataclass(frozen=True, slots=True)
+class _File:
+    """A file that CMS lists beside a table."""
+
+    name: JsonValue
+    url: str
+
+    @property
+    def released(self) -> dict[str, JsonValue]:
+        stamp = re.search(r"_(\d{4})\.(\d{2})\.(\d{2})\.\w+$", self.url)
+        return {"file": self.name, "file_date": "-".join(stamp.groups()) if stamp else None}
+
+
+def _csv_rows(content: bytes, needed: Sequence[str], name: str) -> list[dict[str, str]]:
+    """Read a CMS file so that its rows look like those of the data service."""
+    try:
+        text = content.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        text = content.decode("cp1252", "replace")
+    reader = csv.reader(io.StringIO(text, newline=""))
+    head = next(reader, [])
+    if missing := [column for column in needed if column not in head]:
+        raise UpstreamError(f"CMS changed its {name} file. Missing: {missing}")
+    days = [column for column in head if "DATE" in column or column == "EFCTV DT"]
+    rows = []
+    for cells in reader:
+        if len(cells) != len(head):
+            raise UpstreamError(f"CMS returned a damaged {name} file")
+        row = dict(zip(head, cells, strict=True))
+        for column in days:
+            row[column] = re.sub(r"^(\d\d)/(\d\d)/(\d{4})$", r"\3-\1-\2", row[column])
+        rows.append(row)
+    if not rows:
+        raise UpstreamError(f"CMS returned an empty {name} file")
+    return rows
+
+
+def _unzip(content: bytes, pattern: str) -> bytes:
+    try:
+        with zipfile.ZipFile(io.BytesIO(content)) as archive:
+            for info in archive.infolist():
+                if re.search(pattern, info.filename) and info.file_size <= _MAX_FILE_BYTES:
+                    return archive.read(info)
+    except (zipfile.BadZipFile, NotImplementedError, RuntimeError) as error:
+        raise UpstreamError("CMS returned a ZIP file that cannot be read") from error
+    raise UpstreamError(f"CMS changed its ZIP file. Missing: {pattern}")
+
+
+_Rows = dict[str, list[dict[str, str]]]
+
+
+def _grouped(rows: list[dict[str, str]]) -> _Rows:
+    out: _Rows = {}
+    for row in rows:
+        out.setdefault(row["ENROLLMENT ID"], []).append(row)
+    return out
+
+
+def _npis(rows: _Rows, enrollment: str) -> list[JsonValue]:
+    return [row["NPI"] for row in rows.get(enrollment, [])]
+
+
+@dataclass(frozen=True, slots=True)
+class _Sales:
+    """The changes of one kind of facility, newest first. A ZIP file holds the owners too."""
+
+    rows: list[dict[str, str]]
+    source: _Table | _File
+    owners: _Rows | None = None
+
+
+@dataclass(slots=True)
+class _Party:
+    """What one party does for one nursing home. Tuples, because there are 90,000 of these."""
+
+    name: str | None
+    person: bool  # False also when CMS gives no name
+    services: list[tuple[str | None, ...]]
+    roles: list[tuple[str | None, ...]]
+    other_name: str | None = None
+    trade_name: str | None = None
+
+    @property
+    def shown(self) -> str | None:
+        return self.name or self.other_name or self.trade_name
+
+    @property
+    def kind(self) -> str | None:
+        return None if not self.shown else "person" if self.person else "organization"
+
+    def details(self) -> dict[str, JsonValue]:
+        return {
+            "name_in_party_file": self.other_name,
+            "services": [
+                {
+                    "service": _SERVICE_CODES.get(code or ""),
+                    "service_code": code,
+                    "service_text": text,
+                    "since": since,
+                }
+                for code, text, since in self.services
+            ],
+            "roles_in_service_parties": [
+                {
+                    "party": party,
+                    "party_pac_id": pac_id,
+                    "role_code": code,
+                    "role_text": text,
+                    "since": since,
+                }
+                for party, pac_id, code, text, since in self.roles
+            ],
+        }
+
+
+_Parties = dict[tuple[str, str], _Party]
+_NO_PARTY = _Party(None, False, [], [])
+
+
+def _parties(
+    services: list[dict[str, str]], roles: list[dict[str, str]], trading: list[dict[str, str]]
+) -> _Parties:
+    out: _Parties = {}
+
+    def party(row: dict[str, str]) -> _Party:
+        key = row["ENROLLMENT ID"], row["ASSOCIATE ID - OWNER"]
+        if key not in out:
+            company = _name(row, _ORG_NAMES[0])
+            person = _joined(row, ("FIRST NAME - OWNER", "LAST NAME - OWNER"))
+            out[key] = _Party(company or person, not company and person is not None, [], [])
+        return out[key]
+
+    names: dict[tuple[str, str], str | None] = {}
+    for row in services:
+        service = (_text(row, "ADDP SRVCS TYPE CD"), _text(row, "ADDP SRVCS TYPE DESC"))
+        party(row).services.append((*service, _day(row, "EFCTV DT")))
+    for row in roles:
+        name = _text(row, "ADDP SUB ORG NAME") or _joined(
+            row, ("ADDP SUB FIRST NAME", "ADDP SUB LAST NAME")
+        )
+        pac_id = row["ADDP PECOS ASCT CNTL ID"]
+        found = (name, pac_id, _text(row, "SUB ROLE CD"), _text(row, "SUB ROLE DESC"))
+        party(row).roles.append((*found, _day(row, "EFCTV DT")))
+        # CMS leaves some names blank in one file and gives them for the same ID in another.
+        names[row["ENROLLMENT ID"], pac_id] = name
+    for key, name in names.items():
+        out.setdefault(key, _Party(None, False, [], [])).other_name = name
+    # The two files have no trade names. Many firms are only known by one.
+    for row in trading:
+        if firm := out.get((row["ENROLLMENT ID"], row["ASSOCIATE ID - OWNER"])):
+            firm.trade_name = _name(row, _ORG_NAMES[1])
+    return out
 
 
 def _directory(rows: list[dict[str, str]]) -> Directory:
@@ -774,7 +1102,62 @@ def _owner_filter(options: OwnerSearch, places: Directory) -> Callable[[dict[str
 def _owner_name(row: dict[str, str]) -> str | None:
     if row["TYPE - OWNER"] == "O":
         return _name(row, _ORG_NAMES[0]) or _name(row, _ORG_NAMES[1])
-    return " ".join(part for c in _PERSON_NAMES if (part := _text(row, c))) or None
+    return _joined(row, _PERSON_NAMES)
+
+
+def _joined(row: dict[str, str], columns: Sequence[str]) -> str | None:
+    return " ".join(part for column in columns if (part := _text(row, column))) or None
+
+
+def _stake_order(row: dict[str, str]) -> tuple[object, ...]:
+    """Owners first, then by stake and name."""
+    code = row["ROLE CODE - OWNER"]
+    role = _ROLE_OF.get(code)
+    rank = _ROLE_RANK[role] if role else len(_ROLE_RANK)
+    name = _owner_name(row)
+    within = (code not in _DIRECT, -(_percent(row) or 0), name is None, name or "")
+    return (rank, *within, row["ASSOCIATE ID - OWNER"], code)
+
+
+def _owner_facts(row: dict[str, str]) -> dict[str, JsonValue]:
+    code = row["ROLE CODE - OWNER"]
+    organization = row["TYPE - OWNER"] == "O"
+    name = _owner_name(row)
+    kinds = {**_ORG_TYPES, **_NURSING_ORG_TYPES}
+    types: list[JsonValue] = [label for c, label in kinds.items() if _flag(row, c) is True]
+    if other := _text(row, "OTHER TYPE TEXT - OWNER"):
+        types.append(other)
+    percent = _percent(row)
+    return {
+        "owner": name,
+        "owner_note": _owner_label(row) if name else _NAMELESS,
+        "owner_type": "organization" if organization else "person",
+        "owner_trade_name": _text(row, _ORG_NAMES[1]) if organization else None,
+        "owner_title": _text(row, "TITLE - OWNER"),
+        "role": _ROLE_OF.get(code),
+        "role_code": code,
+        "role_text": _text(row, "ROLE TEXT - OWNER"),
+        "percent": _text(row, "PERCENTAGE OWNERSHIP") if percent is None else percent,
+        "since": _day(row, "ASSOCIATION DATE - OWNER"),
+        "owner_address": _address(row, " - OWNER"),
+        "organization_types": types,
+        "private_equity": _flag(row, "PRIVATE EQUITY COMPANY - OWNER"),
+        "reit": _flag(row, "REIT - OWNER"),
+        "holding_company": _flag(row, "HOLDING COMPANY - OWNER"),
+        "parent_company": _flag(row, "PARENT COMPANY - OWNER"),
+        "created_to_buy_facility": _flag(row, "CREATED FOR ACQUISITION - OWNER"),
+        "owned_by_others": _flag(row, "OWNED BY ANOTHER ORG OR IND - OWNER"),
+        "pac_id": row["ASSOCIATE ID - OWNER"],
+    }
+
+
+def _side_owners(rows: list[dict[str, str]]) -> list[JsonValue]:
+    """The owners of a buyer or a seller, without the facts that this CMS file does not hold."""
+    lacking = _CHANGE_OWNERS_LACK.values()
+    return [
+        {key: value for key, value in _owner_facts(row).items() if key not in lacking}
+        for row in sorted(rows, key=_stake_order)
+    ]
 
 
 def _file_note(released: dict[str, JsonValue]) -> str:
@@ -840,12 +1223,18 @@ class CmsOwnershipAdapter(SourceAdapter):
 
     def __init__(self, settings: Settings, http: HttpGateway) -> None:
         self._http = http
+        self._settings = settings
         self._page_rows = max(1, min(_PAGE_ROWS, settings.max_response_bytes // _ROW_BYTES))
         self._memory = Memory()
         super().__init__()
 
     def primitive_capabilities(self) -> set[str]:
-        return {"owners.search", "ownership_changes.search", "facilities.search"}
+        return {
+            "owners.search",
+            "ownership_changes.search",
+            "facilities.search",
+            "service_parties.search",
+        }
 
     def describe(self) -> ProviderDescriptor:
         return ProviderDescriptor(
@@ -853,7 +1242,8 @@ class CmsOwnershipAdapter(SourceAdapter):
             name="CMS Health Facility Ownership",
             description=(
                 "Find who owns and runs US hospitals, nursing homes, hospices, home health "
-                "agencies and clinics, and which hospitals and nursing homes were sold."
+                "agencies and clinics, which of them were sold, and which firms provide services "
+                "to nursing homes."
             ),
             homepage=_OWNERS["hospital"].page,
             license="U.S. Government work; ownership facts are reported by each facility",
@@ -871,8 +1261,9 @@ class CmsOwnershipAdapter(SourceAdapter):
                 CapabilityDescriptor(
                     id="ownership_changes.search",
                     summary=(
-                        "Find hospitals and nursing homes that were sold, bought or merged, with "
-                        "the buyer, seller, state and date, newest first."
+                        "Find hospitals, nursing homes, hospices, home health agencies and clinics "
+                        "that were sold, bought or merged, with the buyer, seller, state and date, "
+                        "newest first."
                     ),
                     input_model=OwnershipChangeSearch,
                 ),
@@ -883,6 +1274,15 @@ class CmsOwnershipAdapter(SourceAdapter):
                         "clinics by name, chain, city or state, with address, CCN and NPI."
                     ),
                     input_model=FacilitySearch,
+                ),
+                CapabilityDescriptor(
+                    id="service_parties.search",
+                    summary=(
+                        "Find the firms and people that manage nursing homes or provide them "
+                        "accounting, financial, administrative or clinical consulting services, by "
+                        "service, state or name."
+                    ),
+                    input_model=ServicePartySearch,
                 ),
             ),
         )
@@ -962,25 +1362,103 @@ class CmsOwnershipAdapter(SourceAdapter):
 
         return await self._memory.remember(f"places:{kind}", build)
 
-    async def _released(self, table: _Table) -> dict[str, JsonValue]:
-        """Name and date of the release in use, read from the file list CMS keeps per table."""
+    async def _files(self, table: _Table) -> list[_File]:
+        """The newest files that CMS lists beside a table."""
 
-        async def build() -> dict[str, JsonValue]:
+        async def build() -> list[_File]:
             reply = await self._get(f"{_API}/dataset-resources/{table.uuid}", {})
             files = [as_object(f) for f in as_list(as_object(reply.json()).get("data"))]
-            for file in files:
-                stamp = re.search(
-                    r"_(\d{4})\.(\d{2})\.(\d{2})\.csv$", str(file.get("downloadURL") or "")
-                )
-                if stamp:
-                    return {"file": file.get("name"), "file_date": "-".join(stamp.groups())}
-            return {"file": None, "file_date": None}
+            return [_File(f.get("name"), str(f.get("downloadURL") or "")) for f in files]
 
+        return await self._memory.remember(f"files:{table.uuid}", build)
+
+    async def _released(self, table: _Table) -> dict[str, JsonValue]:
+        """Name and date of the release in use, read from the file list CMS keeps per table."""
+        missing: dict[str, JsonValue] = {"file": None, "file_date": None}
         try:
-            return await self._memory.remember(f"released:{table.uuid}", build)
+            files = await self._files(table)
         except UpstreamError:
             # The rows are still good without a date, and the note says that it is missing.
-            return {"file": None, "file_date": None}
+            return missing
+        found = (f.released for f in files if f.url.endswith(".csv") and f.released["file_date"])
+        return next(found, missing)
+
+    async def _listed(self, table: _Table, pattern: str) -> _File:
+        for file in await self._files(table):
+            if re.search(rf"/{pattern}[^/]*\.(?:csv|zip)$", file.url):
+                return file
+        raise UpstreamError(f"CMS no longer lists its {pattern} file beside {table.slug}")
+
+    async def _read(self, file: _File) -> bytes:
+        found = await read_file(
+            self._http,
+            self._settings,
+            provider=self.provider_id,
+            url=file.url,
+            allowed_hosts=ALLOWED_HOSTS,
+            max_bytes=_MAX_FILE_BYTES,
+        )
+        return found.content
+
+    async def _extra(
+        self, table: _Table, pattern: str, needed: Sequence[str]
+    ) -> tuple[_Rows, _File]:
+        """The rows of a file listed beside a table, by enrollment."""
+
+        async def build() -> tuple[_Rows, _File]:
+            file = await self._listed(table, pattern)
+            content = await self._read(file)
+            rows = await asyncio.to_thread(lambda: _grouped(_csv_rows(content, needed, pattern)))
+            return rows, file
+
+        # A key without the release, so that a new release takes the place of the old one.
+        return await self._memory.remember(f"extra:{table.uuid}:{pattern}", build)
+
+    async def _parties(self) -> tuple[_Parties, list[_File]]:
+        async def build() -> tuple[_Parties, list[_File]]:
+            table = _OWNERS["nursing_home"]
+            files = [
+                await self._listed(table, pattern)
+                for pattern in (r"SNF_Owners?_ADP_Service", r"SNF_Owners?_ADP_Association")
+            ]
+            trade_name = _ORG_NAMES[1]
+            services, roles, trading = await asyncio.gather(
+                self._read(files[0]),
+                self._read(files[1]),
+                self._pull(
+                    table,
+                    ("ENROLLMENT ID", "ASSOCIATE ID - OWNER", trade_name),
+                    # CMS reads the underscore as any one character, so this skips blanks.
+                    [_Where(((trade_name, ("_",)),), contains=True)],
+                ),
+            )
+            parties = await asyncio.to_thread(
+                lambda: _parties(
+                    _csv_rows(services, _SERVICE_COLUMNS, "ADP services"),
+                    _csv_rows(roles, _PARTY_ROLE_COLUMNS, "ADP associations"),
+                    trading,
+                )
+            )
+            return parties, files
+
+        return await self._memory.remember("parties", build)
+
+    async def _of(
+        self, table: _Table, needed: Sequence[str], ids: Sequence[str]
+    ) -> list[dict[str, str]]:
+        """Every row of these enrollments."""
+        starts = range(0, len(ids), _IDS_PER_REQUEST)
+        parts = await asyncio.gather(
+            *(
+                self._pull(
+                    table,
+                    needed,
+                    [_Where((("ENROLLMENT ID", tuple(ids[start : start + _IDS_PER_REQUEST])),))],
+                )
+                for start in starts
+            )
+        )
+        return [row for part in parts for row in part]
 
     async def execute(
         self, capability_id: str, options: BaseModel, *, request_id: str
@@ -993,6 +1471,8 @@ class CmsOwnershipAdapter(SourceAdapter):
             return await self._changes(options)
         if capability_id == "facilities.search" and isinstance(options, FacilitySearch):
             return await self._facilities(options)
+        if capability_id == "service_parties.search" and isinstance(options, ServicePartySearch):
+            return await self._service_parties(options)
         raise UpstreamError(f"{self.provider_id} has no {capability_id}")
 
     def _result(
@@ -1006,6 +1486,7 @@ class CmsOwnershipAdapter(SourceAdapter):
         note: str,
         tables: Sequence[_Table],
         extra: dict[str, JsonValue] | None = None,
+        files: Sequence[_File] = (),
     ) -> AdapterResult:
         end = offset + len(rows)
         return AdapterResult(
@@ -1018,7 +1499,10 @@ class CmsOwnershipAdapter(SourceAdapter):
                 "note": note + _file_note(released),
             },
             primitives=items,
-            source_urls=[url for table in tables for url in (table.page, table.rows)],
+            source_urls=[
+                *(url for table in tables for url in (table.page, table.rows)),
+                *(file.url for file in files),
+            ],
             page=Page(total=total, next_cursor=str(end) if rows and end < total else None),
             cache_ttl_seconds=_CACHE_SECONDS,
         )
@@ -1054,17 +1538,7 @@ class CmsOwnershipAdapter(SourceAdapter):
             sent = self._sent_owner_filters(options)
             rows: list[dict[str, str]] = []
             if ids is not None and len(ids) <= _MAX_FACILITIES:
-                chunks = [
-                    ids[start : start + _IDS_PER_REQUEST]
-                    for start in range(0, len(ids), _IDS_PER_REQUEST)
-                ]
-                parts = await asyncio.gather(
-                    *(
-                        self._pull(table, needed, [_Where((("ENROLLMENT ID", tuple(chunk)),))])
-                        for chunk in chunks
-                    )
-                )
-                rows = [row for part in parts for row in part]
+                rows = await self._of(table, needed, ids)
             elif sent:
                 rows = await self._pull(table, needed, sent, max_rows=_MAX_OWNER_ROWS)
                 if ids is not None:
@@ -1080,7 +1554,10 @@ class CmsOwnershipAdapter(SourceAdapter):
             released = await released_task
         finally:
             released_task.cancel()
-        return await asyncio.to_thread(self._owner_result, options, places, ids, rows, released)
+        parties, files = await self._parties() if options.include_details else (None, [])
+        return await asyncio.to_thread(
+            self._owner_result, options, places, ids, rows, released, parties, files
+        )
 
     async def _owner_scope(self, options: OwnerSearch) -> tuple[Directory, list[str] | None]:
         places = await self._places(options.facility_type)
@@ -1104,34 +1581,32 @@ class CmsOwnershipAdapter(SourceAdapter):
         ids: list[str] | None,
         rows: list[dict[str, str]],
         released: dict[str, JsonValue],
+        parties: _Parties | None,
+        files: list[_File],
     ) -> AdapterResult:
         rows = list(filter(_owner_filter(options, places), rows))
 
         def order(row: dict[str, str]) -> tuple[object, ...]:
             place = places.get(row["ENROLLMENT ID"])
-            code = row["ROLE CODE - OWNER"]
-            role = _ROLE_OF.get(code)
-            rank = _ROLE_RANK[role] if role else len(_ROLE_RANK)
             facility = (place.name if place else row["ORGANIZATION NAME"], row["ENROLLMENT ID"])
-            name = _owner_name(row)
-            within = (code not in _DIRECT, -(_percent(row) or 0), name is None, name or "")
-            last = (row["ASSOCIATE ID - OWNER"], code)
+            rank, *within = _stake_order(row)
             # One facility reads best as a list of its people. One owner reads best by stake.
-            if ids is not None:
-                return (*facility, rank, *within, *last)
-            return (rank, *facility, *within, *last)
+            return (*facility, rank, *within) if ids is not None else (rank, *facility, *within)
 
         rows.sort(key=order)
         roles = Counter(_ROLE_OF.get(row["ROLE CODE - OWNER"], "unlisted") for row in rows)
         chosen = rows[options.offset : options.offset + options.limit]
         table = _OWNERS[options.facility_type]
-        built = [self._owner(row, places.get(row["ENROLLMENT ID"]), table) for row in chosen]
+        built = [
+            self._owner(row, places.get(row["ENROLLMENT ID"]), table, parties) for row in chosen
+        ]
         extra: dict[str, JsonValue] = {
             "enrollment_count": len({row["ENROLLMENT ID"] for row in rows}),
             "rows_by_role": dict(roles.most_common()),
         }
         if options.facility_type == "hospital":
             extra["hospital_ccn_count"] = _hospital_ccns(rows, places)
+        note = _owner_note(options, places, ids, roles, chosen, released)
         return self._result(
             "owners",
             [facts for facts, _ in built],
@@ -1139,13 +1614,14 @@ class CmsOwnershipAdapter(SourceAdapter):
             len(rows),
             options.offset,
             released,
-            _owner_note(options, places, ids, roles, chosen, released),
+            note if parties is None else f"{note} {_PARTY_NOTE}",
             (table, _ENROLLMENTS[options.facility_type]),
             extra,
+            files,
         )
 
     def _owner(
-        self, row: dict[str, str], place: _Facility | None, table: _Table
+        self, row: dict[str, str], place: _Facility | None, table: _Table, parties: _Parties | None
     ) -> tuple[JsonValue, Primitive]:
         enrollment, pac_id = row["ENROLLMENT ID"], row["ASSOCIATE ID - OWNER"]
         code = row["ROLE CODE - OWNER"]
@@ -1153,12 +1629,7 @@ class CmsOwnershipAdapter(SourceAdapter):
         name = _owner_name(row)
         role_text = _text(row, "ROLE TEXT - OWNER")
         facility = place.name if place else _text(row, "ORGANIZATION NAME")
-        kinds = {**_ORG_TYPES, **_NURSING_ORG_TYPES}
-        types: list[JsonValue] = [label for c, label in kinds.items() if _flag(row, c) is True]
-        if other := _text(row, "OTHER TYPE TEXT - OWNER"):
-            types.append(other)
         address = _address(row, " - OWNER")
-        percent = _percent(row)
         url = table.record(enrollment=enrollment, owner=pac_id)
         facts: dict[str, JsonValue] = {
             "facility": facility,
@@ -1169,27 +1640,11 @@ class CmsOwnershipAdapter(SourceAdapter):
             "npi": _text(place.row, "NPI") if place else None,
             "enrollment_id": enrollment,
             "facility_pac_id": _text(row, "ASSOCIATE ID"),
-            "owner": name,
-            "owner_note": _owner_label(row) if name else "CMS published this row without a name.",
-            "owner_type": "organization" if organization else "person",
-            "owner_trade_name": _text(row, _ORG_NAMES[1]) if organization else None,
-            "owner_title": _text(row, "TITLE - OWNER"),
-            "role": _ROLE_OF.get(code),
-            "role_code": code,
-            "role_text": role_text,
-            "percent": _text(row, "PERCENTAGE OWNERSHIP") if percent is None else percent,
-            "since": _day(row, "ASSOCIATION DATE - OWNER"),
-            "owner_address": address,
-            "organization_types": types,
-            "private_equity": _flag(row, "PRIVATE EQUITY COMPANY - OWNER"),
-            "reit": _flag(row, "REIT - OWNER"),
-            "holding_company": _flag(row, "HOLDING COMPANY - OWNER"),
-            "parent_company": _flag(row, "PARENT COMPANY - OWNER"),
-            "created_to_buy_facility": _flag(row, "CREATED FOR ACQUISITION - OWNER"),
-            "owned_by_others": _flag(row, "OWNED BY ANOTHER ORG OR IND - OWNER"),
-            "pac_id": pac_id,
+            **_owner_facts(row),
             "record_url": url,
         }
+        if parties is not None:
+            facts |= parties.get((enrollment, pac_id), _NO_PARTY).details()
         shown = name or f"Name not published (PAC ID {pac_id})"
         key = f"{self.provider_id}:{enrollment}:{pac_id}:{code}"
         identifiers = {"cms_enrollment_id": enrollment, "pac_id": pac_id}
@@ -1225,19 +1680,18 @@ class CmsOwnershipAdapter(SourceAdapter):
     # ownership_changes.search
 
     async def _changes(self, options: OwnershipChangeSearch) -> AdapterResult:
-        table = _CHANGES[options.facility_type]
-
-        async def build() -> list[dict[str, str]]:
-            rows = await self._pull(table, _CHANGE_COLUMNS)
-            # Newest first. The IDs settle ties so that pages never overlap.
-            keys = ("EFFECTIVE DATE", "ENROLLMENT ID - BUYER", "ENROLLMENT ID - SELLER")
-            return sorted(rows, key=lambda row: [row[k] for k in keys], reverse=True)
-
-        rows, places, released = await asyncio.gather(
-            self._memory.remember(f"changes:{table.uuid}", build),
-            self._places(options.facility_type),
-            self._released(table),
+        kind = options.facility_type
+        sales, places = await asyncio.gather(
+            self._memory.remember(f"changes:{kind}", lambda: self._sales(kind)), self._places(kind)
         )
+        rows, source = sales.rows, sales.source
+        tables, files = [_ENROLLMENTS[kind]], []
+        if isinstance(source, _Table):
+            tables.insert(0, source)
+            released = await self._released(source)
+        else:
+            files.append(source)
+            released = source.released
         terms = _terms(options.query) if options.query else []
 
         def named(row: dict[str, str], place: _Facility | None) -> bool:
@@ -1245,10 +1699,10 @@ class CmsOwnershipAdapter(SourceAdapter):
                 _Name.of(
                     row[f"ORGANIZATION NAME - {side}"], row[f"DOING BUSINESS AS NAME - {side}"]
                 )
-                for side in ("BUYER", "SELLER")
+                for side in _SIDES
             )
-            sides = (buyer | place.names if place else buyer, seller)
-            return any(all(term.starts(side) for term in terms) for side in sides)
+            names = (buyer | place.names if place else buyer, seller)
+            return any(all(term.starts(name) for term in terms) for name in names)
 
         def fits(row: dict[str, str]) -> bool:
             day = _date(row, "EFFECTIVE DATE")
@@ -1263,8 +1717,16 @@ class CmsOwnershipAdapter(SourceAdapter):
 
         found = await asyncio.to_thread(lambda: [row for row in rows if fits(row)])
         chosen = found[options.offset : options.offset + options.limit]
+        sides: tuple[_Rows, _Rows] | None = None
+        if options.include_details:
+            owners, npis, file = await self._sides(kind, sales, chosen)
+            sides = owners, npis
+            files.append(file)
+            if sales.owners is None:
+                tables.append(_CHANGE_OWNERS[kind])
         built = [
-            self._change(row, places.get(row["ENROLLMENT ID - BUYER"]), table) for row in chosen
+            self._change(row, places.get(row["ENROLLMENT ID - BUYER"]), source, sides)
+            for row in chosen
         ]
         newest, oldest = _day(rows[0], "EFFECTIVE DATE"), _day(rows[-1], "EFFECTIVE DATE")
         note = (
@@ -1273,6 +1735,12 @@ class CmsOwnershipAdapter(SourceAdapter):
             "can fill several rows, one for each certified unit. This file holds changes that took "
             f"effect from {oldest} to {newest}. Earlier and later ones are not in it."
         )
+        if sides:
+            note += (
+                " buyer_owners and seller_owners list who owns or runs each side in its Medicare "
+                "enrollment. These lists show who was there when CMS made the file, not on the day "
+                "of the change. See since. CMS gives no private equity or REIT marks in them."
+            )
         if not found:
             note = "No published change fits this search. " + note
         return self._result(
@@ -1283,9 +1751,47 @@ class CmsOwnershipAdapter(SourceAdapter):
             options.offset,
             released,
             note,
-            (table, _ENROLLMENTS[options.facility_type]),
+            tables,
             {"oldest_change_in_file": oldest, "newest_change_in_file": newest},
+            files,
         )
+
+    async def _sales(self, kind: FacilityType) -> _Sales:
+        if table := _CHANGES.get(kind):
+            sales = _Sales(await self._pull(table, _CHANGE_COLUMNS), table)
+        else:
+            file = await self._listed(_ENROLLMENTS[kind], f"{_FILE_PREFIX[kind]}_CHOW")
+            content = await self._read(file)
+
+            def parse() -> _Sales:
+                rows = _csv_rows(_unzip(content, r"_CHOW_[\d.]+csv$"), _CHANGE_COLUMNS, "changes")
+                owners = _csv_rows(
+                    _unzip(content, r"_CHOW_Owners_[\d.]+csv$"), _CHANGE_OWNER_COLUMNS, "owners"
+                )
+                return _Sales(rows, file, _grouped(owners))
+
+            sales = await asyncio.to_thread(parse)
+        # Newest first. The IDs settle ties so that pages never overlap.
+        keys = ("EFFECTIVE DATE", "ENROLLMENT ID - BUYER", "ENROLLMENT ID - SELLER")
+        sales.rows.sort(key=lambda row: [row[k] for k in keys], reverse=True)
+        return sales
+
+    async def _sides(
+        self, kind: FacilityType, sales: _Sales, rows: list[dict[str, str]]
+    ) -> tuple[_Rows, _Rows, _File]:
+        """The owners and the extra NPIs of these buyers and sellers, by enrollment."""
+        prefix = _FILE_PREFIX[kind]
+        if sales.owners is not None:
+            npis, file = await self._extra(
+                _ENROLLMENTS[kind], f"{prefix}_Additional_NPIs", _NPI_COLUMNS
+            )
+            return sales.owners, npis, file
+        ids = sorted({row[f"ENROLLMENT ID - {side}"] for row in rows for side in _SIDES} - {""})
+        owners, (npis, file) = await asyncio.gather(
+            self._of(_CHANGE_OWNERS[kind], _CHANGE_OWNER_COLUMNS, ids),
+            self._extra(_CHANGES[kind], f"{prefix}_CHOW_NPIs", _NPI_COLUMNS),
+        )
+        return _grouped(owners), npis, file
 
     @staticmethod
     def _change_state(row: dict[str, str], place: _Facility | None) -> str | None:
@@ -1295,7 +1801,11 @@ class CmsOwnershipAdapter(SourceAdapter):
         return _text(row, "ENROLLMENT STATE - BUYER") or _text(row, "ENROLLMENT STATE - SELLER")
 
     def _change(
-        self, row: dict[str, str], place: _Facility | None, table: _Table
+        self,
+        row: dict[str, str],
+        place: _Facility | None,
+        source: _Table | _File,
+        sides: tuple[_Rows, _Rows] | None,
     ) -> tuple[JsonValue, Primitive]:
         kind = _CHANGE_TYPES.get(row["CHOW TYPE CODE"])
         buyer_id, seller_id = row["ENROLLMENT ID - BUYER"], row["ENROLLMENT ID - SELLER"]
@@ -1315,7 +1825,12 @@ class CmsOwnershipAdapter(SourceAdapter):
         address = _address(place.row) if place and not merged else None
         state = self._change_state(row, place)
         day, started = _day(row, "EFFECTIVE DATE"), _date(row, "EFFECTIVE DATE")
-        url = table.record(buyer=buyer_id, seller=seller_id)
+        # There is no page for one row of a ZIP file.
+        url = (
+            source.record(buyer=buyer_id, seller=seller_id)
+            if isinstance(source, _Table)
+            else source.url
+        )
         new, old = buyer or "Buyer not named", seller or "seller not named"
         if merged:
             name = f"{new} acquired {facility or old}"
@@ -1345,11 +1860,19 @@ class CmsOwnershipAdapter(SourceAdapter):
             "buyer_enrollment_state": _text(row, "ENROLLMENT STATE - BUYER"),
             "buyer_pac_id": _text(row, "ASSOCIATE ID - BUYER"),
             "buyer_still_enrolled": place is not None,
-            "seller_enrollment_id": seller_id,
+            "seller_enrollment_id": seller_id or None,
             "seller_enrollment_state": _text(row, "ENROLLMENT STATE - SELLER"),
             "seller_pac_id": _text(row, "ASSOCIATE ID - SELLER"),
             "record_url": url,
         }
+        if sides:
+            owners, npis = sides
+            facts |= {
+                "other_npis": _npis(npis, buyer_id),
+                "seller_other_npis": _npis(npis, seller_id),
+                "buyer_owners": _side_owners(owners.get(buyer_id, [])),
+                "seller_owners": _side_owners(owners.get(seller_id, [])),
+            }
         identifiers = {
             "ccn": facts["ccn"],
             "npi": facts["npi"],
@@ -1369,6 +1892,151 @@ class CmsOwnershipAdapter(SourceAdapter):
             attributes=facts,
         )
 
+    # service_parties.search
+
+    async def _service_parties(self, options: ServicePartySearch) -> AdapterResult:
+        table = _OWNERS["nursing_home"]
+        places, (parties, files) = await asyncio.gather(
+            self._places("nursing_home"), self._parties()
+        )
+        terms = _terms(options.party) if options.party else []
+        person_terms = _terms(options.party, _person_runs) if options.party else []
+        facility = _terms(options.facility) if options.facility else []
+        chain = _terms(options.chain) if options.chain else []
+        state = options.state.upper() if options.state else None
+        one = options.enrollment_id.upper() if options.enrollment_id else None
+        codes = options.codes()
+
+        def named(party: _Party) -> bool:
+            if party.person:
+                name = _Name.of(party.name, runs=_person_runs)
+                return all(term.whole(name) for term in person_terms)
+            names = map(_Name.of, (party.name or party.other_name, party.trade_name))
+            return any(all(term.starts(name) for term in terms) for name in names)
+
+        def fits(enrollment: str, party: _Party) -> bool:
+            place = places.get(enrollment)
+            return (
+                bool(party.services)
+                and one in (None, enrollment)
+                and (not codes or any(code in codes for code, *_ in party.services))
+                and options.party_type in (None, party.kind)
+                and (state is None or (place is not None and place.state == state))
+                and (not facility or (place is not None and place.matches(facility)))
+                and all(place is not None and term.starts(place.chain) for term in chain)
+                and (not terms or named(party))
+            )
+
+        def order(key: tuple[str, str]) -> tuple[object, ...]:
+            place, name = places.get(key[0]), parties[key].shown
+            return (place is None, place.name if place else "", key[0], not name, name or "", key)
+
+        found = await asyncio.to_thread(
+            lambda: sorted(
+                (key for key, party in parties.items() if fits(key[0], party)), key=order
+            )
+        )
+        chosen = found[options.offset : options.offset + options.limit]
+        needed = (*_OWNER_COLUMNS, *_NURSING_ORG_TYPES)
+        filed: dict[tuple[str, str], list[dict[str, str]]] = {key: [] for key in chosen}
+        for row in await self._of(table, needed, sorted({enrollment for enrollment, _ in chosen})):
+            key = row["ENROLLMENT ID"], row["ASSOCIATE ID - OWNER"]
+            if key in filed:
+                filed[key].append(row)
+        built = [
+            self._service_party(
+                key, parties[key], places.get(key[0]), sorted(rows, key=_stake_order)
+            )
+            for key, rows in filed.items()
+        ]
+        note = f"{_PARTY_NOTE} Only nursing homes report this, and many leave it blank."
+        if options.party_type:
+            note += " CMS published some parties without a name. party_type leaves those out."
+        if not found:
+            note = "No published party fits this search. Drop a filter or change the words. " + note
+        return self._result(
+            "parties",
+            [facts for facts, _ in built],
+            [item for _, item in built],
+            len(found),
+            options.offset,
+            files[0].released,
+            note,
+            (table, _ENROLLMENTS["nursing_home"]),
+            {
+                "enrollment_count": len({enrollment for enrollment, _ in found}),
+                "party_pac_id_count": len({pac_id for _, pac_id in found}),
+            },
+            files,
+        )
+
+    def _service_party(
+        self,
+        key: tuple[str, str],
+        party: _Party,
+        place: _Facility | None,
+        rows: list[dict[str, str]],
+    ) -> tuple[JsonValue, Primitive]:
+        enrollment, pac_id = key
+        borrowed = {_ORG_NAMES[0]: party.other_name} if party.other_name and not party.name else {}
+        known = _owner_facts(rows[0] | borrowed) if rows else {}
+        name = party.shown
+        label = known.get("owner_note") if name else _NAMELESS
+        notes = [str(label).replace("This owner", "This party")] if label else []
+        if borrowed:
+            notes.append("CMS left this name blank here and gave it in its list of party owners.")
+        facility = place.name if place else None
+        url = _OWNERS["nursing_home"].record(enrollment=enrollment, owner=pac_id)
+        roles = [text for row in rows if (text := _text(row, "ROLE TEXT - OWNER"))]
+        # CMS gives a title or an address with some roles of a party and not with others.
+        given = [text for row in rows if (text := _text(row, "TITLE - OWNER"))]
+        titles = list(dict.fromkeys(given))
+        addresses = [text for row in rows if (text := _address(row, " - OWNER"))]
+        facts: dict[str, JsonValue] = {
+            "facility": facility,
+            "facility_legal_name": _text(place.row, "ORGANIZATION NAME") if place else None,
+            "facility_address": _address(place.row) if place else None,
+            "facility_state": place.state if place else None,
+            "chain": _text(place.row, "AFFILIATION ENTITY NAME") if place else None,
+            "ccn": _text(place.row, "CCN") if place else None,
+            "npi": _text(place.row, "NPI") if place else None,
+            "enrollment_id": enrollment,
+            "party": name,
+            "party_note": " ".join(notes) or None,
+            "party_type": known.get("owner_type", party.kind),
+            "party_trade_name": party.trade_name,
+            "party_middle_name": _text(rows[0], "MIDDLE NAME - OWNER") if rows else None,
+            "party_titles": list(titles),
+            "party_address": next(iter(addresses), None),
+            "organization_types": known.get("organization_types", []),
+            "private_equity": known.get("private_equity"),
+            "reit": known.get("reit"),
+            "roles": list(roles),
+            **party.details(),
+            "pac_id": pac_id,
+            "record_url": url,
+        }
+        shown = name or f"Name not published (PAC ID {pac_id})"
+        texts = [text for _, text, _ in party.services if text]
+        common = {
+            "id": f"{self.provider_id}:service:{enrollment}:{pac_id}",
+            "provider": self.provider_id,
+            "title": shown,
+            "summary": f"{', '.join(texts)} for {facility or enrollment}",
+            "name": shown,
+            "identifiers": {"cms_enrollment_id": enrollment, "pac_id": pac_id},
+            "url": url,
+            "attributes": facts,
+        }
+        if facts["party_type"] == "person":
+            affiliations = [facility] if facility else []
+            return facts, Person.model_validate(
+                {**common, "roles": roles + titles, "affiliations": affiliations}
+            )
+        return facts, Organization.model_validate(
+            {**common, "headquarters": facts["party_address"]}
+        )
+
     # facilities.search
 
     async def _facilities(self, options: FacilitySearch) -> AdapterResult:
@@ -1376,6 +2044,18 @@ class CmsOwnershipAdapter(SourceAdapter):
         places, released = await asyncio.gather(
             self._places(options.facility_type), self._released(table)
         )
+        npis: _Rows = {}
+        addresses: _Rows | None = None
+        files: list[_File] = []
+        if options.include_details:
+            prefix = _FILE_PREFIX[options.facility_type]
+            npis, file = await self._extra(table, f"{prefix}_Additional_NPIs", _NPI_COLUMNS)
+            files.append(file)
+            if options.facility_type != "nursing_home":
+                addresses, file = await self._extra(
+                    table, f"{prefix}_Additional_Addresses", _PLACE_COLUMNS
+                )
+                files.append(file)
         terms = _terms(options.query) if options.query else []
         chain = _terms(options.chain) if options.chain else []
         city = "".join(_words(options.city)) if options.city else None
@@ -1387,7 +2067,8 @@ class CmsOwnershipAdapter(SourceAdapter):
                 (state is None or place.state == state)
                 and (city is None or place.city == city != "")
                 and (not ccn or place.row["CCN"].startswith(ccn))
-                and options.npi in (None, place.row["NPI"])
+                and options.npi
+                in (None, place.row["NPI"], *_npis(npis, place.row["ENROLLMENT ID"]))
                 and (not terms or place.matches(terms))
                 and all(term.starts(place.chain) for term in chain)
             )
@@ -1399,19 +2080,25 @@ class CmsOwnershipAdapter(SourceAdapter):
             )
         )
         chosen = found[options.offset : options.offset + options.limit]
-        built = [self._facility(place, table) for place in chosen]
+        extras = (npis, addresses) if options.include_details else None
+        built = [self._facility(place, table, extras) for place in chosen]
         note = (
             "Lists facilities with a current Medicare enrollment. One hospital can have several "
             "rows, one for each certified unit. Pass enrollment_id to owners.search to see its "
             "owners and officers. CMS keeps extra NPIs and extra addresses of some facilities in "
-            "separate files that are not read here."
+            "separate files."
         )
+        if not options.include_details:
+            note += " Set include_details to read them."
+        elif addresses is None:
+            note += " It publishes no file of extra addresses for nursing homes."
         if options.facility_type == "nursing_home":
             note += " CMS assigns chain names by its own study of shared owners and managers."
         if not found:
             hint = (
-                "Only the main NPI of each enrollment can be found. Try the name or CCN. "
-                if options.npi
+                "This looked at the main NPI of each enrollment only. Set include_details to look "
+                "at the extra NPIs too. "
+                if options.npi and not options.include_details
                 else "Drop a filter or change the words. "
             )
             note = "No current enrollment fits this search. " + hint + note
@@ -1424,9 +2111,12 @@ class CmsOwnershipAdapter(SourceAdapter):
             released,
             note,
             (table,),
+            files=files,
         )
 
-    def _facility(self, place: _Facility, table: _Table) -> tuple[JsonValue, Primitive]:
+    def _facility(
+        self, place: _Facility, table: _Table, extras: tuple[_Rows, _Rows | None] | None
+    ) -> tuple[JsonValue, Primitive]:
         row = place.row
         enrollment = row["ENROLLMENT ID"]
         address = _address(row)
@@ -1471,6 +2161,12 @@ class CmsOwnershipAdapter(SourceAdapter):
             "former_ccns": _text(row, "CAH OR HOSPITAL CCN"),
             "record_url": url,
         }
+        if extras:
+            npis, addresses = extras
+            facts["other_npis"] = _npis(npis, enrollment)
+            facts["other_addresses"] = (
+                None if addresses is None else [_site(r) for r in addresses.get(enrollment, [])]
+            )
         identifiers = {
             "cms_enrollment_id": enrollment,
             "pac_id": facts["pac_id"],
@@ -1490,6 +2186,17 @@ class CmsOwnershipAdapter(SourceAdapter):
             url=url,
             attributes=facts,
         )
+
+
+def _site(row: dict[str, str]) -> JsonValue:
+    return {
+        "address": _address(row),
+        "city": _text(row, "CITY"),
+        "state": _text(row, "STATE"),
+        "phone": _text(row, "TELEPHONE NUMBER"),
+        "location_type": _text(row, "PRACTICE LOCATION TYPE"),
+        "location_type_text": _text(row, "LOCATION OTHER TYPE TEXT"),
+    }
 
 
 def _facility_kind(row: dict[str, str], suffix: str = "") -> str | None:

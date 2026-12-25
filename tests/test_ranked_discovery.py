@@ -458,7 +458,7 @@ def test_empty_capability_query_lists_capabilities_in_registry_order(
         for capability in adapter.descriptor.capabilities
     ]
     assert [(match.provider, match.capability) for match in listed] == expected
-    assert len(listed) == 3780
+    assert len(listed) == 3782
     assert [
         (match.provider, match.capability) for match in registry.search_capabilities("", limit=3)
     ] == expected[:3]

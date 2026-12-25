@@ -17,6 +17,14 @@
  },
  {
   "provider": "fedramp-marketplace",
+  "capability": "assessors.search",
+  "options": {
+   "query": "Coalfire",
+   "product_limit": 3
+  }
+ },
+ {
+  "provider": "fedramp-marketplace",
   "capability": "products.get",
   "options": {
    "fedramp_id": "F1512167750"

@@ -549,13 +549,15 @@ _SOURCE_FACTS = {
     "fedramp-marketplace": (
         "status", "authorized_on", "impact_level", "certification_class", "agency_count",
         "expired_agency_count", "agencies", "sales_email", "small_business", "product_count",
-        "expired_product_count", "parent_agency", "contacts", "names_label",
+        "expired_product_count", "parent_agency", "contacts", "names_label", "contact_name",
+        "contact_email", "contact_label", "address", "accredited_since", "current_product_count",
     ),
     "cms-ownership": (
         "facility", "facility_state", "ccn", "owner", "owner_type", "owner_title", "role_text",
         "percent", "since", "owner_address", "owner_note", "private_equity", "reit",
         "effective_date", "change_type_text",
-        "buyer", "seller", "chain", "enrollment_id",
+        "buyer", "seller", "chain", "enrollment_id", "party", "party_note", "party_trade_name",
+        "party_titles", "party_address", "services", "organization_types",
     ),
     "sam-opportunities": (
         "notice_type", "solicitation_number", "department", "agency", "office", "deadline",
@@ -807,7 +809,7 @@ def _passage(text: str, query: str) -> str | None:
     return best
 
 
-_MAILBOX_KEYS = frozenset({"email", "emails", "sales_email", "security_email"})
+_MAILBOX_KEYS = frozenset({"email", "emails", "sales_email", "security_email", "contact_email"})
 _MAILBOX_MAX_LENGTH = 254
 _MAILBOX_LIMIT = 5
 

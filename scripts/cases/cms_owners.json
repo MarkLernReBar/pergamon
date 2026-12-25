@@ -1,5 +1,6 @@
 [
   {"provider": "cms-ownership", "capability": "owners.search", "options": {"facility_type": "hospital", "facility": "mayo clinic", "state": "MN", "role": ["owner", "director"], "limit": 2}},
   {"provider": "cms-ownership", "capability": "ownership_changes.search", "options": {"facility_type": "nursing_home", "state": "TX", "limit": 2}},
-  {"provider": "cms-ownership", "capability": "facilities.search", "options": {"facility_type": "nursing_home", "chain": "Genesis Health Care", "limit": 2}}
+  {"provider": "cms-ownership", "capability": "facilities.search", "options": {"facility_type": "nursing_home", "chain": "Genesis Health Care", "limit": 2}},
+  {"provider": "cms-ownership", "capability": "service_parties.search", "options": {"service": "accounting", "state": "OH", "party_type": "organization", "limit": 2}}
 ]

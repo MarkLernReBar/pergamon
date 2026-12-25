@@ -223,7 +223,23 @@
     "\\b(?:which|what) (?:us |u\\.s\\. )?(?:federal |government )?agenc(?:y|ies)\\b.*\\b(?:use|uses|using|authorized|cleared|approved)\\b",
     "\\b(?:cloud|software|saas)\\b.*\\b(?:authorized|approved|cleared) (?:for|by) (?:the )?(?:government|federal|va|dod|dhs|hhs)\\b"
    ],
-   "exclude": "\\b(?:uk|europe\\w*|staffing|insurance|advertising)\\b"
+   "exclude": "\\b(?:uk|audit(?:s|ors?)?|assessors?|3paos?|europe\\w*|staffing|insurance|advertising)\\b"
+  },
+  {
+   "id": "fedramp_auditors",
+   "label": "FedRAMP audit firms",
+   "ask": "FedRAMP audit firms and their contacts",
+   "routes": [
+    "fedramp-marketplace:assessors.search"
+   ],
+   "needs": null,
+   "limits": "The firms FedRAMP recognizes, with a contact, services and the products each assessed. The file has no website or phone.",
+   "match": [
+    "\\bfedramp\\b.*\\b(?:audit(?:s|ors?)?|assessors?|3paos?)\\b",
+    "\\b(?:audit(?:s|ors?)?|assessors?|3paos?)\\b.*\\bfedramp\\b",
+    "\\b3paos?\\b"
+   ],
+   "exclude": null
   },
   {
    "id": "software",
@@ -538,6 +554,21 @@
     "\\b(?:hospitals?|nursing homes?|skilled nursing|hospices?|home health (?:agenc(?:y|ies)|compan(?:y|ies))|surgery centers?|clinics?|health cent(?:er|re)s?)\\b.*\\b(?:owns?|owned|owners?|ownership|private equity|reits?|bought|sold|acquired|changed hands|changes? of ownership|board members|directors)\\b"
    ],
    "exclude": "\\b(?:beds?|equipment|imaging|machines?|devices?|software|systems? (?:does|do)|patients?|veterinar\\w+|vets?|animal|trials?|stud(?:y|ies)|building|warehouse)\\b"
+  },
+  {
+   "id": "facility_vendors",
+   "label": "Firms that serve nursing homes",
+   "ask": "Accounting firms used by nursing homes in Ohio",
+   "routes": [
+    "cms-ownership:service_parties.search"
+   ],
+   "needs": null,
+   "limits": "US nursing homes enrolled in Medicare, with the management, accounting, clinical and other firms each one reports. Many leave this blank. It gives no price or contract end.",
+   "match": [
+    "\\b(?:accountants?|accounting|management|pharmac(?:y|ies)|therapy|billing|staffing|consult\\w+|vendors?|suppliers?|service)\\b.*\\b(?:nursing homes?|skilled nursing)\\b",
+    "\\b(?:nursing homes?|skilled nursing)\\b.*\\b(?:accountants?|accounting|management (?:firm|company|companies)|pharmac(?:y|ies)|therapy|billing|consult\\w+|vendors?|suppliers?)\\b"
+   ],
+   "exclude": "\\b(?:owns?|owned|owners?|private equity|software|hiring|ratings?|stars?|beds?|trials?|stud(?:y|ies)|papers?)\\b"
   },
   {
    "id": "ownership",

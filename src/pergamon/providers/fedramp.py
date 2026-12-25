@@ -9,6 +9,9 @@ the product is still listed and the daily export has no letter, active or ended,
 for the product or for the same product under a related ID. An authorization letter is not a
 purchase, a contract or a price.
 
+The older file is also the only one that describes the audit firms. The daily listing says which
+firm a product names now, so ``assessors.search`` reads both.
+
 Values come back as FedRAMP publishes them. ``products.get`` with ``full_record`` adds the untouched
 rows of every file.
 """
@@ -96,7 +99,9 @@ _OLDER_FACTS = (
     "reuse",
     "fedramp_msg",
 )
-_COMPANY_ENDINGS = frozenset({"co", "company", "corp", "corporation", "inc", "llc", "ltd"})
+_COMPANY_FILLERS = frozenset(
+    {"and", "co", "company", "corp", "corporation", "inc", "llc", "llp", "ltd"}
+)
 _AGENCY_FILLERS = frozenset({"and", "for", "of", "the", "us"})
 _COMMON_AGENCY_WORDS = frozenset(
     {"administration", "agency", "bureau", "command", "defense", "department", "national", "office"}
@@ -135,6 +140,33 @@ _UNDATED = (
 _NOT_A_PURCHASE = (
     "An agency authorization is permission to use a product. It does not prove a purchase, a "
     "contract, a price or current use."
+)
+_NO_PRODUCT = (
+    "FedRAMP's letter file has these letters, but none of its files name the product with this ID. "
+    "They are not in any count here. Where a related product is shown, its ID differs only by an "
+    "ending such as A, so it is likely the same product."
+)
+_RELATED_LETTERS = (
+    "FedRAMP's letter file has these letters under an ID that none of its files name. That ID "
+    "differs from this one only by an ending such as A, so they are likely for this product. They "
+    "are not in any count here."
+)
+_MORE_PRODUCTS = "Some firms have more products than shown. Raise product_limit to see them."
+_FIRM_COLUMNS = (
+    "id",
+    "name",
+    "poc",
+    "email",
+    "address",
+    "accredited_since",
+    "founded",
+    "products_assessing",
+    "desc",
+    "services",
+    "csps",
+    "frameworks",
+    "logo",
+    "clients",
 )
 
 
@@ -223,6 +255,23 @@ class AgencySearch(BaseModel, extra="forbid", str_strip_whitespace=True):
     )
 
 
+class AssessorSearch(BaseModel, extra="forbid", str_strip_whitespace=True):
+    query: str | None = Field(
+        default=None,
+        min_length=2,
+        max_length=120,
+        description=(
+            "Words from the audit firm's name, such as Coalfire, or its web address, coalfire.com. "
+            "Leave out to rank every firm by number of products."
+        ),
+    )
+    product_limit: int = Field(
+        default=25, ge=0, le=1000, description="How many products to show for each firm."
+    )
+    limit: int = Field(default=10, ge=1, le=100, description="How many firms to return.")
+    offset: int = Field(default=0, ge=0, le=100_000, description="How many matching firms to skip.")
+
+
 class ProductGet(BaseModel, extra="forbid", str_strip_whitespace=True):
     fedramp_id: str = Field(
         pattern=r"^[A-Za-z0-9]{6,20}$",
@@ -305,6 +354,25 @@ class _Catalog:
     def expired(self, letter: _Letter) -> bool:
         return not letter.undated and (letter.expires or "") < self.exported
 
+    def firm(self, name: object, key: object) -> dict[str, Any] | None:
+        """The name goes first because one product has the ID of FedRAMP's placeholder firm."""
+        return self.assessors.get(_text(name) or "") or self.assessors.get(str(key))
+
+    def related(self, key: str) -> _Listing | None:
+        """A named product whose ID differs only by its ending. The latest listing goes first."""
+        return next(
+            (
+                item
+                for item in self.products.values()
+                if _family(item.id) == _family(key) and item.id != key and item.facts["product"]
+            ),
+            None,
+        )
+
+    def nameless_letters(self) -> list[dict[str, Any]]:
+        """Letters for a product ID that no other file has."""
+        return [r for r in self.tables[_LETTERS][1] if r.get("product_id") not in self.products]
+
     def rows(self, table: str, *keys: str) -> list[dict[str, Any]]:
         column, rows = self.tables.get(table, ("", []))
         return [row for row in rows if _text(row.get(column)) in keys]
@@ -383,7 +451,7 @@ def _listed_names(agencies: Sequence[_Agency]) -> str:
 
 def _company_words(query: str) -> tuple[str, ...]:
     words = _tokens(query)
-    return tuple(w for w in words if w not in _COMPANY_ENDINGS) or words
+    return tuple(w for w in words if w not in _COMPANY_FILLERS) or words
 
 
 def _host(address: str) -> str | None:
@@ -844,6 +912,18 @@ def _family(key: str) -> str:
     return _ID_ENDING.sub("", key)
 
 
+def _nameless_facts(row: dict[str, Any]) -> dict[str, JsonValue]:
+    return {
+        "fedramp_id": row.get("product_id"),
+        "active": row.get("is_active"),
+        "reuse": row.get("is_reuse"),
+        "authorized_on": _shown_day(row.get("ato_date")),
+        "expires_on": _shown_day(row.get("exp_date")),
+        "logged_on": _shown_day(row.get("log_date")),
+        "reason": _text(row.get("log_reason")),
+    }
+
+
 def _add_older(
     letters: dict[str, list[_Letter]], ended: dict[str, list[str]], more: dict[str, list[_Letter]]
 ) -> None:
@@ -950,9 +1030,10 @@ def _build(files: dict[str, BulkFile], older_file: BulkFile | None) -> _Catalog:
         },
         older_agencies=older_agencies,
         assessors={
-            str(row.get(column)): row
+            key: row
             for row in old_tables.get("Assessors", [])
-            for column in ("name", "id")
+            for key in (_text(row.get("name")), str(row.get("id")))
+            if key
         },
     )
 
@@ -967,7 +1048,7 @@ class FedrampMarketplaceAdapter(SourceAdapter):
         super().__init__()
 
     def primitive_capabilities(self) -> set[str]:
-        return {"products.search", "products.get", "agencies.search"}
+        return {"products.search", "products.get", "agencies.search", "assessors.search"}
 
     def describe(self) -> ProviderDescriptor:
         return ProviderDescriptor(
@@ -1000,6 +1081,14 @@ class FedrampMarketplaceAdapter(SourceAdapter):
                         "authorized, with the product and vendor names."
                     ),
                     input_model=AgencySearch,
+                ),
+                CapabilityDescriptor(
+                    id="assessors.search",
+                    summary=(
+                        "Find FedRAMP audit firms (3PAO assessors) by name, with a contact name, "
+                        "email, address, consulting services and the products that name each firm."
+                    ),
+                    input_model=AssessorSearch,
                 ),
                 CapabilityDescriptor(
                     id="products.get",
@@ -1049,9 +1138,13 @@ class FedrampMarketplaceAdapter(SourceAdapter):
             return self._search_products(catalog, options)
         if capability_id == "agencies.search" and isinstance(options, AgencySearch):
             return self._search_agencies(catalog, options)
+        if capability_id == "assessors.search" and isinstance(options, AssessorSearch):
+            return self._search_assessors(catalog, options)
         if capability_id == "products.get" and isinstance(options, ProductGet):
             return self._get_product(catalog, options)
-        raise InvalidOptions("Expected products.search, agencies.search or products.get")
+        raise InvalidOptions(
+            "Expected products.search, agencies.search, assessors.search or products.get"
+        )
 
     def _result(
         self,
@@ -1327,7 +1420,7 @@ class FedrampMarketplaceAdapter(SourceAdapter):
         items: list[Primitive],
         notes: list[str],
         total: int,
-        options: ProductSearch | AgencySearch,
+        options: ProductSearch | AgencySearch | AssessorSearch,
     ) -> AdapterResult:
         end = options.offset + len(rows)
         return self._result(
@@ -1418,6 +1511,15 @@ class FedrampMarketplaceAdapter(SourceAdapter):
             )
             return [*sorted(listed, key=str.casefold)]
 
+        nameless = []
+        for row in catalog.nameless_letters():
+            if row.get("agency_id") == agency.id:
+                letter = _nameless_facts(row)
+                if item := catalog.related(str(row.get("product_id"))):
+                    letter["related_product"] = {
+                        k: item.facts[k] for k in ("fedramp_id", "provider", "product")
+                    }
+                nameless.append(letter)
         older = catalog.older_agencies.get(agency.id, {})
         email = _text(older.get("email"))
         return {
@@ -1442,10 +1544,172 @@ class FedrampMarketplaceAdapter(SourceAdapter):
             ],
             "fedramp_contact_email": email,
             **({"fedramp_contact_label": "May be a person's mailbox."} if email else {}),
+            **(
+                {
+                    "letters_for_unnamed_products": cast(JsonValue, nameless),
+                    "letters_for_unnamed_products_label": _NO_PRODUCT,
+                }
+                if nameless
+                else {}
+            ),
             "website": agency.website,
             **agency.facts,
             "record_url": f"https://github.com/{_REPOSITORY}/blob/main/{_LETTERS}",
         }
+
+    @staticmethod
+    def _assessments(
+        catalog: _Catalog, firms: Sequence[dict[str, Any]]
+    ) -> tuple[dict[str, dict[str, bool]], dict[str, str], dict[str, set[str]], list[_Listing]]:
+        """Products and listing names by firm ID, today's firm by product, and unmatched products.
+
+        True means the daily listing names the firm, False that only the older file does. A product
+        that moved to a new ID counts under the new one.
+        """
+        assessed: dict[str, dict[str, bool]] = {str(firm["id"]): {} for firm in firms}
+        for firm in firms:
+            for client in _dicts(firm.get("clients")):
+                if item := catalog.products.get(str(client.get("id"))):
+                    key = str(item.facts["replaced_by_fedramp_id"] or item.id)
+                    assessed[str(firm["id"])][key] = False
+        now: dict[str, str] = {}
+        names: dict[str, set[str]] = defaultdict(set)
+        unmatched: list[_Listing] = []
+        for row in catalog.tables[_LISTINGS][1]:
+            named = _dict(row.get("assessor"))
+            item = catalog.products.get(str(row.get("ZD_frid_retro")))
+            name = _text(named.get("name"))
+            if not item or not name:
+                continue
+            if found := catalog.firm(name, named.get("assessorID")):
+                assessed[str(found["id"])][item.id] = True
+                names[str(found["id"])].add(name)
+                now[item.id] = str(found["name"])
+            else:
+                unmatched.append(item)
+        return assessed, now, names, unmatched
+
+    def _search_assessors(self, catalog: _Catalog, options: AssessorSearch) -> AdapterResult:
+        if catalog.older is None:
+            raise UpstreamError(
+                "FedRAMP no longer serves the file with its audit firms. products.search with "
+                "assessor still finds the products that name a firm"
+            )
+        firms = [row for key, row in catalog.assessors.items() if key == str(row.get("id"))]
+        _need(firms, _FIRM_COLUMNS, _OLDER)
+        assessed, now, listed_names, unmatched = self._assessments(catalog, firms)
+        notes = [
+            f"Firm details come from an older FedRAMP file dated {catalog.older}. That file has no "
+            "website or phone number for a firm.",
+            "current_product_count covers products whose daily listing names the firm. "
+            "product_count adds those that only the older file ties to it, delisted ones included. "
+            "products_assessing is FedRAMP's own count and can differ.",
+            "A product can name its firm before the audit is done, so check its status.",
+        ]
+        host = _host(options.query or "")
+
+        def on_site(firm: dict[str, Any]) -> bool:
+            domain = str(firm.get("email")).strip().casefold().rpartition("@")[2]
+            return bool(host) and f".{domain}".endswith(f".{host}")
+
+        if options.query:
+            words = _company_words(options.query)
+
+            def fits(*names: object) -> bool:
+                return any(
+                    _has_words(words, _tokens(str(name))) or (host and _named_in(host, name))
+                    for name in names
+                )
+
+            firms = [
+                firm
+                for firm in firms
+                if on_site(firm) or fits(firm.get("name"), *listed_names[str(firm["id"])])
+            ]
+            unmatched = [item for item in unmatched if fits(item.facts["assessor"])]
+            if not firms:
+                retry = "Search by the firm's name." if host else "Try fewer words."
+                notes.insert(0, f"No audit firm in FedRAMP's list fits. {retry}")
+        if unmatched:
+            notes.append(
+                "products_with_other_assessor_names lists products whose assessor name and ID "
+                "match no firm in FedRAMP's list. They are not in any count here."
+            )
+
+        def product(key: str, current: bool) -> dict[str, JsonValue]:
+            facts = catalog.products[key].facts
+            return {
+                **{k: facts[k] for k in ("fedramp_id", "provider", "product", "status")},
+                "named_in": "daily listing" if current else "older file",
+                **({"assessor_now": now[key]} if not current and key in now else {}),
+            }
+
+        firms.sort(key=lambda f: (-len(assessed[str(f["id"])]), str(f["name"]).casefold()))
+        shown = firms[options.offset : options.offset + options.limit]
+        if host and not all(on_site(firm) for firm in shown):
+            notes.append(
+                "FedRAMP does not list that web address for all firms here. Some match it only by "
+                "name, so check the firm."
+            )
+        rows: list[JsonValue] = []
+        items: list[Primitive] = []
+        for firm in shown:
+            key, name = str(firm["id"]), _text(firm.get("name"))
+            listed = [product(*pair) for pair in assessed[key].items()]
+            listed.sort(
+                key=lambda p: (
+                    p["named_in"],
+                    *(str(p[k]).casefold() for k in ("provider", "product")),
+                )
+            )
+            facts: dict[str, JsonValue] = {
+                "assessor_id": key,
+                "assessor": name,
+                "other_names_in_listings": [*sorted(listed_names[key] - {str(name)})],
+                **(
+                    {}
+                    if _day(firm.get("accredited_since"))
+                    else {"row_label": "Has no accreditation date, so it may not be an audit firm."}
+                ),
+                "contact_name": _text(firm.get("poc")),
+                "contact_email": _text(firm.get("email")),
+                "contact_label": "May be a person's name and mailbox.",
+                "address": _text(firm.get("address")),
+                "accredited_since": _shown_day(firm.get("accredited_since")),
+                "founded": firm.get("founded"),
+                "description": _text(firm.get("desc")),
+                "consulting_services": _text(firm.get("services")),
+                "consulting_clients": _text(firm.get("csps")),
+                "other_frameworks": _text(firm.get("frameworks")),
+                "logo_url": _text(firm.get("logo")),
+                "products_assessing": firm.get("products_assessing"),
+                "product_count": len(listed),
+                "current_product_count": sum(assessed[key].values()),
+                "products": cast(JsonValue, listed[: options.product_limit]),
+                "record_url": f"https://github.com/{_REPOSITORY}/blob/main/{_OLDER}",
+            }
+            if len(listed) > options.product_limit and _MORE_PRODUCTS not in notes:
+                notes.append(_MORE_PRODUCTS)
+            rows.append(facts)
+            items.append(
+                Organization(
+                    id=f"{self.provider_id}:assessor:{key}",
+                    provider=self.provider_id,
+                    title=name or key,
+                    name=name or key,
+                    description=_text(firm.get("desc")),
+                    location=_text(firm.get("address")),
+                    url=str(facts["record_url"]),
+                    identifiers={"fedramp_assessor_id": key},
+                    attributes=facts,
+                )
+            )
+        result = self._paged(catalog, "assessors", rows, items, notes, len(firms), options)
+        cast("dict[str, JsonValue]", result.data)["products_with_other_assessor_names"] = [
+            {k: x.facts[k] for k in ("fedramp_id", "provider", "product", "status", "assessor")}
+            for x in unmatched
+        ]
+        return result
 
     @staticmethod
     def _details(catalog: _Catalog, item: _Listing) -> dict[str, JsonValue]:
@@ -1454,9 +1718,7 @@ class FedrampMarketplaceAdapter(SourceAdapter):
         older = next(iter(catalog.rows(f"{_OLDER} Products", item.id)), {})
         about, more = _dict(row.get("serviceIdentification")), _dict(row.get("serviceProperties"))
         assessor = _dict(row.get("assessor"))
-        firm = catalog.assessors.get(str(assessor.get("assessorID"))) or catalog.assessors.get(
-            str(item.facts["assessor"])
-        )
+        firm = catalog.firm(item.facts["assessor"], assessor.get("assessorID"))
         profile: dict[str, JsonValue] | None = None
         if firm:
             person = {"name": firm.get("poc"), **{k: firm.get(k) for k in ("email", "address")}}
@@ -1480,11 +1742,13 @@ class FedrampMarketplaceAdapter(SourceAdapter):
         }
 
     def _get_product(self, catalog: _Catalog, options: ProductGet) -> AdapterResult:
-        item = catalog.products.get(options.fedramp_id.upper())
+        asked = options.fedramp_id.upper()
+        item = catalog.products.get(asked)
         if item is None:
+            near = catalog.related(asked)
             raise ResourceNotFound(
-                f"FedRAMP's files name no product {options.fedramp_id}. Find its ID with "
-                "products.search"
+                f"FedRAMP's files name no product {options.fedramp_id}. "
+                + (f"Try the related ID {near.id}" if near else "Find its ID with products.search")
             )
 
         def others(ids: Iterable[str] | None) -> list[JsonValue] | None:
@@ -1510,6 +1774,15 @@ class FedrampMarketplaceAdapter(SourceAdapter):
             "used_by_products": others(item.used_by),
             **self._details(catalog, item),
         }
+        related = [
+            {"agency": agency.label if agency else None, **_nameless_facts(row)}
+            for row in catalog.nameless_letters()
+            if _family(str(row.get("product_id"))) == _family(item.id)
+            for agency in [catalog.agencies.get(str(row.get("agency_id")))]
+        ]
+        if related:
+            facts["letters_under_related_id"] = cast(JsonValue, related)
+            facts["letters_under_related_id_label"] = _RELATED_LETTERS
         if options.full_record:
             keys = [item.id, str(item.facts["earlier_fedramp_id"])]
             facts["published_rows"] = cast(

@@ -1,6 +1,9 @@
 from __future__ import annotations
 
+import csv
+import io
 import re
+import zipfile
 from datetime import UTC, datetime
 
 import httpx
@@ -12,8 +15,11 @@ from pergamon.config import Settings
 from pergamon.errors import InvalidOptions, UpstreamError
 from pergamon.http import HttpGateway
 from pergamon.providers import cms_owners
+from pergamon.providers.bulk_files import Memory
 from pergamon.providers.cms_owners import (
     _CHANGE_COLUMNS,
+    _CHANGE_OWNER_COLUMNS,
+    _CHANGE_OWNERS,
     _CHANGES,
     _ENROLLMENT_COLUMNS,
     _ENROLLMENTS,
@@ -21,7 +27,10 @@ from pergamon.providers.cms_owners import (
     _ORG_TYPES,
     _OWNER_COLUMNS,
     _OWNERS,
+    _PARTY_ROLE_COLUMNS,
     _ROLE_OF,
+    _SERVICE_CODES,
+    _SERVICE_COLUMNS,
     build_adapters,
 )
 
@@ -29,6 +38,7 @@ OAK, ELM, PINE = "O20200101000001", "O20200101000002", "O20200101000003"
 SNF_OWNERS = _OWNERS["nursing_home"].uuid
 SNF_PLACES = _ENROLLMENTS["nursing_home"].uuid
 SNF_CHANGES = _CHANGES["nursing_home"].uuid
+FILES = "https://data.cms.gov/files"
 
 
 def place(enrollment, ccn, **over):
@@ -145,6 +155,7 @@ def person(enrollment, pac_id, code, text, first, last, **over):
     )
 
 
+ZIP_OWNER = "ZIP CODE - OWNER"
 INDIRECT = "5% OR GREATER INDIRECT OWNERSHIP INTEREST"
 DIRECT = "5% OR GREATER DIRECT OWNERSHIP INTEREST"
 OWNERS = [
@@ -227,11 +238,29 @@ CHANGES = [
 ]
 
 
+def csv_file(rows, encoding="utf-8"):
+    out = io.StringIO()
+    writer = csv.DictWriter(out, list(rows[0]))
+    writer.writeheader()
+    writer.writerows(rows)
+    return out.getvalue().encode(encoding)
+
+
+def zip_file(**members):
+    out = io.BytesIO()
+    with zipfile.ZipFile(out, "w") as archive:
+        for name, content in members.items():
+            archive.writestr(f"{name}_2026.09.29.csv", content)
+    return out.getvalue()
+
+
 class Cms:
     """Acts like the CMS data service, which ignores a filter it does not understand."""
 
     def __init__(self, **tables):
         self.tables = {SNF_OWNERS: OWNERS, SNF_PLACES: PLACES, SNF_CHANGES: CHANGES} | tables
+        # The files beside every table, by file name.
+        self.files: dict[str, bytes] = {}
         self.requests: list[httpx.Request] = []
         self.status = 200
         self.release_status = 200
@@ -240,6 +269,8 @@ class Cms:
     def __call__(self, request: httpx.Request) -> httpx.Response:
         assert request.url.host == "data.cms.gov"
         self.requests.append(request)
+        if request.url.path.startswith("/files/"):
+            return httpx.Response(200, content=self.files[request.url.path.split("/")[-1]])
         path = request.url.path.removeprefix("/data-api/v1/")
         if path.startswith("dataset-resources/"):
             files = [
@@ -249,6 +280,7 @@ class Cms:
                     "downloadURL": "https://data.cms.gov/a/SNF_All_Owners_2026.11.12.csv",
                 },
             ]
+            files += [{"name": n, "downloadURL": f"{FILES}/{n}"} for n in self.files]
             return httpx.Response(self.release_status, json={"data": files})
         if self.status != 200:
             return httpx.Response(self.status, text="down")
@@ -289,6 +321,9 @@ class Cms:
             results.setdefault(params.get(f"{base}[memberOf]", found[1]), []).append(passed)
         return all(any(r) if name in groups else all(r) for name, r in results.items())
 
+    def read(self, name: str) -> int:
+        return sum(request.url.path.endswith(f"/{name}") for request in self.requests)
+
     def sent(self, uuid: str) -> list[dict[str, str]]:
         return [dict(r.url.params) for r in self.requests if r.url.path.endswith(f"/{uuid}/data")]
 
@@ -318,11 +353,20 @@ async def facilities(cms, settings, **options):
     return await call_adapter(connector(cms, settings), "facilities.search", options)
 
 
-def test_describes_three_typed_capabilities(cms, settings):
+async def parties(cms, settings, **options):
+    return await call_adapter(connector(cms, settings), "service_parties.search", options)
+
+
+def test_describes_four_typed_capabilities(cms, settings):
     adapter = connector(cms, settings)
     ids = {capability.id for capability in adapter.descriptor.capabilities}
     assert ids == adapter.primitive_capabilities()
-    assert ids == {"owners.search", "ownership_changes.search", "facilities.search"}
+    assert ids == {
+        "owners.search",
+        "ownership_changes.search",
+        "facilities.search",
+        "service_parties.search",
+    }
     assert adapter.descriptor.homepage.startswith("https://data.cms.gov/")
     # CMS publishes one ID for each kind of table. These are the ones for all owners.
     assert {kind: table.uuid[:8] for kind, table in _OWNERS.items()} == {
@@ -333,8 +377,9 @@ def test_describes_three_typed_capabilities(cms, settings):
         "rural_health_clinic": "ab03c9bc",
         "community_health_center": "ed289c89",
     }
-    uuids = [t.uuid for tables in (_OWNERS, _ENROLLMENTS, _CHANGES) for t in tables.values()]
-    assert len(uuids) == len(set(uuids)) == 14
+    kinds = (_OWNERS, _ENROLLMENTS, _CHANGES, _CHANGE_OWNERS)
+    uuids = [t.uuid for tables in kinds for t in tables.values()]
+    assert len(uuids) == len(set(uuids)) == 16
 
 
 async def test_company_owner_row_field_by_field(cms, settings):
@@ -1102,7 +1147,8 @@ async def test_a_blank_practice_state_falls_back_to_the_enrollment_state(cms, se
 
 async def test_an_npi_with_no_match_says_which_npis_can_be_found(cms, settings):
     result = await facilities(cms, settings, npi="1999999999")
-    assert result.data["total"] == 0 and "Only the main NPI" in result.data["note"]
+    assert result.data["total"] == 0
+    assert "main NPI of each enrollment only. Set include_details" in result.data["note"]
     result = await facilities(cms, settings, query="nowhere")
     assert result.data["total"] == 0 and "main NPI" not in result.data["note"]
 
@@ -1148,6 +1194,510 @@ async def test_hospital_columns_and_underscore_spelling(settings):
     assert (shown["converted_on"], shown["former_ccns"]) == ("2025-02-10", "451315|45Z315")
 
 
+# Files listed beside the tables
+
+HHA_NPIS, HHA_SITES = (
+    "HHA_Additional_NPIs_2026.09.29.csv",
+    "HHA_Additional_Addresses_2026.09.29.csv",
+)
+SITE = {
+    "ENROLLMENT ID": OAK,
+    "ADDRESS LINE 1": "5 BRANCH RD",
+    "ADDRESS LINE 2": "STE 2",
+    "CITY": "AUSTIN",
+    "STATE": "TX",
+    "ZIP CODE": "787010001",
+}
+
+
+@pytest.fixture
+def agencies():
+    cms = Cms(**{_ENROLLMENTS["home_health_agency"].uuid: PLACES})
+    cms.files = {
+        HHA_NPIS: csv_file(
+            [{"ENROLLMENT ID": i, "NPI": n} for i, n in ((OAK, "1999999991"), (OAK, "1999999992"))]
+        ),
+        HHA_SITES: csv_file(
+            [
+                {**SITE, "PRACTICE LOCATION TYPE": "HHA BRANCH", "LOCATION OTHER TYPE TEXT": ""}
+                | {"TELEPHONE NUMBER": "5125550100"},
+                {**SITE, "PRACTICE LOCATION TYPE": "", "LOCATION OTHER TYPE TEXT": "ANNEX"}
+                | {"TELEPHONE NUMBER": "", "ADDRESS LINE 2": "", "ZIP CODE": "78701"},
+            ]
+        ),
+    }
+    return cms
+
+
+async def test_details_add_extra_npis_and_addresses(agencies, settings):
+    hha = {"facility_type": "home_health_agency", "state": "TX"}
+    result = await facilities(agencies, settings, **hha, include_details=True)
+    elm, oak = result.data["facilities"]
+    assert oak["enrollment_id"] == OAK and oak["other_npis"] == ["1999999991", "1999999992"]
+    assert oak["other_addresses"] == [
+        {
+            "address": "5 BRANCH RD, STE 2, AUSTIN, TX 78701-0001",
+            "city": "AUSTIN",
+            "state": "TX",
+            "phone": "5125550100",
+            "location_type": "HHA BRANCH",
+            "location_type_text": None,
+        },
+        {
+            "address": "5 BRANCH RD, AUSTIN, TX 78701",
+            "city": "AUSTIN",
+            "state": "TX",
+            "phone": None,
+            "location_type": None,
+            "location_type_text": "ANNEX",
+        },
+    ]
+    assert elm["other_npis"] == elm["other_addresses"] == []
+    assert result.source_urls[-2:] == [f"{FILES}/{HHA_NPIS}", f"{FILES}/{HHA_SITES}"]
+    assert result.primitives[1].attributes["other_npis"] == oak["other_npis"]
+    assert "Set include_details" not in result.data["note"]
+
+
+async def test_the_extra_files_are_read_only_when_asked(agencies, settings):
+    hha = {"facility_type": "home_health_agency", "state": "TX"}
+    result = await facilities(agencies, settings, **hha)
+    assert "other_npis" not in result.data["facilities"][0]
+    assert "Set include_details" in result.data["note"]
+    assert agencies.read(HHA_NPIS) == 0
+    adapter = connector(agencies, settings)
+    for _ in range(2):
+        await call_adapter(adapter, "facilities.search", {**hha, "include_details": True})
+    assert agencies.read(HHA_NPIS) == agencies.read(HHA_SITES) == 1
+
+
+async def test_an_extra_npi_finds_its_facility_with_details(agencies, settings):
+    hha = {"facility_type": "home_health_agency", "npi": "1999999992"}
+    assert (await facilities(agencies, settings, **hha)).data["total"] == 0
+    result = await facilities(agencies, settings, **hha, include_details=True)
+    assert [row["enrollment_id"] for row in result.data["facilities"]] == [OAK]
+    nobody = hha | {"npi": "1999999999", "include_details": True}
+    assert "main NPI" not in (await facilities(agencies, settings, **nobody)).data["note"]
+
+
+async def test_nursing_homes_have_no_file_of_extra_addresses(cms, settings):
+    cms.files = {
+        "SNF_Additional_NPIs_2026.11.12.csv": csv_file([{"ENROLLMENT ID": OAK, "NPI": "1"}])
+    }
+    result = await facilities(cms, settings, query="oak street", include_details=True)
+    row = result.data["facilities"][0]
+    assert (row["other_npis"], row["other_addresses"]) == (["1"], None)
+    assert "no file of extra addresses for nursing homes" in result.data["note"]
+
+
+@pytest.mark.parametrize(
+    ("content", "message"),
+    [
+        (b"ENROLLMENT ID,CODE\r\nO1,2\r\n", "Missing: \\['NPI'\\]"),
+        (b"ENROLLMENT ID,NPI\r\n", "empty"),
+        (b"ENROLLMENT ID,NPI\r\nO1\r\n", "damaged"),
+        (None, "no longer lists"),
+    ],
+)
+async def test_a_changed_file_is_an_error(agencies, settings, content, message):
+    agencies.files.pop(HHA_NPIS)
+    if content is not None:
+        agencies.files[HHA_NPIS] = content
+    with pytest.raises(UpstreamError, match=message):
+        await facilities(
+            agencies,
+            settings,
+            facility_type="home_health_agency",
+            state="TX",
+            include_details=True,
+        )
+
+
+HOSPICE_ZIP, HOSPICE_NPIS = "Hospice_CHOW_2026.09.29.zip", "Hospice_Additional_NPIs_2026.09.29.csv"
+SOLD = [
+    change(GONE, "", "02/01/2023"),
+    change(OAK, "O2", "08/01/2025", **{"DOING BUSINESS AS NAME - SELLER": "OLD \u2013 HOME"}),
+]
+SOLD_BY = [
+    {column: row[column] for column in _CHANGE_OWNER_COLUMNS}
+    for row in (
+        OWNERS[0] | {"ASSOCIATION DATE - OWNER": "07/01/2022"},
+        OWNERS[2],
+        OWNERS[4] | {"ENROLLMENT ID": "O2", "ORGANIZATION NAME - OWNER": "DOE FAMILY TRUST"},
+    )
+]
+
+
+@pytest.fixture
+def hospices():
+    cms = Cms(**{_ENROLLMENTS["hospice"].uuid: PLACES})
+    cms.files = {
+        HOSPICE_NPIS: csv_file([{"ENROLLMENT ID": "O2", "NPI": "1999999993"}]),
+        HOSPICE_ZIP: zip_file(
+            Hospice_CHOW_Owners=csv_file(SOLD_BY), Hospice_CHOW=csv_file(SOLD, "cp1252")
+        ),
+    }
+    return cms
+
+
+async def test_changes_that_cms_publishes_only_as_a_zip_file(hospices, settings):
+    result = await changes(hospices, settings, facility_type="hospice")
+    first, last = result.data["changes"]
+    assert (first["effective_date"], last["effective_date"]) == ("2025-08-01", "2023-02-01")
+    assert first["facility"] == "ST MARY'S CARE CENTER OF ST JO"
+    assert first["seller_trade_name"] == "OLD \u2013 HOME"
+    assert last["seller_enrollment_id"] is None
+    assert result.primitives[0].start_at == datetime(2025, 8, 1, tzinfo=UTC)
+    assert result.data["oldest_change_in_file"] == "2023-02-01"
+    # A ZIP file has no page for one row.
+    assert first["record_url"] == result.source_urls[-1] == f"{FILES}/{HOSPICE_ZIP}"
+    assert result.data["file"] == HOSPICE_ZIP and result.data["file_date"] == "2026-09-29"
+    assert "buyer_owners" not in first and hospices.read(HOSPICE_NPIS) == 0
+    only = await changes(hospices, settings, facility_type="hospice", from_date="2025-08-01")
+    assert only.data["total"] == 1
+
+
+async def test_change_details_list_the_people_on_both_sides(hospices, settings):
+    result = await changes(hospices, settings, facility_type="hospice", include_details=True)
+    row, unknown = result.data["changes"]
+    assert (row["other_npis"], row["seller_other_npis"]) == ([], ["1999999993"])
+    assert row["buyer_owners"][0] == {
+        "owner": "OAK HOLDINGS LLC",
+        "owner_note": None,
+        "owner_type": "organization",
+        "owner_trade_name": None,
+        "owner_title": None,
+        "role": "owner",
+        "role_code": "34",
+        "role_text": DIRECT,
+        "percent": 100.0,
+        "since": "2022-07-01",
+        "owner_address": "1 MAIN ST, STE 5, PLANO, TX 75024-0001",
+        "organization_types": [],
+        "holding_company": False,
+        "created_to_buy_facility": None,
+        "pac_id": "201",
+    }
+    # Owners come before directors, and an address that may be a home is labelled.
+    director = row["buyer_owners"][1]
+    assert (director["owner"], director["since"]) == ("PAT O'EXAMPLE", "2022-07-01")
+    assert [owner["owner_note"] for owner in row["seller_owners"]] == [TRUST]
+    assert unknown["buyer_owners"] == unknown["seller_owners"] == []
+    assert result.primitives[0].attributes["seller_owners"] == row["seller_owners"]
+    assert "buyer_owners and seller_owners list" in result.data["note"]
+    assert "not on the day of the change" in result.data["note"]
+
+
+async def test_nursing_home_change_details_come_from_the_table_of_owners(cms, settings):
+    owned = [
+        {c: row[c] for c in _CHANGE_OWNER_COLUMNS} | {"ENROLLMENT ID": i}
+        for row, i in ((OWNERS[2], OAK), (OWNERS[4], "O2"), (OWNERS[4], "O9"))
+    ]
+    table = _CHANGE_OWNERS["nursing_home"]
+    cms.tables[table.uuid] = owned
+    cms.files = {
+        "Hospital_CHOW_NPIs_2026.09.29.csv": csv_file([{"ENROLLMENT ID": OAK, "NPI": "2"}]),
+        "SNF_CHOW_NPIs_2026.09.29.csv": csv_file([{"ENROLLMENT ID": OAK, "NPI": "1"}]),
+    }
+    result = await changes(cms, settings, include_details=True, limit=1)
+    row = result.data["changes"][0]
+    assert [owner["pac_id"] for owner in row["buyer_owners"]] == ["201"]
+    assert [owner["pac_id"] for owner in row["seller_owners"]] == ["200"]
+    assert row["other_npis"] == ["1"]
+    asked = {v for k, v in cms.sent(table.uuid)[0].items() if "[value]" in k}
+    assert asked == {OAK, "O2"}
+    assert table.rows in result.source_urls
+
+
+@pytest.mark.parametrize(
+    "content", [b"not a zip", zip_file(Other=b"x"), zip_file(Hospice_CHOW=csv_file(SOLD))]
+)
+async def test_a_changed_zip_file_is_an_error(hospices, settings, content):
+    hospices.files[HOSPICE_ZIP] = content
+    with pytest.raises(UpstreamError, match="ZIP file"):
+        await changes(hospices, settings, facility_type="hospice")
+
+
+def service(enrollment, pac_id, code, since="01/02/2020", **over):
+    return dict.fromkeys(_SERVICE_COLUMNS, "") | {
+        "ENROLLMENT ID": enrollment,
+        "ASSOCIATE ID - OWNER": pac_id,
+        "ADDP SRVCS TYPE CD": code,
+        "ADDP SRVCS TYPE DESC": f"SERVICE {code}",
+        "EFCTV DT": since,
+        **over,
+    }
+
+
+def party_role(enrollment, pac_id, party_id, party):
+    return dict.fromkeys(_PARTY_ROLE_COLUMNS, "") | {
+        "ENROLLMENT ID": enrollment,
+        "ASSOCIATE ID - OWNER": pac_id,
+        "SUB ROLE CD": "76",
+        "SUB ROLE DESC": "DIRECT OWNER OF ANY ADP",
+        "ADDP PECOS ASCT CNTL ID": party_id,
+        "ADDP SUB ORG NAME": party,
+        "EFCTV DT": "03/04/2021",
+    }
+
+
+SERVICES_FILE = "SNF_Owners_ADP_Services_2026.11.12.csv"
+ROLES_FILE = "SNF_Owner_ADP_Association_2026.11.12.csv"
+GROUP = {"ORGANIZATION NAME - OWNER": "THE EXAMPLE GROUP INC"}
+SAM = {"FIRST NAME - OWNER": "SAM", "LAST NAME - OWNER": "PLACEHOLDER"}
+
+
+@pytest.fixture
+def served(cms):
+    cms.tables[SNF_OWNERS] = [
+        *OWNERS,
+        company(ELM, "200", "34", DIRECT, "THE EXAMPLE GROUP INC"),
+        OWNERS[0] | {"ENROLLMENT ID": GONE},
+    ]
+    cms.files = {
+        SERVICES_FILE: csv_file(
+            [
+                service(ELM, "200", "02", **GROUP),
+                service(ELM, "200", "10", "05/06/2024", **GROUP),
+                service(ELM, "202", "09"),
+                service(ELM, "299", "09"),
+                service(OAK, "200", "01", **GROUP),
+                service(PINE, "101", "10", **SAM),
+            ]
+        ),
+        ROLES_FILE: csv_file(
+            [
+                party_role(ELM, "203", "202", "JANE Q DOE"),
+                party_role(ELM, "200", "900", "SAMPLE PHARMACY LLC"),
+            ]
+        ),
+    }
+    return cms
+
+
+async def test_service_party_row_field_by_field(served, settings):
+    result = await parties(
+        served, settings, party="example group", state="TX", service="accounting"
+    )
+    assert result.data["total"] == 1
+    row = result.data["parties"][0]
+    assert row.pop("record_url") == _OWNERS["nursing_home"].record(enrollment=ELM, owner="200")
+    assert row == {
+        "facility": "ELM CARE HOME",
+        "facility_legal_name": "ELM HEALTHCARE INC",
+        "facility_address": "100 OAK ST, WACO, TX 76701",
+        "facility_state": "TX",
+        "chain": None,
+        "ccn": "675002A",
+        "npi": "100000002A",
+        "enrollment_id": ELM,
+        "party": "THE EXAMPLE GROUP INC",
+        "party_note": None,
+        "party_type": "organization",
+        "party_trade_name": None,
+        "party_middle_name": None,
+        "party_titles": [],
+        "party_address": "1 MAIN ST, STE 5, PLANO, TX 75024-0001",
+        "organization_types": [],
+        "private_equity": False,
+        "reit": False,
+        "roles": [DIRECT, "OPERATIONAL/MANAGERIAL CONTROL"],
+        "name_in_party_file": None,
+        "services": [
+            {
+                "service": "managerial_control",
+                "service_code": "02",
+                "service_text": "SERVICE 02",
+                "since": "2020-01-02",
+            },
+            {
+                "service": "accounting",
+                "service_code": "10",
+                "service_text": "SERVICE 10",
+                "since": "2024-05-06",
+            },
+        ],
+        "roles_in_service_parties": [
+            {
+                "party": "SAMPLE PHARMACY LLC",
+                "party_pac_id": "900",
+                "role_code": "76",
+                "role_text": "DIRECT OWNER OF ANY ADP",
+                "since": "2021-03-04",
+            }
+        ],
+        "pac_id": "200",
+    }
+    item = result.primitives[0]
+    assert (item.kind, item.id) == ("organization", f"cms-ownership:service:{ELM}:200")
+    assert item.summary == "SERVICE 02, SERVICE 10 for ELM CARE HOME"
+    assert item.headquarters == row["party_address"]
+    assert result.source_urls[-2:] == [f"{FILES}/{SERVICES_FILE}", f"{FILES}/{ROLES_FILE}"]
+    assert result.data["file_date"] == "2026-11-12"
+
+
+async def test_a_blank_party_name_is_filled_from_the_other_file(served, settings):
+    result = await parties(served, settings, enrollment_id=ELM)
+    assert [row["pac_id"] for row in result.data["parties"]] == ["202", "200", "299"]
+    borrowed, _, unnamed = result.data["parties"]
+    assert borrowed["party"] == borrowed["name_in_party_file"] == "JANE Q DOE"
+    assert borrowed["party_note"] == (
+        "This party may be one person. Its address may be a home. "
+        "CMS left this name blank here and gave it in its list of party owners."
+    )
+    # The table of owners does not know this one.
+    assert unnamed["party"] is None and unnamed["party_type"] is None
+    assert unnamed["party_note"] == "CMS published this row without a name."
+    assert unnamed["party_address"] is None and unnamed["roles"] == []
+    assert result.primitives[2].name == "Name not published (PAC ID 299)"
+
+
+@pytest.mark.parametrize(
+    ("options", "found"),
+    [
+        ({"state": "tx"}, ["202", "200", "299", "200"]),
+        ({"state": "KY"}, []),
+        ({"service": "accounting"}, ["200", "101"]),
+        ({"service": ["operational_control", "accounting"]}, ["200", "101", "200"]),
+        ({"service": "cash_management"}, []),
+        ({"party": "placeholder, sam"}, ["101"]),
+        ({"party": "placehold"}, []),
+        ({"party": "jane"}, ["202"]),
+        ({"party": "sample pharmacy"}, []),
+        # The trade name of a firm with another legal name.
+        ({"party": "nursing homes"}, ["200"]),
+        # Words from two names do not add up to one.
+        ({"party": "group homes"}, []),
+        ({"state": "TX", "party_type": "organization"}, ["202", "200", "200"]),
+        ({"service": "accounting", "party_type": "person"}, ["101"]),
+        ({"facility": "elm care"}, ["202", "200", "299"]),
+        ({"chain": "example"}, ["200"]),
+        ({"enrollment_id": OAK.lower()}, ["200"]),
+    ],
+)
+async def test_service_party_filters(served, settings, options, found):
+    result = await parties(served, settings, **options)
+    assert [row["pac_id"] for row in result.data["parties"]] == found
+    assert result.data["total"] == len(found)
+    assert ("No published party" in result.data["note"]) is (not found)
+
+
+async def test_a_party_known_only_by_its_trade_name_is_found(served, settings):
+    adp = (PINE, "300", "72", "ADP OF THE SNF")
+    trade = {"DOING BUSINESS AS NAME - OWNER": "SOLO PHARMACY"}
+    served.tables[SNF_OWNERS] = [
+        *served.tables[SNF_OWNERS],
+        company(*adp, "", **trade),
+        company(PINE, "301", "72", "ADP OF THE SNF", ""),
+        # A firm with a trade name and no reported service is not a service party.
+        company(PINE, "302", "72", "ADP OF THE SNF", "", **trade),
+    ]
+    served.files[SERVICES_FILE] = csv_file([service(PINE, i, "09") for i in ("300", "301")])
+    for options in (
+        {"party": "solo pharmacy"},
+        {"party": "solo", "party_type": "organization"},
+        {"enrollment_id": PINE, "party_type": "organization"},
+    ):
+        result = await parties(served, settings, **options)
+        assert result.data["total"] == 1, options
+        row = result.data["parties"][0]
+        assert (row["pac_id"], row["party"], row["party_type"]) == (
+            "300",
+            "SOLO PHARMACY",
+            "organization",
+        )
+        assert row["party_trade_name"] == "SOLO PHARMACY" and row["party_note"] is None
+        assert ("party_type leaves those out" in result.data["note"]) is ("party_type" in options)
+    # A party without any name keeps its published type.
+    both = (await parties(served, settings, enrollment_id=PINE)).data["parties"]
+    assert [(row["party"], row["party_type"]) for row in both] == [
+        ("SOLO PHARMACY", "organization"),
+        (None, "organization"),
+    ]
+
+
+async def test_every_title_of_a_party_is_shown(served, settings):
+    """CMS leaves the title and sometimes the address blank with some roles."""
+    managing = (PINE, "101", "43", "OPERATIONAL/MANAGERIAL CONTROL", "SAM", "PLACEHOLDER")
+    officer = (PINE, "101", "40", "CORPORATE OFFICER", "SAM", "PLACEHOLDER")
+    director = (PINE, "101", "41", "CORPORATE DIRECTOR", "SAM", "PLACEHOLDER")
+    middle = {"MIDDLE NAME - OWNER": "Q"}
+    blank = {f"{c} - OWNER": "" for c in ("ADDRESS LINE 1", "ADDRESS LINE 2", "CITY", "STATE")}
+    served.tables[SNF_OWNERS] = [
+        person(*managing, **middle),
+        person(*officer, **middle, **{"TITLE - OWNER": "CFO"}),
+        person(*director, **middle, **{"TITLE - OWNER": "BOARD CHAIR"}),
+        person(PINE, "101", "72", "ADP OF THE SNF", "SAM", "PLACEHOLDER", **middle),
+        person(PINE, "101", "63", "GOVERNING BODY", "SAM", "PLACEHOLDER", **middle)
+        | {"TITLE - OWNER": "BOARD CHAIR"},
+        company(ELM, "200", "34", DIRECT, "THE EXAMPLE GROUP INC", **blank, **{ZIP_OWNER: ""}),
+        company(ELM, "200", "72", "ADP OF THE SNF", "THE EXAMPLE GROUP INC"),
+    ]
+    result = await parties(served, settings, party="sam placeholder")
+    row = result.data["parties"][0]
+    assert row["roles"][0] == "OPERATIONAL/MANAGERIAL CONTROL"
+    assert (row["party_titles"], row["party_middle_name"]) == (["CFO", "BOARD CHAIR"], "Q")
+    assert result.primitives[0].roles[-2:] == ["CFO", "BOARD CHAIR"]
+    group = await parties(served, settings, party="example group", state="TX", facility="elm")
+    assert group.data["parties"][0]["party_address"] == "1 MAIN ST, STE 5, PLANO, TX 75024-0001"
+
+
+async def test_a_new_release_takes_the_place_of_the_old_one(served, settings):
+    adapter = connector(served, settings)
+    adapter._memory = Memory(ttl_seconds=0)
+    served.files["SNF_Additional_NPIs_2026.11.12.csv"] = csv_file(
+        [{"ENROLLMENT ID": OAK, "NPI": "1"}]
+    )
+    kept = []
+    for release in ("2026.11.12", "2026.12.12"):
+        served.files = {n.replace("2026.11.12", release): c for n, c in served.files.items()}
+        result = await call_adapter(adapter, "service_parties.search", {"state": "TX"})
+        assert result.data["file_date"] == release.replace(".", "-")
+        await call_adapter(
+            adapter,
+            "facilities.search",
+            {"facility_type": "nursing_home", "state": "TX", "include_details": True},
+        )
+        kept.append(set(adapter._memory._kept))
+    assert kept[0] == kept[1]
+
+
+async def test_service_parties_are_people_too_and_pages_join_up(served, settings):
+    everything = await parties(served, settings, service=list(_SERVICE_CODES.values()))
+    assert everything.data["enrollment_count"] == 3
+    assert everything.data["party_pac_id_count"] == 4
+    person = next(item for item in everything.primitives if item.kind == "person")
+    assert person.name == "SAM PLACEHOLDER" and person.roles == ["CORPORATE OFFICER"]
+    assert person.affiliations == ["PRIMROSE MANOR"]
+    adapter, seen = connector(served, settings), []
+    for offset in (0, 2, 4):
+        options = {"service": list(_SERVICE_CODES.values()), "limit": 2, "offset": offset}
+        page = await call_adapter(adapter, "service_parties.search", options)
+        seen += [item.id for item in page.primitives]
+    assert seen == [item.id for item in everything.primitives]
+    assert page.page.next_cursor is None and page.page.total == 5
+    assert served.read(SERVICES_FILE) == 2
+
+
+async def test_owner_details_add_services_and_roles_in_service_parties(served, settings):
+    plain = await owners(served, settings, enrollment_id=ELM)
+    assert "services" not in plain.data["owners"][0] and served.read(SERVICES_FILE) == 0
+    result = await owners(served, settings, enrollment_id=ELM, include_details=True)
+    rows = {row["pac_id"]: row for row in result.data["owners"]}
+    assert [s["service_code"] for s in rows["200"]["services"]] == ["02", "10"]
+    assert rows["203"]["services"] == []
+    assert [r["party_pac_id"] for r in rows["203"]["roles_in_service_parties"]] == ["202"]
+    assert rows["202"]["owner"] is None and rows["202"]["name_in_party_file"] == "JANE Q DOE"
+    assert f"{FILES}/{ROLES_FILE}" in result.source_urls
+    # Details only add fields.
+    for before, after in zip(plain.data["owners"], result.data["owners"], strict=True):
+        assert before == {key: after[key] for key in before}
+
+
+def test_every_published_service_code_has_a_name():
+    assert sorted(_SERVICE_CODES) == [f"{n:02d}" for n in range(1, 11)]
+    assert len(set(_SERVICE_CODES.values())) == 10
+
+
 @pytest.mark.parametrize(
     ("capability", "options"),
     [
@@ -1168,7 +1718,14 @@ async def test_hospital_columns_and_underscore_spelling(settings):
         ("owners.search", {"facility_type": "hospital", "owner": "example", "limit": 101}),
         ("owners.search", {"facility_type": "hospital", "owner": "example", "min_percent": 101}),
         ("owners.search", {"facility_type": "hospital", "enrollment_id": "675001"}),
-        ("ownership_changes.search", {"facility_type": "hospice"}),
+        ("owners.search", {"facility_type": "hospice", "owner": "a b", "include_details": True}),
+        ("ownership_changes.search", {"facility_type": "bank"}),
+        ("service_parties.search", {}),
+        ("service_parties.search", {"party_type": "person"}),
+        ("service_parties.search", {"service": "cooking"}),
+        ("service_parties.search", {"service": []}),
+        ("service_parties.search", {"state": "TX", "limit": 101}),
+        ("service_parties.search", {"enrollment_id": "675001"}),
         (
             "ownership_changes.search",
             {"facility_type": "hospital", "from_date": "2025-02-01", "to_date": "2025-01-01"},

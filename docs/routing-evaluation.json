@@ -13,8 +13,8 @@
         ],
         "results": [
           "finra-brokercheck/companies.search",
-          "brreg-enhetsregisteret/companies.search",
-          "gleif/lei-records.search"
+          "fedramp-marketplace/assessors.search",
+          "brreg-enhetsregisteret/companies.search"
         ],
         "rank": 1,
         "correct": true
@@ -3155,8 +3155,7 @@
         ],
         "results": [
           "uk-land-registry/house_prices.search",
-          "listed-homes/reo.search",
-          "listed-homes/housing-lotteries.search"
+          "listed-homes/reo.search"
         ],
         "rank": 1,
         "correct": true

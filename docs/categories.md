@@ -10,10 +10,10 @@ and task cards by these categories.
 | **Licensing & compliance** | 3 | 4 | 3 | Occupational and business licenses, franchise-tax account status and local permit registers. |
 | **Finance & markets** | 22 | 46 | 18 | Company filings and the words inside them, financial statements, banks, exchange rates, crypto, business counts by industry, macro statistics and consumer complaints. |
 | **Government & law** | 19 | 30 | 13 | Local governments and school districts, legislation, parliaments, courts, regulations, recalls, patents, elections and government publications. |
-| **Procurement & spending** | 7 | 12 | 6 | Open bids, public contracts, tenders, awards, recipients, government spending and cloud products cleared for federal use. |
+| **Procurement & spending** | 7 | 13 | 7 | Open bids, public contracts, tenders, awards, recipients, government spending and cloud products cleared for federal use. |
 | **Jobs & careers** | 13 | 21 | 2 | Public job boards and employer vacancy pages. |
 | **Research & academia** | 22 | 39 | 11 | Scholarly papers, preprints, citations, research profiles and repositories. |
-| **Health & medicine** | 7 | 14 | 7 | Clinical trials, healthcare providers, hospitals and their owners, drug labels, recalls and global health statistics. |
+| **Health & medicine** | 7 | 15 | 8 | Clinical trials, healthcare providers, hospitals and their owners, drug labels, recalls and global health statistics. |
 | **Science & biotech** | 9 | 17 | 6 | Biodiversity, proteins, molecules, structures, species and consumer product composition. |
 | **Science & space** | 3 | 6 | 1 | Space launches, missions, satellites and orbital positions. |
 | **Environment & weather** | 10 | 15 | 6 | Weather, forecasts, floods, storms, earthquakes, fires, elevation, water and environmental hazards. |
@@ -85,7 +85,7 @@ Open bids, public contracts, tenders, awards, recipients, government spending an
 
 **Keywords:** procurement, tender, contract, award, grant, spending, recipient, buyer, notice, equipment sale, bid, solicitation, set-aside, FedRAMP, SAM.gov
 
-**Task cards:** Find public contracts · Trace federal spending · Check fleet equipment resale prices · Find a UK buyer's published contact mailbox · See which agencies cleared a cloud product · Find open US federal bids
+**Task cards:** Find public contracts · Trace federal spending · Check fleet equipment resale prices · Find a UK buyer's published contact mailbox · See which agencies cleared a cloud product · Find open US federal bids · Find FedRAMP audit firms
 
 **Provider examples:** `fedramp-marketplace`, `sam-opportunities`, `fleet-sales`, `ted`, `contracts-finder`
 
@@ -121,7 +121,7 @@ Clinical trials, healthcare providers, hospitals and their owners, drug labels, 
 
 **Keywords:** health, medical, doctor, physician, NPI, provider, clinical trial, hospital, drug, label, FDA, recall, medicine, WHO, nursing home, owner, private equity, change of ownership
 
-**Task cards:** Find clinical trials · Find labels & recalls · Find healthcare providers · Compare hospital bed counts · Find health indicators · Find who owns a hospital or nursing home · Track hospitals and nursing homes that changed hands
+**Task cards:** Find clinical trials · Find labels & recalls · Find healthcare providers · Compare hospital bed counts · Find health indicators · Find who owns a hospital or nursing home · Track hospitals and nursing homes that changed hands · Find which firms serve nursing homes
 
 **Provider examples:** `clinicaltrials`, `cms-ownership`, `cms-hospitals`, `dailymed`, `npi`
 

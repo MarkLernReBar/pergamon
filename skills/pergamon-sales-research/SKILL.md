@@ -41,6 +41,7 @@ Use `execute` when you need rows or numbers. `read_records` shortens records for
 | Private funding rounds | `sec-form-d:offerings.search` | US filings only. Gives the amount, date, investor count and officers. It never names investors, and some rounds are not filed. |
 | Startups by industry, size and city | `yc-companies:companies.search`<br>`yc-companies:companies.get` | Only companies funded by Y Combinator, about 6,400. They report their own team size and hiring flag, with no date. The community copy states no license. |
 | Federal agencies that cleared a cloud product | `fedramp-marketplace:products.search`<br>`fedramp-marketplace:agencies.search`<br>`fedramp-marketplace:products.get` | US cloud products in FedRAMP, with agencies, impact level and the sales, security and official contacts a vendor lists. An authorization does not prove a purchase. |
+| FedRAMP audit firms | `fedramp-marketplace:assessors.search` | The firms FedRAMP recognizes, with a contact, services and the products each assessed. The file has no website or phone. |
 | Software and security tools a company uses | `dns-tech:records.inspect`<br>`ats-intel:board.analyze`<br>`web-tech:stack.detect` | Clues from DNS, job ads and the website. They can be out of date and miss internal tools. |
 | Open jobs and hiring by team | `ats-intel:board.analyze`<br>`greenhouse:jobs.list`<br>`ashby:board.get`<br>`lever:postings.list`<br>`workday:jobs.search` | Needs the employer's own job board name. Small firms often have none. |
 | Employee counts and workplace injuries | `osha-ita:establishments.search`<br>`dol-form5500:plans.search` | US sites that report to OSHA or have a benefit plan. Each needs a one-time local import. |
@@ -61,6 +62,7 @@ Use `execute` when you need rows or numbers. `read_records` shortens records for
 | Patents a company holds | `epo-patents:patents.by_applicant` | European publications. The applicant name must match the printed one. |
 | Product recalls | `cpsc:recalls.search`<br>`openfda:recalls.search` | Consumer products from CPSC. Food, drugs and devices from FDA. |
 | Owners and sales of hospitals, nursing homes and clinics | `cms-ownership:owners.search`<br>`cms-ownership:ownership_changes.search`<br>`cms-ownership:facilities.search` | US facilities enrolled in Medicare, with owners, officers and dated ownership changes. Facilities report their own owners and most stakes under 5 percent are missing. |
+| Firms that serve nursing homes | `cms-ownership:service_parties.search` | US nursing homes enrolled in Medicare, with the management, accounting, clinical and other firms each one reports. Many leave this blank. It gives no price or contract end. |
 | Parent companies | `gleif:lei-records.parents`<br>`gleif:lei-records.search` | Entities with a Legal Entity Identifier. Many small private firms have none. |
 | Vendors that process customer data | `trust-center:subprocessors.inspect` | Companies that publish a subprocessor list. |
 <!-- /facts -->
@@ -108,8 +110,11 @@ These counts never name a business. To get names, search a license table or a di
   named on the notice. Past winners of similar work are in `usaspending:awards.search`.
 - **Cloud vendors.** `fedramp-marketplace:products.search` shows which agencies have authorized a
   product. Check `expired`, because some authorizations have passed their end date.
+  `assessors.search` lists the audit firms, which can be partners or buyers.
 - **Facility owners.** Use `cms-ownership:facilities.search`, then pass its `enrollment_id` to
   `owners.search`. A recent change of ownership is a reason to call.
+- **Facility vendors.** `cms-ownership:service_parties.search` lists the management, accounting and
+  other firms a nursing home reports. Search by firm to see its clients, or by home to see its firms.
 
 ## Traps that produce wrong answers
 

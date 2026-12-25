@@ -8,10 +8,10 @@ Generated from the live provider registry. Do not edit by hand. Browse the [data
 | [Licensing & compliance](#licensing-compliance) | 3 | 4 | Occupational and business licenses, franchise-tax account status and local permit registers. |
 | [Finance & markets](#finance-markets) | 22 | 46 | Company filings and the words inside them, financial statements, banks, exchange rates, crypto, business counts by industry, macro statistics and consumer complaints. |
 | [Government & law](#government-law) | 19 | 30 | Local governments and school districts, legislation, parliaments, courts, regulations, recalls, patents, elections and government publications. |
-| [Procurement & spending](#procurement-spending) | 7 | 12 | Open bids, public contracts, tenders, awards, recipients, government spending and cloud products cleared for federal use. |
+| [Procurement & spending](#procurement-spending) | 7 | 13 | Open bids, public contracts, tenders, awards, recipients, government spending and cloud products cleared for federal use. |
 | [Jobs & careers](#jobs-careers) | 13 | 21 | Public job boards and employer vacancy pages. |
 | [Research & academia](#research-academia) | 22 | 39 | Scholarly papers, preprints, citations, research profiles and repositories. |
-| [Health & medicine](#health-medicine) | 7 | 14 | Clinical trials, healthcare providers, hospitals and their owners, drug labels, recalls and global health statistics. |
+| [Health & medicine](#health-medicine) | 7 | 15 | Clinical trials, healthcare providers, hospitals and their owners, drug labels, recalls and global health statistics. |
 | [Science & biotech](#science-biotech) | 9 | 17 | Biodiversity, proteins, molecules, structures, species and consumer product composition. |
 | [Science & space](#science-space) | 3 | 6 | Space launches, missions, satellites and orbital positions. |
 | [Environment & weather](#environment-weather) | 10 | 15 | Weather, forecasts, floods, storms, earthquakes, fires, elevation, water and environmental hazards. |
@@ -130,7 +130,7 @@ Open bids, public contracts, tenders, awards, recipients, government spending an
 
 | Provider | Capabilities | License / attribution |
 |---|---|---|
-| **FedRAMP Marketplace** (`fedramp-marketplace`) | `products.search`, `agencies.search`, `products.get` | U.S. Government public data. The repository states no license. Product descriptions are written by the vendors — FedRAMP Marketplace, U.S. General Services Administration (GSA) |
+| **FedRAMP Marketplace** (`fedramp-marketplace`) | `products.search`, `agencies.search`, `assessors.search`, `products.get` | U.S. Government public data. The repository states no license. Product descriptions are written by the vendors — FedRAMP Marketplace, U.S. General Services Administration (GSA) |
 | **SAM.gov Contract Opportunities** (`sam-opportunities`) | `notices.search`, `notices.get` | U.S. Government work — SAM.gov (U.S. General Services Administration) |
 | **Seattle sold fleet equipment** (`fleet-sales`) | `equipment-sales.search` | Public Domain (City of Seattle open data, Socrata license id PUBLIC_DOMAIN) — City of Seattle |
 | **Tenders Electronic Daily (TED)** (`ted`) | `notices.search` | TED notice data reuse permitted with attribution (EU Decision 2011/833/EU) — Tenders Electronic Daily, Publications Office of the European Union |
@@ -194,7 +194,7 @@ Clinical trials, healthcare providers, hospitals and their owners, drug labels, 
 | Provider | Capabilities | License / attribution |
 |---|---|---|
 | **ClinicalTrials.gov** (`clinicaltrials`) | `studies.search`, `studies.get` | U.S. Government public registry; terms apply — ClinicalTrials.gov / U.S. National Library of Medicine |
-| **CMS Health Facility Ownership** (`cms-ownership`) | `owners.search`, `ownership_changes.search`, `facilities.search` | U.S. Government work; ownership facts are reported by each facility — Centers for Medicare & Medicaid Services (CMS) |
+| **CMS Health Facility Ownership** (`cms-ownership`) | `owners.search`, `ownership_changes.search`, `facilities.search`, `service_parties.search` | U.S. Government work; ownership facts are reported by each facility — Centers for Medicare & Medicaid Services (CMS) |
 | **CMS Hospital Provider Cost Report** (`cms-hospitals`) | `hospitals.search` | U.S. Government public data; data.cms.gov terms apply — Centers for Medicare & Medicaid Services (CMS), Hospital Cost Report |
 | **DailyMed** (`dailymed`) | `labels.search` | U.S. Government public data; DailyMed terms apply — DailyMed / U.S. National Library of Medicine |
 | **NPI Registry** (`npi`) | `providers.search`, `providers.get` | U.S. Government public data; NPPES terms apply — Centers for Medicare & Medicaid Services |

@@ -12938,6 +12938,7 @@
           "min_percent",
           "state",
           "enrollment_id",
+          "include_details",
           "limit",
           "offset"
         ],
@@ -12954,7 +12955,7 @@
       },
       {
         "id": "ownership_changes.search",
-        "summary": "Find hospitals and nursing homes that were sold, bought or merged, with the buyer, seller, state and date, newest first.",
+        "summary": "Find hospitals, nursing homes, hospices, home health agencies and clinics that were sold, bought or merged, with the buyer, seller, state and date, newest first.",
         "required": [
           "facility_type"
         ],
@@ -12964,6 +12965,7 @@
           "from_date",
           "to_date",
           "change_type",
+          "include_details",
           "limit",
           "offset"
         ],
@@ -12986,12 +12988,35 @@
           "city",
           "ccn",
           "npi",
+          "include_details",
           "limit",
           "offset"
         ],
         "example": {
           "facility_type": "nursing_home",
           "chain": "Genesis Health Care",
+          "limit": 2
+        }
+      },
+      {
+        "id": "service_parties.search",
+        "summary": "Find the firms and people that manage nursing homes or provide them accounting, financial, administrative or clinical consulting services, by service, state or name.",
+        "required": [],
+        "optional": [
+          "party",
+          "party_type",
+          "service",
+          "facility",
+          "chain",
+          "state",
+          "enrollment_id",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "service": "accounting",
+          "state": "OH",
+          "party_type": "organization",
           "limit": 2
         }
       }
@@ -28776,6 +28801,21 @@
         "example": {
           "query": "Veterans Affairs",
           "limit": 2
+        }
+      },
+      {
+        "id": "assessors.search",
+        "summary": "Find FedRAMP audit firms (3PAO assessors) by name, with a contact name, email, address, consulting services and the products that name each firm.",
+        "required": [],
+        "optional": [
+          "query",
+          "product_limit",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "query": "Coalfire",
+          "product_limit": 3
         }
       },
       {

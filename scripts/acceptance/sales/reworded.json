@@ -73,5 +73,8 @@
  {"question": "fintech startups in New York", "routes": ["yc-companies:companies.search"]},
  {"question": "is this lead using a throwaway email", "routes": ["email-domain-lists:domains.classify"]},
  {"question": "separate work emails from personal emails in my list", "routes": ["email-domain-lists:domains.classify"]},
- {"question": "is mailinator.com a disposable email domain", "routes": ["email-domain-lists:domains.classify", "disposable-domains:domains.check"]}
+ {"question": "is mailinator.com a disposable email domain", "routes": ["email-domain-lists:domains.classify", "disposable-domains:domains.check"]},
+ {"question": "which nursing homes does Forvis Mazars do accounting for", "routes": ["cms-ownership:service_parties.search"]},
+ {"question": "pharmacy vendors that serve nursing homes in Texas", "routes": ["cms-ownership:service_parties.search"]},
+ {"question": "FedRAMP audit firms and their contacts", "routes": ["fedramp-marketplace:assessors.search"]}
 ]

@@ -713,6 +713,9 @@ async def test_agencies_rank_page_and_skip_placeholders_and_delisted(settings: S
         ("products.search", {"uei": "short"}),
         ("products.search", {"query": "okta", "url": "https://example.org"}),
         ("agencies.search", {"limit": 0}),
+        ("assessors.search", {"query": "c"}),
+        ("assessors.search", {"product_limit": -1}),
+        ("assessors.search", {"limit": 101}),
         ("products.get", {"fedramp_id": "../secret"}),
         ("products.get", {}),
     ],
@@ -798,7 +801,7 @@ async def test_an_unknown_status_is_mentioned(settings: Settings) -> None:
 def test_descriptor(settings: Settings) -> None:
     adapter, _ = _adapter(settings)
     ids = {capability.id for capability in adapter.descriptor.capabilities}
-    assert ids == {"products.search", "products.get", "agencies.search"}
+    assert ids == {"products.search", "products.get", "agencies.search", "assessors.search"}
     assert adapter.primitive_capabilities() == ids
     assert adapter.descriptor.homepage == "https://marketplace.fedramp.gov/"
 
@@ -1316,3 +1319,279 @@ async def test_a_web_address_also_finds_the_vendor_by_name(settings: Settings) -
     assert "FR2700000009" in ids and by_name not in note
     ids, note = await ask("cloud.com")
     assert ids == [] and "Search by the vendor's name." in note
+
+
+def _firm(key: int, name: str, *clients: str, **changes: Any) -> dict[str, Any]:
+    return {
+        "id": key,
+        "name": name,
+        "csp": name,
+        "logo": "https://example.org/firm.png",
+        "products_assessing": 9,
+        "accredited_since": "2015-07-17T20:00:00.000Z",
+        "poc": "Pat Placeholder",
+        "email": f"audit@firm{key}.example.org\r",
+        "founded": 2001,
+        "address": "1 Sample Street",
+        "desc": "Audits clouds.",
+        "services": "Gap reviews.",
+        "csps": "* Sample Inc",
+        "frameworks": "* SOC 2",
+        "clients": [{"id": client} for client in clients],
+        "filter_classes": "filter-products-assessing-1",
+    } | changes
+
+
+def _firms() -> Files:
+    """Okta names Coalfire today. The older file also ties ServiceNow and a delisted product."""
+    files = _files()
+    files[OLDER]["data"]["Assessors"] = [
+        _firm(41, "Unused Audits LLC"),
+        _firm(42, "Coalfire Systems, Inc.", "F1000000001", "F1000000002", "F1000000006"),
+        _firm(43, "Second-Look"),
+        _firm(100000, "Not a recognized firm", accredited_since="N/A", founded="N/A"),
+    ]
+    rows = files[LISTINGS]["data"]["frc-cso-pkg"]
+    rows[1]["assessor"] = {"name": "Second Look Security", "assessorID": "43"}
+    # The name is right and the ID belongs to the placeholder.
+    rows[2]["assessor"] = {"name": "Second-Look", "assessorID": "100000"}
+    rows[3]["assessor"] = {"name": "Coalfire and Friends", "assessorID": "000000"}
+    return files
+
+
+async def _find_firms(
+    settings: Settings, files: Files | None = None, **options: Any
+) -> dict[str, Any]:
+    adapter, _ = _adapter(settings, files or _firms())
+    result = await call_adapter(adapter, "assessors.search", options)
+    return {**result.data, "primitives": result.primitives, "page": result.page}
+
+
+async def test_an_audit_firm_field_by_field(settings: Settings) -> None:
+    found = await _find_firms(settings, query="coalfire")
+    (firm,) = found["assessors"]
+    assert firm == {
+        "assessor_id": "42",
+        "assessor": "Coalfire Systems, Inc.",
+        "other_names_in_listings": [],
+        "contact_name": "Pat Placeholder",
+        "contact_email": "audit@firm42.example.org",
+        "contact_label": "May be a person's name and mailbox.",
+        "address": "1 Sample Street",
+        "accredited_since": "2015-07-17",
+        "founded": 2001,
+        "description": "Audits clouds.",
+        "consulting_services": "Gap reviews.",
+        "consulting_clients": "* Sample Inc",
+        "other_frameworks": "* SOC 2",
+        "logo_url": "https://example.org/firm.png",
+        "products_assessing": 9,
+        "product_count": 3,
+        "current_product_count": 1,
+        "products": [
+            {
+                "fedramp_id": "F1000000001",
+                "provider": "Okta",
+                "product": "Okta IDaaS Regulated Cloud",
+                "status": "FedRAMP Certified",
+                "named_in": "daily listing",
+            },
+            {
+                "fedramp_id": "F1000000006",
+                "provider": "Gone Corp",
+                "product": "Gone Cloud",
+                "status": "No Status Found (Delisted)",
+                "named_in": "older file",
+            },
+            {
+                "fedramp_id": "F1000000002",
+                "provider": "ServiceNow",
+                "product": "Government Community Cloud",
+                "status": "FedRAMP Certified",
+                "named_in": "older file",
+                "assessor_now": "Second-Look",
+            },
+        ],
+        "record_url": (
+            "https://github.com/FedRAMP/marketplace-fedramp-gov-data/blob/main/data.json"
+        ),
+    }
+    (item,) = found["primitives"]
+    assert (item.kind, item.name) == ("organization", "Coalfire Systems, Inc.")
+    assert item.identifiers == {"fedramp_assessor_id": "42"}
+    assert "older FedRAMP file dated 2026-11-15" in found["note"]
+    assert "no website or phone number" in found["note"]
+    assert "Raise product_limit" not in found["note"]
+
+
+async def test_a_product_that_matches_no_firm_is_listed_apart(settings: Settings) -> None:
+    found = await _find_firms(settings, query="coalfire")
+    assert found["products_with_other_assessor_names"] == [
+        {
+            "fedramp_id": "FR2700000004",
+            "provider": "Newcomer",
+            "product": "Newcomer Cloud",
+            "status": "FedRAMP Certified",
+            "assessor": "Coalfire and Friends",
+        }
+    ]
+    assert "match no firm in FedRAMP's list" in found["note"]
+    other = await _find_firms(settings, query="unused")
+    assert other["products_with_other_assessor_names"] == []
+    assert "match no firm" not in other["note"]
+
+
+async def test_every_firm_is_ranked_with_the_unused_ones(settings: Settings) -> None:
+    found = await _find_firms(settings)
+    assert [(f["assessor"], f["product_count"]) for f in found["assessors"]] == [
+        ("Coalfire Systems, Inc.", 3),
+        ("Second-Look", 2),
+        ("Not a recognized firm", 0),
+        ("Unused Audits LLC", 0),
+    ]
+    labelled = [f["assessor"] for f in found["assessors"] if "row_label" in f]
+    assert labelled == ["Not a recognized firm"]
+    page = await _find_firms(settings, limit=1, offset=1, product_limit=1)
+    assert [f["assessor"] for f in page["assessors"]] == ["Second-Look"]
+    assert (page["page"].total, page["page"].next_cursor) == (4, "2")
+    assert (page["assessors"][0]["product_count"], len(page["assessors"][0]["products"])) == (2, 1)
+    assert "Raise product_limit" in page["note"]
+
+
+@pytest.mark.parametrize(
+    ("query", "ids"),
+    [
+        ("https://www.firm43.example.org/about", ["43"]),
+        ("irm43.example.org", []),
+        ("secondlook", ["43"]),
+        ("Unused Audits, Inc.", ["41"]),
+        ("Unused and Audits LLP", ["41"]),
+        ("nobody", []),
+    ],
+)
+async def test_firms_are_found_by_name_or_email_domain(
+    settings: Settings, query: str, ids: list[str]
+) -> None:
+    found = await _find_firms(settings, query=query)
+    assert [f["assessor_id"] for f in found["assessors"]] == ids
+    assert ("No audit firm in FedRAMP's list fits" in found["note"]) is (not ids)
+
+
+async def test_a_web_address_also_finds_a_firm_by_name(settings: Settings) -> None:
+    by_name = "Some match it only by name"
+    found = await _find_firms(settings, query="https://www.coalfire.com/federal")
+    assert [f["assessor_id"] for f in found["assessors"]] == ["42"]
+    others = found["products_with_other_assessor_names"]
+    assert [p["fedramp_id"] for p in others] == ["FR2700000004"]
+    assert by_name in found["note"]
+    assert by_name not in (await _find_firms(settings, query="firm42.example.org"))["note"]
+    assert by_name not in (await _find_firms(settings, query="coalfire"))["note"]
+    assert (await _find_firms(settings, query="fire.com"))["assessors"] == []
+
+
+async def test_a_firm_is_found_by_the_name_a_listing_uses(settings: Settings) -> None:
+    files = _firms()
+    listings = files[LISTINGS]["data"]["frc-cso-pkg"]
+    listings[1]["assessor"] = {"name": "SLS ", "assessorID": "43"}
+    (firm,) = (await _find_firms(settings, files, query="SLS"))["assessors"]
+    assert (firm["assessor"], firm["other_names_in_listings"]) == ("Second-Look", ["SLS"])
+
+
+async def test_a_product_shows_the_firm_its_listing_names(settings: Settings) -> None:
+    named = await _get(settings, "F1000000003", _firms())
+    assert named["assessor_profile"]["name"] == named["assessor"] == "Second-Look"
+    joined = await _get(settings, "F1000000002", _firms())
+    assert joined["assessor"] == "Second Look Security"
+    assert joined["assessor_profile"]["name"] == "Second-Look"
+
+
+async def test_an_upgraded_product_counts_once_for_its_firm(settings: Settings) -> None:
+    files = _upgraded()
+    files[OLDER]["data"]["Assessors"] = [
+        _firm(42, "Coalfire Systems, Inc.", "F1000000001", "F1000000001A")
+    ]
+    (firm,) = (await _find_firms(settings, files))["assessors"]
+    assert [(p["fedramp_id"], p["named_in"]) for p in firm["products"]] == [
+        ("F1000000001A", "daily listing")
+    ]
+
+
+async def test_changed_or_missing_firm_data_is_an_error(settings: Settings) -> None:
+    files = json.loads(json.dumps(_firms()).replace('"poc"', '"renamed"'))
+    with pytest.raises(UpstreamError, match="poc"):
+        await _find_firms(settings, files)
+    with pytest.raises(UpstreamError, match="accredited_since"):
+        await _find_firms(settings, _files())
+    adapter, _ = _adapter(settings, missing=(404, OLDER))
+    with pytest.raises(UpstreamError, match="audit firms"):
+        await call_adapter(adapter, "assessors.search", {})
+
+
+async def test_a_letter_for_an_unnamed_product_is_shown_with_its_agency(settings: Settings) -> None:
+    files = _files()
+    letter = _letter("FR9999999999", "22-036", "2025-02-20", "2028-02-20")
+    letter |= {"log_date": "2026-07-14T22:06:57.841Z", "log_reason": "Reuse Authorization"}
+    _add(files, LETTERS, letter, _letter("FR9999999998", "22-036", "2019-02-13", active=False))
+    adapter, _ = _adapter(settings, files)
+    result = await call_adapter(adapter, "agencies.search", {"query": "VA"})
+    (agency,) = result.data["agencies"]
+    assert agency["letters_for_unnamed_products"] == [
+        {
+            "fedramp_id": "FR9999999999",
+            "active": True,
+            "reuse": True,
+            "authorized_on": "2025-02-20",
+            "expires_on": "2028-02-20",
+            "logged_on": "2026-07-14",
+            "reason": "Reuse Authorization",
+        },
+        {
+            "fedramp_id": "FR9999999998",
+            "active": False,
+            "reuse": True,
+            "authorized_on": "2019-02-13",
+            "expires_on": None,
+            "logged_on": None,
+            "reason": None,
+        },
+    ]
+    label = agency["letters_for_unnamed_products_label"]
+    assert "none of its files name the product" in label
+    assert agency["product_count"] == 2
+    other = await call_adapter(adapter, "agencies.search", {"query": "HHS"})
+    assert all("letters_for_unnamed_products" not in row for row in other.data["agencies"])
+
+
+@pytest.mark.parametrize(
+    ("signed", "listed"),
+    [("FR9999999999", "FR9999999999A"), ("FR9999999999A", "FR9999999999")],
+)
+async def test_a_letter_under_a_related_id_names_the_likely_product(
+    settings: Settings, signed: str, listed: str
+) -> None:
+    files = _files()
+    _add(files, LISTINGS, _listing(listed, "Meetings Inc", "Meetings for Government"))
+    _add(files, LETTERS, _letter(signed, "22-036", "2025-02-20"))
+    adapter, _ = _adapter(settings, files)
+    result = await call_adapter(adapter, "agencies.search", {"query": "VA"})
+    (agency,) = result.data["agencies"]
+    (letter,) = agency["letters_for_unnamed_products"]
+    assert (letter["fedramp_id"], letter["related_product"]) == (
+        signed,
+        {
+            "fedramp_id": listed,
+            "provider": "Meetings Inc",
+            "product": "Meetings for Government",
+        },
+    )
+    assert "likely the same product" in agency["letters_for_unnamed_products_label"]
+    assert agency["product_count"] == 2
+
+    product = await _get(settings, listed, files)
+    (letter,) = product["letters_under_related_id"]
+    assert (letter["agency"], letter["fedramp_id"], letter["active"]) == (VA, signed, True)
+    assert "likely for this product" in product["letters_under_related_id_label"]
+    assert product["agency_count"] == 0
+    assert "letters_under_related_id" not in await _get(settings, "F1000000001", files)
+    with pytest.raises(ResourceNotFound, match=f"Try the related ID {listed}$"):
+        await _get(settings, signed, files)

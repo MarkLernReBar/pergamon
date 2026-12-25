@@ -277,6 +277,8 @@ class FDICAdapter(SourceAdapter):
 
     def _rows(self, result: HttpResult, *, context: str) -> tuple[list[dict[str, JsonValue]], int]:
         payload = as_object(result.json(), context=context)
+        if not isinstance(payload.get("data"), list):
+            raise UpstreamError(f"{context} layout changed: missing data list")
         meta = as_dict(payload.get("meta")) or {}
         raw_rows = as_list(payload.get("data")) or []
         rows: list[dict[str, JsonValue]] = []

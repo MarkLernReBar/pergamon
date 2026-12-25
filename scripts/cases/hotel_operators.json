@@ -1,0 +1,5 @@
+[
+  {"provider": "hotel-operators", "capability": "operators.search", "options": {"min_hotels": 10, "limit": 3}},
+  {"provider": "hotel-operators", "capability": "operators.hotels", "options": {"operator": "kinseth.com", "limit": 3}},
+  {"provider": "hotel-operators", "capability": "chains.coverage", "options": {}}
+]

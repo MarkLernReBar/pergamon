@@ -28,6 +28,7 @@ from pergamon.providers import (
     domain_registration,
     earth_sources,
     email_domains,
+    employer_registers,
     entertainment_sources,
     epa_facilities,
     fantasy,
@@ -40,6 +41,7 @@ from pergamon.providers import (
     fleet_sales,
     france_notices,
     hiring_sources,
+    hotel_operators,
     ip_company,
     job_titles,
     job_tools,
@@ -55,6 +57,7 @@ from pergamon.providers import (
     public_filings,
     public_search_metrics,
     registration_rights,
+    rental_managers,
     sales_sources,
     sam_opportunities,
     sba_loans,
@@ -268,6 +271,9 @@ def build_adapters(settings: Settings, http: HttpGateway) -> list[SourceAdapter]
         job_tools,
         lobbying,
         company_sites,
+        rental_managers,
+        hotel_operators,
+        employer_registers,
     ):
         adapters.extend(module.build_adapters(settings, http))
     adapters.extend(lakehouse.build_adapters(settings.lakehouse_dir))

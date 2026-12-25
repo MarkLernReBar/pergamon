@@ -947,14 +947,18 @@ class LexicalIndex:
             return []
         if re.search(r"^(?:find|search|look up)(?: for)? (?:a |the )?patents?\b", normalized):
             return []
-        if re.search(r"\b(?:book|reserve) (?:an? |the )?(?:flight|hotel|ticket)\b", normalized):
+        if re.search(
+            r"\b(?:book|reserve) (?:me |us )?(?:an? |the )?"
+            r"(?:flight|hotel|ticket|room|seat|table)\b",
+            normalized,
+        ):
             return []
         if re.search(r"^send (?:an? |the )?(?:email|message)\b", normalized):
             return []
         head, _, tail = normalized.partition(" about ")
         # A new request after the topic can name the actual resource being sought.
         if tail and (request := re.search(r"\band (?:(?:i|we) )?(?:need|want)\s+", tail)):
-            query = tail[request.end():]
+            query = tail[request.end() :]
             head, _, tail = query.partition(" about ")
         qualifiers: list[Concept] = []
         if tail and any(not c.weak and self._known_terms(c) for c in query_terms(head).concepts):

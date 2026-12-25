@@ -1025,11 +1025,21 @@
   "fact": "headcount",
   "answer": "partial",
   "routes": [
+   "employer-registers:headcounts.search",
    "osha-ita:establishments.search"
   ],
-  "call": null,
-  "expect": [],
-  "note": "Needs a one-time local import of the public file."
+  "call": {
+   "provider": "employer-registers",
+   "capability": "headcounts.search",
+   "options": {
+    "company": "Crayola",
+    "limit": 3
+   }
+  },
+  "expect": [
+   "employers.0.count"
+  ],
+  "note": "Benefit plan counts cover the whole company. Site counts come from OSHA and need a one-time import."
  },
  {
   "id": "s043",

@@ -82,7 +82,10 @@
         "state-company-registers",
         "faa-aircraft",
         "france-bodacc",
-        "company-site"
+        "company-site",
+        "rental-managers",
+        "hotel-operators",
+        "employer-registers"
       ]
     },
     {

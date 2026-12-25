@@ -456,13 +456,15 @@
    "label": "Employee counts and workplace injuries",
    "ask": "Michigan plants with over 500 workers",
    "routes": [
+    "employer-registers:headcounts.search",
     "osha-ita:establishments.search",
     "dol-form5500:plans.search"
    ],
    "needs": null,
-   "limits": "US sites that report to OSHA or have a benefit plan. Each needs a one-time local import.",
+   "limits": "Private US companies with a benefit plan. The count is the people covered, so it is a floor and never total staff. Needs no import. The first search of a plan year takes about 30 seconds. OSHA adds counts and injuries by site and needs a one-time import.",
    "match": [
-    "\\b(?:how many (?:people|employees|workers|staff)|(?:employee|staff|worker) (?:count|size|numbers?)|headcount|(?:over|under|more than|at least) [\\d,]+ (?:workers|employees|staff|people)|workplace injur\\w+|injuries|workers? does)\\b"
+    "\\b(?:how many (?:people|employees|workers|staff)|(?:employee|staff|worker) (?:count|size|numbers?)|headcount|(?:over|under|more than|at least) [\\d,]+ (?:workers|employees|staff|people)|workplace injur\\w+|injuries|workers? does)\\b",
+    "\\b(?:compan\\w+|employers?|firms|contractors|manufacturers)\\b.*\\b\\d[\\d,]* (?:to|and|-) [\\d,]+ (?:employees|staff|people|workers)\\b"
    ],
    "exclude": "\\b(?:uk|british|england|scotland|wales|ppp|paycheck protection|live|population|dentists?|lawyers?|football|soccer|nfl|nba|traffic|vehicle)\\b"
   },
@@ -774,6 +776,24 @@
    "exclude": "\\b(?:online|e-?commerce|software|platform|pos|email|hiring|jobs?|permits?|licen[cs]\\w*|inspections?|traffic|domains?|bank\\w*|supply chains?|supplier\\w*|blockchain|papers?|starting|disclosure|royalt\\w+|fee|cost)\\b"
   },
   {
+   "id": "hotel_operators",
+   "label": "Hotel management companies and the hotels they run",
+   "ask": "Which hotel management companies run 10 or more hotels in Texas",
+   "routes": [
+    "hotel-operators:operators.search",
+    "hotel-operators:operators.hotels",
+    "hotel-operators:chains.coverage"
+   ],
+   "needs": null,
+   "limits": "Marriott, IHG and Sonesta hotels only, grouped by the domain of the contact email each hotel publishes. Counts are floors. The domain can belong to the manager or the owner. Only Marriott publishes rooms, for about two thirds of its US hotels.",
+   "match": [
+    "\\b(?:hotel (?:management|operat\\w+|owners?|group|franchise\\w*)|hospitality (?:management|operator|group)|hotels? (?:does|do|are run|are managed|managed|operated|run) )\\b",
+    "\\b(?:operat\\w+|manage\\w*|runs?|franchis\\w+)\\b.*\\bhotels\\b",
+    "\\bhotels\\b.*\\b(?:operat\\w+|manage\\w*|franchis\\w+)\\b"
+   ],
+   "exclude": "\\b(?:software|pms|booking|occupancy|licen[cs]\\w*|permits?|inspections?|jobs?|hiring|near|cheap|papers?|reviews?|revenue|websites?|chains? stores?|my)\\b"
+  },
+  {
    "id": "company_claims",
    "label": "Units managed, technicians, locations, machines and certificates a company states",
    "ask": "How many rental units does this property manager run",
@@ -781,7 +801,7 @@
     "company-site:claims.read"
    ],
    "needs": null,
-   "limits": "The company's own words from up to six pages of its website, with the exact quote and link. Nobody checked them, so read the quote. A page without a number gives none. For trucks and staff prefer a register when it has the company.",
+   "limits": "The company's own words from up to six pages of its website, with the exact quote and link. Nobody checked them, so read the quote. A page without a number gives none. For units, trucks and staff prefer a register when it has the company.",
    "match": [
     "\\b(?:units?|doors|rentals?|homes|apartments|properties)\\b.*\\b(?:manag\\w+|property manager)\\b",
     "\\b(?:manag\\w+|property manager)\\b.*\\b(?:units?|doors|rentals?|homes|apartments|properties)\\b",
@@ -790,6 +810,22 @@
     "\\b(?:when was|what year was)\\b.*\\b(?:company|firm|business|manufacturer|contractor)\\b.*\\b(?:founded|started|established)\\b"
    ],
    "exclude": "\\b(?:who manages?|(?:which|what) (?:\\w+ )?(?:compan\\w+|firms|managers) manages?|the most|largest|biggest|nursing|hospitals?|hud|public housing|permits?|for sale|listings?|census|vacancy|bank|credit unions?|chains?|retailers?|restaurants?|stores?|papers?|standard|software|my|assess\\w+)\\b"
+  },
+  {
+   "id": "rental_managers",
+   "label": "Property managers by rental units and buildings",
+   "ask": "Which property managers run the most apartments in Seattle",
+   "routes": [
+    "rental-managers:managers.search",
+    "rental-managers:managers.properties"
+   ],
+   "needs": null,
+   "limits": "Oregon affordable housing, New York City and Seattle only. Counts cover that register, so they are a floor and never the company's total. Managers who are private people are left out and counted.",
+   "match": [
+    "\\b(?:property managers?|property management (?:compan\\w+|firms?)|managing agents?|landlords?|who manages?|(?:compan\\w+|firms?|managers?) manages?)\\b.*\\b(?:oregon|portland|salem|eugene|new york|nyc|brooklyn|queens|bronx|manhattan|staten island|seattle)\\b",
+    "\\b(?:property managers?|property management (?:compan\\w+|firms?)|managing agents?)\\b.*\\b(?:the most|largest|biggest|at least|over|more than|under|\\d[\\d,]* (?:to|or more|and)) .*\\b(?:units|homes|apartments|doors|rentals|buildings)\\b"
+   ],
+   "exclude": "\\b(?:permits?|violations?|inspections?|complaints?|licen[cs]\\w*|jobs?|hiring|software|papers?|sued|lawsuits?|my|hotels?)\\b"
   },
   {
    "id": "medical_practices",

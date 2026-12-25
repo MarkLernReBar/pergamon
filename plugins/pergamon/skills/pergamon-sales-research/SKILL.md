@@ -54,7 +54,7 @@ Use `execute` when you need rows or numbers. `read_records` shortens records for
 | WordPress plugins, their makers and installs | `wordpress-plugins:plugins.search`<br>`wordpress-plugins:makers.search`<br>`wordpress-plugins:plugins.get`<br>`wordpress-plugins:makers.get` | The free WordPress.org directory only. Installs are rounded bands. It never says which websites use a plugin, and paid-only plugins are missing. The site's robots.txt disallows crawlers, so keep requests few. |
 | Open jobs and hiring by team | `ats-intel:board.analyze`<br>`greenhouse:jobs.list`<br>`ashby:board.get`<br>`lever:postings.list`<br>`workday:jobs.search` | Needs the employer's own job board name. Small firms often have none. |
 | What a job title means: department, seniority and tools | `occupation-titles:titles.match`<br>`occupation-titles:occupations.get`<br>`occupation-titles:technology.occupations` | US occupations from the O*NET database, in English. Reads seniority from the words in the title. Describes a kind of job, never a named person or what one company uses. Some newer titles, such as RevOps, are not in it. |
-| Employee counts and workplace injuries | `osha-ita:establishments.search`<br>`dol-form5500:plans.search` | US sites that report to OSHA or have a benefit plan. Each needs a one-time local import. |
+| Employee counts and workplace injuries | `employer-registers:headcounts.search`<br>`osha-ita:establishments.search`<br>`dol-form5500:plans.search` | Private US companies with a benefit plan. The count is the people covered, so it is a floor and never total staff. Needs no import. The first search of a plan year takes about 30 seconds. OSHA adds counts and injuries by site and needs a one-time import. |
 | Size of large UK employers | `uk-company-lists:employers.search`<br>`uk-company-lists:employers.get` | UK employers with 250 or more staff, which must report each year. Gives a size band, not an exact count, with industry, address, signatory and pay gap. Smaller firms and Northern Ireland are mostly absent. |
 | UK importers and exporters by product | `uk-company-lists:traders.search`<br>`uk-company-lists:traders.get` | UK goods trade by firm, product and month since 2016. HMRC gives no value, weight or country by firm. Firms selling to the EU were added in 2021 and firms buying from it in 2022. |
 | Retirement and benefit plans | `dol-form5500:plans.search` | US plans that file Form 5500. Needs a one-time local import. |
@@ -73,7 +73,9 @@ Use `execute` when you need rows or numbers. `read_records` shortens records for
 | Where companies and jobs are growing | `census-business-dynamics:growth.rank`<br>`census-business-dynamics:growth.trend`<br>`census-business-dynamics:firms.profile` | US states, metros, counties and industries each year from 1978 to 2023. Gives new and closed firms and locations, jobs added and lost, firm age and size, and survival to five years for states and industries. Never names a company. Leaves out businesses with no employees. |
 | County, metro area and districts of a business address | `census-geocoder:addresses.match`<br>`census-geocoder:coordinates.lookup` | US street addresses, one at a time, with a cleaned-up spelling. A match means the number fits that block. It does not prove that a building or a company is there, and some large campuses are missing. |
 | Where a chain has stores, and which opened or closed | `all-the-places:brands.counts`<br>`all-the-places:locations.search`<br>`all-the-places:brands.changes`<br>`all-the-places:brands.search` | Thousands of chains, read from their own store finders about once a week. Some chains are missing or incomplete, and changes go back to April 2025 only. Independent shops are not in it. |
-| Units managed, technicians, locations, machines and certificates a company states | `company-site:claims.read` | The company's own words from up to six pages of its website, with the exact quote and link. Nobody checked them, so read the quote. A page without a number gives none. For trucks and staff prefer a register when it has the company. |
+| Hotel management companies and the hotels they run | `hotel-operators:operators.search`<br>`hotel-operators:operators.hotels`<br>`hotel-operators:chains.coverage` | Marriott, IHG and Sonesta hotels only, grouped by the domain of the contact email each hotel publishes. Counts are floors. The domain can belong to the manager or the owner. Only Marriott publishes rooms, for about two thirds of its US hotels. |
+| Units managed, technicians, locations, machines and certificates a company states | `company-site:claims.read` | The company's own words from up to six pages of its website, with the exact quote and link. Nobody checked them, so read the quote. A page without a number gives none. For units, trucks and staff prefer a register when it has the company. |
+| Property managers by rental units and buildings | `rental-managers:managers.search`<br>`rental-managers:managers.properties` | Oregon affordable housing, New York City and Seattle only. Counts cover that register, so they are a floor and never the company's total. Managers who are private people are left out and counted. |
 | Medical practices and clinicians | `npi:providers.search` | US registrations. A registration does not prove an office is open. |
 | Hospital beds | `cms-hospitals:hospitals.search` | US hospitals that file Medicare cost reports. |
 | Bank assets, deposits, branches and owners | `fdic-banks:institutions.search`<br>`fdic-banks:deposits.branches`<br>`fdic-banks:locations.search`<br>`fdic-banks:financials.get` | FDIC-insured banks. Credit unions are in ncua-credit-unions. |
@@ -270,6 +272,12 @@ units managed, technicians or certificates. Use rows with status `stated` and re
 means the vendor is clear and the link is unusual. `partly_read` means that a page or login was
 missed, so check `pages_not_read`. `product_names_looked_for` shows what was searched. Never report
 a miss as "they use none".
+
+**Staff size** needs no import. `employer-registers:headcounts.search` counts the people covered by an
+employer's benefit plan, so report it as "at least". Read `count_is`: unions, staffing and payroll
+firms can include people who are not their staff. The first search of a plan year takes about 30
+seconds and later ones about one. `size_ranges.search` gives a size range for Oregon firms
+without a plan.
 
 **Company aircraft** need one FAA file. The FAA blocks automated downloads, so the user downloads
 `ReleasableAircraft.zip` from the

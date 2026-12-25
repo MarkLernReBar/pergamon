@@ -1435,7 +1435,7 @@
         "results": [
           "mbta/vehicles.by_route",
           "tfl/lines.status",
-          "openverse/images.search"
+          "employer-registers/public_works.search"
         ],
         "rank": 1,
         "correct": true
@@ -1594,8 +1594,8 @@
         ],
         "results": [
           "tfl/lines.status",
-          "openverse/images.search",
-          "ats-intel/board.analyze"
+          "employer-registers/public_works.search",
+          "openverse/images.search"
         ],
         "rank": 1,
         "correct": true

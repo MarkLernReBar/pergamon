@@ -34373,6 +34373,66 @@
     ]
   },
   {
+    "id": "hotel-operators",
+    "name": "Hotel operators by contact email",
+    "category": "Business & contacts",
+    "website": "https://www.alltheplaces.xyz/",
+    "discovery_hosts": [
+      "data.alltheplaces.xyz",
+      "alltheplaces-data.openaddresses.io"
+    ],
+    "license": "CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/",
+    "credit": "All the Places",
+    "operations": [
+      {
+        "id": "operators.search",
+        "summary": "Which hotel management companies run many branded hotels, such as Marriott or IHG franchises, in the US or in one state?",
+        "required": [],
+        "optional": [
+          "state",
+          "country",
+          "chain",
+          "brand",
+          "min_hotels",
+          "max_hotels",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "min_hotels": 10,
+          "limit": 3
+        }
+      },
+      {
+        "id": "operators.hotels",
+        "summary": "Which hotels does this hospitality management company operate, how many and under which brands?",
+        "required": [
+          "operator"
+        ],
+        "optional": [
+          "state",
+          "country",
+          "chain",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "operator": "kinseth.com",
+          "limit": 3
+        }
+      },
+      {
+        "id": "chains.coverage",
+        "summary": "Which hotel chains publish a contact email that shows who operates each hotel, and for how many hotels?",
+        "required": [],
+        "optional": [
+          "country"
+        ],
+        "example": {}
+      }
+    ]
+  },
+  {
     "id": "ireland-oireachtas",
     "name": "Houses of the Oireachtas (Ireland)",
     "category": "Government & law",
@@ -73152,6 +73212,61 @@
     ]
   },
   {
+    "id": "rental-managers",
+    "name": "Rental property managers",
+    "category": "Business & contacts",
+    "website": "https://cos-data.seattle.gov/d/j2xh-c7vt",
+    "license": "Oregon Affordable Housing Inventory: Oregon open data. The table states no licence and no guarantee against errors. New York City housing registrations: NYC Open Data Terms of Use. https://opendata.cityofnewyork.us/overview/#termsofuse Seattle Rental Property Registration: Public domain.",
+    "credit": "Oregon Housing and Community Services; NYC Department of Housing Preservation and Development; Seattle Department of Construction and Inspections",
+    "operations": [
+      {
+        "id": "managers.search",
+        "summary": "Which companies manage the most rental homes or apartments in NYC, Seattle or OR? Ranks property managers by units and properties, with a minimum and maximum.",
+        "required": [
+          "registry"
+        ],
+        "optional": [
+          "place",
+          "zip_code",
+          "role",
+          "min_units",
+          "max_units",
+          "min_properties",
+          "max_properties",
+          "sort",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "registry": "new-york-city",
+          "place": "Brooklyn",
+          "min_units": 1000,
+          "limit": 3
+        }
+      },
+      {
+        "id": "managers.properties",
+        "summary": "How many units does this property manager run in one of the three registers, and which buildings are they?",
+        "required": [
+          "registry",
+          "manager"
+        ],
+        "optional": [
+          "place",
+          "zip_code",
+          "role",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "registry": "oregon",
+          "manager": "Cascade Management",
+          "limit": 2
+        }
+      }
+    ]
+  },
+  {
     "id": "portal-repo4bascat-fokus-fraunhofer-de",
     "name": "Repo4BASCAT",
     "category": "Data catalogs",
@@ -88084,6 +88199,89 @@
           "kind": "publisher",
           "checked_on": "2026-12-12",
           "report": "verification/portals-20261212T160504886772.jsonl"
+        }
+      }
+    ]
+  },
+  {
+    "id": "employer-registers",
+    "name": "US employer sizes from benefit plans and state registers",
+    "category": "Business & contacts",
+    "website": "https://www.askebsa.dol.gov/",
+    "discovery_hosts": [
+      "www.askebsa.dol.gov",
+      "data.oregon.gov",
+      "data.ny.gov"
+    ],
+    "license": "Benefit plan filings are U.S. Government Works, https://www.usa.gov/publicdomain/label/1.0/. Oregon and New York publish their tables as open data and name no license.",
+    "credit": "U.S. Department of Labor, Form 5500 datasets. Oregon Department of Consumer and Business Services. New York State Department of Labor.",
+    "operations": [
+      {
+        "id": "headcounts.search",
+        "summary": "How many employees does this private company have, at least? Which companies in a city, state or industry have 50 to 200 staff? Counts workers covered by the employer's benefit plan.",
+        "required": [],
+        "optional": [
+          "company",
+          "city",
+          "zip",
+          "limit",
+          "offset",
+          "min_people",
+          "max_people",
+          "industry",
+          "naics",
+          "sort",
+          "ein",
+          "state",
+          "plan_year"
+        ],
+        "example": {
+          "city": "Bend, OR",
+          "min_people": 50,
+          "max_people": 200,
+          "limit": 3
+        }
+      },
+      {
+        "id": "size_ranges.search",
+        "summary": "Which employers have 11 to 49, 50 to 99, 100 to 499 or 500 or more employees, by city and industry? Gives a size range, also for companies without a benefit plan. State of OR only.",
+        "required": [],
+        "optional": [
+          "company",
+          "city",
+          "zip",
+          "limit",
+          "offset",
+          "min_people",
+          "max_people",
+          "industry",
+          "naics",
+          "sort",
+          "include_government"
+        ],
+        "example": {
+          "industry": "roofing",
+          "min_people": 50,
+          "limit": 3
+        }
+      },
+      {
+        "id": "public_works.search",
+        "summary": "Which contractors have workers on public works in a city, by trade, with weekly payroll lines, hours and projects? NY only. Not a headcount.",
+        "required": [],
+        "optional": [
+          "company",
+          "city",
+          "zip",
+          "limit",
+          "offset",
+          "trade",
+          "week_from",
+          "week_to"
+        ],
+        "example": {
+          "city": "Buffalo",
+          "limit": 3
         }
       }
     ]

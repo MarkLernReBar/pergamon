@@ -74,7 +74,8 @@
         "connecticut-registry",
         "form5500-services",
         "irs-tax-preparers",
-        "uk-company-lists"
+        "uk-company-lists",
+        "faa-aircraft"
       ]
     },
     {
@@ -243,7 +244,8 @@
         "sam-opportunities",
         "fedramp-marketplace",
         "usaspending-recipients",
-        "uk-find-a-tender"
+        "uk-find-a-tender",
+        "sam-gov"
       ]
     },
     {
@@ -360,7 +362,9 @@
         "openfda",
         "who-gho",
         "cms-ownership",
-        "cms-provider-metrics"
+        "cms-provider-metrics",
+        "cms-care-compare",
+        "cms-open-payments"
       ]
     },
     {
@@ -450,7 +454,8 @@
         "usgs",
         "usgs-water",
         "nps",
-        "epa-facilities"
+        "epa-facilities",
+        "epa-plants"
       ]
     },
     {

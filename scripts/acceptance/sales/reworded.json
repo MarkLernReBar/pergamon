@@ -121,5 +121,13 @@
  {"question": "what does this British company export", "routes": ["uk-company-lists:traders.get"]},
  {"question": "open NHS tenders for cleaning", "routes": ["uk-find-a-tender:tenders.search"]},
  {"question": "who won UK council contracts for software and when do they end", "routes": ["uk-find-a-tender:awards.search"]},
- {"question": "was this UK tender cancelled or changed", "routes": ["uk-find-a-tender:notices.get"]}
+ {"question": "was this UK tender cancelled or changed", "routes": ["uk-find-a-tender:notices.get"]},
+ {"question": "chemicals reported by paint factories in Ohio", "routes": ["epa-plants:plants.search"]},
+ {"question": "toxic releases from Tyson plants", "routes": ["epa-plants:plants.search"]},
+ {"question": "nursing home chains in Florida with recent fines", "routes": ["cms-care-compare:nursing-homes.search"]},
+ {"question": "five star hospitals in Alabama", "routes": ["cms-care-compare:hospitals.ratings"]},
+ {"question": "payments from device makers to a surgeon", "routes": ["cms-open-payments:payments.by_clinician"]},
+ {"question": "businesses that own helicopters in Texas", "routes": ["faa-aircraft:owners.search"]},
+ {"question": "army solicitations for roofing due next month", "routes": ["sam-opportunities:notices.search", "sam-gov:opportunities.search"]},
+ {"question": "HUBZone certified contractors in Maryland", "routes": ["sam-gov:contractors.search"]}
 ]

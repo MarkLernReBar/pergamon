@@ -6,17 +6,17 @@ and task cards by these categories.
 
 | Category | Providers | Operations | Task cards | What it covers |
 |---|---:|---:|---:|---|
-| **Business & contacts** | 32 | 63 | 29 | Company directories, startup lists, legal-entity registries, listed contacts, nonprofit records and tax returns, and professional registrations. |
+| **Business & contacts** | 33 | 65 | 30 | Company directories, startup lists, legal-entity registries, listed contacts, nonprofit records and tax returns, and professional registrations. |
 | **Licensing & compliance** | 3 | 4 | 3 | Occupational and business licenses, franchise-tax account status and local permit registers. |
 | **Finance & markets** | 25 | 56 | 28 | Company filings and the words inside them, financial statements, banks, exchange rates, crypto, business counts by industry, macro statistics and consumer complaints. |
 | **Government & law** | 19 | 30 | 13 | Local governments and school districts, legislation, parliaments, courts, regulations, recalls, patents, elections and government publications. |
-| **Procurement & spending** | 9 | 20 | 12 | Open bids, public contracts, tenders, awards, recipients, subcontractors, government spending and cloud products cleared for federal use. |
+| **Procurement & spending** | 10 | 22 | 13 | Open bids, public contracts, tenders, awards, recipients, subcontractors, government spending and cloud products cleared for federal use. |
 | **Jobs & careers** | 14 | 24 | 5 | Public job boards and employer vacancy pages. |
 | **Research & academia** | 22 | 39 | 11 | Scholarly papers, preprints, citations, research profiles and repositories. |
-| **Health & medicine** | 8 | 20 | 12 | Clinical trials, healthcare providers, medical practices, hospitals and their owners, drug labels, recalls and global health statistics. |
+| **Health & medicine** | 10 | 23 | 14 | Clinical trials, healthcare providers, medical practices, hospitals and their owners, drug labels, recalls and global health statistics. |
 | **Science & biotech** | 9 | 17 | 6 | Biodiversity, proteins, molecules, structures, species and consumer product composition. |
 | **Science & space** | 3 | 6 | 1 | Space launches, missions, satellites and orbital positions. |
-| **Environment & weather** | 11 | 19 | 10 | Weather, forecasts, floods, storms, earthquakes, fires, elevation, water and environmental hazards. |
+| **Environment & weather** | 12 | 22 | 11 | Weather, forecasts, floods, storms, earthquakes, fires, elevation, water and environmental hazards. |
 | **Maps & geospatial** | 5 | 8 | 3 | Geocoding, boundaries, addresses, elevation and public GIS layers. |
 | **Places & travel** | 9 | 14 | 5 | Transit, flights, aircraft, lodging, public housing listings and holidays. |
 | **News & social** | 11 | 23 | 6 | News coverage, RSS feeds, search trends, community discussions, blogs and social posts. |
@@ -85,9 +85,9 @@ Open bids, public contracts, tenders, awards, recipients, subcontractors, govern
 
 **Keywords:** procurement, tender, contract, award, grant, spending, recipient, buyer, notice, equipment sale, bid, solicitation, set-aside, FedRAMP, SAM.gov, subcontractor, prime contractor, UK tender, contract end date
 
-**Task cards:** Find public contracts · Trace federal spending · Check fleet equipment resale prices · Find a UK buyer's published contact mailbox · See which agencies cleared a cloud product · Find open US federal bids · Find FedRAMP audit firms · Find a federal contractor’s subcontractors · Rank the top federal contractors · Find open high-value UK tenders with the buyer contact · See who won UK public contracts and when they end · Read one UK tender notice and what happened to it
+**Task cards:** Find public contracts · Trace federal spending · Check fleet equipment resale prices · Find a UK buyer's published contact mailbox · See which agencies cleared a cloud product · Find open US federal bids · Find FedRAMP audit firms · Find a federal contractor’s subcontractors · Rank the top federal contractors · Find open high-value UK tenders with the buyer contact · See who won UK public contracts and when they end · Read one UK tender notice and what happened to it · …
 
-**Provider examples:** `fedramp-marketplace`, `uk-find-a-tender`, `sam-opportunities`, `fleet-sales`, `ted`
+**Provider examples:** `fedramp-marketplace`, `uk-find-a-tender`, `sam-gov`, `sam-opportunities`, `fleet-sales`
 
 ### Jobs & careers
 
@@ -121,9 +121,9 @@ Clinical trials, healthcare providers, medical practices, hospitals and their ow
 
 **Keywords:** health, medical, doctor, physician, NPI, provider, clinical trial, hospital, drug, label, FDA, recall, medicine, WHO, nursing home, owner, private equity, change of ownership, medical practice, patient volume
 
-**Task cards:** Find clinical trials · Find labels & recalls · Find healthcare providers · Compare hospital bed counts · Find health indicators · Find who owns a hospital or nursing home · Track hospitals and nursing homes that changed hands · Find which firms serve nursing homes · Find medical practices by specialty and number of doctors · See how many Medicare patients a doctor treats · List surgery centers, dialysis centers and hospitals · Compare nursing home chains by rating and fines
+**Task cards:** Find clinical trials · Find labels & recalls · Find healthcare providers · Compare hospital bed counts · Find health indicators · Find who owns a hospital or nursing home · Track hospitals and nursing homes that changed hands · Find which firms serve nursing homes · Find medical practices by specialty and number of doctors · See how many Medicare patients a doctor treats · List surgery centers, dialysis centers and hospitals · Compare nursing home chains by rating and fines · …
 
-**Provider examples:** `clinicaltrials`, `cms-provider-metrics`, `cms-ownership`, `cms-hospitals`, `dailymed`
+**Provider examples:** `clinicaltrials`, `cms-care-compare`, `cms-provider-metrics`, `cms-ownership`, `cms-hospitals`
 
 ### Science & biotech
 
@@ -157,9 +157,9 @@ Weather, forecasts, floods, storms, earthquakes, fires, elevation, water and env
 
 **Keywords:** weather, forecast, rain, temperature, flood, storm, hurricane, earthquake, wildfire, hazard, elevation, water, park, disaster, industrial plants, plant contact, water utility
 
-**Task cards:** Check the weather · Track natural events · Check water levels · Plan a park visit · Track natural hazards · Assess property risk · Find industrial plants by place, industry and EPA violation · See what a plant emits and its EPA record · Find the named contact at an industrial plant · Find water utilities and who runs them
+**Task cards:** Check the weather · Track natural events · Check water levels · Plan a park visit · Track natural hazards · Assess property risk · Find industrial plants by place, industry and EPA violation · See what a plant emits and its EPA record · Find the named contact at an industrial plant · Find water utilities and who runs them · Find factories and the chemicals they use
 
-**Provider examples:** `epa-facilities`, `fema-nfhl`, `eonet`, `nps`, `nws`
+**Provider examples:** `epa-plants`, `epa-facilities`, `fema-nfhl`, `eonet`, `nps`
 
 ### Maps & geospatial
 

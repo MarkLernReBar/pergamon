@@ -471,7 +471,8 @@
           "tvmaze/shows.search"
         ],
         "results": [
-          "tvmaze/shows.search"
+          "tvmaze/shows.search",
+          "epa-plants/plants.chemicals"
         ],
         "rank": 1,
         "correct": true
@@ -669,7 +670,7 @@
         "results": [
           "openbeautyfacts/products.get",
           "openfoodfacts/products.get",
-          "sba-loans/loans.rank"
+          "openfoodfacts/products.search"
         ],
         "rank": 1,
         "correct": true
@@ -707,8 +708,8 @@
         ],
         "results": [
           "nhtsa/vehicles.decode_vin",
-          "fleet-sales/equipment-sales.search",
-          "nhtsa/recalls.by_vehicle"
+          "faa-aircraft/aircraft.search",
+          "fleet-sales/equipment-sales.search"
         ],
         "rank": 1,
         "correct": true
@@ -2892,8 +2893,8 @@
         ],
         "results": [
           "contracts-finder/notices.search",
-          "sam-opportunities/notices.get",
-          "uk-find-a-tender/awards.search"
+          "uk-find-a-tender/awards.search",
+          "sam-opportunities/notices.get"
         ],
         "rank": 1,
         "correct": true

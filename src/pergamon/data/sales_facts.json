@@ -467,6 +467,25 @@
    "exclude": "\\b(?:trucks?|federal register|proposed rules?|regulations?|papers?|studies|gene\\w*|species|protein|botan\\w*|native|garden\\w*|power|flowers?|seeds?|vehicles?|cars|country|countries|global|national|hospitals?|nursing|health care facilit\\w+|medicare)\\b"
   },
   {
+   "id": "plant_chemicals",
+   "label": "Factories by parent company and by chemical",
+   "ask": "Which Ohio paint factories report using nickel",
+   "routes": [
+    "epa-plants:plants.search",
+    "epa-plants:plants.chemicals",
+    "epa-facilities:facilities.get"
+   ],
+   "needs": null,
+   "limits": "US plants that report to EPA's Toxics Release Inventory, mostly manufacturers with 10 or more workers. Plants report their own figures.",
+   "match": [
+    "\\bchemicals?\\b.*\\b(?:reported|used|uses|using)\\b.*\\b(?:plants?|factor(?:y|ies)|mills?|refiner(?:y|ies)|foundr(?:y|ies)|manufacturers?)\\b",
+    "\\b(?:plants?|factor(?:y|ies)|mills?|refiner(?:y|ies)|foundr(?:y|ies)|manufacturers?)\\b.*\\b(?:use|uses|using|used|report\\w*)\\b.*\\b(?:chemicals?|nickel|lead|solvents?|toxics?)\\b",
+    "\\b(?:plants?|factor(?:y|ies)|manufacturers?)\\b.*\\bchemicals?\\b.*\\buses?\\b",
+    "\\btoxics? releases?\\b"
+   ],
+   "exclude": "\\b(?:plant (?:species|names?|genus)|botan\\w+|garden\\w*|federal register|rules?|regulations?|papers?|trucks?|vehicles?|recalls?|power|megawatts?|workers?|employees?|injur\\w+|hiring|jobs?)\\b"
+  },
+  {
    "id": "water_utilities",
    "label": "Water utilities and who runs them",
    "ask": "Water utilities in Texas serving over 10,000 people and who runs them",
@@ -665,7 +684,8 @@
    "ask": "Open federal bids for janitorial services in Texas",
    "routes": [
     "sam-opportunities:notices.search",
-    "sam-opportunities:notices.get"
+    "sam-opportunities:notices.get",
+    "sam-gov:opportunities.search"
    ],
    "needs": null,
    "limits": "Federal notices from SAM.gov with deadline, set-aside and the contact named on the notice. The file is up to a day old. State and city bids are not in it.",
@@ -676,6 +696,23 @@
     "\\bcontracting officers?\\b"
    ],
    "exclude": "\\b(?:uk|british|europe\\w*|eu|canad\\w+|federal register|proposed rules?|won|awarded to)\\b"
+  },
+  {
+   "id": "certifications",
+   "label": "Small business certifications and federal registration",
+   "ask": "What small business certifications does this firm hold?",
+   "routes": [
+    "sam-gov:contractors.search"
+   ],
+   "needs": "PERGAMON_SAM_API_KEY",
+   "limits": "Needs a free SAM.gov key. Covers companies registered to sell to the government. Business types are their own claims.",
+   "match": [
+    "\\b(?:small business|woman[- ]owned|women[- ]owned|veteran[- ]owned|minority[- ]owned|hubzone|8\\(?a\\)?|sba)\\b.*\\b(?:certif\\w+|status|register\\w*|firms?|contractors?)\\b",
+    "\\bcertif\\w+\\b.*\\b(?:small business|hubzone|woman[- ]owned|women[- ]owned|veteran[- ]owned|minority[- ]owned)\\b",
+    "\\b(?:uei|cage code)\\b",
+    "\\bsam\\.gov\\b.*\\bregist\\w+\\b"
+   ],
+   "exclude": "\\b(?:open|due|deadline|bids?|solicitations?|loans?|teacher|gold|platinum)\\b"
   },
   {
    "id": "federal_contracts",
@@ -881,6 +918,52 @@
    "exclude": "\\b(?:trials?|papers?|stud(?:y|ies)|own|owns|owned|owners?|sold|bought|private equity|hiring|software|accounting|pharmacy vendors?)\\b"
   },
   {
+   "id": "hospital_ratings",
+   "label": "Hospital star ratings",
+   "ask": "What is this hospital's star rating",
+   "routes": [
+    "cms-care-compare:hospitals.ratings"
+   ],
+   "needs": null,
+   "limits": "US hospitals that take Medicare, with type, owner and phone. A missing rating is not a low score. CMS refuses some cloud servers.",
+   "match": [
+    "\\bhospitals?\\b.*\\b(?:star|stars|ratings?|rated)\\b",
+    "\\b(?:star|stars|ratings?|rated)\\b.*\\bhospitals?\\b"
+   ],
+   "exclude": "\\b(?:papers?|trials?|jobs?|hiring|wales|england|scotland|uk|most fines|accounting)\\b"
+  },
+  {
+   "id": "nursing_home_ratings",
+   "label": "Nursing home beds, ratings, fines and owner changes",
+   "ask": "Texas nursing homes with over 150 beds that changed owner this year",
+   "routes": [
+    "cms-care-compare:nursing-homes.search"
+   ],
+   "needs": null,
+   "limits": "US nursing homes that take Medicare or Medicaid, with chain, staffing and fines. A missing rating is not a low score. CMS refuses some cloud servers.",
+   "match": [
+    "\\b(?:nursing homes?|skilled nursing)\\b.*\\b(?:beds?|star|stars|ratings?|rated|fines?|fined|turnover)\\b",
+    "\\b(?:beds?|star|stars|ratings?|rated|fines?|fined|turnover)\\b.*\\b(?:nursing homes?|skilled nursing)\\b"
+   ],
+   "exclude": "\\b(?:papers?|trials?|jobs?|hiring|wales|england|scotland|uk|most fines|accounting)\\b"
+  },
+  {
+   "id": "drug_payments",
+   "label": "Drug and device company payments to a doctor",
+   "ask": "How much did drug companies pay this doctor?",
+   "routes": [
+    "cms-open-payments:payments.by_clinician"
+   ],
+   "needs": null,
+   "limits": "US clinicians since 2019. Find the NPI first, because names repeat. Research grants are not included. CMS refuses some cloud servers.",
+   "match": [
+    "\\b(?:drug|device|pharma\\w*) (?:compan\\w+|makers?|manufacturers?)\\b.*\\b(?:pay|paid|payments?)\\b",
+    "\\b(?:pay|paid|payments?)\\b.*\\b(?:drug|device|pharma\\w*) (?:compan\\w+|makers?|manufacturers?)\\b",
+    "\\bopen payments\\b"
+   ],
+   "exclude": null
+  },
+  {
    "id": "ownership",
    "label": "Parent companies",
    "ask": "Who owns a supplier",
@@ -940,33 +1023,34 @@
     "\\b(?:sub-?processors?|vendors? process\\w*|trust cent(?:er|re))\\b"
    ],
    "exclude": null
-  }
- ],
- "not_covered": [
+  },
   {
    "id": "aircraft",
    "label": "Aircraft a company owns",
-   "source": "FAA registry"
-  },
+   "ask": "Which companies registered a new jet this year?",
+   "routes": [
+    "faa-aircraft:owners.search",
+    "faa-aircraft:aircraft.search"
+   ],
+   "needs": null,
+   "limits": "US registrations held by companies. Needs a one-time local import. The registered owner is often a bank, trust or LLC.",
+   "match": [
+    "\\b(?:aircraft|airplanes?|jets?|helicopters?|planes?)\\b.*\\b(?:own(?:s|ed|ers?)?|register\\w*|registrations?|fleets?)\\b",
+    "\\b(?:own(?:s|ed|ers?)?|register\\w*|registrations?|fleets?)\\b.*\\b(?:aircraft|airplanes?|jets?|helicopters?|planes?)\\b"
+   ],
+   "exclude": "\\b(?:near|overhead|right now|live|track\\w*|flights?|papers?|toy|model kits?)\\b"
+  }
+ ],
+ "not_covered": [
   {
    "id": "vessels",
    "label": "Vessels a company runs",
    "source": "Coast Guard vessel records"
   },
   {
-   "id": "certifications",
-   "label": "US small-business certifications and supplier registrations",
-   "source": "SAM.gov entity records"
-  },
-  {
    "id": "school_budgets",
    "label": "School budgets and staffing",
    "source": "NCES"
-  },
-  {
-   "id": "medicare",
-   "label": "Star ratings of one health facility and drug company payments to doctors",
-   "source": "CMS"
   },
   {
    "id": "power_plants",

@@ -33,6 +33,15 @@ def test_the_page_matches_the_inventory() -> None:
     assert page == inventory.render(inventory.load()), "run check_gtm_sources.py --write"
 
 
+def _documented_company_source(data: dict[str, Any]) -> dict[str, Any]:
+    """Any entry will do, so building a source and removing it never breaks these tests."""
+    return next(
+        row
+        for row in data["sources"]
+        if row["evidence"] == "documented" and row["operations"][0]["kind"] == "organization"
+    )
+
+
 @pytest.mark.parametrize(
     ("change", "message"),
     [
@@ -45,7 +54,7 @@ def test_the_page_matches_the_inventory() -> None:
 )
 def test_a_mapping_that_does_not_fit_is_reported(change: dict[str, Any], message: str) -> None:
     data = copy.deepcopy(inventory.load())
-    source = next(row for row in data["sources"] if row["id"] == "sam-entities")
+    source = _documented_company_source(data)
     source["operations"][0] |= change
     assert any(message in problem for problem in inventory.check(data))
 
@@ -63,5 +72,5 @@ def test_a_mapping_that_does_not_fit_is_reported(change: dict[str, Any], message
 )
 def test_a_source_that_does_not_fit_is_reported(change: dict[str, Any], message: str) -> None:
     data = copy.deepcopy(inventory.load())
-    next(row for row in data["sources"] if row["id"] == "sam-entities").update(change)
+    _documented_company_source(data).update(change)
     assert any(message in problem for problem in inventory.check(data))

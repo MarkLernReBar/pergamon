@@ -41,6 +41,7 @@ from pergamon.private_files import write_private
 from pergamon.probe import plan_probe, run_probe
 from pergamon.providers.factory import build_adapters
 from pergamon.providers.lakehouse import (
+    import_faa_aircraft,
     import_fmcsa_fleets,
     import_form5500,
     import_osha_ita,
@@ -133,13 +134,13 @@ def _parser() -> argparse.ArgumentParser:
     probe.add_argument("--fresh", action="store_true", help="Bypass cached results")
     lh = subparsers.add_parser(
         "lakehouse",
-        help="Inspect or import local Parquet lakehouse stores (Form 5500, OSHA, FMCSA)",
+        help="Inspect or import local Parquet lakehouse stores (Form 5500, OSHA, FMCSA, FAA)",
     )
     lh_sub = lh.add_subparsers(dest="lakehouse_action", required=True)
     lh_status = lh_sub.add_parser("status", help="Show DuckDB and local store status")
     lh_status.add_argument("--store", type=Path, help="Override PERGAMON_LAKEHOUSE_DIR")
     lh_imp = lh_sub.add_parser("import", help="Convert a public CSV/ZIP into local Parquet")
-    lh_imp.add_argument("dataset", choices=["form5500", "osha-ita", "fmcsa-fleets"])
+    lh_imp.add_argument("dataset", choices=["form5500", "osha-ita", "fmcsa-fleets", "faa-aircraft"])
     lh_imp.add_argument("--file", required=True, type=Path, help="Downloaded public CSV or ZIP")
     lh_imp.add_argument("--store", type=Path, help="Target lakehouse directory")
     subparsers.add_parser("doctor", help="Check the install and available sources offline")
@@ -888,6 +889,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 "form5500": import_form5500,
                 "osha-ita": import_osha_ita,
                 "fmcsa-fleets": import_fmcsa_fleets,
+                "faa-aircraft": import_faa_aircraft,
             }
             receipt = importers[args.dataset](args.file, store)
             print(json.dumps(receipt, indent=2))

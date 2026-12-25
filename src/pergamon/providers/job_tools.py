@@ -90,6 +90,10 @@ Category = Literal[
     "moving_waste",
     "flooring_food",
     "restaurant",
+    "contracts",
+    "trucking",
+    "plant_quality",
+    "language_services",
 ]
 _FILE = "job_tools_patterns.json"
 _LIST_URL = f"https://github.com/MarkLernReBar/pergamon/blob/main/src/pergamon/data/{_FILE}"
@@ -132,7 +136,7 @@ class ToolsMentioned(BaseModel, extra="forbid", str_strip_whitespace=True):
     )
     categories: list[Category] = Field(
         default_factory=list,
-        max_length=27,
+        max_length=31,
         description=(
             "Look for the products in these categories. Names under products are added to them."
         ),
@@ -167,7 +171,7 @@ class ToolsList(BaseModel, extra="forbid", str_strip_whitespace=True):
         default=None, max_length=100, description="Part of a product or vendor name."
     )
     category: Category | None = None
-    limit: int = Field(default=400, ge=1, le=1_000)
+    limit: int = Field(default=800, ge=1, le=1_000)
 
 
 # The pattern file
@@ -178,6 +182,7 @@ class _Product:
     name: str
     vendor: str
     category: str
+    does: str  # Expensify and BambooHR share a category, but one does not replace the other.
     names: tuple[str, ...]
     pattern: re.Pattern[str]
     words: frozenset[str]  # A sentence without any of these cannot match.
@@ -229,16 +234,20 @@ def _near(kind: str | None) -> re.Pattern[str] | None:
     return re.compile(rf"(?<!\w)(?:{_data()['near'][kind]})(?!\w)", re.I) if kind else None
 
 
-def _name_pattern(names: Iterable[str], cased: bool, not_next: Iterable[str]) -> re.Pattern[str]:
-    spellings = {n for name in names for n in ((name, name.upper()) if cased else (name,))}
+def _name_pattern(names: Iterable[str], row: dict[str, Any]) -> re.Pattern[str]:
+    """``cased`` also takes capitals. ``exact`` does not, so a ZIP code is not the Zip product."""
+    capitals = row.get("cased") is True
+    spellings = {n for name in names for n in ((name, name.upper()) if capitals else (name,))}
     options = "|".join(
         r"[\s-]?".join(re.escape(part) for part in re.split(r"[\s-]", name))
         for name in sorted(spellings, key=lambda n: (-len(n), n))
     )
     # Not splunk.com, not an email address and not Elastic Load Balancing.
-    after = "".join(rf"|\W{{0,2}}{re.escape(word)}\b" for word in not_next)
-    ending = rf"(?!\w|\.(?:com|io|net|org|ai)\b{after})"
-    return re.compile(rf"(?<![\w@])(?:{options}){ending}", 0 if cased else re.I)
+    after = "".join(rf"|\W{{0,2}}{re.escape(word)}\b" for word in row.get("not_next", ()))
+    before = "".join(rf"(?<!\b{re.escape(word)}[\s-])" for word in row.get("not_prev", ()))
+    # A raised figure is a version or a footnote, as in JobBOSS\u00b2.
+    ending = rf"(?![^\W\u00b9\u00b2\u00b3]|\.(?:com|io|net|org|ai)\b{after})"
+    return re.compile(rf"(?<![\w@]){before}(?:{options}){ending}", 0 if "cased" in row else re.I)
 
 
 @cache
@@ -255,15 +264,14 @@ def _products() -> tuple[_Product, ...]:
             sellers = [row["vendor"], *row.get("sellers", ())]
             sellers += [] if "near" in row or "ad_near" in row else names
             pattern = (
-                re.compile(row["pattern"], re.I)
-                if "pattern" in row
-                else _name_pattern(names, "cased" in row, row.get("not_next", ()))
+                re.compile(row["pattern"], re.I) if "pattern" in row else _name_pattern(names, row)
             )
             found.append(
                 _Product(
                     name=row["name"],
                     vendor=row["vendor"],
                     category=category,
+                    does=row.get("does", category),
                     names=names,
                     pattern=pattern,
                     words=frozenset(words),
@@ -436,7 +444,8 @@ _TAG = re.compile(r"</?[a-z][^>]*>", re.I)
 _BULLET_SIGN = re.compile(r"^\s*(?:[•·▪●◦‣*–—-]|\d{1,2}[.)])\s+")
 _SENTENCE = re.compile(r"(?<=[.!?])\s+(?=[\"'(\[A-Z0-9])|\s+[•▪●◦‣]\s*")
 _NOT_AN_END = re.compile(
-    r"(?:^|[\s(])(?:e\.g|i\.e|vs|inc|ltd|corp|sr|jr|dr|mr|ms|st|no|approx|incl|u\.s|p\.m|a\.m)\.$",
+    r"(?:^|[\s(])(?:e\.g|i\.e|vs|inc|ltd|corp|sr|jr|dr|mr|ms|st|no|approx|incl|u\.s|p\.m|a\.m|"
+    r"(?-i:[JD]))\.$",  # J. D. Edwards.
     re.I,
 )
 
@@ -571,10 +580,12 @@ _LIST = rf"(?-i:(?:{_CAPITALS}(?:,? (?:and|or|&) |, ?| ?/ ?)){{0,8}})"
 _ASKS = re.compile(
     r"(?<!customer )(?<!user )(?<!guest )(?<!patient )(?<!employee )(?<!client )"
     r"\bexperiences?\b(?! (?:platforms?|designers?|teams?|layer)\b)|"
-    r"\b(?:experienced|proficien\w+|knowledge|knows?|familiar\w*|skills?|skilled|certifi\w+|"
-    r"expertise|expert|understanding|years of|"
+    r"\b(?:experienced|proficien\w+|knowledge|knows?|familiar\w*|skills?|skilled|"
+    r"certifi(?!cates?\b)\w+|"  # Filing certificates of insurance is work.
+    r"expertise|(?<!matter )expert|understanding|(?<!\band )years of|"
     r"years?['\u2019]? experience|\d\+? (?:or more )?years?|background|ability to|hands-on|"
-    r"must|required|requires?|"
+    r"must|(?<!\ball )(?<!\bany )(?<!\bensure )(?<!\bensuring )(?<!\bcomplete )"
+    r"(?<!\bcompleting )required|requires?|"
     r"preferred|preferably|a plus|bonus|nice to have|desired|desirable|exposure|"
     r"fluen\w+|competen\w+|comfortable|(?:solid|strong|working|good|firm) grasp|"
     r"trained (?:in|on|with)|track record|degree|"
@@ -582,7 +593,10 @@ _ASKS = re.compile(
     re.I,
 )
 _ASKS_HEADING = re.compile(
-    r"requir|qualif|you(?:'ll|\u2019ll)? (?:have|need|bring)|looking for|must|skills|experience|"
+    r"(?<!data )(?<!integration )requir|qualif|you(?:'ll|\u2019ll)? (?:have|need|bring)|"
+    r"looking for|must|skills|"
+    r"(?<!customer )(?<!guest )(?<!resident )(?<!community )(?<!patient )(?<!employee )"
+    r"(?<!tenant )(?<!member )(?<!client )(?<!people )experience|"
     r"nice to have|bonus|preferred|plus\b|about you\b|who you are|ideal|competenc|knowledge|"
     r"stand ?out|^(?:you )?have an?\b|"
     r"understanding|proficien|familiar|expertise",
@@ -597,7 +611,10 @@ _TASK_HEADING = re.compile(
 _USES_HEADING = re.compile(
     r"\bour (?:[\w-]+ ){0,3}(?:stack|tools?|toolset|systems?|software|environment|technolog\w+)\b|"
     r"\b(?:tech(?:nology|nical)?|security|software) stack\b|\b(?:tools|systems|software|tech\w*) "
-    r"(?:that )?(?:we|you(?:'ll|\u2019ll| will)?) (?:use|work)|\bwhat we use\b",
+    r"(?:that )?(?:we|you(?:'ll|\u2019ll| will)?) (?:use|work)|\bwhat we use\b|"
+    r"\b(?:tools|systems|software|platforms) to use\b|"
+    r"^(?:relevant|core|key|primary|company) (?:tools|systems|software|platforms|technolog\w+)\b"
+    r"(?:(?: and| &|,|/) ?(?:tools|systems|software|platforms|technolog\w+)\b)*$",
     re.I,
 )
 _DUTY_HEADING = re.compile(
@@ -610,18 +627,21 @@ _DUTY_HEADING = re.compile(
 )
 _TO_STOP = r"(?:[^.;]|\.(?=\w))"  # Up to the end of a sentence. Node.js is not the end of one.
 _WE_USE = re.compile(
-    r"\b(?:we|company|teams?|department|office|clinic|hospital|hotel|shop|plant|properties|"
-    r"property|locations?) (?:(?:currently|also|all|primarily|mainly|now) )?(?:uses?|using|runs?|"
+    r"\b(?:we|company|teams?|department|office|clinic|hospital|hotel|restaurant|shop|plant|"
+    r"properties|property|locations?) (?:(?:currently|also|all|primarily|mainly|now) )?"
+    r"(?:uses?|using|runs?|"
     r"rel(?:y|ies) on|operates?|operate on|leverages?|utili[sz]es?|standardi[sz]ed on|"
     r"ship|send|store|"
     r"track|manage|monitor|host|log|(?:is|are) on|(?:is|are) built on|"
     r"(?:is|are) (?:live|moving) (?:on|to)|moved to)\b|"
+    r"\b(?:data|records|information) (?:[\w-]+ ){0,4}(?:lives?|sits?) (?:in|on|across)\b|"
     rf"\bour {_TO_STOP}{{0,90}}\b(?:process(?:es)?|stack|systems?|tools?|toolset|infrastructure|"
     r"workflows|operations) (?:spans?|includes?|consists? of|runs? (?:on|through)|lives? in)\b",
     re.I,
 )
 _OUR_BEFORE = re.compile(
-    r"\bour (?!ideal|candidate|(?:clients?|customers?|partners?|investors?|competitors?)\b)"
+    r"\b(?:our|(?:the )?company['\u2019]s) (?!ideal|candidate|"
+    r"(?:clients?|customers?|partners?|investors?|competitors?)\b)"
     rf"{_TO_STOP}{{0,70}}$",
     re.I,
 )
@@ -638,17 +658,20 @@ _IN_USE_AFTER = re.compile(
     re.I,
 )
 _DUTY = re.compile(
-    r"^(?:(?:you(?:'ll|\u2019ll| will)|(?:the|this) (?:[\w-]+ ){1,4}will|will|responsible for|"
+    r"^(?:(?-i:[A-Z])[\w&/ -]{2,40}: )?"  # "Record keeping: Maintain service history in ..."
+    r"(?:(?:you(?:'ll|\u2019ll| will)|(?:the|this) (?:[\w-]+ ){1,4}will|will|responsible for|"
+    r"(?:the|this) (?:role|position|job)|"
     r"responsibilities include) (?:be )?(?:responsible for )?)?(?:\w+ly )?(?:help |assist with )?"
     r"(?:(?:administ|maint|monit|engin|ent|discov)er\w*|maintain\w*|manag\w+|operat(?:e|ing)|"
     r"configur\w+|tun(?:e|ing)|optimi[sz]\w+|own(?:ing)?|monitor(?:ing)?|support(?:ing)?|"
     r"us(?:e|ing)|utili[sz]\w+|leverag\w+|work(?:ing)?|process(?:ing)?|updat\w+|run(?:ning)?|"
+    r"set(?:ting)? up|verif\w+|issu(?:e|ing)|book(?:ing)?|serv(?:e|ing) as|"
     r"generat\w+|post(?:ing)?|reconcil\w+|prepar\w+|creat\w+|build(?:ing)?|develop(?:ing)?|"
     r"design(?:ing)?|writ(?:e|ing)|implement(?:ing)?|deploy(?:ing)?|integrat\w+|"
     r"troubleshoot(?:ing)?|lead(?:ing)?|overs(?:ee|eeing)|perform(?:ing)?|document(?:ing)?|"
     r"track(?:ing)?|schedul\w+|respond(?:ing)?|investigat\w+|triag\w+|analy[sz]\w+|review(?:ing)?|"
     r"ensur\w+|coordinat\w+|record(?:ing)?|input(?:ting)?|log(?:ging)?|dispatch(?:ing)?|"
-    r"complet\w+|upload(?:ing)?|pull(?:ing)?|act as|serve as|onboard(?:ing)?|handl\w+|"
+    r"complet\w+|upload(?:ing)?|pull(?:ing)?|act as|onboard(?:ing)?|handl\w+|"
     r"mov(?:e|ing)|conver(?:t|ting)|retir(?:e|ing)|"
     r"execut\w+|conduct(?:ing)?|automat\w+|migrat\w+|upgrad\w+|replac\w+|transition\w*|"
     r"appl(?:y|ying) (?:cash|payments?)|"
@@ -669,11 +692,16 @@ _NOT_AFTER = re.compile(
 _LIKENESS = re.compile(r"^[-\u2010\u2011](?:style|like|class|type)\b", re.I)
 _WANTED = re.compile(
     r"\b(?:plus|preferred|preferable|helpful|desired|desirable|useful|beneficial|bonus|advantage|"
-    r"nice to have|welcome)\b",
+    r"nice to have|welcome|great|ideal|valued|an? (?:big |strong |huge )?asset)\b",
     re.I,
 )
 _FOR_CLIENTS = re.compile(
-    r"\b(?:clients?|customers?)(?:'s?|\u2019s?|s['\u2019])\s+(?:[\w-]+ ){0,4}$|"
+    rf"\b(?:clients?|customers?)(?:'s?|\u2019s?|s['\u2019])\s+(?:[\w-]+ ){{0,4}}\(?{_LIST}$|"
+    rf"\b(?:client|customer)-(?:provided|owned|supplied) (?:[\w-]+ ){{0,3}}\(?{_LIST}$|"
+    r"\b(?:clients?|customers?) (?:will )?(?:provides?|supplies|supply) (?:an? |the )?$|"
+    r"\b(?:clients?|customers?) in (?:connecting|setting up|configuring)\b|"
+    r"\b(?:client|customer) (?:erp|ehr|emr|tms|wms|pms|accounting|source|legacy|existing)\b"
+    rf"(?: [\w-]+){{0,2}}(?: \(?(?:e\.g\.,?|such as|like|including))? ?\(?{_LIST}$|"
     r"\b(?:for|across) (?:our |multiple |various |several |many |external )*"
     r"(?:clients|customers)\b(?! success| service)|"
     r"\b(?:clients?|customers?) (?:through|across)\b|"
@@ -709,6 +737,7 @@ _AS_COMPANY = re.compile(
     r"\b(?:background|experience|work\w*|career|tenure) at (?:(?!\b(?:us(?:e|es|ing)|with|on|runs?|"
     r"running)\b)[^.;]){0,120}\b(?:such as|like|including|for example|e\.g\.),? "
     rf"{_LIST}$|"
+    rf"\bpartner(?:ship)? programs? \([^()]*$|"
     rf"(?<!\bin )\bpartnerships? with {_LIST}$|\b(?:alternatives? to|versus|vs\.?) {_LIST}$|"
     r"\b(?:sell|sold|compet|win|won|position|displac|battl)\w*\b[^.;]{0,60}\b(?:against|with|from) "
     rf"{_LIST}$|\b(?:re)?sell(?:s|ing)? (?:our |the )?{_LIST}$",
@@ -728,6 +757,7 @@ _COMPANY_AFTER = re.compile(
     re.I,
 )
 _CONNECTS = re.compile(
+    rf"\b(?:ehr|emr|pos|pms) integrations? \((?:e\.g\.,? |such as )?{_LIST}$|"
     r"\b(?:integrat\w+ (?:with|into|for)|connects (?:to|with)|connectors? (?:for|to)) "
     rf"{_LEAD}{_LIST}$|"
     r"\b(?:integrat|connect)\w* (?:our|the) (?:[\w-]+ ){0,3}(?:products?|platform|apps?|apis?) "
@@ -744,7 +774,7 @@ _SOLD_LINK = re.compile(
 _CHOICE_BEFORE = re.compile(
     r"\be\.g\b|\bsuch as\b|\bfor example\b|\b(?:one|any) (?:or more )?of\b|\(like |"
     r"\b(?:tool|system|software|platform|solution|provider|vendor|service|product|application|app|"
-    r"framework)s? like\b|\b(?:may|might|could|can) include\b",
+    r"framework|program)s? like\b|\b(?:may|might|could|can) include\b",
     re.I,
 )
 # "A degree or equivalent" and "a similar role" say nothing about the software.
@@ -755,15 +785,17 @@ _NOT_SOFTWARE = (
 _DEGREE = r"(?<!degree or )(?<!diploma or )(?<!ged or )(?<!education or )(?<!cpa or )"
 _CHOICE = re.compile(
     rf"\bsimilar\b{_NOT_SOFTWARE}|\betc\b|{_DEGREE}\bequivalent\b{_NOT_SOFTWARE}|"
-    r"\bcomparable\b|\band/or\b|\bfor example\W*$",
+    r"\bcomparable\b|\band/or\b|\bfor example\W*$|/ ?(?:other|similar)\b",
     re.I,
 )
 # "You will work across tools such as A, B and C" names what is there, not examples of it.
 _WORKS_IN = re.compile(
     r"\byou(?:'ll|\u2019ll| will) (?:use|work (?:across|in|with)) (?:[\w-]+ ){0,4}"
     rf"{_KINDS},? (?:such as|like|including) {_LIST}$|"
-    rf"\b(?:core|company|corporate|internal) (?:[\w-]+ ){{0,3}}{_KINDS},? "
+    rf"\b(?:core|company(?:['\u2019]s)?|corporate|internal) (?:[\w-]+ ){{0,3}}{_KINDS},? "
     rf"(?:such as|like|including) {_LIST}$|"
+    r"\b(?:administering|maintaining|operating|supporting|managing) (?:and \w+ing )?"
+    rf"(?:our|the|key|core|critical) (?:[\w-]+ ){{0,3}}{_KINDS},? including {_LIST}$|"
     r"^(?:you(?:'ll|\u2019ll| will) )?(?:help )?(?:administ|maintain|operat|support|manag)\w* "
     r"(?:(?!\b(?:us(?:e|ing)|via|through|with|in|leverag\w+|customers?|clients?)\b)[^.;]){0,120}"
     rf"\b{_KINDS},? (?:such as|like|including) {_LIST}$",
@@ -780,9 +812,11 @@ _EVERYDAY = re.compile(
     re.I,
 )
 _OTHER = (
-    r"(?:[A-Z0-9][\w.+&/-]*|similar|equivalent|others?|comparable|another|any|an?|related|like)\b"
+    r"(?:[A-Z0-9][\w.+&/-]*|similar|equivalent(?! experience\b)|"
+    r"others?|comparable|another|any|an?|related|like)\b"
 )
 _OR_AFTER = re.compile(
+    rf"^(?:(?:,| and|,? &) ?{_CAPITALS}){{0,8}},? and others\b|"
     rf"^(?:\s[A-Z][\w-]*){{0,2}}(?:\s*[,/]\s*[\w.+&'() -]{{1,40}}){{0,12}}[\s,)]*(?:and/)?\bor\s+"
     rf"(?:Microsoft\s+)?{_OTHER}"
 )
@@ -831,7 +865,8 @@ class _Mention:
 
 
 _IN_IT = re.compile(
-    rf"\b(?:in|into|via|through|uses?|using|runs?|(?:runs?|live|is|are|works?|chart) on) {_LIST}$",
+    r"\b(?:in|into|via|through|uses?|using|runs?|(?:runs?|live|is|are|works?|chart) on|"
+    rf"experience with) {_LIST}$",
     re.I,
 )
 # A capitalised everyday word straight after one of these is a product, whatever else is said.
@@ -851,8 +886,33 @@ _AFTER_COLON = re.compile(r"[:|]\s+$")
 _NAME_AFTER = re.compile(
     r"^ (?:Counsel?ling|Therapy|Wellness|Dental|Group|LLC|Inc|Partners|Capital|Ventures|Holdings|"
     r"Avenue|Ave|Street|St|Road|Rd|Lane|Plaza|Park|School|University|Church|Foundation|Restaurant|"
-    r"Cafe|Grill|Resort|Homes|Realty)\b"
+    r"Cafe|Grill|Resort|Homes|Realty|Media|Trucking|Transport|Brewing|Diagnostics|Airlines?)\b"
 )
+# "Mop the Breezeway after lunch" is a place. "The Epic team" and "a Toast or Square till" are not.
+_THING_BEFORE = re.compile(r"\b(?:the|an?|each|every|this|that|one|your) $", re.I)
+_THING_AFTER = re.compile(
+    r"^\W*$|^[.;:!?]|^,(?! [A-Z])|^ (?:(?:and|or)\b(?! [A-Z])|(?:in|on|at|of|for|to|by|with|from|"
+    r"behind|before|after|as|is|was|while|when|where)\b)"
+)
+# "Fortify our cloud" is an act, and "Dr. McLeod" is a person.
+_ACT_BEFORE = re.compile(r"\b(?:to|will|we|can|must) $", re.I)
+_ACT_AFTER = re.compile(r"^ (?:our|your|their|its|each|every|all|the)\b")
+_PERSON_BEFORE = re.compile(r"\b(?:Dr|Mr|Mrs|Ms|Prof|Judge)\.? $")
+# "Grade P6" and "40 M3" are a level and an amount.
+_SIZE_BEFORE = re.compile(r"\b(?:\d+|grade|levels?|band|tier|class) $", re.I)
+
+
+def _is_everyday(before: str, name: str, after: str) -> bool:
+    """Whether a word that is also a product is used here as a plain word or another name."""
+    return bool(
+        _NAME_AFTER.search(after)
+        or _PERSON_BEFORE.search(before)
+        or (_THING_BEFORE.search(before) and _THING_AFTER.search(after))
+        or (_ACT_BEFORE.search(before) and _ACT_AFTER.search(after))
+        or (re.search(r"\d", name) and _SIZE_BEFORE.search(before))
+    )
+
+
 # At the start of a sentence Ramp, Track or Toast is a verb unless it is followed like this.
 _NAME_FIRST = re.compile(
     r"^\W*$|^\s*[,/] ?[A-Z]|^ (?:and|or) [A-Z]|^ (?:[A-Z]\w* )?(?:experience|knowledge|skills?|"
@@ -868,16 +928,17 @@ def _hits(
     ``own`` holds everyday words that are also the employer's own name.
     """
     index = _by_word()
-    words = re.findall(r"\w+", sentence.casefold())
+    words = re.findall(r"[^\W\u00b9\u00b2\u00b3]+", sentence.casefold())
     seen = dict.fromkeys(p for w in {*words} & index.keys() for p in index[w])
     found: dict[tuple[int, int], _Product] = {}
+    unsure: list[tuple[int, int, _Product]] = []
     for product in seen:
         everyday = product.near or product.ad_near
         fits_ad = not product.ad_near or product.ad_near.search(ad.text)
         for match in product.pattern.finditer(sentence):
             start, end = match.span()
             before, after = sentence[:start], sentence[end:]
-            if everyday and (_NAME_AFTER.search(after) or match[0].casefold() in own):
+            if everyday and (match[0].casefold() in own or _is_everyday(before, match[0], after)):
                 continue
             opens = (start == 0 and not first) or _AFTER_COLON.search(before)
             if product.not_first and opens and not _NAME_FIRST.search(after):
@@ -896,7 +957,10 @@ def _hits(
             if fits_ad and (product.near is None or said or product.near.search(around)):
                 found[start, end] = product
             elif start and not product.is_city:
-                ad.unsure.setdefault(product.name, _shorten(sentence, start, end))
+                unsure.append((start, end, product))
+    for start, end, product in unsure:
+        if not any(a < end and start < b for a, b in found):  # M3 in "Infor M3" is settled.
+            ad.unsure.setdefault(product.name, _shorten(sentence, start, end))
     return [
         (start, end, product)
         for (start, end), product in sorted(found.items())
@@ -1020,7 +1084,8 @@ def _shorten(sentence: str, start: int, end: int) -> str:
 _CLIENT_ROLE = re.compile(
     r"\b(?:account executive|sales engineer|"
     r"solutions? (?:\w+ ){0,2}(?:engineer\w*|architect|consultant|manager)|"
-    r"pre-?sales|customer (?:success|engineer|activation|onboarding)|consult(?:ant|ing)|"
+    r"pre-?sales|customer (?:success|engineer|activation|onboarding)|"
+    r"(?<!leasing )(?<!sales )(?<!housing )(?<!design )(?<!comfort )consultant|consulting|"
     r"professional services|forward deployed|technical account manager|"
     r"implementation (?:\w+ )?(?:manager|specialist|engineer|lead)|manager, implementations?|"
     r"partner (?:engineer|manager|solutions?))\b",
@@ -1060,7 +1125,7 @@ def _mentions(
     for number, (heading, sentence) in enumerate(ad.lines):
         hits = _hits(ad, heading, sentence, number == 0, own)
         for start, end, product in hits:
-            rivals = {p.name for *_, p in hits if p.category == product.category}
+            rivals = {p.name for *_, p in hits if p.does == product.does}
             how, reason = _how_named(
                 heading, sentence, start, end, len(rivals) - 1, number == 0, ours
             )
@@ -1116,11 +1181,13 @@ _OWN_PRODUCT = "The employer makes or sells it, so naming it does not show that 
 
 def _own_words(names: set[str], keys: set[str]) -> frozenset[str]:
     """Everyday product words that open the name of an employer that does not sell the product."""
+    sold = {word.casefold() for p in _products() if p.sellers & keys for word in p.names}
     return frozenset(
         word.casefold()
         for product in _products()
         if (product.near or product.ad_near) and not product.sellers & keys
         for word in product.names
+        if word.casefold() not in sold  # M3 sells M3, and Infor sells another M3.
         if any(re.match(rf"{re.escape(word)}\b", name, re.I) for name in names)
     )
 

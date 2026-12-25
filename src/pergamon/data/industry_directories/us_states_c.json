@@ -1,0 +1,7982 @@
+[
+  {
+    "id": "mo-adult-day-care",
+    "name": "Missouri licensed adult day care centers",
+    "publisher": "Missouri Department of Health and Senior Services",
+    "homepage": "https://data.mo.gov/d/bf4t-a367",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "MO"
+    ],
+    "industries": {
+      "624120": {
+        "words": [
+          "adult day care centers",
+          "adult day programs"
+        ]
+      }
+    },
+    "reader": "socrata",
+    "base": "https://data.mo.gov",
+    "dataset": "bf4t-a367",
+    "key_column": "adcfacid",
+    "name_column": "adcname",
+    "columns": {
+      "address.street": "adcaddresscenter",
+      "address.city": "adccity",
+      "address.postal_code": {
+        "source": [
+          "adczip"
+        ],
+        "pattern": "^(\\d{5})"
+      },
+      "county": "adccounty",
+      "phone": "adcphone",
+      "parent": {
+        "source": [
+          "providername"
+        ],
+        "pattern": "(?i)^(.*\\b(?:LLC|L\\.L\\.C|INC|CORP|CORPORATION|COMPANY|CO|LTD|LP|LLP|LC|PLLC|PC)\\b.*)$"
+      },
+      "license.number": "adcfacid",
+      "size.capacity": "maxcap"
+    },
+    "place_columns": {
+      "postal_code": "adczip"
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone"
+    ],
+    "limits": "The list has no status column, so every row counts as open. No website or email. The operator is shown only when its name has a company word.",
+    "counted": 169,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "mo-surgery-centers",
+    "name": "Missouri licensed ambulatory surgery centers",
+    "publisher": "Missouri Department of Health and Senior Services",
+    "homepage": "https://data.mo.gov/d/qjj2-mrxw",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "MO"
+    ],
+    "industries": {
+      "621493": {
+        "words": [
+          "surgery centers",
+          "ambulatory surgery centers",
+          "outpatient surgery centers"
+        ]
+      }
+    },
+    "reader": "socrata",
+    "base": "https://data.mo.gov",
+    "dataset": "qjj2-mrxw",
+    "key_column": "state_license_number",
+    "name_column": "facility_name",
+    "columns": {
+      "address.street": "address",
+      "address.city": "city",
+      "address.region": "state",
+      "address.postal_code": {
+        "source": [
+          "zip"
+        ],
+        "pattern": "^(\\d{5})"
+      },
+      "county": "county",
+      "phone": "phone",
+      "email": "email_address",
+      "license.number": "state_license_number",
+      "license.expires": {
+        "source": [
+          "state_license_expiration_date"
+        ],
+        "date": "%m/%d/%Y"
+      },
+      "facts.medicare_number": "cms_provider_number",
+      "facts.accredited": "accredited"
+    },
+    "active_until": {
+      "source": [
+        "state_license_expiration_date"
+      ],
+      "date": "%m/%d/%Y"
+    },
+    "place_columns": {
+      "postal_code": "zip"
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone"
+    ],
+    "limits": "Most email addresses belong to a named person, so few are shown. No website.",
+    "counted": 120,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "mo-dialysis-centers",
+    "name": "Missouri dialysis centers",
+    "publisher": "Missouri Department of Health and Senior Services",
+    "homepage": "https://data.mo.gov/d/iqy7-7sid",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "MO"
+    ],
+    "industries": {
+      "621492": {
+        "words": [
+          "dialysis centers",
+          "kidney dialysis centers"
+        ]
+      }
+    },
+    "reader": "socrata",
+    "base": "https://data.mo.gov",
+    "dataset": "iqy7-7sid",
+    "key_column": "cms_provider_number",
+    "name_column": "facility_name",
+    "columns": {
+      "address.street": "address",
+      "address.city": "city",
+      "address.region": "state",
+      "address.postal_code": {
+        "source": [
+          "zip"
+        ],
+        "pattern": "^(\\d{5})"
+      },
+      "county": "county",
+      "phone": "phone",
+      "email": "email_address",
+      "facts.medicare_number": "cms_provider_number"
+    },
+    "place_columns": {
+      "postal_code": "zip"
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone"
+    ],
+    "limits": "Centers certified for Medicare. The list has no status column, so every row counts as open. Most email addresses belong to a named person, so few are shown.",
+    "counted": 149,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "mo-hospitals",
+    "name": "Missouri licensed hospitals",
+    "publisher": "Missouri Department of Health and Senior Services",
+    "homepage": "https://data.mo.gov/d/q8me-hzr8",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "MO"
+    ],
+    "industries": {
+      "622110": {
+        "words": [
+          "hospitals",
+          "general hospitals"
+        ],
+        "where": {
+          "hospital_license_type": [
+            "General Acute Care Hospital",
+            "Other Hospital Type"
+          ]
+        }
+      },
+      "622210": {
+        "words": [
+          "psychiatric hospitals",
+          "mental health hospitals"
+        ],
+        "where": {
+          "hospital_license_type": "Psychiatric Hospital"
+        }
+      },
+      "622310": {
+        "words": [
+          "rehabilitation hospitals",
+          "specialty hospitals"
+        ],
+        "where": {
+          "hospital_license_type": "Rehabilitation Hospital"
+        }
+      }
+    },
+    "reader": "socrata",
+    "base": "https://data.mo.gov",
+    "dataset": "q8me-hzr8",
+    "key_column": "facility_id",
+    "name_column": "facility_name",
+    "columns": {
+      "address.street": "address",
+      "address.city": "city",
+      "address.region": "state",
+      "address.postal_code": {
+        "source": [
+          "zip"
+        ],
+        "pattern": "^(\\d{5})"
+      },
+      "county": "county",
+      "phone": "phone",
+      "services": "hospital_license_type",
+      "license.number": "dhss_license",
+      "license.expires": "current_license_expiration",
+      "size.beds": "total_beds_licensed_for_this",
+      "facts.medicare_number": "cms_provider_number",
+      "facts.critical_access": "critacchosp",
+      "facts.accreditation": "accredbody"
+    },
+    "place_columns": {
+      "postal_code": "zip"
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone"
+    ],
+    "limits": "Eight youth psychiatric treatment facilities are on the list too, without a trade. No website or email.",
+    "counted": 160,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "mo-long-term-care-homes",
+    "name": "Missouri licensed long-term care homes",
+    "publisher": "Missouri Department of Health and Senior Services",
+    "homepage": "https://data.mo.gov/d/fenu-sipv",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "MO"
+    ],
+    "industries": {
+      "623110": {
+        "words": [
+          "nursing homes",
+          "skilled nursing facilities"
+        ],
+        "where": {
+          "level_of_care": [
+            "SNF",
+            "ICF"
+          ]
+        }
+      },
+      "623312": {
+        "words": [
+          "assisted living facilities",
+          "residential care homes",
+          "senior homes"
+        ],
+        "where": {
+          "level_of_care": [
+            "ALF",
+            "ALF**",
+            "RCF",
+            "RCF*"
+          ]
+        }
+      }
+    },
+    "reader": "socrata",
+    "base": "https://data.mo.gov",
+    "dataset": "fenu-sipv",
+    "key_column": [
+      "facility_number",
+      "level_of_care_code"
+    ],
+    "name_column": "facility_name",
+    "columns": {
+      "address.street": "address",
+      "address.city": "city",
+      "address.postal_code": {
+        "source": [
+          "zip_code"
+        ],
+        "pattern": "^(\\d{5})"
+      },
+      "county": "county",
+      "phone": "facility_phone_number",
+      "services": {
+        "source": [
+          "level_of_care"
+        ],
+        "values": {
+          "SNF": "Skilled nursing facility",
+          "ICF": "Intermediate care facility",
+          "ALF": "Assisted living facility",
+          "ALF**": "Assisted living facility that may keep residents who need help to leave",
+          "RCF": "Residential care facility",
+          "RCF*": "Residential care facility, former level II"
+        }
+      },
+      "license.number": "fcilicensenumber",
+      "license.expires": "license_expiration",
+      "size.beds": "capacity",
+      "parent": {
+        "source": [
+          "entity_name"
+        ],
+        "pattern": "(?i)^(.*\\b(?:LLC|L\\.L\\.C|INC|CORP|CORPORATION|COMPANY|CO|LTD|LP|LLP|LC|PLLC|PC)\\b.*)$"
+      },
+      "facts.owner_type": "definition",
+      "facts.medicare_number": "certification"
+    },
+    "active_until": "license_expiration",
+    "place_columns": {
+      "postal_code": "zip_code"
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone"
+    ],
+    "limits": "A home with two levels of care has two rows. The operator is shown only when its name has a company word. No website or email.",
+    "counted": 1102,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "mo-hospices",
+    "name": "Missouri certified hospices",
+    "publisher": "Missouri Department of Health and Senior Services",
+    "homepage": "https://data.mo.gov/d/grft-acku",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "MO"
+    ],
+    "industries": {
+      "621610": {
+        "words": [
+          "hospices",
+          "hospice agencies"
+        ]
+      }
+    },
+    "reader": "socrata",
+    "base": "https://data.mo.gov",
+    "dataset": "grft-acku",
+    "repeats": true,
+    "key_column": "licnumber",
+    "name_column": "facname",
+    "columns": {
+      "address.street": "address",
+      "address.city": "city",
+      "address.region": "state",
+      "address.postal_code": {
+        "source": [
+          "zip"
+        ],
+        "pattern": "^(\\d{5})"
+      },
+      "phone": "phone",
+      "county": "facilities_county",
+      "license.number": "licnumber",
+      "license.expires": "licyrexpires"
+    },
+    "active_until": "licyrexpires",
+    "place_columns": {
+      "postal_code": "zip"
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone"
+    ],
+    "limits": "In-state hospices. The file is from September 2026, so an agency that renewed since then is missing until the next file. The county is the office, not every county served.",
+    "counted": 95,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "mo-home-health-agencies",
+    "name": "Missouri certified home health agencies",
+    "publisher": "Missouri Department of Health and Senior Services",
+    "homepage": "https://data.mo.gov/d/3dcz-79am",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "MO"
+    ],
+    "industries": {
+      "621610": {
+        "words": [
+          "home health agencies",
+          "home health care"
+        ]
+      }
+    },
+    "reader": "socrata",
+    "base": "https://data.mo.gov",
+    "dataset": "3dcz-79am",
+    "repeats": true,
+    "key_column": "licnumber",
+    "name_column": "facname",
+    "columns": {
+      "address.street": "address",
+      "address.city": "city",
+      "address.region": "state",
+      "address.postal_code": {
+        "source": [
+          "zip"
+        ],
+        "pattern": "^(\\d{5})"
+      },
+      "phone": "phone",
+      "county": "facilities_county",
+      "license.number": "licnumber",
+      "license.expires": "licyrexpires"
+    },
+    "active_until": "licyrexpires",
+    "place_columns": {
+      "postal_code": "zip"
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone"
+    ],
+    "limits": "In-state agencies. The file is from September 2026, so an agency that renewed since then is missing until the next file. The county is the office, not every county served.",
+    "counted": 88,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "mo-home-health-from-other-states",
+    "name": "Home health agencies from other states certified in Missouri",
+    "publisher": "Missouri Department of Health and Senior Services",
+    "homepage": "https://data.mo.gov/d/gwbj-nw4k",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "MO"
+    ],
+    "industries": {
+      "621610": {
+        "words": [
+          "home health agencies",
+          "home health care"
+        ]
+      }
+    },
+    "reader": "socrata",
+    "base": "https://data.mo.gov",
+    "dataset": "gwbj-nw4k",
+    "repeats": true,
+    "key_column": "licnumber",
+    "name_column": "facname",
+    "columns": {
+      "address.street": "address",
+      "address.city": "city",
+      "address.region": "state",
+      "address.postal_code": {
+        "source": [
+          "zip"
+        ],
+        "pattern": "^(\\d{5})"
+      },
+      "phone": "phone",
+      "county": "facilities_county",
+      "license.number": "licnumber",
+      "license.expires": "licyrexpires"
+    },
+    "active_until": "licyrexpires",
+    "place_columns": {
+      "postal_code": "zip"
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone"
+    ],
+    "limits": "Agencies with an office outside Missouri that serve Missouri counties. The file is from September 2026, so an agency that renewed since then is missing until the next file. The county is the office, not every county served.",
+    "counted": 9,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "mo-outpatient-physical-therapy",
+    "name": "Missouri outpatient physical therapy providers",
+    "publisher": "Missouri Department of Health and Senior Services",
+    "homepage": "https://data.mo.gov/d/a7u4-7njw",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "MO"
+    ],
+    "industries": {
+      "621340": {
+        "words": [
+          "physical therapy clinics",
+          "physical therapists",
+          "outpatient rehabilitation clinics"
+        ]
+      }
+    },
+    "reader": "socrata",
+    "base": "https://data.mo.gov",
+    "dataset": "a7u4-7njw",
+    "key_column": [
+      "facname",
+      "address"
+    ],
+    "name_column": "facname",
+    "columns": {
+      "address.street": "address",
+      "address.city": "city",
+      "address.region": "state",
+      "address.postal_code": {
+        "source": [
+          "zip"
+        ],
+        "pattern": "^(\\d{5})"
+      },
+      "county": "county",
+      "phone": "phone"
+    },
+    "place_columns": {
+      "postal_code": "zip"
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone"
+    ],
+    "limits": "Only the few clinics that Medicare certifies as rehabilitation agencies, not every physical therapy practice. The file is from September 2026.",
+    "counted": 31,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "mo-ambulance-services",
+    "name": "Missouri licensed ground ambulance services",
+    "publisher": "Missouri Department of Health and Senior Services",
+    "homepage": "https://data.mo.gov/d/e7p8-a69d",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "MO"
+    ],
+    "industries": {
+      "621910": {
+        "words": [
+          "ambulance services",
+          "ambulance companies",
+          "emergency medical services"
+        ]
+      }
+    },
+    "reader": "socrata",
+    "base": "https://data.mo.gov",
+    "dataset": "e7p8-a69d",
+    "repeats": true,
+    "key_column": "service_license_number",
+    "name_column": "service_name",
+    "columns": {
+      "address.street": {
+        "source": [
+          "service_street_1",
+          "service_street_2"
+        ]
+      },
+      "address.city": "service_city",
+      "address.region": "service_state",
+      "address.postal_code": {
+        "source": [
+          "service_postal_code"
+        ],
+        "pattern": "^(\\d{5})"
+      },
+      "county": "service_county",
+      "phone": "service_phone",
+      "email": "service_email",
+      "license.number": "service_license_number"
+    },
+    "place_columns": {
+      "postal_code": "service_postal_code"
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone"
+    ],
+    "limits": "Many are ambulance districts, fire departments and hospitals, not companies. The file is from September 2026 and has no expiry date.",
+    "counted": 219,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "mo-air-ambulance-services",
+    "name": "Missouri licensed air ambulance services",
+    "publisher": "Missouri Department of Health and Senior Services",
+    "homepage": "https://data.mo.gov/d/6xq5-em5d",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "MO"
+    ],
+    "industries": {
+      "621910": {
+        "words": [
+          "air ambulance services",
+          "medical helicopters",
+          "air ambulance companies"
+        ]
+      }
+    },
+    "reader": "socrata",
+    "base": "https://data.mo.gov",
+    "dataset": "6xq5-em5d",
+    "repeats": true,
+    "key_column": "certification_number",
+    "name_column": "service_name",
+    "columns": {
+      "address.street": {
+        "source": [
+          "service_street_1",
+          "service_street_2"
+        ]
+      },
+      "address.city": "service_city",
+      "address.region": "service_state",
+      "address.postal_code": {
+        "source": [
+          "service_postal_code"
+        ],
+        "pattern": "^(\\d{5})"
+      },
+      "county": "service_county",
+      "phone": "service_phone",
+      "email": "service_email",
+      "license.number": "certification_number"
+    },
+    "place_columns": {
+      "postal_code": "service_postal_code"
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone"
+    ],
+    "limits": "The file is from September 2026 and has no expiry date. One operator can hold several certificates.",
+    "counted": 12,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "mo-ems-training-entities",
+    "name": "Missouri accredited EMS training entities",
+    "publisher": "Missouri Department of Health and Senior Services",
+    "homepage": "https://data.mo.gov/d/2ywx-aupj",
+    "kind": "certification",
+    "country": "US",
+    "regions": [
+      "MO"
+    ],
+    "industries": {
+      "611519": {
+        "words": [
+          "EMT training schools",
+          "paramedic schools",
+          "EMS training providers"
+        ]
+      }
+    },
+    "reader": "socrata",
+    "base": "https://data.mo.gov",
+    "dataset": "2ywx-aupj",
+    "repeats": true,
+    "key_column": "service_license_number",
+    "name_column": "service_name",
+    "columns": {
+      "address.street": {
+        "source": [
+          "service_street_1",
+          "service_street_2"
+        ]
+      },
+      "address.city": "service_city",
+      "address.region": "service_state",
+      "address.postal_code": {
+        "source": [
+          "service_postal_code"
+        ],
+        "pattern": "^(\\d{5})"
+      },
+      "county": "service_county",
+      "phone": "service_phone",
+      "email": "service_email",
+      "license.number": "service_license_number"
+    },
+    "place_columns": {
+      "postal_code": "service_postal_code"
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone"
+    ],
+    "limits": "Many are fire departments, ambulance districts and hospitals that train their own staff. The file is from September 2026.",
+    "counted": 238,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "mo-nurse-aide-schools",
+    "name": "Missouri schools approved to train nurse aides",
+    "publisher": "Missouri Department of Health and Senior Services",
+    "homepage": "https://data.mo.gov/d/gpu9-fbb2",
+    "kind": "certification",
+    "country": "US",
+    "regions": [
+      "MO"
+    ],
+    "industries": {
+      "611519": {
+        "words": [
+          "nurse aide training schools",
+          "CNA schools",
+          "nursing assistant schools"
+        ]
+      }
+    },
+    "reader": "socrata",
+    "base": "https://data.mo.gov",
+    "dataset": "gpu9-fbb2",
+    "key_column": [
+      "training_agency_name",
+      "street_address"
+    ],
+    "name_column": "training_agency_name",
+    "columns": {
+      "address.street": "street_address",
+      "address.city": "city",
+      "phone": "phone_number",
+      "license.expires": "expiration_date"
+    },
+    "active_until": "expiration_date",
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone"
+    ],
+    "limits": "Schools and colleges. Approvals that ended are left out. No ZIP code, website or email.",
+    "counted": 88,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "mo-nurse-aide-training-homes",
+    "name": "Missouri nursing homes approved to train nurse aides",
+    "publisher": "Missouri Department of Health and Senior Services",
+    "homepage": "https://data.mo.gov/d/hcm8-fbau",
+    "kind": "certification",
+    "country": "US",
+    "regions": [
+      "MO"
+    ],
+    "industries": {
+      "611519": {
+        "words": [
+          "CNA training sites",
+          "nurse aide training nursing homes"
+        ]
+      }
+    },
+    "reader": "socrata",
+    "base": "https://data.mo.gov",
+    "dataset": "hcm8-fbau",
+    "key_column": [
+      "training_agency_name",
+      "street_address"
+    ],
+    "name_column": "training_agency_name",
+    "columns": {
+      "address.street": "street_address",
+      "address.city": "city",
+      "phone": "phone_number",
+      "license.expires": "expiration_date"
+    },
+    "active_until": "expiration_date",
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone"
+    ],
+    "limits": "These are nursing homes and hospitals that train nurse aides. Approvals that ended are left out. No ZIP code, website or email.",
+    "counted": 218,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "mo-medication-technician-schools",
+    "name": "Missouri agencies approved to train medication technicians",
+    "publisher": "Missouri Department of Health and Senior Services",
+    "homepage": "https://data.mo.gov/d/x55k-yns3",
+    "kind": "certification",
+    "country": "US",
+    "regions": [
+      "MO"
+    ],
+    "industries": {
+      "611519": {
+        "words": [
+          "medication technician schools",
+          "CMT training agencies"
+        ]
+      }
+    },
+    "reader": "socrata",
+    "base": "https://data.mo.gov",
+    "dataset": "x55k-yns3",
+    "key_column": [
+      "training_agency_name",
+      "address"
+    ],
+    "name_column": "training_agency_name",
+    "columns": {
+      "address.street": "address",
+      "address.city": "city",
+      "phone": "phone_number",
+      "license.expires": "expiration_date"
+    },
+    "active_until": "expiration_date",
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone"
+    ],
+    "limits": "Schools and care homes. Approvals that ended are left out. No ZIP code, website or email.",
+    "counted": 31,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "mo-lodging",
+    "name": "Missouri licensed hotels and lodging",
+    "publisher": "Missouri Department of Health and Senior Services",
+    "homepage": "https://data.mo.gov/d/cae7-z4c6",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "MO"
+    ],
+    "industries": {
+      "721110": {
+        "words": [
+          "hotels",
+          "motels",
+          "inns",
+          "lodging"
+        ]
+      }
+    },
+    "reader": "socrata",
+    "base": "https://data.mo.gov",
+    "dataset": "cae7-z4c6",
+    "key_column": [
+      "establishment_name",
+      "establishment_address"
+    ],
+    "name_column": "establishment_name",
+    "columns": {
+      "address.street": "establishment_address",
+      "address.city": "establishment_city",
+      "address.region": "establishment_state",
+      "address.postal_code": "establishment_zip",
+      "county": "county",
+      "phone": "telephone",
+      "license.status": "facility_status"
+    },
+    "active": [
+      {
+        "column": "facility_status",
+        "op": "in",
+        "value": [
+          "Active",
+          "New"
+        ]
+      }
+    ],
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone"
+    ],
+    "limits": "Hotels, motels, resorts and bed and breakfasts are not told apart. The file is from June 2026. Places with a pending or closed status are left out.",
+    "counted": 1262,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "mo-alcohol-licenses",
+    "name": "Missouri active alcohol licenses",
+    "publisher": "Missouri Division of Alcohol and Tobacco Control",
+    "homepage": "https://data.mo.gov/d/yyhn-562y",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "MO"
+    ],
+    "industries": {
+      "722410": {
+        "words": [
+          "bars and restaurants with a liquor license",
+          "bars",
+          "taverns"
+        ],
+        "where": {
+          "primary_type": [
+            "Retail by Drink",
+            "Retail by Drink - Resort",
+            "Beer & Light Wine by Drink",
+            "Beer by Drink",
+            "Retail by Drink - Boat",
+            "Retail by Drink - Railroad",
+            "Retail by Drink - Entertainment District (KC)",
+            "Retail by Drink - Seasonal Resort",
+            "Retail by Drink - Mall",
+            "Missouri Produced Wine by the Drink"
+          ]
+        }
+      },
+      "4453": {
+        "words": [
+          "stores that sell alcohol",
+          "liquor stores",
+          "package stores"
+        ],
+        "where": {
+          "primary_type": [
+            "Original Package Liquor",
+            "Original Package - Beer Only"
+          ]
+        }
+      },
+      "813410": {
+        "words": [
+          "private clubs",
+          "veterans clubs",
+          "fraternal lodges"
+        ],
+        "where": {
+          "primary_type": "Retail by Drink - Tax Exempt"
+        }
+      },
+      "312120": {
+        "words": [
+          "breweries",
+          "microbreweries"
+        ],
+        "where": {
+          "primary_type": "Microbrewery"
+        }
+      },
+      "312130": {
+        "words": [
+          "wineries",
+          "wine makers"
+        ],
+        "where": {
+          "primary_type": [
+            "Domestic Winery",
+            "Wine Direct Shipper"
+          ]
+        }
+      },
+      "312140": {
+        "words": [
+          "liquor manufacturers",
+          "distilleries"
+        ],
+        "where": {
+          "primary_type": [
+            "Liquor Manufacturer Solicitor",
+            "22% Manufacturer Solicitor"
+          ]
+        }
+      },
+      "424820": {
+        "words": [
+          "wine and spirits wholesalers",
+          "liquor wholesalers",
+          "alcohol distributors"
+        ],
+        "where": {
+          "primary_type": [
+            "Liquor Wholesale Solicitor",
+            "22% Wholesale Solicitor"
+          ]
+        }
+      },
+      "722320": {
+        "words": [
+          "caterers with a liquor license",
+          "caterers"
+        ],
+        "where": {
+          "secondary_type": [
+            "Annual Unlimited Caterer",
+            "Annual 50 Event Caterer"
+          ]
+        }
+      }
+    },
+    "reader": "socrata",
+    "base": "https://data.mo.gov",
+    "dataset": "yyhn-562y",
+    "repeats": true,
+    "key_column": "primary_license",
+    "name_column": "dbaname",
+    "columns": {
+      "address.street": {
+        "source": [
+          "street_number",
+          "street"
+        ]
+      },
+      "address.city": "city",
+      "address.region": "state",
+      "address.postal_code": "zipcode",
+      "county": "county",
+      "phone": "phone_number",
+      "parent": {
+        "source": [
+          "licensee"
+        ],
+        "pattern": "(?i)^(.*\\b(?:LLC|L\\.L\\.C|INC|CORP|CORPORATION|COMPANY|CO|LTD|LP|LLP|LC|PLLC|PC)\\b.*)$"
+      },
+      "license.number": "primary_license",
+      "license.type": "primary_type"
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone"
+    ],
+    "limits": "The name is the trading name. The licensee is shown only when it has a company word. Bars and restaurants hold the same license, and grocery stores and gas stations hold the same license as liquor stores. Wine direct shippers and many manufacturers are in other states.",
+    "counted": 14873,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "mo-tobacco-licensees",
+    "name": "Missouri cigarette and tobacco wholesale licensees",
+    "publisher": "Missouri Department of Revenue",
+    "homepage": "https://data.mo.gov/d/inpf-ekav",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "MO"
+    ],
+    "industries": {
+      "424940": {
+        "words": [
+          "tobacco wholesalers",
+          "cigarette wholesalers",
+          "tobacco distributors"
+        ]
+      }
+    },
+    "reader": "socrata",
+    "base": "https://data.mo.gov",
+    "dataset": "inpf-ekav",
+    "key_column": "license_number",
+    "name_column": "licensee_name",
+    "columns": {
+      "address.street": "mailing_address",
+      "address.city": {
+        "source": [
+          "mailing_address"
+        ],
+        "pattern": "(?:^|,)\\s*([^,\\d]+?),?\\s+[A-Z][A-Za-z]\\.?,?\\s+\\d{5}"
+      },
+      "address.region": {
+        "source": [
+          "mailing_address"
+        ],
+        "pattern": "\\b([A-Z][A-Za-z])\\.?,?\\s+\\d{5}(?:-?\\d{4})?\\s*$"
+      },
+      "address.postal_code": {
+        "source": [
+          "mailing_address"
+        ],
+        "pattern": "(\\d{5})(?:-?\\d{4})?\\s*$"
+      },
+      "license.number": "license_number",
+      "facts.cigarettes": "cigarette",
+      "facts.other_tobacco": "other_tobacco_products",
+      "facts.also_retailer": "retailer"
+    },
+    "always": [
+      "name",
+      "street"
+    ],
+    "limits": "The street field holds the whole mailing address, which may not be the place of business. The city is missing in about one row in four. About half also sell to the public. No phone or website.",
+    "counted": 317,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "mo-motor-fuel-licensees",
+    "name": "Missouri motor fuel distributors and suppliers",
+    "publisher": "Missouri Department of Revenue",
+    "homepage": "https://data.mo.gov/d/kf27-upwz",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "MO"
+    ],
+    "industries": {
+      "424720": {
+        "words": [
+          "fuel distributors",
+          "petroleum distributors",
+          "gasoline distributors"
+        ],
+        "where": {
+          "activity_type_s": "*D*"
+        }
+      },
+      "424710": {
+        "words": [
+          "fuel suppliers",
+          "petroleum suppliers"
+        ],
+        "where": {
+          "activity_type_s": [
+            "*S*",
+            "*P*"
+          ]
+        }
+      }
+    },
+    "reader": "socrata",
+    "base": "https://data.mo.gov",
+    "dataset": "kf27-upwz",
+    "key_column": "license_number",
+    "name_column": "dba_company_name",
+    "columns": {
+      "address.street": "mailing_address",
+      "address.city": "city",
+      "address.region": "state",
+      "address.postal_code": {
+        "source": [
+          "zip_code"
+        ],
+        "pattern": "^(\\d{5})"
+      },
+      "license.number": "license_number",
+      "license.type": "activity_type_s",
+      "license.status": "status"
+    },
+    "active": [
+      {
+        "column": "status",
+        "op": "starts_with",
+        "value": "ACTIVE"
+      },
+      {
+        "column": "activity_type_s",
+        "op": "ne",
+        "value": "C"
+      },
+      {
+        "column": "activity_type_s",
+        "op": "ne",
+        "value": "T"
+      }
+    ],
+    "place_columns": {
+      "postal_code": "zip_code"
+    },
+    "always": [
+      "name",
+      "street",
+      "city"
+    ],
+    "limits": "The address is for mail. The publisher does not explain its letters: D is read as distributor, S as supplier and P as permissive supplier. Licensees with only C or T, about 120 carriers and terminals, are left out.",
+    "counted": 402,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "mo-farmers-markets",
+    "name": "Missouri farmers' markets",
+    "publisher": "Missouri Department of Agriculture",
+    "homepage": "https://data.mo.gov/d/2zg8-cta8",
+    "kind": "government",
+    "country": "US",
+    "regions": [
+      "MO"
+    ],
+    "industries": {
+      "445230": {
+        "words": [
+          "farmers markets",
+          "farm stands"
+        ]
+      }
+    },
+    "reader": "socrata",
+    "base": "https://data.mo.gov",
+    "dataset": "2zg8-cta8",
+    "key_column": [
+      "business_name",
+      "address1"
+    ],
+    "name_column": "business_name",
+    "columns": {
+      "address.street": "address1",
+      "address.city": "city",
+      "address.region": "state",
+      "address.postal_code": "zipcode",
+      "county": "county",
+      "email": "email",
+      "facts.location": "location_description"
+    },
+    "always": [
+      "name",
+      "street",
+      "city"
+    ],
+    "limits": "Markets list themselves, and there is no sign of which still run. Contact people are not shown. No phone.",
+    "counted": 280,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "mo-fuel-pump-service-companies",
+    "name": "Missouri registered fuel pump service companies",
+    "publisher": "Missouri Department of Agriculture",
+    "homepage": "https://data.mo.gov/d/u6wv-qg7c",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "MO"
+    ],
+    "industries": {
+      "811310": {
+        "words": [
+          "fuel pump service companies",
+          "gas pump repair companies"
+        ]
+      }
+    },
+    "reader": "socrata",
+    "base": "https://data.mo.gov",
+    "dataset": "u6wv-qg7c",
+    "key_column": "company",
+    "name_column": "company",
+    "columns": {
+      "address.street": "address",
+      "address.city": "city",
+      "address.region": "state",
+      "address.postal_code": {
+        "source": [
+          "zip"
+        ],
+        "pattern": "^(\\d{5})"
+      },
+      "phone": "contact_phone",
+      "email": "email_address"
+    },
+    "place_columns": {
+      "postal_code": "zip"
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone"
+    ],
+    "limits": "The file is from April 2026 and has no expiry date. Some companies are in other states.",
+    "counted": 45,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "mo-scale-service-companies",
+    "name": "Missouri registered scale service companies",
+    "publisher": "Missouri Department of Agriculture",
+    "homepage": "https://data.mo.gov/d/shb3-e362",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "MO"
+    ],
+    "industries": {
+      "811210": {
+        "words": [
+          "scale service companies",
+          "scale repair companies",
+          "scale calibration companies"
+        ]
+      }
+    },
+    "reader": "socrata",
+    "base": "https://data.mo.gov",
+    "dataset": "shb3-e362",
+    "key_column": "company",
+    "name_column": "company",
+    "columns": {
+      "address.street": "mailing_address",
+      "address.city": "city",
+      "address.region": "state",
+      "address.postal_code": {
+        "source": [
+          "zip"
+        ],
+        "pattern": "^(\\d{5})"
+      },
+      "phone": "contact_phone",
+      "email": "email_address"
+    },
+    "place_columns": {
+      "postal_code": "zip"
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone"
+    ],
+    "limits": "The file is from April 2026 and has no expiry date. Some companies are in other states.",
+    "counted": 65,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "mo-petroleum-tank-installers",
+    "name": "Missouri registered petroleum tank installers and makers",
+    "publisher": "Missouri Department of Agriculture",
+    "homepage": "https://data.mo.gov/d/m2nf-zu42",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "MO"
+    ],
+    "industries": {
+      "238290": {
+        "words": [
+          "fuel tank installers",
+          "petroleum tank installers",
+          "petroleum equipment installers"
+        ]
+      }
+    },
+    "reader": "socrata",
+    "base": "https://data.mo.gov",
+    "dataset": "m2nf-zu42",
+    "key_column": "registration_number",
+    "name_column": "name",
+    "columns": {
+      "address.street": "address",
+      "address.city": "city",
+      "address.region": "state",
+      "address.postal_code": {
+        "source": [
+          "zip"
+        ],
+        "pattern": "^(\\d{5})"
+      },
+      "phone": "phone",
+      "license.number": "registration_number",
+      "license.expires": "expiration"
+    },
+    "active_until": "expiration",
+    "place_columns": {
+      "postal_code": "zip"
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone"
+    ],
+    "limits": "Makers and installers are not told apart. Some companies are in other states.",
+    "counted": 43,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "mo-septic-system-installers",
+    "name": "Missouri registered septic system installers",
+    "publisher": "Missouri Department of Health and Senior Services",
+    "homepage": "https://data.mo.gov/d/nfxa-cq5r",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "MO"
+    ],
+    "industries": {
+      "238910": {
+        "words": [
+          "septic system installers",
+          "septic contractors"
+        ]
+      }
+    },
+    "reader": "socrata",
+    "base": "https://data.mo.gov",
+    "dataset": "nfxa-cq5r",
+    "key_column": [
+      "installer_id",
+      "business"
+    ],
+    "name_column": "business",
+    "columns": {
+      "address.city": "city",
+      "address.region": "state",
+      "phone": "business_phone",
+      "license.number": "installer_id",
+      "license.expires": "date_of_expiration",
+      "facts.counties_served": "counties_served",
+      "facts.level": "installer_level"
+    },
+    "active_until": "date_of_expiration",
+    "company_words": {
+      "business": [
+        "*LLC*",
+        "* INC*",
+        "*,INC*",
+        "*L.L.C*",
+        "*CORP*",
+        "*LTD*",
+        "*COMPANY*",
+        "*EXCAVAT*",
+        "*SEPTIC*",
+        "*SEWER*",
+        "*PLUMB*",
+        "*CONSTRUCTION*",
+        "*CONTRACT*",
+        "*BACKHOE*",
+        "*SERVICE*",
+        "*ENTERPRISE*",
+        "*DOZING*",
+        "*DOZER*",
+        "*SOIL*",
+        "* SONS*",
+        "*&SONS*",
+        "*TRUCKING*",
+        "*INSPECT*",
+        "*ENVIRONMENTAL*",
+        "*CONCRETE*",
+        "*DIRT*",
+        "* CO",
+        "*HOMES*",
+        "*WASTE*",
+        "*TRENCH*",
+        "*GRADING*",
+        "*ENGINEER*",
+        "*UTILIT*",
+        "*DRAIN*"
+      ]
+    },
+    "always": [
+      "name",
+      "city",
+      "phone"
+    ],
+    "limits": "The registration belongs to one person, so a firm with two installers has two rows. Rows without a business name, or with a name that has no company word, are left out because it may be a person. The file is from March 2026, so later renewals are missing.",
+    "counted": 719,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "mo-septic-system-inspectors",
+    "name": "Missouri licensed septic system inspectors",
+    "publisher": "Missouri Department of Health and Senior Services",
+    "homepage": "https://data.mo.gov/d/ppia-3k9s",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "MO"
+    ],
+    "industries": {
+      "541350": {
+        "words": [
+          "septic inspectors",
+          "septic system inspectors"
+        ]
+      }
+    },
+    "reader": "socrata",
+    "base": "https://data.mo.gov",
+    "dataset": "ppia-3k9s",
+    "key_column": [
+      "insp_id",
+      "business"
+    ],
+    "name_column": "business",
+    "columns": {
+      "address.city": "city",
+      "address.region": "state",
+      "phone": "business_phone",
+      "license.number": "insp_id",
+      "license.expires": "date_of_expiration",
+      "facts.counties_served": "counties_served"
+    },
+    "active_until": "date_of_expiration",
+    "company_words": {
+      "business": [
+        "*LLC*",
+        "* INC*",
+        "*,INC*",
+        "*L.L.C*",
+        "*CORP*",
+        "*LTD*",
+        "*COMPANY*",
+        "*EXCAVAT*",
+        "*SEPTIC*",
+        "*SEWER*",
+        "*PLUMB*",
+        "*CONSTRUCTION*",
+        "*CONTRACT*",
+        "*BACKHOE*",
+        "*SERVICE*",
+        "*ENTERPRISE*",
+        "*DOZING*",
+        "*DOZER*",
+        "*SOIL*",
+        "* SONS*",
+        "*&SONS*",
+        "*TRUCKING*",
+        "*INSPECT*",
+        "*ENVIRONMENTAL*",
+        "*CONCRETE*",
+        "*DIRT*",
+        "* CO",
+        "*HOMES*",
+        "*WASTE*",
+        "*TRENCH*",
+        "*GRADING*",
+        "*ENGINEER*",
+        "*UTILIT*",
+        "*DRAIN*"
+      ]
+    },
+    "always": [
+      "name",
+      "city",
+      "phone"
+    ],
+    "limits": "The license belongs to one person, so a firm with two inspectors has two rows. Rows without a business name, or with a name that has no company word, are left out because it may be a person. The file is from March 2026, so later renewals are missing.",
+    "counted": 108,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "mo-finance-companies",
+    "name": "Missouri licensed finance companies and state banks",
+    "publisher": "Missouri Division of Finance",
+    "homepage": "https://data.mo.gov/d/vfrr-8z5c",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "MO"
+    ],
+    "industries": {
+      "522291": {
+        "words": [
+          "payday lenders",
+          "consumer lenders",
+          "title lenders",
+          "personal loan companies"
+        ],
+        "where": {
+          "type": [
+            "510",
+            "367",
+            "500",
+            "TL"
+          ]
+        }
+      },
+      "522310": {
+        "words": [
+          "mortgage brokers",
+          "mortgage companies"
+        ],
+        "where": {
+          "type": [
+            "MB",
+            "BRC"
+          ]
+        }
+      },
+      "522110": {
+        "words": [
+          "state chartered banks",
+          "banks"
+        ],
+        "where": {
+          "type": "CB"
+        }
+      },
+      "522220": {
+        "words": [
+          "sales finance companies",
+          "auto finance companies"
+        ],
+        "where": {
+          "type": [
+            "365",
+            "364"
+          ]
+        }
+      },
+      "522390": {
+        "words": [
+          "money transfer companies",
+          "money order companies",
+          "money transmitters"
+        ],
+        "where": {
+          "type": "MO"
+        }
+      },
+      "522299": {
+        "words": [
+          "insurance premium finance companies"
+        ],
+        "where": {
+          "type": "PF"
+        }
+      }
+    },
+    "reader": "socrata",
+    "base": "https://data.mo.gov",
+    "dataset": "vfrr-8z5c",
+    "key_column": [
+      "type",
+      "name",
+      "address",
+      "city"
+    ],
+    "name_column": "name",
+    "trade_name_column": "dba",
+    "columns": {
+      "address.street": "address",
+      "address.city": "city",
+      "address.region": "state",
+      "address.postal_code": {
+        "source": [
+          "zipcode"
+        ],
+        "pattern": "^(\\d{5})"
+      },
+      "county": "county",
+      "phone": "phone",
+      "license.number": "license",
+      "license.type": "description",
+      "facts.assets": "assets"
+    },
+    "active": [
+      {
+        "column": "type",
+        "op": "in",
+        "value": [
+          "510",
+          "367",
+          "500",
+          "TL",
+          "MB",
+          "BRC",
+          "CB",
+          "365",
+          "364",
+          "MO",
+          "PF",
+          "DA",
+          "CR"
+        ]
+      },
+      {
+        "column": "address",
+        "op": "not_null"
+      }
+    ],
+    "place_columns": {
+      "postal_code": "zipcode"
+    },
+    "always": [
+      "name",
+      "street",
+      "city"
+    ],
+    "limits": "Old: the file is from March 2024 and has no expiry dates, so some companies have closed. The 57 banks without an address are left out. Mortgage loan officers, about 8,300 people, are left out. One company has a row for each branch and each license type.",
+    "counted": 4255,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "mo-medical-scanner-sites",
+    "name": "Missouri facilities with MRI, CT and PET scanners",
+    "publisher": "Missouri Department of Health and Senior Services",
+    "homepage": "https://data.mo.gov/d/bkz7-5dby",
+    "kind": "government",
+    "country": "US",
+    "regions": [
+      "MO"
+    ],
+    "industries": {
+      "621512": {
+        "words": [
+          "MRI centers",
+          "CT scan centers",
+          "medical imaging centers"
+        ]
+      }
+    },
+    "reader": "socrata",
+    "base": "https://data.mo.gov",
+    "dataset": "bkz7-5dby",
+    "key_column": [
+      "facility_name",
+      "address"
+    ],
+    "name_column": "facility_name",
+    "columns": {
+      "address.street": "address",
+      "address.city": "city",
+      "address.postal_code": {
+        "source": [
+          "zip"
+        ],
+        "pattern": "^(\\d{5})"
+      },
+      "county": "county",
+      "size.mri_units": "mri",
+      "size.ct_units": "ct",
+      "size.pet_units": "pet",
+      "size.cath_labs": "card_cath",
+      "size.linear_accelerators": "linac",
+      "size.lithotripters": "litho",
+      "size.surgical_robots": "robotic_surgery"
+    },
+    "place_columns": {
+      "postal_code": "zip"
+    },
+    "always": [
+      "name",
+      "street",
+      "city"
+    ],
+    "limits": "Mostly hospitals, with some imaging centers and clinics. A part number, such as 0.2, is a mobile unit that comes some days. A few places have only a heart catheter lab or a robot. No phone.",
+    "counted": 332,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "mo-buy-missouri-makers",
+    "name": "Buy Missouri businesses",
+    "publisher": "Missouri Lieutenant Governor",
+    "homepage": "https://data.mo.gov/d/w7h5-ge5s",
+    "kind": "other",
+    "country": "US",
+    "regions": [
+      "MO"
+    ],
+    "industries": {
+      "31": {
+        "words": [
+          "Missouri made products",
+          "makers of Missouri products",
+          "small manufacturers"
+        ]
+      }
+    },
+    "reader": "socrata",
+    "base": "https://data.mo.gov",
+    "dataset": "w7h5-ge5s",
+    "key_column": [
+      "business",
+      "county"
+    ],
+    "name_column": "business",
+    "columns": {
+      "website": "website",
+      "county": "county"
+    },
+    "always": [
+      "name",
+      "website",
+      "county"
+    ],
+    "limits": "Companies that joined a program for goods made in Missouri, from food to furniture. The list does not say what each makes. The file is from January 2025. No phone or street.",
+    "counted": 630,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "ny-health-facilities",
+    "name": "New York health care facilities and agencies",
+    "publisher": "New York State Department of Health",
+    "homepage": "https://health.data.ny.gov/d/vn5v-hh5r",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "NY"
+    ],
+    "industries": {
+      "621610": {
+        "words": [
+          "home care agencies",
+          "home health agencies",
+          "hospices"
+        ],
+        "where": {
+          "description": [
+            "Licensed Home Care Services Agency",
+            "Certified Home Health Agency",
+            "Long Term Home Health Care Program",
+            "Hospice"
+          ]
+        }
+      },
+      "622110": {
+        "words": [
+          "hospitals"
+        ],
+        "where": {
+          "description": [
+            "Hospital",
+            "Primary Care Hospital - Critical Access Hospital",
+            "Rural Emergency Hospital"
+          ]
+        }
+      },
+      "623110": {
+        "words": [
+          "nursing homes",
+          "skilled nursing facilities"
+        ],
+        "where": {
+          "description": "Residential Health Care Facility - SNF"
+        }
+      },
+      "623312": {
+        "words": [
+          "adult homes",
+          "assisted living facilities",
+          "senior homes"
+        ],
+        "where": {
+          "description": [
+            "Adult Home",
+            "Enriched Housing Program"
+          ]
+        }
+      },
+      "621498": {
+        "words": [
+          "health clinics",
+          "outpatient clinics",
+          "diagnostic and treatment centers"
+        ],
+        "where": {
+          "description": [
+            "Diagnostic and Treatment Center",
+            "Diagnostic and Treatment Center Extension Clinic",
+            "Hospital Extension Clinic",
+            "Primary Care Hospital - Critical Access Hospital Extension Clinic"
+          ]
+        }
+      },
+      "624120": {
+        "words": [
+          "adult day health care"
+        ],
+        "where": {
+          "description": "Adult Day Health Care Program - Offsite"
+        }
+      }
+    },
+    "reader": "socrata",
+    "base": "https://health.data.ny.gov",
+    "dataset": "vn5v-hh5r",
+    "repeats": true,
+    "key_column": "fac_id",
+    "name_column": "facility_name",
+    "columns": {
+      "address.street": "address1",
+      "address.city": "city",
+      "address.region": "state",
+      "address.postal_code": "fac_zip",
+      "county": "county",
+      "phone": "fac_phone",
+      "website": "web_site",
+      "services": "description",
+      "parent": {
+        "source": [
+          "operator_name"
+        ],
+        "pattern": "(?i)^(.*\\b(?:LLC|L\\.L\\.C|INC|CORP|CORPORATION|COMPANY|CO|LTD|LP|LLP|LC|PLLC|PC)\\b.*)$"
+      },
+      "license.number": "opcert_num",
+      "facts.owner_type": "ownership_type",
+      "facts.opened": "fac_opn_dat",
+      "facts.main_site": "main_site_name"
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone"
+    ],
+    "limits": "A clinic inside a school or a bus is on the list without a trade. A home care agency has a row for each office. The operator is shown only when its name has a company word. Bed counts are not in this table.",
+    "counted": 5341,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "ny-food-service-establishments",
+    "name": "New York restaurants and food service outside New York City",
+    "publisher": "New York State Department of Health",
+    "homepage": "https://health.data.ny.gov/d/cnih-y5dw",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "NY"
+    ],
+    "industries": {
+      "722511": {
+        "words": [
+          "restaurants",
+          "places to eat"
+        ],
+        "where": {
+          "description": [
+            "Food Service Establishment - Restaurant",
+            "Food Service Establishment - Food Service Establishment",
+            "Food Service Establishment - Restaurant/Catering Operation"
+          ]
+        }
+      },
+      "722410": {
+        "words": [
+          "bars",
+          "taverns"
+        ],
+        "where": {
+          "description": "Food Service Establishment - Tavern"
+        }
+      },
+      "722320": {
+        "words": [
+          "caterers",
+          "restaurants that cater"
+        ],
+        "where": {
+          "description": "Food Service Establishment - Restaurant/Catering Operation"
+        }
+      },
+      "722515": {
+        "words": [
+          "ice cream shops",
+          "frozen dessert shops"
+        ],
+        "where": {
+          "description": [
+            "Food Service Establishment - Frozen Desserts",
+            "Food Service Establishment - Ice Cream Store"
+          ]
+        }
+      },
+      "311811": {
+        "words": [
+          "bakeries"
+        ],
+        "where": {
+          "description": "Food Service Establishment - Bakery"
+        }
+      },
+      "722513": {
+        "words": [
+          "delicatessens",
+          "delis"
+        ],
+        "where": {
+          "description": "Food Service Establishment - Delicatessen"
+        }
+      }
+    },
+    "reader": "socrata",
+    "base": "https://health.data.ny.gov",
+    "dataset": "cnih-y5dw",
+    "repeats": true,
+    "key_column": "nys_health_operation_id",
+    "name_column": "operation_name",
+    "columns": {
+      "address.street": "facility_address",
+      "address.city": "city",
+      "address.region": "food_service_facility_state",
+      "address.postal_code": "zip_code",
+      "county": "county",
+      "services": "description",
+      "parent": "permitted_corp_name",
+      "license.number": "nys_health_operation_id",
+      "license.expires": "permit_expiration_date",
+      "facts.last_inspected": "date"
+    },
+    "active": [
+      {
+        "column": "description",
+        "op": "starts_with",
+        "value": "Food Service Establishment - "
+      }
+    ],
+    "active_until": "permit_expiration_date",
+    "always": [
+      "name",
+      "street",
+      "city"
+    ],
+    "limits": "New York City and some counties that keep their own records are not here. Schools, day care kitchens and other institutions are left out. Fast food counts as a restaurant. A place whose permit date has passed is left out, though its renewal may only be late to appear.",
+    "counted": 13355,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "ny-hotels-and-motels",
+    "name": "New York hotels, motels and cabin colonies outside New York City",
+    "publisher": "New York State Department of Health",
+    "homepage": "https://health.data.ny.gov/d/jcb4-hcyb",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "NY"
+    ],
+    "industries": {
+      "721110": {
+        "words": [
+          "hotels",
+          "motels",
+          "inns"
+        ],
+        "where": {
+          "building_type": [
+            "*Corridor*"
+          ]
+        }
+      },
+      "721199": {
+        "words": [
+          "cabins",
+          "bungalow colonies",
+          "vacation cabins"
+        ],
+        "where": {
+          "building_type": "Cabin or Bungalow Colony"
+        }
+      }
+    },
+    "reader": "socrata",
+    "base": "https://health.data.ny.gov",
+    "dataset": "jcb4-hcyb",
+    "key_column": "nys_health_operation_id",
+    "name_column": "facility",
+    "columns": {
+      "address.street": "facility_address",
+      "address.city": "city",
+      "address.region": "state",
+      "address.postal_code": "zip_code",
+      "county": "county",
+      "services": "building_type",
+      "parent": "permitted_corp_name",
+      "license.number": "nys_health_operation_id",
+      "size.rooms": "number_of_sleeping_rooms",
+      "facts.last_inspected": "last_inspected"
+    },
+    "active": [
+      {
+        "column": "building_type",
+        "op": "ne",
+        "value": "Labor Camps Other Than Migrant"
+      }
+    ],
+    "always": [
+      "name",
+      "street",
+      "city"
+    ],
+    "limits": "Places for 11 people or more. New York City hotels are not here. The file is from January 2026. No phone or website.",
+    "counted": 3199,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "ny-inspected-mobile-home-parks",
+    "name": "New York mobile home parks inspected by health departments",
+    "publisher": "New York State Department of Health",
+    "homepage": "https://health.data.ny.gov/d/d3mj-xg62",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "NY"
+    ],
+    "industries": {
+      "531190": {
+        "words": [
+          "mobile home parks",
+          "manufactured home communities",
+          "trailer parks"
+        ]
+      }
+    },
+    "reader": "socrata",
+    "base": "https://health.data.ny.gov",
+    "dataset": "d3mj-xg62",
+    "key_column": "nys_health_operation_id",
+    "name_column": "facility",
+    "columns": {
+      "address.street": "facility_2",
+      "address.city": "city",
+      "address.region": "state",
+      "address.postal_code": "zip_code",
+      "county": "county",
+      "parent": "permitted_corp_name",
+      "license.number": "nys_health_operation_id",
+      "size.sites": "number_of_sites",
+      "facts.last_inspected": "last_inspected"
+    },
+    "always": [
+      "name",
+      "street",
+      "city"
+    ],
+    "limits": "Parks with five sites or more. The file is from February 2026. Many parks are also in ny-manufactured-home-parks, which has phones. Owners who are people are not shown.",
+    "counted": 1890,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "ny-tobacco-and-vapor-stores-by-type",
+    "name": "New York stores that sell tobacco, by type of store",
+    "publisher": "New York State Department of Health",
+    "homepage": "https://health.data.ny.gov/d/9ma3-vsuk",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "NY"
+    ],
+    "industries": {
+      "445110": {
+        "words": [
+          "grocery stores",
+          "supermarkets"
+        ],
+        "where": {
+          "subcat": "GROCERY SUPERMARKET"
+        }
+      },
+      "445131": {
+        "words": [
+          "convenience stores"
+        ],
+        "where": {
+          "subcat": "CONVENIENCE STORE"
+        }
+      },
+      "457110": {
+        "words": [
+          "gas stations with convenience stores",
+          "gas stations"
+        ],
+        "where": {
+          "subcat": [
+            "CONVENIENCE/GAS",
+            "GAS STATION"
+          ]
+        }
+      },
+      "459991": {
+        "words": [
+          "smoke shops",
+          "tobacco stores",
+          "vape shops"
+        ],
+        "where": {
+          "subcat": [
+            "TOBACCO RETAIL",
+            "RETAIL ELECTRONIC CIGARETTE STORE"
+          ]
+        }
+      },
+      "722513": {
+        "words": [
+          "delicatessens",
+          "delis"
+        ],
+        "where": {
+          "subcat": "DELICATESSEN"
+        }
+      },
+      "455219": {
+        "words": [
+          "discount stores",
+          "dollar stores"
+        ],
+        "where": {
+          "subcat": "DISCOUNT STORE"
+        }
+      },
+      "722410": {
+        "words": [
+          "bars",
+          "lounges"
+        ],
+        "where": {
+          "subcat": "BAR/LOUNGE"
+        }
+      },
+      "445320": {
+        "words": [
+          "liquor stores",
+          "beverage stores"
+        ],
+        "where": {
+          "subcat": "LIQUOR/BEVERAGE STORE"
+        }
+      },
+      "459410": {
+        "words": [
+          "stationery stores"
+        ],
+        "where": {
+          "subcat": "STATIONERY STORE"
+        }
+      }
+    },
+    "reader": "socrata",
+    "base": "https://health.data.ny.gov",
+    "dataset": "9ma3-vsuk",
+    "key_column": [
+      "operation_name",
+      "address",
+      "zip",
+      "subcat"
+    ],
+    "name_column": "operation_name",
+    "columns": {
+      "address.street": "address",
+      "address.city": "city",
+      "address.region": "state",
+      "address.postal_code": "zip",
+      "county": "county",
+      "services": "subcat",
+      "facts.as_of": "run_date"
+    },
+    "always": [
+      "name",
+      "street",
+      "city"
+    ],
+    "limits": "Only stores that sell tobacco or vapor products. The file is from January 2026. No phone or website.",
+    "counted": 17359,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "ny-x-ray-facilities",
+    "name": "New York registered X-ray facilities outside New York City",
+    "publisher": "New York State Department of Health",
+    "homepage": "https://health.data.ny.gov/d/3ia2-ytpd",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "NY"
+    ],
+    "industries": {
+      "621210": {
+        "words": [
+          "dental offices",
+          "dentists",
+          "dental practices"
+        ],
+        "where": {
+          "facility_type": "Dentist"
+        }
+      },
+      "541940": {
+        "words": [
+          "veterinary clinics",
+          "veterinarians",
+          "animal hospitals"
+        ],
+        "where": {
+          "facility_type": "Veterinarian"
+        }
+      },
+      "621111": {
+        "words": [
+          "medical practices",
+          "physician offices"
+        ],
+        "where": {
+          "facility_type": [
+            "Physician",
+            "Mammography"
+          ]
+        }
+      },
+      "621391": {
+        "words": [
+          "podiatry practices",
+          "podiatrists"
+        ],
+        "where": {
+          "facility_type": "Podiatrist"
+        }
+      },
+      "621310": {
+        "words": [
+          "chiropractic practices",
+          "chiropractors"
+        ],
+        "where": {
+          "facility_type": "Chiropractor"
+        }
+      },
+      "811210": {
+        "words": [
+          "x-ray equipment installers",
+          "x-ray service companies"
+        ],
+        "where": {
+          "facility_type": "Installer"
+        }
+      },
+      "541380": {
+        "words": [
+          "industrial radiography companies",
+          "x-ray inspection companies"
+        ],
+        "where": {
+          "facility_type": "Industrial Radiography"
+        }
+      }
+    },
+    "reader": "socrata",
+    "base": "https://health.data.ny.gov",
+    "dataset": "3ia2-ytpd",
+    "key_column": "license_number",
+    "name_column": "facility_name",
+    "columns": {
+      "address.street": {
+        "source": [
+          "mailing_address",
+          "mailing_address_2"
+        ]
+      },
+      "address.city": "city",
+      "address.region": "state",
+      "address.postal_code": {
+        "source": [
+          "zipcode"
+        ],
+        "pattern": "^(\\d{5})"
+      },
+      "county": "county",
+      "services": "facility_type",
+      "license.number": "license_number"
+    },
+    "company_words": {
+      "facility_name": [
+        "*DENTAL*",
+        "*DENTIST*",
+        "*DENTURE*",
+        "*ODONTI*",
+        "*VETERIN*",
+        "* VET",
+        "* VET *",
+        "*ANIMAL*",
+        "*HOSPITAL*",
+        "*CLINIC*",
+        "*CENTER*",
+        "*CENTRE*",
+        "*ASSOC*",
+        "*GROUP*",
+        "*PLLC*",
+        "*LLC*",
+        "*P.C*",
+        "* PC",
+        "* PC *",
+        "* INC*",
+        "*,INC*",
+        "*CORP*",
+        "*LLP*",
+        "*LTD*",
+        "*MEDICAL*",
+        "*HEALTH*",
+        "*CHIRO*",
+        "*PODIATR*",
+        "* FOOT*",
+        "*FOOT *",
+        "*ORTHO*",
+        "*PET *",
+        "*IMAGING*",
+        "*RADIOLOG*",
+        "*X-RAY*",
+        "*XRAY*",
+        "*SERVICE*",
+        "*CARE*",
+        "*SMILE*",
+        "*COMPANY*",
+        "*UNIVERSITY*",
+        "*COLLEGE*",
+        "*SYSTEMS*"
+      ]
+    },
+    "place_columns": {
+      "postal_code": "zipcode"
+    },
+    "always": [
+      "name",
+      "street",
+      "city"
+    ],
+    "license": "Public Domain",
+    "limits": "Only places with X-ray equipment. New York City practices are not here. Practices under a personal name alone are left out. The address is for mail, and the file is from April 2026. No phone, as the listed one belongs to a named safety officer.",
+    "counted": 5051,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "ny-wic-stores",
+    "name": "New York stores that take WIC",
+    "publisher": "New York State Department of Health",
+    "homepage": "https://health.data.ny.gov/d/4az8-5hx6",
+    "kind": "government",
+    "country": "US",
+    "regions": [
+      "NY"
+    ],
+    "industries": {
+      "445110": {
+        "words": [
+          "grocery stores",
+          "supermarkets"
+        ],
+        "where": {
+          "type": [
+            "Grocer",
+            "Grocery w/ Pharmacy inside"
+          ]
+        }
+      },
+      "456110": {
+        "words": [
+          "pharmacies",
+          "drug stores"
+        ],
+        "where": {
+          "type": [
+            "Pharmacy Only",
+            "Grocery w/ Pharmacy inside"
+          ]
+        }
+      }
+    },
+    "reader": "socrata",
+    "base": "https://health.data.ny.gov",
+    "dataset": "4az8-5hx6",
+    "key_column": [
+      "facility_name",
+      "street_address",
+      "zip"
+    ],
+    "name_column": "facility_name",
+    "columns": {
+      "address.street": "street_address",
+      "address.city": "city",
+      "address.region": "state",
+      "address.postal_code": "zip",
+      "county": "county",
+      "services": "type"
+    },
+    "always": [
+      "name",
+      "street",
+      "city"
+    ],
+    "limits": "Only stores that take WIC food benefits. No phone or website.",
+    "counted": 2922,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "ny-child-and-adult-care-food-sites",
+    "name": "New York day care centers in the state food program",
+    "publisher": "New York State Department of Health",
+    "homepage": "https://health.data.ny.gov/d/dmn7-mpa8",
+    "kind": "government",
+    "country": "US",
+    "regions": [
+      "NY"
+    ],
+    "industries": {
+      "624410": {
+        "words": [
+          "child care centers",
+          "daycares",
+          "head start centers",
+          "after school programs"
+        ],
+        "where": {
+          "site_type": [
+            "CHILD CARE",
+            "HEAD START",
+            "SCHOOL AGE"
+          ]
+        }
+      },
+      "624120": {
+        "words": [
+          "adult day care centers"
+        ],
+        "where": {
+          "site_type": "ADULT CARE"
+        }
+      }
+    },
+    "reader": "socrata",
+    "base": "https://health.data.ny.gov",
+    "dataset": "dmn7-mpa8",
+    "key_column": [
+      "site_name",
+      "street1",
+      "city",
+      "site_type"
+    ],
+    "name_column": "site_name",
+    "columns": {
+      "address.street": {
+        "source": [
+          "street1",
+          "street2"
+        ]
+      },
+      "address.city": "city",
+      "address.region": "state",
+      "county": "county",
+      "services": "site_type",
+      "facts.approval_type": "approval_license_type"
+    },
+    "active": [
+      {
+        "column": "program_type",
+        "op": "eq",
+        "value": "CENTER"
+      }
+    ],
+    "always": [
+      "name",
+      "street",
+      "city"
+    ],
+    "limits": "Only centers that take part in the food program. Most school age sites are after school programs in schools. About 7,900 day care homes are left out. No phone or ZIP code.",
+    "counted": 4263,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "ny-medicaid-companies",
+    "name": "New York Medicaid transport, pharmacy, equipment and group providers",
+    "publisher": "New York State Department of Health",
+    "homepage": "https://health.data.ny.gov/d/keti-qx5t",
+    "kind": "government",
+    "country": "US",
+    "regions": [
+      "NY"
+    ],
+    "industries": {
+      "485991": {
+        "words": [
+          "medical transportation companies",
+          "non-emergency medical transport",
+          "ambulette companies"
+        ],
+        "where": {
+          "profession_or_service": "NON-MEDICAL TRANSPORTATION"
+        }
+      },
+      "456110": {
+        "words": [
+          "pharmacies",
+          "drug stores"
+        ],
+        "where": {
+          "profession_or_service": [
+            "PHARMACY",
+            "SPECIALTY PHARMACY"
+          ]
+        }
+      },
+      "423450": {
+        "words": [
+          "medical equipment suppliers",
+          "durable medical equipment dealers",
+          "oxygen suppliers"
+        ],
+        "where": {
+          "profession_or_service": [
+            "MEDICAL EQUIPMENT SUPPLIERS & DEALER",
+            "OXYGEN AND RELATED EQUIPMENT DEALER"
+          ]
+        }
+      },
+      "621910": {
+        "words": [
+          "ambulance services",
+          "ambulance companies"
+        ],
+        "where": {
+          "profession_or_service": "AMBULANCE"
+        }
+      },
+      "456130": {
+        "words": [
+          "opticians",
+          "optical shops",
+          "eyeglass stores"
+        ],
+        "where": {
+          "profession_or_service": "OPTICAL ESTABLISHMENT"
+        }
+      },
+      "621511": {
+        "words": [
+          "medical laboratories",
+          "clinical labs"
+        ],
+        "where": {
+          "profession_or_service": "LABORATORY"
+        }
+      },
+      "621111": {
+        "words": [
+          "physician groups",
+          "medical group practices"
+        ],
+        "where": {
+          "profession_or_service": [
+            "PHYSICIAN GROUP PRACTICE",
+            "MULTI TYPE GROUP PRACTICE"
+          ]
+        }
+      },
+      "621210": {
+        "words": [
+          "dental groups",
+          "dental practices"
+        ],
+        "where": {
+          "profession_or_service": "DENTAL GROUP PRACTICE"
+        }
+      },
+      "624120": {
+        "words": [
+          "personal care agencies",
+          "home aide agencies"
+        ],
+        "where": {
+          "profession_or_service": "PERSONAL CARE SERVICES"
+        }
+      }
+    },
+    "reader": "socrata",
+    "base": "https://health.data.ny.gov",
+    "dataset": "keti-qx5t",
+    "repeats": true,
+    "key_column": "mmis_id",
+    "name_column": "mmis_name",
+    "columns": {
+      "address.street": "service_address",
+      "address.city": "city",
+      "address.region": "state",
+      "address.postal_code": {
+        "source": [
+          "zip_code"
+        ],
+        "pattern": "^(\\d{5})"
+      },
+      "county": "county",
+      "phone": "telephone",
+      "email": "provider_email",
+      "services": "profession_or_service",
+      "license.number": "mmis_id",
+      "facts.npi": "npi",
+      "facts.enrolled": "enrollment_begin_date"
+    },
+    "active": [
+      {
+        "column": "profession_or_service",
+        "op": "in",
+        "value": [
+          "NON-MEDICAL TRANSPORTATION",
+          "PHARMACY",
+          "SPECIALTY PHARMACY",
+          "MEDICAL EQUIPMENT SUPPLIERS & DEALER",
+          "OXYGEN AND RELATED EQUIPMENT DEALER",
+          "AMBULANCE",
+          "OPTICAL ESTABLISHMENT",
+          "LABORATORY",
+          "PHYSICIAN GROUP PRACTICE",
+          "MULTI TYPE GROUP PRACTICE",
+          "DENTAL GROUP PRACTICE",
+          "PERSONAL CARE SERVICES"
+        ]
+      }
+    ],
+    "company_words": {
+      "mmis_name": [
+        "* INC*",
+        "*,INC*",
+        "*LLC*",
+        "*L L C*",
+        "*CORP*",
+        "*LTD*",
+        "* PC",
+        "* P C*",
+        "*PLLC*",
+        "*LLP*",
+        "*TAXI*",
+        "*TRANS*",
+        "*AMBUL*",
+        "*MEDICAL*",
+        "*PHARM*",
+        "*DRUG*",
+        "*RESCUE*",
+        "*FIRE*",
+        "*CARE*",
+        "*OPTIC*",
+        "*VISION*",
+        "* EYE*",
+        "EYE*",
+        "*LABORATOR*",
+        "* LAB",
+        "* LABS*",
+        "*HOSP*",
+        "*SERV*",
+        "*SUPPL*",
+        "*COUNTY*",
+        "*HEALTH*",
+        "*DENTAL*",
+        "*CENTER*",
+        "*GROUP*",
+        "*ASSOC*",
+        "*VILLAGE*",
+        "CITY OF*",
+        "*TOWN OF*",
+        "*TOWNSHIP*",
+        "* EMS",
+        "* EMS *",
+        "*SQUAD*",
+        "* CAB",
+        "* CAB *",
+        "*LIMO*",
+        "*CLINIC*",
+        "*STORE*"
+      ]
+    },
+    "place_columns": {
+      "postal_code": "zip_code"
+    },
+    "always": [
+      "name",
+      "street",
+      "city"
+    ],
+    "limits": "Only providers enrolled in Medicaid. A company with several places shows one of them. Doctors, nurses and other people, most of the 1.1 million rows, are left out, and so are names without a company word. A pharmacy chain has an ID for each store.",
+    "counted": 19576,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "ny-tissue-banks",
+    "name": "Tissue banks licensed in New York",
+    "publisher": "New York State Department of Health",
+    "homepage": "https://health.data.ny.gov/d/ixp4-ckw6",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "NY"
+    ],
+    "industries": {
+      "621991": {
+        "words": [
+          "tissue banks",
+          "sperm banks",
+          "eye banks"
+        ]
+      }
+    },
+    "reader": "socrata",
+    "base": "https://health.data.ny.gov",
+    "dataset": "ixp4-ckw6",
+    "repeats": true,
+    "key_column": "facility_id",
+    "name_column": "facility_name",
+    "columns": {
+      "address.street": "address",
+      "address.city": "city",
+      "address.region": "state",
+      "address.postal_code": {
+        "source": [
+          "zip"
+        ],
+        "pattern": "^(\\d{5})"
+      },
+      "services": "approved_activities",
+      "license.number": "facility_id"
+    },
+    "place_columns": {
+      "postal_code": "zip"
+    },
+    "always": [
+      "name",
+      "street",
+      "city"
+    ],
+    "limits": "About half are hospitals, surgery centers and fertility clinics that store or implant tissue. Banks in other states are here too. A bank with several activities shows one of them.",
+    "counted": 1381,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "ny-office-based-surgery",
+    "name": "New York accredited office-based surgery practices",
+    "publisher": "New York State Department of Health",
+    "homepage": "https://health.data.ny.gov/d/swy6-m48e",
+    "kind": "certification",
+    "country": "US",
+    "regions": [
+      "NY"
+    ],
+    "industries": {
+      "621493": {
+        "words": [
+          "office based surgery practices",
+          "outpatient surgery practices"
+        ]
+      }
+    },
+    "reader": "socrata",
+    "base": "https://health.data.ny.gov",
+    "dataset": "swy6-m48e",
+    "key_column": [
+      "practice_name",
+      "street_address",
+      "zip_code"
+    ],
+    "name_column": "practice_name",
+    "columns": {
+      "address.street": "street_address",
+      "address.city": "city",
+      "address.postal_code": {
+        "source": [
+          "zip_code"
+        ],
+        "pattern": "^(\\d{5})"
+      },
+      "county": "county",
+      "license.type": "accrediting_agency",
+      "license.status": "accreditation_status"
+    },
+    "active": [
+      {
+        "column": "accreditation_status",
+        "op": "eq",
+        "value": "accredited"
+      }
+    ],
+    "company_words": {
+      "practice_name": [
+        "*DENTAL*",
+        "*DENTIST*",
+        "*DENTURE*",
+        "*ODONTI*",
+        "*VETERIN*",
+        "* VET",
+        "* VET *",
+        "*ANIMAL*",
+        "*HOSPITAL*",
+        "*CLINIC*",
+        "*CENTER*",
+        "*CENTRE*",
+        "*ASSOC*",
+        "*GROUP*",
+        "*PLLC*",
+        "*LLC*",
+        "*P.C*",
+        "* PC",
+        "* PC *",
+        "* INC*",
+        "*,INC*",
+        "*CORP*",
+        "*LLP*",
+        "*LTD*",
+        "*MEDICAL*",
+        "*HEALTH*",
+        "*CHIRO*",
+        "*PODIATR*",
+        "* FOOT*",
+        "*FOOT *",
+        "*ORTHO*",
+        "*PET *",
+        "*IMAGING*",
+        "*RADIOLOG*",
+        "*X-RAY*",
+        "*XRAY*",
+        "*SERVICE*",
+        "*CARE*",
+        "*SMILE*",
+        "*COMPANY*",
+        "*UNIVERSITY*",
+        "*COLLEGE*",
+        "*SYSTEMS*",
+        "*SURG*",
+        "*PLASTIC*",
+        "*ENDOSC*",
+        "*GASTRO*",
+        "*VASCULAR*",
+        "*DIGEST*",
+        "*UROLOG*",
+        "*FERTIL*",
+        "*COSMETIC*",
+        "*AESTHETIC*",
+        "*DERMATO*",
+        "*HEART*",
+        "*WOMEN*",
+        "*PRACTICE*"
+      ]
+    },
+    "place_columns": {
+      "postal_code": "zip_code"
+    },
+    "always": [
+      "name",
+      "street",
+      "city"
+    ],
+    "limits": "Doctor offices that do surgery with sedation. Practices under a personal name alone are left out. No phone or website.",
+    "counted": 746,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "ny-nurse-aide-training",
+    "name": "New York nurse aide training programs",
+    "publisher": "New York State Department of Health",
+    "homepage": "https://health.data.ny.gov/d/pph7-68vn",
+    "kind": "certification",
+    "country": "US",
+    "regions": [
+      "NY"
+    ],
+    "industries": {
+      "611519": {
+        "words": [
+          "nurse aide training schools",
+          "CNA schools",
+          "nursing assistant schools"
+        ]
+      }
+    },
+    "reader": "socrata",
+    "base": "https://health.data.ny.gov",
+    "dataset": "pph7-68vn",
+    "key_column": [
+      "organization_name",
+      "address"
+    ],
+    "name_column": "organization_name",
+    "columns": {
+      "address.street": "address",
+      "address.city": "city",
+      "address.region": "state",
+      "address.postal_code": {
+        "source": [
+          "zip"
+        ],
+        "pattern": "^(\\d{5})"
+      },
+      "county": "county",
+      "phone": "phone",
+      "services": "natp_type"
+    },
+    "place_columns": {
+      "postal_code": "zip"
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone"
+    ],
+    "limits": "Schools, colleges and nursing homes are not told apart. No website.",
+    "counted": 156,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "md-plant-dealers-and-nurseries",
+    "name": "Maryland licensed nurseries, plant dealers and landscapers",
+    "publisher": "Maryland Department of Agriculture",
+    "homepage": "https://opendata.maryland.gov/d/9t97-wp3a",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "MD"
+    ],
+    "industries": {
+      "561730": {
+        "words": [
+          "landscaping companies",
+          "landscapers",
+          "landscape contractors"
+        ],
+        "where": {
+          "business_type": "*Landscape Contractor*"
+        }
+      },
+      "444240": {
+        "words": [
+          "garden centers",
+          "plant dealers",
+          "places that sell plants"
+        ],
+        "where": {
+          "business_type": "*Plant Dealer*"
+        }
+      },
+      "1114": {
+        "words": [
+          "plant nurseries",
+          "greenhouses",
+          "growers"
+        ],
+        "where": {
+          "business_type": [
+            "*Nursery*",
+            "*Greenhouse*"
+          ]
+        }
+      },
+      "424930": {
+        "words": [
+          "plant brokers",
+          "plant wholesalers"
+        ],
+        "where": {
+          "business_type": "*Plant Broker*"
+        }
+      }
+    },
+    "reader": "socrata",
+    "base": "https://opendata.maryland.gov",
+    "dataset": "9t97-wp3a",
+    "key_column": [
+      "company_name",
+      "address",
+      "business_type",
+      "sales_structure"
+    ],
+    "name_column": "company_name",
+    "columns": {
+      "address.street": "address",
+      "address.city": {
+        "source": [
+          "address"
+        ],
+        "pattern": ",([^,]+),[A-Z]{2},\\d{5}"
+      },
+      "address.region": {
+        "source": [
+          "address"
+        ],
+        "pattern": ",([A-Z]{2}),\\d{5}"
+      },
+      "address.postal_code": {
+        "source": [
+          "address"
+        ],
+        "pattern": ",(\\d{5})(?:-\\d{4})?\\s*$"
+      },
+      "county": "county",
+      "phone": "contact_phone",
+      "services": "business_type",
+      "facts.sells": "products_sold",
+      "facts.sales": "sales_structure"
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone"
+    ],
+    "limits": "Many plant dealers are grocery, hardware and farm stores. The street field holds the whole address. A few small growers use their own name as the company name. No license number or expiry date.",
+    "counted": 3884,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "md-fertilizer-companies",
+    "name": "Maryland companies with certified fertilizer applicators for hire",
+    "publisher": "Maryland Department of Agriculture",
+    "homepage": "https://opendata.maryland.gov/d/2ucv-gy65",
+    "kind": "certification",
+    "country": "US",
+    "regions": [
+      "MD"
+    ],
+    "industries": {
+      "561730": {
+        "words": [
+          "lawn care companies",
+          "fertilizer applicators",
+          "lawn fertilizer companies"
+        ]
+      }
+    },
+    "reader": "socrata",
+    "base": "https://opendata.maryland.gov",
+    "dataset": "2ucv-gy65",
+    "repeats": true,
+    "key_column": "company",
+    "name_column": "company",
+    "columns": {
+      "license.number": "business_license"
+    },
+    "always": [
+      "name",
+      "license"
+    ],
+    "limits": "Name and license only, with no address or phone. The table has a row for each certified worker, and the count is of companies. The workers are not shown.",
+    "counted": 644,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "md-emissions-repair-shops",
+    "name": "Maryland certified emissions repair shops",
+    "publisher": "Maryland Department of the Environment",
+    "homepage": "https://opendata.maryland.gov/d/7gas-4kz4",
+    "kind": "certification",
+    "country": "US",
+    "regions": [
+      "MD"
+    ],
+    "industries": {
+      "811111": {
+        "words": [
+          "auto repair shops",
+          "emissions repair shops",
+          "car repair shops"
+        ]
+      }
+    },
+    "reader": "socrata",
+    "base": "https://opendata.maryland.gov",
+    "dataset": "7gas-4kz4",
+    "key_column": [
+      "name",
+      "phone"
+    ],
+    "name_column": "name",
+    "columns": {
+      "address.street": "address",
+      "address.city": {
+        "source": [
+          "address"
+        ],
+        "pattern": ",\\s*([^,]+),\\s*\\d{5}"
+      },
+      "address.postal_code": {
+        "source": [
+          "address"
+        ],
+        "pattern": "(\\d{5})(?:-\\d{4})?\\s*$"
+      },
+      "county": "county",
+      "phone": "phone"
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone"
+    ],
+    "license": "Public Domain",
+    "limits": "Only shops certified for emissions repairs, not every repair shop. The street field holds the whole address. No website.",
+    "counted": 129,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "md-scale-service-companies",
+    "name": "Maryland registered scale service companies",
+    "publisher": "Maryland Department of Agriculture",
+    "homepage": "https://opendata.maryland.gov/d/xweb-u7gn",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "MD"
+    ],
+    "industries": {
+      "811210": {
+        "words": [
+          "scale service companies",
+          "scale repair companies",
+          "scale calibration companies"
+        ]
+      }
+    },
+    "reader": "socrata",
+    "base": "https://opendata.maryland.gov",
+    "dataset": "xweb-u7gn",
+    "key_column": "company_name",
+    "name_column": "company_name",
+    "columns": {
+      "address.city": "city",
+      "address.region": "st",
+      "phone": "telephone",
+      "address.postal_code": {
+        "source": [
+          "zip"
+        ],
+        "pad": 5
+      },
+      "facts.vehicle_scales": "vehicle_scale",
+      "facts.belt_scales": "belt_convayor_scale",
+      "facts.railroad_scales": "rail_road_scale"
+    },
+    "always": [
+      "name",
+      "city",
+      "phone"
+    ],
+    "limits": "Many companies are in other states. No street, website or expiry date.",
+    "counted": 41,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "md-fuel-meter-service-companies",
+    "name": "Maryland registered fuel meter service companies",
+    "publisher": "Maryland Department of Agriculture",
+    "homepage": "https://opendata.maryland.gov/d/fbmu-4aj2",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "MD"
+    ],
+    "industries": {
+      "811310": {
+        "words": [
+          "fuel pump service companies",
+          "gas pump repair companies",
+          "fuel meter service companies"
+        ]
+      }
+    },
+    "reader": "socrata",
+    "base": "https://opendata.maryland.gov",
+    "dataset": "fbmu-4aj2",
+    "key_column": "company_name",
+    "name_column": "company_name",
+    "columns": {
+      "address.city": "city",
+      "address.region": "st",
+      "phone": "telephone",
+      "facts.retail_fuel_meters": "retail_petroleum_meters_under",
+      "facts.bulk_fuel_meters": "bulk_petroleum_meters_20",
+      "facts.propane_meters": "liquid_petroleum_gas_under"
+    },
+    "always": [
+      "name",
+      "city",
+      "phone"
+    ],
+    "limits": "Many companies are in other states. No street, website or expiry date.",
+    "counted": 45,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "md-oil-permits",
+    "name": "Maryland oil storage and delivery permits",
+    "publisher": "Maryland Department of the Environment",
+    "homepage": "https://opendata.maryland.gov/d/n4it-szss",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "MD"
+    ],
+    "industries": {
+      "424720": {
+        "words": [
+          "heating oil delivery companies",
+          "fuel delivery companies",
+          "oil delivery companies"
+        ],
+        "where": {
+          "permit_type": "Oil Operations - Delivery"
+        }
+      },
+      "424710": {
+        "words": [
+          "bulk oil storage sites",
+          "oil storage facilities"
+        ],
+        "where": {
+          "permit_type": "Oil Operations"
+        }
+      }
+    },
+    "reader": "socrata",
+    "base": "https://opendata.maryland.gov",
+    "dataset": "n4it-szss",
+    "key_column": [
+      "permit_no",
+      "site_no"
+    ],
+    "name_column": "site_name",
+    "columns": {
+      "address.street": "street_address",
+      "address.city": {
+        "source": [
+          "city_state_zip"
+        ],
+        "pattern": "^([^,]+),"
+      },
+      "address.region": {
+        "source": [
+          "city_state_zip"
+        ],
+        "pattern": ",\\s*([A-Z]{2})\\b"
+      },
+      "address.postal_code": {
+        "source": [
+          "city_state_zip"
+        ],
+        "pattern": "(\\d{5})(?:-\\d{4})?\\s*$"
+      },
+      "county": "county",
+      "license.number": "permit_no",
+      "license.type": "permit_type",
+      "license.status": "permit_status",
+      "license.issued": "effective_start_date",
+      "license.expires": "effective_end_date"
+    },
+    "active": [
+      {
+        "column": "permit_status",
+        "op": "starts_with",
+        "value": "Issued"
+      },
+      {
+        "column": "permit_type",
+        "op": "in",
+        "value": [
+          "Oil Operations",
+          "Oil Operations - Delivery"
+        ]
+      }
+    ],
+    "active_until": "effective_end_date",
+    "always": [
+      "name",
+      "street",
+      "city"
+    ],
+    "license": "Public Domain",
+    "limits": "A storage permit is for any site with large oil tanks, such as a farm, factory or government depot. Permits past their end date are left out, though the state extends some while a renewal waits."
+  },
+  {
+    "id": "md-solid-waste-permits",
+    "name": "Maryland scrap tire, landfill, transfer station and sludge permits",
+    "publisher": "Maryland Department of the Environment",
+    "homepage": "https://opendata.maryland.gov/d/tguj-2rn7",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "MD"
+    ],
+    "industries": {
+      "562119": {
+        "words": [
+          "scrap tire haulers",
+          "tire haulers"
+        ],
+        "where": {
+          "permit_type": "Hauler"
+        }
+      },
+      "562212": {
+        "words": [
+          "landfills"
+        ],
+        "where": {
+          "permit_type": [
+            "*Landfill"
+          ]
+        }
+      },
+      "562111": {
+        "words": [
+          "trash transfer stations",
+          "transfer stations",
+          "waste processing facilities"
+        ],
+        "where": {
+          "permit_type": [
+            "Transfer Station",
+            "Processing Facility",
+            "Processing Facility and Transfer Station"
+          ]
+        }
+      },
+      "562998": {
+        "words": [
+          "sewage sludge haulers",
+          "sludge transport companies"
+        ],
+        "where": {
+          "permit_type": "Transportation"
+        }
+      },
+      "562213": {
+        "words": [
+          "waste incinerators"
+        ],
+        "where": {
+          "permit_type": "Incinerator"
+        }
+      },
+      "441340": {
+        "words": [
+          "scrap tire collection sites",
+          "tire shops"
+        ],
+        "where": {
+          "permit_type": [
+            "General Collection Facility",
+            "Secondary Collection Facility"
+          ]
+        }
+      }
+    },
+    "reader": "socrata",
+    "base": "https://opendata.maryland.gov",
+    "dataset": "tguj-2rn7",
+    "key_column": [
+      "ai_id",
+      "permit_category",
+      "permit_type"
+    ],
+    "name_column": "site_name",
+    "columns": {
+      "address.street": "street_address",
+      "address.city": {
+        "source": [
+          "city_state_zip"
+        ],
+        "pattern": "^([^,]+),"
+      },
+      "address.region": {
+        "source": [
+          "city_state_zip"
+        ],
+        "pattern": ",\\s*([A-Z]{2})\\b"
+      },
+      "address.postal_code": {
+        "source": [
+          "city_state_zip"
+        ],
+        "pattern": "(\\d{5})(?:-\\d{4})?\\s*$"
+      },
+      "county": "county",
+      "services": {
+        "source": [
+          "permit_category",
+          "permit_type"
+        ],
+        "sep": ": "
+      },
+      "license.number": "permit_no",
+      "license.type": "permit_type",
+      "license.status": "permit_status",
+      "license.issued": "effective_start_date",
+      "license.expires": "effective_end_date"
+    },
+    "active": [
+      {
+        "column": "permit_status",
+        "op": "eq",
+        "value": "Active"
+      },
+      {
+        "column": "permit_type",
+        "op": "in",
+        "value": [
+          "Hauler",
+          "General Collection Facility",
+          "Secondary Collection Facility",
+          "Transportation",
+          "Transfer Station",
+          "Processing Facility",
+          "Processing Facility and Transfer Station",
+          "Incinerator",
+          "Municipal Landfill",
+          "Rubble Landfill",
+          "Industrial Landfill",
+          "Recycler",
+          "Tire Derived Fuel Facility",
+          "Treatment Facility",
+          "Composting Facility",
+          "Distribution",
+          "Marketing",
+          "General",
+          "Individual"
+        ]
+      }
+    ],
+    "active_until": "effective_end_date",
+    "always": [
+      "name",
+      "street",
+      "city"
+    ],
+    "license": "Public Domain",
+    "limits": "Scrap tire collection sites are mostly tire shops, garages, farms and road depots. One site can hold several permits. Permits to spread sludge on farm land and hazardous waste ID numbers are left out.",
+    "counted": 2734,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "md-animal-feeding-operations",
+    "name": "Maryland permitted poultry and livestock farms",
+    "publisher": "Maryland Department of the Environment",
+    "homepage": "https://opendata.maryland.gov/d/s4e3-7tuu",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "MD"
+    ],
+    "industries": {
+      "1123": {
+        "words": [
+          "poultry farms",
+          "chicken farms",
+          "broiler farms"
+        ]
+      }
+    },
+    "reader": "socrata",
+    "base": "https://opendata.maryland.gov",
+    "dataset": "s4e3-7tuu",
+    "key_column": "ai_id",
+    "name_column": "farm_name",
+    "columns": {
+      "address.street": "street_address",
+      "address.city": {
+        "source": [
+          "city_state_zip"
+        ],
+        "pattern": "^([^,]+),"
+      },
+      "address.region": {
+        "source": [
+          "city_state_zip"
+        ],
+        "pattern": ",\\s*([A-Z]{2})\\b"
+      },
+      "address.postal_code": {
+        "source": [
+          "city_state_zip"
+        ],
+        "pattern": "(\\d{5})(?:-\\d{4})?\\s*$"
+      },
+      "county": "county",
+      "license.number": "registration_no",
+      "license.type": "permit_type",
+      "license.status": "permit_status",
+      "license.expires": "effective_end_date",
+      "size.chickens": "chickens_not_laying_hens",
+      "size.dairy_cattle": "dairy_cattle",
+      "size.acres": "acres_controlled"
+    },
+    "active": [
+      {
+        "column": "permit_status",
+        "op": "eq",
+        "value": "Issued"
+      }
+    ],
+    "company_words": {
+      "farm_name": [
+        "*FARM*",
+        "*LLC*",
+        "* INC*",
+        "*,INC*",
+        "*POULTRY*",
+        "*DAIRY*",
+        "*ACRES*",
+        "* RANCH*",
+        "* STABLE*",
+        "STABLE*",
+        "*EQUINE*",
+        "*EQUEST*",
+        "*RIDING*",
+        "*HORSE*",
+        "*CENTER*",
+        "*CORP*",
+        "*ACADEMY*",
+        "*CLUB*",
+        "*STUD*",
+        "*RESCUE*",
+        "*MEADOW*",
+        "*HILLS*",
+        "* RUN",
+        "* RUN *",
+        "*VALLEY*",
+        "*SCHOOL*",
+        "* PARK",
+        "* PARK *",
+        "*ENTERPRISE*",
+        "*L.L.C*",
+        "*PARTNERSHIP*",
+        "* BARN",
+        "* BARN *",
+        "*BARNS*",
+        "* FIELDS *",
+        "*CREEK*",
+        "*MANOR*",
+        "*ESTATE*"
+      ]
+    },
+    "always": [
+      "name",
+      "street",
+      "city"
+    ],
+    "license": "Public Domain",
+    "limits": "Large farms that need a permit. About one in 15 keeps dairy cattle, hogs or horses, not chickens. Farms named only after a person are left out.",
+    "counted": 403,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "md-assisted-living",
+    "name": "Maryland assisted living homes",
+    "publisher": "Maryland Department of Information Technology",
+    "homepage": "https://opendata.maryland.gov/d/y6kj-v4tr",
+    "kind": "government",
+    "country": "US",
+    "regions": [
+      "MD"
+    ],
+    "industries": {
+      "623312": {
+        "words": [
+          "assisted living facilities",
+          "senior homes"
+        ]
+      }
+    },
+    "reader": "socrata",
+    "base": "https://opendata.maryland.gov",
+    "dataset": "y6kj-v4tr",
+    "key_column": [
+      "facility_name",
+      "facility_address"
+    ],
+    "name_column": "facility_name",
+    "columns": {
+      "address.street": "facility_address",
+      "address.city": "facility_city",
+      "address.region": "facility_state",
+      "address.postal_code": "facility_zip",
+      "county": "county",
+      "phone": "facility_phone",
+      "license.number": "ohcq_index_no",
+      "size.capacity": "license_capacity"
+    },
+    "active": [
+      {
+        "column": "license_capacity",
+        "op": "gt",
+        "value": 6
+      }
+    ],
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone"
+    ],
+    "limits": "Homes for six people or fewer, about half the list, are left out because many are private houses. The map file holds data of June 2024, so some have closed since.",
+    "counted": 731,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "md-breweries",
+    "name": "Maryland breweries",
+    "publisher": "Maryland Department of Information Technology",
+    "homepage": "https://opendata.maryland.gov/d/vuup-7iwz",
+    "kind": "government",
+    "country": "US",
+    "regions": [
+      "MD"
+    ],
+    "industries": {
+      "312120": {
+        "words": [
+          "breweries",
+          "craft breweries"
+        ]
+      }
+    },
+    "reader": "socrata",
+    "base": "https://opendata.maryland.gov",
+    "dataset": "vuup-7iwz",
+    "key_column": "brewery",
+    "name_column": "brewery",
+    "columns": {
+      "address.street": "address",
+      "address.city": "city",
+      "address.region": "state",
+      "county": "county",
+      "website": "organizationwebsite",
+      "address.postal_code": "zipcode"
+    },
+    "always": [
+      "name",
+      "street",
+      "city"
+    ],
+    "limits": "No phone. The map file holds data of June 2024, so some have closed since.",
+    "counted": 77,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "md-distilleries",
+    "name": "Maryland distilleries",
+    "publisher": "Maryland Department of Information Technology",
+    "homepage": "https://opendata.maryland.gov/d/dyp7-72be",
+    "kind": "government",
+    "country": "US",
+    "regions": [
+      "MD"
+    ],
+    "industries": {
+      "312140": {
+        "words": [
+          "distilleries"
+        ]
+      }
+    },
+    "reader": "socrata",
+    "base": "https://opendata.maryland.gov",
+    "dataset": "dyp7-72be",
+    "key_column": "distillery",
+    "name_column": "distillery",
+    "columns": {
+      "address.street": "address",
+      "address.city": "city",
+      "address.region": "state",
+      "county": "county",
+      "website": "website",
+      "address.postal_code": "zipcode"
+    },
+    "always": [
+      "name",
+      "street",
+      "city"
+    ],
+    "limits": "No phone. The map file holds data of June 2024, so some have closed since.",
+    "counted": 22,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "md-wineries",
+    "name": "Maryland wineries",
+    "publisher": "Maryland Department of Information Technology",
+    "homepage": "https://opendata.maryland.gov/d/9a9p-yp3q",
+    "kind": "government",
+    "country": "US",
+    "regions": [
+      "MD"
+    ],
+    "industries": {
+      "312130": {
+        "words": [
+          "wineries",
+          "vineyards"
+        ]
+      }
+    },
+    "reader": "socrata",
+    "base": "https://opendata.maryland.gov",
+    "dataset": "9a9p-yp3q",
+    "key_column": [
+      "winery",
+      "address"
+    ],
+    "name_column": "winery",
+    "columns": {
+      "address.street": "address",
+      "address.city": "city",
+      "address.region": "state",
+      "county": "county",
+      "phone": "phone",
+      "address.postal_code": "zipcode"
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone"
+    ],
+    "limits": "No website. The map file holds data of June 2024, so some have closed since.",
+    "counted": 69,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "md-casinos",
+    "name": "Maryland casinos",
+    "publisher": "Maryland Lottery and Gaming Control Agency",
+    "homepage": "https://opendata.maryland.gov/d/exqr-kj9n",
+    "kind": "government",
+    "country": "US",
+    "regions": [
+      "MD"
+    ],
+    "industries": {
+      "713210": {
+        "words": [
+          "casinos"
+        ]
+      }
+    },
+    "reader": "socrata",
+    "base": "https://opendata.maryland.gov",
+    "dataset": "exqr-kj9n",
+    "key_column": "name",
+    "name_column": "name",
+    "columns": {
+      "address.street": "address",
+      "address.city": "city",
+      "address.postal_code": "zipcode",
+      "county": "county",
+      "phone": "phonenumber",
+      "website": "website",
+      "parent": "operator",
+      "services": "comments"
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone"
+    ],
+    "limits": "Every casino in the state. The file calls one of the six future, but it has opened since. Operators may have changed since the data of June 2024.",
+    "counted": 6,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "md-seafood-growers-and-processors",
+    "name": "Maryland oyster growers and crab processors",
+    "publisher": "Maryland Department of Information Technology",
+    "homepage": "https://opendata.maryland.gov/d/99tu-aceu",
+    "kind": "government",
+    "country": "US",
+    "regions": [
+      "MD"
+    ],
+    "industries": {
+      "1125": {
+        "words": [
+          "oyster farms",
+          "aquaculture farms",
+          "shellfish growers"
+        ],
+        "where": {
+          "function": "*Aquaculture*"
+        }
+      },
+      "311710": {
+        "words": [
+          "crab processors",
+          "seafood processors",
+          "oyster processors"
+        ],
+        "where": {
+          "function": "*Processor*"
+        }
+      }
+    },
+    "reader": "socrata",
+    "base": "https://opendata.maryland.gov",
+    "dataset": "99tu-aceu",
+    "key_column": [
+      "company",
+      "address"
+    ],
+    "name_column": "company",
+    "columns": {
+      "address.street": "address",
+      "address.city": "city",
+      "address.region": "state",
+      "address.postal_code": "zip",
+      "website": "web",
+      "phone": "phone",
+      "email": "email",
+      "services": "function"
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone"
+    ],
+    "limits": "Contact people are not shown. The map file holds data of June 2024, so some have closed since.",
+    "counted": 86,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "md-horse-stables",
+    "name": "Maryland licensed horse stables",
+    "publisher": "Maryland Department of Agriculture",
+    "homepage": "https://opendata.maryland.gov/d/nq94-2psb",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "MD"
+    ],
+    "industries": {
+      "115210": {
+        "words": [
+          "horse stables",
+          "horse boarding stables"
+        ]
+      },
+      "713990": {
+        "words": [
+          "horse riding stables",
+          "riding schools"
+        ]
+      }
+    },
+    "reader": "socrata",
+    "base": "https://opendata.maryland.gov",
+    "dataset": "nq94-2psb",
+    "key_column": [
+      "stable_nam",
+      "arc_street"
+    ],
+    "name_column": "stable_nam",
+    "columns": {
+      "address.street": "arc_street",
+      "address.city": "arc_city",
+      "address.region": "arc_state",
+      "address.postal_code": "arc_zip",
+      "county": "county",
+      "phone": "stable_pho"
+    },
+    "company_words": {
+      "stable_nam": [
+        "*FARM*",
+        "*LLC*",
+        "* INC*",
+        "*,INC*",
+        "*POULTRY*",
+        "*DAIRY*",
+        "*ACRES*",
+        "* RANCH*",
+        "* STABLE*",
+        "STABLE*",
+        "*EQUINE*",
+        "*EQUEST*",
+        "*RIDING*",
+        "*HORSE*",
+        "*CENTER*",
+        "*CORP*",
+        "*ACADEMY*",
+        "*CLUB*",
+        "*STUD*",
+        "*RESCUE*",
+        "*MEADOW*",
+        "*HILLS*",
+        "* RUN",
+        "* RUN *",
+        "*VALLEY*",
+        "*SCHOOL*",
+        "* PARK",
+        "* PARK *",
+        "*ENTERPRISE*",
+        "*L.L.C*",
+        "*PARTNERSHIP*",
+        "* BARN",
+        "* BARN *",
+        "*BARNS*",
+        "* FIELDS *",
+        "*CREEK*",
+        "*MANOR*",
+        "*ESTATE*"
+      ]
+    },
+    "always": [
+      "name",
+      "street",
+      "city"
+    ],
+    "limits": "Boarding and riding are not told apart. Stables named only after a person are left out. The map file holds data of June 2024, so some have closed since.",
+    "counted": 601,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "md-golf-courses",
+    "name": "Maryland golf courses and driving ranges",
+    "publisher": "Maryland Sports",
+    "homepage": "https://opendata.maryland.gov/d/i4bk-cxag",
+    "kind": "government",
+    "country": "US",
+    "regions": [
+      "MD"
+    ],
+    "industries": {
+      "713910": {
+        "words": [
+          "golf courses",
+          "golf clubs",
+          "country clubs"
+        ]
+      }
+    },
+    "reader": "socrata",
+    "base": "https://opendata.maryland.gov",
+    "dataset": "i4bk-cxag",
+    "key_column": "title",
+    "name_column": "title",
+    "columns": {
+      "address.street": "address",
+      "address.city": "city",
+      "address.postal_code": "zipcode",
+      "county": "county",
+      "source_url": "website"
+    },
+    "always": [
+      "name",
+      "street",
+      "city"
+    ],
+    "limits": "Some are driving ranges, miniature golf or parks. The link goes to a page of the tourism office, not to the club. No phone. The map file holds data of June 2024, so some have closed since.",
+    "counted": 179,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "md-affordable-apartments",
+    "name": "Maryland apartments with state housing finance",
+    "publisher": "Maryland Department of Housing and Community Development",
+    "homepage": "https://opendata.maryland.gov/d/fj8k-f7ki",
+    "kind": "government",
+    "country": "US",
+    "regions": [
+      "MD"
+    ],
+    "industries": {
+      "531110": {
+        "words": [
+          "apartment buildings",
+          "affordable housing",
+          "apartment complexes"
+        ]
+      }
+    },
+    "reader": "socrata",
+    "base": "https://opendata.maryland.gov",
+    "dataset": "fj8k-f7ki",
+    "key_column": "projid",
+    "name_column": "projname",
+    "columns": {
+      "address.street": "address",
+      "address.city": "city",
+      "address.postal_code": "zip",
+      "county": "county",
+      "services": "primocc",
+      "size.units": "resunits",
+      "facts.programs": "mfprograms",
+      "facts.closed": "pinitclos"
+    },
+    "always": [
+      "name",
+      "street",
+      "city"
+    ],
+    "limits": "Buildings that got state loans or tax credits, back to old projects, so a few may be gone. The owner and manager are not named. No phone.",
+    "counted": 985,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "va-air-permit-sites",
+    "name": "Virginia plants and sites with an air permit",
+    "publisher": "Virginia Department of Environmental Quality",
+    "homepage": "https://data.virginia.gov/dataset/active-air-sites",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "VA"
+    ],
+    "industries": {
+      "327320": {
+        "words": [
+          "ready mix concrete plants",
+          "concrete plants"
+        ],
+        "where": {
+          "PLA_NAC_CODE_PRIMARY": [
+            "327320"
+          ]
+        }
+      },
+      "327330": {
+        "words": [
+          "concrete block and pipe makers",
+          "concrete product makers"
+        ],
+        "where": {
+          "PLA_NAC_CODE_PRIMARY": [
+            "327331",
+            "327332",
+            "327390"
+          ]
+        }
+      },
+      "32799": {
+        "words": [
+          "stone and mineral product makers"
+        ],
+        "where": {
+          "PLA_NAC_CODE_PRIMARY": [
+            "327991",
+            "327992",
+            "327999"
+          ]
+        }
+      },
+      "324121": {
+        "words": [
+          "asphalt plants",
+          "asphalt paving mix plants"
+        ],
+        "where": {
+          "PLA_NAC_CODE_PRIMARY": [
+            "324121"
+          ]
+        }
+      },
+      "2123": {
+        "words": [
+          "quarries",
+          "stone quarries",
+          "sand and gravel mines"
+        ],
+        "where": {
+          "PLA_NAC_CODE_PRIMARY": [
+            "212311",
+            "212312",
+            "212313",
+            "212319",
+            "212321",
+            "212322",
+            "212323",
+            "212390"
+          ]
+        }
+      },
+      "2121": {
+        "words": [
+          "coal mines"
+        ],
+        "where": {
+          "PLA_NAC_CODE_PRIMARY": [
+            "212114",
+            "212115"
+          ]
+        }
+      },
+      "2111": {
+        "words": [
+          "oil and gas production sites"
+        ],
+        "where": {
+          "PLA_NAC_CODE_PRIMARY": [
+            "211120",
+            "211130"
+          ]
+        }
+      },
+      "518210": {
+        "words": [
+          "data centers"
+        ],
+        "where": {
+          "PLA_NAC_CODE_PRIMARY": [
+            "518210"
+          ]
+        }
+      },
+      "812320": {
+        "words": [
+          "dry cleaners"
+        ],
+        "where": {
+          "PLA_NAC_CODE_PRIMARY": [
+            "812320"
+          ]
+        }
+      },
+      "811121": {
+        "words": [
+          "auto body shops",
+          "collision repair shops"
+        ],
+        "where": {
+          "PLA_NAC_CODE_PRIMARY": [
+            "811121"
+          ]
+        }
+      },
+      "812210": {
+        "words": [
+          "funeral homes"
+        ],
+        "where": {
+          "PLA_NAC_CODE_PRIMARY": [
+            "812210"
+          ]
+        }
+      },
+      "812220": {
+        "words": [
+          "crematories",
+          "cemeteries"
+        ],
+        "where": {
+          "PLA_NAC_CODE_PRIMARY": [
+            "812220"
+          ]
+        }
+      },
+      "541940": {
+        "words": [
+          "veterinary clinics",
+          "pet crematories"
+        ],
+        "where": {
+          "PLA_NAC_CODE_PRIMARY": [
+            "541940"
+          ]
+        }
+      },
+      "561710": {
+        "words": [
+          "pest control companies",
+          "fumigation companies"
+        ],
+        "where": {
+          "PLA_NAC_CODE_PRIMARY": [
+            "561710"
+          ]
+        }
+      },
+      "424710": {
+        "words": [
+          "bulk fuel terminals",
+          "petroleum terminals"
+        ],
+        "where": {
+          "PLA_NAC_CODE_PRIMARY": [
+            "424710"
+          ]
+        }
+      },
+      "486210": {
+        "words": [
+          "natural gas pipeline stations",
+          "compressor stations"
+        ],
+        "where": {
+          "PLA_NAC_CODE_PRIMARY": [
+            "486210"
+          ]
+        }
+      },
+      "2211": {
+        "words": [
+          "power plants",
+          "power generation"
+        ],
+        "where": {
+          "PLA_NAC_CODE_PRIMARY": [
+            "221111",
+            "221112",
+            "221113",
+            "221117",
+            "221118",
+            "221122"
+          ]
+        }
+      },
+      "562212": {
+        "words": [
+          "landfills"
+        ],
+        "where": {
+          "PLA_NAC_CODE_PRIMARY": [
+            "562212"
+          ]
+        }
+      },
+      "221320": {
+        "words": [
+          "sewage treatment plants"
+        ],
+        "where": {
+          "PLA_NAC_CODE_PRIMARY": [
+            "221320"
+          ]
+        }
+      },
+      "311": {
+        "words": [
+          "food manufacturers",
+          "food processors"
+        ],
+        "where": {
+          "PLA_NAC_CODE_PRIMARY": [
+            "311119",
+            "311211",
+            "311224",
+            "311352",
+            "311421",
+            "311511",
+            "311514",
+            "311611",
+            "311612",
+            "311613",
+            "311615",
+            "311710",
+            "311812",
+            "311824",
+            "311911",
+            "311919",
+            "311920",
+            "311941",
+            "311942",
+            "311991",
+            "311999"
+          ]
+        }
+      },
+      "3121": {
+        "words": [
+          "beverage makers",
+          "breweries"
+        ],
+        "where": {
+          "PLA_NAC_CODE_PRIMARY": [
+            "312111",
+            "312112",
+            "312120",
+            "312140"
+          ]
+        }
+      },
+      "3122": {
+        "words": [
+          "tobacco product makers"
+        ],
+        "where": {
+          "PLA_NAC_CODE_PRIMARY": [
+            "312230"
+          ]
+        }
+      },
+      "313": {
+        "words": [
+          "textile mills"
+        ],
+        "where": {
+          "PLA_NAC_CODE_PRIMARY": [
+            "313110",
+            "313210",
+            "313220",
+            "313230",
+            "313310",
+            "313320",
+            "314110"
+          ]
+        }
+      },
+      "3211": {
+        "words": [
+          "sawmills",
+          "lumber mills"
+        ],
+        "where": {
+          "PLA_NAC_CODE_PRIMARY": [
+            "321113",
+            "321114"
+          ]
+        }
+      },
+      "3219": {
+        "words": [
+          "millwork makers",
+          "wood product makers",
+          "pallet makers"
+        ],
+        "where": {
+          "PLA_NAC_CODE_PRIMARY": [
+            "321211",
+            "321212",
+            "321215",
+            "321219",
+            "321911",
+            "321912",
+            "321918",
+            "321920",
+            "321991",
+            "321992",
+            "321999"
+          ]
+        }
+      },
+      "322": {
+        "words": [
+          "paper mills",
+          "packaging makers"
+        ],
+        "where": {
+          "PLA_NAC_CODE_PRIMARY": [
+            "322120",
+            "322130",
+            "322211",
+            "322212",
+            "322219",
+            "322220",
+            "322291",
+            "322299"
+          ]
+        }
+      },
+      "3231": {
+        "words": [
+          "printers",
+          "commercial printers"
+        ],
+        "where": {
+          "PLA_NAC_CODE_PRIMARY": [
+            "323111",
+            "323117",
+            "323120"
+          ]
+        }
+      },
+      "325": {
+        "words": [
+          "chemical manufacturers"
+        ],
+        "where": {
+          "PLA_NAC_CODE_PRIMARY": [
+            "325110",
+            "325120",
+            "325180",
+            "325194",
+            "325199",
+            "325211",
+            "325220",
+            "325311",
+            "325314",
+            "325320",
+            "325411",
+            "325412",
+            "325510",
+            "325520",
+            "325910",
+            "325920",
+            "325991",
+            "325998"
+          ]
+        }
+      },
+      "3261": {
+        "words": [
+          "plastics manufacturers"
+        ],
+        "where": {
+          "PLA_NAC_CODE_PRIMARY": [
+            "326111",
+            "326112",
+            "326113",
+            "326121",
+            "326122",
+            "326130",
+            "326140",
+            "326150",
+            "326160",
+            "326191",
+            "326199"
+          ]
+        }
+      },
+      "3262": {
+        "words": [
+          "rubber product makers"
+        ],
+        "where": {
+          "PLA_NAC_CODE_PRIMARY": [
+            "326211",
+            "326212",
+            "326291",
+            "326299"
+          ]
+        }
+      },
+      "331": {
+        "words": [
+          "foundries",
+          "metal mills"
+        ],
+        "where": {
+          "PLA_NAC_CODE_PRIMARY": [
+            "331110",
+            "331210",
+            "331314",
+            "331318",
+            "331420",
+            "331491",
+            "331492",
+            "331511",
+            "331523",
+            "331524",
+            "331529"
+          ]
+        }
+      },
+      "3323": {
+        "words": [
+          "structural steel fabricators",
+          "metal fabricators"
+        ],
+        "where": {
+          "PLA_NAC_CODE_PRIMARY": [
+            "332311",
+            "332312",
+            "332313",
+            "332322",
+            "332323"
+          ]
+        }
+      },
+      "332": {
+        "words": [
+          "metal product makers",
+          "machine shops"
+        ],
+        "where": {
+          "PLA_NAC_CODE_PRIMARY": [
+            "332112",
+            "332117",
+            "332119",
+            "332215",
+            "332216",
+            "332311",
+            "332312",
+            "332313",
+            "332322",
+            "332323",
+            "332410",
+            "332420",
+            "332431",
+            "332439",
+            "332510",
+            "332618",
+            "332710",
+            "332812",
+            "332813",
+            "332913",
+            "332991",
+            "332992",
+            "332996",
+            "332999"
+          ]
+        }
+      },
+      "333": {
+        "words": [
+          "machinery manufacturers"
+        ],
+        "where": {
+          "PLA_NAC_CODE_PRIMARY": [
+            "333111",
+            "333120",
+            "333131",
+            "333243",
+            "333248",
+            "333310",
+            "333413",
+            "333414",
+            "333415",
+            "333514",
+            "333517",
+            "333519",
+            "333611",
+            "333612",
+            "333618",
+            "333912",
+            "333914",
+            "333922",
+            "333923",
+            "333924",
+            "333991",
+            "333995"
+          ]
+        }
+      },
+      "334": {
+        "words": [
+          "electronics manufacturers"
+        ],
+        "where": {
+          "PLA_NAC_CODE_PRIMARY": [
+            "334111",
+            "334210",
+            "334220",
+            "334412",
+            "334413",
+            "334416",
+            "334417",
+            "334419",
+            "334511"
+          ]
+        }
+      },
+      "335": {
+        "words": [
+          "electrical equipment manufacturers"
+        ],
+        "where": {
+          "PLA_NAC_CODE_PRIMARY": [
+            "335132",
+            "335139",
+            "335220",
+            "335311",
+            "335312",
+            "335313",
+            "335929",
+            "335999"
+          ]
+        }
+      },
+      "3363": {
+        "words": [
+          "auto parts manufacturers"
+        ],
+        "where": {
+          "PLA_NAC_CODE_PRIMARY": [
+            "336310",
+            "336340",
+            "336350",
+            "336390"
+          ]
+        }
+      },
+      "3366": {
+        "words": [
+          "shipyards",
+          "boat builders"
+        ],
+        "where": {
+          "PLA_NAC_CODE_PRIMARY": [
+            "336611",
+            "336612"
+          ]
+        }
+      },
+      "3371": {
+        "words": [
+          "furniture makers",
+          "cabinet makers"
+        ],
+        "where": {
+          "PLA_NAC_CODE_PRIMARY": [
+            "337110",
+            "337121",
+            "337122",
+            "337126",
+            "337127",
+            "337211",
+            "337212",
+            "337215"
+          ]
+        }
+      },
+      "339": {
+        "words": [
+          "other manufacturers"
+        ],
+        "where": {
+          "PLA_NAC_CODE_PRIMARY": [
+            "339112",
+            "339113",
+            "339910",
+            "339920",
+            "339950",
+            "339991",
+            "339999"
+          ]
+        }
+      },
+      "4245": {
+        "words": [
+          "grain elevators"
+        ],
+        "where": {
+          "PLA_NAC_CODE_PRIMARY": [
+            "424510"
+          ]
+        }
+      }
+    },
+    "reader": "ckan",
+    "base": "https://data.virginia.gov",
+    "dataset": "9012b09d-67c7-4827-9e1c-4ae4c1ef5daa",
+    "key_column": "PLA_REG_NUM",
+    "name_column": "PLA_NAME",
+    "columns": {
+      "address.street": "FAC_L_ADDR_1",
+      "address.city": "FAC_L_CITY",
+      "address.region": "FAC_L_STATE",
+      "address.postal_code": "FAC_L_ZIP5",
+      "services": "PLA_PRINCIPAL_PRODUCT",
+      "license.number": "PLA_REG_NUM",
+      "license.type": "PCL_STATE_DESC",
+      "license.status": "AIR_OP_STATUS",
+      "facts.naics": "PLA_NAC_CODE_PRIMARY"
+    },
+    "active": [
+      {
+        "column": "AIR_OP_STATUS",
+        "op": "in",
+        "value": [
+          "Operating",
+          "Seasonal"
+        ]
+      }
+    ],
+    "always": [
+      "name",
+      "street",
+      "city"
+    ],
+    "limits": "Only sites big or dirty enough to need an air permit, so small shops are missing. Crematories stand under funeral homes, cemeteries and pet clinics. Hospitals, schools and military sites have no trade here. No phone or website.",
+    "counted": 2734,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "va-petroleum-tank-sites",
+    "name": "Virginia gas stations and other petroleum tank sites",
+    "publisher": "Virginia Department of Environmental Quality",
+    "homepage": "https://data.virginia.gov/dataset/registered-petroleum-tank-facilities",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "VA"
+    ],
+    "industries": {
+      "4571": {
+        "words": [
+          "gas stations",
+          "fuel stations"
+        ],
+        "where": {
+          "FACILITY_TYPE": "GAS STATION"
+        }
+      },
+      "424710": {
+        "words": [
+          "fuel distributors",
+          "bulk fuel plants",
+          "petroleum distributors"
+        ],
+        "where": {
+          "FACILITY_TYPE": [
+            "PETROLEUM DISTRIBUTOR",
+            "BULK STORAGE"
+          ]
+        }
+      },
+      "4411": {
+        "words": [
+          "car dealers with fuel tanks",
+          "car dealers"
+        ],
+        "where": {
+          "FACILITY_TYPE": "AUTO DEALER"
+        }
+      },
+      "484": {
+        "words": [
+          "trucking companies with fuel tanks",
+          "truck depots"
+        ],
+        "where": {
+          "FACILITY_TYPE": "TRUCKING TRANSPORT"
+        }
+      },
+      "23": {
+        "words": [
+          "contractors with fuel tanks"
+        ],
+        "where": {
+          "FACILITY_TYPE": "CONTRACTOR"
+        }
+      },
+      "518210": {
+        "words": [
+          "data centers"
+        ],
+        "where": {
+          "FACILITY_TYPE": "DataCenter"
+        }
+      },
+      "111": {
+        "words": [
+          "farms with fuel tanks"
+        ],
+        "where": {
+          "FACILITY_TYPE": "FARM"
+        }
+      }
+    },
+    "reader": "ckan",
+    "base": "https://data.virginia.gov",
+    "dataset": "34980ea1-0f3c-47d7-9e14-343fe5d43f40",
+    "key_column": "FAC_ID",
+    "name_column": "TANK_FAC_NAME",
+    "columns": {
+      "address.street": "REGISTERED_ADDRESS1",
+      "address.city": "REGISTERED_CITY",
+      "address.region": "REGISTERED_STATE",
+      "address.postal_code": {
+        "source": [
+          "REGISTERED_ZIP_CODE"
+        ],
+        "pattern": "^(\\d{5})"
+      },
+      "county": "COUNTY",
+      "phone": "FACILITY_PHONE",
+      "services": "FACILITY_TYPE",
+      "license.number": "FAC_ID",
+      "size.underground_tanks": "NUMBER_ACTIVE_UST",
+      "size.above_ground_tanks": "NUMBER_ACTIVE_AST"
+    },
+    "active": [
+      {
+        "column": "FACILITY_ACTIVE",
+        "op": "eq",
+        "value": "Y"
+      },
+      {
+        "column": "FACILITY_TYPE",
+        "op": "in",
+        "value": [
+          "GAS STATION",
+          "PETROLEUM DISTRIBUTOR",
+          "BULK STORAGE",
+          "AUTO DEALER",
+          "TRUCKING TRANSPORT",
+          "CONTRACTOR",
+          "DataCenter",
+          "FARM",
+          "COMMERCIAL",
+          "INDUSTRIAL",
+          "UTILITY",
+          "AIRLINE",
+          "AIRCRAFT",
+          "RAILROAD"
+        ]
+      }
+    ],
+    "place_columns": {
+      "postal_code": "REGISTERED_ZIP_CODE"
+    },
+    "always": [
+      "name",
+      "street",
+      "city"
+    ],
+    "limits": "Sites with a working registered tank. Homes, government sites and rows marked unknown are left out. Commercial, industrial and utility sites are listed without a trade. The site name may be an old owner. About a quarter have no phone.",
+    "counted": 4911,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "va-solid-waste-sites",
+    "name": "Virginia landfills, transfer stations and recycling plants",
+    "publisher": "Virginia Department of Environmental Quality",
+    "homepage": "https://data.virginia.gov/dataset/solid-waste-permits",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "VA"
+    ],
+    "industries": {
+      "562212": {
+        "words": [
+          "landfills"
+        ],
+        "where": {
+          "UNT_TYPE": "*Landfill"
+        }
+      },
+      "562111": {
+        "words": [
+          "transfer stations",
+          "trash transfer stations"
+        ],
+        "where": {
+          "UNT_TYPE": "Transfer Station"
+        }
+      },
+      "562920": {
+        "words": [
+          "recycling plants",
+          "materials recovery facilities"
+        ],
+        "where": {
+          "UNT_TYPE": "Materials Recovery Facility"
+        }
+      },
+      "562211": {
+        "words": [
+          "medical waste facilities",
+          "medical waste companies"
+        ],
+        "where": {
+          "UNT_TYPE": "Regulated Medical Waste*"
+        }
+      },
+      "562219": {
+        "words": [
+          "composting facilities"
+        ],
+        "where": {
+          "UNT_TYPE": "Compost Facility"
+        }
+      },
+      "562213": {
+        "words": [
+          "waste to energy plants",
+          "waste incinerators"
+        ],
+        "where": {
+          "UNT_TYPE": [
+            "Waste to Energy Facility",
+            "Incinerator"
+          ]
+        }
+      }
+    },
+    "reader": "ckan",
+    "base": "https://data.virginia.gov",
+    "dataset": "6757add2-106a-41ff-9644-7dbdac0a67ba",
+    "key_column": [
+      "PERMIT_NUMBER",
+      "UNT_ID",
+      "OBJECTID"
+    ],
+    "name_column": "FACILITY_NAME",
+    "columns": {
+      "address.street": "FACILITY_ADDRESS",
+      "address.city": "FACILITY_CITY",
+      "address.region": "FACILITY_STATE",
+      "address.postal_code": "FACILITY_ZIP5",
+      "phone": "FACILITY_PHONE",
+      "services": "UNT_TYPE",
+      "license.number": "PERMIT_NUMBER",
+      "license.type": "PERMIT_TYPE",
+      "license.status": "UNIT_STATUS",
+      "license.issued": {
+        "source": [
+          "PERMIT_ISSUE_DATE"
+        ],
+        "date": "%Y/%m/%d"
+      }
+    },
+    "active": [
+      {
+        "column": "UNIT_STATUS",
+        "op": "eq",
+        "value": "Active"
+      },
+      {
+        "column": "PERMIT_STATUS",
+        "op": "eq",
+        "value": "Permitted"
+      }
+    ],
+    "always": [
+      "name",
+      "city"
+    ],
+    "limits": "Many are run by a county or city. A permit with two units has two rows. Closed sites are left out.",
+    "counted": 219,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "va-solar-and-storage-permits",
+    "name": "Virginia solar, wind and battery projects",
+    "publisher": "Virginia Department of Environmental Quality",
+    "homepage": "https://data.virginia.gov/dataset/renewable-energy-permits",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "VA"
+    ],
+    "industries": {
+      "221114": {
+        "words": [
+          "solar farms",
+          "solar projects"
+        ],
+        "where": {
+          "PERMIT_STATUS": [
+            "*Solar Permit*",
+            "*Solar NOI*"
+          ]
+        }
+      },
+      "221115": {
+        "words": [
+          "wind farms"
+        ],
+        "where": {
+          "PERMIT_STATUS": "*Wind*"
+        }
+      },
+      "221118": {
+        "words": [
+          "battery storage projects",
+          "energy storage projects"
+        ],
+        "where": {
+          "PERMIT_STATUS": "*Energy Storage*"
+        }
+      }
+    },
+    "reader": "ckan",
+    "base": "https://data.virginia.gov",
+    "dataset": "8f983ea2-1e38-4281-ad26-f6477a3a4966",
+    "key_column": "OBJECTID",
+    "name_column": "PERM_NAME",
+    "columns": {
+      "address.street": "FAC_L_ADDR_1",
+      "county": "COUNTY",
+      "services": "PTC_DESCRIPTION",
+      "license.number": "PERM_NUM",
+      "license.status": "PERMIT_STATUS",
+      "size.megawatts": "PERM_MW",
+      "size.acres": "PERM_TOTAL_ACRES"
+    },
+    "active": [
+      {
+        "column": "PERMIT_STATUS",
+        "op": "not_null"
+      },
+      {
+        "column": "PERM_NAME",
+        "op": "not_null"
+      }
+    ],
+    "always": [
+      "name",
+      "county"
+    ],
+    "limits": "Names of projects, not of the companies behind them. Most have a permit or a notice of intent but make no power yet. The status says which.",
+    "counted": 305,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "va-professional-llcs",
+    "name": "Virginia LLCs in insurance, law, mortgages and other licensed professions",
+    "publisher": "Virginia State Corporation Commission",
+    "homepage": "https://data.virginia.gov/dataset/llc-limited-liability-company",
+    "kind": "government",
+    "country": "US",
+    "regions": [
+      "VA"
+    ],
+    "industries": {
+      "524210": {
+        "words": [
+          "insurance agencies",
+          "insurance brokers"
+        ],
+        "where": {
+          "IndustryCode": [
+            "35 -*",
+            "42 -*",
+            "25 -*",
+            "26 -*"
+          ]
+        }
+      },
+      "541110": {
+        "words": [
+          "law firms",
+          "lawyers",
+          "attorneys"
+        ],
+        "where": {
+          "IndustryCode": "72 -*"
+        }
+      },
+      "541310": {
+        "words": [
+          "architects",
+          "architecture firms"
+        ],
+        "where": {
+          "IndustryCode": "73 -*"
+        }
+      },
+      "522310": {
+        "words": [
+          "mortgage companies",
+          "mortgage brokers"
+        ],
+        "where": {
+          "IndustryCode": "36 -*"
+        }
+      },
+      "6211": {
+        "words": [
+          "medical practices",
+          "physician practices"
+        ],
+        "where": {
+          "IndustryCode": "71 -*"
+        }
+      },
+      "6213": {
+        "words": [
+          "speech therapy practices",
+          "audiology practices"
+        ],
+        "where": {
+          "IndustryCode": [
+            "74 -*",
+            "75 -*",
+            "76 -*"
+          ]
+        }
+      },
+      "54": {
+        "words": [
+          "licensed professional firms"
+        ],
+        "where": {
+          "IndustryCode": [
+            "70 -*"
+          ]
+        }
+      }
+    },
+    "reader": "ckan",
+    "base": "https://data.virginia.gov",
+    "dataset": "6d55efe1-1784-414a-a38e-ce1f6b4be5fe",
+    "repeats": true,
+    "only_trades": true,
+    "key_column": "EntityID",
+    "name_column": "Name",
+    "columns": {
+      "address.street": {
+        "source": [
+          "Street1",
+          "Street2"
+        ]
+      },
+      "address.city": "City",
+      "address.region": "State",
+      "address.postal_code": {
+        "source": [
+          "Zip"
+        ],
+        "pattern": "^(\\d{5})"
+      },
+      "services": {
+        "source": [
+          "IndustryCode"
+        ],
+        "pattern": "^\\d+ - (.+?)\\s*$"
+      },
+      "license.number": "EntityID",
+      "license.status": "Status"
+    },
+    "active": [
+      {
+        "column": "Status",
+        "op": "starts_with",
+        "value": "ACTIVE"
+      }
+    ],
+    "place_columns": {
+      "postal_code": "Zip"
+    },
+    "always": [
+      "name",
+      "street",
+      "city"
+    ],
+    "limits": "Old: the file is from November 2024, so newer firms are missing and some of these have closed. The publisher cut the file at 1,048,575 rows. Only LLCs with a licensed profession in their record are here, and the other 375,000 active LLCs have no trade. Registered agents are not shown. No phone or website.",
+    "counted": 13567,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "va-professional-corporations",
+    "name": "Virginia corporations in insurance, law, banking and other licensed fields",
+    "publisher": "Virginia State Corporation Commission",
+    "homepage": "https://data.virginia.gov/dataset/corporation",
+    "kind": "government",
+    "country": "US",
+    "regions": [
+      "VA"
+    ],
+    "industries": {
+      "524210": {
+        "words": [
+          "insurance agencies",
+          "insurance brokers"
+        ],
+        "where": {
+          "IndustryCode": [
+            "35 -*",
+            "42 -*",
+            "25 -*",
+            "26 -*"
+          ]
+        }
+      },
+      "541110": {
+        "words": [
+          "law firms",
+          "lawyers",
+          "attorneys"
+        ],
+        "where": {
+          "IndustryCode": "72 -*"
+        }
+      },
+      "541310": {
+        "words": [
+          "architects",
+          "architecture firms"
+        ],
+        "where": {
+          "IndustryCode": "73 -*"
+        }
+      },
+      "522310": {
+        "words": [
+          "mortgage companies",
+          "mortgage brokers"
+        ],
+        "where": {
+          "IndustryCode": "36 -*"
+        }
+      },
+      "6211": {
+        "words": [
+          "medical practices",
+          "physician practices"
+        ],
+        "where": {
+          "IndustryCode": "71 -*"
+        }
+      },
+      "6213": {
+        "words": [
+          "speech therapy practices",
+          "audiology practices"
+        ],
+        "where": {
+          "IndustryCode": [
+            "74 -*",
+            "75 -*",
+            "76 -*"
+          ]
+        }
+      },
+      "54": {
+        "words": [
+          "licensed professional firms"
+        ],
+        "where": {
+          "IndustryCode": [
+            "70 -*"
+          ]
+        }
+      },
+      "524126": {
+        "words": [
+          "insurance companies"
+        ],
+        "where": {
+          "IndustryCode": [
+            "30 -*",
+            "41 -*",
+            "43 -*"
+          ]
+        }
+      },
+      "522110": {
+        "words": [
+          "banks",
+          "credit unions"
+        ],
+        "where": {
+          "IndustryCode": [
+            "20 -*",
+            "22 -*",
+            "23 -*"
+          ]
+        }
+      },
+      "813110": {
+        "words": [
+          "churches",
+          "religious organizations"
+        ],
+        "where": {
+          "IndustryCode": "65 -*"
+        }
+      },
+      "813211": {
+        "words": [
+          "foundations",
+          "charities"
+        ],
+        "where": {
+          "IndustryCode": [
+            "61 -*",
+            "60 -*"
+          ]
+        }
+      },
+      "624230": {
+        "words": [
+          "volunteer rescue squads",
+          "volunteer fire departments"
+        ],
+        "where": {
+          "IndustryCode": "62 -*"
+        }
+      }
+    },
+    "reader": "ckan",
+    "base": "https://data.virginia.gov",
+    "dataset": "9d79f14f-86cd-4ce2-b2da-2df005958e0d",
+    "repeats": true,
+    "only_trades": true,
+    "key_column": "EntityID",
+    "name_column": "Name",
+    "columns": {
+      "address.street": {
+        "source": [
+          "Street1",
+          "Street2"
+        ]
+      },
+      "address.city": "City",
+      "address.region": "State",
+      "address.postal_code": {
+        "source": [
+          "Zip"
+        ],
+        "pattern": "^(\\d{5})"
+      },
+      "services": {
+        "source": [
+          "IndustryCode"
+        ],
+        "pattern": "^\\d+ - (.+?)\\s*$"
+      },
+      "license.number": "EntityID",
+      "license.status": "Status"
+    },
+    "active": [
+      {
+        "column": "Status",
+        "op": "starts_with",
+        "value": "ACTIVE"
+      }
+    ],
+    "place_columns": {
+      "postal_code": "Zip"
+    },
+    "always": [
+      "name",
+      "street",
+      "city"
+    ],
+    "limits": "Old: the file is from November 2024, so newer firms are missing and some of these have closed. Only corporations with a licensed field in their record are here, and the other 170,000 active ones have no trade. Registered agents are not shown. No phone or website.",
+    "counted": 24267,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "va-norfolk-business-licenses",
+    "name": "Norfolk business licenses",
+    "publisher": "City of Norfolk",
+    "homepage": "https://data.virginia.gov/dataset/business-licenses1",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "VA"
+    ],
+    "industries": {
+      "722511": {
+        "words": [
+          "restaurants"
+        ],
+        "where": {
+          "NAICS": [
+            "*Full-Service Restaurant*"
+          ]
+        }
+      },
+      "722513": {
+        "words": [
+          "fast food restaurants",
+          "limited service restaurants"
+        ],
+        "where": {
+          "NAICS": [
+            "*Limited-Service Restaurant*"
+          ]
+        }
+      },
+      "722330": {
+        "words": [
+          "food trucks"
+        ],
+        "where": {
+          "NAICS": [
+            "*Food Truck*",
+            "*Mobile Push Carts*"
+          ]
+        }
+      },
+      "722320": {
+        "words": [
+          "caterers"
+        ],
+        "where": {
+          "NAICS": [
+            "*Caterers*"
+          ]
+        }
+      },
+      "561720": {
+        "words": [
+          "cleaning companies",
+          "janitorial services"
+        ],
+        "where": {
+          "NAICS": [
+            "*Janitorial Services*"
+          ]
+        }
+      },
+      "561730": {
+        "words": [
+          "landscaping companies",
+          "landscapers"
+        ],
+        "where": {
+          "NAICS": [
+            "*Landscaping Services*"
+          ]
+        }
+      },
+      "236118": {
+        "words": [
+          "remodelers",
+          "home improvement contractors",
+          "handymen"
+        ],
+        "where": {
+          "NAICS": [
+            "*Home Improvement*",
+            "*Remodeling*",
+            "*Handyman*"
+          ]
+        }
+      },
+      "236220": {
+        "words": [
+          "commercial builders",
+          "general contractors"
+        ],
+        "where": {
+          "NAICS": [
+            "*Contractor, Commercial Building*"
+          ]
+        }
+      },
+      "236115": {
+        "words": [
+          "home builders"
+        ],
+        "where": {
+          "NAICS": [
+            "*Contractor, Single Home*",
+            "*Contractor, Multifamily Home*"
+          ]
+        }
+      },
+      "238320": {
+        "words": [
+          "painters",
+          "painting contractors"
+        ],
+        "where": {
+          "NAICS": [
+            "*Contractor, Paint*"
+          ]
+        }
+      },
+      "238210": {
+        "words": [
+          "electricians",
+          "electrical contractors"
+        ],
+        "where": {
+          "NAICS": [
+            "*Contractor, Electrical*",
+            "*Contractor, Alarm*"
+          ]
+        }
+      },
+      "238220": {
+        "words": [
+          "plumbers",
+          "HVAC contractors"
+        ],
+        "where": {
+          "NAICS": [
+            "*Contractor, HVAC*",
+            "*Contractor, Plumbing*"
+          ]
+        }
+      },
+      "238160": {
+        "words": [
+          "roofers",
+          "roofing contractors"
+        ],
+        "where": {
+          "NAICS": [
+            "*Contractor, Roofing*"
+          ]
+        }
+      },
+      "238910": {
+        "words": [
+          "excavation contractors",
+          "demolition contractors"
+        ],
+        "where": {
+          "NAICS": [
+            "*Contractor, Site Preparation*",
+            "*Contractor, Demolition*"
+          ]
+        }
+      },
+      "238350": {
+        "words": [
+          "carpenters"
+        ],
+        "where": {
+          "NAICS": [
+            "*Contractor, Carpentry*"
+          ]
+        }
+      },
+      "621610": {
+        "words": [
+          "home health care agencies"
+        ],
+        "where": {
+          "NAICS": [
+            "*Home Health Care Services*"
+          ]
+        }
+      },
+      "624410": {
+        "words": [
+          "daycares",
+          "child care centers"
+        ],
+        "where": {
+          "NAICS": [
+            "*Child Day Care*"
+          ]
+        }
+      },
+      "484110": {
+        "words": [
+          "local trucking companies",
+          "hauling companies"
+        ],
+        "where": {
+          "NAICS": [
+            "*General Local Hauling*",
+            "*Specialized Freight*"
+          ]
+        }
+      },
+      "484121": {
+        "words": [
+          "long distance trucking companies"
+        ],
+        "where": {
+          "NAICS": [
+            "*Long Distance Truck*"
+          ]
+        }
+      },
+      "484210": {
+        "words": [
+          "moving companies"
+        ],
+        "where": {
+          "NAICS": [
+            "*Goods Mover*"
+          ]
+        }
+      },
+      "485991": {
+        "words": [
+          "non-emergency medical transport"
+        ],
+        "where": {
+          "NAICS": [
+            "*Non-emergency Medical*"
+          ]
+        }
+      },
+      "488410": {
+        "words": [
+          "towing companies"
+        ],
+        "where": {
+          "NAICS": [
+            "*Tow Truck*"
+          ]
+        }
+      },
+      "4921": {
+        "words": [
+          "couriers",
+          "delivery services"
+        ],
+        "where": {
+          "NAICS": [
+            "*Courier Service*",
+            "*Messenger & Delivery*"
+          ]
+        }
+      },
+      "811111": {
+        "words": [
+          "auto repair shops"
+        ],
+        "where": {
+          "NAICS": [
+            "*Repair, General Auto*"
+          ]
+        }
+      },
+      "811192": {
+        "words": [
+          "car washes",
+          "auto detailers"
+        ],
+        "where": {
+          "NAICS": [
+            "*Automotive Detailing*",
+            "*Car Wash*"
+          ]
+        }
+      },
+      "811121": {
+        "words": [
+          "auto body shops"
+        ],
+        "where": {
+          "NAICS": [
+            "*Repair, Auto Body*"
+          ]
+        }
+      },
+      "8121": {
+        "words": [
+          "beauty salons",
+          "barber shops",
+          "nail salons"
+        ],
+        "where": {
+          "NAICS": [
+            "*Beauty Salon*",
+            "*Beautician*",
+            "*Barber Shop*",
+            "*Nail Salon*"
+          ]
+        }
+      },
+      "541110": {
+        "words": [
+          "law firms",
+          "lawyers"
+        ],
+        "where": {
+          "NAICS": [
+            "*Offices of Lawyers*"
+          ]
+        }
+      },
+      "5412": {
+        "words": [
+          "bookkeepers",
+          "tax preparers",
+          "accountants"
+        ],
+        "where": {
+          "NAICS": [
+            "*Bookkeeping*",
+            "*Tax Preparation*",
+            "*CPA*"
+          ]
+        }
+      },
+      "621210": {
+        "words": [
+          "dentists",
+          "dental offices"
+        ],
+        "where": {
+          "NAICS": [
+            "*Offices of Dentists*"
+          ]
+        }
+      },
+      "6211": {
+        "words": [
+          "doctors offices",
+          "medical practices"
+        ],
+        "where": {
+          "NAICS": [
+            "*Offices of Physicians*"
+          ]
+        }
+      },
+      "713940": {
+        "words": [
+          "gyms",
+          "fitness centers"
+        ],
+        "where": {
+          "NAICS": [
+            "*Fitness & Recreational*"
+          ]
+        }
+      },
+      "531210": {
+        "words": [
+          "real estate brokers",
+          "real estate agencies"
+        ],
+        "where": {
+          "NAICS": [
+            "*Offices of Real Estate Agents*"
+          ]
+        }
+      },
+      "5313": {
+        "words": [
+          "property managers",
+          "property management companies"
+        ],
+        "where": {
+          "NAICS": [
+            "*Property Manager*"
+          ]
+        }
+      },
+      "441120": {
+        "words": [
+          "used car dealers"
+        ],
+        "where": {
+          "NAICS": [
+            "*Used Car Dealer*"
+          ]
+        }
+      },
+      "4451": {
+        "words": [
+          "grocery stores",
+          "convenience stores"
+        ],
+        "where": {
+          "NAICS": [
+            "*Supermarkets*",
+            "*Convenience*"
+          ]
+        }
+      },
+      "457": {
+        "words": [
+          "gas stations"
+        ],
+        "where": {
+          "NAICS": [
+            "*Gas Station*",
+            "*Gas @ Convenience*"
+          ]
+        }
+      },
+      "541330": {
+        "words": [
+          "engineering firms"
+        ],
+        "where": {
+          "NAICS": [
+            "*Engineering Services*"
+          ]
+        }
+      },
+      "54161": {
+        "words": [
+          "consultants",
+          "management consultants"
+        ],
+        "where": {
+          "NAICS": [
+            "*Consulting, *"
+          ]
+        }
+      },
+      "5415": {
+        "words": [
+          "IT companies",
+          "computer services"
+        ],
+        "where": {
+          "NAICS": [
+            "*Computer*"
+          ]
+        }
+      },
+      "524210": {
+        "words": [
+          "insurance agencies"
+        ],
+        "where": {
+          "NAICS": [
+            "*Insurance Agency*"
+          ]
+        }
+      }
+    },
+    "reader": "ckan",
+    "base": "https://data.virginia.gov",
+    "dataset": "62e2dcb8-46ee-4d46-9013-d0ae629e2470",
+    "key_column": [
+      "Trading-as Name",
+      "Location Address",
+      "NAICS"
+    ],
+    "name_column": "Trading-as Name",
+    "columns": {
+      "address.street": "Location Address",
+      "address.postal_code": {
+        "source": [
+          "Location Address"
+        ],
+        "pattern": "(\\d{5})\\s*$"
+      },
+      "services": "NAICS",
+      "facts.opened": "Business Opened Date"
+    },
+    "company_words": {
+      "Trading-as Name": [
+        "*LLC*",
+        "* INC*",
+        "*,INC*",
+        "*CORP*",
+        "*COMPANY*",
+        "*LTD*",
+        "* CO",
+        "*SERVICE*",
+        "*GROUP*",
+        "* SHOP*",
+        "*SHOPPE*",
+        "*SALON*",
+        "*AUTO*",
+        "*CONSTR*",
+        "*CLEAN*",
+        "*CARE*",
+        "*HOME*",
+        "*TRANS*",
+        "*FOOD*",
+        "* GRILL*",
+        "*CAFE*",
+        "*STUDIO*",
+        "* LAW",
+        "* LAW *"
+      ],
+      "Primary Owner": [
+        "*LLC*",
+        "* INC*",
+        "*,INC*",
+        "*CORP*",
+        "*COMPANY*",
+        "*LTD*"
+      ]
+    },
+    "cities": [
+      "Norfolk"
+    ],
+    "always": [
+      "name",
+      "street"
+    ],
+    "limits": "Trades are the words of the city, not real NAICS codes. Some businesses have an address outside Norfolk, and many work from a home. A row is left out when neither the trading name nor the owner has a company word, as it may be a person. Owners are not shown. No phone.",
+    "counted": 3071,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "va-fairfax-county-urgent-care",
+    "name": "Fairfax County urgent care centers and hospitals",
+    "publisher": "Fairfax County",
+    "homepage": "https://data.virginia.gov/dataset/hospitals-and-urgent-care-facilities",
+    "kind": "government",
+    "country": "US",
+    "regions": [
+      "VA"
+    ],
+    "industries": {
+      "621493": {
+        "words": [
+          "urgent care centers",
+          "walk in clinics"
+        ],
+        "where": {
+          "Center Type": "UC"
+        }
+      },
+      "622110": {
+        "words": [
+          "hospitals"
+        ],
+        "where": {
+          "Center Type": "HOSP"
+        }
+      }
+    },
+    "reader": "ckan",
+    "base": "https://data.virginia.gov",
+    "dataset": "a21fcb64-f3aa-4af2-af6e-152e961f7740",
+    "key_column": "OBJECTID",
+    "name_column": "Description",
+    "columns": {
+      "address.street": {
+        "source": [
+          "Street Number",
+          "Street Name"
+        ]
+      },
+      "address.city": "City",
+      "address.postal_code": {
+        "source": [
+          "ZIP Code"
+        ],
+        "pattern": "^(\\d{5})"
+      },
+      "website": "Website Link",
+      "parent": "Agency",
+      "services": {
+        "source": [
+          "Center Type"
+        ],
+        "values": {
+          "UC": "Urgent care",
+          "HOSP": "Hospital"
+        }
+      }
+    },
+    "place_columns": {
+      "postal_code": "ZIP Code"
+    },
+    "always": [
+      "name",
+      "street",
+      "city"
+    ],
+    "limits": "Fairfax County and the cities inside it only. No phone.",
+    "counted": 77,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "va-state-vendors",
+    "name": "Companies that sell to Virginia state and local government",
+    "publisher": "Virginia Department of General Services",
+    "homepage": "https://data.virginia.gov/dataset/eva-procurement-data-2027",
+    "kind": "government",
+    "country": "US",
+    "regions": [
+      "VA"
+    ],
+    "industries": {
+      "561720": {
+        "words": [
+          "janitorial companies",
+          "cleaning companies"
+        ],
+        "where": {
+          "NIGP_#": [
+            "91039"
+          ]
+        }
+      },
+      "561730": {
+        "words": [
+          "landscaping companies",
+          "grounds maintenance companies",
+          "tree services"
+        ],
+        "where": {
+          "NIGP_#": [
+            "98836",
+            "98852",
+            "98888",
+            "96888"
+          ]
+        }
+      },
+      "238220": {
+        "words": [
+          "HVAC contractors",
+          "plumbers",
+          "plumbing contractors"
+        ],
+        "where": {
+          "NIGP_#": [
+            "91036",
+            "91450",
+            "94155",
+            "91468",
+            "91060"
+          ]
+        }
+      },
+      "238210": {
+        "words": [
+          "electrical contractors",
+          "electricians"
+        ],
+        "where": {
+          "NIGP_#": [
+            "91082",
+            "91438"
+          ]
+        }
+      },
+      "238160": {
+        "words": [
+          "roofing contractors",
+          "roofers"
+        ],
+        "where": {
+          "NIGP_#": [
+            "91066"
+          ]
+        }
+      },
+      "238290": {
+        "words": [
+          "elevator companies",
+          "door installers"
+        ],
+        "where": {
+          "NIGP_#": [
+            "91013",
+            "91014"
+          ]
+        }
+      },
+      "238910": {
+        "words": [
+          "site preparation contractors"
+        ],
+        "where": {
+          "NIGP_#": [
+            "91244"
+          ]
+        }
+      },
+      "2362": {
+        "words": [
+          "general contractors",
+          "building contractors",
+          "remodelers"
+        ],
+        "where": {
+          "NIGP_#": [
+            "91200",
+            "91065",
+            "91400"
+          ]
+        }
+      },
+      "237310": {
+        "words": [
+          "paving contractors",
+          "road contractors"
+        ],
+        "where": {
+          "NIGP_#": [
+            "91371"
+          ]
+        }
+      },
+      "561710": {
+        "words": [
+          "pest control companies"
+        ],
+        "where": {
+          "NIGP_#": [
+            "91059"
+          ]
+        }
+      },
+      "562111": {
+        "words": [
+          "trash haulers",
+          "waste companies"
+        ],
+        "where": {
+          "NIGP_#": [
+            "91027"
+          ]
+        }
+      },
+      "562920": {
+        "words": [
+          "recycling companies"
+        ],
+        "where": {
+          "NIGP_#": [
+            "92677"
+          ]
+        }
+      },
+      "488410": {
+        "words": [
+          "towing companies"
+        ],
+        "where": {
+          "NIGP_#": [
+            "96890"
+          ]
+        }
+      },
+      "484210": {
+        "words": [
+          "moving companies"
+        ],
+        "where": {
+          "NIGP_#": [
+            "96256"
+          ]
+        }
+      },
+      "4921": {
+        "words": [
+          "couriers",
+          "delivery companies"
+        ],
+        "where": {
+          "NIGP_#": [
+            "96224"
+          ]
+        }
+      },
+      "561320": {
+        "words": [
+          "staffing agencies",
+          "temporary staffing agencies"
+        ],
+        "where": {
+          "NIGP_#": [
+            "96269"
+          ]
+        }
+      },
+      "561310": {
+        "words": [
+          "recruiters",
+          "employment agencies"
+        ],
+        "where": {
+          "NIGP_#": [
+            "96130"
+          ]
+        }
+      },
+      "3231": {
+        "words": [
+          "printers",
+          "printing companies"
+        ],
+        "where": {
+          "NIGP_#": [
+            "96600",
+            "96530",
+            "96676"
+          ]
+        }
+      },
+      "541430": {
+        "words": [
+          "graphic designers"
+        ],
+        "where": {
+          "NIGP_#": [
+            "96546"
+          ]
+        }
+      },
+      "541810": {
+        "words": [
+          "advertising agencies"
+        ],
+        "where": {
+          "NIGP_#": [
+            "91501",
+            "91503"
+          ]
+        }
+      },
+      "541110": {
+        "words": [
+          "law firms"
+        ],
+        "where": {
+          "NIGP_#": [
+            "96149"
+          ]
+        }
+      },
+      "541310": {
+        "words": [
+          "architects",
+          "architecture firms"
+        ],
+        "where": {
+          "NIGP_#": [
+            "90600"
+          ]
+        }
+      },
+      "541330": {
+        "words": [
+          "engineering firms",
+          "engineers"
+        ],
+        "where": {
+          "NIGP_#": [
+            "92531",
+            "92567"
+          ]
+        }
+      },
+      "541380": {
+        "words": [
+          "testing laboratories",
+          "inspection companies"
+        ],
+        "where": {
+          "NIGP_#": [
+            "90783",
+            "96145"
+          ]
+        }
+      },
+      "541930": {
+        "words": [
+          "interpreters",
+          "translation companies"
+        ],
+        "where": {
+          "NIGP_#": [
+            "96146"
+          ]
+        }
+      },
+      "541921": {
+        "words": [
+          "photographers"
+        ],
+        "where": {
+          "NIGP_#": [
+            "91572"
+          ]
+        }
+      },
+      "541611": {
+        "words": [
+          "management consultants",
+          "consulting firms"
+        ],
+        "where": {
+          "NIGP_#": [
+            "91800",
+            "95816",
+            "95800"
+          ]
+        }
+      },
+      "5415": {
+        "words": [
+          "IT companies",
+          "software support companies"
+        ],
+        "where": {
+          "NIGP_#": [
+            "92000",
+            "92045",
+            "92047",
+            "92003"
+          ]
+        }
+      },
+      "513210": {
+        "words": [
+          "software companies",
+          "software vendors"
+        ],
+        "where": {
+          "NIGP_#": [
+            "20800",
+            "20811",
+            "20837",
+            "20853",
+            "20880",
+            "20900",
+            "20938"
+          ]
+        }
+      },
+      "561621": {
+        "words": [
+          "fire alarm companies",
+          "security system companies",
+          "fire protection companies"
+        ],
+        "where": {
+          "NIGP_#": [
+            "93633",
+            "93609",
+            "34016"
+          ]
+        }
+      },
+      "722320": {
+        "words": [
+          "caterers",
+          "food trucks"
+        ],
+        "where": {
+          "NIGP_#": [
+            "96115",
+            "96119"
+          ]
+        }
+      },
+      "811111": {
+        "words": [
+          "auto repair shops",
+          "vehicle repair shops"
+        ],
+        "where": {
+          "NIGP_#": [
+            "92800",
+            "92815",
+            "92847"
+          ]
+        }
+      },
+      "339950": {
+        "words": [
+          "sign makers",
+          "sign companies"
+        ],
+        "where": {
+          "NIGP_#": [
+            "80100"
+          ]
+        }
+      },
+      "459410": {
+        "words": [
+          "office supply companies"
+        ],
+        "where": {
+          "NIGP_#": [
+            "61500",
+            "61600"
+          ]
+        }
+      },
+      "423210": {
+        "words": [
+          "office furniture dealers"
+        ],
+        "where": {
+          "NIGP_#": [
+            "42500"
+          ]
+        }
+      },
+      "423450": {
+        "words": [
+          "medical supply companies"
+        ],
+        "where": {
+          "NIGP_#": [
+            "46548",
+            "47555",
+            "47574",
+            "47537"
+          ]
+        }
+      },
+      "4244": {
+        "words": [
+          "food wholesalers"
+        ],
+        "where": {
+          "NIGP_#": [
+            "39000",
+            "39300",
+            "38500"
+          ]
+        }
+      },
+      "488999": {
+        "words": [
+          "snow removal companies"
+        ],
+        "where": {
+          "NIGP_#": [
+            "96872"
+          ]
+        }
+      },
+      "811310": {
+        "words": [
+          "equipment repair companies",
+          "laboratory equipment service companies"
+        ],
+        "where": {
+          "NIGP_#": [
+            "93600",
+            "93800"
+          ]
+        }
+      }
+    },
+    "reader": "ckan",
+    "base": "https://data.virginia.gov",
+    "dataset": "e73d7d04-74a0-4fd0-98f0-712a999b81df",
+    "repeats": true,
+    "key_column": "eVA_ID",
+    "name_column": "Vendor_Name",
+    "columns": {
+      "address.street": "Vendor_Address_Lines",
+      "address.city": "Vendor_Address_City",
+      "address.region": "Vendor_Address_State",
+      "address.postal_code": {
+        "source": [
+          "Vendor_Address_Postal"
+        ],
+        "pattern": "^(\\d{5})"
+      },
+      "services": "NIGP_Description",
+      "license.number": "eVA_ID",
+      "facts.small_business": "SWAM_Small",
+      "facts.micro_business": "SWAM_Micro_Business",
+      "facts.woman_owned": "SWAM_Woman",
+      "facts.minority_owned": "SWAM_Minority"
+    },
+    "active": [
+      {
+        "column": "Registration_Type",
+        "op": "eq",
+        "value": "Self-Registered"
+      },
+      {
+        "column": "Order_Status",
+        "op": "in",
+        "value": [
+          "Ordered",
+          "Amended"
+        ]
+      }
+    ],
+    "company_words": {
+      "Vendor_Name": [
+        "*LLC*",
+        "* INC*",
+        "*,INC*",
+        "*CORP*",
+        "*COMPANY*",
+        "* CO",
+        "* CO.*",
+        "*LTD*",
+        "*L.L.C*",
+        "* LP*",
+        "*LLP*",
+        "*PLLC*",
+        "*P.C*",
+        "* PC",
+        "*GROUP*",
+        "*SERVICE*",
+        "*SOLUTION*",
+        "*SYSTEM*",
+        "*ASSOCIATE*",
+        "*CONTRACT*",
+        "*CONSTRUCTION*",
+        "*PLUMB*",
+        "*ELECTRIC*",
+        "*HEATING*",
+        "*MECHANICAL*",
+        "*ROOFING*",
+        "*SUPPLY*",
+        "*TECHNOLOG*",
+        "*ENTERPRISE*",
+        "*CLEANING*",
+        "*PRINT*",
+        "*PARTNERS*",
+        "*INDUSTR*",
+        "*INTERNATIONAL*",
+        "* SONS*",
+        "*&SONS*",
+        "*BROTHERS*",
+        "*LANDSCAP*",
+        "*TOWING*",
+        "* TREE",
+        "* TREE *",
+        "TREE *",
+        "*TREES*",
+        "*CATERING*",
+        "*SECURITY*",
+        "*PRODUCTS*"
+      ]
+    },
+    "place_columns": {
+      "postal_code": "Vendor_Address_Postal"
+    },
+    "always": [
+      "name",
+      "street",
+      "city"
+    ],
+    "limits": "Vendors with a purchase order from July to mid November 2026. A trade means that it sold something under that code, which can be a side line. Many are in other states. Names without a company word are left out, as they may be people. The state starts a new table each July. No phone or website.",
+    "counted": 3938,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "ca-dairies-and-feedlots",
+    "name": "California dairies, feedlots and poultry farms",
+    "publisher": "California State Water Resources Control Board",
+    "homepage": "https://data.ca.gov/dataset/surface-water-water-quality-regulated-facility-information",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "CA"
+    ],
+    "industries": {
+      "112120": {
+        "words": [
+          "dairy farms",
+          "dairies"
+        ],
+        "where": {
+          "cafo_type": "Dairies"
+        }
+      },
+      "112112": {
+        "words": [
+          "cattle feedlots",
+          "feedlots"
+        ],
+        "where": {
+          "cafo_type": "Feedlots"
+        }
+      },
+      "1123": {
+        "words": [
+          "poultry farms",
+          "egg farms",
+          "turkey farms"
+        ],
+        "where": {
+          "cafo_type": "Poultry"
+        }
+      },
+      "112210": {
+        "words": [
+          "hog farms"
+        ],
+        "where": {
+          "cafo_type": "Hogs"
+        }
+      }
+    },
+    "reader": "ckan",
+    "base": "https://data.ca.gov",
+    "dataset": "c16335af-f2dc-41e6-a429-f19edba5b957",
+    "key_column": "reg_measure_id",
+    "name_column": "facility_name",
+    "columns": {
+      "address.street": "place_address",
+      "address.city": "place_city",
+      "address.postal_code": {
+        "source": [
+          "place_zip"
+        ],
+        "pattern": "^(\\d{5})"
+      },
+      "county": "place_county",
+      "services": "cafo_subtype",
+      "license.number": "order_number",
+      "license.type": "reg_measure_type",
+      "license.status": "status",
+      "size.animals": "cafo_population",
+      "facts.permitted_since": "effective_date",
+      "facts.owner_type": "agency_type"
+    },
+    "active": [
+      {
+        "column": "status",
+        "op": "eq",
+        "value": "Active"
+      },
+      {
+        "column": "place_type",
+        "op": "eq",
+        "value": "Animal Feeding"
+      }
+    ],
+    "companies_only": [
+      {
+        "column": "agency_type",
+        "op": "ne",
+        "value": "Privately-Individual"
+      }
+    ],
+    "place_columns": {
+      "postal_code": "place_zip"
+    },
+    "always": [
+      "name",
+      "street",
+      "city"
+    ],
+    "limits": "Farms with a permit from the water board. About 460 that belong to a private person are left out. A farm name is often a family name. The owner is not shown. No phone.",
+    "counted": 1321,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "ca-water-board-permit-sites",
+    "name": "California wineries, food plants, mines and other sites with a water permit",
+    "publisher": "California State Water Resources Control Board",
+    "homepage": "https://data.ca.gov/dataset/surface-water-water-quality-regulated-facility-information",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "CA"
+    ],
+    "industries": {
+      "312130": {
+        "words": [
+          "wineries"
+        ],
+        "where": {
+          "place_type": "Winery"
+        }
+      },
+      "311": {
+        "words": [
+          "food processors",
+          "food manufacturers"
+        ],
+        "where": {
+          "place_type": [
+            "Food Processing NEC",
+            "Food Processor"
+          ]
+        }
+      },
+      "311611": {
+        "words": [
+          "meat packing plants",
+          "rendering plants"
+        ],
+        "where": {
+          "place_type": [
+            "Slaughtering/Packing",
+            "Rendering"
+          ]
+        }
+      },
+      "212321": {
+        "words": [
+          "sand and gravel mines",
+          "gravel companies"
+        ],
+        "where": {
+          "place_type": "Sand and Gravel Mining"
+        }
+      },
+      "2122": {
+        "words": [
+          "metal mines"
+        ],
+        "where": {
+          "place_type": "Metal Mining"
+        }
+      },
+      "2111": {
+        "words": [
+          "oil and gas fields"
+        ],
+        "where": {
+          "place_type": "Oil/Gas Extraction"
+        }
+      },
+      "562212": {
+        "words": [
+          "landfills"
+        ],
+        "where": {
+          "place_type": "Land fill"
+        }
+      },
+      "562219": {
+        "words": [
+          "composting facilities"
+        ],
+        "where": {
+          "place_type": "Composting Facility"
+        }
+      },
+      "3273": {
+        "words": [
+          "concrete plants"
+        ],
+        "where": {
+          "place_type": "Concrete Manufacturing"
+        }
+      },
+      "3211": {
+        "words": [
+          "sawmills",
+          "lumber mills"
+        ],
+        "where": {
+          "place_type": "Saw Mill"
+        }
+      },
+      "324110": {
+        "words": [
+          "oil refineries"
+        ],
+        "where": {
+          "place_type": "Petroleum Refinery"
+        }
+      },
+      "2211": {
+        "words": [
+          "power plants"
+        ],
+        "where": {
+          "place_type": "Power Plant"
+        }
+      },
+      "33": {
+        "words": [
+          "manufacturers"
+        ],
+        "where": {
+          "place_type": "Manufacturing NEC"
+        }
+      },
+      "721211": {
+        "words": [
+          "campgrounds",
+          "RV parks"
+        ],
+        "where": {
+          "place_type": "Campground"
+        }
+      },
+      "531190": {
+        "words": [
+          "mobile home parks"
+        ],
+        "where": {
+          "place_type": "Mobile Home Park"
+        }
+      },
+      "4571": {
+        "words": [
+          "gas stations"
+        ],
+        "where": {
+          "place_type": "Gasoline Service Station"
+        }
+      },
+      "1125": {
+        "words": [
+          "fish hatcheries",
+          "aquaculture farms"
+        ],
+        "where": {
+          "place_type": "Aquaculture/Hatchery"
+        }
+      },
+      "424710": {
+        "words": [
+          "fuel tank farms",
+          "petroleum terminals"
+        ],
+        "where": {
+          "place_type": "Tank Farm"
+        }
+      },
+      "713930": {
+        "words": [
+          "marinas"
+        ],
+        "where": {
+          "place_type": "Marina"
+        }
+      },
+      "3366": {
+        "words": [
+          "shipyards",
+          "boatyards"
+        ],
+        "where": {
+          "place_type": "Boatyard/Shipyard"
+        }
+      },
+      "1114": {
+        "words": [
+          "plant nurseries"
+        ],
+        "where": {
+          "place_type": "Nursery/Hydroponics"
+        }
+      },
+      "424910": {
+        "words": [
+          "fertilizer and pesticide dealers"
+        ],
+        "where": {
+          "place_type": "Fertilizer and Pesticide Handling"
+        }
+      },
+      "722511": {
+        "words": [
+          "restaurants"
+        ],
+        "where": {
+          "place_type": "Restaurant"
+        }
+      }
+    },
+    "reader": "ckan",
+    "base": "https://data.ca.gov",
+    "dataset": "2446e10e-8682-4d7a-952e-07ffe20d4950",
+    "repeats": true,
+    "key_column": "facility_id",
+    "name_column": "facility_name",
+    "columns": {
+      "address.street": "place_address",
+      "address.city": "place_city",
+      "address.postal_code": {
+        "source": [
+          "place_zip"
+        ],
+        "pattern": "^(\\d{5})"
+      },
+      "county": "place_county",
+      "services": "place_type",
+      "license.number": "order_number",
+      "license.type": "reg_measure_type",
+      "license.status": "status",
+      "facts.permitted_since": "effective_date"
+    },
+    "active": [
+      {
+        "column": "status",
+        "op": "eq",
+        "value": "Active"
+      },
+      {
+        "column": "place_type",
+        "op": "in",
+        "value": [
+          "Aquaculture/Hatchery",
+          "Boatyard/Shipyard",
+          "Campground",
+          "Composting Facility",
+          "Concrete Manufacturing",
+          "Fertilizer and Pesticide Handling",
+          "Food Processing NEC",
+          "Food Processor",
+          "Gasoline Service Station",
+          "Land fill",
+          "Manufacturing NEC",
+          "Marina",
+          "Metal Mining",
+          "Mobile Home Park",
+          "Nursery/Hydroponics",
+          "Oil/Gas Extraction",
+          "Petroleum Refinery",
+          "Power Plant",
+          "Rendering",
+          "Restaurant",
+          "Sand and Gravel Mining",
+          "Saw Mill",
+          "Slaughtering/Packing",
+          "Tank Farm",
+          "Winery"
+        ]
+      }
+    ],
+    "place_columns": {
+      "postal_code": "place_zip"
+    },
+    "always": [
+      "name",
+      "city"
+    ],
+    "limits": "Only sites that need a permit for waste water, so most wineries, restaurants and gas stations are missing. A gas station is often here for a cleanup, and some old sites keep an active permit. City plants, farms, cannabis sites and building sites are left out.",
+    "counted": 3308,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "ca-medical-provider-networks",
+    "name": "California approved workers' compensation medical networks",
+    "publisher": "California Department of Industrial Relations",
+    "homepage": "https://data.ca.gov/dataset/dwc-medical-provider-network-mpn",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "CA"
+    ],
+    "industries": {
+      "524292": {
+        "words": [
+          "workers compensation medical networks",
+          "medical provider networks",
+          "managed care companies"
+        ],
+        "where": {
+          "Type of Applicant": "Entity that provides physician network services"
+        }
+      },
+      "524126": {
+        "words": [
+          "workers compensation insurers",
+          "insurance companies"
+        ],
+        "where": {
+          "Type of Applicant": "Insurer"
+        }
+      }
+    },
+    "reader": "ckan",
+    "base": "https://data.ca.gov",
+    "dataset": "7a4fe0c3-68d4-4a18-bb3c-81fb7b2c1e32",
+    "key_column": "mpn_id_",
+    "name_column": "Name of Applicant",
+    "columns": {
+      "address.street": "Mailing Address",
+      "website": "Website Address of MPN",
+      "services": "Name of MPN",
+      "license.number": "mpn_id_",
+      "license.type": "Type of Applicant",
+      "license.issued": {
+        "source": [
+          "date_of_approval__yyyy_mm_dd_"
+        ],
+        "blank": [
+          ""
+        ]
+      }
+    },
+    "active": [
+      {
+        "column": "MPN Approval Status",
+        "op": "is_null"
+      }
+    ],
+    "always": [
+      "name",
+      "street",
+      "license"
+    ],
+    "limits": "A company has a row for each network. Networks that ended, withdrew or lost approval are left out. The street field holds the whole mailing address, and a place cannot be asked for. Employers that insure themselves are here without a trade.",
+    "counted": 212,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "il-public-works-contractors",
+    "name": "Illinois contractors on public works, by the trades they employ",
+    "publisher": "Illinois Department of Labor",
+    "homepage": "https://data.illinois.gov/d/pghf-q3zj",
+    "kind": "government",
+    "country": "US",
+    "regions": [
+      "IL"
+    ],
+    "industries": {
+      "238210": {
+        "words": [
+          "electrical contractors",
+          "electricians",
+          "low voltage contractors"
+        ],
+        "where": {
+          "trade": [
+            "ELECTRICIAN",
+            "ELECTRONIC SYSTEMS TECH",
+            "ELECTRONIC SYSTEM TECH"
+          ]
+        }
+      },
+      "238220": {
+        "words": [
+          "plumbing contractors",
+          "plumbers",
+          "pipefitters",
+          "fire sprinkler contractors"
+        ],
+        "where": {
+          "trade": [
+            "PLUMBER",
+            "PIPEFITTER",
+            "SPRINKLER FITTER",
+            "BOILERMAKER"
+          ]
+        }
+      },
+      "238390": {
+        "words": [
+          "sheet metal contractors"
+        ],
+        "where": {
+          "trade": [
+            "SHEETMETAL WORKER"
+          ]
+        }
+      },
+      "238160": {
+        "words": [
+          "roofing contractors",
+          "roofers"
+        ],
+        "where": {
+          "trade": [
+            "ROOFER"
+          ]
+        }
+      },
+      "238350": {
+        "words": [
+          "carpentry contractors",
+          "carpenters"
+        ],
+        "where": {
+          "trade": [
+            "CARPENTER"
+          ]
+        }
+      },
+      "238110": {
+        "words": [
+          "concrete contractors",
+          "cement contractors"
+        ],
+        "where": {
+          "trade": [
+            "CEMENT MASON"
+          ]
+        }
+      },
+      "238910": {
+        "words": [
+          "excavation contractors",
+          "heavy equipment contractors"
+        ],
+        "where": {
+          "trade": [
+            "OPERATING ENGINEER",
+            "OPERATOR",
+            "PILE DRIVER"
+          ]
+        }
+      },
+      "238120": {
+        "words": [
+          "steel erectors",
+          "ironwork contractors"
+        ],
+        "where": {
+          "trade": [
+            "IRON WORKER",
+            "ORNAMENTAL IRON WORKER"
+          ]
+        }
+      },
+      "238140": {
+        "words": [
+          "masonry contractors",
+          "masons"
+        ],
+        "where": {
+          "trade": [
+            "BRICK MASON"
+          ]
+        }
+      },
+      "238320": {
+        "words": [
+          "painting contractors",
+          "painters"
+        ],
+        "where": {
+          "trade": [
+            "PAINTER"
+          ]
+        }
+      },
+      "238150": {
+        "words": [
+          "glass contractors",
+          "glaziers"
+        ],
+        "where": {
+          "trade": [
+            "GLAZIER"
+          ]
+        }
+      },
+      "238310": {
+        "words": [
+          "insulation contractors",
+          "plastering contractors"
+        ],
+        "where": {
+          "trade": [
+            "HEAT/FROST INSULATOR",
+            "PLASTERER"
+          ]
+        }
+      },
+      "238990": {
+        "words": [
+          "fence contractors"
+        ],
+        "where": {
+          "trade": [
+            "FENCE ERECTOR"
+          ]
+        }
+      },
+      "238290": {
+        "words": [
+          "elevator contractors"
+        ],
+        "where": {
+          "trade": [
+            "ELEVATOR CONSTRUCTOR"
+          ]
+        }
+      },
+      "484220": {
+        "words": [
+          "dump truck companies",
+          "construction trucking companies"
+        ],
+        "where": {
+          "trade": [
+            "TRUCK DRIVER"
+          ]
+        }
+      },
+      "561990": {
+        "words": [
+          "traffic control companies",
+          "flagging companies"
+        ],
+        "where": {
+          "trade": [
+            "TRAFFIC SAFETY WORKER"
+          ]
+        }
+      },
+      "562910": {
+        "words": [
+          "asbestos abatement contractors"
+        ],
+        "where": {
+          "trade": [
+            "ASBESTOS"
+          ]
+        }
+      }
+    },
+    "reader": "socrata",
+    "base": "https://data.illinois.gov",
+    "dataset": "pghf-q3zj",
+    "repeats": true,
+    "key_column": "company_name",
+    "name_column": "company_name",
+    "columns": {
+      "services": "trade",
+      "facts.county_of_work": "project_county",
+      "facts.workers_on_that_job": "total_employees",
+      "facts.year": "year",
+      "facts.quarter": "quarter"
+    },
+    "active": [
+      {
+        "column": "year",
+        "op": "eq",
+        "value": "2026"
+      }
+    ],
+    "company_words": {
+      "company_name": [
+        "*LLC*",
+        "* INC*",
+        "*,INC*",
+        "*CORP*",
+        "*COMPANY*",
+        "* CO",
+        "* CO.*",
+        "*LTD*",
+        "*L.L.C*",
+        "* LP*",
+        "*LLP*",
+        "*PLLC*",
+        "*P.C*",
+        "* PC",
+        "*GROUP*",
+        "*SERVICE*",
+        "*SOLUTION*",
+        "*SYSTEM*",
+        "*ASSOCIATE*",
+        "*CONTRACT*",
+        "*CONSTRUCTION*",
+        "*PLUMB*",
+        "*ELECTRIC*",
+        "*HEATING*",
+        "*MECHANICAL*",
+        "*ROOFING*",
+        "*SUPPLY*",
+        "*TECHNOLOG*",
+        "*ENTERPRISE*",
+        "*CLEANING*",
+        "*PRINT*",
+        "*PARTNERS*",
+        "*INDUSTR*",
+        "*INTERNATIONAL*",
+        "* SONS*",
+        "*&SONS*",
+        "*BROTHERS*",
+        "*LANDSCAP*",
+        "*TOWING*",
+        "* TREE",
+        "* TREE *",
+        "TREE *",
+        "*TREES*",
+        "*CATERING*",
+        "*SECURITY*",
+        "*PRODUCTS*",
+        "*ROOF*",
+        "*EXCAVAT*",
+        "*TRUCK*",
+        "*CONCRETE*",
+        "*PAVING*",
+        "*PAVEMENT*",
+        "*PAVER*",
+        "*PAINT*",
+        "*FENCE*",
+        "* GLASS",
+        "* GLASS *",
+        "* STEEL",
+        "* STEEL *",
+        "* IRON",
+        "* IRON *",
+        "*IRONWORK*",
+        "*MASONRY*",
+        "*BUILD*",
+        "*FIRE*",
+        "*SEWER*",
+        "*ASPHALT*",
+        "*INSULAT*",
+        "*ELEVATOR*"
+      ]
+    },
+    "always": [
+      "name"
+    ],
+    "limits": "Companies that filed a payroll for public work in 2026. A trade means that the company had such workers on a job, so a general contractor shows under many trades. No address or phone, and the county is where one job was. A company that spells its name two ways is here twice.",
+    "counted": 1905,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "il-registered-bidders",
+    "name": "Illinois registered public bidders",
+    "publisher": "Illinois Department of Human Rights",
+    "homepage": "https://data.illinois.gov/d/w8h2-q8hu",
+    "kind": "government",
+    "country": "US",
+    "regions": [
+      "IL"
+    ],
+    "industries": {
+      "23": {
+        "words": [
+          "construction companies",
+          "building contractors"
+        ],
+        "where": {
+          "business_name": [
+            "*CONSTRUCTION*",
+            "*CONTRACTING*",
+            "*CONTRACTORS*"
+          ]
+        }
+      },
+      "238210": {
+        "words": [
+          "electrical contractors"
+        ],
+        "where": {
+          "business_name": [
+            "*ELECTRIC*"
+          ]
+        }
+      },
+      "238160": {
+        "words": [
+          "roofing contractors"
+        ],
+        "where": {
+          "business_name": [
+            "*ROOFING*"
+          ]
+        }
+      },
+      "238220": {
+        "words": [
+          "plumbing contractors",
+          "mechanical contractors",
+          "HVAC contractors"
+        ],
+        "where": {
+          "business_name": [
+            "*PLUMBING*",
+            "*MECHANICAL*",
+            "*HEATING*"
+          ]
+        }
+      },
+      "238910": {
+        "words": [
+          "excavation contractors"
+        ],
+        "where": {
+          "business_name": [
+            "*EXCAVAT*"
+          ]
+        }
+      },
+      "237310": {
+        "words": [
+          "paving contractors"
+        ],
+        "where": {
+          "business_name": [
+            "*PAVING*",
+            "*ASPHALT*"
+          ]
+        }
+      },
+      "238110": {
+        "words": [
+          "concrete contractors"
+        ],
+        "where": {
+          "business_name": [
+            "*CONCRETE*"
+          ]
+        }
+      },
+      "238320": {
+        "words": [
+          "painting contractors"
+        ],
+        "where": {
+          "business_name": [
+            "*PAINTING*"
+          ]
+        }
+      },
+      "541330": {
+        "words": [
+          "engineering firms"
+        ],
+        "where": {
+          "business_name": [
+            "*ENGINEERING*",
+            "*ENGINEERS*"
+          ]
+        }
+      },
+      "541310": {
+        "words": [
+          "architects"
+        ],
+        "where": {
+          "business_name": [
+            "*ARCHITECT*"
+          ]
+        }
+      },
+      "561730": {
+        "words": [
+          "landscaping companies"
+        ],
+        "where": {
+          "business_name": [
+            "*LANDSCAP*"
+          ]
+        }
+      },
+      "484": {
+        "words": [
+          "trucking companies"
+        ],
+        "where": {
+          "business_name": [
+            "*TRUCKING*"
+          ]
+        }
+      },
+      "561612": {
+        "words": [
+          "security companies"
+        ],
+        "where": {
+          "business_name": [
+            "*SECURITY*"
+          ]
+        }
+      },
+      "561720": {
+        "words": [
+          "janitorial companies",
+          "cleaning companies"
+        ],
+        "where": {
+          "business_name": [
+            "*JANITORIAL*",
+            "*CLEANING*"
+          ]
+        }
+      },
+      "5416": {
+        "words": [
+          "consulting firms"
+        ],
+        "where": {
+          "business_name": [
+            "*CONSULT*"
+          ]
+        }
+      },
+      "5415": {
+        "words": [
+          "technology companies",
+          "IT companies"
+        ],
+        "where": {
+          "business_name": [
+            "*TECHNOLOG*",
+            "*SOFTWARE*"
+          ]
+        }
+      },
+      "423450": {
+        "words": [
+          "medical supply companies"
+        ],
+        "where": {
+          "business_name": [
+            "*MEDICAL*"
+          ]
+        }
+      },
+      "5613": {
+        "words": [
+          "staffing agencies"
+        ],
+        "where": {
+          "business_name": [
+            "*STAFFING*",
+            "*PERSONNEL*"
+          ]
+        }
+      }
+    },
+    "reader": "socrata",
+    "base": "https://data.illinois.gov",
+    "dataset": "w8h2-q8hu",
+    "key_column": "idhr_number",
+    "name_column": "business_name",
+    "columns": {
+      "address.city": "city",
+      "address.region": "state",
+      "address.postal_code": {
+        "source": [
+          "zip_code"
+        ],
+        "pattern": "^(\\d{5})"
+      },
+      "license.number": "idhr_number",
+      "license.expires": {
+        "source": [
+          "expiry_date"
+        ],
+        "date": "%m/%d/%Y"
+      }
+    },
+    "active_until": {
+      "source": [
+        "expiry_date"
+      ],
+      "date": "%m/%d/%Y"
+    },
+    "place_columns": {
+      "postal_code": "zip_code"
+    },
+    "always": [
+      "name",
+      "city"
+    ],
+    "limits": "Employers cleared to bid on public contracts. The list does not say what they do, so the trade is read from the name, and a company whose name does not tell it is only found by name. Many are in other states. No street or phone.",
+    "counted": 1880,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "mo-stretcher-van-services",
+    "name": "Missouri licensed stretcher van services",
+    "publisher": "Missouri Department of Health and Senior Services",
+    "homepage": "https://data.mo.gov/d/usf4-uuvb",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "MO"
+    ],
+    "industries": {
+      "485991": {
+        "words": [
+          "stretcher van services",
+          "non-emergency medical transport"
+        ]
+      }
+    },
+    "reader": "socrata",
+    "base": "https://data.mo.gov",
+    "dataset": "usf4-uuvb",
+    "key_column": "certification_number",
+    "name_column": "service_name",
+    "columns": {
+      "address.street": {
+        "source": [
+          "service_street_1",
+          "service_street_2"
+        ]
+      },
+      "address.city": "service_city",
+      "address.region": "service_state",
+      "address.postal_code": {
+        "source": [
+          "service_postal_code"
+        ],
+        "pattern": "^(\\d{5})"
+      },
+      "county": "service_county",
+      "phone": "service_phone",
+      "email": "service_email",
+      "license.number": "certification_number"
+    },
+    "place_columns": {
+      "postal_code": "service_postal_code"
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone"
+    ],
+    "limits": "Only the few services with a stretcher van license. Wheelchair vans and other medical transport need no such license and are missing. The file is from September 2026.",
+    "counted": 5,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "mo-disability-care-facilities",
+    "name": "Missouri intermediate care facilities for people with intellectual disabilities",
+    "publisher": "Missouri Department of Health and Senior Services",
+    "homepage": "https://data.mo.gov/d/gwe5-vm63",
+    "kind": "certification",
+    "country": "US",
+    "regions": [
+      "MO"
+    ],
+    "industries": {
+      "623210": {
+        "words": [
+          "disability care homes",
+          "intellectual disability care facilities"
+        ]
+      }
+    },
+    "reader": "socrata",
+    "base": "https://data.mo.gov",
+    "dataset": "gwe5-vm63",
+    "key_column": [
+      "provider_name",
+      "physical_address"
+    ],
+    "name_column": "provider_name",
+    "columns": {
+      "address.street": "physical_address",
+      "address.city": "city",
+      "address.region": "state",
+      "address.postal_code": {
+        "source": [
+          "zip"
+        ],
+        "pattern": "^(\\d{5})"
+      },
+      "county": "county_location",
+      "phone": "phone",
+      "facts.owner_type": "ownership_type"
+    },
+    "place_columns": {
+      "postal_code": "zip"
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone"
+    ],
+    "limits": "Only the few places that Medicaid certifies, and some are run by the state. Group homes are missing. The file is from September 2026.",
+    "counted": 6,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "mo-medicare-supplement-insurers",
+    "name": "Insurers that sell Medicare supplement plans in Missouri",
+    "publisher": "Missouri Department of Commerce and Insurance",
+    "homepage": "https://data.mo.gov/d/7wux-pacr",
+    "kind": "government",
+    "country": "US",
+    "regions": [
+      "MO"
+    ],
+    "industries": {
+      "524114": {
+        "words": [
+          "Medicare supplement insurers",
+          "Medigap insurers",
+          "health insurance companies"
+        ]
+      }
+    },
+    "reader": "socrata",
+    "base": "https://data.mo.gov",
+    "dataset": "7wux-pacr",
+    "repeats": true,
+    "key_column": "name",
+    "name_column": "name",
+    "columns": {
+      "phone": "phone",
+      "website": "website",
+      "facts.newest_plan_date": "effective_date"
+    },
+    "active": [
+      {
+        "column": "open_closed",
+        "op": "eq",
+        "value": "O"
+      }
+    ],
+    "always": [
+      "name",
+      "phone"
+    ],
+    "limits": "Only plans open to new buyers. The phone and website are those the insurer gives for sales. The list does not give an address or rates.",
+    "counted": 34,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "mo-feed-and-seed-companies",
+    "name": "Missouri feed and seed companies that pay fees late by agreement",
+    "publisher": "Missouri Department of Agriculture",
+    "homepage": "https://data.mo.gov/d/5gjm-wbiu",
+    "kind": "government",
+    "country": "US",
+    "regions": [
+      "MO"
+    ],
+    "industries": {
+      "311119": {
+        "words": [
+          "animal feed manufacturers",
+          "feed companies",
+          "feed mills"
+        ]
+      },
+      "424910": {
+        "words": [
+          "seed companies",
+          "feed and seed companies",
+          "farm supply companies"
+        ]
+      }
+    },
+    "reader": "socrata",
+    "base": "https://data.mo.gov",
+    "dataset": "5gjm-wbiu",
+    "key_column": "id",
+    "name_column": "company",
+    "columns": {
+      "address.street": "mailing_address",
+      "address.city": "city",
+      "address.region": "state",
+      "address.postal_code": {
+        "source": [
+          "zip"
+        ],
+        "pattern": "^(\\d{5})"
+      },
+      "license.number": "id"
+    },
+    "place_columns": {
+      "postal_code": "zip"
+    },
+    "always": [
+      "name",
+      "street",
+      "city"
+    ],
+    "limits": "Only companies on the deferment list, not every feed or seed company, and the list does not tell feed from seed. Many are in other states. The address is for mail, and the file is from July 2026.",
+    "counted": 119,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "mo-soil-evaluators",
+    "name": "Missouri registered soil evaluators for septic systems",
+    "publisher": "Missouri Department of Health and Senior Services",
+    "homepage": "https://data.mo.gov/d/4xqz-ug2j",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "MO"
+    ],
+    "industries": {
+      "541380": {
+        "words": [
+          "soil testing companies",
+          "soil evaluators",
+          "percolation testers"
+        ]
+      }
+    },
+    "reader": "socrata",
+    "base": "https://data.mo.gov",
+    "dataset": "4xqz-ug2j",
+    "key_column": [
+      "se_id",
+      "business"
+    ],
+    "name_column": "business",
+    "columns": {
+      "address.city": "city",
+      "address.region": "state",
+      "phone": "business_phone",
+      "license.number": "se_id",
+      "license.expires": "date_of_expiration",
+      "facts.counties_served": "counties_served"
+    },
+    "active_until": "date_of_expiration",
+    "company_words": {
+      "business": [
+        "*LLC*",
+        "* INC*",
+        "*,INC*",
+        "*L.L.C*",
+        "*CORP*",
+        "*LTD*",
+        "*COMPANY*",
+        "*EXCAVAT*",
+        "*SEPTIC*",
+        "*SEWER*",
+        "*PLUMB*",
+        "*CONSTRUCTION*",
+        "*CONTRACT*",
+        "*BACKHOE*",
+        "*SERVICE*",
+        "*ENTERPRISE*",
+        "*DOZING*",
+        "*DOZER*",
+        "*SOIL*",
+        "* SONS*",
+        "*&SONS*",
+        "*TRUCKING*",
+        "*INSPECT*",
+        "*ENVIRONMENTAL*",
+        "*CONCRETE*",
+        "*DIRT*",
+        "* CO",
+        "*HOMES*",
+        "*WASTE*",
+        "*TRENCH*",
+        "*GRADING*",
+        "*ENGINEER*",
+        "*UTILIT*",
+        "*DRAIN*"
+      ]
+    },
+    "always": [
+      "name",
+      "city",
+      "phone"
+    ],
+    "limits": "The registration belongs to one person, so a firm with two evaluators has two rows. Rows without a company word in the business name are left out because it may be a person. The file is from January 2026.",
+    "counted": 116,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "mo-demolition-contractors",
+    "name": "Contractors that filed a demolition notice in Missouri",
+    "publisher": "Missouri Department of Natural Resources",
+    "homepage": "https://data.mo.gov/d/vatz-3gek",
+    "kind": "government",
+    "country": "US",
+    "regions": [
+      "MO"
+    ],
+    "industries": {
+      "238910": {
+        "words": [
+          "demolition contractors",
+          "wrecking companies"
+        ]
+      }
+    },
+    "reader": "socrata",
+    "base": "https://data.mo.gov",
+    "dataset": "vatz-3gek",
+    "repeats": true,
+    "key_column": "demolition_contractor",
+    "name_column": "demolition_contractor",
+    "columns": {
+      "facts.last_notice": "demo_date_recieved",
+      "facts.county_of_work": "county"
+    },
+    "active": [
+      {
+        "column": "demo_date_recieved",
+        "op": "gte",
+        "value": "2026-01-01T00:00:00"
+      }
+    ],
+    "company_words": {
+      "demolition_contractor": [
+        "*LLC*",
+        "* INC*",
+        "*,INC*",
+        "*L.L.C*",
+        "*CORP*",
+        "*LTD*",
+        "*COMPANY*",
+        "*EXCAVAT*",
+        "*SEPTIC*",
+        "*SEWER*",
+        "*PLUMB*",
+        "*CONSTRUCTION*",
+        "*CONTRACT*",
+        "*BACKHOE*",
+        "*SERVICE*",
+        "*ENTERPRISE*",
+        "*DOZING*",
+        "*DOZER*",
+        "*SOIL*",
+        "* SONS*",
+        "*&SONS*",
+        "*TRUCKING*",
+        "*INSPECT*",
+        "*ENVIRONMENTAL*",
+        "*CONCRETE*",
+        "*DIRT*",
+        "* CO",
+        "*HOMES*",
+        "*WASTE*",
+        "*TRENCH*",
+        "*GRADING*",
+        "*ENGINEER*",
+        "*UTILIT*",
+        "*DRAIN*",
+        "*DEMOL*",
+        "*WRECK*",
+        "CITY OF*",
+        "*GROUP*",
+        "*BROTHERS*",
+        "*BROS*",
+        "*BUILD*"
+      ]
+    },
+    "always": [
+      "name"
+    ],
+    "limits": "Contractors named on a notice in 2026. Some are cities or excavators that do a few demolitions. A contractor that spells its name two ways is here twice. No address, and no phone because it may belong to a person.",
+    "counted": 249,
+    "counted_on": "2026-12-25"
+  }
+]

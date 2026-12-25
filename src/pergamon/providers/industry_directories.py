@@ -75,6 +75,7 @@ from pergamon.providers.industry_directory_readers import (
     dig,
     holds,
     industry_condition,
+    matching,
     plain_text,
     read_day,
     rough_parts,
@@ -412,8 +413,8 @@ def _filled(value: Any) -> Any:
 def _trades(
     entry: Directory, row: Row, asked: Mapping[str, Any] | None
 ) -> list[dict[str, JsonValue]]:
-    """The trades this row belongs to. A web page cannot tell, so the question decides there."""
-    if entry.reader in TABLE_READERS:
+    """The trades this row belongs to. Most web pages cannot tell. There the question decides."""
+    if entry.tells_trades:
         fits = {}
         for code, industry in entry.industries.items():
             node = industry_condition(industry)
@@ -574,6 +575,7 @@ class Read:
     checked_here: set[str] = field(default_factory=set)
     rough: bool = False
     wider: list[str] = field(default_factory=list)
+    fit: str | None = None
     urls: list[str] = field(default_factory=list)
     reads: int = 0
     where: str | None = None
@@ -624,7 +626,8 @@ async def _collect(read: Read, reader: Reader, want: int, most: int) -> None:
     entry, state, asked = read.entry, read.state, read.question
     goal = len(read.listings) + want
     seen = {str(listing["id"]) for listing in read.listings} | {state.last or ""}
-    rows_for_one = 10.0 if entry.repeats else 1.0
+    # A file is read whole, so its rows are joined already.
+    rows_for_one = 10.0 if entry.repeats and entry.reader != "table_file" else 1.0
     while len(read.listings) < goal and not state.done and read.reads < most:
         size = min(_MOST_ROWS, int((goal - len(read.listings)) * rows_for_one + 0.99))
         batch = await reader.read(
@@ -708,7 +711,8 @@ def _web_current(entry: Directory, asked: Question) -> Node:
         for column, begins in days
         if column
     ]
-    return AllOf((*entry.active, *named))
+    words = [matching(name, texts) for name, texts in entry.active_words.items()]
+    return AllOf((*entry.active, *words, *named))
 
 
 _DAY = "day of {}"
@@ -766,6 +770,7 @@ def _report(read: Read) -> dict[str, JsonValue]:
             JsonValue, [ind.words[0] for ind in read.industries.values()][:_MOST_TRADES]
         ),
         "wider_trade": _wider_note(read),
+        "trade_fit": read.fit if not (read.wider or read.skipped) else None,
         "returned": len(read.listings),
         # The publisher cannot count what is only checked here.
         "publisher_total": None if read.rough else state.total,
@@ -930,21 +935,31 @@ class IndustryDirectoriesAdapter(SourceAdapter):
         else:
             assert asked is not None
             ranked = _ranked(entries.values(), asked, place, needs)
-            if not ranked:
-                where = f" in {place.text}" if place else ""
-                raise InvalidOptions(
-                    f"No readable directory lists {asked.text}{where}. Try "
-                    "directories.find. It also knows sources that are not read here."
-                )
+            where = f" in {place.text}" if place else ""
             picked = [entry for score, entry in ranked if score > 1]
-            if picked:
-                near = {
-                    entry.id: cast(JsonValue, _trade_names(entry, asked)[:3])
-                    for score, entry in ranked
-                    if score == 1 and _why_not(entry, place, needs) is None
-                }
-                near = dict(list(near.items())[:_MOST_NAMED])
-            picked = picked or [entry for _, entry in ranked]
+            loose = [entry for score, entry in ranked if score == 1]
+            if not picked:
+                # A list of all contractors holds roofers. A list of hotels holds no managers.
+                picked = [entry for entry in loose if _wider(entry, asked)]
+            near = {
+                entry.id: cast(JsonValue, _trade_names(entry, asked)[:3])
+                for entry in loose
+                if entry not in picked and _why_not(entry, place, needs) is None
+            }
+            near = dict(list(near.items())[:_MOST_NAMED])
+            if not picked:
+                named = [
+                    f"{name} ({', '.join(cast(list[str], trades))})"
+                    for name, trades in list(near.items())[:5]
+                ]
+                others = (
+                    f" These list a nearby trade: {'; '.join(named)}. Name one in directories to "
+                    "read it."
+                )
+                raise InvalidOptions(
+                    f"No readable directory lists {asked.text}{where}.{others if named else ''} "
+                    "Try directories.find. It also knows sources that are not read here."
+                )
             fit = [e for e in picked if _why_not(e, place, needs) is None]
             if fit:
                 unfit = {e.id: str(_why_not(e, place, needs)) for e in picked if e not in fit}
@@ -955,14 +970,11 @@ class IndustryDirectoriesAdapter(SourceAdapter):
             read = Read(entry, State())
             if asked:
                 score, read.industries = matched_industries(entry, asked)
+                read.fit = _FIT.get(score)
                 if not score:
                     trades = ", ".join(ind.words[0] for ind in entry.industries.values())
                     read.skipped = f"It does not list {asked.text}. It lists {trades}."[:400]
-                read.wider = [
-                    trade.words[0]
-                    for code, trade in read.industries.items()
-                    if is_wider(code, trade.words, asked)
-                ]
+                read.wider = _wider(entry, asked)
             read.skipped = read.skipped or _why_not(entry, place, needs)
             read.question = Question(
                 industries=tuple(read.industries.values()), place=place, words=words, needs=needs
@@ -1112,6 +1124,12 @@ def _why_not(entry: Directory, place: Place | None, needs: Sequence[str]) -> str
     return None
 
 
+def _wider(entry: Directory, asked: Asked) -> list[str]:
+    """The trades of a directory that hold the one asked for and others too."""
+    trades = matched_industries(entry, asked)[1].items()
+    return [trade.words[0] for code, trade in trades if is_wider(code, trade.words, asked)]
+
+
 def _trade_names(entry: Directory, asked: Asked) -> list[str]:
     return [trade.words[0] for trade in matched_industries(entry, asked)[1].values()]
 
@@ -1251,7 +1269,7 @@ def find(entries: Mapping[str, Directory], options: FindOptions) -> AdapterResul
     readable: list[Directory] = []
     if options.status in (None, "readable"):
         for entry in entries.values():
-            score, trades = matched_industries(entry, asked) if asked else (2, entry.industries)
+            score, trades = matched_industries(entry, asked) if asked else (5, entry.industries)
             covered = place is None or entry.covers(place)
             kind = options.kind in (None, entry.kind)
             if score and covered and kind and named(entry.name, entry.publisher, entry.id):
@@ -1262,7 +1280,7 @@ def find(entries: Mapping[str, Directory], options: FindOptions) -> AdapterResul
     if options.status in (None, "elsewhere"):
         for source in elsewhere():
             codes = source.industries.items()
-            score = max((closeness(asked, [c], w) for c, w in codes), default=0) if asked else 2
+            score = max((closeness(asked, [c], w) for c, w in codes), default=0) if asked else 5
             kind = options.kind in (None, source.kind)
             if score and kind and _serves(source, place) and named(source.name, source.provider):
                 missing = sum(need not in source.has for need in needs)
@@ -1270,7 +1288,7 @@ def find(entries: Mapping[str, Directory], options: FindOptions) -> AdapterResul
                 found.append(((1, -score, missing, source.id), row))
     if options.status not in ("readable", "elsewhere"):
         for known in catalog():
-            score = closeness(asked, known.naics, known.words) if asked else 2
+            score = closeness(asked, known.naics, known.words) if asked else 5
             covered = place is None or place.covered_by(known.country, known.regions)
             right = options.kind in (None, known.kind) and options.status in (None, known.status)
             if score and covered and right and named(known.name, known.publisher):
@@ -1316,8 +1334,14 @@ def find(entries: Mapping[str, Directory], options: FindOptions) -> AdapterResul
     )
 
 
+_FIT = {
+    1: "It lists a wider or a nearby trade.",
+    2: "Only a part of the words fits. Check that this is the trade you asked for.",
+}
+
+
 def _loose(score: int) -> dict[str, JsonValue]:
-    return {} if score > 1 else {"fit": "It lists a wider or a nearby trade."}
+    return {"fit": _FIT[score]} if score in _FIT else {}
 
 
 def _serves(source: Elsewhere, place: Place | None) -> bool:

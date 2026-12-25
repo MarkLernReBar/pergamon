@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import asyncio
 import csv
+import html
 import io
 import json
 import re
@@ -21,6 +22,7 @@ from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from contextlib import suppress
 from dataclasses import dataclass, field, replace
 from datetime import date, datetime
+from functools import lru_cache
 from itertools import islice, product
 from typing import Any, Literal, cast
 from urllib.parse import parse_qs, quote, unquote, urljoin, urlsplit
@@ -41,9 +43,10 @@ from pergamon.errors import (
     UpstreamRateLimited,
 )
 from pergamon.http import HttpGateway, HttpResult, ensure_success
-from pergamon.providers.bulk_files import BulkFile, Memory, read_file
+from pergamon.providers.bulk_files import Memory, read_file
 from pergamon.providers.industry_directory_entries import (
     LETTERS,
+    ROWS_OF_COMPANY,
     TABLE_READERS,
     Column,
     Directory,
@@ -150,6 +153,11 @@ def holds(node: Node, row: Mapping[str, JsonValue]) -> bool:
         return all(holds(part, row) for part in node.parts)
     if isinstance(node, AnyOf):
         return any(holds(part, row) for part in node.parts)
+    cell = row.get(node.column)
+    if isinstance(cell, list) and cell and not _is_about_blanks(node):
+        # A company with several categories, or on several rows, fits when one of them does.
+        fits = (holds(node, {**row, node.column: item}) for item in cell)
+        return all(fits) if isinstance(node, Filter) and node.op == "ne" else any(fits)
     if isinstance(node, NotEnded):
         text = plain_text(row.get(node.column))
         day = read_day(text, node.format)
@@ -164,12 +172,21 @@ def holds(node: Node, row: Mapping[str, JsonValue]) -> bool:
     return row_matches(row, [node])
 
 
+def _is_about_blanks(node: Leaf) -> bool:
+    return isinstance(node, Filter) and node.op in ("is_null", "not_null")
+
+
 def _text_fits(node: Text, text: str) -> bool:
     if node.how == "same":
-        return fold(text) in map(fold, node.values)
+        return fold(text) in _folded(node.values)
     if node.how == "starts":
         return squeezed(text).startswith(tuple(map(squeezed, node.values)))
     return any(plain_letters(value) in plain_letters(text) for value in node.values)
+
+
+@lru_cache(maxsize=1024)
+def _folded(values: tuple[str, ...]) -> frozenset[str]:
+    return frozenset(map(fold, values))
 
 
 def squeezed(text: str) -> str:
@@ -177,6 +194,8 @@ def squeezed(text: str) -> str:
     return text.replace(" ", "").upper()
 
 
+# Files repeat the same days and cities in every other line.
+@lru_cache(maxsize=65_536)
 def read_day(text: str | None, layout: str | None) -> date | None:
     if not text:
         return None
@@ -328,6 +347,7 @@ def place_forms(place: Place, part: str) -> list[str]:
     return list(dict.fromkeys(names))
 
 
+_COUNT_SECONDS = 25.0
 PLACE_PARTS = ("city", "region", "postal_code", "county", "country")
 
 
@@ -343,6 +363,7 @@ def table_parts(entry: Directory, asked: Question) -> dict[str, Node]:
         same = [Filter(column=column.source[0], op="eq", value=value) for column, value in pairs]
         return {"key": AllOf((*same, *([newest] if newest else ())))}
     current: list[Node] = [*entry.active, *([newest] if newest else ())]
+    current += [matching(name, words) for name, words in entry.active_words.items()]
     if until := entry.active_until:
         current.append(NotEnded(until.source[0], until.date, asked.today))
     if start := entry.active_from:
@@ -613,11 +634,17 @@ class SqlReader(Reader):
         rows = self._held(result, entry)
         total = left_out = None
         if token is None and not asked.key:
-            line = await self._line(entry, self._counts(entry, people), base)
-            total = _whole(line.get("total"), entry)
-            if people:
-                found = _whole(line.get("companies"), entry) if total else 0
-                total, left_out = found, max(0, total - found)
+            line = await self._count(entry, self._counts(entry, people), base)
+            if line is None and not rows:
+                raise UpstreamError(
+                    f"{entry.name} sent no rows and did not count in time, so this is not evidence "
+                    "that no company fits"
+                )
+            if line is not None:
+                total = _whole(line.get("total"), entry)
+                if people:
+                    found = _whole(line.get("companies"), entry) if total else 0
+                    total, left_out = found, max(0, total - found)
             size = None if entry.repeats else total
         _agree(entry, size if token else total, offset, rows)
         end = offset + len(rows)
@@ -631,6 +658,14 @@ class SqlReader(Reader):
             newest=newest,
         )
 
+    async def _count(self, entry: Directory, pick: str, where: str) -> Row | None:
+        """The count, or nothing when a large table needs too long. The rows are still good."""
+        try:
+            async with asyncio.timeout(_COUNT_SECONDS):
+                return await self._line(entry, pick, where)
+        except TimeoutError:
+            return None
+
     async def _newest(self, entry: Directory, asked: Question) -> str | None:
         current = table_parts(entry, Question(today=asked.today)).get("active")
         where = self._sql(current) if current else ""
@@ -638,13 +673,22 @@ class SqlReader(Reader):
         return plain_text((await self._line(entry, pick, where)).get("newest"))
 
     async def one(self, entry: Directory, asked: Question) -> Batch:
+        if entry.repeats and (current := table_parts(entry, replace(asked, key=())).get("active")):
+            # With hundreds of rows for one company, the first ones can all be old.
+            same = table_parts(entry, asked)["key"]
+            batch = await self._some(entry, AllOf((same, current)))
+            if batch.rows:
+                return batch
         batch = await super().one(entry, asked)
         if entry.newest and not batch.rows:
             # The company is in an older copy only.
-            older = await self._rows(entry, self._sql(table_parts(entry, asked)["key"]), 0, 50)
-            rows = [(cast(Token, [0, None, None]), row) for row in self._held(older, entry)]
-            batch = replace(batch, rows=rows, url=older.url)
+            batch = await self._some(entry, table_parts(entry, asked)["key"])
         return batch
+
+    async def _some(self, entry: Directory, node: Node) -> Batch:
+        result = await self._rows(entry, self._sql(node), 0, 50)
+        rows = [(cast(Token, [0, None, None]), row) for row in self._held(result, entry)]
+        return Batch(rows=rows, next=None, url=result.url)
 
 
 class Socrata(SqlReader):
@@ -1103,22 +1147,28 @@ class TableFile(Reader):
     async def read(
         self, entry: Directory, asked: Question, token: Token | None, want: int
     ) -> Batch:
-        async def fetch() -> BulkFile:
-            return await read_file(
-                self._http,
-                self._settings,
-                provider=entry.name,
-                url=entry.base,
-                allowed_hosts=(entry.host, *([entry.file_host] if entry.file_host else ())),
-                max_bytes=entry.max_megabytes * 1_000_000,
-                whole=True,
-            )
+        async def fetch() -> list[bytes]:
+            held = []
+            for n, url in enumerate((entry.base, *entry.more_files)):
+                if n:
+                    await asyncio.sleep(PAGE_SECONDS)
+                file = await read_file(
+                    self._http,
+                    self._settings,
+                    provider=entry.name,
+                    url=url,
+                    allowed_hosts=(entry.host, *([entry.file_host] if entry.file_host else ())),
+                    max_bytes=entry.max_megabytes * 1_000_000,
+                    whole=True,
+                )
+                held.append(file.content)
+            return held
 
         async def load() -> tuple[list[Row], int, int | None, str]:
             # The next question about this file needs no second download.
-            file = await self._files.remember(entry.id, fetch)
+            files = await self._files.remember(entry.id, fetch)
             _keep_newest(self._files, _MOST_FILES_KEPT)
-            found = await asyncio.to_thread(_fitting_lines, file.content, entry, asked)
+            found = await asyncio.to_thread(_fitting_lines, files, entry, asked)
             return *found, entry.base
 
         rows, total, people, url = await self._memory.remember(f"{entry.id} {asked!r}", load)
@@ -1165,42 +1215,96 @@ def _lines(content: bytes, entry: Directory) -> Iterator[list[str]]:
         raise UpstreamError(f"{entry.name} sent a file that could not be unpacked") from exc
 
 
-def _fitting_lines(
-    content: bytes, entry: Directory, asked: Question
-) -> tuple[list[Row], int, int | None]:
+def _table_rows(content: bytes, entry: Directory) -> Iterator[Row]:
+    """The rows of one file, with the columns that the entry uses."""
+    not_the_file = UpstreamError(
+        f"{entry.name} sent something that is not its file, such as a block page. This is not "
+        "evidence that no company fits."
+    )
+    if content[:200].lstrip(b"\xef\xbb\xbf \t\r\n")[:1] in (b"", b"<", b"{", b"["):
+        raise not_the_file
     lines = _lines(content, entry)
-    header: list[str] = []
-    missing: list[str] = list(entry.sources)
-    # Excel files often have a title above the names of the columns.
-    for line in islice(lines, 15):
-        names = [name.strip() for name in line]
-        lost = [name for name in entry.sources if name not in names]
-        if not header or len(lost) < len(missing):
-            header, missing = names, lost
-        if not lost:
-            break
-    if missing:
-        raise UpstreamError(
-            f"{entry.name} sent a file without the column {missing[0]!r}. The layout changed, or "
-            "this is not the file."
-        )
+    header = list(entry.header)
+    if not header:
+        wanted = [name for name in entry.sources if name != ROWS_OF_COMPANY]
+        missing = wanted
+        # Excel files often have a title above the names of the columns.
+        for line in islice(lines, 15):
+            names = [name.strip() for name in line]
+            lost = [name for name in wanted if name not in names]
+            if not header or len(lost) < len(missing):
+                header, missing = names, lost
+            if not lost:
+                break
+        if missing:
+            raise UpstreamError(
+                f"{entry.name} sent a file without the column {missing[0]!r}. The layout changed, "
+                "or this is not the file."
+            )
+    used = [(at, name) for at, name in enumerate(header) if name in entry.sources]
+    last, widest = used[-1][0], 0
+    try:
+        for line in lines:
+            size = len(line)
+            widest = max(widest, size)
+            row: Row = {
+                name: " ".join(line[at].split()) for at, name in used if at < size and line[at]
+            }
+            if row:
+                yield row
+    except csv.Error as exc:
+        raise UpstreamError(f"{entry.name} sent a file that could not be read") from exc
+    if entry.header and widest <= last:
+        # Without a line of names only the width of the lines tells a table from other text.
+        raise not_the_file
+
+
+def _fitting_lines(
+    files: Sequence[bytes], entry: Directory, asked: Question
+) -> tuple[list[Row], int, int | None]:
     parts = table_parts(entry, asked)
     companies = parts.pop("companies", None)
     rows: list[Row] = []
     total = people = 0
-    for line in lines:
-        row: Row = {
-            name: " ".join(cell.split()) for name, cell in zip(header, line, strict=False) if cell
-        }
-        if not row or not all(holds(node, row) for node in parts.values()):
-            continue
+    # With several rows for one company, every key and the place of its first row.
+    at: dict[tuple[str, ...], int] = {}
+    persons: set[tuple[str, ...]] = set()
+    every = (row for content in files for row in _table_rows(content, entry))
+    fitting: Iterable[Row] = (r for r in every if all(holds(node, r) for node in parts.values()))
+    current = table_parts(entry, Question(today=asked.today)).get("active")
+    if asked.key and entry.repeats and current:
+        # Ended rows of a company do not mix with its current ones.
+        found = list(fitting)
+        fitting = [row for row in found if holds(current, row)] or found
+    for number, row in enumerate(fitting):
+        cells = [plain_text(row.get(column.source[0])) for column in entry.key_column]
+        key = tuple(cell or f"no key on line {number}" for cell in cells)
         if companies and not holds(companies, row):
-            people += 1
+            people += not (entry.repeats and key in persons)
+            persons.add(key)
             continue
+        held: Row = {name: row.get(name) for name in entry.sources}
+        if entry.repeats and key in at:
+            if at[key] < len(rows):
+                _join_rows(rows[at[key]], held)
+            continue
+        at[key] = total
         total += 1
         if len(rows) < _MOST_ROWS_KEPT:
-            rows.append({name: row.get(name) for name in entry.sources})
+            rows.append(held | ({ROWS_OF_COMPANY: 1} if entry.repeats else {}))
     return rows, total, people if companies else None
+
+
+def _join_rows(first: Row, other: Row) -> None:
+    """One company that has several rows. A column with different values keeps all of them."""
+    for name, value in other.items():
+        if name == ROWS_OF_COMPANY:
+            first[name] = cast(int, first[name]) + 1
+        elif value not in (None, "", first[name]):
+            held = first[name]
+            known = held if isinstance(held, list) else [held] if held else []
+            if value not in known:
+                first[name] = [*known, value] if known else value
 
 
 # ------------------------------------------------------------------------ ordinary web pages
@@ -1270,7 +1374,12 @@ class WebReader(Reader):
         self._pages: dict[str, tuple[float, HttpResult]] = {}
 
     async def _page(
-        self, entry: Directory, url: str, params: Mapping[str, str | int] | None = None
+        self,
+        entry: Directory,
+        url: str,
+        params: Mapping[str, str | int] | None = None,
+        *,
+        form: bool = False,
     ) -> HttpResult:
         key = f"{url} {sorted((params or {}).items())}"
         async with self._locks.setdefault(entry.host, asyncio.Lock()):
@@ -1281,7 +1390,7 @@ class WebReader(Reader):
             if (wait := self._next_at.get(entry.host, now) - now) > 0:
                 await asyncio.sleep(wait)
             try:
-                if entry.pages.send == "form" and params:
+                if (form or entry.pages.send == "form") and params:
                     result = await self._send(entry, url, params)
                 else:
                     result = await self._get(entry, url, params)
@@ -1333,6 +1442,8 @@ class WebReader(Reader):
         walks: list[dict[str, str]] = []
         trades = asked.industries or (entry.industries.values() if entry.only_trades else ())
         wheres = [industry.where for industry in trades] or [{}]
+        if pages.trades_on_row:
+            wheres = [{}]
         for where in [{}] if {} in wheres else wheres:
             choices = {name: list(values.values()) for name, values in each.items()}
             for name, value in where.items():
@@ -1379,11 +1490,21 @@ class WebReader(Reader):
         if part >= len(walks):
             raise InvalidOptions("This cursor does not fit the directory. Start again without it.")
         url, params = self._address(entry, walks[part], at)
-        result = await self._page(entry, url, params)
+        result = await self._list_page(entry, url, params)
         rows, following, total = self._parse(entry, result, at)
         if not rows and at == first and walks == [{}]:
             # Nothing was filtered, so a list without companies is not the list.
             raise _not_the_list(entry)
+        rows = [row | _walked(entry, walks[part]) for row in rows]
+        people = None
+        if entry.pages.trades_on_row:
+            rows = [_readable(row, entry) for row in rows]
+            if entry.pages.next == "none" and len(walks) == 1:
+                # The whole list is here, so it can be sorted out and counted.
+                rows, people = _sorted_out(rows, entry, asked)
+                total = len(rows)
+            else:
+                sent.discard("industry")
         after: Token | None = None
         if following is not None:
             after = [part, following, 0]
@@ -1394,10 +1515,17 @@ class WebReader(Reader):
             rows=[([part, at, n], row) for n, row in enumerate(rows)][skip:],
             next=after,
             total=total if len(walks) == 1 else None,
+            people=people,
             url=result.url,
-            unsent=frozenset(parts - sent) | ({"active"} & table_parts(entry, asked).keys()),
+            unsent=frozenset(parts - sent)
+            | ({"active", "industry"} - sent & table_parts(entry, asked).keys()),
             where=f"{step} of list {part + 1} of {len(walks)}" if len(walks) > 1 else step,
         )
+
+    async def _list_page(
+        self, entry: Directory, url: str, params: Mapping[str, str | int]
+    ) -> HttpResult:
+        return await self._page(entry, url, params)
 
     @abstractmethod
     def _parse(
@@ -1453,6 +1581,38 @@ class WebReader(Reader):
         if entry.item is None:
             return entry.homepage
         return entry.item.url.replace("{key}", quote("/".join(key), safe="/%"))
+
+
+def _walked(entry: Directory, walk: Mapping[str, str]) -> Row:
+    """Our own code for the part of the list that a row was found in, such as CO."""
+    found: Row = {}
+    for name, values in entry.pages.each.items():
+        if f"each.{name}" in entry.sources and name in walk:
+            found[f"each.{name}"] = next(
+                (code for code, value in values.items() if value == walk[name]), walk[name]
+            )
+    return found
+
+
+def _readable(row: Row, entry: Directory) -> Row:
+    """The trades of a row as a person reads them. JSON of a site often holds &amp; for &."""
+
+    def read(cell: JsonValue) -> JsonValue:
+        if isinstance(cell, list):
+            return [read(item) for item in cell]
+        return html.unescape(cell) if isinstance(cell, str) else cell
+
+    names = {name for industry in entry.industries.values() for name in industry.where}
+    return row | {name: read(row.get(name)) for name in names}
+
+
+def _sorted_out(rows: list[Row], entry: Directory, asked: Question) -> tuple[list[Row], int | None]:
+    """The companies in the trades that were asked for, and how many people fit too."""
+    trade = table_parts(entry, asked).get("industry")
+    rule = company_condition(entry)
+    held = [row for row in rows if trade is None or holds(trade, row)]
+    firms = [row for row in held if rule is None or holds(rule, row)]
+    return firms, len(held) - len(firms) if rule else None
 
 
 def _is_own_key(entry: Directory, key: Sequence[str], url: str) -> bool:
@@ -1667,6 +1827,76 @@ def _is_type(node: Row, wanted: Iterable[str]) -> bool:
     return any(str(name).rpartition("/")[2] in wanted for name in names)
 
 
+class WildApricot(WebReader):
+    """Member directories of Wild Apricot, which come as one script object.
+
+    A row has its member number as ``id``, the fields as the site lays them out, such as ``c2.0.v``
+    for the first field in the second column, and the first filled field of each type, such as
+    ``type.2``. The site numbers its types: 2 is a website, 4 a choice from a list, 5 an email, 9
+    a text and 23 a phone.
+    """
+
+    async def _list_page(
+        self, entry: Directory, url: str, params: Mapping[str, str | int]
+    ) -> HttpResult:
+        page = await self._page(entry, url, params)
+        form = re.search(r"MemberDirectoryListRenderer\.FormId = '(\d+)'", page.text)
+        if form is None:
+            raise _not_the_list(entry)
+        address = f"https://{entry.host}/Sys/MemberDirectory/LoadMembers"
+        return await self._page(entry, address, {"formId": form[1]}, form=True)
+
+    def _parse(
+        self, entry: Directory, result: HttpResult, at: JsonValue
+    ) -> tuple[list[Row], JsonValue, int | None]:
+        _, brace, body = result.text.partition("{")
+        try:
+            reply = json.loads(brace + body)
+            listed = _script_object(reply["JsonStructure"])
+            (members, numbers), total = listed["members"], reply["TotalCount"]
+            rows = [
+                {"id": str(number), "type": _by_type(member), **member}
+                for member, number in zip(members, numbers, strict=True)
+            ]
+        except (ValueError, KeyError, TypeError, AttributeError) as exc:
+            raise _not_the_list(entry) from exc
+        if len(rows) != total:
+            raise UpstreamError(
+                f"{entry.name} counts {total} members and sent {len(rows)}, so its list has gaps"
+            )
+        return [{name: dig(row, name) for name in entry.sources} for row in rows], None, total
+
+
+def _by_type(member: Row) -> Row:
+    found: Row = {}
+    for name, cells in member.items():
+        for cell in cast(list[Row], cells) if re.fullmatch(r"c\d+", name) else []:
+            if cell.get("v"):
+                found.setdefault(str(cell.get("fft")), cell["v"])
+    return found
+
+
+_SCRIPT_PIECE = re.compile(r"'((?:[^'\\]|\\.)*)'|([A-Za-z_]\w*)(?=\s*:)", re.DOTALL)
+_SCRIPT_SIGN = re.compile(r"\\(?:u([0-9a-fA-F]{4})|x([0-9a-fA-F]{2})|(.))", re.DOTALL)
+
+
+def _script_object(text: str) -> Any:
+    """Read a JavaScript object with single quotes and bare names, which JSON does not allow."""
+
+    def sign(found: re.Match[str]) -> str:
+        code = found[1] or found[2]
+        return (
+            chr(int(code, 16))
+            if code
+            else {"n": "\n", "r": "\r", "t": "\t"}.get(found[3], found[3])
+        )
+
+    def piece(found: re.Match[str]) -> str:
+        return json.dumps(found[2] if found[1] is None else _SCRIPT_SIGN.sub(sign, found[1]))
+
+    return json.loads(_SCRIPT_PIECE.sub(piece, text))
+
+
 READERS: dict[str, type[Reader]] = {
     "socrata": Socrata,
     "ckan": Ckan,
@@ -1677,4 +1907,5 @@ READERS: dict[str, type[Reader]] = {
     "html_cards": HtmlCards,
     "json_list": JsonList,
     "schema_org": SchemaOrg,
+    "wild_apricot": WildApricot,
 }

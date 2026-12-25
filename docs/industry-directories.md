@@ -30,7 +30,11 @@ Most `not_built` lists were only seen in a search result. They say `opened: fals
 
 - `limits` says what a list leaves out. Read it before you quote a total.
 - `people_left_out` counts rows for people. They are never shown.
+- `trade_fit` appears when only a part of the words fits your trade. Check the `trades` there.
+- `related_directories` names lists of a nearby trade, such as gyms for tennis clubs. They are not
+  read. When no list fits, the error names them. Pass one in `directories` to read it.
 - `complete` is true only when every fitting list was read to its end.
+- No `publisher_total` means that the publisher gave no count, or not in time.
 - One company can be in several lists, so do not add the counts together.
 
 ## Add a list
@@ -45,6 +49,7 @@ Every ID must be unique across all files. Copy the closest entry that is already
 | A table that also lists people, or many trades | `co-professional-licenses` in `licensed_trades.json` |
 | Codes, text dates or names in two columns | `ny-dmv-facilities` in `vehicles.json` |
 | A WordPress site with GeoDirectory | `automotive-recyclers-association` in `member_lists.json` |
+| A member directory on Wild Apricot | `cai-arizona-service-providers` in `associations.json` |
 | An ordinary web page with cards | `canadian-association-of-movers` in `member_lists.json` |
 
 The model is in `src/pergamon/providers/industry_directory_entries.py`. It refuses unknown fields,
@@ -127,7 +132,7 @@ the status `login` or `blocked`. Wait about two seconds between web pages.
 | `regions` | State or province codes. Leave out for a whole country. Needs exactly one country |
 | `industries` | NAICS code to `words` and `where`. See below |
 | `reader` | How the list is read. See the next table |
-| `preset` | `geodirectory` fills in the reader, key, name, columns and pages of that software |
+| `preset` | `geodirectory` or `wild_apricot` fills in the reader, key, name, columns and pages of that software. See "Presets" |
 | `base` | The https address. Only its host is ever contacted |
 | `dataset` | ID of the table. Tables need it. `table_file` and web pages have none |
 | `key_column` | The publisher's own key, up to four columns. Together they must name one row. Each must be one unchanged column in a table |
@@ -135,16 +140,28 @@ the status `login` or `blocked`. Wait about two seconds between web pages.
 | `trade_name_column` | Trade name on the same row. Leave out when a trade name has a row of its own |
 | `columns` | Listing field to source column. See below |
 | `active` | Filters that a current row passes. All must pass |
+| `active_words` | Column to values, written as in `where`. A current row fits every column. Use it for text dates, such as `{"updated": ["*-25", "*-26"]}` |
 | `active_until` | Column with the last valid day. Rows that ended are left out |
+| `active_from` | Column with the first valid day. Later rows are not current yet |
+| `newest` | Column such as `export_date`. Only its newest value is current. Socrata and CKAN with SQL |
+| `repeats` | `true` when one company has several rows. Then companies are counted, not rows. Socrata, CKAN with SQL and `table_file` |
 | `companies_only` | Filters that a company row passes. Other rows are people. They are counted, never shown |
+| `company_words` | Column to values, written as in `where`. A company row fits at least one, such as `{"name": ["*LLC*", "*Inc*"]}` |
+| `person_if_same` | Two columns, such as holder and contact. A row with the same text in both is a person. Not for `dkan`, `opendatasoft` and `data_fair` |
+| `only_trades` | `true` hides rows outside every trade. A site that lists companies only for a chosen trade is read trade by trade |
+| `cities` | Cities that the list covers when it has no city column. Needs exactly one region |
+| `not_searchable` | Columns that the publisher cannot filter. They are checked here |
 | `place_columns` | Only when place filters need other columns than `columns` has: `city`, `region`, `postal_code`, `county`, `country` |
 | `pages`, `item` | Web pages only. See below |
-| `always` | Facts every row must have. Listed by short name, such as `name`, `street`, `city`, `phone`, `license`. If they go missing, reading stops with an error |
+| `always` | Facts every row must have. Listed by short name, such as `name`, `street`, `city`, `phone`, `license`. If more than half of the rows of an answer lack one, reading stops with an error, so leave out a fact that one trade of the list never has |
 | `counted`, `counted_on` | Written by the checker. Never fill them by hand |
 | `license` | License text from the table's own metadata. It is only shown as credit. Leave out when the table has none |
 | `limits` | One to three short sentences: what is missing and what a reader could get wrong |
 | `sql` | `false` when a CKAN portal closed its SQL address |
-| `delimiter`, `encoding`, `max_megabytes` | `table_file` only. The defaults are `,`, `utf-8-sig` and 30. The other encodings are `cp1252` and `utf-16`. 100 MB is the most |
+| `delimiter`, `encoding`, `max_megabytes` | `table_file` only. The defaults are `,`, `utf-8-sig` and 30. The other encodings are `cp1252` and `utf-16`. 100 MB for one file is the most |
+| `header` | `table_file` only. Names for the columns of a file without a line of names |
+| `more_files` | `table_file` only. Up to 20 more files on the same host with the same columns |
+| `file_host` | `table_file` only. A second host that the file address moves to |
 
 #### Filters
 
@@ -181,12 +198,23 @@ A column is text, a list that is joined with a space, or an object:
 | `sep` | Text between joined columns. The default is a space |
 | `first` | `true` takes the first filled column and joins nothing |
 | `values` | Publisher code to words. Other values stay as they are |
-| `date` | Format of a text date, such as `%m/%d/%Y`. It is shown as 2027-06-30. ISO dates need nothing |
+| `date` | Format of a text date, such as `%m/%d/%Y`. It is shown as 2027-06-30. ISO dates need nothing. Any other date without a format is compared as text and loses current rows. The checker looks for it |
 | `pattern` | Keeps group 1 of this expression |
 | `blank` | Values that mean nothing is there |
 | `case` | `title`, `upper` or `lower` |
+| `pad` | Digits of a number that lost its first zeros, such as 5 for a ZIP code |
+| `html` | `true` when the cells of a table hold HTML |
+| `template` | Text around the value, such as `https://www.example.org/member/{}` |
 
-A column with `pattern`, `values` or `date`, or with several sources, cannot be filtered by the
+Two sources do not come from the publisher:
+
+- `@rows` in a `table_file` with `repeats` is the number of rows of a company. With one row for each
+  truck, `"size.trucks": "@rows"` counts the trucks. When the rows differ, `facts` and `services`
+  list every value and the other fields show the first.
+- `each.NAME` on a web page is our code for the part of the list a row is from, such as `each.region`
+  for CO. It can also be a second key column.
+
+A column with `pattern`, `values`, `date`, `pad`, `html` or `template`, or with several sources, cannot be filtered by the
 publisher. `active_until` and `county` are the exceptions. Keep city, state and ZIP plain, or name
 plain ones in `place_columns`.
 
@@ -203,15 +231,16 @@ kept.
 | `opendatasoft` | `https://HOST`, dataset ID | Gives at most 10,000 rows for one question. `active_until` needs a real date column |
 | `data_fair` | `https://data.ademe.fr/data-fair/api/v1/datasets`, dataset ID | `*word*` in `where` finds small, large and first-letter capitals. Mixed capitals need their own value. `active_until` needs a real date column |
 | `dkan` | The address before `/datastore/query`, dataset ID | A choice between values is checked here. Only tested with made-up replies |
-| `table_file` | The CSV address, none | The whole file is read for each new question and kept in memory for 15 minutes |
+| `table_file` | The CSV or Excel address, none. A ZIP with one table works too | The whole file is read and kept in memory for 15 minutes |
 | `html_cards` | The list page | See below |
 | `json_list` | A JSON address that the public page itself loads | See below |
 | `schema_org` | A list page with JSON-LD marks | See below |
+| `wild_apricot` | The member directory page | Use the preset of the same name |
 
 ### Web pages
 
 For `html_cards` a source is a CSS selector inside the card. Add `@href` for an attribute. `@href`
-alone reads the card itself. For `json_list` it is a path such as `title.raw` or `tags.*.name`. For
+alone reads the card itself, and `@lines` puts ` | ` between the lines of an address. For `json_list` it is a path such as `title.raw` or `tags.*.name`. For
 `schema_org` it is a path in the mark, such as `address.addressLocality`, and `@page` is the path of
 the page.
 
@@ -224,7 +253,9 @@ the page.
 | `size`, `size_param` | Rows on a full page, and the parameter that asks for that many |
 | `more` | Selector or path of the next page link. Needed for `link`. For `page` it also tells the end |
 | `last` | Selector of the last page link. Only the checker uses it, to count the list |
-| `total` | Selector, path or `header:NAME` of the site's own count |
+| `total` | Selector, path or `header:NAME` of the site's own count. `text:` and an expression with one group finds it anywhere in the reply |
+| `send` | `form` when the site takes its parameters as a posted form |
+| `script` | `json_list` only. Selector of the script in the page that holds the JSON |
 | `params` | Parameters that are always sent |
 | `each` | Lists to read one after another. Name to `"A-Z"`, a list of values, or our code to the site's value, such as `{"region": {"CO": "6"}}`. It fills `{region}` in `base`, or a parameter of that name |
 | `filters` | The site's own filters: `city`, `region`, `postal_code`, `country`, `query`. A parameter name, or `{"param", "style", "loose"}`. `style` is `as_typed`, `code` (CO), `name` (Colorado), `slug` (new-york) or `lower`. `loose` is for a search box that also matches other text |
@@ -234,6 +265,10 @@ the page.
 Use the site's own state, category or letter filter whenever it has one. With `each` named `region`
 only the state in the question is read, and with `letter` the letter of the company name comes first.
 A `where` on a web page fills `each` or a parameter: `"where": {"category": "12"}`.
+
+Some sites print the trade of a company and have no filter for it. Set `trades_on_row` to `true` in
+`pages`. Then `where` names sources of the row and is checked here, as in
+`"where": {"tags.*.name": ["Roofing", "*Gutter*"]}`. Counts are exact when the whole list is one page.
 
 When a page of its own holds more about one company, add `item`:
 
@@ -246,6 +281,26 @@ When a page of its own holds more about one company, add `item`:
 
 `listings.get` then reads that page. `name` is required for `html_cards`. Facts that are only there
 are not used by `listings.search`, and the reply says so.
+
+### Presets
+
+| Preset | `base` | What to add |
+| --- | --- | --- |
+| `geodirectory` | The `/wp-json/geodir/v2/...` address of the list | Nothing |
+| `wild_apricot` | The page of the member directory, such as `https://NAME.wildapricot.org/directory` | Columns that the site does not mark by type, and `item` |
+
+A Wild Apricot page loads its whole member list in one reply. The preset takes the first text as the
+name, and the first website, phone and email. That was proved on one site, so check the result. When
+a site differs, name the place of a field: `c2.0.v` is the first field in the second column of the
+page and `c3.1.v` the second field in the third. For trades use the category field in `where`. The
+number in `item.url`, `https://NAME.wildapricot.org/Sys/PublicProfile/{key}/FORM`, is the `FormId` in
+the source of the directory page. A field of a profile page is `#idContainer123 .fieldBody`. Never map
+the contact person. Many Wild Apricot sites list individual members, and those are not for this
+source.
+
+There is no preset for GrowthZone, ChamberMaster and MemberClicks. On 2026-12-25 every GrowthZone
+site that was tried sent a Cloudflare challenge, and the member search of MemberClicks answered 401.
+Do not work around that.
 
 ### Check it
 
@@ -263,6 +318,8 @@ uv run pytest tests/providers/test_industry_directories.py -q
   fifth of the rows. A source column that does not exist also fails.
 - `--trades` counts each trade. A trade without rows fails, which finds a wrong value in `where`.
 - `--write` saves `counted` and `counted_on`. An entry with a problem is not written.
+- `--places` asks again with the city, postal code, county and state of one row. The row must come back.
+- `--to-end` reads a list without a count to its end and counts it. Large lists take minutes.
 - `--proxy-dns` is for machines that reach the web only through a proxy. Without
   it the error is "Could not resolve upstream host".
 

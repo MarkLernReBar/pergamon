@@ -455,5 +455,804 @@
     "limits": "Agencies that filed a federal report for 2024. An agency may have closed or changed its name since. No phone. Vehicles are the most run at one time, and are blank for some. Some rows are towns, tribes and charities that run a few vans. A bus line that reports in several states has a row for each, with the same ID. State offices that only pass on money are left out.",
     "counted": 2814,
     "counted_on": "2026-12-25"
+  },
+  {
+    "id": "us-dot-building-contractors",
+    "name": "US building contractors with a DOT number",
+    "publisher": "Federal Motor Carrier Safety Administration",
+    "homepage": "https://data.transportation.gov/d/kjg3-diqy",
+    "kind": "government",
+    "country": "US",
+    "industries": {
+      "238160": {
+        "words": [
+          "roofing contractors",
+          "roofers"
+        ],
+        "where": {
+          "legal_name": [
+            "*ROOFING*"
+          ]
+        }
+      },
+      "238220": {
+        "words": [
+          "plumbing contractors",
+          "plumbers"
+        ],
+        "where": {
+          "legal_name": [
+            "*PLUMBING*"
+          ]
+        }
+      },
+      "238210": {
+        "words": [
+          "electrical contractors",
+          "electricians"
+        ],
+        "where": {
+          "legal_name": [
+            "*ELECTRICAL CONTRACT*",
+            "*ELECTRICAL SERV*",
+            "*ELECTRIC CO*"
+          ]
+        }
+      },
+      "238110": {
+        "words": [
+          "concrete contractors"
+        ],
+        "where": {
+          "legal_name": [
+            "*CONCRETE*"
+          ]
+        }
+      },
+      "238140": {
+        "words": [
+          "masonry contractors",
+          "masons"
+        ],
+        "where": {
+          "legal_name": [
+            "*MASONRY*"
+          ]
+        }
+      },
+      "238120": {
+        "words": [
+          "steel erectors"
+        ],
+        "where": {
+          "legal_name": [
+            "*STEEL ERECT*",
+            "*IRON WORKS*",
+            "*IRONWORKS*"
+          ]
+        }
+      },
+      "238150": {
+        "words": [
+          "glass companies",
+          "glaziers"
+        ],
+        "where": {
+          "legal_name": [
+            "*GLASS CO*",
+            "*GLASS LLC*",
+            "*GLASS INC*",
+            "*GLASS &*",
+            "*AUTO GLASS*"
+          ]
+        }
+      },
+      "238310": {
+        "words": [
+          "drywall contractors",
+          "insulation contractors"
+        ],
+        "where": {
+          "legal_name": [
+            "*DRYWALL*",
+            "*INSULATION*"
+          ]
+        }
+      },
+      "238320": {
+        "words": [
+          "painting contractors",
+          "painters"
+        ],
+        "where": {
+          "legal_name": [
+            "*PAINTING*"
+          ]
+        }
+      },
+      "238330": {
+        "words": [
+          "flooring contractors",
+          "flooring installers"
+        ],
+        "where": {
+          "legal_name": [
+            "*FLOORING*"
+          ]
+        }
+      },
+      "238340": {
+        "words": [
+          "tile contractors"
+        ],
+        "where": {
+          "legal_name": [
+            "* TILE*"
+          ]
+        }
+      },
+      "238390": {
+        "words": [
+          "waterproofing contractors"
+        ],
+        "where": {
+          "legal_name": [
+            "*WATERPROOFING*"
+          ]
+        }
+      },
+      "238290": {
+        "words": [
+          "garage door companies"
+        ],
+        "where": {
+          "legal_name": [
+            "*GARAGE DOOR*",
+            "*OVERHEAD DOOR*"
+          ]
+        }
+      },
+      "238910": {
+        "words": [
+          "excavation contractors",
+          "excavators"
+        ],
+        "where": {
+          "legal_name": [
+            "*EXCAVAT*"
+          ]
+        }
+      },
+      "237110": {
+        "words": [
+          "well drillers",
+          "water well drillers"
+        ],
+        "where": {
+          "legal_name": [
+            "*WELL DRILLING*",
+            "*DRILLING*"
+          ]
+        }
+      },
+      "237310": {
+        "words": [
+          "paving contractors",
+          "asphalt contractors"
+        ],
+        "where": {
+          "legal_name": [
+            "*PAVING*",
+            "*ASPHALT*"
+          ]
+        }
+      },
+      "238990": {
+        "words": [
+          "fence contractors"
+        ],
+        "where": {
+          "legal_name": [
+            "* FENCE*",
+            "*FENCING*"
+          ]
+        }
+      },
+      "561730": {
+        "words": [
+          "landscapers",
+          "landscaping companies",
+          "lawn care companies"
+        ],
+        "where": {
+          "legal_name": [
+            "*LANDSCAP*",
+            "*LAWN CARE*"
+          ]
+        }
+      },
+      "238190": {
+        "words": [
+          "welding companies",
+          "welding shops"
+        ],
+        "where": {
+          "legal_name": [
+            "*WELDING*"
+          ]
+        }
+      }
+    },
+    "reader": "socrata",
+    "base": "https://data.transportation.gov",
+    "dataset": "kjg3-diqy",
+    "key_column": "dot_number",
+    "name_column": "legal_name",
+    "only_trades": true,
+    "trade_name_column": "dba_name",
+    "columns": {
+      "phone": "telephone",
+      "email": "email_address",
+      "address.street": "phy_street",
+      "address.city": "phy_city",
+      "address.region": "phy_state",
+      "address.postal_code": "phy_zip",
+      "size.trucks": "nbr_power_unit",
+      "size.drivers": "driver_total"
+    },
+    "limits": "Only firms that registered trucks with the US DOT and updated the entry since 2024. The trade comes from words in the legal name, so firms without such a word are missing and a few names mislead, such as earth movers under movers. Truck and driver counts are the firm's own. An address can be the owner's home. A question without a state takes about 30 seconds.",
+    "active_words": {
+      "mcs150_date": [
+        "*-24",
+        "*-25",
+        "*-26",
+        "*-27",
+        "*-28"
+      ]
+    }
+  },
+  {
+    "id": "us-dot-specialty-and-site-services",
+    "name": "US specialty contractors and site services with a DOT number",
+    "publisher": "Federal Motor Carrier Safety Administration",
+    "homepage": "https://data.transportation.gov/d/kjg3-diqy",
+    "kind": "government",
+    "country": "US",
+    "industries": {
+      "238220": {
+        "words": [
+          "HVAC contractors",
+          "heating and air conditioning contractors"
+        ],
+        "where": {
+          "legal_name": [
+            "*HVAC*",
+            "*HEATING*",
+            "*AIR CONDITIONING*"
+          ]
+        }
+      },
+      "238110": {
+        "words": [
+          "foundation repair contractors"
+        ],
+        "where": {
+          "legal_name": [
+            "*FOUNDATION REPAIR*"
+          ]
+        }
+      },
+      "238290": {
+        "words": [
+          "elevator companies"
+        ],
+        "where": {
+          "legal_name": [
+            "*ELEVATOR CO*",
+            "*ELEVATOR SERV*",
+            "*ELEVATOR LLC*",
+            "*ELEVATOR INC*"
+          ]
+        }
+      },
+      "238910": {
+        "words": [
+          "demolition contractors"
+        ],
+        "where": {
+          "legal_name": [
+            "*DEMOLITION*"
+          ]
+        }
+      },
+      "238990": {
+        "words": [
+          "swimming pool contractors",
+          "pool builders"
+        ],
+        "where": {
+          "legal_name": [
+            "* POOLS*",
+            "*POOL SERVICE*"
+          ]
+        }
+      },
+      "238210": {
+        "words": [
+          "solar installers"
+        ],
+        "where": {
+          "legal_name": [
+            "* SOLAR*",
+            "*SOLAR *"
+          ]
+        }
+      },
+      "561730": {
+        "words": [
+          "tree service companies",
+          "tree services"
+        ],
+        "where": {
+          "legal_name": [
+            "*TREE SERVICE*",
+            "*TREE CARE*"
+          ]
+        }
+      },
+      "561710": {
+        "words": [
+          "pest control companies",
+          "exterminators"
+        ],
+        "where": {
+          "legal_name": [
+            "*PEST CONTROL*",
+            "*EXTERMINAT*"
+          ]
+        }
+      },
+      "561720": {
+        "words": [
+          "cleaning companies",
+          "janitorial companies"
+        ],
+        "where": {
+          "legal_name": [
+            "*JANITORIAL*",
+            "*CLEANING*"
+          ]
+        }
+      },
+      "561790": {
+        "words": [
+          "pressure washing companies"
+        ],
+        "where": {
+          "legal_name": [
+            "*PRESSURE WASH*"
+          ]
+        }
+      },
+      "562991": {
+        "words": [
+          "septic companies",
+          "septic pumpers"
+        ],
+        "where": {
+          "legal_name": [
+            "*SEPTIC*"
+          ]
+        }
+      },
+      "562111": {
+        "words": [
+          "roll-off companies",
+          "dumpster rental companies"
+        ],
+        "where": {
+          "legal_name": [
+            "*ROLL OFF*",
+            "*ROLL-OFF*",
+            "*ROLLOFF*",
+            "*DUMPSTER*"
+          ]
+        }
+      },
+      "562119": {
+        "words": [
+          "junk removal companies"
+        ],
+        "where": {
+          "legal_name": [
+            "*JUNK REMOVAL*",
+            "*JUNK HAUL*"
+          ]
+        }
+      },
+      "562910": {
+        "words": [
+          "asbestos contractors",
+          "abatement contractors"
+        ],
+        "where": {
+          "legal_name": [
+            "*ASBESTOS*",
+            "*ABATEMENT*"
+          ]
+        }
+      },
+      "562920": {
+        "words": [
+          "recycling companies"
+        ],
+        "where": {
+          "legal_name": [
+            "*RECYCLING*"
+          ]
+        }
+      },
+      "457210": {
+        "words": [
+          "propane companies",
+          "propane dealers"
+        ],
+        "where": {
+          "legal_name": [
+            "*PROPANE*"
+          ]
+        }
+      }
+    },
+    "reader": "socrata",
+    "base": "https://data.transportation.gov",
+    "dataset": "kjg3-diqy",
+    "key_column": "dot_number",
+    "name_column": "legal_name",
+    "only_trades": true,
+    "trade_name_column": "dba_name",
+    "columns": {
+      "phone": "telephone",
+      "email": "email_address",
+      "address.street": "phy_street",
+      "address.city": "phy_city",
+      "address.region": "phy_state",
+      "address.postal_code": "phy_zip",
+      "size.trucks": "nbr_power_unit",
+      "size.drivers": "driver_total"
+    },
+    "limits": "Only firms that registered trucks with the US DOT and updated the entry since 2024. The trade comes from words in the legal name, so firms without such a word are missing and a few names mislead, such as earth movers under movers. Truck and driver counts are the firm's own. An address can be the owner's home. A question without a state takes about 30 seconds.",
+    "active_words": {
+      "mcs150_date": [
+        "*-24",
+        "*-25",
+        "*-26",
+        "*-27",
+        "*-28"
+      ]
+    }
+  },
+  {
+    "id": "us-dot-transport-shops-and-suppliers",
+    "name": "US transport firms, shops and suppliers with a DOT number",
+    "publisher": "Federal Motor Carrier Safety Administration",
+    "homepage": "https://data.transportation.gov/d/kjg3-diqy",
+    "kind": "government",
+    "country": "US",
+    "industries": {
+      "238990": {
+        "words": [
+          "crane companies",
+          "crane rental companies"
+        ],
+        "where": {
+          "legal_name": [
+            "*CRANE SERV*",
+            "*CRANE RENT*",
+            "*CRANE &*",
+            "*CRANES*"
+          ]
+        }
+      },
+      "23899": {
+        "words": [
+          "scaffolding companies"
+        ],
+        "where": {
+          "legal_name": [
+            "*SCAFFOLD*"
+          ]
+        }
+      },
+      "238220": {
+        "words": [
+          "fire sprinkler contractors",
+          "fire protection contractors"
+        ],
+        "where": {
+          "legal_name": [
+            "*FIRE PROTECTION*",
+            "*FIRE SPRINKLER*"
+          ]
+        }
+      },
+      "562991": {
+        "words": [
+          "portable toilet companies",
+          "portable restroom companies"
+        ],
+        "where": {
+          "legal_name": [
+            "*PORTABLE TOILET*",
+            "*PORTA POTT*",
+            "*PORTABLE RESTROOM*",
+            "*PORTA JOHN*"
+          ]
+        }
+      },
+      "423930": {
+        "words": [
+          "scrap metal dealers",
+          "scrap yards"
+        ],
+        "where": {
+          "legal_name": [
+            "*SCRAP METAL*",
+            "*SCRAP IRON*"
+          ]
+        }
+      },
+      "484210": {
+        "words": [
+          "moving companies",
+          "movers"
+        ],
+        "where": {
+          "legal_name": [
+            "* MOVERS*",
+            "*MOVING & STORAGE*",
+            "*MOVING AND STORAGE*"
+          ]
+        }
+      },
+      "488410": {
+        "words": [
+          "towing companies",
+          "tow truck companies"
+        ],
+        "where": {
+          "legal_name": [
+            "*TOWING*"
+          ]
+        }
+      },
+      "492110": {
+        "words": [
+          "courier companies",
+          "couriers"
+        ],
+        "where": {
+          "legal_name": [
+            "*COURIER*"
+          ]
+        }
+      },
+      "4841": {
+        "words": [
+          "hotshot trucking companies",
+          "hot shot carriers"
+        ],
+        "where": {
+          "legal_name": [
+            "*HOTSHOT*",
+            "*HOT SHOT*"
+          ]
+        }
+      },
+      "485510": {
+        "words": [
+          "charter bus companies",
+          "bus companies"
+        ],
+        "where": {
+          "legal_name": [
+            "*BUS LINES*",
+            "*CHARTER BUS*",
+            "*BUS CHARTER*",
+            "*COACH LINES*"
+          ]
+        }
+      },
+      "485320": {
+        "words": [
+          "limousine companies"
+        ],
+        "where": {
+          "legal_name": [
+            "*LIMOUSINE*",
+            "*LIMO *"
+          ]
+        }
+      },
+      "811310": {
+        "words": [
+          "heavy truck repair shops",
+          "diesel repair shops",
+          "trailer repair shops"
+        ],
+        "where": {
+          "legal_name": [
+            "*TRUCK REPAIR*",
+            "*DIESEL REPAIR*",
+            "*DIESEL SERVICE*",
+            "*TRAILER REPAIR*"
+          ]
+        }
+      },
+      "332710": {
+        "words": [
+          "machine shops"
+        ],
+        "where": {
+          "legal_name": [
+            "*MACHINE SHOP*",
+            "*MACHINE WORKS*",
+            "*MACHINING*"
+          ]
+        }
+      },
+      "337110": {
+        "words": [
+          "cabinet makers",
+          "cabinet shops"
+        ],
+        "where": {
+          "legal_name": [
+            "*CABINET*"
+          ]
+        }
+      },
+      "337212": {
+        "words": [
+          "millwork companies",
+          "custom millwork shops"
+        ],
+        "where": {
+          "legal_name": [
+            "*MILLWORK*",
+            "*CASEWORK*"
+          ]
+        }
+      },
+      "339950": {
+        "words": [
+          "sign companies",
+          "sign makers"
+        ],
+        "where": {
+          "legal_name": [
+            "* SIGNS*",
+            "* SIGN CO*"
+          ]
+        }
+      },
+      "423310": {
+        "words": [
+          "lumber companies",
+          "lumber yards"
+        ],
+        "where": {
+          "legal_name": [
+            "*LUMBER*"
+          ]
+        }
+      },
+      "444240": {
+        "words": [
+          "nurseries",
+          "garden centers"
+        ],
+        "where": {
+          "legal_name": [
+            "*NURSERY*",
+            "*NURSERIES*"
+          ]
+        }
+      },
+      "457210": {
+        "words": [
+          "heating oil companies"
+        ],
+        "where": {
+          "legal_name": [
+            "*FUEL OIL*",
+            "* OIL CO*",
+            "*HEATING OIL*"
+          ]
+        }
+      },
+      "532289": {
+        "words": [
+          "party rental companies",
+          "tent rental companies"
+        ],
+        "where": {
+          "legal_name": [
+            "*PARTY RENTAL*",
+            "*TENT RENTAL*",
+            "*EVENT RENTAL*"
+          ]
+        }
+      },
+      "532412": {
+        "words": [
+          "equipment rental companies"
+        ],
+        "where": {
+          "legal_name": [
+            "*EQUIPMENT RENTAL*"
+          ]
+        }
+      },
+      "722320": {
+        "words": [
+          "caterers",
+          "catering companies"
+        ],
+        "where": {
+          "legal_name": [
+            "*CATERING*"
+          ]
+        }
+      },
+      "312120": {
+        "words": [
+          "breweries"
+        ],
+        "where": {
+          "legal_name": [
+            "*BREWING*",
+            "*BREWERY*"
+          ]
+        }
+      },
+      "111": {
+        "words": [
+          "farms"
+        ],
+        "where": {
+          "legal_name": [
+            "* FARMS*"
+          ]
+        }
+      }
+    },
+    "reader": "socrata",
+    "base": "https://data.transportation.gov",
+    "dataset": "kjg3-diqy",
+    "key_column": "dot_number",
+    "name_column": "legal_name",
+    "only_trades": true,
+    "trade_name_column": "dba_name",
+    "columns": {
+      "phone": "telephone",
+      "email": "email_address",
+      "address.street": "phy_street",
+      "address.city": "phy_city",
+      "address.region": "phy_state",
+      "address.postal_code": "phy_zip",
+      "size.trucks": "nbr_power_unit",
+      "size.drivers": "driver_total"
+    },
+    "limits": "Only firms that registered trucks with the US DOT and updated the entry since 2024. The trade comes from words in the legal name, so firms without such a word are missing and a few names mislead, such as earth movers under movers. Truck and driver counts are the firm's own. An address can be the owner's home. A question without a state takes about 30 seconds.",
+    "active_words": {
+      "mcs150_date": [
+        "*-24",
+        "*-25",
+        "*-26",
+        "*-27",
+        "*-28"
+      ]
+    }
   }
 ]

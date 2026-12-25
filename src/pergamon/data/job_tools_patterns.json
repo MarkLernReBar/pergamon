@@ -19,7 +19,7 @@
   "athena": "ehr|emr|chart(?:s|ing)?|cerner|epic|eclinicalworks|nextgen|practice management|billing|software|platforms?|technology|experience (?:with|in|using)",
   "books": "accounting|bookkeeping|erp|ledger|payables?|receivables?|ap|ar|payroll|quickbooks|netsuite|expenses?|hris|hcm|timekeeping|month.end|reconcil\\w+|invoic\\w+|financ\\w+|job cost\\w*|onestream|d365|dynamics 365|floqast|coupa|concur|workiva|anaplan|consolidations?",
   "office": "payroll|hris|hcm|hr|people|human resources|talent|recruit\\w*|employees?|accounting|financ\\w+|financials?|erp|ledger|expenses?|procurement|timekeeping|reconcil\\w+|software|systems?|platforms?|tools?|applications?|apps?|reports?|reporting|integrat\\w+|servicenow|salesforce|netsuite|greenhouse|ashby|coupa|anaplan|concur|onestream|adp|experience|administrator|analyst",
-  "spend": "accounting|bookkeeping|erp|payables?|expenses?|procurement|purchas\\w+|travel|financ\\w+|workday|netsuite|coupa|navan|costpoint|business systems|reconcil\\w+|invoic\\w+",
+  "spend": "accounting|bookkeeping|erp|payables?|expenses?|procurement|purchas\\w+|travel|financ\\w+|workday|netsuite|coupa|navan|costpoint|business systems|reconcil\\w+|invoic\\w+|ap|t&e|brex|expensify|concur",
   "big_erp": "erp|mrp|fusion|netsuite|sap|workday|peoplesoft|jd edwards|dynamics|e.business|financials?|procurement|payables?|receivables?|general ledger|financial (?:reporting )?systems?|accounting|accountant|supplier invoices?|anaplan|workiva|coupa|concur|onestream|blackline",
   "databases": "databases?|mysql|postgres\\w*|sql server|mongodb|dba|db2|teradata|pl/sql|weblogic|exadata|cassandra|jdbc|oci|aws|azure|gcp",
   "clearance": "classified|cwan|carve-?outs?|sci|special access|nispom|nisp|security clearances?|collateral|saps|sapfs?|scifs?|jwics|sipr\\w*|dcsa|jsig|safeguarded|counterintelligence|polygraphs?|security briefings?|investigative requests?|(?:personnel|program|industrial) security|ts|statutory accounting",
@@ -40,12 +40,38 @@
   "rental": "vacation|short.term rentals?|rentals?|airbnb|vrbo|guests?|cabins?",
   "waste": "waste|dumpsters?|roll.?offs?|septic|hauling|trash|recycling|portable (?:toilets?|restrooms?)",
   "moving": "mov(?:ers?|ing)|relocation|household goods|storage",
-  "flooring": "floor\\w*|carpet|tile|showroom"
+  "flooring": "floor\\w*|carpet|tile|showroom",
+  "infor_m3": "infor|erp|raw materials|movex|master data",
+  "guest_ops": "tools?|task management|pms|property management|inspections?|work orders?|platforms?|software|hostaway|guesty|apaleo|systems?",
+  "scheduling": "primavera|scheduling|schedulers?|(?:project|construction|cpm) schedules?|microsoft project|ms project|critical path|earned value",
+  "modeling": "underwriting|financial model(?:s|ing)?|model(?:s|ing)|cash flows?|excel|valuations?|irr|acquisitions?",
+  "procure": "procurement|procure.to.pay|source.to.pay|p2p|intake|purchase (?:orders?|requests?|requisitions?)|purchasing|requisitions?|coupa|ariba|spend|vendor onboarding|ramp|brex|netsuite|ironclad|tipalti",
+  "planners": "anaplan|pigment|netsuite|financ\\w+|forecast\\w*|budget\\w*|looker|planful|onestream|hyperion|fp&a|(?:financial|connected|workforce) planning|planning (?:tools?|platforms?|systems?|software)",
+  "not_address": "street|mailing address|address(?:es)?|city,? (?:and )?state|state,? (?:and )?zip|klarna|afterpay|buy now|installments?",
+  "not_navan": "ireland|irish|meath|dublin|louth|drogheda|dundalk|based (?:in|at)|branch(?:es)?|commut\\w+",
+  "not_gas": "gas(?:es)?|flow|plasma|vacuum|etch\\w*|deposition|critical care|icu|intensiv\\w+|fellowships?|board.certified|intensivists?|society|pulmon\\w+|engineering management",
+  "not_ifs": "brc\\w*|haccp|sqf|gfsi|iso 22000|food|emdr|cbt|dbt|therap\\w+|trauma",
+  "not_code": "pascal|embarcadero|borland|coding|code|programm\\w+|developers?|java",
+  "contracts": "contracts|contracting|contract (?:management|lifecycle|workflows?|requests?|templates?)|clm|legal (?:ops|operations|tools?|teams?|tech\\w*)|docusign|redlin\\w+|zip|coupa",
+  "leases": "yardi|realpage|one.?site|entrata|appfolio|kardin|lucernex|costar|leas(?:e|es|ing)|property management|property accounting|real estate|tenants?|cam (?:reconciliations?|charges)|rent rolls?",
+  "not_football": "nfl|football|sundays?|touchdowns?",
+  "not_ships": "vessels?|harbou?r|maritime|coast guard|mariners?",
+  "not_login": "sso|sign.on|saml|okta|ping\\w*|access management|identity",
+  "not_m3": "concrete|cubic|gravel|macbook|bmw|screws?|bolts?",
+  "not_leases": "radiolog\\w+|imaging|ct|scans?|scanners?|scanning|x.?rays?|ultrasound|technologists?|tesla|patients?|magnet\\w*|mammograph\\w*|medical",
+  "freight": "freight|truck(?:s|ing|load)?|carriers?|brokerage|haul\\w*|dispatchers?|fleets?|cdl|eld",
+  "tms": "tms|transportation management|dispatch\\w*|freight|carriers?|loads?|brokerage|samsara|mcleod|omnitracs|macropoint|trimble",
+  "eld": "elds?|telematics|samsara|geotab|keeptruckin|omnitracs|dash.?cams?|hours of service|hos|gps|fleet management|driver safety|tms|mcleod",
+  "diner": "pos|point.of.sale|toast|aloha|micros|punchh|paytronix|restaurant365|opentable|resy|sevenrooms|tripleseat|hotschedules|7shifts|reservations?|online ordering|digital ordering|third.party delivery|loyalty|restaurant (?:systems?|technology|software)",
+  "cat_tools": "cat tools?|cat|trados|memoq|xtm|smartling|lokalise|crowdin|memsource|smartcat|translat\\w*|locali[sz]\\w+|linguists?|plunet|xtrf",
+  "plant": "oee|connected work\\w*|sap|qad|erp|mes|safetychain|tracegains|systems?|software|app|application|platform|tablets?|experience (?:with|in|using)|downtime|changeovers?|production (?:data|lines?|reports?)|work orders?",
+  "make": "mes|erp|quickbooks|netsuite|sap|plex|jobboss|work instructions|manufacturing execution|digital manufacturing|qms|plm",
+  "shifts": "payroll|schedul(?:e|es|ing)|timekeeping|time ?clocks?|timesheets?|hris|7shifts|hotschedules|toast|quickbooks|gusto"
  },
  "default_search": ["SIEM", "EDR", "EHR", "ERP", "Datadog", "ServiceNow"],
   "default_titles": "security|soc|siem|threat|detection|incident|cyber|infosec|ciso|systems?|network|infrastructure|it|help ?desk|cloud|devops|sre|reliability|platform|account\\w*|controller|bookkeep\\w*|erp|ehr|epic|informatics|property manager|superintendent|estimator|dispatcher",
  "employers": [
-  {"kind": "staffing_firm", "says": "This employer reads like a staffing firm. The software may belong to its client.", "name": "staffing|recruit(?:ing|ment|ers)|\\btalent (?:solutions|partners|group)|\\bpersonnel\\b|workforce solutions", "text": ["\\bour client(?:,| is| has| in\\b| seeks| needs| located| a\\b)", "\\bon behalf of (?:(?:our|a) client\\b|one of our clients\\b)", "\\b(?:recruit|hir|seek|search|look)\\w* [^.]{0,60}\\bon behalf of our clients\\b", "\\b(?:we are|we're|we\\u2019re|is) (?:an?|the) (?:(?!\\b(?:with|to|our|their|from|between|via|by|for|at|as)\\b)[^.]){0,80}\\b(?:staffing|recruit(?:ing|ment)) (?:firm|agency|company|partner|provider)\\b"]},
+  {"kind": "staffing_firm", "says": "This employer reads like a staffing firm. The software may belong to its client.", "name": "staffing|recruit(?:ing|ment|ers)|\\btalent(?:$| (?:solutions|partners|group|pool))|\\bpersonnel\\b|workforce solutions", "text": ["\\b(?:match(?:es|ing)?|connect(?:s|ing)?) (?:[\\w-]+ ){0,3}(?:businesses|companies|employers) with (?:[\\w-]+,? ){0,5}(?:assistants|talent|professionals|workers|freelancers|candidates)\\b", "\\b(?:connect(?:s|ing)?|plac(?:es|ing)) (?:[\\w-]+ ){0,4}(?:professionals|talent|assistants|candidates|workers) (?:[\\w-]+ ){0,4}(?:with|at) (?:[\\w-]+ ){0,4}(?:companies|businesses|employers|clients)\\b", "\\b(?:is|are|we're|we\\u2019re) (?:[\\w'\\u2019-]+ ){0,6}(?:virtual|remote|offshore|outsourced) (?:talent|staffing|assistant) (?:platforms?|agency|company|firm|provider)\\b", "^the client (?:is an? |is seeking|is looking for)", "\\bour client(?:,| is| has| in\\b| seeks| needs| located| a\\b)", "\\bon behalf of (?:(?:our|a) client\\b|one of our clients\\b)", "\\b(?:recruit|hir|seek|search|look)\\w* [^.]{0,60}\\bon behalf of our clients\\b", "\\b(?:we are|we're|we\\u2019re|is) (?:an?|the) (?:(?!\\b(?:with|to|our|their|from|between|via|by|for|at|as)\\b)[^.]){0,80}\\b(?:staffing|recruit(?:ing|ment)) (?:firm|agency|company|partner|provider)\\b"]},
   {"kind": "managed_service_provider", "says": "This employer reads like a managed service provider. The software may be run for its customers.", "name": "managed (?:it )?services|\\bmss?p\\b", "text": ["\\b(?:we are|we're|we\\u2019re|is) (?:an?|the) (?:(?!\\b(?:with|to|our|their|from|between|via|by|for|at|as)\\b)[^.]){0,80}\\b(?:managed (?:security |it |cyber\\w* )?services? provider|mssp|msp|managed detection and response (?:provider|company))\\b", "^as (?:an?|the) (?:(?!\\b(?:with|to|our|their|from|between|via|by|for|at|as)\\b)[^.]){0,80}\\b(?:managed (?:security |it |cyber\\w* )?services? provider|mssp|msp|managed detection and response (?:provider|company)), (?:we|our)\\b", "\\bour (?:mssp|msp|mdr|managed (?:security|soc|it|services?|detection and response)(?: services?)?) (?:customers?|clients?|offerings?|practice|business)\\b", "\\bmulti-?tenant (?:soc|siem)\\b", "\\b(?:across|for|in) (?:our |multiple |various |several |many )+(?:clients?|customers?)['\\u2019]? (?:environments?|tenants?|networks?)\\b"]},
   {"kind": "consultancy_or_reseller", "says": "This employer reads like a consultancy or reseller. The software may be what it installs for clients.", "name": "consulting|consultants|systems integrat(?:or|ion)", "text": ["\\b(?:we are|we're|we\\u2019re|is) (?:an?|the|one of) (?:(?!\\b(?:with|to|our|their|from|between|via|by|for|at|as)\\b)[^.]){0,80}\\b(?:(?:consulting|implementation|advisory) (?:firm|company|partner|practice)|consultancy|value.added reseller|systems integrator|(?:gold|premier|elite|authori[sz]ed|channel|certified) (?:partner|reseller))\\b"], "often": ["\\b(?:deliver|lead|manag|support|run)\\w* (?:[\\w-]+ ){0,3}client (?:engagements|implementations)\\b"]}
  ],
@@ -83,7 +109,14 @@
     {"name": "Graylog", "vendor": "Graylog", "caution": "The sentence has no security word, so this may be plain application logging.", "caution_unless": "security"},
     {"name": "Blumira", "vendor": "Blumira"},
     {"name": "AlienVault USM", "vendor": "LevelBlue", "names": ["AlienVault", "USM Anywhere"], "sellers": ["AT&T Cybersecurity"]},
-    {"name": "ManageEngine Log360", "vendor": "ManageEngine", "names": ["Log360", "ManageEngine Log360", "EventLog Analyzer"], "sellers": ["Zoho"]}
+    {"name": "ManageEngine Log360", "vendor": "ManageEngine", "names": ["Log360", "ManageEngine Log360", "EventLog Analyzer"], "sellers": ["Zoho"]},
+    {"name": "Google SecOps (Chronicle)", "vendor": "Google", "names": ["Siemplify"]},
+    {"name": "Hunters", "vendor": "Hunters", "names": ["Hunters Security", "Hunters XDR"]},
+    {"name": "Stellar Cyber", "vendor": "Stellar Cyber", "cased": true},
+    {"name": "Gurucul", "vendor": "Gurucul"},
+    {"name": "Anvilogic", "vendor": "Anvilogic"},
+    {"name": "Adlumin", "vendor": "N-able"},
+    {"name": "Logpoint", "vendor": "Logpoint"}
    ]
   },
   "log_pipeline": {
@@ -96,7 +129,9 @@
     {"name": "DataBahn", "vendor": "DataBahn"},
     {"name": "Observo AI", "vendor": "Observo AI", "names": ["Observo AI", "Observo.ai"]},
     {"name": "Datadog Observability Pipelines", "vendor": "Datadog", "names": ["Datadog Observability Pipelines"]},
-    {"name": "Vector", "vendor": "Datadog", "names": ["Vector.dev"]}
+    {"name": "Vector", "vendor": "Datadog", "names": ["Vector.dev"]},
+    {"name": "Edge Delta", "vendor": "Edge Delta", "cased": true},
+    {"name": "Fluentd and Fluent Bit", "vendor": "Open source", "names": ["Fluentd", "Fluent Bit", "FluentBit"]}
    ]
   },
   "security_automation": {
@@ -107,7 +142,10 @@
     {"name": "Cortex XSOAR", "vendor": "Palo Alto Networks", "names": ["XSOAR", "Cortex XSOAR", "Demisto"]},
     {"name": "Tines", "vendor": "Tines", "cased": true, "near": "automation"},
     {"name": "Torq", "vendor": "Torq", "cased": true, "near": "automation"},
-    {"name": "Swimlane", "vendor": "Swimlane", "cased": true, "near": "security"}
+    {"name": "Swimlane", "vendor": "Swimlane", "cased": true, "near": "security"},
+    {"name": "FortiSOAR", "vendor": "Fortinet"},
+    {"name": "Rapid7 InsightConnect", "vendor": "Rapid7", "names": ["InsightConnect"]},
+    {"name": "BlinkOps", "vendor": "Blink Ops", "names": ["BlinkOps", "Blink Ops"]}
    ]
   },
   "outsourced_monitoring": {
@@ -124,7 +162,14 @@
     {"name": "Huntress", "vendor": "Huntress", "cased": true},
     {"name": "Secureworks Taegis", "vendor": "Sophos", "names": ["Secureworks", "Taegis"]},
     {"name": "CrowdStrike Falcon Complete", "vendor": "CrowdStrike", "names": ["Falcon Complete"], "cased": true},
-    {"name": "Outside monitoring service, provider not named", "vendor": "Not named", "names": ["MSSP", "MDR"], "pattern": "\\b(?:our|a|an|the)?\\s*(?:third[- ]party|external|outsourced)\\s+(?:24x7\\s+|24/7\\s+)?(?:mssp|mdr|soc|managed (?:soc|security (?:services? )?provider|detection and response))\\b|\\bour\\s+(?:mssp|mdr|managed (?:soc|security (?:services? )?provider|detection and response))\\b(?!\\s+(?:customers?|clients?|offering|practice|team|platform|business))", "words": ["mssp", "mdr", "soc", "managed"]}
+    {"name": "Outside monitoring service, provider not named", "vendor": "Not named", "names": ["MSSP", "MDR"], "pattern": "\\b(?:our|a|an|the)?\\s*(?:third[- ]party|external|outsourced)\\s+(?:24x7\\s+|24/7\\s+)?(?:mssp|mdr|soc|managed (?:soc|security (?:services? )?provider|detection and response))\\b|\\bour\\s+(?:mssp|mdr|managed (?:soc|security (?:services? )?provider|detection and response))\\b(?!\\s+(?:customers?|clients?|offering|practice|team|platform|business))", "words": ["mssp", "mdr", "soc", "managed"]},
+    {"name": "Critical Start", "vendor": "Critical Start", "cased": true, "names": ["Critical Start", "CRITICALSTART"], "not_next": ["Date", "Dates", "Up", "DATE", "UP", "Time", "TIME"]},
+    {"name": "Blackpoint Cyber", "vendor": "Blackpoint Cyber"},
+    {"name": "BlueVoyant", "vendor": "BlueVoyant"},
+    {"name": "Binary Defense", "vendor": "Binary Defense", "cased": true},
+    {"name": "Pondurance", "vendor": "Pondurance"},
+    {"name": "Rapid7 MDR", "vendor": "Rapid7"},
+    {"name": "Sophos MDR", "vendor": "Sophos"}
    ]
   },
   "endpoint": {
@@ -151,7 +196,14 @@
     {"name": "Jamf", "vendor": "Jamf", "names": ["Jamf", "Jamf Pro"]},
     {"name": "Kandji", "vendor": "Kandji"},
     {"name": "Kandji", "vendor": "Kandji", "names": ["Iru"], "pattern": "\\b(?-i:Iru)\\b", "words": ["iru"], "near": "devices"},
-    {"name": "Microsoft Intune", "vendor": "Microsoft", "names": ["Intune", "Microsoft Intune"]}
+    {"name": "Microsoft Intune", "vendor": "Microsoft", "names": ["Intune", "Microsoft Intune"]},
+    {"name": "Microsoft Configuration Manager", "vendor": "Microsoft", "names": ["Microsoft Endpoint Configuration Manager", "System Center Configuration Manager"]},
+    {"name": "Microsoft Configuration Manager", "vendor": "Microsoft", "names": ["SCCM", "MECM"], "cased": "exact", "not_near": "not_gas"},
+    {"name": "ThreatLocker", "vendor": "ThreatLocker"},
+    {"name": "Automox", "vendor": "Automox"},
+    {"name": "Workspace ONE", "vendor": "Omnissa", "names": ["Workspace ONE", "AirWatch"], "cased": true, "sellers": ["VMware"]},
+    {"name": "Mosyle", "vendor": "Mosyle"},
+    {"name": "Addigy", "vendor": "Addigy"}
    ]
   },
   "vulnerability": {
@@ -172,7 +224,13 @@
     {"name": "Semgrep", "vendor": "Semgrep"},
     {"name": "Black Duck", "vendor": "Black Duck", "cased": true, "near": "security"},
     {"name": "HackerOne", "vendor": "HackerOne"},
-    {"name": "Bugcrowd", "vendor": "Bugcrowd"}
+    {"name": "Bugcrowd", "vendor": "Bugcrowd"},
+    {"name": "GitHub Advanced Security", "vendor": "GitHub"},
+    {"name": "Mend.io", "vendor": "Mend.io", "names": ["WhiteSource", "Mend SCA"]},
+    {"name": "Fortify", "vendor": "OpenText", "names": ["Fortify SCA", "Fortify Static Code Analyzer", "Fortify WebInspect", "Fortify on Demand"]},
+    {"name": "Fortify", "vendor": "OpenText", "names": ["Fortify"], "cased": "exact", "not_first": true, "near": "security", "near_only": true},
+    {"name": "Aikido Security", "vendor": "Aikido Security"},
+    {"name": "Trivy", "vendor": "Aqua Security"}
    ]
   },
   "cloud_security": {
@@ -189,7 +247,10 @@
     {"name": "Sysdig", "vendor": "Sysdig"},
     {"name": "Upwind", "vendor": "Upwind", "cased": true, "near": "security"},
     {"name": "Defender for Cloud", "vendor": "Microsoft", "names": ["Defender for Cloud", "Microsoft Defender for Cloud"]},
-    {"name": "Check Point CloudGuard", "vendor": "Check Point", "names": ["CloudGuard", "Check Point CloudGuard"]}
+    {"name": "Check Point CloudGuard", "vendor": "Check Point", "names": ["CloudGuard", "Check Point CloudGuard"]},
+    {"name": "Wiz", "vendor": "Wiz", "names": ["Wiz.io", "Wiz Code", "Wiz Defend", "Wiz Cloud", "Wiz DSPM"], "cased": "exact"},
+    {"name": "Amazon GuardDuty", "vendor": "Amazon", "names": ["GuardDuty", "AWS GuardDuty", "Amazon GuardDuty"], "sellers": ["Amazon Web Services"]},
+    {"name": "Google Security Command Center", "vendor": "Google", "names": ["Security Command Center"], "cased": true}
    ]
   },
   "identity": {
@@ -212,7 +273,13 @@
     {"name": "JumpCloud", "vendor": "JumpCloud"},
     {"name": "1Password", "vendor": "1Password"},
     {"name": "HashiCorp Vault", "vendor": "IBM", "names": ["HashiCorp Vault"], "sellers": ["HashiCorp"]},
-    {"name": "HashiCorp Vault", "vendor": "IBM", "names": ["Vault"], "cased": true, "near": "secrets", "near_only": true, "place_name": true, "sellers": ["HashiCorp"]}
+    {"name": "HashiCorp Vault", "vendor": "IBM", "names": ["Vault"], "cased": true, "near": "secrets", "near_only": true, "place_name": true, "sellers": ["HashiCorp"]},
+    {"name": "Auth0", "vendor": "Okta"},
+    {"name": "Keycloak", "vendor": "Open source"},
+    {"name": "LastPass", "vendor": "LastPass"},
+    {"name": "Bitwarden", "vendor": "Bitwarden"},
+    {"name": "Keeper", "vendor": "Keeper Security", "names": ["Keeper Security", "Keeper Vault"], "cased": true},
+    {"name": "RSA SecurID", "vendor": "RSA", "names": ["SecurID"]}
    ]
   },
   "network_email": {
@@ -238,7 +305,18 @@
     {"name": "Mimecast", "vendor": "Mimecast"},
     {"name": "Abnormal Security", "vendor": "Abnormal AI", "names": ["Abnormal Security", "Abnormal AI"], "cased": true},
     {"name": "KnowBe4", "vendor": "KnowBe4"},
-    {"name": "Varonis", "vendor": "Varonis"}
+    {"name": "Varonis", "vendor": "Varonis"},
+    {"name": "Prisma Access", "vendor": "Palo Alto Networks", "names": ["Prisma Access", "Prisma SASE", "Prisma SD-WAN"], "cased": true, "not_next": ["Layer", "layer", "layers", "Control", "control", "patterns", "Accelerate"]},
+    {"name": "Barracuda", "vendor": "Barracuda Networks", "names": ["Barracuda Networks", "Barracuda Email Security", "Barracuda WAF", "Barracuda Email Protection"]},
+    {"name": "Barracuda", "vendor": "Barracuda Networks", "names": ["Barracuda"], "cased": "exact", "near": "firewall"},
+    {"name": "Cato Networks", "vendor": "Cato Networks", "names": ["Cato Networks", "Cato SASE"]},
+    {"name": "F5 BIG-IP", "vendor": "F5", "names": ["BIG-IP", "Big-IP", "F5 BIG-IP", "F5 Big-IP"], "cased": "exact"},
+    {"name": "Illumio", "vendor": "Illumio"},
+    {"name": "Akamai", "vendor": "Akamai"},
+    {"name": "Imperva", "vendor": "Thales"},
+    {"name": "Cofense", "vendor": "Cofense"},
+    {"name": "Cyberhaven", "vendor": "Cyberhaven"},
+    {"name": "Microsoft Purview", "vendor": "Microsoft"}
    ]
   },
   "compliance": {
@@ -246,7 +324,7 @@
    "titles": "security|soc|siem|threat|detection|incident|cyber|infosec|ciso|compliance|risk|audit|grc|privacy",
    "search": ["GRC"],
    "products": [
-    {"name": "Vanta", "vendor": "Vanta"},
+    {"name": "Vanta", "vendor": "Vanta", "cased": true, "not_next": ["una", "un", "uno", "oltre", "più", "numerose", "numerosi", "circa", "la", "il"]},
     {"name": "Drata", "vendor": "Drata"},
     {"name": "Secureframe", "vendor": "Secureframe"},
     {"name": "OneTrust", "vendor": "OneTrust"},
@@ -255,7 +333,16 @@
     {"name": "AuditBoard", "vendor": "AuditBoard"},
     {"name": "Hyperproof", "vendor": "Hyperproof"},
     {"name": "LogicGate", "vendor": "LogicGate"},
-    {"name": "Workiva", "vendor": "Workiva"}
+    {"name": "Workiva", "vendor": "Workiva"},
+    {"name": "Sprinto", "vendor": "Sprinto"},
+    {"name": "Thoropass", "vendor": "Thoropass"},
+    {"name": "MetricStream", "vendor": "MetricStream"},
+    {"name": "NAVEX", "vendor": "NAVEX"},
+    {"name": "TrustArc", "vendor": "TrustArc"},
+    {"name": "BigID", "vendor": "BigID"},
+    {"name": "Riskonnect", "vendor": "Riskonnect"},
+    {"name": "SafeBase", "vendor": "Drata", "names": ["SafeBase"]},
+    {"name": "Diligent", "vendor": "Diligent", "names": ["Diligent Boards", "Diligent One", "HighBond", "Diligent HighBond"], "cased": true}
    ]
   },
   "monitoring": {
@@ -281,7 +368,13 @@
     {"name": "PRTG", "vendor": "Paessler"},
     {"name": "SolarWinds", "vendor": "SolarWinds"},
     {"name": "LogicMonitor", "vendor": "LogicMonitor"},
-    {"name": "Amazon CloudWatch", "vendor": "Amazon", "names": ["CloudWatch", "AWS CloudWatch", "Amazon CloudWatch"], "sellers": ["Amazon Web Services"]}
+    {"name": "Amazon CloudWatch", "vendor": "Amazon", "names": ["CloudWatch", "AWS CloudWatch", "Amazon CloudWatch"], "sellers": ["Amazon Web Services"]},
+    {"name": "Opsgenie", "vendor": "Atlassian"},
+    {"name": "incident.io", "vendor": "incident.io"},
+    {"name": "Auvik", "vendor": "Auvik"},
+    {"name": "Rollbar", "vendor": "Rollbar", "cased": true},
+    {"name": "BugSnag", "vendor": "SmartBear"},
+    {"name": "Icinga", "vendor": "Icinga"}
    ]
   },
   "service_desk": {
@@ -298,7 +391,16 @@
     {"name": "ManageEngine ServiceDesk", "vendor": "ManageEngine", "names": ["ServiceDesk Plus", "ManageEngine ServiceDesk"], "sellers": ["Zoho"]},
     {"name": "ConnectWise", "vendor": "ConnectWise", "names": ["ConnectWise", "ConnectWise Manage", "ConnectWise Automate"]},
     {"name": "Autotask", "vendor": "Kaseya", "names": ["Autotask", "Datto RMM", "Kaseya", "Kaseya VSA"], "sellers": ["Datto"]},
-    {"name": "NinjaOne", "vendor": "NinjaOne", "names": ["NinjaOne", "NinjaRMM"]}
+    {"name": "NinjaOne", "vendor": "NinjaOne", "names": ["NinjaOne", "NinjaRMM"]},
+    {"name": "Zendesk", "vendor": "Zendesk"},
+    {"name": "Freshdesk", "vendor": "Freshworks"},
+    {"name": "SysAid", "vendor": "SysAid"},
+    {"name": "TOPdesk", "vendor": "TOPdesk"},
+    {"name": "HaloITSM", "vendor": "Halo", "names": ["HaloITSM", "HaloPSA", "Halo ITSM", "Halo PSA"]},
+    {"name": "TeamDynamix", "vendor": "TeamDynamix"},
+    {"name": "N-able", "vendor": "N-able", "names": ["N-able", "N-central"], "cased": true},
+    {"name": "Atera", "vendor": "Atera", "cased": true},
+    {"name": "Zoho Desk", "vendor": "Zoho"}
    ]
   },
   "health_records": {
@@ -346,7 +448,19 @@
     {"name": "Eaglesoft", "vendor": "Patterson Dental"},
     {"name": "Open Dental", "vendor": "Open Dental Software", "cased": true},
     {"name": "Curve Dental", "vendor": "Curve Dental"},
-    {"name": "Denticon", "vendor": "Planet DDS", "names": ["Denticon", "Planet DDS"]}
+    {"name": "Denticon", "vendor": "Planet DDS", "names": ["Denticon", "Planet DDS"]},
+    {"name": "Brightree", "vendor": "Brightree", "sellers": ["ResMed"]},
+    {"name": "Experity", "vendor": "Experity"},
+    {"name": "Office Practicum", "vendor": "Office Practicum", "cased": "exact", "near": "records"},
+    {"name": "Healthie", "vendor": "Healthie"},
+    {"name": "Net Health", "vendor": "Net Health", "cased": "exact", "near": "records", "ad_near": "clinical", "not_next": ["Benefit", "Outcomes", "Plan"]},
+    {"name": "HHAeXchange", "vendor": "HHAeXchange"},
+    {"name": "AlayaCare", "vendor": "AlayaCare"},
+    {"name": "BestNotes", "vendor": "BestNotes"},
+    {"name": "PioneerRx", "vendor": "RedSail Technologies"},
+    {"name": "CareStack", "vendor": "CareStack"},
+    {"name": "Prompt", "vendor": "Prompt Health", "names": ["Prompt EMR", "Prompt Therapy Solutions"], "cased": true},
+    {"name": "Phreesia", "vendor": "Phreesia"}
    ]
   },
   "accounting": {
@@ -361,24 +475,63 @@
     {"name": "Sage", "vendor": "Sage", "names": ["Sage"], "cased": true, "near": "books", "not_next": ["Intacct", "Therapeutics", "Hospitality", "Hill"]},
     {"name": "Xero", "vendor": "Xero"},
     {"name": "FreshBooks", "vendor": "FreshBooks"},
-    {"name": "Bill.com", "vendor": "BILL", "names": ["Bill.com", "BILL AP"]},
-    {"name": "Ramp", "vendor": "Ramp", "cased": true, "near": "books", "not_first": true, "not_next": ["up", "Up"]},
-    {"name": "Brex", "vendor": "Brex"},
-    {"name": "Concur", "vendor": "SAP", "names": ["SAP Concur", "Concur Expense"]},
-    {"name": "Concur", "vendor": "SAP", "names": ["Concur"], "cased": true, "not_first": true, "near": "spend", "not_next": ["with", "on"]},
-    {"name": "Coupa", "vendor": "Coupa"},
-    {"name": "BlackLine", "vendor": "BlackLine", "names": ["BlackLine", "Blackline"], "cased": true, "near": "books"},
-    {"name": "FloQast", "vendor": "FloQast"},
+    {"name": "Bill.com", "vendor": "BILL", "does": "spending", "names": ["Bill.com", "BILL AP"]},
+    {"name": "Ramp", "vendor": "Ramp", "does": "spending", "cased": true, "near": "books", "not_first": true, "not_prev": ["On", "Off", "Production", "Hire", "Volume", "Sales"], "not_next": ["up", "Up", "Agent", "Agents", "Supervisor", "Lead", "Operations", "Service", "Services", "Crew", "Time", "Down", "of", "Plan", "Plans", "plan", "plans", "Phase", "phase", "Period", "period"]},
+    {"name": "Brex", "vendor": "Brex", "does": "spending"},
+    {"name": "Concur", "vendor": "SAP", "does": "spending", "names": ["SAP Concur", "Concur Expense"]},
+    {"name": "Concur", "vendor": "SAP", "does": "spending", "names": ["Concur"], "cased": true, "not_first": true, "near": "spend", "not_next": ["with", "on"]},
+    {"name": "Coupa", "vendor": "Coupa", "does": "spending"},
+    {"name": "BlackLine", "vendor": "BlackLine", "does": "closing", "names": ["BlackLine", "Blackline"], "cased": true, "near": "books"},
+    {"name": "FloQast", "vendor": "FloQast", "does": "closing"},
     {"name": "Workday", "vendor": "Workday", "cased": true, "near": "office", "not_next": ["Adaptive"]},
-    {"name": "SAP SuccessFactors", "vendor": "SAP", "names": ["SuccessFactors", "SAP SuccessFactors", "Success Factors"], "cased": true},
-    {"name": "SAP Ariba", "vendor": "SAP", "names": ["SAP Ariba"]},
-    {"name": "SAP Ariba", "vendor": "SAP", "names": ["Ariba"], "cased": true, "near": "spend"},
-    {"name": "ADP", "vendor": "ADP", "names": ["ADP", "ADP Workforce Now"], "cased": true, "near": "people"},
-    {"name": "UKG", "vendor": "UKG", "names": ["UKG", "UKG Pro", "UKG Ready", "Kronos", "UltiPro"]},
-    {"name": "Paycom", "vendor": "Paycom"},
-    {"name": "Paylocity", "vendor": "Paylocity"},
-    {"name": "Paycor", "vendor": "Paycor"},
-    {"name": "Gusto", "vendor": "Gusto", "cased": true, "near": "books"}
+    {"name": "SAP SuccessFactors", "vendor": "SAP", "does": "people", "names": ["SuccessFactors", "SAP SuccessFactors", "Success Factors"], "cased": true},
+    {"name": "SAP Ariba", "vendor": "SAP", "does": "spending", "names": ["SAP Ariba"]},
+    {"name": "SAP Ariba", "vendor": "SAP", "does": "spending", "names": ["Ariba"], "cased": true, "near": "spend"},
+    {"name": "ADP", "vendor": "ADP", "does": "people", "names": ["ADP", "ADP Workforce Now"], "cased": true, "near": "people"},
+    {"name": "UKG", "vendor": "UKG", "does": "people", "names": ["UKG", "UKG Pro", "UKG Ready", "Kronos", "UltiPro"]},
+    {"name": "Paycom", "vendor": "Paycom", "does": "people"},
+    {"name": "Paylocity", "vendor": "Paylocity", "does": "people"},
+    {"name": "Paycor", "vendor": "Paycor", "does": "people"},
+    {"name": "Gusto", "vendor": "Gusto", "does": "people", "cased": true, "near": "books"},
+    {"name": "Zip", "vendor": "Zip", "does": "spending", "names": ["ZipHQ", "Zip Procurement", "Zip Intake", "Zip Intake-to-Pay"], "cased": "exact"},
+    {"name": "Zip", "vendor": "Zip", "does": "spending", "names": ["Zip"], "cased": "exact", "not_first": true, "near": "procure", "near_only": true, "not_near": "not_address", "not_prev": ["Apple", "Apple Pay,"], "not_next": ["4", "Bags", "bags", "Lock", "Car", "Code", "Codes", "code", "codes", "File", "Files", "file", "files", "Line", "Lines", "line", "Lining", "Recruiter", "Pay", "Co", "Ties", "ties", "Drive", "disk", "archive", "archives", "up", "Up"]},
+    {"name": "Airbase", "vendor": "Paylocity", "does": "spending", "cased": "exact", "near": "spend", "place_name": true, "not_next": ["Operations", "operations", "Commander", "Command"]},
+    {"name": "Navan", "vendor": "Navan", "does": "spending", "names": ["TripActions", "Navan Expense", "Navan Travel"], "sellers": ["Navan"]},
+    {"name": "Navan", "vendor": "Navan", "does": "spending", "names": ["Navan"], "cased": true, "near": "spend", "is_city": true, "not_near": "not_navan", "not_next": ["Co", "County", "Meath", "Road", "Ireland", "Office", "office", "Branch", "branch", "Town", "town", "area"]},
+    {"name": "Expensify", "vendor": "Expensify", "does": "spending"},
+    {"name": "Tipalti", "vendor": "Tipalti", "does": "spending"},
+    {"name": "Stampli", "vendor": "Stampli", "does": "spending"},
+    {"name": "AvidXchange", "vendor": "AvidXchange", "does": "spending", "names": ["AvidXchange", "Avid Exchange"]},
+    {"name": "Emburse", "vendor": "Emburse", "does": "spending", "names": ["Emburse", "Chrome River", "Certify Expense"], "cased": true},
+    {"name": "Jaggaer", "vendor": "Jaggaer", "does": "spending"},
+    {"name": "Ivalua", "vendor": "Ivalua", "does": "spending"},
+    {"name": "Kyriba", "vendor": "Kyriba", "does": "cash"},
+    {"name": "Avalara", "vendor": "Avalara", "does": "tax"},
+    {"name": "Anaplan", "vendor": "Anaplan", "does": "planning"},
+    {"name": "OneStream", "vendor": "OneStream Software", "does": "planning", "names": ["OneStream", "OneStreamXF"]},
+    {"name": "Workday Adaptive Planning", "vendor": "Workday", "does": "planning", "names": ["Workday Adaptive", "Workday Adaptive Planning", "Adaptive Insights"], "cased": true},
+    {"name": "Planful", "vendor": "Planful", "does": "planning"},
+    {"name": "Vena", "vendor": "Vena Solutions", "does": "planning", "names": ["Vena Solutions", "Vena FP&A"]},
+    {"name": "Trintech", "vendor": "Trintech", "does": "closing", "names": ["Trintech", "Trintech Cadency"]},
+    {"name": "Workday Adaptive Planning", "vendor": "Workday", "does": "planning", "names": ["Adaptive Planning"], "cased": true, "near": "planners", "not_prev": ["Agile"]},
+    {"name": "Workday Adaptive Planning", "vendor": "Workday", "does": "planning", "names": ["Adaptive"], "pattern": "(?<![\\w@-])(?-i:Adaptive)(?![\\w-]| (?-i:[A-Z]))", "words": ["adaptive"], "near": "planners", "near_only": true},
+    {"name": "Pigment", "vendor": "Pigment", "does": "planning", "names": ["Pigment"], "cased": "exact", "not_first": true, "near": "planners"},
+    {"name": "Oracle Hyperion", "vendor": "Oracle", "does": "planning", "names": ["Oracle Hyperion", "Oracle EPM", "Hyperion Financial Management"], "cased": true},
+    {"name": "Oracle Hyperion", "vendor": "Oracle", "does": "planning", "names": ["Hyperion", "HFM"], "cased": true, "near": "books", "not_next": ["data", "Data", "Records", "Capital"]},
+    {"name": "Zuora", "vendor": "Zuora", "does": "billing"},
+    {"name": "Deltek", "vendor": "Deltek", "names": ["Deltek", "Costpoint", "Deltek Costpoint", "Deltek Vantagepoint"]},
+    {"name": "Rippling", "vendor": "Rippling", "does": "people", "cased": "exact", "near": "office", "not_next": ["effect", "effects", "Effect", "Effects", "impact", "impacts", "water", "Waters", "Springs"]},
+    {"name": "BambooHR", "vendor": "BambooHR", "does": "people", "names": ["BambooHR", "Bamboo HR"]},
+    {"name": "Paychex", "vendor": "Paychex", "does": "people"},
+    {"name": "Dayforce", "vendor": "Dayforce", "does": "people", "names": ["Dayforce", "Ceridian"], "sellers": ["Ceridian"]},
+    {"name": "TriNet", "vendor": "TriNet", "does": "people", "cased": true},
+    {"name": "Justworks", "vendor": "Justworks", "does": "people"},
+    {"name": "isolved", "vendor": "isolved", "does": "people", "names": ["isolved", "iSolved"], "cased": "exact", "near": "people"},
+    {"name": "HiBob", "vendor": "HiBob", "does": "people"},
+    {"name": "Personio", "vendor": "Personio", "does": "people"},
+    {"name": "Deel", "vendor": "Deel", "does": "people", "cased": "exact", "near": "people"},
+    {"name": "Homebase", "vendor": "Homebase", "does": "people", "names": ["Homebase"], "cased": "exact", "near": "shifts", "not_next": ["city", "City", "airport", "Airport", "location"], "not_prev": ["Homecare", "HomeCare"]},
+    {"name": "When I Work", "vendor": "When I Work", "does": "people", "names": ["When I Work"], "cased": "exact", "near": "shifts", "near_only": true}
    ]
   },
   "erp": {
@@ -388,7 +541,7 @@
    "products": [
     {"name": "SAP", "vendor": "SAP", "names": ["SAP", "SAP S/4HANA", "S/4HANA", "S/4 HANA", "S4 HANA", "SAP ECC", "SAP Business One", "SAP B1"], "cased": true, "not_near": "clearance", "not_next": ["clearance", "cleared", "access", "program", "programs", "Customer Data Cloud", "Customer Experience", "Commerce Cloud", "Commerce", "Emarsys"]},
     {"name": "Oracle ERP", "vendor": "Oracle", "names": ["Oracle ERP", "Oracle Fusion", "Oracle EBS", "Oracle E-Business Suite", "Oracle Cloud ERP", "Oracle Financials", "Oracle Cloud Financials", "Oracle Cloud EPM"]},
-    {"name": "Oracle ERP", "vendor": "Oracle", "names": ["Oracle"], "cased": true, "near": "big_erp", "near_only": true, "not_near": "databases", "not_next": ["Database", "DB", "DBA", "SQL", "PL", "Linux", "Exadata", "NetSuite", "Netsuite", "Health", "Cerner", "Hospitality", "OPERA", "Opera", "MICROS", "Micros", "Governance", "Identity", "Cloud Infrastructure", "Infrastructure", "databases", "database", "HCM", "Hyperion", "Primavera", "APEX", "Internet Directory", "Park", "certified"]},
+    {"name": "Oracle ERP", "vendor": "Oracle", "names": ["Oracle"], "cased": true, "near": "big_erp", "near_only": true, "not_near": "databases", "not_next": ["Database", "DB", "DBA", "SQL", "PL", "Linux", "Exadata", "NetSuite", "Netsuite", "Health", "Cerner", "Hospitality", "OPERA", "Opera", "MICROS", "Micros", "Governance", "Identity", "Cloud Infrastructure", "Infrastructure", "databases", "database", "HCM", "Hyperion", "Essbase", "Primavera", "APEX", "Internet Directory", "Park", "certified"]},
     {"name": "PeopleSoft", "vendor": "Oracle", "names": ["PeopleSoft", "People Soft"], "cased": true},
     {"name": "JD Edwards", "vendor": "Oracle", "names": ["JD Edwards", "JDE", "JDEdwards"]},
     {"name": "Microsoft Dynamics", "vendor": "Microsoft", "names": ["Microsoft Dynamics", "Dynamics 365", "Business Central", "D365", "MS Dynamics", "Dynamics NAV", "Dynamics GP", "Dynamics AX", "Navision", "Microsoft Great Plains"]},
@@ -404,7 +557,17 @@
     {"name": "DELMIAworks (IQMS)", "vendor": "Dassault Systemes", "names": ["IQMS", "DELMIAworks"]},
     {"name": "abas ERP", "vendor": "abas", "names": ["abas ERP"]},
     {"name": "Fishbowl", "vendor": "Fishbowl", "names": ["Fishbowl Inventory"]},
-    {"name": "Fishbowl", "vendor": "Fishbowl", "names": ["Fishbowl"], "cased": true, "near": "erp"}
+    {"name": "Fishbowl", "vendor": "Fishbowl", "names": ["Fishbowl"], "cased": true, "near": "erp"},
+    {"name": "JD Edwards", "vendor": "Oracle", "names": ["J.D. Edwards", "J. D. Edwards"]},
+    {"name": "Infor", "vendor": "Infor", "names": ["M3"], "cased": "exact", "near": "infor_m3", "near_only": true, "not_near": "not_m3", "not_next": ["Accounting", "chip", "Chip", "screws", "bolts", "Money"]},
+    {"name": "IFS", "vendor": "IFS", "names": ["IFS"], "cased": "exact", "near": "big_erp", "near_only": true, "not_near": "not_ifs"},
+    {"name": "Aptean", "vendor": "Aptean", "names": ["Aptean", "Made2Manage"]},
+    {"name": "Rootstock", "vendor": "Rootstock", "names": ["Rootstock ERP", "Rootstock Software", "Rootstock Cloud ERP"]},
+    {"name": "Deacom", "vendor": "ECI Software Solutions", "names": ["Deacom", "DEACOM ERP"], "sellers": ["ECI"]},
+    {"name": "Cin7", "vendor": "Cin7"},
+    {"name": "MRPeasy", "vendor": "MRPeasy"},
+    {"name": "Ramco", "vendor": "Ramco Systems", "names": ["Ramco ERP", "Ramco Systems"]},
+    {"name": "Genius ERP", "vendor": "Genius Solutions"}
    ]
   },
   "shop_erp": {
@@ -421,7 +584,11 @@
     {"name": "Fulcrum", "vendor": "Fulcrum", "names": ["Fulcrum ERP", "Fulcrum Pro"]},
     {"name": "M1 ERP", "vendor": "ECI Software Solutions", "names": ["M1 ERP"], "sellers": ["ECI"]},
     {"name": "Realtrac", "vendor": "Realtrac"},
-    {"name": "Paperless Parts", "vendor": "Paperless Parts"}
+    {"name": "Paperless Parts", "vendor": "Paperless Parts"},
+    {"name": "ProShop", "vendor": "ProShop ERP", "names": ["ProShop ERP", "Pro Shop ERP"]},
+    {"name": "ProShop", "vendor": "ProShop ERP", "names": ["ProShop"], "cased": "exact", "near": "erp", "ad_near": "shop"},
+    {"name": "Steelhead", "vendor": "Steelhead Technologies", "names": ["Steelhead Technologies", "Steelhead ERP"]},
+    {"name": "Henning Industrial Software", "vendor": "Henning Industrial Software", "names": ["Henning Industrial Software", "Henning Visual EstiTrack", "Visual EstiTrack"]}
    ]
   },
   "millwork": {
@@ -431,7 +598,9 @@
    "products": [
     {"name": "Microvellum", "vendor": "Microvellum", "names": ["Microvellum", "Micro Vellum"]},
     {"name": "Cabinet Vision", "vendor": "Hexagon", "names": ["Cabinet Vision", "CabinetVision"]},
-    {"name": "Mozaik", "vendor": "Mozaik Software", "cased": true, "near": "millwork"}
+    {"name": "Mozaik", "vendor": "Mozaik Software", "cased": true, "near": "millwork"},
+    {"name": "INNERGY", "vendor": "INNERGY", "cased": true, "near": "millwork"},
+    {"name": "2020 Design", "vendor": "Cyncly", "names": ["2020 Design", "2020 Design Live"], "cased": true, "near": "millwork", "not_next": ["Award", "Awards", "team"]}
    ]
   },
   "hotel_accounting": {
@@ -444,7 +613,11 @@
     {"name": "ProfitSword", "vendor": "Actabl", "names": ["ProfitSword", "Profit Sword"], "sellers": ["ProfitSword"]},
     {"name": "Hotel Effectiveness", "vendor": "Actabl", "cased": true, "sellers": ["Hotel Effectiveness"]},
     {"name": "Aptech", "vendor": "Aptech", "names": ["Aptech PVNG", "Aptech Execuvue", "Aptech Profitvue"]},
-    {"name": "Birchstreet", "vendor": "BirchStreet Systems", "names": ["BirchStreet"]}
+    {"name": "Birchstreet", "vendor": "BirchStreet Systems", "names": ["BirchStreet"]},
+    {"name": "Actabl", "vendor": "Actabl", "sellers": ["ASG"]},
+    {"name": "Inn-Flow", "vendor": "Inn-Flow", "names": ["Inn-Flow", "InnFlow"], "cased": "exact"},
+    {"name": "Otelier", "vendor": "Otelier", "names": ["Otelier", "MyDigitalOffice"]},
+    {"name": "Data Plus", "vendor": "Data Plus Hospitality", "names": ["Data Plus Hospitality"]}
    ]
   },
   "hotel_reservations": {
@@ -467,7 +640,26 @@
     {"name": "Alice", "vendor": "Actabl", "names": ["ALICE by Actabl", "ALICE hotel"]},
     {"name": "HotSOS", "vendor": "Amadeus", "names": ["HotSOS", "Amadeus HotSOS"]},
     {"name": "Quore", "vendor": "Quore"},
-    {"name": "Delphi", "vendor": "Amadeus", "names": ["Delphi.fdc", "Delphi FDC", "Amadeus Delphi"]}
+    {"name": "Delphi", "vendor": "Amadeus", "names": ["Delphi.fdc", "Delphi FDC", "Amadeus Delphi"]},
+    {"name": "OnQ", "vendor": "Hilton", "names": ["OnQ"], "cased": "exact", "near": "hotel_use", "ad_near": "hotel"},
+    {"name": "FOSSE", "vendor": "Marriott", "names": ["FOSSE"], "cased": true, "near": "hotel_use", "ad_near": "hotel"},
+    {"name": "Delphi", "vendor": "Amadeus", "names": ["Delphi"], "cased": "exact", "near": "hotel_use", "ad_near": "hotel", "not_near": "not_code", "not_next": ["method", "technique", "study"]},
+    {"name": "Maestro PMS", "vendor": "Maestro PMS", "names": ["Maestro"], "cased": "exact", "near": "hotel_use", "ad_near": "hotel", "not_next": ["Pizza"]},
+    {"name": "protel", "vendor": "Planet", "names": ["protel PMS", "protel Air"]},
+    {"name": "protel", "vendor": "Planet", "names": ["Protel", "protel"], "cased": "exact", "near": "hotel_use", "ad_near": "hotel"},
+    {"name": "Apaleo", "vendor": "Apaleo"},
+    {"name": "RMS Cloud", "vendor": "RMS Cloud", "names": ["RMS Cloud", "RMS Hospitality Cloud"], "cased": true, "ad_near": "hotel", "not_prev": ["Oracle", "Azure"]},
+    {"name": "HotelKey", "vendor": "HotelKey"},
+    {"name": "Jonas Chorum", "vendor": "Jonas Chorum", "names": ["Jonas Chorum", "Chorum PMS"]},
+    {"name": "Infor HMS", "vendor": "Infor"},
+    {"name": "Visual Matrix", "vendor": "Visual Matrix", "cased": true, "near": "hotel_use", "ad_near": "hotel"},
+    {"name": "WebRezPro", "vendor": "WebRezPro"},
+    {"name": "Little Hotelier", "vendor": "SiteMinder", "cased": true},
+    {"name": "SiteMinder", "vendor": "SiteMinder", "cased": "exact", "ad_near": "hotel", "not_near": "not_login"},
+    {"name": "IDeaS", "vendor": "IDeaS", "names": ["IDeaS"], "cased": "exact", "sellers": ["SAS"]},
+    {"name": "Duetto", "vendor": "Duetto", "cased": "exact", "near": "hotel_use", "ad_near": "hotel"},
+    {"name": "Book4Time", "vendor": "Agilysys"},
+    {"name": "Knowcross", "vendor": "Knowcross"}
    ]
   },
   "property_management": {
@@ -488,7 +680,22 @@
     {"name": "TenantCloud", "vendor": "TenantCloud"},
     {"name": "Argus", "vendor": "Altus Group", "names": ["Argus Enterprise"]},
     {"name": "Vantaca", "vendor": "Vantaca"},
-    {"name": "CINC Systems", "vendor": "CINC Systems"}
+    {"name": "CINC Systems", "vendor": "CINC Systems"},
+    {"name": "MRI Software", "vendor": "MRI Software", "names": ["MRI"], "cased": "exact", "near": "leases", "near_only": true, "not_near": "not_leases", "not_prev": ["Open", "open"], "not_next": ["equipment", "Equipment", "machine", "machines", "center", "centers", "centre", "centres", "suite", "suites", "facility", "facilities", "room", "rooms", "Tech", "tech", "techs"]},
+    {"name": "Argus", "vendor": "Altus Group", "names": ["Argus", "ARGUS"], "cased": "exact", "near": "leases", "not_next": ["Media", "Leader"]},
+    {"name": "Argus", "vendor": "Altus Group", "names": ["Argus", "ARGUS"], "cased": "exact", "near": "modeling", "not_next": ["Media", "Leader"]},
+    {"name": "Kardin", "vendor": "Kardin Systems"},
+    {"name": "Angus AnyWhere", "vendor": "Angus Systems", "names": ["Angus AnyWhere", "Angus Systems"]},
+    {"name": "Building Engines", "vendor": "JLL", "cased": "exact", "near": "leases", "near_only": true},
+    {"name": "VTS", "vendor": "VTS", "cased": true, "near": "leases", "not_near": "not_ships"},
+    {"name": "Lucernex", "vendor": "Accruent"},
+    {"name": "Visual Lease", "vendor": "CoStar", "cased": true},
+    {"name": "CoStar Real Estate Manager", "vendor": "CoStar"},
+    {"name": "Blue Moon", "vendor": "Blue Moon Software", "names": ["Blue Moon Software", "Blue Moon Lease"]},
+    {"name": "Blue Moon", "vendor": "Blue Moon Software", "names": ["Blue Moon", "BlueMoon"], "cased": "exact", "near": "leases", "not_prev": ["a"], "not_next": ["beer", "Beer", "Brewing"]},
+    {"name": "HappyCo", "vendor": "HappyCo", "names": ["HappyCo", "Happy Inspector"]},
+    {"name": "Rentvine", "vendor": "Rentvine"},
+    {"name": "Rentec Direct", "vendor": "Rentec Direct"}
    ]
   },
   "vacation_rental": {
@@ -497,7 +704,7 @@
    "search": ["Guesty"],
    "products": [
     {"name": "Track", "vendor": "Track", "names": ["Track PMS", "TrackHS", "Track Hospitality Software", "Track Pulse"], "sellers": ["TravelNet Solutions"]},
-    {"name": "Track", "vendor": "Track", "names": ["Track"], "cased": true, "not_first": true, "place_name": true, "near": "rental_use", "ad_near": "rental", "not_next": ["Record", "Records", "record"], "sellers": ["TravelNet Solutions"]},
+    {"name": "Track", "vendor": "Track", "names": ["Track"], "cased": true, "not_first": true, "place_name": true, "near": "rental_use", "ad_near": "rental", "not_prev": ["Fast", "On"], "not_next": ["Record", "Records", "record", "Changes", "changes"], "sellers": ["TravelNet Solutions"]},
     {"name": "Guesty", "vendor": "Guesty"},
     {"name": "Streamline", "vendor": "Streamline", "names": ["Streamline VRS", "Streamline PMS", "Streamline Vacation Rental"], "sellers": ["Inhabit"]},
     {"name": "Escapia", "vendor": "Expedia Group", "sellers": ["Vrbo"]},
@@ -506,7 +713,11 @@
     {"name": "LiveRez", "vendor": "LiveRez"},
     {"name": "Lodgify", "vendor": "Lodgify"},
     {"name": "OwnerRez", "vendor": "OwnerRez"},
-    {"name": "Barefoot", "vendor": "Barefoot Technologies", "names": ["Barefoot PMS"]}
+    {"name": "Barefoot", "vendor": "Barefoot Technologies", "names": ["Barefoot PMS"]},
+    {"name": "Breezeway", "vendor": "Breezeway", "cased": "exact", "near": "guest_ops", "ad_near": "rental"},
+    {"name": "PriceLabs", "vendor": "PriceLabs"},
+    {"name": "Uplisting", "vendor": "Uplisting"},
+    {"name": "Hospitable", "vendor": "Hospitable", "names": ["Hospitable.com"]}
    ]
   },
   "construction": {
@@ -524,7 +735,21 @@
     {"name": "Bluebeam", "vendor": "Bluebeam", "names": ["Bluebeam", "Bluebeam Revu"], "sellers": ["Nemetschek"]},
     {"name": "CMiC", "vendor": "CMiC"},
     {"name": "JobNimbus", "vendor": "JobNimbus"},
-    {"name": "AccuLynx", "vendor": "AccuLynx"}
+    {"name": "AccuLynx", "vendor": "AccuLynx"},
+    {"name": "Primavera P6", "vendor": "Oracle", "names": ["Primavera P6", "Oracle Primavera", "Primavera Cloud"], "cased": true},
+    {"name": "Primavera P6", "vendor": "Oracle", "names": ["Primavera", "P6"], "cased": "exact", "near": "scheduling", "near_only": true, "not_prev": ["Pasta"]},
+    {"name": "BuildingConnected", "vendor": "Autodesk", "names": ["BuildingConnected"]},
+    {"name": "PlanSwift", "vendor": "ConstructConnect"},
+    {"name": "On-Screen Takeoff", "vendor": "ConstructConnect", "names": ["On-Screen Takeoff", "On Screen Takeoff"], "cased": "exact"},
+    {"name": "Kahua", "vendor": "Kahua"},
+    {"name": "Fieldwire", "vendor": "Hilti"},
+    {"name": "JobTread", "vendor": "JobTread"},
+    {"name": "B2W Software", "vendor": "Trimble", "names": ["B2W Software", "B2W Estimate"]},
+    {"name": "Oracle Aconex", "vendor": "Oracle", "names": ["Aconex"]},
+    {"name": "Textura", "vendor": "Oracle", "names": ["Textura", "Oracle Textura"], "cased": true, "near": "use"},
+    {"name": "e-Builder", "vendor": "Trimble", "names": ["e-Builder"], "sellers": ["e-Builder"]},
+    {"name": "InEight", "vendor": "InEight"},
+    {"name": "Trimble ProjectSight", "vendor": "Trimble", "names": ["ProjectSight"]}
    ]
   },
   "field_service": {
@@ -550,8 +775,16 @@
     {"name": "FieldRoutes", "vendor": "ServiceTitan"},
     {"name": "PestPac", "vendor": "WorkWave", "names": ["PestPac", "WorkWave"]},
     {"name": "Pool Brain", "vendor": "Pool Brain"},
-    {"name": "Samsara", "vendor": "Samsara"},
-    {"name": "Geotab", "vendor": "Geotab"}
+    {"name": "FieldPulse", "vendor": "FieldPulse"},
+    {"name": "ServiceTrade", "vendor": "ServiceTrade"},
+    {"name": "Service Fusion", "vendor": "Service Fusion", "cased": true},
+    {"name": "ServiceMax", "vendor": "PTC"},
+    {"name": "Successware", "vendor": "Successware"},
+    {"name": "Salesforce Field Service", "vendor": "Salesforce", "names": ["Salesforce Field Service", "Field Service Lightning"]},
+    {"name": "Limble", "vendor": "Limble", "names": ["Limble", "Limble CMMS"]},
+    {"name": "Hippo CMMS", "vendor": "Eptura"},
+    {"name": "Aspire", "vendor": "ServiceTitan", "names": ["Aspire Software", "Aspire Landscape"], "cased": true},
+    {"name": "GorillaDesk", "vendor": "GorillaDesk"}
    ]
   },
   "shop_repair": {
@@ -566,7 +799,11 @@
     {"name": "Karmak", "vendor": "Karmak"},
     {"name": "CDK Global", "vendor": "CDK Global", "names": ["CDK Global", "CDK Drive", "CDK Global Drive"]},
     {"name": "Reynolds and Reynolds", "vendor": "Reynolds and Reynolds", "names": ["Reynolds and Reynolds", "Reynolds & Reynolds", "ERA-IGNITE"]},
-    {"name": "TMT Fleet Maintenance", "vendor": "Trimble", "names": ["TMT Fleet", "TMT Fleet Maintenance"]}
+    {"name": "TMT Fleet Maintenance", "vendor": "Trimble", "names": ["TMT Fleet", "TMT Fleet Maintenance"]},
+    {"name": "Fullbay", "vendor": "Fullbay"},
+    {"name": "AutoLeap", "vendor": "AutoLeap"},
+    {"name": "Dealertrack", "vendor": "Cox Automotive"},
+    {"name": "Tekion", "vendor": "Tekion"}
    ]
   },
   "moving_waste": {
@@ -588,7 +825,8 @@
     {"name": "Routeware", "vendor": "Routeware"},
     {"name": "TRUX", "vendor": "TRUX", "cased": true, "ad_near": "waste"},
     {"name": "TrashFlow", "vendor": "Ivy Computer", "names": ["TrashFlow", "Trash Flow"]},
-    {"name": "Hauler Hero", "vendor": "Hauler Hero"}
+    {"name": "Hauler Hero", "vendor": "Hauler Hero"},
+    {"name": "SmartMoving", "vendor": "SmartMoving"}
    ]
   },
   "flooring_food": {
@@ -602,7 +840,9 @@
     {"name": "TraceGains", "vendor": "Veralto", "sellers": ["TraceGains"]},
     {"name": "FoodLogiQ", "vendor": "Trustwell", "names": ["FoodLogiQ", "Trustwell"]},
     {"name": "Redzone", "vendor": "QAD", "names": ["QAD Redzone", "Redzone Production Systems"]},
-    {"name": "SafeFood 360", "vendor": "LGC"}
+    {"name": "SafeFood 360", "vendor": "LGC"},
+    {"name": "SafetyChain", "vendor": "SafetyChain Software", "names": ["SafetyChain", "Safetychain", "Safety Chain Software"], "cased": true},
+    {"name": "Redzone", "vendor": "QAD", "names": ["Redzone", "RedZone"], "cased": true, "near": "plant", "not_near": "not_football", "not_prev": ["NFL"]}
    ]
   },
   "restaurant": {
@@ -623,7 +863,140 @@
     {"name": "SpotOn", "vendor": "SpotOn", "cased": true, "near": "register"},
     {"name": "Restaurant365", "vendor": "Restaurant365", "names": ["Restaurant365", "Restaurant 365", "R365"]},
     {"name": "7shifts", "vendor": "7shifts"},
-    {"name": "HotSchedules", "vendor": "Fourth", "names": ["HotSchedules", "Hot Schedules"]}
+    {"name": "HotSchedules", "vendor": "Fourth", "names": ["HotSchedules", "Hot Schedules"]},
+    {"name": "SevenRooms", "vendor": "DoorDash", "names": ["SevenRooms"], "cased": true, "sellers": ["SevenRooms"]},
+    {"name": "SevenRooms", "vendor": "DoorDash", "names": ["Seven Rooms"], "cased": "exact", "near": "diner", "sellers": ["SevenRooms"]},
+    {"name": "OpenTable", "vendor": "OpenTable", "cased": true, "sellers": ["Booking Holdings"]},
+    {"name": "OpenTable", "vendor": "OpenTable", "names": ["Open Table"], "cased": "exact", "near": "diner", "sellers": ["Booking Holdings"]},
+    {"name": "Resy", "vendor": "American Express", "cased": true, "sellers": ["Resy"]},
+    {"name": "Tripleseat", "vendor": "Tripleseat"},
+    {"name": "Tock", "vendor": "Tock", "cased": "exact", "near": "diner"},
+    {"name": "Olo", "vendor": "Olo", "names": ["Olo Dispatch", "Olo Rails", "Olo Pay", "Olo Ordering"]},
+    {"name": "Olo", "vendor": "Olo", "names": ["Olo"], "cased": true, "near": "diner"},
+    {"name": "Crunchtime", "vendor": "Crunchtime", "names": ["Crunchtime", "CrunchTime"], "cased": true, "not_first": true},
+    {"name": "Compeat", "vendor": "Restaurant365"},
+    {"name": "Ctuit", "vendor": "Restaurant365"},
+    {"name": "MarginEdge", "vendor": "MarginEdge"},
+    {"name": "xtraCHEF", "vendor": "Toast", "names": ["xtraCHEF"]},
+    {"name": "Craftable", "vendor": "Craftable", "cased": "exact", "near": "diner"},
+    {"name": "Avero", "vendor": "Avero", "cased": true, "near": "diner"},
+    {"name": "PAR Brink", "vendor": "PAR Technology", "names": ["Brink POS", "PAR Brink", "PAR POS"]},
+    {"name": "Punchh", "vendor": "PAR Technology"},
+    {"name": "Paytronix", "vendor": "Access Group", "sellers": ["Paytronix"]},
+    {"name": "Qu POS", "vendor": "Qu"},
+    {"name": "Revel", "vendor": "Shift4", "names": ["Revel POS", "Revel Systems"], "cased": true, "sellers": ["Revel Systems"]},
+    {"name": "TouchBistro", "vendor": "TouchBistro"},
+    {"name": "SkyTab", "vendor": "Shift4"},
+    {"name": "HungerRush", "vendor": "HungerRush"},
+    {"name": "Deliverect", "vendor": "Deliverect"},
+    {"name": "ItsaCheckmate", "vendor": "Checkmate"},
+    {"name": "ChowNow", "vendor": "ChowNow"},
+    {"name": "NCR Voyix", "vendor": "NCR Voyix", "names": ["NCR Voyix", "NCR POS", "NCR Console"]},
+    {"name": "Zenput", "vendor": "Crunchtime"},
+    {"name": "Jolt", "vendor": "Jolt", "names": ["Jolt Software"], "cased": true}
+   ]
+  },
+  "contracts": {
+   "label": "Contract management",
+   "titles": "contracts?|legal|paralegal|counsel|procurement|sourcing",
+   "search": ["Ironclad"],
+   "products": [
+    {"name": "Ironclad", "vendor": "Ironclad", "names": ["Ironclad CLM"], "sellers": ["Ironclad"]},
+    {"name": "Ironclad", "vendor": "Ironclad", "names": ["Ironclad"], "cased": "exact", "not_first": true, "near": "contracts", "not_next": ["agreement", "agreements", "SLA", "SLAs", "security", "ethics", "legal", "case", "commitments", "commitment", "guarantee", "rule", "rules", "alibi", "proof", "warranty", "contracts", "Commitment", "Guarantee", "Rule", "Proof", "Warranty"]},
+    {"name": "DocuSign CLM", "vendor": "DocuSign", "names": ["DocuSign CLM", "SpringCM"]},
+    {"name": "Icertis", "vendor": "Icertis"},
+    {"name": "Agiloft", "vendor": "Agiloft"},
+    {"name": "LinkSquares", "vendor": "LinkSquares"},
+    {"name": "ContractWorks", "vendor": "Onit"},
+    {"name": "Conga", "vendor": "Conga", "names": ["Conga CLM", "Conga Contracts", "Conga CPQ", "Conga Composer"], "cased": true},
+    {"name": "SirionLabs", "vendor": "Sirion"},
+    {"name": "Evisort", "vendor": "Workday"}
+   ]
+  },
+  "trucking": {
+   "label": "Truck fleets, dispatch and freight",
+   "titles": "dispatch\\w*|driver|fleet|truck\\w*|freight|carrier|load|logistics|transport\\w*|terminal|safety|broker\\w*|mechanic|technician",
+   "search": ["Samsara", "TMS"],
+   "products": [
+    {"name": "Samsara", "vendor": "Samsara"},
+    {"name": "Geotab", "vendor": "Geotab"},
+    {"name": "Motive", "vendor": "Motive", "names": ["KeepTruckin", "Keep Truckin", "Motive ELD", "Motive Fleet"], "sellers": ["Motive", "KeepTruckin"]},
+    {"name": "Motive", "vendor": "Motive", "names": ["Motive"], "cased": "exact", "not_first": true, "near": "eld", "ad_near": "freight", "not_next": ["Equipment", "equipment", "Batteries", "batteries", "Force", "Power", "power"]},
+    {"name": "McLeod", "vendor": "McLeod Software", "names": ["McLeod Software", "McLeod LoadMaster", "McLeod PowerBroker", "McLeod TMS", "LoadMaster TMS"]},
+    {"name": "McLeod", "vendor": "McLeod Software", "names": ["McLeod"], "cased": "exact", "ad_near": "freight", "place_name": true, "not_next": ["Health", "Regional", "Medical", "Hospital", "County", "Loris"]},
+    {"name": "TMW", "vendor": "Trimble", "names": ["TMW Suite", "TMW.Suite", "TMWSuite", "TMW Systems", "Trimble TMS", "Innovative TMW"], "sellers": ["TMW Systems"]},
+    {"name": "TMW", "vendor": "Trimble", "names": ["TMW"], "cased": "exact", "near": "tms", "ad_near": "freight"},
+    {"name": "Omnitracs", "vendor": "Solera"},
+    {"name": "PeopleNet", "vendor": "Platform Science", "cased": "exact", "near": "eld"},
+    {"name": "Platform Science", "vendor": "Platform Science", "cased": "exact", "near": "eld", "near_only": true, "not_next": ["team", "teams", "group", "department"]},
+    {"name": "Fleetio", "vendor": "Fleetio"},
+    {"name": "Verizon Connect", "vendor": "Verizon"},
+    {"name": "Lytx", "vendor": "Lytx", "names": ["Lytx", "DriveCam"]},
+    {"name": "Netradyne", "vendor": "Netradyne"},
+    {"name": "MercuryGate", "vendor": "Infios"},
+    {"name": "Turvo", "vendor": "Turvo"},
+    {"name": "Alvys", "vendor": "Alvys"},
+    {"name": "AscendTMS", "vendor": "AscendTMS"},
+    {"name": "Tailwind TMS", "vendor": "Tailwind TMS", "names": ["Tailwind TMS", "Tailwind Transportation"]},
+    {"name": "project44", "vendor": "project44"},
+    {"name": "FourKites", "vendor": "FourKites"},
+    {"name": "MacroPoint", "vendor": "Descartes", "names": ["MacroPoint", "Descartes MacroPoint"]},
+    {"name": "Oracle Transportation Management", "vendor": "Oracle", "names": ["Oracle Transportation Management", "Oracle OTM"]},
+    {"name": "RTA Fleet", "vendor": "RTA", "names": ["RTA Fleet", "RTA Fleet Management"]},
+    {"name": "Dossier", "vendor": "Dossier Systems", "names": ["Dossier Fleet Maintenance", "Dossier Systems"], "cased": true}
+   ]
+  },
+  "plant_quality": {
+   "label": "Factory floor and quality systems",
+   "titles": "quality|production|manufactur\\w*|plant|process|continuous improvement|inspector|metrology",
+   "search": ["QMS", "MES"],
+   "products": [
+    {"name": "MasterControl", "vendor": "MasterControl", "cased": true},
+    {"name": "ETQ Reliance", "vendor": "Hexagon", "names": ["ETQ", "ETQ Reliance"], "cased": true},
+    {"name": "QT9 QMS", "vendor": "QT9 Software", "names": ["QT9"]},
+    {"name": "Greenlight Guru", "vendor": "Greenlight Guru"},
+    {"name": "Intelex", "vendor": "Fortive"},
+    {"name": "InfinityQS", "vendor": "Advantive"},
+    {"name": "Net-Inspect", "vendor": "Net-Inspect", "cased": "exact"},
+    {"name": "1factory", "vendor": "1factory", "cased": "exact"},
+    {"name": "InspectionXpert", "vendor": "Ideagen"},
+    {"name": "Veeva Vault", "vendor": "Veeva", "names": ["Veeva Vault", "Veeva QMS", "Veeva QualityDocs"]},
+    {"name": "TrackWise", "vendor": "Honeywell", "names": ["TrackWise"], "sellers": ["Sparta Systems"]},
+    {"name": "Tulip", "vendor": "Tulip Interfaces", "names": ["Tulip Interfaces"], "sellers": ["Tulip"]},
+    {"name": "Tulip", "vendor": "Tulip Interfaces", "names": ["Tulip"], "cased": "exact", "near": "make", "near_only": true},
+    {"name": "ION", "vendor": "First Resonance", "names": ["First Resonance"]},
+    {"name": "ION", "vendor": "First Resonance", "names": ["ION"], "cased": "exact", "near": "make", "near_only": true, "not_prev": ["Infor", "Lithium", "LITHIUM", "Li", "LI"], "not_next": ["beam", "Beam", "BEAM", "battery", "batteries", "Battery", "Batteries", "BATTERY", "BATTERIES", "cell", "cells", "packs", "milling", "Milling", "Media", "implant", "implantation", "exchange", "Exchange", "chromatography", "Chromatography", "source", "Torrent"]},
+    {"name": "Epsilon3", "vendor": "Epsilon3"},
+    {"name": "MachineMetrics", "vendor": "MachineMetrics"},
+    {"name": "AVEVA MES", "vendor": "AVEVA", "names": ["AVEVA MES", "Wonderware"]},
+    {"name": "Siemens Opcenter", "vendor": "Siemens", "names": ["Opcenter", "Siemens Opcenter"]}
+   ]
+  },
+  "language_services": {
+   "label": "Translation and interpreting systems",
+   "titles": "translat\\w*|locali[sz]ation|linguist|interpret\\w*|language|vendor manager",
+   "search": ["Trados", "memoQ"],
+   "products": [
+    {"name": "Trados", "vendor": "RWS", "names": ["Trados", "Trados Studio", "SDL Trados", "SDL Studio", "RWS Trados"], "sellers": ["SDL"]},
+    {"name": "memoQ", "vendor": "memoQ"},
+    {"name": "Phrase", "vendor": "Phrase", "names": ["Phrase TMS", "Phrase Strings", "Memsource"], "sellers": ["Phrase", "Memsource"]},
+    {"name": "Phrase", "vendor": "Phrase", "names": ["Phrase"], "cased": "exact", "not_first": true, "near": "cat_tools", "near_only": true, "not_next": ["Book", "book", "books"]},
+    {"name": "XTM", "vendor": "XTM International", "names": ["XTM Cloud", "XTM International"]},
+    {"name": "XTM", "vendor": "XTM International", "names": ["XTM"], "cased": "exact", "near": "cat_tools"},
+    {"name": "Smartling", "vendor": "Smartling"},
+    {"name": "Lokalise", "vendor": "Lokalise"},
+    {"name": "Crowdin", "vendor": "Crowdin"},
+    {"name": "Smartcat", "vendor": "Smartcat"},
+    {"name": "Transifex", "vendor": "Transifex"},
+    {"name": "Plunet", "vendor": "Plunet"},
+    {"name": "XTRF", "vendor": "XTM International"},
+    {"name": "Wordfast", "vendor": "Wordfast"},
+    {"name": "Wordbee", "vendor": "Wordbee"},
+    {"name": "MateCat", "vendor": "Translated"},
+    {"name": "GlobalLink", "vendor": "TransPerfect", "cased": true},
+    {"name": "Lilt", "vendor": "Lilt", "names": ["Lilt"], "cased": true, "near": "cat_tools"},
+    {"name": "Boostlingo", "vendor": "Boostlingo"},
+    {"name": "Interprefy", "vendor": "Interprefy"}
    ]
   }
  }

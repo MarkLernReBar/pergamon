@@ -868,8 +868,9 @@ def build(folder: Path) -> tuple[list[dict[str, Any]], Counter[str], list[str]]:
         address(first_page(url)): address(first_page(kept))
         for url, kept in hand.get("same_list", {}).items()
     }
-    built = {address(held.homepage) for held in directories().values()}
-    tables = {held.dataset for held in directories().values() if held.reader == "socrata"}
+    entries = directories().values()
+    built = {address(url) for held in entries for url in (held.homepage, held.base)}
+    tables = {held.dataset for held in entries if held.reader == "socrata"}
     left: Counter[str] = Counter()
     asks: list[str] = []
     kept: dict[str, dict[str, Any]] = {}
@@ -885,7 +886,7 @@ def build(folder: Path) -> tuple[list[dict[str, Any]], Counter[str], list[str]]:
         why = next((why for pattern, why in patterns if pattern.search(text)), None)
         if row["evidence"] not in ("page_read", "search_result"):
             left["written from memory or already in Pergamon"] += 1
-        elif key in built or tables & set(re.split(r"[/.?]", key)):
+        elif {key, key.split("?")[0]} & built or tables & set(re.split(r"[/.?]", key)):
             left["read by an entry of its own"] += 1
         elif why := drops.get(key) or why:
             left[why] += 1

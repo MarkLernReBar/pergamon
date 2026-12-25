@@ -457,7 +457,7 @@ ADS: list[tuple[str, str, dict[str, str]]] = [
     (
         "Move Coordinator",
         "<p>Book moves in MoveitPro. Prior household goods experience is welcome.</p>",
-        {"MoveitPro": NAMED},
+        {"MoveitPro": USED},
     ),
     (
         "Roll-off Dispatcher",
@@ -780,7 +780,7 @@ ADS: list[tuple[str, str, dict[str, str]]] = [
         "Systems Administrator",
         "<h3>Day to day</h3><ul><li>Patching with Ivanti and SCCM</li><li>EDR alerts from "
         "SentinelOne</li></ul>",
-        {"Ivanti": USED, "SentinelOne": USED},
+        {"Ivanti": USED, "Microsoft Configuration Manager": USED, "SentinelOne": USED},
     ),
     (
         "Data Analyst",
@@ -818,7 +818,7 @@ SENTENCES: list[tuple[str, dict[str, str]]] = [
     ("Our hospital runs on Epic.", {"Epic": USED}),
     ("Our hotels use Opera.", {"Oracle OPERA": USED}),
     ("We use E2 at our machine shop.", {"E2 Shop System": USED}),
-    ("We use Track and Breezeway for our vacation rentals.", {"Track": USED}),
+    ("We use Track for our vacation rentals.", {"Track": USED}),
     ("We use Sentinel for alerting.", {"Microsoft Sentinel": USED}),
     ("We use Duo.", {"Duo": USED}),
     ("We use Sage at our firm.", {"Sage": USED}),
@@ -841,7 +841,7 @@ SENTENCES: list[tuple[str, dict[str, str]]] = [
         "Our stack includes Kubernetes, Kibana, Prometheus and Grafana.",
         {"Elasticsearch": USED, "Prometheus": USED, "Grafana": USED},
     ),
-    ("Our billing processes span Salesforce, NetSuite and Zendesk.", {"Oracle NetSuite": USED}),
+    ("Our billing processes span Salesforce, NetSuite and Slack.", {"Oracle NetSuite": USED}),
     ("DUTIES: Manage the transition out of Coupa.", {"Coupa": USED}),
     ("Experience, not limited to NetSuite, is a plus.", {"Oracle NetSuite": ASKED}),
     ("DUTIES: Store data in tools other than Splunk.", {"Splunk": NAMED}),
@@ -957,7 +957,7 @@ SENTENCES: list[tuple[str, dict[str, str]]] = [
     ("DUTIES: Apply cash in NetSuite each week.", {"Oracle NetSuite": USED}),
     (
         "DUTIES: You will work across tools such as NetSuite, Coupa and Zendesk.",
-        {"Oracle NetSuite": USED, "Coupa": USED},
+        {"Oracle NetSuite": USED, "Coupa": USED, "Zendesk": USED},
     ),
     (
         "DUTIES: Support company tools such as Okta, Slack and Jamf.",
@@ -980,7 +980,7 @@ SENTENCES: list[tuple[str, dict[str, str]]] = [
     ),
     (
         "Experience with spend platforms (Coupa, Brex, Navan).",
-        {"Coupa": OPTION, "Brex": OPTION},
+        {"Coupa": OPTION, "Brex": OPTION, "Navan": OPTION},
     ),
     ("Experience with company systems (NetSuite, Salesforce, Slack).", {"Oracle NetSuite": ASKED}),
     ("Experience with NetSuite; a degree or equivalent.", {"Oracle NetSuite": ASKED}),
@@ -988,6 +988,141 @@ SENTENCES: list[tuple[str, dict[str, str]]] = [
     ("Experience with NetSuite or equivalent.", {"Oracle NetSuite": OPTION}),
     ("DUTIES: Manage Macs with Iru.", {"Kandji": USED}),
     ("DUTIES: Manage single sign-on in Entra.", {"Microsoft Entra ID": USED}),
+    ("DUTIES: Route purchase requests through Zip and Coupa.", {"Zip": USED, "Coupa": USED}),
+    ("Experience with procurement tools such as Zip or Coupa.", {"Zip": OPTION, "Coupa": OPTION}),
+    ("We use ZipHQ.", {"Zip": USED}),
+    ("We use Navan for travel and expenses.", {"Navan": USED}),
+    ("DUTIES: Review expense reports in Expensify.", {"Expensify": USED}),
+    ("DUTIES: Maintain employee records in Rippling.", {"Rippling": USED}),
+    ("DUTIES: Keep HR files current in Bamboo HR.", {"BambooHR": USED}),
+    ("DUTIES: Build the forecast in Anaplan.", {"Anaplan": USED}),
+    (
+        "Experience with OneStream or Oracle Hyperion for financial close.",
+        {"OneStream": OPTION, "Oracle Hyperion": OPTION},
+    ),
+    ("DUTIES: Pay suppliers in Tipalti.", {"Tipalti": USED}),
+    ("DUTIES: Track contract requests in Ironclad and DocuSign.", {"Ironclad": USED}),
+    ("DUTIES: Manage remote access with Prisma Access.", {"Prisma Access": USED}),
+    ("DUTIES: Pay supplier invoices in Ramp.", {"Ramp": USED}),
+    ("DUTIES: Deploy software with SCCM.", {"Microsoft Configuration Manager": USED}),
+    (
+        "Experience with Seven Rooms, Open Table or similar.",
+        {"SevenRooms": OPTION, "OpenTable": OPTION},
+    ),
+    ("DUTIES: Manage reservations in RESY and SevenRooms.", {"Resy": USED, "SevenRooms": USED}),
+    ("DUTIES: Fix online ordering menus in Olo.", {"Olo": USED}),
+    ("DUTIES: Count stock in CrunchTime.", {"Crunchtime": USED}),
+    (
+        "Familiarity with reservation platforms (OpenTable, Tock, or similar).",
+        {"OpenTable": OPTION, "Tock": OPTION},
+    ),
+    ("DUTIES: Enter group bookings in Delphi for our hotel.", {"Delphi": USED}),
+    ("Our hotel uses Actabl.", {"Actabl": USED}),
+    ("Knowledge of Yardi or MRI preferred.", {"Yardi": OPTION, "MRI Software": OPTION}),
+    ("DUTIES: Enter each lease in MRI.", {"MRI Software": USED}),
+    ("Financial modeling skills in Excel and Argus.", {"Argus": ASKED}),
+    ("DUTIES: Update the project schedule in Primavera.", {"Primavera P6": USED}),
+    ("Our dispatchers book each load in McLeod.", {"McLeod": USED}),
+    ("DUTIES: Dispatch trucks in TMW.", {"TMW": USED}),
+    ("DUTIES: Review dash cam events in Motive with our drivers and fleet.", {"Motive": USED}),
+    ("DUTIES: Close repair orders in Fullbay and Fleetio.", {"Fullbay": USED, "Fleetio": USED}),
+    ("DUTIES: Set up jobs in JobBOSS\u00b2 for the shop.", {"JobBOSS": USED}),
+    ("DUTIES: Record downtime and OEE in Redzone.", {"Redzone": USED}),
+    ("DUTIES: Complete line checks in SafetyChain.", {"SafetyChain": USED}),
+    ("DUTIES: Receive raw materials into M3.", {"Infor": USED}),
+    (
+        "We track work across QuickBooks, ION and Ramp.",
+        {"QuickBooks": USED, "ION": USED, "Ramp": USED},
+    ),
+    ("Experience with J. D. Edwards or Yardi.", {"JD Edwards": OPTION, "Yardi": OPTION}),
+    ("DUTIES: Translate manuals in Phrase and XTM.", {"Phrase": USED, "XTM": USED}),
+    ("Good command of CAT tools, e.g. SDL Studio and memoQ.", {"Trados": OPTION, "memoQ": OPTION}),
+    (
+        "DUTIES: Edit texts inside a client's translation setup (XTM/Phrase).",
+        {"XTM": NAMED, "Phrase": NAMED},
+    ),
+    (
+        "DUTIES: Translate leaflets with client-supplied XTM and Phrase seats.",
+        {"XTM": NAMED, "Phrase": NAMED},
+    ),
+    ("Each client supplies an XTM seat for translation work.", {"XTM": NAMED}),
+    (
+        "Guide customers in connecting Fernlight to accounting tools (e.g., QuickBooks, Xero).",
+        {"QuickBooks": NAMED, "Xero": NAMED},
+    ),
+    ("DUTIES: Support partner programs (hotels, airlines, OpenTable).", {"OpenTable": NAMED}),
+    (
+        "DUTIES: Move us off other ERPs (Epicor, Infor and others).",
+        {"Epicor": OPTION, "Infor": OPTION},
+    ),
+    ("DUTIES: Work with finance, IT and others in NetSuite.", {"Oracle NetSuite": USED}),
+    ("Experience connecting Salesforce to NetSuite.", {"Oracle NetSuite": ASKED}),
+    ("Hold a CDL Class A. Use Samsara daily.", {"Samsara": USED}),
+    (
+        "DUTIES: Finish any required forms, then review them in ServiceTitan.",
+        {"ServiceTitan": USED},
+    ),
+    (
+        "DUTIES: Review Procore photos and ensure required drawings match the bill.",
+        {"Procore": USED},
+    ),
+    ("DUTIES: Record supplier certificates and pallets in SAP.", {"SAP": USED}),
+    ("Certified in ServiceNow.", {"ServiceNow": ASKED}),
+    ("Yardi certification required.", {"Yardi": ASKED}),
+    ("DUTIES: File photos in the company's apps, such as ServiceTitan.", {"ServiceTitan": USED}),
+    ("Time spent in QuickBooks is great but not required.", {"QuickBooks": ASKED}),
+    ("Familiarity with SAP is an asset.", {"SAP": ASKED}),
+    ("Accurate records: Maintain service history in ServiceTitan.", {"ServiceTitan": USED}),
+    ("This job maintains price lists in NetSuite.", {"Oracle NetSuite": USED}),
+    (
+        "Payroll records at Bramblewick sit across Workday, a shared drive and years of paper.",
+        {"Workday": USED},
+    ),
+    (
+        "Our stack includes Python, Terraform and Datadog, or equivalent experience.",
+        {"Datadog": USED},
+    ),
+    ("DUTIES: Serve as our subject matter expert for Apaleo.", {"Apaleo": USED}),
+    ("The restaurant uses Resy.", {"Resy": USED}),
+    ("Own plans built in tools such as Oracle Hyperion.", {"Oracle Hyperion": OPTION}),
+    (
+        "This group helps finance by running and maintaining key applications, including Kyriba, "
+        "Coupa and many more.",
+        {"Kyriba": USED, "Coupa": USED},
+    ),
+    ("Experience with Salesforce, Ironclad and Slack.", {"Ironclad": ASKED}),
+    (
+        "Experience with NetSuite, Expensify and BambooHR.",
+        {"Oracle NetSuite": ASKED, "Expensify": ASKED, "BambooHR": ASKED},
+    ),
+    (
+        "Experience with Expensify, Navan, Concur.",
+        {"Expensify": OPTION, "Navan": OPTION, "Concur": OPTION},
+    ),
+    ("Experience with programs like NetSuite.", {"Oracle NetSuite": OPTION}),
+    ("Experience with AuditBoard/other audit apps.", {"AuditBoard": OPTION}),
+    ("Experience with T&E tools (Concur or similar).", {"Concur": OPTION}),
+    ("Experience with cloud-based travel tools such as Navan.", {"Navan": OPTION}),
+    ("Brex, Navan and Jira experience preferred.", {"Brex": ASKED, "Navan": ASKED}),
+    (
+        "Experience with FP&A systems such as Pigment, Adaptive or Anaplan.",
+        {"Pigment": OPTION, "Workday Adaptive Planning": OPTION, "Anaplan": OPTION},
+    ),
+    ("DUTIES: Build the budget in Adaptive Planning.", {"Workday Adaptive Planning": USED}),
+    ("Our team reports on spend with planning tools, e.g. Oracle Essbase.", {}),
+    ("DUTIES: Log downtime in Redzone.", {"Redzone": USED}),
+    ("DUTIES: Localize app text with Phrase.", {"Phrase": USED}),
+    ("DUTIES: Ring up guests on the Toast POS.", {"Toast": USED}),
+    ("Own the Ramp and Brex card programs for finance.", {"Ramp": USED, "Brex": USED}),
+    (
+        "DUTIES: Plan links from Fernlight to customer ERP systems (e.g., Acumatica, NetSuite).",
+        {"Acumatica": NAMED, "Oracle NetSuite": NAMED},
+    ),
+    ("DUTIES: Answer tickets in our customer support systems, like Zendesk.", {"Zendesk": USED}),
+    (
+        "DUTIES: Work across EHR integrations (Epic, Cerner) in Fernlight.",
+        {"Epic": NAMED, "Oracle Health (Cerner)": NAMED},
+    ),
 ]
 
 # The heading over a line says what the line means. "|" parts the heading from the line.
@@ -999,6 +1134,10 @@ UNDER_HEADINGS: list[tuple[str, dict[str, str]]] = [
     ("What you'll need|Splunk and Python.", {"Splunk": ASKED}),
     ("What you'll own|Splunk and Python.", {"Splunk": USED}),
     ("Have a technical background|Splunk and Python.", {"Splunk": ASKED}),
+    ("Guest Experience and Tours|Respond to reviews in Entrata.", {"Entrata": USED}),
+    ("Member Care & Tenant Experience|Write leases in Entrata.", {"Entrata": USED}),
+    ("Key Tools and Systems|Entrata (leases)", {"Entrata": USED}),
+    ("Software to use|QuickBooks", {"QuickBooks": USED}),
 ]
 
 # Everyday words, company names and places that must not count as the product with that name.
@@ -1113,6 +1252,115 @@ EVERYDAY: list[tuple[str, str]] = [
     ("Oracle ERP", "Build finance plans in Oracle Hyperion."),
     ("SAP", "Send campaigns from SAP Customer Data Cloud."),
     ("SAP", "Run classified servers, SAP and lab systems."),
+    ("Zip", "Accounting Clerk. Enter the vendor name, city, state and Zip for procurement."),
+    ("Zip", "Purchasing area: match each Zip Code to a vendor."),
+    ("Zip", "Send purchase orders as a Zip File."),
+    ("Zip", "Post jobs on Zip Recruiter for the procurement team."),
+    ("Zip", "Collect the ZIP of every vendor for purchase orders."),
+    ("Zip", "Zip up the purchase order folder."),
+    ("Zip", "Accept Apple Pay, Zip and cards at the till."),
+    ("Rippling", "Paint Rippling water."),
+    ("Rippling", "See the Rippling Effect of good payroll work."),
+    ("Expensify", "Keep costs low."),
+    ("Anaplan", "Make a plan for finance."),
+    ("OneStream", "Send all data in one stream to accounting."),
+    ("BambooHR", "Lay bamboo floors with HR approval."),
+    ("Navan", "Our Navan office handles travel."),
+    ("Navan", "Work on site in Navan, Co. Meath, and claim travel expenses."),
+    ("Prisma Access", "Write queries in the Prisma access layer with TypeScript."),
+    ("Prisma Access", "Build the Prisma Access Layer in Node."),
+    ("Ramp", "Ramp Agent. Load bags and complete payroll cards."),
+    ("Ramp", "Build the On Ramp for card payments and accounting."),
+    ("Ironclad", "Bring an Ironclad commitment to legal contracts."),
+    ("Ironclad", "We offer an Ironclad Guarantee on all contracts."),
+    ("Ironclad", "Build an Ironclad case for the client."),
+    ("Vanta", "Il gruppo VANTA una lunga storia e nuovi clienti."),
+    ("Vanta", "Il gruppo vanta una lunga storia."),
+    ("Wiz", "Be an Excel wiz on our security team."),
+    ("Panther", "Cheer for the Panther team at school."),
+    ("Hunters", "Threat Hunters wanted for our SIEM team."),
+    ("Hunters", "Welcome bargain hunters to the store."),
+    ("Fortify", "Fortify our defenses each day."),
+    ("Critical Start", "Meet the Critical Start Date for each project."),
+    ("Olo", "Meet Olo at the door."),
+    ("Resy", "Send the resy list to the chef."),
+    ("Tock", "Hear the Tick Tock of the clock."),
+    ("Crunchtime", "Stay calm at crunch time on the line."),
+    ("OpenTable", "Sit at an open table with guests."),
+    ("Delphi", "Write Delphi and C++ code for our hotel software."),
+    ("OnQ", "Come in OnQ."),
+    ("Maestro PMS", "Work with Maestro, our access request flow, at the office."),
+    ("MRI Software", "Schedule MRI and CT scans for each patient."),
+    ("MRI Software", "Lease an MRI scanner for the radiology property."),
+    ("MRI Software", "Clean the MRI room."),
+    ("Argus", "Read the Argus newspaper."),
+    ("Blue Moon", "Eat at the Blue Moon diner."),
+    ("Breezeway", "Sweep the Breezeway by our vacation rentals."),
+    ("Motive", "Show the Motive for each decision to our fleet drivers."),
+    ("Motive", "Repair Motive Power batteries for truck fleets with telematics."),
+    ("McLeod", "Work at McLeod Health and drive a truck to each clinic."),
+    ("McLeod", "Our freight yard is in McLeod County."),
+    ("McLeod", "Meet McLeod at the desk."),
+    ("TMW", "Ship it TMW at noon."),
+    ("Redzone", "Score in the Redzone every Sunday."),
+    ("Redzone", "Watch NFL RedZone on our streaming app."),
+    ("Redzone", "Mark the Red Zone on the plant floor with an app."),
+    ("SafetyChain", "Fit the safety chain on each trailer."),
+    ("ION", "Study ION exchange in our MES lab."),
+    ("ION", "Charge Lithium ION packs and use ERP."),
+    ("Tulip", "Plant one Tulip per pot."),
+    ("Phrase", "Phrase each question well in every translation."),
+    ("Phrase", "Write a Phrase Book for our translators."),
+    ("Homebase", "Return to Homebase after each visit."),
+    ("Track", "Use Track Changes in Word for vacation rental leases."),
+    ("Track", "Fast Track your career in vacation rentals software."),
+    ("Infor", "Get an M3 chip laptop for ERP work."),
+    ("Microsoft Configuration Manager", "Set argon gas to 50 SCCM on the plasma tool."),
+    ("SiteMinder", "Manage single sign-on in SiteMinder at our bank."),
+    ("Building Engines", "Building Engines for aircraft each day."),
+    ("Platform Science", "Lead our Platform Science group."),
+    ("IFS", "Lead HACCP, IFS and BRC audits with SAP."),
+    ("SevenRooms", "Clean Seven Rooms before noon."),
+    ("OpenTable", "Greet guests at the Open Table by the door."),
+    ("Primavera P6", "Eat Pasta Primavera with the scheduling team."),
+    # An article before a lone word, a verb, a person, a grade or an amount.
+    ("Breezeway", "Mop the Breezeway after inspections at our vacation rentals."),
+    ("Airbase", "Purchasing agent at the Airbase."),
+    ("Airbase", "Buy parts at Bramblewick Airbase in procurement."),
+    ("Redzone", "Never step in the Redzone while the app runs."),
+    ("Phrase", "Translate each Phrase and check it."),
+    ("Maestro PMS", "Lead as the Maestro of our front desk at the hotel."),
+    ("Ramp", "Plan hiring through a Ramp: build the finance team."),
+    ("Fortify", "You will Fortify the security of our systems."),
+    ("McLeod", "Ask Dr. McLeod about our truck drivers."),
+    ("McLeod", "Join McLeod Trucking and haul freight."),
+    ("Infor", "Pour 40 M3 of raw materials."),
+    ("Infor", "Work on a MacBook M3 with ERP access."),
+    ("Primavera P6", "Pay grade P6 scheduling lead."),
+    # The same word in another trade or in another firm's name.
+    ("Stellar Cyber", "We want stellar cyber skills."),
+    ("Microsoft Configuration Manager", "Finish an SCCM fellowship."),
+    ("IFS", "Therapists trained in EMDR and IFS use Workday."),
+    ("VTS", "Follow VTS rules for each vessel, and greet tenants."),
+    ("Navan", "Finance role based in Navan with travel."),
+    ("Zip", "Accept Klarna and Zip in our spend app."),
+    ("Zip", "Write Zip+4 on each purchase order."),
+    ("Ramp", "Own Ramp plans and payroll."),
+    ("Ramp", "Plan the Production Ramp with finance."),
+    ("Oracle Hyperion", "Build the Hyperion data center with finance."),
+    ("Workday Adaptive Planning", "Agile and Adaptive Planning skills."),
+    ("Workday Adaptive Planning", "Run the Adaptive Production line with finance."),
+    ("Pigment", "Mix Pigment for each paint order."),
+    ("MRI Software", "Lease MRI equipment to clinics."),
+    ("Argus", "Read Argus Media for cash flow news."),
+    ("SiteMinder", "Run SiteMinder and Okta for our hotel group."),
+    ("RMS Cloud", "Encrypt mail with Azure RMS cloud keys."),
+    ("Ironclad", "Draft Ironclad agreements and contracts."),
+    ("Motive", "Repair Motive Equipment for truck fleets with GPS."),
+    ("ION", "Ship ION batteries and enter them in SAP."),
+    ("Platform Science", "Our Platform Science team uses telematics."),
+    ("SafetyChain", "Attach safety chain software labels."),
+    ("Oracle ERP", "Use Oracle Essbase for financials."),
 ]
 
 Handler = Callable[[httpx.Request], httpx.Response]
@@ -1472,6 +1720,18 @@ async def test_nothing_found_says_what_was_read(settings) -> None:
         ("Bramblewick", "<p>We are a Splunk Elite Partner.</p>", "consultancy_or_reseller"),
         ("Bramblewick", "<p>Lead several client engagements.</p>", "consultancy_or_reseller"),
         ("Bramblewick", "<p>We hire on behalf of our clients.</p>", "staffing_firm"),
+        ("Bramblewick Talent", "<p>Use Splunk.</p>", "staffing_firm"),
+        (
+            "Bramblewick",
+            "<p>We match growing businesses with dedicated remote assistants.</p>",
+            "staffing_firm",
+        ),
+        (
+            "Bramblewick",
+            "<p>We connect skilled professionals across Asia with small US companies.</p>",
+            "staffing_firm",
+        ),
+        ("Bramblewick", "<p>We are a remote staffing platform.</p>", "staffing_firm"),
     ],
 )
 async def test_employers_whose_ads_name_other_peoples_software(
@@ -1537,6 +1797,8 @@ async def test_one_ad_of_many_does_not_say_what_the_employer_is(
         "<p>Work with our NetSuite implementation partner on the rollout.</p>",
         "<p>Previous experience as an analyst at an MSSP is a plus.</p>",
         "<p>Appear in court on behalf of our clients.</p>",
+        "<p>Our app connects shoppers with local stores.</p>",
+        "<p>Connect clients with the right care professionals at our clinic.</p>",
         "<h3>Why Datadog?</h3><p>We use Datadog daily.</p>",
         "<h3>About Epic</h3><p>Our hospital uses Epic EHR.</p>",
     ],
@@ -1544,6 +1806,30 @@ async def test_one_ad_of_many_does_not_say_what_the_employer_is(
 async def test_ordinary_employers_get_no_warning(settings, ad: str) -> None:
     result = await _ask(settings, _greenhouse(("Role", ad)), GREENHOUSE)
     assert result.data["employer_warnings"] == []
+
+
+async def test_a_leasing_consultant_does_not_serve_customers_systems(settings) -> None:
+    duty = (
+        "<h3>Duties</h3><ul><li>Enter each lease in Yardi.</li></ul><p>" + "Greet customers. " * 3
+    )
+    for title, warned in (("Leasing Consultant", False), ("Software Consultant", True)):
+        rows = (await _ask(settings, _greenhouse((title, duty)), GREENHOUSE)).data["products"]
+        assert ("customers" in json.dumps(rows)) is warned, title
+
+
+async def test_two_makers_can_sell_products_with_one_name(settings) -> None:
+    ad = ("Trainer", "<p>Teach M3 to our hotel accounting users.</p>")
+    data = (await _ask(settings, _greenhouse(ad, company="M3"), GREENHOUSE)).data
+    assert [row["product"] for row in data["products"]] == ["M3"]
+
+
+async def test_part_of_a_longer_name_is_not_shown_as_unsure(settings) -> None:
+    ad = ("Planner", "<p>Plan work in Infor M3 at our plant.</p>")
+    data = (await _ask(settings, _greenhouse(ad), GREENHOUSE)).data
+    assert ([row["product"] for row in data["products"]], data.get("unsure_names", [])) == (
+        ["Infor"],
+        [],
+    )
 
 
 async def test_one_heading_does_not_make_an_employer_the_seller(settings) -> None:
@@ -2275,8 +2561,23 @@ def test_every_listed_name_is_found_in_a_plain_sentence() -> None:
         "big_erp": "ERP",
         "devices": "MDM",
         "directory": "SSO",
+        "procure": "procurement",
+        "contracts": "contract management",
+        "leases": "leasing",
+        "modeling": "underwriting",
+        "tms": "dispatch",
+        "eld": "telematics",
+        "diner": "online ordering",
+        "cat_tools": "translation",
+        "plant": "OEE",
+        "make": "MES",
+        "shifts": "payroll",
+        "infor_m3": "Infor",
+        "guest_ops": "inspections",
+        "scheduling": "critical path",
+        "planners": "forecasting",
     }
-    places = "hospital hotel machining vacation pool waste moving flooring"
+    places = "hospital hotel machining vacation pool waste moving flooring freight"
     missed = []
     groups = job_tools._data()["categories"]
     for category, group in groups.items():

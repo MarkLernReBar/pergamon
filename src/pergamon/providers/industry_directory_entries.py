@@ -12,11 +12,13 @@ from __future__ import annotations
 
 import re
 import unicodedata
+from collections import Counter
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from datetime import date
 from functools import cached_property, lru_cache
 from importlib import resources
+from itertools import permutations
 from pathlib import Path
 from typing import Annotated, Any, Literal
 from urllib.parse import urlsplit
@@ -67,11 +69,14 @@ ReaderName = Literal[
     "html_cards",
     "json_list",
     "schema_org",
+    "wild_apricot",
 ]
-WEB_READERS = frozenset({"html_cards", "json_list", "schema_org"})
+WEB_READERS = frozenset({"html_cards", "json_list", "schema_org", "wild_apricot"})
 # Tables where one company can only be read by asking the publisher for its key columns.
 TABLE_READERS = frozenset({"socrata", "ckan", "opendatasoft", "data_fair", "dkan", "table_file"})
 SQL_READERS = frozenset({"socrata", "ckan"})
+# A source that every entry with repeats has: how many rows of the file are about one company.
+ROWS_OF_COMPANY = "@rows"
 
 _PLAIN_FIELDS = (
     "website",
@@ -306,6 +311,13 @@ class Pages(Strict):
         Literal["city", "region", "postal_code", "country", "query"],
         Annotated[SiteFilter, BeforeValidator(_as_filter)],
     ] = Field(default_factory=dict)
+    trades_on_row: bool = Field(
+        default=False,
+        description=(
+            "where of a trade names sources of the row, because the site has no filter for it. "
+            "The rows are checked here."
+        ),
+    )
     max_per_call: int = Field(default=5, ge=1, le=10)
     sitemap: str | None = Field(default=None, pattern=_HTTPS)
     company_page: str | None = Field(
@@ -359,6 +371,14 @@ PRESETS: dict[str, dict[str, Any]] = {
             },
         },
     },
+    # Wild Apricot member directories. base is the directory page. Proved on one site.
+    "wild_apricot": {
+        "reader": "wild_apricot",
+        "key_column": "id",
+        "name_column": "type.9",
+        "columns": {"website": "type.2", "phone": "type.23", "email": "type.5"},
+        "pages": {"trades_on_row": True},
+    },
 }
 
 
@@ -395,7 +415,7 @@ class Directory(Strict):
         default=(), description="State or province codes. Empty means the whole country."
     )
     industries: dict[Annotated[str, Field(pattern=r"^\d{2,6}$")], Industry] = Field(min_length=1)
-    preset: Literal["geodirectory"] | None = None
+    preset: Literal["geodirectory", "wild_apricot"] | None = None
     reader: ReaderName
     base: str = Field(pattern=_HTTPS)
     dataset: str | None = Field(default=None, max_length=150)
@@ -408,6 +428,15 @@ class Directory(Strict):
         pattern=r"^[a-z0-9.-]+\.[a-z]+$",
         description="table_file only. A second host that the file address moves to.",
     )
+    more_files: tuple[Annotated[str, Field(pattern=_HTTPS)], ...] = Field(
+        default=(),
+        max_length=20,
+        description="table_file only. More files on the same host with the same columns.",
+    )
+    header: tuple[str, ...] = Field(
+        default=(),
+        description="table_file only. Names for the columns of a file without a line of names.",
+    )
     key_column: Annotated[tuple[ColumnField, ...], BeforeValidator(_as_tuple)] = Field(
         min_length=1, max_length=4
     )
@@ -415,6 +444,10 @@ class Directory(Strict):
     trade_name_column: ColumnField | None = None
     columns: dict[str, ColumnField] = Field(default_factory=dict)
     active: tuple[Filter, ...] = Field(default=(), description="A current row passes all of these.")
+    active_words: dict[str, str | tuple[str, ...]] = Field(
+        default_factory=dict,
+        description="Column to values, written as in where. A current row fits every column.",
+    )
     active_until: ColumnField | None = Field(
         default=None, description="Column with the last valid day. Earlier rows are not current."
     )
@@ -427,7 +460,10 @@ class Directory(Strict):
     )
     repeats: bool = Field(
         default=False,
-        description="The table has several rows for one company. Then companies are counted.",
+        description=(
+            "The table has several rows for one company. Then companies are counted. In a "
+            "table_file the rows of a company become one, and @rows is a source with their number."
+        ),
     )
     only_trades: bool = Field(
         default=False,
@@ -470,7 +506,9 @@ class Directory(Strict):
     def fill_preset(cls, value: Any) -> Any:
         if isinstance(value, dict) and value.get("preset") in PRESETS:
             whole = _merged(PRESETS[value["preset"]], value)
-            return {"item": {"url": f"{value.get('base')}/{{key}}"}, **whole}
+            if value["preset"] == "geodirectory":
+                return {"item": {"url": f"{value.get('base')}/{{key}}"}, **whole}
+            return whole
         return value
 
     @model_validator(mode="after")
@@ -486,11 +524,27 @@ class Directory(Strict):
             if not self.holds(fact):
                 raise ValueError(f"always names {fact!r}, but no column gives it")
         _check_patterns(self.company_words)
+        _check_patterns(self.active_words)
         by_sql = self.reader in SQL_READERS and self.sql
-        if (self.newest or self.repeats or self.person_if_same) and not by_sql:
-            raise ValueError("newest, repeats and person_if_same need socrata or ckan with SQL")
-        if self.file_host and self.reader != "table_file":
-            raise ValueError("file_host is for table_file")
+        if self.newest and not by_sql:
+            raise ValueError("newest needs socrata or ckan with SQL")
+        if self.repeats and not (by_sql or self.reader == "table_file"):
+            raise ValueError("repeats needs socrata, ckan with SQL or table_file")
+        if self.person_if_same and not (by_sql or self.reader in {"table_file", *WEB_READERS}):
+            raise ValueError(
+                "person_if_same needs socrata, ckan with SQL, table_file or a web page"
+            )
+        if (self.file_host or self.more_files or self.header) and self.reader != "table_file":
+            raise ValueError("file_host, more_files and header are for table_file")
+        if any(urlsplit(url).hostname != self.host for url in self.more_files):
+            raise ValueError("more_files must be on the same host as base")
+        if ROWS_OF_COMPANY in self.sources and not (self.repeats and self.reader == "table_file"):
+            raise ValueError("@rows needs table_file with repeats")
+        if self.header and (lost := {*self.sources} - {*self.header, ROWS_OF_COMPANY}):
+            raise ValueError(f"header does not name {sorted(lost)[0]!r}")
+        each = {name for name in self.sources if name.startswith("each.")}
+        if self.reader in WEB_READERS and each - {f"each.{name}" for name in self.pages.each}:
+            raise ValueError("each.NAME needs that NAME in pages.each")
         if self.cities and len(self.regions) != 1:
             raise ValueError("cities needs exactly one region")
         if self.regions and len(self.country) != 1:
@@ -516,7 +570,8 @@ class Directory(Strict):
             raise ValueError(f"{self.reader} has no dataset")
         if self.reader == "html_cards" and not (self.pages.rows and self.pages.frame):
             raise ValueError("html_cards needs pages.rows and pages.frame")
-        if self.reader == "html_cards" and self.item and "name" not in self.item.columns:
+        by_page = self.reader in ("html_cards", "wild_apricot")
+        if by_page and self.item and "name" not in self.item.columns:
             raise ValueError("The page of one company needs item.columns.name")
         if self.reader == "schema_org" and self.pages.sitemap and not self.pages.company_page:
             raise ValueError("A sitemap needs pages.company_page")
@@ -579,6 +634,11 @@ class Directory(Strict):
         column = self.columns.get("county" if part == "county" else f"address.{part}")
         return column.source[0] if column is not None and column.plain else None
 
+    @property
+    def tells_trades(self) -> bool:
+        """A row itself says which trades it belongs to."""
+        return self.reader in TABLE_READERS or self.pages.trades_on_row
+
     @cached_property
     def sources(self) -> tuple[str, ...]:
         """Every source column that a row must bring along."""
@@ -587,10 +647,11 @@ class Directory(Strict):
         columns += [c for c in extra if c is not None]
         names = [name for column in columns for name in column.source]
         names += [f.column for f in (*self.active, *self.companies_only)]
-        names += [*self.company_words, *(self.person_if_same or ())]
+        names += [*self.company_words, *self.active_words, *(self.person_if_same or ())]
         names += [self.newest] if self.newest else []
-        if self.reader in TABLE_READERS:
+        if self.tells_trades:
             names += [name for ind in self.industries.values() for name in ind.where]
+        if self.reader in TABLE_READERS:
             names += [name for name in self.place_columns.model_dump().values() if name]
         return tuple(dict.fromkeys(names))
 
@@ -711,8 +772,10 @@ def catalog() -> tuple[CatalogEntry, ...]:
 _SAME_TRADE = {
     "accounting": "accountant",
     "architecture": "architect",
+    "centre": "center",
     "engineering": "engineer",
     "lending": "lender",
+    "limousine": "limo",
     "management": "manager",
     "mover": "moving",
     "printer": "printing",
@@ -727,6 +790,19 @@ _ANY_OUTFIT = frozenset(
     ("agency", "business", "company", "contractor", "firm", "industry", "office", "organization")
     + ("provider", "service", "shop", "store", "vendor", "local", "small", "independent")
 )
+# Words for what a firm does with a thing. Hotel managers are not hotels, and a list of all kinds of
+# managers is not a list of hotel managers.
+_ROLES = frozenset(
+    ("manager", "manufacturer", "producer", "wholesaler", "supply", "dealer", "seller", "broker")
+    + ("consulting", "school", "training", "rental", "software", "inspector", "repair")
+    + ("developer", "equipment")
+)
+# Two trades that share only one of these have nothing in common, such as tennis and health clubs.
+_SHARED_BY_MANY = _ROLES.union(
+    ("club", "building", "installation", "builder", "maintenance", "shop", "home")
+)
+# Solar installers are solar contractors. Used car dealers are not all car dealers.
+_SAME_WORK = frozenset(("installation", "builder", "maintenance"))
 _VAGUE = frozenset(("general", "new", "other", "special", "specialty"))
 _OPPOSITES = ({"commercial", "residential"},)
 _SECTORS = {"31": "3", "32": "3", "33": "3", "44": "4", "45": "4", "48": "5", "49": "5"}
@@ -809,6 +885,19 @@ def _covers(code: str, asked: Asked) -> bool:
     return any(want.startswith(code) for want in asked.main)
 
 
+def _is_kind_of(code: str, wider: str) -> bool:
+    """311811 for bakeries is a kind of 311 for food manufacturers. 621610 and 62161 are one."""
+    return code.startswith(wider) and len(code.rstrip("0")) > len(wider)
+
+
+def _is_rest(code: str) -> bool:
+    """A code for all other trades, such as 238990, 812990 and 561499.
+
+    The fifth digit is 9 there. 611692 has one too, and it is a trade of its own: driving schools.
+    """
+    return len(code) > 4 and code[4] == "9" and code[5:] in ("", "0", "8", "9")
+
+
 def is_wider(code: str, words: Sequence[str], asked: Asked) -> bool:
     """The rows of this trade hold many others too, and nothing on a row tells them apart."""
     if code.startswith(asked.main) or not _covers(code, asked):
@@ -822,36 +911,73 @@ def is_wider(code: str, words: Sequence[str], asked: Asked) -> bool:
 def closeness(asked: Asked, codes: Iterable[str], words: Iterable[str]) -> int:
     """How well one trade fits the question.
 
-    5 for the same words, 4 for the same trade in other words, 3 or 2 when part of the words or
-    the code fits, 1 for a wider or a nearby trade and 0 for another one.
+    5 for the same words, 4 for the same trade in other words, 3 for a kind of it, 2 when only part
+    of the words fits, 1 for a wider or a nearby trade and 0 for another one. A shared code alone
+    is a nearby trade: gyms and tennis clubs have the same one.
     """
     codes, words = tuple(codes), tuple(words)
     by_code = max((_code_fit(asked, code) for code in codes), default=0)
-    best = 3 if asked.by_code and by_code == 2 else by_code
     unknown = not asked.codes or not codes
     near = any(code[:3] == want[:3] for code in codes for want in asked.main)
     related = any(code[:4] == want[:4] for code in codes for want in asked.main)
-    mine = asked.phrase
+    mine, best, alike = asked.phrase, 0, False
     for phrase in map(_phrase, words):
-        if not phrase.words or not mine.words or _opposite(phrase, mine):
+        if not phrase.words or not mine.words:
+            continue
+        alike = alike or bool((mine.topic & phrase.topic) - _SHARED_BY_MANY)
+        alike = alike or phrase.topic in _named_together().get(mine.topic, ())
+        if _opposite(phrase, mine):
             continue
         if phrase.words == mine.words:
             best = 5
             break
+        other_role = bool((phrase.topic ^ mine.topic) & _ROLES)
         if phrase.topic == mine.topic:
             fit = 4 if unknown or by_code else 2
         elif phrase.topic < mine.topic and (len(phrase.topic) > 1 or len(mine.topic) == 2):
             # Consultants are not computer consultants when the codes tell them apart.
             fit = 3 if unknown or by_code or related else 1
+            if fit == 1 and phrase.topic <= _SHARED_BY_MANY:
+                continue
+            if phrase.topic <= _ROLES or other_role:
+                fit = 1
+            elif mine.topic - phrase.topic - _SAME_WORK:
+                fit = min(fit, 2)
         elif mine.topic < phrase.topic:
-            fit = 3 if len(mine.topic) > 1 else 2
+            # Auto parts are not autos, and residential solar contractors are solar contractors.
+            fit = 1 if other_role else 3 if len(mine.topic) > 1 or by_code == 2 else 2
         else:
             continue
         # Suppliers of moving companies are not movers. Their code tells.
         best = max(best, fit if unknown or by_code or near else 1)
+    if asked.by_code:
+        best = 3 if by_code == 2 else by_code
+    elif by_code:
+        # Pool builders and sign installers share a code for everything without one of its own.
+        sure = [c for c in codes if _code_fit(asked, c) == 2 and not _is_rest(c)]
+        # Bakeries are food manufacturers, and their code says so.
+        kind = any(_is_kind_of(code, want) for code in codes for want in asked.first)
+        best = max(best, 2 if (alike or kind) and sure else 1)
     # The words may name one trade out of many that share the rows, such as all store owners.
     wide = len(codes) == 1 and is_wider(codes[0], words, asked)
     return min(best, 1) if wide else best
+
+
+@lru_cache(maxsize=1)
+def _named_together() -> dict[frozenset[str], frozenset[frozenset[str]]]:
+    """Words that the lists use for one trade side by side, such as lawyers and law firms."""
+    held: Counter[frozenset[str]] = Counter()
+    pairs: Counter[tuple[frozenset[str], frozenset[str]]] = Counter()
+    for entry in directories().values():
+        for industry in entry.industries.values():
+            topics = {_phrase(text).topic for text in industry.words}
+            held.update(topics)
+            pairs.update(permutations(topics, 2))
+    found: dict[frozenset[str], set[frozenset[str]]] = {}
+    for (one, other), count in pairs.items():
+        if 2 * count >= min(held[one], held[other]):
+            found.setdefault(one, set()).add(other)
+    return {one: frozenset(others) for one, others in found.items()}
 
 
 def _opposite(one: Phrase, other: Phrase) -> bool:
@@ -1159,6 +1285,7 @@ def plain_letters(text: str) -> str:
     return " ".join(unicodedata.normalize("NFC", text).lower().translate(_TO_PLAIN).split())
 
 
+@lru_cache(maxsize=65_536)
 def fold(text: str) -> str:
     """City names print Saint as St and add notes in brackets."""
     return re.sub(r"^(saint|st) ", "st ", plain_letters(re.sub(r"\([^)]*\)", " ", text)))

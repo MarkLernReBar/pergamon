@@ -21,6 +21,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import cast
 from urllib.parse import parse_qs, urlsplit
 
 from pydantic import ValidationError
@@ -125,6 +126,7 @@ async def check(adapter: IndustryDirectoriesAdapter, entry: Directory, asked: Ch
         if asked.to_end and result.counted is None:
             result.counted = await _read_to_the_end(reader, entry, whole)
         result.problems += await _odd_dates(reader, entry)
+        result.problems += _odd_license_days(read)
         if asked.places:
             result.problems += await _places(reader, entry, read)
         for code, industry in entry.industries.items() if asked.trades else ():
@@ -148,16 +150,27 @@ async def _read_to_the_end(reader: Reader, entry: Directory, whole: Question) ->
 
 
 async def _odd_dates(reader: Reader, entry: Directory) -> list[str]:
-    """Rows whose last day is not written as the entry says are never shown. Count them."""
+    """Rows whose last day is not written as the entry says are shown or hidden wrongly."""
     until = entry.active_until
-    if until is None or until.date is None or entry.reader in WEB_READERS:
+    if until is None or entry.reader in WEB_READERS:
         return []
     batch = await reader.read(
         entry.model_copy(update={"active_until": None}), Question(), None, 200
     )
     days = [plain_text(row.get(until.source[0])) for _, row in batch.rows]
     odd = sum(day is not None and read_day(day, until.date) is None for day in days)
-    return [f"{odd} of {len(days)} last days are not written as {until.date}"] if odd else []
+    layout = until.date or "2027-06-30. Name the format in date"
+    return [f"{odd} of {len(days)} last days are not written as {layout}"] if odd else []
+
+
+def _odd_license_days(read: Read) -> list[str]:
+    """The day a license starts or ends is shown as 2027-06-30 for every list."""
+    problems = []
+    for part in ("issued", "expires"):
+        held = [cast(dict[str, str], row.get("license") or {}).get(part) for row in read.listings]
+        if odd := sum(day is not None and read_day(day, None) is None for day in held):
+            problems.append(f"license.{part} is not a date in {odd} of {len(held)} rows")
+    return problems
 
 
 async def _places(reader: Reader, entry: Directory, read: Read) -> list[str]:

@@ -4,6 +4,7 @@ import asyncio
 import base64
 import io
 import json
+import re
 import sqlite3
 import zipfile
 from collections.abc import Callable
@@ -919,7 +920,7 @@ def test_city_spellings_cover_accents_and_hyphens() -> None:
         ("roofers", "238", ["specialty contractors"], 1),
         ("moving company", "484210", ["movers"], 4),
         ("moving company", "423840", ["moving company suppliers"], 1),
-        ("salon", "812112", ["hair salons"], 2),
+        ("salon", "812112", ["hair salons"], 3),
         ("salon", "423850", ["salon equipment suppliers"], 1),
         ("hvac", "238220", ["HVAC contractors"], 4),
         ("hvac", "333415", ["furnace makers"], 1),
@@ -932,6 +933,22 @@ def test_city_spellings_cover_accents_and_hyphens() -> None:
         ("solar installers", "238220", ["plumbers"], 1),
         ("238210", "238210", ["electricians"], 3),
         ("238210", "238", ["specialty contractors"], 1),
+        # A code for the rest holds trades that have nothing in common.
+        ("pool builders", "238990", ["sign installers"], 1),
+        ("pool builders", "238990", ["swimming pool builders"], 3),
+        ("238990", "238990", ["sign installers"], 3),
+        ("dialysis centers", "621492", ["kidney care centers"], 1),
+        # A shared code is not enough, and neither is a word for what many firms do.
+        ("tennis clubs", "713940", ["gyms", "health clubs"], 1),
+        ("garage door companies", "238350", ["finish carpentry contractors"], 1),
+        ("heavy truck repair shops", "811111", ["auto repair shops"], 1),
+        ("hotel management companies", "721110", ["hotels"], 1),
+        ("casework manufacturers", "339", ["other manufacturers", "manufacturers"], 1),
+        ("driving schools", "611692", ["defensive driving schools"], 3),
+        ("solar contractors", "238210", ["residential solar contractors"], 4),
+        ("used car dealers", "441120", ["car dealers"], 2),
+        ("food manufacturers", "311811", ["bakeries"], 2),
+        ("lawyers", "541110", ["law firms"], 2),
     ],
 )
 def test_how_well_a_trade_fits(industry: str, code: str, words: list[str], fit: int) -> None:
@@ -1602,3 +1619,255 @@ def test_no_shipped_entry_has_a_date_that_the_publisher_cannot_compare() -> None
             if column and column.date and entry.reader in entries.SQL_READERS:
                 node = readers.NotEnded("ends", column.date, date(2026, 6, 9))
                 assert readers.day_sql(node, "ends", "substr", "length")
+
+
+APRICOT_ROW = (
+    "{c1:[{fft:0, v:''}],c2:[{fft:9, v:'%s'},{fft:2, v:'https://firm%d.example.com'}],"
+    "c3:[{fft:4, v:'%s'},{fft:23, v:'(555) 555-01%02d'}],c4:[{sft:11, v:'A Person'}],f1:[7]}"
+)
+
+
+def apricot(*members: tuple[str, str], count: int | None = None) -> Handler:
+    """A member directory page of Wild Apricot and the script object that it loads."""
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/directory":
+            return httpx.Response(200, text="MemberDirectoryListRenderer.FormId = '55';")
+        if request.url.path == "/Sys/PublicProfile/2/55":
+            page = "<div id='f1'><div class='fieldBody'>Bo's Trees</div></div>"
+            return httpx.Response(200, text=page + "<p class='city'>Mesa</p>")
+        assert request.method == "POST" and request.content == b"formId=55"
+        given = enumerate(members, 1)
+        rows = ",".join(APRICOT_ROW % (name, n, trade, n) for n, (name, trade) in given)
+        numbers = ",".join(str(n + 1) for n in range(len(members)))
+        text = f"{{members:[[{rows}],[{numbers}]],layout:{{c1:{{v:true,h:''}}}}}}"
+        total = len(members) if count is None else count
+        return httpx.Response(
+            200, text="while(1); " + json.dumps({"TotalCount": total, "JsonStructure": text})
+        )
+
+    return handler
+
+
+def apricot_entry() -> dict[str, Any]:
+    entry = cards(
+        preset="wild_apricot",
+        country="US",
+        base="https://movers.example.com/directory",
+        industries={
+            "561730": {"words": ["landscapers"], "where": {"type.4": "*Trees & Lawns"}},
+            "238320": {"words": ["painters"], "where": {"type.4": "*Painting"}},
+        },
+        item={
+            "url": "https://movers.example.com/Sys/PublicProfile/{key}/55",
+            "columns": {"name": "#f1 .fieldBody", "address.city": ".city"},
+        },
+    )
+    for name in ("reader", "key_column", "name_column", "columns", "pages"):
+        del entry[name]
+    return entry
+
+
+async def test_wild_apricot_preset(settings: Settings) -> None:
+    trees = "Roofing, Trees &amp; Lawns"
+    members = (("", trees), (r"Bo\'s Trees", trees), (r"Paint \u0026 Co", "Painting"))
+    site = adapter(settings, apricot(*members), apricot_entry())
+    found = await call_adapter(site, SEARCH, {"directories": ["ex-movers"]})
+    assert names(found) == ["Bo's Trees", "Paint & Co"]
+    first = found.data["listings"][0]
+    assert first["industries"] == [{"naics": "561730", "words": "landscapers"}]
+    assert first["phone"] == "+15555550102" and first["domain"] == "firm2.example.com"
+    assert "A Person" not in json.dumps(found.data)
+    one = await call_adapter(site, SEARCH, {"industry": "painters"})
+    # The whole list is one reply, so the trade is counted, not only checked.
+    assert names(one) == ["Paint & Co"] and one.data["directories"][0]["publisher_total"] == 1
+    held = await call_adapter(site, GET, {"id": "ex-movers:2"})
+    assert held.data["listing"]["address"] == {"city": "Mesa"}
+
+
+async def test_a_wild_apricot_list_that_is_not_whole_raises(settings: Settings) -> None:
+    site = adapter(settings, apricot(("Bo Trees", "Painting"), count=9), apricot_entry())
+    with pytest.raises(UpstreamError, match="counts 9 members and sent 1"):
+        await call_adapter(site, SEARCH, {"directories": ["ex-movers"]})
+
+
+async def test_trades_on_the_cards_of_several_pages(settings: Settings) -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        at = int(request.url.params.get("page", 1))
+        rows = [
+            {"id": at * 10 + n, "title": f"Firm {at}{n}", "tags": [{"name": tag}, {"name": "x"}]}
+            for n, tag in enumerate(("Movers &amp; Storage", "Painters"))
+        ]
+        return httpx.Response(200, json=rows if at < 3 else [])
+
+    entry = cards(
+        reader="json_list",
+        key_column="id",
+        name_column="title",
+        columns={},
+        industries={"484210": {"words": ["movers"], "where": {"tags.*.name": "Movers & Storage"}}},
+        pages={"next": "page", "size": 2, "trades_on_row": True},
+    )
+    found = await call_adapter(adapter(settings, handler, entry), SEARCH, {"industry": "movers"})
+    assert names(found) == ["Firm 10", "Firm 20"] and found.data["complete"]
+    report = found.data["directories"][0]
+    assert report["checked_here"] == ["industry"] and report["left_out"] == {"another trade": 2}
+
+
+HEADER = ("number", "company", "city", "type", "status", "until", "truck")
+
+
+def lines(*given: tuple[str, ...]) -> str:
+    return "".join(",".join(line) + "\n" for line in given)
+
+
+async def test_several_files_without_a_header_and_with_many_rows(settings: Settings) -> None:
+    files = {
+        "/a.csv": lines(
+            ("1", "Alpha Electric", "Denver", "EC", "Active", "2001-01-01", "T0"),
+            ("1", "Alpha Electric", "Denver", "EC", "Active", "2999-01-01", "T1"),
+            ("1", "Alpha Electric", "Denver", "EC", "Active", "2999-01-01", "T2", "one more cell"),
+            ("2", "", "Denver", "EC", "Active", "2999-01-01"),
+        ),
+        "/b.csv": lines(
+            ("2", "", "Denver", "EC", "Active", "2999-01-01", "T3"),
+            ("3", "Beta Electric", "Boulder", "EC", "Active", "2999-01-01", "T4"),
+        ),
+    }
+    entry = table(
+        reader="table_file",
+        dataset=None,
+        base="https://data.example.com/a.csv",
+        more_files=["https://data.example.com/b.csv"],
+        header=HEADER,
+        repeats=True,
+        active_until="until",
+        columns={"address.city": "city", "size.trucks": "@rows", "facts.trucks": "truck"},
+    )
+    held = adapter(settings, lambda r: httpx.Response(200, text=files[r.url.path]), entry)
+    result = await call_adapter(held, SEARCH, {"industry": "electricians"})
+    assert names(result) == ["Alpha Electric", "Beta Electric"]
+    first = result.data["listings"][0]
+    assert first["size"] == {"trucks": 2} and first["facts"] == {"trucks": ["T1", "T2"]}
+    report = result.data["directories"][0]
+    assert report["publisher_total"] == 2 and report["people_left_out"] == 1
+    # The ended row stays out here too.
+    one = await call_adapter(held, GET, {"id": first["id"]})
+    assert one.data["listing"]["size"] == {"trucks": 2} and one.data["current"] is True
+
+
+@pytest.mark.parametrize(
+    "reply", ["<html>Blocked</html>", "{}", "[]", '{"error": "x"}', "", "no table here\n" * 9]
+)
+async def test_a_block_page_in_place_of_a_file_is_not_an_empty_list(
+    settings: Settings, reply: str
+) -> None:
+    entry = table(
+        reader="table_file",
+        dataset=None,
+        base="https://data.example.com/a.csv",
+        header=HEADER,
+        columns={"address.city": "city"},
+    )
+    held = adapter(settings, lambda _: httpx.Response(200, text=reply), entry)
+    with pytest.raises(UpstreamError):
+        await call_adapter(held, SEARCH, {"industry": "electricians"})
+
+
+async def test_one_company_with_many_old_rows_is_current(settings: Settings) -> None:
+    seen: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        where = request.url.params["$where"]
+        seen.append(where)
+        old = [row(1, until="2001-01-01") for _ in range(50)]
+        return httpx.Response(200, json=[row(1, until="2999-01-01")] if "`until`" in where else old)
+
+    entry = table(repeats=True, active_until="until")
+    held = adapter(settings, handler, entry)
+    one = await call_adapter(held, GET, {"id": "ex-electricians:1"})
+    assert one.data["current"] is True and len(seen) == 1
+
+
+async def test_quotes_and_wildcards_in_a_question_stay_text(settings: Settings) -> None:
+    seen: list[str] = []
+    held = adapter(settings, socrata([], seen), table(columns={"address.city": "city"}))
+    options = {"industry": "electricians", "place": "O'Fallon", "query": "a' OR 1=1 -- %"}
+    await call_adapter(held, SEARCH, options)
+    where = re.sub(r"'(?:[^']|'')*'", "?", seen[0])
+    assert "'" not in where and "1=1" not in where and "--" not in where
+
+
+async def test_a_row_knows_which_part_of_the_list_it_is_from(settings: Settings) -> None:
+    pages = {
+        "rows": "div.card",
+        "frame": "div.list",
+        "each": {"region": {"CO": "colorado", "UT": "utah"}},
+    }
+    key = [{"source": ["a@href"], "pattern": r"/member/(\d+)"}, "each.region"]
+    entry = cards(
+        base="https://movers.example.com/top-{region}-movers",
+        pages=pages,
+        key_column=key,
+        columns={"facts.worked_in": "each.region"},
+    )
+    held = adapter(settings, lambda _: page(*MEMBERS[:1]), entry)
+    result = await call_adapter(held, SEARCH, {"industry": "movers"})
+    assert [listing["id"] for listing in result.data["listings"]] == [
+        "ex-movers:1|CO",
+        "ex-movers:1|UT",
+    ]
+    assert result.data["listings"][1]["facts"] == {"worked_in": "UT"}
+
+
+@pytest.mark.parametrize(
+    "entry",
+    [
+        table(more_files=["https://data.example.com/b.csv"]),
+        table(columns={"size.trucks": "@rows"}, repeats=True),
+        table(reader="table_file", dataset=None, header=["number", "company"]),
+        table(reader="table_file", dataset=None, more_files=["https://other.example.com/b.csv"]),
+        cards(columns={"facts.part": "each.region"}),
+        cards(repeats=True),
+    ],
+)
+def test_file_settings_on_the_wrong_entry_are_refused(entry: dict[str, Any]) -> None:
+    with pytest.raises(ValidationError):
+        Directory.model_validate(entry)
+
+
+async def test_a_list_that_only_shares_the_code_says_so(settings: Settings) -> None:
+    trades = {"561720": {"words": ["residential cleaning"]}}
+    held = adapter(settings, member_site([]), cards(industries=trades))
+    asked = {"industry": "commercial cleaning"}
+    result = await call_adapter(held, SEARCH, asked)
+    assert "Check" in result.data["directories"][0]["trade_fit"]
+    found = await call_adapter(held, FIND, asked | {"status": "readable"})
+    assert "Check" in found.data["directories"][0]["fit"]
+
+
+async def test_text_dates_can_mark_a_current_row(settings: Settings) -> None:
+    seen: list[str] = []
+    entry = table(active_words={"updated": ["*-25", "*-26"]})
+    held = adapter(settings, socrata([row(1, updated="09-AUG-26")], seen), entry)
+    result = await call_adapter(held, SEARCH, {"industry": "electricians"})
+    assert result.data["count"] == 1
+    assert "contains(upper(`updated`),upper('-25'))" in seen[0]
+
+
+async def test_a_slow_count_does_not_lose_the_rows(
+    settings: Settings, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def never(*_: Any) -> dict[str, Any]:
+        await asyncio.sleep(60)
+        return {}
+
+    monkeypatch.setattr(readers, "_COUNT_SECONDS", 0.01)
+    monkeypatch.setattr(readers.Socrata, "_line", never)
+    held = adapter(settings, socrata([row(1)], []), table())
+    result = await call_adapter(held, SEARCH, {"industry": "electricians"})
+    assert result.data["count"] == 1
+    assert "publisher_total" not in result.data["directories"][0]
+    empty = adapter(settings, socrata([], []), table())
+    with pytest.raises(UpstreamError, match="not evidence"):
+        await call_adapter(empty, SEARCH, {"industry": "electricians"})

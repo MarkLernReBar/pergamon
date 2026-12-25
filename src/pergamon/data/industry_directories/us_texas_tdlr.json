@@ -1,0 +1,1800 @@
+[
+  {
+    "id": "tx-tow-companies",
+    "name": "Texas licensed tow truck companies",
+    "publisher": "Texas Department of Licensing and Regulation",
+    "homepage": "https://www.tdlr.texas.gov/LicenseSearch/licfile.asp",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "TX"
+    ],
+    "industries": {
+      "488410": {
+        "words": [
+          "tow truck companies",
+          "towing companies"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www.tdlr.texas.gov/dbproduction2/TowCompanies.csv",
+    "key_column": "CERTIFICATE_NUMBER",
+    "name_column": {
+      "source": [
+        "CUSTOMER_DBA_NAME",
+        "CUSTOMER_NAME"
+      ],
+      "first": true
+    },
+    "columns": {
+      "address.street": [
+        "SITE_ADDR1",
+        "SITE_ADDR2"
+      ],
+      "address.city": "SITE_CITY",
+      "address.region": "SITE_STATE",
+      "address.postal_code": {
+        "source": [
+          "SITE_ZIP_PREFIX"
+        ],
+        "pattern": "^(\\d{5}|[A-Za-z].*)"
+      },
+      "county": "SITE_COUNTY",
+      "phone": "PHONE",
+      "license.number": "CERTIFICATE_NUMBER",
+      "parent": {
+        "source": [
+          "CUSTOMER_NAME"
+        ],
+        "pattern": "(?i)^(.*\\b(?:L\\.?L\\.?C|INC|INCORPORATED|CORP|CORPORATION|COMPANY|CO|LTD|L\\.?P|LLP|LLLP|PLLC|LC|TRUST|SCHOOLS?|CHURCH|COUNTY|CITY OF|UNIVERSITY|CLUB|ASSOCIATION|ASSN|FOUNDATION|AUTHORITY)\\b.*)$"
+      },
+      "facts.insurer": "INSURANCE_COMPANY_NAME",
+      "facts.insurance_ends": {
+        "source": [
+          "CANCEL_EFF_DATE"
+        ],
+        "date": "%m/%d/%Y"
+      },
+      "size.trucks": {
+        "source": [
+          "VEH_COUNT"
+        ],
+        "blank": [
+          "0"
+        ]
+      }
+    },
+    "company_words": {
+      "CUSTOMER_NAME": [
+        "*TOW*",
+        "*RECOVER*",
+        "*WRECK*",
+        "*AUTO*",
+        "*TRUCK*",
+        "*SERVICE*",
+        "*GARAGE*",
+        "*MOTOR*",
+        "*TRANSPORT*",
+        "*ROAD*",
+        "*STORAGE*",
+        "*GROUP*",
+        "*ENTERPRISE*",
+        "*HAUL*",
+        "*DIESEL*",
+        "*COLLISION*",
+        "*BODY*",
+        "*TIRE*",
+        "*LOCK*",
+        "* LLC",
+        "* LLC *",
+        "* LLC,*",
+        "* L.L.C*",
+        "* INC",
+        "* INC.*",
+        "* INC *",
+        "* INCORPORATED*",
+        "* CORP*",
+        "* COMPANY*",
+        "* CO",
+        "* CO.*",
+        "* LTD*",
+        "* LP",
+        "* L.P*",
+        "* LLP*",
+        "* LLLP*",
+        "* PLLC*",
+        "* TRUST*",
+        "* ASSOC*",
+        "* ASSN*",
+        "* CLUB*",
+        "* PARTNERS*",
+        "* GROUP*",
+        "* CHURCH*",
+        "* COUNTY*",
+        "CITY OF*",
+        "* AUTHORITY*",
+        "* FOUNDATION*",
+        "* ENTERPRISES*"
+      ],
+      "CUSTOMER_DBA_NAME": [
+        "*TOW*",
+        "*RECOVER*",
+        "*WRECK*",
+        "*AUTO*",
+        "*TRUCK*",
+        "*SERVICE*",
+        "*GARAGE*",
+        "*MOTOR*",
+        "*TRANSPORT*",
+        "*ROAD*",
+        "*STORAGE*",
+        "*GROUP*",
+        "*ENTERPRISE*",
+        "*HAUL*",
+        "*DIESEL*",
+        "*COLLISION*",
+        "*BODY*",
+        "*TIRE*",
+        "*LOCK*",
+        "* LLC",
+        "* LLC *",
+        "* LLC,*",
+        "* L.L.C*",
+        "* INC",
+        "* INC.*",
+        "* INC *",
+        "* INCORPORATED*",
+        "* CORP*",
+        "* COMPANY*",
+        "* CO",
+        "* CO.*",
+        "* LTD*",
+        "* LP",
+        "* L.P*",
+        "* LLP*",
+        "* LLLP*",
+        "* PLLC*",
+        "* TRUST*",
+        "* ASSOC*",
+        "* ASSN*",
+        "* CLUB*",
+        "* PARTNERS*",
+        "* GROUP*",
+        "* CHURCH*",
+        "* COUNTY*",
+        "CITY OF*",
+        "* AUTHORITY*",
+        "* FOUNDATION*",
+        "* ENTERPRISES*"
+      ]
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone",
+      "license"
+    ],
+    "limits": "A truck counts only when it is on the insurance policy, so the number can be too low. An insurance end date can be a notice for the future. Companies under a personal name are left out as people. No website or email.",
+    "counted": 3622,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "tx-vehicle-storage-facilities",
+    "name": "Texas licensed vehicle storage facilities",
+    "publisher": "Texas Department of Licensing and Regulation",
+    "homepage": "https://www.tdlr.texas.gov/LicenseSearch/licfile.asp",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "TX"
+    ],
+    "industries": {
+      "488410": {
+        "words": [
+          "vehicle storage facilities",
+          "impound lots"
+        ]
+      },
+      "493190": {
+        "words": [
+          "vehicle storage lots"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www.tdlr.texas.gov/dbproduction2/VSFs.csv",
+    "key_column": "CERTIFICATE_NUMBER",
+    "name_column": {
+      "source": [
+        "CUSTOMER_DBA_NAME",
+        "CUSTOMER_NAME"
+      ],
+      "first": true
+    },
+    "columns": {
+      "address.street": [
+        "SITE_ADDR1",
+        "SITE_ADDR2"
+      ],
+      "address.city": "SITE_CITY",
+      "address.region": "SITE_STATE",
+      "address.postal_code": {
+        "source": [
+          "SITE_ZIP_PREFIX"
+        ],
+        "pattern": "^(\\d{5}|[A-Za-z].*)"
+      },
+      "county": "SITE_COUNTY",
+      "phone": "PHONE",
+      "license.number": "CERTIFICATE_NUMBER",
+      "parent": {
+        "source": [
+          "CUSTOMER_NAME"
+        ],
+        "pattern": "(?i)^(.*\\b(?:L\\.?L\\.?C|INC|INCORPORATED|CORP|CORPORATION|COMPANY|CO|LTD|L\\.?P|LLP|LLLP|PLLC|LC|TRUST|SCHOOLS?|CHURCH|COUNTY|CITY OF|UNIVERSITY|CLUB|ASSOCIATION|ASSN|FOUNDATION|AUTHORITY)\\b.*)$"
+      },
+      "facts.insurer": "INSURANCE_COMPANY_NAME",
+      "facts.insurance_ends": {
+        "source": [
+          "CANCEL_EFF_DATE"
+        ],
+        "date": "%m/%d/%Y"
+      }
+    },
+    "company_words": {
+      "CUSTOMER_NAME": [
+        "*TOW*",
+        "*RECOVER*",
+        "*WRECK*",
+        "*AUTO*",
+        "*TRUCK*",
+        "*SERVICE*",
+        "*GARAGE*",
+        "*MOTOR*",
+        "*TRANSPORT*",
+        "*ROAD*",
+        "*STORAGE*",
+        "*GROUP*",
+        "*ENTERPRISE*",
+        "*HAUL*",
+        "*DIESEL*",
+        "*COLLISION*",
+        "*BODY*",
+        "*TIRE*",
+        "*LOCK*",
+        "* LLC",
+        "* LLC *",
+        "* LLC,*",
+        "* L.L.C*",
+        "* INC",
+        "* INC.*",
+        "* INC *",
+        "* INCORPORATED*",
+        "* CORP*",
+        "* COMPANY*",
+        "* CO",
+        "* CO.*",
+        "* LTD*",
+        "* LP",
+        "* L.P*",
+        "* LLP*",
+        "* LLLP*",
+        "* PLLC*",
+        "* TRUST*",
+        "* ASSOC*",
+        "* ASSN*",
+        "* CLUB*",
+        "* PARTNERS*",
+        "* GROUP*",
+        "* CHURCH*",
+        "* COUNTY*",
+        "CITY OF*",
+        "* AUTHORITY*",
+        "* FOUNDATION*",
+        "* ENTERPRISES*"
+      ],
+      "CUSTOMER_DBA_NAME": [
+        "*TOW*",
+        "*RECOVER*",
+        "*WRECK*",
+        "*AUTO*",
+        "*TRUCK*",
+        "*SERVICE*",
+        "*GARAGE*",
+        "*MOTOR*",
+        "*TRANSPORT*",
+        "*ROAD*",
+        "*STORAGE*",
+        "*GROUP*",
+        "*ENTERPRISE*",
+        "*HAUL*",
+        "*DIESEL*",
+        "*COLLISION*",
+        "*BODY*",
+        "*TIRE*",
+        "*LOCK*",
+        "* LLC",
+        "* LLC *",
+        "* LLC,*",
+        "* L.L.C*",
+        "* INC",
+        "* INC.*",
+        "* INC *",
+        "* INCORPORATED*",
+        "* CORP*",
+        "* COMPANY*",
+        "* CO",
+        "* CO.*",
+        "* LTD*",
+        "* LP",
+        "* L.P*",
+        "* LLP*",
+        "* LLLP*",
+        "* PLLC*",
+        "* TRUST*",
+        "* ASSOC*",
+        "* ASSN*",
+        "* CLUB*",
+        "* PARTNERS*",
+        "* GROUP*",
+        "* CHURCH*",
+        "* COUNTY*",
+        "CITY OF*",
+        "* AUTHORITY*",
+        "* FOUNDATION*",
+        "* ENTERPRISES*"
+      ]
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone",
+      "license"
+    ],
+    "limits": "These lots keep towed vehicles. Most belong to a tow company that is also in tx-tow-companies. Facilities under a personal name are left out as people. No website or email.",
+    "counted": 1876,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "tx-massage-establishments",
+    "name": "Texas licensed massage establishments",
+    "publisher": "Texas Department of Licensing and Regulation",
+    "homepage": "https://www.tdlr.texas.gov/LicenseSearch/licfile.asp",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "TX"
+    ],
+    "industries": {
+      "812199": {
+        "words": [
+          "massage businesses",
+          "massage studios",
+          "massage spas"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www.tdlr.texas.gov/dbproduction2/vsMassageEstablishment.csv",
+    "key_column": "License Number",
+    "name_column": "Licensee",
+    "columns": {
+      "address.street": [
+        "Address 1",
+        "Address 2"
+      ],
+      "address.city": "City",
+      "address.region": "State",
+      "address.postal_code": {
+        "source": [
+          "Zip"
+        ],
+        "pattern": "^(\\d{5}|[A-Za-z].*)"
+      },
+      "county": {
+        "source": [
+          "County"
+        ],
+        "blank": [
+          "OUT OF STATE/UNKNOWN",
+          "OUT OF STATE",
+          "UNKNOWN"
+        ]
+      },
+      "phone": "Phone",
+      "license.number": "License Number",
+      "license.type": {
+        "source": [
+          "Profession"
+        ],
+        "case": "title"
+      },
+      "license.status": "License Status",
+      "license.expires": {
+        "source": [
+          "License Expiration Date"
+        ],
+        "date": "%m/%d/%Y"
+      }
+    },
+    "active": [
+      {
+        "column": "License Status",
+        "op": "in",
+        "value": [
+          "CURRENT",
+          "CURRENT ACTIVE",
+          "Current"
+        ]
+      }
+    ],
+    "active_until": {
+      "source": [
+        "License Expiration Date"
+      ],
+      "date": "%m/%d/%Y"
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone",
+      "license"
+    ],
+    "limits": "Massage therapists who work alone need no establishment license, so they are missing. A sole owner may trade under a personal name. No website or email.",
+    "counted": 3510,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "tx-laser-hair-removal-facilities",
+    "name": "Texas laser hair removal facilities",
+    "publisher": "Texas Department of Licensing and Regulation",
+    "homepage": "https://www.tdlr.texas.gov/LicenseSearch/licfile.asp",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "TX"
+    ],
+    "industries": {
+      "812199": {
+        "words": [
+          "laser hair removal clinics"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www.tdlr.texas.gov/dbproduction2/vsLaserHairFacility.csv",
+    "key_column": "License Number",
+    "name_column": "Licensee",
+    "columns": {
+      "address.street": [
+        "Address 1",
+        "Address 2"
+      ],
+      "address.city": "City",
+      "address.region": "State",
+      "address.postal_code": {
+        "source": [
+          "Zip"
+        ],
+        "pattern": "^(\\d{5}|[A-Za-z].*)"
+      },
+      "county": {
+        "source": [
+          "County"
+        ],
+        "blank": [
+          "OUT OF STATE/UNKNOWN",
+          "OUT OF STATE",
+          "UNKNOWN"
+        ]
+      },
+      "phone": "Phone",
+      "license.number": "License Number",
+      "license.type": {
+        "source": [
+          "Profession"
+        ],
+        "case": "title"
+      },
+      "license.status": "License Status",
+      "license.expires": {
+        "source": [
+          "License Expiration Date"
+        ],
+        "date": "%m/%d/%Y"
+      }
+    },
+    "active": [
+      {
+        "column": "License Status",
+        "op": "in",
+        "value": [
+          "CURRENT",
+          "CURRENT ACTIVE",
+          "Current"
+        ]
+      }
+    ],
+    "active_until": {
+      "source": [
+        "License Expiration Date"
+      ],
+      "date": "%m/%d/%Y"
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone",
+      "license"
+    ],
+    "limits": "Only the laser hair removal license. It does not say what else a clinic offers. A sole owner may trade under a personal name. No website or email.",
+    "counted": 410,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "tx-mold-remediation-companies",
+    "name": "Texas licensed mold remediation companies",
+    "publisher": "Texas Department of Licensing and Regulation",
+    "homepage": "https://www.tdlr.texas.gov/LicenseSearch/licfile.asp",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "TX"
+    ],
+    "industries": {
+      "562910": {
+        "words": [
+          "mold remediation companies",
+          "mold removal companies"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www.tdlr.texas.gov/dbproduction2/vsMoldRemediationCompany.csv",
+    "key_column": "License Number",
+    "name_column": "Licensee",
+    "columns": {
+      "address.street": [
+        "Address 1",
+        "Address 2"
+      ],
+      "address.city": "City",
+      "address.region": "State",
+      "address.postal_code": {
+        "source": [
+          "Zip"
+        ],
+        "pattern": "^(\\d{5}|[A-Za-z].*)"
+      },
+      "county": {
+        "source": [
+          "County"
+        ],
+        "blank": [
+          "OUT OF STATE/UNKNOWN",
+          "OUT OF STATE",
+          "UNKNOWN"
+        ]
+      },
+      "phone": "Phone",
+      "license.number": "License Number",
+      "license.type": {
+        "source": [
+          "Profession"
+        ],
+        "case": "title"
+      },
+      "license.status": "License Status",
+      "license.expires": {
+        "source": [
+          "License Expiration Date"
+        ],
+        "date": "%m/%d/%Y"
+      }
+    },
+    "active": [
+      {
+        "column": "License Status",
+        "op": "in",
+        "value": [
+          "CURRENT",
+          "CURRENT ACTIVE",
+          "Current"
+        ]
+      }
+    ],
+    "active_until": {
+      "source": [
+        "License Expiration Date"
+      ],
+      "date": "%m/%d/%Y"
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone",
+      "license"
+    ],
+    "limits": "Mold inspectors are in tx-mold-assessment-companies. A sole owner may trade under a personal name. No website or email.",
+    "counted": 491,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "tx-mold-assessment-companies",
+    "name": "Texas licensed mold assessment companies",
+    "publisher": "Texas Department of Licensing and Regulation",
+    "homepage": "https://www.tdlr.texas.gov/LicenseSearch/licfile.asp",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "TX"
+    ],
+    "industries": {
+      "541620": {
+        "words": [
+          "mold inspection companies",
+          "mold assessment companies"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www.tdlr.texas.gov/dbproduction2/vsMoldAssessmentCompany.csv",
+    "key_column": "License Number",
+    "name_column": "Licensee",
+    "columns": {
+      "address.street": [
+        "Address 1",
+        "Address 2"
+      ],
+      "address.city": "City",
+      "address.region": "State",
+      "address.postal_code": {
+        "source": [
+          "Zip"
+        ],
+        "pattern": "^(\\d{5}|[A-Za-z].*)"
+      },
+      "county": {
+        "source": [
+          "County"
+        ],
+        "blank": [
+          "OUT OF STATE/UNKNOWN",
+          "OUT OF STATE",
+          "UNKNOWN"
+        ]
+      },
+      "phone": "Phone",
+      "license.number": "License Number",
+      "license.type": {
+        "source": [
+          "Profession"
+        ],
+        "case": "title"
+      },
+      "license.status": "License Status",
+      "license.expires": {
+        "source": [
+          "License Expiration Date"
+        ],
+        "date": "%m/%d/%Y"
+      }
+    },
+    "active": [
+      {
+        "column": "License Status",
+        "op": "in",
+        "value": [
+          "CURRENT",
+          "CURRENT ACTIVE",
+          "Current"
+        ]
+      }
+    ],
+    "active_until": {
+      "source": [
+        "License Expiration Date"
+      ],
+      "date": "%m/%d/%Y"
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone",
+      "license"
+    ],
+    "limits": "Companies that remove mold are in tx-mold-remediation-companies. A sole owner may trade under a personal name. No website or email.",
+    "counted": 213,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "tx-mold-laboratories",
+    "name": "Texas licensed mold analysis laboratories",
+    "publisher": "Texas Department of Licensing and Regulation",
+    "homepage": "https://www.tdlr.texas.gov/LicenseSearch/licfile.asp",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "TX"
+    ],
+    "industries": {
+      "541380": {
+        "words": [
+          "mold testing laboratories",
+          "environmental testing laboratories"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www.tdlr.texas.gov/dbproduction2/vsMoldAnalysisLaboratory.csv",
+    "key_column": "License Number",
+    "name_column": "Licensee",
+    "columns": {
+      "address.street": [
+        "Address 1",
+        "Address 2"
+      ],
+      "address.city": "City",
+      "address.region": "State",
+      "address.postal_code": {
+        "source": [
+          "Zip"
+        ],
+        "pattern": "^(\\d{5}|[A-Za-z].*)"
+      },
+      "county": {
+        "source": [
+          "County"
+        ],
+        "blank": [
+          "OUT OF STATE/UNKNOWN",
+          "OUT OF STATE",
+          "UNKNOWN"
+        ]
+      },
+      "phone": "Phone",
+      "license.number": "License Number",
+      "license.type": {
+        "source": [
+          "Profession"
+        ],
+        "case": "title"
+      },
+      "license.status": "License Status",
+      "license.expires": {
+        "source": [
+          "License Expiration Date"
+        ],
+        "date": "%m/%d/%Y"
+      }
+    },
+    "active": [
+      {
+        "column": "License Status",
+        "op": "in",
+        "value": [
+          "CURRENT",
+          "CURRENT ACTIVE",
+          "Current"
+        ]
+      }
+    ],
+    "active_until": {
+      "source": [
+        "License Expiration Date"
+      ],
+      "date": "%m/%d/%Y"
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone",
+      "license"
+    ],
+    "limits": "Only laboratories with a Texas mold license. Many are in other states. No website or email.",
+    "counted": 62,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "tx-prosthetics-facilities",
+    "name": "Texas accredited prosthetics and orthotics facilities",
+    "publisher": "Texas Department of Licensing and Regulation",
+    "homepage": "https://www.tdlr.texas.gov/LicenseSearch/licfile.asp",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "TX"
+    ],
+    "industries": {
+      "456199": {
+        "words": [
+          "prosthetics clinics",
+          "orthotics clinics",
+          "orthopedic brace suppliers"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www.tdlr.texas.gov/dbproduction2/vsLicensedProsthetistOrthotistFacility.csv",
+    "key_column": "License Number",
+    "name_column": "Licensee",
+    "columns": {
+      "address.street": [
+        "Address 1",
+        "Address 2"
+      ],
+      "address.city": "City",
+      "address.region": "State",
+      "address.postal_code": {
+        "source": [
+          "Zip"
+        ],
+        "pattern": "^(\\d{5}|[A-Za-z].*)"
+      },
+      "county": {
+        "source": [
+          "County"
+        ],
+        "blank": [
+          "OUT OF STATE/UNKNOWN",
+          "OUT OF STATE",
+          "UNKNOWN"
+        ]
+      },
+      "phone": "Phone",
+      "license.number": "License Number",
+      "license.type": {
+        "source": [
+          "Profession"
+        ],
+        "case": "title"
+      },
+      "license.status": "License Status",
+      "license.expires": {
+        "source": [
+          "License Expiration Date"
+        ],
+        "date": "%m/%d/%Y"
+      }
+    },
+    "active": [
+      {
+        "column": "License Status",
+        "op": "in",
+        "value": [
+          "CURRENT",
+          "CURRENT ACTIVE",
+          "Current"
+        ]
+      }
+    ],
+    "active_until": {
+      "source": [
+        "License Expiration Date"
+      ],
+      "date": "%m/%d/%Y"
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone",
+      "license"
+    ],
+    "limits": "A company with several offices has a row for each. No website or email.",
+    "counted": 250,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "tx-massage-and-laser-schools",
+    "name": "Texas massage schools and laser and mold training providers",
+    "publisher": "Texas Department of Licensing and Regulation",
+    "homepage": "https://www.tdlr.texas.gov/LicenseSearch/licfile.asp",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "TX"
+    ],
+    "industries": {
+      "611519": {
+        "words": [
+          "massage schools",
+          "massage therapy schools"
+        ],
+        "where": {
+          "Profession": "MASSAGE THERAPY EDUCATIONAL PROGRAM"
+        }
+      },
+      "611430": {
+        "words": [
+          "laser hair removal training providers",
+          "mold training providers"
+        ],
+        "where": {
+          "Profession": [
+            "LASER HAIR REMOVAL TRAINING PROVIDER",
+            "MOLD TRAINING PROVIDER"
+          ]
+        }
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www.tdlr.texas.gov/dbproduction2/vsMassageSchool.csv",
+    "key_column": "License Number",
+    "name_column": "Licensee",
+    "columns": {
+      "address.street": [
+        "Address 1",
+        "Address 2"
+      ],
+      "address.city": "City",
+      "address.region": "State",
+      "address.postal_code": {
+        "source": [
+          "Zip"
+        ],
+        "pattern": "^(\\d{5}|[A-Za-z].*)"
+      },
+      "county": {
+        "source": [
+          "County"
+        ],
+        "blank": [
+          "OUT OF STATE/UNKNOWN",
+          "OUT OF STATE",
+          "UNKNOWN"
+        ]
+      },
+      "phone": "Phone",
+      "license.number": "License Number",
+      "license.type": {
+        "source": [
+          "Profession"
+        ],
+        "case": "title"
+      },
+      "license.status": "License Status",
+      "license.expires": {
+        "source": [
+          "License Expiration Date"
+        ],
+        "date": "%m/%d/%Y"
+      }
+    },
+    "active": [
+      {
+        "column": "License Status",
+        "op": "in",
+        "value": [
+          "CURRENT",
+          "CURRENT ACTIVE",
+          "Current"
+        ]
+      }
+    ],
+    "active_until": {
+      "source": [
+        "License Expiration Date"
+      ],
+      "date": "%m/%d/%Y"
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone",
+      "license"
+    ],
+    "more_files": [
+      "https://www.tdlr.texas.gov/dbproduction2/vsLaserHairRemovalTrainingProvider.csv",
+      "https://www.tdlr.texas.gov/dbproduction2/vsMoldTrainingProvider.csv"
+    ],
+    "limits": "Beauty and barber schools are in tx-licensed-trades. No website or email.",
+    "counted": 135,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "tx-driver-education-schools",
+    "name": "Texas driver education schools",
+    "publisher": "Texas Department of Licensing and Regulation",
+    "homepage": "https://www.tdlr.texas.gov/LicenseSearch/licfile.asp",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "TX"
+    ],
+    "industries": {
+      "611692": {
+        "words": [
+          "driving schools",
+          "driver education schools",
+          "drivers ed"
+        ],
+        "where": {
+          "Profession": [
+            "DRIVER EDUCATION PROVIDER - PRIMARY",
+            "DRIVER EDUCATION PROVIDER - BRANCH",
+            "ONLINE ONLY DRIVER EDUCATION PROVIDER",
+            "PARENT TAUGHT"
+          ]
+        }
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www.tdlr.texas.gov/dbproduction2/vsDriverEduProvider.csv",
+    "key_column": "License Number",
+    "name_column": "Licensee",
+    "columns": {
+      "address.street": [
+        "Address 1",
+        "Address 2"
+      ],
+      "address.city": "City",
+      "address.region": "State",
+      "address.postal_code": {
+        "source": [
+          "Zip"
+        ],
+        "pattern": "^(\\d{5}|[A-Za-z].*)"
+      },
+      "county": {
+        "source": [
+          "County"
+        ],
+        "blank": [
+          "OUT OF STATE/UNKNOWN",
+          "OUT OF STATE",
+          "UNKNOWN"
+        ]
+      },
+      "phone": "Phone",
+      "license.number": "License Number",
+      "license.type": {
+        "source": [
+          "Profession"
+        ],
+        "case": "title"
+      },
+      "license.status": "License Status",
+      "license.expires": {
+        "source": [
+          "License Expiration Date"
+        ],
+        "date": "%m/%d/%Y"
+      }
+    },
+    "active": [
+      {
+        "column": "License Status",
+        "op": "in",
+        "value": [
+          "CURRENT",
+          "CURRENT ACTIVE",
+          "Current"
+        ]
+      }
+    ],
+    "active_until": {
+      "source": [
+        "License Expiration Date"
+      ],
+      "date": "%m/%d/%Y"
+    },
+    "always": [
+      "name",
+      "city",
+      "phone",
+      "license"
+    ],
+    "more_files": [
+      "https://www.tdlr.texas.gov/dbproduction2/vsDriverEduProviderBranch.csv"
+    ],
+    "only_trades": true,
+    "limits": "Public schools that teach their own students are left out. A branch has a row of its own. Only branches have a street, because the file leaves it out for main offices. A sole owner may trade under a personal name. No website or email.",
+    "counted": 622,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "tx-driving-safety-schools",
+    "name": "Texas driving safety course providers",
+    "publisher": "Texas Department of Licensing and Regulation",
+    "homepage": "https://www.tdlr.texas.gov/LicenseSearch/licfile.asp",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "TX"
+    ],
+    "industries": {
+      "611692": {
+        "words": [
+          "defensive driving schools",
+          "driving safety schools",
+          "traffic schools"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www.tdlr.texas.gov/dbproduction2/vsDriverSafetyProvider.csv",
+    "key_column": "License Number",
+    "name_column": "Licensee",
+    "columns": {
+      "address.street": [
+        "Address 1",
+        "Address 2"
+      ],
+      "address.city": "City",
+      "address.region": "State",
+      "address.postal_code": {
+        "source": [
+          "Zip"
+        ],
+        "pattern": "^(\\d{5}|[A-Za-z].*)"
+      },
+      "county": {
+        "source": [
+          "County"
+        ],
+        "blank": [
+          "OUT OF STATE/UNKNOWN",
+          "OUT OF STATE",
+          "UNKNOWN"
+        ]
+      },
+      "phone": "Phone",
+      "license.number": "License Number",
+      "license.type": {
+        "source": [
+          "Profession"
+        ],
+        "case": "title"
+      },
+      "license.status": "License Status",
+      "license.expires": {
+        "source": [
+          "License Expiration Date"
+        ],
+        "date": "%m/%d/%Y"
+      }
+    },
+    "active": [
+      {
+        "column": "License Status",
+        "op": "in",
+        "value": [
+          "CURRENT",
+          "CURRENT ACTIVE",
+          "Current"
+        ]
+      }
+    ],
+    "active_until": {
+      "source": [
+        "License Expiration Date"
+      ],
+      "date": "%m/%d/%Y"
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone",
+      "license"
+    ],
+    "limits": "Many are online brands of the same company. A sole owner may trade under a personal name. No website or email.",
+    "counted": 509,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "tx-court-ordered-education-programs",
+    "name": "Texas court-ordered education programs",
+    "publisher": "Texas Department of Licensing and Regulation",
+    "homepage": "https://www.tdlr.texas.gov/LicenseSearch/licfile.asp",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "TX"
+    ],
+    "industries": {
+      "624190": {
+        "words": [
+          "DWI education programs",
+          "drug offender education programs",
+          "court-ordered education programs"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www.tdlr.texas.gov/dbproduction2/vsCourtOrderedPrograms.csv",
+    "key_column": "License Number",
+    "name_column": "Licensee",
+    "columns": {
+      "address.street": [
+        "Address 1",
+        "Address 2"
+      ],
+      "address.city": "City",
+      "address.region": "State",
+      "address.postal_code": {
+        "source": [
+          "Zip"
+        ],
+        "pattern": "^(\\d{5}|[A-Za-z].*)"
+      },
+      "county": {
+        "source": [
+          "County"
+        ],
+        "blank": [
+          "OUT OF STATE/UNKNOWN",
+          "OUT OF STATE",
+          "UNKNOWN"
+        ]
+      },
+      "phone": "Phone",
+      "license.number": "License Number",
+      "license.type": {
+        "source": [
+          "Profession"
+        ],
+        "values": {
+          "AEPM COURT-ORDERED PROVIDER": "Alcohol education for minors",
+          "DOEP COURT-ORDERED PROVIDER": "Drug offender education",
+          "DOEP/AEPM COURT-ORDERED PROVIDER": "Drug offender education, Alcohol education for minors",
+          "DOEP/DWIE COURT-ORDERED PROVIDER": "Drug offender education, DWI education",
+          "DOEP/DWIE/AEPM COURT-ORDERED PROVIDER": "Drug offender education, DWI education, Alcohol education for minors",
+          "DOEP/DWII COURT-ORDERED PROVIDER": "Drug offender education, DWI intervention",
+          "DWIE COURT-ORDERED PROVIDER": "DWI education",
+          "DWIE/AEPM COURT-ORDERED PROVIDER": "DWI education, Alcohol education for minors",
+          "DWIE/DOEP COURT-ORDERED PROVIDER": "DWI education, Drug offender education",
+          "DWIE/DOEP/AEPM COURT-ORDERED PROVIDER": "DWI education, Drug offender education, Alcohol education for minors",
+          "DWIE/DOEP/DWII COURT-ORDERED PROVIDER": "DWI education, Drug offender education, DWI intervention",
+          "DWIE/DOEP/DWII/AEPM COURT-ORDERED PROVIDER": "DWI education, Drug offender education, DWI intervention, Alcohol education for minors",
+          "DWIE/DWII COURT-ORDERED PROVIDER": "DWI education, DWI intervention",
+          "DWIE/DWII/AEPM/DOEP COURT-ORDERED PROVIDER": "DWI education, DWI intervention, Alcohol education for minors, Drug offender education",
+          "DWIE/DWII/DOEP COURT-ORDERED PROVIDER": "DWI education, DWI intervention, Drug offender education",
+          "DWIE/DWII/DOEP/AEPM COURT-ORDERED PROVIDER": "DWI education, DWI intervention, Drug offender education, Alcohol education for minors",
+          "DWII COURT-ORDERED PROVIDER": "DWI intervention",
+          "DWII/AEPM COURT-ORDERED PROVIDER": "DWI intervention, Alcohol education for minors",
+          "DWII/DOEP COURT-ORDERED PROVIDER": "DWI intervention, Drug offender education",
+          "DWII/DOEP/DWIE COURT-ORDERED PROVIDER": "DWI intervention, Drug offender education, DWI education",
+          "DWII/DOEP/DWIE/AEPM COURT-ORDERED PROVIDER": "DWI intervention, Drug offender education, DWI education, Alcohol education for minors",
+          "DWII/DWIE COURT-ORDERED PROVIDER": "DWI intervention, DWI education",
+          "DWII/DWIE/DOEP COURT-ORDERED PROVIDER": "DWI intervention, DWI education, Drug offender education"
+        }
+      },
+      "license.status": "License Status",
+      "license.expires": {
+        "source": [
+          "License Expiration Date"
+        ],
+        "date": "%m/%d/%Y"
+      }
+    },
+    "active": [
+      {
+        "column": "License Status",
+        "op": "in",
+        "value": [
+          "CURRENT",
+          "CURRENT ACTIVE",
+          "Current"
+        ]
+      }
+    ],
+    "active_until": {
+      "source": [
+        "License Expiration Date"
+      ],
+      "date": "%m/%d/%Y"
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone",
+      "license"
+    ],
+    "limits": "One provider can have a license for each program. Some are public agencies. A sole owner may trade under a personal name. No website or email.",
+    "counted": 284,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "tx-residential-solar-retailers",
+    "name": "Texas registered residential solar retailers",
+    "publisher": "Texas Department of Licensing and Regulation",
+    "homepage": "https://www.tdlr.texas.gov/LicenseSearch/licfile.asp",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "TX"
+    ],
+    "industries": {
+      "238210": {
+        "words": [
+          "solar companies",
+          "residential solar companies",
+          "solar panel sellers"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www.tdlr.texas.gov/dbproduction2/vsResidentialSolarRetailers.csv",
+    "key_column": "License Number",
+    "name_column": "Licensee",
+    "columns": {
+      "address.street": [
+        "Address1",
+        "Address2"
+      ],
+      "address.city": "City",
+      "address.region": "State",
+      "address.postal_code": {
+        "source": [
+          "Zip"
+        ],
+        "pattern": "^(\\d{5}|[A-Za-z].*)"
+      },
+      "county": {
+        "source": [
+          "County"
+        ],
+        "blank": [
+          "OUT OF STATE/UNKNOWN",
+          "OUT OF STATE",
+          "UNKNOWN"
+        ]
+      },
+      "phone": "Phone",
+      "license.number": "License Number",
+      "license.type": {
+        "source": [
+          "Client"
+        ],
+        "case": "title"
+      },
+      "license.status": "License Status",
+      "license.expires": {
+        "source": [
+          "License Expiration Date"
+        ],
+        "date": "%m/%d/%Y"
+      }
+    },
+    "active": [
+      {
+        "column": "License Status",
+        "op": "in",
+        "value": [
+          "CURRENT",
+          "CURRENT ACTIVE",
+          "Current"
+        ]
+      }
+    ],
+    "active_until": {
+      "source": [
+        "License Expiration Date"
+      ],
+      "date": "%m/%d/%Y"
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone",
+      "license"
+    ],
+    "limits": "The registration is new, so the list is still growing. It covers companies that sell or lease home solar systems, and some do not install them. No website or email.",
+    "counted": 93,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "tx-ev-charging-providers",
+    "name": "Texas electric vehicle charging providers",
+    "publisher": "Texas Department of Licensing and Regulation",
+    "homepage": "https://www.tdlr.texas.gov/LicenseSearch/licfile.asp",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "TX"
+    ],
+    "industries": {
+      "457120": {
+        "words": [
+          "EV charging companies",
+          "electric vehicle charging stations"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www.tdlr.texas.gov/dbproduction2/vsEVSupplyProvider.csv",
+    "key_column": "License Number",
+    "name_column": "Licensee",
+    "columns": {
+      "address.street": [
+        "Address 1",
+        "Address 2"
+      ],
+      "address.city": "City",
+      "address.region": "State",
+      "address.postal_code": {
+        "source": [
+          "Zip"
+        ],
+        "pattern": "^(\\d{5}|[A-Za-z].*)"
+      },
+      "county": {
+        "source": [
+          "County"
+        ],
+        "blank": [
+          "OUT OF STATE/UNKNOWN",
+          "OUT OF STATE",
+          "UNKNOWN"
+        ]
+      },
+      "phone": "Phone",
+      "license.number": "License Number",
+      "license.type": {
+        "source": [
+          "Profession"
+        ],
+        "case": "title"
+      },
+      "license.status": "License Status",
+      "license.expires": {
+        "source": [
+          "License Expiration Date"
+        ],
+        "date": "%m/%d/%Y"
+      }
+    },
+    "active": [
+      {
+        "column": "License Status",
+        "op": "in",
+        "value": [
+          "CURRENT",
+          "CURRENT ACTIVE",
+          "Current"
+        ]
+      }
+    ],
+    "active_until": {
+      "source": [
+        "License Expiration Date"
+      ],
+      "date": "%m/%d/%Y"
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone",
+      "license"
+    ],
+    "limits": "One row for each provider, not for each charging station. Businesses that charge no fee need no license. No website or email.",
+    "counted": 59,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "tx-ride-share-companies",
+    "name": "Texas transportation network companies",
+    "publisher": "Texas Department of Licensing and Regulation",
+    "homepage": "https://www.tdlr.texas.gov/LicenseSearch/licfile.asp",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "TX"
+    ],
+    "industries": {
+      "485310": {
+        "words": [
+          "ride share companies",
+          "transportation network companies",
+          "ride hailing companies"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www.tdlr.texas.gov/dbproduction2/vsTransportation.csv",
+    "key_column": "License Number",
+    "name_column": "Licensee",
+    "columns": {
+      "address.street": [
+        "Address 1",
+        "Address 2"
+      ],
+      "address.city": "City",
+      "address.region": "State",
+      "address.postal_code": {
+        "source": [
+          "Zip"
+        ],
+        "pattern": "^(\\d{5}|[A-Za-z].*)"
+      },
+      "county": {
+        "source": [
+          "County"
+        ],
+        "blank": [
+          "OUT OF STATE/UNKNOWN",
+          "OUT OF STATE",
+          "UNKNOWN"
+        ]
+      },
+      "phone": "Phone",
+      "license.number": "License Number",
+      "license.type": {
+        "source": [
+          "Profession"
+        ],
+        "case": "title"
+      },
+      "license.status": "License Status",
+      "license.expires": {
+        "source": [
+          "License Expiration Date"
+        ],
+        "date": "%m/%d/%Y"
+      }
+    },
+    "active": [
+      {
+        "column": "License Status",
+        "op": "in",
+        "value": [
+          "CURRENT",
+          "CURRENT ACTIVE",
+          "Current"
+        ]
+      }
+    ],
+    "active_until": {
+      "source": [
+        "License Expiration Date"
+      ],
+      "date": "%m/%d/%Y"
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone",
+      "license"
+    ],
+    "limits": "Only companies that connect riders with drivers through an app. Taxi and limousine companies are not in this list. No website or email.",
+    "counted": 19,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "tx-gas-stations",
+    "name": "Texas gas stations and other sites with registered fuel pumps",
+    "publisher": "Texas Department of Licensing and Regulation",
+    "homepage": "https://www.tdlr.texas.gov/LicenseSearch/licfile.asp",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "TX"
+    ],
+    "industries": {
+      "4571": {
+        "words": [
+          "gas stations",
+          "fuel stations"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www.tdlr.texas.gov/dbproduction2/ltfmqdvc.csv",
+    "key_column": "LICENSE NUMBER",
+    "name_column": "BUSINESS NAME",
+    "columns": {
+      "address.street": "BUSINESS ADDRESS-LINE1",
+      "address.city": {
+        "source": [
+          "BUSINESS CITY, STATE ZIP"
+        ],
+        "pattern": "^(.*?),?\\s+[A-Za-z]{2}\\s+\\d"
+      },
+      "address.region": {
+        "source": [
+          "BUSINESS CITY, STATE ZIP"
+        ],
+        "pattern": "\\s([A-Za-z]{2})\\s+\\d",
+        "case": "upper"
+      },
+      "address.postal_code": "BUSINESS ZIP",
+      "county": {
+        "source": [
+          "BUSINESS COUNTY"
+        ],
+        "blank": [
+          "OUT OF STATE"
+        ]
+      },
+      "phone": {
+        "source": [
+          "BUSINESS PHONE"
+        ],
+        "pattern": "^(\\d{10})"
+      },
+      "license.number": "LICENSE NUMBER",
+      "license.expires": {
+        "source": [
+          "LICENSE EXPIRATION DATE"
+        ],
+        "date": "%m/%d/%Y"
+      }
+    },
+    "active_until": {
+      "source": [
+        "LICENSE EXPIRATION DATE"
+      ],
+      "date": "%m/%d/%Y"
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "license"
+    ],
+    "limits": "The registration covers fuel pumps, so truck stops, stores, marinas and some fleet yards are included. It does not name the owner. Six of ten sites have no phone. No website or email.",
+    "counted": 13006,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "tx-motor-fuel-suppliers",
+    "name": "Texas motor fuel suppliers",
+    "publisher": "Texas Department of Licensing and Regulation",
+    "homepage": "https://www.tdlr.texas.gov/LicenseSearch/licfile.asp",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "TX"
+    ],
+    "industries": {
+      "424710": {
+        "words": [
+          "fuel suppliers",
+          "fuel terminals"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www.tdlr.texas.gov/dbproduction2/ltfmqmfs.csv",
+    "key_column": "LICENSE NUMBER",
+    "name_column": "BUSINESS NAME",
+    "columns": {
+      "address.street": "BUSINESS ADDRESS-LINE1",
+      "address.city": {
+        "source": [
+          "BUSINESS CITY, STATE ZIP"
+        ],
+        "pattern": "^(.*?),?\\s+[A-Za-z]{2}\\s+\\d"
+      },
+      "address.region": {
+        "source": [
+          "BUSINESS CITY, STATE ZIP"
+        ],
+        "pattern": "\\s([A-Za-z]{2})\\s+\\d",
+        "case": "upper"
+      },
+      "address.postal_code": "BUSINESS ZIP",
+      "county": {
+        "source": [
+          "BUSINESS COUNTY"
+        ],
+        "blank": [
+          "OUT OF STATE"
+        ]
+      },
+      "phone": {
+        "source": [
+          "BUSINESS PHONE"
+        ],
+        "pattern": "^(\\d{10})"
+      },
+      "license.number": "LICENSE NUMBER",
+      "license.expires": {
+        "source": [
+          "LICENSE EXPIRATION DATE"
+        ],
+        "date": "%m/%d/%Y"
+      }
+    },
+    "active_until": {
+      "source": [
+        "LICENSE EXPIRATION DATE"
+      ],
+      "date": "%m/%d/%Y"
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone",
+      "license"
+    ],
+    "limits": "One row for each supplier license. Fuel distributors are in tx-licensed-trades. No website or email.",
+    "counted": 80,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "tx-used-auto-parts-recyclers",
+    "name": "Texas used automotive parts recyclers",
+    "publisher": "Texas Department of Licensing and Regulation",
+    "homepage": "https://data.texas.gov/d/7358-krk7",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "TX"
+    ],
+    "industries": {
+      "423140": {
+        "words": [
+          "auto salvage yards",
+          "junkyards",
+          "used auto parts recyclers"
+        ],
+        "where": {
+          "license_type": "Used Automotive Parts Recycler"
+        }
+      }
+    },
+    "reader": "socrata",
+    "base": "https://data.texas.gov",
+    "dataset": "7358-krk7",
+    "key_column": [
+      "license_type",
+      "license_number"
+    ],
+    "name_column": "business_name",
+    "columns": {
+      "county": "business_county",
+      "license.number": "license_number",
+      "license.type": "license_type",
+      "license.expires": {
+        "source": [
+          "license_expiration_date_mmddccyy"
+        ],
+        "date": "%m/%d/%Y"
+      }
+    },
+    "active": [
+      {
+        "column": "license_type",
+        "op": "eq",
+        "value": "Used Automotive Parts Recycler"
+      }
+    ],
+    "active_until": {
+      "source": [
+        "license_expiration_date_mmddccyy"
+      ],
+      "date": "%m/%d/%Y"
+    },
+    "companies_only": [
+      {
+        "column": "business_name",
+        "op": "not_null"
+      }
+    ],
+    "always": [
+      "name",
+      "county",
+      "license"
+    ],
+    "limits": "The table gives only the name, the county and the license. No street, city, phone or website. A sole owner may trade under a personal name.",
+    "counted": 578,
+    "counted_on": "2026-12-25"
+  }
+]

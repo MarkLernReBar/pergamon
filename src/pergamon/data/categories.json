@@ -27,7 +27,10 @@
         "startup",
         "Y Combinator",
         "Form 990",
-        "nonprofit pay"
+        "nonprofit pay",
+        "company owners",
+        "UCC",
+        "lien"
       ],
       "example_question": "Find a company's public directory profile, phone and listed contacts.",
       "providers": [
@@ -58,7 +61,8 @@
         "overture-places",
         "fmcsa-fleets",
         "yc-companies",
-        "nonprofit-filings"
+        "nonprofit-filings",
+        "connecticut-registry"
       ]
     },
     {
@@ -105,7 +109,10 @@
         "consumer complaints",
         "market size",
         "NAICS",
-        "number of businesses"
+        "number of businesses",
+        "SBA loan",
+        "PPP loan",
+        "small business loan"
       ],
       "example_question": "Read a company's SEC filing or check bank, exchange-rate or macro statistics.",
       "providers": [
@@ -130,7 +137,8 @@
         "treasury-fiscaldata",
         "worldbank",
         "sec-fulltext",
-        "census-business-counts"
+        "census-business-counts",
+        "sba-loans"
       ]
     },
     {

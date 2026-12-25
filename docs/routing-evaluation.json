@@ -153,7 +153,7 @@
         "results": [
           "business-licenses/businesses.search",
           "business-licenses/contractors.washington",
-          "ares-cz/organizations.get"
+          "connecticut-registry/businesses.get"
         ],
         "rank": 1,
         "correct": true
@@ -641,8 +641,8 @@
         ],
         "results": [
           "chess/players.get",
-          "orcid/people.get",
-          "allbiz/profiles.get"
+          "allbiz/profiles.get",
+          "bbb/profiles.get"
         ],
         "rank": 1,
         "correct": true
@@ -845,8 +845,7 @@
         ],
         "results": [
           "cfpb-complaints/complaints.aggregate",
-          "cfpb-complaints/complaints.search",
-          "eonet/categories.list"
+          "cfpb-complaints/complaints.search"
         ],
         "rank": 1,
         "correct": true
@@ -2094,7 +2093,7 @@
         "results": [
           "brreg-enhetsregisteret/companies.search",
           "brreg-enhetsregisteret/companies.get",
-          "fr-recherche-entreprises/companies.search"
+          "connecticut-registry/businesses.get"
         ],
         "rank": 1,
         "correct": true
@@ -2979,7 +2978,7 @@
         "results": [
           "nonprofit-filings/organizations.get",
           "sec/companies.revenue",
-          "nonprofit-filings/filings.search"
+          "sec-form-d/offerings.search"
         ],
         "rank": null,
         "correct": false

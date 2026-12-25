@@ -209,6 +209,23 @@
    "exclude": "\\b(?:nonprofits?|charit\\w+|fundraisers?|grants?|nih|crypto|protein|weather|flag|exception|errors?)\\b"
   },
   {
+   "id": "small_loans",
+   "label": "Small companies that borrowed with an SBA loan",
+   "ask": "Restaurants in Austin that just got an SBA loan",
+   "routes": [
+    "sba-loans:loans.search",
+    "sba-loans:loans.rank",
+    "sba-loans:ppp_loans.search"
+   ],
+   "needs": null,
+   "limits": "US 7(a) and 504 loans since October 1990, updated each quarter, with lender, amount, industry, franchise and jobs supported. No phone, email or contact name. PPP loans show the employees reported in 2020 or 2021, only for loans of $150,000 and more.",
+   "match": [
+    "\\b(?:sba|ppp|paycheck protection|small business administration)\\b",
+    "\\b(?:small business|7\\(a\\)|504) loans?\\b"
+   ],
+   "exclude": "\\b(?:certif\\w+|size standards?|set[- ]asides?|protein|polymer|purchasing power|public[- ]private|npm|package|network|papers?|contracts?)\\b"
+  },
+  {
    "id": "startups",
    "label": "Startups by industry, size and city",
    "ask": "Fintech startups in New York with over 50 people",
@@ -309,7 +326,7 @@
    "match": [
     "\\b(?:how many (?:people|employees|workers|staff)|(?:employee|staff|worker) (?:count|size|numbers?)|headcount|(?:over|under|more than|at least) [\\d,]+ (?:workers|employees|staff|people)|workplace injur\\w+|injuries|workers? does)\\b"
    ],
-   "exclude": "\\b(?:live|population|dentists?|lawyers?|football|soccer|nfl|nba|traffic|vehicle)\\b"
+   "exclude": "\\b(?:ppp|paycheck protection|live|population|dentists?|lawyers?|football|soccer|nfl|nba|traffic|vehicle)\\b"
   },
   {
    "id": "benefit_plans",
@@ -672,6 +689,38 @@
    "exclude": "\\bbank'?s?\\b"
   },
   {
+   "id": "connecticut_companies",
+   "label": "Connecticut companies, their owners and agents",
+   "ask": "New restaurants registered in Stamford, Connecticut with an email",
+   "routes": [
+    "connecticut-registry:businesses.search",
+    "connecticut-registry:businesses.get",
+    "connecticut-registry:principals.search"
+   ],
+   "needs": null,
+   "limits": "Connecticut only. Gives registration date, email, address, industry, principals, agent and past names, as each company reported them. No phone, revenue or share of ownership. An address or email can be personal and is labelled.",
+   "match": [
+    "\\b(?:connecticut|hartford|stamford|new haven|bridgeport|waterbury|norwalk|danbury)\\b.*\\b(?:compan(?:y|ies)|business(?:es)?|llcs?|corporations?|restaurants?|firms?|principals?|registered agents?)\\b",
+    "\\b(?:compan(?:y|ies)|business(?:es)?|llcs?|corporations?|restaurants?|firms?|principals?|registered agents?)\\b.*\\b(?:connecticut|hartford|stamford|new haven|bridgeport|waterbury|norwalk|danbury)\\b"
+   ],
+   "exclude": "\\b(?:how many|licen[cs]\\w*|permits?|inspections?|hiring|jobs?|loans?|liens?|ucc|contracts?|bids?|trucks?|phone|schools?|weather|insurance company|insurer)\\b"
+  },
+  {
+   "id": "connecticut_liens",
+   "label": "Lenders and liens on Connecticut companies",
+   "ask": "Which Danbury companies have equipment financed by Kubota",
+   "routes": [
+    "connecticut-registry:liens.search"
+   ],
+   "needs": null,
+   "limits": "Connecticut only. Names the lender, the debtor, the lien type and the lapse date, including tax liens. It never gives the loan amount or describes the equipment.",
+   "match": [
+    "\\b(?:ucc|liens?|lienholders?|secured part(?:y|ies)|financing statements?|equipment (?:loans?|financ\\w+|lenders?))\\b",
+    "\\b(?:compan(?:y|ies)|equipment|trucks?|tractors?|machines?)\\b.*\\bfinanced by\\b"
+   ],
+   "exclude": "\\b(?:alabama|alaska|arizona|arkansas|california|colorado|delaware|florida|georgia|hawaii|idaho|illinois|indiana|iowa|kansas|kentucky|louisiana|maine|maryland|massachusetts|michigan|minnesota|mississippi|missouri|montana|nebraska|nevada|new (?:hampshire|jersey|mexico|york)|north (?:carolina|dakota)|ohio|oklahoma|oregon|pennsylvania|rhode island|south (?:carolina|dakota)|tennessee|texas|utah|vermont|virginia|washington|wisconsin|wyoming|codons?|rna|genes?|protein|films?|movies?|stud(?:y|ies)|papers?|music|copyright|copyrights|sba|property tax sales?|uk|mechanic'?s)\\b"
+  },
+  {
    "id": "subprocessors",
    "label": "Vendors that process customer data",
    "ask": "A SaaS company's subprocessors",
@@ -729,7 +778,7 @@
   },
   {
    "id": "liens",
-   "label": "Equipment and business liens",
+   "label": "Equipment and business liens outside Connecticut",
    "source": "State UCC filings"
   },
   {

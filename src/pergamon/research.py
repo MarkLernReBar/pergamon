@@ -261,6 +261,9 @@ def plan(request: ResearchRequest) -> RecordsRequest:
 
 # Only follow published identifiers. Names, title similarities and search ranks are not IDs.
 _DETAILS = {
+    ("connecticut-registry", "businesses.search"): (
+        "businesses.get", "ct_business_id", "business_id"
+    ),
     ("usaspending-recipients", "recipients.search"): (
         "recipients.get", "recipient_id", "recipient_id"
     ),
@@ -519,6 +522,7 @@ def _related(item: Primitive) -> list[ExecuteRequest]:
 _NOTED_SOURCES = frozenset({
     "fmcsa-fleets", "sec-form-d", "census-business-counts", "census-government-units",
     "dotgov-domains", "fedramp-marketplace", "cms-ownership", "sec-fulltext", "sam-opportunities",
+    "connecticut-registry", "sba-loans",
     "domain-registration",
     "nonprofit-filings", "cms-provider-metrics",
     "yc-companies", "email-domain-lists",
@@ -605,6 +609,18 @@ _SOURCE_FACTS = {
     "domain-registration": (
         "registered", "registered_at", "expires_at", "age_years", "age_days", "registrar",
         "status", "status_meanings", "name_servers",
+    ),
+    "connecticut-registry": (
+        "status", "sub_status", "business_type", "registered", "industry", "naics_code", "email",
+        "email_label", "address", "address_label", "mailing_address", "woman_owned",
+        "veteran_owned", "minority_owned", "role", "party_type", "business_address", "lien_type",
+        "filed", "lapses", "lapse_label", "debtor_count", "secured_party_count", "filing_count",
+    ),
+    "sba-loans": (
+        "loan_amount", "approval_date", "status", "industry", "naics_code", "franchise",
+        "jobs_supported", "employees_reported", "loan_date", "forgiven_amount", "business_age",
+        "lender", "term_months", "initial_interest_rate_percent", "borrower_label", "rank",
+        "loans", "total_amount", "average_amount", "percent_of_loans", "newest_approval_date",
     ),
     "osha-ita": (
         "establishment_name", "annual_average_employees", "total_hours_worked", "year_filing_for",

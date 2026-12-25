@@ -6,9 +6,9 @@ and task cards by these categories.
 
 | Category | Providers | Operations | Task cards | What it covers |
 |---|---:|---:|---:|---|
-| **Business & contacts** | 28 | 49 | 15 | Company directories, startup lists, legal-entity registries, listed contacts, nonprofit records and tax returns, and professional registrations. |
+| **Business & contacts** | 29 | 53 | 19 | Company directories, startup lists, legal-entity registries, listed contacts, nonprofit records and tax returns, and professional registrations. |
 | **Licensing & compliance** | 3 | 4 | 3 | Occupational and business licenses, franchise-tax account status and local permit registers. |
-| **Finance & markets** | 22 | 46 | 18 | Company filings and the words inside them, financial statements, banks, exchange rates, crypto, business counts by industry, macro statistics and consumer complaints. |
+| **Finance & markets** | 23 | 49 | 21 | Company filings and the words inside them, financial statements, banks, exchange rates, crypto, business counts by industry, macro statistics and consumer complaints. |
 | **Government & law** | 19 | 30 | 13 | Local governments and school districts, legislation, parliaments, courts, regulations, recalls, patents, elections and government publications. |
 | **Procurement & spending** | 8 | 17 | 9 | Open bids, public contracts, tenders, awards, recipients, subcontractors, government spending and cloud products cleared for federal use. |
 | **Jobs & careers** | 13 | 21 | 2 | Public job boards and employer vacancy pages. |
@@ -35,7 +35,7 @@ Company directories, startup lists, legal-entity registries, listed contacts, no
 
 **Example question:** Find a company's public directory profile, phone and listed contacts.
 
-**Keywords:** company, business, directory, contacts, email, phone, address, registry, LEI, VAT, CNPJ, nonprofit, charity, officers, professionals, screening, carrier, broker, startup, Y Combinator, Form 990, nonprofit pay
+**Keywords:** company, business, directory, contacts, email, phone, address, registry, LEI, VAT, CNPJ, nonprofit, charity, officers, professionals, screening, carrier, broker, startup, Y Combinator, Form 990, nonprofit pay, company owners, UCC, lien
 
 **Task cards:** Verify a business · Look up a nonprofit · Find research institutions · Find breweries · Research business contacts · Check business registrations · Look up a phone prefix · Find a company's parent · List French companies by activity and department · Screen counterparties · Find companies by fleet size · Find startups by industry, size and city · …
 
@@ -59,7 +59,7 @@ Company filings and the words inside them, financial statements, banks, exchange
 
 **Example question:** Read a company's SEC filing or check bank, exchange-rate or macro statistics.
 
-**Keywords:** filings, SEC, EDGAR, XBRL, financial statements, stock, crypto, exchange rate, bank, FDIC, inflation, unemployment, GDP, trade, consumer complaints, market size, NAICS, number of businesses
+**Keywords:** filings, SEC, EDGAR, XBRL, financial statements, stock, crypto, exchange rate, bank, FDIC, inflation, unemployment, GDP, trade, consumer complaints, market size, NAICS, number of businesses, SBA loan, PPP loan, small business loan
 
 **Task cards:** Read company filings · Track private funding rounds · Explore historical XBRL facts · Compare exchange rates · Check a bank’s finances · Compare bank branch deposits · Track economic indicators · Track monthly unemployment · Track US public debt · Compare bank complaints · Compare crypto markets · Track trade and inflation · …
 

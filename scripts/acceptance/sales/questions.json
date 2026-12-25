@@ -763,7 +763,7 @@
   "routes": [],
   "call": null,
   "expect": [],
-  "note": "Equipment liens are in state UCC filings, which Pergamon does not cover."
+  "note": "Equipment liens are in state UCC filings. Only Connecticut is connected, and it names the lender, not the machine."
  },
  {
   "id": "s031",

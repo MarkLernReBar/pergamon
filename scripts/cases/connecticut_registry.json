@@ -1,0 +1,6 @@
+[
+  {"provider": "connecticut-registry", "capability": "businesses.search", "options": {"town": "Stamford", "industry": "restaurants", "registered_from": "2026-01-01", "limit": 2}},
+  {"provider": "connecticut-registry", "capability": "businesses.get", "options": {"business_id": "0251971", "filing_limit": 2}},
+  {"provider": "connecticut-registry", "capability": "principals.search", "options": {"name": "Konover Development Corporation", "limit": 2}},
+  {"provider": "connecticut-registry", "capability": "liens.search", "options": {"secured_party": "Kubota Credit", "town": "New Haven", "limit": 2}}
+]

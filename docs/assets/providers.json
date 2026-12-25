@@ -14283,6 +14283,98 @@
     ]
   },
   {
+    "id": "connecticut-registry",
+    "name": "Connecticut Business Registry",
+    "category": "Business & contacts",
+    "website": "https://data.ct.gov/d/n7gp-d28j",
+    "license": "Public domain",
+    "credit": "Connecticut Secretary of the State",
+    "operations": [
+      {
+        "id": "businesses.search",
+        "summary": "Which companies registered in a Connecticut town lately, in which industry, and what is their email and address? Also finds woman, veteran and minority owned companies.",
+        "required": [],
+        "optional": [
+          "name",
+          "town",
+          "state",
+          "zip_code",
+          "industry",
+          "registered_from",
+          "registered_to",
+          "owned_by",
+          "formed_in",
+          "has_email",
+          "status",
+          "include_details",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "town": "Stamford",
+          "industry": "restaurants",
+          "registered_from": "2026-01-01",
+          "limit": 2
+        }
+      },
+      {
+        "id": "businesses.get",
+        "summary": "Who owns or runs this Connecticut company, who is its agent, what was it called before and what has it filed?",
+        "required": [
+          "business_id"
+        ],
+        "optional": [
+          "filing_limit"
+        ],
+        "example": {
+          "business_id": "0251971",
+          "filing_limit": 2
+        }
+      },
+      {
+        "id": "principals.search",
+        "summary": "Which Connecticut companies does this person or firm own, run or act as agent for?",
+        "required": [
+          "name"
+        ],
+        "optional": [
+          "role",
+          "town",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "name": "Konover Development Corporation",
+          "limit": 2
+        }
+      },
+      {
+        "id": "liens.search",
+        "summary": "Who lent to this Connecticut company, which companies does this lender have a UCC lien on, and when does the lien lapse? Covers equipment loans and tax liens.",
+        "required": [],
+        "optional": [
+          "debtor",
+          "secured_party",
+          "lien_number",
+          "lien_type",
+          "debtor_type",
+          "town",
+          "filed_from",
+          "filed_to",
+          "lapses_from",
+          "lapses_to",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "secured_party": "Kubota Credit",
+          "town": "New Haven",
+          "limit": 2
+        }
+      }
+    ]
+  },
+  {
     "id": "portal-data-ct-gov",
     "name": "Connecticut Open Data",
     "category": "Data catalogs",
@@ -77436,6 +77528,115 @@
           "kind": "publisher",
           "checked_on": "2026-12-14",
           "report": "publishers-checks.jsonl"
+        }
+      }
+    ]
+  },
+  {
+    "id": "sba-loans",
+    "name": "SBA small business loans",
+    "category": "Finance & markets",
+    "website": "https://data.sba.gov/dataset/7a-504-foia",
+    "discovery_hosts": [
+      "data.sba.gov"
+    ],
+    "license": "U.S. Government Works, https://www.usa.gov/publicdomain/label/1.0/",
+    "credit": "U.S. Small Business Administration, 7(a) and 504 FOIA and PPP FOIA datasets on data.sba.gov",
+    "operations": [
+      {
+        "id": "loans.search",
+        "summary": "Which small companies just got an SBA loan in a state, city, ZIP, industry or franchise brand, how much, when and from which bank? Also shows whether one company borrowed.",
+        "required": [],
+        "optional": [
+          "state",
+          "city",
+          "zip",
+          "county",
+          "naics",
+          "industry",
+          "franchise",
+          "lender",
+          "min_amount",
+          "max_amount",
+          "program",
+          "approved_from",
+          "approved_to",
+          "status",
+          "business_age",
+          "min_jobs",
+          "max_jobs",
+          "company",
+          "sort",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "industry": "restaurants",
+          "city": "Austin, TX",
+          "limit": 2
+        }
+      },
+      {
+        "id": "loans.rank",
+        "summary": "Which banks make the most SBA loans, and which franchise brands, industries, cities or states get the most, by number of loans, amount or jobs?",
+        "required": [],
+        "optional": [
+          "state",
+          "city",
+          "zip",
+          "county",
+          "naics",
+          "industry",
+          "franchise",
+          "lender",
+          "min_amount",
+          "max_amount",
+          "program",
+          "approved_from",
+          "approved_to",
+          "status",
+          "business_age",
+          "min_jobs",
+          "max_jobs",
+          "group_by",
+          "sort",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "group_by": "franchise",
+          "state": "Texas",
+          "limit": 3
+        }
+      },
+      {
+        "id": "ppp_loans.search",
+        "summary": "How many employees did a company report on its PPP loan in 2020 or 2021? Finds companies in one state by name, city, industry, lender or headcount. Covers loans of $150,000 and more.",
+        "required": [
+          "state"
+        ],
+        "optional": [
+          "city",
+          "zip",
+          "county",
+          "naics",
+          "industry",
+          "franchise",
+          "lender",
+          "min_amount",
+          "max_amount",
+          "company",
+          "min_employees",
+          "max_employees",
+          "sort",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "state": "WY",
+          "city": "Cheyenne",
+          "min_employees": 50,
+          "limit": 2
         }
       }
     ]

@@ -87,5 +87,11 @@
  {"question": "subcontractors that work for Leidos", "routes": ["usaspending-recipients:subawards.search"]},
  {"question": "top cybersecurity contractors at DHS", "routes": ["usaspending-recipients:recipients.top"]},
  {"question": "how old is the domain acme.com", "routes": ["domain-registration:domains.get"]},
- {"question": "when does this website address expire", "routes": ["domain-registration:domains.get"]}
+ {"question": "when does this website address expire", "routes": ["domain-registration:domains.get"]},
+ {"question": "restaurants in Austin that just got an SBA loan", "routes": ["sba-loans:loans.search"]},
+ {"question": "which banks make the most SBA loans in Ohio", "routes": ["sba-loans:loans.rank"]},
+ {"question": "how many employees did this company report on its PPP loan", "routes": ["sba-loans:ppp_loans.search"]},
+ {"question": "new companies registered in Stamford, Connecticut with an email", "routes": ["connecticut-registry:businesses.search"]},
+ {"question": "who are the principals of this Connecticut LLC", "routes": ["connecticut-registry:businesses.get", "connecticut-registry:principals.search"]},
+ {"question": "who has a UCC lien on this Hartford company", "routes": ["connecticut-registry:liens.search"]}
 ]

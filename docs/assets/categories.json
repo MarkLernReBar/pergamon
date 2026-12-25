@@ -25,12 +25,15 @@
       "startup",
       "Y Combinator",
       "Form 990",
-      "nonprofit pay"
+      "nonprofit pay",
+      "company owners",
+      "UCC",
+      "lien"
     ],
     "example_question": "Find a company's public directory profile, phone and listed contacts.",
-    "provider_count": 28,
-    "operation_count": 49,
-    "task_count": 15,
+    "provider_count": 29,
+    "operation_count": 53,
+    "task_count": 19,
     "sample_providers": [
       "allbiz",
       "ares-cz",
@@ -86,12 +89,15 @@
       "consumer complaints",
       "market size",
       "NAICS",
-      "number of businesses"
+      "number of businesses",
+      "SBA loan",
+      "PPP loan",
+      "small business loan"
     ],
     "example_question": "Read a company's SEC filing or check bank, exchange-rate or macro statistics.",
-    "provider_count": 22,
-    "operation_count": 46,
-    "task_count": 18,
+    "provider_count": 23,
+    "operation_count": 49,
+    "task_count": 21,
     "sample_providers": [
       "census-business-counts",
       "cfpb-complaints",

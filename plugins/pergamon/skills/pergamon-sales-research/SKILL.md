@@ -40,6 +40,7 @@ Use `execute` when you need rows or numbers. `read_records` shortens records for
 | Executive changes, deals and cyber incidents at public companies | `sec-fulltext:events.search` | US public companies that filed a Form 8-K. The filing type shows that something changed, so open it for the name and details. Set `PERGAMON_CONTACT_EMAIL`. |
 | Public companies that name a vendor or topic | `sec-fulltext:filings.search` | The words inside SEC filings since 2001. A mention does not prove a customer or a contract. Set `PERGAMON_CONTACT_EMAIL`. |
 | Private funding rounds | `sec-form-d:offerings.search` | US filings only. Gives the amount, date, investor count and officers. It never names investors, and some rounds are not filed. |
+| Small companies that borrowed with an SBA loan | `sba-loans:loans.search`<br>`sba-loans:loans.rank`<br>`sba-loans:ppp_loans.search` | US 7(a) and 504 loans since October 1990, updated each quarter, with lender, amount, industry, franchise and jobs supported. No phone, email or contact name. PPP loans show the employees reported in 2020 or 2021, only for loans of $150,000 and more. |
 | Startups by industry, size and city | `yc-companies:companies.search`<br>`yc-companies:companies.get` | Only companies funded by Y Combinator, about 6,400. They report their own team size and hiring flag, with no date. The community copy states no license. |
 | Federal agencies that cleared a cloud product | `fedramp-marketplace:products.search`<br>`fedramp-marketplace:agencies.search`<br>`fedramp-marketplace:products.get` | US cloud products in FedRAMP, with agencies, impact level and the sales, security and official contacts a vendor lists. An authorization does not prove a purchase. |
 | FedRAMP audit firms | `fedramp-marketplace:assessors.search` | The firms FedRAMP recognizes, with a contact, services and the products each assessed. The file has no website or phone. |
@@ -69,6 +70,8 @@ Use `execute` when you need rows or numbers. `read_records` shortens records for
 | Medical practice size and Medicare patient volume | `cms-provider-metrics:practices.search`<br>`cms-provider-metrics:clinicians.search`<br>`cms-provider-metrics:practice_clinicians.list` | US groups and clinicians that bill Original Medicare. Real patient counts are higher. Practices show office cities but no phone, so look the NPI up in npi. |
 | Surgery centers, dialysis centers and nursing home chains | `cms-provider-metrics:facilities.search`<br>`cms-provider-metrics:nursing_home_chains.search` | US sites certified for Medicare or Medicaid, with phone, owner type, beds, staff and services from the last survey, which can be years old. Star ratings are chain averages for nursing homes only. |
 | Parent companies | `gleif:lei-records.parents`<br>`gleif:lei-records.search` | Entities with a Legal Entity Identifier. Many small private firms have none. |
+| Connecticut companies, their owners and agents | `connecticut-registry:businesses.search`<br>`connecticut-registry:businesses.get`<br>`connecticut-registry:principals.search` | Connecticut only. Gives registration date, email, address, industry, principals, agent and past names, as each company reported them. No phone, revenue or share of ownership. An address or email can be personal and is labelled. |
+| Lenders and liens on Connecticut companies | `connecticut-registry:liens.search` | Connecticut only. Names the lender, the debtor, the lien type and the lapse date, including tax liens. It never gives the loan amount or describes the equipment. |
 | Vendors that process customer data | `trust-center:subprocessors.inspect` | Companies that publish a subprocessor list. |
 <!-- /facts -->
 
@@ -166,7 +169,7 @@ These counts never name a business. To get names, search a license table or a di
 - Star ratings of one health facility and drug company payments to doctors: CMS
 - Credit union size: NCUA call reports
 - Power plant output and utility areas: EIA
-- Equipment and business liens: State UCC filings
+- Equipment and business liens outside Connecticut: State UCC filings
 - Import shipments by company: US bill-of-lading records, not free in bulk
 - Names of investors in a private round: Company announcements
 - Revenue of most private companies: Not published

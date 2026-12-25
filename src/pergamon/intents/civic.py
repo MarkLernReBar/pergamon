@@ -137,7 +137,8 @@ _AWARDS_DROP = re.compile(
     r"recipients?|awardees?|agenc(?:y|ies)|departments?|money|funds?|funding|dollars|"
     r"government|contractors?)\b"
 )
-_GRANT_CODES = ("02", "03", "04", "05")
+# USAspending moved most grants to the F codes in fiscal year 2026.
+_GRANT_CODES = ("02", "03", "04", "05", "F001", "F002")
 _OPPORTUNITY = re.compile(r"(?i)\b(?:opportunit(?:y|ies)|tenders?|bids?|solicitations?|rfps?)\b")
 
 

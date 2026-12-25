@@ -191,6 +191,23 @@
    "exclude": "\\b(?:nonprofits?|charit\\w+|fundraisers?|grants?|nih|crypto|protein|weather|flag|exception|errors?)\\b"
   },
   {
+   "id": "startups",
+   "label": "Startups by industry, size and city",
+   "ask": "Fintech startups in New York with over 50 people",
+   "routes": [
+    "yc-companies:companies.search",
+    "yc-companies:companies.get"
+   ],
+   "needs": null,
+   "limits": "Only companies funded by Y Combinator, about 6,400. They report their own team size and hiring flag, with no date. The community copy states no license.",
+   "match": [
+    "\\b(?:y ?combinator|yc)\\b",
+    "\\bstart-?ups?\\b(?!'s).*\\b(?:in|with|hiring|over|under|industry|batch)\\b",
+    "\\b(?:fintech|saas|ai|biotech|health ?care|robotics|climate|b2b|developer tools?) start-?ups\\b"
+   ],
+   "exclude": "\\b(?:trials?|rais(?:e|ed|ing)|invest\\w*|funding|round|costs?|time|scripts?|patents?|papers?|grants?|news)\\b"
+  },
+  {
    "id": "fedramp",
    "label": "Federal agencies that cleared a cloud product",
    "ask": "Which federal agencies have authorized Okta",
@@ -289,6 +306,23 @@
     "\\b(?:phone numbers?|who should i contact|listed (?:owner|contact|phone)|owner or manager|contact (?:at|for)|bbb rating|(?:lawyers?|attorneys?)\\b.*\\b(?:firm|employ))\\b"
    ],
    "exclude": "\\b(?:tender|notice|federal|parliament|senator|officials?)\\b"
+  },
+  {
+   "id": "email_domains",
+   "label": "Free, throwaway and school email domains",
+   "ask": "Which leads used a personal or throwaway email",
+   "routes": [
+    "email-domain-lists:domains.classify",
+    "disposable-domains:domains.check"
+   ],
+   "needs": null,
+   "limits": "Reads domains and refuses full email addresses. The lists are checked on your machine. A domain on no list is not proven to be a company.",
+   "match": [
+    "\\b(?:disposable|throwaway|temporary|temp|burner|free|personal|work|business|corporate) (?:e-?mails?|mailboxe?s?|inbox(?:es)?)\\b",
+    "\\be-?mail domains?\\b",
+    "\\b(?:registered|root|apex) domains?\\b.*\\b(?:url|link|address|website|list)\\b"
+   ],
+   "exclude": "\\b(?:send|deliverab\\w+|template|campaign|verify that|papers?|laws?|spf|dmarc)\\b"
   },
   {
    "id": "market_size",

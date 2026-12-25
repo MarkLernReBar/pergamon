@@ -6,7 +6,7 @@ and task cards by these categories.
 
 | Category | Providers | Operations | Task cards | What it covers |
 |---|---:|---:|---:|---|
-| **Business & contacts** | 26 | 40 | 11 | Company directories, legal-entity registries, listed contacts, nonprofit records and professional registrations. |
+| **Business & contacts** | 27 | 42 | 12 | Company directories, startup lists, legal-entity registries, listed contacts, nonprofit records and professional registrations. |
 | **Licensing & compliance** | 3 | 4 | 3 | Occupational and business licenses, franchise-tax account status and local permit registers. |
 | **Finance & markets** | 22 | 46 | 18 | Company filings and the words inside them, financial statements, banks, exchange rates, crypto, business counts by industry, macro statistics and consumer complaints. |
 | **Government & law** | 19 | 30 | 13 | Local governments and school districts, legislation, parliaments, courts, regulations, recalls, patents, elections and government publications. |
@@ -24,20 +24,20 @@ and task cards by these categories.
 | **Books & libraries** | 5 | 9 | 1 | Library catalogues, digitised books, archives and bibliographic records. |
 | **Sports & games** | 8 | 10 | 4 | Sports standings, game statistics, fantasy leagues, chess and game data. |
 | **Technology & software** | 23 | 34 | 13 | Software packages, repositories, vulnerabilities, releases, models and AI services. |
-| **Web & reference** | 7 | 13 | 4 | Encyclopaedias, structured knowledge, dictionaries, web rankings and pageviews. |
+| **Web & reference** | 8 | 14 | 5 | Encyclopaedias, structured knowledge, dictionaries, free and throwaway email domains, web rankings and pageviews. |
 | **Data catalogs** | 1,595 | 3,403 | 100 | Open-data portals and catalog adapters for finding dataset metadata and, where supported, rows. |
 
 ## Category guide
 
 ### Business & contacts
 
-Company directories, legal-entity registries, listed contacts, nonprofit records and professional registrations.
+Company directories, startup lists, legal-entity registries, listed contacts, nonprofit records and professional registrations.
 
 **Example question:** Find a company's public directory profile, phone and listed contacts.
 
-**Keywords:** company, business, directory, contacts, email, phone, address, registry, LEI, VAT, CNPJ, nonprofit, charity, officers, professionals, screening, carrier, broker
+**Keywords:** company, business, directory, contacts, email, phone, address, registry, LEI, VAT, CNPJ, nonprofit, charity, officers, professionals, screening, carrier, broker, startup, Y Combinator
 
-**Task cards:** Verify a business · Look up a nonprofit · Find research institutions · Find breweries · Research business contacts · Check business registrations · Look up a phone prefix · Find a company's parent · List French companies by activity and department · Screen counterparties · Find companies by fleet size
+**Task cards:** Verify a business · Look up a nonprofit · Find research institutions · Find breweries · Research business contacts · Check business registrations · Look up a phone prefix · Find a company's parent · List French companies by activity and department · Screen counterparties · Find companies by fleet size · Find startups by industry, size and city
 
 **Provider examples:** `allbiz`, `ares-cz`, `bbb`, `brasilapi`, `brreg-enhetsregisteret`
 
@@ -247,15 +247,15 @@ Software packages, repositories, vulnerabilities, releases, models and AI servic
 
 ### Web & reference
 
-Encyclopaedias, structured knowledge, dictionaries, web rankings and pageviews.
+Encyclopaedias, structured knowledge, dictionaries, free and throwaway email domains, web rankings and pageviews.
 
 **Example question:** Look up a Wikipedia page, Wikidata entity, dictionary word or web ranking.
 
-**Keywords:** reference, encyclopedia, Wikipedia, Wikidata, dictionary, word, rhyme, web traffic, rank, pageviews, encyclopedic
+**Keywords:** reference, encyclopedia, Wikipedia, Wikidata, dictionary, word, rhyme, web traffic, rank, pageviews, encyclopedic, email domain, public suffix
 
-**Task cards:** Look up a topic · Look up a word · Compare web popularity · Check a GOV.UK search position
+**Task cards:** Look up a topic · Look up a word · Compare web popularity · Check a GOV.UK search position · Tell work email domains from free and throwaway ones
 
-**Provider examples:** `datamuse`, `dictionaryapi`, `govuk-search`, `tranco`, `wikidata`
+**Provider examples:** `datamuse`, `email-domain-lists`, `dictionaryapi`, `govuk-search`, `tranco`
 
 ### Data catalogs
 

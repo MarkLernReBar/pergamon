@@ -823,73 +823,6 @@
    ]
   },
   {
-   "id": "yc-companies",
-   "name": "Y Combinator company directory",
-   "tier": 1,
-   "value": {
-    "company": 3,
-    "contact": 0,
-    "market": 2
-   },
-   "effort": 1,
-   "integration": "new",
-   "access": "keyless",
-   "category": "Business & contacts",
-   "why": "6,425 startups with website, headcount, stage, industry and a hiring flag, updated daily. 1,468 were marked as hiring when read.",
-   "limits": "A community mirror of YC's public directory, not a YC API. Confirm reuse terms first.",
-   "license": "No stated data license; confirm before shipping",
-   "evidence": "live",
-   "evidence_url": "https://github.com/yc-oss/api",
-   "facts": [
-    "headcount",
-    "hiring"
-   ],
-   "closes": [
-    "investors"
-   ],
-   "joins": [
-    "domain"
-   ],
-   "people": "none",
-   "operations": [
-    {
-     "capability": "companies.search",
-     "kind": "organization",
-     "fields": {
-      "name": "name",
-      "website": "website",
-      "description": "one_liner",
-      "industry": "industry",
-      "location": "all_locations"
-     },
-     "identifiers": {
-      "yc_slug": "slug",
-      "domain": "website"
-     },
-     "attributes": {
-      "employees": "team_size",
-      "batch": "batch",
-      "status": "status",
-      "is_hiring": "isHiring",
-      "stage": "stage"
-     },
-     "sample": {
-      "name": "Cuckoo Labs",
-      "slug": "cuckoo-labs",
-      "website": "https://www.cuckoo.so/",
-      "one_liner": "Real-time AI translator for global sales and marketing",
-      "industry": "B2B",
-      "all_locations": "Seoul, Seoul, South Korea",
-      "team_size": 2,
-      "batch": "Winter 2025",
-      "status": "Active",
-      "isHiring": false,
-      "stage": "Early"
-     }
-    }
-   ]
-  },
-  {
    "id": "fmcsa-contacts",
    "name": "FMCSA fleet officers and contact fields",
    "tier": 1,
@@ -5275,49 +5208,6 @@
      "attributes": {
       "sponsor": "sponsor",
       "height": "height"
-     }
-    }
-   ]
-  },
-  {
-   "id": "revops-reference-lists",
-   "name": "Free email, disposable email and public suffix lists",
-   "tier": 2,
-   "value": {
-    "company": 1,
-    "contact": 3,
-    "market": 0
-   },
-   "effort": 1,
-   "integration": "new",
-   "access": "keyless",
-   "category": "Web & reference",
-   "why": "Tells a work email from a Gmail or throwaway one and reduces any web address to the company's main domain. Every lead form and match rule needs it.",
-   "limits": "Works on domains only, so no email address leaves the user's machine. The files were reachable but not parsed.",
-   "license": "Confirm each list's license",
-   "evidence": "documented",
-   "evidence_url": "https://github.com/MISP/misp-warninglists",
-   "facts": [
-    "contacts"
-   ],
-   "closes": [],
-   "joins": [
-    "domain"
-   ],
-   "people": "none",
-   "operations": [
-    {
-     "capability": "domains.classify",
-     "kind": "entity",
-     "fields": {
-      "entity_type": "list name",
-      "name": "domain"
-     },
-     "identifiers": {
-      "domain": "domain"
-     },
-     "attributes": {
-      "registrable_domain": "public suffix match"
      }
     }
    ]

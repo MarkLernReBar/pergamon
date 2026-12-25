@@ -4,7 +4,7 @@ Generated from the live provider registry. Do not edit by hand. Browse the [data
 
 | Category | Providers | Operations | What it covers |
 |---|---:|---:|---|
-| [Business & contacts](#business-contacts) | 26 | 40 | Company directories, legal-entity registries, listed contacts, nonprofit records and professional registrations. |
+| [Business & contacts](#business-contacts) | 27 | 42 | Company directories, startup lists, legal-entity registries, listed contacts, nonprofit records and professional registrations. |
 | [Licensing & compliance](#licensing-compliance) | 3 | 4 | Occupational and business licenses, franchise-tax account status and local permit registers. |
 | [Finance & markets](#finance-markets) | 22 | 46 | Company filings and the words inside them, financial statements, banks, exchange rates, crypto, business counts by industry, macro statistics and consumer complaints. |
 | [Government & law](#government-law) | 19 | 30 | Local governments and school districts, legislation, parliaments, courts, regulations, recalls, patents, elections and government publications. |
@@ -22,12 +22,12 @@ Generated from the live provider registry. Do not edit by hand. Browse the [data
 | [Books & libraries](#books-libraries) | 5 | 9 | Library catalogues, digitised books, archives and bibliographic records. |
 | [Sports & games](#sports-games) | 8 | 10 | Sports standings, game statistics, fantasy leagues, chess and game data. |
 | [Technology & software](#technology-software) | 23 | 34 | Software packages, repositories, vulnerabilities, releases, models and AI services. |
-| [Web & reference](#web-reference) | 7 | 13 | Encyclopaedias, structured knowledge, dictionaries, web rankings and pageviews. |
+| [Web & reference](#web-reference) | 8 | 14 | Encyclopaedias, structured knowledge, dictionaries, free and throwaway email domains, web rankings and pageviews. |
 | [Data catalogs](#data-catalogs) | 1,595 | 3,403 | Open-data portals and catalog adapters for finding dataset metadata and, where supported, rows. |
 
 ## Business & contacts
 
-Company directories, legal-entity registries, listed contacts, nonprofit records and professional registrations.
+Company directories, startup lists, legal-entity registries, listed contacts, nonprofit records and professional registrations.
 
 | Provider | Capabilities | License / attribution |
 |---|---|---|
@@ -56,6 +56,7 @@ Company directories, legal-entity registries, listed contacts, nonprofit records
 | **Research Organization Registry (ROR)** (`ror`) | `organizations.search`, `organizations.get` | CC0 1.0 — Research Organization Registry (ROR) |
 | **SEC IAPD Investment Adviser Search** (`iapd`) | `firms.search`, `individuals.search` | U.S. Government public disclosure data; verify registration status and disclosures on IAPD — U.S. Securities and Exchange Commission (SEC) / FINRA IAPD |
 | **VIES VAT validation (European Commission)** (`eu-vies`) | `companies.vat_check` | European Commission public service information — European Commission (VIES) |
+| **Y Combinator company directory** (`yc-companies`) | `companies.search`, `companies.get` | No license is stated by the yc-oss/api repository. The records come from Y Combinator's public company directory. Check Y Combinator's terms before you republish them. — Y Combinator company directory, copied by yc-oss/api on GitHub |
 | **Yellow Pages Business Directory** (`yellowpages`) | `businesses.search`, `profiles.get` | Yellow Pages public directory listings; verify current terms and treat listed details as directory claims, not independently verified facts — Yellow Pages |
 
 ## Licensing & compliance
@@ -365,11 +366,12 @@ Software packages, repositories, vulnerabilities, releases, models and AI servic
 
 ## Web & reference
 
-Encyclopaedias, structured knowledge, dictionaries, web rankings and pageviews.
+Encyclopaedias, structured knowledge, dictionaries, free and throwaway email domains, web rankings and pageviews.
 
 | Provider | Capabilities | License / attribution |
 |---|---|---|
 | **Datamuse** (`datamuse`) | `words.meanings`, `words.rhymes`, `words.suggestions` | Datamuse API terms — Datamuse |
+| **Email domain lists** (`email-domain-lists`) | `domains.classify` | Public Suffix List MPL-2.0, Mail service catalog MIT, Site host catalog MIT, Disposable email domains blocklist CC0-1.0, FakeFilter BSD-3-Clause, University domains MIT, Free and disposable email domains MIT, Collected disposable email domains MIT — Mozilla Public Suffix List, disposable (GitHub), disposable-email-domains, FakeFilter by 7c, Hipo university domains and Microlink free-email-domains |
 | **Free Dictionary API** (`dictionaryapi`) | `entries.get` | Dictionary API terms; source dictionary rights vary — Free Dictionary API |
 | **GOV.UK Search** (`govuk-search`) | `pages.rank` | Open Government Licence v3.0 (GOV.UK content; logos and crests are excluded) — Contains public sector information licensed under the Open Government Licence v3.0. GOV.UK, Government Digital Service. |
 | **Tranco** (`tranco`) | `domains.ranks` | Check Tranco and constituent list terms. — Tranco, Le Pochat et al. |

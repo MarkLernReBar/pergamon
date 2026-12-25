@@ -4,7 +4,7 @@
     "top1": 127,
     "top3": 138,
     "unsupported": 11,
-    "abstained": 11,
+    "abstained": 10,
     "questions": [
       {
         "query": "Which US securities firms register under a name containing 'Meridian'?",
@@ -1833,9 +1833,11 @@
         "expected": [
           "none"
         ],
-        "results": [],
+        "results": [
+          "email-domain-lists/domains.classify"
+        ],
         "rank": null,
-        "correct": true
+        "correct": false
       },
       {
         "query": "What's my 2016 Honda Civic worth if I sell it today?",
@@ -1904,7 +1906,7 @@
   },
   "blind": {
     "supported": 63,
-    "top1": 53,
+    "top1": 52,
     "top3": 62,
     "unsupported": 10,
     "abstained": 10,
@@ -2538,7 +2540,7 @@
         "results": [
           "ashby/board.get",
           "lever/postings.get",
-          "ats-intel/board.analyze"
+          "lever/postings.list"
         ],
         "rank": 1,
         "correct": true
@@ -2674,9 +2676,10 @@
           "disposable-domains/domains.check"
         ],
         "results": [
+          "email-domain-lists/domains.classify",
           "disposable-domains/domains.check"
         ],
-        "rank": 1,
+        "rank": 2,
         "correct": true
       },
       {

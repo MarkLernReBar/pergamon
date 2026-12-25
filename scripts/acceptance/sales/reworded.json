@@ -67,5 +67,11 @@
  {"question": "which 10-K filings mention Snowflake", "routes": ["sec-fulltext:filings.search"]},
  {"question": "open federal solicitations for janitorial work", "routes": ["sam-opportunities:notices.search"]},
  {"question": "small business set-asides closing this month", "routes": ["sam-opportunities:notices.search"]},
- {"question": "contracting officer for a federal bid", "routes": ["sam-opportunities:notices.search", "sam-opportunities:notices.get"]}
+ {"question": "contracting officer for a federal bid", "routes": ["sam-opportunities:notices.search", "sam-opportunities:notices.get"]},
+ {"question": "AI startups in San Francisco with over 100 people", "routes": ["yc-companies:companies.search"]},
+ {"question": "which YC companies are hiring", "routes": ["yc-companies:companies.search"]},
+ {"question": "fintech startups in New York", "routes": ["yc-companies:companies.search"]},
+ {"question": "is this lead using a throwaway email", "routes": ["email-domain-lists:domains.classify"]},
+ {"question": "separate work emails from personal emails in my list", "routes": ["email-domain-lists:domains.classify"]},
+ {"question": "is mailinator.com a disposable email domain", "routes": ["email-domain-lists:domains.classify", "disposable-domains:domains.check"]}
 ]

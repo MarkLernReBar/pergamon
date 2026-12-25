@@ -512,6 +512,7 @@ def _related(item: Primitive) -> list[ExecuteRequest]:
 _NOTED_SOURCES = frozenset({
     "fmcsa-fleets", "sec-form-d", "census-business-counts", "census-government-units",
     "dotgov-domains", "fedramp-marketplace", "cms-ownership", "sec-fulltext", "sam-opportunities",
+    "yc-companies", "email-domain-lists",
 })
 
 # Promote only named, decision-relevant fields. Keep arbitrary upstream attributes out.
@@ -564,6 +565,14 @@ _SOURCE_FACTS = {
     ),
     "sec-fulltext": (
         "ticker", "form", "filed", "period", "items", "matched_documents", "filing_index_url",
+    ),
+    "yc-companies": (
+        "status", "batch", "stage", "team_size", "is_hiring", "industry", "subindustry",
+        "locations", "former_names", "domain", "launched_at", "matched_on",
+    ),
+    "email-domain-lists": (
+        "kind", "personal_mail", "why", "registered_domain", "public_suffix", "subdomain",
+        "suffix_operator", "platform_domain", "given",
     ),
     "osha-ita": (
         "establishment_name", "annual_average_employees", "total_hours_worked", "year_filing_for",

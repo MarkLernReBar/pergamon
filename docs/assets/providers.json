@@ -27090,6 +27090,31 @@
     ]
   },
   {
+    "id": "email-domain-lists",
+    "name": "Email domain lists",
+    "category": "Web & reference",
+    "website": "https://publicsuffix.org/",
+    "license": "Public Suffix List MPL-2.0, Mail service catalog MIT, Site host catalog MIT, Disposable email domains blocklist CC0-1.0, FakeFilter BSD-3-Clause, University domains MIT, Free and disposable email domains MIT, Collected disposable email domains MIT",
+    "credit": "Mozilla Public Suffix List, disposable (GitHub), disposable-email-domains, FakeFilter by 7c, Hipo university domains and Microlink free-email-domains",
+    "operations": [
+      {
+        "id": "domains.classify",
+        "summary": "Check which emails in a lead list are free such as gmail.com, disposable, relay or school addresses, and shorten web addresses for matching. Runs on this machine.",
+        "required": [
+          "domains"
+        ],
+        "optional": [],
+        "example": {
+          "domains": [
+            "gmail.com",
+            "mailinator.com",
+            "https://www.bbc.co.uk/news"
+          ]
+        }
+      }
+    ]
+  },
+  {
     "id": "portal-dados-emel-pt",
     "name": "EMEL Data Platform",
     "category": "Data catalogs",
@@ -89404,6 +89429,58 @@
           "kind": "publisher",
           "checked_on": "2026-12-12",
           "report": "verification/portals-20261212T160504886772.jsonl"
+        }
+      }
+    ]
+  },
+  {
+    "id": "yc-companies",
+    "name": "Y Combinator company directory",
+    "category": "Business & contacts",
+    "website": "https://github.com/yc-oss/api",
+    "license": "No license is stated by the yc-oss/api repository. The records come from Y Combinator's public company directory. Check Y Combinator's terms before you republish them.",
+    "credit": "Y Combinator company directory, copied by yc-oss/api on GitHub",
+    "operations": [
+      {
+        "id": "companies.search",
+        "summary": "Find Y Combinator startups by name, website, industry, batch, team size, office location, status or whether they are hiring.",
+        "required": [],
+        "optional": [
+          "query",
+          "match",
+          "industry",
+          "tags",
+          "batch",
+          "status",
+          "stage",
+          "min_team_size",
+          "max_team_size",
+          "hiring",
+          "top_company",
+          "nonprofit",
+          "city",
+          "state",
+          "country",
+          "remote",
+          "sort",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "query": "fintech companies in New York",
+          "limit": 2
+        }
+      },
+      {
+        "id": "companies.get",
+        "summary": "Look up one Y Combinator startup by its website or directory page name to see its team size, batch, status, industry and offices.",
+        "required": [],
+        "optional": [
+          "slug",
+          "domain"
+        ],
+        "example": {
+          "domain": "stripe.com"
         }
       }
     ]

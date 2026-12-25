@@ -2,7 +2,7 @@
   {
     "name": "Business & contacts",
     "icon": "business",
-    "description": "Company directories, legal-entity registries, listed contacts, nonprofit records and professional registrations.",
+    "description": "Company directories, startup lists, legal-entity registries, listed contacts, nonprofit records and professional registrations.",
     "keywords": [
       "company",
       "business",
@@ -21,12 +21,14 @@
       "professionals",
       "screening",
       "carrier",
-      "broker"
+      "broker",
+      "startup",
+      "Y Combinator"
     ],
     "example_question": "Find a company's public directory profile, phone and listed contacts.",
-    "provider_count": 26,
-    "operation_count": 40,
-    "task_count": 11,
+    "provider_count": 27,
+    "operation_count": 42,
+    "task_count": 12,
     "sample_providers": [
       "allbiz",
       "ares-cz",
@@ -557,7 +559,7 @@
   {
     "name": "Web & reference",
     "icon": "web",
-    "description": "Encyclopaedias, structured knowledge, dictionaries, web rankings and pageviews.",
+    "description": "Encyclopaedias, structured knowledge, dictionaries, free and throwaway email domains, web rankings and pageviews.",
     "keywords": [
       "reference",
       "encyclopedia",
@@ -569,18 +571,20 @@
       "web traffic",
       "rank",
       "pageviews",
-      "encyclopedic"
+      "encyclopedic",
+      "email domain",
+      "public suffix"
     ],
     "example_question": "Look up a Wikipedia page, Wikidata entity, dictionary word or web ranking.",
-    "provider_count": 7,
-    "operation_count": 13,
-    "task_count": 4,
+    "provider_count": 8,
+    "operation_count": 14,
+    "task_count": 5,
     "sample_providers": [
       "datamuse",
+      "email-domain-lists",
       "dictionaryapi",
       "govuk-search",
-      "tranco",
-      "wikidata"
+      "tranco"
     ]
   },
   {

@@ -18,6 +18,7 @@ from pergamon.providers import (
     creator_sources,
     culture_sources,
     earth_sources,
+    email_domains,
     entertainment_sources,
     fantasy,
     fec_committees,
@@ -41,6 +42,7 @@ from pergamon.providers import (
     science_sources,
     sec_fulltext,
     signals_sources,
+    startup_directory,
     stays,
     technographics,
     transit_sources,
@@ -208,6 +210,8 @@ def build_adapters(settings: Settings, http: HttpGateway) -> list[SourceAdapter]
         cms_owners,
         sec_fulltext,
         sam_opportunities,
+        email_domains,
+        startup_directory,
     ):
         adapters.extend(module.build_adapters(settings, http))
     adapters.extend(lakehouse.build_adapters(settings.lakehouse_dir))

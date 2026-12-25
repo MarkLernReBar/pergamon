@@ -4,7 +4,7 @@
     {
       "name": "Business & contacts",
       "icon": "business",
-      "description": "Company directories, legal-entity registries, listed contacts, nonprofit records and professional registrations.",
+      "description": "Company directories, startup lists, legal-entity registries, listed contacts, nonprofit records and professional registrations.",
       "keywords": [
         "company",
         "business",
@@ -23,7 +23,9 @@
         "professionals",
         "screening",
         "carrier",
-        "broker"
+        "broker",
+        "startup",
+        "Y Combinator"
       ],
       "example_question": "Find a company's public directory profile, phone and listed contacts.",
       "providers": [
@@ -52,7 +54,8 @@
         "ip-company",
         "osha-ita",
         "overture-places",
-        "fmcsa-fleets"
+        "fmcsa-fleets",
+        "yc-companies"
       ]
     },
     {
@@ -631,7 +634,7 @@
     {
       "name": "Web & reference",
       "icon": "web",
-      "description": "Encyclopaedias, structured knowledge, dictionaries, web rankings and pageviews.",
+      "description": "Encyclopaedias, structured knowledge, dictionaries, free and throwaway email domains, web rankings and pageviews.",
       "keywords": [
         "reference",
         "encyclopedia",
@@ -643,7 +646,9 @@
         "web traffic",
         "rank",
         "pageviews",
-        "encyclopedic"
+        "encyclopedic",
+        "email domain",
+        "public suffix"
       ],
       "example_question": "Look up a Wikipedia page, Wikidata entity, dictionary word or web ranking.",
       "providers": [
@@ -653,7 +658,8 @@
         "tranco",
         "wikimedia-pageviews",
         "wikidata",
-        "wikipedia"
+        "wikipedia",
+        "email-domain-lists"
       ]
     },
     {

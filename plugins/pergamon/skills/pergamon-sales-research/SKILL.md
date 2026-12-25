@@ -1,6 +1,6 @@
 ---
 name: pergamon-sales-research
-description: Answer specific questions about companies for sales, such as how many trucks they run, warehouse size, revenue, last funding round, software in use or who they are hiring, and build lists by those facts. Covers most industries and says what is not public.
+description: Answer specific questions about companies and markets for sales, such as how many trucks they run, warehouse size, revenue, last funding round, software in use, who they are hiring, how many businesses are in a market or which federal bids are open, and build lists by those facts. Covers most industries and says what is not public.
 ---
 
 # Research any company, or find companies by a fact
@@ -32,27 +32,58 @@ Use `execute` when you need rows or numbers. `read_records` shortens records for
 | Building permits and contractors on jobs | `open-data-finder:datasets.find`<br>`business-licenses:contractors.washington` | Published city by city. A permit shows approval, not that work has started. |
 | New and active business licenses | `open-data-finder:datasets.find`<br>`business-licenses:businesses.search`<br>`texas-tdlr-licenses:licenses.search` | Published by each city or state. A license does not prove a business is open or new. |
 | Health and safety inspections | `open-data-finder:datasets.find` | Published city by city. |
+| Cities, counties, school and special districts | `census-government-units:units.search`<br>`dotgov-domains:domains.search` | Every US local government, with address, website and either population or enrollment. A small body may list a private home. It has no phone or budget. |
 | City contracts and vendor payments | `open-data-finder:datasets.find` | Published by some cities and states. |
 | Revenue and financials of public companies | `sec:companies.revenue`<br>`sec:financials.concept`<br>`sec:companies.search` | Public companies that file with the SEC. Use the ticker. Private companies rarely publish revenue. SEC Form D may give a range. Set `PERGAMON_CONTACT_EMAIL`. |
 | Nonprofit and hospital revenue and assets | `propublica-nonprofits:organizations.search`<br>`propublica-nonprofits:organizations.get`<br>`uk-findthatcharity:organizations.search` | US groups that file Form 990. Figures lag by a year or more. |
+| Officers, pay, vendors and grants of a nonprofit | `nonprofit-filings:officers.list`<br>`nonprofit-filings:contractors.list`<br>`nonprofit-filings:grants.list` | US nonprofits that file Form 990 online. Find the EIN with filings.search first. Officers may have left since the tax year. Only vendors paid over $100,000 are listed, or $50,000 for a private foundation. No donor names. |
+| Executive changes, deals and cyber incidents at public companies | `sec-fulltext:events.search` | US public companies that filed a Form 8-K. The filing type shows that something changed, so open it for the name and details. Set `PERGAMON_CONTACT_EMAIL`. |
+| Public companies that name a vendor or topic | `sec-fulltext:filings.search` | The words inside SEC filings since 2001. A mention does not prove a customer or a contract. Set `PERGAMON_CONTACT_EMAIL`. |
 | Private funding rounds | `sec-form-d:offerings.search` | US filings only. Gives the amount, date, investor count and officers. It never names investors, and some rounds are not filed. |
+| Small companies that borrowed with an SBA loan | `sba-loans:loans.search`<br>`sba-loans:loans.rank`<br>`sba-loans:ppp_loans.search` | US 7(a) and 504 loans since October 1990, updated each quarter, with lender, amount, industry, franchise and jobs supported. No phone, email or contact name. PPP loans show the employees reported in 2020 or 2021, only for loans of $150,000 and more. |
+| Startups by industry, size and city | `yc-companies:companies.search`<br>`yc-companies:companies.get` | Only companies funded by Y Combinator, about 6,400. They report their own team size and hiring flag, with no date. The community copy states no license. |
+| Federal agencies that cleared a cloud product | `fedramp-marketplace:products.search`<br>`fedramp-marketplace:agencies.search`<br>`fedramp-marketplace:products.get` | US cloud products in FedRAMP, with agencies, impact level and the sales, security and official contacts a vendor lists. An authorization does not prove a purchase. |
+| FedRAMP audit firms | `fedramp-marketplace:assessors.search` | The firms FedRAMP recognizes, with a contact, services and the products each assessed. The file has no website or phone. |
 | Software and security tools a company uses | `dns-tech:records.inspect`<br>`ats-intel:board.analyze`<br>`web-tech:stack.detect` | Clues from DNS, job ads and the website. They can be out of date and miss internal tools. |
 | Open jobs and hiring by team | `ats-intel:board.analyze`<br>`greenhouse:jobs.list`<br>`ashby:board.get`<br>`lever:postings.list`<br>`workday:jobs.search` | Needs the employer's own job board name. Small firms often have none. |
+| What a job title means: department, seniority and tools | `occupation-titles:titles.match`<br>`occupation-titles:occupations.get`<br>`occupation-titles:technology.occupations` | US occupations from the O*NET database, in English. Reads seniority from the words in the title. Describes a kind of job, never a named person or what one company uses. Some newer titles, such as RevOps, are not in it. |
 | Employee counts and workplace injuries | `osha-ita:establishments.search`<br>`dol-form5500:plans.search` | US sites that report to OSHA or have a benefit plan. Each needs a one-time local import. |
+| Size of large UK employers | `uk-company-lists:employers.search`<br>`uk-company-lists:employers.get` | UK employers with 250 or more staff, which must report each year. Gives a size band, not an exact count, with industry, address, signatory and pay gap. Smaller firms and Northern Ireland are mostly absent. |
+| UK importers and exporters by product | `uk-company-lists:traders.search`<br>`uk-company-lists:traders.get` | UK goods trade by firm, product and month since 2016. HMRC gives no value, weight or country by firm. Firms selling to the EU were added in 2021 and firms buying from it in 2022. |
 | Retirement and benefit plans | `dol-form5500:plans.search` | US plans that file Form 5500. Needs a one-time local import. |
+| Benefits broker, insurers, 401(k) recordkeeper and plan auditor | `form5500-services:plans.vendors`<br>`form5500-services:vendors.clients`<br>`form5500-services:renewals.search` | US employers that file the full Form 5500, mostly plans with 100 people or more. Names vendors, what they were paid and the policy dates, usually 7 to 19 months after the plan year ends. Property, liability and vehicle policies are not in it, and the short form names no vendors. |
 | Listed phones, addresses and contacts | `yellowpages:businesses.search`<br>`allbiz:businesses.search`<br>`bbb:businesses.search` | Directory listings can be old. Never present an email or title from one as verified. |
+| Tax preparers and accounting firms | `irs-tax-preparers:firms.search`<br>`irs-tax-preparers:preparers.search`<br>`irs-tax-preparers:areas.rank` | People with an active IRS preparer number, posted about twice a year, with firm, phone, website and credentials. The IRS does not list firms, so Pergamon groups people by business name, website and city. Many work alone from home, and those fields are labelled. It does not list bookkeepers who prepare no returns. |
+| Industrial plants, emissions, violations and plant contacts | `epa-facilities:facilities.search`<br>`epa-facilities:facilities.get`<br>`epa-facilities:contacts.search` | US sites that hold an EPA permit or report to it, from ECHO, with inspections, violations and penalties of the last five years and reported emissions. A named contact with phone or email exists only for plants that report toxic releases. A site can be small, such as a gas station, so filter by industry. |
+| Water utilities and who runs them | `epa-facilities:water_systems.search` | US public water systems, with people served, owner and the administrator that each one lists with phone and email. Gives no budget, software or contract dates. Sewer and private wells are not in it. |
+| Free, throwaway and school email domains | `email-domain-lists:domains.classify`<br>`disposable-domains:domains.check` | Reads domains and refuses full email addresses. The lists are checked on your machine. A domain on no list is not proven to be a company. |
+| When a web address was registered | `domain-registration:domains.get` | One .com or .net address at a time, with registrar, dates and status. It never names the owner. A domain can be older than the company that uses it. The registry forbids bulk lookups and marketing use. |
+| How popular a company's website is | `crux-popularity:sites.rank`<br>`crux-popularity:sites.compare_months` | The top million web addresses worldwide, each month since February 2021, in bands such as the top 10,000. Counts Chrome page loads on computers and Android. Never gives a number of visits, a country or the reason for a change. |
+| How many businesses are in a market | `census-business-counts:establishments.count`<br>`census-business-counts:establishments.top_areas`<br>`census-business-counts:firms.by_size`<br>`census-business-counts:industries.search` | US counts by industry, ZIP code, county, metro and state for 2023. It counts locations or firms and never names them. Look up the industry code first. |
+| Where companies and jobs are growing | `census-business-dynamics:growth.rank`<br>`census-business-dynamics:growth.trend`<br>`census-business-dynamics:firms.profile` | US states, metros, counties and industries each year from 1978 to 2023. Gives new and closed firms and locations, jobs added and lost, firm age and size, and survival to five years for states and industries. Never names a company. Leaves out businesses with no employees. |
 | Medical practices and clinicians | `npi:providers.search` | US registrations. A registration does not prove an office is open. |
 | Hospital beds | `cms-hospitals:hospitals.search` | US hospitals that file Medicare cost reports. |
-| Bank assets, deposits, branches and owners | `fdic-banks:institutions.search`<br>`fdic-banks:deposits.branches`<br>`fdic-banks:locations.search`<br>`fdic-banks:financials.get` | FDIC-insured banks. Credit unions are not covered. |
+| Bank assets, deposits, branches and owners | `fdic-banks:institutions.search`<br>`fdic-banks:deposits.branches`<br>`fdic-banks:locations.search`<br>`fdic-banks:financials.get` | FDIC-insured banks. Credit unions are in ncua-credit-unions. |
+| Credit union size, growth and branches | `ncua-credit-unions:institutions.search`<br>`ncua-credit-unions:institutions.get`<br>`ncua-credit-unions:branches.search` | US credit unions that file with the NCUA, each quarter since 2016. Gives assets, members, loans, staff, branches, phone and chief executive. It does not name the core banking system, though some list a site run by that vendor. |
+| Credit unions that merged, closed or changed chief executive | `ncua-credit-unions:institutions.changes` | Compares two NCUA quarters. It never says who took over a merged credit union, but shows who has a new branch at the old address. |
 | Customer complaints about lenders | `cfpb-complaints:complaints.aggregate`<br>`cfpb-complaints:complaints.search` | US consumer finance companies. |
-| US federal contracts and grants won | `usaspending:awards.search`<br>`usaspending:awards.get` | Awards already made. It does not list open bids. |
+| Open US federal bids and buyer contacts | `sam-opportunities:notices.search`<br>`sam-opportunities:notices.get` | Federal notices from SAM.gov with deadline, set-aside and the contact named on the notice. The file is up to a day old. State and city bids are not in it. |
+| US federal contracts and grants won | `usaspending:awards.search`<br>`usaspending:awards.get` | Awards already made. Open bids are in sam-opportunities. |
+| Federal contractor totals, parents and subcontractors | `usaspending-recipients:subawards.search`<br>`usaspending-recipients:recipients.top`<br>`usaspending-recipients:recipients.search` | Yearly award totals, parent and child companies, former names and reported subcontracts. Primes type subcontract amounts by hand, so read amount_check. Small subcontracts are not reported. |
 | Public tenders in Europe | `ted:notices.search` | Tenders above EU publication thresholds. |
-| Public tenders in the UK | `contracts-finder:notices.search` | UK Contracts Finder notices. |
+| Public tenders in the UK | `contracts-finder:notices.search`<br>`uk-find-a-tender:tenders.search`<br>`uk-find-a-tender:notices.get`<br>`contracts-finder:notices.buyer_contacts` | Contracts Finder for smaller English tenders and Find a Tender for high-value ones across the UK, with buyer contact, value and deadline. Find a Tender is read up to 31 days at a time. Both leave out many devolved and low-value tenders. |
+| Who won UK public contracts and when they end | `uk-find-a-tender:awards.search`<br>`uk-find-a-tender:notices.get` | High-value notices on Find a Tender since 2021, read up to 31 days at a time. Gives winner, value, end date and possible extensions. It is not a list of every live contract, and later changes show only on the notice itself. |
 | Sanctions and denied-party lists | `consolidated-screening-list:entities.search` | US export and sanctions lists. A name match needs an identity check. SAM.gov exclusions are separate. |
 | Court opinions that name a company | `courtlistener:opinions.search` | Published opinions only. Most lawsuits never reach one. Needs a free CourtListener token. Set `PERGAMON_COURTLISTENER_TOKEN`. |
 | Patents a company holds | `epo-patents:patents.by_applicant` | European publications. The applicant name must match the printed one. |
 | Product recalls | `cpsc:recalls.search`<br>`openfda:recalls.search` | Consumer products from CPSC. Food, drugs and devices from FDA. |
+| Owners and sales of hospitals, nursing homes and clinics | `cms-ownership:owners.search`<br>`cms-ownership:ownership_changes.search`<br>`cms-ownership:facilities.search` | US facilities enrolled in Medicare, with owners, officers and dated ownership changes. Facilities report their own owners and most stakes under 5 percent are missing. |
+| Firms that serve nursing homes | `cms-ownership:service_parties.search` | US nursing homes enrolled in Medicare, with the management, accounting, clinical and other firms each one reports. Many leave this blank. It gives no price or contract end. |
+| Medical practice size and Medicare patient volume | `cms-provider-metrics:practices.search`<br>`cms-provider-metrics:clinicians.search`<br>`cms-provider-metrics:practice_clinicians.list` | US groups and clinicians that bill Original Medicare. Real patient counts are higher. Practices show office cities but no phone, so look the NPI up in npi. |
+| Surgery centers, dialysis centers and nursing home chains | `cms-provider-metrics:facilities.search`<br>`cms-provider-metrics:nursing_home_chains.search` | US sites certified for Medicare or Medicaid, with phone, owner type, beds, staff and services from the last survey, which can be years old. Star ratings are chain averages for nursing homes only. |
 | Parent companies | `gleif:lei-records.parents`<br>`gleif:lei-records.search` | Entities with a Legal Entity Identifier. Many small private firms have none. |
+| Connecticut companies, their owners and agents | `connecticut-registry:businesses.search`<br>`connecticut-registry:businesses.get`<br>`connecticut-registry:principals.search` | Connecticut only. Gives registration date, email, address, industry, principals, agent and past names, as each company reported them. No phone, revenue or share of ownership. An address or email can be personal and is labelled. |
+| Lenders and liens on Connecticut companies | `connecticut-registry:liens.search` | Connecticut only. Names the lender, the debtor, the lien type and the lapse date, including tax liens. It never gives the loan amount or describes the equipment. |
 | Vendors that process customer data | `trust-center:subprocessors.inspect` | Companies that publish a subprocessor list. |
 <!-- /facts -->
 
@@ -80,6 +111,56 @@ Send a number to compare numerically and an ISO date string to compare dates. Al
 `select`, because some tables have over 100 columns. If the finder has no match, look for the
 city with `search_capabilities` and use that portal's `datasets.search`.
 
+## Size a market, then pick territories
+
+1. `census-business-counts:industries.search` turns plain words into an industry code. Show the
+   user the code and its name, because the wrong code gives a confident wrong number.
+2. `establishments.count` counts locations in one ZIP code, county, metro or state. A county or
+   metro can be a name, such as `Harris County, TX`.
+   `establishments.top_areas` ranks areas and can require a minimum number of employees.
+3. `firms.by_size` counts companies instead of locations. A chain is one firm and many locations.
+
+These counts never name a business. To get names, search a license table or a directory next.
+
+## Sell to government and health care
+
+- **Public bodies.** `census-government-units:units.search` lists cities, counties and districts by
+  population or enrollment. Check the domain with `dotgov-domains:domains.search`.
+- **Open federal bids.** `sam-opportunities:notices.search` gives the deadline and the contact
+  named on the notice. Past winners of similar work are in `usaspending:awards.search`.
+- **Cloud vendors.** `fedramp-marketplace:products.search` shows which agencies have authorized a
+  product. Check `expired`, because some authorizations have passed their end date.
+  `assessors.search` lists the audit firms, which can be partners or buyers.
+- **Facility owners.** Use `cms-ownership:facilities.search`, then pass its `enrollment_id` to
+  `owners.search`. A recent change of ownership is a reason to call.
+- **Facility vendors.** `cms-ownership:service_parties.search` lists the management, accounting and
+  other firms a nursing home reports. Search by firm to see its clients, or by home to see its firms.
+
+## Sell to nonprofits, medical practices and federal contractors
+
+- **Nonprofits.** `nonprofit-filings:filings.search` turns a name into an EIN. Pass it to
+  `officers.list` for titles and pay, `contractors.list` for outside vendors, `grants.list` for the
+  groups it funds and `organizations.get` for phone, staff and spending.
+- **Medical practices.** `cms-provider-metrics:practices.search` filters by specialty, state, city and
+  number of doctors. Pass `pac_id` to `practice_clinicians.list` to name the doctors.
+- **Federal contractors.** `usaspending-recipients:recipients.top` ranks winners by agency, industry or
+  state. `subawards.search` shows who subcontracts to whom.
+
+## Sell benefits, industrial, financial and by job title
+
+- **Benefits and 401(k).** `form5500-services:plans.vendors` names an employer's broker, insurers,
+  recordkeeper and auditor. `renewals.search` lists employers by renewal month and
+  `vendors.clients` lists a rival's clients. It works live. `dol-form5500` needs an import and names
+  no vendors.
+- **Industrial plants.** `epa-facilities:facilities.search` finds sites by industry, place and recent
+  violation. Pass `registry_id` to `facilities.get`. `contacts.search` gives the named plant contact.
+- **Credit unions.** `ncua-credit-unions:institutions.search` filters by assets, members and growth. Read
+  `vendor_sites` as a clue to the core system, not as proof.
+- **Tax and accounting firms.** `irs-tax-preparers:firms.search` counts preparers per firm. Leave out rows
+  where `address_may_be_home` is true unless the user needs sole preparers.
+- **Job titles.** `occupation-titles:titles.match` sorts a list of titles into departments and
+  seniority. Several candidates mean the title is unclear, so do not pick one without asking.
+
 ## Traps that produce wrong answers
 
 - **Funding.** Check `filings_under_this_name` first. Outside funds often borrow a company's name.
@@ -95,6 +176,14 @@ city with `search_capabilities` and use that portal's `datasets.search`.
 - **Software.** A DNS record can outlast a subscription. A job ad can name a tool the company
   sells or integrates with. Say "signs of", and quote the evidence.
 - **Hiring.** A posting count is today's open jobs, not growth. Compare two dates for a trend.
+- **Market counts.** Do not add areas, industries or firm sizes that overlap. A missing area can
+  still hold one or two businesses.
+- **Federal bids.** Contacts are buying staff, not end users. Open the notice before acting,
+  because the file can be a day old.
+- **Filing words.** A company that mentions a vendor may be a rival, partner or customer. Quote the
+  sentence. An 8-K filed under executive changes may report a departure or only a pay change.
+- **Benefit filings.** They describe a plan year that ended months ago. Say which year, because the
+  broker or insurer may have changed since.
 - **Permits and licenses.** They show approval, not spending, opening or intent.
 - **Nothing found** means this source has no record. It does not mean the fact is false.
 
@@ -103,14 +192,12 @@ city with `search_capabilities` and use that portal's `datasets.search`.
 <!-- not-covered -->
 - Aircraft a company owns: FAA registry
 - Vessels a company runs: Coast Guard vessel records
-- Plant emissions and chemicals: EPA facility data
-- Open US federal bids and certifications: SAM.gov
-- School enrollment and budgets: NCES
-- Clinic patient volume, ratings and drug company payments: CMS
-- Credit union size: NCUA call reports
+- US small-business certifications and supplier registrations: SAM.gov entity records
+- School budgets and staffing: NCES
+- Star ratings of one health facility and drug company payments to doctors: CMS
 - Power plant output and utility areas: EIA
-- Equipment and business liens: State UCC filings
-- Import shipments by company: US bill-of-lading records, not free in bulk
+- Equipment and business liens outside Connecticut: State UCC filings
+- Import shipments by company into the US: US bill-of-lading records, not free in bulk
 - Names of investors in a private round: Company announcements
 - Revenue of most private companies: Not published
 - Private lease dates and vacancy: Not published

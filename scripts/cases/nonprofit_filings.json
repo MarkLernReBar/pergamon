@@ -1,0 +1,37 @@
+[
+  {
+    "provider": "nonprofit-filings",
+    "capability": "filings.search",
+    "options": {"name": "American Red Cross", "limit": 2}
+  },
+  {
+    "provider": "nonprofit-filings",
+    "capability": "officers.list",
+    "options": {"ein": "530196605", "limit": 5}
+  },
+  {
+    "provider": "nonprofit-filings",
+    "capability": "contractors.list",
+    "options": {"ein": "530196605"}
+  },
+  {
+    "provider": "nonprofit-filings",
+    "capability": "grants.list",
+    "options": {"ein": "363673599", "query": "akron", "limit": 5}
+  },
+  {
+    "provider": "nonprofit-filings",
+    "capability": "affiliates.list",
+    "options": {"ein": "530196605"}
+  },
+  {
+    "provider": "nonprofit-filings",
+    "capability": "facilities.list",
+    "options": {"ein": "941105628", "limit": 5}
+  },
+  {
+    "provider": "nonprofit-filings",
+    "capability": "organizations.get",
+    "options": {"ein": "530196605"}
+  }
+]

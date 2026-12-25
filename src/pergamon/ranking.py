@@ -204,6 +204,8 @@ PHRASES: dict[tuple[str, ...], tuple[str, ...]] = {
     ("salary", "range"): ("compensation", "salary"),
     ("salary", "ranges"): ("compensation", "salary"),
     ("pay", "range"): ("compensation", "salary"),
+    ("role", "pay"): ("compensation", "salary", "job"),
+    ("job", "pay"): ("compensation", "salary", "job"),
     ("pay", "ranges"): ("compensation", "salary"),
     ("free", "images"): ("image", "licensed"),
     ("openly", "licensed"): ("licensed",),

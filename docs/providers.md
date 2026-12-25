@@ -4,17 +4,17 @@ Generated from the live provider registry. Do not edit by hand. Browse the [data
 
 | Category | Providers | Operations | What it covers |
 |---|---:|---:|---|
-| [Business & contacts](#business-contacts) | 26 | 40 | Company directories, legal-entity registries, listed contacts, nonprofit records and professional registrations. |
+| [Business & contacts](#business-contacts) | 32 | 63 | Company directories, startup lists, legal-entity registries, listed contacts, nonprofit records and tax returns, and professional registrations. |
 | [Licensing & compliance](#licensing-compliance) | 3 | 4 | Occupational and business licenses, franchise-tax account status and local permit registers. |
-| [Finance & markets](#finance-markets) | 20 | 40 | Company filings and financial statements, banks, exchange rates, crypto, macro statistics and consumer complaints. |
-| [Government & law](#government-law) | 17 | 28 | Legislation, parliaments, courts, regulations, recalls, patents, elections and government publications. |
-| [Procurement & spending](#procurement-spending) | 5 | 7 | Public contracts, tenders, awards, recipients and government spending. |
-| [Jobs & careers](#jobs-careers) | 13 | 21 | Public job boards and employer vacancy pages. |
+| [Finance & markets](#finance-markets) | 25 | 56 | Company filings and the words inside them, financial statements, banks, exchange rates, crypto, business counts by industry, macro statistics and consumer complaints. |
+| [Government & law](#government-law) | 19 | 30 | Local governments and school districts, legislation, parliaments, courts, regulations, recalls, patents, elections and government publications. |
+| [Procurement & spending](#procurement-spending) | 9 | 20 | Open bids, public contracts, tenders, awards, recipients, subcontractors, government spending and cloud products cleared for federal use. |
+| [Jobs & careers](#jobs-careers) | 14 | 24 | Public job boards and employer vacancy pages. |
 | [Research & academia](#research-academia) | 22 | 39 | Scholarly papers, preprints, citations, research profiles and repositories. |
-| [Health & medicine](#health-medicine) | 6 | 11 | Clinical trials, healthcare providers, hospitals, drug labels, recalls and global health statistics. |
+| [Health & medicine](#health-medicine) | 8 | 20 | Clinical trials, healthcare providers, medical practices, hospitals and their owners, drug labels, recalls and global health statistics. |
 | [Science & biotech](#science-biotech) | 9 | 17 | Biodiversity, proteins, molecules, structures, species and consumer product composition. |
 | [Science & space](#science-space) | 3 | 6 | Space launches, missions, satellites and orbital positions. |
-| [Environment & weather](#environment-weather) | 10 | 15 | Weather, forecasts, floods, storms, earthquakes, fires, elevation, water and environmental hazards. |
+| [Environment & weather](#environment-weather) | 11 | 19 | Weather, forecasts, floods, storms, earthquakes, fires, elevation, water and environmental hazards. |
 | [Maps & geospatial](#maps-geospatial) | 5 | 8 | Geocoding, boundaries, addresses, elevation and public GIS layers. |
 | [Places & travel](#places-travel) | 9 | 14 | Transit, flights, aircraft, lodging, public housing listings and holidays. |
 | [News & social](#news-social) | 11 | 23 | News coverage, RSS feeds, search trends, community discussions, blogs and social posts. |
@@ -22,12 +22,12 @@ Generated from the live provider registry. Do not edit by hand. Browse the [data
 | [Books & libraries](#books-libraries) | 5 | 9 | Library catalogues, digitised books, archives and bibliographic records. |
 | [Sports & games](#sports-games) | 8 | 10 | Sports standings, game statistics, fantasy leagues, chess and game data. |
 | [Technology & software](#technology-software) | 23 | 34 | Software packages, repositories, vulnerabilities, releases, models and AI services. |
-| [Web & reference](#web-reference) | 7 | 13 | Encyclopaedias, structured knowledge, dictionaries, web rankings and pageviews. |
+| [Web & reference](#web-reference) | 10 | 17 | Encyclopaedias, structured knowledge, dictionaries, free and throwaway email domains, web rankings and pageviews. |
 | [Data catalogs](#data-catalogs) | 1,595 | 3,403 | Open-data portals and catalog adapters for finding dataset metadata and, where supported, rows. |
 
 ## Business & contacts
 
-Company directories, legal-entity registries, listed contacts, nonprofit records and professional registrations.
+Company directories, startup lists, legal-entity registries, listed contacts, nonprofit records and tax returns, and professional registrations.
 
 | Provider | Capabilities | License / attribution |
 |---|---|---|
@@ -37,15 +37,19 @@ Company directories, legal-entity registries, listed contacts, nonprofit records
 | **BrasilAPI (Receita Federal CNPJ)** (`brasilapi`) | `companies.get` | Community aggregation of Receita Federal open data; BrasilAPI MIT — BrasilAPI / Receita Federal do Brasil |
 | **Brønnøysund Register Centre (Norway)** (`brreg-enhetsregisteret`) | `companies.search`, `companies.get` | Norwegian Licence for Open Government Data (NLOD) — Brønnøysund Register Centre (Brønnøysundregistrene) |
 | **Canadian Numbering Administrator** (`cnac`) | `prefixes.get` | CNA numbering reports. Check terms before reuse. — Canadian Numbering Administrator |
+| **Connecticut Business Registry** (`connecticut-registry`) | `businesses.search`, `businesses.get`, `principals.search`, `liens.search` | Public domain — Connecticut Secretary of the State |
 | **Consolidated Screening List** (`consolidated-screening-list`) | `entities.search` | U.S. Government public data; screening hits require review before any action — U.S. Department of Commerce, International Trade Administration |
 | **DOL Form 5500 Benefit Plans (Local Lakehouse)** (`dol-form5500`) | `plans.search` | U.S. Government public-domain data (DOL EBSA). — U.S. Department of Labor — EBSA Form 5500 |
 | **findthatcharity.uk (UK charities)** (`uk-findthatcharity`) | `organizations.get`, `organizations.search` | Charity Commission register data under the Open Government Licence; aggregation CC0 — findthatcharity.uk / The Charity Commission for England and Wales |
 | **FINRA BrokerCheck (United States)** (`finra-brokercheck`) | `companies.search` | Public regulatory disclosure data; FINRA terms apply — FINRA BrokerCheck |
 | **FMCSA Fleet Register** (`fmcsa-fleets`) | `carriers.search` | U.S. Government public data; fleet counts are reported by each company — Federal Motor Carrier Safety Administration (FMCSA) |
 | **FMCSA SAFER Carrier Snapshot** (`fmcsa-safer`) | `carriers.get` | U.S. Government public data; verify authority and insurance on FMCSA before relying on it — Federal Motor Carrier Safety Administration (FMCSA) |
+| **Form 5500 benefit brokers, insurers and plan vendors** (`form5500-services`) | `plans.vendors`, `vendors.clients`, `renewals.search` | U.S. Government Works, https://www.usa.gov/publicdomain/label/1.0/ — U.S. Department of Labor, Form 5500 datasets |
 | **Foursquare Open Source Places (Parquet Lakehouse)** (`foursquare-places`) | `places.search` | Apache-2.0 — Foursquare Open Source Places |
 | **GLEIF Legal Entities** (`gleif`) | `lei-records.search`, `lei-records.get`, `lei-records.parents` | GLEIF terms; LEI data is public — Global Legal Entity Identifier Foundation |
 | **IP-to-Company Resolution (RIPEstat + PeeringDB)** (`ip-company`) | `ip.lookup` | Public RIPEstat and PeeringDB routing/registry metadata. — RIPE NCC RIPEstat & PeeringDB |
+| **IRS tax preparers** (`irs-tax-preparers`) | `preparers.search`, `firms.search`, `areas.rank` | The IRS page states no license and no condition of use. It says the information 'is provided by the Internal Revenue Service under the Freedom of Information Act'. For holders who get unwanted email solicitations, the IRS points to Federal Trade Commission guidance on the CAN-SPAM Act of 2003. — Internal Revenue Service, PTIN information under the FOIA |
+| **Nonprofit tax returns (Form 990)** (`nonprofit-filings`) | `filings.search`, `officers.list`, `contractors.list`, `grants.list`, `affiliates.list`, `facilities.list`, `organizations.get` | Public IRS records. No separate license for GivingTuesday's copy was confirmed. — Internal Revenue Service, copy published by GivingTuesday |
 | **Open Brewery DB** (`openbrewerydb`) | `breweries.search`, `breweries.get` | Open Brewery DB terms; verify redistribution rights — Open Brewery DB |
 | **OpenCharities** (`opencharities`) | `organizations.search`, `organizations.get` | Check the relevant regulator's terms before republishing register data. — OpenCharities. Registers of the Charity Commission for England and Wales, the Scottish Charity Regulator and the Charity Commission for Northern Ireland. |
 | **OSHA ITA Establishment Headcounts (Local Lakehouse)** (`osha-ita`) | `establishments.search` | U.S. Government public-domain data (OSHA). — U.S. Occupational Safety and Health Administration (ITA) |
@@ -55,7 +59,9 @@ Company directories, legal-entity registries, listed contacts, nonprofit records
 | **Recherche d'entreprises (France)** (`fr-recherche-entreprises`) | `companies.search`, `companies.get`, `companies.market` | Underlying INSEE SIRENE and INPI RNE data under Licence Ouverte 2.0 (Etalab); public API operated by DINUM — Annuaire des Entreprises (DINUM) |
 | **Research Organization Registry (ROR)** (`ror`) | `organizations.search`, `organizations.get` | CC0 1.0 — Research Organization Registry (ROR) |
 | **SEC IAPD Investment Adviser Search** (`iapd`) | `firms.search`, `individuals.search` | U.S. Government public disclosure data; verify registration status and disclosures on IAPD — U.S. Securities and Exchange Commission (SEC) / FINRA IAPD |
+| **UK large employers and UK importers and exporters** (`uk-company-lists`) | `employers.search`, `employers.get`, `traders.search`, `traders.get` | Open Government Licence v3.0 for both lists. The pay gap service applies it to all content and UK Trade Info to most of its content, unless stated otherwise. — Gender pay gap service, GOV.UK. © Crown copyright. HM Revenue and Customs, UK Trade Info. © Crown copyright |
 | **VIES VAT validation (European Commission)** (`eu-vies`) | `companies.vat_check` | European Commission public service information — European Commission (VIES) |
+| **Y Combinator company directory** (`yc-companies`) | `companies.search`, `companies.get` | No license is stated by the yc-oss/api repository. The records come from Y Combinator's public company directory. Check Y Combinator's terms before you republish them. — Y Combinator company directory, copied by yc-oss/api on GitHub |
 | **Yellow Pages Business Directory** (`yellowpages`) | `businesses.search`, `profiles.get` | Yellow Pages public directory listings; verify current terms and treat listed details as directory claims, not independently verified facts — Yellow Pages |
 
 ## Licensing & compliance
@@ -70,10 +76,12 @@ Occupational and business licenses, franchise-tax account status and local permi
 
 ## Finance & markets
 
-Company filings and financial statements, banks, exchange rates, crypto, macro statistics and consumer complaints.
+Company filings and the words inside them, financial statements, banks, exchange rates, crypto, business counts by industry, macro statistics and consumer complaints.
 
 | Provider | Capabilities | License / attribution |
 |---|---|---|
+| **Census Business Counts** (`census-business-counts`) | `industries.search`, `establishments.count`, `establishments.top_areas`, `firms.by_size` | U.S. Government work, public domain in the United States — U.S. Census Bureau |
+| **Census Business Dynamics** (`census-business-dynamics`) | `growth.rank`, `growth.trend`, `firms.profile` | U.S. Government work, public domain in the United States — U.S. Census Bureau, Business Dynamics Statistics |
 | **CFPB Consumer Complaint Database** (`cfpb-complaints`) | `complaints.search`, `complaints.aggregate` | CC0 public domain (CFPB Consumer Complaint Database); no complaint narratives are returned — Consumer Financial Protection Bureau |
 | **Coinbase Exchange** (`coinbase-exchange`) | `crypto.spot` | Coinbase Exchange public market data under Coinbase Exchange API terms — Coinbase Exchange |
 | **CoinGecko** (`coingecko`) | `crypto.price` | CoinGecko free public API; attribution required — CoinGecko |
@@ -85,9 +93,12 @@ Company filings and financial statements, banks, exchange rates, crypto, macro s
 | **Frankfurter exchange rates** (`frankfurter`) | `rates.range`, `rates.latest`, `currencies.list` | Frankfurter is open source (MIT); rates come from official central-bank sources published on frankfurter.dev/providers — Frankfurter (frankfurter.dev); ECB and other official sources |
 | **HM Land Registry Price Paid Data** (`uk-land-registry`) | `house_prices.search` | Open Government Licence v3.0 (HM Land Registry) — HM Land Registry Price Paid Data |
 | **Kraken** (`kraken`) | `crypto.ticker` | Kraken public market data under Kraken API terms — Kraken Exchange |
+| **NCUA Credit Unions** (`ncua-credit-unions`) | `institutions.search`, `institutions.get`, `branches.search`, `institutions.changes` | U.S. Government work. Each credit union reports its own facts. — National Credit Union Administration (NCUA) |
 | **Open Prices** (`open-prices`) | `prices.search` | ODbL (Open Prices / Open Food Facts) — Open Prices contributors |
+| **SBA small business loans** (`sba-loans`) | `loans.search`, `loans.rank`, `ppp_loans.search` | U.S. Government Works, https://www.usa.gov/publicdomain/label/1.0/ — U.S. Small Business Administration, 7(a) and 504 FOIA and PPP FOIA datasets on data.sba.gov |
 | **SEC EDGAR** (`sec`) | `companies.get`, `companies.revenue`, `filings.search`, `companies.search`, `financials.concept`, `filings.history` | U.S. Government public records; SEC fair-access terms apply — U.S. Securities and Exchange Commission |
 | **SEC EDGAR snapshot (independent)** (`edgar-snapshot`) | `issuers.search`, `filings.history`, `financials.concept` | U.S. Government public-domain data (SEC EDGAR bulk files) as re-hosted by syncster-data on Hugging Face; the dataset card declares license 'other' — Source: U.S. Securities and Exchange Commission (EDGAR bulk data), re-hosted unchanged except for conversion to Parquet by syncster-data/economic-data on Hugging Face. Not affiliated with or endorsed by the SEC or syncster-data. |
+| **SEC Filing Text Search** (`sec-fulltext`) | `filings.search`, `events.search` | U.S. Government public-domain filings — U.S. Securities and Exchange Commission (EDGAR full-text search) |
 | **SEC Form D Private Funding Filings** (`sec-form-d`) | `offerings.search` | U.S. Government public-domain SEC EDGAR filings. — U.S. Securities and Exchange Commission (EDGAR EFTS) |
 | **State Bank Charters (WA, ND)** (`us-bank-charters`) | `institutions.search` | State regulator public directory. Check the regulator's licence and terms before redistribution. — Washington State Department of Financial Institutions; North Dakota Department of Financial Institutions |
 | **U.S. Bureau of Labor Statistics** (`bls`) | `series.observations` | U.S. federal government public data, in the public domain; BLS asks for attribution of the Bureau of Labor Statistics as the source — U.S. Bureau of Labor Statistics |
@@ -97,10 +108,12 @@ Company filings and financial statements, banks, exchange rates, crypto, macro s
 
 ## Government & law
 
-Legislation, parliaments, courts, regulations, recalls, patents, elections and government publications.
+Local governments and school districts, legislation, parliaments, courts, regulations, recalls, patents, elections and government publications.
 
 | Provider | Capabilities | License / attribution |
 |---|---|---|
+| **.gov Domain Registry** (`dotgov-domains`) | `domains.search` | CC0-1.0 — Cybersecurity and Infrastructure Security Agency (CISA), .gov registry |
+| **Census Bureau List of Governments** (`census-government-units`) | `units.search` | U.S. Government work, public domain in the United States — U.S. Census Bureau |
 | **CourtListener** (`courtlistener`) | `opinions.search` | CourtListener terms; court records are public — Free Law Project / CourtListener |
 | **CPSC Recalls** (`cpsc`) | `recalls.search` | U.S. Government work in the public domain — U.S. Consumer Product Safety Commission |
 | **Câmara dos Deputados (Brazil)** (`brazil-camara`) | `deputies.search` | Open data terms of the Câmara dos Deputados (Dados Abertos) — Câmara dos Deputados (Brazil) |
@@ -121,14 +134,18 @@ Legislation, parliaments, courts, regulations, recalls, patents, elections and g
 
 ## Procurement & spending
 
-Public contracts, tenders, awards, recipients and government spending.
+Open bids, public contracts, tenders, awards, recipients, subcontractors, government spending and cloud products cleared for federal use.
 
 | Provider | Capabilities | License / attribution |
 |---|---|---|
+| **FedRAMP Marketplace** (`fedramp-marketplace`) | `products.search`, `agencies.search`, `assessors.search`, `products.get` | U.S. Government public data. The repository states no license. Product descriptions are written by the vendors — FedRAMP Marketplace, U.S. General Services Administration (GSA) |
+| **Find a Tender (UK)** (`uk-find-a-tender`) | `tenders.search`, `awards.search`, `notices.get` | Open Government Licence v3.0 — Contains public sector information licensed under the Open Government Licence v3.0. Source: Find a Tender, Cabinet Office. |
+| **SAM.gov Contract Opportunities** (`sam-opportunities`) | `notices.search`, `notices.get` | U.S. Government work — SAM.gov (U.S. General Services Administration) |
 | **Seattle sold fleet equipment** (`fleet-sales`) | `equipment-sales.search` | Public Domain (City of Seattle open data, Socrata license id PUBLIC_DOMAIN) — City of Seattle |
 | **Tenders Electronic Daily (TED)** (`ted`) | `notices.search` | TED notice data reuse permitted with attribution (EU Decision 2011/833/EU) — Tenders Electronic Daily, Publications Office of the European Union |
 | **UK Contracts Finder** (`contracts-finder`) | `notices.search`, `notices.buyer_contacts` | UK public sector information; notice text under Open Government Licence — Contracts Finder (UK Cabinet Office) |
 | **USAspending** (`usaspending`) | `awards.search`, `awards.get` | U.S. Government public data; USAspending terms apply — USAspending.gov / U.S. Department of the Treasury |
+| **USAspending recipients and subawards** (`usaspending-recipients`) | `recipients.search`, `recipients.get`, `subawards.search`, `recipients.top` | U.S. Government public data. DUNS numbers come from Dun & Bradstreet, which limits their commercial and marketing use — USAspending.gov / U.S. Department of the Treasury |
 | **World Bank procurement notices** (`worldbank-procurement`) | `notices.search` | World Bank open data; attribution to the World Bank required — World Bank Group |
 
 ## Jobs & careers
@@ -143,6 +160,7 @@ Public job boards and employer vacancy pages.
 | **Breezy HR job boards** (`breezy`) | `jobs.list` | Public job-board data; employer content terms apply — Breezy HR / hiring employer |
 | **Employer careers pages** (`employer-pages`) | `jobs.list`, `hiring.notice` | Employer website terms. Link to the original posting. — Employer careers page |
 | **Greenhouse job boards** (`greenhouse`) | `jobs.list`, `jobs.get` | Public job-board data; employer content terms apply — Greenhouse / hiring employer |
+| **Job titles and occupations (O*NET database)** (`occupation-titles`) | `titles.match`, `occupations.get`, `technology.occupations` | Creative Commons Attribution 4.0 International License (CC BY 4.0). Credit the O*NET Database with its version number and the U.S. Department of Labor, Employment and Training Administration, link to the license and say where changes were made. License page: https://www.onetcenter.org/license_db.html — This page includes information from the O*NET 31.1 Database by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA). Used under the CC BY 4.0 license. O*NET® is a trademark of USDOL/ETA. Pergamon has modified all or some of this information. USDOL/ETA has not approved, endorsed, or tested these modifications. |
 | **Jobicy remote jobs** (`jobicy`) | `jobs.search` | Jobicy API public feed; credit Jobicy with a direct link to the source — Jobicy |
 | **Lever job boards** (`lever`) | `postings.list`, `postings.get` | Public job-board data; employer content terms apply — Lever / hiring employer |
 | **Pinpoint job boards** (`pinpoint`) | `jobs.list`, `jobs.get` | Public job-board data; employer content terms apply — Pinpoint / hiring employer |
@@ -182,11 +200,13 @@ Scholarly papers, preprints, citations, research profiles and repositories.
 
 ## Health & medicine
 
-Clinical trials, healthcare providers, hospitals, drug labels, recalls and global health statistics.
+Clinical trials, healthcare providers, medical practices, hospitals and their owners, drug labels, recalls and global health statistics.
 
 | Provider | Capabilities | License / attribution |
 |---|---|---|
 | **ClinicalTrials.gov** (`clinicaltrials`) | `studies.search`, `studies.get` | U.S. Government public registry; terms apply — ClinicalTrials.gov / U.S. National Library of Medicine |
+| **CMS Facility, Clinician and Practice Size** (`cms-provider-metrics`) | `facilities.search`, `clinicians.search`, `practices.search`, `practice_clinicians.list`, `nursing_home_chains.search` | U.S. Government work (https://www.usa.gov/government-works) — Centers for Medicare & Medicaid Services (CMS) |
+| **CMS Health Facility Ownership** (`cms-ownership`) | `owners.search`, `ownership_changes.search`, `facilities.search`, `service_parties.search` | U.S. Government work; ownership facts are reported by each facility — Centers for Medicare & Medicaid Services (CMS) |
 | **CMS Hospital Provider Cost Report** (`cms-hospitals`) | `hospitals.search` | U.S. Government public data; data.cms.gov terms apply — Centers for Medicare & Medicaid Services (CMS), Hospital Cost Report |
 | **DailyMed** (`dailymed`) | `labels.search` | U.S. Government public data; DailyMed terms apply — DailyMed / U.S. National Library of Medicine |
 | **NPI Registry** (`npi`) | `providers.search`, `providers.get` | U.S. Government public data; NPPES terms apply — Centers for Medicare & Medicaid Services |
@@ -225,6 +245,7 @@ Weather, forecasts, floods, storms, earthquakes, fires, elevation, water and env
 
 | Provider | Capabilities | License / attribution |
 |---|---|---|
+| **EPA plants, violations and contacts** (`epa-facilities`) | `facilities.search`, `facilities.get`, `contacts.search`, `water_systems.search` | U.S. government work in the public domain — U.S. Environmental Protection Agency, ECHO and Envirofacts |
 | **FEMA National Flood Hazard Layer** (`fema-nfhl`) | `flood_zones.lookup` | FEMA public data; verify the effective FIRM panel before relying on a flood determination — Federal Emergency Management Agency (FEMA), National Flood Hazard Layer |
 | **NASA EONET** (`eonet`) | `events.list`, `categories.list` | NASA Earth Observatory public data; NASA data are not copyrighted — NASA Earth Observatory Natural Event Tracker |
 | **National Park Service** (`nps`) | `parks.search`, `alerts.list` | U.S. Government public data; NPS API terms apply — National Park Service |
@@ -358,11 +379,14 @@ Software packages, repositories, vulnerabilities, releases, models and AI servic
 
 ## Web & reference
 
-Encyclopaedias, structured knowledge, dictionaries, web rankings and pageviews.
+Encyclopaedias, structured knowledge, dictionaries, free and throwaway email domains, web rankings and pageviews.
 
 | Provider | Capabilities | License / attribution |
 |---|---|---|
+| **Chrome website popularity** (`crux-popularity`) | `sites.rank`, `sites.compare_months` | CC BY 4.0 for the Chrome UX Report data by Google. The zakird/crux-top-lists copy states no license of its own. — Chrome UX Report by Google, copied by zakird/crux-top-lists |
 | **Datamuse** (`datamuse`) | `words.meanings`, `words.rhymes`, `words.suggestions` | Datamuse API terms — Datamuse |
+| **Domain Registration Records** (`domain-registration`) | `domains.get` | Service subject to the registry's Terms of Use: https://www.verisign.com/domain-names/registration-data-access-protocol/terms-service/index.xhtml — Verisign, the registry for .com and .net |
+| **Email domain lists** (`email-domain-lists`) | `domains.classify` | Public Suffix List MPL-2.0, Mail service catalog MIT, Site host catalog MIT, Disposable email domains blocklist CC0-1.0, FakeFilter BSD-3-Clause, University domains MIT, Free and disposable email domains MIT, Collected disposable email domains MIT — Mozilla Public Suffix List, disposable (GitHub), disposable-email-domains, FakeFilter by 7c, Hipo university domains and Microlink free-email-domains |
 | **Free Dictionary API** (`dictionaryapi`) | `entries.get` | Dictionary API terms; source dictionary rights vary — Free Dictionary API |
 | **GOV.UK Search** (`govuk-search`) | `pages.rank` | Open Government Licence v3.0 (GOV.UK content; logos and crests are excluded) — Contains public sector information licensed under the Open Government Licence v3.0. GOV.UK, Government Digital Service. |
 | **Tranco** (`tranco`) | `domains.ranks` | Check Tranco and constituent list terms. — Tranco, Le Pochat et al. |

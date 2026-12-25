@@ -6,17 +6,17 @@ and task cards by these categories.
 
 | Category | Providers | Operations | Task cards | What it covers |
 |---|---:|---:|---:|---|
-| **Business & contacts** | 26 | 40 | 11 | Company directories, legal-entity registries, listed contacts, nonprofit records and professional registrations. |
+| **Business & contacts** | 32 | 63 | 29 | Company directories, startup lists, legal-entity registries, listed contacts, nonprofit records and tax returns, and professional registrations. |
 | **Licensing & compliance** | 3 | 4 | 3 | Occupational and business licenses, franchise-tax account status and local permit registers. |
-| **Finance & markets** | 20 | 40 | 14 | Company filings and financial statements, banks, exchange rates, crypto, macro statistics and consumer complaints. |
-| **Government & law** | 17 | 28 | 11 | Legislation, parliaments, courts, regulations, recalls, patents, elections and government publications. |
-| **Procurement & spending** | 5 | 7 | 4 | Public contracts, tenders, awards, recipients and government spending. |
-| **Jobs & careers** | 13 | 21 | 2 | Public job boards and employer vacancy pages. |
+| **Finance & markets** | 25 | 56 | 28 | Company filings and the words inside them, financial statements, banks, exchange rates, crypto, business counts by industry, macro statistics and consumer complaints. |
+| **Government & law** | 19 | 30 | 13 | Local governments and school districts, legislation, parliaments, courts, regulations, recalls, patents, elections and government publications. |
+| **Procurement & spending** | 9 | 20 | 12 | Open bids, public contracts, tenders, awards, recipients, subcontractors, government spending and cloud products cleared for federal use. |
+| **Jobs & careers** | 14 | 24 | 5 | Public job boards and employer vacancy pages. |
 | **Research & academia** | 22 | 39 | 11 | Scholarly papers, preprints, citations, research profiles and repositories. |
-| **Health & medicine** | 6 | 11 | 5 | Clinical trials, healthcare providers, hospitals, drug labels, recalls and global health statistics. |
+| **Health & medicine** | 8 | 20 | 12 | Clinical trials, healthcare providers, medical practices, hospitals and their owners, drug labels, recalls and global health statistics. |
 | **Science & biotech** | 9 | 17 | 6 | Biodiversity, proteins, molecules, structures, species and consumer product composition. |
 | **Science & space** | 3 | 6 | 1 | Space launches, missions, satellites and orbital positions. |
-| **Environment & weather** | 10 | 15 | 6 | Weather, forecasts, floods, storms, earthquakes, fires, elevation, water and environmental hazards. |
+| **Environment & weather** | 11 | 19 | 10 | Weather, forecasts, floods, storms, earthquakes, fires, elevation, water and environmental hazards. |
 | **Maps & geospatial** | 5 | 8 | 3 | Geocoding, boundaries, addresses, elevation and public GIS layers. |
 | **Places & travel** | 9 | 14 | 5 | Transit, flights, aircraft, lodging, public housing listings and holidays. |
 | **News & social** | 11 | 23 | 6 | News coverage, RSS feeds, search trends, community discussions, blogs and social posts. |
@@ -24,20 +24,20 @@ and task cards by these categories.
 | **Books & libraries** | 5 | 9 | 1 | Library catalogues, digitised books, archives and bibliographic records. |
 | **Sports & games** | 8 | 10 | 4 | Sports standings, game statistics, fantasy leagues, chess and game data. |
 | **Technology & software** | 23 | 34 | 13 | Software packages, repositories, vulnerabilities, releases, models and AI services. |
-| **Web & reference** | 7 | 13 | 4 | Encyclopaedias, structured knowledge, dictionaries, web rankings and pageviews. |
+| **Web & reference** | 10 | 17 | 8 | Encyclopaedias, structured knowledge, dictionaries, free and throwaway email domains, web rankings and pageviews. |
 | **Data catalogs** | 1,595 | 3,403 | 100 | Open-data portals and catalog adapters for finding dataset metadata and, where supported, rows. |
 
 ## Category guide
 
 ### Business & contacts
 
-Company directories, legal-entity registries, listed contacts, nonprofit records and professional registrations.
+Company directories, startup lists, legal-entity registries, listed contacts, nonprofit records and tax returns, and professional registrations.
 
 **Example question:** Find a company's public directory profile, phone and listed contacts.
 
-**Keywords:** company, business, directory, contacts, email, phone, address, registry, LEI, VAT, CNPJ, nonprofit, charity, officers, professionals, screening, carrier, broker
+**Keywords:** company, business, directory, contacts, email, phone, address, registry, LEI, VAT, CNPJ, nonprofit, charity, officers, professionals, screening, carrier, broker, startup, Y Combinator, Form 990, nonprofit pay, company owners, UCC, lien, benefits broker, insurer, 401(k) recordkeeper, tax preparer, CPA firm, accountant, UK employer, importer, exporter
 
-**Task cards:** Verify a business · Look up a nonprofit · Find research institutions · Find breweries · Research business contacts · Check business registrations · Look up a phone prefix · Find a company's parent · List French companies by activity and department · Screen counterparties · Find companies by fleet size
+**Task cards:** Verify a business · Look up a nonprofit · Find research institutions · Find breweries · Research business contacts · Check business registrations · Look up a phone prefix · Find a company's parent · List French companies by activity and department · Screen counterparties · Find companies by fleet size · Find startups by industry, size and city · …
 
 **Provider examples:** `allbiz`, `ares-cz`, `bbb`, `brasilapi`, `brreg-enhetsregisteret`
 
@@ -55,39 +55,39 @@ Occupational and business licenses, franchise-tax account status and local permi
 
 ### Finance & markets
 
-Company filings and financial statements, banks, exchange rates, crypto, macro statistics and consumer complaints.
+Company filings and the words inside them, financial statements, banks, exchange rates, crypto, business counts by industry, macro statistics and consumer complaints.
 
 **Example question:** Read a company's SEC filing or check bank, exchange-rate or macro statistics.
 
-**Keywords:** filings, SEC, EDGAR, XBRL, financial statements, stock, crypto, exchange rate, bank, FDIC, inflation, unemployment, GDP, trade, consumer complaints
+**Keywords:** filings, SEC, EDGAR, XBRL, financial statements, stock, crypto, exchange rate, bank, FDIC, inflation, unemployment, GDP, trade, consumer complaints, market size, NAICS, number of businesses, SBA loan, PPP loan, small business loan, new companies, business survival, job growth, credit union
 
 **Task cards:** Read company filings · Track private funding rounds · Explore historical XBRL facts · Compare exchange rates · Check a bank’s finances · Compare bank branch deposits · Track economic indicators · Track monthly unemployment · Track US public debt · Compare bank complaints · Compare crypto markets · Track trade and inflation · …
 
-**Provider examples:** `cfpb-complaints`, `coinbase-exchange`, `coingecko`, `coinpaprika`, `dbnomics`
+**Provider examples:** `census-business-counts`, `census-business-dynamics`, `cfpb-complaints`, `coinbase-exchange`, `coingecko`
 
 ### Government & law
 
-Legislation, parliaments, courts, regulations, recalls, patents, elections and government publications.
+Local governments and school districts, legislation, parliaments, courts, regulations, recalls, patents, elections and government publications.
 
 **Example question:** Find a court opinion, regulation, patent or parliamentary record.
 
-**Keywords:** law, legislation, bill, parliament, congress, court, opinion, regulation, eCFR, Federal Register, recall, patent, election, campaign finance, safety
+**Keywords:** law, legislation, bill, parliament, congress, court, opinion, regulation, eCFR, Federal Register, recall, patent, election, campaign finance, safety, city, county, school district, special district, .gov
 
-**Task cards:** Follow state bills · Track federal rules · Read court opinions · Explore parliaments · Check product recalls · Check a European patent publication · Find a Supreme Court case by citation · Read a historical US Reports opinion · Check a Washington State bill by number · Read the history of a Washington bill · Check a US political committee’s finances
+**Task cards:** Follow state bills · Track federal rules · Read court opinions · Explore parliaments · Check product recalls · Check a European patent publication · Find a Supreme Court case by citation · Read a historical US Reports opinion · Check a Washington State bill by number · Read the history of a Washington bill · Check a US political committee’s finances · List cities, counties and school districts · …
 
-**Provider examples:** `courtlistener`, `cpsc`, `brazil-camara`, `ecfr`, `epo-patents`
+**Provider examples:** `dotgov-domains`, `census-government-units`, `courtlistener`, `cpsc`, `brazil-camara`
 
 ### Procurement & spending
 
-Public contracts, tenders, awards, recipients and government spending.
+Open bids, public contracts, tenders, awards, recipients, subcontractors, government spending and cloud products cleared for federal use.
 
 **Example question:** Find a federal contract award or public procurement notice.
 
-**Keywords:** procurement, tender, contract, award, grant, spending, recipient, buyer, notice, equipment sale
+**Keywords:** procurement, tender, contract, award, grant, spending, recipient, buyer, notice, equipment sale, bid, solicitation, set-aside, FedRAMP, SAM.gov, subcontractor, prime contractor, UK tender, contract end date
 
-**Task cards:** Find public contracts · Trace federal spending · Check fleet equipment resale prices · Find a UK buyer's published contact mailbox
+**Task cards:** Find public contracts · Trace federal spending · Check fleet equipment resale prices · Find a UK buyer's published contact mailbox · See which agencies cleared a cloud product · Find open US federal bids · Find FedRAMP audit firms · Find a federal contractor’s subcontractors · Rank the top federal contractors · Find open high-value UK tenders with the buyer contact · See who won UK public contracts and when they end · Read one UK tender notice and what happened to it
 
-**Provider examples:** `fleet-sales`, `ted`, `contracts-finder`, `usaspending`, `worldbank-procurement`
+**Provider examples:** `fedramp-marketplace`, `uk-find-a-tender`, `sam-opportunities`, `fleet-sales`, `ted`
 
 ### Jobs & careers
 
@@ -95,9 +95,9 @@ Public job boards and employer vacancy pages.
 
 **Example question:** Find current job openings at a company or on a public job board.
 
-**Keywords:** jobs, job, vacancy, career, hiring, posting, employer, board
+**Keywords:** jobs, job, vacancy, career, hiring, posting, employer, board, job title, seniority, persona
 
-**Task cards:** Explore job openings · Search remote jobs
+**Task cards:** Explore job openings · Search remote jobs · Turn messy job titles into departments and seniority · See what a job does, its other titles and its software · See which jobs use a piece of software
 
 **Provider examples:** `ashby`, `ats-intel`, `bamboohr`, `breezy`, `employer-pages`
 
@@ -115,15 +115,15 @@ Scholarly papers, preprints, citations, research profiles and repositories.
 
 ### Health & medicine
 
-Clinical trials, healthcare providers, hospitals, drug labels, recalls and global health statistics.
+Clinical trials, healthcare providers, medical practices, hospitals and their owners, drug labels, recalls and global health statistics.
 
 **Example question:** Find a clinician's NPI record, a clinical trial or a drug label.
 
-**Keywords:** health, medical, doctor, physician, NPI, provider, clinical trial, hospital, drug, label, FDA, recall, medicine, WHO
+**Keywords:** health, medical, doctor, physician, NPI, provider, clinical trial, hospital, drug, label, FDA, recall, medicine, WHO, nursing home, owner, private equity, change of ownership, medical practice, patient volume
 
-**Task cards:** Find clinical trials · Find labels & recalls · Find healthcare providers · Compare hospital bed counts · Find health indicators
+**Task cards:** Find clinical trials · Find labels & recalls · Find healthcare providers · Compare hospital bed counts · Find health indicators · Find who owns a hospital or nursing home · Track hospitals and nursing homes that changed hands · Find which firms serve nursing homes · Find medical practices by specialty and number of doctors · See how many Medicare patients a doctor treats · List surgery centers, dialysis centers and hospitals · Compare nursing home chains by rating and fines
 
-**Provider examples:** `clinicaltrials`, `cms-hospitals`, `dailymed`, `npi`, `openfda`
+**Provider examples:** `clinicaltrials`, `cms-provider-metrics`, `cms-ownership`, `cms-hospitals`, `dailymed`
 
 ### Science & biotech
 
@@ -155,11 +155,11 @@ Weather, forecasts, floods, storms, earthquakes, fires, elevation, water and env
 
 **Example question:** Check weather, flood risk, storm events or a natural hazard.
 
-**Keywords:** weather, forecast, rain, temperature, flood, storm, hurricane, earthquake, wildfire, hazard, elevation, water, park, disaster
+**Keywords:** weather, forecast, rain, temperature, flood, storm, hurricane, earthquake, wildfire, hazard, elevation, water, park, disaster, industrial plants, plant contact, water utility
 
-**Task cards:** Check the weather · Track natural events · Check water levels · Plan a park visit · Track natural hazards · Assess property risk
+**Task cards:** Check the weather · Track natural events · Check water levels · Plan a park visit · Track natural hazards · Assess property risk · Find industrial plants by place, industry and EPA violation · See what a plant emits and its EPA record · Find the named contact at an industrial plant · Find water utilities and who runs them
 
-**Provider examples:** `fema-nfhl`, `eonet`, `nps`, `nws`, `noaa-coops`
+**Provider examples:** `epa-facilities`, `fema-nfhl`, `eonet`, `nps`, `nws`
 
 ### Maps & geospatial
 
@@ -247,15 +247,15 @@ Software packages, repositories, vulnerabilities, releases, models and AI servic
 
 ### Web & reference
 
-Encyclopaedias, structured knowledge, dictionaries, web rankings and pageviews.
+Encyclopaedias, structured knowledge, dictionaries, free and throwaway email domains, web rankings and pageviews.
 
 **Example question:** Look up a Wikipedia page, Wikidata entity, dictionary word or web ranking.
 
-**Keywords:** reference, encyclopedia, Wikipedia, Wikidata, dictionary, word, rhyme, web traffic, rank, pageviews, encyclopedic
+**Keywords:** reference, encyclopedia, Wikipedia, Wikidata, dictionary, word, rhyme, web traffic, rank, pageviews, encyclopedic, email domain, public suffix, domain age, registrar, website popularity, web audience
 
-**Task cards:** Look up a topic · Look up a word · Compare web popularity · Check a GOV.UK search position
+**Task cards:** Look up a topic · Look up a word · Compare web popularity · Check a GOV.UK search position · Tell work email domains from free and throwaway ones · Check how old a web address is · See how popular a company's website is · See if a company's website is gaining or losing popularity
 
-**Provider examples:** `datamuse`, `dictionaryapi`, `govuk-search`, `tranco`, `wikidata`
+**Provider examples:** `crux-popularity`, `datamuse`, `domain-registration`, `email-domain-lists`, `dictionaryapi`
 
 ### Data catalogs
 

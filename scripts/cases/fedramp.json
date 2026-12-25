@@ -1,0 +1,33 @@
+[
+ {
+  "provider": "fedramp-marketplace",
+  "capability": "products.search",
+  "options": {
+   "query": "Okta",
+   "limit": 2
+  }
+ },
+ {
+  "provider": "fedramp-marketplace",
+  "capability": "agencies.search",
+  "options": {
+   "query": "Veterans Affairs",
+   "limit": 2
+  }
+ },
+ {
+  "provider": "fedramp-marketplace",
+  "capability": "assessors.search",
+  "options": {
+   "query": "Coalfire",
+   "product_limit": 3
+  }
+ },
+ {
+  "provider": "fedramp-marketplace",
+  "capability": "products.get",
+  "options": {
+   "fedramp_id": "F1512167750"
+  }
+ }
+]

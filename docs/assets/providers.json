@@ -1,5 +1,33 @@
 [
   {
+    "id": "dotgov-domains",
+    "name": ".gov Domain Registry",
+    "category": "Government & law",
+    "website": "https://github.com/cisagov/dotgov-data",
+    "license": "CC0-1.0",
+    "credit": "Cybersecurity and Infrastructure Security Agency (CISA), .gov registry",
+    "operations": [
+      {
+        "id": "domains.search",
+        "summary": "Find the official .gov website of a city, county, state or federal agency, or see which government owns a .gov domain.",
+        "required": [],
+        "optional": [
+          "query",
+          "domain",
+          "state",
+          "city",
+          "domain_type",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "query": "City of Philadelphia",
+          "limit": 2
+        }
+      }
+    ]
+  },
+  {
     "id": "portal-dare-uol-de",
     "name": "/dare/ Research Data Repository",
     "category": "Data catalogs",
@@ -7229,6 +7257,185 @@
     ]
   },
   {
+    "id": "census-government-units",
+    "name": "Census Bureau List of Governments",
+    "category": "Government & law",
+    "website": "https://www.census.gov/programs-surveys/gus.html",
+    "license": "U.S. Government work, public domain in the United States",
+    "credit": "U.S. Census Bureau",
+    "operations": [
+      {
+        "id": "units.search",
+        "summary": "Build a list of local governments to sell to, such as cities, counties, school districts and water or fire districts, by state, population, enrollment or name, with address and website.",
+        "required": [],
+        "optional": [
+          "query",
+          "state",
+          "unit_type",
+          "function",
+          "county",
+          "city",
+          "min_population",
+          "max_population",
+          "min_enrollment",
+          "max_enrollment",
+          "active_only",
+          "sort",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "query": "Boston Public Schools",
+          "state": "MA",
+          "limit": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "census-business-counts",
+    "name": "Census Business Counts",
+    "category": "Finance & markets",
+    "website": "https://www.census.gov/programs-surveys/cbp.html",
+    "license": "U.S. Government work, public domain in the United States",
+    "credit": "U.S. Census Bureau",
+    "operations": [
+      {
+        "id": "industries.search",
+        "summary": "Find the NAICS industry code for a kind of business, such as dentists, plumbers or software.",
+        "required": [
+          "query"
+        ],
+        "optional": [
+          "digits",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "query": "staffing agency",
+          "limit": 3
+        }
+      },
+      {
+        "id": "establishments.count",
+        "summary": "Count how many businesses of one industry are in a ZIP code, county, metro area, state or the US, by number of employees.",
+        "required": [],
+        "optional": [
+          "naics",
+          "zip",
+          "county",
+          "metro",
+          "state"
+        ],
+        "example": {
+          "naics": "621210",
+          "county": "Harris County, TX"
+        }
+      },
+      {
+        "id": "establishments.top_areas",
+        "summary": "Rank the ZIP codes, counties, metro areas or states with the most businesses in one industry, with an optional minimum employee count.",
+        "required": [
+          "naics",
+          "area"
+        ],
+        "optional": [
+          "state",
+          "min_employees",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "naics": "493110",
+          "area": "metro",
+          "min_employees": 50,
+          "limit": 3
+        }
+      },
+      {
+        "id": "firms.by_size",
+        "summary": "Count how many companies in one industry have under 5, 20 to 99, 100 to 499 or 500 or more employees, in the US or one state.",
+        "required": [],
+        "optional": [
+          "naics",
+          "state",
+          "year"
+        ],
+        "example": {
+          "naics": "332710"
+        }
+      }
+    ]
+  },
+  {
+    "id": "census-business-dynamics",
+    "name": "Census Business Dynamics",
+    "category": "Finance & markets",
+    "website": "https://www.census.gov/programs-surveys/bds.html",
+    "license": "U.S. Government work, public domain in the United States",
+    "credit": "U.S. Census Bureau, Business Dynamics Statistics",
+    "operations": [
+      {
+        "id": "growth.rank",
+        "summary": "Find which states, metro areas, counties or industries are growing fastest or adding the most new companies, new locations or jobs.",
+        "required": [
+          "rank"
+        ],
+        "optional": [
+          "state",
+          "metro",
+          "county",
+          "industry",
+          "rank_by",
+          "order",
+          "industry_digits",
+          "year",
+          "min_locations",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "rank": "metros",
+          "industry": "construction",
+          "limit": 3
+        }
+      },
+      {
+        "id": "growth.trend",
+        "summary": "See how many companies start, how many locations open and close and how many jobs are added each year in one state, metro area, county or industry.",
+        "required": [],
+        "optional": [
+          "state",
+          "metro",
+          "county",
+          "industry",
+          "from_year",
+          "to_year"
+        ],
+        "example": {
+          "county": "Travis County, TX",
+          "from_year": 2019
+        }
+      },
+      {
+        "id": "firms.profile",
+        "summary": "See what share of new companies survive one to five years, and how old and how large the companies in a state, metro area, county or industry are.",
+        "required": [],
+        "optional": [
+          "state",
+          "metro",
+          "county",
+          "industry",
+          "year"
+        ],
+        "example": {
+          "state": "TX",
+          "industry": "restaurants"
+        }
+      }
+    ]
+  },
+  {
     "id": "portal-data-cifor-icraf-org",
     "name": "Center for International Forestry Research (CIFOR) Data Catalog",
     "category": "Data catalogs",
@@ -8526,6 +8733,58 @@
           "kind": "publisher",
           "checked_on": "2026-12-12",
           "report": "verification/portals-20261212T160504886772.jsonl"
+        }
+      }
+    ]
+  },
+  {
+    "id": "crux-popularity",
+    "name": "Chrome website popularity",
+    "category": "Web & reference",
+    "website": "https://github.com/zakird/crux-top-lists",
+    "license": "CC BY 4.0 for the Chrome UX Report data by Google. The zakird/crux-top-lists copy states no license of its own.",
+    "credit": "Chrome UX Report by Google, copied by zakird/crux-top-lists",
+    "operations": [
+      {
+        "id": "sites.rank",
+        "summary": "How popular is this company's website? Compare competitors or keep only domains with a large or small web audience. Gives a popularity band, never a visit count.",
+        "required": [
+          "domains"
+        ],
+        "optional": [
+          "use_busiest_address",
+          "max_other_addresses",
+          "top",
+          "beyond"
+        ],
+        "example": {
+          "domains": [
+            "https://www.zillow.com/homes",
+            "redfin.com",
+            "stripe.com"
+          ]
+        }
+      },
+      {
+        "id": "sites.compare_months",
+        "summary": "Is this company's website becoming more or less popular? Compares its popularity band in two months, one year apart unless you choose.",
+        "required": [
+          "domains"
+        ],
+        "optional": [
+          "use_busiest_address",
+          "max_other_addresses",
+          "from_month",
+          "to_month",
+          "changed_only"
+        ],
+        "example": {
+          "domains": [
+            "redfin.com",
+            "claude.ai"
+          ],
+          "from_month": "2025-11",
+          "to_month": "2026-11"
         }
       }
     ]
@@ -12775,6 +13034,240 @@
     ]
   },
   {
+    "id": "cms-provider-metrics",
+    "name": "CMS Facility, Clinician and Practice Size",
+    "category": "Health & medicine",
+    "website": "https://data.cms.gov/provider-characteristics/medicare-provider-supplier-enrollment/revalidation-clinic-group-practice-reassignment",
+    "license": "U.S. Government work (https://www.usa.gov/government-works)",
+    "credit": "Centers for Medicare & Medicaid Services (CMS)",
+    "operations": [
+      {
+        "id": "facilities.search",
+        "summary": "Find hospitals, nursing homes, dialysis centers, surgery centers, hospices and clinics by place, bed count, owner type or service, with phone, address and staff counts.",
+        "required": [
+          "facility_type"
+        ],
+        "optional": [
+          "query",
+          "chain",
+          "state",
+          "city",
+          "zip",
+          "ccn",
+          "ownership",
+          "hospital_type",
+          "service",
+          "min_beds",
+          "max_beds",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "facility_type": "hospital",
+          "query": "Cleveland Clinic",
+          "state": "OH",
+          "limit": 3
+        }
+      },
+      {
+        "id": "clinicians.search",
+        "summary": "Find doctors, nurse practitioners and therapists by name, specialty or city, with Medicare patients, services and payments for the year.",
+        "required": [],
+        "optional": [
+          "name",
+          "npi",
+          "specialty",
+          "state",
+          "city",
+          "zip",
+          "min_patients",
+          "min_services",
+          "kind",
+          "sort_by",
+          "include_details",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "specialty": "orthopedic surgery",
+          "state": "OH",
+          "min_patients": 300,
+          "limit": 3
+        }
+      },
+      {
+        "id": "practices.search",
+        "summary": "List medical group practices in a state or city by specialty and number of doctors, such as orthopedic groups in Ohio with over 20 doctors.",
+        "required": [],
+        "optional": [
+          "specialty",
+          "state",
+          "city",
+          "query",
+          "npi",
+          "pac_id",
+          "min_clinicians",
+          "max_clinicians",
+          "min_physicians",
+          "min_in_specialty",
+          "main_specialty_only",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "query": "Beacon Orthopaedics",
+          "state": "OH",
+          "limit": 3
+        }
+      },
+      {
+        "id": "practice_clinicians.list",
+        "summary": "List the doctors and other clinicians who bill through one medical group practice, with specialty and Medicare patients.",
+        "required": [
+          "pac_id"
+        ],
+        "optional": [
+          "state",
+          "specialty",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "pac_id": "0345136412",
+          "state": "OH",
+          "specialty": "orthopedic surgery",
+          "limit": 3
+        }
+      },
+      {
+        "id": "nursing_home_chains.search",
+        "summary": "Compare nursing home chains by number of homes, average star rating, staffing, fines and payment denials.",
+        "required": [],
+        "optional": [
+          "query",
+          "min_facilities",
+          "min_rating",
+          "max_rating",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "min_facilities": 100,
+          "limit": 3
+        }
+      }
+    ]
+  },
+  {
+    "id": "cms-ownership",
+    "name": "CMS Health Facility Ownership",
+    "category": "Health & medicine",
+    "website": "https://data.cms.gov/provider-characteristics/hospitals-and-other-facilities/hospital-all-owners",
+    "license": "U.S. Government work; ownership facts are reported by each facility",
+    "credit": "Centers for Medicare & Medicaid Services (CMS)",
+    "operations": [
+      {
+        "id": "owners.search",
+        "summary": "Find who owns a hospital, nursing home, hospice, home health agency or clinic, its directors and officers, and every facility a company, private equity firm or REIT owns.",
+        "required": [
+          "facility_type"
+        ],
+        "optional": [
+          "facility",
+          "owner",
+          "owner_type",
+          "role",
+          "private_equity",
+          "reit",
+          "holding_company",
+          "min_percent",
+          "state",
+          "enrollment_id",
+          "include_details",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "facility_type": "hospital",
+          "facility": "mayo clinic",
+          "state": "MN",
+          "role": [
+            "owner",
+            "director"
+          ],
+          "limit": 2
+        }
+      },
+      {
+        "id": "ownership_changes.search",
+        "summary": "Find hospitals, nursing homes, hospices, home health agencies and clinics that were sold, bought or merged, with the buyer, seller, state and date, newest first.",
+        "required": [
+          "facility_type"
+        ],
+        "optional": [
+          "query",
+          "state",
+          "from_date",
+          "to_date",
+          "change_type",
+          "include_details",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "facility_type": "nursing_home",
+          "state": "TX",
+          "limit": 2
+        }
+      },
+      {
+        "id": "facilities.search",
+        "summary": "List hospitals, nursing homes, hospices, home health agencies and clinics by name, chain, city or state, with address, CCN and NPI.",
+        "required": [
+          "facility_type"
+        ],
+        "optional": [
+          "query",
+          "chain",
+          "state",
+          "city",
+          "ccn",
+          "npi",
+          "include_details",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "facility_type": "nursing_home",
+          "chain": "Genesis Health Care",
+          "limit": 2
+        }
+      },
+      {
+        "id": "service_parties.search",
+        "summary": "Find the firms and people that manage nursing homes or provide them accounting, financial, administrative or clinical consulting services, by service, state or name.",
+        "required": [],
+        "optional": [
+          "party",
+          "party_type",
+          "service",
+          "facility",
+          "chain",
+          "state",
+          "enrollment_id",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "service": "accounting",
+          "state": "OH",
+          "party_type": "organization",
+          "limit": 2
+        }
+      }
+    ]
+  },
+  {
     "id": "cms-hospitals",
     "name": "CMS Hospital Provider Cost Report",
     "category": "Health & medicine",
@@ -13905,6 +14398,98 @@
           "kind": "publisher",
           "checked_on": "2026-12-14",
           "report": "publishers-checks.jsonl"
+        }
+      }
+    ]
+  },
+  {
+    "id": "connecticut-registry",
+    "name": "Connecticut Business Registry",
+    "category": "Business & contacts",
+    "website": "https://data.ct.gov/d/n7gp-d28j",
+    "license": "Public domain",
+    "credit": "Connecticut Secretary of the State",
+    "operations": [
+      {
+        "id": "businesses.search",
+        "summary": "Which companies registered in a Connecticut town lately, in which industry, and what is their email and address? Also finds woman, veteran and minority owned companies.",
+        "required": [],
+        "optional": [
+          "name",
+          "town",
+          "state",
+          "zip_code",
+          "industry",
+          "registered_from",
+          "registered_to",
+          "owned_by",
+          "formed_in",
+          "has_email",
+          "status",
+          "include_details",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "town": "Stamford",
+          "industry": "restaurants",
+          "registered_from": "2026-01-01",
+          "limit": 2
+        }
+      },
+      {
+        "id": "businesses.get",
+        "summary": "Who owns or runs this Connecticut company, who is its agent, what was it called before and what has it filed?",
+        "required": [
+          "business_id"
+        ],
+        "optional": [
+          "filing_limit"
+        ],
+        "example": {
+          "business_id": "0251971",
+          "filing_limit": 2
+        }
+      },
+      {
+        "id": "principals.search",
+        "summary": "Which Connecticut companies does this person or firm own, run or act as agent for?",
+        "required": [
+          "name"
+        ],
+        "optional": [
+          "role",
+          "town",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "name": "Konover Development Corporation",
+          "limit": 2
+        }
+      },
+      {
+        "id": "liens.search",
+        "summary": "Who lent to this Connecticut company, which companies does this lender have a UCC lien on, and when does the lien lapse? Covers equipment loans and tax liens.",
+        "required": [],
+        "optional": [
+          "debtor",
+          "secured_party",
+          "lien_number",
+          "lien_type",
+          "debtor_type",
+          "town",
+          "filed_from",
+          "filed_to",
+          "lapses_from",
+          "lapses_to",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "secured_party": "Kubota Credit",
+          "town": "New Haven",
+          "limit": 2
         }
       }
     ]
@@ -25445,6 +26030,27 @@
     ]
   },
   {
+    "id": "domain-registration",
+    "name": "Domain Registration Records",
+    "category": "Web & reference",
+    "website": "https://www.verisign.com/domain-names/registration-data-access-protocol/index.xhtml",
+    "license": "Service subject to the registry's Terms of Use: https://www.verisign.com/domain-names/registration-data-access-protocol/terms-service/index.xhtml",
+    "credit": "Verisign, the registry for .com and .net",
+    "operations": [
+      {
+        "id": "domains.get",
+        "summary": "Check when a .com or .net domain name was registered, how old it is, when it expires and which registrar holds it.",
+        "required": [
+          "domain"
+        ],
+        "optional": [],
+        "example": {
+          "domain": "stripe.com"
+        }
+      }
+    ]
+  },
+  {
     "id": "portal-data-issy-com",
     "name": "Données d Issy-les-Moulineaux",
     "category": "Data catalogs",
@@ -26867,6 +27473,31 @@
     ]
   },
   {
+    "id": "email-domain-lists",
+    "name": "Email domain lists",
+    "category": "Web & reference",
+    "website": "https://publicsuffix.org/",
+    "license": "Public Suffix List MPL-2.0, Mail service catalog MIT, Site host catalog MIT, Disposable email domains blocklist CC0-1.0, FakeFilter BSD-3-Clause, University domains MIT, Free and disposable email domains MIT, Collected disposable email domains MIT",
+    "credit": "Mozilla Public Suffix List, disposable (GitHub), disposable-email-domains, FakeFilter by 7c, Hipo university domains and Microlink free-email-domains",
+    "operations": [
+      {
+        "id": "domains.classify",
+        "summary": "Check which emails in a lead list are free such as gmail.com, disposable, relay or school addresses, and shorten web addresses for matching. Runs on this machine.",
+        "required": [
+          "domains"
+        ],
+        "optional": [],
+        "example": {
+          "domains": [
+            "gmail.com",
+            "mailinator.com",
+            "https://www.bbc.co.uk/news"
+          ]
+        }
+      }
+    ]
+  },
+  {
     "id": "portal-dados-emel-pt",
     "name": "EMEL Data Platform",
     "category": "Data catalogs",
@@ -27331,6 +27962,102 @@
           "kind": "publisher",
           "checked_on": "2026-12-12",
           "report": "verification/portals-20261212T160504886772.jsonl"
+        }
+      }
+    ]
+  },
+  {
+    "id": "epa-facilities",
+    "name": "EPA plants, violations and contacts",
+    "category": "Environment & weather",
+    "website": "https://echo.epa.gov/",
+    "license": "U.S. government work in the public domain",
+    "credit": "U.S. Environmental Protection Agency, ECHO and Envirofacts",
+    "operations": [
+      {
+        "id": "facilities.search",
+        "summary": "Which plants operate in a city, county or state and industry, and which of them had a recent EPA violation, penalty or inspection?",
+        "required": [],
+        "optional": [
+          "state",
+          "county",
+          "city",
+          "limit",
+          "offset",
+          "name",
+          "zip",
+          "industry",
+          "violation",
+          "event",
+          "within_years",
+          "penalized",
+          "program",
+          "major_only",
+          "include_inactive",
+          "sort"
+        ],
+        "example": {
+          "state": "DE",
+          "industry": "chemicals",
+          "penalized": true,
+          "limit": 2
+        }
+      },
+      {
+        "id": "facilities.get",
+        "summary": "What does this plant emit, what permits, violations and penalties does it have, and who is the contact there?",
+        "required": [
+          "facility_id"
+        ],
+        "optional": [
+          "history_limit"
+        ],
+        "example": {
+          "facility_id": "110001148598",
+          "history_limit": 2
+        }
+      },
+      {
+        "id": "contacts.search",
+        "summary": "Who is the contact or plant manager at a company's plants, with phone and email, by company, parent company, place or industry?",
+        "required": [],
+        "optional": [
+          "state",
+          "county",
+          "city",
+          "limit",
+          "offset",
+          "name",
+          "zip",
+          "industry"
+        ],
+        "example": {
+          "name": "DuPont",
+          "state": "DE",
+          "limit": 2
+        }
+      },
+      {
+        "id": "water_systems.search",
+        "summary": "Find drinking water utilities in a state, county or city by customers served, with the administrator's phone and email.",
+        "required": [],
+        "optional": [
+          "state",
+          "county",
+          "city",
+          "limit",
+          "offset",
+          "name",
+          "min_people_served",
+          "max_people_served",
+          "system_type",
+          "owner",
+          "has_email"
+        ],
+        "example": {
+          "state": "DE",
+          "min_people_served": 10000,
+          "limit": 2
         }
       }
     ]
@@ -28487,6 +29214,80 @@
     ]
   },
   {
+    "id": "fedramp-marketplace",
+    "name": "FedRAMP Marketplace",
+    "category": "Procurement & spending",
+    "website": "https://marketplace.fedramp.gov/",
+    "license": "U.S. Government public data. The repository states no license. Product descriptions are written by the vendors",
+    "credit": "FedRAMP Marketplace, U.S. General Services Administration (GSA)",
+    "operations": [
+      {
+        "id": "products.search",
+        "summary": "Find which federal agencies have authorized a cloud software vendor such as Okta, or which FedRAMP products an agency such as the VA has authorized, with impact level and government sales email.",
+        "required": [],
+        "optional": [
+          "query",
+          "agency",
+          "status",
+          "impact_level",
+          "certification_class",
+          "service_model",
+          "assessor",
+          "small_business",
+          "uei",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "query": "Okta",
+          "limit": 2
+        }
+      },
+      {
+        "id": "agencies.search",
+        "summary": "List federal agencies by how many FedRAMP cloud products each has authorized, with the product and vendor names.",
+        "required": [],
+        "optional": [
+          "query",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "query": "Veterans Affairs",
+          "limit": 2
+        }
+      },
+      {
+        "id": "assessors.search",
+        "summary": "Find FedRAMP audit firms (3PAO assessors) by name, with a contact name, email, address, consulting services and the products that name each firm.",
+        "required": [],
+        "optional": [
+          "query",
+          "product_limit",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "query": "Coalfire",
+          "product_limit": 3
+        }
+      },
+      {
+        "id": "products.get",
+        "summary": "Get one FedRAMP product by ID with every agency that authorized it, dates, status history, every contact and the products it runs on.",
+        "required": [
+          "fedramp_id"
+        ],
+        "optional": [
+          "full_record"
+        ],
+        "example": {
+          "fedramp_id": "F1512167750"
+        }
+      }
+    ]
+  },
+  {
     "id": "fema-nfhl",
     "name": "FEMA National Flood Hazard Layer",
     "category": "Environment & weather",
@@ -28629,6 +29430,86 @@
           "kind": "publisher",
           "checked_on": "2026-12-14",
           "report": "verification/adapters-20261214T185141972155.jsonl"
+        }
+      }
+    ]
+  },
+  {
+    "id": "uk-find-a-tender",
+    "name": "Find a Tender (UK)",
+    "category": "Procurement & spending",
+    "website": "https://www.find-tender.service.gov.uk",
+    "license": "Open Government Licence v3.0",
+    "credit": "Contains public sector information licensed under the Open Government Licence v3.0. Source: Find a Tender, Cabinet Office.",
+    "operations": [
+      {
+        "id": "tenders.search",
+        "summary": "Which UK public tenders are open for my product or service, when do they close, what are they worth and who is the buyer contact? Also planned tenders and early market engagement.",
+        "required": [],
+        "optional": [
+          "query",
+          "buyer",
+          "cpv",
+          "region",
+          "category",
+          "min_value",
+          "max_value",
+          "days",
+          "published_to",
+          "limit",
+          "offset",
+          "stage",
+          "closing_within_days",
+          "small_business",
+          "sort"
+        ],
+        "example": {
+          "query": "cleaning",
+          "days": 2,
+          "published_to": "2026-12-22",
+          "stage": "all",
+          "limit": 2
+        }
+      },
+      {
+        "id": "awards.search",
+        "summary": "Who won UK public contracts for this service or from this buyer, for how much, and when does the contract end?",
+        "required": [],
+        "optional": [
+          "query",
+          "buyer",
+          "cpv",
+          "region",
+          "category",
+          "min_value",
+          "max_value",
+          "days",
+          "published_to",
+          "limit",
+          "offset",
+          "supplier",
+          "ends_after",
+          "ends_before",
+          "sort"
+        ],
+        "example": {
+          "query": "software",
+          "days": 2,
+          "published_to": "2026-12-22",
+          "limit": 2
+        }
+      },
+      {
+        "id": "notices.get",
+        "summary": "Show one UK tender or award notice in full, with buyer contact, lots, documents, winners and every later change or award.",
+        "required": [
+          "notice"
+        ],
+        "optional": [
+          "include_release"
+        ],
+        "example": {
+          "notice": "ocds-h6vhtk-07d11f"
         }
       }
     ]
@@ -28927,6 +29808,94 @@
           "kind": "publisher",
           "checked_on": "2026-12-14",
           "report": "verification/adapters-20261214T185141972155.jsonl"
+        }
+      }
+    ]
+  },
+  {
+    "id": "form5500-services",
+    "name": "Form 5500 benefit brokers, insurers and plan vendors",
+    "category": "Business & contacts",
+    "website": "https://www.askebsa.dol.gov/",
+    "discovery_hosts": [
+      "www.askebsa.dol.gov"
+    ],
+    "license": "U.S. Government Works, https://www.usa.gov/publicdomain/label/1.0/",
+    "credit": "U.S. Department of Labor, Form 5500 datasets",
+    "operations": [
+      {
+        "id": "plans.vendors",
+        "summary": "Who is this company's benefits broker, health insurer, 401(k) recordkeeper, investment adviser or plan auditor, what are they paid and when does the policy renew?",
+        "required": [],
+        "optional": [
+          "state",
+          "plan_year",
+          "employer",
+          "ein",
+          "rows_per_plan",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "employer": "Dollar General",
+          "rows_per_plan": 2,
+          "limit": 2
+        }
+      },
+      {
+        "id": "vendors.clients",
+        "summary": "Which employers use this benefits broker, insurer, 401(k) recordkeeper, adviser or auditor? Filter its clients by state, city, size, industry and renewal month.",
+        "required": [
+          "vendor"
+        ],
+        "optional": [
+          "state",
+          "plan_year",
+          "city",
+          "min_people",
+          "max_people",
+          "industry",
+          "naics",
+          "benefit",
+          "renewal_month",
+          "sort",
+          "limit",
+          "offset",
+          "role"
+        ],
+        "example": {
+          "vendor": "Lockton",
+          "role": "broker",
+          "state": "Missouri",
+          "min_people": 100,
+          "max_people": 500,
+          "limit": 2
+        }
+      },
+      {
+        "id": "renewals.search",
+        "summary": "Which employers renew their health, dental, life or disability insurance in a given month, by state, size and industry, and who is their insurer and broker now?",
+        "required": [],
+        "optional": [
+          "state",
+          "plan_year",
+          "city",
+          "min_people",
+          "max_people",
+          "industry",
+          "naics",
+          "benefit",
+          "renewal_month",
+          "sort",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "state": "TX",
+          "industry": "construction",
+          "benefit": "health",
+          "renewal_month": 7,
+          "limit": 2
         }
       }
     ]
@@ -34848,6 +35817,98 @@
     ]
   },
   {
+    "id": "irs-tax-preparers",
+    "name": "IRS tax preparers",
+    "category": "Business & contacts",
+    "website": "https://www.irs.gov/tax-professionals/ptin-information-and-the-freedom-of-information-act",
+    "license": "The IRS page states no license and no condition of use. It says the information 'is provided by the Internal Revenue Service under the Freedom of Information Act'. For holders who get unwanted email solicitations, the IRS points to Federal Trade Commission guidance on the CAN-SPAM Act of 2003.",
+    "credit": "Internal Revenue Service, PTIN information under the FOIA",
+    "operations": [
+      {
+        "id": "preparers.search",
+        "summary": "Find CPAs, enrolled agents, tax attorneys and other paid tax preparers in a city, ZIP code or state, with business phone, website, address and firm.",
+        "required": [],
+        "optional": [
+          "state",
+          "city",
+          "zip",
+          "country",
+          "credentials",
+          "website",
+          "phone",
+          "has_phone",
+          "has_website",
+          "limit",
+          "offset",
+          "name",
+          "firm",
+          "has_credential",
+          "filing_season_program",
+          "min_firm_preparers",
+          "max_firm_preparers",
+          "sort"
+        ],
+        "example": {
+          "city": "Dover, DE",
+          "credentials": [
+            "CPA"
+          ],
+          "has_phone": true,
+          "limit": 2
+        }
+      },
+      {
+        "id": "firms.search",
+        "summary": "Find tax and accounting firms in a city, ZIP code or state, and see how many tax preparers, CPAs and enrolled agents each has, with phone and website.",
+        "required": [],
+        "optional": [
+          "state",
+          "city",
+          "zip",
+          "country",
+          "credentials",
+          "website",
+          "phone",
+          "has_phone",
+          "has_website",
+          "limit",
+          "offset",
+          "firm",
+          "min_preparers",
+          "max_preparers",
+          "sort"
+        ],
+        "example": {
+          "city": "Wilmington, DE",
+          "min_preparers": 5,
+          "limit": 2
+        }
+      },
+      {
+        "id": "areas.rank",
+        "summary": "Which cities, ZIP codes or states have the most tax preparers, CPAs, enrolled agents or tax firms? For sales territory planning.",
+        "required": [],
+        "optional": [
+          "state",
+          "city",
+          "zip",
+          "country",
+          "credentials",
+          "group_by",
+          "rank_by",
+          "firm",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "state": "Delaware",
+          "group_by": "city",
+          "limit": 3
+        }
+      }
+    ]
+  },
+  {
     "id": "portal-dataverse-isae-supaero-fr",
     "name": "ISAE-SUPAERO Dataverse",
     "category": "Data catalogs",
@@ -35580,6 +36641,67 @@
           "kind": "publisher",
           "checked_on": "2026-12-14",
           "report": "publishers-checks.jsonl"
+        }
+      }
+    ]
+  },
+  {
+    "id": "occupation-titles",
+    "name": "Job titles and occupations (O*NET database)",
+    "category": "Jobs & careers",
+    "website": "https://www.onetcenter.org/database.html",
+    "license": "Creative Commons Attribution 4.0 International License (CC BY 4.0). Credit the O*NET Database with its version number and the U.S. Department of Labor, Employment and Training Administration, link to the license and say where changes were made. License page: https://www.onetcenter.org/license_db.html",
+    "credit": "This page includes information from the O*NET 31.1 Database by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA). Used under the CC BY 4.0 license. O*NET® is a trademark of USDOL/ETA. Pergamon has modified all or some of this information. USDOL/ETA has not approved, endorsed, or tested these modifications.",
+    "operations": [
+      {
+        "id": "titles.match",
+        "summary": "Clean up a list of job titles into departments, seniority, standard occupations and SOC codes for lead routing.",
+        "required": [
+          "titles"
+        ],
+        "optional": [
+          "limit"
+        ],
+        "example": {
+          "titles": [
+            "VP Sales",
+            "Account Executive",
+            "Head of Marketing"
+          ],
+          "limit": 3
+        }
+      },
+      {
+        "id": "occupations.get",
+        "summary": "Build a buyer persona from an occupation: its daily tasks, other titles and the tools people in it work with.",
+        "required": [
+          "occupation"
+        ],
+        "optional": [
+          "include",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "occupation": "11-2022.00",
+          "limit": 5
+        }
+      },
+      {
+        "id": "technology.occupations",
+        "summary": "Which occupations and departments work with Salesforce, QuickBooks or another product?",
+        "required": [],
+        "optional": [
+          "product",
+          "category",
+          "function",
+          "in_demand",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "product": "Salesforce",
+          "limit": 5
         }
       }
     ]
@@ -45825,6 +46947,113 @@
     ]
   },
   {
+    "id": "ncua-credit-unions",
+    "name": "NCUA Credit Unions",
+    "category": "Finance & markets",
+    "website": "https://ncua.gov/analysis/credit-union-corporate-call-report-data/quarterly-data",
+    "license": "U.S. Government work. Each credit union reports its own facts.",
+    "credit": "National Credit Union Administration (NCUA)",
+    "operations": [
+      {
+        "id": "institutions.search",
+        "summary": "Which credit unions fit a state, city, asset size, member count or staff size, which are growing or shrinking, which have no mobile app, and which list a site of a core system vendor?",
+        "required": [],
+        "optional": [
+          "state",
+          "city",
+          "zip",
+          "limit",
+          "offset",
+          "name",
+          "charter_type",
+          "min_assets_usd",
+          "max_assets_usd",
+          "min_members",
+          "max_members",
+          "min_employees",
+          "max_employees",
+          "min_branches",
+          "max_branches",
+          "min_asset_growth_percent",
+          "max_asset_growth_percent",
+          "min_member_growth_percent",
+          "max_member_growth_percent",
+          "offers",
+          "lacks",
+          "vendor",
+          "adding_branches",
+          "low_income",
+          "minority_institution",
+          "sort_by",
+          "sort_order"
+        ],
+        "example": {
+          "state": "TX",
+          "min_assets_usd": 1000000000,
+          "limit": 2
+        }
+      },
+      {
+        "id": "institutions.get",
+        "summary": "How large is this credit union, who is its chief executive, what does it lend, earn and spend, and how has it grown over several quarters?",
+        "required": [],
+        "optional": [
+          "charter_number",
+          "name",
+          "website",
+          "state",
+          "trend_points",
+          "trend_step",
+          "include_all_accounts"
+        ],
+        "example": {
+          "name": "Navy Federal",
+          "trend_points": 2
+        }
+      },
+      {
+        "id": "branches.search",
+        "summary": "Where are this credit union's branches, ATMs and head office, and which credit unions have a branch in this city or county?",
+        "required": [],
+        "optional": [
+          "state",
+          "city",
+          "zip",
+          "limit",
+          "offset",
+          "credit_union",
+          "charter_number",
+          "county",
+          "place_type"
+        ],
+        "example": {
+          "city": "Austin",
+          "state": "TX",
+          "limit": 2
+        }
+      },
+      {
+        "id": "institutions.changes",
+        "summary": "Which credit unions merged, closed, were chartered, were renamed or replaced their chief executive between two quarters?",
+        "required": [],
+        "optional": [
+          "change",
+          "name",
+          "from_quarter",
+          "to_quarter",
+          "state",
+          "min_assets_usd",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "change": "merged_or_closed",
+          "limit": 2
+        }
+      }
+    ]
+  },
+  {
     "id": "portal-ndotdata-nebraska-gov",
     "name": "Nebraska Department of Transportation Open Data",
     "category": "Data catalogs",
@@ -47701,6 +48930,135 @@
           "kind": "publisher",
           "checked_on": "2026-12-14",
           "report": "publishers-checks.jsonl"
+        }
+      }
+    ]
+  },
+  {
+    "id": "nonprofit-filings",
+    "name": "Nonprofit tax returns (Form 990)",
+    "category": "Business & contacts",
+    "website": "https://990data.givingtuesday.org/",
+    "license": "Public IRS records. No separate license for GivingTuesday's copy was confirmed.",
+    "credit": "Internal Revenue Service, copy published by GivingTuesday",
+    "operations": [
+      {
+        "id": "filings.search",
+        "summary": "Find a nonprofit's Form 990 tax returns by EIN, or find the EIN from the nonprofit's name.",
+        "required": [],
+        "optional": [
+          "ein",
+          "name",
+          "state",
+          "tax_year",
+          "all_years",
+          "form_type",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "name": "American Red Cross",
+          "limit": 2
+        }
+      },
+      {
+        "id": "officers.list",
+        "summary": "See who runs a nonprofit and what it pays its executives, board members and highest paid employees, from its Form 990.",
+        "required": [],
+        "optional": [
+          "ein",
+          "object_id",
+          "tax_year",
+          "query",
+          "role",
+          "min_pay",
+          "sort",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "ein": "530196605",
+          "limit": 5
+        }
+      },
+      {
+        "id": "contractors.list",
+        "summary": "See which outside vendors a nonprofit pays most, with the service and amount, from its Form 990.",
+        "required": [],
+        "optional": [
+          "ein",
+          "object_id",
+          "tax_year",
+          "query",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "ein": "530196605"
+        }
+      },
+      {
+        "id": "grants.list",
+        "summary": "See which organizations a foundation or nonprofit gives grants to, with the amount, purpose and address, from its Form 990.",
+        "required": [],
+        "optional": [
+          "ein",
+          "object_id",
+          "tax_year",
+          "query",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "ein": "363673599",
+          "query": "akron",
+          "limit": 5
+        }
+      },
+      {
+        "id": "affiliates.list",
+        "summary": "See the companies, partnerships and nonprofits a nonprofit owns or is related to, with address and EIN, from its Form 990.",
+        "required": [],
+        "optional": [
+          "ein",
+          "object_id",
+          "tax_year",
+          "query",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "ein": "530196605"
+        }
+      },
+      {
+        "id": "facilities.list",
+        "summary": "See the hospitals, clinics and other sites a nonprofit health system runs, with address and type, from its Form 990.",
+        "required": [],
+        "optional": [
+          "ein",
+          "object_id",
+          "tax_year",
+          "query",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "ein": "941105628",
+          "limit": 5
+        }
+      },
+      {
+        "id": "organizations.get",
+        "summary": "Get a nonprofit's phone, website, mission, employee count, revenue, assets, spending by type and grant contact from its Form 990.",
+        "required": [],
+        "optional": [
+          "ein",
+          "object_id",
+          "tax_year"
+        ],
+        "example": {
+          "ein": "530196605"
         }
       }
     ]
@@ -73958,6 +75316,53 @@
     ]
   },
   {
+    "id": "sam-opportunities",
+    "name": "SAM.gov Contract Opportunities",
+    "category": "Procurement & spending",
+    "website": "https://sam.gov/",
+    "license": "U.S. Government work",
+    "credit": "SAM.gov (U.S. General Services Administration)",
+    "operations": [
+      {
+        "id": "notices.search",
+        "summary": "Find open federal government bids, solicitations, RFPs and small-business set-asides by keyword, industry, state, agency and deadline, with the contracting officer's email and phone.",
+        "required": [],
+        "optional": [
+          "query",
+          "search_descriptions",
+          "naics",
+          "psc",
+          "state",
+          "include_no_state",
+          "agency",
+          "set_aside",
+          "notice_type",
+          "open_only",
+          "due_before",
+          "posted_from",
+          "include_older_postings",
+          "limit",
+          "cursor"
+        ],
+        "example": {
+          "notice_type": "solicitation",
+          "limit": 3
+        }
+      },
+      {
+        "id": "notices.get",
+        "summary": "Read one SAM.gov contract notice in full by its notice ID, with the description, buyer contacts, deadline and any award winner and amount.",
+        "required": [
+          "notice_id"
+        ],
+        "optional": [],
+        "example": {
+          "notice_id": "c28081c999444bd7aa2839d0f5dc826e"
+        }
+      }
+    ]
+  },
+  {
     "id": "portal-samutprakan-local-gdcatalog-go-th",
     "name": "Samut Prakan Local Government Open Data Portal",
     "category": "Data catalogs",
@@ -76772,6 +78177,115 @@
     ]
   },
   {
+    "id": "sba-loans",
+    "name": "SBA small business loans",
+    "category": "Finance & markets",
+    "website": "https://data.sba.gov/dataset/7a-504-foia",
+    "discovery_hosts": [
+      "data.sba.gov"
+    ],
+    "license": "U.S. Government Works, https://www.usa.gov/publicdomain/label/1.0/",
+    "credit": "U.S. Small Business Administration, 7(a) and 504 FOIA and PPP FOIA datasets on data.sba.gov",
+    "operations": [
+      {
+        "id": "loans.search",
+        "summary": "Which small companies just got an SBA loan in a state, city, ZIP, industry or franchise brand, how much, when and from which bank? Also shows whether one company borrowed.",
+        "required": [],
+        "optional": [
+          "state",
+          "city",
+          "zip",
+          "county",
+          "naics",
+          "industry",
+          "franchise",
+          "lender",
+          "min_amount",
+          "max_amount",
+          "program",
+          "approved_from",
+          "approved_to",
+          "status",
+          "business_age",
+          "min_jobs",
+          "max_jobs",
+          "company",
+          "sort",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "industry": "restaurants",
+          "city": "Austin, TX",
+          "limit": 2
+        }
+      },
+      {
+        "id": "loans.rank",
+        "summary": "Which banks make the most SBA loans, and which franchise brands, industries, cities or states get the most, by number of loans, amount or jobs?",
+        "required": [],
+        "optional": [
+          "state",
+          "city",
+          "zip",
+          "county",
+          "naics",
+          "industry",
+          "franchise",
+          "lender",
+          "min_amount",
+          "max_amount",
+          "program",
+          "approved_from",
+          "approved_to",
+          "status",
+          "business_age",
+          "min_jobs",
+          "max_jobs",
+          "group_by",
+          "sort",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "group_by": "franchise",
+          "state": "Texas",
+          "limit": 3
+        }
+      },
+      {
+        "id": "ppp_loans.search",
+        "summary": "How many employees did a company report on its PPP loan in 2020 or 2021? Finds companies in one state by name, city, industry, lender or headcount. Covers loans of $150,000 and more.",
+        "required": [
+          "state"
+        ],
+        "optional": [
+          "city",
+          "zip",
+          "county",
+          "naics",
+          "industry",
+          "franchise",
+          "lender",
+          "min_amount",
+          "max_amount",
+          "company",
+          "min_employees",
+          "max_employees",
+          "sort",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "state": "WY",
+          "city": "Cheyenne",
+          "min_employees": 50,
+          "limit": 2
+        }
+      }
+    ]
+  },
+  {
     "id": "portal-open-scayle-es",
     "name": "SCAYLE Open Data",
     "category": "Data catalogs",
@@ -77322,6 +78836,68 @@
           "kind": "snapshot",
           "checked_on": "2026-12-13",
           "report": "benchmarks/0.7/operation-trials.json"
+        }
+      }
+    ]
+  },
+  {
+    "id": "sec-fulltext",
+    "name": "SEC Filing Text Search",
+    "category": "Finance & markets",
+    "website": "https://efts.sec.gov/LATEST/search-index",
+    "discovery_hosts": [
+      "efts.sec.gov"
+    ],
+    "license": "U.S. Government public-domain filings",
+    "credit": "U.S. Securities and Exchange Commission (EDGAR full-text search)",
+    "setting": "PERGAMON_CONTACT_EMAIL",
+    "operations": [
+      {
+        "id": "filings.search",
+        "summary": "Find public companies that mention a vendor, product, competitor or phrase in their annual reports and other SEC filings.",
+        "required": [
+          "query"
+        ],
+        "optional": [
+          "match",
+          "forms",
+          "cik",
+          "exclude_cik",
+          "from_date",
+          "to_date",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "query": "Snowflake",
+          "forms": [
+            "10-K"
+          ],
+          "from_date": "2024-01-01",
+          "to_date": "2024-12-31",
+          "limit": 2
+        }
+      },
+      {
+        "id": "events.search",
+        "summary": "Find public companies that reported an executive change, such as a CFO appointment or departure, or an acquisition, cyber incident, layoffs, borrowing or bankruptcy.",
+        "required": [
+          "event"
+        ],
+        "optional": [
+          "company",
+          "cik",
+          "state",
+          "from_date",
+          "to_date",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "event": "executive_change",
+          "from_date": "2026-12-01",
+          "to_date": "2026-12-04",
+          "limit": 2
         }
       }
     ]
@@ -84371,6 +85947,93 @@
     ]
   },
   {
+    "id": "uk-company-lists",
+    "name": "UK large employers and UK importers and exporters",
+    "category": "Business & contacts",
+    "website": "https://gender-pay-gap.service.gov.uk/viewing/download",
+    "license": "Open Government Licence v3.0 for both lists. The pay gap service applies it to all content and UK Trade Info to most of its content, unless stated otherwise.",
+    "credit": "Gender pay gap service, GOV.UK. © Crown copyright. HM Revenue and Customs, UK Trade Info. © Crown copyright",
+    "operations": [
+      {
+        "id": "employers.search",
+        "summary": "Which UK companies with 250 or more employees fit an industry, a town or a size band, and how many staff do they have?",
+        "required": [],
+        "optional": [
+          "name",
+          "industry",
+          "place",
+          "size",
+          "min_median_gap",
+          "submitted_late",
+          "year",
+          "sort",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "industry": "software",
+          "place": "Leeds",
+          "limit": 3
+        }
+      },
+      {
+        "id": "employers.get",
+        "summary": "How many employees does this UK company have, who signed its gender pay gap report and how did it change by year?",
+        "required": [],
+        "optional": [
+          "company_number",
+          "employer_id",
+          "name",
+          "from_year"
+        ],
+        "example": {
+          "company_number": "00502851"
+        }
+      },
+      {
+        "id": "traders.search",
+        "summary": "Which UK companies are importers or exporters of a given product, and where are they?",
+        "required": [],
+        "optional": [
+          "product",
+          "commodity_code",
+          "direction",
+          "name",
+          "place",
+          "months",
+          "include_tax_office_addresses",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "product": "coffee",
+          "direction": "import",
+          "place": "Harrogate",
+          "limit": 3
+        }
+      },
+      {
+        "id": "traders.get",
+        "summary": "Which products does this UK importer or exporter trade, and since when?",
+        "required": [],
+        "optional": [
+          "product",
+          "commodity_code",
+          "direction",
+          "trader_id",
+          "name",
+          "include_months",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "trader_id": 75933,
+          "product": "coffee"
+        }
+      }
+    ]
+  },
+  {
     "id": "portal-ckan-publishing-service-gov-uk",
     "name": "UK Open data portal",
     "category": "Data catalogs",
@@ -84515,7 +86178,7 @@
     "operations": [
       {
         "id": "trade.preview",
-        "summary": "Annual HS trade values by reporter, year, flow and commodity.",
+        "summary": "How much a country exports or imports of an HS commodity, such as cars, by year.",
         "required": [
           "reporter_code",
           "year"
@@ -85674,6 +87337,108 @@
           "kind": "publisher",
           "checked_on": "2026-12-11",
           "report": "live-verification.json"
+        }
+      }
+    ]
+  },
+  {
+    "id": "usaspending-recipients",
+    "name": "USAspending recipients and subawards",
+    "category": "Procurement & spending",
+    "website": "https://www.usaspending.gov",
+    "license": "U.S. Government public data. DUNS numbers come from Dun & Bradstreet, which limits their commercial and marketing use",
+    "credit": "USAspending.gov / U.S. Department of the Treasury",
+    "operations": [
+      {
+        "id": "recipients.search",
+        "summary": "Find a federal contractor or grant recipient by company name, UEI or DUNS and see its federal award total.",
+        "required": [
+          "query"
+        ],
+        "optional": [
+          "limit",
+          "offset",
+          "state",
+          "award_kind"
+        ],
+        "example": {
+          "query": "Booz Allen Hamilton Inc.",
+          "limit": 3
+        }
+      },
+      {
+        "id": "recipients.get",
+        "summary": "Look up one contractor by UEI for its yearly federal totals, parent and child companies, former names, business types and address.",
+        "required": [],
+        "optional": [
+          "limit",
+          "offset",
+          "uei",
+          "duns",
+          "recipient_id"
+        ],
+        "example": {
+          "uei": "MDSWM6MB1BH7",
+          "limit": 3
+        }
+      },
+      {
+        "id": "subawards.search",
+        "summary": "See which subcontractors a federal prime contractor uses, or which primes a subcontractor works for, with each subaward's date, amount and work.",
+        "required": [],
+        "optional": [
+          "limit",
+          "offset",
+          "keyword",
+          "agency",
+          "agency_role",
+          "naics",
+          "product_code",
+          "state",
+          "work_state",
+          "start_date",
+          "end_date",
+          "recipient",
+          "prime",
+          "award_kind",
+          "min_amount",
+          "max_amount",
+          "sort",
+          "order"
+        ],
+        "example": {
+          "recipient": "Rolls-Royce",
+          "agency": "Navy",
+          "start_date": "2020-10-01",
+          "end_date": "2023-09-30",
+          "limit": 3
+        }
+      },
+      {
+        "id": "recipients.top",
+        "summary": "Rank the companies that win the most federal contract or grant money from an agency, industry, product code, keyword or state.",
+        "required": [],
+        "optional": [
+          "limit",
+          "offset",
+          "keyword",
+          "agency",
+          "agency_role",
+          "naics",
+          "product_code",
+          "state",
+          "work_state",
+          "start_date",
+          "end_date",
+          "fiscal_year",
+          "award_kind",
+          "business_type"
+        ],
+        "example": {
+          "agency": "Homeland Security",
+          "keyword": "cybersecurity",
+          "fiscal_year": 2025,
+          "limit": 3
         }
       }
     ]
@@ -89013,6 +90778,58 @@
           "kind": "publisher",
           "checked_on": "2026-12-12",
           "report": "verification/portals-20261212T160504886772.jsonl"
+        }
+      }
+    ]
+  },
+  {
+    "id": "yc-companies",
+    "name": "Y Combinator company directory",
+    "category": "Business & contacts",
+    "website": "https://github.com/yc-oss/api",
+    "license": "No license is stated by the yc-oss/api repository. The records come from Y Combinator's public company directory. Check Y Combinator's terms before you republish them.",
+    "credit": "Y Combinator company directory, copied by yc-oss/api on GitHub",
+    "operations": [
+      {
+        "id": "companies.search",
+        "summary": "Find Y Combinator startups by name, website, industry, batch, team size, office location, status or whether they are hiring.",
+        "required": [],
+        "optional": [
+          "query",
+          "match",
+          "industry",
+          "tags",
+          "batch",
+          "status",
+          "stage",
+          "min_team_size",
+          "max_team_size",
+          "hiring",
+          "top_company",
+          "nonprofit",
+          "city",
+          "state",
+          "country",
+          "remote",
+          "sort",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "query": "fintech companies in New York",
+          "limit": 2
+        }
+      },
+      {
+        "id": "companies.get",
+        "summary": "Look up one Y Combinator startup by its website or directory page name to see its team size, batch, status, industry and offices.",
+        "required": [],
+        "optional": [
+          "slug",
+          "domain"
+        ],
+        "example": {
+          "domain": "stripe.com"
         }
       }
     ]

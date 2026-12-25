@@ -4,7 +4,7 @@
     {
       "name": "Business & contacts",
       "icon": "business",
-      "description": "Company directories, legal-entity registries, listed contacts, nonprofit records and professional registrations.",
+      "description": "Company directories, startup lists, legal-entity registries, listed contacts, nonprofit records and tax returns, and professional registrations.",
       "keywords": [
         "company",
         "business",
@@ -23,7 +23,23 @@
         "professionals",
         "screening",
         "carrier",
-        "broker"
+        "broker",
+        "startup",
+        "Y Combinator",
+        "Form 990",
+        "nonprofit pay",
+        "company owners",
+        "UCC",
+        "lien",
+        "benefits broker",
+        "insurer",
+        "401(k) recordkeeper",
+        "tax preparer",
+        "CPA firm",
+        "accountant",
+        "UK employer",
+        "importer",
+        "exporter"
       ],
       "example_question": "Find a company's public directory profile, phone and listed contacts.",
       "providers": [
@@ -52,7 +68,13 @@
         "ip-company",
         "osha-ita",
         "overture-places",
-        "fmcsa-fleets"
+        "fmcsa-fleets",
+        "yc-companies",
+        "nonprofit-filings",
+        "connecticut-registry",
+        "form5500-services",
+        "irs-tax-preparers",
+        "uk-company-lists"
       ]
     },
     {
@@ -80,7 +102,7 @@
     {
       "name": "Finance & markets",
       "icon": "finance",
-      "description": "Company filings and financial statements, banks, exchange rates, crypto, macro statistics and consumer complaints.",
+      "description": "Company filings and the words inside them, financial statements, banks, exchange rates, crypto, business counts by industry, macro statistics and consumer complaints.",
       "keywords": [
         "filings",
         "SEC",
@@ -96,7 +118,17 @@
         "unemployment",
         "GDP",
         "trade",
-        "consumer complaints"
+        "consumer complaints",
+        "market size",
+        "NAICS",
+        "number of businesses",
+        "SBA loan",
+        "PPP loan",
+        "small business loan",
+        "new companies",
+        "business survival",
+        "job growth",
+        "credit union"
       ],
       "example_question": "Read a company's SEC filing or check bank, exchange-rate or macro statistics.",
       "providers": [
@@ -119,13 +151,18 @@
         "us-bank-charters",
         "frankfurter",
         "treasury-fiscaldata",
-        "worldbank"
+        "worldbank",
+        "sec-fulltext",
+        "census-business-counts",
+        "sba-loans",
+        "census-business-dynamics",
+        "ncua-credit-unions"
       ]
     },
     {
       "name": "Government & law",
       "icon": "government",
-      "description": "Legislation, parliaments, courts, regulations, recalls, patents, elections and government publications.",
+      "description": "Local governments and school districts, legislation, parliaments, courts, regulations, recalls, patents, elections and government publications.",
       "keywords": [
         "law",
         "legislation",
@@ -141,7 +178,12 @@
         "patent",
         "election",
         "campaign finance",
-        "safety"
+        "safety",
+        "city",
+        "county",
+        "school district",
+        "special district",
+        ".gov"
       ],
       "example_question": "Find a court opinion, regulation, patent or parliamentary record.",
       "providers": [
@@ -161,13 +203,15 @@
         "scotland-parliament",
         "uk-parliament",
         "us-reports",
-        "wa-bills"
+        "wa-bills",
+        "census-government-units",
+        "dotgov-domains"
       ]
     },
     {
       "name": "Procurement & spending",
       "icon": "procurement",
-      "description": "Public contracts, tenders, awards, recipients and government spending.",
+      "description": "Open bids, public contracts, tenders, awards, recipients, subcontractors, government spending and cloud products cleared for federal use.",
       "keywords": [
         "procurement",
         "tender",
@@ -178,7 +222,16 @@
         "recipient",
         "buyer",
         "notice",
-        "equipment sale"
+        "equipment sale",
+        "bid",
+        "solicitation",
+        "set-aside",
+        "FedRAMP",
+        "SAM.gov",
+        "subcontractor",
+        "prime contractor",
+        "UK tender",
+        "contract end date"
       ],
       "example_question": "Find a federal contract award or public procurement notice.",
       "providers": [
@@ -186,7 +239,11 @@
         "fleet-sales",
         "ted",
         "worldbank-procurement",
-        "usaspending"
+        "usaspending",
+        "sam-opportunities",
+        "fedramp-marketplace",
+        "usaspending-recipients",
+        "uk-find-a-tender"
       ]
     },
     {
@@ -201,7 +258,10 @@
         "hiring",
         "posting",
         "employer",
-        "board"
+        "board",
+        "job title",
+        "seniority",
+        "persona"
       ],
       "example_question": "Find current job openings at a company or on a public job board.",
       "providers": [
@@ -217,7 +277,8 @@
         "remoteok",
         "smartrecruiters",
         "workable",
-        "workday"
+        "workday",
+        "occupation-titles"
       ]
     },
     {
@@ -267,7 +328,7 @@
     {
       "name": "Health & medicine",
       "icon": "health",
-      "description": "Clinical trials, healthcare providers, hospitals, drug labels, recalls and global health statistics.",
+      "description": "Clinical trials, healthcare providers, medical practices, hospitals and their owners, drug labels, recalls and global health statistics.",
       "keywords": [
         "health",
         "medical",
@@ -282,7 +343,13 @@
         "FDA",
         "recall",
         "medicine",
-        "WHO"
+        "WHO",
+        "nursing home",
+        "owner",
+        "private equity",
+        "change of ownership",
+        "medical practice",
+        "patient volume"
       ],
       "example_question": "Find a clinician's NPI record, a clinical trial or a drug label.",
       "providers": [
@@ -291,7 +358,9 @@
         "dailymed",
         "npi",
         "openfda",
-        "who-gho"
+        "who-gho",
+        "cms-ownership",
+        "cms-provider-metrics"
       ]
     },
     {
@@ -364,7 +433,10 @@
         "elevation",
         "water",
         "park",
-        "disaster"
+        "disaster",
+        "industrial plants",
+        "plant contact",
+        "water utility"
       ],
       "example_question": "Check weather, flood risk, storm events or a natural hazard.",
       "providers": [
@@ -377,7 +449,8 @@
         "openmeteo",
         "usgs",
         "usgs-water",
-        "nps"
+        "nps",
+        "epa-facilities"
       ]
     },
     {
@@ -607,7 +680,7 @@
     {
       "name": "Web & reference",
       "icon": "web",
-      "description": "Encyclopaedias, structured knowledge, dictionaries, web rankings and pageviews.",
+      "description": "Encyclopaedias, structured knowledge, dictionaries, free and throwaway email domains, web rankings and pageviews.",
       "keywords": [
         "reference",
         "encyclopedia",
@@ -619,7 +692,13 @@
         "web traffic",
         "rank",
         "pageviews",
-        "encyclopedic"
+        "encyclopedic",
+        "email domain",
+        "public suffix",
+        "domain age",
+        "registrar",
+        "website popularity",
+        "web audience"
       ],
       "example_question": "Look up a Wikipedia page, Wikidata entity, dictionary word or web ranking.",
       "providers": [
@@ -629,7 +708,10 @@
         "tranco",
         "wikimedia-pageviews",
         "wikidata",
-        "wikipedia"
+        "wikipedia",
+        "email-domain-lists",
+        "domain-registration",
+        "crux-popularity"
       ]
     },
     {

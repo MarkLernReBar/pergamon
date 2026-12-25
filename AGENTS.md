@@ -49,7 +49,7 @@ All are free. A call that needs one names it in the error.
 
 | Setting | Used by |
 | --- | --- |
-| `PERGAMON_CONTACT_EMAIL` | SEC company filings |
+| `PERGAMON_CONTACT_EMAIL` | SEC company filings and SEC filing text search |
 | `PERGAMON_SOCRATA_APP_TOKEN` | Fleet searches in the FMCSA register, which refuses most anonymous requests. Raises limits on other Socrata portals. [Get one](https://dev.socrata.com/docs/app-tokens) |
 | `PERGAMON_COURTLISTENER_TOKEN` | Court opinions |
 | `PERGAMON_LAKEHOUSE_DIR` | Employee counts from OSHA and benefit plans, and a local copy of the fleet register. Import each file once with `pergamon lakehouse import` |

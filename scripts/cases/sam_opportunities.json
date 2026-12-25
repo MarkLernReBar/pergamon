@@ -1,0 +1,17 @@
+[
+ {
+  "provider": "sam-opportunities",
+  "capability": "notices.search",
+  "options": {
+   "notice_type": "solicitation",
+   "limit": 3
+  }
+ },
+ {
+  "provider": "sam-opportunities",
+  "capability": "notices.get",
+  "options": {
+   "notice_id": "c28081c999444bd7aa2839d0f5dc826e"
+  }
+ }
+]

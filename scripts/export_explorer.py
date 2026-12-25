@@ -161,6 +161,7 @@ async def directory() -> list[Source]:
         needs["dol-form5500"] = "PERGAMON_LAKEHOUSE_DIR"
         needs["osha-ita"] = "PERGAMON_LAKEHOUSE_DIR"
         needs["sec"] = "PERGAMON_CONTACT_EMAIL"
+        needs["sec-fulltext"] = "PERGAMON_CONTACT_EMAIL"
         options = examples()
         sources = []
         for adapter in registry.all():

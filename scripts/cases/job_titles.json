@@ -1,0 +1,30 @@
+[
+ {
+  "provider": "occupation-titles",
+  "capability": "titles.match",
+  "options": {
+   "titles": [
+    "VP Sales",
+    "Account Executive",
+    "Head of Marketing"
+   ],
+   "limit": 3
+  }
+ },
+ {
+  "provider": "occupation-titles",
+  "capability": "occupations.get",
+  "options": {
+   "occupation": "11-2022.00",
+   "limit": 5
+  }
+ },
+ {
+  "provider": "occupation-titles",
+  "capability": "technology.occupations",
+  "options": {
+   "product": "Salesforce",
+   "limit": 5
+  }
+ }
+]

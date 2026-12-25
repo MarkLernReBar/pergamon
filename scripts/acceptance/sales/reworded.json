@@ -121,5 +121,16 @@
  {"question": "what does this British company export", "routes": ["uk-company-lists:traders.get"]},
  {"question": "open NHS tenders for cleaning", "routes": ["uk-find-a-tender:tenders.search"]},
  {"question": "who won UK council contracts for software and when do they end", "routes": ["uk-find-a-tender:awards.search"]},
- {"question": "was this UK tender cancelled or changed", "routes": ["uk-find-a-tender:notices.get"]}
+ {"question": "was this UK tender cancelled or changed", "routes": ["uk-find-a-tender:notices.get"]},
+ {"question": "who is Papa John's auditor", "routes": ["pcaob-form-ap:audits.search"]},
+ {"question": "public companies audited by EY in Dallas", "routes": ["pcaob-form-ap:clients.search"]},
+ {"question": "which public companies switched auditor this year", "routes": ["pcaob-form-ap:changes.search"]},
+ {"question": "which audit firms gained the most clients", "routes": ["pcaob-form-ap:firms.rank"]},
+ {"question": "which Ohio school districts spend the most on buses", "routes": ["us-schools:districts.search"]},
+ {"question": "Houston school district budget and teachers", "routes": ["us-schools:districts.get"]},
+ {"question": "biggest high schools in Brooklyn", "routes": ["us-schools:schools.search"]},
+ {"question": "community colleges in Michigan and who is the president", "routes": ["us-schools:colleges.search"]},
+ {"question": "new LLCs in Brooklyn this week", "routes": ["state-company-registers:companies.search"]},
+ {"question": "is this Colorado LLC in good standing", "routes": ["state-company-registers:companies.get"]},
+ {"question": "New York companies that use this registered agent", "routes": ["state-company-registers:principals.search"]}
 ]

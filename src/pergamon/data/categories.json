@@ -39,7 +39,9 @@
         "accountant",
         "UK employer",
         "importer",
-        "exporter"
+        "exporter",
+        "company register",
+        "registered agent"
       ],
       "example_question": "Find a company's public directory profile, phone and listed contacts.",
       "providers": [
@@ -74,7 +76,8 @@
         "connecticut-registry",
         "form5500-services",
         "irs-tax-preparers",
-        "uk-company-lists"
+        "uk-company-lists",
+        "state-company-registers"
       ]
     },
     {
@@ -128,7 +131,9 @@
         "new companies",
         "business survival",
         "job growth",
-        "credit union"
+        "credit union",
+        "auditor",
+        "audit partner"
       ],
       "example_question": "Read a company's SEC filing or check bank, exchange-rate or macro statistics.",
       "providers": [
@@ -156,7 +161,8 @@
         "census-business-counts",
         "sba-loans",
         "census-business-dynamics",
-        "ncua-credit-unions"
+        "ncua-credit-unions",
+        "pcaob-form-ap"
       ]
     },
     {
@@ -183,7 +189,10 @@
         "county",
         "school district",
         "special district",
-        ".gov"
+        ".gov",
+        "public school",
+        "college",
+        "university"
       ],
       "example_question": "Find a court opinion, regulation, patent or parliamentary record.",
       "providers": [
@@ -205,7 +214,8 @@
         "us-reports",
         "wa-bills",
         "census-government-units",
-        "dotgov-domains"
+        "dotgov-domains",
+        "us-schools"
       ]
     },
     {

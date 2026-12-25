@@ -63217,6 +63217,104 @@
     ]
   },
   {
+    "id": "pcaob-form-ap",
+    "name": "PCAOB Audit Firms and Partners",
+    "category": "Finance & markets",
+    "website": "https://pcaobus.org/resources/auditorsearch",
+    "license": "PCAOB Terms of Use (https://pcaobus.org/privacypolicy). They allow 'the use, publication, display or distribution of all or any portion' of forms and similar public materials, with attribution and without changes. They also forbid, without written consent, to 'sell, resell or otherwise exploit for any commercial purposes, the use of or access to a Website', and to use 'automated tools or similar data gathering and extraction methods'. The AuditorSearch page offers this file under 'Download the entire data set'. Read the terms before you reuse the data.",
+    "credit": "Source: Public Company Accounting Oversight Board, www.pcaobus.org",
+    "operations": [
+      {
+        "id": "audits.search",
+        "summary": "Who audits this public company, which partner leads the audit, since when, and when did the auditor or partner change?",
+        "required": [],
+        "optional": [
+          "company",
+          "cik",
+          "issuer_type",
+          "history_limit",
+          "history_offset",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "company": "Papa Johns",
+          "history_limit": 3,
+          "limit": 1
+        }
+      },
+      {
+        "id": "clients.search",
+        "summary": "Which public companies does this audit firm, office or partner audit? Search by firm, city, state, partner or fiscal year.",
+        "required": [],
+        "optional": [
+          "city",
+          "state",
+          "country",
+          "issuer_type",
+          "firm",
+          "partner",
+          "fiscal_year",
+          "include_old",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "firm": "EY",
+          "city": "Dallas",
+          "state": "TX",
+          "limit": 2
+        }
+      },
+      {
+        "id": "changes.search",
+        "summary": "Which public companies changed auditor or audit partner lately, from which firm to which firm?",
+        "required": [],
+        "optional": [
+          "city",
+          "state",
+          "country",
+          "issuer_type",
+          "filed_from",
+          "filed_to",
+          "changed",
+          "old_firm",
+          "new_firm",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "old_firm": "Moss Adams",
+          "new_firm": "Baker Tilly",
+          "filed_from": "2025-06-01",
+          "limit": 2
+        }
+      },
+      {
+        "id": "firms.rank",
+        "summary": "Which audit firms gained or lost the most public company clients between two dates, and how many clients does each firm have?",
+        "required": [],
+        "optional": [
+          "city",
+          "state",
+          "country",
+          "issuer_type",
+          "filed_from",
+          "filed_to",
+          "firm",
+          "sort",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "state": "Ohio",
+          "sort": "clients",
+          "limit": 3
+        }
+      }
+    ]
+  },
+  {
     "id": "portal-data-peclet-com-au",
     "name": "Peclet Technology data portal",
     "category": "Data catalogs",
@@ -81020,6 +81118,76 @@
     ]
   },
   {
+    "id": "state-company-registers",
+    "name": "State Company Registers (NY, OR, CO)",
+    "category": "Business & contacts",
+    "website": "https://data.ny.gov/d/n9v6-gdp6",
+    "license": "Colorado marks its tables as public domain. New York and Oregon state no license on their main tables. Oregon marks its list of last month as a US government work.",
+    "credit": "New York State Department of State, Oregon Secretary of State Corporation Division, Colorado Department of State",
+    "operations": [
+      {
+        "id": "companies.search",
+        "summary": "Which companies and LLCs were newly formed in this city or county since a date, which are active, and which share one street address?",
+        "required": [],
+        "optional": [
+          "state",
+          "name",
+          "city",
+          "county",
+          "zip_code",
+          "street",
+          "registered_from",
+          "registered_to",
+          "business_type",
+          "formed_in",
+          "status",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "city": "Portland",
+          "registered_from": "2026-12-01",
+          "business_type": "llc",
+          "limit": 2
+        }
+      },
+      {
+        "id": "companies.get",
+        "summary": "Is this company in good standing, who is its registered agent, and what were its former names and filings?",
+        "required": [
+          "state",
+          "business_id"
+        ],
+        "optional": [
+          "filing_limit"
+        ],
+        "example": {
+          "state": "CO",
+          "business_id": "20071200699",
+          "filing_limit": 2
+        }
+      },
+      {
+        "id": "principals.search",
+        "summary": "Which companies does this person or firm own, or act as registered agent for?",
+        "required": [
+          "name"
+        ],
+        "optional": [
+          "state",
+          "role",
+          "city",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "name": "Holland & Hart",
+          "limit": 2
+        }
+      }
+    ]
+  },
+  {
     "id": "portal-stateofalaska-data-socrata-com",
     "name": "State of Alaska Financial Reporting",
     "category": "Data catalogs",
@@ -87215,6 +87383,115 @@
           "kind": "publisher",
           "checked_on": "2026-12-13",
           "report": "benchmarks/0.9/operation-trials.json"
+        }
+      }
+    ]
+  },
+  {
+    "id": "us-schools",
+    "name": "US Schools and Colleges",
+    "category": "Government & law",
+    "website": "https://educationdata.urban.org/documentation/",
+    "license": "ODC-By 1.0 (https://opendatacommons.org/licenses/by/1-0/)",
+    "credit": "US Department of Education Common Core of Data, US Department of Education Civil Rights Data Collection, US Department of Education Integrated Postsecondary Education Data System and US Census Bureau Small Area Income and Poverty Estimates, via Education Data Portal, Urban Institute, under ODC Attribution License",
+    "operations": [
+      {
+        "id": "districts.search",
+        "summary": "Which school districts in this state, county or city have the most students or poor children, or spend the most on buses, food, technology or construction, and what is their phone and address?",
+        "required": [],
+        "optional": [
+          "state",
+          "city",
+          "county",
+          "zip",
+          "limit",
+          "offset",
+          "name",
+          "district_type",
+          "grade",
+          "min_students",
+          "max_students",
+          "min_child_poverty_percent",
+          "sort_by",
+          "include_closed"
+        ],
+        "example": {
+          "county": "Travis County, TX",
+          "district_type": "regular",
+          "limit": 3
+        }
+      },
+      {
+        "id": "districts.get",
+        "summary": "How much does this school district spend and on what, how much revenue and debt does it have, how many teachers and other staff, and is enrollment growing or shrinking?",
+        "required": [
+          "district_id"
+        ],
+        "optional": [
+          "trend_years"
+        ],
+        "example": {
+          "district_id": "2601103",
+          "trend_years": 3
+        }
+      },
+      {
+        "id": "schools.search",
+        "summary": "Which public or charter schools are in this district, city or county, how many students and teachers does each have, what is its phone and address, and how many students get free lunch?",
+        "required": [],
+        "optional": [
+          "state",
+          "city",
+          "county",
+          "zip",
+          "limit",
+          "offset",
+          "name",
+          "school_id",
+          "district",
+          "level",
+          "grade",
+          "school_type",
+          "charter",
+          "min_students",
+          "max_students",
+          "min_low_income_percent",
+          "include_closed",
+          "include_details"
+        ],
+        "example": {
+          "district": "Houston ISD",
+          "state": "TX",
+          "level": "high",
+          "limit": 3
+        }
+      },
+      {
+        "id": "colleges.search",
+        "summary": "Which colleges, universities and trade schools are in this state or city, who is the president, and what are their phone, website, enrollment, tuition and budget?",
+        "required": [],
+        "optional": [
+          "state",
+          "city",
+          "county",
+          "zip",
+          "limit",
+          "offset",
+          "name",
+          "college_id",
+          "control",
+          "length",
+          "size",
+          "min_tuition",
+          "max_tuition",
+          "historically_black",
+          "include_closed"
+        ],
+        "example": {
+          "state": "MI",
+          "control": "public",
+          "size": "20000_and_more",
+          "limit": 3
         }
       }
     ]

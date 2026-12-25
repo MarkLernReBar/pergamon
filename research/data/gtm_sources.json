@@ -931,108 +931,6 @@
    ]
   },
   {
-   "id": "nces-education",
-   "name": "US schools, districts and colleges",
-   "tier": 2,
-   "value": {
-    "company": 3,
-    "contact": 1,
-    "market": 3
-   },
-   "effort": 1,
-   "integration": "new",
-   "access": "keyless",
-   "category": "Government & law",
-   "why": "Enrollment, phones and budgets for every public school, district and college. No key.",
-   "limits": "Finance runs to 2020 and directory data to about 2023. Private schools are not confirmed.",
-   "license": "Urban Institute data portal terms; ODC-BY (confirm)",
-   "evidence": "documented",
-   "evidence_url": "https://urbaninstitute.github.io/education-data-faqs",
-   "facts": [],
-   "closes": [
-    "school_budgets"
-   ],
-   "joins": [
-    "nces_district_id"
-   ],
-   "people": "role",
-   "operations": [
-    {
-     "capability": "schools.search",
-     "kind": "organization",
-     "fields": {
-      "name": "school_name",
-      "headquarters": "street_location",
-      "location": "city_location"
-     },
-     "identifiers": {
-      "nces_school_id": "ncessch"
-     },
-     "attributes": {
-      "enrollment": "enrollment",
-      "phone": "phone"
-     }
-    },
-    {
-     "capability": "districts.finance",
-     "kind": "observation",
-     "fields": {
-      "metric": "=total revenue",
-      "value": "rev_total",
-      "observed_at": "year"
-     },
-     "identifiers": {
-      "nces_district_id": "leaid"
-     }
-    }
-   ]
-  },
-  {
-   "id": "pcaob-form-ap",
-   "name": "PCAOB audit firms and partners",
-   "tier": 2,
-   "value": {
-    "company": 3,
-    "contact": 3,
-    "market": 1
-   },
-   "effort": 1,
-   "integration": "new",
-   "access": "bulk_file",
-   "category": "Finance & markets",
-   "why": "Which firm and partner audits each public company, updated daily. Shows auditor changes and finance relationships.",
-   "limits": "On hold until PCAOB consents or the owner decides. Public companies only. Amended filings leave duplicates.",
-   "license": "PCAOB terms allow reuse with credit but forbid automated collection and commercial use without written consent",
-   "evidence": "documented",
-   "evidence_url": "https://pcaobus.org/resources/auditorsearch",
-   "facts": [],
-   "closes": [],
-   "new_fact": "Auditor of a public company",
-   "joins": [
-    "cik"
-   ],
-   "people": "named",
-   "operations": [
-    {
-     "capability": "audits.search",
-     "kind": "filing",
-     "fields": {
-      "entity_name": "Issuer Name",
-      "form_type": "=Form AP",
-      "filed_at": "Filing Date",
-      "period_end": "Fiscal Period End Date"
-     },
-     "identifiers": {
-      "cik": "Issuer CIK"
-     },
-     "attributes": {
-      "audit_firm": "Firm Name",
-      "engagement_partner": "Engagement Partner Name"
-     }
-    }
-   ]
-  },
-  {
    "id": "sec-adviser-bulk",
    "name": "SEC investment adviser file",
    "tier": 2,
@@ -1335,52 +1233,6 @@
    ]
   },
   {
-   "id": "state-company-registers",
-   "name": "State company registers already installed",
-   "tier": 2,
-   "value": {
-    "company": 3,
-    "contact": 1,
-    "market": 2
-   },
-   "effort": 1,
-   "integration": "route:portal-data-colorado-gov:records.query",
-   "access": "keyless",
-   "category": "Data catalogs",
-   "why": "Colorado, New York and Oregon publish full company registers on portals Pergamon already installs. New filings each week make a new-business list.",
-   "limits": "Colorado is partly covered by the license source. Add New York and Oregon routes after checking their columns.",
-   "license": "Public domain or state terms",
-   "evidence": "documented",
-   "evidence_url": "https://data.colorado.gov/resource/4ykn-tg5h.json",
-   "facts": [
-    "licenses"
-   ],
-   "closes": [],
-   "new_fact": "Newly formed companies by state",
-   "joins": [
-    "entity_id"
-   ],
-   "people": "none",
-   "operations": [
-    {
-     "capability": "records.query",
-     "kind": "organization",
-     "fields": {
-      "name": "entityname",
-      "jurisdiction": "jurisdictonofformation",
-      "headquarters": "principalcity"
-     },
-     "identifiers": {
-      "entity_id": "entityid"
-     },
-     "attributes": {
-      "status": "entitystatus",
-      "formed_on": "entityformdate"
-     }
-    }
-   ]
-  },
-  {
    "id": "florida-sunbiz",
    "name": "Florida company register bulk files",
    "tier": 2,
@@ -1657,7 +1509,7 @@
    "access": "free_key",
    "category": "Environment & weather",
    "why": "Every US power plant with operator, size, fuel and status, including planned units. Utility sales and territory come from the same agency.",
-   "limits": "Bulk files need no key. The API does.",
+   "limits": "The site refused Pergamon with a 403 on December 25, 2026, so nothing is built. Bulk files need no key. The API does.",
    "license": "US government work",
    "evidence": "documented",
    "evidence_url": "https://www.eia.gov/opendata/documentation.php",

@@ -83,6 +83,7 @@
    "ask": "Texas school districts with over 50,000 students",
    "routes": [
     "census-government-units:units.search",
+    "us-schools:districts.search",
     "dotgov-domains:domains.search"
    ],
    "needs": null,
@@ -95,6 +96,39 @@
     "\\b(?:official|\\.gov)\\b.*\\b(?:website|domain)s?\\b.*\\b(?:city|county|town|agency|government|state)\\b"
    ],
    "exclude": "\\b(?:tables?|datasets?|open data|network equipment|spend\\w*|pay\\w*|vendors?|contracts? (?:end|expire)\\w*|permits?|bids?|weather|property|parcels?|assessors?|buying|europe\\w*|uk|crime|budget|hiring|boundar(?:y|ies)|bank\\w*|trucks?|licen[cs]\\w*|worldwide|world|internet service)\\b"
+  },
+  {
+   "id": "school_budgets",
+   "label": "School district budgets, staff and enrollment",
+   "ask": "Which Ohio school districts spend the most on construction",
+   "routes": [
+    "us-schools:districts.search",
+    "us-schools:districts.get"
+   ],
+   "needs": null,
+   "limits": "US public school districts, with phone and address. Students and staff are from 2024-25, but money only runs to 2020-21. Some states report no technology spending. It publishes no superintendent, email or website.",
+   "match": [
+    "\\bschool districts?\\b.*\\b(?:spend\\w*|budgets?|staff|teachers?|debt|enrol\\w*|poverty|low[- ]income|phone|shrinking|growing|buses|construction)\\b",
+    "\\b(?:spend\\w*|budgets?|staff|teachers?|debt|enrol\\w*)\\b.*\\bschool districts?\\b",
+    "\\b(?:isd|public schools)\\b.*\\b(?:spend\\w*|budgets?|teachers?|enrol\\w*)\\b"
+   ],
+   "exclude": "\\b(?:tables?|datasets?|network equipment|e-?rate|vendors?|contracts?|permits?|bids?|website|domain|hiring|board minutes|uk|canada|europe\\w*)\\b"
+  },
+  {
+   "id": "schools",
+   "label": "Public schools and colleges",
+   "ask": "Which high schools in Fresno have over 1,000 students",
+   "routes": [
+    "us-schools:schools.search",
+    "us-schools:colleges.search"
+   ],
+   "needs": null,
+   "limits": "US public and charter schools, and every college that takes federal student aid, with phone, address and size. Colleges also give the president, website, tuition and budget. No private K-12 schools and no principals.",
+   "match": [
+    "\\b(?:high schools?|elementary schools?|middle schools?|charter schools?|public schools|community colleges?|trade schools?|colleges|universities)\\b",
+    "\\b(?:president|tuition|enrol\\w*)\\b.*\\b(?:college|university)\\b"
+   ],
+   "exclude": "\\b(?:spend\\w*|districts?|papers?|research|stud(?:y|ies)|authors?|citations?|patents?|grants?|football|basketball|sports?|software|tenders?|contracts?|hiring|jobs?|domains?|near|uk|europe\\w*|canad\\w+|affiliat\\w*|ror|worldwide|world)\\b"
   },
   {
    "id": "city_vendors",
@@ -414,6 +448,37 @@
     "\\binsurance (?:polic(?:y|ies)|plans?)\\b.*\\brenew\\w*\\b"
    ],
    "exclude": "\\b(?:trucking|carrier filings?|motor carriers?|complain\\w*|licen[cs]\\w*|medicare|medicaid|crop|flood|deposit|fdic|unemployment|social security|papers?|studies|uk|europe\\w*|nonprofits?|fedramp|insurance agency)\\b"
+  },
+  {
+   "id": "public_auditors",
+   "label": "Auditor and audit partner of a public company",
+   "ask": "Which public companies changed auditor this year",
+   "routes": [
+    "pcaob-form-ap:audits.search",
+    "pcaob-form-ap:changes.search"
+   ],
+   "needs": null,
+   "limits": "Audits since 2017 of companies that file with the SEC. Private companies are not in it. It gives no audit fees and no reason for a change. PCAOB's terms allow reuse with credit, but forbid automated collection and commercial use without its written consent.",
+   "match": [
+    "\\b(?:auditors?|audit partners?|audits this (?:public )?company)\\b"
+   ],
+   "exclude": "\\b(?:private compan(?:y|ies)|401\\(?k\\)?|benefits?|pension|retirement|health plan|fedramp|cloud|nonprofits?|charit\\w+|single audit|cities|city|county|energy|smart contracts?|security audits?|seo|night|hiring|jobs?|roles?|uk|europe\\w*|papers?|inspector general)\\b"
+  },
+  {
+   "id": "audit_firm_clients",
+   "label": "Public companies an audit firm audits, wins and loses",
+   "ask": "Public companies that EY audits in Dallas",
+   "routes": [
+    "pcaob-form-ap:clients.search",
+    "pcaob-form-ap:firms.rank",
+    "pcaob-form-ap:changes.search"
+   ],
+   "needs": null,
+   "limits": "The same PCAOB file and terms as above. Clients are counted once per company, on its newest audit.",
+   "match": [
+    "\\baudited by\\b|\\baudit firms?\\b|\\b(?:ey|kpmg|pwc|deloitte|grant thornton|bdo|rsm|marcum|ernst (?:&|and) young)\\b.*\\baudits?\\b"
+   ],
+   "exclude": "\\b(?:private compan(?:y|ies)|401\\(?k\\)?|benefits?|pension|retirement|health plan|fedramp|cloud|nonprofits?|charit\\w+|single audit|cities|city|county|energy|smart contracts?|security audits?|seo|night|hiring|jobs?|roles?|uk|europe\\w*|papers?|inspector general)\\b"
   },
   {
    "id": "contacts",
@@ -913,6 +978,23 @@
    "exclude": "\\b(?:how many|licen[cs]\\w*|permits?|inspections?|hiring|jobs?|loans?|liens?|ucc|contracts?|bids?|trucks?|phone|schools?|weather|insurance company|insurer)\\b"
   },
   {
+   "id": "state_companies",
+   "label": "New York, Oregon and Colorado companies and their agents",
+   "ask": "Which LLCs were formed in Portland, Oregon this month",
+   "routes": [
+    "state-company-registers:companies.search",
+    "state-company-registers:companies.get",
+    "state-company-registers:principals.search"
+   ],
+   "needs": null,
+   "limits": "New York, Oregon and Colorado only. Gives status, start date, address and registered agent. Owners or officers appear only where the state publishes them, so many LLCs show none. New York addresses are often a lawyer's. No phone or email, and only Oregon nonprofits and new businesses name people.",
+   "match": [
+    "\\b(?:new york|brooklyn|bronx|buffalo|manhattan|oregon|portland|colorado|denver|boulder)\\b.*\\b(?:llcs?|corporations?|registered agents?|newly formed|new companies|companies (?:formed|registered)|good standing|registered (?:companies|businesses))\\b",
+    "\\b(?:llcs?|corporations?|registered agents?|newly formed|new companies|companies (?:formed|registered)|good standing|registered (?:companies|businesses))\\b.*\\b(?:new york|brooklyn|bronx|buffalo|manhattan|oregon|portland|colorado|denver|boulder)\\b"
+   ],
+   "exclude": "\\b(?:how many|licen[cs]\\w*|permits?|inspections?|hiring|jobs?|loans?|liens?|ucc|contracts?|bids?|trucks?|startups?|university|stock exchange|filings? with the sec)\\b"
+  },
+  {
    "id": "connecticut_liens",
    "label": "Lenders and liens on Connecticut companies",
    "ask": "Which Danbury companies have equipment financed by Kubota",
@@ -959,11 +1041,6 @@
    "source": "SAM.gov entity records"
   },
   {
-   "id": "school_budgets",
-   "label": "School budgets and staffing",
-   "source": "NCES"
-  },
-  {
    "id": "medicare",
    "label": "Star ratings of one health facility and drug company payments to doctors",
    "source": "CMS"
@@ -971,7 +1048,7 @@
   {
    "id": "power_plants",
    "label": "Power plant output and utility areas",
-   "source": "EIA"
+   "source": "EIA, whose site refuses Pergamon"
   },
   {
    "id": "liens",

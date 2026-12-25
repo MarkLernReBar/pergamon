@@ -26,6 +26,10 @@ only if the event to look for is unclear. Otherwise pick a route and preview it.
 | UK employers with 250 or more staff | `uk-company-lists:employers.search` |
 | UK importers and exporters of a product | `uk-company-lists:traders.search` |
 | UK contracts by winner and end date | `uk-find-a-tender:awards.search` |
+| Public companies that changed auditor | `pcaob-form-ap:changes.search` |
+| School districts by size and spending | `us-schools:districts.search` |
+| Colleges with their president and phone | `us-schools:colleges.search` |
+| New companies in New York, Oregon and Colorado | `state-company-registers:companies.search` |
 | CPA and tax firms by number of preparers | `irs-tax-preparers:firms.search` |
 | Credit unions by assets, members and growth | `ncua-credit-unions:institutions.search` |
 | Startups by industry, team size and city | `yc-companies:companies.search` |

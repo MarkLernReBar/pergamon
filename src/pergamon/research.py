@@ -522,6 +522,7 @@ def _related(item: Primitive) -> list[ExecuteRequest]:
 _NOTED_SOURCES = frozenset({
     "fmcsa-fleets", "sec-form-d", "census-business-counts", "census-government-units",
     "dotgov-domains", "fedramp-marketplace", "cms-ownership", "sec-fulltext", "sam-opportunities",
+    "pcaob-form-ap", "us-schools", "state-company-registers",
     "uk-company-lists", "uk-find-a-tender",
     "irs-tax-preparers", "ncua-credit-unions",
     "form5500-services", "epa-facilities", "occupation-titles",
@@ -673,6 +674,23 @@ _SOURCE_FACTS = {
         "deadline", "suppliers", "awarded_on", "start_date", "end_date", "latest_end_date",
         "extension", "how_to_apply", "suitable_for_small_business", "location", "notice_type",
         "reference",
+    ),
+    "us-schools": (
+        "students", "phone", "chief_administrator", "chief_administrator_title", "website",
+        "staff", "finance", "students_per_teacher", "enrollment_change_percent", "child_poverty",
+        "low_income_percent", "school_count", "district", "type", "grades", "address", "tuition",
+        "school_year",
+    ),
+    "state-company-registers": (
+        "register_state", "status", "registered", "business_type", "legal_name", "address",
+        "place_label", "agents", "principals", "chief_executive", "former_names", "role",
+        "company", "filing_count",
+    ),
+    "pcaob-form-ap": (
+        "firm", "partner", "partner_label", "auditor_since_period", "partner_since_period",
+        "old_firm", "new_firm", "old_partner", "new_partner", "change_filed", "period_end",
+        "office_city", "office_state", "signed_by", "signer_title", "signer_phone", "signer_email",
+        "signer_label", "clients_now", "gained", "lost", "net", "issuer_type",
     ),
     "osha-ita": (
         "establishment_name", "annual_average_employees", "total_hours_worked", "year_filing_for",

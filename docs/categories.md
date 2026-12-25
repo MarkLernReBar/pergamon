@@ -6,10 +6,10 @@ and task cards by these categories.
 
 | Category | Providers | Operations | Task cards | What it covers |
 |---|---:|---:|---:|---|
-| **Business & contacts** | 32 | 63 | 29 | Company directories, startup lists, legal-entity registries, listed contacts, nonprofit records and tax returns, and professional registrations. |
+| **Business & contacts** | 33 | 66 | 32 | Company directories, startup lists, legal-entity registries, listed contacts, nonprofit records and tax returns, and professional registrations. |
 | **Licensing & compliance** | 3 | 4 | 3 | Occupational and business licenses, franchise-tax account status and local permit registers. |
-| **Finance & markets** | 25 | 56 | 28 | Company filings and the words inside them, financial statements, banks, exchange rates, crypto, business counts by industry, macro statistics and consumer complaints. |
-| **Government & law** | 19 | 30 | 13 | Local governments and school districts, legislation, parliaments, courts, regulations, recalls, patents, elections and government publications. |
+| **Finance & markets** | 26 | 60 | 32 | Company filings and the words inside them, financial statements, banks, exchange rates, crypto, business counts by industry, macro statistics and consumer complaints. |
+| **Government & law** | 20 | 34 | 17 | Local governments and school districts, legislation, parliaments, courts, regulations, recalls, patents, elections and government publications. |
 | **Procurement & spending** | 9 | 20 | 12 | Open bids, public contracts, tenders, awards, recipients, subcontractors, government spending and cloud products cleared for federal use. |
 | **Jobs & careers** | 14 | 24 | 5 | Public job boards and employer vacancy pages. |
 | **Research & academia** | 22 | 39 | 11 | Scholarly papers, preprints, citations, research profiles and repositories. |
@@ -35,7 +35,7 @@ Company directories, startup lists, legal-entity registries, listed contacts, no
 
 **Example question:** Find a company's public directory profile, phone and listed contacts.
 
-**Keywords:** company, business, directory, contacts, email, phone, address, registry, LEI, VAT, CNPJ, nonprofit, charity, officers, professionals, screening, carrier, broker, startup, Y Combinator, Form 990, nonprofit pay, company owners, UCC, lien, benefits broker, insurer, 401(k) recordkeeper, tax preparer, CPA firm, accountant, UK employer, importer, exporter
+**Keywords:** company, business, directory, contacts, email, phone, address, registry, LEI, VAT, CNPJ, nonprofit, charity, officers, professionals, screening, carrier, broker, startup, Y Combinator, Form 990, nonprofit pay, company owners, UCC, lien, benefits broker, insurer, 401(k) recordkeeper, tax preparer, CPA firm, accountant, UK employer, importer, exporter, company register, registered agent
 
 **Task cards:** Verify a business · Look up a nonprofit · Find research institutions · Find breweries · Research business contacts · Check business registrations · Look up a phone prefix · Find a company's parent · List French companies by activity and department · Screen counterparties · Find companies by fleet size · Find startups by industry, size and city · …
 
@@ -59,7 +59,7 @@ Company filings and the words inside them, financial statements, banks, exchange
 
 **Example question:** Read a company's SEC filing or check bank, exchange-rate or macro statistics.
 
-**Keywords:** filings, SEC, EDGAR, XBRL, financial statements, stock, crypto, exchange rate, bank, FDIC, inflation, unemployment, GDP, trade, consumer complaints, market size, NAICS, number of businesses, SBA loan, PPP loan, small business loan, new companies, business survival, job growth, credit union
+**Keywords:** filings, SEC, EDGAR, XBRL, financial statements, stock, crypto, exchange rate, bank, FDIC, inflation, unemployment, GDP, trade, consumer complaints, market size, NAICS, number of businesses, SBA loan, PPP loan, small business loan, new companies, business survival, job growth, credit union, auditor, audit partner
 
 **Task cards:** Read company filings · Track private funding rounds · Explore historical XBRL facts · Compare exchange rates · Check a bank’s finances · Compare bank branch deposits · Track economic indicators · Track monthly unemployment · Track US public debt · Compare bank complaints · Compare crypto markets · Track trade and inflation · …
 
@@ -71,7 +71,7 @@ Local governments and school districts, legislation, parliaments, courts, regula
 
 **Example question:** Find a court opinion, regulation, patent or parliamentary record.
 
-**Keywords:** law, legislation, bill, parliament, congress, court, opinion, regulation, eCFR, Federal Register, recall, patent, election, campaign finance, safety, city, county, school district, special district, .gov
+**Keywords:** law, legislation, bill, parliament, congress, court, opinion, regulation, eCFR, Federal Register, recall, patent, election, campaign finance, safety, city, county, school district, special district, .gov, public school, college, university
 
 **Task cards:** Follow state bills · Track federal rules · Read court opinions · Explore parliaments · Check product recalls · Check a European patent publication · Find a Supreme Court case by citation · Read a historical US Reports opinion · Check a Washington State bill by number · Read the history of a Washington bill · Check a US political committee’s finances · List cities, counties and school districts · …
 

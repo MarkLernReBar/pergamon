@@ -37,12 +37,14 @@
       "accountant",
       "UK employer",
       "importer",
-      "exporter"
+      "exporter",
+      "company register",
+      "registered agent"
     ],
     "example_question": "Find a company's public directory profile, phone and listed contacts.",
-    "provider_count": 32,
-    "operation_count": 63,
-    "task_count": 29,
+    "provider_count": 33,
+    "operation_count": 66,
+    "task_count": 32,
     "sample_providers": [
       "allbiz",
       "ares-cz",
@@ -105,12 +107,14 @@
       "new companies",
       "business survival",
       "job growth",
-      "credit union"
+      "credit union",
+      "auditor",
+      "audit partner"
     ],
     "example_question": "Read a company's SEC filing or check bank, exchange-rate or macro statistics.",
-    "provider_count": 25,
-    "operation_count": 56,
-    "task_count": 28,
+    "provider_count": 26,
+    "operation_count": 60,
+    "task_count": 32,
     "sample_providers": [
       "census-business-counts",
       "census-business-dynamics",
@@ -143,12 +147,15 @@
       "county",
       "school district",
       "special district",
-      ".gov"
+      ".gov",
+      "public school",
+      "college",
+      "university"
     ],
     "example_question": "Find a court opinion, regulation, patent or parliamentary record.",
-    "provider_count": 19,
-    "operation_count": 30,
-    "task_count": 13,
+    "provider_count": 20,
+    "operation_count": 34,
+    "task_count": 17,
     "sample_providers": [
       "dotgov-domains",
       "census-government-units",

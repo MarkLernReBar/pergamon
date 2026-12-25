@@ -2901,6 +2901,8 @@
   "fact": "registration",
   "answer": "full",
   "routes": [
+   "state-company-registers:companies.search",
+   "state-company-registers:companies.get",
    "business-licenses:businesses.search",
    "open-data-finder:datasets.find"
   ],
@@ -2949,18 +2951,20 @@
   "fact": "new company",
   "answer": "full",
   "routes": [
+   "state-company-registers:companies.search",
    "open-data-finder:datasets.find"
   ],
   "call": {
-   "provider": "open-data-finder",
-   "capability": "datasets.find",
+   "provider": "state-company-registers",
+   "capability": "companies.search",
    "options": {
-    "query": "active corporations New York department of state",
-    "limit": 5
+    "state": "NY",
+    "registered_from": "2026-12-01",
+    "limit": 2
    }
   },
   "expect": [
-   "datasets.0.dataset_id"
+   "companies.0.registered"
   ],
   "note": null
  },
@@ -3510,7 +3514,8 @@
   "fact": "enrollment",
   "answer": "full",
   "routes": [
-   "census-government-units:units.search"
+   "census-government-units:units.search",
+   "us-schools:districts.search"
   ],
   "call": {
    "provider": "census-government-units",
@@ -3984,7 +3989,7 @@
   "routes": [],
   "call": null,
   "expect": [],
-  "note": "EIA plant data is public and not connected yet."
+  "note": "EIA plant files are public, but its site refuses Pergamon."
  },
  {
   "id": "s170",
@@ -3996,7 +4001,7 @@
   "routes": [],
   "call": null,
   "expect": [],
-  "note": "EIA service territories are not connected yet."
+  "note": "EIA service territories are public, but its site refuses Pergamon."
  },
  {
   "id": "s171",

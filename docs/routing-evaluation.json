@@ -189,7 +189,7 @@
         "results": [
           "brreg-enhetsregisteret/companies.search",
           "brreg-enhetsregisteret/companies.get",
-          "fr-recherche-entreprises/companies.search"
+          "state-company-registers/companies.search"
         ],
         "rank": 1,
         "correct": true
@@ -1945,7 +1945,7 @@
         "results": [
           "nws/alerts.active",
           "nps/alerts.list",
-          "fdic-banks/institutions.search"
+          "state-company-registers/companies.search"
         ],
         "rank": 1,
         "correct": true
@@ -2142,8 +2142,8 @@
         ],
         "results": [
           "finland-prh/companies.search",
-          "brreg-enhetsregisteret/companies.search",
-          "brreg-enhetsregisteret/companies.get"
+          "state-company-registers/companies.get",
+          "brreg-enhetsregisteret/companies.search"
         ],
         "rank": 1,
         "correct": true
@@ -2399,7 +2399,8 @@
         ],
         "results": [
           "artic/artworks.search",
-          "artic/artworks.get"
+          "artic/artworks.get",
+          "clevelandart/artworks.search"
         ],
         "rank": 1,
         "correct": true
@@ -2804,7 +2805,7 @@
   "specialist": {
     "supported": 30,
     "top1": 24,
-    "top3": 27,
+    "top3": 28,
     "unsupported": 0,
     "abstained": 0,
     "questions": [
@@ -2865,12 +2866,12 @@
           "regulations/documents.search"
         ],
         "results": [
-          "sam-opportunities/notices.search",
-          "contracts-finder/notices.buyer_contacts",
-          "employer-pages/hiring.notice"
+          "state-company-registers/companies.search",
+          "federalregister/agencies.list",
+          "federalregister/documents.search"
         ],
-        "rank": null,
-        "correct": false
+        "rank": 3,
+        "correct": true
       },
       {
         "query": "Which EU-wide public tenders are looking for cybersecurity consulting services?",
@@ -3007,7 +3008,7 @@
         "results": [
           "brreg-enhetsregisteret/companies.search",
           "brreg-enhetsregisteret/companies.get",
-          "fr-recherche-entreprises/companies.search"
+          "state-company-registers/companies.get"
         ],
         "rank": 1,
         "correct": true

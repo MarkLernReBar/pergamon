@@ -1,0 +1,22 @@
+[
+  {
+    "provider": "us-schools",
+    "capability": "districts.search",
+    "options": {"county": "Travis County, TX", "district_type": "regular", "limit": 3}
+  },
+  {
+    "provider": "us-schools",
+    "capability": "districts.get",
+    "options": {"district_id": "2601103", "trend_years": 3}
+  },
+  {
+    "provider": "us-schools",
+    "capability": "schools.search",
+    "options": {"district": "Houston ISD", "state": "TX", "level": "high", "limit": 3}
+  },
+  {
+    "provider": "us-schools",
+    "capability": "colleges.search",
+    "options": {"state": "MI", "control": "public", "size": "20000_and_more", "limit": 3}
+  }
+]

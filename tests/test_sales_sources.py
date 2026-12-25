@@ -505,7 +505,8 @@ def test_a_page_that_is_not_a_form_d_is_an_error() -> None:
 
 def _fleet_handler(rows: object, total: object):
     def handler(request: httpx.Request) -> httpx.Response:
-        counting = request.url.params["$select"].startswith("count")
+        asked = request.url.params
+        counting = "count(" in asked.get("$query", asked.get("$select", ""))
         return httpx.Response(200, json=total if counting else rows)
 
     return handler

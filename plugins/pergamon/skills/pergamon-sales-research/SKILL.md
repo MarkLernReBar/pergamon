@@ -27,7 +27,8 @@ Use `execute` when you need rows or numbers. `read_records` shortens records for
 <!-- facts -->
 | Fact | Best source, then alternates | What to know |
 | --- | --- | --- |
-| Trucks, drivers and cargo | `fmcsa-fleets:carriers.search`<br>`fmcsa-safer:carriers.get` | US companies registered with FMCSA. Each company files its own counts, so check counts_filed. |
+| Trucks, drivers and cargo | `fmcsa-fleets:carriers.search`<br>`fmcsa-safer:carriers.get` | US companies registered with FMCSA. Each company files its own counts, so check counts_filed. For movers use authority=household_goods. Searches need no token, except by cargo or for inactive companies. Without a token the newest weeks are missing. |
+| Operating authority and insurer of a trucking company | `fmcsa-fleets:carriers.authority`<br>`fmcsa-fleets:carriers.search` | Interstate for-hire carriers, movers and brokers, by USDOT number. Gives each authority, the insurer, policy, limit and dates on file. In-state haulers and private fleets do not need authority, so a blank does not mean uninsured. |
 | Building size, owner, age and use | `open-data-finder:datasets.find`<br>`arcgis:catalog.search` | Published city by city and county by county. Many buildings are held by a separate LLC. |
 | Building permits and contractors on jobs | `open-data-finder:datasets.find`<br>`business-licenses:contractors.washington` | Published city by city. A permit shows approval, not that work has started. |
 | New and active business licenses | `open-data-finder:datasets.find`<br>`business-licenses:businesses.search`<br>`texas-tdlr-licenses:licenses.search` | Published by each city or state. A license does not prove a business is open or new. |
@@ -249,8 +250,13 @@ seconds and send exactly the same options again. Do not change them, or the sear
 Some small companies mistype their truck count, such as 100,001 trucks with 4 drivers. Rows with a
 `count_warning` are doubtful. Add `min_drivers` to leave them out, and never quote one as fact.
 
-FMCSA refuses most anonymous fleet searches. If the call reports a limit, look up single companies
-with `fmcsa-safer:carriers.get`, which needs nothing. For lists, tell the user to put a
+Fleet searches need no token. They read FMCSA's monthly table of active companies, which misses the
+newest weeks. For movers use `authority: household_goods`, and for businesses that run their own
+trucks use `private_fleet: true`. `fmcsa-fleets:carriers.authority` gives the authorities, insurer
+and policy dates for one USDOT number.
+
+Searches by cargo, inactive companies and the newest weeks need the full register. FMCSA refuses
+most anonymous requests for it. Tell the user to put a
 [free Socrata app token](https://dev.socrata.com/docs/app-tokens) in `~/.config/pergamon/.env` as
 `PERGAMON_SOCRATA_APP_TOKEN=...` and restart. Never ask for the token in chat. Or download the
 [FMCSA file](https://data.transportation.gov/d/az4n-8mr2) as CSV and import it once with

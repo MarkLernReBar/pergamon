@@ -1,5 +1,6 @@
 [
-  {"provider": "fmcsa-fleets", "capability": "carriers.search", "options": {"name": "plumbing", "state": "OH", "min_trucks": 10, "limit": 2}},
+  {"provider": "fmcsa-fleets", "capability": "carriers.search", "options": {"state": "TX", "authority": "household_goods", "min_trucks": 5, "max_trucks": 20, "limit": 2}},
+  {"provider": "fmcsa-fleets", "capability": "carriers.authority", "options": {"usdot_number": "264184"}},
   {"provider": "open-data-finder", "capability": "datasets.find", "options": {"query": "building permits", "column": "contractor", "limit": 3}},
   {"provider": "epa-plants", "capability": "plants.search", "options": {"parent": "Tyson", "state": "AR", "limit": 2}},
   {"provider": "epa-plants", "capability": "plants.chemicals", "options": {"tri_facility_id": "16950MTLKRRTE49"}},

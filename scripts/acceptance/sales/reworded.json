@@ -164,5 +164,8 @@
  {"question": "does this hospital's job ads mention Epic or Cerner", "routes": ["job-ad-tools:tools.mentioned"]},
  {"question": "companies in Texas that lobby on data centers", "routes": ["us-lobbying:clients.search"]},
  {"question": "who lobbies for this company in Washington", "routes": ["us-lobbying:clients.get", "us-lobbying:clients.search"]},
- {"question": "client list of this lobbying firm and what they pay", "routes": ["us-lobbying:firms.clients"]}
+ {"question": "client list of this lobbying firm and what they pay", "routes": ["us-lobbying:firms.clients"]},
+ {"question": "is this moving company licensed and insured", "routes": ["fmcsa-fleets:carriers.authority"]},
+ {"question": "movers in Texas with 5 to 20 trucks", "routes": ["fmcsa-fleets:carriers.search"]},
+ {"question": "who insures this freight carrier", "routes": ["fmcsa-fleets:carriers.authority"]}
 ]

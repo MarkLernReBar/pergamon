@@ -65,7 +65,8 @@
     "state": "OH",
     "min_trucks": 20,
     "max_trucks": 100,
-    "limit": 5
+    "limit": 5,
+    "include_total": true
    }
   },
   "expect": [
@@ -202,22 +203,21 @@
   "kind": "lookup",
   "question": "Which insurer covers this trucking company?",
   "fact": "insurer",
-  "answer": "partial",
+  "answer": "full",
   "routes": [
-   "open-data-finder:datasets.find"
+   "fmcsa-fleets:carriers.authority"
   ],
   "call": {
-   "provider": "open-data-finder",
-   "capability": "datasets.find",
+   "provider": "fmcsa-fleets",
+   "capability": "carriers.authority",
    "options": {
-    "query": "carrier insurance filings motor carrier",
-    "limit": 5
+    "usdot_number": "264184"
    }
   },
   "expect": [
-   "count"
+   "carrier.insurance"
   ],
-  "note": "FMCSA publishes insurance filings as a table. Check that the finder returns it."
+  "note": null
  },
  {
   "id": "s010",
@@ -782,7 +782,8 @@
     "name": "plumbing",
     "state": "OH",
     "min_trucks": 10,
-    "limit": 5
+    "limit": 5,
+    "include_total": true
    }
   },
   "expect": [
@@ -808,7 +809,8 @@
     "name": "air conditioning",
     "state": "FL",
     "min_trucks": 25,
-    "limit": 5
+    "limit": 5,
+    "include_total": true
    }
   },
   "expect": [
@@ -934,7 +936,8 @@
     "name": "landscap",
     "state": "GA",
     "min_trucks": 30,
-    "limit": 5
+    "limit": 5,
+    "include_total": true
    }
   },
   "expect": [

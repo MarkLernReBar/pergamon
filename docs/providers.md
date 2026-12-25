@@ -4,7 +4,7 @@ Generated from the live provider registry. Do not edit by hand. Browse the [data
 
 | Category | Providers | Operations | What it covers |
 |---|---:|---:|---|
-| [Business & contacts](#business-contacts) | 35 | 70 | Company directories, startup lists, legal-entity registries, listed contacts, nonprofit records and tax returns, and professional registrations. |
+| [Business & contacts](#business-contacts) | 35 | 71 | Company directories, startup lists, legal-entity registries, listed contacts, nonprofit records and tax returns, and professional registrations. |
 | [Licensing & compliance](#licensing-compliance) | 3 | 4 | Occupational and business licenses, franchise-tax account status and local permit registers. |
 | [Finance & markets](#finance-markets) | 26 | 60 | Company filings and the words inside them, financial statements, banks, exchange rates, crypto, business counts by industry, macro statistics and consumer complaints. |
 | [Government & law](#government-law) | 21 | 37 | Local governments and school districts, legislation, parliaments, courts, regulations, recalls, patents, elections and government publications. |
@@ -43,7 +43,7 @@ Company directories, startup lists, legal-entity registries, listed contacts, no
 | **FAA Aircraft Register** (`faa-aircraft`) | `owners.search`, `aircraft.search` | U.S. Government public domain — Federal Aviation Administration (FAA) |
 | **findthatcharity.uk (UK charities)** (`uk-findthatcharity`) | `organizations.get`, `organizations.search` | Charity Commission register data under the Open Government Licence; aggregation CC0 — findthatcharity.uk / The Charity Commission for England and Wales |
 | **FINRA BrokerCheck (United States)** (`finra-brokercheck`) | `companies.search` | Public regulatory disclosure data; FINRA terms apply — FINRA BrokerCheck |
-| **FMCSA Fleet Register** (`fmcsa-fleets`) | `carriers.search` | U.S. Government public data; fleet counts are reported by each company — Federal Motor Carrier Safety Administration (FMCSA) |
+| **FMCSA Fleet Register** (`fmcsa-fleets`) | `carriers.search`, `carriers.authority` | U.S. Government public data; fleet counts are reported by each company — Federal Motor Carrier Safety Administration (FMCSA) |
 | **FMCSA SAFER Carrier Snapshot** (`fmcsa-safer`) | `carriers.get` | U.S. Government public data; verify authority and insurance on FMCSA before relying on it — Federal Motor Carrier Safety Administration (FMCSA) |
 | **Form 5500 benefit brokers, insurers and plan vendors** (`form5500-services`) | `plans.vendors`, `vendors.clients`, `renewals.search` | U.S. Government Works, https://www.usa.gov/publicdomain/label/1.0/ — U.S. Department of Labor, Form 5500 datasets |
 | **Foursquare Open Source Places (Parquet Lakehouse)** (`foursquare-places`) | `places.search` | Apache-2.0 — Foursquare Open Source Places |

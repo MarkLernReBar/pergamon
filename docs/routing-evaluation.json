@@ -2233,9 +2233,9 @@
           "europepmc/articles.search"
         ],
         "results": [
+          "crossref/articles.search",
           "arxiv/papers.search",
-          "arxiv/papers.get",
-          "crossref/articles.search"
+          "arxiv/papers.get"
         ],
         "rank": null,
         "correct": false

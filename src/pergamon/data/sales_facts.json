@@ -9,12 +9,28 @@
     "fmcsa-safer:carriers.get"
    ],
    "needs": null,
-   "limits": "US companies registered with FMCSA. Each company files its own counts, so check counts_filed.",
+   "limits": "US companies registered with FMCSA. Each company files its own counts, so check counts_filed. For movers use authority=household_goods. Searches need no token, except by cargo or for inactive companies. Without a token the newest weeks are missing.",
    "match": [
     "\\b(?:trucks?|semis?|tractor[- ]trailers?|fleets?|power units|box trucks|vans|coaches|buses|cdl|haulers?|carriers?|trucking|hazmat|usdot|dot number|freight)\\b",
     "\\b(?:compan\\w+|firms?|contractors?)\\b.*\\b(?:run|runs|operates?) (?:\\w+ )?\\d+ or more vehicles\\b"
    ],
    "exclude": "\\b(?:recalls?|vin|bids?|tenders?|contracts?|complaints?|schedules?|routes?|mobile|wireless|cell|aircraft|vessels?|air|sold|auction|buying|sanction\\w*|insur\\w+|makes? and models?|software|hiring|recruit\\w*|emissions?|rules?|regulations?|federal register|papers?|museum|toy|my|order|deliver\\w*|right now)\\b"
+  },
+  {
+   "id": "carrier_insurance",
+   "label": "Operating authority and insurer of a trucking company",
+   "ask": "Which insurer covers this trucking company",
+   "routes": [
+    "fmcsa-fleets:carriers.authority",
+    "fmcsa-fleets:carriers.search"
+   ],
+   "needs": null,
+   "limits": "Interstate for-hire carriers, movers and brokers, by USDOT number. Gives each authority, the insurer, policy, limit and dates on file. In-state haulers and private fleets do not need authority, so a blank does not mean uninsured.",
+   "match": [
+    "\\b(?:truck\\w*|carriers?|movers?|moving compan\\w+|haulers?|freight|motor carrier|brokers?|usdot)\\b.*\\b(?:insur\\w+|authority|bond|mc number|policy)\\b",
+    "\\b(?:insur\\w+|operating authority|bond)\\b.*\\b(?:truck\\w*|carriers?|movers?|moving compan\\w+|haulers?|freight|motor carrier|usdot)\\b"
+   ],
+   "exclude": "\\b(?:health|dental|life|title|mortgage|real estate|wireless|air|airline|bond (?:yield|market|price)s?|treasury|companies that sell|agenc(?:y|ies)|papers?|sba|contractors?|how many trucks|my)\\b"
   },
   {
    "id": "property",

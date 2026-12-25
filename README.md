@@ -53,7 +53,7 @@ pergamon call sam-opportunities notices.search --options '{"query":"janitorial",
 pergamon call fedramp-marketplace products.search --options '{"query":"Okta"}'
 ```
 
-Lists by fleet size, such as Ohio plumbers with 10 or more trucks, use `fmcsa-fleets`. That register refuses anonymous searches, so add a [free Socrata token](https://dev.socrata.com/docs/app-tokens) to `~/.config/pergamon/.env` as `PERGAMON_SOCRATA_APP_TOKEN=...`.
+Lists by fleet size, such as Ohio plumbers with 10 or more trucks, use `fmcsa-fleets`. It needs no key. To search by cargo or see the newest weeks, add a [free Socrata token](https://dev.socrata.com/docs/app-tokens) to `~/.config/pergamon/.env` as `PERGAMON_SOCRATA_APP_TOKEN=...`.
 
 City and state tables can be filtered, sorted and counted. This asks New York for warehouses over 500,000 square feet.
 
@@ -265,7 +265,7 @@ Run Pergamon on your own infrastructure without signing up, buying credits or pr
 
 ## Coverage and verification
 
-The [registry](docs/providers.md) is grouped by [data category](docs/categories.md) and contains **1,847 providers and 3,880 operations**. That includes **492 operations from 261 specialist providers** and **3,388 operations from 1,586 public data catalogs**. Every catalog offers dataset search. **901** also return rows, and [most can filter, sort and count them](scripts/acceptance/sales/README.md#filters-on-every-portal).
+The [registry](docs/providers.md) is grouped by [data category](docs/categories.md) and contains **1,847 providers and 3,881 operations**. That includes **493 operations from 261 specialist providers** and **3,388 operations from 1,586 public data catalogs**. Every catalog offers dataset search. **901** also return rows, and [most can filter, sort and count them](scripts/acceptance/sales/README.md#filters-on-every-portal).
 
 The [source explorer](https://marklernrebar.github.io/pergamon/#sources) and agent discovery show each operation’s latest [published sample](docs/operation-checks.md). Across checks from December 11–13, 2026, **1,915** operations returned publisher records, **three** read an imported archive, **one** listed local feeds and **five** required missing configuration. Each check covers a specific example on the date shown. See the [0.7 results](docs/benchmarks/0.7/README.md) for slow sources, failures and rechecks.
 

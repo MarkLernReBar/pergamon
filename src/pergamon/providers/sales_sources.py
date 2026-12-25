@@ -1,6 +1,7 @@
 """Company facts for sales research that need a search across a whole public register.
 
-- ``fmcsa-fleets``: find US companies by the trucks and drivers they report to FMCSA.
+- ``fmcsa-fleets``: find US companies by the trucks and drivers they report to FMCSA, and read the
+  operating authorities and insurance on file for one of them.
 - ``open-data-finder``: find which registered city, county or state table holds a fact.
 """
 
@@ -9,8 +10,9 @@ from __future__ import annotations
 import asyncio
 import re
 import time
-from datetime import UTC, date, datetime
-from itertools import zip_longest
+from datetime import UTC, date, datetime, timedelta
+from email.utils import parsedate_to_datetime
+from itertools import product, zip_longest
 from typing import Literal, cast
 
 import httpx
@@ -44,6 +46,17 @@ _FLEET_TIMEOUT_SECONDS = 240.0
 _KEEP_FINISHED_SECONDS = 900.0
 _MAX_RUNNING = 6
 _TOKEN_HELP = "https://dev.socrata.com/docs/app-tokens"
+_MONTHLY_TIMEOUT_SECONDS = 40.0
+# One read with all its retries.
+_MONTHLY_READ_SECONDS = 45.0
+_LAST_ROW_SECONDS = 8.0
+_LAST_ROW_DAYS = 75
+# The monthly table is loaded about two weeks after its last row and then stays for a month.
+_MONTHLY_LAG_DAYS = 45
+_NARROW = (
+    "The same search is often faster the second time, so ask again. Or add a state or a city, "
+    "or leave out include_total"
+)
 
 # Readable cargo names for the register's flag columns.
 _CARGO = {
@@ -105,6 +118,70 @@ Cargo = Literal[
     "water_well",
 ]
 
+# FMCSA's published authority types.
+_AUTHORITY = {
+    "household_goods": "Motor Carrier of Household Goods",
+    "property": "Motor Carrier of Property (Except Household Goods)",
+    "passengers": "Motor Carrier of Passengers",
+    "household_goods_broker": "Broker of Household Goods",
+    "property_broker": "Broker of Property (Except Household Goods)",
+    "household_goods_forwarder": "Freight Forwarder of Household Goods",
+    "property_forwarder": "Freight Forwarder of Property (Except Household Goods)",
+    "household_goods_enterprise": "Enterprise Motor Carrier of Household Goods",
+    "property_enterprise": "Enterprise Motor Carrier of Property (Except Household Goods)",
+    "mexico_household_goods": "Mexico Domiciled Motor Carrier of Household Goods",
+    "mexico_property": "Mexico Domiciled Motor Carrier of Property (Except Household Goods)",
+    "mexico_private_property": (
+        "Mexico Domiciled Private Motor Carrier of Property (Except Household Goods)"
+    ),
+    "emergency_temporary": "Emergency Temporary Authority",
+}
+Authority = Literal[
+    "household_goods",
+    "property",
+    "passengers",
+    "household_goods_broker",
+    "property_broker",
+    "household_goods_forwarder",
+    "property_forwarder",
+    "household_goods_enterprise",
+    "property_enterprise",
+    "mexico_household_goods",
+    "mexico_property",
+    "mexico_private_property",
+    "emergency_temporary",
+]
+_AREA = {"A": "interstate", "B": "in-state only, hazmat", "C": "in-state only"}
+_MILES_SOURCE = {"1": "company filing", "2": "safety audit", "3": "investigation"}
+# Yes or no columns of the monthly table that say how a company operates.
+_OPERATION = {
+    "authorized_for_hire": "authorized for hire",
+    "exempt_for_hire": "exempt for hire",
+    "private_property": "private property",
+    "private_passenger_business": "private passenger, business",
+    "private_passenger_nonbusiness": "private passenger, non-business",
+    "migrant": "migrant",
+    "us_mail": "US mail",
+    "federal_government": "federal government",
+    "state_government": "state government",
+    "local_government": "local government",
+    "indian_tribe": "Indian tribe",
+}
+_MONTHS = ("JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC")
+_COVER = {"1": "liability", "2": "cargo", "3": "bond", "4": "trust fund"}
+_CANCELLED = "liability cancellation notice"
+# Companies write the same city in different ways.
+_CITY_WORDS = (
+    ("ST", "ST.", "SAINT"),
+    ("STE", "STE.", "SAINTE"),
+    ("FT", "FT.", "FORT"),
+    ("MT", "MT.", "MOUNT"),
+    ("N", "N.", "NO", "NORTH"),
+    ("S", "S.", "SO", "SOUTH"),
+    ("E", "E.", "EAST"),
+    ("W", "W.", "WEST"),
+)
+
 
 class CarrierSearch(BaseModel, extra="forbid", str_strip_whitespace=True):
     name: str | None = Field(
@@ -123,7 +200,12 @@ class CarrierSearch(BaseModel, extra="forbid", str_strip_whitespace=True):
         description="Words in the doing-business-as (DBA) name.",
     )
     state: str | None = Field(default=None, pattern=r"^[A-Za-z]{2}$")
-    city: str | None = Field(default=None, min_length=2, max_length=80)
+    city: str | None = Field(
+        default=None,
+        min_length=2,
+        max_length=80,
+        description="City as filed. St, St. and Saint find each other, and so do Ft and Fort.",
+    )
     zip_prefix: str | None = Field(default=None, pattern=r"^\d{3,5}$")
     min_trucks: int | None = Field(default=None, ge=0, le=1_000_000)
     max_trucks: int | None = Field(default=None, ge=0, le=1_000_000)
@@ -131,9 +213,15 @@ class CarrierSearch(BaseModel, extra="forbid", str_strip_whitespace=True):
         default=None,
         ge=0,
         le=1_000_000,
-        description="Set this with min_trucks to skip companies that mistyped their truck count.",
+        description="Set this with min_trucks to skip most companies that mistyped their trucks.",
     )
-    cargo: Cargo | None = Field(default=None, description="Freight the company says it hauls.")
+    cargo: Cargo | None = Field(
+        default=None,
+        description=(
+            "Freight the company says it hauls. Only FMCSA's full register has it, and that "
+            "refuses most requests without a token. For movers use authority."
+        ),
+    )
     hazmat: bool | None = None
     registered_since: date | None = Field(
         default=None, description="Only companies added to the register on or after this date."
@@ -141,7 +229,35 @@ class CarrierSearch(BaseModel, extra="forbid", str_strip_whitespace=True):
     updated_since: date | None = Field(
         default=None, description="Only fleet counts the company filed on or after this date."
     )
-    active_only: bool = True
+    active_only: bool = Field(
+        default=True, description="Set false to add inactive companies from the full register."
+    )
+    authority: Authority | None = Field(
+        default=None,
+        description=(
+            "Federal operating authority the company holds, such as household_goods for movers. "
+            "Add a state or a city. Without one a property search can take 45 seconds or fail."
+        ),
+    )
+    authority_status: Literal["active", "inactive", "pending", "withdrawn"] | None = Field(
+        default=None,
+        description="Status of that authority. Means active when only authority is set.",
+    )
+    interstate: bool | None = Field(
+        default=None,
+        description="True for companies that cross state lines. False for in-state only.",
+    )
+    private_fleet: bool | None = Field(
+        default=None,
+        description="True for companies that only haul their own goods or people, not for hire.",
+    )
+    monthly_table: bool = Field(
+        default=False,
+        description=(
+            "Read FMCSA's monthly table even with a token or a local copy. It needs no token but "
+            "can be a month behind, and has no cargo and no inactive companies."
+        ),
+    )
     include_total: bool = Field(
         default=False,
         description=(
@@ -162,10 +278,18 @@ class CarrierSearch(BaseModel, extra="forbid", str_strip_whitespace=True):
     @model_validator(mode="after")
     def check_scope(self) -> CarrierSearch:
         if not any(
-            (self.name, self.dba_name, self.state, self.city, self.zip_prefix, self.min_trucks)
+            (
+                self.name,
+                self.dba_name,
+                self.state,
+                self.city,
+                self.zip_prefix,
+                self.min_trucks,
+                self.authority,
+            )
         ):
             raise ValueError(
-                "Narrow the search with a name, dba_name, state, city, ZIP or min_trucks"
+                "Narrow the search with a name, dba_name, state, city, ZIP, min_trucks or authority"
             )
         if (
             self.min_trucks is not None
@@ -173,12 +297,31 @@ class CarrierSearch(BaseModel, extra="forbid", str_strip_whitespace=True):
             and self.min_trucks > self.max_trucks
         ):
             raise ValueError("min_trucks is larger than max_trucks")
+        if self.needs_monthly and self.needs_full:
+            raise ValueError(
+                f"{self.needs_full} is only in FMCSA's full register. authority, "
+                "authority_status, interstate, private_fleet and monthly_table read the monthly "
+                "table. Search for one or the other. For movers use authority=household_goods "
+                "without cargo"
+            )
         return self
+
+    @property
+    def needs_full(self) -> str | None:
+        """The option that only the full register can answer."""
+        if self.cargo:
+            return "cargo"
+        return None if self.active_only else "active_only=false"
+
+    @property
+    def needs_monthly(self) -> bool:
+        asked = (self.authority, self.authority_status, self.interstate, self.private_fleet)
+        return self.monthly_table or any(value is not None for value in asked)
 
     def filters(self) -> list[Filter]:
         out: list[Filter] = []
 
-        def add(column: str, op: str, value: str | int) -> None:
+        def add(column: str, op: str, value: str | int | list[str]) -> None:
             out.append(Filter.model_validate({"column": column, "op": op, "value": value}))
 
         if self.active_only:
@@ -186,7 +329,8 @@ class CarrierSearch(BaseModel, extra="forbid", str_strip_whitespace=True):
         if self.state:
             add("phy_state", "eq", self.state.upper())
         if self.city:
-            add("phy_city", "eq", self.city.upper())
+            cities = _cities(self.city)
+            add("phy_city", "in" if cities[1:] else "eq", cities if cities[1:] else cities[0])
         if self.zip_prefix:
             add("phy_zip", "starts_with", self.zip_prefix)
         for word in (self.dba_name or "").split():
@@ -226,11 +370,132 @@ class CarrierSearch(BaseModel, extra="forbid", str_strip_whitespace=True):
         parts = [condition] if condition else []
         for word in (self.name or "").split():
             parts.append(
-                '(contains(upper("legal_name"), upper(?)) '
-                'OR contains(upper("dba_name"), upper(?)))'
+                '(contains(upper("legal_name"), upper(?)) OR contains(upper("dba_name"), upper(?)))'
             )
             bound.extend([word, word])
         return " AND ".join(parts), bound
+
+    def build_monthly_where(self) -> str:
+        """The same search in the monthly table's own columns, where every cell is text."""
+        out: list[Filter] = []
+
+        def add(column: str, op: str, value: str | int | list[str]) -> None:
+            out.append(Filter.model_validate({"column": column, "op": op, "value": value}))
+
+        if self.state:
+            add("phy_state", "eq", self.state.upper())
+        if self.city:
+            cities = _cities(self.city)
+            add("phy_city", "in" if cities[1:] else "eq", cities if cities[1:] else cities[0])
+        if self.zip_prefix:
+            add("phy_zip", "starts_with", self.zip_prefix)
+        if self.min_trucks is not None:
+            add("nbr_power_unit", "gte", self.min_trucks)
+        if self.max_trucks is not None:
+            add("nbr_power_unit", "lte", self.max_trucks)
+        if self.min_drivers is not None:
+            add("driver_total", "gte", self.min_drivers)
+        if self.hazmat is not None:
+            add("hm_flag", "eq", "true" if self.hazmat else "false")
+        if self.interstate is not None:
+            add("carrier_operation", "in", ["A"] if self.interstate else ["B", "C"])
+        if self.private_fleet is not None:
+            add("private_only", "eq", "true" if self.private_fleet else "false")
+        parts = [soql_where(out)] if out else []
+        # Names are all capitals. LIKE takes half the time of contains(upper()) on this table.
+        for word in (self.dba_name or "").split():
+            parts.append(f"dba_name like {_like(word)}")
+        for word in (self.name or "").split():
+            parts.append(f"(legal_name like {_like(word)} OR dba_name like {_like(word)})")
+        if self.registered_since:
+            parts.append(_since("add_date", self.registered_since))
+        if self.updated_since:
+            parts.append(_since("mcs150_date", self.updated_since))
+        return " AND ".join(parts)
+
+    def build_authority_where(self) -> str:
+        if self.authority is None and self.authority_status is None:
+            return ""
+        status = (self.authority_status or "active").title()
+        kind = f"op_auth_type='{_AUTHORITY[self.authority]}' AND " if self.authority else ""
+        return f"{kind}op_auth_status='{status}'"
+
+
+class CarrierAuthority(
+    BaseModel, extra="forbid", str_strip_whitespace=True, coerce_numbers_to_str=True
+):
+    usdot_number: str = Field(
+        pattern=r"^0*[1-9]\d{0,7}$", description="The carrier's USDOT number, such as 264184."
+    )
+
+
+def _cities(city: str) -> list[str]:
+    """How companies file one city, such as ST LOUIS, ST. LOUIS and SAINT LOUIS."""
+    choices = []
+    for word in re.findall(r"[^\s-]+", city.upper().replace(".", ". ")):
+        same = next((group for group in _CITY_WORDS if word in group), (word,))
+        if "'" in word:
+            # The monthly table holds two apostrophes, as in O''FALLON.
+            same = tuple(word.replace("'", mark) for mark in ("'", "''", "", " "))
+        choices.append(same)
+    names = [city.upper()]
+    if choices:
+        for gap in (" ", "  ", "-", " - ", ""):
+            names += [gap.join(words) for words in product(*choices)]
+    return list(dict.fromkeys(names))[:100]
+
+
+def _like(word: str) -> str:
+    # A wildcard typed by the caller matches any one character, itself included.
+    return "'%" + re.sub(r"[%_\\]", "_", word.upper()).replace("'", "''") + "%'"
+
+
+def _since(column: str, day: date) -> str:
+    """On or after a day, for dates written as 05-NOV-26, which do not sort as text."""
+    today = datetime.now(UTC).date()
+    day = max(day, date(today.year - 70, 1, 1))
+    first, *later = [f"'{m}-{day:%y}'" for m in _MONTHS[day.month - 1 :]]
+    years = [f"'{year % 100:02d}'" for year in range(day.year + 1, today.year + 1)]
+    parts = [f"(substring({column},4,6)={first} AND substring({column},1,2)>='{day:%d}')"]
+    if later:
+        parts.append(f"substring({column},4,6) in({','.join(later)})")
+    if years:
+        parts.append(f"substring({column},8,2) in({','.join(years)})")
+    return f"({' OR '.join(parts)})"
+
+
+def _written_day(value: JsonValue) -> str | None:
+    """Turn 05-NOV-26 into 2026-11-05. A year after this one belongs to the last century."""
+    match = re.fullmatch(r"(\d\d)-([A-Z]{3})-(\d\d)", str(value))
+    if not match or match[2] not in _MONTHS:
+        return None
+    year = 2000 + int(match[3])
+    if year > datetime.now(UTC).year:
+        year -= 100
+    return f"{year}-{_MONTHS.index(match[2]) + 1:02d}-{match[1]}"
+
+
+def _dollars(value: JsonValue) -> int | None:
+    try:
+        return round(float(str(value)))
+    except (ValueError, OverflowError):
+        return None
+
+
+def _yes(value: JsonValue) -> bool | None:
+    return {"true": True, "false": False}.get(str(value).casefold())
+
+
+def _place(row: dict[str, JsonValue], street: str, *rest: str) -> str | None:
+    place = " ".join(p for key in rest if (p := _word(row.get(key))))
+    return ", ".join(p for p in (_word(row.get(street)), place) if p).replace("''", "'") or None
+
+
+def _record_url(dot: str) -> str:
+    return (
+        "https://safer.fmcsa.dot.gov/query.asp?searchtype=ANY&query_type="
+        f"queryCarrierSnapshot&query_param=USDOT&query_string={dot}"
+    )
 
 
 def _day(value: JsonValue) -> str | None:
@@ -244,7 +509,21 @@ def _count(value: JsonValue) -> int | None:
 
 def _count_warning(trucks: int | None, drivers: int | None) -> str | None:
     """Flag counts such as 100,001 trucks and 4 drivers, which small companies do file."""
-    if trucks is None or drivers is None or trucks < 30 or trucks <= 10 * max(drivers, 1):
+    for count, what in ((trucks, "trucks"), (drivers, "drivers")):
+        # The largest real fleets file about 138,000 trucks and 129,000 drivers.
+        if count and (count > 150_000 or 99_990 <= count <= 100_010):
+            return (
+                f"{count:,} {what} looks like a filler or typing error. Do not quote the count "
+                "without checking"
+            )
+    if trucks is None or drivers is None:
+        return None
+    if drivers >= 10_000 and drivers > 100 * max(trucks, 1):
+        return (
+            f"{drivers:,} drivers against a truck count of {trucks:,}. Likely a filing error. Do "
+            "not quote either count without checking"
+        )
+    if trucks < 30 or trucks <= 10 * max(drivers, 1):
         return None
     return (
         f"{trucks:,} trucks for {drivers:,} drivers. Likely a filing error, unless the company "
@@ -256,15 +535,166 @@ def _object(value: JsonValue) -> dict[str, JsonValue]:
     return value if isinstance(value, dict) else {}
 
 
+def _loaded(response: HttpResult) -> str | None:
+    """The day the publisher last loaded the table that answered."""
+    try:
+        return parsedate_to_datetime(response.header("last-modified") or "").date().isoformat()
+    except ValueError:
+        return None
+
+
+def _wait_seconds(exc: UpstreamError) -> int | None:
+    """The wait the portal asked for, if it asked for one."""
+    return _count((exc.headers or {}).get("Retry-After")) or None
+
+
 def _word(value: JsonValue) -> str | None:
     return value.strip() or None if isinstance(value, str) else None
+
+
+def _full_facts(row: dict[str, JsonValue]) -> dict[str, JsonValue]:
+    """One row of the full register or of a local copy of it."""
+    dot = str(row.get("dot_number") or "")
+    trucks = _count(row.get("power_units"))
+    drivers = _count(row.get("total_drivers"))
+    return {
+        "legal_name": _word(row.get("legal_name")),
+        "dba_name": _word(row.get("dba_name")),
+        "usdot_number": dot,
+        "address": _place(row, "phy_street", "phy_city", "phy_state", "phy_zip"),
+        "phone": _word(row.get("phone")),
+        "power_units": trucks,
+        "count_warning": _count_warning(trucks, drivers),
+        "straight_trucks": _count(row.get("truck_units")),
+        "buses": _count(row.get("bus_units")),
+        "drivers": drivers,
+        "cdl_drivers": _count(row.get("total_cdl")),
+        "operation": _word(row.get("classdef")),
+        "hazmat": row.get("hm_ind") == "Y",
+        "organization_type": _word(row.get("business_org_desc")),
+        "safety_rating": _word(row.get("safety_rating")),
+        "annual_miles": _count(row.get("mcs150_mileage")),
+        "annual_miles_year": _word(row.get("mcs150_mileage_year")),
+        "registered": _day(row.get("add_date")),
+        "counts_filed": _day(row.get("mcs150_date")),
+        "active": row.get("status_code") == "A",
+        "company_officer_1": _word(row.get("company_officer_1")),
+        "company_officer_2": _word(row.get("company_officer_2")),
+        "record_url": _record_url(dot),
+    }
+
+
+def _miles(row: dict[str, JsonValue], miles: str, year: str) -> tuple[int | None, str | None]:
+    """Year 0 means nothing was filed. Some companies typed the miles into the year."""
+    when = _count(row.get(year))
+    if not when:
+        return None, None
+    return _count(row.get(miles)), str(when) if 1970 <= when <= datetime.now(UTC).year else None
+
+
+def _monthly_facts(row: dict[str, JsonValue]) -> dict[str, JsonValue]:
+    """One row of the monthly table. Fields it does not publish are left out, not blank."""
+    dot = str(row.get("dot_number") or "")
+    trucks = _count(row.get("nbr_power_unit"))
+    drivers = _count(row.get("driver_total"))
+    miles, miles_year = _miles(row, "mcs150_mileage", "mcs150_mileage_year")
+    recent, recent_year = _miles(row, "recent_mileage", "recent_mileage_year")
+    how = [label for key, label in _OPERATION.items() if _yes(row.get(key))]
+    other = _word(row.get("op_other"))
+    return {
+        "legal_name": _word(row.get("legal_name")),
+        "dba_name": _word(row.get("dba_name")),
+        "usdot_number": dot,
+        "address": _place(row, "phy_street", "phy_city", "phy_state", "phy_zip"),
+        "country": _word(row.get("phy_country")),
+        "mailing_address": _place(
+            row, "mailing_street", "mailing_city", "mailing_state", "mailing_zip"
+        ),
+        "phone": _word(row.get("telephone")),
+        "fax": _word(row.get("fax")),
+        "email_filed_by_company": _word(row.get("email_address")),
+        "power_units": trucks,
+        "count_warning": _count_warning(trucks, drivers),
+        "drivers": drivers,
+        "operating_area": _AREA.get(str(row.get("carrier_operation"))),
+        "private_fleet": _yes(row.get("private_only")),
+        "operation": "; ".join([*how, *([other] if other and other != "N" else [])]) or None,
+        "hazmat": _yes(row.get("hm_flag")),
+        "passenger_carrier": _yes(row.get("pc_flag")),
+        "annual_miles": miles,
+        "annual_miles_year": miles_year,
+        "recent_miles": recent,
+        "recent_miles_year": recent_year,
+        "recent_miles_source": _MILES_SOURCE.get(str(row.get("vmt_source_id"))),
+        "registered": _written_day(row.get("add_date")),
+        "counts_filed": _written_day(row.get("mcs150_date")),
+        "active": True,
+        "record_url": _record_url(dot),
+    }
+
+
+def _authority_facts(row: dict[str, JsonValue]) -> dict[str, JsonValue]:
+    """FMCSA's dictionary says thousands, but the table holds whole dollars."""
+    return {
+        "type": _word(row.get("op_auth_type")),
+        "status": _word(row.get("op_auth_status")),
+        "docket_number": _word(row.get("docket_number")),
+        "insurance_required_usd": _dollars(row.get("min_cov_amount")),
+        "insurance_on_file_usd": _dollars(row.get("bipd_file")),
+        "cargo_insurance_required": _yes(row.get("cargo_req")),
+        "cargo_insurance_on_file": _yes(row.get("cargo_file")),
+        "bond_required": _yes(row.get("bond_req")),
+        "bond_on_file": _yes(row.get("bond_file")),
+    }
+
+
+def _policy_facts(row: dict[str, JsonValue]) -> dict[str, JsonValue]:
+    form = _word(row.get("ins_form_code"))
+    code = str(row.get("ins_type_code") or "")
+    return {
+        # Insurers use form BMC-35 to say that cover ends.
+        "kind": _CANCELLED if form == "BMC-35" else _COVER.get(code, code or None),
+        "insurer": _word(row.get("insurance_company_name")),
+        "limit_usd": _dollars(row.get("max_cov_amount")) or None,
+        "above_usd": _dollars(row.get("underl_lim_amount")) or None,
+        "layer": {"P": "primary", "E": "excess"}.get(str(row.get("ins_class_code"))),
+        "effective": _day(row.get("effective_date")),
+        "received": _day(row.get("trans_date")),
+        "policy_number": _word(row.get("policy_no")),
+        "form": form,
+        "docket_number": _word(row.get("docket_number")),
+    }
+
+
+def _ending(policies: list[JsonValue], *, insured: bool) -> list[str]:
+    """Say when cover ended or will end, from the insurers' cancellation notices."""
+    notices = [p for policy in policies if (p := as_object(policy))["kind"] == _CANCELLED]
+    if not notices:
+        return []
+    last = max(str(p["effective"] or "") for p in notices)
+    if not last:
+        return ["An insurer filed a cancellation notice without a readable date."]
+    ended = last <= datetime.now(UTC).date().isoformat()
+    if insured:
+        return [
+            f"An insurer's cancellation notice {'ended' if ended else 'will end'} one policy on "
+            f"{last}. A liability filing is also on file. Compare the dates in insurance."
+        ]
+    return [
+        f"{'Cover ended' if ended else 'Cover ends'} on {last}, by the insurer's cancellation "
+        "notice. No other liability filing is on file."
+    ]
 
 
 class FmcsaCensusAdapter(SourceAdapter):
     provider_id = "fmcsa-fleets"
     host = "data.transportation.gov"
     dataset = "az4n-8mr2"
-    # Keep email_address strictly excluded from FMCSA projections.
+    # These three answer without a token.
+    monthly = "kjg3-diqy"
+    authorities = "b7hi-urve"
+    policies = "6w58-hmdi"
+    # Keep email_address strictly excluded from projections of the full register.
     _FIELDS = (
         "dot_number,legal_name,dba_name,phy_street,phy_city,phy_state,phy_zip,phone,"
         "truck_units,power_units,bus_units,total_drivers,total_cdl,classdef,hm_ind,"
@@ -278,18 +708,20 @@ class FmcsaCensusAdapter(SourceAdapter):
         self._store = settings.lakehouse_dir
         self._wait = settings.slow_search_wait_seconds
         self._searches: dict[str, tuple[float, asyncio.Task[AdapterResult]]] = {}
+        self._last_row: tuple[date, str] | None = None
         super().__init__()
 
     def primitive_capabilities(self) -> set[str]:
-        return {"carriers.search"}
+        return {"carriers.search", "carriers.authority"}
 
     def describe(self) -> ProviderDescriptor:
         return ProviderDescriptor(
             id=self.provider_id,
             name="FMCSA Fleet Register",
             description=(
-                "Find US companies by truck and driver counts, state, city, cargo and "
-                "registration date. Covers haulers and businesses that run their own trucks."
+                "Find US companies by truck and driver counts, state, city, operating authority, "
+                "cargo and registration date. Covers movers, haulers and businesses that run "
+                "their own trucks. Shows the authorities and insurance on file for one carrier."
             ),
             homepage=f"https://{self.host}/d/{self.dataset}",
             license="U.S. Government public data; fleet counts are reported by each company",
@@ -298,10 +730,19 @@ class FmcsaCensusAdapter(SourceAdapter):
                 CapabilityDescriptor(
                     id="carriers.search",
                     summary=(
-                        "Find companies by how many trucks and drivers they have, with a total "
-                        "count, address and phone."
+                        "Which movers, haulers or private fleets in a state run 5 to 20 trucks? "
+                        "Find companies by trucks, drivers, place and operating authority, with "
+                        "address, phone and the email they filed."
                     ),
                     input_model=CarrierSearch,
+                ),
+                CapabilityDescriptor(
+                    id="carriers.authority",
+                    summary=(
+                        "Is this carrier licensed and insured? Read every operating authority "
+                        "and insurance policy on file for one USDOT number."
+                    ),
+                    input_model=CarrierAuthority,
                 ),
             ),
         )
@@ -338,12 +779,14 @@ class FmcsaCensusAdapter(SourceAdapter):
                 raise UpstreamRateLimited(
                     "FMCSA accepted no more requests with your app token. Wait, or look up one "
                     "company with fmcsa-safer:carriers.get",
+                    retry_after=_wait_seconds(exc),
                     upstream_status=429,
                 ) from exc
             raise UpstreamRateLimited(
                 "FMCSA's data portal is limiting anonymous requests. Set a free Socrata app "
                 "token in PERGAMON_SOCRATA_APP_TOKEN, import the file once with pergamon "
                 "lakehouse, or look up one company with fmcsa-safer:carriers.get",
+                retry_after=_wait_seconds(exc),
                 upstream_status=429,
                 details={
                     "free_token_help": _TOKEN_HELP,
@@ -362,8 +805,12 @@ class FmcsaCensusAdapter(SourceAdapter):
     async def execute(
         self, capability_id: str, options: BaseModel, *, request_id: str
     ) -> AdapterResult:
+        if capability_id == "carriers.authority" and isinstance(options, CarrierAuthority):
+            return await self._authority(options.usdot_number.lstrip("0"))
         if capability_id != "carriers.search" or not isinstance(options, CarrierSearch):
-            raise UpstreamError("Expected carriers.search")
+            raise UpstreamError("Expected carriers.search or carriers.authority")
+        if options.needs_monthly:
+            return await self._monthly(options)
         local = self._store / FMCSA_FLEETS_PARQUET if self._store else None
         if local and local.is_file():
             condition, bound = options.build_duckdb_where()
@@ -371,12 +818,39 @@ class FmcsaCensusAdapter(SourceAdapter):
                 query_fmcsa_fleets, local, condition or "true", bound, options.limit, options.offset
             )
             copied = datetime.fromtimestamp(local.stat().st_mtime, UTC).date().isoformat()
-            return self._result(
-                options, cast(JsonValue, rows), matched, [self.descriptor.homepage], copied
-            )
-        if self._wait is None or not self._token:
-            return await self._live(options)
-        return await self._patiently(options, self._wait)
+            return self._result(options, cast(JsonValue, rows), matched, copied)
+        if not self._token and not options.needs_full:
+            return await self._monthly(options)
+        try:
+            if self._wait is None or not self._token:
+                return await self._live(options)
+            return await self._patiently(options, self._wait)
+        except UpstreamError as exc:
+            if not isinstance(exc, UpstreamRateLimited) and exc.upstream_status not in (401, 403):
+                raise
+            if options.needs_full:
+                why = (
+                    f"{options.needs_full} is only in this register. FMCSA's monthly table answers "
+                    "without a token but cannot filter by it"
+                )
+                if options.cargo == "household_goods":
+                    why += ". For movers, use authority=household_goods instead of cargo"
+            elif options.offset:
+                why = (
+                    "Earlier pages may have come from this register, so this page was not read "
+                    "from another table. Wait, or start again with monthly_table=true and offset 0"
+                )
+            else:
+                refused = "The full register refused this search, so the monthly table answered."
+                if exc.upstream_status in (401, 403):
+                    refused += (
+                        f" It answered HTTP {exc.upstream_status}, which often means a wrong app "
+                        "token. Check PERGAMON_SOCRATA_APP_TOKEN."
+                    )
+                return await self._monthly(options, refused=refused)
+            exc.message = f"{exc.message}. {why}"
+            exc.args = (exc.message,)
+            raise
 
     async def _patiently(self, options: CarrierSearch, wait: float) -> AdapterResult:
         """Hand back a slow search when it finishes, even if the first caller had to leave."""
@@ -424,114 +898,399 @@ class FmcsaCensusAdapter(SourceAdapter):
         else:
             response = await self._read(query_params)
             total = None
-        return self._result(options, response.json(), total, [self.descriptor.homepage], None)
+        day = _loaded(response)
+        return self._result(options, response.json(), total, updated=day, loaded=day)
+
+    async def _rows(
+        self, table: str, query: str, advice: str = "Ask again"
+    ) -> tuple[list[dict[str, JsonValue]], str | None]:
+        """Rows of a table that answers without a token, and the day it was last loaded."""
+        try:
+            async with asyncio.timeout(_MONTHLY_READ_SECONDS):
+                response = await self._http.get(
+                    f"https://{self.host}/resource/{table}.json",
+                    params={"$query": query},
+                    allowed_hosts=(self.host,),
+                    timeout_seconds=_MONTHLY_TIMEOUT_SECONDS,
+                )
+            ensure_success(response, provider=self.provider_id)
+        except UpstreamRateLimited as exc:
+            wait = _wait_seconds(exc)
+            raise UpstreamRateLimited(
+                f"FMCSA's data portal asked for a wait of {wait} seconds. The full register and "
+                "the monthly table are both on it. Ask again after that"
+                if wait
+                else "FMCSA's data portal is limiting requests. Wait a few minutes, then ask again",
+                retry_after=wait,
+                upstream_status=429,
+            ) from exc
+        except (TimeoutError, UpstreamError) as exc:
+            if isinstance(exc, UpstreamError) and not isinstance(
+                exc.__cause__, httpx.TimeoutException
+            ):
+                raise
+            raise UpstreamError(f"FMCSA did not answer in time. {advice}") from exc
+        found = response.json()
+        if not isinstance(found, list):
+            raise UpstreamError(
+                "The FMCSA answer could not be read, so it is not evidence that nothing matches"
+            )
+        return [_object(row) for row in found], _loaded(response)
+
+    async def _total(self, query: str) -> int | None:
+        """The publisher's count. Good rows are worth returning without it."""
+        try:
+            counted, _ = await self._rows(self.monthly, query, _NARROW)
+        except UpstreamRateLimited:
+            raise
+        except UpstreamError:
+            return None
+        return _count(counted[0].get("total")) if counted else None
+
+    async def _monthly_end(self) -> str | None:
+        """The newest registration in the monthly table, which is weeks older than its load day."""
+        today = datetime.now(UTC).date()
+        if self._last_row and self._last_row[0] == today:
+            return self._last_row[1]
+        # Whole days are indexed. Parts of the text, or a sort by date, take 15 seconds.
+        recent = [today - timedelta(days=back) for back in range(_LAST_ROW_DAYS)]
+        days = ",".join(f"'{day:%d}-{_MONTHS[day.month - 1]}-{day:%y}'" for day in recent)
+        try:
+            async with asyncio.timeout(_LAST_ROW_SECONDS):
+                rows, _ = await self._rows(
+                    self.monthly, f"SELECT distinct add_date WHERE add_date in({days}) LIMIT 100"
+                )
+        except (TimeoutError, UpstreamError):
+            # The answer then says that this day could not be read.
+            return None
+        newest = max((d for row in rows if (d := _written_day(row.get("add_date")))), default=None)
+        if newest:
+            self._last_row = (today, newest)
+        return newest
+
+    async def _monthly(self, options: CarrierSearch, *, refused: str = "") -> AdapterResult:
+        where = options.build_monthly_where()
+        held = options.build_authority_where()
+        by_trucks = f"{soql_order('nbr_power_unit', True, True)}," if options.sort_by_trucks else ""
+        select, order, count = "*", "dot_number", "count(*)"
+        join = group = ""
+        if held:
+            # Ordering by the text number makes the portal walk the whole table in that order.
+            select, order = "dot_number", "dot_number::number"
+            # One company can hold the same authority on two dockets, so group either way. For a
+            # place or a name a plain join is faster. For the whole country it is slower.
+            placed = options.state or options.city or options.zip_prefix
+            if placed or options.name or options.dba_name:
+                join = f" JOIN @{self.authorities} AS a ON @a.usdot_number=dot_number"
+                where += " AND " + held.replace("op_auth", "@a.op_auth")
+                group = f" GROUP BY dot_number{',nbr_power_unit' if by_trucks else ''}"
+                count = "count(distinct dot_number)"
+            else:
+                join = (
+                    f" JOIN (SELECT usdot_number FROM @{self.authorities} WHERE {held} "
+                    "GROUP BY usdot_number) AS a ON @a.usdot_number=dot_number"
+                )
+        condition = f" WHERE {where}" if where else ""
+        page = self._rows(
+            self.monthly,
+            f"SELECT {select}{join}{condition}{group} "
+            f"ORDER BY {by_trucks}{order} LIMIT {options.limit} OFFSET {options.offset}",
+            _NARROW,
+        )
+        total: int | None = None
+        if options.include_total:
+            (rows, loaded), total, end = await asyncio.gather(
+                page,
+                self._total(f"SELECT {count} as total{join}{condition}"),
+                self._monthly_end(),
+            )
+        else:
+            (rows, loaded), end = await asyncio.gather(page, self._monthly_end())
+        held_by: dict[str, list[JsonValue]] | None = None
+        if held:
+            # Sorting whole rows in a join is slow, so it finds the numbers and this reads them.
+            # Two plain reads also give each table's own date.
+            found = [str(row.get("dot_number")) for row in rows]
+            numbers = ",".join(f"'{n}'" for n in found if n.isdigit()) or "''"
+            (full, loaded), (granted, _) = await asyncio.gather(
+                self._rows(self.monthly, f"SELECT * WHERE dot_number in({numbers}) LIMIT 100"),
+                self._rows(
+                    self.authorities,
+                    f"SELECT * WHERE usdot_number in({numbers}) LIMIT 5000",
+                ),
+            )
+            by_number = {str(row.get("dot_number")): row for row in full}
+            rows = [by_number.get(n, {}) for n in found]
+            held_by = {}
+            for row in sorted(
+                granted, key=lambda r: (str(r.get("op_auth_type")), str(r.get("docket_number")))
+            ):
+                held_by.setdefault(str(row.get("usdot_number")), []).append(_authority_facts(row))
+        return self._result(
+            options,
+            cast(JsonValue, rows),
+            total,
+            updated=end,
+            loaded=loaded,
+            held_by=held_by,
+            monthly=True,
+            refused=refused,
+        )
+
+    async def _authority(self, dot: str) -> AdapterResult:
+        where = f"WHERE usdot_number='{dot}'"
+        (rows, updated), (filed, _) = await asyncio.gather(
+            self._rows(
+                self.authorities,
+                f"SELECT * {where} ORDER BY op_auth_type,docket_number LIMIT 1000",
+            ),
+            self._rows(self.policies, f"SELECT * {where} ORDER BY effective_date DESC LIMIT 1000"),
+        )
+        url = f"https://{self.host}/d/{self.authorities}"
+        urls = [url, f"https://{self.host}/d/{self.policies}"]
+        notes = [
+            f"FMCSA updates this register daily. Last update {updated or 'could not be read'}."
+        ]
+        company: dict[str, JsonValue] = {"usdot_number": dot, "record_url": _record_url(dot)}
+        policies: list[JsonValue] = []
+        for row in filed:
+            # The publisher repeats a policy once for each authority it covers.
+            if (policy := _policy_facts(row)) not in policies:
+                policies.append(policy)
+        if rows:
+            first = rows[0]
+            company |= {
+                "legal_name": _word(first.get("legal_name")),
+                "dba_names": cast(
+                    JsonValue,
+                    list(dict.fromkeys(n for r in rows if (n := _word(r.get("dba_name"))))),
+                ),
+                "address": _place(
+                    first,
+                    "bus_street_po",
+                    "bus_colonia",
+                    "bus_city",
+                    "bus_state_code",
+                    "bus_zip_code",
+                ),
+                "country": _word(first.get("bus_ctry_code")),
+                "phone": _word(first.get("bus_telno")),
+                "mailing_address": _place(
+                    first,
+                    "mail_street_po",
+                    "mail_colonia",
+                    "mail_city",
+                    "mail_state_code",
+                    "mail_zip_code",
+                ),
+                # The column says undeliverable, but true means that mail arrives.
+                "address_accepts_mail": _yes(first.get("bus_undeliverable_mail")),
+                "mailing_address_accepts_mail": _yes(first.get("mail_undeliverable_mail")),
+                "mexican_tax_id": _word(first.get("rfc_number")),
+            }
+            notes.append(
+                "Cargo insurance is filed only where cargo_insurance_required is true, so a false "
+                "there does not mean uninsured. insurance_on_file_usd is liability "
+                "cover. A broker's bond amount is in insurance."
+            )
+        else:
+            census, _ = await self._rows(self.monthly, f"SELECT * WHERE dot_number='{dot}' LIMIT 1")
+            urls.append(f"https://{self.host}/d/{self.monthly}")
+            if census:
+                known = _monthly_facts(census[0])
+                company |= {k: v for k, v in known.items() if k != "record_url"}
+                notes.append(
+                    "This company is in FMCSA's monthly table of active carriers but has no "
+                    "operating authority on file. In-state haulers and private fleets do not "
+                    "need one. See operating_area and private_fleet."
+                )
+            else:
+                notes.append(
+                    "FMCSA lists no operating authority for this number, and it is not in the "
+                    "monthly table of active carriers. Check the number. An inactive in-state or "
+                    "private carrier, or one that registered in the last two months, can also be "
+                    "missing from both."
+                )
+        kinds = [as_object(policy)["kind"] for policy in policies]
+        filings = len(kinds) - kinds.count(_CANCELLED)
+        if not filings:
+            notes.append("No active or pending insurance filing is on file for this number.")
+        notes += _ending(policies, insured="liability" in kinds)
+        name = str(company.get("legal_name") or "")
+        facts: dict[str, JsonValue] = {
+            **company,
+            "authorities": [_authority_facts(row) for row in rows],
+            "insurance": policies,
+        }
+        return AdapterResult(
+            data={
+                "carrier": facts,
+                "authority_count": len(rows),
+                "active_authority_count": sum(r.get("op_auth_status") == "Active" for r in rows),
+                "insurance_filing_count": filings,
+                "cancellation_notice_count": len(policies) - filings,
+                "data_date": updated,
+                "note": " ".join(notes),
+            },
+            primitives=[self._organization(facts)] if name else [],
+            source_urls=urls,
+        )
+
+    def _organization(self, facts: dict[str, JsonValue]) -> Organization:
+        dot, name = str(facts["usdot_number"]), str(facts["legal_name"])[:300]
+        return Organization(
+            id=f"{self.provider_id}:{dot}",
+            provider=self.provider_id,
+            title=name,
+            name=name,
+            legal_name=name,
+            headquarters=cast("str | None", facts.get("address")),
+            identifiers={"usdot_number": dot},
+            url=str(facts["record_url"]),
+            attributes=facts,
+        )
 
     def _result(
         self,
         options: CarrierSearch,
         rows: JsonValue,
         total: int | None,
-        urls: list[str],
-        copied: str | None,
+        copied: str | None = None,
+        *,
+        updated: str | None = None,
+        loaded: str | None = None,
+        held_by: dict[str, list[JsonValue]] | None = None,
+        monthly: bool = False,
+        refused: str = "",
     ) -> AdapterResult:
+        read = _monthly_facts if monthly else _full_facts
         carriers: list[JsonValue] = []
-        doubtful = 0
         items: list[Primitive] = []
         if not isinstance(rows, list) or (not rows and options.offset < (total or 0)):
             raise UpstreamError(
                 "The FMCSA register answer could not be read, so it is not evidence that no "
                 "company matches"
             )
-        for raw in rows:
-            row = _object(raw)
-            dot = str(row.get("dot_number") or "")
-            name = _word(row.get("legal_name"))
-            if not dot or not name:
+        found = rows
+        for raw in found:
+            facts = read(_object(raw))
+            if not facts["usdot_number"] or not facts["legal_name"]:
                 continue
-            place = " ".join(
-                p for k in ("phy_city", "phy_state", "phy_zip") if (p := _word(row.get(k)))
-            )
-            address = ", ".join(p for p in (_word(row.get("phy_street")), place) if p) or None
-            trucks = _count(row.get("power_units"))
-            drivers = _count(row.get("total_drivers"))
-            warning = _count_warning(trucks, drivers)
-            doubtful += warning is not None
-            facts: dict[str, JsonValue] = {
-                "legal_name": name,
-                "dba_name": _word(row.get("dba_name")),
-                "usdot_number": dot,
-                "address": address,
-                "phone": _word(row.get("phone")),
-                "power_units": trucks,
-                "count_warning": warning,
-                "straight_trucks": _count(row.get("truck_units")),
-                "buses": _count(row.get("bus_units")),
-                "drivers": drivers,
-                "cdl_drivers": _count(row.get("total_cdl")),
-                "operation": _word(row.get("classdef")),
-                "hazmat": row.get("hm_ind") == "Y",
-                "organization_type": _word(row.get("business_org_desc")),
-                "safety_rating": _word(row.get("safety_rating")),
-                "annual_miles": _count(row.get("mcs150_mileage")),
-                "annual_miles_year": _word(row.get("mcs150_mileage_year")),
-                "registered": _day(row.get("add_date")),
-                "counts_filed": _day(row.get("mcs150_date")),
-                "active": row.get("status_code") == "A",
-                "company_officer_1": _word(row.get("company_officer_1")),
-                "company_officer_2": _word(row.get("company_officer_2")),
-                "record_url": (
-                    "https://safer.fmcsa.dot.gov/query.asp?searchtype=ANY&query_type="
-                    f"queryCarrierSnapshot&query_param=USDOT&query_string={dot}"
-                ),
-            }
+            if held_by is not None:
+                facts["authorities"] = held_by.get(str(facts["usdot_number"]), [])
             carriers.append(facts)
-            items.append(
-                Organization(
-                    id=f"{self.provider_id}:{dot}",
-                    provider=self.provider_id,
-                    title=name[:300],
-                    name=name[:300],
-                    legal_name=name[:300],
-                    headquarters=address,
-                    identifiers={"usdot_number": dot},
-                    url=str(facts["record_url"]),
-                    attributes=facts,
-                )
+            items.append(self._organization(facts))
+        shown = [as_object(c) for c in carriers]
+        doubtful = sum(c["count_warning"] is not None for c in shown)
+        today = datetime.now(UTC).date()
+        since = max(
+            (d for d in (options.registered_since, options.updated_since) if d), default=None
+        )
+        recent = monthly and since and since > today - timedelta(days=_MONTHLY_LAG_DAYS)
+        # The table holds nothing for these dates, so an empty answer is not a zero.
+        beyond = monthly and since and (since.isoformat() > updated if updated else recent)
+        if beyond and not found:
+            total = None
+        end = options.offset + len(found)
+        more = len(found) == options.limit and (total is None or end < total)
+        notes = [
+            "Each company files its own counts. Check counts_filed. Power units include "
+            "leased trucks. Local fleets outside FMCSA rules may be missing."
+        ]
+        if doubtful:
+            notes.append(
+                f"{doubtful} of these counts look like filing errors. See count_warning. "
+                "min_drivers skips many of them."
             )
-        if rows and not carriers:
+        urls = [f"https://{self.host}/d/{self.monthly if monthly else self.dataset}"]
+        if monthly:
+            notes.append(
+                "From FMCSA's monthly table of active companies. "
+                + (
+                    f"Its newest company registered on {updated}, so later changes are missing. "
+                    if updated
+                    else "Its last day could not be read. It usually ends two weeks before the "
+                    "load date. "
+                )
+                + f"FMCSA loaded it on {loaded or 'a date that could not be read'}. It has no "
+                "cargo, safety rating, officers or truck types. Emails and phones are what each "
+                "company filed, and some belong to one person."
+            )
+            if beyond or recent:
+                notes.append(
+                    (
+                        f"This table cannot answer for {since} or later. "
+                        if beyond
+                        else "It misses the last weeks of the dates you asked for. "
+                    )
+                    + "An empty answer is not a no. FMCSA's full register is newer. It needs a "
+                    "free token in PERGAMON_SOCRATA_APP_TOKEN and has no authority, interstate "
+                    "or private fleet filter."
+                )
+        elif copied:
+            notes.append(f"From your local copy of FMCSA's full register, saved {copied}.")
+        else:
+            notes.append(
+                "From FMCSA's full register, last updated "
+                f"{updated or 'on a date that could not be read'}."
+            )
+        if options.city:
+            notes.append(
+                "Cities match as each company wrote them, with common short forms. A misspelled "
+                "city is missed. zip_prefix finds those."
+            )
+        if held_by is not None:
+            urls.append(f"https://{self.host}/d/{self.authorities}")
+            notes.append(
+                "Authorities come from FMCSA's daily register. In-state companies do not need "
+                "one, so in-state movers are missing here. Search those by name with "
+                "interstate=false."
+            )
+            if (options.authority_status or "active") != "active":
+                notes.append(
+                    "A company can hold one authority twice with different statuses. Read "
+                    "authorities before you say it lost one."
+                )
+            if options.authority and options.authority.endswith(("_broker", "_forwarder")):
+                notes.append("Most brokers and forwarders run no trucks and are missing here.")
+        if refused:
+            notes.append(refused)
+            if more:
+                notes.append(
+                    f"More may match. For the next page set monthly_table=true and offset={end}."
+                )
+        if len(found) > len(carriers):
+            notes.append(
+                f"{len(found) - len(carriers)} companies had no name or number and were left out."
+            )
+        if not found and not beyond:
+            notes.append(
+                "No more companies after this offset."
+                if options.offset
+                else "No company in this table fits every filter."
+            )
+        if found and not carriers:
             raise UpstreamError(
                 "The FMCSA register listed companies that could not be read, so this is not "
                 "evidence that no company matches"
             )
-        skipped = len(rows) - len(carriers)
-        end = options.offset + len(rows)
-        more = len(rows) == options.limit and (total is None or end < total)
+        if options.include_total and total is None and not beyond:
+            notes.append("The total could not be read.")
         return AdapterResult(
             data={
                 "carriers": carriers,
                 "count": len(carriers),
                 "total": total,
+                "table": "monthly" if monthly else "local copy" if copied else "full register",
+                "data_date": updated,
+                "table_loaded": loaded,
                 "local_copy_imported": copied,
-                "note": (
-                    "Each company files its own counts. Check counts_filed. Power units include "
-                    "leased trucks. Local fleets outside FMCSA rules may be missing."
-                    + (
-                        f" {doubtful} of these counts look like filing errors. See count_warning. "
-                        "Add min_drivers to skip them."
-                        if doubtful
-                        else ""
-                    )
-                    + (f" {skipped} companies had no name and were left out." if skipped else "")
-                    + (
-                        " The total could not be read."
-                        if total is None and options.include_total
-                        else ""
-                    )
-                ),
+                "note": " ".join(notes),
             },
             primitives=items,
             source_urls=urls,
-            page=Page(total=total, next_cursor=str(end) if more else None),
+            # After a refusal the next page could come from the other table, so give no cursor.
+            page=Page(total=total, next_cursor=str(end) if more and not refused else None),
         )
 
 

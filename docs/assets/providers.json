@@ -30234,7 +30234,7 @@
     "operations": [
       {
         "id": "carriers.search",
-        "summary": "Find companies by how many trucks and drivers they have, with a total count, address and phone.",
+        "summary": "Which movers, haulers or private fleets in a state run 5 to 20 trucks? Find companies by trucks, drivers, place and operating authority, with address, phone and the email they filed.",
         "required": [],
         "optional": [
           "name",
@@ -30250,16 +30250,33 @@
           "registered_since",
           "updated_since",
           "active_only",
+          "authority",
+          "authority_status",
+          "interstate",
+          "private_fleet",
+          "monthly_table",
           "include_total",
           "sort_by_trucks",
           "limit",
           "offset"
         ],
         "example": {
-          "name": "plumbing",
-          "state": "OH",
-          "min_trucks": 10,
+          "state": "TX",
+          "authority": "household_goods",
+          "min_trucks": 5,
+          "max_trucks": 20,
           "limit": 2
+        }
+      },
+      {
+        "id": "carriers.authority",
+        "summary": "Is this carrier licensed and insured? Read every operating authority and insurance policy on file for one USDOT number.",
+        "required": [
+          "usdot_number"
+        ],
+        "optional": [],
+        "example": {
+          "usdot_number": "264184"
         }
       }
     ]

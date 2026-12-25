@@ -929,7 +929,10 @@ class ComtradeAdapter(SourceAdapter):
             capabilities=(
                 CapabilityDescriptor(
                     id="trade.preview",
-                    summary="How much a country exports or imports of an HS commodity, such as cars, by year.",
+                    summary=(
+                        "How much a country exports or imports of an HS commodity, such as cars, "
+                        "by year."
+                    ),
                     input_model=TradePreviewOptions,
                 ),
             ),

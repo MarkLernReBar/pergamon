@@ -49,6 +49,7 @@ Use `execute` when you need rows or numbers. `read_records` shortens records for
 | Federal agencies that cleared a cloud product | `fedramp-marketplace:products.search`<br>`fedramp-marketplace:agencies.search`<br>`fedramp-marketplace:products.get` | US cloud products in FedRAMP, with agencies, impact level and the sales, security and official contacts a vendor lists. An authorization does not prove a purchase. |
 | FedRAMP audit firms | `fedramp-marketplace:assessors.search` | The firms FedRAMP recognizes, with a contact, services and the products each assessed. The file has no website or phone. |
 | Software and security tools a company uses | `dns-tech:records.inspect`<br>`ats-intel:board.analyze`<br>`web-tech:stack.detect` | Clues from DNS, job ads and the website. They can be out of date and miss internal tools. |
+| Industry software behind a tenant portal, booking page or quote form | `company-site:site.software`<br>`web-tech:stack.detect` | Reads up to six pages of the company's own website and names a product only when a link, form or script goes to a known customer address. partly_read means a page or login was not read. No sign never means the company has no such software. |
 | SIEM, health record, ERP and other systems named in job ads | `job-ad-tools:tools.mentioned`<br>`ats-intel:board.analyze` | Reads the company's own open ads on public job boards, so it needs the board name or address. Gives the sentence, date and link. A company with no fitting ad may still use the product, and an ad can ask for experience with a tool the company does not run. |
 | WordPress plugins, their makers and installs | `wordpress-plugins:plugins.search`<br>`wordpress-plugins:makers.search`<br>`wordpress-plugins:plugins.get`<br>`wordpress-plugins:makers.get` | The free WordPress.org directory only. Installs are rounded bands. It never says which websites use a plugin, and paid-only plugins are missing. The site's robots.txt disallows crawlers, so keep requests few. |
 | Open jobs and hiring by team | `ats-intel:board.analyze`<br>`greenhouse:jobs.list`<br>`ashby:board.get`<br>`lever:postings.list`<br>`workday:jobs.search` | Needs the employer's own job board name. Small firms often have none. |
@@ -72,6 +73,7 @@ Use `execute` when you need rows or numbers. `read_records` shortens records for
 | Where companies and jobs are growing | `census-business-dynamics:growth.rank`<br>`census-business-dynamics:growth.trend`<br>`census-business-dynamics:firms.profile` | US states, metros, counties and industries each year from 1978 to 2023. Gives new and closed firms and locations, jobs added and lost, firm age and size, and survival to five years for states and industries. Never names a company. Leaves out businesses with no employees. |
 | County, metro area and districts of a business address | `census-geocoder:addresses.match`<br>`census-geocoder:coordinates.lookup` | US street addresses, one at a time, with a cleaned-up spelling. A match means the number fits that block. It does not prove that a building or a company is there, and some large campuses are missing. |
 | Where a chain has stores, and which opened or closed | `all-the-places:brands.counts`<br>`all-the-places:locations.search`<br>`all-the-places:brands.changes`<br>`all-the-places:brands.search` | Thousands of chains, read from their own store finders about once a week. Some chains are missing or incomplete, and changes go back to April 2025 only. Independent shops are not in it. |
+| Units managed, technicians, locations, machines and certificates a company states | `company-site:claims.read` | The company's own words from up to six pages of its website, with the exact quote and link. Nobody checked them, so read the quote. A page without a number gives none. For trucks and staff prefer a register when it has the company. |
 | Medical practices and clinicians | `npi:providers.search` | US registrations. A registration does not prove an office is open. |
 | Hospital beds | `cms-hospitals:hospitals.search` | US hospitals that file Medicare cost reports. |
 | Bank assets, deposits, branches and owners | `fdic-banks:institutions.search`<br>`fdic-banks:deposits.branches`<br>`fdic-banks:locations.search`<br>`fdic-banks:financials.get` | FDIC-insured banks. Credit unions are in ncua-credit-unions. |
@@ -261,6 +263,13 @@ most anonymous requests for it. Tell the user to put a
 `PERGAMON_SOCRATA_APP_TOKEN=...` and restart. Never ask for the token in chat. Or download the
 [FMCSA file](https://data.transportation.gov/d/az4n-8mr2) as CSV and import it once with
 `pergamon lakehouse import fmcsa-fleets --file FILE.csv --store DIR`.
+
+**One company's website** is read with `company-site`. `claims.read` returns exact quotes, such as
+units managed, technicians or certificates. Use rows with status `stated` and read the quote first.
+`site.software` finds products by where the site links. `possible_sign` with `possible_product`
+means the vendor is clear and the link is unusual. `partly_read` means that a page or login was
+missed, so check `pages_not_read`. `product_names_looked_for` shows what was searched. Never report
+a miss as "they use none".
 
 **Company aircraft** need one FAA file. The FAA blocks automated downloads, so the user downloads
 `ReleasableAircraft.zip` from the

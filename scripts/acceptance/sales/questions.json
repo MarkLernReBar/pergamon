@@ -975,6 +975,7 @@
   "fact": "software",
   "answer": "partial",
   "routes": [
+   "company-site:site.software",
    "web-tech:stack.detect",
    "dns-tech:records.inspect"
   ],
@@ -988,7 +989,7 @@
   "expect": [
    "domain"
   ],
-  "note": "Reads clues on the public site."
+  "note": "Names a product only when the site links to a known customer address."
  },
  {
   "id": "s040",
@@ -4572,6 +4573,7 @@
   "fact": "software",
   "answer": "partial",
   "routes": [
+   "company-site:site.software",
    "web-tech:stack.detect",
    "dns-tech:records.inspect"
   ],

@@ -361,6 +361,22 @@
    "exclude": "\\b(?:energy|electricity|water|subprocessors?|open source|license|point[- ]of[- ]sale|health record|core banking|weather|customer data|package)\\b"
   },
   {
+   "id": "industry_software",
+   "label": "Industry software behind a tenant portal, booking page or quote form",
+   "ask": "Which property management software does this company use",
+   "routes": [
+    "company-site:site.software",
+    "web-tech:stack.detect"
+   ],
+   "needs": null,
+   "limits": "Reads up to six pages of the company's own website and names a product only when a link, form or script goes to a known customer address. partly_read means a page or login was not read. No sign never means the company has no such software.",
+   "match": [
+    "\\b(?:property management|vacation rental|booking|scheduling|moving|field service|dispatch\\w*|reservation|club management|waste|hauling|quoting|leasing|association management|hoa) (?:software|system|platform|app|tool|crm)\\b",
+    "\\b(?:pms|tenant portal|resident portal|owner portal|online booking)\\b"
+   ],
+   "exclude": "\\b(?:(?:which|what) companies|papers?|studies|packages?|npm|pypi|github|open source|job ads?|job postings?|hiring|compan\\w+ that (?:make|sell|build)\\w*|vendors? of|funding|raised|patents?|contracts?|bids?|tenders?|my)\\b"
+  },
+  {
    "id": "tools_in_ads",
    "label": "SIEM, health record, ERP and other systems named in job ads",
    "ask": "Which SIEM does this company name in its job ads",
@@ -756,6 +772,24 @@
     "\\b(?:stores?|locations?|branches|outlets)\\b.*\\b(?:opened|closed|opening|closing)\\b.*\\b(?:chains?|brands?|retailers?)\\b"
    ],
    "exclude": "\\b(?:online|e-?commerce|software|platform|pos|email|hiring|jobs?|permits?|licen[cs]\\w*|inspections?|traffic|domains?|bank\\w*|supply chains?|supplier\\w*|blockchain|papers?|starting|disclosure|royalt\\w+|fee|cost)\\b"
+  },
+  {
+   "id": "company_claims",
+   "label": "Units managed, technicians, locations, machines and certificates a company states",
+   "ask": "How many rental units does this property manager run",
+   "routes": [
+    "company-site:claims.read"
+   ],
+   "needs": null,
+   "limits": "The company's own words from up to six pages of its website, with the exact quote and link. Nobody checked them, so read the quote. A page without a number gives none. For trucks and staff prefer a register when it has the company.",
+   "match": [
+    "\\b(?:units?|doors|rentals?|homes|apartments|properties)\\b.*\\b(?:manag\\w+|property manager)\\b",
+    "\\b(?:manag\\w+|property manager)\\b.*\\b(?:units?|doors|rentals?|homes|apartments|properties)\\b",
+    "\\bhow many (?:technicians|crews?|locations|branches|cnc machines|machines|shops)\\b",
+    "\\b(?:sqf|brcgs|as9100|iso ?\\d{4,5}|haccp|nadcap|iatf|cmmc)[- ]?(?:certif\\w+|register\\w+|complian\\w+)\\b",
+    "\\b(?:when was|what year was)\\b.*\\b(?:company|firm|business|manufacturer|contractor)\\b.*\\b(?:founded|started|established)\\b"
+   ],
+   "exclude": "\\b(?:who manages?|(?:which|what) (?:\\w+ )?(?:compan\\w+|firms|managers) manages?|the most|largest|biggest|nursing|hospitals?|hud|public housing|permits?|for sale|listings?|census|vacancy|bank|credit unions?|chains?|retailers?|restaurants?|stores?|papers?|standard|software|my|assess\\w+)\\b"
   },
   {
    "id": "medical_practices",

@@ -167,5 +167,9 @@
  {"question": "client list of this lobbying firm and what they pay", "routes": ["us-lobbying:firms.clients"]},
  {"question": "is this moving company licensed and insured", "routes": ["fmcsa-fleets:carriers.authority"]},
  {"question": "movers in Texas with 5 to 20 trucks", "routes": ["fmcsa-fleets:carriers.search"]},
- {"question": "who insures this freight carrier", "routes": ["fmcsa-fleets:carriers.authority"]}
+ {"question": "who insures this freight carrier", "routes": ["fmcsa-fleets:carriers.authority"]},
+ {"question": "doors under management at a rental management firm", "routes": ["company-site:claims.read"]},
+ {"question": "which PMS does a vacation rental manager use", "routes": ["company-site:site.software"]},
+ {"question": "is this machine shop AS9100 certified", "routes": ["company-site:claims.read"]},
+ {"question": "how many technicians does this HVAC contractor have", "routes": ["company-site:claims.read"]}
 ]

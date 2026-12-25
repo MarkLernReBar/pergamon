@@ -4,7 +4,7 @@ Generated from the live provider registry. Do not edit by hand. Browse the [data
 
 | Category | Providers | Operations | What it covers |
 |---|---:|---:|---|
-| [Business & contacts](#business-contacts) | 35 | 71 | Company directories, startup lists, legal-entity registries, listed contacts, nonprofit records and tax returns, and professional registrations. |
+| [Business & contacts](#business-contacts) | 36 | 74 | Company directories, startup lists, legal-entity registries, listed contacts, nonprofit records and tax returns, and professional registrations. |
 | [Licensing & compliance](#licensing-compliance) | 3 | 4 | Occupational and business licenses, franchise-tax account status and local permit registers. |
 | [Finance & markets](#finance-markets) | 26 | 60 | Company filings and the words inside them, financial statements, banks, exchange rates, crypto, business counts by industry, macro statistics and consumer complaints. |
 | [Government & law](#government-law) | 21 | 37 | Local governments and school districts, legislation, parliaments, courts, regulations, recalls, patents, elections and government publications. |
@@ -37,6 +37,7 @@ Company directories, startup lists, legal-entity registries, listed contacts, no
 | **BrasilAPI (Receita Federal CNPJ)** (`brasilapi`) | `companies.get` | Community aggregation of Receita Federal open data; BrasilAPI MIT — BrasilAPI / Receita Federal do Brasil |
 | **Brønnøysund Register Centre (Norway)** (`brreg-enhetsregisteret`) | `companies.search`, `companies.get` | Norwegian Licence for Open Government Data (NLOD) — Brønnøysund Register Centre (Brønnøysundregistrene) |
 | **Canadian Numbering Administrator** (`cnac`) | `prefixes.get` | CNA numbering reports. Check terms before reuse. — Canadian Numbering Administrator |
+| **Company website reader** (`company-site`) | `site.software`, `claims.read`, `software.signatures` | Each website belongs to its company and keeps its own terms. Quote briefly and link the page. — The company's own public website |
 | **Connecticut Business Registry** (`connecticut-registry`) | `businesses.search`, `businesses.get`, `principals.search`, `liens.search` | Public domain — Connecticut Secretary of the State |
 | **Consolidated Screening List** (`consolidated-screening-list`) | `entities.search` | U.S. Government public data; screening hits require review before any action — U.S. Department of Commerce, International Trade Administration |
 | **DOL Form 5500 Benefit Plans (Local Lakehouse)** (`dol-form5500`) | `plans.search` | U.S. Government public-domain data (DOL EBSA). — U.S. Department of Labor — EBSA Form 5500 |

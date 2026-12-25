@@ -34,6 +34,10 @@ ALLOWED = {
     # These list our own data and contact nobody.
     "feeds:feeds.list": {*REPLIES},
     "job-ad-tools:tools.list": {*REPLIES},
+    "company-site:software.signatures": {*REPLIES},
+    # These answer refused, with null in place of a list, and say why.
+    "company-site:claims.read": {"block page"},
+    "company-site:site.software": {"block page"},
     # These publishers send {} when nothing fits or the ID is unknown.
     "adviews:commercials.get": {"empty object"},
     "coingecko:crypto.price": {"empty object"},

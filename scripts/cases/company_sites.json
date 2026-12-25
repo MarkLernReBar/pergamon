@@ -1,0 +1,29 @@
+[
+ {
+  "provider": "company-site",
+  "capability": "site.software",
+  "options": {
+   "domain": "www.pcapainted.org",
+   "max_pages": 2
+  }
+ },
+ {
+  "provider": "company-site",
+  "capability": "claims.read",
+  "options": {
+   "domain": "www.phccweb.org",
+   "topics": [
+    "founded",
+    "employees"
+   ],
+   "max_pages": 2
+  }
+ },
+ {
+  "provider": "company-site",
+  "capability": "software.signatures",
+  "options": {
+   "query": "AppFolio"
+  }
+ }
+]

@@ -14480,6 +14480,65 @@
     ]
   },
   {
+    "id": "company-site",
+    "name": "Company website reader",
+    "category": "Business & contacts",
+    "website": "https://github.com/MarkLernReBar/pergamon",
+    "license": "Each website belongs to its company and keeps its own terms. Quote briefly and link the page.",
+    "credit": "The company's own public website",
+    "operations": [
+      {
+        "id": "site.software",
+        "summary": "What software does this company use for its tenant portal, online booking, quotes, payments or showings, judging by its website links?",
+        "required": [
+          "domain"
+        ],
+        "optional": [
+          "max_pages",
+          "category",
+          "product"
+        ],
+        "example": {
+          "domain": "www.pcapainted.org",
+          "max_pages": 2
+        }
+      },
+      {
+        "id": "claims.read",
+        "summary": "How many units, trucks, locations, technicians, employees or machines does this company say it has, when was it founded and is it SQF, AS9100, ISO or SOC 2 certified, in its own words?",
+        "required": [
+          "domain"
+        ],
+        "optional": [
+          "max_pages",
+          "topics",
+          "limit"
+        ],
+        "example": {
+          "domain": "www.phccweb.org",
+          "topics": [
+            "founded",
+            "employees"
+          ],
+          "max_pages": 2
+        }
+      },
+      {
+        "id": "software.signatures",
+        "summary": "Which property management, vacation rental, moving, waste, field service and club software can be spotted on a company website, and which cannot?",
+        "required": [],
+        "optional": [
+          "query",
+          "category",
+          "limit"
+        ],
+        "example": {
+          "query": "AppFolio"
+        }
+      }
+    ]
+  },
+  {
     "id": "portal-dati-comune-fe-it",
     "name": "Comune di Ferrara Open Data Portal",
     "category": "Data catalogs",

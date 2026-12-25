@@ -20,7 +20,7 @@ from pergamon.primitive_utils import (
 from pergamon.primitives import Document, Primitive, Publication
 from pergamon.providers.base import SourceAdapter
 from pergamon.providers.utils import as_list as require_list
-from pergamon.providers.utils import as_object, optional_int
+from pergamon.providers.utils import as_object, optional_int, unread_note
 
 OPENLIBRARY_HOSTS = ("openlibrary.org",)
 INTERNETARCHIVE_HOSTS = ("archive.org", "web.archive.org")
@@ -300,6 +300,8 @@ class OpenLibraryAdapter(SourceAdapter):
             raise ResourceNotFound(f"Open Library work not found: {work_id}")
         ensure_success(result, provider=self.provider_id)
         record = as_object(result.json(), context="Open Library work response")
+        if not record.get("title") and not record.get("key"):
+            raise UpstreamError("Open Library work could not be read")
         title = text_value(record.get("title")) or work_id
         author_keys: list[str] = []
         for entry in as_list(record.get("authors")) or []:
@@ -407,11 +409,12 @@ class InternetArchiveAdapter(SourceAdapter):
             },
         )
         ensure_success(result, provider=self.provider_id)
-        payload = result.json()
-        rows = payload if isinstance(payload, list) else []
+        rows = require_list(result.json(), context="Internet Archive captures")
         headers: list[str] = []
-        if rows and isinstance(rows[0], list):
-            headers = [str(value) for value in rows[0]]
+        if rows:
+            headers = [str(value) for value in require_list(rows[0], context="captures header")]
+            if "timestamp" not in headers or "original" not in headers:
+                raise UpstreamError("Internet Archive changed the columns of its capture list")
             rows = rows[1:]
         captures: list[dict[str, JsonValue]] = []
         primitives: list[Primitive] = []
@@ -454,6 +457,7 @@ class InternetArchiveAdapter(SourceAdapter):
                 "url": options.url,
                 "captures": cast(JsonValue, captures),
                 "count": len(captures),
+                **unread_note(len(rows) - len(captures), len(rows), context="the capture list"),
             },
             source_urls=[result.url],
             page=Page(total=None),
@@ -538,9 +542,10 @@ class InternetArchiveAdapter(SourceAdapter):
             raise ResourceNotFound(f"Internet Archive item not found: {options.identifier}")
         ensure_success(result, provider=self.provider_id)
         payload = as_object(result.json(), context="Internet Archive metadata response")
-        metadata = as_dict(payload.get("metadata"))
-        if not metadata:
+        # The archive answers an unknown identifier with an empty object.
+        if not payload:
             raise ResourceNotFound(f"Internet Archive item not found: {options.identifier}")
+        metadata = as_object(payload.get("metadata"), context="Internet Archive item metadata")
         item = self._item_from_metadata(metadata)
         data: dict[str, JsonValue] = {"item": cast(JsonValue, item)}
         return AdapterResult(
@@ -678,9 +683,9 @@ class LocAdapter(SourceAdapter):
             raise ResourceNotFound(f"Library of Congress item not found: {options.item_id}")
         ensure_success(result, provider=self.provider_id)
         payload = as_object(result.json(), context="Library of Congress item response")
-        detail = as_dict(payload.get("item"))
+        detail = as_object(payload.get("item"), context="Library of Congress item")
         if not detail:
-            raise ResourceNotFound(f"Library of Congress item not found: {options.item_id}")
+            raise UpstreamError(f"Library of Congress sent an empty item: {options.item_id}")
         date_text = text_value(detail.get("date"))
         genres = _facet_terms(detail.get("genre"), 4)
         formats = _facet_terms(detail.get("format"), 4)
@@ -857,9 +862,9 @@ class ArticAdapter(SourceAdapter):
             raise ResourceNotFound(f"Art Institute artwork not found: {artwork_id}")
         ensure_success(result, provider=self.provider_id)
         payload = as_object(result.json(), context="Art Institute artwork response")
-        record = as_dict(payload.get("data"))
+        record = as_object(payload.get("data"), context="Art Institute artwork")
         if not record:
-            raise ResourceNotFound(f"Art Institute artwork not found: {artwork_id}")
+            raise UpstreamError(f"Art Institute sent an empty artwork: {artwork_id}")
         item = self._item_from_record(record)
         data: dict[str, JsonValue] = {"item": cast(JsonValue, item)}
         return AdapterResult(
@@ -1001,9 +1006,9 @@ class ClevelandArtAdapter(SourceAdapter):
             raise ResourceNotFound(f"Cleveland artwork not found: {options.artwork_id}")
         ensure_success(result, provider=self.provider_id)
         payload = as_object(result.json(), context="Cleveland artwork response")
-        record = as_dict(payload.get("data"))
+        record = as_object(payload.get("data"), context="Cleveland artwork")
         if not record:
-            raise ResourceNotFound(f"Cleveland artwork not found: {options.artwork_id}")
+            raise UpstreamError(f"Cleveland sent an empty artwork: {options.artwork_id}")
         item = self._item_from_record(record)
         data: dict[str, JsonValue] = {"item": cast(JsonValue, item)}
         return AdapterResult(

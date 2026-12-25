@@ -1,7 +1,10 @@
 from __future__ import annotations
 
 import httpx
+import pytest
+from conftest import call_adapter
 
+from pergamon.errors import ResourceNotFound, UpstreamError
 from pergamon.http import HttpGateway
 from pergamon.providers.hackernews import FeedOptions, HackerNewsAdapter, SearchOptions
 
@@ -85,3 +88,46 @@ async def test_search_uses_algolia_filters(settings) -> None:
 
     assert result.data["count"] == 1
     assert result.data["hits"][0]["title"] == "Zig"
+
+
+async def test_a_feed_whose_items_cannot_be_read_is_not_an_empty_feed(settings) -> None:
+    async def read(listed: list[object]):
+        def handler(request: httpx.Request) -> httpx.Response:
+            if request.url.path == "/v0/topstories.json":
+                return httpx.Response(200, json=listed)
+            return httpx.Response(200, content=b"null")
+
+        http = HttpGateway(settings, transport=httpx.MockTransport(handler), resolve_dns=False)
+        try:
+            return await HackerNewsAdapter(http).execute(
+                "feed.list", FeedOptions(feed="top", limit=2), request_id="test"
+            )
+        finally:
+            await http.close()
+
+    for listed in ([{"id": 1}], [1, 2]):
+        with pytest.raises(UpstreamError, match="not evidence"):
+            await read(listed)
+    assert (await read([])).data["items"] == []
+
+
+async def test_a_record_without_its_id_is_an_error_and_null_is_not_found(settings) -> None:
+    async def ask(capability, options, body):
+        http = HttpGateway(
+            settings,
+            transport=httpx.MockTransport(lambda request: httpx.Response(200, text=body)),
+            resolve_dns=False,
+        )
+        try:
+            return await call_adapter(HackerNewsAdapter(http), capability, options)
+        finally:
+            await http.close()
+
+    for call in (("items.get", {"id": 1}), ("users.get", {"username": "example"})):
+        for body in ("{}", '{"status": "ok"}', "[]"):
+            with pytest.raises(UpstreamError):
+                await ask(*call, body)
+        with pytest.raises(ResourceNotFound):
+            await ask(*call, "null")
+    found = await ask("items.get", {"id": 1}, '{"id": 1, "type": "story"}')
+    assert found.data["item"]["id"] == 1

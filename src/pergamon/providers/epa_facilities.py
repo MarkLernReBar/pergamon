@@ -962,6 +962,24 @@ def _spans(row: Mapping[str, Any]) -> Row:
     }
 
 
+# The report parts that the history lists come from. ECHO names a part even when it is empty.
+_HISTORY_PARTS = (
+    "AirCompliance",
+    "RCRACompliance",
+    "ViolationsEnforcementActions",
+    "FormalActions",
+    "ICISFormalActions",
+    "Notices",
+    "ComplianceHistory",
+    "CWAEffluentComplianceEXP",
+    "TRIHistory",
+    "TRIReleases",
+    "DmrPollLoads",
+    "RCRAWasteHistory",
+    "WebFireDocuments",
+)
+
+
 def _violations(report: Mapping[str, Any]) -> list[Row]:
     found: list[Row] = []
     for section, key, law, fields in (
@@ -1534,6 +1552,14 @@ class EpaFacilitiesAdapter(SourceAdapter):
                 (_pick(row, _AIR_REPORT) for row in _part(report, "WebFireDocuments")), "date"
             ),
         }
+        absent = [name for name in _HISTORY_PARTS if name not in report]
+        if len(absent) == len(_HISTORY_PARTS):
+            raise UpstreamError("EPA ECHO sent a facility report without its history")
+        if absent:
+            notes.append(
+                f"ECHO sent no {', '.join(absent)} part for this site, so an empty list built "
+                "from it is not proof of none."
+            )
         counts = {name: len(rows) for name, rows in sections.items()}
         if cut := [name for name, count in counts.items() if count > options.history_limit]:
             notes.append(

@@ -804,7 +804,10 @@ class UsaspendingRecipientsAdapter(SourceAdapter):
         while number <= most:
             payload = await self._read("recipient/", {**body, "page": number, "sort": sort})
             rows += _rows(payload, columns, "recipient list")
-            total = int((payload.get("page_metadata") or {}).get("total") or len(rows))
+            found = (payload.get("page_metadata") or {}).get("total")
+            if not isinstance(found, int):
+                raise UpstreamError("USAspending did not say how many recipients match")
+            total = found
             if number == 1 and sort == "amount" and len(rows) < total <= most * _NAMES_PER_PAGE:
                 rows, sort = [], "name"
                 continue
@@ -1023,13 +1026,16 @@ class UsaspendingRecipientsAdapter(SourceAdapter):
             *(self._read(f"recipient/{record}-{level}/") for level in "PCR")
         )
         parent, child, single = (cast(Json | None, profile) for profile in profiles)
+        for profile in (parent, child, single):
+            for name in ("name", "uei", "location", "alternate_names", "total_transaction_amount"):
+                if profile is not None and name not in profile:
+                    raise UpstreamError(
+                        f"USAspending changed its recipient page. {name} is missing"
+                    )
         own, own_level = (child, "C") if child else (single, "R")
         main = parent or own
         if main is None:
             raise ResourceNotFound(f"USAspending has no recipient record {record}")
-        for name in ("name", "uei", "location", "alternate_names", "total_transaction_amount"):
-            if name not in main:
-                raise UpstreamError(f"USAspending changed its recipient page. {name} is missing")
         years = await self._years(
             f"{record}-{own_level}" if own else None, f"{record}-P" if parent else None
         )

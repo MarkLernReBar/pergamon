@@ -816,3 +816,16 @@ def test_the_catalog_entry_is_complete(adapter):
         ids == adapter.primitive_capabilities() == {"growth.rank", "growth.trend", "firms.profile"}
     )
     assert description.license and description.attribution
+
+
+async def test_a_changed_name_list_does_not_make_a_place_unknown(adapter, census):
+    options = {"metro": "Houston, TX"}
+    path = f"{ROOT}/technical-documentation/label_cbsa.csv"
+    real = census.files[path]
+    for page in (b"<html>Access denied</html>", b"code,title\n12420,Austin\n", b"cbsa,name\n"):
+        census.files[path] = page
+        with pytest.raises(UpstreamError, match="changed the layout"):
+            await call_adapter(adapter, "firms.profile", options)
+    # The bad list is not kept, so the next good one is read.
+    census.files[path] = real
+    await call_adapter(adapter, "firms.profile", options)

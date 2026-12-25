@@ -421,3 +421,20 @@ async def test_live_state_rosters_confirm_exact_names() -> None:
             assert record["jurisdiction"] in {"Washington", "North Dakota"}
     finally:
         await http.close()
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        '<div class="rows"><div class="view-grouping"><h2>Bell Bank</h2></div></div>',
+        '<div class="view-content"><div class="card"><h2>Bell Bank</h2></div></div>',
+    ],
+)
+async def test_nd_changed_result_list_is_not_an_empty_answer(settings, body) -> None:
+    page = f'<div class="institute-search view"><form></form>{body}</div>'
+    with pytest.raises(UpstreamError, match="North Dakota"):
+        await call_adapter(
+            adapter(settings, lambda request: httpx.Response(200, text=page)),
+            "institutions.search",
+            {"state": "ND", "name": "Bell Bank"},
+        )

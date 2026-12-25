@@ -1,8 +1,10 @@
 from __future__ import annotations
 
 import httpx
+import pytest
 from conftest import call_adapter
 
+from pergamon.errors import ResourceNotFound, UpstreamError
 from pergamon.http import HttpGateway
 from pergamon.providers.families import ArcGISAdapter, FeedAdapter, OAIAdapter
 
@@ -100,3 +102,60 @@ async def test_arcgis_query_maps_features_and_geometry(settings) -> None:
     await http.close()
     assert result.primitives[0].kind == "place"
     assert result.primitives[0].latitude == 40.0
+
+
+async def _feed(settings, content: str):
+    configured = settings.model_copy(update={"feed_sites": {"news": "https://feeds.test/rss"}})
+    http = HttpGateway(
+        configured,
+        transport=httpx.MockTransport(lambda request: httpx.Response(200, text=content)),
+        resolve_dns=False,
+    )
+    try:
+        return await call_adapter(FeedAdapter(configured, http), "feed.read", {"feed": "news"})
+    finally:
+        await http.close()
+
+
+async def test_a_page_that_is_not_a_feed_raises_and_an_empty_feed_stays_empty(settings) -> None:
+    for page in (
+        "<html><body>Please wait</body></html>",
+        "<rss><error/></rss>",
+        '<feed xmlns="urn:other"><entry><title>A</title></entry></feed>',
+    ):
+        with pytest.raises(UpstreamError):
+            await _feed(settings, page)
+    for page in (
+        "<rss><channel><title>News</title></channel></rss>",
+        '<feed xmlns="http://www.w3.org/2005/Atom"><title>News</title></feed>',
+    ):
+        assert (await _feed(settings, page)).data["entries"] == []
+
+
+async def test_oai_tells_no_records_from_an_unreadable_answer(settings) -> None:
+    async def ask(body: str, capability: str = "records.list", **options: str):
+        page = f'<OAI-PMH xmlns="http://www.openarchives.org/OAI/2.0/">{body}</OAI-PMH>'
+        http = HttpGateway(
+            settings,
+            transport=httpx.MockTransport(lambda request: httpx.Response(200, text=page)),
+            resolve_dns=False,
+        )
+        try:
+            return await call_adapter(
+                OAIAdapter(settings, http), capability, {"site": "oapen", **options}
+            )
+        finally:
+            await http.close()
+
+    assert (await ask('<error code="noRecordsMatch"/>')).data["records"] == []
+    for body in (
+        "<notice/>",
+        "<ListRecords><item/></ListRecords>",
+        '<error code="badArgument"/>',
+    ):
+        with pytest.raises(UpstreamError):
+            await ask(body)
+    with pytest.raises(ResourceNotFound):
+        await ask('<error code="idDoesNotExist"/>', "records.get", identifier="oai:a:1")
+    with pytest.raises(UpstreamError):
+        await ask("<notice/>", "records.get", identifier="oai:a:1")

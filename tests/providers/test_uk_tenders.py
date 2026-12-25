@@ -1288,3 +1288,15 @@ def test_the_license_and_operations_are_stated(settings: Settings) -> None:
     assert "Contains public sector information" in str(descriptor.attribution)
     assert [c.id for c in descriptor.capabilities] == [TENDERS, AWARDS, GET]
     assert _adapter(settings, Site()).primitive_capabilities() == {TENDERS, AWARDS, GET}
+
+
+@pytest.mark.asyncio
+async def test_notices_that_cannot_be_read_are_not_an_empty_answer(settings: Settings) -> None:
+    bare = {"id": "1", "ocid": "2", "date": "2026-12-09T14:00:00Z", "tag": ["tender"]}
+    for capability in (TENDERS, AWARDS):
+        for releases in (["notice"], [bare]):
+            body = {"releases": releases}
+            with pytest.raises(UpstreamError, match="not evidence"):
+                await _ask(settings, capability, lambda _, b=body: httpx.Response(200, json=b))
+        result = await _ask(settings, capability, Site([]))
+        assert result.data["records"] == []

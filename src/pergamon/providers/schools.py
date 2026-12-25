@@ -54,6 +54,12 @@ SCHOOLS = "schools/ccd/directory/{year}/"
 INTERNET = "schools/crdc/internet-access/{year}/"
 SUPPORT = "schools/crdc/teachers-staff/{year}/"
 COLLEGES = "college-university/ipeds/directory/{year}/"
+# The columns that every search of a file needs.
+_NEEDED = {
+    DISTRICTS: ("leaid", "lea_name"),
+    SCHOOLS: ("ncessch", "school_name", "leaid", "fips"),
+    COLLEGES: ("unitid", "inst_name", "fips"),
+}
 TUITION = "college-university/ipeds/academic-year-tuition/{year}/"
 RATIO = "college-university/ipeds/student-faculty-ratio/{year}/"
 FALL = "college-university/ipeds/fall-enrollment/{year}/{level_of_study}/race/sex/"
@@ -809,7 +815,10 @@ class SchoolsAdapter(SourceAdapter):
         ensure_success(result, provider=self.provider_id)
         reply = as_object(await asyncio.to_thread(result.json))
         rows = [as_object(row) for row in as_list(reply.get("results"))]
-        return rows, int(_number(reply.get("count")) or 0)
+        count = _number(reply.get("count"))
+        if count is None:
+            raise UpstreamError("The source sent rows without saying how many there are")
+        return rows, int(count)
 
     async def _read(self, path: str, params: Mapping[str, str | int]) -> list[Row]:
         """Every row, in pages of 10,000."""
@@ -845,6 +854,8 @@ class SchoolsAdapter(SourceAdapter):
             path = file.format(year=year, level_of_study=99)
             rows = await self._read(path, params)
             if rows:
+                if missing := [name for name in _NEEDED.get(file, ()) if name not in rows[0]]:
+                    raise UpstreamError(f"The source changed the file {path}. Missing: {missing}")
                 call.urls.append(_link(path, params))
                 return _Table(rows, year)
         return _Table([], newest)
@@ -1036,7 +1047,9 @@ class SchoolsAdapter(SourceAdapter):
     async def _district(self, options: DistrictGet, call: _Call) -> AdapterResult:
         key = options.district_id.zfill(7)
         only = {"leaid": key}
-        newest = call.years[DISTRICTS]
+        newest = call.years.get(DISTRICTS)
+        if newest is None:
+            raise UpstreamError(f"The source no longer lists the file {DISTRICTS}")
         years = range(newest, newest - options.trend_years, -1)
         trend_read = asyncio.gather(
             self._main(self._read(DISTRICTS.format(year=newest), only)),

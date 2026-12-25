@@ -40,7 +40,7 @@ from pergamon.providers.table_query import (
     sort_rows,
 )
 from pergamon.providers.utils import as_list as require_list
-from pergamon.providers.utils import as_object, optional_int
+from pergamon.providers.utils import as_object, identified, optional_int
 
 
 class DescribeQuery(BaseModel, extra="forbid"):
@@ -297,7 +297,7 @@ class PortalAdapter(SourceAdapter):
         if exact and (sent := ckan_exact(exact)):
             params["filters"] = sent
         rows: list[JsonDict] = []
-        read, size = 0, 0
+        read, size = 0, None
         while True:
             response, result = await self._ckan("datastore_search", {**params, "offset": read})
             columns = {
@@ -305,19 +305,22 @@ class PortalAdapter(SourceAdapter):
                 for f in as_list(result.get("fields")) or []
                 if isinstance(f, dict)
             }
+            page = [as_object(r) for r in require_list(result.get("records"))]
+            columns = columns or {name for row in page for name in row}
             # A misspelled column would match nothing and look like an honest empty answer.
             if columns and (unknown := needed - columns):
                 raise InvalidOptions(
                     f"No such column: {', '.join(sorted(unknown))}",
                     details={"columns": list(sorted(c for c in columns if c)[:80])},
                 )
-            page = [as_object(r) for r in require_list(result.get("records"))]
             read += len(page)
-            size = optional_int(result.get("total")) or read
+            size = optional_int(result.get("total"))
             rows += [r for r in page if row_matches(r, opts.filters)]
-            if not page or read >= size or read >= _SCAN_LIMIT:
+            # Without a total, only an empty page shows where the table ends.
+            if not page or (size is not None and read >= size) or read >= _SCAN_LIMIT:
                 break
-        complete = read >= size
+        complete = not page if size is None else read >= size
+        size = read if size is None and complete else size
         if opts.order_by:
             rows = sort_rows(rows, opts.order_by, opts.descending)
         window: list[JsonValue] = [
@@ -352,8 +355,8 @@ class PortalAdapter(SourceAdapter):
         if pub.platform == "socrata":
             response = await self._read(f"{pub.base}/api/views/{dataset_id}.json")
             urls.append(response.url)
-            view = as_object(response.json())
-            for raw in as_list(view.get("columns")) or []:
+            view = identified(as_object(response.json()), "id", "name", context="The dataset page")
+            for raw in require_list(view.get("columns"), context="the dataset's columns"):
                 col = as_object(raw)
                 if name := string_value(col.get("fieldName")):
                     columns.append(_column(name, col.get("dataTypeName"), col.get("name"), col))
@@ -381,7 +384,7 @@ class PortalAdapter(SourceAdapter):
             )
             urls.append(response.url)
             row = as_object(response.json())
-            for raw in as_list(row.get("fields")) or []:
+            for raw in require_list(row.get("fields"), context="the dataset's columns"):
                 col = as_object(raw)
                 if name := string_value(col.get("name")):
                     columns.append(_column(name, col.get("type"), col.get("label"), col))
@@ -404,7 +407,7 @@ class PortalAdapter(SourceAdapter):
                     "datastore_search", {"resource_id": key, "limit": 0}
                 )
                 urls.append(rows.url)
-                for raw in as_list(result.get("fields")) or []:
+                for raw in require_list(result.get("fields"), context="the table's columns"):
                     col = as_object(raw)
                     if (name := string_value(col.get("id"))) and name != "_id":
                         info = as_object(col.get("info") or {})
@@ -543,6 +546,11 @@ class PortalAdapter(SourceAdapter):
         rows = require_list(payload)
         if len(rows) > opts.limit:
             raise UpstreamError("Invalid row count")
+        if not rows and total and opts.offset < total:
+            raise UpstreamError(
+                f"The portal counts {total:,} rows and sent none, so this is not evidence that no "
+                "row fits"
+            )
         items: list[Primitive] = []
         for index, obj in enumerate(rows, start=opts.offset):
             row = as_object(obj)
@@ -716,6 +724,11 @@ class PortalAdapter(SourceAdapter):
         rows = require_list(payload.get(rows_key))
         if total is None or total < len(rows) or len(rows) > options.limit:
             raise UpstreamError("Invalid catalog count or page size")
+        if not rows and options.offset < total:
+            raise UpstreamError(
+                f"The portal counts {total:,} datasets and sent none, so this is not evidence that "
+                "no dataset fits"
+            )
         items: list[Primitive] = [self._dataset(as_object(row)) for row in rows]
         if len({item.id for item in items}) != len(items):
             raise UpstreamError("Duplicate dataset IDs in page")

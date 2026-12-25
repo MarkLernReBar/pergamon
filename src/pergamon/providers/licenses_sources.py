@@ -749,7 +749,7 @@ def _latest_per_key(
     for row in rows:
         identifier = string_value(row.get(key))
         if not identifier:
-            continue
+            raise UpstreamError("Missing establishment identifier")
         current = latest.get(identifier)
         if current is None or (string_value(row.get(date_column)) or "") >= (
             string_value(current.get(date_column)) or ""

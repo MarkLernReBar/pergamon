@@ -1179,7 +1179,14 @@ class UkTendersAdapter(SourceAdapter):
         cursor = parse_qs(urlsplit(str(following)).query).get("cursor") if following else None
         if following and not cursor:
             raise UpstreamError("Find a Tender sent a next page with no cursor")
-        return _dicts(releases), cursor[0] if cursor else None, result.url
+        notices = _dicts(releases)
+        parts = {"tender", "planning", "awards", "contracts"}
+        if len(notices) < len(releases) or (notices and not any(parts & {*n} for n in notices)):
+            raise UpstreamError(
+                "Find a Tender sent notices that could not be read, so this is not evidence that "
+                "none exist"
+            )
+        return notices, cursor[0] if cursor else None, result.url
 
     async def _read_part(self, start: datetime, end: datetime) -> tuple[list[_Notice], str]:
         params: dict[str, str | int | float | bool | None] = {

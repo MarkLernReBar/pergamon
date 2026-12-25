@@ -262,3 +262,17 @@ async def test_build_adapters_exposes_shared_capability(settings) -> None:
     assert adapter.capability("businesses.search").input_model.model_validate(
         {"site": "chicago", "query": "x"}
     ).site == "chicago"
+
+
+async def test_austin_rows_without_a_facility_are_not_an_empty_answer(settings) -> None:
+    rows = [{key: value for key, value in AUSTIN_ROWS[0].items() if key != "facility_id"}]
+    options = {"site": "austin", "query": "Chicken"}
+    http = _gateway(settings, lambda request: httpx.Response(200, json=rows))
+    with pytest.raises(UpstreamError, match="Missing establishment identifier"):
+        await call_adapter(BusinessLicensesAdapter(http), "businesses.search", options)
+    await http.close()
+
+    http = _gateway(settings, lambda request: httpx.Response(200, json=[]))
+    result = await call_adapter(BusinessLicensesAdapter(http), "businesses.search", options)
+    await http.close()
+    assert result.data["records"] == []

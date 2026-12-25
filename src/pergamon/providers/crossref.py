@@ -364,6 +364,12 @@ class CrossrefAdapter(SourceAdapter):
             items = as_list(message.get("items"), context="Crossref update items")
             filter_total = optional_int(message.get("total-results"))
             filter_notices = notices_from_filter_items(items, doi)
+            if not filter_notices and (items or (filter_total or 0) > options.offset):
+                # Every work this search lists names the DOI, so an unread one may be a retraction.
+                unread = "Crossref found notices for this DOI, but they could not be read"
+                if not updated_by:
+                    raise UpstreamError(unread)
+                filter_note = f"{unread}. Only the work's own fields were read."
             if filter_total is not None and options.offset + len(items) < filter_total:
                 next_cursor = str(options.offset + options.limit)
 
@@ -376,7 +382,7 @@ class CrossrefAdapter(SourceAdapter):
             "updated_by": [n.model_dump(mode="json") for n in notices],
             "update_to": [n.model_dump(mode="json") for n in update_to],
             "notice_search": {
-                "ran": filter_note is None,
+                "ran": "," not in doi,
                 "total": filter_total,
                 "offset": options.offset,
                 "note": filter_note,

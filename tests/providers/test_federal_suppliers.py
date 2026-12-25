@@ -1351,3 +1351,17 @@ def test_primitives_are_declared(settings):
     adapter = build_adapters(settings, None)[0]
     ids = {capability.id for capability in adapter.descriptor.capabilities}
     assert ids == adapter.primitive_capabilities()
+
+
+async def test_a_recipient_list_without_a_total_is_not_an_empty_answer(site, ask):
+    site.override["recipient/"] = lambda body: httpx.Response(200, json={"results": []})
+    with pytest.raises(UpstreamError, match="how many recipients"):
+        await ask("recipients.search", query="Oak")
+
+
+@pytest.mark.parametrize("level", ["P", "C"])
+async def test_a_changed_recipient_page_is_not_a_missing_registration(site, ask, level):
+    company(site)
+    site.override[f"recipient/{OAK}-{level}/"] = httpx.Response(200, json={})
+    with pytest.raises(UpstreamError, match="changed its recipient page"):
+        await ask("recipients.get", uei="OAKSTREET001")

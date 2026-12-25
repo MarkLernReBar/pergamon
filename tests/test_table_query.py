@@ -8,9 +8,20 @@ import httpx
 import pytest
 from pydantic import ValidationError
 
-from pergamon.errors import InvalidOptions, UpstreamRateLimited, UpstreamRejected
+from pergamon.errors import (
+    InvalidOptions,
+    UpstreamError,
+    UpstreamRateLimited,
+    UpstreamRejected,
+)
 from pergamon.http import HttpGateway
-from pergamon.providers.portals import DescribeQuery, PortalAdapter, Publisher, RowQuery
+from pergamon.providers.portals import (
+    CatalogQuery,
+    DescribeQuery,
+    PortalAdapter,
+    Publisher,
+    RowQuery,
+)
 from pergamon.providers.table_query import (
     Filter,
     ckan_sql,
@@ -340,3 +351,76 @@ async def test_socrata_falls_back_to_version_3_when_the_older_address_refuses(se
         settings, "socrata", handler, "records.query", query, socrata_app_token="free-token"
     )
     assert result.data["records"] == [{"state": "OH"}]
+
+
+async def test_a_count_without_rows_is_an_error(settings) -> None:
+    def reply(total: int):
+        return lambda _: httpx.Response(200, json={"total_count": total, "results": []})
+
+    query = RowQuery(dataset_id="licences")
+    empty = await _run(settings, "opendatasoft", reply(0), "records.query", query)
+    assert empty.data["records"] == [] and empty.data["total"] == 0
+    with pytest.raises(UpstreamError, match="not evidence"):
+        await _run(settings, "opendatasoft", reply(4), "records.query", query)
+
+
+def _without(*keys: str, size: int = 7):
+    """A CKAN portal that turned SQL off and leaves these keys out of its row pages."""
+    whole = _ckan(400, size=size)
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        reply = whole(request)
+        if not request.url.path.endswith("/datastore_search"):
+            return reply
+        body = reply.json()
+        for key in keys:
+            del body["result"][key]
+        return httpx.Response(200, json=body)
+
+    return handler
+
+
+async def test_a_table_without_a_total_is_read_to_its_end(settings) -> None:
+    query = RowQuery(dataset_id="permits", filters=[_filter("cost", "gte", 40_000)])
+    portal = _without("total", size=40_002)
+    result = await _run(settings, "ckan", portal, "records.query", query)
+    assert len(result.data["records"]) == 2
+    assert result.data["scan"]["complete"] is True
+    assert result.data["scan"]["rows_in_table"] == 40_002
+
+
+async def test_columns_are_checked_without_a_field_list(settings) -> None:
+    query = RowQuery(dataset_id="permits", filters=[_filter("costt", "gt", 1)])
+    with pytest.raises(InvalidOptions, match="No such column: costt"):
+        await _run(settings, "ckan", _without("fields"), "records.query", query)
+
+
+@pytest.mark.parametrize("platform", ["socrata", "opendatasoft"])
+async def test_a_dataset_page_without_columns_is_an_error(settings, platform) -> None:
+    body: dict[str, object] = {}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        rows = "/resource/" in request.url.path
+        return httpx.Response(200, json=[{"total": "12"}] if rows else body)
+
+    query = DescribeQuery(dataset_id="abcd-1234")
+    for sent in ({}, {"status": "ok"}, {"name": "Permits"}):
+        body = sent
+        with pytest.raises(UpstreamError):
+            await _run(settings, platform, handler, "datasets.describe", query)
+    body = {"name": "Permits", "columns": [], "fields": []}
+    result = await _run(settings, platform, handler, "datasets.describe", query)
+    assert result.data["columns"] == []
+
+
+async def test_a_dataset_search_with_a_count_and_no_rows_is_an_error(settings) -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, json={"results": [], "resultSetSize": total})
+
+    for total in (0, 3):
+        call = _run(settings, "socrata", handler, "datasets.search", CatalogQuery(query="permits"))
+        if total:
+            with pytest.raises(UpstreamError, match="sent none"):
+                await call
+        else:
+            assert (await call).data["datasets"] == []

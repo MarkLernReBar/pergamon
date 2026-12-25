@@ -10,6 +10,7 @@ import asyncio
 import re
 import time
 from datetime import UTC, date, datetime
+from itertools import zip_longest
 from typing import Literal, cast
 
 import httpx
@@ -251,6 +252,10 @@ def _count_warning(trucks: int | None, drivers: int | None) -> str | None:
     )
 
 
+def _object(value: JsonValue) -> dict[str, JsonValue]:
+    return value if isinstance(value, dict) else {}
+
+
 def _word(value: JsonValue) -> str | None:
     return value.strip() or None if isinstance(value, str) else None
 
@@ -413,8 +418,9 @@ class FmcsaCensusAdapter(SourceAdapter):
                 self._read(query_params),
                 self._read({"$select": "count(*) as total", "$where": where}),
             )
-            totals = as_list(counted.json())
-            total = _count(as_object(totals[0]).get("total")) if totals else None
+            totals = counted.json()
+            first = totals[0] if isinstance(totals, list) and totals else None
+            total = _count(_object(first).get("total"))
         else:
             response = await self._read(query_params)
             total = None
@@ -431,8 +437,13 @@ class FmcsaCensusAdapter(SourceAdapter):
         carriers: list[JsonValue] = []
         doubtful = 0
         items: list[Primitive] = []
-        for raw in as_list(rows):
-            row = as_object(raw)
+        if not isinstance(rows, list) or (not rows and options.offset < (total or 0)):
+            raise UpstreamError(
+                "The FMCSA register answer could not be read, so it is not evidence that no "
+                "company matches"
+            )
+        for raw in rows:
+            row = _object(raw)
             dot = str(row.get("dot_number") or "")
             name = _word(row.get("legal_name"))
             if not dot or not name:
@@ -487,8 +498,14 @@ class FmcsaCensusAdapter(SourceAdapter):
                     attributes=facts,
                 )
             )
-        end = options.offset + len(carriers)
-        more = len(carriers) == options.limit and (total is None or end < total)
+        if rows and not carriers:
+            raise UpstreamError(
+                "The FMCSA register listed companies that could not be read, so this is not "
+                "evidence that no company matches"
+            )
+        skipped = len(rows) - len(carriers)
+        end = options.offset + len(rows)
+        more = len(rows) == options.limit and (total is None or end < total)
         return AdapterResult(
             data={
                 "carriers": carriers,
@@ -502,6 +519,12 @@ class FmcsaCensusAdapter(SourceAdapter):
                         f" {doubtful} of these counts look like filing errors. See count_warning. "
                         "Add min_drivers to skip them."
                         if doubtful
+                        else ""
+                    )
+                    + (f" {skipped} companies had no name and were left out." if skipped else "")
+                    + (
+                        " The total could not be read."
+                        if total is None and options.include_total
                         else ""
                     )
                 ),
@@ -581,16 +604,27 @@ class OpenDataFinder(SourceAdapter):
         )
         ensure_success(response, provider=self.provider_id)
         payload = as_object(response.json())
+        results = payload.get("results")
+        matched = optional_int(payload.get("resultSetSize"))
+        if not isinstance(results, list) or (matched and not results):
+            raise UpstreamError(
+                "The Socrata catalog answer could not be read, so it is not evidence that no "
+                "table holds this"
+            )
         found: list[JsonValue] = []
+        skipped = 0
         items: list[Primitive] = []
         other = 0
         wanted = options.column.casefold() if options.column else None
-        for raw in as_list(payload.get("results")):
-            row = as_object(raw)
-            resource = as_object(row.get("resource"))
-            host = str(as_object(row.get("metadata") or {}).get("domain") or "")
+        for raw in results:
+            row = _object(raw)
+            resource = _object(row.get("resource"))
+            host = _word(_object(row.get("metadata")).get("domain"))
             key, title = _word(resource.get("id")), _word(resource.get("name"))
-            if not key or not title:
+            # Without its column names a table cannot be tested for the wanted column.
+            untested = wanted and not isinstance(resource.get("columns_field_name"), list)
+            if not key or not title or not host or untested:
+                skipped += 1
                 continue
             names = [str(n) for n in as_list(resource.get("columns_field_name") or [])]
             labels = [str(n) for n in as_list(resource.get("columns_name") or [])]
@@ -605,7 +639,7 @@ class OpenDataFinder(SourceAdapter):
                 break
             columns = [
                 {"id": n, "type": k}
-                for n, k in zip(names, kinds, strict=False)
+                for n, k in zip_longest(names, kinds[: len(names)])
                 if not n.startswith(":")
             ]
             updated = _word(resource.get("data_updated_at") or resource.get("updatedAt"))
@@ -636,6 +670,11 @@ class OpenDataFinder(SourceAdapter):
                     attributes={"next_call": facts["next_call"], "updated": facts["updated"]},
                 )
             )
+        if results and skipped == len(results):
+            raise UpstreamError(
+                "The Socrata catalog listed tables that could not be read, so this is not "
+                "evidence that no table holds this"
+            )
         return AdapterResult(
             data={
                 "datasets": found,
@@ -645,6 +684,7 @@ class OpenDataFinder(SourceAdapter):
                     "Covers Socrata portals. Add filters to next_call using these column IDs. "
                     "For CKAN and Opendatasoft cities, find the portal with "
                     "search_capabilities and use its datasets.search."
+                    + (f" {skipped} tables could not be read and were left out." if skipped else "")
                 ),
             },
             primitives=items,

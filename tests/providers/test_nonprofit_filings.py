@@ -1244,3 +1244,19 @@ async def test_grant_contact(ask, bucket):
         "May 1",
     )
     assert found["address_note"] == "This may be a home address."
+
+
+@pytest.mark.parametrize(
+    ("capability", "key", "row"),
+    [
+        ("officers.list", "officers", worker("Ann Sample", "Director", 10)),
+        ("contractors.list", "contractors", vendor("Sample Roofing", "Roofs", 10)),
+    ],
+)
+async def test_rows_without_a_readable_name_are_an_error(ask, bucket, capability, key, row):
+    assert (await one(ask, bucket, capability, "990", "<MissionDesc />")).data[key] == []
+    none = row.replace("Ann Sample", "NONE").replace("Sample Roofing", "N/A")
+    assert (await one(ask, bucket, capability, "990", none)).data[key] == []
+    changed = row.replace("PersonNm>", "FullNm>").replace("BusinessNameLine1Txt>", "FirmNm>")
+    with pytest.raises(UpstreamError, match="not evidence"):
+        await one(ask, bucket, capability, "990", changed)

@@ -1044,3 +1044,44 @@ async def test_every_entry_of_a_principal_is_returned(portal):
     (other,) = row["other_entries"]
     assert other["business_address"] == "77 Second Ave, Hartford, CT, 06103"
     assert other["designation"] == "President"
+
+
+@pytest.mark.parametrize(
+    ("capability", "options"),
+    [
+        (SEARCH, {}),
+        (SEARCH, {"name": "oak"}),
+        (GET, {"business_id": key(1)}),
+        (PEOPLE, {"name": "sample"}),
+        (LIENS, {"debtor": "oak"}),
+    ],
+)
+async def test_rows_of_another_table_are_not_an_empty_answer(capability, options):
+    with pytest.raises(UpstreamError) as error:
+        await ask(lambda _: httpx.Response(200, json=[{"other": "1"}]), capability, **options)
+    assert not isinstance(error.value, ResourceNotFound)
+
+
+@pytest.mark.parametrize(
+    ("capability", "options"),
+    [(SEARCH, {}), (SEARCH, {"name": "oak"}), (LIENS, {"debtor": "oak"})],
+)
+async def test_matches_without_their_details_are_not_an_empty_answer(portal, capability, options):
+    def handler(request: httpx.Request) -> httpx.Response:
+        whole_rows = re.match(r"select \*(?!,)", request.url.params["$query"])
+        return httpx.Response(200, json=[]) if whole_rows else portal(request)
+
+    with pytest.raises(UpstreamError, match="not evidence that nothing fits"):
+        await ask(handler, capability, **options)
+
+
+async def test_people_without_their_details_are_not_an_empty_answer(portal):
+    def handler(request: httpx.Request) -> httpx.Response:
+        whole_rows = request.url.params["$query"].startswith("select *,:id")
+        return httpx.Response(200, json=[]) if whole_rows else portal(request)
+
+    ((first, last),) = portal.db.execute(
+        f'select firstname,lastname from "{module.PRINCIPALS}" where firstname != \'\' limit 1'
+    )
+    with pytest.raises(UpstreamError, match="not evidence that nothing fits"):
+        await ask(handler, PEOPLE, name=f"{first} {last}")

@@ -8,7 +8,7 @@ from conftest import call_adapter
 from pydantic import ValidationError
 
 from pergamon.crossref_details import normalize_doi
-from pergamon.errors import ResourceNotFound
+from pergamon.errors import ResourceNotFound, UpstreamError
 from pergamon.http import HttpGateway
 from pergamon.mappers_scholarly import register
 from pergamon.primitive_utils import PrimitiveMapperRegistry
@@ -134,6 +134,32 @@ async def test_updates_absence_is_not_a_clean_status(settings) -> None:
     assert result.data["status"] == "none_recorded"
     assert result.data["updated_by"] == []
     assert "does not show" in str(result.data["caveat"])
+
+
+@pytest.mark.parametrize(
+    "message",
+    [
+        {"total-results": 1, "items": [{"doi": NOTICE, "updates": []}]},
+        {"total-results": 1, "items": []},
+    ],
+)
+async def test_updates_never_hides_a_notice_it_cannot_read(settings, message) -> None:
+    work: dict[str, object] = {"DOI": SUBJECT, "title": ["Original"]}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(
+            200, json={"message": message if request.url.path == "/works" else work}
+        )
+
+    http = _gateway(settings, handler)
+    with pytest.raises(UpstreamError, match="could not be read"):
+        await call_adapter(CrossrefAdapter(http), "works.updates", {"doi": SUBJECT})
+
+    work["updated-by"] = _updated_by()
+    result = await call_adapter(CrossrefAdapter(http), "works.updates", {"doi": SUBJECT})
+    await http.close()
+    assert result.data["status"] == "updates_recorded"
+    assert "could not be read" in str(result.data["limitations"])
 
 
 async def test_updates_pages_notice_search_and_skips_it_for_comma_dois(settings) -> None:

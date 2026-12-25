@@ -1554,3 +1554,46 @@ async def test_bad_options_never_reach_the_portal(portal, capability, options):
     with pytest.raises(ValidationError):
         await ask(portal, capability, **options)
     assert portal.requests == []
+
+
+def _renamed(portal: Portal, *columns: str) -> Any:
+    """The portal, but its rows no longer have these columns."""
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        rows = portal(request).json()
+        kept = [{k: v for k, v in row.items() if k not in columns} for row in rows]
+        return httpx.Response(200, json=kept)
+
+    return handler
+
+
+@pytest.mark.parametrize(
+    ("state", "columns"),
+    [
+        ("NY", ["dos_id", "id"]),
+        ("OR", ["registry_number", "id"]),
+        ("CO", ["entityid", "id"]),
+    ],
+)
+async def test_rows_without_a_company_number_are_an_error(portal, state, columns):
+    with pytest.raises(UpstreamError) as error:
+        await ask(_renamed(portal, *columns), SEARCH, state=state)
+    assert not isinstance(error.value, ResourceNotFound)
+
+
+async def test_an_empty_table_is_no_error(portal):
+    result = await ask(lambda _: httpx.Response(200, json=[]), SEARCH, state="CO", name="oak")
+    assert result.data["companies"] == [] and "could not be read" not in result.data["note"]
+
+
+async def test_people_without_a_known_role_are_an_error(portal):
+    with pytest.raises(UpstreamError, match="known role"):
+        await ask(_renamed(portal, "addr_type"), PEOPLE, state="NY", name="jane sample")
+
+
+async def test_no_match_next_to_a_register_that_failed_is_not_a_clear_no(portal):
+    portal.broken[NY] = httpx.Response(200, html="<html>Access denied</html>")
+    result = await ask(portal, SEARCH, name="zzqx unheard of")
+    assert result.data["companies"] == [] and result.data["total"] is None
+    assert list(result.data["not_searched"]) == ["NY"]
+    assert "fits in the registers that answered" in result.data["note"]

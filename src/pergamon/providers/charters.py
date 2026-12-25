@@ -327,6 +327,8 @@ def _nd_container(root: _Node) -> _Node:
 def _nd_entries(container: _Node, source_url: str) -> list[_Entry]:
     view = _first(container, "div", "view-content")
     if view is None:
+        if _first(container, "div", "view-grouping") is not None:
+            raise UpstreamError("North Dakota Bank Search changed its result list")
         return []
     entries: list[_Entry] = []
     for grouping in view.children:
@@ -367,6 +369,8 @@ def _nd_entries(container: _Node, source_url: str) -> list[_Entry]:
                 source_url=source_url,
             )
         )
+    if not entries:
+        raise UpstreamError("North Dakota Bank Search sent a result list without a readable bank")
     return entries
 
 

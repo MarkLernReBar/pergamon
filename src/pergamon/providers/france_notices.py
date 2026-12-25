@@ -999,6 +999,19 @@ class _Towns:
         return note
 
 
+def _unread() -> UpstreamError:
+    return UpstreamError(
+        "BODACC sent an answer that could not be read, so it is not evidence that no notice exists"
+    )
+
+
+def _total(reply: Facts) -> int:
+    total = reply.get("total_count")
+    if not isinstance(total, int):
+        raise _unread()
+    return total
+
+
 class FranceNoticesAdapter(SourceAdapter):
     provider_id = "france-bodacc"
 
@@ -1047,18 +1060,23 @@ class FranceNoticesAdapter(SourceAdapter):
             _RECORDS, params=params, allowed_hosts=ALLOWED_HOSTS, timeout_seconds=_TIMEOUT_SECONDS
         )
         ensure_success(result, provider=self.provider_id)
-        return as_object(result.json())
+        reply = as_object(result.json())
+        if not isinstance(reply.get("results"), list):
+            raise _unread()
+        return reply
 
     async def _rows(self, **params: str | int) -> list[Facts]:
-        return [as_object(row) for row in as_list((await self._query(**params)).get("results", []))]
+        return [as_object(row) for row in as_list((await self._query(**params))["results"])]
 
     async def _count(self, filters: Mapping[str, str]) -> int:
         reply = await self._query(where=_where(filters), select="id", limit=1)
-        return int(cast(int, reply["total_count"]))
+        return _total(reply)
 
     async def _latest(self) -> str:
         """The day of the newest issue. The license asks for the date of the data."""
         rows = await self._rows(select="max(dateparution) as last", limit=1)
+        if not rows or not rows[0].get("last"):
+            raise _unread()
         return _say(rows[0]["last"])[:10]
 
     async def execute(
@@ -1179,7 +1197,7 @@ class FranceNoticesAdapter(SourceAdapter):
             ),
             self._latest(),
         )
-        total = int(cast(int, reply["total_count"]))
+        total = _total(reply)
         rows = [as_object(row) for row in as_list(reply["results"])]
         read = len(rows)
         if key:
@@ -1332,7 +1350,7 @@ class FranceNoticesAdapter(SourceAdapter):
             ),
             self._latest(),
         )
-        total = int(cast(int, reply["total_count"]))
+        total = _total(reply)
         notices = [_notice(as_object(row)) for row in as_list(reply["results"])]
         later = {
             str(as_object(notice["earlier_notice"]).get("notice_id")): notice

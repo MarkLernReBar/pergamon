@@ -725,6 +725,13 @@ def _parse(companies: BulkFile, meta: BulkFile) -> _Catalog:
         if 2 * sum(c.facts[field] is None for c in found) > len(found):
             raise UpstreamError(f"{_COMPANIES} has no usable {field} for most companies")
 
+    lists = ("former_names", "industries", "tags", "regions")
+    texts = ("website", "one_liner", "long_description", "stage", "all_locations")
+    for column in (*lists, *texts):
+        kind = list if column in lists else str
+        if not any(isinstance(row.get(column), kind) for row in rows):
+            raise UpstreamError(f"{_COMPANIES} has no usable {column} for any company")
+
     def labels(*fields: str) -> tuple[str, ...]:
         lists = (cast("list[str]", c.facts[field]) for c in found for field in fields)
         return tuple(label for label, _ in Counter(x for y in lists for x in y).most_common())

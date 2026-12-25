@@ -1266,3 +1266,47 @@ def test_every_number_has_a_maximum(settings: Settings) -> None:
             for kind in option.get("anyOf", [option]):
                 if kind.get("type") in ("integer", "number"):
                     assert "maximum" in kind
+
+
+async def test_an_answer_without_a_count_is_an_error(settings: Settings) -> None:
+    site = Site()
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        reply = site(request)
+        if "directory" not in request.url.path:
+            return reply
+        return httpx.Response(200, json={"results": []})
+
+    with pytest.raises(UpstreamError, match="how many"):
+        await ask(settings, "districts.search", handler, state="OH")
+
+
+@pytest.mark.parametrize(
+    ("capability", "file", "column"),
+    [
+        ("districts.search", schools.DISTRICTS.format(year=2024), "lea_name"),
+        ("schools.search", schools.SCHOOLS.format(year=2025), "school_name"),
+        ("colleges.search", schools.COLLEGES.format(year=2025), "inst_name"),
+    ],
+)
+async def test_a_renamed_column_is_an_error(
+    settings: Settings, capability: str, file: str, column: str
+) -> None:
+    site = Site()
+    for row in site.tables[file]:
+        row["new_name"] = row.pop(column)
+    with pytest.raises(UpstreamError, match=column):
+        await ask(settings, capability, site, state="OH")
+
+
+async def test_a_zero_count_is_an_empty_answer(settings: Settings) -> None:
+    result = await ask(settings, "colleges.search", state="WY")
+    assert (result.data["colleges"], result.data["total"]) == ([], 0)
+
+
+async def test_a_file_that_is_no_longer_listed_is_an_error(
+    settings: Settings, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.delitem(YEARS, schools.DISTRICTS)
+    with pytest.raises(UpstreamError, match="no longer lists"):
+        await ask(settings, "districts.get", district_id="3900001")

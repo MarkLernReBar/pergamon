@@ -212,6 +212,8 @@ class PublicNewsAdapter(SourceAdapter):
         result = await self._http.get(feed.url, allowed_hosts=(host,))
         ensure_success(result, provider=self.provider_id)
         entries = self._parser._parse(result.content, feed.alias)  # noqa: SLF001
+        if entries and not any(entry.get("url") or entry.get("id") for entry in entries):
+            raise UpstreamError(f"The entries of {feed.publisher} could not be read")
         filtered = [entry for entry in entries if _matches(entry, options.query)]
         limited = filtered[: options.limit]
         items: list[dict[str, str]] = []

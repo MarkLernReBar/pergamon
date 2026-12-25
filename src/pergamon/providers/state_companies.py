@@ -59,7 +59,7 @@ from pergamon.providers.connecticut_registry import (
     _Wanted,
     _words,
 )
-from pergamon.providers.utils import as_list, as_object
+from pergamon.providers.utils import as_list, as_object, unread_note
 
 PROVIDER = "state-company-registers"
 _TIMEOUT_SECONDS = 45.0
@@ -1142,7 +1142,13 @@ class _Portals:
         if not wanted:
             return {}
         soql = f"select * where {_in(column, wanted)} order by :id limit 50000"
-        return _by(await self.query(state, dataset, soql), column)
+        found = _by(await self.query(state, dataset, soql), column)
+        if not found.keys() <= {*wanted}:
+            raise UpstreamError(
+                f"{_NAMES[state]} sent rows without the company number that was asked for, so this "
+                "is not evidence that the company does not exist"
+            )
+        return found
 
     # Records
 
@@ -1310,6 +1316,11 @@ class _Portals:
         keys: dict[str, _Key] = {}
         for row in (row for rows in (*replies, offices) for row in rows):
             key = _new_key(table, row)
+            if not key.id or (wanted and not key.name):
+                raise UpstreamError(
+                    f"{_NAMES[table.state]} sent a company without its number or name, so this is "
+                    "not evidence that no company fits"
+                )
             if wanted:
                 ending = _CO_ENDING.match(key.name)
                 rank = wanted.rank(ending[1] if ending else key.name)
@@ -1509,7 +1520,7 @@ class _Portals:
         kinds = [kind for kind, role in _NY_ROLES.items() if asked in ("any", role)]
         listed = _joined_sql(("dos_process_name", "registered_agent_name", "chairman_name"))
         filters = {
-            NY_PLACES: f"{_in('addr_type', kinds)} and corpid_num is not null",
+            NY_PLACES: f"{_in('addr_type', kinds)} and corpid_num is not null and name is not null",
             ACTIVE.dataset: _name_sql(listed, wanted),
         }
         forms = _search_forms(name, wanted)
@@ -1530,6 +1541,11 @@ class _Portals:
             reverse=True,
         )
         hits = []
+        if any(_text(row, "addr_type") not in _NY_ROLES for row in rows):
+            raise UpstreamError(
+                "New York sent people without a known role, so this is not evidence that nobody "
+                "fits"
+            )
         for row in rows:
             role, filed = _NY_ROLES[_text(row, "addr_type")], _text(row, "date_filed")
             party = _party(
@@ -1833,6 +1849,8 @@ class StateCompaniesAdapter(SourceAdapter):
                 }
                 rows.append({**facts, **_filled(extra)})
         notes = []
+        if left := unread_note(len(page) - len(rows), len(page), context="the company tables"):
+            notes.append(str(left["note"]))
         if options.name and rows:
             notes.append("The nearest names come first, and the newest company among equals.")
         if _skips_trade_names(options) and {"OR", "CO"} & {*states}:
@@ -1963,6 +1981,11 @@ class StateCompaniesAdapter(SourceAdapter):
         if not rows and found:
             what = "company" if key == "companies" else "person or firm"
             empty = f"No {what} fits this search. {hint}"
+            if failed:
+                empty = (
+                    f"No {what} fits in the registers that answered. The others are under "
+                    f"not_searched, so this is not evidence that none exists. {hint}"
+                )
             notes.insert(0, "The offset is past the last match." if options.offset else empty)
         if not found:
             notes.insert(0, "No register can answer this. The reasons are under not_searched.")

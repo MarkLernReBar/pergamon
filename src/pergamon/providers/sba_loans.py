@@ -1044,6 +1044,27 @@ def _matching(
                 yield part, row
 
 
+def _check_labels(parts: list[_Part], options: _LoanFilters, low: str, high: str) -> None:
+    """Raise when no loan of the period has a label that the status or age filter knows."""
+    asked = []
+    if options.status:
+        asked.append(("LoanStatus", tuple(_STATUSES)))
+    if options.business_age:
+        asked.append(("BusinessAge", tuple(start for ages in _AGES.values() for start in ages)))
+    for column, known in asked:
+        labels = {
+            row[part.at[column]]
+            for part in parts
+            for row in part.rows("ApprovalDate")
+            if low <= row[part.at["ApprovalDate"]] <= high
+        } - {"", "Unanswered"}
+        if labels and not any(label.startswith(known) for label in labels):
+            raise UpstreamError(
+                f"The SBA changed the labels in the column {column}, for example to "
+                f"{min(labels)!r}, so this is not evidence that no loan fits"
+            )
+
+
 def _why(options: _Filters, tally: _Tally, tests: list[_Test]) -> list[str]:
     """Say what an empty or short answer left out."""
     notes: list[str] = []
@@ -1326,6 +1347,8 @@ class SbaLoansAdapter(SourceAdapter):
                 options = options.model_copy(update={"franchise": shorter[0]})
                 notes.append(f"No loan names the brand {typed}, so {shorter[0]} was used.")
                 data, items, page, tally = await asyncio.to_thread(scan, parts, options, low, high)
+        if isinstance(options, _LoanFilters) and tally.read and not tally.found:
+            await asyncio.to_thread(_check_labels, parts, options, low, high)
         if parts:
             notes += _why(options, tally, _tests(options, parts[0].at, parts[0].file.program))
         notes += cast("list[str]", data.pop("notes"))

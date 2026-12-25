@@ -13,13 +13,23 @@ from fastapi.testclient import TestClient
 import pergamon.providers.nonapi as nonapi
 from pergamon.app import create_app
 from pergamon.config import Settings
-from pergamon.errors import InvalidOptions, UpstreamError
+from pergamon.errors import (
+    InvalidOptions,
+    ResourceNotFound,
+    UpstreamError,
+    UpstreamRateLimited,
+    UpstreamRejected,
+)
 from pergamon.http import HttpGateway
 from pergamon.providers.nonapi import (
+    ConsolidatedScreeningAdapter,
     FemaFloodAdapter,
     FemaFloodOptions,
     FmcsaCarrierOptions,
     FmcsaSaferAdapter,
+    NoaaStormEventsAdapter,
+    ScreeningSearchOptions,
+    StormEventOptions,
     TDLRLicenseOptions,
     TexasComptrollerAdapter,
     TexasComptrollerOptions,
@@ -358,3 +368,219 @@ def test_growth_workflow_keeps_distinct_firms_and_name_leads_separate() -> None:
     assert not tesla["links"] and not brown["links"]
     assert any("several distinct names" in note for note in report["coverage"]["limitations"])
     assert report["status"] == "partial"
+
+
+# ---------------------------------------------------------------------------
+# An answer that cannot be read must never look like an empty result.
+# ---------------------------------------------------------------------------
+
+
+async def _read(adapter, capability, options, response: httpx.Response):
+    settings = Settings.model_construct()
+    transport = httpx.MockTransport(lambda request: response)
+    http = HttpGateway(settings, transport=transport, resolve_dns=False)
+    try:
+        return await adapter(http).execute(capability, options, request_id="test")
+    finally:
+        await http.close()
+
+
+async def _carrier(page: str, query: str = "123", kind: str = "USDOT", status: int = 200):
+    options = FmcsaCarrierOptions(query=query, kind=kind)
+    response = httpx.Response(status, text=page)
+    return await _read(FmcsaSaferAdapter, "carriers.get", options, response)
+
+
+def _snapshot(*cells: tuple[str, str], end: str = "</TD>") -> str:
+    rows = "".join(
+        f'<TR><TH SCOPE="ROW"><A href="saferhelp.aspx#x">{label}:</A></TH>\n'
+        f"<TD><FONT><B>{value}&nbsp;{end}</TR>"
+        for label, value in cells
+    )
+    layout = '<TR><TH SCOPE="COL"><div class="hidden">SAFER Layout</div></TH></TR>'
+    return f"<TITLE>SAFER Web - Company Snapshot</TITLE><TABLE>{layout}{rows}</TABLE>"
+
+
+_CARRIER_CELLS = (
+    ("Legal Name", "ACME HAULING LLC"),
+    ("USDOT Number", "123"),
+    ("USDOT Status", "<!--ACTIVE--> ACTIVE"),
+    ("Power Units", "7"),
+)
+
+
+@pytest.mark.parametrize("end", ["</TD>", ""])
+async def test_safer_reads_a_snapshot_and_names_the_fields_it_lacks(end: str) -> None:
+    result = await _carrier(_snapshot(*_CARRIER_CELLS, end=end))
+    carrier = result.data["carrier"]
+    # The layout heading above the first label must not swallow it.
+    assert carrier["legal_name"] == "ACME HAULING LLC"
+    assert (carrier["usdot_status"], carrier["power_units"]) == ("ACTIVE", "7")
+    assert "drivers" in result.data["note"] and "power_units" not in result.data["note"]
+
+
+async def test_safer_reads_a_broker_without_a_usdot_number() -> None:
+    page = _snapshot(("Legal Name", "ACME FREIGHT LLC"), ("USDOT Number", ""))
+    result = await _carrier(page, kind="MC_MX")
+    assert result.data["carrier"]["legal_name"] == "ACME FREIGHT LLC"
+    assert result.data["carrier"]["usdot_number"] == ""
+    with pytest.raises(UpstreamError, match="could not be read"):
+        await _carrier(page)
+
+
+async def test_safer_full_page_has_no_note() -> None:
+    page = _fixture("fmcsa_264184.html").decode("latin-1")
+    result = await _carrier(page, query="264184")
+    assert result.data["carrier"]["drivers"] == "11,335"
+    assert "note" not in result.data
+
+
+@pytest.mark.parametrize(
+    "page",
+    [
+        "<TITLE>SAFER Web - Company Snapshot RECORD NOT FOUND</TITLE><B>Record Not Found</B>",
+        "<TITLE>SAFER Web</TITLE><FONT>No records matching <B>USDOT Number = 123</B></FONT>",
+    ],
+)
+async def test_safer_says_when_fmcsa_has_no_such_carrier(page: str) -> None:
+    with pytest.raises(ResourceNotFound, match="no record for USDOT 123"):
+        await _carrier(page)
+
+
+async def test_safer_inactive_carrier_is_not_a_missing_one() -> None:
+    page = (
+        "<TITLE>SAFER Web - Company Snapshot RECORD INACTIVE</TITLE><B>Record Inactive</B> The "
+        "record matching <B>USDOT Number = 123</B> is <B>INACTIVE</B> in the SAFER database."
+    )
+    with pytest.raises(ResourceNotFound, match="The carrier exists") as caught:
+        await _carrier(page)
+    assert caught.value.details == {"usdot_status": "INACTIVE"}
+
+
+async def test_safer_name_search_returns_the_choices() -> None:
+    link = "query.asp?searchtype=ANY&amp;query_type=queryCarrierSnapshot&amp;query_param=USDOT"
+    page = (
+        "<TITLE>SAFER WEB - Select Company</TITLE>Possible Keyword Matches"
+        f'<A href="{link}&amp;query_string=123&amp;original_query_param=NAME">ACME HAULING</A>'
+        f"<a href='{link}&query_string=456'><b>ACME MOVERS</b></a>"
+    )
+    with pytest.raises(InvalidOptions, match="2 possible carriers") as caught:
+        await _carrier(page, query="Acme", kind="NAME")
+    assert caught.value.details["candidates"] == [
+        {"usdot_number": "123", "name": "ACME HAULING"},
+        {"usdot_number": "456", "name": "ACME MOVERS"},
+    ]
+
+
+@pytest.mark.parametrize(
+    ("page", "status", "error"),
+    [
+        ("<html>Request blocked. Record not found in cache.</html>", 200, UpstreamError),
+        ("<html>This page requires scripting to be enabled.</html>", 200, UpstreamError),
+        (_snapshot(("Company", "ACME HAULING LLC"), ("Number", "123")), 200, UpstreamError),
+        ("Access Denied", 403, UpstreamRejected),
+        ("Slow down", 429, UpstreamRateLimited),
+    ],
+)
+async def test_safer_unreadable_or_refused_names_the_next_step(page, status, error) -> None:
+    with pytest.raises(error, match="says nothing about the carrier") as caught:
+        await _carrier(page, query="00123", status=status)
+    call = caught.value.details["next_call"]
+    assert (call["provider"], call["capability"]) == (
+        "portal-data-transportation-gov",
+        "records.query",
+    )
+    assert call["options"]["filters"] == [{"column": "dot_number", "op": "eq", "value": "123"}]
+
+
+async def test_tdlr_changed_page_is_not_an_empty_result() -> None:
+    def search(page: str):
+        options = TDLRLicenseOptions(name="Acme")
+        response = httpx.Response(200, text=page)
+        return _read(TexasTDLRAdapter, "licenses.search", options, response)
+
+    changed = _tdlr_html().replace("SearchResultDetail", "Detail")
+    for page in ("<html>Checking your browser</html>", changed):
+        with pytest.raises(UpstreamError, match="not evidence"):
+            await search(page)
+    with pytest.raises(UpstreamError, match="not evidence"):
+        await search('License Data Search Results.<tr><td><a href="SearchResultDetail.asp?1=A">A')
+
+    # The publisher's own results page with no license on it.
+    for page in ("License Data Search Results. Search Again | Back", "<p>0 Records Found</p>"):
+        empty = await search(page)
+        assert empty.data["licenses"] == [] and "note" not in empty.data
+
+    short = '<tr><td><a href="SearchResultDetail.asp?1=B">B</a></td></tr></table>'
+    partial = await search(_tdlr_html().replace("</table>", short))
+    assert partial.data["count"] == 3
+    assert partial.data["note"].startswith("1 licenses could not be read")
+
+
+async def test_comptroller_changed_answer_is_not_an_empty_result() -> None:
+    def search(payload: dict):
+        options = TexasComptrollerOptions(name="Acme")
+        response = httpx.Response(200, json={"success": True, **payload})
+        return _read(TexasComptrollerAdapter, "account_status.search", options, response)
+
+    renamed = [{"entityName": "ACME LLC"}]
+    for payload in ({}, {"results": renamed}, {"data": renamed}, {"data": [], "count": 4}):
+        with pytest.raises(UpstreamError, match="not evidence"):
+            await search(payload)
+    for payload in ({"data": []}, {"data": [], "count": 0}, {"count": 0}):
+        assert (await search(payload)).data == {"organizations": [], "count": 0}
+    partial = await search({"data": [{"name": "ACME LLC"}, *renamed]})
+    assert partial.data["organizations"] == [{"name": "ACME LLC"}]
+    assert partial.data["note"].startswith("1 accounts could not be read")
+
+
+async def test_fema_changed_answer_is_not_a_point_without_a_zone() -> None:
+    def lookup(payload: dict):
+        options = FemaFloodOptions(latitude=0.0, longitude=0.0)
+        response = httpx.Response(200, json=payload)
+        return _read(FemaFloodAdapter, "flood_zones.lookup", options, response)
+
+    renamed = {"attributes": {"ZONE": "AE"}}
+    for payload in ({"error": {"code": 400}}, {"features": None}, {"features": [renamed]}):
+        with pytest.raises(UpstreamError, match="not evidence"):
+            await lookup(payload)
+    good = {"attributes": {"DFIRM_ID": "12086C", "FLD_ZONE": "AE"}}
+    partial = await lookup({"features": [good, renamed]})
+    assert partial.data["count"] == 1 and partial.data["note"].startswith("1 zones")
+
+
+async def test_bulk_files_replaced_by_a_web_page_are_not_empty_results() -> None:
+    page = httpx.Response(200, text="<html><body>Down for maintenance</body></html>")
+    clear_snapshot_cache()
+    with pytest.raises(UpstreamError, match="not evidence"):
+        await _read(
+            ConsolidatedScreeningAdapter,
+            "entities.search",
+            ScreeningSearchOptions(query="Acme"),
+            page,
+        )
+    nonapi._STORM_INDEX.clear()
+    with pytest.raises(UpstreamError, match="not evidence"):
+        await _read(NoaaStormEventsAdapter, "events.search", StormEventOptions(), page)
+
+    clear_snapshot_cache()
+    screened = await _read(
+        ConsolidatedScreeningAdapter,
+        "entities.search",
+        ScreeningSearchOptions(query="Nobody By This Name"),
+        httpx.Response(200, content=_fixture("csl_subset.csv")),
+    )
+    assert screened.data["entities"] == [] and screened.data["total"] == 0
+    clear_snapshot_cache()
+
+
+async def test_storm_file_with_no_matching_event_stays_empty() -> None:
+    clear_snapshot_cache()
+    nonapi._STORM_INDEX.clear()
+    transport = httpx.MockTransport(_fema_and_noaa(_noaa_rows_csv()))
+    http = HttpGateway(Settings.model_construct(), transport=transport, resolve_dns=False)
+    options = StormEventOptions(year=2025, state="Ohio")
+    result = await NoaaStormEventsAdapter(http).execute("events.search", options, request_id="test")
+    await http.close()
+    assert result.data["events"] == [] and result.data["total"] == 0
+    clear_snapshot_cache()

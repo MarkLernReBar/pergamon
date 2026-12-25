@@ -19,7 +19,7 @@ from pergamon.primitive_utils import as_dict, parse_datetime
 from pergamon.primitive_utils import as_list as optional_list
 from pergamon.primitives import Dataset, Distribution, Document, Entity, Place
 from pergamon.providers.base import EmptyOptions, SourceAdapter
-from pergamon.providers.utils import as_list, as_object
+from pergamon.providers.utils import as_list, as_object, named_rows
 
 
 class ArcGISQueryOptions(BaseModel):
@@ -442,6 +442,10 @@ class FeedAdapter(SourceAdapter):
             root = SafeElementTree.fromstring(content)
         except (ParseError, ValueError, DefusedXmlException) as exc:
             raise UpstreamError(f"Feed returned invalid XML: {feed}") from exc
+        kind = root.tag.rsplit("}", 1)[-1]
+        channel = any(child.tag.rsplit("}", 1)[-1] == "channel" for child in root)
+        if kind not in ("rss", "RDF", "feed") or (kind != "feed" and not channel):
+            raise UpstreamError(f"The answer is not an RSS or Atom feed: {feed}")
         entries: list[dict[str, JsonValue]] = []
         rss_items = [
             element
@@ -479,6 +483,8 @@ class FeedAdapter(SourceAdapter):
                     "author": self._text(entry, f"{atom_ns}author/{atom_ns}name"),
                 }
             )
+        if not entries and any(child.tag.rsplit("}", 1)[-1] == "entry" for child in root):
+            raise UpstreamError(f"Feed entries could not be read: {feed}")
         return entries
 
     @staticmethod
@@ -581,8 +587,12 @@ class OAIAdapter(SourceAdapter):
         except (ParseError, ValueError, DefusedXmlException) as exc:
             raise UpstreamError("OAI-PMH returned invalid XML") from exc
         error = root.find("{http://www.openarchives.org/OAI/2.0/}error")
-        if error is not None:
-            raise UpstreamError(f"OAI-PMH error: {error.attrib.get('code')}")
+        code = error.attrib.get("code") if error is not None else None
+        if code == "idDoesNotExist":
+            raise ResourceNotFound(f"OAI-PMH record not found: {params.get('identifier')}")
+        # noRecordsMatch is how a repository says that a list is empty.
+        if error is not None and code != "noRecordsMatch":
+            raise UpstreamError(f"OAI-PMH error: {code}")
         return root, result.url
 
     async def _identify(self, options: OAISiteOptions) -> AdapterResult:
@@ -635,13 +645,25 @@ class OAIAdapter(SourceAdapter):
         if options.resumption_token:
             params["resumptionToken"] = options.resumption_token
         root, url = await self._request(options.site, params)
-        records = [
-            self._record_to_dict(record)
-            for record in root.findall(
-                ".//{http://www.openarchives.org/OAI/2.0/}ListRecords/"
-                "{http://www.openarchives.org/OAI/2.0/}record"
-            )
+        listed = root.find("{http://www.openarchives.org/OAI/2.0/}ListRecords")
+        if listed is None and root.find("{http://www.openarchives.org/OAI/2.0/}error") is None:
+            raise UpstreamError("OAI-PMH sent no record list")
+        rows = [
+            child
+            for child in (listed if listed is not None else ())
+            if child.tag != "{http://www.openarchives.org/OAI/2.0/}resumptionToken"
         ]
+        records, note = named_rows(
+            [
+                self._record_to_dict(row)
+                for row in rows
+                if row.tag == "{http://www.openarchives.org/OAI/2.0/}record"
+            ],
+            len(rows),
+            "identifier",
+            "title",
+            context="the OAI-PMH list",
+        )
         token = root.findtext(".//{http://www.openarchives.org/OAI/2.0/}resumptionToken")
         limited = records[: options.limit]
         return AdapterResult(
@@ -650,6 +672,7 @@ class OAIAdapter(SourceAdapter):
                 "records": limited,
                 "count": len(limited),
                 "total": len(records),
+                **note,
             },
             source_urls=[url],
             page=Page(next_cursor=token or None, total=len(records)),
@@ -671,7 +694,7 @@ class OAIAdapter(SourceAdapter):
             "{http://www.openarchives.org/OAI/2.0/}record"
         )
         if record is None:
-            raise ResourceNotFound(f"OAI-PMH record not found: {options.identifier}")
+            raise UpstreamError(f"OAI-PMH sent no answer for {options.identifier}")
         data = self._record_to_dict(record)
         return AdapterResult(
             data={"record": data},

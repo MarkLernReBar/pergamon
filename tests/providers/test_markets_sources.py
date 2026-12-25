@@ -334,3 +334,48 @@ async def test_comtrade_empty_rows_are_not_found(settings) -> None:
             {"reporter_code": 999, "year": 2023, "flow": "X"},
         )
     await http.close()
+
+
+TRADE = {"reporter_code": 999, "year": 2023, "flow": "X"}
+MACRO = {"dataset": "demo_pjan", "geo": "DE", "time": "2023"}
+
+
+@pytest.mark.parametrize(
+    ("adapter_type", "capability", "options", "body"),
+    [
+        (KrakenAdapter, "crypto.ticker", {"pair": "XBTUSD"}, {"error": [], "result": {"X": {}}}),
+        (CoinGeckoAdapter, "crypto.price", {"ids": "bitcoin"}, {"message": "busy"}),
+        (DeFiLlamaAdapter, "defi.chain", {"chain": "solana"}, {"message": "busy"}),
+        (DeFiLlamaAdapter, "defi.chain", {"chain": "solana"}, [{"day": 1, "value": 2}]),
+        (EurostatAdapter, "macro.dataset", MACRO, {"value": {"0": 1.0}, "dimension": {}}),
+        (ComtradeAdapter, "trade.preview", TRADE, {"message": "busy"}),
+        (ComtradeAdapter, "trade.preview", TRADE, {"data": [{"value": 1}]}),
+    ],
+)
+async def test_a_changed_answer_is_not_reported_as_not_found(
+    settings, adapter_type, capability, options, body
+) -> None:
+    http = gateway(settings, lambda request: httpx.Response(200, json=body))
+    with pytest.raises(UpstreamError):
+        await call_adapter(adapter_type(http), capability, options)
+    await http.close()
+
+
+async def test_true_empty_market_answers_are_not_found(settings) -> None:
+    for adapter_type, capability, options, body in (
+        (CoinGeckoAdapter, "crypto.price", {"ids": "nocoin"}, {}),
+        (CoinGeckoAdapter, "crypto.price", {"ids": "bitcoin"}, {"bitcoin": {}}),
+        (EurostatAdapter, "macro.dataset", MACRO, {"value": {}, "dimension": {}}),
+    ):
+        http = gateway(settings, lambda request, body=body: httpx.Response(200, json=body))
+        with pytest.raises(ResourceNotFound):
+            await call_adapter(adapter_type(http), capability, options)
+        await http.close()
+
+
+async def test_coingecko_refusal_is_not_read_as_a_price(settings) -> None:
+    body = {"status": {"error_code": 429}}
+    http = gateway(settings, lambda request: httpx.Response(403, json=body))
+    with pytest.raises(UpstreamError):
+        await call_adapter(CoinGeckoAdapter(http), "crypto.price", {"ids": "bitcoin"})
+    await http.close()

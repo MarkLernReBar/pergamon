@@ -16,7 +16,7 @@ from typing import Literal
 from pydantic import BaseModel, Field, JsonValue, field_validator
 
 from pergamon.contracts import AdapterResult, CapabilityDescriptor, ProviderDescriptor
-from pergamon.errors import UpstreamError
+from pergamon.errors import PergamonError, UpstreamError
 from pergamon.http import HttpGateway, ensure_success
 from pergamon.primitives import Observation, Organization, Primitive
 from pergamon.providers.base import SourceAdapter
@@ -129,7 +129,8 @@ def classify_network(org_name: str | None, net_name: str | None = None) -> Netwo
 def _extract_whois_fields(payload: dict[str, JsonValue]) -> dict[str, str]:
     fields: dict[str, str] = {}
     data = as_object(payload.get("data"))
-    for record_group in as_list(data.get("records")):
+    records = as_list(data.get("records"))
+    for record_group in records:
         for raw_entry in as_list(record_group):
             entry = as_object(raw_entry)
             key = entry.get("key")
@@ -138,6 +139,8 @@ def _extract_whois_fields(payload: dict[str, JsonValue]) -> dict[str, str]:
                 norm = key.strip().lower()
                 if norm not in fields:
                     fields[norm] = val.strip()
+    if any(records) and not fields:
+        raise UpstreamError("RIPEstat sent WHOIS records that could not be read")
     return fields
 
 
@@ -232,6 +235,7 @@ class IpCompanyAdapter(SourceAdapter):
 
         peering_name: str | None = None
         peering_website: str | None = None
+        peering_error: PergamonError | None = None
         if asns:
             asn_num = re.sub(r"^AS", "", asns[0], flags=re.I)
             if asn_num.isdigit():
@@ -248,10 +252,15 @@ class IpCompanyAdapter(SourceAdapter):
                         web_val = first.get("website")
                         if isinstance(web_val, str) and web_val.strip():
                             peering_website = web_val.strip()
-                except Exception:
-                    pass
+                except PergamonError as exc:
+                    peering_error = exc
 
         org_name = peering_name or whois_org
+        if org_name is None and peering_error is not None:
+            raise UpstreamError(
+                "PeeringDB could not be read and WHOIS names no organization, so this is not "
+                "evidence that the address has no owner"
+            ) from peering_error
         network_class = classify_network(org_name, net_name)
         now = datetime.now(UTC)
 
@@ -316,6 +325,11 @@ class IpCompanyAdapter(SourceAdapter):
                 "country": country,
                 "rdns_hosts": rdns_hosts[:20],
                 "verification_tier": "protocol_verified",
+                **(
+                    {"note": "PeeringDB could not be read, so a missing website is not proof."}
+                    if peering_error
+                    else {}
+                ),
             },
             source_urls=source_urls,
             upstream_status=200,

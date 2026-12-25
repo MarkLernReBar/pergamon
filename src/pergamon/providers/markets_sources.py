@@ -23,7 +23,7 @@ from pergamon.primitive_utils import (
 from pergamon.primitives import Observation
 from pergamon.providers.base import EmptyOptions, SourceAdapter
 from pergamon.providers.commerce_sources import InflationAdapter
-from pergamon.providers.utils import as_object
+from pergamon.providers.utils import as_object, unread_note
 
 KRAKEN_HOSTS = ("api.kraken.com",)
 COINBASE_HOSTS = ("api.exchange.coinbase.com",)
@@ -177,10 +177,18 @@ class KrakenAdapter(SourceAdapter):
                     dimensions={"pair": market_key, "requested_pair": options.pair},
                 )
             )
+        note = unread_note(
+            len(markets_obj) - len(markets), len(markets_obj), context="the Kraken ticker"
+        )
         if not markets:
             raise ResourceNotFound(f"No Kraken market data returned for {options.pair}")
         return AdapterResult(
-            data={"pair": options.pair, "markets": cast(JsonValue, markets), "count": len(markets)},
+            data={
+                "pair": options.pair,
+                "markets": cast(JsonValue, markets),
+                "count": len(markets),
+                **note,
+            },
             source_urls=[result.url],
             primitives=observations,
             attribution="Kraken Exchange",
@@ -329,13 +337,12 @@ class CoinGeckoAdapter(SourceAdapter):
                 "include_last_updated_at": "true",
             },
         )
+        ensure_success(result, provider=self.provider_id)
         body = as_object(result.json(), context="CoinGecko response")
         rows: list[dict[str, JsonValue]] = []
         observations: list[Observation] = []
         for coin_id, raw in body.items():
-            entry = as_dict(raw)
-            if entry is None:
-                continue
+            entry = as_object(raw, context=f"CoinGecko price of {coin_id}")
             updated = entry.pop("last_updated_at", None)
             observed_at = (
                 datetime.fromtimestamp(int(updated), tz=UTC) if isinstance(updated, int) else None
@@ -515,7 +522,9 @@ class DeFiLlamaAdapter(SourceAdapter):
             allowed_hosts=DEFILLAMA_HOSTS,
         )
         ensure_success(result, provider=self.provider_id)
-        history = as_list(result.json()) or []
+        history = as_list(result.json())
+        if history is None:
+            raise UpstreamError("DeFiLlama response is not an array")
         points = history[-options.points :]
         rows: list[dict[str, JsonValue]] = []
         observations: list[Observation] = []
@@ -541,6 +550,7 @@ class DeFiLlamaAdapter(SourceAdapter):
                     dimensions={"chain": options.chain},
                 )
             )
+        note = unread_note(len(points) - len(rows), len(points), context="the DeFiLlama history")
         if not rows:
             raise ResourceNotFound(f"No TVL history for DeFiLlama chain {options.chain}")
         data: dict[str, JsonValue] = {
@@ -549,6 +559,7 @@ class DeFiLlamaAdapter(SourceAdapter):
             "current_observed_at": rows[-1]["date"],
             "history": cast(JsonValue, rows),
             "count": len(rows),
+            **note,
         }
         return AdapterResult(
             data=data,
@@ -721,8 +732,10 @@ def _eurostat_observations(
     dimension = as_object(body.get("dimension"), context="Eurostat dimensions")
     dims = [name for name in raw_dims if isinstance(name, str)]
     sizes = [size for size in raw_sizes if isinstance(size, int)]
-    if not dims or not sizes or len(dims) != len(sizes) or not values:
+    if not values:
         return [], []
+    if not dims or len(dims) != len(sizes):
+        raise UpstreamError("Eurostat response has unexpected JSON-stat dimensions")
     code_tables: dict[str, dict[int, str]] = {}
     label_tables: dict[str, dict[int, str]] = {}
     for name, raw_info in dimension.items():
@@ -778,6 +791,8 @@ def _eurostat_observations(
                 dimensions={"dataset": dataset, **dim_labels},
             )
         )
+    if not rows:
+        raise UpstreamError("Eurostat sent values that could not be read")
     return rows, observations
 
 
@@ -880,6 +895,8 @@ def _eurostat_unemployment(
                 dimensions=dimensions,
             )
         )
+    if values and not rows:
+        raise UpstreamError("Eurostat sent unemployment values that could not be read")
     if not rows:
         raise ResourceNotFound(
             f"No Eurostat unemployment values for {options.geo} from {options.start}"
@@ -965,7 +982,9 @@ class ComtradeAdapter(SourceAdapter):
             raise ResourceNotFound("UN Comtrade returned no preview rows")
         ensure_success(result, provider=self.provider_id)
         body = as_object(result.json(), context="Comtrade response")
-        raw_rows = as_list(body.get("data")) or []
+        raw_rows = as_list(body.get("data"))
+        if raw_rows is None:
+            raise UpstreamError("UN Comtrade response has no data array")
         rows: list[dict[str, JsonValue]] = []
         observations: list[Observation] = []
         for raw in raw_rows:
@@ -1012,6 +1031,7 @@ class ComtradeAdapter(SourceAdapter):
                     },
                 )
             )
+        note = unread_note(len(raw_rows) - len(rows), len(raw_rows), context="UN Comtrade")
         if not rows:
             raise ResourceNotFound(
                 f"No UN Comtrade preview rows for reporter {options.reporter_code}, {options.year}"
@@ -1022,6 +1042,7 @@ class ComtradeAdapter(SourceAdapter):
                 "year": options.year,
                 "flows": cast(JsonValue, rows),
                 "count": len(rows),
+                **note,
             },
             source_urls=[result.url],
             primitives=observations,

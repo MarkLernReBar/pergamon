@@ -474,20 +474,44 @@ class FinraBrokerCheckAdapter(SourceAdapter):
         )
         ensure_success(result, provider=self.provider_id)
         payload = as_object(result.json(), context="BrokerCheck response")
-        raw_hits = payload.get("hits")
-        if not isinstance(raw_hits, dict) or not isinstance(raw_hits.get("hits"), list):
-            raise UpstreamError("BrokerCheck search response layout changed: missing hits.hits")
-        hits = raw_hits
-        rows = [
-            _obj(hit.get("_source"))
-            for hit in _objects(hits.get("hits"))
-            if isinstance(hit, dict) and isinstance(hit.get("_source"), dict)
-        ]
-        records = [_finra_record(row) for row in rows]
+        hits = _obj(payload.get("hits"))
         total = optional_int(hits.get("total"))
+        listed = hits.get("hits")
+        # Null hits next to FINRA's own code for success state that no firm matches.
+        states_none = payload.get("hits", "missing") is None and payload.get("errorCode") == 0
+        if not isinstance(listed, list) and total != 0 and not states_none:
+            raise UpstreamError(
+                "BrokerCheck response has no list of firms. The answer could not be read, so it "
+                "is not evidence that nothing exists"
+            )
+        if not listed and total is not None and parsed.page * parsed.limit < total:
+            raise UpstreamError(
+                f"BrokerCheck response lists no firms but gives a total of {total}, so it is not "
+                "evidence that nothing exists"
+            )
+        found = _items(listed)
+        rows = [
+            source
+            for hit in found
+            if (source := _obj(_obj(hit).get("_source")))
+            and _text(source, "firm_source_id")
+            and _text(source, "firm_name")
+        ]
+        if found and not rows:
+            raise UpstreamError(
+                "BrokerCheck firms could not be read, so this is not evidence that nothing exists"
+            )
+        records = [_finra_record(row) for row in rows]
         has_more = total is not None and (parsed.page + 1) * parsed.limit < total
+        data: dict[str, JsonValue] = {
+            "records": cast(JsonValue, records),
+            "count": len(records),
+            "total": total,
+        }
+        if skipped := len(found) - len(rows):
+            data["note"] = f"{skipped} of {len(found)} firms could not be read and were left out."
         return AdapterResult(
-            data={"records": records, "count": len(records), "total": total},
+            data=data,
             source_urls=[result.url],
             page=Page(next_cursor=str(parsed.page + 1) if has_more else None, total=total),
             primitives=[_organization(self.provider_id, record) for record in records],

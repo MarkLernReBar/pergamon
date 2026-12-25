@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from typing import cast
+from urllib.parse import urlsplit
 
 from pydantic import BaseModel, Field, JsonValue
 
@@ -142,6 +143,8 @@ class PinpointAdapter(SourceAdapter):
                     source_urls=[url],
                     attribution="Pinpoint / hiring employer",
                 )
+        if jobs and not any(isinstance(job, dict) and job.get("id") for job in jobs):
+            raise UpstreamError("Pinpoint sent jobs without an id, so none could be checked")
         raise ResourceNotFound(f"Pinpoint job not found: {options.id}")
 
 
@@ -188,8 +191,10 @@ class BambooHRAdapter(SourceAdapter):
             f"https://{options.company}.bamboohr.com/careers/list",
             allowed_hosts=("*.bamboohr.com",),
         )
-        content_type = result.header("content-type") or ""
-        if result.status_code == 404 or "application/json" not in content_type:
+        # A company without a board is sent on to BambooHR's own site.
+        if result.status_code == 404 or (
+            urlsplit(result.url).hostname != f"{options.company}.bamboohr.com".lower()
+        ):
             raise ResourceNotFound(f"BambooHR board not found: {options.company}")
         ensure_success(result, provider=self.provider_id)
         payload = as_object(result.json(), context="BambooHR jobs")
@@ -214,7 +219,7 @@ class BambooHRAdapter(SourceAdapter):
         payload = as_object(result.json(), context="BambooHR job")
         job = as_object(payload.get("result"), context="BambooHR job result")
         return AdapterResult(
-            data={"job": job.get("jobOpening")},
+            data={"job": as_object(job.get("jobOpening"), context="BambooHR job opening")},
             source_urls=[result.url],
             attribution="BambooHR / hiring employer",
         )

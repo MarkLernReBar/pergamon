@@ -17,13 +17,13 @@ from urllib.parse import urljoin
 from pydantic import BaseModel, Field, JsonValue, model_validator
 
 from pergamon.contracts import AdapterResult, CapabilityDescriptor, Page, ProviderDescriptor
-from pergamon.errors import InvalidOptions, UpstreamError
-from pergamon.http import HttpGateway, ensure_success
+from pergamon.errors import InvalidOptions, ResourceNotFound, UpstreamError
+from pergamon.http import HttpGateway, HttpResult, ensure_success
 from pergamon.primitive_utils import primitive_id
 from pergamon.primitives import Entity, Event, Organization, Primitive
 from pergamon.providers.base import SourceAdapter
 from pergamon.providers.snapshots import load_csv_snapshot
-from pergamon.providers.utils import as_list, as_object
+from pergamon.providers.utils import as_object, optional_int
 
 
 def _clean(value: str) -> str:
@@ -42,6 +42,18 @@ def _labeled(text: str, start: str, end: str | None) -> str:
         pattern = re.compile(re.escape(start) + r"\s*(.*?)\s*" + re.escape(end), re.S)
     match = pattern.search(text)
     return match.group(1).strip() if match else ""
+
+
+def _unread(source: str, missing: str) -> UpstreamError:
+    return UpstreamError(
+        f"The {source} answer could not be read, so it is not evidence that {missing}"
+    )
+
+
+def _skipped(count: int, what: str) -> dict[str, JsonValue]:
+    if not count:
+        return {}
+    return {"note": f"{count} {what} could not be read and were left out."}
 
 
 # ------------------------------------------------------------------ TDLR licenses
@@ -110,16 +122,16 @@ class TexasTDLRAdapter(SourceAdapter):
         )
 
     @staticmethod
-    def _rows(html: str) -> tuple[list[dict[str, JsonValue]], int | None]:
+    def _rows(html: str) -> tuple[list[dict[str, JsonValue]], int | None, int]:
         rows: list[dict[str, JsonValue]] = []
+        skipped = 0
         for row_html in re.split(r"(?i)<tr\b", html)[1:]:
             cells = re.split(r"(?i)<td\b[^>]*>", row_html)[1:]
             texts = [_clean(re.split(r"(?i)</td>", cell, maxsplit=1)[0]) for cell in cells]
-            if (
-                len(texts) < 7
-                or not texts[0]
-                or not re.search(r"SearchResultDetail", row_html, re.I)
-            ):
+            if not re.search(r"SearchResultDetail", row_html, re.I):
+                continue
+            if len(texts) < 7 or not texts[0]:
+                skipped += 1
                 continue
             href_match = re.search(r'href="([^"]*SearchResultDetail[^"]*)"', row_html, re.I)
             href = unescape(href_match.group(1)) if href_match else ""
@@ -135,9 +147,14 @@ class TexasTDLRAdapter(SourceAdapter):
                     "detail_url": href,
                 }
             )
-        total_match = re.search(r"([\d,]+)\s+Records?\s+Found", _visible_text(html), re.I)
+        text = _visible_text(html)
+        total_match = re.search(r"([\d,]+)\s+Records?\s+Found", text, re.I)
         total = int(total_match.group(1).replace(",", "")) if total_match else None
-        return rows, total
+        # The count sits above each license type, so a page with no match may not have one.
+        states_none = total == 0 or "License Data Search Results" in text
+        if not rows and (skipped or total or not states_none):
+            raise _unread("TDLR", "no license matches")
+        return rows, total, skipped
 
     async def execute(
         self, capability_id: str, options: BaseModel, *, request_id: str
@@ -162,7 +179,7 @@ class TexasTDLRAdapter(SourceAdapter):
             form=form,
         )
         ensure_success(result, provider=self.provider_id)
-        rows, total = self._rows(result.text)
+        rows, total, skipped = self._rows(result.text)
         limited = rows[: opts.limit]
         primitives: list[Primitive] = []
         for row in limited:
@@ -187,7 +204,12 @@ class TexasTDLRAdapter(SourceAdapter):
                 )
             )
         return AdapterResult(
-            data={"licenses": cast(JsonValue, limited), "count": len(limited), "total": total},
+            data={
+                "licenses": cast(JsonValue, limited),
+                "count": len(limited),
+                "total": total,
+                **_skipped(skipped, "licenses"),
+            },
             source_urls=[result.url],
             page=Page(next_cursor=None, total=total),
             primitives=primitives,
@@ -271,16 +293,24 @@ class TexasComptrollerAdapter(SourceAdapter):
         payload = as_object(result.json(), context="Texas Comptroller response")
         if payload.get("success") is not True:
             raise UpstreamError(f"Texas Comptroller search rejected: {payload.get('error')}")
-        raw_rows = as_list(payload.get("data"), context="Texas Comptroller data") or []
-        rows = [as_object(item, context="Texas Comptroller record") for item in raw_rows][
-            : opts.limit
+        listed = payload.get("data")
+        stated = optional_int(payload.get("count"))
+        if listed is None and stated == 0:
+            listed = []
+        if not isinstance(listed, list) or (not listed and stated):
+            raise _unread("Texas Comptroller", "no account matches")
+        named = [
+            item
+            for item in listed
+            if isinstance(item, dict) and str(item.get("name") or "").strip()
         ]
+        if listed and not named:
+            raise _unread("Texas Comptroller", "no account matches")
+        rows = named[: opts.limit]
         primitives: list[Primitive] = []
         for row in rows:
             name = str(row.get("name") or "").strip()
             taxpayer_id = str(row.get("taxpayerId") or "").strip()
-            if not name:
-                continue
             primitives.append(
                 Organization(
                     id=primitive_id(self.provider_id, taxpayer_id or name),
@@ -294,7 +324,11 @@ class TexasComptrollerAdapter(SourceAdapter):
                 )
             )
         return AdapterResult(
-            data={"organizations": cast(JsonValue, rows), "count": len(rows)},
+            data={
+                "organizations": cast(JsonValue, rows),
+                "count": len(rows),
+                **_skipped(len(listed) - len(named), "accounts"),
+            },
             source_urls=[result.url],
             primitives=primitives,
             cache_ttl_seconds=3600,
@@ -302,6 +336,25 @@ class TexasComptrollerAdapter(SourceAdapter):
 
 
 # --------------------------------------------------------------- FMCSA SAFER
+
+
+# FMCSA's monthly carrier file. It answers without a token. The full register az4n-8mr2 rarely does.
+_SAFER_FILE = "kjg3-diqy"
+_SAFER_FIELDS = {
+    "usdot_number": "USDOT Number",
+    "legal_name": "Legal Name",
+    "dba_name": "DBA Name",
+    "physical_address": "Physical Address",
+    "phone": "Phone",
+    "mailing_address": "Mailing Address",
+    "duns_number": "DUNS Number",
+    "power_units": "Power Units",
+    "drivers": "Drivers",
+    "usdot_status": "USDOT Status",
+    "mcs150_form_date": "MCS-150 Form Date",
+    "mcs150_mileage": "MCS-150 Mileage (Year)",
+    "operating_authority_status": "Operating Authority Status",
+}
 
 
 class FmcsaCarrierOptions(BaseModel, extra="forbid"):
@@ -344,44 +397,63 @@ class FmcsaSaferAdapter(SourceAdapter):
 
     @staticmethod
     def _cells(html: str) -> dict[str, str]:
+        """Read label and value pairs. FMCSA leaves some cells open and nests tables in others."""
         values: dict[str, str] = {}
-        for match in re.finditer(r"<TH[^>]*>(.*?)</TH>\s*<TD[^>]*>(.*?)</TD>", html, re.S | re.I):
+        for match in re.finditer(
+            r"<TH\b[^>]*>((?:(?!<TH\b).)*?)</TH>\s*<TD\b[^>]*>(.*?)(?=</?T[DHR]\b|</?TABLE\b)",
+            re.sub(r"<!--.*?-->", " ", html, flags=re.S),
+            re.S | re.I,
+        ):
             label = _clean(match.group(1)).rstrip(":").strip()
             value = _clean(re.sub(r"<br\s*/?>", " ", match.group(2), flags=re.I))
             if label and label not in values:
                 values[label] = value
         return values
 
-    @classmethod
-    def _parse(cls, html: str, raw_query: str) -> dict[str, JsonValue]:
-        values = cls._cells(html)
-        legal_name = values.get("Legal Name", "")
-        if not legal_name:
-            raise UpstreamError("FMCSA SAFER returned no carrier record")
-        fields: dict[str, JsonValue] = {
-            "query": raw_query,
-            "usdot_number": values.get("USDOT Number", ""),
-            "legal_name": legal_name,
-            "dba_name": values.get("DBA Name", ""),
-            "physical_address": values.get("Physical Address", ""),
-            "phone": values.get("Phone", ""),
-            "mailing_address": values.get("Mailing Address", ""),
-            "duns_number": values.get("DUNS Number", ""),
-            "power_units": values.get("Power Units", ""),
-            "drivers": values.get("Drivers", ""),
-            "usdot_status": values.get("USDOT Status", ""),
-            "mcs150_form_date": values.get("MCS-150 Form Date", ""),
-            "mcs150_mileage": values.get("MCS-150 Mileage (Year)", ""),
-            "operating_authority_status": values.get("Operating Authority Status", ""),
-        }
-        return fields
+    @staticmethod
+    def _carriers_listed(html: str) -> list[JsonValue]:
+        """Read the page of possible matches that a name search returns."""
+        found: dict[str, JsonValue] = {}
+        for link, label in re.findall(r"<a\b([^>]*)>(.*?)</a>", html, re.S | re.I):
+            number = re.search(r"[?&]query_string=(\d+)", unescape(link), re.I)
+            by_number = re.search(r"[?&]query_param=USDOT\b", unescape(link), re.I)
+            if number and by_number and _clean(label):
+                found.setdefault(number.group(1), _clean(label))
+        return [{"usdot_number": number, "name": name} for number, name in found.items()]
 
-    async def execute(
-        self, capability_id: str, options: BaseModel, *, request_id: str
-    ) -> AdapterResult:
-        if capability_id != "carriers.get":
-            raise UpstreamError(f"Unsupported capability: {capability_id}")
-        opts = cast(FmcsaCarrierOptions, options)
+    @classmethod
+    def _parse(
+        cls, html: str, raw_query: str, kind: str = "USDOT"
+    ) -> tuple[dict[str, JsonValue], list[str]]:
+        """Return the carrier and the names of the fields that the page did not show."""
+        values = cls._cells(html)
+        # A company found by its MC number or name may have a blank USDOT cell.
+        numbered = values.get("USDOT Number") or (kind != "USDOT" and "USDOT Number" in values)
+        if values.get("Legal Name") and numbered:
+            fields: dict[str, JsonValue] = {"query": raw_query}
+            fields.update({key: values.get(label, "") for key, label in _SAFER_FIELDS.items()})
+            return fields, [key for key, label in _SAFER_FIELDS.items() if label not in values]
+        text = _visible_text(html)
+        asked = f"{kind} {raw_query}"
+        if re.search(r"The record matching .{1,200}? is INACTIVE in the SAFER", text, re.I):
+            raise ResourceNotFound(
+                f"FMCSA SAFER has {asked} on file as INACTIVE and shows no snapshot for it. The "
+                "carrier exists in its records",
+                details={"usdot_status": "INACTIVE"},
+            )
+        no_record = re.search(r"\b(?:No records matching|Record Not Found)\b", text, re.I)
+        if "SAFER" in text and no_record:
+            raise ResourceNotFound(f"FMCSA SAFER says it has no record for {asked}")
+        carriers = cls._carriers_listed(html) if kind != "USDOT" else []
+        if carriers:
+            raise InvalidOptions(
+                f"FMCSA SAFER lists {len(carriers)} possible carriers for {asked}. Choose one and "
+                "call again with its USDOT number and kind USDOT",
+                details={"candidates": carriers[:20], "candidate_count": len(carriers)},
+            )
+        raise UpstreamError("FMCSA SAFER sent a page that could not be read")
+
+    async def _snapshot(self, opts: FmcsaCarrierOptions) -> HttpResult:
         result = await self._http.post_form(
             "https://safer.fmcsa.dot.gov/query.asp",
             allowed_hosts=("safer.fmcsa.dot.gov",),
@@ -393,7 +465,47 @@ class FmcsaSaferAdapter(SourceAdapter):
             },
         )
         ensure_success(result, provider=self.provider_id)
-        fields = self._parse(result.text, opts.query)
+        return result
+
+    @staticmethod
+    def _with_next_step(exc: UpstreamError, opts: FmcsaCarrierOptions) -> UpstreamError:
+        """Say where else FMCSA publishes the same carrier when SAFER gives no answer."""
+        query = opts.query.strip()
+        where: dict[str, JsonValue]
+        if opts.kind == "USDOT" and query.isdecimal():
+            where = {"column": "dot_number", "op": "eq", "value": str(int(query))}
+        elif opts.kind == "NAME":
+            where = {"column": "legal_name", "op": "contains", "value": query.upper()}
+        else:
+            return exc
+        error = type(exc)(
+            f"{exc.message}. This says nothing about the carrier. Next, look it up in FMCSA's "
+            f"monthly carrier file with portal-data-transportation-gov:records.query, dataset_id "
+            f"{_SAFER_FILE}, filtered on {where['column']}. That file covers active interstate "
+            "and hazmat carriers, so a missing row there proves nothing",
+            details={
+                "next_call": {
+                    "provider": "portal-data-transportation-gov",
+                    "capability": "records.query",
+                    "options": {"dataset_id": _SAFER_FILE, "filters": [where], "limit": 5},
+                }
+            },
+            upstream_status=exc.upstream_status,
+        )
+        error.headers = exc.headers
+        return error
+
+    async def execute(
+        self, capability_id: str, options: BaseModel, *, request_id: str
+    ) -> AdapterResult:
+        if capability_id != "carriers.get":
+            raise UpstreamError(f"Unsupported capability: {capability_id}")
+        opts = cast(FmcsaCarrierOptions, options)
+        try:
+            result = await self._snapshot(opts)
+            fields, absent = self._parse(result.text, opts.query, opts.kind)
+        except UpstreamError as exc:
+            raise self._with_next_step(exc, opts) from exc
         identifiers = {key: str(fields[key]) for key in ("usdot_number",) if fields.get(key)}
         name = str(fields["legal_name"])
         primitive = Organization(
@@ -408,7 +520,20 @@ class FmcsaSaferAdapter(SourceAdapter):
             attributes=fields,
         )
         return AdapterResult(
-            data={"carrier": cast(JsonValue, fields), "count": 1},
+            data={
+                "carrier": cast(JsonValue, fields),
+                "count": 1,
+                **(
+                    {
+                        "note": (
+                            f"The page did not show {', '.join(absent)}. A blank there does not "
+                            "mean that FMCSA has no value."
+                        )
+                    }
+                    if absent
+                    else {}
+                ),
+            },
             source_urls=[result.url],
             primitives=[primitive],
             cache_ttl_seconds=86400,
@@ -476,12 +601,15 @@ class FemaFloodAdapter(SourceAdapter):
         )
         ensure_success(result, provider=self.provider_id)
         payload = as_object(result.json(), context="FEMA NFHL response")
-        raw_features = as_list(payload.get("features"), context="FEMA NFHL features") or []
+        raw_features = payload.get("features")
+        if not isinstance(raw_features, list):
+            raise _unread("FEMA flood map", "the point has no flood zone")
         zones: list[dict[str, JsonValue]] = []
         primitives: list[Primitive] = []
         for raw in raw_features:
-            feature = as_object(raw, context="FEMA NFHL feature")
-            attributes = as_object(feature.get("attributes"), context="FEMA NFHL attributes")
+            feature = raw if isinstance(raw, dict) else {}
+            found = feature.get("attributes")
+            attributes = found if isinstance(found, dict) else {}
             zone = str(attributes.get("FLD_ZONE") or "").strip()
             dfirm = str(attributes.get("DFIRM_ID") or "").strip()
             if not zone and not dfirm:
@@ -514,12 +642,15 @@ class FemaFloodAdapter(SourceAdapter):
                     },
                 )
             )
+        if raw_features and not zones:
+            raise _unread("FEMA flood map", "the point has no flood zone")
         return AdapterResult(
             data={
                 "latitude": opts.latitude,
                 "longitude": opts.longitude,
                 "zones": cast(JsonValue, zones),
                 "count": len(zones),
+                **_skipped(len(raw_features) - len(zones), "zones"),
             },
             source_urls=[result.url],
             primitives=primitives,
@@ -729,6 +860,8 @@ class NoaaStormEventsAdapter(SourceAdapter):
                     y, version = int(match.group(1)), match.group(2)
                     if y not in candidates or version > candidates[y][1]:
                         candidates[y] = (href, version)
+            if not candidates:
+                raise _unread("NOAA file list", "there are no storm events")
             _STORM_INDEX.clear()
             for y, (href, _version) in candidates.items():
                 _STORM_INDEX[y] = urljoin(STORM_DIR, href)

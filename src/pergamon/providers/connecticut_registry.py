@@ -878,6 +878,12 @@ class _Reply:
         return len(self.rows) > _MAX_ROWS
 
 
+def _unread(what: str) -> UpstreamError:
+    return UpstreamError(
+        f"The Connecticut registry sent {what}, so this is not evidence that nothing fits"
+    )
+
+
 _COMPANY_NOTE = (
     "Fields without a value are left out. Companies report these facts themselves. Owner groups "
     "come from a voluntary survey, so false can also mean no answer. The email and the address "
@@ -954,7 +960,8 @@ class ConnecticutRegistryAdapter(SourceAdapter):
             ),
         )
 
-    async def _query(self, table: str, soql: str) -> _Reply:
+    async def _query(self, table: str, soql: str, *holds: str) -> _Reply:
+        """Run one query. The columns in ``holds`` have a value in every row that can match."""
         result = await self._http.get(
             f"https://{HOST}/resource/{table}.json",
             params={"$query": soql},
@@ -982,6 +989,8 @@ class ConnecticutRegistryAdapter(SourceAdapter):
             ) from exc
         reply = await asyncio.to_thread(result.json)
         rows: list[Row] = [as_object(row) for row in as_list(reply)]
+        if any(not _text(row, column) for row in rows for column in holds):
+            raise _unread(f"rows without {' or '.join(holds)}")
         try:
             updated = parsedate_to_datetime(result.header("last-modified") or "").date().isoformat()
         except ValueError:
@@ -994,7 +1003,7 @@ class ConnecticutRegistryAdapter(SourceAdapter):
         if not wanted:
             return []
         soql = f"select * where {_in(column, wanted)} order by {order},:id limit {_MAX_ROWS}"
-        return (await self._query(table, soql)).rows
+        return (await self._query(table, soql, column)).rows
 
     async def _people(self, keys: Iterable[str]) -> tuple[list[Row], list[Row]]:
         keys = list(keys)
@@ -1099,11 +1108,14 @@ class ConnecticutRegistryAdapter(SourceAdapter):
         first = f"({_letters('name')} like '{''.join(wanted.core)}%') desc"
         order = f" order by {first},date_registration desc,id desc limit {_MAX_ROWS + 1}"
         reply, former = await asyncio.gather(
-            self._query(BUSINESSES, columns + _all([wanted.sql("name"), *filters]) + order),
+            self._query(
+                BUSINESSES, columns + _all([wanted.sql("name"), *filters]) + order, "id", "name"
+            ),
             self._query(
                 NAMES,
                 f"select unique_key,business_name_old where {wanted.sql('business_name_old')} "
                 f"limit {_MAX_ROWS}",
+                "business_name_old",
             ),
         )
         ranks = {
@@ -1125,7 +1137,7 @@ class ConnecticutRegistryAdapter(SourceAdapter):
             old = {}
         if old:
             more = await self._query(
-                BUSINESSES, columns + _all([_in("id", sorted(old)), *filters]) + order
+                BUSINESSES, columns + _all([_in("id", sorted(old)), *filters]) + order, "id"
             )
             for row in more.rows:
                 key = _text(row, "id")
@@ -1148,16 +1160,24 @@ class ConnecticutRegistryAdapter(SourceAdapter):
             if cut:
                 note += _cut_note("names")
             # An empty page still asks for the date of the table.
-            reply = await self._query(BUSINESSES, f"select * where {_in('id', page or ['-'])}")
+            reply = await self._query(
+                BUSINESSES, f"select * where {_in('id', page or ['-'])}", "id"
+            )
+            if page and not reply.rows:
+                raise _unread("no details for the companies it found")
             reply.rows.sort(key=lambda row: page.index(_text(row, "id")))
         else:
             where = f"where {_all(filters)} " if filters else ""
             page_of = f"limit {options.limit} offset {options.offset}"
             reply, counted = await asyncio.gather(
-                self._query(BUSINESSES, f"select * {where}{order} {page_of}"),
-                self._query(BUSINESSES, f"select count(*) as total {where}"),
+                self._query(BUSINESSES, f"select * {where}{order} {page_of}", "id"),
+                self._query(BUSINESSES, f"select count(*) as total {where}", "total"),
             )
+            if not counted.rows:
+                raise _unread("no count of the companies")
             total = int(_text(counted.rows[0], "total"))
+            if options.offset < total and not reply.rows:
+                raise _unread(f"no rows although it counts {total:,}")
         keys = [_text(row, "id") for row in reply.rows]
         tables = [BUSINESSES, *([NAMES] if options.name else [])]
         principals: list[Row] = []
@@ -1219,7 +1239,7 @@ class ConnecticutRegistryAdapter(SourceAdapter):
     async def _get(self, options: BusinessGet) -> AdapterResult:
         asked = options.business_id.rpartition(":")[2]
         column, value = ("id", asked) if len(asked) == 18 else ("accountnumber", asked.zfill(7))
-        reply = await self._query(BUSINESSES, f"select * where {column} = '{value}' limit 20")
+        reply = await self._query(BUSINESSES, f"select * where {column} = '{value}' limit 20", "id")
         if not reply.rows:
             raise ResourceNotFound(
                 f"The Connecticut registry has no company with ID {asked}. Find the ID with "
@@ -1282,6 +1302,9 @@ class ConnecticutRegistryAdapter(SourceAdapter):
             table,
             f"select :id as row,{link} as company,name__c where {_all(where)} "
             f"limit {_MAX_ROWS + 1}",
+            "row",
+            "company",
+            "name__c",
         )
         if reply.cut:
             raise InvalidOptions(
@@ -1303,6 +1326,8 @@ class ConnecticutRegistryAdapter(SourceAdapter):
         rows = {_text(row, "row"): row for row in await self._rows_by_id(table, ids)}
         chosen = [[rows[row] for row in entries if row in rows] for entries in page]
         chosen = [entries for entries in chosen if entries]
+        if page and not chosen:
+            raise _unread("no details for the people it found")
         companies = {
             _text(row, "id"): row
             for row in await self._of(BUSINESSES, "id", (_text(r[0], link) for r in chosen), "id")
@@ -1345,7 +1370,7 @@ class ConnecticutRegistryAdapter(SourceAdapter):
         if not ids:
             return []
         soql = f"select *,:id as row where {_in(':id', ids)} limit {_MAX_ROWS}"
-        return (await self._query(table, soql)).rows
+        return (await self._query(table, soql, "row", "name__c")).rows
 
     def _official_item(self, facts: Facts, row: str) -> Primitive:
         company = as_object(facts.get("company", {}))
@@ -1407,6 +1432,7 @@ class ConnecticutRegistryAdapter(SourceAdapter):
             f"select *,{filed} as filed{only} |> "
             f"select {kept} where {_all([*filters, *(sql for sql, _ in sides.values())])} "
             f"group by {kept} order by filed desc,id_lien_flng_nbr desc limit {_MAX_ROWS + 1}",
+            "id_lien_flng_nbr",
         )
         ranks: dict[str, int] = {}
         types_of: dict[str, str] = {}
@@ -1426,6 +1452,8 @@ class ConnecticutRegistryAdapter(SourceAdapter):
         )
         today = datetime.now(UTC).date().isoformat()
         found = [_lien(rows[lien], today) for lien in page if lien in rows]
+        if page and not found:
+            raise _unread("no details for the liens it found")
         types = Counter(_LIEN_TYPES.get(code, code) for code in map(types_of.__getitem__, matches))
         note = _cut_note("rows") if reply.cut else ""
         if options.debtor and matches:

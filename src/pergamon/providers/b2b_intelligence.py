@@ -178,6 +178,9 @@ def parse_form_d(content: bytes) -> dict[str, JsonValue]:
         value = (found.text or "").strip() if found is not None else ""
         return value or None
 
+    if text("primaryIssuer/entityName") is None or root.find("offeringData") is None:
+        raise UpstreamError("SEC returned a Form D in a layout that could not be read")
+
     people: list[JsonValue] = []
     for person in root.iterfind("relatedPersonsList/relatedPersonInfo"):
         name = " ".join(
@@ -258,7 +261,7 @@ class SecFormDAdapter(SourceAdapter):
     async def _details(self, row: dict[str, JsonValue]) -> tuple[str | None, dict[str, JsonValue]]:
         url = str(row["document_url"])
         if not url.startswith("https://www.sec.gov/Archives/"):
-            return None, {}
+            return None, {"details_error": "The search result has no address for this filing"}
         try:
             result = await self.http.get(
                 url,
@@ -288,12 +291,23 @@ class SecFormDAdapter(SourceAdapter):
         payload = as_object(result.json())
         hits_obj = as_object(payload.get("hits"))
         total_obj = as_object(hits_obj.get("total"))
-        total_value = total_obj.get("value")
-        total_hits = total_value if isinstance(total_value, int) else 0
+        total_hits = total_obj.get("value")
+        hits = as_list(hits_obj.get("hits"))
+        # A search that ran out of time also has an empty list.
+        if (
+            not isinstance(total_hits, int)
+            or (total_hits and not hits)
+            or (payload.get("timed_out") is True and not hits)
+        ):
+            raise UpstreamError(
+                "The SEC search answer could not be read. "
+                "This is not evidence that no Form D was filed"
+            )
 
+        skipped = 0
         primitives: list[Primitive] = []
         filings_data: list[dict[str, JsonValue]] = []
-        for raw_hit in as_list(hits_obj.get("hits")):
+        for raw_hit in hits:
             hit = as_object(raw_hit)
             src = as_object(hit.get("_source"))
             hit_id = str(hit.get("_id") or "")
@@ -304,11 +318,10 @@ class SecFormDAdapter(SourceAdapter):
             display_names = [
                 str(n) for n in as_list(src.get("display_names")) if isinstance(n, str)
             ]
-            entity_name = (
-                re.sub(r"\s*\(CIK\s+\d+\)\s*$", "", display_names[0]).strip()
-                if display_names
-                else options.query
-            )
+            if not display_names:
+                skipped += 1
+                continue
+            entity_name = re.sub(r"\s*\(CIK\s+\d+\)\s*$", "", display_names[0]).strip()
             form = str(src.get("form") or "D")
             file_date = src.get("file_date")
             filed_at: datetime | None = None
@@ -366,6 +379,11 @@ class SecFormDAdapter(SourceAdapter):
                 }
             )
 
+        if skipped and not filings_data:
+            raise UpstreamError(
+                "The SEC search listed filings without an issuer name, so none could be read. "
+                "This is not evidence that no Form D was filed"
+            )
         # The company's own filings first, newest first, so the last round leads the list.
         order = sorted(
             range(len(filings_data)), key=lambda i: str(filings_data[i]["file_date"]), reverse=True
@@ -399,7 +417,8 @@ class SecFormDAdapter(SourceAdapter):
                     else "No filing under this exact name. Any results are other issuers, often "
                     "outside funds that use the company's name. Do not report their amounts as "
                     "the company's round."
-                ),
+                )
+                + (f" {skipped} filings had no issuer name and are left out." if skipped else ""),
                 "total_hits": total_hits,
                 "returned_count": len(filings_data),
                 "verification_tier": "statutory",
@@ -519,6 +538,8 @@ class AtsIntelAdapter(SourceAdapter):
         payload = result.json()
 
         normalized_jobs: list[dict[str, str]] = []
+        # An employer may leave a description blank. A job without the field was not read.
+        described = 0
         if options.provider == "greenhouse":
             obj = as_object(payload)
             for raw in as_list(obj.get("jobs"))[: options.max_jobs]:
@@ -533,6 +554,7 @@ class AtsIntelAdapter(SourceAdapter):
                         "content": _strip_html(str(row.get("content") or "")),
                     }
                 )
+                described += "content" in row
         elif options.provider == "lever":
             for raw in as_list(payload)[: options.max_jobs]:
                 row = as_object(raw)
@@ -550,6 +572,7 @@ class AtsIntelAdapter(SourceAdapter):
                         "content": f"{_strip_html(desc)} {extra}".strip(),
                     }
                 )
+                described += "descriptionPlain" in row or "description" in row
         else:
             obj = as_object(payload)
             for raw in as_list(obj.get("jobs"))[: options.max_jobs]:
@@ -564,6 +587,23 @@ class AtsIntelAdapter(SourceAdapter):
                         ),
                     }
                 )
+                described += "descriptionPlain" in row or "descriptionHtml" in row
+
+        listed = len(normalized_jobs)
+        normalized_jobs = [job for job in normalized_jobs if job["title"].strip()]
+        unread = sum(not job["content"].strip() for job in normalized_jobs)
+        if listed and (not normalized_jobs or (unread == len(normalized_jobs) and not described)):
+            raise UpstreamError(
+                f"The {options.provider} board lists {listed} jobs, but no job text could be "
+                "read. This is not evidence that the employer uses no known tools"
+            )
+        notes: list[str] = []
+        if not listed:
+            notes.append("The board lists no open jobs, so it says nothing about tools in use.")
+        if skipped := listed - len(normalized_jobs):
+            notes.append(f"{skipped} jobs had no title and are left out.")
+        if unread:
+            notes.append(f"{unread} jobs had no description, so only their titles were checked.")
 
         technologies, reporting_edges, departments = _analyze_jobs(board, normalized_jobs)
         now = datetime.now(UTC)
@@ -625,6 +665,7 @@ class AtsIntelAdapter(SourceAdapter):
                 "reporting_edge_count": len(reporting_edges),
                 "reporting_edges": reporting_edges,
                 "department_hiring_velocity": departments,
+                **({"note": " ".join(notes)} if notes else {}),
             },
             source_urls=[result.url],
             upstream_status=result.status_code,

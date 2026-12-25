@@ -26,6 +26,7 @@ from pergamon.sec_financials import (
     SECCompanySearchOptions,
     SECConceptOptions,
     SECFilingsHistoryOptions,
+    company_list,
     observation_primitive,
     older_file_listing,
     older_filing_primitives,
@@ -868,10 +869,9 @@ class SECAdapter(SourceAdapter):
 
     async def _filings(self, options: SECFilingsSearchOptions) -> AdapterResult:
         cik, payload, source_urls = await self._submissions(options.identifier)
-        rows = recent_filing_rows(payload, cik=cik)
+        rows, skipped = recent_filing_rows(payload, cik=cik)
         recent_count = len(rows)
-        if options.form is not None:
-            rows = [row for row in rows if self._matches_form(row, options.form)]
+        rows, note = self._select_form(rows, options.form, skipped=skipped)
         total = len(rows)
         window = rows[options.offset : options.offset + options.limit]
         end = options.offset + len(window)
@@ -898,6 +898,7 @@ class SECAdapter(SourceAdapter):
             "recent_filing_count": recent_count,
             "older_filings_available": older_filings_available(payload),
             "older_filing_count": older_filing_count(payload),
+            **note,
         }
         return AdapterResult(
             data=data,
@@ -909,13 +910,8 @@ class SECAdapter(SourceAdapter):
     async def _company_search(self, options: SECCompanySearchOptions) -> AdapterResult:
         tickers = await self._http.get(SEC_TICKERS_URL, allowed_hosts=("www.sec.gov",))
         ensure_success(tickers, provider=self.provider_id)
-        ticker_map = as_object(tickers.json(), context="SEC ticker map")
-        if not ticker_map or not any(
-            isinstance(entry, dict) and ("cik_str" in entry or "title" in entry)
-            for entry in ticker_map.values()
-        ):
-            raise UpstreamError("SEC company tickers layout changed or empty")
-        matches = search_companies(ticker_map, options.query)
+        companies, skipped = company_list(as_object(tickers.json(), context="SEC ticker map"))
+        matches = search_companies(companies, options.query)
         window = matches[options.offset : options.offset + options.limit]
         end = options.offset + len(window)
         data: dict[str, JsonValue] = {
@@ -927,6 +923,8 @@ class SECAdapter(SourceAdapter):
             "limit": options.limit,
             "scope": "company_tickers_file",
         }
+        if skipped:
+            data["note"] = f"{skipped} entries in the SEC company list could not be read."
         return AdapterResult(
             data=data,
             source_urls=[tickers.url],
@@ -949,6 +947,7 @@ class SECAdapter(SourceAdapter):
             )
         )
         facts: list[tuple[str, dict[str, JsonValue]]] = []
+        unusable = 0
         for label, result in zip(SEC_REVENUE_LABELS, results, strict=True):
             if result.status_code == 404:
                 continue
@@ -960,7 +959,14 @@ class SECAdapter(SourceAdapter):
             concept = parse_concept(
                 as_object(result.json()), cik=cik, taxonomy="us-gaap", concept=label, unit="USD"
             )
+            unusable += concept.unusable_fact_count
             facts += [(label, fact) for fact in concept.facts]
+        # Revenue covers a period, so facts that all lack a start date are unreadable.
+        if facts and not any(fact.get("start") for _, fact in facts):
+            raise UpstreamError(
+                "SEC revenue facts have no start dates. The answer could not be read, so it is "
+                "not evidence that no revenue was reported"
+            )
         years = annual_revenue(facts)[: options.years]
         if not years:
             raise ResourceNotFound(
@@ -977,7 +983,8 @@ class SECAdapter(SourceAdapter):
                 "note": (
                     "Fiscal years as filed, newest first. Check latest_period_end. If two labels "
                     "report the same year, the larger total is shown."
-                ),
+                )
+                + (f" {unusable} facts could not be read and were left out." if unusable else ""),
             },
             source_urls=urls,
             attribution="U.S. Securities and Exchange Commission",
@@ -1015,9 +1022,7 @@ class SECAdapter(SourceAdapter):
             concept=options.concept,
             unit=options.unit,
         )
-        facts = concept.facts
-        if options.form is not None:
-            facts = [fact for fact in facts if self._matches_form(fact, options.form)]
+        facts, note = self._select_form(concept.facts, options.form)
         window = facts[options.offset : options.offset + options.limit]
         end = options.offset + len(window)
         data: dict[str, JsonValue] = {
@@ -1036,6 +1041,7 @@ class SECAdapter(SourceAdapter):
             "total": len(facts),
             "unfiltered_total": len(concept.facts),
             "unusable_fact_count": concept.unusable_fact_count,
+            **note,
             "offset": options.offset,
             "limit": options.limit,
         }
@@ -1049,7 +1055,7 @@ class SECAdapter(SourceAdapter):
 
     async def _history(self, options: SECFilingsHistoryOptions) -> AdapterResult:
         cik, payload, source_urls = await self._submissions(options.identifier)
-        listing = older_file_listing(payload)
+        listing, unnamed = older_file_listing(payload)
         chosen, following = select_older_file(listing, options.file, cik=cik)
         name = str(chosen["name"])
         if not name.startswith(f"CIK{cik}-"):
@@ -1060,13 +1066,15 @@ class SECAdapter(SourceAdapter):
         ensure_success(result, provider=self.provider_id)
         source_urls.append(result.url)
         entity_name = payload.get("name")
-        rows = older_filing_rows(
+        rows, skipped = older_filing_rows(
             as_object(result.json(), context="SEC older submissions file"),
             cik=cik,
             entity_name=entity_name if isinstance(entity_name, str) else None,
         )
-        if options.form is not None:
-            rows = [row for row in rows if self._matches_form(row, options.form)]
+        rows, note = self._select_form(rows, options.form, skipped=skipped)
+        if unnamed:
+            left_out = f"{unnamed} older files have an unreadable name and are not listed."
+            note = {"note": f"{note['note']} {left_out}" if note else left_out}
         window = rows[options.offset : options.offset + options.limit]
         end = options.offset + len(window)
         raw_tickers = payload.get("tickers")
@@ -1087,6 +1095,7 @@ class SECAdapter(SourceAdapter):
             "offset": options.offset,
             "limit": options.limit,
             "scope": "older_submissions_file",
+            **note,
         }
         return AdapterResult(
             data=data,
@@ -1100,6 +1109,23 @@ class SECAdapter(SourceAdapter):
     def _matches_form(row: dict[str, JsonValue], form: str) -> bool:
         value = row.get("form_type", row.get("form"))
         return isinstance(value, str) and value.upper() == form
+
+    @classmethod
+    def _select_form(
+        cls, rows: list[dict[str, JsonValue]], form: str | None, *, skipped: int = 0
+    ) -> tuple[list[dict[str, JsonValue]], dict[str, JsonValue]]:
+        """Rows of one form, and a note on rows that could not be read or matched."""
+        notes = [f"{skipped} filings could not be read and were left out."] if skipped else []
+        if form is not None:
+            unknown = sum(not row.get("form_type", row.get("form")) for row in rows)
+            if rows and unknown == len(rows):
+                raise UpstreamError(
+                    f"SEC gave no form types, so this is not evidence that no {form} exists"
+                )
+            if unknown:
+                notes.append(f"{unknown} records have no form type and were left out.")
+            rows = [row for row in rows if cls._matches_form(row, form)]
+        return rows, {"note": " ".join(notes)} if notes else {}
 
     async def _submissions(
         self, raw_identifier: str
@@ -1117,10 +1143,12 @@ class SECAdapter(SourceAdapter):
             )
             ensure_success(tickers, provider=self.provider_id)
             source_urls.append(tickers.url)
-            ticker_map = as_object(tickers.json(), context="SEC ticker map")
-            cik = self._find_ticker(ticker_map, identifier.upper())
+            companies, skipped = company_list(as_object(tickers.json(), context="SEC ticker map"))
+            symbol = identifier.upper()
+            cik = next((cik for cik, _, ticker in companies if ticker == symbol), None)
             if cik is None:
-                raise ResourceNotFound(f"SEC ticker not found: {identifier}")
+                note = f". {skipped} entries in the list could not be read" if skipped else ""
+                raise ResourceNotFound(f"SEC ticker not found: {identifier}{note}")
         result = await self._http.get(
             f"https://data.sec.gov/submissions/CIK{cik}.json",
             allowed_hosts=("data.sec.gov",),
@@ -1133,14 +1161,3 @@ class SECAdapter(SourceAdapter):
         if str(payload.get("cik", "")).zfill(10) != cik:
             raise UpstreamError("SEC submissions returned a different or missing CIK")
         return cik, payload, source_urls
-
-    @staticmethod
-    def _find_ticker(ticker_map: dict[str, JsonValue], ticker: str) -> str | None:
-        for entry in ticker_map.values():
-            if not isinstance(entry, dict):
-                continue
-            if entry.get("ticker") == ticker:
-                cik_value = entry.get("cik_str")
-                if isinstance(cik_value, int):
-                    return str(cik_value).zfill(10)
-        return None

@@ -1321,6 +1321,7 @@ class _Return:
                 )
                 for group in _all(holder, tags)
             ]
+        self._check_names(people, "people")
         named = [person for person in people if str(person["name"] or "").upper() not in _BLANK]
         for number, person in enumerate(named, 1):
             person["id"] = f"{self.object_id}:person:{number}"
@@ -1418,10 +1419,22 @@ class _Return:
             "address_note": _HOME if address and person else None,
         }
 
+    def _check_names(self, rows: list[dict[str, JsonValue]], what: str) -> None:
+        """Raise when rows have facts but not one has a name, not even NONE or N/A."""
+        facts = ("title", "total_pay", "amount", "service", "ein", "activity", "purpose", "type")
+        if any(row["name"] for row in rows):
+            return
+        if any(row.get(fact) for row in rows for fact in facts):
+            raise UpstreamError(
+                f"The names of the {what} on the return {self.object_id} could not be read, so "
+                "this is not evidence that it lists none"
+            )
+
     def rows(self, key: str) -> list[dict[str, JsonValue]]:
         """One of the lists, with an ID on each row and the largest amount first."""
         found: list[dict[str, JsonValue]]
         found = self.grants if key == "grants" else getattr(self, f"_{key}")()
+        self._check_names(found, key)
         named = [row for row in found if _filled(cast(str | None, row["name"]))]
         kind = "facility" if key == "facilities" else key.rstrip("s")
         for number, row in enumerate(named, 1):

@@ -528,3 +528,60 @@ async def test_usgs_removes_bbox_corners_and_sorts_before_limiting(settings) -> 
     assert [p.attributes["distance_km"] for p in result.primitives] == pytest.approx(
         [1.112, 6.672], abs=0.001
     )
+
+
+STATION = {"station": "9414290"}
+CENTER = {"latitude": 38.9, "longitude": -77.0}
+USGS_LOCATION = {"monitoring_location_id": "USGS-01646500"}
+
+
+@pytest.mark.parametrize(
+    ("adapter_type", "capability", "options", "key", "row"),
+    [
+        (PhotonAdapter, "places.search", {"query": "Berlin"}, "features", {"props": {}}),
+        (
+            ZippopotamAdapter,
+            "postal.lookup",
+            {"country": "US", "postal_code": "90210"},
+            "places",
+            {"name": "Beverly Hills"},
+        ),
+        (
+            ZippopotamAdapter,
+            "city.postal_codes",
+            {"country": "US", "state": "ca", "city": "Beverly Hills"},
+            "places",
+            {"zip": "90210"},
+        ),
+        (EonetAdapter, "events.list", {}, "events", {"name": "Fire"}),
+        (EonetAdapter, "categories.list", {}, "categories", {"name": "Fire"}),
+        (NoaaCoopsAdapter, "stations.list", {}, "stations", {"stationId": "9414290"}),
+        (NoaaCoopsAdapter, "water_level.observations", STATION, "data", {"when": "2026-01-01"}),
+        (UsgsWaterAdapter, "sites.nearby", CENTER, "features", {"properties": {"site": "1"}}),
+        (UsgsWaterAdapter, "readings.latest", USGS_LOCATION, "features", {"properties": {}}),
+    ],
+)
+async def test_changed_rows_raise_and_an_empty_list_stays_empty(
+    settings, adapter_type, capability, options, key, row
+) -> None:
+    http = _gateway(settings, lambda request: httpx.Response(200, json={key: [row, "text"]}))
+    with pytest.raises(UpstreamError, match="not evidence"):
+        await call_adapter(adapter_type(http), capability, options)
+    await http.close()
+    http = _gateway(settings, lambda request: httpx.Response(200, json={key: []}))
+    result = await call_adapter(adapter_type(http), capability, options)
+    await http.close()
+    assert result.data["count"] == 0
+    assert "note" not in result.data
+
+
+async def test_coops_no_data_message_is_not_a_failure(settings) -> None:
+    for message, error in (
+        ("No data was found. This product may not be offered.", ResourceNotFound),
+        ("Service busy", UpstreamError),
+    ):
+        body = {"error": {"message": message}}
+        http = _gateway(settings, lambda request, body=body: httpx.Response(200, json=body))
+        with pytest.raises(error):
+            await call_adapter(NoaaCoopsAdapter(http), "water_level.observations", STATION)
+        await http.close()

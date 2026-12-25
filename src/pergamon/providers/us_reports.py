@@ -34,7 +34,7 @@ from pergamon.http import HttpGateway, ensure_success
 from pergamon.primitive_utils import primitive_id, text_value
 from pergamon.primitives import Document, Primitive
 from pergamon.providers.base import SourceAdapter
-from pergamon.providers.utils import as_list, as_object
+from pergamon.providers.utils import as_list, as_object, unread_note
 
 CAP_HOSTS = ("static.case.law",)
 STATIC_ROOT = "https://static.case.law/us"
@@ -422,8 +422,7 @@ def _text_list(value: JsonValue | None) -> list[str]:
 
 
 def _opinions(body: dict[str, JsonValue], excerpt_chars: int) -> tuple[int, list[OpinionExcerpt]]:
-    raw = body.get("opinions")
-    items = raw if isinstance(raw, list) else []
+    items = as_list(body.get("opinions"), context="CAP opinions")
     opinions: list[OpinionExcerpt] = []
     for index, item in enumerate(items):
         if not isinstance(item, dict) or index >= _MAX_OPINIONS:
@@ -527,6 +526,16 @@ class USReportsAdapter(SourceAdapter):
             as_object(item, context="CAP case metadata")
             for item in as_list(result.json(), context="CAP volume case list")
         ]
+        unread = sum(
+            not text_value(record.get("name")) or not text_value(record.get("first_page"))
+            for record in records
+        )
+        skipped = unread_note(unread, len(records), context="the CAP case list")
+        if not records:
+            raise UpstreamError(
+                f"CAP lists no cases at all for volume {options.volume}, so this is not evidence "
+                "that the case does not exist"
+            )
         page_counts: dict[str, int] = {}
         for record in records:
             page = text_value(record.get("first_page")) or ""
@@ -553,6 +562,8 @@ class USReportsAdapter(SourceAdapter):
         window = matches[options.offset : options.offset + options.limit]
         has_more = options.offset + options.limit < len(matches)
         notes = list(NOTES)
+        if skipped:
+            notes.append(str(skipped["note"]))
         if len(matches) > 1:
             notes.append(
                 f"{len(matches)} cases matched. Do not assume the first is the one you cited."
@@ -612,9 +623,13 @@ class USReportsAdapter(SourceAdapter):
             raise ResourceNotFound(f"US Reports volume {options.volume} has no case files")
         ensure_success(result, provider=self.provider_id)
         prefix = f"{options.first_page:04d}-"
-        file_ids = sorted(
-            {fid for fid in _FILE_ID_IN_LISTING.findall(result.text) if fid.startswith(prefix)}
-        )
+        listed = set(_FILE_ID_IN_LISTING.findall(result.text))
+        if not listed:
+            raise UpstreamError(
+                f"CAP listed no case files that could be read for volume {options.volume}, so this "
+                "is not evidence that the case does not exist"
+            )
+        file_ids = sorted(fid for fid in listed if fid.startswith(prefix))
         refs: list[CaseFileRef] = []
         for file_id in file_ids:
             case_url, html_url, pdf_url = _case_urls(options.volume, file_id)

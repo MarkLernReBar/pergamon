@@ -18,7 +18,7 @@ SEARCHES: list[tuple[type[Any], str, dict[str, Any]]] = [
     (FinraBrokerCheckAdapter, "companies.search", {"hits": {"total": 0, "hits": []}}),
     (ProPublicaNonprofitsAdapter, "organizations.search", {"organizations": []}),
     (FDICAdapter, "institutions.search", {"meta": {"total": 0}, "data": []}),
-    (SECAdapter, "companies.search", {"0": {"cik_str": 1, "title": "Example Inc"}}),
+    (SECAdapter, "companies.search", {"0": {"cik_str": 1, "title": "Example Inc", "ticker": "EX"}}),
 ]
 IDS = ["finra", "propublica", "fdic", "sec"]
 
@@ -43,7 +43,7 @@ async def _search(settings: Any, adapter_type: type[Any], capability: str, body:
 async def test_a_changed_reply_is_an_error(
     settings, adapter_type, capability, empty, changed
 ) -> None:
-    with pytest.raises(UpstreamError, match="layout changed"):
+    with pytest.raises(UpstreamError, match="not evidence"):
         await _search(settings, adapter_type, capability, changed)
 
 

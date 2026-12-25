@@ -39,6 +39,7 @@ _PAGE = f"{_SITE}/database.html"
 _FOLDER = re.compile(r"/dl_files/database/db_(\d+)_(\d+)_csv/occupation_data\.csv")
 _MAX_FILE_BYTES = 30_000_000
 _CODE, _TITLE = "O*NET-SOC Code", "Title"
+_ONET_CODE = re.compile(r"\d\d-\d{4}\.\d\d")
 _FILES: dict[str, tuple[str, ...]] = {
     "occupation_data": (_CODE, _TITLE, "Description"),
     "job_titles": (_CODE, _TITLE, "Job Title", "Short Title", "Source(s)"),
@@ -1226,6 +1227,11 @@ def _parse(name: str, content: bytes) -> list[Row]:
         raise UpstreamError(f"The O*NET file {name}.csv no longer has the expected columns")
     if any(None in row or None in row.values() for row in rows):
         raise UpstreamError(f"The O*NET file {name}.csv has a broken row")
+    blank = [column for column in _FILES[name] if not any(row[column] for row in rows)]
+    if blank:
+        raise UpstreamError(f"The O*NET file {name}.csv has no values in {', '.join(blank)}")
+    if _CODE in _FILES[name] and not any(_ONET_CODE.fullmatch(row[_CODE]) for row in rows):
+        raise UpstreamError(f"The O*NET file {name}.csv has no readable occupation codes")
     return rows
 
 

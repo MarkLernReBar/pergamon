@@ -315,3 +315,52 @@ async def test_eurostat_malformed_payload_raises(settings) -> None:
             EurostatAdapter(http), "cost_of_living.index", {"countries": ["DE"], "year": 2024}
         )
     await http.close()
+
+
+@pytest.mark.parametrize(
+    ("adapter_type", "capability", "options", "changed", "empty"),
+    [
+        (
+            OpenPricesAdapter,
+            "prices.search",
+            {"country": "FR"},
+            {"items": [{"amount": 2.5}]},
+            {"items": [], "count": 0},
+        ),
+        (
+            CpscAdapter,
+            "recalls.search",
+            {"start_date": "2024-01-01", "end_date": "2024-01-31"},
+            [{"Number": 1}],
+            [],
+        ),
+        (
+            UkLandRegistryAdapter,
+            "house_prices.search",
+            {"postcode": "SW1A 1AA"},
+            {"results": {"bindings": [{"amount": {"value": "1"}}]}},
+            {"results": {"bindings": []}},
+        ),
+    ],
+)
+async def test_changed_rows_raise_and_an_empty_list_stays_empty(
+    settings, adapter_type, capability, options, changed, empty
+) -> None:
+    http = _gateway(settings, lambda request: httpx.Response(200, json=changed))
+    with pytest.raises(UpstreamError, match="not evidence"):
+        await call_adapter(adapter_type(http), capability, options)
+    await http.close()
+    http = _gateway(settings, lambda request: httpx.Response(200, json=empty))
+    result = await call_adapter(adapter_type(http), capability, options)
+    await http.close()
+    assert result.data["records"] == []
+
+
+async def test_beauty_answer_without_a_product_raises(settings) -> None:
+    for body in ({"status": 1}, {"status": 1, "product": {}}):
+        http = _gateway(settings, lambda request, body=body: httpx.Response(200, json=body))
+        with pytest.raises(UpstreamError):
+            await call_adapter(
+                OpenBeautyFactsAdapter(http), "products.get", {"barcode": "3560070000000"}
+            )
+        await http.close()

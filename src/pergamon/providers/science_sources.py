@@ -22,7 +22,7 @@ from pergamon.primitive_utils import (
 )
 from pergamon.primitives import Award, Entity, Primitive, Publication
 from pergamon.providers.base import SourceAdapter
-from pergamon.providers.utils import as_list, as_object
+from pergamon.providers.utils import as_list, as_object, unread_note
 
 OSTI_HOSTS = ("www.osti.gov",)
 REPORTER_HOSTS = ("api.reporter.nih.gov",)
@@ -113,8 +113,9 @@ class OstiAdapter(SourceAdapter):
         body = result.json()
         items = as_list(body, context="OSTI records")
         records = [record for record in map(_osti_record, items) if record is not None]
+        note = unread_note(len(items) - len(records), len(items), context="the OSTI answer")
         return AdapterResult(
-            data={"query": options.query, "records": records, "count": len(records)},
+            data={"query": options.query, "records": records, "count": len(records), **note},
             source_urls=[result.url],
             upstream_status=result.status_code,
             primitives=_osti_primitives(records),
@@ -241,9 +242,10 @@ class ReporterAdapter(SourceAdapter):
         if items is None:
             raise UpstreamError("RePORTER response has no results array")
         records = [record for record in map(_reporter_record, items) if record is not None]
+        note = unread_note(len(items) - len(records), len(items), context="the RePORTER answer")
         total = int_value(meta.get("total"))
         return AdapterResult(
-            data={"query": options.query, "projects": records, "count": len(records)},
+            data={"query": options.query, "projects": records, "count": len(records), **note},
             source_urls=[result.url],
             upstream_status=result.status_code,
             page=Page(
@@ -387,12 +389,14 @@ class BiorxivAdapter(SourceAdapter):
         messages = as_list(body.get("messages")) or []
         message = (as_dict(messages[0]) or {}) if messages else {}
         status = text_value(message.get("status"))
-        if status and status != "ok":
+        # "no posts found" is how the publisher says that a date window is empty.
+        if status and status not in ("ok", "no posts found"):
             raise UpstreamError(f"bioRxiv returned status {status}")
         items = as_list(body.get("collection"))
         if items is None:
             raise UpstreamError("bioRxiv response has no collection array")
         records = [record for record in map(_biorxiv_record, items) if record is not None]
+        note = unread_note(len(items) - len(records), len(items), context="the bioRxiv answer")
         total = int_value(message.get("total"))
         return AdapterResult(
             data={
@@ -401,6 +405,7 @@ class BiorxivAdapter(SourceAdapter):
                 "cursor": options.cursor,
                 "preprints": records,
                 "count": len(records),
+                **note,
             },
             source_urls=[result.url],
             upstream_status=result.status_code,
@@ -515,9 +520,10 @@ class OpenAireAdapter(SourceAdapter):
         if items is None:
             raise UpstreamError("OpenAIRE response has no results array")
         records = [record for record in map(_openaire_record, items) if record is not None]
+        note = unread_note(len(items) - len(records), len(items), context="the OpenAIRE answer")
         total = int_value(header.get("numFound"))
         return AdapterResult(
-            data={"query": options.query, "products": records, "count": len(records)},
+            data={"query": options.query, "products": records, "count": len(records), **note},
             source_urls=[result.url],
             upstream_status=result.status_code,
             page=Page(next_cursor=None, total=total) if total is not None else None,
@@ -646,9 +652,10 @@ class PlosAdapter(SourceAdapter):
         if items is None:
             raise UpstreamError("PLOS response has no docs array")
         records = [record for record in map(_plos_record, items) if record is not None]
+        note = unread_note(len(items) - len(records), len(items), context="the PLOS answer")
         total = int_value(response.get("numFound"))
         return AdapterResult(
-            data={"query": options.query, "articles": records, "count": len(records)},
+            data={"query": options.query, "articles": records, "count": len(records), **note},
             source_urls=[result.url],
             upstream_status=result.status_code,
             page=Page(next_cursor=None, total=total) if total is not None else None,
@@ -743,9 +750,11 @@ class OpenCitationsAdapter(SourceAdapter):
         ensure_success(result, provider=self.provider_id)
         items = as_list(result.json(), context="OpenCitations response")
         records = [record for record in map(_oci_record, items) if record is not None]
+        skipped = len(items) - len(records)
+        note = unread_note(skipped, len(items), context="the OpenCitations answer")
         records = records[: options.limit]
         return AdapterResult(
-            data={"doi": options.doi, "citations": records, "count": len(records)},
+            data={"doi": options.doi, "citations": records, "count": len(records), **note},
             source_urls=[result.url],
             upstream_status=result.status_code,
             primitives=_oci_primitives(records),
@@ -846,14 +855,11 @@ class WhoGhoAdapter(SourceAdapter):
         items = as_list(body.get("value"))
         if items is None:
             raise UpstreamError("WHO GHO response has no value array")
-        records = [
-            record
-            for record in (map(_who_record, items[: options.limit] if not options.query else items))
-            if record is not None
-        ]
+        records = [record for record in map(_who_record, items) if record is not None]
+        note = unread_note(len(items) - len(records), len(items), context="the WHO GHO answer")
         records = records[: options.limit]
         return AdapterResult(
-            data={"query": options.query, "indicators": records, "count": len(records)},
+            data={"query": options.query, "indicators": records, "count": len(records), **note},
             source_urls=[result.url],
             upstream_status=result.status_code,
             primitives=_who_primitives(records),
@@ -948,8 +954,9 @@ class OsfAdapter(SourceAdapter):
         if items is None:
             raise UpstreamError("OSF response has no data array")
         records = [record for record in map(_osf_record, items) if record is not None]
+        note = unread_note(len(items) - len(records), len(items), context="the OSF answer")
         return AdapterResult(
-            data={"query": options.query, "projects": records, "count": len(records)},
+            data={"query": options.query, "projects": records, "count": len(records), **note},
             source_urls=[result.url],
             upstream_status=result.status_code,
             primitives=_osf_primitives(records),

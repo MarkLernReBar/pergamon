@@ -5,7 +5,7 @@ import pytest
 from conftest import call_adapter
 from pydantic import ValidationError
 
-from pergamon.errors import ResourceNotFound
+from pergamon.errors import ResourceNotFound, UpstreamError
 from pergamon.http import HttpGateway
 from pergamon.providers.accounts_sources import (
     BrasilApiAdapter,
@@ -421,3 +421,67 @@ async def test_invalid_charity_response_is_not_empty_success(settings):
             settings,
             lambda request: httpx.Response(200, json={"message": "unavailable"}),
         )
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        {},
+        {"hits": None},
+        {"hits": None, "errorCode": 5},
+        {"errorCode": 0},
+        {"hits": [FINRA_HIT]},
+        {"hits": {"total": 2}},
+        {"hits": {"total": 2, "hits": []}},
+        {"hits": {"total": 2, "results": [FINRA_HIT]}},
+        {"hits": {"total": 1, "hits": [{"source": FINRA_HIT["_source"]}]}},
+        {"hits": {"total": 1, "hits": [{"_source": {"id": "7", "name": "SAMPLE FIRM"}}]}},
+        "<html><body>Access denied</body></html>",
+    ],
+)
+async def test_finra_changed_answer_is_an_error(settings, body) -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        if isinstance(body, str):
+            return httpx.Response(200, text=body)
+        return httpx.Response(200, json=body)
+
+    with pytest.raises(UpstreamError):
+        await _run(
+            FinraBrokerCheckAdapter, "companies.search", {"query": "sample"}, settings, handler
+        )
+
+
+@pytest.mark.parametrize("hits", [{"total": 0, "hits": []}, {"total": 0, "hits": None}])
+async def test_finra_zero_total_stays_empty(settings, hits) -> None:
+    result = await _run(
+        FinraBrokerCheckAdapter,
+        "companies.search",
+        {"query": "sample"},
+        settings,
+        lambda request: httpx.Response(200, json={"hits": hits}),
+    )
+    assert result.data == {"records": [], "count": 0, "total": 0}
+
+
+async def test_finra_null_hits_with_a_success_code_stay_empty(settings) -> None:
+    result = await _run(
+        FinraBrokerCheckAdapter,
+        "companies.search",
+        {"query": "sample"},
+        settings,
+        lambda request: httpx.Response(200, json={"errorCode": 0, "hits": None}),
+    )
+    assert result.data == {"records": [], "count": 0, "total": None}
+
+
+async def test_finra_keeps_good_firms_and_counts_the_rest(settings) -> None:
+    hits = {"total": 2, "hits": [FINRA_HIT, {"_source": {"name": "OTHER"}}]}
+    result = await _run(
+        FinraBrokerCheckAdapter,
+        "companies.search",
+        {"query": "sample"},
+        settings,
+        lambda request: httpx.Response(200, json={"hits": hits}),
+    )
+    assert result.data["count"] == 1
+    assert result.data["note"].startswith("1 of 2 firms could not be read")

@@ -1109,3 +1109,48 @@ def test_the_word_tables_are_sound() -> None:
         assert all(re.fullmatch(r"\d{2,8}|1", c) for e in tables[table] for c in e["codes"])
     codes = {code[:2] for entry in tables["industries"] for code in entry["codes"]} - {"1"}
     assert codes <= set(divisions)
+
+
+async def test_a_pay_gap_file_without_rows_is_an_error_once_its_year_is_closed(
+    ask, publisher
+) -> None:
+    publisher.files[2025] = []
+    for capability in (EMPLOYERS, EMPLOYER):
+        with pytest.raises(UpstreamError, match="not evidence"):
+            await ask(capability, name="Example Software")
+
+
+async def test_the_open_year_can_have_no_reports_yet(ask, publisher) -> None:
+    publisher.files[2026] = []
+    assert (await ask(EMPLOYERS, year=2026)).data["employers"] == []
+
+
+async def test_changed_labels_are_not_an_empty_answer(ask, publisher) -> None:
+    for row in publisher.files[2025]:
+        row |= {"EmployerSize": "Band C", "SubmittedAfterTheDeadline": "late"}
+    with pytest.raises(UpstreamError, match="Band C"):
+        await ask(EMPLOYERS, size="250_499")
+    with pytest.raises(UpstreamError, match="who was late"):
+        await ask(EMPLOYERS, submitted_late=True)
+
+
+async def test_traders_missing_from_the_address_list_are_not_left_out_in_silence(
+    ask, publisher, monkeypatch
+) -> None:
+    listed = publisher._trader
+
+    def lost(*keys: int) -> None:
+        monkeypatch.setattr(
+            publisher,
+            "_trader",
+            lambda parts: [row for row in listed(parts) if row["TraderId"] not in keys],
+        )
+
+    whole = await ask(TRADERS, commodity_code="0901")
+    lost(whole.data["traders"][0]["trader_id"])
+    part = await ask(TRADERS, commodity_code="0901")
+    assert len(part.data["traders"]) == len(whole.data["traders"]) - 1
+    assert "could not be read" in part.data["note"]
+    lost(*FIRMS)
+    with pytest.raises(UpstreamError):
+        await ask(TRADERS, commodity_code="0901")

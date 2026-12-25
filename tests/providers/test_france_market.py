@@ -329,3 +329,12 @@ def test_workflow_can_continue_after_an_entire_page_is_filtered_out(settings):
         more = api.post("/v1/records", json={"calls": [source["next_call"]]}).raise_for_status()
         record = more.json()["sources"][0]["records"][0]
         assert record["facts"]["local_siret"] == "38047449400388"
+
+
+async def test_market_tells_changed_rows_from_no_matches(settings) -> None:
+    changed = _row("111111111", [])
+    changed["etat"] = changed.pop("etat_administratif")
+    with pytest.raises(UpstreamError, match="etat_administratif"):
+        await _market(settings, {"results": [changed], "total_results": 1, "page": 1})
+    empty, _ = await _market(settings, {"results": [], "total_results": 0, "page": 1})
+    assert empty.data["count"] == 0

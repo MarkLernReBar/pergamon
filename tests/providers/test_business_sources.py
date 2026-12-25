@@ -5,7 +5,7 @@ import pytest
 from conftest import call_adapter
 from pydantic import ValidationError
 
-from pergamon.errors import ResourceNotFound
+from pergamon.errors import ResourceNotFound, UpstreamError
 from pergamon.http import HttpGateway
 from pergamon.providers.business_sources import (
     BrregAdapter,
@@ -519,3 +519,97 @@ def test_build_adapters_exposes_unique_registry_ids(settings) -> None:
     ]
     assert sum(len(adapter.descriptor.capabilities) for adapter in adapters) == 9
     assert all(adapter.primitive_capabilities() for adapter in adapters)
+
+
+async def _propublica(settings, capability: str, options: dict[str, object], reply):
+    http = _gateway(settings, lambda request: reply)
+    try:
+        return await call_adapter(ProPublicaNonprofitsAdapter(http), capability, options)
+    finally:
+        await http.close()
+
+
+@pytest.mark.parametrize(
+    "reply",
+    [
+        {"json": {}},
+        {"json": {"total_results": 3}},
+        {"json": {"total_results": 3, "organizations": []}},
+        {"json": {"total_results": 1, "results": [PROPUBLICA_ORGANIZATION]}},
+        {"json": {"total_results": 1, "organizations": [{"id": 7, "title": "Sample Fund"}]}},
+        {"text": "<html><body>Checking your browser</body></html>"},
+    ],
+)
+async def test_propublica_search_changed_answer_is_an_error(settings, reply) -> None:
+    with pytest.raises(UpstreamError):
+        await _propublica(
+            settings, "organizations.search", {"query": "sample"}, httpx.Response(200, **reply)
+        )
+
+
+@pytest.mark.parametrize("status", [200, 404])
+async def test_propublica_search_zero_total_stays_empty(settings, status) -> None:
+    body = {"total_results": 0, "organizations": []}
+    result = await _propublica(
+        settings, "organizations.search", {"query": "sample"}, httpx.Response(status, json=body)
+    )
+    assert result.data == {"records": [], "count": 0, "total": 0}
+
+
+@pytest.mark.parametrize("reply", [{"json": {"error": "Not Found"}}, {"text": "<html></html>"}])
+async def test_propublica_search_other_404_is_an_error(settings, reply) -> None:
+    with pytest.raises(UpstreamError):
+        await _propublica(
+            settings, "organizations.search", {"query": "sample"}, httpx.Response(404, **reply)
+        )
+
+
+async def test_propublica_search_keeps_good_rows_and_counts_the_rest(settings) -> None:
+    body = {"total_results": 2, "organizations": [PROPUBLICA_ORGANIZATION, {"title": "Other"}]}
+    result = await _propublica(
+        settings, "organizations.search", {"query": "sample"}, httpx.Response(200, json=body)
+    )
+    assert result.data["count"] == 1
+    assert result.data["note"].startswith("1 of 2 organizations could not be read")
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        {},
+        {"organization": None, "filings_with_data": [], "filings_without_data": []},
+        {"organization": {"title": "X"}, "filings_with_data": [], "filings_without_data": []},
+    ],
+)
+async def test_propublica_get_changed_answer_is_an_error(settings, body) -> None:
+    with pytest.raises(UpstreamError):
+        await _propublica(
+            settings, "organizations.get", {"ein": "131684331"}, httpx.Response(200, json=body)
+        )
+
+
+@pytest.mark.parametrize(
+    "filings",
+    [{}, {"filings": []}, {"filings_with_data": [{"year": 2024}], "filings_without_data": []}],
+)
+async def test_propublica_unread_filings_are_null_not_empty(settings, filings) -> None:
+    body = {"organization": PROPUBLICA_ORGANIZATION, **filings}
+    result = await _propublica(
+        settings, "organizations.get", {"ein": "131684331"}, httpx.Response(200, json=body)
+    )
+    assert result.data["record"]["name"] == "Ford Foundation"
+    assert result.data["filings"] is None and result.data["filings_count"] is None
+    assert "not evidence" in result.data["note"]
+
+
+async def test_propublica_get_without_filings_stays_empty(settings) -> None:
+    body = {
+        "organization": PROPUBLICA_ORGANIZATION,
+        "filings_with_data": [],
+        "filings_without_data": [],
+    }
+    result = await _propublica(
+        settings, "organizations.get", {"ein": "131684331"}, httpx.Response(200, json=body)
+    )
+    assert result.data["filings"] == [] and result.data["filings_count"] == 0
+    assert result.data["filings_without_data_count"] == 0 and "note" not in result.data

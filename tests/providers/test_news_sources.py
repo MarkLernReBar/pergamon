@@ -202,3 +202,20 @@ def test_news_registry_reuses_feed_parser(settings) -> None:
     parsed = FeedAdapter(adapter_settings, gateway(settings, lambda request: httpx.Response(200)))
     assert sorted(adapter_settings.feed_sites) == sorted(feed_sites)
     assert parsed.configured_options()["feed"] == sorted(feed_sites)
+
+
+@pytest.mark.parametrize(
+    "content",
+    [
+        b"<html><body>Please sign in</body></html>",
+        b"<rss><channel><item><headline>Renamed</headline></item></channel></rss>",
+    ],
+)
+async def test_a_page_that_is_not_the_feed_is_an_error(settings, content) -> None:
+    async def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, content=content)
+
+    adapter = await adapter_for(settings, handler)
+    with pytest.raises(UpstreamError):
+        await call_adapter(adapter, "news.search", {"source": "sec"})
+    await adapter._http.close()

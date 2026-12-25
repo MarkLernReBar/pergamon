@@ -50,8 +50,8 @@ async def test_explorer_covers_every_registered_capability(exporter: ModuleType)
 
     sources = await exporter.directory()
     examples = [(s.id, op.id) for s in sources for op in s.operations]
-    assert len(registered) == len(examples) == 3869
-    assert len({provider for provider, _ in registered}) == len(sources) == 1842
+    assert len(registered) == len(examples) == 3873
+    assert len({provider for provider, _ in registered}) == len(sources) == 1844
     assert set(examples) == registered
     for source in sources:
         for op in source.operations:
@@ -122,7 +122,7 @@ async def test_preview_enforces_published_requirements(
         for s in sources
         for op in s.operations
     ]
-    assert len(examples) == 3869
+    assert len(examples) == 3873
     async with httpx.AsyncClient(
         transport=httpx.ASGITransport(app=app), base_url="http://testserver"
     ) as client:

@@ -6,7 +6,7 @@ and task cards by these categories.
 
 | Category | Providers | Operations | Task cards | What it covers |
 |---|---:|---:|---:|---|
-| **Business & contacts** | 34 | 68 | 33 | Company directories, startup lists, legal-entity registries, listed contacts, nonprofit records and tax returns, and professional registrations. |
+| **Business & contacts** | 35 | 70 | 35 | Company directories, startup lists, legal-entity registries, listed contacts, nonprofit records and tax returns, and professional registrations. |
 | **Licensing & compliance** | 3 | 4 | 3 | Occupational and business licenses, franchise-tax account status and local permit registers. |
 | **Finance & markets** | 26 | 60 | 32 | Company filings and the words inside them, financial statements, banks, exchange rates, crypto, business counts by industry, macro statistics and consumer complaints. |
 | **Government & law** | 20 | 34 | 17 | Local governments and school districts, legislation, parliaments, courts, regulations, recalls, patents, elections and government publications. |
@@ -18,7 +18,7 @@ and task cards by these categories.
 | **Science & space** | 3 | 6 | 1 | Space launches, missions, satellites and orbital positions. |
 | **Environment & weather** | 12 | 22 | 11 | Weather, forecasts, floods, storms, earthquakes, fires, elevation, water and environmental hazards. |
 | **Maps & geospatial** | 5 | 8 | 3 | Geocoding, boundaries, addresses, elevation and public GIS layers. |
-| **Places & travel** | 10 | 18 | 8 | Transit, flights, aircraft, lodging, public housing listings and holidays. |
+| **Places & travel** | 11 | 20 | 10 | Transit, flights, aircraft, lodging, public housing listings and holidays. |
 | **News & social** | 11 | 23 | 6 | News coverage, RSS feeds, search trends, community discussions, blogs and social posts. |
 | **Culture & arts** | 10 | 19 | 10 | Museum artworks, music, television, historical advertising and image collections. |
 | **Books & libraries** | 5 | 9 | 1 | Library catalogues, digitised books, archives and bibliographic records. |
@@ -35,7 +35,7 @@ Company directories, startup lists, legal-entity registries, listed contacts, no
 
 **Example question:** Find a company's public directory profile, phone and listed contacts.
 
-**Keywords:** company, business, directory, contacts, email, phone, address, registry, LEI, VAT, CNPJ, nonprofit, charity, officers, professionals, screening, carrier, broker, startup, Y Combinator, Form 990, nonprofit pay, company owners, UCC, lien, benefits broker, insurer, 401(k) recordkeeper, tax preparer, CPA firm, accountant, UK employer, importer, exporter, company register, registered agent
+**Keywords:** company, business, directory, contacts, email, phone, address, registry, LEI, VAT, CNPJ, nonprofit, charity, officers, professionals, screening, carrier, broker, startup, Y Combinator, Form 990, nonprofit pay, company owners, UCC, lien, benefits broker, insurer, 401(k) recordkeeper, tax preparer, CPA firm, accountant, UK employer, importer, exporter, company register, registered agent, insolvency, business sales
 
 **Task cards:** Verify a business · Look up a nonprofit · Find research institutions · Find breweries · Research business contacts · Check business registrations · Look up a phone prefix · Find a company's parent · List French companies by activity and department · Screen counterparties · Find companies by fleet size · Find startups by industry, size and city · …
 
@@ -179,11 +179,11 @@ Transit, flights, aircraft, lodging, public housing listings and holidays.
 
 **Example question:** Check flights or vehicles a nearby aircraft, transit vehicles, lodging or public housing.
 
-**Keywords:** transit, bus, train, flight, aircraft, travel, hotel, lodging, housing, holiday, location, store locations, chain stores, store openings
+**Keywords:** transit, bus, train, flight, aircraft, travel, hotel, lodging, housing, holiday, location, store locations, chain stores, store openings, geocoding, address
 
-**Task cards:** Find public holidays · Check aircraft and weather · Check public transit · Check a housing lottery · Find accommodation in South Tyrol · List a chain's stores in a city or state · Count a chain's stores by state or city · See which stores a chain opened or closed
+**Task cards:** Find public holidays · Check aircraft and weather · Check public transit · Check a housing lottery · Find accommodation in South Tyrol · List a chain's stores in a city or state · Count a chain's stores by state or city · See which stores a chain opened or closed · See which county, metro area and district an address is in · See which county and city a map point is in
 
-**Provider examples:** `adsb-lol`, `all-the-places`, `citybikes`, `mbta`, `nagerdate`
+**Provider examples:** `adsb-lol`, `all-the-places`, `census-geocoder`, `citybikes`, `mbta`
 
 ### News & social
 

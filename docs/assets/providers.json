@@ -7534,6 +7534,46 @@
     ]
   },
   {
+    "id": "census-geocoder",
+    "name": "Census Geocoder",
+    "category": "Places & travel",
+    "website": "https://geocoding.geo.census.gov/geocoder/",
+    "license": "U.S. Government work. The Census Bureau states that you are free to reproduce census materials and asks to be cited as the source. No warranty.",
+    "credit": "Source: U.S. Census Bureau, Census Geocoder",
+    "operations": [
+      {
+        "id": "addresses.match",
+        "summary": "Which county, metro area, congressional district and school district is this business address in, how is it spelled correctly, and are these two addresses the same place?",
+        "required": [],
+        "optional": [
+          "address",
+          "street",
+          "city",
+          "state",
+          "zip",
+          "urbanization",
+          "compare_with"
+        ],
+        "example": {
+          "address": "350 Fifth Avenue, Suite 3300, New York, NY 10118"
+        }
+      },
+      {
+        "id": "coordinates.lookup",
+        "summary": "Which US county, metro area, census tract, congressional district and school district is this map point in?",
+        "required": [
+          "latitude",
+          "longitude"
+        ],
+        "optional": [],
+        "example": {
+          "latitude": 41.7658,
+          "longitude": -72.6734
+        }
+      }
+    ]
+  },
+  {
     "id": "portal-data-cifor-icraf-org",
     "name": "Center for International Forestry Research (CIFOR) Data Catalog",
     "category": "Data catalogs",
@@ -30622,6 +30662,61 @@
           "kind": "publisher",
           "checked_on": "2026-12-12",
           "report": "verification/portals-20261212T160504886772.jsonl"
+        }
+      }
+    ]
+  },
+  {
+    "id": "france-bodacc",
+    "name": "French Company Notices (BODACC)",
+    "category": "Business & contacts",
+    "website": "https://www.bodacc.fr/pages/annonces-commerciales/",
+    "license": "Licence Ouverte 2.0 (etalab-2.0)",
+    "credit": "Direction de l'information légale et administrative (DILA), BODACC",
+    "operations": [
+      {
+        "id": "notices.search",
+        "summary": "Which French businesses in this town or department opened, closed, were sold or became insolvent, who bought them, and which liquidator or administrator handles the case?",
+        "required": [],
+        "optional": [
+          "events",
+          "trade",
+          "name",
+          "town",
+          "postal_code",
+          "department",
+          "region",
+          "words",
+          "since",
+          "until",
+          "companies_only",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "events": "sold",
+          "trade": "restaurant",
+          "town": "Lyon",
+          "since": "2026-01-01",
+          "companies_only": true,
+          "limit": 2
+        }
+      },
+      {
+        "id": "companies.get",
+        "summary": "What happened to this French company? Shows its dated official notices by SIREN, such as its start, sales, insolvency, managers, accounts and closing.",
+        "required": [
+          "siren"
+        ],
+        "optional": [
+          "events",
+          "oldest_first",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "siren": "552049447",
+          "limit": 3
         }
       }
     ]

@@ -214,6 +214,23 @@
    "exclude": "\\b(?:nonprofits?|private(?:ly)?|uk|europe\\w*|papers?|revenue|vulnerabilit\\w+|cve)\\b"
   },
   {
+   "id": "french_companies",
+   "label": "French businesses opened, sold, insolvent or closed",
+   "ask": "Which restaurants in Lyon were sold this year and for how much",
+   "routes": [
+    "france-bodacc:notices.search",
+    "france-bodacc:companies.get"
+   ],
+   "needs": null,
+   "limits": "France only, from the official legal gazette since 2008. Sales name buyer, seller and often the price. Many change notices carry no address, and about one insolvency notice in eleven has no company number. A sole trader is a private person.",
+   "match": [
+    "\\b(?:france|french|lyon|marseille|paris|bordeaux|toulouse|nantes|strasbourg|lille|nice)\\b.*\\b(?:insolven\\w+|bankrupt\\w*|liquidat\\w+|sold|bought|changed hands|opened|started|closed|legal notices?|receivership)\\b",
+    "\\b(?:insolven\\w+|bankrupt\\w*|liquidat\\w+|sold|bought|changed hands|opened|closed|legal notices?|receivership)\\b.*\\b(?:france|french|lyon|marseille|paris|bordeaux|toulouse|nantes|strasbourg|lille)\\b",
+    "\\bsiren\\b.*\\b(?:compan(?:y|ies)|business|notices?|insolven\\w*|closed)\\b|\\bbodacc\\b"
+   ],
+   "exclude": "\\b(?:papers?|museum|painting|art|tickets?|house prices?|flats?|apartments?|homes?|tenders?|texas|kentucky|tennessee|stores?|earthquakes?|weather|hiring|jobs?|songs?|albums?|films?)\\b"
+  },
+  {
    "id": "filing_mentions",
    "label": "Public companies that name a vendor or topic",
    "ask": "Which public companies mention Snowflake in annual reports",
@@ -668,6 +685,24 @@
     "\\b(?:business|firm|company|startup) (?:survival|formation|births?|deaths?|dynamism|failure rates?)\\b"
    ],
    "exclude": "\\b(?:population|licen[cs]\\w*|permits?|hiring|unemployment|wages?|salar\\w+|gdp|openings|trials?|patients?|papers?|uk|europe\\w*|canada|funding|raised|bank\\w*|weather|fleets?|trucks?)\\b"
+  },
+  {
+   "id": "address_areas",
+   "label": "County, metro area and districts of a business address",
+   "ask": "Which county and school district is this business address in",
+   "routes": [
+    "census-geocoder:addresses.match",
+    "census-geocoder:coordinates.lookup"
+   ],
+   "needs": null,
+   "limits": "US street addresses, one at a time, with a cleaned-up spelling. A match means the number fits that block. It does not prove that a building or a company is there, and some large campuses are missing.",
+   "match": [
+    "\\b(?:which|what)\\b.*\\b(?:county|metro(?: area)?|school district|congressional district|census tract|territory)\\b.*\\baddress(?:es)?\\b",
+    "\\baddress(?:es)?\\b.*\\b(?:county|metro(?: area)?|school district|congressional district|census tract)\\b",
+    "\\b(?:clean up|standardi[sz]e|normali[sz]e|validate|verify)\\b.*\\b(?:street |business |mailing |company )?address(?:es)?\\b",
+    "\\bsame (?:address|place|building)\\b.*\\baddress|\\baddress(?:es)?\\b.*\\bthe same (?:place|building|address)\\b"
+   ],
+   "exclude": "\\b(?:e-?mails?|ip|web|url|wallet|bitcoin|ethereum|crypto|utility|utilities|uk|british|canad\\w+|worth|assessed|owns?|owner|speech)\\b"
   },
   {
    "id": "chain_stores",

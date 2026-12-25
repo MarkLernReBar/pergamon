@@ -4,7 +4,7 @@ Generated from the live provider registry. Do not edit by hand. Browse the [data
 
 | Category | Providers | Operations | What it covers |
 |---|---:|---:|---|
-| [Business & contacts](#business-contacts) | 34 | 68 | Company directories, startup lists, legal-entity registries, listed contacts, nonprofit records and tax returns, and professional registrations. |
+| [Business & contacts](#business-contacts) | 35 | 70 | Company directories, startup lists, legal-entity registries, listed contacts, nonprofit records and tax returns, and professional registrations. |
 | [Licensing & compliance](#licensing-compliance) | 3 | 4 | Occupational and business licenses, franchise-tax account status and local permit registers. |
 | [Finance & markets](#finance-markets) | 26 | 60 | Company filings and the words inside them, financial statements, banks, exchange rates, crypto, business counts by industry, macro statistics and consumer complaints. |
 | [Government & law](#government-law) | 20 | 34 | Local governments and school districts, legislation, parliaments, courts, regulations, recalls, patents, elections and government publications. |
@@ -16,7 +16,7 @@ Generated from the live provider registry. Do not edit by hand. Browse the [data
 | [Science & space](#science-space) | 3 | 6 | Space launches, missions, satellites and orbital positions. |
 | [Environment & weather](#environment-weather) | 12 | 22 | Weather, forecasts, floods, storms, earthquakes, fires, elevation, water and environmental hazards. |
 | [Maps & geospatial](#maps-geospatial) | 5 | 8 | Geocoding, boundaries, addresses, elevation and public GIS layers. |
-| [Places & travel](#places-travel) | 10 | 18 | Transit, flights, aircraft, lodging, public housing listings and holidays. |
+| [Places & travel](#places-travel) | 11 | 20 | Transit, flights, aircraft, lodging, public housing listings and holidays. |
 | [News & social](#news-social) | 11 | 23 | News coverage, RSS feeds, search trends, community discussions, blogs and social posts. |
 | [Culture & arts](#culture-arts) | 10 | 19 | Museum artworks, music, television, historical advertising and image collections. |
 | [Books & libraries](#books-libraries) | 5 | 9 | Library catalogues, digitised books, archives and bibliographic records. |
@@ -47,6 +47,7 @@ Company directories, startup lists, legal-entity registries, listed contacts, no
 | **FMCSA SAFER Carrier Snapshot** (`fmcsa-safer`) | `carriers.get` | U.S. Government public data; verify authority and insurance on FMCSA before relying on it — Federal Motor Carrier Safety Administration (FMCSA) |
 | **Form 5500 benefit brokers, insurers and plan vendors** (`form5500-services`) | `plans.vendors`, `vendors.clients`, `renewals.search` | U.S. Government Works, https://www.usa.gov/publicdomain/label/1.0/ — U.S. Department of Labor, Form 5500 datasets |
 | **Foursquare Open Source Places (Parquet Lakehouse)** (`foursquare-places`) | `places.search` | Apache-2.0 — Foursquare Open Source Places |
+| **French Company Notices (BODACC)** (`france-bodacc`) | `notices.search`, `companies.get` | Licence Ouverte 2.0 (etalab-2.0) — Direction de l'information légale et administrative (DILA), BODACC |
 | **GLEIF Legal Entities** (`gleif`) | `lei-records.search`, `lei-records.get`, `lei-records.parents` | GLEIF terms; LEI data is public — Global Legal Entity Identifier Foundation |
 | **IP-to-Company Resolution (RIPEstat + PeeringDB)** (`ip-company`) | `ip.lookup` | Public RIPEstat and PeeringDB routing/registry metadata. — RIPE NCC RIPEstat & PeeringDB |
 | **IRS tax preparers** (`irs-tax-preparers`) | `preparers.search`, `firms.search`, `areas.rank` | The IRS page states no license and no condition of use. It says the information 'is provided by the Internal Revenue Service under the Freedom of Information Act'. For holders who get unwanted email solicitations, the IRS points to Federal Trade Commission guidance on the CAN-SPAM Act of 2003. — Internal Revenue Service, PTIN information under the FOIA |
@@ -286,6 +287,7 @@ Transit, flights, aircraft, lodging, public housing listings and holidays.
 |---|---|---|
 | **adsb.lol** (`adsb-lol`) | `aircraft.nearby` | adsb.lol open data terms (community ADS-B feeders) — adsb.lol community ADS-B feeders |
 | **All the Places store locations** (`all-the-places`) | `brands.search`, `locations.search`, `brands.counts`, `brands.changes` | CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/ — All the Places. Categories from the Name Suggestion Index, BSD-3-Clause. Map counts from OpenStreetMap contributors. |
+| **Census Geocoder** (`census-geocoder`) | `addresses.match`, `coordinates.lookup` | U.S. Government work. The Census Bureau states that you are free to reproduce census materials and asks to be cited as the source. No warranty. — Source: U.S. Census Bureau, Census Geocoder |
 | **CityBikes** (`citybikes`) | `networks.search` | CityBikes API terms (free, attribution required) — CityBikes (api.citybik.es) and individual bike-share operators |
 | **MBTA** (`mbta`) | `vehicles.by_route` | Massachusetts Bay Transportation Authority open data; free keyless API tier — Massachusetts Bay Transportation Authority |
 | **Nager.Date Public Holidays** (`nagerdate`) | `holidays.list`, `countries.list` | Nager.Date API terms — Nager.Date |

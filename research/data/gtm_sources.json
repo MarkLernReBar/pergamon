@@ -427,50 +427,6 @@
    ]
   },
   {
-   "id": "bodacc",
-   "name": "France BODACC legal notices",
-   "tier": 2,
-   "value": {
-    "company": 3,
-    "contact": 1,
-    "market": 1
-   },
-   "effort": 1,
-   "integration": "route:portal-www-bodacc-fr:records.query",
-   "access": "keyless",
-   "category": "Data catalogs",
-   "why": "New companies, sales of businesses, insolvencies and closures in France every working day. SIREN joins to the French register already installed.",
-   "limits": "The portal is installed, but nothing in the sales map points to it.",
-   "license": "Licence Ouverte 2.0 (confirm)",
-   "evidence": "unverified",
-   "evidence_url": "https://www.bodacc.fr",
-   "facts": [],
-   "closes": [],
-   "new_fact": "Insolvencies, sales and new companies in France",
-   "joins": [
-    "siren"
-   ],
-   "people": "none",
-   "operations": [
-    {
-     "capability": "records.query",
-     "kind": "event",
-     "fields": {
-      "name": "familleavis_lib",
-      "start_at": "dateparution",
-      "location": "ville",
-      "organizer": "commercant"
-     },
-     "identifiers": {
-      "siren": "registre"
-     },
-     "attributes": {
-      "court": "tribunal"
-     }
-    }
-   ]
-  },
-  {
    "id": "more-job-boards",
    "name": "More employer job boards",
    "tier": 1,
@@ -1977,7 +1933,7 @@
    "access": "keyless",
    "category": "Procurement & spending",
    "why": "Open Canadian federal tenders with buyer contacts, and the federal corporation list.",
-   "limits": "The corporation list is on the installed Canada portal. The tender files are separate.",
+   "limits": "The corporation list is on the installed Canada portal. The tender files are separate. The robots.txt of canadabuys.canada.ca disallows every client except two search engines, so the tender files are not built. Ask CanadaBuys for permission first.",
    "license": "Open Government Licence - Canada",
    "evidence": "unverified",
    "evidence_url": "https://canadabuys.canada.ca/en/tender-opportunities",
@@ -3920,54 +3876,6 @@
      "attributes": {
       "sponsor": "sponsor",
       "height": "height"
-     }
-    }
-   ]
-  },
-  {
-   "id": "census-geocoder",
-   "name": "US Census address matcher",
-   "tier": 2,
-   "value": {
-    "company": 2,
-    "contact": 0,
-    "market": 2
-   },
-   "effort": 1,
-   "integration": "new",
-   "access": "keyless",
-   "category": "Maps & geospatial",
-   "why": "Standardizes an address and returns its county and census area. Supports territory assignment and joins on address, which several sources here rely on.",
-   "limits": "US only. Send business addresses only. Never upload a user's list without asking.",
-   "license": "US government work",
-   "evidence": "unverified",
-   "evidence_url": "https://geocoding.geo.census.gov/geocoder/",
-   "facts": [
-    "property"
-   ],
-   "closes": [],
-   "joins": [
-    "address",
-    "fips"
-   ],
-   "people": "none",
-   "operations": [
-    {
-     "capability": "addresses.match",
-     "kind": "place",
-     "fields": {
-      "name": "matchedAddress",
-      "address": "matchedAddress",
-      "latitude": "coordinates.y",
-      "longitude": "coordinates.x",
-      "place_type": "=address"
-     },
-     "identifiers": {
-      "tiger_line_id": "tigerLine.tigerLineId"
-     },
-     "attributes": {
-      "county_fips": "COUNTY",
-      "state_fips": "STATE"
      }
     }
    ]

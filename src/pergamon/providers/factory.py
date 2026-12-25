@@ -36,6 +36,7 @@ from pergamon.providers import (
     fedramp,
     finance_sources,
     fleet_sales,
+    france_notices,
     hiring_sources,
     ip_company,
     job_titles,
@@ -67,6 +68,7 @@ from pergamon.providers import (
     trending_searches,
     uk_company_lists,
     uk_tenders,
+    us_addresses,
     us_reports,
     version_docs,
     washington_bills,
@@ -256,6 +258,8 @@ def build_adapters(settings: Settings, http: HttpGateway) -> list[SourceAdapter]
         store_locations,
         wordpress_plugins,
         federal_registers,
+        france_notices,
+        us_addresses,
     ):
         adapters.extend(module.build_adapters(settings, http))
     adapters.extend(lakehouse.build_adapters(settings.lakehouse_dir))

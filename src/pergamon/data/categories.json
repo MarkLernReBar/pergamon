@@ -41,7 +41,9 @@
         "importer",
         "exporter",
         "company register",
-        "registered agent"
+        "registered agent",
+        "insolvency",
+        "business sales"
       ],
       "example_question": "Find a company's public directory profile, phone and listed contacts.",
       "providers": [
@@ -78,7 +80,8 @@
         "irs-tax-preparers",
         "uk-company-lists",
         "state-company-registers",
-        "faa-aircraft"
+        "faa-aircraft",
+        "france-bodacc"
       ]
     },
     {
@@ -515,7 +518,9 @@
         "location",
         "store locations",
         "chain stores",
-        "store openings"
+        "store openings",
+        "geocoding",
+        "address"
       ],
       "example_question": "Check flights or vehicles a nearby aircraft, transit vehicles, lodging or public housing.",
       "providers": [
@@ -528,7 +533,8 @@
         "swiss-transport",
         "tfl",
         "nagerdate",
-        "all-the-places"
+        "all-the-places",
+        "census-geocoder"
       ]
     },
     {

@@ -823,7 +823,7 @@
         "results": [
           "coingecko/crypto.price",
           "open-prices/prices.search",
-          "uk-land-registry/house_prices.search"
+          "coinpaprika/crypto.global"
         ],
         "rank": 1,
         "correct": true
@@ -1333,7 +1333,7 @@
         "results": [
           "openmeteo/forecast.get",
           "openmeteo/geocoding.search",
-          "opentopodata/elevation.get"
+          "census-geocoder/coordinates.lookup"
         ],
         "rank": 1,
         "correct": true
@@ -1408,7 +1408,7 @@
         "results": [
           "photon/places.reverse",
           "openmeteo/geocoding.search",
-          "openmeteo/forecast.get"
+          "census-geocoder/coordinates.lookup"
         ],
         "rank": 1,
         "correct": true
@@ -1421,8 +1421,8 @@
         ],
         "results": [
           "openmeteo/geocoding.search",
-          "openmeteo/forecast.get",
-          "photon/places.reverse"
+          "census-geocoder/coordinates.lookup",
+          "openmeteo/forecast.get"
         ],
         "rank": 1,
         "correct": true
@@ -1933,7 +1933,7 @@
         "results": [
           "photon/places.reverse",
           "openmeteo/geocoding.search",
-          "fema-nfhl/flood_zones.lookup"
+          "census-geocoder/coordinates.lookup"
         ],
         "rank": 2,
         "correct": true
@@ -2107,8 +2107,8 @@
         ],
         "results": [
           "fr-recherche-entreprises/companies.search",
-          "fr-recherche-entreprises/companies.get",
-          "fr-recherche-entreprises/companies.market"
+          "france-bodacc/notices.search",
+          "france-bodacc/companies.get"
         ],
         "rank": 1,
         "correct": true
@@ -3061,7 +3061,7 @@
         "results": [
           "photon/places.reverse",
           "openmeteo/geocoding.search",
-          "openmeteo/forecast.get"
+          "census-geocoder/coordinates.lookup"
         ],
         "rank": 2,
         "correct": true
@@ -3074,7 +3074,7 @@
         "results": [
           "opentopodata/elevation.get",
           "adsb-lol/aircraft.nearby",
-          "fema-nfhl/flood_zones.lookup"
+          "census-geocoder/coordinates.lookup"
         ],
         "rank": 1,
         "correct": true

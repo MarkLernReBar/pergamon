@@ -522,6 +522,7 @@ def _related(item: Primitive) -> list[ExecuteRequest]:
 _NOTED_SOURCES = frozenset({
     "fmcsa-fleets", "sec-form-d", "census-business-counts", "census-government-units",
     "dotgov-domains", "fedramp-marketplace", "cms-ownership", "sec-fulltext", "sam-opportunities",
+    "france-bodacc", "census-geocoder",
     "fda-device-registrations", "all-the-places", "wordpress-plugins",
     "pcaob-form-ap", "us-schools", "state-company-registers",
     "uk-company-lists", "uk-find-a-tender",
@@ -730,6 +731,16 @@ _SOURCE_FACTS = {
         "place_of_performance", "contacts", "solicitation_number", "dba_name", "cage_code",
         "registered", "registration_expires", "excluded_from_contracts", "website",
         "primary_naics", "business_types", "sba_certifications",
+    ),
+    "france-bodacc": (
+        "event", "published_on", "kind", "name", "town", "postal_code", "department_name",
+        "price_eur", "parties", "businesses", "court", "legal_form", "address", "managers",
+        "managers_label", "activity", "registered_in", "notices_by_kind", "deed",
+    ),
+    "census-geocoder": (
+        "county", "city", "state", "metro_area", "congressional_district", "school_districts",
+        "state_senate_district", "state_house_district", "county_subdivision", "census_tract",
+        "zip_area",
     ),
     "osha-ita": (
         "establishment_name", "annual_average_employees", "total_hours_worked", "year_filing_for",

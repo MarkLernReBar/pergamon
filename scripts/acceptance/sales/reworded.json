@@ -149,5 +149,11 @@
  {"question": "which locations did this restaurant chain open or close this year", "routes": ["all-the-places:brands.changes"]},
  {"question": "where are this brand's stores in Chicago", "routes": ["all-the-places:locations.search"]},
  {"question": "WordPress form plugins with over 100,000 installs", "routes": ["wordpress-plugins:plugins.search"]},
- {"question": "companies that make WordPress security plugins", "routes": ["wordpress-plugins:makers.search"]}
+ {"question": "companies that make WordPress security plugins", "routes": ["wordpress-plugins:makers.search"]},
+ {"question": "French bakeries that went into liquidation this month", "routes": ["france-bodacc:notices.search"]},
+ {"question": "who bought this restaurant in Bordeaux and what was the price when it was sold", "routes": ["france-bodacc:notices.search"]},
+ {"question": "legal notices for a French company by SIREN", "routes": ["france-bodacc:companies.get", "france-bodacc:notices.search"]},
+ {"question": "what metro area is this office address in", "routes": ["census-geocoder:addresses.match"]},
+ {"question": "standardize a company address in Chicago", "routes": ["census-geocoder:addresses.match"]},
+ {"question": "are these two addresses the same building", "routes": ["census-geocoder:addresses.match"]}
 ]

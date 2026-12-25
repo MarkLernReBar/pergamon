@@ -1,0 +1,2067 @@
+[
+  {
+    "id": "automotive-recyclers-association",
+    "name": "Automotive Recyclers Association members",
+    "publisher": "Automotive Recyclers Association",
+    "homepage": "https://directory.a-r-a.org/",
+    "kind": "association",
+    "country": "WORLD",
+    "industries": {
+      "423140": {
+        "words": [
+          "auto recyclers",
+          "salvage yards",
+          "junk yards",
+          "auto dismantlers",
+          "used auto parts"
+        ]
+      },
+      "42314": {
+        "words": [
+          "heavy truck salvage yards",
+          "truck dismantlers",
+          "used truck parts"
+        ],
+        "where": {
+          "gd_membercategory": [
+            "33",
+            "35"
+          ]
+        }
+      },
+      "4231": {
+        "words": [
+          "self service auto salvage yards",
+          "U pull it yards",
+          "pick your part yards"
+        ],
+        "where": {
+          "gd_membercategory": [
+            "32",
+            "37"
+          ]
+        }
+      }
+    },
+    "preset": "geodirectory",
+    "base": "https://directory.a-r-a.org/wp-json/geodir/v2/members",
+    "always": [
+      "name",
+      "city"
+    ],
+    "limits": "Members only, so many yards are missing. The list gives no phone number. Most members are in the United States and Canada.",
+    "counted": 821,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "hoamanagement-com",
+    "name": "HOAManagement.com company directory",
+    "publisher": "HOAManagement.com",
+    "homepage": "https://www.hoamanagement.com/",
+    "kind": "marketplace",
+    "country": "US",
+    "industries": {
+      "531311": {
+        "words": [
+          "HOA management companies",
+          "community association managers",
+          "condo management companies",
+          "homeowners association management"
+        ]
+      }
+    },
+    "preset": "geodirectory",
+    "base": "https://www.hoamanagement.com/wp-json/geodir/v2/companies",
+    "columns": {
+      "phone": {
+        "source": [
+          "phone_number"
+        ],
+        "blank": [
+          "0"
+        ]
+      }
+    },
+    "pages": {
+      "params": {
+        "_fields": "id,title,link,street,city,region,zip,country,website,email,phone_number,post_category"
+      }
+    },
+    "always": [
+      "name",
+      "city"
+    ],
+    "limits": "A small commercial directory. Listed companies are not checked by a government office.",
+    "counted": 224,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "hoamanagement-com-vendors",
+    "name": "HOAManagement.com vendor directory",
+    "publisher": "HOAManagement.com",
+    "homepage": "https://www.hoamanagement.com/vendors/",
+    "kind": "marketplace",
+    "country": "US",
+    "industries": {
+      "5617": {
+        "words": [
+          "HOA vendors",
+          "HOA service companies",
+          "community association vendors"
+        ]
+      },
+      "561730": {
+        "words": [
+          "HOA landscapers",
+          "landscaping companies",
+          "tree service companies"
+        ],
+        "where": {
+          "gd_vendorscategory": [
+            "531",
+            "549"
+          ]
+        }
+      },
+      "238160": {
+        "words": [
+          "roofing contractors",
+          "roofers"
+        ],
+        "where": {
+          "gd_vendorscategory": [
+            "510"
+          ]
+        }
+      },
+      "238320": {
+        "words": [
+          "painting contractors",
+          "commercial painters"
+        ],
+        "where": {
+          "gd_vendorscategory": [
+            "524",
+            "525"
+          ]
+        }
+      },
+      "236118": {
+        "words": [
+          "maintenance and restoration contractors",
+          "general contractors"
+        ],
+        "where": {
+          "gd_vendorscategory": [
+            "509",
+            "537",
+            "559"
+          ]
+        }
+      },
+      "238220": {
+        "words": [
+          "HVAC contractors",
+          "plumbing contractors"
+        ],
+        "where": {
+          "gd_vendorscategory": [
+            "534",
+            "523",
+            "552"
+          ]
+        }
+      },
+      "238990": {
+        "words": [
+          "paving contractors",
+          "fence contractors",
+          "paver installers"
+        ],
+        "where": {
+          "gd_vendorscategory": [
+            "547",
+            "553",
+            "555"
+          ]
+        }
+      },
+      "561612": {
+        "words": [
+          "security companies",
+          "security patrol companies"
+        ],
+        "where": {
+          "gd_vendorscategory": [
+            "519",
+            "520",
+            "521"
+          ]
+        }
+      },
+      "561720": {
+        "words": [
+          "janitorial companies",
+          "commercial cleaning companies"
+        ],
+        "where": {
+          "gd_vendorscategory": [
+            "529",
+            "530"
+          ]
+        }
+      },
+      "561790": {
+        "words": [
+          "pool service companies",
+          "pressure washing companies"
+        ],
+        "where": {
+          "gd_vendorscategory": [
+            "557",
+            "507"
+          ]
+        }
+      },
+      "562111": {
+        "words": [
+          "waste haulers",
+          "garbage collection companies"
+        ],
+        "where": {
+          "gd_vendorscategory": [
+            "565",
+            "569"
+          ]
+        }
+      },
+      "524210": {
+        "words": [
+          "HOA insurance agencies"
+        ],
+        "where": {
+          "gd_vendorscategory": [
+            "550"
+          ]
+        }
+      },
+      "522310": {
+        "words": [
+          "HOA lenders",
+          "HOA loan companies"
+        ],
+        "where": {
+          "gd_vendorscategory": [
+            "561"
+          ]
+        }
+      },
+      "541618": {
+        "words": [
+          "reserve study companies"
+        ],
+        "where": {
+          "gd_vendorscategory": [
+            "535"
+          ]
+        }
+      },
+      "513210": {
+        "words": [
+          "HOA software companies"
+        ],
+        "where": {
+          "gd_vendorscategory": [
+            "536"
+          ]
+        }
+      }
+    },
+    "preset": "geodirectory",
+    "base": "https://www.hoamanagement.com/wp-json/geodir/v2/vendors",
+    "columns": {
+      "phone": {
+        "source": [
+          "phone_number"
+        ],
+        "blank": [
+          "0"
+        ]
+      }
+    },
+    "pages": {
+      "params": {
+        "_fields": "id,title,link,street,city,region,zip,country,website,email,phone_number,post_category"
+      }
+    },
+    "always": [
+      "name"
+    ],
+    "limits": "A small commercial directory. Most vendors serve wider areas than their own address shows. Some have no address.",
+    "counted": 113,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "hoamanagement-com-lawyers",
+    "name": "HOAManagement.com HOA law firms",
+    "publisher": "HOAManagement.com",
+    "homepage": "https://www.hoamanagement.com/lawyers/",
+    "kind": "marketplace",
+    "country": "US",
+    "industries": {
+      "541110": {
+        "words": [
+          "HOA law firms",
+          "condo association attorneys",
+          "community association lawyers"
+        ]
+      }
+    },
+    "preset": "geodirectory",
+    "base": "https://www.hoamanagement.com/wp-json/geodir/v2/lawyers",
+    "columns": {
+      "phone": "phone"
+    },
+    "pages": {
+      "params": {
+        "_fields": "id,title,link,street,city,region,zip,country,website,email,phone,post_category"
+      }
+    },
+    "always": [
+      "name",
+      "city"
+    ],
+    "limits": "A small commercial directory. Many law firms that work for associations are missing.",
+    "counted": 53,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "canadian-association-of-movers",
+    "name": "Canadian Association of Movers members",
+    "publisher": "Canadian Association of Movers",
+    "homepage": "https://www.mover.net/member-directory",
+    "kind": "association",
+    "country": [
+      "CA",
+      "US"
+    ],
+    "industries": {
+      "484210": {
+        "words": [
+          "moving companies",
+          "movers",
+          "household goods movers",
+          "van lines"
+        ]
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://www.mover.net/member-directory",
+    "key_column": {
+      "source": [
+        "a@href"
+      ],
+      "pattern": "node/(\\d+)"
+    },
+    "name_column": "a",
+    "columns": {
+      "address.street": ".address-line1",
+      "address.city": ".locality",
+      "address.region": ".administrative-area",
+      "address.postal_code": ".postal-code",
+      "address.country": ".country",
+      "source_url": "a@href"
+    },
+    "pages": {
+      "rows": "div.member-directory-row",
+      "frame": "div.view-id-member_directory",
+      "next": "page",
+      "first": 0,
+      "size": 10,
+      "more": "li.pager__item--next a",
+      "last": "li.pager__item--last a",
+      "filters": {
+        "query": {
+          "param": "title",
+          "loose": true
+        }
+      },
+      "max_per_call": 5
+    },
+    "item": {
+      "url": "https://www.mover.net/node/{key}",
+      "columns": {
+        "name": "h2 .field--name-title",
+        "phone": ".field--name-field-phone-number .field__item",
+        "email": ".field--name-field-email-address .field__item",
+        "website": ".field--name-field-website-url a@href",
+        "address.street": ".address-line1",
+        "address.city": ".locality",
+        "address.region": ".administrative-area",
+        "address.postal_code": ".postal-code",
+        "address.country": ".country",
+        "services": ".field--name-field-new-services .field__item"
+      }
+    },
+    "always": [
+      "name",
+      "city"
+    ],
+    "limits": "Phone, website and email are on the page of one company, so use listings.get. The site cannot filter by place, so a place search reads page after page.",
+    "counted": 366,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "canadian-association-of-movers-suppliers",
+    "name": "Canadian Association of Movers suppliers",
+    "publisher": "Canadian Association of Movers",
+    "homepage": "https://www.mover.net/supplier-members",
+    "kind": "association",
+    "country": [
+      "CA",
+      "US"
+    ],
+    "industries": {
+      "423830": {
+        "words": [
+          "moving company suppliers",
+          "moving equipment suppliers",
+          "suppliers to movers"
+        ]
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://www.mover.net/supplier-members",
+    "key_column": "h6",
+    "name_column": "h6",
+    "columns": {
+      "phone": ".modal-phone",
+      "email": ".modal-email",
+      "website": ".modal-link a@href",
+      "address.street": ".address-line1",
+      "address.city": ".locality",
+      "address.region": ".administrative-area",
+      "address.postal_code": ".postal-code",
+      "address.country": ".country",
+      "services": {
+        "source": [
+          ".modal-info p.mt-2"
+        ],
+        "pattern": "^Category: ?([^/]+)",
+        "case": "lower"
+      },
+      "facts.area_served": {
+        "source": [
+          ".modal-info p.mt-2"
+        ],
+        "pattern": "^Area Served: ?(.+)$"
+      }
+    },
+    "pages": {
+      "rows": ".view-suppliers .modal-content",
+      "frame": ".view-suppliers",
+      "next": "none"
+    },
+    "always": [
+      "name",
+      "services"
+    ],
+    "limits": "Firms that sell to movers: supplies, trucks, software, insurance and more. The site gives a category as text, so all come as one trade.",
+    "counted": 48,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "canadian-association-of-movers-affiliates",
+    "name": "Canadian Association of Movers move managers",
+    "publisher": "Canadian Association of Movers",
+    "homepage": "https://www.mover.net/affiliate-members",
+    "kind": "association",
+    "country": [
+      "CA",
+      "US"
+    ],
+    "industries": {
+      "812990": {
+        "words": [
+          "move management companies",
+          "senior move managers",
+          "relocation services"
+        ]
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://www.mover.net/affiliate-members",
+    "key_column": "h6",
+    "name_column": "h6",
+    "columns": {
+      "phone": ".modal-phone",
+      "email": ".modal-email",
+      "website": ".modal-link a@href",
+      "address.street": ".address-line1",
+      "address.city": ".locality",
+      "address.region": ".administrative-area",
+      "address.postal_code": ".postal-code",
+      "address.country": ".country",
+      "services": {
+        "source": [
+          ".modal-info p.mt-2"
+        ],
+        "pattern": "^Category: ?([^/]+)",
+        "case": "lower"
+      },
+      "facts.area_served": {
+        "source": [
+          ".modal-info p.mt-2"
+        ],
+        "pattern": "^Area Served: ?(.+)$"
+      }
+    },
+    "pages": {
+      "rows": ".modal-content",
+      "frame": ".affiliate--page",
+      "next": "none"
+    },
+    "always": [
+      "name",
+      "services"
+    ],
+    "limits": "A very short list. These firms plan and manage moves and most do not own trucks.",
+    "counted": 6,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "findrentals-managers",
+    "name": "FindRentals vacation rental managers",
+    "publisher": "Find Rentals",
+    "homepage": "https://www.findrentals.com/vacation-rental-managers",
+    "kind": "marketplace",
+    "country": "US",
+    "industries": {
+      "531311": {
+        "words": [
+          "vacation rental managers",
+          "vacation rental companies",
+          "short term rental managers"
+        ]
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://www.findrentals.com/vacation-rental-managers/north-america/united-states/l1905613",
+    "key_column": {
+      "source": [
+        "h2.fr-manager-directory-title a@href"
+      ],
+      "pattern": "vacation-rental-manager/(.+/m\\d+)$"
+    },
+    "name_column": "h2.fr-manager-directory-title a",
+    "columns": {
+      "website": {
+        "source": [
+          "a.aw-booknow-click@href"
+        ],
+        "pattern": "^([^?]+)"
+      },
+      "size.rental_units": {
+        "source": [
+          ".fr-manager-directory-meta a strong"
+        ],
+        "pattern": "^([\\d,]+)$"
+      },
+      "address.region": {
+        "source": [
+          ".fr-manager-rental-location"
+        ],
+        "pattern": "\\b(Alabama|Alaska|Arizona|Arkansas|California|Colorado|Connecticut|Delaware|Florida|Georgia|Hawaii|Idaho|Illinois|Indiana|Iowa|Kansas|Kentucky|Louisiana|Maine|Maryland|Massachusetts|Michigan|Minnesota|Mississippi|Missouri|Montana|Nebraska|Nevada|New Hampshire|New Jersey|New Mexico|New York|North Carolina|North Dakota|Ohio|Oklahoma|Oregon|Pennsylvania|Rhode Island|South Carolina|South Dakota|Tennessee|Texas|Utah|Vermont|West Virginia|Virginia|Washington|Wisconsin|Wyoming)$"
+      },
+      "facts.rental_places": ".fr-manager-rental-location",
+      "facts.member_since": {
+        "source": [
+          ".fr-manager-directory-meta span"
+        ],
+        "pattern": "Member Since (\\d{4})"
+      },
+      "facts.about": ".fr-manager-directory-description",
+      "source_url": "h2.fr-manager-directory-title a@href"
+    },
+    "pages": {
+      "rows": "article.fr-manager-directory-card",
+      "frame": "h2:-soup-contains(\"Vacation Rental Managers in\")",
+      "next": "page",
+      "size": 15,
+      "total": ".modal-body strong.fr-orange"
+    },
+    "item": {
+      "url": "https://www.findrentals.com/vacation-rental-manager/{key}",
+      "columns": {
+        "name": "h2",
+        "phone": "meta[itemprop=telephone]@content",
+        "website": {
+          "source": [
+            "a.aw-website-click@href"
+          ],
+          "pattern": "^([^?]+)"
+        }
+      }
+    },
+    "always": [
+      "name",
+      "region"
+    ],
+    "limits": "Managers who list on this site. The state is where their first shown rental is, not their office. No office address, so a city search finds nothing. The phone is on the page of one company, so use listings.get.",
+    "counted": 181,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "texas-self-storage-association-vendors",
+    "name": "Texas Self Storage Association vendors",
+    "publisher": "Texas Self Storage Association",
+    "homepage": "https://www.txssa.org/Online/Vendor-Locator/Vendor-Locator-EMS.aspx",
+    "kind": "association",
+    "country": "US",
+    "industries": {
+      "236220": {
+        "words": [
+          "self storage builders",
+          "metal building contractors",
+          "commercial general contractors"
+        ],
+        "where": {
+          "CODE": [
+            "210",
+            "212",
+            "450",
+            "207"
+          ]
+        }
+      },
+      "332321": {
+        "words": [
+          "self storage door suppliers",
+          "commercial door companies"
+        ],
+        "where": {
+          "CODE": [
+            "270",
+            "275",
+            "280"
+          ]
+        }
+      },
+      "561621": {
+        "words": [
+          "self storage security companies",
+          "access control companies",
+          "gate and camera installers"
+        ],
+        "where": {
+          "CODE": [
+            "110",
+            "520",
+            "340",
+            "400"
+          ]
+        }
+      },
+      "531312": {
+        "words": [
+          "self storage management companies"
+        ],
+        "where": {
+          "CODE": [
+            "440"
+          ]
+        }
+      },
+      "531210": {
+        "words": [
+          "self storage brokers",
+          "commercial real estate brokers"
+        ],
+        "where": {
+          "CODE": [
+            "190"
+          ]
+        }
+      },
+      "522310": {
+        "words": [
+          "self storage lenders",
+          "commercial mortgage brokers"
+        ],
+        "where": {
+          "CODE": [
+            "330"
+          ]
+        }
+      },
+      "524210": {
+        "words": [
+          "self storage insurance agencies",
+          "tenant insurance companies"
+        ],
+        "where": {
+          "CODE": [
+            "360",
+            "370"
+          ]
+        }
+      },
+      "513210": {
+        "words": [
+          "self storage software companies"
+        ],
+        "where": {
+          "CODE": [
+            "230",
+            "245"
+          ]
+        }
+      },
+      "541810": {
+        "words": [
+          "self storage marketing agencies",
+          "web design companies"
+        ],
+        "where": {
+          "CODE": [
+            "430",
+            "570"
+          ]
+        }
+      },
+      "541310": {
+        "words": [
+          "self storage architects",
+          "building design firms"
+        ],
+        "where": {
+          "CODE": [
+            "145",
+            "200"
+          ]
+        }
+      },
+      "541330": {
+        "words": [
+          "engineering firms"
+        ],
+        "where": {
+          "CODE": [
+            "303"
+          ]
+        }
+      },
+      "541110": {
+        "words": [
+          "self storage law firms"
+        ],
+        "where": {
+          "CODE": [
+            "385"
+          ]
+        }
+      },
+      "541213": {
+        "words": [
+          "property tax consultants"
+        ],
+        "where": {
+          "CODE": [
+            "486",
+            "539"
+          ]
+        }
+      },
+      "541611": {
+        "words": [
+          "self storage consultants",
+          "feasibility study firms"
+        ],
+        "where": {
+          "CODE": [
+            "250",
+            "310"
+          ]
+        }
+      },
+      "238160": {
+        "words": [
+          "commercial roofers",
+          "roofing contractors"
+        ],
+        "where": {
+          "CODE": [
+            "510"
+          ]
+        }
+      },
+      "238320": {
+        "words": [
+          "painting contractors",
+          "building refinishers"
+        ],
+        "where": {
+          "CODE": [
+            "476",
+            "487",
+            "275"
+          ]
+        }
+      },
+      "238220": {
+        "words": [
+          "HVAC contractors",
+          "climate control companies"
+        ],
+        "where": {
+          "CODE": [
+            "220"
+          ]
+        }
+      },
+      "238990": {
+        "words": [
+          "paving contractors",
+          "fence contractors"
+        ],
+        "where": {
+          "CODE": [
+            "478",
+            "320"
+          ]
+        }
+      },
+      "339950": {
+        "words": [
+          "sign companies",
+          "banner companies"
+        ],
+        "where": {
+          "CODE": [
+            "530"
+          ]
+        }
+      },
+      "423840": {
+        "words": [
+          "moving supplies",
+          "packing supplies"
+        ],
+        "where": {
+          "CODE": [
+            "470"
+          ]
+        }
+      },
+      "561990": {
+        "words": [
+          "storage auction companies"
+        ],
+        "where": {
+          "CODE": [
+            "160"
+          ]
+        }
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://www.txssa.org/Online/Vendor-Locator/buyerguideems.aspx",
+    "key_column": [
+      "td:first-child h4"
+    ],
+    "name_column": "td:first-child h4",
+    "columns": {
+      "website": "td:first-child a@href",
+      "phone": {
+        "source": [
+          "td:first-child"
+        ],
+        "pattern": "Phone: ([\\d(][\\d ().x-]{8,})"
+      },
+      "address.region": {
+        "source": [
+          "td:first-child"
+        ],
+        "pattern": ", ([A-Z]{2}) \\d{5}"
+      },
+      "address.postal_code": {
+        "source": [
+          "td:first-child"
+        ],
+        "pattern": ", [A-Z]{2} (\\d{5}(?:-\\d{4})?)"
+      },
+      "address.street": {
+        "source": [
+          "td:first-child@lines"
+        ],
+        "pattern": "^[^|]+ \\| (.+?) \\| [^|]+, [A-Z]{2} \\d{5}"
+      },
+      "address.city": {
+        "source": [
+          "td:first-child@lines"
+        ],
+        "pattern": "\\| ([^|,]+), [A-Z]{2} (?:\\d{5}|[A-Z]\\d[A-Z])"
+      }
+    },
+    "pages": {
+      "rows": "tr[id*=NewQueryMenuCommon]",
+      "frame": "tr[id*=CategoryTitle]",
+      "next": "none"
+    },
+    "always": [
+      "name",
+      "phone"
+    ],
+    "limits": "Firms that sell to self storage owners, in Texas and elsewhere. They are grouped by the categories of the association. Read one trade at a time.",
+    "only_trades": true
+  },
+  {
+    "id": "painting-contractors-association",
+    "name": "Painting Contractors Association members",
+    "publisher": "Painting Contractors Association",
+    "homepage": "https://www.pcapainted.org/member-directory/",
+    "kind": "association",
+    "country": [
+      "US",
+      "CA"
+    ],
+    "industries": {
+      "238320": {
+        "words": [
+          "painting contractors",
+          "painters",
+          "house painters",
+          "commercial painters"
+        ]
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://www.pcapainted.org/member-directory/",
+    "key_column": [
+      {
+        "source": [
+          ".dud_line_1"
+        ],
+        "pattern": "(?i)^Company: ?(?!(?:self|none|n/?a)$)(.+)$"
+      },
+      ".dud_field_city_st_zip"
+    ],
+    "name_column": {
+      "source": [
+        ".dud_line_1"
+      ],
+      "pattern": "(?i)^Company: ?(?!(?:self|none|n/?a)$)(.+)$"
+    },
+    "columns": {
+      "address.city": {
+        "source": [
+          ".dud_field_city_st_zip"
+        ],
+        "pattern": "^(.+?),? [A-Za-z]{2} [\\dA-Za-z]",
+        "case": "title"
+      },
+      "address.region": {
+        "source": [
+          ".dud_field_city_st_zip"
+        ],
+        "pattern": " ([A-Za-z]{2}) [\\dA-Za-z][\\w -]*$",
+        "case": "upper"
+      },
+      "address.postal_code": {
+        "source": [
+          ".dud_field_city_st_zip"
+        ],
+        "pattern": " [A-Za-z]{2} (\\d{5}(?:-\\d{4})?|[A-Za-z]\\d[A-Za-z] ?\\d[A-Za-z]\\d)$",
+        "case": "upper"
+      },
+      "address.country": ".dud_field_country",
+      "services": {
+        "source": [
+          ".dud_line_2"
+        ],
+        "pattern": "^Sector: ?(.+)$",
+        "values": {
+          "residential-commercial": "residential and commercial",
+          "commercial-residential": "residential and commercial"
+        }
+      }
+    },
+    "companies_only": [
+      {
+        "column": ".dud_line_1",
+        "op": "starts_with",
+        "value": "Company:"
+      }
+    ],
+    "pages": {
+      "rows": "div.dir-listing",
+      "frame": "#dud_user_srch",
+      "next": "page",
+      "param": "dud_page_number_clicked",
+      "size": 10,
+      "params": {
+        "dud_user_srch_key": "mepr-address-state"
+      },
+      "each": {
+        "letter": {
+          "A": "A",
+          "B": "B",
+          "C": "C",
+          "D": "D",
+          "E": "E",
+          "F": "F",
+          "G": "G",
+          "H": "H",
+          "I": "I",
+          "J": "J",
+          "K": "K",
+          "L": "L",
+          "M": "M",
+          "N": "N",
+          "O": "O",
+          "P": "P",
+          "Q": "Q",
+          "R": "R",
+          "S": "S",
+          "T": "T",
+          "U": "U",
+          "V": "V",
+          "W": "W",
+          "X": "X",
+          "Y": "Y",
+          "Z": "Z"
+        }
+      },
+      "filters": {
+        "region": {
+          "param": "dud_user_srch_val",
+          "style": "code"
+        }
+      }
+    },
+    "always": [
+      "name",
+      "city"
+    ],
+    "limits": "The site lists member people. Only their company is shown, and people without one are left out. Some sole owners use their own name as the company name. No phone, website or street. A state search misses members who wrote their state in full. It also reads the same rows again for each letter, so stop when the ids repeat."
+  },
+  {
+    "id": "kcma-cabinet-manufacturers",
+    "name": "KCMA member cabinet manufacturers",
+    "publisher": "Kitchen Cabinet Manufacturers Association",
+    "homepage": "https://kcma.org/company/manufacturers",
+    "kind": "association",
+    "country": "WORLD",
+    "industries": {
+      "337110": {
+        "words": [
+          "cabinet manufacturers",
+          "kitchen cabinet makers",
+          "bathroom vanity manufacturers"
+        ]
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://kcma.org/company/manufacturers",
+    "key_column": {
+      "source": [
+        ".views-field-title a@href"
+      ],
+      "pattern": "/company/([^/?]+)$"
+    },
+    "name_column": ".views-field-title a",
+    "columns": {
+      "address.street": {
+        "source": [
+          ".views-field-field-address .field-content"
+        ],
+        "pattern": "^(.*), [^,]+, [A-Z]{2} [\\dA-Z]"
+      },
+      "address.city": {
+        "source": [
+          ".views-field-field-address .field-content"
+        ],
+        "pattern": "(?:^|, )([^,]+), [A-Z]{2} [\\dA-Z]"
+      },
+      "address.region": {
+        "source": [
+          ".views-field-field-address .field-content"
+        ],
+        "pattern": ", ([A-Z]{2}) [\\dA-Z]"
+      },
+      "address.postal_code": {
+        "source": [
+          ".views-field-field-address .field-content"
+        ],
+        "pattern": ", [A-Z]{2} (\\d{5}(?:-\\d{4})?|[A-Z]\\d[A-Z] ?\\d[A-Z]\\d)\\b"
+      },
+      "address.country": {
+        "source": [
+          ".views-field-field-address .field-content"
+        ],
+        "pattern": "(?:^|[\\d,] |\\d[A-Z]\\d )([A-Z][a-z]+(?: [A-Z][a-z]+)*)$"
+      },
+      "website": "a.company-teaser__website@href",
+      "source_url": ".views-field-title a@href",
+      "facts.member_type": ".views-field-field-company-type .field-content"
+    },
+    "pages": {
+      "rows": ".company-teaser",
+      "frame": ".company-list",
+      "next": "page",
+      "first": 0,
+      "size": 25,
+      "more": "li.pager__item--next a",
+      "last": "li.pager__item--last a",
+      "filters": {
+        "query": {
+          "param": "company-name",
+          "loose": true
+        }
+      }
+    },
+    "item": {
+      "url": "https://kcma.org/company/{key}",
+      "columns": {
+        "name": "h1",
+        "phone": ".cp-phone-number p",
+        "website": "a.cp-website__button@href",
+        "address.street": {
+          "source": [
+            ".cp-address p"
+          ],
+          "pattern": "^(.*), [^,]+, [A-Z]{2} [\\dA-Z]"
+        },
+        "address.city": {
+          "source": [
+            ".cp-address p"
+          ],
+          "pattern": "(?:^|, )([^,]+), [A-Z]{2} [\\dA-Z]"
+        },
+        "address.region": {
+          "source": [
+            ".cp-address p"
+          ],
+          "pattern": ", ([A-Z]{2}) [\\dA-Z]"
+        },
+        "address.postal_code": {
+          "source": [
+            ".cp-address p"
+          ],
+          "pattern": ", [A-Z]{2} (\\d{5}(?:-\\d{4})?|[A-Z]\\d[A-Z] ?\\d[A-Z]\\d)\\b"
+        },
+        "address.country": {
+          "source": [
+            ".cp-address p"
+          ],
+          "pattern": "(?:^|[\\d,] |\\d[A-Z]\\d )([A-Z][a-z]+(?: [A-Z][a-z]+)*)$"
+        }
+      }
+    },
+    "always": [
+      "name",
+      "city"
+    ],
+    "limits": "Members only, so many small cabinet shops are missing. The phone is on the page of one company, so use listings.get.",
+    "counted": 118,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "kcma-cabinet-suppliers",
+    "name": "KCMA member cabinet industry suppliers",
+    "publisher": "Kitchen Cabinet Manufacturers Association",
+    "homepage": "https://kcma.org/company/suppliers",
+    "kind": "association",
+    "country": "WORLD",
+    "industries": {
+      "423310": {
+        "words": [
+          "cabinet parts suppliers",
+          "cabinet door suppliers",
+          "suppliers to cabinet makers"
+        ]
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://kcma.org/company/suppliers",
+    "key_column": {
+      "source": [
+        ".views-field-title a@href"
+      ],
+      "pattern": "/company/([^/?]+)$"
+    },
+    "name_column": ".views-field-title a",
+    "columns": {
+      "address.street": {
+        "source": [
+          ".views-field-field-address .field-content"
+        ],
+        "pattern": "^(.*), [^,]+, [A-Z]{2} [\\dA-Z]"
+      },
+      "address.city": {
+        "source": [
+          ".views-field-field-address .field-content"
+        ],
+        "pattern": "(?:^|, )([^,]+), [A-Z]{2} [\\dA-Z]"
+      },
+      "address.region": {
+        "source": [
+          ".views-field-field-address .field-content"
+        ],
+        "pattern": ", ([A-Z]{2}) [\\dA-Z]"
+      },
+      "address.postal_code": {
+        "source": [
+          ".views-field-field-address .field-content"
+        ],
+        "pattern": ", [A-Z]{2} (\\d{5}(?:-\\d{4})?|[A-Z]\\d[A-Z] ?\\d[A-Z]\\d)\\b"
+      },
+      "address.country": {
+        "source": [
+          ".views-field-field-address .field-content"
+        ],
+        "pattern": "(?:^|[\\d,] |\\d[A-Z]\\d )([A-Z][a-z]+(?: [A-Z][a-z]+)*)$"
+      },
+      "website": "a.company-teaser__website@href",
+      "source_url": ".views-field-title a@href",
+      "facts.member_type": ".views-field-field-company-type .field-content"
+    },
+    "pages": {
+      "rows": ".company-teaser",
+      "frame": ".company-list",
+      "next": "page",
+      "first": 0,
+      "size": 25,
+      "more": "li.pager__item--next a",
+      "last": "li.pager__item--last a",
+      "filters": {
+        "query": {
+          "param": "company-name",
+          "loose": true
+        }
+      }
+    },
+    "item": {
+      "url": "https://kcma.org/company/{key}",
+      "columns": {
+        "name": "h1",
+        "phone": ".cp-phone-number p",
+        "website": "a.cp-website__button@href",
+        "address.street": {
+          "source": [
+            ".cp-address p"
+          ],
+          "pattern": "^(.*), [^,]+, [A-Z]{2} [\\dA-Z]"
+        },
+        "address.city": {
+          "source": [
+            ".cp-address p"
+          ],
+          "pattern": "(?:^|, )([^,]+), [A-Z]{2} [\\dA-Z]"
+        },
+        "address.region": {
+          "source": [
+            ".cp-address p"
+          ],
+          "pattern": ", ([A-Z]{2}) [\\dA-Z]"
+        },
+        "address.postal_code": {
+          "source": [
+            ".cp-address p"
+          ],
+          "pattern": ", [A-Z]{2} (\\d{5}(?:-\\d{4})?|[A-Z]\\d[A-Z] ?\\d[A-Z]\\d)\\b"
+        },
+        "address.country": {
+          "source": [
+            ".cp-address p"
+          ],
+          "pattern": "(?:^|[\\d,] |\\d[A-Z]\\d )([A-Z][a-z]+(?: [A-Z][a-z]+)*)$"
+        }
+      }
+    },
+    "always": [
+      "name",
+      "city"
+    ],
+    "limits": "Members that sell to cabinet makers, such as doors, hardware, finishes, machines and software. The list does not say which. The phone is on the page of one company, so use listings.get.",
+    "counted": 145,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "kcma-certified-cabinets",
+    "name": "KCMA certified cabinet companies",
+    "publisher": "Kitchen Cabinet Manufacturers Association",
+    "homepage": "https://kcma.org/company/certified",
+    "kind": "certification",
+    "country": "WORLD",
+    "industries": {
+      "337110": {
+        "words": [
+          "certified cabinet manufacturers",
+          "KCMA certified cabinets"
+        ]
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://kcma.org/company/certified",
+    "key_column": {
+      "source": [
+        ".views-field-title a@href"
+      ],
+      "pattern": "/company/([^/?]+)$"
+    },
+    "name_column": ".views-field-title a",
+    "columns": {
+      "address.street": {
+        "source": [
+          ".views-field-field-address .field-content"
+        ],
+        "pattern": "^(.*), [^,]+, [A-Z]{2} [\\dA-Z]"
+      },
+      "address.city": {
+        "source": [
+          ".views-field-field-address .field-content"
+        ],
+        "pattern": "(?:^|, )([^,]+), [A-Z]{2} [\\dA-Z]"
+      },
+      "address.region": {
+        "source": [
+          ".views-field-field-address .field-content"
+        ],
+        "pattern": ", ([A-Z]{2}) [\\dA-Z]"
+      },
+      "address.postal_code": {
+        "source": [
+          ".views-field-field-address .field-content"
+        ],
+        "pattern": ", [A-Z]{2} (\\d{5}(?:-\\d{4})?|[A-Z]\\d[A-Z] ?\\d[A-Z]\\d)\\b"
+      },
+      "address.country": {
+        "source": [
+          ".views-field-field-address .field-content"
+        ],
+        "pattern": "(?:^|[\\d,] |\\d[A-Z]\\d )([A-Z][a-z]+(?: [A-Z][a-z]+)*)$"
+      },
+      "website": "a.company-teaser__website@href",
+      "source_url": ".views-field-title a@href",
+      "facts.member_type": ".views-field-field-company-type .field-content",
+      "facts.certificate": ".company-teaser__seal a@href"
+    },
+    "pages": {
+      "rows": ".company-teaser",
+      "frame": ".company-list",
+      "next": "page",
+      "first": 0,
+      "size": 25,
+      "more": "li.pager__item--next a",
+      "last": "li.pager__item--last a",
+      "filters": {
+        "query": {
+          "param": "company-name",
+          "loose": true
+        }
+      }
+    },
+    "item": {
+      "url": "https://kcma.org/company/{key}",
+      "columns": {
+        "name": "h1",
+        "phone": ".cp-phone-number p",
+        "website": "a.cp-website__button@href",
+        "address.street": {
+          "source": [
+            ".cp-address p"
+          ],
+          "pattern": "^(.*), [^,]+, [A-Z]{2} [\\dA-Z]"
+        },
+        "address.city": {
+          "source": [
+            ".cp-address p"
+          ],
+          "pattern": "(?:^|, )([^,]+), [A-Z]{2} [\\dA-Z]"
+        },
+        "address.region": {
+          "source": [
+            ".cp-address p"
+          ],
+          "pattern": ", ([A-Z]{2}) [\\dA-Z]"
+        },
+        "address.postal_code": {
+          "source": [
+            ".cp-address p"
+          ],
+          "pattern": ", [A-Z]{2} (\\d{5}(?:-\\d{4})?|[A-Z]\\d[A-Z] ?\\d[A-Z]\\d)\\b"
+        },
+        "address.country": {
+          "source": [
+            ".cp-address p"
+          ],
+          "pattern": "(?:^|[\\d,] |\\d[A-Z]\\d )([A-Z][a-z]+(?: [A-Z][a-z]+)*)$"
+        }
+      }
+    },
+    "always": [
+      "name",
+      "city"
+    ],
+    "limits": "Cabinet plants and brands with a KCMA quality or environmental seal. One firm can have a row for each plant. The phone is on the page of one company, so use listings.get.",
+    "counted": 164,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "global-electronics-association",
+    "name": "Global Electronics Association members",
+    "publisher": "Global Electronics Association",
+    "homepage": "https://www.electronics.org/member-directory",
+    "kind": "association",
+    "country": "WORLD",
+    "industries": {
+      "334": {
+        "words": [
+          "electronics companies",
+          "electronics manufacturers"
+        ]
+      },
+      "334418": {
+        "words": [
+          "contract electronics manufacturers",
+          "electronics manufacturing services",
+          "circuit board assembly companies",
+          "EMS providers"
+        ],
+        "where": {
+          "primary_cat_name[EMS]": "EMS"
+        }
+      },
+      "334412": {
+        "words": [
+          "printed circuit board manufacturers",
+          "PCB fabricators"
+        ],
+        "where": {
+          "primary_cat_name[PCB]": "PCB"
+        }
+      },
+      "334419": {
+        "words": [
+          "wire harness manufacturers",
+          "cable assembly manufacturers"
+        ],
+        "where": {
+          "primary_cat_name[Wire Harness Mfg]": "Wire Harness Mfg"
+        }
+      },
+      "334413": {
+        "words": [
+          "semiconductor packaging companies"
+        ],
+        "where": {
+          "primary_cat_name[Semiconductor Packaging]": "Semiconductor Packaging"
+        }
+      },
+      "541330": {
+        "words": [
+          "electronics design companies",
+          "circuit board design services"
+        ],
+        "where": {
+          "primary_cat_name[Design Services]": "Design Services"
+        }
+      },
+      "423690": {
+        "words": [
+          "electronics suppliers",
+          "electronic component suppliers"
+        ],
+        "where": {
+          "primary_cat_name[Supplier]": "Supplier"
+        }
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://www.electronics.org/member-directory",
+    "key_column": {
+      "source": [
+        "a.btn@href"
+      ],
+      "pattern": "/group/(\\d+)$"
+    },
+    "name_column": ".membership-card__heading",
+    "columns": {
+      "website": "a.membership-card__link@href",
+      "address.region": {
+        "source": [
+          ".membership-card__address"
+        ],
+        "pattern": ", ([A-Z]{2}) (?:\\d{5}|[A-Z]\\d[A-Z])"
+      },
+      "address.postal_code": {
+        "source": [
+          ".membership-card__address"
+        ],
+        "pattern": ", [A-Z]{2} (\\d{5}(?:-\\d{4})?|[A-Z]\\d[A-Z] ?\\d[A-Z]\\d)\\b"
+      },
+      "address.country": {
+        "source": [
+          ".membership-card__address"
+        ],
+        "pattern": "((?:[A-Z][a-z]+ (?:and )?)*[A-Z][a-z]+)$"
+      },
+      "source_url": "a.btn@href",
+      "address.street": {
+        "source": [
+          ".membership-card__address@lines"
+        ],
+        "pattern": "^(.+?) \\| [^|]+, [A-Z]{2} "
+      },
+      "address.city": {
+        "source": [
+          ".membership-card__address@lines"
+        ],
+        "pattern": "\\| ([^|,]+), [A-Z]{2} (?:\\d{5}|[A-Z]\\d[A-Z])"
+      }
+    },
+    "pages": {
+      "rows": ".company-grid-view .membership-card",
+      "frame": ".view-membership-directory-search-index",
+      "next": "page",
+      "first": 0,
+      "size": 30,
+      "total": ".view-header",
+      "filters": {
+        "query": {
+          "param": "aggregated_field",
+          "loose": true
+        },
+        "country": {
+          "param": "field_address__country_code",
+          "style": "code"
+        }
+      }
+    },
+    "item": {
+      "url": "https://www.electronics.org/group/{key}",
+      "columns": {
+        "name": "h1.company-title",
+        "services": {
+          "source": [
+            ".company-details p"
+          ],
+          "pattern": "^Primary Category (.+)$"
+        },
+        "facts.full_address": ".address-text"
+      }
+    },
+    "always": [
+      "name",
+      "country"
+    ],
+    "limits": "One row for each site of a member, so large firms have many rows. Schools and public bodies are in it too. The street and city come as one text in full_address, so a city search finds nothing. No phone. A state search reads page after page.",
+    "counted": 15915,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "ipc-qualified-manufacturers",
+    "name": "IPC qualified manufacturers and test labs",
+    "publisher": "Global Electronics Association",
+    "homepage": "https://www.electronics.org/ipc-standards/validation-services",
+    "kind": "certification",
+    "country": "WORLD",
+    "industries": {
+      "334418": {
+        "words": [
+          "IPC qualified electronics assemblers",
+          "J-STD-001 qualified manufacturers",
+          "certified circuit board assemblers"
+        ],
+        "where": {
+          "list": [
+            "manufacturing-companies-qml-j-std-001610",
+            "manufacturing-companies-qml-j-std-001s-spacemilitary-addendum",
+            "manufacturing-companies-qml-ipc-j-std-001ipc-610-automotive-addendum"
+          ]
+        }
+      },
+      "334412": {
+        "words": [
+          "IPC-1791 trusted circuit board makers",
+          "trusted electronics manufacturers"
+        ],
+        "where": {
+          "list": [
+            "manufacturing-companies-qml-ipc-1791"
+          ]
+        }
+      },
+      "334419": {
+        "words": [
+          "IPC-620 qualified wire harness makers",
+          "qualified cable assembly manufacturers"
+        ],
+        "where": {
+          "list": [
+            "manufacturing-companies-qml-ipcwhma-620"
+          ]
+        }
+      },
+      "541380": {
+        "words": [
+          "circuit board test laboratories",
+          "qualified test laboratories"
+        ],
+        "where": {
+          "list": [
+            "test-laboratories"
+          ]
+        }
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://www.electronics.org/validation-services-qualified-{list}",
+    "key_column": [
+      {
+        "source": [
+          ".accordion-button@data-bs-target"
+        ],
+        "pattern": "accordion-(\\d+)-\\d+$"
+      },
+      ".accordion-button"
+    ],
+    "name_column": ".accordion-button",
+    "columns": {
+      "website": ".accordion-body p a@href",
+      "phone": {
+        "source": [
+          ".accordion-body"
+        ],
+        "pattern": "(?:Tel|TEL|tel)[:.]+ ?([+\\d(][\\d ().–-]{7,}\\d)"
+      },
+      "address.region": {
+        "source": [
+          ".accordion-body"
+        ],
+        "pattern": "\\b([A-Z]{2})[.,]* \\d{5}(?:-\\d{4})? USA?"
+      },
+      "address.postal_code": {
+        "source": [
+          ".accordion-body"
+        ],
+        "pattern": "\\b[A-Z]{2}[.,]* (\\d{5}(?:-\\d{4})?) USA?"
+      },
+      "license.issued": {
+        "source": [
+          ".accordion-body"
+        ],
+        "pattern": "Expiration [Dd]ate\\D*?((?:\\d{1,2}/\\d{1,2}/\\d{4}))",
+        "date": "%m/%d/%Y"
+      },
+      "license.expires": {
+        "source": [
+          ".accordion-body"
+        ],
+        "pattern": "Expiration [Dd]ate\\D*?(?:\\d{1,2}/\\d{1,2}/\\d{4})\\D+(?:\\d{1,2}/\\d{1,2}/\\d{4})\\D+((?:\\d{1,2}/\\d{1,2}/\\d{4}))",
+        "date": "%m/%d/%Y"
+      },
+      "facts.standard": {
+        "source": [
+          ".accordion-button@data-bs-target"
+        ],
+        "pattern": "accordion-(\\d+)-\\d+$",
+        "values": {
+          "7629": "IPC J-STD-001 and IPC-A-610",
+          "7719": "IPC J-STD-001 space and military addendum",
+          "11895": "IPC J-STD-001 and IPC-A-610 automotive addendum",
+          "7723": "IPC-1791 trusted electronics",
+          "7727": "IPC/WHMA-A-620 wire harness",
+          "7860": "Qualified test laboratory"
+        }
+      },
+      "services": ".accordion-body li"
+    },
+    "pages": {
+      "rows": ".accordion-item",
+      "frame": ".accordion",
+      "next": "none",
+      "each": {
+        "list": [
+          "manufacturing-companies-qml-j-std-001610",
+          "manufacturing-companies-qml-ipc-1791",
+          "manufacturing-companies-qml-ipcwhma-620",
+          "manufacturing-companies-qml-j-std-001s-spacemilitary-addendum",
+          "manufacturing-companies-qml-ipc-j-std-001ipc-610-automotive-addendum",
+          "test-laboratories"
+        ]
+      }
+    },
+    "always": [
+      "name",
+      "license"
+    ],
+    "limits": "Six short lists of plants that passed an audit. The name also holds the place. Check the end date, because the site keeps some that ended. A plant on two lists has two rows."
+  },
+  {
+    "id": "cyber-ab-cmmc-marketplace",
+    "name": "Cyber AB CMMC marketplace",
+    "publisher": "The Cyber AB",
+    "homepage": "https://cyberab.org/Catalog",
+    "kind": "certification",
+    "country": "WORLD",
+    "industries": {
+      "541519": {
+        "words": [
+          "CMMC assessors",
+          "C3PAO",
+          "CMMC assessment organizations"
+        ],
+        "where": {
+          "TypeID": [
+            "7"
+          ]
+        }
+      },
+      "541512": {
+        "words": [
+          "CMMC consultants",
+          "CMMC registered provider organizations",
+          "cybersecurity consultants"
+        ],
+        "where": {
+          "TypeID": [
+            "3"
+          ]
+        }
+      },
+      "611420": {
+        "words": [
+          "CMMC training providers",
+          "cybersecurity training companies"
+        ],
+        "where": {
+          "TypeID": [
+            "10"
+          ]
+        }
+      }
+    },
+    "reader": "json_list",
+    "base": "https://cyberab.org/DesktopModules/ClarityEcommerce/API-Storefront/Stores/Stores",
+    "key_column": "ID",
+    "name_column": "Name",
+    "columns": {
+      "phone": "Contact.Phone1",
+      "email": "Contact.Email1",
+      "website": "Contact.Website1",
+      "address.street": [
+        "Contact.Address.Street1",
+        "Contact.Address.Street2"
+      ],
+      "address.city": "Contact.Address.City",
+      "address.region": "Contact.Address.RegionCode",
+      "address.postal_code": {
+        "source": [
+          "Contact.Address.PostalCode"
+        ],
+        "blank": [
+          "99999",
+          "00000"
+        ]
+      },
+      "address.country": "Contact.Address.CountryCode",
+      "license.number": "CustomKey",
+      "license.type": {
+        "source": [
+          "TypeKey"
+        ],
+        "values": {
+          "C3PAO": "CMMC third-party assessment organization",
+          "RPO": "Registered provider organization",
+          "LTP": "Licensed training provider"
+        }
+      },
+      "facts.year_founded": {
+        "source": [
+          "SerializableAttributes.YearFounded.Value"
+        ],
+        "pattern": "^(\\d{4})$"
+      }
+    },
+    "pages": {
+      "rows": "Results",
+      "next": "page",
+      "param": "StartIndex",
+      "size": 100,
+      "size_param": "Size",
+      "total": "TotalCount",
+      "params": {
+        "Active": "true",
+        "IsActiveAndInGoodStanding": "true",
+        "format": "json"
+      },
+      "filters": {
+        "query": {
+          "param": "Name",
+          "loose": true
+        }
+      }
+    },
+    "item": {
+      "url": "https://cyberab.org/DesktopModules/ClarityEcommerce/API-Storefront/Stores/Store/ID/{key}"
+    },
+    "always": [
+      "name",
+      "region",
+      "license"
+    ],
+    "limits": "Only organizations in good standing. Read one trade at a time. The marketplace also lists certified people, and they are not read. The phone may be the direct line of the listed contact.",
+    "only_trades": true
+  },
+  {
+    "id": "cyber-ab-scf-marketplace",
+    "name": "Secure Controls Framework marketplace",
+    "publisher": "The Cyber AB",
+    "homepage": "https://cyberab.org/SCF-Ecosystem/SCF-Marketplace",
+    "kind": "certification",
+    "country": "US",
+    "industries": {
+      "541512": {
+        "words": [
+          "Secure Controls Framework assessors",
+          "SCF consultants",
+          "cybersecurity compliance firms"
+        ]
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://cyberab.org/SCF-Ecosystem/SCF-Marketplace",
+    "key_column": {
+      "source": [
+        "a.card-button@href"
+      ],
+      "pattern": "/Member/([A-Z0-9]+-\\d+)"
+    },
+    "name_column": ".card-title",
+    "columns": {
+      "email": {
+        "source": [
+          ".card-text"
+        ],
+        "pattern": "([\\w.+-]+@[\\w.-]+\\w)"
+      },
+      "license.type": {
+        "source": [
+          ".card-type"
+        ],
+        "values": {
+          "SCF RPO": "SCF registered provider organization",
+          "SCF APO": "SCF authorized product organization",
+          "SCF LCP": "SCF licensed content provider",
+          "SCF 3PAO": "SCF third-party assessment organization"
+        }
+      },
+      "facts.about": {
+        "source": [
+          ".card-text"
+        ],
+        "pattern": "^((?:(?! (?:Contact|For additional)\\b)[^@])+)"
+      },
+      "source_url": "a.card-button@href"
+    },
+    "pages": {
+      "rows": "ul.card-list > li.card",
+      "frame": "ul.card-list",
+      "next": "none"
+    },
+    "always": [
+      "name",
+      "license"
+    ],
+    "limits": "A very short list on one page. No address, phone or website. A firm with two roles has two rows.",
+    "counted": 18,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "alliance-for-care-at-home",
+    "name": "National Alliance for Care at Home provider directory",
+    "publisher": "National Alliance for Care at Home",
+    "homepage": "https://allianceforcareathome.org/find-a-provider/",
+    "kind": "association",
+    "country": "US",
+    "industries": {
+      "621610": {
+        "words": [
+          "home health agencies",
+          "home health care",
+          "home care and hospice agencies"
+        ]
+      },
+      "62161": {
+        "words": [
+          "hospices",
+          "hospice agencies",
+          "palliative care providers"
+        ],
+        "where": {
+          "_agency_type": [
+            "hospice",
+            "palliative-care"
+          ]
+        }
+      },
+      "624120": {
+        "words": [
+          "private duty home care",
+          "personal care agencies",
+          "non-medical home care"
+        ],
+        "where": {
+          "_agency_type": "9995f7359e2bfe1ee2d6c7f43781c980"
+        }
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://allianceforcareathome.org/find-a-provider/",
+    "key_column": {
+      "source": [
+        "a@href"
+      ],
+      "pattern": "/nahc_provider/([^/]+)/?$"
+    },
+    "name_column": "h3",
+    "columns": {
+      "address.region": {
+        "source": [
+          ".addr"
+        ],
+        "pattern": ", ([A-Z]{2}) \\d{5}"
+      },
+      "address.postal_code": {
+        "source": [
+          ".addr"
+        ],
+        "pattern": ", [A-Z]{2} (\\d{5}(?:-\\d{4})?)"
+      },
+      "services": ".title .fs-300",
+      "source_url": "a.read-more@href",
+      "address.street": {
+        "source": [
+          ".addr@lines"
+        ],
+        "pattern": "^(.+?) \\| [^|]+, [A-Z]{2} "
+      },
+      "address.city": {
+        "source": [
+          ".addr@lines"
+        ],
+        "pattern": "\\| ([^|,]+), [A-Z]{2} (?:\\d{5}|[A-Z]\\d[A-Z])"
+      }
+    },
+    "pages": {
+      "rows": ".facetwp-template .map-listing-item",
+      "frame": ".facetwp-template",
+      "next": "page",
+      "param": "_paged",
+      "size": 20,
+      "filters": {
+        "query": {
+          "param": "_map_search",
+          "loose": true
+        }
+      }
+    },
+    "item": {
+      "url": "https://allianceforcareathome.org/nahc_provider/{key}/",
+      "columns": {
+        "name": "h1.fs-700",
+        "phone": {
+          "source": [
+            ".provider-contact .info"
+          ],
+          "pattern": "^(\\(\\d{3}\\) ?\\d{3}-\\d{4})"
+        },
+        "website": "a.button-link:-soup-contains(\"Visit Provider Website\")@href",
+        "address.street": {
+          "source": [
+            ".single-map-embed iframe@title"
+          ],
+          "pattern": ", (\\d[^,]*(?:, [^,]+)*), [^,]+, [A-Z]{2}, \\d{5}"
+        },
+        "address.city": {
+          "source": [
+            ".single-map-embed iframe@title"
+          ],
+          "pattern": ", ([^,]+), [A-Z]{2}, \\d{5}"
+        },
+        "address.region": {
+          "source": [
+            ".provider-contact .info"
+          ],
+          "pattern": ", ([A-Z]{2}) \\d{5}"
+        },
+        "address.postal_code": {
+          "source": [
+            ".provider-contact .info"
+          ],
+          "pattern": ", [A-Z]{2} (\\d{5}(?:-\\d{4})?)"
+        }
+      }
+    },
+    "always": [
+      "name",
+      "region"
+    ],
+    "limits": "One row for each office. The street and city come as one text in full_address, so a city search finds nothing. City, street, phone and website are on the page of one company, so use listings.get. The site cannot filter by place, so a state search reads page after page."
+  },
+  {
+    "id": "mssp-alert-top-250",
+    "name": "MSSP Alert Top 250 security service providers, 2025",
+    "publisher": "MSSP Alert",
+    "homepage": "https://www.msspalert.com/top-250-2025",
+    "kind": "ranking",
+    "country": "WORLD",
+    "industries": {
+      "541513": {
+        "words": [
+          "managed security service providers",
+          "MSSPs",
+          "managed IT service providers"
+        ]
+      }
+    },
+    "reader": "json_list",
+    "base": "https://www.msspalert.com/top-250-2025",
+    "key_column": "title",
+    "name_column": "title",
+    "columns": {
+      "website": "url",
+      "address.city": {
+        "source": [
+          "location"
+        ],
+        "pattern": "^([^,]+),"
+      },
+      "address.region": {
+        "source": [
+          "location"
+        ],
+        "pattern": "^[^,]+, ([^,]+), "
+      },
+      "address.country": {
+        "source": [
+          "location"
+        ],
+        "pattern": ", ([^,]+)$"
+      }
+    },
+    "pages": {
+      "rows": "props.pageProps.layouts.2.columns.0.blocks.0.tablePost.rawContent",
+      "script": "script#__NEXT_DATA__"
+    },
+    "always": [
+      "name",
+      "website"
+    ],
+    "limits": "The page holds 208 of the 250 firms. A yearly list from a trade publication, so smaller providers are missing. No phone or email.",
+    "counted": 208,
+    "counted_on": "2026-12-25"
+  }
+]

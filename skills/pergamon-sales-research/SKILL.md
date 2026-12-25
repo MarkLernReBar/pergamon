@@ -32,6 +32,7 @@ Use `execute` when you need rows or numbers. `read_records` shortens records for
 | Building size, owner, age and use | `open-data-finder:datasets.find`<br>`arcgis:catalog.search` | Published city by city and county by county. Many buildings are held by a separate LLC. |
 | Building permits and contractors on jobs | `open-data-finder:datasets.find`<br>`business-licenses:contractors.washington` | Published city by city. A permit shows approval, not that work has started. |
 | New and active business licenses | `open-data-finder:datasets.find`<br>`business-licenses:businesses.search`<br>`texas-tdlr-licenses:licenses.search` | Published by each city or state. A license does not prove a business is open or new. |
+| Companies in one trade from license registers and member lists | `industry-directories:listings.search`<br>`industry-directories:directories.find`<br>`business-licenses:contractors.washington` | Each list covers one state, city or association, and the reply names what each list leaves out. A state without a readable list gets an answer that says so. Most license registers give no website or email. |
 | Health and safety inspections | `open-data-finder:datasets.find` | Published city by city. |
 | Cities, counties, school and special districts | `census-government-units:units.search`<br>`us-schools:districts.search`<br>`dotgov-domains:domains.search` | Every US local government, with address, website and either population or enrollment. A small body may list a private home. It has no phone or budget. |
 | School district budgets, staff and enrollment | `us-schools:districts.search`<br>`us-schools:districts.get` | US public school districts, with phone and address. Students and staff are from 2024-25, but money only runs to 2020-21. Some states report no technology spending. It publishes no superintendent, email or website. |
@@ -278,6 +279,13 @@ employer's benefit plan, so report it as "at least". Read `count_is`: unions, st
 firms can include people who are not their staff. The first search of a plan year takes about 30
 seconds and later ones about one. `size_ranges.search` gives a size range for Oregon firms
 without a plan.
+
+**A list of companies in one trade** comes from `industry-directories:listings.search`. Give
+`industry` in plain words, `place` and, when it matters, `needs` such as `["phone"]`. It reads license
+registers, member lists and dealer lists and merges nothing, so one company can appear in several.
+Read `limits`, `people_left_out` and `complete` before you give a total. `directories.find` shows every
+known list for a trade, also the ones that Pergamon does not read. A state without a readable list
+gets an error that says so.
 
 **Company aircraft** need one FAA file. The FAA blocks automated downloads, so the user downloads
 `ReleasableAircraft.zip` from the

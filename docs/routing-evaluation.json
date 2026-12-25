@@ -682,8 +682,8 @@
         ],
         "results": [
           "nhtsa/recalls.by_vehicle",
-          "comtrade/trade.preview",
-          "nhtsa/vehicles.decode_vin"
+          "nhtsa/vehicles.decode_vin",
+          "comtrade/trade.preview"
         ],
         "rank": null,
         "correct": false
@@ -783,7 +783,8 @@
           "comtrade/trade.preview"
         ],
         "results": [
-          "comtrade/trade.preview"
+          "comtrade/trade.preview",
+          "industry-directories/directories.find"
         ],
         "rank": 1,
         "correct": true

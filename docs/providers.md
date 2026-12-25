@@ -4,7 +4,7 @@ Generated from the live provider registry. Do not edit by hand. Browse the [data
 
 | Category | Providers | Operations | What it covers |
 |---|---:|---:|---|
-| [Business & contacts](#business-contacts) | 39 | 82 | Company directories, startup lists, legal-entity registries, listed contacts, nonprofit records and tax returns, and professional registrations. |
+| [Business & contacts](#business-contacts) | 40 | 85 | Company directories, startup lists, legal-entity registries, listed contacts, nonprofit records and tax returns, and professional registrations. |
 | [Licensing & compliance](#licensing-compliance) | 3 | 4 | Occupational and business licenses, franchise-tax account status and local permit registers. |
 | [Finance & markets](#finance-markets) | 26 | 60 | Company filings and the words inside them, financial statements, banks, exchange rates, crypto, business counts by industry, macro statistics and consumer complaints. |
 | [Government & law](#government-law) | 21 | 37 | Local governments and school districts, legislation, parliaments, courts, regulations, recalls, patents, elections and government publications. |
@@ -51,6 +51,7 @@ Company directories, startup lists, legal-entity registries, listed contacts, no
 | **French Company Notices (BODACC)** (`france-bodacc`) | `notices.search`, `companies.get` | Licence Ouverte 2.0 (etalab-2.0) — Direction de l'information légale et administrative (DILA), BODACC |
 | **GLEIF Legal Entities** (`gleif`) | `lei-records.search`, `lei-records.get`, `lei-records.parents` | GLEIF terms; LEI data is public — Global Legal Entity Identifier Foundation |
 | **Hotel operators by contact email** (`hotel-operators`) | `operators.search`, `operators.hotels`, `chains.coverage` | CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/ — All the Places |
+| **Industry directories** (`industry-directories`) | `directories.find`, `listings.search`, `listings.get` | See the license of each directory — The publisher of each directory |
 | **IP-to-Company Resolution (RIPEstat + PeeringDB)** (`ip-company`) | `ip.lookup` | Public RIPEstat and PeeringDB routing/registry metadata. — RIPE NCC RIPEstat & PeeringDB |
 | **IRS tax preparers** (`irs-tax-preparers`) | `preparers.search`, `firms.search`, `areas.rank` | The IRS page states no license and no condition of use. It says the information 'is provided by the Internal Revenue Service under the Freedom of Information Act'. For holders who get unwanted email solicitations, the IRS points to Federal Trade Commission guidance on the CAN-SPAM Act of 2003. — Internal Revenue Service, PTIN information under the FOIA |
 | **Nonprofit tax returns (Form 990)** (`nonprofit-filings`) | `filings.search`, `officers.list`, `contractors.list`, `grants.list`, `affiliates.list`, `facilities.list`, `organizations.get` | Public IRS records. No separate license for GivingTuesday's copy was confirmed. — Internal Revenue Service, copy published by GivingTuesday |

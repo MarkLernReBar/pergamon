@@ -35,6 +35,7 @@ ALLOWED = {
     "feeds:feeds.list": {*REPLIES},
     "job-ad-tools:tools.list": {*REPLIES},
     "company-site:software.signatures": {*REPLIES},
+    "industry-directories:directories.find": {*REPLIES},
     # These answer refused, with null in place of a list, and say why.
     "company-site:claims.read": {"block page"},
     "company-site:site.software": {"block page"},

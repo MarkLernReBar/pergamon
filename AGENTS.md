@@ -30,6 +30,7 @@ Without MCP, the same steps are `pergamon search "QUESTION"`, `pergamon call PRO
 source holds a company fact, what it cannot prove and which facts are not covered.
 
 For sales work read [`skills/pergamon-sales-research`](skills/pergamon-sales-research/SKILL.md).
+To add a list of companies to `industry-directories`, read [`docs/industry-directories.md`](docs/industry-directories.md).
 For anything else read [`skills/pergamon`](skills/pergamon/SKILL.md) and one matching guide.
 
 ### Rules that keep answers right

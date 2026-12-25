@@ -44,9 +44,9 @@
       "business sales"
     ],
     "example_question": "Find a company's public directory profile, phone and listed contacts.",
-    "provider_count": 39,
-    "operation_count": 82,
-    "task_count": 41,
+    "provider_count": 40,
+    "operation_count": 85,
+    "task_count": 42,
     "sample_providers": [
       "allbiz",
       "ares-cz",

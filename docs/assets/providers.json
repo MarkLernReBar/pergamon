@@ -35648,6 +35648,66 @@
     ]
   },
   {
+    "id": "industry-directories",
+    "name": "Industry directories",
+    "category": "Business & contacts",
+    "website": "https://github.com/MarkLernReBar/pergamon",
+    "license": "See the license of each directory",
+    "credit": "The publisher of each directory",
+    "operations": [
+      {
+        "id": "directories.find",
+        "summary": "Which directories list companies in a trade and place, such as licensed electricians, car dealers or association members, and what each one holds. Contacts nobody.",
+        "required": [],
+        "optional": [
+          "industry",
+          "place",
+          "needs",
+          "query",
+          "kind",
+          "status",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "industry": "electrical contractors",
+          "place": "Colorado",
+          "limit": 3
+        }
+      },
+      {
+        "id": "listings.search",
+        "summary": "List companies in a trade and place from license registers, member lists and dealer lists, with address, license, phone and website when the directory gives them.",
+        "required": [],
+        "optional": [
+          "industry",
+          "directories",
+          "place",
+          "query",
+          "needs",
+          "limit",
+          "cursor"
+        ],
+        "example": {
+          "industry": "electrical contractors",
+          "place": "Loveland, CO",
+          "limit": 3
+        }
+      },
+      {
+        "id": "listings.get",
+        "summary": "Read one company listing again by its ID, with every fact that its directory gives.",
+        "required": [
+          "id"
+        ],
+        "optional": [],
+        "example": {
+          "id": "canadian-association-of-movers:9078"
+        }
+      }
+    ]
+  },
+  {
     "id": "portal-rdm-inesctec-pt",
     "name": "INESC TEC research data repository",
     "category": "Data catalogs",

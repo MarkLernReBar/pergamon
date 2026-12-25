@@ -1,0 +1,3403 @@
+[
+  {
+    "id": "cms-hospitals",
+    "name": "Hospitals that take Medicare",
+    "industries": {
+      "622110": [
+        "hospitals"
+      ]
+    },
+    "kind": "government",
+    "places": [
+      "US"
+    ],
+    "provider": "cms-provider-metrics",
+    "capability": "facilities.search",
+    "options": {
+      "facility_type": "hospital",
+      "state": "{state}",
+      "city": "{city}",
+      "zip": "{postal_code}"
+    },
+    "has": [
+      "name",
+      "phone",
+      "street",
+      "city",
+      "region",
+      "postal_code"
+    ]
+  },
+  {
+    "id": "cms-nursing-homes",
+    "name": "Nursing homes that take Medicare or Medicaid",
+    "industries": {
+      "623110": [
+        "nursing homes",
+        "skilled nursing facilities"
+      ]
+    },
+    "kind": "government",
+    "places": [
+      "US"
+    ],
+    "provider": "cms-provider-metrics",
+    "capability": "facilities.search",
+    "options": {
+      "facility_type": "nursing_home",
+      "state": "{state}",
+      "city": "{city}",
+      "zip": "{postal_code}"
+    },
+    "has": [
+      "name",
+      "phone",
+      "street",
+      "city",
+      "region",
+      "postal_code",
+      "size.beds"
+    ]
+  },
+  {
+    "id": "cms-home-health-agencies",
+    "name": "Home health agencies that take Medicare",
+    "industries": {
+      "621610": [
+        "home health agencies",
+        "home care"
+      ]
+    },
+    "kind": "government",
+    "places": [
+      "US"
+    ],
+    "provider": "cms-provider-metrics",
+    "capability": "facilities.search",
+    "options": {
+      "facility_type": "home_health_agency",
+      "state": "{state}",
+      "city": "{city}",
+      "zip": "{postal_code}"
+    },
+    "has": [
+      "name",
+      "phone",
+      "street",
+      "city",
+      "region",
+      "postal_code"
+    ]
+  },
+  {
+    "id": "cms-hospices",
+    "name": "Hospices that take Medicare",
+    "industries": {
+      "621610": [
+        "hospices"
+      ]
+    },
+    "kind": "government",
+    "places": [
+      "US"
+    ],
+    "provider": "cms-provider-metrics",
+    "capability": "facilities.search",
+    "options": {
+      "facility_type": "hospice",
+      "state": "{state}",
+      "city": "{city}",
+      "zip": "{postal_code}"
+    },
+    "has": [
+      "name",
+      "phone",
+      "street",
+      "city",
+      "region",
+      "postal_code"
+    ]
+  },
+  {
+    "id": "cms-dialysis-centers",
+    "name": "Dialysis centers that take Medicare",
+    "industries": {
+      "621492": [
+        "dialysis centers",
+        "kidney dialysis"
+      ]
+    },
+    "kind": "government",
+    "places": [
+      "US"
+    ],
+    "provider": "cms-provider-metrics",
+    "capability": "facilities.search",
+    "options": {
+      "facility_type": "dialysis",
+      "state": "{state}",
+      "city": "{city}",
+      "zip": "{postal_code}"
+    },
+    "has": [
+      "name",
+      "phone",
+      "street",
+      "city",
+      "region",
+      "postal_code"
+    ]
+  },
+  {
+    "id": "cms-surgery-centers",
+    "name": "Surgery centers that take Medicare",
+    "industries": {
+      "621493": [
+        "surgery centers",
+        "ambulatory surgery centers"
+      ]
+    },
+    "kind": "government",
+    "places": [
+      "US"
+    ],
+    "provider": "cms-provider-metrics",
+    "capability": "facilities.search",
+    "options": {
+      "facility_type": "surgery_center",
+      "state": "{state}",
+      "city": "{city}",
+      "zip": "{postal_code}"
+    },
+    "has": [
+      "name",
+      "phone",
+      "street",
+      "city",
+      "region",
+      "postal_code"
+    ]
+  },
+  {
+    "id": "ncua-credit-unions",
+    "name": "Credit unions",
+    "industries": {
+      "522130": [
+        "credit unions"
+      ]
+    },
+    "kind": "government",
+    "places": [
+      "US"
+    ],
+    "provider": "ncua-credit-unions",
+    "capability": "institutions.search",
+    "options": {
+      "state": "{state}",
+      "city": "{city}",
+      "zip": "{postal_code}"
+    },
+    "has": [
+      "name",
+      "phone",
+      "street",
+      "city",
+      "region",
+      "postal_code",
+      "website"
+    ]
+  },
+  {
+    "id": "fdic-banks",
+    "name": "Banks with FDIC insurance",
+    "industries": {
+      "522110": [
+        "banks",
+        "commercial banks"
+      ]
+    },
+    "kind": "government",
+    "places": [
+      "US"
+    ],
+    "provider": "fdic-banks",
+    "capability": "institutions.search",
+    "options": {
+      "state": "{state}"
+    },
+    "has": [
+      "name",
+      "street",
+      "city",
+      "region",
+      "postal_code",
+      "website"
+    ]
+  },
+  {
+    "id": "irs-tax-preparation-firms",
+    "name": "Tax preparation firms from the IRS preparer list",
+    "industries": {
+      "541213": [
+        "tax preparers",
+        "tax preparation firms"
+      ]
+    },
+    "kind": "government",
+    "places": [
+      "US"
+    ],
+    "provider": "irs-tax-preparers",
+    "capability": "firms.search",
+    "options": {
+      "state": "{state}",
+      "city": "{city}",
+      "zip": "{postal_code}"
+    },
+    "has": [
+      "name",
+      "phone",
+      "website",
+      "city",
+      "region",
+      "postal_code"
+    ]
+  },
+  {
+    "id": "fmcsa-household-movers",
+    "name": "Interstate movers of household goods from the federal motor carrier register",
+    "industries": {
+      "484210": [
+        "moving companies",
+        "movers",
+        "household goods movers"
+      ]
+    },
+    "kind": "government",
+    "places": [
+      "US"
+    ],
+    "provider": "fmcsa-fleets",
+    "capability": "carriers.search",
+    "options": {
+      "cargo": "household_goods",
+      "state": "{state}",
+      "city": "{city}",
+      "zip_prefix": "{postal_code}"
+    },
+    "has": [
+      "name",
+      "phone",
+      "street",
+      "city",
+      "region",
+      "postal_code",
+      "size.trucks"
+    ]
+  },
+  {
+    "id": "fmcsa-trucking-companies",
+    "name": "Trucking companies from the federal motor carrier register",
+    "industries": {
+      "484121": [
+        "trucking companies",
+        "freight carriers",
+        "motor carriers"
+      ]
+    },
+    "kind": "government",
+    "places": [
+      "US"
+    ],
+    "provider": "fmcsa-fleets",
+    "capability": "carriers.search",
+    "options": {
+      "cargo": "general_freight",
+      "state": "{state}",
+      "city": "{city}",
+      "zip_prefix": "{postal_code}"
+    },
+    "has": [
+      "name",
+      "phone",
+      "street",
+      "city",
+      "region",
+      "postal_code",
+      "size.trucks"
+    ]
+  },
+  {
+    "id": "fda-device-makers",
+    "name": "Medical device makers registered with the FDA",
+    "industries": {
+      "339112": [
+        "medical device manufacturers",
+        "medical device makers"
+      ]
+    },
+    "kind": "government",
+    "places": [
+      "US"
+    ],
+    "provider": "fda-device-registrations",
+    "capability": "establishments.search",
+    "options": {
+      "activity": "manufacture",
+      "state": "{state}",
+      "city": "{city}",
+      "zip": "{postal_code}"
+    },
+    "has": [
+      "name",
+      "street",
+      "city",
+      "region",
+      "postal_code"
+    ]
+  },
+  {
+    "id": "us-private-and-public-colleges",
+    "name": "Colleges and universities",
+    "industries": {
+      "611310": [
+        "colleges",
+        "universities"
+      ]
+    },
+    "kind": "government",
+    "places": [
+      "US"
+    ],
+    "provider": "us-schools",
+    "capability": "colleges.search",
+    "options": {
+      "state": "{state}",
+      "city": "{city}",
+      "zip": "{postal_code}"
+    },
+    "has": [
+      "name",
+      "phone",
+      "street",
+      "city",
+      "region",
+      "postal_code",
+      "website"
+    ]
+  },
+  {
+    "id": "us-public-schools",
+    "name": "Public schools",
+    "industries": {
+      "611110": [
+        "public schools",
+        "schools"
+      ]
+    },
+    "kind": "government",
+    "places": [
+      "US"
+    ],
+    "provider": "us-schools",
+    "capability": "schools.search",
+    "options": {
+      "state": "{state}",
+      "city": "{city}",
+      "zip": "{postal_code}"
+    },
+    "has": [
+      "name",
+      "phone",
+      "street",
+      "city",
+      "region",
+      "postal_code"
+    ]
+  },
+  {
+    "id": "fedramp-assessors",
+    "name": "Security assessors approved for FedRAMP",
+    "industries": {
+      "541690": [
+        "security assessors",
+        "FedRAMP assessors",
+        "3PAO"
+      ]
+    },
+    "kind": "certification",
+    "places": [
+      "US"
+    ],
+    "provider": "fedramp-marketplace",
+    "capability": "assessors.search",
+    "options": {},
+    "has": [
+      "name"
+    ]
+  },
+  {
+    "id": "washington-construction-contractors",
+    "name": "Licensed construction contractors in Washington State",
+    "industries": {
+      "2361": [
+        "home builders",
+        "remodelers"
+      ],
+      "2362": [
+        "general contractors",
+        "commercial builders"
+      ],
+      "238": [
+        "contractors",
+        "trade contractors",
+        "roofers",
+        "painters",
+        "concrete contractors",
+        "landscaping contractors"
+      ]
+    },
+    "kind": "government",
+    "places": [
+      "US-WA"
+    ],
+    "provider": "business-licenses",
+    "capability": "contractors.washington",
+    "options": {
+      "license_type": "CC",
+      "query": "{query}"
+    },
+    "must_have": [
+      "query"
+    ],
+    "has": [
+      "name",
+      "phone",
+      "street",
+      "city",
+      "region",
+      "postal_code",
+      "license"
+    ]
+  },
+  {
+    "id": "washington-electrical-contractors",
+    "name": "Licensed electrical contractors in Washington State",
+    "industries": {
+      "238210": [
+        "electricians",
+        "electrical contractors"
+      ]
+    },
+    "kind": "government",
+    "places": [
+      "US-WA"
+    ],
+    "provider": "business-licenses",
+    "capability": "contractors.washington",
+    "options": {
+      "license_type": "EC",
+      "query": "{query}"
+    },
+    "must_have": [
+      "query"
+    ],
+    "has": [
+      "name",
+      "phone",
+      "street",
+      "city",
+      "region",
+      "postal_code",
+      "license"
+    ]
+  },
+  {
+    "id": "washington-plumbing-contractors",
+    "name": "Licensed plumbing contractors in Washington State",
+    "industries": {
+      "238220": [
+        "plumbers",
+        "plumbing contractors"
+      ]
+    },
+    "kind": "government",
+    "places": [
+      "US-WA"
+    ],
+    "provider": "business-licenses",
+    "capability": "contractors.washington",
+    "options": {
+      "license_type": "PC",
+      "query": "{query}"
+    },
+    "must_have": [
+      "query"
+    ],
+    "has": [
+      "name",
+      "phone",
+      "street",
+      "city",
+      "region",
+      "postal_code",
+      "license"
+    ]
+  },
+  {
+    "id": "washington-elevator-contractors",
+    "name": "Licensed elevator contractors in Washington State",
+    "industries": {
+      "238290": [
+        "elevator companies",
+        "elevator contractors"
+      ]
+    },
+    "kind": "government",
+    "places": [
+      "US-WA"
+    ],
+    "provider": "business-licenses",
+    "capability": "contractors.washington",
+    "options": {
+      "license_type": "LC",
+      "query": "{query}"
+    },
+    "must_have": [
+      "query"
+    ],
+    "has": [
+      "name",
+      "phone",
+      "street",
+      "city",
+      "region",
+      "postal_code",
+      "license"
+    ]
+  },
+  {
+    "id": "texas-hvac-contractors",
+    "name": "Licensed air conditioning and refrigeration contractors in Texas",
+    "industries": {
+      "238220": [
+        "HVAC contractors",
+        "air conditioning companies",
+        "heating and cooling companies"
+      ]
+    },
+    "kind": "government",
+    "places": [
+      "US-TX"
+    ],
+    "provider": "texas-tdlr-licenses",
+    "capability": "licenses.search",
+    "options": {
+      "license_type": "AIRREF",
+      "city": "{city}",
+      "zip_code": "{postal_code}"
+    },
+    "has": [
+      "name",
+      "phone",
+      "city",
+      "postal_code",
+      "license"
+    ]
+  },
+  {
+    "id": "cms-orthopedic-practices",
+    "name": "Orthopedic practices that bill Medicare",
+    "industries": {
+      "621111": [
+        "orthopedic practices",
+        "orthopedic surgeons"
+      ]
+    },
+    "kind": "government",
+    "places": [
+      "US"
+    ],
+    "provider": "cms-provider-metrics",
+    "capability": "practices.search",
+    "options": {
+      "specialty": "orthopedic surgery",
+      "state": "{state}",
+      "city": "{city}"
+    },
+    "has": [
+      "name",
+      "city",
+      "region",
+      "size.clinicians"
+    ]
+  },
+  {
+    "id": "cms-dermatology-practices",
+    "name": "Dermatology practices that bill Medicare",
+    "industries": {
+      "621111": [
+        "dermatology practices",
+        "dermatologists"
+      ]
+    },
+    "kind": "government",
+    "places": [
+      "US"
+    ],
+    "provider": "cms-provider-metrics",
+    "capability": "practices.search",
+    "options": {
+      "specialty": "dermatology",
+      "state": "{state}",
+      "city": "{city}"
+    },
+    "has": [
+      "name",
+      "city",
+      "region",
+      "size.clinicians"
+    ]
+  },
+  {
+    "id": "cms-cardiology-practices",
+    "name": "Cardiology practices that bill Medicare",
+    "industries": {
+      "621111": [
+        "cardiology practices",
+        "cardiologists"
+      ]
+    },
+    "kind": "government",
+    "places": [
+      "US"
+    ],
+    "provider": "cms-provider-metrics",
+    "capability": "practices.search",
+    "options": {
+      "specialty": "cardiology",
+      "state": "{state}",
+      "city": "{city}"
+    },
+    "has": [
+      "name",
+      "city",
+      "region",
+      "size.clinicians"
+    ]
+  },
+  {
+    "id": "cms-eye-doctor-practices",
+    "name": "Ophthalmology practices that bill Medicare",
+    "industries": {
+      "621111": [
+        "ophthalmology practices",
+        "eye doctors",
+        "eye surgeons"
+      ]
+    },
+    "kind": "government",
+    "places": [
+      "US"
+    ],
+    "provider": "cms-provider-metrics",
+    "capability": "practices.search",
+    "options": {
+      "specialty": "ophthalmology",
+      "state": "{state}",
+      "city": "{city}"
+    },
+    "has": [
+      "name",
+      "city",
+      "region",
+      "size.clinicians"
+    ]
+  },
+  {
+    "id": "cms-optometry-practices",
+    "name": "Optometry practices that bill Medicare",
+    "industries": {
+      "621320": [
+        "optometrists",
+        "optometry practices"
+      ]
+    },
+    "kind": "government",
+    "places": [
+      "US"
+    ],
+    "provider": "cms-provider-metrics",
+    "capability": "practices.search",
+    "options": {
+      "specialty": "optometry",
+      "state": "{state}",
+      "city": "{city}"
+    },
+    "has": [
+      "name",
+      "city",
+      "region",
+      "size.clinicians"
+    ]
+  },
+  {
+    "id": "cms-physical-therapy-practices",
+    "name": "Physical therapy practices that bill Medicare",
+    "industries": {
+      "621340": [
+        "physical therapists",
+        "physical therapy clinics",
+        "physical therapy practices"
+      ]
+    },
+    "kind": "government",
+    "places": [
+      "US"
+    ],
+    "provider": "cms-provider-metrics",
+    "capability": "practices.search",
+    "options": {
+      "specialty": "physical therapy",
+      "state": "{state}",
+      "city": "{city}"
+    },
+    "has": [
+      "name",
+      "city",
+      "region",
+      "size.clinicians"
+    ]
+  },
+  {
+    "id": "cms-chiropractic-practices",
+    "name": "Chiropractic practices that bill Medicare",
+    "industries": {
+      "621310": [
+        "chiropractors",
+        "chiropractic practices"
+      ]
+    },
+    "kind": "government",
+    "places": [
+      "US"
+    ],
+    "provider": "cms-provider-metrics",
+    "capability": "practices.search",
+    "options": {
+      "specialty": "chiropractic",
+      "state": "{state}",
+      "city": "{city}"
+    },
+    "has": [
+      "name",
+      "city",
+      "region",
+      "size.clinicians"
+    ]
+  },
+  {
+    "id": "cms-podiatry-practices",
+    "name": "Podiatry practices that bill Medicare",
+    "industries": {
+      "621391": [
+        "podiatrists",
+        "podiatry practices"
+      ]
+    },
+    "kind": "government",
+    "places": [
+      "US"
+    ],
+    "provider": "cms-provider-metrics",
+    "capability": "practices.search",
+    "options": {
+      "specialty": "podiatry",
+      "state": "{state}",
+      "city": "{city}"
+    },
+    "has": [
+      "name",
+      "city",
+      "region",
+      "size.clinicians"
+    ]
+  },
+  {
+    "id": "cms-psychiatry-practices",
+    "name": "Psychiatry practices that bill Medicare",
+    "industries": {
+      "621112": [
+        "psychiatrists",
+        "psychiatry practices",
+        "mental health practices"
+      ]
+    },
+    "kind": "government",
+    "places": [
+      "US"
+    ],
+    "provider": "cms-provider-metrics",
+    "capability": "practices.search",
+    "options": {
+      "specialty": "psychiatry",
+      "state": "{state}",
+      "city": "{city}"
+    },
+    "has": [
+      "name",
+      "city",
+      "region",
+      "size.clinicians"
+    ]
+  },
+  {
+    "id": "cms-primary-care-practices",
+    "name": "Family medicine practices that bill Medicare",
+    "industries": {
+      "621111": [
+        "doctors",
+        "medical practices",
+        "physician groups",
+        "family doctors",
+        "primary care practices"
+      ]
+    },
+    "kind": "government",
+    "places": [
+      "US"
+    ],
+    "provider": "cms-provider-metrics",
+    "capability": "practices.search",
+    "options": {
+      "specialty": "family practice",
+      "state": "{state}",
+      "city": "{city}"
+    },
+    "has": [
+      "name",
+      "city",
+      "region",
+      "size.clinicians"
+    ]
+  },
+  {
+    "id": "cms-radiology-practices",
+    "name": "Radiology practices that bill Medicare",
+    "industries": {
+      "621512": [
+        "imaging centers",
+        "radiology practices"
+      ]
+    },
+    "kind": "government",
+    "places": [
+      "US"
+    ],
+    "provider": "cms-provider-metrics",
+    "capability": "practices.search",
+    "options": {
+      "specialty": "diagnostic radiology",
+      "state": "{state}",
+      "city": "{city}"
+    },
+    "has": [
+      "name",
+      "city",
+      "region",
+      "size.clinicians"
+    ]
+  },
+  {
+    "id": "cms-rural-health-clinics",
+    "name": "Rural health clinics that take Medicare",
+    "industries": {
+      "621498": [
+        "rural health clinics",
+        "clinics"
+      ]
+    },
+    "kind": "government",
+    "places": [
+      "US"
+    ],
+    "provider": "cms-ownership",
+    "capability": "facilities.search",
+    "options": {
+      "facility_type": "rural_health_clinic",
+      "state": "{state}",
+      "city": "{city}"
+    },
+    "has": [
+      "name",
+      "phone",
+      "street",
+      "city",
+      "region",
+      "postal_code"
+    ]
+  },
+  {
+    "id": "cms-community-health-centers",
+    "name": "Community health centers that take Medicare",
+    "industries": {
+      "621498": [
+        "community health centers",
+        "federally qualified health centers",
+        "clinics"
+      ]
+    },
+    "kind": "government",
+    "places": [
+      "US"
+    ],
+    "provider": "cms-ownership",
+    "capability": "facilities.search",
+    "options": {
+      "facility_type": "community_health_center",
+      "state": "{state}",
+      "city": "{city}"
+    },
+    "has": [
+      "name",
+      "phone",
+      "street",
+      "city",
+      "region",
+      "postal_code"
+    ]
+  },
+  {
+    "id": "npi-pharmacies",
+    "name": "Pharmacies in the national provider register",
+    "industries": {
+      "456110": [
+        "pharmacies",
+        "drug stores"
+      ]
+    },
+    "kind": "government",
+    "places": [
+      "US"
+    ],
+    "provider": "npi",
+    "capability": "providers.search",
+    "options": {
+      "taxonomy_description": "Pharmacy",
+      "state": "{state}",
+      "city": "{city}",
+      "postal_code": "{postal_code}"
+    },
+    "must_have": [
+      "state"
+    ],
+    "has": [
+      "name",
+      "phone",
+      "street",
+      "city",
+      "region",
+      "postal_code"
+    ]
+  },
+  {
+    "id": "npi-ambulance-services",
+    "name": "Ambulance services in the national provider register",
+    "industries": {
+      "621910": [
+        "ambulance services",
+        "ambulance companies"
+      ]
+    },
+    "kind": "government",
+    "places": [
+      "US"
+    ],
+    "provider": "npi",
+    "capability": "providers.search",
+    "options": {
+      "taxonomy_description": "Ambulance",
+      "state": "{state}",
+      "city": "{city}",
+      "postal_code": "{postal_code}"
+    },
+    "must_have": [
+      "state"
+    ],
+    "has": [
+      "name",
+      "phone",
+      "street",
+      "city",
+      "region",
+      "postal_code"
+    ]
+  },
+  {
+    "id": "npi-assisted-living",
+    "name": "Assisted living facilities in the national provider register",
+    "industries": {
+      "623312": [
+        "assisted living facilities",
+        "senior living communities"
+      ]
+    },
+    "kind": "government",
+    "places": [
+      "US"
+    ],
+    "provider": "npi",
+    "capability": "providers.search",
+    "options": {
+      "taxonomy_description": "Assisted Living Facility",
+      "state": "{state}",
+      "city": "{city}",
+      "postal_code": "{postal_code}"
+    },
+    "must_have": [
+      "state"
+    ],
+    "has": [
+      "name",
+      "phone",
+      "street",
+      "city",
+      "region",
+      "postal_code"
+    ]
+  },
+  {
+    "id": "npi-medical-labs",
+    "name": "Clinical laboratories in the national provider register",
+    "industries": {
+      "621511": [
+        "medical labs",
+        "clinical laboratories",
+        "diagnostic labs"
+      ]
+    },
+    "kind": "government",
+    "places": [
+      "US"
+    ],
+    "provider": "npi",
+    "capability": "providers.search",
+    "options": {
+      "taxonomy_description": "Clinical Medical Laboratory",
+      "state": "{state}",
+      "city": "{city}",
+      "postal_code": "{postal_code}"
+    },
+    "must_have": [
+      "state"
+    ],
+    "has": [
+      "name",
+      "phone",
+      "street",
+      "city",
+      "region",
+      "postal_code"
+    ]
+  },
+  {
+    "id": "npi-medical-equipment-suppliers",
+    "name": "Medical equipment suppliers in the national provider register",
+    "industries": {
+      "423450": [
+        "medical equipment suppliers",
+        "durable medical equipment suppliers"
+      ],
+      "456199": [
+        "medical supply stores"
+      ]
+    },
+    "kind": "government",
+    "places": [
+      "US"
+    ],
+    "provider": "npi",
+    "capability": "providers.search",
+    "options": {
+      "taxonomy_description": "Durable Medical Equipment",
+      "state": "{state}",
+      "city": "{city}",
+      "postal_code": "{postal_code}"
+    },
+    "must_have": [
+      "state"
+    ],
+    "has": [
+      "name",
+      "phone",
+      "street",
+      "city",
+      "region",
+      "postal_code"
+    ]
+  },
+  {
+    "id": "npi-urgent-care",
+    "name": "Urgent care clinics in the national provider register",
+    "industries": {
+      "621493": [
+        "urgent care centers",
+        "urgent care clinics"
+      ]
+    },
+    "kind": "government",
+    "places": [
+      "US"
+    ],
+    "provider": "npi",
+    "capability": "providers.search",
+    "options": {
+      "taxonomy_description": "Urgent Care",
+      "state": "{state}",
+      "city": "{city}",
+      "postal_code": "{postal_code}"
+    },
+    "must_have": [
+      "state"
+    ],
+    "has": [
+      "name",
+      "phone",
+      "street",
+      "city",
+      "region",
+      "postal_code"
+    ]
+  },
+  {
+    "id": "npi-addiction-treatment",
+    "name": "Substance abuse rehabilitation facilities in the national provider register",
+    "industries": {
+      "623220": [
+        "rehab centers",
+        "addiction treatment centers"
+      ],
+      "621420": [
+        "substance abuse clinics",
+        "addiction treatment centers"
+      ]
+    },
+    "kind": "government",
+    "places": [
+      "US"
+    ],
+    "provider": "npi",
+    "capability": "providers.search",
+    "options": {
+      "taxonomy_description": "Substance Abuse",
+      "state": "{state}",
+      "city": "{city}",
+      "postal_code": "{postal_code}"
+    },
+    "must_have": [
+      "state"
+    ],
+    "has": [
+      "name",
+      "phone",
+      "street",
+      "city",
+      "region",
+      "postal_code"
+    ]
+  },
+  {
+    "id": "npi-dentists",
+    "name": "Dentists in the national provider register",
+    "industries": {
+      "621210": [
+        "dentists",
+        "dental practices",
+        "dental offices"
+      ]
+    },
+    "kind": "government",
+    "places": [
+      "US"
+    ],
+    "provider": "npi",
+    "capability": "providers.search",
+    "options": {
+      "taxonomy_description": "Dentist",
+      "state": "{state}",
+      "city": "{city}",
+      "postal_code": "{postal_code}"
+    },
+    "must_have": [
+      "state"
+    ],
+    "has": [
+      "name",
+      "phone",
+      "street",
+      "city",
+      "region",
+      "postal_code"
+    ]
+  },
+  {
+    "id": "fmcsa-refrigerated-carriers",
+    "name": "Refrigerated carriers registered with the US Department of Transportation",
+    "industries": {
+      "484230": [
+        "refrigerated carriers",
+        "reefer carriers"
+      ]
+    },
+    "kind": "government",
+    "places": [
+      "US"
+    ],
+    "provider": "fmcsa-fleets",
+    "capability": "carriers.search",
+    "options": {
+      "cargo": "refrigerated_food",
+      "state": "{state}",
+      "city": "{city}",
+      "zip_prefix": "{postal_code}"
+    },
+    "has": [
+      "name",
+      "phone",
+      "street",
+      "city",
+      "region",
+      "postal_code",
+      "size.trucks",
+      "size.drivers"
+    ]
+  },
+  {
+    "id": "fmcsa-garbage-carriers",
+    "name": "Waste haulers registered with the US Department of Transportation",
+    "industries": {
+      "562111": [
+        "waste haulers",
+        "garbage companies",
+        "trash haulers"
+      ]
+    },
+    "kind": "government",
+    "places": [
+      "US"
+    ],
+    "provider": "fmcsa-fleets",
+    "capability": "carriers.search",
+    "options": {
+      "cargo": "garbage",
+      "state": "{state}",
+      "city": "{city}",
+      "zip_prefix": "{postal_code}"
+    },
+    "has": [
+      "name",
+      "phone",
+      "street",
+      "city",
+      "region",
+      "postal_code",
+      "size.trucks",
+      "size.drivers"
+    ]
+  },
+  {
+    "id": "fmcsa-livestock-carriers",
+    "name": "Livestock haulers registered with the US Department of Transportation",
+    "industries": {
+      "484220": [
+        "livestock haulers"
+      ]
+    },
+    "kind": "government",
+    "places": [
+      "US"
+    ],
+    "provider": "fmcsa-fleets",
+    "capability": "carriers.search",
+    "options": {
+      "cargo": "livestock",
+      "state": "{state}",
+      "city": "{city}",
+      "zip_prefix": "{postal_code}"
+    },
+    "has": [
+      "name",
+      "phone",
+      "street",
+      "city",
+      "region",
+      "postal_code",
+      "size.trucks",
+      "size.drivers"
+    ]
+  },
+  {
+    "id": "fmcsa-liquids-gases-carriers",
+    "name": "Tank truck carriers registered with the US Department of Transportation",
+    "industries": {
+      "484230": [
+        "tank truck carriers",
+        "tanker companies",
+        "fuel haulers"
+      ]
+    },
+    "kind": "government",
+    "places": [
+      "US"
+    ],
+    "provider": "fmcsa-fleets",
+    "capability": "carriers.search",
+    "options": {
+      "cargo": "liquids_gases",
+      "state": "{state}",
+      "city": "{city}",
+      "zip_prefix": "{postal_code}"
+    },
+    "has": [
+      "name",
+      "phone",
+      "street",
+      "city",
+      "region",
+      "postal_code",
+      "size.trucks",
+      "size.drivers"
+    ]
+  },
+  {
+    "id": "fmcsa-intermodal-carriers",
+    "name": "Container haulers registered with the US Department of Transportation",
+    "industries": {
+      "484110": [
+        "drayage companies",
+        "container haulers",
+        "intermodal carriers"
+      ]
+    },
+    "kind": "government",
+    "places": [
+      "US"
+    ],
+    "provider": "fmcsa-fleets",
+    "capability": "carriers.search",
+    "options": {
+      "cargo": "intermodal_containers",
+      "state": "{state}",
+      "city": "{city}",
+      "zip_prefix": "{postal_code}"
+    },
+    "has": [
+      "name",
+      "phone",
+      "street",
+      "city",
+      "region",
+      "postal_code",
+      "size.trucks",
+      "size.drivers"
+    ]
+  },
+  {
+    "id": "fmcsa-passenger-carriers",
+    "name": "Passenger carriers registered with the US Department of Transportation",
+    "industries": {
+      "485510": [
+        "bus companies",
+        "charter bus companies"
+      ],
+      "485320": [
+        "limo companies"
+      ]
+    },
+    "kind": "government",
+    "places": [
+      "US"
+    ],
+    "provider": "fmcsa-fleets",
+    "capability": "carriers.search",
+    "options": {
+      "cargo": "passengers",
+      "state": "{state}",
+      "city": "{city}",
+      "zip_prefix": "{postal_code}"
+    },
+    "has": [
+      "name",
+      "phone",
+      "street",
+      "city",
+      "region",
+      "postal_code",
+      "size.trucks",
+      "size.drivers"
+    ]
+  },
+  {
+    "id": "fmcsa-auto-transport-carriers",
+    "name": "Vehicle haulers registered with the US Department of Transportation",
+    "industries": {
+      "484230": [
+        "auto transport companies",
+        "car haulers"
+      ]
+    },
+    "kind": "government",
+    "places": [
+      "US"
+    ],
+    "provider": "fmcsa-fleets",
+    "capability": "carriers.search",
+    "options": {
+      "cargo": "motor_vehicles",
+      "state": "{state}",
+      "city": "{city}",
+      "zip_prefix": "{postal_code}"
+    },
+    "has": [
+      "name",
+      "phone",
+      "street",
+      "city",
+      "region",
+      "postal_code",
+      "size.trucks",
+      "size.drivers"
+    ]
+  },
+  {
+    "id": "faa-aircraft-owners",
+    "name": "Companies that own aircraft in the US",
+    "industries": {
+      "481": [
+        "aircraft operators",
+        "charter airlines",
+        "airlines"
+      ],
+      "481211": [
+        "charter flight companies",
+        "private jet companies"
+      ],
+      "481219": [
+        "helicopter companies"
+      ],
+      "611512": [
+        "flight schools"
+      ]
+    },
+    "kind": "government",
+    "places": [
+      "US"
+    ],
+    "provider": "faa-aircraft",
+    "capability": "owners.search",
+    "options": {
+      "state": "{state}",
+      "city": "{city}",
+      "min_aircraft": 3
+    },
+    "has": [
+      "name",
+      "street",
+      "city",
+      "region",
+      "postal_code"
+    ]
+  },
+  {
+    "id": "iapd-investment-advisers",
+    "name": "Investment advisers registered in the US",
+    "industries": {
+      "523940": [
+        "investment advisers",
+        "financial advisors",
+        "wealth management firms",
+        "asset managers"
+      ]
+    },
+    "kind": "government",
+    "places": [
+      "US"
+    ],
+    "provider": "iapd",
+    "capability": "firms.search",
+    "options": {
+      "query": "{query}"
+    },
+    "must_have": [
+      "query"
+    ],
+    "has": [
+      "name",
+      "city",
+      "region",
+      "license"
+    ]
+  },
+  {
+    "id": "finra-broker-dealers",
+    "name": "Broker dealers registered in the US",
+    "industries": {
+      "523150": [
+        "broker dealers",
+        "securities brokers",
+        "brokerages"
+      ]
+    },
+    "kind": "government",
+    "places": [
+      "US"
+    ],
+    "provider": "finra-brokercheck",
+    "capability": "companies.search",
+    "options": {
+      "query": "{query}"
+    },
+    "must_have": [
+      "query"
+    ],
+    "has": [
+      "name",
+      "city",
+      "region",
+      "license"
+    ]
+  },
+  {
+    "id": "pcaob-audit-firms",
+    "name": "Accounting firms that audit US public companies",
+    "industries": {
+      "541211": [
+        "audit firms",
+        "accounting firms",
+        "CPA firms"
+      ]
+    },
+    "kind": "government",
+    "places": [
+      "US"
+    ],
+    "provider": "pcaob-form-ap",
+    "capability": "firms.rank",
+    "options": {
+      "state": "{state}",
+      "city": "{city}",
+      "sort": "clients"
+    },
+    "has": [
+      "name"
+    ]
+  },
+  {
+    "id": "irs-nonprofits",
+    "name": "Tax-exempt organizations in the US",
+    "industries": {
+      "8132": [
+        "foundations",
+        "grantmakers"
+      ],
+      "8133": [
+        "nonprofits",
+        "advocacy groups"
+      ],
+      "8139": [
+        "associations",
+        "trade associations"
+      ],
+      "624": [
+        "charities",
+        "social service nonprofits"
+      ]
+    },
+    "kind": "other",
+    "places": [
+      "US"
+    ],
+    "provider": "propublica-nonprofits",
+    "capability": "organizations.search",
+    "options": {
+      "query": "{query}",
+      "state": "{state}"
+    },
+    "must_have": [
+      "query"
+    ],
+    "has": [
+      "name",
+      "city",
+      "region"
+    ]
+  },
+  {
+    "id": "uk-charities",
+    "name": "Charities in England and Wales",
+    "industries": {
+      "8132": [
+        "foundations",
+        "grantmakers"
+      ],
+      "8133": [
+        "nonprofits",
+        "advocacy groups"
+      ],
+      "8139": [
+        "associations",
+        "trade associations"
+      ],
+      "624": [
+        "charities",
+        "social service nonprofits"
+      ]
+    },
+    "kind": "other",
+    "places": [
+      "GB"
+    ],
+    "provider": "opencharities",
+    "capability": "organizations.search",
+    "options": {
+      "country": "ew",
+      "query": "{query}"
+    },
+    "must_have": [
+      "query"
+    ],
+    "has": [
+      "name"
+    ]
+  },
+  {
+    "id": "census-cities",
+    "name": "City and town governments in the US",
+    "industries": {
+      "921": [
+        "city governments",
+        "cities",
+        "municipalities",
+        "towns"
+      ]
+    },
+    "kind": "government",
+    "places": [
+      "US"
+    ],
+    "provider": "census-government-units",
+    "capability": "units.search",
+    "options": {
+      "unit_type": "municipality",
+      "state": "{state}",
+      "city": "{city}"
+    },
+    "has": [
+      "name",
+      "website",
+      "street",
+      "city",
+      "region",
+      "postal_code"
+    ]
+  },
+  {
+    "id": "census-counties",
+    "name": "County governments in the US",
+    "industries": {
+      "921": [
+        "county governments",
+        "counties"
+      ]
+    },
+    "kind": "government",
+    "places": [
+      "US"
+    ],
+    "provider": "census-government-units",
+    "capability": "units.search",
+    "options": {
+      "unit_type": "county",
+      "state": "{state}"
+    },
+    "has": [
+      "name",
+      "website",
+      "street",
+      "city",
+      "region",
+      "postal_code"
+    ]
+  },
+  {
+    "id": "census-special-districts",
+    "name": "Special district governments in the US",
+    "industries": {
+      "921": [
+        "special districts",
+        "local government agencies"
+      ]
+    },
+    "kind": "government",
+    "places": [
+      "US"
+    ],
+    "provider": "census-government-units",
+    "capability": "units.search",
+    "options": {
+      "unit_type": "special_district",
+      "state": "{state}"
+    },
+    "has": [
+      "name",
+      "website",
+      "street",
+      "city",
+      "region",
+      "postal_code"
+    ]
+  },
+  {
+    "id": "census-school-districts",
+    "name": "School districts in the US",
+    "industries": {
+      "611110": [
+        "school districts",
+        "public school systems"
+      ]
+    },
+    "kind": "government",
+    "places": [
+      "US"
+    ],
+    "provider": "census-government-units",
+    "capability": "units.search",
+    "options": {
+      "unit_type": "school_district",
+      "state": "{state}"
+    },
+    "has": [
+      "name",
+      "website",
+      "street",
+      "city",
+      "region",
+      "postal_code"
+    ]
+  },
+  {
+    "id": "census-fire-districts",
+    "name": "Fire districts in the US",
+    "industries": {
+      "922160": [
+        "fire departments",
+        "fire districts"
+      ]
+    },
+    "kind": "government",
+    "places": [
+      "US"
+    ],
+    "provider": "census-government-units",
+    "capability": "units.search",
+    "options": {
+      "function": "fire",
+      "state": "{state}"
+    },
+    "has": [
+      "name",
+      "website",
+      "street",
+      "city",
+      "region",
+      "postal_code"
+    ]
+  },
+  {
+    "id": "census-library-districts",
+    "name": "Library districts in the US",
+    "industries": {
+      "519210": [
+        "libraries",
+        "library districts"
+      ]
+    },
+    "kind": "government",
+    "places": [
+      "US"
+    ],
+    "provider": "census-government-units",
+    "capability": "units.search",
+    "options": {
+      "function": "library",
+      "state": "{state}"
+    },
+    "has": [
+      "name",
+      "website",
+      "street",
+      "city",
+      "region",
+      "postal_code"
+    ]
+  },
+  {
+    "id": "census-water-districts",
+    "name": "Water districts in the US",
+    "industries": {
+      "221310": [
+        "water districts",
+        "water utilities"
+      ]
+    },
+    "kind": "government",
+    "places": [
+      "US"
+    ],
+    "provider": "census-government-units",
+    "capability": "units.search",
+    "options": {
+      "function": "water",
+      "state": "{state}"
+    },
+    "has": [
+      "name",
+      "website",
+      "street",
+      "city",
+      "region",
+      "postal_code"
+    ]
+  },
+  {
+    "id": "census-housing-authorities",
+    "name": "Housing authorities in the US",
+    "industries": {
+      "925110": [
+        "housing authorities",
+        "public housing agencies"
+      ]
+    },
+    "kind": "government",
+    "places": [
+      "US"
+    ],
+    "provider": "census-government-units",
+    "capability": "units.search",
+    "options": {
+      "function": "housing",
+      "state": "{state}"
+    },
+    "has": [
+      "name",
+      "website",
+      "street",
+      "city",
+      "region",
+      "postal_code"
+    ]
+  },
+  {
+    "id": "census-hospital-districts",
+    "name": "Hospital districts in the US",
+    "industries": {
+      "622110": [
+        "hospital districts",
+        "public hospitals"
+      ]
+    },
+    "kind": "government",
+    "places": [
+      "US"
+    ],
+    "provider": "census-government-units",
+    "capability": "units.search",
+    "options": {
+      "function": "hospital",
+      "state": "{state}"
+    },
+    "has": [
+      "name",
+      "website",
+      "street",
+      "city",
+      "region",
+      "postal_code"
+    ]
+  },
+  {
+    "id": "census-airport-authorities",
+    "name": "Airport authorities in the US",
+    "industries": {
+      "488119": [
+        "airports",
+        "airport authorities"
+      ]
+    },
+    "kind": "government",
+    "places": [
+      "US"
+    ],
+    "provider": "census-government-units",
+    "capability": "units.search",
+    "options": {
+      "function": "airport",
+      "state": "{state}"
+    },
+    "has": [
+      "name",
+      "website",
+      "street",
+      "city",
+      "region",
+      "postal_code"
+    ]
+  },
+  {
+    "id": "epa-water-utilities",
+    "name": "Drinking water utilities in the US",
+    "industries": {
+      "221310": [
+        "water utilities",
+        "water companies",
+        "water systems"
+      ]
+    },
+    "kind": "government",
+    "places": [
+      "US"
+    ],
+    "provider": "epa-facilities",
+    "capability": "water_systems.search",
+    "options": {
+      "state": "{state}",
+      "city": "{city}"
+    },
+    "has": [
+      "name",
+      "phone",
+      "email",
+      "street",
+      "city",
+      "region",
+      "postal_code"
+    ]
+  },
+  {
+    "id": "us-school-districts-by-size",
+    "name": "US school districts with students and spending",
+    "industries": {
+      "611110": [
+        "school districts"
+      ]
+    },
+    "kind": "government",
+    "places": [
+      "US"
+    ],
+    "provider": "us-schools",
+    "capability": "districts.search",
+    "options": {
+      "state": "{state}",
+      "city": "{city}",
+      "zip": "{postal_code}"
+    },
+    "has": [
+      "name",
+      "phone",
+      "street",
+      "city",
+      "region",
+      "postal_code"
+    ]
+  },
+  {
+    "id": "epa-chemical-plants",
+    "name": "Chemical plants that the EPA regulates",
+    "industries": {
+      "325": [
+        "chemical plants",
+        "chemical manufacturers",
+        "chemical makers"
+      ]
+    },
+    "kind": "government",
+    "places": [
+      "US"
+    ],
+    "provider": "epa-facilities",
+    "capability": "facilities.search",
+    "options": {
+      "industry": "chemicals",
+      "state": "{state}",
+      "city": "{city}"
+    },
+    "has": [
+      "name",
+      "street",
+      "city",
+      "region",
+      "postal_code"
+    ]
+  },
+  {
+    "id": "epa-food-plants",
+    "name": "Food plants that the EPA regulates",
+    "industries": {
+      "311": [
+        "food manufacturers",
+        "food processors",
+        "food plants"
+      ]
+    },
+    "kind": "government",
+    "places": [
+      "US"
+    ],
+    "provider": "epa-facilities",
+    "capability": "facilities.search",
+    "options": {
+      "industry": "food manufacturing",
+      "state": "{state}",
+      "city": "{city}"
+    },
+    "has": [
+      "name",
+      "street",
+      "city",
+      "region",
+      "postal_code"
+    ]
+  },
+  {
+    "id": "epa-metal-plants",
+    "name": "Metal product plants that the EPA regulates",
+    "industries": {
+      "332": [
+        "metal fabricators",
+        "fabricated metal makers"
+      ],
+      "331": [
+        "foundries",
+        "steel mills"
+      ]
+    },
+    "kind": "government",
+    "places": [
+      "US"
+    ],
+    "provider": "epa-facilities",
+    "capability": "facilities.search",
+    "options": {
+      "industry": "metal",
+      "state": "{state}",
+      "city": "{city}"
+    },
+    "has": [
+      "name",
+      "street",
+      "city",
+      "region",
+      "postal_code"
+    ]
+  },
+  {
+    "id": "epa-plastics-plants",
+    "name": "Plastics plants that the EPA regulates",
+    "industries": {
+      "326": [
+        "plastics manufacturers",
+        "plastics makers",
+        "rubber makers"
+      ]
+    },
+    "kind": "government",
+    "places": [
+      "US"
+    ],
+    "provider": "epa-facilities",
+    "capability": "facilities.search",
+    "options": {
+      "industry": "plastics",
+      "state": "{state}",
+      "city": "{city}"
+    },
+    "has": [
+      "name",
+      "street",
+      "city",
+      "region",
+      "postal_code"
+    ]
+  },
+  {
+    "id": "epa-paper-mills",
+    "name": "Paper and pulp mills that the EPA regulates",
+    "industries": {
+      "322": [
+        "paper mills",
+        "pulp mills",
+        "box makers"
+      ]
+    },
+    "kind": "government",
+    "places": [
+      "US"
+    ],
+    "provider": "epa-facilities",
+    "capability": "facilities.search",
+    "options": {
+      "industry": "paper",
+      "state": "{state}",
+      "city": "{city}"
+    },
+    "has": [
+      "name",
+      "street",
+      "city",
+      "region",
+      "postal_code"
+    ]
+  },
+  {
+    "id": "epa-power-plants",
+    "name": "Power plants that the EPA regulates",
+    "industries": {
+      "2211": [
+        "power plants",
+        "electric utilities",
+        "power companies"
+      ]
+    },
+    "kind": "government",
+    "places": [
+      "US"
+    ],
+    "provider": "epa-facilities",
+    "capability": "facilities.search",
+    "options": {
+      "industry": "electric power",
+      "state": "{state}",
+      "city": "{city}"
+    },
+    "has": [
+      "name",
+      "street",
+      "city",
+      "region",
+      "postal_code"
+    ]
+  },
+  {
+    "id": "epa-oil-refineries",
+    "name": "Oil refineries that the EPA regulates",
+    "industries": {
+      "324110": [
+        "oil refineries",
+        "petroleum refineries"
+      ]
+    },
+    "kind": "government",
+    "places": [
+      "US"
+    ],
+    "provider": "epa-facilities",
+    "capability": "facilities.search",
+    "options": {
+      "industry": "petroleum refineries",
+      "state": "{state}",
+      "city": "{city}"
+    },
+    "has": [
+      "name",
+      "street",
+      "city",
+      "region",
+      "postal_code"
+    ]
+  },
+  {
+    "id": "epa-landfills",
+    "name": "Landfills that the EPA regulates",
+    "industries": {
+      "562212": [
+        "landfills"
+      ]
+    },
+    "kind": "government",
+    "places": [
+      "US"
+    ],
+    "provider": "epa-facilities",
+    "capability": "facilities.search",
+    "options": {
+      "industry": "landfill",
+      "state": "{state}",
+      "city": "{city}"
+    },
+    "has": [
+      "name",
+      "street",
+      "city",
+      "region",
+      "postal_code"
+    ]
+  },
+  {
+    "id": "epa-sewage-plants",
+    "name": "Sewage treatment plants that the EPA regulates",
+    "industries": {
+      "221320": [
+        "sewage treatment plants",
+        "wastewater treatment plants"
+      ]
+    },
+    "kind": "government",
+    "places": [
+      "US"
+    ],
+    "provider": "epa-facilities",
+    "capability": "facilities.search",
+    "options": {
+      "industry": "sewage treatment",
+      "state": "{state}",
+      "city": "{city}"
+    },
+    "has": [
+      "name",
+      "street",
+      "city",
+      "region",
+      "postal_code"
+    ]
+  },
+  {
+    "id": "epa-cement-plants",
+    "name": "Cement plants that the EPA regulates",
+    "industries": {
+      "327310": [
+        "cement plants",
+        "cement makers"
+      ]
+    },
+    "kind": "government",
+    "places": [
+      "US"
+    ],
+    "provider": "epa-facilities",
+    "capability": "facilities.search",
+    "options": {
+      "industry": "cement",
+      "state": "{state}",
+      "city": "{city}"
+    },
+    "has": [
+      "name",
+      "street",
+      "city",
+      "region",
+      "postal_code"
+    ]
+  },
+  {
+    "id": "fedramp-cloud-products",
+    "name": "Cloud products cleared for US federal use",
+    "industries": {
+      "5132": [
+        "software companies",
+        "SaaS companies"
+      ],
+      "518210": [
+        "cloud providers",
+        "hosting companies"
+      ]
+    },
+    "kind": "government",
+    "places": [
+      "US"
+    ],
+    "provider": "fedramp-marketplace",
+    "capability": "products.search",
+    "options": {
+      "status": "authorized"
+    },
+    "has": [
+      "name",
+      "website",
+      "services"
+    ]
+  },
+  {
+    "id": "yc-startups",
+    "name": "Companies funded by Y Combinator",
+    "industries": {
+      "5132": [
+        "startups",
+        "software companies",
+        "SaaS companies"
+      ],
+      "541511": [
+        "software developers"
+      ]
+    },
+    "kind": "other",
+    "places": [
+      "WORLD"
+    ],
+    "provider": "yc-companies",
+    "capability": "companies.search",
+    "options": {
+      "status": "active",
+      "city": "{city}",
+      "state": "{state}"
+    },
+    "has": [
+      "name",
+      "website",
+      "city",
+      "size.employees"
+    ]
+  },
+  {
+    "id": "wordpress-plugin-makers",
+    "name": "Companies that make WordPress plugins",
+    "industries": {
+      "5132": [
+        "software companies",
+        "WordPress plugin makers"
+      ],
+      "541511": [
+        "WordPress developers",
+        "web developers"
+      ]
+    },
+    "kind": "marketplace",
+    "places": [
+      "WORLD"
+    ],
+    "provider": "wordpress-plugins",
+    "capability": "makers.search",
+    "options": {},
+    "has": [
+      "name",
+      "website"
+    ]
+  },
+  {
+    "id": "open-brewery-db",
+    "name": "Breweries by name",
+    "industries": {
+      "312120": [
+        "breweries",
+        "craft breweries"
+      ],
+      "722410": [
+        "brewpubs"
+      ]
+    },
+    "kind": "other",
+    "places": [
+      "WORLD"
+    ],
+    "provider": "openbrewerydb",
+    "capability": "breweries.search",
+    "options": {
+      "query": "{query}"
+    },
+    "must_have": [
+      "query"
+    ],
+    "has": [
+      "name",
+      "phone",
+      "street",
+      "city",
+      "region",
+      "postal_code",
+      "website"
+    ]
+  },
+  {
+    "id": "chains-grocery",
+    "name": "Chains of grocery stores, with their store counts",
+    "industries": {
+      "445110": [
+        "grocery stores",
+        "supermarkets"
+      ]
+    },
+    "kind": "other",
+    "places": [
+      "US"
+    ],
+    "provider": "all-the-places",
+    "capability": "brands.search",
+    "options": {
+      "category": "supermarket",
+      "min_locations": 5
+    },
+    "has": [
+      "name",
+      "size.locations"
+    ]
+  },
+  {
+    "id": "chains-fast-food",
+    "name": "Chains of fast food restaurants, with their store counts",
+    "industries": {
+      "722513": [
+        "fast food restaurants",
+        "fast food chains",
+        "quick service restaurants"
+      ]
+    },
+    "kind": "other",
+    "places": [
+      "US"
+    ],
+    "provider": "all-the-places",
+    "capability": "brands.search",
+    "options": {
+      "category": "fast food",
+      "min_locations": 5
+    },
+    "has": [
+      "name",
+      "size.locations"
+    ]
+  },
+  {
+    "id": "chains-restaurant",
+    "name": "Chains of restaurants, with their store counts",
+    "industries": {
+      "722511": [
+        "restaurants",
+        "restaurant chains"
+      ]
+    },
+    "kind": "other",
+    "places": [
+      "US"
+    ],
+    "provider": "all-the-places",
+    "capability": "brands.search",
+    "options": {
+      "category": "restaurant",
+      "min_locations": 5
+    },
+    "has": [
+      "name",
+      "size.locations"
+    ]
+  },
+  {
+    "id": "chains-coffee",
+    "name": "Chains of coffee shops, with their store counts",
+    "industries": {
+      "722515": [
+        "coffee shops",
+        "cafes"
+      ]
+    },
+    "kind": "other",
+    "places": [
+      "US"
+    ],
+    "provider": "all-the-places",
+    "capability": "brands.search",
+    "options": {
+      "category": "coffee shop",
+      "min_locations": 5
+    },
+    "has": [
+      "name",
+      "size.locations"
+    ]
+  },
+  {
+    "id": "chains-gas-station",
+    "name": "Chains of gas stations, with their store counts",
+    "industries": {
+      "457110": [
+        "gas stations"
+      ],
+      "447110": [
+        "gas stations"
+      ]
+    },
+    "kind": "other",
+    "places": [
+      "US"
+    ],
+    "provider": "all-the-places",
+    "capability": "brands.search",
+    "options": {
+      "category": "gas station",
+      "min_locations": 5
+    },
+    "has": [
+      "name",
+      "size.locations"
+    ]
+  },
+  {
+    "id": "chains-convenience",
+    "name": "Chains of convenience stores, with their store counts",
+    "industries": {
+      "445131": [
+        "convenience stores"
+      ]
+    },
+    "kind": "other",
+    "places": [
+      "US"
+    ],
+    "provider": "all-the-places",
+    "capability": "brands.search",
+    "options": {
+      "category": "convenience",
+      "min_locations": 5
+    },
+    "has": [
+      "name",
+      "size.locations"
+    ]
+  },
+  {
+    "id": "chains-gym",
+    "name": "Chains of gyms, with their store counts",
+    "industries": {
+      "713940": [
+        "gyms",
+        "fitness centers"
+      ]
+    },
+    "kind": "other",
+    "places": [
+      "US"
+    ],
+    "provider": "all-the-places",
+    "capability": "brands.search",
+    "options": {
+      "category": "gym",
+      "min_locations": 5
+    },
+    "has": [
+      "name",
+      "size.locations"
+    ]
+  },
+  {
+    "id": "chains-hotel",
+    "name": "Chains of hotels, with their store counts",
+    "industries": {
+      "721110": [
+        "hotels",
+        "hotel chains"
+      ]
+    },
+    "kind": "other",
+    "places": [
+      "US"
+    ],
+    "provider": "all-the-places",
+    "capability": "brands.search",
+    "options": {
+      "category": "hotel",
+      "min_locations": 5
+    },
+    "has": [
+      "name",
+      "size.locations"
+    ]
+  },
+  {
+    "id": "chains-clothing",
+    "name": "Chains of clothing stores, with their store counts",
+    "industries": {
+      "458110": [
+        "clothing stores"
+      ]
+    },
+    "kind": "other",
+    "places": [
+      "US"
+    ],
+    "provider": "all-the-places",
+    "capability": "brands.search",
+    "options": {
+      "category": "clothes",
+      "min_locations": 5
+    },
+    "has": [
+      "name",
+      "size.locations"
+    ]
+  },
+  {
+    "id": "chains-shoe",
+    "name": "Chains of shoe stores, with their store counts",
+    "industries": {
+      "458210": [
+        "shoe stores"
+      ]
+    },
+    "kind": "other",
+    "places": [
+      "US"
+    ],
+    "provider": "all-the-places",
+    "capability": "brands.search",
+    "options": {
+      "category": "shoe store",
+      "min_locations": 5
+    },
+    "has": [
+      "name",
+      "size.locations"
+    ]
+  },
+  {
+    "id": "chains-hardware",
+    "name": "Chains of hardware stores, with their store counts",
+    "industries": {
+      "444140": [
+        "hardware stores"
+      ],
+      "444110": [
+        "home centers"
+      ]
+    },
+    "kind": "other",
+    "places": [
+      "US"
+    ],
+    "provider": "all-the-places",
+    "capability": "brands.search",
+    "options": {
+      "category": "hardware store",
+      "min_locations": 5
+    },
+    "has": [
+      "name",
+      "size.locations"
+    ]
+  },
+  {
+    "id": "chains-auto-parts",
+    "name": "Chains of auto parts stores, with their store counts",
+    "industries": {
+      "441330": [
+        "auto parts stores"
+      ]
+    },
+    "kind": "other",
+    "places": [
+      "US"
+    ],
+    "provider": "all-the-places",
+    "capability": "brands.search",
+    "options": {
+      "category": "auto parts",
+      "min_locations": 5
+    },
+    "has": [
+      "name",
+      "size.locations"
+    ]
+  },
+  {
+    "id": "chains-tire",
+    "name": "Chains of tire shops, with their store counts",
+    "industries": {
+      "441340": [
+        "tire shops",
+        "tire dealers"
+      ]
+    },
+    "kind": "other",
+    "places": [
+      "US"
+    ],
+    "provider": "all-the-places",
+    "capability": "brands.search",
+    "options": {
+      "category": "tire shop",
+      "min_locations": 5
+    },
+    "has": [
+      "name",
+      "size.locations"
+    ]
+  },
+  {
+    "id": "chains-car-wash",
+    "name": "Chains of car washes, with their store counts",
+    "industries": {
+      "811192": [
+        "car washes"
+      ]
+    },
+    "kind": "other",
+    "places": [
+      "US"
+    ],
+    "provider": "all-the-places",
+    "capability": "brands.search",
+    "options": {
+      "category": "car wash",
+      "min_locations": 5
+    },
+    "has": [
+      "name",
+      "size.locations"
+    ]
+  },
+  {
+    "id": "chains-car-dealer",
+    "name": "Chains of car dealers, with their store counts",
+    "industries": {
+      "441110": [
+        "car dealers",
+        "auto dealers"
+      ]
+    },
+    "kind": "other",
+    "places": [
+      "US"
+    ],
+    "provider": "all-the-places",
+    "capability": "brands.search",
+    "options": {
+      "category": "car dealer",
+      "min_locations": 5
+    },
+    "has": [
+      "name",
+      "size.locations"
+    ]
+  },
+  {
+    "id": "chains-pet",
+    "name": "Chains of pet stores, with their store counts",
+    "industries": {
+      "459910": [
+        "pet stores"
+      ]
+    },
+    "kind": "other",
+    "places": [
+      "US"
+    ],
+    "provider": "all-the-places",
+    "capability": "brands.search",
+    "options": {
+      "category": "pet store",
+      "min_locations": 5
+    },
+    "has": [
+      "name",
+      "size.locations"
+    ]
+  },
+  {
+    "id": "chains-mattress",
+    "name": "Chains of mattress stores, with their store counts",
+    "industries": {
+      "449110": [
+        "mattress stores"
+      ]
+    },
+    "kind": "other",
+    "places": [
+      "US"
+    ],
+    "provider": "all-the-places",
+    "capability": "brands.search",
+    "options": {
+      "category": "mattress",
+      "min_locations": 5
+    },
+    "has": [
+      "name",
+      "size.locations"
+    ]
+  },
+  {
+    "id": "chains-furniture",
+    "name": "Chains of furniture stores, with their store counts",
+    "industries": {
+      "449110": [
+        "furniture stores"
+      ]
+    },
+    "kind": "other",
+    "places": [
+      "US"
+    ],
+    "provider": "all-the-places",
+    "capability": "brands.search",
+    "options": {
+      "category": "furniture",
+      "min_locations": 5
+    },
+    "has": [
+      "name",
+      "size.locations"
+    ]
+  },
+  {
+    "id": "chains-jewelry",
+    "name": "Chains of jewelry stores, with their store counts",
+    "industries": {
+      "458310": [
+        "jewelry stores"
+      ]
+    },
+    "kind": "other",
+    "places": [
+      "US"
+    ],
+    "provider": "all-the-places",
+    "capability": "brands.search",
+    "options": {
+      "category": "jewelry",
+      "min_locations": 5
+    },
+    "has": [
+      "name",
+      "size.locations"
+    ]
+  },
+  {
+    "id": "chains-cosmetics",
+    "name": "Chains of beauty supply stores, with their store counts",
+    "industries": {
+      "456120": [
+        "beauty supply stores"
+      ]
+    },
+    "kind": "other",
+    "places": [
+      "US"
+    ],
+    "provider": "all-the-places",
+    "capability": "brands.search",
+    "options": {
+      "category": "cosmetics",
+      "min_locations": 5
+    },
+    "has": [
+      "name",
+      "size.locations"
+    ]
+  },
+  {
+    "id": "chains-optician",
+    "name": "Chains of optical stores, with their store counts",
+    "industries": {
+      "456130": [
+        "optical stores",
+        "eyewear stores"
+      ]
+    },
+    "kind": "other",
+    "places": [
+      "US"
+    ],
+    "provider": "all-the-places",
+    "capability": "brands.search",
+    "options": {
+      "category": "optometrist",
+      "min_locations": 5
+    },
+    "has": [
+      "name",
+      "size.locations"
+    ]
+  },
+  {
+    "id": "chains-books",
+    "name": "Chains of bookstores, with their store counts",
+    "industries": {
+      "459210": [
+        "bookstores"
+      ]
+    },
+    "kind": "other",
+    "places": [
+      "US"
+    ],
+    "provider": "all-the-places",
+    "capability": "brands.search",
+    "options": {
+      "category": "bookstore",
+      "min_locations": 5
+    },
+    "has": [
+      "name",
+      "size.locations"
+    ]
+  },
+  {
+    "id": "chains-dollar",
+    "name": "Chains of dollar stores, with their store counts",
+    "industries": {
+      "455219": [
+        "dollar stores",
+        "discount stores"
+      ]
+    },
+    "kind": "other",
+    "places": [
+      "US"
+    ],
+    "provider": "all-the-places",
+    "capability": "brands.search",
+    "options": {
+      "category": "dollar store",
+      "min_locations": 5
+    },
+    "has": [
+      "name",
+      "size.locations"
+    ]
+  },
+  {
+    "id": "chains-self-storage",
+    "name": "Chains of self storage companies, with their store counts",
+    "industries": {
+      "531130": [
+        "self storage companies"
+      ]
+    },
+    "kind": "other",
+    "places": [
+      "US"
+    ],
+    "provider": "all-the-places",
+    "capability": "brands.search",
+    "options": {
+      "category": "self storage",
+      "min_locations": 5
+    },
+    "has": [
+      "name",
+      "size.locations"
+    ]
+  },
+  {
+    "id": "chains-car-rental",
+    "name": "Chains of car rental companies, with their store counts",
+    "industries": {
+      "532111": [
+        "car rental companies"
+      ]
+    },
+    "kind": "other",
+    "places": [
+      "US"
+    ],
+    "provider": "all-the-places",
+    "capability": "brands.search",
+    "options": {
+      "category": "car rental",
+      "min_locations": 5
+    },
+    "has": [
+      "name",
+      "size.locations"
+    ]
+  },
+  {
+    "id": "chains-hair",
+    "name": "Chains of hair salons, with their store counts",
+    "industries": {
+      "812112": [
+        "hair salons"
+      ],
+      "812111": [
+        "barbershops"
+      ]
+    },
+    "kind": "other",
+    "places": [
+      "US"
+    ],
+    "provider": "all-the-places",
+    "capability": "brands.search",
+    "options": {
+      "category": "hair salon",
+      "min_locations": 5
+    },
+    "has": [
+      "name",
+      "size.locations"
+    ]
+  },
+  {
+    "id": "chains-laundromat",
+    "name": "Chains of laundromats, with their store counts",
+    "industries": {
+      "812310": [
+        "laundromats"
+      ]
+    },
+    "kind": "other",
+    "places": [
+      "US"
+    ],
+    "provider": "all-the-places",
+    "capability": "brands.search",
+    "options": {
+      "category": "laundromat",
+      "min_locations": 5
+    },
+    "has": [
+      "name",
+      "size.locations"
+    ]
+  },
+  {
+    "id": "chains-childcare",
+    "name": "Chains of day care centers, with their store counts",
+    "industries": {
+      "624410": [
+        "day care centers",
+        "child care centers"
+      ]
+    },
+    "kind": "other",
+    "places": [
+      "US"
+    ],
+    "provider": "all-the-places",
+    "capability": "brands.search",
+    "options": {
+      "category": "day care",
+      "min_locations": 5
+    },
+    "has": [
+      "name",
+      "size.locations"
+    ]
+  },
+  {
+    "id": "chains-urgent-care",
+    "name": "Chains of urgent care centers, with their store counts",
+    "industries": {
+      "621493": [
+        "urgent care centers"
+      ]
+    },
+    "kind": "other",
+    "places": [
+      "US"
+    ],
+    "provider": "all-the-places",
+    "capability": "brands.search",
+    "options": {
+      "category": "urgent care",
+      "min_locations": 5
+    },
+    "has": [
+      "name",
+      "size.locations"
+    ]
+  },
+  {
+    "id": "chains-bank",
+    "name": "Chains of banks, with their store counts",
+    "industries": {
+      "522110": [
+        "banks",
+        "bank branches"
+      ]
+    },
+    "kind": "other",
+    "places": [
+      "US"
+    ],
+    "provider": "all-the-places",
+    "capability": "brands.search",
+    "options": {
+      "category": "bank",
+      "min_locations": 5
+    },
+    "has": [
+      "name",
+      "size.locations"
+    ]
+  },
+  {
+    "id": "chains-cinema",
+    "name": "Chains of movie theaters, with their store counts",
+    "industries": {
+      "512131": [
+        "movie theaters"
+      ]
+    },
+    "kind": "other",
+    "places": [
+      "US"
+    ],
+    "provider": "all-the-places",
+    "capability": "brands.search",
+    "options": {
+      "category": "movie theater",
+      "min_locations": 5
+    },
+    "has": [
+      "name",
+      "size.locations"
+    ]
+  },
+  {
+    "id": "chains-sporting-goods",
+    "name": "Chains of sporting goods stores, with their store counts",
+    "industries": {
+      "459110": [
+        "sporting goods stores"
+      ]
+    },
+    "kind": "other",
+    "places": [
+      "US"
+    ],
+    "provider": "all-the-places",
+    "capability": "brands.search",
+    "options": {
+      "category": "sporting goods",
+      "min_locations": 5
+    },
+    "has": [
+      "name",
+      "size.locations"
+    ]
+  },
+  {
+    "id": "chains-liquor",
+    "name": "Chains of liquor stores, with their store counts",
+    "industries": {
+      "445320": [
+        "liquor stores"
+      ]
+    },
+    "kind": "other",
+    "places": [
+      "US"
+    ],
+    "provider": "all-the-places",
+    "capability": "brands.search",
+    "options": {
+      "category": "liquor store",
+      "min_locations": 5
+    },
+    "has": [
+      "name",
+      "size.locations"
+    ]
+  },
+  {
+    "id": "chains-cannabis",
+    "name": "Chains of smoke shops, with their store counts",
+    "industries": {
+      "459991": [
+        "smoke shops"
+      ],
+      "459999": [
+        "cannabis dispensaries"
+      ]
+    },
+    "kind": "other",
+    "places": [
+      "US"
+    ],
+    "provider": "all-the-places",
+    "capability": "brands.search",
+    "options": {
+      "category": "dispensary",
+      "min_locations": 5
+    },
+    "has": [
+      "name",
+      "size.locations"
+    ]
+  },
+  {
+    "id": "chains-phone",
+    "name": "Chains of cell phone stores, with their store counts",
+    "industries": {
+      "517121": [
+        "cell phone stores"
+      ]
+    },
+    "kind": "other",
+    "places": [
+      "US"
+    ],
+    "provider": "all-the-places",
+    "capability": "brands.search",
+    "options": {
+      "category": "cell phone",
+      "min_locations": 5
+    },
+    "has": [
+      "name",
+      "size.locations"
+    ]
+  },
+  {
+    "id": "chains-car-repair",
+    "name": "Chains of auto repair shops, with their store counts",
+    "industries": {
+      "811111": [
+        "auto repair shops"
+      ]
+    },
+    "kind": "other",
+    "places": [
+      "US"
+    ],
+    "provider": "all-the-places",
+    "capability": "brands.search",
+    "options": {
+      "category": "auto repair",
+      "min_locations": 5
+    },
+    "has": [
+      "name",
+      "size.locations"
+    ]
+  },
+  {
+    "id": "chains-veterinary",
+    "name": "Chains of veterinary clinics, with their store counts",
+    "industries": {
+      "541940": [
+        "veterinary clinics",
+        "animal hospitals"
+      ]
+    },
+    "kind": "other",
+    "places": [
+      "US"
+    ],
+    "provider": "all-the-places",
+    "capability": "brands.search",
+    "options": {
+      "category": "vet",
+      "min_locations": 5
+    },
+    "has": [
+      "name",
+      "size.locations"
+    ]
+  },
+  {
+    "id": "uk-large-employers",
+    "name": "UK companies with 250 or more employees",
+    "industries": {
+      "31": [
+        "manufacturers"
+      ],
+      "44": [
+        "retailers"
+      ],
+      "54": [
+        "professional services firms"
+      ],
+      "62": [
+        "health care companies"
+      ]
+    },
+    "kind": "government",
+    "places": [
+      "GB"
+    ],
+    "provider": "uk-company-lists",
+    "capability": "employers.search",
+    "options": {
+      "industry": "{query}",
+      "place": "{city}"
+    },
+    "must_have": [
+      "query"
+    ],
+    "has": [
+      "name",
+      "street",
+      "city",
+      "postal_code",
+      "size.employees"
+    ]
+  },
+  {
+    "id": "uk-importers-exporters",
+    "name": "UK importers and exporters by product",
+    "industries": {
+      "42": [
+        "importers",
+        "exporters",
+        "wholesalers"
+      ]
+    },
+    "kind": "government",
+    "places": [
+      "GB"
+    ],
+    "provider": "uk-company-lists",
+    "capability": "traders.search",
+    "options": {
+      "product": "{query}"
+    },
+    "must_have": [
+      "query"
+    ],
+    "has": [
+      "name",
+      "street",
+      "city",
+      "postal_code"
+    ]
+  },
+  {
+    "id": "france-companies",
+    "name": "Companies in the French register",
+    "industries": {
+      "23": [
+        "construction companies"
+      ],
+      "31": [
+        "manufacturers"
+      ],
+      "42": [
+        "wholesalers"
+      ],
+      "44": [
+        "retailers"
+      ],
+      "54": [
+        "professional services firms"
+      ]
+    },
+    "kind": "government",
+    "places": [
+      "FR"
+    ],
+    "provider": "fr-recherche-entreprises",
+    "capability": "companies.search",
+    "options": {
+      "query": "{query}"
+    },
+    "must_have": [
+      "query"
+    ],
+    "has": [
+      "name",
+      "street",
+      "city",
+      "postal_code"
+    ]
+  }
+]

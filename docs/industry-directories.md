@@ -1,0 +1,295 @@
+# Industry directories
+
+`industry-directories` reads lists of companies in one trade: license registers, association member
+lists, certified firms and dealer lists. Every company comes back in one shape, whatever the
+publisher's own columns are.
+
+| Operation | Does |
+| --- | --- |
+| `directories.find` | Says which lists fit a trade and a place and what each one holds. Contacts nobody |
+| `listings.search` | Reads companies from the lists that fit |
+| `listings.get` | Reads one company again, with every fact its list gives |
+
+```sh
+pergamon call industry-directories directories.find --options '{"industry": "roofers", "place": "Colorado"}'
+pergamon call industry-directories listings.search --options '{"industry": "electrical contractors", "place": "Portland, OR", "needs": ["phone"]}'
+```
+
+`directories.find` gives each list a status:
+
+| Status | Means |
+| --- | --- |
+| `readable` | `listings.search` reads it |
+| `elsewhere` | Another Pergamon source has the list. The reply holds the call |
+| `not_built` | A known list that Pergamon does not read yet. Open its address |
+| `login`, `paid`, `blocked` | A known list behind a sign-in, a payment or a block |
+
+Most `not_built` lists were only seen in a search result. They say `opened: false`.
+
+## What to check in a reply
+
+- `limits` says what a list leaves out. Read it before you quote a total.
+- `people_left_out` counts rows for people. They are never shown.
+- `complete` is true only when every fitting list was read to its end.
+- One company can be in several lists, so do not add the counts together.
+
+## Add a list
+
+A directory is one JSON object. No code is needed. Put a list of entries in a new file:
+`src/pergamon/data/industry_directories/NAME.json`. Any file name works except `elsewhere.json`.
+Every ID must be unique across all files. Copy the closest entry that is already there:
+
+| You have | Copy |
+| --- | --- |
+| A table on a Socrata portal | `ct-vehicle-dealers` in `vehicles.json` |
+| A table that also lists people, or many trades | `co-professional-licenses` in `licensed_trades.json` |
+| Codes, text dates or names in two columns | `ny-dmv-facilities` in `vehicles.json` |
+| A WordPress site with GeoDirectory | `automotive-recyclers-association` in `member_lists.json` |
+| An ordinary web page with cards | `canadian-association-of-movers` in `member_lists.json` |
+
+The model is in `src/pergamon/providers/industry_directory_entries.py`. It refuses unknown fields,
+so a typing mistake shows at once.
+
+### Steps
+
+1. Look at the source. Read its columns and the values of the type and status columns. For Socrata:
+   `curl -A Pergamon/0.14 'https://HOST/api/views/ID.json'` and
+   `https://HOST/resource/ID.json?$select=TYPE,count(*)&$group=TYPE&$order=count DESC`.
+2. Decide which rows are current companies. This is the most important step. See `active`,
+   `active_until` and `companies_only` below.
+3. Write the entry.
+4. Run the checker offline, then live, then with `--write`.
+5. Run the checker with `--trades` and see if the count of each trade makes sense.
+
+If a site answers 401, 403, 429, a login page or a challenge, stop. Put it in the catalog file with
+the status `login` or `blocked`. Wait about two seconds between web pages.
+
+### One worked example
+
+```json
+[
+  {
+    "id": "xx-contractors",
+    "name": "Example State licensed contractors",
+    "publisher": "Example State Contractors Board",
+    "homepage": "https://data.example.gov/d/abcd-1234",
+    "kind": "license_register",
+    "country": "US",
+    "regions": ["CO"],
+    "industries": {
+      "238210": {
+        "words": ["electrical contractors", "electricians"],
+        "where": {"license_type": "EC"}
+      },
+      "238220": {
+        "words": ["plumbing contractors", "plumbers", "HVAC contractors"],
+        "where": {"license_type": ["PC", "MC"], "trade": "*heating*"}
+      }
+    },
+    "reader": "socrata",
+    "base": "https://data.example.gov",
+    "dataset": "abcd-1234",
+    "key_column": ["license_type", "license_number"],
+    "name_column": ["business_name", "business_name_2"],
+    "trade_name_column": "dba",
+    "columns": {
+      "address.street": ["street_number", "street_name"],
+      "address.city": "city",
+      "address.region": "state",
+      "address.postal_code": "zip",
+      "county": {"source": ["county_code"], "values": {"01": "Adams", "02": "Boulder"}},
+      "phone": {"source": ["phone"], "blank": ["0", "N/A"]},
+      "license.number": "license_number",
+      "license.type": "license_type",
+      "license.status": "status",
+      "license.expires": {"source": ["expires"], "date": "%m/%d/%Y"},
+      "size.employees": "employee_count",
+      "facts.bond_amount": "bond_amount"
+    },
+    "active": [{"column": "status", "op": "eq", "value": "Active"}],
+    "active_until": {"source": ["expires"], "date": "%m/%d/%Y"},
+    "companies_only": [{"column": "business_name", "op": "not_null"}],
+    "always": ["name", "city", "license"],
+    "license": "Public Domain",
+    "limits": "No website or email. A firm with two licenses has two rows."
+  }
+]
+```
+
+### Fields
+
+| Field | What it holds |
+| --- | --- |
+| `id` | Small letters, digits and hyphens. It becomes part of every listing ID, so never change it |
+| `name`, `publisher`, `homepage` | Plain text, and the https page a person would open |
+| `kind` | `license_register`, `government`, `association`, `certification`, `dealer_locator`, `partner_directory`, `marketplace`, `ranking`, `trade_publication`, `exhibitor_list` or `other` |
+| `country` | One two-letter code, a list of them, or `WORLD` |
+| `regions` | State or province codes. Leave out for a whole country. Needs exactly one country |
+| `industries` | NAICS code to `words` and `where`. See below |
+| `reader` | How the list is read. See the next table |
+| `preset` | `geodirectory` fills in the reader, key, name, columns and pages of that software |
+| `base` | The https address. Only its host is ever contacted |
+| `dataset` | ID of the table. Tables need it. `table_file` and web pages have none |
+| `key_column` | The publisher's own key, up to four columns. Together they must name one row. Each must be one unchanged column in a table |
+| `name_column` | Company name |
+| `trade_name_column` | Trade name on the same row. Leave out when a trade name has a row of its own |
+| `columns` | Listing field to source column. See below |
+| `active` | Filters that a current row passes. All must pass |
+| `active_until` | Column with the last valid day. Rows that ended are left out |
+| `companies_only` | Filters that a company row passes. Other rows are people. They are counted, never shown |
+| `place_columns` | Only when place filters need other columns than `columns` has: `city`, `region`, `postal_code`, `county`, `country` |
+| `pages`, `item` | Web pages only. See below |
+| `always` | Facts every row must have. Listed by short name, such as `name`, `street`, `city`, `phone`, `license`. If they go missing, reading stops with an error |
+| `counted`, `counted_on` | Written by the checker. Never fill them by hand |
+| `license` | License text from the table's own metadata. It is only shown as credit. Leave out when the table has none |
+| `limits` | One to three short sentences: what is missing and what a reader could get wrong |
+| `sql` | `false` when a CKAN portal closed its SQL address |
+| `delimiter`, `encoding`, `max_megabytes` | `table_file` only. The defaults are `,`, `utf-8-sig` and 30. The other encodings are `cp1252` and `utf-16`. 100 MB is the most |
+
+#### Filters
+
+`active` and `companies_only` take `{"column", "op", "value"}`. The operations are `eq`, `ne`, `gt`,
+`gte`, `lt`, `lte`, `in`, `contains`, `starts_with`, `is_null` and `not_null`. `in` takes a list and
+the last two take no value. Values are compared exactly, so copy them from the table.
+
+When a table has a column such as "individual or organization", use it in `companies_only`. When it
+does not, use `not_null` on the business name column. Never use a column that holds a person's name
+as `name_column`.
+
+#### `industries`
+
+- `words` are what people type. Give 1 to 5 everyday names. The first one is shown on each listing.
+- `where` is column to value or list of values. Several columns must all fit. A list means any of
+  them. `*` at the start means "contains", and `*` only at the end means "starts with".
+- Leave `where` out when the whole list is that one trade.
+- One code can appear once. Join several license types for one trade in a list.
+- Leave out license types you are not sure about, and say so in `limits`.
+
+#### `columns`
+
+The listing fields are `website`, `phone`, `email`, `address.street`, `address.city`,
+`address.region`, `address.postal_code`, `address.country`, `county`, `services`, `license.number`,
+`license.type`, `license.status`, `license.issued`, `license.expires`, `parent`, `manager` and
+`source_url`. Sizes are `size.NAME`, such as `size.employees` or `size.beds`. Anything else useful is
+`facts.NAME`.
+
+A column is text, a list that is joined with a space, or an object:
+
+| Key | Does |
+| --- | --- |
+| `source` | List of source columns |
+| `sep` | Text between joined columns. The default is a space |
+| `first` | `true` takes the first filled column and joins nothing |
+| `values` | Publisher code to words. Other values stay as they are |
+| `date` | Format of a text date, such as `%m/%d/%Y`. It is shown as 2027-06-30. ISO dates need nothing |
+| `pattern` | Keeps group 1 of this expression |
+| `blank` | Values that mean nothing is there |
+| `case` | `title`, `upper` or `lower` |
+
+A column with `pattern`, `values` or `date`, or with several sources, cannot be filtered by the
+publisher. `active_until` and `county` are the exceptions. Keep city, state and ZIP plain, or name
+plain ones in `place_columns`.
+
+Never map the name of a person, a home address or a personal phone. `manager` and `parent` are
+companies. Emails are checked for you: only mailboxes such as info@ or the company's own name are
+kept.
+
+### Readers
+
+| `reader` | `base` and `dataset` | Notes |
+| --- | --- | --- |
+| `socrata` | `https://HOST`, `abcd-1234` | Every filter goes to the publisher. A path such as `link.url` reads inside a link column |
+| `ckan` | `https://HOST` before `/api/3/action`, resource ID | Uses SQL. Set `sql` to `false` when SQL is closed |
+| `opendatasoft` | `https://HOST`, dataset ID | Gives at most 10,000 rows for one question. `active_until` needs a real date column |
+| `data_fair` | `https://data.ademe.fr/data-fair/api/v1/datasets`, dataset ID | `*word*` in `where` finds small, large and first-letter capitals. Mixed capitals need their own value. `active_until` needs a real date column |
+| `dkan` | The address before `/datastore/query`, dataset ID | A choice between values is checked here. Only tested with made-up replies |
+| `table_file` | The CSV address, none | The whole file is read for each new question and kept in memory for 15 minutes |
+| `html_cards` | The list page | See below |
+| `json_list` | A JSON address that the public page itself loads | See below |
+| `schema_org` | A list page with JSON-LD marks | See below |
+
+### Web pages
+
+For `html_cards` a source is a CSS selector inside the card. Add `@href` for an attribute. `@href`
+alone reads the card itself. For `json_list` it is a path such as `title.raw` or `tags.*.name`. For
+`schema_org` it is a path in the mark, such as `address.addressLocality`, and `@page` is the path of
+the page.
+
+| Key in `pages` | What it holds |
+| --- | --- |
+| `rows` | Selector of one card, or the path to the list in the JSON. Empty means the reply is the list |
+| `frame` | Selector of the box around the cards. It must be there even when nothing fits. Without it the page counts as a block page. `html_cards` needs it |
+| `next` | `none`, `page`, `offset` or `link` |
+| `param`, `first` | Query parameter of the page and the number of the first page. The defaults are `page` and 1 |
+| `size`, `size_param` | Rows on a full page, and the parameter that asks for that many |
+| `more` | Selector or path of the next page link. Needed for `link`. For `page` it also tells the end |
+| `last` | Selector of the last page link. Only the checker uses it, to count the list |
+| `total` | Selector, path or `header:NAME` of the site's own count |
+| `params` | Parameters that are always sent |
+| `each` | Lists to read one after another. Name to `"A-Z"`, a list of values, or our code to the site's value, such as `{"region": {"CO": "6"}}`. It fills `{region}` in `base`, or a parameter of that name |
+| `filters` | The site's own filters: `city`, `region`, `postal_code`, `country`, `query`. A parameter name, or `{"param", "style", "loose"}`. `style` is `as_typed`, `code` (CO), `name` (Colorado), `slug` (new-york) or `lower`. `loose` is for a search box that also matches other text |
+| `max_per_call` | Pages read in one call, 1 to 10. The default is 5 |
+| `sitemap`, `company_page`, `types` | `schema_org` only. The site map, an expression for company addresses in it, and the mark types |
+
+Use the site's own state, category or letter filter whenever it has one. With `each` named `region`
+only the state in the question is read, and with `letter` the letter of the company name comes first.
+A `where` on a web page fills `each` or a parameter: `"where": {"category": "12"}`.
+
+When a page of its own holds more about one company, add `item`:
+
+```json
+"item": {
+  "url": "https://www.example.org/member/{key}",
+  "columns": {"name": "h1", "phone": ".phone", "website": "a.site@href"}
+}
+```
+
+`listings.get` then reads that page. `name` is required for `html_cards`. Facts that are only there
+are not used by `listings.search`, and the reply says so.
+
+### Check it
+
+```sh
+uv run python scripts/check_industry_directories.py FILE.json
+uv run python scripts/check_industry_directories.py FILE.json --live
+uv run python scripts/check_industry_directories.py ONE-ID --live --trades
+uv run python scripts/check_industry_directories.py FILE.json --live --write
+uv run pytest tests/providers/test_industry_directories.py -q
+```
+
+- Without `--live` nobody is contacted. A file outside the repository works too.
+- `--live` reads one page and prints the count and the share of rows with a phone, website, street
+  and email. It never prints a company. It fails when a fact in `always` is missing in more than a
+  fifth of the rows. A source column that does not exist also fails.
+- `--trades` counts each trade. A trade without rows fails, which finds a wrong value in `where`.
+- `--write` saves `counted` and `counted_on`. An entry with a problem is not written.
+- `--proxy-dns` is for machines that reach the web only through a proxy. Without
+  it the error is "Could not resolve upstream host".
+
+Files keep two spaces of indentation and a line break at the end.
+
+### Directories we know but do not read
+
+`src/pergamon/data/industry_directory_catalog.json` is one list. Each line has:
+
+| Field | What it holds |
+| --- | --- |
+| `name`, `publisher`, `url` | As the source writes them |
+| `group` | Broad industry group, such as `construction` |
+| `words` | Trade words that people type, 1 to 30 |
+| `naics` | Codes, only when sure |
+| `kind`, `country`, `regions` | As above |
+| `has` | Facts the source is seen to hold, by short name |
+| `size` | How many it lists, in the source's own words. Leave out when it does not say |
+| `status` | `not_built`, `login`, `blocked` or `paid` |
+| `seen` | `opened` when someone read the page. `search_result` when only a search result was seen |
+
+Do not list a directory here that has an entry of its own.
+
+### Lists that other providers already serve
+
+`src/pergamon/data/industry_directories/elsewhere.json` holds `id`, `name`, `industries` (code to
+words), `kind`, `places` (`US`, `US-TX` or `WORLD`), `provider`, `capability`, `options`,
+`must_have` and `has`. In `options`, `{state}`, `{city}`, `{postal_code}` and `{query}` are filled
+from the question, and an option that stays empty is left out. `must_have` names what the operation
+cannot run without. A test checks every line against the real operation.

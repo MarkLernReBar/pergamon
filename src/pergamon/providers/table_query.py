@@ -336,6 +336,17 @@ def ckan_sql(
     """One read-only SELECT on one resource. CKAN also enforces read-only access."""
     if not re.fullmatch(r"[a-zA-Z0-9_-]{1,150}", resource_id):
         raise InvalidOptions("The publisher returned an invalid resource ID")
+    columns = ",".join(_pg_identifier(c) for c in select) if select else "*"
+    sql = f"SELECT {columns} FROM {_pg_identifier(resource_id)}"
+    if where := ckan_where(filters):
+        sql += f" WHERE {where}"
+    if order_by:
+        direction = "DESC" if descending else "ASC"
+        sql += f" ORDER BY {_pg_identifier(order_by)} {direction} NULLS LAST"
+    return f"{sql} LIMIT {limit} OFFSET {offset}"
+
+
+def ckan_where(filters: Iterable[Filter]) -> str:
     parts = []
     for item in filters:
         col = _pg_identifier(item.column)
@@ -352,11 +363,4 @@ def ckan_sql(
             parts.append(f"{col} ILIKE {_pg_literal(pattern)}")
         else:
             parts.append(f"{col} {_COMPARE[item.op]} {values[0]}")
-    columns = ",".join(_pg_identifier(c) for c in select) if select else "*"
-    sql = f"SELECT {columns} FROM {_pg_identifier(resource_id)}"
-    if parts:
-        sql += " WHERE " + " AND ".join(parts)
-    if order_by:
-        direction = "DESC" if descending else "ASC"
-        sql += f" ORDER BY {_pg_identifier(order_by)} {direction} NULLS LAST"
-    return f"{sql} LIMIT {limit} OFFSET {offset}"
+    return " AND ".join(parts)

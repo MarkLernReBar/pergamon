@@ -1,0 +1,137 @@
+[
+  {
+    "id": "co-professional-licenses",
+    "name": "Colorado professional and occupational licenses held by companies",
+    "publisher": "Colorado Department of Regulatory Agencies",
+    "homepage": "https://data.colorado.gov/d/7s5z-vewr",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "CO"
+    ],
+    "industries": {
+      "238210": {
+        "words": [
+          "electrical contractors",
+          "electricians"
+        ],
+        "where": {
+          "licensetype": "EC"
+        }
+      },
+      "238220": {
+        "words": [
+          "plumbing contractors",
+          "plumbers"
+        ],
+        "where": {
+          "licensetype": "PC"
+        }
+      },
+      "541211": {
+        "words": [
+          "CPA firms",
+          "accounting firms",
+          "accountants"
+        ],
+        "where": {
+          "licensetype": "FRM"
+        }
+      },
+      "456110": {
+        "words": [
+          "pharmacies",
+          "drug stores"
+        ],
+        "where": {
+          "licensetype": "PDO"
+        }
+      },
+      "812210": {
+        "words": [
+          "funeral homes",
+          "funeral establishments"
+        ],
+        "where": {
+          "licensetype": "FES"
+        }
+      },
+      "812112": {
+        "words": [
+          "beauty salons",
+          "hair salons",
+          "nail salons",
+          "barber shops"
+        ],
+        "where": {
+          "licensetype": "REG",
+          "specialty": "Fixed Location"
+        }
+      },
+      "713990": {
+        "words": [
+          "outfitters",
+          "hunting and fishing guides"
+        ],
+        "where": {
+          "licensetype": "OUT"
+        }
+      }
+    },
+    "reader": "socrata",
+    "base": "https://data.colorado.gov",
+    "dataset": "7s5z-vewr",
+    "key_column": [
+      "licensetype",
+      "licensenumber"
+    ],
+    "name_column": "entityname",
+    "columns": {
+      "address.city": "city",
+      "address.region": "state",
+      "address.postal_code": "mailzipcode",
+      "license.number": "licensenumber",
+      "license.type": {
+        "source": [
+          "licensetype"
+        ],
+        "values": {
+          "EC": "Electrical contractor",
+          "PC": "Plumbing contractor",
+          "FRM": "CPA firm",
+          "PDO": "Pharmacy",
+          "FES": "Funeral establishment",
+          "REG": "Beauty or barber shop",
+          "OUT": "Outfitter"
+        }
+      },
+      "license.status": "licensestatusdescription",
+      "license.issued": "licensefirstissuedate",
+      "license.expires": "licenseexpirationdate",
+      "facts.specialty": "specialty",
+      "source_url": "linktoverifylicense.url"
+    },
+    "active": [
+      {
+        "column": "licensestatusdescription",
+        "op": "eq",
+        "value": "Active"
+      }
+    ],
+    "companies_only": [
+      {
+        "column": "entityname",
+        "op": "not_null"
+      }
+    ],
+    "always": [
+      "name",
+      "city",
+      "license"
+    ],
+    "license": "Public Domain",
+    "limits": "No phone, website or street. The ZIP code is the mailing address. Some firms are in other states. Only seven kinds of license are read here.",
+    "counted": 14340,
+    "counted_on": "2026-12-25"
+  }
+]

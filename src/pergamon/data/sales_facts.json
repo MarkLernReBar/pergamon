@@ -80,6 +80,27 @@
    "exclude": "\\b(?:each year|every year|per year|surviv\\w*|images?|photo\\w*|recordings?|sounds?|videos?|freely|openly|software|package|creative commons|data(?:set)?s?|driver|broker|adviser|npm|open source|music|patent|washington|contractors?|chicago|austin|seattle|calgary|colorado|delaware|los angeles|new york city|texas|tdlr|media|art|vehicles?|bank\\w*)\\b"
   },
   {
+   "id": "trade_lists",
+   "label": "Companies in one trade from license registers and member lists",
+   "ask": "List licensed electrical contractors in Loveland, Colorado",
+   "routes": [
+    "industry-directories:listings.search",
+    "industry-directories:directories.find",
+    "business-licenses:contractors.washington"
+   ],
+   "needs": null,
+   "limits": "Each list covers one state, city or association, and the reply names what each list leaves out. A state without a readable list gets an answer that says so. Most license registers give no website or email.",
+   "match": [
+    "\\b(?:directory|directories|member lists?|membership|members|license registers?)\\b.*\\b(?:contractors?|companies|firms|dealers|distributors|installers|repairers|recyclers|electricians|plumbers|roofers|movers|haulers|brokers|agencies|pharmacies|dentists|manufacturers|suppliers|wholesalers|vendors|providers|restaurants|shops|funeral homes|day ?cares?|salons|nurseries|operators)\\b",
+    "\\b(?:contractors?|companies|firms|dealers|distributors|installers|repairers|recyclers|electricians|plumbers|roofers|movers|haulers|brokers|agencies|pharmacies|dentists|manufacturers|suppliers|wholesalers|vendors|providers|restaurants|shops|funeral homes|day ?cares?|salons|nurseries|operators)\\b.*\\b(?:directory|directories|member lists?|association members)\\b",
+    "\\b(?:association|trade group|guild) members\\b|\\bmembers of (?:the|an?) .*\\b(?:association|alliance|guild|council)\\b",
+    "\\b(?:licen[cs]ed|registered|certified|list(?: of)?|every|all(?: the)?|find) (?:[\\w-]+ ){0,3}(?:contractors?|companies|firms|dealers|distributors|installers|repairers|recyclers|electricians|plumbers|roofers|movers|haulers|brokers|agencies|pharmacies|dentists|manufacturers|suppliers|wholesalers|vendors|providers|restaurants|shops|funeral homes|day ?cares?|salons|nurseries|operators) in\\b",
+    "\\b(?:who|which|what|companies|firms|outfits)\\b.*\\b(?:holds?|has|have|with) an? (?:[\\w-]+ ){0,3}(?:electric\\w*|plumb\\w*|hvac|roof\\w*|contractor\\w*|dealer\\w*|pharmacy|liquor|mover\\w*|mechanical) licen[cs]e\\b",
+    "^(?:find |list |show |show me |get |which )?(?:[\\w-]+ ){0,3}(?:contractors|dealers|distributors|installers|recyclers|electricians|plumbers|roofers|movers|moving companies|haulers|brokers|wholesalers|funeral homes|day ?cares?|salons|nurseries) in \\w"
+   ],
+   "exclude": "\\b(?:washington|chicago|texas tdlr|tdlr|austin|calgary|los angeles|hotels?|property managers?|trucks?|fleet|usdot|dot number|fedramp|sbir|sba|federal|8\\(?a\\)?|hubzone|nonprofits?|charit\\w+|members? of (?:congress|parliament)|board members?|bid\\w*|tenders?|hiring|jobs?|software|permits?|inspections?|violations?|insurer|revenue|funding|raised|employees|headcount|public compan\\w+|startups?|openly|papers?|npm|packages?|sanction\\w*|uk|importers?|exporters?|lobby\\w*|clinicians?|auditors?|fda|device|plants?|epa|irs|tax|broker[- ]dealers?|advis[eo]rs?|patents?|doctors?|physicians?|named?|called|securities|trade[- ]?marks?|websites?|new|newly|recent\\w*|phones?|near me)\\b"
+  },
+  {
    "id": "inspections",
    "label": "Health and safety inspections",
    "ask": "Restaurants that failed inspection in Chicago",

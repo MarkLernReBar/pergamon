@@ -42,6 +42,7 @@ from pergamon.providers import (
     france_notices,
     hiring_sources,
     hotel_operators,
+    industry_directories,
     ip_company,
     job_titles,
     job_tools,
@@ -274,6 +275,7 @@ def build_adapters(settings: Settings, http: HttpGateway) -> list[SourceAdapter]
         rental_managers,
         hotel_operators,
         employer_registers,
+        industry_directories,
     ):
         adapters.extend(module.build_adapters(settings, http))
     adapters.extend(lakehouse.build_adapters(settings.lakehouse_dir))

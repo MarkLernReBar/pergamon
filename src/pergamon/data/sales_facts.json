@@ -328,6 +328,23 @@
    "exclude": "\\b(?:energy|electricity|water|subprocessors?|open source|license|point[- ]of[- ]sale|health record|core banking|weather|customer data|package)\\b"
   },
   {
+   "id": "wordpress_plugins",
+   "label": "WordPress plugins, their makers and installs",
+   "ask": "Which form plugins for WordPress have the most installs",
+   "routes": [
+    "wordpress-plugins:plugins.search",
+    "wordpress-plugins:makers.search",
+    "wordpress-plugins:plugins.get",
+    "wordpress-plugins:makers.get"
+   ],
+   "needs": null,
+   "limits": "The free WordPress.org directory only. Installs are rounded bands. It never says which websites use a plugin, and paid-only plugins are missing. The site's robots.txt disallows crawlers, so keep requests few.",
+   "match": [
+    "\\bwordpress\\b.*\\b(?:plugins?|add-?ons?|extensions?)\\b|\\b(?:plugins?|add-?ons?)\\b.*\\b(?:wordpress|installs?)\\b"
+   ],
+   "exclude": "\\b(?:vulnerabilit\\w+|cves?|exploit\\w*|npm|pypi|does this (?:site|company|website))\\b"
+  },
+  {
    "id": "hiring",
    "label": "Open jobs and hiring by team",
    "ask": "Roles Ramp is hiring for",
@@ -634,6 +651,25 @@
    "exclude": "\\b(?:population|licen[cs]\\w*|permits?|hiring|unemployment|wages?|salar\\w+|gdp|openings|trials?|patients?|papers?|uk|europe\\w*|canada|funding|raised|bank\\w*|weather|fleets?|trucks?)\\b"
   },
   {
+   "id": "chain_stores",
+   "label": "Where a chain has stores, and which opened or closed",
+   "ask": "How many Ulta stores are in Texas and which are new",
+   "routes": [
+    "all-the-places:brands.counts",
+    "all-the-places:locations.search",
+    "all-the-places:brands.changes",
+    "all-the-places:brands.search"
+   ],
+   "needs": null,
+   "limits": "Thousands of chains, read from their own store finders about once a week. Some chains are missing or incomplete, and changes go back to April 2025 only. Independent shops are not in it.",
+   "match": [
+    "\\b(?:stores?|locations?|branches|outlets|restaurants?|shops?)\\b.*\\b(?:does (?:this|the) (?:chain|brand|retailer|franchise)|(?:this|the) (?:chain|brand|retailer|franchise) (?:have|has|open\\w*|clos\\w*))\\b",
+    "\\b(?:chains?|brands?|retailers?|franchises?)\\b.*\\b(?:stores?|locations?|branches|outlets)\\b",
+    "\\b(?:stores?|locations?|branches|outlets)\\b.*\\b(?:opened|closed|opening|closing)\\b.*\\b(?:chains?|brands?|retailers?)\\b"
+   ],
+   "exclude": "\\b(?:online|e-?commerce|software|platform|pos|email|hiring|jobs?|permits?|licen[cs]\\w*|inspections?|traffic|domains?|bank\\w*|supply chains?|supplier\\w*|blockchain|papers?|starting|disclosure|royalt\\w+|fee|cost)\\b"
+  },
+  {
    "id": "medical_practices",
    "label": "Medical practices and clinicians",
    "ask": "Dental practices in Phoenix",
@@ -878,6 +914,40 @@
     "\\brecall(?:s|ed)?\\b.*\\b(?:manufacturer|toys?|maker|company)\\b|\\b(?:manufacturer|toy|maker|company)\\b.*\\brecall(?:s|ed)?\\b"
    ],
    "exclude": "\\b(?:cars?|vehicles?|drug|food|device|medicine|producer|tires?)\\b"
+  },
+  {
+   "id": "device_makers",
+   "label": "Medical device makers, importers and sterilizers",
+   "ask": "Which contract manufacturers make medical devices in Minnesota",
+   "routes": [
+    "fda-device-registrations:establishments.search",
+    "fda-device-registrations:products.search",
+    "fda-device-registrations:listings.rank"
+   ],
+   "needs": null,
+   "limits": "Sites registered with the FDA, with address, owner and what each site does. At most 1,000 sites per search. A contact is given on fewer than two thirds of records. Registration is not approval and shows no sales or staff.",
+   "match": [
+    "\\b(?:medical|surgical|dental|orthop\\w+|diagnostic|implant\\w*) (?:devices?|instruments?|implants?)\\b.*\\b(?:mak\\w+|manufactur\\w+|importers?|steriliz\\w+|factor(?:y|ies)|plants?|suppliers?|companies)\\b",
+    "\\b(?:mak\\w+|manufactur\\w+|importers?|steriliz\\w+|factor(?:y|ies)|suppliers?|companies)\\b.*\\b(?:medical|surgical|dental|diagnostic) (?:devices?|instruments?)\\b"
+   ],
+   "exclude": "\\b(?:recall\\w*|clear(?:s|ed|ance\\w*)|510\\(?k\\)?|approv\\w+|pma|papers?|stud(?:y|ies)|trials?|patents?|hiring|jobs?|contracts?|tenders?|how many|number of|funding|raised|uk|imports?|payments?)\\b"
+  },
+  {
+   "id": "device_clearances",
+   "label": "New medical device clearances and approvals",
+   "ask": "Which companies got a 510(k) clearance this month",
+   "routes": [
+    "fda-device-registrations:clearances.search",
+    "fda-device-registrations:approvals.search",
+    "openfda:device.510k.search"
+   ],
+   "needs": null,
+   "limits": "FDA 510(k), De Novo and PMA decisions, with company, address and device. A 510(k) names a contact but gives no phone or email. A clearance does not mean the product is on sale.",
+   "match": [
+    "\\b(?:510\\(?k\\)?|de novo|pma|premarket)\\b",
+    "\\bdevices?\\b.*\\b(?:clear(?:s|ed|ance\\w*)|approv\\w+)\\b|\\b(?:clear(?:s|ed|ance\\w*)|approv\\w+)\\b.*\\bdevices?\\b"
+   ],
+   "exclude": "\\b(?:papers?|stud(?:y|ies)|trials?|patents?|security clearance|protein|genome|drugs?)\\b"
   },
   {
    "id": "facility_owners",

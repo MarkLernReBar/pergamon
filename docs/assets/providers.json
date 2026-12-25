@@ -1139,6 +1139,102 @@
     ]
   },
   {
+    "id": "all-the-places",
+    "name": "All the Places store locations",
+    "category": "Places & travel",
+    "website": "https://www.alltheplaces.xyz/",
+    "discovery_hosts": [
+      "data.alltheplaces.xyz",
+      "alltheplaces-data.openaddresses.io",
+      "raw.githubusercontent.com"
+    ],
+    "license": "CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/",
+    "credit": "All the Places. Categories from the Name Suggestion Index, BSD-3-Clause. Map counts from OpenStreetMap contributors.",
+    "operations": [
+      {
+        "id": "brands.search",
+        "summary": "Which chains have the most locations, such as the largest gym, burger, bank or gas station chains in the US? Also shows whether one chain is covered and how many stores it has in each country.",
+        "required": [],
+        "optional": [
+          "query",
+          "category",
+          "country",
+          "min_locations",
+          "max_locations",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "category": "gym",
+          "min_locations": 100,
+          "limit": 5
+        }
+      },
+      {
+        "id": "locations.search",
+        "summary": "Where are a chain's stores in a state or city? Lists each location with address, phone, website and opening hours.",
+        "required": [
+          "brand"
+        ],
+        "optional": [
+          "country",
+          "state",
+          "kind",
+          "city",
+          "zip",
+          "status",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "brand": "Trader Joe's",
+          "city": "San Diego",
+          "state": "CA",
+          "limit": 3
+        }
+      },
+      {
+        "id": "brands.counts",
+        "summary": "How many locations does this chain have in each state, city or country?",
+        "required": [
+          "brand"
+        ],
+        "optional": [
+          "country",
+          "state",
+          "kind",
+          "group_by",
+          "limit"
+        ],
+        "example": {
+          "brand": "Target",
+          "group_by": "state",
+          "limit": 5
+        }
+      },
+      {
+        "id": "brands.changes",
+        "summary": "Which stores did a chain open or close since a date? Compares two crawls of its store finder and lists the addresses.",
+        "required": [
+          "brand"
+        ],
+        "optional": [
+          "country",
+          "state",
+          "kind",
+          "since",
+          "change",
+          "limit"
+        ],
+        "example": {
+          "brand": "Trader Joe's",
+          "since": "2026-09-05",
+          "limit": 3
+        }
+      }
+    ]
+  },
+  {
     "id": "allbiz",
     "name": "AllBiz Business Directory",
     "category": "Business & contacts",
@@ -28969,6 +29065,154 @@
           "kind": "publisher",
           "checked_on": "2026-12-12",
           "report": "verification/portals-20261212T160504886772.jsonl"
+        }
+      }
+    ]
+  },
+  {
+    "id": "fda-device-registrations",
+    "name": "FDA Medical Device Makers and Clearances",
+    "category": "Health & medicine",
+    "website": "https://open.fda.gov/apis/device/",
+    "license": "U.S. government data. openFDA gives its terms at https://open.fda.gov/terms/ and its license at https://open.fda.gov/license/. Pergamon could not open those pages when this was built, so read them before you republish.",
+    "credit": "U.S. Food and Drug Administration, openFDA",
+    "operations": [
+      {
+        "id": "establishments.search",
+        "summary": "Which companies make, contract manufacture, sterilize, import or relabel medical devices in a state, city or country, and who is their contact?",
+        "required": [],
+        "optional": [
+          "company",
+          "product",
+          "product_code",
+          "specialty",
+          "device_class",
+          "city",
+          "state",
+          "zip",
+          "since",
+          "until",
+          "country",
+          "activity",
+          "registration_number",
+          "clearance_number",
+          "waiting",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "activity": "sterilize",
+          "state": "Texas",
+          "limit": 2
+        }
+      },
+      {
+        "id": "products.search",
+        "summary": "What products does a medical device maker list with the FDA, and who makes a device such as surgical masks?",
+        "required": [],
+        "optional": [
+          "company",
+          "product",
+          "product_code",
+          "specialty",
+          "device_class",
+          "city",
+          "state",
+          "zip",
+          "since",
+          "until",
+          "country",
+          "activity",
+          "registration_number",
+          "clearance_number",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "company": "Smith and Nephew",
+          "product": "bone screws",
+          "limit": 2
+        }
+      },
+      {
+        "id": "listings.rank",
+        "summary": "Which medical device types, specialties, states or countries have the most listings, and how many makers does each have?",
+        "required": [],
+        "optional": [
+          "company",
+          "product",
+          "product_code",
+          "specialty",
+          "device_class",
+          "city",
+          "state",
+          "zip",
+          "since",
+          "until",
+          "country",
+          "activity",
+          "registration_number",
+          "clearance_number",
+          "group_by",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "group_by": "device_type",
+          "city": "Austin, TX",
+          "limit": 3
+        }
+      },
+      {
+        "id": "clearances.search",
+        "summary": "Which companies just got a medical device cleared by the FDA, and who is the contact on the 510(k)?",
+        "required": [],
+        "optional": [
+          "company",
+          "product",
+          "product_code",
+          "specialty",
+          "device_class",
+          "city",
+          "state",
+          "zip",
+          "since",
+          "until",
+          "country",
+          "clearance_number",
+          "de_novo",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "state": "California",
+          "since": "2026-01-01",
+          "limit": 2
+        }
+      },
+      {
+        "id": "approvals.search",
+        "summary": "Which companies just got FDA premarket approval (PMA) for a high risk medical device?",
+        "required": [],
+        "optional": [
+          "company",
+          "product",
+          "product_code",
+          "specialty",
+          "device_class",
+          "city",
+          "state",
+          "zip",
+          "since",
+          "until",
+          "pma_number",
+          "include_changes",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "since": "2026-01-01",
+          "limit": 2
         }
       }
     ]
@@ -90573,6 +90817,96 @@
           "kind": "publisher",
           "checked_on": "2026-12-12",
           "report": "verification/portals-20261212T160504886772.jsonl"
+        }
+      }
+    ]
+  },
+  {
+    "id": "wordpress-plugins",
+    "name": "WordPress plugin directory",
+    "category": "Technology & software",
+    "website": "https://wordpress.org/plugins/",
+    "license": "No terms of use or license for the data were found. api.wordpress.org/robots.txt says 'User-agent: * Disallow: /'. The API answers a bare call with a link to its public 'API Docs'. Listing text belongs to each plugin maker. Keep requests few.",
+    "credit": "WordPress.org plugin and theme directories, and the plugin makers",
+    "operations": [
+      {
+        "id": "plugins.search",
+        "summary": "Which WordPress plugins do CRM, forms, payments or another job, how many sites use them, who makes them, are they paid, and which are growing or abandoned?",
+        "required": [],
+        "optional": [
+          "query",
+          "tag",
+          "min_installs",
+          "max_installs",
+          "business_model",
+          "min_rating",
+          "min_open_threads",
+          "updated_since",
+          "not_updated_since",
+          "added_since",
+          "offset",
+          "author",
+          "sort",
+          "downloads_trend",
+          "limit"
+        ],
+        "example": {
+          "tag": "booking",
+          "min_installs": 10000,
+          "limit": 2
+        }
+      },
+      {
+        "id": "plugins.get",
+        "summary": "How popular is this WordPress plugin, who makes it, are downloads growing, what do reviews say and how many support threads are open?",
+        "required": [
+          "plugin"
+        ],
+        "optional": [
+          "daily_downloads",
+          "include_text"
+        ],
+        "example": {
+          "plugin": "Yoast SEO"
+        }
+      },
+      {
+        "id": "makers.search",
+        "summary": "Which software makers have a WordPress plugin for CRM, forms, payments or another job, ranked by total installs, with their websites?",
+        "required": [],
+        "optional": [
+          "query",
+          "tag",
+          "min_installs",
+          "max_installs",
+          "business_model",
+          "min_rating",
+          "min_open_threads",
+          "updated_since",
+          "not_updated_since",
+          "added_since",
+          "offset",
+          "min_total_installs",
+          "sort",
+          "limit"
+        ],
+        "example": {
+          "tag": "crm",
+          "limit": 2
+        }
+      },
+      {
+        "id": "makers.get",
+        "summary": "Which WordPress plugins and themes does this software company make, and how many installs do they have in total?",
+        "required": [
+          "maker"
+        ],
+        "optional": [
+          "limit"
+        ],
+        "example": {
+          "maker": "WP Engine",
+          "limit": 2
         }
       }
     ]

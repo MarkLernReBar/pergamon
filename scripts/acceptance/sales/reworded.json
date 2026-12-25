@@ -132,5 +132,14 @@
  {"question": "community colleges in Michigan and who is the president", "routes": ["us-schools:colleges.search"]},
  {"question": "new LLCs in Brooklyn this week", "routes": ["state-company-registers:companies.search"]},
  {"question": "is this Colorado LLC in good standing", "routes": ["state-company-registers:companies.get"]},
- {"question": "New York companies that use this registered agent", "routes": ["state-company-registers:principals.search"]}
+ {"question": "New York companies that use this registered agent", "routes": ["state-company-registers:principals.search"]},
+ {"question": "contract manufacturers of medical devices in Massachusetts", "routes": ["fda-device-registrations:establishments.search"]},
+ {"question": "who makes surgical instruments in Pennsylvania", "routes": ["fda-device-registrations:establishments.search", "fda-device-registrations:products.search"]},
+ {"question": "newest 510(k) clearances for dental devices", "routes": ["fda-device-registrations:clearances.search"]},
+ {"question": "which companies won a PMA approval this year", "routes": ["fda-device-registrations:approvals.search"]},
+ {"question": "how many stores does this retail chain have in Florida", "routes": ["all-the-places:brands.counts"]},
+ {"question": "which locations did this restaurant chain open or close this year", "routes": ["all-the-places:brands.changes"]},
+ {"question": "where are this brand's stores in Chicago", "routes": ["all-the-places:locations.search"]},
+ {"question": "WordPress form plugins with over 100,000 installs", "routes": ["wordpress-plugins:plugins.search"]},
+ {"question": "companies that make WordPress security plugins", "routes": ["wordpress-plugins:makers.search"]}
 ]

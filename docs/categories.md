@@ -13,17 +13,17 @@ and task cards by these categories.
 | **Procurement & spending** | 9 | 20 | 12 | Open bids, public contracts, tenders, awards, recipients, subcontractors, government spending and cloud products cleared for federal use. |
 | **Jobs & careers** | 14 | 24 | 5 | Public job boards and employer vacancy pages. |
 | **Research & academia** | 22 | 39 | 11 | Scholarly papers, preprints, citations, research profiles and repositories. |
-| **Health & medicine** | 8 | 20 | 12 | Clinical trials, healthcare providers, medical practices, hospitals and their owners, drug labels, recalls and global health statistics. |
+| **Health & medicine** | 9 | 25 | 16 | Clinical trials, healthcare providers, medical practices, hospitals and their owners, drug labels, recalls and global health statistics. |
 | **Science & biotech** | 9 | 17 | 6 | Biodiversity, proteins, molecules, structures, species and consumer product composition. |
 | **Science & space** | 3 | 6 | 1 | Space launches, missions, satellites and orbital positions. |
 | **Environment & weather** | 11 | 19 | 10 | Weather, forecasts, floods, storms, earthquakes, fires, elevation, water and environmental hazards. |
 | **Maps & geospatial** | 5 | 8 | 3 | Geocoding, boundaries, addresses, elevation and public GIS layers. |
-| **Places & travel** | 9 | 14 | 5 | Transit, flights, aircraft, lodging, public housing listings and holidays. |
+| **Places & travel** | 10 | 18 | 8 | Transit, flights, aircraft, lodging, public housing listings and holidays. |
 | **News & social** | 11 | 23 | 6 | News coverage, RSS feeds, search trends, community discussions, blogs and social posts. |
 | **Culture & arts** | 10 | 19 | 10 | Museum artworks, music, television, historical advertising and image collections. |
 | **Books & libraries** | 5 | 9 | 1 | Library catalogues, digitised books, archives and bibliographic records. |
 | **Sports & games** | 8 | 10 | 4 | Sports standings, game statistics, fantasy leagues, chess and game data. |
-| **Technology & software** | 23 | 34 | 13 | Software packages, repositories, vulnerabilities, releases, models and AI services. |
+| **Technology & software** | 24 | 38 | 15 | Software packages, repositories, vulnerabilities, releases, models and AI services. |
 | **Web & reference** | 10 | 17 | 8 | Encyclopaedias, structured knowledge, dictionaries, free and throwaway email domains, web rankings and pageviews. |
 | **Data catalogs** | 1,595 | 3,403 | 100 | Open-data portals and catalog adapters for finding dataset metadata and, where supported, rows. |
 
@@ -119,9 +119,9 @@ Clinical trials, healthcare providers, medical practices, hospitals and their ow
 
 **Example question:** Find a clinician's NPI record, a clinical trial or a drug label.
 
-**Keywords:** health, medical, doctor, physician, NPI, provider, clinical trial, hospital, drug, label, FDA, recall, medicine, WHO, nursing home, owner, private equity, change of ownership, medical practice, patient volume
+**Keywords:** health, medical, doctor, physician, NPI, provider, clinical trial, hospital, drug, label, FDA, recall, medicine, WHO, nursing home, owner, private equity, change of ownership, medical practice, patient volume, medical device, device maker
 
-**Task cards:** Find clinical trials · Find labels & recalls · Find healthcare providers · Compare hospital bed counts · Find health indicators · Find who owns a hospital or nursing home · Track hospitals and nursing homes that changed hands · Find which firms serve nursing homes · Find medical practices by specialty and number of doctors · See how many Medicare patients a doctor treats · List surgery centers, dialysis centers and hospitals · Compare nursing home chains by rating and fines
+**Task cards:** Find clinical trials · Find labels & recalls · Find healthcare providers · Compare hospital bed counts · Find health indicators · Find who owns a hospital or nursing home · Track hospitals and nursing homes that changed hands · Find which firms serve nursing homes · Find medical practices by specialty and number of doctors · See how many Medicare patients a doctor treats · List surgery centers, dialysis centers and hospitals · Compare nursing home chains by rating and fines · …
 
 **Provider examples:** `clinicaltrials`, `cms-provider-metrics`, `cms-ownership`, `cms-hospitals`, `dailymed`
 
@@ -179,11 +179,11 @@ Transit, flights, aircraft, lodging, public housing listings and holidays.
 
 **Example question:** Check flights or vehicles a nearby aircraft, transit vehicles, lodging or public housing.
 
-**Keywords:** transit, bus, train, flight, aircraft, travel, hotel, lodging, housing, holiday, location
+**Keywords:** transit, bus, train, flight, aircraft, travel, hotel, lodging, housing, holiday, location, store locations, chain stores, store openings
 
-**Task cards:** Find public holidays · Check aircraft and weather · Check public transit · Check a housing lottery · Find accommodation in South Tyrol
+**Task cards:** Find public holidays · Check aircraft and weather · Check public transit · Check a housing lottery · Find accommodation in South Tyrol · List a chain's stores in a city or state · Count a chain's stores by state or city · See which stores a chain opened or closed
 
-**Provider examples:** `adsb-lol`, `citybikes`, `mbta`, `nagerdate`, `aviationweather`
+**Provider examples:** `adsb-lol`, `all-the-places`, `citybikes`, `mbta`, `nagerdate`
 
 ### News & social
 
@@ -239,7 +239,7 @@ Software packages, repositories, vulnerabilities, releases, models and AI servic
 
 **Example question:** Check a package version, vulnerability, repository or release.
 
-**Keywords:** software, package, library, version, release, repository, GitHub, vulnerability, CVE, security, Docker, model, AI
+**Keywords:** software, package, library, version, release, repository, GitHub, vulnerability, CVE, security, Docker, model, AI, WordPress, plugin
 
 **Task cards:** Look up software packages · Read an npm package release · Check a Python package version · Inspect repositories · Read software release notes · Explore AI models · Check software support · Review software advisories · Find technical answers · Inspect company tech stacks · Compare model offerings · Check temporary email domains · …
 

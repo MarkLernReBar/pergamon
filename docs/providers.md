@@ -11,17 +11,17 @@ Generated from the live provider registry. Do not edit by hand. Browse the [data
 | [Procurement & spending](#procurement-spending) | 9 | 20 | Open bids, public contracts, tenders, awards, recipients, subcontractors, government spending and cloud products cleared for federal use. |
 | [Jobs & careers](#jobs-careers) | 14 | 24 | Public job boards and employer vacancy pages. |
 | [Research & academia](#research-academia) | 22 | 39 | Scholarly papers, preprints, citations, research profiles and repositories. |
-| [Health & medicine](#health-medicine) | 8 | 20 | Clinical trials, healthcare providers, medical practices, hospitals and their owners, drug labels, recalls and global health statistics. |
+| [Health & medicine](#health-medicine) | 9 | 25 | Clinical trials, healthcare providers, medical practices, hospitals and their owners, drug labels, recalls and global health statistics. |
 | [Science & biotech](#science-biotech) | 9 | 17 | Biodiversity, proteins, molecules, structures, species and consumer product composition. |
 | [Science & space](#science-space) | 3 | 6 | Space launches, missions, satellites and orbital positions. |
 | [Environment & weather](#environment-weather) | 11 | 19 | Weather, forecasts, floods, storms, earthquakes, fires, elevation, water and environmental hazards. |
 | [Maps & geospatial](#maps-geospatial) | 5 | 8 | Geocoding, boundaries, addresses, elevation and public GIS layers. |
-| [Places & travel](#places-travel) | 9 | 14 | Transit, flights, aircraft, lodging, public housing listings and holidays. |
+| [Places & travel](#places-travel) | 10 | 18 | Transit, flights, aircraft, lodging, public housing listings and holidays. |
 | [News & social](#news-social) | 11 | 23 | News coverage, RSS feeds, search trends, community discussions, blogs and social posts. |
 | [Culture & arts](#culture-arts) | 10 | 19 | Museum artworks, music, television, historical advertising and image collections. |
 | [Books & libraries](#books-libraries) | 5 | 9 | Library catalogues, digitised books, archives and bibliographic records. |
 | [Sports & games](#sports-games) | 8 | 10 | Sports standings, game statistics, fantasy leagues, chess and game data. |
-| [Technology & software](#technology-software) | 23 | 34 | Software packages, repositories, vulnerabilities, releases, models and AI services. |
+| [Technology & software](#technology-software) | 24 | 38 | Software packages, repositories, vulnerabilities, releases, models and AI services. |
 | [Web & reference](#web-reference) | 10 | 17 | Encyclopaedias, structured knowledge, dictionaries, free and throwaway email domains, web rankings and pageviews. |
 | [Data catalogs](#data-catalogs) | 1,595 | 3,403 | Open-data portals and catalog adapters for finding dataset metadata and, where supported, rows. |
 
@@ -212,6 +212,7 @@ Clinical trials, healthcare providers, medical practices, hospitals and their ow
 | **CMS Health Facility Ownership** (`cms-ownership`) | `owners.search`, `ownership_changes.search`, `facilities.search`, `service_parties.search` | U.S. Government work; ownership facts are reported by each facility — Centers for Medicare & Medicaid Services (CMS) |
 | **CMS Hospital Provider Cost Report** (`cms-hospitals`) | `hospitals.search` | U.S. Government public data; data.cms.gov terms apply — Centers for Medicare & Medicaid Services (CMS), Hospital Cost Report |
 | **DailyMed** (`dailymed`) | `labels.search` | U.S. Government public data; DailyMed terms apply — DailyMed / U.S. National Library of Medicine |
+| **FDA Medical Device Makers and Clearances** (`fda-device-registrations`) | `establishments.search`, `products.search`, `listings.rank`, `clearances.search`, `approvals.search` | U.S. government data. openFDA gives its terms at https://open.fda.gov/terms/ and its license at https://open.fda.gov/license/. Pergamon could not open those pages when this was built, so read them before you republish. — U.S. Food and Drug Administration, openFDA |
 | **NPI Registry** (`npi`) | `providers.search`, `providers.get` | U.S. Government public data; NPPES terms apply — Centers for Medicare & Medicaid Services |
 | **openFDA** (`openfda`) | `drug.labels.search`, `recalls.search`, `drug.ndc.search`, `device.510k.search` | U.S. Government public data; openFDA terms apply — U.S. Food and Drug Administration / openFDA |
 | **WHO Global Health Observatory** (`who-gho`) | `indicators.list` | WHO data terms of use (aggregated public health statistics) — World Health Organization Global Health Observatory |
@@ -279,6 +280,7 @@ Transit, flights, aircraft, lodging, public housing listings and holidays.
 | Provider | Capabilities | License / attribution |
 |---|---|---|
 | **adsb.lol** (`adsb-lol`) | `aircraft.nearby` | adsb.lol open data terms (community ADS-B feeders) — adsb.lol community ADS-B feeders |
+| **All the Places store locations** (`all-the-places`) | `brands.search`, `locations.search`, `brands.counts`, `brands.changes` | CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/ — All the Places. Categories from the Name Suggestion Index, BSD-3-Clause. Map counts from OpenStreetMap contributors. |
 | **CityBikes** (`citybikes`) | `networks.search` | CityBikes API terms (free, attribution required) — CityBikes (api.citybik.es) and individual bike-share operators |
 | **MBTA** (`mbta`) | `vehicles.by_route` | Massachusetts Bay Transportation Authority open data; free keyless API tier — Massachusetts Bay Transportation Authority |
 | **Nager.Date Public Holidays** (`nagerdate`) | `holidays.list`, `countries.list` | Nager.Date API terms — Nager.Date |
@@ -379,6 +381,7 @@ Software packages, repositories, vulnerabilities, releases, models and AI servic
 | **Stack Exchange** (`stackexchange`) | `questions.search` | CC BY-SA; Stack Exchange API terms — Stack Exchange contributors |
 | **Version-specific official documentation** (`version-docs`) | `readthedocs.resolve`, `readthedocs.versions`, `python.resolve` | Documentation URLs and build metadata; each docs site keeps its own licence — Read the Docs; Python Software Foundation (docs.python.org) |
 | **Web Stack Fingerprinting** (`web-tech`) | `stack.detect` | Public HTTP response metadata from target website. — Target website public HTTP response |
+| **WordPress plugin directory** (`wordpress-plugins`) | `plugins.search`, `plugins.get`, `makers.search`, `makers.get` | No terms of use or license for the data were found. api.wordpress.org/robots.txt says 'User-agent: * Disallow: /'. The API answers a bare call with a link to its public 'API Docs'. Listing text belongs to each plugin maker. Keep requests few. — WordPress.org plugin and theme directories, and the plugin makers |
 
 ## Web & reference
 

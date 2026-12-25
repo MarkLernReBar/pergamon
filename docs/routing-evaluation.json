@@ -14,7 +14,7 @@
         "results": [
           "finra-brokercheck/companies.search",
           "fedramp-marketplace/assessors.search",
-          "brreg-enhetsregisteret/companies.search"
+          "gleif/lei-records.search"
         ],
         "rank": 1,
         "correct": true
@@ -668,8 +668,8 @@
         ],
         "results": [
           "openbeautyfacts/products.get",
-          "openfoodfacts/products.get",
-          "sba-loans/loans.rank"
+          "fda-device-registrations/products.search",
+          "openfoodfacts/products.get"
         ],
         "rank": 1,
         "correct": true
@@ -872,7 +872,7 @@
         "results": [
           "greenhouse/jobs.list",
           "greenhouse/jobs.get",
-          "lever/postings.list"
+          "lever/postings.get"
         ],
         "rank": 1,
         "correct": true
@@ -1319,7 +1319,7 @@
         "results": [
           "tranco/domains.ranks",
           "govuk-search/pages.rank",
-          "ats-intel/board.analyze"
+          "fda-device-registrations/listings.rank"
         ],
         "rank": 1,
         "correct": true
@@ -1407,7 +1407,7 @@
         "results": [
           "photon/places.reverse",
           "openmeteo/geocoding.search",
-          "photon/places.search"
+          "openmeteo/forecast.get"
         ],
         "rank": 1,
         "correct": true
@@ -1420,8 +1420,8 @@
         ],
         "results": [
           "openmeteo/geocoding.search",
-          "photon/places.reverse",
-          "openmeteo/forecast.get"
+          "openmeteo/forecast.get",
+          "photon/places.reverse"
         ],
         "rank": 1,
         "correct": true
@@ -2232,9 +2232,9 @@
           "europepmc/articles.search"
         ],
         "results": [
-          "crossref/articles.search",
           "arxiv/papers.search",
-          "arxiv/papers.get"
+          "arxiv/papers.get",
+          "crossref/articles.search"
         ],
         "rank": null,
         "correct": false
@@ -2817,7 +2817,7 @@
         "results": [
           "usaspending/awards.search",
           "usaspending/awards.get",
-          "sam-opportunities/notices.search"
+          "usaspending-recipients/recipients.top"
         ],
         "rank": 1,
         "correct": true
@@ -2842,8 +2842,8 @@
         ],
         "results": [
           "gleif/lei-records.search",
-          "ares-cz/organizations.get",
-          "gleif/lei-records.parents"
+          "gleif/lei-records.parents",
+          "gleif/lei-records.get"
         ],
         "rank": 1,
         "correct": true
@@ -3060,7 +3060,7 @@
         "results": [
           "photon/places.reverse",
           "openmeteo/geocoding.search",
-          "photon/places.search"
+          "openmeteo/forecast.get"
         ],
         "rank": 2,
         "correct": true

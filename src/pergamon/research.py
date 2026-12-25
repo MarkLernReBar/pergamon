@@ -522,6 +522,7 @@ def _related(item: Primitive) -> list[ExecuteRequest]:
 _NOTED_SOURCES = frozenset({
     "fmcsa-fleets", "sec-form-d", "census-business-counts", "census-government-units",
     "dotgov-domains", "fedramp-marketplace", "cms-ownership", "sec-fulltext", "sam-opportunities",
+    "fda-device-registrations", "all-the-places", "wordpress-plugins",
     "pcaob-form-ap", "us-schools", "state-company-registers",
     "uk-company-lists", "uk-find-a-tender",
     "irs-tax-preparers", "ncua-credit-unions",
@@ -691,6 +692,23 @@ _SOURCE_FACTS = {
         "old_firm", "new_firm", "old_partner", "new_partner", "change_filed", "period_end",
         "office_city", "office_state", "signed_by", "signer_title", "signer_phone", "signer_email",
         "signer_label", "clients_now", "gained", "lost", "net", "issuer_type",
+    ),
+    "fda-device-registrations": (
+        "company", "contact", "device_name", "trade_name", "decision", "decision_date",
+        "device_type", "activities", "owner_operator", "official_correspondent", "us_agent",
+        "brand_names", "device_types", "listings", "establishment", "devices", "city", "state",
+        "address", "registration_status", "registered_through", "specialty", "establishments",
+    ),
+    "all-the-places": (
+        "brand", "branch", "kind", "status", "street", "city", "state", "zip", "phone", "email",
+        "hours", "locations", "store_number", "website", "opened_on", "opening_date",
+        "closing_date", "operator", "crawl_date", "categories",
+    ),
+    "wordpress-plugins": (
+        "maker", "installs_band", "active_installs", "total_installs_band", "total_installs",
+        "website", "last_updated", "possibly_abandoned", "business_model", "open_support_threads",
+        "support_threads", "plugins_count", "website_domains", "version", "added",
+        "downloads_all_time",
     ),
     "osha-ita": (
         "establishment_name", "annual_average_employees", "total_hours_worked", "year_filing_for",

@@ -28,8 +28,8 @@ words. It was written before the map, by the same author, and is not an independ
 | Measure | Result |
 | --- | --- |
 | Coverage | 123 full, 47 partial, 30 gaps |
-| Finding | 160 of 170. On the first set of 161, before the fact map it was 84, with the same sources |
-| Finding, reworded | 134 of 134. The first 48 found 27 before the map |
+| Finding | 161 of 170. On the first set of 161, before the fact map it was 84, with the same sources |
+| Finding, reworded | 143 of 143. The first 48 found 27 before the map |
 | Live, December 23 | 115 to 119 of 145 example calls, over several runs. The set now has more calls and has not been run in full since |
 
 What the live number hides:

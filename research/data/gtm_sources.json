@@ -548,7 +548,7 @@
    "access": "keyless",
    "category": "Jobs & careers",
    "why": "Recruitee, Personio, Teamtailor, Rippling, Gem, Comeet and Jobvite boards. Adds European and small-company hiring that the nine installed boards miss.",
-   "limits": "One adapter per board, sharing a mapper. Only Rippling's path was seen in a source. Confirm the others. Personio's feed is off unless the employer turns it on.",
+   "limits": "One adapter per board, sharing a mapper. Only Rippling's path was seen in a source. Confirm the others. Personio's feed is off unless the employer turns it on. Rippling answers programs with a browser challenge, so it is not built.",
    "license": "Employer postings; each vendor's terms",
    "evidence": "documented",
    "evidence_url": "https://theirstack.com/en/blog/13-ats-platforms-with-public-job-posting-api",
@@ -1189,7 +1189,7 @@
    "access": "keyless",
    "category": "Government & law",
    "why": "Contracts, budgets and projects months before a bid appears. The earliest public signal for government sellers.",
-   "limits": "Some cities need a token. Use a fixed list of city names. 1,000 rows per reply.",
+   "limits": "Not built. The API refused Pergamon with a 403 on December 25, 2026. Some cities need a token. Use a fixed list of city names. 1,000 rows per reply.",
    "license": "Municipal public records",
    "evidence": "documented",
    "evidence_url": "https://webapi.legistar.com/Home/Examples",
@@ -1359,53 +1359,6 @@
    ]
   },
   {
-   "id": "fda-registrations",
-   "name": "FDA device registrations",
-   "tier": 2,
-   "value": {
-    "company": 3,
-    "contact": 2,
-    "market": 1
-   },
-   "effort": 1,
-   "integration": "extend:openfda",
-   "access": "keyless",
-   "category": "Health & medicine",
-   "why": "Every device maker and importer with owner, address and US agent. Same host as the installed openFDA source.",
-   "limits": "Registration does not mean approval.",
-   "license": "US government work; CC0",
-   "evidence": "documented",
-   "evidence_url": "https://open.fda.gov/apis/device/registrationlisting/understanding-the-api-results/",
-   "facts": [
-    "licenses"
-   ],
-   "closes": [],
-   "new_fact": "Medical device makers and importers",
-   "joins": [
-    "address"
-   ],
-   "people": "business",
-   "operations": [
-    {
-     "capability": "device.registrations.search",
-     "kind": "organization",
-     "fields": {
-      "name": "registration.name",
-      "headquarters": "registration.address_line_1",
-      "location": "registration.city"
-     },
-     "identifiers": {
-      "fda_registration": "registration.registration_number",
-      "fda_owner_operator": "registration.owner_operator.owner_operator_number"
-     },
-     "attributes": {
-      "us_agent": "registration.us_agent.name",
-      "is_importer": "registration.initial_importer_flag"
-     }
-    }
-   ]
-  },
-  {
    "id": "fda-inspections",
    "name": "FDA inspections and citations",
    "tier": 2,
@@ -1464,7 +1417,7 @@
    "access": "bulk_file",
    "category": "Health & medicine",
    "why": "Federally funded clinics with phone and website, and sites in the drug discount program.",
-   "limits": "Two separate downloads.",
+   "limits": "Not built. On December 25, 2026 the robots.txt of data.hrsa.gov disallowed every path for named AI agents. Ask HRSA for permission first.",
    "license": "US government work",
    "evidence": "unverified",
    "evidence_url": "https://data.hrsa.gov/data/download",
@@ -1668,103 +1621,6 @@
      },
      "identifiers": {
       "fred_series_id": "series_id"
-     }
-    }
-   ]
-  },
-  {
-   "id": "alltheplaces",
-   "name": "All the Places store locations",
-   "tier": 2,
-   "value": {
-    "company": 3,
-    "contact": 1,
-    "market": 3
-   },
-   "effort": 2,
-   "integration": "new",
-   "access": "bulk_file",
-   "category": "Maps & geospatial",
-   "why": "Location counts for thousands of chains, taken from each brand's own store finder. Compare two dates to see openings and closings.",
-   "limits": "Large weekly file, best imported. Overture carries part of it but loses the history. Confirm CC0.",
-   "license": "CC0 (confirm)",
-   "evidence": "documented",
-   "evidence_url": "https://github.com/alltheplaces/alltheplaces",
-   "facts": [
-    "contacts"
-   ],
-   "closes": [],
-   "new_fact": "Number of locations a chain has",
-   "joins": [
-    "wikidata",
-    "domain"
-   ],
-   "people": "business",
-   "operations": [
-    {
-     "capability": "locations.search",
-     "kind": "place",
-     "fields": {
-      "name": "name",
-      "address": "addr:full",
-      "latitude": "geometry.coordinates[1]",
-      "longitude": "geometry.coordinates[0]",
-      "place_type": "nsi_id"
-     },
-     "identifiers": {
-      "wikidata": "brand:wikidata"
-     },
-     "attributes": {
-      "phone": "phone",
-      "website": "website",
-      "brand": "brand"
-     }
-    }
-   ]
-  },
-  {
-   "id": "wordpress-plugins",
-   "name": "WordPress, Atlassian and Shopify app makers",
-   "tier": 2,
-   "value": {
-    "company": 3,
-    "contact": 1,
-    "market": 2
-   },
-   "effort": 2,
-   "integration": "new",
-   "access": "keyless",
-   "category": "Technology & software",
-   "why": "Software makers by install count and rating. Measures traction for small vendors that report nothing else.",
-   "limits": "Atlassian's older version was open; the new one may not be. Start with WordPress, which needs no key.",
-   "license": "Each marketplace's terms",
-   "evidence": "documented",
-   "evidence_url": "https://developer.atlassian.com/platform/marketplace/rest/v2/api-group-apps/",
-   "facts": [
-    "software"
-   ],
-   "closes": [],
-   "new_fact": "Install counts for a software vendor",
-   "joins": [
-    "domain"
-   ],
-   "people": "business",
-   "operations": [
-    {
-     "capability": "apps.search",
-     "kind": "product",
-     "fields": {
-      "name": "name",
-      "brand": "author",
-      "description": "short_description",
-      "rating": "rating"
-     },
-     "identifiers": {
-      "app_slug": "slug"
-     },
-     "attributes": {
-      "active_installs": "active_installs",
-      "homepage": "homepage"
      }
     }
    ]
@@ -4611,6 +4467,53 @@
      },
      "attributes": {
       "lender": "respondent_name"
+     }
+    }
+   ]
+  },
+  {
+   "id": "app-marketplaces",
+   "name": "Atlassian and Shopify app makers",
+   "tier": 2,
+   "value": {
+    "company": 3,
+    "contact": 1,
+    "market": 2
+   },
+   "effort": 2,
+   "integration": "new",
+   "access": "keyless",
+   "category": "Technology & software",
+   "why": "Software makers by install count and rating. Measures traction for small vendors that report nothing else.",
+   "limits": "WordPress plugins are built. Atlassian's older version was open; the new one may not be. Start with WordPress, which needs no key.",
+   "license": "Each marketplace's terms",
+   "evidence": "documented",
+   "evidence_url": "https://developer.atlassian.com/platform/marketplace/rest/v2/api-group-apps/",
+   "facts": [
+    "software"
+   ],
+   "closes": [],
+   "new_fact": "Install counts for a software vendor",
+   "joins": [
+    "domain"
+   ],
+   "people": "business",
+   "operations": [
+    {
+     "capability": "apps.search",
+     "kind": "product",
+     "fields": {
+      "name": "name",
+      "brand": "author",
+      "description": "short_description",
+      "rating": "rating"
+     },
+     "identifiers": {
+      "app_slug": "slug"
+     },
+     "attributes": {
+      "active_installs": "active_installs",
+      "homepage": "homepage"
      }
     }
    ]

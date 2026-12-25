@@ -284,12 +284,14 @@
       "private equity",
       "change of ownership",
       "medical practice",
-      "patient volume"
+      "patient volume",
+      "medical device",
+      "device maker"
     ],
     "example_question": "Find a clinician's NPI record, a clinical trial or a drug label.",
-    "provider_count": 8,
-    "operation_count": 20,
-    "task_count": 12,
+    "provider_count": 9,
+    "operation_count": 25,
+    "task_count": 16,
     "sample_providers": [
       "clinicaltrials",
       "cms-provider-metrics",
@@ -431,18 +433,21 @@
       "lodging",
       "housing",
       "holiday",
-      "location"
+      "location",
+      "store locations",
+      "chain stores",
+      "store openings"
     ],
     "example_question": "Check flights or vehicles a nearby aircraft, transit vehicles, lodging or public housing.",
-    "provider_count": 9,
-    "operation_count": 14,
-    "task_count": 5,
+    "provider_count": 10,
+    "operation_count": 18,
+    "task_count": 8,
     "sample_providers": [
       "adsb-lol",
+      "all-the-places",
       "citybikes",
       "mbta",
-      "nagerdate",
-      "aviationweather"
+      "nagerdate"
     ]
   },
   {
@@ -582,12 +587,14 @@
       "security",
       "Docker",
       "model",
-      "AI"
+      "AI",
+      "WordPress",
+      "plugin"
     ],
     "example_question": "Check a package version, vulnerability, repository or release.",
-    "provider_count": 23,
-    "operation_count": 34,
-    "task_count": 13,
+    "provider_count": 24,
+    "operation_count": 38,
+    "task_count": 15,
     "sample_providers": [
       "ct-logs",
       "cisa",

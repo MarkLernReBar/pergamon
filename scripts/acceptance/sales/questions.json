@@ -1503,12 +1503,14 @@
   "fact": "locations",
   "answer": "partial",
   "routes": [
+   "all-the-places:brands.counts",
+   "all-the-places:brands.search",
    "overture-places:places.search",
    "foursquare-places:places.search"
   ],
   "call": null,
   "expect": [],
-  "note": "Searches one map area at a time and needs the optional DuckDB extra."
+  "note": "Chains come from their own store finders. Independent shops need a map source."
  },
  {
   "id": "s062",
@@ -2022,6 +2024,8 @@
   "fact": "approvals",
   "answer": "full",
   "routes": [
+   "fda-device-registrations:clearances.search",
+   "fda-device-registrations:approvals.search",
    "openfda:device.510k.search"
   ],
   "call": {

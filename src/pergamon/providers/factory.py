@@ -23,6 +23,7 @@ from pergamon.providers import (
     creator_sources,
     credit_unions,
     culture_sources,
+    device_makers,
     domain_registration,
     earth_sources,
     email_domains,
@@ -58,6 +59,7 @@ from pergamon.providers import (
     startup_directory,
     state_companies,
     stays,
+    store_locations,
     tax_preparers,
     technographics,
     transit_sources,
@@ -68,6 +70,7 @@ from pergamon.providers import (
     version_docs,
     washington_bills,
     website_popularity,
+    wordpress_plugins,
 )
 from pergamon.providers.allbiz import AllBizAdapter
 from pergamon.providers.base import SourceAdapter
@@ -248,6 +251,9 @@ def build_adapters(settings: Settings, http: HttpGateway) -> list[SourceAdapter]
         audit_firms,
         schools,
         state_companies,
+        device_makers,
+        store_locations,
+        wordpress_plugins,
     ):
         adapters.extend(module.build_adapters(settings, http))
     adapters.extend(lakehouse.build_adapters(settings.lakehouse_dir))

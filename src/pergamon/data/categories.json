@@ -359,7 +359,9 @@
         "private equity",
         "change of ownership",
         "medical practice",
-        "patient volume"
+        "patient volume",
+        "medical device",
+        "device maker"
       ],
       "example_question": "Find a clinician's NPI record, a clinical trial or a drug label.",
       "providers": [
@@ -370,7 +372,8 @@
         "openfda",
         "who-gho",
         "cms-ownership",
-        "cms-provider-metrics"
+        "cms-provider-metrics",
+        "fda-device-registrations"
       ]
     },
     {
@@ -504,7 +507,10 @@
         "lodging",
         "housing",
         "holiday",
-        "location"
+        "location",
+        "store locations",
+        "chain stores",
+        "store openings"
       ],
       "example_question": "Check flights or vehicles a nearby aircraft, transit vehicles, lodging or public housing.",
       "providers": [
@@ -516,7 +522,8 @@
         "odh-stays",
         "swiss-transport",
         "tfl",
-        "nagerdate"
+        "nagerdate",
+        "all-the-places"
       ]
     },
     {
@@ -658,7 +665,9 @@
         "security",
         "Docker",
         "model",
-        "AI"
+        "AI",
+        "WordPress",
+        "plugin"
       ],
       "example_question": "Check a package version, vulnerability, repository or release.",
       "providers": [
@@ -684,7 +693,8 @@
         "stackexchange",
         "trust-center",
         "version-docs",
-        "web-tech"
+        "web-tech",
+        "wordpress-plugins"
       ]
     },
     {

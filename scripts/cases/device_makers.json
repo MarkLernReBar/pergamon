@@ -1,0 +1,7 @@
+[
+  {"provider": "fda-device-registrations", "capability": "establishments.search", "options": {"activity": "sterilize", "state": "Texas", "limit": 2}},
+  {"provider": "fda-device-registrations", "capability": "products.search", "options": {"company": "Smith and Nephew", "product": "bone screws", "limit": 2}},
+  {"provider": "fda-device-registrations", "capability": "listings.rank", "options": {"group_by": "device_type", "city": "Austin, TX", "limit": 3}},
+  {"provider": "fda-device-registrations", "capability": "clearances.search", "options": {"state": "California", "since": "2026-01-01", "limit": 2}},
+  {"provider": "fda-device-registrations", "capability": "approvals.search", "options": {"since": "2026-01-01", "limit": 2}}
+]

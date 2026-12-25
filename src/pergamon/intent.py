@@ -50,6 +50,7 @@ _PRIVATE = re.compile(
     r"social security number|my (?:account|bill|package|medical|flight|balance)|"
     r"(?:my|our) (?:checking|savings|bank|salesforce|crm) accounts?|"
     r"(?:my|our) (?:followers|unread emails?|inbox|customers? say about us)|"
+    r"(?:accounts?|users?|people) (?:that|who) follows?|"
     r"(?:files?|spreadsheet|pdf|document) (?:I|we) uploaded)\b"
     r"|\b(?:who works (?:for|at)|list (?:all )?(?:current )?employees|"
     r"verify (?:their |his |her )?employment|(?:still works?|is employed) (?:for|at|by)|"

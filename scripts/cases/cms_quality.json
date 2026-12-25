@@ -1,0 +1,27 @@
+[
+  {
+    "provider": "cms-provider-metrics",
+    "capability": "facilities.search",
+    "options": {"facility_type": "hospital", "query": "Cleveland Clinic", "state": "OH", "limit": 3}
+  },
+  {
+    "provider": "cms-provider-metrics",
+    "capability": "clinicians.search",
+    "options": {"specialty": "orthopedic surgery", "state": "OH", "min_patients": 300, "limit": 3}
+  },
+  {
+    "provider": "cms-provider-metrics",
+    "capability": "practices.search",
+    "options": {"query": "Beacon Orthopaedics", "state": "OH", "limit": 3}
+  },
+  {
+    "provider": "cms-provider-metrics",
+    "capability": "practice_clinicians.list",
+    "options": {"pac_id": "0345136412", "state": "OH", "specialty": "orthopedic surgery", "limit": 3}
+  },
+  {
+    "provider": "cms-provider-metrics",
+    "capability": "nursing_home_chains.search",
+    "options": {"min_facilities": 100, "limit": 3}
+  }
+]

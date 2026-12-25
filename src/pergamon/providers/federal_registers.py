@@ -1,6 +1,6 @@
 """Federal registers that answer sales questions about plants, care, aircraft and bids.
 
-- ``epa-facilities``: regulated sites, plants that report toxic chemicals, and what they release.
+- ``epa-plants``: regulated sites, plants that report toxic chemicals, and what they release.
 - ``cms-care-compare``: hospital star ratings and nursing home beds, owners and fines.
 - ``cms-open-payments``: what drug and device companies paid a clinician.
 - ``faa-aircraft``: aircraft registered to companies, read from a local copy of the register.
@@ -170,8 +170,8 @@ class PlantChemicals(BaseModel, extra="forbid", str_strip_whitespace=True):
     )
 
 
-class EpaFacilitiesAdapter(SourceAdapter):
-    provider_id = "epa-facilities"
+class EpaPlantsAdapter(SourceAdapter):
+    provider_id = "epa-plants"
 
     def __init__(self, http: HttpGateway) -> None:
         self._http = http
@@ -792,7 +792,7 @@ class OpenPaymentsAdapter(SourceAdapter):
                     id="payments.by_clinician",
                     summary=(
                         "Total the payments a doctor received from drug and device companies, by "
-                        "year. Use the doctor's NPI."
+                        "year."
                     ),
                     input_model=PaymentSearch,
                 ),
@@ -1338,7 +1338,7 @@ def _contractor(row: Row) -> Row | None:
 
 def build_adapters(settings: Settings, http: HttpGateway) -> list[SourceAdapter]:
     return [
-        EpaFacilitiesAdapter(http),
+        EpaPlantsAdapter(http),
         CareCompareAdapter(http),
         OpenPaymentsAdapter(http),
         FaaAircraftAdapter(settings),

@@ -157,3 +157,21 @@ async def test_wikimedia_editions_share_project_identity_spacing_and_cooldown(se
         assert len(starts) == 2 and starts[1] - starts[0] >= 0.30
     finally:
         await http.close()
+
+
+async def test_every_sec_host_receives_the_configured_contact(settings):
+    settings.contact_email = "data@example.org"
+    seen = {}
+
+    def handle(request):
+        seen[request.url.host] = request.headers.get("from")
+        return httpx.Response(200, json={})
+
+    http = HttpGateway(settings, transport=httpx.MockTransport(handle), resolve_dns=False)
+    hosts = ("www.sec.gov", "data.sec.gov", "efts.sec.gov", "example.org")
+    try:
+        for host in hosts:
+            await http.get(f"https://{host}/", allowed_hosts=hosts)
+    finally:
+        await http.close()
+    assert seen == {**dict.fromkeys(hosts[:3], "data@example.org"), "example.org": None}

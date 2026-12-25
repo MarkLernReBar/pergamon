@@ -18,13 +18,13 @@ from pergamon.providers.federal_registers import build_adapters
 
 THIS_YEAR = f"{datetime.now(UTC).year}-01-01"
 QUESTIONS: list[tuple[str, str, dict[str, object], str, tuple[str, ...]]] = [
-    ("epa-facilities", "plants.search", {"parent": "Tyson", "state": "AR", "limit": 3},
+    ("epa-plants", "plants.search", {"parent": "Tyson", "state": "AR", "limit": 3},
      "plants", ("name", "tri_facility_id", "parent_company")),
-    ("epa-facilities", "plants.search", {"chemical": "nickel", "state": "MI", "limit": 3},
+    ("epa-plants", "plants.search", {"chemical": "nickel", "state": "MI", "limit": 3},
      "plants", ("name", "chemicals")),
-    ("epa-facilities", "plants.chemicals", {"tri_facility_id": "72801TYSNFPOBOX"},
+    ("epa-plants", "plants.chemicals", {"tri_facility_id": "72801TYSNFPOBOX"},
      "chemicals", ("chemical", "released_on_site", "by_route", "short_form")),
-    ("epa-facilities", "facilities.search", {"name": "Tyson", "state": "AR", "limit": 3},
+    ("epa-plants", "facilities.search", {"name": "Tyson", "state": "AR", "limit": 3},
      "facilities", ("name", "address")),
     ("cms-care-compare", "hospitals.ratings", {"state": "OH", "min_rating": 5, "limit": 3},
      "hospitals", ("name", "overall_rating")),

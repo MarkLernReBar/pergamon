@@ -763,7 +763,7 @@
   "routes": [],
   "call": null,
   "expect": [],
-  "note": "Equipment liens are in state UCC filings, which Pergamon does not cover."
+  "note": "Equipment liens are in state UCC filings. Only Connecticut is connected, and it names the lender, not the machine."
  },
  {
   "id": "s031",
@@ -1161,11 +1161,13 @@
   "fact": "emissions",
   "answer": "full",
   "routes": [
-   "epa-facilities:plants.search",
-   "epa-facilities:plants.chemicals"
+   "epa-plants:plants.search",
+   "epa-plants:plants.chemicals",
+   "epa-facilities:facilities.get",
+   "epa-facilities:facilities.search"
   ],
   "call": {
-   "provider": "epa-facilities",
+   "provider": "epa-plants",
    "capability": "plants.search",
    "options": {
     "parent": "Tyson",
@@ -1784,7 +1786,8 @@
   "fact": "locations",
   "answer": "partial",
   "routes": [
-   "npi:providers.search"
+   "npi:providers.search",
+   "cms-provider-metrics:practices.search"
   ],
   "call": {
    "provider": "npi",
@@ -1876,11 +1879,25 @@
   "kind": "lookup",
   "question": "How many patients does this practice see each year?",
   "fact": "patient volume",
-  "answer": "gap",
-  "routes": [],
-  "call": null,
-  "expect": [],
-  "note": "Medicare publishes volumes for its own patients. Not connected yet."
+  "answer": "partial",
+  "routes": [
+   "cms-provider-metrics:clinicians.search",
+   "cms-provider-metrics:practices.search",
+   "cms-provider-metrics:practice_clinicians.list"
+  ],
+  "call": {
+   "provider": "cms-provider-metrics",
+   "capability": "clinicians.search",
+   "options": {
+    "specialty": "orthopedic surgery",
+    "state": "OH",
+    "limit": 3
+   }
+  },
+  "expect": [
+   "clinicians.0.medicare_patients"
+  ],
+  "note": "Counts Original Medicare patients of each clinician. Other patients are not public."
  },
  {
   "id": "s079",
@@ -2091,21 +2108,24 @@
   "fact": "ownership",
   "answer": "partial",
   "routes": [
+   "cms-ownership:owners.search",
    "gleif:lei-records.parents",
    "gleif:lei-records.search"
   ],
   "call": {
-   "provider": "gleif",
-   "capability": "lei-records.search",
+   "provider": "cms-ownership",
+   "capability": "owners.search",
    "options": {
-    "query": "Kaiser Foundation Hospitals",
+    "facility_type": "rural_health_clinic",
+    "owner": "Ochsner",
+    "owner_type": "organization",
     "limit": 3
    }
   },
   "expect": [
-   "count"
+   "owners.0.owner"
   ],
-  "note": "Covers entities with an LEI."
+  "note": "Covers clinics enrolled in Medicare as rural or community health clinics. A private practice is not in the file."
  },
  {
   "id": "s089",
@@ -2344,11 +2364,23 @@
   "kind": "lookup",
   "question": "How large is this credit union?",
   "fact": "assets",
-  "answer": "gap",
-  "routes": [],
-  "call": null,
-  "expect": [],
-  "note": "NCUA call reports are public and not connected yet."
+  "answer": "full",
+  "routes": [
+   "ncua-credit-unions:institutions.search",
+   "ncua-credit-unions:institutions.get"
+  ],
+  "call": {
+   "provider": "ncua-credit-unions",
+   "capability": "institutions.get",
+   "options": {
+    "name": "Navy Federal",
+    "trend_points": 2
+   }
+  },
+  "expect": [
+   "institution.name"
+  ],
+  "note": null
  },
  {
   "id": "s100",
@@ -2545,11 +2577,23 @@
   "kind": "lookup",
   "question": "When does this company's insurance policy renew?",
   "fact": "renewal date",
-  "answer": "gap",
-  "routes": [],
-  "call": null,
-  "expect": [],
-  "note": "Carrier policy dates are public for trucking only. Form 5500 schedules show benefit brokers and are not connected."
+  "answer": "partial",
+  "routes": [
+   "form5500-services:plans.vendors"
+  ],
+  "call": {
+   "provider": "form5500-services",
+   "capability": "plans.vendors",
+   "options": {
+    "employer": "Dollar General",
+    "rows_per_plan": 2,
+    "limit": 2
+   }
+  },
+  "expect": [
+   "plans.0.insurance.0.insurer"
+  ],
+  "note": "Group health, dental, life and disability policies come from Form 5500. Carrier policy dates are public for trucking. Other policies are not public."
  },
  {
   "id": "s110",
@@ -2557,11 +2601,23 @@
   "kind": "lookup",
   "question": "Who is this company's benefits broker?",
   "fact": "broker",
-  "answer": "gap",
-  "routes": [],
-  "call": null,
-  "expect": [],
-  "note": "Form 5500 Schedule A lists it. Pergamon imports the main form only."
+  "answer": "full",
+  "routes": [
+   "form5500-services:plans.vendors"
+  ],
+  "call": {
+   "provider": "form5500-services",
+   "capability": "plans.vendors",
+   "options": {
+    "employer": "Dollar General",
+    "rows_per_plan": 2,
+    "limit": 2
+   }
+  },
+  "expect": [
+   "vendors.broker.0.name"
+  ],
+  "note": null
  },
  {
   "id": "s111",
@@ -3008,11 +3064,23 @@
   "kind": "lookup",
   "question": "Which accounting firm audits this private company?",
   "fact": "auditor",
-  "answer": "gap",
-  "routes": [],
-  "call": null,
-  "expect": [],
-  "note": "Benefit plan filings name the plan auditor. Not connected yet."
+  "answer": "partial",
+  "routes": [
+   "form5500-services:plans.vendors"
+  ],
+  "call": {
+   "provider": "form5500-services",
+   "capability": "plans.vendors",
+   "options": {
+    "employer": "Trader Joe's",
+    "rows_per_plan": 2,
+    "limit": 2
+   }
+  },
+  "expect": [
+   "vendors.auditor.0.name"
+  ],
+  "note": "Shows the firm that audits the benefit plan. It may differ from the firm that audits the company."
  },
  {
   "id": "s131",
@@ -3208,11 +3276,23 @@
   "kind": "lookup",
   "question": "Who runs this nonprofit and what are they paid?",
   "fact": "officers",
-  "answer": "gap",
-  "routes": [],
-  "call": null,
-  "expect": [],
-  "note": "Listed in the full Form 990, which Pergamon links to and does not read."
+  "answer": "full",
+  "routes": [
+   "nonprofit-filings:officers.list"
+  ],
+  "call": {
+   "provider": "nonprofit-filings",
+   "capability": "officers.list",
+   "options": {
+    "ein": "530196605",
+    "limit": 3
+   }
+  },
+  "expect": [
+   "officers.0.title",
+   "officers.0.total_pay"
+  ],
+  "note": null
  },
  {
   "id": "s140",
@@ -3451,13 +3531,25 @@
   "id": "s149",
   "industry": "Schools and universities",
   "kind": "lookup",
-  "question": "How many students are enrolled in this district?",
+  "question": "How many students are enrolled in Houston ISD?",
   "fact": "enrollment",
-  "answer": "gap",
-  "routes": [],
-  "call": null,
-  "expect": [],
-  "note": "NCES data is public and not connected yet."
+  "answer": "full",
+  "routes": [
+   "census-government-units:units.search"
+  ],
+  "call": {
+   "provider": "census-government-units",
+   "capability": "units.search",
+   "options": {
+    "query": "Houston Independent School District",
+    "state": "TX",
+    "limit": 3
+   }
+  },
+  "expect": [
+   "units.0.enrollment"
+  ],
+  "note": null
  },
  {
   "id": "s150",
@@ -3586,13 +3678,25 @@
   "kind": "lookup",
   "question": "Who is the buyer contact on this UK tender?",
   "fact": "contact",
-  "answer": "partial",
+  "answer": "full",
   "routes": [
+   "uk-find-a-tender:tenders.search",
    "contracts-finder:notices.buyer_contacts"
   ],
-  "call": null,
-  "expect": [],
-  "note": "Needs a notice ID from the search."
+  "call": {
+   "provider": "uk-find-a-tender",
+   "capability": "tenders.search",
+   "options": {
+    "query": "software",
+    "days": 2,
+    "published_to": "2026-12-22",
+    "limit": 2
+   }
+  },
+  "expect": [
+   "records.0.buyer_contact"
+  ],
+  "note": null
  },
  {
   "id": "s156",
@@ -3670,13 +3774,22 @@
   "kind": "find",
   "question": "Which federal bids are open right now?",
   "fact": "open bids",
-  "answer": "partial",
+  "answer": "full",
   "routes": [
-   "sam-gov:opportunities.search"
+   "sam-opportunities:notices.search"
   ],
-  "call": null,
-  "expect": [],
-  "note": "Needs a free SAM.gov key."
+  "call": {
+   "provider": "sam-opportunities",
+   "capability": "notices.search",
+   "options": {
+    "query": "janitorial",
+    "limit": 5
+   }
+  },
+  "expect": [
+   "notices.0.deadline"
+  ],
+  "note": null
  },
  {
   "id": "s160",

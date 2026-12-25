@@ -1,0 +1,4636 @@
+{
+ "checked_on": "2026-12-24",
+ "sources": [
+  {
+   "id": "companies-house",
+   "name": "UK Companies House",
+   "tier": 1,
+   "value": {
+    "company": 3,
+    "contact": 3,
+    "market": 2
+   },
+   "effort": 2,
+   "integration": "new",
+   "access": "free_key",
+   "category": "Business & contacts",
+   "why": "Every UK company with SIC code, directors, owners and accounts. `PERGAMON_COMPANIES_HOUSE_API_KEY` already exists in config.py with no provider behind it.",
+   "limits": "600 requests per 5 minutes per key. Officers are API only, with no bulk file. Officers may list home addresses, so label them.",
+   "license": "UK public register; Companies House terms",
+   "evidence": "documented",
+   "evidence_url": "https://www.gov.uk/guidance/companies-house-data-products",
+   "facts": [
+    "ownership"
+   ],
+   "closes": [],
+   "new_fact": "Directors and owners of a private company",
+   "joins": [
+    "company_number",
+    "lei"
+   ],
+   "people": "named",
+   "operations": [
+    {
+     "capability": "companies.search",
+     "kind": "organization",
+     "fields": {
+      "name": "title",
+      "legal_name": "title",
+      "jurisdiction": "jurisdiction",
+      "headquarters": "address_snippet"
+     },
+     "identifiers": {
+      "company_number": "company_number"
+     },
+     "attributes": {
+      "status": "company_status",
+      "incorporated_on": "date_of_creation"
+     }
+    },
+    {
+     "capability": "officers.list",
+     "kind": "person",
+     "fields": {
+      "name": "name",
+      "roles": "officer_role",
+      "affiliations": "company_name"
+     },
+     "identifiers": {
+      "company_number": "company_number"
+     },
+     "attributes": {
+      "appointed_on": "appointed_on"
+     }
+    },
+    {
+     "capability": "owners.list",
+     "kind": "entity",
+     "fields": {
+      "entity_type": "kind",
+      "name": "name"
+     },
+     "identifiers": {
+      "company_number": "company_number"
+     },
+     "attributes": {
+      "control": "natures_of_control"
+     }
+    },
+    {
+     "capability": "filings.list",
+     "kind": "filing",
+     "fields": {
+      "entity_name": "company_name",
+      "form_type": "type",
+      "filed_at": "date"
+     },
+     "identifiers": {
+      "company_number": "company_number"
+     }
+    }
+   ]
+  },
+  {
+   "id": "sbir-awards",
+   "name": "SBIR and STTR awards",
+   "tier": 1,
+   "value": {
+    "company": 3,
+    "contact": 3,
+    "market": 2
+   },
+   "effort": 1,
+   "integration": "new",
+   "access": "keyless",
+   "category": "Procurement & spending",
+   "why": "Funded R&D companies with headcount, website and a named contact with email and phone. Rare to get all four in one free record.",
+   "limits": "Companies of 500 people or fewer. Probe the API before building, since only the data dictionary was confirmed.",
+   "license": "US government work",
+   "evidence": "documented",
+   "evidence_url": "https://www.sbir.gov/data-resources/data-dictionary/award",
+   "facts": [
+    "headcount",
+    "funding"
+   ],
+   "closes": [],
+   "joins": [
+    "uei",
+    "domain"
+   ],
+   "people": "named",
+   "operations": [
+    {
+     "capability": "awards.search",
+     "kind": "award",
+     "fields": {
+      "recipient_name": "firm",
+      "amount": "award_amount",
+      "awarding_agency": "agency",
+      "start_date": "proposal_award_date",
+      "end_date": "contract_end_date"
+     },
+     "identifiers": {
+      "uei": "uei"
+     },
+     "attributes": {
+      "employees": "number_employees",
+      "website": "company_url",
+      "contacts": "poc_name,poc_title,poc_email,poc_phone"
+     }
+    }
+   ]
+  },
+  {
+   "id": "inegi-denue",
+   "name": "Mexico DENUE business directory",
+   "tier": 1,
+   "value": {
+    "company": 3,
+    "contact": 2,
+    "market": 3
+   },
+   "effort": 2,
+   "integration": "new",
+   "access": "free_key",
+   "category": "Business & contacts",
+   "why": "More than 5 million Mexican establishments with activity, size band and location, plus phone, email and website where given.",
+   "limits": "Contact columns come from prior knowledge, so confirm them on the first call. Coverage of email is partial.",
+   "license": "INEGI free use terms, attribution required",
+   "evidence": "documented",
+   "evidence_url": "https://www.inegi.org.mx/servicios/api_denue.html",
+   "facts": [
+    "headcount",
+    "contacts"
+   ],
+   "closes": [],
+   "joins": [
+    "domain",
+    "phone",
+    "address"
+   ],
+   "people": "business",
+   "operations": [
+    {
+     "capability": "establishments.search",
+     "kind": "organization",
+     "fields": {
+      "name": "Nombre",
+      "legal_name": "Razon_social",
+      "industry": "Clase_actividad",
+      "headquarters": "Ubicacion",
+      "website": "Sitio_internet"
+     },
+     "identifiers": {
+      "denue_id": "Id"
+     },
+     "attributes": {
+      "employee_band": "Estrato",
+      "phone": "Telefono",
+      "contact_email": "Correo_e"
+     }
+    }
+   ]
+  },
+  {
+   "id": "sec-crowdfunding",
+   "name": "SEC Regulation Crowdfunding filings",
+   "tier": 1,
+   "value": {
+    "company": 3,
+    "contact": 2,
+    "market": 1
+   },
+   "effort": 2,
+   "integration": "new",
+   "access": "bulk_file",
+   "category": "Finance & markets",
+   "why": "The one US filing where small private companies state revenue, assets and headcount in structured fields.",
+   "limits": "Thousands of companies, not millions. Confirm column names in the SEC table definitions PDF.",
+   "license": "US government work",
+   "evidence": "documented",
+   "evidence_url": "https://www.sec.gov/dera/data/crowdfunding-offerings-data-sets",
+   "facts": [
+    "funding",
+    "headcount"
+   ],
+   "closes": [
+    "private_revenue"
+   ],
+   "joins": [
+    "cik",
+    "domain"
+   ],
+   "people": "named",
+   "operations": [
+    {
+     "capability": "issuers.search",
+     "kind": "organization",
+     "fields": {
+      "name": "NAMEOFISSUER",
+      "jurisdiction": "JURISDICTIONORGANIZATION",
+      "website": "ISSUERWEBSITE",
+      "headquarters": "CITY"
+     },
+     "identifiers": {
+      "cik": "CIK",
+      "accession_number": "ACCESSION_NUMBER"
+     },
+     "attributes": {
+      "employees": "CURRENTEMPLOYEES",
+      "revenue": "REVENUEMOSTRECENTFISCALYEAR",
+      "total_assets": "TOTALASSETMOSTRECENTFISCALYEAR"
+     }
+    }
+   ]
+  },
+  {
+   "id": "pdl-free-companies",
+   "name": "People Data Labs free company dataset",
+   "tier": 1,
+   "value": {
+    "company": 3,
+    "contact": 0,
+    "market": 3
+   },
+   "effort": 1,
+   "integration": "new",
+   "access": "bulk_file",
+   "category": "Business & contacts",
+   "why": "22 million companies with domain, industry, size band, founding year and location, under CC BY 4.0. The nearest free match to a commercial firmographic file. Fits the DuckDB import path.",
+   "limits": "Vendor-compiled, not a public record. A 2023 review by a competitor could not match 16% of 999 sampled companies on LinkedIn. Label it as a lead to verify. The paid API stays excluded. Check the release date before use.",
+   "license": "CC BY 4.0",
+   "evidence": "documented",
+   "evidence_url": "https://docs.peopledatalabs.com/docs/free-company-dataset",
+   "facts": [
+    "headcount"
+   ],
+   "closes": [],
+   "new_fact": "Companies by industry, size band and place",
+   "joins": [
+    "domain"
+   ],
+   "people": "none",
+   "operations": [
+    {
+     "capability": "companies.search",
+     "kind": "organization",
+     "fields": {
+      "name": "name",
+      "website": "website",
+      "industry": "industry",
+      "location": "locality"
+     },
+     "identifiers": {
+      "domain": "website"
+     },
+     "attributes": {
+      "employee_band": "size",
+      "founded": "founded",
+      "country": "country",
+      "linkedin_url": "linkedin_url"
+     }
+    }
+   ]
+  },
+  {
+   "id": "warn-notices",
+   "name": "State WARN layoff notices",
+   "tier": 1,
+   "value": {
+    "company": 3,
+    "contact": 1,
+    "market": 2
+   },
+   "effort": 3,
+   "integration": "new",
+   "access": "keyless",
+   "category": "Business & contacts",
+   "why": "Dated layoffs and plant closings by company and site. Both a risk flag on accounts and a trigger for outplacement, real estate and equipment buyers.",
+   "limits": "No national feed. Start with the states that publish a file, and use the open-source warn-scraper project as a map of the rest.",
+   "license": "State public records; tool license to confirm",
+   "evidence": "documented",
+   "evidence_url": "https://github.com/biglocalnews/warn-scraper",
+   "facts": [],
+   "closes": [],
+   "new_fact": "Layoffs and site closings",
+   "joins": [
+    "address"
+   ],
+   "people": "none",
+   "operations": [
+    {
+     "capability": "notices.search",
+     "kind": "event",
+     "fields": {
+      "name": "company",
+      "start_at": "effective_date",
+      "location": "location",
+      "organizer": "company"
+     },
+     "identifiers": {
+      "notice_id": "hash_id"
+     },
+     "attributes": {
+      "employees_affected": "jobs",
+      "notice_date": "date",
+      "state": "postal_code"
+     }
+    }
+   ]
+  },
+  {
+   "id": "esco-titles",
+   "name": "ESCO job titles in EU languages",
+   "tier": 3,
+   "value": {
+    "company": 0,
+    "contact": 2,
+    "market": 1
+   },
+   "effort": 1,
+   "integration": "new",
+   "access": "keyless",
+   "category": "Jobs & careers",
+   "why": "Turns job titles in European languages into one standard occupation. English titles are already covered by O*NET.",
+   "limits": "Titles only. Its site was not reachable from the build machine.",
+   "license": "ESCO free reuse",
+   "evidence": "documented",
+   "evidence_url": "https://esco.ec.europa.eu/en/use-esco/esco-api",
+   "facts": [
+    "hiring"
+   ],
+   "closes": [],
+   "new_fact": "Standard occupation for a job title in another language",
+   "joins": [],
+   "people": "none",
+   "operations": [
+    {
+     "capability": "esco.search",
+     "kind": "entity",
+     "fields": {
+      "entity_type": "=occupation",
+      "name": "title"
+     },
+     "identifiers": {
+      "esco_uri": "uri"
+     },
+     "attributes": {
+      "isco_code": "code"
+     }
+    }
+   ]
+  },
+  {
+   "id": "fmcsa-contacts",
+   "name": "FMCSA fleet officers and contact fields",
+   "tier": 1,
+   "value": {
+    "company": 2,
+    "contact": 3,
+    "market": 0
+   },
+   "effort": 1,
+   "integration": "extend:fmcsa-fleets",
+   "access": "free_key",
+   "category": "Business & contacts",
+   "why": "The fleet file Pergamon already reads also has two officer names, email, fax and mobile. A few extra columns would turn a fleet list into a contact list.",
+   "limits": "The live column list confirms these fields. Rows were refused without an app token. Many carriers are home businesses, so label the contact fields.",
+   "license": "US government work",
+   "evidence": "documented",
+   "evidence_url": "https://data.transportation.gov/d/az4n-8mr2",
+   "facts": [
+    "fleet",
+    "contacts"
+   ],
+   "closes": [],
+   "joins": [
+    "usdot_number"
+   ],
+   "people": "named",
+   "operations": [
+    {
+     "capability": "carriers.contacts",
+     "kind": "person",
+     "fields": {
+      "name": "company_officer_1",
+      "affiliations": "legal_name"
+     },
+     "identifiers": {
+      "usdot_number": "dot_number"
+     },
+     "attributes": {
+      "phone": "phone",
+      "contact_email": "email_address",
+      "business_type": "business_org_desc"
+     }
+    }
+   ]
+  },
+  {
+   "id": "bodacc",
+   "name": "France BODACC legal notices",
+   "tier": 2,
+   "value": {
+    "company": 3,
+    "contact": 1,
+    "market": 1
+   },
+   "effort": 1,
+   "integration": "route:portal-www-bodacc-fr:records.query",
+   "access": "keyless",
+   "category": "Data catalogs",
+   "why": "New companies, sales of businesses, insolvencies and closures in France every working day. SIREN joins to the French register already installed.",
+   "limits": "The portal is installed, but nothing in the sales map points to it.",
+   "license": "Licence Ouverte 2.0 (confirm)",
+   "evidence": "unverified",
+   "evidence_url": "https://www.bodacc.fr",
+   "facts": [],
+   "closes": [],
+   "new_fact": "Insolvencies, sales and new companies in France",
+   "joins": [
+    "siren"
+   ],
+   "people": "none",
+   "operations": [
+    {
+     "capability": "records.query",
+     "kind": "event",
+     "fields": {
+      "name": "familleavis_lib",
+      "start_at": "dateparution",
+      "location": "ville",
+      "organizer": "commercant"
+     },
+     "identifiers": {
+      "siren": "registre"
+     },
+     "attributes": {
+      "court": "tribunal"
+     }
+    }
+   ]
+  },
+  {
+   "id": "more-job-boards",
+   "name": "More employer job boards",
+   "tier": 1,
+   "value": {
+    "company": 3,
+    "contact": 0,
+    "market": 1
+   },
+   "effort": 2,
+   "integration": "new",
+   "access": "keyless",
+   "category": "Jobs & careers",
+   "why": "Recruitee, Personio, Teamtailor, Rippling, Gem, Comeet and Jobvite boards. Adds European and small-company hiring that the nine installed boards miss.",
+   "limits": "One adapter per board, sharing a mapper. Only Rippling's path was seen in a source. Confirm the others. Personio's feed is off unless the employer turns it on.",
+   "license": "Employer postings; each vendor's terms",
+   "evidence": "documented",
+   "evidence_url": "https://theirstack.com/en/blog/13-ats-platforms-with-public-job-posting-api",
+   "facts": [
+    "hiring",
+    "software"
+   ],
+   "closes": [],
+   "joins": [
+    "domain"
+   ],
+   "people": "none",
+   "operations": [
+    {
+     "capability": "jobs.list",
+     "kind": "job_posting",
+     "fields": {
+      "organization": "company",
+      "locations": "location",
+      "employment_type": "employment_type",
+      "posted_at": "published_at",
+      "description": "description"
+     },
+     "identifiers": {
+      "board": "board"
+     },
+     "attributes": {
+      "department": "department"
+     }
+    }
+   ]
+  },
+  {
+   "id": "usda-fsis-plants",
+   "name": "USDA meat, poultry and egg plants",
+   "tier": 2,
+   "value": {
+    "company": 3,
+    "contact": 1,
+    "market": 1
+   },
+   "effort": 1,
+   "integration": "new",
+   "access": "bulk_file",
+   "category": "Licensing & compliance",
+   "why": "Every inspected food plant with phone, activities and, in a second file, size. A clean list for food equipment and safety sellers.",
+   "limits": "Join the directory and the size supplement on plant number.",
+   "license": "US government work",
+   "evidence": "documented",
+   "evidence_url": "https://www.fsis.usda.gov/shared/xml/MPI_Directory_by_Establishment_Number.csv",
+   "facts": [
+    "contacts",
+    "inspections"
+   ],
+   "closes": [],
+   "joins": [
+    "phone",
+    "address"
+   ],
+   "people": "business",
+   "operations": [
+    {
+     "capability": "plants.search",
+     "kind": "organization",
+     "fields": {
+      "name": "Company",
+      "headquarters": "Street",
+      "location": "City"
+     },
+     "identifiers": {
+      "fsis_establishment": "EstNumber"
+     },
+     "attributes": {
+      "phone": "Phone",
+      "activities": "Activities",
+      "dba_name": "DBAs",
+      "size": "size"
+     }
+    }
+   ]
+  },
+  {
+   "id": "lobbying-disclosure",
+   "name": "US lobbying disclosures (LDA.gov)",
+   "tier": 2,
+   "value": {
+    "company": 3,
+    "contact": 2,
+    "market": 1
+   },
+   "effort": 1,
+   "integration": "new",
+   "access": "free_key",
+   "category": "Government & law",
+   "why": "What each company spends to influence policy, on which issues and through whom. Good for public affairs and regulated-industry accounts.",
+   "limits": "The old lda.senate.gov site closed after 2026-06-30. Confirm the lda.gov path. 15 calls a minute without a key.",
+   "license": "US government work",
+   "evidence": "documented",
+   "evidence_url": "https://lda.gov/api/tos/",
+   "facts": [],
+   "closes": [],
+   "new_fact": "Lobbying spend and issues",
+   "joins": [
+    "name"
+   ],
+   "people": "named",
+   "operations": [
+    {
+     "capability": "filings.search",
+     "kind": "filing",
+     "fields": {
+      "entity_name": "client.name",
+      "form_type": "filing_type_display",
+      "filed_at": "dt_posted"
+     },
+     "identifiers": {
+      "lda_filing_uuid": "filing_uuid"
+     },
+     "attributes": {
+      "income": "income",
+      "expenses": "expenses",
+      "registrant": "registrant.name",
+      "lobbyists": "lobbying_activities[].lobbyists",
+      "issues": "lobbying_activities[].general_issue_code_display"
+     }
+    }
+   ]
+  },
+  {
+   "id": "dol-enforcement",
+   "name": "US Labor Department enforcement cases",
+   "tier": 2,
+   "value": {
+    "company": 3,
+    "contact": 0,
+    "market": 1
+   },
+   "effort": 2,
+   "integration": "new",
+   "access": "free_key",
+   "category": "Government & law",
+   "why": "Wage violations, OSHA inspections and mine safety by employer. Triggers for payroll, HR, safety and legal sellers.",
+   "limits": "The dataset list is open. Data calls need a key.",
+   "license": "US government work",
+   "evidence": "documented",
+   "evidence_url": "https://www.dataportal.dol.gov/pdf/dol-api-user-guide.pdf",
+   "facts": [],
+   "closes": [],
+   "new_fact": "Wage and safety violations",
+   "joins": [
+    "naics_code",
+    "address"
+   ],
+   "people": "none",
+   "operations": [
+    {
+     "capability": "cases.search",
+     "kind": "event",
+     "fields": {
+      "name": "trade_nm",
+      "start_at": "findings_start_date",
+      "end_at": "findings_end_date",
+      "location": "cty_nm",
+      "organizer": "=US Department of Labor"
+     },
+     "identifiers": {
+      "case_id": "case_id"
+     },
+     "attributes": {
+      "naics_code": "naic_cd",
+      "back_wages": "bw_atp_amt",
+      "employees_affected": "ee_atp_cnt"
+     }
+    }
+   ]
+  },
+  {
+   "id": "oflc-visa-jobs",
+   "name": "US visa labor filings (H-1B, PERM, H-2)",
+   "tier": 2,
+   "value": {
+    "company": 3,
+    "contact": 2,
+    "market": 2
+   },
+   "effort": 2,
+   "integration": "new",
+   "access": "bulk_file",
+   "category": "Jobs & careers",
+   "why": "Employer, job title, real wage, worksite and law firm for each filing. Strong on technical hiring and pay.",
+   "limits": "The layout says some personal fields are now withheld, so do not count on employer contact emails. Large Excel files each quarter.",
+   "license": "US government work",
+   "evidence": "documented",
+   "evidence_url": "https://www.dol.gov/agencies/eta/foreign-labor/performance",
+   "facts": [
+    "hiring"
+   ],
+   "closes": [],
+   "new_fact": "Pay an employer offers by role",
+   "joins": [
+    "naics_code",
+    "soc_code",
+    "ein"
+   ],
+   "people": "business",
+   "operations": [
+    {
+     "capability": "filings.search",
+     "kind": "job_posting",
+     "fields": {
+      "organization": "EMPLOYER_NAME",
+      "locations": "WORKSITE_CITY",
+      "posted_at": "RECEIVED_DATE"
+     },
+     "identifiers": {
+      "case_number": "CASE_NUMBER"
+     },
+     "attributes": {
+      "job_title": "JOB_TITLE",
+      "soc_code": "SOC_CODE",
+      "naics_code": "NAICS_CODE",
+      "wage": "WAGE_RATE_OF_PAY_FROM",
+      "law_firm": "LAWFIRM_NAME_BUSINESS_NAME"
+     }
+    }
+   ]
+  },
+  {
+   "id": "epa-ghg-reporters",
+   "name": "EPA greenhouse gas reporters and parents",
+   "tier": 2,
+   "value": {
+    "company": 3,
+    "contact": 0,
+    "market": 1
+   },
+   "effort": 1,
+   "integration": "new",
+   "access": "keyless",
+   "category": "Environment & weather",
+   "why": "Emissions by plant, with the parent company and its ownership share. Plant emissions are already in epa-facilities, so this adds the ownership share.",
+   "limits": "Program rules were under review. Check the latest reporting year.",
+   "license": "US government work",
+   "evidence": "unverified",
+   "evidence_url": "https://www.epa.gov/ghgreporting",
+   "facts": [
+    "ownership"
+   ],
+   "closes": [],
+   "joins": [
+    "epa_registry_id"
+   ],
+   "people": "none",
+   "operations": [
+    {
+     "capability": "facilities.search",
+     "kind": "observation",
+     "fields": {
+      "metric": "=CO2e emissions",
+      "value": "co2e_emission",
+      "observed_at": "year"
+     },
+     "identifiers": {
+      "ghgrp_id": "facility_id"
+     },
+     "attributes": {
+      "facility_name": "facility_name",
+      "parent_company": "parent_company"
+     }
+    }
+   ]
+  },
+  {
+   "id": "nces-education",
+   "name": "US schools, districts and colleges",
+   "tier": 2,
+   "value": {
+    "company": 3,
+    "contact": 1,
+    "market": 3
+   },
+   "effort": 1,
+   "integration": "new",
+   "access": "keyless",
+   "category": "Government & law",
+   "why": "Enrollment, phones and budgets for every public school, district and college. No key.",
+   "limits": "Finance runs to 2020 and directory data to about 2023. Private schools are not confirmed.",
+   "license": "Urban Institute data portal terms; ODC-BY (confirm)",
+   "evidence": "documented",
+   "evidence_url": "https://urbaninstitute.github.io/education-data-faqs",
+   "facts": [],
+   "closes": [
+    "school_budgets"
+   ],
+   "joins": [
+    "nces_district_id"
+   ],
+   "people": "role",
+   "operations": [
+    {
+     "capability": "schools.search",
+     "kind": "organization",
+     "fields": {
+      "name": "school_name",
+      "headquarters": "street_location",
+      "location": "city_location"
+     },
+     "identifiers": {
+      "nces_school_id": "ncessch"
+     },
+     "attributes": {
+      "enrollment": "enrollment",
+      "phone": "phone"
+     }
+    },
+    {
+     "capability": "districts.finance",
+     "kind": "observation",
+     "fields": {
+      "metric": "=total revenue",
+      "value": "rev_total",
+      "observed_at": "year"
+     },
+     "identifiers": {
+      "nces_district_id": "leaid"
+     }
+    }
+   ]
+  },
+  {
+   "id": "pcaob-form-ap",
+   "name": "PCAOB audit firms and partners",
+   "tier": 2,
+   "value": {
+    "company": 3,
+    "contact": 3,
+    "market": 1
+   },
+   "effort": 1,
+   "integration": "new",
+   "access": "bulk_file",
+   "category": "Finance & markets",
+   "why": "Which firm and partner audits each public company, updated daily. Shows auditor changes and finance relationships.",
+   "limits": "On hold until PCAOB consents or the owner decides. Public companies only. Amended filings leave duplicates.",
+   "license": "PCAOB terms allow reuse with credit but forbid automated collection and commercial use without written consent",
+   "evidence": "documented",
+   "evidence_url": "https://pcaobus.org/resources/auditorsearch",
+   "facts": [],
+   "closes": [],
+   "new_fact": "Auditor of a public company",
+   "joins": [
+    "cik"
+   ],
+   "people": "named",
+   "operations": [
+    {
+     "capability": "audits.search",
+     "kind": "filing",
+     "fields": {
+      "entity_name": "Issuer Name",
+      "form_type": "=Form AP",
+      "filed_at": "Filing Date",
+      "period_end": "Fiscal Period End Date"
+     },
+     "identifiers": {
+      "cik": "Issuer CIK"
+     },
+     "attributes": {
+      "audit_firm": "Firm Name",
+      "engagement_partner": "Engagement Partner Name"
+     }
+    }
+   ]
+  },
+  {
+   "id": "sec-adviser-bulk",
+   "name": "SEC investment adviser file",
+   "tier": 2,
+   "value": {
+    "company": 3,
+    "contact": 1,
+    "market": 2
+   },
+   "effort": 1,
+   "integration": "extend:iapd",
+   "access": "bulk_file",
+   "category": "Finance & markets",
+   "why": "Filter all registered advisers by assets, staff and location. The installed source only looks up one name at a time.",
+   "limits": "Files moved to the adviser disclosure site in 2025. Confirm columns.",
+   "license": "US government work",
+   "evidence": "documented",
+   "evidence_url": "https://www.sec.gov/data-research/sec-markets-data",
+   "facts": [
+    "headcount",
+    "contacts"
+   ],
+   "closes": [],
+   "new_fact": "Investment firms by assets managed",
+   "joins": [
+    "iapd_firm_id",
+    "cik"
+   ],
+   "people": "business",
+   "operations": [
+    {
+     "capability": "firms.filter",
+     "kind": "organization",
+     "fields": {
+      "name": "Primary Business Name",
+      "legal_name": "Legal Name",
+      "headquarters": "Main Office City",
+      "website": "Website Address"
+     },
+     "identifiers": {
+      "iapd_firm_id": "Organization CRD#",
+      "cik": "CIK#"
+     },
+     "attributes": {
+      "employees": "5A",
+      "assets_under_management": "5F(2)(c)",
+      "phone": "Main Office Telephone Number"
+     }
+    }
+   ]
+  },
+  {
+   "id": "sec-frames",
+   "name": "SEC financial screens across companies",
+   "tier": 2,
+   "value": {
+    "company": 3,
+    "contact": 0,
+    "market": 3
+   },
+   "effort": 1,
+   "integration": "extend:sec",
+   "access": "keyless",
+   "category": "Finance & markets",
+   "why": "One call returns a single figure, such as revenue or R&D, for every public company. Lets a user build lists by size instead of looking up tickers.",
+   "limits": "Companies use different labels for revenue, so merge several.",
+   "license": "US government work",
+   "evidence": "unverified",
+   "evidence_url": "https://www.sec.gov/search-filings/edgar-application-programming-interfaces",
+   "facts": [
+    "revenue_public"
+   ],
+   "closes": [],
+   "new_fact": "Public companies above a revenue level",
+   "joins": [
+    "cik"
+   ],
+   "people": "none",
+   "operations": [
+    {
+     "capability": "financials.screen",
+     "kind": "observation",
+     "fields": {
+      "metric": "tag",
+      "value": "data[].val",
+      "unit": "uom",
+      "observed_at": "data[].end"
+     },
+     "identifiers": {
+      "cik": "data[].cik"
+     },
+     "attributes": {
+      "company": "data[].entityName"
+     }
+    }
+   ]
+  },
+  {
+   "id": "sec-insiders-13f",
+   "name": "SEC executives, insider and fund holdings data",
+   "tier": 2,
+   "value": {
+    "company": 2,
+    "contact": 3,
+    "market": 1
+   },
+   "effort": 2,
+   "integration": "new",
+   "access": "bulk_file",
+   "category": "Finance & markets",
+   "why": "Current officers and directors of public companies by title, from their own filings, and which funds hold a stock.",
+   "limits": "Officers and directors only. Titles are free text.",
+   "license": "US government work",
+   "evidence": "unverified",
+   "evidence_url": "https://www.sec.gov/data-research/sec-markets-data",
+   "facts": [
+    "contacts"
+   ],
+   "closes": [],
+   "new_fact": "Executives of a public company",
+   "joins": [
+    "cik"
+   ],
+   "people": "named",
+   "operations": [
+    {
+     "capability": "insiders.search",
+     "kind": "person",
+     "fields": {
+      "name": "RPTOWNERNAME",
+      "roles": "RPTOWNER_TITLE",
+      "affiliations": "ISSUERNAME"
+     },
+     "identifiers": {
+      "cik": "ISSUERCIK"
+     }
+    },
+    {
+     "capability": "holdings.search",
+     "kind": "observation",
+     "fields": {
+      "metric": "=shares held",
+      "value": "SSHPRNAMT"
+     },
+     "identifiers": {
+      "cusip": "CUSIP"
+     },
+     "attributes": {
+      "issuer": "NAMEOFISSUER",
+      "value_usd": "VALUE"
+     }
+    }
+   ]
+  },
+  {
+   "id": "breach-events",
+   "name": "Data breach records",
+   "tier": 2,
+   "value": {
+    "company": 2,
+    "contact": 0,
+    "market": 1
+   },
+   "effort": 1,
+   "integration": "new",
+   "access": "keyless",
+   "category": "Technology & software",
+   "why": "Company, domain and date for known breaches. A direct trigger for security sellers, and it joins on domain.",
+   "limits": "Company-level list only. Never look up a person's email. HHS lists health breaches separately.",
+   "license": "CC BY 4.0, attribution required",
+   "evidence": "documented",
+   "evidence_url": "https://haveibeenpwned.com/API/v3",
+   "facts": [],
+   "closes": [],
+   "new_fact": "Companies with a published data breach",
+   "joins": [
+    "domain"
+   ],
+   "people": "none",
+   "operations": [
+    {
+     "capability": "breaches.list",
+     "kind": "event",
+     "fields": {
+      "name": "Title",
+      "start_at": "BreachDate",
+      "organizer": "Domain"
+     },
+     "identifiers": {
+      "domain": "Domain"
+     },
+     "attributes": {
+      "records_exposed": "PwnCount",
+      "data_types": "DataClasses",
+      "published": "AddedDate"
+     }
+    }
+   ]
+  },
+  {
+   "id": "grants-gov",
+   "name": "Grants.gov funding opportunities",
+   "tier": 2,
+   "value": {
+    "company": 1,
+    "contact": 1,
+    "market": 2
+   },
+   "effort": 1,
+   "integration": "new",
+   "access": "keyless",
+   "category": "Procurement & spending",
+   "why": "Open federal grants. Tells sellers which nonprofits, schools and cities are about to get budget for a category.",
+   "limits": "Opportunities, not winners. USAspending has the winners.",
+   "license": "US government work",
+   "evidence": "unverified",
+   "evidence_url": "https://www.grants.gov/api",
+   "facts": [
+    "federal_contracts"
+   ],
+   "closes": [],
+   "new_fact": "Open federal grants",
+   "joins": [
+    "assistance_listing"
+   ],
+   "people": "none",
+   "operations": [
+    {
+     "capability": "opportunities.search",
+     "kind": "event",
+     "fields": {
+      "name": "title",
+      "start_at": "openDate",
+      "end_at": "closeDate",
+      "organizer": "agency"
+     },
+     "identifiers": {
+      "opportunity_id": "id"
+     },
+     "attributes": {
+      "status": "oppStatus"
+     }
+    }
+   ]
+  },
+  {
+   "id": "legistar",
+   "name": "City and county council agendas",
+   "tier": 2,
+   "value": {
+    "company": 2,
+    "contact": 1,
+    "market": 1
+   },
+   "effort": 2,
+   "integration": "new",
+   "access": "keyless",
+   "category": "Government & law",
+   "why": "Contracts, budgets and projects months before a bid appears. The earliest public signal for government sellers.",
+   "limits": "Some cities need a token. Use a fixed list of city names. 1,000 rows per reply.",
+   "license": "Municipal public records",
+   "evidence": "documented",
+   "evidence_url": "https://webapi.legistar.com/Home/Examples",
+   "facts": [
+    "city_vendors"
+   ],
+   "closes": [],
+   "new_fact": "Projects under discussion by a city council",
+   "joins": [
+    "domain"
+   ],
+   "people": "none",
+   "operations": [
+    {
+     "capability": "matters.search",
+     "kind": "document",
+     "fields": {
+      "document_type": "MatterTypeName",
+      "content": "MatterTitle"
+     },
+     "identifiers": {
+      "matter_id": "MatterId"
+     },
+     "attributes": {
+      "status": "MatterStatusName",
+      "introduced": "MatterIntroDate"
+     }
+    },
+    {
+     "capability": "meetings.list",
+     "kind": "event",
+     "fields": {
+      "name": "EventBodyName",
+      "start_at": "EventDate",
+      "location": "EventLocation"
+     },
+     "identifiers": {
+      "event_id": "EventId"
+     }
+    }
+   ]
+  },
+  {
+   "id": "state-company-registers",
+   "name": "State company registers already installed",
+   "tier": 2,
+   "value": {
+    "company": 3,
+    "contact": 1,
+    "market": 2
+   },
+   "effort": 1,
+   "integration": "route:portal-data-colorado-gov:records.query",
+   "access": "keyless",
+   "category": "Data catalogs",
+   "why": "Colorado, New York and Oregon publish full company registers on portals Pergamon already installs. New filings each week make a new-business list.",
+   "limits": "Colorado is partly covered by the license source. Add New York and Oregon routes after checking their columns.",
+   "license": "Public domain or state terms",
+   "evidence": "documented",
+   "evidence_url": "https://data.colorado.gov/resource/4ykn-tg5h.json",
+   "facts": [
+    "licenses"
+   ],
+   "closes": [],
+   "new_fact": "Newly formed companies by state",
+   "joins": [
+    "entity_id"
+   ],
+   "people": "none",
+   "operations": [
+    {
+     "capability": "records.query",
+     "kind": "organization",
+     "fields": {
+      "name": "entityname",
+      "jurisdiction": "jurisdictonofformation",
+      "headquarters": "principalcity"
+     },
+     "identifiers": {
+      "entity_id": "entityid"
+     },
+     "attributes": {
+      "status": "entitystatus",
+      "formed_on": "entityformdate"
+     }
+    }
+   ]
+  },
+  {
+   "id": "florida-sunbiz",
+   "name": "Florida company register bulk files",
+   "tier": 2,
+   "value": {
+    "company": 3,
+    "contact": 3,
+    "market": 1
+   },
+   "effort": 2,
+   "integration": "new",
+   "access": "bulk_file",
+   "category": "Business & contacts",
+   "why": "A very active US state register that gives officers and tax ID in free daily and quarterly files.",
+   "limits": "Fixed-width files on a public file server. Officers may list home addresses.",
+   "license": "Florida public records",
+   "evidence": "unverified",
+   "evidence_url": "https://dos.fl.gov/sunbiz/other-services/data-downloads/",
+   "facts": [],
+   "closes": [],
+   "new_fact": "Directors and owners of a private company",
+   "joins": [
+    "ein"
+   ],
+   "people": "named",
+   "operations": [
+    {
+     "capability": "companies.search",
+     "kind": "organization",
+     "fields": {
+      "name": "corporation name",
+      "headquarters": "principal address"
+     },
+     "identifiers": {
+      "document_number": "corporation number",
+      "ein": "FEI number"
+     },
+     "attributes": {
+      "officers": "officer names and titles",
+      "status": "status"
+     }
+    }
+   ]
+  },
+  {
+   "id": "uk-employer-registers",
+   "name": "UK sponsor and payment practice registers",
+   "tier": 2,
+   "value": {
+    "company": 2,
+    "contact": 1,
+    "market": 1
+   },
+   "effort": 1,
+   "integration": "new",
+   "access": "bulk_file",
+   "category": "Business & contacts",
+   "why": "Firms licensed to hire from abroad, and how fast large UK firms pay suppliers. Employer size bands are already in uk-company-lists.",
+   "limits": "Both files are from prior knowledge. Not yet checked.",
+   "license": "Open Government Licence v3.0",
+   "evidence": "documented",
+   "evidence_url": "https://www.gov.uk/government/publications/register-of-licensed-sponsors-workers",
+   "facts": [
+    "hiring"
+   ],
+   "closes": [],
+   "new_fact": "UK firms licensed to hire from abroad",
+   "joins": [
+    "address"
+   ],
+   "people": "none",
+   "operations": [
+    {
+     "capability": "sponsors.search",
+     "kind": "organization",
+     "fields": {
+      "name": "Organisation Name",
+      "location": "Town/City"
+     },
+     "attributes": {
+      "visa_routes": "Route"
+     }
+    }
+   ]
+  },
+  {
+   "id": "importer-lists",
+   "name": "US and Canadian importer lists",
+   "tier": 2,
+   "value": {
+    "company": 3,
+    "contact": 0,
+    "market": 1
+   },
+   "effort": 1,
+   "integration": "new",
+   "access": "bulk_file",
+   "category": "Finance & markets",
+   "why": "FDA lists US food importers under its supplier program, and Canada lists importers by product. Together they fill part of the import gap.",
+   "limits": "Names only, no volumes. A search did not surface the FDA file, so confirm it is still posted.",
+   "license": "US and Canadian government terms",
+   "evidence": "unverified",
+   "evidence_url": "https://www.fda.gov/food/importing-food-products-united-states/",
+   "facts": [],
+   "closes": [
+    "imports"
+   ],
+   "joins": [
+    "address"
+   ],
+   "people": "none",
+   "operations": [
+    {
+     "capability": "importers.search",
+     "kind": "organization",
+     "fields": {
+      "name": "Importer Name",
+      "location": "City"
+     },
+     "attributes": {
+      "country": "Country",
+      "product": "Product"
+     }
+    }
+   ]
+  },
+  {
+   "id": "fda-registrations",
+   "name": "FDA device registrations",
+   "tier": 2,
+   "value": {
+    "company": 3,
+    "contact": 2,
+    "market": 1
+   },
+   "effort": 1,
+   "integration": "extend:openfda",
+   "access": "keyless",
+   "category": "Health & medicine",
+   "why": "Every device maker and importer with owner, address and US agent. Same host as the installed openFDA source.",
+   "limits": "Registration does not mean approval.",
+   "license": "US government work; CC0",
+   "evidence": "documented",
+   "evidence_url": "https://open.fda.gov/apis/device/registrationlisting/understanding-the-api-results/",
+   "facts": [
+    "licenses"
+   ],
+   "closes": [],
+   "new_fact": "Medical device makers and importers",
+   "joins": [
+    "address"
+   ],
+   "people": "business",
+   "operations": [
+    {
+     "capability": "device.registrations.search",
+     "kind": "organization",
+     "fields": {
+      "name": "registration.name",
+      "headquarters": "registration.address_line_1",
+      "location": "registration.city"
+     },
+     "identifiers": {
+      "fda_registration": "registration.registration_number",
+      "fda_owner_operator": "registration.owner_operator.owner_operator_number"
+     },
+     "attributes": {
+      "us_agent": "registration.us_agent.name",
+      "is_importer": "registration.initial_importer_flag"
+     }
+    }
+   ]
+  },
+  {
+   "id": "fda-inspections",
+   "name": "FDA inspections and citations",
+   "tier": 2,
+   "value": {
+    "company": 2,
+    "contact": 0,
+    "market": 1
+   },
+   "effort": 2,
+   "integration": "new",
+   "access": "free_key",
+   "category": "Health & medicine",
+   "why": "Plants with recent FDA findings. A trigger for quality, compliance and validation sellers.",
+   "limits": "The key request asks for a name, organization and email. State contract inspections are left out.",
+   "license": "US government work",
+   "evidence": "documented",
+   "evidence_url": "https://datadashboard.fda.gov/oii/api/index.htm",
+   "facts": [
+    "inspections"
+   ],
+   "closes": [],
+   "joins": [
+    "fei_number"
+   ],
+   "people": "none",
+   "operations": [
+    {
+     "capability": "inspections.search",
+     "kind": "event",
+     "fields": {
+      "name": "LegalName",
+      "end_at": "InspectionEndDate",
+      "location": "City",
+      "organizer": "=FDA"
+     },
+     "identifiers": {
+      "fei_number": "FEINumber"
+     },
+     "attributes": {
+      "classification": "Classification"
+     }
+    }
+   ]
+  },
+  {
+   "id": "hrsa-health-centers",
+   "name": "HRSA health centers and 340B sites",
+   "tier": 2,
+   "value": {
+    "company": 3,
+    "contact": 2,
+    "market": 1
+   },
+   "effort": 2,
+   "integration": "new",
+   "access": "bulk_file",
+   "category": "Health & medicine",
+   "why": "Federally funded clinics with phone and website, and sites in the drug discount program.",
+   "limits": "Two separate downloads.",
+   "license": "US government work",
+   "evidence": "unverified",
+   "evidence_url": "https://data.hrsa.gov/data/download",
+   "facts": [
+    "medical_practices"
+   ],
+   "closes": [],
+   "joins": [
+    "address",
+    "npi"
+   ],
+   "people": "business",
+   "operations": [
+    {
+     "capability": "sites.search",
+     "kind": "organization",
+     "fields": {
+      "name": "Site Name",
+      "headquarters": "Site Address",
+      "website": "Site Web Address"
+     },
+     "identifiers": {
+      "bhcmis_id": "BHCMIS Organization Identification Number"
+     },
+     "attributes": {
+      "phone": "Site Telephone Number"
+     }
+    }
+   ]
+  },
+  {
+   "id": "eia-power",
+   "name": "EIA power plants and utilities",
+   "tier": 2,
+   "value": {
+    "company": 3,
+    "contact": 1,
+    "market": 2
+   },
+   "effort": 2,
+   "integration": "new",
+   "access": "free_key",
+   "category": "Environment & weather",
+   "why": "Every US power plant with operator, size, fuel and status, including planned units. Utility sales and territory come from the same agency.",
+   "limits": "Bulk files need no key. The API does.",
+   "license": "US government work",
+   "evidence": "documented",
+   "evidence_url": "https://www.eia.gov/opendata/documentation.php",
+   "facts": [],
+   "closes": [
+    "power_plants"
+   ],
+   "new_fact": "Planned power plants",
+   "joins": [
+    "eia_plant_id"
+   ],
+   "people": "none",
+   "operations": [
+    {
+     "capability": "plants.search",
+     "kind": "place",
+     "fields": {
+      "name": "plantName",
+      "latitude": "latitude",
+      "longitude": "longitude",
+      "place_type": "=power plant"
+     },
+     "identifiers": {
+      "eia_plant_id": "plantid"
+     },
+     "attributes": {
+      "operator": "entityName",
+      "capacity_mw": "nameplate-capacity-mw",
+      "status": "statusDescription"
+     }
+    }
+   ]
+  },
+  {
+   "id": "census-new-business",
+   "name": "Census sole proprietors and building permits",
+   "tier": 2,
+   "value": {
+    "company": 0,
+    "contact": 0,
+    "market": 3
+   },
+   "effort": 2,
+   "integration": "new",
+   "access": "bulk_file",
+   "category": "Finance & markets",
+   "why": "How many businesses have no staff, and monthly housing permits by metro. Completes market sizing.",
+   "limits": "The files were listed live, but not parsed. Confirm column names.",
+   "license": "US government work",
+   "evidence": "documented",
+   "evidence_url": "https://www2.census.gov/programs-surveys/bds/",
+   "facts": [],
+   "closes": [],
+   "new_fact": "Businesses with no employees and housing permits by area",
+   "joins": [
+    "naics_code",
+    "fips"
+   ],
+   "people": "none",
+   "operations": [
+    {
+     "capability": "nonemployers.by_area",
+     "kind": "observation",
+     "fields": {
+      "metric": "=firms with no employees",
+      "value": "ESTAB"
+     },
+     "identifiers": {
+      "industry_code": "NAICS2022"
+     },
+     "attributes": {
+      "receipts_thousands": "RCPTOT"
+     }
+    }
+   ]
+  },
+  {
+   "id": "bls-industry-jobs",
+   "name": "BLS employment and pay by industry and county",
+   "tier": 2,
+   "value": {
+    "company": 0,
+    "contact": 0,
+    "market": 3
+   },
+   "effort": 1,
+   "integration": "extend:bls",
+   "access": "keyless",
+   "category": "Finance & markets",
+   "why": "Quarterly jobs, pay and site counts by industry and county. Much fresher than Census, so use it for the trend.",
+   "limits": "Five recent years online. Add occupational pay from the same agency later.",
+   "license": "US government work",
+   "evidence": "documented",
+   "evidence_url": "https://www.bls.gov/cew/additional-resources/open-data/csv-data-slices.htm",
+   "facts": [],
+   "closes": [],
+   "new_fact": "Employment growth by industry and county",
+   "joins": [
+    "naics_code",
+    "fips"
+   ],
+   "people": "none",
+   "operations": [
+    {
+     "capability": "industry.by_area",
+     "kind": "observation",
+     "fields": {
+      "metric": "=employment",
+      "value": "month3_emplvl",
+      "observed_at": "year"
+     },
+     "identifiers": {
+      "industry_code": "industry_code",
+      "area_fips": "area_fips"
+     },
+     "attributes": {
+      "establishments": "qtrly_estabs",
+      "average_weekly_wage": "avg_wkly_wage"
+     }
+    }
+   ]
+  },
+  {
+   "id": "bea-fred",
+   "name": "Economic series from BEA and FRED",
+   "tier": 2,
+   "value": {
+    "company": 0,
+    "contact": 0,
+    "market": 3
+   },
+   "effort": 1,
+   "integration": "new",
+   "access": "free_key",
+   "category": "Finance & markets",
+   "why": "Regional GDP, business formation, retail sales and credit conditions for market decks and territory scoring.",
+   "limits": "Many FRED series are third-party copyrighted, so check each one.",
+   "license": "FRED terms; each series keeps its own license",
+   "evidence": "unverified",
+   "evidence_url": "https://fred.stlouisfed.org/docs/api/fred/",
+   "facts": [],
+   "closes": [],
+   "new_fact": "Regional economic growth",
+   "joins": [
+    "fips"
+   ],
+   "people": "none",
+   "operations": [
+    {
+     "capability": "series.observations",
+     "kind": "observation",
+     "fields": {
+      "metric": "series_id",
+      "value": "value",
+      "observed_at": "date"
+     },
+     "identifiers": {
+      "fred_series_id": "series_id"
+     }
+    }
+   ]
+  },
+  {
+   "id": "alltheplaces",
+   "name": "All the Places store locations",
+   "tier": 2,
+   "value": {
+    "company": 3,
+    "contact": 1,
+    "market": 3
+   },
+   "effort": 2,
+   "integration": "new",
+   "access": "bulk_file",
+   "category": "Maps & geospatial",
+   "why": "Location counts for thousands of chains, taken from each brand's own store finder. Compare two dates to see openings and closings.",
+   "limits": "Large weekly file, best imported. Overture carries part of it but loses the history. Confirm CC0.",
+   "license": "CC0 (confirm)",
+   "evidence": "documented",
+   "evidence_url": "https://github.com/alltheplaces/alltheplaces",
+   "facts": [
+    "contacts"
+   ],
+   "closes": [],
+   "new_fact": "Number of locations a chain has",
+   "joins": [
+    "wikidata",
+    "domain"
+   ],
+   "people": "business",
+   "operations": [
+    {
+     "capability": "locations.search",
+     "kind": "place",
+     "fields": {
+      "name": "name",
+      "address": "addr:full",
+      "latitude": "geometry.coordinates[1]",
+      "longitude": "geometry.coordinates[0]",
+      "place_type": "nsi_id"
+     },
+     "identifiers": {
+      "wikidata": "brand:wikidata"
+     },
+     "attributes": {
+      "phone": "phone",
+      "website": "website",
+      "brand": "brand"
+     }
+    }
+   ]
+  },
+  {
+   "id": "wordpress-plugins",
+   "name": "WordPress, Atlassian and Shopify app makers",
+   "tier": 2,
+   "value": {
+    "company": 3,
+    "contact": 1,
+    "market": 2
+   },
+   "effort": 2,
+   "integration": "new",
+   "access": "keyless",
+   "category": "Technology & software",
+   "why": "Software makers by install count and rating. Measures traction for small vendors that report nothing else.",
+   "limits": "Atlassian's older version was open; the new one may not be. Start with WordPress, which needs no key.",
+   "license": "Each marketplace's terms",
+   "evidence": "documented",
+   "evidence_url": "https://developer.atlassian.com/platform/marketplace/rest/v2/api-group-apps/",
+   "facts": [
+    "software"
+   ],
+   "closes": [],
+   "new_fact": "Install counts for a software vendor",
+   "joins": [
+    "domain"
+   ],
+   "people": "business",
+   "operations": [
+    {
+     "capability": "apps.search",
+     "kind": "product",
+     "fields": {
+      "name": "name",
+      "brand": "author",
+      "description": "short_description",
+      "rating": "rating"
+     },
+     "identifiers": {
+      "app_slug": "slug"
+     },
+     "attributes": {
+      "active_installs": "active_installs",
+      "homepage": "homepage"
+     }
+    }
+   ]
+  },
+  {
+   "id": "company-website-profile",
+   "name": "Company's own website profile",
+   "tier": 2,
+   "value": {
+    "company": 3,
+    "contact": 2,
+    "market": 1
+   },
+   "effort": 2,
+   "integration": "extend:web-tech",
+   "access": "keyless",
+   "category": "Business & contacts",
+   "why": "Reads the structured facts a company publishes about itself: legal name, address, phone and social pages. First-party and works for any domain.",
+   "limits": "Many sites publish none. Reuse the fetch rules in the installed website source and obey robots.txt.",
+   "license": "Facts published by the company",
+   "evidence": "unverified",
+   "evidence_url": "https://schema.org/Organization",
+   "facts": [
+    "contacts"
+   ],
+   "closes": [],
+   "joins": [
+    "domain",
+    "phone"
+   ],
+   "people": "business",
+   "operations": [
+    {
+     "capability": "profile.get",
+     "kind": "organization",
+     "fields": {
+      "name": "Organization.name",
+      "legal_name": "Organization.legalName",
+      "website": "Organization.url",
+      "headquarters": "Organization.address",
+      "description": "Organization.description"
+     },
+     "identifiers": {
+      "domain": "hostname"
+     },
+     "attributes": {
+      "phone": "Organization.telephone",
+      "social_profiles": "Organization.sameAs",
+      "employees": "Organization.numberOfEmployees"
+     }
+    }
+   ]
+  },
+  {
+   "id": "ads-txt",
+   "name": "Advertising sellers and publishers (ads.txt)",
+   "tier": 2,
+   "value": {
+    "company": 2,
+    "contact": 0,
+    "market": 1
+   },
+   "effort": 1,
+   "integration": "extend:web-tech",
+   "access": "keyless",
+   "category": "Technology & software",
+   "why": "Which ad systems a site sells through. A clean technology signal for media and ad-tech sellers.",
+   "limits": "Only sites that sell advertising have one.",
+   "license": "Files published by each site",
+   "evidence": "unverified",
+   "evidence_url": "https://iabtechlab.com/ads-txt/",
+   "facts": [
+    "software"
+   ],
+   "closes": [],
+   "joins": [
+    "domain"
+   ],
+   "people": "none",
+   "operations": [
+    {
+     "capability": "ad_sellers.inspect",
+     "kind": "observation",
+     "fields": {
+      "metric": "=ad system",
+      "value": "domain"
+     },
+     "identifiers": {
+      "domain": "hostname"
+     },
+     "attributes": {
+      "account_id": "seller_account_id",
+      "relationship": "DIRECT or RESELLER"
+     }
+    }
+   ]
+  },
+  {
+   "id": "conference-calendar",
+   "name": "Technology conference calendar",
+   "tier": 2,
+   "value": {
+    "company": 1,
+    "contact": 0,
+    "market": 1
+   },
+   "effort": 1,
+   "integration": "new",
+   "access": "keyless",
+   "category": "News & social",
+   "why": "Dates, cities and speaker deadlines for field marketing. 2026 and 2027 files were present.",
+   "limits": "Developer and security events. No attendee or sponsor lists, and no sales category.",
+   "license": "Open source; confirm license",
+   "evidence": "live",
+   "evidence_url": "https://github.com/tech-conferences/conference-data",
+   "facts": [],
+   "closes": [],
+   "new_fact": "Upcoming industry events",
+   "joins": [
+    "domain"
+   ],
+   "people": "none",
+   "operations": [
+    {
+     "capability": "events.search",
+     "kind": "event",
+     "fields": {
+      "name": "name",
+      "start_at": "startDate",
+      "end_at": "endDate",
+      "location": "city"
+     },
+     "attributes": {
+      "country": "country",
+      "website": "url",
+      "cfp_closes": "cfpEndDate"
+     },
+     "sample": {
+      "name": "IT Security Summit Munich",
+      "startDate": "2027-12-06",
+      "endDate": "2027-12-10",
+      "city": "Munich",
+      "country": "Germany",
+      "url": "https://it-security-summit.com/munich"
+     }
+    }
+   ]
+  },
+  {
+   "id": "innovation-grants",
+   "name": "EU and UK innovation grants",
+   "tier": 2,
+   "value": {
+    "company": 3,
+    "contact": 1,
+    "market": 1
+   },
+   "effort": 2,
+   "integration": "new",
+   "access": "bulk_file",
+   "category": "Procurement & spending",
+   "why": "Companies funded by Horizon Europe and Innovate UK, with website and amount. The European match to SBIR.",
+   "limits": "Project partners can be universities. Filter by type.",
+   "license": "CC BY 4.0 (EU); OGL (UK)",
+   "evidence": "unverified",
+   "evidence_url": "https://cordis.europa.eu/data",
+   "facts": [
+    "funding"
+   ],
+   "closes": [],
+   "joins": [
+    "vat",
+    "domain"
+   ],
+   "people": "none",
+   "operations": [
+    {
+     "capability": "participants.search",
+     "kind": "award",
+     "fields": {
+      "recipient_name": "name",
+      "recipient_location": "city",
+      "amount": "ecContribution",
+      "awarding_agency": "=European Commission"
+     },
+     "identifiers": {
+      "vat": "vatNumber"
+     },
+     "attributes": {
+      "website": "organizationURL",
+      "small_business": "SME",
+      "project": "projectAcronym"
+     }
+    }
+   ]
+  },
+  {
+   "id": "european-filings",
+   "name": "European listed-company accounts",
+   "tier": 2,
+   "value": {
+    "company": 3,
+    "contact": 0,
+    "market": 1
+   },
+   "effort": 1,
+   "integration": "new",
+   "access": "keyless",
+   "category": "Finance & markets",
+   "why": "Structured annual reports from EU and UK issuers, keyed by the legal entity identifier Pergamon already uses.",
+   "limits": "Coverage varies by country and lags. Not an official regulator feed.",
+   "license": "Confirm XBRL International terms",
+   "evidence": "documented",
+   "evidence_url": "https://filings.xbrl.org/docs/api",
+   "facts": [
+    "revenue_public"
+   ],
+   "closes": [],
+   "joins": [
+    "lei"
+   ],
+   "people": "none",
+   "operations": [
+    {
+     "capability": "filings.search",
+     "kind": "filing",
+     "fields": {
+      "entity_name": "entity.name",
+      "period_end": "period_end",
+      "filed_at": "date_added"
+     },
+     "identifiers": {
+      "lei": "entity.identifier"
+     },
+     "attributes": {
+      "country": "country"
+     }
+    }
+   ]
+  },
+  {
+   "id": "belgium-kbo",
+   "name": "Belgium company register",
+   "tier": 2,
+   "value": {
+    "company": 3,
+    "contact": 1,
+    "market": 1
+   },
+   "effort": 2,
+   "integration": "new",
+   "access": "bulk_file",
+   "category": "Business & contacts",
+   "why": "All active Belgian companies and sites, free after signing up.",
+   "limits": "Sources disagree on whether contact fields are included, and one says direct marketing with personal data is barred. Read the terms first.",
+   "license": "KBO open data terms",
+   "evidence": "documented",
+   "evidence_url": "https://economie.fgov.be/en/themes/enterprises/crossroads-bank-enterprises/services-everyone/public-data-available-reuse/cbe-open-data",
+   "facts": [],
+   "closes": [],
+   "joins": [
+    "enterprise_number",
+    "vat"
+   ],
+   "people": "business",
+   "operations": [
+    {
+     "capability": "companies.search",
+     "kind": "organization",
+     "fields": {
+      "name": "Denomination",
+      "headquarters": "address",
+      "industry": "NaceCode"
+     },
+     "identifiers": {
+      "enterprise_number": "EnterpriseNumber"
+     },
+     "attributes": {
+      "phone": "contact TEL",
+      "website": "contact WEB"
+     }
+    }
+   ]
+  },
+  {
+   "id": "estonia-registry",
+   "name": "Estonia company register",
+   "tier": 2,
+   "value": {
+    "company": 3,
+    "contact": 2,
+    "market": 1
+   },
+   "effort": 1,
+   "integration": "new",
+   "access": "bulk_file",
+   "category": "Business & contacts",
+   "why": "Full company data with officers, shareholders and owners, refreshed daily in JSON.",
+   "limits": "Accept the terms before download. Personal ID numbers were removed in 2024. GDPR applies.",
+   "license": "Register open data terms",
+   "evidence": "documented",
+   "evidence_url": "https://avaandmed.ariregister.rik.ee/en/downloading-open-data",
+   "facts": [
+    "ownership"
+   ],
+   "closes": [],
+   "joins": [
+    "registry_code",
+    "vat"
+   ],
+   "people": "named",
+   "operations": [
+    {
+     "capability": "companies.search",
+     "kind": "organization",
+     "fields": {
+      "name": "nimi",
+      "headquarters": "asukoht"
+     },
+     "identifiers": {
+      "registry_code": "ariregistri_kood"
+     },
+     "attributes": {
+      "status": "staatus"
+     }
+    },
+    {
+     "capability": "owners.list",
+     "kind": "person",
+     "fields": {
+      "name": "nimi",
+      "roles": "isiku_roll",
+      "affiliations": "company"
+     },
+     "identifiers": {
+      "registry_code": "ariregistri_kood"
+     }
+    }
+   ]
+  },
+  {
+   "id": "japan-gbizinfo",
+   "name": "Japan gBizINFO",
+   "tier": 2,
+   "value": {
+    "company": 3,
+    "contact": 1,
+    "market": 1
+   },
+   "effort": 1,
+   "integration": "new",
+   "access": "free_key",
+   "category": "Business & contacts",
+   "why": "Japanese companies with headcount, finances, subsidies and government contracts on one ID.",
+   "limits": "Japanese-language data. The token is free by application.",
+   "license": "gBizINFO terms",
+   "evidence": "documented",
+   "evidence_url": "https://info.gbiz.go.jp/common/docs/policy.pdf",
+   "facts": [
+    "headcount"
+   ],
+   "closes": [],
+   "joins": [
+    "corporate_number"
+   ],
+   "people": "named",
+   "operations": [
+    {
+     "capability": "companies.search",
+     "kind": "organization",
+     "fields": {
+      "name": "name",
+      "headquarters": "location",
+      "website": "company_url",
+      "description": "business_summary"
+     },
+     "identifiers": {
+      "corporate_number": "corporate_number"
+     },
+     "attributes": {
+      "employees": "employee_number",
+      "capital": "capital_stock",
+      "representative": "representative_name"
+     }
+    }
+   ]
+  },
+  {
+   "id": "australia-nz-registers",
+   "name": "Australia ABN and New Zealand NZBN registers",
+   "tier": 2,
+   "value": {
+    "company": 3,
+    "contact": 1,
+    "market": 1
+   },
+   "effort": 2,
+   "integration": "new",
+   "access": "free_key",
+   "category": "Business & contacts",
+   "why": "Official company lookups for both countries. Australia also posts a weekly bulk file.",
+   "limits": "Australia gives no contacts or size. The New Zealand details were not confirmed.",
+   "license": "CC BY 3.0 AU (Australia bulk file)",
+   "evidence": "documented",
+   "evidence_url": "https://abr.business.gov.au/Tools/WebServices",
+   "facts": [],
+   "closes": [],
+   "joins": [
+    "abn"
+   ],
+   "people": "none",
+   "operations": [
+    {
+     "capability": "companies.get",
+     "kind": "organization",
+     "fields": {
+      "name": "EntityName",
+      "jurisdiction": "AddressState",
+      "industry": "EntityTypeName"
+     },
+     "identifiers": {
+      "abn": "Abn",
+      "acn": "Acn"
+     },
+     "attributes": {
+      "status": "AbnStatus",
+      "trading_names": "BusinessName"
+     }
+    }
+   ]
+  },
+  {
+   "id": "poland-registers",
+   "name": "Poland court and VAT registers",
+   "tier": 2,
+   "value": {
+    "company": 3,
+    "contact": 2,
+    "market": 1
+   },
+   "effort": 1,
+   "integration": "new",
+   "access": "keyless",
+   "category": "Business & contacts",
+   "why": "Company details from a free public court register.",
+   "limits": "Look up by number, not name. Paths come from a third-party guide.",
+   "license": "Polish public data reuse terms",
+   "evidence": "documented",
+   "evidence_url": "https://www.globaldatabase.com/business-registry-api-access-by-country-the-global-2026-map",
+   "facts": [],
+   "closes": [],
+   "joins": [
+    "krs",
+    "vat"
+   ],
+   "people": "named",
+   "operations": [
+    {
+     "capability": "companies.get",
+     "kind": "organization",
+     "fields": {
+      "name": "nazwa",
+      "headquarters": "siedziba"
+     },
+     "identifiers": {
+      "krs": "numerKRS",
+      "vat": "nip"
+     },
+     "attributes": {
+      "officers": "organReprezentacji"
+     }
+    }
+   ]
+  },
+  {
+   "id": "sweden-registers",
+   "name": "Sweden company data and annual reports",
+   "tier": 2,
+   "value": {
+    "company": 3,
+    "contact": 0,
+    "market": 1
+   },
+   "effort": 2,
+   "integration": "new",
+   "access": "free_key",
+   "category": "Business & contacts",
+   "why": "Free company data under EU open-data rules, with digital annual reports that show revenue of private firms.",
+   "limits": "Sources conflict on whether the registrar's own interface is free. The statistics office one is.",
+   "license": "EU high-value dataset terms",
+   "evidence": "documented",
+   "evidence_url": "https://www.scb.se/vara-tjanster/oppna-data/vardefulla-datamangder-hvd/",
+   "facts": [],
+   "closes": [
+    "private_revenue"
+   ],
+   "joins": [
+    "orgnr"
+   ],
+   "people": "none",
+   "operations": [
+    {
+     "capability": "companies.get",
+     "kind": "organization",
+     "fields": {
+      "name": "namn",
+      "headquarters": "postadress",
+      "industry": "sni"
+     },
+     "identifiers": {
+      "orgnr": "organisationsnummer"
+     }
+    }
+   ]
+  },
+  {
+   "id": "canada-suppliers",
+   "name": "Canada federal corporations and contracts",
+   "tier": 2,
+   "value": {
+    "company": 3,
+    "contact": 1,
+    "market": 1
+   },
+   "effort": 1,
+   "integration": "new",
+   "access": "keyless",
+   "category": "Procurement & spending",
+   "why": "Open Canadian federal tenders with buyer contacts, and the federal corporation list.",
+   "limits": "The corporation list is on the installed Canada portal. The tender files are separate.",
+   "license": "Open Government Licence - Canada",
+   "evidence": "unverified",
+   "evidence_url": "https://canadabuys.canada.ca/en/tender-opportunities",
+   "facts": [],
+   "closes": [],
+   "new_fact": "Open Canadian federal tenders",
+   "joins": [
+    "corporation_number"
+   ],
+   "people": "named",
+   "operations": [
+    {
+     "capability": "notices.search",
+     "kind": "event",
+     "fields": {
+      "name": "title-titre-eng",
+      "start_at": "publicationDate-datePublication",
+      "end_at": "tenderClosingDate-appelOffresDateCloture",
+      "organizer": "contractingEntityName-nomEntitContractante-eng"
+     },
+     "identifiers": {
+      "notice_id": "referenceNumber-numeroReference"
+     },
+     "attributes": {
+      "contacts": "contactInfoName, contactInfoEmail"
+     }
+    }
+   ]
+  },
+  {
+   "id": "fcc-licenses",
+   "name": "FCC licenses, towers and phone carriers",
+   "tier": 3,
+   "value": {
+    "company": 2,
+    "contact": 2,
+    "market": 1
+   },
+   "effort": 2,
+   "integration": "new",
+   "access": "bulk_file",
+   "category": "Technology & software",
+   "why": "Owners of radio, tower and telecom licenses with contact fields.",
+   "limits": "Large pipe-delimited files. Label amateur licenses.",
+   "license": "US government work",
+   "evidence": "unverified",
+   "evidence_url": "https://www.fcc.gov/uls/transactions/daily-weekly",
+   "facts": [
+    "licenses",
+    "contacts"
+   ],
+   "closes": [],
+   "joins": [
+    "fcc_frn"
+   ],
+   "people": "business",
+   "operations": [
+    {
+     "capability": "licensees.search",
+     "kind": "organization",
+     "fields": {
+      "name": "entity_name",
+      "headquarters": "street_address"
+     },
+     "identifiers": {
+      "fcc_frn": "frn"
+     },
+     "attributes": {
+      "phone": "phone",
+      "contact_email": "email"
+     }
+    }
+   ]
+  },
+  {
+   "id": "coast-guard-vessels",
+   "name": "US documented vessels",
+   "tier": 3,
+   "value": {
+    "company": 2,
+    "contact": 0,
+    "market": 1
+   },
+   "effort": 2,
+   "integration": "new",
+   "access": "bulk_file",
+   "category": "Places & travel",
+   "why": "Commercial vessels and their managing owner.",
+   "limits": "Access changed over the years. Confirm a current free file.",
+   "license": "US government work",
+   "evidence": "unverified",
+   "evidence_url": "https://www.fisheries.noaa.gov/",
+   "facts": [],
+   "closes": [
+    "vessels"
+   ],
+   "joins": [
+    "address"
+   ],
+   "people": "none",
+   "operations": [
+    {
+     "capability": "vessels.search",
+     "kind": "product",
+     "fields": {
+      "name": "VESSEL NAME"
+     },
+     "identifiers": {
+      "vessel_number": "OFFICIAL NUMBER"
+     },
+     "attributes": {
+      "owner_name": "MANAGING OWNER",
+      "service": "SERVICE"
+     }
+    }
+   ]
+  },
+  {
+   "id": "ttb-alcohol-permits",
+   "name": "US alcohol producers and wholesalers",
+   "tier": 3,
+   "value": {
+    "company": 2,
+    "contact": 0,
+    "market": 1
+   },
+   "effort": 1,
+   "integration": "new",
+   "access": "bulk_file",
+   "category": "Licensing & compliance",
+   "why": "Wineries, distilleries, importers and wholesalers.",
+   "limits": "Names and addresses only.",
+   "license": "US government work",
+   "evidence": "unverified",
+   "evidence_url": "https://www.ttb.gov/public-information/foia/list-of-permittees",
+   "facts": [
+    "licenses"
+   ],
+   "closes": [],
+   "joins": [
+    "address"
+   ],
+   "people": "none",
+   "operations": [
+    {
+     "capability": "permits.search",
+     "kind": "organization",
+     "fields": {
+      "name": "Owner Name",
+      "headquarters": "Street",
+      "location": "City"
+     },
+     "identifiers": {
+      "ttb_permit": "Permit Number"
+     },
+     "attributes": {
+      "dba_name": "Operating Name",
+      "industry_type": "Industry Type"
+     }
+    }
+   ]
+  },
+  {
+   "id": "usda-organic",
+   "name": "USDA certified organic operations",
+   "tier": 3,
+   "value": {
+    "company": 3,
+    "contact": 2,
+    "market": 1
+   },
+   "effort": 1,
+   "integration": "new",
+   "access": "free_key",
+   "category": "Licensing & compliance",
+   "why": "Certified farms and food makers worldwide with products and contacts.",
+   "limits": "Many are family farms.",
+   "license": "US government work",
+   "evidence": "unverified",
+   "evidence_url": "https://organic.ams.usda.gov/integrity/",
+   "facts": [
+    "licenses",
+    "contacts"
+   ],
+   "closes": [],
+   "joins": [
+    "domain",
+    "phone"
+   ],
+   "people": "named",
+   "operations": [
+    {
+     "capability": "operations.search",
+     "kind": "organization",
+     "fields": {
+      "name": "Operation Name",
+      "website": "Website",
+      "headquarters": "Physical Address"
+     },
+     "identifiers": {
+      "organic_operation_id": "Operation ID"
+     },
+     "attributes": {
+      "phone": "Phone",
+      "contact_email": "Email",
+      "products": "Items"
+     }
+    }
+   ]
+  },
+  {
+   "id": "atf-dealers",
+   "name": "Federal firearms licensees",
+   "tier": 3,
+   "value": {
+    "company": 2,
+    "contact": 1,
+    "market": 0
+   },
+   "effort": 1,
+   "integration": "new",
+   "access": "bulk_file",
+   "category": "Licensing & compliance",
+   "why": "Monthly list of dealers and makers with phone.",
+   "limits": "Narrow market, and many are home businesses.",
+   "license": "US government work",
+   "evidence": "unverified",
+   "evidence_url": "https://www.atf.gov/firearms/listing-federal-firearms-licensees",
+   "facts": [
+    "licenses"
+   ],
+   "closes": [],
+   "joins": [
+    "phone"
+   ],
+   "people": "business",
+   "operations": [
+    {
+     "capability": "licensees.search",
+     "kind": "organization",
+     "fields": {
+      "name": "LICENSE_NAME",
+      "headquarters": "PREMISE_STREET"
+     },
+     "identifiers": {
+      "ffl_number": "LIC_SEQN"
+     },
+     "attributes": {
+      "dba_name": "BUSINESS_NAME",
+      "phone": "VOICE_PHONE"
+     }
+    }
+   ]
+  },
+  {
+   "id": "nhtsa-manufacturers",
+   "name": "Vehicle and equipment manufacturers",
+   "tier": 3,
+   "value": {
+    "company": 2,
+    "contact": 2,
+    "market": 0
+   },
+   "effort": 1,
+   "integration": "extend:nhtsa",
+   "access": "keyless",
+   "category": "Government & law",
+   "why": "Vehicle, trailer and tire makers with a principal and contact, on a host already installed.",
+   "limits": "Some records are old.",
+   "license": "US government work",
+   "evidence": "unverified",
+   "evidence_url": "https://vpic.nhtsa.dot.gov/api/",
+   "facts": [
+    "contacts"
+   ],
+   "closes": [],
+   "joins": [
+    "address"
+   ],
+   "people": "named",
+   "operations": [
+    {
+     "capability": "manufacturers.search",
+     "kind": "organization",
+     "fields": {
+      "name": "Mfr_Name",
+      "headquarters": "Address"
+     },
+     "identifiers": {
+      "nhtsa_mfr_id": "Mfr_ID"
+     },
+     "attributes": {
+      "contact_email": "ContactEmail",
+      "phone": "ContactPhone",
+      "principal": "PrincipalFirstName"
+     }
+    }
+   ]
+  },
+  {
+   "id": "clinical-trial-contacts",
+   "name": "Clinical trial sites and contacts",
+   "tier": 3,
+   "value": {
+    "company": 2,
+    "contact": 3,
+    "market": 0
+   },
+   "effort": 1,
+   "integration": "extend:clinicaltrials",
+   "access": "keyless",
+   "category": "Health & medicine",
+   "why": "Named study contacts and sites for life-science sellers. Host already installed.",
+   "limits": "Contacts are published for patients. Limit to sponsor and site facts unless the user has a proper basis.",
+   "license": "US government work",
+   "evidence": "unverified",
+   "evidence_url": "https://clinicaltrials.gov/data-api/api",
+   "facts": [
+    "contacts"
+   ],
+   "closes": [],
+   "joins": [
+    "nct"
+   ],
+   "people": "named",
+   "operations": [
+    {
+     "capability": "contacts.search",
+     "kind": "person",
+     "fields": {
+      "name": "centralContacts[].name",
+      "roles": "centralContacts[].role",
+      "affiliations": "leadSponsor.name"
+     },
+     "identifiers": {
+      "nct": "nctId"
+     },
+     "attributes": {
+      "phone": "centralContacts[].phone",
+      "contact_email": "centralContacts[].email"
+     }
+    }
+   ]
+  },
+  {
+   "id": "nsf-awards",
+   "name": "NSF awards",
+   "tier": 3,
+   "value": {
+    "company": 2,
+    "contact": 3,
+    "market": 1
+   },
+   "effort": 1,
+   "integration": "new",
+   "access": "keyless",
+   "category": "Research & academia",
+   "why": "Funded labs and small companies with the lead researcher.",
+   "limits": "Mostly universities.",
+   "license": "US government work",
+   "evidence": "unverified",
+   "evidence_url": "https://www.research.gov/common/webapi/awardapisearch-v1.htm",
+   "facts": [
+    "funding"
+   ],
+   "closes": [],
+   "joins": [
+    "uei"
+   ],
+   "people": "named",
+   "operations": [
+    {
+     "capability": "awards.search",
+     "kind": "award",
+     "fields": {
+      "recipient_name": "awardeeName",
+      "amount": "fundsObligatedAmt",
+      "start_date": "startDate",
+      "end_date": "expDate",
+      "awarding_agency": "agency"
+     },
+     "identifiers": {
+      "uei": "ueiNumber"
+     },
+     "attributes": {
+      "investigator": "pdPIName",
+      "contact_email": "piEmail"
+     }
+    }
+   ]
+  },
+  {
+   "id": "uspto-trademarks",
+   "name": "US trademark filings and assignments",
+   "tier": 3,
+   "value": {
+    "company": 3,
+    "contact": 2,
+    "market": 1
+   },
+   "effort": 3,
+   "integration": "new",
+   "access": "free_key",
+   "category": "Government & law",
+   "why": "New brand names before launch, by owner.",
+   "limits": "Status lookup needs a key. Name search needs the bulk files. The plan already lists this host.",
+   "license": "US government work",
+   "evidence": "unverified",
+   "evidence_url": "https://developer.uspto.gov/",
+   "facts": [],
+   "closes": [],
+   "new_fact": "New brands a company is launching",
+   "joins": [
+    "name"
+   ],
+   "people": "named",
+   "operations": [
+    {
+     "capability": "trademarks.search",
+     "kind": "filing",
+     "fields": {
+      "entity_name": "owner name",
+      "form_type": "=trademark application",
+      "filed_at": "filing date"
+     },
+     "identifiers": {
+      "serial_number": "serial number"
+     },
+     "attributes": {
+      "mark": "mark text",
+      "classes": "Nice classes",
+      "attorney": "attorney name"
+     }
+    }
+   ]
+  },
+  {
+   "id": "uspto-patents",
+   "name": "US patents",
+   "tier": 3,
+   "value": {
+    "company": 3,
+    "contact": 1,
+    "market": 1
+   },
+   "effort": 2,
+   "integration": "new",
+   "access": "free_key",
+   "category": "Government & law",
+   "why": "US patents by company. The installed source covers European publications.",
+   "limits": "The older PatentsView service moved. Confirm the new interface.",
+   "license": "US government work",
+   "evidence": "unverified",
+   "evidence_url": "https://data.uspto.gov/",
+   "facts": [
+    "patents"
+   ],
+   "closes": [],
+   "joins": [
+    "name"
+   ],
+   "people": "named",
+   "operations": [
+    {
+     "capability": "patents.search",
+     "kind": "publication",
+     "fields": {
+      "authors": "inventors",
+      "abstract": "abstract",
+      "venue": "=USPTO"
+     },
+     "identifiers": {
+      "patent_number": "patentNumber"
+     },
+     "attributes": {
+      "assignee": "assigneeName"
+     }
+    }
+   ]
+  },
+  {
+   "id": "court-dockets",
+   "name": "Federal court dockets and bankruptcies",
+   "tier": 3,
+   "value": {
+    "company": 3,
+    "contact": 1,
+    "market": 0
+   },
+   "effort": 2,
+   "integration": "extend:courtlistener",
+   "access": "free_key",
+   "category": "Government & law",
+   "why": "New suits and business bankruptcies, not only published opinions.",
+   "limits": "Covers dockets that volunteers have shared, not all cases.",
+   "license": "CourtListener terms; court records are public domain",
+   "evidence": "unverified",
+   "evidence_url": "https://www.courtlistener.com/help/api/rest/",
+   "facts": [
+    "lawsuits"
+   ],
+   "closes": [],
+   "new_fact": "Business bankruptcies",
+   "joins": [
+    "name"
+   ],
+   "people": "none",
+   "operations": [
+    {
+     "capability": "dockets.search",
+     "kind": "event",
+     "fields": {
+      "name": "caseName",
+      "start_at": "dateFiled",
+      "organizer": "court"
+     },
+     "identifiers": {
+      "docket_number": "docketNumber"
+     },
+     "attributes": {
+      "nature_of_suit": "suitNature",
+      "chapter": "chapter"
+     }
+    }
+   ]
+  },
+  {
+   "id": "ftc-mergers",
+   "name": "FTC early termination merger notices",
+   "tier": 3,
+   "value": {
+    "company": 2,
+    "contact": 0,
+    "market": 1
+   },
+   "effort": 1,
+   "integration": "new",
+   "access": "free_key",
+   "category": "Government & law",
+   "why": "Named buyer and target for large US deals, back to 1999.",
+   "limits": "Only deals granted early clearance. Check that new notices are still arriving.",
+   "license": "US government work",
+   "evidence": "documented",
+   "evidence_url": "https://www.ftc.gov/developer/api/v0/endpoints/hsr-early-termination-notices",
+   "facts": [],
+   "closes": [],
+   "new_fact": "Company acquisitions",
+   "joins": [
+    "name"
+   ],
+   "people": "none",
+   "operations": [
+    {
+     "capability": "mergers.search",
+     "kind": "event",
+     "fields": {
+      "name": "title",
+      "start_at": "date",
+      "organizer": "acquiring-party"
+     },
+     "identifiers": {
+      "transaction_number": "transaction-number"
+     },
+     "attributes": {
+      "acquired_party": "acquired-party"
+     }
+    }
+   ]
+  },
+  {
+   "id": "franchise-disclosures",
+   "name": "Franchise disclosure documents",
+   "tier": 3,
+   "value": {
+    "company": 3,
+    "contact": 2,
+    "market": 1
+   },
+   "effort": 3,
+   "integration": "new",
+   "access": "keyless",
+   "category": "Government & law",
+   "why": "Documents list every franchise owner with address and phone, plus fees and average sales.",
+   "limits": "PDF text extraction. Minnesota and Wisconsin publish. Check robots rules and bot checks first.",
+   "license": "State public records",
+   "evidence": "documented",
+   "evidence_url": "https://dfi.wi.gov/Pages/Securities/Filings/Franchising.aspx",
+   "facts": [],
+   "closes": [
+    "private_revenue"
+   ],
+   "new_fact": "Franchise owners and unit sales",
+   "joins": [
+    "phone",
+    "address"
+   ],
+   "people": "named",
+   "operations": [
+    {
+     "capability": "franchises.search",
+     "kind": "filing",
+     "fields": {
+      "entity_name": "franchisor",
+      "form_type": "=FDD",
+      "filed_at": "effective date"
+     },
+     "identifiers": {
+      "file_number": "file number"
+     },
+     "attributes": {
+      "trade_name": "trade name"
+     }
+    }
+   ]
+  },
+  {
+   "id": "nlrb-olms",
+   "name": "Union contracts, elections and filings",
+   "tier": 3,
+   "value": {
+    "company": 2,
+    "contact": 2,
+    "market": 1
+   },
+   "effort": 2,
+   "integration": "new",
+   "access": "bulk_file",
+   "category": "Government & law",
+   "why": "Sites with union elections or labor charges.",
+   "limits": "A narrow audience: labor law, HR and benefits.",
+   "license": "US government work",
+   "evidence": "unverified",
+   "evidence_url": "https://www.nlrb.gov/reports/graphs-data",
+   "facts": [],
+   "closes": [],
+   "new_fact": "Union activity at an employer",
+   "joins": [
+    "address"
+   ],
+   "people": "none",
+   "operations": [
+    {
+     "capability": "cases.search",
+     "kind": "event",
+     "fields": {
+      "name": "Case Name",
+      "start_at": "Date Filed",
+      "location": "City",
+      "organizer": "=NLRB"
+     },
+     "identifiers": {
+      "case_number": "Case Number"
+     },
+     "attributes": {
+      "employees_in_unit": "No. of Eligible Voters"
+     }
+    }
+   ]
+  },
+  {
+   "id": "msha-mines",
+   "name": "US mines and operators",
+   "tier": 3,
+   "value": {
+    "company": 3,
+    "contact": 1,
+    "market": 1
+   },
+   "effort": 1,
+   "integration": "new",
+   "access": "bulk_file",
+   "category": "Environment & weather",
+   "why": "Every mine and quarry with operator, status and headcount.",
+   "limits": "A specialist market.",
+   "license": "US government work",
+   "evidence": "unverified",
+   "evidence_url": "https://arlweb.msha.gov/OpenGovernmentData/OGIMSHA.asp",
+   "facts": [
+    "headcount"
+   ],
+   "closes": [],
+   "joins": [
+    "mine_id"
+   ],
+   "people": "none",
+   "operations": [
+    {
+     "capability": "mines.search",
+     "kind": "place",
+     "fields": {
+      "name": "MINE_NAME",
+      "latitude": "LATITUDE",
+      "longitude": "LONGITUDE",
+      "place_type": "CURRENT_MINE_TYPE"
+     },
+     "identifiers": {
+      "mine_id": "MINE_ID"
+     },
+     "attributes": {
+      "operator": "CURRENT_OPERATOR_NAME",
+      "employees": "NO_EMPLOYEES"
+     }
+    }
+   ]
+  },
+  {
+   "id": "fuel-stations",
+   "name": "Alternative fuel and charging stations",
+   "tier": 3,
+   "value": {
+    "company": 2,
+    "contact": 1,
+    "market": 2
+   },
+   "effort": 1,
+   "integration": "new",
+   "access": "free_key",
+   "category": "Maps & geospatial",
+   "why": "EV charger sites, networks and planned stations.",
+   "limits": "A specialist market.",
+   "license": "US government work",
+   "evidence": "unverified",
+   "evidence_url": "https://developer.nrel.gov/docs/transportation/alt-fuel-stations-v1/",
+   "facts": [],
+   "closes": [],
+   "joins": [
+    "address"
+   ],
+   "people": "business",
+   "operations": [
+    {
+     "capability": "stations.search",
+     "kind": "place",
+     "fields": {
+      "name": "station_name",
+      "address": "street_address",
+      "latitude": "latitude",
+      "longitude": "longitude",
+      "place_type": "fuel_type_code"
+     },
+     "identifiers": {
+      "afdc_station_id": "id"
+     },
+     "attributes": {
+      "network": "ev_network",
+      "phone": "station_phone"
+     }
+    }
+   ]
+  },
+  {
+   "id": "legislators-staff",
+   "name": "US lawmakers and federal agency contacts",
+   "tier": 3,
+   "value": {
+    "company": 1,
+    "contact": 2,
+    "market": 0
+   },
+   "effort": 1,
+   "integration": "new",
+   "access": "keyless",
+   "category": "Government & law",
+   "why": "Office contacts for public affairs teams.",
+   "limits": "Government affairs use only.",
+   "license": "CC0 (confirm)",
+   "evidence": "unverified",
+   "evidence_url": "https://github.com/unitedstates/congress-legislators",
+   "facts": [],
+   "closes": [],
+   "joins": [
+    "bioguide"
+   ],
+   "people": "named",
+   "operations": [
+    {
+     "capability": "legislators.search",
+     "kind": "person",
+     "fields": {
+      "name": "name.official_full",
+      "roles": "terms[].type",
+      "affiliations": "terms[].party"
+     },
+     "identifiers": {
+      "bioguide": "id.bioguide"
+     },
+     "attributes": {
+      "phone": "terms[].phone",
+      "website": "terms[].url"
+     }
+    }
+   ]
+  },
+  {
+   "id": "usajobs",
+   "name": "US federal job openings",
+   "tier": 3,
+   "value": {
+    "company": 1,
+    "contact": 1,
+    "market": 1
+   },
+   "effort": 1,
+   "integration": "new",
+   "access": "free_key",
+   "category": "Jobs & careers",
+   "why": "Agency hiring shows funded programs and new teams.",
+   "limits": "Federal employers only.",
+   "license": "US government work; USAJOBS API terms",
+   "evidence": "documented",
+   "evidence_url": "https://developer.usajobs.gov/",
+   "facts": [
+    "hiring"
+   ],
+   "closes": [],
+   "joins": [
+    "agency"
+   ],
+   "people": "role",
+   "operations": [
+    {
+     "capability": "jobs.search",
+     "kind": "job_posting",
+     "fields": {
+      "organization": "OrganizationName",
+      "locations": "PositionLocationDisplay",
+      "posted_at": "PublicationStartDate",
+      "valid_through": "ApplicationCloseDate"
+     },
+     "identifiers": {
+      "position_id": "PositionID"
+     },
+     "attributes": {
+      "grade": "JobGrade"
+     }
+    }
+   ]
+  },
+  {
+   "id": "job-aggregators",
+   "name": "European and remote job feeds",
+   "tier": 3,
+   "value": {
+    "company": 2,
+    "contact": 0,
+    "market": 2
+   },
+   "effort": 1,
+   "integration": "new",
+   "access": "keyless",
+   "category": "Jobs & careers",
+   "why": "Arbeitnow for Germany and Himalayas for remote work, both without a key.",
+   "limits": "Himalayas requires a link back and bars reposting to other job sites.",
+   "license": "Each site's terms",
+   "evidence": "documented",
+   "evidence_url": "https://www.arbeitnow.com/blog/job-board-api",
+   "facts": [
+    "hiring"
+   ],
+   "closes": [],
+   "joins": [
+    "domain"
+   ],
+   "people": "none",
+   "operations": [
+    {
+     "capability": "jobs.search",
+     "kind": "job_posting",
+     "fields": {
+      "organization": "company_name",
+      "locations": "location",
+      "posted_at": "created_at",
+      "description": "description"
+     },
+     "identifiers": {
+      "job_slug": "slug"
+     },
+     "attributes": {
+      "remote": "remote"
+     }
+    }
+   ]
+  },
+  {
+   "id": "public-sector-jobs-eu",
+   "name": "National job banks in Germany, France and Sweden",
+   "tier": 3,
+   "value": {
+    "company": 2,
+    "contact": 0,
+    "market": 2
+   },
+   "effort": 2,
+   "integration": "new",
+   "access": "free_key",
+   "category": "Jobs & careers",
+   "why": "Country-wide vacancies by employer, not just companies with modern job boards. Sweden also shares history.",
+   "limits": "One adapter per country.",
+   "license": "National open data terms",
+   "evidence": "unverified",
+   "evidence_url": "https://jobtechdev.se/",
+   "facts": [
+    "hiring"
+   ],
+   "closes": [],
+   "joins": [
+    "orgnr"
+   ],
+   "people": "business",
+   "operations": [
+    {
+     "capability": "jobs.search",
+     "kind": "job_posting",
+     "fields": {
+      "organization": "employer.name",
+      "locations": "workplace_address",
+      "posted_at": "publication_date"
+     },
+     "identifiers": {
+      "job_id": "id"
+     },
+     "attributes": {
+      "occupation": "occupation"
+     }
+    }
+   ]
+  },
+  {
+   "id": "denmark-cvr",
+   "name": "Denmark CVR company register",
+   "tier": 3,
+   "value": {
+    "company": 3,
+    "contact": 2,
+    "market": 1
+   },
+   "effort": 2,
+   "integration": "new",
+   "access": "free_key",
+   "category": "Business & contacts",
+   "why": "Danish companies with staff bands, owners and accounts.",
+   "limits": "The access route is changing with the state data platform. Companies marked ad-protected may not be contacted.",
+   "license": "CVR terms",
+   "evidence": "unverified",
+   "evidence_url": "https://datacvr.virk.dk/",
+   "facts": [
+    "headcount"
+   ],
+   "closes": [],
+   "joins": [
+    "cvr"
+   ],
+   "people": "business",
+   "operations": [
+    {
+     "capability": "companies.search",
+     "kind": "organization",
+     "fields": {
+      "name": "navn",
+      "headquarters": "adresse",
+      "industry": "branche"
+     },
+     "identifiers": {
+      "cvr": "cvrNummer"
+     },
+     "attributes": {
+      "employee_band": "beskaeftigelse",
+      "phone": "telefon",
+      "contact_email": "email"
+     }
+    }
+   ]
+  },
+  {
+   "id": "swiss-zefix",
+   "name": "Switzerland commercial register",
+   "tier": 3,
+   "value": {
+    "company": 3,
+    "contact": 1,
+    "market": 1
+   },
+   "effort": 1,
+   "integration": "new",
+   "access": "free_key",
+   "category": "Business & contacts",
+   "why": "Swiss companies, with register notices that show new firms and changes.",
+   "limits": "Credentials by email request.",
+   "license": "Swiss government terms",
+   "evidence": "unverified",
+   "evidence_url": "https://www.zefix.admin.ch/ZefixPublicREST/",
+   "facts": [],
+   "closes": [],
+   "joins": [
+    "swiss_uid"
+   ],
+   "people": "none",
+   "operations": [
+    {
+     "capability": "companies.search",
+     "kind": "organization",
+     "fields": {
+      "name": "name",
+      "legal_name": "name",
+      "jurisdiction": "canton"
+     },
+     "identifiers": {
+      "swiss_uid": "uid"
+     },
+     "attributes": {
+      "purpose": "purpose",
+      "notices": "sogcPub"
+     }
+    }
+   ]
+  },
+  {
+   "id": "austria-germany-registers",
+   "name": "Austria and Germany registers",
+   "tier": 3,
+   "value": {
+    "company": 3,
+    "contact": 2,
+    "market": 1
+   },
+   "effort": 3,
+   "integration": "new",
+   "access": "free_key",
+   "category": "Business & contacts",
+   "why": "Two large markets not covered now.",
+   "limits": "Austria should offer a free interface under EU rules. Germany has no clean free route, so do not promise it.",
+   "license": "EU high-value dataset terms",
+   "evidence": "unverified",
+   "evidence_url": "https://justizonline.gv.at/",
+   "facts": [],
+   "closes": [],
+   "joins": [
+    "register_number"
+   ],
+   "people": "named",
+   "operations": [
+    {
+     "capability": "companies.get",
+     "kind": "organization",
+     "fields": {
+      "name": "name",
+      "headquarters": "sitz"
+     },
+     "identifiers": {
+      "register_number": "fnr"
+     }
+    }
+   ]
+  },
+  {
+   "id": "netherlands-kvk",
+   "name": "Netherlands KVK open company data",
+   "tier": 3,
+   "value": {
+    "company": 2,
+    "contact": 0,
+    "market": 1
+   },
+   "effort": 1,
+   "integration": "new",
+   "access": "bulk_file",
+   "category": "Business & contacts",
+   "why": "Counts of Dutch firms by activity and region.",
+   "limits": "The free file hides names. The named interface is paid and stays out.",
+   "license": "CC BY (confirm)",
+   "evidence": "unverified",
+   "evidence_url": "https://www.kvk.nl/en/",
+   "facts": [],
+   "closes": [],
+   "joins": [
+    "postcode"
+   ],
+   "people": "none",
+   "operations": [
+    {
+     "capability": "companies.sample",
+     "kind": "entity",
+     "fields": {
+      "entity_type": "=anonymous company",
+      "name": "postcode region"
+     },
+     "attributes": {
+      "sbi_codes": "activiteiten"
+     }
+    }
+   ]
+  },
+  {
+   "id": "ireland-cro",
+   "name": "Ireland company register",
+   "tier": 3,
+   "value": {
+    "company": 3,
+    "contact": 0,
+    "market": 1
+   },
+   "effort": 1,
+   "integration": "new",
+   "access": "free_key",
+   "category": "Business & contacts",
+   "why": "Irish companies, including many European headquarters.",
+   "limits": "Officers are paid.",
+   "license": "CC BY 4.0 (confirm)",
+   "evidence": "unverified",
+   "evidence_url": "https://opendata.cro.ie/",
+   "facts": [],
+   "closes": [],
+   "joins": [
+    "company_number"
+   ],
+   "people": "none",
+   "operations": [
+    {
+     "capability": "companies.search",
+     "kind": "organization",
+     "fields": {
+      "name": "company_name",
+      "headquarters": "company_address"
+     },
+     "identifiers": {
+      "company_number": "company_num"
+     },
+     "attributes": {
+      "status": "company_status"
+     }
+    }
+   ]
+  },
+  {
+   "id": "spain-borme",
+   "name": "Spain company gazette",
+   "tier": 3,
+   "value": {
+    "company": 2,
+    "contact": 2,
+    "market": 1
+   },
+   "effort": 2,
+   "integration": "new",
+   "access": "keyless",
+   "category": "Business & contacts",
+   "why": "New companies, directors and capital raises in Spain.",
+   "limits": "Text entries need parsing. No company number.",
+   "license": "Spanish public reuse terms",
+   "evidence": "unverified",
+   "evidence_url": "https://www.boe.es/datosabiertos/",
+   "facts": [],
+   "closes": [],
+   "joins": [
+    "name"
+   ],
+   "people": "named",
+   "operations": [
+    {
+     "capability": "acts.search",
+     "kind": "event",
+     "fields": {
+      "name": "empresa",
+      "start_at": "fecha",
+      "location": "provincia"
+     },
+     "identifiers": {
+      "borme_id": "id"
+     },
+     "attributes": {
+      "act": "acto"
+     }
+    }
+   ]
+  },
+  {
+   "id": "romania-bulgaria-baltics",
+   "name": "Romania, Latvia, Lithuania and Slovakia registers",
+   "tier": 3,
+   "value": {
+    "company": 3,
+    "contact": 1,
+    "market": 1
+   },
+   "effort": 3,
+   "integration": "new",
+   "access": "keyless",
+   "category": "Business & contacts",
+   "why": "Romania publishes revenue and headcount for private firms. Latvia is already on an installed portal.",
+   "limits": "One source per country.",
+   "license": "National open data terms",
+   "evidence": "unverified",
+   "evidence_url": "https://webservicesp.anaf.ro/",
+   "facts": [
+    "headcount"
+   ],
+   "closes": [
+    "private_revenue"
+   ],
+   "joins": [
+    "vat"
+   ],
+   "people": "none",
+   "operations": [
+    {
+     "capability": "companies.get",
+     "kind": "organization",
+     "fields": {
+      "name": "denumire",
+      "headquarters": "adresa"
+     },
+     "identifiers": {
+      "vat": "cui"
+     },
+     "attributes": {
+      "revenue": "cifra de afaceri",
+      "employees": "numar salariati"
+     }
+    }
+   ]
+  },
+  {
+   "id": "latin-america-registers",
+   "name": "Colombia, Chile, Peru and Argentina registers",
+   "tier": 3,
+   "value": {
+    "company": 3,
+    "contact": 1,
+    "market": 1
+   },
+   "effort": 2,
+   "integration": "route:portal-www-datos-gov-co:records.query",
+   "access": "keyless",
+   "category": "Data catalogs",
+   "why": "Colombia's company registry sits on an installed portal. The others need work.",
+   "limits": "Column names unconfirmed.",
+   "license": "National open data terms",
+   "evidence": "unverified",
+   "evidence_url": "https://www.datos.gov.co",
+   "facts": [],
+   "closes": [],
+   "joins": [
+    "nit"
+   ],
+   "people": "none",
+   "operations": [
+    {
+     "capability": "records.query",
+     "kind": "organization",
+     "fields": {
+      "name": "razon_social",
+      "headquarters": "municipio"
+     },
+     "identifiers": {
+      "nit": "nit"
+     },
+     "attributes": {
+      "ciiu_code": "cod_ciiu_act_econ_pri"
+     }
+    }
+   ]
+  },
+  {
+   "id": "asia-registers",
+   "name": "Taiwan, Korea, Singapore, India and Hong Kong registers",
+   "tier": 3,
+   "value": {
+    "company": 3,
+    "contact": 1,
+    "market": 1
+   },
+   "effort": 3,
+   "integration": "new",
+   "access": "free_key",
+   "category": "Business & contacts",
+   "why": "Taiwan first, since its interface needs no key.",
+   "limits": "One adapter per country. Korea's DART gives public company accounts.",
+   "license": "National open data terms",
+   "evidence": "unverified",
+   "evidence_url": "https://data.gcis.nat.gov.tw/",
+   "facts": [],
+   "closes": [],
+   "joins": [
+    "business_id"
+   ],
+   "people": "named",
+   "operations": [
+    {
+     "capability": "companies.search",
+     "kind": "organization",
+     "fields": {
+      "name": "Company_Name",
+      "headquarters": "Company_Location"
+     },
+     "identifiers": {
+      "business_id": "Business_Accounting_NO"
+     },
+     "attributes": {
+      "representative": "Responsible_Name",
+      "capital": "Capital_Stock_Amount"
+     }
+    }
+   ]
+  },
+  {
+   "id": "israel-companies",
+   "name": "Israel company register",
+   "tier": 3,
+   "value": {
+    "company": 3,
+    "contact": 0,
+    "market": 1
+   },
+   "effort": 1,
+   "integration": "route:portal-data-gov-il:records.query",
+   "access": "keyless",
+   "category": "Data catalogs",
+   "why": "All Israeli companies, on an installed portal.",
+   "limits": "Check that the portal's row reader is enabled. Hebrew columns.",
+   "license": "Israel open data terms",
+   "evidence": "unverified",
+   "evidence_url": "https://data.gov.il",
+   "facts": [],
+   "closes": [],
+   "joins": [
+    "company_number"
+   ],
+   "people": "none",
+   "operations": [
+    {
+     "capability": "records.query",
+     "kind": "organization",
+     "fields": {
+      "name": "שם חברה",
+      "location": "שם עיר"
+     },
+     "identifiers": {
+      "company_number": "מספר חברה"
+     },
+     "attributes": {
+      "status": "סטטוס חברה"
+     }
+    }
+   ]
+  },
+  {
+   "id": "open-ownership",
+   "name": "Beneficial ownership records",
+   "tier": 3,
+   "value": {
+    "company": 3,
+    "contact": 2,
+    "market": 0
+   },
+   "effort": 2,
+   "integration": "new",
+   "access": "bulk_file",
+   "category": "Business & contacts",
+   "why": "One format for ownership data from the UK and other countries.",
+   "limits": "Check which registers are still updated.",
+   "license": "Varies by source",
+   "evidence": "unverified",
+   "evidence_url": "https://www.openownership.org/en/",
+   "facts": [
+    "ownership"
+   ],
+   "closes": [],
+   "joins": [
+    "company_number"
+   ],
+   "people": "named",
+   "operations": [
+    {
+     "capability": "owners.search",
+     "kind": "entity",
+     "fields": {
+      "entity_type": "interestedPartyType",
+      "name": "names[].fullName"
+     },
+     "identifiers": {
+      "statement_id": "statementID"
+     },
+     "attributes": {
+      "interests": "interests[]"
+     }
+    }
+   ]
+  },
+  {
+   "id": "offshore-leaks",
+   "name": "ICIJ Offshore Leaks",
+   "tier": 3,
+   "value": {
+    "company": 2,
+    "contact": 1,
+    "market": 0
+   },
+   "effort": 1,
+   "integration": "new",
+   "access": "bulk_file",
+   "category": "Government & law",
+   "why": "Due diligence on complex ownership.",
+   "limits": "A listing does not imply wrongdoing. Compliance use only, never lead lists.",
+   "license": "ODbL and CC BY-SA",
+   "evidence": "unverified",
+   "evidence_url": "https://offshoreleaks.icij.org/pages/database",
+   "facts": [
+    "ownership"
+   ],
+   "closes": [],
+   "joins": [
+    "name"
+   ],
+   "people": "none",
+   "operations": [
+    {
+     "capability": "entities.search",
+     "kind": "entity",
+     "fields": {
+      "entity_type": "type",
+      "name": "name"
+     },
+     "identifiers": {
+      "icij_node_id": "node_id"
+     },
+     "attributes": {
+      "jurisdiction": "jurisdiction"
+     }
+    }
+   ]
+  },
+  {
+   "id": "australia-tenders",
+   "name": "Australia, New Zealand and OCDS tenders",
+   "tier": 3,
+   "value": {
+    "company": 2,
+    "contact": 2,
+    "market": 1
+   },
+   "effort": 2,
+   "integration": "new",
+   "access": "keyless",
+   "category": "Procurement & spending",
+   "why": "More countries in the same open contracting format as the UK source.",
+   "limits": "Quality differs by country.",
+   "license": "Varies by publisher",
+   "evidence": "unverified",
+   "evidence_url": "https://data.open-contracting.org/",
+   "facts": [],
+   "closes": [],
+   "new_fact": "Tenders outside the US, UK and EU",
+   "joins": [
+    "abn"
+   ],
+   "people": "role",
+   "operations": [
+    {
+     "capability": "contracts.search",
+     "kind": "award",
+     "fields": {
+      "recipient_name": "releases[].parties[].name",
+      "amount": "releases[].contracts[].value.amount",
+      "awarding_agency": "releases[].buyer.name"
+     },
+     "identifiers": {
+      "ocid": "releases[].ocid"
+     }
+    }
+   ]
+  },
+  {
+   "id": "us-state-bids",
+   "name": "US state and city bid sites",
+   "tier": 3,
+   "value": {
+    "company": 2,
+    "contact": 2,
+    "market": 1
+   },
+   "effort": 3,
+   "integration": "new",
+   "access": "keyless",
+   "category": "Procurement & spending",
+   "why": "State and local bids, where most small vendors sell.",
+   "limits": "Every state differs, and many use login or bot checks. Take only open ones.",
+   "license": "State public records",
+   "evidence": "unverified",
+   "evidence_url": "https://www.txsmartbuy.gov/esbd",
+   "facts": [
+    "city_vendors"
+   ],
+   "closes": [],
+   "new_fact": "Open state and local bids",
+   "joins": [
+    "address"
+   ],
+   "people": "named",
+   "operations": [
+    {
+     "capability": "bids.search",
+     "kind": "event",
+     "fields": {
+      "name": "title",
+      "start_at": "posted",
+      "end_at": "due",
+      "organizer": "agency"
+     },
+     "identifiers": {
+      "bid_number": "number"
+     }
+    }
+   ]
+  },
+  {
+   "id": "gsa-pricing",
+   "name": "GSA contract labor rates",
+   "tier": 3,
+   "value": {
+    "company": 1,
+    "contact": 0,
+    "market": 2
+   },
+   "effort": 1,
+   "integration": "new",
+   "access": "keyless",
+   "category": "Procurement & spending",
+   "why": "What government contractors charge by role. For pricing teams.",
+   "limits": "Ceiling rates, not prices paid.",
+   "license": "US government work",
+   "evidence": "unverified",
+   "evidence_url": "https://open.gsa.gov/api/dx-calc-api/",
+   "facts": [],
+   "closes": [],
+   "new_fact": "Published hourly rates by role",
+   "joins": [
+    "contract_number"
+   ],
+   "people": "none",
+   "operations": [
+    {
+     "capability": "rates.search",
+     "kind": "observation",
+     "fields": {
+      "metric": "labor_category",
+      "value": "current_price",
+      "unit": "=USD per hour"
+     },
+     "identifiers": {
+      "contract_number": "idv_piid"
+     },
+     "attributes": {
+      "vendor": "vendor_name"
+     }
+    }
+   ]
+  },
+  {
+   "id": "fsc-trade-data",
+   "name": "US trade by product and state",
+   "tier": 3,
+   "value": {
+    "company": 0,
+    "contact": 0,
+    "market": 3
+   },
+   "effort": 2,
+   "integration": "new",
+   "access": "free_key",
+   "category": "Finance & markets",
+   "why": "Monthly trade by product, country and port.",
+   "limits": "Needs the free Census key. Totals only.",
+   "license": "US government work",
+   "evidence": "unverified",
+   "evidence_url": "https://www.census.gov/data/developers/data-sets/international-trade.html",
+   "facts": [],
+   "closes": [],
+   "new_fact": "US imports and exports of a product",
+   "joins": [
+    "hs_code"
+   ],
+   "people": "none",
+   "operations": [
+    {
+     "capability": "trade.series",
+     "kind": "observation",
+     "fields": {
+      "metric": "=imports or exports",
+      "value": "GEN_VAL_MO",
+      "observed_at": "time"
+     },
+     "identifiers": {
+      "hs_code": "I_COMMODITY"
+     },
+     "attributes": {
+      "country": "CTY_NAME"
+     }
+    }
+   ]
+  },
+  {
+   "id": "web-data-commons",
+   "name": "Business listings found in web pages",
+   "tier": 3,
+   "value": {
+    "company": 3,
+    "contact": 3,
+    "market": 2
+   },
+   "effort": 3,
+   "integration": "new",
+   "access": "bulk_file",
+   "category": "Business & contacts",
+   "why": "Names, phones and addresses that millions of sites publish about themselves, taken from Common Crawl.",
+   "limits": "Very large and yearly. Import by country or industry. Treat as unverified.",
+   "license": "Common Crawl terms; pages keep their own rights",
+   "evidence": "unverified",
+   "evidence_url": "https://webdatacommons.org/",
+   "facts": [
+    "contacts"
+   ],
+   "closes": [],
+   "joins": [
+    "domain",
+    "phone"
+   ],
+   "people": "business",
+   "operations": [
+    {
+     "capability": "listings.search",
+     "kind": "organization",
+     "fields": {
+      "name": "name",
+      "website": "page_url",
+      "headquarters": "address"
+     },
+     "identifiers": {
+      "domain": "page_url"
+     },
+     "attributes": {
+      "phone": "telephone",
+      "contact_email": "email"
+     }
+    }
+   ]
+  },
+  {
+   "id": "common-crawl-rank",
+   "name": "Common Crawl domain rankings",
+   "tier": 3,
+   "value": {
+    "company": 2,
+    "contact": 0,
+    "market": 1
+   },
+   "effort": 2,
+   "integration": "new",
+   "access": "bulk_file",
+   "category": "Web & reference",
+   "why": "Link authority for about 118 million domains. Reaches small companies that Tranco misses.",
+   "limits": "Multi-gigabyte files. S3 access needs an AWS account.",
+   "license": "Common Crawl terms",
+   "evidence": "documented",
+   "evidence_url": "https://commoncrawl.org/blog/host--and-domain-level-web-graphs-april-may-and-june-2026",
+   "facts": [],
+   "closes": [],
+   "joins": [
+    "domain"
+   ],
+   "people": "none",
+   "operations": [
+    {
+     "capability": "domains.rank",
+     "kind": "observation",
+     "fields": {
+      "metric": "=harmonic centrality rank",
+      "value": "#harmonicc_pos"
+     },
+     "identifiers": {
+      "domain": "#host_rev"
+     }
+    }
+   ]
+  },
+  {
+   "id": "status-pages",
+   "name": "Vendor status pages",
+   "tier": 3,
+   "value": {
+    "company": 2,
+    "contact": 0,
+    "market": 0
+   },
+   "effort": 1,
+   "integration": "new",
+   "access": "keyless",
+   "category": "Technology & software",
+   "why": "Outages at a competitor or supplier. A timely reason to call.",
+   "limits": "Works only for companies with a hosted status page. Use a reviewed host list.",
+   "license": "Published by each vendor",
+   "evidence": "unverified",
+   "evidence_url": "https://www.githubstatus.com/api",
+   "facts": [],
+   "closes": [],
+   "new_fact": "Recent outages at a software vendor",
+   "joins": [
+    "domain"
+   ],
+   "people": "none",
+   "operations": [
+    {
+     "capability": "incidents.list",
+     "kind": "event",
+     "fields": {
+      "name": "incidents[].name",
+      "start_at": "incidents[].created_at",
+      "end_at": "incidents[].resolved_at",
+      "organizer": "page.name"
+     },
+     "identifiers": {
+      "incident_id": "incidents[].id"
+     },
+     "attributes": {
+      "impact": "incidents[].impact"
+     }
+    }
+   ]
+  },
+  {
+   "id": "google-ads-transparency",
+   "name": "Google Ads Transparency data",
+   "tier": 3,
+   "value": {
+    "company": 3,
+    "contact": 0,
+    "market": 1
+   },
+   "effort": 2,
+   "integration": "new",
+   "access": "free_key",
+   "category": "News & social",
+   "why": "Shows which companies run Google ads.",
+   "limits": "A user report says the public table covers only Europe and Turkey. Needs a Google Cloud project.",
+   "license": "Google terms",
+   "evidence": "unverified",
+   "evidence_url": "https://cloud.google.com/bigquery/public-data",
+   "facts": [],
+   "closes": [],
+   "new_fact": "Whether a company runs Google ads",
+   "joins": [
+    "name"
+   ],
+   "people": "none",
+   "operations": [
+    {
+     "capability": "ads.search",
+     "kind": "observation",
+     "fields": {
+      "metric": "=ad creative",
+      "value": "creative_id"
+     },
+     "identifiers": {
+      "advertiser_id": "advertiser_id"
+     },
+     "attributes": {
+      "advertiser": "advertiser_disclosed_name"
+     }
+    }
+   ]
+  },
+  {
+   "id": "podcast-index",
+   "name": "Podcast directory",
+   "tier": 3,
+   "value": {
+    "company": 1,
+    "contact": 2,
+    "market": 1
+   },
+   "effort": 1,
+   "integration": "new",
+   "access": "free_key",
+   "category": "News & social",
+   "why": "Shows by topic for guest and sponsorship outreach.",
+   "limits": "No audience numbers.",
+   "license": "Podcast Index terms",
+   "evidence": "unverified",
+   "evidence_url": "https://podcastindex-org.github.io/docs-api/",
+   "facts": [],
+   "closes": [],
+   "joins": [
+    "domain"
+   ],
+   "people": "named",
+   "operations": [
+    {
+     "capability": "shows.search",
+     "kind": "entity",
+     "fields": {
+      "entity_type": "=podcast",
+      "name": "feeds[].title"
+     },
+     "identifiers": {
+      "podcast_guid": "feeds[].podcastGuid"
+     },
+     "attributes": {
+      "owner": "feeds[].ownerName",
+      "website": "feeds[].link"
+     }
+    }
+   ]
+  },
+  {
+   "id": "sustainability-lists",
+   "name": "Science-based climate targets and B Corps",
+   "tier": 3,
+   "value": {
+    "company": 2,
+    "contact": 0,
+    "market": 1
+   },
+   "effort": 1,
+   "integration": "new",
+   "access": "bulk_file",
+   "category": "Environment & weather",
+   "why": "Companies with a public climate commitment and deadline.",
+   "limits": "Check reuse terms, which may limit commercial use.",
+   "license": "Confirm terms",
+   "evidence": "unverified",
+   "evidence_url": "https://sciencebasedtargets.org/target-dashboard",
+   "facts": [],
+   "closes": [],
+   "new_fact": "Companies with a climate target",
+   "joins": [
+    "lei"
+   ],
+   "people": "none",
+   "operations": [
+    {
+     "capability": "commitments.search",
+     "kind": "organization",
+     "fields": {
+      "name": "company_name",
+      "location": "location",
+      "industry": "sector"
+     },
+     "identifiers": {
+      "lei": "lei",
+      "isin": "isin"
+     },
+     "attributes": {
+      "target": "target"
+     }
+    }
+   ]
+  },
+  {
+   "id": "security-certifications",
+   "name": "Security and privacy registries",
+   "tier": 3,
+   "value": {
+    "company": 2,
+    "contact": 1,
+    "market": 1
+   },
+   "effort": 2,
+   "integration": "new",
+   "access": "keyless",
+   "category": "Technology & software",
+   "why": "Companies in the EU-US Data Privacy Framework, cloud security registry and state data broker lists.",
+   "limits": "Each list has its own format and terms.",
+   "license": "Varies by registry",
+   "evidence": "unverified",
+   "evidence_url": "https://www.dataprivacyframework.gov/list",
+   "facts": [
+    "subprocessors"
+   ],
+   "closes": [],
+   "new_fact": "Privacy and security certifications a company holds",
+   "joins": [
+    "domain"
+   ],
+   "people": "business",
+   "operations": [
+    {
+     "capability": "listings.search",
+     "kind": "entity",
+     "fields": {
+      "entity_type": "=certification",
+      "name": "organization"
+     },
+     "identifiers": {
+      "domain": "website"
+     },
+     "attributes": {
+      "status": "status"
+     }
+    }
+   ]
+  },
+  {
+   "id": "faa-obstructions",
+   "name": "Tall structures and cell towers under review",
+   "tier": 3,
+   "value": {
+    "company": 2,
+    "contact": 1,
+    "market": 1
+   },
+   "effort": 2,
+   "integration": "new",
+   "access": "keyless",
+   "category": "Maps & geospatial",
+   "why": "Towers, cranes and tall buildings before they are built.",
+   "limits": "Confirm a bulk route exists.",
+   "license": "US government work",
+   "evidence": "unverified",
+   "evidence_url": "https://oeaaa.faa.gov/",
+   "facts": [
+    "permits"
+   ],
+   "closes": [],
+   "joins": [
+    "address"
+   ],
+   "people": "named",
+   "operations": [
+    {
+     "capability": "structures.search",
+     "kind": "place",
+     "fields": {
+      "name": "structure name",
+      "latitude": "latitude",
+      "longitude": "longitude",
+      "place_type": "structure type"
+     },
+     "identifiers": {
+      "asn": "aeronautical study number"
+     },
+     "attributes": {
+      "sponsor": "sponsor",
+      "height": "height"
+     }
+    }
+   ]
+  },
+  {
+   "id": "census-geocoder",
+   "name": "US Census address matcher",
+   "tier": 2,
+   "value": {
+    "company": 2,
+    "contact": 0,
+    "market": 2
+   },
+   "effort": 1,
+   "integration": "new",
+   "access": "keyless",
+   "category": "Maps & geospatial",
+   "why": "Standardizes an address and returns its county and census area. Supports territory assignment and joins on address, which several sources here rely on.",
+   "limits": "US only. Send business addresses only. Never upload a user's list without asking.",
+   "license": "US government work",
+   "evidence": "unverified",
+   "evidence_url": "https://geocoding.geo.census.gov/geocoder/",
+   "facts": [
+    "property"
+   ],
+   "closes": [],
+   "joins": [
+    "address",
+    "fips"
+   ],
+   "people": "none",
+   "operations": [
+    {
+     "capability": "addresses.match",
+     "kind": "place",
+     "fields": {
+      "name": "matchedAddress",
+      "address": "matchedAddress",
+      "latitude": "coordinates.y",
+      "longitude": "coordinates.x",
+      "place_type": "=address"
+     },
+     "identifiers": {
+      "tiger_line_id": "tigerLine.tigerLineId"
+     },
+     "attributes": {
+      "county_fips": "COUNTY",
+      "state_fips": "STATE"
+     }
+    }
+   ]
+  },
+  {
+   "id": "web-tech-fingerprints",
+   "name": "More website technology fingerprints",
+   "tier": 2,
+   "value": {
+    "company": 3,
+    "contact": 0,
+    "market": 2
+   },
+   "effort": 2,
+   "integration": "extend:web-tech",
+   "access": "keyless",
+   "category": "Technology & software",
+   "why": "A large open rule set for spotting CRM, marketing, chat, payment and analytics tools on a site. Widens the installed detector.",
+   "limits": "The set is likely GPL-3.0, which may not fit this project's license. Check first, or use it as a separate download.",
+   "license": "Likely GPL-3.0; confirm before use",
+   "evidence": "documented",
+   "evidence_url": "https://github.com/enthec/webappanalyzer",
+   "facts": [
+    "software"
+   ],
+   "closes": [],
+   "joins": [
+    "domain"
+   ],
+   "people": "none",
+   "operations": [
+    {
+     "capability": "technologies.detect",
+     "kind": "observation",
+     "fields": {
+      "metric": "=technology",
+      "value": "technology name"
+     },
+     "identifiers": {
+      "domain": "hostname"
+     },
+     "attributes": {
+      "category": "cats"
+     }
+    }
+   ]
+  },
+  {
+   "id": "uk-regulated-firms",
+   "name": "UK care, finance and food registers",
+   "tier": 3,
+   "value": {
+    "company": 3,
+    "contact": 2,
+    "market": 1
+   },
+   "effort": 2,
+   "integration": "new",
+   "access": "free_key",
+   "category": "Licensing & compliance",
+   "why": "Care providers with phone and manager, authorized financial firms, and every food business with its hygiene rating.",
+   "limits": "Three regulators, three interfaces.",
+   "license": "Open Government Licence v3.0",
+   "evidence": "unverified",
+   "evidence_url": "https://api.service.cqc.org.uk/",
+   "facts": [
+    "licenses",
+    "inspections"
+   ],
+   "closes": [],
+   "joins": [
+    "company_number",
+    "phone"
+   ],
+   "people": "named",
+   "operations": [
+    {
+     "capability": "firms.search",
+     "kind": "organization",
+     "fields": {
+      "name": "name",
+      "headquarters": "postalAddress",
+      "website": "website"
+     },
+     "identifiers": {
+      "cqc_location": "locationId"
+     },
+     "attributes": {
+      "phone": "mainPhoneNumber",
+      "manager": "registeredManager"
+     }
+    }
+   ]
+  },
+  {
+   "id": "uk-corporate-property",
+   "name": "UK property owned by companies",
+   "tier": 3,
+   "value": {
+    "company": 3,
+    "contact": 0,
+    "market": 1
+   },
+   "effort": 2,
+   "integration": "new",
+   "access": "free_key",
+   "category": "Government & law",
+   "why": "Links UK buildings to the company that owns them.",
+   "limits": "Free after registration. The license limits republishing.",
+   "license": "HM Land Registry license",
+   "evidence": "unverified",
+   "evidence_url": "https://use-land-property-data.service.gov.uk/",
+   "facts": [
+    "property"
+   ],
+   "closes": [],
+   "joins": [
+    "company_number"
+   ],
+   "people": "none",
+   "operations": [
+    {
+     "capability": "titles.search",
+     "kind": "place",
+     "fields": {
+      "name": "Property Address",
+      "address": "Property Address",
+      "place_type": "Tenure"
+     },
+     "identifiers": {
+      "title_number": "Title Number",
+      "company_number": "Company Registration No. (1)"
+     },
+     "attributes": {
+      "owner": "Proprietor Name (1)",
+      "price_paid": "Price Paid"
+     }
+    }
+   ]
+  },
+  {
+   "id": "uk-payment-practices",
+   "name": "UK supplier payment times",
+   "tier": 3,
+   "value": {
+    "company": 2,
+    "contact": 0,
+    "market": 1
+   },
+   "effort": 1,
+   "integration": "new",
+   "access": "keyless",
+   "category": "Finance & markets",
+   "why": "How slowly large UK companies pay suppliers. Good for credit, payables and finance sellers.",
+   "limits": "Large companies only.",
+   "license": "Open Government Licence v3.0",
+   "evidence": "unverified",
+   "evidence_url": "https://check-payment-practices.service.gov.uk/",
+   "facts": [],
+   "closes": [],
+   "new_fact": "How long a company takes to pay",
+   "joins": [
+    "company_number"
+   ],
+   "people": "none",
+   "operations": [
+    {
+     "capability": "reports.search",
+     "kind": "observation",
+     "fields": {
+      "metric": "=average days to pay",
+      "value": "Average time to pay",
+      "observed_at": "End date"
+     },
+     "identifiers": {
+      "company_number": "Company number"
+     },
+     "attributes": {
+      "company": "Company"
+     }
+    }
+   ]
+  },
+  {
+   "id": "france-pay-index",
+   "name": "France employer equality index",
+   "tier": 3,
+   "value": {
+    "company": 2,
+    "contact": 0,
+    "market": 1
+   },
+   "effort": 1,
+   "integration": "new",
+   "access": "bulk_file",
+   "category": "Business & contacts",
+   "why": "Size bands for French employers of 50 or more, on the SIREN already used.",
+   "limits": "Annual.",
+   "license": "Licence Ouverte 2.0 (confirm)",
+   "evidence": "unverified",
+   "evidence_url": "https://egapro.travail.gouv.fr/",
+   "facts": [
+    "headcount"
+   ],
+   "closes": [],
+   "joins": [
+    "siren"
+   ],
+   "people": "none",
+   "operations": [
+    {
+     "capability": "employers.search",
+     "kind": "observation",
+     "fields": {
+      "metric": "=equality score",
+      "value": "Note Index",
+      "observed_at": "Annee"
+     },
+     "identifiers": {
+      "siren": "SIREN"
+     },
+     "attributes": {
+      "employee_band": "Tranche d'effectifs"
+     }
+    }
+   ]
+  },
+  {
+   "id": "clinical-labs",
+   "name": "US clinical laboratories",
+   "tier": 3,
+   "value": {
+    "company": 2,
+    "contact": 1,
+    "market": 1
+   },
+   "effort": 1,
+   "integration": "new",
+   "access": "keyless",
+   "category": "Health & medicine",
+   "why": "686,058 certified lab records with address, phone and test volume columns.",
+   "limits": "Most of the first 200 rows had a closed code, so filter on it. Confirm which code means active.",
+   "license": "US government work",
+   "evidence": "live",
+   "evidence_url": "https://data.cms.gov/data.json",
+   "facts": [
+    "medical_practices"
+   ],
+   "closes": [],
+   "joins": [
+    "ccn",
+    "phone"
+   ],
+   "people": "business",
+   "operations": [
+    {
+     "capability": "labs.search",
+     "kind": "organization",
+     "fields": {
+      "name": "FAC_NAME",
+      "headquarters": "ST_ADR",
+      "location": "CITY_NAME"
+     },
+     "identifiers": {
+      "clia_number": "PRVDR_NUM"
+     },
+     "attributes": {
+      "phone": "PHNE_NUM",
+      "state": "STATE_CD",
+      "closed_code": "PGM_TRMNTN_CD",
+      "tests_per_year": "FORM_116_TEST_VOL_CNT"
+     },
+     "sample": {
+      "FAC_NAME": "WOODLAND COMMUNITY HOSPITAL LAB",
+      "ST_ADR": "1910 CHEROKEE AVE SW",
+      "CITY_NAME": "CULLMAN",
+      "STATE_CD": "AL",
+      "PRVDR_NUM": "01D0026428",
+      "PGM_TRMNTN_CD": "01"
+     }
+    }
+   ]
+  },
+  {
+   "id": "mortgage-lenders",
+   "name": "US mortgage lenders and loan volume",
+   "tier": 3,
+   "value": {
+    "company": 2,
+    "contact": 0,
+    "market": 2
+   },
+   "effort": 2,
+   "integration": "new",
+   "access": "bulk_file",
+   "category": "Finance & markets",
+   "why": "Loan volume by lender and county for selling to banks and lenders.",
+   "limits": "Report totals by lender only. Never return loan-level rows.",
+   "license": "US government work",
+   "evidence": "unverified",
+   "evidence_url": "https://ffiec.cfpb.gov/",
+   "facts": [
+    "bank_size"
+   ],
+   "closes": [],
+   "joins": [
+    "lei",
+    "fips"
+   ],
+   "people": "none",
+   "operations": [
+    {
+     "capability": "lenders.volume",
+     "kind": "observation",
+     "fields": {
+      "metric": "=loans originated",
+      "value": "count",
+      "observed_at": "activity_year"
+     },
+     "identifiers": {
+      "lei": "lei"
+     },
+     "attributes": {
+      "lender": "respondent_name"
+     }
+    }
+   ]
+  }
+ ],
+ "excluded": [
+  {
+   "name": "FEC contributor names, employers and jobs",
+   "reason": "Federal law bars commercial use and soliciting from this data.",
+   "url": "https://www.fec.gov/updates/sale-or-use-contributor-information"
+  },
+  {
+   "name": "PeeringDB contacts",
+   "reason": "Its use policy forbids commercial use and marketing lists.",
+   "url": "https://auth.peeringdb.com/aup"
+  },
+  {
+   "name": "Cloudflare Radar API",
+   "reason": "Licensed CC BY-NC, so no commercial use.",
+   "url": "https://radar.cloudflare.com/about"
+  },
+  {
+   "name": "SAM.gov restricted entity contacts",
+   "reason": "The email and phone tier may not be shown publicly.",
+   "url": "https://sam.gov/about/terms-of-use"
+  },
+  {
+   "name": "Public OpenStreetMap Overpass servers",
+   "reason": "The project asks commercial users to host their own. Overture already covers places.",
+   "url": "https://wiki.openstreetmap.org/wiki/Overpass_API"
+  },
+  {
+   "name": "UCC liens from Texas and Minnesota",
+   "reason": "Paid. Texas charges $1,150 for a full load and Minnesota $12,000.",
+   "url": "https://www.sos.texas.gov/ucc/bulk-order.shtml"
+  },
+  {
+   "name": "US bills of lading by company",
+   "reason": "Sold by subscription. UK trader data is the free substitute."
+  },
+  {
+   "name": "LinkedIn, Glassdoor, G2, Crunchbase and Similarweb",
+   "reason": "Login walls, bot checks or paid access, which the contribution rules exclude."
+  },
+  {
+   "name": "OpenSanctions and OpenCorporates",
+   "reason": "Believed to need a paid license for commercial use. Not confirmed here."
+  }
+ ]
+}

@@ -60,6 +60,7 @@ _PROVIDER_SKILLS: dict[str, str] = {
     "workable": "pergamon-hiring",
     "lever": "pergamon-hiring",
     "usaspending": "pergamon-public-spending",
+    "sam-opportunities": "pergamon-procurement",
     "fmcsa-safer": "pergamon-money-workflows",
     "consolidated-screening-list": "pergamon-money-workflows",
     "fema-nfhl": "pergamon-money-workflows",

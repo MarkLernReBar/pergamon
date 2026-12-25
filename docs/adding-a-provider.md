@@ -33,6 +33,8 @@ Use `HttpGateway` with an explicit host allow-list. Do not construct an arbitrar
 
 For upstream non-2xx responses, call `ensure_success()`. Convert a genuine missing record to `ResourceNotFound` only when that is the upstream's meaning.
 
+Some publishers post one file and no search API. For a CSV that fits in one response, use `load_csv_snapshot()` in `src/pergamon/providers/snapshots.py`. For a larger file, use `read_file()` or `read_pieces()` in `src/pergamon/providers/bulk_files.py`. They read byte ranges, refuse a file that changes during the read, and stop early when you have what you need. Parse in `asyncio.to_thread()`, keep small records with `Memory`, and return the file's date with each answer.
+
 For manifest pagination, set `response.next_path` to the path of a publisher cursor. When a publisher returns one-based page numbers and a page count, use `"next_path": {"current": "page", "count": "page_count"}` as in [Openverse](../src/pergamon/manifests/openverse.json). Both paths must resolve to integers. The adapter emits the next page only while the current page is below the count.
 
 ## 5. Register it

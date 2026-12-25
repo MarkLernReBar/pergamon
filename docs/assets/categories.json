@@ -2,7 +2,7 @@
   {
     "name": "Business & contacts",
     "icon": "business",
-    "description": "Company directories, legal-entity registries, listed contacts, nonprofit records and professional registrations.",
+    "description": "Company directories, startup lists, legal-entity registries, listed contacts, nonprofit records and tax returns, and professional registrations.",
     "keywords": [
       "company",
       "business",
@@ -21,12 +21,28 @@
       "professionals",
       "screening",
       "carrier",
-      "broker"
+      "broker",
+      "startup",
+      "Y Combinator",
+      "Form 990",
+      "nonprofit pay",
+      "company owners",
+      "UCC",
+      "lien",
+      "benefits broker",
+      "insurer",
+      "401(k) recordkeeper",
+      "tax preparer",
+      "CPA firm",
+      "accountant",
+      "UK employer",
+      "importer",
+      "exporter"
     ],
     "example_question": "Find a company's public directory profile, phone and listed contacts.",
-    "provider_count": 27,
-    "operation_count": 42,
-    "task_count": 12,
+    "provider_count": 33,
+    "operation_count": 65,
+    "task_count": 30,
     "sample_providers": [
       "allbiz",
       "ares-cz",
@@ -63,7 +79,7 @@
   {
     "name": "Finance & markets",
     "icon": "finance",
-    "description": "Company filings and financial statements, banks, exchange rates, crypto, macro statistics and consumer complaints.",
+    "description": "Company filings and the words inside them, financial statements, banks, exchange rates, crypto, business counts by industry, macro statistics and consumer complaints.",
     "keywords": [
       "filings",
       "SEC",
@@ -79,24 +95,34 @@
       "unemployment",
       "GDP",
       "trade",
-      "consumer complaints"
+      "consumer complaints",
+      "market size",
+      "NAICS",
+      "number of businesses",
+      "SBA loan",
+      "PPP loan",
+      "small business loan",
+      "new companies",
+      "business survival",
+      "job growth",
+      "credit union"
     ],
     "example_question": "Read a company's SEC filing or check bank, exchange-rate or macro statistics.",
-    "provider_count": 20,
-    "operation_count": 40,
-    "task_count": 14,
+    "provider_count": 25,
+    "operation_count": 56,
+    "task_count": 28,
     "sample_providers": [
+      "census-business-counts",
+      "census-business-dynamics",
       "cfpb-complaints",
       "coinbase-exchange",
-      "coingecko",
-      "coinpaprika",
-      "dbnomics"
+      "coingecko"
     ]
   },
   {
     "name": "Government & law",
     "icon": "government",
-    "description": "Legislation, parliaments, courts, regulations, recalls, patents, elections and government publications.",
+    "description": "Local governments and school districts, legislation, parliaments, courts, regulations, recalls, patents, elections and government publications.",
     "keywords": [
       "law",
       "legislation",
@@ -112,24 +138,29 @@
       "patent",
       "election",
       "campaign finance",
-      "safety"
+      "safety",
+      "city",
+      "county",
+      "school district",
+      "special district",
+      ".gov"
     ],
     "example_question": "Find a court opinion, regulation, patent or parliamentary record.",
-    "provider_count": 17,
-    "operation_count": 28,
-    "task_count": 11,
+    "provider_count": 19,
+    "operation_count": 30,
+    "task_count": 13,
     "sample_providers": [
+      "dotgov-domains",
+      "census-government-units",
       "courtlistener",
       "cpsc",
-      "brazil-camara",
-      "ecfr",
-      "epo-patents"
+      "brazil-camara"
     ]
   },
   {
     "name": "Procurement & spending",
     "icon": "procurement",
-    "description": "Public contracts, tenders, awards, recipients and government spending.",
+    "description": "Open bids, public contracts, tenders, awards, recipients, subcontractors, government spending and cloud products cleared for federal use.",
     "keywords": [
       "procurement",
       "tender",
@@ -140,18 +171,27 @@
       "recipient",
       "buyer",
       "notice",
-      "equipment sale"
+      "equipment sale",
+      "bid",
+      "solicitation",
+      "set-aside",
+      "FedRAMP",
+      "SAM.gov",
+      "subcontractor",
+      "prime contractor",
+      "UK tender",
+      "contract end date"
     ],
     "example_question": "Find a federal contract award or public procurement notice.",
-    "provider_count": 6,
-    "operation_count": 9,
-    "task_count": 5,
+    "provider_count": 10,
+    "operation_count": 22,
+    "task_count": 13,
     "sample_providers": [
+      "fedramp-marketplace",
+      "uk-find-a-tender",
       "sam-gov",
-      "fleet-sales",
-      "ted",
-      "contracts-finder",
-      "usaspending"
+      "sam-opportunities",
+      "fleet-sales"
     ]
   },
   {
@@ -166,12 +206,15 @@
       "hiring",
       "posting",
       "employer",
-      "board"
+      "board",
+      "job title",
+      "seniority",
+      "persona"
     ],
     "example_question": "Find current job openings at a company or on a public job board.",
-    "provider_count": 13,
-    "operation_count": 21,
-    "task_count": 2,
+    "provider_count": 14,
+    "operation_count": 24,
+    "task_count": 5,
     "sample_providers": [
       "ashby",
       "ats-intel",
@@ -213,7 +256,7 @@
   {
     "name": "Health & medicine",
     "icon": "health",
-    "description": "Clinical trials, healthcare providers, hospitals, drug labels, recalls and global health statistics.",
+    "description": "Clinical trials, healthcare providers, medical practices, hospitals and their owners, drug labels, recalls and global health statistics.",
     "keywords": [
       "health",
       "medical",
@@ -228,18 +271,24 @@
       "FDA",
       "recall",
       "medicine",
-      "WHO"
+      "WHO",
+      "nursing home",
+      "owner",
+      "private equity",
+      "change of ownership",
+      "medical practice",
+      "patient volume"
     ],
     "example_question": "Find a clinician's NPI record, a clinical trial or a drug label.",
-    "provider_count": 8,
-    "operation_count": 14,
-    "task_count": 7,
+    "provider_count": 10,
+    "operation_count": 23,
+    "task_count": 14,
     "sample_providers": [
       "clinicaltrials",
       "cms-care-compare",
-      "cms-hospitals",
-      "cms-open-payments",
-      "dailymed"
+      "cms-provider-metrics",
+      "cms-ownership",
+      "cms-hospitals"
     ]
   },
   {
@@ -314,18 +363,21 @@
       "elevation",
       "water",
       "park",
-      "disaster"
+      "disaster",
+      "industrial plants",
+      "plant contact",
+      "water utility"
     ],
     "example_question": "Check weather, flood risk, storm events or a natural hazard.",
-    "provider_count": 11,
-    "operation_count": 18,
-    "task_count": 7,
+    "provider_count": 12,
+    "operation_count": 22,
+    "task_count": 11,
     "sample_providers": [
+      "epa-plants",
       "epa-facilities",
       "fema-nfhl",
       "eonet",
-      "nps",
-      "nws"
+      "nps"
     ]
   },
   {
@@ -540,7 +592,7 @@
   {
     "name": "Web & reference",
     "icon": "web",
-    "description": "Encyclopaedias, structured knowledge, dictionaries, web rankings and pageviews.",
+    "description": "Encyclopaedias, structured knowledge, dictionaries, free and throwaway email domains, web rankings and pageviews.",
     "keywords": [
       "reference",
       "encyclopedia",
@@ -552,18 +604,24 @@
       "web traffic",
       "rank",
       "pageviews",
-      "encyclopedic"
+      "encyclopedic",
+      "email domain",
+      "public suffix",
+      "domain age",
+      "registrar",
+      "website popularity",
+      "web audience"
     ],
     "example_question": "Look up a Wikipedia page, Wikidata entity, dictionary word or web ranking.",
-    "provider_count": 7,
-    "operation_count": 13,
-    "task_count": 4,
+    "provider_count": 10,
+    "operation_count": 17,
+    "task_count": 8,
     "sample_providers": [
+      "crux-popularity",
       "datamuse",
-      "dictionaryapi",
-      "govuk-search",
-      "tranco",
-      "wikidata"
+      "domain-registration",
+      "email-domain-lists",
+      "dictionaryapi"
     ]
   },
   {

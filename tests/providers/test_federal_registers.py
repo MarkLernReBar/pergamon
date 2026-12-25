@@ -51,7 +51,7 @@ async def test_plants_by_parent_and_chemical(settings) -> None:
 
     result = await _run(
         settings,
-        fr.EpaFacilitiesAdapter,
+        fr.EpaPlantsAdapter,
         handler,
         "plants.search",
         {"parent": "a b", "state": "mi", "chemical": "nickel", "year": 2024, "limit": 1},
@@ -85,7 +85,7 @@ async def test_plant_chemicals_uses_the_latest_year_and_keeps_short_forms(settin
 
     result = await _run(
         settings,
-        fr.EpaFacilitiesAdapter,
+        fr.EpaPlantsAdapter,
         handler,
         "plants.chemicals",
         {"tri_facility_id": "48184CLMCN3720S"},

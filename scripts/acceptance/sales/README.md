@@ -23,14 +23,14 @@ The labels, the questions and the search map were written by the same author, so
 is likely higher than an outside set would give. `reworded.json` asks for the same facts in other
 words. It was written before the map, by the same author, and is not an independent test.
 
-## Results on December 23, 2026
+## Results on December 25, 2026
 
 | Measure | Result |
 | --- | --- |
-| Coverage | 120 full, 48 partial, 32 gaps |
-| Finding | 157 of 168. The first 161 questions scored 84 before the fact map, with the same sources |
-| Finding, reworded | 56 of 56. The first 48 scored 27 before the map |
-| Live | 123 of 148 example calls |
+| Coverage | 126 full, 49 partial, 25 gaps |
+| Finding | 165 of 175. On the first set of 161, before the fact map it was 84, with the same sources |
+| Finding, reworded | 131 of 131. The first 48 found 27 before the map |
+| Live, December 23 | 115 to 119 of 145 example calls, over several runs. The set now has more calls and has not been run in full since |
 
 What the live number hides:
 
@@ -54,10 +54,5 @@ rows, filters by it, and checks that every returned row has it.
 An earlier run the same day confirmed exact filters on 383 CKAN portals. The difference is
 timeouts. Of the CKAN misses, 44 timed out, 39 samples no longer have a queryable table and 33 had
 no short text to test. One portal, Montréal, returned rows that did not match the exact filter.
-
-### Federal registers
-
-`check_registers.py` asks EPA and CMS real questions and prints the answers. The FAA blocks automated
-downloads and SAM.gov needs a key, so neither runs in the weekly job.
 
 The weekly [Sales checks](../../../.github/workflows/sales-checks.yml) job runs the live set.

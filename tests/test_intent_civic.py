@@ -149,7 +149,7 @@ def test_grant_questions_request_grant_award_types_and_stop_at_today(
     registry: ProviderRegistry,
 ) -> None:
     route = _validated(registry, _route("Federal grants to the University of Michigan since 2022"))
-    assert route.calls[0].options["award_type_codes"] == ["02", "03", "04", "05"]
+    assert route.calls[0].options["award_type_codes"] == ["02", "03", "04", "05", "F001", "F002"]
     assert "end_date" not in route.calls[0].options
     assert "2022" in route.scope
 

@@ -8,8 +8,9 @@ from pydantic import BaseModel, Field, JsonValue
 from pergamon.config import Settings
 from pergamon.contracts import AdapterResult, CapabilityDescriptor, Page, ProviderDescriptor
 from pergamon.errors import InvalidOptions, ResourceNotFound, UpstreamError
-from pergamon.http import HttpGateway, ensure_allowed_url, ensure_success
+from pergamon.http import HttpGateway, HttpResult, ensure_allowed_url, ensure_success
 from pergamon.providers.base import SourceAdapter
+from pergamon.providers.table_query import SODA3_TIMEOUT_SECONDS, soda3_body
 from pergamon.providers.utils import as_list, as_object, optional_int
 
 
@@ -125,6 +126,7 @@ class SocrataAdapter(SourceAdapter):
     def __init__(self, settings: Settings, http: HttpGateway) -> None:
         self._settings = settings
         self._http = http
+        self._soda3_datasets: set[tuple[str, str]] = set()
         super().__init__()
 
     def configured_options(self) -> dict[str, list[str]]:
@@ -177,6 +179,8 @@ class SocrataAdapter(SourceAdapter):
 
     async def _query(self, options: SocrataQueryOptions) -> AdapterResult:
         base, hosts = self._site(options.site)
+        token = self._settings.socrata_app_token
+        headers = {"X-App-Token": token} if token else None
         params: dict[str, str | int | float | bool | None] = {
             "$limit": options.limit,
             "$offset": options.offset,
@@ -187,11 +191,22 @@ class SocrataAdapter(SourceAdapter):
             params["$where"] = options.where
         if options.order:
             params["$order"] = options.order
-        result = await self._http.get(
-            f"{base}/resource/{options.dataset_id}.json",
-            allowed_hosts=hosts,
-            params=params,
-        )
+        dataset_key = (base, options.dataset_id)
+        if token and dataset_key in self._soda3_datasets:
+            result = await self._query_soda3(base, options.dataset_id, hosts, params, token)
+        else:
+            result = await self._http.get(
+                f"{base}/resource/{options.dataset_id}.json",
+                allowed_hosts=hosts,
+                params=params,
+                headers=headers,
+            )
+            # Some Socrata portals (e.g. data.transportation.gov) reject SODA 2 with 403/429
+            # even when an app token is supplied; fall back to SODA 3 POST /api/v3/views/...
+            if result.status_code in {403, 429} and token:
+                result = await self._query_soda3(base, options.dataset_id, hosts, params, token)
+                if 200 <= result.status_code < 300:
+                    self._soda3_datasets.add(dataset_key)
         ensure_success(result, provider=self.provider_id)
         records = as_list(result.json(), context="Socrata records")
         next_cursor = str(options.offset + options.limit) if len(records) == options.limit else None
@@ -207,8 +222,31 @@ class SocrataAdapter(SourceAdapter):
             attribution=f"Socrata site: {options.site}",
         )
 
+    async def _query_soda3(
+        self,
+        base: str,
+        dataset_id: str,
+        hosts: tuple[str, ...],
+        params: dict[str, str | int | float | bool | None],
+        token: str,
+    ) -> HttpResult:
+        soda3_params: dict[str, str | int] = {
+            key: value
+            for key, value in params.items()
+            if isinstance(value, (str, int)) and not isinstance(value, bool)
+        }
+        return await self._http.post_json(
+            f"{base}/api/v3/views/{dataset_id}/query.json",
+            json_body=soda3_body(soda3_params),
+            headers={"X-App-Token": token},
+            allowed_hosts=hosts,
+            timeout_seconds=SODA3_TIMEOUT_SECONDS,
+        )
+
     async def _catalog(self, options: SocrataCatalogOptions) -> AdapterResult:
         base, hosts = self._site(options.site)
+        token = self._settings.socrata_app_token
+        headers = {"X-App-Token": token} if token else None
         params: dict[str, str | int | float | bool | None] = {
             "limit": options.limit,
             "offset": options.offset,
@@ -219,6 +257,7 @@ class SocrataAdapter(SourceAdapter):
             f"{base}/api/catalog/v1",
             allowed_hosts=hosts,
             params=params,
+            headers=headers,
         )
         ensure_success(result, provider=self.provider_id)
         payload = as_object(result.json(), context="Socrata catalog")
@@ -246,6 +285,7 @@ class CKANAdapter(SourceAdapter):
     def __init__(self, settings: Settings, http: HttpGateway) -> None:
         self._settings = settings
         self._http = http
+        self._soda3_datasets: set[tuple[str, str]] = set()
         super().__init__()
 
     def configured_options(self) -> dict[str, list[str]]:

@@ -4,7 +4,7 @@
     "top1": 127,
     "top3": 138,
     "unsupported": 11,
-    "abstained": 11,
+    "abstained": 10,
     "questions": [
       {
         "query": "Which US securities firms register under a name containing 'Meridian'?",
@@ -13,8 +13,8 @@
         ],
         "results": [
           "finra-brokercheck/companies.search",
-          "brreg-enhetsregisteret/companies.search",
-          "iapd/firms.search"
+          "fedramp-marketplace/assessors.search",
+          "brreg-enhetsregisteret/companies.search"
         ],
         "rank": 1,
         "correct": true
@@ -40,7 +40,7 @@
         "results": [
           "propublica-nonprofits/organizations.search",
           "propublica-nonprofits/organizations.get",
-          "texas-comptroller-franchise-tax/account_status.search"
+          "nonprofit-filings/organizations.get"
         ],
         "rank": 1,
         "correct": true
@@ -153,7 +153,7 @@
         "results": [
           "business-licenses/businesses.search",
           "business-licenses/contractors.washington",
-          "ares-cz/organizations.get"
+          "connecticut-registry/businesses.get"
         ],
         "rank": 1,
         "correct": true
@@ -240,7 +240,8 @@
         ],
         "results": [
           "contracts-finder/notices.search",
-          "contracts-finder/notices.buyer_contacts"
+          "contracts-finder/notices.buyer_contacts",
+          "sam-opportunities/notices.get"
         ],
         "rank": 1,
         "correct": true
@@ -252,7 +253,8 @@
         ],
         "results": [
           "ted/notices.search",
-          "eu-vies/companies.vat_check"
+          "eu-vies/companies.vat_check",
+          "uk-find-a-tender/tenders.search"
         ],
         "rank": 1,
         "correct": true
@@ -291,7 +293,7 @@
         "results": [
           "usaspending/awards.search",
           "usaspending/awards.get",
-          "nih-reporter/projects.search"
+          "uk-find-a-tender/awards.search"
         ],
         "rank": 1,
         "correct": true
@@ -368,8 +370,8 @@
         ],
         "results": [
           "portal-data-wa-gov/datasets.search",
-          "wa-bills/bills.get",
-          "wa-bills/bills.history"
+          "business-licenses/contractors.washington",
+          "wa-bills/bills.get"
         ],
         "rank": 1,
         "correct": true
@@ -432,7 +434,7 @@
         "results": [
           "musicbrainz/artists.search",
           "deezer/tracks.search",
-          "musicbrainz/releases.search"
+          "itunes/apps.search"
         ],
         "rank": 1,
         "correct": true
@@ -640,8 +642,8 @@
         ],
         "results": [
           "chess/players.get",
-          "orcid/people.get",
-          "allbiz/profiles.get"
+          "allbiz/profiles.get",
+          "bbb/profiles.get"
         ],
         "rank": 1,
         "correct": true
@@ -667,7 +669,7 @@
         "results": [
           "openbeautyfacts/products.get",
           "openfoodfacts/products.get",
-          "openfoodfacts/products.search"
+          "sba-loans/loans.rank"
         ],
         "rank": 1,
         "correct": true
@@ -679,6 +681,7 @@
         ],
         "results": [
           "nhtsa/recalls.by_vehicle",
+          "comtrade/trade.preview",
           "nhtsa/vehicles.decode_vin"
         ],
         "rank": null,
@@ -729,9 +732,7 @@
           "eurostat/cost_of_living.index"
         ],
         "results": [
-          "eurostat/cost_of_living.index",
-          "musicbrainz/artists.search",
-          "nws/alerts.active"
+          "eurostat/cost_of_living.index"
         ],
         "rank": 1,
         "correct": true
@@ -743,10 +744,10 @@
         ],
         "results": [
           "eurostat/unemployment.monthly",
-          "worldbank/indicators.series",
-          "dbnomics/observations.get"
+          "dbnomics/observations.get",
+          "worldbank/indicators.series"
         ],
-        "rank": 2,
+        "rank": 3,
         "correct": true
       },
       {
@@ -781,9 +782,7 @@
           "comtrade/trade.preview"
         ],
         "results": [
-          "comtrade/trade.preview",
-          "mbta/vehicles.by_route",
-          "nhtsa/recalls.by_vehicle"
+          "comtrade/trade.preview"
         ],
         "rank": 1,
         "correct": true
@@ -807,7 +806,8 @@
           "coinpaprika/crypto.global"
         ],
         "results": [
-          "coinpaprika/crypto.global"
+          "coinpaprika/crypto.global",
+          "coingecko/crypto.price"
         ],
         "rank": 1,
         "correct": true
@@ -846,8 +846,7 @@
         ],
         "results": [
           "cfpb-complaints/complaints.aggregate",
-          "cfpb-complaints/complaints.search",
-          "eonet/categories.list"
+          "cfpb-complaints/complaints.search"
         ],
         "rank": 1,
         "correct": true
@@ -898,8 +897,8 @@
         ],
         "results": [
           "lever/postings.get",
-          "remoteok/jobs.search",
-          "lever/postings.list"
+          "lever/postings.list",
+          "remoteok/jobs.search"
         ],
         "rank": null,
         "correct": false
@@ -961,8 +960,8 @@
         ],
         "results": [
           "ireland-oireachtas/members.list",
-          "scotland-parliament/members.search",
-          "ireland-oireachtas/divisions.list"
+          "ireland-oireachtas/divisions.list",
+          "scotland-parliament/members.search"
         ],
         "rank": 1,
         "correct": true
@@ -1207,9 +1206,7 @@
           "packagist/packages.search"
         ],
         "results": [
-          "packagist/packages.search",
-          "npmjs/packages.search",
-          "nuget/packages.search"
+          "packagist/packages.search"
         ],
         "rank": 1,
         "correct": true
@@ -1220,7 +1217,8 @@
           "nuget/packages.search"
         ],
         "results": [
-          "nuget/packages.search"
+          "nuget/packages.search",
+          "lobsters/stories.list"
         ],
         "rank": 1,
         "correct": true
@@ -1346,8 +1344,7 @@
         ],
         "results": [
           "opentopodata/elevation.get",
-          "adsb-lol/aircraft.nearby",
-          "defillama/defi.chain"
+          "adsb-lol/aircraft.nearby"
         ],
         "rank": 1,
         "correct": true
@@ -1424,7 +1421,7 @@
         "results": [
           "openmeteo/geocoding.search",
           "photon/places.reverse",
-          "photon/places.search"
+          "openmeteo/forecast.get"
         ],
         "rank": 1,
         "correct": true
@@ -1548,8 +1545,7 @@
         ],
         "results": [
           "zippopotam/city.postal_codes",
-          "zippopotam/postal.lookup",
-          "cnac/prefixes.get"
+          "zippopotam/postal.lookup"
         ],
         "rank": 2,
         "correct": true
@@ -1787,7 +1783,8 @@
         ],
         "results": [
           "gdelt/news.volume",
-          "gdelt/news.search"
+          "gdelt/news.search",
+          "google-trends-rss/searches.trending"
         ],
         "rank": 1,
         "correct": true
@@ -1835,9 +1832,12 @@
         "expected": [
           "none"
         ],
-        "results": [],
+        "results": [
+          "domain-registration/domains.get",
+          "email-domain-lists/domains.classify"
+        ],
         "rank": null,
-        "correct": true
+        "correct": false
       },
       {
         "query": "What's my 2016 Honda Civic worth if I sell it today?",
@@ -1906,7 +1906,7 @@
   },
   "blind": {
     "supported": 63,
-    "top1": 53,
+    "top1": 52,
     "top3": 62,
     "unsupported": 10,
     "abstained": 10,
@@ -1944,8 +1944,8 @@
         ],
         "results": [
           "nws/alerts.active",
-          "fdic-banks/institutions.search",
-          "nps/alerts.list"
+          "nps/alerts.list",
+          "fdic-banks/institutions.search"
         ],
         "rank": 1,
         "correct": true
@@ -2054,7 +2054,8 @@
         ],
         "results": [
           "zippopotam/postal.lookup",
-          "zippopotam/city.postal_codes"
+          "zippopotam/city.postal_codes",
+          "census-business-counts/establishments.count"
         ],
         "rank": 1,
         "correct": true
@@ -2093,7 +2094,7 @@
         "results": [
           "brreg-enhetsregisteret/companies.search",
           "brreg-enhetsregisteret/companies.get",
-          "fr-recherche-entreprises/companies.search"
+          "connecticut-registry/businesses.get"
         ],
         "rank": 1,
         "correct": true
@@ -2231,9 +2232,9 @@
           "europepmc/articles.search"
         ],
         "results": [
+          "crossref/articles.search",
           "arxiv/papers.search",
-          "arxiv/papers.get",
-          "crossref/articles.search"
+          "arxiv/papers.get"
         ],
         "rank": null,
         "correct": false
@@ -2526,7 +2527,7 @@
         "results": [
           "lever/postings.get",
           "lever/postings.list",
-          "ats-intel/board.analyze"
+          "census-business-dynamics/growth.trend"
         ],
         "rank": 2,
         "correct": true
@@ -2539,7 +2540,7 @@
         "results": [
           "ashby/board.get",
           "lever/postings.get",
-          "ats-intel/board.analyze"
+          "lever/postings.list"
         ],
         "rank": 1,
         "correct": true
@@ -2675,9 +2676,11 @@
           "disposable-domains/domains.check"
         ],
         "results": [
-          "disposable-domains/domains.check"
+          "email-domain-lists/domains.classify",
+          "disposable-domains/domains.check",
+          "domain-registration/domains.get"
         ],
-        "rank": 1,
+        "rank": 2,
         "correct": true
       },
       {
@@ -2801,7 +2804,7 @@
   "specialist": {
     "supported": 30,
     "top1": 24,
-    "top3": 28,
+    "top3": 27,
     "unsupported": 0,
     "abstained": 0,
     "questions": [
@@ -2813,7 +2816,7 @@
         "results": [
           "usaspending/awards.search",
           "usaspending/awards.get",
-          "federalregister/agencies.list"
+          "sam-opportunities/notices.search"
         ],
         "rank": 1,
         "correct": true
@@ -2862,9 +2865,9 @@
           "regulations/documents.search"
         ],
         "results": [
+          "sam-opportunities/notices.search",
           "contracts-finder/notices.buyer_contacts",
-          "employer-pages/hiring.notice",
-          "federalregister/agencies.list"
+          "employer-pages/hiring.notice"
         ],
         "rank": null,
         "correct": false
@@ -2875,7 +2878,9 @@
           "ted/notices.search"
         ],
         "results": [
-          "ted/notices.search"
+          "ted/notices.search",
+          "uk-find-a-tender/tenders.search",
+          "uk-find-a-tender/awards.search"
         ],
         "rank": 1,
         "correct": true
@@ -2887,8 +2892,8 @@
         ],
         "results": [
           "contracts-finder/notices.search",
-          "contracts-finder/notices.buyer_contacts",
-          "usaspending/awards.search"
+          "sam-opportunities/notices.get",
+          "uk-find-a-tender/awards.search"
         ],
         "rank": 1,
         "correct": true
@@ -2974,12 +2979,12 @@
           "propublica-nonprofits/organizations.search"
         ],
         "results": [
+          "nonprofit-filings/organizations.get",
           "sec/companies.revenue",
-          "sec-form-d/offerings.search",
-          "propublica-nonprofits/organizations.search"
+          "sec-form-d/offerings.search"
         ],
-        "rank": 3,
-        "correct": true
+        "rank": null,
+        "correct": false
       },
       {
         "query": "Find the French business register entry for Dassault Systèmes.",
@@ -3152,9 +3157,7 @@
           "uk-land-registry/house_prices.search"
         ],
         "results": [
-          "uk-land-registry/house_prices.search",
-          "listed-homes/reo.search",
-          "listed-homes/housing-lotteries.search"
+          "uk-land-registry/house_prices.search"
         ],
         "rank": 1,
         "correct": true
@@ -3166,8 +3169,8 @@
         ],
         "results": [
           "eurostat/cost_of_living.index",
-          "eurostat/unemployment.monthly",
-          "cfpb-complaints/complaints.aggregate"
+          "cfpb-complaints/complaints.aggregate",
+          "cfpb-complaints/complaints.search"
         ],
         "rank": 1,
         "correct": true

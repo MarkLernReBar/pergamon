@@ -44,6 +44,7 @@ class AllBizSearchOptions(BaseModel, extra="forbid"):
         description="City, state or postal code to narrow a common name, e.g. 'Dallas, TX'.",
     )
     limit: int = Field(default=10, ge=1, le=25, description="Maximum business cards to return.")
+    page: int = Field(default=1, ge=1, le=50, description="1-indexed search result page.")
 
 
 class AllBizProfileOptions(BaseModel, extra="forbid"):
@@ -439,7 +440,8 @@ def _normalize_profile(
 
 
 _EMPTY_SEARCH_RE = re.compile(
-    r"\b(?:no\s+results?|0\s+results?|no\s+businesses?\s+found|didn['’]t\s+find\s+any|couldn['’]t\s+find)\b",
+    r"\b(?:no\s+results?|0\s+results?|no\s+businesses?\s+found|"
+    r"(?:did|could)(?:n['’]t|\s+not)\s+find)\b",
     re.IGNORECASE,
 )
 
@@ -448,9 +450,15 @@ def _is_challenge_response(result: HttpResult) -> bool:
     text = result.text.casefold()
     if result.header("cf-mitigated") is not None:
         return True
-    if "cf-chl" in text or "attention required! | cloudflare" in text or "verify you are human" in text:
+    if (
+        "cf-chl" in text
+        or "attention required! | cloudflare" in text
+        or "verify you are human" in text
+    ):
         return True
-    if "<title>just a moment" in text or ("just a moment" in text and ("cloudflare" in text or "enable javascript" in text)):
+    if "<title>just a moment" in text or (
+        "just a moment" in text and ("cloudflare" in text or "enable javascript" in text)
+    ):
         return True
     return result.status_code == 403 and "just a moment" in text
 
@@ -523,6 +531,8 @@ class AllBizAdapter(SourceAdapter):
             params = {"ss": opts.query}
             if opts.location:
                 params["searchcity"] = opts.location
+            if opts.page > 1:
+                params["p"] = str(opts.page)
             result = await self._fetch(ALLBIZ_SEARCH_URL, params=params)
             records, total = _search_records(result.text)
             if not records and total is None and not _EMPTY_SEARCH_RE.search(result.text):
@@ -570,6 +580,7 @@ class AllBizAdapter(SourceAdapter):
                 data=cast(JsonValue, {
                     "query": opts.query,
                     "location": opts.location,
+                    "page": opts.page,
                     "businesses": limited,
                     "count": len(limited),
                     "total": total,

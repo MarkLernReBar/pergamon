@@ -115,7 +115,6 @@ async def test_allbiz_fails_honestly_on_challenge_and_changed_layout(settings) -
         )
     await http.close()
 
-
     def changed_search(request: httpx.Request) -> httpx.Response:
         return httpx.Response(200, text="<html><body>Unexpected shell page</body></html>")
 
@@ -128,7 +127,9 @@ async def test_allbiz_fails_honestly_on_challenge_and_changed_layout(settings) -
     await http.close()
 
     def empty_search(request: httpx.Request) -> httpx.Response:
-        return httpx.Response(200, text="<html><body><div class='x__countBand'>No results found</div></body></html>")
+        return httpx.Response(
+            200, text="<html><body><div class='x__countBand'>No results found</div></body></html>"
+        )
 
     http = HttpGateway(settings, transport=httpx.MockTransport(empty_search), resolve_dns=False)
     adapter = AllBizAdapter(http)
@@ -137,6 +138,26 @@ async def test_allbiz_fails_honestly_on_challenge_and_changed_layout(settings) -
     )
     assert empty.data["count"] == 0 and empty.primitives == []
     await http.close()
+
+
+async def test_allbiz_search_pagination_sends_p_param(settings) -> None:
+    search_html = (FIXTURES / "allbiz_search.html").read_text()
+    seen_params: list[dict[str, str]] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen_params.append(dict(request.url.params))
+        return httpx.Response(200, text=search_html)
+
+    http = HttpGateway(settings, transport=httpx.MockTransport(handler), resolve_dns=False)
+    adapter = AllBizAdapter(http)
+    p2 = await adapter.execute(
+        "businesses.search",
+        AllBizSearchOptions(query="Magnetic Ticket", location="Dallas, TX", limit=1, page=2),
+        request_id="test",
+    )
+    await http.close()
+    assert p2.data["page"] == 2
+    assert seen_params[0]["p"] == "2"
 
 
 def test_allbiz_rejects_arbitrary_profile_urls() -> None:

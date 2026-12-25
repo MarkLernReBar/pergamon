@@ -14,6 +14,7 @@ from pergamon.providers.directories import (
     YellowPagesAdapter,
     YellowPagesProfileOptions,
     YellowPagesSearchOptions,
+    _parse_bbb_profile,
 )
 
 FIXTURES = Path(__file__).resolve().parent
@@ -144,7 +145,61 @@ def test_directory_profile_urls_reject_other_hosts() -> None:
         BBBProfileOptions(url="https://example.com/us/tx/austin/profile/coffee/foo")
 
 
-async def test_directory_search_fails_honestly_on_changed_layout_and_200_challenge(settings) -> None:
+def test_bbb_profile_extracts_visit_website_and_json_ld_fallback() -> None:
+    url = "https://www.bbb.org/us/tx/austin/profile/coffee-and-tea/ryze-inc-0825-1000235729"
+    base_html = (FIXTURES / "bbb_profile.html").read_text()
+    # Base fixture has only bbb.org url and social sameAs links -> website stays None.
+    record_none, _ = _parse_bbb_profile(base_html, url)
+    assert record_none["website"] is None
+
+    # Adding the real BBB "Visit Website" anchor extracts the business website.
+    with_anchor = base_html.replace(
+        "</body>",
+        '<a href="https://www.ryzesuperfoods.com/" rel="nofollow noreferrer"'
+        ' target="_blank">Visit Website</a></body>',
+    )
+    record_anchor, _ = _parse_bbb_profile(with_anchor, url)
+    assert record_anchor["website"] == "https://www.ryzesuperfoods.com/"
+
+    # External JSON-LD url fallback works when no Visit Website anchor is present.
+    with_jsonld_url = base_html.replace(
+        f'"url":"{url}"',
+        '"url":"https://ryzesuperfoods.example/"',
+    )
+    record_jsonld, _ = _parse_bbb_profile(with_jsonld_url, url)
+    assert record_jsonld["website"] == "https://ryzesuperfoods.example/"
+
+
+async def test_directory_pagination_params(settings) -> None:
+    seen: list[tuple[str, dict[str, str]]] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append((request.url.host, dict(request.url.params)))
+        if request.url.host == "www.yellowpages.com":
+            return httpx.Response(200, text=(FIXTURES / "yellowpages_search.html").read_text())
+        return httpx.Response(200, text=(FIXTURES / "bbb_search.html").read_text())
+
+    http = HttpGateway(settings, transport=httpx.MockTransport(handler), resolve_dns=False)
+    yp = await YellowPagesAdapter(http).execute(
+        "businesses.search",
+        YellowPagesSearchOptions(query="coffee", location="Austin, TX", limit=1, page=2),
+        request_id="test",
+    )
+    bbb = await BBBAdapter(http).execute(
+        "businesses.search",
+        BBBSearchOptions(query="coffee", location="Austin, TX", limit=1, page=3),
+        request_id="test",
+    )
+    await http.close()
+    assert yp.data["page"] == 2
+    assert bbb.data["page"] == 3
+    assert seen[0][1]["page"] == "2"
+    assert seen[1][1]["page"] == "3"
+
+
+async def test_directory_search_fails_honestly_on_changed_layout_and_challenge(
+    settings,
+) -> None:
     def changed(request: httpx.Request) -> httpx.Response:
         return httpx.Response(200, text="<html><body>Redesigned shell with no cards</body></html>")
 
@@ -173,7 +228,10 @@ async def test_directory_search_fails_honestly_on_changed_layout_and_200_challen
     await http.close()
 
     def genuine_empty(request: httpx.Request) -> httpx.Response:
-        return httpx.Response(200, text="<html><body><div class='no-results'>0 results found</div></body></html>")
+        return httpx.Response(
+            200,
+            text="<html><body><div class='no-results'>No results found</div></body></html>",
+        )
 
     http = HttpGateway(settings, transport=httpx.MockTransport(genuine_empty), resolve_dns=False)
     yp_empty = await YellowPagesAdapter(http).execute(

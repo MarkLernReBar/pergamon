@@ -261,6 +261,16 @@ def plan(request: ResearchRequest) -> RecordsRequest:
 
 # Only follow published identifiers. Names, title similarities and search ranks are not IDs.
 _DETAILS = {
+    ("connecticut-registry", "businesses.search"): (
+        "businesses.get", "ct_business_id", "business_id"
+    ),
+    ("usaspending-recipients", "recipients.search"): (
+        "recipients.get", "recipient_id", "recipient_id"
+    ),
+    ("cms-provider-metrics", "practices.search"): (
+        "practice_clinicians.list", "medicare_pac_id", "pac_id"
+    ),
+    ("nonprofit-filings", "filings.search"): ("organizations.get", "ein", "ein"),
     ("musicbrainz", "releases.search"): ("releases.get", "mbid", "mbid"),
     ("adviews", "commercials.search"): ("commercials.get", "internet_archive", "identifier"),
     ("bluesky", "profiles.search"): ("profiles.get", "bluesky_did", "actor"),
@@ -297,6 +307,8 @@ _DETAILS = {
     ("gleif", "lei-records.search"): ("lei-records.get", "lei", "lei"),
     ("wikidata", "entities.search"): ("entities.get", "wikidata", "id"),
     ("usaspending", "awards.search"): ("awards.get", "generated_internal_id", "award_id"),
+    ("sam-opportunities", "notices.search"): ("notices.get", "notice_id", "notice_id"),
+    ("fedramp-marketplace", "products.search"): ("products.get", "fedramp_id", "fedramp_id"),
     ("clinicaltrials", "studies.search"): ("studies.get", "nct", "nct_id"),
     ("datacite", "dois.search"): ("dois.get", "doi", "doi"),
 }
@@ -506,6 +518,20 @@ def _related(item: Primitive) -> list[ExecuteRequest]:
     return calls
 
 
+# These adapters say what their records cannot prove in one plain "note".
+_NOTED_SOURCES = frozenset({
+    "fmcsa-fleets", "sec-form-d", "census-business-counts", "census-government-units",
+    "dotgov-domains", "fedramp-marketplace", "cms-ownership", "sec-fulltext", "sam-opportunities",
+    "uk-company-lists", "uk-find-a-tender",
+    "irs-tax-preparers", "ncua-credit-unions",
+    "form5500-services", "epa-facilities", "occupation-titles",
+    "crux-popularity", "census-business-dynamics",
+    "connecticut-registry", "sba-loans",
+    "domain-registration",
+    "nonprofit-filings", "cms-provider-metrics",
+    "yc-companies", "email-domain-lists",
+})
+
 # Promote only named, decision-relevant fields. Keep arbitrary upstream attributes out.
 _SOURCE_FACTS = {
     "fmcsa-fleets": (
@@ -522,6 +548,131 @@ _SOURCE_FACTS = {
         "first_sale_date", "investor_count", "revenue_range", "industry", "investment_fund_type",
         "is_amendment", "officers_and_directors", "issuer_city", "issuer_state", "issuer_phone",
         "business_locations", "details_error",
+    ),
+    "census-business-counts": (
+        "naics", "industry", "area_name", "year", "min_employees", "locations", "is_minimum",
+        "could_be_up_to", "company_employees", "overlaps_other_rows", "firms", "total_employees",
+        "annual_payroll_usd",
+    ),
+    "census-government-units": (
+        "unit_type", "state", "county", "population", "population_year", "enrollment",
+        "enrollment_year", "domain", "contact_title", "contact_title_note", "address",
+        "address_note", "website_note", "active",
+    ),
+    "dotgov-domains": (
+        "suborganization", "domain_type", "city", "state", "security_email",
+        "security_email_note", "listed_on",
+    ),
+    "fedramp-marketplace": (
+        "status", "authorized_on", "impact_level", "certification_class", "agency_count",
+        "expired_agency_count", "agencies", "sales_email", "small_business", "product_count",
+        "expired_product_count", "parent_agency", "contacts", "names_label", "contact_name",
+        "contact_email", "contact_label", "address", "accredited_since", "current_product_count",
+    ),
+    "cms-ownership": (
+        "facility", "facility_state", "ccn", "owner", "owner_type", "owner_title", "role_text",
+        "percent", "since", "owner_address", "owner_note", "private_equity", "reit",
+        "effective_date", "change_type_text",
+        "buyer", "seller", "chain", "enrollment_id", "party", "party_note", "party_trade_name",
+        "party_titles", "party_address", "services", "organization_types",
+    ),
+    "sam-opportunities": (
+        "notice_type", "solicitation_number", "department", "agency", "office", "deadline",
+        "deadline_note", "set_aside", "naics", "state", "state_note", "place_of_performance",
+        "contacts", "awardee", "awardee_note", "awardee_street",
+        "awardee_city", "awardee_state", "awardee_address_note", "award_amount",
+    ),
+    "sec-fulltext": (
+        "ticker", "form", "filed", "period", "items", "matched_documents", "filing_index_url",
+    ),
+    "yc-companies": (
+        "status", "batch", "stage", "team_size", "is_hiring", "industry", "subindustry",
+        "locations", "former_names", "domain", "launched_at", "matched_on",
+    ),
+    "email-domain-lists": (
+        "kind", "personal_mail", "why", "registered_domain", "public_suffix", "subdomain",
+        "suffix_operator", "platform_domain", "given",
+    ),
+    "nonprofit-filings": (
+        "title", "roles", "status", "total_pay", "pay_from_organization", "service", "amount",
+        "purpose", "relation", "ownership_share", "features", "tax_year", "tax_period_end",
+        "revenue", "expenses", "assets", "employees", "principal_officer", "phone", "website",
+        "address", "address_note", "person_note", "reported_by", "match",
+    ),
+    "cms-provider-metrics": (
+        "specialty", "medicare_patients", "services", "clinicians", "physicians",
+        "clinicians_all_states", "in_asked_specialty", "phone", "phone_label", "ownership", "beds",
+        "operating_rooms", "number_of_facilities", "average_overall_5_star_rating",
+        "total_number_of_fines",
+    ),
+    "usaspending-recipients": (
+        "rank", "amount", "amount_last_12_months", "amount_last_12_months_as_parent", "is_parent",
+        "label", "other_names", "parent_companies", "subaward_type", "fiscal_year", "amount_check",
+        "prime_recipient", "prime_award_amount", "awarding_sub_agency", "naics",
+    ),
+    "domain-registration": (
+        "registered", "registered_at", "expires_at", "age_years", "age_days", "registrar",
+        "status", "status_meanings", "name_servers",
+    ),
+    "connecticut-registry": (
+        "status", "sub_status", "business_type", "registered", "industry", "naics_code", "email",
+        "email_label", "address", "address_label", "mailing_address", "woman_owned",
+        "veteran_owned", "minority_owned", "role", "party_type", "business_address", "lien_type",
+        "filed", "lapses", "lapse_label", "debtor_count", "secured_party_count", "filing_count",
+    ),
+    "sba-loans": (
+        "loan_amount", "approval_date", "status", "industry", "naics_code", "franchise",
+        "jobs_supported", "employees_reported", "loan_date", "forgiven_amount", "business_age",
+        "lender", "term_months", "initial_interest_rate_percent", "borrower_label", "rank",
+        "loans", "total_amount", "average_amount", "percent_of_loans", "newest_approval_date",
+    ),
+    "crux-popularity": (
+        "month", "places", "status", "change", "address", "busiest_places", "busiest_address",
+        "other_addresses_total",
+    ),
+    "census-business-dynamics": (
+        "year", "industry", "new_firms", "new_firm_share_percent", "closed_firms", "firms",
+        "locations", "jobs", "net_jobs", "net_jobs_percent", "jobs_added", "jobs_lost",
+        "new_locations", "closed_locations", "firm_age", "share_of_firms_percent",
+    ),
+    "form5500-services": (
+        "employer", "plan_name", "plan_types", "plan_year_start", "plan_year_end",
+        "active_participants", "industry", "address", "phone", "benefits_paid_from", "insurance",
+        "policies", "service_providers", "auditor", "signed_for_plan", "signer_label",
+        "filed_date",
+    ),
+    "epa-facilities": (
+        "status", "in_violation_now", "quarters_in_violation_of_12", "last_inspection_date",
+        "last_violation_notice_date", "last_penalty_date", "last_penalty_usd",
+        "penalties_5_years_usd", "toxic_releases_lb", "greenhouse_gas_metric_tons", "industries",
+        "parent_company", "reporting_year", "contacts", "parent_companies", "people_served_count",
+        "owner", "type", "contact", "report_url",
+    ),
+    "occupation-titles": (
+        "onet_code", "soc_code", "job_family", "function", "seniority", "description", "in_demand",
+        "products", "url",
+    ),
+    "irs-tax-preparers": (
+        "firm", "business_name", "credentials", "phone", "phone_may_be_personal", "website",
+        "street_address", "address_may_be_home", "city", "state", "preparers", "firms",
+        "firms_with_one_preparer", "rank",
+    ),
+    "ncua-credit-unions": (
+        "change", "total_assets_usd", "members", "deposits_usd", "loans_usd",
+        "employees_full_time", "branches", "asset_growth_percent", "member_growth_percent",
+        "net_worth_ratio_percent", "chief_executive", "phone", "website", "vendor_sites",
+        "now_at_its_address", "type", "credit_union", "street", "hours",
+    ),
+    "uk-company-lists": (
+        "size", "size_reported_for", "company_number", "industries", "address",
+        "responsible_person", "median_hourly_pay_gap_percent", "submitted_late", "reporting_year",
+        "statement_url", "imports", "exports", "products", "products_total", "trader_id",
+    ),
+    "uk-find-a-tender": (
+        "stage", "status", "organization", "buyer_contact", "contact_label", "value", "currency",
+        "deadline", "suppliers", "awarded_on", "start_date", "end_date", "latest_end_date",
+        "extension", "how_to_apply", "suitable_for_small_business", "location", "notice_type",
+        "reference",
     ),
     "osha-ita": (
         "establishment_name", "annual_average_employees", "total_hours_worked", "year_filing_for",
@@ -756,7 +907,7 @@ def _passage(text: str, query: str) -> str | None:
     return best
 
 
-_MAILBOX_KEYS = frozenset({"email", "emails"})
+_MAILBOX_KEYS = frozenset({"email", "emails", "sales_email", "security_email", "contact_email"})
 _MAILBOX_MAX_LENGTH = 254
 _MAILBOX_LIMIT = 5
 
@@ -1029,11 +1180,11 @@ class Research:
                     limits = response.data.get("scope")
                 elif (call.provider, call.capability) == ("fdic-banks", "deposits.branches"):
                     limits = response.data.get("coverage")
-                elif call.provider in {"adviews", "us-reports"}:
+                elif call.provider in {"adviews", "us-reports", "usaspending-recipients"}:
                     limits = response.data.get("notes")
                     if call.provider == "us-reports":
                         incomplete = response.data.get("metadata_available") is False
-                elif call.provider in {"fmcsa-fleets", "sec-form-d"}:
+                elif call.provider in _NOTED_SOURCES:
                     limits = response.data.get("note")
                 elif call.provider == "census-boundaries":
                     limits = response.data.get("caveats")

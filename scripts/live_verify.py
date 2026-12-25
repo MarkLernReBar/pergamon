@@ -645,6 +645,14 @@ def declared_cases() -> list[Case]:
         }),
         Case("sec", "filings.history", {"identifier": "320193", "limit": 5}),
         Case("sec", "filings.search", {"identifier": "AAPL", "form": "10-K", "limit": 2}),
+        Case("sec-fulltext", "filings.search", {
+            "query": "Snowflake", "forms": ["10-K"], "from_date": "2024-01-01",
+            "to_date": "2024-12-31", "limit": 2,
+        }),
+        Case("sec-fulltext", "events.search", {
+            "event": "executive_change", "from_date": "2026-12-01", "to_date": "2026-12-04",
+            "limit": 2,
+        }),
         Case("dbnomics", "observations.get", {"series_id": "LNS14000000", "month": "2023-11"}),
         Case("dbnomics", "observations.get", {"series_id": "CUUR0000SA0", "month": "2023-11"}),
         Case(

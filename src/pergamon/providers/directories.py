@@ -125,8 +125,21 @@ def _is_business_ld(item: dict[str, Any]) -> bool:
 
 _EMPTY_SEARCH_RE = re.compile(
     r"\b(?:no\s+results?(?:\s+found)?|0\s+results?|no\s+businesses?\s+found|"
-    r"no\s+matching|didn['’]t\s+find\s+any|couldn['’]t\s+find|sorry,\s+we\s+found\s+no)\b",
+    r"no\s+business\s+profile\s+matched|no\s+matching|"
+    r"(?:did|could)(?:n['’]t|\s+not)\s+find|sorry,\s+we\s+found\s+no|best\s+0\b)\b",
     re.IGNORECASE,
+)
+
+_BBB_SOCIAL_HOSTS = (
+    "facebook.com",
+    "instagram.com",
+    "linkedin.com",
+    "twitter.com",
+    "x.com",
+    "youtube.com",
+    "pinterest.com",
+    "tiktok.com",
+    "yelp.com",
 )
 
 
@@ -134,9 +147,15 @@ def _is_challenge(result: HttpResult) -> bool:
     text = result.text.casefold()
     if result.header("cf-mitigated") is not None:
         return True
-    if "cf-chl" in text or "attention required! | cloudflare" in text or "verify you are human" in text:
+    if (
+        "cf-chl" in text
+        or "attention required! | cloudflare" in text
+        or "verify you are human" in text
+    ):
         return True
-    if "<title>just a moment" in text or ("just a moment" in text and ("cloudflare" in text or "enable javascript" in text)):
+    if "<title>just a moment" in text or (
+        "just a moment" in text and ("cloudflare" in text or "enable javascript" in text)
+    ):
         return True
     return result.status_code == 403 and "just a moment" in text
 
@@ -177,6 +196,7 @@ class YellowPagesSearchOptions(BaseModel, extra="forbid"):
         description="City, state or postal code, e.g. 'Austin, TX'.",
     )
     limit: int = Field(default=10, ge=1, le=30, description="Maximum search cards to return.")
+    page: int = Field(default=1, ge=1, le=50, description="1-indexed search result page.")
 
 
 class YellowPagesProfileOptions(BaseModel, extra="forbid"):
@@ -210,6 +230,7 @@ class BBBOptionsMixin(BaseModel):
         default=None, min_length=2, max_length=80, description="City, state or postal code."
     )
     limit: int = Field(default=10, ge=1, le=25, description="Maximum search cards to return.")
+    page: int = Field(default=1, ge=1, le=50, description="1-indexed search result page.")
 
 
 class BBBSearchOptions(BBBOptionsMixin, extra="forbid"):
@@ -329,7 +350,7 @@ def _parse_yp_search(html: str) -> list[dict[str, Any]]:
         )
     if not records:
         explicit_empty = (
-            soup.select_one(".no-results, #no-results") is not None
+            soup.select_one(".no-results, #no-results, .filters-no-results") is not None
             or bool(_EMPTY_SEARCH_RE.search(soup.get_text(" ", strip=True)))
         )
         if not explicit_empty:
@@ -500,6 +521,8 @@ class YellowPagesAdapter(SourceAdapter):
             params = {"search_terms": search.query}
             if search.location:
                 params["geo_location_terms"] = search.location
+            if search.page > 1:
+                params["page"] = str(search.page)
             result = await _browser_get(
                 self._http,
                 self.provider_id,
@@ -551,6 +574,7 @@ class YellowPagesAdapter(SourceAdapter):
                     {
                         "query": search.query,
                         "location": search.location,
+                        "page": search.page,
                         "businesses": records,
                         "count": len(records),
                     },
@@ -651,9 +675,7 @@ def _parse_bbb_search(html: str) -> list[dict[str, Any]]:
             or bool(_EMPTY_SEARCH_RE.search(soup.get_text(" ", strip=True)))
         )
         if not explicit_empty:
-            raise UpstreamError(
-                "BBB search layout changed or results could not be parsed"
-            )
+            raise UpstreamError("BBB search layout changed or results could not be parsed")
     return records
 
 
@@ -683,7 +705,37 @@ def _bbb_employee_contacts(business: dict[str, Any]) -> list[dict[str, Any]]:
     return contacts
 
 
+def _external_bbb_website(value: object) -> str | None:
+    candidate = _text(value)
+    if not candidate or not candidate.startswith(("http://", "https://")):
+        return None
+    host = (urlsplit(candidate).hostname or "").casefold().rstrip(".")
+    if not host or host == "bbb.org" or host.endswith(".bbb.org"):
+        return None
+    return candidate
+
+
+def _extract_bbb_website(soup: BeautifulSoup, business: dict[str, Any]) -> str | None:
+    for link in soup.find_all("a", href=True):
+        label = _clean_text(link)
+        if not label or label.casefold() not in {"visit website", "business website"}:
+            continue
+        if website := _external_bbb_website(link.get("href")):
+            return website
+    if website := _external_bbb_website(business.get("url")):
+        return website
+    for raw in _strings(business.get("sameAs")):
+        candidate = _external_bbb_website(raw)
+        if not candidate:
+            continue
+        host = (urlsplit(candidate).hostname or "").casefold().rstrip(".")
+        if not any(host == dom or host.endswith("." + dom) for dom in _BBB_SOCIAL_HOSTS):
+            return candidate
+    return None
+
+
 def _parse_bbb_profile(html: str, url: str) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    soup = BeautifulSoup(html, "html.parser")
     values = _json_ld(html)
     business = next((item for item in values if _is_business_ld(item)), None)
     if business is None:
@@ -728,6 +780,7 @@ def _parse_bbb_profile(html: str, url: str) -> tuple[dict[str, Any], list[dict[s
         for link in _strings(business.get("sameAs"))
         if link.startswith(("http://", "https://"))
     ]
+    website = _extract_bbb_website(soup, business)
     founding = _text(business.get("foundingDate"))
     record: dict[str, Any] = {
         "slug": _bbb_slug(url),
@@ -746,7 +799,7 @@ def _parse_bbb_profile(html: str, url: str) -> tuple[dict[str, Any], list[dict[s
         "latitude": _coordinate(lat),
         "longitude": _coordinate(lng),
         "phone": _text(business.get("telephone")),
-        "website": None,
+        "website": website,
         "description": _text(business.get("description")),
         "founding_date": founding,
         "categories": categories,
@@ -812,6 +865,8 @@ class BBBAdapter(SourceAdapter):
             params = {"find_country": "USA", "find_text": search.query}
             if search.location:
                 params["find_loc"] = search.location
+            if search.page > 1:
+                params["page"] = str(search.page)
             result = await _browser_get(
                 self._http,
                 self.provider_id,
@@ -862,6 +917,7 @@ class BBBAdapter(SourceAdapter):
                     {
                         "query": search.query,
                         "location": search.location,
+                        "page": search.page,
                         "businesses": records,
                         "count": len(records),
                     },

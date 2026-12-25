@@ -30,6 +30,7 @@ from pergamon.providers.lakehouse import FMCSA_FLEETS_PARQUET, query_fmcsa_fleet
 from pergamon.providers.portals import publishers
 from pergamon.providers.table_query import (
     Filter,
+    Scalar,
     duckdb_where,
     soda3_body,
     soql_order,
@@ -110,9 +111,15 @@ class CarrierSearch(BaseModel, extra="forbid", str_strip_whitespace=True):
         min_length=2,
         max_length=120,
         description=(
-            "Words in the legal name, such as plumbing or a company name. Parts of words match "
-            "too, so roofing also finds waterproofing."
+            "Words in the legal or DBA name, such as plumbing or a company name. Parts of words "
+            "match too, so roofing also finds waterproofing."
         ),
+    )
+    dba_name: str | None = Field(
+        default=None,
+        min_length=2,
+        max_length=120,
+        description="Words in the doing-business-as (DBA) name.",
     )
     state: str | None = Field(default=None, pattern=r"^[A-Za-z]{2}$")
     city: str | None = Field(default=None, min_length=2, max_length=80)
@@ -134,13 +141,31 @@ class CarrierSearch(BaseModel, extra="forbid", str_strip_whitespace=True):
         default=None, description="Only fleet counts the company filed on or after this date."
     )
     active_only: bool = True
+    include_total: bool = Field(
+        default=False,
+        description=(
+            "Count every matching row on live queries. Runs an extra count(*) query over the "
+            "4.4M-row register, which is significantly slower."
+        ),
+    )
+    sort_by_trucks: bool = Field(
+        default=False,
+        description=(
+            "Order live results by power_units descending. Slower over the 4.4M-row register "
+            "than returning matches in natural order."
+        ),
+    )
     limit: int = Field(default=20, ge=1, le=100)
     offset: int = Field(default=0, ge=0, le=100_000)
 
     @model_validator(mode="after")
     def check_scope(self) -> CarrierSearch:
-        if not any((self.name, self.state, self.city, self.zip_prefix, self.min_trucks)):
-            raise ValueError("Narrow the search with a name, state, city, ZIP or min_trucks")
+        if not any(
+            (self.name, self.dba_name, self.state, self.city, self.zip_prefix, self.min_trucks)
+        ):
+            raise ValueError(
+                "Narrow the search with a name, dba_name, state, city, ZIP or min_trucks"
+            )
         if (
             self.min_trucks is not None
             and self.max_trucks is not None
@@ -163,8 +188,8 @@ class CarrierSearch(BaseModel, extra="forbid", str_strip_whitespace=True):
             add("phy_city", "eq", self.city.upper())
         if self.zip_prefix:
             add("phy_zip", "starts_with", self.zip_prefix)
-        for word in (self.name or "").split():
-            add("legal_name", "contains", word)
+        for word in (self.dba_name or "").split():
+            add("dba_name", "contains", word)
         if self.min_trucks is not None:
             add("power_units", "gte", self.min_trucks)
         if self.max_trucks is not None:
@@ -181,6 +206,30 @@ class CarrierSearch(BaseModel, extra="forbid", str_strip_whitespace=True):
         if self.updated_since:
             add("mcs150_date", "gte", self.updated_since.strftime("%Y%m%d"))
         return out
+
+    def build_soql_where(self) -> str:
+        parts: list[str] = []
+        base = soql_where(self.filters())
+        if base:
+            parts.append(base)
+        for word in (self.name or "").split():
+            lit = "'" + word.replace("'", "''") + "'"
+            parts.append(
+                f"(contains(upper(`legal_name`),upper({lit})) "
+                f"OR contains(upper(`dba_name`),upper({lit})))"
+            )
+        return " AND ".join(parts)
+
+    def build_duckdb_where(self) -> tuple[str, list[Scalar]]:
+        condition, bound = duckdb_where(self.filters())
+        parts = [condition] if condition else []
+        for word in (self.name or "").split():
+            parts.append(
+                '(contains(upper("legal_name"), upper(?)) '
+                'OR contains(upper("dba_name"), upper(?)))'
+            )
+            bound.extend([word, word])
+        return " AND ".join(parts), bound
 
 
 def _day(value: JsonValue) -> str | None:
@@ -210,11 +259,12 @@ class FmcsaCensusAdapter(SourceAdapter):
     provider_id = "fmcsa-fleets"
     host = "data.transportation.gov"
     dataset = "az4n-8mr2"
+    # Keep email_address strictly excluded from FMCSA projections.
     _FIELDS = (
         "dot_number,legal_name,dba_name,phy_street,phy_city,phy_state,phy_zip,phone,"
         "truck_units,power_units,bus_units,total_drivers,total_cdl,classdef,hm_ind,"
         "business_org_desc,safety_rating,add_date,mcs150_date,mcs150_mileage,"
-        "mcs150_mileage_year,status_code"
+        "mcs150_mileage_year,status_code,company_officer_1,company_officer_2"
     )
 
     def __init__(self, settings: Settings, http: HttpGateway) -> None:
@@ -311,7 +361,7 @@ class FmcsaCensusAdapter(SourceAdapter):
             raise UpstreamError("Expected carriers.search")
         local = self._store / FMCSA_FLEETS_PARQUET if self._store else None
         if local and local.is_file():
-            condition, bound = duckdb_where(options.filters())
+            condition, bound = options.build_duckdb_where()
             rows, matched = await asyncio.to_thread(
                 query_fmcsa_fleets, local, condition or "true", bound, options.limit, options.offset
             )
@@ -349,21 +399,25 @@ class FmcsaCensusAdapter(SourceAdapter):
         return task.result()
 
     async def _live(self, options: CarrierSearch) -> AdapterResult:
-        where = soql_where(options.filters())
-        response, counted = await asyncio.gather(
-            self._read(
-                {
-                    "$select": self._FIELDS,
-                    "$where": where,
-                    "$order": soql_order("power_units", True, True) + ",dot_number",
-                    "$limit": options.limit,
-                    "$offset": options.offset,
-                }
-            ),
-            self._read({"$select": "count(*) as total", "$where": where}),
-        )
-        totals = as_list(counted.json())
-        total = _count(as_object(totals[0]).get("total")) if totals else None
+        where = options.build_soql_where()
+        query_params: dict[str, str | int] = {
+            "$select": self._FIELDS,
+            "$where": where,
+            "$limit": options.limit,
+            "$offset": options.offset,
+        }
+        if options.sort_by_trucks:
+            query_params["$order"] = soql_order("power_units", True, True) + ",dot_number"
+        if options.include_total:
+            response, counted = await asyncio.gather(
+                self._read(query_params),
+                self._read({"$select": "count(*) as total", "$where": where}),
+            )
+            totals = as_list(counted.json())
+            total = _count(as_object(totals[0]).get("total")) if totals else None
+        else:
+            response = await self._read(query_params)
+            total = None
         return self._result(options, response.json(), total, [self.descriptor.homepage], None)
 
     def _result(
@@ -412,6 +466,8 @@ class FmcsaCensusAdapter(SourceAdapter):
                 "registered": _day(row.get("add_date")),
                 "counts_filed": _day(row.get("mcs150_date")),
                 "active": row.get("status_code") == "A",
+                "company_officer_1": _word(row.get("company_officer_1")),
+                "company_officer_2": _word(row.get("company_officer_2")),
                 "record_url": (
                     "https://safer.fmcsa.dot.gov/query.asp?searchtype=ANY&query_type="
                     f"queryCarrierSnapshot&query_param=USDOT&query_string={dot}"

@@ -15,6 +15,20 @@ only if the event to look for is unclear. Otherwise pick a route and preview it.
 | A company changing software | `research(topic="agent", query="Search job descriptions for \"HubSpot to Salesforce\" on https://jobs.ashbyhq.com/docplanner")` |
 | Businesses of one kind in a US city | `research(topic="agent", query="Find plumbers in Austin, TX")` |
 | Companies by size, fleet, building, funding or software | Read `pergamon-sales-research` |
+| Open US federal bids | `sam-opportunities:notices.search` |
+| Hospitals and nursing homes that just changed hands | `cms-ownership:ownership_changes.search` |
+| Cities, counties and school districts by size | `census-government-units:units.search` |
+| Small companies that just borrowed with an SBA loan | `sba-loans:loans.search` |
+| New Connecticut companies with an email | `connecticut-registry:businesses.search` |
+| Areas and industries that add the most new companies | `census-business-dynamics:growth.rank` |
+| Employers whose health insurance renews in a month | `form5500-services:renewals.search` |
+| Industrial plants with a recent EPA violation or penalty | `epa-facilities:facilities.search` |
+| UK employers with 250 or more staff | `uk-company-lists:employers.search` |
+| UK importers and exporters of a product | `uk-company-lists:traders.search` |
+| UK contracts by winner and end date | `uk-find-a-tender:awards.search` |
+| CPA and tax firms by number of preparers | `irs-tax-preparers:firms.search` |
+| Credit unions by assets, members and growth | `ncua-credit-unions:institutions.search` |
+| Startups by industry, team size and city | `yc-companies:companies.search` |
 | New licenses or permits in another city | `open-data-finder:datasets.find`, then `records.query` with a date filter |
 | Contractors, tenders or awards elsewhere | `search_capabilities` with the city, state or register |
 

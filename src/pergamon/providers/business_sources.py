@@ -574,6 +574,8 @@ class ProPublicaNonprofitsAdapter(SourceAdapter):
         )
         ensure_success(result, provider=self.provider_id)
         payload = as_object(result.json(), context="ProPublica search response")
+        if not isinstance(payload.get("organizations"), list):
+            raise UpstreamError("ProPublica search response layout changed: missing organizations")
         rows = _objects(payload.get("organizations"))
         records, primitives = _records_and_primitives(self.provider_id, rows, _nonprofit_record)
         total = optional_int(payload.get("total_results"))

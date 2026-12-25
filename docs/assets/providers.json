@@ -1154,7 +1154,8 @@
         ],
         "optional": [
           "location",
-          "limit"
+          "limit",
+          "page"
         ],
         "example": {
           "query": "Magnetic Ticket",
@@ -3951,7 +3952,8 @@
         ],
         "optional": [
           "location",
-          "limit"
+          "limit",
+          "page"
         ],
         "example": {
           "query": "coffee",
@@ -29759,6 +29761,7 @@
         "required": [],
         "optional": [
           "name",
+          "dba_name",
           "state",
           "city",
           "zip_prefix",
@@ -29770,6 +29773,8 @@
           "registered_since",
           "updated_since",
           "active_only",
+          "include_total",
+          "sort_by_trucks",
           "limit",
           "offset"
         ],
@@ -91112,7 +91117,8 @@
         ],
         "optional": [
           "location",
-          "limit"
+          "limit",
+          "page"
         ],
         "example": {
           "query": "coffee",

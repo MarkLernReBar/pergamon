@@ -51,6 +51,7 @@ Use `execute` when you need rows or numbers. `read_records` shortens records for
 | Retirement and benefit plans | `dol-form5500:plans.search` | US plans that file Form 5500. Needs a one-time local import. |
 | Benefits broker, insurers, 401(k) recordkeeper and plan auditor | `form5500-services:plans.vendors`<br>`form5500-services:vendors.clients`<br>`form5500-services:renewals.search` | US employers that file the full Form 5500, mostly plans with 100 people or more. Names vendors, what they were paid and the policy dates, usually 7 to 19 months after the plan year ends. Property, liability and vehicle policies are not in it, and the short form names no vendors. |
 | Listed phones, addresses and contacts | `yellowpages:businesses.search`<br>`allbiz:businesses.search`<br>`bbb:businesses.search` | Directory listings can be old. Never present an email or title from one as verified. |
+| Tax preparers and accounting firms | `irs-tax-preparers:firms.search`<br>`irs-tax-preparers:preparers.search`<br>`irs-tax-preparers:areas.rank` | People with an active IRS preparer number, posted about twice a year, with firm, phone, website and credentials. The IRS does not list firms, so Pergamon groups people by business name, website and city. Many work alone from home, and those fields are labelled. It does not list bookkeepers who prepare no returns. |
 | Industrial plants, emissions, violations and plant contacts | `epa-facilities:facilities.search`<br>`epa-facilities:facilities.get`<br>`epa-facilities:contacts.search` | US sites that hold an EPA permit or report to it, from ECHO, with inspections, violations and penalties of the last five years and reported emissions. A named contact with phone or email exists only for plants that report toxic releases. A site can be small, such as a gas station, so filter by industry. |
 | Water utilities and who runs them | `epa-facilities:water_systems.search` | US public water systems, with people served, owner and the administrator that each one lists with phone and email. Gives no budget, software or contract dates. Sewer and private wells are not in it. |
 | Free, throwaway and school email domains | `email-domain-lists:domains.classify`<br>`disposable-domains:domains.check` | Reads domains and refuses full email addresses. The lists are checked on your machine. A domain on no list is not proven to be a company. |
@@ -60,7 +61,9 @@ Use `execute` when you need rows or numbers. `read_records` shortens records for
 | Where companies and jobs are growing | `census-business-dynamics:growth.rank`<br>`census-business-dynamics:growth.trend`<br>`census-business-dynamics:firms.profile` | US states, metros, counties and industries each year from 1978 to 2023. Gives new and closed firms and locations, jobs added and lost, firm age and size, and survival to five years for states and industries. Never names a company. Leaves out businesses with no employees. |
 | Medical practices and clinicians | `npi:providers.search` | US registrations. A registration does not prove an office is open. |
 | Hospital beds | `cms-hospitals:hospitals.search` | US hospitals that file Medicare cost reports. |
-| Bank assets, deposits, branches and owners | `fdic-banks:institutions.search`<br>`fdic-banks:deposits.branches`<br>`fdic-banks:locations.search`<br>`fdic-banks:financials.get` | FDIC-insured banks. Credit unions are not covered. |
+| Bank assets, deposits, branches and owners | `fdic-banks:institutions.search`<br>`fdic-banks:deposits.branches`<br>`fdic-banks:locations.search`<br>`fdic-banks:financials.get` | FDIC-insured banks. Credit unions are in ncua-credit-unions. |
+| Credit union size, growth and branches | `ncua-credit-unions:institutions.search`<br>`ncua-credit-unions:institutions.get`<br>`ncua-credit-unions:branches.search` | US credit unions that file with the NCUA, each quarter since 2016. Gives assets, members, loans, staff, branches, phone and chief executive. It does not name the core banking system, though some list a site run by that vendor. |
+| Credit unions that merged, closed or changed chief executive | `ncua-credit-unions:institutions.changes` | Compares two NCUA quarters. It never says who took over a merged credit union, but shows who has a new branch at the old address. |
 | Customer complaints about lenders | `cfpb-complaints:complaints.aggregate`<br>`cfpb-complaints:complaints.search` | US consumer finance companies. |
 | Open US federal bids and buyer contacts | `sam-opportunities:notices.search`<br>`sam-opportunities:notices.get` | Federal notices from SAM.gov with deadline, set-aside and the contact named on the notice. The file is up to a day old. State and city bids are not in it. |
 | US federal contracts and grants won | `usaspending:awards.search`<br>`usaspending:awards.get` | Awards already made. Open bids are in sam-opportunities. |
@@ -140,7 +143,7 @@ These counts never name a business. To get names, search a license table or a di
 - **Federal contractors.** `usaspending-recipients:recipients.top` ranks winners by agency, industry or
   state. `subawards.search` shows who subcontracts to whom.
 
-## Sell benefits, industrial and by job title
+## Sell benefits, industrial, financial and by job title
 
 - **Benefits and 401(k).** `form5500-services:plans.vendors` names an employer's broker, insurers,
   recordkeeper and auditor. `renewals.search` lists employers by renewal month and
@@ -148,6 +151,10 @@ These counts never name a business. To get names, search a license table or a di
   no vendors.
 - **Industrial plants.** `epa-facilities:facilities.search` finds sites by industry, place and recent
   violation. Pass `registry_id` to `facilities.get`. `contacts.search` gives the named plant contact.
+- **Credit unions.** `ncua-credit-unions:institutions.search` filters by assets, members and growth. Read
+  `vendor_sites` as a clue to the core system, not as proof.
+- **Tax and accounting firms.** `irs-tax-preparers:firms.search` counts preparers per firm. Leave out rows
+  where `address_may_be_home` is true unless the user needs sole preparers.
 - **Job titles.** `occupation-titles:titles.match` sorts a list of titles into departments and
   seniority. Several candidates mean the title is unclear, so do not pick one without asking.
 
@@ -185,7 +192,6 @@ These counts never name a business. To get names, search a license table or a di
 - US small-business certifications and supplier registrations: SAM.gov entity records
 - School budgets and staffing: NCES
 - Star ratings of one health facility and drug company payments to doctors: CMS
-- Credit union size: NCUA call reports
 - Power plant output and utility areas: EIA
 - Equipment and business liens outside Connecticut: State UCC filings
 - Import shipments by company: US bill-of-lading records, not free in bulk

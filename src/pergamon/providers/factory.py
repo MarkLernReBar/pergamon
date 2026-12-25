@@ -20,6 +20,7 @@ from pergamon.providers import (
     commerce_sources,
     connecticut_registry,
     creator_sources,
+    credit_unions,
     culture_sources,
     domain_registration,
     earth_sources,
@@ -54,6 +55,7 @@ from pergamon.providers import (
     signals_sources,
     startup_directory,
     stays,
+    tax_preparers,
     technographics,
     transit_sources,
     trending_searches,
@@ -234,6 +236,8 @@ def build_adapters(settings: Settings, http: HttpGateway) -> list[SourceAdapter]
         benefit_providers,
         epa_facilities,
         job_titles,
+        credit_unions,
+        tax_preparers,
     ):
         adapters.extend(module.build_adapters(settings, http))
     adapters.extend(lakehouse.build_adapters(settings.lakehouse_dir))

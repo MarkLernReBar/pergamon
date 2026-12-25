@@ -582,50 +582,6 @@
    ]
   },
   {
-   "id": "irs-tax-preparers",
-   "name": "IRS list of paid tax preparers",
-   "tier": 2,
-   "value": {
-    "company": 2,
-    "contact": 3,
-    "market": 1
-   },
-   "effort": 1,
-   "integration": "new",
-   "access": "bulk_file",
-   "category": "Business & contacts",
-   "why": "Names, firms, phones and websites of US tax preparers. A ready list for accounting software and services.",
-   "limits": "Refreshed twice a year. Many are sole practitioners.",
-   "license": "US government work",
-   "evidence": "documented",
-   "evidence_url": "https://www.irs.gov/tax-professionals/ptin-information-and-the-freedom-of-information-act",
-   "facts": [
-    "contacts"
-   ],
-   "closes": [],
-   "joins": [
-    "phone",
-    "domain"
-   ],
-   "people": "named",
-   "operations": [
-    {
-     "capability": "preparers.search",
-     "kind": "person",
-     "fields": {
-      "name": "First_NAME Last_Name",
-      "affiliations": "DBA",
-      "roles": "Profession"
-     },
-     "attributes": {
-      "phone": "BUS_PHNE_NBR",
-      "website": "WEBSITE",
-      "city": "BUS_ADDR_CITY"
-     }
-    }
-   ]
-  },
-  {
    "id": "usda-fsis-plants",
    "name": "USDA meat, poultry and egg plants",
    "tier": 2,
@@ -716,53 +672,6 @@
       "owner_type": "TYPE REGISTRANT",
       "year": "YEAR MFR",
       "state": "STATE"
-     }
-    }
-   ]
-  },
-  {
-   "id": "ncua-credit-unions",
-   "name": "NCUA credit union call reports",
-   "tier": 2,
-   "value": {
-    "company": 3,
-    "contact": 1,
-    "market": 2
-   },
-   "effort": 2,
-   "integration": "new",
-   "access": "bulk_file",
-   "category": "Finance & markets",
-   "why": "Assets, loans and members for all 4,214 insured credit unions. Completes the bank coverage already installed.",
-   "limits": "Quarterly ZIP. Account codes need the NCUA description file.",
-   "license": "US government work",
-   "evidence": "documented",
-   "evidence_url": "https://www.ncua.gov/analysis/credit-union-corporate-call-report-data/quarterly-data",
-   "facts": [
-    "bank_size"
-   ],
-   "closes": [
-    "credit_unions"
-   ],
-   "joins": [
-    "ncua_charter"
-   ],
-   "people": "role",
-   "operations": [
-    {
-     "capability": "institutions.search",
-     "kind": "organization",
-     "fields": {
-      "name": "CU_NAME",
-      "headquarters": "STREET",
-      "location": "CITY"
-     },
-     "identifiers": {
-      "ncua_charter": "CU_NUMBER"
-     },
-     "attributes": {
-      "total_assets": "ACCT_010",
-      "members": "ACCT_083"
      }
     }
    ]

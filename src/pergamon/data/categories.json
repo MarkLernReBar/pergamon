@@ -33,7 +33,10 @@
         "lien",
         "benefits broker",
         "insurer",
-        "401(k) recordkeeper"
+        "401(k) recordkeeper",
+        "tax preparer",
+        "CPA firm",
+        "accountant"
       ],
       "example_question": "Find a company's public directory profile, phone and listed contacts.",
       "providers": [
@@ -66,7 +69,8 @@
         "yc-companies",
         "nonprofit-filings",
         "connecticut-registry",
-        "form5500-services"
+        "form5500-services",
+        "irs-tax-preparers"
       ]
     },
     {
@@ -119,7 +123,8 @@
         "small business loan",
         "new companies",
         "business survival",
-        "job growth"
+        "job growth",
+        "credit union"
       ],
       "example_question": "Read a company's SEC filing or check bank, exchange-rate or macro statistics.",
       "providers": [
@@ -146,7 +151,8 @@
         "sec-fulltext",
         "census-business-counts",
         "sba-loans",
-        "census-business-dynamics"
+        "census-business-dynamics",
+        "ncua-credit-unions"
       ]
     },
     {

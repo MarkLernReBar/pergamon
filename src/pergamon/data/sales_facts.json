@@ -399,6 +399,22 @@
    "exclude": "\\b(?:tender|notice|federal|parliament|senator|officials?)\\b"
   },
   {
+   "id": "tax_firms",
+   "label": "Tax preparers and accounting firms",
+   "ask": "CPA firms in Austin with over 10 tax preparers",
+   "routes": [
+    "irs-tax-preparers:firms.search",
+    "irs-tax-preparers:preparers.search",
+    "irs-tax-preparers:areas.rank"
+   ],
+   "needs": null,
+   "limits": "People with an active IRS preparer number, posted about twice a year, with firm, phone, website and credentials. The IRS does not list firms, so Pergamon groups people by business name, website and city. Many work alone from home, and those fields are labelled. It does not list bookkeepers who prepare no returns.",
+   "match": [
+    "\\b(?:tax preparers?|tax (?:firms?|offices?|professionals?|attorneys?|accountants?)|enrolled agents?|cpas?|cpa firms?|accounting firms?|accountants?|h ?& ?r block|jackson hewitt)\\b"
+   ],
+   "exclude": "\\b(?:how many accountants|audits?|auditors?|licen[cs]\\w*|hiring|jobs?|roles?|salar\\w+|contracts?|bids?|software|cost per acquisition|uk|property tax|census|papers?|nonprofit)\\b"
+  },
+  {
    "id": "plants",
    "label": "Industrial plants, emissions, violations and plant contacts",
    "ask": "Chemical plants in Delaware with an EPA penalty and who to contact",
@@ -558,11 +574,42 @@
     "fdic-banks:financials.get"
    ],
    "needs": null,
-   "limits": "FDIC-insured banks. Credit unions are not covered.",
+   "limits": "FDIC-insured banks. Credit unions are in ncua-credit-unions.",
    "match": [
     "\\bbanks?(?:'s?)?\\b.*\\b(?:assets|deposits|branches|holding company|largest|biggest)\\b|\\b(?:largest|biggest)\\b.*\\bbanks\\b"
    ],
    "exclude": "\\b(?:food banks?|world bank|central bank|software|security)\\b"
+  },
+  {
+   "id": "credit_unions",
+   "label": "Credit union size, growth and branches",
+   "ask": "Texas credit unions with over $1 billion in assets",
+   "routes": [
+    "ncua-credit-unions:institutions.search",
+    "ncua-credit-unions:institutions.get",
+    "ncua-credit-unions:branches.search"
+   ],
+   "needs": null,
+   "limits": "US credit unions that file with the NCUA, each quarter since 2016. Gives assets, members, loans, staff, branches, phone and chief executive. It does not name the core banking system, though some list a site run by that vendor.",
+   "match": [
+    "\\bcredit unions?\\b"
+   ],
+   "exclude": "\\b(?:merged?|merging|mergers?|closed|renamed|new (?:ceo|chief executive)|changed|hiring|jobs?|roles?|complain\\w*|uk|canada|ireland|papers?|sba loans?)\\b"
+  },
+  {
+   "id": "credit_union_changes",
+   "label": "Credit unions that merged, closed or changed chief executive",
+   "ask": "Which credit unions merged this year",
+   "routes": [
+    "ncua-credit-unions:institutions.changes"
+   ],
+   "needs": null,
+   "limits": "Compares two NCUA quarters. It never says who took over a merged credit union, but shows who has a new branch at the old address.",
+   "match": [
+    "\\bcredit unions?\\b.*\\b(?:merged?|merging|mergers?|closed|renamed|new (?:ceo|chief executive)|changed)\\b",
+    "\\b(?:merged?|merging|mergers?|closed|renamed|new (?:ceo|chief executive)|changed)\\b.*\\bcredit unions?\\b"
+   ],
+   "exclude": "\\b(?:hiring|jobs?|complain\\w*|uk|canada|ireland|papers?)\\b"
   },
   {
    "id": "complaints",
@@ -868,11 +915,6 @@
    "id": "medicare",
    "label": "Star ratings of one health facility and drug company payments to doctors",
    "source": "CMS"
-  },
-  {
-   "id": "credit_unions",
-   "label": "Credit union size",
-   "source": "NCUA call reports"
   },
   {
    "id": "power_plants",

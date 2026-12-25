@@ -522,6 +522,7 @@ def _related(item: Primitive) -> list[ExecuteRequest]:
 _NOTED_SOURCES = frozenset({
     "fmcsa-fleets", "sec-form-d", "census-business-counts", "census-government-units",
     "dotgov-domains", "fedramp-marketplace", "cms-ownership", "sec-fulltext", "sam-opportunities",
+    "irs-tax-preparers", "ncua-credit-unions",
     "form5500-services", "epa-facilities", "occupation-titles",
     "crux-popularity", "census-business-dynamics",
     "connecticut-registry", "sba-loans",
@@ -649,6 +650,17 @@ _SOURCE_FACTS = {
     "occupation-titles": (
         "onet_code", "soc_code", "job_family", "function", "seniority", "description", "in_demand",
         "products", "url",
+    ),
+    "irs-tax-preparers": (
+        "firm", "business_name", "credentials", "phone", "phone_may_be_personal", "website",
+        "street_address", "address_may_be_home", "city", "state", "preparers", "firms",
+        "firms_with_one_preparer", "rank",
+    ),
+    "ncua-credit-unions": (
+        "change", "total_assets_usd", "members", "deposits_usd", "loans_usd",
+        "employees_full_time", "branches", "asset_growth_percent", "member_growth_percent",
+        "net_worth_ratio_percent", "chief_executive", "phone", "website", "vendor_sites",
+        "now_at_its_address", "type", "credit_union", "street", "hours",
     ),
     "osha-ita": (
         "establishment_name", "annual_average_employees", "total_hours_worked", "year_filing_for",

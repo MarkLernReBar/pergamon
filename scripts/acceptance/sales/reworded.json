@@ -107,5 +107,12 @@
  {"question": "what chemicals does this factory release", "routes": ["epa-facilities:facilities.get"]},
  {"question": "water utilities in Texas serving over 10,000 people", "routes": ["epa-facilities:water_systems.search"]},
  {"question": "sort these job titles into departments and seniority", "routes": ["occupation-titles:titles.match"]},
- {"question": "which jobs use QuickBooks", "routes": ["occupation-titles:technology.occupations"]}
+ {"question": "which jobs use QuickBooks", "routes": ["occupation-titles:technology.occupations"]},
+ {"question": "Texas credit unions with over 1 billion in assets", "routes": ["ncua-credit-unions:institutions.search"]},
+ {"question": "who runs this credit union and is it growing", "routes": ["ncua-credit-unions:institutions.get"]},
+ {"question": "credit union branches in Travis County", "routes": ["ncua-credit-unions:branches.search"]},
+ {"question": "which credit unions merged this year", "routes": ["ncua-credit-unions:institutions.changes"]},
+ {"question": "CPA firms in Austin with more than 10 tax preparers", "routes": ["irs-tax-preparers:firms.search"]},
+ {"question": "enrolled agents near 78701 with a phone", "routes": ["irs-tax-preparers:preparers.search"]},
+ {"question": "which Texas cities have the most tax preparers", "routes": ["irs-tax-preparers:areas.rank"]}
 ]

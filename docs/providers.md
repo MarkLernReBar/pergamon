@@ -4,9 +4,9 @@ Generated from the live provider registry. Do not edit by hand. Browse the [data
 
 | Category | Providers | Operations | What it covers |
 |---|---:|---:|---|
-| [Business & contacts](#business-contacts) | 30 | 56 | Company directories, startup lists, legal-entity registries, listed contacts, nonprofit records and tax returns, and professional registrations. |
+| [Business & contacts](#business-contacts) | 31 | 59 | Company directories, startup lists, legal-entity registries, listed contacts, nonprofit records and tax returns, and professional registrations. |
 | [Licensing & compliance](#licensing-compliance) | 3 | 4 | Occupational and business licenses, franchise-tax account status and local permit registers. |
-| [Finance & markets](#finance-markets) | 24 | 52 | Company filings and the words inside them, financial statements, banks, exchange rates, crypto, business counts by industry, macro statistics and consumer complaints. |
+| [Finance & markets](#finance-markets) | 25 | 56 | Company filings and the words inside them, financial statements, banks, exchange rates, crypto, business counts by industry, macro statistics and consumer complaints. |
 | [Government & law](#government-law) | 19 | 30 | Local governments and school districts, legislation, parliaments, courts, regulations, recalls, patents, elections and government publications. |
 | [Procurement & spending](#procurement-spending) | 8 | 17 | Open bids, public contracts, tenders, awards, recipients, subcontractors, government spending and cloud products cleared for federal use. |
 | [Jobs & careers](#jobs-careers) | 14 | 24 | Public job boards and employer vacancy pages. |
@@ -48,6 +48,7 @@ Company directories, startup lists, legal-entity registries, listed contacts, no
 | **Foursquare Open Source Places (Parquet Lakehouse)** (`foursquare-places`) | `places.search` | Apache-2.0 — Foursquare Open Source Places |
 | **GLEIF Legal Entities** (`gleif`) | `lei-records.search`, `lei-records.get`, `lei-records.parents` | GLEIF terms; LEI data is public — Global Legal Entity Identifier Foundation |
 | **IP-to-Company Resolution (RIPEstat + PeeringDB)** (`ip-company`) | `ip.lookup` | Public RIPEstat and PeeringDB routing/registry metadata. — RIPE NCC RIPEstat & PeeringDB |
+| **IRS tax preparers** (`irs-tax-preparers`) | `preparers.search`, `firms.search`, `areas.rank` | The IRS page states no license and no condition of use. It says the information 'is provided by the Internal Revenue Service under the Freedom of Information Act'. For holders who get unwanted email solicitations, the IRS points to Federal Trade Commission guidance on the CAN-SPAM Act of 2003. — Internal Revenue Service, PTIN information under the FOIA |
 | **Nonprofit tax returns (Form 990)** (`nonprofit-filings`) | `filings.search`, `officers.list`, `contractors.list`, `grants.list`, `affiliates.list`, `facilities.list`, `organizations.get` | Public IRS records. No separate license for GivingTuesday's copy was confirmed. — Internal Revenue Service, copy published by GivingTuesday |
 | **Open Brewery DB** (`openbrewerydb`) | `breweries.search`, `breweries.get` | Open Brewery DB terms; verify redistribution rights — Open Brewery DB |
 | **OpenCharities** (`opencharities`) | `organizations.search`, `organizations.get` | Check the relevant regulator's terms before republishing register data. — OpenCharities. Registers of the Charity Commission for England and Wales, the Scottish Charity Regulator and the Charity Commission for Northern Ireland. |
@@ -91,6 +92,7 @@ Company filings and the words inside them, financial statements, banks, exchange
 | **Frankfurter exchange rates** (`frankfurter`) | `rates.range`, `rates.latest`, `currencies.list` | Frankfurter is open source (MIT); rates come from official central-bank sources published on frankfurter.dev/providers — Frankfurter (frankfurter.dev); ECB and other official sources |
 | **HM Land Registry Price Paid Data** (`uk-land-registry`) | `house_prices.search` | Open Government Licence v3.0 (HM Land Registry) — HM Land Registry Price Paid Data |
 | **Kraken** (`kraken`) | `crypto.ticker` | Kraken public market data under Kraken API terms — Kraken Exchange |
+| **NCUA Credit Unions** (`ncua-credit-unions`) | `institutions.search`, `institutions.get`, `branches.search`, `institutions.changes` | U.S. Government work. Each credit union reports its own facts. — National Credit Union Administration (NCUA) |
 | **Open Prices** (`open-prices`) | `prices.search` | ODbL (Open Prices / Open Food Facts) — Open Prices contributors |
 | **SBA small business loans** (`sba-loans`) | `loans.search`, `loans.rank`, `ppp_loans.search` | U.S. Government Works, https://www.usa.gov/publicdomain/label/1.0/ — U.S. Small Business Administration, 7(a) and 504 FOIA and PPP FOIA datasets on data.sba.gov |
 | **SEC EDGAR** (`sec`) | `companies.get`, `companies.revenue`, `filings.search`, `companies.search`, `financials.concept`, `filings.history` | U.S. Government public records; SEC fair-access terms apply — U.S. Securities and Exchange Commission |

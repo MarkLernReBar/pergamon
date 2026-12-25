@@ -2339,11 +2339,23 @@
   "kind": "lookup",
   "question": "How large is this credit union?",
   "fact": "assets",
-  "answer": "gap",
-  "routes": [],
-  "call": null,
-  "expect": [],
-  "note": "NCUA call reports are public and not connected yet."
+  "answer": "full",
+  "routes": [
+   "ncua-credit-unions:institutions.search",
+   "ncua-credit-unions:institutions.get"
+  ],
+  "call": {
+   "provider": "ncua-credit-unions",
+   "capability": "institutions.get",
+   "options": {
+    "name": "Navy Federal",
+    "trend_points": 2
+   }
+  },
+  "expect": [
+   "institution.name"
+  ],
+  "note": null
  },
  {
   "id": "s100",

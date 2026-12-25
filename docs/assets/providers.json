@@ -35737,6 +35737,98 @@
     ]
   },
   {
+    "id": "irs-tax-preparers",
+    "name": "IRS tax preparers",
+    "category": "Business & contacts",
+    "website": "https://www.irs.gov/tax-professionals/ptin-information-and-the-freedom-of-information-act",
+    "license": "The IRS page states no license and no condition of use. It says the information 'is provided by the Internal Revenue Service under the Freedom of Information Act'. For holders who get unwanted email solicitations, the IRS points to Federal Trade Commission guidance on the CAN-SPAM Act of 2003.",
+    "credit": "Internal Revenue Service, PTIN information under the FOIA",
+    "operations": [
+      {
+        "id": "preparers.search",
+        "summary": "Find CPAs, enrolled agents, tax attorneys and other paid tax preparers in a city, ZIP code or state, with business phone, website, address and firm.",
+        "required": [],
+        "optional": [
+          "state",
+          "city",
+          "zip",
+          "country",
+          "credentials",
+          "website",
+          "phone",
+          "has_phone",
+          "has_website",
+          "limit",
+          "offset",
+          "name",
+          "firm",
+          "has_credential",
+          "filing_season_program",
+          "min_firm_preparers",
+          "max_firm_preparers",
+          "sort"
+        ],
+        "example": {
+          "city": "Dover, DE",
+          "credentials": [
+            "CPA"
+          ],
+          "has_phone": true,
+          "limit": 2
+        }
+      },
+      {
+        "id": "firms.search",
+        "summary": "Find tax and accounting firms in a city, ZIP code or state, and see how many tax preparers, CPAs and enrolled agents each has, with phone and website.",
+        "required": [],
+        "optional": [
+          "state",
+          "city",
+          "zip",
+          "country",
+          "credentials",
+          "website",
+          "phone",
+          "has_phone",
+          "has_website",
+          "limit",
+          "offset",
+          "firm",
+          "min_preparers",
+          "max_preparers",
+          "sort"
+        ],
+        "example": {
+          "city": "Wilmington, DE",
+          "min_preparers": 5,
+          "limit": 2
+        }
+      },
+      {
+        "id": "areas.rank",
+        "summary": "Which cities, ZIP codes or states have the most tax preparers, CPAs, enrolled agents or tax firms? For sales territory planning.",
+        "required": [],
+        "optional": [
+          "state",
+          "city",
+          "zip",
+          "country",
+          "credentials",
+          "group_by",
+          "rank_by",
+          "firm",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "state": "Delaware",
+          "group_by": "city",
+          "limit": 3
+        }
+      }
+    ]
+  },
+  {
     "id": "portal-dataverse-isae-supaero-fr",
     "name": "ISAE-SUPAERO Dataverse",
     "category": "Data catalogs",
@@ -46770,6 +46862,113 @@
           "kind": "publisher",
           "checked_on": "2026-12-12",
           "report": "verification/portals-20261212T160504886772.jsonl"
+        }
+      }
+    ]
+  },
+  {
+    "id": "ncua-credit-unions",
+    "name": "NCUA Credit Unions",
+    "category": "Finance & markets",
+    "website": "https://ncua.gov/analysis/credit-union-corporate-call-report-data/quarterly-data",
+    "license": "U.S. Government work. Each credit union reports its own facts.",
+    "credit": "National Credit Union Administration (NCUA)",
+    "operations": [
+      {
+        "id": "institutions.search",
+        "summary": "Which credit unions fit a state, city, asset size, member count or staff size, which are growing or shrinking, which have no mobile app, and which list a site of a core system vendor?",
+        "required": [],
+        "optional": [
+          "state",
+          "city",
+          "zip",
+          "limit",
+          "offset",
+          "name",
+          "charter_type",
+          "min_assets_usd",
+          "max_assets_usd",
+          "min_members",
+          "max_members",
+          "min_employees",
+          "max_employees",
+          "min_branches",
+          "max_branches",
+          "min_asset_growth_percent",
+          "max_asset_growth_percent",
+          "min_member_growth_percent",
+          "max_member_growth_percent",
+          "offers",
+          "lacks",
+          "vendor",
+          "adding_branches",
+          "low_income",
+          "minority_institution",
+          "sort_by",
+          "sort_order"
+        ],
+        "example": {
+          "state": "TX",
+          "min_assets_usd": 1000000000,
+          "limit": 2
+        }
+      },
+      {
+        "id": "institutions.get",
+        "summary": "How large is this credit union, who is its chief executive, what does it lend, earn and spend, and how has it grown over several quarters?",
+        "required": [],
+        "optional": [
+          "charter_number",
+          "name",
+          "website",
+          "state",
+          "trend_points",
+          "trend_step",
+          "include_all_accounts"
+        ],
+        "example": {
+          "name": "Navy Federal",
+          "trend_points": 2
+        }
+      },
+      {
+        "id": "branches.search",
+        "summary": "Where are this credit union's branches, ATMs and head office, and which credit unions have a branch in this city or county?",
+        "required": [],
+        "optional": [
+          "state",
+          "city",
+          "zip",
+          "limit",
+          "offset",
+          "credit_union",
+          "charter_number",
+          "county",
+          "place_type"
+        ],
+        "example": {
+          "city": "Austin",
+          "state": "TX",
+          "limit": 2
+        }
+      },
+      {
+        "id": "institutions.changes",
+        "summary": "Which credit unions merged, closed, were chartered, were renamed or replaced their chief executive between two quarters?",
+        "required": [],
+        "optional": [
+          "change",
+          "name",
+          "from_quarter",
+          "to_quarter",
+          "state",
+          "min_assets_usd",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "change": "merged_or_closed",
+          "limit": 2
         }
       }
     ]

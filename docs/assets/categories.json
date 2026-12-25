@@ -31,12 +31,15 @@
       "lien",
       "benefits broker",
       "insurer",
-      "401(k) recordkeeper"
+      "401(k) recordkeeper",
+      "tax preparer",
+      "CPA firm",
+      "accountant"
     ],
     "example_question": "Find a company's public directory profile, phone and listed contacts.",
-    "provider_count": 30,
-    "operation_count": 56,
-    "task_count": 22,
+    "provider_count": 31,
+    "operation_count": 59,
+    "task_count": 25,
     "sample_providers": [
       "allbiz",
       "ares-cz",
@@ -98,12 +101,13 @@
       "small business loan",
       "new companies",
       "business survival",
-      "job growth"
+      "job growth",
+      "credit union"
     ],
     "example_question": "Read a company's SEC filing or check bank, exchange-rate or macro statistics.",
-    "provider_count": 24,
-    "operation_count": 52,
-    "task_count": 24,
+    "provider_count": 25,
+    "operation_count": 56,
+    "task_count": 28,
     "sample_providers": [
       "census-business-counts",
       "census-business-dynamics",

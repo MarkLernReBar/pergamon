@@ -892,6 +892,10 @@ def declared_cases() -> list[Case]:
                 "limit": 2,
             },
         ),
+        Case("osha-violations", "inspections.search", {"company_name": "Tyson", "limit": 2}),
+        Case("food-plant-inspections", "establishments.search", {"state": "NE", "limit": 2}),
+        Case("sec-form-adv", "advisers.search", {"company_name": "Blackstone", "limit": 2}),
+        Case("warn-notices", "layoffs.search", {"state": "TX", "limit": 2}),
     ]
 
 

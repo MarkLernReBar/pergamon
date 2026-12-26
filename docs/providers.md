@@ -5,9 +5,9 @@ Generated from the live provider registry. Do not edit by hand. Browse the [data
 | Category | Providers | Operations | What it covers |
 |---|---:|---:|---|
 | [Business & contacts](#business-contacts) | 40 | 89 | Company directories, startup lists, legal-entity registries, listed contacts, nonprofit records and tax returns, and professional registrations. |
-| [Licensing & compliance](#licensing-compliance) | 3 | 4 | Occupational and business licenses, franchise-tax account status and local permit registers. |
-| [Finance & markets](#finance-markets) | 27 | 62 | Company filings and the words inside them, financial statements, banks, exchange rates, crypto, business counts by industry, macro statistics and consumer complaints. |
-| [Government & law](#government-law) | 21 | 37 | Local governments and school districts, legislation, parliaments, courts, regulations, recalls, patents, elections and government publications. |
+| [Licensing & compliance](#licensing-compliance) | 5 | 6 | Occupational and business licenses, franchise-tax account status and local permit registers. |
+| [Finance & markets](#finance-markets) | 28 | 63 | Company filings and the words inside them, financial statements, banks, exchange rates, crypto, business counts by industry, macro statistics and consumer complaints. |
+| [Government & law](#government-law) | 22 | 38 | Local governments and school districts, legislation, parliaments, courts, regulations, recalls, patents, elections and government publications. |
 | [Procurement & spending](#procurement-spending) | 11 | 24 | Open bids, public contracts, tenders, awards, recipients, subcontractors, government spending and cloud products cleared for federal use. |
 | [Jobs & careers](#jobs-careers) | 14 | 24 | Public job boards and employer vacancy pages. |
 | [Research & academia](#research-academia) | 22 | 39 | Scholarly papers, preprints, citations, research profiles and repositories. |
@@ -79,8 +79,10 @@ Occupational and business licenses, franchise-tax account status and local permi
 | Provider | Capabilities | License / attribution |
 |---|---|---|
 | **Municipal business-license registers** (`business-licenses`) | `businesses.search`, `contractors.washington` | Dataset-specific portal terms of use; see source_urls per call — City and state open-data publishers |
+| **OSHA Inspections & Violations (DOL Open Data)** (`osha-violations`) | `inspections.search` | U.S. Government public-domain open data (DOL / OSHA). — U.S. Department of Labor — Occupational Safety and Health Administration |
 | **Texas Comptroller Franchise Tax Account Status** (`texas-comptroller-franchise-tax`) | `account_status.search` | Texas public record; verify account status on the official page — Texas Comptroller of Public Accounts |
 | **Texas TDLR Active Licenses** (`texas-tdlr-licenses`) | `licenses.search` | Texas public record; verify current status before relying on a row — Texas Department of Licensing and Regulation (TDLR) |
+| **USDA FSIS & FDA Food Plant Inspections** (`food-plant-inspections`) | `establishments.search` | U.S. Government public-domain open data (USDA FSIS & FDA openFDA). — USDA Food Safety and Inspection Service (FSIS) & U.S. FDA openFDA |
 
 ## Finance & markets
 
@@ -109,6 +111,7 @@ Company filings and the words inside them, financial statements, banks, exchange
 | **SEC EDGAR** (`sec`) | `companies.get`, `companies.revenue`, `filings.search`, `companies.search`, `financials.concept`, `filings.history` | U.S. Government public records; SEC fair-access terms apply — U.S. Securities and Exchange Commission |
 | **SEC EDGAR snapshot (independent)** (`edgar-snapshot`) | `issuers.search`, `filings.history`, `financials.concept` | U.S. Government public-domain data (SEC EDGAR bulk files) as re-hosted by syncster-data on Hugging Face; the dataset card declares license 'other' — Source: U.S. Securities and Exchange Commission (EDGAR bulk data), re-hosted unchanged except for conversion to Parquet by syncster-data/economic-data on Hugging Face. Not affiliated with or endorsed by the SEC or syncster-data. |
 | **SEC Filing Text Search** (`sec-fulltext`) | `filings.search`, `events.search` | U.S. Government public-domain filings — U.S. Securities and Exchange Commission (EDGAR full-text search) |
+| **SEC Form ADV Investment Advisers (IAPD Compilation)** (`sec-form-adv`) | `advisers.search` | U.S. Government public disclosure data (SEC / FINRA IAPD Form ADV). — U.S. Securities and Exchange Commission — Form ADV / IAPD |
 | **SEC Form D Private Funding Filings** (`sec-form-d`) | `offerings.search` | U.S. Government public-domain SEC EDGAR filings. — U.S. Securities and Exchange Commission (EDGAR EFTS) |
 | **State Bank Charters (WA, ND)** (`us-bank-charters`) | `institutions.search` | State regulator public directory. Check the regulator's licence and terms before redistribution. — Washington State Department of Financial Institutions; North Dakota Department of Financial Institutions |
 | **U.S. Bureau of Labor Statistics** (`bls`) | `series.observations` | U.S. federal government public data, in the public domain; BLS asks for attribution of the Bureau of Labor Statistics as the source — U.S. Bureau of Labor Statistics |
@@ -138,6 +141,7 @@ Local governments and school districts, legislation, parliaments, courts, regula
 | **openparliament.ca (Canada)** (`canada-openparliament`) | `politicians.list`, `votes.list` | Data from House of Commons of Canada records as republished by openparliament.ca — openparliament.ca, sourced from House of Commons of Canada records |
 | **Regulations.gov** (`regulations`) | `documents.search` | U.S. Government public data; Regulations.gov terms apply — Regulations.gov |
 | **Scottish Parliament (MSPs)** (`scotland-parliament`) | `members.search` | Scottish Parliamentary Corporate Body open data terms — Scottish Parliament (data.parliament.scot open data) |
+| **State WARN Act Layoff Notices** (`warn-notices`) | `layoffs.search` | U.S. State Government public-domain open data (state labor agencies). — State Workforce & Labor Agencies (TX, CA, IN, MD, VA, WI, IA) |
 | **UK Parliament Members** (`uk-parliament`) | `members.search`, `members.get` | Open Parliament Licence v3.0 — UK Parliament (members data service) |
 | **US Lobbying Disclosures** (`us-lobbying`) | `clients.search`, `clients.get`, `firms.clients` | Public record. The LDA.gov API terms set no controls over end use. They ask users to give the date the data was retrieved and to state clearly that the “Senate Office of Public Records cannot vouch for the data or analyses derived from these data after the data have been retrieved from LDA.gov.” The content may not be modified and still be cited as LDA.gov, and the Senate seal may not be used. The API allows 15 requests a minute without a key. https://lda.gov/api/tos/ — U.S. Senate Office of Public Records and Clerk of the House, LDA.gov |
 | **US Reports (Caselaw Access Project)** (`us-reports`) | `cases.search`, `cases.get` | Caselaw Access Project data and metadata are released by the President and Fellows of Harvard College under CC0 1.0 Universal (see https://case.law/terms/). The text is raw OCR provided as is, without warranty. — Caselaw Access Project, Harvard Law School Library Innovation Lab (https://case.law/). Harvard asks that the project be credited and that improvements stay freely available. |

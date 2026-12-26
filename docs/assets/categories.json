@@ -71,13 +71,15 @@
       "compliance"
     ],
     "example_question": "Check whether a contractor or business holds an active license in Texas or a supported city.",
-    "provider_count": 3,
-    "operation_count": 4,
-    "task_count": 3,
+    "provider_count": 5,
+    "operation_count": 6,
+    "task_count": 5,
     "sample_providers": [
       "business-licenses",
+      "osha-violations",
       "texas-comptroller-franchise-tax",
-      "texas-tdlr-licenses"
+      "texas-tdlr-licenses",
+      "food-plant-inspections"
     ]
   },
   {
@@ -114,9 +116,9 @@
       "audit partner"
     ],
     "example_question": "Read a company's SEC filing or check bank, exchange-rate or macro statistics.",
-    "provider_count": 27,
-    "operation_count": 62,
-    "task_count": 33,
+    "provider_count": 28,
+    "operation_count": 63,
+    "task_count": 34,
     "sample_providers": [
       "census-business-counts",
       "census-business-dynamics",
@@ -156,9 +158,9 @@
       "lobbying"
     ],
     "example_question": "Find a court opinion, regulation, patent or parliamentary record.",
-    "provider_count": 21,
-    "operation_count": 37,
-    "task_count": 20,
+    "provider_count": 22,
+    "operation_count": 38,
+    "task_count": 21,
     "sample_providers": [
       "dotgov-domains",
       "census-government-units",

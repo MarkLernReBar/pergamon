@@ -24556,6 +24556,7 @@
       "name",
       "street"
     ],
+    "bought": true,
     "limits": "Only plants and offices with 100 workers or more are listed. The state published bought business data in 2026. Sales, staff and square feet are estimates, and the update date of a row can be years old. No email.",
     "counted": 5177,
     "counted_on": "2026-12-26"
@@ -24993,6 +24994,7 @@
       "name",
       "street"
     ],
+    "bought": true,
     "limits": "Only the larger farms and farm service firms are listed. The state published bought business data in 2026. Sales, staff and square feet are estimates, and the update date of a row can be years old. No email.",
     "counted": 1036,
     "counted_on": "2026-12-26"
@@ -25589,7 +25591,8 @@
         ],
         "where": {
           "Category": "Trades & Contractors"
-        }
+        },
+        "mixed": true
       },
       "52": {
         "words": [
@@ -30550,6 +30553,7 @@
       "name",
       "street"
     ],
+    "bought": true,
     "limits": "The city published bought business data of September 2025. A quarter of the rows are there twice, so the count is too high. Staff, sales and floor space are estimates, and a person who works alone can be listed under their own name. No phone, website or email.",
     "counted": 13992,
     "counted_on": "2026-12-26"
@@ -33771,7 +33775,8 @@
             "Bar",
             "Private Club"
           ]
-        }
+        },
+        "mixed": true
       },
       "445110": {
         "words": [
@@ -36854,6 +36859,7 @@
       "name",
       "street"
     ],
+    "bought": true,
     "limits": "The city published bought business data of August 2025. Staff and sales are estimates. Businesses run from a home are left out, but a person who works alone, such as a doctor, can be listed by name. No email.",
     "counted": 6933,
     "counted_on": "2026-12-26"
@@ -40131,6 +40137,7 @@
       "name",
       "street"
     ],
+    "bought": true,
     "limits": "The city published bought business data of March 2025. Staff, sales and floor space are estimates. Businesses run from a home are left out, but a doctor or lawyer can be listed by name. No email.",
     "counted": 2428,
     "counted_on": "2026-12-26"
@@ -46520,6 +46527,7 @@
       "name",
       "street"
     ],
+    "bought": true,
     "limits": "The county put together bought data from about 2021, so many rows are old: check that a firm is still open. Almost half have no trade and are found only by place. Staff is a range. No email.",
     "counted": 4249,
     "counted_on": "2026-12-26"
@@ -46586,61 +46594,6 @@
     ],
     "limits": "The list also holds a few hardware stores and big stores that sell licenses. State offices are left out. No email.",
     "counted": 129,
-    "counted_on": "2026-12-26"
-  },
-  {
-    "id": "ma-child-care-centers",
-    "name": "Massachusetts child care centers",
-    "publisher": "Massachusetts Department of Early Education and Care",
-    "homepage": "https://hub.arcgis.com/datasets/c8c5aacce28e48339f17894447c73038",
-    "kind": "license_register",
-    "country": "US",
-    "regions": [
-      "MA"
-    ],
-    "industries": {
-      "624410": {
-        "words": [
-          "child care centers",
-          "daycares",
-          "day care centers",
-          "preschools"
-        ]
-      }
-    },
-    "reader": "arcgis",
-    "base": "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Licensed_Child_Care_Programs/FeatureServer",
-    "dataset": "0",
-    "key_column": "PROV_NUM",
-    "name_column": "PROG_NAME",
-    "columns": {
-      "address.street": "ADDRESS",
-      "address.city": "CITY",
-      "address.postal_code": "ZIPCODE",
-      "phone": "PHONE",
-      "license.number": "PROV_NUM",
-      "license.type": "PROG_TYPE",
-      "license.status": "LICENSED_STATUS",
-      "size.licensed_children": "CAPACITY",
-      "facts.takes_vouchers": "VOUCHER"
-    },
-    "active": [
-      {
-        "column": "LICENSED_STATUS",
-        "op": "in",
-        "value": [
-          "Current",
-          "Renewal in progress"
-        ]
-      }
-    ],
-    "all_in": "region",
-    "always": [
-      "name",
-      "street"
-    ],
-    "limits": "Centers only. Homes that care for children are not on it. No website or email.",
-    "counted": 3001,
     "counted_on": "2026-12-26"
   },
   {
@@ -54919,7 +54872,8 @@
         ],
         "where": {
           "Category": "Trades"
-        }
+        },
+        "mixed": true
       },
       "81": {
         "words": [
@@ -55056,7 +55010,8 @@
         ],
         "where": {
           "WEBLCNCTYPEDESC": "*CONTRACTOR*"
-        }
+        },
+        "mixed": true
       },
       "722511": {
         "words": [
@@ -63314,6 +63269,7 @@
       "name",
       "street"
     ],
+    "bought": true,
     "limits": "Bought business data that the city published in October 2025. Staff and sales are ranges and estimates. A doctor or lawyer can be listed by name. The manager is a person and is left out. No website or email.",
     "counted": 9507,
     "counted_on": "2026-12-26"
@@ -66738,6 +66694,7 @@
       "name",
       "street"
     ],
+    "bought": true,
     "limits": "Orlando and the towns around it. The county published bought business data of 2024. Staff and sales are ranges and estimates. People who work alone, such as doctors, are left out, and so are kiosks and car chargers. No email.",
     "counted": 61381,
     "counted_on": "2026-12-26"
@@ -70645,6 +70602,7 @@
       "name",
       "street"
     ],
+    "bought": true,
     "limits": "The city published bought business data of July 2025. The number of workers is missing for many firms. People listed by name, such as doctors, are left out. Businesses run from a home are left out too. No email.",
     "counted": 3963,
     "counted_on": "2026-12-26"
@@ -76216,6 +76174,7 @@
       "name",
       "street"
     ],
+    "bought": true,
     "limits": "One city near Fort Worth. City staff last worked on it in July 2025. Most rows come from a bought list, so staff and square feet are estimates. The manager and the email are left out, because they are often those of a person.",
     "counted": 544,
     "counted_on": "2026-12-26"
@@ -76401,6 +76360,7 @@
       "name",
       "street"
     ],
+    "bought": true,
     "limits": "The larger plants of the county, from bought data of July 2024. Staff, sales and size are estimates. The county left the house number out of the street. No phone, website or email.",
     "counted": 312,
     "counted_on": "2026-12-26"

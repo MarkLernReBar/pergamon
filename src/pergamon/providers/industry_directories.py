@@ -20,6 +20,7 @@ from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from datetime import datetime
 from difflib import SequenceMatcher, get_close_matches
+from itertools import combinations
 from typing import Annotated, Any, Literal, cast
 from urllib.parse import quote, unquote, urlsplit
 
@@ -89,6 +90,7 @@ from pergamon.providers.industry_directory_readers import (
 
 PROVIDER = "industry-directories"
 _MANY_TRADES = 40
+_FEW_TRADES = 3
 _MOST_DIRECTORIES = 10
 _MOST_NAMED = 20
 _MOST_ADDING = 5
@@ -101,6 +103,11 @@ _MOST_ROWS = 1000
 _CALL_SECONDS = 45.0
 # With the rows of other lists at hand, a slow list is not waited for any longer than this.
 _SOON_SECONDS = 15.0
+# With enough rows at hand for the whole answer, it is not waited for any longer than this.
+_ENOUGH_SECONDS = 8.0
+# A publisher that did not answer in time gets this much for a while, when other lists fit too.
+_AGAIN_SECONDS = 4.0
+_SLOW_FOR = 600.0
 # Then the lists that did answer may fill up its share.
 _FILL_SECONDS = 5.0
 # One file is read whole and then kept, so it may take longer.
@@ -334,6 +341,33 @@ class Built:
     personal_email: bool = False
 
 
+# A name written the way a phone book writes people. No firm is called Example, Jane A DDS.
+_LAST_FIRST = re.compile(
+    r"(?i)(?:(?:de|del|la|las|los|da|dos|di|van|von|der|den|st\.?) ){0,3}"
+    r"[a-z'\u2019-]{2,}(?: (?:jr|sr|ii|iii|iv)\.?)?, (?P<first>[a-z'\u2019-]{2,})"
+    r"(?: [a-z]\.?)?(?:,? (?:dds|dmd|do|md|dc|od|dpm|dvm|cpa|esq|phd|rn|np|lcsw|pe|jr|sr|ii|iii|iv)"
+    r"\.?)*"
+)
+# Words that follow a comma in the name of a firm, as in Cigar Box, The and Plumbing, Heating.
+_AFTER_COMMA = frozenset(
+    "the a an and inc incorporated llc lc ltd limited co company corp corporation lp llp lllp pa "
+    "pc pllc plc psc sc sa srl gmbh ag bv nv ltda ltee inc. llc. ltd. co. corp. of at dba "
+    "attorney attorneys bakery bar bath beer builders cafe catering center church cleaners clinic "
+    "coffee construction consulting contractor contractors cooling deli design dining electric "
+    "electrical engineers excavating farm farms food foods grill grocery hair hardware heating "
+    "homes hospital hotel house hvac inn insurance kitchen landscaping lounge market motel nails "
+    "painting parts pharmacy pizza plumbing pub repair restaurant roofing salon school service "
+    "services shop siding spa spirits steel store supply tire tires towing trucking university "
+    "wheels wine wines".split()
+)
+
+
+def is_person_name(name: str) -> bool:
+    """The name is one person, last name first. Many registers mix them with firms."""
+    found = _LAST_FIRST.fullmatch(name.strip())
+    return found is not None and found["first"].casefold() not in _AFTER_COMMA
+
+
 def _postal_code(text: str | None, country: str | None) -> str | None:
     """Some tables print 50849-9454 as 508499454 or with a blank."""
     if text and country == "US" and (found := re.fullmatch(r"(\d{5})[ -]?(\d{4})", text)):
@@ -389,7 +423,8 @@ def build_listing(
     website, domain = _website(one("website") or "")
     printed_email = one("email")
     email = company_email(printed_email, names[0], domain) if printed_email else None
-    dialed = country or (entry.country[0] if len(entry.country) == 1 else None)
+    # The US and Canada share one code, so a list of both needs no country on the row.
+    dialed = country or (entry.country[0] if alone or {*entry.country} <= {"US", "CA"} else None)
     trades = _trades(entry, row, asked)
     number = [part.split(".")[1] for part in held if part.startswith("license.")]
     parts = [unquote(part) for part in key.split("|")]
@@ -411,6 +446,7 @@ def build_listing(
         },
         "county": county,
         "industries": cast(JsonValue, trades),
+        "bought_data": entry.bought or None,
         "services": cast(JsonValue, list(dict.fromkeys(cells("services")))),
         "license": {part: one(f"license.{part}") for part in number},
         "size": {
@@ -441,17 +477,20 @@ def _filled(value: Any) -> Any:
 def _trades(
     entry: Directory, row: Row, asked: Mapping[str, Any] | None
 ) -> list[dict[str, JsonValue]]:
-    """The trades this row belongs to. Most web pages cannot tell. There the question decides."""
+    """The trades of this row, the asked one first. Without marks on it the question decides."""
     if entry.tells_trades:
         fits = {}
         for code, industry in entry.industries.items():
             node = industry_condition(industry)
-            if node is None or holds(node, row):
+            # The table found the row by its own rules, and many do not count a blank at the end.
+            if node is None or holds(node, row, loose=True):
                 fits[code] = industry
     else:
         whole = {code: ind for code, ind in entry.industries.items() if not ind.where}
         fits = {**whole, **(asked or {})}
-    return [{"naics": code, "words": industry.label} for code, industry in fits.items()]
+    # The trade of the question first, because many firms chose five or more.
+    first = sorted(fits.items(), key=lambda trade: trade[0] not in (asked or {}))
+    return [{"naics": code, "words": industry.label} for code, industry in first]
 
 
 # --------------------------------------------------------------- checks the publisher left to us
@@ -537,30 +576,74 @@ def _close_names(left: Listing, right: Listing) -> bool:
     return False
 
 
-def add_possible_matches(listings: Sequence[Listing]) -> None:
-    """Point rows that may be one company at each other. Rows are never joined."""
+_UNITS = frozenset(("ste", "unit", "apt", "bldg", "building", "fl", "floor", "rm", "room"))
+
+
+def _street_line(listing: Listing) -> str | None:
+    """House number and street without the suite. A post box says nothing about the place."""
+    street = cast(dict[str, str], listing.get("address") or {}).get("street") or ""
+    text = re.sub(r"#.*", "", street.casefold())
+    if not re.search(r"\d", text) or re.match(r"\W*p\.? ?o\.? ?box\b", text):
+        return None
+    words = [_STREET_WORDS.get(word, word) for word in re.findall(r"[a-z0-9]+", text)]
+    end = next((n for n, word in enumerate(words) if n > 1 and word in _UNITS), len(words))
+    return " ".join(words[:end])
+
+
+def add_possible_matches(listings: Sequence[Listing]) -> list[Listing]:
+    """Point rows that may be one company at each other, and put them side by side with the
+    fullest row first. Rows are never joined."""
     groups: dict[tuple[str, ...], list[int]] = {}
+    lines = [_street_line(listing) for listing in listings]
+    phones = [phone(str(listing.get("phone") or "")) for listing in listings]
     for index, listing in enumerate(listings):
-        digits = phone(str(listing.get("phone") or ""))
+        digits = phones[index]
         if digits and not _is_toll_free(digits):
             groups.setdefault(("phone", digits), []).append(index)
         address = cast(dict[str, str], listing.get("address") or {})
-        street, postal = address.get("street"), address.get("postal_code")
-        if street and postal and re.search(r"\d", street):
-            words = re.findall(r"[a-z0-9]+", street.casefold())
-            line = " ".join(_STREET_WORDS.get(word, word) for word in words)
+        city, postal = same_name(address.get("city") or ""), address.get("postal_code")
+        if lines[index] and postal:
             postal = postal.replace(" ", "").upper()
             postal = postal[:5] if re.match(r"\d{5}", postal) else postal
-            groups.setdefault(("street", line, postal), []).append(index)
+            groups.setdefault(("street", str(lines[index]), postal), []).append(index)
+        # The same name in one city or the same website is enough to look twice, as long as the
+        # street and the phone do not differ. Shops of a chain share the name and the site only.
+        if city:
+            for given in {listing["name"], listing.get("trade_name")} - {None}:
+                if words := canonical_tokens(str(given)):
+                    region = address.get("region") or ""
+                    groups.setdefault(("name", *words, city, region), []).append(index)
+        if domain := listing.get("domain"):
+            groups.setdefault(("domain", str(domain)), []).append(index)
     pairs: dict[int, set[int]] = {}
-    for members in groups.values():
-        for at, first in enumerate(members):
-            for second in members[at + 1 :]:
-                if _close_names(listings[first], listings[second]):
-                    pairs.setdefault(first, set()).add(second)
-                    pairs.setdefault(second, set()).add(first)
+    for (kind, *_), members in groups.items():
+        for first, second in combinations(members, 2):
+            if kind in ("name", "domain") and any(
+                None not in (held[first], held[second]) and held[first] != held[second]
+                for held in (lines, phones)
+            ):
+                continue
+            if kind == "name" or _close_names(listings[first], listings[second]):
+                pairs.setdefault(first, set()).add(second)
+                pairs.setdefault(second, set()).add(first)
     for index, others in pairs.items():
         listings[index]["possible_matches"] = [listings[n]["id"] for n in sorted(others)]
+    ordered: list[int] = []
+    for index in range(len(listings)):
+        if index not in ordered:
+            family, new = {index}, {index}
+            while new := {n for one in new for n in pairs.get(one, ())} - family:
+                family |= new
+            ordered += sorted(family, key=lambda n: (*_fullness(listings[n]), n))
+    return [listings[n] for n in ordered]
+
+
+def _fullness(listing: Listing) -> tuple[int, int, int]:
+    """Lowest for the row that says most: ways to reach the company, then size, then the rest."""
+    contacts = sum(has_fact(listing, fact) for fact in ("phone", "website", "email", "street"))
+    groups = (listing.get(name) for name in ("address", "license", "facts", "size"))
+    held = sum(len(group) for group in groups if isinstance(group, dict)) + len(listing)
+    return (-contacts, -has_fact(listing, "size"), -held)
 
 
 # ------------------------------------------------------------------------ reading a directory
@@ -610,6 +693,7 @@ class Read:
     error: PergamonError | None = None
     skipped: str | None = None
     personal_emails: int = 0
+    late: bool = False
     clock: asyncio.Timeout | None = None
 
     @property
@@ -640,6 +724,7 @@ async def collect(
         async with asyncio.timeout(seconds) as read.clock:
             await _collect(read, reader, want, most or read.most_reads)
     except TimeoutError:
+        read.late = True
         # With some pages read, the cursor goes on from there.
         if read.reads == began and not read.listings:
             name = read.entry.id
@@ -724,7 +809,7 @@ def _take(read: Read, reader: Reader, batch: Batch, goal: int, seen: set[str]) -
         if failed := [name for name, node in checks.items() if not holds(node, _shown(entry, row))]:
             read.left_out["not_current" if "active" in failed else "other_industry"] += 1
             continue
-        if not firm:
+        if not firm or (isinstance(item, Built) and is_person_name(str(item.listing["name"]))):
             read.left_out["people"] += 1
             continue
         if isinstance(item, str):
@@ -768,6 +853,10 @@ def _shown(entry: Directory, row: Row) -> Row:
     return {**row, **found}
 
 
+_BOUGHT = (
+    "The publisher bought or copied these rows from a data company. The trade is a guess, so a law "
+    "firm can stand under nursing homes. Staff and sales are estimates."
+)
 _LEFT_OUT = {
     "people": "people, not companies",
     "no_company_name": "no company name",
@@ -808,9 +897,7 @@ def _report(read: Read) -> dict[str, JsonValue]:
         "id": entry.id,
         "name": entry.name,
         "status": status,
-        "trades": cast(
-            JsonValue, [ind.label for ind in read.industries.values()][:_MOST_TRADES]
-        ),
+        "trades": cast(JsonValue, [ind.label for ind in read.industries.values()][:_MOST_TRADES]),
         "wider_trade": _wider_note(read),
         "trade_fit": read.fit if not (read.wider or read.skipped) else None,
         "returned": len(read.listings),
@@ -825,6 +912,7 @@ def _report(read: Read) -> dict[str, JsonValue]:
         "read_up_to": read.where if not state.done else None,
         "pages_read": read.reads if entry.reader in WEB_READERS and read.reads else None,
         "does_not_have": cast(JsonValue, entry.lacks()),
+        "bought_data": _BOUGHT if entry.bought else None,
         "limits": entry.limits,
         "error": read.error.message if read.error else read.skipped,
     }
@@ -850,6 +938,8 @@ class IndustryDirectoriesAdapter(SourceAdapter):
         self._http = http
         self._entries = entries
         self._readers: dict[str, Reader] = {}
+        # Publishers that did not answer in time, and until when that counts.
+        self._slow: dict[str, float] = {}
         super().__init__()
 
     def describe(self) -> ProviderDescriptor:
@@ -930,7 +1020,7 @@ class IndustryDirectoriesAdapter(SourceAdapter):
         if failed and len(failed) == len(tried) and not any(read.listings for read in tried):
             _raise_all(failed, closest)
         listings = [listing for read in reads for listing in read.listings]
-        add_possible_matches(listings)
+        listings = add_possible_matches(listings)
         going = [read for read in reads if not read.state.done and not read.skipped]
         cursor = _pack(options, reads) if going else None
         # A failed directory stays open, so the cursor asks it again.
@@ -1062,24 +1152,32 @@ class IndustryDirectoriesAdapter(SourceAdapter):
         return reads, spare, unfit, near
 
     async def _fill(self, reads: Sequence[Read], limit: int) -> None:
-        """Give each directory an equal share first, then hand spare room to those with more."""
+        """Give each directory a share first, then hand spare room to those with more."""
         waiting = [read for read in reads if not read.skipped and not read.state.done]
-        share, extra = divmod(limit, len(waiting) or 1)
+        shares = _shares([read.entry for read in waiting], limit)
         soon = time.monotonic() + (_SOON_SECONDS if len(waiting) > 1 else _CALL_SECONDS)
         tasks = {}
-        for index, read in enumerate(waiting):
-            if want := share + (index < extra):
+        for read, want in zip(waiting, shares, strict=True):
+            if want:
                 # Nobody waits longer for one large file when other directories answered.
                 alone = len(waiting) == 1 and read.entry.reader == "table_file"
                 seconds = _FILE_SECONDS if alone else _CALL_SECONDS
+                if len(waiting) > 1 and self._slow.get(read.entry.host, 0.0) > time.monotonic():
+                    seconds = _AGAIN_SECONDS
                 read.question = replace(read.question, ends=None if alone else soon)
                 reading = collect(read, self.reader(read.entry), want, seconds=seconds)
                 tasks[asyncio.create_task(reading)] = read
         try:
-            await _until_enough(tasks, soon if len(waiting) > 1 else None)
+            await _until_enough(tasks, soon if len(waiting) > 1 else None, limit)
         finally:
             for task in tasks:
                 task.cancel()
+        for read in tasks.values():
+            # A large file goes on loading, so it is not slow the next time.
+            if read.late and not read.listings and read.entry.reader != "table_file":
+                self._slow[read.entry.host] = time.monotonic() + _SLOW_FOR
+            elif not read.late:
+                self._slow.pop(read.entry.host, None)
         ends = max(soon, time.monotonic()) + _FILL_SECONDS
         for read in waiting:
             room = limit - sum(len(item.listings) for item in waiting)
@@ -1164,9 +1262,13 @@ class IndustryDirectoriesAdapter(SourceAdapter):
         if isinstance(built, str):
             raise UpstreamError(f"{entry.name} sent a row with {_LEFT_OUT[built]}")
         listing = built.listing
+        if is_person_name(str(listing["name"])):
+            raise ResourceNotFound(f"{entry.name} has a person under {key}, not a company")
         if listing["id"] != listing_id:
             raise UpstreamError(f"{entry.name} answered with another company")
         data: dict[str, JsonValue] = {"listing": listing}
+        if entry.bought:
+            data["bought_data"] = _BOUGHT
         if table and current is not None:
             data["current"] = bool(valid)
         if built.personal_email:
@@ -1181,13 +1283,45 @@ class IndustryDirectoriesAdapter(SourceAdapter):
         )
 
 
-async def _until_enough(tasks: Mapping[asyncio.Task[None], Read], soon: float | None) -> None:
-    """Wait for every directory. After ``soon`` stop the slow ones, once another one gave rows."""
+def _shares(entries: Sequence[Directory], limit: int) -> list[int]:
+    """How many rows to ask of each directory. A list with a phone or a website gets twice as many
+    as one without, because a row that nobody can call helps less. Bought data gets one part."""
+    parts = [1 + (any(map(e.holds, _CONTACTS)) and not e.bought) for e in entries]
+    whole = sum(parts) or 1
+    shares = [limit * part // whole for part in parts]
+    # Everyone gets a row, as long as there are enough, and the best lists get what is left.
+    shares = [max(share, 1) for share in shares] if limit >= len(shares) else shares
+    for index in range(len(shares)):
+        shares[index] += sum(shares) < limit
+    while shares and sum(shares) < limit:
+        shares[0] += 1
+    while sum(shares) > limit:
+        shares[shares.index(max(shares))] -= 1
+    return shares
+
+
+def _can_fill(reads: Iterable[Read], limit: int) -> bool:
+    """These directories have the rows for the whole answer, or go on to give them."""
+    held = [read for read in reads if read.listings and not read.error]
+    return sum(len(read.listings) for read in held) >= limit or any(
+        not read.state.done and not read.left_out for read in held
+    )
+
+
+async def _until_enough(
+    tasks: Mapping[asyncio.Task[None], Read], soon: float | None, limit: int
+) -> None:
+    """Wait for every directory. After ``soon`` stop the slow ones, once another one gave rows.
+    Stop them earlier when the others can fill the answer."""
     pending = set(tasks)
+    early = soon - _SOON_SECONDS + _ENOUGH_SECONDS if soon is not None else 0.0
     while pending:
         left = None
         if soon is not None:
-            left = max(0.0, soon - time.monotonic())
+            now = time.monotonic()
+            if early < soon and _can_fill((tasks[t] for t in tasks if t not in pending), limit):
+                soon = early
+            left = max(0.0, soon - now)
             if left == 0 and any(read.listings for read in tasks.values()):
                 for task in pending:
                     clock = tasks[task].clock
@@ -1267,14 +1401,20 @@ def _ranked(
 
 def _order(
     entry: Directory, score: int, place: Place | None, needs: Sequence[str]
-) -> tuple[int, int, int, bool, int, int, str]:
-    """Best first: the trade, the facts asked for, the place, a list kept for a few trades, ways to
-    reach a company and size. A list of every business of a town has more wrong trades."""
+) -> tuple[int, bool, int, int, bool, int, bool, int, str]:
+    """Best first: the trade, registers before bought data, the facts asked for, the place, a list
+    kept for a few trades, ways to reach a company and size. A list of every business of a town has
+    more wrong trades."""
     missing = sum(not entry.holds(need) for need in needs)
     contacts = sum(entry.holds(fact) for fact in _CONTACTS)
     away = _distance(entry, place)
     broad = len(entry.industries) > _MANY_TRADES
-    return (-score, missing, away, broad, -contacts, -(entry.counted or 0), entry.id)
+    # A data company guesses the trade, so the same words prove less there than in a register.
+    sure = score - entry.bought
+    # Next to a list of just this trade, a mixed one is often a copy of it.
+    mixed = len(entry.industries) > _FEW_TRADES
+    size = -(entry.counted or 0)
+    return (-sure, entry.bought, missing, away, broad, -contacts, mixed, size, entry.id)
 
 
 def _distance(entry: Directory, place: Place | None) -> int:
@@ -1513,8 +1653,16 @@ def _notes(
             "No row fits. That does not prove that no such company exists. Try other words or a "
             "wider place."
         )
+    if rough := sum(bool(listing.get("bought_data")) for listing in listings):
+        notes.append(
+            f"{rough} of {len(listings)} rows are from bought data and have bought_data: true. "
+            "The trade is a guess there. Check it by the name or the website."
+        )
     if any(listing.get("possible_matches") for listing in listings):
-        notes.append("possible_matches names rows that may be the same company. Check them.")
+        notes.append(
+            "possible_matches names rows that may be the same company. They stand side by side, "
+            "the fullest first. Check them before you count companies."
+        )
     return notes
 
 
@@ -1703,6 +1851,7 @@ def _readable(
         "does_not_have": cast(JsonValue, entry.lacks()),
         "rows": entry.counted,
         "counted_on": entry.counted_on.isoformat() if entry.counted_on else None,
+        "bought_data": _BOUGHT if entry.bought else None,
         "limits": entry.limits,
         "next": {"provider": PROVIDER, "capability": "listings.search", "options": search},
     }

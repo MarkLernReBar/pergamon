@@ -1,0 +1,7008 @@
+[
+  {
+    "id": "assembly-magazine-buyers-guide",
+    "name": "ASSEMBLY magazine buyers guide",
+    "publisher": "ASSEMBLY, BNP Media",
+    "homepage": "https://www.assemblymag.com/directories/2169-buyers-guide",
+    "kind": "trade_publication",
+    "country": "WORLD",
+    "industries": {
+      "333999": {
+        "words": [
+          "assembly equipment makers",
+          "factory automation equipment makers",
+          "industrial equipment suppliers"
+        ]
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://www.assemblymag.com/directories/2169-buyers-guide",
+    "key_column": {
+      "source": [
+        ".directory-listing__company a@href"
+      ],
+      "pattern": "/listing/([^/?]+)"
+    },
+    "name_column": ".directory-listing__company a",
+    "columns": {
+      "source_url": ".directory-listing__company a@href"
+    },
+    "pages": {
+      "rows": "article.directory-listing",
+      "frame": ".directory-listing-container",
+      "next": "page",
+      "size": 20,
+      "last": ".pagination a:nth-last-of-type(2)",
+      "more": ".pagination a.next_page",
+      "max_per_call": 10
+    },
+    "item": {
+      "url": "https://www.assemblymag.com/directories/2169-buyers-guide/listing/{key}",
+      "columns": {
+        "name": "h1.title, .directory-listing-profile__company-name",
+        "phone": {
+          "source": [
+            ".directory-listing-profile__phone"
+          ],
+          "pattern": "(?:Phone: ?)?(.*\\d.*)"
+        },
+        "website": ".directory-listing-profile__url-link a@href",
+        "address.street": ".directory-listing-profile__address1",
+        "address.city": {
+          "source": [
+            ".directory-listing-profile__city"
+          ],
+          "pattern": "^(.+?),? [A-Z]{2}(?: |$)"
+        },
+        "address.region": {
+          "source": [
+            ".directory-listing-profile__city"
+          ],
+          "pattern": ",? ([A-Z]{2})(?: [\\dA-Z]|$)"
+        },
+        "address.postal_code": {
+          "source": [
+            ".directory-listing-profile__city"
+          ],
+          "pattern": "(\\d{5}(?:-\\d{4})?|[A-Z]\\d[A-Z] \\d[A-Z]\\d)$"
+        },
+        "address.country": ".directory-listing-profile__country"
+      }
+    },
+    "always": [
+      "name"
+    ],
+    "limits": "Suppliers to factories that assemble products. A company chooses to be listed. Address, phone and website are only on the page of one company, so use listings.get, and a place search finds nothing.",
+    "counted": 1294,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "achr-news-hvacr-directory",
+    "name": "ACHR News HVACR directory",
+    "publisher": "ACHR News, BNP Media",
+    "homepage": "https://www.achrnews.com/directories/2937-hvacr-directory",
+    "kind": "trade_publication",
+    "country": "WORLD",
+    "industries": {
+      "333415": {
+        "words": [
+          "HVAC equipment makers",
+          "heating and air conditioning manufacturers",
+          "HVAC suppliers"
+        ],
+        "mixed": true
+      },
+      "423730": {
+        "words": [
+          "HVAC suppliers",
+          "HVAC wholesalers",
+          "HVAC equipment distributors",
+          "HVAC equipment makers"
+        ],
+        "mixed": true
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://www.achrnews.com/directories/2937-hvacr-directory",
+    "key_column": {
+      "source": [
+        ".directory-listing__company a@href"
+      ],
+      "pattern": "/listing/([^/?]+)"
+    },
+    "name_column": ".directory-listing__company a",
+    "columns": {
+      "source_url": ".directory-listing__company a@href"
+    },
+    "pages": {
+      "rows": "article.directory-listing",
+      "frame": ".directory-listing-container",
+      "next": "page",
+      "size": 20,
+      "last": ".pagination a:nth-last-of-type(2)",
+      "more": ".pagination a.next_page",
+      "max_per_call": 10
+    },
+    "item": {
+      "url": "https://www.achrnews.com/directories/2937-hvacr-directory/listing/{key}",
+      "columns": {
+        "name": "h1.title, .directory-listing-profile__company-name",
+        "phone": {
+          "source": [
+            ".directory-listing-profile__phone"
+          ],
+          "pattern": "(?:Phone: ?)?(.*\\d.*)"
+        },
+        "website": ".directory-listing-profile__url-link a@href",
+        "address.street": ".directory-listing-profile__address1",
+        "address.city": {
+          "source": [
+            ".directory-listing-profile__city"
+          ],
+          "pattern": "^(.+?),? [A-Z]{2}(?: |$)"
+        },
+        "address.region": {
+          "source": [
+            ".directory-listing-profile__city"
+          ],
+          "pattern": ",? ([A-Z]{2})(?: [\\dA-Z]|$)"
+        },
+        "address.postal_code": {
+          "source": [
+            ".directory-listing-profile__city"
+          ],
+          "pattern": "(\\d{5}(?:-\\d{4})?|[A-Z]\\d[A-Z] \\d[A-Z]\\d)$"
+        },
+        "address.country": ".directory-listing-profile__country"
+      }
+    },
+    "always": [
+      "name"
+    ],
+    "limits": "Manufacturers, wholesalers and service firms for HVAC and refrigeration contractors in one list, without a mark for the kind. Address, phone and website are only on the page of one company, so use listings.get, and a place search finds nothing.",
+    "counted": 1068,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "stone-world-stone-guide",
+    "name": "Stone World stone guide",
+    "publisher": "Stone World, BNP Media",
+    "homepage": "https://www.stoneworld.com/directories/2169-stone-guide",
+    "kind": "trade_publication",
+    "country": "WORLD",
+    "industries": {
+      "423320": {
+        "words": [
+          "natural stone suppliers",
+          "stone distributors",
+          "stone slab suppliers",
+          "stone machinery makers"
+        ],
+        "mixed": true
+      },
+      "333243": {
+        "words": [
+          "stone machinery makers",
+          "stone cutting equipment suppliers",
+          "natural stone suppliers"
+        ],
+        "mixed": true
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://www.stoneworld.com/directories/2169-stone-guide",
+    "key_column": {
+      "source": [
+        ".directory-listing__company a@href"
+      ],
+      "pattern": "/listing/([^/?]+)"
+    },
+    "name_column": ".directory-listing__company a",
+    "columns": {
+      "source_url": ".directory-listing__company a@href"
+    },
+    "pages": {
+      "rows": "article.directory-listing",
+      "frame": ".directory-listing-container",
+      "next": "page",
+      "size": 20,
+      "last": ".pagination a:nth-last-of-type(2)",
+      "more": ".pagination a.next_page",
+      "max_per_call": 10
+    },
+    "item": {
+      "url": "https://www.stoneworld.com/directories/2169-stone-guide/listing/{key}",
+      "columns": {
+        "name": "h1.title, .directory-listing-profile__company-name",
+        "phone": {
+          "source": [
+            ".directory-listing-profile__phone"
+          ],
+          "pattern": "(?:Phone: ?)?(.*\\d.*)"
+        },
+        "website": ".directory-listing-profile__url-link a@href",
+        "address.street": ".directory-listing-profile__address1",
+        "address.city": {
+          "source": [
+            ".directory-listing-profile__city"
+          ],
+          "pattern": "^(.+?),? [A-Z]{2}(?: |$)"
+        },
+        "address.region": {
+          "source": [
+            ".directory-listing-profile__city"
+          ],
+          "pattern": ",? ([A-Z]{2})(?: [\\dA-Z]|$)"
+        },
+        "address.postal_code": {
+          "source": [
+            ".directory-listing-profile__city"
+          ],
+          "pattern": "(\\d{5}(?:-\\d{4})?|[A-Z]\\d[A-Z] \\d[A-Z]\\d)$"
+        },
+        "address.country": ".directory-listing-profile__country"
+      }
+    },
+    "always": [
+      "name"
+    ],
+    "limits": "Stone, tools and machinery suppliers in one list, without a mark for the kind. Address, phone and website are only on the page of one company, so use listings.get, and a place search finds nothing.",
+    "counted": 310,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "flexible-packaging-buyers-guide",
+    "name": "Flexible packaging buyers guide",
+    "publisher": "Packaging Strategies, BNP Media",
+    "homepage": "https://www.packagingstrategies.com/directories/3784-flexible-packaging-buyer-s-guide",
+    "kind": "trade_publication",
+    "country": "WORLD",
+    "industries": {
+      "326112": {
+        "words": [
+          "flexible packaging suppliers",
+          "flexible packaging makers"
+        ]
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://www.packagingstrategies.com/directories/3784-flexible-packaging-buyer-s-guide",
+    "key_column": {
+      "source": [
+        ".directory-listing__company a@href"
+      ],
+      "pattern": "/listing/([^/?]+)"
+    },
+    "name_column": ".directory-listing__company a",
+    "columns": {
+      "source_url": ".directory-listing__company a@href"
+    },
+    "pages": {
+      "rows": "article.directory-listing",
+      "frame": ".directory-listing-container",
+      "next": "page",
+      "size": 20,
+      "last": ".pagination a:nth-last-of-type(2)",
+      "more": ".pagination a.next_page",
+      "max_per_call": 10
+    },
+    "item": {
+      "url": "https://www.packagingstrategies.com/directories/3784-flexible-packaging-buyer-s-guide/listing/{key}",
+      "columns": {
+        "name": "h1.title, .directory-listing-profile__company-name",
+        "phone": {
+          "source": [
+            ".directory-listing-profile__phone"
+          ],
+          "pattern": "(?:Phone: ?)?(.*\\d.*)"
+        },
+        "website": ".directory-listing-profile__url-link a@href",
+        "address.street": ".directory-listing-profile__address1",
+        "address.city": {
+          "source": [
+            ".directory-listing-profile__city"
+          ],
+          "pattern": "^(.+?),? [A-Z]{2}(?: |$)"
+        },
+        "address.region": {
+          "source": [
+            ".directory-listing-profile__city"
+          ],
+          "pattern": ",? ([A-Z]{2})(?: [\\dA-Z]|$)"
+        },
+        "address.postal_code": {
+          "source": [
+            ".directory-listing-profile__city"
+          ],
+          "pattern": "(\\d{5}(?:-\\d{4})?|[A-Z]\\d[A-Z] \\d[A-Z]\\d)$"
+        },
+        "address.country": ".directory-listing-profile__country"
+      }
+    },
+    "always": [
+      "name"
+    ],
+    "limits": "Suppliers of machines, films and services to flexible packaging makers. A company chooses to be listed. Address, phone and website are only on the page of one company, so use listings.get, and a place search finds nothing.",
+    "counted": 77,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "packaging-strategies-resource-guide",
+    "name": "Packaging Strategies resource guide",
+    "publisher": "Packaging Strategies, BNP Media",
+    "homepage": "https://www.packagingstrategies.com/directories/3133-packaging-strategies-resource-guide",
+    "kind": "trade_publication",
+    "country": "WORLD",
+    "industries": {
+      "333993": {
+        "words": [
+          "packaging machinery makers",
+          "packaging equipment suppliers",
+          "packaging suppliers"
+        ],
+        "mixed": true
+      },
+      "42413": {
+        "words": [
+          "packaging suppliers",
+          "packaging machinery makers"
+        ],
+        "mixed": true
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://www.packagingstrategies.com/directories/3133-packaging-strategies-resource-guide",
+    "key_column": {
+      "source": [
+        ".directory-listing__company a@href"
+      ],
+      "pattern": "/listing/([^/?]+)"
+    },
+    "name_column": ".directory-listing__company a",
+    "columns": {
+      "source_url": ".directory-listing__company a@href"
+    },
+    "pages": {
+      "rows": "article.directory-listing",
+      "frame": ".directory-listing-container",
+      "next": "page",
+      "size": 20,
+      "last": ".pagination a:nth-last-of-type(2)",
+      "more": ".pagination a.next_page",
+      "max_per_call": 10
+    },
+    "item": {
+      "url": "https://www.packagingstrategies.com/directories/3133-packaging-strategies-resource-guide/listing/{key}",
+      "columns": {
+        "name": "h1.title, .directory-listing-profile__company-name",
+        "phone": {
+          "source": [
+            ".directory-listing-profile__phone"
+          ],
+          "pattern": "(?:Phone: ?)?(.*\\d.*)"
+        },
+        "website": ".directory-listing-profile__url-link a@href",
+        "address.street": ".directory-listing-profile__address1",
+        "address.city": {
+          "source": [
+            ".directory-listing-profile__city"
+          ],
+          "pattern": "^(.+?),? [A-Z]{2}(?: |$)"
+        },
+        "address.region": {
+          "source": [
+            ".directory-listing-profile__city"
+          ],
+          "pattern": ",? ([A-Z]{2})(?: [\\dA-Z]|$)"
+        },
+        "address.postal_code": {
+          "source": [
+            ".directory-listing-profile__city"
+          ],
+          "pattern": "(\\d{5}(?:-\\d{4})?|[A-Z]\\d[A-Z] \\d[A-Z]\\d)$"
+        },
+        "address.country": ".directory-listing-profile__country"
+      }
+    },
+    "always": [
+      "name"
+    ],
+    "limits": "Packaging machinery, material and service firms in one list, without a mark for the kind. Address, phone and website are only on the page of one company, so use listings.get, and a place search finds nothing.",
+    "counted": 148,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "walls-ceilings-blue-book",
+    "name": "Walls & Ceilings Blue Book",
+    "publisher": "Walls & Ceilings, BNP Media",
+    "homepage": "https://www.wconline.com/directories/2740-blue-book",
+    "kind": "trade_publication",
+    "country": "WORLD",
+    "industries": {
+      "423390": {
+        "words": [
+          "drywall suppliers",
+          "wall and ceiling product suppliers",
+          "plaster and stucco suppliers"
+        ]
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://www.wconline.com/directories/2740-blue-book",
+    "key_column": {
+      "source": [
+        ".directory-listing__company a@href"
+      ],
+      "pattern": "/listing/([^/?]+)"
+    },
+    "name_column": ".directory-listing__company a",
+    "columns": {
+      "source_url": ".directory-listing__company a@href"
+    },
+    "pages": {
+      "rows": "article.directory-listing",
+      "frame": ".directory-listing-container",
+      "next": "page",
+      "size": 20,
+      "last": ".pagination a:nth-last-of-type(2)",
+      "more": ".pagination a.next_page",
+      "max_per_call": 10
+    },
+    "item": {
+      "url": "https://www.wconline.com/directories/2740-blue-book/listing/{key}",
+      "columns": {
+        "name": "h1.title, .directory-listing-profile__company-name",
+        "phone": {
+          "source": [
+            ".directory-listing-profile__phone"
+          ],
+          "pattern": "(?:Phone: ?)?(.*\\d.*)"
+        },
+        "website": ".directory-listing-profile__url-link a@href",
+        "address.street": ".directory-listing-profile__address1",
+        "address.city": {
+          "source": [
+            ".directory-listing-profile__city"
+          ],
+          "pattern": "^(.+?),? [A-Z]{2}(?: |$)"
+        },
+        "address.region": {
+          "source": [
+            ".directory-listing-profile__city"
+          ],
+          "pattern": ",? ([A-Z]{2})(?: [\\dA-Z]|$)"
+        },
+        "address.postal_code": {
+          "source": [
+            ".directory-listing-profile__city"
+          ],
+          "pattern": "(\\d{5}(?:-\\d{4})?|[A-Z]\\d[A-Z] \\d[A-Z]\\d)$"
+        },
+        "address.country": ".directory-listing-profile__country"
+      }
+    },
+    "always": [
+      "name"
+    ],
+    "limits": "Makers and sellers of wall and ceiling products. They are suppliers, not contractors. Address, phone and website are only on the page of one company, so use listings.get, and a place search finds nothing.",
+    "counted": 143,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "beverage-industry-annual-manual",
+    "name": "Beverage Industry annual manual",
+    "publisher": "Beverage Industry, BNP Media",
+    "homepage": "https://www.bevindustry.com/directories/2686-annual-manual",
+    "kind": "trade_publication",
+    "country": "WORLD",
+    "industries": {
+      "333241": {
+        "words": [
+          "beverage equipment makers",
+          "bottling equipment suppliers",
+          "beverage industry suppliers"
+        ]
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://www.bevindustry.com/directories/2686-annual-manual",
+    "key_column": {
+      "source": [
+        ".directory-listing__company a@href"
+      ],
+      "pattern": "/listing/([^/?]+)"
+    },
+    "name_column": ".directory-listing__company a",
+    "columns": {
+      "source_url": ".directory-listing__company a@href"
+    },
+    "pages": {
+      "rows": "article.directory-listing",
+      "frame": ".directory-listing-container",
+      "next": "page",
+      "size": 20,
+      "last": ".pagination a:nth-last-of-type(2)",
+      "more": ".pagination a.next_page",
+      "max_per_call": 10
+    },
+    "item": {
+      "url": "https://www.bevindustry.com/directories/2686-annual-manual/listing/{key}",
+      "columns": {
+        "name": "h1.title, .directory-listing-profile__company-name",
+        "phone": {
+          "source": [
+            ".directory-listing-profile__phone"
+          ],
+          "pattern": "(?:Phone: ?)?(.*\\d.*)"
+        },
+        "website": ".directory-listing-profile__url-link a@href",
+        "address.street": ".directory-listing-profile__address1",
+        "address.city": {
+          "source": [
+            ".directory-listing-profile__city"
+          ],
+          "pattern": "^(.+?),? [A-Z]{2}(?: |$)"
+        },
+        "address.region": {
+          "source": [
+            ".directory-listing-profile__city"
+          ],
+          "pattern": ",? ([A-Z]{2})(?: [\\dA-Z]|$)"
+        },
+        "address.postal_code": {
+          "source": [
+            ".directory-listing-profile__city"
+          ],
+          "pattern": "(\\d{5}(?:-\\d{4})?|[A-Z]\\d[A-Z] \\d[A-Z]\\d)$"
+        },
+        "address.country": ".directory-listing-profile__country"
+      }
+    },
+    "always": [
+      "name"
+    ],
+    "limits": "Suppliers to beverage makers. They are not beverage makers themselves. Address, phone and website are only on the page of one company, so use listings.get, and a place search finds nothing.",
+    "counted": 102,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "snack-bakery-buyers-guide",
+    "name": "Snack Food & Wholesale Bakery buyers guide",
+    "publisher": "Snack Food & Wholesale Bakery, BNP Media",
+    "homepage": "https://www.snackandbakery.com/directories/2169-buyer-s-guide",
+    "kind": "trade_publication",
+    "country": "WORLD",
+    "industries": {
+      "333241": {
+        "words": [
+          "snack equipment makers",
+          "bakery equipment makers",
+          "snack ingredient suppliers"
+        ]
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://www.snackandbakery.com/directories/2169-buyer-s-guide",
+    "key_column": {
+      "source": [
+        ".directory-listing__company a@href"
+      ],
+      "pattern": "/listing/([^/?]+)"
+    },
+    "name_column": ".directory-listing__company a",
+    "columns": {
+      "source_url": ".directory-listing__company a@href"
+    },
+    "pages": {
+      "rows": "article.directory-listing",
+      "frame": ".directory-listing-container",
+      "next": "page",
+      "size": 20,
+      "last": ".pagination a:nth-last-of-type(2)",
+      "more": ".pagination a.next_page",
+      "max_per_call": 10
+    },
+    "item": {
+      "url": "https://www.snackandbakery.com/directories/2169-buyer-s-guide/listing/{key}",
+      "columns": {
+        "name": "h1.title, .directory-listing-profile__company-name",
+        "phone": {
+          "source": [
+            ".directory-listing-profile__phone"
+          ],
+          "pattern": "(?:Phone: ?)?(.*\\d.*)"
+        },
+        "website": ".directory-listing-profile__url-link a@href",
+        "address.street": ".directory-listing-profile__address1",
+        "address.city": {
+          "source": [
+            ".directory-listing-profile__city"
+          ],
+          "pattern": "^(.+?),? [A-Z]{2}(?: |$)"
+        },
+        "address.region": {
+          "source": [
+            ".directory-listing-profile__city"
+          ],
+          "pattern": ",? ([A-Z]{2})(?: [\\dA-Z]|$)"
+        },
+        "address.postal_code": {
+          "source": [
+            ".directory-listing-profile__city"
+          ],
+          "pattern": "(\\d{5}(?:-\\d{4})?|[A-Z]\\d[A-Z] \\d[A-Z]\\d)$"
+        },
+        "address.country": ".directory-listing-profile__country"
+      }
+    },
+    "always": [
+      "name"
+    ],
+    "limits": "Suppliers of machines, ingredients and packaging to snack makers and bakeries. Address, phone and website are only on the page of one company, so use listings.get, and a place search finds nothing.",
+    "counted": 158,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "national-provisioner-source-book",
+    "name": "National Provisioner source book",
+    "publisher": "The National Provisioner, BNP Media",
+    "homepage": "https://www.provisioneronline.com/directories/2169-source-book",
+    "kind": "trade_publication",
+    "country": "WORLD",
+    "industries": {
+      "333241": {
+        "words": [
+          "meat processing suppliers",
+          "meat processing equipment makers"
+        ]
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://www.provisioneronline.com/directories/2169-source-book",
+    "key_column": {
+      "source": [
+        ".directory-listing__company a@href"
+      ],
+      "pattern": "/listing/([^/?]+)"
+    },
+    "name_column": ".directory-listing__company a",
+    "columns": {
+      "source_url": ".directory-listing__company a@href"
+    },
+    "pages": {
+      "rows": "article.directory-listing",
+      "frame": ".directory-listing-container",
+      "next": "page",
+      "size": 20,
+      "last": ".pagination a:nth-last-of-type(2)",
+      "more": ".pagination a.next_page",
+      "max_per_call": 10
+    },
+    "item": {
+      "url": "https://www.provisioneronline.com/directories/2169-source-book/listing/{key}",
+      "columns": {
+        "name": "h1.title, .directory-listing-profile__company-name",
+        "phone": {
+          "source": [
+            ".directory-listing-profile__phone"
+          ],
+          "pattern": "(?:Phone: ?)?(.*\\d.*)"
+        },
+        "website": ".directory-listing-profile__url-link a@href",
+        "address.street": ".directory-listing-profile__address1",
+        "address.city": {
+          "source": [
+            ".directory-listing-profile__city"
+          ],
+          "pattern": "^(.+?),? [A-Z]{2}(?: |$)"
+        },
+        "address.region": {
+          "source": [
+            ".directory-listing-profile__city"
+          ],
+          "pattern": ",? ([A-Z]{2})(?: [\\dA-Z]|$)"
+        },
+        "address.postal_code": {
+          "source": [
+            ".directory-listing-profile__city"
+          ],
+          "pattern": "(\\d{5}(?:-\\d{4})?|[A-Z]\\d[A-Z] \\d[A-Z]\\d)$"
+        },
+        "address.country": ".directory-listing-profile__country"
+      }
+    },
+    "always": [
+      "name"
+    ],
+    "limits": "Suppliers to meat and poultry processors. Address, phone and website are only on the page of one company, so use listings.get, and a place search finds nothing.",
+    "counted": 100,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "restoration-remediation-buyers-guide",
+    "name": "Restoration & Remediation buyers guide",
+    "publisher": "Restoration & Remediation, BNP Media",
+    "homepage": "https://www.randrmagonline.com/directories/2169-buyer-s-guide",
+    "kind": "trade_publication",
+    "country": "WORLD",
+    "industries": {
+      "423850": {
+        "words": [
+          "restoration suppliers",
+          "restoration equipment suppliers",
+          "carpet cleaning equipment suppliers"
+        ]
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://www.randrmagonline.com/directories/2169-buyer-s-guide",
+    "key_column": {
+      "source": [
+        ".directory-listing__company a@href"
+      ],
+      "pattern": "/listing/([^/?]+)"
+    },
+    "name_column": ".directory-listing__company a",
+    "columns": {
+      "source_url": ".directory-listing__company a@href"
+    },
+    "pages": {
+      "rows": "article.directory-listing",
+      "frame": ".directory-listing-container",
+      "next": "page",
+      "size": 20,
+      "last": ".pagination a:nth-last-of-type(2)",
+      "more": ".pagination a.next_page",
+      "max_per_call": 10
+    },
+    "item": {
+      "url": "https://www.randrmagonline.com/directories/2169-buyer-s-guide/listing/{key}",
+      "columns": {
+        "name": "h1.title, .directory-listing-profile__company-name",
+        "phone": {
+          "source": [
+            ".directory-listing-profile__phone"
+          ],
+          "pattern": "(?:Phone: ?)?(.*\\d.*)"
+        },
+        "website": ".directory-listing-profile__url-link a@href",
+        "address.street": ".directory-listing-profile__address1",
+        "address.city": {
+          "source": [
+            ".directory-listing-profile__city"
+          ],
+          "pattern": "^(.+?),? [A-Z]{2}(?: |$)"
+        },
+        "address.region": {
+          "source": [
+            ".directory-listing-profile__city"
+          ],
+          "pattern": ",? ([A-Z]{2})(?: [\\dA-Z]|$)"
+        },
+        "address.postal_code": {
+          "source": [
+            ".directory-listing-profile__city"
+          ],
+          "pattern": "(\\d{5}(?:-\\d{4})?|[A-Z]\\d[A-Z] \\d[A-Z]\\d)$"
+        },
+        "address.country": ".directory-listing-profile__country"
+      }
+    },
+    "always": [
+      "name"
+    ],
+    "limits": "Suppliers to restoration and cleaning contractors. They are not restoration contractors. Address, phone and website are only on the page of one company, so use listings.get, and a place search finds nothing.",
+    "counted": 79,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "sdm-security-buyers-guide",
+    "name": "SDM security buyers guide",
+    "publisher": "SDM Magazine, BNP Media",
+    "homepage": "https://www.sdmmag.com/directories/2169-buyers-guide",
+    "kind": "trade_publication",
+    "country": "WORLD",
+    "industries": {
+      "334290": {
+        "words": [
+          "security product makers",
+          "alarm equipment makers",
+          "security equipment suppliers"
+        ]
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://www.sdmmag.com/directories/2169-buyers-guide",
+    "key_column": {
+      "source": [
+        ".directory-listing__company a@href"
+      ],
+      "pattern": "/listing/([^/?]+)"
+    },
+    "name_column": ".directory-listing__company a",
+    "columns": {
+      "source_url": ".directory-listing__company a@href"
+    },
+    "pages": {
+      "rows": "article.directory-listing",
+      "frame": ".directory-listing-container",
+      "next": "page",
+      "size": 20,
+      "last": ".pagination a:nth-last-of-type(2)",
+      "more": ".pagination a.next_page",
+      "max_per_call": 10
+    },
+    "item": {
+      "url": "https://www.sdmmag.com/directories/2169-buyers-guide/listing/{key}",
+      "columns": {
+        "name": "h1.title, .directory-listing-profile__company-name",
+        "phone": {
+          "source": [
+            ".directory-listing-profile__phone"
+          ],
+          "pattern": "(?:Phone: ?)?(.*\\d.*)"
+        },
+        "website": ".directory-listing-profile__url-link a@href",
+        "address.street": ".directory-listing-profile__address1",
+        "address.city": {
+          "source": [
+            ".directory-listing-profile__city"
+          ],
+          "pattern": "^(.+?),? [A-Z]{2}(?: |$)"
+        },
+        "address.region": {
+          "source": [
+            ".directory-listing-profile__city"
+          ],
+          "pattern": ",? ([A-Z]{2})(?: [\\dA-Z]|$)"
+        },
+        "address.postal_code": {
+          "source": [
+            ".directory-listing-profile__city"
+          ],
+          "pattern": "(\\d{5}(?:-\\d{4})?|[A-Z]\\d[A-Z] \\d[A-Z]\\d)$"
+        },
+        "address.country": ".directory-listing-profile__country"
+      }
+    },
+    "always": [
+      "name"
+    ],
+    "limits": "Makers and sellers of security products, with some monitoring firms among them. Address, phone and website are only on the page of one company, so use listings.get, and a place search finds nothing.",
+    "counted": 73,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "dairy-foods-buyers-guide",
+    "name": "Dairy Foods buyers guide",
+    "publisher": "Dairy Foods, BNP Media",
+    "homepage": "https://www.dairyfoods.com/directories/2169-buyer-s-guide",
+    "kind": "trade_publication",
+    "country": "WORLD",
+    "industries": {
+      "333241": {
+        "words": [
+          "dairy equipment suppliers",
+          "dairy processing equipment makers",
+          "dairy ingredient suppliers"
+        ]
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://www.dairyfoods.com/directories/2169-buyer-s-guide",
+    "key_column": {
+      "source": [
+        ".directory-listing__company a@href"
+      ],
+      "pattern": "/listing/([^/?]+)"
+    },
+    "name_column": ".directory-listing__company a",
+    "columns": {
+      "source_url": ".directory-listing__company a@href"
+    },
+    "pages": {
+      "rows": "article.directory-listing",
+      "frame": ".directory-listing-container",
+      "next": "page",
+      "size": 20,
+      "last": ".pagination a:nth-last-of-type(2)",
+      "more": ".pagination a.next_page",
+      "max_per_call": 10
+    },
+    "item": {
+      "url": "https://www.dairyfoods.com/directories/2169-buyer-s-guide/listing/{key}",
+      "columns": {
+        "name": "h1.title, .directory-listing-profile__company-name",
+        "phone": {
+          "source": [
+            ".directory-listing-profile__phone"
+          ],
+          "pattern": "(?:Phone: ?)?(.*\\d.*)"
+        },
+        "website": ".directory-listing-profile__url-link a@href",
+        "address.street": ".directory-listing-profile__address1",
+        "address.city": {
+          "source": [
+            ".directory-listing-profile__city"
+          ],
+          "pattern": "^(.+?),? [A-Z]{2}(?: |$)"
+        },
+        "address.region": {
+          "source": [
+            ".directory-listing-profile__city"
+          ],
+          "pattern": ",? ([A-Z]{2})(?: [\\dA-Z]|$)"
+        },
+        "address.postal_code": {
+          "source": [
+            ".directory-listing-profile__city"
+          ],
+          "pattern": "(\\d{5}(?:-\\d{4})?|[A-Z]\\d[A-Z] \\d[A-Z]\\d)$"
+        },
+        "address.country": ".directory-listing-profile__country"
+      }
+    },
+    "always": [
+      "name"
+    ],
+    "limits": "Suppliers to dairy processors. Address, phone and website are only on the page of one company, so use listings.get, and a place search finds nothing.",
+    "counted": 199,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "bake-redbook",
+    "name": "bake RedBook of bakeries",
+    "publisher": "bake magazine, Sosland Publishing",
+    "homepage": "https://www.bakingbusiness.com/directories/1311-bake-redbook",
+    "kind": "trade_publication",
+    "country": [
+      "US",
+      "CA"
+    ],
+    "industries": {
+      "3118": {
+        "words": [
+          "bakeries",
+          "wholesale bakeries",
+          "commercial bakeries",
+          "bakery suppliers"
+        ],
+        "mixed": true
+      },
+      "424490": {
+        "words": [
+          "bakery suppliers",
+          "bakery distributors",
+          "bakeries"
+        ],
+        "mixed": true
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://www.bakingbusiness.com/directories/1311-bake-redbook",
+    "key_column": {
+      "source": [
+        ".directory-listing__company a@href"
+      ],
+      "pattern": "/listing/([^/?]+)"
+    },
+    "name_column": {
+      "source": [
+        ".directory-listing__company a"
+      ],
+      "pattern": "^(.*?)(?: \\([^()]*\\))?$"
+    },
+    "columns": {
+      "source_url": ".directory-listing__company a@href",
+      "address.city": {
+        "source": [
+          ".directory-listing__company a"
+        ],
+        "pattern": "\\(([^(),]+), [A-Z]{2}\\)$"
+      },
+      "address.region": {
+        "source": [
+          ".directory-listing__company a"
+        ],
+        "pattern": ", ([A-Z]{2})\\)$"
+      }
+    },
+    "pages": {
+      "rows": "article.directory-listing",
+      "frame": ".directory-listing-container",
+      "next": "page",
+      "size": 20,
+      "last": ".pagination a:nth-last-of-type(2)",
+      "more": ".pagination a.next_page",
+      "max_per_call": 10
+    },
+    "item": {
+      "url": "https://www.bakingbusiness.com/directories/1311-bake-redbook/listing/{key}",
+      "columns": {
+        "name": "h1.title, .directory-listing-profile__company-name",
+        "phone": {
+          "source": [
+            ".directory-listing-profile__phone"
+          ],
+          "pattern": "(?:Phone: ?)?(.*\\d.*)"
+        },
+        "website": ".directory-listing-profile__url-link a@href",
+        "address.street": ".directory-listing-profile__address1",
+        "address.city": {
+          "source": [
+            ".directory-listing-profile__city"
+          ],
+          "pattern": "^(.+?),? [A-Z]{2}(?: |$)"
+        },
+        "address.region": {
+          "source": [
+            ".directory-listing-profile__city"
+          ],
+          "pattern": ",? ([A-Z]{2})(?: [\\dA-Z]|$)"
+        },
+        "address.postal_code": {
+          "source": [
+            ".directory-listing-profile__city"
+          ],
+          "pattern": "(\\d{5}(?:-\\d{4})?|[A-Z]\\d[A-Z] \\d[A-Z]\\d)$"
+        },
+        "address.country": ".directory-listing-profile__country"
+      }
+    },
+    "always": [
+      "name"
+    ],
+    "limits": "Bakeries, their suppliers and distributors in one list, without a mark for the kind. Phone, website and street are on the page of one company, so use listings.get.",
+    "counted": 1918,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "baking-snack-directory",
+    "name": "Baking & Snack directory of bakers",
+    "publisher": "Baking & Snack, Sosland Publishing",
+    "homepage": "https://www.bakingbusiness.com/directories/1316-baking-snack",
+    "kind": "trade_publication",
+    "country": [
+      "US",
+      "CA"
+    ],
+    "industries": {
+      "311812": {
+        "words": [
+          "commercial bakeries",
+          "wholesale bakeries",
+          "bakeries",
+          "snack makers"
+        ],
+        "mixed": true
+      },
+      "311919": {
+        "words": [
+          "snack makers",
+          "snack food manufacturers",
+          "commercial bakeries"
+        ],
+        "mixed": true
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://www.bakingbusiness.com/directories/1316-baking-snack",
+    "key_column": {
+      "source": [
+        ".directory-listing__company a@href"
+      ],
+      "pattern": "/listing/([^/?]+)"
+    },
+    "name_column": {
+      "source": [
+        ".directory-listing__company a"
+      ],
+      "pattern": "^(.*?)(?: \\([^()]*\\))?$"
+    },
+    "columns": {
+      "source_url": ".directory-listing__company a@href",
+      "address.city": {
+        "source": [
+          ".directory-listing__company a"
+        ],
+        "pattern": "\\(([^(),]+), [A-Z]{2}\\)$"
+      },
+      "address.region": {
+        "source": [
+          ".directory-listing__company a"
+        ],
+        "pattern": ", ([A-Z]{2})\\)$"
+      }
+    },
+    "pages": {
+      "rows": "article.directory-listing",
+      "frame": ".directory-listing-container",
+      "next": "page",
+      "size": 20,
+      "last": ".pagination a:nth-last-of-type(2)",
+      "more": ".pagination a.next_page",
+      "max_per_call": 10
+    },
+    "item": {
+      "url": "https://www.bakingbusiness.com/directories/1316-baking-snack/listing/{key}",
+      "columns": {
+        "name": "h1.title, .directory-listing-profile__company-name",
+        "phone": {
+          "source": [
+            ".directory-listing-profile__phone"
+          ],
+          "pattern": "(?:Phone: ?)?(.*\\d.*)"
+        },
+        "website": ".directory-listing-profile__url-link a@href",
+        "address.street": ".directory-listing-profile__address1",
+        "address.city": {
+          "source": [
+            ".directory-listing-profile__city"
+          ],
+          "pattern": "^(.+?),? [A-Z]{2}(?: |$)"
+        },
+        "address.region": {
+          "source": [
+            ".directory-listing-profile__city"
+          ],
+          "pattern": ",? ([A-Z]{2})(?: [\\dA-Z]|$)"
+        },
+        "address.postal_code": {
+          "source": [
+            ".directory-listing-profile__city"
+          ],
+          "pattern": "(\\d{5}(?:-\\d{4})?|[A-Z]\\d[A-Z] \\d[A-Z]\\d)$"
+        },
+        "address.country": ".directory-listing-profile__country"
+      }
+    },
+    "always": [
+      "name"
+    ],
+    "limits": "Industrial bakeries and snack makers. A firm has one row for each plant, so some names come twice. Phone, website and street are on the page of one company, so use listings.get.",
+    "counted": 1409,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "baking-snack-buyers-guide",
+    "name": "Baking & Snack buyers guide",
+    "publisher": "Baking & Snack, Sosland Publishing",
+    "homepage": "https://www.bakingbusiness.com/directories/1331-baking-snack-buyers-guide",
+    "kind": "trade_publication",
+    "country": [
+      "US",
+      "CA"
+    ],
+    "industries": {
+      "333241": {
+        "words": [
+          "bakery equipment makers",
+          "bakery equipment suppliers",
+          "bakery ingredient suppliers"
+        ],
+        "mixed": true
+      },
+      "311942": {
+        "words": [
+          "bakery ingredient suppliers",
+          "bakery equipment makers"
+        ],
+        "mixed": true
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://www.bakingbusiness.com/directories/1331-baking-snack-buyers-guide",
+    "key_column": {
+      "source": [
+        ".directory-listing__company a@href"
+      ],
+      "pattern": "/listing/([^/?]+)"
+    },
+    "name_column": {
+      "source": [
+        ".directory-listing__company a"
+      ],
+      "pattern": "^(.*?)(?: \\([^()]*\\))?$"
+    },
+    "columns": {
+      "source_url": ".directory-listing__company a@href",
+      "address.city": {
+        "source": [
+          ".directory-listing__company a"
+        ],
+        "pattern": "\\(([^(),]+), [A-Z]{2}\\)$"
+      },
+      "address.region": {
+        "source": [
+          ".directory-listing__company a"
+        ],
+        "pattern": ", ([A-Z]{2})\\)$"
+      }
+    },
+    "pages": {
+      "rows": "article.directory-listing",
+      "frame": ".directory-listing-container",
+      "next": "page",
+      "size": 20,
+      "last": ".pagination a:nth-last-of-type(2)",
+      "more": ".pagination a.next_page",
+      "max_per_call": 10
+    },
+    "item": {
+      "url": "https://www.bakingbusiness.com/directories/1331-baking-snack-buyers-guide/listing/{key}",
+      "columns": {
+        "name": "h1.title, .directory-listing-profile__company-name",
+        "phone": {
+          "source": [
+            ".directory-listing-profile__phone"
+          ],
+          "pattern": "(?:Phone: ?)?(.*\\d.*)"
+        },
+        "website": ".directory-listing-profile__url-link a@href",
+        "address.street": ".directory-listing-profile__address1",
+        "address.city": {
+          "source": [
+            ".directory-listing-profile__city"
+          ],
+          "pattern": "^(.+?),? [A-Z]{2}(?: |$)"
+        },
+        "address.region": {
+          "source": [
+            ".directory-listing-profile__city"
+          ],
+          "pattern": ",? ([A-Z]{2})(?: [\\dA-Z]|$)"
+        },
+        "address.postal_code": {
+          "source": [
+            ".directory-listing-profile__city"
+          ],
+          "pattern": "(\\d{5}(?:-\\d{4})?|[A-Z]\\d[A-Z] \\d[A-Z]\\d)$"
+        },
+        "address.country": ".directory-listing-profile__country"
+      }
+    },
+    "always": [
+      "name"
+    ],
+    "limits": "Equipment, ingredient and packaging suppliers to bakers in one list, without a mark for the kind. Phone, website and street are on the page of one company, so use listings.get.",
+    "counted": 665,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "meat-poultry-red-book",
+    "name": "Meat + Poultry Red Book of suppliers",
+    "publisher": "MEAT+POULTRY, Sosland Publishing",
+    "homepage": "https://www.meatpoultry.com/directories/334-meat-poultry-red-book",
+    "kind": "trade_publication",
+    "country": [
+      "US",
+      "CA"
+    ],
+    "industries": {
+      "333241": {
+        "words": [
+          "food equipment manufacturers",
+          "meat processing suppliers",
+          "meat processing equipment makers"
+        ]
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://www.meatpoultry.com/directories/334-meat-poultry-red-book",
+    "key_column": {
+      "source": [
+        ".directory-listing__company a@href"
+      ],
+      "pattern": "/listing/([^/?]+)"
+    },
+    "name_column": {
+      "source": [
+        ".directory-listing__company a"
+      ],
+      "pattern": "^(.*?)(?: \\([^()]*\\))?$"
+    },
+    "columns": {
+      "source_url": ".directory-listing__company a@href",
+      "address.city": {
+        "source": [
+          ".directory-listing__company a"
+        ],
+        "pattern": "\\(([^(),]+), [A-Z]{2}\\)$"
+      },
+      "address.region": {
+        "source": [
+          ".directory-listing__company a"
+        ],
+        "pattern": ", ([A-Z]{2})\\)$"
+      }
+    },
+    "pages": {
+      "rows": "article.directory-listing",
+      "frame": ".directory-listing-container",
+      "next": "page",
+      "size": 20,
+      "last": ".pagination a:nth-last-of-type(2)",
+      "more": ".pagination a.next_page",
+      "max_per_call": 10
+    },
+    "item": {
+      "url": "https://www.meatpoultry.com/directories/334-meat-poultry-red-book/listing/{key}",
+      "columns": {
+        "name": "h1.title, .directory-listing-profile__company-name",
+        "phone": {
+          "source": [
+            ".directory-listing-profile__phone"
+          ],
+          "pattern": "(?:Phone: ?)?(.*\\d.*)"
+        },
+        "website": ".directory-listing-profile__url-link a@href",
+        "address.street": ".directory-listing-profile__address1",
+        "address.city": {
+          "source": [
+            ".directory-listing-profile__city"
+          ],
+          "pattern": "^(.+?),? [A-Z]{2}(?: |$)"
+        },
+        "address.region": {
+          "source": [
+            ".directory-listing-profile__city"
+          ],
+          "pattern": ",? ([A-Z]{2})(?: [\\dA-Z]|$)"
+        },
+        "address.postal_code": {
+          "source": [
+            ".directory-listing-profile__city"
+          ],
+          "pattern": "(\\d{5}(?:-\\d{4})?|[A-Z]\\d[A-Z] \\d[A-Z]\\d)$"
+        },
+        "address.country": ".directory-listing-profile__country"
+      }
+    },
+    "always": [
+      "name"
+    ],
+    "limits": "Suppliers to meat and poultry processors. They are not meat processors. Phone, website and street are on the page of one company, so use listings.get.",
+    "counted": 495,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "pet-food-processing-buyers-guide",
+    "name": "Pet Food Processing buyers guide",
+    "publisher": "Pet Food Processing, Sosland Publishing",
+    "homepage": "https://www.petfoodprocessing.net/directories/505-pfp-buyers-guide",
+    "kind": "trade_publication",
+    "country": [
+      "US",
+      "CA"
+    ],
+    "industries": {
+      "333241": {
+        "words": [
+          "pet food suppliers",
+          "pet food equipment makers",
+          "pet food ingredient suppliers"
+        ]
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://www.petfoodprocessing.net/directories/505-pfp-buyers-guide",
+    "key_column": {
+      "source": [
+        ".directory-listing__company a@href"
+      ],
+      "pattern": "/listing/([^/?]+)"
+    },
+    "name_column": {
+      "source": [
+        ".directory-listing__company a"
+      ],
+      "pattern": "^(.*?)(?: \\([^()]*\\))?$"
+    },
+    "columns": {
+      "source_url": ".directory-listing__company a@href",
+      "address.city": {
+        "source": [
+          ".directory-listing__company a"
+        ],
+        "pattern": "\\(([^(),]+), [A-Z]{2}\\)$"
+      },
+      "address.region": {
+        "source": [
+          ".directory-listing__company a"
+        ],
+        "pattern": ", ([A-Z]{2})\\)$"
+      }
+    },
+    "pages": {
+      "rows": "article.directory-listing",
+      "frame": ".directory-listing-container",
+      "next": "page",
+      "size": 20,
+      "last": ".pagination a:nth-last-of-type(2)",
+      "more": ".pagination a.next_page",
+      "max_per_call": 10
+    },
+    "item": {
+      "url": "https://www.petfoodprocessing.net/directories/505-pfp-buyers-guide/listing/{key}",
+      "columns": {
+        "name": "h1.title, .directory-listing-profile__company-name",
+        "phone": {
+          "source": [
+            ".directory-listing-profile__phone"
+          ],
+          "pattern": "(?:Phone: ?)?(.*\\d.*)"
+        },
+        "website": ".directory-listing-profile__url-link a@href",
+        "address.street": ".directory-listing-profile__address1",
+        "address.city": {
+          "source": [
+            ".directory-listing-profile__city"
+          ],
+          "pattern": "^(.+?),? [A-Z]{2}(?: |$)"
+        },
+        "address.region": {
+          "source": [
+            ".directory-listing-profile__city"
+          ],
+          "pattern": ",? ([A-Z]{2})(?: [\\dA-Z]|$)"
+        },
+        "address.postal_code": {
+          "source": [
+            ".directory-listing-profile__city"
+          ],
+          "pattern": "(\\d{5}(?:-\\d{4})?|[A-Z]\\d[A-Z] \\d[A-Z]\\d)$"
+        },
+        "address.country": ".directory-listing-profile__country"
+      }
+    },
+    "always": [
+      "name"
+    ],
+    "limits": "Suppliers to pet food makers. They are not pet food makers. Phone, website and street are on the page of one company, so use listings.get.",
+    "counted": 237,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "compositesworld-suppliers",
+    "name": "CompositesWorld supplier directory",
+    "publisher": "CompositesWorld, Gardner Business Media",
+    "homepage": "https://www.compositesworld.com/suppliers",
+    "kind": "trade_publication",
+    "country": "WORLD",
+    "industries": {
+      "325211": {
+        "words": [
+          "composites suppliers",
+          "composite material suppliers",
+          "resin and fiber suppliers",
+          "composites equipment makers"
+        ],
+        "mixed": true
+      },
+      "333248": {
+        "words": [
+          "composites equipment makers",
+          "composites suppliers"
+        ],
+        "mixed": true
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://www.compositesworld.com/suppliers",
+    "key_column": {
+      "source": [
+        "h2 a@href"
+      ],
+      "pattern": "/suppliers/([^/?#]+)"
+    },
+    "name_column": "h2 a",
+    "columns": {
+      "address.city": {
+        "source": [
+          "span.fw-bold"
+        ],
+        "pattern": "^([^,]+)"
+      },
+      "address.region": {
+        "source": [
+          "span.fw-bold"
+        ],
+        "pattern": ", ([A-Z]{2,3})$"
+      },
+      "source_url": "h2 a@href"
+    },
+    "pages": {
+      "rows": "article.category-company-list, .product-companies-list article",
+      "frame": ".product-companies-list, form#filterForm",
+      "next": "page",
+      "size": 20,
+      "params": {
+        "isFeaturedOnly": "false"
+      },
+      "total": "text:([\\d,]+) filtered results",
+      "filters": {
+        "query": {
+          "param": "qname",
+          "loose": true
+        },
+        "region": {
+          "param": "qlocation",
+          "style": "code",
+          "loose": true
+        }
+      },
+      "max_per_call": 10
+    },
+    "item": {
+      "url": "https://www.compositesworld.com/suppliers/{key}",
+      "columns": {
+        "name": ".showroom-nav h1",
+        "phone": {
+          "source": [
+            ".showroom-header p > span"
+          ],
+          "pattern": "(\\+?[\\d(][\\d(). x-]{8,})"
+        },
+        "email": ".showroom-header p a[href^=mailto]",
+        "website": ".showroom-header p a.fw-bold@href",
+        "address.street": {
+          "source": [
+            "script[type=\"application/ld+json\"]"
+          ],
+          "pattern": "\"streetAddress\"\\s*:\\s*\"([^\"]+)\""
+        },
+        "address.city": {
+          "source": [
+            "script[type=\"application/ld+json\"]"
+          ],
+          "pattern": "\"addressLocality\"\\s*:\\s*\"([^\"]+)\""
+        },
+        "address.region": {
+          "source": [
+            "script[type=\"application/ld+json\"]"
+          ],
+          "pattern": "\"addressRegion\"\\s*:\\s*\"([^\"]+)\""
+        },
+        "address.postal_code": {
+          "source": [
+            "script[type=\"application/ld+json\"]"
+          ],
+          "pattern": "\"postalCode\"\\s*:\\s*\"([^\"]+)\""
+        },
+        "address.country": {
+          "source": [
+            "script[type=\"application/ld+json\"]"
+          ],
+          "pattern": "\"addressCountry\"\\s*:\\s*\"([^\"]+)\""
+        }
+      }
+    },
+    "always": [
+      "name"
+    ],
+    "limits": "Suppliers of materials, machines and services to makers of composite parts, without a mark for the kind. City and state come with each row, but no country. Phone, email, website and street are on the page of one company, so use listings.get.",
+    "counted": 2020,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "moldmaking-technology-suppliers",
+    "name": "MoldMaking Technology supplier directory",
+    "publisher": "MoldMaking Technology, Gardner Business Media",
+    "homepage": "https://www.moldmakingtechnology.com/suppliers",
+    "kind": "trade_publication",
+    "country": "WORLD",
+    "industries": {
+      "333511": {
+        "words": [
+          "mold making suppliers",
+          "mold makers",
+          "mold component suppliers"
+        ]
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://www.moldmakingtechnology.com/suppliers",
+    "key_column": {
+      "source": [
+        "h2 a@href"
+      ],
+      "pattern": "/suppliers/([^/?#]+)"
+    },
+    "name_column": "h2 a",
+    "columns": {
+      "address.city": {
+        "source": [
+          "span.fw-bold"
+        ],
+        "pattern": "^([^,]+)"
+      },
+      "address.region": {
+        "source": [
+          "span.fw-bold"
+        ],
+        "pattern": ", ([A-Z]{2,3})$"
+      },
+      "source_url": "h2 a@href"
+    },
+    "pages": {
+      "rows": "article.category-company-list, .product-companies-list article",
+      "frame": ".product-companies-list, form#filterForm",
+      "next": "page",
+      "size": 20,
+      "params": {
+        "isFeaturedOnly": "false"
+      },
+      "total": "text:([\\d,]+) filtered results",
+      "filters": {
+        "query": {
+          "param": "qname",
+          "loose": true
+        },
+        "region": {
+          "param": "qlocation",
+          "style": "code",
+          "loose": true
+        }
+      },
+      "max_per_call": 10
+    },
+    "item": {
+      "url": "https://www.moldmakingtechnology.com/suppliers/{key}",
+      "columns": {
+        "name": ".showroom-nav h1",
+        "phone": {
+          "source": [
+            ".showroom-header p > span"
+          ],
+          "pattern": "(\\+?[\\d(][\\d(). x-]{8,})"
+        },
+        "email": ".showroom-header p a[href^=mailto]",
+        "website": ".showroom-header p a.fw-bold@href",
+        "address.street": {
+          "source": [
+            "script[type=\"application/ld+json\"]"
+          ],
+          "pattern": "\"streetAddress\"\\s*:\\s*\"([^\"]+)\""
+        },
+        "address.city": {
+          "source": [
+            "script[type=\"application/ld+json\"]"
+          ],
+          "pattern": "\"addressLocality\"\\s*:\\s*\"([^\"]+)\""
+        },
+        "address.region": {
+          "source": [
+            "script[type=\"application/ld+json\"]"
+          ],
+          "pattern": "\"addressRegion\"\\s*:\\s*\"([^\"]+)\""
+        },
+        "address.postal_code": {
+          "source": [
+            "script[type=\"application/ld+json\"]"
+          ],
+          "pattern": "\"postalCode\"\\s*:\\s*\"([^\"]+)\""
+        },
+        "address.country": {
+          "source": [
+            "script[type=\"application/ld+json\"]"
+          ],
+          "pattern": "\"addressCountry\"\\s*:\\s*\"([^\"]+)\""
+        }
+      }
+    },
+    "always": [
+      "name"
+    ],
+    "limits": "Suppliers to mold shops, and some mold shops, without a mark for the kind. City and state come with each row, but no country. Phone, email, website and street are on the page of one company, so use listings.get.",
+    "counted": 1220,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "production-machining-suppliers",
+    "name": "Production Machining supplier directory",
+    "publisher": "Production Machining, Gardner Business Media",
+    "homepage": "https://www.productionmachining.com/suppliers",
+    "kind": "trade_publication",
+    "country": "WORLD",
+    "industries": {
+      "333517": {
+        "words": [
+          "machine tool makers",
+          "machine shop suppliers",
+          "CNC machine suppliers",
+          "machine tool dealers"
+        ],
+        "mixed": true
+      },
+      "423830": {
+        "words": [
+          "machine tool dealers",
+          "cutting tool suppliers",
+          "machine tool makers"
+        ],
+        "mixed": true
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://www.productionmachining.com/suppliers",
+    "key_column": {
+      "source": [
+        "h2 a@href"
+      ],
+      "pattern": "/suppliers/([^/?#]+)"
+    },
+    "name_column": "h2 a",
+    "columns": {
+      "address.city": {
+        "source": [
+          "span.fw-bold"
+        ],
+        "pattern": "^([^,]+)"
+      },
+      "address.region": {
+        "source": [
+          "span.fw-bold"
+        ],
+        "pattern": ", ([A-Z]{2,3})$"
+      },
+      "source_url": "h2 a@href"
+    },
+    "pages": {
+      "rows": "article.category-company-list, .product-companies-list article",
+      "frame": ".product-companies-list, form#filterForm",
+      "next": "page",
+      "size": 20,
+      "params": {
+        "isFeaturedOnly": "false"
+      },
+      "total": "text:([\\d,]+) filtered results",
+      "filters": {
+        "query": {
+          "param": "qname",
+          "loose": true
+        },
+        "region": {
+          "param": "qlocation",
+          "style": "code",
+          "loose": true
+        }
+      },
+      "max_per_call": 10
+    },
+    "item": {
+      "url": "https://www.productionmachining.com/suppliers/{key}",
+      "columns": {
+        "name": ".showroom-nav h1",
+        "phone": {
+          "source": [
+            ".showroom-header p > span"
+          ],
+          "pattern": "(\\+?[\\d(][\\d(). x-]{8,})"
+        },
+        "email": ".showroom-header p a[href^=mailto]",
+        "website": ".showroom-header p a.fw-bold@href",
+        "address.street": {
+          "source": [
+            "script[type=\"application/ld+json\"]"
+          ],
+          "pattern": "\"streetAddress\"\\s*:\\s*\"([^\"]+)\""
+        },
+        "address.city": {
+          "source": [
+            "script[type=\"application/ld+json\"]"
+          ],
+          "pattern": "\"addressLocality\"\\s*:\\s*\"([^\"]+)\""
+        },
+        "address.region": {
+          "source": [
+            "script[type=\"application/ld+json\"]"
+          ],
+          "pattern": "\"addressRegion\"\\s*:\\s*\"([^\"]+)\""
+        },
+        "address.postal_code": {
+          "source": [
+            "script[type=\"application/ld+json\"]"
+          ],
+          "pattern": "\"postalCode\"\\s*:\\s*\"([^\"]+)\""
+        },
+        "address.country": {
+          "source": [
+            "script[type=\"application/ld+json\"]"
+          ],
+          "pattern": "\"addressCountry\"\\s*:\\s*\"([^\"]+)\""
+        }
+      }
+    },
+    "always": [
+      "name"
+    ],
+    "limits": "Suppliers of machines, tools and services to machine shops, without a mark for the kind. City and state come with each row, but no country. Phone, email, website and street are on the page of one company, so use listings.get.",
+    "counted": 3917,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "products-finishing-suppliers",
+    "name": "Products Finishing supplier directory",
+    "publisher": "Products Finishing, Gardner Business Media",
+    "homepage": "https://www.pfonline.com/suppliers",
+    "kind": "trade_publication",
+    "country": "WORLD",
+    "industries": {
+      "333994": {
+        "words": [
+          "finishing suppliers",
+          "finishing equipment makers",
+          "plating equipment suppliers",
+          "coating suppliers"
+        ],
+        "mixed": true
+      },
+      "325510": {
+        "words": [
+          "coating suppliers",
+          "powder coating suppliers",
+          "finishing suppliers"
+        ],
+        "mixed": true
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://www.pfonline.com/suppliers",
+    "key_column": {
+      "source": [
+        "h2 a@href"
+      ],
+      "pattern": "/suppliers/([^/?#]+)"
+    },
+    "name_column": "h2 a",
+    "columns": {
+      "address.city": {
+        "source": [
+          "span.fw-bold"
+        ],
+        "pattern": "^([^,]+)"
+      },
+      "address.region": {
+        "source": [
+          "span.fw-bold"
+        ],
+        "pattern": ", ([A-Z]{2,3})$"
+      },
+      "source_url": "h2 a@href"
+    },
+    "pages": {
+      "rows": "article.category-company-list, .product-companies-list article",
+      "frame": ".product-companies-list, form#filterForm",
+      "next": "page",
+      "size": 20,
+      "params": {
+        "isFeaturedOnly": "false"
+      },
+      "total": "text:([\\d,]+) filtered results",
+      "filters": {
+        "query": {
+          "param": "qname",
+          "loose": true
+        },
+        "region": {
+          "param": "qlocation",
+          "style": "code",
+          "loose": true
+        }
+      },
+      "max_per_call": 10
+    },
+    "item": {
+      "url": "https://www.pfonline.com/suppliers/{key}",
+      "columns": {
+        "name": ".showroom-nav h1",
+        "phone": {
+          "source": [
+            ".showroom-header p > span"
+          ],
+          "pattern": "(\\+?[\\d(][\\d(). x-]{8,})"
+        },
+        "email": ".showroom-header p a[href^=mailto]",
+        "website": ".showroom-header p a.fw-bold@href",
+        "address.street": {
+          "source": [
+            "script[type=\"application/ld+json\"]"
+          ],
+          "pattern": "\"streetAddress\"\\s*:\\s*\"([^\"]+)\""
+        },
+        "address.city": {
+          "source": [
+            "script[type=\"application/ld+json\"]"
+          ],
+          "pattern": "\"addressLocality\"\\s*:\\s*\"([^\"]+)\""
+        },
+        "address.region": {
+          "source": [
+            "script[type=\"application/ld+json\"]"
+          ],
+          "pattern": "\"addressRegion\"\\s*:\\s*\"([^\"]+)\""
+        },
+        "address.postal_code": {
+          "source": [
+            "script[type=\"application/ld+json\"]"
+          ],
+          "pattern": "\"postalCode\"\\s*:\\s*\"([^\"]+)\""
+        },
+        "address.country": {
+          "source": [
+            "script[type=\"application/ld+json\"]"
+          ],
+          "pattern": "\"addressCountry\"\\s*:\\s*\"([^\"]+)\""
+        }
+      }
+    },
+    "always": [
+      "name"
+    ],
+    "limits": "Suppliers of equipment, chemicals and services to plating and coating shops, without a mark for the kind. City and state come with each row, but no country. Phone, email, website and street are on the page of one company, so use listings.get.",
+    "counted": 969,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "de-pest-control-association",
+    "name": "Delaware Pest Control Association members",
+    "publisher": "Delaware Pest Control Association",
+    "homepage": "https://depca.wildapricot.org/directory",
+    "kind": "association",
+    "country": "US",
+    "regions": [
+      "DE"
+    ],
+    "industries": {
+      "561710": {
+        "words": [
+          "pest control companies",
+          "exterminators"
+        ]
+      }
+    },
+    "reader": "wild_apricot",
+    "base": "https://depca.wildapricot.org/directory",
+    "key_column": "id",
+    "name_column": {
+      "source": [
+        "c1.0.v"
+      ],
+      "pattern": "^(.*?)(?: \\(\\d+\\))?$"
+    },
+    "columns": {
+      "website": "c2.0.v"
+    },
+    "pages": {
+      "trades_on_row": true
+    },
+    "always": [
+      "name"
+    ],
+    "limits": "Members only, so most firms of the trade are missing. No phone or address, and some firms have their office in a nearby state.",
+    "counted": 21,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "southeastern-land-title-association",
+    "name": "Southeastern Land Title Association member companies",
+    "publisher": "Southeastern Land Title Association",
+    "homepage": "https://dlta.wildapricot.org/memberdirectory",
+    "kind": "association",
+    "country": "US",
+    "regions": [
+      "AL",
+      "GA",
+      "MS"
+    ],
+    "industries": {
+      "524127": {
+        "words": [
+          "title companies",
+          "title insurance agencies",
+          "title insurers"
+        ]
+      },
+      "541191": {
+        "words": [
+          "title abstract companies",
+          "closing and escrow companies"
+        ]
+      }
+    },
+    "reader": "wild_apricot",
+    "base": "https://dlta.wildapricot.org/memberdirectory",
+    "key_column": "id",
+    "name_column": "c1.1.v",
+    "columns": {
+      "phone": "c2.1.v",
+      "address.city": "c3.0.v",
+      "address.region": "c3.1.v"
+    },
+    "active_words": {
+      "c4.1.v": [
+        "*(Primary)*",
+        "*(Primary Member)*"
+      ]
+    },
+    "person_if_same": [
+      "c1.1.v",
+      "c1.0.v"
+    ],
+    "pages": {
+      "trades_on_row": true
+    },
+    "always": [
+      "name",
+      "city"
+    ],
+    "limits": "One row for the main member of each company, so further offices are missing. No website."
+  },
+  {
+    "id": "hba-greater-spartanburg",
+    "name": "Home Builders Association of Greater Spartanburg members",
+    "publisher": "Home Builders Association of Greater Spartanburg",
+    "homepage": "https://hbaogs.wildapricot.org/Member-Directory",
+    "kind": "association",
+    "country": "US",
+    "regions": [
+      "SC"
+    ],
+    "industries": {
+      "236115": {
+        "words": [
+          "home builders",
+          "custom home builders"
+        ],
+        "where": {
+          "c3.0.v": [
+            "*Home Builder*"
+          ]
+        }
+      },
+      "236118": {
+        "words": [
+          "remodelers"
+        ],
+        "where": {
+          "c3.0.v": [
+            "*Remodel*"
+          ]
+        }
+      },
+      "236220": {
+        "words": [
+          "general contractors"
+        ],
+        "where": {
+          "c3.0.v": [
+            "*General Contractor*"
+          ]
+        }
+      },
+      "237210": {
+        "words": [
+          "land developers",
+          "real estate developers"
+        ],
+        "where": {
+          "c3.0.v": [
+            "*Developer*"
+          ]
+        }
+      },
+      "522310": {
+        "words": [
+          "mortgage lenders",
+          "banks"
+        ],
+        "where": {
+          "c3.0.v": [
+            "*Mortgage*",
+            "*Bank*"
+          ]
+        }
+      },
+      "423310": {
+        "words": [
+          "building material suppliers"
+        ],
+        "where": {
+          "c3.0.v": [
+            "*Building Materials*"
+          ]
+        }
+      },
+      "238110": {
+        "words": [
+          "concrete contractors",
+          "foundation contractors"
+        ],
+        "where": {
+          "c3.0.v": [
+            "*Concrete*"
+          ]
+        }
+      }
+    },
+    "reader": "wild_apricot",
+    "base": "https://hbaogs.wildapricot.org/Member-Directory",
+    "key_column": "id",
+    "name_column": "c2.0.v",
+    "columns": {
+      "services": "c3.0.v"
+    },
+    "person_if_same": [
+      "c2.0.v",
+      "c1.0.v"
+    ],
+    "pages": {
+      "trades_on_row": true
+    },
+    "always": [
+      "name"
+    ],
+    "limits": "Members only, so most firms of the trade are missing. No phone, website or address. A member without a listed category is in no trade.",
+    "counted": 59,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "vermont-builders-remodelers",
+    "name": "Vermont Builders and Remodelers Association members",
+    "publisher": "Vermont Builders and Remodelers Association",
+    "homepage": "https://hbranv.wildapricot.org/find-a-professional",
+    "kind": "association",
+    "country": "US",
+    "regions": [
+      "VT"
+    ],
+    "industries": {
+      "236115": {
+        "words": [
+          "home builders",
+          "custom home builders"
+        ],
+        "where": {
+          "c3.0.v": [
+            "*Builder*"
+          ]
+        }
+      },
+      "236118": {
+        "words": [
+          "remodelers"
+        ],
+        "where": {
+          "c3.0.v": [
+            "*Remodel*"
+          ]
+        }
+      },
+      "524210": {
+        "words": [
+          "insurance agencies"
+        ],
+        "where": {
+          "c3.0.v": [
+            "*Insurance*"
+          ]
+        }
+      }
+    },
+    "reader": "wild_apricot",
+    "base": "https://hbranv.wildapricot.org/find-a-professional",
+    "key_column": "id",
+    "name_column": "c1.0.v",
+    "columns": {
+      "services": "c3.0.v"
+    },
+    "person_if_same": [
+      "c1.0.v",
+      "c2.0.v"
+    ],
+    "pages": {
+      "trades_on_row": true
+    },
+    "always": [
+      "name"
+    ],
+    "limits": "Members only, so most firms of the trade are missing. No phone, website or address on the list.",
+    "counted": 50,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "indiana-acca-contractors",
+    "name": "Indiana ACC Association contractor members",
+    "publisher": "Indiana Air Conditioning Contractors Association",
+    "homepage": "https://hvacindiana.wildapricot.org/page-18086",
+    "kind": "association",
+    "country": "US",
+    "regions": [
+      "IN"
+    ],
+    "industries": {
+      "238220": {
+        "words": [
+          "HVAC contractors",
+          "heating and air conditioning"
+        ]
+      }
+    },
+    "reader": "wild_apricot",
+    "base": "https://hvacindiana.wildapricot.org/page-18086",
+    "key_column": "id",
+    "name_column": {
+      "source": [
+        "c1.0.v"
+      ],
+      "pattern": "^(.*?)(?: \\(\\d+\\))?$"
+    },
+    "columns": {
+      "website": "c2.0.v",
+      "phone": "c3.0.v"
+    },
+    "pages": {
+      "trades_on_row": true
+    },
+    "always": [
+      "name"
+    ],
+    "limits": "A short list of members. No address.",
+    "counted": 11,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "indiana-acca-suppliers",
+    "name": "Indiana ACC Association associate members",
+    "publisher": "Indiana Air Conditioning Contractors Association",
+    "homepage": "https://hvacindiana.wildapricot.org/page-18087",
+    "kind": "association",
+    "country": "US",
+    "regions": [
+      "IN"
+    ],
+    "industries": {
+      "423730": {
+        "words": [
+          "HVAC suppliers",
+          "HVAC wholesalers"
+        ]
+      }
+    },
+    "reader": "wild_apricot",
+    "base": "https://hvacindiana.wildapricot.org/page-18087",
+    "key_column": "id",
+    "name_column": {
+      "source": [
+        "c1.0.v"
+      ],
+      "pattern": "^(.*?)(?: \\(\\d+\\))?$"
+    },
+    "columns": {
+      "website": "c2.0.v",
+      "phone": "c3.0.v"
+    },
+    "pages": {
+      "trades_on_row": true
+    },
+    "always": [
+      "name"
+    ],
+    "limits": "Suppliers and service firms to HVAC contractors in one list, without a mark for the kind. No address.",
+    "counted": 26,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "idaho-pest-management-association",
+    "name": "Idaho pest management association members",
+    "publisher": "International Pest Management Association of Idaho",
+    "homepage": "https://idpma.wildapricot.org/Member-Directory",
+    "kind": "association",
+    "country": "US",
+    "regions": [
+      "ID"
+    ],
+    "industries": {
+      "561710": {
+        "words": [
+          "pest control companies",
+          "exterminators",
+          "weed control companies"
+        ]
+      }
+    },
+    "reader": "wild_apricot",
+    "base": "https://idpma.wildapricot.org/Member-Directory",
+    "key_column": "id",
+    "name_column": "c1.0.v",
+    "columns": {
+      "website": "c3.0.v",
+      "phone": "c3.1.v",
+      "email": "c3.2.v",
+      "address.city": {
+        "source": [
+          "c2.1.v"
+        ],
+        "pattern": "^([^,\\d]+)$"
+      },
+      "address.region": {
+        "source": [
+          "c2.2.v"
+        ],
+        "pattern": "^([A-Za-z ]+)$"
+      }
+    },
+    "person_if_same": [
+      "c1.0.v",
+      "c1.1.v"
+    ],
+    "pages": {
+      "trades_on_row": true
+    },
+    "always": [
+      "name",
+      "city"
+    ],
+    "limits": "Members in Idaho and nearby states. Few rows have a phone. Members without a company of their own name are left out.",
+    "counted": 80,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "illinois-electronic-security-association",
+    "name": "Illinois Electronic Security Association members",
+    "publisher": "Illinois Electronic Security Association",
+    "homepage": "https://iesa.wildapricot.org/directory",
+    "kind": "association",
+    "country": "US",
+    "regions": [
+      "IL"
+    ],
+    "industries": {
+      "561621": {
+        "words": [
+          "alarm companies",
+          "security system installers",
+          "fire alarm companies"
+        ]
+      }
+    },
+    "reader": "wild_apricot",
+    "base": "https://iesa.wildapricot.org/directory",
+    "key_column": "id",
+    "name_column": {
+      "source": [
+        "c1.0.v"
+      ],
+      "pattern": "^(.*?)(?: \\(\\d+\\))?$"
+    },
+    "columns": {
+      "phone": "c3.0.v",
+      "address.city": "c2.0.v"
+    },
+    "pages": {
+      "trades_on_row": true
+    },
+    "always": [
+      "name",
+      "phone"
+    ],
+    "limits": "Members only, so most firms of the trade are missing. No website.",
+    "counted": 27,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "michigan-movers-association",
+    "name": "Michigan Movers Association find a mover",
+    "publisher": "Michigan Movers Association",
+    "homepage": "https://mma.wildapricot.org/page-7746",
+    "kind": "association",
+    "country": "US",
+    "regions": [
+      "MI"
+    ],
+    "industries": {
+      "484210": {
+        "words": [
+          "moving companies",
+          "movers",
+          "moving and storage companies"
+        ]
+      }
+    },
+    "reader": "wild_apricot",
+    "base": "https://mma.wildapricot.org/page-7746",
+    "key_column": "id",
+    "name_column": "c1.0.v",
+    "columns": {
+      "website": "c4.0.v",
+      "phone": {
+        "source": [
+          "c3.0.v"
+        ],
+        "pattern": "((?:\\+?1[-. ])?\\(?\\d{3}\\)?[-. ]?\\d{3}[-. ]\\d{4})"
+      },
+      "address.city": "c2.0.v"
+    },
+    "pages": {
+      "trades_on_row": true
+    },
+    "always": [
+      "name",
+      "city"
+    ],
+    "limits": "One row for each place that a mover serves, so a firm can come more than once. One in four has a website.",
+    "counted": 161,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "maine-alliance-care-at-home",
+    "name": "Maine Alliance for Care at Home members",
+    "publisher": "Maine Alliance for Care at Home",
+    "homepage": "https://maineallianceforcareathome.wildapricot.org/Members",
+    "kind": "association",
+    "country": "US",
+    "regions": [
+      "ME"
+    ],
+    "industries": {
+      "621610": {
+        "words": [
+          "home health agencies",
+          "hospices",
+          "home care agencies"
+        ]
+      }
+    },
+    "reader": "wild_apricot",
+    "base": "https://maineallianceforcareathome.wildapricot.org/Members",
+    "key_column": "id",
+    "name_column": "c2.0.v",
+    "columns": {
+      "phone": "c4.0.v",
+      "address.postal_code": {
+        "source": [
+          "c3.0.v"
+        ],
+        "pattern": "(\\d{5})(?:-\\d{4})?\\s*$"
+      }
+    },
+    "pages": {
+      "trades_on_row": true
+    },
+    "always": [
+      "name"
+    ],
+    "limits": "A short list. Home health agencies and hospices are not told apart.",
+    "counted": 15,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "manasota-air-conditioning-contractors",
+    "name": "Manasota Air Conditioning Contractors Association members",
+    "publisher": "Manasota Air Conditioning Contractors Association",
+    "homepage": "https://macca01.wildapricot.org/contractor-directory",
+    "kind": "association",
+    "country": "US",
+    "regions": [
+      "FL"
+    ],
+    "industries": {
+      "238220": {
+        "words": [
+          "HVAC contractors",
+          "heating and air conditioning"
+        ]
+      }
+    },
+    "reader": "wild_apricot",
+    "base": "https://macca01.wildapricot.org/contractor-directory",
+    "key_column": "id",
+    "name_column": {
+      "source": [
+        "c1.0.v"
+      ],
+      "pattern": "^(.*?)(?: \\(\\d+\\))?$"
+    },
+    "columns": {
+      "address.city": "c3.0.v"
+    },
+    "person_if_same": [
+      "c1.0.v",
+      "c2.0.v"
+    ],
+    "pages": {
+      "trades_on_row": true
+    },
+    "always": [
+      "name",
+      "city"
+    ],
+    "limits": "Members only, so most firms of the trade are missing. It covers Manatee and Sarasota counties. No phone or website.",
+    "counted": 57,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "manasota-hvac-suppliers",
+    "name": "Manasota Air Conditioning Contractors Association vendors",
+    "publisher": "Manasota Air Conditioning Contractors Association",
+    "homepage": "https://macca01.wildapricot.org/ASSOCIATE-DIRECTORY",
+    "kind": "association",
+    "country": "US",
+    "regions": [
+      "FL"
+    ],
+    "industries": {
+      "423730": {
+        "words": [
+          "HVAC suppliers",
+          "HVAC wholesalers"
+        ]
+      }
+    },
+    "reader": "wild_apricot",
+    "base": "https://macca01.wildapricot.org/ASSOCIATE-DIRECTORY",
+    "key_column": "id",
+    "name_column": {
+      "source": [
+        "c1.0.v"
+      ],
+      "pattern": "^(.*?)(?: \\(\\d+\\))?$"
+    },
+    "columns": {
+      "address.city": "c3.0.v"
+    },
+    "person_if_same": [
+      "c1.0.v",
+      "c2.0.v"
+    ],
+    "pages": {
+      "trades_on_row": true
+    },
+    "always": [
+      "name"
+    ],
+    "limits": "Suppliers and service firms to HVAC contractors in one list, without a mark for the kind. No phone or website.",
+    "counted": 49,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "florida-association-private-investigators",
+    "name": "Florida Association of Private Investigators members",
+    "publisher": "Florida Association of Private Investigators",
+    "homepage": "https://myfapi.wildapricot.org/Florida-directory",
+    "kind": "association",
+    "country": "US",
+    "regions": [
+      "FL"
+    ],
+    "industries": {
+      "561611": {
+        "words": [
+          "private investigators",
+          "investigation agencies",
+          "detective agencies"
+        ]
+      }
+    },
+    "reader": "wild_apricot",
+    "base": "https://myfapi.wildapricot.org/Florida-directory",
+    "key_column": "id",
+    "name_column": {
+      "source": [
+        "c2.1.v"
+      ],
+      "blank": [
+        "N/A",
+        "NA",
+        "n/a",
+        "N/a",
+        "[Self]",
+        "PI",
+        "Self",
+        "None",
+        "none"
+      ]
+    },
+    "columns": {
+      "website": "c2.2.v",
+      "address.city": {
+        "source": [
+          "c3.0.v"
+        ],
+        "pattern": "^([^,/\\d]+)"
+      }
+    },
+    "person_if_same": [
+      "c2.1.v",
+      "c2.0.v"
+    ],
+    "pages": {
+      "trades_on_row": true
+    },
+    "always": [
+      "name",
+      "city"
+    ],
+    "limits": "Members only, so most firms of the trade are missing. Members whose agency has only their own name are left out. No phone.",
+    "counted": 267,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "new-england-pest-management-association",
+    "name": "New England Pest Management Association members",
+    "publisher": "New England Pest Management Association",
+    "homepage": "https://nepma.wildapricot.org/Member-Directory",
+    "kind": "association",
+    "country": "US",
+    "regions": [
+      "CT",
+      "MA",
+      "ME",
+      "NH",
+      "RI",
+      "VT"
+    ],
+    "industries": {
+      "561710": {
+        "words": [
+          "pest control companies",
+          "exterminators"
+        ]
+      }
+    },
+    "reader": "wild_apricot",
+    "base": "https://nepma.wildapricot.org/Member-Directory",
+    "key_column": "id",
+    "name_column": {
+      "source": [
+        "c1.0.v"
+      ],
+      "pattern": "^(.*?)(?: \\(\\d+\\))?$"
+    },
+    "columns": {
+      "address.city": "c2.0.v",
+      "address.region": "c2.1.v"
+    },
+    "pages": {
+      "trades_on_row": true
+    },
+    "always": [
+      "name",
+      "city"
+    ],
+    "limits": "Members only, so most firms of the trade are missing. A few members are suppliers. No phone or website.",
+    "counted": 152,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "ijcsa-cleaning-companies",
+    "name": "International Janitorial Cleaning Services Association directory",
+    "publisher": "International Janitorial Cleaning Services Association",
+    "homepage": "https://ijcsanetwork.wildapricot.org/Commercial-Cleaning-Services",
+    "kind": "association",
+    "country": "WORLD",
+    "industries": {
+      "561720": {
+        "words": [
+          "janitorial companies",
+          "commercial cleaning companies",
+          "cleaning companies",
+          "house cleaning companies"
+        ]
+      }
+    },
+    "reader": "wild_apricot",
+    "base": "https://ijcsanetwork.wildapricot.org/Commercial-Cleaning-Services",
+    "key_column": "id",
+    "name_column": "c1.0.v",
+    "columns": {
+      "website": "c3.1.v",
+      "phone": "c3.0.v",
+      "address.region": "c2.0.v",
+      "address.country": "c2.1.v"
+    },
+    "pages": {
+      "trades_on_row": true
+    },
+    "always": [
+      "name"
+    ],
+    "limits": "Companies pay to be members, so most cleaning firms are missing. No city, so a city search finds nothing.",
+    "counted": 946,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "kansas-home-care-hospice-association",
+    "name": "Kansas Home Care and Hospice Association care providers",
+    "publisher": "Kansas Home Care and Hospice Association",
+    "homepage": "https://khca.wildapricot.org/kansas_agencies",
+    "kind": "association",
+    "country": "US",
+    "regions": [
+      "KS"
+    ],
+    "industries": {
+      "621610": {
+        "words": [
+          "home health agencies",
+          "home care agencies",
+          "hospices"
+        ]
+      }
+    },
+    "reader": "wild_apricot",
+    "base": "https://khca.wildapricot.org/kansas_agencies",
+    "key_column": "id",
+    "name_column": {
+      "source": [
+        "c1.0.v"
+      ],
+      "pattern": "^(.*?)(?: \\(\\d+\\))?$"
+    },
+    "columns": {
+      "address.city": "c3.0.v",
+      "address.region": "c3.1.v"
+    },
+    "pages": {
+      "trades_on_row": true
+    },
+    "always": [
+      "name",
+      "city"
+    ],
+    "limits": "Members only, so most firms of the trade are missing. Home health agencies and hospices are not told apart. No phone or website.",
+    "counted": 63,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "master-locksmiths-australasia",
+    "name": "Master Locksmiths Association find a master locksmith",
+    "publisher": "Master Locksmiths Association of Australasia",
+    "homepage": "https://masterlocksmiths.wildapricot.org/directory",
+    "kind": "association",
+    "country": [
+      "AU",
+      "NZ"
+    ],
+    "industries": {
+      "561622": {
+        "words": [
+          "locksmiths",
+          "locksmith companies"
+        ]
+      }
+    },
+    "reader": "wild_apricot",
+    "base": "https://masterlocksmiths.wildapricot.org/directory",
+    "key_column": "id",
+    "name_column": {
+      "source": [
+        "c1.0.v"
+      ],
+      "pattern": "^(.*?)(?: \\(\\d+\\))?$"
+    },
+    "columns": {
+      "website": "c4.0.v",
+      "address.city": "c2.0.v",
+      "address.postal_code": "c3.0.v"
+    },
+    "pages": {
+      "trades_on_row": true
+    },
+    "always": [
+      "name",
+      "city"
+    ],
+    "limits": "Businesses in Australia and New Zealand. The list gives no state, so only a city or postal code can be asked for. No phone.",
+    "counted": 589,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "minnesota-charter-bus-operators",
+    "name": "Minnesota Charter Bus Operators Association members",
+    "publisher": "Minnesota Charter Bus Operators Association",
+    "homepage": "https://mcboa.wildapricot.org/directory",
+    "kind": "association",
+    "country": "US",
+    "regions": [
+      "MN"
+    ],
+    "industries": {
+      "485510": {
+        "words": [
+          "charter bus companies",
+          "bus companies",
+          "motorcoach companies"
+        ],
+        "where": {
+          "c4.0.v": "Operator Member"
+        }
+      },
+      "423110": {
+        "words": [
+          "bus industry suppliers",
+          "bus dealers"
+        ],
+        "where": {
+          "c4.0.v": "Vendor Member"
+        }
+      }
+    },
+    "reader": "wild_apricot",
+    "base": "https://mcboa.wildapricot.org/directory",
+    "key_column": "id",
+    "name_column": {
+      "source": [
+        "c1.0.v"
+      ],
+      "pattern": "^(.*?)(?: \\(\\d+\\))?$"
+    },
+    "columns": {
+      "website": "c3.0.v"
+    },
+    "pages": {
+      "trades_on_row": true
+    },
+    "always": [
+      "name",
+      "website"
+    ],
+    "limits": "Members only, so most firms of the trade are missing. Vendors sell buses, insurance and other services. No phone or address.",
+    "counted": 65,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "marthas-vineyard-builders",
+    "name": "Martha's Vineyard Builders Association members",
+    "publisher": "Martha's Vineyard Builders Association",
+    "homepage": "https://mvba2.wildapricot.org/directory",
+    "kind": "association",
+    "country": "US",
+    "regions": [
+      "MA"
+    ],
+    "industries": {
+      "236115": {
+        "words": [
+          "home builders",
+          "custom home builders",
+          "remodelers"
+        ],
+        "where": {
+          "c2.0.v": [
+            "*Construction*",
+            "*Build*",
+            "*Contractor*"
+          ]
+        }
+      },
+      "23": {
+        "words": [
+          "subcontractors",
+          "construction trades and suppliers"
+        ]
+      }
+    },
+    "reader": "wild_apricot",
+    "base": "https://mvba2.wildapricot.org/directory",
+    "key_column": "id",
+    "name_column": "c1.0.v",
+    "columns": {
+      "services": "c2.0.v"
+    },
+    "pages": {
+      "trades_on_row": true
+    },
+    "always": [
+      "name"
+    ],
+    "limits": "Members on one island. A member can be a builder, a trade or a supplier, and one in five gives no trade. No phone or address.",
+    "counted": 95,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "nuca-of-utah",
+    "name": "NUCA of Utah members",
+    "publisher": "National Utility Contractors Association of Utah",
+    "homepage": "https://nucaofutah.wildapricot.org/Directory",
+    "kind": "association",
+    "country": "US",
+    "regions": [
+      "UT"
+    ],
+    "industries": {
+      "237110": {
+        "words": [
+          "utility contractors",
+          "excavation contractors",
+          "underground contractors"
+        ],
+        "where": {
+          "c4.0.v": [
+            "*Contractor*"
+          ]
+        }
+      },
+      "423810": {
+        "words": [
+          "construction equipment dealers",
+          "utility contractor suppliers"
+        ],
+        "where": {
+          "c4.0.v": [
+            "*Associate*"
+          ]
+        }
+      }
+    },
+    "reader": "wild_apricot",
+    "base": "https://nucaofutah.wildapricot.org/Directory",
+    "key_column": "id",
+    "name_column": "c2.0.v",
+    "columns": {
+      "phone": "c3.0.v"
+    },
+    "pages": {
+      "trades_on_row": true
+    },
+    "always": [
+      "name",
+      "phone"
+    ],
+    "limits": "A short list of members. A firm can come twice, once for each contact. No website or address.",
+    "counted": 38,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "southeastern-arizona-contractors",
+    "name": "Southeastern Arizona Contractors Association members",
+    "publisher": "Southeastern Arizona Contractors Association",
+    "homepage": "https://saca-az.wildapricot.org/page-951025",
+    "kind": "association",
+    "country": "US",
+    "regions": [
+      "AZ"
+    ],
+    "industries": {
+      "236220": {
+        "words": [
+          "general contractors",
+          "construction companies",
+          "builders",
+          "specialty contractors"
+        ]
+      }
+    },
+    "reader": "wild_apricot",
+    "base": "https://saca-az.wildapricot.org/page-951025",
+    "key_column": "id",
+    "name_column": {
+      "source": [
+        "c1.0.v"
+      ],
+      "pattern": "^(.*?)(?: \\(\\d+\\))?$"
+    },
+    "columns": {
+      "website": "c3.1.v",
+      "phone": "c3.0.v"
+    },
+    "person_if_same": [
+      "c1.0.v",
+      "c1.2.v"
+    ],
+    "pages": {
+      "trades_on_row": true
+    },
+    "always": [
+      "name",
+      "phone"
+    ],
+    "limits": "Members in the Sierra Vista area. Builders, trades and suppliers are not told apart. No address.",
+    "counted": 36,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "ontario-sign-association",
+    "name": "Ontario Sign Association members",
+    "publisher": "Ontario Sign Association",
+    "homepage": "https://osa.wildapricot.org/member-directory",
+    "kind": "association",
+    "country": "CA",
+    "regions": [
+      "ON"
+    ],
+    "industries": {
+      "339950": {
+        "words": [
+          "sign makers",
+          "sign companies",
+          "sign shops"
+        ]
+      }
+    },
+    "reader": "wild_apricot",
+    "base": "https://osa.wildapricot.org/member-directory",
+    "key_column": "id",
+    "name_column": {
+      "source": [
+        "c1.0.v"
+      ],
+      "pattern": "^(.*?)(?: \\(\\d+\\))?$"
+    },
+    "columns": {
+      "website": "c4.0.v",
+      "address.city": "c3.0.v"
+    },
+    "pages": {
+      "trades_on_row": true
+    },
+    "always": [
+      "name",
+      "city"
+    ],
+    "limits": "Members only, so most firms of the trade are missing. Some are suppliers to sign shops. No phone.",
+    "counted": 130,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "san-diego-roofing-contractors",
+    "name": "San Diego County Roofing Contractors Association members",
+    "publisher": "San Diego County Roofing Contractors Association",
+    "homepage": "https://sdrca.wildapricot.org/directory",
+    "kind": "association",
+    "country": "US",
+    "regions": [
+      "CA"
+    ],
+    "industries": {
+      "238160": {
+        "words": [
+          "roofing contractors",
+          "roofers"
+        ]
+      }
+    },
+    "reader": "wild_apricot",
+    "base": "https://sdrca.wildapricot.org/directory",
+    "key_column": "id",
+    "name_column": "c2.0.v",
+    "columns": {
+      "phone": "c4.0.v",
+      "address.city": "c2.1.v",
+      "facts.member_type": "c3.0.v"
+    },
+    "pages": {
+      "trades_on_row": true
+    },
+    "always": [
+      "name",
+      "phone"
+    ],
+    "limits": "Members only, so most firms of the trade are missing. Some are suppliers, see the member type. No website.",
+    "counted": 55,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "rsca-roofing-siding-contractors",
+    "name": "Roofing and Siding Contractors Alliance contractors",
+    "publisher": "Roofing and Siding Contractors Alliance",
+    "homepage": "https://rsca.wildapricot.org/directory-contractors",
+    "kind": "association",
+    "country": "US",
+    "industries": {
+      "238160": {
+        "words": [
+          "roofing contractors",
+          "roofers",
+          "siding contractors"
+        ],
+        "mixed": true
+      },
+      "238170": {
+        "words": [
+          "siding contractors",
+          "roofing contractors"
+        ],
+        "mixed": true
+      }
+    },
+    "reader": "wild_apricot",
+    "base": "https://rsca.wildapricot.org/directory-contractors",
+    "key_column": "id",
+    "name_column": "c1.1.v",
+    "columns": {
+      "website": "c2.2.v",
+      "phone": "c2.0.v",
+      "email": "c2.1.v",
+      "services": "c3.0.v"
+    },
+    "pages": {
+      "trades_on_row": true
+    },
+    "always": [
+      "name",
+      "phone"
+    ],
+    "limits": "A short list of members around St. Louis. The rows give no place.",
+    "counted": 39,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "rsca-roofing-suppliers",
+    "name": "Roofing and Siding Contractors Alliance suppliers",
+    "publisher": "Roofing and Siding Contractors Alliance",
+    "homepage": "https://rsca.wildapricot.org/directory-suppliers",
+    "kind": "association",
+    "country": "US",
+    "industries": {
+      "423330": {
+        "words": [
+          "roofing suppliers",
+          "roofing material distributors"
+        ]
+      }
+    },
+    "reader": "wild_apricot",
+    "base": "https://rsca.wildapricot.org/directory-suppliers",
+    "key_column": "id",
+    "name_column": "c1.1.v",
+    "columns": {
+      "website": "c2.2.v",
+      "phone": "c2.0.v",
+      "email": "c2.1.v"
+    },
+    "pages": {
+      "trades_on_row": true
+    },
+    "always": [
+      "name",
+      "phone"
+    ],
+    "limits": "A short list of suppliers and service firms to roofers around St. Louis. The rows give no place.",
+    "counted": 31,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "roofing-contractors-association-california",
+    "name": "Roofing Contractors Association of California members",
+    "publisher": "Roofing Contractors Association of California",
+    "homepage": "https://rcac.wildapricot.org/directory",
+    "kind": "association",
+    "country": "US",
+    "regions": [
+      "CA"
+    ],
+    "industries": {
+      "238160": {
+        "words": [
+          "roofing contractors",
+          "roofers"
+        ],
+        "where": {
+          "c4.0.v": [
+            "*Contractor*",
+            "*Board*"
+          ]
+        }
+      },
+      "423330": {
+        "words": [
+          "roofing suppliers",
+          "roofing material makers"
+        ],
+        "where": {
+          "c4.0.v": "*Associate*"
+        }
+      }
+    },
+    "reader": "wild_apricot",
+    "base": "https://rcac.wildapricot.org/directory",
+    "key_column": "id",
+    "name_column": "c2.0.v",
+    "columns": {
+      "website": "c2.2.v",
+      "phone": "c3.0.v",
+      "address.city": "c2.1.v",
+      "facts.member_type": "c4.0.v"
+    },
+    "person_if_same": [
+      "c2.0.v",
+      "c1.0.v"
+    ],
+    "pages": {
+      "trades_on_row": true
+    },
+    "always": [
+      "name",
+      "phone"
+    ],
+    "limits": "Members only, so most firms of the trade are missing. One in four rows has no city.",
+    "counted": 212,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "technology-first-tech-source",
+    "name": "Technology First Tech Source of Dayton",
+    "publisher": "Technology First",
+    "homepage": "https://technologyfirst.wildapricot.org/TechSource-2",
+    "kind": "association",
+    "country": "US",
+    "regions": [
+      "OH"
+    ],
+    "industries": {
+      "541512": {
+        "words": [
+          "IT service providers",
+          "IT consultancies",
+          "managed service providers",
+          "software companies"
+        ],
+        "mixed": true
+      },
+      "513210": {
+        "words": [
+          "software companies",
+          "IT service providers"
+        ],
+        "mixed": true
+      }
+    },
+    "reader": "wild_apricot",
+    "base": "https://technologyfirst.wildapricot.org/TechSource-2",
+    "key_column": "id",
+    "name_column": {
+      "source": [
+        "c2.0.v"
+      ],
+      "blank": [
+        "n/a",
+        "N/A"
+      ]
+    },
+    "columns": {
+      "website": "c4.0.v"
+    },
+    "pages": {
+      "trades_on_row": true
+    },
+    "always": [
+      "name",
+      "website"
+    ],
+    "limits": "IT firms that serve the Dayton area, some of them national. The kind of service is only in a text that is not read. No phone or address.",
+    "counted": 168,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "washington-self-storage-vendors",
+    "name": "Washington Self Storage Association vendors",
+    "publisher": "Washington Self Storage Association",
+    "homepage": "https://wssa.wildapricot.org/Vendors",
+    "kind": "association",
+    "country": "US",
+    "regions": [
+      "WA"
+    ],
+    "industries": {
+      "531130": {
+        "words": [
+          "self storage suppliers",
+          "self storage industry vendors"
+        ]
+      }
+    },
+    "reader": "wild_apricot",
+    "base": "https://wssa.wildapricot.org/Vendors",
+    "key_column": "c2.0.v",
+    "name_column": "c2.0.v",
+    "columns": {},
+    "person_if_same": [
+      "c2.0.v",
+      "c1.0.v"
+    ],
+    "pages": {
+      "trades_on_row": true
+    },
+    "always": [
+      "name"
+    ],
+    "limits": "Some are storage owners. No phone, website or address.",
+    "counted": 50,
+    "counted_on": "2026-12-26",
+    "repeats": true
+  },
+  {
+    "id": "montana-nursery-landscape-association",
+    "name": "Montana Nursery and Landscape Association members",
+    "publisher": "Montana Nursery and Landscape Association",
+    "homepage": "https://plantingmontana.wildapricot.org/Find-a-Member",
+    "kind": "association",
+    "country": "US",
+    "regions": [
+      "MT"
+    ],
+    "industries": {
+      "561730": {
+        "words": [
+          "landscapers",
+          "landscaping companies",
+          "plant nurseries",
+          "nursery growers"
+        ],
+        "mixed": true
+      },
+      "444240": {
+        "words": [
+          "plant nurseries",
+          "garden centers",
+          "landscapers",
+          "nursery growers"
+        ],
+        "mixed": true
+      },
+      "111421": {
+        "words": [
+          "nursery growers",
+          "landscapers",
+          "plant nurseries"
+        ],
+        "mixed": true
+      }
+    },
+    "reader": "wild_apricot",
+    "base": "https://plantingmontana.wildapricot.org/Find-a-Member",
+    "key_column": "id",
+    "name_column": {
+      "source": [
+        "c1.0.v"
+      ],
+      "pattern": "^(.*?)(?: \\(\\d+\\))?$"
+    },
+    "columns": {
+      "website": "c3.0.v",
+      "phone": "c3.1.v",
+      "address.city": "c2.0.v",
+      "address.region": "c2.1.v"
+    },
+    "pages": {
+      "trades_on_row": true
+    },
+    "always": [
+      "name",
+      "city"
+    ],
+    "limits": "Nurseries, landscapers and suppliers in one list, without a mark for the kind. One in five is outside Montana, and one in three has a phone.",
+    "counted": 199,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "wisconsin-funeral-homes-alliance",
+    "name": "Funeral Service and Cremation Alliance of Wisconsin members",
+    "publisher": "Funeral Service and Cremation Alliance of Wisconsin",
+    "homepage": "https://funeralserviceampcremationallianceofwisconsin.wildapricot.org/page-1379443",
+    "kind": "association",
+    "country": "US",
+    "regions": [
+      "WI"
+    ],
+    "industries": {
+      "812210": {
+        "words": [
+          "funeral homes",
+          "cremation services"
+        ]
+      }
+    },
+    "reader": "wild_apricot",
+    "base": "https://funeralserviceampcremationallianceofwisconsin.wildapricot.org/page-1379443",
+    "key_column": "id",
+    "name_column": "c2.0.v",
+    "columns": {
+      "phone": "c3.0.v",
+      "email": "c4.0.v"
+    },
+    "pages": {
+      "trades_on_row": true
+    },
+    "always": [
+      "name",
+      "phone"
+    ],
+    "limits": "One row for each member, so a funeral home can come more than once. No address.",
+    "counted": 36,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "cloudflare-partners",
+    "name": "Cloudflare partner locator",
+    "publisher": "Cloudflare",
+    "homepage": "https://www.cloudflare.com/find-a-partner/",
+    "kind": "partner_directory",
+    "country": "WORLD",
+    "industries": {
+      "541519": {
+        "words": [
+          "cybersecurity resellers",
+          "IT resellers",
+          "network security resellers"
+        ]
+      },
+      "541513": {
+        "words": [
+          "managed security providers",
+          "MSSPs"
+        ],
+        "where": {
+          ".pill_role": "*MSSP*"
+        }
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://partnerlocator.cloudflare.com/dashboard",
+    "key_column": [
+      ".partner_name",
+      ".partner_country",
+      {
+        "source": [
+          ".partner_city"
+        ],
+        "pattern": "^([^,]*)"
+      }
+    ],
+    "name_column": ".partner_name",
+    "columns": {
+      "website": ".partner_links_wrapper a@href",
+      "phone": ".partner_phone a",
+      "address.city": {
+        "source": [
+          ".partner_city"
+        ],
+        "pattern": "^([^,]*)"
+      },
+      "address.region": {
+        "source": [
+          ".partner_state"
+        ],
+        "pattern": "^([^,]*)"
+      },
+      "address.postal_code": ".partner_postal",
+      "address.country": ".partner_country p",
+      "services": ".pill_role"
+    },
+    "pages": {
+      "rows": ".partner_card",
+      "frame": ".partner_card",
+      "trades_on_row": true
+    },
+    "always": [
+      "name",
+      "country"
+    ],
+    "limits": "Resellers and service partners of Cloudflare only. A firm has one row for each country, and only one in seven has a phone.",
+    "counted": 1189,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "ca-data-broker-registry",
+    "name": "California data broker registry",
+    "publisher": "California Privacy Protection Agency",
+    "homepage": "https://cppa.ca.gov/data_broker_registry/",
+    "kind": "license_register",
+    "country": "WORLD",
+    "industries": {
+      "518210": {
+        "words": [
+          "data brokers",
+          "consumer data companies",
+          "marketing data companies"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://cppa.ca.gov/data_broker_registry/registry.csv",
+    "key_column": "Broker ID",
+    "name_column": "Data broker name:",
+    "columns": {
+      "website": "Data broker primary website:",
+      "email": "Data broker primary contact email address:",
+      "phone": "Data broker primary phone number: [optional]",
+      "address.street": "Data broker primary street address:",
+      "address.city": "Data broker city:",
+      "address.region": "Data broker state:",
+      "address.postal_code": "Data broker zip code:",
+      "address.country": "Data broker country:"
+    },
+    "trade_name_column": "Doing Business As (DBA), if applicable:",
+    "always": [
+      "name",
+      "website",
+      "city"
+    ],
+    "limits": "Firms anywhere in the world that sell data of people in California and registered for the year. Many write the contact address of their privacy team.",
+    "counted": 625,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "cscb-customs-brokers",
+    "name": "Canadian Society of Customs Brokers members",
+    "publisher": "Canadian Society of Customs Brokers",
+    "homepage": "https://cscb.ca/en/customs-broker-search",
+    "kind": "association",
+    "country": "CA",
+    "industries": {
+      "488510": {
+        "words": [
+          "customs brokers",
+          "customs brokerage companies"
+        ]
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://cscb.ca/en/customs-broker-search",
+    "key_column": [
+      ".views-field-title",
+      ".views-field-nothing@lines"
+    ],
+    "name_column": ".views-field-title",
+    "columns": {
+      "website": ".views-field-field-url a@href",
+      "phone": {
+        "source": [
+          ".views-field-nothing-1"
+        ],
+        "pattern": "(\\(?\\d{3}\\)?[-. ]?\\d{3}[-. ]\\d{4})"
+      },
+      "address.street": {
+        "source": [
+          ".views-field-nothing@lines"
+        ],
+        "pattern": "^([^|]+?) \\|"
+      },
+      "address.city": {
+        "source": [
+          ".views-field-nothing@lines"
+        ],
+        "pattern": "\\| ([^|,]+), [^|,]+ \\| [A-Z]\\d[A-Z]"
+      },
+      "address.region": {
+        "source": [
+          ".views-field-nothing@lines"
+        ],
+        "pattern": ", ([^|,]+) \\| [A-Z]\\d[A-Z]",
+        "values": {
+          "Alberta": "AB",
+          "British Columbia": "BC",
+          "Manitoba": "MB",
+          "New Brunswick": "NB",
+          "Newfoundland and Labrador": "NL",
+          "Nova Scotia": "NS",
+          "Ontario": "ON",
+          "Quebec": "QC",
+          "Québec": "QC",
+          "Saskatchewan": "SK",
+          "Prince Edward Island": "PE"
+        }
+      },
+      "address.postal_code": {
+        "source": [
+          ".views-field-nothing@lines"
+        ],
+        "pattern": "([A-Z]\\d[A-Z] ?\\d[A-Z]\\d)"
+      }
+    },
+    "pages": {
+      "rows": "table tbody tr",
+      "frame": "table",
+      "next": "page",
+      "first": 0,
+      "size": 50,
+      "more": "li.pager__item--next a, a[rel=next]",
+      "last": "li.pager__item--last a"
+    },
+    "always": [
+      "name",
+      "city"
+    ],
+    "limits": "One row for each office of a member. Brokers that are not members are missing."
+  },
+  {
+    "id": "cbsa-licensed-customs-brokers",
+    "name": "Licensed customs brokers of Canada",
+    "publisher": "Canada Border Services Agency",
+    "homepage": "https://www.cbsa-asfc.gc.ca/services/cb-cd/cb-cd-eng.html",
+    "kind": "license_register",
+    "country": "CA",
+    "industries": {
+      "488510": {
+        "words": [
+          "customs brokers",
+          "customs brokerage companies"
+        ]
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://www.cbsa-asfc.gc.ca/services/cb-cd/cb-cd-eng.html",
+    "key_column": "td:nth-of-type(1)",
+    "name_column": "td:nth-of-type(1)",
+    "columns": {
+      "website": "td:nth-of-type(2) a@href",
+      "email": "td:nth-of-type(3) a"
+    },
+    "pages": {
+      "rows": "table tbody tr",
+      "frame": "table.wb-tables"
+    },
+    "company_words": {
+      "td:nth-of-type(1)": [
+        "*Inc*",
+        "*Ltd*",
+        "*Ltée*",
+        "*Limited*",
+        "*Corp*",
+        "* Co*",
+        "*Company*",
+        "*Broker*",
+        "*Customs*",
+        "*Logistic*",
+        "*Service*",
+        "*International*",
+        "*Group*",
+        "*Canada*",
+        "*Douane*",
+        "*Courtier*",
+        "*Import*",
+        "*Freight*",
+        "*Express*",
+        "*ULC*",
+        "*LLC*"
+      ]
+    },
+    "always": [
+      "name"
+    ],
+    "limits": "Every broker that is licensed today. The list gives no phone or address, so a place search finds nothing. Ten names without a company word can be people and are left out."
+  },
+  {
+    "id": "big4bio-life-science-companies",
+    "name": "Big4Bio regional life science directory",
+    "publisher": "Big4Bio",
+    "homepage": "https://www.big4bio.com/resources/directory",
+    "kind": "trade_publication",
+    "country": "US",
+    "industries": {
+      "325414": {
+        "words": [
+          "biotech companies",
+          "biotechnology companies",
+          "life science companies"
+        ]
+      },
+      "541714": {
+        "words": [
+          "biotech research companies",
+          "drug discovery companies"
+        ]
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://www.big4bio.com/resources/directory",
+    "key_column": [
+      "a.is-name@href",
+      "a.is-name"
+    ],
+    "name_column": "a.is-name",
+    "columns": {
+      "website": "a.is-name@href",
+      "address.city": "a.is-name + .v2-table_td",
+      "address.region": "a.is-name + .v2-table_td + .v2-table_td",
+      "services": "a.is-name + .v2-table_td + .v2-table_td + .v2-table_td",
+      "facts.market": "a.is-name + .v2-table_td + .v2-table_td + .v2-table_td + .v2-table_td"
+    },
+    "pages": {
+      "rows": "div.v2-table_row:has(a.is-name)",
+      "frame": ".v2-table_body",
+      "next": "page",
+      "param": "07b1b8a4_page",
+      "size": 100,
+      "more": "a.w-pagination-next"
+    },
+    "always": [
+      "name",
+      "city",
+      "website"
+    ],
+    "limits": "Life science firms in the large US hubs, chosen by a news site. Suppliers and service firms are in it too. No phone."
+  },
+  {
+    "id": "bio-member-directory",
+    "name": "Biotechnology Innovation Organization members",
+    "publisher": "Biotechnology Innovation Organization",
+    "homepage": "https://www.bio.org/member/bio-member-directory",
+    "kind": "association",
+    "country": "WORLD",
+    "industries": {
+      "325414": {
+        "words": [
+          "biotech companies",
+          "biotechnology companies",
+          "drug makers"
+        ],
+        "mixed": true
+      },
+      "325412": {
+        "words": [
+          "drug makers",
+          "pharmaceutical companies",
+          "biotech companies"
+        ],
+        "mixed": true
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://www.bio.org/member/bio-member-directory",
+    "key_column": [
+      "th",
+      "td:nth-of-type(1)"
+    ],
+    "name_column": "th",
+    "columns": {
+      "website": "td:nth-of-type(4) a@href",
+      "address.city": "td:nth-of-type(1)",
+      "address.region": "td:nth-of-type(2)",
+      "address.country": "td:nth-of-type(3)",
+      "facts.member_type": "td:nth-of-type(5)"
+    },
+    "pages": {
+      "rows": "table tbody tr",
+      "frame": "table",
+      "next": "page",
+      "first": 0,
+      "size": 20,
+      "last": "a[aria-label^=\"Page \"]",
+      "filters": {
+        "query": {
+          "param": "key",
+          "loose": true
+        }
+      },
+      "max_per_call": 10
+    },
+    "always": [
+      "name",
+      "country"
+    ],
+    "limits": "Universities, service firms and state groups are members too, see the member type. No phone."
+  },
+  {
+    "id": "massbio-members",
+    "name": "MassBio member directory",
+    "publisher": "Massachusetts Biotechnology Council",
+    "homepage": "https://www.massbio.org/members/",
+    "kind": "association",
+    "country": "WORLD",
+    "industries": {
+      "325414": {
+        "words": [
+          "biotech companies",
+          "biotechnology companies"
+        ],
+        "where": {
+          ".categories": [
+            "*Drug Development*",
+            "*Biotech*",
+            "*Therapeutic*"
+          ]
+        }
+      },
+      "541714": {
+        "words": [
+          "life science companies",
+          "life science service companies"
+        ]
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://www.massbio.org/members/",
+    "key_column": {
+      "source": [
+        "h2 a@href"
+      ],
+      "pattern": "/members/([^/]+)/?$"
+    },
+    "name_column": "h2 a",
+    "columns": {
+      "address.city": {
+        "source": [
+          ".member-location"
+        ],
+        "pattern": "^([^,]+),"
+      },
+      "address.region": {
+        "source": [
+          ".member-location"
+        ],
+        "pattern": ", ([A-Z]{2})$"
+      },
+      "services": ".categories a",
+      "source_url": "h2 a@href"
+    },
+    "pages": {
+      "rows": "article.member-preview",
+      "frame": "article.member-preview",
+      "next": "link",
+      "more": "link[rel=next]",
+      "trades_on_row": true,
+      "max_per_call": 10
+    },
+    "always": [
+      "name"
+    ],
+    "limits": "Members only, most of them in Massachusetts. Law firms, landlords and suppliers are members too. The website is on the page of one company."
+  },
+  {
+    "id": "naa-national-suppliers-council",
+    "name": "NAA National Suppliers Council directory",
+    "publisher": "National Apartment Association",
+    "homepage": "https://nsc.naahq.org/directory",
+    "kind": "association",
+    "country": "US",
+    "industries": {
+      "531110": {
+        "words": [
+          "apartment suppliers",
+          "multifamily suppliers"
+        ]
+      },
+      "561210": {
+        "words": [
+          "property management suppliers",
+          "apartment service companies"
+        ]
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://nsc.naahq.org/directory",
+    "key_column": [
+      "h2.card-title",
+      ".account-address@lines"
+    ],
+    "name_column": "h2.card-title",
+    "columns": {
+      "website": "a.btn-primary@href",
+      "phone": ".account-phone a",
+      "address.street": {
+        "source": [
+          ".account-address@lines"
+        ],
+        "pattern": "^(.+?) \\| [^|]+, [A-Z]{2} \\d"
+      },
+      "address.city": {
+        "source": [
+          ".account-address@lines"
+        ],
+        "pattern": "\\| ([^|,]+), [A-Z]{2} \\d{5}"
+      },
+      "address.region": {
+        "source": [
+          ".account-address@lines"
+        ],
+        "pattern": ", ([A-Z]{2}) \\d{5}"
+      },
+      "address.postal_code": {
+        "source": [
+          ".account-address@lines"
+        ],
+        "pattern": ", [A-Z]{2} (\\d{5})"
+      }
+    },
+    "pages": {
+      "rows": ".list-group-item.border-light",
+      "frame": ".list-group",
+      "next": "page",
+      "size": 10,
+      "last": ".pagination li:nth-last-child(2) a",
+      "filters": {
+        "query": {
+          "param": "directory_search[name]",
+          "loose": true
+        },
+        "city": "directory_search[city]"
+      },
+      "max_per_call": 10
+    },
+    "always": [
+      "name",
+      "phone"
+    ],
+    "limits": "Firms that sell to apartment owners, from software to flooring. The list does not say what each one sells.",
+    "counted": 272,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "erp-research-netsuite-partners",
+    "name": "ERP Research directory of NetSuite partners",
+    "publisher": "ERP Research",
+    "homepage": "https://www.erpresearch.com/netsuite-partners/all",
+    "kind": "partner_directory",
+    "country": "WORLD",
+    "industries": {
+      "541512": {
+        "words": [
+          "NetSuite partners",
+          "ERP consultants",
+          "ERP implementation partners"
+        ]
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://www.erpresearch.com/netsuite-partners/all",
+    "key_column": {
+      "source": [
+        "a@href"
+      ],
+      "pattern": "-partners/([^/]+)$"
+    },
+    "name_column": "a",
+    "columns": {
+      "address.country": {
+        "source": [
+          "span"
+        ],
+        "pattern": "([A-Z][A-Za-z .]+)$"
+      },
+      "source_url": "a@href"
+    },
+    "pages": {
+      "rows": "main ol li",
+      "frame": "main ol",
+      "next": "link",
+      "more": "main a[href*=\"/netsuite-partners/all/\"]:-soup-contains(\"Next\")"
+    },
+    "always": [
+      "name"
+    ],
+    "limits": "Gathered by a comparison site, not by NetSuite itself. No phone, website or city, and the country is where the site places the firm."
+  },
+  {
+    "id": "erp-research-acumatica-partners",
+    "name": "ERP Research directory of Acumatica partners",
+    "publisher": "ERP Research",
+    "homepage": "https://www.erpresearch.com/acumatica-partners/all",
+    "kind": "partner_directory",
+    "country": "WORLD",
+    "industries": {
+      "541512": {
+        "words": [
+          "Acumatica partners",
+          "ERP consultants",
+          "ERP implementation partners"
+        ]
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://www.erpresearch.com/acumatica-partners/all",
+    "key_column": {
+      "source": [
+        "a@href"
+      ],
+      "pattern": "-partners/([^/]+)$"
+    },
+    "name_column": "a",
+    "columns": {
+      "address.country": {
+        "source": [
+          "span"
+        ],
+        "pattern": "([A-Z][A-Za-z .]+)$"
+      },
+      "source_url": "a@href"
+    },
+    "pages": {
+      "rows": "main ol li",
+      "frame": "main ol"
+    },
+    "always": [
+      "name"
+    ],
+    "limits": "Gathered by a comparison site, not by Acumatica itself. No phone, website or city, and the country is where the site places the firm.",
+    "counted": 109,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "erp-pilot-partners",
+    "name": "ERP Pilot implementation partner directory",
+    "publisher": "ERP Pilot",
+    "homepage": "https://www.erp-pilot.com/partners",
+    "kind": "partner_directory",
+    "country": "WORLD",
+    "industries": {
+      "541512": {
+        "words": [
+          "ERP consultants",
+          "ERP implementation partners",
+          "Microsoft Dynamics partners",
+          "SAP partners"
+        ]
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://www.erp-pilot.com/partners",
+    "key_column": {
+      "source": [
+        "h3 a@href"
+      ],
+      "pattern": "/partners/(.+)$"
+    },
+    "name_column": "h3 a",
+    "columns": {
+      "address.city": {
+        "source": [
+          "p.text-navy-600"
+        ],
+        "pattern": "^([^,\\u00b7]+),"
+      },
+      "address.region": {
+        "source": [
+          "p.text-navy-600"
+        ],
+        "pattern": "^[^,\\u00b7]+, ([A-Z]{2}), USA"
+      },
+      "address.country": {
+        "source": [
+          "p.text-navy-600"
+        ],
+        "pattern": "(?:^|, |[a-z] )(Germany|Deutschland|USA|United States|UK|United Kingdom|Canada|Switzerland|Schweiz|Austria|Australia|Ireland|New Zealand|India|Poland|Lithuania|Belgium|Netherlands|Japan|Mexico|Turkey|Indonesia|Egypt|Pakistan|UAE|United Arab Emirates|Czech Republic|Denmark)(?: of America)? ?(?:\\u00b7|$)"
+      },
+      "services": ".flex-wrap .bg-brand-tint",
+      "source_url": "h3 a@href"
+    },
+    "pages": {
+      "rows": "main article:has(h3)",
+      "frame": "main"
+    },
+    "always": [
+      "name",
+      "country"
+    ],
+    "limits": "Gathered by a comparison site. No phone or website, and most small partners are missing."
+  },
+  {
+    "id": "salt-lake-home-builders",
+    "name": "Salt Lake Home Builders Association directory",
+    "publisher": "Salt Lake Home Builders Association",
+    "homepage": "https://www.slhba.com/directory/",
+    "kind": "association",
+    "country": "US",
+    "regions": [
+      "UT"
+    ],
+    "industries": {
+      "236115": {
+        "words": [
+          "home builders",
+          "custom home builders"
+        ],
+        "where": {
+          ".member-card__cat": "*Building Contractors*"
+        }
+      },
+      "236220": {
+        "words": [
+          "general contractors",
+          "construction managers"
+        ],
+        "where": {
+          ".member-card__cat": [
+            "*General Contractor*",
+            "*Construction Management*",
+            "*Commercial Building*"
+          ]
+        }
+      },
+      "236118": {
+        "words": [
+          "remodelers"
+        ],
+        "where": {
+          ".member-card__cat": [
+            "*Remodel*",
+            "*Basements*"
+          ]
+        }
+      },
+      "238160": {
+        "words": [
+          "roofing contractors",
+          "roofers"
+        ],
+        "where": {
+          ".member-card__cat": "*Roofing*"
+        }
+      },
+      "238220": {
+        "words": [
+          "HVAC contractors",
+          "plumbers"
+        ],
+        "where": {
+          ".member-card__cat": [
+            "*Heating*",
+            "*Plumbing*"
+          ]
+        }
+      },
+      "238210": {
+        "words": [
+          "electricians",
+          "electrical contractors"
+        ],
+        "where": {
+          ".member-card__cat": "*Electrical*"
+        }
+      },
+      "238330": {
+        "words": [
+          "flooring contractors"
+        ],
+        "where": {
+          ".member-card__cat": "*Floor*"
+        }
+      },
+      "238910": {
+        "words": [
+          "excavation contractors"
+        ],
+        "where": {
+          ".member-card__cat": "*Excavat*"
+        }
+      },
+      "238110": {
+        "words": [
+          "concrete contractors",
+          "foundation contractors"
+        ],
+        "where": {
+          ".member-card__cat": [
+            "*Concrete*",
+            "*Foundation*"
+          ]
+        }
+      },
+      "337110": {
+        "words": [
+          "cabinet makers"
+        ],
+        "where": {
+          ".member-card__cat": [
+            "*Cabinet*"
+          ]
+        }
+      },
+      "561730": {
+        "words": [
+          "landscapers"
+        ],
+        "where": {
+          ".member-card__cat": "*Landscap*"
+        }
+      },
+      "423310": {
+        "words": [
+          "building material suppliers"
+        ],
+        "where": {
+          ".member-card__cat": [
+            "*Building Materials*",
+            "*Lumber*",
+            "*Window*"
+          ]
+        }
+      },
+      "522310": {
+        "words": [
+          "mortgage lenders",
+          "banks"
+        ],
+        "where": {
+          ".member-card__cat": [
+            "*Mortgage*",
+            "*Bank*",
+            "*Credit Union*"
+          ]
+        }
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://www.slhba.com/directory/",
+    "key_column": {
+      "source": [
+        "@href"
+      ],
+      "pattern": "/directory/([^/]+)/?$"
+    },
+    "name_column": "h3",
+    "columns": {
+      "address.city": {
+        "source": [
+          ".member-card__city"
+        ],
+        "pattern": "^([^,]+),"
+      },
+      "address.region": {
+        "source": [
+          ".member-card__city"
+        ],
+        "pattern": ", ([A-Z]{2})$"
+      },
+      "services": ".member-card__cat",
+      "source_url": "@href"
+    },
+    "pages": {
+      "rows": "a.member-card",
+      "frame": "a.member-card",
+      "trades_on_row": true
+    },
+    "item": {
+      "url": "https://www.slhba.com/directory/{key}/",
+      "columns": {
+        "name": "h1.serif",
+        "phone": "a[href^=\"tel:\"]",
+        "website": ".member-hero__contact a.btn--primary@href",
+        "address.city": {
+          "source": [
+            ".member-hero__meta"
+          ],
+          "pattern": "^([^,]+),"
+        },
+        "address.region": {
+          "source": [
+            ".member-hero__meta"
+          ],
+          "pattern": ", ([A-Z]{2})"
+        },
+        "address.postal_code": {
+          "source": [
+            "a.member-hero__line[href*=\"maps\"]"
+          ],
+          "pattern": "(\\d{5})(?:-\\d{4})?$"
+        }
+      }
+    },
+    "always": [
+      "name",
+      "city"
+    ],
+    "limits": "Members in the Salt Lake area only. Each has one trade, even if it does more. Phone, website and ZIP code are on the page of one company, so use listings.get.",
+    "counted": 267,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "aerocorner-flight-schools",
+    "name": "AeroCorner flight schools",
+    "publisher": "AeroCorner",
+    "homepage": "https://aerocorner.com/flight-schools/",
+    "kind": "trade_publication",
+    "country": "US",
+    "industries": {
+      "611512": {
+        "words": [
+          "flight schools",
+          "pilot training schools",
+          "flying clubs"
+        ]
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://aerocorner.com/flight-schools/{region}",
+    "key_column": [
+      "@data-school-id"
+    ],
+    "name_column": "h3",
+    "columns": {
+      "phone": "a[href^=\"tel:\"]",
+      "website": "p.flex a[href^=\"http\"]@href",
+      "address.city": {
+        "source": [
+          "h3 + p"
+        ],
+        "pattern": "^([^·]+?) ·"
+      },
+      "address.region": {
+        "source": [
+          "h3 a@href"
+        ],
+        "pattern": "/flight-schools/([a-z-]+)/",
+        "values": {
+          "alabama": "AL",
+          "alaska": "AK",
+          "arizona": "AZ",
+          "arkansas": "AR",
+          "california": "CA",
+          "colorado": "CO",
+          "connecticut": "CT",
+          "delaware": "DE",
+          "florida": "FL",
+          "georgia": "GA",
+          "hawaii": "HI",
+          "idaho": "ID",
+          "illinois": "IL",
+          "indiana": "IN",
+          "iowa": "IA",
+          "kansas": "KS",
+          "kentucky": "KY",
+          "louisiana": "LA",
+          "maine": "ME",
+          "maryland": "MD",
+          "massachusetts": "MA",
+          "michigan": "MI",
+          "minnesota": "MN",
+          "mississippi": "MS",
+          "missouri": "MO",
+          "montana": "MT",
+          "nebraska": "NE",
+          "nevada": "NV",
+          "new-hampshire": "NH",
+          "new-jersey": "NJ",
+          "new-mexico": "NM",
+          "new-york": "NY",
+          "north-carolina": "NC",
+          "north-dakota": "ND",
+          "ohio": "OH",
+          "oklahoma": "OK",
+          "oregon": "OR",
+          "pennsylvania": "PA",
+          "rhode-island": "RI",
+          "south-carolina": "SC",
+          "south-dakota": "SD",
+          "tennessee": "TN",
+          "texas": "TX",
+          "utah": "UT",
+          "vermont": "VT",
+          "virginia": "VA",
+          "washington": "WA",
+          "west-virginia": "WV",
+          "wisconsin": "WI",
+          "wyoming": "WY"
+        }
+      },
+      "facts.airport": {
+        "source": [
+          "h3 + p"
+        ],
+        "pattern": "· (.+)$"
+      },
+      "services": ".ac-chip",
+      "source_url": "h3 a@href"
+    },
+    "pages": {
+      "rows": "li[data-school-id]",
+      "frame": "li[data-school-id]",
+      "each": {
+        "region": {
+          "AL": "alabama",
+          "AK": "alaska",
+          "AZ": "arizona",
+          "AR": "arkansas",
+          "CA": "california",
+          "CO": "colorado",
+          "CT": "connecticut",
+          "DE": "delaware",
+          "FL": "florida",
+          "GA": "georgia",
+          "HI": "hawaii",
+          "ID": "idaho",
+          "IL": "illinois",
+          "IN": "indiana",
+          "IA": "iowa",
+          "KS": "kansas",
+          "KY": "kentucky",
+          "LA": "louisiana",
+          "ME": "maine",
+          "MD": "maryland",
+          "MA": "massachusetts",
+          "MI": "michigan",
+          "MN": "minnesota",
+          "MS": "mississippi",
+          "MO": "missouri",
+          "MT": "montana",
+          "NE": "nebraska",
+          "NV": "nevada",
+          "NH": "new-hampshire",
+          "NJ": "new-jersey",
+          "NM": "new-mexico",
+          "NY": "new-york",
+          "NC": "north-carolina",
+          "ND": "north-dakota",
+          "OH": "ohio",
+          "OK": "oklahoma",
+          "OR": "oregon",
+          "PA": "pennsylvania",
+          "RI": "rhode-island",
+          "SC": "south-carolina",
+          "SD": "south-dakota",
+          "TN": "tennessee",
+          "TX": "texas",
+          "UT": "utah",
+          "VT": "vermont",
+          "VA": "virginia",
+          "WA": "washington",
+          "WV": "west-virginia",
+          "WI": "wisconsin",
+          "WY": "wyoming"
+        }
+      },
+      "max_per_call": 10
+    },
+    "always": [
+      "name",
+      "city"
+    ],
+    "limits": "Gathered by an aviation site from several sources. Most rows hold the phone and website only on the page of the school, which source_url gives."
+  },
+  {
+    "id": "pool-magazine-directory",
+    "name": "Pool Magazine pool industry directory",
+    "publisher": "Pool Magazine",
+    "homepage": "https://www.poolmagazine.com/pool-industry-directory/",
+    "kind": "trade_publication",
+    "country": "US",
+    "industries": {
+      "423910": {
+        "words": [
+          "pool equipment suppliers",
+          "pool supply distributors",
+          "pool equipment makers"
+        ],
+        "mixed": true
+      },
+      "339920": {
+        "words": [
+          "pool equipment makers",
+          "swimming pool manufacturers",
+          "hot tub makers",
+          "pool equipment suppliers"
+        ],
+        "mixed": true
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://www.poolmagazine.com/pool-industry-directory/?wpbdp_view=all_listings",
+    "key_column": {
+      "source": [
+        "h3 a@href"
+      ],
+      "pattern": "/pool-industry-directory/([^/]+)/?$"
+    },
+    "name_column": {
+      "source": [
+        "h3 a"
+      ],
+      "pattern": "^(.*[A-Za-z].*)$"
+    },
+    "columns": {
+      "phone": {
+        "source": [
+          ".pmd-sidebar-phone"
+        ],
+        "pattern": "(\\+?[\\d(].*)$"
+      },
+      "website": ".pmd-sidebar-website a@href",
+      "source_url": "h3 a@href"
+    },
+    "pages": {
+      "rows": ".pmd-card-body",
+      "frame": ".pmd-card-body",
+      "next": "link",
+      "more": ".wpbdp-pagination .next a, span.next a",
+      "max_per_call": 10
+    },
+    "always": [
+      "name",
+      "phone"
+    ],
+    "limits": "Makers, distributors and service firms of the pool trade in one list. A few rows are a product and not a company, and pool builders are few. No address."
+  },
+  {
+    "id": "coin-laundry-distributors",
+    "name": "Coin Laundry Association distributors",
+    "publisher": "Coin Laundry Association",
+    "homepage": "https://laundryassociation.org/for-owners/laundry-equipment-services/distributors-directory/",
+    "kind": "association",
+    "country": "US",
+    "industries": {
+      "423850": {
+        "words": [
+          "laundry equipment distributors",
+          "coin laundry distributors",
+          "commercial laundry dealers"
+        ]
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://laundryassociation.org/for-owners/laundry-equipment-services/distributors-directory/",
+    "key_column": {
+      "source": [
+        ".cn-left strong a@href"
+      ],
+      "pattern": "/name/([^/]+)/?$"
+    },
+    "name_column": "span.organization-name",
+    "columns": {
+      "phone": ".cn-phone-number .value",
+      "website": ".cn-link.website a@href",
+      "services": ".cn-category-name"
+    },
+    "pages": {
+      "rows": "div.cn-entry",
+      "frame": ".cn-list-body"
+    },
+    "always": [
+      "name",
+      "phone"
+    ],
+    "limits": "Distributors that are members. The states a firm serves are only a word in its services, so a state search finds nothing.",
+    "counted": 125,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "coin-laundry-manufacturers",
+    "name": "Coin Laundry Association manufacturers",
+    "publisher": "Coin Laundry Association",
+    "homepage": "https://laundryassociation.org/for-owners/laundry-equipment-services/manufacturers-directory/",
+    "kind": "association",
+    "country": "US",
+    "industries": {
+      "333310": {
+        "words": [
+          "laundry equipment makers",
+          "commercial laundry equipment manufacturers",
+          "coin laundry suppliers"
+        ]
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://laundryassociation.org/for-owners/laundry-equipment-services/manufacturers-directory/",
+    "key_column": {
+      "source": [
+        ".cn-left strong a@href"
+      ],
+      "pattern": "/name/([^/]+)/?$"
+    },
+    "name_column": "span.organization-name",
+    "columns": {
+      "phone": ".cn-phone-number .value",
+      "website": ".cn-link.website a@href",
+      "services": ".cn-category-name"
+    },
+    "pages": {
+      "rows": "div.cn-entry",
+      "frame": ".cn-list-body"
+    },
+    "always": [
+      "name",
+      "phone"
+    ],
+    "limits": "Makers and service firms that are members, from washers to payment systems. No address.",
+    "counted": 72,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "anysilicon-asic-design",
+    "name": "AnySilicon ASIC design companies",
+    "publisher": "AnySilicon",
+    "homepage": "https://anysilicon.com/vendor_category/asic-design-companies/",
+    "kind": "trade_publication",
+    "country": "WORLD",
+    "industries": {
+      "541330": {
+        "words": [
+          "chip design companies",
+          "ASIC design companies",
+          "semiconductor companies"
+        ],
+        "mixed": true
+      },
+      "334413": {
+        "words": [
+          "semiconductor companies",
+          "fabless chip companies",
+          "chip design companies"
+        ],
+        "mixed": true
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://anysilicon.com/vendor_category/asic-design-companies/",
+    "key_column": {
+      "source": [
+        "h2 a@href"
+      ],
+      "pattern": "/vendors/([^/]+)/?$"
+    },
+    "name_column": "h2 a",
+    "columns": {
+      "address.country": ".adc-loc",
+      "services": ".adc-tags li",
+      "source_url": "h2 a@href"
+    },
+    "pages": {
+      "rows": "article.adc-card",
+      "frame": "#adc-list"
+    },
+    "item": {
+      "url": "https://anysilicon.com/vendors/{key}/",
+      "columns": {
+        "name": "h1",
+        "website": "a#vendor-link@href"
+      }
+    },
+    "always": [
+      "name",
+      "country"
+    ],
+    "limits": "Chosen by a trade site, so many firms are missing. The website is on the page of one company, so use listings.get.",
+    "counted": 115,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "msp-collective-esp-directory",
+    "name": "MSP Collective directory of CMMC certified service providers",
+    "publisher": "MSP Collective",
+    "homepage": "https://www.mspcollective.org/esp-directory",
+    "kind": "association",
+    "country": "US",
+    "industries": {
+      "541513": {
+        "words": [
+          "managed service providers",
+          "IT service providers",
+          "CMMC service providers"
+        ]
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://www.mspcollective.org/esp-directory",
+    "key_column": [
+      "td:nth-of-type(1)",
+      "td:nth-of-type(2)"
+    ],
+    "name_column": "td:nth-of-type(1)",
+    "columns": {
+      "website": "td:nth-of-type(4) a@href",
+      "address.city": {
+        "source": [
+          "td:nth-of-type(5)"
+        ],
+        "pattern": "^([^,]+?) ?,"
+      },
+      "address.region": {
+        "source": [
+          "td:nth-of-type(5)"
+        ],
+        "pattern": ", ?([A-Z]{2})\\b"
+      },
+      "facts.cmmc_level": "td:nth-of-type(7)",
+      "facts.certified_on": "td:nth-of-type(3)"
+    },
+    "pages": {
+      "rows": "table#espd_table tbody tr",
+      "frame": "table#espd_table"
+    },
+    "always": [
+      "name",
+      "city",
+      "website"
+    ],
+    "limits": "Only IT providers that passed a CMMC assessment for defense work and sent in their data. No phone.",
+    "counted": 62,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "kokoquest-kosher-manufacturers",
+    "name": "KokoQuest list of kosher food makers",
+    "publisher": "KokoQuest",
+    "homepage": "https://www.kokoquest.com/companies/food-beverage/kosher-food-manufacturers",
+    "kind": "trade_publication",
+    "country": "US",
+    "industries": {
+      "311999": {
+        "words": [
+          "kosher food manufacturers",
+          "kosher food producers"
+        ]
+      },
+      "311812": {
+        "words": [
+          "kosher bakeries"
+        ],
+        "where": {
+          "p.text-sm": [
+            "*bak*",
+            "*bread*"
+          ]
+        }
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://www.kokoquest.com/companies/food-beverage/kosher-food-manufacturers",
+    "key_column": [
+      "h3 a@href"
+    ],
+    "name_column": "h3 a",
+    "columns": {
+      "website": "h3 a@href",
+      "phone": "a[href^=\"tel:\"]",
+      "email": "a[href^=\"mailto:\"]",
+      "address.city": {
+        "source": [
+          "span.text-sm"
+        ],
+        "pattern": "^([^,]+),"
+      },
+      "address.region": {
+        "source": [
+          "span.text-sm"
+        ],
+        "pattern": ", ([A-Z]{2})$"
+      }
+    },
+    "pages": {
+      "rows": "article.py-4",
+      "frame": "main",
+      "trades_on_row": true
+    },
+    "always": [
+      "name",
+      "website"
+    ],
+    "limits": "Gathered by a sales data site, not by a kosher agency, so it does not prove a certificate. Many makers are missing.",
+    "counted": 92,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "woodwork-institute-amc",
+    "name": "Woodwork Institute accredited millwork companies",
+    "publisher": "Woodwork Institute",
+    "homepage": "https://online.woodworkinstitute.com/Directory/Directory/WebSearches/AMC-by-Company-Name-Card-Layout.aspx",
+    "kind": "certification",
+    "country": "US",
+    "industries": {
+      "337212": {
+        "words": [
+          "architectural woodwork companies",
+          "millwork shops",
+          "custom cabinet shops"
+        ]
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://online.woodworkinstitute.com/Directory/Directory/WebSearches/AMC-by-Company-Name-Card-Layout.aspx",
+    "key_column": {
+      "source": [
+        ".card-body p a@href"
+      ],
+      "pattern": "ID=(\\d+)"
+    },
+    "name_column": ".card-body p a",
+    "columns": {
+      "license.number": {
+        "source": [
+          ".card-body@lines"
+        ],
+        "pattern": "License Number: ?(\\d+)"
+      },
+      "phone": {
+        "source": [
+          ".card-body@lines"
+        ],
+        "pattern": "Phone: ?([\\d() .-]{10,})"
+      },
+      "website": {
+        "source": [
+          ".card-body@lines"
+        ],
+        "pattern": "Website: ?([^ |]+\\.[^ |]+)"
+      },
+      "address.street": {
+        "source": [
+          ".card-body@lines"
+        ],
+        "pattern": "Affiliate Since: ?\\d* ?\\| ([^|]+?) ?\\| [^|]+, [A-Z]{2} \\d{5}"
+      },
+      "address.city": {
+        "source": [
+          ".card-body@lines"
+        ],
+        "pattern": "\\| ([^|,]+), [A-Z]{2} \\d{5}"
+      },
+      "address.region": {
+        "source": [
+          ".card-body@lines"
+        ],
+        "pattern": ", ([A-Z]{2}) \\d{5}"
+      },
+      "address.postal_code": {
+        "source": [
+          ".card-body@lines"
+        ],
+        "pattern": ", [A-Z]{2} (\\d{5})"
+      },
+      "facts.affiliate_since": {
+        "source": [
+          ".card-body@lines"
+        ],
+        "pattern": "Affiliate Since: ?(\\d{4})"
+      }
+    },
+    "pages": {
+      "rows": "section.col.mb-3",
+      "frame": ".QueryTemplateSet"
+    },
+    "always": [
+      "name",
+      "city",
+      "phone"
+    ],
+    "limits": "Shops accredited for California public work, so most are in the West. Emails on the page are masked and are left out.",
+    "counted": 88,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "amspa-vendor-directory",
+    "name": "American Med Spa Association vendor directory",
+    "publisher": "American Med Spa Association",
+    "homepage": "https://www.americanmedspa.org/vendor-directory/",
+    "kind": "association",
+    "country": "US",
+    "industries": {
+      "423450": {
+        "words": [
+          "medical spa suppliers",
+          "med spa vendors",
+          "aesthetic device suppliers"
+        ]
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://www.americanmedspa.org/vendor-directory/",
+    "key_column": [
+      "h3"
+    ],
+    "name_column": "h3",
+    "columns": {
+      "website": "a.amspa-vg-card-cta@href",
+      "services": ".amspa-vg-card-cats",
+      "facts.member_level": ".amspa-vg-badge"
+    },
+    "pages": {
+      "rows": "div.amspa-vg-card",
+      "frame": "#amspa-vg-grid"
+    },
+    "always": [
+      "name",
+      "website"
+    ],
+    "limits": "Vendors that pay the association, from lasers to marketing and insurance. These are not med spas. No phone or address.",
+    "counted": 56,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "rcp-partner-directory",
+    "name": "Redmond Channel Partner directory of IT providers",
+    "publisher": "Redmond Channel Partner",
+    "homepage": "https://rcpmag.com/partners/lists/partner-directory.aspx",
+    "kind": "partner_directory",
+    "country": "WORLD",
+    "industries": {
+      "541513": {
+        "words": [
+          "managed service providers",
+          "IT service providers"
+        ]
+      },
+      "541512": {
+        "words": [
+          "IT consultancies",
+          "cloud consultants",
+          "Microsoft partners"
+        ]
+      },
+      "541511": {
+        "words": [
+          "software development companies"
+        ],
+        "where": {
+          "p[id*=\"pServices\"]": [
+            "*Development*"
+          ]
+        }
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://rcpmag.com/partners/lists/partner-directory.aspx",
+    "key_column": {
+      "source": [
+        "h3.title a@href"
+      ],
+      "pattern": "/partners/(.+)\\.aspx"
+    },
+    "name_column": "h3.title a",
+    "columns": {
+      "address.city": {
+        "source": [
+          "p[id*=\"pLocation\"]"
+        ],
+        "pattern": "^([^,]+),"
+      },
+      "address.region": {
+        "source": [
+          "p[id*=\"pLocation\"]"
+        ],
+        "pattern": ", ([A-Z]{2})$"
+      },
+      "address.country": {
+        "source": [
+          "p[id*=\"pLocation\"]"
+        ],
+        "pattern": ", ([^,]*[a-z][^,]*)$"
+      },
+      "size.employees_range": "p[id*=\"pCompanySize\"]",
+      "services": "p[id*=\"pServices\"]",
+      "source_url": "h3.title a@href"
+    },
+    "pages": {
+      "rows": "section:has(h3.title)",
+      "frame": "#partner",
+      "next": "page",
+      "param": "Page",
+      "size": 25,
+      "more": "a.next",
+      "trades_on_row": true,
+      "max_per_call": 10
+    },
+    "always": [
+      "name",
+      "city",
+      "size"
+    ],
+    "limits": "Gathered by a trade magazine. Marketing and design agencies are in it too, and the size is a range that a firm gave itself. No phone or website on the list."
+  },
+  {
+    "id": "renomark-renovators",
+    "name": "RenoMark find a renovator",
+    "publisher": "Canadian Home Builders' Association",
+    "homepage": "https://renomark.ca/find-a-renovator/",
+    "kind": "association",
+    "country": "CA",
+    "industries": {
+      "236118": {
+        "words": [
+          "remodelers",
+          "home renovation companies",
+          "renovators",
+          "custom home builders"
+        ],
+        "mixed": true
+      },
+      "236115": {
+        "words": [
+          "custom home builders",
+          "home builders",
+          "remodelers"
+        ],
+        "mixed": true
+      }
+    },
+    "reader": "json_list",
+    "base": "https://renomark.ca/wp-json/wp/v2/find-a-renovator",
+    "key_column": "id",
+    "name_column": "title.rendered",
+    "columns": {
+      "address.region": {
+        "source": [
+          "province.0"
+        ],
+        "values": {
+          "34": "AB",
+          "56": "BC",
+          "84": "MB",
+          "90": "NB",
+          "288": "NL",
+          "145": "NS",
+          "43": "ON",
+          "334": "QC",
+          "283": "SK"
+        }
+      },
+      "source_url": "link"
+    },
+    "pages": {
+      "next": "page",
+      "size": 100,
+      "size_param": "per_page",
+      "total": "header:X-WP-Total",
+      "each": {
+        "region": {
+          "AB": "34",
+          "BC": "56",
+          "MB": "84",
+          "NB": "90",
+          "NL": "288",
+          "NS": "145",
+          "ON": "43",
+          "QC": "334",
+          "SK": "283"
+        }
+      },
+      "params": {
+        "province": "{region}"
+      },
+      "filters": {
+        "query": {
+          "param": "search",
+          "loose": true
+        }
+      }
+    },
+    "always": [
+      "name",
+      "state"
+    ],
+    "limits": "Members of the RenoMark program of the home builders associations. The list holds no phone or city. They are on the page of the renovator, which source_url gives."
+  },
+  {
+    "id": "ntea-truck-equipment",
+    "name": "NTEA truck equipment member directory",
+    "publisher": "NTEA, The Work Truck Association",
+    "homepage": "https://www.ntea.com/directories-tools/directories/member-directory",
+    "kind": "association",
+    "country": "US",
+    "industries": {
+      "336211": {
+        "words": [
+          "truck body builders",
+          "truck upfitters",
+          "truck body manufacturers",
+          "upfitters"
+        ]
+      },
+      "423110": {
+        "words": [
+          "truck equipment distributors",
+          "work truck dealers"
+        ],
+        "where": {
+          "td.views-field-field-company-type": "*Distributor*"
+        }
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://www.ntea.com/directories-tools/directories/member-directory",
+    "key_column": {
+      "source": [
+        "td.views-field-title a@href"
+      ],
+      "pattern": "/member-directory/(.+)$"
+    },
+    "name_column": "td.views-field-title a",
+    "columns": {
+      "website": "td.views-field-field-website a@href",
+      "address.city": {
+        "source": [
+          "td.views-field-field-member-address"
+        ],
+        "pattern": "^([^,]+),"
+      },
+      "address.region": {
+        "source": [
+          "td.views-field-field-member-address"
+        ],
+        "pattern": ", ([A-Z]{2})\\b"
+      },
+      "facts.member_type": "td.views-field-field-company-type",
+      "source_url": "td.views-field-title a@href"
+    },
+    "pages": {
+      "rows": "table tbody tr:has(td.views-field-title)",
+      "frame": "table",
+      "next": "page",
+      "first": 0,
+      "size": 20,
+      "last": "li.pager__item--last a",
+      "trades_on_row": true,
+      "max_per_call": 10,
+      "filters": {
+        "query": {
+          "param": "title",
+          "loose": true
+        }
+      }
+    },
+    "always": [
+      "name",
+      "city",
+      "website"
+    ],
+    "limits": "Members only. Makers, upfitters and distributors are told apart by the member type. No phone on the list.",
+    "counted": 2159,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "drupal-certified-partners",
+    "name": "Drupal certified partners",
+    "publisher": "Drupal Association",
+    "homepage": "https://www.drupal.org/drupal-services",
+    "kind": "partner_directory",
+    "country": "WORLD",
+    "industries": {
+      "541511": {
+        "words": [
+          "web development companies",
+          "Drupal agencies",
+          "web agencies"
+        ]
+      },
+      "541512": {
+        "words": [
+          "web design companies"
+        ]
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://www.drupal.org/drupal-services",
+    "key_column": {
+      "source": [
+        "a.company-link@href"
+      ],
+      "pattern": "drupal\\.org/(.+)$"
+    },
+    "name_column": ".field-title .value",
+    "columns": {
+      "size.employees": {
+        "source": [
+          ".field-employee_count .value"
+        ],
+        "pattern": "^([\\d,]+)$"
+      },
+      "facts.partner_level": ".field-field_organization_support .value",
+      "facts.budget_range": ".field-field_budget .value",
+      "source_url": "a.company-link@href"
+    },
+    "pages": {
+      "rows": "div.views-row:has(a.company-link)",
+      "frame": ".org-listing-grid",
+      "next": "page",
+      "first": 0,
+      "size": 24,
+      "last": ".pager__item--last a, .pager-last a",
+      "more": "a[rel=next]"
+    },
+    "always": [
+      "name"
+    ],
+    "limits": "Agencies that pay to be partners. Staff is what the firm wrote itself. No place, phone or website on the list.",
+    "counted": 124,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "utility-trailer-dealers",
+    "name": "Utility Trailer dealers",
+    "publisher": "Utility Trailer Manufacturing",
+    "homepage": "https://www.utilitytrailer.com/dealers",
+    "kind": "dealer_locator",
+    "country": [
+      "US",
+      "CA",
+      "MX"
+    ],
+    "industries": {
+      "423110": {
+        "words": [
+          "trailer dealers",
+          "semi trailer dealers",
+          "truck trailer dealers"
+        ]
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://www.utilitytrailer.com/dealers",
+    "key_column": {
+      "source": [
+        ".sabai-directory-title a@href"
+      ],
+      "pattern": "/dealers/(.+?)/?$"
+    },
+    "name_column": ".sabai-directory-title a",
+    "columns": {
+      "phone": ".sabai-directory-contact a[href^=\"tel:\"]",
+      "address.street": {
+        "source": [
+          ".sabai-directory-location .sabai-col-xs-8@lines"
+        ],
+        "pattern": "^([^|]+?) \\|"
+      },
+      "address.city": {
+        "source": [
+          ".sabai-directory-location .sabai-col-xs-8@lines"
+        ],
+        "pattern": "\\| ([^|,]+), "
+      },
+      "address.region": {
+        "source": [
+          ".sabai-directory-location .sabai-col-xs-8@lines"
+        ],
+        "pattern": "^[^|]*\\|[^|,]+, (?:\\| )?((?!C\\.P)[A-Za-z][A-Za-z ]*?)(?: C\\.P\\.|,? Canada)?,? (?:\\| )?(?:[A-Z]\\d[A-Z] ?[A-Z\\d]|\\d{4,5})",
+        "values": {
+          "Alberta AB": "AB",
+          "Alberta": "AB",
+          "Manitoba": "MB",
+          "Ontario": "ON",
+          "Quebec": "QC",
+          "New Brunswick": "NB",
+          "British Columbia": "BC",
+          "Saskatchewan": "SK",
+          "Nova Scotia": "NS",
+          "Newfoundland": "NL"
+        }
+      },
+      "address.postal_code": {
+        "source": [
+          ".sabai-directory-location .sabai-col-xs-8@lines"
+        ],
+        "pattern": ", (?:\\| )?[A-Za-z .]+? (?:\\| )?(\\d{5}(?:-\\d{4})?|[A-Z]\\d[A-Z] ?\\d[A-Z]\\d)"
+      },
+      "services": {
+        "source": [
+          ".sabai-directory-category"
+        ],
+        "pattern": "^(.+)$"
+      },
+      "source_url": ".sabai-directory-title a@href",
+      "address.country": {
+        "source": [
+          ".sabai-directory-location .sabai-col-xs-8@lines"
+        ],
+        "pattern": "\\| (MX|CA|US|CL)$"
+      }
+    },
+    "pages": {
+      "rows": "div.sabai-entity-bundle-name-directory-listing",
+      "frame": ".sabai-directory-listings, .sabai-entity"
+    },
+    "always": [
+      "name",
+      "phone",
+      "city"
+    ],
+    "limits": "Dealers of one maker of refrigerated and dry van trailers. Some rows are a parts or service branch. No website.",
+    "counted": 143,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "webflow-certified-agencies",
+    "name": "Webflow certified partner agencies",
+    "publisher": "Webflow",
+    "homepage": "https://webflow.com/certified-partners/browse",
+    "kind": "partner_directory",
+    "country": "WORLD",
+    "industries": {
+      "541512": {
+        "words": [
+          "web design companies",
+          "web design agencies",
+          "website designers"
+        ]
+      },
+      "541511": {
+        "words": [
+          "web development companies",
+          "Webflow agencies"
+        ]
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://webflow.com/certified-partners/browse",
+    "key_column": {
+      "source": [
+        "a.experts-item_link@href"
+      ],
+      "pattern": "webflow\\.com/(.+)$"
+    },
+    "name_column": "h2.experts-item_name",
+    "columns": {
+      "address.city": ".experts-item_location:nth-of-type(1)",
+      "address.country": ".experts-item_location.cc-country",
+      "facts.starting_price": {
+        "source": [
+          ".experts-item_fact-text"
+        ],
+        "pattern": "(\\$[\\d,]+ USD)"
+      },
+      "services": {
+        "source": [
+          ".u-d-none .u-d-none"
+        ],
+        "pattern": "^(.+)$"
+      },
+      "source_url": "a.experts-item_link@href"
+    },
+    "active_words": {
+      ".u-d-none@lines": [
+        "*Agency*"
+      ]
+    },
+    "pages": {
+      "rows": "div.experts-item",
+      "frame": "div.w-dyn-items",
+      "next": "page",
+      "param": "5b5090bd_page",
+      "more": "a.w-pagination-next",
+      "max_per_call": 10
+    },
+    "always": [
+      "name",
+      "country"
+    ],
+    "limits": "Agencies only. Single freelancers are left out. No phone, and the website is on the profile page that source_url gives."
+  },
+  {
+    "id": "wire-association-listings",
+    "name": "Wire Association International directory, United States",
+    "publisher": "Wire Association International",
+    "homepage": "https://wirenet.org/listings/united-states/",
+    "kind": "association",
+    "country": "US",
+    "industries": {
+      "331318": {
+        "words": [
+          "wire and cable manufacturers",
+          "wire makers",
+          "wire machinery makers"
+        ],
+        "mixed": true
+      },
+      "333519": {
+        "words": [
+          "wire machinery makers",
+          "wire industry suppliers",
+          "wire and cable manufacturers"
+        ],
+        "mixed": true
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://wirenet.org/listings/united-states/",
+    "key_column": {
+      "source": [
+        "h2 a@href"
+      ],
+      "pattern": "/listings/([^/]+)/?$"
+    },
+    "name_column": "h2 a",
+    "columns": {
+      "address.street": "[itemprop=streetAddress]",
+      "address.city": "[itemprop=addressLocality]",
+      "address.region": "[itemprop=addressRegion]",
+      "address.postal_code": "[itemprop=postalCode]",
+      "services": ".geodir_post_meta p",
+      "facts.category": ".elementor-button-text",
+      "source_url": "h2 a@href"
+    },
+    "pages": {
+      "rows": "div.elementor-element-5f9d386",
+      "frame": ".elementor-location-archive",
+      "next": "link",
+      "more": "a.next.page-link",
+      "max_per_call": 10
+    },
+    "always": [
+      "name",
+      "city"
+    ],
+    "limits": "Makers, machine suppliers and buyers of wire in one list. The list is long and has no search, so a narrow question reads only its first pages. No phone."
+  },
+  {
+    "id": "ontario-trucking-buyers-guide",
+    "name": "Ontario Trucking Association buyers guide",
+    "publisher": "Ontario Trucking Association",
+    "homepage": "https://ontruck.org/buyers-guide/",
+    "kind": "association",
+    "country": "CA",
+    "industries": {
+      "423110": {
+        "words": [
+          "trucking industry suppliers",
+          "truck dealers",
+          "trucking service companies"
+        ],
+        "mixed": true
+      },
+      "541614": {
+        "words": [
+          "trucking service companies",
+          "transport consultants",
+          "trucking industry suppliers"
+        ],
+        "mixed": true
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://ontruck.org/buyers-guide/",
+    "key_column": {
+      "source": [
+        "[class*=field_post_title] a@href"
+      ],
+      "pattern": "/supplier-listing/([^/]+)/?$"
+    },
+    "name_column": "[class*=field_post_title] a",
+    "columns": {
+      "phone": "[class*=\"field_field_phone\"] .drts-entity-field-value",
+      "website": "[class*=\"field_field_website\"] .drts-entity-field-value a@href",
+      "email": "[class*=\"field_field_email\"] .drts-entity-field-value",
+      "address.postal_code": {
+        "source": [
+          "[class*=\"field_field_address\"] .drts-entity-field-value"
+        ],
+        "pattern": "([A-Z]\\d[A-Z] ?\\d[A-Z]\\d)"
+      },
+      "address.region": {
+        "source": [
+          "[class*=\"field_field_address\"] .drts-entity-field-value"
+        ],
+        "pattern": "\\b(ON|QC|BC|AB|MB|SK|NS|NB)\\b"
+      },
+      "address.city": {
+        "source": [
+          "[class*=\"field_field_address\"] .drts-entity-field-value"
+        ],
+        "pattern": "(?:, |Suite \\d+ |\\bDrive |\\bRoad |\\bAvenue |\\bStreet |\\bEast |\\bWest |\\bNorth |\\bSouth |\\bFloor )(?!Suite|Unit|East |West )([A-Za-z][A-Za-z. -]*?),? (?:ON|QC|BC|AB|MB|SK|NS|NB)\\b"
+      },
+      "services": "[class*=directory_category] a",
+      "source_url": "[class*=field_post_title] a@href"
+    },
+    "pages": {
+      "rows": "div.drts-entity-post",
+      "frame": ".drts-view-entities, .drts-view-entities-container",
+      "next": "page",
+      "param": "_page",
+      "size": 18,
+      "more": "a[data-ajax-url*=\"_page=\"]:last-child",
+      "trades_on_row": true
+    },
+    "always": [
+      "name",
+      "phone"
+    ],
+    "limits": "Firms that sell to trucking companies, from insurance to tires. These are not carriers."
+  },
+  {
+    "id": "london-vet-show-exhibitors",
+    "name": "London Vet Show exhibitors",
+    "publisher": "CloserStill Media",
+    "homepage": "https://london.vetshow.com/exhibitor-list",
+    "kind": "exhibitor_list",
+    "country": "WORLD",
+    "industries": {
+      "423450": {
+        "words": [
+          "veterinary suppliers",
+          "veterinary equipment suppliers",
+          "animal health companies"
+        ],
+        "mixed": true
+      },
+      "424210": {
+        "words": [
+          "animal health companies",
+          "veterinary drug companies",
+          "veterinary suppliers"
+        ],
+        "mixed": true
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://london.vetshow.com/exhibitor-list",
+    "key_column": {
+      "source": [
+        "h2 a@href"
+      ],
+      "pattern": "exhibitors/(.+)$"
+    },
+    "name_column": "h2 a",
+    "columns": {
+      "facts.stand": {
+        "source": [
+          ".m-exhibitors-list__items__item__header__meta__stand"
+        ],
+        "pattern": "Stand: ?(.+)$"
+      }
+    },
+    "pages": {
+      "rows": "li.m-exhibitors-list__items__item",
+      "frame": ".m-exhibitors-list, .m-exhibitors-list__items",
+      "next": "page",
+      "size": 250,
+      "last": "a.pagination__list__item__link--last"
+    },
+    "item": {
+      "url": "https://london.vetshow.com/exhibitors/{key}",
+      "columns": {
+        "name": "h1.m-exhibitor-entry__item__header__infos__title",
+        "website": ".m-exhibitor-entry__item__body__contacts__additional__button__website a@href",
+        "address.postal_code": {
+          "source": [
+            ".m-exhibitor-entry__item__body__contacts__address@lines"
+          ],
+          "pattern": "\\| ([A-Z]{1,2}\\d[A-Z\\d]? ?\\d[A-Z]{2}) \\|"
+        },
+        "address.country": {
+          "source": [
+            ".m-exhibitor-entry__item__body__contacts__address@lines"
+          ],
+          "pattern": "\\| ([A-Za-z ]+)$"
+        }
+      }
+    },
+    "always": [
+      "name"
+    ],
+    "limits": "Firms that show at the fair in London, so most sell in the UK. Address and website are on the page of one company, so use listings.get.",
+    "counted": 426,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "usta-southeast-michigan-clubs",
+    "name": "USTA Southeast Michigan tennis clubs",
+    "publisher": "United States Tennis Association",
+    "homepage": "https://www.usta.com/en/home/about-usta/who-we-are/midwest/semichigan/clubs-and-facilities-.html",
+    "kind": "association",
+    "country": "US",
+    "regions": [
+      "MI"
+    ],
+    "industries": {
+      "713940": {
+        "words": [
+          "tennis clubs",
+          "racquet clubs",
+          "indoor tennis centers"
+        ]
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://www.usta.com/en/home/about-usta/who-we-are/midwest/semichigan/clubs-and-facilities-.html",
+    "key_column": [
+      "a.cmp-teaser__title-link",
+      ".cmp-teaser__description"
+    ],
+    "name_column": "a.cmp-teaser__title-link",
+    "columns": {
+      "website": "a.cmp-teaser__action-link@href",
+      "phone": {
+        "source": [
+          ".cmp-teaser__description"
+        ],
+        "pattern": "(\\(?\\d{3}\\)?[-. ]?\\d{3}[-. ]\\d{4})"
+      },
+      "address.street": {
+        "source": [
+          ".cmp-teaser__description"
+        ],
+        "pattern": "^(\\d[^,]+?),"
+      },
+      "address.city": {
+        "source": [
+          ".cmp-teaser__description"
+        ],
+        "pattern": ", ([^,\\d]+), ?MI\\b"
+      },
+      "address.region": {
+        "source": [
+          ".cmp-teaser__description"
+        ],
+        "pattern": "\\b(MI),? \\d{5}"
+      },
+      "address.postal_code": {
+        "source": [
+          ".cmp-teaser__description"
+        ],
+        "pattern": "MI,? (\\d{5})"
+      }
+    },
+    "pages": {
+      "rows": "div.cmp-teaser:has(.cmp-teaser__description)",
+      "frame": "div.cmp-teaser"
+    },
+    "always": [
+      "name",
+      "website"
+    ],
+    "limits": "Clubs of the Detroit area only.",
+    "counted": 40,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "uk-games-map",
+    "name": "UK Games Map",
+    "publisher": "Ukie",
+    "homepage": "https://app.gamesmap.uk/organisations/",
+    "kind": "association",
+    "country": "GB",
+    "industries": {
+      "513210": {
+        "words": [
+          "game studios",
+          "video game developers",
+          "game publishers"
+        ]
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://app.gamesmap.uk/organisations/",
+    "key_column": {
+      "source": [
+        "a.organisations-list-item__name-link@href"
+      ],
+      "pattern": "/organisations/([0-9a-f-]+)"
+    },
+    "name_column": ".organisations-list-item__title",
+    "columns": {
+      "license.number": ".organisations-list-item__number .organisations-list-item__meta-value a",
+      "facts.founded": ".organisations-list-item__incorporated .organisations-list-item__meta-value",
+      "services": ".organisations-list-item__activity .organisations-list-item__meta-value",
+      "source_url": "a.organisations-list-item__name-link@href"
+    },
+    "active_words": {
+      ".organisations-list-item__dissolved .organisations-list-item__meta-value": [
+        "-"
+      ]
+    },
+    "pages": {
+      "rows": "div.organisations-list-item--games-company",
+      "frame": "div.organisations-list-item",
+      "next": "page",
+      "size": 20,
+      "more": "a.page-link[href*=\"page=\"]",
+      "params": {
+        "inactive": "false",
+        "view": "list"
+      },
+      "max_per_call": 10
+    },
+    "always": [
+      "name"
+    ],
+    "limits": "UK companies that make or publish games, checked against the company register. No phone, website or address on the list."
+  },
+  {
+    "id": "gamedevmap-studios",
+    "name": "gamedevmap game studios",
+    "publisher": "gamedevmap",
+    "homepage": "https://www.gamedevmap.com/",
+    "kind": "other",
+    "country": "WORLD",
+    "industries": {
+      "513210": {
+        "words": [
+          "game studios",
+          "video game developers",
+          "game publishers"
+        ]
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://www.gamedevmap.com/index.php",
+    "key_column": [
+      "td:nth-of-type(1) a",
+      "td:nth-of-type(4)",
+      "td:nth-of-type(6)"
+    ],
+    "name_column": "td:nth-of-type(1) a",
+    "columns": {
+      "website": "td:nth-of-type(1) a@href",
+      "facts.kind": "td:nth-of-type(3)",
+      "address.city": "td:nth-of-type(4)",
+      "address.region": "td:nth-of-type(5)",
+      "address.country": "td:nth-of-type(6)"
+    },
+    "pages": {
+      "rows": "tr[class^=row]",
+      "frame": "table",
+      "next": "offset",
+      "param": "start",
+      "first": 1,
+      "size": 100,
+      "size_param": "count",
+      "total": "text:of ([\\d,]+) ",
+      "filters": {
+        "country": {
+          "param": "country",
+          "style": "name"
+        },
+        "region": {
+          "param": "state",
+          "style": "name"
+        },
+        "city": "city",
+        "query": {
+          "param": "query",
+          "loose": true
+        }
+      }
+    },
+    "always": [
+      "name",
+      "city",
+      "website"
+    ],
+    "limits": "Kept by one person with help from readers, so some studios have closed and some states are wrong. One row for each office, and schools and organizations are in it too, see the kind. No phone.",
+    "counted": 11014,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "issa-cims-cleaning",
+    "name": "Cleaning firms with CIMS certification",
+    "publisher": "ISSA",
+    "homepage": "https://cims.issa.com/cims-directory/",
+    "kind": "certification",
+    "country": "US",
+    "industries": {
+      "561720": {
+        "words": [
+          "commercial cleaning companies",
+          "janitorial companies",
+          "building service contractors"
+        ]
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://cims.issa.com/cims-directory/",
+    "key_column": [
+      "a",
+      "@lines"
+    ],
+    "name_column": "a",
+    "columns": {
+      "website": "a@href",
+      "address.city": {
+        "source": [
+          "@lines"
+        ],
+        "pattern": ": ?([^:,|]+), [A-Z]{2}\\b"
+      },
+      "address.region": {
+        "source": [
+          "@lines"
+        ],
+        "pattern": ": ?[^:,|]+, ([A-Z]{2})\\b"
+      },
+      "facts.states_served": {
+        "source": [
+          "@lines"
+        ],
+        "pattern": ", [A-Z]{2} \\(([^)]+)\\)"
+      }
+    },
+    "pages": {
+      "rows": "ul.cims-member-list li:has(a)",
+      "frame": "ul.cims-member-list"
+    },
+    "always": [
+      "name",
+      "city"
+    ],
+    "limits": "Only firms that passed an audit of the trade association, so most cleaning firms are missing. School and hospital departments are in it too. No phone."
+  },
+  {
+    "id": "ny-film-tv-suppliers",
+    "name": "New York film and TV diverse suppliers",
+    "publisher": "Empire State Development",
+    "homepage": "https://esd.ny.gov/film-tv-diverse-suppliers-directory",
+    "kind": "government",
+    "country": "US",
+    "regions": [
+      "NY"
+    ],
+    "industries": {
+      "512110": {
+        "words": [
+          "film production companies",
+          "video production companies"
+        ]
+      },
+      "532490": {
+        "words": [
+          "film equipment rental",
+          "production equipment rental"
+        ],
+        "where": {
+          ".contact-card__certs-cats": [
+            "*Equipment*",
+            "*Rental*"
+          ]
+        }
+      },
+      "512191": {
+        "words": [
+          "post production companies"
+        ],
+        "where": {
+          ".contact-card__certs-cats": "*Post*"
+        }
+      },
+      "722320": {
+        "words": [
+          "caterers"
+        ],
+        "where": {
+          ".contact-card__certs-cats": [
+            "*Cater*",
+            "*Food*"
+          ]
+        }
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://esd.ny.gov/film-tv-diverse-suppliers-directory",
+    "key_column": [
+      ".contact-card__film-and-tv-title",
+      ".contact-card__phone"
+    ],
+    "name_column": ".contact-card__film-and-tv-title",
+    "columns": {
+      "phone": ".contact-card__phone",
+      "website": ".contact-card__url a@href",
+      "county": {
+        "source": [
+          ".contact-card__county"
+        ],
+        "pattern": "County: ?(.+?)(?: County)?$"
+      },
+      "services": {
+        "source": [
+          ".contact-card__certs-cats"
+        ],
+        "pattern": "Categories: ?(.+?) ?Certifications"
+      },
+      "facts.certifications": {
+        "source": [
+          ".contact-card__certs-cats"
+        ],
+        "pattern": "Certifications: ?(.+)$"
+      }
+    },
+    "person_if_same": [
+      ".contact-card__film-and-tv-title",
+      ".contact-card__name"
+    ],
+    "pages": {
+      "rows": "article.contact-card__wrapper",
+      "frame": ".view-content, article.contact-card__wrapper",
+      "next": "page",
+      "first": 0,
+      "size": 10,
+      "last": "li.pager__item--last a",
+      "trades_on_row": true,
+      "max_per_call": 10
+    },
+    "always": [
+      "name",
+      "phone"
+    ],
+    "limits": "Firms that serve film sets, owned by women, minorities or veterans. Most are suppliers such as caterers or carpenters and not producers. A firm with the name of its owner is left out.",
+    "counted": 322,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "aahrpp-research-organizations",
+    "name": "AAHRPP accredited research organizations",
+    "publisher": "Association for the Accreditation of Human Research Protection Programs",
+    "homepage": "https://www.aahrpp.org/find-an-accredited-organization",
+    "kind": "certification",
+    "country": "WORLD",
+    "industries": {
+      "541714": {
+        "words": [
+          "clinical research organizations",
+          "independent review boards"
+        ],
+        "where": {
+          "td:nth-of-type(4)": [
+            "Independent IRB",
+            "Contract Research Organization",
+            "Dedicated Research Site",
+            "Research Institute",
+            "Sponsor"
+          ]
+        }
+      },
+      "622110": {
+        "words": [
+          "research hospitals"
+        ],
+        "where": {
+          "td:nth-of-type(4)": "Hospital"
+        }
+      },
+      "611310": {
+        "words": [
+          "research universities"
+        ],
+        "where": {
+          "td:nth-of-type(4)": "Academic Institution"
+        }
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://www.aahrpp.org/find-an-accredited-organization",
+    "key_column": [
+      "td:nth-of-type(1)",
+      "td:nth-of-type(5)"
+    ],
+    "name_column": "td:nth-of-type(1)",
+    "columns": {
+      "address.city": "td:nth-of-type(5)",
+      "address.region": "td:nth-of-type(6)",
+      "address.country": "td:nth-of-type(7)",
+      "facts.organization_type": "td:nth-of-type(4)",
+      "facts.accredited_since": "td:nth-of-type(3)"
+    },
+    "pages": {
+      "rows": "tr:has(td:nth-of-type(7))",
+      "frame": "table",
+      "trades_on_row": true
+    },
+    "always": [
+      "name",
+      "city"
+    ],
+    "limits": "Most are universities and hospitals. Only one contract research organization and 14 review boards are in it. No phone or website.",
+    "counted": 247,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "manufactured-home-plants",
+    "name": "Manufactured home plant list",
+    "publisher": "Manufactured Housing Institute",
+    "homepage": "https://www.manufacturedhousing.org/",
+    "kind": "association",
+    "country": "US",
+    "industries": {
+      "321991": {
+        "words": [
+          "manufactured home makers",
+          "mobile home manufacturers",
+          "manufactured housing plants"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www.manufacturedhousing.org/wp-content/uploads/2026/03/Plant-List-01_31_26-1.pdf",
+    "key_column": "Plant Code",
+    "name_column": "Manufacturer",
+    "columns": {
+      "address.city": "CITY",
+      "address.region": "STATE"
+    },
+    "pdf": {
+      "columns": {
+        "MFG #": 18.0,
+        "Plant Code": 40.0,
+        "Manufacturer": 71.0,
+        "CITY": 169.0,
+        "STATE": 218.0,
+        "Summary": 255.0
+      },
+      "titled": false,
+      "starts": "Plant Code",
+      "starts_with": "^[A-Z]{3,4}\\d{2}$"
+    },
+    "always": [
+      "name",
+      "city",
+      "state"
+    ],
+    "limits": "Each row is a plant, so a maker comes once for each place. The file is of January 2026. No phone, street or website.",
+    "counted": 147,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "natm-trailer-dealers",
+    "name": "NATM trailer dealers",
+    "publisher": "National Association of Trailer Manufacturers",
+    "homepage": "https://www.natm.com/dealer-affiliate-directory/",
+    "kind": "association",
+    "country": "US",
+    "industries": {
+      "441227": {
+        "words": [
+          "trailer dealers",
+          "utility trailer dealers",
+          "cargo trailer dealers"
+        ]
+      }
+    },
+    "preset": "novi_ams",
+    "reader": "html_cards",
+    "base": "https://www.natm.com/members/directory-customer-list",
+    "pages": {
+      "params": {
+        "directoryID": "629"
+      }
+    },
+    "always": [
+      "name",
+      "phone"
+    ],
+    "limits": "Dealers that joined the association, so most trailer dealers are missing. Dealers of light trailers, not of semi trailers.",
+    "counted": 308,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "natm-trailer-makers",
+    "name": "NATM trailer manufacturers",
+    "publisher": "National Association of Trailer Manufacturers",
+    "homepage": "https://www.natm.com/trailer-manufacturer-directory/",
+    "kind": "association",
+    "country": "US",
+    "industries": {
+      "336212": {
+        "words": [
+          "trailer makers",
+          "trailer manufacturers",
+          "utility trailer manufacturers"
+        ]
+      }
+    },
+    "preset": "novi_ams",
+    "reader": "html_cards",
+    "base": "https://www.natm.com/members/directory-customer-list",
+    "pages": {
+      "params": {
+        "directoryID": "628"
+      }
+    },
+    "always": [
+      "name",
+      "phone"
+    ],
+    "limits": "Members that build light and medium trailers. Further plants of a maker are rows of their own.",
+    "counted": 556,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "natm-trailer-suppliers",
+    "name": "NATM suppliers to trailer makers",
+    "publisher": "National Association of Trailer Manufacturers",
+    "homepage": "https://www.natm.com/supplier-directory/",
+    "kind": "association",
+    "country": "US",
+    "industries": {
+      "423120": {
+        "words": [
+          "trailer parts suppliers",
+          "axle and trailer component suppliers",
+          "trailer parts makers"
+        ],
+        "mixed": true
+      },
+      "336390": {
+        "words": [
+          "trailer parts makers",
+          "trailer parts suppliers"
+        ],
+        "mixed": true
+      }
+    },
+    "preset": "novi_ams",
+    "reader": "html_cards",
+    "base": "https://www.natm.com/members/directory-customer-list",
+    "pages": {
+      "params": {
+        "directoryID": "627"
+      }
+    },
+    "always": [
+      "name",
+      "phone"
+    ],
+    "limits": "Suppliers and service firms, from axles to insurance. The list does not say what each one sells.",
+    "counted": 434,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "psai-portable-toilet-operators",
+    "name": "PSAI find a portable restroom operator",
+    "publisher": "Portable Sanitation Association International",
+    "homepage": "https://community.psai.org/operator-directory/",
+    "kind": "association",
+    "country": "WORLD",
+    "industries": {
+      "562991": {
+        "words": [
+          "portable toilet companies",
+          "porta potty rental companies",
+          "portable restroom operators"
+        ]
+      },
+      "532490": {
+        "words": [
+          "restroom trailer rental companies"
+        ]
+      }
+    },
+    "preset": "novi_ams",
+    "reader": "html_cards",
+    "base": "https://community.psai.org/members/directory-customer-list",
+    "pages": {
+      "params": {
+        "directoryID": "517"
+      }
+    },
+    "always": [
+      "name",
+      "phone"
+    ],
+    "limits": "Members only, most of them in the US. Small local firms are often missing.",
+    "counted": 513,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "maryland-restaurant-suppliers",
+    "name": "Restaurant Association of Maryland buyers guide",
+    "publisher": "Restaurant Association of Maryland",
+    "homepage": "https://www.marylandrestaurants.com/buyers-guide",
+    "kind": "association",
+    "country": "US",
+    "industries": {
+      "423440": {
+        "words": [
+          "restaurant suppliers",
+          "restaurant equipment suppliers",
+          "food service distributors"
+        ],
+        "mixed": true
+      },
+      "424490": {
+        "words": [
+          "food service distributors",
+          "restaurant suppliers"
+        ],
+        "mixed": true
+      }
+    },
+    "preset": "novi_ams",
+    "reader": "html_cards",
+    "base": "https://www.marylandrestaurants.com/members/directory-customer-list",
+    "pages": {
+      "params": {
+        "directoryID": "870"
+      },
+      "rows": ".c-member-badge",
+      "size": 15
+    },
+    "regions": [
+      "MD"
+    ],
+    "name_column": ".c-member-badge__name",
+    "columns": {
+      "phone": ".c-member-badge__phone",
+      "website": ".c-member-badge__social-icons a:has(.novicon-networking)@href",
+      "source_url": "a.c-member-badge__view-profile@href",
+      "address.street": {
+        "source": [
+          ".c-member-badge__address@lines"
+        ],
+        "pattern": "^(\\d[^|]*|P\\.? ?O[^|]*) \\|"
+      },
+      "address.city": {
+        "source": [
+          ".c-member-badge__address@lines"
+        ],
+        "pattern": "([^|,]+), [A-Z]{2} "
+      },
+      "address.region": {
+        "source": [
+          ".c-member-badge__address@lines"
+        ],
+        "pattern": ", ([A-Z]{2}) "
+      },
+      "address.postal_code": {
+        "source": [
+          ".c-member-badge__address@lines"
+        ],
+        "pattern": ", [A-Z]{2} (\\d{5}(?:-\\d{4})?)"
+      }
+    },
+    "always": [
+      "name",
+      "phone"
+    ],
+    "limits": "Allied members that sell to restaurants, from payroll to food. The list does not say what each one sells.",
+    "key_column": {
+      "source": [
+        "a.c-member-badge__view-profile@href"
+      ],
+      "pattern": "/([^/?]+)/?(?:\\?.*)?$"
+    },
+    "counted": 138,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "maryland-restaurants-dining-guide",
+    "name": "Restaurant Association of Maryland dining guide",
+    "publisher": "Restaurant Association of Maryland",
+    "homepage": "https://www.marylandrestaurants.com/dining-guide",
+    "kind": "association",
+    "country": "US",
+    "industries": {
+      "722511": {
+        "words": [
+          "restaurants",
+          "full service restaurants"
+        ]
+      }
+    },
+    "preset": "novi_ams",
+    "reader": "html_cards",
+    "base": "https://www.marylandrestaurants.com/members/directory-customer-list",
+    "pages": {
+      "params": {
+        "directoryID": "841"
+      },
+      "rows": ".c-member-badge",
+      "size": 15
+    },
+    "regions": [
+      "MD"
+    ],
+    "name_column": ".c-member-badge__name",
+    "columns": {
+      "phone": ".c-member-badge__phone",
+      "website": ".c-member-badge__social-icons a:has(.novicon-networking)@href",
+      "source_url": "a.c-member-badge__view-profile@href",
+      "address.street": {
+        "source": [
+          ".c-member-badge__address@lines"
+        ],
+        "pattern": "^(\\d[^|]*|P\\.? ?O[^|]*) \\|"
+      },
+      "address.city": {
+        "source": [
+          ".c-member-badge__address@lines"
+        ],
+        "pattern": "([^|,]+), [A-Z]{2} "
+      },
+      "address.region": {
+        "source": [
+          ".c-member-badge__address@lines"
+        ],
+        "pattern": ", ([A-Z]{2}) "
+      },
+      "address.postal_code": {
+        "source": [
+          ".c-member-badge__address@lines"
+        ],
+        "pattern": ", [A-Z]{2} (\\d{5}(?:-\\d{4})?)"
+      }
+    },
+    "always": [
+      "name",
+      "phone"
+    ],
+    "limits": "Member restaurants only. A group with several places can have one row for each and one for the office.",
+    "key_column": {
+      "source": [
+        "a.c-member-badge__view-profile@href"
+      ],
+      "pattern": "/([^/?]+)/?(?:\\?.*)?$"
+    },
+    "counted": 1561,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "rotomolding-suppliers",
+    "name": "Association of Rotational Molders supplier search",
+    "publisher": "Association of Rotational Molders",
+    "homepage": "https://www.rotomolding.org/supplier-search/",
+    "kind": "association",
+    "country": "WORLD",
+    "industries": {
+      "325211": {
+        "words": [
+          "rotational molding suppliers",
+          "rotomolding resin suppliers",
+          "rotational molding machine makers"
+        ],
+        "mixed": true
+      },
+      "333248": {
+        "words": [
+          "rotational molding machine makers",
+          "rotational molding suppliers"
+        ],
+        "mixed": true
+      }
+    },
+    "preset": "novi_ams",
+    "reader": "html_cards",
+    "base": "https://www.rotomolding.org/members/directory-customer-list",
+    "pages": {
+      "params": {
+        "directoryID": "7707"
+      }
+    },
+    "always": [
+      "name"
+    ],
+    "limits": "A list of names. The site shows phone, website and address only to its members.",
+    "counted": 767,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "fanuc-system-integrators",
+    "name": "FANUC authorized robotics integrators",
+    "publisher": "FANUC America",
+    "homepage": "https://www.fanucamerica.com/integrators/robotics",
+    "kind": "partner_directory",
+    "country": "WORLD",
+    "industries": {
+      "541330": {
+        "words": [
+          "robotics integrators",
+          "automation integrators",
+          "system integrators",
+          "robot integrators"
+        ]
+      },
+      "333998": {
+        "words": [
+          "automation equipment builders",
+          "robotic cell builders"
+        ]
+      }
+    },
+    "reader": "json_list",
+    "base": "https://www.fanucamerica.com/integrators/robotics",
+    "key_column": "accountId",
+    "name_column": "title",
+    "columns": {
+      "website": "website",
+      "email": "email",
+      "address.street": {
+        "source": [
+          "mapsUrl"
+        ],
+        "pattern": "destination=(.+?), [^,]+, [A-Z]{2} ?[A-Z\\d-]*"
+      },
+      "address.city": {
+        "source": [
+          "address"
+        ],
+        "pattern": "^([^,]+),"
+      },
+      "address.region": {
+        "source": [
+          "address"
+        ],
+        "pattern": ", ([A-Z]{2})\\b"
+      },
+      "address.postal_code": {
+        "source": [
+          "address"
+        ],
+        "pattern": "(\\d{5}(?:-\\d{4})?|[A-Z]\\d[A-Z] ?\\d[A-Z]\\d)$"
+      },
+      "services": "applications.*"
+    },
+    "pages": {
+      "script_after": "INTEGRATOR_FINDER_MARKERS\\s*=\\s*"
+    },
+    "always": [
+      "name",
+      "website",
+      "city"
+    ],
+    "limits": "Integrators of one robot maker in North and South America. No phone."
+  },
+  {
+    "id": "electrocoat-association",
+    "name": "Electrocoat Association members",
+    "publisher": "Electrocoat Association",
+    "homepage": "https://electrocoat.wildapricot.org/Member-Directory",
+    "kind": "association",
+    "country": "WORLD",
+    "industries": {
+      "332812": {
+        "words": [
+          "electrocoating companies",
+          "coating shops",
+          "metal finishers",
+          "coating suppliers"
+        ],
+        "mixed": true
+      },
+      "325510": {
+        "words": [
+          "coating suppliers",
+          "paint makers",
+          "electrocoating companies"
+        ],
+        "mixed": true
+      }
+    },
+    "reader": "wild_apricot",
+    "base": "https://electrocoat.wildapricot.org/Member-Directory",
+    "key_column": "c1.0.v",
+    "name_column": "c1.0.v",
+    "columns": {
+      "address.city": "c1.1.v",
+      "address.region": "c1.2.v",
+      "website": "c2.2.v"
+    },
+    "repeats": true,
+    "pages": {
+      "trades_on_row": true
+    },
+    "always": [
+      "name"
+    ],
+    "limits": "Coaters, paint makers and large users such as car makers in one list, without a mark for the kind. City and website come from one of the people of a firm, so a firm with several places shows only one.",
+    "preset": "wild_apricot",
+    "counted": 249,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "nuca-of-colorado",
+    "name": "NUCA of Colorado members",
+    "publisher": "National Utility Contractors Association of Colorado",
+    "homepage": "https://nucaofcolorado.wildapricot.org/directory",
+    "kind": "association",
+    "country": "US",
+    "regions": [
+      "CO"
+    ],
+    "industries": {
+      "237110": {
+        "words": [
+          "utility contractors",
+          "excavation contractors",
+          "underground contractors"
+        ],
+        "where": {
+          "c4.0.v": "*Contractor*"
+        }
+      },
+      "423810": {
+        "words": [
+          "construction equipment dealers",
+          "utility contractor suppliers"
+        ],
+        "where": {
+          "c4.0.v": "*Associate*"
+        }
+      }
+    },
+    "reader": "wild_apricot",
+    "base": "https://nucaofcolorado.wildapricot.org/directory",
+    "key_column": "c2.0.v",
+    "name_column": "c2.0.v",
+    "columns": {
+      "phone": "c3.0.v"
+    },
+    "repeats": true,
+    "person_if_same": [
+      "c2.0.v",
+      "c1.0.v"
+    ],
+    "pages": {
+      "trades_on_row": true
+    },
+    "always": [
+      "name"
+    ],
+    "limits": "Members only. The phone can be that of one person of the firm. No website or address.",
+    "preset": "wild_apricot",
+    "counted": 223,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "wisconsin-geothermal-association",
+    "name": "Wisconsin Geothermal Association locator",
+    "publisher": "Wisconsin Geothermal Association",
+    "homepage": "https://wga.wildapricot.org/Locate",
+    "kind": "association",
+    "country": "US",
+    "regions": [
+      "WI"
+    ],
+    "industries": {
+      "238220": {
+        "words": [
+          "geothermal heating contractors",
+          "geothermal installers",
+          "HVAC contractors"
+        ]
+      }
+    },
+    "reader": "wild_apricot",
+    "base": "https://wga.wildapricot.org/Locate",
+    "key_column": "c1.0.v",
+    "name_column": "c1.0.v",
+    "columns": {
+      "address.city": "c4.0.v"
+    },
+    "repeats": true,
+    "pages": {
+      "trades_on_row": true
+    },
+    "always": [
+      "name",
+      "city"
+    ],
+    "limits": "Installers, drillers, designers and suppliers in one short list, without a mark for the kind. No phone or website.",
+    "preset": "wild_apricot",
+    "counted": 42,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "minnesota-geothermal-association",
+    "name": "Minnesota Geothermal Heat Pump Association locator",
+    "publisher": "Minnesota Geothermal Heat Pump Association",
+    "homepage": "https://mnghpa.wildapricot.org/Locate",
+    "kind": "association",
+    "country": "US",
+    "regions": [
+      "MN"
+    ],
+    "industries": {
+      "238220": {
+        "words": [
+          "geothermal heating contractors",
+          "geothermal installers",
+          "HVAC contractors"
+        ]
+      }
+    },
+    "reader": "wild_apricot",
+    "base": "https://mnghpa.wildapricot.org/Locate",
+    "key_column": "c1.0.v",
+    "name_column": "c1.0.v",
+    "columns": {
+      "address.city": "c4.0.v"
+    },
+    "repeats": true,
+    "pages": {
+      "trades_on_row": true
+    },
+    "always": [
+      "name"
+    ],
+    "limits": "Installers, power companies and suppliers in one short list, without a mark for the kind. No phone or website.",
+    "preset": "wild_apricot",
+    "counted": 43,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "san-diego-tree-care",
+    "name": "Professional Tree Care Association of San Diego members",
+    "publisher": "Professional Tree Care Association",
+    "homepage": "https://ptcaosd.wildapricot.org/directory",
+    "kind": "association",
+    "country": "US",
+    "regions": [
+      "CA"
+    ],
+    "industries": {
+      "561730": {
+        "words": [
+          "tree service companies",
+          "tree care companies",
+          "arborists"
+        ]
+      }
+    },
+    "reader": "wild_apricot",
+    "base": "https://ptcaosd.wildapricot.org/directory",
+    "key_column": "c2.0.v",
+    "name_column": "c2.0.v",
+    "columns": {
+      "phone": "c3.0.v",
+      "address.city": "c4.0.v"
+    },
+    "repeats": true,
+    "person_if_same": [
+      "c2.0.v",
+      "c1.0.v"
+    ],
+    "pages": {
+      "trades_on_row": true
+    },
+    "always": [
+      "name",
+      "phone"
+    ],
+    "limits": "Members in San Diego County. Some rows are cities and suppliers. The phone can be that of one person of the firm.",
+    "preset": "wild_apricot",
+    "counted": 109,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "northeast-florida-cai",
+    "name": "Northeast Florida CAI public directory",
+    "publisher": "Community Associations Institute, Northeast Florida",
+    "homepage": "https://northeastfloridacai.wildapricot.org/widget/Public-Directory",
+    "kind": "association",
+    "country": "US",
+    "regions": [
+      "FL"
+    ],
+    "industries": {
+      "531311": {
+        "words": [
+          "HOA management companies",
+          "community association managers",
+          "HOA suppliers"
+        ],
+        "mixed": true
+      },
+      "561210": {
+        "words": [
+          "HOA suppliers",
+          "condo service companies",
+          "HOA management companies"
+        ],
+        "mixed": true
+      }
+    },
+    "reader": "wild_apricot",
+    "base": "https://northeastfloridacai.wildapricot.org/widget/Public-Directory",
+    "key_column": "c2.0.v",
+    "name_column": "c2.0.v",
+    "columns": {
+      "website": "c2.1.v",
+      "phone": "c3.1.v"
+    },
+    "repeats": true,
+    "person_if_same": [
+      "c2.0.v",
+      "c3.0.v"
+    ],
+    "pages": {
+      "trades_on_row": true
+    },
+    "always": [
+      "name"
+    ],
+    "limits": "Managers, contractors, law firms and associations in one list, without a mark for the kind. The phone can be that of one person of the firm.",
+    "preset": "wild_apricot",
+    "counted": 190,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "cornell-co-packers",
+    "name": "Cornell list of co-packers and shared kitchens",
+    "publisher": "Cornell Food Venture Center",
+    "homepage": "https://cals.cornell.edu/cornell-agritech/partners-institutes/cornell-food-venture-center/kitchensco-packers",
+    "kind": "other",
+    "country": "US",
+    "industries": {
+      "311999": {
+        "words": [
+          "co-packers",
+          "contract food manufacturers",
+          "contract packers"
+        ]
+      },
+      "722320": {
+        "words": [
+          "shared kitchens",
+          "commissary kitchens"
+        ],
+        "where": {
+          "@lines": [
+            "*kitchen*"
+          ]
+        }
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://cals.cornell.edu/cornell-agritech/partners-institutes/cornell-food-venture-center/kitchensco-packers",
+    "key_column": [
+      "h3",
+      {
+        "source": [
+          "@lines"
+        ],
+        "pattern": "^(.{0,160})"
+      }
+    ],
+    "name_column": "h3",
+    "columns": {
+      "phone": {
+        "source": [
+          "@lines"
+        ],
+        "pattern": "((?:\\+?1[-. ])?\\(?\\d{3}\\)?[-. ]{1,2}\\d{3}[-. ]\\d{4})"
+      },
+      "website": "a[href^=\"http\"]@href",
+      "address.street": {
+        "source": [
+          "@lines"
+        ],
+        "pattern": "\\| (\\d+ [^|]+?),? \\| [^|]+, [A-Z]{2},? \\d{5}"
+      },
+      "address.city": {
+        "source": [
+          "@lines"
+        ],
+        "pattern": "\\| ([^|,\\d(]+), (?!PO\\b)[A-Z]{2}\\b"
+      },
+      "address.region": {
+        "source": [
+          "@lines"
+        ],
+        "pattern": "\\| [^|,]+, (?!PO\\b)([A-Z]{2})\\b"
+      },
+      "address.postal_code": {
+        "source": [
+          "@lines"
+        ],
+        "pattern": ", [A-Z]{2},? (\\d{5})"
+      },
+      "services": "p:last-of-type"
+    },
+    "pages": {
+      "rows": "div.text-formatted h3",
+      "flat": true,
+      "frame": "div.text-formatted",
+      "trades_on_row": true
+    },
+    "always": [
+      "name",
+      "phone"
+    ],
+    "limits": "Firms that told the university that they take on small food makers, most of them in the Northeast. Some entries may be old.",
+    "counted": 150,
+    "counted_on": "2026-12-26",
+    "repeats": true
+  },
+  {
+    "id": "penn-state-co-packers",
+    "name": "Penn State list of co-packers",
+    "publisher": "Penn State Extension",
+    "homepage": "https://extension.psu.edu/list-of-co-packers-in-pennsylvania-and-beyond",
+    "kind": "other",
+    "country": "US",
+    "industries": {
+      "311999": {
+        "words": [
+          "co-packers",
+          "contract food manufacturers",
+          "contract packers"
+        ]
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://extension.psu.edu/list-of-co-packers-in-pennsylvania-and-beyond",
+    "key_column": "h3",
+    "name_column": "h3",
+    "columns": {
+      "phone": {
+        "source": [
+          "@lines"
+        ],
+        "pattern": "((?:\\+?1[-. ])?\\(?\\d{3}\\)?[-. ]{1,2}\\d{3}[-. ]\\d{4})"
+      },
+      "website": "a[href^=\"http\"]@href",
+      "email": "a[href^=\"mailto:\"]",
+      "address.street": {
+        "source": [
+          "@lines"
+        ],
+        "pattern": "\\| (\\d+ [^|]+?),? \\| [^|]+, [A-Z]{2},? \\d{5}"
+      },
+      "address.city": {
+        "source": [
+          "@lines"
+        ],
+        "pattern": "\\| ([^|,]+), [A-Z]{2}\\b"
+      },
+      "address.region": {
+        "source": [
+          "@lines"
+        ],
+        "pattern": "\\| [^|,]+, ([A-Z]{2})\\b"
+      },
+      "address.postal_code": {
+        "source": [
+          "@lines"
+        ],
+        "pattern": ", [A-Z]{2},? (\\d{5})"
+      },
+      "services": {
+        "source": [
+          "@lines"
+        ],
+        "pattern": "Products: ?\\|? ?([^|]+)"
+      }
+    },
+    "pages": {
+      "rows": "h2:-soup-contains(\"Pennsylvania and Regional Options\") ~ h3",
+      "flat": true,
+      "frame": "h2:-soup-contains(\"Pennsylvania and Regional Options\")"
+    },
+    "always": [
+      "name",
+      "phone"
+    ],
+    "limits": "Co-packers in Pennsylvania and nearby states that the university knows. It does not vouch for them.",
+    "counted": 38,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "usa-pickleball-clubs",
+    "name": "USA Pickleball club list",
+    "publisher": "USA Pickleball",
+    "homepage": "https://usapickleball.org/clubs/",
+    "kind": "association",
+    "country": [
+      "US",
+      "CA"
+    ],
+    "industries": {
+      "713940": {
+        "words": [
+          "pickleball clubs",
+          "racquet clubs with pickleball",
+          "pickleball associations"
+        ],
+        "mixed": true
+      },
+      "813990": {
+        "words": [
+          "pickleball associations",
+          "amateur sports clubs",
+          "pickleball clubs"
+        ],
+        "mixed": true
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://usapickleball.org/clubs/",
+    "key_column": [
+      "td:nth-of-type(2)",
+      "td:nth-of-type(3)",
+      "td:nth-of-type(4)"
+    ],
+    "name_column": "td:nth-of-type(2)",
+    "columns": {
+      "website": "td:nth-of-type(5) a@href",
+      "address.city": "td:nth-of-type(4)",
+      "address.region": "td:nth-of-type(3)"
+    },
+    "pages": {
+      "rows": "table#table_1 tbody tr",
+      "frame": "table#table_1"
+    },
+    "always": [
+      "name",
+      "city",
+      "state"
+    ],
+    "limits": "Clubs that joined the national body. Many are groups of players on public courts and not businesses. No phone and no number of courts."
+  },
+  {
+    "id": "leadingage-ziegler-200",
+    "name": "LeadingAge Ziegler 200 nonprofit senior living organizations",
+    "publisher": "LeadingAge and Ziegler",
+    "homepage": "https://leadingage.org/leadingage-ziegler-200/",
+    "kind": "ranking",
+    "country": "US",
+    "industries": {
+      "623311": {
+        "words": [
+          "nonprofit senior living operators",
+          "senior living organizations",
+          "continuing care retirement communities"
+        ]
+      },
+      "623312": {
+        "words": [
+          "assisted living operators"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://leadingage.org/wp-content/uploads/2026/09/LeadingAge_Ziegler_200_2026_FNL.pdf",
+    "key_column": [
+      "name",
+      "state"
+    ],
+    "name_column": "name",
+    "columns": {
+      "address.region": "state",
+      "size.units": "units",
+      "size.locations": "communities",
+      "facts.rank_2026": "rank"
+    },
+    "pdf": {
+      "on_pages": "Ranked by Total Senior Living Units",
+      "cards": [
+        60.0
+      ],
+      "starts_with": "^\\d+ (?:\\d+|NR)\\b",
+      "fields": {
+        "rank": "^(\\d+) ",
+        "name": "^\\d+ (?:\\d+|NR) (.+?) [A-Z]{2} [\\d,]+ ",
+        "state": " ([A-Z]{2}) [\\d,]+ ",
+        "units": " [A-Z]{2} ([\\d,]+) ",
+        "communities": " [A-Z]{2} [\\d,]+ [\\d,]+ [\\d,]+ [\\d,]+ (\\d+) "
+      }
+    },
+    "always": [
+      "name",
+      "state",
+      "units"
+    ],
+    "limits": "The 200 largest nonprofit groups by units at the end of 2025, so firms that work for profit are missing. The state is that of the head office. No phone or website.",
+    "counted": 200,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "elia-translation-companies",
+    "name": "ELIA member translation companies",
+    "publisher": "European Language Industry Association",
+    "homepage": "https://elia-association.org/membership/our-members/",
+    "kind": "association",
+    "country": "WORLD",
+    "industries": {
+      "541930": {
+        "words": [
+          "translation companies",
+          "translation agencies",
+          "interpreting companies",
+          "localization companies"
+        ]
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://elia-association.org/membership/our-members/",
+    "key_column": {
+      "source": [
+        "@href"
+      ],
+      "pattern": "/member/([^/?#]+)"
+    },
+    "name_column": "@lines",
+    "columns": {
+      "source_url": "@href"
+    },
+    "pages": {
+      "rows": ".all-members a[href*=\"/member/\"]",
+      "frame": ".all-members"
+    },
+    "always": [
+      "name"
+    ],
+    "limits": "Members only, most of them in Europe, so most small agencies and all freelance translators are missing. Phone, website and town are on the page of one company, so use listings.get.",
+    "item": {
+      "url": "https://elia-association.org/member/{key}",
+      "columns": {
+        "name": ".page-content h1",
+        "website": ".member-info .contact span:has(.fa-globe) a@href",
+        "phone": ".member-info .contact a[href^=\"tel:\"]",
+        "address.city": {
+          "source": [
+            ".member-info .contact span:has(.fa-location-arrow)"
+          ],
+          "pattern": "^(?:[A-Z]{0,2}-?[\\d ][\\d A-Z-]*\\s)?\\s*(.+)$"
+        },
+        "address.country": ".member-info .contact strong:first-of-type ~ span:has(.fa-globe)"
+      }
+    },
+    "counted": 137,
+    "counted_on": "2026-12-26"
+  }
+]

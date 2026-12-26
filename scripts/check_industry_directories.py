@@ -16,6 +16,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
+import re
 import sys
 from collections.abc import Sequence
 from dataclasses import dataclass, field
@@ -27,7 +28,7 @@ from urllib.parse import parse_qs, urlsplit
 from pydantic import ValidationError
 
 from pergamon.config import Settings
-from pergamon.errors import PergamonError
+from pergamon.errors import PergamonError, UpstreamRateLimited
 from pergamon.http import HttpGateway
 from pergamon.providers.industry_directories import (
     GetOptions,
@@ -40,6 +41,8 @@ from pergamon.providers.industry_directories import (
 from pergamon.providers.industry_directory_entries import (
     WEB_READERS,
     Directory,
+    asked_industry,
+    closeness,
     country_name,
     data_files,
     fact_name,
@@ -58,6 +61,9 @@ from pergamon.providers.industry_directory_readers import (
 
 _ROWS = 200
 _MOST_PAGES = 400
+_TRADE_ROWS = 10
+# Answers that say this site does not want to be asked.
+_REFUSED = frozenset((401, 403, 429))
 _SHOWN = ("phone", "website", "street", "email")
 
 
@@ -77,13 +83,38 @@ class Result:
     shares: dict[str, float] = field(default_factory=dict)
     trades: dict[str, int | None] = field(default_factory=dict)
     problems: list[str] = field(default_factory=list)
+    refused: bool = False
+
+    def failed(self, error: PergamonError, before: str = "") -> None:
+        """Keep the reason, and whether the site turned us away."""
+        self.problems.append(before + error.message)
+        status = getattr(error, "upstream_status", None)
+        self.refused |= status in _REFUSED or isinstance(error, UpstreamRateLimited)
 
 
 def load(names: Sequence[str]) -> tuple[dict[str, Directory], dict[str, Path]]:
     """Every entry to check, and the file it came from. Raises ValueError on a mistake."""
     given = [Path(name).resolve() for name in names if name.endswith(".json")]
-    held = {path.resolve(): read_entries(path.read_bytes()) for path in data_files()}
+    held: dict[Path, list[Directory]] = {}
+    for path in map(Path.resolve, data_files()):
+        try:
+            held[path] = read_entries(path.read_bytes())
+        except (OSError, ValueError) as exc:
+            if not given or path in given:
+                raise ValueError(f"{path.name} has a mistake: {exc}") from exc
+            # Somebody may be writing that file right now. It says nothing about the given one.
+            print(f"{path.name} has a mistake and was left out: {exc}"[:300], file=sys.stderr)
     held |= {path: read_entries(path.read_bytes()) for path in given}
+    if given:
+        # The same goes for an ID that two other files share.
+        mine = {entry.id for path in given for entry in held[path]}
+        seen: set[str] = set()
+        for path in held.keys() - {*given}:
+            twice = {entry.id for entry in held[path]} & seen - mine
+            seen |= {entry.id for entry in held[path]}
+            for name in sorted(twice):
+                print(f"{name} is in two files, one of them {path.name}", file=sys.stderr)
+            held[path] = [entry for entry in held[path] if entry.id not in twice]
     everything = merge_entries({str(path): entries for path, entries in held.items()})
     files = {entry.id: path for path, entries in held.items() for entry in entries}
     ids = {name for name in names if not name.endswith(".json")}
@@ -93,14 +124,32 @@ def load(names: Sequence[str]) -> tuple[dict[str, Directory], dict[str, Path]]:
     return {name: everything[name] for name in everything if name in wanted}, files
 
 
+def offline_problems(entry: Directory) -> list[str]:
+    """Mistakes that the entry shows by itself."""
+    found = []
+    if re.search(r"(?i)\bbought\b", entry.limits) and not entry.bought:
+        found.append('limits speak of bought data. Set "bought": true')
+    for code, industry in entry.industries.items():
+        for words in industry.words:
+            try:
+                fits = closeness(asked_industry(words), [code], industry.words)
+            except PergamonError as exc:
+                found.append(exc.message)
+            else:
+                if not fits:
+                    found.append(f"nobody finds this list with its own words {words!r}")
+    return found
+
+
 async def check(adapter: IndustryDirectoriesAdapter, entry: Directory, asked: Checks) -> Result:
     result = Result(entry)
+    result.problems += offline_problems(entry)
     reader = adapter.reader(entry)
     whole = Question(industries=tuple(entry.industries.values()))
     read = Read(entry, State(), industries=dict(entry.industries), question=whole)
     await collect(read, reader, _ROWS, most=1)
     if read.error:
-        result.problems.append(read.error.message)
+        result.failed(read.error)
         return result
     result.rows, result.people = len(read.listings), read.state.people
     exact = not read.checked_here
@@ -128,16 +177,22 @@ async def check(adapter: IndustryDirectoriesAdapter, entry: Directory, asked: Ch
         result.problems += await _odd_dates(reader, entry)
         result.problems += _odd_license_days(read)
         if asked.places:
-            result.problems += await _places(reader, entry, read)
+            await _places(reader, entry, read, result)
+        if result.refused:
+            return result
         for code, industry in entry.industries.items() if asked.trades else ():
             one = Read(entry, State(), question=Question(industries=(industry,)))
-            await collect(one, reader, 1, most=1)
+            # A few rows, because the first one can be a person.
+            await collect(one, reader, _TRADE_ROWS, most=1)
             result.trades[code] = one.state.total if one.state.total is not None else None
-            if one.error or not one.listings:
-                reason = one.error.message if one.error else "no rows"
-                result.problems.append(f"{code}: {reason}")
+            if one.error:
+                result.failed(one.error, f"{code}: ")
+            elif not one.listings:
+                result.problems.append(f"{code}: no rows")
+            if result.refused:
+                break
     except PergamonError as exc:
-        result.problems.append(exc.message)
+        result.failed(exc)
     return result
 
 
@@ -174,9 +229,8 @@ def _odd_license_days(read: Read) -> list[str]:
     return problems
 
 
-async def _places(reader: Reader, entry: Directory, read: Read) -> list[str]:
+async def _places(reader: Reader, entry: Directory, read: Read, result: Result) -> None:
     """Ask with each part of a place that the rows give. A row must come back."""
-    problems = []
     alone = entry.country[0] if len(entry.country) == 1 else ""
     for part in ("city", "postal_code", "county", "region"):
         for listing in read.listings:
@@ -197,11 +251,14 @@ async def _places(reader: Reader, entry: Directory, read: Read) -> list[str]:
                 continue
             one = Read(entry, State(), question=Question(place=place))
             await collect(one, reader, 1, most=3)
-            if one.error or not one.listings:
-                reason = one.error.message if one.error else "the row did not come back"
-                problems.append(f"asked by {part.replace('_', ' ')}: {reason}")
+            asked_by = f"asked by {part.replace('_', ' ')}: "
+            if one.error:
+                result.failed(one.error, asked_by)
+            elif not one.listings:
+                result.problems.append(f"{asked_by}the row did not come back")
             break
-    return problems
+        if result.refused:
+            return
 
 
 async def _count_to_the_end(reader: HtmlCards, entry: Directory, asked: Question) -> int | None:
@@ -229,7 +286,14 @@ async def check_all(
         hosts.setdefault(entry.host, []).append(entry)
 
     async def one_host(group: list[Directory]) -> list[Result]:
-        return [await check(adapter, entry, asked) for entry in group]
+        results: list[Result] = []
+        for entry in group:
+            if any(result.refused for result in results):
+                text = "not asked, because this site refused the request before"
+                results.append(Result(entry, problems=[text]))
+            else:
+                results.append(await check(adapter, entry, asked))
+        return results
 
     try:
         done = await asyncio.gather(*(one_host(group) for group in hosts.values()))
@@ -294,8 +358,12 @@ def main() -> int:
         return 1
     if not args.live:
         web = sum(entry.reader in WEB_READERS for entry in entries.values())
-        print(f"{len(entries)} entries are valid, {web} of them web pages. Nobody was contacted.")
-        return 0
+        wrong = [(entry.id, text) for entry in entries.values() for text in offline_problems(entry)]
+        for name, text in wrong:
+            print(f"{name}: {text}", file=sys.stderr)
+        valid = len(entries) - len({name for name, _ in wrong})
+        print(f"{valid} entries are valid, {web} of all are web pages. Nobody was contacted.")
+        return 1 if wrong else 0
     asked = Checks(trades=args.trades, places=args.places, to_end=args.to_end)
     results = asyncio.run(check_all([*entries.values()], asked, proxy_dns=args.proxy_dns))
     show(results)

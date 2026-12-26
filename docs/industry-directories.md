@@ -29,8 +29,13 @@ Most `not_built` lists were only seen in a search result. They say `opened: fals
 ## What to check in a reply
 
 - `limits` says what a list leaves out. Read it before you quote a total.
-- `people_left_out` counts rows for people. They are never shown.
+- `people_left_out` counts rows for people. They are never shown. A name in the order of a phone book,
+  such as "Example, Jane A", counts as a person in every list.
 - `trade_fit` appears when only a part of the words fits your trade. Check the `trades` there.
+- `bought_data` marks rows that the publisher bought or copied from a data company. Trades, staff and
+  sales are guesses there, so a law firm can stand under nursing homes. Registers come first.
+- `possible_matches` names rows that may be the same company. They share a phone, a street, a website or
+  a name in one city, and nothing speaks against it. They stand side by side, the fullest row first.
 - `related_directories` names lists of a nearby trade, such as gyms for tennis clubs, or HVAC
   contractors for plumbers when a list of plumbers is there. They are not read. Pass one in `directories` to read it.
 - When no list fits, or the lists that fit hold no such company, the reply says what comes closest.
@@ -41,14 +46,17 @@ Most `not_built` lists were only seen in a search result. They say `opened: fals
 - One call reads ten lists at most. Lists of the exact trade come first, then lists with the facts in
   `needs`, then the closest place: a list of the city, then of the state, then of the country. For a
   whole country it is the other way around. After that, lists with a phone or website come first, then
-  long ones.
+  lists of a few trades, then long ones. Bought data comes after all registers that fit as well.
+- Each list gives a share of the rows. A list with a phone or website gives twice as many as others.
 - `other_directories` names the lists that fit and were not read, best first. `would_add` says which of
   them give a phone or website. Pass their IDs in `directories`.
 - `other_sources` names other Pergamon sources of the trade, with the call for each. They were not read.
 - Lists are read side by side. After 15 seconds a slow list is left out if another list already has
-  rows. The rows you get then fill up from the good lists, and a note names the slow one. If no list has
-  rows yet, they get up to 45 seconds. A large file goes on loading after that, so the next question can
-  find it ready. Name that list alone, and it gets 150 seconds. It stays in memory for 15 minutes.
+  rows, and after 8 seconds if the others have enough rows for the whole answer. The rows you get then
+  fill up from the good lists, and a note names the slow one. A publisher that was too slow gets 4 seconds
+  in the next ten minutes. If no list has rows yet, they get up to 45 seconds. A large file goes on
+  loading after that, so the next question can find it ready. Name that list alone, and it gets 150
+  seconds. It stays in memory for 15 minutes.
 - `complete` is true only when every fitting list was read to its end.
 - No `publisher_total` means that the publisher gave no count, or not in time.
 - One company can be in several lists, so do not add the counts together.
@@ -163,7 +171,7 @@ the status `login` or `blocked`. Wait about two seconds between web pages.
 | `active_until` | Column with the last valid day. Rows that ended are left out |
 | `active_from` | Column with the first valid day. Later rows are not current yet |
 | `newest` | Column such as `export_date`. Only its newest value is current. Socrata and CKAN with SQL |
-| `repeats` | `true` when one company has several rows. Then companies are counted, not rows. Socrata, CKAN with SQL, `table_file`, and `arcgis` with one key column |
+| `repeats` | `true` when one company has several rows. Then companies are counted, not rows. Socrata, CKAN with SQL, `table_file`, `arcgis` with one key column, and a web list on one page, such as one with a row for each member of staff. There use the company name as `key_column` |
 | `companies_only` | Filters that a company row passes. Other rows are people. They are counted, never shown |
 | `company_words` | Column to values, written as in `where`. A company row fits at least one, such as `{"name": ["*LLC*", "*Inc*"]}`. Mind surnames: `* CO*` fits Cole, `*SHOP*` fits Bishop and `*HOME*` fits Homer. Write `* CO$`, `* SHOP*` and `* HOMES*` |
 | `person_if_same` | Two columns, such as holder and contact. A row with the same text in both is a person. Not for `dkan`, `opendatasoft` and `data_fair` |
@@ -176,15 +184,18 @@ the status `login` or `blocked`. Wait about two seconds between web pages.
 | `always` | Facts every row must have. Listed by short name, such as `name`, `street`, `city`, `phone`, `license`. If more than half of the rows of an answer lack one, reading stops with an error, so leave out a fact that one trade of the list never has |
 | `counted`, `counted_on` | Written by the checker. Never fill them by hand |
 | `license` | License text from the table's own metadata. It is only shown as credit. Leave out when the table has none |
+| `bought` | `true` when the publisher bought or copied the rows from a data company, such as business data with estimated staff and sales, Foursquare or Overture. Official registers then come first, and each row says that its trade is a guess |
 | `limits` | One to three short sentences: what is missing and what a reader could get wrong |
 | `sql` | `false` when a CKAN portal closed its SQL address |
-| `delimiter`, `encoding`, `max_megabytes` | `table_file` only. The defaults are `,`, `utf-8-sig` and 30. The other encodings are `cp1252` and `utf-16`. 100 MB for one file is the most |
+| `delimiter`, `encoding`, `max_megabytes` | `table_file` only. The defaults are `,`, `utf-8-sig` and 30. The other encodings are `cp1252` and `utf-16`. 120 MB for one file is the most. A file over 5 MB keeps only the columns in use in memory |
+| `quotes` | `table_file` only. `false` when a quote sign is a plain letter, as in many files with tabs. Else a name with one sign swallows the rows after it |
 | `header` | `table_file` only. Names for the columns of a file without a line of names. A name over two lines in the file is written in the entry with one blank |
 | `more_files` | `table_file` only. Up to 20 more files on the same host with the same columns |
 | `file_host` | `table_file` only. A second host that the file address moves to |
 | `every_sheet` | `table_file` only. `true` reads all sheets of an Excel file. They need the same columns. The default is the first sheet |
 | `newest_file` | `table_file` only. `base` is then the page that links to the file. `link` is an expression that finds the whole address of the link. When the address holds a date, put it in a group and give its format in `date`, such as `{"link": "/list-(\\d{8})\\.csv$", "date": "%Y%m%d"}`. The newest one is read. Without `date` it is the first link that fits. Not with `more_files` |
-| `file_request` | `table_file` only. The site makes the file when it is asked. `form` is posted to `base`, and `path` is where the JSON reply names the file, such as `{"form": {"type": "45"}, "path": "FileUri"}` |
+| `file_request` | `table_file` only. The site makes the file when it is asked. `form` is posted to `base`, and `path` is where the JSON reply names the file, such as `{"form": {"type": "45"}, "path": "FileUri"}`. See "Files made on request" for a page with a form |
+| `box_files` | `table_file` only. `base` is the page of a public Box folder, and this expression fits the names of the files, such as `_Data\\d+\\.xls$`. All that fit are read |
 | `pdf` | `table_file` only. See "PDF files" |
 
 #### Filters
@@ -270,6 +281,24 @@ kept.
 | `schema_org` | A list page with JSON-LD marks | See below |
 | `wild_apricot` | The member directory page | Use the preset of the same name |
 
+### Files made on request
+
+Some sites build a file from a form on a page and then show a link to it. That needs four keys:
+
+```json
+"base": "https://example.gov/Lookup/GenerateRoster.aspx",
+"file_request": {
+  "page_form": "form#aspnetForm",
+  "form": {"ctl00$roster": "on", "ctl00$types": ["63", "64"], "ctl00$go": "Continue"},
+  "find": "OpenFileDownloadWindow\\((\\d+)",
+  "then": "https://example.gov/Lookup/FileDownload.aspx?Idnt={}&Type=Comma"
+}
+```
+
+The page is read first. Its form is sent back with its own hidden fields, and `form` fills in the rest. A
+list sends one name several times. `find` has one group and reads the reply page. `then` is the address of
+the file, with `{}` for that group.
+
 ### PDF files
 
 A table needs the names that are printed above it, from left to right:
@@ -293,6 +322,8 @@ A table needs the names that are printed above it, from left to right:
 | `starts_with` | An expression that this column matches. It keeps footers out |
 | `wrap` | Where the other lines of a cell stand, seen from the line of `starts`: `below`, `around` or `above`. Leave it out when each row has one line, or when lines are drawn between the rows |
 | `skip` | Expressions for lines that are no rows |
+| `beside` | `true` when the table is wider than the paper: the second half of the pages holds the right-hand columns of the first half. Name all columns from left to right. Left edges on the second half count from 2000 |
+| `on_pages` | Also for cards. An expression for a line that every page of the list has, such as `NURSING HOMES`. Other pages are left out, so each section of one file can be a list of its own |
 
 Repeated names and page numbers do no harm. `NAME@lines` is a source with ` | ` between the lines of a
 cell, for an address that is printed in one column.
@@ -315,13 +346,26 @@ Some files print each company as a block of lines, often two side by side:
 blank line ends it. Each expression in `fields` has one group and reads the lines of a block with ` | `
 between them. The names in `fields` are the source columns.
 
+More keys for cards:
+
+- `gap` is the space that ends a card, in letter sizes. The default is 1.8. Give more when a card has a wide
+  space inside.
+- `after_gap` is `true` when the first line is a bare name, so that `starts_with` would fit other lines too.
+  A card then starts only after a space larger than `gap`, or at the top of a column.
+- `headings` names lines above a group, such as `{"county": {"lefts": [22, 223], "fits": "[A-Z][a-z ]+"}}`.
+  `lefts` has the left edge of the heading for each column of cards. `fits` matches the whole line. A
+  heading counts down the column, then in the next column and on the next page. Its name is a source.
+
 The checker cannot see a cell in the wrong column. Look at the city, ZIP and phone of a few rows. If a
 ZIP code stands in the city, give the left edges. Scanned files hold pictures and cannot be read.
+Text that a page cuts off is left out. When different texts lie on top of each other, reading stops.
 
 ### Web pages
 
 For `html_cards` a source is a CSS selector inside the card. Add `@href` for an attribute. `@href`
-alone reads the card itself, and `@lines` puts ` | ` between the lines of an address. For `json_list` it is a path such as `title.raw` or `tags.*.name`. For
+alone reads the card itself, and `@lines` puts ` | ` between the lines of an address. `@lines` alone
+reads the whole card that way. `@above:h2` is the last `h2` before the card, for a page that prints the
+state or the trade once over many companies. For `json_list` it is a path such as `title.raw` or `tags.*.name`. For
 `schema_org` it is a path in the mark, such as `address.addressLocality`, and `@page` is the path of
 the page.
 
@@ -329,6 +373,9 @@ the page.
 | --- | --- |
 | `rows` | Selector of one card, or the path to the list in the JSON. Empty means the reply is the list |
 | `frame` | Selector of the box around the cards. It must be there even when nothing fits. Without it the page counts as a block page. `html_cards` needs it |
+| `flat` | `html_cards` only. `true` when there is no box around a company. `rows` is then the element a company starts with, such as `h3`, and the card goes on up to the next one |
+| `html_in` | `html_cards` only. For a reply in JSON whose text holds the cards. The path to that text, such as `Html`. `total` is then a path in the JSON too |
+| `script_after` | `json_list` only. For a page that sets a variable to the list. An expression for the text right before it, such as `MARKERS\\s*=\\s*` |
 | `next` | `none`, `page`, `offset` or `link` |
 | `param`, `first` | Query parameter of the page and the number of the first page. The defaults are `page` and 1 |
 | `size`, `size_param` | Rows on a full page, and the parameter that asks for that many |
@@ -372,6 +419,7 @@ again and finds the row by its key.
 | --- | --- | --- |
 | `geodirectory` | The `/wp-json/geodir/v2/...` address of the list | Nothing |
 | `wild_apricot` | The page of the member directory, such as `https://NAME.wildapricot.org/directory` | Columns that the site does not mark by type, and `item` |
+| `novi_ams` | `https://HOST/members/directory-customer-list` | `"pages": {"params": {"directoryID": "629"}}`. The number is in the source of the directory page. Phone, website and address come along |
 
 A Wild Apricot page loads its whole member list in one reply. The preset takes the first text as the
 name, and the first website, phone and email. That was proved on one site, so check the result. When
@@ -402,8 +450,12 @@ uv run pytest tests/providers/test_industry_directories.py -q
   fifth of the rows. A source column that does not exist also fails.
 - `--trades` counts each trade. A trade without rows fails, which finds a wrong value in `where`.
 - `--write` saves `counted` and `counted_on`. An entry with a problem is not written.
+- After a 401, 403 or 429 the checker asks that site nothing more. Its other entries are named as not
+  asked.
 - `--places` asks again with the city, postal code, county and state of one row. The row must come back.
 - `--to-end` reads a list without a count to its end and counts it. Large lists take minutes.
+- An entry whose `limits` speak of bought data needs `"bought": true`.
+- A mistake in another file is printed, and your file is checked all the same.
 - `--proxy-dns` is for machines that reach the web only through a proxy. Without
   it the error is "Could not resolve upstream host".
 

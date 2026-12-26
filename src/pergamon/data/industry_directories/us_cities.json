@@ -13350,6 +13350,7 @@
     "place_columns": {
       "city": "locality"
     },
+    "bought": true,
     "limits": "Covers places in Detroit, Hamtramck and Highland Park from Foursquare, copied by the city in April 2026 and confirmed since January 2025. Some have closed or are double, and an email can be of one worker. Rare kinds are not read, and lawyers, doctors and agents are left out because many are people.",
     "counted": 5184,
     "counted_on": "2026-12-26"
@@ -14553,6 +14554,7 @@
         "value": 0.7
       }
     ],
+    "bought": true,
     "limits": "Covers places in Detroit from Overture Maps, copied by the city in April 2026, without an address. The data comes from social media and map firms, so some are closed or double, and only places Overture is at least 70 percent sure of are read. Lawyers, doctors and agents are left out because many are people.",
     "counted": 10437,
     "counted_on": "2026-12-26"
